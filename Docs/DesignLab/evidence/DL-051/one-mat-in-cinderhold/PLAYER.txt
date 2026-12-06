@@ -1,0 +1,476 @@
+2026-12-06T04:27:54+00:00 | Fresh limited-knowledge simulated player Nell. Directed destination and purpose only. Start at Rue’s matched T3849 arrival in Cinderhold carrying two mats. See whether selling one here interests you and what comes of trying. Choose the route, people, detours and stopping point yourself. No smith name, workshop, rest house, timetable, solution, source or earlier player journal supplied. Seed 137 edition 5., source 248e96376f75edacfac06ec373b79414147deb94. Native executable SHA-256 d761e80769e6480d847657dc4782cad6da63ddd456a853720465ff6e99881d0c.
+2026-12-06T04:27:54+00:00 | Continue independent fresh profile from DL-051/matched-before-the-question/cinderhold-arrival/a063e2811939474dbc35d354fae2057f, turn 3849, Overworld.6.6.0. Quick.sav.gz SHA-256 0a5a7cb26a82cf2ed0b0ca16daf1934a7178cf40d55d8741fc2c58d5085e56fa; Quick.json SHA-256 1e529ab6c2e7b0582141ef320f1584979b50b0a8061d77074409ee9b3bcbe8bd.
+2026-12-06T04:28:01+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T04:28:17+00:00
+I want to sell one of my two mats of fire-moss, and see whether the town has a use for the money or the other mat.
+Frame: view-001.png
+
+2026-12-06T04:28:25+00:00
+I am in the road at dawn with a little brown sign-shaped square southeast of me. The recent log says the weaponsmith refused to talk. I want to know what the square is.
+Use look so I can identify this before bothering another person.
+Requested keys: shift+l
+Keys: shift+l
+Frame: view-002.png
+
+2026-12-06T04:28:29+00:00
+The look cursor starts on me. The brown object is one tile down and right.
+Move the cursor southeast onto it.
+Requested keys: kp3
+Keys: kp3
+Frame: view-003.png
+
+2026-12-06T04:28:34+00:00
+It is the town well. A board-like shape stands outside the northwest building beside the road.
+Read the board to find where people trade.
+Requested keys: left left left left left left left left left left left left left left left left left left left left up up
+Keys: left left left left left left left left left left left left left left left left left left left left up up
+Frame: view-004.png
+
+2026-12-06T04:28:47+00:00
+The board belongs to the Concord. I want to see if anyone has put up a buying notice.
+Leave Look and walk west along the clear road until I am beside the board.
+Requested keys: esc left left left left left left left left left left left left left left left left left left
+Keys: esc left left left left left left left left left left left left left left left left left left
+Frame: view-005.png
+
+2026-12-06T04:28:59+00:00
+The notice-board is against my northwest shoulder. I can also see three people in the southern building now.
+Read the notice-board.
+Requested keys: c kp7
+Keys: c kp7
+Frame: view-006.png
+
+2026-12-06T04:29:03+00:00
+The board offers examine.
+Examine it to read its posted notices.
+Requested keys: x
+Keys: x
+Frame: view-007.png
+
+2026-12-06T04:29:08+00:00
+The board names the weaponsmith as the direct buyer. It says to go east of the well on the road to the paved yard, then north. The apron with 50 heat resistance interests me. The log also describes a box for porter pickup.
+Check the second page for any buying terms or alternate buyer before walking back east.
+Requested keys: right
+Keys: right
+Frame: view-008.png
+
+2026-12-06T04:29:13+00:00
+The porter route needs a camp box and an arrangement with the same weaponsmith. I already have moss in my pack, so I will ask him directly.
+Close the notice.
+Requested keys: enter
+Keys: enter
+Frame: view-009.png
+
+2026-12-06T04:29:17+00:00
+The road east is clear past the well. The board says the forge opens onto the yard from its north side.
+Follow the road east of the well and stop at the northern doorway.
+Requested keys: right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right
+Keys: right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right
+Frame: view-010.png
+
+2026-12-06T04:29:36+00:00
+I have reached the door at [55,11]. A person stands two columns left of me on the far side, next to what looks like a forge. It is already dusk.
+Go north into the forge and approach the person without bumping them.
+Requested keys: up up up up up left
+Keys: up up up up up left
+Frame: view-011.png
+
+2026-12-06T04:29:42+00:00
+There are several people or figures in here. The one nearest is northwest of me and next to the bright red fixture.
+Talk to the nearest figure and find out whether they buy moss.
+Requested keys: c kp7
+Keys: c kp7
+Frame: view-012.png
+
+2026-12-06T04:29:46+00:00
+It is Rennel Colwick, the quartermaster mentioned in the notice. I would like to know what a camp box costs, in case I make a second delivery.
+Chat and look for trade.
+Requested keys: c
+Keys: c
+Frame: view-013.png
+
+2026-12-06T04:29:50+00:00
+Rennel can answer ‘Who works with loose fire-moss here?’ That is exactly what I wanted. Maybe there is more than one option.
+Ask about loose moss before trading.
+Requested keys: d
+Keys: d
+Frame: view-014.png
+
+2026-12-06T04:29:55+00:00
+His text is still appearing.
+Finish hearing his directions.
+Requested keys: enter
+Keys: enter
+Frame: view-015.png
+
+2026-12-06T04:30:00+00:00
+The reply had finished and Enter took me to the counter. He said he runs the loan rack. I still want to know the camp box price.
+Open Trade.
+Requested keys: f
+Keys: f
+Frame: view-016.png
+
+2026-12-06T04:30:04+00:00
+Rennel lists my stack of two for 4 drams and has no camp box today. The board specifically suggests the smith can use moss. I will compare his offer before I sell either mat.
+Leave trade and take a look across the workshop for the weaponsmith.
+Requested keys: esc
+Keys: esc
+Frame: view-017.png
+
+2026-12-06T04:30:08+00:00
+The person at the back near the anvil looks promising.
+Identify the short figure near the anvil using Look.
+Requested keys: shift+l right right right right right right right right right right up up
+Keys: shift+l right right right right right right right right right right up up
+Frame: view-018.png
+
+2026-12-06T04:30:17+00:00
+The person by the anvil is Rennel Pennel, merchant. Two others stand by the east wall.
+Look at the lower person next to the worktable.
+Requested keys: right right right down down down
+Keys: right right right down down down
+Frame: view-019.png
+
+2026-12-06T04:30:24+00:00
+The lower one is Darret Pennel, tinker.
+Look at the remaining person immediately north.
+Requested keys: up
+Keys: up
+Frame: view-020.png
+
+2026-12-06T04:30:30+00:00
+The fourth person inside is Darret Tallmark, villager. I missed Rennel’s full directions, so I will ask again. The figure outside on the road was farther east than this forge.
+Leave Look, reopen the quartermaster’s chat and ask about moss.
+Requested keys: esc c kp7 c d
+Keys: esc c kp7 c d
+Frame: view-021.png
+
+2026-12-06T04:30:37+00:00
+The menu is still on his opening speech, now fully written.
+Select the loose fire-moss question.
+Requested keys: d
+Keys: d
+Frame: view-022.png
+
+2026-12-06T04:30:41+00:00
+I see the first words of Rennel’s answer.
+Let him finish before closing the menu.
+Frame: view-023.png
+
+2026-12-06T04:30:44+00:00
+Rennel says the smith may be at the rest house across the yard to the south. Dusk seems like a good time to check.
+Leave him and cross the yard toward the southern doorway.
+Requested keys: b right right down down down down down down down down down down down down
+Keys: b right right down down down down down down down down down down down down
+Frame: view-024.png
+
+2026-12-06T04:30:57+00:00
+The rest house contains a grey figure under an exclamation mark, a purple figure and a green one. The marked person is closest.
+Look at the marked person first.
+Requested keys: shift+l kp1 kp1
+Keys: shift+l kp1 kp1
+Frame: view-025.png
+
+2026-12-06T04:31:03+00:00
+Nerrel Mosswick is a friendly weaponsmith sitting on a straw bed. This is a different person from the one who refused me in the old log.
+Step inside and greet Nerrel.
+Requested keys: esc kp1 c kp1 c
+Keys: esc kp1 c kp1 c
+Frame: view-026.png
+
+2026-12-06T04:31:10+00:00
+The interaction treats the bed and Nerrel as a pile, with no chat option. There is an everything-here entry.
+Select everything here so I can choose Nerrel from the pile.
+Requested keys: a
+Keys: a
+Frame: view-027.png
+
+2026-12-06T04:31:14+00:00
+Nerrel is the first of three entries.
+Choose the smith and chat.
+Requested keys: a c
+Keys: a c
+Frame: view-028.png
+
+2026-12-06T04:31:19+00:00
+Nerrel has both Trade and a specific question about what they make with fire-moss.
+Ask about the craft before selling so I know what that mat will do.
+Requested keys: d
+Keys: d
+Frame: view-029.png
+
+2026-12-06T04:31:23+00:00
+Nerrel mentions fire-moss and dry chaff together.
+Read the finished answer before opening Trade.
+Frame: view-030.png
+
+2026-12-06T04:31:27+00:00
+The smith says nothing is flame-quenched in the current lot, loose mats can be offered over the counter, and one grows at the far end of the yard.
+Read the rest of the last sentence.
+Frame: view-031.png
+
+2026-12-06T04:31:30+00:00
+Nerrel will make an edge for the next lot if I bring moss. I want to see that next lot.
+Open Trade and see how to offer just one mat.
+Requested keys: c
+Keys: c
+Frame: view-032.png
+
+2026-12-06T04:31:36+00:00
+I see the apron at 123 drams, the dagger at 28, and special stock long sword and battleaxe. I have 52. The regular trade control says buy stack. Compose deal should let me sell one.
+Open Compose deal and use the pack side for one mat.
+Requested keys: d tab
+Keys: d tab
+Frame: view-033.png
+
+2026-12-06T04:31:41+00:00
+Deal view lists moss at two drams per mat and Enter adds one. It is the tenth item.
+Mark one moss and check the offer preview.
+Requested keys: down down down down down down down down down enter
+Keys: down down down down down down down down down enter
+Frame: view-034.png
+
+2026-12-06T04:31:50+00:00
+The offer shows one of two fire-moss and ‘You receive 2 drams.’
+Make the offer.
+Requested keys: o
+Keys: o
+Frame: view-035.png
+
+2026-12-06T04:31:54+00:00
+The confirmation says 2 drams to me.
+Confirm the one-mat sale and check what changes.
+Requested keys: y
+Keys: y
+Frame: view-036.png
+
+2026-12-06T04:32:00+00:00
+I have one mat and 54 drams. The new message says the lot is due around Dawn tomorrow. I am already in a rest house and hurt, so I want to rest until then.
+Close trade and check the game's rest controls.
+Requested keys: esc f1
+Keys: esc f1
+Frame: view-037.png
+
+2026-12-06T04:32:05+00:00
+Controller B recovers at a nearby bed when hurt. I need the keyboard equivalent.
+Go to the next page of field notes.
+Requested keys: right
+Keys: right
+Frame: view-038.png
+
+2026-12-06T04:32:09+00:00
+Page two is still controller bindings.
+Look ahead for the keyboard movement and rest section.
+Requested keys: right right
+Keys: right right
+Frame: view-039.png
+
+2026-12-06T04:32:14+00:00
+Page four has keyboard commands for map and menus. The movement section should be just before this.
+Read page three.
+Requested keys: left
+Keys: left
+Frame: view-040.png
+
+2026-12-06T04:32:19+00:00
+A period waits one turn. C can select a bed directly; I will try that so the waiting might also bring back health.
+Close help and interact with Nerrel’s bed tile, choosing everything here and then the straw bed.
+Requested keys: esc c kp1 a b
+Keys: esc c kp1 a b
+Frame: view-041.png
+
+2026-12-06T04:32:25+00:00
+The straw bed offers ‘sleep until the next time of day’. The town is Dark now.
+Sleep until the next time of day to meet the new lot at dawn.
+Requested keys: n
+Keys: n
+Frame: view-042.png
+
+2026-12-06T04:32:30+00:00
+The log says I must step onto the bed. Nerrel is already sitting on it. I wonder whether the other side of the house has a spare bed, or whether Nerrel can step aside.
+Look around the rest house at the tile beside the figure in purple.
+Requested keys: shift+l right right right right down
+Keys: shift+l right right right right down
+Frame: view-043.png
+
+2026-12-06T04:32:37+00:00
+Purple is the scribe. There is a rectangular brown furnishing two tiles east.
+Identify that furnishing; if it is a bed I can use it.
+Requested keys: right right
+Keys: right right
+Frame: view-044.png
+
+2026-12-06T04:32:42+00:00
+The unoccupied furniture is a wooden chair. I'll ask Nerrel for the use of the bed.
+Select Nerrel and ask them to step aside.
+Requested keys: esc c kp1 a a a
+Keys: esc c kp1 a a a
+Frame: view-045.png
+
+2026-12-06T04:32:49+00:00
+That accepted a request to bring one choir-iron ore to Nerrel for 24 drams and a fire clay. I thought A was step aside as with Rennel. I'll check the smith’s actual action list, and leave the ore for another trip.
+Reopen the smith’s actions without choosing a further option.
+Requested keys: c kp1 a a
+Keys: c kp1 a a
+Frame: view-046.png
+
+2026-12-06T04:32:56+00:00
+I see B for ask to step aside. I also see the porter would need my installed box, a clear path and a stack of up to three. Getting the bed seems a better use of tonight.
+Ask Nerrel to step aside.
+Requested keys: b
+Keys: b
+Frame: view-047.png
+
+2026-12-06T04:33:01+00:00
+Nerrel stepped aside, exposing the straw bed just southwest of me.
+Get on the bed and interact underfoot to sleep.
+Requested keys: kp1 c .
+Keys: kp1 c .
+Frame: view-048.png
+
+2026-12-06T04:33:07+00:00
+I am standing on the bed and the sleep-until-next-time option is available.
+Sleep until morning.
+Requested keys: n
+Keys: n
+Frame: view-049.png
+
+2026-12-06T04:33:11+00:00
+It is Dawn and the bed restored all 13 missing HP. Nerrel is directly north of me. Now I want to see what my one mat made.
+Speak to Nerrel.
+Requested keys: c up c
+Keys: c up c
+Frame: view-050.png
+
+2026-12-06T04:33:16+00:00
+The fire-moss question should tell me if my supply arrived in time.
+Ask Nerrel about fire-moss again.
+Requested keys: d
+Keys: d
+Frame: view-051.png
+
+2026-12-06T04:33:21+00:00
+Nerrel begins with the same explanation.
+Hear the rest of the answer.
+Frame: view-052.png
+
+2026-12-06T04:33:26+00:00
+Nerrel has the moss but says ‘Ask me about the blade later this Dawn.’ I have time to look at the workshop yard for that other mat while the smith works.
+Go out through the rest-house door and up to the paved yard.
+Requested keys: esc kp9 kp9 up up up up up up
+Keys: esc kp9 kp9 up up up up up up
+Frame: view-053.png
+
+2026-12-06T04:33:34+00:00
+Nerrel is walking toward the forge; an irregular red shape is at the far east of this paving. I want another mat for a later visit.
+Walk east up to the red shape and identify it.
+Requested keys: right right right right right right right right right right shift+l right
+Keys: right right right right right right right right
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-054.png
+
+2026-12-06T04:33:42+00:00
+A sari-snake hit me for five, and the ground description says no fire-moss is visible at this edge. The red shape was a danger. I have one mat already and can leave.
+Retreat northwest and then west toward the forge doorway to get away from the snake.
+Requested keys: kp7 left left left left left left left
+Keys: kp7 left left left left left left left
+Frame: view-055.png
+
+2026-12-06T04:33:50+00:00
+The snake followed me. Calm is selected and ready, and no townsfolk are east of me in its line.
+Try Calm on the snake to let me go back to town.
+Requested keys: enter right
+Keys: enter right
+Frame: view-056.png
+
+2026-12-06T04:33:56+00:00
+The log says the sari-snake becomes peaceful for a while. Nerrel stands at the doorway two tiles north, and it is still Dawn.
+Walk up and speak with the smith to see the new lot.
+Requested keys: up c up
+Keys: up c up
+Frame: view-057.png
+
+2026-12-06T04:34:01+00:00
+Nerrel was moving. I caught the road instead.
+Look where the smith has gone from the forge doorway.
+Requested keys: esc
+Keys: esc
+Frame: view-058.png
+
+2026-12-06T04:34:05+00:00
+The grey smith is directly east, snake southeast.
+Talk to Nerrel before they move.
+Requested keys: c right c
+Keys: c right c
+Frame: view-059.png
+
+2026-12-06T04:34:11+00:00
+We are back at the forge and it is later in Dawn.
+Open Trade for a price on the new edge.
+Requested keys: f
+Keys: f
+Frame: view-060.png
+
+2026-12-06T04:34:24+00:00
+The flame-quenched long sword is on the rack at 68 drams. My mat made it possible, and the ordinary long sword costs exactly the same. I am 14 drams short. I'd trade some food and one spare tonic if the sword does more than look different.
+Examine the new sword before deciding.
+Requested keys: down down down down down down down down down down down down down down down f1
+Keys: down down down down down down down down down down down down down down down f1
+Frame: view-061.png
+
+2026-12-06T04:34:36+00:00
+The sword has a 40% chance to set a target ablaze on a damaging hit. I want to carry the thing my moss bought into existence. I can keep both books, the last moss, a tonic, berries and some seed.
+Close examine and start composing a barter for the sword.
+Requested keys: esc d
+Keys: esc d
+Frame: view-062.png
+
+2026-12-06T04:34:42+00:00
+The sword is selected. One tonic, three dried meat, and three gladroot seeds should cover the gap.
+Mark the sword, switch to my pack and start with three of the four gladroot seeds.
+Requested keys: enter tab down down right right right
+Keys: enter tab down down right right right
+Frame: view-063.png
+
+2026-12-06T04:34:49+00:00
+Three seeds marked, 65 drams still due.
+Add one spare tonic and all three dried meats, leaving berries and the waterskin.
+Requested keys: down down right down a
+Keys: down down right down a
+Frame: view-064.png
+
+2026-12-06T04:34:55+00:00
+The game values my goods at 15 total and charges 53 drams. I can keep one dram as well as the other mat.
+Offer and confirm this barter for the flame-quenched sword.
+Requested keys: o y
+Keys: o y
+Frame: view-065.png
+
+2026-12-06T04:35:02+00:00
+The sword and my one remaining moss are both in my pack. I am down to one dram and need to earn back provisions. I want the sword ready before I stop in town.
+Leave Trade and examine my inventory to equip it.
+Requested keys: esc i
+Keys: esc i
+Frame: view-066.png
+
+2026-12-06T04:35:08+00:00
+My left hand has a dagger and the right is empty. The new sword is the only available gear.
+Switch pane and choose the flame-quenched sword.
+Requested keys: space enter
+Keys: space enter
+Frame: view-067.png
+
+2026-12-06T04:35:13+00:00
+Auto-equip explicitly promises the right hand with no equipment removed.
+Equip it and check both hands.
+Requested keys: enter
+Keys: enter
+Frame: view-068.png
+
+2026-12-06T04:35:19+00:00
+The flame-quenched long sword is in my right hand and the old dagger in my left. My sale has turned into a weapon I could take out on the road. I will leave the calmed snake alone. I would return to learn how to buy the choir-iron and fulfill Nerrel’s request; the 24 drams would replenish my provisions.
+Finish here at the forge and quick-save.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-069.png
