@@ -1,0 +1,87 @@
+2026-12-06T06:51:30+00:00 | Returning original observer from their own saved T5750 stop. Before any frame or reminder ask what they remember and want to do. Record actual first keys. The player may choose a different purpose, stop, or leave things in place., source dcfa3e47f888e258331c84e3e0bf729ce2c0dbc2. Native executable SHA-256 8f4a135942c5366c491ebf489368ef7195fdd59ceb9e99b36d8a8a5047816fc9.
+2026-12-06T06:51:30+00:00 | Continue independent fresh profile from DL-057/after-the-supper-cloth/beside-nemm/1ed8c1d7000a4a14bad759948c5dd678, turn 5750, Overworld.3.6.0. Quick.sav.gz SHA-256 641019c037767b081432679722dc636fb2e483f205679f8089ff6059f4377cdc; Quick.json SHA-256 b2e85c762df7a76f329ba7c1c4ce6bf9eeb99c8bd72394080cd16d7035bdee3b.
+2026-12-06T06:51:39+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T06:51:53+00:00 | Original observer before any frame or goal reminder: “I remember leaving Nemm beside the quiet bell in Morrowfast. I spent Farra’s fire clay on its clapper and both watchkeepers looked up when I rang it. The thing I keep thinking about now is the glimmer-brine I left in the grass on the way here. I’d head back east, look for the shambler’s remains in the stretch just west of Cinderhold, and see whether I can gather it safely. My first key would be shift+, to bring up my map.”
+
+2026-12-06T06:52:03+00:00
+I want to see the road east from Morrowfast; the field just west of Cinderhold is where I remember leaving the glimmer-brine.
+Requested keys: shift+,
+Keys: shift+,
+Frame: view-001.png
+
+2026-12-06T06:52:10+00:00
+The charted grass is two cells east, just before the other village.
+I should land on the right world cell to enter the clearing.
+Requested keys: right right shift+.
+Keys: right right shift+.
+Frame: view-002.png
+
+2026-12-06T06:52:16+00:00
+I recognize the pair of dark patches off to the west. The green spot on the left should be where the brine fell.
+Come up just short of it and inspect the ground before stepping on any spores.
+Requested keys: kp1 kp1 kp1 left left left left left left left left left left left left left left left left left left left l left left
+Keys: kp1 kp1 kp1 left left left left left left left left left left left left left left left left left left left l left left
+Frame: view-003.png
+
+2026-12-06T06:52:31+00:00
+The spores are gone! The corpse, fire-moss and glimmer-brine are all still here. Now I want both materials.
+Step onto the old patch and pick up what I can use.
+Requested keys: esc left left g
+Keys: esc left left g
+Frame: view-004.png
+
+2026-12-06T06:52:36+00:00
+I'll leave the body. First I want to know what this brine does.
+Highlight glimmer-brine and read its item information.
+Requested keys: down down f1
+Keys: down down f1
+Frame: view-005.png
+
+2026-12-06T06:52:42+00:00
+Brine makes an eight-turn conductive film. I have Ground Surge; I wonder if that will send a charge through it. I want to try that on a clear patch.
+Back up and take the brine, then get the fire-moss if I can.
+Requested keys: esc enter
+Keys: esc enter
+Frame: view-006.png
+
+2026-12-06T06:52:47+00:00
+The pack has the brine. I'll take the moss as well, then step out onto the grass and go through my pack.
+Collect the selected moss, leave the body and open my inventory.
+Requested keys: enter esc kp9 kp9 i tab
+Keys: enter esc kp9 kp9 i tab
+Frame: view-007.png
+
+2026-12-06T06:52:55+00:00
+Both drops are in the reagents section. First I want to try making the conductive ground while the clearing is empty.
+Select the brine and see which directions I can lay it in.
+Requested keys: down down down down down down down enter
+Keys: down down down down down down down enter
+Frame: view-008.png
+
+2026-12-06T06:53:02+00:00
+East is clear. I'll spend the brine on that patch, giving myself a known spot to aim at.
+There should be a film on the grass directly east of me.
+Requested keys: b
+Keys: b
+Frame: view-009.png
+
+2026-12-06T06:53:07+00:00
+A blue patch appeared east of me and it says it conducts electricity. Let's see what my fourth ability does there.
+Select Ground Surge and see how it targets the square.
+Requested keys: 4 enter
+Keys: 4 enter
+Frame: view-010.png
+
+2026-12-06T06:53:12+00:00
+Ground Surge wants a direction, and the film is one step east.
+Aim east so the ground charge runs through the brine.
+Requested keys: right
+Keys: right
+Frame: view-011.png
+
+2026-12-06T06:53:21+00:00
+Sparks flashed in the brine. My surge also destroyed a bush and struck a tree; that patch wasn't as empty as I thought. No creature was hit and I'm still at full health. This was what I came to learn. Next time I'd look for more brine, then see whether a shambler beside the line of my surge can get caught by the film. I'll keep the fire-moss in my pack.
+Save by the clearing with my experiment done.
+Requested keys: f5
+Keys: f5
+Frame: view-012.png
