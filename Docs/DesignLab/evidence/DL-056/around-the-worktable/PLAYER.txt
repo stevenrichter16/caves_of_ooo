@@ -1,0 +1,175 @@
+2026-12-06T06:27:31+00:00 | Directed matched comparison on the exact saved eastern approach. The traveler has been asking about equipment and is near the southwest shop. Determine what prevents progress and choose the next action through ordinary controls., source a53648dff440834895d74dab06d4b63539928c11. Native executable SHA-256 1593c8e5a3091091c0d4e85502720c72819869cb34b5a57a487d537c47cd3784.
+2026-12-06T06:27:31+00:00 | Continue independent fresh profile from DL-056/a-clerks-directions/before-rounding-the-shop/1ed8c1d7000a4a14bad759948c5dd678, turn 5830, Overworld.3.6.0. Quick.sav.gz SHA-256 f1273887ba584860155c19a70862672e7fd55ce6a680c643720d6afd6f34bdd6; Quick.json SHA-256 48efee022314a9040b19155b70f2119717fbefc30944830ab45e733bc7b329bb.
+2026-12-06T06:27:39+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T06:27:46+00:00
+I have just asked about local gear. I want to see what is still in my way.
+Frame: view-001.png
+
+2026-12-06T06:27:53+00:00
+The log names Orrit as a rope mender who sells leather armor. I want to find him in the crowd and get close enough to talk.
+Requested keys: l
+Keys: l
+Frame: view-002.png
+
+2026-12-06T06:27:59+00:00
+A box appeared around the gold figure by the southwest building. I will use the in-sight list to match people to names.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T06:28:02+00:00
+Orrit is three tiles west. I will walk two tiles west to stand beside him.
+Requested keys: esc esc left left
+Keys: esc esc left left
+Frame: view-004.png
+
+2026-12-06T06:28:08+00:00
+The Long Loop outside worktable blocks the westward step. I can see open ground south of it, so I will try going around to Orrit’s southeast.
+Requested keys: kp1 left
+Keys: kp1 left
+Frame: view-005.png
+
+2026-12-06T06:28:12+00:00
+The low southern oven blocks that diagonal. I want a closer look at the worktable and the ground around it before I walk farther south.
+Requested keys: l left
+Keys: l left
+Frame: view-006.png
+
+2026-12-06T06:28:16+00:00
+Look says the table is one tile west. I will check the north side of the table for a way through.
+Requested keys: up
+Keys: up
+Frame: view-007.png
+
+2026-12-06T06:28:21+00:00
+The table reaches up to the building on the north. I will check how far the oven stretches toward the south.
+Requested keys: down down down
+Keys: down down down
+Frame: view-008.png
+
+2026-12-06T06:28:26+00:00
+Row 23 is still the oven. I will check the next row toward the south.
+Requested keys: down
+Keys: down
+Frame: view-009.png
+
+2026-12-06T06:28:31+00:00
+I can see the oven itself at the bottom of the map. I want to know whether there is a strip of ground below it.
+Requested keys: down
+Keys: down
+Frame: view-010.png
+
+2026-12-06T06:28:37+00:00
+Look stops at the oven on the bottom edge. I will circle the shop on its north side and approach Orrit from the door side.
+Requested keys: esc kp9 up up up up up up
+Keys: esc kp9 up up up up up up
+Frame: view-011.png
+
+2026-12-06T06:28:45+00:00
+Orrit’s loaded handcart blocks my northward step. I am standing beside it and the focus offers a menu. I want to see what I can do with the cart.
+Requested keys: c b
+Keys: c b
+Frame: view-012.png
+
+2026-12-06T06:28:50+00:00
+That opened the spare cask southwest of me. The prompt says period is underfoot, so I will try that to reach the handcart.
+Requested keys: esc c .
+Keys: esc c .
+Frame: view-013.png
+
+2026-12-06T06:28:54+00:00
+I can examine the handcart before disturbing anything that belongs to Orrit.
+Requested keys: x
+Keys: x
+Frame: view-014.png
+
+2026-12-06T06:28:58+00:00
+Tools and bundled boards are stacked in order. I will inspect the removable parts for something that could clear the worktable.
+Requested keys: esc r
+Keys: esc r
+Frame: view-015.png
+
+2026-12-06T06:29:02+00:00
+I am back on the map. I will reopen the cart menu underfoot and select remove component to see what is available.
+Requested keys: c . r
+Keys: c . r
+Frame: view-016.png
+
+2026-12-06T06:29:08+00:00
+Remove component took the whole handcart away immediately. I will try the same action on the worktable that blocked the direct approach to Orrit.
+Requested keys: down kp1 c left
+Keys: down kp1 c left
+Frame: view-017.png
+
+2026-12-06T06:29:14+00:00
+I am beside a spare cask. I will open it to see whether any of the road gear is already within reach.
+Requested keys: o
+Keys: o
+Frame: view-018.png
+
+2026-12-06T06:29:18+00:00
+The cask is empty. I will go north from the spot where the handcart stood and turn left above the house.
+Requested keys: esc up up up up up up up
+Keys: esc up up up up up up up
+Frame: view-019.png
+
+2026-12-06T06:29:26+00:00
+I see a one-tile alley between the two buildings. I will follow it west far enough to clear the shop wall.
+Requested keys: kp1 left left left left left left left
+Keys: kp1 left left left left left left left
+Frame: view-020.png
+
+2026-12-06T06:29:33+00:00
+I reached the west end of the alley. I can see a bank between the stream and the wall. I will follow it south to the shop door.
+Requested keys: kp1 down down down down down down
+Keys: kp1 down down down down down down
+Frame: view-021.png
+
+2026-12-06T06:29:41+00:00
+I am on Orrit’s side of the furniture now. I will approach from the west, stop beside him, and use the interaction menu.
+Requested keys: right right right right c right
+Keys: right right right right c right
+Frame: view-022.png
+
+2026-12-06T06:29:47+00:00
+Prepare loadouts is the outfitter option. I want to see whether I can get the leather armor here.
+Requested keys: b
+Keys: b
+Frame: view-023.png
+
+2026-12-06T06:29:51+00:00
+Loadouts let me save equipment I already own. I will chat with Orrit to ask what he actually has for sale.
+Requested keys: esc c right c
+Keys: esc c right c
+Frame: view-024.png
+
+2026-12-06T06:29:56+00:00
+There is a trade option. I have 36 drams and no armor value, so I want to compare the price of leather armor with what I can pay.
+Requested keys: e
+Keys: e
+Frame: view-025.png
+
+2026-12-06T06:30:01+00:00
+Leather armor costs 86 drams. I am 50 short. I would rather keep my healing tonics and money, so I will pass on buying today and read Orrit’s regional request.
+Requested keys: esc
+Keys: esc
+Frame: view-026.png
+
+2026-12-06T06:30:05+00:00
+I am beside Orrit again. His request may give me something to do while saving for armor.
+Requested keys: c right q
+Keys: c right q
+Frame: view-027.png
+
+2026-12-06T06:30:11+00:00
+Orrit offers 24 drams and fire clay for one choir-iron ore. I will take the job, then look near (1,5) or buy ore cheaply if I find it. That would get me more than halfway to the armor price.
+Requested keys: c right a
+Keys: c right a
+Frame: view-028.png
+
+2026-12-06T06:30:20+00:00
+The log confirms I accepted Iron for Orrit’s repairs. I will save beside the outfitter. I would come back with one ore for the 24 drams, then buy leather armor once I have another 26.
+Requested keys: f5
+Keys: f5
+Frame: view-029.png

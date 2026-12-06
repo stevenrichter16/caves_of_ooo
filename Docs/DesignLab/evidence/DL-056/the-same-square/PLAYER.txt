@@ -1,0 +1,12 @@
+2026-12-06T06:27:51+00:00 | Source-informed native verification. Resume the earlier clerk traveler at the same actual shop square. Compare the western worktable, southern oven, refused movement and an available route; do not move any object., source a53648dff440834895d74dab06d4b63539928c11. Native executable SHA-256 1593c8e5a3091091c0d4e85502720c72819869cb34b5a57a487d537c47cd3784.
+2026-12-06T06:27:51+00:00 | Continue independent fresh profile from DL-056/a-clerks-directions/before-rounding-the-shop/1ed8c1d7000a4a14bad759948c5dd678, turn 5830, Overworld.3.6.0. Quick.sav.gz SHA-256 f1273887ba584860155c19a70862672e7fd55ce6a680c643720d6afd6f34bdd6; Quick.json SHA-256 48efee022314a9040b19155b70f2119717fbefc30944830ab45e733bc7b329bb.
+2026-12-06T06:27:59+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T06:28:07+00:00 | From the saved eastern approach, I expect Look west to tell me why this square was impassable. | Keys l left | worktable-in-look.jpg
+2026-12-06T06:28:08+00:00 | I will leave Look and try one step west against the same shop furniture; I expect to stay here and see the cause. | Keys esc left | refused-west.jpg
+2026-12-06T06:28:09+00:00 | I will inspect the square immediately south and see whether it has a different obstacle. | Keys l down | oven-in-look.jpg
+2026-12-06T06:28:19+00:00 | The worktable west and oven south are named. I will inspect the northeast square for a clear step. | Keys esc l kp9 | open-turf.jpg
+2026-12-06T06:28:20+00:00 | I will leave Look, move northeast once and save to confirm that I can get out of the corner. | Keys esc kp9 f5 | past-the-table.jpg
+2026-12-06T06:28:22+00:00 | Coordinator directed cold Continue at the player-saved breakpoint: turn 5840, Overworld.3.6.0, 40/40, SHA-256 9d13b423887bce8d9a7a316b2e4fb8637413bde8ba1ad5a2a48e441a5955fc5b.
+2026-12-06T06:28:27+00:00 | Coordinator chose ordinary Continue after terminating and relaunching the signed private player. | Keys c
+2026-12-06T06:28:29+00:00 | After cold Continue I will check whether I am still on the open square at full health, with the same 36 drams. | after-continue.jpg
+2026-12-06T06:28:57+00:00 | After Continue the sidebar still reads 36,20, 40/40 HP, 36 drams. The westward attempt left me at 35,21 and named the worktable. Northeast moved me one square and ten ticks. The oven showed its own name in Look.
