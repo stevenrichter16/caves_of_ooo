@@ -67,14 +67,18 @@ namespace CavesOfOoo.Tests
         {
             sand.GetPart<StackerPart>().StackCount = 2;
             Assert.AreEqual(1d, PlaceConsequences.PriceModifier(keeper));
+            Assert.AreEqual(0, ConcernItems.CountCarried(keeper, "Waterskin"));
+            var stock = factory.CreateEntity("Waterskin");
+            int oldQuote = TradeSystem.GetBuyPrice(stock, .1, keeper);
             Assert.True(manager.ApplyRepairMethod(Sill, Site, RepairMethodId.ManualRepair, actor));
             Assert.AreEqual(1, sand.GetPart<StackerPart>().StackCount);
             Assert.Contains(manual, Pack.Objects);
             Assert.True(manager.HasExistingCondition(Sill, Hand));
             Assert.False(manager.HasExistingCondition(Sill, Contract));
             Assert.AreEqual(.97, PlaceConsequences.PriceModifier(keeper), .00001);
+            Assert.Less(TradeSystem.GetBuyPrice(stock, .1, keeper), oldQuote);
             PlaceConsequences.OnZoneEntered(actor, village, arriving: true);
-            Assert.That(ConcernItems.CountCarried(keeper, "Waterskin"), Is.GreaterThanOrEqualTo(2));
+            Assert.AreEqual(2, ConcernItems.CountCarried(keeper, "Waterskin"));
             Assert.False(manager.ApplyRepairMethod(Sill, Site, RepairMethodId.ManualRepair, actor));
             Assert.AreEqual(1, sand.GetPart<StackerPart>().StackCount);
         }
@@ -184,9 +188,16 @@ namespace CavesOfOoo.Tests
             Well.ResolvedByMethod = lastMethod;
             manager.SetCondition(Sill, Contract, contracted);
             if (contracted) manager.SetCondition(Sill, Hand, true);
-            var snapshot = manager.GetAllSettlementsSnapshot();
-            manager = new SettlementManager();
-            manager.RestoreSettlements(snapshot);
+            var serializer = typeof(SaveGraphSerializer);
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            using (var stream = new MemoryStream())
+            {
+                serializer.GetMethod("SaveSettlementManager", flags).Invoke(null, new object[] { manager, new SaveWriter(stream) });
+                stream.Position = 0;
+                manager = (SettlementManager)serializer.GetMethod("LoadSettlementManager", flags)
+                    .Invoke(null, new object[] { new SaveReader(stream, null) });
+            }
+            typeof(SettlementManager).GetMethod("Activate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(manager, null);
             Assert.AreEqual(hand, manager.HasExistingCondition(Sill, Hand));
             Assert.AreEqual(contracted, manager.HasExistingCondition(Sill, Contract));
             Assert.AreEqual(hand, PlaceSites.ResolvedBy("Sill:MainWell:ManualRepair"));

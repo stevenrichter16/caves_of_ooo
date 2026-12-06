@@ -44,7 +44,7 @@ namespace CavesOfOoo.Core
         {
             if ((blueprint != Manual && blueprint != Sand) || item?.BlueprintName != blueprint) return false;
             var pack = actor?.GetPart<InventoryPart>();
-            if (pack?.ParentEntity != actor || pack == null || !pack.CanConsumeOne(item)
+            if (pack == null || pack.ParentEntity != actor || !pack.CanConsumeOne(item)
                 || LocalPorterReservationPart.Blocks(item) || CraftingMarkPart.IsMarked(item)
                 || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(item)
                 || item.HasPart<ContainerPart>() || item.HasPart<InventoryPart>()
