@@ -1,0 +1,87 @@
+{
+  "setup": "Directed replay on a disposable copy in the marked Editor, using ordinary controls. The shop stock, destination and forge approach were source-informed. Read-only save inspection confirmed physical custody. PLAYER.txt and selected native frames record the displayed quote, trade, delivery and cold readback.",
+  "candidate": "5e0eb762ed22281f6fbd66a516147b2112e7b15c",
+  "runtime_mvid": "d44ec9ab-3bae-4d5e-9056-c4b1738d81cd",
+  "opening": {
+    "turn": 50,
+    "hp": "40/40",
+    "zone": "Overworld.10.10.0",
+    "sha256": "af2805544ac65a923cc2278dff264fa7d7b5cc7e4ce103dae976537720225e21",
+    "actors": {
+      "2695": {
+        "name": "Player",
+        "drams": 50,
+        "order": null
+      },
+      "7405": {
+        "name": "Yevven Lowbank",
+        "drams": 400,
+        "order": null
+      }
+    },
+    "actual_saved_items": [
+      {
+        "blueprint": "ChoirIron",
+        "id": "7413",
+        "owner": [
+          "Arcanist",
+          "7405"
+        ]
+      }
+    ]
+  },
+  "cold_continue": {
+    "turn": 410,
+    "hp": "40/40",
+    "zone": "Overworld.6.6.0",
+    "sha256": "db68d3092d5918f8aaaf6b33cb7c251b3c7e37963dfff7876dc55df1432cc58f",
+    "actors": {
+      "2695": {
+        "name": "Player",
+        "drams": 25,
+        "order": "Iron for the pruning-post smith [completed]. Delivered 1 x choir-iron ore to Perret Lowbank, weaponsmith in Cinderhold (6,6). Paid: 24 drams and one fire clay. The goods joined the recipient's trade stock at delivery. If they remain available, their conversation offers trade; the goods may since have been sold. This request is settled and cannot pay again."
+      },
+      "7405": {
+        "name": "Yevven Lowbank",
+        "drams": 449,
+        "order": null
+      },
+      "9958": {
+        "name": "Perret Lowbank",
+        "drams": 300,
+        "order": null
+      }
+    },
+    "actual_saved_items": [
+      {
+        "blueprint": "FireClay",
+        "id": "12530",
+        "owner": [
+          "Player",
+          "2695"
+        ]
+      },
+      {
+        "blueprint": "ChoirIron",
+        "id": "7413",
+        "owner": [
+          "Weaponsmith",
+          "9958"
+        ]
+      }
+    ]
+  },
+  "merchant_transaction": {
+    "native_views": [
+      7,
+      8
+    ],
+    "price": 49,
+    "quantity": 1,
+    "player_drams_before": 50,
+    "player_drams_after": 1,
+    "merchant_drams_before": 400,
+    "merchant_drams_after": 449
+  },
+  "delivered_checkpoint_sha256_before_cold_continue": "061d0cc0955dc165c10fe4e81b341111808e85b68e1fd3a74e6994a42b05d9d5"
+}

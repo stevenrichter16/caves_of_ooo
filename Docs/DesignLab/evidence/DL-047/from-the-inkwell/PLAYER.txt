@@ -1,0 +1,178 @@
+Directed native acquisition control. I am using a private copy of the published seed-625 T50 starter already in Sill (candidate 5e0eb762ed22281f6fbd66a516147b2112e7b15c, marked Editor d44ec9ab-3bae-4d5e-9056-c4b1738d81cd). I know from a prior read-only check that Sill's arcanist owns a piece of loose choir-iron. I want to see the asking price, decide if I can buy it, then get it to the smith in Cinderhold. I haven't undertaken the smith's request in this save.
+
+2026-12-06T02:48:18+00:00
+I start in town with fifty drams.
+Find my bearings before heading to the Inkwell.
+Frame: view-001.png
+
+2026-12-06T02:48:23+00:00
+The arcanist was last seen northwest of the square in this directed setup. I’m walking that way.
+Follow the open ground northwest of the well.
+Keys: Numpad7 Numpad7 Numpad7 Numpad7 Numpad7
+Frame: view-002.png
+
+2026-12-06T02:48:29+00:00
+I ran into a stone wall; there is open ground west along its outside.
+Go around the wall and look for the shop entrance.
+Keys: LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow
+Frame: view-003.png
+
+2026-12-06T02:48:41+00:00
+A person in purple is immediately west. I’ll check whether this is the arcanist before walking past.
+Talk to the person on my left.
+Keys: C LeftArrow C
+Frame: view-004.png
+
+2026-12-06T02:48:47+00:00
+It is Yevven Lowbank. Trade is an ordinary conversation option.
+Ask to see what Yevven will sell.
+Keys: C
+Frame: view-005.png
+
+2026-12-06T02:48:52+00:00
+Yevven has exactly one choir-iron ore for 49 drams. I have 50. I’d rather have the loose piece than cut a vein, and I can keep my food and tonics.
+Select the choir-iron before committing.
+Keys: DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-006.png
+
+2026-12-06T02:48:58+00:00
+The selected piece weighs two pounds and the price is still 49.
+Buy it with drams.
+Keys: Enter
+Frame: view-007.png
+
+2026-12-06T02:49:02+00:00
+The confirmation says I’ll have one dram left.
+Confirm the 49-dram purchase.
+Keys: Y
+Frame: view-008.png
+
+2026-12-06T02:49:11+00:00
+The ore moved to my pack. Yevven has 449 drams, and I have one; the buyback is only six. I’m keeping the piece for the smith.
+Close the trade screen, then read the world chart.
+Keys: Escape LeftShift+Comma
+Frame: view-009.png
+
+2026-12-06T02:49:15+00:00
+The chart offers Find town. I know the requested delivery is to Cinderhold.
+Find Cinderhold before setting out.
+Keys: LeftShift+T
+Frame: view-010.png
+
+2026-12-06T02:49:20+00:00
+Cinderhold is first in the list.
+Read the town location.
+Keys: Enter
+Frame: view-011.png
+
+2026-12-06T02:49:24+00:00
+Cinderhold is marked (6,6), four steps northwest of Sill.
+Head northwest to the marked town.
+Keys: Escape Numpad7 Numpad7 Numpad7 Numpad7
+Frame: view-012.png
+
+2026-12-06T02:49:31+00:00
+I’m standing on the Cinderhold marker with the ore and one dram.
+Enter Cinderhold and look for the smith.
+Keys: LeftShift+Period
+Frame: view-013.png
+
+2026-12-06T02:49:53+00:00
+For this directed delivery I have been given the forge's location northeast of the well. The road runs east under a long wall.
+Follow the road east to look for its entrance.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-014.png
+
+2026-12-06T02:50:04+00:00
+I can see an opening in the north wall and an anvil inside.
+Enter by the front opening.
+Keys: Numpad9 RightArrow RightArrow RightArrow UpArrow UpArrow UpArrow
+Frame: view-015.png
+
+2026-12-06T02:50:12+00:00
+A person right in front of me has a yellow mark.
+Ask what work or news they have.
+Keys: C UpArrow
+Frame: view-016.png
+
+2026-12-06T02:50:17+00:00
+This smith is Perret Lowbank. I can accept a request or read it first.
+Read what Perret actually needs.
+Keys: Q
+Frame: view-017.png
+
+2026-12-06T02:50:22+00:00
+The request welcomes bought iron and offers 24 drams and one fire clay. The fee won’t cover my purchase, but the piece is for this forge and I want to see the work done.
+Accept the iron request.
+Keys: C UpArrow A
+Frame: view-018.png
+
+2026-12-06T02:50:27+00:00
+Perret accepted me for the work. I want to hear what the smith would tell a person planning to buy it.
+Chat before delivering.
+Keys: C UpArrow C
+Frame: view-019.png
+
+2026-12-06T02:50:33+00:00
+There’s a specific question about buying loose choir-iron.
+Ask where to buy it and wait for the answer.
+Keys: C
+Frame: view-020.png
+
+2026-12-06T02:50:37+00:00
+Perret says to ask the arcanist in Sill.
+Read the rest of the answer.
+Frame: view-021.png
+
+2026-12-06T02:50:40+00:00
+The smith says it sometimes turns up among their minerals and can’t say what’s there today. That fits the piece I actually bought.
+Return to the smith’s actions to offer the ore.
+Keys: Escape C UpArrow
+Frame: view-022.png
+
+2026-12-06T02:50:46+00:00
+The one-piece delivery is available and releasing the request is a separate choice.
+Deliver the piece I bought in Sill.
+Keys: G
+Frame: view-023.png
+
+2026-12-06T02:50:51+00:00
+Perret took the iron, the log says the goods joined the smith’s trade stock, and I now have 25 drams at 40/40 HP.
+Save here and check what Perret remembers after Continue.
+Frame: view-024.png
+
+2026-12-06T02:51:10+00:00
+On a fresh Continue I’m beside Perret at the forge again.
+Reread the result from the same smith.
+Keys: C UpArrow
+Frame: view-025.png
+
+2026-12-06T02:51:15+00:00
+The delivery and release choices are gone. I’ll check Perret’s shop and my pack.
+Open chat, then look for Trade.
+Keys: C
+Frame: view-026.png
+
+2026-12-06T02:51:19+00:00
+Perret still offers ordinary trade.
+Check the two sides for the delivered ore and clay.
+Keys: F
+Frame: view-027.png
+
+2026-12-06T02:51:23+00:00
+There is one fire clay in my pack. Perret has twenty stacks and the first screen covers eighteen.
+Page down in the smith’s stock.
+Keys: PageDown
+Frame: view-028.png
+
+2026-12-06T02:51:27+00:00
+One remaining stock row is offscreen.
+Read the final row.
+Keys: DownArrow
+Frame: view-029.png
+
+2026-12-06T02:51:32+00:00
+The last row is one choir-iron ore on Perret’s side. I still have my two tonics and two meats, plus the fire clay and 25 drams. I came out 25 drams down and kept my health. I’m leaving the piece with the smith.
+Close trade and stop here.
+Keys: Escape
+Frame: view-030.png
