@@ -1,0 +1,132 @@
+Directed native Editor comparison on f02ab7b4376fcb007283d5438db141332033807d. I start from the identical untouched T5520 Dusk save used for the waiting baseline, seed 84 at Sill, 28/40 HP and 50 drams, SHA-256 80843588b7536ffbe9596f15a0f6057c4038f203dc6c9176fbe5e8fa5db39339. This is my matched fork of Pell’s ending; Pell stopped there. I want to see ordinary morning service from the right-hand counter, decide whether the oil is worth the quoted price, and see what happens if I stay past closing.
+
+2026-12-06T01:45:27+00:00
+I resumed beside the right-hand street-level doorway at T5520. This is the same dusk, health and purse as the earlier wait.
+Look at the starting ground frame.
+Frame: view-001.png
+
+2026-12-06T01:45:31+00:00
+At Dusk nobody is visible in the shop. I'll reproduce the original two steps east and this time read the stall itself.
+Move beside the counter and examine it.
+Keys: RightArrow RightArrow C UpArrow X
+Frame: view-002.png
+
+2026-12-06T01:45:41+00:00
+The stall says the Larder's provisioner usually tends it from Dawn through Height. The whole sentence fits. This gives me a specific reason to wait or come back in the morning. No pressure is visible and I want to stay.
+Close Examine and wait eleven ordinary turns beside the counter.
+Keys: Escape Period Period Period Period Period Period Period Period Period Period Period
+Frame: view-003.png
+
+2026-12-06T01:45:54+00:00
+The shop remains empty at Dusk. I'll keep a watch on it through the night.
+Wait twelve safe turns.
+Keys: Period Period Period Period Period Period Period Period Period Period Period Period
+Frame: view-004.png
+
+2026-12-06T01:46:10+00:00
+It is Dark now. I still have my 50 drams, 28 HP, and the doorway in sight.
+Wait twelve more turns here.
+Keys: Period Period Period Period Period Period Period Period Period Period Period Period
+Frame: view-005.png
+
+2026-12-06T01:46:23+00:00
+No counter service or danger is visible in the Dark. The shop's posted hours start at Dawn.
+Wait eleven turns to the same Dawn boundary as the earlier run.
+Keys: Period Period Period Period Period Period Period Period Period Period Period
+Frame: view-006.png
+
+2026-12-06T01:46:35+00:00
+The HUD has just reached Dawn. Nobody is at the stall on this first morning frame. I'll watch the room and the visible lane for somebody walking in.
+Wait four ordinary turns at the stall.
+Keys: Period Period Period Period
+Frame: view-007.png
+
+2026-12-06T01:47:01+00:00
+I saved at T6040 and started a fresh Play session with Continue. From the counter I still do not see anyone in the little room. I'll check in short intervals so I can catch the walk in.
+Wait four more turns in the resumed morning.
+Keys: Period Period Period Period
+Frame: view-008.png
+
+2026-12-06T01:47:09+00:00
+Still alone at the counter eight turns into Dawn. I can see the immediate entrance and the room; the east road is behind a wall.
+Wait four more turns.
+Keys: Period Period Period Period
+Frame: view-009.png
+
+2026-12-06T01:47:16+00:00
+There is no nearby threat and my health is steady. The counter hasn't changed yet.
+Watch for another three turns.
+Keys: Period Period Period
+Frame: view-010.png
+
+2026-12-06T01:47:22+00:00
+At the middle of Dawn the room still looks empty. I'll watch rather than move to another address.
+Wait three turns.
+Keys: Period Period Period
+Frame: view-011.png
+
+2026-12-06T01:47:32+00:00
+The doorway is narrow, and I am standing directly inside it. If someone needs to get past me, I should leave that square clear, as I eventually did in the first trial.
+Move two steps east to the far corner and watch the doorway.
+Keys: RightArrow RightArrow
+Frame: view-012.png
+
+2026-12-06T01:47:37+00:00
+The entrance is clear now. I don't yet see the provisioner.
+Wait four turns from the far corner and watch the shop.
+Keys: Period Period Period Period
+Frame: view-013.png
+
+2026-12-06T01:47:44+00:00
+Late Dawn is still quiet. I will give the walker more time with the entrance clear.
+Wait four more turns.
+Keys: Period Period Period Period
+Frame: view-014.png
+
+2026-12-06T01:48:08+00:00
+With the entrance clear I still haven't seen the keeper. The counter advertises service during Height too, so I'll allow another stretch of ordinary daytime.
+Wait ten turns through the next band change.
+Keys: Period Period Period Period Period Period Period Period Period Period
+Frame: view-015.png
+
+2026-12-06T01:48:20+00:00
+There is now a pale, person-shaped figure two squares west of me, level with the doorway. That is the first new occupant I've seen in the shop. I'll let them take a step before I try talking.
+Wait one turn and watch where the new arrival goes.
+Keys: Period
+Frame: view-016.png
+
+2026-12-06T01:48:43+00:00
+The figure moved from two tiles west to one tile northwest, beside the stall. I saved at T6390, stopped Play, and Continued in a fresh session. I'll see if they're still there and can talk.
+Interact northwest without advancing another turn.
+Keys: C Numpad7
+Frame: view-017.png
+
+2026-12-06T01:48:49+00:00
+It is Kesset Driftbent, provisioner, 20/20 HP. I can talk to the actual arrival in the shop. I want to know what this trip would cost.
+Chat with Kesset and inspect the offered topics.
+Keys: C
+Frame: view-018.png
+
+2026-12-06T01:48:55+00:00
+Kesset offers Trade. My own purse still has 50 drams.
+Open the shop to see the real oil quote.
+Keys: C
+Frame: view-019.png
+
+2026-12-06T01:49:01+00:00
+Kesset has all three measures for 49 drams. It would take all but one of my 50. I will get the full confirmation but decline an unpaid errand at that price, keeping the Mending Rite and my purse.
+Choose the whole lamp-oil stack and review the confirmation.
+Keys: DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow Enter
+Frame: view-020.png
+
+2026-12-06T01:49:11+00:00
+The confirmation says three items, 49 drams and one dram remaining after trade. I want to keep my funds.
+Choose No, cancel.
+Keys: N
+Frame: view-021.png
+
+2026-12-06T01:49:17+00:00
+After cancel, all three oils are still on Kesset's side, my pack still has the Mending Rite, and I have 50 drams. The provisioner was still walking when I spoke to them; I'll let one more ordinary turn pass so I can see where they finish.
+Leave the shop and wait once at the corner.
+Keys: Escape Period
+Frame: view-022.png
