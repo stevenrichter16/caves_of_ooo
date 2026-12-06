@@ -1,0 +1,52 @@
+{
+  "source": "632c2b631024c0e3a3322e38d3178d97566c3e24",
+  "fixture_revision": "1cfe228e1a4732e1776a6b6854de5b4b2f81bb5d",
+  "unity": {
+    "instance_id": "coo-spread-verify@30507956a6130368",
+    "unity_version": "6000.3.4f1",
+    "project_id": null,
+    "platform": "OSXEditor",
+    "is_batch_mode": false
+  },
+  "editor": {
+    "is_focused": true,
+    "play_mode": {
+      "is_playing": false,
+      "is_paused": false,
+      "is_changing": false
+    },
+    "active_scene": {
+      "path": "Assets/Scenes/Main/SampleScene.unity",
+      "guid": "8c9cfa26abfee488c85f1582747f6a02",
+      "name": "SampleScene"
+    }
+  },
+  "activity": {
+    "phase": "idle",
+    "since_unix_ms": 1796548224643,
+    "reasons": [
+      "tick"
+    ]
+  },
+  "compilation": {
+    "is_compiling": false,
+    "is_domain_reload_pending": false,
+    "last_compile_started_unix_ms": null,
+    "last_compile_finished_unix_ms": null,
+    "last_domain_reload_before_unix_ms": null,
+    "last_domain_reload_after_unix_ms": 1796548224461
+  },
+  "advice": {
+    "ready_for_tools": false,
+    "blocking_reasons": [
+      "stale_status"
+    ],
+    "recommended_retry_after_ms": 500,
+    "recommended_next_action": "retry_later"
+  },
+  "console_error_response": {
+    "success": true,
+    "message": "Retrieved 0 log entries.",
+    "data": []
+  }
+}
