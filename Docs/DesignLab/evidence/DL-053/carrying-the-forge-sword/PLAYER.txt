@@ -1,0 +1,214 @@
+2026-12-06T05:08:51+00:00 | Fresh limited-knowledge traveler, supplied purpose: You just bought a flame-quenched longsword in Cinderhold. You have a dagger, one dram and an open request. Decide how to prepare for the road and where, if anywhere, to go. Free choices within that assigned situation. No guidance on equipment choices, placement, fighting or destinations., source ee1665a07e4b36e0145ffcce339000f5bc1f289d. Native executable SHA-256 c2311af417e079e2515e77890a2949ef6385500fb72c98a12c2583ab93dedcb4.
+2026-12-06T05:08:51+00:00 | Continue independent fresh profile from DL-053/before-choosing-a-hand/ready-to-place/a063e2811939474dbc35d354fae2057f, turn 5060, Overworld.6.6.0. Quick.sav.gz SHA-256 5023dcdc2cab254c4d27b94b829156ebec4eba5b877094027118802d7804163b; Quick.json SHA-256 facd01e1739f382b9095931714f83ceccbc9ce3f896e574e22e5b9aae3de5fef.
+2026-12-06T05:08:59+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T05:09:15+00:00
+Frame: view-001.png
+
+2026-12-06T05:09:26+00:00
+The log says I took the new sword off. With one dram left I want to be sure what is in my hand before leaving.
+I should open my pack and see my sword and dagger.
+Requested keys: i
+Keys: i
+Frame: view-002.png
+
+2026-12-06T05:09:30+00:00
+The dagger gets the first swing in my left hand. The empty right only punches sometimes. I want the sword to be my regular swing with the dagger as backup.
+The left arrow should move the body selection toward my left hand.
+Requested keys: left
+Keys: left
+Frame: view-003.png
+
+2026-12-06T05:09:34+00:00
+My left hand is below the highlighted back slot. I want to see what changing that slot offers.
+Down then Enter should choose the left hand and show possible replacements.
+Requested keys: down enter
+Keys: down enter
+Frame: view-004.png
+
+2026-12-06T05:09:39+00:00
+The menu says first swing with fist while Remove is highlighted. I want to read the sword line before committing.
+Down should preview the sword in my left hand.
+Requested keys: down
+Keys: down
+Frame: view-005.png
+
+2026-12-06T05:09:43+00:00
+Left hand now says First swing for the sword. That is the job I want it to do.
+Enter should replace the dagger with the sword, leaving the dagger available.
+Requested keys: enter
+Keys: enter
+Frame: view-006.png
+
+2026-12-06T05:09:47+00:00
+It will unequip only the left-hand dagger. Good.
+Confirming should give the new sword the first swing.
+Requested keys: enter
+Keys: enter
+Frame: view-007.png
+
+2026-12-06T05:09:52+00:00
+The sword deals 1d8 per penetration and has a 40% chance to set a target ablaze on a damaging hit, which the target can resist. I want a dagger instead of a fist in my other hand.
+Right should select my empty right hand.
+Requested keys: right
+Keys: right
+Frame: view-008.png
+
+2026-12-06T05:09:56+00:00
+Right landed on body between the two hands. I will keep going across and check the slot.
+Right again should highlight something in the right column.
+Requested keys: right
+Keys: right
+Frame: view-009.png
+
+2026-12-06T05:10:00+00:00
+The right hand is right beneath the arm.
+Down and Enter should bring up the dagger for my right hand.
+Requested keys: down enter
+Keys: down enter
+Frame: view-010.png
+
+2026-12-06T05:10:04+00:00
+Down from the right arm somehow snapped sideways to the body. Rather than chase that highlight I will choose the dagger from Available Gear.
+Esc should undo the empty chooser, then Space and Enter should offer where the dagger goes.
+Requested keys: esc space enter
+Keys: esc space enter
+Frame: view-011.png
+
+2026-12-06T05:10:09+00:00
+Automatic placement explicitly puts the dagger after the sword, 15%, and removes nothing. I want to see which request I have.
+Enter should equip that backup. Esc should leave the pack, and I will try J for a journal.
+Requested keys: enter esc j
+Keys: enter esc j
+Frame: view-012.png
+
+2026-12-06T05:10:16+00:00
+J stepped me south, and the snake next to me bit my feet. I am at 33/40 and the snake has 12. I want to fend it off before going anywhere.
+Moving right into the red snake should attack with my left-hand long sword first, possibly set it ablaze if I damage it, and sometimes follow with my right-hand dagger (15%).
+Requested keys: right
+Keys: right
+Frame: view-013.png
+
+2026-12-06T05:10:20+00:00
+The sword killed it for 12 and I gained 42 XP. The villagers like me better. I have no money for more supplies, and a fresh snake body has a harvest prompt.
+C and a direction to the right should let me collect something for the trip.
+Requested keys: c right
+Keys: c right
+Frame: view-014.png
+
+2026-12-06T05:10:26+00:00
+Kindle raw meat with fire-moss sounds like cooking it, but fire-moss may be precious. I will take what's edible now and decide later.
+G should let me pick which of the four items I carry.
+Requested keys: g
+Keys: g
+Frame: view-015.png
+
+2026-12-06T05:10:31+00:00
+Meat, seed, and fruit could be useful at a stall and I have plenty of room even counting the corpse. The pickup window says 150 lb while my vitals say 270, but I am nowhere near either.
+Tab should take all, then I will check F1 for the quest controls.
+Requested keys: tab f1
+Keys: tab f1
+Frame: view-016.png
+
+2026-12-06T05:10:36+00:00
+A nearby fire or bed can heal me, according to these notes. I want the keyboard controls for requests and recovery.
+Two pages right should get past the controller controls.
+Requested keys: right right
+Keys: right right
+Frame: view-017.png
+
+2026-12-06T05:10:40+00:00
+I found the keyboard section and want the next page.
+Right should show more bindings.
+Requested keys: right
+Keys: right
+Frame: view-018.png
+
+2026-12-06T05:10:44+00:00
+Q is quest log. I want the name and terms before I spend any of my loot.
+Esc then Q should show the open request.
+Requested keys: esc q
+Keys: esc q
+Frame: view-019.png
+
+2026-12-06T05:10:49+00:00
+The smith wants iron. I need to know what counts before handing him a dagger or selling anything.
+Tab should show the terms and maybe point to a source.
+Requested keys: tab
+Keys: tab
+Frame: view-020.png
+
+2026-12-06T05:10:54+00:00
+One choir-iron ore from (5,6), due back here at (6,6), is worth 24 drams and fire clay. Digging costs standing. I would rather trade my snake haul for the ore if a seller has it. I will look one cell west.
+Esc then Shift-comma should open the world map around Cinderhold.
+Requested keys: esc shift+,
+Keys: esc shift+,
+Frame: view-021.png
+
+2026-12-06T05:10:58+00:00
+Cinderhold is the roof at 6,6. West is my destination.
+Left should take me to the recorded source and tell me the terrain.
+Requested keys: left
+Keys: left
+Frame: view-022.png
+
+2026-12-06T05:11:02+00:00
+Uncharted Grovelands. I will look for the ore or a merchant here before deciding whether the payment is worth digging.
+Shift-period should take me into 5,6.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-023.png
+
+2026-12-06T05:11:07+00:00
+I see a group around a campfire northwest and rows of gray stones northeast. I would like to find out whether the stones are the ore without walking into the camp.
+L and three northeast cursor steps should identify the nearest row.
+Requested keys: l kp9 kp9 kp9
+Keys: l kp9 kp9 kp9
+Frame: view-024.png
+
+2026-12-06T05:11:12+00:00
+They are fruiting bodies, not ore. I will check who is in sight; maybe the camp trades.
+Tab should list local people and creatures.
+Requested keys: tab
+Keys: tab
+Frame: view-025.png
+
+2026-12-06T05:11:16+00:00
+There is actually a wayfaring merchant four southeast, opposite another sari-snake. I would like to see the merchant's prices.
+Esc twice should take me back to moving, then three southeast steps should put me within trading distance.
+Requested keys: esc esc kp3 kp3 kp3
+Keys: esc esc kp3 kp3 kp3
+Frame: view-026.png
+
+2026-12-06T05:11:22+00:00
+The merchant moved northwest. I will step west to meet them and gauge the snake's approach.
+Left should put me next to the merchant if they stay there.
+Requested keys: left
+Keys: left
+Frame: view-027.png
+
+2026-12-06T05:11:26+00:00
+Both crossed north of me. I can head a little northwest, close enough to see the merchant and protect myself if the snake gets near.
+A northwest step should get me close without bumping either.
+Requested keys: kp7
+Keys: kp7
+Frame: view-028.png
+
+2026-12-06T05:11:31+00:00
+The merchant took a swing at the snake and missed. With the snake directly north and my sword ready I want to help before trying to trade.
+Bumping north should swing the long sword; a 12 point hit last time does not guarantee another kill.
+Requested keys: up
+Keys: up
+Frame: view-029.png
+
+2026-12-06T05:11:36+00:00
+I missed, took a bite and now bleed 1d8 per turn. The snake has 10 HP. I will strike once more while the merchant is helping and then find relief.
+North should attack it with my sword again.
+Requested keys: up
+Keys: up
+Frame: view-030.png
+
+2026-12-06T05:11:40+00:00
+The second swing killed it, I stopped bleeding at 25, and the merchant is one north on the remains. I'll ask for trade before they walk off.
+C then north should offer the merchant's actions.
+Requested keys: c up

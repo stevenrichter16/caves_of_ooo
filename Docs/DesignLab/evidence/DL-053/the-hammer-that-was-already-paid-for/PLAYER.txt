@@ -1,0 +1,125 @@
+2026-12-06T05:08:55+00:00 | Independent limited-knowledge simulated traveler on the seed-84 T3800 save. Directed purpose: consider whether and how to outfit yourself using a dagger, warhammer and 36 drams before town or road travel. Player chooses stance and actions. Private 1024 by 768 request., source ee1665a07e4b36e0145ffcce339000f5bc1f289d. Native executable SHA-256 c2311af417e079e2515e77890a2949ef6385500fb72c98a12c2583ab93dedcb4.
+2026-12-06T05:08:55+00:00 | Continue independent fresh profile from DL-051/when-the-counter-moves/saving-for-the-sword/1ed8c1d7000a4a14bad759948c5dd678, turn 3800, Overworld.6.6.0. Quick.sav.gz SHA-256 cb3f9cae23b7f978e7d8ad71228c6099a8b66288793cc98cd5ff2d042dbe98b8; Quick.json SHA-256 0e35cbac99e8d7963e5974ae92d1cce07b69c098da7a0ccfe7e001ec6405db20.
+2026-12-06T05:09:03+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T05:09:20+00:00
+Frame: view-001.png
+
+2026-12-06T05:09:27+00:00
+I have all 40 HP and 36 drams. I want to see what I can already carry into a fight.
+Inventory should tell me the reach or damage and which weapon I have in hand.
+Requested keys: i
+Keys: i
+Frame: view-002.png
+
+2026-12-06T05:09:32+00:00
+The dagger gets the first swing. A bare right fist only gets 15%. I want the 2d4+1 warhammer doing the reliable work and the dagger as my extra.
+Switching panes should let me choose the hammer and find out which hand gets it.
+Requested keys: space enter
+Keys: space enter
+Frame: view-003.png
+
+2026-12-06T05:09:37+00:00
+Ah, the hammer takes both hands and will put my dagger away. I'll give up the extra swing. I expect one hard first swing, with a small chance a damaging hit stuns something for two turns unless it shakes it off.
+Auto-equip should put the hammer into both hands and keep the dagger in my pack.
+Requested keys: enter
+Keys: enter
+Frame: view-004.png
+
+2026-12-06T05:09:41+00:00
+Right hand is first swing and left says supporting grip. I'm keeping my drams for later. I want to see what lies outside this town.
+Close the pack and bring up my travel map.
+Requested keys: esc shift+,
+Keys: esc shift+,
+Frame: view-005.png
+
+2026-12-06T05:09:46+00:00
+There is another roof to my west. I could follow the road and check what lies between us.
+Going one cell west and entering should let me walk the country between the two towns.
+Requested keys: left shift+.
+Keys: left shift+.
+Frame: view-006.png
+
+2026-12-06T05:09:51+00:00
+I see a figure out by a cluster of brown shapes southwest of me. I'd like a closer look while I have a way back.
+A few paces southwest should reveal whether anything here minds my approach.
+Requested keys: kp1 kp1 kp1
+Keys: kp1 kp1 kp1
+Frame: view-007.png
+
+2026-12-06T05:09:56+00:00
+The figure has moved a little. I can't tell who it is yet.
+Close some of the gap, then look for a reaction or a name.
+Requested keys: left left left left left
+Keys: left left left left left
+Frame: view-008.png
+
+2026-12-06T05:10:02+00:00
+Something called a blooming body was between us. Two westward steps cost me no health and broke it. I don't want to swing at a person by mistake.
+Help should give me a way to inspect the figure from here.
+Requested keys: f1
+Keys: f1
+Frame: view-009.png
+
+2026-12-06T05:10:06+00:00
+The notes start with controller instructions. I'm looking for the keyboard look control.
+Advance to the keyboard controls.
+Requested keys: right right
+Keys: right right
+Frame: view-010.png
+
+2026-12-06T05:10:10+00:00
+L is look. The figure is six tiles west of me.
+Moving the look cursor onto it should give me a name and health.
+Requested keys: esc l left left left left left left
+Keys: esc l left left left left left left
+Frame: view-011.png
+
+2026-12-06T05:10:18+00:00
+It's a hostile spore shambler, 16 HP, already bloomed. I've got 40 HP and a hammer, so I'll take a chance on it.
+It may meet me halfway. I'll watch my health when we get close.
+Requested keys: esc left left left left
+Keys: esc left left left left
+Frame: view-012.png
+
+2026-12-06T05:10:23+00:00
+The shambler is drifting away west. There is still open ground beside it.
+Following its line should eventually bring the hammer within reach.
+Requested keys: left left left left left left
+Keys: left left left left left left
+Frame: view-013.png
+
+2026-12-06T05:10:30+00:00
+I'm gaining on it, but slowly. I'll give it until the edge of these trees.
+I should catch up and take a swing if it turns or runs into cover.
+Requested keys: left left left left left left left left left left left left
+Keys: left left left left left left left left left left left left
+Frame: view-014.png
+
+2026-12-06T05:10:40+00:00
+It missed with a tendril, and one right-hand warhammer hit its left arm for 16. The log says stunned and killed, 42 XP. I want to see what the shambler left.
+Look at the patches three and four steps east before stepping onto them.
+Requested keys: l right right right
+Keys: l right right right
+Frame: view-015.png
+
+2026-12-06T05:10:46+00:00
+Glimmer-brine and fire-moss are tempting, but there's bloom spores on the corpse too. I'll leave the patch alone and head for that second village.
+On the world map I should still be a few steps east of the other roof.
+Requested keys: esc shift+,
+Keys: esc shift+,
+Frame: view-016.png
+
+2026-12-06T05:10:50+00:00
+Two cells left brings me to the next roof.
+I'd like to learn the village name and see whether it offers a good stopping place.
+Requested keys: left left
+Keys: left left
+Frame: view-017.png
+
+2026-12-06T05:10:56+00:00
+Made it to Morrowfast with all my health and money. That's my stopping place. I'd come back to find out what the villagers sell and whether I can collect the shambler's glimmer-brine once the spores are gone.
+Enter the village and save so I can start there next time.
+Requested keys: shift+. f5
+Keys: shift+. f5
+Frame: view-018.png
