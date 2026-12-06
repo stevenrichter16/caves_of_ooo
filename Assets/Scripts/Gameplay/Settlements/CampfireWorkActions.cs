@@ -35,7 +35,7 @@ namespace CavesOfOoo.Core
                 || owner.GetPart<ThermalPart>() is not { } heat || heat.ParentEntity != owner
                 || !WorldResourceActions.Finite(heat.Temperature) || heat.Temperature >= CookingService.MinimumFiniteCookingTemperature)
                 return null;
-            return EmptyFuelAdvice + " Then light the coals with a lit torch or a flint striker. You can also cook meat at a public cooking fire without bringing fuel.";
+            return EmptyFuelAdvice + " A nearby flame, a lit torch or a flint striker can light the coals. At a village campfire, check for Cook before buying fuel.";
         }
         /// <summary>Salvaged timber carried, counting every stack.</summary>
         internal static int TimberCarried(Entity actor)
