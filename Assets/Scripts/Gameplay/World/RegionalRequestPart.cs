@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CavesOfOoo.Concerns;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Storylets;
 
@@ -49,21 +50,58 @@ namespace CavesOfOoo.Core
         }
         private bool Finished(Entity actor)=>Completed||actor.GetIntProperty(completionKey)==1;
 
-        internal static bool CanAskSmithAboutGrove(Entity smith, Entity listener, string topic)
+        private static RegionalRequestPart GroveSmithAtCounter(Entity smith, Entity listener, out OverworldZoneManager manager)
         {
+            manager = null;
             var request = smith?.GetPart<RegionalRequestPart>();
             var zone = SettlementRuntime.ActiveZone;
             if (request?.DefinitionId != "cinderhold-iron" || request.ParentEntity != smith || ConversationManager.Speaker != smith
                 || ConversationManager.Listener != listener || ConversationManager.CurrentConversation?.ID != "Shop_Weaponsmith"
                 || smith.GetPart<ConversationPart>()?.ConversationID != "Shop_Weaponsmith"
-                || !request.Context(listener, zone, true, out var manager) || manager.ActiveZone != zone) return false;
+                || !request.Context(listener, zone, true, out manager) || manager.ActiveZone != zone) return null;
+            return request;
+        }
 
+        internal static bool CanAskSmithAboutGrove(Entity smith, Entity listener, string topic)
+        {
+            var request = GroveSmithAtCounter(smith, listener, out var manager);
+            if (request == null) return false;
             string node = ConversationManager.CurrentNode?.ID;
-            if (topic == "loose") return node == "Start" && SillCourtComposition.MatchesSite(manager, SillCourtComposition.ZoneID);
+            if (topic == "loose") return node == "Start" && (SillCourtComposition.MatchesSite(manager, SillCourtComposition.ZoneID)
+                || HasLooseIronForSale(smith, listener));
             if (!RegionalSituations.SourceAllowed(request.definition, manager)) return false;
             if (topic == "fires") return node == "Start";
             return topic == "cathedral" && node == "GroveFires"
                 && AreaCompositionScope.IsCathedralSite(manager.WorldMap.GetPOI(5, 4));
+        }
+
+        private static bool HasLooseIronForSale(Entity smith, Entity visitor)
+        {
+            if (TradeSystem.TraderUnableToTrade(smith, out _)) return false;
+            var pack = smith.GetPart<InventoryPart>();
+            foreach (var item in TradeSystem.GetTraderStock(smith))
+                if (item.BlueprintName == "ChoirIron" && pack.CanConsumeOne(item)
+                    && WorldResourceActions.Carried(smith, item, single: false) && TradeSystem.CanBeTraded(item, visitor, smith, "Buy"))
+                    return true;
+            return false;
+        }
+
+        internal static string AskSmithAboutGrove(Entity smith, Entity visitor, string topic)
+        {
+            const string unavailable = "grove_referral_unavailable";
+            if (topic != "loose") return CanAskSmithAboutGrove(smith, visitor, topic) ? null : unavailable;
+            if (ConversationManager.CurrentNode?.ID != "Start" || GroveSmithAtCounter(smith, visitor, out var manager) == null)
+                return unavailable;
+            bool sill = SillCourtComposition.MatchesSite(manager, SillCourtComposition.ZoneID);
+            bool local = HasLooseIronForSale(smith, visitor);
+            var answer = ConversationManager.CurrentConversation.GetNode("LooseIron");
+            if (answer == null || !sill && !local) return unavailable;
+
+            // Capture the answer at this exchange. Redrawing text must not query inventory or item vetoes.
+            const string here = "I have loose choir-iron here. Ask to trade and I'll show you my price.";
+            var speech = local && sill ? here + "\n\n" + answer.Text : local ? here : answer.Text;
+            ConversationManager.CurrentNode = new NodeData { ID = answer.ID, Text = speech, Choices = answer.Choices, AllowEscape = answer.AllowEscape };
+            return null;
         }
 
         private Entity DeliveryCargo(OverworldZoneManager manager, Entity holder)

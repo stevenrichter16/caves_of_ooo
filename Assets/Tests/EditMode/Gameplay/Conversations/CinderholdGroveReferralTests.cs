@@ -64,6 +64,13 @@ namespace CavesOfOoo.Tests
             Assert.True(ConversationManager.SelectChoice(row));
         }
 
+        void ClearCounterOre()
+        {
+            var shelf = smith.GetPart<InventoryPart>();
+            foreach (var ore in shelf.Objects.Where(item => item.BlueprintName == "ChoirIron").ToArray())
+                Assert.True(shelf.RemoveObject(ore));
+        }
+
         [TestCase(false, false)] [TestCase(true, false)] [TestCase(false, true)]
         public void StepAsideKeepsItsKeyBesideChatAndTheSmithsRequest(bool accepted, bool blocked)
         {
@@ -101,6 +108,7 @@ namespace CavesOfOoo.Tests
             Assert.GreaterOrEqual(Row("What should I carry out there?"), 0);
             AskQuestion(Buy);
             Assert.That(ConversationManager.CurrentText, Does.Contain("arcanist in Sill").And.Contain("sometimes").And.Contain("shelf today"));
+            if (delivered) StringAssert.StartsWith("I have loose choir-iron here.", ConversationManager.CurrentText);
             AskQuestion("Back to the forge.");
             AskQuestion(Ask);
             Assert.That(ConversationManager.CurrentText, Does.Contain("fire in the fungal fields").And.Contain("plenty of fields have none").And.Contain("trade for a piece"));
@@ -136,6 +144,7 @@ namespace CavesOfOoo.Tests
         [TestCase(false)] [TestCase(true)]
         public void BuyingLeadRechecksSillOnSelection(bool replaced)
         {
+            ClearCounterOre();
             Chat(smith);
             int row = Row(Buy);
             Assert.GreaterOrEqual(row, 0);
@@ -144,6 +153,69 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
             Assert.AreEqual(-1, Row(Buy));
             Assert.GreaterOrEqual(Row(Ask), 0);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void TheSmithCanShowHisActualOreInTradeThenStopOfferingIt(bool sill)
+        {
+            ClearCounterOre();
+            if (!sill) manager.WorldMap.SetPOI(10, 10, null);
+            var ore = factory.CreateEntity("ChoirIron");
+            Assert.True(smith.GetPart<InventoryPart>().AddObject(ore));
+            TradeSystem.SetDrams(player, 3);
+            var tick = WorldClock.CurrentTick;
+            int areas = manager.CachedZoneCount;
+            Chat(smith);
+            AskQuestion(Buy);
+            StringAssert.StartsWith("I have loose choir-iron here.", ConversationManager.CurrentText);
+            Assert.AreEqual(sill, ConversationManager.CurrentText.Contains("arcanist in Sill"));
+            Assert.AreEqual(3, TradeSystem.GetDrams(player));
+            Assert.AreEqual(tick, WorldClock.CurrentTick);
+            Assert.False(request.Accepted);
+            Assert.AreSame(smith, ore.GetPart<PhysicsPart>().InInventory);
+            Assert.False(ConversationManager.SelectChoice(Row("[Let's trade.]")));
+            try { Assert.AreSame(smith, ConversationManager.PendingTradePartner); }
+            finally { ConversationManager.PendingTradePartner = null; }
+            CollectionAssert.Contains(TradeSystem.GetTraderStock(smith), ore);
+
+            TradeSystem.SetDrams(player, TradeSystem.GetBuyPrice(ore, TradeSystem.GetTradePerformance(player), smith));
+            Assert.True(TradeSystem.BuyFromTrader(player, smith, ore, out var reason), reason);
+            Assert.AreSame(player, ore.GetPart<PhysicsPart>().InInventory);
+            Chat(smith);
+            if (sill)
+            {
+                AskQuestion(Buy);
+                StringAssert.StartsWith("I'd ask for the arcanist in Sill.", ConversationManager.CurrentText);
+            }
+            else Assert.AreEqual(-1, Row(Buy));
+            Assert.AreEqual(areas, manager.CachedZoneCount);
+        }
+
+        [TestCase("reserved")] [TestCase("no trade")] [TestCase("foreign owner")] [TestCase("special")]
+        public void TheLocalAnswerUsesSaleableOwnedStock(string condition)
+        {
+            ClearCounterOre();
+            var ore = factory.CreateEntity("ChoirIron");
+            Assert.True(smith.GetPart<InventoryPart>().AddObject(ore));
+            switch (condition)
+            {
+                case "reserved": ore.AddPart(new LocalPorterReservationPart()); break;
+                case "no trade": ore.Tags["NoTrade"] = ""; break;
+                case "foreign owner": ore.GetPart<PhysicsPart>().InInventory = player; break;
+                case "special":
+                    var stock = smith.GetPart<MerchantStockPart>() ?? new MerchantStockPart();
+                    if (stock.ParentEntity == null) smith.AddPart(stock);
+                    stock.Specials.Clear();
+                    stock.SpecialKeys.Clear();
+                    stock.Specials.Add(ore);
+                    stock.SpecialKeys.Add(null);
+                    Assert.True(MerchantStockService.IsSpecial(smith, ore));
+                    break;
+            }
+            Chat(smith);
+            AskQuestion(Buy);
+            Assert.AreEqual(condition == "special", ConversationManager.CurrentText.StartsWith("I have loose choir-iron here."));
+            StringAssert.Contains("arcanist in Sill", ConversationManager.CurrentText);
         }
 
         [TestCase(false)] [TestCase(true)]

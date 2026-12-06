@@ -16,7 +16,7 @@
             },
             {
               "Text": "Where could I buy loose choir-iron?",
-              "Target": "LooseIron",
+              "Target": "",
               "Predicates": [{ "Key": "IfCanAskSmithAboutGrove", "Value": "loose" }],
               "Actions": [{ "Key": "AskSmithAboutGrove", "Value": "loose" }]
             },

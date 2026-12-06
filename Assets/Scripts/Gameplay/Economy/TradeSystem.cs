@@ -460,12 +460,12 @@ namespace CavesOfOoo.Core
             if (trader == null) return result;
 
             var inv = trader.GetPart<InventoryPart>();
-            if (inv == null) return result;
+            if (inv?.Objects == null) return result;
 
             for (int i = 0; i < inv.Objects.Count; i++)
             {
                 var item = inv.Objects[i];
-                if (item.GetPart<CommercePart>() != null && AllowsTraderItem(trader, item, fromTrader: true))
+                if (item?.GetPart<CommercePart>() != null && AllowsTraderItem(trader, item, fromTrader: true))
                     result.Add(item);
             }
             return result;
