@@ -1,0 +1,219 @@
+2026-12-06T04:15:52+00:00 | Returning limited-knowledge simulated observer Rue. Free continuation from Brook, Sill T3749 at dawn, seed 137 edition 5, 27/40 HP, 52 drams. Before any frame, notes or reminder the coordinator asked what Rue remembered, what they wanted, and their first key. Rue: I remember the little red patch on the road east of Cinderhold’s well. I took all three mats, sold Dovrin just one, and came back the next morning curious to see the edge it made. The snake followed me into the shop, and when I tried to freeze it I got Dovrin instead. They wouldn’t talk to me after they thawed. I’d like to find a different weaponsmith who’ll take one of my last two mats, then see what that one makes. My first input would be Shift+, to get onto the world map., source efdf2df7f8ec7825696450f6613f9c00c6a1ec91. Native executable SHA-256 5d30d87ae35161f7e33c82a0db5e09c8ecf5515577f622102eb70377a44fff4b.
+2026-12-06T04:15:52+00:00 | Continue independent fresh profile from DL-050/the-offer-at-sill/refused-at-dawn/a063e2811939474dbc35d354fae2057f, turn 3749, Overworld.10.10.0. Quick.sav.gz SHA-256 f782d4e2a074266b694a36691ad90ab6178f3035b311f78dcc59ccc9312f8ced; Quick.json SHA-256 3cc00a4510d3e408fa6c626cdb6e57453b3c71699c0d406a0dd952fd162ceef7.
+2026-12-06T04:16:00+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T04:16:31+00:00
+I want to find a different weaponsmith who will take another mat, since Dovrin refused me last time. My first move is up to the chart.
+Requested keys: shift+,
+Keys: shift+,
+Frame: view-001.png
+
+2026-12-06T04:16:41+00:00
+I am on the chart at Sill. Cinderhold has a forge yard I know, and I never went inside its shops. It is the first place I would look for a weaponsmith.
+Four northwest steps should put me in Cinderhold. I will ask at the buildings bordering the forge yard.
+Requested keys: kp7 kp7 kp7 kp7
+Keys: kp7 kp7 kp7 kp7
+Frame: view-002.png
+
+2026-12-06T04:16:47+00:00
+The village chart confirms Cinderhold. I remember the well and a small house a little southeast of it.
+I can check the house next to the yard for a weaponsmith.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-003.png
+
+2026-12-06T04:16:53+00:00
+I can see someone in purple sitting inside the house southeast of the well. I can identify them from the road with Look.
+I want to know whether this person just south of the forge yard works with weapons.
+Requested keys: shift+l kp3 kp3 kp3 kp3 kp3 kp3 kp3 kp3 kp3 right right right right right right right right right right right
+Keys: shift+l kp3 kp3 kp3 kp3 kp3 kp3 kp3 kp3 kp3 right right right right right right right right right right right
+Frame: view-004.png
+
+2026-12-06T04:17:07+00:00
+The purple person is a scribe. The big building north of the yard is my next lead. There was a red symbol in there last time.
+Moving east along the road should reveal the occupants of the northern building.
+Requested keys: esc right right right right right right right right right right right right right right right
+Keys: esc right right right right right right right right right right right right right right right
+Frame: view-005.png
+
+2026-12-06T04:17:18+00:00
+Inside is a person standing near something shaped like an anvil. I am going to introduce myself.
+Five steps up through the open entrance put me southeast of this likely smith.
+Requested keys: up up up up up c kp7
+Keys: up up up up up c kp7
+Frame: view-006.png
+
+2026-12-06T04:17:25+00:00
+Rennel Colwick is the quartermaster. I want to ask if they know who works the anvil.
+There may be a lead about the local forge or an opportunity to use it.
+Requested keys: c
+Keys: c
+Frame: view-007.png
+
+2026-12-06T04:17:32+00:00
+Rennel lends weapons and takes returns. I want a smith or someone who actually uses moss. There is a second person at the far side of the anvil.
+Look should tell me who the second person in the workshop is.
+Requested keys: esc shift+l kp9 kp9 right right right right right right right right
+Keys: esc shift+l kp9 kp9 right right right right right right right right
+Frame: view-008.png
+
+2026-12-06T04:17:42+00:00
+The person I looked at is a merchant. Two other people stand against the east wall nearby.
+I want to identify the people standing by the workroom counter.
+Requested keys: kp3 kp3 right
+Keys: kp3 kp3 right
+Frame: view-009.png
+
+2026-12-06T04:17:47+00:00
+The first is a villager.
+The person just below them may be a smith.
+Requested keys: down
+Keys: down
+Frame: view-010.png
+
+2026-12-06T04:17:53+00:00
+There is a tinker but nobody called a weaponsmith here. I am curious whether I can do the work myself at that anvil instead of selling the moss.
+Approaching the anvil should reveal what I can make with the mats.
+Requested keys: esc right right right right right c kp9
+Keys: esc right right right right right c kp9
+Frame: view-011.png
+
+2026-12-06T04:18:02+00:00
+The anvil offers only haul and examine. I will check the little orange workstation beside it. If this forge cannot take a mat, I will travel on.
+Maybe the forge itself is where I need to work.
+Requested keys: esc c kp7
+Keys: esc c kp7
+Frame: view-012.png
+
+2026-12-06T04:18:11+00:00
+The tray offers recovery of an axe head through oil. That sounds potentially useful if I can make my own weapon. I will look at the red workstation before disturbing the tray.
+There may be a real forge next to the oil and anvil.
+Requested keys: esc left left left c kp7
+Keys: esc left left left c kp7
+Frame: view-013.png
+
+2026-12-06T04:18:20+00:00
+The forge is real but shows no quenches carried, though I have the two raw mats. I need a craftsperson who knows how to use raw moss. I will ask the tinker.
+A local tinker may sell the quench or know the recipe.
+Requested keys: esc right right right right right right right right right right c kp3
+Keys: esc right right right right right right right right right right c kp3
+Frame: view-014.png
+
+2026-12-06T04:18:30+00:00
+Darret Pennel is here and willing to talk.
+I hope to see a conversation about the forge or ingredients.
+Requested keys: c
+Keys: c
+Frame: view-015.png
+
+2026-12-06T04:18:34+00:00
+Darret offers to tell me about the area. I want a lead before trying another town at random.
+Their local knowledge may point me toward a local smith or another settlement.
+Requested keys: b
+Keys: b
+Frame: view-016.png
+
+2026-12-06T04:18:40+00:00
+Darret tells me about salvage in ruins. That sounds like a separate trip. I am going to try the next town on the chart where I can ask a weaponsmith instead.
+The compact settlement overview may help me choose a nearby town.
+Requested keys: esc shift+, v
+Keys: esc shift+, v
+Frame: view-017.png
+
+2026-12-06T04:18:47+00:00
+There is another settlement three squares due west. That is close enough to try tonight.
+Three steps west will name the next town.
+Requested keys: left left left
+Keys: left left left
+Frame: view-018.png
+
+2026-12-06T04:18:52+00:00
+This town is Morrowfast. It is uncharted on foot.
+I will look for a sign, a shop, or a resident to ask about this place.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-019.png
+
+2026-12-06T04:18:59+00:00
+Morrowfast is a grove settlement. There are several residents by the village square, including a blue-clad traveler east of me and two with exclamation marks north. I will ask the nearest marked resident.
+The person near the well might know the local trade.
+Requested keys: down down down c kp1
+Keys: down down down c kp1
+Frame: view-020.png
+
+2026-12-06T04:19:06+00:00
+Her name is Farra Sprig. Her marker makes me hope she can help.
+I want to know what Farra does here.
+Requested keys: c
+Keys: c
+Frame: view-021.png
+
+2026-12-06T04:19:13+00:00
+Farra runs a supper room and needs things from outside town. I have berries and dried meat besides the moss, and I want to know if I can help someone on the way.
+Farra may want something I already carry.
+Requested keys: a
+Keys: a
+Frame: view-022.png
+
+2026-12-06T04:19:19+00:00
+Farra wants a tagged basket, a different journey. I have no lead to another local smith. I will try the village down the road southeast of Cinderhold and keep my mats unless a smith can actually use them.
+The chart lets me make the journey to that next town before nightfall.
+Requested keys: esc shift+,
+Keys: esc shift+,
+Frame: view-023.png
+
+2026-12-06T04:19:25+00:00
+The next village is four east and two south.
+I want to see its workshops before settling down for the evening.
+Requested keys: kp3 kp3 right right shift+.
+Keys: kp3 kp3 right right shift+.
+Frame: view-024.png
+
+2026-12-06T04:19:33+00:00
+This town has a red forge-shaped sign near the central well. There is a post just west of it. I will read that first.
+The sign might identify a nearby workshop or its keeper.
+Requested keys: kp7 left left left c left
+Keys: kp7 left left left c left
+Frame: view-025.png
+
+2026-12-06T04:19:42+00:00
+A crossing wayboard actually offers to kindle it using fire-moss! That could be a new use of one mat, but I do not want to burn the town sign by mistake.
+Examining should tell me what this board is for before I decide.
+Requested keys: x
+Keys: x
+Frame: view-026.png
+
+2026-12-06T04:19:50+00:00
+The wayboard is simply wood, with directions to Gantry exchange, records office and caravan rest. It would burn. I will keep my mats and check the people in the exchange instead.
+The crowded southwest room looks like the stores. I will identify the gray-clad person there and ask about trading.
+Requested keys: esc shift+l kp1 kp1 kp1 kp1 kp1 kp1 kp1 kp1 left left left left left left left left left left
+Keys: esc shift+l kp1 kp1 kp1 kp1 kp1 kp1 kp1 kp1 left left left left left left left left left left
+Frame: view-027.png
+
+2026-12-06T04:20:05+00:00
+That is the elder. Someone with a marker stands by the entrance. The snake is right beside me again, so I would rather check from here than drag it into another shop.
+The marked resident might be a merchant or smith.
+Requested keys: kp9
+Keys: kp9
+Frame: view-028.png
+
+2026-12-06T04:20:14+00:00
+Ostrel is a friendly merchant rather than a weaponsmith. I have spent the day following my own lead and turned up a tinker, a loan rack and general merchants. I am done asking tonight. I want to leave the snake outside Gantry without hurting anyone.
+Calming the snake directly east of me should give me a chance to leave the square.
+Requested keys: esc 6 right
+Keys: esc 6 right
+Frame: view-029.png
+
+2026-12-06T04:20:21+00:00
+The snake is peaceful; I have a clear exit. I would keep my two mats for a real weaponsmith I happen to meet. I would not spend another day guessing towns. If I come back to Cinderhold I would look into that axe head and how to make a proper quench myself.
+I will stop on the chart above Gantry with the two mats and the wayboard intact.
+Requested keys: shift+,
+Keys: shift+,
+Frame: view-030.png
+
+2026-12-06T04:20:27+00:00
+I made it to the chart above Gantry. I still have the original mats and 52 drams. My next undertaking would be checking the Cinderhold axe head if I wanted to make an edge myself. I would hand one mat to the next weaponsmith I happened across, but I have no direction to one now.
+I want to keep this ending and the choice to carry the moss onward.
+Requested keys: f5
+Keys: f5
+Frame: view-031.png
