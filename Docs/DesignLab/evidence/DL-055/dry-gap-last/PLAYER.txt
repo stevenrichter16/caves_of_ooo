@@ -1,0 +1,9 @@
+2026-12-06T05:57:41+00:00 | Directed final signed-player verification, synthetic dry-gap save, seed 84 edition 5. Inspect the gap and off-axis creature before and after an eastward Ground Surge. Check the unspent dose., source 6ecee3875c0e8a6913482b13de7ea203246c6079. Native executable SHA-256 33dd70f1396bd7eebacfb4d5364b78a1e132d9048689f561f1c6f6362efbcd2b.
+2026-12-06T05:57:41+00:00 | Continue independent fresh profile from DL-055/controlled-circuit/dry-gap/de550000000000000000000000000001, turn 4660, Overworld.5.6.0. Quick.sav.gz SHA-256 9ee706bdb8372c406aed4236dbf5f21cda2925d0d1043129b3d101b9bf57804d; Quick.json SHA-256 39042e70e95c12adf2fb76cdf7e64b863ca035f2b51d0c28928440e0f69070e3.
+2026-12-06T05:57:50+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T05:57:58+00:00 | I am at (40,12) and can see the creature one east and two north in this prepared patch. I'll check the intervening square first for an electrical path. | Keys l kp9 | empty-gap.jpg
+2026-12-06T05:58:02+00:00 | The intervening square is listed as empty ground. I'll check the creature and its footing one tile north of that gap. | Keys up | creature-before.jpg
+2026-12-06T05:58:06+00:00 | The scrabbler is 15/15 in a puddle. It is away from the direct wave. I expect an eastward cast to miss because the gap is dry. | Keys esc 4 right | cast-east.jpg
+2026-12-06T05:58:10+00:00 | It says 'Your ground surge crackles across the ground.' I saw a straight eastward line of sparks. I will check whether the scrabbler was affected after the turn. | Keys l kp9 up | creature-after.jpg
+2026-12-06T05:58:15+00:00 | It is still in its puddle at 15/15 HP with no affliction listed. I used the spell only. I'll verify the dose is still in my pack. | Keys esc i tab | one-dose-left.jpg
+2026-12-06T05:58:21+00:00 | I can see one glimmer-brine retained. The dry gap left the creature unhurt.

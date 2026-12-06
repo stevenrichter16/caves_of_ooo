@@ -1,0 +1,10 @@
+2026-12-06T05:58:33+00:00 | Final signed development save check. Resume the actual pre-cast east-facing patch. Inspect after the pulse, save, quit and Continue, then inspect again before advancing the turn., source 6ecee3875c0e8a6913482b13de7ea203246c6079. Native executable SHA-256 33dd70f1396bd7eebacfb4d5364b78a1e132d9048689f561f1c6f6362efbcd2b.
+2026-12-06T05:58:33+00:00 | Continue independent fresh profile from DL-055/preparing-the-clearing/east-patch-ready/1ed8c1d7000a4a14bad759948c5dd678, turn 4680, Overworld.5.6.0. Quick.sav.gz SHA-256 e69e06a761f7fc9cca576b3fe43f30eb081a1dc7a28822751ff9962445e25f3d; Quick.json SHA-256 8a564927b49f70586fd5c92b6185ef1e585f8fb785e361a2fa4f0f010367a97c.
+2026-12-06T05:58:43+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T05:58:46+00:00 | I have returned to the same saved film before firing. I want to learn if it strikes an empty patch and if the local readout survives a fresh launch. | Keys 4 right | final-wave.jpg
+2026-12-06T05:58:51+00:00 | Sparks flashed in the brine and no creature was visibly struck. I want to inspect the tile itself before saving. | Keys l right | before-saving.jpg
+2026-12-06T05:58:58+00:00 | Six turns of film and no charge now. I will save in place and reopen this same character to see what I can learn on return. | Keys esc f5 | saved-after-the-pulse.jpg
+2026-12-06T05:58:59+00:00 | Coordinator directed cold Continue at the player-saved breakpoint: turn 4690, Overworld.5.6.0, 40/40, SHA-256 958a2e54c2e1bc0ef6509bc9eb927a19041c8d0fb98c4bc332114e396415e366.
+2026-12-06T05:59:05+00:00 | Coordinator chose ordinary Continue after terminating and relaunching the signed private player. | Keys c
+2026-12-06T05:59:21+00:00 | Before moving I want to see whether the same east square still carries six turns of brine and whether there is any charge after Continue. | Keys l right | after-continue.jpg
+2026-12-06T05:59:48+00:00 | After a full quit and Continue, the east square still shows six turns of brine, conductive, no charge now. The cast message is in the log. I can leave the empty clearing knowing the pulse is spent.

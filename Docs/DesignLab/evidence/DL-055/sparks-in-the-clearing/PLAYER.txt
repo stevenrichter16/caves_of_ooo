@@ -1,0 +1,90 @@
+2026-12-06T05:58:06+00:00 | Fresh simulated reader, directed designer-built layout. Ordinary Continue and try the fourth ability east once. Inspect anything of interest and choose what to do next. No explanation of the setup, the affected creature, the mechanics or the intended conclusion was given., source 6ecee3875c0e8a6913482b13de7ea203246c6079. Native executable SHA-256 33dd70f1396bd7eebacfb4d5364b78a1e132d9048689f561f1c6f6362efbcd2b.
+2026-12-06T05:58:06+00:00 | Continue independent fresh profile from DL-055/controlled-circuit/brine-gap/de550000000000000000000000000002, turn 4660, Overworld.5.6.0. Quick.sav.gz SHA-256 c6b00903fa13654d988f3191fbf3dcb5f855887e52390eecc0f90107fc7b8f33; Quick.json SHA-256 fae3cd688f1f06df644b8361fd819c3731722b2aa86c9ce3a3139634931d1f96.
+2026-12-06T05:58:14+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T05:58:25+00:00
+I am looking around before the trial
+Frame: view-001.png
+
+2026-12-06T05:58:31+00:00
+I want to select Ground Surge in the fourth slot. The log says the brine conducts electricity, so I expect lightning to travel through it.
+Requested keys: 4
+Keys: 4
+Frame: view-002.png
+
+2026-12-06T05:58:38+00:00
+I want to send the line of lightning east across the clearing now that Ground Surge is aiming.
+Requested keys: right
+Keys: right
+Frame: view-003.png
+
+2026-12-06T05:58:44+00:00
+The scrabbler got shocked somewhere north of me though I aimed east. I want to see what is beside me to the east.
+Requested keys: l right
+Keys: l right
+Frame: view-004.png
+
+2026-12-06T05:58:49+00:00
+The tile immediately east is empty ground. I want to inspect the nearer blue mark one tile north of that.
+Requested keys: up
+Keys: up
+Frame: view-005.png
+
+2026-12-06T05:58:54+00:00
+The near blue tile is brine, seven turns with no charge now. I want to inspect the far blue tile where the scrabbler was.
+Requested keys: up
+Keys: up
+Frame: view-006.png
+
+2026-12-06T05:59:00+00:00
+The scrabbler left remains and a takeable stoneburr seed in a puddle two steps north and one east. I want to walk over and collect it.
+Requested keys: esc up up right
+Keys: esc up up right
+Frame: view-007.png
+
+2026-12-06T05:59:06+00:00
+I am drenched now and standing over a takeable seed. I will try G to get the seed before leaving this puddle.
+Requested keys: g
+Keys: g
+Frame: view-008.png
+
+2026-12-06T05:59:10+00:00
+F1 offers item info. I want to know what the stoneburr seed does before carrying it.
+Requested keys: down f1
+Keys: down f1
+Frame: view-009.png
+
+2026-12-06T05:59:15+00:00
+It weighs only one pound and binds into a stiff mass when crushed. I want to take it and check what I can do with it in my pack.
+Requested keys: esc enter
+Keys: esc enter
+Frame: view-010.png
+
+2026-12-06T05:59:21+00:00
+I have picked up the seed. I want to leave the puddle and find the seed in my inventory.
+Requested keys: esc left i
+Keys: esc left i
+Frame: view-011.png
+
+2026-12-06T05:59:26+00:00
+The pack has a Crafting tab. I want to see if that stiff seed can make me something for the next trip.
+Requested keys: tab tab tab tab
+Keys: tab tab tab tab
+Frame: view-012.png
+
+2026-12-06T05:59:32+00:00
+The seed is not listed among the forge components. I want to check the Brew subtab.
+Requested keys: b
+Keys: b
+Frame: view-013.png
+
+2026-12-06T05:59:37+00:00
+I want to pick the seed to preview its brew. It is my only carried reagent.
+Requested keys: space
+Keys: space
+Frame: view-014.png
+
+2026-12-06T05:59:44+00:00
+Stopping after finding the stoneskin tonic preview. On my next trip I would take an empty flask so I can turn a recovered stoneburr seed into protection (2 less damage for 30 turns). I would use Look to find water and take my Ground Surge shot from dry ground when a creature is beside brine; this one was north of the line I fired. Stepping onto its puddle left me drenched, which can amplify shock. I still cannot tell from the terrain alone exactly which tiles the surge can reach, or whether its shock dealt the final blow: the log says killed by something.
+Frame: view-015.png
+2026-12-06T06:00:25+00:00 | Coordinator archive after the reader chose to stop. Close their Brew preview and save the same position for a possible later visit. | Keys esc f5 | retained-reader-stop.jpg
