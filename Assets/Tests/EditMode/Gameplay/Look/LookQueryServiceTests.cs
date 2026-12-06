@@ -1,5 +1,6 @@
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -116,6 +117,126 @@ namespace CavesOfOoo.Tests
                 "After NoFightGoal is removed, faction relationship re-emerges — label should revert to 'hostile'.");
             Assert.IsFalse(post.DetailLines.Any(line => line.Contains("pacified")),
                 "'pacified' label must not persist once the goal is gone.");
+        }
+
+        [Test]
+        public void MagicalCalm_LookFollowsTargetTurnsAndHotbarFollowsCasterTurns()
+        {
+            var (zone, player, target) = CreateCalmEncounter();
+            var brain = target.GetPart<BrainPart>();
+            brain.PushGoal(new WaitGoal(12));
+            brain.PushGoal(new NoFightGoal(3) { BreakOnDamage = true });
+            var abilities = new ActivatedAbilitiesPart();
+            player.AddPart(abilities);
+            var spell = abilities.AddAbility("Calm", "CommandCalm", "Spellcraft");
+            abilities.CooldownAbility(spell, 7);
+
+            LookSnapshot Look() => LookQueryService.BuildSnapshot(player, zone, 11, 10);
+            string Hotbar() => HudHotbarPresentation.StateLabel(HotbarStateBuilder.Build(player, 0, null).Slots[0]);
+            void TargetTurn() => target.FireEventAndRelease(GameEvent.New("TakeTurn"));
+
+            CollectionAssert.Contains(Look().DetailLines, "Calm: up to 3 of its turns left.");
+            Assert.AreEqual("CD7", Hotbar());
+            player.FireEventAndRelease(GameEvent.New("EndTurn"));
+            Assert.AreEqual("CD6", Hotbar());
+            CollectionAssert.Contains(Look().DetailLines, "Calm: up to 3 of its turns left.");
+
+            TargetTurn();
+            CollectionAssert.Contains(Look().DetailLines, "Calm: up to 2 of its turns left.");
+            TargetTurn();
+            CollectionAssert.Contains(Look().DetailLines, "Calm is wearing off.");
+            TargetTurn();
+            var finalPeace = Look();
+            CollectionAssert.Contains(finalPeace.DetailLines, "Calm is wearing off.");
+            Assert.IsTrue(finalPeace.DetailLines.Any(line => line.Contains("pacified")));
+            TargetTurn();
+            var after = Look();
+            Assert.IsFalse(after.DetailLines.Any(line => line.StartsWith("Calm")));
+            Assert.IsTrue(after.DetailLines.Any(line => line.Contains("hostile")));
+            Assert.AreEqual("CD6", Hotbar());
+        }
+
+        [Test]
+        public void MagicalCalm_CoveredExpiredGoalKeepsWarningUntilRemoved()
+        {
+            var (zone, player, target) = CreateCalmEncounter();
+            var brain = target.GetPart<BrainPart>();
+            var calm = new NoFightGoal(1) { BreakOnDamage = true };
+            brain.PushGoal(calm);
+            brain.PushGoal(new WaitGoal(8));
+            target.FireEventAndRelease(GameEvent.New("TakeTurn"));
+            target.FireEventAndRelease(GameEvent.New("TakeTurn"));
+
+            var during = LookQueryService.BuildSnapshot(player, zone, 11, 10);
+            CollectionAssert.Contains(during.DetailLines, "Calm is wearing off.");
+            brain.RemoveGoal(calm);
+            var after = LookQueryService.BuildSnapshot(player, zone, 11, 10);
+            Assert.IsFalse(after.DetailLines.Any(line => line.StartsWith("Calm")));
+        }
+
+        [TestCase(8, false)]
+        [TestCase(0, true)]
+        [TestCase(-1, true)]
+        public void QuestOrIndefinitePeace_OnlyShowsPacified(int duration, bool breaksOnDamage)
+        {
+            var (zone, player, target) = CreateCalmEncounter();
+            target.GetPart<BrainPart>().PushGoal(new NoFightGoal(duration) { BreakOnDamage = breaksOnDamage });
+
+            var look = LookQueryService.BuildSnapshot(player, zone, 11, 10);
+            Assert.IsTrue(look.DetailLines.Any(line => line.Contains("pacified")));
+            Assert.IsFalse(look.DetailLines.Any(line => line.StartsWith("Calm")));
+        }
+
+        [TestCase("fog")]
+        [TestCase("unexplored")]
+        [TestCase("invisible target")]
+        [TestCase("dead target")]
+        [TestCase("observer in a different zone")]
+        [TestCase("nonplayer observer")]
+        [TestCase("missing observer")]
+        public void MagicalCalm_RequiresVisibleLivingTargetAndLocalObserver(string condition)
+        {
+            var (zone, player, target) = CreateCalmEncounter();
+            target.GetPart<BrainPart>().PushGoal(new NoFightGoal(5) { BreakOnDamage = true });
+            CollectionAssert.Contains(LookQueryService.BuildSnapshot(player, zone, 11, 10).DetailLines,
+                "Calm: up to 5 of its turns left.");
+
+            switch (condition)
+            {
+                case "fog": zone.GetCell(11, 10).IsVisible = false; break;
+                case "unexplored": zone.GetCell(11, 10).Explored = false; break;
+                case "invisible target": target.GetPart<RenderPart>().Visible = false; break;
+                case "dead target": target.Statistics["Hitpoints"].BaseValue = 0; break;
+                case "observer in a different zone":
+                    zone.RemoveEntity(player);
+                    new Zone(zone.ZoneID).AddEntity(player, 10, 10);
+                    break;
+                case "nonplayer observer": player = target; break;
+                case "missing observer": player = null; break;
+            }
+
+            var look = LookQueryService.BuildSnapshot(player, zone, 11, 10);
+            Assert.IsFalse(look.DetailLines.Any(line => line.StartsWith("Calm")));
+        }
+
+        private static (Zone zone, Entity player, Entity target) CreateCalmEncounter()
+        {
+            var zone = new Zone("LookZone");
+            var player = CreateCreature("Player", "@", "&Y", isPlayer: true);
+            var target = CreateCreature("MarlbackScrabbler", "s", "&g");
+            player.ID = "player";
+            target.ID = "marlback";
+            target.SetTag("Faction", "OutlandRaiders");
+            target.AddPart(new BrainPart { CurrentZone = zone });
+            zone.AddEntity(player, 10, 10);
+            zone.AddEntity(target, 11, 10);
+            foreach (var entity in new[] { player, target })
+            {
+                var cell = zone.GetEntityCell(entity);
+                cell.Explored = true;
+                cell.IsVisible = true;
+            }
+            return (zone, player, target);
         }
 
         [Test]
