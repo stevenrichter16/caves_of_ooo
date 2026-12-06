@@ -542,7 +542,7 @@ namespace CavesOfOoo.Core
         private static string NextLotTime(MerchantStockPart stock)
         {
             int now = WorldClock.CurrentTick;
-            if (stock == null || stock.LastSpecialTick < 0 || now < stock.LastSpecialTick) return null;
+            if (stock?.ParentEntity?.SpatialZone == null || stock.LastSpecialTick < 0 || now < stock.LastSpecialTick) return null;
             long due = (long)stock.LastSpecialTick + WorldClock.DayLengthTicks;
             if (due <= now || due > int.MaxValue) return null;
 
