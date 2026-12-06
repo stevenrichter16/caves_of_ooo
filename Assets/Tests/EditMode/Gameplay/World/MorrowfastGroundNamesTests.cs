@@ -184,7 +184,8 @@ namespace CavesOfOoo.Tests
                 var step = input.GetType().GetMethod("ExecuteMovementStep", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
                 int tick = turns.TickCount;
                 step.Invoke(input, new object[] { -1, 0 });
-                Assert.AreEqual(table.GetDisplayName() + " blocks this square.", MessageLog.GetLast());
+                Assert.That(MessageLog.GetLast(), Does.StartWith(table.GetDisplayName() + " blocks this square.")
+                    .And.Contain("Orrit's sign").And.Contain("north lane west to the river").And.Contain("bank south"));
                 int count = MessageLog.Count;
                 step.Invoke(input, new object[] { -1, 0 });
                 Assert.AreEqual(count, MessageLog.Count);

@@ -1216,6 +1216,8 @@ namespace CavesOfOoo.Rendering
                 {
                     var destination = CurrentZone.GetCell(oldX + dx, oldY + dy);
                     string blockage = MorrowfastSceneRuntime.VisibleFootprintBlockage(CurrentZone, destination, blockedBy);
+                    if (blockage != null && blockedBy.GetPart<MorrowfastPropPart>().CanReadCustomerSign(CurrentZone, destination))
+                        blockage += " Orrit's sign says to take the north lane west to the river, then follow the bank south.";
                     if (blockage != null && blockage != MessageLog.GetLast()) MessageLog.Add(blockage);
                 }
 
