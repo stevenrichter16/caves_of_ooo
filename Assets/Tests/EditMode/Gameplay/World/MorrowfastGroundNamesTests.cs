@@ -102,6 +102,69 @@ namespace CavesOfOoo.Tests
             Assert.False(LookQueryService.BuildSnapshot(loaded.Player, savedTown, 32, 22).DetailLines.Any(line => line.EndsWith(" blocks this square.")));
         }
 
+        [TestCase("southwest-worktable", 34, 21)]
+        [TestCase("southwest-handcart", 35, 17)]
+        public void CustomerDirectionsAreReadableOnTheSavedFixtureAndItsOuterFootprint(string id, int x, int y)
+        {
+            manager.SetActiveZone(town);
+            var player = MorrowfastTestWorld.Actor(factory, town, 35, 21);
+            var loaded = MorrowfastTestWorld.RoundTrip(manager, player, factory);
+            var zone = loaded.ZoneManager.ActiveZone;
+            var owner = MorrowfastSceneRuntime.FindOwner(zone, id);
+            var anchor = zone.GetEntityCell(owner);
+            var contact = zone.GetCell(x, y);
+            anchor.IsVisible = anchor.Explored = contact.IsVisible = contact.Explored = true;
+
+            // C on bare ground occupied by the fixture opens that owner's menu at its anchor.
+            Assert.AreSame(owner, MorrowfastSceneRuntime.BlockingOwner(contact));
+            var rows = CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(owner, anchor, zone, loaded.Player);
+            string[] expected = { "Long Loop customer sign", "Start on the north side of the rope shop.",
+                "Take the lane west to the river.", "Follow this bank south to the paired coils." };
+            CollectionAssert.IsSubsetOf(expected, rows);
+            var document = ExamineDocumentBuilder.BuildWorld(owner, zone, anchor, loaded.Player);
+            string full = string.Join("\n", document.Sections.Select(section => section.Text));
+            string quick = owner.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, anchor, loaded.Player);
+            foreach (var line in expected)
+            {
+                StringAssert.Contains(line, full);
+                StringAssert.Contains(line, quick);
+                Assert.LessOrEqual(line.Length, 44, "The compact interaction menu clips longer status lines.");
+            }
+            foreach (var cell in new[] { anchor, contact })
+                Assert.True(LookQueryService.BuildSnapshot(loaded.Player, zone, cell.X, cell.Y)
+                    .DetailLines.Any(line => line.Contains("customer sign")));
+        }
+
+        [Test]
+        public void CustomerDirectionsBelongOnlyToTheVisibleAuthoredShopFixture()
+        {
+            manager.SetActiveZone(town);
+            var player = MorrowfastTestWorld.Actor(factory, town, 35, 21);
+            var table = MorrowfastSceneRuntime.FindOwner(town, "southwest-worktable");
+            var oven = MorrowfastSceneRuntime.FindOwner(town, "southern-bread-oven");
+            var contact = town.GetCell(34, 21);
+            var anchor = town.GetEntityCell(table);
+            anchor.Explored = contact.Explored = anchor.IsVisible = contact.IsVisible = true;
+            bool HasSign(Cell cell) => LookQueryService.BuildSnapshot(player, town, cell.X, cell.Y)
+                .DetailLines.Any(line => line.Contains("customer sign"));
+            Assert.True(HasSign(contact));
+            var ovenCell = town.GetEntityCell(oven);
+            ovenCell.IsVisible = ovenCell.Explored = true;
+            Assert.False(HasSign(ovenCell));
+            anchor.IsVisible = false;
+            Assert.False(HasSign(contact));
+            anchor.IsVisible = true;
+            contact.IsVisible = false;
+            Assert.False(HasSign(contact));
+            contact.IsVisible = true;
+            table.GetPart<RenderPart>().Visible = false;
+            Assert.False(HasSign(contact));
+            table.GetPart<RenderPart>().Visible = true;
+            Assert.True(table.GetPart<MorrowfastPropPart>().TryRemove(player, town));
+            Assert.False(HasSign(contact));
+            Assert.False(HasSign(anchor));
+        }
+
         [Test]
         public void BumpingTheDisclosedWorktableNamesItOnceAndKeepsTheMovementFree()
         {
