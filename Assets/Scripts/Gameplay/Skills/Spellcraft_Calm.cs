@@ -57,7 +57,7 @@ namespace CavesOfOoo.Skills
 
             brain.PushGoal(new NoFightGoal(CALM_DURATION, wander: false) { BreakOnDamage = true });
             SpellFxCapture.RecordEffect(zone, target, "Pacified", applied: true);
-            MessageLog.Add(target.GetDisplayName() + " becomes peaceful.");
+            MessageLog.Add(target.GetDisplayName() + " becomes peaceful for a while. Harm breaks Calm.");
         }
     }
 }

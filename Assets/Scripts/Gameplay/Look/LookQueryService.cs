@@ -79,6 +79,24 @@ namespace CavesOfOoo.Core
             if (!string.IsNullOrEmpty(subjectDetail))
                 details.Add(subjectDetail);
 
+            var focusAnchor = primary == null ? null : zone.GetEntityCell(primary);
+            bool currentVisibleTarget = cell.Explored && cell.IsVisible && cell.ParentZone == zone
+                && zone.GetCell(cell.X, cell.Y) == cell && primary?.SpatialZone == zone
+                && focusAnchor?.ParentZone == zone && zone.GetCell(focusAnchor.X, focusAnchor.Y) == focusAnchor
+                && focusAnchor.Objects.Contains(primary)
+                && cell.Occupants.Contains(primary) && primary.GetPart<RenderPart>()?.ParentEntity == primary
+                && primary.GetPart<RenderPart>().Visible && primary.GetPart<PhysicsPart>()?.ParentEntity == primary
+                && primary.GetPart<PhysicsPart>().InInventory == null && primary.GetPart<PhysicsPart>().Equipped == null;
+            var peace = currentVisibleTarget ? primary.GetPart<BrainPart>()?.FindGoal<NoFightGoal>() : null;
+            if (peace is { BreakOnDamage: true, Duration: > 0 } && player?.HasTag("Player") == true
+                && WorldResourceActions.ActorCurrent(player, zone) && !CombatSystem.IsDeathHandled(primary)
+                && primary.GetStatValue("Hitpoints", 1) > 0)
+            {
+                // AI age advances on the creature's actions, independently of the caster's cooldown.
+                int remaining = peace.Duration - peace.Age;
+                details.Add(remaining > 1 ? $"Calm: up to {remaining} of its turns left." : "Calm is wearing off.");
+            }
+
             // Live afflictions on the hovered target — from CellStatusReadout,
             // the single source of status text for every surface (the 'c'
             // menu reads the same readout, so a frozen viper can no longer
@@ -95,14 +113,6 @@ namespace CavesOfOoo.Core
                     if (companion != null) names.Add(companion.GetDisplayName());
                 if (names.Count > 0) details.Add("Traveling with " + string.Join(", ", names) + ".");
             }
-            var focusAnchor = primary == null ? null : zone.GetEntityCell(primary);
-            bool currentVisibleTarget = cell.Explored && cell.IsVisible && cell.ParentZone == zone
-                && zone.GetCell(cell.X, cell.Y) == cell && primary?.SpatialZone == zone
-                && focusAnchor?.ParentZone == zone && zone.GetCell(focusAnchor.X, focusAnchor.Y) == focusAnchor
-                && focusAnchor.Objects.Contains(primary)
-                && cell.Occupants.Contains(primary) && primary.GetPart<RenderPart>()?.ParentEntity == primary
-                && primary.GetPart<RenderPart>().Visible && primary.GetPart<PhysicsPart>()?.ParentEntity == primary
-                && primary.GetPart<PhysicsPart>().InInventory == null && primary.GetPart<PhysicsPart>().Equipped == null;
             if (currentVisibleTarget && primary.GetPart<HarvestablePart>()?.NaturalTimberPreview() is string timber)
                 details.Add(timber);
             bool compactFire = CellStatusReadout.TryFireLines(primary, out var fireFuel, out var fireTurns)
