@@ -168,6 +168,9 @@ namespace CavesOfOoo.Tests
             Talk(nyla);
             Assert.That(ChoiceTo("LyraQuestion").Text, Does.Contain("Lyra").And.Contain("?"));
             Choose("LyraQuestion");
+            // Hearing the account must not repurpose a familiar key or the default response for disclosure.
+            CollectionAssert.AreEqual(new[] { "CheckBottle", "End", "Start" },
+                ConversationManager.VisibleChoices.Take(3).Select(choice => choice.Target));
             Assert.That(ConversationManager.CurrentText,
                 Does.Not.Contain("You tell").And.Not.Contain("mislabeled").And.Not.Contain("label lied"));
         }

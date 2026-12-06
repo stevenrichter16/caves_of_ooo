@@ -510,14 +510,15 @@
           "ID": "LyraQuestion",
           "Text": "Her chalk pauses. 'My cousin, yes. If you want my father's account, ask Theron himself. What did you want to ask me?'",
           "Choices": [
+            { "Text": "How do you check a bottle before it goes out?", "Target": "CheckBottle" },
+            { "Text": "We can leave it there.", "Target": "End" },
+            { "Text": "There was something else.", "Target": "Start" },
             {
               "Text": "Tell Nyla what Theron said about the mislabeled bottle.",
               "Target": "LyraTruth",
               "Predicates": [{ "Key": "IfVexTestimony", "Value": "offer-lyra" }],
               "Actions": [{ "Key": "TellNylaVexTestimony", "Value": "lyra" }]
-            },
-            { "Text": "How do you check a bottle before it goes out?", "Target": "CheckBottle" },
-            { "Text": "We can leave it there.", "Target": "End" }
+            }
           ]
         },
         {
