@@ -54,3 +54,315 @@ I want to identify the golden flame-shaped thing southeast of me before walking 
 Requested keys: esc l right right right right right right right down down down
 Keys: esc l right right right right right right right down down down
 Frame: view-009.png
+
+2026-12-06T09:10:37+00:00
+My first guess was an alchemy still.
+I want to inspect the ring of stones nearby. I expect it might be a firepit, though it looks dark.
+Requested keys: right right right down
+Keys: right right right down
+Frame: view-010.png
+
+2026-12-06T09:10:44+00:00
+The stone ring is a fouled well. That makes me wonder if the local villagers need help, but I still want to make the meal first.
+I want to see whether Ember Spit or Flaming Hands can start a cooking fire on empty ground. I expect the abilities menu to describe them.
+Requested keys: esc m
+Keys: esc m
+Frame: view-011.png
+
+2026-12-06T09:10:48+00:00
+I want to check whether Ember Spit sets terrain on fire. I expect the details to say what I can target.
+Requested keys: down d
+Keys: down d
+Frame: view-012.png
+
+2026-12-06T09:10:53+00:00
+Ember Spit describes one target and light Burning. I am not inclined to fire it into a village.
+I want to check if I carried fire-making supplies. I expect my inventory to list a kit or possibly a useful torch.
+Requested keys: esc esc i tab
+Keys: esc esc i tab
+Frame: view-013.png
+
+2026-12-06T09:10:58+00:00
+I want to see what I can do with the raw meat from its inventory entry. I expect a cook action or a clue for where to go.
+Requested keys: down down down down enter
+Keys: down down down down enter
+Frame: view-014.png
+
+2026-12-06T09:11:06+00:00
+The meat itself has an unavailable Cook action, which is easier to reach next time. I have a torch and a God Recipe Book but no obvious fire-making kit.
+I want to explore the buildings for a hearth. I expect walking east to the open space between the walls and then north to reveal an interior.
+Requested keys: esc esc right right right right right right right right right up up up
+Keys: esc esc right right right right right right right right right up up up
+Frame: view-015.png
+
+2026-12-06T09:11:15+00:00
+I want to know what the red-topped object inside the west room is. I expect Look to tell me if this is the kitchen.
+Requested keys: l left left left left left left left down
+Keys: l left left left left left left left down
+Frame: view-016.png
+
+2026-12-06T09:11:24+00:00
+The red object inside was a market stall, another wrong guess. I am going to ask someone.
+I want to hear what the villager with the yellow exclamation point wants. I expect to find a clue about the well or the town while I look for the kitchen.
+Requested keys: esc down down down right right
+Keys: esc down down down right right
+Frame: view-017.png
+
+2026-12-06T09:11:30+00:00
+I want to catch up to the villager now east of me. I expect to be close enough to talk after five steps.
+Requested keys: right right right right right
+Keys: right right right right right
+Frame: view-018.png
+
+2026-12-06T09:11:38+00:00
+The person with the exclamation point walked east at the same speed I did. I let them go.
+I want to see whether my journal has any directions or local tasks. I expect it to name places or people I can recognize in Sill.
+Requested keys: q
+Keys: q
+Frame: view-019.png
+
+2026-12-06T09:11:42+00:00
+I want to read the field notes about A Dry Place at Supper. I expect my predecessor made camp somewhere specific.
+Requested keys: tab
+Keys: tab
+Frame: view-020.png
+
+2026-12-06T09:11:47+00:00
+The notes told me where to get choir-iron for Orrit and what he pays. There was nothing about supper in the notes.
+I want to check the second dark ring near the water, southwest. I expect a dry place by the shore might be a camp.
+Requested keys: esc l left left left left left left left left left left left left left left left left left left left left left left down down down down down down down down down
+Keys: esc l left left left left left left left left left left left left left left left left left left left left left left down down down down down down down down down
+Frame: view-021.png
+
+2026-12-06T09:12:03+00:00
+I want to see if I can harvest firewood from the old stump. I expect Enter in Look mode to show its actions.
+Requested keys: enter
+Keys: enter
+Frame: view-022.png
+
+2026-12-06T09:12:08+00:00
+Look just says that I see an old stump. I would rather collect a named ingredient than guess at more buildings.
+I want to see whether I can build my own fire using the Field supplies recipes. I expect to get a list of items to collect.
+Requested keys: esc i tab tab tab tab p
+Keys: esc i tab tab tab tab p
+Frame: view-023.png
+
+2026-12-06T09:12:14+00:00
+I want to read Field supplies. I expect camp gear here.
+Requested keys: down enter down
+Keys: down enter down
+Frame: view-024.png
+
+2026-12-06T09:12:19+00:00
+I want to scan past the repair recipes to other camp supplies. I expect the list to scroll down.
+Requested keys: down down down down down down down down down
+Keys: down down down down down down down down down
+Frame: view-025.png
+
+2026-12-06T09:12:27+00:00
+The Field supplies list mainly seemed to concern repairs. I am losing interest in searching the recipes and will take a look at the map.
+I want to orient myself on the world map. I expect it to tell me which part of Sill is actually camp.
+Requested keys: esc shift+,
+Keys: esc shift+,
+Frame: view-026.png
+
+2026-12-06T09:12:33+00:00
+I want to see what sort of place the marked cell immediately east of Sill is. I expect Look mode to name the place without leaving town.
+Requested keys: l right
+Keys: l right
+Frame: view-027.png
+
+2026-12-06T09:12:38+00:00
+The map confirms I was in Sill, but only lists a well and stairs there.
+I want to see whether my traveler recorded the walk back to camp. I expect the route journal to give me a landmark or destination.
+Requested keys: esc f4
+Keys: esc f4
+Frame: view-028.png
+
+2026-12-06T09:12:44+00:00
+The route journal is empty. I like the side story about Holt and Maren, but leaving for that would take me further from supper.
+I want to take my torch out and see if it can kindle a cooking fire before trying another village. I expect its description to explain how it works.
+Requested keys: esc shift+. i tab down down f1
+Keys: esc shift+. i tab down down f1
+Frame: view-029.png
+
+2026-12-06T09:12:51+00:00
+I want to finish reading the field use of a lit torch. I expect the next page to explain what can be lit.
+Requested keys: right
+Keys: right
+Frame: view-030.png
+
+2026-12-06T09:12:57+00:00
+My torch is already lit and has about 167 turns of flame. It can ignite nearby flammable objects for one fuel. I would prefer to use the torch flame directly if possible.
+I want to set my lit torch down and cook over its flame. I expect dropping a lit torch to put a usable fire on my tile.
+Requested keys: esc enter
+Keys: esc enter
+Frame: view-031.png
+
+2026-12-06T09:13:01+00:00
+I want to put the torch on the ground. I expect the flame to stay lit long enough to cook.
+Requested keys: f
+Keys: f
+Frame: view-032.png
+
+2026-12-06T09:13:05+00:00
+I want to check the cook action on my meat with the lit torch underfoot. I expect the action to become available.
+Requested keys: down enter
+Keys: down enter
+Frame: view-033.png
+
+2026-12-06T09:13:11+00:00
+Setting a lit torch on the ground did not enable cooking. The stump by the water seems a more sensible thing to burn than a house or my books.
+I want to put the torch away and locate the old stump by the shore again. I expect to be able to light an old stump without wasting another piece of equipment.
+Requested keys: esc esc g
+Keys: esc esc g
+Frame: view-034.png
+
+2026-12-06T09:13:16+00:00
+I want to approach the stump from the south of the well. I expect to see how much space there is to use the torch.
+Requested keys: down down down down down down down down left left left left left left left left left left left left left
+Keys: down down down down down down down down left left left left left left left left left left left left left
+Frame: view-035.png
+
+2026-12-06T09:13:29+00:00
+I bumped the stone wall on my way southwest and dusk arrived.
+I want to get beside the stump and interact with it. I expect that a lit torch in my pack adds an Ignite action here.
+Requested keys: down down down left left left left left left left left c left
+Keys: down down down left left left left left left left left c left
+Frame: view-036.png
+
+2026-12-06T09:13:41+00:00
+Interacting with the old stump just said I see an old stump. There was no Ignite option.
+I want to check the last keyboard controls for a field-use or build command before I give up. I expect to find how a torch gets used from the pack.
+Requested keys: f1 right right right right
+Keys: f1 right right right right
+Frame: view-037.png
+
+2026-12-06T09:13:49+00:00
+I am making one last try at the market. After that I have dried meat and am ready to stop for the night.
+I want to see if the market west of the stump can sell me a fire or tell me where to find one. I expect a merchant at the stall.
+Requested keys: esc left left left left left left left left c left
+Keys: esc left left left left left left left left c left
+Frame: view-038.png
+
+2026-12-06T09:13:58+00:00
+I missed the stall by one square! Interacting with plain grass offered Build campfire. I had been trying to interact with an object all this time.
+I want to build the campfire on the grass. I expect either a fire ready to cook with or a prompt for materials.
+Requested keys: a
+Keys: a
+Frame: view-039.png
+
+2026-12-06T09:14:03+00:00
+The campfire is unlit. Its gray crossed sticks look like the tiny mark immediately left of me back where I started.
+I want to light this newly built campfire with my torch. I expect interacting with it will offer Light.
+Requested keys: c left
+Keys: c left
+Frame: view-040.png
+
+2026-12-06T09:14:09+00:00
+The new campfire reports 0/30 fuel. The unavailable Relight action named four fuels, giving me something concrete to look for.
+I want to buy lamp oil or salvaged timber from the stall next to the campfire. I expect to find out what the merchant sells and whether my three drams cover it.
+Requested keys: esc left c left
+Keys: esc left c left
+Frame: view-041.png
+
+2026-12-06T09:14:15+00:00
+There were no shopping actions on the stall itself. I have one particular fire in mind now, so I am leaving my empty campfire behind.
+I want to see whether the campfire-shaped mark where I started already has fuel. I expect it might have been laid for me by the previous traveler.
+Requested keys: esc right right right right right right right right right right right right right up up up up up up up up
+Keys: esc right right right right right right right right right right right right right up up up up up up up up
+Frame: view-042.png
+
+2026-12-06T09:14:28+00:00
+I want to inspect the original crossed sticks. I expect to see whether the campfire has any fuel left.
+Requested keys: c up
+Keys: c up
+Frame: view-043.png
+
+2026-12-06T09:14:34+00:00
+The original fire is empty too. I had stood directly beside it at dawn without realizing it.
+I want to read the campfire description before deciding whether to leave for fuel. I expect to learn where any of those four materials come from.
+Requested keys: x
+Keys: x
+Frame: view-044.png
+
+2026-12-06T09:14:42+00:00
+Examine gave me a way out: it says I can leave these coals cold and use another village fire that offers Cook. I had been ready to eat my rations but this gives me a reason to travel to Cinderhold.
+I want to follow the campfire description and try a fire in another village. I expect Cinderhold to be searchable on the world map, and I am also curious about Maren there.
+Requested keys: enter shift+, shift+t
+Keys: enter shift+, shift+t
+Frame: view-045.png
+
+2026-12-06T09:14:47+00:00
+I want to locate Cinderhold. I expect to see which direction to walk and any landmarks previously noted there.
+Requested keys: enter
+Keys: enter
+Frame: view-046.png
+
+2026-12-06T09:14:51+00:00
+I want to head to Cinderhold and search its village center for a hearth. I expect four northwest world-map steps to get me to 6,6.
+Requested keys: esc kp7 kp7 kp7 kp7 shift+.
+Keys: esc kp7 kp7 kp7 kp7 shift+.
+Frame: view-047.png
+
+2026-12-06T09:14:58+00:00
+I arrived at dawn near what looks like a flame. The journey was quick enough that leaving Sill felt worth trying.
+I want to see if the orange flame four steps west is a usable village fire. I expect its interaction menu to offer Cook.
+Requested keys: left left left left c left
+Keys: left left left left c left
+Frame: view-048.png
+
+2026-12-06T09:15:06+00:00
+The Cinderhold fire offers Cook for my raw meat, but also reports 200/200 fuel and 0 turns of flame. I trust the action. The log says a sari-snake just missed me.
+I want to cook the snake meat immediately while I am beside the fire. I expect cooked meat to appear in my pack, but something may attack me while I am here.
+Requested keys: a
+Keys: a
+Frame: view-049.png
+
+2026-12-06T09:15:11+00:00
+Cooking worked. While I cooked one raw meat the snake hit me for 3 damage, taking me to 37/43 HP.
+I want to freeze the snake northeast of me so I can eat the meal before it bites again. I expect Rime Grip to stop it for a few turns.
+Requested keys: 5 kp9
+Keys: 5 kp9
+Frame: view-050.png
+
+2026-12-06T09:15:17+00:00
+I want to eat my cooked meat while my attacker is frozen. I expect to recover the missing HP and get the Toughness bonus.
+Requested keys: i tab down down down enter
+Keys: i tab down down down enter
+Frame: view-051.png
+
+2026-12-06T09:15:23+00:00
+I opened the dried meat by mistake. The cooked meat is just below.
+I want to eat the cooked meat one row lower. I expect my dried rations to be saved for later.
+Requested keys: esc down enter b esc
+Keys: esc down enter b esc
+Frame: view-052.png
+
+2026-12-06T09:15:30+00:00
+I ate the cooked meat, healed 6 HP to 43/43 and gained +2 Toughness for 100 turns. I would like the campfire to be safe before saving.
+I want to finish off the snake while frozen before I stop for the night. I expect to hit it with my warhammer by stepping northeast.
+Requested keys: kp9 kp9
+Keys: kp9 kp9
+Frame: view-053.png
+
+2026-12-06T09:15:37+00:00
+My warhammer killed the snake and I gained 42 XP. The nearby fire makes a second meal worth doing because I can carry it for later.
+I want to harvest the second snake so I can take a spare cooked meal when I go to look for Maren. I expect the underfoot menu to offer butchering.
+Requested keys: c .
+Keys: c .
+Frame: view-054.png
+
+2026-12-06T09:15:42+00:00
+I want to take the ember-fruit and see if I can butcher the corpse in my pack later. I expect the fruit will make a useful provision even if there is no more meat.
+Requested keys: g
+Keys: g
+Frame: view-055.png
+
+2026-12-06T09:15:47+00:00
+I have eaten, the immediate threat is gone, and the second snake had ember-fruit instead of a raw meat drop. Next time I would ask for Maren and find out why Holt fears speaking about her.
+I want to take the supplies and save at Cinderhold after supper. I expect quick save to preserve the fruit, full health and remaining prepared-meal turns.
+Requested keys: tab f5
+Keys: tab f5
+Frame: view-056.png
+2026-12-06T09:16:25+00:00 | At the stopping point the original Lark observer said: “I’d come back to ask a villager where to find Maren. I want to know why Holt was afraid to speak about her.”

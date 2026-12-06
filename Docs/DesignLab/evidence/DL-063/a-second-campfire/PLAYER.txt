@@ -1,0 +1,149 @@
+2026-12-06T09:12:15+00:00 | Directed interpretation check by a fresh simulated observer. Coordinator opened the ground Examine of the actual initial cold fire to reproduce the precise ambiguity seen in Wren’s trial. No route, location of another fire or preferred action given. Continue freely from the open reader., source 632c2b631024c0e3a3322e38d3178d97566c3e24. Native executable SHA-256 b33f21126773e27f77dab94926af75080fb68dbdec85415c4dee1eb13a73db34.
+2026-12-06T09:12:15+00:00 | Continue independent fresh profile from DL-061/after-buying-the-armor/wanting-fuel-in-sill/1ed8c1d7000a4a14bad759948c5dd678, turn 12290, Overworld.10.10.0. Quick.sav.gz SHA-256 5270cc959b7067422f2537cc08cc4b2f7e0cbbbe64ee759554aa4bdc899bfdda; Quick.json SHA-256 195a441126448047caaf1c3dd48e93799f4db5d7a991bd60501f4067d49b1e62.
+2026-12-06T09:12:23+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T09:12:25+00:00 | Coordinator reproduces the original empty fire’s ordinary Examine before asking the unfamiliar reader what they would do. | Keys c left x | revised-ground-examine.jpg
+
+2026-12-06T09:12:53+00:00
+Frame: view-001.png
+
+2026-12-06T09:13:02+00:00
+I want to see if I carry timber, dry chaff, lamp oil or resin, and something to light them. If I have none I would rather use another fire here in Sill.
+Requested keys: enter i
+Keys: enter i
+Frame: view-002.png
+
+2026-12-06T09:13:06+00:00
+I want to check the Inventory tab for fuel. I have a torch I could equip if I find some.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T09:13:10+00:00
+Bog sap is all I have for reagents. I want to see the village map and look for a second campfire, hopefully one with Cook.
+Requested keys: esc
+Keys: esc
+Frame: view-004.png
+
+2026-12-06T09:13:14+00:00
+I want to identify unfamiliar marks in town. I expect help to list a look command.
+Requested keys: ?
+Keys: ?
+Frame: view-005.png
+
+2026-12-06T09:13:18+00:00
+I want keyboard controls for looking and for the world map.
+Requested keys: right right
+Keys: right right
+Frame: view-006.png
+
+2026-12-06T09:13:23+00:00
+I want to see where the next village is. Sill has only one mark that looks like the campfire to me.
+Requested keys: esc <
+Keys: esc <
+Frame: view-007.png
+
+2026-12-06T09:13:27+00:00
+There is a roof one tile east on the world map. I want to visit that village and check its fire.
+Requested keys: right
+Keys: right
+Frame: view-008.png
+
+2026-12-06T09:13:32+00:00
+The tile east says the Spread. I want to check the marked roof on charted ground northwest of Sill; the road there looks familiar.
+Requested keys: left kp7 kp7 left
+Keys: left kp7 kp7 left
+Frame: view-009.png
+
+2026-12-06T09:13:36+00:00
+I want to enter Gantry village and look for the crossed sticks symbol.
+Requested keys: >
+Keys: >
+Frame: view-010.png
+
+2026-12-06T09:13:42+00:00
+I can see an orange flame-looking mark southwest beyond a villager. I want to walk toward it and see what it is.
+Requested keys: kp1 kp1 kp1 kp1 kp1 left left left left left left left left
+Keys: kp1 kp1 kp1 kp1 kp1 left left left left left left left left
+Frame: view-011.png
+
+2026-12-06T09:13:51+00:00
+A sari-snake followed me to the fence and missed. I want to swing the warhammer east to get it off my back before fiddling with a fire.
+Requested keys: right right
+Keys: right right
+Frame: view-012.png
+
+2026-12-06T09:13:56+00:00
+I want to reach the eastern of those two orange fires. I expect to use C on it from the path above the fence.
+Requested keys: kp7 left left left left left left left left left left left left left left left left left kp1
+Keys: kp7 left left left left left left left left left left left left left left left left left kp1
+Frame: view-013.png
+
+2026-12-06T09:14:07+00:00
+The campfire crackles warmly now; I want its Cook action. I expect it southwest of me.
+Requested keys: c kp1
+Keys: c kp1
+Frame: view-014.png
+
+2026-12-06T09:14:12+00:00
+It says 0 turns of flame but also offers cook this stack over campfire [raw meat], so I will try A to get cooked meat without spending torch fuel.
+Requested keys: a
+Keys: a
+Frame: view-015.png
+
+2026-12-06T09:14:17+00:00
+I want to try my cooked dinner at dusk. I expect to find cooked meat where the raw meat was.
+Requested keys: i tab
+Keys: i tab
+Frame: view-016.png
+
+2026-12-06T09:14:21+00:00
+I want to eat the single cooked meat and see what it does.
+Requested keys: down down down down enter
+Keys: down
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-017.png
+
+2026-12-06T09:14:25+00:00
+I want to move the highlight from armor to cooked meat.
+Requested keys: down
+Keys: down
+Frame: view-018.png
+
+2026-12-06T09:14:28+00:00
+I want the cooked meat row two places down.
+Requested keys: down down
+Keys: down
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-019.png
+
+2026-12-06T09:14:32+00:00
+I want the actions for the cooked meat.
+Requested keys: down enter
+Keys: down
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-020.png
+
+2026-12-06T09:14:36+00:00
+I want to eat this for healing and the 100-turn toughness bonus. Now that I see the bonus, a trip to a fire before fighting looks worthwhile.
+Requested keys: enter
+Keys: enter
+Frame: view-021.png
+
+2026-12-06T09:14:40+00:00
+I want to eat the cooked meat. I expect to heal the missing 3 HP.
+Requested keys: b
+Keys: b
+Frame: view-022.png
+
+2026-12-06T09:14:44+00:00
+I want to stay by the warm fire in Gantry for tonight and save after my meal.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-023.png
+
+2026-12-06T09:14:50+00:00
+The no-fuel clue made another village worth trying. A mistaken map symbol cost a short detour; a sari-snake followed me by the Gantry fence. I killed it, worsened wild-beast reputation, improved villager reputation, and a child looked shaken. The warm fire offered Cook despite showing 0 flame turns. I spent no drams or torch fuel, ate the cooked meat at dusk, healed the missing 3 HP and got +2 Toughness for 100 turns. That makes cooking more interesting as preparation for leaving town. Saved by the fire.
+Frame: view-024.png
+
+2026-12-06T09:15:10+00:00
+Frame: view-025.png
