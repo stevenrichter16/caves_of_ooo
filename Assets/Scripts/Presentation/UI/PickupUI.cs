@@ -57,7 +57,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private Entity _sourceContainer;
         private ContainerPart _openedStorage;
-        private Cell _openedStorageCell;
+        private Cell _openedSourceCell;
         private bool _depositing;
         private readonly List<(string Heading, int ItemIndex, int ShortcutIndex)> _storageRows = new();
 
@@ -100,7 +100,7 @@ namespace CavesOfOoo.Rendering
             if (itemIndex < 0) return null;
             var item = _items[itemIndex];
             string details = _depositing ? InventoryDecisionDetails.Container(PlayerEntity, CurrentZone, _sourceContainer, item)
-                : InventoryDecisionDetails.Loot(PlayerEntity, CurrentZone, item, _sourceContainer);
+                : InventoryDecisionDetails.Loot(PlayerEntity, CurrentZone, item, _sourceContainer, _openedSourceCell);
             return string.IsNullOrEmpty(details) ? null : details
                 + (string.IsNullOrEmpty(_statusMessage) ? "" : "\n\n" + (_depositing ? "" : "Last take result: ") + _statusMessage);
         }
@@ -141,7 +141,8 @@ namespace CavesOfOoo.Rendering
             _items = new List<Entity>(items);
             _sourceContainer = sourceContainer;
             _openedStorage = storage;
-            _openedStorageCell = storage != null ? CurrentZone?.GetEntityCell(sourceContainer) : null;
+            var source = sourceContainer ?? items.FirstOrDefault();
+            _openedSourceCell = source == null ? null : CurrentZone?.GetEntityCell(source);
             _depositing = false;
             _cursorIndex = 0;
             _scrollOffset = 0;
@@ -161,7 +162,7 @@ namespace CavesOfOoo.Rendering
             _items.Clear();
             _sourceContainer = null;
             _openedStorage = null;
-            _openedStorageCell = null;
+            _openedSourceCell = null;
             _depositing = false;
             _storageRows.Clear();
         }
@@ -324,9 +325,9 @@ namespace CavesOfOoo.Rendering
             Render();
         }
 
-        private bool StorageInReach() => _openedStorageCell != null
+        private bool StorageInReach() => _openedSourceCell != null
             && _sourceContainer?.GetPart<ContainerPart>() == _openedStorage
-            && CurrentZone?.GetEntityCell(_sourceContainer) == _openedStorageCell
+            && CurrentZone?.GetEntityCell(_sourceContainer) == _openedSourceCell
             && CarriedStorage.ActorCurrent(PlayerEntity, CurrentZone)
             && WorldResourceActions.Ground(_sourceContainer, CurrentZone)
             && DestructionSystem.IsWithinStrikeReach(PlayerEntity, _sourceContainer, CurrentZone);

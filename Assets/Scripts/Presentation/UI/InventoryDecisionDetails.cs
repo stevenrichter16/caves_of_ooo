@@ -60,19 +60,28 @@ namespace CavesOfOoo.Rendering
         }
         public static string Loot(Entity actor, Zone zone, Entity item, Entity sourceContainer)
         {
-            if (!ActorHere(actor, zone) || item == null) return null;
-            if (sourceContainer == null)
+            return item == null ? null : Loot(actor, zone, item, sourceContainer, zone?.GetEntityCell(sourceContainer ?? item));
+        }
+
+        internal static string Loot(Entity actor, Zone zone, Entity item, Entity sourceContainer, Cell openedCell)
+        {
+            var source = sourceContainer ?? item;
+            var examine = item?.GetPart<ExaminablePart>();
+            bool Current()
             {
-                if (!VisibleOwner(zone, item) || zone.GetEntityCell(actor) != zone.GetEntityCell(item)) return null;
+                if (item == null || openedCell == null || !Near(actor, zone, source) || zone.GetEntityCell(source) != openedCell
+                    || item.GetPart<ExaminablePart>() != examine || examine != null && examine.ParentEntity != item) return false;
+                var physics = item.GetPart<PhysicsPart>();
+                if (sourceContainer == null) return item != actor && physics.Takeable;
+                var container = sourceContainer.GetPart<ContainerPart>();
+                return container?.ParentEntity == sourceContainer && !container.IsLocked && container.AllowsCleanAccess
+                    && container.Contents.Contains(item) && physics?.ParentEntity == item && physics.InInventory == sourceContainer
+                    && physics.Equipped == null && item.SpatialZone == null && item.GetPart<RenderPart>()?.Visible == true
+                    && (item.GetPart<StackerPart>()?.StackCount ?? 1) > 0;
             }
-            else
-            {
-                var container = sourceContainer.GetPart<ContainerPart>(); var physics = item.GetPart<PhysicsPart>();
-                if (!Near(actor, zone, sourceContainer) || container == null || container.ParentEntity != sourceContainer || container.IsLocked
-                    || !container.Contents.Contains(item) || physics?.InInventory != sourceContainer || physics.Equipped != null
-                    || item.SpatialZone != null || item.GetPart<RenderPart>()?.Visible != true || (item.GetPart<StackerPart>()?.StackCount ?? 1) <= 0) return null;
-            }
-            return BaseItem(item) + "\n\n" + Weight(item) + "\n" + HandlingFacts(actor, item);
+            if (!Current()) return null;
+            string description = BaseItem(item);
+            return Current() ? description + "\n\n" + Weight(item) + "\n" + HandlingFacts(actor, item) : null;
         }
         public static string Handling(Entity actor, Entity item)
         {
@@ -95,7 +104,7 @@ namespace CavesOfOoo.Rendering
             {
                 bool lift = HandlingService.CanLift(actor, item, out var liftReason);
                 lines.Add("Lift Strength: " + HandlingService.GetLiftStrengthRequirement(item) + "; yours: " + actor.GetStatValue("Strength") + ".");
-                lines.Add(lift ? "You can carry this item." : "This item cannot be carried now. " + liftReason);
+                lines.Add(lift ? "You have the Strength to lift this item." : "This item cannot be carried now. " + liftReason);
             }
             lines.Add("Grip: " + (HandlingService.GetGripType(item) == GripType.TwoHand ? "two hands." : "one hand."));
             if (storage && !HandlingService.IsThrowable(item)) lines.Add("This vessel cannot be thrown.");

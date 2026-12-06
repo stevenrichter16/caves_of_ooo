@@ -104,6 +104,94 @@ namespace CavesOfOoo.Tests
             Call("OpenPickupDetailsReader"); Assert.AreEqual("PickupOpen", State); Assert.False(input.AnnouncementUI.IsOpen);
             Assert.False(MessageLog.HasPendingAnnouncement);
         }
+
+        [TestCase(10, 10)]
+        [TestCase(11, 11)]
+        public void PickupInfoShowsTheSelectedLooseReagentsUseWithoutTakingOrUsingIt(int x, int y)
+        {
+            var cell = zone.GetCell(x, y);
+            cell.Explored = cell.IsVisible = true;
+            var brine = factory.CreateEntity("GlimmerBrine");
+            var moss = factory.CreateEntity("FireMoss");
+            Assert.True(zone.AddEntity(moss, x, y));
+            Assert.True(zone.AddEntity(brine, x, y));
+            input.PickupUI.Open(InventorySystem.GetTakeableItemsInCell(cell, actor));
+            typeof(PickupUI).GetMethod("MoveSelection", Private).Invoke(input.PickupUI, new object[] { 1 });
+            StateAs("PickupOpen");
+            int tick = turns.TickCount, energy = turns.GetEnergy(actor);
+            string ground = zone.TileState.ToSaveString();
+            var pack = actor.GetPart<InventoryPart>();
+            pack.MaxWeight = 0;
+
+            string info = input.PickupUI.SelectedDecisionDetails();
+            StringAssert.Contains(ItemTacticalUseDescription.Describe(brine), info);
+            StringAssert.DoesNotContain(ItemTacticalUseDescription.Describe(moss), info);
+            StringAssert.Contains("Above this inventory's hard capacity", info);
+            StringAssert.DoesNotContain("You can carry this item.", info);
+            Call("OpenPickupDetailsReader");
+            Assert.AreEqual("AnnouncementOpen", State);
+            StringAssert.Contains("eight-turn conductive ground film", Read());
+            Close();
+
+            Assert.AreEqual("PickupOpen", State);
+            Assert.AreEqual(info, input.PickupUI.SelectedDecisionDetails());
+            Assert.AreSame(cell, zone.GetEntityCell(brine));
+            Assert.AreEqual(1, brine.GetPart<StackerPart>().StackCount);
+            Assert.False(pack.Contains(brine));
+            Assert.AreEqual(ground, zone.TileState.ToSaveString());
+            Assert.AreEqual(tick, turns.TickCount);
+            Assert.AreEqual(energy, turns.GetEnergy(actor));
+        }
+
+        [TestCase("hidden item")]
+        [TestCase("unseen cell")]
+        [TestCase("out of reach")]
+        [TestCase("moved within reach")]
+        [TestCase("claimed")]
+        [TestCase("no longer takeable")]
+        public void PickupInfoRequiresTheSameVisibleTakeableItemInTheOpenedPile(string change)
+        {
+            var cell = zone.GetCell(11, 11);
+            cell.Explored = cell.IsVisible = true;
+            var brine = factory.CreateEntity("GlimmerBrine");
+            Assert.True(zone.AddEntity(brine, 11, 11));
+            input.PickupUI.Open(new List<Entity> { brine });
+            StateAs("PickupOpen");
+            Assert.IsNotEmpty(input.PickupUI.SelectedDecisionDetails());
+            switch (change)
+            {
+                case "hidden item": brine.GetPart<RenderPart>().Visible = false; break;
+                case "unseen cell": cell.IsVisible = false; break;
+                case "out of reach": Assert.True(zone.MoveEntity(actor, 8, 8)); break;
+                case "moved within reach":
+                    zone.GetCell(11, 10).Explored = zone.GetCell(11, 10).IsVisible = true;
+                    Assert.True(zone.MoveEntity(brine, 11, 10));
+                    break;
+                case "claimed": brine.GetPart<PhysicsPart>().InInventory = actor; break;
+                case "no longer takeable": brine.GetPart<PhysicsPart>().Takeable = false; break;
+            }
+            Call("OpenPickupDetailsReader");
+            Assert.AreEqual("PickupOpen", State);
+            Assert.False(input.AnnouncementUI.IsOpen);
+        }
+
+        [Test]
+        public void RelockedContainerHidesItsSelectedLootDetails()
+        {
+            var chest = factory.CreateEntity("Chest");
+            var box = chest.GetPart<ContainerPart>();
+            var brine = factory.CreateEntity("GlimmerBrine");
+            Assert.True(zone.AddEntity(chest, 10, 10));
+            Assert.True(box.AddItem(brine));
+            input.PickupUI.Open(box.Contents, chest);
+            StateAs("PickupOpen");
+            StringAssert.Contains(ItemTacticalUseDescription.Describe(brine), input.PickupUI.SelectedDecisionDetails());
+
+            box.Locked = true;
+            Call("OpenPickupDetailsReader");
+            Assert.AreEqual("PickupOpen", State);
+            Assert.False(input.AnnouncementUI.IsOpen);
+        }
         [Test] public void SearchOwnsDestructiveAndReaderKeysUntilEscape()
         {
             var keyboardScope = new UnityEngine.InputSystem.InputTestFixture(); keyboardScope.Setup();
