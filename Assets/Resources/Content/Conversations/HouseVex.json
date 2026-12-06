@@ -38,7 +38,8 @@
             {
               "Text": "Tell me about Lyra.",
               "Target": "LyraGrief",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Vex" }]
+              "Predicates": [{ "Key": "IfDramaActive", "Value": "Vex" }],
+              "Actions": [{ "Key": "HearVexTestimony", "Value": "lyra" }]
             },
             {
               "Text": "Sael told me where Kess's crates go. I want you to hear what she saw.",
@@ -271,7 +272,7 @@
         },
         {
           "ID": "LyraSecret",
-          "Text": "'Nyla knows her cousin died. Not the how of it. I couldn't put that in the house along with the grief.' He looks at the twice-marked shelves. 'Maybe the how is the part that would have kept her out of Kess's arithmetic.'",
+          "Text": "'I told Nyla it was an accident. I never told her about the bottle. I couldn't put that in the house along with the grief.' He looks at the twice-marked shelves. 'Maybe the how is the part that would have kept her out of Kess's arithmetic.'",
           "Choices": [
             {
               "Text": "Maybe she should hear it.",
@@ -404,9 +405,18 @@
               "Target": "KessView"
             },
             {
-              "Text": "Do you know how your cousin Lyra died?",
-              "Target": "LyraTruth",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Vex" }]
+              "Text": "May I ask about your cousin Lyra?",
+              "Target": "LyraQuestion",
+              "Predicates": [{ "Key": "IfVexTestimony", "Value": "ask-nyla" }]
+            },
+            {
+              "Text": "Have you thought about Lyra's bottle since we spoke?",
+              "Target": "LyraRemembered",
+              "Predicates": [{ "Key": "IfVexTestimony", "Value": "nyla-remembers" }]
+            },
+            {
+              "Text": "How do you check a bottle before it goes out?",
+              "Target": "CheckBottle"
             },
             {
               "Text": "Kess pays best. Take his contracts and don't look back.",
@@ -497,17 +507,41 @@
           ]
         },
         {
-          "ID": "LyraTruth",
-          "Text": "You tell her what Theron never did: the mislabeled bottle, the symbols an eleven-year-old trusted, how fast it was. Nyla puts the chalk down with exaggerated care. 'I was told it was an accident. A vague one. Nobody ever said the label lied.'",
+          "ID": "LyraQuestion",
+          "Text": "Her chalk pauses. 'My cousin, yes. If you want Grandfather's account, ask Theron himself. What did you want to ask me?'",
           "Choices": [
             {
-              "Text": "Labels are the whole craft. That's the point.",
-              "Target": "LyraAfter",
-              "Actions": [
-                { "Key": "RevealWitnessFact", "Value": "Vex:nyla:lyra_tragedy_details" },
-                { "Key": "AddMessage",        "Value": "Nyla knows how Lyra really died now." }
-              ]
-            }
+              "Text": "Tell Nyla what Theron said about the mislabeled bottle.",
+              "Target": "LyraTruth",
+              "Predicates": [{ "Key": "IfVexTestimony", "Value": "offer-lyra" }],
+              "Actions": [{ "Key": "TellNylaVexTestimony", "Value": "lyra" }]
+            },
+            { "Text": "How do you check a bottle before it goes out?", "Target": "CheckBottle" },
+            { "Text": "We can leave it there.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "CheckBottle",
+          "Text": "Nyla rolls a vial between her palms. 'Read it to me.' You read the name on the paper. She turns the neck until you can see the same name scratched into the glass. 'Paper comes loose. If they don't agree, it stays on the bench.' She turns it back so you can read both.",
+          "Choices": [
+            { "Text": "There was something else.", "Target": "Start" },
+            { "Text": "Thank you for showing me.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "LyraRemembered",
+          "Text": "'I remember what you told me. She was trying to read a bottle, the same as anybody who comes up to this bench.' Nyla puts a thumb over the price on her slate. 'I used to ask whether the price was plain. Now I ask whether the name is, too. Can you read what you're buying?'",
+          "Choices": [
+            { "Text": "Show me what you check.", "Target": "CheckBottle" },
+            { "Text": "I'll leave you to it.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "LyraTruth",
+          "Text": "You tell Nyla what Theron said: Lyra went into the distillery alone. One bottle was mislabeled. Nyla puts the chalk down with exaggerated care. 'Grandfather called it an accident. One word for a child trusting the name we wrote on a bottle.'",
+          "Choices": [
+            { "Text": "Someone buying a bottle has to be able to trust the name.", "Target": "LyraAfter" },
+            { "Text": "I'll give you a moment.", "Target": "End" }
           ]
         },
         {

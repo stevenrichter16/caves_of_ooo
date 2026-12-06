@@ -6,7 +6,8 @@ namespace CavesOfOoo.Core
     internal static class VexTestimony
     {
         private const string Prefix = "HouseVexTestimony:";
-        private const int Heard = 1, ToldTheron = 2;
+        private const int Heard = 1, Shared = 2;
+        private const string LyraMemory = "Vex:HeardLyraFromTraveler";
 
         // A travelling speaker still belongs to their original household. An old save with no
         // home can retain Sael's words without giving another household a claim to them.
@@ -68,7 +69,8 @@ namespace CavesOfOoo.Core
             var house = Speaker(person, player);
             string node = ConversationManager.CurrentNode?.ID;
             bool hearsWords = (topic, node) is ("cargo", "Opening") or ("valdris", "Breaks");
-            if (house?.NpcId != "sael" || !hearsWords)
+            bool hearsLyra = topic == "lyra" && node == "Start" && house?.NpcId == "theron";
+            if (!hearsLyra && (house?.NpcId != "sael" || !hearsWords))
                 return "vex_account_unavailable";
 
             string home = Household(house);
@@ -76,13 +78,19 @@ namespace CavesOfOoo.Core
             if (player.GetIntProperty(key) == 0)
             {
                 player.SetIntProperty(key, Heard);
-                MessageLog.Add("Recorded in [Q], [Tab] Field Notes: " + (topic == "cargo" ? "Sael's river cargo." : "Sael's southern buyer."));
+                string title = topic switch { "lyra" => "Theron's account of Lyra.", "cargo" => "Sael's river cargo.", _ => "Sael's southern buyer." };
+                MessageLog.Add("Recorded in [Q], [Tab] Field Notes: " + title);
             }
             return null;
         }
 
         internal static bool Check(Entity person, Entity player, string question)
-            => HouseholdForQuestion(person, player, question) != null;
+        {
+            if (question is "nyla-remembers" or "ask-nyla")
+                return Speaker(person, player)?.NpcId == "nyla"
+                    && (person.GetIntProperty(LyraMemory) == 1) == (question == "nyla-remembers");
+            return HouseholdForQuestion(person, player, question) != null;
+        }
 
         private static string HouseholdForQuestion(Entity person, Entity player, string question)
         {
@@ -93,11 +101,13 @@ namespace CavesOfOoo.Core
             int valdris = player.GetIntProperty(Key("valdris", home));
             bool available = question switch
             {
+                "offer-lyra" => house.NpcId == "nyla" && person.GetIntProperty(LyraMemory) == 0
+                    && player.GetIntProperty(Key("lyra", home)) is Heard or Shared,
                 "offer-cargo" => house.NpcId == "theron" && cargo == Heard,
                 "offer-valdris" => house.NpcId == "theron" && valdris == Heard,
-                "told-cargo" => house.NpcId == "theron" && cargo == ToldTheron,
-                "heard-cargo" => (house.NpcId == "kess" || house.NpcId == "nyla") && cargo is Heard or ToldTheron,
-                "heard-valdris" => (house.NpcId == "kess" || house.NpcId == "nyla") && valdris is Heard or ToldTheron,
+                "told-cargo" => house.NpcId == "theron" && cargo == Shared,
+                "heard-cargo" => (house.NpcId == "kess" || house.NpcId == "nyla") && cargo is Heard or Shared,
+                "heard-valdris" => (house.NpcId == "kess" || house.NpcId == "nyla") && valdris is Heard or Shared,
                 _ => false
             };
             return available ? home : null;
@@ -105,11 +115,11 @@ namespace CavesOfOoo.Core
 
         internal static string TellTheron(Entity person, Entity player, string topic)
         {
-            if (ConversationManager.CurrentNode?.ID != "Start") return "vex_report_unavailable";
+            if (topic is not ("cargo" or "valdris") || ConversationManager.CurrentNode?.ID != "Start") return "vex_report_unavailable";
             string home = HouseholdForQuestion(person, player, "offer-" + topic);
             if (home == null) return "vex_report_unavailable";
 
-            player.SetIntProperty(Key(topic, home), ToldTheron);
+            player.SetIntProperty(Key(topic, home), Shared);
             if (topic == "cargo")
             {
                 HouseDramaRuntime.RevealWitnessFact("Vex", "theron", "poisons_reach_warlords");
@@ -120,26 +130,47 @@ namespace CavesOfOoo.Core
             return null;
         }
 
+        internal static string TellNyla(Entity person, Entity player, string topic)
+        {
+            if (topic != "lyra" || ConversationManager.CurrentNode?.ID != "LyraQuestion") return "vex_report_unavailable";
+            string home = HouseholdForQuestion(person, player, "offer-lyra");
+            if (home == null) return "vex_report_unavailable";
+
+            // Older worlds can contain more than one Vex heir. Only the person present heard these words.
+            person.SetIntProperty(LyraMemory, 1);
+            player.SetIntProperty(Key("lyra", home), Shared);
+            HouseDramaRuntime.RevealWitnessFact("Vex", "nyla", "lyra_tragedy_details");
+            MessageLog.Add("Recorded in [Q], [Tab] Field Notes: what I told Nyla.");
+            return null;
+        }
+
         internal static void AppendNotes(Entity player, List<string> notes)
         {
             if (player == null) return;
             foreach (var entry in player.IntProperties)
             {
-                if (!entry.Key.StartsWith(Prefix, StringComparison.Ordinal) || entry.Value is not (Heard or ToldTheron)) continue;
+                if (!entry.Key.StartsWith(Prefix, StringComparison.Ordinal) || entry.Value is not (Heard or Shared)) continue;
                 int separator = entry.Key.IndexOf('|', Prefix.Length);
                 if (separator < 0) continue;
                 string home = entry.Key.Substring(separator + 1);
                 string topic = entry.Key.Substring(Prefix.Length, separator - Prefix.Length);
+                string place = PlaceSiteCatalog.PlaceAt(home);
+                if (topic == "lyra")
+                {
+                    string story = "Theron said his granddaughter Lyra went into the distillery alone. One bottle was mislabeled.";
+                    if (entry.Value == Shared) story += " I chose to tell Nyla about the bottle.";
+                    notes.Add(string.IsNullOrEmpty(place) ? story : place + " — " + story);
+                    continue;
+                }
                 if (topic != "cargo" && topic != "valdris") continue;
                 bool cargo = topic == "cargo";
                 string text = cargo
                     ? "Sael said she saw Vex seals broken open on spear racks in the upriver camps, under warcolors. She heard them laughing about which village would be next."
                     : "Sael said a southern merchant named Valdris twice asked her about buying healing draughts at honest rates.";
-                if (entry.Value == ToldTheron)
+                if (entry.Value == Shared)
                     text += cargo ? " I told Theron what Sael saw." : " I told Theron about Valdris's inquiry.";
                 else if (HouseWitnessNotes.HasLead(player, home, "Vex", "sael"))
                     text += " Theron asked me to speak with her. I could take her words back to him.";
-                string place = PlaceSiteCatalog.PlaceAt(home);
                 notes.Add(string.IsNullOrEmpty(place) ? text : place + " — " + text);
             }
         }
