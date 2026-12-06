@@ -18,7 +18,7 @@ namespace CavesOfOoo.Concerns
         private static readonly string QuestId = ConcernRegistry.QuestIdFor(ConcernId);
         private static readonly ConditionalWeakTable<NodeData, FilingOffer> Offers = new();
 
-        private sealed class FilingOffer
+        internal class RegisterVisit
         {
             private readonly Entity scribe, reader;
             private readonly Cell scribeCell, readerCell;
@@ -26,11 +26,9 @@ namespace CavesOfOoo.Concerns
             internal readonly NarrativeStatePart Narrative = NarrativeStatePart.Current;
             internal readonly StoryletPart Storylets = StoryletPart.Current;
             private readonly QuestState quest;
-            internal readonly Dictionary<string, int> Entries = new();
             internal readonly int FiledEntry;
-            internal string ReportArgument;
 
-            internal FilingOffer(Entity scribe, Entity reader)
+            internal RegisterVisit(Entity scribe, Entity reader)
             {
                 this.scribe = scribe;
                 this.reader = reader;
@@ -46,6 +44,27 @@ namespace CavesOfOoo.Concerns
                 && NarrativeStatePart.Current == Narrative && StoryletPart.Current == Storylets && Storylets.GetQuestState(QuestId) == quest
                 && AtRegister(scribe, reader) && WorldLocationContext.For(scribe.SpatialZone) == world
                 && scribe.SpatialZone.GetEntityCell(scribe) == scribeCell && scribe.SpatialZone.GetEntityCell(reader) == readerCell;
+        }
+
+        private sealed class FilingOffer : RegisterVisit
+        {
+            internal readonly Dictionary<string, int> Entries = new();
+            internal string ReportArgument;
+            internal FilingOffer(Entity scribe, Entity reader) : base(scribe, reader) { }
+        }
+
+        internal static bool NeedsDeskOil(Entity scribe, Entity reader)
+        {
+            if (!AtRegister(scribe, reader) || reader.GetPart<InventoryPart>()?.ParentEntity != reader) return false;
+            var story = StoryletPart.Current;
+            var ledger = NarrativeStatePart.Current;
+            var settlement = SettlementManager.Current;
+            return story?.IsQuestCompleted(QuestId) == true && !story.IsQuestActive(QuestId)
+                && story.GetClosure(QuestId)?.State == ClosureState.Closed && ledger != null
+                && ledger.GetFact(ConcernRegistry.ReportedFact(ConcernId)) == 1 && ledger.GetFact(ConcernRegistry.ApproachFact(ConcernId)) == 2
+                && ledger.GetFact(ConcernRegistry.DoneFact(ConcernId, "oil")) == 0 && ledger.GetFact(EntryFact) is >= 0 and <= Unannotated
+                && settlement.HasExistingCondition(scribe.SpatialZone.ZoneID, Condition)
+                && !settlement.HasExistingCondition(scribe.SpatialZone.ZoneID, QuillholdDeskLighting.Condition);
         }
 
         internal static bool OilSuperseded(ConcernData concern, ConcernApproachData approach) =>

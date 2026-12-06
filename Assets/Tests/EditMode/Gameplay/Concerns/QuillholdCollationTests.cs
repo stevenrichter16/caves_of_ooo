@@ -279,6 +279,134 @@ namespace CavesOfOoo.Tests
             Assert.False(world.SettlementManager.HasExistingCondition(City, "Quillhold.DesksLit"));
         }
 
+        void FinishReading(bool legacy = false)
+        {
+            Read();
+            if (legacy)
+            {
+                Assert.True(story.FinishObjective(quest, "collate", player));
+                Status(giver);
+            }
+            else
+            {
+                Status(giver);
+                Select("file my collation");
+                Select("greater scraping");
+            }
+            Select("Glad to help");
+            Assert.True(story.IsQuestCompleted(quest));
+        }
+
+        void AskAboutLights(Entity resident)
+        {
+            ConversationManager.EndConversation();
+            Approach(resident);
+            Assert.True(ConversationManager.StartConversation(resident, player));
+            Select("lamps still need oil");
+        }
+
+        Entity PutOilFlaskInPack(int volume, string liquid = "oil")
+        {
+            var flask = factory.CreateEntity("LiquidFlask");
+            var contents = flask.GetPart<LiquidVesselPart>();
+            contents.LiquidId = liquid;
+            contents.Volume = volume;
+            Assert.True(player.GetPart<InventoryPart>().AddObject(flask));
+            return flask;
+        }
+
+        [TestCase(3, 0, false)]
+        [TestCase(1, 2, false)]
+        [TestCase(0, 5, false)]
+        [TestCase(3, 0, true)]
+        public void OilAfterFilingLightsTheHallWithoutReopeningTheReadersAccount(int bottles, int inFlask, bool legacy)
+        {
+            using var liquids = new W1ContentTests.CopyDeskLiquidScope();
+            FinishReading(legacy);
+            int xp = player.GetStat("Experience").BaseValue, ink = RentalSystem.GetInk(player);
+            var originalClosure = story.GetClosure(quest);
+            var inventory = player.GetPart<InventoryPart>();
+            var flask = inFlask == 0 ? null : PutOilFlaskInPack(inFlask);
+            var water = PutOilFlaskInPack(4, "water");
+            for (int i = 0; i < bottles; i++) Assert.True(inventory.AddObject(factory.CreateEntity("LampOil")));
+            // Both the paid household issuer and the other resident have a route to the actual lamps.
+            var host = inFlask == 0 ? giver : scribe;
+            AskAboutLights(host);
+            var offer = ConversationManager.VisibleChoices.Single(c => c.GetAction("GiveCopyDeskOil") != null);
+            Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().IndexOf(offer)));
+            Assert.True(world.SettlementManager.HasExistingCondition(City, "Quillhold.DesksLit"));
+            Assert.True(world.SettlementManager.HasExistingCondition(City, "Quillhold.ReportCollated"));
+            Assert.AreEqual(legacy ? 0 : 1, ledger.GetFact(Entry));
+            Assert.AreEqual(2, ledger.GetFact(ConcernRegistry.ApproachFact(Concern)));
+            Assert.AreEqual(1, ledger.GetFact(ConcernRegistry.ReportedFact(Concern)));
+            Assert.AreSame(originalClosure, story.GetClosure(quest));
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "LampOil"));
+            if (flask != null)
+            {
+                Assert.Contains(flask, inventory.Objects);
+                Assert.AreSame(player, flask.GetPart<PhysicsPart>().InInventory);
+                int left = System.Math.Max(0, inFlask - 3);
+                Assert.AreEqual(left, flask.GetPart<LiquidVesselPart>().Volume);
+                Assert.AreEqual(left == 0 ? "" : "oil", flask.GetPart<LiquidVesselPart>().LiquidId);
+            }
+            Assert.AreEqual(4, water.GetPart<LiquidVesselPart>().Volume);
+            Assert.False(ConversationActions.TryExecuteAll(offer.Actions, host, player));
+            story.OnTickEnd(ledger);
+            Assert.AreEqual(xp, player.GetStat("Experience").BaseValue);
+            Assert.AreEqual(ink, RentalSystem.GetInk(player));
+            Assert.Zero(ledger.GetFact(ConcernRegistry.DoneFact(Concern, "oil")));
+            ConversationManager.EndConversation();
+            Assert.True(ConversationManager.StartConversation(host, player));
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.Text.Contains("lamps still need oil")));
+        }
+
+        [Test] public void AReaderMayAskWithoutPayingOrCombiningTwoUnderfilledFlasks()
+        {
+            using var liquids = new W1ContentTests.CopyDeskLiquidScope();
+            FinishReading();
+            var first = PutOilFlaskInPack(1);
+            var second = PutOilFlaskInPack(2);
+            Assert.True(player.GetPart<InventoryPart>().AddObject(factory.CreateEntity("WardOil")));
+            AskAboutLights(scribe);
+            var words = ConversationManager.CurrentNode.Text.ToLowerInvariant();
+            Assert.That(words, Does.Contain("three").And.Contain("flask").And.Contain("ward oil"));
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.GetAction("GiveCopyDeskOil") != null));
+            Assert.AreEqual(1, first.GetPart<LiquidVesselPart>().Volume);
+            Assert.AreEqual(2, second.GetPart<LiquidVesselPart>().Volume);
+            Assert.False(world.SettlementManager.HasExistingCondition(City, "Quillhold.DesksLit"));
+        }
+
+        [TestCase("changed-flask")]
+        [TestCase("changed-bottle")]
+        [TestCase("moved-scribe")]
+        [TestCase("already-lit")]
+        public void StaleOffersLeaveTheOilAndRegisterUntouched(string change)
+        {
+            using var liquids = new W1ContentTests.CopyDeskLiquidScope();
+            FinishReading();
+            var flask = PutOilFlaskInPack(2);
+            var inventory = player.GetPart<InventoryPart>();
+            var bottle = factory.CreateEntity("LampOil");
+            Assert.True(inventory.AddObject(bottle));
+            AskAboutLights(scribe);
+            var offer = ConversationManager.VisibleChoices.Single(c => c.GetAction("GiveCopyDeskOil") != null);
+            if (change == "changed-flask") flask.GetPart<LiquidVesselPart>().Volume = 1;
+            if (change == "changed-bottle")
+            {
+                Assert.True(inventory.RemoveObject(bottle));
+                var replacement = factory.CreateEntity("LampOil");
+                replacement.ID = bottle.ID;
+                Assert.True(inventory.AddObject(replacement));
+            }
+            if (change == "moved-scribe") Assert.True(zone.MoveEntity(scribe, 1, 1));
+            if (change == "already-lit") world.SettlementManager.SetCondition(City, "Quillhold.DesksLit", true);
+            Assert.False(ConversationActions.TryExecuteAll(offer.Actions, scribe, player));
+            Assert.AreEqual(change == "changed-flask" ? 1 : 2, flask.GetPart<LiquidVesselPart>().Volume);
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "LampOil"));
+            Assert.AreEqual(1, ledger.GetFact(Entry));
+            Assert.AreEqual(change == "already-lit", world.SettlementManager.HasExistingCondition(City, "Quillhold.DesksLit"));
+        }
+
         [Test] public void OldReportReadyAndClosedWorkKeepTheirUnattributedRecord()
         {
             Read();

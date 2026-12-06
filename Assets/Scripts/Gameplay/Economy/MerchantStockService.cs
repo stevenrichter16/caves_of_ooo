@@ -38,7 +38,7 @@ namespace CavesOfOoo.Core
             new[] { "InkVial", "GrimoireCopy", "Codex04" }, new[] { 1, 1, 1 },
             new[] { "WardGleamGrimoire", "WateringGrimoire", "PurifyWaterGrimoire", "MendingRiteGrimoire" }, "Quillhold",
             new ProjectSupply("DryingBreezeGrimoire",
-                "Supply the copy-room lamps to add drying books to future consignments.",
+                "Discuss desk oil with a copyist. Lit desks add drying books to future consignments.",
                 "Copy-room lamps supplied: drying joins the next consignment.",
                 "Copy-room supply included: an extra drying book in each new consignment.", condition: "Quillhold.DesksLit"));
         static readonly Profile Provisioner = new Profile("ProvisionerStock",

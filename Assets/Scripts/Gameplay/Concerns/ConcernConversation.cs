@@ -108,6 +108,8 @@ namespace CavesOfOoo.Concerns
                 var state = StateOf(c, speaker, listener);
                 if (state == State.Offerable || state == State.Working || state == State.Reportable) anyOpen = true;
                 if (!OwnedBy(c, speaker, place)) continue;
+                if (state == State.Done && c.Id == QuillholdCollation.ConcernId && QuillholdCollation.NeedsDeskOil(speaker, listener))
+                    choices.Add(Open("[Do the copy-desk lamps still need oil?]", "desk-oil|" + c.Id));
                 string text = state == State.Offerable || state == State.Withheld ? "[Is something wrong here?]"
                     : state == State.Working ? "[About " + c.Title.ToLowerInvariant() + "...]"
                     : state == State.Reportable ? "[It's done: " + c.Title.ToLowerInvariant() + ".]" : null;
@@ -165,6 +167,7 @@ namespace CavesOfOoo.Concerns
                 case "pitch": return PitchNode(c, speaker, listener);
                 case "status": return StateOf(c, speaker, listener) == State.Reportable ? ReportNode(c) : StatusNode(c, speaker, listener);
                 case "report": return ReportNode(c);
+                case "desk-oil": return OpenCopyDeskOil(c, speaker, listener);
                 case "collation": return c.Id == QuillholdCollation.ConcernId ? QuillholdCollation.Offer(speaker, listener) : null;
                 case "carriage-offer":
                 case "carriage-worker":
@@ -499,34 +502,52 @@ namespace CavesOfOoo.Concerns
             {
                 Concern = concern; Approach = approach; Speaker = speaker; Listener = listener; Flask = flask; Vessel = vessel;
                 Narrative = NarrativeStatePart.Current; Fact = ConcernRegistry.DoneFact(concern.Id, approach.Id);
-                Liquid = vessel.LiquidId; Volume = vessel.Volume; Capacity = vessel.Capacity; Count = count; Items = items;
+                Liquid = vessel?.LiquidId ?? approach.Supply.MeasuredLiquid; Volume = vessel?.Volume ?? 0; Capacity = vessel?.Capacity ?? 0; Count = count; Items = items;
                 supplyBlueprint = approach.Supply.Blueprint; required = approach.Supply.Count;
                 ItemName = UnitName(listener, supplyBlueprint);
-                speakerId = speaker.ID; listenerId = listener.ID; flaskId = flask.ID; parts = flask.Parts.ToArray();
+                speakerId = speaker.ID; listenerId = listener.ID; flaskId = flask?.ID; parts = flask?.Parts.ToArray();
                 Inventory = listener.GetPart<InventoryPart>();
                 zone = speaker.SpatialZone; issuerCell = zone.GetEntityCell(speaker); playerCell = zone.GetEntityCell(listener);
             }
 
             internal string ItemContribution => Items.Length == 0 ? "" : " and give " + (required - Count) + " " + ItemName;
 
-            internal bool Current(bool paid, bool itemsPaid = false)
+            internal bool Current(bool paid, bool itemsPaid = false) => CanMeasureSupply(Concern, Approach, Speaker, Listener)
+                && NarrativeStatePart.Current == Narrative && Narrative.GetFact(Fact) == (paid ? 1 : 0)
+                && PaymentCurrent(paid, paid || itemsPaid);
+
+            internal bool PaymentCurrent(bool poured, bool itemsPaid)
             {
-                int remaining = Volume - (paid ? Count : 0);
+                int remaining = Volume - (poured ? Count : 0);
                 return ConversationManager.Speaker == Speaker && ConversationManager.Listener == Listener
-                    && CanMeasureSupply(Concern, Approach, Speaker, Listener)
                     && ReferenceEquals(ConcernRegistry.Get(Concern.Id), Concern) && Concern.Approaches.Contains(Approach)
-                    && NarrativeStatePart.Current == Narrative && Narrative.GetFact(Fact) == (paid ? 1 : 0)
                     && Approach.Supply.MeasuredLiquid == Liquid && Approach.Supply.Count == required
                     && (Items.Length == 0 || Approach.Supply.MixMeasuredWithItems && Approach.Supply.Blueprint == supplyBlueprint
                         && !FactionManager.IsHostile(Speaker, Listener)
                         && (WorldLocationContext.For(zone) is not { } world || world.ActiveZone == zone)
-                        && Items.All(item => item.Current(Listener, Inventory, paid || itemsPaid)))
+                        && Items.All(item => item.Current(Listener, Inventory, itemsPaid)))
                     && Speaker.SpatialZone == zone && zone.GetEntityCell(Speaker) == issuerCell && zone.GetEntityCell(Listener) == playerCell
-                    && Speaker.ID == speakerId && Listener.ID == listenerId && Flask.ID == flaskId
-                    && Listener.GetPart<InventoryPart>() == Inventory && Flask.BlueprintName == "LiquidFlask"
-                    && WorldResourceActions.Carried(Listener, Flask) && Flask.Parts.SequenceEqual(parts)
-                    && Flask.GetPart<LiquidVesselPart>() == Vessel && Vessel.ParentEntity == Flask
-                    && Vessel.Capacity == Capacity && Vessel.Volume == remaining && Vessel.LiquidId == (remaining == 0 ? "" : Liquid);
+                    && Speaker.ID == speakerId && Listener.ID == listenerId && Listener.GetPart<InventoryPart>() == Inventory
+                    && (Flask == null || Flask.ID == flaskId && Flask.BlueprintName == "LiquidFlask"
+                        && WorldResourceActions.Carried(Listener, Flask) && Flask.Parts.SequenceEqual(parts)
+                        && Flask.GetPart<LiquidVesselPart>() == Vessel && Vessel.ParentEntity == Flask
+                        && Vessel.Capacity == Capacity && Vessel.Volume == remaining && Vessel.LiquidId == (remaining == 0 ? "" : Liquid));
+            }
+
+            internal bool Reserve(InventoryTransaction tx, string action) => tx.TryClaimAction(Listener)
+                && tx.TryClaim(Listener, Listener, action) && tx.TryClaim(Speaker, Listener, action)
+                && (Flask == null || tx.TryClaim(Flask, Listener, action)) && ReserveMaterialBill(Items, Listener, tx, action);
+
+            internal void Pour()
+            {
+                Vessel.Volume = Volume - Count;
+                if (Vessel.Volume == 0) Vessel.LiquidId = "";
+            }
+
+            internal void RestoreFlask()
+            {
+                Vessel.Volume = Volume;
+                Vessel.LiquidId = Liquid;
             }
         }
 
@@ -545,19 +566,11 @@ namespace CavesOfOoo.Concerns
                 if (UsesMeasuredInk(supply)) AddMeasuredInkChoices(node, concern, approach, speaker, listener);
                 return;
             }
-            var eligible = SupplyFlasks(listener, supply.MeasuredLiquid).OrderBy(item => item.ID, StringComparer.Ordinal);
-            var liquid = LiquidRegistry.Get(approach.Supply.MeasuredLiquid);
+            var liquid = LiquidRegistry.Get(supply.MeasuredLiquid);
             int number = 0;
-            foreach (var flask in eligible)
+            foreach (var quote in FlaskPayments(concern, approach, speaker, listener))
             {
-                var vessel = flask.GetPart<LiquidVesselPart>();
-                int amount = Math.Min(vessel.Volume, supply.Count);
-                int neededItems = supply.Count - amount;
-                if (neededItems > 0 && !supply.MixMeasuredWithItems) continue;
-                var items = neededItems == 0 ? Array.Empty<MaterialPayment>() : MaterialBill(listener, supply, neededItems).ToArray();
-                if (items.Sum(item => item.Units) != neededItems) continue;
-                var quote = new LiquidSupplyQuote(concern, approach, speaker, listener, flask, vessel, amount, items);
-                if (items.Length != 0 && !quote.Current(false)) continue;
+                if (quote.Items.Length != 0 && !quote.Current(false)) continue;
                 string token = Guid.NewGuid().ToString("N");
                 LiquidSupplyQuotes.GetOrCreateValue(node).Add(token, quote);
                 node.Choices.Add(new ChoiceData
@@ -567,6 +580,22 @@ namespace CavesOfOoo.Concerns
                     Target = "",
                     Actions = new List<ConversationParam> { new ConversationParam { Key = LiquidSupplyAction, Value = token } }
                 });
+            }
+        }
+
+        private static IEnumerable<LiquidSupplyQuote> FlaskPayments(ConcernData concern, ConcernApproachData approach, Entity speaker, Entity listener)
+        {
+            var supply = approach.Supply;
+            var eligible = SupplyFlasks(listener, supply.MeasuredLiquid).OrderBy(item => item.ID, StringComparer.Ordinal);
+            foreach (var flask in eligible)
+            {
+                var vessel = flask.GetPart<LiquidVesselPart>();
+                int amount = Math.Min(vessel.Volume, supply.Count);
+                int neededItems = supply.Count - amount;
+                if (neededItems > 0 && !supply.MixMeasuredWithItems) continue;
+                var items = neededItems == 0 ? Array.Empty<MaterialPayment>() : MaterialBill(listener, supply, neededItems).ToArray();
+                if (items.Sum(item => item.Units) != neededItems) continue;
+                yield return new LiquidSupplyQuote(concern, approach, speaker, listener, flask, vessel, amount, items);
             }
         }
 
@@ -593,21 +622,17 @@ namespace CavesOfOoo.Concerns
             var tx = new InventoryTransaction();
             try
             {
-                if (!tx.TryClaimAction(listener) || !tx.TryClaim(listener, listener, LiquidSupplyAction)
-                    || !tx.TryClaim(speaker, listener, LiquidSupplyAction) || !tx.TryClaim(quote.Flask, listener, LiquidSupplyAction)
-                    || !ReserveMaterialBill(quote.Items, listener, tx, LiquidSupplyAction)
+                if (!quote.Reserve(tx, LiquidSupplyAction)
                     || ConversationManager.CurrentNode != node || !quote.Current(false)) return "measured_supply_changed";
                 if (quote.Items.Length != 0 && (!StageMaterialBill(quote.Items, listener, quote.Inventory, tx, LiquidSupplyAction)
                     || !quote.Current(false, itemsPaid: true))) return "measured_supply_changed";
                 tx.Do(() =>
                 {
-                    quote.Vessel.Volume -= quote.Count;
-                    if (quote.Vessel.Volume == 0) quote.Vessel.LiquidId = "";
+                    quote.Pour();
                     quote.Narrative.SetFact(quote.Fact, 1);
                 }, () =>
                 {
-                    quote.Vessel.Volume = quote.Volume;
-                    quote.Vessel.LiquidId = quote.Liquid;
+                    quote.RestoreFlask();
                     quote.Narrative.SetFact(quote.Fact, 0);
                 });
                 tx.BeforeCommit(() => ConversationManager.CurrentNode == node && quote.Current(true));

@@ -1207,7 +1207,7 @@ namespace CavesOfOoo.Tests
             Assert.Zero(CopyDeskDone("oil"));
         }
 
-        private sealed class CopyDeskLiquidScope : IDisposable
+        internal sealed class CopyDeskLiquidScope : IDisposable
         {
             private const BindingFlags RegistryFields = BindingFlags.Static | BindingFlags.NonPublic;
             private readonly Dictionary<string, LiquidDefinition> registry = (Dictionary<string, LiquidDefinition>)
