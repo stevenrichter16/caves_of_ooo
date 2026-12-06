@@ -1,0 +1,180 @@
+2026-12-06T07:32:18+00:00 | Directed unfamiliar simulated traveler. You have arrived at Morrowfast and want to decide whether to get food or drink at the Second Bowl before your next trip. Choose your own approach, purchases, detours and stopping point. No seller position, exact route or explanation of the artwork was supplied., source 11d5bcffc56528198c6667735aed51dca49985ac. Native executable SHA-256 0407055b6268596b5f931398083dc5ef61ca538eef6fc122d48d922c33329b2a.
+2026-12-06T07:32:18+00:00 | Continue independent fresh profile from DL-059/on-arriving-at-market/at-the-north-gate/1ed8c1d7000a4a14bad759948c5dd678, turn 7520, Overworld.3.6.0. Quick.sav.gz SHA-256 ff58b94e45fe24cb01605e5927fc3b98a6d07c4b343eff281bd74791404b2e4d; Quick.json SHA-256 f633fae4102b53b2b0783215cb5542bd499c573fd14e8972a398e9c188595d95.
+2026-12-06T07:32:33+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T07:32:49+00:00
+I want to see where I arrived and what points toward the Second Bowl.
+Frame: view-001.png
+
+2026-12-06T07:32:57+00:00
+I want to see what I already have to eat or drink, and how much I can spend.
+Requested keys: i
+Keys: i
+Frame: view-002.png
+
+2026-12-06T07:33:00+00:00
+The Inventory tab should list provisions.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T07:33:04+00:00
+I have two dried meats and an empty waterskin. I want to identify the stalls and find a drink.
+Requested keys: esc ?
+Keys: esc ?
+Frame: view-004.png
+
+2026-12-06T07:33:08+00:00
+I need the keyboard look command.
+Requested keys: right right
+Keys: right right
+Frame: view-005.png
+
+2026-12-06T07:33:13+00:00
+The nearer awning and its sign might be the Second Bowl. I will look across the square.
+Requested keys: esc l right right right right right right right right down down
+Keys: esc l right right right right right right right right down down
+Frame: view-006.png
+
+2026-12-06T07:33:22+00:00
+In sight should list the places and people I can investigate.
+Requested keys: tab
+Keys: tab
+Frame: view-007.png
+
+2026-12-06T07:33:25+00:00
+Sella Kettle sounds like a cook. I will locate her.
+Requested keys: e
+Keys: e
+Frame: view-008.png
+
+2026-12-06T07:33:29+00:00
+I will walk around the pool and toward the purple awning.
+Requested keys: esc down down down down down kp3 kp3 kp3 kp3
+Keys: esc down down down down down kp3 kp3 kp3 kp3
+Frame: view-009.png
+
+2026-12-06T07:33:38+00:00
+I want to read the sign at the side of the purple stall.
+Requested keys: c kp3
+Keys: c kp3
+Frame: view-010.png
+
+2026-12-06T07:33:42+00:00
+The cask might hold drink. I want to see the options before taking anything.
+Requested keys: o
+Keys: o
+Frame: view-011.png
+
+2026-12-06T07:33:47+00:00
+The cask is empty. I will go around the south edge to ask Sella directly.
+Requested keys: esc down down down right right right right kp9 c up
+Keys: esc down down down right right right right kp9 c up
+Frame: view-012.png
+
+2026-12-06T07:33:54+00:00
+Examine may tell me what the stall sells or where to order.
+Requested keys: x
+Keys: x
+Frame: view-013.png
+
+2026-12-06T07:33:58+00:00
+I saw the wiped corner. I will step to the east side by Sella.
+Requested keys: enter right right up c kp7
+Keys: enter right right up c kp7
+Frame: view-014.png
+
+2026-12-06T07:34:03+00:00
+Chat may lead to a food order; I have no fish to supply.
+Requested keys: c
+Keys: c
+Frame: view-015.png
+
+2026-12-06T07:34:07+00:00
+I would ask about the wiped corner and the extra place before ordering.
+Requested keys: b
+Keys: b
+Frame: view-016.png
+
+2026-12-06T07:34:10+00:00
+I will listen to the rest.
+Frame: view-017.png
+
+2026-12-06T07:34:12+00:00
+Farra may want something here. I will first see what there is to buy.
+Requested keys: c
+Keys: c
+Frame: view-018.png
+
+2026-12-06T07:34:17+00:00
+23 drams could buy a waterskin if it is filled. Examine should say what is inside.
+Requested keys: down down down down f1
+Keys: down down down down f1
+Frame: view-019.png
+
+2026-12-06T07:34:23+00:00
+I will refill my own skin at the pool. I would buy two mushrooms if Compose deal lets me split the stack.
+Requested keys: esc down d
+Keys: esc down d
+Frame: view-020.png
+
+2026-12-06T07:34:28+00:00
+I want two mushrooms for the trail. I will mark two and see the total.
+Requested keys: right right
+Keys: right right
+Frame: view-021.png
+
+2026-12-06T07:34:32+00:00
+I will pay 18 drams for the two.
+Requested keys: o
+Keys: o
+Frame: view-022.png
+
+2026-12-06T07:34:35+00:00
+Yes, confirm. Then I want to go to that pool by Farra.
+Requested keys: y esc
+Keys: y esc
+Frame: view-023.png
+
+2026-12-06T07:34:40+00:00
+I am taking my two mushrooms and 33 drams toward the water. I will try the south edge of the pool.
+Requested keys: up up up up kp7 kp7 left left left left c kp7
+Keys: up up up up kp7 kp7 left left left left c kp7
+Frame: view-024.png
+
+2026-12-06T07:34:48+00:00
+This cistern should fill my waterskin. Maybe the action is under everything here.
+Requested keys: a
+Keys: a
+Frame: view-025.png
+
+2026-12-06T07:34:52+00:00
+I saw another object at the foot of the rain cistern. Perhaps that is the actual spout.
+Requested keys: esc left left c up
+Keys: esc left left c up
+Frame: view-026.png
+
+2026-12-06T07:34:57+00:00
+I will fill the waterskin. I want to learn what Farra needs before I set off.
+Requested keys: a left left c kp7
+Keys: a left left c kp7
+Frame: view-027.png
+
+2026-12-06T07:35:02+00:00
+My skin now has three drinks. I will ask about supper.
+Requested keys: c
+Keys: c
+Frame: view-028.png
+
+2026-12-06T07:35:06+00:00
+I will ask if she needs help in the supper room.
+Requested keys: a
+Keys: a
+Frame: view-029.png
+
+2026-12-06T07:35:12+00:00
+The color and Sella Kettle’s name helped me identify the stall. She sold mushrooms singly via Compose deal. Inspecting her empty waterskin taught me that my own could be filled for free. The southeast rim of the cistern only offered remove/examine; the tile at the southern spout offered refill. I would return to the spout and to see what happens at Farra’s supper table.
+I am stocked up for my trip, so I will leave the stool for another visit. I want to stop by the full cistern with my purchases saved.
+Requested keys: c f5
+Keys: c f5
+Frame: view-030.png

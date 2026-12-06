@@ -1,0 +1,225 @@
+2026-12-06T07:32:18+00:00 | Unfamiliar simulated traveler. You have just arrived at Morrowfast and would like to see what you can buy for your next expedition. Decide what might be worth your money, where to go afterwards, and when to stop. No target item, seller, route, special controls or description of the changes was provided. The coordinator pressed Continue., source 11d5bcffc56528198c6667735aed51dca49985ac. Native executable SHA-256 0407055b6268596b5f931398083dc5ef61ca538eef6fc122d48d922c33329b2a.
+2026-12-06T07:32:18+00:00 | Continue independent fresh profile from DL-059/on-arriving-at-market/at-the-north-gate/1ed8c1d7000a4a14bad759948c5dd678, turn 7520, Overworld.3.6.0. Quick.sav.gz SHA-256 ff58b94e45fe24cb01605e5927fc3b98a6d07c4b343eff281bd74791404b2e4d; Quick.json SHA-256 f633fae4102b53b2b0783215cb5542bd499c573fd14e8972a398e9c188595d95.
+2026-12-06T07:32:30+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T07:32:44+00:00
+I want to find a merchant and work out what I can afford.
+Frame: view-001.png
+
+2026-12-06T07:32:51+00:00
+I want to see what gear I already have before I spend my drams.
+Requested keys: i
+Keys: i
+Frame: view-002.png
+
+2026-12-06T07:32:55+00:00
+I want to check my existing supplies.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T07:32:59+00:00
+I have a good hammer and no armor. I want to ask the person by the green canopy about armor.
+Requested keys: esc right right right right right right right right
+Keys: esc right right right right right right right right
+Frame: view-004.png
+
+2026-12-06T07:33:06+00:00
+I want to go around the cistern on its north side.
+Requested keys: up right right right right right right right right c right
+Keys: up right right right right right right right right c right
+Frame: view-005.png
+
+2026-12-06T07:33:14+00:00
+Maybe Vennit sells things or knows where the merchants are.
+Requested keys: enter
+Keys: enter
+Frame: view-006.png
+
+2026-12-06T07:33:20+00:00
+I want directions to the armor stall first.
+Requested keys: b
+Keys: b
+Frame: view-007.png
+
+2026-12-06T07:33:24+00:00
+I want to read the rest of his directions.
+Frame: view-008.png
+
+2026-12-06T07:33:28+00:00
+Orrit has leather armor. I will look for his rope coils southwest of the cistern.
+Requested keys: esc left left left left left left left left left left down down down down down down down down
+Keys: esc left left left left left left left left left left down down down down down down down down
+Frame: view-009.png
+
+2026-12-06T07:33:39+00:00
+There is a person blocking my way. I will try asking them.
+Requested keys: c down c
+Keys: c down c
+Frame: view-010.png
+
+2026-12-06T07:33:44+00:00
+I will pass Farra and look farther southwest for the rope coils.
+Requested keys: esc kp3 down down down down down down down down
+Keys: esc kp3 down down down down down down down down
+Frame: view-011.png
+
+2026-12-06T07:33:53+00:00
+The west shop has a coil outside. I will ask the person at its front.
+Requested keys: left left left kp1 left c kp7
+Keys: left left left kp1 left c kp7
+Frame: view-012.png
+
+2026-12-06T07:34:01+00:00
+I found the Long Loop worktable. I need to walk around the oven to its west side.
+Requested keys: esc right down down down down left left left left
+Keys: esc right down down down down left left left left
+Frame: view-013.png
+
+2026-12-06T07:34:10+00:00
+I want a clearer look at the path below the oven.
+Requested keys: right right down down down down
+Keys: right right down down down down
+Frame: view-014.png
+
+2026-12-06T07:34:17+00:00
+I can pass the animal diagonally.
+Requested keys: kp3 down down down left left left left
+Keys: kp3 down down down
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-015.png
+
+2026-12-06T07:34:23+00:00
+This is the town boundary. I can walk west a few squares here and reenter on the other side of the oven.
+Requested keys: left left left left up
+Keys: left left left left up
+Frame: view-016.png
+
+2026-12-06T07:34:28+00:00
+The mender should be straight ahead now.
+Requested keys: up up c up c
+Keys: up up c up c
+Frame: view-017.png
+
+2026-12-06T07:34:33+00:00
+I want to compare the armor with any other options.
+Requested keys: e
+Keys: e
+Frame: view-018.png
+
+2026-12-06T07:34:38+00:00
+Leather armor is 35 more than I have. I want to see whether it is worth parting with my spare dagger and seeds.
+Requested keys: down down down down down f1
+Keys: down down down down down f1
+Frame: view-019.png
+
+2026-12-06T07:34:44+00:00
+I want the armor for my body. Compose deal should let me see what I can offer.
+Requested keys: esc d
+Keys: esc d
+Frame: view-020.png
+
+2026-12-06T07:34:50+00:00
+Those were stack prices. I would have to sell most of my pack. I want to see what the hand sieve is good for instead.
+Requested keys: down down down down down down down f1
+Keys: down down down down down down down f1
+Frame: view-021.png
+
+2026-12-06T07:34:57+00:00
+The quarry sounds like a destination. I want to compare the fish trap before I pick.
+Requested keys: esc up f1
+Keys: esc up f1
+Frame: view-022.png
+
+2026-12-06T07:35:02+00:00
+I want the fish trap. There is a river just west of the shop, and a catch might help pay for armor later.
+Requested keys: esc d enter
+Keys: esc d enter
+Frame: view-023.png
+
+2026-12-06T07:35:07+00:00
+I want to take my trap to that stretch of river.
+Requested keys: y esc esc left left left left left left left left
+Keys: y esc esc left left left left left left left left
+Frame: view-024.png
+
+2026-12-06T07:35:14+00:00
+I am heading for the near bank of the river.
+Requested keys: esc left left left left left left left left
+Keys: esc left left left left left left left left
+Frame: view-025.png
+
+2026-12-06T07:35:21+00:00
+I am at the river. My pack should have a set-down action.
+Requested keys: i
+Keys: i
+Frame: view-026.png
+
+2026-12-06T07:35:25+00:00
+I will use Find to choose the trap.
+Requested keys: tab / m e n d enter
+Keys: tab / m e n d enter
+Frame: view-027.png
+
+2026-12-06T07:35:31+00:00
+I want the set-down option.
+Requested keys: enter
+Keys: enter
+Frame: view-028.png
+
+2026-12-06T07:35:34+00:00
+I need to know why I cannot set my trap here.
+Requested keys: enter
+Keys: enter
+Frame: view-029.png
+
+2026-12-06T07:35:38+00:00
+The town bank will not work. I want to find a cascade basin on the world map.
+Requested keys: esc esc <
+Keys: esc esc <
+Frame: view-030.png
+
+2026-12-06T07:35:43+00:00
+I will look at the world map from the shore.
+Requested keys: esc <
+Keys: esc <
+Frame: view-031.png
+
+2026-12-06T07:35:46+00:00
+The world terrain list might name a place with a cascade.
+Requested keys: l
+Keys: l
+Frame: view-032.png
+
+2026-12-06T07:35:50+00:00
+I want to know whether there are public marks that lead to fishable water.
+Requested keys: f1
+Keys: f1
+Frame: view-033.png
+
+2026-12-06T07:35:56+00:00
+I will inspect the marked site east of Morrowfast before heading out.
+Requested keys: esc right right right
+Keys: esc right right right
+Frame: view-034.png
+
+2026-12-06T07:36:02+00:00
+A town by a lake might be named on the town list.
+Requested keys: t
+Keys: t
+Frame: view-035.png
+
+2026-12-06T07:36:05+00:00
+Cinderhold is close. I can ask for directions there. I will stop once I am safely in town.
+Requested keys: esc right right right >
+Keys: esc right right right >
+Frame: view-036.png
+
+2026-12-06T07:36:11+00:00
+I have reached the next settlement intact with the trap in my pack. I want to save here at night.
+Requested keys: f5
+Keys: f5
+Frame: view-037.png
+
+After saving, original simulated player's response to ‘What, if anything, would you come back for?’
+“I’d come back to catch the first fish and see what a merchant would pay for it.”
