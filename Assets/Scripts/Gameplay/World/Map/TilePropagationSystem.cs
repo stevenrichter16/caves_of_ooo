@@ -75,14 +75,16 @@ namespace CavesOfOoo.Core
                 for (int i = 0; i < state.Coatings.Count; i++)
                 {
                     var def = LiquidRegistry.Get(state.Coatings[i].Id);
-                    if (def != null && (def.Conductivity >= ConductiveThreshold
-                        || (!string.IsNullOrEmpty(def.GroundReactionFamily)
-                            && LiquidRegistry.Get(def.GroundReactionFamily)?.Conductivity >= ConductiveThreshold))) return true;
+                    if (ConductsCharge(def)) return true;
                 }
             }
 
             return CellMaterialAtLeast(zone, x, y, conductivity: true);
         }
+
+        internal static bool ConductsCharge(LiquidDefinition liquid)
+            => liquid != null && (liquid.Conductivity >= ConductiveThreshold
+                || LiquidRegistry.Get(liquid.GroundReactionFamily)?.Conductivity >= ConductiveThreshold);
 
         /// <summary>True when fire can take hold here — flammable
         /// coating, or something flammable standing in the cell.</summary>
@@ -134,7 +136,9 @@ namespace CavesOfOoo.Core
         /// continue further than one reached through water, which is
         /// what makes routing a shot along grating a real decision.</para>
         /// </summary>
-        public static int PropagateCharge(Zone zone, Entity cause = null)
+        public static int PropagateCharge(Zone zone, Entity cause = null) => PropagateCharge(zone, cause, null);
+
+        internal static int PropagateCharge(Zone zone, Entity cause, GroundSurgeObservation observation)
         {
             if (zone == null) return 0;
             var state = zone.TileState;
@@ -191,6 +195,7 @@ namespace CavesOfOoo.Core
                             _seen.Add(nkey);
                             _next.Add(nkey);
                             zone.TileState.AddCharge(nx, ny, 1);
+                            observation?.Spread(key, nkey, nx, ny);
                             SpellFxCapture.RecordGround(zone, nx, ny, "energy", "charge", 1);
                             reached++;
                             if (metal) metalReached++;

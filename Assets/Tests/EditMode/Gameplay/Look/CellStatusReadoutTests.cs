@@ -108,6 +108,28 @@ namespace CavesOfOoo.Tests
                 "clean cells say nothing");
         }
 
+        [Test]
+        public void LookAtBrine_DistinguishesFilmDurationFromLiveCharge()
+        {
+            LiquidRegistry.Initialize(File.ReadAllText(Path.Combine(Application.dataPath,
+                "Resources/Content/Data/LiquidDefinitions/brine.json")));
+            var zone = new Zone("Z");
+            var cell = zone.GetCell(7, 5);
+            zone.TileState.WriteCoating(7, 5, "brine", 6);
+            Assert.IsNull(CellStatusReadout.GroundLine(zone, cell));
+
+            Reveal(zone, 7, 5);
+            Assert.AreEqual("On the ground: brine (6 turns, conductive, no charge now)",
+                CellStatusReadout.GroundLine(zone, cell));
+            Assert.AreEqual("brine", CellStatusReadout.GroundSummary(zone, cell));
+            zone.TileState.AddCharge(7, 5, 1);
+            Assert.AreEqual("On the ground: brine (6 turns, conductive), charged",
+                CellStatusReadout.GroundLine(zone, cell));
+            Assert.AreEqual(1, zone.TileState.Get(7, 5).Charge);
+            zone.TileState.RemoveCoating(7, 5, "brine");
+            Assert.AreEqual("On the ground: charged", CellStatusReadout.GroundLine(zone, cell));
+        }
+
         // ── The interact-menu text (the 'c' half of the reported bug) ─
 
         [Test]

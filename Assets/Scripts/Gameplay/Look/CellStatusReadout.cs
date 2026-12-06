@@ -306,7 +306,7 @@ namespace CavesOfOoo.Core
                     if (state.Coatings[j].Id == layer.Id && state.Coatings[j].Turns > longest.Turns
                         && (!deck || !MorrowfastSceneRuntime.RiverCoatingBelowDeck(cell, state.Coatings[j]))) longest = state.Coatings[j];
                 string label = SpreadWaterReadout.IsWaterloggedGround(zone, cell, longest) ? "waterlogged ground" : null;
-                parts.Add(DescribeLayer(longest, withCounts, gritted, label));
+                parts.Add(DescribeLayer(longest, withCounts, gritted, label, state.Charge));
             }
             for (int i = 0; i < state.Residues.Count; i++)
                 parts.Add(DescribeLayer(state.Residues[i], withCounts));
@@ -366,20 +366,24 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>"ice (4 turns, slippery)" / "ice (slippery)" / "oil".
-        /// The slippery flag rides inside the same parenthetical as the
-        /// turn count so a coating never grows two brackets. Residues
-        /// share this path; their ids are not liquids, so the registry
-        /// answers null and they are never flagged.</summary>
-        private static string DescribeLayer(ZoneTileState.Layer layer, bool withCounts, bool gritted = false, string label = null)
+        /// Keep material cues beside the duration they qualify. The charge
+        /// argument is present only for an inspected coating.</summary>
+        private static string DescribeLayer(ZoneTileState.Layer layer, bool withCounts, bool gritted = false, string label = null, int? coatingCharge = null)
         {
             string name = label ?? TileStateCatalog.DisplayName(layer.Id);
             string turns = FormatTurns(layer.Turns, withCounts);   // "" or " (N turns)"
             if (layer.Id == "grit" && layer.Turns > 0) return name + turns + " (firm footing)";
             var def = LiquidRegistry.IsInitialized ? LiquidRegistry.Get(layer.Id) : null;
             bool slippery = def != null && def.Slippery && !gritted;
-            if (!slippery) return name + turns;
-            if (turns.Length == 0) return name + " (slippery)";
-            return name + turns.Substring(0, turns.Length - 1) + ", slippery)";
+            string condition = slippery ? "slippery" : null;
+            if (withCounts && coatingCharge.HasValue && layer.Id == "brine" && TilePropagationSystem.ConductsCharge(def))
+            {
+                string conduction = coatingCharge.Value > 0 ? "conductive" : "conductive, no charge now";
+                condition = slippery ? condition + ", " + conduction : conduction;
+            }
+            if (condition == null) return name + turns;
+            if (turns.Length == 0) return name + " (" + condition + ")";
+            return name + turns.Substring(0, turns.Length - 1) + ", " + condition + ")";
         }
 
         /// <summary>" (N turns)" / " (1 turn)" — or nothing, when counts

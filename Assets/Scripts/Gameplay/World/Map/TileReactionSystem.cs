@@ -172,20 +172,21 @@ namespace CavesOfOoo.Core
         /// following the fixed order and respecting the loop guards.
         /// Call once per originating action, not per write.
         /// </summary>
-        public static int ResolveZone(Zone zone, Entity cause = null) => ResolveZone(zone,cause,null);
+        public static int ResolveZone(Zone zone, Entity cause = null) => ResolveZone(zone,cause,null,null);
 
-        internal static int ResolveZone(Zone zone,Entity cause,HashSet<(Entity owner,string reaction)> bodyHits)
+        internal static int ResolveZone(Zone zone, Entity cause, HashSet<(Entity owner,string reaction)> bodyHits,
+            GroundSurgeObservation observation)
         {
             if (zone == null || !IsInitialized) return 0;
             var outer=CurrentFrame;
             var frame=Frames.Count>0 ? Frames.Pop() : new ResolutionFrame();
             frame.OwnHits.Clear(); frame.Hits=bodyHits ?? frame.OwnHits;
             CurrentFrame=frame;
-            try {return ResolveZoneInFrame(zone,cause);}
+            try {return ResolveZoneInFrame(zone,cause,observation);}
             finally {CurrentFrame=outer;frame.Hits=null;Frames.Push(frame);}
         }
 
-        private static int ResolveZoneInFrame(Zone zone, Entity cause)
+        private static int ResolveZoneInFrame(Zone zone, Entity cause, GroundSurgeObservation observation)
         {
             _firedThisAction.Clear();
             _resolvedThisAction = 0;
@@ -213,7 +214,7 @@ namespace CavesOfOoo.Core
                     // reads it.
                     state.CancelOpposedEnergy(x, y);
 
-                    int fired = ResolveCell(zone, x, y, cause);
+                    int fired = ResolveCell(zone, x, y, cause, observation);
                     if (fired > 0)
                     {
                         total += fired;
@@ -249,6 +250,9 @@ namespace CavesOfOoo.Core
         /// many reactions fired.
         /// </summary>
         public static int ResolveCell(Zone zone, int x, int y, Entity cause = null)
+            => ResolveCell(zone, x, y, cause, null);
+
+        private static int ResolveCell(Zone zone, int x, int y, Entity cause, GroundSurgeObservation observation)
         {
             if (zone == null || !IsInitialized) return 0;
             var state = zone.TileState;
@@ -270,7 +274,7 @@ namespace CavesOfOoo.Core
                     continue;
                 }
 
-                Apply(zone, x, y, r, cause);
+                Apply(zone, x, y, r, cause, observation);
                 fired++;
                 _resolvedThisAction++;
 
@@ -373,7 +377,7 @@ namespace CavesOfOoo.Core
             }
         }
 
-        private static void Apply(Zone zone, int x, int y, TileReaction r, Entity cause)
+        private static void Apply(Zone zone, int x, int y, TileReaction r, Entity cause, GroundSurgeObservation observation)
         {
             SpellFxCapture.RecordGround(zone, x, y, "reaction", r.ID, 1);
             var state = zone.TileState;
@@ -411,7 +415,10 @@ namespace CavesOfOoo.Core
                 SpellFxCapture.RecordGround(zone, x, y, "residue", r.OutputResidue, r.OutputResidueTurns);
             if (!string.IsNullOrEmpty(r.OutputCloud))
                 SpellFxCapture.RecordGround(zone, x, y, "cloud", r.OutputCloud, r.OutputCloudTurns);
-            int hit = ApplyToOccupants(zone, x, y, r, cause);
+            var discharge = observation != null && (r.ID == "electrify_water" || r.ID == "electrify_conductor")
+                ? observation.Discharge(x, y, string.IsNullOrEmpty(r.InputCoating)
+                    ? null : FindInputCoating(state, x, y, r.InputCoating)) : null;
+            int hit = ApplyToOccupants(zone, x, y, r, cause, discharge, observation != null);
 
             Diag.Record("tile", "ReactionFired", cause, null,
                 new
@@ -426,7 +433,8 @@ namespace CavesOfOoo.Core
                 });
         }
 
-        private static int ApplyToOccupants(Zone zone, int x, int y, TileReaction r, Entity cause)
+        private static int ApplyToOccupants(Zone zone, int x, int y, TileReaction r, Entity cause,
+            GroundSurgeObservation.DischargeWitness discharge, bool observedCast)
         {
             if (string.IsNullOrEmpty(r.OccupantEffect) && r.OccupantDamage <= 0) return 0;
 
@@ -454,12 +462,17 @@ namespace CavesOfOoo.Core
                 // hit loop. Record the reacting body cell after eligibility and deduplication.
                 SpellFxCapture.TargetAt(zone, target, new Point(x, y));
 
+                bool visible = observedCast && target.GetPart<RenderPart>()?.Visible == true
+                    && CellStatusReadout.IsDisclosedCell(zone, cell);
+                string visibleName = visible && discharge != null ? target.GetDisplayName() : null;
+                int damage = 0;
                 if (r.OccupantDamage > 0)
                 {
                     var dmg = new Damage(r.OccupantDamage);
                     if (!string.IsNullOrEmpty(r.DamageAttribute))
                         dmg.AddAttribute(r.DamageAttribute);
-                    CombatSystem.ApplyDamage(target, dmg, cause, zone);
+                    damage = CombatSystem.ApplyDamageAndGetAmount(target, dmg, cause, zone,
+                        announceDeath: !observedCast || visible || target.HasTag("Player"));
                 }
 
                 if (!string.IsNullOrEmpty(r.OccupantEffect)
@@ -469,6 +482,7 @@ namespace CavesOfOoo.Core
                     var fx = MakeEffect(r.OccupantEffect);
                     if (fx != null) target.ApplyEffect(fx, cause, zone);
                 }
+                if (visibleName != null) discharge.RecordContact(visibleName, damage);
                 hit++;
             }
             return hit;

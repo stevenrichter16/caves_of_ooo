@@ -73,16 +73,9 @@ namespace CavesOfOoo.Skills
             // Collect the whole line BEFORE touching anything. Pushing a
             // target mid-walk would move it into a cell the walk has not
             // reached yet and hit it a second time from one cast.
-            // PALIMPSEST P2 — the surge leaves charge in the ground it
-            // rolled across, not only in the bodies it hit. Written
-            // BEFORE the no-target check on purpose: a wave that hits
-            // nobody still crosses the floor, and a charged puddle with
-            // no one standing in it is exactly the setup this system
-            // exists to allow. (The first draft wrote this after the
-            // early return, so a miss charged nothing — caught by
-            // GroundSurge_ChargesTheGroundItRollsAcross.)
             var lineCells = SkillLine.CollectCells(
                 ctx.Zone, actor, actorPos.x, actorPos.y, dx, dy, SURGE_RANGE);
+            var observation = new GroundSurgeObservation(ctx.Zone, lineCells);
             for (int i = 0; i < lineCells.Count; i++)
                 ZoneTileStateSystem.AddCharge(ctx.Zone, lineCells[i].X, lineCells[i].Y,
                     GroundCharge, actor, Name);
@@ -98,26 +91,22 @@ namespace CavesOfOoo.Skills
                 // different answers to a player asking why the cast did
                 // nothing, so they get different reason strings.
                 EmitSkillRejectedDiag(ctx, blockedByWall ? "line_blocked" : "no_target");
-                if (lineCells.Count > 0)
+                if (lineCells.Count == 0)
                 {
-                    // Bare ground still received charge. Resolve its reactions now and consume
-                    // the cast so cooldown and the captured wave match that completed work.
-                    ZoneTileStateSystem.ResolveAfterAbility(ctx.Zone, actor);
-                    MessageLog.Add(actor.GetDisplayName()
-                        + "'s ground surge crackles across bare ground.");
-                    return true;
+                    MessageLog.AddObserved(actor, actor.GetDisplayName() + "'s ground surge rolls away into nothing.");
+                    return false;
                 }
-                MessageLog.Add(actor.GetDisplayName()
-                    + "'s ground surge rolls away into nothing.");
-                return false;
             }
 
-            int shoved = 0, primed = 0, survivors = 0;
+            int shoved = 0, visibleTargets = 0, visiblePrimes = 0, survivors = 0;
 
             // Pass 1, nearest-first: damage and prime.
             for (int i = 0; i < targets.Count; i++)
             {
                 var target = targets[i];
+                bool visible = target.GetPart<RenderPart>()?.Visible == true
+                    && CellStatusReadout.IsDisclosedCell(ctx.Zone, ctx.Zone.GetEntityCell(target));
+                if (visible) visibleTargets++;
                 SpellFxCapture.TargetOnPath(ctx.Zone, target);
                 // RouteDamage, not ApplyDamage: scenery keeps its hitpoints on a
                 // DestructiblePart, and ApplyDamage deliberately early-returns
@@ -132,9 +121,9 @@ namespace CavesOfOoo.Skills
 
                 if (ctx.Rng != null && ctx.Rng.Next(100) < ELECTRIFY_PERCENT)
                 {
-                    target.ApplyEffect(
+                    bool applied = target.ApplyEffect(
                         new ElectrifiedEffect(charge: ELECTRIFY_CHARGE), actor, ctx.Zone);
-                    primed++;
+                    if (visible && applied) visiblePrimes++;
                 }
             }
 
@@ -161,18 +150,24 @@ namespace CavesOfOoo.Skills
             // a wall that was never there.
             if (shoved == 0 && survivors > 0)
                 EmitSkillRejectedDiag(ctx, "push_blocked");
-            else if (survivors == 0)
+            else if (targets.Count > 0 && survivors == 0)
                 EmitSkillRejectedDiag(ctx, "all_targets_died");
 
             // P3 — resolve what the writes just created, now rather than
             // at end of turn: lightning into a puddle must electrify it
             // on the cast, or the rule reads as a bug.
-            ZoneTileStateSystem.ResolveAfterAbility(ctx.Zone, actor);
+            ZoneTileStateSystem.ResolveWorld(ctx.Zone, actor, observation);
 
-            MessageLog.Add(actor.GetDisplayName() + "'s ground surge slams through "
-                + targets.Count + " target" + (targets.Count == 1 ? "" : "s")
-                + (primed > 0 ? ", leaving " + primed + " crackling!" : "!"));
-        
+            string ground = observation.Describe();
+            string message = actor.GetDisplayName() + "'s ground surge";
+            if (visibleTargets > 0)
+                message += " slams through " + visibleTargets + " target" + (visibleTargets == 1 ? "" : "s")
+                    + (visiblePrimes > 0 ? ", leaving " + visiblePrimes + " crackling!" : "!");
+            else if (ground != null)
+                message += " rolls out.";
+            else
+                message += " crackles across the ground.";
+            MessageLog.AddObserved(actor, ground == null ? message : message + " " + ground);
             return true;
         }
     }

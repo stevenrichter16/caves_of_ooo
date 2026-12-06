@@ -114,6 +114,173 @@ namespace CavesOfOoo.Tests
         // Ground Surge — the shockwave
         // ════════════════════════════════════════════════════════
 
+        [TestFixture]
+        public class ConductiveGround
+        {
+            private Zone zone;
+            private Entity actor;
+            private Galvanism_GroundSurge skill;
+
+            [SetUp]
+            public void Setup()
+            {
+                var root = System.IO.Path.Combine(UnityEngine.Application.dataPath, "Resources/Content/Data");
+                LiquidRegistry.InitializeFromJsonSources(new[] {
+                    System.IO.File.ReadAllText(System.IO.Path.Combine(root, "LiquidDefinitions/water.json")),
+                    System.IO.File.ReadAllText(System.IO.Path.Combine(root, "LiquidDefinitions/brine.json"))
+                });
+                TileReactionSystem.Initialize(System.IO.File.ReadAllText(
+                    System.IO.Path.Combine(root, "TileReactions/Reactions.json")));
+                zone = new Zone("surge");
+                actor = MakeBodied("caster");
+                actor.Tags["Player"] = "";
+                zone.AddEntity(actor, 5, 5);
+                skill = Fix<Galvanism_GroundSurge>(actor);
+                for (int x = 5; x <= 10; x++)
+                    for (int y = 5; y <= 8; y++)
+                        zone.GetCell(x, y).Explored = zone.GetCell(x, y).IsVisible = true;
+            }
+
+            [TearDown]
+            public void TearDown()
+            {
+                LiquidRegistry.ResetForTests();
+                TileReactionSystem.ResetForTests();
+                SpellFxBus.Clear();
+            }
+
+            private string Cast()
+            {
+                MessageLog.Clear();
+                var ctx = CtxRng(actor, zone, 1, 0, new ScriptedRng(99));
+                Assert.IsTrue(skill.OnCommand(ctx));
+                Assert.IsTrue(ctx.BlocksTurnAdvance);
+                return LastMessage();
+            }
+
+            [Test]
+            public void IsolatedFilmFlashesButDoesNotStoreTheDischarge()
+            {
+                zone.TileState.WriteCoating(6, 5, "brine", 7);
+                string text = Cast();
+                StringAssert.Contains("flash in the brine", text);
+                StringAssert.Contains("No creature is visibly struck there", text);
+                StringAssert.DoesNotContain("spread through", text);
+                Assert.AreEqual(7, zone.TileState.CoatingTurns(6, 5, "brine"));
+                Assert.Zero(zone.TileState.Charge(6, 5));
+            }
+
+            [TestCase(null)]
+            [TestCase("brine")]
+            [TestCase("water")]
+            public void SidewaysArcNeedsARealBridge(string bridge)
+            {
+                if (bridge != null) zone.TileState.WriteCoating(6, 6, bridge, 7);
+                zone.TileState.WriteCoating(6, 7, "water", ZoneTileState.Permanent);
+                var rat = MakeBodied("reed rat");
+                zone.AddEntity(rat, 6, 7);
+
+                string text = Cast();
+                Assert.AreEqual(6, zone.GetEntityPosition(rat).x);
+                Assert.AreEqual(7, zone.GetEntityPosition(rat).y);
+                if (bridge == null)
+                {
+                    Assert.AreEqual(200, rat.GetStatValue("Hitpoints"));
+                    StringAssert.Contains("crackles across the ground", text);
+                    StringAssert.DoesNotContain("reed rat", text);
+                    return;
+                }
+                Assert.Less(rat.GetStatValue("Hitpoints"), 200);
+                StringAssert.Contains("spread through the " + bridge, text);
+                if (bridge == "brine") StringAssert.Contains("into the water", text);
+                StringAssert.Contains("shocking reed rat", text);
+                StringAssert.DoesNotContain("slams through", text);
+            }
+
+            [Test]
+            public void WaterBeyondTheTipCanCarryAForwardArc()
+            {
+                var rat = MakeBodied("reed rat");
+                zone.AddEntity(rat, 10, 5);
+                zone.TileState.WriteCoating(10, 5, "water", 6);
+                string text = Cast();
+                Assert.Less(rat.GetStatValue("Hitpoints"), 200);
+                Assert.AreEqual(10, zone.GetEntityPosition(rat).x);
+                StringAssert.Contains("spread through the water, shocking reed rat", text);
+                StringAssert.DoesNotContain("sideways", text);
+                StringAssert.DoesNotContain("slams through", text);
+            }
+
+            [Test]
+            public void UnrelatedAndPrechargedSeedsDoNotEarnCastCredit()
+            {
+                zone.TileState.WriteCoating(10, 8, "brine", 5);
+                zone.TileState.AddCharge(10, 8, 1);
+                zone.TileState.WriteCoating(6, 5, "water", 5);
+                zone.TileState.AddCharge(6, 5, 2);
+                string text = Cast();
+                Assert.Zero(zone.TileState.Charge(10, 8));
+                StringAssert.DoesNotContain("brine", text);
+                StringAssert.DoesNotContain("water", text);
+            }
+
+            [TestCase(true)]
+            [TestCase(false)]
+            public void HiddenContactsDoNotDiscloseAnOccupant(bool lethal)
+            {
+                zone.TileState.WriteCoating(6, 6, "brine", 5);
+                zone.TileState.WriteCoating(6, 7, "water", 5);
+                zone.GetCell(6, 7).IsVisible = false;
+                var rat = MakeBodied("hidden reed rat", lethal ? 1 : 200);
+                zone.AddEntity(rat, 6, 7);
+                string text = Cast();
+                Assert.Less(rat.GetStatValue("Hitpoints"), lethal ? 1 : 200);
+                StringAssert.Contains("brine", text);
+                StringAssert.DoesNotContain("water", text);
+                StringAssert.DoesNotContain("hidden reed rat", string.Join(" ", MessageLog.GetRecent(40)));
+            }
+
+            [Test]
+            public void VisibleEndpointBeyondAnUnseenBridgeDoesNotRevealThePath()
+            {
+                zone.GetCell(6, 6).IsVisible = false;
+                zone.TileState.WriteCoating(6, 6, "brine", 5);
+                zone.TileState.WriteCoating(6, 7, "water", 5);
+                var rat = MakeBodied("reed rat");
+                zone.AddEntity(rat, 6, 7);
+                string text = Cast();
+                Assert.Less(rat.GetStatValue("Hitpoints"), 200);
+                StringAssert.DoesNotContain("brine", text);
+                StringAssert.DoesNotContain("spread through", text);
+            }
+
+            [Test]
+            public void DirectShoveDoesNotCountAsAShockFromTheVacatedFilm()
+            {
+                var rat = MakeBodied("reed rat");
+                zone.AddEntity(rat, 6, 5);
+                zone.TileState.WriteCoating(6, 5, "brine", 7);
+                string text = Cast();
+                Assert.AreEqual(7, zone.GetEntityPosition(rat).x, "the shove clears the reacting tile");
+                Assert.Less(rat.GetStatValue("Hitpoints"), 200);
+                StringAssert.Contains("slams through 1 target", text);
+                StringAssert.Contains("No creature is visibly struck there", text);
+            }
+
+            [Test]
+            public void ResistedArcReportsContactWithoutClaimingGroundDamage()
+            {
+                var rat = MakeBodied("reed rat");
+                rat.Statistics["ElectricResistance"].BaseValue = 100;
+                zone.AddEntity(rat, 6, 6);
+                zone.TileState.WriteCoating(6, 6, "water", 7);
+                string text = Cast();
+                Assert.AreEqual(200, rat.GetStatValue("Hitpoints"));
+                StringAssert.Contains("reaching reed rat", text);
+                StringAssert.DoesNotContain("shocking", text);
+            }
+        }
+
         [Test]
         public void GroundSurge_Spec_IsADirectionalLine()
         {

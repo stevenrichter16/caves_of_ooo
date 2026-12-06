@@ -128,7 +128,9 @@ namespace CavesOfOoo.Core
         /// reactions, and bounding the propagation/reaction alternation
         /// here keeps the whole thing terminating by construction.</para>
         /// </summary>
-        public static void ResolveWorld(Zone zone, Entity caster = null)
+        public static void ResolveWorld(Zone zone, Entity caster = null) => ResolveWorld(zone, caster, null);
+
+        internal static void ResolveWorld(Zone zone, Entity caster, GroundSurgeObservation observation)
         {
             if (zone == null) return;
 
@@ -142,8 +144,8 @@ namespace CavesOfOoo.Core
             // reached the far end of the puddle. Physically the spread
             // comes first anyway — current fills the conductor, and THEN
             // everything standing in it gets shocked at once.
-            TilePropagationSystem.PropagateCharge(zone, caster);
-            TileReactionSystem.ResolveZone(zone, caster, bodyHits);
+            TilePropagationSystem.PropagateCharge(zone, caster, observation);
+            TileReactionSystem.ResolveZone(zone, caster, bodyHits, observation);
 
             // One more round, for the other direction: a reaction can
             // CREATE something that spreads (oil ignites -> embers ->
@@ -152,9 +154,9 @@ namespace CavesOfOoo.Core
             // and bounding the alternation here keeps the whole thing
             // terminating by construction.
             int spread = TilePropagationSystem.PropagateFire(zone, caster);
-            spread += TilePropagationSystem.PropagateCharge(zone, caster);
+            spread += TilePropagationSystem.PropagateCharge(zone, caster, observation);
             if (spread > 0)
-                TileReactionSystem.ResolveZone(zone, caster, bodyHits);
+                TileReactionSystem.ResolveZone(zone, caster, bodyHits, observation);
             }
             finally {UnityEngine.Pool.HashSetPool<(Entity owner,string reaction)>.Release(bodyHits);}
         }

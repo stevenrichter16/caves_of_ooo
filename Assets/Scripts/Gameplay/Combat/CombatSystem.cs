@@ -916,10 +916,10 @@ namespace CavesOfOoo.Core
         public static void ApplyDamage(Entity target, Damage damage, Entity source, Zone zone)
             => ApplyDamageCore(target, damage, source, zone, default);
 
-        internal static int ApplyDamageAndGetAmount(Entity target, Damage damage, Entity source, Zone zone)
-            => ApplyDamageCore(target, damage, source, zone, default).ActualDamage;
+        internal static int ApplyDamageAndGetAmount(Entity target, Damage damage, Entity source, Zone zone, bool announceDeath = true)
+            => ApplyDamageCore(target, damage, source, zone, default, announceDeath).ActualDamage;
 
-        private static (int ActualDamage, bool Killed) ApplyDamageCore(Entity target, Damage damage, Entity source, Zone zone, WorldAudioCombatAttempt audioAttempt)
+        private static (int ActualDamage, bool Killed) ApplyDamageCore(Entity target, Damage damage, Entity source, Zone zone, WorldAudioCombatAttempt audioAttempt, bool announceDeath = true)
         {
             using (PerformanceMarkers.Combat.ApplyDamage.Auto())
             {
@@ -1220,7 +1220,7 @@ namespace CavesOfOoo.Core
 
                 if (hpStat.BaseValue <= 0)
                 {
-                    HandleDeath(target, source, zone);
+                    HandleDeath(target, source, zone, announceDeath);
                 }
                 else if (zone != null)
                 {
