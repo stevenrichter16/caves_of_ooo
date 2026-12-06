@@ -1,0 +1,24 @@
+2026-12-06T06:33:08+00:00 | Directed menu recheck of the last change on a private saved approach. Look at the loaded cart and decide if any presented action makes sense before taking it., source 8a4658ec76efddb16f37bc8d077d663b3ac710c1. Native executable SHA-256 78ee8efb75e2d461ac19f2df62ab402a213f202ea3129be7ff54f2702b439286.
+2026-12-06T06:33:08+00:00 | Continue independent fresh profile from DL-056/the-same-square/past-the-worktable/1ed8c1d7000a4a14bad759948c5dd678, turn 5840, Overworld.3.6.0. Quick.sav.gz SHA-256 9d13b423887bce8d9a7a316b2e4fb8637413bde8ba1ad5a2a48e441a5955fc5b; Quick.json SHA-256 d5cf0e839eb585ae9686784b0fd05e3385d9c23fe25bd09ad15476734d0f1eab.
+2026-12-06T06:33:15+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T06:33:18+00:00 | Directed setup. From the saved clear square, take one step north and open the cart actions. Leave the choice untouched for the traveler. | Keys up c . | cart-actions.jpg
+
+2026-12-06T06:33:35+00:00
+I am beside the loaded cart again. I want to read the available actions before choosing one.
+Frame: view-001.png
+
+2026-12-06T06:33:42+00:00
+The highlighted action says remove whole object. I expect pressing Enter or R to permanently remove Orrit’s entire handcart and give me no items. I only came to look for useful gear. I will leave his cart in place and back out.
+Requested keys: esc
+Keys: esc
+Frame: view-002.png
+
+2026-12-06T06:33:47+00:00
+The focus still lists Orrit’s loaded handcart here. I am satisfied with leaving it for Orrit. I will save.
+Requested keys: f5
+Keys: f5
+Frame: view-003.png
+2026-12-06T06:34:00+00:00 | Coordinator directed cold Continue at the player-saved breakpoint: turn 5850, Overworld.3.6.0, 40/40, SHA-256 ed44915ed607247e7606d7abd48c54c33811b74b1c7ce6969c8a8b1b0f915b46.
+2026-12-06T06:34:06+00:00 | Coordinator chose ordinary Continue after terminating and relaunching the signed private player. | Keys c
+2026-12-06T06:34:08+00:00 | Directed cold Continue check. Inspect the saved cell again to see whether the intact handcart and its offered actions persisted. | Keys c . | kept-after-continue.jpg
+2026-12-06T06:34:29+00:00 | Cold Continue restored the handcart underfoot again. Its menu is still available, with the full permanent-removal wording.
