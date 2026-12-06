@@ -1,0 +1,203 @@
+2026-12-06T08:52:30+00:00 | Before a new frame or recap, original simulated observer: “I remember Sill, an unlit campfire I built near the stairs, and raw meat from the sari-snake I froze and killed after getting away from the cave bear. I’d like to find dry knotflax chaff or salvaged timber and see what cooking that meat does. I’m still carrying only three drams, and I’d check Ostrel for loose choir-iron if I happen past the arcanist. Fuel is what I feel like pursuing now.”
+2026-12-06T08:52:31+00:00 | Free return by the original simulated observer on the actual T12290 save. Recollection before new frame or recap. No person, destination, material, action or desired result supplied. This is a continuation, with an independently chosen purpose., source 084071bfc8c4ee5dea3d5a673b79cff4d0429b41. Native executable SHA-256 8c55e4186a88ff3aa85e36f2bf0a16a2062ec6dd3ebb13e8548e064c18ba9bc1.
+2026-12-06T08:52:31+00:00 | Continue independent fresh profile from DL-061/after-buying-the-armor/wanting-fuel-in-sill/1ed8c1d7000a4a14bad759948c5dd678, turn 12290, Overworld.10.10.0. Quick.sav.gz SHA-256 5270cc959b7067422f2537cc08cc4b2f7e0cbbbe64ee759554aa4bdc899bfdda; Quick.json SHA-256 195a441126448047caaf1c3dd48e93799f4db5d7a991bd60501f4067d49b1e62.
+2026-12-06T08:52:38+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T08:52:54+00:00
+I want to light my Sill fire and cook my snake meat. I will check where I am.
+Frame: view-001.png
+
+2026-12-06T08:53:08+00:00
+I want to see if the fire tells me where to get the fuel. I remember Orrit selling timber, so I have a fallback.
+Requested keys: c left x
+Keys: c left x
+Frame: view-002.png
+
+2026-12-06T08:53:15+00:00
+I want to ask the local farmer or provisioner. Dry chaff sounds more affordable than a load of timber.
+Requested keys: enter l tab
+Keys: enter l tab
+Frame: view-003.png
+
+2026-12-06T08:53:22+00:00
+Hallun is finally within reach. I will ask what they need before heading to the farmer.
+Requested keys: esc esc c down c
+Keys: esc esc c down c
+Frame: view-004.png
+
+2026-12-06T08:53:28+00:00
+I want to read where the witness-book is.
+Frame: view-005.png
+
+2026-12-06T08:53:33+00:00
+The book is here in the village. I can keep an eye out while I shop for fuel, so I will agree.
+Requested keys: a
+Keys: a
+Frame: view-006.png
+
+2026-12-06T08:53:38+00:00
+I can check Hallun’s goods while I am here.
+Requested keys: b
+Keys: b
+Frame: view-007.png
+
+2026-12-06T08:53:47+00:00
+The corpse and sap are worth three together. I will see if the provisioner near the northern stalls has firewood.
+Requested keys: esc right right right right right right right right right right right up up l tab
+Keys: esc right right right right right right right right right right right up up l tab
+Frame: view-008.png
+
+2026-12-06T08:53:58+00:00
+I will walk straight through the shop opening and talk to Kesset.
+Requested keys: esc esc right right right right right c up c
+Keys: esc esc right right right right right c up c
+Frame: view-009.png
+
+2026-12-06T08:55:02+00:00
+I want to read what the provisioner says at the stall.
+Frame: view-010.png
+
+2026-12-06T08:55:04+00:00
+I want to see if Kesset carries chaff or a knotflax seed.
+Requested keys: c
+Keys: c
+Frame: view-011.png
+
+2026-12-06T08:55:08+00:00
+Neither seed is knotflax. I want to go back to Orrit for a single piece of timber.
+Requested keys: esc esc shift+,
+Keys: esc esc shift+,
+Frame: view-012.png
+
+2026-12-06T08:55:13+00:00
+I want the world map from here and north-west toward Morrowfast.
+Requested keys: esc shift+, left left left left left left left up up up up
+Keys: esc shift+, left
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-013.png
+
+2026-12-06T08:55:19+00:00
+I have six more cells west and four north.
+Requested keys: left left left left left left up up up up
+Keys: left left left left left left up up up up
+Frame: view-014.png
+
+2026-12-06T08:55:26+00:00
+I want to start down the safer lane to Orrit.
+Requested keys: shift+. down down down
+Keys: shift+. down
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-015.png
+
+2026-12-06T08:55:31+00:00
+I want to slip around the corner of the building and into the alley.
+Requested keys: down down left left down left left left left left left left left left left
+Keys: down down left left down left left left left left left left left left left
+Frame: view-016.png
+
+2026-12-06T08:55:40+00:00
+I can go down beside the river and across to his counter from the west.
+Requested keys: down down down down down down down right right right right right c right c
+Keys: down
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-017.png
+
+2026-12-06T08:55:44+00:00
+The sari-snake took 3 HP on the river path I remembered as safe.
+That snake is at my shoulder. I will freeze it before I move any farther.
+Requested keys: 5 enter kp_9
+
+2026-12-06T08:55:48+00:00
+I want to see how to aim my frozen line diagonally.
+Frame: view-018.png
+
+2026-12-06T08:55:51+00:00
+I want to freeze the snake to my northeast.
+Requested keys: kp9
+Keys: kp9
+Frame: view-019.png
+
+2026-12-06T08:55:55+00:00
+I want it out of the way on the walk back. I can swing my hammer while it is frozen.
+Requested keys: kp9 kp9 kp9
+Keys: kp9 kp9 kp9
+Frame: view-020.png
+
+2026-12-06T08:56:01+00:00
+I can take this snake too and barter away the extra.
+Requested keys: g g g kp1 down down down down down down right right right right right c right c
+Keys: g g g kp1 down down down down down down right right right right right c right c
+Frame: view-021.png
+
+2026-12-06T08:56:11+00:00
+I want both. Then I want to reach the counter.
+Requested keys: tab kp1 down down down down down down right right right right right c right c
+Keys: tab kp1 down down down down down down right right right right right c right c
+Frame: view-022.png
+
+2026-12-06T08:56:21+00:00
+I remember a stack of salvaged timber. I want to trade for one.
+Requested keys: e d
+Keys: e d
+Frame: view-023.png
+
+2026-12-06T08:56:27+00:00
+I will offer both corpses and my dried meat since I expect to cook two portions.
+Requested keys: down down down down down down down enter tab down down a down down down down down enter down enter o
+Keys: down down down down down down down enter tab down down a down down down down down enter down enter o
+Frame: view-024.png
+
+2026-12-06T08:56:39+00:00
+I am willing to spend the last three for this. I want back to Sill.
+Requested keys: y esc shift+,
+Keys: y esc shift+,
+Frame: view-025.png
+
+2026-12-06T08:56:43+00:00
+I want to walk back to Sill and find my hearth by the stairs.
+Requested keys: right right right right right right right down down down down shift+.
+Keys: right right right right right right right down down down down shift+.
+Frame: view-026.png
+
+2026-12-06T08:56:52+00:00
+I want to feed the timber to my unlit campfire.
+Requested keys: up up up left left left left left left left left left c left
+Keys: up up up left left left left left left left left left c left
+Frame: view-027.png
+
+2026-12-06T08:57:00+00:00
+I want one timber on the coals.
+Requested keys: a
+Keys: a
+Frame: view-028.png
+
+2026-12-06T08:57:04+00:00
+Stoke will feed it and light it in one go. Then I want to see the cooking menu.
+Requested keys: t c left
+Keys: t c left
+Frame: view-029.png
+
+2026-12-06T08:57:09+00:00
+I want to cook both pieces of snake meat over the fire.
+Requested keys: a
+Keys: a
+Frame: view-030.png
+
+2026-12-06T08:57:13+00:00
+I have not had a meal by this fire yet. I want to see what my cooked meat does.
+Requested keys: i tab
+Keys: i tab
+Frame: view-031.png
+
+2026-12-06T08:57:17+00:00
+I want to eat one and save one.
+Requested keys: down down down enter
+Keys: down down down enter
+Frame: view-032.png
+
+2026-12-06T08:57:21+00:00
+This heals and gives 100 turns of toughness. I want breakfast and to save by the fire.
+Requested keys: b esc f5
+Keys: b esc f5
+Frame: view-033.png
+2026-12-06T08:59:47+00:00 | At my stopping point I would come back to look around Sill for Hallun’s witness-book. I took his job while asking around for fuel and the soot gremlin part was already done. I’d like to make some money locally after spending everything on the fire. I would leave the bear downstairs for another day. (Original observer’s returned account.)
