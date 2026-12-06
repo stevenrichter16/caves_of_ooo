@@ -1,0 +1,319 @@
+Fresh simulated traveler, assigned purpose of deciding whether to help Quillhold's copyists. Independent copy of the same turn-4050 character; 28/40 HP, 50 drams and the original accepted obligation. No prior player's solution, exact coordinates, contents of the report or outcome supplied. Before the first frame: “I’d look for a copyist and ask what they need help with, then check what my traveler has on hand before committing to a detour.”
+2026-12-06T00:32:52+00:00 | Fresh simulated traveler of the same starting save with assigned purpose of considering the copyists’ work. Ordinary visible controls; chooses every action, including a detour or a stop., source 08814bd6ca1f5bc8dec0ea5193b2b197fdbe557b. Native executable SHA-256 bd519d2f3cb45702cbd9794ea138f4118044814a69b007b9fb23a6c81b913a5b.
+2026-12-06T00:32:52+00:00 | Continue independent fresh profile from DL-042/lake-window/quillhold-stop/d712f418808244cf9d9006e7986fa4b7, turn 4050, Overworld.14.9.0. Quick.sav.gz SHA-256 692a6953050a30fb1598492aeefe1fd74d45cb749684186e6be5a5d60574527d; Quick.json SHA-256 1fc8a1ca80e5f7f85d96cdedf9ad4df10eaad40abd2000dc08773ee04ff4b624.
+2026-12-06T00:32:59+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T00:33:24+00:00
+I hope to spot the copyists or a landmark that points to them.
+Frame: view-001.png
+
+2026-12-06T00:33:33+00:00
+The log says I have accepted The Dark Copy-Desks. I see a shrine and people here.
+I expect the journal to tell me where the copyists are and what they asked me to do.
+Requested keys: j
+Keys: j
+Frame: view-002.png
+
+2026-12-06T00:33:36+00:00
+J moved me south onto the shrine.
+I hope the help screen identifies the journal, inventory and talk keys.
+Requested keys: ?
+Keys: ?
+Frame: view-003.png
+
+2026-12-06T00:33:39+00:00
+The log says Recorded in [Q].
+I expect Q to open the record for the copy-desks.
+Requested keys: esc q
+Keys: esc q
+Frame: view-004.png
+
+2026-12-06T00:33:44+00:00
+I could bring three oil or read the First Account condition report and enter a collation with a scribe. I want to see what happened to the Account.
+I hope my notes say where the report or a scribe can be found.
+Requested keys: tab
+Keys: tab
+Frame: view-005.png
+
+2026-12-06T00:33:48+00:00
+My notes talk about Maren and the Hidden Shrine. I want to see what I have in my pack.
+I expect my pack to show whether I already have a report or some oil.
+Requested keys: esc i
+Keys: esc i
+Frame: view-006.png
+
+2026-12-06T00:33:52+00:00
+I have 50 drams, 50 ink, and a dagger.
+I want to read my inventory list.
+Requested keys: tab
+Keys: tab
+Frame: view-007.png
+
+2026-12-06T00:33:56+00:00
+No oil or condition report. I would rather find a scribe than shop for three measures.
+I want the keyboard controls for inspecting and speaking to nearby people.
+Requested keys: esc ? right right
+Keys: esc ? right right
+Frame: view-008.png
+
+2026-12-06T00:34:02+00:00
+C is for talk. I see someone beside a desk to the west.
+I hope that person can help me find the report.
+Requested keys: esc left left left left left left c left
+Keys: esc left left left left left left c left
+Frame: view-009.png
+
+2026-12-06T00:34:09+00:00
+It's Vessil Vell, a tinker, sitting on a chair. I have to select him I think.
+I expect Everything here lets me speak to Vessil.
+Requested keys: a
+Keys: a
+Frame: view-010.png
+
+2026-12-06T00:34:12+00:00
+Vessil is the first item.
+I want to ask Vessil for directions.
+Requested keys: a
+Keys: a
+Frame: view-011.png
+
+2026-12-06T00:34:15+00:00
+Now I can chat.
+I hope for a topic about local people.
+Requested keys: c
+Keys: c
+Frame: view-012.png
+
+2026-12-06T00:34:19+00:00
+I can ask what he knows about the area.
+Maybe the local tip will point me toward the records.
+Requested keys: b enter
+Keys: b enter
+Frame: view-013.png
+
+2026-12-06T00:34:24+00:00
+Vessil's directions are for salvage. I'll look at the writing desks myself.
+I hope the table just south of Vessil holds the report.
+Requested keys: esc down c left
+Keys: esc down c left
+Frame: view-014.png
+
+2026-12-06T00:34:29+00:00
+It's a copying desk. Break and examine are the two obvious actions.
+I want to read what the desk looks like.
+Requested keys: x
+Keys: x
+Frame: view-015.png
+
+2026-12-06T00:34:33+00:00
+The lamp is out. A scribe makes copies here and leaves the original with its bearer. I see two little dark shapes to the southeast.
+I want a closer look at the object near the south wall.
+Requested keys: enter right right right right right right right c down
+Keys: enter right right right right right right right c down
+Frame: view-016.png
+
+2026-12-06T00:34:41+00:00
+It is the elder. A sari-snake has attacked a merchant somewhere nearby.
+I want the elder's directions about the report before heading out.
+Requested keys: c
+Keys: c
+Frame: view-017.png
+
+2026-12-06T00:34:45+00:00
+I can ask what troubles this place.
+I expect the elder remembers the problem with the desks and can tell me the next step.
+Requested keys: f enter
+Keys: f enter
+Frame: view-018.png
+
+2026-12-06T00:34:51+00:00
+The elder says ask the scribe. I'll see who's sitting by the other desk.
+I hope that person is a scribe.
+Requested keys: esc right right right right c down
+Keys: esc right right right right c down
+Frame: view-019.png
+
+2026-12-06T00:34:58+00:00
+I bumped the desk, which struck it. There is a person just southeast.
+I want to identify them.
+Requested keys: esc down c right
+Keys: esc down c right
+Frame: view-020.png
+
+2026-12-06T00:35:05+00:00
+Another elder. I'll use look mode on the person in purple near Vessil.
+I hope looking from a distance tells me who wears purple.
+Requested keys: esc l left left left left left left left left left left left up up up
+Keys: esc l left left left left left left left left left left left up up up
+Frame: view-021.png
+
+2026-12-06T00:35:16+00:00
+Purple is Vessil Rusk, scribe, at (13,18).
+I'll go across the room to ask Vessil Rusk about the condition report.
+Requested keys: esc up up up left left left left left left left left left left c left
+Keys: esc up up up left left left left left left left left left left c left
+Frame: view-022.png
+
+2026-12-06T00:35:26+00:00
+Rusk can copy my watering grimoire for 5 drams plus ink. I have other questions first.
+I hope Rusk can tell me where to find the report.
+Requested keys: c
+Keys: c
+Frame: view-023.png
+
+2026-12-06T00:35:29+00:00
+There's a subject for the dark copy-desks.
+I expect practical directions for finding the First Account.
+Requested keys: g enter
+Keys: g enter
+Frame: view-024.png
+
+2026-12-06T00:35:34+00:00
+Rusk only asks Any word on it? No directions. Maybe they sell the records.
+I want to check what this scribe has for sale.
+Requested keys: c
+Keys: c
+Frame: view-025.png
+
+2026-12-06T00:35:40+00:00
+The trade window says supplying the lamps will add drying books to future consignments. The report isn't on Rusk's list.
+I'll look at the world map for anything called First Account or an archive.
+Requested keys: esc <
+Keys: esc <
+Frame: view-026.png
+
+2026-12-06T00:35:44+00:00
+Nothing named on the map yet. The town finder might have directions.
+I expect to see whether the report is in another town.
+Requested keys: shift+t
+Keys: shift+t
+Frame: view-027.png
+
+2026-12-06T00:35:49+00:00
+The Drowned Ledger sounds possible, but I don't yet have a reason to go across the world for a report. I'll look around Quillhold first.
+I expect I can return to town and explore its other rooms.
+Requested keys: esc >
+Keys: esc >
+Frame: view-028.png
+
+2026-12-06T00:35:54+00:00
+There's a little shape by the north wall in the scribe's room.
+I want to see whether it's something I can read.
+Requested keys: l right up up
+Keys: l right up up
+Frame: view-029.png
+
+2026-12-06T00:36:00+00:00
+Nerrit Senn is a merchant. I might as well see what they stock while I'm here.
+I expect Nerrit to have supplies and would settle for oil if I can actually afford it.
+Requested keys: esc up right c up
+Keys: esc up right c up
+Frame: view-030.png
+
+2026-12-06T00:36:06+00:00
+Nerrit is ready to talk.
+I want to see their trade options.
+Requested keys: c
+Keys: c
+Frame: view-031.png
+
+2026-12-06T00:36:09+00:00
+Trade is F.
+I hope to find lamp oil cheaply.
+Requested keys: f
+Keys: f
+Frame: view-032.png
+
+2026-12-06T00:36:15+00:00
+Nerrit has one ward oil for 15 drams, and silver sand for 3. I remember the Bitter Well needs silver sand; I'll take that along.
+I expect the three-dram purchase to give me sand for the well.
+Requested keys: down down down enter
+Keys: down down down enter
+Frame: view-033.png
+
+2026-12-06T00:36:20+00:00
+I can confirm the purchase.
+I want to keep the sand, then see what ward oil is used for.
+Requested keys: y down f1
+Keys: y down f1
+Frame: view-034.png
+
+2026-12-06T00:36:26+00:00
+It is a measured portion of oil for watch lamps. That sounds right. I have enough for three at this price.
+I want to buy the first measure, and ask Rusk if it counts.
+Requested keys: esc enter y esc left down c left c g enter
+Keys: esc enter y esc left down c left c g enter
+Frame: view-035.png
+
+2026-12-06T00:36:33+00:00
+I accidentally asked about copying the grimoire because I pressed too quickly. Both goods are bought.
+I want to go back to the scribe's questions.
+Requested keys: b
+Keys: b
+Frame: view-036.png
+
+2026-12-06T00:36:37+00:00
+I have the right subject again.
+I want to see a count of one.
+Requested keys: g
+Keys: g
+Frame: view-037.png
+
+2026-12-06T00:36:40+00:00
+The scribe is still speaking.
+I want to hear how much more I need.
+Frame: view-038.png
+
+2026-12-06T00:36:45+00:00
+Rusk still counts zero bottled and zero in a flask. My 15-dram measured portion for lamps doesn't count as lamp oil. I won't shop for two more.
+I'd like to hear Rusk's wilderness reports in case they mention the First Account.
+Requested keys: b d
+Keys: b d
+Frame: view-039.png
+
+2026-12-06T00:36:49+00:00
+Rusk has finished greeting me.
+I want to hear those wilderness reports.
+Requested keys: d
+Keys: d
+Frame: view-040.png
+
+2026-12-06T00:36:54+00:00
+Ditch-cutters, vipers and a wayhouse. I'll check the north building by the road before calling it a day.
+I expect to see who's in the room opposite the shrine.
+Requested keys: esc right right right right right right up up up up up up up up up up up up up
+Keys: esc right right right right right right up up up up up up up up up up up up up
+Frame: view-041.png
+
+2026-12-06T00:37:06+00:00
+There is a white sheet beside the table in the northern room; a sari-snake killed a merchant while I walked.
+Maybe this is the report. I'll inspect the white object.
+Requested keys: left c up
+Keys: left c up
+Frame: view-042.png
+
+2026-12-06T00:37:13+00:00
+It was a seated pilgrim. That's someone I would ask about a destination.
+Maybe the pilgrim has heard of the First Account or of a place with records.
+Requested keys: a a c
+Keys: a a c
+Frame: view-043.png
+
+2026-12-06T00:37:18+00:00
+The pilgrim offers a shrine job. I'd prefer one concrete direction before I take another job. Maren seems to be on everyone's mind.
+I hope the pilgrim can tell me where Maren is.
+Requested keys: c
+Keys: c
+Frame: view-044.png
+
+2026-12-06T00:37:21+00:00
+The pilgrim hasn't seen Maren.
+I want to hear who they say to ask.
+Frame: view-045.png
+
+2026-12-06T00:37:26+00:00
+It's dark, a merchant was killed, and the pilgrim says to ask at Maren's household. I'd stop here tonight. I'd bring Rusk the First Account if I found the report; the Bitter Well sand gives me a reason to leave town in the morning.
+I want to save beside the pilgrim with the sand and the ward oil still in my pack.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-046.png
