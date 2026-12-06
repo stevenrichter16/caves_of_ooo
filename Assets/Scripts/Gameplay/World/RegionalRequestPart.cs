@@ -56,10 +56,11 @@ namespace CavesOfOoo.Core
             if (request?.DefinitionId != "cinderhold-iron" || request.ParentEntity != smith || ConversationManager.Speaker != smith
                 || ConversationManager.Listener != listener || ConversationManager.CurrentConversation?.ID != "Shop_Weaponsmith"
                 || smith.GetPart<ConversationPart>()?.ConversationID != "Shop_Weaponsmith"
-                || !request.Context(listener, zone, true, out var manager) || manager.ActiveZone != zone
-                || !RegionalSituations.SourceAllowed(request.definition, manager)) return false;
+                || !request.Context(listener, zone, true, out var manager) || manager.ActiveZone != zone) return false;
 
             string node = ConversationManager.CurrentNode?.ID;
+            if (topic == "loose") return node == "Start" && SillCourtComposition.MatchesSite(manager, SillCourtComposition.ZoneID);
+            if (!RegionalSituations.SourceAllowed(request.definition, manager)) return false;
             if (topic == "fires") return node == "Start";
             return topic == "cathedral" && node == "GroveFires"
                 && AreaCompositionScope.IsCathedralSite(manager.WorldMap.GetPOI(5, 4));

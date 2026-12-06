@@ -12,6 +12,7 @@ namespace CavesOfOoo.Tests
     {
         const string Ask = "Who can tell me the Choir's law on digging iron?";
         const string Elsewhere = "Is there another place I could ask?";
+        const string Buy = "Where could I buy loose choir-iron?";
         EntityFactory factory;
         OverworldZoneManager manager;
         Zone town;
@@ -75,6 +76,9 @@ namespace CavesOfOoo.Tests
             var notes = player.Properties.Where(p => p.Key.StartsWith("RegionalSituationNote:")).ToArray();
             Chat(smith);
             Assert.GreaterOrEqual(Row("What should I carry out there?"), 0);
+            AskQuestion(Buy);
+            Assert.That(ConversationManager.CurrentText, Does.Contain("arcanist in Sill").And.Contain("sometimes").And.Contain("shelf today"));
+            AskQuestion("Back to the forge.");
             AskQuestion(Ask);
             Assert.That(ConversationManager.CurrentText, Does.Contain("fire in the fungal fields").And.Contain("plenty of fields have none").And.Contain("trade for a piece"));
             AskQuestion(Elsewhere);
@@ -87,6 +91,35 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(areas, manager.CachedZoneCount);
             Assert.AreEqual(funds, TradeSystem.GetDrams(player));
             Assert.AreEqual(standing, PlayerReputation.Get("RotChoir"));
+        }
+
+        [Test]
+        public void AcceptedEditionTwoRequestHasABuyingLeadWithoutGeneratingOrInspectingSill()
+        {
+            manager.WorldMap.SetSpreadGeographyVersion(2);
+            Assert.True(request.TryAct(player, town, "accept"));
+            manager.WorldMap.SetPOI(5, 6, new PointOfInterest(POIType.Village, "Elsewhere"));
+            Assert.False(manager.CachedZones.ContainsKey(SillCourtComposition.ZoneID));
+            Chat(smith);
+            Assert.AreEqual(-1, Row(Ask));
+            AskQuestion(Buy);
+            Assert.AreEqual("LooseIron", ConversationManager.CurrentNode.ID);
+            Assert.True(request.Accepted);
+            Assert.False(request.Completed);
+            Assert.False(manager.CachedZones.ContainsKey(SillCourtComposition.ZoneID));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void BuyingLeadRechecksSillOnSelection(bool replaced)
+        {
+            Chat(smith);
+            int row = Row(Buy);
+            Assert.GreaterOrEqual(row, 0);
+            manager.WorldMap.SetPOI(10, 10, replaced ? new PointOfInterest(POIType.Village, "Elsewhere") : null);
+            Assert.True(ConversationManager.SelectChoice(row));
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(-1, Row(Buy));
+            Assert.GreaterOrEqual(Row(Ask), 0);
         }
 
         [TestCase(false)] [TestCase(true)]
@@ -116,6 +149,7 @@ namespace CavesOfOoo.Tests
             Chat(other);
             Assert.GreaterOrEqual(Row("What should I carry out there?"), 0);
             Assert.AreEqual(-1, Row(Ask));
+            Assert.AreEqual(-1, Row(Buy));
         }
 
         [TestCase("distance")] [TestCase("dead")] [TestCase("field")] [TestCase("inactive")]
@@ -135,6 +169,7 @@ namespace CavesOfOoo.Tests
             Assert.True(ConversationManager.SelectChoice(ask));
             Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
             Assert.AreEqual(-1, Row(Ask));
+            if (change != "field") Assert.AreEqual(-1, Row(Buy));
         }
     }
 }
