@@ -1,0 +1,202 @@
+2026-12-06T02:57:55+00:00 | Fresh limited-knowledge traveler Tanner at the same earned T740 lower Cathedral stop as Rowan. Assigned the same situation: a previous visitor reached a neutral living voice while considering already loose iron for a smith and was hurt. No stock, price, item, conversation choice, route or expected solution supplied. Choices and stopping point belong to the player, source 0ef713d6ca7109e6d0ea8a274f02716516d08964. Native executable SHA-256 a244cc359f545d550f047717470ed2b29128077558809d3d53863149ba319306.
+2026-12-06T02:57:55+00:00 | Continue independent fresh profile from DL-032/vault-revisit/stayed-beside-tendril/1ed8c1d7000a4a14bad759948c5dd678, turn 740, Overworld.5.4.2. Quick.sav.gz SHA-256 7c6c9b9a6dd694256ae4ebfa4e6d5b5732cd673cf58ee4205841d476b34b78c2; Quick.json SHA-256 63c2844b754d0afa35b0a50eea71639e4051d7ea20a4d1f9199de1bc8b49396b.
+2026-12-06T02:58:03+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T02:58:23+00:00
+Frame: view-001.png
+
+2026-12-06T02:58:33+00:00
+At 24/40 HP I hear someone singing 'sari' while a matriarch sees me. I want to find out who sings before I run away.
+The little green figure to my left might be the speaker. I already have a direction prompt, so I'll address them from here.
+Requested keys: left
+Keys: left
+Frame: view-002.png
+
+2026-12-06T02:58:38+00:00
+I still see the direction prompt and no new words. I can't yet tell which neighbor is which.
+Looking left should tell me who is standing there without walking into them.
+Requested keys: esc l left
+Keys: esc l left
+Frame: view-003.png
+
+2026-12-06T02:58:42+00:00
+Escape opened Pause. The interact line is a history entry.
+Close Pause and inspect the square to the west.
+Requested keys: esc l left
+Keys: esc l left
+Frame: view-004.png
+
+2026-12-06T02:58:47+00:00
+It is a neutral choir tendril. Now I know who to ask.
+I want to hear what its 'sari' means. I'll speak west.
+Requested keys: esc c left
+Keys: esc c left
+Frame: view-005.png
+
+2026-12-06T02:58:52+00:00
+It will chat.
+Ask now, before the matriarch can catch up.
+Requested keys: c
+Keys: c
+Frame: view-006.png
+
+2026-12-06T02:58:56+00:00
+It speaks for the Rot Choir, and I can ask directly about cutting iron. That's more interesting to me than trading.
+Ask about cutting. Does even loose iron belong to the grove?
+Requested keys: c
+Keys: c
+Frame: view-007.png
+
+2026-12-06T02:58:59+00:00
+They feel the chisel. I'll wait to hear the whole answer.
+I expect to learn if there is a way to use iron without harming them.
+Frame: view-008.png
+
+2026-12-06T02:59:04+00:00
+The tendril feels tools and remembers the hand that cut. Loose pieces are fair to carry or pass along. I want an iron piece the grove can spare.
+Say farewell and check my pack. If I already have loose iron I can leave here with it.
+Requested keys: b i
+Keys: b i
+Frame: view-009.png
+
+2026-12-06T02:59:08+00:00
+Only a dagger equipped; the pack weighs 13 lb.
+Check Inventory for the piece before I go farther.
+Requested keys: tab
+Keys: tab
+Frame: view-010.png
+
+2026-12-06T02:59:13+00:00
+No iron yet. I have two healing tonics and the matriarch has seen me. I'll use one before searching.
+Select a tonic and look for its drink action.
+Requested keys: down down down down enter
+Keys: down down down down enter
+Frame: view-011.png
+
+2026-12-06T02:59:18+00:00
+The tonic heals 4d6+4.
+Drink one and check the nearby ground.
+Requested keys: b esc l right
+Keys: b esc l right
+Frame: view-012.png
+
+2026-12-06T02:59:25+00:00
+The stairs up are beside me, and I now have 40 HP. Before I leave, the choir itself might have a loose piece; it offered to trade.
+Ask what it carries. I'd rather buy a loose piece than cut one.
+Requested keys: esc c left c e
+Keys: esc c left c e
+Frame: view-013.png
+
+2026-12-06T02:59:30+00:00
+The first key finished the greeting.
+Choose the trade question now.
+Requested keys: e
+Keys: e
+Frame: view-014.png
+
+2026-12-06T02:59:34+00:00
+The soil wants to taste me. I need to know the price before agreeing.
+Listen for the rest of the terms.
+Frame: view-015.png
+
+2026-12-06T02:59:37+00:00
+Eight HP gets the ore and two copies of the sign. That seems fair to both of us. I want to bring this piece up.
+Accept. I expect 32 HP, some ink and papers, and an ore that won't leave a wound in the grove.
+Requested keys: a
+Keys: a
+Frame: view-016.png
+
+2026-12-06T02:59:41+00:00
+The log confirms my Rot Choir reputation improved and I received choir-iron ore. I'm ready to carry it out.
+Farewell, step onto the stairs and ascend. I'll look for the smith on the surface.
+Requested keys: b right <
+Keys: b right <
+Frame: view-017.png
+
+2026-12-06T02:59:46+00:00
+Got upstairs, away from the stalker. I want directions to the smith before crossing the flats.
+Check my journal for a location or a name.
+Requested keys: q
+Keys: q
+Frame: view-018.png
+
+2026-12-06T02:59:50+00:00
+I have no formal quests. The log offers Field Notes about directions I've heard.
+Open the field notes to see if the smith was mentioned.
+Requested keys: tab
+Keys: tab
+Frame: view-019.png
+
+2026-12-06T02:59:54+00:00
+Cinderhold has merchants. No directions to a smith in the notes, though. I can read the sign the Choir gave me, then see what the map offers.
+Bring up the surface map to find Cinderhold.
+Requested keys: esc <
+Keys: esc <
+Frame: view-020.png
+
+2026-12-06T03:00:00+00:00
+Still underground. A message points to up stairs twelve east, and says danger stops auto-walk.
+Head east toward the next stairs while I can still see where they are.
+Requested keys: right right right right right right
+Keys: right
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-021.png
+
+2026-12-06T03:00:05+00:00
+The little creature in my path is the matriarch! One hit did 24 and I'm at 8. I'll use Jet Blast if it can push her away; another hit ends the trip.
+Select Jet Blast and aim east at the matriarch.
+Requested keys: 3 enter
+Keys: 3 enter
+Frame: view-022.png
+2026-12-06T03:03:21+00:00 | Coordinator technical note: the simulated reader stopped producing input after view-022. After verifying that its last tool returned and the game was still live, the coordinator restarted only the reader chat turn. No game input, reset or gameplay instruction was supplied. The intervening time is excluded from active play.
+
+2026-12-06T03:03:24+00:00
+Frame: view-023.png
+
+2026-12-06T03:03:27+00:00
+Jet Blast is aimed. The pale matriarch is adjacent on my right and I have only 8 HP.
+Fire east to put space between her talons and me; I can retreat if this works.
+Requested keys: right
+Keys: right
+Frame: view-024.png
+
+2026-12-06T03:03:31+00:00
+The blast drenched her. I have one tonic left; without it I won't survive another hit.
+Go to my inventory and use the last tonic while she's wet.
+Requested keys: i
+Keys: i
+Frame: view-025.png
+
+2026-12-06T03:03:35+00:00
+Open the pack; the tonic was below the seeds.
+Find it in inventory.
+Requested keys: tab
+Keys: tab
+Frame: view-026.png
+
+2026-12-06T03:03:39+00:00
+I see the ore and the last tonic. I'm not leaving with the iron if I die at the stairs.
+Drink the tonic.
+Requested keys: down down down down enter b
+Keys: down down down down enter b
+Frame: view-027.png
+
+2026-12-06T03:03:45+00:00
+Now I see the ore can make an edge against fungal enemies. That gives me a reason to look for a forge, even if the smith has no interest in the piece.
+See if I can reach the down stairs to regroup; I don't want another fight today.
+Requested keys: esc
+Keys: esc
+Frame: view-028.png
+
+2026-12-06T03:03:50+00:00
+The matriarch has lost sight of me. I gained 23 HP, but have no more tonics. I'll take the one-step retreat to known company.
+Move west onto the down stairs, then go back to the tendril and save there.
+Requested keys: left > f5
+Keys: left
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-029.png
+
+2026-12-06T03:03:55+00:00
+I died trying to take one step back to the stairs. The pale matriarch hit me for exactly 31. I never saw the smith. The tender's price made sense and the two copies of the sign still interest me. I'd come back to see what the smith does with this iron and what those papers say.
+This is my ending. I'll leave the death screen as it stands.
+Frame: view-030.png
