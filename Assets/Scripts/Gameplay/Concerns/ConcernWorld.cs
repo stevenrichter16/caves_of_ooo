@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CavesOfOoo.Core;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Data;
@@ -186,7 +187,7 @@ namespace CavesOfOoo.Concerns
                     if (!a.HasRead || (a.Read.Place != place && a.Read.Place != zone.ZoneID)) continue;
                     if ((NarrativeStatePart.Current?.GetFact(ReadableDocumentPart.ReadFact(a.Read.Document)) ?? 0) > 0) continue;
                     string id = DocumentEntityId(c.Id, a.Id);
-                    if (Contains(zone, id)) continue;
+                    if (DocumentExists(player, zone, id)) continue;
                     var doc = ReadableDocumentCatalog.Get(a.Read.Document);
                     var entity = doc != null ? factory?.CreateEntity(doc.Blueprint) : null;
                     if (entity == null) { Record("DocumentNotPlaced", c, a, "missing_document_or_factory"); continue; }
@@ -207,9 +208,52 @@ namespace CavesOfOoo.Concerns
             return null;
         }
 
-        static bool Contains(Zone zone, string id)
+        static bool DocumentExists(Entity player, Zone destination, string id)
         {
-            foreach (var e in zone.GetReadOnlyEntities()) if (e.ID == id) return true;
+            // In the usual case the document still lies where it was placed.
+            foreach (var item in destination.GetReadOnlyEntities())
+                if (item.ID == id) return true;
+
+            var seen = new HashSet<Entity>();
+            var pending = new Stack<Entity>();
+            bool HoldsDocument(Entity owner)
+            {
+                pending.Push(owner);
+                while (pending.Count > 0)
+                {
+                    var item = pending.Pop();
+                    if (item == null || !seen.Add(item)) continue;
+                    if (item.ID == id) return true;
+                    if (item.GetPart<InventoryPart>() is InventoryPart pack)
+                    {
+                        foreach (var child in pack.Objects) pending.Push(child);
+                        foreach (var child in pack.EquippedItems.Values) pending.Push(child);
+                    }
+                    if (item.GetPart<ContainerPart>() is ContainerPart container)
+                        foreach (var child in container.Contents) pending.Push(child);
+                }
+                return false;
+            }
+
+            bool HeldIn(Zone zone)
+            {
+                foreach (var owner in zone.GetReadOnlyEntitiesWithPart<InventoryPart>())
+                    if (HoldsDocument(owner)) return true;
+                foreach (var owner in zone.GetReadOnlyEntitiesWithPart<ContainerPart>())
+                    if (HoldsDocument(owner)) return true;
+                return false;
+            }
+
+            if (HoldsDocument(player) || HeldIn(destination)) return true;
+            var world = WorldLocationContext.For(destination);
+            if (world == null) return false;
+            foreach (var zone in world.CachedZones.Values)
+            {
+                if (zone == destination) continue;
+                foreach (var item in zone.GetReadOnlyEntitiesWithPart<ReadableDocumentPart>())
+                    if (item.ID == id) return true;
+                if (HeldIn(zone)) return true;
+            }
             return false;
         }
 

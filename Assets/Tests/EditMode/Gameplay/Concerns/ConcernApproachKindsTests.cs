@@ -223,6 +223,78 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(ConcernWorld.DocumentEntityId(Id, "notice"), doc.ID);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AnUnreadLegacyCopyReturnsWithItsBearer(bool inSatchel)
+        {
+            sill.RemoveEntity(player); tine.AddEntity(player, 3, 3);
+            Accept();
+            var legacy = factory.CreateEntity("Codex01");
+            legacy.ID = ConcernWorld.DocumentEntityId(Id, "notice");
+            var carried = legacy;
+            if (inSatchel)
+            {
+                carried = factory.CreateEntity("FieldSatchel");
+                Assert.True(carried.GetPart<ContainerPart>().AddItem(legacy));
+            }
+            player.GetPart<InventoryPart>().AddObject(carried);
+
+            tine.RemoveEntity(player); sill.AddEntity(player, 10, 10);
+            Assert.Zero(ConcernWorld.OnZoneEntered(player, sill));
+            Assert.False(sill.GetReadOnlyEntities().Any(e => e.ID == legacy.ID));
+            Assert.Contains(carried, player.GetPart<InventoryPart>().Objects);
+            if (inSatchel) Assert.Contains(legacy, carried.GetPart<ContainerPart>().Contents);
+            Assert.Zero(NarrativeStatePart.Current.GetFact(ReadableDocumentPart.ReadFact("codex-01")));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AnUnreadCopyLeftElsewhereStaysInThatWorldsCustody(bool stored)
+        {
+            var world = OverworldZoneManager.CreateDetached(factory, 65);
+            world.SetActiveZone(sill);
+            Accept();
+            var copy = sill.GetReadOnlyEntities().Single(e => e.ID == ConcernWorld.DocumentEntityId(Id, "notice"));
+            sill.RemoveEntity(copy);
+            sill.RemoveEntity(player); tine.AddEntity(player, 3, 3);
+            world.SetActiveZone(tine);
+            var owner = copy;
+            if (stored)
+            {
+                owner = factory.CreateEntity("Scribe");
+                var satchel = factory.CreateEntity("FieldSatchel");
+                Assert.True(satchel.GetPart<ContainerPart>().AddItem(copy));
+                owner.GetPart<InventoryPart>().AddObject(satchel);
+            }
+            Assert.True(tine.AddEntity(owner, 4, 3));
+            Assert.Zero(ConcernWorld.OnZoneEntered(player, tine));
+
+            tine.RemoveEntity(player); sill.AddEntity(player, 10, 10);
+            world.SetActiveZone(sill);
+            Assert.Zero(ConcernWorld.OnZoneEntered(player, sill));
+            Assert.False(sill.GetReadOnlyEntities().Any(e => e.ID == copy.ID));
+            Assert.AreEqual((4, 3), tine.GetEntityPosition(owner));
+            Assert.AreEqual(2, world.CachedZoneCount);
+        }
+
+        [Test] public void RefusedPlacementRetriesAndOtherCopiesDoNotCountAsThisOne()
+        {
+            var other = factory.CreateEntity("Codex01");
+            player.GetPart<InventoryPart>().AddObject(other);
+            for (int y = 0; y < Zone.Height; y++)
+                for (int x = 0; x < Zone.Width; x++)
+                    sill.GenReservedCells.Add((x, y));
+            Accept();
+            string id = ConcernWorld.DocumentEntityId(Id, "notice");
+            Assert.False(sill.GetReadOnlyEntities().Any(e => e.ID == id));
+            sill.GenReservedCells.Remove((40, 12));
+            Assert.AreEqual(1, ConcernWorld.OnZoneEntered(player, sill));
+            var original = sill.GetReadOnlyEntities().Single(e => e.ID == id);
+            Assert.AreEqual((40, 12), sill.GetEntityPosition(original));
+            Assert.Zero(ConcernWorld.OnZoneEntered(player, sill));
+            Assert.Contains(other, player.GetPart<InventoryPart>().Objects);
+        }
+
         [Test] public void ReadingTheDocumentFinishesTheApproach()
         {
             Accept(); ConcernWorld.OnZoneEntered(player, sill);
