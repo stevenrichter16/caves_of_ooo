@@ -1,0 +1,51 @@
+2026-12-06T20:19:19+00:00 | Fresh independent simulated shopper on the collision-cue candidate build from the T5830 east corner save. Given the retained interest in body armor from Orrit, ordinary ground view and controls. No sign, route, cue text or bearing supplied to the player. source 26ac5bc9310df2f6195b638a560bf57f3ea25a8b. Native executable SHA-256 4f9977f8e481069c173f806c86891d7422751776098349f699480e61bdeba1a2.
+2026-12-06T20:19:19+00:00 | Continue independent fresh profile from DL-056/a-clerks-directions/before-rounding-the-shop/1ed8c1d7000a4a14bad759948c5dd678, turn 5830, Overworld.3.6.0. Quick.sav.gz SHA-256 f1273887ba584860155c19a70862672e7fd55ce6a680c643720d6afd6f34bdd6; Quick.json SHA-256 48efee022314a9040b19155b70f2119717fbefc30944830ab45e733bc7b329bb.
+2026-12-06T20:19:35+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c | view-001.jpg
+2026-12-06T20:22:33+00:00 | I want to locate Orrit on the map. I expect the look cursor to highlight a nearby creature so I can read its name and position. | Keys l | look-orrit.jpg
+2026-12-06T20:22:40+00:00 | I want to cycle the look cursor to the next in-sight thing. I expect it to jump to Orrit and show his coordinates in FOCUS. | Keys tab | look-tab.jpg
+2026-12-06T20:22:49+00:00 | I want to leave the in-sight list and look menu. I expect to return to normal play, still at [35,21]. | Keys esc esc | esc-look.jpg
+2026-12-06T20:23:00+00:00 | I want to move one step west toward Orrit who is 3 W. I expect to end up at [34,21] with Orrit 2 W of me. | Keys left | step-w1.jpg
+2026-12-06T20:23:11+00:00 | I want to move north to reach the north lane per Orrit's sign. I expect to move up to [35,20] or be told what blocks me. | Keys up | step-n1.jpg
+2026-12-06T20:23:39+00:00 | I want to probe east to find an open path out of this nook. I expect to move to [36,21] or learn what blocks me. | Keys right | step-e1.jpg
+2026-12-06T20:24:07+00:00 | I want to move north into the courtyard/lane. I expect to reach [36,20] or learn what blocks me. | Keys up | step-n2.jpg
+2026-12-06T20:24:41+00:00 | I want to move north into the open courtyard lane. I expect to reach [36,20] or be told what blocks me. | Keys up | n-a.jpg
+2026-12-06T20:24:56+00:00 | I want to continue north into the open courtyard so I can then head west to the river. I expect to reach about [36,18]. | Keys up up | n-bc.jpg
+2026-12-06T20:25:07+00:00 | I want to head west across the courtyard toward the river. I expect to move to about [34,19] unless something blocks me. | Keys left left | w-ab.jpg
+2026-12-06T20:25:25+00:00 | I want to continue west toward the river. I expect to reach [34,19] or read what blocks me. | Keys left | w-c.jpg
+2026-12-06T20:25:48+00:00 | I want to probe north from [35,19] to find an opening into the courtyard. I expect to reach [35,18] or read what blocks me. | Keys up | n-probe.jpg
+2026-12-06T20:26:17+00:00 | I want to skirt east past the handcart barrier so I can then turn north into the lane. I expect to reach about [37,19]. | Keys right right | e-skirt.jpg
+2026-12-06T20:26:51+00:00 | I want to go north from [37,19] into the courtyard lane, now east of the handcart. I expect to reach about [37,17]. | Keys up up | n-lane.jpg
+2026-12-06T20:27:06+00:00 | I want to travel west along the lane toward the river. I expect to reach about [35,17] unless a building or pond blocks me. | Keys left left | w-lane.jpg
+2026-12-06T20:27:20+00:00 | I want to go further north to clear the top of the handcart barrier before turning west. I expect to reach about [37,15]. | Keys up up | n-more.jpg
+2026-12-06T20:27:36+00:00 | I want to travel west along the open lane toward the river. I expect to reach about [34,15] unless a building or the pond blocks me. | Keys left left left | w-run.jpg
+2026-12-06T20:27:53+00:00 | I want to continue west to reach the river bank. I expect to reach about [31,15] or be stopped by water/the bank. | Keys left left left | w-river.jpg
+2026-12-06T20:28:22+00:00 | I want to see Orrit's direction and distance from my new position [34,15]. I expect the in-sight list to show Orrit with a relative bearing. | Keys l tab | relocate.jpg
+2026-12-06T20:28:46+00:00 | I want to close the in-sight list and return to play. I expect normal play at [34,15]. | Keys esc esc | esc2.jpg
+2026-12-06T20:29:12+00:00 | I want to move south down the west side toward Orrit, watching for the barrier. I expect to reach about [34,17] or read what blocks me. | Keys down down | s-probe.jpg
+2026-12-06T20:30:06+00:00 | I want to go north to reach the top lane the sign means. I expect to reach [34,14] or learn what blocks me. | Keys up | n-topl.jpg
+2026-12-06T20:30:29+00:00 | I want to move west along the lane toward the door and river. I expect to reach [33,14] or be prompted to open a door. | Keys left | w-door.jpg
+2026-12-06T20:31:02+00:00 | I want to probe south from [33,14] toward Orrit's level, hoping this column passes west of the barrier. I expect [33,15] or a block message. | Keys down | s-col33.jpg
+2026-12-06T20:31:24+00:00 | I want to continue west along the lane toward the gate/river. I expect to reach about [31,14] or hit a door to open. | Keys left left | w-lane2.jpg
+2026-12-06T20:31:49+00:00 | I want to continue west toward the gate and river bank. I expect to reach about [29,14] or hit the gate to open. | Keys left left | w-gate.jpg
+2026-12-06T20:32:31+00:00 | I want to move southwest onto the river bank to follow it south toward Orrit. I expect about [28,15] or a block. | Keys kp1 | sw-bank.jpg
+2026-12-06T20:32:53+00:00 | I want to follow the bank path south toward Orrit. I expect to move down to about [28,17] along the paved bank. | Keys down down | s-bank1.jpg
+2026-12-06T20:33:09+00:00 | I want to follow the paved bank path southeast toward Orrit. I expect to reach about [29,16] or learn what blocks me. | Keys kp3 | se-bank.jpg
+2026-12-06T20:33:37+00:00 | I want to head southeast across the flagstone toward Orrit at about [32,21]. I expect to reach near [31,18] or learn what blocks me. | Keys kp3 kp3 | se-orrit.jpg
+2026-12-06T20:34:09+00:00 | I want Orrit's exact bearing from [30,17] before my final approach. I expect the in-sight list to show Orrit if he is visible now. | Keys l tab | reloc2.jpg
+2026-12-06T20:34:34+00:00 | I want to close the list and resume play at [30,17]. I expect normal play. | Keys esc esc | esc3.jpg
+2026-12-06T20:34:40+00:00 | I want to move southeast toward Orrit at [32,21]. I expect to reach near [32,19] or learn what blocks me. | Keys kp3 kp3 | se-2.jpg
+2026-12-06T20:35:01+00:00 | I want to move south within the flagstone plaza toward its south exit. I expect [30,18] or a block message. | Keys down down | s-plaza.jpg
+2026-12-06T20:35:23+00:00 | I want to move southeast toward Orrit at [32,21], now 2E/2S. I expect to reach near [32,21] or adjacent, or learn what blocks me. | Keys kp3 kp3 | se-final.jpg
+2026-12-06T20:35:45+00:00 | I want to go south to Orrit's row (y=21) then approach from the west. I expect to reach about [30,21] or a block message. | Keys down down | s-row.jpg
+2026-12-06T20:36:05+00:00 | I want to probe east out of the plaza toward Orrit's handcart/stall. I expect [31,19] or a block message. | Keys right | e-exit.jpg
+2026-12-06T20:36:21+00:00 | I want to go south to [31,21], directly west-adjacent to Orrit at [32,21]. I expect to reach [31,20] then [31,21], or a block. | Keys down down | s-adj.jpg
+2026-12-06T20:36:47+00:00 | I want to move east to [32,19], Orrit's column, so I can go south to him. I expect [32,19] or a block. | Keys right | e-col32.jpg
+2026-12-06T20:37:01+00:00 | I want to move south to [32,20], directly north-adjacent to Orrit at [32,21]. I expect [32,20] or to bump Orrit. | Keys down | s-toorrit.jpg
+2026-12-06T20:37:25+00:00 | I want to open the interaction menu for the adjacent object/Orrit. I expect a menu of options (talk/trade/open). | Keys c | interact-c.jpg
+2026-12-06T20:37:44+00:00 | I want to interact with the object/person directly south (Orrit's stall/handcart). I expect a talk/trade/open menu. | Keys down | interact-s.jpg
+2026-12-06T20:38:02+00:00 | I want to leave the examine menu and interact mode, then open the in-sight list to get Orrit's exact bearing. I expect the list. | Keys esc esc l tab | esc-exam.jpg
+2026-12-06T20:38:19+00:00 | I want the in-sight list to find Orrit's exact bearing from [32,19]. I expect the People and creatures list. | Keys l tab | ltab2.jpg
+2026-12-06T20:39:07+00:00 | I want to leave the list and step east to round the house toward Orrit's front on the square side. I expect to reach about [33,19] or a block. | Keys esc esc right | round-e.jpg
+2026-12-06T20:39:48+00:00 | I want to interact east in case there is a door into Orrit's shop. I expect an open-door prompt or an examine of what is east. | Keys c right | interact-e.jpg
+2026-12-06T20:40:20+00:00 | I want to leave the barrel menu and interact southeast toward Orrit behind his counter. I expect to talk to Orrit or examine what is SE. | Keys esc c kp3 | interact-se.jpg
+2026-12-06T20:40:50+00:00 | I want to leave the worktable menu without removing it, returning to normal play. I expect play at [32,19]. | Keys esc | esc-final.jpg
