@@ -3,7 +3,6 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Reflection;
 using CavesOfOoo.Core;
-using CavesOfOoo.Concerns;
 using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
@@ -135,8 +134,8 @@ namespace CavesOfOoo.Tests
             Assert.Contains("The desk lamp is out.", DeskState(zone, DeskAt(zone, 13), true));
         }
 
-        [TestCase(QuillholdCollation.Blade, "cut into clean vellum twice")]
-        [TestCase(QuillholdCollation.Recommendation, "Leave the erased line undisturbed")]
+        [TestCase(1, "cut into clean vellum twice")]
+        [TestCase(2, "Leave the erased line undisturbed")]
         [TestCase(0, "lists a collation")]
         [TestCase(3, "lists a collation")]
         public void WorkingRegisterReflectsOnlyFiledEvidenceAtTheObservedDesk(int entry, string expected)
@@ -152,9 +151,9 @@ namespace CavesOfOoo.Tests
                 var cell = zone.GetEntityCell(desk);
                 cell.IsVisible = cell.Explored = true;
                 NarrativeStatePart.Current = new NarrativeStatePart();
-                NarrativeStatePart.Current.SetFact(QuillholdCollation.EntryFact, entry);
+                NarrativeStatePart.Current.SetFact("quillhold.collation.entry", entry);
                 Assert.False(DeskState(zone, desk, false).Any(s => s.Contains("register")));
-                world.SettlementManager.SetCondition(Id, QuillholdCollation.Condition, true);
+                world.SettlementManager.SetCondition(Id, "Quillhold.ReportCollated", true);
                 foreach (bool full in new[] { false, true })
                 {
                     var lines = DeskState(zone, desk, full);
@@ -169,7 +168,7 @@ namespace CavesOfOoo.Tests
                 var otherDesk = DeskAt(otherZone, 13);
                 var otherCell = otherZone.GetEntityCell(otherDesk);
                 otherCell.IsVisible = otherCell.Explored = true;
-                other.SettlementManager.SetCondition(Id, QuillholdCollation.Condition, true);
+                other.SettlementManager.SetCondition(Id, "Quillhold.ReportCollated", true);
                 Assert.False(DeskState(otherZone, otherDesk, false).Any(s => s.Contains("register")));
             }
             finally { NarrativeStatePart.Current = previous; }

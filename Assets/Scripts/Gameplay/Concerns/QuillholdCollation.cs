@@ -27,6 +27,8 @@ namespace CavesOfOoo.Concerns
             internal readonly StoryletPart Storylets = StoryletPart.Current;
             private readonly QuestState quest;
             internal readonly Dictionary<string, int> Entries = new();
+            internal readonly int FiledEntry;
+            internal string ReportArgument;
 
             internal FilingOffer(Entity scribe, Entity reader)
             {
@@ -37,6 +39,7 @@ namespace CavesOfOoo.Concerns
                 scribeCell = city.GetEntityCell(scribe);
                 readerCell = city.GetEntityCell(reader);
                 quest = Storylets.GetQuestState(QuestId);
+                FiledEntry = Narrative.GetFact(EntryFact);
             }
 
             internal bool Current(Entity speaker, Entity listener) => speaker == scribe && listener == reader
@@ -70,7 +73,7 @@ namespace CavesOfOoo.Concerns
             bool originalGiver = closure?.GiverId == scribe.ID && closure.Where == city.ZoneID;
             if (scribe.GetPart<HouseDramaPart>() is not { } house)
                 return part.ConversationID == ScribeDialogue && (home == city.ZoneID || originalGiver);
-            if (house.ParentEntity != scribe || house.IsTravelling || house.NpcRole != "SilencedHelper"
+            if (house.ParentEntity != scribe || house.IsTravelling || string.IsNullOrEmpty(house.DramaID) || house.NpcRole != "SilencedHelper"
                 || part.ConversationID != "Drama_" + house.DramaID + "_" + house.NpcRole
                 || HouseDramaLoader.Get(house.DramaID)?.GetNpc(house.NpcId) is not { Alive: true, Role: "SilencedHelper" }) return false;
             // Older household members had no home stamp. The original local giver survives in the closure ledger.
@@ -134,16 +137,32 @@ namespace CavesOfOoo.Concerns
             return null;
         }
 
-        internal static void BindReport(NodeData node)
+        internal static string BindReport(NodeData node)
         {
             var scribe = ConversationManager.Speaker;
             var reader = ConversationManager.Listener;
-            if (AtRegister(scribe, reader)) Offers.Add(node, new FilingOffer(scribe, reader));
+            if (StoryletPart.Current?.GetQuestState(QuestId) == null || !AtRegister(scribe, reader)) return ConcernId;
+            var receipt = new FilingOffer(scribe, reader) { ReportArgument = ConcernId + "|" + Guid.NewGuid().ToString("N") };
+            Offers.Add(node, receipt);
+            return receipt.ReportArgument;
         }
 
-        internal static bool CanClaim(ConcernData concern, Entity scribe, Entity reader) => Receipt(concern) == null
-            || ConversationManager.CurrentNode is { } node && node.ID == ConcernConversation.NodePrefix + "report|" + ConcernId
-            && Offers.TryGetValue(node, out var receipt) && receipt.Current(scribe, reader);
+        internal static bool ResolveReport(Entity scribe, Entity reader, ref string id)
+        {
+            bool quoted = id?.StartsWith(ConcernId + "|", StringComparison.Ordinal) == true;
+            if (!quoted && id != ConcernId) return true;
+            var node = ConversationManager.CurrentNode;
+            if (node != null && node.ID == ConcernConversation.NodePrefix + "report|" + ConcernId && Offers.TryGetValue(node, out var receipt))
+            {
+                if (quoted && id != receipt.ReportArgument || !receipt.Current(scribe, reader)
+                    || receipt.Narrative.GetFact(EntryFact) != receipt.FiledEntry || receipt.Narrative.GetFact(ConcernRegistry.ApproachFact(ConcernId)) != 2
+                    || !SettlementManager.Current.HasExistingCondition(scribe.SpatialZone.ZoneID, Condition)) return false;
+                id = ConcernId;
+                return true;
+            }
+            // A pre-existing collation has only the old approach and no reader selection.
+            return !quoted && !(NarrativeStatePart.Current?.GetFact(EntryFact) is >= Blade and <= Unannotated);
+        }
 
         internal static string Receipt(ConcernData concern)
         {

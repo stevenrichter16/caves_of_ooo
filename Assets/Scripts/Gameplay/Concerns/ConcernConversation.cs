@@ -294,9 +294,9 @@ namespace CavesOfOoo.Concerns
             string collation = QuillholdCollation.Receipt(c);
             string thanks = SaltCarrierAgreement.ReportingCarriage(c) ? SaltCarrierAgreement.HostThanks : collation ?? c.Thanks;
             var n = Node("report|" + c.Id, "\"" + thanks + "\"");
-            if (collation != null) QuillholdCollation.BindReport(n);
+            string report = collation != null ? QuillholdCollation.BindReport(n) : c.Id;
             n.Choices.Add(new ChoiceData { Text = "[Glad to help.]", Target = "Start",
-                Actions = new List<ConversationParam> { new ConversationParam { Key = ReportAction, Value = c.Id } } });
+                Actions = new List<ConversationParam> { new ConversationParam { Key = ReportAction, Value = report } } });
             return n;
         }
 
@@ -364,10 +364,10 @@ namespace CavesOfOoo.Concerns
 
         public static string Report(Entity speaker, Entity listener, string id)
         {
+            if (!QuillholdCollation.ResolveReport(speaker, listener, ref id)) return "collation_receipt_changed";
             var c = ConcernRegistry.Get(id); var sp = StoryletPart.Current;
             if (c == null || sp == null) return "unknown_concern";
             if (StateOf(c, speaker, listener) != State.Reportable) return "not_reportable";
-            if (!QuillholdCollation.CanClaim(c, speaker, listener)) return "collation_receipt_changed";
             if (SaltCarrierAgreement.ReportingCarriage(c) && !SaltCarrierAgreement.AtHost(speaker, listener))
                 return "return_to_the_first_tent";
             // Complete first and pay only on success: a reward must never be paid for a

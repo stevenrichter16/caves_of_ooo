@@ -44,7 +44,7 @@ namespace CavesOfOoo.Tests
             Assert.True(new HouseDramaZoneBuilder("Thresker").BuildZone(zone, factory, new System.Random(84)));
             giver = zone.GetReadOnlyEntitiesWithPart<HouseDramaPart>().Single(e => e.GetPart<HouseDramaPart>().NpcId == "holt");
             Assert.AreEqual("Drama_Thresker_SilencedHelper", giver.GetPart<ConversationPart>().ConversationID);
-            // Seed 84's archived giver predates the durable house home stamp.
+            // Exercise the unstamped household layout still possible in an older save.
             giver.Properties.Remove("HouseDramaHomeZone");
             Assert.IsNull(giver.GetProperty("SettlementId"));
             var at = zone.GetEntityCell(giver);
@@ -176,10 +176,41 @@ namespace CavesOfOoo.Tests
             Status(foreign);
             Assert.False(ConversationManager.VisibleChoices.Any(c => c.Text.Contains("file my collation")));
             Status(giver); Select("file my collation"); Select("greater scraping");
-            var receipt = ConversationManager.VisibleChoices.Single();
+            var receipt = ConversationManager.VisibleChoices.Single(row => row.GetAction(ConcernConversation.ReportAction) != null);
             Assert.False(ConversationActions.TryExecuteAll(receipt.Actions, foreign, player));
             Assert.False(story.IsQuestCompleted(quest));
-            Assert.True(ConversationActions.TryExecuteAll(receipt.Actions, giver, player));
+            NarrativeStatePart.Current = new NarrativeStatePart();
+            Assert.False(ConversationActions.TryExecuteAll(receipt.Actions, giver, player));
+            NarrativeStatePart.Current = ledger;
+            Status(giver);
+            Assert.False(ConversationActions.TryExecuteAll(receipt.Actions, giver, player));
+            Select("Glad to help");
+            Assert.True(story.IsQuestCompleted(quest));
+        }
+
+        [Test] public void ASecondEntryAndOilCannotInterleaveWithFiling()
+        {
+            Read(); Status(giver);
+            for (int i = 0; i < 3; i++) Assert.True(player.GetPart<InventoryPart>().AddObject(factory.CreateEntity("LampOil")));
+            Select("file my collation");
+            var second = ConversationManager.VisibleChoices.Single(row => row.Text.Contains("without a marginal note"));
+            bool attempted = false;
+            var previous = MessageLog.OnMessage;
+            try
+            {
+                MessageLog.OnMessage = line =>
+                {
+                    if (attempted || !line.StartsWith("Objective complete")) return;
+                    attempted = true;
+                    Assert.False(ConversationActions.TryExecuteAll(second.Actions, giver, player));
+                    Assert.IsNotNull(ConcernConversation.HandSupply(giver, player, Concern + "|oil"));
+                };
+                Select("greater scraping");
+            }
+            finally { MessageLog.OnMessage = previous; }
+            Assert.True(attempted); Assert.AreEqual(1, ledger.GetFact(Entry));
+            Assert.AreEqual(3, ConcernItems.CountCarried(player, "LampOil"));
+            Assert.False(world.SettlementManager.HasExistingCondition(City, "Quillhold.DesksLit"));
         }
 
         [Test] public void OldReportReadyAndClosedWorkKeepTheirUnattributedRecord()
