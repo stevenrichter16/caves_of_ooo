@@ -88,13 +88,17 @@ namespace CavesOfOoo.Core
         /// NPC. This gates text only; simulation and diagnostics remain native.</summary>
         public static void AddObserved(Entity owner, string message)
         {
-            if (owner == null) return;
-            if (owner.HasTag("Player")) { Add(message); return; }
+            if (IsObserved(owner)) Add(message);
+        }
+
+        internal static bool IsObserved(Entity owner)
+        {
+            if (owner == null) return false;
+            if (owner.HasTag("Player")) return true;
             var zone = owner.SpatialZone;
             var cell = zone?.GetEntityCell(owner);
-            if (cell?.ParentZone == zone && cell?.IsVisible == true && cell.Objects.Contains(owner)
-                && owner.GetPart<RenderPart>()?.Visible != false)
-                Add(message);
+            return cell?.ParentZone == zone && cell?.IsVisible == true && cell.Objects.Contains(owner)
+                && owner.GetPart<RenderPart>()?.Visible != false;
         }
 
         private static void AddRaw(string message)

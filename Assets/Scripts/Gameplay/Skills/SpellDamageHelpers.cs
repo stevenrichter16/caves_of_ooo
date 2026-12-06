@@ -40,6 +40,11 @@ namespace CavesOfOoo.Skills
             => ApplyDirectDamage(target, baseDamage, elementAttribute, attacker, zone,
                 elementAttribute, additionalAttributes);
 
+        internal static int ApplySpellDamage(Entity target, int baseDamage, string elementAttribute,
+            Entity attacker, Zone zone, bool announceDeath, params string[] additionalAttributes)
+            => ApplyDirectDamage(target, baseDamage, elementAttribute, attacker, zone,
+                elementAttribute, additionalAttributes, announceDeath);
+
         /// <summary>Rites have a resonance school distinct from their damage
         /// attributes. Preserve their exact typing while applying the same bonuses.</summary>
         public static int ApplySpellDamageWithAttributes(Entity target, int baseDamage,
@@ -49,7 +54,7 @@ namespace CavesOfOoo.Skills
 
         private static int ApplyDirectDamage(Entity target, int baseDamage,
             string modifierElement, Entity attacker, Zone zone,
-            string primaryAttribute, string[] additionalAttributes)
+            string primaryAttribute, string[] additionalAttributes, bool announceDeath = true)
         {
             if (target == null || baseDamage <= 0) return 0;
 
@@ -89,7 +94,7 @@ namespace CavesOfOoo.Skills
             // Hitpoints stat, so ApplyDamage early-outs on it and a fire
             // bolt aimed at a hedgerow did nothing at all. Structural HP is
             // a separate pool with a separate death path.
-            int landed = DestructionSystem.RouteDamage(target, dmg, attacker, zone);
+            int landed = DestructionSystem.RouteDamage(target, dmg, attacker, zone, announceDeath);
             if (landed > 0 && _cast != null && _cast.Actor == attacker)
                 _cast.RecordDirectTarget(target, zone);
             return landed;

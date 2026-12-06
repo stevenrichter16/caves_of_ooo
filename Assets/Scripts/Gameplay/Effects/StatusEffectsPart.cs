@@ -590,7 +590,7 @@ namespace CavesOfOoo.Core
                 {
                     string name = ParentEntity.GetDisplayName();
                     string effectName = _effects[i].DisplayName;
-                    MessageLog.Add(name + " is " + effectName + " and cannot act!");
+                    MessageLog.AddObserved(ParentEntity, name + " is " + effectName + " and cannot act!");
                     e.Handled = true;
                     return false;
                 }

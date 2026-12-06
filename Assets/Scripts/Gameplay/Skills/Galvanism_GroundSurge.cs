@@ -112,7 +112,8 @@ namespace CavesOfOoo.Skills
                 // DestructiblePart, and ApplyDamage deliberately early-returns
                 // on anything with no Hitpoints stat — so elemental damage aimed
                 // at a tree or a barrel was silently discarded.
-                SpellDamageHelpers.ApplySpellDamage(target, SURGE_DAMAGE, "Electric", actor, ctx.Zone, "Lightning");
+                SpellDamageHelpers.ApplySpellDamage(target, SURGE_DAMAGE, "Electric", actor, ctx.Zone,
+                    visible || target.HasTag("Player"), "Lightning");
 
                 // Effects only land on the living. A corpse cannot be
                 // primed — there is nothing left to detonate.

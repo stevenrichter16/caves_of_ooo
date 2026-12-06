@@ -240,6 +240,59 @@ namespace CavesOfOoo.Tests
                 StringAssert.DoesNotContain("hidden reed rat", string.Join(" ", MessageLog.GetRecent(40)));
             }
 
+            [TestCase(false)]
+            [TestCase(true)]
+            public void StunnedSurvivorSkipsItsNextActionWithoutDisclosingAnUnseenBody(bool visible)
+            {
+                zone.TileState.WriteCoating(6, 6, "water", 5);
+                zone.GetCell(6, 6).IsVisible = visible;
+                var rat = MakeBodied("reed rat");
+                zone.AddEntity(rat, 6, 6);
+                Cast();
+                Assert.IsTrue(rat.HasEffect<StunnedEffect>());
+                int hpBefore = rat.GetStatValue("Hitpoints");
+
+                MessageLog.Clear();
+                var start = GameEvent.New("BeginTakeAction");
+                start.SetParameter("Zone", zone);
+                Assert.IsFalse(rat.FireEventAndRelease(start), "the stun costs the next action");
+                Assert.Less(rat.GetStatValue("Hitpoints"), hpBefore, "the electrical damage tick also ran");
+                Assert.AreEqual(visible, string.Join(" ", MessageLog.GetRecent(40)).Contains("reed rat"));
+                if (visible) StringAssert.Contains("cannot act", LastMessage());
+            }
+
+            [TestCase(false)]
+            [TestCase(true)]
+            public void DirectLethalWaveOnlyNamesAnObservedCreature(bool visible)
+            {
+                zone.GetCell(6, 5).IsVisible = visible;
+                var rat = MakeBodied("reed rat", 1);
+                zone.AddEntity(rat, 6, 5);
+                Cast();
+                Assert.IsTrue(CombatSystem.IsDeathHandled(rat));
+                Assert.AreEqual(visible, string.Join(" ", MessageLog.GetRecent(40)).Contains("reed rat"));
+            }
+
+            [Test]
+            public void LethalNextActionTickDoesNotNameAnUnseenCreature()
+            {
+                // The lone water cell discharges once per propagation round. Eleven
+                // hitpoints survive both five-point hits but not the next electrical tick.
+                zone.GetCell(6, 6).IsVisible = false;
+                zone.TileState.WriteCoating(6, 6, "water", 5);
+                var rat = MakeBodied("reed rat", 11);
+                zone.AddEntity(rat, 6, 6);
+                Cast();
+                Assert.AreEqual(1, rat.GetStatValue("Hitpoints"));
+
+                MessageLog.Clear();
+                var start = GameEvent.New("BeginTakeAction");
+                start.SetParameter("Zone", zone);
+                rat.FireEventAndRelease(start);
+                Assert.IsTrue(CombatSystem.IsDeathHandled(rat));
+                StringAssert.DoesNotContain("reed rat", string.Join(" ", MessageLog.GetRecent(40)));
+            }
+
             [Test]
             public void VisibleEndpointBeyondAnUnseenBridgeDoesNotRevealThePath()
             {

@@ -197,6 +197,9 @@ namespace CavesOfOoo.Core
         /// </summary>
         /// <returns>How much actually landed, in whichever pool.</returns>
         public static int RouteDamage(Entity target, Damage damage, Entity source, Zone zone)
+            => RouteDamage(target, damage, source, zone, announceDeath: true);
+
+        internal static int RouteDamage(Entity target, Damage damage, Entity source, Zone zone, bool announceDeath)
         {
             if (target == null || damage == null || damage.Amount <= 0) return 0;
 
@@ -232,7 +235,7 @@ namespace CavesOfOoo.Core
             }
 
             int hpBefore = target.GetStatValue("Hitpoints", 0);
-            CombatSystem.ApplyDamage(target, damage, source, zone);
+            CombatSystem.ApplyDamageAndGetAmount(target, damage, source, zone, announceDeath);
             return System.Math.Max(0, hpBefore - target.GetStatValue("Hitpoints", 0));
         }
 
