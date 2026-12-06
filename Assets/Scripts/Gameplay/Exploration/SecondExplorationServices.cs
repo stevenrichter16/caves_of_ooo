@@ -384,8 +384,8 @@ namespace CavesOfOoo.Core
             if (actions == null || !WorldResourceActions.DisclosedGroundOccupant(resident, zone, cell)
                 || resident.HasPart<SpatialFootprintPart>() || DragSystem.IsDragging(resident)) return;
             if (CompanionManagementActions.AsideCell(actor, resident, zone) == null)
-                actions.AddDisabled(Step, "ask to step aside", "step-aside-no-space", NoSpace, priority: 24);
-            else Offer(actions, "ask to step aside", Step);
+                actions.AddDisabled(Step, "ask to step aside", "step-aside-no-space", NoSpace, 's', 24);
+            else actions.AddAction(Step, "ask to step aside", Step, 's', 24);
         }
 
         protected override bool Apply(Entity actor, Zone zone, string command, InventoryTransaction tx)

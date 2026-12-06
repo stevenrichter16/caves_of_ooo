@@ -470,7 +470,7 @@ namespace CavesOfOoo.Rendering
                 return _regionHint;
             }
 
-            if (looking) return controller ? "[B] Leave Look" : "[Esc] Leave Look";
+            if (looking) return controller ? "[B] Leave Look" : "[Tab] In sight   [Esc] Leave";
             if (_travelHintZoneID != zone.ZoneID)
             {
                 _travelHintZoneID = zone.ZoneID;
@@ -2540,6 +2540,12 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            if (InputHelper.GetKeyboardKeyDown(KeyCode.Tab) && !Core.WorldMap.IsWorldMapZoneID(CurrentZone?.ZoneID))
+            {
+                OpenActorsInSight();
+                return;
+            }
+
             bool shiftHeld = InputHelper.GetKey(KeyCode.LeftShift) || InputHelper.GetKey(KeyCode.RightShift);
             if (InputHelper.GetKeyDown(KeyCode.Period) && !shiftHeld)
             {
@@ -2670,6 +2676,70 @@ namespace CavesOfOoo.Rendering
                 : ZoneRenderer.ScrollSidebarLogNewer();
         }
 
+        private bool TryLocalLookFrame(out RectInt frame)
+        {
+            frame = default;
+            if (!_worldCursorState.Active || _worldCursorState.Zone != CurrentZone || CurrentZone == null
+                || Core.WorldMap.IsWorldMapZoneID(CurrentZone.ZoneID) || ZoneRenderer == null
+                || ZoneRenderer.CurrentZone != CurrentZone || !WorldResourceActions.Ground(PlayerEntity, CurrentZone)
+                || !ZoneRenderer.TryGetVisibleZoneBounds(Camera.main, out int left, out int right, out int top, out int bottom))
+                return false;
+            frame = new RectInt(left, top, right - left + 1, bottom - top + 1);
+            return true;
+        }
+
+        private bool IdentifiableAt(Entity owner, Cell cell)
+        {
+            // The mimic's visible body and name are those of an ordinary chest.
+            // Look names the topmost body, plus visible objects anchored on this cell.
+            return owner != null && owner != PlayerEntity && owner.HasTag("Creature")
+                && !owner.HasTag(WorldInteractionSystem.WorldMetadataTag) && owner.BlueprintName != "MimicChest"
+                && owner.GetStatValue("Hitpoints", 0) > 0 && !CombatSystem.IsDeathHandled(owner)
+                && WorldResourceActions.DisclosedGroundOccupant(owner, CurrentZone, cell)
+                && (cell.Objects.Contains(owner) || cell.GetTopVisibleObject() == owner);
+        }
+
+        private void OpenActorsInSight()
+        {
+            var rows = new List<(int distance, string label, Action choose)>();
+            if (TryLocalLookFrame(out var frame))
+            {
+                var at = CurrentZone.GetEntityCell(PlayerEntity);
+                var seen = new HashSet<Entity>();
+                foreach (var position in frame.allPositionsWithin)
+                {
+                    var cell = CurrentZone.GetCell(position.x, position.y);
+                    if (!CellStatusReadout.IsDisclosedCell(CurrentZone, cell)) continue;
+                    foreach (var owner in cell.Occupants)
+                    {
+                        if (seen.Contains(owner) || !IdentifiableAt(owner, cell)) continue;
+                        seen.Add(owner);
+                        int dx = cell.X - at.X, dy = cell.Y - at.Y;
+                        string eastWest = dx == 0 ? "" : Math.Abs(dx) + (dx < 0 ? " W" : " E");
+                        string northSouth = dy == 0 ? "" : Math.Abs(dy) + (dy < 0 ? " N" : " S");
+                        string where = dx == 0 && dy == 0 ? "here" : dx != 0 && dy != 0
+                            ? eastWest + ", " + northSouth : eastWest + northSouth;
+                        string name = HouseWitnessNotes.Recognized(PlayerEntity, CurrentZone, owner)?.Name ?? owner.GetDisplayName();
+                        rows.Add((Math.Max(Math.Abs(dx), Math.Abs(dy)), name + "  (" + where + ")", () =>
+                        {
+                            if (TryLocalLookFrame(out var now) && now.Contains(position)
+                                && CellStatusReadout.IsDisclosedCell(CurrentZone, cell) && IdentifiableAt(owner, cell))
+                                RestoreLookModeAt(cell.X, cell.Y, observeLandmarks: false);
+                            else MessageLog.Add("You can no longer see them there.");
+                        }));
+                    }
+                }
+            }
+            if (rows.Count == 0)
+            {
+                MessageLog.Add("You see no other people or creatures here.");
+                return;
+            }
+            rows.Sort((a, b) => a.distance != b.distance ? a.distance.CompareTo(b.distance)
+                : StringComparer.OrdinalIgnoreCase.Compare(a.label, b.label));
+            OpenControllerMenu("People and creatures in sight", rows.ConvertAll(row => (row.label, row.choose)), false);
+        }
+
         // The index names only the village markers already printed on this world's chart.
         // Reading it never requests or enters the underlying surface zone.
         private void OpenChartTowns()
@@ -2761,7 +2831,7 @@ namespace CavesOfOoo.Rendering
             RefreshLookSnapshot();
         }
 
-        private void RefreshLookSnapshot()
+        private void RefreshLookSnapshot(bool observeLandmarks = true)
         {
             if (!_worldCursorState.Active)
                 return;
@@ -2773,7 +2843,7 @@ namespace CavesOfOoo.Rendering
                 _worldCursorState.Y);
 
             ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
-            SpreadMapReadout.Observe(PlayerEntity, _worldCursorState.Zone, snapshot.Cell);
+            if (observeLandmarks) SpreadMapReadout.Observe(PlayerEntity, _worldCursorState.Zone, snapshot.Cell);
             ZoneRenderer?.SetLookSnapshot(snapshot);
         }
 
@@ -3059,7 +3129,7 @@ namespace CavesOfOoo.Rendering
             _inputState = InputState.Normal;
         }
 
-        private void RestoreLookModeAt(int x, int y)
+        private void RestoreLookModeAt(int x, int y, bool observeLandmarks = true)
         {
             if (CurrentZone == null || PlayerEntity == null)
                 return;
@@ -3086,7 +3156,7 @@ namespace CavesOfOoo.Rendering
             _lastLookMousePosition = Input.mousePosition;
             _inputState = InputState.LookMode;
             ClampLookCursorToVisibleFrame();
-            RefreshLookSnapshot();
+            RefreshLookSnapshot(observeLandmarks);
             ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
         }
 

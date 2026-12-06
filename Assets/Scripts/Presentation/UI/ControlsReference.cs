@@ -72,6 +72,7 @@ namespace CavesOfOoo.Rendering
             new Row("C", "interact / talk (pick a direction)"),
             new Row("G / ,", "pick up what's underfoot"),
             new Row("L", "look mode: move the cursor, Enter for actions, Esc to return"),
+            new Row("Tab (local Look)", "choose a person or creature in sight to inspect their cell"),
             new Row("Shift+T (world map)", "find a town by name and inspect its cell. Esc returns to travel"),
             new Row("V (world map)", "open the compact settlement overview, or return from it to your region"),
             new Row("Shift+V (world map)", "show towns and terrain across the whole overworld. Press Shift+V again for your region. L inspects a cell"),
@@ -94,7 +95,7 @@ namespace CavesOfOoo.Rendering
         internal static string LookHelp(bool chart, bool surveyed)
         {
             const string cursor = "Look\n\nArrows or WASD move the inspection cursor. A period returns it to your traveler. Enter opens the actions at the inspected cell. Esc leaves Look.";
-            if (!chart) return cursor;
+            if (!chart) return cursor + "\n\nTab lists the people and creatures you can see on screen. Choose one to look at their cell. Esc closes the list.";
             const string travel = "\n\n" + ChartOutlines + " Shift+T finds a town by name. Choosing it moves the inspection cursor. The region shows local towns. Press Shift+V to see towns and terrain in all regions. Press it again for your region. V opens the compact overworld (! for a village) and returns to your region. Detailed charts mark villages with a roof. Leave Look with Esc, move the traveler onto a cell, then press Shift+period (>) to enter that cell.";
             return surveyed ? cursor + travel + "\n\n" + MapLegend : cursor + travel;
         }

@@ -83,6 +83,31 @@ namespace CavesOfOoo.Tests
             long spent=(long)(input.TurnManager.TickCount-tick)*speed+energy-input.TurnManager.GetEnergy(player);
             Assert.AreEqual((long)actions*TurnManager.ActionThreshold,spent,"Exact energy accounting must show one committed action, not one scheduler tick.");
         }
+        [TestCase(false)] [TestCase(true)]
+        public void StepAsideShortcutRespectsTheCurrentTravelOrder(bool staying)
+        {
+            if (staying) Assert.True(InventorySystem.PerformAction(player, follower, CompanionOrders.StayCommand, zone));
+            Open(false);
+            var rows = (System.Collections.Generic.List<InventoryAction>)typeof(WorldActionMenuUI)
+                .GetField("_actions", Private).GetValue(menu);
+            var keys = (char[])typeof(WorldActionMenuUI).GetField("_shortcuts", Private).GetValue(menu);
+            int aside = rows.FindIndex(row => row.Command == CompanionManagementActions.StepAsideCommand);
+            int order = rows.FindIndex(row => row.Command == (staying ? CompanionOrders.FollowCommand : CompanionOrders.StayCommand));
+            Assert.AreEqual(staying ? 'f' : 's', keys[order]);
+            Assert.AreEqual('s', rows[aside].Key);
+            Assert.AreNotEqual(keys[order], keys[aside]);
+            Assert.That(keys[aside], Is.InRange('a', 'z'));
+            if (staying) Assert.AreEqual('s', keys[aside]);
+
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            keyboard.MakeCurrent();
+            var key = (Key)((int)Key.A + keys[aside] - 'a');
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            InputSystem.Update();
+            menu.HandleInput();
+            Assert.AreEqual(CompanionManagementActions.StepAsideCommand, menu.SelectedAction?.Command);
+        }
+
         [TestCase(false)] [TestCase(true)] public void NearbyPackGiveUsesNativeConfirmationAndOnePaidAction(bool controller)
         {
             var item = Carry(player); int tick=input.TurnManager.TickCount, energy=input.TurnManager.GetEnergy(player), speed=input.TurnManager.GetSpeed(player);

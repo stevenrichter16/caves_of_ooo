@@ -64,6 +64,28 @@ namespace CavesOfOoo.Tests
             Assert.True(ConversationManager.SelectChoice(row));
         }
 
+        [TestCase(false, false)] [TestCase(true, false)] [TestCase(false, true)]
+        public void StepAsideKeepsItsKeyBesideChatAndTheSmithsRequest(bool accepted, bool blocked)
+        {
+            // This fixture's detached map omits the resident services normally installed in Cinderhold.
+            if (!smith.HasPart<CivilianCourtesyPart>()) smith.AddPart(new CivilianCourtesyPart());
+            if (accepted) Assert.True(request.TryAct(player, town, "accept"));
+            var at = town.GetEntityCell(smith);
+            for (int y = at.Y - 1; y <= at.Y + 1; y++)
+                for (int x = at.X - 1; x <= at.X + 1; x++)
+                    if (town.GetCell(x, y) is { } cell)
+                        cell.IsVisible = cell.Explored = !blocked || cell == at;
+
+            var rows = WorldInteractionSystem.GatherCellActions(smith, at, player);
+            var step = rows.Single(row => row.Key == 's');
+            Assert.AreEqual("StepAside", step.Name);
+            Assert.AreEqual(blocked, step.IsDisabled);
+            Assert.AreEqual("Chat", rows.Single(row => row.Key == 'c').Command);
+            Assert.AreEqual("RegionalRequest:read", rows.Single(row => row.Key == 'q').Command);
+            Assert.AreEqual(accepted ? "RegionalRequest:release" : "RegionalRequest:accept",
+                rows.Single(row => row.Key == (accepted ? 'u' : 'a')).Command);
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void ActualSmithAnswersBeforeTheJobAndAfterDeliveringLooseOre(bool delivered)
         {

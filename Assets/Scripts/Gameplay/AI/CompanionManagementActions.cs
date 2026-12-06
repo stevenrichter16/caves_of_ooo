@@ -22,7 +22,8 @@ namespace CavesOfOoo.Core
         static bool Supply(Entity owner, Entity item) => WorldResourceActions.Carried(owner, item, false)
             && !SecondExplorationActions.Special(item) && !item.HasPart<RentalPart>() && !item.HasTag("NoDrop");
         static string Choice(string verb, Entity item) => verb + "|" + Uri.EscapeDataString(item.ID) + "|" + Units(item);
-        static void Offer(InventoryActionList actions, string display, string command) => actions?.AddAction(command, display, command, '\0', 23);
+        static void Offer(InventoryActionList actions, string display, string command, char key = '\0')
+            => actions?.AddAction(command, display, command, key, 23);
 
         internal static bool HandleEvent(Entity follower, GameEvent e)
         {
@@ -35,7 +36,7 @@ namespace CavesOfOoo.Core
                 OfferTransfers(actions, actor, follower, Give);
                 OfferTransfers(actions, follower, actor, Take);
                 OfferGear(actor, follower, actions);
-                if (AsideCell(actor, follower, zone) != null) Offer(actions, "ask companion to step aside", StepAsideCommand);
+                if (AsideCell(actor, follower, zone) != null) Offer(actions, "ask companion to step aside", StepAsideCommand, 's');
                 return true;
             }
             string command = e.GetStringParameter("Command");
