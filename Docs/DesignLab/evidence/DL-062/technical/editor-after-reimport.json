@@ -1,0 +1,24 @@
+{
+  "source": "084071bfc8c4ee5dea3d5a673b79cff4d0429b41",
+  "instance": "coo-spread-verify@30507956a6130368",
+  "version": "6000.3.4f1",
+  "playing": false,
+  "compiling": false,
+  "console_at_reconnect": [
+    "Open <u><link=\"openspriteeditorwindow='Assets/Resources/Sprites/Live16x24/sinkhole-lip.png'\">Sprite Editor Window</link></u> to fix 'grovelands-ground_0' not generated because the rect lies (partially) outside of texture.",
+    "This project uses Input Manager, which is marked for deprecation. To manage input in your project, use the <a href=\"https://docs.unity3d.com/Packages/com.unity.inputsystem@latest\">Input System package</a> instead.",
+    "<b><color=#cc3333>MCP-FOR-UNITY</color></b>: [WebSocket] Connection failed. Check that the server URL is correct, the server is running, and your API key (if required) is valid. (Detail: Unable to connect to the remote server)"
+  ],
+  "package_status": [
+    "com.unity.inputsystem | Signed attestation validation failed: Validation of signer's certificate failed: The certificate is either not yet valid or expired",
+    "com.unity.settings-manager | Signed attestation validation failed: Validation of signer's certificate failed: The certificate is either not yet valid or expired",
+    "com.unity.splines | Signed attestation validation failed: Validation of signer's certificate failed: The certificate is either not yet valid or expired",
+    "com.unity.collections | Signed attestation validation failed: Validation of signer's certificate failed: The certificate is either not yet valid or expired",
+    "com.unity.nuget.newtonsoft-json | Signed attestation validation failed: Validation of signer's certificate failed: The certificate is either not yet valid or expired",
+    "com.unity.burst | Signed attestation validation failed: Validation of signer's certificate failed: The certificate is either not yet valid or expired",
+    "com.unity.mathematics | Signed attestation validation failed: Validation of signer's certificate failed: The certificate is either not yet valid or expired",
+    "com.unity.searcher | Signed attestation validation failed: Validation of signer's certificate failed: The certificate is either not yet valid or expired",
+    "com.unity.nuget.mono-cecil | Signed attestation validation failed: Validation of signer's certificate failed: The certificate is either not yet valid or expired",
+    "com.unity.test-framework.performance | Signed attestation validation failed: Validation of signer's certificate failed: The certificate is either not yet valid or expired"
+  ]
+}
