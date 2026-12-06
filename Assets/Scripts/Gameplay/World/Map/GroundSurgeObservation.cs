@@ -30,7 +30,7 @@ namespace CavesOfOoo.Core
             // in round two. Its current incoming edge replaces the earlier one.
             _routes.Remove(to);
             if (!_routes.TryGetValue(from, out string first)) return;
-            string medium = VisibleMedium(x, y, null);
+            string medium = TilePropagationSystem.VisibleChargeMedium(_zone, x, y, null);
             if (medium != null) _routes.Add(to, _wave.Contains(to) ? first : first ?? medium);
         }
 
@@ -39,31 +39,11 @@ namespace CavesOfOoo.Core
             int key = y * Zone.Width + x;
             if (!_routes.TryGetValue(key, out string first)) return null;
             if (_zone.TileState.Charge(x, y) == 0) _routes.Remove(key);
-            string medium = VisibleMedium(x, y, coating);
+            string medium = TilePropagationSystem.VisibleChargeMedium(_zone, x, y, coating);
             if (medium == null) return null;
             var witness = new DischargeWitness(first, medium);
             _witnesses.Add(witness);
             return witness;
-        }
-
-        private string VisibleMedium(int x, int y, string coating)
-        {
-            var cell = _zone.GetCell(x, y);
-            if (!CellStatusReadout.IsDisclosedCell(_zone, cell)) return null;
-            var layers = _zone.TileState.Get(x, y)?.Coatings;
-            if (layers != null)
-                foreach (var layer in layers)
-                {
-                    if (layer.Turns <= 0 || MorrowfastSceneRuntime.RiverCoatingBelowDeck(cell, layer)) continue;
-                    if (coating == null ? TilePropagationSystem.ConductsCharge(LiquidRegistry.Get(layer.Id)) : layer.Id == coating)
-                        return TileStateCatalog.DisplayName(layer.Id);
-                }
-            if (coating == null)
-                foreach (var owner in cell.Occupants)
-                    if (owner.GetPart<RenderPart>()?.Visible == true
-                        && owner.GetPart<MaterialPart>()?.Conductivity >= TilePropagationSystem.ConductiveThreshold)
-                        return "conductive ground";
-            return null;
         }
 
         internal string Describe()

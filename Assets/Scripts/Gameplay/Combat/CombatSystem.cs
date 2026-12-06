@@ -916,10 +916,12 @@ namespace CavesOfOoo.Core
         public static void ApplyDamage(Entity target, Damage damage, Entity source, Zone zone)
             => ApplyDamageCore(target, damage, source, zone, default);
 
-        internal static int ApplyDamageAndGetAmount(Entity target, Damage damage, Entity source, Zone zone, bool announceDeath = true)
-            => ApplyDamageCore(target, damage, source, zone, default, announceDeath).ActualDamage;
+        internal static int ApplyDamageAndGetAmount(Entity target, Damage damage, Entity source, Zone zone,
+            bool announceDeath = true, string observedDeathCause = null)
+            => ApplyDamageCore(target, damage, source, zone, default, announceDeath, observedDeathCause).ActualDamage;
 
-        private static (int ActualDamage, bool Killed) ApplyDamageCore(Entity target, Damage damage, Entity source, Zone zone, WorldAudioCombatAttempt audioAttempt, bool announceDeath = true)
+        private static (int ActualDamage, bool Killed) ApplyDamageCore(Entity target, Damage damage, Entity source,
+            Zone zone, WorldAudioCombatAttempt audioAttempt, bool announceDeath = true, string observedDeathCause = null)
         {
             using (PerformanceMarkers.Combat.ApplyDamage.Auto())
             {
@@ -1220,7 +1222,11 @@ namespace CavesOfOoo.Core
 
                 if (hpStat.BaseValue <= 0)
                 {
-                    HandleDeath(target, source, zone, announceDeath);
+                    // Damage callbacks can kill independently of this HP decrement.
+                    // Name the effect only when its own hit actually crossed zero.
+                    string cause = committed.Killed && committed.ActualDamage > 0 ? observedDeathCause : null;
+                    bool announce = announceDeath && (observedDeathCause == null || MessageLog.IsObserved(target));
+                    HandleDeath(target, source, zone, announce, cause);
                 }
                 else if (zone != null)
                 {
@@ -1385,7 +1391,7 @@ namespace CavesOfOoo.Core
         public static void HandleDeath(Entity target, Entity killer, Zone zone)
             => HandleDeath(target, killer, zone, announce: true);
 
-        internal static void HandleDeath(Entity target, Entity killer, Zone zone, bool announce)
+        internal static void HandleDeath(Entity target, Entity killer, Zone zone, bool announce, string cause = null)
         {
             if (DebugInvincibility.Blocks(target, "death", killer)) return;
             if (IsDeathHandled(target)) return;
@@ -1397,7 +1403,7 @@ namespace CavesOfOoo.Core
             KitchenBatchPart.BeforeOwnerInvalidated(target, zone);
 
             string targetName = target.GetDisplayName();
-            string killerName = killer?.GetDisplayName() ?? "something";
+            string killerName = killer?.GetDisplayName() ?? cause ?? "something";
             if (announce) MessageLog.Add($"{targetName} is killed by {killerName}!");
 
             // Award XP: the player as killer, or as leader of the killer's party

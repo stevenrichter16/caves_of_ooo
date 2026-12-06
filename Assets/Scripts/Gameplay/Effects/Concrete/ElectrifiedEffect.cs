@@ -101,20 +101,11 @@ namespace CavesOfOoo.Core
             var damage = new Damage(amount);
             damage.AddAttribute("Lightning");
 
-            // Source is null — the original electrifier (player who threw a
-            // tonic, ThunderHammer wielder) isn't threaded through to the
-            // Effect today. Killing-blow attribution falls back to "killed by
-            // the electrified status" rather than the player. Tracked as a
-            // 🔵 follow-up; mirrors BurningEffect's IgnitionSource pattern
-            // when we wire StatusTonicPart / OnHitEffectFactory to thread
-            // the original source.
+            // The status owns this hit. The original electrifier is not tracked,
+            // so a lethal tick can name the electricity without awarding a caster kill.
             Zone zone = context?.GetParameter<Zone>("Zone");
-            // damage is already a typed Damage with the "Lightning"
-            // attribute set above (line 65) — uses the typed overload of
-            // ApplyDamage which fires ApplyResistances. Pre-WSP7.4 this
-            // was already correct (just verified during the WSP7.4 audit).
             CombatSystem.ApplyDamageAndGetAmount(target, damage, source: null, zone,
-                announceDeath: MessageLog.IsObserved(target));
+                observedDeathCause: "lingering electricity");
         }
 
         public override void OnRemove(Entity target)

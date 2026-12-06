@@ -86,6 +86,26 @@ namespace CavesOfOoo.Core
             => liquid != null && (liquid.Conductivity >= ConductiveThreshold
                 || LiquidRegistry.Get(liquid.GroundReactionFamily)?.Conductivity >= ConductiveThreshold);
 
+        internal static string VisibleChargeMedium(Zone zone, int x, int y, string coating)
+        {
+            var cell = zone.GetCell(x, y);
+            if (!CellStatusReadout.IsDisclosedCell(zone, cell)) return null;
+            var layers = zone.TileState.Get(x, y)?.Coatings;
+            if (layers != null)
+                foreach (var layer in layers)
+                {
+                    if (layer.Turns <= 0 || MorrowfastSceneRuntime.RiverCoatingBelowDeck(cell, layer)) continue;
+                    if (coating == null ? ConductsCharge(LiquidRegistry.Get(layer.Id)) : layer.Id == coating)
+                        return TileStateCatalog.DisplayName(layer.Id);
+                }
+            if (coating == null)
+                foreach (var owner in cell.Occupants)
+                    if (owner.GetPart<RenderPart>()?.Visible == true
+                        && owner.GetPart<MaterialPart>()?.Conductivity >= ConductiveThreshold)
+                        return "conductive ground";
+            return null;
+        }
+
         /// <summary>True when fire can take hold here — flammable
         /// coating, or something flammable standing in the cell.</summary>
         public static bool IsFlammable(Zone zone, int x, int y)

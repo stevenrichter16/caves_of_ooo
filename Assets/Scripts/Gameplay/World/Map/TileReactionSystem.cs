@@ -384,8 +384,10 @@ namespace CavesOfOoo.Core
 
             // Consume inputs first, so an output of the same id is a
             // replacement rather than a no-op refresh.
-            string consumedCoating = r.ConsumeCoating && !string.IsNullOrEmpty(r.InputCoating)
+            bool electrical = r.ID == "electrify_water" || r.ID == "electrify_conductor";
+            string matchedCoating = (r.ConsumeCoating || electrical) && !string.IsNullOrEmpty(r.InputCoating)
                 ? FindInputCoating(state, x, y, r.InputCoating) : null;
+            string consumedCoating = r.ConsumeCoating ? matchedCoating : null;
             long consumedLiquid = 0;
             if (consumedCoating != null && state.RemoveCoating(x, y, consumedCoating)
                 && r.ConsumePhysicalLiquid)
@@ -415,10 +417,10 @@ namespace CavesOfOoo.Core
                 SpellFxCapture.RecordGround(zone, x, y, "residue", r.OutputResidue, r.OutputResidueTurns);
             if (!string.IsNullOrEmpty(r.OutputCloud))
                 SpellFxCapture.RecordGround(zone, x, y, "cloud", r.OutputCloud, r.OutputCloudTurns);
-            var discharge = observation != null && (r.ID == "electrify_water" || r.ID == "electrify_conductor")
-                ? observation.Discharge(x, y, string.IsNullOrEmpty(r.InputCoating)
-                    ? null : FindInputCoating(state, x, y, r.InputCoating)) : null;
-            int hit = ApplyToOccupants(zone, x, y, r, cause, discharge, observation != null);
+            var discharge = electrical ? observation?.Discharge(x, y, matchedCoating) : null;
+            bool ambientDischarge = electrical && cause == null;
+            int hit = ApplyToOccupants(zone, x, y, r, cause, discharge,
+                observation != null || ambientDischarge, ambientDischarge, matchedCoating);
 
             Diag.Record("tile", "ReactionFired", cause, null,
                 new
@@ -434,7 +436,7 @@ namespace CavesOfOoo.Core
         }
 
         private static int ApplyToOccupants(Zone zone, int x, int y, TileReaction r, Entity cause,
-            GroundSurgeObservation.DischargeWitness discharge, bool observedCast)
+            GroundSurgeObservation.DischargeWitness discharge, bool observed, bool ambientDischarge, string matchedCoating)
         {
             if (string.IsNullOrEmpty(r.OccupantEffect) && r.OccupantDamage <= 0) return 0;
 
@@ -442,6 +444,7 @@ namespace CavesOfOoo.Core
             if (cell == null) return 0;
 
             int hit = 0;
+            string deathCause = null;
             // Iterate a snapshot: damage can kill an occupant, and a
             // death removes it from cell.Objects mid-loop.
             var occupants = new List<Entity>(cell.Occupants.Count);
@@ -462,7 +465,7 @@ namespace CavesOfOoo.Core
                 // hit loop. Record the reacting body cell after eligibility and deduplication.
                 SpellFxCapture.TargetAt(zone, target, new Point(x, y));
 
-                bool visible = observedCast && target.GetPart<RenderPart>()?.Visible == true
+                bool visible = observed && target.GetPart<RenderPart>()?.Visible == true
                     && CellStatusReadout.IsDisclosedCell(zone, cell);
                 string visibleName = visible && discharge != null ? target.GetDisplayName() : null;
                 int damage = 0;
@@ -471,8 +474,14 @@ namespace CavesOfOoo.Core
                     var dmg = new Damage(r.OccupantDamage);
                     if (!string.IsNullOrEmpty(r.DamageAttribute))
                         dmg.AddAttribute(r.DamageAttribute);
+                    bool announce = !observed || visible || target.HasTag("Player");
+                    if (ambientDischarge && announce && deathCause == null)
+                    {
+                        string medium = TilePropagationSystem.VisibleChargeMedium(zone, x, y, matchedCoating);
+                        deathCause = medium == null ? "an electrical discharge" : "an electrical discharge through the " + medium;
+                    }
                     damage = CombatSystem.ApplyDamageAndGetAmount(target, dmg, cause, zone,
-                        announceDeath: !observedCast || visible || target.HasTag("Player"));
+                        announceDeath: announce, observedDeathCause: deathCause);
                 }
 
                 if (!string.IsNullOrEmpty(r.OccupantEffect)

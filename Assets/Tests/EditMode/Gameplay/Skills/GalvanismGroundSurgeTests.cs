@@ -257,7 +257,9 @@ namespace CavesOfOoo.Tests
                 start.SetParameter("Zone", zone);
                 Assert.IsFalse(rat.FireEventAndRelease(start), "the stun costs the next action");
                 Assert.Less(rat.GetStatValue("Hitpoints"), hpBefore, "the electrical damage tick also ran");
-                Assert.AreEqual(visible, string.Join(" ", MessageLog.GetRecent(40)).Contains("reed rat"));
+                string messages = string.Join(" ", MessageLog.GetRecent(40));
+                Assert.AreEqual(visible, messages.Contains("reed rat"));
+                StringAssert.DoesNotContain("killed by", messages);
                 if (visible) StringAssert.Contains("cannot act", LastMessage());
             }
 
@@ -270,15 +272,19 @@ namespace CavesOfOoo.Tests
                 zone.AddEntity(rat, 6, 5);
                 Cast();
                 Assert.IsTrue(CombatSystem.IsDeathHandled(rat));
-                Assert.AreEqual(visible, string.Join(" ", MessageLog.GetRecent(40)).Contains("reed rat"));
+                string messages = string.Join(" ", MessageLog.GetRecent(40));
+                Assert.AreEqual(visible, messages.Contains("reed rat"));
+                if (visible) StringAssert.Contains("reed rat is killed by caster!", messages);
+                StringAssert.DoesNotContain("lingering electricity", messages);
             }
 
-            [Test]
-            public void LethalNextActionTickDoesNotNameAnUnseenCreature()
+            [TestCase(false)]
+            [TestCase(true)]
+            public void LethalNextActionTickNamesTheElectricalCauseOnlyWhenObserved(bool visible)
             {
                 // The lone water cell discharges once per propagation round. Eleven
                 // hitpoints survive both five-point hits but not the next electrical tick.
-                zone.GetCell(6, 6).IsVisible = false;
+                zone.GetCell(6, 6).IsVisible = visible;
                 zone.TileState.WriteCoating(6, 6, "water", 5);
                 var rat = MakeBodied("reed rat", 11);
                 zone.AddEntity(rat, 6, 6);
@@ -290,7 +296,83 @@ namespace CavesOfOoo.Tests
                 start.SetParameter("Zone", zone);
                 rat.FireEventAndRelease(start);
                 Assert.IsTrue(CombatSystem.IsDeathHandled(rat));
-                StringAssert.DoesNotContain("reed rat", string.Join(" ", MessageLog.GetRecent(40)));
+                var messages = MessageLog.GetRecent(40);
+                Assert.AreEqual(visible ? 1 : 0, messages.FindAll(m => m.Contains("killed by")).Count);
+                if (visible) CollectionAssert.Contains(messages, "reed rat is killed by lingering electricity!");
+                else StringAssert.DoesNotContain("reed rat", string.Join(" ", messages));
+                Assert.IsNull(zone.GetEntityCell(rat));
+            }
+
+            [TestCase("water", true)]
+            [TestCase("brine", true)]
+            [TestCase(null, true)]
+            [TestCase("water", false)]
+            public void ActorlessTurnEndDischargeNamesItsOwnMediumWhenItKills(string coating, bool visible)
+            {
+                int damagePerDischarge = coating == null ? 4 : 5;
+                var rat = MakeBodied("reed rat", damagePerDischarge * 3);
+                zone.AddEntity(rat, 6, 6);
+                if (coating == null)
+                {
+                    var grate = new Entity { ID = "grate" };
+                    grate.AddPart(new RenderPart { DisplayName = "grate" });
+                    grate.AddPart(new MaterialPart { Conductivity = 100 });
+                    zone.AddEntity(grate, 6, 6);
+                }
+                else zone.TileState.WriteCoating(6, 6, coating, 6);
+
+                Cast();
+                Assert.AreEqual(damagePerDischarge, rat.GetStatValue("Hitpoints"));
+                zone.GetCell(6, 6).IsVisible = visible;
+                MessageLog.Clear();
+                // The creature has not begun an action. Remaining charge from the
+                // dry spell line floods the ground again at player turn end.
+                ZoneTileStateSystem.OnPlayerTurnEnd(zone);
+                Assert.IsTrue(CombatSystem.IsDeathHandled(rat));
+                var messages = MessageLog.GetRecent(40);
+                Assert.AreEqual(visible ? 1 : 0, messages.FindAll(m => m.Contains("killed by")).Count);
+                if (visible) CollectionAssert.Contains(messages,
+                    "reed rat is killed by an electrical discharge through the " + (coating ?? "conductive ground") + "!");
+                else StringAssert.DoesNotContain("reed rat", string.Join(" ", messages));
+                StringAssert.DoesNotContain("lingering electricity", string.Join(" ", messages));
+            }
+
+            [Test]
+            public void CastTimeTerrainKillRetainsItsNamedKiller()
+            {
+                var rat = MakeBodied("reed rat", 1);
+                zone.TileState.WriteCoating(6, 6, "brine", 6);
+                zone.AddEntity(rat, 6, 6);
+                Cast();
+                var messages = MessageLog.GetRecent(40);
+                CollectionAssert.Contains(messages, "reed rat is killed by caster!");
+                Assert.AreEqual(1, messages.FindAll(m => m.Contains("killed by")).Count);
+            }
+
+            [Test]
+            public void UnattributedLightningDamageKeepsItsOrdinaryDeathMessage()
+            {
+                var rat = MakeBodied("reed rat", 1);
+                zone.AddEntity(rat, 6, 6);
+                var damage = new Damage(2);
+                damage.AddAttribute("Lightning");
+                MessageLog.Clear();
+                CombatSystem.ApplyDamage(rat, damage, source: null, zone);
+                CollectionAssert.Contains(MessageLog.GetRecent(40), "reed rat is killed by something!");
+            }
+
+            [Test]
+            public void PlayerRecognizesTheirOwnLethalElectricalTick()
+            {
+                actor.GetPart<RenderPart>().DisplayName = "you";
+                actor.GetStat("Hitpoints").BaseValue = 1;
+                actor.ApplyEffect(new ElectrifiedEffect(), null, zone);
+                zone.GetCell(5, 5).IsVisible = false;
+                MessageLog.Clear();
+                var start = GameEvent.New("BeginTakeAction");
+                start.SetParameter("Zone", zone);
+                actor.FireEventAndRelease(start);
+                CollectionAssert.Contains(MessageLog.GetRecent(40), "You are killed by lingering electricity!");
             }
 
             [Test]
