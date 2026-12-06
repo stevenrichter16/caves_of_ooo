@@ -1,0 +1,235 @@
+2026-12-06T04:05:28+00:00 | Directed final-release decision with fresh independent reader Mica. The traveler has just sold one mat to a Sill smith and wants to see what he makes. Begin at the ordinary counter with the new shop summary visible. Let the reader decide what to do with the intervening time, spend money, leave, save or change purpose. No deadline, time band, destination or route supplied., source 2fb19098b59eda50e0d8ebb7e0bc9babf4a52f49. Native executable SHA-256 7827cc8fae852326e6935b331bea0d5d134a6951de4793b213fd4e9d5c5878d5.
+2026-12-06T04:05:28+00:00 | Continue independent fresh profile from DL-050/a-mat-across-town/bought-then-sold/a063e2811939474dbc35d354fae2057f, turn 2739, Overworld.10.10.0. Quick.sav.gz SHA-256 811bfa0b7d23a5054be25afb588f72ccf800e0f75c73b7e3df934e205057c78e; Quick.json SHA-256 c83e2196a9616615b661a19777f95366bd4cf0cea938ef71f032cd3d1c877941.
+2026-12-06T04:05:36+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T04:05:39+00:00 | Coordinator opens interaction on the adjacent smith, as prescribed for this directed counter-reading check. | Keys c down c
+2026-12-06T04:05:49+00:00 | Directed entry frame for the new reader, open ordinary Trade beside Dovrin. | Keys d | opening-counter.jpg
+
+2026-12-06T04:06:05+00:00
+Frame: view-001.png
+
+2026-12-06T04:06:15+00:00
+The trader lists my fire-moss and says the next lot is due around something I cannot read. A split-haft token is selected and costs more than my purse.
+I examine the token before buying anything. It sounds like it might explain how to see the work.
+Requested keys: f1
+Keys: f1
+Frame: view-002.png
+
+2026-12-06T04:06:19+00:00
+The split-haft token is an expensive axe trinket. There is no reason to buy it today.
+I leave the notes and trade screen to ask Dovrin when the next lot will be ready.
+Requested keys: esc esc
+Keys: esc esc
+Frame: view-003.png
+
+2026-12-06T04:06:23+00:00
+I am on the grass at [76,13] between two people, and there is a dropped dagger nearby.
+I look at the person one tile north so I know whom I am talking to.
+Requested keys: l up
+Keys: l up
+Frame: view-004.png
+
+2026-12-06T04:06:27+00:00
+Kesset the farmer is north of me.
+I check the person on my south side.
+Requested keys: down down
+Keys: down down
+Frame: view-005.png
+
+2026-12-06T04:06:31+00:00
+Dovrin is south and friendly.
+I interact south to find the smith's conversation or work schedule.
+Requested keys: esc c down
+Keys: esc c down
+Frame: view-006.png
+
+2026-12-06T04:06:35+00:00
+Dovrin offers chat, examine, or outfitting.
+I choose chat to see what he has to say about his current lot.
+Requested keys: c
+Keys: c
+Frame: view-007.png
+
+2026-12-06T04:06:39+00:00
+There is a question about exactly the material I sold.
+I ask what he makes with fire-moss to learn the timing and whether I want any.
+Requested keys: b
+Keys: b
+Frame: view-008.png
+
+2026-12-06T04:06:43+00:00
+I saw the first line about fire-moss and dry chaff, with the text still printing.
+I let him finish so I can hear what these materials turn into.
+Frame: view-009.png
+
+2026-12-06T04:06:48+00:00
+Dovrin has enough moss for the lot and wants me to return around Height tomorrow. I have 35 drams. I want to see the blade, and a dropped dagger may help pay for it.
+I leave and walk toward the dropped dagger to gather it before someone else does.
+Requested keys: esc right right kp3
+Keys: esc right right kp3
+Frame: view-010.png
+
+2026-12-06T04:06:52+00:00
+I am standing on the dead gremlin and dagger. The tile is takeable.
+I try g to get the dagger.
+Requested keys: g
+Keys: g
+Frame: view-011.png
+
+2026-12-06T04:06:56+00:00
+The pickup menu offers corpse or dagger.
+I take the dagger and leave the ten-pound corpse where it fell.
+Requested keys: b
+Keys: b
+Frame: view-012.png
+
+2026-12-06T04:07:00+00:00
+The dagger is in my hand. I have no need to buy an ordinary weapon now.
+I check the help for a way to rest until Dovrin has tomorrow's lot.
+Requested keys: esc f1
+Keys: esc f1
+Frame: view-013.png
+
+2026-12-06T04:07:04+00:00
+The help mentions 1/10/100 turns of waiting on a controller.
+I look for the corresponding keyboard control.
+Requested keys: right right
+Keys: right right
+Frame: view-014.png
+
+2026-12-06T04:07:09+00:00
+Period waits a single turn. I would like something faster.
+I read the next keyboard help page for multi-turn waiting.
+Requested keys: right
+Keys: right
+Frame: view-015.png
+
+2026-12-06T04:07:13+00:00
+The next page covers maps, skills, and saving.
+I look through the last pages for camp or wait keys.
+Requested keys: right
+Keys: right
+Frame: view-016.png
+
+2026-12-06T04:07:19+00:00
+There is no keyboard long-wait command on these pages. The farmer had an exclamation mark and I have a day free.
+I head back toward the farmer and ask if there is work I can do while the smith works.
+Requested keys: esc left left kp7 c up
+Keys: esc left left kp7 c up
+Frame: view-017.png
+
+2026-12-06T04:07:27+00:00
+I found grass where Kesset was. Villagers move.
+I leave the grass inspection and see where Kesset went.
+Requested keys: esc
+Keys: esc
+Frame: view-018.png
+
+2026-12-06T04:07:33+00:00
+The farmer has moved out of view. I can still see a fire southwest, and would rather sit there than chase someone.
+I walk to the east side of the fire to see if I can pass the night there.
+Requested keys: down down down down kp1 kp1 kp1 down c left
+Keys: down down down down kp1 kp1 kp1 down c left
+Frame: view-019.png
+
+2026-12-06T04:07:42+00:00
+The campfire offers rest until the next time of day.
+I choose that rest. I expect to reach the part of the day after Height.
+Requested keys: s
+Keys: s
+Frame: view-020.png
+
+2026-12-06T04:07:47+00:00
+It is Dusk and resting cost me no health. The fire does exactly what I need.
+I stay at the fire through the night and dawn, checking the time after three more rests with the same option.
+Requested keys: c left s c left s c left s
+Keys: c left s c left s c left s
+Frame: view-021.png
+
+2026-12-06T04:07:56+00:00
+Height has returned. Someone is in a stone building a short way west with a red-topped fixture, much like a forge.
+I look at that person from here to see if it is Dovrin.
+Requested keys: l kp7 kp7 kp7 kp7 left left left left left left left left left
+Keys: l kp7 kp7 kp7 kp7 left left left left left left left left left
+Frame: view-022.png
+
+2026-12-06T04:08:07+00:00
+The man by that fixture is Dovrin Mosswick, an armorer. Reedfall walked west the last time I saw him.
+I head back to the lane he took and look for his workshop or his gray figure.
+Requested keys: esc kp9 kp9 kp9 up up up up left left left left left left
+Keys: esc kp9 kp9 kp9 up up up up left left left left left left
+Frame: view-023.png
+
+2026-12-06T04:08:18+00:00
+Kesset seems to be in the building to the north with the quest marker. I see another marked person past the building to the west.
+I follow the lane west to see who works there.
+Requested keys: left left left left left left left left left left left left
+Keys: left left left left left left left left left left left left
+Frame: view-024.png
+
+2026-12-06T04:08:28+00:00
+The lane ended against a vine wall. I am at [61,14].
+I check my field notes in case they record where to find Dovrin or his workshop.
+Requested keys: q tab
+Keys: q tab
+Frame: view-025.png
+
+2026-12-06T04:08:35+00:00
+The field notes are blank aside from a tip to ask a scribe or innkeeper about destinations.
+I go around the north side of the vine wall and walk west toward the row of stone buildings.
+Requested keys: esc up up up up up up left left left left left left left left left left left left
+Keys: esc up up up up up up left left left left left left left left left left left left
+Frame: view-026.png
+
+2026-12-06T04:08:50+00:00
+I can see a gray figure in one of the stone buildings. It is Dusk already, and I am wondering if the blade will still be there.
+I look at the gray figure before committing to the walk.
+Requested keys: l kp7 kp7 kp7 kp7 kp7 left left left left left left left left left left left left
+Keys: l kp7 kp7 kp7 kp7 kp7 left left left left left left left left left left left left
+Frame: view-027.png
+
+2026-12-06T04:09:02+00:00
+It is Dovrin Reedfall at [32,5] in the west stone building. The gap in its southern wall is farther east than his position.
+I take the southern opening to reach his workroom.
+Requested keys: esc left left left left left left left left left kp7 kp7 kp7 kp7 left left left
+Keys: esc left left left left left left left left left kp7 kp7 kp7 kp7 left left left
+Frame: view-028.png
+
+2026-12-06T04:09:12+00:00
+I reached the workroom next to Dovrin and his rack.
+I ask about the fire-moss again to hear whether the blade is finished.
+Requested keys: c kp7 c b
+Keys: c kp7 c b
+Frame: view-029.png
+
+2026-12-06T04:09:17+00:00
+I am at his greeting. My first attempt just finished the typing.
+I ask the fire-moss question now.
+Requested keys: b
+Keys: b
+Frame: view-030.png
+
+2026-12-06T04:09:21+00:00
+He starts with the usual description of his quench.
+I wait to hear what happened to yesterday's lot.
+Frame: view-031.png
+
+2026-12-06T04:09:24+00:00
+Dovrin shows me a flame-quenched long sword that can set foes alight. I want to see what he wants for it before I part with my gear.
+I open Trade and look for the new sword's price.
+Requested keys: c
+Keys: c
+Frame: view-032.png
+
+2026-12-06T04:09:30+00:00
+The flame-quenched long sword costs 68 drams, the same as the plain long sword. I have 35. The dagger I equipped is missing from my side of the counter.
+I inspect the finished sword before deciding whether it is worth selling my supplies.
+Requested keys: down down down down down down down down down down f1
+Keys: down down down down down down down down down down f1
+Frame: view-033.png
+
+2026-12-06T04:09:40+00:00
+The sword has a 40% chance on a damaging hit to set a foe ablaze. I would want it after I earn another 33 drams. I already have a dagger and fire abilities, and would rather keep my tonics, food, and grimoire. I would return with loot to sell if I am in Sill again; I would not gather another mat just for two drams.
+I leave the counter and save by Dovrin's workshop. Seeing the sword was what I came for.
+Requested keys: esc esc f5
+Keys: esc esc f5
+Frame: view-034.png

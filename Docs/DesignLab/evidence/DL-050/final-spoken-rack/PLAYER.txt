@@ -1,0 +1,17 @@
+2026-12-06T04:05:30+00:00 | Directed final signed check on the same authentic T3889 before-due save. Follow the already tested native route, ask in person before touching the shop, inspect the actual result, cold Continue and ask again. Read the Sill source topic on this final edition too., source 2fb19098b59eda50e0d8ebb7e0bc9babf4a52f49. Native executable SHA-256 7827cc8fae852326e6935b331bea0d5d134a6951de4793b213fd4e9d5c5878d5.
+2026-12-06T04:05:30+00:00 | Continue independent fresh profile from DL-050/a-mat-across-town/waiting-for-the-lot/a063e2811939474dbc35d354fae2057f, turn 3889, Overworld.10.10.0. Quick.sav.gz SHA-256 2bd989d9edf53a80ce5c35e1423b5e990505eeaff02f2e531f597e5a6974849c; Quick.json SHA-256 513b1cedc6005f3e27369931acf7a4f48e26494c61d84b50a024abfed3ad89f7.
+2026-12-06T04:05:39+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T04:05:53+00:00 | Directed final release check. I will wait the same five turns in Sill before returning on foot to find out what Dovrin made. | Keys .*5 f5 | five-waits-at-dawn.jpg
+2026-12-06T04:06:00+00:00 | I will follow the earlier in-town route to the smithy and identify Dovrin at his workplace before trading. This directed walk uses the saved location. | Keys left*4 kp1 left*4 kp7*4 left*2 kp7 left*9 kp7 left*7 kp7*2 left*8 l kp7 | return-to-the-smithy.jpg
+2026-12-06T04:06:13+00:00 | I have the actual weaponsmith in front of me. Ask what he makes with fire-moss before looking at the shop. | Keys esc c kp7 c b b
+2026-12-06T04:06:18+00:00 | I will read the settled reply and the available questions. | spoken-before-trade.jpg
+2026-12-06T04:06:21+00:00 | Dovrin showed the flame-quenched blade. Ask the separate question about finding loose moss. | Keys a
+2026-12-06T04:06:24+00:00 | I will read the full directions for this settlement, then leave and save without opening Trade. | where-to-find-another-mat.jpg
+2026-12-06T04:06:31+00:00 | The alternative is apothecary stock or the Cinderhold forge yard east of the well, possibly already picked clean. I will save the completed conversation and inspect the same smith after Continue. | Keys b f5 | saved-after-the-answer.jpg
+2026-12-06T04:06:33+00:00 | Coordinator directed cold Continue at the player-saved breakpoint: turn 4369, Overworld.10.10.0, 40/40, SHA-256 566780ab6aa5789d58f503a05144b020393c99ea234ca46956d084a2343cfc8e.
+2026-12-06T04:06:39+00:00 | Coordinator chose ordinary Continue after terminating and relaunching the signed private player. | Keys c
+2026-12-06T04:06:45+00:00 | After a full quit and Continue, I will ask Dovrin about the same blade before looking at its shelf. | Keys c kp7 c b b
+2026-12-06T04:06:50+00:00 | Read the full post-Continue reply. A different lot or a request for more moss would be a surprise here. | spoken-after-continue.jpg
+2026-12-06T04:06:55+00:00 | He again shows the flame-quenched blade. Open Trade, confirm the price and inspect the actual item. | Keys c | rack-after-continue.jpg
+2026-12-06T04:06:56+00:00 | The rack holds a single flame-quenched long sword at 68 drams. I have 35. Inspect the edge. | Keys down*10 f1 | blade-after-continue.jpg
+2026-12-06T04:07:07+00:00 | The actual description says one blade and a 40 percent chance of Burning at intensity 2. Keep the 35 drams, close the rack, and save beside the smith. | Keys esc esc f5 | saved-after-continue.jpg
