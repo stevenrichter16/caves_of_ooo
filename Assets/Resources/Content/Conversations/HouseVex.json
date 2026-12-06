@@ -508,7 +508,7 @@
         },
         {
           "ID": "LyraQuestion",
-          "Text": "Her chalk pauses. 'My cousin, yes. If you want Grandfather's account, ask Theron himself. What did you want to ask me?'",
+          "Text": "Her chalk pauses. 'My cousin, yes. If you want my father's account, ask Theron himself. What did you want to ask me?'",
           "Choices": [
             {
               "Text": "Tell Nyla what Theron said about the mislabeled bottle.",
@@ -538,7 +538,7 @@
         },
         {
           "ID": "LyraTruth",
-          "Text": "You tell Nyla what Theron said: Lyra went into the distillery alone. One bottle was mislabeled. Nyla puts the chalk down with exaggerated care. 'Grandfather called it an accident. One word for a child trusting the name we wrote on a bottle.'",
+          "Text": "You tell Nyla what Theron said: Lyra went into the distillery alone. One bottle was mislabeled. Nyla puts the chalk down with exaggerated care. 'Father called it an accident. One word for a child trusting the name we wrote on a bottle.'",
           "Choices": [
             { "Text": "Someone buying a bottle has to be able to trust the name.", "Target": "LyraAfter" },
             { "Text": "I'll give you a moment.", "Target": "End" }

@@ -193,18 +193,19 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(oldHouseFact, HouseDramaRuntime.WitnessKnows("Vex", "nyla", "lyra_tragedy_details"));
             ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(Application.dataPath,
                 "Resources/Content/Conversations/HouseVex.json")));
-            var heirs = restored.ZoneManager.CachedZones.Values.SelectMany(zone => zone.GetReadOnlyEntitiesWithPart<HouseDramaPart>())
-                .Where(person => person.GetPart<HouseDramaPart>().NpcId == "nyla").ToList();
+            var heirs = (from zone in restored.ZoneManager.CachedZones.Values
+                         from person in zone.GetReadOnlyEntitiesWithPart<HouseDramaPart>()
+                         where person.GetPart<HouseDramaPart>().NpcId == "nyla"
+                         select (zone, person)).ToList();
             Assert.That(heirs.Count, Is.GreaterThanOrEqualTo(oldHouseFact ? 2 : 1));
 
-            foreach (var nyla in heirs)
+            foreach (var (zone, nyla) in heirs)
             {
-                var zone = nyla.SpatialZone;
                 var cell = zone.GetEntityCell(nyla);
                 var player = restored.Player;
                 var adjacent = Enumerable.Range(0, 8).Select(i => zone.GetCellInDirection(cell.X, cell.Y, i))
                     .First(candidate => candidate != null && !candidate.BlocksMovement(player));
-                Assert.True(player.SpatialZone.RemoveEntity(player));
+                Assert.True(restored.ZoneManager.ActiveZone.RemoveEntity(player));
                 Assert.True(zone.AddEntity(player, adjacent.X, adjacent.Y));
                 restored.ZoneManager.SetActiveZone(zone);
                 SettlementRuntime.ActiveZone = zone;
