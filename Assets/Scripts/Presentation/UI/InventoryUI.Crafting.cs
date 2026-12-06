@@ -65,6 +65,7 @@ namespace CavesOfOoo.Rendering
         // per redraw and PreviewBrew allocates (PERF-FOUNDATION §Pattern 1).
         private ForgePreview _forgePreview;
         private BrewPreview _brewPreview;
+        private string _brewVesselNote;
         private Entity _pickedBlade, _pickedHaft, _pickedBinding, _pickedQuench;
         private readonly List<Entity> _pickedReagents = new List<Entity>();
         private int _craftBatchMax;
@@ -86,6 +87,7 @@ namespace CavesOfOoo.Rendering
             _craftRows.Clear();
             _pickedBlade = _pickedHaft = _pickedBinding = _pickedQuench = null;
             _pickedReagents.Clear();
+            _brewVesselNote = null;
 
             if (_craftingMode == CraftingMode.Recipes)
             {
@@ -125,6 +127,9 @@ namespace CavesOfOoo.Rendering
                 AddCraftSection("Reagents", inv, item => item.HasPart<ReagentPart>());
 
                 _brewPreview = BrewingService.PreviewBrew(_pickedReagents);
+                if (_brewPreview.IsValid && BrewingService.NeedsVessel(_brewPreview.Form))
+                    _brewVesselNote = BrewingService.VesselCount(PlayerEntity) == 0
+                        ? BrewingService.MissingVesselHint(PlayerEntity) : "Uses one empty flask per dose.";
                 _craftBatchMax = _pickedReagents.Count > 0
                     ? BrewingService.GetMaxBatchCount(PlayerEntity, _pickedReagents, _brewPreview)
                     : 0;
@@ -480,7 +485,8 @@ namespace CavesOfOoo.Rendering
             var command = new BrewReagentsCommand(new List<Entity>(_pickedReagents), factory, count);
             var result = InventorySystem.ExecuteCommand(command, PlayerEntity, CurrentZone);
 
-            if (!result.Success) ShowActionFailure(result.ErrorMessage);
+            if (!result.Success) ShowActionFailure(result.ErrorMessage == BrewingService.MissingVessel
+                ? BrewingService.MissingVesselHint(PlayerEntity) : result.ErrorMessage);
             else if (command.SludgeCount == 0 && command.MishapCount == 0)
                 SetActionSuccess(CraftCompletion("Brewed", command.BrewCount, count, "item"));
             else
@@ -692,6 +698,8 @@ namespace CavesOfOoo.Rendering
             if (row < y + H - 2 && !string.IsNullOrEmpty(_brewPreview.Form))
                 DrawLabelled(ix, row + 1, "form", ix + 7,
                     _brewPreview.Form.ToLowerInvariant(), QudColorParser.White);
+            if (_brewVesselNote != null)
+                DrawWrapped(x, y + H + 1, CRAFT_RESULT_W, CRAFT_LIST_END_Y - y - H - 1, _brewVesselNote, QudColorParser.Gray);
         }
 
         private void RenderBatchHint(int x)

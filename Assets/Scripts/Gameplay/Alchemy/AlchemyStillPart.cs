@@ -59,7 +59,7 @@ namespace CavesOfOoo.Core
             if (picks.Count == 0) { rows.AddDisabled("Brew", "brew the mix", "no-picks", "Pick the reagents to brew from your pack first."); return; }
             var preview = BrewingService.PreviewBrew(picks);
             if (preview.IsValid && BrewingService.NeedsVessel(preview.Form) && BrewingService.VesselCount(actor) == 0)
-            { rows.AddDisabled("Brew", "brew the mix", "empty-flask-required", BrewingService.MissingVessel, 'b', 20); return; }
+            { rows.AddDisabled("Brew", "brew the mix", "empty-flask-required", BrewingService.MissingVesselHint(actor), 'b', 20); return; }
             int batch = BrewingService.GetMaxBatchCount(actor, picks, preview);
             rows.AddAction("Brew", "brew the mix", "BrewMix");
             rows.AddAction("BrewBatch", batch > 1 ? "brew a full batch (up to " + batch + ")" : "brew a full batch", "BrewMixBatch");
@@ -85,8 +85,8 @@ namespace CavesOfOoo.Core
                     var picks = CraftingMarkPart.CollectMarked(actor).Reagents;
                     var preview = BrewingService.PreviewBrew(picks);
                     int batch = BrewingService.GetMaxBatchCount(actor, picks, preview);
-                    if (preview.IsValid && BrewingService.NeedsVessel(preview.Form) && batch == 0)
-                        actions.AddDisabled("Brew", "brew the mix", "empty-flask-required", BrewingService.MissingVessel, 'b', 20);
+                    if (preview.IsValid && BrewingService.NeedsVessel(preview.Form) && BrewingService.VesselCount(actor) == 0)
+                        actions.AddDisabled("Brew", "brew the mix", "empty-flask-required", BrewingService.MissingVesselHint(actor), 'b', 20);
                     else
                     {
                         actions.AddActionWithHint("Brew", "brew the mix", "BrewMix",

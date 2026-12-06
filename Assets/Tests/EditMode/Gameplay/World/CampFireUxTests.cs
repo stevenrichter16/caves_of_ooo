@@ -83,6 +83,122 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("empty", flask.GetPart<LiquidVesselPart>().ToolMenuState());
         }
 
+        private InventoryAction[] FlaskRows(Entity station, Cell cell) =>
+            WorldMenuLayout.Target(station, cell, Actor).Where(row => row.Name == "FireTonicFlask").ToArray();
+
+        [Test]
+        public void AVisibleForgeCanFireOneCarriedClayIntoAnEmptyTonicFlaskFromItsOwnMenu()
+        {
+            var forge = Place("TinkersForge");
+            var cell = Zone.GetEntityCell(forge);
+            cell.Explored = cell.IsVisible = true;
+            Assert.IsEmpty(FlaskRows(forge, cell));
+            var clay = Carry("FireClay");
+            var row = FlaskRows(forge, cell).Single();
+            Assert.False(row.IsDisabled);
+            Assert.That(row.Display, Does.Contain("tonic flask").And.Contain("1 fire clay"));
+            Assert.That(row.Via ?? forge, Is.SameAs(forge));
+
+            Assert.True(Act(forge, row.Command));
+            var vessel = Pack.Objects.Single(item => item.BlueprintName == "TonicFlask").GetPart<LiquidVesselPart>();
+            Assert.That(vessel.Capacity, Is.EqualTo(4));
+            Assert.That(vessel.Volume, Is.Zero);
+            Assert.That(vessel.LiquidId, Is.Null.Or.Empty);
+            Assert.False(Pack.Contains(clay));
+            const string result = "You fire one measure of fire clay into an empty tonic flask.";
+            Assert.AreEqual(1, MessageLog.GetRecent(10).Count(message => message == result));
+            Assert.IsEmpty(FlaskRows(forge, cell));
+            Assert.False(Act(forge, row.Command));
+            Assert.AreEqual(1, Pack.Objects.Count(item => item.BlueprintName == "TonicFlask"));
+        }
+
+        [TestCase("SmithAnvil")]
+        [TestCase("Oven")]
+        public void OtherWorkshopObjectsCannotBorrowANeighboringForgesFlaskAction(string blueprint)
+        {
+            var forge = Place("TinkersForge");
+            var other = Place(blueprint, 10, 9);
+            var forgeCell = Zone.GetEntityCell(forge);
+            var otherCell = Zone.GetEntityCell(other);
+            forgeCell.Explored = forgeCell.IsVisible = otherCell.Explored = otherCell.IsVisible = true;
+            var clay = Carry("FireClay");
+            var row = FlaskRows(forge, forgeCell).Single();
+            Assert.IsEmpty(FlaskRows(other, otherCell));
+            Assert.False(Act(other, row.Command));
+            Assert.True(Pack.Contains(clay));
+            Assert.False(Pack.Objects.Any(item => item.BlueprintName == "TonicFlask"));
+        }
+
+        [TestCase("hidden")]
+        [TestCase("removed")]
+        [TestCase("faulted")]
+        [TestCase("removed-after-action")]
+        public void FiringAtTheSelectedForgeCannotFallBackToASecondForge(string change)
+        {
+            var selected = Place("TinkersForge");
+            var other = Place("TinkersForge", 10, 9);
+            var cell = Zone.GetEntityCell(selected);
+            var otherCell = Zone.GetEntityCell(other);
+            cell.Explored = cell.IsVisible = otherCell.Explored = otherCell.IsVisible = true;
+            var clay = Carry("FireClay");
+            var row = FlaskRows(selected, cell).Single();
+            switch (change)
+            {
+                case "hidden": cell.IsVisible = false; break;
+                case "removed": Assert.True(Zone.RemoveEntity(selected)); break;
+                case "faulted": selected.AddPart(new RepairablePart()); break;
+                case "removed-after-action": Actor.AddPart(new RemoveForgeAfterAction(Zone, selected)); break;
+            }
+            if (change == "hidden" || change == "faulted") Assert.IsEmpty(FlaskRows(selected, cell));
+            Assert.False(Act(selected, row.Command), change);
+            if (change == "removed-after-action") Assert.IsNull(Zone.GetEntityCell(selected));
+            Assert.True(Pack.Contains(clay));
+            Assert.AreEqual(1, clay.GetPart<StackerPart>().StackCount);
+            Assert.False(Pack.Objects.Any(item => item.BlueprintName == "TonicFlask"));
+            Assert.False(MessageLog.GetRecent(10).Any(line => line.Contains("into an empty tonic flask")));
+            Assert.False(FlaskRows(other, otherCell).Single().IsDisabled);
+        }
+
+        private sealed class RemoveForgeAfterAction : Part
+        {
+            private readonly Zone _zone;
+            private readonly Entity _forge;
+            internal RemoveForgeAfterAction(Zone zone, Entity forge) { _zone = zone; _forge = forge; }
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction") _zone.RemoveEntity(_forge);
+                return true;
+            }
+        }
+
+        [TestCase("no clay")]
+        [TestCase("one clay")]
+        [TestCase("empty flask")]
+        [TestCase("unsupported recipe")]
+        [TestCase("stale custody")]
+        public void MissingBrewVesselPointsToTheForgeOnlyWithUsableTonicFlaskClay(string supplies)
+        {
+            var brine = Carry("GlimmerBrine");
+            CraftingMarkPart.Toggle(brine);
+            if (supplies != "no clay")
+            {
+                var clay = Carry("FireClay");
+                if (supplies == "unsupported recipe") clay.GetPart<PreparationRecipePart>().RecipeIds = "make_clay_flask";
+                if (supplies == "stale custody") clay.GetPart<PhysicsPart>().InInventory = null;
+            }
+            if (supplies == "empty flask") Carry("TonicFlask");
+
+            var lines = BrewMenuReadout.Lines(Actor);
+            Assert.True(lines.Any(line => line.StartsWith("Makes: ")), "The brine must make a valid brew.");
+            if (supplies == "empty flask")
+                CollectionAssert.Contains(lines, "Uses one empty flask per dose.");
+            else
+                Assert.True(lines.Any(line => line.Contains("empty flask")), "The missing vessel must be named.");
+            Assert.AreEqual(supplies == "one clay",
+                lines.Any(line => line.Contains("At a working forge, one fire clay makes an empty tonic flask.")));
+            Assert.True(Pack.Contains(brine));
+        }
+
         // ── glow: a lit fire looks and lights lit ──
 
         [Test] public void RelightingLightsTheHearthAtOnceWithoutWaitingForATurn()

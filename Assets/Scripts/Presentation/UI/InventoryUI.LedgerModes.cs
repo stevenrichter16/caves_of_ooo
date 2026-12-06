@@ -188,8 +188,8 @@ namespace CavesOfOoo.Rendering
             // the latter normalizes shared crafting marks as part of Rebuild.
             string result = forge ? InventoryDecisionDetails.Forge(_forgePreview)
                 : InventoryDecisionDetails.Brew(_brewPreview);
-            if (!forge && _brewPreview.IsValid && BrewingService.NeedsVessel(_brewPreview.Form))
-                result += _craftBatchMax == 0 ? "\n\n" + BrewingService.MissingVessel : "\n\nUses one empty flask per dose.";
+            if (!forge && _brewVesselNote != null)
+                result += "\n\n" + _brewVesselNote;
             LSecondaryText(new Rect(748, 194, 488, 316), result, LInk, 18);
             string station = _atStation
                 ? (forge ? "At a forge." : "At a still.")

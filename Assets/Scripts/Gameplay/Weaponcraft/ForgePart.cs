@@ -21,9 +21,43 @@ namespace CavesOfOoo.Core
     /// count problems reject legibly here; everything else (gating,
     /// atomicity, stat math) lives in the commands and services.
     /// </summary>
-    public class ForgePart : Part, IStationCapability, IStationReadinessGuard, IDescribeState, IDescribeUse, IDescribeUseRows
+    public class ForgePart : Part, IStationCapability, IStationReadinessGuard, IDescribeState, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
     {
         public override string Name => "Forge";
+        private const string FireFlaskCommand = "ForgeTonicFlask|";
+        public bool OwnsInventoryReceipt(string command) => command?.StartsWith(FireFlaskCommand, System.StringComparison.Ordinal) == true;
+
+        private static string FlaskCommandAt(Cell cell) => FireFlaskCommand + cell.X + "," + cell.Y + "|";
+
+        private void AddFlaskAction(InventoryActionList actions, Entity actor)
+        {
+            var zone = actor.SpatialZone;
+            var cell = zone?.GetEntityCell(ParentEntity);
+            if (!ForgeWorkReceipt.Near(actor, ParentEntity, zone) || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)) return;
+            var clay = PreparationRecipeService.FindTonicFlaskClay(actor);
+            var recipe = PreparationRecipeService.TonicFlask;
+            if (clay == null || !StationAccess.Allowed(actor, ParentEntity, zone, ForgeWorkReceipt.Kind, "PrepareRecipe|" + recipe.Id, out _, out _)) return;
+            var row = actions.AddActionWithHint("FireTonicFlask", recipe.Text, FlaskCommandAt(cell) + PreparationActions.Escaped(clay),
+                "Makes one empty tonic flask for a brew.", 'f', 30, time: ActionTime.OneAction);
+            row.AtVisibleEntity(zone, ParentEntity);
+            row.WorldMenuInput = clay;
+        }
+
+        private bool FireTonicFlask(GameEvent e, string command)
+        {
+            var actor = e.GetParameter<Entity>("Actor");
+            var zone = PreparationActions.ZoneFor(e, actor);
+            var cell = zone?.GetEntityCell(ParentEntity);
+            var tx = e.GetParameter<InventoryTransaction>("InventoryTransaction");
+            if (tx == null || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)) return false;
+            string prefix = FlaskCommandAt(cell);
+            if (!command.StartsWith(prefix, System.StringComparison.Ordinal)) return false;
+            var clay = WorldResourceActions.ExactCarried(actor, command.Substring(prefix.Length));
+            if (!PreparationRecipeService.IsTonicFlaskClay(actor, clay)) return false;
+            tx.BeforeCommit(() => WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell));
+            return PreparationRecipeService.TryPrepare(actor, clay.GetPart<PreparationRecipePart>(), PreparationRecipeService.TonicFlask.Id,
+                zone, tx, ParentEntity);
+        }
 
         // ── station capability (Docs/MACHINE-STATIONS.md): found by capability, not by this concrete type ──
         static readonly string[] StationKinds = { "forge", "cold-work" };
@@ -169,6 +203,7 @@ namespace CavesOfOoo.Core
                     var actor = e.GetParameter<Entity>("Actor");
                     if (actor != null)
                     {
+                        AddFlaskAction(actions, actor);
                         // Sectioned picker (forge redesign, user spec): one
                         // section per part kind, each listing the carried
                         // items with pick-marks, and ONE Craft button at the
@@ -212,6 +247,12 @@ namespace CavesOfOoo.Core
             if (e.ID == "InventoryAction")
             {
                 string command = e.GetStringParameter("Command");
+                if (OwnsInventoryReceipt(command))
+                {
+                    if (!FireTonicFlask(e, command)) return true;
+                    e.Handled = true;
+                    return false;
+                }
                 if (command != "ForgeWeapon" && command != "ForgeWeaponBatch"
                     && command != "ReforgeWeapon" && command != "QuenchWeapon"
                     && command != "CraftKit")

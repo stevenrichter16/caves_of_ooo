@@ -75,6 +75,15 @@ namespace CavesOfOoo.Core
         internal const string WoodenChestRecipe = "make_wooden_chest";
         internal const string WoodenHoeRecipe = "make_wooden_hoe";
         private const string CampBoxBlueprint = "CampBox";
+        internal static readonly Recipe TonicFlask = new Recipe("make_tonic_flask", "FireClay", "TonicFlask", 1, false,
+            "fire a tonic flask · 1 fire clay", PackRecipeCategory.AlchemySupplies, forge: true);
+
+        internal static bool IsTonicFlaskClay(Entity actor, Entity item) =>
+            item?.GetPart<PreparationRecipePart>()?.Allows(TonicFlask) == true && PreparationActions.Carried(actor, item)
+            && actor.GetPart<InventoryPart>().CanConsumeOne(item);
+
+        internal static Entity FindTonicFlaskClay(Entity actor) =>
+            actor?.GetPart<InventoryPart>()?.Objects.Find(item => IsTonicFlaskClay(actor, item));
 
         internal sealed class Recipe
         {
@@ -91,7 +100,7 @@ namespace CavesOfOoo.Core
             new Recipe(FieldSatchelRecipe, "KnotflaxCord", "FieldSatchel", 2, false, "weave field satchel · 2 knotflax cord", PackRecipeCategory.Storage),
             new Recipe(WoodenChestRecipe, "SalvagedTimber", "BaseChest", 6, false, "make wooden chest · 6 timber", PackRecipeCategory.Storage),
             new Recipe(WoodenHoeRecipe, "SalvagedTimber", "WoodenHoe", 2, false, "make wooden hoe · 2 timber", PackRecipeCategory.ToolsAndGear),
-            new Recipe("make_tonic_flask", "FireClay", "TonicFlask", 1, false, "fire a tonic flask · 1 fire clay", PackRecipeCategory.AlchemySupplies, forge: true),
+            TonicFlask,
             new Recipe("make_clay_flask", "FireClay", "ClayFlask", 2, false, "fire a clay flask · 2 fire clay", PackRecipeCategory.AlchemySupplies, forge: true),
             new Recipe("braid_binding", "KnotflaxCord", "PlainCordBindingComponent", 1, false, "braid binding: 1 cord, no bonus", PackRecipeCategory.WeaponParts),
             new Recipe("shape_head", "Tepuibone", "TepuiboneHeadComponent", 1, false, "cudgel head: 1 tepuibone, 1d3/-1PV", PackRecipeCategory.WeaponParts),
@@ -99,13 +108,13 @@ namespace CavesOfOoo.Core
             new Recipe("concentrate_mendleaf", "MendleafSprig", "ConcentratedMendleaf", 2, true, "still: 2 mendleaf -> 1 vital:2", PackRecipeCategory.AlchemySupplies),
             new Recipe("detox_grove_red", "GroveRed", "CleansedGrovePulp", 1, true, "still: detox grove-red -> vital:2", PackRecipeCategory.AlchemySupplies),
         };
-        internal static bool TryPrepare(Entity actor, PreparationRecipePart part, string id, Zone zone, InventoryTransaction tx)
+        internal static bool TryPrepare(Entity actor, PreparationRecipePart part, string id, Zone zone, InventoryTransaction tx, Entity selectedForge = null)
         {
             Recipe recipe = null; foreach (var row in Recipes) if (row.Id == id) { recipe = row; break; }
             string command = "PrepareRecipe|" + id; var input = part.ParentEntity; var factory = SeedPart.Factory; string authored = part.RecipeIds;
             bool soundTimber = UsesSoundTimber(id);
             if (recipe == null || !part.Allows(recipe) || recipe.Still && !AlchemyStillPart.IsNearStill(actor, zone)
-                || recipe.Forge && !ForgePart.IsNearForge(actor, zone)
+                || recipe.Forge && !ForgeWorkReceipt.Begin(actor, zone, tx, command, selectedForge)
                 || soundTimber && !SoundTimberReady(input)
                 || recipe.Category == PackRecipeCategory.Storage && !StorageFits(actor, input, recipe))
                 return PreparationActions.Reject(actor, input, command, "recipe_or_station");
@@ -137,7 +146,8 @@ namespace CavesOfOoo.Core
                         && StorageFits(actor, input, recipe, product),
                     _ => product.HasPart<WeaponComponentPart>()
                 },
-                "You prepare " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(input) + ".");
+                recipe == TonicFlask ? "You fire one measure of fire clay into an empty " + MaterialProcessActions.Label(factory, recipe.Output) + "."
+                    : "You prepare " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(input) + ".");
         }
 
         internal static bool UsesSoundTimber(string id) => id is GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe or WoodenHoeRecipe;

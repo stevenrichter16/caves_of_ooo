@@ -17,7 +17,7 @@ namespace CavesOfOoo.Core
             var preview = BrewingService.PreviewBrew(picks);
             var lines = Format(picks, preview, preview.IsValid ? BrewingService.GetMaxBatchCount(actor, picks, preview) : 0);
             if (preview.IsValid && BrewingService.NeedsVessel(preview.Form))
-                lines.Add(BrewingService.VesselCount(actor) == 0 ? BrewingService.MissingVessel : "Uses one empty flask per dose.");
+                lines.Add(BrewingService.VesselCount(actor) == 0 ? BrewingService.MissingVesselHint(actor) : "Uses one empty flask per dose.");
             return lines;
         }
 

@@ -36,6 +36,9 @@ namespace CavesOfOoo.Core
         public const string HealingEffectName = "Healing";
         public const string MissingVessel = "Carry an empty flask to bottle this brew.";
 
+        internal static string MissingVesselHint(Entity actor) => PreparationRecipeService.FindTonicFlaskClay(actor) == null
+            ? MissingVessel : MissingVessel + " At a working forge, one fire clay makes an empty tonic flask.";
+
         internal static bool NeedsVessel(string form) => !string.Equals(form, "Food", StringComparison.OrdinalIgnoreCase);
 
         internal static bool EmptyVessel(Entity item) => item?.GetPart<LiquidVesselPart>() is { Capacity: > 0, Volume: 0 } vessel
