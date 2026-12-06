@@ -1,61 +1,73 @@
-# Walking into the contact cue — first actual use of the collision candidate
+# Walking into the contact cue — first actual use of the DL-064 collision candidate
 
-This is the first time the DL-064 collision-message candidate `26ac5bc93` was
-exercised by a shopper in play. At the reviewer's cutoff the candidate had passed
-135/135 focused native tests but had never been used: the
+This is the first time the collision-message candidate `26ac5bc93` was exercised by
+a shopper in play. At the reviewer's cutoff it had passed 135/135 focused native
+tests but had never been used: the
 [matched-corner attempt](../when-the-table-blocks/PLAYER.txt) recorded startup only.
-These runs close that gap.
+Two fresh, limited-knowledge shoppers close that gap.
 
-## What was verified
+## The cue fires in the built player
 
-**The cue fires in the built player.** A directed, source-informed check on the
-candidate build confirmed that stepping west into Orrit's outside worktable now
-prints the route alongside the ordinary block message:
-*"The Long Loop outside worktable blocks this square. Orrit's sign says to take the
-north lane west to the river, then follow the bank south."*
+A directed, source-informed check on the candidate build confirmed that stepping
+west into Orrit's outside worktable now prints the route alongside the ordinary
+block message: *"The Long Loop outside worktable blocks this square. Orrit's sign
+says to take the north lane west to the river, then follow the bank south."*
 [Proof frame](directed-cue-fires/the-collision-cue-in-play.jpg) ·
-[directed notes](directed-cue-fires/DIRECTED-NOTES.txt). This is a developer check,
-not a fresh-player result.
+[notes](directed-cue-fires/DIRECTED-NOTES.txt). Developer check, not a fresh-player
+result.
 
-**A fresh shopper read and followed it — and stayed safe.** An independent,
-limited-knowledge shopper was continued from the same T5830 corner Ashby used,
-given only the goal of buying body armor from Orrit, with no route, sign text or
-bearing supplied. On bumping the worktable they read the cue, followed it up the
-north lane, west to the river and south along the bank, and **never crossed the
-town boundary**. They ended the run at full HP with no combat. This is the
-improvement the cue was meant to deliver: on the named-sign build Wade took the
-same bump and improvised a southern detour that drew a snake and a bird on the
-boundary. [Journal](PLAYER.txt) · frames in [frames/](frames/).
+## Two fresh shoppers: safe, but short of the counter
 
-## What did not work yet
+Both shoppers were continued from the same T5830 corner Ashby used, given only the
+goal of buying body armor from Orrit, with no route, sign text or bearing supplied.
 
-Following the cue delivered the shopper to the **back of Orrit's stall** — boxed in
-by his worktable, loaded handcart and house wall — where the counter sits between
-them and Orrit, and interacting it only re-reads the sign. They never reached a
-position to converse, so they **did not open trade or see armor prices**. Their own
-account: they turned toward the counter too early and could not tell where to
-approach from.
+- **Candidate cue** (route without the endpoint): read the cue, followed the north
+  lane, river and bank, **stayed in town the whole way**, and ended at full HP with
+  no combat — but turned toward the counter too early and ended boxed at the **back**
+  of Orrit's stall ([32,19]), the counter between them and Orrit. No trade.
+  [Journal](PLAYER.txt) · [frames/](frames/).
+- **With the endpoint landmark added** ("...follow the bank south to the paired
+  coils"): also read and followed it, also **stayed in town** at full HP with no
+  combat — but ended boxed **inside a riverside house** ([30,19]), cut off from the
+  bank, with Orrit out of sight. No trade.
+  [Journal](with-endpoint-landmark/PLAYER.txt) · [frames/](with-endpoint-landmark/frames/).
 
-## Diagnosis
+The named-sign shoppers are the baseline: Ashby reached Orrit only by a boundary
+detour, and Wade took that same detour into a snake-and-bird fight. Both candidate
+shoppers avoided the boundary entirely.
 
-The collision cue drops the endpoint landmark the full sign carries. The full sign
-(Look / Examine) ends *"Follow this bank south **to the paired coils**,"* and
-residents place the paired coils beside Orrit's reachable side. Fennel, who read the
-**full** sign with that endpoint, followed the bank south to the coils and reached
-Orrit to price the armor
-([Fennel](../shopping-before-the-stairs/PLAYER.txt)). This shopper, with the
-endpoint-less cue, stopped short and approached the wrong side.
+## What this shows
 
-The named-sign installed build Ashby and Wade played is identified in
-[installed-build.json](../technical/named-sign-release/installed-build.json); the
-candidate native result is [release-26ac5bc93.xml.gz](../technical/release-26ac5bc93.xml.gz).
+**The cue reliably delivers the safety it was meant to.** On bumping the worktable a
+shopper is handed an in-town route instead of improvising the dangerous southern
+exit; 2 of 2 fresh shoppers stayed off the boundary and took no damage.
+
+**It does not, by itself, get a shopper to trade — and more text does not fix that.**
+The barrier is the *approach*, not the wording. Orrit is ringed by his own blocking
+gear — the worktable, a long loaded handcart, storage barrels, the oven — and is
+reachable to talk only from the **south**, while the sign routes customers down the
+river to the **coils/north** side. The signed route is executable (Fennel followed
+the full sign to the coils and reached Orrit:
+[shopping-before-the-stairs](../shopping-before-the-stairs/PLAYER.txt)), but it is a
+maze: only 1 of the 3 fresh sign-followers completed the trade. Adding the "paired
+coils" endpoint to the collision cue did not change the outcome, so per the
+reviewer's guidance it was **not** shipped — this is landmark/approach readability,
+not a text problem.
 
 ## Decision
 
-Keep the collision cue — it is read, followed, and keeps a shopper off the dangerous
-boundary — but give it the endpoint landmark so the customer knows where to turn in.
-This is landmark readability, not added bulk, and preserves the detour as a viable
-alternative. The revision and its re-verification are recorded separately.
+- **Keep the reviewed collision cue `26ac5bc93` as-is.** It is read, followed, and
+  keeps a bumped customer off the dangerous boundary, at no cost (the detour and the
+  full Look/Examine sign are preserved). Already on the lab branch; no code change.
+- **Do not add the endpoint text.** The with-endpoint experiment is preserved here as
+  a counterexample; it did not resolve the navigation failure.
+- **Next lead (recorded, not done here):** make Orrit reachable from the side the
+  sign actually leads customers to — e.g. let the counter be traded across from the
+  coils/north side where both shoppers ended up — rather than any new sign text.
 
-*Simulated play. One authored town, one start. Human enjoyment and broad balance
-remain out of scope.*
+The named-sign installed build Ashby and Wade played:
+[installed-build.json](../technical/named-sign-release/installed-build.json). The
+candidate native result: [release-26ac5bc93.xml.gz](../technical/release-26ac5bc93.xml.gz).
+
+*Simulated play. One authored town, one start, two fresh shoppers. Human enjoyment
+and broad balance remain out of scope.*

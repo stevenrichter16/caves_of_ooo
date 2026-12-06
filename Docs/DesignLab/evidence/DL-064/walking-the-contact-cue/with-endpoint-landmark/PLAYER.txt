@@ -1,0 +1,39 @@
+2026-12-06T20:52:50+00:00 | Fresh independent simulated shopper on the REVISED collision-cue build (adds paired-coils endpoint) from the T5830 east corner save. Given the retained interest in body armor from Orrit, ordinary ground view and controls. No sign, route, cue text or bearing supplied to the player. source revised-coils-uncommitted. Native executable SHA-256 7bdde036a2041f1dc52eec112afee35025a0ae6595070b278f477036cb4eef94.
+2026-12-06T20:52:50+00:00 | Continue independent fresh profile from DL-056/a-clerks-directions/before-rounding-the-shop/1ed8c1d7000a4a14bad759948c5dd678, turn 5830, Overworld.3.6.0. Quick.sav.gz SHA-256 f1273887ba584860155c19a70862672e7fd55ce6a680c643720d6afd6f34bdd6; Quick.json SHA-256 48efee022314a9040b19155b70f2119717fbefc30944830ab45e733bc7b329bb.
+2026-12-06T20:53:09+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c | view-001.jpg
+2026-12-06T20:54:03+00:00 | I want to find Orrit and myself on the map. I expect the look cursor to let me identify tiles. | Keys l | look-mode.jpg
+2026-12-06T20:54:10+00:00 | I want the look cursor to jump to Orrit. I expect Tab to select the nearest in-sight entity and show his coordinates. | Keys tab | tab-insight.jpg
+2026-12-06T20:54:19+00:00 | I want to leave the in-sight list. I expect Esc to return to the normal game view. | Keys esc | esc-menu.jpg
+2026-12-06T20:54:25+00:00 | I want to leave look mode entirely. I expect Esc to return me to normal movement. | Keys esc | esc-look.jpg
+2026-12-06T20:54:49+00:00 | I want to approach Orrit who is 3 tiles west. I expect to step one tile west and close the gap. | Keys left | west-01.jpg
+2026-12-06T20:55:17+00:00 | I want to get adjacent to Orrit at 32,21. I expect two steps west to bring me to 33,21, right beside him. | Keys left left | west-2.jpg
+2026-12-06T20:55:33+00:00 | I want to interact with Orrit/counter to my west. I expect a menu or trade option to open. | Keys c left | interact-west.jpg
+2026-12-06T20:55:47+00:00 | I want to close this menu without removing anything. I expect Esc to return to the map so I can route north then west. | Keys esc | esc-worktable.jpg
+2026-12-06T20:56:17+00:00 | I want to reach the north side of the rope shop to find the lane west. I expect to step north twice toward the open area. | Keys up up | north-2.jpg
+2026-12-06T20:56:43+00:00 | I want to find an open direction out of this spot. I expect east may be open, moving me to 36,21. | Keys right | east-1.jpg
+2026-12-06T20:57:12+00:00 | I want to go up the east side of the shop toward its north side. I expect to move north toward 36,20 if open. | Keys up | north-probe.jpg
+2026-12-06T20:57:24+00:00 | I want to reach the north side of the rope shop. I expect to climb north a few tiles toward the open northern area. | Keys up up up | north-3.jpg
+2026-12-06T20:57:48+00:00 | I want to start the north lane heading west to the river. I expect west to be open now at row 19, moving me to 35,19. | Keys left | west-probe.jpg
+2026-12-06T20:57:57+00:00 | I want to follow the north lane west to the river. I expect to move west ~3 tiles toward 32,19 and nearer the water. | Keys left left left | west-lane.jpg
+2026-12-06T20:58:13+00:00 | I want to find the open north lane. I expect north from 35,19 may be open, moving me to 35,18. | Keys up | north-again.jpg
+2026-12-06T20:58:41+00:00 | I want to get around the east end of the handcart and up to the north lane. I expect to move east 2 then north 2, ending near 37,17. | Keys right right up up | around-cart.jpg
+2026-12-06T20:58:51+00:00 | I want to follow the north lane west to the river. I expect to move west ~3 tiles along row 17 toward 34,17. | Keys left left left | lane-west-1.jpg
+2026-12-06T20:59:06+00:00 | I want to clear the north end of the long handcart. I expect to move north ~3 tiles to about 37,14, then west should open. | Keys up up up | north-clear.jpg
+2026-12-06T20:59:18+00:00 | I want to reach the river to the west. I expect to move west several tiles along row 15 toward the water bank. | Keys left left left left | lane-west-2.jpg
+2026-12-06T20:59:33+00:00 | I want to reach the river bank to the west. I expect to move west 2 tiles toward 32,15 at the water's edge. | Keys left left | to-bank.jpg
+2026-12-06T20:59:50+00:00 | I want to recheck Orrit's direction from my new spot. I expect the in-sight list to show his relative bearing. | Keys l tab | recheck-orrit.jpg
+2026-12-06T21:00:10+00:00 | I want to leave the list and look at the map to find the river and a way west/south. I expect to return to the game view. | Keys esc esc | esc-list2.jpg
+2026-12-06T21:00:34+00:00 | I want to head down the river bank toward Orrit to the SW. I expect a southwest step toward 33,16. | Keys kp1 | sw-bank.jpg
+2026-12-06T21:00:55+00:00 | I want to follow the bank south toward the paired coils / Orrit. I expect to step south ~2 tiles toward 33,18. | Keys down down | south-bank.jpg
+2026-12-06T21:01:08+00:00 | I want to continue south toward the paired coils. I expect to step to 33,19 and see what's ahead. | Keys down | south-1.jpg
+2026-12-06T21:01:19+00:00 | I want to interact with whatever is directly south (paired coils or gate). I expect a menu to open with options. | Keys c down | interact-south.jpg
+2026-12-06T21:01:31+00:00 | I want to close this barrel menu and go around it via the west bank. I expect Esc then a west step toward 32,18. | Keys esc left | esc-barrel.jpg
+2026-12-06T21:01:46+00:00 | I want to reach Orrit's counter 3 tiles south. I expect to step south toward 32,19 along the bank. | Keys down | south-2.jpg
+2026-12-06T21:01:56+00:00 | I want to reach Orrit at 32,21. I expect to step south toward 32,20, getting adjacent to his counter. | Keys down | south-3.jpg
+2026-12-06T21:02:16+00:00 | I want Orrit's exact bearing from 32,19. I expect the in-sight list to show him close now. | Keys l tab | find-orrit-2.jpg
+2026-12-06T21:02:33+00:00 | I want to get onto the water's edge west of this room and follow it south. I expect Esc then a west step toward 31,19. | Keys esc esc left | to-waters-edge.jpg
+2026-12-06T21:02:47+00:00 | I want to exit the room south toward the paired coils. I expect to step south toward 31,20. | Keys down | south-4.jpg
+2026-12-06T21:03:19+00:00 | I want to interact with the paired coils/counter south of 32,19. I expect to step east to 32,19 then open a trade menu to the south. | Keys right c down | coils-interact.jpg
+2026-12-06T21:03:45+00:00 | I want to close this and look around to relocate the river bank and Orrit. I expect to return to the map. | Keys esc | esc-wall.jpg
+2026-12-06T21:04:16+00:00 | I want to exit the house toward the west water bank. I expect to move west toward 30,19 and reach open bank. | Keys left left | west-exit.jpg
+2026-12-06T21:04:34+00:00 | I want to exit south onto the bank from the house's west side. I expect to move south toward 30,20 onto open bank. | Keys down | south-west-exit.jpg

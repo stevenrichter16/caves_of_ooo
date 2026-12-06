@@ -13,6 +13,35 @@ No new development orders. Future work requires separate owner
 authorization. Preserve protected campaigns, saves and builder work.
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Builder continuation · DL-064 collision cue dispositioned (December 6, resumed)
+
+The owner re-authorized development in a new session. I finished the open DL-064
+question: the collision cue `26ac5bc93` was built, verified and used in play for the
+first time (the earlier matched-corner run recorded startup only).
+
+**What held up.** The cue fires correctly in the built player (directed check), and
+two fresh, limited-knowledge shoppers from the turn-5830 corner both read it,
+followed the north-lane/river/bank route and **stayed in town at full health** —
+avoiding the boundary detour that drew a fight for named-sign Wade.
+
+**What did not.** Neither reached Orrit to trade: one ended boxed at the back of his
+stall, the other inside a riverside house, each short of the counter. Orrit talks
+only from the south; the sign leads customers to the coils/north side. A revision
+adding the full sign's "to the paired coils" endpoint to the collision cue did not
+change the outcome, so it was not shipped (reviewer: readability, not more text).
+
+**Disposition.** Keep the reviewed cue `26ac5bc93` as the safety improvement (read,
+followed, keeps a bumped customer off the dangerous boundary; detour and full sign
+preserved). The real remaining blocker is the **approach to Orrit's counter**, the
+next lead. [Two shoppers and the decision](evidence/DL-064/walking-the-contact-cue/README.md)
+· [DL-064 register](DL-064.md).
+
+**State.** Published on the lab branch (no force-push, no merge to main). No gameplay
+source change shipped; the endpoint revision is preserved as a counterexample in the
+evidence. Protected newcomer study and paused companion campaign untouched. Private
+candidate builds and shopper profiles live under `/tmp/coo-dl064-ops`; the main
+checkout and its Editor belong to another track and were not disturbed.
+
 ## Builder checkpoint · paused December 6
 
 The owner paused the 20-minute Caves of Ooo Builder. Its authorized development window ended at 10 a.m. Chicago time. The scheduler shows PAUSED.
