@@ -75,6 +75,7 @@ namespace CavesOfOoo.Core
         internal const string WoodenChestRecipe = "make_wooden_chest";
         internal const string WoodenHoeRecipe = "make_wooden_hoe";
         private const string CampBoxBlueprint = "CampBox";
+        internal const string TonicFlaskFiringHint = "At a working forge, one fire clay makes an empty tonic flask.";
         internal static readonly Recipe TonicFlask = new Recipe("make_tonic_flask", "FireClay", "TonicFlask", 1, false,
             "fire a tonic flask · 1 fire clay", PackRecipeCategory.AlchemySupplies, forge: true);
 

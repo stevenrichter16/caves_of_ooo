@@ -106,6 +106,36 @@ namespace CavesOfOoo.Tests
             Assert.That(Pack.Contains(item), Is.True);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void FireClayInfoOffersTheOneMeasureFlaskOnlyWhenTheSelectedClaySupportsIt(bool canFireTonicFlask)
+        {
+            var clay = Select("FireClay", false);
+            if (!canFireTonicFlask)
+            {
+                clay.GetPart<PreparationRecipePart>().RecipeIds = "make_clay_flask";
+                clay.GetPart<StackerPart>().MaxStack = 1;
+                var otherClay = factory.CreateEntity("FireClay");
+                Assert.True(Pack.AddObject(otherClay));
+                Assert.True(Pack.Contains(otherClay));
+            }
+
+            Call(input, "OpenInventoryDetailsReader");
+            AssertDocument(clay, null);
+            var document = input.AnnouncementUI.Document;
+            var overview = document.Sections.Single(section => section.Heading == "Field uses");
+            Assert.False(overview.DetailsOnly);
+            if (canFireTonicFlask)
+                StringAssert.StartsWith("At a working forge, one fire clay makes an empty tonic flask.", overview.Text);
+            else
+                StringAssert.DoesNotContain("tonic flask", overview.Text);
+            StringAssert.Contains("without adding wetness", overview.Text);
+            StringAssert.Contains("well linings or batch pans", overview.Text);
+            StringAssert.Contains("settlement oven", overview.Text);
+            var notes = document.Sections.Single(section => section.Heading == "Field use notes");
+            StringAssert.Contains("Exposed fire-clay seams provide finite supplies.", notes.Text);
+        }
+
         [TestCase("OvenBuildersGuide", "oven builder's guide")]
         [TestCase("WellMaintenanceManual", "well maintenance manual")]
         public void MaterialOverviewReadsGuideAvailabilityAtTheTimeOfInspection(string guideBlueprint, string guideName)

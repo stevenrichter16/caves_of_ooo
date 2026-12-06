@@ -37,7 +37,7 @@ namespace CavesOfOoo.Core
         public const string MissingVessel = "Carry an empty flask to bottle this brew.";
 
         internal static string MissingVesselHint(Entity actor) => PreparationRecipeService.FindTonicFlaskClay(actor) == null
-            ? MissingVessel : MissingVessel + " At a working forge, one fire clay makes an empty tonic flask.";
+            ? MissingVessel : MissingVessel + " " + PreparationRecipeService.TonicFlaskFiringHint;
 
         internal static bool NeedsVessel(string form) => !string.Equals(form, "Food", StringComparison.OrdinalIgnoreCase);
 

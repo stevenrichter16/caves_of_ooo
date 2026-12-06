@@ -130,8 +130,10 @@ namespace CavesOfOoo.Core
                     +" After diagnosis, one fire clay makes a quiet clapper; the bare, loud setting costs no material.";
             if (item.BlueprintName == SettlementRepairDefinitions.FireClayBlueprint)
             {
-                overview = "Smother flames on yourself or an adjacent creature or object. One measure puts out the flames without adding wetness.\n"
-                    + "Use fire clay to patch well linings or batch pans. A settlement oven takes one measure and its guide. " + guideStatus;
+                overview = "Smother flames on yourself or an adjacent creature or object with one measure, without adding wetness.\n"
+                    + "Patch well linings or batch pans. A settlement oven takes one measure and its guide. " + guideStatus;
+                if (PreparationRecipeService.IsTonicFlaskClay(actor, item))
+                    overview = PreparationRecipeService.TonicFlaskFiringHint + "\n" + overview;
                 text += "\n\nStructural repair: two measures seal a split clay-lined catch well. Stand beside it and choose Repair; this repair needs no guide. Exposed fire-clay seams provide finite supplies."
                     + "\n\nEmergency use: smother flames on yourself or an adjacent burning creature or object with one measure. This adds no wetness, useful around electrical threats. Existing wetness and other ailments remain. It provides no lasting fire protection; leave the source of heat.";
             }
