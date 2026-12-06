@@ -1,0 +1,5 @@
+First native build attempt f91932fa4d418c7cf6bc92dcf1b77996560443f6. The managed harness compiled tests into the gameplay assembly. Unity compiles the test assembly separately. Both native compile paths returned these three test-only errors. No signed player or play evidence was made on this commit.
+
+Assets/Tests/EditMode/Gameplay/World/SillProvisionerDutyTests.cs(102,26): error CS0122: 'SillProvisionerDuty' is inaccessible due to its protection level
+Assets/Tests/EditMode/Gameplay/World/SillProvisionerDutyTests.cs(108,31): error CS1061: 'Entity' does not contain a definition for 'SpatialZone' and no accessible extension method 'SpatialZone' accepting a first argument of type 'Entity' could be found (are you missing a using directive or an assembly reference?)
+Assets/Tests/EditMode/Gameplay/World/SillProvisionerDutyTests.cs(126,26): error CS0122: 'SillProvisionerDuty' is inaccessible due to its protection level

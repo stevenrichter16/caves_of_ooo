@@ -10,6 +10,7 @@ namespace CavesOfOoo.Tests
         Entity keeper, stall, bed;
         BrainPart brain;
         Cell home;
+        Zone partyOrigin;
 
         sealed class AlwaysOfferFurniture : Random
         {
@@ -18,12 +19,14 @@ namespace CavesOfOoo.Tests
 
         [SetUp] public void OpenTheLarder()
         {
+            partyOrigin = Zone;
             var world = OverworldZoneManager.CreateDetached(Factory, 84, true);
             world.SetActiveZone("Overworld.10.10.0");
             Zone = world.ActiveZone;
             keeper = Zone.GetReadOnlyEntitiesWithPart<TraderPart>().Single(e => e.BlueprintName == "Provisioner");
             home = Zone.GetEntityCell(keeper);
             stall = Zone.GetCell(home.X - 2, home.Y).Objects.Single(e => e.BlueprintName == "MarketStall");
+            Zone.GetEntityCell(stall).Explored = Zone.GetEntityCell(stall).IsVisible = true;
             foreach (var entity in Zone.GetAllEntities().Where(e => e != keeper &&
                 (e.HasPart<BrainPart>() || e.HasPart<BedPart>() || e.HasPart<ChairPart>())).ToArray())
                 Zone.RemoveEntity(entity);
@@ -83,6 +86,7 @@ namespace CavesOfOoo.Tests
 
         [TestCase("gone")] [TestCase("moved")] [TestCase("duplicate stall")]
         [TestCase("duplicate keeper")] [TestCase("other service")] [TestCase("no saved post")]
+        [TestCase("carried")] [TestCase("dead keeper")] [TestCase("different settlement")]
         public void InvalidWorkplaceCannotRouseTheKeeper(string change)
         {
             SetTick(6440);
@@ -95,17 +99,20 @@ namespace CavesOfOoo.Tests
                 case "duplicate keeper": Place("Provisioner", 39, 7); break;
                 case "other service": keeper.GetPart<TraderPart>().StockTable = "FarmerStock"; break;
                 case "no saved post": brain.Stay(41, 7); break;
+                case "carried": stall.GetPart<PhysicsPart>().InInventory = Actor; break;
+                case "dead keeper": keeper.GetStat("Hitpoints").BaseValue = 0; break;
+                case "different settlement": keeper.Properties["SettlementId"] = "Overworld.2.3.0"; break;
             }
             for (int i = 0; i < 3; i++) Turn();
             Assert.AreSame(bed, keeper.GetEffect<SittingEffect>()?.Furniture);
             Assert.True(bed.GetPart<BedPart>().Occupied);
-            Assert.False(SillProvisionerDuty.IsCounter(stall, Zone));
+            StringAssert.DoesNotContain("from Dawn through Height", stall.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, Zone.GetEntityCell(stall)));
         }
 
         [TestCase(false)] [TestCase(true)]
         public void ARecruitedKeeperRetainsTheirStayOrderAcrossSeparation(bool separated)
         {
-            Assert.True(Actor.SpatialZone.RemoveEntity(Actor));
+            Assert.True(partyOrigin.RemoveEntity(Actor));
             Assert.True(Zone.AddEntity(Actor, 41, 8));
             Actor.GetPart<BrainPart>().CurrentZone = Zone;
             var order = new RecruitedEffect(Actor) { StayHere = true };
@@ -123,7 +130,7 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(order, keeper.GetEffect<RecruitedEffect>());
             Assert.True(order.StayHere);
             Assert.AreSame(bed, keeper.GetEffect<SittingEffect>()?.Furniture);
-            Assert.False(SillProvisionerDuty.IsCounter(stall, Zone));
+            StringAssert.DoesNotContain("from Dawn through Height", stall.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, Zone.GetEntityCell(stall)));
         }
 
         sealed class InterruptingDuty : Part
@@ -150,6 +157,57 @@ namespace CavesOfOoo.Tests
             Turn();
             Assert.AreEqual(1, otherDuty.Opportunities);
             Assert.AreSame(midwalk, Zone.GetEntityCell(keeper));
+        }
+
+        [Test] public void ASideStepForPassageStillHoldsUntilTheRequesterGetsThrough()
+        {
+            Assert.True(partyOrigin.RemoveEntity(Actor));
+            Assert.True(Zone.AddEntity(Actor, 41, 8));
+            var courtesy = keeper.GetPart<CivilianCourtesyPart>();
+            if (courtesy == null) keeper.AddPart(courtesy = new CivilianCourtesyPart());
+            courtesy.PassageRequester = Actor;
+            Actor.Properties["CivilianCourtesy.Resident"] = keeper.ID;
+            Actor.IntProperties["CivilianCourtesy.InputActions"] = 2;
+            SetTick(6440);
+            Turn();
+            Assert.AreSame(bed, keeper.GetEffect<SittingEffect>()?.Furniture);
+            Clock.RestoreSavedState(6440, true, Actor, new System.Collections.Generic.List<TurnManager.SavedTurnEntry>
+            { new TurnManager.SavedTurnEntry { Entity = Actor, Energy = TurnManager.ActionThreshold } });
+            Clock.EndTurn(Actor, Zone);
+            Turn();
+            Assert.AreSame(bed, keeper.GetEffect<SittingEffect>()?.Furniture);
+            Clock.RestoreSavedState(6440, true, Actor, new System.Collections.Generic.List<TurnManager.SavedTurnEntry>
+            { new TurnManager.SavedTurnEntry { Entity = Actor, Energy = TurnManager.ActionThreshold } });
+            Clock.EndTurn(Actor, Zone);
+            Turn();
+            Assert.False(keeper.HasEffect<SittingEffect>());
+        }
+
+        [Test] public void AThreatDuringTheWalkOwnsTheNextTurn()
+        {
+            SetTick(6440);
+            Turn();
+            Turn();
+            var at = Zone.GetEntityCell(keeper);
+            Assert.AreNotSame(home, at);
+            Assert.False(keeper.HasEffect<SittingEffect>());
+            var threat = Place("Villager", at.X, at.Y + 1);
+            brain.SetPersonallyHostile(threat, false);
+            brain.InvalidateHostileCache();
+            Turn();
+            Assert.AreSame(threat, brain.Target);
+            Assert.That(brain.GetGoalsSnapshot().Any(g => g is KillGoal || g is FleeGoal), Is.True);
+        }
+
+        [Test] public void AfterHoursTheKeeperAtTheCounterMayTakeAnOrdinaryBedOfferAgain()
+        {
+            SetTick(6440);
+            for (int i = 0; i < 40 && Zone.GetEntityCell(keeper) != home; i++) Turn();
+            Assert.AreSame(home, Zone.GetEntityCell(keeper));
+            SetTick(6600);
+            Turn();
+            Assert.True(bed.GetPart<BedPart>().Occupied);
+            Assert.True(brain.GetGoalsSnapshot().Any(goal => goal is DelegateGoal));
         }
 
         [Test] public void AnOccupiedPostWaitsForARealOpening()
