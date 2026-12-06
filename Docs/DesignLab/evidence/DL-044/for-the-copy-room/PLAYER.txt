@@ -1,0 +1,314 @@
+2026-12-06T01:09:32+00:00 | Fresh simulated traveler on final signed build, with 50 drams at a Quillhold desk after the reading. Decide whether to help the copyists with fuel; choose independently where to look, what to spend, whether to leave and when to stop. No route, source, stock or payment instructions; seed 84, edition 3., source b113a2336803c658573dc3c74d05ba1e112001a5. Native executable SHA-256 699e09c9d6a4c8b7e7ea2ffafe08005c625ae4a7ec4379888b49e48440f10580.
+2026-12-06T01:09:32+00:00 | Continue independent fresh profile from DL-043/report-in-the-square/west-desk/d712f418808244cf9d9006e7986fa4b7, turn 4970, Overworld.14.9.0. Quick.sav.gz SHA-256 6b362b709c7feadd9f578d82d0effbc671abcc8590b6d1af73f4767cc7f4b98d; Quick.json SHA-256 363cad54cbafe3961620c4df5f16271852f570ea29713b5ab2584bd9975ea43e.
+2026-12-06T01:09:39+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T01:11:05+00:00
+Frame: view-001.png
+
+2026-12-06T01:11:14+00:00
+I will check what I carry before I promise to light the lamp.
+My pack will show whether I have fuel or something to trade.
+Requested keys: i
+Keys: i
+Frame: view-002.png
+
+2026-12-06T01:11:17+00:00
+I will look in the pack itself.
+I can identify a flask, torch, or spare saleable item.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T01:11:23+00:00
+I will ask the person next to the desk where the copyists get their lamp oil. I have 50 drams for the trip.
+Talking at the desk might give a name or a place.
+Requested keys: esc e kp7
+Keys: esc e kp7
+Frame: view-004.png
+
+2026-12-06T01:11:27+00:00
+I want to speak with the figure northwest of me. I'll try the interaction control.
+I should get a direction prompt or a conversation.
+Requested keys: space kp7
+Keys: space kp7
+Frame: view-005.png
+
+2026-12-06T01:11:31+00:00
+I will open the pause screen to find the conversation and map keys.
+A controls menu will tell me how to ask a local.
+Requested keys: esc
+Keys: esc
+Frame: view-006.png
+
+2026-12-06T01:11:34+00:00
+I will read the controls for dealing with a villager.
+The controls should identify talk and look.
+Requested keys: down down enter
+Keys: down down enter
+Frame: view-007.png
+
+2026-12-06T01:11:39+00:00
+I'll turn to the keyboard portion of the field notes.
+The keyboard interaction and inspection keys should be listed.
+Requested keys: right right right
+Keys: right right right
+Frame: view-008.png
+
+2026-12-06T01:11:43+00:00
+I'll check the previous page for local keys.
+Local actions should precede the world-map commands.
+Requested keys: left
+Keys: left
+Frame: view-009.png
+
+2026-12-06T01:11:47+00:00
+Now I'll talk to the person just up and left of the desk.
+They may know where the oil is sold.
+Requested keys: esc esc c kp7
+Keys: esc esc c kp7
+Frame: view-010.png
+
+2026-12-06T01:11:52+00:00
+A tinker might stock lamp oil. I'll select Vessil specifically.
+The pile should let me speak or trade.
+Requested keys: a
+Keys: a
+Frame: view-011.png
+
+2026-12-06T01:11:56+00:00
+I'll choose Vessil from the list.
+The tinker should have their own actions.
+Requested keys: a
+Keys: a
+Frame: view-012.png
+
+2026-12-06T01:11:59+00:00
+I'll ask Vessil about supplies.
+A trade or local information option should appear.
+Requested keys: c
+Keys: c
+Frame: view-013.png
+
+2026-12-06T01:12:03+00:00
+I'll see what Vessil has for sale. I'd spend a few drams for enough lamp oil to light the desk.
+The trade list might include something flammable.
+Requested keys: f
+Keys: f
+Frame: view-014.png
+
+2026-12-06T01:12:08+00:00
+Vessil has tool parts. I'll check my account of the reading before I go asking everyone in town.
+The quest entry might say where the desk last got its oil.
+Requested keys: esc esc q
+Keys: esc esc q
+Frame: view-015.png
+
+2026-12-06T01:12:12+00:00
+I'll close pause and open my quest log.
+I may find a lead in the account of the completed job.
+Requested keys: esc q
+Keys: esc q
+Frame: view-016.png
+
+2026-12-06T01:12:16+00:00
+I'll read the field notes next to the closed job.
+They may preserve something I learned about the desk or nearby merchants.
+Requested keys: tab
+Keys: tab
+Frame: view-017.png
+
+2026-12-06T01:12:21+00:00
+I'll ask the other person at the desk before I set out for the trade-post.
+The copyist may know a closer supplier.
+Requested keys: esc up c kp7
+Keys: esc up c kp7
+Frame: view-018.png
+
+2026-12-06T01:12:26+00:00
+I'll ask Vessil Rusk directly about the dark lamp.
+The scribe is the one person who should know how the lamps are supplied.
+Requested keys: c
+Keys: c
+Frame: view-019.png
+
+2026-12-06T01:12:30+00:00
+I will ask whether the lamps still need oil.
+I want to know the quantity and whether someone actually wants it.
+Requested keys: g
+Keys: g
+Frame: view-020.png
+
+2026-12-06T01:12:34+00:00
+Frame: view-021.png
+
+2026-12-06T01:12:38+00:00
+Three measures for both rooms seems worth a trip to Sill. I'll consult the world map.
+Sill should be near the starting settlement four west and one south.
+Requested keys: esc shift+,
+Keys: esc shift+,
+Frame: view-022.png
+
+2026-12-06T01:12:42+00:00
+I'll take the short way west and southwest to the marked settlement at 10,10.
+I expect to reach Sill, with a chance of an encounter on the way.
+Requested keys: left left left kp1
+Keys: left left left kp1
+Frame: view-023.png
+
+2026-12-06T01:12:47+00:00
+I'll enter Sill and look for its Larder.
+I can find the provisioner among its shopkeepers or by a sign.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-024.png
+
+2026-12-06T01:12:52+00:00
+I'll read the marker east of the well.
+A village sign might give directions to its shops.
+Requested keys: right right right c right
+Keys: right right right c right
+Frame: view-025.png
+
+2026-12-06T01:12:58+00:00
+I'll leave the chest alone and ask the person by the northern entrance.
+A local may tell me how to find the provisioner.
+Requested keys: esc kp9 up c kp9
+Keys: esc kp9 up c kp9
+Frame: view-026.png
+
+2026-12-06T01:13:03+00:00
+I'll step into the square and get my bearings again.
+I can see where the shop doorways and villagers are.
+Requested keys: esc
+Keys: esc
+Frame: view-027.png
+
+2026-12-06T01:13:09+00:00
+I'll head west along the square to the building with a counter and someone inside.
+A staffed building is a better place to look for the Larder.
+Requested keys: left left left left left left left left left left left left left left left left left
+Keys: left left left left left left left left left left left left left left left left left
+Frame: view-028.png
+
+2026-12-06T01:13:21+00:00
+A farmer is fighting a sari-snake in my path. I'll give them room and continue west below them.
+I can get by without joining the fight.
+Requested keys: down left left left left left left left left left left left left left left left left left left
+Keys: down left
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-029.png
+
+2026-12-06T01:13:30+00:00
+The snake bit me. I'll help the farmer finish it while it is wounded.
+One or two dagger strikes should drive it off.
+Requested keys: kp9 kp9
+Keys: kp9 kp9
+Frame: view-030.png
+
+2026-12-06T01:13:36+00:00
+With the snake down, I'll follow the open path west toward the staffed shop.
+I should be able to cross the square now.
+Requested keys: left left left left left left left left left left left left left left left left left left
+Keys: left left left left left left left left left left left left left left left left left left
+Frame: view-031.png
+
+2026-12-06T01:13:47+00:00
+I'll go up the lane and enter the shop west of it.
+The room might carry a label or have a shopkeeper I can identify.
+Requested keys: up up up left left left up
+Keys: up up up left left left up
+Frame: view-032.png
+
+2026-12-06T01:13:53+00:00
+I'll ask the purple-clad shopkeeper who they are.
+They may be the provisioner, or know where the Larder stands.
+Requested keys: left left c left
+Keys: left left c left
+Frame: view-033.png
+
+2026-12-06T01:14:02+00:00
+This is Kesset's house. It's dusk and I'm hurt, so I'll take a moment by the straw bed before looking farther.
+A village bed may let me recover for the rest of the errand.
+Requested keys: esc c left a
+Keys: esc c left a
+Frame: view-034.png
+
+2026-12-06T01:14:07+00:00
+I'll see whether Kesset's bed is usable.
+I expect a rest action if I can sleep here.
+Requested keys: b
+Keys: b
+Frame: view-035.png
+
+2026-12-06T01:14:11+00:00
+I'll sleep here to recover. I don't want to drink a tonic to do an unpaid favor.
+The bed should restore my health for a new day of looking.
+Requested keys: s
+Keys: s
+Frame: view-036.png
+
+2026-12-06T01:14:19+00:00
+Kesset is using that bed. I'll stop searching houses and look for the bigger market buildings east of the well.
+The Larder might be near the fields, with space for provisions.
+Requested keys: right kp3 right right kp3 kp3 kp3 right right right right right right right right right right right right right right right right right right
+Keys: right kp3 right right kp3 kp3 kp3 right right right right right right right right right right right right right right right right right right
+Frame: view-037.png
+
+2026-12-06T01:14:34+00:00
+Frame: view-038.png
+
+2026-12-06T01:14:38+00:00
+I'll cross to the big eastern building and look for a door.
+I should be able to see part of the interior when I reach its edge.
+Requested keys: up right right right right right right right right right right right right right right right
+Keys: up right right right right right right right right right right right right right right right
+Frame: view-039.png
+
+2026-12-06T01:14:49+00:00
+I'll head around the vine wall and take the east lane beneath it.
+A larger market room could open off this lane.
+Requested keys: down down down down down right right right right right right right right right right right right right right
+Keys: down down down down down right right right right right right right right right right right right right right
+Frame: view-040.png
+
+2026-12-06T01:15:02+00:00
+These are unmarked houses. I'll check the arrow-shaped marker near the well for directions first.
+A sign could name the Larder and save me from looking behind every door.
+Requested keys: left left left left left left left left left left left left left left left left left left left left left
+Keys: left left left left left left left left left left left left left left left left left left left left left
+Frame: view-041.png
+
+2026-12-06T01:15:15+00:00
+I'll reach the arrow marker by the well and examine it.
+I hope it points to one of the town's facilities.
+Requested keys: kp7 kp7 kp7 kp7 kp7 left left left left left left left left left c left
+Keys: kp7 kp7 kp7 kp7 kp7 left left left left left left left left left c left
+Frame: view-042.png
+
+2026-12-06T01:15:25+00:00
+A cellar would make sense for a Larder. I'll look at where those stairs lead.
+The stair description might name the place below.
+Requested keys: x
+Keys: x
+Frame: view-043.png
+
+2026-12-06T01:15:30+00:00
+I'll have a look down the well-worn steps. If it's a dangerous place I'll turn back.
+A public store cellar could be under the square.
+Requested keys: enter left shift+.
+Keys: enter left shift+.
+Frame: view-044.png
+
+2026-12-06T01:15:39+00:00
+This is open rubble with branching tunnels and a creature to the east. I'm already hurt. I'll go back up and leave the oil for another visit.
+The stair should return me to Sill's square.
+Requested keys: shift+,
+Keys: shift+,
+Frame: view-045.png
+
+2026-12-06T01:15:44+00:00
+What, if anything, would I come back to do? I'd look for the provisioner at Sill's Larder when I'm here for the well again, ask the price of three plain oil measures, and take them back if I can afford it. I'm done looking for today.
+I'll leave my 50 drams intact and save in the square. The lamps can wait.
+Requested keys: f5
+Keys: f5
+Frame: view-046.png
