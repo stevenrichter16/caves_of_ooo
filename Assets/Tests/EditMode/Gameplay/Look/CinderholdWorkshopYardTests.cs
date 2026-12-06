@@ -48,7 +48,9 @@ namespace CavesOfOoo.Tests
             var manager = OverworldZoneManager.CreateDetached(factory, 137, true);
             var town = manager.GetZone(CinderholdCompositionPlan.ZoneID);
             manager.SetActiveZone(town);
-            var (forge, rest) = CinderholdCompositionPlan.WorkshopFrontages(manager.WorldSeed);
+            var plan = CinderholdCompositionPlan.Create(town.ZoneID, manager.WorldSeed);
+            var forge = plan.Rooms.Single(room => room.Role == "ForgeWorkshop");
+            var rest = plan.Rooms.Single(room => room.Role == "RestHouse");
             var visitor = factory.CreateEntity("Player");
             var speaker = factory.CreateEntity(role);
             speaker.Properties["SettlementId"] = town.ZoneID;
