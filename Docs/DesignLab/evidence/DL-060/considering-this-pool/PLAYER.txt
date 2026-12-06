@@ -1,0 +1,299 @@
+2026-12-06T07:59:31+00:00 | Fresh simulated observer on an earned copy, directed to evaluate an owned trap at the first pool the original player found. Goal and controls supplied. No prior journals, route, cause of failure, destination, expected catch or solution. Their decisions from here are their own., source 2269da238bf13799bb25e94cbb2106aaa14a3776. Native executable SHA-256 ad9a8cb7c9ed9d2d47f52a6b503b53eb7f42b9b630ed7a8ae942858cc5bb8937.
+2026-12-06T07:59:31+00:00 | Continue independent fresh profile from DL-060/trying-from-the-docks/first-ring-landing/1ed8c1d7000a4a14bad759948c5dd678, turn 9320, Overworld.5.5.0. Quick.sav.gz SHA-256 dcd815e0489a951b6b7998e2e153127cff70febd1f88bb498166b7b11f92b1e3; Quick.json SHA-256 1a37dd27029f7f4c4a91eb94864d612bc371e57db3c1c62ca0ee6d68e820f0ef.
+2026-12-06T07:59:39+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T07:59:59+00:00
+Frame: view-001.png
+
+2026-12-06T08:00:08+00:00
+A ring is right above me. The old log says wild shore and I want to see if this is one.
+Check the ring immediately north for trap actions.
+Requested keys: c up
+Keys: c up
+Frame: view-002.png
+
+2026-12-06T08:00:13+00:00
+Everything here ought to let me pick fish rings instead of the pool.
+Requested keys: b
+Keys: b
+Frame: view-003.png
+
+2026-12-06T08:00:17+00:00
+No fish ring choice. I will handle the trap itself.
+Return to the game and open my pack.
+Requested keys: esc esc i
+Keys: esc esc i
+Frame: view-004.png
+
+2026-12-06T08:00:21+00:00
+Close pause and look for my fish trap.
+Requested keys: esc i
+Keys: esc i
+Frame: view-005.png
+
+2026-12-06T08:00:25+00:00
+Inventory ought to list the trap.
+Requested keys: tab
+Keys: tab
+Frame: view-006.png
+
+2026-12-06T08:00:29+00:00
+Move over to the right column and down to camp equipment.
+Requested keys: right down down down
+Keys: right down down down
+Frame: view-007.png
+
+2026-12-06T08:00:34+00:00
+Half a day a fish, holds four. This looks worth leaving here if I can explore something else nearby in the meantime.
+Find Set down in the trap actions.
+Requested keys: enter
+Keys: enter
+Frame: view-008.png
+
+2026-12-06T08:00:39+00:00
+I see a ring right here but Set down says unavailable.
+See which placement rule is failing.
+Requested keys: a
+Keys: a
+Frame: view-009.png
+
+2026-12-06T08:00:45+00:00
+Wall crowds the bank. I can see a much wider patch to the east and another ring beyond it.
+Follow this bank east toward the open shore.
+Requested keys: esc esc right right right right right right right right right right
+Keys: esc esc right right right right right right right right right right
+Frame: view-010.png
+
+2026-12-06T08:00:54+00:00
+There is now a ring two squares straight north with open stone below it.
+Step north onto that stone and reopen my pack.
+Requested keys: up i
+Keys: up i
+Frame: view-011.png
+
+2026-12-06T08:00:57+00:00
+See whether the pack remembers my selected trap.
+Requested keys: tab
+Keys: tab
+Frame: view-012.png
+
+2026-12-06T08:01:05+00:00
+Set my trap on the roomier bank.
+Requested keys: right down down down enter a
+Keys: right down down down enter a
+Frame: view-013.png
+
+2026-12-06T08:01:12+00:00
+The trap is down. There is something like a pot to the southeast; I want to look there while it fills.
+Follow dry ground toward that object.
+Requested keys: kp3 kp3 kp3 kp3 kp3 kp3
+Keys: kp3 kp3 kp3 kp3 kp3 kp3
+Frame: view-014.png
+
+2026-12-06T08:01:18+00:00
+The sky-sari missed me and a snake is coming. I can keep moving for now.
+Make for the object before anything catches me.
+Requested keys: kp3 kp3 kp3 kp3 kp3 kp3 kp3 right right right right right
+Keys: kp3 kp3 kp3 kp3 kp3 kp3 kp3 right right right right right
+Frame: view-015.png
+
+2026-12-06T08:01:26+00:00
+Find out whether this pot has something in it.
+Requested keys: c right
+Keys: c right
+Frame: view-016.png
+
+2026-12-06T08:01:31+00:00
+Try the lock on the strongbox.
+Requested keys: u
+Keys: u
+Frame: view-017.png
+
+2026-12-06T08:01:36+00:00
+No key. The bird and snake have followed me and I will need this path back. I want them off my heels.
+Aim Ember Spit at the creatures following me.
+Requested keys: enter
+Keys: enter
+Frame: view-018.png
+
+2026-12-06T08:01:39+00:00
+Hit the snake directly west.
+Requested keys: left
+Keys: left
+Frame: view-019.png
+
+2026-12-06T08:01:43+00:00
+The snake is wet and did not burn. I want Rime Grip instead.
+Freeze the wet snake to my west.
+Requested keys: 5 left
+Keys: 5 left
+Frame: view-020.png
+
+2026-12-06T08:01:48+00:00
+That worked. I can step past it north and return to the trap.
+Circle the frozen snake and head back by the southern edge of the small pool.
+Requested keys: up up up up kp7 kp7 kp7 left left left left left left left left
+Keys: up up up up kp7 kp7 kp7 left left left left left left left left
+Frame: view-021.png
+
+2026-12-06T08:01:57+00:00
+Reach the trap and look inside from the southeast.
+Requested keys: kp7 kp7 kp7 kp7 kp7 kp7 c up
+Keys: kp7 kp7 kp7 kp7 kp7 kp7 c up
+Frame: view-022.png
+
+2026-12-06T08:02:03+00:00
+See when the fish will be ready. Dawn may still be too early.
+Requested keys: down
+Keys: down
+Frame: view-023.png
+
+2026-12-06T08:02:09+00:00
+It says the next fish is due around Height. I would like to mark this place so I can leave without losing track.
+Find the name camp action.
+Requested keys: a
+Keys: a
+Frame: view-024.png
+
+2026-12-06T08:02:13+00:00
+Name this camp Home as my fishing place.
+Requested keys: c
+Keys: c
+Frame: view-025.png
+
+2026-12-06T08:02:18+00:00
+I have a full waterskin, full health and two dried meats. I want to use the spare time to find another place on the map.
+Leave this camp and check nearby destinations.
+Requested keys: <
+Keys: <
+Frame: view-026.png
+
+2026-12-06T08:02:28+00:00
+Switch to the world terrain view so I can see what lies close.
+Requested keys: v
+Keys: v
+Frame: view-027.png
+
+2026-12-06T08:02:33+00:00
+A village one step southeast. I might find a key or a box for my fishing camp.
+Visit the nearby village.
+Requested keys: kp3 >
+Keys: kp3 >
+Frame: view-028.png
+
+2026-12-06T08:02:37+00:00
+Read the little sign right here.
+Requested keys: c kp3
+Keys: c kp3
+Frame: view-029.png
+
+2026-12-06T08:02:46+00:00
+Drink here and head to the building with the people southeast.
+Requested keys: w right right right right right right right right right right right right kp3 kp3 kp3 kp3 kp3
+Keys: w right right right right right right right right right right right right kp3 kp3 kp3 kp3 kp3
+Frame: view-030.png
+
+2026-12-06T08:03:03+00:00
+It is Height already. Before going home for my fish, I want to speak to someone in that building.
+Approach the purple figure in the doorway and speak.
+Requested keys: kp3 c down
+Keys: kp3 c down
+Frame: view-031.png
+
+2026-12-06T08:03:10+00:00
+Ask the scribe for local information.
+Requested keys: c
+Keys: c
+Frame: view-032.png
+
+2026-12-06T08:03:22+00:00
+See what this person will sell me for 16 drams.
+Requested keys: f
+Keys: f
+Frame: view-033.png
+
+2026-12-06T08:03:30+00:00
+Only books, ink, a seal. The scribe buys meat though. I want to find out if the trap will give me something I can sell.
+Leave the scribe.
+Requested keys: esc
+Keys: esc
+Frame: view-034.png
+
+2026-12-06T08:03:41+00:00
+Return northwest to the fishing camp.
+Requested keys: < kp7 >
+Keys: < kp7
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-035.png
+
+2026-12-06T08:03:52+00:00
+The log confirms one fish. I want it in my pack before I go back to the scribe.
+Enter the Stump again.
+Requested keys: >
+Keys: >
+Frame: view-036.png
+
+2026-12-06T08:03:58+00:00
+Approach the trap. If the creatures come into the narrow passage I can freeze one here.
+Requested keys: right right right right right
+Keys: right right right right right
+Frame: view-037.png
+
+2026-12-06T08:04:11+00:00
+Freeze the enemies along the eastern bank and advance.
+Requested keys: 5 right right right right right
+Keys: 5 right right right right right
+Frame: view-038.png
+
+2026-12-06T08:04:27+00:00
+One hammer hit on the sky-sari got me to level four. The snake is still here. I want to finish this now that the bird is gone.
+Dismiss the three level notices and see the snake.
+Requested keys: enter enter enter
+Keys: enter enter enter
+Frame: view-039.png
+
+2026-12-06T08:04:35+00:00
+Drive the snake out with the same hammer.
+Requested keys: kp9 kp9
+Keys: kp9 kp9
+Frame: view-040.png
+
+2026-12-06T08:04:41+00:00
+Both attackers are dead. The snake dropped meat too, but I came back for fish and will leave the meat here.
+Stand next to the trap and claim the catch.
+Requested keys: right right right c right t
+Keys: right right right c right t
+Frame: view-041.png
+
+2026-12-06T08:04:50+00:00
+One fish in my pack and the path is open. I am leaving the trap here. I want to compare the price with the journey.
+Go back to the southeast village.
+Requested keys: < kp3
+Keys: < kp3
+Frame: view-042.png
+
+2026-12-06T08:05:00+00:00
+Return to the scribe and see whether she buys fish.
+Requested keys: > right right right right right right right right right right right right kp3 kp3 kp3 kp3 kp3 kp3 c down
+Keys: > right
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-043.png
+
+2026-12-06T08:05:07+00:00
+Reach the doorway where the scribe stands and chat.
+Requested keys: right right right right right right right right right right right kp3 kp3 kp3 kp3 kp3 kp3 c down c
+Keys: right right right right right right right right right right right kp3 kp3 kp3 kp3 kp3 kp3 c down c
+Frame: view-044.png
+
+2026-12-06T08:05:19+00:00
+Get the scribe's offer for my catch.
+Requested keys: f tab
+Keys: f tab
+Frame: view-045.png
+
+2026-12-06T08:05:25+00:00
+A lake perch is worth one dram. I am keeping it for food. I would check the trap if I passed the Stump again, but I would not carry fish back just to sell them. Next time I want to ask about the salt shortage.
+Leave the shop with my fish and save here in the village.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-046.png
