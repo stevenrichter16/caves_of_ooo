@@ -178,6 +178,34 @@ namespace CavesOfOoo.Tests
             Entity owner;var part=ActionOwner(out owner);part.Label="FRESH-ACTION: currently unavailable until supplied";owner.ApplyEffect(new SteamEffect(.7f));owner.GetPart<ThermalPart>().Temperature=700;zone.TileState.AddHeat(15,4,1);
             Details();string text=AllText();StringAssert.Contains(part.Label,text.Replace("\n"," "));StringAssert.Contains("Hot steam",text);StringAssert.Contains("On the ground:",text);StringAssert.DoesNotContain("ACTION-BEGIN",text);Assert.Zero(part.Executed);
         }
+        [TestCase(0f, "no_fuel")]
+        [TestCase(10f, "no_flame")]
+        public void DisabledRelightDetailsRetainsTheCurrentRefusalOnceAndCostsNothing(float fuel, string reason)
+        {
+            player.AddPart(new PhysicsPart());
+            player.AddPart(new InventoryPart());
+            SettlementRuntime.ActiveZone = zone;
+            var here = zone.GetEntityCell(player);
+            var fire = Put("FieldCampfire", here.X + 1, here.Y);
+            fire.GetPart<FuelPart>().FuelMass = fuel;
+            Open(fire);
+            var rows = (List<InventoryAction>)Get(menu, "_actions");
+            var relight = rows.Single(row => row.Name == "RelightCookingFire");
+            Assert.AreEqual(reason, relight.DisabledCode);
+            menu.RestoreHighlight(relight);
+            int tick = input.TurnManager.TickCount;
+            Details();
+            string text = string.Join(" ", AllText().Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+            StringAssert.Contains(relight.Display, text);
+            Assert.AreEqual(2, text.Split(new[] { relight.DisabledReason }, StringSplitOptions.None).Length,
+                "The complete selected refusal should appear once.");
+            StringAssert.Contains("Flame remaining: 0 turns", text);
+            Close();
+            Assert.True(menu.IsOpen);
+            Assert.AreEqual(relight.Command, menu.HighlightedAction.Command);
+            Assert.AreEqual(tick, input.TurnManager.TickCount);
+            Assert.AreEqual(fuel, fire.GetPart<FuelPart>().FuelMass);
+        }
         [Test] public void RemovedActionDoesNotOpenStaleDetailsAndRefreshesMenu()
         {
             Entity owner;var part=ActionOwner(out owner);part.Offered=false;long serial=MessageLog.NextSerialValue;Details();Assert.False(reader.IsOpen);Assert.True(menu.IsOpen);

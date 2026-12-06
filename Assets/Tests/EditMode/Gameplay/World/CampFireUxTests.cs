@@ -609,7 +609,51 @@ namespace CavesOfOoo.Tests
             Assert.True(row.IsDisabled);
             Assert.AreEqual("no_fuel", row.DisabledCode);
             Assert.That(row.DisabledReason.ToLowerInvariant(),
-                Does.Contain("fuel").And.Contain("salvaged timber").And.Contain("dry knotflax chaff"));
+                Does.Contain("fuel").And.Contain("salvaged timber").And.Contain("dry knotflax chaff")
+                    .And.Contain("lamp oil").And.Contain("pitchpod resin"));
+        }
+
+        [TestCase("FieldCampfire", 0f, 25f, true)]
+        [TestCase("FieldCampfire", 0f, 150f, false)]
+        [TestCase("FieldCampfire", 1f, 25f, false)]
+        [TestCase("Campfire", 0f, 25f, false)]
+        public void OnlyAColdEmptyFiniteFireAddsFuelAndPublicCookingToGroundExamine(string blueprint, float fuel, float heat, bool expected)
+        {
+            var fire = Place(blueprint, 11, 10);
+            var cell = Zone.GetEntityCell(fire);
+            cell.Explored = cell.IsVisible = true;
+            fire.GetPart<FuelPart>().FuelMass = fuel;
+            fire.GetPart<ThermalPart>().Temperature = heat;
+            var document = ExamineDocumentBuilder.BuildWorld(fire, Zone, cell, Actor);
+            var guide = document.Sections.SingleOrDefault(section => section.Heading == "Cooking");
+            Assert.AreEqual(expected, guide != null);
+            var quick = fire.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, cell, Actor);
+            Assert.AreEqual(expected, quick.Contains("village campfire"));
+            if (expected)
+            {
+                Assert.That(guide.Text, Does.Contain("salvaged timber").And.Contain("dry knotflax chaff")
+                    .And.Contain("lamp oil").And.Contain("pitchpod resin").And.Contain("light the coals")
+                    .And.Contain("village campfire").And.Contain("Cook before buying fuel"));
+                StringAssert.Contains(guide.Text, quick);
+            }
+            var meters = document.Sections.Single(section => section.Heading == "Fire").Text.Split('\n');
+            CollectionAssert.AreEqual(meters, WorldActionMenuUI.BuildStatusLinesFor(fire, cell, Zone, Actor));
+            var look = LookQueryService.BuildSnapshot(Actor, Zone, cell.X, cell.Y);
+            Assert.False(look.DetailLines.Any(line => line.Contains("village campfire")));
+            CollectionAssert.AreEqual(meters, look.DetailLines.Where(IsFireLine));
+            cell.IsVisible = false;
+            Assert.IsNull(ExamineDocumentBuilder.BuildWorld(fire, Zone, cell, Actor));
+            StringAssert.DoesNotContain("village campfire", fire.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, cell, Actor));
+        }
+
+        [Test] public void EmptyCarriedHearthKeepsOnlyItsTwoFireReadouts()
+        {
+            var hearth = Carry("CampHearth");
+            hearth.GetPart<FuelPart>().FuelMass = 0;
+            hearth.GetPart<ThermalPart>().Temperature = 25;
+            var document = ExamineDocumentBuilder.BuildInventory(hearth, Actor);
+            CollectionAssert.AreEqual(new[] { "Fuel: 0 / 30", "Flame remaining: 0 turns" },
+                document.Sections.SelectMany(section => section.Text.Split('\n')));
         }
 
         [Test] public void AnOutFireWithFuelButNoFlameShowsADisabledRelightRowThatSaysWhatToBring()

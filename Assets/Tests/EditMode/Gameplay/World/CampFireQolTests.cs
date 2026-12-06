@@ -270,6 +270,24 @@ namespace CavesOfOoo.Tests
             h.GetPart<ThermalPart>().Temperature = 25; Assert.True(Lines(h).Any(l => l.StartsWith("Here you can") && l.Contains("light it")));
         }
 
+        [TestCase("FeedCookingFire", 25f, false)]
+        [TestCase("FeedCookingFire", 150f, true)]
+        [TestCase("FeedCookingFireFull", 450f, true)]
+        [TestCase("StokeCookingFire", 450f, true)]
+        public void TimberReceiptMatchesCookingHeatAfterFeedingEmptyCoals(string command, float temperature, bool ready)
+        {
+            var fire = Place("FieldCampfire", 11, 10);
+            fire.GetPart<ThermalPart>().Temperature = temperature;
+            Timber(2);
+            var striker = Striker(5);
+            Assert.True(Act(fire, command));
+            string receipt = string.Join(" ", MessageLog.GetRecent(3));
+            Assert.AreEqual(ready, receipt.Contains("hot enough to cook"));
+            Assert.AreEqual(!ready, receipt.Contains("still needs flame"));
+            Assert.Greater(Fuel(fire), 0f);
+            Assert.AreEqual(5, striker.GetPart<FlintStrikerPart>().Strikes);
+        }
+
         System.Collections.Generic.List<string> Lines(Entity e) { var l = new System.Collections.Generic.List<string>(); StateReader.Collect(e, false, Zone, Zone.GetEntityCell(e), Actor, l); return l; }
 
         // ── warn before lighting a slick beside your camp ──
