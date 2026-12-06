@@ -1118,6 +1118,8 @@ namespace CavesOfOoo.Rendering
             _incrScratch.Clear();
             foreach (int key in dirtyKeys)
             {
+                if (FlatPixelGreyboxEnabled && zone.ZoneID == MorrowfastSceneRuntime.ZoneID)
+                    _flatPixelGreybox?.IncludeMorrowfastFootprint(zone, key, _incrScratch);
                 int cx = key % Zone.Width;
                 int cy = key / Zone.Width;
                 for (int dx = -1; dx <= 1; dx++)

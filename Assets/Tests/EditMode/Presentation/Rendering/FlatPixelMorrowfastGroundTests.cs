@@ -5,6 +5,7 @@ using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Tests
 {
@@ -49,6 +50,164 @@ namespace CavesOfOoo.Tests
         }
         FlatPixelGreyboxCell At(int x, int y) { Assert.True(world.TryResolvePresentation(zone, x, y, out var v)); return v; }
         static Texture2D Art(string path) { var t = Resources.Load<Texture2D>(path); Assert.NotNull(t, path); return t; }
+
+        private static bool Furniture(Tile tile) => tile?.sprite != null
+            && tile.sprite.name.StartsWith("Live16x24 Settlement Morrowfast furniture ", System.StringComparison.Ordinal);
+
+        [Test]
+        public void FlatShopArtFollowsTheActualStallOvenTableAndCartCells()
+        {
+            using var paint = new FlatPixelRegionalFixtureTests.Paint(world, zone);
+            paint.Step();
+            foreach (var id in new[] { "southern-food-stall", "southern-bread-oven", "southwest-worktable", "southwest-handcart" })
+            {
+                var owner = MorrowfastSceneRuntime.FindOwner(zone, id);
+                Assert.NotNull(owner, id);
+                var spec = MorrowfastSceneDefinition.Load().FindOwner(id);
+                foreach (var point in spec.footprint)
+                {
+                    var cell = zone.GetCell(point.x, point.y);
+                    Assert.AreSame(owner, MorrowfastSceneRuntime.BlockingOwner(cell), $"{id} at {point.x},{point.y}");
+                    // The northwest corner of the worktable overlaps the solid house wall.
+                    if ((cell.X, cell.Y) == (33, 20))
+                    {
+                        Assert.False(Furniture(paint.DecorationAt(33, 20)), "The masonry has no turf beneath it.");
+                        Assert.AreSame(Art(FlatPixelSillEnvelopeCatalog.EnvironmentResourcePath), paint.At(33, 20).sprite.texture);
+                        continue;
+                    }
+                    Assert.True(Furniture(paint.DecorationAt(cell.X, cell.Y)), $"{id} at {cell.X},{cell.Y}");
+                }
+            }
+            foreach (var xy in new[] { (43, 19), (36, 22), (36, 19) })
+            {
+                var cell = zone.GetCell(xy.Item1, xy.Item2);
+                Assert.IsNull(MorrowfastSceneRuntime.BlockingOwner(cell), $"control at {cell.X},{cell.Y}");
+                Assert.False(Furniture(paint.DecorationAt(cell.X, cell.Y)), $"clear at {cell.X},{cell.Y}");
+            }
+            Assert.That(paint.GroundAt(44, 19).sprite.texture,
+                Is.SameAs(Art(FlatPixelGrovelandsMaterialsCatalog.GroundResourcePath)));
+            Assert.AreNotSame(paint.DecorationAt(34, 21).sprite, paint.DecorationAt(35, 22).sprite,
+                "The worktable and the bread oven have distinct materials.");
+            var cart = MorrowfastSceneRuntime.FindOwner(zone, "southwest-handcart");
+            Assert.AreSame(cart, At(36, 19).Owner, "The passable handcart anchor retains its ordinary foreground icon.");
+            Assert.NotNull(paint.At(36, 19));
+        }
+
+        [Test]
+        public void TheSolidCaskAndTheClearSquareBesideTheFoodStallKeepTheirOwnAppearance()
+        {
+            using var paint = new FlatPixelRegionalFixtureTests.Paint(world, zone);
+            paint.Step();
+            var cask = MorrowfastSceneRuntime.FindOwner(zone, "food-stall-barrel");
+            Assert.NotNull(cask);
+            Assert.AreSame(cask, At(43, 20).Owner);
+            Assert.NotNull(At(43, 20).ForegroundTile);
+            Assert.AreSame(At(43, 20).ForegroundTile, paint.At(43, 20));
+            Assert.True(zone.GetCell(43, 20).BlocksMovement());
+            Assert.False(Furniture(paint.DecorationAt(43, 20)), "The solid cask occupies only its own cell.");
+            Assert.False(zone.GetCell(43, 19).BlocksMovement());
+            Assert.False(Furniture(paint.DecorationAt(43, 19)));
+            Assert.True(zone.GetCell(44, 20).BlocksMovement());
+            Assert.True(Furniture(paint.DecorationAt(44, 20)));
+        }
+
+        [TestCase("Dagger")]
+        [TestCase("Player")]
+        public void VisibleFurnitureLeavesTheActualLooseItemOrActorInTheForeground(string blueprint)
+        {
+            const int x = 34, y = 21;
+            var subject = factory.CreateEntity(blueprint);
+            Assert.True(zone.AddEntity(subject, x, y));
+            using var paint = new FlatPixelRegionalFixtureTests.Paint(world, zone);
+            paint.Step();
+            var view = At(x, y);
+            Assert.AreSame(subject, view.Owner);
+            Assert.NotNull(view.ForegroundTile);
+            Assert.True(Furniture(paint.DecorationAt(x, y)));
+            Assert.NotNull(paint.At(x, y));
+            Assert.False(Furniture(paint.At(x, y)), "The furniture must not replace the actual foreground.");
+        }
+
+        [Test] public void AVisibleSurfaceHazardTakesPriorityOverFurnitureOnThatSquare()
+        {
+            const int x = 44, y = 19;
+            using var paint = new FlatPixelRegionalFixtureTests.Paint(world, zone);
+            paint.Step();
+            Assert.True(Furniture(paint.DecorationAt(x, y)));
+            zone.TileState.WriteCoating(x, y, "oil", 4);
+            paint.Dirty(x, y);
+            paint.Step();
+            Assert.False(Furniture(paint.DecorationAt(x, y)));
+            Assert.AreSame(CP437TilesetGenerator.GetTile('~'), paint.Mark(x, y));
+            Assert.True(Furniture(paint.DecorationAt(44, 18)), "The next occupied square remains readable.");
+        }
+
+        [Test]
+        public void AChangeAtTheStallAnchorRepaintsItsDistantSatelliteImmediately()
+        {
+            const int x = 44, y = 17;
+            var stall = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-stall");
+            var anchor = zone.GetEntityCell(stall);
+            Assert.That(anchor.Y - y, Is.GreaterThan(1), "Do not accidentally test the renderer's one-cell neighbour refresh.");
+            using var paint = new FlatPixelRegionalFixtureTests.Paint(world, zone);
+            paint.Step();
+            Assert.True(Furniture(paint.DecorationAt(x, y)));
+
+            anchor.IsVisible = false;
+            paint.PostRenderAnchor(zone, anchor);
+            Assert.False(Furniture(paint.DecorationAt(x, y)), "A visible satellite cannot reveal a hidden owner.");
+            anchor.IsVisible = true;
+            paint.PostRenderAnchor(zone, anchor);
+            Assert.True(Furniture(paint.DecorationAt(x, y)));
+            stall.GetPart<RenderPart>().Visible = false;
+            paint.Step();
+            Assert.False(Furniture(paint.DecorationAt(x, y)), "No cell-dirty event accompanies Render.Visible.");
+            stall.GetPart<RenderPart>().Visible = true;
+            paint.Step();
+            Assert.True(Furniture(paint.DecorationAt(x, y)));
+
+            Assert.True(zone.MoveEntity(stall, 42, 19));
+            paint.PostRenderAnchor(zone, anchor);
+            Assert.False(Furniture(paint.DecorationAt(x, y)), "The old footprint is released by collision.");
+            Assert.True(zone.MoveEntity(stall, anchor.X, anchor.Y));
+            paint.PostRenderAnchor(zone, anchor);
+            Assert.True(Furniture(paint.DecorationAt(x, y)));
+            Assert.True(zone.RemoveEntity(stall));
+            paint.PostRenderAnchor(zone, anchor);
+            Assert.False(Furniture(paint.DecorationAt(x, y)));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FurnitureDoesNotShowOnAnUndisclosedSatellite(bool explored)
+        {
+            const int x = 44, y = 17;
+            using var paint = new FlatPixelRegionalFixtureTests.Paint(world, zone);
+            paint.Step();
+            Assert.True(Furniture(paint.DecorationAt(x, y)));
+            var cell = zone.GetCell(x, y);
+            cell.IsVisible = false;
+            cell.Explored = explored;
+            paint.Dirty(x, y);
+            paint.Step();
+            Assert.False(Furniture(paint.DecorationAt(x, y)));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ThePreviousPresentationClearsFlatFurnitureAndReturningRestoresIt(bool legacySpritesEnabled)
+        {
+            const int x = 34, y = 21;
+            using var paint = new FlatPixelRegionalFixtureTests.Paint(world, zone);
+            paint.Step();
+            Assert.True(Furniture(paint.DecorationAt(x, y)));
+            paint.Renderer.ApplyWorldPresentation(WorldPresentationMode.Previous, legacySpritesEnabled);
+            paint.Step();
+            Assert.False(Furniture(paint.DecorationAt(x, y)));
+            paint.Renderer.ApplyWorldPresentation(WorldPresentationMode.Flat16x24, legacySpritesEnabled);
+            paint.Step();
+            Assert.True(Furniture(paint.DecorationAt(x, y)));
+        }
 
         [Test] public void GroveTurfDrawsTheApprovedForestFloor()
         {

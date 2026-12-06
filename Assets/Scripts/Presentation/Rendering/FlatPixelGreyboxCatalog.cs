@@ -73,6 +73,11 @@ namespace CavesOfOoo.Rendering
     /// </summary>
     public sealed class FlatPixelGreyboxCatalog : IDisposable
     {
+        private FlatPixelMorrowfastFurniture _morrowfastFurniture;
+
+        internal void IncludeMorrowfastFootprint(Zone zone, int dirtyKey, HashSet<int> draw)
+            => _morrowfastFurniture?.IncludeFootprint(zone, dirtyKey, draw);
+
         private const int FrameWidth = 16, FrameHeight = 24, AtlasColumns = 8;
         private readonly Tile[] _tiles;
         private readonly Sprite[] _sprites;
@@ -473,6 +478,7 @@ namespace CavesOfOoo.Rendering
         /// Covered owners retain no supply signature and do not query inventory.</summary>
         internal void ReconcileObservedOwners(Zone zone, Action<int, int, string> dirty)
         {
+            _morrowfastFurniture?.Observe(zone, dirty);
             if (_disposed || !IsAdmitted(zone) || !FlatPixelFallbackCatalog.IsCurrentGraph(zone)) { ClearObservedOwners(); return; }
             ReconcileReserveBeds(zone, dirty);
             ReconcileServiceOwners(zone, dirty);
@@ -1316,10 +1322,16 @@ namespace CavesOfOoo.Rendering
             var settlement = !fallback.Remembered ? SettlementGroundArtFor(zone) : null;
             Tile settlementGroundTile = null; Entity settlementFloor = null;
             bool settlementGround = settlement != null && settlement.TryResolveGround(zone, x, y, out settlementGroundTile, out settlementFloor);
+            Tile furnitureExtent = null;
             if (settlementGround)
             {
                 groundTile = settlementGroundTile; groundColor = Color.white; ground = FlatPixelSettlementGroundCatalog.GroundKind(settlementFloor);
                 if (owner == settlementFloor) kind = FlatPixelGreyboxKind.Ground;
+                if (zone.ZoneID == MorrowfastSceneRuntime.ZoneID && _loadOptionalResources)
+                {
+                    _morrowfastFurniture ??= new FlatPixelMorrowfastFurniture();
+                    furnitureExtent = _morrowfastFurniture.Decoration(zone, cell);
+                }
             }
             // Their permanent pools reuse the Sill river water views.
             Tile settlementWaterTile = null; Entity settlementWaterSource = null;
@@ -1835,7 +1847,7 @@ namespace CavesOfOoo.Rendering
             if (harnessCue) foregroundColor = fallback.ForegroundColor;
             result = new FlatPixelGreyboxCell(groundTile,
                 foreground, groundColor, foregroundColor, owner, kind, ground, fallback.Remembered,
-                fallback.BlocksMovement, frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? sodden?.CoveredBoard(zone, x, y), native, local || fordFloor != null || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
+                fallback.BlocksMovement, frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? sodden?.CoveredBoard(zone, x, y) ?? furnitureExtent, native, local || fordFloor != null || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
                 coveredMucilage != null || grovelandsNative && owner.BlueprintName == "MirrorMucilagePool",
                 coveredAcid != null || soddenNative && owner.BlueprintName == "AcidPool", wellNative || harnessCue);
             return true;
@@ -3010,6 +3022,8 @@ namespace CavesOfOoo.Rendering
             _beatingSiteArt?.Dispose();
             _beatingSiteArt = null;
             _beatingMaterialsArt = null;
+            _morrowfastFurniture?.Dispose();
+            _morrowfastFurniture = null;
             _settlementGroundArt?.Dispose();
             _sinkholeLipArt?.Dispose();
             _floodWaterArt?.Dispose();

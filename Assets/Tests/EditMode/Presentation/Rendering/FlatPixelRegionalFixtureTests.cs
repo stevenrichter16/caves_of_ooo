@@ -260,7 +260,7 @@ namespace CavesOfOoo.Tests
             using(var paint=new Paint(world,zone))
             {paint.Step();Assert.AreSame(CP437TilesetGenerator.GetTile('~'),paint.Mark(X,Y));}
         }
-        sealed class Paint : IDisposable
+        internal sealed class Paint : IDisposable
         {
             readonly HotbarSaveFixture saved;
             readonly GameObject root;
@@ -294,6 +294,11 @@ namespace CavesOfOoo.Tests
             static Vector3Int Position(int x, int y) => new Vector3Int(x, Zone.Height - 1 - y, 0);
             public Tile At(int x, int y) { var at = Position(x, y); return overlay.GetTile<Tile>(at) ?? main.GetTile<Tile>(at); }
             public Tile GroundAt(int x,int y) => ground.GetTile<Tile>(Position(x,y));
+            public Tile DecorationAt(int x, int y) => RootTransform.Find("FlatGroundDecorationTilemap")
+                .GetComponent<Tilemap>().GetTile<Tile>(Position(x, y));
+            public void PostRenderAnchor(Zone zone, Cell anchor) =>
+                saved.Root.GetComponent<EnvironmentSpriteRenderer>().PostRender(zone, Zone.Width, Zone.Height,
+                    new HashSet<int> { anchor.Y * Zone.Width + anchor.X });
             public Matrix4x4 Transform(int x, int y) { var at = Position(x, y); return overlay.HasTile(at) ? overlay.GetTransformMatrix(at) : main.GetTransformMatrix(at); }
             public Color Tint(int x, int y) { var at = Position(x, y); return overlay.HasTile(at) ? overlay.GetColor(at) : main.GetColor(at); }
             public Color Lit(Color color, int x, int y) { var light = (LightMap)Read(Renderer, "_lightMap"); return light == null ? color : light.ApplyToColor(color, x, y); }
