@@ -1,0 +1,203 @@
+2026-12-06T05:25:14+00:00 | Directed comparison. A fresh simulated player is told only their traveler left glimmer-brine in spores east of Morrowfast. Decide if it is worth a return, or choose any alternative. No exact tile, item behavior or route beyond that initial lead supplied. Seed 84 edition 5, private cold copy., source 1332fadb1be716281816173ed0961ddfce159207. Native executable SHA-256 d122c347be976174fc64934ebae72e76188aa39c695c59184e7224c2afcb072b.
+2026-12-06T05:25:14+00:00 | Continue independent fresh profile from DL-053/the-hammer-that-was-already-paid-for/morrowfast-with-the-hammer/1ed8c1d7000a4a14bad759948c5dd678, turn 4200, Overworld.3.6.0. Quick.sav.gz SHA-256 0e6a6030f0e8809b1d6d9a031781b3ea751112a1ce290d018588dabb308d7251; Quick.json SHA-256 350960b47e2658c41ad8749348989f3dcd4467890b5650aba0c68af22047924d.
+2026-12-06T05:25:23+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T05:25:53+00:00
+I initially understood that the traveler treated the patch. I now understand that the shambler fell and the traveler left visible brine on the ground.
+I want to recognize where it fell, see whether anything changed, and inspect the brine before spending money.
+Frame: view-001.png
+
+2026-12-06T05:26:02+00:00
+I can see the village, my current focus and an instruction for the world map. The log still remembers the kill.
+I want to see how travel and examination work before leaving town.
+Requested keys: f1
+Keys: f1
+Frame: view-002.png
+
+2026-12-06T05:26:06+00:00
+The field notes confirm the world map key. The first page is mostly controller advice.
+I want a view of the route east.
+Requested keys: esc less
+
+2026-12-06T05:26:08+00:00
+The field notes give the map key as < or Shift+,.
+I want to locate the eastward route.
+Requested keys: <
+Keys: <
+Frame: view-003.png
+
+2026-12-06T05:26:13+00:00
+The tile immediately east looks hatched, but I see a pale explored tile and a road farther east.
+I will see which eastern tile is the road I remember.
+Requested keys: right right
+Keys: right right
+Frame: view-004.png
+
+2026-12-06T05:26:17+00:00
+The first charted tile is called the Grovelands. The next shows a road and a dark mark.
+I will check its name before descending.
+Requested keys: right
+Keys: right
+Frame: view-005.png
+
+2026-12-06T05:26:23+00:00
+At Cinderhold the map explicitly says road, but the only landmark remembered here is a well. I may have walked too far east.
+I will enter this road and check for spores while I am here.
+Requested keys: >
+Keys: >
+Frame: view-006.png
+
+2026-12-06T05:26:28+00:00
+I landed beside a little square object on the wide road between houses. I do not see an obvious patch at this scale.
+Look should let me distinguish loose objects, spores and landmarks.
+Requested keys: l right down
+Keys: l right down
+Frame: view-007.png
+
+2026-12-06T05:26:33+00:00
+It is indeed the well. The Look-mode hint offers a list of things in sight.
+If the shambler fell nearby I may recognize the brine in that list.
+Requested keys: tab
+Keys: tab
+Frame: view-008.png
+
+2026-12-06T05:26:39+00:00
+The list only shows people and creatures. Cinderhold itself feels like the wrong place, so I am backtracking along the explored route.
+I will try the charted Grovelands tile between the towns.
+Requested keys: esc esc < left >
+Keys: esc esc < left
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-009.png
+
+2026-12-06T05:26:44+00:00
+Still on the world map at the charted tile.
+Enter the tile now.
+Requested keys: >
+Keys: >
+Frame: view-010.png
+
+2026-12-06T05:26:49+00:00
+I see purple marks on black ground nearby, purple clusters west and blue straight ahead and south. This place looks much more promising.
+I will identify the nearest purple mark without stepping in it.
+Requested keys: l right right up
+Keys: l right right up
+Frame: view-011.png
+
+2026-12-06T05:26:54+00:00
+The purple slash is a blooming body, as in the combat log. There are several identical ones, so its color alone is not enough.
+I will look at the blue patch and the red mark on the way.
+Requested keys: right down
+Keys: right down
+Frame: view-012.png
+
+2026-12-06T05:26:58+00:00
+The red mark is wine-leaf sundew.
+Check blue for brine.
+Requested keys: down down down
+Keys: down down down
+Frame: view-013.png
+
+2026-12-06T05:27:06+00:00
+Blue is water in a peat bog. One of the purple clusters west of me is next.
+If this is an ordinary plant too, I will try the world cell immediately east of Morrowfast.
+Requested keys: esc l left left left left left
+Keys: esc l left left left left left
+Frame: view-014.png
+
+2026-12-06T05:27:12+00:00
+The cluster is a fruiting body on grass. Lots of fungi, no obvious road here.
+I will check the tile directly next to Morrowfast.
+Requested keys: esc < left
+Keys: esc < left
+Frame: view-015.png
+
+2026-12-06T05:27:19+00:00
+The tile adjoining Morrowfast is explicitly uncharted. My traveler cannot have stood in it. The fungus clearing is my best lead.
+I will return and examine the two isolated loose-looking objects west of where I arrived.
+Requested keys: right >
+Keys: right >
+Frame: view-016.png
+
+2026-12-06T05:27:23+00:00
+There is a single small pale glyph northwest in the clearing, and a lime one southwest with a mobile-looking purple neighbor.
+Check the pale object from a distance.
+Requested keys: l left left left left left left left left left left left left up up
+Keys: l left left left left left left left left left left left left up up
+Frame: view-017.png
+
+2026-12-06T05:27:33+00:00
+The pale glyph is an anvil. The lime object sits beyond it.
+I want to identify the lime object and the purple neighbor before approaching.
+Requested keys: left left left left left left left left left left left left down down down down down
+Keys: left left left left left left left left left left left left down down down down down
+Frame: view-018.png
+
+2026-12-06T05:27:45+00:00
+Found it. The lime mark is takeable glimmer-brine, sharing one tile with bloom spores, the shambler corpse and fire-moss. It survived the visit to town.
+I would retrieve it if I can get in and out safely. What is moving next to the drop?
+Requested keys: right right down
+Keys: right right down
+Frame: view-019.png
+
+2026-12-06T05:27:50+00:00
+That neighboring purple mark is bloom spores too. I want to approach from the north and avoid spending a turn in the cloud if possible.
+Check whether I already have any equipment for crossing spores.
+Requested keys: esc i
+Keys: esc i
+Frame: view-020.png
+
+2026-12-06T05:27:54+00:00
+Only a hammer is equipped and the available gear list is a dagger. The pack may still contain supplies.
+Check the inventory and available quantities.
+Requested keys: tab
+Keys: tab
+Frame: view-021.png
+
+2026-12-06T05:27:59+00:00
+Two healing tonics are enough for a short foray if I get hurt. Jet Blast sounds like it might blow spores away; I am curious whether that is actually its effect.
+Read the abilities description before deciding to cast anything near the drop.
+Requested keys: tab tab
+Keys: tab tab
+Frame: view-022.png
+
+2026-12-06T05:28:03+00:00
+The hotbar offers Jet Blast in slot three.
+Read what it does.
+Requested keys: down down
+Keys: down down
+Frame: view-023.png
+
+2026-12-06T05:28:08+00:00
+Jet Blast soaks and shoves at two cells. I would rather try reaching from the side than wet potentially useful loot.
+I am heading west on the clear strip just above the anvil, watching for a reaction.
+Requested keys: esc up up left left left left left left left left left left left left
+Keys: esc up up left left left left left left left left left left left left
+Frame: view-024.png
+
+2026-12-06T05:28:19+00:00
+It is dark now. The black backing is gone from the green brine, and the mobile purple mark has vanished. The passage to its east looks open.
+I will close the distance and Look again before entering.
+Requested keys: down down down down left left left left left left left left left left left left
+Keys: down down down down left left left left left left left left left left left left
+Frame: view-025.png
+
+2026-12-06T05:28:29+00:00
+I am diagonally next to the brine at full health. Painting on the ground has changed.
+Verify whether the spores are still in the pile.
+Requested keys: l left down
+Keys: l left down
+Frame: view-026.png
+
+2026-12-06T05:28:34+00:00
+Bloom spores have dropped off the contents list, while the corpse, fire-moss and brine remain. Waiting while I crossed the clearing made collecting it seem safe.
+Open the adjacent menu and look for pickup.
+Requested keys: enter
+Keys: enter
+Frame: view-027.png
+
+2026-12-06T05:28:38+00:00
+There is an adjacent take-items command. I prefer to leave the carcass here.
+Open take items for individual selection.
+Requested keys: g
+Keys: g
+Frame: view-028.png
