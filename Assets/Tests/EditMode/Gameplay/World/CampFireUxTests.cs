@@ -633,7 +633,7 @@ namespace CavesOfOoo.Tests
             {
                 Assert.That(guide.Text, Does.Contain("salvaged timber").And.Contain("dry knotflax chaff")
                     .And.Contain("lamp oil").And.Contain("pitchpod resin").And.Contain("light the coals")
-                    .And.Contain("village campfire").And.Contain("Cook before buying fuel"));
+                    .And.Contain("look for another campfire in a village").And.Contain("If it offers Cook"));
                 StringAssert.Contains(guide.Text, quick);
             }
             var meters = document.Sections.Single(section => section.Heading == "Fire").Text.Split('\n');
