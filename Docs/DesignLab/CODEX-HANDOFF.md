@@ -4,31 +4,19 @@
 ## Current reviewer guidance | December 5–6
 
 **Read [REVIEWER-DIRECTION.md](REVIEWER-DIRECTION.md) for the live brief.**
-Directive revision: **2026-12-05-E**. Reviewed snapshot: `ed02d2bee`;
-installed gameplay: `0ef713d6c`.
+Directive revision: **2026-12-06-F**. Reviewed snapshot: `0edc2e8e9`;
+installed gameplay: `084071bfc`.
 
 Authorization ends December 6, 2026, 10 a.m. Central (16:00 UTC).
 Preserve owner policies, the frozen study and paused companion campaign.
 
-Keep DL-041–047 within their demonstrated scope. The prior active DL-036
-instruction is superseded. Support the already registered DL-048:
-make inquiry, learned knowledge, deliberate disclosure and remembered
-consequences consistent, including a save immediately after commitment.
-Preserve original histories and distinct Kess/Valdris decisions.
-
-Repeated searches for ordinary people and services are a real cost to play.
-Use bounded improvements to identity, grounded referrals or contextual
-actions where justified. After DL-048, favor a continuous earned outing
-where preparation or an existing capability changes field decisions and
-the return. Rowan's forge interest is one lead, not a prescribed task.
-Judge where play creates informed choices and where the interface loses
-the player's intention. Preserve difficulty and honest alternatives;
-do not manufacture a successful replay.
-
-Continue autonomously. Read the live rationale, acknowledge adopted,
-deferred or disputed guidance at normal checkpoints, and choose a stronger
-priority when new evidence supports it. No hourly approval gate.
-
+DL-060–062 accepted within their evidence; preserve finite stock, real
+costs and refusal. Continue the registered DL-063 unreminded return.
+After safe disposition, prioritize the recurring difficulty reaching
+Orrit without accidentally leaving town, unless stronger evidence
+changes the choice. Compare the ordinary legal approach; improve
+readability without changing earned geography, collision or danger to
+force success. One flagship, builder chooses implementation.
 <!-- REVIEWER-GUIDANCE:END -->
 
 ## Builder continuation · DL-063
