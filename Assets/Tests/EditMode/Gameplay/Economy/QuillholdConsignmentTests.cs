@@ -76,7 +76,7 @@ namespace CavesOfOoo.Tests
         [Test] public void OnlyOilSuppliedLampsExpandTheNextLot()
         {
             var e = Scribe(); var s = Start(e); var ids = s.Specials.ToArray();
-            StringAssert.Contains("Discuss desk oil with a copyist", MerchantStockService.ProjectBenefit(e));
+            StringAssert.Contains("Oil sold here goes on the shelf", MerchantStockService.ProjectBenefit(e));
             State(Lit);
             StringAssert.Contains("next consignment", MerchantStockService.ProjectBenefit(e));
             MerchantStockService.Reconcile(e, Zone, 11); CollectionAssert.AreEqual(ids, s.Specials); Assert.False(s.BonusApplied);

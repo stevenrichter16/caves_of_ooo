@@ -360,6 +360,41 @@ namespace CavesOfOoo.Tests
             Assert.False(ConversationManager.VisibleChoices.Any(c => c.Text.Contains("lamps still need oil")));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheScribeCanOnlyTakeOilForLampsStillAtTheCopyDesks(bool removeBoth)
+        {
+            FinishReading();
+            var lamps = zone.GetReadOnlyEntities().Where(e => e.BlueprintName == "QuillholdCopyDesk").ToArray();
+            Assert.AreEqual(2, lamps.Length);
+            var inventory = player.GetPart<InventoryPart>();
+            for (int i = 0; i < 3; i++) Assert.True(inventory.AddObject(factory.CreateEntity("LampOil")));
+            AskAboutLights(giver);
+            var original = ConversationManager.VisibleChoices.Single(c => c.GetAction("GiveCopyDeskOil") != null);
+            // The old price was offered for the hall as it stood. A move and a removal
+            // both take a native lamp out of service without consuming the reader's oil.
+            Assert.True(zone.MoveEntity(lamps[0], 1, 1));
+            if (removeBoth) Assert.True(zone.RemoveEntity(lamps[1]));
+            Assert.False(ConversationActions.TryExecuteAll(original.Actions, giver, player));
+            Assert.AreEqual(3, ConcernItems.CountCarried(player, "LampOil"));
+            Assert.False(world.SettlementManager.HasExistingCondition(City, "Quillhold.DesksLit"));
+            AskAboutLights(giver);
+            var payments = ConversationManager.VisibleChoices.Where(c => c.GetAction("GiveCopyDeskOil") != null).ToList();
+            if (removeBoth)
+            {
+                Assert.That(ConversationManager.CurrentNode.Text.ToLowerInvariant(), Does.Contain("no desk lamp"));
+                Assert.IsEmpty(payments);
+                return;
+            }
+            Assert.That(ConversationManager.CurrentNode.Text.ToLowerInvariant(), Does.Contain("one desk lamp"));
+            Assert.AreEqual(1, payments.Count);
+            Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().IndexOf(payments[0])));
+            Assert.That(ConversationManager.CurrentNode.Text.ToLowerInvariant(), Does.Contain("remaining desk lamp"));
+            Assert.True(world.SettlementManager.HasExistingCondition(City, "Quillhold.DesksLit"));
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "LampOil"));
+            Assert.AreEqual(1, ledger.GetFact(Entry));
+        }
+
         [Test] public void AReaderMayAskWithoutPayingOrCombiningTwoUnderfilledFlasks()
         {
             using var liquids = new W1ContentTests.CopyDeskLiquidScope();

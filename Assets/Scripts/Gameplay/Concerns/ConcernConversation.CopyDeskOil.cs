@@ -18,6 +18,8 @@ namespace CavesOfOoo.Concerns
             private readonly QuillholdCollation.RegisterVisit visit;
             internal readonly SettlementManager Manager;
             internal readonly SettlementState Settlement;
+            private readonly (Entity Left, Entity Right) desks;
+            internal int DeskCount => (desks.Left == null ? 0 : 1) + (desks.Right == null ? 0 : 1);
             internal readonly Dictionary<string, LiquidSupplyQuote> Payments = new();
 
             internal CopyDeskOilOffer(Entity speaker, Entity listener)
@@ -25,12 +27,14 @@ namespace CavesOfOoo.Concerns
                 visit = new QuillholdCollation.RegisterVisit(speaker, listener);
                 Manager = SettlementManager.Current;
                 Settlement = Manager.ExistingSettlement(QuillholdCompositionPlan.ZoneID);
+                desks = QuillholdDeskLighting.InstalledDesks(speaker.SpatialZone);
             }
 
             internal bool Current(LiquidSupplyQuote payment, bool itemsPaid) =>
                 visit.Current(payment.Speaker, payment.Listener) && visit.Narrative.GetFact(QuillholdCollation.EntryFact) == visit.FiledEntry
                 && SettlementManager.Current == Manager && Manager.ExistingSettlement(QuillholdCompositionPlan.ZoneID) == Settlement
                 && QuillholdCollation.NeedsDeskOil(payment.Speaker, payment.Listener)
+                && DeskCount > 0 && QuillholdDeskLighting.InstalledDesks(payment.Speaker.SpatialZone) == desks
                 && (payment.Flask == null || LiquidVesselPart.HasCarriedOil(payment.Listener, payment.Flask))
                 && payment.PaymentCurrent(poured: false, itemsPaid: itemsPaid);
         }
@@ -44,13 +48,23 @@ namespace CavesOfOoo.Concerns
 
         private static NodeData CopyDeskOilNode(ConcernData concern, Entity speaker, Entity listener)
         {
-            var node = Node("desk-oil|" + concern.Id, "\"Three measures of plain lamp oil will serve both desks. "
-                + "Bottles and settled oil from one flask go on the same tally. You keep the flask. Ward oil is for the watch. "
+            var offer = new CopyDeskOilOffer(speaker, listener);
+            if (offer.DeskCount == 0)
+            {
+                var emptyHall = Node("desk-oil|" + concern.Id, "\"There’s no desk lamp left in the copy hall to take oil. Keep yours.\"");
+                emptyHall.Choices.Add(Back());
+                return emptyHall;
+            }
+
+            string request = offer.DeskCount == 1
+                ? "One desk lamp remains in the copy hall. Three measures of plain lamp oil will keep it burning through the evenings."
+                : "Three measures of plain lamp oil will serve both desks.";
+            var node = Node("desk-oil|" + concern.Id, "\"" + request
+                + " Bottles and settled oil from one flask go on the same tally. You keep the flask. Ward oil is for the watch. "
                 + "If you’re buying, try the provisioner at the Larder in Sill. We paid for the collation. The oil would be a gift.\"");
             var approach = concern.Approaches.Find(a => a.Id == "oil");
             if (approach?.Supply is { Blueprint: "LampOil", Count: 3, MeasuredLiquid: "oil", MixMeasuredWithItems: true } supply)
             {
-                var offer = new CopyDeskOilOffer(speaker, listener);
                 CopyDeskOilOffers.Add(node, offer);
                 var bottles = MaterialBill(listener, supply, supply.Count).ToArray();
                 if (bottles.Sum(bottle => bottle.Units) == supply.Count)
@@ -102,8 +116,10 @@ namespace CavesOfOoo.Concerns
 
             if (ConversationManager.CurrentNode == node && ConversationManager.Speaker == speaker && ConversationManager.Listener == listener)
             {
+                string evening = offer.DeskCount == 1 ? "We can work by the remaining desk lamp this evening."
+                    : "That gives the copy desks their evening hours again.";
                 var receipt = Node("desk-oil-received|" + payment.Concern.Id,
-                    "\"Thank you. That gives the copy desks their evening hours again. Your collation is in the register as you left it.\"");
+                    "\"Thank you. " + evening + " Your collation is in the register as you left it.\"");
                 receipt.Choices.Add(Back());
                 ConversationManager.CurrentNode = receipt;
             }

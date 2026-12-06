@@ -53,20 +53,24 @@ namespace CavesOfOoo.Core
                 if (desk != null) return null;
                 desk = owner;
             }
-            return WorldResourceActions.Ground(desk, zone) && QuillholdCompositionBuilder.Valid(desk, DeskBlueprint)
+            return WorldResourceActions.Ground(desk, zone) && zone.GetEntityCell(desk) == cell && QuillholdCompositionBuilder.Valid(desk, DeskBlueprint)
                 && !desk.HasPart<DraggedPart>() && desk.GetPart<RenderPart>().ParentEntity == desk
                 && desk.GetPart<DestructiblePart>().ParentEntity == desk ? desk : null;
         }
 
-        internal static (Cell Left, Cell Right) Sources(Zone zone)
+        internal static (Entity Left, Entity Right) InstalledDesks(Zone zone, bool requireSupply = false)
         {
             var manager = Manager(zone);
-            if (manager == null || !Supplied(manager)) return default;
+            if (manager == null || requireSupply && !Supplied(manager)) return default;
             var sites = Sites.GetValue(manager, world => new DeskSites(world)).Positions;
             if (sites.Count != 2) return default;
-            var left = zone.GetCell(sites[0].X, sites[0].Y);
-            var right = zone.GetCell(sites[1].X, sites[1].Y);
-            return (DeskAt(zone, left) != null ? left : null, DeskAt(zone, right) != null ? right : null);
+            return (DeskAt(zone, zone.GetCell(sites[0].X, sites[0].Y)), DeskAt(zone, zone.GetCell(sites[1].X, sites[1].Y)));
+        }
+
+        internal static (Cell Left, Cell Right) Sources(Zone zone)
+        {
+            var (left, right) = InstalledDesks(zone, requireSupply: true);
+            return (left == null ? null : zone.GetEntityCell(left), right == null ? null : zone.GetEntityCell(right));
         }
 
         internal static bool TryGetCopyHallDesk(Entity owner, Zone zone, out OverworldZoneManager manager, out Cell cell)
