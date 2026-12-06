@@ -1,0 +1,280 @@
+2026-12-06T02:27:45+00:00 | Directed native designer diagnostic. Private copy of seed 24 edition 5 T390 Sill retreat after a scrabbler, 6/40 HP. Goal is to check whether an uncontracted traveler can learn the actual rite, clear Sill water at the physical well, then ask the keeper about the village concern during the temporary reprieve. The investigator knows the comparison and can use source context. No inventory grants, quest reset or teleports, source c97b1bc22c703dd984cc75681be24f6e145382df. Native executable SHA-256 147c1324139acdbb67e606133560bd70e7a3247b8738a587da3637d4bc1e8d62.
+2026-12-06T02:27:45+00:00 | Continue independent fresh profile from DL-025/region-journeys/offering-replay/west-hive-retreat/7be3b1035cde40fb983ef0790d73a2ca, turn 390, Overworld.10.10.0. Quick.sav.gz SHA-256 d57b247ec989181e772027dde95874d78e4fb434b4557dd9a56c2b981fd0dd75; Quick.json SHA-256 bae64bb18cbf7bf3635c15ca5fd2deed895e2b4c084bf4b314361d625a5a100d.
+2026-12-06T02:27:52+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T02:28:22+00:00
+I want to see where I stand, how badly I am hurt, and whether the well is in reach before crossing town.
+Frame: view-001.png
+
+2026-12-06T02:28:42+00:00
+The square and the stone well are right beside me. I have six hit points; I will stay on the surface.
+I want to identify the well before I touch it or speak with anyone.
+Requested keys: c kp3
+Keys: c kp3
+Frame: view-002.png
+
+2026-12-06T02:28:52+00:00
+The well is fouled. Its only active offer is a drink. I leave it alone.
+I walk around the north side of the well and look for a chest next to it.
+Requested keys: esc right right
+Keys: esc right right
+Frame: view-003.png
+
+2026-12-06T02:28:57+00:00
+I can see a little gold-brown object southeast of the square, beside the wall.
+I will step closer and identify it.
+Requested keys: kp3 c kp3
+Keys: kp3 c kp3
+Frame: view-004.png
+
+2026-12-06T02:29:02+00:00
+I found an intact chest on the southeast side.
+I will open it to see whether it contains the keeper’s book.
+Requested keys: o
+Keys: o
+Frame: view-005.png
+
+2026-12-06T02:29:06+00:00
+There are three grimoires, and the Water-Keeper's Grimoire is first.
+I take only that copy and look for it in my pack.
+Requested keys: enter esc i
+Keys: enter esc i
+Frame: view-006.png
+
+2026-12-06T02:29:11+00:00
+The pack is one pound heavier. I have fifty drams and only a dagger equipped.
+I look through my inventory for the new book.
+Requested keys: tab end
+Keys: tab end
+Frame: view-007.png
+
+2026-12-06T02:29:16+00:00
+The Water-Keeper's Grimoire is beside the watering grimoire; these are distinct books. I also have two healing tonics if I need them.
+I open the Water-Keeper’s copy and read its rite.
+Requested keys: up enter a
+Keys: up enter a
+Frame: view-008.png
+
+2026-12-06T02:29:23+00:00
+I learned the rite from the faded ink. I have taken no work from the keeper.
+I step up to the rim to see whether I can use what I know.
+Requested keys: enter esc left c left
+Keys: enter esc left c left
+Frame: view-009.png
+
+2026-12-06T02:29:28+00:00
+Purify the well is the first offer. It promises clear water for a time and says the ring will still need repair.
+I speak the rite here.
+Requested keys: p
+Keys: p
+Frame: view-010.png
+
+2026-12-06T02:29:33+00:00
+The rite cleared the water, according to the notice. Calm's cooldown fell from eight to seven while I stayed at the rim.
+I lower the bucket and examine the ring before deciding whether to drink.
+Requested keys: enter c left x
+Keys: enter c left x
+Frame: view-011.png
+
+2026-12-06T02:29:38+00:00
+The bucket brings up clear water and the ring is still cracked. A lasting repair would use one silver sand and keep the maintenance manual.
+I take a drink of the freshened water.
+Requested keys: esc c left w
+Keys: esc c left w
+Frame: view-012.png
+
+2026-12-06T02:29:44+00:00
+The water was cool. I still have the book, and the chest is only a step away.
+I return to the same chest and look for the borrowed book in the store-from-pack list.
+Requested keys: right c kp3 o right
+Keys: right c kp3 o right
+Frame: view-013.png
+
+2026-12-06T02:29:51+00:00
+I can put the one-pound Water-Keeper's Grimoire back without parting with my own watering grimoire.
+I return the keeper’s copy and check the chest contents.
+Requested keys: h left
+Keys: h left
+Frame: view-014.png
+
+2026-12-06T02:30:01+00:00
+The chest holds all three grimoires again. There is a dark creature north of the well, and one more blow like the last would kill me.
+Before I approach the villagers, I want to check whether I can use one of my two healing tonics.
+Requested keys: esc i tab end up up up enter
+Keys: esc i tab end up up up enter
+Frame: view-015.png
+
+2026-12-06T02:30:08+00:00
+I have two tonics, enough to take one and keep one.
+I drink one and walk west above the well toward the figure at the edge of the square.
+Requested keys: b esc kp7 left left
+Keys: b esc kp7
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-016.png
+
+2026-12-06T02:30:20+00:00
+A soot gremlin caught me and stabbed me for six. The tonic and the hit left me at 18/40. It is directly east of me.
+I try to pin the gremlin with Rime Grip, clear of the villagers, so I can reach the keeper.
+Requested keys: 5 enter
+Keys: 5 enter
+Frame: view-017.png
+
+2026-12-06T02:30:24+00:00
+The creature is still to my right.
+I aim east.
+Requested keys: right
+Keys: right
+Frame: view-018.png
+
+2026-12-06T02:30:32+00:00
+The gremlin is frozen and cannot act. There is someone or something brown just west of the well.
+I use the opening to reach the western edge of the square and see who is there.
+Requested keys: left left left c left
+Keys: left left left c left
+Frame: view-019.png
+
+2026-12-06T02:30:40+00:00
+That shape is an alchemy still. Kesset the provisioner is fighting the gremlin beside the water.
+I look around for villagers and the well-keeper without taking another step into their fight.
+Requested keys: esc l tab
+Keys: esc l tab
+Frame: view-020.png
+
+2026-12-06T02:30:45+00:00
+I see a purple-clad villager north of the well, a few strides clear of the fight.
+I look at that villager.
+Requested keys: kp9 kp9 up up
+Keys: kp9 kp9 up up
+Frame: view-021.png
+
+2026-12-06T02:30:51+00:00
+Nerrel Rillpost is the arcanist. Another villager is crossing the lane farther west.
+I check the western villager’s name and occupation from here.
+Requested keys: left left left left left left left left left left left left left left left
+Keys: left left left left left left left left left left left left left left left
+Frame: view-022.png
+
+2026-12-06T02:31:13+00:00
+The other villager is the apothecary. Kesset is north of the gremlin; the line east from me is clear through the gremlin.
+I use Jet Blast along that line to drive it away from Kesset.
+Requested keys: esc 3 enter right
+Keys: esc 3 enter right
+Frame: view-023.png
+
+2026-12-06T02:31:24+00:00
+Jet Blast fell short, and Kesset has the gremlin's attention. The earlier outing found the keeper in a house east of the square; that is a lead from another traveler, not a location I have verified in this town.
+I skirt the south of the well and the wall, then look at the eastern houses.
+Requested keys: kp3 kp3 kp9 right kp3 right right right
+Keys: kp3 kp3 kp9
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-024.png
+
+2026-12-06T02:31:31+00:00
+The gremlin followed, clawed me for four, and now has six hit points. It is directly north of me, with Kesset one tile off that line.
+I use Ember Spit on the gremlin before it can strike again.
+Requested keys: 1 enter up
+Keys: 1 enter up
+Frame: view-025.png
+
+2026-12-06T02:31:37+00:00
+The gremlin died. I gained 20 experience and standing with the villagers. Kesset survived, and I’m at 14/40.
+I follow the open ground east below the long wall to look for the keeper’s house.
+Requested keys: kp3 kp3 right right right right right right right right right
+Keys: kp3 kp3 right right right right right right right right right
+Frame: view-026.png
+
+2026-12-06T02:31:49+00:00
+I can see a fenced house to the northeast and villagers gathering by a building west of the well. Dusk has fallen.
+I check the eastern buildings first, keeping to the open lane.
+Requested keys: kp9 kp9 right right right right up up up
+Keys: kp9 kp9 right right right right up up up
+Frame: view-027.png
+
+2026-12-06T02:31:58+00:00
+There is a gray figure in the little southwest house by a lantern.
+I look through the open side to identify the resident.
+Requested keys: l kp1 kp1 kp1 kp1 down down
+Keys: l kp1 kp1 kp1 kp1 down down
+Frame: view-028.png
+
+2026-12-06T02:32:06+00:00
+That is the elder sitting on a straw bed. I see another house east of me, with an object near its west side.
+I go around its northwest corner to look for the door and occupant.
+Requested keys: esc kp9 kp9 kp9 right right right up up
+Keys: esc kp9 kp9 kp9 right right right up up
+Frame: view-029.png
+
+2026-12-06T02:32:14+00:00
+The northern entrance is a little east, between lengths of vine wall.
+I look in through the doorway.
+Requested keys: kp3 right right down down
+Keys: kp3 right right down down
+Frame: view-030.png
+
+2026-12-06T02:32:20+00:00
+Two people are in the house. The nearer resident is just inside the door.
+I ask who they are and what work is available.
+Requested keys: c down
+Keys: c down
+Frame: view-031.png
+
+2026-12-06T02:32:25+00:00
+That is Dovrin, the quartermaster. I can reach the other occupied tile by stepping right.
+I identify the other resident.
+Requested keys: esc right c kp3
+Keys: esc right c kp3
+Frame: view-032.png
+
+2026-12-06T02:32:34+00:00
+The quartermaster shares the house with an ordinary villager. Across the lane there is another house with an entrance on its south wall.
+I return to that entrance and look inside.
+Requested keys: esc kp7 up left left left left left left left left left left left left left left kp1 kp1 down
+Keys: esc kp7 up left left left left left left left left left left left left left left kp1 kp1 down
+Frame: view-033.png
+
+2026-12-06T02:32:46+00:00
+I reached the east wall and brushed the vines. The southern door is west of me.
+I circle the wall instead of trying to cross it.
+Requested keys: down down down left left left left left up up
+Keys: down down down left left left left left up up
+Frame: view-034.png
+
+2026-12-06T02:32:55+00:00
+I found an occupied house. A villager inside has a mark above their head.
+I look at their role before asking about their work.
+Requested keys: l kp9 kp9
+Keys: l kp9 kp9
+Frame: view-035.png
+
+2026-12-06T02:33:01+00:00
+Kesset Sedgefold is the well-keeper, distinct from Kesset Wethard who fought beside me. I have stayed in Sill through the night.
+I speak with the keeper and look for their offer of work.
+Requested keys: esc kp9 c kp9 c
+Keys: esc kp9 c kp9 c
+Frame: view-036.png
+
+2026-12-06T02:33:10+00:00
+The keeper already offers to discuss the water being clear for now. The separate ‘Is something wrong here?’ looks like the offer of work.
+I ask that question and read the pitch before making a commitment.
+Requested keys: c
+Keys: c
+Frame: view-037.png
+
+2026-12-06T02:33:14+00:00
+I wait for the whole pitch. I want to see when the keeper says the water was bitter and what they still need.
+Frame: view-038.png
+
+2026-12-06T02:33:17+00:00
+I keep listening while the keeper explains the alternative to the village doing the work.
+Frame: view-039.png
+
+2026-12-06T02:33:21+00:00
+Kesset says they have drawn bitter water more than once. I understand that as the history of this well. They want the ring rebuilt by hand or by the Concord while today’s water is still clear.
+Frame: view-040.png
+
+2026-12-06T02:33:26+00:00
+I have fifty drams, and the mason would cost sixty. I have neither the manual nor silver sand. I want to keep the offer open while I recover.
+I back out without committing and save my real stop beside the keeper.
+Requested keys: c esc f5
+Keys: c esc f5
+Frame: view-041.png

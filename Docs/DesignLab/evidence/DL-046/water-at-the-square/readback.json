@@ -1,0 +1,64 @@
+{
+  "source": "6fd290b84cfe6733d35a578361be49cf3a49a417",
+  "assembly": "e6ccde4f-25d2-4919-99a4-b4af54238324",
+  "method": "Read-only marked Editor snapshots taken alongside ordinary input. The early save was loaded after exiting Play and starting a fresh session.",
+  "checkpoint": "up-from-the-well/back-from-the-cellar, native seed 84 T7010",
+  "observations": [
+    {
+      "name": "before",
+      "tick": 7020,
+      "stage": "Fouled",
+      "expiry": null,
+      "drams": 84,
+      "knowledge": "true",
+      "verifiedPackMatchesOpening": true,
+      "returnedBook": "Overworld.10.10.0 Chest#20098 contains PurifyWaterGrimoire#20099"
+    },
+    {
+      "name": "after",
+      "tick": 7030,
+      "stage": "TemporarilyPurified",
+      "expiry": 7140,
+      "drams": 84,
+      "knowledge": "true",
+      "verifiedPackMatchesOpening": true,
+      "returnedBook": "Overworld.10.10.0 Chest#20098 contains PurifyWaterGrimoire#20099"
+    },
+    {
+      "name": "coldContinue",
+      "tick": 7030,
+      "stage": "TemporarilyPurified",
+      "expiry": 7140,
+      "drams": 84,
+      "knowledge": "true",
+      "verifiedPackMatchesOpening": true,
+      "returnedBook": "Overworld.10.10.0 Chest#20098 contains PurifyWaterGrimoire#20099"
+    },
+    {
+      "name": "returned",
+      "tick": 7170,
+      "stage": "Fouled",
+      "expiry": null,
+      "drams": 84,
+      "knowledge": "true",
+      "verifiedPackMatchesOpening": true,
+      "returnedBook": "Overworld.10.10.0 Chest#20098 contains PurifyWaterGrimoire#20099"
+    }
+  ],
+  "openingPack": [
+    "GodRecipeBook#2707 x1",
+    "WateringGrimoire#2708 x1",
+    "CandyCarrotSeed#2709 x3",
+    "EmberwheatSeed#2710 x2",
+    "HealingTonic#2712 x2",
+    "DriedMeat#2713 x2",
+    "SilverSand#20245 x1",
+    "CandyCarrot#22800 x1",
+    "Torch#26225 x1"
+  ],
+  "visibleVitals": "Before cast, afterward, and after Continue: 14/40 HP, XP 50/115. After the trip: 3/40 HP, XP 50/115. The sari-snake hit twice during six ordinary wait inputs.",
+  "saves": {
+    "firstDraw": "eb6c8a45f12c088060d6a16c226e7e959978ecb8c526ebd125c12c9666c3b079",
+    "returned": "3830c19888d1fd282be5719bf7c0cac71bac4a089b8c2566b77d9a1e7725d72c"
+  }
+}
