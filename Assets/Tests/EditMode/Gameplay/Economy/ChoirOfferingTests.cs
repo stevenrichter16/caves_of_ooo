@@ -125,8 +125,8 @@ namespace CavesOfOoo.Tests
             AskKeeper();
             StringAssert.Contains("8 HP", ConversationManager.CurrentText);
             foreach (var gift in gifts)
-                StringAssert.Contains(gift.GetDisplayName(includeStackCount: false), ConversationManager.CurrentText);
-            StringAssert.DoesNotContain(ore.GetDisplayName(includeStackCount: false), ConversationManager.CurrentText);
+                StringAssert.Contains(gift.GetDisplayName(), ConversationManager.CurrentText);
+            StringAssert.DoesNotContain(ore.GetDisplayName(), ConversationManager.CurrentText);
             var back = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text == "Back.");
             Assert.GreaterOrEqual(back, 0);
             Assert.True(ConversationManager.SelectChoice(back));
@@ -142,7 +142,7 @@ namespace CavesOfOoo.Tests
             ConversationManager.EndConversation();
             Assert.True(ConversationManager.StartConversation(other, walker));
             AskKeeper();
-            StringAssert.Contains(ore.GetDisplayName(includeStackCount: false), ConversationManager.CurrentText);
+            StringAssert.Contains(ore.GetDisplayName(), ConversationManager.CurrentText);
         }
 
         [Test] public void AChangedKeeperShelfRequiresFreshConsentAndThenGivesTheExactGoodsOnce()
@@ -204,7 +204,7 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEqual(gifts, amai.GetPart<InventoryPart>().Objects);
             if (moved)
                 foreach (var gift in gifts)
-                    StringAssert.DoesNotContain(gift.GetDisplayName(includeStackCount: false), ConversationManager.CurrentText);
+                    StringAssert.DoesNotContain(gift.GetDisplayName(), ConversationManager.CurrentText);
             else
                 StringAssert.Contains("8 HP", ConversationManager.CurrentText);
         }
