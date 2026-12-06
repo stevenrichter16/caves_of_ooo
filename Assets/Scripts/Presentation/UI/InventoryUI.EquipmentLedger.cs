@@ -121,12 +121,16 @@ namespace CavesOfOoo.Rendering
                 if (point.x != 1)
                     LBox(new Rect(point.x == 0 ? card.xMax : card.x - 10, card.center.y, 10, 1), LBorder);
                 LFrame(card, selected ? LGold : candidateFits ? LGreen : LBorder, selected ? LSelected : LBackground);
-                float contentTop = card.center.y - 22;
+                bool hand = slot.MeleeRole != null;
+                float contentTop = card.center.y - (hand ? 28 : 22);
                 LLabel(new Rect(card.x + 9, contentTop, card.width - 18, 18),
                     SkillScreenText.Fit(slot.BodyPartName ?? slot.SlotName, 23, 1), selected ? LGold : LMuted, 18);
-                var text = DrawItemRowIcon(new Rect(card.x + 10, contentTop + 23, card.width - 20, 20), slot.EquippedItem);
+                var text = DrawItemRowIcon(new Rect(card.x + 10, contentTop + (hand ? 20 : 23), card.width - 20, 20), slot.EquippedItem);
                 LLabel(text, SkillScreenText.Fit(slot.EquippedItem?.GetDisplayName() ?? "Empty", (int)(text.width / 9), 1),
                     slot.EquippedItem == null ? LMuted : LInk, 18);
+                if (hand)
+                    LLabel(new Rect(card.x + 9, contentTop + 41, card.width - 18, 16),
+                        SkillScreenText.Fit(slot.MeleeRole, 26, 1), LGreen, 16);
                 LHit(card, LedgerHitKind.Equipment, i);
             }
             RenderAvailableGear();

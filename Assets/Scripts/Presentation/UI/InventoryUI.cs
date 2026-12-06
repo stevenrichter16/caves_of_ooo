@@ -276,6 +276,7 @@ namespace CavesOfOoo.Rendering
 
             // Body part picker sub-state (for manual equip)
             public List<BodyPart> BodyParts;
+            public List<string> BodyPartLabels;
             public int BodyPartCursor;
             public bool InBodyPartPicker;
         }
@@ -1294,11 +1295,14 @@ namespace CavesOfOoo.Rendering
 
             if (itemDisplay.IsEquipped)
             {
-                actions.Add(new ItemAction { Label = "Unequip", Command = "unequip" });
+                actions.Add(new ItemAction { Label = WithHandRole("Unequip", EquipmentMeleeReadout.Removal(PlayerEntity, item)), Command = "unequip" });
             }
             else if (equippable != null)
             {
-                actions.Add(new ItemAction { Label = "Equip (auto)", Command = "equip_auto" });
+                var automatic = EquipmentPlanner.Build(PlayerEntity, item);
+                string role = EquipmentMeleeReadout.Placement(automatic);
+                string automaticLabel = role == null ? "Equip (auto)" : $"Equip (auto) - {automatic.ClaimedParts.Find(part => part.Type == "Hand").GetDisplayName()}, {role}";
+                actions.Add(new ItemAction { Label = automaticLabel, Command = "equip_auto" });
                 actions.Add(new ItemAction { Label = "Equip (manual)", Command = "equip_manual" });
             }
 
@@ -1952,6 +1956,8 @@ namespace CavesOfOoo.Rendering
             if (parts.Count == 0) return;
 
             _itemActionPopup.BodyParts = parts;
+            _itemActionPopup.BodyPartLabels = parts.Select(part => WithHandRole(part.GetDisplayName(),
+                part.Type == "Hand" ? EquipmentMeleeReadout.Placement(EquipmentPlanner.Build(PlayerEntity, item, part)) : null)).ToList();
             _itemActionPopup.BodyPartCursor = Math.Max(0, parts.IndexOf(_itemActionPopup.PreferredPart));
             _itemActionPopup.InBodyPartPicker = true;
             Render();

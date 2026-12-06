@@ -52,6 +52,7 @@ namespace CavesOfOoo.Core
             public Entity EquippedItem;
             public string ItemName;
             public Entity DefaultBehavior;
+            public string MeleeRole;
 
             // Paperdoll layout fields
             public int GridX;
@@ -301,6 +302,8 @@ namespace CavesOfOoo.Core
             if (body != null)
             {
                 var parts = body.GetParts();
+                var swings = CombatSystem.GatherMeleeWeapons(parts, new List<CombatSystem.WeaponSlot>());
+                int extraChance = CombatSystem.GetOffHandAttackChancePercent(actor);
                 var extraSlots = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var item in inventory.Objects)
                     if (item?.GetPart<EquippablePart>() is { } gear)
@@ -323,6 +326,7 @@ namespace CavesOfOoo.Core
                             EquippedItem = part._Equipped,
                             ItemName = part._Equipped != null ? part._Equipped.GetDisplayName() : "(empty)",
                             DefaultBehavior = part._DefaultBehavior,
+                            MeleeRole = EquipmentMeleeReadout.Hand(part, swings, part._Equipped, part.FirstSlotForEquipped, extraChance),
                             BodyPartID = part.ID,
                             BodyPartLaterality = part.GetLaterality()
                         };

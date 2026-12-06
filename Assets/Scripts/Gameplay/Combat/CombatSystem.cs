@@ -164,7 +164,8 @@ namespace CavesOfOoo.Core
         private static bool PerformBodyPartAwareAttack(Entity attacker, Entity defender,
             Body body, Zone zone, Random rng, bool singleStrike = false)
         {
-            var weapons = GatherMeleeWeapons(attacker, body);
+            _gatherWeaponsBodyPartsScratch.Clear();
+            var weapons = GatherMeleeWeapons(body.GetParts(_gatherWeaponsBodyPartsScratch), _gatherWeaponsScratch);
 
             if (weapons.Count == 0)
             {
@@ -678,54 +679,31 @@ namespace CavesOfOoo.Core
         private static readonly List<WeaponSlot> _gatherWeaponsScratch = new List<WeaponSlot>(8);
         private static readonly List<BodyPart> _gatherWeaponsBodyPartsScratch = new List<BodyPart>(16);
 
-        private static List<WeaponSlot> GatherMeleeWeapons(Entity attacker, Body body)
+        // Preview callers supply their own result list and a read-only view of the
+        // proposed equipment. They never borrow combat's scratch lists or roll RNG.
+        internal static List<WeaponSlot> GatherMeleeWeapons(List<BodyPart> parts, List<WeaponSlot> result,
+            Func<BodyPart, (Entity item, bool first)> equipment = null)
         {
-            var result = _gatherWeaponsScratch;
             result.Clear();
-            _gatherWeaponsBodyPartsScratch.Clear();
-            var parts = body.GetParts(_gatherWeaponsBodyPartsScratch);
-
-            // Find weapons in Hand body parts.
-            // Equipped weapons take priority; fall back to DefaultBehavior (natural weapons).
             for (int i = 0; i < parts.Count; i++)
             {
                 var part = parts[i];
                 if (part.Type != "Hand") continue;
 
-                // Check equipped weapon first
-                if (part._Equipped != null)
-                {
-                    // A hand supporting the same multi-slot item is occupied;
-                    // it cannot also supply its natural offhand attack.
-                    if (!part.FirstSlotForEquipped) continue;
+                var (item, first) = equipment == null
+                    ? (part._Equipped, part.FirstSlotForEquipped) : equipment(part);
+                if (item != null && !first) continue; // Supporting grip occupies the hand.
+                var weapon = item?.GetPart<MeleeWeaponPart>();
+                if (weapon == null && part.FirstSlotForDefaultBehavior)
+                    weapon = part._DefaultBehavior?.GetPart<MeleeWeaponPart>();
+                if (weapon == null) continue;
 
-                    var wpn = part._Equipped.GetPart<MeleeWeaponPart>();
-                    if (wpn != null)
-                    {
-                        result.Add(new WeaponSlot
-                        {
-                            Weapon = wpn,
-                            BodyPart = part,
-                            IsPrimary = part.Primary || part.DefaultPrimary
-                        });
-                        continue;
-                    }
-                }
-
-                // Fall back to default behavior (natural weapon)
-                if (part._DefaultBehavior != null && part.FirstSlotForDefaultBehavior)
+                result.Add(new WeaponSlot
                 {
-                    var wpn = part._DefaultBehavior.GetPart<MeleeWeaponPart>();
-                    if (wpn != null)
-                    {
-                        result.Add(new WeaponSlot
-                        {
-                            Weapon = wpn,
-                            BodyPart = part,
-                            IsPrimary = part.Primary || part.DefaultPrimary
-                        });
-                    }
-                }
+                    Weapon = weapon,
+                    BodyPart = part,
+                    IsPrimary = part.Primary || part.DefaultPrimary
+                });
             }
 
             // Sort: primary first
@@ -1824,7 +1802,7 @@ namespace CavesOfOoo.Core
         /// to avoid a heap allocation per weapon slot on every melee attack --
         /// short-lived, value-copied data with no identity semantics needed.
         /// </summary>
-        private struct WeaponSlot
+        internal struct WeaponSlot
         {
             public MeleeWeaponPart Weapon;
             public BodyPart BodyPart;

@@ -175,6 +175,8 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        static string WithHandRole(string label, string role) => role == null ? label : label + " - " + role;
+
         void RenderLedgerPopup()
         {
             if (!LedgerHasPopup || _loadoutNameEditing) return;
@@ -209,7 +211,9 @@ namespace CavesOfOoo.Rendering
             }
             else if (_displaceConfirm != null)
             {
-                title = "REPLACE EQUIPMENT?"; owner = _displaceConfirm.ItemToEquip.GetDisplayName();
+                title = "REPLACE EQUIPMENT?";
+                var plan = _displaceConfirm.EquipmentPlacement ?? EquipmentPlanner.Build(PlayerEntity, _displaceConfirm.ItemToEquip, _displaceConfirm.TargetPart);
+                owner = WithHandRole(_displaceConfirm.ItemToEquip.GetDisplayName(), EquipmentMeleeReadout.Placement(plan));
                 LLabel(new Rect(x + 24, y + 134, width - 48, 24), "Will unequip:", LMuted);
                 int line = 0;
                 foreach (var displacement in _displaceConfirm.Displacements)
@@ -226,6 +230,12 @@ namespace CavesOfOoo.Rendering
             {
                 title = "CHOOSE EQUIPMENT"; owner = _equipPopup.TargetSlot.BodyPartName;
                 count = _equipPopup.TotalRows; cursor = _equipPopup.CursorIndex;
+                if (_equipPopup.TargetSlot.SlotName == "Hand" && RealEquipmentPart(_equipPopup.TargetSlot) is { } hand && count > 0)
+                {
+                    string role = _equipPopup.CursorOnRemove ? EquipmentMeleeReadout.Removal(PlayerEntity, hand._Equipped, hand)
+                        : EquipmentMeleeReadout.Placement(EquipmentPlanner.Build(PlayerEntity, _equipPopup.Items[_equipPopup.CursorItemIndex], hand));
+                    owner = WithHandRole(owner, role);
+                }
                 item = i => _equipPopup.HasRemoveOption && i == 0 ? null
                     : _equipPopup.Items[i - (_equipPopup.HasRemoveOption ? 1 : 0)];
                 label = i => _equipPopup.HasRemoveOption && i == 0 ? "Remove current equipment"
@@ -238,7 +248,7 @@ namespace CavesOfOoo.Rendering
                 if (_itemActionPopup.InBodyPartPicker)
                 {
                     title = "EQUIP TO BODY PART"; count = _itemActionPopup.BodyParts?.Count ?? 0; cursor = _itemActionPopup.BodyPartCursor;
-                    label = i => _itemActionPopup.BodyParts[i].GetDisplayName();
+                    label = i => _itemActionPopup.BodyPartLabels[i];
                 }
                 else
                 {
@@ -338,14 +348,19 @@ namespace CavesOfOoo.Rendering
 
             string slots = string.Join(", ", plan.ClaimedParts.Select(part => part.GetDisplayName()));
             LLabel(new Rect(header.x, y + 258, header.width, 24), SkillScreenText.Fit("Equip to " + slots, 72, 1), LInk);
-            LLabel(new Rect(header.x, y + 289, header.width, 22), plan.Displacements.Count == 0 ? "No equipment will be removed." : "Will unequip:", LMuted, 18);
-            for (int i = 0; i < Math.Min(6, plan.Displacements.Count); i++)
+            string role = EquipmentMeleeReadout.Placement(plan);
+            if (role != null)
+                LLabel(new Rect(header.x, y + 284, header.width, 22), SkillScreenText.Fit(role, 80, 1), LGreen, 18);
+            float removalY = y + (role == null ? 289 : 311);
+            int visible = role == null ? 6 : 5;
+            LLabel(new Rect(header.x, removalY, header.width, 22), plan.Displacements.Count == 0 ? "No equipment will be removed." : "Will unequip:", LMuted, 18);
+            for (int i = 0; i < Math.Min(visible, plan.Displacements.Count); i++)
             {
                 var entry = plan.Displacements[i];
                 string line = entry.BodyPart.GetDisplayName() + ": " + entry.Item.GetDisplayName();
-                LLabel(new Rect(header.x, y + 314 + i * 23, header.width, 22), SkillScreenText.Fit(line, 72, 1), LInk, 18);
+                LLabel(new Rect(header.x, removalY + 25 + i * 23, header.width, 22), SkillScreenText.Fit(line, 72, 1), LInk, 18);
             }
-            if (plan.Displacements.Count > 6 || plan.Displacements.Any(entry =>
+            if (plan.Displacements.Count > visible || plan.Displacements.Any(entry =>
                 entry.BodyPart.GetDisplayName().Length + entry.Item.GetDisplayName().Length + 2 > 72))
                 LLabel(new Rect(header.x, y + 456, header.width, 22),
                     NativeGamepadInput.IsConnected ? "LT+RT for all replacements" : "F1 for all replacements", LMuted, 18);
