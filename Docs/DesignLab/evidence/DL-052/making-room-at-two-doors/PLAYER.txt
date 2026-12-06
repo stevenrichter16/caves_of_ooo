@@ -1,0 +1,13 @@
+2026-12-06T04:50:57+00:00 | Directed comparison on the same T3849 journey, seed 137 edition 5. Read the quartermaster and weaponsmith courtesy and request choices. At the occupied bed choose step aside instead of accepting the request., source 1657448895f2f084ce2e865953bce8187efdd75e. Native executable SHA-256 335135f554a3093d5ec671384d559d3264998db1178260a9379fe41545e8a629.
+2026-12-06T04:50:57+00:00 | Continue independent fresh profile from DL-051/matched-before-the-question/cinderhold-arrival/a063e2811939474dbc35d354fae2057f, turn 3849, Overworld.6.6.0. Quick.sav.gz SHA-256 0a5a7cb26a82cf2ed0b0ca16daf1934a7178cf40d55d8741fc2c58d5085e56fa; Quick.json SHA-256 1e529ab6c2e7b0582141ef320f1584979b50b0a8061d77074409ee9b3bcbe8bd.
+2026-12-06T04:51:08+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T04:51:16+00:00 | On this matched copy I will walk to the forge and compare the actual courtesy shortcut before moving anybody. | Keys right*15 up*5 c kp7 | at-the-quartermaster.jpg
+2026-12-06T04:51:40+00:00 | Rennel has S beside ask to step aside. I will check the same action where the bed and the regional request share a cell. | Keys esc right*2 down*13 left c kp1 a a | at-the-occupied-bed.jpg
+2026-12-06T04:51:59+00:00 | The bed menu puts S beside courtesy, Q beside reading and A beside accepting. I will press S and see whether he moves. | Keys s | pressing-s.jpg
+2026-12-06T04:52:17+00:00 | Nerrel stepped aside. From here I will open Look and see who is still in sight in the rest house rather than cursor across each person. | Keys shift+l tab | several-in-the-rest-house.jpg
+2026-12-06T04:52:45+00:00 | I can see a sari-snake twelve east and seven north. I will use its displayed D to check its actual cell before moving onto the old bed. | Keys d | the-snake-across-the-yard.jpg
+2026-12-06T04:53:13+00:00 | The snake is on packed road, hostile and at full health; I am still in the rest house. I want to see whether the original bed is free. | Keys esc c kp1 | back-to-the-bed.jpg
+2026-12-06T04:53:52+00:00 | The unobstructed bed offers sleep. I will use it and check whether I actually recover. | Keys s | sleeping-in-the-freed-bed.jpg
+2026-12-06T04:54:19+00:00 | The game says to stand on the bed first. I will step southwest into the tile Nerrel vacated, then inspect what I can do underfoot. | Keys kp1 c . | on-the-straw-bed.jpg
+2026-12-06T04:54:38+00:00 | I am standing on the straw bed. I expect sleeping here to restore health. | Keys s | earned-rest.jpg
+2026-12-06T04:55:21+00:00 | Standing on the freed tile let me sleep, restoring 13 HP from 27 to 40. No job accepted. Nearby inspection of the hostile snake took me across the yard only with the Look cursor.

@@ -1,0 +1,294 @@
+2026-12-06T04:50:16+00:00 | Limited-knowledge simulated player in a new thread. Assigned situation: Sill, one dram, and an open choir-iron request. Consider finding the arcanist. The player chooses what to attempt. Original arrival, seed 137 edition 5, T5150., source 1657448895f2f084ce2e865953bce8187efdd75e. Native executable SHA-256 335135f554a3093d5ec671384d559d3264998db1178260a9379fe41545e8a629.
+2026-12-06T04:50:16+00:00 | Continue independent fresh profile from DL-052/working-back-the-price/sill-arrival/a063e2811939474dbc35d354fae2057f, turn 5150, Overworld.10.10.0. Quick.sav.gz SHA-256 1ecbd1aa93e7c7b87cc932963082e059ce39cda6e312b27ee0a83591ace9130a; Quick.json SHA-256 dabb1a100f47cd8804b51c32c1842bce375c23fbc71accc705ba8b741fb8aed8.
+2026-12-06T04:50:24+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T04:51:09+00:00
+Frame: view-001.png
+
+2026-12-06T04:51:18+00:00
+I appear beside two ochre shapes and a little stall. I cannot identify people by their icons yet. There is a previous trade for a sword in the log.
+F1 may give me controls for looking and talking.
+Requested keys: f1
+Keys: f1
+Frame: view-002.png
+
+2026-12-06T04:51:22+00:00
+Field notes open with controller bindings first.
+I will page through to the keyboard controls.
+Requested keys: right
+Keys: right
+Frame: view-003.png
+
+2026-12-06T04:51:27+00:00
+There is a visible points of interest list for controllers, which sounds promising.
+I will see whether there is a matching keyboard shortcut.
+Requested keys: right
+Keys: right
+Frame: view-004.png
+
+2026-12-06T04:51:31+00:00
+C talks in a direction. L looks. I see two figures northwest, with one immediately next to me.
+I will talk to the gold figure northwest. Maybe they are the arcanist or know her.
+Requested keys: esc c kp7
+Keys: esc c kp7
+Frame: view-005.png
+
+2026-12-06T04:51:36+00:00
+That was grass. I may have misidentified my own icon. I want to see where the look cursor starts.
+Looking should mark my current location. A step northwest should identify the selected square.
+Requested keys: esc l kp7
+Keys: esc l kp7
+Frame: view-006.png
+
+2026-12-06T04:51:41+00:00
+I am the gold figure. The brown one is two tiles west. The look panel offers Tab In sight.
+I expect the in-sight list to tell me whether the arcanist is even here.
+Requested keys: tab
+Keys: tab
+Frame: view-007.png
+
+2026-12-06T04:51:45+00:00
+I only see a soot gremlin on the list. I want to inspect that brown shape anyway. It might be a sign.
+From the look square I last had, southwest should be the object.
+Requested keys: esc kp1
+Keys: esc kp1
+Frame: view-008.png
+
+2026-12-06T04:51:50+00:00
+The brown shape is an alchemy still. The arcanist might work here. I want to check the still before going further around the buildings.
+While looking at the still, Enter should bring up some information or actions.
+Requested keys: enter
+Keys: enter
+Frame: view-009.png
+
+2026-12-06T04:51:54+00:00
+The still takes my fire-moss. With only one dram, turning moss into something I could trade appeals to me.
+I will add the moss and see what I can brew.
+Requested keys: c
+Keys: c
+Frame: view-010.png
+
+2026-12-06T04:51:59+00:00
+Fire-moss alone makes nothing, and the preview saved me from wasting it. I see two roofed-stall shapes and a smaller tan object due east.
+I will look at the small nearby shape first, five or six squares east of the still.
+Requested keys: esc right right right right right right
+Keys: esc right right right right right right
+Frame: view-011.png
+
+2026-12-06T04:52:06+00:00
+That is a chest. The shape inside the stone building to the north looks much more like a storefront.
+Moving the cursor north to that building should identify that shop.
+Requested keys: kp9 up up up up up
+Keys: kp9 up up up up up
+Frame: view-012.png
+
+2026-12-06T04:52:11+00:00
+The north shop is a market stall! Nobody has to be shown on the people list to sell things here, I suspect.
+Enter should tell me who trades here or what I can buy.
+Requested keys: enter
+Keys: enter
+Frame: view-013.png
+
+2026-12-06T04:52:15+00:00
+There is no trade option on the stall at this distance. I want to read it.
+Examine might have an owner's name or a clue.
+Requested keys: x
+Keys: x
+Frame: view-014.png
+
+2026-12-06T04:52:19+00:00
+The Larder’s provisioner works at this counter Dawn through Height. The counter actually tells me the shopkeeper and schedule. The outdoor eastern awning might belong to the arcanist.
+I will return to looking, then inspect the eastern counter.
+Requested keys: esc esc
+Keys: esc esc
+Frame: view-015.png
+
+2026-12-06T04:52:24+00:00
+I closed look entirely. I'll walk closer to the eastern stall, keeping north of the gremlin. This might reveal a living shopkeeper.
+Two northeast steps then a short walk east should bring more of the square into view.
+Requested keys: kp9 kp9 right right right right right right right right
+Keys: kp9 kp9 right right right right right right right right
+Frame: view-016.png
+
+2026-12-06T04:52:33+00:00
+I can hear a weaponsmith called Dovrin fighting a sari-snake. There is a soot gremlin beside me. Dovrin might know his fellow traders, if he survives.
+I will check who is visible and whether I can find Dovrin before he is injured worse.
+Requested keys: l tab
+Keys: l tab
+Frame: view-017.png
+
+2026-12-06T04:52:38+00:00
+No sign of the smith. I couldn't help from here, and I can see the awning directly east.
+I will inspect the eastern stall from here first so I have somewhere to go.
+Requested keys: esc right right right right right right right right right right right right enter x
+Keys: esc right right right right right right right right right right right right enter x
+Frame: view-018.png
+
+2026-12-06T04:52:50+00:00
+Eastern stall has only generic text, so I will leave it. I wonder if the quest gives me an actual name, or whether there's a route to the other counters.
+I will return to the controls and find the keyboard navigation for quests and points of interest.
+Requested keys: esc esc f1 right right right
+Keys: esc esc f1 right right right
+Frame: view-019.png
+
+2026-12-06T04:52:56+00:00
+Q opens the quest log. I'll look up the choir-iron request.
+I expect it to tell me the recipient or some geography.
+Requested keys: esc q
+Keys: esc q
+Frame: view-020.png
+
+2026-12-06T04:53:01+00:00
+Nerrel Mosswick is the smith who wants the item. I will read the terms before committing my possessions.
+Field Notes might have the reward or another source for the ore.
+Requested keys: tab
+Keys: tab
+Frame: view-021.png
+
+2026-12-06T04:53:08+00:00
+The smith pays 24 drams and fire clay. I'd rather not damage standing by digging, and wouldn't trade my new sword for this fee. I'll search north along the houses for a third counter.
+Heading north along the edge of the building should open more sight lines.
+Requested keys: esc up up up up up up
+Keys: esc up
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-022.png
+
+2026-12-06T04:53:13+00:00
+The soot gremlin stabbed me for five. It is directly southwest, so I have to deal with it if I want to keep looking. The smith is bleeding somewhere.
+Bumping southwest with my flame-quenched sword should drive off the gremlin.
+Requested keys: kp1
+Keys: kp1
+Frame: view-023.png
+
+2026-12-06T04:53:18+00:00
+My attack actually used a dagger for one damage. The gremlin has nine health, I have 21 and I cannot afford another long exchange. Jet Blast sounds like it will push the thing back.
+I will use Jet Blast southwest to open space.
+Requested keys: 3 kp1
+Keys: 3 kp1
+Frame: view-024.png
+
+2026-12-06T04:53:23+00:00
+That only drenched the gremlin. Calm is ready again, and this time I will walk away without attacking it.
+Calm southwest should let me head into the houses.
+Requested keys: 6 kp1
+Keys: 6 kp1
+Frame: view-025.png
+
+2026-12-06T04:53:29+00:00
+The gremlin is peaceful for a while. Dovrin died and Kesset the well-keeper looks shaken. I don't want to be the next casualty over 24 drams. I'd like to find a bed, or at least shelter near a house.
+I will walk west to the entrance of the provisioner's building and step north inside.
+Requested keys: left left left left left left left left left up up up
+Keys: left left left left left left left left left up up up
+Frame: view-026.png
+
+2026-12-06T04:53:37+00:00
+At Dusk I can now see someone in purple by the southwestern house. I want to check who that is before calling it a night.
+The in-sight list should identify them.
+Requested keys: l tab
+Keys: l tab
+Frame: view-027.png
+
+2026-12-06T04:53:42+00:00
+A scribe, not an arcanist. That's still someone I could ask for directions. I'll try talking.
+Selecting the scribe then Enter may show what I can ask.
+Requested keys: enter enter
+Keys: enter enter
+Frame: view-028.png
+
+2026-12-06T04:53:48+00:00
+I can only examine from here. I see a friendly scribe on a door tile. I can cross by way of the still and keep clear of the east side where I calmed the gremlin.
+I will head south and southwest to get within speaking distance of the scribe.
+Requested keys: esc esc down down down kp1 kp1 kp1 kp1 kp1 kp1 kp1 kp1
+Keys: esc esc down down down kp1 kp1 kp1 kp1 kp1 kp1 kp1 kp1
+Frame: view-029.png
+
+2026-12-06T04:53:58+00:00
+The scribe moved from the doorway to the town center while I was coming over. I now see someone still inside the southwestern house. I'll check for the arcanist again.
+The list should identify whoever is in this house and whether the moving scribe is heading to work.
+Requested keys: l tab
+Keys: l tab
+Frame: view-030.png
+
+2026-12-06T04:54:04+00:00
+Merchant, seven west and one south. That sounds closer to what I need than a scribe. I will make for the open door and ask the merchant first.
+Moving southwest then west should let me stand one tile east of the merchant.
+Requested keys: esc esc kp1 left left left left left
+Keys: esc esc kp1 left left left left left
+Frame: view-031.png
+
+2026-12-06T04:54:11+00:00
+There's a whole room of people! I am two spaces from the merchant. The snake is dead, so for the moment I feel better about the walk.
+I'll take one more step then talk to the merchant on my left.
+Requested keys: left c left
+Keys: left c left
+Frame: view-032.png
+
+2026-12-06T04:54:16+00:00
+The generic pile menu has examine and everything here. Sitting is listed as an affliction. I'll select the merchant specifically instead of the chair.
+Everything here should let me select the person and talk.
+Requested keys: a
+Keys: a
+Frame: view-033.png
+
+2026-12-06T04:54:19+00:00
+The merchant is the first choice in the pile.
+Choosing them should show me their personal actions.
+Requested keys: a
+Keys: a
+Frame: view-034.png
+
+2026-12-06T04:54:24+00:00
+Only chat and examine. Fair enough, they're off duty, in a chair.
+I'll chat and see if they tell me where to look.
+Requested keys: c
+Keys: c
+Frame: view-035.png
+
+2026-12-06T04:54:30+00:00
+Kess Ballow trades jungle goods even inside. I'll see what he carries and what my fire-moss is worth.
+Trade might have ore or healing supplies or a way to raise some cash.
+Requested keys: d
+Keys: d
+Frame: view-036.png
+
+2026-12-06T04:54:36+00:00
+Kess has no ore. He wants 41 for a tonic and would only pay two for my moss. I have a healing tonic already. I'll keep my pack, check the people in his room, then stop here for the night.
+Closing trade and conversation should put me back in the room.
+Requested keys: esc
+Keys: esc
+Frame: view-037.png
+
+2026-12-06T04:54:41+00:00
+Two more people stand behind the merchant. No more travel tonight but I could easily speak to either.
+Look then Tab should tell me which trades they practice.
+Requested keys: l tab
+Keys: l tab
+Frame: view-038.png
+
+2026-12-06T04:54:47+00:00
+A Reedfall villager, same surname as the dead smith, and Brinna Driftbent the quartermaster. I'd like to tell Yevven what happened or ask about his neighbors before I rest.
+Going northwest one, then interacting west, should let me talk to Yevven.
+Requested keys: esc esc kp7 c left
+Keys: esc esc kp7 c left
+Frame: view-039.png
+
+2026-12-06T04:54:53+00:00
+I've found Yevven directly without going through a pile this time.
+Chat might let me ask about the death or the arcanist.
+Requested keys: c
+Keys: c
+Frame: view-040.png
+
+2026-12-06T04:54:58+00:00
+He doesn't mention Dovrin by name, and I can't tell him. Asking what I should be careful about seems appropriate after the gremlin.
+I'll hear Yevven's warning before I call it a night.
+Requested keys: b
+Keys: b
+Frame: view-041.png
+
+2026-12-06T04:55:04+00:00
+Yevven says the well needs tending and warns me off drinking from it. That gives Kesset a reason to matter beyond seeing him shaken in the log. I want to check on the well-keeper next time. I leave the ore request open. No price or shopkeeper found for the ore tonight.
+I'll leave the conversation, quick-save here inside, and end my visit.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-042.png
