@@ -426,6 +426,101 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(Act("north-oath-arch", MorrowfastQuests.LoudBellCommand, out _)); Assert.IsTrue(Act("north-oath-arch", MorrowfastQuests.RingBellCommand, out _));
             Assert.GreaterOrEqual(MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor").GetPart<MorrowfastResidentPart>().LastBellTurn, 0);
         }
+
+        private static int BellQuestionIndex() => ConversationManager.VisibleChoices.ToList()
+            .FindIndex(choice => choice.GetAction("AskMorrowfastHeardBell") != null);
+
+        private int OpenBellGreeting(string resident)
+        {
+            ConversationManager.EndConversation();
+            Assert.IsTrue(ConversationManager.StartConversation(Approach(resident), player));
+            return BellQuestionIndex();
+        }
+
+        private string AskAboutBell(string resident)
+        {
+            int question = OpenBellGreeting(resident);
+            Assert.That(question, Is.GreaterThanOrEqualTo(0), resident);
+            var topics = ConversationManager.VisibleChoices.Select(c => c.Text).ToArray();
+            Assert.IsTrue(ConversationManager.SelectChoice(question));
+            Assert.AreEqual("HeardWatchBell", ConversationManager.CurrentNode.ID);
+            string response = ConversationManager.CurrentText;
+            int back = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == "Start");
+            Assert.That(back, Is.GreaterThanOrEqualTo(0));
+            Assert.IsTrue(ConversationManager.SelectChoice(back));
+            CollectionAssert.AreEqual(topics, ConversationManager.VisibleChoices.Select(c => c.Text).ToArray());
+            ConversationManager.EndConversation();
+            return response;
+        }
+
+        [Test] public void SavedHearersRecallTheirOwnLastRingEvenAfterTheClapperChanges()
+        {
+            manager.SetActiveZone(zone);
+            Assert.AreEqual(-1, OpenBellGreeting("farra-sprig"));
+            ConversationManager.EndConversation();
+            Assert.IsTrue(Act("north-oath-arch", MorrowfastQuests.RingBellCommand, out _));
+            string farra = AskAboutBell("farra-sprig"), hesta = AskAboutBell("north-guard-east");
+            Assert.That(farra, Does.Contain("clear ring").And.Contain("supper"));
+            Assert.That(hesta, Does.Contain("ringing note").And.Contain("slate"));
+            Assert.IsFalse(StoryletPart.Current.IsQuestActive(MorrowfastQuests.BellQuestId));
+
+            Assert.IsTrue(Talk("north-guard-west", "accept-bell"));
+            Assert.IsTrue(Act("rope-reserve-coil", MorrowfastQuests.InspectCordCommand, out _));
+            Assert.IsTrue(player.GetPart<InventoryPart>().AddObject(factory.CreateEntity("FireClay")));
+            Assert.IsTrue(Act("north-oath-arch", MorrowfastQuests.RepairBellCommand, out _));
+            Assert.AreEqual(hesta, AskAboutBell("north-guard-east"));
+            Assert.IsTrue(Act("north-oath-arch", MorrowfastQuests.RingBellCommand, out _));
+            Assert.That(MessageLog.GetLast(), Does.Contain("two watchkeepers"));
+            int offer = OpenBellGreeting("north-guard-west");
+            Assert.That(offer, Is.GreaterThan(3));
+            Assert.AreEqual("report-bell", ConversationManager.VisibleChoices[3].GetAction("MorrowfastAction"));
+            ConversationManager.EndConversation();
+
+            Assert.IsTrue(Act("north-oath-arch", MorrowfastQuests.LoudBellCommand, out _));
+            var saved = MorrowfastTestWorld.RoundTrip(manager, player, factory);
+            zone = SettlementRuntime.ActiveZone = saved.ZoneManager.ActiveZone;
+            player = StoryletPart.LocalPlayer = saved.Player;
+            Assert.That(AskAboutBell("north-guard-east"), Does.Contain("soft tap").And.Contain("slate"));
+            Assert.That(AskAboutBell("north-guard-west"), Does.Contain("low note").And.Contain("frogs"));
+            Assert.AreEqual(farra, AskAboutBell("farra-sprig"));
+            Assert.AreEqual(0, Units("FireClay"));
+            Assert.AreEqual(0, player.GetIntProperty(MorrowfastQuests.EddenConsent));
+        }
+
+        [Test] public void TimestampOnlyHearingHasAnUnspecifiedSoundAndRequiresTheLivingSpeaker()
+        {
+            const string resident = "north-guard-east";
+            var hesta = Approach(resident);
+            // Legacy records have the hearing tick alone. The arch's setting cannot supply the missing note.
+            hesta.GetPart<MorrowfastResidentPart>().LastBellTurn = 0;
+            MorrowfastSceneRuntime.FindOwner(zone, "north-oath-arch").Properties["MorrowfastBellMode"] = "quiet";
+            Assert.That(AskAboutBell(resident), Does.Contain("I remember hearing").And.Not.Contain("soft"));
+            int stale = OpenBellGreeting(resident);
+            Assert.That(stale, Is.GreaterThanOrEqualTo(0));
+            Assert.IsTrue(zone.RemoveEntity(hesta));
+            Assert.IsTrue(ConversationManager.SelectChoice(stale));
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(-1, BellQuestionIndex());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void QuietRingWithAMissingWatchkeeperReportsSoundAndOnlyThePresentHearerRemembers(bool eastAlive)
+        {
+            Assert.IsTrue(Talk("north-guard-west", "accept-bell"));
+            Assert.IsTrue(Act("rope-reserve-coil", MorrowfastQuests.InspectCordCommand, out _));
+            Assert.IsTrue(player.GetPart<InventoryPart>().AddObject(factory.CreateEntity("FireClay")));
+            Assert.IsTrue(Act("north-oath-arch", MorrowfastQuests.RepairBellCommand, out _));
+            var west = MorrowfastSceneRuntime.FindOwner(zone, "north-guard-west");
+            var east = MorrowfastSceneRuntime.FindOwner(zone, "north-guard-east");
+            Assert.IsTrue(zone.RemoveEntity(west));
+            if (!eastAlive) east.GetStat("Hitpoints").BaseValue = 0;
+            Assert.IsTrue(Act("north-oath-arch", MorrowfastQuests.RingBellCommand, out _));
+            Assert.That(MessageLog.GetLast(), Is.EqualTo("A low bell note sounds beneath the arch."));
+            Assert.AreEqual(-1, west.GetPart<MorrowfastResidentPart>().LastBellTurn);
+            Assert.AreEqual(eastAlive, east.GetPart<MorrowfastResidentPart>().LastBellTurn >= 0);
+            Assert.AreEqual(-1, OpenBellGreeting("farra-sprig"));
+        }
         [Test] public void SupperQuestMovesTheRealStoolWithinItsRoomAndCannotBeRepeated()
         {
             Assert.IsTrue(Talk("farra-sprig", "accept-supper")); Assert.IsFalse(Talk("farra-sprig", "report-supper"));

@@ -32,7 +32,7 @@ namespace CavesOfOoo.Core
             var ac = zone.GetEntityCell(actor); var tc = zone.GetEntityCell(target);
             return ac != null && tc != null && ac.Objects.Contains(actor) && tc.Objects.Contains(target);
         }
-        private static bool ResidentPresent(Entity speaker, Entity actor, out string resident)
+        internal static bool ResidentPresent(Entity speaker, Entity actor, out string resident)
         {
             resident = speaker?.GetPart<MorrowfastResidentPart>()?.ResidentId;
             var zone = SettlementRuntime.ActiveZone;
@@ -187,14 +187,17 @@ namespace CavesOfOoo.Core
             {
                 if (id != "north-oath-arch") return false;
                 bool quiet = target.GetProperty("MorrowfastBellMode") == "quiet";
+                int heard = 0;
                 foreach (var person in zone.GetAllEntities())
                 {
-                    var part = person.GetPart<MorrowfastResidentPart>(); if (part == null || person.GetStatValue("Hitpoints") <= 0) continue;
+                    var part = person.GetPart<MorrowfastResidentPart>(); if (part == null || person.GetStatValue("Hitpoints") <= 0 || CombatSystem.IsDeathHandled(person)) continue;
                     if (quiet && part.ResidentId != "north-guard-west" && part.ResidentId != "north-guard-east") continue;
-                    var ev = GameEvent.New("MorrowfastBellRung"); person.FireEventAndRelease(ev);
+                    var ev = GameEvent.New("MorrowfastBellRung", "Mode", quiet ? "quiet" : "loud"); person.FireEventAndRelease(ev);
+                    heard++;
                     var cell = zone.GetEntityCell(person); AsciiFxBus.EmitParticle(zone, cell.X, cell.Y - 1, '!', "&y", 0.4f);
                 }
-                MessageLog.Add(quiet ? "A low bell note turns the two watchkeepers' heads." : "The bare bell rings across the square. Morrowfast's residents look toward the arch.");
+                if (quiet) MessageLog.Add(heard == 2 ? "A low bell note turns the two watchkeepers' heads." : "A low bell note sounds beneath the arch.");
+                else MessageLog.Add(heard > 1 ? "The bare bell rings across the square. Morrowfast's residents look toward the arch." : "The bare bell rings across the square.");
             }
             else if (command == MoveStoolCommand)
             {

@@ -672,6 +672,7 @@ Part CavesOfOoo.Core.MorrowfastPropPart | reflected
 Part CavesOfOoo.Core.MorrowfastQuestPropPart | reflected
   ComponentId:System.String
 Part CavesOfOoo.Core.MorrowfastResidentPart | reflected
+  LastBellMode:System.String
   LastBellTurn:System.Int32
   ResidentId:System.String
 Part CavesOfOoo.Core.MorrowfastSceneStatePart | reflected

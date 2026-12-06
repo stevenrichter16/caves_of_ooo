@@ -262,6 +262,7 @@ namespace CavesOfOoo.Core
                 }
             }
 
+            MorrowfastResidentPart.AddBellQuestion(_visibleChoices);
             HouseWitnessDirections.AppendChoices(_visibleChoices);
             PosyMessageDirections.AppendChoice(_visibleChoices);
             PosyPitchpodDirections.AppendChoice(_visibleChoices);

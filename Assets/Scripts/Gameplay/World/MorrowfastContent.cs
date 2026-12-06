@@ -36,6 +36,7 @@ namespace CavesOfOoo.Core
                 if (!MorrowfastQuests.TryConversation(speaker, player, command)) MessageLog.Add("That conversation cannot change anything now.");
             });
             ConversationPredicates.Register("IfMorrowfastCan", MorrowfastQuests.CanConversation);
+            ConversationActions.RegisterRequired(MorrowfastResidentPart.AskBellAction, MorrowfastResidentPart.AskAboutBell);
             ConversationActions.RegisterRequired("MorrowfastExpedition", (speaker, player, command) =>
                 MorrowfastExpedition.TryConversation(speaker, player, command) ? null : "supply_errand_unavailable");
             ConversationPredicates.Register("IfMorrowfastExpeditionCan", MorrowfastExpedition.CanConversation);
@@ -50,6 +51,12 @@ namespace CavesOfOoo.Core
         private static void LoadConversations() { var a = Resources.Load<TextAsset>("Content/Conversations/Morrowfast"); if (a != null) ConversationLoader.LoadFromJson(a.text, a.name); }
         private static void LoadQuests() { var a = Resources.Load<TextAsset>("Content/Data/Storylets/Morrowfast"); if (a != null) StoryletRegistry.LoadFromJson(a.text, a.name); }
 
+        internal static string ResidentConversationId(string residentId)
+        {
+            int index = Array.IndexOf(ResidentIds, residentId);
+            return index < 0 ? null : "Morrowfast_" + Names[index].Split(' ')[0];
+        }
+
         public static Entity CreateResident(string componentId, EntityFactory factory)
         {
             int index = Array.IndexOf(ResidentIds, componentId);
@@ -63,7 +70,7 @@ namespace CavesOfOoo.Core
                 bp.Parts["Render"]["DisplayName"] = Names[index]; bp.Parts["Render"]["RenderString"] = "@";
                 bp.Parts["Render"]["ColorString"] = index < 2 ? "&y" : index == 2 ? "&C" : "&g";
                 SetPart(bp, "Brain", "Wanders", "false", "WandersRandomly", "false", "Passive", "true", "Staying", "true");
-                SetPart(bp, "Conversation", "ConversationID", "Morrowfast_" + first);
+                SetPart(bp, "Conversation", "ConversationID", ResidentConversationId(componentId));
                 SetPart(bp, "MorrowfastResidentPart", "ResidentId", componentId);
                 SetPart(bp, "Examinable", "Text", Descriptions[index]);
                 bp.Tags["Faction"] = "Stillcord"; bp.Tags["Tier"] = "1";
