@@ -74,7 +74,8 @@ namespace CavesOfOoo.Tests
                 Assert.That(option, Is.GreaterThanOrEqualTo(0));
                 Assert.True(ConversationManager.SelectChoice(option));
                 StringAssert.Contains("weaponsmith", ConversationManager.CurrentText);
-                StringAssert.Contains("rest house across the yard to the south", ConversationManager.CurrentText);
+                StringAssert.Contains("paved yard", ConversationManager.CurrentText);
+                StringAssert.Contains("rest house", ConversationManager.CurrentText);
                 Assert.True(ConversationManager.SelectChoice(0)); // Back to the counter.
                 option = Row();
                 Assert.That(option, Is.GreaterThanOrEqualTo(0));
@@ -83,6 +84,41 @@ namespace CavesOfOoo.Tests
                 Assert.True(ConversationManager.SelectChoice(option));
                 Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
                 Assert.AreEqual(-1, Row(), "The old selection cannot promise a missing physical destination.");
+            }
+            finally { ConversationManager.EndConversation(); }
+        }
+
+        [TestCase("Quartermaster")]
+        [TestCase("Tinker")]
+        public void OffDutyLocalKeepsTheDirectionsButAVisitorFromAnotherTownCannotGiveThem(string role)
+        {
+            using var scope = new HotbarSaveFixture(false, false);
+            var factory = GrovelandsCompositionTests.Factory();
+            var world = OverworldZoneManager.CreateDetached(factory, 137, true);
+            var town = world.GetZone(CinderholdCompositionPlan.ZoneID);
+            world.SetActiveZone(town);
+            var resident = town.GetReadOnlyEntitiesWithPart<ConversationPart>().First(actor =>
+                actor.BlueprintName == role && actor.GetProperty("SettlementId") == town.ZoneID);
+            var player = factory.CreateEntity("Player");
+            Assert.True(town.MoveEntity(resident, 40, 13));
+            Assert.True(town.AddEntity(player, 41, 13));
+            Assert.False(town.GetEntityCell(resident).IsInterior);
+            ConversationLoader.LoadAll();
+            try
+            {
+                Assert.True(ConversationManager.StartConversation(resident, player));
+                int Row() => ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == "CinderholdWeaponsmith");
+                int row = Row();
+                Assert.That(row, Is.GreaterThanOrEqualTo(0), "A resident by the well can explain the public buildings.");
+                Assert.True(ConversationManager.SelectChoice(row));
+                StringAssert.Contains("weaponsmith", ConversationManager.CurrentText);
+                Assert.True(ConversationManager.SelectChoice(0));
+                row = Row();
+                Assert.That(row, Is.GreaterThanOrEqualTo(0));
+                resident.Properties["SettlementId"] = WorldMap.StartingZoneID;
+                Assert.True(ConversationManager.SelectChoice(row));
+                Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+                Assert.AreEqual(-1, Row());
             }
             finally { ConversationManager.EndConversation(); }
         }

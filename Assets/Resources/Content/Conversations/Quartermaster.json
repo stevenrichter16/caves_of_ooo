@@ -33,7 +33,7 @@
         },
         {
           "ID": "CinderholdWeaponsmith",
-          "Text": "I look after the loan rack. The weaponsmith buys loose mats for the quench. This is the smith's forge. If you miss each other here, try the rest house across the yard to the south.",
+          "Text": "The weaponsmith uses loose mats. Ask about a trade at the forge on the north side of the paved yard, east of the well. If you miss the smith, try the rest house across the yard to the south.",
           "Choices": [
             { "Text": "Back to the counter.", "Target": "Start" },
             { "Text": "Thanks. I'll look there.", "Target": "End" }

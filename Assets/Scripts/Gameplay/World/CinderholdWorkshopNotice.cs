@@ -35,20 +35,19 @@ namespace CavesOfOoo.Core
             var world = WorldLocationContext.For(zone);
             if (world?.ActiveZone != zone || !AreaCompositionScope.IsCinderholdSite(world.WorldMap?.GetPOI(6, 6))) return false;
             var (forge, rest) = CinderholdCompositionPlan.WorkshopFrontages(world.WorldSeed);
-            var here = zone.GetEntityCell(speaker);
-            if (!here.IsInterior || here.X <= forge.X || here.X >= forge.X + forge.Width - 1
-                || here.Y <= forge.Y || here.Y >= forge.Y + forge.Height - 1) return false;
 
-            bool HasFixture(int x, int y, string blueprint, bool townOwned)
+            bool HasFixture(int x, int y, string blueprint, bool townOwned, bool interior = true)
             {
                 var cell = zone.GetCell(x, y);
-                return cell?.IsInterior == true && cell.Objects.Any(e => e.BlueprintName == blueprint
+                return cell?.IsInterior == interior && cell.Objects.Any(e => e.BlueprintName == blueprint
                     && (!townOwned || e.GetProperty("SettlementId") == zone.ZoneID) && WorldResourceActions.Ground(e, zone));
             }
 
             // The referral describes two public buildings, even when the smith is elsewhere.
             // Current attendance, health and trade inventory do not enter the answer.
-            return HasFixture(forge.X + 5, forge.Y + 3, "TinkersForge", true)
+            return HasFixture(Zone.Width / 2, Zone.Height / 2, "Well", false, interior: false)
+                && HasFixture(forge.DoorX, forge.DoorY + 1, "RoadStone", false, interior: false)
+                && HasFixture(forge.X + 5, forge.Y + 3, "TinkersForge", true)
                 && HasFixture(forge.X + 10, forge.Y + 3, "SmithAnvil", true)
                 && HasFixture(rest.X + 2, rest.Y + 2, "Bed", false);
         }

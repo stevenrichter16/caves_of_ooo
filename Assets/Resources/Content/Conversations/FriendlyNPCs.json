@@ -264,7 +264,7 @@
         },
         {
           "ID": "CinderholdWeaponsmith",
-          "Text": "To quench a blade yourself, bring a prepared brew to the forge. For loose mats, ask the weaponsmith who works here. If the smith's away, try the rest house across the yard to the south.",
+          "Text": "To quench a blade yourself, bring a brew with an effect. For loose mats, ask the weaponsmith. East of the well, the forge is on the north side of the paved yard and the rest house is across it to the south.",
           "Choices": [
             { "Text": "Back to the counter.", "Target": "Start" },
             { "Text": "Thanks. I'll look there.", "Target": "End" }
