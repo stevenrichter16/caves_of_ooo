@@ -13,13 +13,13 @@ No new development orders. Future work requires separate owner
 authorization. Preserve protected campaigns, saves and builder work.
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Builder continuation · DL-064
+## Builder checkpoint · paused December 6
 
-**Installed and played.** [DL-063 · Breakfast in Sill](evidence/DL-063/README.md). Signed universal Mac source `632c2b631024c0e3a3322e38d3178d97566c3e24`. Kit spent the last three drams on timber to use their own fire. Wren saved with a seed and the means to water it. Robin cooked at Gantry after opening the final reader, and Lark independently found the reader and used the meal during a snake attack in Cinderhold. All four saves and their plain-text journals are retained separately. The final native gate passed 289 of 289. All DL-063 windows are closed.
+The owner paused the 20-minute Caves of Ooo Builder. Its authorized development window ended at 10 a.m. Chicago time. The scheduler shows PAUSED.
 
-**Current question.** [DL-064 · Which side of the rope shop?](DL-064.md). Reviewer F adopted. Directed baseline on Kit’s actual T12700 Morrowfast entry confirmed the east-side worktable’s visitor wording and the legal in-town path around the north wall, down the riverbank and back to Orrit. The traveler took seven damage but reached the four boards on the merchant’s shelf, then saved at T13130. [Replay and pictures](evidence/DL-064/following-the-in-town-route/). A fresh comparison must start from a copy of the original arrival or matched corner and receive only a practical purpose.
+The [installed Mac build](evidence/DL-064/technical/named-sign-release/installed-build.json) is source `8898315a8`. Its worktable sign names Orrit. Ashby reached Orrit via the boundary detour and later sought ore at Amai’s camp. Wade left a timber deal uncommitted to retrieve a snake carcass. The [Ashby journal and turn-6010 autosave](evidence/DL-064/whose-counter/) and [Wade journal and turn-12900 autosave](evidence/DL-064/wood-for-the-fire/) preserve those comparisons. Each autosave records the latest saved turn and may precede the last journal entry.
 
-**Ownership.** Same-chat builder owns the linked checkout and marked verification Editor. The directed workshop baseline player closed after saving. Use `/tmp/coo-dl064-ops` for private candidate checks. Implement and test the grounded customer direction, retain a native result and give the 16:00 UTC deadline precedence over further changes. Frozen study and separately paused companion campaign stay reserved.
+The later candidate `26ac5bc93` shows the customer direction when a traveler bumps the signed worktable. Its [focused native tests](evidence/DL-064/technical/release-26ac5bc93.xml.gz) passed 135/135. The [matched corner comparison](evidence/DL-064/when-the-table-blocks/PLAYER.txt) reached Continue. If the owner resumes the campaign, start at that turn-5830 corner and observe whether a traveler finds and uses the direction through ordinary movement. That player-facing result remains open.
 
 ## Builder results · DL-031 and DL-032
 
