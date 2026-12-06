@@ -226,6 +226,32 @@ namespace CavesOfOoo.Core
             actions.AddActionWithHint("MoveFixture", "move", PickMovePrefix + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID, hint, 'm', 2);
         }
 
+        // The placement check already found dry shore with side clearance as its only failure.
+        // Describe the wall only when the bank, the obstruction and the local fish cue are visible.
+        private static bool WallCrowdsVisibleFishingBank(Zone zone, Cell bank)
+        {
+            if (!CellStatusReadout.IsDisclosedCell(zone, bank)) return false;
+            var land = bank.GetTopVisibleObject();
+            if (land?.HasTag("Terrain") != true || !WorldResourceActions.DisclosedGroundOccupant(land, zone, bank))
+                return false;
+            bool wall = false, fish = false;
+            foreach (var d in Directions)
+            {
+                var cell = zone.GetCell(bank.X + d.x, bank.Y + d.y);
+                if (!CellStatusReadout.IsDisclosedCell(zone, cell)) continue;
+                var owner = cell.GetTopVisibleObject();
+                if (!WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)) continue;
+                if ((d.x == 0 || d.y == 0) && owner.HasTag("Wall") && !owner.HasTag("Creature")
+                    && (owner.HasTag("Solid") || owner.GetPart<PhysicsPart>()?.Solid == true)
+                    && FishPond.PoolAt(zone, cell.X, cell.Y) == null)
+                    wall = true;
+                if (!fish && owner.HasPart<LiquidPoolPart>() && FishPond.PoolAt(zone, cell.X, cell.Y) == owner)
+                    fish = FishPond.VisibleActivity(zone, cell, WorldClock.CurrentTick) is FishPond.Activity.Active or FishPond.Activity.Thin;
+                if (wall && fish) return true;
+            }
+            return false;
+        }
+
         static void AddSetDownRows(Entity actor, Entity kit, Zone zone, PackableFixturePart part, InventoryActionList actions)
         {
             var pack = actor.GetPart<InventoryPart>();
@@ -234,16 +260,40 @@ namespace CavesOfOoo.Core
             if (def == null || def.Class != PackableFixtureDefinition.Carried) return;
             var origin = zone.GetEntityCell(actor); var batch = new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone);
             int legal = 0; string firstReason = null;
+            bool fishTrap = part.Kind == CampKinds.FishTrap && def.GroundClass == PlacementCheck.ShoreGround
+                && !def.Solid && kit.GetPart<FishTrapPart>()?.ParentEntity == kit;
+            List<Cell> crampedBanks = null;
             foreach (var d in Directions)
             {
                 int x = origin.X + d.x, y = origin.Y + d.y;
                 var result = batch.Evaluate(x, y, def.Spec, kit, requireVisibleIntake: true);
-                if (!result.Ok) { if (firstReason == null) firstReason = result.First; continue; }
+                if (!result.Ok)
+                {
+                    firstReason ??= result.First;
+                    if (fishTrap && result.First == PlacementCheck.OpenNeighbours && result.Others == 0)
+                        (crampedBanks ??= new List<Cell>()).Add(zone.GetCell(x, y));
+                    continue;
+                }
                 legal++;
                 actions.AddAction("SetDownFixture", "set down " + d.label + Hint(part.Kind, zone, x, y), SetDownCommand(zone, origin, x, y, kit), '\0', 17, false, ActionTime.OneAction).AtCell(x, y).InGroup(ToolGroups.SetDown);
             }
             // Nothing legal here: say why in one disabled row instead of eight, or none.
-            if (legal == 0) { actions.AddDisabled("SetDownFixture", "set down", firstReason ?? "unavailable", Reason(firstReason, def), '\0', 17); return; }
+            if (legal == 0)
+            {
+                string reason = Reason(firstReason, def);
+                if (crampedBanks != null)
+                {
+                    foreach (var bank in crampedBanks)
+                    {
+                        if (!WallCrowdsVisibleFishingBank(zone, bank)) continue;
+                        firstReason = PlacementCheck.OpenNeighbours;
+                        reason = "A wall crowds the bank. Try wider shore on this pool, clear of walls north, south, east and west.";
+                        break;
+                    }
+                }
+                actions.AddDisabled("SetDownFixture", "set down", firstReason ?? "unavailable", reason, '\0', 17);
+                return;
+            }
             int kits = CarriedKits(actor).Count;
             if (kits >= 2)
             {

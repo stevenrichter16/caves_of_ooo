@@ -790,6 +790,116 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(wild.GetEntityCell(trap));
         }
 
+        // The actor can reach three dry squares on the west bank. The northern one holds a loose item,
+        // the southern one holds a wall, and the middle one is dry but touches that wall on its south.
+        (Entity trap, string eastCommand, Entity northItem, Entity wall) CrowdedBank()
+        {
+            var trap = Carry("CampFishTrap");
+            string eastCommand = SetDownRows(trap).Single(row => Dir(row) == "east").Command;
+            var northItem = Place("Dagger", AX + 1, AY - 1);
+            var wall = Place("SandstoneWall", AX + 1, AY + 1);
+            foreach (var cell in new[] { wild.GetCell(AX, AY), wild.GetCell(AX + 1, AY - 1),
+                wild.GetCell(AX + 1, AY), wild.GetCell(AX + 1, AY + 1), wild.GetCell(AX + 2, AY) })
+                cell.IsVisible = cell.Explored = true;
+            return (trap, eastCommand, northItem, wall);
+        }
+
+        InventoryAction DisabledSetDown(Entity trap)
+        {
+            var row = Actions(trap).Single(action => action.Name == "SetDownFixture");
+            Assert.True(row.IsDisabled);
+            return row;
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ThePackExplainsACrowdedVisibleBankButAnAimedPlacementReportsItsPhysicalRefusal(bool thinFish)
+        {
+            var bank = CrowdedBank();
+            if (thinFish)
+            {
+                Assert.True(FishPond.TryFind(wild, AX + 1, AY, out var holder));
+                holder.AddPart(new FishStockPart { Available = 1, Capacity = 6, LastTick = WorldClock.CurrentTick });
+            }
+            var water = wild.GetCell(AX + 2, AY);
+            StringAssert.Contains(thinFish ? "faint fish rings" : "fish rings", CellStatusReadout.GroundLine(wild, water));
+            CollectionAssert.AreEqual(new[] { PlacementCheck.OpenNeighbours }, At(AX + 1, AY, Shore).Reasons);
+            var row = DisabledSetDown(bank.trap);
+            Assert.AreEqual(PlacementCheck.OpenNeighbours, row.DisabledCode);
+            Assert.That(row.DisabledReason.ToLowerInvariant(), Does.Contain("wall").And.Contain("wider shore"));
+
+            MessageLog.Clear();
+            Assert.False(Act(bank.trap, bank.eastCommand));
+            CollectionAssert.Contains(MessageLog.GetRecent(5), HeldFixtureActions.Reason(PlacementCheck.OpenNeighbours));
+            CollectionAssert.Contains(Pack.Objects, bank.trap);
+        }
+
+        [TestCase("hidden bank")]
+        [TestCase("hidden water")]
+        [TestCase("hidden wall")]
+        [TestCase("invisible wall")]
+        [TestCase("frozen water")]
+        [TestCase("quiet water")]
+        [TestCase("occupied bank")]
+        [TestCase("diagonal wall")]
+        public void ThePackNeedsAVisibleFishableBankAndACardinalWallToOfferTheWiderShoreClue(string condition)
+        {
+            var bank = CrowdedBank();
+            switch (condition)
+            {
+                case "hidden bank": wild.GetCell(AX + 1, AY).IsVisible = false; break;
+                case "hidden water": wild.GetCell(AX + 2, AY).IsVisible = false; break;
+                case "hidden wall": wild.GetEntityCell(bank.wall).IsVisible = false; break;
+                case "invisible wall": bank.wall.GetPart<RenderPart>().Visible = false; break;
+                case "frozen water": wild.TileState.WriteCoating(AX + 2, AY, "ice", 100); break;
+                case "quiet water":
+                    Assert.True(FishPond.TryFind(wild, AX + 1, AY, out var holder));
+                    holder.AddPart(new FishStockPart { Available = 0, Capacity = 6, LastTick = WorldClock.CurrentTick });
+                    break;
+                case "occupied bank": Place("Dagger", AX + 1, AY); break;
+                case "diagonal wall":
+                    Assert.True(wild.MoveEntity(bank.wall, AX, AY + 1));
+                    wild.GetEntityCell(bank.wall).IsVisible = wild.GetEntityCell(bank.wall).Explored = true;
+                    // Heat still physically closes the southern side, so every direction fails.
+                    wild.TileState.AddHeat(AX + 1, AY + 1, 5);
+                    break;
+            }
+            var row = DisabledSetDown(bank.trap);
+            StringAssert.DoesNotContain("wider shore", row.DisabledReason.ToLowerInvariant());
+        }
+
+        [Test] public void AnOpenBankDirectionKeepsItsLegalRowBesideAnotherCrowdedBank()
+        {
+            var bank = CrowdedBank();
+            Assert.True(wild.RemoveEntity(bank.northItem));
+            var rows = Actions(bank.trap).Where(row => row.Name == "SetDownFixture").ToList();
+            Assert.True(rows.All(row => !row.IsDisabled));
+            Assert.True(rows.Any(row => Dir(row) == "northeast"));
+            Assert.False(rows.Any(row => Dir(row) == "east"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TownProtectionOrTheFixtureLimitPreemptsTheLocalWallClue(bool town)
+        {
+            var bank = CrowdedBank();
+            if (town)
+            {
+                var address = WorldMap.FromZoneID(wildId);
+                manager.WorldMap.SetPOI(address.x, address.y, new PointOfInterest(POIType.Village, "test town"));
+            }
+            else
+            {
+                for (int i = 0; i < PlacementCheck.ZoneCap; i++)
+                    Place("CampAwning", 40 + i, 6).AddPart(new InstallationMarkerPart { Origin = "Player" });
+                Assert.AreEqual(PlacementCheck.ZoneCap, PlacementCheck.CountInZone(wild));
+            }
+            var row = DisabledSetDown(bank.trap);
+            string code = town ? PlacementCheck.PoiZone : PlacementCheck.CapZone;
+            Assert.AreEqual(code, row.DisabledCode);
+            Assert.AreEqual(HeldFixtureActions.Reason(code, PackableFixtureRegistry.Get("camp-fishtrap")), row.DisabledReason);
+        }
+
         [Test] public void OtherKitsKeepTheGenericRefusalWording_Counter()
         {
             Assert.AreEqual("That cannot be set on this kind of ground.", HeldFixtureActions.Reason(PlacementCheck.ClassSpecific), "the code-only wording is unchanged for everything that has no better thing to say");
