@@ -1,0 +1,214 @@
+2026-12-06T04:39:41+00:00 | Original simulated observer Nell, free return, seed 137 edition 5. Cold Continue a private copy of the actual T5060 ending with one dram and the equipped sword. Asked for recall, present interest and first input before any frame or reminder. Nell: I carried two mats into town, sold one to Nerrel for two drams, slept in the smith’s bed and bought the flame-quenched long sword when the dawn lot came in. I spent nearly everything and traded away all my dried meat. I still have a mat and I remember the snake by the forge. I want to find out where I can obtain the choir-iron Nerrel asked for and whether the 24-dram payment can get my provisions back. My first input would be C, then right toward the smith I remember standing beside me, to ask where I can buy loose choir-iron before deciding whether to travel. I have not reopened the game or consulted a frame or artifact. I retain the preceding conversation in this simulated-player chat., source 27657b1aa64260089dde4e4fa215786547433065. Native executable SHA-256 f9e79f54e9ce92a464e65f7139b6949e36f18c9a6d0ad670b91193dbffbea67d.
+2026-12-06T04:39:41+00:00 | Continue independent fresh profile from DL-051/one-mat-in-cinderhold/the-equipped-blade/a063e2811939474dbc35d354fae2057f, turn 5060, Overworld.6.6.0. Quick.sav.gz SHA-256 6fe6750c358622704777549c22d1e1e37d71bcbeae3b764352020913285d79a3; Quick.json SHA-256 2aff7f02b53906e31b05d3e7c917b416deca334632e4770293d1bc49bc2c299b.
+2026-12-06T04:39:49+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T04:40:22+00:00
+I remember waking, buying a fiery sword with most of my provisions, and being left with one dram, one moss and a smith's iron request. I remember the smith to my right. I want to learn where to get iron and replenish food.
+My first input is C, then right. I expect this to address Nerrel before I travel.
+Requested keys: c right
+Keys: c right
+Frame: view-001.png
+
+2026-12-06T04:40:28+00:00
+I found the right person. One ore is still needed, and the game offers a chat option.
+Chat to ask where I can buy one.
+Requested keys: c
+Keys: c
+Frame: view-002.png
+
+2026-12-06T04:40:33+00:00
+Where could I buy loose choir-iron is one of Nerrel's questions.
+Ask who sells loose ore.
+Requested keys: c
+Keys: c
+Frame: view-003.png
+
+2026-12-06T04:40:37+00:00
+Nerrel starts to name an arcanist in Sill.
+Let the complete directions appear.
+Frame: view-004.png
+
+2026-12-06T04:40:42+00:00
+An arcanist in Sill sometimes has loose choir-iron, but the smith cannot promise today's stock. With one dram I want to know whether mining is practicable too.
+Go back and ask about the Choir's law.
+Requested keys: a b
+Keys: a b
+Frame: view-005.png
+
+2026-12-06T04:40:47+00:00
+The smith's four questions are open again.
+Ask the question about the Choir's law now.
+Requested keys: b
+Keys: b
+Frame: view-006.png
+
+2026-12-06T04:40:53+00:00
+Nerrel mentions a fire in the fungal fields, with another place I could ask.
+Hear who is by the fire and where.
+Frame: view-007.png
+
+2026-12-06T04:40:58+00:00
+Grove folk could explain the price of a cut. Trade in Sill seems a clearer lead than wandering until I find a fire. I remember the world map control and a town finder.
+Leave Nerrel and look at the world map for Sill.
+Requested keys: c shift+,
+Keys: c shift+,
+Frame: view-008.png
+
+2026-12-06T04:41:03+00:00
+I am at Cinderhold 6,6. Shift+T finds a town.
+Find Sill by name.
+Requested keys: shift+t
+Keys: shift+t
+Frame: view-009.png
+
+2026-12-06T04:41:08+00:00
+Sill is G on the chart.
+Check its distance before setting off.
+Requested keys: g
+Keys: g
+Frame: view-010.png
+
+2026-12-06T04:41:13+00:00
+Sill is 10,10, four cells southeast. The chart shows explored land between the towns and a well in Sill. I'll visit the arcanist and see the price before selling anything else.
+Return to travel and go southeast toward Sill.
+Requested keys: esc kp3 kp3 kp3 kp3
+Keys: esc kp3 kp3 kp3 kp3
+Frame: view-011.png
+
+2026-12-06T04:41:20+00:00
+I am standing at Sill village 10,10 at Height.
+Enter town and look for an arcanist.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-012.png
+
+2026-12-06T04:41:25+00:00
+A brown-clad person stands two paces west of where I arrived. An occupied-looking storefront is north.
+Look at the nearest person before entering a shop.
+Requested keys: shift+l left left
+Keys: shift+l left left
+Frame: view-013.png
+
+2026-12-06T04:41:32+00:00
+That was an alchemy still. The town symbols are hard to identify at this scale. There was a visible-points-of-interest list in the controls last time.
+Check the later keyboard-control pages for a way to identify local landmarks or people.
+Requested keys: esc f1 right right right right
+Keys: esc f1 right right right right
+Frame: view-014.png
+
+2026-12-06T04:41:41+00:00
+I see map controls and no people finder. There is a shop with a chest north of the still.
+Walk through the wide north doorway until I can see what's in that shop.
+Requested keys: esc up up up up right right up up
+Keys: esc up up up up right right up up
+Frame: view-015.png
+
+2026-12-06T04:41:50+00:00
+I can see a green figure by the stall and a dark figure directly south. The log says a sari-snake is hurting a weaponsmith. Before I act I want to know who is right beside me.
+Identify the dark figure with Look.
+Requested keys: shift+l down
+Keys: shift+l down
+Frame: view-016.png
+
+2026-12-06T04:41:56+00:00
+The creature directly south is a hostile soot gremlin with 10 HP. It followed me into the shops and is between me and the road. I have a new sword this time.
+Bump the hostile gremlin once and see what the sword does.
+Requested keys: esc down
+Keys: esc down
+Frame: view-017.png
+
+2026-12-06T04:42:02+00:00
+The attack used my left dagger for nine, leaving the gremlin one HP. Dovrin only has three HP. The snake and smith are both out of sight; I can't direct a safe spell there.
+Clear my path and look for the arcanist at the stall.
+Requested keys: down
+Keys: down
+Frame: view-018.png
+
+2026-12-06T04:42:09+00:00
+The gremlin is gone. Dovrin was killed by the snake; Kesset the well-keeper looks shaken. Dovrin is a different smith than Nerrel but I remember his name. There is one person at the east stall.
+Approach the stall and see who is here.
+Requested keys: kp3 right c right
+Keys: kp3 right c right
+Frame: view-019.png
+
+2026-12-06T04:42:16+00:00
+They moved. The stall is small, with a figure now three columns right and one row up from me. An armorer is fighting the sari-snake elsewhere.
+Look at the moving figure to find out if this is the arcanist before chasing around.
+Requested keys: esc shift+l right right right up
+Keys: esc shift+l right right right up
+Frame: view-020.png
+
+2026-12-06T04:42:26+00:00
+Brinna Sedgefold is a provisioner. Before trying to buy food at that counter, I want to see if the gremlin dropped anything I can barter for iron. There's now a small pale item where it fell.
+Look at the item on the former gremlin square.
+Requested keys: left left left left left down
+Keys: left left left left left down
+Frame: view-021.png
+
+2026-12-06T04:42:34+00:00
+The gremlin left a dagger and spark-root. Both are worth taking to trade.
+Step onto the drops and pick them up.
+Requested keys: esc left left g
+Keys: esc left left g
+Frame: view-022.png
+
+2026-12-06T04:42:40+00:00
+B is the dagger. Kesset is now under attack and the armorer has worn the snake down to five HP.
+Take the dagger and the root before I go look for the next stall.
+Requested keys: b
+Keys: b
+Frame: view-023.png
+
+2026-12-06T04:42:46+00:00
+Spark-root is now B. On my way in I saw a second trading stall to the east of the well.
+Take the root, leave the corpse, and go back south through the opening to reach the market.
+Requested keys: b esc down down down down down
+Keys: b esc down down down down down
+Frame: view-024.png
+
+2026-12-06T04:42:53+00:00
+The armorer killed the snake. There's a market stall to the east with shrubs across the direct route. I can walk the open lane two rows north of me.
+Follow the open lane east to the next market stall.
+Requested keys: up up right right right right right right right right right right right right right right right right right right
+Keys: up up right right right right right right right right right right right right right right right right right right
+Frame: view-025.png
+
+2026-12-06T04:43:07+00:00
+Kesset died of bleeding after the snake died. This eastern stall looks unattended at dusk. A purple-robed person has appeared west near the stall I just left. Maybe this is the arcanist.
+Look at the purple-robed person before crossing back.
+Requested keys: shift+l left left left left left left left left left left left left left left left left left left left left left up
+Keys: shift+l left left left left left left left left left left left left left left left left left left left left left up
+Frame: view-026.png
+
+2026-12-06T04:43:22+00:00
+Dovrin Driftbent is indeed a friendly arcanist at 38,8. The open lane is clear, and he may move at dusk.
+Return west while following the arcanist.
+Requested keys: esc left left left left left left left left left left left left left left left left left left
+Keys: esc left left left left left left left left left left left left left left left left left left
+Frame: view-027.png
+
+2026-12-06T04:43:34+00:00
+We passed each other in the lane. The purple arcanist is now east heading to the very stall I tried. He should stop there.
+Walk back east to the stall, stop before it.
+Requested keys: right right right right right right right right right right right right right right right right right right
+Keys: right right right right right right right right right right right right right right right right right right
+Frame: view-028.png
+
+2026-12-06T04:43:47+00:00
+Dovrin kept walking after all. It is Dark; I would expect people to be resting indoors. There are several buildings east and southeast of the stall.
+Go to the open area southeast and look inside the nearest house.
+Requested keys: kp3 kp3 kp3 kp3 down down down
+Keys: kp3 kp3 kp3 kp3 down down down
+Frame: view-029.png
+
+2026-12-06T04:43:56+00:00
+There is a narrow path between the stone houses. I want to see if the arcanist is resting beyond the closest wall.
+Take the path east of this wall, then south.
+Requested keys: right right down down down
+Keys: right right down down down
+Frame: view-030.png
+
+2026-12-06T04:44:04+00:00
+One merchant is in the left shop. There is an actual campfire southeast, and a path continues past these buildings. The arcanist was traveling east at Dark and Dawn has just started.
+Go to the fire east of the buildings where people may have gathered at night.
+Requested keys: kp3 kp3 right right right right
