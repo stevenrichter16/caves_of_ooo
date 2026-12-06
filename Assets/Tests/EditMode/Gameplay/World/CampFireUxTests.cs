@@ -628,7 +628,7 @@ namespace CavesOfOoo.Tests
             var guide = document.Sections.SingleOrDefault(section => section.Heading == "Cooking");
             Assert.AreEqual(expected, guide != null);
             var quick = fire.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, cell, Actor);
-            Assert.AreEqual(expected, quick.Contains("village campfire"));
+            Assert.AreEqual(expected, quick.Contains("another campfire"));
             if (expected)
             {
                 Assert.That(guide.Text, Does.Contain("salvaged timber").And.Contain("dry knotflax chaff")
@@ -639,11 +639,11 @@ namespace CavesOfOoo.Tests
             var meters = document.Sections.Single(section => section.Heading == "Fire").Text.Split('\n');
             CollectionAssert.AreEqual(meters, WorldActionMenuUI.BuildStatusLinesFor(fire, cell, Zone, Actor));
             var look = LookQueryService.BuildSnapshot(Actor, Zone, cell.X, cell.Y);
-            Assert.False(look.DetailLines.Any(line => line.Contains("village campfire")));
+            Assert.False(look.DetailLines.Any(line => line.Contains("another campfire")));
             CollectionAssert.AreEqual(meters, look.DetailLines.Where(IsFireLine));
             cell.IsVisible = false;
             Assert.IsNull(ExamineDocumentBuilder.BuildWorld(fire, Zone, cell, Actor));
-            StringAssert.DoesNotContain("village campfire", fire.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, cell, Actor));
+            StringAssert.DoesNotContain("another campfire", fire.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, cell, Actor));
         }
 
         [Test] public void EmptyCarriedHearthKeepsOnlyItsTwoFireReadouts()
