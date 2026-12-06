@@ -1,0 +1,238 @@
+2026-12-06T06:13:28+00:00 | Fresh simulated player in an openly assigned diagnostic comparison. Scout the nearby stair, decide whether to enter, explore and return or choose to retreat. Same earned T5160 ring entry, original kit unchanged. No encounter, approach, previous injury, solution or route disclosed., source 3600555abcddf75e160a9464cf11fb3bfa29d022. Native executable SHA-256 c5492fa893d3f6ee8540ab94e664ea0114a611dff4679f7e2240acfa61e3d6a5.
+2026-12-06T06:13:28+00:00 | Continue independent fresh profile from DL-056/back-at-pells-door/before-the-stalker/1ed8c1d7000a4a14bad759948c5dd678, turn 5160, Overworld.4.6.0. Quick.sav.gz SHA-256 7e299b94b913bf45c5be22c7cf52896dacc14cf53dc82b61ed2ba36baf4df36c; Quick.json SHA-256 6c11f04adfbfa0a8caa626ec2b94cefa0d5536ed7bcfc49dcc4a5bd1da97a21b.
+2026-12-06T06:13:36+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T06:13:50+00:00
+Taking in the field before deciding a route.
+Frame: view-001.png
+
+2026-12-06T06:14:00+00:00
+I am at full health. The recent log mentions a guardian's blow, but the room around me seems empty. There is a yellow mark at the east edge.
+Inspect the stone court and find out what the stair symbol looks like.
+Requested keys: l
+Keys: l
+Frame: view-002.png
+
+2026-12-06T06:14:04+00:00
+Tab is offered in Look.
+Check the nearest subject in sight for danger or a route.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T06:14:08+00:00
+The guardian is six steps south, the stalker fifteen east. Tab lists living things only.
+Identify the yellow mark at the east opening from here before walking towards it.
+Requested keys: esc right right right right right right right right right right right right
+Keys: esc right right right right right right right right right right right right
+Frame: view-004.png
+
+2026-12-06T06:14:16+00:00
+The eastern mark is stairs leading down at 52,12.
+Check what I could use if the stalker follows me to the stairs.
+Requested keys: esc i
+Keys: esc i
+Frame: view-005.png
+
+2026-12-06T06:14:20+00:00
+I have a warhammer and no armour.
+See which supplies I can spend for a safe escape.
+Requested keys: tab
+Keys: tab
+Frame: view-006.png
+
+2026-12-06T06:14:24+00:00
+Two healing tonics, two iron spikes and a good hammer make a short descent reasonable.
+Head east halfway to the stair and see whether the guardian gives chase.
+Requested keys: esc right right right right right right
+Keys: esc right right right right right right
+Frame: view-007.png
+
+2026-12-06T06:14:31+00:00
+It closed the distance quickly, now three spaces east. A line-four ability seems well matched.
+Cast the ready Ground Surge east at the stalker that moved onto my path.
+Requested keys: enter right
+Keys: enter right
+Frame: view-008.png
+
+2026-12-06T06:14:35+00:00
+My Ground Surge struck but its stun already wore off. The creature is now four tiles east.
+Use the blue Jet Blast to push or hurt the stalker along the same line.
+Requested keys: 3 enter right
+Keys: 3 enter right
+Frame: view-009.png
+
+2026-12-06T06:14:40+00:00
+Jet Blast had range two and splashed bare ground. The stalker lost sight of me, and the guardian is now close behind.
+Take the northeast diagonal and rejoin the east opening above the puddle.
+Requested keys: kp9 right right right
+Keys: kp9 right
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-010.png
+
+2026-12-06T06:14:45+00:00
+My next step tried to hit the stalker and missed. A single talon hit me for 17. I have 23 HP left.
+Check how to drink a tonic while the stalker is in reach.
+Requested keys: i tab
+Keys: i tab
+Frame: view-011.png
+
+2026-12-06T06:14:50+00:00
+I want to freeze or calm the stalker before spending turns on a tonic if it only recovers a little.
+See whether healing restores enough to take another hit.
+Requested keys: down down down down down enter
+Keys: down down down down down enter
+Frame: view-012.png
+
+2026-12-06T06:14:58+00:00
+I am choosing to spend one of two tonics before pushing past the stalker.
+Drink one tonic now. It heals 4d6+4 on the spot, enough to cover most of the wound.
+Requested keys: b
+Keys: b
+Frame: view-013.png
+
+2026-12-06T06:15:02+00:00
+One tonic remains.
+Get back to the field and check my health and the stalker before taking another step.
+Requested keys: esc
+Keys: esc
+Frame: view-014.png
+
+2026-12-06T06:15:07+00:00
+The tonic restored all 17 HP. The stalker has shifted to my south; the stair is five east and one south.
+Try to reach the stair now that the stalker has lost sight. Move east, then turn southeast.
+Requested keys: right right right kp3 right
+Keys: right
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-015.png
+
+2026-12-06T06:15:11+00:00
+Another 18 from the stalker on my first step. At 22 HP I cannot win a footrace while it keeps finding me.
+Find how strong Calm or Rime Grip are and whether either can stop pursuit.
+Requested keys: i tab tab tab
+Keys: i tab tab tab
+Frame: view-016.png
+
+2026-12-06T06:15:16+00:00
+The stalker is southwest of me and the guardian is west.
+Read Calm's details to choose where to aim it.
+Requested keys: down down down down down
+Keys: down down down down down
+Frame: view-017.png
+
+2026-12-06T06:15:22+00:00
+Its description says the peace lasts unless I harm it.
+Calm the stalker to gain fifty turns. The stair is only four east.
+Requested keys: esc 6 enter
+Keys: esc 6 enter
+Frame: view-018.png
+
+2026-12-06T06:15:27+00:00
+The grey guardian is west behind me; I am trying to pacify the one that has already hit me twice.
+Aim southwest at the blue animal in the puddle.
+Requested keys: kp1
+Keys: kp1
+Frame: view-019.png
+
+2026-12-06T06:15:31+00:00
+Calm worked. The guardian warning tells me to step aside, and diagonal southeast puts me on the stair row.
+Dodge southeast out of the guardian's eastward crushing blow and walk onto the stair.
+Requested keys: kp3 right right right
+Keys: kp3 right right right
+Frame: view-020.png
+
+2026-12-06T06:15:37+00:00
+On the stairs at 22/40 HP with one tonic. The guardian paused to recover. I will stay within reach of the way back.
+Descend now to escape the guardian and examine the landing before going any farther.
+Requested keys: greater
+
+2026-12-06T06:15:40+00:00
+The named punctuation key was unmapped.
+Use the down-stair key to enter the site and check the landing.
+Requested keys: >
+Keys: >
+Frame: view-021.png
+
+2026-12-06T06:15:46+00:00
+Underground is a large brown hall with two striped areas. The log says wardens and a hound turned toward the open ground. I hear the same 'Sari...sari...' as outside.
+Look at the black J-shaped sign in the pale stripes southeast. I can inspect it before stepping off the return stair.
+Requested keys: l kp3 kp3 kp3 kp3 kp3 kp3 kp3 right right
+Keys: l kp3 kp3 kp3 kp3 kp3 kp3 kp3 right right
+Frame: view-022.png
+
+2026-12-06T06:15:53+00:00
+The J is a beetle-jar. I'd rather investigate the setting than collect a jar for no reason.
+Inspect the wide pale band next to the jar, then find out who is nearby.
+Requested keys: right
+Keys: right
+Frame: view-023.png
+
+2026-12-06T06:15:57+00:00
+The pale cells are ledges. I might want to get to one because the animals turned toward open ground.
+See whether the hound or wardens can reach me on a trip to the ledge.
+Requested keys: tab
+Keys: tab
+Frame: view-024.png
+
+2026-12-06T06:16:02+00:00
+The nearest stalker is 10 west and 9 south, and the warden is 20 east. I could go a handful of steps toward the ledge.
+Identify the other dark symbol near the jar before deciding how far to go.
+Requested keys: esc kp9 right right
+Keys: esc kp9 right right
+Frame: view-025.png
+
+2026-12-06T06:16:09+00:00
+Sun-bleached bones nearby make collecting the jar less appealing. I know the stair is at 52,12.
+Reconnoiter just the southwest edge of the eastern ledge. I want to see if reaching it changes the sounds or the wardens.
+Requested keys: esc kp3 kp3 kp3 right right
+Keys: esc kp3 kp3 kp3 right right
+Frame: view-026.png
+
+2026-12-06T06:16:16+00:00
+I got onto the ledge without more damage. No new log appeared. Four diagonal steps put me on the jar.
+Check the beetle-jar close up while the eastern warden is still distant.
+Requested keys: kp3 kp3 kp3 kp3
+Keys: kp3 kp3 kp3 kp3
+Frame: view-027.png
+
+2026-12-06T06:16:22+00:00
+Time has changed to Dim-Down. No hunter is adjacent.
+Try gathering the jar now that I'm on it. It would be something to take back from the site.
+Requested keys: g
+Keys: g
+Frame: view-028.png
+
+2026-12-06T06:16:26+00:00
+G says there is nothing to pick up, and being on the tile did not describe it further.
+Try interacting with the beetle-jar where it sits.
+Requested keys: space
+Keys: space
+Frame: view-029.png
+
+2026-12-06T06:16:32+00:00
+I got no response to Space. The two ledges and their jars are a recognizable landmark, but I don't know what a jar does. One spare tonic seems too little to cross the room looking for more.
+Head northwest back toward the return stair while the stalker is approaching from the west.
+Requested keys: kp7 kp7 kp7 kp7 kp7
+Keys: kp7 kp7 kp7 kp7 kp7
+Frame: view-030.png
+
+2026-12-06T06:16:38+00:00
+Calm has recharged and the pale stalker has nearly cut me off from my stair. This time I can preserve my tonic.
+Calm the stalker two west, before I cross its path. It worked on the surface stalker.
+Requested keys: 6 enter left
+Keys: 6 enter left
+Frame: view-031.png
+
+2026-12-06T06:16:43+00:00
+I have seen jars, ledges and wardens and calmed a second stalker. I am choosing to keep my second tonic and leave.
+Walk around the peaceful animal onto the up stair and return to the ring.
+Requested keys: kp7 kp7 left left <
+Keys: kp7 kp7 left left <
+Frame: view-032.png
+
+2026-12-06T06:16:50+00:00
+Back at 52,12 in the grass on the down stairs, 22/40 HP, one tonic. The guardian's warning gave me a real escape decision. The beetle-jar caught my eye below, but I left without knowing what it did. I would check the stalker before wasting another cast on bare ground.
+Save my return at dusk and stop here.
+Requested keys: f5
+Keys: f5
+Frame: view-033.png
