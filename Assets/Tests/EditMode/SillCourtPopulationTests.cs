@@ -66,6 +66,30 @@ namespace CavesOfOoo.Tests
             Assert.NotNull(method); return (ZoneGenerationPipeline)method.Invoke(manager,new object[]{id});
         }
 
+        [Test]
+        public void OnlyTheVisibleLarderCounterDescribesTheProvisionersHours()
+        {
+            var manager = Manager();
+            var zone = manager.GetZone(Sill);
+            manager.SetActiveZone(zone);
+            var counter = zone.GetCell(44, 5).Objects.Single(e => e.BlueprintName == "MarketStall");
+            var smith = zone.GetCell(32, 6).Objects.Single(e => e.BlueprintName == "MarketStall");
+            var counterCell = zone.GetEntityCell(counter);
+            var smithCell = zone.GetEntityCell(smith);
+            counterCell.IsVisible = counterCell.Explored = true;
+            smithCell.IsVisible = smithCell.Explored = true;
+
+            string Read(Entity stall) => stall.GetPart<ExaminablePart>()
+                .BuildWorldExamineLine(zone, zone.GetEntityCell(stall));
+            StringAssert.Contains("from Dawn through Height", Read(counter));
+            StringAssert.DoesNotContain("Dawn through Height", Read(smith));
+            counterCell.IsVisible = false;
+            StringAssert.DoesNotContain("Dawn through Height", Read(counter));
+            counterCell.IsVisible = true;
+            Assert.True(zone.RemoveEntity(One(zone, "Provisioner")));
+            StringAssert.DoesNotContain("Dawn through Height", Read(counter));
+        }
+
         [TestCase(64)] [TestCase(65)] [TestCase(777)]
         public void FreshFullTownGroupsExistingStockedShopsAndKeepsTheirRealServicesReachable(int seed)
         {

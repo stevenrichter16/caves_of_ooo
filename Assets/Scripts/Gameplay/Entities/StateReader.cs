@@ -62,6 +62,17 @@ namespace CavesOfOoo.Core
         {
             if (owner == null || into == null) return;
             QuillholdDeskLighting.DescribeDesk(owner, zone ?? owner.SpatialZone, into);
+            if (owner.BlueprintName == "MarketStall")
+            {
+                var stallZone = zone ?? owner.SpatialZone;
+                var stallCell = cell ?? stallZone?.GetEntityCell(owner);
+                if (WorldResourceActions.DisclosedGroundOccupant(owner, stallZone, stallCell)
+                    && SillProvisionerDuty.IsCounter(owner, stallZone))
+                {
+                    const string hours = "The Larder’s provisioner usually tends this counter from Dawn through Height.";
+                    if (!into.Contains(hours)) into.Add(hours);
+                }
+            }
             var parts = owner.Parts; int found = 0;
             for (int i = 0; i < parts.Count; i++) if (parts[i] is IDescribeState) found++;
             if (found == 0) return;

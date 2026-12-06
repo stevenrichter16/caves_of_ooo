@@ -67,6 +67,8 @@ namespace CavesOfOoo.Core
                     return;
                 }
 
+                if (SillProvisionerDuty.TryAttend(ParentBrain, CurrentZone)) return;
+
                 // 1c. No hostile, no duty-bound handler wants this NPC:
                 // genuinely idle at rest. Stay seated.
                 ParentBrain.CurrentState = AIState.Idle;
@@ -131,6 +133,8 @@ namespace CavesOfOoo.Core
                     }
                 }
             }
+
+            if (SillProvisionerDuty.TryAttend(ParentBrain, CurrentZone)) return;
 
             // 5. Staying: return to starting cell if drifted
             if (ParentBrain.Staying && ParentBrain.HasStartingCell)
