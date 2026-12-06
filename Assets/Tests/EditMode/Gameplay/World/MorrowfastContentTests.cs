@@ -415,6 +415,55 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, StoryletPart.Current.GetActiveQuests().Count);
         }
 
+        [Test] public void ExaminingTheSavedMenderDisclosesHisTradeWithoutPromisingCurrentStock()
+        {
+            const string original = "A rope mender with weathered fingers. Orrit tests a knot, unties it, and tests it again before trusting it with anyone's weight.";
+            var s = Session("southwest-craftsperson");
+            var examine = s.speaker.GetPart<ExaminablePart>();
+            StringAssert.Contains("trades road gear", examine.BuildExamineLine());
+
+            examine.Text = original;
+            var saved = PartRoundTripHelper.RoundTripEntityViaTokenGraph(s.speaker);
+            var restored = saved.GetPart<ExaminablePart>();
+            Assert.AreEqual(original, restored.Text);
+            StringAssert.Contains(original + " He also trades road gear, including leather armor. Ask what he has in stock.",
+                restored.BuildExamineLine());
+            restored.Text = "An account written by a traveler.";
+            Assert.AreEqual(restored.Text, restored.GetDescriptionText());
+
+            var pell = MorrowfastSceneRuntime.FindOwner(s.zone, "western-shopkeeper").GetPart<ExaminablePart>();
+            pell.Text = original;
+            Assert.AreEqual(original, pell.GetDescriptionText());
+        }
+
+        [TestCase("western-shopkeeper", "Morrowfast_Pell", false)]
+        [TestCase("east-robed-resident", "Morrowfast_Vennit", false)]
+        [TestCase("east-robed-resident", "Morrowfast_Vennit", true)]
+        public void SavedResidentsOfferLocalOutfittersSeparatelyFromRegionalDirections(
+            string resident, string conversation, bool throughRegionalDirections)
+        {
+            var s = Session(resident);
+            var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(s.speaker);
+            Assert.AreEqual(conversation, restored.GetPart<ConversationPart>().ConversationID);
+            Assert.True(s.zone.RemoveEntity(s.speaker));
+            Assert.True(s.zone.AddEntity(restored, 10, 10));
+            restored.GetPart<BrainPart>().CurrentZone = s.zone;
+
+            Assert.True(ConversationManager.StartConversation(restored, s.player));
+            StringAssert.DoesNotContain("leather armor", ConversationManager.CurrentText);
+            if (throughRegionalDirections)
+                ChooseTopic("RegionOverview");
+
+            ChooseTopic("LocalOutfitters");
+            string directions = ConversationManager.CurrentText;
+            foreach (string detail in new[] { "Orrit Coilstitch", "Long Loop", "southwest", "rope coils", "leather armor", "Sella Kettle", "Second Bowl" })
+                Assert.That(directions, Does.Contain(detail).IgnoreCase);
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.GetAction(RegionalGuidance.ActionName) != null));
+            Assert.True(OffersTopic("End"));
+            ChooseTopic("Start");
+            Assert.True(OffersTopic(resident == "western-shopkeeper" ? "Beds" : "RegionOverview"));
+        }
+
         [Test] public void OrdinaryConversationUiSelectsTheNativeQuestAndHidesItsRepeatAcceptance()
         {
             var s = Session("north-guard-west");

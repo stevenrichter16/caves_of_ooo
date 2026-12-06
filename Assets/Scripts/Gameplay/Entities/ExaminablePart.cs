@@ -74,6 +74,9 @@ namespace CavesOfOoo.Core
                 return "A folded knotflax dressing. Binding an ordinary bleed spends it. No healing, poison cure or lasting protection.";
             if (owner?.BlueprintName == "GuestClothPole" && owner.GetPart<RestoredPlaceRestPart>()?.ParentEntity == owner)
                 return "A public guest-cloth pole at Gantry.";
+            if (owner?.BlueprintName == "MorrowfastOrrit" && owner.GetPart<ExaminablePart>() == this
+                && Text == MorrowfastContent.MenderFlavor && owner.GetPart<TraderPart>()?.StockTable == "MorrowfastMenderStock")
+                return Text + " He also trades road gear, including leather armor. Ask what he has in stock.";
             if (Text == GleanersDistrict.LegacyWellFlavor && owner?.GetPart<ExaminablePart>() == this)
                 return GleanersDistrict.ResolveWellFlavor(owner);
             if (owner?.BlueprintName == "FishingWeir" && owner.GetPart<ExaminablePart>() == this

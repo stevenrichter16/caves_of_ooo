@@ -340,8 +340,14 @@
           "AllowEscape": true,
           "Choices": [
             {
-              "Text": "Where could I go from here?",
+              "Text": "Which other settlements could I visit?",
               "Target": "RegionOverview",
+              "Predicates": [],
+              "Actions": []
+            },
+            {
+              "Text": "Where in town can I buy armor or supplies?",
+              "Target": "LocalOutfitters",
               "Predicates": [],
               "Actions": []
             },
@@ -385,7 +391,19 @@
           "ID": "RegionOverview",
           "Text": "Vennit marks a departure point. 'These directions begin here, in Morrowfast. A place on the map is not a promise about everyone living there. Keep the account in your travel notes.'",
           "AllowEscape": true,
-          "Choices": [ { "Text": "Back.", "Target": "Start", "Predicates": [], "Actions": [] } ]
+          "Choices": [
+            { "Text": "Back.", "Target": "Start", "Predicates": [], "Actions": [] },
+            { "Text": "Where can I outfit myself before I leave?", "Target": "LocalOutfitters", "Predicates": [], "Actions": [] }
+          ]
+        },
+        {
+          "ID": "LocalOutfitters",
+          "Text": "'Southwest of the rain cistern, two rope coils mark the Long Loop. Orrit Coilstitch is the mender there. Ask him what leather armor he has on hand and what he'll take for it. For healing tonics, try Sella Kettle at the Second Bowl, the violet stall southeast of the cistern.'",
+          "AllowEscape": true,
+          "Choices": [
+            { "Text": "Back.", "Target": "Start", "Predicates": [], "Actions": [] },
+            { "Text": "Leave.", "Target": "End", "Predicates": [], "Actions": [] }
+          ]
         },
         {
           "ID": "Accounts",
@@ -458,6 +476,12 @@
               "Actions": []
             },
             {
+              "Text": "Where could I buy armor or supplies in town?",
+              "Target": "LocalOutfitters",
+              "Predicates": [],
+              "Actions": []
+            },
+            {
               "Text": "Why are there no reservation slates?",
               "Target": "Custom",
               "Predicates": [],
@@ -488,6 +512,15 @@
               "Predicates": [],
               "Actions": []
             }
+          ]
+        },
+        {
+          "ID": "LocalOutfitters",
+          "Text": "'Try the Long Loop. Look for the paired rope coils southwest of the rain cistern. Orrit Coilstitch mends rope there and sometimes has leather armor to sell. Ask him what's left and how many drams he wants. If it's healing tonics you're after, Sella Kettle keeps the Second Bowl under violet cloth, southeast of the cistern.'",
+          "AllowEscape": true,
+          "Choices": [
+            { "Text": "Back.", "Target": "Start", "Predicates": [], "Actions": [] },
+            { "Text": "Leave.", "Target": "End", "Predicates": [], "Actions": [] }
           ]
         },
         {

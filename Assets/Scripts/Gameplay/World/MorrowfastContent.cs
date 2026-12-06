@@ -18,12 +18,13 @@ namespace CavesOfOoo.Core
         public static readonly ResidentPlacement[] AdditionalResidents = {
             new ResidentPlacement("farra-sprig", 37, 14, "Villager"), new ResidentPlacement("edden-brack", 38, 22, "Villager") };
         private static readonly string[] Names = { "Nemm Hushbell", "Hesta Brack", "Vennit Rusk", "Pell Drowse", "Orrit Coilstitch", "Sella Kettle", "Farra Sprig", "Edden Brack" };
+        internal const string MenderFlavor = "A rope mender with weathered fingers. Orrit tests a knot, unties it, and tests it again before trusting it with anyone's weight.";
         private static readonly string[] Descriptions = {
             "The west watchkeeper has wound his bell cord in cloth. He listens between frog calls before speaking.",
             "The east watchkeeper carries a return slate with more erasures than entries. Her position leaves the archway clear.",
             "A careful clerk of the Recension. Vennit writes who said a thing beside the thing itself, leaving uncertain accounts uncertain.",
             "The keeper of the Dry Hem hangs damp boots toe-down. Neither of the two guest beds bears a reservation slate.",
-            "A rope mender with weathered fingers. Orrit tests a knot, unties it, and tests it again before trusting it with anyone's weight.",
+            MenderFlavor,
             "Sella tends the Second Bowl, keeping the common table clear beside a modest stock of provisions.",
             "A Bower-taught gardener who asks permission before moving even an empty chair. She measures a welcome in room left for someone else.",
             "An adult traveler, tired from the northern path. Edden has returned safely and wants a quiet afternoon before explaining himself." };
