@@ -164,8 +164,7 @@ namespace CavesOfOoo.Core
         private static bool PerformBodyPartAwareAttack(Entity attacker, Entity defender,
             Body body, Zone zone, Random rng, bool singleStrike = false)
         {
-            _gatherWeaponsBodyPartsScratch.Clear();
-            var weapons = GatherMeleeWeapons(body.GetParts(_gatherWeaponsBodyPartsScratch), _gatherWeaponsScratch);
+            var weapons = GatherMeleeWeapons(attacker, body);
 
             if (weapons.Count == 0)
             {
@@ -679,9 +678,15 @@ namespace CavesOfOoo.Core
         private static readonly List<WeaponSlot> _gatherWeaponsScratch = new List<WeaponSlot>(8);
         private static readonly List<BodyPart> _gatherWeaponsBodyPartsScratch = new List<BodyPart>(16);
 
+        private static List<WeaponSlot> GatherMeleeWeapons(Entity attacker, Body body)
+        {
+            _gatherWeaponsBodyPartsScratch.Clear();
+            return CollectHandWeapons(body.GetParts(_gatherWeaponsBodyPartsScratch), _gatherWeaponsScratch);
+        }
+
         // Preview callers supply their own result list and a read-only view of the
         // proposed equipment. They never borrow combat's scratch lists or roll RNG.
-        internal static List<WeaponSlot> GatherMeleeWeapons(List<BodyPart> parts, List<WeaponSlot> result,
+        internal static List<WeaponSlot> CollectHandWeapons(List<BodyPart> parts, List<WeaponSlot> result,
             Func<BodyPart, (Entity item, bool first)> equipment = null)
         {
             result.Clear();

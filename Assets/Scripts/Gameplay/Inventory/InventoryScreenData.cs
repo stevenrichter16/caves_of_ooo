@@ -302,7 +302,7 @@ namespace CavesOfOoo.Core
             if (body != null)
             {
                 var parts = body.GetParts();
-                var swings = CombatSystem.GatherMeleeWeapons(parts, new List<CombatSystem.WeaponSlot>());
+                var swings = CombatSystem.CollectHandWeapons(parts, new List<CombatSystem.WeaponSlot>());
                 int extraChance = CombatSystem.GetOffHandAttackChancePercent(actor);
                 var extraSlots = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var item in inventory.Objects)

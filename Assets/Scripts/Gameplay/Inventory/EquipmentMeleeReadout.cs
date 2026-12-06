@@ -13,7 +13,7 @@ namespace CavesOfOoo.Core
         {
             if (hand.Type != "Hand") return null;
             if (held != null && !firstGrip) return "Supporting grip";
-            int index = swings.FindIndex(swing => swing.BodyPart == hand);
+            int index = swings.FindIndex(slot => slot.BodyPart == hand);
             if (index < 0) return "No swing from this hand";
 
             var swing = swings[index];
@@ -54,7 +54,7 @@ namespace CavesOfOoo.Core
         private static string Preview(Entity actor, List<BodyPart> parts, BodyPart hand,
             Func<BodyPart, (Entity item, bool first)> equipment)
         {
-            var swings = CombatSystem.GatherMeleeWeapons(parts, new List<CombatSystem.WeaponSlot>(), equipment);
+            var swings = CombatSystem.CollectHandWeapons(parts, new List<CombatSystem.WeaponSlot>(), equipment);
             var (held, first) = equipment(hand);
             // Placement can grant or remove stat bonuses on commit. The preview quotes
             // today's chance; the equipped card reads the settled character's chance.
