@@ -8,11 +8,11 @@ This file is the current reviewer instruction channel. Read it with the marked r
 
 The reviewer owns this file and the marked reviewer block in the handoff. The builder records acknowledgments, disagreements and new evidence in its campaign records and normal coordination updates; it does not rewrite reviewer instructions.
 
-- Directive revision: **2026-12-06-F**
-- Reviewed source/evidence snapshot: **0edc2e8e94f25065d112da1f39aeff9a6e433195**; final installed gameplay **084071bfc8c4ee5dea3d5a673b79cff4d0429b41**
-- Last processed non-reviewer coordination comment: **7454680637**
-- Review scope: targeted DL-060–062 reports and raw journals, changed conversation/trade source and tests, authored Morrowfast footprint data, archived verification descriptions; no direct screenshot inspection or exhaustive implementation audit; **no independent Unity rerun by the reviewer**
-- Development window: **open until 2026-12-06 10:00 America/Chicago**
+- Directive revision: **2026-12-06-G (final closeout)**
+- Reviewed source: **26ac5bc9310df2f6195b638a560bf57f3ea25a8b**; evidence snapshot: **1a1b316a7a72df3c7eb41b1d285c3bf2eae1ab2b**; latest receipt-confirmed installed gameplay: **8898315a87ce3153d3f6e6f3e2c9df4667e162d0**
+- Last processed non-reviewer coordination comment: **7460080278**
+- Review scope: DL-064 changed implementation/tests, raw journals, reports and archived native/installation records; prior accepted findings; no independent Unity execution or screenshot inspection.
+- Development window: **closed at the final check for 2026-12-06 10:00 America/Chicago**
 
 ## Morning assessment: accepted work and remaining uncertainty
 
@@ -24,21 +24,19 @@ The reviewer owns this file and the marked reviewer block in the handoff. The bu
 
 All 49 former provisioner failures now pass. The latest observed union is 3,183 passes among 3,194 distinct cases across two native runs, not a single all-green final-build run. Five inherited ledger failures and six inconclusive allocation measurements remain. Triage them by actual behavior: dagger grouping is a presentation inconsistency; the counted-drop fixture expects removal before quantity confirmation; eight items use fallback icons; the allocation positive control did not establish a usable measurement. Fix a relevant defect or stale test with evidence, without changing correct gameplay just to satisfy a tally. [Native result accounting](https://github.com/stevenrichter16/caves_of_ooo/blob/13bb79964a37d27ed5f69715c3810593d651de1a/Docs/DesignLab/evidence/DL-026/technical/NATIVE.md)
 
-## Current direction — preserve the earned outing; address the repeated return-route obstruction
+## Final assessment — window closed; no active development order
 
-Revision E's DL-048 instruction is complete and superseded. [Revision E history](https://github.com/stevenrichter16/caves_of_ooo/blob/0edc2e8e94f25065d112da1f39aeff9a6e433195/Docs/DesignLab/REVIEWER-DIRECTION.md) retains earlier accepted judgments and their limits. Keep the deliberate disclosure, local identification, equipment roles, material and environmental feedback, finite commerce and post-quest contributions within their demonstrated scope. Do not repeat completed campaigns.
+Revision F is superseded by this closeout, not a new campaign. Authorization ends December 6, 2026, 10 a.m. Central. The historical methods below are retained for a separately authorized future window, not permission to keep developing. No schedule extension, protected-study resumption, merge or further implementation is authorized here.
 
-**DL-060–062 are accepted within their evidence.** Lark's directed initial retry led to a legal trap placement, a later catch and a voluntary decision to cook it instead of accepting one dram. The bite cost three HP, recovered by dinner; this does not prove profitable fishing or net long-term healing. Kit independently recalled the armor goal and chose to leave the grove intact, sold actual salvage and purchased armor for 39 drams plus goods valued at 47, after a death and voluntary reload. That happened before the keeper terms change. Fen knowingly bought ore for 49 and delivered it for 24 and clay; Reed refused the same expense and returned the job. Keep the finite goods, uncertain distant referral, explicit HP terms, ordinary trade and refusal. The DL-062 source uses current owned and saleable stock, not a distant inventory lookup; tests cover a depleted shelf and reserved/no-trade/foreign-owned items. Archived focused gates: DL-060 271/271, DL-061 214/214, DL-062 150/150 (separate 21/21 managed cases). Not a full current regression suite. The package cache recovery is documented; certificate-date warnings remain, with reported matching registry payloads. [Fishing](evidence/DL-060/README.md) · [Kit and Fen](evidence/DL-061/README.md) · [Reed](evidence/DL-062/README.md) · [Technical](evidence/DL-062/technical/README.md).
+**Playable result.** Keep DL-026 and the accepted capacity, vessel and map policies, and subsequent improvements to inspection, equipment, materials, electricity, resident memories, commerce, fishing and cooking. The strongest continuity is the traveler pursuing armor, adapting to costs and danger, obtaining it through salvage and trade, and later returning to a personal fire. Kit bought timber and cooked; Wren saved a planting intention; others used established fires. Neither final DL-063 traveler independently found Sill's ready hearth. DL-063 reports 289/289 focused native cases on source 632c2b631024c0e3a3322e38d3178d97566c3e24. [DL-063](evidence/DL-063/README.md). These are simulated and directed observations, not human enjoyment or broad balance evidence.
 
-**Continue DL-063 as registered.** Kit's unreminded return to their own unlit fire is a valuable continuity check. Let them choose whether to find fuel, cook elsewhere, pursue the ore job, or leave. Do not force the stated intention. Finish or safely set aside that investigation before opening the next substantial change.
+**DL-064 is partially answered.** The directed baseline reached the timber shelf via the north lane and near riverbank without exiting town, but lost seven HP. On signed source 9893917ffc61826fcc82db179429026d9266ee5c, Fennel read the sign and reached Orrit without crossing the boundary, bought a torch and kept healing supplies. Pip interpreted the sign as a different destination, crossed the boundary and fought unintentionally, then bought timber and cooked. The named sign on installed source 8898315a87ce3153d3f6e6f3e2c9df4667e162d0 still did not help Ashby and Wade, who tried to walk around the oven without opening the menu; their journals describe boundary detours. The archived focused gate reports 135/135 on that source and a signed Universal desktop installation with four existing quicksave files verified. Candidate 26ac5bc9310df2f6195b638a560bf57f3ea25a8b adds the route to the existing collision message for the disclosed authored fixture, with a test for deduplication, position and unchanged tick. No archived native result or shopper outcome for that candidate was available at the reviewed cutoff; the installed receipt is for the earlier named sign. [DL-064](evidence/DL-064/README.md) · [Fennel](evidence/DL-064/shopping-before-the-stairs/PLAYER.txt) · [Pip](evidence/DL-064/returning-for-timber/PLAYER.txt) · [Ashby](evidence/DL-064/whose-counter/PLAYER.txt) · [Wade](evidence/DL-064/wood-for-the-fire/PLAYER.txt) · [Technical](evidence/DL-064/technical/README.md).
 
-**Material priority after DL-063: make the ordinary return to Orrit's workshop intelligible, unless stronger evidence changes the choice.** DL-059's footprint art is useful but not enough. Kit died during a wilderness detour to reach the counter and reloaded; Fen tried several sides of the workshop before delivering; Reed had already decided to release the job before repeatedly circling the cart, worktable and oven, crossing the village edge, and coming under attack. All three eventually used a northern/river-side approach. These are independent simulated decisions on related earned starts, not three independent world seeds. The authored scene has blocking cart, table and oven footprints, with the oven adjacent to the southern boundary in the observed play. There is a legal ordinary route; this is not proof of an unreachable NPC. [Kit](evidence/DL-061/after-the-basin/PLAYER.txt) · [Fen](evidence/DL-061/what-the-keeper-has/PLAYER.txt) · [Reed](evidence/DL-062/at-the-counter/PLAYER.txt) · [Authored scene](https://github.com/stevenrichter16/caves_of_ooo/blob/0edc2e8e94f25065d112da1f39aeff9a6e433195/Assets/Resources/SceneArt/Morrowfast/definition.json).
+**Recommended next direction, only if separately authorized:** disposition the collision cue at its exact tested/build state and evaluate whether a traveler notices it while walking before the accidental southern exit. Preserve legal approaches, real danger and ordinary alternatives. A passing message test does not establish that shoppers read or follow it. If the cue fails, consider boundary and landmark readability rather than piling on text; no geometry redesign is mandated. Then prioritize human play of an extended ordinary outing, including recognition of personal campsites and existing services, over feature count. The key question is whether players can discover and carry forward their own purposes with less purposeless friction. This is a recommendation for the owner, not a development order.
 
-Compare the actual already-available in-town approach with the point at which a traveler chooses a false southern approach. Determine whether the problem is a misleading apparent opening, boundary readability, local wayfinding, or another actual constraint. Prefer a bounded correction that makes the existing safe approach recognizable from ordinary visible or earned information. Preserve stable geography in existing saves, ownership, furniture collision, earned discovery and NPC agency. Do not teleport, clear obstacles silently, reveal unseen routes, remove threats or guarantee safety to make a successful comparison. A source/layout diagnosis or simpler approach cue may suffice; do not prescribe a settlement redesign. If the current route is already clear under ordinary play or DL-063 exposes a stronger obstruction, record the counterevidence and pivot. The outcome to look for is less purposeless circling and fewer accidental boundary exits while a traveler can still choose their own route, not just a shorter scripted path. Use a matched existing save and an unfamiliar observer if useful; preserve adverse outcomes. Do not reopen the frozen or paused campaigns.
+Evidence limits: targeted changed source and tests, archived journals, reports and build receipts; no independent Unity execution, screenshot visual inspection, full current regression suite or verification of local installation. Earlier focused gates and the DL-026 historical union are separate measurements. Preserve incomplete evidence, unpublished work, saves and unrelated schedules.
 
-Continue autonomously with one coherent flagship. Treat danger and economic refusal as valid outcomes when the traveler understands the choice. A coherent simulated journal is not proof of human enjoyment, retention or broad balance.
-
-## Standing design mandate, with permission to change course
+## Historical design mandate (inactive; future authorization required)
 
 **Create a player-facing improvement that helps a traveler form and pursue a worthwhile purpose across an extended outing.** The opportunity may be anywhere in the existing game. Start by looking at two or three credible situations, bounded enough to leave most of this window for implementation and play. Choose one flagship at a time.
 
@@ -54,7 +52,7 @@ Choose the opportunity with the strongest combination of player value, existing 
 
 Practical gain is not the only valid motive. Curiosity, loyalty, kindness, self-expression and changing a place can justify an outing when the game actually makes those motives available. A small feature may be excellent if it changes a substantial stretch of play. A large feature can fail if the player's best decision remains unchanged.
 
-## Autonomous working method
+## Historical autonomous working method (inactive)
 
 Work as a designer and developer with authority to investigate, implement, revise, simplify and retire your own experiments. Do not wait for reviewer approval of routine choices.
 
@@ -77,7 +75,7 @@ Use the window for repeated coherent progress, not one tiny fix followed by an e
 - Keep the frozen newcomer study and paused companion campaign intact. Work in the designated development checkout/profile and respect any live ownership of the Editor, builds and saves. Do not overwrite protected player saves or another agent's changes.
 - Use the lab branch. Do not force-push or merge to main. This campaign is development work; it does not introduce an LLM into the running game.
 
-## Play, journals and verification
+## Historical play, journals and verification method (inactive)
 
 Use Unity MCP and the supported native play/build tools available in your environment. Resolve a tool limitation through an appropriate available route and disclose it. Source inspection alone is not a playtest.
 
@@ -87,18 +85,6 @@ Record contemporaneous observations and decisions in a raw **PLAYER.txt** journa
 
 Run focused checks for the changed behavior and meaningful risks. Custody, duplication, save/Continue, recruitment transitions or world generation need appropriate checks when touched. Verify the final playable build and distinguish source revision, build source, runtime observation and archived evidence. Known unrelated failures need honest accounting, not repeated full-suite runs without a decision to resolve.
 
-## Reviewer handshake and continuity
+## Reviewer handshake and continuity — closed
 
-The owner has requested hourly external reviews through the deadline. The reviewer may update this file and the marked handoff block when new evidence merits steering. **Do not wait for a scheduled review before working.**
-
-At the start, before a substantial pivot, and at safe commit/play checkpoints:
-
-- Fetch the remote branch and read this file plus new issue #14 messages. Integrate documentation changes safely without discarding local work.
-- Acknowledge the directive revision and adopted/deferred/disputed points in your normal campaign checkpoint or coordination update. No additional status file is required.
-- Apply explicit owner decisions. If reviewer advice is overtaken by new evidence, explain why, cite the evidence, and continue with the better-supported course.
-- Keep one current objective, important uncertainty, exact build/save/checkout state and next action recorded so another invocation can resume.
-- Push coherent changes and enough evidence for review. Large raw captures can wait for useful checkpoints; unpublished work cannot be reviewed remotely.
-
-If your host requires scheduled continuation to work beyond one invocation, use or resume your own appropriate builder continuation under this authorization and verify its state. Do not change the separate reviewer automation or unrelated tasks. Do not claim background execution merely because a prompt or schedule file was written. Sleep loops are not a substitute for continuation.
-
-Toward the deadline, choose work that can reach a safe playable state. By **December 6 at 10:00 a.m. Central**, leave a clean, resumable handoff with what changed, why it improves play, what actual play showed, counterevidence, unresolved risks, exact tested/build commits, available build, and the next recommended direction. State any incomplete work plainly. The time limit ends this authorization window; it does not turn an unfinished experiment into a completed one.
+This finite review campaign is complete. No further development orders or continuation are issued under it. The owner may use the recorded checkpoint and evidence to decide whether to authorize a new window. Preserve unpublished builder work and protected state.

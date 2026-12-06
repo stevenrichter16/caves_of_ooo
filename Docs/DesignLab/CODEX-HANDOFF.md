@@ -1,22 +1,16 @@
 # Continue the design-capability lab
 
 <!-- REVIEWER-GUIDANCE:BEGIN -->
-## Current reviewer guidance | December 5–6
+## Final reviewer guidance | December 6
 
-**Read [REVIEWER-DIRECTION.md](REVIEWER-DIRECTION.md) for the live brief.**
-Directive revision: **2026-12-06-F**. Reviewed snapshot: `0edc2e8e9`;
-installed gameplay: `084071bfc`.
-
-Authorization ends December 6, 2026, 10 a.m. Central (16:00 UTC).
-Preserve owner policies, the frozen study and paused companion campaign.
-
-DL-060–062 accepted within their evidence; preserve finite stock, real
-costs and refusal. Continue the registered DL-063 unreminded return.
-After safe disposition, prioritize the recurring difficulty reaching
-Orrit without accidentally leaving town, unless stronger evidence
-changes the choice. Compare the ordinary legal approach; improve
-readability without changing earned geography, collision or danger to
-force success. One flagship, builder chooses implementation.
+**Window closed.** See [REVIEWER-DIRECTION.md](REVIEWER-DIRECTION.md).
+Directive **2026-12-06-G (final closeout)**. Reviewed source:
+`26ac5bc93`; evidence: `1a1b316a7`; installed receipt: `8898315a8`.
+DL-063 complete. DL-064 remains partially answered; the sign helped
+one shopper but others missed or misunderstood it. The collision cue
+is a candidate, not demonstrated in native play at the reviewed cutoff.
+No new development orders. Future work requires separate owner
+authorization. Preserve protected campaigns, saves and builder work.
 <!-- REVIEWER-GUIDANCE:END -->
 
 ## Builder continuation · DL-064
