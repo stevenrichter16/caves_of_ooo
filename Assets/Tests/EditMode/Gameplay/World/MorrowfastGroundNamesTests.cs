@@ -118,7 +118,7 @@ namespace CavesOfOoo.Tests
             // C on bare ground occupied by the fixture opens that owner's menu at its anchor.
             Assert.AreSame(owner, MorrowfastSceneRuntime.BlockingOwner(contact));
             var rows = CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(owner, anchor, zone, loaded.Player);
-            string[] expected = { "Long Loop customer sign", "Start on the north side of the rope shop.",
+            string[] expected = { "To Orrit's counter on the river side", "Start on the north side of the rope shop.",
                 "Take the lane west to the river.", "Follow this bank south to the paired coils." };
             CollectionAssert.IsSubsetOf(expected, rows);
             var document = ExamineDocumentBuilder.BuildWorld(owner, zone, anchor, loaded.Player);

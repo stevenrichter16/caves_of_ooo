@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
         private bool SeatInUse => ParentEntity.GetPart<ChairPart>()?.Occupied == true;
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 40;
-        private const string SignHeading = "Long Loop customer sign";
+        private const string SignHeading = "To Orrit's counter on the river side";
         private const string Lane = "Start on the north side of the rope shop.";
         private const string Bank = "Take the lane west to the river.";
         private const string Coils = "Follow this bank south to the paired coils.";

@@ -73,7 +73,7 @@ namespace CavesOfOoo.Core
             {
                 var fixture = footprint == null ? primary : MorrowfastSceneRuntime.DisclosedFootprintOwner(zone, cell);
                 if (fixture?.GetPart<MorrowfastPropPart>()?.CanReadCustomerSign(zone, cell) == true)
-                    details.Add("A customer sign gives directions to the Long Loop counter.");
+                    details.Add("A customer sign marks the way to Orrit's counter.");
             }
 
             // Detail order = value order, because the sidebar FOCUS panel
