@@ -9,6 +9,9 @@ namespace CavesOfOoo.Core
     public sealed class ReferenceGladePlan
     {
         public const string ZoneID="Overworld.11.10.0";
+        /// <summary>The glade's canonical name: the place residents keep the Gleaners'
+        /// well. It has no world-map site by design, so its identity lives here.</summary>
+        public const string PlaceName="Gleaners' Well";
         public const int StartX=40,StartY=12;
         private sealed class Authority { public WorldMap Map; public bool Supported; }
         private static readonly ConditionalWeakTable<Zone,Authority> authorities=new ConditionalWeakTable<Zone,Authority>();

@@ -42,20 +42,32 @@ the InputHandler adds the line on a successful crossing.
 The signed development build contains the cue string and not the diagnostic used
 while tracing the lookup.
 
+## The starting glade (follow-up)
+
+A brand-new game spawns at `ReferenceGladePlan.ZoneID` (`Overworld.11.10.0`), which
+the start logic requires to have **no** world-map site — so the first version left the
+newcomer's very first exit silent. The glade now carries a canonical name of its own,
+**Gleaners' Well** (from what its residents already keep: the "Gleaners' well steward"
+and the lined well), and `ZoneDeparture.PlaceName` resolves it through the glade's own
+authority check, so a lair, a village, or an unbuilt cell at that address is never
+called the glade.
+
+- 12 unit + 3 integration cases (a real step off the glade's edge logs the cue),
+  inside a **96/96** native gate. [results](technical/glade-gate.xml.gz)
+- **Seen in play:** an ordinary new game, walked south through the glade; at the edge
+  ([frame](starting-glade/at-the-southern-edge.jpg)) one more step logs
+  `You leave Gleaners' Well.` ([frame](starting-glade/you-leave-gleaners-well.jpg) ·
+  [directed notes](starting-glade/DIRECTED-NOTES.txt)). Directed developer check.
+
 ## Scope and honest limits
 
-- **Covered:** all 14 authored towns — Morrowfast (the DL-064 boundary case), Sill,
-  Gantry, Cinderhold, Quillhold, and the rest — plus generated villages, which are
-  all `Village` POIs.
-- **Not covered: the bespoke starting glade.** A brand-new game spawns at
-  `ReferenceGladePlan.ZoneID` (`Overworld.11.10.0`), which the start logic requires to
-  have **no** world-map POI, and it has no clean canonical place name in content. So
-  leaving the very first clearing is still silent. That is exactly where the scout
-  felt the friction, so this fix addresses the pattern (and DL-064's Morrowfast) but
-  not the newcomer's first step. Naming the start glade is the clear follow-up and
-  needs a canonical name decision, not more of this mechanism.
-- A clean in-play screenshot of the cue was **not** captured: the starting village is
-  a tight maze (the DL-064 shop-approach problem) that repeatedly boxed the directed
-  player short of a zone edge, and capture lag made single-crossing timing unreliable.
-  The deterministic integration test is the end-to-end proof instead. These are
-  simulated/directed checks; the integration test exercises one authored town.
+- **Covered:** the starting glade, all 14 authored towns (Morrowfast, Sill, Gantry,
+  Cinderhold, Quillhold, and the rest) and generated villages.
+- The cue fires on the ordinary edge step only; world-map travel and stairs are
+  deliberate and unchanged.
+- The glade's name currently surfaces only in this line. Whether the opening gives a
+  newcomer a sense of place and a way back is the open question the next
+  unfamiliar-player sessions examine.
+- The earlier town check relied on the integration test (the start-village maze boxed
+  the directed player); the glade check above is a real in-play capture. Simulated and
+  directed evidence only.

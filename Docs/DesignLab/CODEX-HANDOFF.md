@@ -28,13 +28,18 @@ test (a real step off a village edge logs `You leave Morrowfast.`) inside a **91
 native gate, 0 failures. Covers all authored towns (incl. DL-064's Morrowfast) and
 generated villages. [DL-065](DL-065.md) · [evidence](evidence/DL-065/README.md).
 
-**Open / honest limit.** The bespoke starting glade (`ReferenceGladePlan.ZoneID`,
-`Overworld.11.10.0`) has no map POI and no canonical name, so leaving the very first
-clearing — the scout's exact spot — is still silent. Naming the start glade is the
-follow-up. No clean in-play capture of the cue was obtained (the start village is a
-tight maze that boxed the directed player at the edge, plus capture lag); the
-integration test is the end-to-end proof. Published on the lab branch, no force-push,
-no merge to main. Protected study and paused companion campaign untouched.
+**Starting glade named.** The bespoke start clearing has no map site by design, so it
+now carries its own canonical name, **Gleaners' Well** (`ReferenceGladePlan.PlaceName`),
+and gets the same cue via `ZoneDeparture.PlaceName` under the glade's own authority.
+96/96 native; seen in an ordinary new game (`You leave Gleaners' Well.`).
+
+**Next (owner direction).** Treat this as the start of an investigation into the
+opening experience: run extended unfamiliar-player sessions from ordinary new games
+(no destination, no route, no required return), journal in PLAYER.txt, and choose the
+next substantial improvement from that evidence — any system. Prefer environmental
+design and existing interactions over tutorial text or map markers. Published on the
+lab branch, no force-push, no merge to main. Protected study and paused companion
+campaign untouched.
 
 ## Builder continuation · DL-064 collision cue dispositioned (December 6, resumed)
 

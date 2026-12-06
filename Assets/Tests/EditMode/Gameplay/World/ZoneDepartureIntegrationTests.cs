@@ -18,13 +18,14 @@ namespace CavesOfOoo.Tests
         // Build a village zone at an overworld cell, place the player on its north
         // edge with walkable ground across the boundary, and return the pieces the
         // InputHandler needs. poiName null means the source cell has no POI (wild).
-        (Zone village, Zone destination, ZoneManager manager, WorldMap map) EdgeScene(int wx, int wy, string poiName)
+        (Zone village, Zone destination, ZoneManager manager, WorldMap map) EdgeScene(int wx, int wy, string poiName, bool spreadNoSite = false)
         {
             Zone.RemoveEntity(Actor);
             var village = new Zone(WorldMap.ToZoneID(wx, wy, 0));
             var map = new WorldMap(144);
             if (poiName != null)
                 map.SetPOI(wx, wy, new PointOfInterest(POIType.Village, poiName));
+            if (spreadNoSite) { map.Tiles[wx, wy] = BiomeType.Spread; map.SetPOI(wx, wy, null); }
             var destination = new Zone(WorldMap.GetAdjacentZoneID(village.ZoneID, 0, -1));
             const int ax = 40, ay = 0;
             Assert.True(village.AddEntity(Actor, ax, ay));
@@ -39,9 +40,9 @@ namespace CavesOfOoo.Tests
             return (village, destination, manager, map);
         }
 
-        void Cross(string poiName, System.Action<string[], string> check)
+        void Cross(string poiName, System.Action<string[], string> check, int wx = 3, int wy = 6, bool spreadNoSite = false)
         {
-            var (village, destination, manager, map) = EdgeScene(3, 6, poiName);
+            var (village, destination, manager, map) = EdgeScene(wx, wy, poiName, spreadNoSite);
             using (new NewGameSaveFixture())
             {
                 Clock.AddEntity(Actor);
@@ -73,6 +74,15 @@ namespace CavesOfOoo.Tests
         {
             Cross("Morrowfast", (log, joined) =>
                 Assert.Contains("You leave Morrowfast.", log, "expected the departure cue; log: " + joined));
+        }
+
+        // The starting glade has no map site; it still names itself on the way out.
+        [Test]
+        public void SteppingOffTheStartingGladeLogsTheDeparture()
+        {
+            Cross(null, (log, joined) =>
+                Assert.Contains("You leave Gleaners' Well.", log, "expected the glade's departure cue; log: " + joined),
+                11, 10, spreadNoSite: true);
         }
 
         // Counter-check: the same step out of open country (no POI) stays silent.
