@@ -84,7 +84,7 @@ namespace CavesOfOoo.Tests
             var stock = tendril.GetPart<InventoryPart>().Objects.ToArray();
             int regard = PlayerReputation.Get(ChoirOffering.Faction), drams = TradeSystem.GetDrams(walker);
             var other = factory.CreateEntity("ChoirTendril");
-            Assert.True(tendril.SpatialZone.AddEntity(other, 12, 10));
+            Assert.True(SettlementRuntime.ActiveZone.AddEntity(other, 12, 10));
             var secret = factory.CreateEntity("Waterskin");
             secret.GetPart<RenderPart>().DisplayName = "the stranger's waterskin";
             Assert.True(other.GetPart<InventoryPart>().AddObject(secret));
@@ -159,7 +159,8 @@ namespace CavesOfOoo.Tests
             PickTarget("NoTrade");
             Assert.True(ConversationManager.SelectChoice(OfferIndex()));
             Assert.AreEqual(16, walker.GetStatValue("Hitpoints"));
-            Assert.AreSame(walker.SpatialZone.GetEntityCell(walker), walker.SpatialZone.GetEntityCell(ore));
+            var zone = SettlementRuntime.ActiveZone;
+            Assert.AreSame(zone.GetEntityCell(walker), zone.GetEntityCell(ore));
             Assert.IsEmpty(Held(tendril));
         }
 
@@ -174,7 +175,7 @@ namespace CavesOfOoo.Tests
             PickTarget("Start");
             walker.GetStat("Hitpoints").BaseValue = 24;
             PickTarget("NoTrade");
-            Assert.True(walker.SpatialZone.MoveEntity(walker, 15, 10));
+            Assert.True(SettlementRuntime.ActiveZone.MoveEntity(walker, 15, 10));
             Assert.True(ConversationManager.SelectChoice(OfferIndex()));
             Assert.AreEqual("NoTrade", ConversationManager.CurrentNode.ID);
             StringAssert.DoesNotContain("vial of ink", ConversationManager.CurrentText);
@@ -183,7 +184,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(3, Held(tendril).Length);
 
             PickTarget("Start");
-            Assert.True(walker.SpatialZone.MoveEntity(walker, 11, 10));
+            Assert.True(SettlementRuntime.ActiveZone.MoveEntity(walker, 11, 10));
             var shelf = tendril.GetPart<InventoryPart>();
             foreach (var item in shelf.Objects.ToArray()) shelf.RemoveObject(item);
             PickTarget("NoTrade");
