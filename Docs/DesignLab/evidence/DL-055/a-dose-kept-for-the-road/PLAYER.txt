@@ -1,0 +1,200 @@
+2026-12-06T05:44:49+00:00 | Returning simulated player with retained chat context on their unmodified, earned save. Before a frame, notes or destination the player is asked what they want to do and for their first actual key. No item, spell or target is named. Seed 84 edition 5., source 54b31bf226df746aa5ba85dc07127c44a9f36e2c. Native executable SHA-256 9ec3a7fac12dd8197f6a5ceecfef89351f40d2ada0ef340f2726198ce1936725.
+2026-12-06T05:44:49+00:00 | Continue independent fresh profile from DL-054/a-reason-to-go-back/with-brine-in-morrowfast/1ed8c1d7000a4a14bad759948c5dd678, turn 4740, Overworld.3.6.0. Quick.sav.gz SHA-256 b7609e11924c502a22b81e10625a40dabd71dce72fa49ee107e16635363880ca; Quick.json SHA-256 0d50e141df1dbd969c595784be7047bc07708dfb9bd2590a6c89e4c2057ade8b.
+2026-12-06T05:44:57+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T05:45:07+00:00
+I remember being back in Morrowfast with one glimmer-brine and my warhammer. The spores had disappeared by the time I reached the shambler’s remains. I kept the brine because it could lay a short-lived conductive film for an electrical follow-up, and I had Ground Surge.
+I want to explore the uncharted ground immediately east of town. If I meet a hostile with a clear approach, I want to see whether the brine and Ground Surge work together before it reaches me. I’d keep the brine if the ground is empty.
+Requested keys: < right >
+Keys: < right
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-001.png
+
+2026-12-06T05:45:23+00:00
+The world map confirms this is the uncharted cell immediately east of Morrowfast. I am still on the map.
+Enter the cell and see what is actually there.
+Requested keys: >
+Keys: >
+Frame: view-002.png
+
+2026-12-06T05:45:27+00:00
+I am in the middle of a round stone structure. A gap looks out east toward a blue animal; another blue figure is southwest.
+List people and creatures before choosing how close to go.
+Requested keys: l tab
+Keys: l tab
+Frame: view-003.png
+
+2026-12-06T05:45:33+00:00
+There is an ancient guardian, two mosshulks, a canopy strangler and a pale stalker. The guardian is closest. The east gate could be a good place to hold if something comes after me.
+Check the guardian's disposition and strength.
+Requested keys: enter
+Keys: enter
+Frame: view-004.png
+
+2026-12-06T05:45:38+00:00
+The guardian is hostile with 50 HP, and is already standing in a brine pool. This might let me use the natural brine and save my own, or extend the conductive path by a tile.
+Read the actual Ground Surge description, then approach the pool if the range is workable.
+Requested keys: esc i tab tab tab down down down
+Keys: esc i tab tab tab down down down
+Frame: view-005.png
+
+2026-12-06T05:45:46+00:00
+Ground Surge has a four-cell shockwave and knockback. I have space for a short approach inside the stone ring.
+Move twice toward the guardian and see if it will leave the pool to come after me.
+Requested keys: esc left down
+Keys: esc left down
+Frame: view-006.png
+
+2026-12-06T05:45:53+00:00
+The log confirms the guardian is covered in brine. It moved south and out of the pool, away from me. I can still try to meet it on the south side of the ring.
+Find out whether the low rim lets me cross to the guardian or whether I need the east opening.
+Requested keys: down down down down down
+Keys: down down down down down
+Frame: view-007.png
+
+2026-12-06T05:45:59+00:00
+The guardian closed the distance. Its briny coating wore off and it is drawing back for a crushing blow east, directly at me. I did not leave myself much time to pour anything.
+Step north, aside from its announced eastward strike.
+Requested keys: up
+Keys: up
+Frame: view-008.png
+
+2026-12-06T05:46:05+00:00
+The blow missed and the guardian has paused to recover. It is diagonally southwest of me, just in reach, and dry. This is the chance I was saving the brine for.
+Open the brine's inventory action to coat the ground beneath it before it recovers.
+Requested keys: i tab down down down down down down enter
+Keys: i tab down down down down down down enter
+Frame: view-009.png
+
+2026-12-06T05:46:12+00:00
+Spread brine southwest is an explicit choice that costs my one item.
+I am spending it beneath the guardian.
+Requested keys: h
+Keys: h
+Frame: view-010.png
+
+2026-12-06T05:46:16+00:00
+The log confirms a thin film that conducts electricity. The guardian is still southwest.
+Cast Ground Surge toward the briny tile.
+Requested keys: 4
+Keys: 4
+Frame: view-011.png
+
+2026-12-06T05:46:19+00:00
+Ground Surge is aiming.
+Fire diagonally southwest.
+Requested keys: kp1
+Keys: kp1
+Frame: view-012.png
+
+2026-12-06T05:46:25+00:00
+The guardian was electrified and stunned, and the wave knocked it off the square. The ability itself has an Electrified chance, so I want to see what happened on the brined tile.
+Inspect the ground where I spread the film.
+Requested keys: l kp1
+Keys: l kp1
+Frame: view-013.png
+
+2026-12-06T05:46:30+00:00
+The ground only says brine, six turns left. I do not see a message that the film itself became charged. I want to see how much life the guardian has left before deciding to fight.
+Look one cell further southwest.
+Requested keys: kp1
+Keys: kp1
+Frame: view-014.png
+
+2026-12-06T05:46:38+00:00
+The guardian is at 42/50 with one turn of stun and one of electrical charge. Its shortest way back is across the film. I want to see what happens if it comes back across while charged.
+Stay still one turn, then see whether it follows that line.
+Requested keys: esc .
+Keys: esc .
+Frame: view-015.png
+
+2026-12-06T05:46:43+00:00
+Its charge and stun expired together before it could return. I want to see if stepping on the film still coats it the way the natural pool did.
+Hold at the south exit for one more turn.
+Requested keys: .
+Keys: .
+Frame: view-016.png
+
+2026-12-06T05:46:50+00:00
+It wound up a crushing blow northeast from two cells away, across my film. I can dodge it and stay close to the patch.
+Step west off the diagonal, then see if the guardian follows.
+Requested keys: left
+Keys: left
+Frame: view-017.png
+
+2026-12-06T05:46:54+00:00
+I am directly north of the film. The guardian is one south and one west of it. I will give it a chance to follow.
+Back north into the ring, enticing it toward the south entrance.
+Requested keys: up .
+Keys: up .
+Frame: view-018.png
+
+2026-12-06T05:46:59+00:00
+It paused after the second crushing blow. My film should be nearing the end of its eight turns.
+Hold the entrance two turns and watch for contact.
+Requested keys: . .
+Keys: . .
+Frame: view-019.png
+
+2026-12-06T05:47:04+00:00
+The guardian reached the exact square where I poured. The blue mark is gone. No coating or charge appeared in the log on its return.
+Look at the guardian on that square and verify whether the film expired. Then I can choose whether there is anything left to fight for here.
+Requested keys: l down down
+Keys: l down down
+Frame: view-020.png
+
+2026-12-06T05:47:14+00:00
+The square now shows just grass and a 50/50 hostile guardian. It outlasted my brine and Ground Surge is still cooling. There is no prize in fighting it to the death. I would like to identify the yellow mark at the east rim before I leave.
+Use Look to identify that mark while keeping out of the guardian's reach.
+Requested keys: esc l right right right right right right right right right right right right right right up up up up
+Keys: esc l right right right right right right right right right right right right right right up up up up
+Frame: view-021.png
+
+2026-12-06T05:47:31+00:00
+Stairs leading down! That makes this ring worth another visit. I have an empty armor slot, and the guardian is back to full health after one exchange. I want to check what armor 36 drams buys in Morrowfast before I take those stairs.
+Return to town with the staircase as my next destination.
+Requested keys: esc < left
+Keys: esc < left
+Frame: view-022.png
+
+2026-12-06T05:47:38+00:00
+The world map now shows a ring in the formerly hatched tile immediately east of Morrowfast. I can find the stairs again.
+Look for a merchant in town and see if armor is within reach for next time.
+Requested keys: > l tab
+Keys: > l tab
+Frame: view-023.png
+
+2026-12-06T05:47:43+00:00
+The nearby people list gives names, without occupations. Pell Drowse is closest to the market furniture.
+Go meet Pell.
+Requested keys: esc esc kp1 kp1 kp1
+Keys: esc esc kp1 kp1 kp1
+Frame: view-024.png
+
+2026-12-06T05:47:49+00:00
+Pell is diagonally below me. Bumping did not open dialogue.
+Open Pell's adjacent interaction menu.
+Requested keys: l kp1 enter
+Keys: l kp1 enter
+Frame: view-025.png
+
+2026-12-06T05:47:54+00:00
+Pell is neutral and offers chat.
+Ask about supplies.
+Requested keys: c
+Keys: c
+Frame: view-026.png
+
+2026-12-06T05:47:59+00:00
+Pell is the Stillcord watch and offers rest. I have come to a place to stop for the night instead of an armorer.
+Ask about lodging, then I will leave my traveler here for the next trip.
+Requested keys: a
+Keys: a
+Frame: view-027.png
+
+2026-12-06T05:48:05+00:00
+Pell points me to the western guesthouse. Full health means there is no need to rest; this is a good place to put the expedition down. Next time I want armor, then the stairs at the east edge of the stone ring. I would also like to compare the natural pool to the film, but I would not chase another brine just for that.
+Close the conversation and save beside Pell.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-028.png
