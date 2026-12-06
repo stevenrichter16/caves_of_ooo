@@ -146,6 +146,18 @@ namespace CavesOfOoo.Tests
             Assert.That(Ask(), Does.Contain("couldn't tell you where").And.Not.Contain("Ask the village elder"));
         }
 
+        [Test]
+        public void LegacyCaretakerWithUnknownRepairerDiscussesCareWithoutAssigningOwnership()
+        {
+            var site = world.SettlementManager.GetSite(town.ZoneID, "MainWell");
+            site.Stage = RepairStage.ImprovedWithCaretaker;
+            site.ResolvedByMethod = RepairMethodId.TeachCaretaker;
+            Visit(keeper);
+            Go("Improved");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("maintenance cycle")
+                .And.Not.Contain("Sill's hands").And.Not.Contain("contract"));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void FreeDailyMaintenanceKeepsTheActualRepairAgreement(bool contracted)

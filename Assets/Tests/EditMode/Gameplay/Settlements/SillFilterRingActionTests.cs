@@ -79,6 +79,21 @@ namespace CavesOfOoo.Tests
             Assert.That(description, Does.Contain("village hands"));
         }
 
+        [TestCase(RepairMethodId.ManualRepair, "village hands")]
+        [TestCase(RepairMethodId.Contracted, "under contract")]
+        [TestCase(RepairMethodId.TeachCaretaker, null)]
+        public void InspectingAnOlderRingOnlyAttributesRecordedWork(RepairMethodId method, string expected)
+        {
+            var site = world.SettlementManager.GetSite(town.ZoneID, SettlementSiteDefinitions.MainWellSiteId);
+            site.Stage = method == RepairMethodId.TeachCaretaker ? RepairStage.ImprovedWithCaretaker : RepairStage.StableRepair;
+            site.ResolvedByMethod = method;
+            string description = well.GetPart<WellSitePart>().DescribeState(new DescribeContext {
+                Owner = well, Viewer = actor, Zone = town, Cell = location
+            });
+            if (expected == null) Assert.IsNull(description);
+            else Assert.That(description, Does.Contain(expected));
+        }
+
         [TestCase("movement")]
         [TestCase("hidden")]
         [TestCase("replacement")]

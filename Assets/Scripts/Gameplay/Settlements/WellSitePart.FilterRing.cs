@@ -102,10 +102,11 @@ namespace CavesOfOoo.Core
             if (manager == null || !manager.TryGetExistingSite(SettlementId, SiteId, out var site)
                 || site.Stage < RepairStage.StableRepair) return null;
             bool taught = site.Stage == RepairStage.ImprovedWithCaretaker;
-            if (manager.HasExistingCondition(SettlementId, SettlementManager.ContractCondition(SiteId)))
+            var ownership = manager.WellOwnership(site);
+            if (ownership == RepairMethodId.Contracted)
                 return taught ? "The keeper tends the repaired ring. The Concord still holds the maintenance contract."
                     : "The ring bears the Concord mason's mark. Its upkeep is under contract.";
-            if (manager.HasExistingCondition(SettlementId, "RebuiltByHand.MainWell"))
+            if (ownership == RepairMethodId.ManualRepair)
                 return taught ? "The keeper tends the repaired ring. The village keeps its well."
                     : "The hand-packed filtration ring is clear. Its upkeep is in village hands.";
             return null;

@@ -110,11 +110,12 @@ namespace CavesOfOoo.Core
             if (world?.ActiveZone != zone || !SillCourtComposition.MatchesSite(world, zone.ZoneID)
                 || !world.SettlementManager.TryGetExistingSite(zone.ZoneID, well, out var site) || site.Stage < RepairStage.StableRepair)
                 return text;
-            if (world.SettlementManager.HasExistingCondition(zone.ZoneID, SettlementManager.ContractCondition(well))
-                || site.ResolvedByMethod == RepairMethodId.Contracted)
-                return text + " The Concord still holds the contract. Sill pays for the upkeep.";
-            return site.ResolvedByMethod == RepairMethodId.ManualRepair || site.ResolvedByMethod == RepairMethodId.TeachCaretaker
-                ? text + " The well stays in Sill's hands." : text;
+            return world.SettlementManager.WellOwnership(site) switch
+            {
+                RepairMethodId.Contracted => text + " The Concord still holds the contract. Sill pays for the upkeep.",
+                RepairMethodId.ManualRepair => text + " The well stays in Sill's hands.",
+                _ => text
+            };
         }
     }
 }
