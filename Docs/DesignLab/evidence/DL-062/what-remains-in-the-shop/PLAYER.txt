@@ -1,0 +1,9 @@
+2026-12-06T08:38:37+00:00 | Directed comparison on the actual native save just after Fen bought the last loose ore and before returning to Orrit. Go back to the same counter. Compare what the smith says and what his ordinary Trade screen actually offers. Do not sell the piece back., source 084071bfc8c4ee5dea3d5a673b79cff4d0429b41. Native executable SHA-256 8c55e4186a88ff3aa85e36f2bf0a16a2062ec6dd3ebb13e8548e064c18ba9bc1.
+2026-12-06T08:38:37+00:00 | Continue independent fresh profile from DL-062/after-the-last-sale/1ed8c1d7000a4a14bad759948c5dd678, turn 9220, WorldMap. Quick.sav.gz SHA-256 a4437b39ff2e8bd2eb59909f884e30d95ce971e0688c6862f9b022c254e02d0b; Quick.json SHA-256 bae9d93800d4765e18f557f905defbf3438dd440903ab926786afe495a5e3ba1.
+2026-12-06T08:38:47+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T08:39:01+00:00 | I have just bought the loose piece and left Cinderhold. I'll reenter and check what the smith says with that ore in my pack. | Keys > | still-holding-the-piece.jpg
+2026-12-06T08:39:05+00:00 | I'm back beside Nerrel. I'll ask the same question I asked before buying and give him a moment to answer. | Keys c up c c c | ask-after-buying.jpg
+2026-12-06T08:39:09+00:00 | I will read the remainder. I expect a suggestion for another town, because I just bought the piece. | no-second-local-offer.jpg
+2026-12-06T08:39:13+00:00 | Only Sill is mentioned. I will examine his counter and my own pack together. | Keys c | what-he-can-still-sell.jpg
+2026-12-06T08:39:16+00:00 | I have one ore in my pack and one dram. I'll use Page Down for the final two stock entries and leave with the ore. | Keys pgdown pgdown | the-last-two-entries.jpg
+2026-12-06T08:39:24+00:00 | The only loose ore in the Trade screen was mine. Nerrel had regular iron spikes and two special goods, and made no second local offer. I did not trade.
