@@ -192,6 +192,69 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("PickupOpen", State);
             Assert.False(input.AnnouncementUI.IsOpen);
         }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PickupInfoDescribesCoinCollectionWithoutCreditingOrWeighingTheStack(bool fromChest)
+        {
+            var coins = factory.CreateEntity("GoldCoin");
+            coins.GetPart<StackerPart>().StackCount = 3;
+            var chest = fromChest ? factory.CreateEntity("Chest") : null;
+            var cell = zone.GetCell(11, 11);
+            cell.Explored = cell.IsVisible = true;
+            Assert.True(zone.AddEntity(chest ?? coins, cell.X, cell.Y));
+            if (fromChest) Assert.True(chest.GetPart<ContainerPart>().AddItem(coins));
+            input.PickupUI.Open(new List<Entity> { coins }, chest);
+            StateAs("PickupOpen");
+            actor.GetPart<InventoryPart>().MaxWeight = 0;
+            int drams = TradeSystem.GetDrams(actor);
+
+            Call("OpenPickupDetailsReader");
+            string text = Read();
+            StringAssert.Contains("3 units", text);
+            StringAssert.Contains("purse as drams", text);
+            StringAssert.Contains("no pack weight", text);
+            StringAssert.DoesNotContain("hard capacity", text);
+            Close();
+            Assert.AreEqual("PickupOpen", State);
+            Assert.AreEqual(drams, TradeSystem.GetDrams(actor));
+            Assert.AreEqual(3, coins.GetPart<StackerPart>().StackCount);
+            Assert.AreSame(cell, zone.GetEntityCell(chest ?? coins));
+            if (fromChest) CollectionAssert.Contains(chest.GetPart<ContainerPart>().Contents, coins);
+            Assert.False(actor.GetPart<InventoryPart>().Contains(coins));
+        }
+
+        [Test]
+        public void PickupInfoReportsTheLiveReservationOnALoadedPorterBox()
+        {
+            var box = factory.CreateEntity("CampBox");
+            var coins = factory.CreateEntity("GoldCoin");
+            coins.GetPart<StackerPart>().StackCount = 3;
+            var contents = box.GetPart<ContainerPart>();
+            Assert.True(contents.AddItem(coins));
+            Assert.True(zone.AddEntity(box, 10, 10));
+            input.PickupUI.Open(new List<Entity> { box });
+            StateAs("PickupOpen");
+            int drams = TradeSystem.GetDrams(actor);
+            int weight = InventoryPart.GetItemWeight(box);
+            Assert.AreEqual(15, weight, "The coins count as physical cargo while inside the box.");
+            StringAssert.Contains("Total weight: " + weight, input.PickupUI.SelectedDecisionDetails());
+
+            box.AddPart(new LocalPorterReservationPart { Ledger = actor, OrderID = "delivery" });
+            Call("OpenPickupDetailsReader");
+            string text = Read();
+            StringAssert.Contains("reserved for a delivery", text);
+            StringAssert.DoesNotContain("fits your carry limit", text);
+            Close();
+            Assert.AreEqual("PickupOpen", State);
+            Assert.AreSame(zone.GetCell(10, 10), zone.GetEntityCell(box));
+            Assert.True(LocalPorterReservationPart.Blocks(box));
+            CollectionAssert.Contains(contents.Contents, coins);
+            Assert.AreEqual(3, coins.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(drams, TradeSystem.GetDrams(actor));
+            Assert.False(actor.GetPart<InventoryPart>().Contains(box));
+        }
+
         [Test] public void SearchOwnsDestructiveAndReaderKeysUntilEscape()
         {
             var keyboardScope = new UnityEngine.InputSystem.InputTestFixture(); keyboardScope.Setup();

@@ -80,8 +80,14 @@ namespace CavesOfOoo.Rendering
                     && (item.GetPart<StackerPart>()?.StackCount ?? 1) > 0;
             }
             if (!Current()) return null;
+            if (LocalPorterReservationPart.Blocks(item))
+                return item.GetDisplayName() + "\n\nThat box is reserved for a delivery.";
             string description = BaseItem(item);
-            return Current() ? description + "\n\n" + Weight(item) + "\n" + HandlingFacts(actor, item) : null;
+            if (!Current() || LocalPorterReservationPart.Blocks(item)) return null;
+            // The ordinary Take command credits loose coins from the ground or a chest.
+            if (item.BlueprintName == "GoldCoin")
+                return description + "\n\n" + Units(item) + ". Gold goes into your purse as drams and adds no pack weight.";
+            return description + "\n\n" + Weight(item) + "\n" + HandlingFacts(actor, item);
         }
         public static string Handling(Entity actor, Entity item)
         {
