@@ -67,6 +67,9 @@ namespace CavesOfOoo.Core
             string threat = CombatIntentReadout.ThreatLine(zone, cell);
             if (!string.IsNullOrEmpty(threat)) details.Add(threat);
 
+            string footprint = MorrowfastSceneRuntime.VisibleFootprintBlockage(zone, cell);
+            if (footprint != null) details.Add(footprint);
+
             // Detail order = value order, because the sidebar FOCUS panel
             // truncates on a line budget (live finding, 2026-07-19: the
             // Afflicted block was built but the Contents line ate the

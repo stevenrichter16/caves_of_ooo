@@ -65,6 +65,25 @@ namespace CavesOfOoo.Core
             return null;
         }
 
+        // A prop can occupy several outdoor squares while Look's primary target remains the
+        // object anchored on the inspected square. Use the same live footprint as movement.
+        internal static string VisibleFootprintBlockage(Zone zone, Cell cell, Entity expectedOwner = null)
+        {
+            if (zone?.ZoneID != ZoneID || !CellStatusReadout.IsDisclosedCell(zone, cell) || cell.IsInterior) return null;
+            var owner = BlockingOwner(cell);
+            var prop = owner?.GetPart<MorrowfastPropPart>();
+            if (prop == null || expectedOwner != null && owner != expectedOwner
+                || prop.ParentEntity != owner || owner.ID != OwnerPrefix + prop.ComponentId
+                || owner.GetPart<RenderPart>() is not { Visible: true } render || render.ParentEntity != owner
+                || !WorldResourceActions.Ground(owner, zone)) return null;
+            var anchor = zone.GetEntityCell(owner);
+            if (anchor == cell || anchor.IsInterior || !CellStatusReadout.IsDisclosedCell(zone, anchor)) return null;
+            var spec = MorrowfastSceneDefinition.Load().FindOwner(prop.ComponentId);
+            if (spec == null || !spec.blocksMovement || !string.IsNullOrEmpty(spec.roomId)
+                || spec.footprint.Length < 2 || anchor.X != spec.anchorX || anchor.Y != spec.anchorY) return null;
+            return owner.GetDisplayName() + " blocks this square.";
+        }
+
         private static List<MorrowfastSceneDefinition.OwnerSpec> FootprintsAt(Cell cell, MorrowfastSceneStatePart s)
         {
             if(s.Footprints==null)

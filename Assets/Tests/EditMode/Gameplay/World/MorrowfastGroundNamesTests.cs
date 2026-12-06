@@ -75,6 +75,90 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SavedShopFrontsShowThePhysicalBlockerFromAnUnoccupiedPartOfItsFootprint()
+        {
+            manager.SetActiveZone(town);
+            var player = MorrowfastTestWorld.Actor(factory, town, 35, 21);
+            var loaded = MorrowfastTestWorld.RoundTrip(manager, player, factory);
+            var savedTown = loaded.ZoneManager.ActiveZone;
+            foreach (var (id, x, y) in new[] {
+                ("southwest-worktable", 34, 21), ("southern-bread-oven", 35, 22),
+                ("southwest-handcart", 35, 17), ("southern-food-stall", 46, 20) })
+            {
+                var cell = savedTown.GetCell(x, y);
+                var owner = MorrowfastSceneRuntime.FindOwner(savedTown, id);
+                var anchor = savedTown.GetEntityCell(owner);
+                cell.IsVisible = cell.Explored = anchor.IsVisible = anchor.Explored = true;
+                Assert.AreSame(owner, MorrowfastSceneRuntime.BlockingOwner(cell));
+                Assert.AreNotSame(anchor, cell);
+                var look = LookQueryService.BuildSnapshot(loaded.Player, savedTown, x, y);
+                Assert.AreSame(cell.GetTopVisibleObject(), look.PrimaryEntity);
+                CollectionAssert.Contains(look.DetailLines, owner.GetDisplayName() + " blocks this square.");
+            }
+
+            var open = savedTown.GetCell(32, 22);
+            open.IsVisible = open.Explored = true;
+            Assert.IsFalse(open.BlocksMovement(loaded.Player));
+            Assert.False(LookQueryService.BuildSnapshot(loaded.Player, savedTown, 32, 22).DetailLines.Any(line => line.EndsWith(" blocks this square.")));
+        }
+
+        [Test]
+        public void BumpingTheDisclosedWorktableNamesItOnceAndKeepsTheMovementFree()
+        {
+            manager.SetActiveZone(town);
+            var player = MorrowfastTestWorld.Actor(factory, town, 35, 21);
+            var cell = town.GetCell(34, 21);
+            var table = MorrowfastSceneRuntime.FindOwner(town, "southwest-worktable");
+            var anchor = town.GetEntityCell(table);
+            cell.Explored = cell.IsVisible = anchor.Explored = anchor.IsVisible = true;
+            var turns = new TurnManager(); turns.AddEntity(player);
+            var go = new UnityEngine.GameObject("Morrowfast blocked movement");
+            go.SetActive(false);
+            try
+            {
+                var input = go.AddComponent<CavesOfOoo.Rendering.InputHandler>();
+                input.PlayerEntity = player; input.CurrentZone = town; input.TurnManager = turns;
+                var step = input.GetType().GetMethod("ExecuteMovementStep", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                int tick = turns.TickCount;
+                step.Invoke(input, new object[] { -1, 0 });
+                Assert.AreEqual(table.GetDisplayName() + " blocks this square.", MessageLog.GetLast());
+                int count = MessageLog.Count;
+                step.Invoke(input, new object[] { -1, 0 });
+                Assert.AreEqual(count, MessageLog.Count);
+                Assert.AreEqual((35, 21), town.GetEntityPosition(player));
+                Assert.AreEqual(tick, turns.TickCount);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void AnUnseenHiddenOrMovedCartDoesNotGiveAwayItsOldFootprint()
+        {
+            manager.SetActiveZone(town);
+            var player = MorrowfastTestWorld.Actor(factory, town, 35, 16);
+            var cart = MorrowfastSceneRuntime.FindOwner(town, "southwest-handcart");
+            var contact = town.GetCell(35, 17);
+            var anchor = town.GetEntityCell(cart);
+            contact.Explored = anchor.Explored = true;
+            bool NamesCart() => LookQueryService.BuildSnapshot(player, town, contact.X, contact.Y)
+                .DetailLines.Contains(cart.GetDisplayName() + " blocks this square.");
+            contact.IsVisible = true;
+            anchor.IsVisible = false;
+            Assert.False(NamesCart());
+            anchor.IsVisible = true;
+            contact.IsVisible = false;
+            Assert.False(NamesCart());
+            contact.IsVisible = true;
+            cart.GetPart<RenderPart>().Visible = false;
+            Assert.False(NamesCart());
+            cart.GetPart<RenderPart>().Visible = true;
+            Assert.True(NamesCart());
+            Assert.True(town.MoveEntity(cart, 32, 22));
+            Assert.IsNull(MorrowfastSceneRuntime.BlockingOwner(contact));
+            Assert.False(NamesCart());
+        }
+
+        [Test]
         public void StandingOutdoors_TheCellIsDescribedAsGroveTurf()
         {
             var c = First(x => !x.water && !x.solid && !x.interior && town.GetCell(x.x, x.y).Objects.Count == 1);

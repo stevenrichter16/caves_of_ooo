@@ -1212,6 +1212,13 @@ namespace CavesOfOoo.Rendering
                     // status-block fallback below.
                 }
 
+                if (blockedBy?.HasPart<MorrowfastPropPart>() == true)
+                {
+                    var destination = CurrentZone.GetCell(oldX + dx, oldY + dy);
+                    string blockage = MorrowfastSceneRuntime.VisibleFootprintBlockage(CurrentZone, destination, blockedBy);
+                    if (blockage != null && blockage != MessageLog.GetLast()) MessageLog.Add(blockage);
+                }
+
                 // Status-block fallback: the move wasn't accepted by any
                 // of the above paths AND the player has an active
                 // action-blocking effect (frozen/stunned/paralyzed). Treat
