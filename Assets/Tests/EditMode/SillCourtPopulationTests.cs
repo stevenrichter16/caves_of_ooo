@@ -39,10 +39,11 @@ namespace CavesOfOoo.Tests
             foreach (var p in new[] { (36,6), (43,6) })
             { Assert.False(zone.GetCell(p.Item1,p.Item2).BlocksMovement()); Assert.False(Has(zone,p.Item1,p.Item2,"VillageDoor"), "Existing shop thresholds are open gaps, not new doors."); }
         }
-        static bool[,] Reachable(Zone zone, int sx, int sy)
+        static bool[,] Reachable(Zone zone, int sx, int sy, Func<Cell, bool> canEnter = null)
         {
+            canEnter ??= cell => !cell.BlocksMovement();
             var seen = new bool[Zone.Width, Zone.Height]; var queue = new Queue<(int x,int y)>();
-            Assert.False(zone.GetCell(sx,sy).BlocksMovement(), "The real well approach must stay open.");
+            Assert.True(canEnter(zone.GetCell(sx,sy)), "The real well approach must stay open.");
             seen[sx,sy] = true; queue.Enqueue((sx,sy));
             while (queue.Count > 0)
             {
@@ -50,7 +51,7 @@ namespace CavesOfOoo.Tests
                 foreach (var d in new[] { (1,0),(-1,0),(0,1),(0,-1) })
                 {
                     int x=p.x+d.Item1, y=p.y+d.Item2;
-                    if (!zone.InBounds(x,y) || seen[x,y] || zone.GetCell(x,y).BlocksMovement()) continue;
+                    if (!zone.InBounds(x,y) || seen[x,y] || !canEnter(zone.GetCell(x,y))) continue;
                     seen[x,y]=true; queue.Enqueue((x,y));
                 }
             }
@@ -145,28 +146,41 @@ namespace CavesOfOoo.Tests
         [TestCase(2)] [TestCase(41)] [TestCase(64)] [TestCase(65)] [TestCase(777)]
         public void SettlingPocketPlacesOneFiniteStockBesideTheReachableWellCourt(int seed)
         {
-            var zone = Manager(seed).GetZone(Sill);
+            var manager = Manager(seed);
+            var zone = manager.GetZone(Sill);
             var deposit = One(zone, SettlingDeposit);
-            var inlet = zone.GetCell(42, 18);
-            Assert.AreSame(inlet, zone.GetEntityCell(deposit));
+            var inlet = zone.GetEntityCell(deposit);
+            Assert.NotNull(inlet);
+            Assert.That(inlet.X, Is.InRange(37, 47), "The deposit belongs on the bank south of the well court.");
+            Assert.That(inlet.Y, Is.InRange(17, 19));
             Assert.True(deposit.HasTag("Terrain"));
             Assert.False(deposit.GetPart<PhysicsPart>().Solid);
             Assert.False(deposit.GetPart<PhysicsPart>().Takeable);
             Assert.That(deposit.GetProperty("OwnerID"), Is.Null.Or.Empty);
-            var harvest = deposit.GetPart<HarvestablePart>();
+            var harvest = deposit.GetPart<HarvestablePart>() as SillSettlingDepositPart;
             Assert.NotNull(harvest);
+            Assert.AreEqual((inlet.X, inlet.Y), (harvest.SiteX, harvest.SiteY));
+            Assert.AreEqual(manager.Exploration.WorldKey, harvest.WorldKey);
+            Assert.That(inlet.Objects, Does.Contain(harvest.Ground));
             Assert.False(harvest.Harvested);
             Assert.AreEqual("SilverSand", harvest.YieldBlueprint);
             Assert.AreEqual((1, 1, 100), (harvest.YieldMin, harvest.YieldMax, harvest.YieldChance));
             var stock = inlet.Occupants.Single(e => e.HasPart<LiquidPoolPart>());
             Assert.AreEqual("PouredLiquidPool", stock.BlueprintName);
-            Assert.AreEqual(12, stock.GetPart<LiquidPoolPart>().Volume);
-            Assert.True(zone.TileState.HasCoating(inlet.X, inlet.Y, stock.GetPart<LiquidPoolPart>().LiquidId));
+            var water = stock.GetPart<LiquidPoolPart>();
+            Assert.AreEqual(("water", 12), (water.LiquidId, water.Volume));
+            Assert.True(zone.TileState.HasCoating(inlet.X, inlet.Y, water.LiquidId));
             Assert.False(inlet.BlocksMovement());
-            Assert.True(Reachable(zone, 40, 11)[42, 17]);
-            var outlet = zone.GetCell(41, 17);
-            Assert.False(outlet.BlocksMovement());
-            Assert.IsEmpty(outlet.Occupants.Where(e => e.HasPart<LiquidPoolPart>()));
+            var stand = zone.GetCell(inlet.X, inlet.Y - 1);
+            var outlet = zone.GetCell(stand.X - 1, stand.Y);
+            var dryRoute = Reachable(zone, 40, 11, cell => !cell.BlocksMovement() && !cell.IsInterior
+                && !cell.Occupants.Any(e => e.HasPart<LiquidPoolPart>() || e.HasPart<GreatdewSnarePart>()));
+            foreach (var bank in new[] { stand, outlet })
+            {
+                Assert.True(dryRoute[bank.X, bank.Y], $"No dry route from the well to {bank}.");
+                Assert.That(bank.Occupants.Select(e => e.BlueprintName), Is.EqualTo(new[] { "Grass" }));
+                Assert.False(zone.TileState.Has(bank.X, bank.Y));
+            }
         }
 
         [TestCase("Takeable")] [TestCase("Solid")]
