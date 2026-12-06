@@ -530,9 +530,27 @@ namespace CavesOfOoo.Core
             {
                 return method + " See the color along this edge? This " + blade.GetDisplayName() + " can set a foe alight.";
             }
-            return method + (WorkshopMoss(smith) != null
-                ? " I've got moss for my next lot. Come back after I've worked it."
-                : " Nothing flame-quenched in my current lot. Bring me moss and I can put an edge like that in the next one.");
+            if (WorkshopMoss(smith) != null)
+            {
+                var when = NextLotTime(smith.GetPart<MerchantStockPart>());
+                return method + " I've got moss for my next lot. " + (when == null
+                    ? "Come back after I've worked it." : "Ask me about the blade " + when + ".");
+            }
+            return method + " Nothing flame-quenched in my current lot. Bring me moss and I can put an edge like that in the next one.";
+        }
+
+        private static string NextLotTime(MerchantStockPart stock)
+        {
+            int now = WorldClock.CurrentTick;
+            if (stock == null || stock.LastSpecialTick < 0 || now < stock.LastSpecialTick) return null;
+            long due = (long)stock.LastSpecialTick + WorldClock.DayLengthTicks;
+            if (due <= now || due > int.MaxValue) return null;
+
+            var band = WorldClock.GetBand((int)due);
+            string label = WorldClock.BandName(band, WorldMap.GetDepth(stock.ParentEntity.SpatialZone.ZoneID));
+            bool today = now / WorldClock.DayLengthTicks == due / WorldClock.DayLengthTicks;
+            if (today && band == WorldClock.GetBand(now)) return "later this " + label;
+            return "around " + label + (today ? " today" : " tomorrow");
         }
 
         private static Entity QuenchedSpecial(Entity smith)
@@ -556,11 +574,13 @@ namespace CavesOfOoo.Core
             if (HasWeaponWorkshop(ProfileFor(merchant)))
             {
                 bool hasMoss = WorkshopMoss(merchant) != null;
-                if (QuenchedSpecial(merchant) != null)
-                    return hasMoss ? "* Flame-quenched blade on rack. Moss held for next lot."
-                        : "* Flame-quenched blade on rack. Accepting fire-moss.";
-                return hasMoss ? "* Daily specials. Fire-moss ready for the next lot."
+                bool hasBlade = QuenchedSpecial(merchant) != null;
+                if (!hasMoss) return hasBlade ? "* Flame-quenched blade on rack. Accepting fire-moss."
                     : "* Daily specials. Sell fire-moss for flame quenching.";
+                string summary = hasBlade ? "* Flame-quenched blade on rack. Moss held for next lot"
+                    : "* Daily specials. Fire-moss ready for the next lot";
+                var when = NextLotTime(state);
+                return summary + (when == null ? "." : ", due " + when + ".");
             }
             return "* Specials change after a game day. Staples return periodically.";
         }

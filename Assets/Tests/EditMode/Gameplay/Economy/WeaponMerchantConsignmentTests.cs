@@ -184,14 +184,30 @@ namespace CavesOfOoo.Tests
             finally { ConversationManager.EndConversation(); }
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void AskingWhereToFindMossMentionsOnlyTheAuthoredYardWithoutOpeningIt(bool hasYard)
+        [TestCase(true, null, true)]      // Authored destination, not generated yet.
+        [TestCase(false, null, false)]    // No named Cinderhold here.
+        [TestCase(true, "old-town", false)]
+        [TestCase(true, "harvested", true)]
+        [TestCase(true, "foreign-post", false)]
+        public void AskingWhereToFindMossRespectsTheExistingTownWithoutGeneratingIt(
+            bool namedTown, string cachedTown, bool mentionsYard)
         {
             var world = OverworldZoneManager.CreateDetached(Factory, 137, true);
             Zone.ZoneID = "Overworld.10.10.0";
+            Zone yard = null;
+            if (cachedTown != null)
+            {
+                yard = new Zone(CinderholdCompositionPlan.ZoneID);
+                var board = Factory.CreateEntity("CinderholdNoticeBoard");
+                board.Properties["SettlementId"] = cachedTown == "foreign-post" ? Zone.ZoneID : yard.ZoneID;
+                // An authentic pre-revision inscription is evidence even after the last mat was taken.
+                if (cachedTown != "old-town")
+                    board.GetPart<ExaminablePart>().Text += "\nFire-moss grows on the warm stone at the far end of the workshop yard. The smith buys it for flame quenching.";
+                Assert.True(yard.AddEntity(board, 40, 12));
+                world.SetActiveZone(yard);
+            }
             world.SetActiveZone(Zone);
-            if (!hasYard) world.WorldMap.SetPOI(6, 6, null);
+            if (!namedTown) world.WorldMap.SetPOI(6, 6, null);
             var smith = Smith();
             var stock = Start(smith);
             int generation = stock.Generation;
@@ -209,10 +225,11 @@ namespace CavesOfOoo.Tests
                 string answer = ConversationManager.CurrentText.ToLowerInvariant();
                 StringAssert.Contains("apothecar", answer);
                 StringAssert.Contains("sometimes sell", answer);
-                Assert.AreEqual(hasYard, answer.Contains("cinderhold"));
-                if (hasYard) StringAssert.Contains("pick it clean", answer);
+                Assert.AreEqual(mentionsYard, answer.Contains("cinderhold"));
+                if (mentionsYard) StringAssert.Contains("pick it clean", answer);
                 Assert.AreEqual(zones, world.CachedZoneCount);
-                Assert.False(world.CachedZones.ContainsKey(CinderholdCompositionPlan.ZoneID));
+                Assert.AreEqual(cachedTown != null, world.CachedZones.TryGetValue(CinderholdCompositionPlan.ZoneID, out var after));
+                Assert.AreSame(yard, after);
                 Assert.AreEqual(generation, stock.Generation);
             }
             finally { ConversationManager.EndConversation(); }
@@ -244,6 +261,22 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("Nothing flame-quenched", AskAboutQuenching(smith));
             StringAssert.DoesNotContain("blade on rack", MerchantStockService.Describe(smith));
             CollectionAssert.Contains(Pack.Objects, blade);
+        }
+
+        [TestCase(340, "around Height tomorrow")]
+        [TestCase(1300, "around Height today")]
+        [TestCase(1530, "later this Height")]
+        public void MossOnTheRackAndSpokenScheduleUseTheSameSavedDayWindow(int now, string when)
+        {
+            var smith = Smith();
+            var stock = Start(smith, 339);
+            Clock.RestoreSavedState(now, true, Actor, null);
+            StringAssert.DoesNotContain(when, MerchantStockService.Describe(smith));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
+            StringAssert.Contains(when, MerchantStockService.Describe(smith));
+            StringAssert.Contains(when, AskAboutQuenching(smith));
+            Assert.AreEqual(339, stock.LastSpecialTick);
+            Assert.AreEqual(1, Units(smith, "FireMoss"));
         }
 
         [Test]

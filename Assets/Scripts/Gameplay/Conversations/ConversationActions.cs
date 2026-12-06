@@ -240,8 +240,7 @@ namespace CavesOfOoo.Core
                 // A stock callback can change who is still here. Describe only the surviving physical lot.
                 if (!AtCounter()) return "workshop_unavailable";
                 var page = new NodeData { ID = "WorkshopQuench", Text = MerchantStockService.DescribeQuenchLot(smith) };
-                var cinderhold = WorldLocationContext.For(smith.SpatialZone)?.WorldMap?.GetPOI(6, 6);
-                bool knowsYard = cinderhold?.Name == "Cinderhold" && AreaCompositionScope.IsCinderholdSite(cinderhold);
+                bool knowsYard = CinderholdWorkshopNotice.CanReferToMossYard(smith.SpatialZone);
                 page.Choices.Add(new ChoiceData { Text = "Where could I find a loose mat?", Target = knowsYard ? "FireMossSources" : "FireMossTrade" });
                 page.Choices.Add(new ChoiceData { Text = "[Back]", Target = "Start" });
                 ConversationManager.CurrentNode = page;

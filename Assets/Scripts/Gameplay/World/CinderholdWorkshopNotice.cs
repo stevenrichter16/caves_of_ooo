@@ -19,11 +19,29 @@ namespace CavesOfOoo.Core
 
         internal static string Post(string townNotice, bool mossSite) => Guide(mossSite) + "\n" + townNotice + "\n" + Shelf;
 
+        internal static bool CanReferToMossYard(Zone speakerZone)
+        {
+            var world = WorldLocationContext.For(speakerZone);
+            var town = world?.WorldMap?.GetPOI(6, 6);
+            if (town?.Name != "Cinderhold" || !AreaCompositionScope.IsCinderholdSite(town)) return false;
+
+            // The authored site may still be unvisited. An existing town keeps its original posting,
+            // including after harvest; some older towns never had a moss bed.
+            return !world.CachedZones.TryGetValue(CinderholdCompositionPlan.ZoneID, out var yard)
+                || HasMossPosting(yard);
+        }
+
         internal static bool HasPostedMossSite(Entity smith)
         {
             var yard = smith.SpatialZone;
-            if (!CinderholdCompositionPlan.IsSupportedZone(yard?.ZoneID) || smith.GetProperty("SettlementId") != yard.ZoneID
-                || !AreaCompositionScope.IsCinderholdSite(WorldLocationContext.For(yard)?.WorldMap?.GetPOI(6, 6))) return false;
+            return yard != null && smith.GetProperty("SettlementId") == yard.ZoneID
+                && AreaCompositionScope.IsCinderholdSite(WorldLocationContext.For(yard)?.WorldMap?.GetPOI(6, 6))
+                && HasMossPosting(yard);
+        }
+
+        private static bool HasMossPosting(Zone yard)
+        {
+            if (!CinderholdCompositionPlan.IsSupportedZone(yard?.ZoneID)) return false;
             return yard.GetReadOnlyEntitiesWithPart<ExaminablePart>().Any(board =>
                 board.BlueprintName == "CinderholdNoticeBoard" && board.GetProperty("SettlementId") == yard.ZoneID
                 && WorldResourceActions.Ground(board, yard) && board.GetPart<ExaminablePart>().Text is string text
