@@ -27,13 +27,13 @@ at safe checkpoints; do not expand navigation solely to fill the window.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Builder continuation · DL-045
+## Builder continuation · DL-046
 
-**Published.** Sill's provisioner can leave bed and walk back to the Larder during daylight. Pell used the posted hours to visit the well, then decided to sell a watering grimoire to keep a cash reserve while buying the copyists' oil. They took the three measures to Quillhold and saved beside their original reading at the lit desks with 12 drams. A separate directed fork declined the same 49-dram quote and kept all 50. [DL-045 report, two journals and original replays](evidence/DL-045/README.md)
+**Installed and complete.** [DL-045, Waiting at the Larder](evidence/DL-045/README.md). Signed Desktop source `05e7712b5b1fb29598712c0e89b0121f2728d287`, 253/255 focused native cases, 23/23 keeper cases. Both sand-pocket failures also occur on the previous release. The installed title booted with everyday saves intact. Pell traded their watering grimoire for enough cash to buy the copyists’ oil and keep a reserve. A matched traveler refused. Moss took torches for the copyists, retreated from a snake and paid for a room before meeting the scribe. A damaged counter-room replay preserved actual service across Continue.
 
-**Final gameplay.** `05e7712b5b1fb29598712c0e89b0121f2728d287` passed all 23 keeper-duty cases and 253 of 255 in the focused Unity gate. Both sand-pocket assertions fail identically on the previous release. A directed player physically removed the wall behind the counter, used cold Continue, and traded by the rubble at Dawn. [Final damaged-room replay](evidence/DL-045/room-with-a-gap/) · [Checkpoint](DL-045.md)
+**Active.** [DL-046, Taking the rain home](DL-046.md). Elm paid for a copy and learned Conjure Rain. Before any frame or reminder today they recalled wanting to grow gladroot near Yevven. The player chooses what happens to both books. The signed game is running on a private copy of the earned T5790 Quillhold save. [Live journal](evidence/DL-046/what-elm-remembers/PLAYER.txt). Preserve the outcome, including changing plans or stopping. Use it to choose the next consequential question.
 
-**Current ownership.** Builder checkout `/tmp/coo-spread-pilot`, publication branch `lab/designer-capability-2026-12-01`. The designated Editor has restored verify137. A separate fresh shopper called Moss is playing the signed candidate with a private copy of Ilex's T6180 inn ending, 40 drams. Preserve the paid room and witness lead in Ilex's original. The next steps are to finish Moss’s chosen outing, install the verified build and follow the original reader Elm’s unreminded purpose from their T5790 ending. Keep the frozen study, separately paused companion and independent reader endings. The existing 20-minute builder is authorized through December 6 at 10 a.m. Central.
+**Ownership.** Builder checkout `/tmp/coo-spread-pilot` publishes to `lab/designer-capability-2026-12-01`. Marked Editor `/tmp/coo-spread-verify` is out of Play with verify137 restored. All DL-045 stations are stopped. The same-chat builder runs every 20 minutes through December 6 at 10 a.m. Central. Preserve the frozen study, separately paused companion and separate reader histories.
 
 ## Builder results · DL-031 and DL-032
 
