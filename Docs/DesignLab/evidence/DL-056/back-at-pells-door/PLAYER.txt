@@ -1,0 +1,136 @@
+2026-12-06T06:08:22+00:00 | Returning original simulated observer offered their own T5010 character and ordinary view. The coordinator asked only what they remembered and what, if anything, they wanted to do. No goal, lead, route, destination, vendor, or solution supplied. Seed 84 edition 5., source 3600555abcddf75e160a9464cf11fb3bfa29d022. Native executable SHA-256 c5492fa893d3f6ee8540ab94e664ea0114a611dff4679f7e2240acfa61e3d6a5.
+2026-12-06T06:08:22+00:00 | Continue independent fresh profile from DL-055/a-dose-kept-for-the-road/back-to-pell/1ed8c1d7000a4a14bad759948c5dd678, turn 5010, Overworld.3.6.0. Quick.sav.gz SHA-256 2359d4ea1311ab8eba86d15e84159208570d54aedee7066187ecff6e154a9098; Quick.json SHA-256 f28e4c5a43835d1454172c18b1e785608c55d925eeff24a610867b10f6ca8135.
+2026-12-06T06:08:31+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T06:08:51+00:00 | Original observer before a frame: I remember saving beside Pell, who told me about the guesthouse when I was looking for an armorer. I’d spent my one glimmer-brine on the guardian in the stone ring. What stuck with me was the stairway at the ring’s east edge. I want to see where it leads. I’ll ask around town for armor with my 36 drams first, but I’d go downstairs even if I don’t find a seller.
+
+2026-12-06T06:09:04+00:00
+Before seeing this frame I remembered the stairs at the east rim of the stone ring, my spent brine, and the 36 drams I brought back to Pell while looking for armor.
+I want to talk to another local about armor then descend, even if I cannot buy any.
+Frame: view-001.png
+
+2026-12-06T06:09:07+00:00
+A person with an exclamation mark is just beyond Pell, next to what looks like a counter.
+Ask the nearby person about the market.
+Requested keys: down l kp3 enter c
+Keys: down l kp3 enter c
+Frame: view-002.png
+
+2026-12-06T06:09:13+00:00
+Farra works around the supper room. I am heading outside anyway; I wonder if I might bring something back.
+Ask what she needs from outside town.
+Requested keys: a enter
+Keys: a enter
+Frame: view-003.png
+
+2026-12-06T06:09:19+00:00
+Her basket is a chunk west, the opposite direction. Fifteen drams is enticing, but I have no price to compare it with. I am going east this morning. There is a person in blue to my northeast.
+Try the person in blue for supplies.
+Requested keys: esc kp9 kp9 kp9 kp9 right right right right right right right
+Keys: esc kp9 kp9 kp9 kp9 right right right right right right right
+Frame: view-004.png
+
+2026-12-06T06:09:29+00:00
+I am next to the person in blue.
+Check what they offer.
+Requested keys: l right enter
+Keys: l right enter
+Frame: view-005.png
+
+2026-12-06T06:09:33+00:00
+Vennit Rusk offers chat.
+See if trade is available through dialogue.
+Requested keys: c enter
+Keys: c enter
+Frame: view-006.png
+
+2026-12-06T06:09:38+00:00
+Vennit records accounts. Perhaps the question about where to go mentions traders.
+Ask for directions.
+Requested keys: a enter
+Keys: a enter
+Frame: view-007.png
+
+2026-12-06T06:09:45+00:00
+Vennit names Cinderhold and other settlements. I could spend the morning looking farther afield for armor, but I would rather find out what is down those stairs while my healing tonics are still in my pack.
+Set off east for the stone ring.
+Requested keys: esc < right
+Keys: esc < right
+Frame: view-008.png
+
+2026-12-06T06:09:50+00:00
+The charted ring is named Olderdeep. I am on the right tile.
+Enter and locate myself relative to the stairs and the guardian.
+Requested keys: >
+Keys: >
+Frame: view-009.png
+
+2026-12-06T06:09:56+00:00
+I entered in the center; the guardian is southwest, the stair marker due east, and the pale stalker is outside near it.
+Move east on the clean line and stop just inside the rim to see if anything intercepts me.
+Requested keys: right right right right right right right right right
+Keys: right right right right right right right
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-010.png
+
+2026-12-06T06:10:05+00:00
+The pale stalker intercepted me and took my left hand in one hit. My hammer is on the ground and I am at 20/40. I want to survive this; those last five steps can wait. The guardian is also coming up behind me.
+Check Calm before I spend a turn, to see if it can stop the stalker.
+Requested keys: i tab tab tab down down down down down
+Keys: i tab tab tab down down down down down
+Frame: view-011.png
+
+2026-12-06T06:10:13+00:00
+Calm pacifies for 50 turns unless I hurt the target. That sounds much safer than trying to hit the stalker.
+Cast Calm on the stalker next to me.
+Requested keys: esc 6
+Keys: esc 6
+Frame: view-012.png
+
+2026-12-06T06:10:18+00:00
+The stalker is one cell east and my hands are empty.
+Aim east.
+Requested keys: right
+Keys: right
+Frame: view-013.png
+
+2026-12-06T06:10:23+00:00
+The stalker is peaceful. The guardian is three squares immediately west, inside Ground Surge range. I want time to recover my hammer and hand without breaking the peace.
+Cast west to shove the guardian away and buy time.
+Requested keys: 4 left g
+Keys: 4 left g
+Frame: view-014.png
+
+2026-12-06T06:10:28+00:00
+Ground Surge hit once and pushed the guardian away. The hammer and my severed hand are still underfoot.
+Use the pile menu directly.
+Requested keys: l enter
+Keys: l enter
+Frame: view-015.png
+
+2026-12-06T06:10:34+00:00
+Both items are in the pile. I do not know if anyone can reattach the hand, but I want to bring it with me.
+Take both and check the route around the peaceful stalker.
+Requested keys: g tab
+Keys: g tab
+Frame: view-016.png
+
+2026-12-06T06:10:41+00:00
+I have both the hammer and hand back in the pack. The stalker is still peaceful; the guardian is coming up from the west. The doorway is only five steps away. I will try it now while I have the opportunity.
+Go one northeast around the stalker, two east, then southeast toward the opening.
+Requested keys: kp9 right right kp3
+Keys: kp9 right right kp3
+Frame: view-017.png
+
+2026-12-06T06:10:47+00:00
+I am one cell short of the stairs. A green creature is closing from the outside; the stalker stayed behind.
+Step onto the stair and descend immediately.
+Requested keys: right >
+Keys: right
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-018.png
+
+2026-12-06T06:10:56+00:00
+The mosshulk hit me for my remaining 20 HP as I stepped onto the stair. The death screen offers load or restart. I never saw what was downstairs. I should have checked that green creature and drunk my tonic while it was still far away. I was too intent on getting past the stalker.
+I am leaving the death screen here. If I ever retry, I would first find armor and use Calm before closing the distance. I would want to see below Olderdeep eventually, but I do not want to replay the route immediately.
+Frame: view-019.png
+2026-12-06T06:11:37+00:00 | Coordinator closed this private player at the death screen after the observer stopped. No load or restart. The earlier retained autosave is a separate comparison fork.
