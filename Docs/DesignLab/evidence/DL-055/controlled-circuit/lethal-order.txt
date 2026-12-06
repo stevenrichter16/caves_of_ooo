@@ -1,0 +1,13 @@
+brine-gap | PRE T4660 | HP=15 | target=(41, 10) | gap=On the ground: brine (8 turns, conductive, no charge now) | standing=On the ground: water
+brine-gap | cast hit 1 | HP 15 -> 10 | actual=5 | lethal=False | attribution=you | TileReactionSystem.ApplyToOccupants <- ZoneTileStateSystem.ResolveWorld <- Galvanism_GroundSurge.ResolveSpell
+brine-gap | cast hit 2 | HP 10 -> 5 | actual=5 | lethal=False | attribution=you | TileReactionSystem.ApplyToOccupants <- ZoneTileStateSystem.ResolveWorld <- Galvanism_GroundSurge.ResolveSpell
+brine-gap | turn payment hit 3 | HP 5 -> 0 | actual=5 | lethal=True | attribution=null | TileReactionSystem.ApplyToOccupants <- ZoneTileStateSystem.ResolveWorld <- ZoneTileStateSystem.ResolveWorld <- ZoneTileStateSystem.OnPlayerTurnEnd
+brine-gap | POST T4670 | victim in zone=False | HP=0 | on (41,10)=WaterPuddle, MarlbackCorpse | water=True | brine turns at gap=7
+brine-gap | live messages: marlback scrabbler is electrified! / marlback scrabbler is stunned! / Your ground surge rolls out. Sparks spread through the brine into the water, shocking marlback scrabbler. / ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ / marlback scrabbler is killed by something! / marlback scrabbler is no longer electrified. / marlback scrabbler is no longer stunned.
+water-gap | PRE T4660 | HP=15 | target=(41, 10) | gap=On the ground: water | standing=On the ground: water
+water-gap | cast hit 1 | HP 15 -> 10 | actual=5 | lethal=False | attribution=you | TileReactionSystem.ApplyToOccupants <- ZoneTileStateSystem.ResolveWorld <- Galvanism_GroundSurge.ResolveSpell
+water-gap | cast hit 2 | HP 10 -> 5 | actual=5 | lethal=False | attribution=you | TileReactionSystem.ApplyToOccupants <- ZoneTileStateSystem.ResolveWorld <- Galvanism_GroundSurge.ResolveSpell
+water-gap | turn payment hit 3 | HP 5 -> 0 | actual=5 | lethal=True | attribution=null | TileReactionSystem.ApplyToOccupants <- ZoneTileStateSystem.ResolveWorld <- ZoneTileStateSystem.ResolveWorld <- ZoneTileStateSystem.OnPlayerTurnEnd
+water-gap | POST T4670 | victim in zone=False | HP=0 | on (41,10)=WaterPuddle, MarlbackCorpse | water=True | brine turns at gap=0
+water-gap | live messages: marlback scrabbler is electrified! / marlback scrabbler is stunned! / Your ground surge rolls out. Sparks spread through the water, shocking marlback scrabbler. / ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ / marlback scrabbler is killed by something! / marlback scrabbler is no longer electrified. / marlback scrabbler is no longer stunned.
+PASS two native pre-cast saves, real skill dispatch and real turn payment; post-damage source and stack captured.

@@ -29,3 +29,7 @@ Use one fresh private replay profile per condition. Its saves directory is `Libr
 | water-gap | `de550000000000000000000000000003` | `4df1c0964b836e7edecdb6c68110874fcfead92c2a68e9d03fe90a101e1e26e0` |
 
 The baseline [measurement log](native-results.txt) records values before normal turn-end movement or damage. Each private game-ID directory includes its quicksave and metadata.
+
+## The hit that actually killed the scrabbler
+
+A second native probe on `6ecee3875` cold-loaded the two conductive saves independently. An observer at the committed-damage callback recorded the source, HP and call stack without modifying damage. The ordinary Ground Surge command was followed by the input handler's actual turn-payment routine. The two hits during the cast each dealt 5. A third 5-damage hit, delivered by the tile reaction on the target's water square as the player's turn ended, killed the scrabbler. Its attacker was null. The creature's lingering electrical status had dealt no damage before death. Both runs ended on T4670 with a corpse in the puddle. The brine fork retained seven turns of film on the adjacent connecting square. The signed build supplies the separate player-visible and loot evidence. [Damage callback transcript for both saves](lethal-order.txt)
