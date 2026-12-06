@@ -82,7 +82,8 @@
           "Text": "We feel the chisel through the iron. The ground draws shut again, slowly. We remember the hand that opened it when that hand comes back to us. Carry a loose piece if you want one. Passing it from hand to hand makes no wound here.",
           "Choices": [
             { "Text": "I have another question.", "Target": "Start" },
-            { "Text": "Farewell.", "Target": "End" }
+            { "Text": "Farewell.", "Target": "End" },
+            { "Text": "What would you take for what you carry?", "Target": "NoTrade" }
           ]
         },
         {

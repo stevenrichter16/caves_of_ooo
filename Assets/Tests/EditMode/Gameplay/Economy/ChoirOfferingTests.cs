@@ -78,6 +78,20 @@ namespace CavesOfOoo.Tests
             Assert.True(ConversationManager.SelectChoice(index));
         }
 
+        [Test] public void HearingAboutLooseIronCanLeadToTheTermsWithoutGivingAnything()
+        {
+            var (tendril, walker, _) = AtTendril();
+            var shelf = Held(tendril);
+            PickTarget("CutIron");
+            CollectionAssert.AreEqual(new[] { "Start", "End", "NoTrade" },
+                ConversationManager.CurrentNode.Choices.Select(choice => choice.Target).ToArray());
+            PickTarget("NoTrade");
+            StringAssert.Contains("8 HP", ConversationManager.CurrentText);
+            StringAssert.Contains("choir-iron ore", ConversationManager.CurrentText);
+            Assert.AreEqual(24, walker.GetStat("Hitpoints").Value);
+            CollectionAssert.AreEqual(shelf, Held(tendril));
+        }
+
         [Test] public void AskingNamesOnlyThisTendrilsGoodsAndDecliningCostsNothing()
         {
             var (tendril, walker, ink) = AtTendril();
