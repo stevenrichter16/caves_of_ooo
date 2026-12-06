@@ -1,0 +1,267 @@
+Original returning simulated player, before any reminder, notes or frame. “I want to find the old cistern uphill from Brinna’s fields. She said the ground around it stayed spongy even after dry days. I’ve got her silver sand for Yevven’s well. I’d look around the cistern for a maintenance book and see if I can tell what’s leaking into the water.”
+2026-12-06T02:10:07+00:00 | Returning simulated Elm on their own T6330 save. No new objective or route; ordinary frames and own notes available after unreminded recollection. The roughly five-minute real break does not establish human retention., source 05e7712b5b1fb29598712c0e89b0121f2728d287. Native executable SHA-256 fc6a002e8c62a04944331492b4bdd89012e206913b2bac90e08ebbc3cf5c5cdc.
+2026-12-06T02:10:07+00:00 | Continue independent fresh profile from DL-046/what-elm-remembers/one-root-by-the-well/d712f418808244cf9d9006e7986fa4b7, turn 6330, Overworld.10.10.0. Quick.sav.gz SHA-256 8ddc51ec18afff0a6562bce26e71a8b3c32f83eb04b90f2aba1dea28f1387b0e; Quick.json SHA-256 0dbcc0722536e50404c0509a490cccd65c2ac6769572bceabec2680c0c9bec13.
+2026-12-06T02:10:13+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T02:10:56+00:00
+I expect to be beside Yevven's well where I left the spare root.
+Frame: view-001.png
+
+2026-12-06T02:11:02+00:00
+I remember the chart showed stairs down at Sill. A cistern seems likely to be underground.
+I want to see whether that dark opening northwest of the well is a way below the fields.
+Requested keys: l kp7 kp7 left left left left
+Keys: l kp7 kp7 left left left left
+Frame: view-002.png
+
+2026-12-06T02:11:11+00:00
+They really are stairs. I have my silver sand and a root for the trip.
+I go down the stairs and look for old waterworks.
+Requested keys: esc kp7 kp7 left left left left >
+Keys: esc kp7 kp7 left left left left >
+Frame: view-003.png
+
+2026-12-06T02:11:21+00:00
+Below the steps is rubble with several passages, and what looks like a chest against the northwest wall.
+I'll go to the chest in that small recess to the northwest. I want to see if a keeper stowed supplies with a book.
+Requested keys: left left left left left left left left left left left left left up up left left c kp7
+Keys: left left left left left left left left left left left left left up up left left c kp7
+Frame: view-004.png
+
+2026-12-06T02:11:35+00:00
+A low wall separates the recess from the passage.
+I'll look for a way around the east edge of the wall.
+Requested keys: esc right right right right kp9 up
+Keys: esc right right right right kp9 up
+Frame: view-005.png
+
+2026-12-06T02:11:44+00:00
+I can approach from this side.
+I approach the chest from the east and open it.
+Requested keys: left left left left left c kp7 o
+Keys: left left left left left c kp7 o
+Frame: view-006.png
+
+2026-12-06T02:11:53+00:00
+I'll take one more step west and reach northwest for the lid.
+Requested keys: esc left c kp7 o
+Keys: esc left c kp7 o
+Frame: view-007.png
+
+2026-12-06T02:12:02+00:00
+From [19,7], I can step diagonally into the clear space above the obstruction.
+Requested keys: esc kp7 c left o
+Keys: esc kp7 c left o
+Frame: view-008.png
+
+2026-12-06T02:12:11+00:00
+The chest contains ordinary supplies. None of the objects looked much like working water equipment.
+I'll take a torch, tonic, and the coins for the journey. While I'm here I'll look at the green things next to the chest.
+Requested keys: tab l right
+Keys: tab l right
+Frame: view-009.png
+
+2026-12-06T02:12:20+00:00
+It's glowquartz next to the chest. I've picked up enough coin to pay a mason, but I still want us to mend the well ourselves.
+I see a pale rectangular object on the ground down to the southeast. I'll head that way and look at it.
+Requested keys: esc kp3 kp3 right right right right right right right right right right right right kp3 kp3 kp3 kp3 down down
+Keys: esc kp3 kp3 right right right right right right right right right right right right kp3 kp3
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-010.png
+
+2026-12-06T02:12:32+00:00
+A cave bear has me at five health and bleeding.
+I cast Calm at the bear northeast of me. Then I need a tonic for the bleeding.
+Requested keys: 6 kp9 i
+Keys: 6 kp9 i
+Frame: view-011.png
+
+2026-12-06T02:12:39+00:00
+I open my pack and find a healing tonic before taking another step.
+Requested keys: i tab
+Keys: i tab
+Frame: view-012.png
+
+2026-12-06T02:12:46+00:00
+The bear is peaceful and I have three tonics.
+I'll drink a healing tonic.
+Requested keys: down down down down down down enter a
+Keys: down down down down down down enter a
+Frame: view-013.png
+
+2026-12-06T02:13:56+00:00
+I check whether the tonic helped before taking another step.
+Frame: view-014.png
+
+2026-12-06T02:13:59+00:00
+I back out of the label to find the action for drinking it.
+Requested keys: esc
+Keys: esc
+Frame: view-015.png
+
+2026-12-06T02:14:03+00:00
+I look for the drink action.
+Requested keys: enter
+Keys: enter
+Frame: view-016.png
+
+2026-12-06T02:14:06+00:00
+I drink one of the three.
+Requested keys: b
+Keys: b
+Frame: view-017.png
+
+2026-12-06T02:14:10+00:00
+I get a look at my wounds and where the bear is now.
+Requested keys: esc
+Keys: esc
+Frame: view-018.png
+
+2026-12-06T02:14:14+00:00
+I am still bleeding, 14 HP.
+I want to know what the pale thing is before deciding whether to risk the walk.
+Requested keys: l kp3 kp3 kp3 kp3 kp3 kp3 kp3 right
+Keys: l kp3 kp3 kp3 kp3 kp3 kp3 kp3 right
+Frame: view-019.png
+
+2026-12-06T02:14:22+00:00
+The pale shape is an iron strongbox. My arm is bleeding too badly to keep exploring caves.
+I'll go around the bear toward the stairs up.
+Requested keys: esc kp3 right right kp9
+Keys: esc kp3 right right kp9
+Frame: view-020.png
+
+2026-12-06T02:14:27+00:00
+The bleeding has stopped.
+I try climbing out.
+Requested keys: right <
+Keys: right <
+Frame: view-021.png
+
+2026-12-06T02:14:34+00:00
+I'm back above ground in Sill at dusk. I can afford that mason now, but I'd like to put the book in Yevven's hands if I can.
+I check what Yevven told me about finding the manual before I set out anywhere else.
+Requested keys: j
+Keys: j
+Frame: view-022.png
+
+2026-12-06T02:14:37+00:00
+I try the quest list.
+Requested keys: q
+Keys: q
+Frame: view-023.png
+
+2026-12-06T02:14:41+00:00
+I check the notes page for anything I've forgotten about the well.
+Requested keys: tab
+Keys: tab
+Frame: view-024.png
+
+2026-12-06T02:14:47+00:00
+I want to read the Water-Keeper's grimoire in the chest by the well. I don't have a better guess for a book about water.
+Requested keys: esc kp3 right right right right right right right right
+Keys: esc kp3 right right right right right right right right
+Frame: view-025.png
+
+2026-12-06T02:14:54+00:00
+I open the chest.
+Requested keys: c o
+Keys: c o
+Frame: view-026.png
+
+2026-12-06T02:14:58+00:00
+I reach to the chest on my right.
+Requested keys: right
+Keys: right
+Frame: view-027.png
+
+2026-12-06T02:15:02+00:00
+I look for that grimoire.
+Requested keys: o
+Keys: o
+Frame: view-028.png
+
+2026-12-06T02:15:07+00:00
+I inspect the Water-Keeper's Grimoire in the chest.
+Requested keys: f1
+Keys: f1
+Frame: view-029.png
+
+2026-12-06T02:15:11+00:00
+I'll borrow the Water-Keeper's book long enough to read it by the well.
+Requested keys: esc enter esc i
+Keys: esc enter esc i
+Frame: view-030.png
+
+2026-12-06T02:15:17+00:00
+I turn to the books in my pack.
+Requested keys: tab end
+Keys: tab end
+Frame: view-031.png
+
+2026-12-06T02:15:22+00:00
+I open the Water-Keeper's own book.
+Requested keys: up up enter
+Keys: up up enter
+Frame: view-032.png
+
+2026-12-06T02:15:27+00:00
+I read for anything about the well's filtration ring.
+Requested keys: a
+Keys: a
+Frame: view-033.png
+
+2026-12-06T02:15:32+00:00
+I learned a rite of water purification from the Water-Keeper's book.
+I go right up to the well with the sand in my pack and the rite fresh in my mind.
+Requested keys: enter esc left c kp1
+Keys: enter esc left c kp1
+Frame: view-034.png
+
+2026-12-06T02:15:39+00:00
+I check what's still missing.
+Requested keys: down down f1
+Keys: down down f1
+Frame: view-035.png
+
+2026-12-06T02:15:46+00:00
+I still need the well maintenance manual for a lasting repair, but a temporary remedy would give me time to find it.
+It says my rite gives about 120 turns of clean water. I look for where to perform it.
+Requested keys: esc esc c kp1 b
+Keys: esc esc c kp1 b
+Frame: view-036.png
+
+2026-12-06T02:15:52+00:00
+I check the well itself for the rite.
+Requested keys: a a
+Keys: a a
+Frame: view-037.png
+
+2026-12-06T02:15:58+00:00
+I look in my abilities to see if purification casts like Conjure Rain.
+Requested keys: esc i tab tab tab
+Keys: esc i tab tab tab
+Frame: view-038.png
+
+2026-12-06T02:16:05+00:00
+I see whether I can put the water rite in slot eight.
+Requested keys: down down down down down down down enter
+Keys: down down down down down down down enter
+Frame: view-039.png
+
+2026-12-06T02:16:14+00:00
+Purification isn't one of the spells I can assign. The well still has only drink, examine and the unavailable rebuild. I'd ask Yevven how to use it.
+I'll put the book back for the next water-keeper.
+Requested keys: esc esc right c right o right
+Keys: esc esc right c right o right
+Frame: view-040.png
+
+2026-12-06T02:16:22+00:00
+I leave the Water-Keeper's Grimoire in its chest and save by the well. I've had enough of these caves for tonight.
+Requested keys: m esc f5
+Keys: m esc f5
+Frame: view-041.png
+
+2026-12-06T02:16:28+00:00
+I would come back to ask Yevven how to purify the well with the rite I learned. Then I would ask Brinna to point me uphill from her own field. I have 84 drams for a mason if I give up on the manual, but I would still like to leave that well in the villagers’ hands.
+Frame: view-042.png
