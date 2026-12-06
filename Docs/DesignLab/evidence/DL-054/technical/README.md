@@ -1,0 +1,25 @@
+# Replaying the Morrowfast outings
+
+The two travelers used independent copies of seed 84 edition 5, game `1ed8c1d7000a4a14bad759948c5dd678`. Copy the entire game-ID directory into a private profile’s Saves folder and choose Continue. The following stops retain distinct histories.
+
+| Stop | What the replay contains |
+| --- | --- |
+| [T4200 in Morrowfast](../../DL-053/the-hammer-that-was-already-paid-for/morrowfast-with-the-hammer/) | A two-hand hammer, 40/40 HP, 36 drams and spoils left two cells east. The original traveler chose Farra. The directed traveler revisited the clearing. |
+| [T5290 beside Farra](../first-light-in-morrowfast/back-at-farras-table/) | The original traveler brought back the cloth, received 15 drams and fire clay, and wants to hear Nemm’s reasons. |
+| [T4370 in the clearing](../a-reason-to-go-back/before-recovering-the-brine/) | From the directed traveler’s second arrival, before most of the walk across the field. Loose brine, fire-moss and the shambler corpse are still on the ground. |
+| [T4740 with brine back in town](../a-reason-to-go-back/with-brine-in-morrowfast/) | The directed traveler took only the brine and stayed at 40/40 HP. Their intention to pair it with Ground Surge was stated after reading the pack. |
+| [T4660 beside the pile](../at-the-edge-of-the-pile/before-taking/) | Separate director replay made with ordinary steps on the T4370 copy. The traveler is diagonally adjacent and the cloud over the pile has dispersed. No item was taken. Compressed save SHA-256 `97bc9e345f86fa758eb8efd6cd876bf8c5421b4a3bf0f44a2602242038ad4e65`. |
+
+**Reproduce the decision.** From T4660 press L, Left, Down, Enter to open the adjacent cell’s actions. Choose G to open the loose pile, then Down twice for glimmer-brine. F1 opens Info. Escape returns to the selected item. The neighboring fire-moss has its own use, and the corpse is a separate choice. Ordinary Enter takes the selected item and Tab takes all eligible items.
+
+On baseline `1332fadb1be716281816173ed0961ddfce159207` the adjacent F1 did nothing. From the pile itself, the same F1 showed the existing eight-turn conductive-film hint and one-action cost. The native replay used the same selected physical brine before taking anything. [Adjacent](../at-the-edge-of-the-pile/after-ordinary-info.jpg) · [Underfoot](../at-the-edge-of-the-pile/at-my-feet.jpg)
+
+**What changed.** Source `197426064ab0c0e68e8f8910fad892a26ebb0083` binds the reader to the cell that supplied the popup, checks the item is still visible and within one step, and shows the usual selected item’s description. Returning from Info keeps the selection. The handling page distinguishes strength needed to lift from pack capacity. Inventory transfers, the two capacity thresholds, gas lifetime and collision keep their existing rules. [Source revision](https://github.com/stevenrichter16/caves_of_ooo/commit/197426064ab0c0e68e8f8910fad892a26ebb0083)
+
+**Test scope.** The five targeted suites cover the pickup reader’s input, decision facts and refusal paths, pickup footer and locked containers. The [baseline](release-1332fadb1.xml.gz) passed 81/84. The three historical failures concern reflection fixtures for trade and surface handling. The [preceding campaign’s reference](../../DL-053/technical/README.md) includes the matched failures and the broader inventory suites.
+
+The [first reader candidate](release-197426064.xml.gz) passed 90/93, including nine new checks. Independent review identified misleading pack-weight information for currency and a reserved box described as available. Final [source](https://github.com/stevenrichter16/caves_of_ooo/commit/54b31bf226df746aa5ba85dc07127c44a9f36e2c) distinguishes purse credit from carried weight and names the porter reservation. The [final native gate](release-54b31bf22.xml.gz) passed 93/96. All 84 original named outcomes matched the installed baseline. All twelve additional cases passed, with no skipped or inconclusive cases. These include actual reader entry from underfoot and diagonal cells, return to the same row, hidden, moved or reparented goods, relocked storage, ground and chest currency, and the reserved box. The native test fixture checks the two special cases. The earned field save contains reagents and a corpse.
+
+The first candidate's controlled moss choice was saved and cold-continued. The ground then held just brine and the corpse, with 37 lb carried. [After Continue](../the-adjacent-info-key/after-continuing.jpg) · [T4670 with one fire-moss](../the-adjacent-info-key/only-the-fire-moss/). On the final source, the selected adjacent brine showed its tactical use in the ordinary F1 reader. [Final check](../on-the-installed-revision/PLAYER.txt) · [Installed release](final-release/installed-build.json)
+
+After taking just the brine on the final build, the director quit the private app and used Continue. The pile held the corpse and moss, carried weight was 37 lb and the last pickup log named glimmer-brine. [Remaining pile](../on-the-installed-revision/remains-after-continue.jpg) · [Cold-continue replay](../on-the-installed-revision/after-one-brine/).

@@ -1,0 +1,113 @@
+2026-12-06T05:35:41+00:00 | Fresh simulated traveler on a directed starting position. A creature fell in this clearing. Choose what if anything to take, why, and what to do afterward. No specific item, button, use or combat goal was supplied. Seed 84 edition 5., source 197426064ab0c0e68e8f8910fad892a26ebb0083. Native executable SHA-256 c42ef709b0198f9d14c5116b2a28fbc760327f27c1b7f3c185c1858c1fe42695.
+2026-12-06T05:35:41+00:00 | Continue independent fresh profile from DL-054/at-the-edge-of-the-pile/before-taking/1ed8c1d7000a4a14bad759948c5dd678, turn 4660, Overworld.5.6.0. Quick.sav.gz SHA-256 97bc9e345f86fa758eb8efd6cd876bf8c5421b4a3bf0f44a2602242038ad4e65; Quick.json SHA-256 1de404217b365eff51f6459f0c06f80979fdd292aff9da05b75631aef309745a.
+2026-12-06T05:35:49+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T05:36:23+00:00
+I have returned to the clearing where a creature fell.
+I want to look over what the creature left and take one thing I could put to use before my next trip. If none seems worth carrying, I will head back to town empty-handed.
+Frame: view-001.png
+
+2026-12-06T05:36:32+00:00
+The focus panel says C then B for menu or harvest. There is a green shape southwest of me.
+Look at the harvest menu for that spot.
+Requested keys: c b
+Keys: c b
+Frame: view-002.png
+
+2026-12-06T05:36:36+00:00
+There are three items, one called fire-moss and one with a clipped name. Examine is available.
+Read about the items before picking one.
+Requested keys: x
+Keys: x
+Frame: view-003.png
+
+2026-12-06T05:36:40+00:00
+The field note gives the full names, but no uses. Glimmer-brine sounds interesting.
+Go back to the pile and see whether I can handle individual things.
+Requested keys: esc
+Keys: esc
+Frame: view-004.png
+
+2026-12-06T05:36:43+00:00
+Closing the field note put me back outside. I recall an 'everything here' choice.
+Open everything here and find a choice for a single item.
+Requested keys: c b a
+Keys: c b a
+Frame: view-005.png
+
+2026-12-06T05:36:47+00:00
+The first row is glimmer-brine. The bottom says F1 Details.
+Learn what the glimmer-brine does.
+Requested keys: f1
+Keys: f1
+Frame: view-006.png
+
+2026-12-06T05:36:52+00:00
+The brine lays conductive film for eight turns and I have Ground Surge on my bar. That sounds like a combination I can try.
+Take just the brine, then try putting it on some clear ground and charging it.
+Requested keys: esc
+Keys: esc
+Frame: view-007.png
+
+2026-12-06T05:36:55+00:00
+Glimmer-brine is selected.
+Open glimmer-brine actions.
+Requested keys: a
+Keys: a
+Frame: view-008.png
+
+2026-12-06T05:36:58+00:00
+This is the single glimmer-brine menu, with take on G.
+Put that one item in my pack and look for its use action.
+Requested keys: g i
+Keys: g i
+Frame: view-009.png
+
+2026-12-06T05:37:02+00:00
+The pack opened on Equipment, with Inventory one tab over.
+Find the brine in inventory.
+Requested keys: tab
+Keys: tab
+Frame: view-010.png
+
+2026-12-06T05:37:06+00:00
+I have one glimmer-brine beneath the healing tonic. Enter opens actions.
+Choose the brine and read its action.
+Requested keys: down down down down down down enter
+Keys: down down down down down down enter
+Frame: view-011.png
+
+2026-12-06T05:37:12+00:00
+B spreads brine east, away from the pile and off my own feet.
+Spread the brine east of me to make a patch I can target.
+Requested keys: b
+Keys: b
+Frame: view-012.png
+
+2026-12-06T05:37:16+00:00
+The log confirms a thin film that conducts electricity, and the space east of me has changed.
+Select my fourth ability, Ground Surge, and aim it at the film.
+Requested keys: 4
+Keys: 4
+Frame: view-013.png
+
+2026-12-06T05:37:20+00:00
+Ground Surge asks for a direction. The film is immediately east.
+Send the surge east and watch for a charge.
+Requested keys: right
+Keys: right
+Frame: view-014.png
+
+2026-12-06T05:37:24+00:00
+Yellow sparks run east, but the log says 'crackles across bare ground.' I cannot tell whether the brine mattered.
+Inspect the space immediately east and check whether the film is charged.
+Requested keys: l right
+Keys: l right
+Frame: view-015.png
+
+2026-12-06T05:37:30+00:00
+Look shows grass with brine, six turns left. It says nothing about a charge. I will leave the moss and corpse where they are.
+Save beside the clearing. I would try brine with an enemy in reach if I found another vessel.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-016.png
