@@ -1,0 +1,56 @@
+2026-12-06T09:09:15+00:00 | Independent unfamiliar simulated comparison on Kit’s earned save. Told they had returned to camp in Sill with raw snake meat and would like a cooked meal. No route, material, interface hint or destination supplied., source 632c2b631024c0e3a3322e38d3178d97566c3e24. Native executable SHA-256 b33f21126773e27f77dab94926af75080fb68dbdec85415c4dee1eb13a73db34.
+2026-12-06T09:09:15+00:00 | Continue independent fresh profile from DL-061/after-buying-the-armor/wanting-fuel-in-sill/1ed8c1d7000a4a14bad759948c5dd678, turn 12290, Overworld.10.10.0. Quick.sav.gz SHA-256 5270cc959b7067422f2537cc08cc4b2f7e0cbbbe64ee759554aa4bdc899bfdda; Quick.json SHA-256 195a441126448047caaf1c3dd48e93799f4db5d7a991bd60501f4067d49b1e62.
+2026-12-06T09:09:23+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T09:09:40+00:00
+Frame: view-001.png
+
+2026-12-06T09:09:50+00:00
+The log mentions I picked up raw meat, bog sap and the corpse. The ground under me is grass. I cannot tell what represents a campfire from here.
+I want to find the cooking controls. I expect F1 to show a help screen.
+Requested keys: f1
+Keys: f1
+Frame: view-002.png
+
+2026-12-06T09:09:56+00:00
+I want the keyboard controls for using a campfire. I expect a later help page covers them.
+Requested keys: right right
+Keys: right right
+Frame: view-003.png
+
+2026-12-06T09:10:01+00:00
+I want to read the rest of the keyboard actions before I leave help. I expect a cooking or camp action or a hint for looking around.
+Requested keys: right
+Keys: right
+Frame: view-004.png
+
+2026-12-06T09:10:05+00:00
+I want to inspect my ingredients. I expect the inventory to tell me how raw meat can be used.
+Requested keys: esc i
+Keys: esc i
+Frame: view-005.png
+
+2026-12-06T09:10:10+00:00
+I want to see whether the crafting tab has cooking recipes. I expect Tab four times to reach it.
+Requested keys: tab tab tab tab
+Keys: tab tab tab tab
+Frame: view-006.png
+
+2026-12-06T09:10:15+00:00
+I want to find a meal in Recipes. I expect P to select that subtab and show materials.
+Requested keys: p
+Keys: p
+Frame: view-007.png
+
+2026-12-06T09:10:19+00:00
+I want to open Food and read its first recipe. I expect it to show what else I need besides the raw meat.
+Requested keys: down down down enter down
+Keys: down down down enter down
+Frame: view-008.png
+
+2026-12-06T09:10:27+00:00
+Cooked meat would heal me for 3d4 HP and add 2 Toughness for 100 turns. I have the meat but it says no usable fire within reach.
+I want to identify the golden flame-shaped thing southeast of me before walking there. I expect Look mode to name it.
+Requested keys: esc l right right right right right right right down down down
+Keys: esc l right right right right right right right down down down
+Frame: view-009.png

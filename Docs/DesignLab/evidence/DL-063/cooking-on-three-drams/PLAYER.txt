@@ -1,0 +1,314 @@
+2026-12-06T09:05:48+00:00 | Fresh simulated observer on a separate copy of Kit’s earned Sill save. Given raw snake meat and a purpose to make a cooked meal. No route, control, price, person or solution supplied. All subsequent choices belong to the player., source 764ef5517f7d48ca6ea109f0aa2afdb872955931. Native executable SHA-256 b0847e409fe5449afe0c98748681b2dac15fbc6598dc6d4957932fc1920b9f98.
+2026-12-06T09:05:48+00:00 | Continue independent fresh profile from DL-061/after-buying-the-armor/wanting-fuel-in-sill/1ed8c1d7000a4a14bad759948c5dd678, turn 12290, Overworld.10.10.0. Quick.sav.gz SHA-256 5270cc959b7067422f2537cc08cc4b2f7e0cbbbe64ee759554aa4bdc899bfdda; Quick.json SHA-256 195a441126448047caaf1c3dd48e93799f4db5d7a991bd60501f4067d49b1e62.
+2026-12-06T09:05:56+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T09:06:14+00:00
+Frame: view-001.png
+
+2026-12-06T09:06:23+00:00
+I see my health is 40/43. The log says I picked up raw meat and a corpse. It looks as though an interact direction might already be pending.
+I want to learn what actions are available. I expect F1 will show a controls page.
+Requested keys: f1
+Keys: f1
+Frame: view-002.png
+
+2026-12-06T09:06:26+00:00
+I want to find the keyboard controls for looking around and using a fire. I expect later help pages will cover keyboard play.
+Requested keys: right right
+Keys: right right
+Frame: view-003.png
+
+2026-12-06T09:06:30+00:00
+I want to see whether there is a cooking or camp command. I expect the following page will finish the keyboard list.
+Requested keys: right
+Keys: right
+Frame: view-004.png
+
+2026-12-06T09:06:34+00:00
+I want to identify the bright object just west of me. I expect Look will tell me its name and whether I can use it.
+Requested keys: esc l left
+Keys: esc l left
+Frame: view-005.png
+
+2026-12-06T09:06:39+00:00
+Look identified the object next to me as a campfire with 0/30 fuel and zero turns of flame.
+I want to find the fuel or lighting action. I expect Enter on the campfire will offer its actions.
+Requested keys: enter
+Keys: enter
+Frame: view-006.png
+
+2026-12-06T09:06:43+00:00
+The unavailable row gives four possible fuels. I do not yet see a refuel option.
+I want to read the fire's description for where I can find its fuel. I expect examine will explain what sort of containers or plants to look for.
+Requested keys: x
+Keys: x
+Frame: view-007.png
+
+2026-12-06T09:06:47+00:00
+The description tells me to check for Cook before buying fuel. The Look menu only offered relight, examine and everything here.
+I want to try the village's Cook option. I expect direct interaction from beside the campfire may open a camp menu.
+Requested keys: enter
+Keys: enter
+Frame: view-008.png
+
+2026-12-06T09:06:50+00:00
+I want to use the fire directly. I expect C then left will give me a different menu from Look.
+Requested keys: esc c left
+Keys: esc c left
+Frame: view-009.png
+
+2026-12-06T09:06:55+00:00
+The direct interaction produced exactly the same three rows. No Cook.
+I want to check everything on this square. I expect there might be another way to cook underneath the campfire menu.
+Requested keys: b
+Keys: b
+Frame: view-010.png
+
+2026-12-06T09:06:59+00:00
+Everything here lists campfire and grass. I am going to look for fuel.
+I want to check my supplies for fuel, a torch, or useful trade goods. I expect i will open my pack after I leave the tile menu.
+Requested keys: esc i
+Keys: esc i
+Frame: view-011.png
+
+2026-12-06T09:07:02+00:00
+I want to see the pack contents. I expect Tab will select Inventory.
+Requested keys: tab
+Keys: tab
+Frame: view-012.png
+
+2026-12-06T09:07:07+00:00
+The pack has a torch and 3 drams but nothing named in the fuel hint. It has a God Recipe Book.
+I want to check the recipes I already know. I expect the Crafting tab might let me use the raw meat while next to this campfire.
+Requested keys: tab tab tab
+Keys: tab tab tab
+Frame: view-013.png
+
+2026-12-06T09:07:11+00:00
+I want to check the recipes list. I expect pressing P will switch to Recipes and show meals if any can be made here.
+Requested keys: p
+Keys: p
+Frame: view-014.png
+
+2026-12-06T09:07:15+00:00
+I want a recipe for the meat. I expect entering the Food category will show ingredients and station requirements.
+Requested keys: down down down enter down
+Keys: down down down enter down
+Frame: view-015.png
+
+2026-12-06T09:07:22+00:00
+The Cooked meat recipe recognizes my meat but says no usable fire within reach. It heals 3d4 and gives +2 Toughness for 100 turns.
+I want to find a merchant or another hearth. I expect the in-sight list will help identify villagers I can ask.
+Requested keys: esc l tab
+Keys: esc l tab
+Frame: view-016.png
+
+2026-12-06T09:07:27+00:00
+I want to ask Hallun about local supplies. I expect talking to the person beside me will offer a conversation or trade.
+Requested keys: esc esc c down
+Keys: esc esc c down
+Frame: view-017.png
+
+2026-12-06T09:07:32+00:00
+I want to speak to Hallun. I expect chat will reveal who they are and whether they can direct me to fuel.
+Requested keys: c
+Keys: c
+Frame: view-018.png
+
+2026-12-06T09:07:36+00:00
+I want to see Hallun's wares. I expect his trade menu to list items I could buy for the campfire.
+Requested keys: c
+Keys: c
+Frame: view-019.png
+
+2026-12-06T09:07:41+00:00
+Hallun offered a witness-book job. I would like to hear more later. His store has no fuel and I have just 3 drams.
+I want to meet the farmer and check the field for knotflax. I expect leaving trade will get me back to the village.
+Requested keys: esc
+Keys: esc
+Frame: view-020.png
+
+2026-12-06T09:07:45+00:00
+I want to walk over to Brinna in the east. I expect to reach the field edge and spot her or another supply source.
+Requested keys: right right right right right right right right right right right down
+Keys: right right right right right right right right right right right down
+Frame: view-021.png
+
+2026-12-06T09:07:54+00:00
+I want to check the small brown object south of me. I expect a supply box or workbench.
+Requested keys: l down down down right right
+Keys: l down down down right right
+Frame: view-022.png
+
+2026-12-06T09:08:01+00:00
+I want to get close enough to open the chest. I expect I can check it for lamp oil or timber.
+Requested keys: esc kp3 kp3 c down
+Keys: esc kp3 kp3 c down
+Frame: view-023.png
+
+2026-12-06T09:08:07+00:00
+I want to see what is inside before deciding if I should break up the wood. I expect open will list the contents.
+Requested keys: o
+Keys: o
+Frame: view-024.png
+
+2026-12-06T09:08:12+00:00
+The chest holds Water-Keeper's, Mending Rite and Kindle Rite grimoires. I'll leave the chest and the other two books for later.
+I want to take the Kindle Rite for future fire-starting. I expect selecting its row will put the book in my pack.
+Requested keys: c
+Keys: c
+Frame: view-025.png
+
+2026-12-06T09:08:16+00:00
+I want to head toward the eastern houses for crops or supplies. I expect to see more of the village on the way.
+Requested keys: esc right right right right right right right right right right right right
+Keys: esc right right right right right right right right right right right right
+Frame: view-026.png
+
+2026-12-06T09:08:26+00:00
+I want to identify the wood-colored barrier beside me. I expect the context menu will tell me if it can yield salvaged timber.
+Requested keys: c right
+Keys: c right
+Frame: view-027.png
+
+2026-12-06T09:08:31+00:00
+I want to harvest a section of vine for the fire. I expect breaking one section will let me gather some plant material and see the field beyond.
+Requested keys: a
+Keys: a
+Frame: view-028.png
+
+2026-12-06T09:08:36+00:00
+The first break action produced 'You strike vine wall.' It still stands.
+I want to finish cutting the same vine section. I expect a couple more hits will clear the opening.
+Requested keys: c right a c right a
+Keys: c right a c right a
+Frame: view-029.png
+
+2026-12-06T09:08:43+00:00
+I want to gauge how much more cutting this takes. I expect the vine interaction will now show low health.
+Requested keys: c right
+Keys: c right
+Frame: view-030.png
+
+2026-12-06T09:08:48+00:00
+I want to collect what falls. I expect one final hit, stepping into the gap, and picking up will give me the useful part of the vine.
+Requested keys: a right g
+Keys: a right g
+Frame: view-031.png
+
+2026-12-06T09:08:53+00:00
+The vine wall took four hits. I stepped onto rubble, but G said there is nothing here to pick up. Several villagers were on the other side.
+I want to see whether the rubble can be salvaged. I expect a new action if there is timber to reclaim.
+Requested keys: c kp5
+Keys: c kp5
+Frame: view-032.png
+
+2026-12-06T09:08:58+00:00
+The rubble has only examine. No salvage action.
+I want to learn who is nearby now. I expect to find someone who sells farm or general supplies.
+Requested keys: esc l tab
+Keys: esc l tab
+Frame: view-033.png
+
+2026-12-06T09:09:04+00:00
+I want to trade with the tinker for lamp oil. I expect chatting northeast will show his inventory option.
+Requested keys: esc esc c kp9 c
+Keys: esc esc c kp9 c
+Frame: view-034.png
+
+2026-12-06T09:09:10+00:00
+The tile with the tinker and a straw bed defaulted to examine. I couldn't chat with C from this menu.
+I want to choose the actual person rather than the bed. I expect everything here to let me select the tinker by name.
+Requested keys: a
+Keys: a
+Frame: view-035.png
+
+2026-12-06T09:09:14+00:00
+I want to see the tinker's actions. I expect he may have a talk or trade row.
+Requested keys: a
+Keys: a
+Frame: view-036.png
+
+2026-12-06T09:09:18+00:00
+I want to browse this shop. I expect Chat will list what the tinker can offer.
+Requested keys: c
+Keys: c
+Frame: view-037.png
+
+2026-12-06T09:09:22+00:00
+I want to check prices and fuel stock. I expect E to open the trade inventory.
+Requested keys: e
+Keys: e
+Frame: view-038.png
+
+2026-12-06T09:09:28+00:00
+The tinker sells flint strikers at 38 drams. I already have a lit torch. There's no fuel shown for sale.
+I want to ask the innkeeper if I can use a kitchen. I expect that walking inside and interacting southeast will reach him near the middle of the room.
+Requested keys: esc right right right c kp3
+Keys: esc right right right c kp3
+Frame: view-039.png
+
+2026-12-06T09:09:35+00:00
+I only moved one tile in the crowded inn. I targeted an empty floor by accident and found the build campfire action.
+I want to try building my own campfire on the stone floor. I expect either a working fire or an explanation of what I lack.
+Requested keys: a
+Keys: a
+Frame: view-040.png
+
+2026-12-06T09:09:39+00:00
+I want to inspect my new fire for cooking. I expect it to need fuel, but maybe the new campfire starts with coals.
+Requested keys: c kp3
+Keys: c kp3
+Frame: view-041.png
+
+2026-12-06T09:09:44+00:00
+My new campfire is cold too. I still need fuel or a different fire.
+I want to ask Brinna about the region's crops or trade. I expect the farmer to be the person just south of me.
+Requested keys: esc c down
+Keys: esc c down
+Frame: view-042.png
+
+2026-12-06T09:09:49+00:00
+I want to talk to the farmer. I expect Brinna may know about fuel or somewhere I can harvest it.
+Requested keys: c
+Keys: c
+Frame: view-043.png
+
+2026-12-06T09:09:53+00:00
+I want to hear about the oven. I expect a lead for cooking and want to know why the farmer is worried.
+Requested keys: c
+Keys: c
+Frame: view-044.png
+
+2026-12-06T09:09:57+00:00
+Frame: view-045.png
+
+2026-12-06T09:10:02+00:00
+Brinna says the oven's firebox cracked clean through and the village elder may know of a book about fixing it. That sounds like a longer trip I would come back for.
+I want to check the farmer's prices before attempting another fire. I expect some farm materials might be available.
+Requested keys: b
+Keys: b
+Frame: view-046.png
+
+2026-12-06T09:10:08+00:00
+I want pitchpod seed to grow my own resin. I expect I can raise the missing six drams by selling the watering grimoire, since the blue book in the chest might teach similar magic.
+Requested keys: tab down enter
+Keys: tab down enter
+Frame: view-047.png
+
+2026-12-06T09:10:13+00:00
+I want to spend the sale proceeds on the pitchpod seed. I expect Y will confirm the sale and the seed will still cost nine drams.
+Requested keys: y tab down down down down down down down down down enter
+Keys: y tab down down down down down down down down down enter
+Frame: view-048.png
+
+2026-12-06T09:10:23+00:00
+I want to plant the seed outside. I expect grass or soil will have a plant action once I am carrying the seed.
+Requested keys: y esc left left left c down
+Keys: y esc left left left c down
+Frame: view-049.png
+
+2026-12-06T09:10:32+00:00
+Grass only offers examine and build campfire. I've spent 9 drams on the seed and have 5 left.
+I want to reach the striped rows west of the well. I expect those to be tilled soil where I can sow a seed.
+Requested keys: esc left left left left left left left left left left left left left left left left left left c down
