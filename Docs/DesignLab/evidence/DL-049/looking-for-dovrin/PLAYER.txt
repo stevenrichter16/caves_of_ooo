@@ -1,0 +1,129 @@
+2026-12-06T03:29:42+00:00 | Returning simulated observer Ren on Brook's T2004 stop in Sill, edition 5 seed 137, 40/40 HP. Prompted recall before frames, notes, or reminders. Ren: I remember finding Sill on the chart because the drover named its commons. A soot gremlin killed an innkeeper and a child before I found it. It was looking for Dovrin Reedfall when I cast Calm. I left Brinna alive beside me at dusk. I want to find Dovrin and see what the gremlin is doing now. My first input is L to look around from where I saved. Freely chosen return on the signed game, source 77b277b8a593db3d2f462f7958de69a6455174e6. Native executable SHA-256 f09b2f7c6b81f613f50d4f61a0b878ab4a82599c65b27c1fb2081d32a5ff12bd.
+2026-12-06T03:29:42+00:00 | Continue independent fresh profile from DL-048/a-private-account/after-the-gremlin/a063e2811939474dbc35d354fae2057f, turn 2004, Overworld.10.10.0. Quick.sav.gz SHA-256 f74077bbf31524635781b5926b1ca86845054eea62cd15823a9126957b972d41; Quick.json SHA-256 a37e4190b907909d21c823bc49ce145c1a927e5fa25bb12dd3968c40aa7e5c51.
+2026-12-06T03:29:50+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T03:30:04+00:00
+I remember that the soot gremlin killed an innkeeper and a child before I could find it. It was hunting the weaponsmith, Dovrin Reedfall, and I made it peaceful. I want to see what happened to both of them. I choose Look first.
+Look around from where I saved.
+Requested keys: l
+Keys: l
+Frame: view-001.png
+
+2026-12-06T03:30:08+00:00
+Look at the black spot down by the inn; the gremlin was there.
+Requested keys: kp3 kp3 down down down down
+Keys: kp3 kp3 down down down down
+Frame: view-002.png
+
+2026-12-06T03:30:18+00:00
+It really is still Pacified at 15/15. If I were the weaponsmith I'd go back to my forge, so I'm trying the stone building and fire southeast of the gremlin.
+Walk south and enter the stone building below the pacified gremlin.
+Requested keys: esc kp3 down down down down down kp3 down down
+Keys: esc kp3 down down down down down kp3 down down
+Frame: view-003.png
+
+2026-12-06T03:30:27+00:00
+Head southeast toward the fire and see what's in the stone house.
+Requested keys: kp3 down kp3 kp3 right right right
+Keys: kp3 down kp3 kp3 right right right
+Frame: view-004.png
+
+2026-12-06T03:30:35+00:00
+That's a campfire, but now I can see someone in the small stone hut just to its west. I'll identify them while the door's in view.
+Look eleven west and four north, to the person next to the red and gold object.
+Requested keys: l kp7 kp7 kp7 kp7 left left left left left left left
+Keys: l kp7 kp7 kp7 kp7 left left left left left left left
+Frame: view-005.png
+
+2026-12-06T03:30:45+00:00
+Dovrin Mosswick, armorer! Nearly the right name. Looks like the trade huts are neighbors; I'll check the one just east of Mosswick's.
+Loop up the east wall of the next stone hut to find the entrance.
+Requested keys: esc kp9 up up up up kp7
+Keys: esc kp9 up up up up kp7
+Frame: view-006.png
+
+2026-12-06T03:30:52+00:00
+One step farther east gets around the stone wall. Walk to its north side.
+Requested keys: right right up up up up kp7 left
+Keys: right right up up up up kp7 left
+Frame: view-007.png
+
+2026-12-06T03:30:59+00:00
+Come back down the east side and look through the middle of the wall.
+Requested keys: kp3 down down
+Keys: kp3 down down
+Frame: view-008.png
+
+2026-12-06T03:31:05+00:00
+Look at the tradesperson inside this shop.
+Requested keys: l kp7 left left left left
+Keys: l kp7 left left left left
+Frame: view-009.png
+
+2026-12-06T03:31:13+00:00
+Apothecary. They moved home after dark, so I'm looking into each shop for the smith now.
+Look through the doorway of the building north of the apothecary.
+Requested keys: esc up up up kp7 left up up
+Keys: esc up up up kp7 left up up
+Frame: view-010.png
+
+2026-12-06T03:31:21+00:00
+Follow the vine wall south to the door at its southwest corner.
+Requested keys: down down kp1 left up
+Keys: down down kp1 left up
+Frame: view-011.png
+
+2026-12-06T03:31:26+00:00
+Inspect the gray figure in this crowded house first.
+Requested keys: l kp7 up
+Keys: l kp7 up
+Frame: view-012.png
+
+2026-12-06T03:31:32+00:00
+Yes! Dovrin Reedfall the weaponsmith is sitting in this vine house, friendly, 20/20 HP. I want to talk face to face and see what he says.
+Move just south of his chair and chat.
+Requested keys: esc kp7 c up
+Keys: esc kp7 c up
+Frame: view-013.png
+
+2026-12-06T03:31:38+00:00
+Select the weaponsmith sitting on the chair and chat.
+Requested keys: a a c
+Keys: a a c
+Frame: view-014.png
+
+2026-12-06T03:31:43+00:00
+Ask what he makes with fire-moss.
+Requested keys: b
+Keys: b
+Frame: view-015.png
+
+2026-12-06T03:31:47+00:00
+Frame: view-016.png
+
+2026-12-06T03:31:53+00:00
+There wasn't a conversation topic about the gremlin. But Dovrin explained his trade: no flame-quenched blades in stock, and I could bring him loose fire-moss for the next lot. I want to see what he sells now so I could tell whether it changes.
+Open Dovrin's trade counter.
+Requested keys: b
+Keys: b
+Frame: view-017.png
+
+2026-12-06T03:31:58+00:00
+A split-haft token in the smith's stock reminded me of the drover leaving a token in the river. I'll examine it before I leave.
+Read the description of the split-haft token.
+Requested keys: f1
+Keys: f1
+Frame: view-018.png
+
+2026-12-06T03:32:03+00:00
+Put down the token and leave the counter.
+Requested keys: esc esc
+Keys: esc esc
+Frame: view-019.png
+
+2026-12-06T03:32:10+00:00
+Stopping beside Dovrin's chair in Sill at dawn. Finding him alive and the gremlin still pacified settled what I came for. Next time I want to find a loose mat of fire-moss and sell it to Dovrin, then see what's on his rack the following day. Today his specials were the split-haft token and mace. I bought neither.
+Save here beside the weaponsmith.
+Requested keys: f5
+Keys: f5
+Frame: view-020.png

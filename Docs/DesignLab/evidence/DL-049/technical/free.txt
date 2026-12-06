@@ -1,0 +1,10 @@
+[Log] [FactionLoader] Loaded 15 factions.
+[Log] [HouseDramaLoader] Loaded 2 drama(s).
+state=a063e2811939474dbc35d354fae2057f tick=2449 owner=SootGremlin id=17326 pos=64,14 visible=False explored=True currentTarget=2727, killTarget=2727, player=2727 brainInRightZone=True peaceful=/ speed=100 hp=15 top=False searching=True lastseen=True remainingSearch=5 inConversation=False
+name=soot gremlin hp=15/15 dead=False registered=True distPlayer=5 brainState=Chase targetName=you targetInZone=True targetVisibleToActor=False lastPos=63,14 routeFound=True route=18 playerPos=69,12 playerHP=40 playerSpeed=100 cooldown=0 personalEnemies=0 finished= dmg= wander=
+Goals BoredGoal:97 KillGoal:53
+Look HP 15/15 | hostile, Contents: grass, soot gremlin
+state=a063e2811939474dbc35d354fae2057f tick=2449 owner=Weaponsmith id=17068 pos=69,11 visible=True explored=True currentTarget=, killTarget=, player=2727 brainInRightZone=True peaceful=/ speed=100 hp=20 top=False searching= lastseen= remainingSearch= inConversation=False
+name=Dovrin Reedfall, weaponsmith hp=20/20 dead=False registered=True distPlayer=1 brainState=Idle targetName= targetInZone=False targetVisibleToActor=False lastPos=, routeFound= route= playerPos=69,12 playerHP=40 playerSpeed=100 cooldown=0 personalEnemies=0 finished= dmg= wander=
+Goals BoredGoal:97 WaitGoal:1
+Look HP 20/20 | friendly, Afflicted:, - Sitting., Contents: stone floor, wooden chair, Dovrin Reedfall, weaponsmith
