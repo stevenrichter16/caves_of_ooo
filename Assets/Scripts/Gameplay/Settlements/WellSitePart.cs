@@ -24,7 +24,7 @@ namespace CavesOfOoo.Core
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions" || e.ID == "InventoryAction")
-                return HandleRingAction(e);
+                return HandleWellAction(e);
             if (e.ID == "Render")
                 return HandleRender(e);
             if (e.ID == "EndTurn")

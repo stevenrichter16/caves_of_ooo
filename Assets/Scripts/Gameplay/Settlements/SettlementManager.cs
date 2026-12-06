@@ -236,13 +236,19 @@ namespace CavesOfOoo.Core
         internal void EstablishPurificationCare(SettlementState state, RepairableSiteState site)
         {
             state.SetCondition(WellKeeperPurification.Condition, true);
+            PurifyWell(site);
+            SyncConditions(state);
+            RaiseSiteChanged(state.SettlementId, site);
+        }
+
+        private void PurifyWell(RepairableSiteState site)
+        {
+            int tick = GetCurrentTurn();
             site.Stage = RepairStage.TemporarilyPurified;
             site.OutcomeTier = RepairOutcomeTier.Temporary;
             site.ResolvedByMethod = RepairMethodId.PurifySpell;
-            site.ResolvedAtTurn = GetCurrentTurn();
-            site.RelapseAtTurn = (int)Math.Min(int.MaxValue, (long)site.ResolvedAtTurn + SettlementRepairDefinitions.PurifyRelapseTurns);
-            SyncConditions(state);
-            RaiseSiteChanged(state.SettlementId, site);
+            site.ResolvedAtTurn = tick;
+            site.RelapseAtTurn = (int)Math.Min(int.MaxValue, (long)tick + SettlementRepairDefinitions.PurifyRelapseTurns);
         }
 
         public bool ApplyRepairMethod(string settlementId, string siteId, RepairMethodId method, Entity player, InventoryTransaction contractPayment = null)
@@ -265,13 +271,14 @@ namespace CavesOfOoo.Core
                         return false;
                     }
 
-                    site.Stage = RepairStage.TemporarilyPurified;
-                    site.OutcomeTier = RepairOutcomeTier.Temporary;
-                    site.ResolvedByMethod = method;
-                    site.ResolvedAtTurn = GetCurrentTurn();
-                    site.RelapseAtTurn = site.ResolvedAtTurn + SettlementRepairDefinitions.PurifyRelapseTurns;
-                    MessageLog.AddAnnouncement("You purify the bitter water for now, but the well still needs a proper repair.");
-                    break;
+                    if (siteId != MainWell || !CanPurifyWell(settlementId, player))
+                    {
+                        MessageLog.Add("There is no fouled well here to purify.");
+                        return false;
+                    }
+                    PurifyWell(site);
+                    PublishWellPurification(state, site);
+                    return true;
 
                 case RepairMethodId.ManualRepair:
                     if (site.Stage >= RepairStage.StableRepair)

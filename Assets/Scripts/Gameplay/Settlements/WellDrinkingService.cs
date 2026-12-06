@@ -32,7 +32,7 @@ namespace CavesOfOoo.Core
         internal static void AddAction(Entity actor, WellPart well, Zone zone, InventoryActionList rows)
         {
             if (rows == null || !Available(actor, well, zone)) return;
-            string condition = IsFouled(well, zone) ? "The cracked filter leaves the water bitter. " : "";
+            string condition = IsFouled(well, zone) ? "The water tastes bitter. " : "";
             if (!IsMetered(well))
             {
                 int stock = Water(well);

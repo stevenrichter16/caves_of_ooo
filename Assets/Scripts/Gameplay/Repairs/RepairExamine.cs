@@ -57,26 +57,26 @@ namespace CavesOfOoo.Core
                 || !world.CachedZones.TryGetValue(zone.ZoneID, out var current) || current != zone) return null;
 
             string settlement, site, material, guide, rite;
-            int turns;
+            int? relapseTicks;
             switch (owner.GetPart<WellSitePart>(), owner.GetPart<OvenSitePart>(), owner.GetPart<LanternSitePart>())
             {
                 case (WellSitePart well, null, null) when well.ParentEntity == owner:
                     settlement = well.SettlementId; site = well.SiteId;
                     material = SettlementRepairDefinitions.SilverSandBlueprint;
                     guide = "well maintenance manual"; rite = "water-purification rite";
-                    turns = SettlementRepairDefinitions.PurifyRelapseTurns;
+                    relapseTicks = null;
                     break;
                 case (null, OvenSitePart oven, null) when oven.ParentEntity == owner:
                     settlement = oven.SettlementId; site = oven.SiteId;
                     material = SettlementRepairDefinitions.FireClayBlueprint;
                     guide = "oven builder's guide"; rite = "mending rite";
-                    turns = SettlementRepairDefinitions.MendingRelapseTurns;
+                    relapseTicks = SettlementRepairDefinitions.MendingRelapseTurns;
                     break;
                 case (null, null, LanternSitePart lantern) when lantern.ParentEntity == owner:
                     settlement = lantern.SettlementId; site = lantern.SiteId;
                     material = SettlementRepairDefinitions.WardOilBlueprint;
                     guide = "lantern oil recipe"; rite = "kindle rite";
-                    turns = SettlementRepairDefinitions.KindleRelapseTurns;
+                    relapseTicks = SettlementRepairDefinitions.KindleRelapseTurns;
                     break;
                 default:
                     return null;
@@ -89,7 +89,11 @@ namespace CavesOfOoo.Core
             lines.Add("Lasting repair\n- 1 " + PlaceSiteRepairs.NameOf(material) + " (used)\n- " + guide + " (kept)");
             lines.Add(NoTools);
             if (state.Stage == RepairStage.Fouled)
-                lines.Add("Temporary remedy\n- Know the " + rite + " (lasts about " + turns + " turns).");
+            {
+                string duration = relapseTicks.HasValue ? " (can lapse on return after " + relapseTicks + " world ticks)."
+                    : ". The water can turn bitter again while you are away.";
+                lines.Add("Temporary remedy\n- Know the " + rite + duration);
+            }
             return string.Join("\n\n", lines);
         }
     }

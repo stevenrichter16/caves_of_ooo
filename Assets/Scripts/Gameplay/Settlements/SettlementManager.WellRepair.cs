@@ -40,6 +40,48 @@ namespace CavesOfOoo.Core
         internal static Entity FindWellRepairItem(Entity actor, string blueprint)
             => actor?.GetPart<InventoryPart>()?.Objects.Find(item => WellRepairItemHeld(actor, item, blueprint));
 
+        internal bool CanPurifyWell(string settlementId, Entity actor)
+        {
+            var site = ExistingSettlement(settlementId)?.GetSite(MainWell);
+            return actor != null && KnowsPurifyWater(actor) && site?.SiteId == MainWell
+                && site.SiteType == RepairableSiteType.Well && site.Stage == RepairStage.Fouled
+                && WellOwnership(site) == RepairMethodId.None;
+        }
+
+        private void PublishWellPurification(SettlementState state, RepairableSiteState site)
+        {
+            SyncConditions(state);
+            RaiseSiteChanged(state.SettlementId, site);
+            MessageLog.AddAnnouncement("You purify the bitter water for now. The filtration ring still needs repair.");
+        }
+
+        internal bool QueueWellPurification(string settlementId, Entity actor, InventoryTransaction transaction, Func<bool> stillAtWell)
+        {
+            if (!CanPurifyWell(settlementId, actor)) return false;
+            var state = ExistingSettlement(settlementId);
+            var site = state.GetSite(MainWell);
+            var previous = site.Clone();
+            bool applied = false;
+            transaction.ApplyAtCommit(() =>
+            {
+                if (Current != this || ExistingSettlement(settlementId) != state || state.GetSite(MainWell) != site
+                    || !CanPurifyWell(settlementId, actor) || !stillAtWell())
+                    throw new InvalidOperationException("The well can no longer be purified here.");
+                PurifyWell(site);
+                applied = true;
+            }, () =>
+            {
+                if (!applied) return;
+                site.Stage = previous.Stage;
+                site.OutcomeTier = previous.OutcomeTier;
+                site.ResolvedByMethod = previous.ResolvedByMethod;
+                site.ResolvedAtTurn = previous.ResolvedAtTurn;
+                site.RelapseAtTurn = previous.RelapseAtTurn;
+            });
+            transaction.AfterCommit(() => PublishWellPurification(state, site));
+            return true;
+        }
+
         private static bool WellRepairItemHeld(Entity actor, Entity item, string blueprint)
         {
             if ((blueprint != Manual && blueprint != Sand) || item?.BlueprintName != blueprint) return false;

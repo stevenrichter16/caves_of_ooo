@@ -55,6 +55,101 @@ namespace CavesOfOoo.Tests
         void Accept() => acts.StartQuest(new QuestState { QuestId = ConcernRegistry.QuestIdFor("sill.well") });
         bool Use(string command) => InventorySystem.PerformAction(actor, well, command, town);
 
+        InventoryAction Rite()
+        {
+            var target = WorldInteractionSystem.ResolveTarget(location, actor);
+            return WorldInteractionSystem.GatherCellActions(target, location, actor)
+                .SingleOrDefault(row => row.Name == "Purify the well");
+        }
+
+        [Test]
+        public void ReadingTheGrimoireAllowsOneTemporaryPurificationAtTheWell()
+        {
+            int tick = 500;
+            world.SetTurnProvider(() => tick);
+            var site = world.SettlementManager.GetSite(town.ZoneID, SettlementSiteDefinitions.MainWellSiteId);
+            var book = factory.CreateEntity("PurifyWaterGrimoire");
+            var copy = factory.CreateEntity("GrimoireCopy");
+            copy.GetPart<GrimoirePart>().KnowledgeProperty = SettlementSiteDefinitions.StartingVillageKnowledgeProperty;
+            foreach (var item in new[] { book, copy, manual, sand }) Assert.True(pack.AddObject(item));
+            TradeSystem.SetDrams(actor, 50);
+            Assert.IsNull(Rite(), "Owning the grimoire is not the same as learning its rite.");
+            var read = InventorySystem.GetActions(actor, book).Single(row => row.Command == "ReadGrimoire");
+            Assert.True(InventorySystem.PerformAction(actor, book, read.Command, town));
+            var examine = well.GetPart<ExaminablePart>();
+            string fouled = examine.BuildWorldExamineLine(town, location, actor).ToLowerInvariant();
+            Assert.That(fouled, Does.Contain("crack").And.Contain("ring"));
+            var bill = ExamineDocumentBuilder.BuildWorld(well, town, location, actor).Sections;
+            Assert.That(bill.Any(section => section.Text.Contains("water-purification rite") && section.Text.Contains("away")), Is.True);
+            var offered = Rite();
+            Assert.NotNull(offered);
+            Assert.False(offered.IsDisabled);
+            Assert.AreEqual(ActionTime.OneAction, offered.Time);
+            Assert.True(InventorySystem.PerformAction(actor, offered.Via ?? well, offered.Command, town));
+            Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
+            Assert.AreEqual(RepairMethodId.PurifySpell, site.ResolvedByMethod);
+            int expires = tick + SettlementRepairDefinitions.PurifyRelapseTurns;
+            Assert.AreEqual(expires, site.RelapseAtTurn);
+            string temporary = examine.BuildWorldExamineLine(town, location, actor).ToLowerInvariant();
+            Assert.That(temporary, Does.Contain("clear water").And.Contain("crack"));
+            Assert.False(world.SettlementManager.HasCondition(town.ZoneID, WellKeeperPurification.Condition));
+            foreach (var item in new[] { book, copy, manual, sand }) Assert.True(pack.Contains(item));
+            Assert.AreEqual(50, TradeSystem.GetDrams(actor));
+
+            tick = expires - 1;
+            world.GetZone(town.ZoneID);
+            Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
+            Assert.IsNull(Rite());
+            Assert.False(Use(offered.Command));
+            Assert.False(world.SettlementManager.ApplyRepairMethod(town.ZoneID, site.SiteId, RepairMethodId.PurifySpell, actor));
+            Assert.AreEqual(expires, site.RelapseAtTurn);
+            tick = expires;
+            world.GetZone(town.ZoneID);
+            Assert.AreEqual(RepairStage.Fouled, site.Stage);
+            Assert.False(Use(offered.Command), "Reopening the rite after relapse needs a fresh offer.");
+            Assert.NotNull(Rite());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SavedRiteKnowledgeNeedsNeitherANewBookNorAWellQuest(bool storedAsTag)
+        {
+            string knowledge = SettlementSiteDefinitions.StartingVillageKnowledgeProperty;
+            if (storedAsTag) actor.SetTag(knowledge);
+            else actor.Properties[knowledge] = "true";
+            Assert.True(town.RemoveEntity(actor));
+            actor = PartRoundTripHelper.RoundTripEntityViaTokenGraph(actor);
+            StoryletPart.LocalPlayer = actor;
+            Assert.True(town.AddEntity(actor, location.X - 1, location.Y));
+            var offered = Rite();
+            Assert.NotNull(offered);
+            Assert.True(Use(offered.Command));
+        }
+
+        [TestCase("forgotten")]
+        [TestCase("moved well")]
+        [TestCase("stable")]
+        [TestCase("caretaker")]
+        public void PhysicalRiteRechecksKnowledgeWellAndStageAtUse(string change)
+        {
+            const string knowledge = SettlementSiteDefinitions.StartingVillageKnowledgeProperty;
+            actor.Properties[knowledge] = "true";
+            var site = world.SettlementManager.GetSite(town.ZoneID, SettlementSiteDefinitions.MainWellSiteId);
+            var offered = Rite();
+            Assert.NotNull(offered);
+            if (change == "forgotten") actor.Properties.Remove(knowledge);
+            if (change == "moved well") Assert.True(town.MoveEntity(well, location.X, location.Y + 1));
+            if (change == "stable") site.Stage = RepairStage.StableRepair;
+            if (change == "caretaker") site.Stage = RepairStage.ImprovedWithCaretaker;
+            var before = site.Stage;
+            Assert.False(Use(offered.Command));
+            Assert.IsNull(Rite());
+            if (before >= RepairStage.StableRepair)
+                Assert.False(world.SettlementManager.ApplyRepairMethod(town.ZoneID, site.SiteId, RepairMethodId.PurifySpell, actor));
+            Assert.AreEqual(before, site.Stage);
+            Assert.IsNull(site.RelapseAtTurn);
+        }
+
         [Test]
         public void AtTheVillageWellAnAcceptedTravelerCanUseTheBookAndSand()
         {

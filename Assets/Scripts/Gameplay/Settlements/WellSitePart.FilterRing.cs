@@ -10,6 +10,8 @@ namespace CavesOfOoo.Core
     {
         const string RingCommand = "RebuildSillFilter|";
         const string RingName = "Rebuild the filtration ring";
+        const string PurifyCommand = "PurifySillWell|";
+        const string PurifyName = "Purify the well";
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 41;
 
@@ -30,13 +32,17 @@ namespace CavesOfOoo.Core
             return cell?.X == x && cell.Y == y ? world.SettlementManager : null;
         }
 
-        bool MayWork(Entity actor, Zone zone, SettlementManager manager)
+        bool AtWell(Entity actor, Zone zone, SettlementManager manager)
+        {
+            return manager != null && actor?.HasTag("Player") == true && StoryletPart.LocalPlayer == actor
+                && WorldResourceActions.Nearby(actor, ParentEntity, zone) && WorldAmbience.IsPresentPlayer(actor, zone)
+                && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true && zone.GetEntityCell(ParentEntity)?.IsVisible == true;
+        }
+
+        bool RingWorkAvailable(SettlementManager manager)
         {
             string work = ConcernRegistry.QuestIdFor("sill.well");
-            return manager != null && actor?.HasTag("Player") == true && StoryletPart.LocalPlayer == actor
-                && StoryletPart.Current?.IsQuestActive(work) == true && StoryletPart.Current.GetQuestState(work)?.CurrentStageIndex == 0
-                && WorldResourceActions.Nearby(actor, ParentEntity, zone) && WorldAmbience.IsPresentPlayer(actor, zone)
-                && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true && zone.GetEntityCell(ParentEntity)?.IsVisible == true
+            return StoryletPart.Current?.IsQuestActive(work) == true && StoryletPart.Current.GetQuestState(work)?.CurrentStageIndex == 0
                 && manager.TryGetExistingSite(SettlementId, SiteId, out var site)
                 && (site.Stage == RepairStage.Fouled || site.Stage == RepairStage.TemporarilyPurified);
         }
@@ -48,10 +54,18 @@ namespace CavesOfOoo.Core
         static string Mark(Entity entity) => Marks.GetValue(entity, _ => new LiveMark()).Value;
         string Quote(Entity actor, Entity manual, Entity sand) =>
             RingCommand + Mark(ParentEntity) + "|" + Mark(actor) + "|" + Mark(manual) + "|" + Mark(sand);
+        string RiteQuote(Entity actor, SettlementManager manager) =>
+            PurifyCommand + Mark(ParentEntity) + "|" + Mark(actor) + "|" + manager.GetCurrentTurn();
 
         public void AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
         {
-            if (rows == null || !MayWork(actor, zone, LocalWell(zone))) return;
+            var manager = LocalWell(zone);
+            if (rows == null || !AtWell(actor, zone, manager)) return;
+            if (manager.CanPurifyWell(SettlementId, actor))
+                rows.AddActionWithHint(PurifyName, PurifyName, RiteQuote(actor, manager),
+                    "Speak the rite you learned to clear the water for a time. The ring will still need repair.", 'p', 24,
+                    time: ActionTime.OneAction);
+            if (!RingWorkAvailable(manager)) return;
             var manual = SettlementManager.FindWellRepairItem(actor, SettlementRepairDefinitions.WellMaintenanceManualBlueprint);
             var sand = SettlementManager.FindWellRepairItem(actor, SettlementRepairDefinitions.SilverSandBlueprint);
             if (manual == null || sand == null)
@@ -67,9 +81,9 @@ namespace CavesOfOoo.Core
         }
 
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<WellSitePart>() == this
-            && command?.StartsWith(RingCommand, StringComparison.Ordinal) == true;
+            && command != null && (command.StartsWith(RingCommand, StringComparison.Ordinal) || command.StartsWith(PurifyCommand, StringComparison.Ordinal));
 
-        bool HandleRingAction(GameEvent e)
+        bool HandleWellAction(GameEvent e)
         {
             var actor = e.GetParameter<Entity>("Actor");
             var zone = PreparationActions.ZoneFor(e, actor);
@@ -81,14 +95,25 @@ namespace CavesOfOoo.Core
             var command = e.GetStringParameter("Command");
             if (!OwnsInventoryReceipt(command)) return true;
             var manager = LocalWell(zone);
-            if (!MayWork(actor, zone, manager)) return true;
             var tx = e.GetParameter<InventoryTransaction>("InventoryTransaction");
-            var manual = SettlementManager.FindWellRepairItem(actor, SettlementRepairDefinitions.WellMaintenanceManualBlueprint);
-            var sand = SettlementManager.FindWellRepairItem(actor, SettlementRepairDefinitions.SilverSandBlueprint);
-            if (tx == null || manual == null || sand == null || Quote(actor, manual, sand) != command
-                || !tx.TryClaim(ParentEntity, actor, RingName)
-                || !manager.QueueManualWellRepair(SettlementId, actor, manual, sand, tx,
-                    () => LocalWell(zone) == manager && MayWork(actor, zone, manager))) return true;
+            if (tx == null || !AtWell(actor, zone, manager)) return true;
+            bool StillAtWell() => LocalWell(zone) == manager && AtWell(actor, zone, manager);
+            if (command.StartsWith(PurifyCommand, StringComparison.Ordinal))
+            {
+                if (RiteQuote(actor, manager) != command || !tx.TryClaim(ParentEntity, actor, PurifyName)
+                    || !manager.QueueWellPurification(SettlementId, actor, tx,
+                        () => StillAtWell() && RiteQuote(actor, manager) == command)) return true;
+            }
+            else
+            {
+                if (!RingWorkAvailable(manager)) return true;
+                var manual = SettlementManager.FindWellRepairItem(actor, SettlementRepairDefinitions.WellMaintenanceManualBlueprint);
+                var sand = SettlementManager.FindWellRepairItem(actor, SettlementRepairDefinitions.SilverSandBlueprint);
+                if (manual == null || sand == null || Quote(actor, manual, sand) != command
+                    || !tx.TryClaim(ParentEntity, actor, RingName)
+                    || !manager.QueueManualWellRepair(SettlementId, actor, manual, sand, tx,
+                        () => StillAtWell() && RingWorkAvailable(manager))) return true;
+            }
             tx.AfterCommit(() => manager.RefreshActiveZonePresentation(zone));
             tx.AfterCommit(SettlementRuntime.MarkZoneDirty);
             e.Handled = true;
@@ -99,8 +124,11 @@ namespace CavesOfOoo.Core
         {
             if (context?.Owner != ParentEntity || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context?.Zone, context?.Cell)) return null;
             var manager = LocalWell(context.Zone);
-            if (manager == null || !manager.TryGetExistingSite(SettlementId, SiteId, out var site)
-                || site.Stage < RepairStage.StableRepair) return null;
+            if (manager == null || !manager.TryGetExistingSite(SettlementId, SiteId, out var site)) return null;
+            if (site.Stage == RepairStage.Fouled)
+                return "The filtration ring is cracked. An oily sheen clings to the bucket.";
+            if (site.Stage == RepairStage.TemporarilyPurified)
+                return "The bucket brings up clear water. The filtration ring is still cracked.";
             bool taught = site.Stage == RepairStage.ImprovedWithCaretaker;
             var ownership = manager.WellOwnership(site);
             if (ownership == RepairMethodId.Contracted)
