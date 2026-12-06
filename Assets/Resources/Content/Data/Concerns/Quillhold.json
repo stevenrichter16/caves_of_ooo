@@ -7,7 +7,7 @@
       "Faction": "Palimpsest",
       "Tier": 1,
       "Title": "The Dark Copy-Desks",
-      "Pitch": "The record of the copy-room has it that we work until the lamps go out. The lamps went out in spring. We copy by the windows now and lose the evenings. Three measures of oil will light the desks again. We can enter bottled and settled oil on the same tally. You keep your flask. Failing oil, sit with the conservators' condition report on the First Account and collate it. The last hand stopped mid-line.",
+      "Pitch": "The record of the copy-room has it that we work until the lamps go out. The lamps went out in spring. We copy by the windows now and lose the evenings. Three measures of oil will light the desks again. Bottles and settled oil go on one tally. You keep your flask. Or take up the conservators' condition report on the First Account. It describes two erasures on the same quire. Read it and bring one of us your collation for the register.",
       "Thanks": "Entered. The work is paid in ink here, as it always has been. Here is yours.",
       "Approaches": [
         {
@@ -31,8 +31,8 @@
         {
           "Id": "collate",
           "Kind": "Read",
-          "Label": "Read the condition report on the First Account and carry the collation back.",
-          "Objective": "Read the condition report on the First Account at Quillhold",
+          "Label": "Read the condition report and file your collation with a Quillhold scribe.",
+          "Objective": "Read the First Account condition report and enter your collation with a Quillhold scribe",
           "Read": {
             "Document": "codex-13",
             "Place": "Quillhold"
@@ -41,6 +41,16 @@
             {
               "Key": "SetPlaceCondition",
               "Value": "Quillhold:Quillhold.ReportCollated"
+            }
+          ],
+          "Triggers": [
+            {
+              "Key": "IfFact",
+              "Value": "quillhold.collation.entry:>=:1"
+            },
+            {
+              "Key": "IfFact",
+              "Value": "quillhold.collation.entry:<=:3"
             }
           ]
         }

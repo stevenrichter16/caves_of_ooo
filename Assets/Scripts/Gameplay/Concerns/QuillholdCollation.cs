@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using CavesOfOoo.Core;
+using CavesOfOoo.Data;
+using CavesOfOoo.Storylets;
+
+namespace CavesOfOoo.Concerns
+{
+    internal static class QuillholdCollation
+    {
+        internal const string ConcernId = "quillhold.lamps";
+        internal const string EntryFact = "quillhold.collation.entry";
+        internal const string Condition = "Quillhold.ReportCollated";
+        internal const int Blade = 1, Recommendation = 2, Unannotated = 3;
+        internal const string FileAction = "FileQuillholdCollation";
+        private const string ScribeDialogue = "Scribe_1";
+        private static readonly string QuestId = ConcernRegistry.QuestIdFor(ConcernId);
+        private static readonly ConditionalWeakTable<NodeData, FilingOffer> Offers = new();
+
+        private sealed class FilingOffer
+        {
+            private readonly Entity scribe, reader;
+            private readonly Cell scribeCell, readerCell;
+            private readonly OverworldZoneManager world;
+            internal readonly NarrativeStatePart Narrative = NarrativeStatePart.Current;
+            internal readonly StoryletPart Storylets = StoryletPart.Current;
+            private readonly QuestState quest;
+            internal readonly Dictionary<string, int> Entries = new();
+
+            internal FilingOffer(Entity scribe, Entity reader)
+            {
+                this.scribe = scribe;
+                this.reader = reader;
+                var city = scribe.SpatialZone;
+                world = WorldLocationContext.For(city);
+                scribeCell = city.GetEntityCell(scribe);
+                readerCell = city.GetEntityCell(reader);
+                quest = Storylets.GetQuestState(QuestId);
+            }
+
+            internal bool Current(Entity speaker, Entity listener) => speaker == scribe && listener == reader
+                && NarrativeStatePart.Current == Narrative && StoryletPart.Current == Storylets && Storylets.GetQuestState(QuestId) == quest
+                && AtRegister(scribe, reader) && WorldLocationContext.For(scribe.SpatialZone) == world
+                && scribe.SpatialZone.GetEntityCell(scribe) == scribeCell && scribe.SpatialZone.GetEntityCell(reader) == readerCell;
+        }
+
+        internal static bool OilSuperseded(ConcernData concern, ConcernApproachData approach) =>
+            concern.Id == ConcernId && approach.Id == "oil" && NarrativeStatePart.Current?.GetFact(EntryFact) > 0;
+
+        private static bool AtRegister(Entity scribe, Entity reader)
+        {
+            var city = scribe?.SpatialZone;
+            var world = WorldLocationContext.For(city);
+            if (city?.ZoneID != QuillholdCompositionPlan.ZoneID || world?.ActiveZone != city
+                || !world.CachedZones.TryGetValue(city.ZoneID, out var cached) || cached != city
+                || world.SettlementManager != SettlementManager.Current || world.WorldMap.GetBiome(14, 9) != BiomeType.Spread
+                || !AreaCompositionScope.IsQuillholdSite(world.WorldMap.GetPOI(14, 9))
+                || reader == null || reader != StoryletPart.LocalPlayer || !reader.HasTag("Player")
+                || scribe == reader || scribe.BlueprintName != "Scribe" || !scribe.HasTag("Creature")
+                || scribe.GetPart<ConversationPart>() is not { } part || part.ParentEntity != scribe
+                || ConversationManager.CurrentConversation?.ID != part.ConversationID || ConversationManager.Speaker != scribe || ConversationManager.Listener != reader
+                || !WorldResourceActions.Nearby(reader, scribe, city) || !WorldResourceActions.ActorCurrent(scribe, city)
+                || reader.GetStatValue("Hitpoints") <= 0 || scribe.GetStatValue("Hitpoints") <= 0
+                || reader.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true || scribe.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
+                || FactionManager.IsHostile(scribe, reader) || FactionManager.IsHostile(reader, scribe)) return false;
+            string home = scribe.GetProperty("SettlementId");
+            if (!string.IsNullOrEmpty(home) && home != city.ZoneID) return false;
+            var closure = StoryletPart.Current?.GetClosure(QuestId);
+            bool originalGiver = closure?.GiverId == scribe.ID && closure.Where == city.ZoneID;
+            if (scribe.GetPart<HouseDramaPart>() is not { } house)
+                return part.ConversationID == ScribeDialogue && (home == city.ZoneID || originalGiver);
+            if (house.ParentEntity != scribe || house.IsTravelling || house.NpcRole != "SilencedHelper"
+                || part.ConversationID != "Drama_" + house.DramaID + "_" + house.NpcRole
+                || HouseDramaLoader.Get(house.DramaID)?.GetNpc(house.NpcId) is not { Alive: true, Role: "SilencedHelper" }) return false;
+            // Older household members had no home stamp. The original local giver survives in the closure ledger.
+            return house.HomeZone == city.ZoneID || string.IsNullOrEmpty(house.HomeZone) && originalGiver;
+        }
+
+        internal static bool CanFile(Entity scribe, Entity reader) => AtRegister(scribe, reader) && WorkOpen(scribe);
+
+        private static bool WorkOpen(Entity scribe)
+        {
+            var city = scribe.SpatialZone;
+            var world = WorldLocationContext.For(city);
+            var story = StoryletPart.Current;
+            var ledger = NarrativeStatePart.Current;
+            var quest = story?.GetQuestState(QuestId);
+            return quest != null && quest.CurrentStageIndex == 0 && quest.FinishedObjectives.Count == 0 && story.IsQuestActive(QuestId)
+                && ledger != null && ledger.GetFact(ReadableDocumentPart.ReadFact("codex-13")) > 0 && ledger.GetFact(EntryFact) == 0
+                && ledger.GetFact(ConcernRegistry.DoneFact(ConcernId, "oil")) == 0 && ledger.GetFact(ConcernRegistry.ApproachFact(ConcernId)) == 0
+                && ledger.GetFact(ConcernRegistry.ReportedFact(ConcernId)) == 0 && !world.SettlementManager.HasExistingCondition(city.ZoneID, Condition)
+                && !world.SettlementManager.HasExistingCondition(city.ZoneID, QuillholdDeskLighting.Condition);
+        }
+
+        internal static NodeData Offer(Entity scribe, Entity reader)
+        {
+            if (ConversationManager.CurrentNode?.ID != ConcernConversation.NodePrefix + "status|" + ConcernId || !CanFile(scribe, reader)) return null;
+            var offer = new FilingOffer(scribe, reader);
+            var node = new NodeData { ID = ConcernConversation.NodePrefix + "collation|" + ConcernId,
+                Text = "\"The conservator signed the report in 1079. Here in the register there’s room beside the title. Shall I put anything in the margin?\"" };
+            Offers.Add(node, offer);
+            AddEntry(Blade, "At the greater scraping the blade cut into clean vellum. Enter that.");
+            AddEntry(Recommendation, "Enter the conservator’s recommendation. Leave the recoverable line undisturbed.");
+            AddEntry(Unannotated, "File the collation without a marginal note.");
+            node.Choices.Add(new ChoiceData { Text = "[Hold off. I haven’t decided.]", Target = "", Actions = new List<ConversationParam> {
+                new ConversationParam { Key = ConcernConversation.OpenAction, Value = "status|" + ConcernId } } });
+            return node;
+
+            void AddEntry(int entry, string line)
+            {
+                string token = Guid.NewGuid().ToString("N");
+                offer.Entries.Add(token, entry);
+                node.Choices.Add(new ChoiceData { Text = "[" + line + "]", Target = "", Actions = new List<ConversationParam> {
+                    new ConversationParam { Key = FileAction, Value = token } } });
+            }
+        }
+
+        internal static string File(Entity scribe, Entity reader, string token)
+        {
+            var node = ConversationManager.CurrentNode;
+            if (node == null || token == null || !Offers.TryGetValue(node, out var offer) || !offer.Entries.TryGetValue(token, out int entry)
+                || !offer.Current(scribe, reader) || !WorkOpen(scribe)) return "collation_changed";
+            var objective = StoryletRegistry.FindQuest(QuestId)?.Stages[0].Objectives.Find(obj => obj.ID == "collate");
+            if (objective == null) return "collation_changed";
+            offer.Narrative.SetFact(EntryFact, entry);
+            if (!ConversationPredicates.CheckAll(objective.Triggers, scribe, reader) || !offer.Storylets.FinishObjective(QuestId, objective.ID, reader))
+            {
+                offer.Narrative.SetFact(EntryFact, 0);
+                return "collation_changed";
+            }
+            Offers.Remove(node);
+            ConversationManager.CurrentNode = ConcernConversation.BuildNode("report|" + ConcernId, scribe, reader);
+            return null;
+        }
+
+        internal static void BindReport(NodeData node)
+        {
+            var scribe = ConversationManager.Speaker;
+            var reader = ConversationManager.Listener;
+            if (AtRegister(scribe, reader)) Offers.Add(node, new FilingOffer(scribe, reader));
+        }
+
+        internal static bool CanClaim(ConcernData concern, Entity scribe, Entity reader) => Receipt(concern) == null
+            || ConversationManager.CurrentNode is { } node && node.ID == ConcernConversation.NodePrefix + "report|" + ConcernId
+            && Offers.TryGetValue(node, out var receipt) && receipt.Current(scribe, reader);
+
+        internal static string Receipt(ConcernData concern)
+        {
+            if (concern.Id != ConcernId || NarrativeStatePart.Current?.GetFact(ConcernRegistry.ApproachFact(ConcernId)) != 2) return null;
+            string note = NarrativeStatePart.Current.GetFact(EntryFact) switch
+            {
+                Blade => "Entered. At the greater scraping the blade cut into clean vellum.",
+                Recommendation => "Entered. The recoverable line is to be left undisturbed.",
+                Unannotated => "Entered. I’ve left the margin clear.",
+                _ => null
+            };
+            return note == null ? null : note + " You can read the entry at either copy desk in the hall. Here’s your ink.";
+        }
+    }
+}

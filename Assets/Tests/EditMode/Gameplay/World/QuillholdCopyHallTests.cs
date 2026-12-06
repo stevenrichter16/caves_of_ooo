@@ -3,6 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Concerns;
 using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
@@ -132,6 +133,46 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(zone.AmbientLevel, light.GetBrightness(13, 19), 0.0001f);
             Assert.AreEqual(zone.AmbientLevel, light.GetBrightness(24, 21), 0.0001f);
             Assert.Contains("The desk lamp is out.", DeskState(zone, DeskAt(zone, 13), true));
+        }
+
+        [TestCase(QuillholdCollation.Blade, "cut into clean vellum twice")]
+        [TestCase(QuillholdCollation.Recommendation, "Leave the erased line undisturbed")]
+        [TestCase(0, "lists a collation")]
+        [TestCase(3, "lists a collation")]
+        public void WorkingRegisterReflectsOnlyFiledEvidenceAtTheObservedDesk(int entry, string expected)
+        {
+            var previous = NarrativeStatePart.Current;
+            try
+            {
+                var factory = QuillholdCompositionTests.Factory();
+                var world = new OverworldZoneManager(factory, CopyHallSeed);
+                world.SetActiveZone(Id);
+                var zone = world.ActiveZone;
+                var desk = DeskAt(zone, 13);
+                var cell = zone.GetEntityCell(desk);
+                cell.IsVisible = cell.Explored = true;
+                NarrativeStatePart.Current = new NarrativeStatePart();
+                NarrativeStatePart.Current.SetFact(QuillholdCollation.EntryFact, entry);
+                Assert.False(DeskState(zone, desk, false).Any(s => s.Contains("register")));
+                world.SettlementManager.SetCondition(Id, QuillholdCollation.Condition, true);
+                foreach (bool full in new[] { false, true })
+                {
+                    var lines = DeskState(zone, desk, full);
+                    Assert.Contains("The desk lamp is out.", lines);
+                    Assert.That(lines.Single(s => s.Contains("register")), Does.Contain(expected));
+                }
+                cell.IsVisible = false;
+                Assert.False(DeskState(zone, desk, true).Any(s => s.Contains("register")));
+
+                var other = OverworldZoneManager.CreateDetached(factory, CopyHallSeed);
+                var otherZone = other.GetZone(Id);
+                var otherDesk = DeskAt(otherZone, 13);
+                var otherCell = otherZone.GetEntityCell(otherDesk);
+                otherCell.IsVisible = otherCell.Explored = true;
+                other.SettlementManager.SetCondition(Id, QuillholdCollation.Condition, true);
+                Assert.False(DeskState(otherZone, otherDesk, false).Any(s => s.Contains("register")));
+            }
+            finally { NarrativeStatePart.Current = previous; }
         }
 
         [TestCase("destroyed")] [TestCase("moved")] [TestCase("duplicate")]

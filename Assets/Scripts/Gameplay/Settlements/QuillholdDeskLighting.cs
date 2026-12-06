@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CavesOfOoo.Concerns;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
@@ -68,14 +69,28 @@ namespace CavesOfOoo.Core
             return (DeskAt(zone, left) != null ? left : null, DeskAt(zone, right) != null ? right : null);
         }
 
-        internal static string Describe(Entity owner, Zone zone)
+        internal static void DescribeDesk(Entity owner, Zone zone, List<string> lines)
         {
-            if (owner?.BlueprintName != DeskBlueprint) return null;
+            if (owner?.BlueprintName != DeskBlueprint) return;
             var manager = Manager(zone);
-            if (manager == null || zone.GetEntityCell(owner) is not Cell cell) return null;
+            if (manager == null || zone.GetEntityCell(owner) is not Cell cell) return;
             var positions = Sites.GetValue(manager, world => new DeskSites(world)).Positions;
-            if (!positions.Contains((cell.X, cell.Y)) || DeskAt(zone, cell) != owner) return null;
-            return Supplied(manager) ? "The desk lamp is lit." : "The desk lamp is out.";
+            if (!positions.Contains((cell.X, cell.Y)) || DeskAt(zone, cell) != owner) return;
+
+            string lamp = Supplied(manager) ? "The desk lamp is lit." : "The desk lamp is out.";
+            if (!lines.Contains(lamp)) lines.Add(lamp);
+            if (manager.ActiveZone != zone || manager.SettlementManager != SettlementManager.Current
+                || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
+                || !manager.SettlementManager.HasExistingCondition(zone.ZoneID, QuillholdCollation.Condition)) return;
+
+            // An older ledger may record that the work was done without retaining a reader's words.
+            string entry = NarrativeStatePart.Current?.GetFact(QuillholdCollation.EntryFact) switch
+            {
+                QuillholdCollation.Blade => "In the copyists' register, beside the First Account: The blade cut into clean vellum twice. The burnishing was left unfinished.",
+                QuillholdCollation.Recommendation => "In the copyists' register, beside the First Account: Leave the erased line undisturbed. Replace nothing.",
+                _ => "The copyists' register lists a collation of the condition report on the First Account."
+            };
+            if (!lines.Contains(entry)) lines.Add(entry);
         }
 
         internal static bool IsWorkFloor(Zone zone, int x, int y)

@@ -137,7 +137,8 @@ namespace CavesOfOoo.Concerns
         }
 
         static bool IsDone(ConcernData c, ConcernApproachData a)
-            => (NarrativeStatePart.Current?.GetFact(ConcernRegistry.DoneFact(c.Id, a.Id)) ?? 0) > 0;
+            => (NarrativeStatePart.Current?.GetFact(ConcernRegistry.DoneFact(c.Id, a.Id)) ?? 0) > 0
+                || QuillholdCollation.OilSuperseded(c, a);
 
         static ChoiceData Open(string text, string key) => new ChoiceData
         { Text = text, Target = "", Actions = new List<ConversationParam> { new ConversationParam { Key = OpenAction, Value = key } } };
@@ -164,6 +165,7 @@ namespace CavesOfOoo.Concerns
                 case "pitch": return PitchNode(c, speaker, listener);
                 case "status": return StateOf(c, speaker, listener) == State.Reportable ? ReportNode(c) : StatusNode(c, speaker, listener);
                 case "report": return ReportNode(c);
+                case "collation": return c.Id == QuillholdCollation.ConcernId ? QuillholdCollation.Offer(speaker, listener) : null;
                 case "carriage-offer":
                 case "carriage-worker":
                     return c.Id == SaltCarrierAgreement.ConcernId
@@ -243,6 +245,8 @@ namespace CavesOfOoo.Concerns
                 }
             }
             var n = Node("status|" + c.Id, text.ToString());
+            if (c.Id == QuillholdCollation.ConcernId && QuillholdCollation.CanFile(speaker, listener))
+                n.Choices.Add(Open("[I’ve read the report. I’d like to file my collation.]", "collation|" + c.Id));
             if (c.Id == SaltCarrierAgreement.ConcernId)
                 SaltCarrierAgreement.AppendHostChoice(n, speaker, listener);
             foreach (var a in c.Approaches)
@@ -287,8 +291,10 @@ namespace CavesOfOoo.Concerns
 
         static NodeData ReportNode(ConcernData c)
         {
-            string thanks = SaltCarrierAgreement.ReportingCarriage(c) ? SaltCarrierAgreement.HostThanks : c.Thanks;
+            string collation = QuillholdCollation.Receipt(c);
+            string thanks = SaltCarrierAgreement.ReportingCarriage(c) ? SaltCarrierAgreement.HostThanks : collation ?? c.Thanks;
             var n = Node("report|" + c.Id, "\"" + thanks + "\"");
+            if (collation != null) QuillholdCollation.BindReport(n);
             n.Choices.Add(new ChoiceData { Text = "[Glad to help.]", Target = "Start",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = ReportAction, Value = c.Id } } });
             return n;
@@ -361,6 +367,7 @@ namespace CavesOfOoo.Concerns
             var c = ConcernRegistry.Get(id); var sp = StoryletPart.Current;
             if (c == null || sp == null) return "unknown_concern";
             if (StateOf(c, speaker, listener) != State.Reportable) return "not_reportable";
+            if (!QuillholdCollation.CanClaim(c, speaker, listener)) return "collation_receipt_changed";
             if (SaltCarrierAgreement.ReportingCarriage(c) && !SaltCarrierAgreement.AtHost(speaker, listener))
                 return "return_to_the_first_tent";
             // Complete first and pay only on success: a reward must never be paid for a
@@ -454,6 +461,7 @@ namespace CavesOfOoo.Concerns
 
         static bool CanHandSupplyInPerson(ConcernData concern, ConcernApproachData approach, Entity speaker, Entity listener)
             => approach.Kind == "Supply" && approach.HasSupply && approach.Supply.Count > 0
+                && !QuillholdCollation.OilSuperseded(concern, approach)
                 && speaker != null && listener?.HasTag("Player") == true && speaker != listener
                 && listener.GetPart<InventoryPart>()?.ParentEntity == listener
                 && OwnedBy(concern, speaker, PlaceOf(speaker)) && WorldResourceActions.Nearby(listener, speaker, speaker.SpatialZone)
