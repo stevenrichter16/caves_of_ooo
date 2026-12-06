@@ -92,8 +92,8 @@ namespace CavesOfOoo.Concerns
             // A copyist can describe that public starting place even after a reader carries it away.
             var (x, y) = VillageBuilder.GetVillageSquareCenter();
             bool well = city.GetCell(x, y).Objects.Exists(owner => owner.BlueprintName == "Well" && owner.HasPart<WellPart>());
-            string place = well ? "the crossroads by the town well" : "the middle of town";
-            return "For the report, I'd start at " + place + ". Look on the ground for a loose sheet. Anyone can carry it away.";
+            string place = well ? "at the crossroads by the town well" : "in the middle of town";
+            return "For the report, I'd start " + place + ". Look on the ground for a loose sheet. You can read it where you find it. Sometimes a reader carries it away.";
         }
 
         private static bool WorkOpen(Entity scribe)
