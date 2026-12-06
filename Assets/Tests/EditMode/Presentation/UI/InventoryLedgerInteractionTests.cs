@@ -387,6 +387,8 @@ namespace CavesOfOoo.Tests
                 var modal = (Rect)Get(r.UI, "_ledgerModalBounds");
                 Assert.That(modal.center, Is.EqualTo(new Vector2(640, 400)));
                 string text = r.UI.SelectedDecisionDetails();
+                StringAssert.Contains(hands[0].GetDisplayName() + " - First swing", text);
+                StringAssert.Contains(hands[1].GetDisplayName() + " - Supporting grip", text);
                 StringAssert.Contains(hands[0].GetDisplayName() + ": left blade", text);
                 StringAssert.Contains(hands[1].GetDisplayName() + ": right shield", text);
                 Assert.That(ActionIndex(r, "equip_manual"), Is.GreaterThanOrEqualTo(0));
@@ -431,9 +433,11 @@ namespace CavesOfOoo.Tests
                 Assert.True(HasPaintedDisplacement(r, new InventorySystem.Displacement { BodyPart = hands[1], Item = second }));
                 Assert.AreSame(first, hands[0]._Equipped);
                 Assert.AreSame(second, hands[1]._Equipped);
+                StringAssert.Contains(hands[1].GetDisplayName() + " - Extra swing (15% now) after first hand blade", r.UI.SelectedDecisionDetails());
                 var changed = r.Carry("Buckler", "new right-hand shield");
                 Assert.True(r.Pack.UnequipFromBodyPart(hands[1]));
                 Assert.True(r.Pack.EquipToBodyPart(changed, hands[1]));
+                Assert.IsNull(r.UI.SelectedDecisionDetails(), "A changed replacement cannot publish the old hand preview.");
                 r.ActivatePainted(r.FindHit("DisplaceYes", 0));
                 Assert.AreSame(changed, hands[1]._Equipped);
                 Assert.True(HasPaintedDisplacement(r, new InventorySystem.Displacement { BodyPart = hands[1], Item = changed }));

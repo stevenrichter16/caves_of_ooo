@@ -381,19 +381,20 @@ namespace CavesOfOoo.Rendering
             };
         }
 
+        private static bool MatchesPlacement(EquipPlan shown, EquipPlan current) => current.IsValid && shown.IsValid
+            && current.ClaimedParts.SequenceEqual(shown.ClaimedParts)
+            && current.Displacements.SequenceEqual(shown.Displacements);
+
         private bool TryCommitEquipmentPlacement(EquipPlan shown)
         {
-            bool Matches(EquipPlan plan) => plan.IsValid && shown.IsValid
-                && plan.ClaimedParts.SequenceEqual(shown.ClaimedParts)
-                && plan.Displacements.SequenceEqual(shown.Displacements);
             var current = EquipmentPlanner.Build(PlayerEntity, shown.Item, shown.TargetBodyPart);
-            if (!Matches(current))
+            if (!MatchesPlacement(shown, current))
             {
                 SetActionFailure(current.IsValid ? "Equipment changed. Review the new placement." : current.FailureReason);
                 return false;
             }
             return TryEquipWithPlacement(shown.Item, shown.TargetBodyPart,
-                prepared => Matches(EquipmentPlanner.Build(PlayerEntity, prepared, shown.TargetBodyPart)));
+                prepared => MatchesPlacement(shown, EquipmentPlanner.Build(PlayerEntity, prepared, shown.TargetBodyPart)));
         }
 
         private void FinishEquipmentPlacement()

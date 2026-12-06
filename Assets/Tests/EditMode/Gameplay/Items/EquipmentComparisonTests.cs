@@ -131,6 +131,39 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void OwnedWeaponReadersDistinguishCurrentAndProspectiveHandRoles()
+        {
+            var dagger = Carry("Dagger");
+            Assert.IsTrue(InventorySystem.Equip(actor, dagger));
+            var hands = body.GetPartsByType("Hand");
+            var sword = Carry("LongSword");
+            string projected = Text(sword);
+            StringAssert.Contains(hands[1].GetDisplayName() + " - Extra swing (15% now) after " + dagger.GetDisplayName(), projected);
+            StringAssert.Contains(hands[0].GetDisplayName() + " - First swing", projected);
+            Assert.IsTrue(InventorySystem.Equip(actor, sword));
+            string actual = hands[1].GetDisplayName() + " - Extra swing (15%) after " + dagger.GetDisplayName();
+            StringAssert.Contains(actual, Text(sword));
+            Assert.AreEqual(actual, ExamineDocumentBuilder.BuildInventory(sword, actor).Sections.Single(s => s.Heading == "Ordinary melee").Text);
+            Assert.IsNull(ExamineDocumentBuilder.BuildInventory(sword, factory.CreateEntity("Player")));
+            StringAssert.DoesNotContain("Extra swing", sword.GetPart<ExaminablePart>().BuildExamineLine());
+        }
+
+        [Test]
+        public void WornTwoHandWeaponNamesTheActualAnchorAndSupportOncePerReader()
+        {
+            var hammer = Carry("Warhammer");
+            var hands = body.GetPartsByType("Hand");
+            Assert.IsTrue(InventorySystem.Equip(actor, hammer, hands[1]));
+            string text = Text(hammer);
+            var document = ExamineDocumentBuilder.BuildInventory(hammer, actor);
+            foreach (string line in new[] { hands[1].GetDisplayName() + " - First swing", hands[0].GetDisplayName() + " - Supporting grip" })
+            {
+                Assert.AreEqual(1, text.Split('\n').Count(entry => entry == line));
+                Assert.AreEqual(1, document.ToPlainText().Split('\n').Count(entry => entry == line));
+            }
+        }
+
+        [Test]
         public void IncompatibleCandidateKeepsItsFactsAndPlannerReason()
         {
             var item = Carry("LeatherCap"); item.GetPart<EquippablePart>().UsesSlots = "ImpossibleSlot";

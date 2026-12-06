@@ -1640,6 +1640,8 @@ namespace CavesOfOoo.Rendering
                         return;
                     }
                     if (ordinaryExamine) itemText = itemDocument.ToPlainText();
+                    else if (itemDocument.Sections.FirstOrDefault(section => section.Heading == EquipmentMeleeReadout.Heading) is { } melee)
+                        itemText += "\n\n" + melee.Heading + "\n" + melee.Text;
                     MessageLog.AddPresentedAnnouncement(itemText, itemDocument);
                     Diag.Record("event", "ItemExamined", actor: PlayerEntity, target: item,
                         payload: new { blueprint = item.BlueprintName });

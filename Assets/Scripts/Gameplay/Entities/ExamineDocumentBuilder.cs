@@ -191,6 +191,8 @@ namespace CavesOfOoo.Core
             Add(sections,"Directions",owner.GetPart<RegionalSignpostPart>()?.GetDirectionsText());
             Add(sections,"Local observations",SpreadExplorationReadout.Describe(owner));
 
+            if (!inWorld && EquipmentComparisonService.EquippedMeleeDetails(viewer, owner) is string role)
+                sections.Insert(repair == null ? 0 : 1, new AnnouncementSection(EquipmentMeleeReadout.Heading, role));
             return Complete(owner,zone,cell,viewer,sections,facts,riverWater);
         }
 

@@ -44,16 +44,17 @@ namespace CavesOfOoo.Core
                 reason = "That equipment is no longer available in your inventory.";
                 return false;
             }
-            if (!CurrentEquipment(actor, inventory, body, parts))
+            if (!CurrentEquipment(actor, inventory, body, parts, candidate.HasPart<MeleeWeaponPart>()))
             {
                 reason = "Current equipment ownership is inconsistent; comparison is unavailable.";
                 return false;
             }
 
+            int swingChanceBefore = CombatSystem.GetOffHandAttackChancePercent(actor);
             var equipmentBefore = inventory.EquippedItems.ToArray();
             var slotsBefore = parts.Select(p => new { Part = p, Item = p._Equipped,
                 Natural = p._DefaultBehavior, First = p.FirstSlotForEquipped,
-                FirstNatural = p.FirstSlotForDefaultBehavior, p.Abstract, p.TargetWeight }).ToArray();
+                FirstNatural = p.FirstSlotForDefaultBehavior, p.Primary, p.DefaultPrimary, p.Abstract, p.TargetWeight }).ToArray();
             int quantityBefore = candidate.GetPart<StackerPart>()?.StackCount ?? 1;
             var lines = new List<string> { "Equipment comparison", "", "Candidate: " + candidate.GetDisplayName() };
             var captured = new List<AnnouncementSection>();
@@ -71,6 +72,8 @@ namespace CavesOfOoo.Core
                 var equippedParts = parts.Where(p => p._Equipped == candidate).ToList();
                 lines.Add("Currently equipped: " + (equippedParts.Count > 0 ? PartNames(equippedParts)
                     : string.Join(", ", inventory.EquippedItems.Where(p => p.Value == candidate).Select(p => p.Key))) + ".");
+                if (candidate.HasPart<MeleeWeaponPart>() && EquipmentMeleeReadout.EquippedDetails(actor, candidate, parts) is string role)
+                    lines.Add(role);
                 AddWornArmorCoverage(candidate, equippedParts, lines);
             }
             else if (!factsOnly)
@@ -116,14 +119,15 @@ namespace CavesOfOoo.Core
                 || CombatSystem.IsDeathHandled(actor)
                 || (actor.GetStat("Hitpoints") != null && actor.GetStatValue("Hitpoints") <= 0)
                 || !Owned(actor, inventory, currentParts, candidate)
-                || !CurrentEquipment(actor, inventory, body, currentParts)
+                || !CurrentEquipment(actor, inventory, body, currentParts, candidate.HasPart<MeleeWeaponPart>())
                 || readParts.Any(read => !read.Value.SequenceEqual(read.Key.Parts)
                     || read.Value.Any(part => part == null || part.ParentEntity != read.Key))
                 || (candidate.GetPart<StackerPart>()?.StackCount ?? 1) != quantityBefore
+                || swingChanceBefore != CombatSystem.GetOffHandAttackChancePercent(actor)
                 || !equipmentBefore.SequenceEqual(inventory.EquippedItems)
                 || !slotsBefore.SequenceEqual(currentParts.Select(p => new { Part = p, Item = p._Equipped,
                     Natural = p._DefaultBehavior, First = p.FirstSlotForEquipped,
-                    FirstNatural = p.FirstSlotForDefaultBehavior, p.Abstract, p.TargetWeight })))
+                    FirstNatural = p.FirstSlotForDefaultBehavior, p.Primary, p.DefaultPrimary, p.Abstract, p.TargetWeight })))
             {
                 reason = "Equipment changed while reading. Inspect it again.";
                 return false;
@@ -135,6 +139,29 @@ namespace CavesOfOoo.Core
             sections = captured.AsReadOnly();
             reason = null;
             return true;
+        }
+
+        // Inventory Examine also exposes current hand roles. Its general item
+        // identity check cannot authorize facts about the actor's other weapon.
+        internal static string EquippedMeleeDetails(Entity actor, Entity item)
+            => item?.GetPart<PhysicsPart>()?.Equipped == actor && CanReadMeleeHands(actor, item, out var parts)
+                ? EquipmentMeleeReadout.EquippedDetails(actor, item, parts) : null;
+
+        internal static string PlacementMeleeDetails(EquipPlan plan)
+            => plan?.IsValid == true && CanReadMeleeHands(plan.Actor, plan.Item, out _)
+                ? EquipmentMeleeReadout.PlacementDetails(plan) : null;
+
+        private static bool CanReadMeleeHands(Entity actor, Entity item, out List<BodyPart> parts)
+        {
+            parts = null;
+            if (actor == null || item?.GetPart<MeleeWeaponPart>() == null || CombatSystem.IsDeathHandled(actor)
+                || (actor.GetStat("Hitpoints") != null && actor.GetStatValue("Hitpoints") <= 0)) return false;
+            var body = actor.GetPart<Body>();
+            var inventory = actor.GetPart<InventoryPart>();
+            if (body?.ParentEntity != actor || inventory?.ParentEntity != actor
+                || inventory.Objects == null || inventory.EquippedItems == null) return false;
+            parts = body.GetParts();
+            return Owned(actor, inventory, parts, item) && CurrentEquipment(actor, inventory, body, parts, checkCoveredNaturals: true);
         }
 
         private static bool ValidParts(Entity item)
@@ -159,7 +186,7 @@ namespace CavesOfOoo.Core
             return actor.GetPart<Body>() == null || onBody;
         }
 
-        private static bool CurrentEquipment(Entity actor, InventoryPart inventory, Body body, List<BodyPart> parts)
+        private static bool CurrentEquipment(Entity actor, InventoryPart inventory, Body body, List<BodyPart> parts, bool checkCoveredNaturals)
         {
             foreach (var part in parts)
             {
@@ -170,7 +197,7 @@ namespace CavesOfOoo.Core
                         || !inventory.EquippedItems.TryGetValue(part.ID.ToString(), out var cached)
                         || cached != part._Equipped) return false;
                 }
-                var natural = ActiveNaturalAttack(part);
+                var natural = ActiveNaturalAttack(part, checkCoveredNaturals);
                 if (natural != null && (!ValidParts(natural)
                     || natural.SpatialZone != null || inventory.Contains(natural)
                     || natural.GetPart<PhysicsPart>()?.InInventory != null
@@ -187,11 +214,11 @@ namespace CavesOfOoo.Core
 
         // Mirrors only the current natural-hand admission in GatherMeleeWeapons.
         // A supporting hand of a two-slot item cannot supply a natural attack.
-        private static Entity ActiveNaturalAttack(BodyPart part)
+        private static Entity ActiveNaturalAttack(BodyPart part, bool includeCovered = false)
         {
             if (part.Type != "Hand" || !part.FirstSlotForDefaultBehavior
                 || part._DefaultBehavior?.GetPart<MeleeWeaponPart>() == null) return null;
-            if (part._Equipped != null && (!part.FirstSlotForEquipped
+            if (!includeCovered && part._Equipped != null && (!part.FirstSlotForEquipped
                 || part._Equipped.GetPart<MeleeWeaponPart>() != null)) return null;
             return part._DefaultBehavior;
         }
@@ -203,6 +230,7 @@ namespace CavesOfOoo.Core
             string key = string.Join(",", plan.ClaimedParts.Select(p => p.ID.ToString()));
             if (!choices.Add(key)) return;
             lines.Add(label + ": " + PartNames(plan.ClaimedParts) + ".");
+            if (EquipmentMeleeReadout.PlacementDetails(plan) is string role) lines.Add(role);
             foreach (var part in plan.ClaimedParts)
             {
                 string current = part._Equipped == null ? "empty" : part._Equipped.GetDisplayName();

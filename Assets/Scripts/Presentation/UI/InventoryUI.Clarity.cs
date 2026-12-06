@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Planning;
 using UnityEngine;
 
 namespace CavesOfOoo.Rendering
@@ -71,7 +72,9 @@ namespace CavesOfOoo.Rendering
                     || pending.Displacements == null || pending.Displacements.Count == 0) return null;
                 // This is a multi-owner preview, not the candidate item's portrait.
                 // Revalidate the exact captured consequences without executing equip.
-                var current = InventorySystem.PreviewDisplacements(PlayerEntity, candidate, pending.TargetPart);
+                var plan = EquipmentPlanner.Build(PlayerEntity, candidate, pending.TargetPart);
+                if (!plan.IsValid || pending.EquipmentPlacement != null && !MatchesPlacement(pending.EquipmentPlacement, plan)) return null;
+                var current = plan.Displacements;
                 if (current.Count != pending.Displacements.Count) return null;
                 foreach (var displacement in current)
                 {
@@ -83,7 +86,8 @@ namespace CavesOfOoo.Rendering
                         || !pending.Displacements.Any(saved => ReferenceEquals(saved.Item, item)
                             && ReferenceEquals(saved.BodyPart, part))) return null;
                 }
-                return "Equip " + candidate.GetDisplayName() + "?\n\nWill unequip:\n"
+                string role = EquipmentComparisonService.PlacementMeleeDetails(plan);
+                return "Equip " + candidate.GetDisplayName() + "?" + (role == null ? "" : "\n\n" + role) + "\n\nWill unequip:\n"
                     + string.Join("\n", current.Select(displacement => displacement.BodyPart.GetDisplayName()
                         + ": " + displacement.Item.GetDisplayName()))
                     + "\n\nChoose Replace to confirm, or Keep current to cancel.";
@@ -109,11 +113,17 @@ namespace CavesOfOoo.Rendering
                 if (!InventoryDecisionDetails.Owned(PlayerEntity, item)) return null;
                 if (_itemActionPopup.AutomaticPlacement is { IsValid: true } placement && !_itemActionPopup.InBodyPartPicker)
                 {
-                    string slots = string.Join(", ", placement.ClaimedParts.Select(part => part.GetDisplayName()));
-                    return item.GetDisplayName() + "\n\nAutomatic placement\nEquip to " + slots + "\n\n"
-                        + (placement.Displacements.Count == 0 ? "No equipment will be removed."
-                            : "Will unequip:\n" + string.Join("\n", placement.Displacements.Select(entry =>
-                                entry.BodyPart.GetDisplayName() + ": " + entry.Item.GetDisplayName())));
+                    var current = EquipmentPlanner.Build(PlayerEntity, item);
+                    if (placement.Actor != PlayerEntity || placement.Item != item || !MatchesPlacement(placement, current)) return null;
+                    return FullPlacementText(current, "Automatic placement");
+                }
+                if (_itemActionPopup.InBodyPartPicker && item.HasPart<MeleeWeaponPart>())
+                {
+                    int index = _itemActionPopup.BodyPartCursor;
+                    var parts = _itemActionPopup.BodyParts;
+                    if (parts == null || index < 0 || index >= parts.Count) return null;
+                    var manual = EquipmentPlanner.Build(PlayerEntity, item, parts[index]);
+                    return manual.IsValid ? FullPlacementText(manual, "Selected placement") : null;
                 }
                 if (_itemActionPopup.CursorIndex >= 0 && _itemActionPopup.CursorIndex < _itemActionPopup.Actions.Count)
                 {
@@ -200,6 +210,18 @@ namespace CavesOfOoo.Rendering
             }
             return null;
         }
+        private static string FullPlacementText(EquipPlan plan, string heading)
+        {
+            string slots = string.Join(", ", plan.ClaimedParts.Select(part => part.GetDisplayName()));
+            string role = EquipmentComparisonService.PlacementMeleeDetails(plan);
+            if (role == null && plan.Item.HasPart<MeleeWeaponPart>() && plan.ClaimedParts.Any(part => part.Type == "Hand")) return null;
+            return plan.Item.GetDisplayName() + "\n\n" + heading + "\nEquip to " + slots
+                + (role == null ? "" : "\n" + role) + "\n\n"
+                + (plan.Displacements.Count == 0 ? "No equipment will be removed."
+                    : "Will unequip:\n" + string.Join("\n", plan.Displacements.Select(entry =>
+                        entry.BodyPart.GetDisplayName() + ": " + entry.Item.GetDisplayName())));
+        }
+
         private string DetailsForItemSnapshot(Entity item, out IReadOnlyList<AnnouncementSection> sections, bool equipmentOverviewOnly = false)
         {
             sections = null;
