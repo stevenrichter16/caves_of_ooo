@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 
@@ -37,6 +38,70 @@ namespace CavesOfOoo.Core
         {
             var hp = walker?.GetStat("Hitpoints");
             return hp == null ? 0 : System.Math.Max(1, hp.Max * BloodPercent / 100);
+        }
+
+        /// <summary>The terms heard when asking this tendril what it holds.</summary>
+        internal sealed class Quote : ChoiceData
+        {
+            private readonly Entity tendril, walker;
+            private readonly int cost;
+            private readonly (Entity Item, string Name, int Count)[] gifts;
+            internal readonly string Speech;
+            internal readonly bool CanGive;
+
+            internal static Quote ForChoice(Entity speaker, Entity listener, string conversation, string node, ChoiceData choice)
+                => conversation == "ChoirTendril_1" && node == "NoTrade" && choice.GetAction(Action) != null
+                    ? new Quote(speaker, listener, choice) : null;
+
+            private Quote(Entity tendril, Entity walker, ChoiceData choice)
+            {
+                this.tendril = tendril;
+                this.walker = walker;
+                Text = choice.Text;
+                Actions = choice.Actions;
+                Target = choice.Target;
+                Predicates = choice.Predicates;
+
+                if (tendril?.BlueprintName != "ChoirTendril" || !KeepsNoShop(tendril)
+                    || !SecondExplorationActions.Live(tendril) || walker?.HasTag("Player") != true
+                    || !WorldResourceActions.Nearby(walker, tendril, tendril.SpatialZone))
+                {
+                    Speech = "The tendril is out of reach.";
+                    return;
+                }
+
+                var shelf = tendril.GetPart<InventoryPart>();
+                if (shelf == null || shelf.Objects.Count == 0)
+                {
+                    Speech = "Our hands are empty. Keep your blood, walker.";
+                    return;
+                }
+
+                gifts = shelf.Objects.Select(item => (item, item.GetDisplayName(includeStackCount: false), BarterDeal.Units(item))).ToArray();
+                var names = gifts.GroupBy(gift => gift.Name).Select(group =>
+                {
+                    long units = group.Sum(gift => (long)gift.Count);
+                    return units == 1 ? group.Key : $"{group.Key} (x{units})";
+                });
+                cost = Cost(walker);
+                CanGive = cost > 0 && walker.GetStatValue("Hitpoints") > cost && walker.GetPart<InventoryPart>() != null;
+                string taste = CanGive ? $"A taste of your blood ({cost} HP) and all of this is yours."
+                    : cost > 0 ? $"A taste would cost {cost} HP. Keep your blood, walker."
+                    : "Keep your blood, walker.";
+                Speech = taste + "\nWe hold " + string.Join(", ", names) + ".";
+            }
+
+            internal bool StillOffered(Entity speaker, Entity listener, string conversation, string node)
+            {
+                if (speaker == tendril && listener == walker)
+                {
+                    var current = ForChoice(speaker, listener, conversation, node, this);
+                    if (current?.CanGive == true && current.cost == cost && gifts.SequenceEqual(current.gifts))
+                        return true;
+                }
+                MessageLog.Add("The offering has changed. Hear the tendril again.");
+                return false;
+            }
         }
 
         /// <summary>Null on success, else the refusal (and nothing changed).</summary>

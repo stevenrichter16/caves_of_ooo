@@ -17,6 +17,7 @@ namespace CavesOfOoo.Tests
     {
         static EntityFactory factory;
         EntityFactory oldTrader, oldLoadout, oldConversation; System.Random oldRng;
+        Zone oldZone;
 
         [OneTimeSetUp] public void LoadOnce()
         {
@@ -29,9 +30,12 @@ namespace CavesOfOoo.Tests
             LootTableRegistry.InitializeFromJsonSources(Resources.LoadAll<TextAsset>("Content/Data/Loot").Select(t => t.text).ToList());
             oldTrader = TraderPart.Factory; oldLoadout = LoadoutPart.Factory; oldConversation = ConversationActions.Factory; oldRng = TraderPart.Rng;
             TraderPart.Factory = factory; TraderPart.Rng = new System.Random(64); LoadoutPart.Factory = null; ConversationActions.Factory = factory;
+            oldZone = SettlementRuntime.ActiveZone;
+            ConversationLoader.Reset();
         }
         [TearDown] public void TearDown()
         {
+            ConversationManager.EndConversation(); ConversationLoader.Reset(); SettlementRuntime.ActiveZone = oldZone;
             TraderPart.Factory = oldTrader; TraderPart.Rng = oldRng; LoadoutPart.Factory = oldLoadout; ConversationActions.Factory = oldConversation;
             FactionManager.Reset(); PlayerReputation.Reset(); MessageLog.Clear(); Diag.ResetAll();
         }
@@ -43,6 +47,150 @@ namespace CavesOfOoo.Tests
             return w;
         }
         static string[] Held(Entity e) => e.GetPart<InventoryPart>().Objects.Select(o => o.BlueprintName).OrderBy(n => n).ToArray();
+
+        static (Entity tendril, Entity walker, Entity ink) AtTendril(int hp = 24)
+        {
+            var zone = new Zone("Overworld.5.4.2");
+            SettlementRuntime.ActiveZone = zone;
+            var tendril = factory.CreateEntity("ChoirTendril");
+            var walker = Walker(hp);
+            walker.GetStat("Hitpoints").Max = 40;
+            Assert.True(zone.AddEntity(tendril, 10, 10));
+            Assert.True(zone.AddEntity(walker, 11, 10));
+            var shelf = tendril.GetPart<InventoryPart>();
+            foreach (var item in shelf.Objects.ToArray()) shelf.RemoveObject(item);
+            var ink = factory.CreateEntity("InkVial");
+            ink.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(shelf.AddObject(ink));
+            var book = factory.CreateEntity("Codex11");
+            book.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(shelf.AddObject(book));
+            Assert.True(shelf.AddObject(factory.CreateEntity("ChoirIron")));
+            Assert.True(ConversationManager.StartConversation(tendril, walker));
+            return (tendril, walker, ink);
+        }
+
+        static int OfferIndex() => ConversationManager.VisibleChoices.ToList().FindIndex(c => c.GetAction(ChoirOffering.Action) != null);
+        static void PickTarget(string target)
+        {
+            int index = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == target);
+            Assert.GreaterOrEqual(index, 0, target);
+            Assert.True(ConversationManager.SelectChoice(index));
+        }
+
+        [Test] public void AskingNamesOnlyThisTendrilsGoodsAndDecliningCostsNothing()
+        {
+            var (tendril, walker, ink) = AtTendril();
+            var stock = tendril.GetPart<InventoryPart>().Objects.ToArray();
+            int regard = PlayerReputation.Get(ChoirOffering.Faction), drams = TradeSystem.GetDrams(walker);
+            var other = factory.CreateEntity("ChoirTendril");
+            Assert.True(tendril.SpatialZone.AddEntity(other, 12, 10));
+            var secret = factory.CreateEntity("Waterskin");
+            secret.GetPart<RenderPart>().DisplayName = "the stranger's waterskin";
+            Assert.True(other.GetPart<InventoryPart>().AddObject(secret));
+
+            StringAssert.DoesNotContain("vial of ink", ConversationManager.CurrentText);
+            PickTarget("NoTrade");
+            string terms = ConversationManager.CurrentText;
+            StringAssert.Contains("8 HP", terms);
+            StringAssert.Contains("vial of ink (x2)", terms);
+            StringAssert.Contains("copy of The sign at the grove-edge (x2)", terms);
+            StringAssert.Contains("choir-iron ore", terms);
+            StringAssert.DoesNotContain(secret.GetDisplayName(), terms);
+            Assert.AreEqual(terms, ConversationManager.CurrentText);
+            Assert.GreaterOrEqual(OfferIndex(), 0);
+            PickTarget("Start");
+            StringAssert.DoesNotContain("vial of ink", ConversationManager.CurrentText);
+            PickTarget("CutIron");
+            StringAssert.DoesNotContain("vial of ink", ConversationManager.CurrentText);
+            Assert.AreEqual(24, walker.GetStatValue("Hitpoints"));
+            Assert.AreEqual(regard, PlayerReputation.Get(ChoirOffering.Faction));
+            Assert.AreEqual(drams, TradeSystem.GetDrams(walker));
+            CollectionAssert.AreEqual(stock, tendril.GetPart<InventoryPart>().Objects);
+            Assert.AreEqual(2, ink.GetPart<StackerPart>().StackCount);
+            Assert.IsEmpty(Held(walker));
+        }
+
+        [TestCase("count")] [TestCase("same-name replacement")] [TestCase("cost")]
+        public void AChangedOfferingMustBeHeardAgainBeforeItCanBeAccepted(string change)
+        {
+            var (tendril, walker, ink) = AtTendril();
+            PickTarget("NoTrade");
+            var shelf = tendril.GetPart<InventoryPart>();
+            if (change == "count")
+                ink.GetPart<StackerPart>().StackCount = 3;
+            else if (change == "cost")
+                walker.GetStat("Hitpoints").Max = 50;
+            else
+            {
+                Assert.True(shelf.RemoveObject(ink));
+                var replacement = factory.CreateEntity("InkVial");
+                replacement.GetPart<StackerPart>().StackCount = 2;
+                Assert.True(shelf.AddObject(replacement));
+                shelf.Objects.Remove(replacement);
+                shelf.Objects.Insert(0, replacement); // The visible terms are identical.
+            }
+            var gifts = shelf.Objects.ToArray();
+            int regard = PlayerReputation.Get(ChoirOffering.Faction), drams = TradeSystem.GetDrams(walker);
+            Assert.True(ConversationManager.SelectChoice(OfferIndex()));
+            Assert.AreEqual("NoTrade", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(24, walker.GetStatValue("Hitpoints"));
+            Assert.AreEqual(regard, PlayerReputation.Get(ChoirOffering.Faction));
+            Assert.IsEmpty(Held(walker));
+            CollectionAssert.AreEqual(gifts, shelf.Objects);
+
+            int cost = change == "cost" ? 10 : 8;
+            StringAssert.Contains(cost + " HP", ConversationManager.CurrentText);
+            StringAssert.Contains(change == "count" ? "vial of ink (x3)" : "vial of ink (x2)", ConversationManager.CurrentText);
+            Assert.True(ConversationManager.SelectChoice(OfferIndex()));
+            Assert.AreEqual("Offered", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(24 - cost, walker.GetStatValue("Hitpoints"));
+            Assert.AreEqual(regard + ChoirOffering.Regard, PlayerReputation.Get(ChoirOffering.Faction));
+            Assert.AreEqual(drams, TradeSystem.GetDrams(walker));
+            CollectionAssert.AreEquivalent(gifts, walker.GetPart<InventoryPart>().Objects);
+            Assert.IsEmpty(shelf.Objects);
+        }
+
+        [Test] public void ThePaidOfferingStillFallsAtYourFeetWhenYourPackIsFull()
+        {
+            var (tendril, walker, _) = AtTendril();
+            var ore = tendril.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "ChoirIron");
+            walker.GetPart<InventoryPart>().MaxWeight = 0;
+            PickTarget("NoTrade");
+            Assert.True(ConversationManager.SelectChoice(OfferIndex()));
+            Assert.AreEqual(16, walker.GetStatValue("Hitpoints"));
+            Assert.AreSame(walker.SpatialZone.GetEntityCell(walker), walker.SpatialZone.GetEntityCell(ore));
+            Assert.IsEmpty(Held(tendril));
+        }
+
+        [Test] public void WeakOrEmptyOffersAskForNoPaymentAndAnAbsentTendrilRevealsNothing()
+        {
+            var (tendril, walker, _) = AtTendril(8);
+            PickTarget("NoTrade");
+            StringAssert.Contains("8 HP", ConversationManager.CurrentText);
+            StringAssert.Contains("Keep your blood", ConversationManager.CurrentText);
+            Assert.AreEqual(-1, OfferIndex());
+
+            PickTarget("Start");
+            walker.GetStat("Hitpoints").BaseValue = 24;
+            PickTarget("NoTrade");
+            Assert.True(walker.SpatialZone.MoveEntity(walker, 15, 10));
+            Assert.True(ConversationManager.SelectChoice(OfferIndex()));
+            Assert.AreEqual("NoTrade", ConversationManager.CurrentNode.ID);
+            StringAssert.DoesNotContain("vial of ink", ConversationManager.CurrentText);
+            Assert.AreEqual(-1, OfferIndex());
+            Assert.AreEqual(24, walker.GetStatValue("Hitpoints"));
+            Assert.AreEqual(3, Held(tendril).Length);
+
+            PickTarget("Start");
+            Assert.True(walker.SpatialZone.MoveEntity(walker, 11, 10));
+            var shelf = tendril.GetPart<InventoryPart>();
+            foreach (var item in shelf.Objects.ToArray()) shelf.RemoveObject(item);
+            PickTarget("NoTrade");
+            StringAssert.Contains("empty", ConversationManager.CurrentText);
+            Assert.AreEqual(-1, OfferIndex());
+            PickTarget("Start");
+        }
 
         [Test] public void TheChoirKeepsAShelfButSellsNothing()
         {

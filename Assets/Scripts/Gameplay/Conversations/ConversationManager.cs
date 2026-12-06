@@ -18,7 +18,8 @@ namespace CavesOfOoo.Core
 
         /// <summary>Per-speaker presentation; shared authored nodes remain immutable.</summary>
         public static string CurrentText => QuartermasterRentalDialogue.PresentText(Speaker, Listener,
-            CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext);
+            CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext)
+            + (_choirOffer == null ? "" : "\n" + _choirOffer.Speech);
 
         private static string CurrentTextWithContext => ConcordCarriage.AppendText(ConcordAccount.AppendText(RegionalGuidance.AppendText(SpreadDiscoveryReports.AppendText(FirstHourGuidance.Describe(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID,
@@ -44,6 +45,7 @@ namespace CavesOfOoo.Core
 
         // Cached visible choices for the current node
         private static List<ChoiceData> _visibleChoices = new List<ChoiceData>();
+        private static ChoirOffering.Quote _choirOffer;
         public static IReadOnlyList<ChoiceData> VisibleChoices => _visibleChoices;
 
         /// <summary>
@@ -116,7 +118,8 @@ namespace CavesOfOoo.Core
             var choice = _visibleChoices[choiceIndex];
 
             // Execute actions
-            if (!QuartermasterRentalDialogue.CanSelect(choice, Speaker, Listener, CurrentConversation.ID)
+            if (choice is ChoirOffering.Quote offering && !offering.StillOffered(Speaker, Listener, CurrentConversation.ID, CurrentNode.ID)
+                || !QuartermasterRentalDialogue.CanSelect(choice, Speaker, Listener, CurrentConversation.ID)
                 || !ConversationActions.TryExecuteAll(choice.Actions, Speaker, Listener))
             {
                 RefreshVisibleChoices();
@@ -181,6 +184,7 @@ namespace CavesOfOoo.Core
             Speaker = null;
             Listener = null;
             _visibleChoices.Clear();
+            _choirOffer = null;
             SpreadDiscoveryReports.ClearOffers();
         }
 
@@ -226,6 +230,7 @@ namespace CavesOfOoo.Core
         public static void RefreshVisibleChoices()
         {
             _visibleChoices.Clear();
+            _choirOffer = null;
             QuartermasterRentalDialogue.Clear();
             SpreadDiscoveryReports.ClearOffers();
             if (CurrentNode == null) return;
@@ -237,6 +242,13 @@ namespace CavesOfOoo.Core
                 {
                     var presented = FirstHourGuidance.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID,
                         LocalPeople.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID, choice));
+                    var offering = ChoirOffering.Quote.ForChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID, presented);
+                    if (offering != null)
+                    {
+                        _choirOffer = offering;
+                        if (offering.CanGive) _visibleChoices.Add(offering);
+                        continue;
+                    }
                     _visibleChoices.Add(QuartermasterRentalDialogue.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID, presented));
                 }
             }
