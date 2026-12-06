@@ -248,6 +248,7 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
             Assert.GreaterOrEqual(iHafts, 0, "Hafts header present");
             Assert.GreaterOrEqual(iBindings, 0, "Bindings header present");
             Assert.GreaterOrEqual(iQuench, 0, "Quenches header present");
+            StringAssert.Contains("brews with effects", actions[iQuench].Display);
             Assert.GreaterOrEqual(iCraft, 0, "Craft button present");
 
             Assert.Less(iBlades, iHafts, "section order: Blades before Hafts");

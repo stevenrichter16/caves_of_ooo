@@ -83,6 +83,7 @@ namespace CavesOfOoo.Core
 
         private static void RegisterDefaults()
         {
+            Register("IfCinderholdWorkshopDirections", (speaker, visitor, _) => CinderholdWorkshopNotice.CanAskAboutSmith(speaker, visitor));
             Register("IfCanDiscussFlameQuench", (speaker, listener, _) => MerchantStockService.CanDiscussQuenching(speaker, listener));
             Register("IfCanAskSmithAboutGrove", RegionalRequestPart.CanAskSmithAboutGrove);
             Register("IfSillSoundDialogue", SillSoundDialogue.Available);

@@ -184,7 +184,7 @@ namespace CavesOfOoo.Core
                         // tonics, and throwable flasks all quench).
                         // Effect-less brews stay hidden — TryTemper would
                         // reject them as carrying nothing.
-                        AddSection(actions, actor, "Quenches", 110,
+                        AddSection(actions, actor, "Quenches (brews with effects)", 110,
                             item =>
                             {
                                 var brewItem = item.GetPart<BrewItemPart>();

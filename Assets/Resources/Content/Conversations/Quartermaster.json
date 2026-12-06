@@ -20,9 +20,23 @@
               "Target": "Explain"
             },
             {
+              "Text": "Who works with loose fire-moss here?",
+              "Target": "CinderholdWeaponsmith",
+              "Predicates": [{ "Key": "IfCinderholdWorkshopDirections", "Value": "" }],
+              "Actions": [{ "Key": "AskCinderholdWorkshopDirections", "Value": "" }]
+            },
+            {
               "Text": "Live and drink, quartermaster.",
               "Target": "End"
             }
+          ]
+        },
+        {
+          "ID": "CinderholdWeaponsmith",
+          "Text": "I look after the loan rack. The weaponsmith buys loose mats for the quench. This is the smith's forge. If you miss each other here, try the rest house across the yard to the south.",
+          "Choices": [
+            { "Text": "Back to the counter.", "Target": "Start" },
+            { "Text": "Thanks. I'll look there.", "Target": "End" }
           ]
         },
         {

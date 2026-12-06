@@ -45,11 +45,8 @@ namespace CavesOfOoo.Core
         private CinderholdCompositionPlan(int seed,bool includeRecoveryTray,bool includeReclamation,bool includeFireMoss,bool includeWorkshopPorter)
         {
             Rooms=rooms.AsReadOnly();Profile=profile.AsReadOnly();
-            var rng=new Random(FormationSelector.StableIndex(ZoneID+":"+seed,int.MaxValue));
-            AddRoom("LedgerOffice",17+rng.Next(3),2,13+rng.Next(3),7,5,true);
-            AddRoom("ForgeWorkshop",50+rng.Next(3),2,17+rng.Next(3),8,5,true);
-            AddRoom("WorkersHouse",17+rng.Next(3),17,12+rng.Next(3),6,5,false);
-            AddRoom("RestHouse",52+rng.Next(3),18,10+rng.Next(3),5,4,false);
+            var rng = RoomLayoutRandom(seed);
+            foreach (var room in RollRooms(rng)) AddRoom(room);
             var office=rooms[0];var work=rooms[1];
             AddProfile("ConcordFactor",office.X+3,office.Y+3);
             AddProfile("CinderholdNoticeBoard",office.DoorX-3,office.DoorY+2);
@@ -88,9 +85,27 @@ namespace CavesOfOoo.Core
                 AddProfile(WorkshopPorter, work.DoorX + 4, work.DoorY + 2);
             AddForestShoulders(rng);
         }
-        private void AddRoom(string role,int x,int y,int width,int height,int offset,bool south)
+        private static Random RoomLayoutRandom(int seed) => new Random(FormationSelector.StableIndex(ZoneID + ":" + seed, int.MaxValue));
+
+        private static Room[] RollRooms(Random rng) => new[] {
+            new Room("LedgerOffice", 17 + rng.Next(3), 2, 13 + rng.Next(3), 7, 5, true),
+            new Room("ForgeWorkshop", 50 + rng.Next(3), 2, 17 + rng.Next(3), 8, 5, true),
+            new Room("WorkersHouse", 17 + rng.Next(3), 17, 12 + rng.Next(3), 6, 5, false),
+            new Room("RestHouse", 52 + rng.Next(3), 18, 10 + rng.Next(3), 5, 4, false)
+        };
+
+        // Only the building outlines are needed to identify the public workshop in an existing zone.
+        internal static (Room forge, Room restHouse) WorkshopFrontages(int seed)
         {
-            var room=new Room(role,x,y,width,height,offset,south);rooms.Add(room);
+            var buildings = RollRooms(RoomLayoutRandom(seed));
+            return (buildings[1], buildings[3]);
+        }
+
+        private void AddRoom(Room room)
+        {
+            rooms.Add(room);
+            int x = room.X, y = room.Y, width = room.Width, height = room.Height;
+            string role = room.Role;
             for(int yy=y;yy<y+height;yy++)for(int xx=x;xx<x+width;xx++)
             {
                 bool edge=xx==x||xx==x+width-1||yy==y||yy==y+height-1;

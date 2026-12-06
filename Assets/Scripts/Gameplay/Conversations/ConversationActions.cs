@@ -227,6 +227,9 @@ namespace CavesOfOoo.Core
             RegisterRequired("TakeItem", (speaker, listener, arg) =>
                 TakeOne(listener, arg, matchTag: false));
 
+            RegisterRequired("AskCinderholdWorkshopDirections", (speaker, visitor, _) =>
+                CinderholdWorkshopNotice.CanAskAboutSmith(speaker, visitor) ? null : "directions_unavailable");
+
             RegisterRequired("ShowWorkshopQuench", (smith, visitor, _) =>
             {
                 bool AtCounter() => ConversationManager.CurrentConversation?.ID == "Shop_Weaponsmith"

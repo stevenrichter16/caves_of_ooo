@@ -1,5 +1,6 @@
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Data;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -35,6 +36,53 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(bed.Objects.Contains(patch));
             apron.IsVisible = false;
             StringAssert.DoesNotContain("forge yard", CellStatusReadout.GroundLine(town, apron) ?? "");
+        }
+
+        [TestCase("Quartermaster", false)]
+        [TestCase("Tinker", false)]
+        [TestCase("Tinker", true)]
+        public void WorkshopResidentDirectsToPublicBuildingsEvenWhenTheSmithIsGone(string role, bool askAboutArea)
+        {
+            using var scope = new HotbarSaveFixture(false, false);
+            var factory = GrovelandsCompositionTests.Factory();
+            var manager = OverworldZoneManager.CreateDetached(factory, 137, true);
+            var town = manager.GetZone(CinderholdCompositionPlan.ZoneID);
+            manager.SetActiveZone(town);
+            var (forge, rest) = CinderholdCompositionPlan.WorkshopFrontages(manager.WorldSeed);
+            var visitor = factory.CreateEntity("Player");
+            var speaker = factory.CreateEntity(role);
+            speaker.Properties["SettlementId"] = town.ZoneID;
+            Assert.True(town.AddEntity(speaker, forge.X + 4, forge.Y + 4));
+            Assert.True(town.AddEntity(visitor, forge.X + 3, forge.Y + 4));
+            foreach (var smith in town.GetReadOnlyEntities().Where(e => e.BlueprintName == "Weaponsmith").ToArray())
+                Assert.True(town.RemoveEntity(smith));
+
+            ConversationLoader.LoadAll();
+            try
+            {
+                Assert.True(ConversationManager.StartConversation(speaker, visitor));
+                if (askAboutArea)
+                {
+                    int area = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == "AreaInfo");
+                    Assert.That(area, Is.GreaterThanOrEqualTo(0));
+                    Assert.True(ConversationManager.SelectChoice(area));
+                }
+                int Row() => ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == "CinderholdWeaponsmith");
+                int option = Row();
+                Assert.That(option, Is.GreaterThanOrEqualTo(0));
+                Assert.True(ConversationManager.SelectChoice(option));
+                StringAssert.Contains("weaponsmith", ConversationManager.CurrentText);
+                StringAssert.Contains("rest house across the yard to the south", ConversationManager.CurrentText);
+                Assert.True(ConversationManager.SelectChoice(0)); // Back to the counter.
+                option = Row();
+                Assert.That(option, Is.GreaterThanOrEqualTo(0));
+                var bed = town.GetCell(rest.X + 2, rest.Y + 2).Objects.Single(e => e.BlueprintName == "Bed");
+                Assert.True(town.RemoveEntity(bed));
+                Assert.True(ConversationManager.SelectChoice(option));
+                Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+                Assert.AreEqual(-1, Row(), "The old selection cannot promise a missing physical destination.");
+            }
+            finally { ConversationManager.EndConversation(); }
         }
 
         [Test]

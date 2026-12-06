@@ -251,9 +251,23 @@
               ]
             },
             {
+              "Text": "Who works with loose fire-moss here?",
+              "Target": "CinderholdWeaponsmith",
+              "Predicates": [{ "Key": "IfCinderholdWorkshopDirections", "Value": "" }],
+              "Actions": [{ "Key": "AskCinderholdWorkshopDirections", "Value": "" }]
+            },
+            {
               "Text": "Farewell.",
               "Target": "End"
             }
+          ]
+        },
+        {
+          "ID": "CinderholdWeaponsmith",
+          "Text": "To quench a blade yourself, bring a prepared brew to the forge. For loose mats, ask the weaponsmith who works here. If the smith's away, try the rest house across the yard to the south.",
+          "Choices": [
+            { "Text": "Back to the counter.", "Target": "Start" },
+            { "Text": "Thanks. I'll look there.", "Target": "End" }
           ]
         },
         {
@@ -377,6 +391,12 @@
             {
               "Text": "Anything deeper in the caves worth finding?",
               "Target": "DeeperCaves"
+            },
+            {
+              "Text": "Who works with loose fire-moss here?",
+              "Target": "CinderholdWeaponsmith",
+              "Predicates": [{ "Key": "IfCinderholdWorkshopDirections", "Value": "" }],
+              "Actions": [{ "Key": "AskCinderholdWorkshopDirections", "Value": "" }]
             },
             {
               "Text": "Farewell.",

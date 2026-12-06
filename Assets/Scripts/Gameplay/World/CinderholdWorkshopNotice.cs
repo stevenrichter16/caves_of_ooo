@@ -19,6 +19,40 @@ namespace CavesOfOoo.Core
 
         internal static string Post(string townNotice, bool mossSite) => Guide(mossSite) + "\n" + townNotice + "\n" + Shelf;
 
+        internal static bool CanAskAboutSmith(Entity speaker, Entity visitor)
+        {
+            var zone = speaker?.SpatialZone;
+            if (!CinderholdCompositionPlan.IsSupportedZone(zone?.ZoneID) || speaker.GetProperty("SettlementId") != zone.ZoneID
+                || visitor?.HasTag("Player") != true || !WorldResourceActions.Nearby(visitor, speaker, zone)
+                || !SecondExplorationActions.Live(speaker) || FactionManager.IsHostile(speaker, visitor)) return false;
+
+            var dialogue = speaker.GetPart<ConversationPart>()?.ConversationID;
+            var node = ConversationManager.CurrentNode?.ID;
+            if (ConversationManager.Speaker != speaker || ConversationManager.Listener != visitor || ConversationManager.CurrentConversation?.ID != dialogue
+                || !(speaker.BlueprintName == "Quartermaster" && dialogue == "Quartermaster_1" && node == "Start"
+                    || speaker.BlueprintName == "Tinker" && dialogue == "Tinker_1" && (node == "Start" || node == "AreaInfo"))) return false;
+
+            var world = WorldLocationContext.For(zone);
+            if (world?.ActiveZone != zone || !AreaCompositionScope.IsCinderholdSite(world.WorldMap?.GetPOI(6, 6))) return false;
+            var (forge, rest) = CinderholdCompositionPlan.WorkshopFrontages(world.WorldSeed);
+            var here = zone.GetEntityCell(speaker);
+            if (!here.IsInterior || here.X <= forge.X || here.X >= forge.X + forge.Width - 1
+                || here.Y <= forge.Y || here.Y >= forge.Y + forge.Height - 1) return false;
+
+            bool HasFixture(int x, int y, string blueprint, bool townOwned)
+            {
+                var cell = zone.GetCell(x, y);
+                return cell?.IsInterior == true && cell.Objects.Any(e => e.BlueprintName == blueprint
+                    && (!townOwned || e.GetProperty("SettlementId") == zone.ZoneID) && WorldResourceActions.Ground(e, zone));
+            }
+
+            // The referral describes two public buildings, even when the smith is elsewhere.
+            // Current attendance, health and trade inventory do not enter the answer.
+            return HasFixture(forge.X + 5, forge.Y + 3, "TinkersForge", true)
+                && HasFixture(forge.X + 10, forge.Y + 3, "SmithAnvil", true)
+                && HasFixture(rest.X + 2, rest.Y + 2, "Bed", false);
+        }
+
         internal static bool CanReferToMossYard(Zone speakerZone)
         {
             var world = WorldLocationContext.For(speakerZone);

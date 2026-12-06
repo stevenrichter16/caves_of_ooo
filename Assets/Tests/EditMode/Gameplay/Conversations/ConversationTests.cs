@@ -427,6 +427,75 @@ namespace CavesOfOoo.Tests
             bool started = ConversationManager.StartConversation(speaker, player);
             Assert.IsFalse(started);
             Assert.IsFalse(ConversationManager.IsActive);
+            Assert.AreEqual($"{speaker.GetDisplayName()} refuses to speak with you.", MessageLog.GetLast());
+        }
+
+        [Test]
+        public void Manager_StartConversation_SpeakerGrudgeSurvivesCalm()
+        {
+            ConversationLoader.Register(CreateSimpleConversation());
+            var speaker = CreateNPC();
+            var player = CreatePlayer();
+            var brain = speaker.GetPart<BrainPart>();
+            brain.SetPersonallyHostile(player);
+            string refusal = $"{speaker.GetDisplayName()} holds a grudge against you and refuses to speak.";
+
+            Assert.IsFalse(ConversationManager.StartConversation(speaker, player));
+            Assert.AreEqual(refusal, MessageLog.GetLast());
+
+            var calm = new NoFightGoal(duration: 50) { BreakOnDamage = true, Age = 1 };
+            brain.PushGoal(calm);
+            Assert.IsFalse(ConversationManager.StartConversation(speaker, player));
+            Assert.AreEqual("Even under Calm, " + refusal, MessageLog.GetLast());
+            Assert.AreSame(calm, brain.FindGoal<NoFightGoal>());
+            Assert.IsTrue(brain.IsPersonallyHostileTo(player));
+
+            calm.Age = calm.Duration;
+            Assert.IsFalse(ConversationManager.StartConversation(speaker, player));
+            Assert.AreEqual(refusal, MessageLog.GetLast());
+        }
+
+        [Test]
+        public void Manager_StartConversation_DialogueTruceDoesNotClaimMagicalCalm()
+        {
+            ConversationLoader.Register(CreateSimpleConversation());
+            var speaker = CreateNPC();
+            var player = CreatePlayer();
+            speaker.GetPart<BrainPart>().SetPersonallyHostile(player);
+            ConversationActions.Execute("PushNoFightGoal", speaker, player, "50");
+
+            Assert.IsNotNull(speaker.GetPart<BrainPart>().FindGoal<NoFightGoal>());
+            Assert.IsFalse(ConversationManager.StartConversation(speaker, player));
+            Assert.AreEqual($"{speaker.GetDisplayName()} holds a grudge against you and refuses to speak.", MessageLog.GetLast());
+        }
+
+        [Test]
+        public void Manager_StartConversation_ListenerGrudgeDoesNotSpeakForTheNPC()
+        {
+            ConversationLoader.Register(CreateSimpleConversation());
+            var speaker = CreateNPC();
+            var player = CreatePlayer();
+            player.AddPart(new BrainPart());
+            player.GetPart<BrainPart>().SetPersonallyHostile(speaker);
+            var brain = speaker.GetPart<BrainPart>();
+            brain.SetPersonallyHostile(CreateNPC());
+            brain.PushGoal(new NoFightGoal(duration: 50) { BreakOnDamage = true });
+
+            Assert.IsFalse(ConversationManager.StartConversation(speaker, player));
+            Assert.AreEqual($"{speaker.GetDisplayName()} refuses to speak with you.", MessageLog.GetLast());
+        }
+
+        [Test]
+        public void Manager_StartConversation_WillingSpeakerCanTalkDespitePersonalGrudge()
+        {
+            ConversationLoader.Register(CreateSimpleConversation());
+            var speaker = CreateNPC();
+            var player = CreatePlayer();
+            speaker.SetTag("SpeaksToHostiles");
+            speaker.GetPart<BrainPart>().SetPersonallyHostile(player);
+
+            Assert.IsTrue(ConversationManager.StartConversation(speaker, player));
+            Assert.IsTrue(speaker.GetPart<BrainPart>().IsPersonallyHostileTo(player));
         }
 
         [Test]

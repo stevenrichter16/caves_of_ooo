@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Mind the sparks. Everything on the rack holds an edge, and the forge in the corner is mine — but for a paying customer I'll let you work it. Looking to buy?",
+          "Text": "Mind the edges. I trade in weapons and the parts to make them. What brings you to me?",
           "Choices": [
             { "Text": "What should I carry out there?", "Target": "Advice" },
             {

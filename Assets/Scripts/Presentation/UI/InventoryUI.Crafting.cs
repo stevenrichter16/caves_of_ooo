@@ -109,7 +109,7 @@ namespace CavesOfOoo.Rendering
                 AddCraftSection("Heads / blades", inv, item => SlotOf(item) == "Blade");
                 AddCraftSection("Hafts", inv, item => SlotOf(item) == "Haft");
                 AddCraftSection("Bindings", inv, item => SlotOf(item) == "Binding");
-                AddCraftSection("Quench one weapon (optional)", inv, IsQuench);
+                AddCraftSection("Optional quench (brew with an effect)", inv, IsQuench);
 
                 _forgePreview = WeaponForgingService.PreviewForge(
                     _pickedBlade?.GetPart<WeaponComponentPart>(),

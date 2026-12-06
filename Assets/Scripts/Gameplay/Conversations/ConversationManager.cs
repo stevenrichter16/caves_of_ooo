@@ -84,10 +84,20 @@ namespace CavesOfOoo.Core
             // anyone; the ledger still remembers what you did. War-
             // factions (the catacomb village) keep the refusal — war
             // is war.
+            var brain = speaker.GetPart<BrainPart>();
             if (FactionManager.IsHostile(speaker, listener)
                 && !speaker.HasTag("SpeaksToHostiles"))
             {
-                MessageLog.Add($"{speaker.GetDisplayName()} refuses to speak with you.");
+                string name = speaker.GetDisplayName();
+                if (listener.HasTag("Player") && brain?.IsPersonallyHostileTo(listener) == true)
+                {
+                    var peace = brain.FindGoal<NoFightGoal>();
+                    bool underCalm = peace is { BreakOnDamage: true, Duration: > 0 } && !peace.Finished();
+                    string preface = underCalm ? "Even under Calm, " : "";
+                    MessageLog.Add($"{preface}{name} holds a grudge against you and refuses to speak.");
+                }
+                else
+                    MessageLog.Add($"{name} refuses to speak with you.");
                 return false;
             }
 
@@ -97,7 +107,6 @@ namespace CavesOfOoo.Core
             QuartermasterRentalDialogue.Begin(speaker, listener, convID);
 
             // Set NPC brain to conversation mode
-            var brain = speaker.GetPart<BrainPart>();
             if (brain != null)
                 brain.InConversation = true;
 
