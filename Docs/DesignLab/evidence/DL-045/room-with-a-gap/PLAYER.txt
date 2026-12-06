@@ -1,0 +1,133 @@
+Directed native Editor structural test on final source 05e7712b5b1fb29598712c0e89b0121f2728d287. This is a private fork of the authentic seed-84 at-the-empty-stall T5520 save, SHA-256 80843588b7536ffbe9596f15a0f6057c4038f203dc6c9176fbe5e8fa5db39339. I begin at 28/40 HP with 50 drams. The designer specifically selected the stone wall at (47,5) just behind Kesset’s previously established service post (46,5). I will break only that wall by ordinary structural actions, inspect the unbroken counter at (44,5), then wait through daylight to see whether Kesset physically comes to work. This is a test of a breakable room, not Pell’s reason for being here.
+
+2026-12-06T01:51:23+00:00
+I resumed at the two shops at Dusk. The counter and the keeper's usual post are separate from the one eastern wall tile this test removes.
+Walk four squares east inside the Larder and open the action menu for the exact stone wall northeast.
+Keys: RightArrow RightArrow RightArrow RightArrow C Numpad9
+Frame: view-001.png
+
+2026-12-06T01:51:35+00:00
+From (46,6) the target northeast is a 40/40 stone wall. I will deliberately use Break on it, check damage, and leave every other object alone.
+Strike that one wall four times with its Break action, then inspect its remaining HP.
+Keys: A C Numpad9 A C Numpad9 A C Numpad9 A C Numpad9
+Frame: view-002.png
+
+2026-12-06T01:51:48+00:00
+Four strikes took it to 36/40. No one has approached and I remain at 28 HP.
+Strike the same section four more times.
+Keys: A C Numpad9 A C Numpad9 A C Numpad9 A C Numpad9
+Frame: view-003.png
+
+2026-12-06T01:52:02+00:00
+The wall has 31 HP remaining; the copy of this traveler is still uninjured.
+Continue four ordinary Break actions on the same wall.
+Keys: A C Numpad9 A C Numpad9 A C Numpad9 A C Numpad9
+Frame: view-004.png
+
+2026-12-06T01:52:15+00:00
+The wall is at 27/40. There is no visible resistance from the village.
+Continue with four strikes on the selected stone wall.
+Keys: A C Numpad9 A C Numpad9 A C Numpad9 A C Numpad9
+Frame: view-005.png
+
+2026-12-06T01:52:29+00:00
+Dark arrived while I was working. The stone wall remains at 23/40; the counter is untouched.
+Strike four more times.
+Keys: A C Numpad9 A C Numpad9 A C Numpad9 A C Numpad9
+Frame: view-006.png
+
+2026-12-06T01:52:42+00:00
+It is at 19/40 with my health unchanged.
+Continue on the same segment.
+Keys: A C Numpad9 A C Numpad9 A C Numpad9 A C Numpad9
+Frame: view-007.png
+
+2026-12-06T01:52:55+00:00
+The wall is down to 15/40. No one is at the keeper's post in the Dark.
+Continue four more Break actions on this wall.
+Keys: A C Numpad9 A C Numpad9 A C Numpad9 A C Numpad9
+Frame: view-008.png
+
+2026-12-06T01:53:09+00:00
+There is ten structure left. My health is 28/40, and the position immediately northeast is still specifically labelled stone wall.
+Work the last section down in a short group.
+Keys: A C Numpad9 A C Numpad9 A C Numpad9
+Frame: view-009.png
+
+2026-12-06T01:53:20+00:00
+The wall has six structure remaining. I will watch for the tile changing before doing anything else on it.
+Strike twice and recheck.
+Keys: A C Numpad9 A C Numpad9
+Frame: view-010.png
+
+2026-12-06T01:53:28+00:00
+Four structure remain.
+Strike the wall once, then inspect.
+Keys: A C Numpad9
+Frame: view-011.png
+
+2026-12-06T01:53:34+00:00
+Only three structure left on the selected wall.
+Another strike, then inspect the target.
+Keys: A C Numpad9
+Frame: view-012.png
+
+2026-12-06T01:53:40+00:00
+The chosen wall has one structure remaining; I can see no dangerous reaction around me.
+Deliver the last Break and identify the replacement tile.
+Keys: A C Numpad9
+Frame: view-013.png
+
+2026-12-06T01:53:47+00:00
+The log says the stone wall is destroyed and northeast is now rubble. No one struck me; I remain at 28/40. The stall is to my west. I will check its hours while the hole is open.
+Close this menu, move one west, and examine the stall northwest.
+Keys: Escape LeftArrow C Numpad7 X
+Frame: view-014.png
+
+2026-12-06T01:53:57+00:00
+The intact counter still reads 'The Larder’s provisioner usually tends this counter from Dawn through Height.' The wall destruction remains visible in the same log. I'll make a normal save and Continue from the damaged room before dawn.
+Close the counter and return to the far corner to leave the entrance free.
+Keys: Escape RightArrow
+Frame: view-015.png
+
+2026-12-06T01:54:17+00:00
+A new Editor Play session Continued beside the same gap at turn 5940. The room is safe, and the normal doorway and service post are clear.
+Wait in view of the counter until the first Dawn frame.
+Keys: Period Period Period Period Period Period
+Frame: view-016.png
+
+2026-12-06T01:54:26+00:00
+It is Dawn. No one is serving yet. The broken tile is visibly open behind the post; I'm standing one row south of it.
+Give the provisioner time to walk here, ten ordinary turns.
+Keys: Period Period Period Period Period Period Period Period Period Period
+Frame: view-017.png
+
+2026-12-06T01:54:37+00:00
+The shop remains quiet ten turns into Dawn. I can see through the hole as well as the main doorway; nobody is standing at the stall.
+Stay in place for ten more turns.
+Keys: Period Period Period Period Period Period Period Period Period Period
+Frame: view-018.png
+
+2026-12-06T01:54:49+00:00
+A pale figure has appeared just north of me at the service position, with the rubble immediately to their east. I should identify them and ask about stock.
+Interact with the person directly north.
+Keys: C UpArrow
+Frame: view-019.png
+
+2026-12-06T01:54:55+00:00
+It is Kesset Driftbent, provisioner, 20/20 HP. The wall I removed did not stop them coming here. I'll try their ordinary Trade.
+Chat with Kesset.
+Keys: C
+Frame: view-020.png
+
+2026-12-06T01:54:59+00:00
+Kesset offers Trade in the damaged room. I'll check what they actually charge, then leave the bottles for sale.
+Open the normal Trade screen.
+Keys: C
+Frame: view-021.png
+
+2026-12-06T01:55:05+00:00
+Three real lamp oils are listed for 49 drams. I have 50, but the point here was to see the shop remain usable. I will leave Kesset and the stock in place and keep the money.
+Close Trade without buying, and look at the provisioner next to the gap before saving.
+Keys: Escape
+Frame: view-022.png
