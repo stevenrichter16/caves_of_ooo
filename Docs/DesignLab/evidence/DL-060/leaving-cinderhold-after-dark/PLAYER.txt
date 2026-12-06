@@ -1,0 +1,242 @@
+2026-12-06T07:43:11+00:00 | Before activation or recap, original simulated traveler's prompted recall: “I bought a fish trap because the armor was too dear. The water by the shop looked right but the trap wouldn't go down there. I remember leaving for another town. I'd ask around there about a cascade or somewhere people actually catch fish, then try the trap before spending more drams.”
+2026-12-06T07:43:12+00:00 | Original simulated player returning in the next scheduled session to an independent copy of their own T8160 Cinderhold save. No recap, route, implementation information or new destination supplied. Record recalled intent separately before seeing the frame, then record the actual first action and follow it., source 11d5bcffc56528198c6667735aed51dca49985ac. Native executable SHA-256 0407055b6268596b5f931398083dc5ef61ca538eef6fc122d48d922c33329b2a.
+2026-12-06T07:43:12+00:00 | Continue independent fresh profile from DL-059/choosing-at-the-gate/with-the-trap/1ed8c1d7000a4a14bad759948c5dd678, turn 8160, Overworld.6.6.0. Quick.sav.gz SHA-256 dcffb754f403b7ff1923ce1c4b2c7dfd7516573577cc26526ba134631bf71c4f; Quick.json SHA-256 7862bbf5a7b757c2164d3991cd170b77a68ae87344d731ff82d951f160819830.
+2026-12-06T07:43:20+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T07:43:38+00:00
+I want to get my bearings and ask at the nearest occupied house.
+Frame: view-001.png
+
+2026-12-06T07:43:44+00:00
+I will ask the person outside the northeast building if they know the waters here.
+Requested keys: right right right right right right right right right right right right right right right right c kp9 c
+Keys: right right right right right right right right right right right right right right right right c kp9 c
+Frame: view-002.png
+
+2026-12-06T07:43:55+00:00
+I will look for the people in the building.
+Requested keys: esc
+Keys: esc
+Frame: view-003.png
+
+2026-12-06T07:43:59+00:00
+I will speak to whoever is in the doorway.
+Requested keys: up c kp9 c
+Keys: up c kp9 c
+Frame: view-004.png
+
+2026-12-06T07:44:04+00:00
+I will try the resident at the metalworking bench.
+Requested keys: esc up up up c right c
+Keys: esc up up up c right c
+Frame: view-005.png
+
+2026-12-06T07:44:11+00:00
+Something blocked me going north; I will ask there.
+Requested keys: esc c up c
+Keys: esc c up c
+Frame: view-006.png
+
+2026-12-06T07:44:16+00:00
+I want to try the adult by the other side of the doorway.
+Requested keys: esc c kp9 c
+Keys: esc c kp9 c
+Frame: view-007.png
+
+2026-12-06T07:44:22+00:00
+I have fire-moss in my pack. I am curious what he makes from it.
+Requested keys: d
+Keys: d
+Frame: view-008.png
+
+2026-12-06T07:44:26+00:00
+I will look for an innkeeper or provisioner in the southeast house.
+Requested keys: esc down down down down down down down down down kp3 c kp3 c
+Keys: esc down down down down down down down down down kp3 c kp3 c
+Frame: view-009.png
+
+2026-12-06T07:44:36+00:00
+What has happened to the salt? If he wants any, I might have a second reason to go out.
+Requested keys: b
+Keys: b
+Frame: view-010.png
+
+2026-12-06T07:44:40+00:00
+I will see whether there is a trail out of town.
+Requested keys: a
+Keys: a
+Frame: view-011.png
+
+2026-12-06T07:44:44+00:00
+I would like to hear his side.
+Requested keys: a
+Keys: a
+Frame: view-012.png
+
+2026-12-06T07:44:47+00:00
+I am offering him a quiet hearing, not money.
+Requested keys: enter
+Keys: enter
+Frame: view-013.png
+
+2026-12-06T07:44:52+00:00
+I want to see whether my journal has a place or directions entry for cascades.
+Requested keys: esc j
+Keys: esc j
+Frame: view-014.png
+
+2026-12-06T07:44:56+00:00
+I will check the list of controls for the journal and the map.
+Requested keys: ?
+Keys: ?
+Frame: view-015.png
+
+2026-12-06T07:45:00+00:00
+I want the keyboard bindings for the journal.
+Requested keys: right right right
+Keys: right right right
+Frame: view-016.png
+
+2026-12-06T07:45:05+00:00
+The field notes may tell me about water or local routes.
+Requested keys: esc q tab
+Keys: esc q tab
+Frame: view-017.png
+
+2026-12-06T07:45:11+00:00
+I want to see which towns sit near water. The compact settlement map may help.
+Requested keys: esc < v
+Keys: esc < v
+Frame: view-018.png
+
+2026-12-06T07:45:17+00:00
+I will inspect the settlement in the blue-green region northeast.
+Requested keys: l right right right right right right right right right right up up up up up
+Keys: l right right right right right right right right right right up up up up up
+Frame: view-019.png
+
+2026-12-06T07:45:29+00:00
+I want to walk east toward the blue-green region. I can look for sites as I travel.
+Requested keys: esc right right right right right right right right
+Keys: esc right right right right right right right right
+Frame: view-020.png
+
+2026-12-06T07:45:36+00:00
+I will see what the first village at the edge is called, and what land is past it.
+Requested keys: right right v
+Keys: right right v
+Frame: view-021.png
+
+2026-12-06T07:45:41+00:00
+The Sodden sounds promising. I want to see what water is on this stretch outside town.
+Requested keys: >
+Keys: >
+Frame: view-022.png
+
+2026-12-06T07:45:46+00:00
+I see several pools. I want to identify the nearest water before trying the trap.
+Requested keys: down down down c down
+Keys: down down down c down
+Frame: view-023.png
+
+2026-12-06T07:45:52+00:00
+This is bog mire. I will skim some acid crust to see what it does and whether it is worth selling.
+Requested keys: b
+Keys: b
+Frame: view-024.png
+
+2026-12-06T07:45:57+00:00
+I want to ask in the Sodden village to the northeast; the nearest wild bank was acid mire.
+Requested keys: < kp9 >
+Keys: < kp9
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-025.png
+
+2026-12-06T07:46:01+00:00
+I want to enter the Drowned Ledger.
+Requested keys: >
+Keys: >
+Frame: view-026.png
+
+2026-12-06T07:46:07+00:00
+These docks have brighter water. I will identify what is at the edge of the middle dock.
+Requested keys: kp1 kp1 kp1 down down c down
+Keys: kp1 kp1 kp1 down down c down
+Frame: view-027.png
+
+2026-12-06T07:46:14+00:00
+I will stand on the open bank beside the oven and examine the water.
+Requested keys: esc kp1 c kp3
+Keys: esc kp1 c kp3
+Frame: view-028.png
+
+2026-12-06T07:46:21+00:00
+I can fill my empty waterskin even if this water has no fish. I will try another spot just east.
+Requested keys: a
+Keys: a
+Frame: view-029.png
+
+2026-12-06T07:46:26+00:00
+The person marked across from the docks might know which water has fish.
+Requested keys: kp7 kp7 kp7 kp7 kp7 kp7 left left left left left left c left c
+Keys: kp7 kp7 kp7 kp7 kp7 kp7 left left left left left left c left c
+Frame: view-030.png
+
+2026-12-06T07:46:38+00:00
+I will locate the dock worker again.
+Requested keys: esc
+Keys: esc
+Frame: view-031.png
+
+2026-12-06T07:46:42+00:00
+I will catch up with the helper.
+Requested keys: right right c kp3 c
+Keys: right right c kp3 c
+Frame: view-032.png
+
+2026-12-06T07:46:49+00:00
+I will see which side of me the helper is on.
+Requested keys: esc
+Keys: esc
+Frame: view-033.png
+
+2026-12-06T07:46:53+00:00
+I will step closer and see where they stop.
+Requested keys: down
+Keys: down
+Frame: view-034.png
+
+2026-12-06T07:46:59+00:00
+I will meet them by the bank.
+Requested keys: kp1 kp1
+Keys: kp1 kp1
+Frame: view-035.png
+
+2026-12-06T07:47:04+00:00
+I want to ask the marked person now they are beside me.
+Requested keys: c kp3 c
+Keys: c kp3 c
+Frame: view-036.png
+
+2026-12-06T07:47:09+00:00
+I would like to see what they pay for work before I leave.
+Requested keys: b
+Keys: b
+Frame: view-037.png
+
+2026-12-06T07:47:13+00:00
+I want the full terms first.
+Frame: view-038.png
+
+2026-12-06T07:47:19+00:00
+I am not ready to carry a sealed body. I want to give the trap one try by this dock before I stop.
+Requested keys: esc down down i tab / m e n d enter enter
+Keys: esc down down i tab / m e n d enter enter
+Frame: view-039.png
+
+2026-12-06T07:47:28+00:00
+I want to save by the water. On another trip I might find directions to a cascade, or go back to ask about Maren.
+Requested keys: enter esc esc esc f5
+Keys: enter esc esc esc f5
+Frame: view-040.png
+2026-12-06T07:48:04+00:00 | At the natural stop, original player's answer: “I’d come back for a lead to a cascade. I still want to catch a fish and see what it sells for. Until I have a direction, I’m more curious about why Holt in Cinderhold is afraid to speak about Maren.”
