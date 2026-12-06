@@ -1,0 +1,27 @@
+2026-12-06T06:05:54+00:00 | Final signed matched replay of a previously observed ambiguity. Same prepared circuit. Try the eastward surge, let the normal turn finish, and read what caused the scrabbler's death. This is a directed recheck, not a new free outing., source 3600555abcddf75e160a9464cf11fb3bfa29d022. Native executable SHA-256 c5492fa893d3f6ee8540ab94e664ea0114a611dff4679f7e2240acfa61e3d6a5.
+2026-12-06T06:05:54+00:00 | Continue independent fresh profile from DL-055/controlled-circuit/brine-gap/de550000000000000000000000000002, turn 4660, Overworld.5.6.0. Quick.sav.gz SHA-256 c6b00903fa13654d988f3191fbf3dcb5f855887e52390eecc0f90107fc7b8f33; Quick.json SHA-256 fae3cd688f1f06df644b8361fd819c3731722b2aa86c9ce3a3139634931d1f96.
+2026-12-06T06:06:04+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T06:06:23+00:00
+I am looking at the clearing before repeating the eastward cast.
+Frame: view-001.png
+
+2026-12-06T06:06:27+00:00
+I want to cast Ground Surge east to send electricity through the thin brine film and see what happens to the scrabbler this time.
+Requested keys: 4 right
+Keys: 4 right
+Frame: view-002.png
+
+2026-12-06T06:06:33+00:00
+Letting the turn settle without moving. The log shows Ground Surge sparks spreading through brine into water, electrifying and stunning the scrabbler, and explicitly says an electrical discharge through the water killed it. I saw a red 5.
+Frame: view-003.png
+
+2026-12-06T06:06:38+00:00
+With the damage number gone I want to inspect the scrabbler tile for physical evidence of the outcome.
+Requested keys: l right up up
+Keys: l right up up
+Frame: view-004.png
+
+2026-12-06T06:06:44+00:00
+Look confirms marlback remains in the puddle at [41,10]. The game now tells me the water discharge killed the scrabbler, and the preceding entry ties it to my Ground Surge via brine. I still cannot read the furthest tile that could have been reached from the settled map. The later status-removal lines are odd for a dead creature but the remains and explicit death message settle the outcome. Stopping here.
+Frame: view-005.png
