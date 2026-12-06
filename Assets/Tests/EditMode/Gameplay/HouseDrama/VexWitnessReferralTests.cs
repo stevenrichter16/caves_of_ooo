@@ -157,6 +157,128 @@ namespace CavesOfOoo.Tests
             HouseDramaRuntime.RegisterDrama(HouseDramaLoader.Get("Vex"));
         }
 
+        private static ChoiceData ChoiceTo(string target) =>
+            ConversationManager.VisibleChoices.Single(choice => choice.Target == target);
+
+        private Entity Nyla(int x = 4, int y = 5) =>
+            HouseMember("Villager", "nyla", "RisingInheritor", x, y);
+
+        private void AskNyla(Entity nyla)
+        {
+            Talk(nyla);
+            Assert.That(ChoiceTo("LyraQuestion").Text, Does.Contain("Lyra").And.Contain("?"));
+            Choose("LyraQuestion");
+            Assert.That(ConversationManager.CurrentText,
+                Does.Not.Contain("You tell").And.Not.Contain("mislabeled").And.Not.Contain("label lied"));
+        }
+
+        private void HearAboutLyra()
+        {
+            Talk(theron);
+            Assert.That(ChoiceTo("LyraGrief").Text, Does.Contain("Lyra"));
+            Choose("LyraGrief");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("bottle").And.Contain("mislabeled"));
+        }
+
+        [Test]
+        public void AskingNylaAboutLyraNeedsNoActiveDramaAndDisclosesNothing()
+        {
+            RegisterVex();
+            var nyla = Nyla();
+            Assert.False(HouseDramaRuntime.IsDramaActive("Vex"));
+            AskNyla(nyla);
+            Assert.False(Offers("LyraTruth"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "nyla", "lyra_tragedy_details"));
+            Assert.That(ChoiceTo("CheckBottle").Text, Does.Contain("check a bottle"));
+            Choose("CheckBottle");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("read"));
+            Talk(nyla);
+            Assert.False(Offers("LyraRemembered"));
+        }
+
+        [Test]
+        public void HearingTheronCanStayPrivateAndTellingNylaSurvivesImmediateContinue()
+        {
+            using var globals = new HotbarSaveFixture(false, false);
+            RegisterVex();
+            HouseDramaRuntime.ActivateDrama("Vex");
+            var nyla = Nyla();
+            HearAboutLyra();
+            AskNyla(nyla);
+            Assert.That(ChoiceTo("LyraTruth").Text, Does.Contain("Tell Nyla").And.Contain("Theron").And.Contain("mislabeled bottle"));
+            int leave = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Text.Contains("leave it there"));
+            Assert.GreaterOrEqual(leave, 0, "The player can explicitly leave the matter private.");
+            Assert.False(ConversationManager.SelectChoice(leave));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "nyla", "lyra_tragedy_details"));
+            Assert.That(HouseWitnessNotes.Read(player).Single(), Does.Contain("Theron").And.Not.Contain("tell Nyla"));
+            Talk(nyla);
+            Assert.False(Offers("LyraRemembered"));
+            Assert.True(Offers("Sideshift"));
+            Assert.False(Offers("Confrontation"), "Theron's family history supplies neither of Sael's accounts.");
+
+            // Close the conversation on Nyla's first response, before agreeing to anything about the labels.
+            AskNyla(nyla);
+            Choose("LyraTruth");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("mislabeled").And.Contain("chalk"));
+            Assert.True(HouseDramaRuntime.WitnessKnows("Vex", "nyla", "lyra_tragedy_details"));
+            Assert.That(HouseWitnessNotes.Read(player).Single(), Does.Contain("tell Nyla"));
+            ConversationManager.EndConversation();
+            var manager = OverworldZoneManager.CreateDetached(factory, 137);
+            manager.SetActiveZone(village);
+            var state = GameSessionState.Capture("vex-lyra", "test", manager, new TurnManager(), player);
+            using var stream = new MemoryStream();
+            state.Save(new SaveWriter(stream));
+            HouseDramaRuntime.Reset();
+            stream.Position = 0;
+            var loaded = GameSessionState.Load(new SaveReader(stream, factory));
+            village = SettlementRuntime.ActiveZone = loaded.ZoneManager.ActiveZone;
+            player = loaded.Player;
+            nyla = village.GetReadOnlyEntities().Single(e => e.ID == nyla.ID);
+            Talk(nyla);
+            Assert.True(Offers("Sideshift"));
+            Assert.False(Offers("Confrontation"));
+            Assert.IsNull(HouseDramaRuntime.GetPathTaken("Vex", "TaintedHeir"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "nyla", "kess_assassination_use"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "nyla", "competing_merchant_valdris"));
+            Choose("LyraRemembered");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("remember what you told me").And.Contain("bottle"));
+            Assert.False(Offers("LyraTruth"));
+
+            var otherNyla = Nyla(4, 6);
+            Talk(otherNyla);
+            Assert.False(Offers("LyraRemembered"), "A second person in the same house did not hear the player speak.");
+        }
+
+        [Test]
+        public void OnlyTheRightTheronCanSupplyTheAccountAndOnlyHisHouseholdCanHearIt()
+        {
+            RegisterVex();
+            HouseDramaRuntime.ActivateDrama("Vex");
+            var nyla = Nyla();
+            var wrongElder = HouseMember("Elder", "sael", "DiminishedHead", 4, 6);
+            Talk(wrongElder);
+            if (Offers("LyraGrief")) Choose("LyraGrief");
+            AskNyla(nyla);
+            Assert.False(Offers("LyraTruth"), "A speaker using Theron's conversation cannot supply his account.");
+
+            HearAboutLyra();
+            var visitor = Nyla(6, 6);
+            visitor.Properties["HouseDramaHomeZone"] = "Overworld.5.9.0";
+            AskNyla(visitor);
+            Assert.False(Offers("LyraTruth"));
+            var wrongHeir = HouseMember("Villager", "sael", "RisingInheritor", 4, 4);
+            Talk(wrongHeir);
+            if (Offers("LyraQuestion")) Choose("LyraQuestion");
+            Assert.False(Offers("LyraTruth"), "Borrowing Nyla's conversation and role does not make this speaker Nyla.");
+            AskNyla(nyla);
+            Assert.True(Offers("LyraTruth"));
+            int tell = ConversationManager.VisibleChoices.ToList().IndexOf(ChoiceTo("LyraTruth"));
+            Assert.True(village.MoveEntity(nyla, 15, 5));
+            Assert.True(ConversationManager.SelectChoice(tell));
+            Assert.AreEqual("LyraQuestion", ConversationManager.CurrentNode.ID, "The displayed choice is stale after Nyla moves away.");
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "nyla", "lyra_tragedy_details"));
+        }
+
         [Test]
         public void HearingSaelWithoutThankingHerSurvivesColdContinueAndOnlyTellingTheronUnlocksHisLetter()
         {

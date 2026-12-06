@@ -171,19 +171,65 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, manager.CachedZoneCount);
         }
 
-        [Test]
-        public void OldTineArrivalRestoresItsSeededHouseButCannotInventALaterDecision()
+        private GameSessionState LoadArchive(string relativePath)
         {
-            string path = Path.Combine(Application.dataPath,
-                "../Docs/DesignLab/evidence/DL-036/borrowed-story/entered-tine/9ba2c3d179134acc9f898addede41f94/Quick.sav.gz");
+            string path = Path.Combine(Application.dataPath, "../Docs/DesignLab/evidence", relativePath, "Quick.sav.gz");
             // The headless harness compiles game types into its executable; the real save
             // refers to generic type arguments in Unity's CavesOfOoo assembly.
             Assembly ResolveGameAssembly(object sender, ResolveEventArgs args) =>
                 args.Name.StartsWith("CavesOfOoo,", StringComparison.Ordinal) ? typeof(Entity).Assembly : null;
-            GameSessionState restored;
             AppDomain.CurrentDomain.AssemblyResolve += ResolveGameAssembly;
-            try { restored = SaveGameService.LoadState(path, factory); }
+            try { return SaveGameService.LoadState(path, factory); }
             finally { AppDomain.CurrentDomain.AssemblyResolve -= ResolveGameAssembly; }
+        }
+
+        [TestCase("DL-047/what-followed-the-bell/back-beside-nerrel/6eae7f1e4f6d4c22b0b4b9a20bc221c2", 12230, true)]
+        [TestCase("DL-025/region-journeys/carrier-replay/at-distillery/a063e2811939474dbc35d354fae2057f", 940, false)]
+        public void ArchivedNylasCanShowTheirWorkWithoutClaimingAnUnrecordedPersonalExchange(
+            string archive, int expectedTick, bool oldHouseFact)
+        {
+            var restored = LoadArchive(archive);
+            Assert.AreEqual(expectedTick, restored.TurnManager.TickCount);
+            Assert.AreEqual(oldHouseFact, HouseDramaRuntime.WitnessKnows("Vex", "nyla", "lyra_tragedy_details"));
+            ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(Application.dataPath,
+                "Resources/Content/Conversations/HouseVex.json")));
+            var heirs = restored.ZoneManager.CachedZones.Values.SelectMany(zone => zone.GetReadOnlyEntitiesWithPart<HouseDramaPart>())
+                .Where(person => person.GetPart<HouseDramaPart>().NpcId == "nyla").ToList();
+            Assert.That(heirs.Count, Is.GreaterThanOrEqualTo(oldHouseFact ? 2 : 1));
+
+            foreach (var nyla in heirs)
+            {
+                var zone = nyla.SpatialZone;
+                var cell = zone.GetEntityCell(nyla);
+                var player = restored.Player;
+                var adjacent = Enumerable.Range(0, 8).Select(i => zone.GetCellInDirection(cell.X, cell.Y, i))
+                    .First(candidate => candidate != null && !candidate.BlocksMovement(player));
+                Assert.True(player.SpatialZone.RemoveEntity(player));
+                Assert.True(zone.AddEntity(player, adjacent.X, adjacent.Y));
+                restored.ZoneManager.SetActiveZone(zone);
+                SettlementRuntime.ActiveZone = zone;
+                Assert.True(ConversationManager.StartConversation(nyla, player));
+                Assert.False(ConversationManager.VisibleChoices.Any(choice => choice.Target == "LyraRemembered"),
+                    "The aggregate legacy fact has no recipient identity.");
+                var choices = ConversationManager.VisibleChoices.ToList();
+                int ask = choices.FindIndex(choice => choice.Target == "LyraQuestion");
+                Assert.GreaterOrEqual(ask, 0);
+                Assert.True(ConversationManager.SelectChoice(ask));
+                Assert.False(ConversationManager.VisibleChoices.Any(choice => choice.Target == "LyraTruth"),
+                    "Neither the old house fact nor a player's journal supplies Theron's words.");
+                int checkBottle = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Text.Contains("check a bottle"));
+                Assert.GreaterOrEqual(checkBottle, 0);
+                Assert.True(ConversationManager.SelectChoice(checkBottle));
+                Assert.That(ConversationManager.CurrentText, Does.Contain("read").And.Not.Contain("you told me"));
+                ConversationManager.EndConversation();
+            }
+            Assert.AreEqual(oldHouseFact, HouseDramaRuntime.WitnessKnows("Vex", "nyla", "lyra_tragedy_details"));
+        }
+
+        [Test]
+        public void OldTineArrivalRestoresItsSeededHouseButCannotInventALaterDecision()
+        {
+            var restored = LoadArchive("DL-036/borrowed-story/entered-tine/9ba2c3d179134acc9f898addede41f94");
             manager = restored.ZoneManager;
             Assert.AreEqual(5016, restored.TurnManager.TickCount);
             Assert.AreEqual(TineCompositionPlan.ZoneID, manager.ActiveZone.ZoneID);
