@@ -157,6 +157,16 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void FrozenObserverCanStillInspectVisibleCalm()
+        {
+            var (zone, player, target) = CreateCalmEncounter();
+            target.GetPart<BrainPart>().PushGoal(new NoFightGoal(8) { BreakOnDamage = true });
+            Assert.True(player.ApplyEffect(new FrozenEffect(1), target, zone));
+            Assert.That(LookQueryService.BuildSnapshot(player, zone, 11, 10).DetailLines,
+                Does.Contain("Calm: up to 8 of its turns left."));
+        }
+
+        [Test]
         public void MagicalCalm_CoveredExpiredGoalKeepsWarningUntilRemoved()
         {
             var (zone, player, target) = CreateCalmEncounter();

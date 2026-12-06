@@ -89,8 +89,8 @@ namespace CavesOfOoo.Core
                 && primary.GetPart<PhysicsPart>().InInventory == null && primary.GetPart<PhysicsPart>().Equipped == null;
             var peace = currentVisibleTarget ? primary.GetPart<BrainPart>()?.FindGoal<NoFightGoal>() : null;
             if (peace is { BreakOnDamage: true, Duration: > 0 } && player?.HasTag("Player") == true
-                && WorldResourceActions.ActorCurrent(player, zone) && !CombatSystem.IsDeathHandled(primary)
-                && primary.GetStatValue("Hitpoints", 1) > 0)
+                && WorldResourceActions.Ground(player, zone) && !CombatSystem.IsDeathHandled(player)
+                && !CombatSystem.IsDeathHandled(primary) && primary.GetStatValue("Hitpoints") > 0)
             {
                 // AI age advances on the creature's actions, independently of the caster's cooldown.
                 int remaining = peace.Duration - peace.Age;
