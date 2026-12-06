@@ -1,0 +1,123 @@
+2026-12-06T04:59:38+00:00 | Unreminded continuation by the original simulated player, seed 137 edition 5. From memory: I left at dusk in the small southwestern house beside Yevven and the seated merchant, with the ore still outstanding. A gremlin had hurt me. Yevven warned me about the well, and Kesset the well-keeper was shaken when the other smith died. That is who I want to find next. My first input would be L then Tab to get my bearings and see who is in sight, then head back toward the central square. No frame, reminder or prior journal was provided before recall., source 1657448895f2f084ce2e865953bce8187efdd75e. Native executable SHA-256 335135f554a3093d5ec671384d559d3264998db1178260a9379fe41545e8a629.
+2026-12-06T04:59:38+00:00 | Continue independent fresh profile from DL-052/who-is-in-the-square/inside-at-dusk/a063e2811939474dbc35d354fae2057f, turn 5590, Overworld.10.10.0. Quick.sav.gz SHA-256 e96d7d365a9f7d3d0dc59badcfe6b605eda784afe7e11577c90c4980967d366c; Quick.json SHA-256 f30e60ac3ed4e1a63d8296f9e6f900bea12e892f083912a00ec6a07c374e5618.
+2026-12-06T04:59:45+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T05:00:09+00:00
+Frame: view-001.png
+
+2026-12-06T05:00:19+00:00
+I'm back in the same little house at Dusk, with 21 health. I still want to ask Kesset what happened and inspect the well.
+Look then Tab should show me if the keeper is already in sight.
+Requested keys: l tab
+Keys: l tab
+Frame: view-002.png
+
+2026-12-06T05:00:24+00:00
+I recognize Kess, Yevven and Brinna. I'll leave by the eastern door and aim for the central square where I remember a grey ring amid little green plants.
+I should reach a spot where I can see the square and tell whether that is the well.
+Requested keys: esc esc kp3 right right right right right right right right right right kp9 kp9 kp9 kp9
+Keys: esc esc kp3 right right right right right right right right right right kp9 kp9 kp9 kp9
+Frame: view-003.png
+
+2026-12-06T05:00:35+00:00
+Now Dark. I'm on a damp flagstone directly below the grey ring. That certainly suggests water. The elder stopped bleeding too.
+Interact north should tell me the condition of this well and what I can do besides drink.
+Requested keys: c up
+Keys: c up
+Frame: view-004.png
+
+2026-12-06T05:00:40+00:00
+It's a fouled well, with a cracked ring. Yevven was right. I won't drink here. I want to help mend the crack.
+Examine might tell me what material is needed and where the keeper went.
+Requested keys: x
+Keys: x
+Frame: view-005.png
+
+2026-12-06T05:00:45+00:00
+One silver sand and a well maintenance manual for a lasting repair. The purification rite is a temporary alternative. I have neither material; the keeper might teach the rite. I want to read the rest.
+The next page may have a lead.
+Requested keys: right
+Keys: right
+Frame: view-006.png
+
+2026-12-06T05:00:50+00:00
+No more hints. There is a chest just northeast. A manual or sand could be in that chest; it costs nothing to look. I'll also check for Kesset.
+I expect to be back outside the examine menu, with people in sight listed.
+Requested keys: esc l tab
+Keys: esc l tab
+Frame: view-007.png
+
+2026-12-06T05:00:55+00:00
+Only the gremlin is in sight. The chest looks unguarded, but I can check it using the cursor before walking closer.
+I expect an examine or open option on the chest cell.
+Requested keys: esc kp9 kp9 right enter
+Keys: esc kp9 kp9 right enter
+Frame: view-008.png
+
+2026-12-06T05:01:01+00:00
+The chest can be opened. If this is a town supply chest there might be repair supplies.
+Open should let me check its contents.
+Requested keys: o
+Keys: o
+Frame: view-009.png
+
+2026-12-06T05:01:06+00:00
+Chest is out of reach. I can take two steps northeast to stand beside it. The gremlin is still at a distance and Calm is ready.
+I will open it up close for a better look.
+Requested keys: esc kp9 kp9 c right o
+Keys: esc kp9 kp9 c right o
+Frame: view-010.png
+
+2026-12-06T05:01:13+00:00
+Water-Keeper's Grimoire, Mending Rite Grimoire and Kindle Rite Grimoire! The first almost has to be the short-term answer. I'll take only that one and read it.
+Enter should take the purple book into my pack. I'll look in inventory to read it.
+Requested keys: enter esc i
+Keys: enter esc i
+Frame: view-011.png
+
+2026-12-06T05:01:18+00:00
+My sword was in my right hand; that explains why I noticed a dagger on the last trip. Tab for inventory.
+I expect to find the new book listed among the other books.
+Requested keys: tab
+Keys: tab
+Frame: view-012.png
+
+2026-12-06T05:01:23+00:00
+Water-Keeper's Grimoire is the ninth item. I'll open the item actions.
+Eight downward moves and Enter should select that book.
+Requested keys: down down down down down down down down enter
+Keys: down down down down down down down down enter
+Frame: view-013.png
+
+2026-12-06T05:01:30+00:00
+The book is selected, and read is available.
+I'll learn the water rite if this is the correct grimoire.
+Requested keys: enter
+Keys: enter
+Frame: view-014.png
+
+2026-12-06T05:01:35+00:00
+I learned water purification! I just want clean water for the village until we can fix the ring.
+I will step southwest once and use C west on the well. I expect a purify action.
+Requested keys: enter esc kp1 c left
+Keys: enter esc kp1 c left
+Frame: view-015.png
+
+2026-12-06T05:01:41+00:00
+Purify the well appeared. I will do it even though the crack means it will only last for a while.
+I expect clear water and some confirmation the rite worked.
+Requested keys: p
+Keys: p
+Frame: view-016.png
+
+2026-12-06T05:01:48+00:00
+The bitter water is purified. Kesset may be home at this hour. Before looking among the houses, I want to return the grimoire so someone else here can use it.
+I'll step back beside the chest and view my pack in its storage menu.
+Requested keys: enter kp9 c right o right
+Keys: enter kp9 c right o right
+Frame: view-017.png
+
+2026-12-06T05:01:56+00:00
+The book is marked L. I'll leave it and go west along the path, past the house I already visited, to see who is closer to the woods. That's where the snake first seemed to be.
+The log should say I returned the book. Westward walking should open sight into other houses.
+Requested keys: l esc left left left left left left left left left left left left left left l tab
