@@ -84,7 +84,7 @@ namespace CavesOfOoo.Tests
             Assert.True(TradeSystem.FireStartTradeEvent(Actor, keeper));
         }
 
-        [TestCase("gone")] [TestCase("moved")] [TestCase("duplicate stall")]
+        [TestCase("gone")] [TestCase("moved")] [TestCase("outside the shop")] [TestCase("duplicate stall")]
         [TestCase("duplicate keeper")] [TestCase("other service")] [TestCase("no saved post")]
         [TestCase("carried")] [TestCase("dead keeper")] [TestCase("different settlement")]
         public void InvalidWorkplaceCannotRouseTheKeeper(string change)
@@ -95,6 +95,10 @@ namespace CavesOfOoo.Tests
             {
                 case "gone": Zone.RemoveEntity(stall); break;
                 case "moved": Zone.MoveEntity(stall, at.X, at.Y + 1); break;
+                case "outside the shop":
+                    Assert.True(Zone.MoveEntity(stall, 2 * home.X - at.X, home.Y));
+                    Zone.GetEntityCell(stall).Explored = Zone.GetEntityCell(stall).IsVisible = true;
+                    break;
                 case "duplicate stall": Place("MarketStall", at.X, at.Y); break;
                 case "duplicate keeper": Place("Provisioner", 39, 7); break;
                 case "other service": keeper.GetPart<TraderPart>().StockTable = "FarmerStock"; break;
@@ -220,6 +224,41 @@ namespace CavesOfOoo.Tests
             Assert.True(Zone.RemoveEntity(obstruction));
             for (int i = 0; i < 40 && Zone.GetEntityCell(keeper) != home; i++) Turn();
             Assert.AreSame(home, Zone.GetEntityCell(keeper));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void BreakingTheWallBehindTheKeeperLeavesTheirCounterInService(bool counterToEast)
+        {
+            if (counterToEast)
+            {
+                // The ordinary town stamp reverses the court's counter and keeper positions.
+                var westPost = Zone.GetEntityCell(stall);
+                Assert.True(Zone.MoveEntity(stall, home.X, home.Y));
+                home = westPost;
+                brain.Stay(home.X, home.Y);
+            }
+            var counterCell = Zone.GetEntityCell(stall);
+            counterCell.Explored = counterCell.IsVisible = true;
+            string ReadCounter() => stall.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, counterCell);
+            StringAssert.Contains("from Dawn through Height", ReadCounter());
+
+            var wallCell = Zone.GetCell(home.X - Math.Sign(counterCell.X - home.X), home.Y);
+            var wall = wallCell.Objects.Single(e => e.BlueprintName == "StoneWall");
+            Assert.True(partyOrigin.RemoveEntity(Actor));
+            Assert.True(Zone.AddEntity(Actor, home.X, home.Y + 1));
+            Assert.True(DestructionSystem.IsWithinStrikeReach(Actor, wall, Zone));
+            var rng = new Random(84);
+            int swings = wall.GetPart<DestructiblePart>().HP;
+            while (swings-- > 0 && Zone.GetEntityCell(wall) != null)
+                DestructionSystem.StrikeStructure(wall, Actor, Zone, rng);
+            Assert.IsNull(Zone.GetEntityCell(wall));
+            Assert.AreSame(counterCell, Zone.GetEntityCell(stall));
+            StringAssert.Contains("from Dawn through Height", ReadCounter());
+
+            SetTick(6440);
+            for (int i = 0; i < 40 && Zone.GetEntityCell(keeper) != home; i++) Turn();
+            Assert.AreSame(home, Zone.GetEntityCell(keeper));
+            Assert.False(bed.GetPart<BedPart>().Occupied);
         }
     }
 }

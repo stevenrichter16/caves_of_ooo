@@ -70,8 +70,8 @@ namespace CavesOfOoo.Core
             home = brain.HasStartingCell ? zone.GetCell(brain.StartingCellX, brain.StartingCellY) : zone.GetEntityCell(keeper);
             if (home == null) return null;
             Entity counter = null;
-            // Both orientations of the stamped shop put the counter two cells from K,
-            // with a stone wall at the keeper's back. Older posts can have bare grass.
+            // Both shop orientations leave an aisle between K and the counter.
+            // Older posts can have bare grass, and players can break the walls.
             for (int direction = -1; direction <= 1; direction += 2)
             {
                 var cell = zone.GetCell(home.X + 2 * direction, home.Y);
@@ -81,7 +81,7 @@ namespace CavesOfOoo.Core
                     if (candidate.BlueprintName != "MarketStall") continue;
                     if (counter != null || !WorldResourceActions.Ground(candidate, zone)
                         || !candidate.GetPart<PhysicsPart>().Solid || candidate.HasPart<DraggedPart>()
-                        || zone.GetCell(home.X - direction, home.Y)?.Objects.Exists(e => e.BlueprintName == "StoneWall") != true)
+                        || zone.GetCell(home.X + direction, home.Y).Objects.Exists(e => e.BlueprintName == "StoneWall"))
                         return null;
                     counter = candidate;
                 }
