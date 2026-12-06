@@ -1,0 +1,104 @@
+Directed ordinary-waiting diagnostic, marked native Editor on installed 25bf58b3a9952ba8cf8948d5855ab6f0c42e8a3c (MVID 7388bd7d-423e-4458-a08c-93bd826ec37e). I resume a private copy of Pell’s at-the-empty-stall save, seed 84, T5520, 28/40 HP, 50 drams; SHA-256 80843588b7536ffbe9596f15a0f6057c4038f203dc6c9176fbe5e8fa5db39339. Pell stopped at dusk. In this separate diagnostic I will wait within sight of the right-hand stall, watching for danger and an ordinary chance to trade through morning and daylight. I am testing the wait, not buying automatically or seeking an address elsewhere.
+
+2026-12-06T01:29:28+00:00
+The saved traveler stopped after finding an empty counter twice. I want to see if opening time changes the service without leaving the stall.
+Look at the starting square and nearby pressure.
+Frame: view-001.png
+
+2026-12-06T01:29:36+00:00
+I am at (42,6), Dusk, with the right-hand counter visible and no attackers in the square. I'll wait from beside the stall so I can interact as soon as someone appears.
+Go two steps east and inspect the counter's contents.
+Keys: RightArrow RightArrow C UpArrow A
+Frame: view-002.png
+
+2026-12-06T01:29:44+00:00
+At Dusk the list still has only market stall and grass. I'm in the shop at (44,6) beside the counter; no nearby creature is threatening me. I will stay in place.
+Close the menu and wait ten turns, watching the room.
+Keys: Escape Period Period Period Period Period Period Period Period Period Period
+Frame: view-003.png
+
+2026-12-06T01:29:57+00:00
+Ten waits passed. The only reports concern a wet child. I'm still at 28 HP; neither a trader nor a threat is visible in the little room.
+Stay by the counter through another ten ordinary turns.
+Keys: Period Period Period Period Period Period Period Period Period Period
+Frame: view-004.png
+
+2026-12-06T01:30:08+00:00
+Dark has arrived. Twenty waits haven't changed the room; this is the first time I would rather wait until dawn in one go than keep checking after every few turns. I'll remain here for the daylight test while it stays safe.
+Check the stall square in the Dark.
+Keys: C UpArrow A
+Frame: view-005.png
+
+2026-12-06T01:30:16+00:00
+The Dark counter still offers just stall and grass. No attack or injury. I'll look again as morning approaches.
+Close the counter view and wait eleven turns.
+Keys: Escape Period Period Period Period Period Period Period Period Period Period Period
+Frame: view-006.png
+
+2026-12-06T01:30:31+00:00
+The square has stayed quiet. The adjacent counter still looks unattended in the Dark, and I'm staying at the same spot.
+Wait twelve ordinary turns in the right-hand shop.
+Keys: Period Period Period Period Period Period Period Period Period Period Period Period
+Frame: view-007.png
+
+2026-12-06T01:30:44+00:00
+The room is still empty on my side of the lane. I have waited 43 times and taken no damage.
+Wait three more turns for the next time-of-day change.
+Keys: Period Period Period
+Frame: view-008.png
+
+2026-12-06T01:30:50+00:00
+The HUD now says Dawn. No one has approached my spot and I can see the stall. Before I assume anything about opening hours, I'll check the actual menu.
+Look for the provisioner or a service at the counter in the first Dawn frame.
+Keys: C UpArrow A
+Frame: view-009.png
+
+2026-12-06T01:30:57+00:00
+At Dawn the list is still just market stall and grass. I might have arrived before the shop opens. I'll stay through Dawn into full daylight and decide then.
+Close the menu and wait eleven morning turns.
+Keys: Escape Period Period Period Period Period Period Period Period Period Period Period
+Frame: view-010.png
+
+2026-12-06T01:31:10+00:00
+The shop and my health look unchanged. I still don't see anyone behind or beside the stall.
+Remain in place for twelve more Dawn turns.
+Keys: Period Period Period Period Period Period Period Period Period Period Period Period
+Frame: view-011.png
+
+2026-12-06T01:31:23+00:00
+It is late Dawn. I will allow a traveler enough time to walk here even if they did not leave until full daylight. No nearby pressure has appeared.
+Continue waiting through the band change.
+Keys: Period Period Period Period Period Period Period Period Period Period Period Period
+Frame: view-012.png
+
+2026-12-06T01:31:36+00:00
+The HUD reads Height. I have spent five turns in this band. I'll inspect the actual service menu again, then let more daytime pass if it is still empty.
+Inspect the counter during Height.
+Keys: C UpArrow A
+Frame: view-013.png
+
+2026-12-06T01:31:44+00:00
+The menu still lists market stall and grass. I might be occupying the spot a trader wants while I wait. I'll stand off to the side, leaving both the entrance and the square immediately south of the counter free.
+Step east to the far side of the little room, then wait nine more daytime turns.
+Keys: Escape RightArrow RightArrow Period Period Period Period Period Period Period Period Period
+Frame: view-014.png
+
+2026-12-06T01:31:59+00:00
+The daytime shop has remained quiet from the far corner. My health hasn't changed and no one is serving at the counter. I will allow a few more turns with the approach clear, then make a final check.
+Wait eight ordinary turns in sight of the stall.
+Keys: Period Period Period Period Period Period Period Period
+Frame: view-015.png
+
+2026-12-06T01:32:10+00:00
+I can still see the vacant stall and the shop door, with neither a nearby threat nor a service interaction. I'll approach the counter from its east side this time.
+Step northwest and inspect the counter west of me.
+Keys: Numpad7 C LeftArrow A
+Frame: view-016.png
+
+2026-12-06T01:32:18+00:00
+The ordinary menu still lists market stall and grass, with no person to speak to. I have waited through Dawn and most of Height, including time with my original square clear. I would stop waiting here now and keep the 50 drams. My HP is still 28/40, and I bought nothing.
+Close the counter and save my final position beside the stall.
+Keys: Escape
+Frame: view-017.png
+
+Directed baseline receipt. The game clock advanced from 5520 to 6550 over 103 paid turns: 98 ordinary waits and five steps. The journal contains 17 settled Game-view captures. The last counter check was 25 turns into Height. I first wanted to stop checking every few turns after my twentieth wait at Dark. By the last check I would leave the oil errand for another time. The original dusk checkpoint was left intact. Final private F5 SHA-256 9f2268431fe2d6924898b364fd36ac6525fb2cad7e1146a16c4e34f317dfa746.
