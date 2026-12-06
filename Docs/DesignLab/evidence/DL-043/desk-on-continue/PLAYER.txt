@@ -1,0 +1,23 @@
+2026-12-06T00:48:13+00:00 | Directed final-build verification by coordinator from Elm’s actual turn-4790 saved desk; open the interaction menu and take its normal default., source 548fa7cd9df464f1b9f5a9071e5ee1721350b831. Native executable SHA-256 209d9c0adcafee71b05a25f7480c8219e3f9d08eed89077abac98ebcf510141a.
+2026-12-06T00:48:13+00:00 | Continue independent fresh profile from DL-043/elm-at-the-register/at-the-desk/d712f418808244cf9d9006e7986fa4b7, turn 4790, Overworld.14.9.0. Quick.sav.gz SHA-256 2241bdfad464fa3abe7811865e1e4b53fee003f9b74601cbdc4c79f799e7fe78; Quick.json SHA-256 c3484946c83cd3f9ca339491499f8e9cad3696c2afd8f6e0bbc54f8a3a45f89a.
+2026-12-06T00:48:21+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T00:48:23+00:00
+Directed check after cold Continue: open the southwest copying desk. Inspect the selected first action.
+Requested keys: c kp1
+Keys: c kp1
+Frame: view-001.png
+
+2026-12-06T00:48:42+00:00
+Examine is selected. The visible menu assigns x to examine and a to break.
+I press Enter on the selected row. I expect the existing register, with the desk undamaged.
+Requested keys: enter
+Keys: enter
+Frame: view-002.png
+
+2026-12-06T00:48:53+00:00
+The selected default opened the filed recommendation; the lamp is out, and structure remains 14/14.
+Close and save beside the same desk.
+Requested keys: enter f5
+Keys: enter f5
+Frame: view-003.png
