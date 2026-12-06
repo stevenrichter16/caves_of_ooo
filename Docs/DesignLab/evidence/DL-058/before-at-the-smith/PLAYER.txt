@@ -1,0 +1,11 @@
+2026-12-06T07:00:34+00:00 | Source-informed designer verification. Continue the independent maker at their actual stopping place. Inspect the working facilities and the pre-existing fire-clay action. This operator knows that one fire clay can make a tonic flask. No items, location, or station state modified., source dcfa3e47f888e258331c84e3e0bf729ce2c0dbc2. Native executable SHA-256 8f4a135942c5366c491ebf489368ef7195fdd59ceb9e99b36d8a8a5047816fc9.
+2026-12-06T07:00:34+00:00 | Continue independent fresh profile from DL-058/making-something-from-the-trip/beside-the-smith/1ed8c1d7000a4a14bad759948c5dd678, turn 7350, Overworld.6.6.0. Quick.sav.gz SHA-256 002c6d2f07162d6ac059f38a0115df8d67a66acee54ce7c7ae8134593bf34e45; Quick.json SHA-256 a8cb5f234b4b963cd34b4a5c6a31f41306dc2cc98d7f5d27ace14cd15bf95a36.
+2026-12-06T07:00:42+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T07:00:54+00:00 | I am just inside the workshop with the weaponsmith ahead. I will go around them and inspect the red fitting on the north wall. | Keys kp9 up c kp7 | smith-workshop.jpg
+2026-12-06T07:00:58+00:00 | The forge lists heads, hafts, bindings, quenches and a dagger. I will read its last two rows before trying the clay itself. | Keys down*13 | forge-last-rows.jpg
+2026-12-06T07:01:06+00:00 | There is a spread-brine action but no flask in the forge list. I will examine the fire clay in my pack while standing here. | Keys esc i | bag.jpg
+2026-12-06T07:01:09+00:00 | I will look for the remaining measure under Inventory. | Keys tab
+2026-12-06T07:01:13+00:00 | One fire clay and all three reagents are here. I will select the clay and open its actions. | Keys down*10 enter | clay-in-pack.jpg
+2026-12-06T07:01:19+00:00 | The two-clay recipe is disabled. I can fire a tonic flask with the one clay I already have. I will do that here. | Keys c | one-clay-result.jpg
+2026-12-06T07:01:23+00:00 | The log says I prepared one fire clay. I will verify the resulting empty flask and keep the four other materials for the later comparison. | Keys i tab | bottle-in-pack.jpg
+2026-12-06T07:01:57+00:00 | I see one empty tonic flask and no fire clay. All three recovered reagents remain. I am saving my verification copy here. | Keys esc f5
