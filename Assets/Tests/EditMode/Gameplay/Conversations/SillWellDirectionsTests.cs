@@ -82,6 +82,92 @@ namespace CavesOfOoo.Tests
             return ConversationManager.CurrentNode.Text;
         }
 
+        private static string ReadTopic(string topic)
+        {
+            Go(topic);
+            string text = ConversationManager.CurrentText;
+            Go("Start");
+            return text;
+        }
+
+        [TestCase("Fields")]
+        [TestCase("WellClue")]
+        public void FarmerDistinguishesTheCurrentWellFromTheGeneralFieldsAccount(string topic)
+        {
+            var farmer = Resident("Farmer", "Farmer_1");
+            Visit(farmer);
+            var site = world.SettlementManager.GetSite(town.ZoneID, "MainWell");
+            Assert.AreEqual(RepairStage.Fouled, site.Stage);
+            string fouled = ReadTopic(topic);
+            Assert.That(fouled, Does.Contain("heard").And.Contain("cistern").And.Contain("don't know where"));
+            Assert.That(fouled, Does.Contain("bitter").And.Contain("square").And.Contain("crack"));
+            site.Stage = RepairStage.TemporarilyPurified;
+            Assert.That(ReadTopic(topic), Does.Contain("sweet").And.Contain("crack"));
+            site.Stage = RepairStage.StableRepair;
+            Assert.That(ReadTopic(topic), Does.Contain("rebuilt"));
+            site.Stage = RepairStage.ImprovedWithCaretaker;
+            Assert.That(ReadTopic(topic), Does.Contain("keeper").And.Contain("rebuilt"));
+            Assert.IsEmpty(SillWellDirections.Read(player));
+
+            // A different resident using these shared nodes cannot speak for Sill's well.
+            Accept();
+            site.Stage = RepairStage.Fouled;
+            scribe.GetPart<ConversationPart>().ConversationID = "Farmer_1";
+            Visit(scribe);
+            Assert.AreEqual(-1, DirectionRow());
+            Go(topic);
+            Assert.AreEqual(ConversationManager.CurrentNode.Text, ConversationManager.CurrentText);
+            Assert.That(ConversationManager.CurrentText, Is.Not.Empty.And.Not.EqualTo(fouled));
+            Assert.That(ConversationManager.CurrentText.ToLowerInvariant(), Does.Not.Contain("cistern"));
+            Assert.False(ConversationManager.VisibleChoices.Any(choice => choice.Text.Contains("starts uphill")),
+                "The listener can acknowledge a crop observation without confirming a source uphill.");
+        }
+
+        [Test]
+        public void ReturningListenerCanAskTheFarmerForRecordsWithoutRepeatingTheFieldsAccount()
+        {
+            player.Properties["HeardWellSeep"] = "true";
+            player = PartRoundTripHelper.RoundTripEntityViaTokenGraph(player);
+            StoryletPart.LocalPlayer = player;
+            var farmer = Resident("Farmer", "Farmer_1");
+            Visit(farmer);
+            Assert.AreEqual(-1, DirectionRow());
+            Assert.That(ReadTopic("OvenTrouble"), Does.Contain("oven"));
+            Accept();
+            Visit(farmer);
+            Assert.IsEmpty(SillWellDirections.Read(player));
+            string directions = Ask();
+            Assert.That(directions, Does.Contain("village elder").And.Contain("builders' well records"));
+            Assert.That(SillWellDirections.Read(player).Single(), Does.Contain(farmer.GetDisplayName()).And.Contain(directions));
+            Assert.AreEqual("true", player.GetProperty("HeardWellSeep"));
+            Assert.False(elder.Properties.ContainsKey("ElderGaveWellManual"));
+            Assert.False(ConversationPredicates.Evaluate("IfHaveItem", elder, player, "WellMaintenanceManual"));
+            Assert.AreEqual(0, acts.GetQuestState(Quest).CurrentStageIndex);
+        }
+
+        [Test]
+        public void FarmerCannotSendTheListenerToWorkOnAMissingOrRepairedWell()
+        {
+            var farmer = Resident("Farmer", "Farmer_1");
+            Accept();
+            Visit(farmer);
+            var site = world.SettlementManager.GetSite(town.ZoneID, "MainWell");
+            site.Stage = RepairStage.ImprovedWithCaretaker;
+            ConversationManager.RefreshVisibleChoices();
+            Assert.AreEqual(-1, DirectionRow());
+            site.Stage = RepairStage.TemporarilyPurified;
+            ConversationManager.RefreshVisibleChoices();
+            int row = DirectionRow();
+            Assert.GreaterOrEqual(row, 0);
+            var well = town.GetReadOnlyEntitiesWithPart<WellSitePart>().Single(e =>
+                e.GetPart<WellSitePart>().SiteId == "MainWell");
+            Assert.True(town.RemoveEntity(well));
+            Assert.True(ConversationManager.SelectChoice(row));
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(-1, DirectionRow());
+            Assert.IsEmpty(SillWellDirections.Read(player));
+        }
+
         [Test]
         public void OriginalScribeRecordsAnAskedForLeadWithoutIssuingTheBook()
         {
@@ -121,19 +207,21 @@ namespace CavesOfOoo.Tests
             Assert.That(SillWellDirections.Read(player).Single(), Does.Contain(keeper.GetDisplayName()));
         }
 
-        [Test]
-        public void OnceGivenHandbookIsNeverOfferedByProxyOrAttributedToAHouseholdElder()
+        [TestCase("Scribe", "Scribe_1")]
+        [TestCase("Farmer", "Farmer_1")]
+        public void OnceGivenHandbookIsNeverOfferedByProxyOrAttributedToAHouseholdElder(string role, string dialogue)
         {
+            var guide = Resident(role, dialogue);
             Accept();
             Visit(elder);
             Go("GiveManual");
             Go("Start");
             Assert.True(ConversationPredicates.Evaluate("IfHaveItem", elder, player, "WellMaintenanceManual"));
-            Visit(scribe);
+            Visit(guide);
             Assert.That(Ask(), Does.Contain("manual you have").And.Not.Contain("Ask the village elder"));
             var inventory = player.GetPart<InventoryPart>();
             Assert.True(inventory.TryConsumeOne(inventory.Objects.Single(e => e.BlueprintName == "WellMaintenanceManual")));
-            Visit(scribe);
+            Visit(guide);
             Assert.That(Ask(), Does.Contain("already gone out").And.Not.Contain("Ask the village elder"));
 
             Assert.True(town.RemoveEntity(elder));
@@ -142,7 +230,7 @@ namespace CavesOfOoo.Tests
             houseElder.AddPart(new HouseDramaPart { DramaID = "Vex", NpcId = "theron", NpcRole = "DiminishedHead" });
             houseElder.GetPart<ConversationPart>().ConversationID = "Drama_Vex_DiminishedHead";
             Assert.True(town.AddEntity(houseElder, 1, 1));
-            Visit(scribe);
+            Visit(guide);
             Assert.That(Ask(), Does.Contain("couldn't tell you where").And.Not.Contain("Ask the village elder"));
         }
 

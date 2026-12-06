@@ -35,6 +35,8 @@ namespace CavesOfOoo.Core
                 "keeper" => node == "NeedRepair" && dialogue == "WellKeeper_1" && speaker.BlueprintName == "WellKeeper"
                     && (string.IsNullOrEmpty(giver) || giver == speaker.ID),
                 "scribe" => node == "Start" && dialogue == "Scribe_1" && CivilianAidPart.FindSillScribe(zone, world) == speaker,
+                "farmer" => node == "Start" && dialogue == "Farmer_1"
+                    && FarmersWell(speaker, player, zone)?.Stage is RepairStage.Fouled or RepairStage.TemporarilyPurified,
                 _ => false
             };
         }
@@ -44,18 +46,52 @@ namespace CavesOfOoo.Core
             && person.HasPart<BrainPart>() && !person.HasPart<HouseDramaPart>() && FactionManager.GetFaction(person) == "Villagers"
             && WorldResourceActions.Ground(person, zone) && SecondExplorationActions.Live(person) && !FactionManager.IsHostile(person, player);
 
+        private static RepairableSiteState FarmersWell(Entity speaker, Entity player, Zone zone)
+        {
+            if (zone?.ZoneID != SillCourtComposition.ZoneID || player?.HasTag("Player") != true
+                || !WorldResourceActions.Nearby(player, speaker, zone)) return null;
+            bool IsFarmer(Entity person) => person?.BlueprintName == "Farmer"
+                && person.GetPart<ConversationPart>()?.ConversationID == "Farmer_1" && Resident(person, player, zone)
+                && person.GetPart<BrainPart>().PartyLeader == null && !person.HasEffect<RecruitedEffect>();
+            if (!IsFarmer(speaker) || zone.GetReadOnlyEntitiesWithPart<ConversationPart>().Any(e => e != speaker && IsFarmer(e)))
+                return null;
+            var wells = zone.GetReadOnlyEntitiesWithPart<WellSitePart>()
+                .Select(e => e.GetPart<WellSitePart>().LocalWell(zone)).Where(manager => manager != null).Take(2).ToArray();
+            return wells.Length == 1 && wells[0].TryGetExistingSite(zone.ZoneID, SettlementSiteDefinitions.MainWellSiteId, out var site)
+                && site.SiteType == RepairableSiteType.Well ? site : null;
+        }
+
+        internal static string DescribeFields(Entity speaker, Entity player, string node, string fallback)
+        {
+            if (node != "Fields" && node != "WellClue") return fallback;
+            var observation = FarmersWell(speaker, player, speaker?.SpatialZone)?.Stage switch
+            {
+                RepairStage.Fouled => "The water still draws bitter. Look at the filtration ring on the well in the square. You can see the crack.",
+                RepairStage.TemporarilyPurified => "The water draws sweet now. Look at the well in the square and you'll still see the crack in its ring.",
+                RepairStage.StableRepair => "The ring at the well in the square has been rebuilt. Draw a bucket there and taste the water now.",
+                RepairStage.ImprovedWithCaretaker => "The keeper learned to tend the rebuilt ring. Try a draw at the well in the square.",
+                _ => null
+            };
+            if (observation == null) return fallback;
+            const string rumor = "I've heard people blame an old cistern. I've never seen it and I don't know where it stood.";
+            return node == "Fields" ? fallback + " " + rumor + " " + observation : rumor + " " + observation;
+        }
+
         internal static string Ask(Entity speaker, Entity player, string topic)
         {
             if (!CanAsk(speaker, player, topic)) return "directions_unavailable";
             var zone = speaker.SpatialZone;
             string text = ManualReply(speaker, player, zone);
-            if (zone.GetReadOnlyEntitiesWithPart<TraderPart>().Any(e => e.BlueprintName == "Merchant" && Resident(e, player, zone)))
+            bool farmerSeesSand = topic == "farmer"
+                && SettlementManager.FindWellRepairItem(player, SettlementRepairDefinitions.SilverSandBlueprint) != null;
+            if (!farmerSeesSand && zone.GetReadOnlyEntitiesWithPart<TraderPart>().Any(e => e.BlueprintName == "Merchant" && Resident(e, player, zone)))
                 text += " Try the village merchant for silver sand.";
             var world = WorldLocationContext.For(zone);
-            if (SillSettlingPocket.Supported(world, zone) && zone.GetReadOnlyEntitiesWithPart<SillSettlingDepositPart>()
+            if (!farmerSeesSand && SillSettlingPocket.Supported(world, zone) && zone.GetReadOnlyEntitiesWithPart<SillSettlingDepositPart>()
                 .Any(e => e.BlueprintName == SillSettlingPocket.Deposit && WorldResourceActions.Ground(e, zone)
                     && e.GetPart<SillSettlingDepositPart>().WorldKey == world.Exploration.WorldKey))
                 text += " The settling pocket south of the square may still hold sand. Draw off its shallow water to see.";
+            if (farmerSeesSand) text += " You've already got the silver sand.";
             string giver = StoryletPart.Current.GetClosure(ConcernRegistry.QuestIdFor("sill.well"))?.GiverId;
             bool canReturn = topic == "keeper" || zone.GetReadOnlyEntitiesWithPart<ConversationPart>().Any(e =>
                 e.BlueprintName == "WellKeeper" && (string.IsNullOrEmpty(giver) || e.ID == giver)

@@ -167,6 +167,7 @@ namespace CavesOfOoo.Core
         public static string DescribeConversation(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (conversation == "WellKeeper_1") return SillWellDirections.DescribeCare(speaker, node, fallback);
+            if (conversation == "Farmer_1") return SillWellDirections.DescribeFields(speaker, listener, node, fallback);
             if (!TryConversationContext(speaker, listener, conversation, node, out var zone, out var manager, out string place, out string culture)) return fallback;
             if (node == "Start") return Observation(culture, place);
             if (node == "PassingThrough")

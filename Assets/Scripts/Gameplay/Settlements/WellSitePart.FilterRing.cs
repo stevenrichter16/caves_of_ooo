@@ -13,7 +13,7 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 41;
 
-        SettlementManager LocalWell(Zone zone)
+        internal SettlementManager LocalWell(Zone zone)
         {
             var world = WorldLocationContext.For(zone);
             var owner = ParentEntity;

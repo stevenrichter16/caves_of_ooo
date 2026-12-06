@@ -1070,15 +1070,20 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "If you're here about the fields, speak plain. The watervines haven't liked the well water for weeks.",
+          "Text": "If you're here about the fields, speak plain. I can tell you what came up on my vines.",
           "Choices": [
             {
               "Text": "What changed in the fields?",
               "Target": "Fields"
             },
             {
-              "Text": "Do you know what's wrong with the well?",
+              "Text": "What makes you wonder about the well water?",
               "Target": "WellClue"
+            },
+            {
+              "Text": "Who keeps the builders' records for the well?",
+              "Predicates": [{ "Key": "IfCanAskSillWellDirections", "Value": "farmer" }],
+              "Actions": [{ "Key": "AskSillWellDirections", "Value": "farmer" }]
             },
             {
               "Text": "What happened to the oven?",
@@ -1154,10 +1159,10 @@
         },
         {
           "ID": "Fields",
-          "Text": "Leaves came up dull and the vines lost their sweetness. Worst of it is uphill, where the ground near the old cistern stays spongy even after dry days. Something from up there is getting into the draw.",
+          "Text": "The leaves came up dull. I cut open a watervine I thought was ripe and there wasn't a bit of sweetness in it.",
           "Choices": [
             {
-              "Text": "So the trouble starts uphill.",
+              "Text": "I'll remember what you saw.",
               "Target": "Start",
               "Actions": [
                 {
@@ -1170,7 +1175,7 @@
         },
         {
           "ID": "WellClue",
-          "Text": "The keeper thinks it's the ring. I think it's that old cistern above the fields leaking filth downhill into the shaft. Could be both. Usually is, with village work.",
+          "Text": "I wondered about the water we gave those vines. A poor harvest on its own can't tell me what went wrong.",
           "Choices": [
             {
               "Text": "That's useful. Thanks.",
