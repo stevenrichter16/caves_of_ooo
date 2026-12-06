@@ -1,0 +1,22 @@
+2026-12-06T05:17:09+00:00 | Directed verification of the full placement and owned Examine reader using the original T5060 pre-placement comparison. Read the right-hand automatic proposal against the left dagger, compare it to manual replacement, equip and inspect, and verify the original hand layout persists across a cold Continue., source 1332fadb1be716281816173ed0961ddfce159207. Native executable SHA-256 d122c347be976174fc64934ebae72e76188aa39c695c59184e7224c2afcb072b.
+2026-12-06T05:17:09+00:00 | Continue independent fresh profile from DL-053/before-choosing-a-hand/ready-to-place/a063e2811939474dbc35d354fae2057f, turn 5060, Overworld.6.6.0. Quick.sav.gz SHA-256 5023dcdc2cab254c4d27b94b829156ebec4eba5b877094027118802d7804163b; Quick.json SHA-256 facd01e1739f382b9095931714f83ceccbc9ce3f896e574e22e5b9aae3de5fef.
+2026-12-06T05:17:16+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T05:19:03+00:00 | The purchased blade should still be in the pack. I want to see what the automatic fit promises before I commit. | Keys i space enter | pack.jpg
+2026-12-06T05:19:04+00:00 | I expect full details for the blade and the hand it would use if I confirm this choice. | Keys f1 | preview-help.jpg
+2026-12-06T05:19:16+00:00 | Right hand would give the sword a 15% follow-up. I want to compare the occupied left hand without committing. | Keys esc down enter | choose-manually.jpg
+2026-12-06T05:19:17+00:00 | I expect these details to name the inspected hand and any dagger that would go back in the pack. | Keys f1 | manual-help.jpg
+2026-12-06T05:19:24+00:00 | I see that left would displace my dagger and give the sword first swing. I deliberately want to keep my dagger first. I will try the other hand. | Keys esc down f1 | right-side.jpg
+2026-12-06T05:19:25+00:00 | I choose the right hand. I expect to see the dagger still equipped on the left and the sword on the right. | Keys esc enter | fitted.jpg
+2026-12-06T05:19:51+00:00 | I want to inspect my actual held sword before testing it outside. The right card says Extra swing (15%). | Keys down down right f1 | owned-help.jpg
+2026-12-06T05:19:57+00:00 | I landed on the empty right arm instead of the hand. I move down to the right hand and inspect again. | Keys down f1 | owned-right-blade.jpg
+2026-12-06T05:20:11+00:00 | The arm still shows as selected. I reopen the equipment map and use the known route to the left dagger. | Keys esc i left down | select-left.jpg
+2026-12-06T05:20:17+00:00 | The dagger shows first swing. I turn to the sword and open the second details page, where the old reader only named a hand. | Keys right down down right f1 right | equipped-reader.jpg
+2026-12-06T05:20:27+00:00 | The full worn comparison now says Extra swing (15%) after dagger. I will save this particular choice for comparison after Continue. | Keys esc esc f5 | save-before-going-out.jpg
+2026-12-06T05:20:28+00:00 | Coordinator directed cold Continue at the player-saved breakpoint: turn 5060, Overworld.6.6.0, 35/40, SHA-256 8ee35c1ec0c57221e077b4b72cd5df83cf581c72dc91f0aa14321710649e4108.
+2026-12-06T05:20:35+00:00 | Coordinator chose ordinary Continue after terminating and relaunching the signed private player. | Keys c
+2026-12-06T05:20:57+00:00 | I expect the same hands after loading, before trying the dagger-first tradeoff on foot. | Keys i left down | continued-layout.jpg
+2026-12-06T05:21:08+00:00 | Both saved roles survived Continue. I will step south and see if the snake engages before deciding where to strike. | Keys esc j | south-of-camp.jpg
+2026-12-06T05:21:13+00:00 | The snake just hit me for six. I will strike east. With this loadout I expect my first attempt to be with the dagger, with only a chance of a separate sword swing. | Keys right | dagger-first-in-the-field.jpg
+2026-12-06T05:21:24+00:00 | The log credits my left dagger for six. The sword did not swing on that action. I now want to compare Nell’s original choice of removing the dagger; I expect a fist to take over first. | Keys i left down e | empty-before-inspecting.jpg
+2026-12-06T05:21:25+00:00 | The empty left hand reads First swing with fist. I will examine the still-equipped right sword for its actual partner. | Keys right down down right f1 right | after-fist.jpg
+2026-12-06T05:21:36+00:00 | Page two now reads right hand - Extra swing (15%) after fist. This is the same sword, same page and same removed dagger as the formative omission. The archived T5060 replay still has the dagger equipped, before this short directed field comparison.

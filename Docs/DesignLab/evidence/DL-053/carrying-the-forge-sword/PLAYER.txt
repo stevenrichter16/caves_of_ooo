@@ -212,3 +212,75 @@ Frame: view-030.png
 The second swing killed it, I stopped bleeding at 25, and the merchant is one north on the remains. I'll ask for trade before they walk off.
 C then north should offer the merchant's actions.
 Requested keys: c up
+Keys: c up
+Frame: view-031.png
+
+2026-12-06T05:11:45+00:00
+A living merchant is called part of a pile of items. I'll try everything here to pick them specifically.
+A should list the merchant and corpse separately.
+Requested keys: a
+Keys: a
+Frame: view-032.png
+
+2026-12-06T05:11:48+00:00
+There is the wayfaring merchant.
+A should show what I can do with them.
+Requested keys: a
+Keys: a
+Frame: view-033.png
+
+2026-12-06T05:11:52+00:00
+Chat is the only offer besides examining. I'll ask.
+C should start a conversation or open trade.
+Requested keys: c
+Keys: c
+Frame: view-034.png
+
+2026-12-06T05:11:56+00:00
+This traveler is allied and offers trade. I want choir-iron or something to heal with.
+E should show their stock.
+Requested keys: e
+Keys: e
+Frame: view-035.png
+
+2026-12-06T05:12:01+00:00
+No ore, and they charge 41 for a tonic. Seeing one already in my pack makes me willing to keep traveling. I'll try to rest at the campfire before using it.
+Esc should leave the trade screen.
+Requested keys: esc
+Keys: esc
+Frame: view-036.png
+
+2026-12-06T05:12:06+00:00
+The fire is six west and seven north. I'll approach on the open southeast corner, away from the people.
+Five northwest steps will get me near the fire.
+Requested keys: kp7 kp7 kp7 kp7 kp7
+Keys: kp7 kp7 kp7 kp7 kp7
+Frame: view-037.png
+
+2026-12-06T05:12:12+00:00
+The fire is one west and two north. The open tile north gives me room to reach it from the corner.
+Up then C northwest should open the campfire actions.
+Requested keys: up c kp7
+Keys: up c kp7
+Frame: view-038.png
+
+2026-12-06T05:12:17+00:00
+I can cook the meat here for free before the fire goes out. This makes the roadside stop worthwhile even without the ore.
+A should cook my raw meat.
+Requested keys: a
+Keys: a
+Frame: view-039.png
+
+2026-12-06T05:12:21+00:00
+Food is ready. I want to tend my bite and let the merchants go their way.
+C northwest then R should rest by the fire and restore some health.
+Requested keys: c kp7 r
+Keys: c kp7 r
+Frame: view-040.png
+
+2026-12-06T05:12:28+00:00
+I reached a quiet camp at the recorded source with a hot meal and all 40 HP. That feels like a good place to end this leg. Next time I want to ask around here for legal ore, or decide what the Choir charge actually costs before I dig.
+F5 should save the camp, my weapons and the still-open smith request.
+Requested keys: f5
+Keys: f5
+Frame: view-041.png

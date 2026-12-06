@@ -1,0 +1,29 @@
+{
+  "build_source": "1332fadb1be716281816173ed0961ddfce159207",
+  "desktop_path": "/Users/steven/Desktop/Caves of Ooo Wilderness Pilot.app",
+  "release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "47a28273fa00fbf7827a6faee50af0c339c3c301523e6992398b89b5cfcdecae",
+    "resource_data_sha256": "1ae77a0780c18c904a11133fd4dd56fcac8882c70e59523fc6b7eb6b2e174a61",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "previous_release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "53601dd4a778dd24cc2b1ef8bdd1082a92560987aba7adbac1c8d3420422fcfd",
+    "resource_data_sha256": "7b34b41dae0ffe81167ff68ab4cebee2d48116874052c4b4d268ee1a64ecd974",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "prior_source": "1657448895f2f084ce2e865953bce8187efdd75e",
+  "replay": "the-final-sword-reader/PLAYER.txt identifies the staged signed game session made with a private copy before installation.",
+  "desktop_title": "installed-title.png",
+  "desktop_title_booted": true,
+  "existing_quicksave_files_verified": 4
+}

@@ -1,0 +1,160 @@
+2026-12-06T05:17:12+00:00 | Directed final native inspection using a cold Continue of the independent T4200 Morrowfast stop. Read the actual continued two-handed weapon and ordinary F1 rows from both sides at a requested 1024 by 768 window. Keep the dagger in the pack and travel choices intact., source 1332fadb1be716281816173ed0961ddfce159207. Native executable SHA-256 d122c347be976174fc64934ebae72e76188aa39c695c59184e7224c2afcb072b.
+2026-12-06T05:17:12+00:00 | Continue independent fresh profile from DL-053/the-hammer-that-was-already-paid-for/morrowfast-with-the-hammer/1ed8c1d7000a4a14bad759948c5dd678, turn 4200, Overworld.3.6.0. Quick.sav.gz SHA-256 0e6a6030f0e8809b1d6d9a031781b3ea751112a1ce290d018588dabb308d7251; Quick.json SHA-256 350960b47e2658c41ad8749348989f3dcd4467890b5650aba0c68af22047924d.
+2026-12-06T05:17:21+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T05:18:57+00:00
+Frame: view-001.png
+
+2026-12-06T05:19:03+00:00
+I am back with 40 HP. The recent fight log actually calls out right hand: warhammer.
+E should show what I am wearing and holding.
+Requested keys: e
+Keys: e
+Frame: view-002.png
+
+2026-12-06T05:19:10+00:00
+E leaves the same map visible.
+I should open the inventory where I can find equipment.
+Requested keys: i
+Keys: i
+Frame: view-003.png
+
+2026-12-06T05:19:15+00:00
+Both hand cards name warhammer. The left says Supporting grip; the right says First swing. I would keep the warhammer equipped and the dagger in the pack. I want to see whether support produces a second attack.
+Down should take me from body toward the hands.
+Requested keys: down
+Keys: down
+Frame: view-004.png
+
+2026-12-06T05:19:19+00:00
+Selecting the left hand previews 2d4+1 per penetration, +0 hit, +5 penetration, 15% Stunned on damaging hits, and 16 lb. That preview alone does not say whether the left hand rolls any of this.
+F1 on Supporting grip should say whether the left hand swings.
+Requested keys: f1
+Keys: f1
+Frame: view-005.png
+
+2026-12-06T05:19:24+00:00
+Page 1 of 3 is the item sheet. Hand,Hand tells me it uses two slots. The stun is resistible, lasts two turns, save 16.
+The next page may explain the attack roles.
+Requested keys: right
+Keys: right
+Frame: view-006.png
+
+2026-12-06T05:19:28+00:00
+Page 2 lists one unit at 16 weight, two hands, left hand - Supporting grip, right hand - First swing. The text fits at normal size. I read this as one heavy weapon swung from the right.
+The last page may spell out what the support means in a bump attack.
+Requested keys: right
+Keys: right
+Frame: view-007.png
+
+2026-12-06T05:19:32+00:00
+Page 3 adds throw, pack weight, disassembly and description. No extra left-hand swing or stun attempt is claimed anywhere.
+Back should return to the left-hand card.
+Requested keys: esc
+Keys: esc
+Frame: view-008.png
+
+2026-12-06T05:19:35+00:00
+Back leaves the left-hand slot selected.
+Right should move to the actual attacking hand.
+Requested keys: right
+Keys: right
+Frame: view-009.png
+
+2026-12-06T05:19:39+00:00
+Right from the left grip lands on body above the hands.
+Right again should reach the right column.
+Requested keys: right
+Keys: right
+Frame: view-010.png
+
+2026-12-06T05:19:42+00:00
+The right arm is selected above the hand.
+Down should reach the first swing.
+Requested keys: down
+Keys: down
+Frame: view-011.png
+
+2026-12-06T05:19:47+00:00
+Down from right arm goes back to body. Navigation chooses nearby rows.
+Two steps down should put me below the hands.
+Requested keys: down down
+Keys: down down
+Frame: view-012.png
+
+2026-12-06T05:19:51+00:00
+Feet is centered just below both hand cards.
+Right from feet should reach the right hand.
+Requested keys: right
+Keys: right
+Frame: view-013.png
+
+2026-12-06T05:19:55+00:00
+Selecting right hand shows the same hammer numbers as selecting left hand. Both green labels and the compact damage and stun text fit. The numbers repeat across selections, and choosing the first swing does not change them.
+Right-hand F1 should identify the same two-handed item.
+Requested keys: f1
+Keys: f1
+Frame: view-014.png
+
+2026-12-06T05:19:59+00:00
+Right-hand F1 starts on exactly the same combat sheet as left: one damage description, one stun entry.
+Next should preserve left support and right first in the same order.
+Requested keys: right
+Keys: right
+Frame: view-015.png
+
+2026-12-06T05:20:04+00:00
+I see both hand roles once apiece on the same page, followed by 1 unit and Grip: two hands. Left is occupied to hold this hammer; only the right supplies a swing and its chance to stun. Opening either grip tells the same story.
+Page three should be the same description and handling tail.
+Requested keys: right
+Keys: right
+Frame: view-016.png
+
+2026-12-06T05:20:08+00:00
+All three pages fit from both grips. I want one comparison before leaving the hammer equipped.
+Back then Space should select the packed dagger without changing gear.
+Requested keys: esc space
+Keys: esc space
+Frame: view-017.png
+
+2026-12-06T05:20:12+00:00
+The dagger previews 1d4, +1 penetration and 10% Confused. Both current hammer roles stay visible.
+F1 should show the consequence of replacing the two-hand hammer.
+Requested keys: f1
+Keys: f1
+Frame: view-018.png
+
+2026-12-06T05:20:16+00:00
+The dagger takes one Hand, and its sheet spans six pages.
+Next should show possible swaps.
+Requested keys: right
+Keys: right
+Frame: view-019.png
+
+2026-12-06T05:20:19+00:00
+The knife works as a sound cutting tool while carried. That is another reason to leave it packed.
+Next should carry on into the comparison.
+Requested keys: right
+Keys: right
+Frame: view-020.png
+
+2026-12-06T05:20:24+00:00
+The packed dagger says Auto equip: left hand, left hand - First swing, left hand now: warhammer. I take that as a preview of replacing the hammer; its role depends on the next loadout.
+Next may say what the swap does to the hammer and its other slot.
+Requested keys: right
+Keys: right
+Frame: view-021.png
+
+2026-12-06T05:20:29+00:00
+Each proposed placement displaces one warhammer (left hand, right hand). Manual right predicts Extra swing (15% now) after first, but does not identify what would make the first swing after displacing the hammer. I prefer the current stronger first swing and two-turn stun.
+Next may show the rest of the current weapon comparison.
+Requested keys: right
+Keys: right
+Frame: view-022.png
+
+2026-12-06T05:20:34+00:00
+The comparison lists the displaced hammer and its damaging-hit stun only once as current gear. It lists one dagger weighing 4 and Grip: one hand.
+Back and Space should return the selection to the equipped right hand.
+Requested keys: esc space
+Keys: esc space
+Frame: view-023.png
