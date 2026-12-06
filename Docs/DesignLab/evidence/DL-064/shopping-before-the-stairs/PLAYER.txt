@@ -1,0 +1,173 @@
+2026-12-06T15:47:53+00:00 | Fresh simulated traveler on a directed matched corner start. The earned purpose is checking what armor Orrit might sell before going back to the stairs. Starts on the ordinary ground, with no menu open, no clue or route supplied., source 9893917ffc61826fcc82db179429026d9266ee5c. Native executable SHA-256 934f52b258db06d73d10a8219e5a9e58714d70710e08dd0c43c678df52b3170b.
+2026-12-06T15:47:53+00:00 | Continue independent fresh profile from DL-056/a-clerks-directions/before-rounding-the-shop/1ed8c1d7000a4a14bad759948c5dd678, turn 5830, Overworld.3.6.0. Quick.sav.gz SHA-256 f1273887ba584860155c19a70862672e7fd55ce6a680c643720d6afd6f34bdd6; Quick.json SHA-256 48efee022314a9040b19155b70f2119717fbefc30944830ab45e733bc7b329bb.
+2026-12-06T15:48:04+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T15:48:29+00:00
+Frame: view-001.png
+
+2026-12-06T15:48:38+00:00
+I want to locate Orrit before walking to the wrong stall. I expect look to show my tile and let me point at people.
+Requested keys: l
+Keys: l
+Frame: view-002.png
+
+2026-12-06T15:48:42+00:00
+I want a list of people in sight. I expect it to give me a way to find the rope mender.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T15:48:46+00:00
+Orrit is three west. I want to approach from the open ground below the stall. I expect to end diagonally beside him.
+Requested keys: esc esc kp1 left
+Keys: esc esc kp1 left
+Frame: view-004.png
+
+2026-12-06T15:48:57+00:00
+The low southern oven and Long Loop worktable blocked both steps. I want to pass the front of the oven by heading south first. I expect clear ground two tiles south.
+Requested keys: down down
+Keys: down down
+Frame: view-005.png
+
+2026-12-06T15:49:04+00:00
+The focus says C then west. I want to see whether the worktable lets me trade across it. I expect a stall menu.
+Requested keys: c left
+Keys: c left
+Frame: view-006.png
+
+2026-12-06T15:49:10+00:00
+The customer sign gives an actual route. I want the north side of the rope shop. I expect the open strip on its right to take me there.
+Requested keys: esc kp9 up up up up up
+Keys: esc kp9 up up up up up
+Frame: view-007.png
+
+2026-12-06T15:49:17+00:00
+The cart blocks north. I want to skirt its east side and turn west just above the building. I expect to find the lane between the two buildings.
+Requested keys: kp9 up up up up left left left left left left left
+Keys: kp9 up up up up left left left left left left left
+Frame: view-008.png
+
+2026-12-06T15:49:28+00:00
+I have reached the top-right corner. I want the narrow gap one tile north and then the river beyond the buildings. I expect a westbound passage here.
+Requested keys: up left left left left left left left left left left
+Keys: up left left left left left left left left left left
+Frame: view-009.png
+
+2026-12-06T15:49:37+00:00
+I am on the footbridge. The sign said THIS bank, so I want the town side two steps east, then south alongside the shop. I expect to see the paired rope coils.
+Requested keys: right right down down down down down down down
+Keys: right right down down down down down down down
+Frame: view-010.png
+
+2026-12-06T15:49:46+00:00
+I see the mender east of me along the south wall. I want to reach him from this side and ask what is in stock. I expect a conversation at his counter.
+Requested keys: right right right right right c right
+Keys: right right right right right c right
+Frame: view-011.png
+
+2026-12-06T15:49:54+00:00
+I want to compare the leather armor with what I am wearing. I expect the outfitter menu to show the cost and the protection.
+Requested keys: enter
+Keys: enter
+Frame: view-012.png
+
+2026-12-06T15:49:59+00:00
+That was my own loadouts. I want to ask Orrit about his stock in chat. I expect him to say what he will take for the armor.
+Requested keys: esc c right c
+Keys: esc c right c
+Frame: view-013.png
+
+2026-12-06T15:50:04+00:00
+I want to hear what Orrit sells before I trade. I expect him to describe more than one piece of road gear.
+Requested keys: a
+Keys: a
+Frame: view-014.png
+
+2026-12-06T15:50:07+00:00
+Frame: view-015.png
+
+2026-12-06T15:50:11+00:00
+He confirmed the leather armor and said he takes water drams. I want to check the price against my 36. I expect Trade to show the shelf.
+Requested keys: c
+Keys: c
+Frame: view-016.png
+
+2026-12-06T15:50:16+00:00
+The armor costs 86 and I have 36. I want to see how much protection it gives before selling my seeds or food. I expect Examine to tell me its armor value.
+Requested keys: down down down down down f1
+Keys: down down down down down f1
+Frame: view-017.png
+
+2026-12-06T15:50:29+00:00
+Three armor for my exposed body is worth something, but 50 more drams is steep. I want to see if Orrit pays for a local job before pawning my kit. I expect his regional request to name a reward.
+Requested keys: esc esc
+Keys: esc esc
+Frame: view-018.png
+
+2026-12-06T15:50:33+00:00
+I want to read the request before committing. I expect Orrit to describe work nearby.
+Requested keys: c right q
+Keys: c right q
+Frame: view-019.png
+
+2026-12-06T15:50:43+00:00
+The ore errand pays 24 and sends me out of town. I want armor before the stairs, so I will keep my meals, a tonic and my dagger, and try trading my growing supplies, spikes and one tonic. I expect a chance to review the bundle.
+Requested keys: c right c e d
+Keys: c right c e d
+Frame: view-020.png
+
+2026-12-06T15:50:50+00:00
+I am looking at the world again. I want to reopen Orrit’s chat and wait until he finishes before picking Trade.
+Requested keys: c right c
+Keys: c right c
+Frame: view-021.png
+
+2026-12-06T15:50:56+00:00
+I want to compose the armor trade. I expect to set quantities in the deal screen.
+Requested keys: e d
+Keys: e d
+Frame: view-022.png
+
+2026-12-06T15:51:03+00:00
+The first trade screen priced whole stacks. My four gladroot seeds are only one dram each. Even giving up my entire pack looks short. I want to ask about Nemm and the reserve coil instead; a local favor may get me closer to 86.
+Requested keys: esc
+Keys: esc
+Frame: view-023.png
+
+2026-12-06T15:51:08+00:00
+I want to find out what Nemm had in mind. I expect the reserve coil to give me a lead besides the ore.
+Requested keys: c right c
+Keys: c right c
+Frame: view-024.png
+
+2026-12-06T15:51:14+00:00
+I want to ask about the reserve coil. I expect Orrit to say who needs it and possibly offer work.
+Requested keys: b
+Keys: b
+Frame: view-025.png
+
+2026-12-06T15:51:18+00:00
+Frame: view-026.png
+
+2026-12-06T15:51:24+00:00
+The reserve coil is a repair lead and promises no pay. I want to take one torch to the stairs for 9 rather than spend the whole purse on four. I expect to keep 27 drams for my next visit.
+Requested keys: c d down down right o
+Keys: c d down down right o
+Frame: view-027.png
+
+2026-12-06T15:51:31+00:00
+I want to finish this one-torch deal. I expect his torch stock to fall to three and mine to rise to one.
+Requested keys: y
+Keys: y
+Frame: view-028.png
+
+2026-12-06T15:51:37+00:00
+I have my torch, 27 drams, and both healing tonics. I want to save here for the stairs. I would come back with loot worth 59 drams or with choir-iron for the repair job. I expect F5 to record the purchase.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-029.png
+
+2026-12-06T15:51:44+00:00
+Saved beside Orrit at dawn, with one newly bought torch and 27 drams. I came for armor, checked the side job and reserve coil after seeing the price, and kept the food and tonics. I would come back with saleable cave finds worth 59 drams, or choir-iron for his 24-dram repair job. The worktable sign earned my trust after I hit the oven, though I never identified the paired coils for sure. The first shop screen fooled me about what a stack was worth until I opened Deal.
+Frame: view-030.png
+2026-12-06T15:52:31+00:00 | At their voluntary stopping point, Fennel would return after the stairs with enough loot or a piece of choir-iron. They saved the purchased torch and retained their food and both tonics.

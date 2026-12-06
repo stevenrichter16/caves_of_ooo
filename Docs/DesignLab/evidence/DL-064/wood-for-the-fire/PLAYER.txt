@@ -1,0 +1,144 @@
+2026-12-06T15:52:33+00:00 | Final matched timber shopper from Kit’s actual T12700 arrival at the cistern. Given the practical purpose of finding timber sold by Orrit for the traveler’s own Sill fire. Route, sign and price are undisclosed. Freely chooses actions within that purpose., source 8898315a87ce3153d3f6e6f3e2c9df4667e162d0. Native executable SHA-256 79fb7e718e3d0e00153d5e155469681205370faa6a29e70ddbdec0dd26f6bd88.
+2026-12-06T15:52:33+00:00 | Continue independent fresh profile from DL-063/around-the-unlit-fire/before-the-riverside-walk/1ed8c1d7000a4a14bad759948c5dd678, turn 12700, Overworld.3.6.0. Quick.sav.gz SHA-256 37fd18af1561ef063c96b10ccfb85a00f183a765be1066939b57e2f5f0483abd; Quick.json SHA-256 63b96d69f321a1435efcc180ed89aff09232043f23bb993b9292518a58a6f376.
+2026-12-06T15:52:42+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T15:53:05+00:00
+Frame: view-001.png
+
+2026-12-06T15:53:12+00:00
+I want to identify the market stalls. I expect look mode to name the nearby stallkeepers.
+Requested keys: l
+Keys: l
+Frame: view-002.png
+
+2026-12-06T15:53:16+00:00
+I want the names of people here. I expect the in-sight list to include Orrit.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T15:53:22+00:00
+I want to look for the lumber stall beyond the southern cook tent. I expect the market to continue past Sella.
+Requested keys: esc esc kp3 kp3 kp3 kp3 kp3 down down down down down
+Keys: esc esc kp3 kp3 kp3 kp3 kp3 down down down down down
+Frame: view-004.png
+
+2026-12-06T15:53:33+00:00
+I want to pass the cistern down the open street and see who works farther south. I expect another cluster of stalls.
+Requested keys: down down down down down l tab
+Keys: down down down down down l tab
+Frame: view-005.png
+
+2026-12-06T15:53:38+00:00
+I want to see how to reach Orrit from this side. I expect the cursor to show his exact spot.
+Requested keys: e
+Keys: e
+Frame: view-006.png
+
+2026-12-06T15:53:43+00:00
+I want to come around the lower edge of the stall. I expect a clear approach one row below Orrit.
+Requested keys: esc kp1 kp1 left left left
+Keys: esc kp1 kp1 left left left
+Frame: view-007.png
+
+2026-12-06T15:53:50+00:00
+I want the west side of the oven so I can reach the shop. I expect the lane north of the oven to take me around.
+Requested keys: up up left left kp1
+Keys: up up left left kp1
+Frame: view-008.png
+
+2026-12-06T15:53:56+00:00
+I want to slip southwest past the big oven by the open edge. I expect to end within talking distance.
+Requested keys: kp1 left
+Keys: kp1 left
+Frame: view-009.png
+
+2026-12-06T15:54:00+00:00
+I want to loop south around the entire oven since the outside worktable pinches off the north. I expect room to cross west at its foot.
+Requested keys: kp3 down down down left left left left
+Keys: kp3 down down down
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-010.png
+
+2026-12-06T15:54:06+00:00
+I want to return at the other side of the oven by sidestepping along this border. I expect Orrit directly north.
+Requested keys: left left left left up
+Keys: left
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-011.png
+
+2026-12-06T15:54:10+00:00
+I want to escape this snake and bird into Morrowfast while I still can. I expect the north edge to put the oven between us.
+Requested keys: kp7
+Keys: kp7
+Frame: view-012.png
+
+2026-12-06T15:54:15+00:00
+I want to stop the bleeding before the snake closes again. I expect a bandage in my pack.
+Requested keys: i
+Keys: i
+Frame: view-013.png
+
+2026-12-06T15:54:18+00:00
+I want to find any medicine I carry. I expect the inventory tab to list consumables.
+Requested keys: tab
+Keys: tab
+Frame: view-014.png
+
+2026-12-06T15:54:23+00:00
+I want to put the snake down with my hammer before it cuts me again. I expect it is the one directly north.
+Requested keys: esc up
+Keys: esc up
+Frame: view-015.png
+
+2026-12-06T15:54:29+00:00
+I want more meat to bargain with now that the snake fell. I expect harvesting the body to give me something tradable.
+Requested keys: c up
+Keys: c up
+Frame: view-016.png
+
+2026-12-06T15:54:33+00:00
+I want to see if my torch cooks the spare meat for one fuel before I buy any wood. I expect one cooked piece if this works.
+Requested keys: b
+Keys: b
+Frame: view-017.png
+
+2026-12-06T15:54:39+00:00
+I want to keep the carried meat for my own hearth and try the path between the buildings to the north. I expect the west side of the shop to be accessible from there.
+Requested keys: kp9 up up up up up up up up up
+Keys: kp9 up up up up up up up up up
+Frame: view-018.png
+
+2026-12-06T15:54:47+00:00
+I want to follow the gap west just above the shop roof. I expect the open row to lead round to its door.
+Requested keys: kp7 left left left left left left left left left left
+Keys: kp7 left left left left left left left left left left
+Frame: view-019.png
+
+2026-12-06T15:54:57+00:00
+I want to reach Orrit along the water side of his building. I expect to come up west of him.
+Requested keys: down down down down down down down right right right right right
+Keys: down down down down down down down right right right right right
+Frame: view-020.png
+
+2026-12-06T15:55:08+00:00
+I want Orrit to quote me for timber. I expect talking to him east of me to open his wares.
+Requested keys: c right
+Keys: c right
+Frame: view-021.png
+
+2026-12-06T15:55:14+00:00
+I want to ask Orrit about supplies because prepare loadouts sounds like managing equipment. I expect trade to come up in conversation.
+Requested keys: c
+Keys: c
+Frame: view-022.png
+
+2026-12-06T15:55:19+00:00
+I want a price on the timber. I expect trade to let me offer something if three drams is too little.
+Requested keys: e
+Keys: e
+Frame: view-023.png
+
+2026-12-06T15:55:24+00:00
+I want just one timber if the thirty-five shown is for all four. I expect the selected row to tell me the single price.
+Requested keys: down down down down down down down

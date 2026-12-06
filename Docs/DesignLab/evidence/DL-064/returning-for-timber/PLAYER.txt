@@ -1,0 +1,303 @@
+2026-12-06T15:47:53+00:00 | Fresh simulated traveler with a matched practical purpose. Continued from Kit’s actual T12700 Morrowfast arrival with three drams and raw snake meat. Told Orrit sold timber and there was a fire in Sill. No route or screen action given. Free choices within the assigned outing., source 9893917ffc61826fcc82db179429026d9266ee5c. Native executable SHA-256 934f52b258db06d73d10a8219e5a9e58714d70710e08dd0c43c678df52b3170b.
+2026-12-06T15:47:53+00:00 | Continue independent fresh profile from DL-063/around-the-unlit-fire/before-the-riverside-walk/1ed8c1d7000a4a14bad759948c5dd678, turn 12700, Overworld.3.6.0. Quick.sav.gz SHA-256 37fd18af1561ef063c96b10ccfb85a00f183a765be1066939b57e2f5f0483abd; Quick.json SHA-256 63b96d69f321a1435efcc180ed89aff09232043f23bb993b9292518a58a6f376.
+2026-12-06T15:48:01+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T15:48:21+00:00
+Frame: view-001.png
+
+2026-12-06T15:48:29+00:00
+I want to see what coin and gear I brought. I expect i opens my pack.
+Requested keys: i
+Keys: i
+Frame: view-002.png
+
+2026-12-06T15:48:33+00:00
+I want to see whether something disposable could fund this. I expect the inventory tab lists my goods.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T15:48:37+00:00
+I want to identify merchants near the stalls. I expect look will name whoever I point at.
+Requested keys: esc l
+Keys: esc l
+Frame: view-004.png
+
+2026-12-06T15:48:41+00:00
+I want the in-sight list to find Orrit without prowling every stall. I expect Tab will show it.
+Requested keys: tab
+Keys: tab
+Frame: view-005.png
+
+2026-12-06T15:48:45+00:00
+I want to find the timber seller beyond the well, staying away from the snake northwest. I expect the southern stalls to reveal more people.
+Requested keys: esc esc down down down down down down down down down down l tab
+Keys: esc esc down down down down down down down down down down l tab
+Frame: view-006.png
+
+2026-12-06T15:48:57+00:00
+I want to reach Orrit six west and one south. I expect to be able to converse southwest after five west.
+Requested keys: esc esc left left left left left c kp1
+Keys: esc esc left left left left left c kp1
+Frame: view-007.png
+
+2026-12-06T15:49:06+00:00
+The stall or barrel blocked three westward steps; I spoke to turf. I'll go around the front.
+I want to round the stall by the south. I expect to meet Orrit on the west side.
+Requested keys: esc kp1 left left c left
+Keys: esc kp1 left left c left
+Frame: view-008.png
+
+2026-12-06T15:49:14+00:00
+The Long Loop worktable has directions to paired coils at the river. I may go there if Orrit is too dear.
+I want to get around the worktable's south edge. I expect to talk to Orrit from one tile southeast.
+Requested keys: esc kp1 left c kp7
+Keys: esc kp1 left c kp7
+Frame: view-009.png
+
+2026-12-06T15:49:23+00:00
+There is also a low southern oven blocking the diagonal. I need another row south.
+I want a clear angle around the oven, then back toward Orrit. I expect a clear row south of the fixtures.
+Requested keys: esc down down left left left up c up
+Keys: esc down down left left left up c up
+Frame: view-010.png
+
+2026-12-06T15:49:31+00:00
+I want to see the streets clearly before trying again. I expect Esc will dismiss the cask panel.
+Requested keys: esc
+Keys: esc
+Frame: view-011.png
+
+2026-12-06T15:49:36+00:00
+I want to pass east of the tall oven and loop west beneath it. I expect an open path to the south side of Orrit's shop.
+Requested keys: kp3 down down down left left left left up up
+Keys: kp3 down down down left left left left up up
+Frame: view-012.png
+
+2026-12-06T15:49:46+00:00
+Walking around the oven attacked a snake and sky-sari somewhere along the way; I hadn't intended to fight. I want to shop and leave.
+I want to reach Orrit now that I'm west of the oven. I expect their talk or trade choices.
+Requested keys: up c kp7
+Keys: up c kp7
+Frame: view-013.png
+
+2026-12-06T15:49:52+00:00
+I want to see Orrit's shop and its prices. I expect chat to include a trade option.
+Requested keys: c
+Keys: c
+Frame: view-014.png
+
+2026-12-06T15:49:56+00:00
+I want to compare timber with the value of my spare goods. I expect Trade opens a barter screen.
+Requested keys: e
+Keys: e
+Frame: view-015.png
+
+2026-12-06T15:50:01+00:00
+I want only one length of timber to cook the meat, not a whole stack of four. I expect compose deal will let me price one.
+Requested keys: down down down down down down down d
+Keys: down down down down down down down d
+Frame: view-016.png
+
+2026-12-06T15:50:17+00:00
+The 35-dram figure looked out of reach, but one timber is 9 in Compose deal. I want my own fire more than the two dried rations and the unidentified sap. I'll keep the grimoire, waterskin and torch.
+I want one timber in my basket and both dried meats in payment. I expect the offer balance to show 5 still owed.
+Requested keys: enter tab down down enter enter
+Keys: enter tab down down enter enter
+Frame: view-017.png
+
+2026-12-06T15:50:23+00:00
+I want to exchange both dried meats and the bog sap, and pay my last 3 drams for timber. I expect Orrit will accept an even offer.
+Requested keys: down down down enter o
+Keys: down down down enter o
+Frame: view-018.png
+
+2026-12-06T15:50:29+00:00
+I want to confirm and see the payment leave my pack. I expect one timber and zero drams afterward.
+Requested keys: y
+Keys: y
+Frame: view-019.png
+
+2026-12-06T15:50:36+00:00
+I want to head home to cook, having given up my dry rations. I expect Escape gets me out of the deal and chat.
+Requested keys: esc
+Keys: esc
+Frame: view-020.png
+
+2026-12-06T15:50:41+00:00
+I want the world map to find Sill. I expect the less-than key to bring me to it.
+Requested keys: <
+Keys: <
+Frame: view-021.png
+
+2026-12-06T15:50:45+00:00
+I want a bearing home. I expect Find Town to give me a list with Sill.
+Requested keys: shift+t
+Keys: shift+t
+Frame: view-022.png
+
+2026-12-06T15:50:50+00:00
+I want Sill's position so I can make my way there. I expect it is the other known town east of Morrowfast.
+Requested keys: g
+Keys: g
+Frame: view-023.png
+
+2026-12-06T15:50:55+00:00
+I want to reach Sill at 10,10 by traveling seven east and four south overall. I expect three east then four southeast to get me there.
+Requested keys: esc right right right kp3 kp3 kp3 kp3
+Keys: esc right right right kp3 kp3 kp3 kp3
+Frame: view-024.png
+
+2026-12-06T15:51:04+00:00
+I want to find my fire in Sill, now that I've reached town. I expect to enter near where I left it.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-025.png
+
+2026-12-06T15:51:10+00:00
+I want to identify the dark ring southwest of the well. I expect it might be the cold pit.
+Requested keys: l left left left left left left left left left left left left left left left down down down down down down
+Keys: l left left left left left left left left left left left left left left left down down down down down down
+Frame: view-026.png
+
+2026-12-06T15:51:23+00:00
+I want to see what the nearby ground symbols stand for. I expect Look mode to show a cursor and Focus.
+Requested keys: l
+Keys: l
+Frame: view-027.png
+
+2026-12-06T15:51:27+00:00
+I want the actual tile one further west. I expect its name in Focus.
+Requested keys: left
+Keys: left
+Frame: view-028.png
+
+2026-12-06T15:51:33+00:00
+The dark round icon southwest of the well is an old stump, not a campfire. The changed art style makes searching harder.
+I want to check what that red icon near the well is. I expect the name will help locate the fire.
+Requested keys: esc l left left down down down
+Keys: esc l left left down down down
+Frame: view-029.png
+
+2026-12-06T15:51:42+00:00
+I want to see whether there's a place list or local map that can find my campfire. I expect Help to list exploration commands.
+Requested keys: esc f1
+Keys: esc f1
+Frame: view-030.png
+
+2026-12-06T15:51:47+00:00
+I want the keyboard shortcuts. I expect later pages will have a local survey or list of nearby interactions.
+Requested keys: right right
+Keys: right right
+Frame: view-031.png
+
+2026-12-06T15:51:53+00:00
+I want to check the rest of the keyboard listing, including map options. I expect a map shortcut if one exists.
+Requested keys: right
+Keys: right
+Frame: view-032.png
+
+2026-12-06T15:51:58+00:00
+I want to check my route journal for the campsite. I expect any previous Sill walk might tell me where I built it.
+Requested keys: esc f4
+Keys: esc f4
+Frame: view-033.png
+
+2026-12-06T15:52:05+00:00
+I want to look all around the arrival point before ranging further. I expect the small gold mark east to be a landmark.
+Requested keys: esc l right
+Keys: esc l right
+Frame: view-034.png
+
+2026-12-06T15:52:10+00:00
+I want to identify the orange upright mark just west of me. I expect it could be the fire or a cook.
+Requested keys: left left left
+Keys: left left left
+Frame: view-035.png
+
+2026-12-06T15:52:16+00:00
+I want to check the yellow low fixture east of the well. I expect it's another crafting station.
+Requested keys: right right right right right right
+Keys: right right right right right right
+Frame: view-036.png
+
+2026-12-06T15:52:24+00:00
+I want to check my field notes for where I last camped. I expect Tab from the quest log will show what I've learned.
+Requested keys: esc q tab
+Keys: esc q tab
+Frame: view-037.png
+
+2026-12-06T15:52:32+00:00
+I want to look at the red shape northeast, which has different marks around it than the forge. I expect it may be another hearth.
+Requested keys: esc l right right right right right right right right right up up
+Keys: esc l right right right right right right right right right up up
+Frame: view-038.png
+
+2026-12-06T15:52:43+00:00
+I want to check the triangular pile northwest, on the side leading to the western cabins. I expect to narrow down my search.
+Requested keys: esc l kp7 kp7 left left left left
+Keys: esc l kp7 kp7 left left left left
+Frame: view-039.png
+
+2026-12-06T15:52:51+00:00
+I want to inspect the little square near the stairs rather than wander across Sill. I expect a constructed landmark by the dungeon entrance.
+Requested keys: kp7 left left left
+Keys: kp7 left left left
+Frame: view-040.png
+
+2026-12-06T15:52:58+00:00
+I found my cold fire at 29,8, four west and one north of the stairs. I'll use the stairs as the landmark next time.
+I want to stand southeast of the cold fire and interact with it. I expect fuel and light actions.
+Requested keys: esc kp7 kp7 left left left left left left left c kp7
+Keys: esc kp7 kp7 left left left left left left left c kp7
+Frame: view-041.png
+
+2026-12-06T15:53:07+00:00
+I want to add the piece I bought. I expect timber to be selectable and to show how much heat it gives.
+Requested keys: a
+Keys: a
+Frame: view-042.png
+
+2026-12-06T15:53:12+00:00
+I want a live cooking fire in one go. I expect Stoke will use my timber and light the coals.
+Requested keys: t
+Keys: t
+Frame: view-043.png
+
+2026-12-06T15:53:17+00:00
+I want to cook my snake meat before the coals die. I expect this same fire now offers cooking.
+Requested keys: c kp7
+Keys: c kp7
+Frame: view-044.png
+
+2026-12-06T15:53:23+00:00
+I want to turn my raw meat into a meal; my dried meat is gone. I expect to recover one serving I can eat.
+Requested keys: a
+Keys: a
+Frame: view-045.png
+
+2026-12-06T15:53:29+00:00
+I want to check what the cooked serving does and whether the spare corpse can make another before the fire dies. I expect both to be in my pack.
+Requested keys: i tab
+Keys: i tab
+Frame: view-046.png
+
+2026-12-06T15:53:35+00:00
+I want to see whether the snake carcass can be butchered in the pack. I expect a harvest or cut action if anything is left.
+Requested keys: end enter
+Keys: end enter
+Frame: view-047.png
+
+2026-12-06T15:53:40+00:00
+The fire is lit for many more turns than one cook. Now I'd like to make back those two rations from my spare snake; hauling it was worth more than the 1 dram Orrit offered.
+I want to harvest the second snake at the fireside. I expect another piece of raw meat.
+Requested keys: a
+Keys: a
+Frame: view-048.png
+
+2026-12-06T15:53:47+00:00
+The spare corpse yielded one venom gland and no more meat. I'm keeping the only cooked serving for the stairs. Next time I'd try Orrit's 24-dram ore request to fund several fires, and inspect the paired coils on the riverbank. I'd gather several cuts before spending this much on another timber.
+I want to stop at dawn beside the lit campfire with my one cooked ration and venom gland. I expect F5 to quick-save here.
+Requested keys: f5
+Keys: f5
+Frame: view-049.png

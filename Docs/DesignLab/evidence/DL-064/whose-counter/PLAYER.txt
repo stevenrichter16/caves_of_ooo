@@ -1,0 +1,178 @@
+2026-12-06T15:51:52+00:00 | Final independent simulated shopper from the T5830 east corner save. Given the retained interest in armor from Orrit, ordinary ground view and controls. No sign, route or bearing supplied., source 8898315a87ce3153d3f6e6f3e2c9df4667e162d0. Native executable SHA-256 79fb7e718e3d0e00153d5e155469681205370faa6a29e70ddbdec0dd26f6bd88.
+2026-12-06T15:51:52+00:00 | Continue independent fresh profile from DL-056/a-clerks-directions/before-rounding-the-shop/1ed8c1d7000a4a14bad759948c5dd678, turn 5830, Overworld.3.6.0. Quick.sav.gz SHA-256 f1273887ba584860155c19a70862672e7fd55ce6a680c643720d6afd6f34bdd6; Quick.json SHA-256 48efee022314a9040b19155b70f2119717fbefc30944830ab45e733bc7b329bb.
+2026-12-06T15:52:01+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T15:52:19+00:00
+Frame: view-001.png
+
+2026-12-06T15:52:29+00:00
+I want to locate Orrit among the figures in the square. I expect look to tell me what my cursor is on and where I stand.
+Requested keys: l
+Keys: l
+Frame: view-002.png
+
+2026-12-06T15:52:33+00:00
+I want the people in sight. I expect Tab to show names so I can pick Orrit.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T15:52:42+00:00
+I want to reach the mender three paces west. I expect two west puts me in speaking range.
+Requested keys: esc esc left left
+Keys: esc esc left left
+Frame: view-004.png
+
+2026-12-06T15:52:50+00:00
+I want to get around the outside worktable that blocked me. I expect southwest then west to put me diagonally beside Orrit.
+Requested keys: kp1 left c
+Keys: kp1 left c
+Frame: view-005.png
+
+2026-12-06T15:52:55+00:00
+I want to skirt the oven by walking due south, then west if the ground opens. I expect to see the buildings from below.
+Requested keys: esc down kp1
+Keys: esc down kp1
+Frame: view-006.png
+
+2026-12-06T15:53:00+00:00
+I want to find open ground north of the shop. I expect going north and then northwest takes me around its furnishings.
+Requested keys: up kp7
+Keys: up kp7
+Frame: view-007.png
+
+2026-12-06T15:53:08+00:00
+I want to get to the south end of the oven. I expect the clear square southeast of me to let me pass along its east side.
+Requested keys: kp3 down down
+Keys: kp3 down down
+Frame: view-008.png
+
+2026-12-06T15:53:18+00:00
+I want to round the low end of the oven. I expect southwest gets me below it, then I can turn west.
+Requested keys: kp1
+Keys: kp1
+Frame: view-009.png
+
+2026-12-06T15:53:23+00:00
+I accidentally walked onto pink stone outside town. I want to re-enter west of the oven. I expect four steps west and one north takes me to the south side of Orrit.
+Requested keys: left left left left up
+Keys: left left left left up
+Frame: view-010.png
+
+2026-12-06T15:53:29+00:00
+I want to ask Orrit about body armor. I expect two steps north and talking north will bring up his wares.
+Requested keys: up up c up
+Keys: up up c up
+Frame: view-011.png
+
+2026-12-06T15:53:35+00:00
+I want to compare the outfitter choices and what my wallet covers before I commit. I expect prepare loadouts to show prices and protection.
+Requested keys: b
+Keys: b
+Frame: view-012.png
+
+2026-12-06T15:53:39+00:00
+I found my own saved equipment sets. I want to ask the man directly what he stocks. I expect chat to offer a trade topic.
+Requested keys: esc c up c
+Keys: esc c up c
+Frame: view-013.png
+
+2026-12-06T15:53:44+00:00
+I want to hear his take on the gear first. I expect What do you sell to identify which protection suits the stairs.
+Requested keys: a
+Keys: a
+Frame: view-014.png
+
+2026-12-06T15:53:50+00:00
+I want prices and to see if the leather fits my thirty-six drams. I expect Trade to open the shop.
+Requested keys: c
+Keys: c
+Frame: view-015.png
+
+2026-12-06T15:53:56+00:00
+I want to judge whether 86 drams is justified for the leather. I expect examine to show what protection my 50-dram shortfall would buy.
+Requested keys: down down down down down f1
+Keys: down down down down down f1
+Frame: view-016.png
+
+2026-12-06T15:54:03+00:00
+I want to ask about Nemm and the reserve coil; maybe Orrit has paid work. I expect to leave his prices and find that topic in his greeting.
+Requested keys: esc esc
+Keys: esc esc
+Frame: view-017.png
+
+2026-12-06T15:54:08+00:00
+I want to hear what the reserve coil is for. I expect Nemm mentioned the reserve coil to tell me what Orrit needs.
+Requested keys: c up c b
+Keys: c up c b
+Frame: view-018.png
+
+2026-12-06T15:54:13+00:00
+I want the coil story. I expect pressing b with the greeting fully visible now picks it.
+Requested keys: b
+Keys: b
+Frame: view-019.png
+
+2026-12-06T15:54:17+00:00
+Frame: view-020.png
+
+2026-12-06T15:54:21+00:00
+I want to hear where to use my fire clay and whether the mender pays for repairs. I expect the repair supplies topic to give me a nearby job.
+Requested keys: a c
+Keys: a c
+Frame: view-021.png
+
+2026-12-06T15:54:26+00:00
+I want his directions about repair supplies. I expect c to pick the third answer.
+Requested keys: c
+Keys: c
+Frame: view-022.png
+
+2026-12-06T15:54:30+00:00
+Frame: view-023.png
+
+2026-12-06T15:54:34+00:00
+I want an actual job with a reward, since even all my trade goods look short of the armor. I expect his regional request to say what he will pay.
+Requested keys: esc c up q
+Keys: esc c up q
+Frame: view-024.png
+
+2026-12-06T15:54:45+00:00
+I want to accept the ore job so I can bring Orrit a piece if I find one. I expect he will log a 24-dram payment on delivery.
+Requested keys: c up a
+Keys: c up a
+Frame: view-025.png
+
+2026-12-06T15:54:52+00:00
+I want to reach the marked choir-iron source northwest at (1,5). I expect the world map key to show a shorter route than walking each local field.
+Requested keys: less
+
+2026-12-06T15:54:56+00:00
+I want to look at the regional map. I expect the onscreen Shift-comma command opens it.
+Requested keys: shift+,
+Keys: shift+,
+Frame: view-026.png
+
+2026-12-06T15:55:01+00:00
+I want to survey the direction of the paid ore. I expect west and northwest puts me at (1,5), where I can enter and inspect the vein.
+Requested keys: left kp7 shift+.
+Keys: left kp7 shift+.
+Frame: view-027.png
+
+2026-12-06T15:55:08+00:00
+I want to identify the pile beside my left boot before digging. I expect Look to tell me if it contains choir-iron.
+Requested keys: l left
+Keys: l left
+Frame: view-028.png
+
+2026-12-06T15:55:15+00:00
+I want to confirm I actually reached the source because I see fruiting bodies and a camp. I expect the world map to show (1,5) under my marker.
+Requested keys: esc shift+,
+Keys: esc shift+,
+Frame: view-029.png
+
+2026-12-06T15:55:22+00:00
+I want to see who is camping in the source field. I expect a local miner or trader might have loose ore and spare me the standing cost of digging.
+Requested keys: shift+. l tab
+Keys: shift+. l tab
+Frame: view-030.png
