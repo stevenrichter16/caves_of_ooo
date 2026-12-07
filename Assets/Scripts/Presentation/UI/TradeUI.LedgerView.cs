@@ -233,7 +233,9 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(nameX, y, nameRight - nameX, TradeRowHeight), row.Name, LInk, 18,
                 selected ? FontStyle.Bold : FontStyle.Normal);
             if (row.Special || row.Wanted)
-                TradeText(new Rect(x + 312, y, 100, TradeRowHeight), row.Wanted ? "Wanted" : "Special stock", LGold, 14);
+                TradeText(new Rect(x + 312, y, 100, TradeRowHeight), row.Wanted ? "Wanted ×" + Livelihoods.Wanted(_trader, row.Item, BarterDeal.Units(row.Item)) : "Special stock", LGold, 14);
+            // A gold pip on the icon marks goods this trader pays more for.
+            if (row.Wanted) TradeBox(new Rect(x + 28, y + 2, 6, 6), LGold);
             int units = BarterDeal.Units(row.Item);
             int marked = _deal == null ? 0 : MarkedCount(row.Item, buying);
             string count = _deal == null ? "×" + units : marked + " / " + units;

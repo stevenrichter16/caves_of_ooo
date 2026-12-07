@@ -105,6 +105,7 @@ namespace CavesOfOoo.Rendering
             _stockView?.Dispose();
             MerchantStockService.Reconcile(trader, trader.SpatialZone, TurnManager.Active?.TickCount ?? 0);
             Livelihoods.UseStock(trader, WorldClock.CurrentTick);
+            Livelihoods.Learn(PlayerEntity, trader);
             _stockView = MerchantStockService.BeginView(trader);
             _trader = trader;
             _isOpen = true;

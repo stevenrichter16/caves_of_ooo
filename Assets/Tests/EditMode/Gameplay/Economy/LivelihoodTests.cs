@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -181,6 +182,37 @@ namespace CavesOfOoo.Tests
             Assert.That((Units(inn, "LakePerch"), Units(Actor, "LakePerch"), inn.GetPart<LivelihoodPart>().LastUseTick), Is.EqualTo((2, 3, last)));
             Assert.That(Livelihoods.DescribeSale(inn, perch, Perf, 3), Is.EqualTo("2 of 3 at the better rate. Usual price: 5."));
             Assert.That(Livelihoods.DescribeSale(merchant, perch, Perf, 3), Is.Null);
+        }
+
+        [Test] public void ThePackMarksAGoodOnlyAfterSomeoneHasSaidTheyWantIt()
+        {
+            var perch = Give(Actor, "LakePerch", 2); var dagger = Give(Actor, "Dagger", 1);
+            Assert.That(Livelihoods.HeardWanters(Actor, perch), Is.Null, "Nobody has said so yet.");
+            Assert.That(InventoryDecisionDetails.Item(Actor, perch), Does.Not.Contain("pay more"));
+            Livelihoods.Learn(Actor, merchant);
+            Assert.That(Livelihoods.HeardWanters(Actor, perch), Is.Null, "An ordinary merchant has nothing to teach.");
+            Livelihoods.Learn(Actor, inn);
+            Assert.That(Livelihoods.HeardWanters(Actor, perch), Is.EqualTo("Innkeepers"));
+            Assert.That(Livelihoods.HeardWanters(Actor, dagger), Is.Null);
+            Assert.That(InventoryDecisionDetails.Item(Actor, perch), Does.Contain("Innkeepers pay more for this when they are short."));
+            Assert.That(InventoryDecisionDetails.Item(Actor, dagger), Does.Not.Contain("pay more"));
+            Livelihoods.Learn(Actor, Trader("Scribe", 15));
+            Assert.That(Livelihoods.HeardWanters(Actor, perch), Is.EqualTo("Innkeepers"), "A scribe's wants are not a cook's.");
+            Assert.That(Livelihoods.HeardWanters(inn, perch), Is.Null, "Knowledge is the listener's own.");
+        }
+
+        [Test] public void GoodsAreNamedInThePluralWhenCounted()
+        {
+            var need = Livelihoods.NeedsOf(inn).Single();
+            Assert.That(Livelihoods.GoodName(need, "Mushroom", "mushroom", 4), Is.EqualTo("mushrooms"));
+            Assert.That(Livelihoods.GoodName(need, "Mushroom", "mushroom", 1), Is.EqualTo("mushroom"));
+            Assert.That(Livelihoods.GoodName(need, "LakePerch", "lake perch", 4), Is.EqualTo("lake perch"));
+        }
+
+        [Test] public void AShortageAddedToNarrationIsSpoken()
+        {
+            Assert.That(Livelihoods.Spoken("He straightens up. 'Nothing here.'", "I could use wax."), Is.EqualTo("'I could use wax.'"));
+            Assert.That(Livelihoods.Spoken("Warm hearth, dry beds.", "I could use fish."), Is.EqualTo("I could use fish."));
         }
 
         [Test] public void SavedStockAndDayKeepTheSameDemand()

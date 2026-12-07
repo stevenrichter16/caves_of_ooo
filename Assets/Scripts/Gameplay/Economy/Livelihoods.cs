@@ -24,12 +24,14 @@ namespace CavesOfOoo.Core
         {
             public string Id, GoodsText, Ask, Short, Full, Filled;
             public List<string> Goods = new List<string>();
+            /// <summary>Plural names, in step with Goods; empty where the singular serves.</summary>
+            public List<string> Names = new List<string>();
             public int Target, UsedPerDay;
             /// <summary>Units daily use leaves alone, for the trader's own cooking or repairs.</summary>
             public int KeepBack;
             public double Extra;
         }
-        [Serializable] public sealed class Row { public string Id; public List<Need> Needs = new List<Need>(); }
+        [Serializable] public sealed class Row { public string Id, Who; public List<Need> Needs = new List<Need>(); }
         [Serializable] public sealed class FileData { public List<Row> Livelihoods = new List<Row>(); }
 
         static Dictionary<string, Row> rows;
@@ -61,6 +63,56 @@ namespace CavesOfOoo.Core
             var needs = NeedsOf(trader);
             for (int i = 0; i < needs.Count; i++) if (needs[i].Goods.Contains(good.BlueprintName)) return needs[i];
             return null;
+        }
+
+        // ---- What the player has been told ----
+
+        static string HeardKey(Row row, Need need) => "HeardWant." + row.Id + "." + need.Id;
+
+        /// <summary>The listener now knows what this trader's kind pays more for. Talk and the trade screen teach it.</summary>
+        public static void Learn(Entity listener, Entity trader)
+        {
+            string id = trader?.GetPart<LivelihoodPart>()?.Id;
+            if (listener == null || NeedsOf(trader).Count == 0 || !rows.TryGetValue(id, out var row)) return;
+            foreach (var need in row.Needs) listener.SetIntProperty(HeardKey(row, need), 1);
+        }
+
+        /// <summary>True when someone has told this holder they pay more for the good. Allocates nothing.</summary>
+        public static bool IsHeardWanted(Entity holder, Entity good)
+        {
+            if (holder == null || good?.BlueprintName == null || holder.IntProperties.Count == 0) return false;
+            Load();
+            foreach (var row in rows.Values)
+                foreach (var need in row.Needs)
+                    if (need.Goods.Contains(good.BlueprintName) && holder.GetIntProperty(HeardKey(row, need)) > 0) return true;
+            return false;
+        }
+
+        /// <summary>Who has said they pay more for the good, such as "Innkeepers", or null.</summary>
+        public static string HeardWanters(Entity holder, Entity good)
+        {
+            if (!IsHeardWanted(holder, good)) return null;
+            var who = new List<string>();
+            foreach (var row in rows.Values)
+                if (!string.IsNullOrEmpty(row.Who) && !who.Contains(row.Who)
+                    && row.Needs.Any(n => n.Goods.Contains(good.BlueprintName) && holder.GetIntProperty(HeardKey(row, n)) > 0)) who.Add(row.Who);
+            return who.Count == 0 ? null : string.Join(" and ", who);
+        }
+
+        /// <summary>A good's name for a count: the plural where the data gives one.</summary>
+        public static string GoodName(Need need, string blueprint, string single, int count)
+        {
+            int index = need.Goods.IndexOf(blueprint);
+            return count != 1 && index >= 0 && index < need.Names.Count && !string.IsNullOrEmpty(need.Names[index]) ? need.Names[index] : single;
+        }
+
+        /// <summary>A line added to a greeting. Where the greeting is narration with quoted speech, the line is quoted the same way.</summary>
+        public static string Spoken(string before, string line)
+        {
+            if (before == null) return line;
+            if (before.Contains(" '") && before.TrimEnd().EndsWith("'")) return "'" + line + "'";
+            if (before.Contains(" \"") && before.TrimEnd().EndsWith("\"")) return "\"" + line + "\"";
+            return line;
         }
 
         /// <summary>Units still wanted: the target less what the trader holds and what a booked porter is bringing.</summary>
@@ -209,12 +261,13 @@ namespace CavesOfOoo.Core
         {
             if (!CanAsk(speaker, listener)) return text;
             var need = NeedsOf(speaker).FirstOrDefault(n => Remaining(speaker, n) > 0);
-            return need == null ? text : text + "\n\n" + need.Ask;
+            return need == null ? text : text + "\n\n" + Spoken(text, need.Ask);
         }
 
         internal static string Ask(Entity speaker, Entity listener, string unused)
         {
             if (!CanAsk(speaker, listener)) return "needs_unavailable";
+            Learn(listener, speaker);
             double performance = TradeSystem.GetTradePerformance(listener);
             bool barter = Tender.For(speaker) == TenderKind.Barter;
             var lines = new List<string>();
@@ -228,7 +281,7 @@ namespace CavesOfOoo.Core
                 {
                     var sample = TraderRestockSystem.Factory?.CreateEntity(good);
                     if (sample?.GetPart<CommercePart>() == null) continue;
-                    lines.Add($"{left} {InventoryPart.GetUnitDisplayName(sample)}: {Price(TradeSystem.GetSellPrice(sample, performance, speaker, left), barter)}"
+                    lines.Add($"{left} {GoodName(need, good, InventoryPart.GetUnitDisplayName(sample), left)}: {Price(TradeSystem.GetSellPrice(sample, performance, speaker, left), barter)}"
                         + $" (usually {TradeSystem.GetOrdinarySellPrice(sample, performance, speaker, left)})");
                 }
             }

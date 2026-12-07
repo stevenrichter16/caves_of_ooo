@@ -237,6 +237,7 @@ namespace CavesOfOoo.Rendering
             var icon = InventoryItemIcons.For(item);
             if (icon == null || name.width <= gutter) return name;
             LBox(new Rect(name.x, name.y + (name.height - size) / 2, size, size), Color.white, icon);
+            DrawWantedPip(name.x + size - 5, name.y + (name.height - size) / 2 - 1, item);
             return new Rect(name.x + gutter, name.y, name.width - gutter, name.height);
         }
         void RenderDenseSelection()

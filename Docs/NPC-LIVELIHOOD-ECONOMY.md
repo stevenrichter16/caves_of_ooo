@@ -91,6 +91,13 @@ A stack is priced as one sum and rounded down once, so splitting never pays more
 | Deal mode did not show how many units were wanted | It does now |
 | After sleeping at the inn, the innkeeper gave yesterday's answer | Stock is settled each time the greeting is shown |
 | Some innkeepers begin with mushrooms | Left alone: they do hold them, so they want less |
+| A chair plus a seated innkeeper opened a "pile of items" instead of chat | A cell whose only creature can be spoken with resolves to that creature, not a pile |
+| "4 mushroom" | "4 mushrooms" through plural names on each good |
+| The shortage line read like a different speaker after narrated greetings | The line is quoted when the greeting ends in a quoted sentence |
+
+### Discoverability: the wanted indicator
+
+A trader teaches the player what they want. When you hear it the first time — in the greeting, in the "What are you short of?" answer or when you open the trade screen — the goods are tagged in your own pack. Each wanted row carries a gold pip on its icon and the text "Innkeepers pay more for this when they are short." in its detail line. On the trade screen a wanted row reads "Wanted ×N" where N is the number that still gets the better rate, with a gold pip on its icon. The marker is per-listener: your pack says what YOU have heard, not everything anyone has ever said.
 
 ### Automated checks (before play)
 
@@ -99,6 +106,15 @@ A stack is priced as one sum and rounded down once, so splitting never pays more
 - The 6 failures are not from this work. The same 6 fail on the commit before it (1,451 cases, 1,445 pass): `QuillholdCompositionAdversarialTests.PalimpsestScribesKeepActualRenewingInkStockAndItsFactoryGate` (2 cases) and `TineCompositionTests.FinalNativePipelineKeepsOneRealCopyServiceAndAllDryArrivals` (4 cases) find two scribes when run after other suites, and pass when run alone. Some earlier suite leaves state behind. Not yet traced; left alone.
 - One expectation changed on purpose: Sella's bridge order for one perch now reads "(3 drams)", not "(1 dram)".
 
-### Gate
+### Play, phase one
+
+Three players ran on this build (09b33f70f), each in a disposable Mac user-home.
+
+**Directed check (full knowledge).** Saw the innkeeper and the scribe in Sill; found the smith on the map but lost them in the dawn wandering before chat. Both traders greeted with the shortage line. The question "What are you short of?" gave live sums: "4 lake perch: 15 drams (usually 8)" and "4 sootroot pulp: 10 drams (usually 5)" (the mushroom singular was flagged and fixed). The trade screen showed "Pays more for 4 more of: …" and a "Wanted" tag on every matching row. Two single mushrooms sold at 2 drams each against the ordinary 1, with the green split line in the sale dialog and the demand count moving 4 → 3 → 2. Buying a mushroom at 7 to sell at 2 loses, as designed. Save → quit → Continue kept the demand at 2. ([frames](Docs/DesignLab/evidence/DL-067-trade-check))
+
+**Fishing newcomer (no knowledge).** Walked around the Gleaners' well and Sill looking for a way to fish. The pond, reeds, the river and a "settling pocket" on the bank had no fishing action — only examine, fill and build-campfire. Spoke to the well steward about the well; opened a world-map "$" sign expecting a merchant and found a warden who did offer trade, but with no fish and no fishing tackle. By the end they were trying to sell starter seeds. **The pack mark was not seen**, because they never got close enough to a kitchen trader to be told what one wants. Fishing is not yet a thing the world explains how to start.
+
+**Preexisting defects surfaced by the directed check.** Seated-NPC pile fixed (see Files). Townsfolk wandering lanes at Dawn and going indoors at Dark makes a specific trader hard to find; not phase one's scope. A sari-snake and a soot gremlin killed named townsfolk (apothecary, scribe, well steward); not phase one's scope.
+
 
 Works through normal play for three trades; conserves goods and drams; survives save and load; exploit-tested; played by people who were not told the answer.

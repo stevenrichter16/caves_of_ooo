@@ -56,6 +56,7 @@ namespace CavesOfOoo.Rendering
                 lines.Add(context.MealChange);
             }
             if (item.HasPart<TinkerItemPart>() || item.HasPart<MeleeWeaponPart>()) lines.Add(Disassembly(actor, item));
+            if (Livelihoods.HeardWanters(actor, item) is { } who) lines.Add(who + " pay more for this when they are short.");
             return string.Join("\n", lines.Where(s => !string.IsNullOrEmpty(s)));
         }
         public static string Loot(Entity actor, Zone zone, Entity item, Entity sourceContainer)

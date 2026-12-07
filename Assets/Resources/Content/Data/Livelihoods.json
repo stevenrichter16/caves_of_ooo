@@ -2,23 +2,45 @@
   "Livelihoods": [
     {
       "Id": "Innkeeper",
+      "Who": "Innkeepers",
       "Needs": [
         {
-          "Id": "kitchen", "Goods": ["LakePerch", "RawMeat", "Mushroom"], "GoodsText": "lake perch, raw meat or mushrooms",
-          "Target": 4, "UsedPerDay": 2, "Extra": 0.35,
+          "Id": "kitchen",
+          "Goods": [
+            "LakePerch",
+            "RawMeat",
+            "Mushroom"
+          ],
+          "GoodsText": "lake perch, raw meat or mushrooms",
+          "Target": 4,
+          "UsedPerDay": 2,
+          "Extra": 0.35,
           "Ask": "I could use some lake perch, raw meat or mushrooms for the kitchen.",
           "Short": "The kitchen is short. {n} more would do: lake perch, raw meat or mushrooms, in any mix.",
           "Full": "The kitchen has all it needs today. We get through a couple of things a day, so try me again.",
-          "Filled": "That fills the larder. Try me again in a day or two."
+          "Filled": "That fills the larder. Try me again in a day or two.",
+          "Names": [
+            "",
+            "",
+            "mushrooms"
+          ]
         }
       ]
     },
     {
       "Id": "SecondBowl",
+      "Who": "Cooks like Sella Kettle",
       "Needs": [
         {
-          "Id": "stove", "Goods": ["LakePerch"], "GoodsText": "lake perch",
-          "Target": 4, "UsedPerDay": 2, "KeepBack": 1, "Extra": 0.35,
+          "Id": "stove",
+          "Goods": [
+            "LakePerch"
+          ],
+          "GoodsText": "lake perch",
+          "Target": 4,
+          "UsedPerDay": 2,
+          "KeepBack": 1,
+          "Extra": 0.35,
           "Ask": "I could use some lake perch for the stove.",
           "Short": "I'm short of fish. {n} more lake perch would do. Bring them here, or leave up to three at the west bridge for Mira.",
           "Full": "I have all the perch I can serve while it's fresh. Ask me again tomorrow.",
@@ -28,18 +50,33 @@
     },
     {
       "Id": "Weaponsmith",
+      "Who": "Weaponsmiths",
       "Needs": [
         {
-          "Id": "quench", "Goods": ["FireMoss"], "GoodsText": "fire-moss",
-          "Target": 3, "UsedPerDay": 0, "Extra": 0.25,
+          "Id": "quench",
+          "Goods": [
+            "FireMoss"
+          ],
+          "GoodsText": "fire-moss",
+          "Target": 3,
+          "UsedPerDay": 0,
+          "Extra": 0.25,
           "Ask": "I could use some fire-moss for quenching.",
           "Short": "{n} more fire-moss would keep me quenching. One mat makes one flame-quenched sword.",
           "Full": "I have enough fire-moss for the next few blades.",
           "Filled": "That's moss enough for the next few blades."
         },
         {
-          "Id": "hafts", "Goods": ["SalvagedTimber", "KnotflaxCord"], "GoodsText": "salvaged timber or knotflax cord",
-          "Target": 4, "UsedPerDay": 1, "KeepBack": 1, "Extra": 0.4,
+          "Id": "hafts",
+          "Goods": [
+            "SalvagedTimber",
+            "KnotflaxCord"
+          ],
+          "GoodsText": "salvaged timber or knotflax cord",
+          "Target": 4,
+          "UsedPerDay": 1,
+          "KeepBack": 1,
+          "Extra": 0.4,
           "Ask": "I could use timber or knotflax cord for hafts and grips.",
           "Short": "{n} more salvaged timber or knotflax cord would keep me in hafts and grips. Either will do.",
           "Full": "The haft rack is full. I use about one a day.",
@@ -49,10 +86,20 @@
     },
     {
       "Id": "Scribe",
+      "Who": "Scribes",
       "Needs": [
         {
-          "Id": "desk", "Goods": ["SootrootPulp", "PitchpodResin", "KnucklecapWax", "ShalebeanWax"], "GoodsText": "sootroot pulp, pitchpod resin or wax",
-          "Target": 4, "UsedPerDay": 1, "Extra": 0.4,
+          "Id": "desk",
+          "Goods": [
+            "SootrootPulp",
+            "PitchpodResin",
+            "KnucklecapWax",
+            "ShalebeanWax"
+          ],
+          "GoodsText": "sootroot pulp, pitchpod resin or wax",
+          "Target": 4,
+          "UsedPerDay": 1,
+          "Extra": 0.4,
           "Ask": "I could use sootroot pulp, pitchpod resin or wax for the desk.",
           "Short": "Ink and seals. {n} more would do: sootroot pulp, pitchpod resin, knucklecap wax or shalebean wax.",
           "Full": "The desk is supplied. I use about one a day.",

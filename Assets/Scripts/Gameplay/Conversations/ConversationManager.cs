@@ -183,7 +183,12 @@ namespace CavesOfOoo.Core
         {
             CurrentNode = node;
             // A rest at the inn returns here with the day moved on.
-            if (node.ID == "Start") Livelihoods.UseStock(Speaker, WorldClock.CurrentTick);
+            if (node.ID == "Start")
+            {
+                Livelihoods.UseStock(Speaker, WorldClock.CurrentTick);
+                // The greeting itself says what they are short of.
+                if (Listener?.HasTag("Player") == true && CanTrade(Speaker)) Livelihoods.Learn(Listener, Speaker);
+            }
             if (node.WitnessLead != null)
                 HouseWitnessNotes.Hear(Listener, Speaker, CurrentConversation.ID, node.WitnessLead);
             RefreshVisibleChoices();

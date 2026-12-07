@@ -72,7 +72,10 @@ namespace CavesOfOoo.Core
                     if (topTerrain == null || RenderLayer(e) >= RenderLayer(topTerrain)) topTerrain = e;
                     continue;
                 }
-                if (topObject == null || RenderLayer(e) >= RenderLayer(topObject)) topObject = e;
+                if (topObject == null || RenderLayer(e) >= RenderLayer(topObject)
+                    || (e.HasTag("Creature") && e.HasPart<ConversationPart>()
+                        && !(topObject.HasTag("Creature") && topObject.HasPart<ConversationPart>())))
+                    topObject = e;
             }
             return topObject ?? topTerrain;
         }
@@ -230,12 +233,17 @@ namespace CavesOfOoo.Core
         {
             if (cell == null) return false;
             int count = 0;
+            bool talker = false;
             foreach (var e in cell.Occupants)
             {
                 if (!IsQueryable(e) || ReferenceEquals(e, actor)) continue;
-                if (!IsTerrain(e)) count++;
+                if (IsTerrain(e)) continue;
+                count++;
+                // A creature you can speak with is the thing a player is interacting
+                // with: a chair at its feet must not hide chat behind a pile summary.
+                if (!talker && e.HasTag("Creature") && e.HasPart<ConversationPart>()) talker = true;
             }
-            return count >= 2;
+            return count >= 2 && !talker;
         }
 
         /// <summary>
