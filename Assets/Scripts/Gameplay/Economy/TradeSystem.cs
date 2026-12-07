@@ -121,13 +121,28 @@ namespace CavesOfOoo.Core
         public static int GetSellPrice(Entity item, double performance, Entity trader = null) =>
             GetSellPrice(item, performance, trader, item?.GetPart<StackerPart>()?.StackCount ?? 1);
 
-        /// <summary>The sell price of <paramref name="count"/> units (EC6b barter lines).</summary>
-        public static int GetSellPrice(Entity item, double performance, Entity trader, int count)
+        /// <summary>The sell price of <paramref name="count"/> units (EC6b barter lines), with the better rate
+        /// for as many as the trader wants for their own work.</summary>
+        public static int GetSellPrice(Entity item, double performance, Entity trader, int count) =>
+            GetSellPrice(item, performance, trader, count, Livelihoods.Wanted(trader, item, count));
+
+        /// <summary>What an ordinary buyer here would pay: no unit is wanted.</summary>
+        public static int GetOrdinarySellPrice(Entity item, double performance, Entity trader, int count) =>
+            GetSellPrice(item, performance, trader, count, 0);
+
+        // One sum, rounded down once: dividing a stack into several sales never earns more.
+        internal static int GetSellPrice(Entity item, double performance, Entity trader, int count, int wanted)
         {
             int value = GetItemValue(item, count);
             if (value <= 0) return 0;
             double factionMod = QuotedPriceModifier(trader, performance);
-            return Math.Max(1, (int)Math.Floor(value * RegionalValue.Modifier(item, trader) * performance / factionMod));
+            double regional = RegionalValue.Modifier(item, trader);
+            int ordinary = Math.Max(1, (int)Math.Floor(value * regional * performance / factionMod));
+            if (wanted <= 0 || Livelihoods.NeedFor(trader, item) is not { } need) return ordinary;
+            double rate = performance / factionMod;
+            double sum = GetItemValue(item, 1) * regional
+                * (wanted * Livelihoods.Rate(need, performance, rate) + (count - wanted) * rate);
+            return Math.Max(ordinary, (int)Math.Floor(sum + 1e-9));
         }
 
         /// <summary>
@@ -268,6 +283,7 @@ namespace CavesOfOoo.Core
 
             int price = command.Price; double perf = command.Performance;
             MessageLog.Add($"You sell {itemName} for {price} drams.");
+            Livelihoods.Thank(seller, trader, new[] { command.Supplied });
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record(category: "trade", kind: "Sold", actor: seller, target: trader,
                     payload: new { itemName, itemId = item.ID, price, dramsAfter = GetDrams(seller), perf });
@@ -290,6 +306,7 @@ namespace CavesOfOoo.Core
             private readonly Entity _trader, _item;
             internal int Price { get; private set; }
             internal double Performance { get; private set; }
+            internal (Livelihoods.Need, int) Supplied { get; private set; }
             public string Name => "SellToTrader";
             internal SellTransferCommand(Entity trader, Entity item)
             { _trader = trader; _item = item; }
@@ -307,6 +324,7 @@ namespace CavesOfOoo.Core
                 if (!CanBeTraded(_item, context.Actor, _trader, "Sell"))
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, $"You can't trade {_item.GetDisplayName()}.");
                 Performance = GetTradePerformance(context.Actor); Price = GetSellPrice(_item, Performance, _trader);
+                Supplied = (Livelihoods.NeedFor(_trader, _item), Livelihoods.Wanted(_trader, _item, BarterDeal.Units(_item)));
                 if (GetDrams(_trader) < Price)
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "The trader can't afford that.");
                 if (UnequipCommand.CaptureEquippedState(context, _item).HasLocation)

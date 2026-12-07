@@ -13612,6 +13612,15 @@
           ]
         },
         {
+          "Name": "Livelihood",
+          "Params": [
+            {
+              "Key": "Id",
+              "Value": "Weaponsmith"
+            }
+          ]
+        },
+        {
           "Name": "Trader",
           "Params": [
             {
@@ -27099,6 +27108,15 @@
           "Params": []
         },
         {
+          "Name": "Livelihood",
+          "Params": [
+            {
+              "Key": "Id",
+              "Value": "Innkeeper"
+            }
+          ]
+        },
+        {
           "Name": "Trader",
           "Params": [
             {
@@ -28365,6 +28383,15 @@
             {
               "Key": "SafeThreshold",
               "Value": "0.95"
+            }
+          ]
+        },
+        {
+          "Name": "Livelihood",
+          "Params": [
+            {
+              "Key": "Id",
+              "Value": "Scribe"
             }
           ]
         },

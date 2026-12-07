@@ -147,6 +147,7 @@ namespace CavesOfOoo.Core
             RegisterRequired("OfferHouseSaltTally", HouseWitnessNotes.OfferSaltTally);
             RegisterRequired("FoldHouseSaltTally", HouseWitnessNotes.FoldSaltTally);
             RegisterRequired("ReportHouseSaltTally", HouseWitnessNotes.ReportSaltTally);
+            RegisterRequired(Livelihoods.AskAction, Livelihoods.Ask);
             RegisterRequired(PosyPitchpodDirections.OpenAction, PosyPitchpodDirections.Open);
             RegisterRequired(PosyPitchpodDirections.RememberAction, PosyPitchpodDirections.Remember);
             RegisterRequired(TallyCarriageForm.Action, TallyCarriageForm.Open);

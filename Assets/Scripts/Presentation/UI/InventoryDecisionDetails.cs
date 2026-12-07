@@ -147,7 +147,7 @@ namespace CavesOfOoo.Rendering
                 }
             return header + (remaining <= 0 ? "\nThe entire stack can merge without a new entry." : "\nContainer is full; this stack needs a new entry.");
         }
-        public static string Trade(Entity actor, Entity trader, Entity item, bool buying, int? markedCount = null, int? selectedCount = null)
+        public static string Trade(Entity actor, Entity trader, Entity item, bool buying, int? markedCount = null, int? selectedCount = null, int? markedValue = null)
         {
             if (actor == null || trader == null || !Owned(buying ? trader : actor, item)) return null;
             double perf = TradeSystem.GetTradePerformance(actor);
@@ -158,7 +158,7 @@ namespace CavesOfOoo.Rendering
                 int unitPrice = buying ? TradeSystem.GetBuyPrice(item, perf, trader, 1) : TradeSystem.GetSellPrice(item, perf, trader, 1);
                 int count = markedCount.Value;
                 int total = count <= 0 ? 0 : buying ? TradeSystem.GetBuyPrice(item, perf, trader, count)
-                    : TradeSystem.GetSellPrice(item, perf, trader, count);
+                    : markedValue ?? TradeSystem.GetSellPrice(item, perf, trader, count);
                 return BaseItem(item) + "\n\n" + (buying ? "Take from merchant" : "Give from your pack")
                     + "\nIn offer: " + count + " of " + BarterDeal.Units(item) + ".\n"
                     + Weight(item) + "\nPer item: " + unitPrice + tender + ".\nMarked line: " + total + tender + "."
@@ -177,6 +177,7 @@ namespace CavesOfOoo.Rendering
                 + (after < 0 ? "\nYou cannot afford this purchase." : "")
                 + (pack != null && pack.GetMaxCarryWeight() >= 0 && weight > pack.GetMaxCarryWeight() ? "\nThis leaves you overburdened." : "")
                 + (pack != null && pack.EffectiveMaxWeight >= 0 && weight > pack.EffectiveMaxWeight ? "\nAbove your inventory's hard capacity." : "")
+                + (!buying && Livelihoods.DescribeSale(trader, item, perf, selected) is { } split ? "\n" + split : "")
                 + "\nCurrent quote only; the trade rechecks price, stock and permission.";
         }
         public static string Haul(Entity actor, Zone zone)

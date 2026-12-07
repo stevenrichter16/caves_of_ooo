@@ -21,14 +21,14 @@ namespace CavesOfOoo.Core
             CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext)
             + (_choirOffer == null ? "" : "\n" + _choirOffer.Speech);
 
-        private static string CurrentTextWithContext => ConcordCarriage.AppendText(ConcordAccount.AppendText(RegionalGuidance.AppendText(SpreadDiscoveryReports.AppendText(FirstHourGuidance.Describe(Speaker, Listener,
+        private static string CurrentTextWithContext => Livelihoods.AppendText(ConcordCarriage.AppendText(ConcordAccount.AppendText(RegionalGuidance.AppendText(SpreadDiscoveryReports.AppendText(FirstHourGuidance.Describe(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID,
             WorldTravellers.DescribeConversation(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID,
             LocalPeople.DescribeConversation(Speaker, Listener,
                 CurrentConversation?.ID, CurrentNode?.ID, CurrentNode?.Text ?? ""))))),
             Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick),
-            Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick);
+            Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick), Speaker, Listener);
 
         /// <summary>
         /// Set by the StartTrade action before conversation ends.
@@ -182,6 +182,8 @@ namespace CavesOfOoo.Core
         private static void EnterNode(NodeData node)
         {
             CurrentNode = node;
+            // A rest at the inn returns here with the day moved on.
+            if (node.ID == "Start") Livelihoods.UseStock(Speaker, WorldClock.CurrentTick);
             if (node.WitnessLead != null)
                 HouseWitnessNotes.Hear(Listener, Speaker, CurrentConversation.ID, node.WitnessLead);
             RefreshVisibleChoices();
@@ -295,6 +297,7 @@ namespace CavesOfOoo.Core
             ConcordAccount.AppendChoices(_visibleChoices, Speaker, Listener, CurrentNode.ID);
             // The carriage at a post that runs one: collect what has arrived, send a parcel to the other post.
             ConcordCarriage.AppendChoices(_visibleChoices, Speaker, Listener, CurrentNode.ID);
+            Livelihoods.AppendChoice(_visibleChoices);
 
             // Auto-inject "[Let's trade.]" only when the speaker can
             // ACTUALLY trade. This used to fire for any speaker with an

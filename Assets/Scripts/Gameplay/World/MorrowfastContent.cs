@@ -124,6 +124,8 @@ namespace CavesOfOoo.Core
         {
             var cook = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor");
             var stove = MorrowfastSceneRuntime.FindOwner(zone, "inn-outdoor-stove");
+            if (cook?.GetPart<TraderPart>()?.StockTable == "MorrowfastProvisionerStock" && !cook.HasPart<LivelihoodPart>())
+                cook.AddPart(new LivelihoodPart { Id = "SecondBowl" });
             if (cook?.GetPart<TraderPart>()?.StockTable != "MorrowfastProvisionerStock"
                 || cook.HasPart<MerchantKitchenPart>() || stove?.GetPart<CampfirePart>() == null) return;
             cook.AddPart(new MerchantKitchenPart

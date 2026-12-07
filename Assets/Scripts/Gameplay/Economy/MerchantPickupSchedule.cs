@@ -47,7 +47,7 @@ namespace CavesOfOoo.Core
         {
             int next = NextDawn(WorldClock.CurrentTick);
             if (ScheduleId != null || next < 0) return false;
-            int minimum = TradeSystem.GetSellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
+            int minimum = TradeSystem.GetOrdinarySellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
             if (minimum <= 0) return false;
             var (x, y) = box.SpatialZone.GetEntityPosition(box);
             actions.AddActionWithHint("Schedule merchant pickup",
@@ -85,7 +85,7 @@ namespace CavesOfOoo.Core
             foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
             {
                 if (!TryQuote(actor, zone, box, out var quote, out _, dailyReturn: true)) continue;
-                int minimum = TradeSystem.GetSellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
+                int minimum = TradeSystem.GetOrdinarySellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
                 if (minimum <= 0 || command != ScheduleKey(quote, minimum, day)) continue;
                 if (!Claim(tx, actor, quote.Cargo) || !tx.TryClaim(box, actor, Name)) return false;
                 string id = Guid.NewGuid().ToString("N");

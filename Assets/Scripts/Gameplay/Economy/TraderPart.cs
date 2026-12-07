@@ -61,6 +61,7 @@ namespace CavesOfOoo.Core
         public override void OnAfterLoad(SaveReader reader)
         {
             LoadoutKeeperPart.UpgradeExistingTrader(ParentEntity);
+            Livelihoods.UpgradeExistingTrader(ParentEntity, Factory ?? TraderRestockSystem.Factory);
         }
 
         public override bool HandleEvent(GameEvent e)

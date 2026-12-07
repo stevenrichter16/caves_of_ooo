@@ -52,18 +52,18 @@ A stack is priced as one sum and rounded down once, so splitting never pays more
 
 | Performance | One perch | Four perch | Six perch (four wanted) | Six at an ordinary merchant |
 |---|---|---|---|---|
-| 35% | 3 | 12 | 15 | 10 |
-| 49% | 3 | 14 | 19 | 14 |
-| 63% | 4 | 17 | 23 | 18 |
+| 35% | 3 | 14 | 17 | 10 |
+| 49% | 4 | 16 | 21 | 14 |
+| 63% | 4 | 19 | 25 | 18 |
 
 ## Phase 1: who wants what
 
 | Who | Wants | Up to | Uses | Extra |
 |---|---|---|---|---|
-| Innkeepers (16 towns) | lake perch, raw meat or mushrooms, for one pot | 4 | 2 a day | +25% of worth |
-| Sella, Second Bowl | lake perch | 4 | 2 a day, as well as her own cooking | +25% |
+| Innkeepers (16 towns) | lake perch, raw meat or mushrooms, for one pot | 4 | 2 a day | +35% of worth |
+| Sella, Second Bowl | lake perch | 4 | 2 a day, leaving one for her own cooking | +35% |
 | Weaponsmiths | fire-moss | 3 | 1 a day, in the existing sword work | +25% |
-| Weaponsmiths | salvaged timber or knotflax cord | 4 | 1 a day | +40% |
+| Weaponsmiths | salvaged timber or knotflax cord | 4 | 1 a day, leaving one for repairs | +40% |
 | Scribes | sootroot pulp, pitchpod resin or wax | 4 | 1 a day | +40% |
 
 **Why this is worth playing alone.** A fisher learns that the same catch is worth nearly double to the right person, but only four at a time, so a round of towns beats one counter. A hunter's meat competes for the same pot. Food sold is food not eaten on the road. General merchants still take everything at any time.
@@ -76,10 +76,28 @@ A stack is priced as one sum and rounded down once, so splitting never pays more
 |---|---|
 | A quest board in disguise | No accept, no deadline, no tracker. A need is a fact about their pack. |
 | Every innkeeper the same | True in phase 1. Differences belong to phases 4 and 5; the data allows them now. |
-| Sums too small to care about | Four perch is a third of a trap. Phase 3 must add things money does not buy. Watch whether players return by choice. |
+| Sums too small to care about | Four perch is two fifths of a trap. Phase 3 must add things money does not buy. Watch whether players return by choice. |
 | Used-up stock just vanishes | It is declared use, with a saved record, until phase 2 makes it visible meals. |
 | The daily pickup agreement at Cinderhold would pause once the smith has enough moss | Its agreed minimum stays the ordinary price. |
 | Sleeping to refill demand | Two units a day; a room costs 10 drams. |
+
+### Independent review (source reading, before play)
+
+| Finding | Change |
+|---|---|
+| The Cinderhold smith would use up the timber kept for repairs; Sella's fish could vanish before she cooked | Daily use leaves one unit back (`KeepBack`) |
+| One raw meat at +25% still paid 1 dram, the usual price, under a "better rate" label | Kitchens pay +35%, so one unit always shows a gain at ordinary Ego. Four perch pay 14, not the 12 first guessed. Below that Ego the screen says to sell a few together |
+| The sale dialog opened at one unit, hiding the value of the batch | It opens at the wanted amount |
+| Deal mode did not show how many units were wanted | It does now |
+| After sleeping at the inn, the innkeeper gave yesterday's answer | Stock is settled each time the greeting is shown |
+| Some innkeepers begin with mushrooms | Left alone: they do hold them, so they want less |
+
+### Automated checks (before play)
+
+- `LivelihoodTests`: 31 cases. Four mutants were each caught: demand that never falls, daily use that repeats on every call, the price cap removed, one need paid twice in a deal.
+- Wide economy, conversation and settlement gate: 1,482 cases, 1,476 pass.
+- The 6 failures are not from this work. The same 6 fail on the commit before it (1,451 cases, 1,445 pass): `QuillholdCompositionAdversarialTests.PalimpsestScribesKeepActualRenewingInkStockAndItsFactoryGate` (2 cases) and `TineCompositionTests.FinalNativePipelineKeepsOneRealCopyServiceAndAllDryArrivals` (4 cases) find two scribes when run after other suites, and pass when run alone. Some earlier suite leaves state behind. Not yet traced; left alone.
+- One expectation changed on purpose: Sella's bridge order for one perch now reads "(3 drams)", not "(1 dram)".
 
 ### Gate
 

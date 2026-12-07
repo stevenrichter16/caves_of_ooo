@@ -172,6 +172,8 @@ namespace CavesOfOoo.Rendering
             string stock = MerchantStockService.Describe(_trader).TrimStart('*', ' ');
             string benefit = MerchantStockService.ProjectBenefit(_trader);
             if (benefit.Length == 0) benefit = PlaceConsequences.WorkingPriceNote(_trader);
+            string needs = Livelihoods.Describe(_trader);
+            if (needs.Length > 0) benefit = benefit.Length == 0 ? needs : needs + " " + benefit;
             string terms = _tender == TenderKind.Barter ? "Goods and salt" : "Trade performance " + (int)(_performance * 100) + "%";
             TradeText(new Rect(24, 72, 193, 28), terms, LMuted, 16);
             float stockWidth = benefit.Length == 0 ? 1030 : 405;
@@ -227,11 +229,11 @@ namespace CavesOfOoo.Rendering
             var icon = InventoryItemIcons.For(row.Item);
             if (icon != null) TradeBox(new Rect(x + 14, y + 3, 18, 18), Color.white, icon);
             float nameX = x + (icon != null ? 41 : 14);
-            float nameRight = x + (row.Special ? 308 : 405);
+            float nameRight = x + (row.Special || row.Wanted ? 308 : 405);
             TradeText(new Rect(nameX, y, nameRight - nameX, TradeRowHeight), row.Name, LInk, 18,
                 selected ? FontStyle.Bold : FontStyle.Normal);
-            if (row.Special)
-                TradeText(new Rect(x + 312, y, 100, TradeRowHeight), "Special stock", LGold, 14);
+            if (row.Special || row.Wanted)
+                TradeText(new Rect(x + 312, y, 100, TradeRowHeight), row.Wanted ? "Wanted" : "Special stock", LGold, 14);
             int units = BarterDeal.Units(row.Item);
             int marked = _deal == null ? 0 : MarkedCount(row.Item, buying);
             string count = _deal == null ? "×" + units : marked + " / " + units;
@@ -258,9 +260,13 @@ namespace CavesOfOoo.Rendering
                 string tender = _tender == TenderKind.Drams ? " drams" : " value";
                 string quote = _deal == null ? row.Price + tender
                     : UnitQuote(row.Item, buying) + tender + " per item";
+                if (_deal != null && !buying && Livelihoods.DescribeSale(_trader, row.Item, _performance, _deal.Giving(row.Item), _deal.WantedOf(row.Item)) is { } split)
+                    quote = $"{_deal.GiveValueOf(row.Item)}{tender} for these. {split}";
                 TradeText(new Rect(38, 683, 1000, 23), $"{quantity}   ·   {row.Weight} lb total   ·   {quote}", LMuted, 17);
                 TradeButton(TradeExamineButton, "Examine   [F1]", false);
             }
+            if (_deal == null && _panel == 1 && row.Item != null)
+                TradeText(new Rect(38, 707, 1000, 23), Livelihoods.DescribeSale(_trader, row.Item, _performance, BarterDeal.Units(row.Item)), LGreen, 17);
             if (_deal != null)
             {
                 string balance = DealSummary(out var color);
@@ -309,6 +315,8 @@ namespace CavesOfOoo.Rendering
                     + (buying ? 1L : -1L) * tradedWeight;
                 TradeText(new Rect(350, 425, 580, 30), $"After trade   ·   {after} drams   ·   {weight} lb carried",
                     after < 0 ? LRed : LMuted, 18);
+                if (!buying)
+                    TradeText(new Rect(350, 449, 580, 24), Livelihoods.DescribeSale(_trader, _confirmRow.Item, _performance, _confirmCount), LGreen, 16);
             }
             TradeButton(TradeCancelButton, "No, cancel   [N / Esc]", _confirmChoice == 1);
             TradeButton(TradeConfirmButton, "Yes, confirm   [Y]", _confirmChoice == 0);

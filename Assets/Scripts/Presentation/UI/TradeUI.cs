@@ -26,7 +26,8 @@ namespace CavesOfOoo.Rendering
             bool buying = (_confirmActive ? _confirmPanel : _panel) == 0;
             int? count = _deal == null ? null : MarkedCount(row.Item, buying);
             return InventoryDecisionDetails.Trade(PlayerEntity, _trader, row.Item, buying, count,
-                selectedCount: _confirmActive && !buying ? _confirmCount : null);
+                selectedCount: _confirmActive && !buying ? _confirmCount : null,
+                markedValue: _deal != null && !buying ? _deal.GiveValueOf(row.Item) : (int?)null);
         }
 
         internal bool ConsumeExamineRequest()
@@ -92,7 +93,7 @@ namespace CavesOfOoo.Rendering
             public string Name;
             public int Price;
             public int Weight;
-            public bool Special;
+            public bool Special, Wanted;
         }
 
         private System.IDisposable _stockView;
@@ -103,6 +104,7 @@ namespace CavesOfOoo.Rendering
             MerchantStockService.ForgetOffer(_deal);
             _stockView?.Dispose();
             MerchantStockService.Reconcile(trader, trader.SpatialZone, TurnManager.Active?.TickCount ?? 0);
+            Livelihoods.UseStock(trader, WorldClock.CurrentTick);
             _stockView = MerchantStockService.BeginView(trader);
             _trader = trader;
             _isOpen = true;
@@ -168,7 +170,9 @@ namespace CavesOfOoo.Rendering
                     if (item.GetPart<CommercePart>() != null && TradeSystem.AllowsTraderItem(_trader, item, fromTrader: false))
                     {
                         int price = TradeSystem.GetSellPrice(item, _performance, _trader);
-                        _rightRows.Add(BuildRow(item, price));
+                        var row = BuildRow(item, price);
+                        row.Wanted = Livelihoods.Wanted(_trader, item, 1) > 0;
+                        _rightRows.Add(row);
                     }
                 }
             }
@@ -345,7 +349,8 @@ namespace CavesOfOoo.Rendering
             _confirmPanel = _panel;
             _confirmChoice = 0;
             _saleTyped = -1;
-            if (CanChooseSaleAmount) SetSaleAmount(1);
+            // Open at the amount they want, so the first quote shows what the need is worth.
+            if (CanChooseSaleAmount) SetSaleAmount(Mathf.Max(1, Livelihoods.Wanted(_trader, _confirmRow.Item, _confirmStockCount)));
             Render();
         }
 

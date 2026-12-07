@@ -58,7 +58,27 @@ namespace CavesOfOoo.Core
 
         public int GiveValue
         {
-            get { long sum = 0; foreach (var l in gives) sum += TradeSystem.GetSellPrice(l.Item, Performance, Trader, l.Count); return Clamp(sum); }
+            get { long sum = 0; foreach (int v in GiveValues(gives, Performance, Trader, out _)) sum += v; return Clamp(sum); }
+        }
+        /// <summary>The value of one marked line. Lines that answer the same need share it.</summary>
+        public int GiveValueOf(Entity item)
+        {
+            int index = gives.FindIndex(l => ReferenceEquals(l.Item, item));
+            return index < 0 ? 0 : GiveValues(gives, Performance, Trader, out _)[index];
+        }
+        /// <summary>Units of one marked line that get the better rate.</summary>
+        public int WantedOf(Entity item)
+        {
+            int index = gives.FindIndex(l => ReferenceEquals(l.Item, item));
+            return index < 0 ? 0 : Livelihoods.Wanted(Trader, gives)[index];
+        }
+        internal static int[] GiveValues(IReadOnlyList<Line> lines, double performance, Entity trader, out int[] wanted)
+        {
+            wanted = Livelihoods.Wanted(trader, lines);
+            var values = new int[lines.Count];
+            for (int i = 0; i < values.Length; i++)
+                values[i] = TradeSystem.GetSellPrice(lines[i].Item, performance, trader, lines[i].Count, wanted[i]);
+            return values;
         }
         public int TakeValue
         {
@@ -184,6 +204,7 @@ namespace CavesOfOoo.Core
 
             MerchantStockService.ForgetOffer(deal);
             MessageLog.Add(Receipt(command));
+            Livelihoods.Thank(deal.Player, deal.Trader, command.Supplied);
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record("trade", "Bartered", actor: deal.Player, target: deal.Trader, payload: new
                 {
@@ -238,6 +259,7 @@ namespace CavesOfOoo.Core
             internal bool IsCashSale => Tender == TenderKind.Drams && _deal.Takes.Count == 0;
             internal int GiveValue, TakeValue, DramsPaid, DramsReceived, Surplus;
             internal string GivenNames = "", TakenNames = "", Reason;
+            internal readonly List<(Livelihoods.Need, int)> Supplied = new List<(Livelihoods.Need, int)>();
             public string Name => "Barter";
             internal DealCommand(BarterDeal deal) { _deal = deal; }
             public InventoryValidationResult Validate(InventoryContext context) => InventoryValidationResult.Valid();
@@ -258,8 +280,11 @@ namespace CavesOfOoo.Core
                 {
                     var check = Check(transaction, player, trader, line, pack, "Sell");
                     if (check != null) return check;
-                    give += TradeSystem.GetSellPrice(line.Item, perf, trader, line.Count);
                 }
+                var values = BarterDeal.GiveValues(_deal.Gives, perf, trader, out var wanted);
+                foreach (int value in values) give += value;
+                for (int i = 0; i < wanted.Length; i++)
+                    if (wanted[i] > 0) Supplied.Add((Livelihoods.NeedFor(trader, _deal.Gives[i].Item), wanted[i]));
                 foreach (var line in _deal.Takes)
                 {
                     var check = Check(transaction, player, trader, line, shelf, "Buy");

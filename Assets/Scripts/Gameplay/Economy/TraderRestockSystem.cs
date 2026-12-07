@@ -76,6 +76,7 @@ namespace CavesOfOoo.Core
                 // Specials have their own saved day window, independent of purse
                 // replenishment. Opted-in staples replace the old low-shelf roll.
                 MerchantStockService.Reconcile(e, zone, currentTurn);
+                Livelihoods.UseStock(e, currentTurn);
 
                 int last = e.GetIntProperty(LastRestockProp, int.MinValue);
                 if (last != int.MinValue && (long)currentTurn - last <= RestockIntervalTurns)
