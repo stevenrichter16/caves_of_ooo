@@ -28758,7 +28758,7 @@
       "Name": "GleanersPorter",
       "Inherits": "Creature",
       "Stats": [
-        { "Name": "Hitpoints", "Value": 28, "Min": 0, "Max": 999 },
+        { "Name": "Hitpoints", "Value": 28, "Min": 0, "Max": 28 },
         { "Name": "Strength", "Value": 16, "Min": 0, "Max": 999 },
         { "Name": "Level", "Value": 2 },
         { "Name": "XPValue", "Value": 9 }
@@ -28825,7 +28825,7 @@
       "Name": "GleanersWellSteward",
       "Inherits": "Creature",
       "Stats": [
-        { "Name": "Hitpoints", "Value": 24, "Min": 0, "Max": 999 },
+        { "Name": "Hitpoints", "Value": 24, "Min": 0, "Max": 24 },
         { "Name": "Strength", "Value": 14, "Min": 0, "Max": 999 },
         { "Name": "Level", "Value": 2 },
         { "Name": "XPValue", "Value": 9 }
@@ -28843,6 +28843,7 @@
           { "Key": "Wanders", "Value": "false" },
           { "Key": "WandersRandomly", "Value": "false" }
         ] },
+        { "Name": "Conversation", "Params": [{ "Key": "ConversationID", "Value": "GleanersWellSteward_1" }] },
         { "Name": "GleanersClayBuyerRole" },
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "Clay dust whitens the steward's cuffs. The loading marker by the cellar steps has the terms for buying clay to mend the well's fired lining." }

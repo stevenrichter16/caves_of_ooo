@@ -1,0 +1,95 @@
+{
+  "Conversations": [
+    {
+      "ID": "GleanersWellSteward_1",
+      "Nodes": [
+        {
+          "ID": "Start",
+          "Text": "I keep the well here.",
+          "Choices": [
+            {
+              "Text": "What is this place?",
+              "Target": "Place"
+            },
+            {
+              "Text": "What happened here?",
+              "Target": "Loss",
+              "Predicates": [
+                {
+                  "Key": "IfGladeLoss",
+                  "Value": ""
+                }
+              ]
+            },
+            {
+              "Text": "What does the well need?",
+              "Target": "Well"
+            },
+            {
+              "Text": "What do the marlbacks want?",
+              "Target": "Marlbacks"
+            },
+            {
+              "Text": "I'll leave you to it.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "Place",
+          "Text": "Gleaners' Well. The fields leave a little behind, and people come to pick it up. Sill is the next ground west. If you lose us in the grass, look for the round pond with crop rows below it.",
+          "Choices": [
+            {
+              "Text": "I'll remember.",
+              "Target": "Start"
+            }
+          ]
+        },
+        {
+          "ID": "Loss",
+          "Text": "I'd sooner talk about the well.",
+          "Choices": [
+            {
+              "Text": "I'm sorry.",
+              "Target": "Start"
+            }
+          ]
+        },
+        {
+          "ID": "Well",
+          "Text": "Ask me when I've looked it over.",
+          "Choices": [
+            {
+              "Text": "All right.",
+              "Target": "Start"
+            }
+          ]
+        },
+        {
+          "ID": "Marlbacks",
+          "Text": "You'd have to ask a marlback. They dig in under old stone and carry off what's loose. Tools, mostly. We keep putting things down, and they keep picking them up.",
+          "Choices": [
+            {
+              "Text": "Like gleaners.",
+              "Target": "Like"
+            },
+            {
+              "Text": "I see.",
+              "Target": "Start"
+            }
+          ]
+        },
+        {
+          "ID": "Like",
+          "Text": "Don't say that where the warden can hear you.",
+          "Choices": [
+            {
+              "Text": "Fair enough.",
+              "Target": "Start"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

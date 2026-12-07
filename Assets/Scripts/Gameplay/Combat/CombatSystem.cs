@@ -1454,6 +1454,8 @@ namespace CavesOfOoo.Core
 
             // P5: a mass death is one of Urqu's catastrophic conditions.
             UrquPressure.OnDeath(target, zone);
+            // The people of the starting glade remember whom they lost.
+            GladeVoices.OnDeath(target, killer, zone);
 
             // M2.3: broadcast the death to nearby Passive NPCs so they can
             // visibly react (wander-pace for 20 turns). Fires AFTER the Died

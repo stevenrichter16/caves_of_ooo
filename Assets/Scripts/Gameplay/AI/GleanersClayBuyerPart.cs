@@ -45,7 +45,7 @@ namespace CavesOfOoo.Core
                 GleanersClayPurchasePhase.Stored => "The steward delivered both measures and kept them for the next repair.",
                 GleanersClayPurchasePhase.Failed => "The steward's trip ended before the clay reached the well.",
                 _ => WellNeedsClay(context.Zone)
-                    ? "The steward needs one more measure for the well. Use the well's sale box."
+                    ? "The steward needs one more measure for the well. Use the sale box at the loading marker."
                     : "The steward has no open purchase for the well."
             };
             if (context.Viewer == Seller && Payout > 0) status += $" Your payment of {Payout} drams waits at the post.";

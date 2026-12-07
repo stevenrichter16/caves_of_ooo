@@ -227,6 +227,8 @@ namespace CavesOfOoo.Core
 
             // EC3: the Choir keeps a shelf but sells nothing; it gives to whoever gives themselves.
             if (ChoirOffering.KeepsNoShop(speaker)) return false;
+            // The well steward holds clay for the well on a separate account, not a shelf.
+            if (speaker.HasPart<GleanersClayBuyerRolePart>()) return false;
             if (speaker.GetPart<TraderPart>() != null) return true;
             if (!string.IsNullOrEmpty(
                 speaker.GetProperty(TraderRestockSystem.ShopStockTableProp)))

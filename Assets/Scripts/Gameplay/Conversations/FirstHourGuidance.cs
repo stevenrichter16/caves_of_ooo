@@ -14,14 +14,15 @@ namespace CavesOfOoo.Core
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;
+            if (conversation == GladeVoices.StewardConversation) return GladeVoices.Describe(speaker, listener, conversation, node, fallback);
             if (IsGladeWarden(speaker, conversation, zone))
             {
                 switch (node)
                 {
-                    case "Start": return "I keep watch over this clearing. Passing through, or looking for somewhere to go?";
+                    case "Start": return GladeVoices.WardenGreeting(speaker);
                     case "PassingThrough": return "Keep your eyes on the path. " + GeographicLead(speaker);
-                    case "AboutVillage": return "This is a clearing among the old walls. " + GeographicLead(speaker);
-                    case "Threats": return "Leave yourself room to turn back. The walls can hide what is on the other side.";
+                    case "AboutVillage": return "This is " + ReferenceGladePlan.PlaceName + ", a clearing among the old walls. " + GeographicLead(speaker);
+                    case "Threats": return "Marlbacks, mostly. Leave yourself room to turn back. The walls can hide what is on the other side.";
                     case "OfferHelp": return "Keep your blade for your own need. I have no paid work to offer you.";
                     case "Creatures": return "Watch what is in front of you. A clear path now may not stay clear.";
                 }
