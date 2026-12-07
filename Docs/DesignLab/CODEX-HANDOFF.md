@@ -13,6 +13,11 @@ No new development orders. Future work requires separate owner
 authorization. Preserve protected campaigns, saves and builder work.
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Builder continuation · DL-066, and the livelihood economy (December 6)
+
+- **[DL-066](DL-066.md)** is kept: the people at Gleaners' Well now name the place, warn of raiders and remember the dead.
+- **New owner direction:** five phases of specialised buyers, production, relationships, settlement conditions and regional differences. Each phase must be worth playing alone. The living design, status and evidence are in [NPC-LIVELIHOOD-ECONOMY.md](../NPC-LIVELIHOOD-ECONOMY.md).
+
 ## Builder continuation · DL-065 name the place you leave (December 6, resumed)
 
 After the DL-064 disposition I scouted an extended newcomer outing and picked the
