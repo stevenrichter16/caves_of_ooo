@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 
 namespace CavesOfOoo.Core
@@ -10,6 +11,7 @@ namespace CavesOfOoo.Core
     {
         public const string StewardConversation = "GleanersWellSteward_1";
         private const string LossProperty = "GladeLoss", LossKillerProperty = "GladeLossKiller";
+        private const int Earshot = 20;
 
         private static bool Neighbour(Entity e)
             => e?.BlueprintName is "Villager" or "Warden" or "GleanersPorter" or GleanersBuyerSite.BuyerBlueprint;
@@ -44,6 +46,8 @@ namespace CavesOfOoo.Core
                 case "Start":
                     if (RaiderBearing(speaker) is { } bearing)
                         return "Keep your voice down. There's a marlback " + bearing + " of us.";
+                    if (FightBearing(speaker) is { } fight)
+                        return "Can't you hear it? Marlbacks, " + fight + " of us. Somebody's in trouble.";
                     string greeting = Loss(speaker) is { } lost
                         ? lost + " is dead. You'll forgive me if I'm short with you." : "I keep the well here.";
                     if (well == null) return greeting;
@@ -72,6 +76,7 @@ namespace CavesOfOoo.Core
         internal static string WardenGreeting(Entity warden)
         {
             if (RaiderBearing(warden) is { } bearing) return "Marlback, " + bearing + " of here. Say it quickly.";
+            if (FightBearing(warden) is { } fight) return "There's fighting " + fight + " of here. Say it quickly.";
             if (Loss(warden) is { } name && warden.GetProperty(LossKillerProperty) != "player")
                 return "I was too slow for " + name + ". What do you need?";
             return "I keep watch over Gleaners' Well. Passing through, or looking for somewhere to go?";
@@ -82,6 +87,14 @@ namespace CavesOfOoo.Core
 
         // Only a living raider this speaker can actually see.
         private static string RaiderBearing(Entity speaker)
+            => NearestRaider(speaker, (raider, cell, distance) => HouseDramaPart.CanWitness(speaker, raider, cell));
+
+        // A fight carries past sight: a raider at blows with someone, within earshot.
+        private static string FightBearing(Entity speaker) => NearestRaider(speaker, (raider, cell, distance) =>
+            distance <= Earshot && raider.GetPart<BrainPart>()?.Target is { } victim && !CombatSystem.IsDeathHandled(victim)
+            && speaker.SpatialZone.GetEntityCell(victim) is { } at && AIHelpers.ChebyshevDistance(at.X, at.Y, cell.X, cell.Y) <= 1);
+
+        private static string NearestRaider(Entity speaker, Func<Entity, Cell, int, bool> noticed)
         {
             var zone = speaker.SpatialZone;
             var here = zone?.GetEntityCell(speaker);
@@ -92,9 +105,8 @@ namespace CavesOfOoo.Core
             {
                 if (!e.HasTag("Creature") || e.GetTag("Faction") != "OutlandRaiders" || CombatSystem.IsDeathHandled(e)) continue;
                 var cell = zone.GetEntityCell(e);
-                if (!HouseDramaPart.CanWitness(speaker, e, cell)) continue;
                 int distance = AIHelpers.ChebyshevDistance(here.X, here.Y, cell.X, cell.Y);
-                if (distance < best) { best = distance; nearest = cell; }
+                if (distance < best && noticed(e, cell, distance)) { best = distance; nearest = cell; }
             }
             return nearest == null ? null : SoundingRodPart.Bearing(nearest.X - here.X, nearest.Y - here.Y);
         }

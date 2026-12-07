@@ -151,6 +151,23 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("marlback", Greet(steward));
         }
 
+        // A fight carries past sight; a raider merely lurking out there does not.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void StewardHearsAFightBeyondSight(bool atBlows)
+        {
+            var raider = Raiders()[0];
+            ClearRaiders();
+            var at = Zone.GetEntityCell(steward);
+            var pair = Enumerable.Range(11, 8).SelectMany(d => Enumerable.Range(-9, 19).Select(dx => (d, dx)))
+                .Select(p => (a: Zone.GetCell(at.X + p.dx, at.Y + p.d), b: Zone.GetCell(at.X + p.dx + 1, at.Y + p.d)))
+                .First(p => p.a != null && p.b != null && !p.a.BlocksMovement() && !p.b.BlocksMovement());
+            Assert.True(Zone.AddEntity(raider, pair.a.X, pair.a.Y));
+            Assert.True(Zone.MoveEntity(villager, pair.b.X, pair.b.Y));
+            raider.GetPart<BrainPart>().Target = atBlows ? villager : null;
+            Assert.AreEqual(atBlows, Greet(steward).Contains("Can't you hear it?"));
+        }
+
         [Test]
         public void StewardSpeaksToTheWellsActualStateAndWhoMendedIt()
         {
