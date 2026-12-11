@@ -207,7 +207,7 @@ lot actually carried: *"You carry 4 lake perch: 7 drams over the counter, up to
 row, because the porter's fare comes out of the same purse. No promise is made
 that the booking cannot keep.
 
-### 06:58–07:10Z — §14, the expedition, walked
+### 06:55–07:10Z — §14, the expedition, walked
 
 `GatheredTrapExpeditionTests` plays the whole free route through the real verbs
 and the real clock: real generated world at seed 64, real zones, real sources,
@@ -279,7 +279,7 @@ controlled bench.
 - `FlatPixelHarvestProducts` asserted timber's recipe tokens as `shape_haft`
   after an earlier slice added `make_wooden_hoe`; it had been failing on main.
 
-### 07:15–08:05Z — 5D, the pricing sweep
+### 07:12–07:30Z — 5D, the pricing sweep
 
 `EarlyEconomyAccountingTests`: **15 of 15 pass on main**. The four failures I
 noted earlier came from a stale, partial assembly (a run that executed the wrong
@@ -294,7 +294,7 @@ value-2 goods (CoarseGrit, PreparedLiningClay), where a full stack of 20 fetches
 stackable would sell at its full worth and ignore haggling entirely, because
 `min(count, worth)` equals the lot's worth there; no such blueprint exists today.
 
-### 08:05Z — §8 and §10, Tine's inn while the weir is gapped
+### 07:30Z — §8 and §10, Tine's inn while the weir is gapped
 
 Tine (`Overworld.13.7.0`) already ships a **fishing weir that is out of order**:
 "The weir's stakes have rotted at the waterline; the perch go round it"
@@ -356,7 +356,7 @@ also *give* the inn fish (one perch a day onto its shelf, capped), which would
 close the loop into the kitchen and patron systems already shipped. Designed,
 not built.
 
-### 08:50–09:20Z — the general store had no stock at all
+### 07:46–07:53Z — the general store had no stock at all
 
 While sweeping the economy suites I kept seeing `ProvisionerConsignmentTests`
 fail 49 of its 52 cases on main, reproduced on HEAD without any of my changes.
@@ -395,7 +395,7 @@ refuses to build, so the fix is the one digit it claims to be.
 
 `MerchantStapleLine|ProvisionerConsignment`: **54 of 54 pass**, up from 3 of 52.
 
-### 09:20–10:05Z — §13, what every recipe does to the material's worth
+### 07:54–08:00Z — §13, what every recipe does to the material's worth
 
 Measured from the real blueprints rather than argued about. Material worth is the
 input's Commerce value times the units a recipe takes; product worth is the
@@ -459,7 +459,7 @@ fraction of either — the §5A lesson about the trap that "cost 55".
    cudgel head is worth a tepuibone is a weapon-balance question, not an
    economy one.
 
-### 10:05–10:40Z — §12 / ECO-04, the trap's yield curve and the time accounting
+### 08:00–08:04Z — §12 / ECO-04, the trap's yield curve and the time accounting
 
 One untouched pond, seed 64, both traps set down through the real verb. A catch
 period is 600 turns; a day is 1200. The pond this seed gave held 7.
@@ -504,3 +504,80 @@ with the figure.
 A spent pond gives a standing trap nothing until something regrows, and one
 regrowth period later it offers exactly one fish, which the trap then takes. No
 fish is minted by a reload and none is lost.
+
+### 07:32–07:45Z — 5B, the restored world
+
+Recorded in the commit `93e553cf5` and summarised here: the whole session goes
+through `GameSessionState` and every figure afterwards comes from the entities
+that came back. Cook's purse 200 before and after, player's 50, shelf 0, out of
+stock, order Ready, loading point and porter present, four patrons, and the
+counter's reader identical to the character. A booking made in the restored
+world quoted 15 and paid 15 after 39 restored porter turns, with three perch on
+the restored shelf and the fare out of her own restored purse. Thirteen ordinary
+restored town turns later the neighbours had eaten both dishes and the shortage
+had reopened.
+
+The one thing that would not work at first was my own bench:
+`MaterialReactionResolver.Factory` was unset, so `CookingService` failed closed
+with `no_factory` and she never cooked. Diagnosed by printing the restored
+stove, the perch's custody and the kitchen's own fields, not by guessing.
+
+### 08:10–08:55Z — §14's contrasting route: the gatherer-artisan, no fishing at all
+
+Same seed, same world, same starting purse, and never a pond. The player buys a
+cutting tool, chops two trees at the allotment one world step west of
+Morrowfast, builds a camp box out of the timber and sells it to the mender.
+
+| step | turn | timber | drams |
+|---|---:|---:|---:|
+| arrived at the allotment | 0 | 0 | 50 |
+| bought a hatchet for 35 | 1 | 0 | 15 |
+| chop for timber (3) | 79 | 3 | 15 |
+| chop for timber (3) | 83 | 6 | 15 |
+| built the camp box | 84 | 2 | 15 |
+| carried it to Orrit Coilstitch | 97 | 2 | 15 |
+| sold the box | 98 | 2 | **29** |
+
+The row the artisan sees, with tonight's §13 sentence on it:
+*[make camp box · 4 timber] Uses 4 salvaged timber. Worth more prepared: 12
+drams of material become 40.*
+
+**98 turns — a twelfth of a game day — for 14 drams.** The same six timber sold
+unworked over the same counter would have fetched 6. The hatchet pays for itself
+in three boxes and then keeps cutting; 66 timber sources stand in that one zone.
+
+**And the gate I found on the way.** Every timber source refuses an ordinary chop
+without a cutting tool — "Salvaging timber requires a sound hatchet in your pack
+or hand" — and the only tool on the nearby mender's shelf that cuts wood was a
+**pair** of daggers. A lot is bought whole, so it cost 58 drams against a
+starting purse of 50: measured by actually attempting the purchase, not
+inferred. The whole timber livelihood was shut to a new character by eight
+drams. His shelf now also carries one hatchet at 35 — the same price as the
+mended fish trap beside it — in both places his stock is authored (the opening
+shelf in `MorrowfastContent` and the `MorrowfastMenderStock` table that
+restocks him), which is what the existing tripwire test was there to catch.
+
+### The two livelihoods side by side
+
+At ordinary neutral performance 0.35, no regional premium:
+
+| what you carry in | worth | counter pays |
+|---|---:|---:|
+| 2 lake perch (woven trap) | 10 | 3 |
+| 4 lake perch (wicker weir) | 20 | 7 |
+| 4 salvaged timber, unworked | 12 | 4 |
+| **1 camp box (4 timber)** | 40 | **14** |
+| 3 knotflax cord, unworked | 9 | 3 |
+| 1 woven fish trap (3 cord) | 10 | 3 |
+
+| route | up front | elapsed | active turns | earned | where |
+|---|---:|---:|---:|---:|---|
+| gathered trap, delivered | 0 | 1339 turns (1.1 days) | ~139 | 10 | Morrowfast kitchen |
+| gathered trap, over the counter | 0 | same | same | 3 | any counter |
+| the same catch at Tine while its weir is gapped | 0 | plus the carry | — | 10 | Tine's inn |
+| hatchet and one camp box | 35 | 98 turns (0.08 days) | 98 | 14 | Morrowfast mender |
+
+The fishing route's elapsed time is mostly the trap working while the player is
+elsewhere, which is the point of it; the artisan route is all active turns. So
+they are not competing for the same minute, and a player doing both is strictly
+better off — which is what §3 asked for.

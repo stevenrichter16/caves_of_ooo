@@ -81,7 +81,11 @@ namespace CavesOfOoo.Core
                 factory.Blueprints[blueprintName] = bp;
             }
             var actor = factory.CreateEntity(blueprintName);
-            if (index == 4) Stock(actor, factory, new[] { "Torch", "Dagger", "Spear", "LeatherArmor", "Tepuibone", "FireClay", "SalvagedTimber", "KnotflaxCord", "QuarryToothTrinket", "TonguelessBellTrinket" }, new[] { 4, 2, 1, 1, 3, 4, 4, 3, 1, 1 });
+            // One hatchet, because every timber source in the region refuses an ordinary
+            // chop without a cutting tool and the only one he sold was a pair of daggers
+            // bought as one lot for 58 drams, more than a starting purse. Kept in step
+            // with MorrowfastMenderStock, which is what restocks him.
+            if (index == 4) Stock(actor, factory, new[] { "Torch", "Dagger", "Spear", "LeatherArmor", "Tepuibone", "FireClay", "Hatchet", "SalvagedTimber", "KnotflaxCord", "QuarryToothTrinket", "TonguelessBellTrinket" }, new[] { 4, 2, 1, 1, 3, 4, 1, 4, 3, 1, 1 });
             if (index == 5) Stock(actor, factory, new[] { "Mushroom", "DriedMeat", "HealingTonic", "BurnSalve", "WaterTonic", "Waterskin", "LiquidFlask", "TonicFlask", "KnotflaxSeed", "HearthbulbSeed", "SeamleafSeed", "InertSludge", "FieldSatchel" }, new[] { 8, 4, 2, 2, 3, 1, 1, 2, 2, 2, 2, 2, 1 });
             return actor;
         }
