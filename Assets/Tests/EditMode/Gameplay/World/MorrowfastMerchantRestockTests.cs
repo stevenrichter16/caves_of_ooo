@@ -206,7 +206,21 @@ namespace CavesOfOoo.Tests
             var term = Actions(post, "MerchantHandoff|").Single();
             Assert.That(term.Hint, Does.Contain("steps to pickup").And.Contain("loaded")
                 .And.Contain("Buyer pays").And.Contain("from the buyer after delivery"));
-            if (lotSize == 1) Assert.That(term.Display, Does.Contain("(1 dram)"));
+            // Sella's authored stock holds no fish, so the kitchen has run out and the
+            // quote is the lot's own worth (5 a perch) rather than the haggled counter
+            // rate of 1. Put a perch on her shelf and the same lot quotes the 1 dram it
+            // used to: the premium is the shortage, not the route.
+            if (lotSize == 1)
+            {
+                Assert.That(term.Display, Does.Contain("(5 drams)"), "a kitchen with nothing to cook pays the fish's worth");
+                var shelved = factory.CreateEntity("LakePerch");
+                Assert.That(buyer.GetPart<InventoryPart>().AddObject(shelved), Is.True);
+                Assert.That(Actions(post, "MerchantHandoff|").Single().Display, Does.Contain("(1 dram)"),
+                    "with fish in hand the kitchen is back to its counter rate");
+                Assert.That(buyer.GetPart<InventoryPart>().RemoveObject(shelved), Is.True);
+                term = Actions(post, "MerchantHandoff|").Single();
+                Assert.That(term.Display, Does.Contain("(5 drams)"));
+            }
             var order = buyer.GetPart<MerchantPickupPart>();
             int purse = TradeSystem.GetDrams(player);
             int funds = TradeSystem.GetDrams(buyer);

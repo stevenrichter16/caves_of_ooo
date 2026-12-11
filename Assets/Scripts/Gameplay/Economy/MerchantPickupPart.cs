@@ -268,9 +268,12 @@ namespace CavesOfOoo.Core
                     : "The porter needs a clear walk from your box to the buyer.";
                 return null;
             }
-            int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer);
             int steps = there.Count + back.Count;
             int fare = 1 + (steps + 7) / 8;
+            int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer);
+            // A kitchen with nothing left to cook pays over its counter rate for one delivery,
+            // down to the ordinary price when the fare has eaten its purse.
+            price = MerchantKitchenPart.ShortageOffer(Buyer, cargo, price, TradeSystem.GetDrams(Buyer) - fare);
             if (price <= 0 || (long)price + fare > TradeSystem.GetDrams(Buyer) || (long)Payout + price > int.MaxValue) return null;
             var (x, y) = zone.GetEntityPosition(source);
             int units = Count(cargo);

@@ -23,7 +23,35 @@ namespace CavesOfOoo.Core
             if (stock == null || context.Zone != merchant.SpatialZone) return null;
             if (HasServing(stock)) return $"Has {ProductName} for sale.";
             if (FindIngredient(stock) != null) return $"Has {IngredientName} to cook at the stove.";
-            return $"Buys {IngredientName} to cook at the stove.";
+            return $"Buys {IngredientName} to cook at the stove. The kitchen has none, so a delivery"
+                + $" earns the {IngredientName}'s full worth instead of the counter rate.";
+        }
+
+        /// <summary>
+        /// Whether the kitchen has run out: nothing cooked to sell and nothing raw to cook.
+        /// It closes the moment a delivery lands and reopens only once the settlement has
+        /// eaten through the stock, so the shortage follows real cooking rather than a timer.
+        /// </summary>
+        public bool IsOutOfStock()
+        {
+            var stock = ParentEntity?.GetPart<InventoryPart>();
+            return stock != null && !HasServing(stock) && FindIngredient(stock) == null;
+        }
+
+        /// <summary>
+        /// What a kitchen that has run out offers for one delivered lot of its ingredient: the
+        /// lot's own worth, which a haggled sale never reaches, capped by what <paramref name="budget"/>
+        /// leaves the buyer. Anything the kitchen does not need, or cannot use, keeps the
+        /// <paramref name="ordinary"/> price. The cap at the lot's worth is the same ceiling that
+        /// keeps a shop selling dearer than it buys.
+        /// </summary>
+        public static int ShortageOffer(Entity buyer, Entity cargo, int ordinary, int budget)
+        {
+            var kitchen = buyer?.GetPart<MerchantKitchenPart>();
+            if (kitchen == null || kitchen.ParentEntity != buyer || cargo == null
+                || cargo.BlueprintName != kitchen.Ingredient || !kitchen.IsOutOfStock()) return ordinary;
+            int worth = (int)(TradeSystem.GetItemValue(cargo) * RegionalValue.Modifier(cargo, buyer));
+            return Math.Max(ordinary, Math.Min(worth, budget));
         }
 
         public override bool HandleEvent(GameEvent e)
