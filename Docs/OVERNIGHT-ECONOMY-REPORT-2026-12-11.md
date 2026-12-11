@@ -183,6 +183,17 @@ never in the owner's Editor.
   Morrowfast|TimberArtisan|GatheredTrap 488/488 ·
   PlaceDemand|PlaceSite|DrownedLedger|Settlement|Restock|Repair 1210/1210 ·
   CounterPurchasingPower|Trade 263/263.
+- **Adversarial sweep on the new demand system** (CLAUDE.md's dedicated gate, which
+  this system triggers on six of its taxonomy surfaces): 20 probes, 0 bugs found —
+  nulls and negative lots through every public entry, eight malformed or
+  unplaceable catalogues, a hand-moved part, a part whose fields were edited away
+  from the authored row, purse draining, a stale quote cashed after the mend, a
+  patched versus mended site, a placeless zone, a missing site record, repeated
+  zone entry, a counter carried to another settlement, a forged lot tally through
+  a reload, and the reader from the wrong zone. Honesty bound: 0 bugs does not
+  prove the system correct, only that these classes are covered and now have
+  regression targets. The probes are non-vacuous — several assert the exact
+  premium (20 for four perch) before and after the thing they break.
 - Three slices were **mutation-checked**: removing the `TradeSystem` demand hook
   fails 3 of 13 demand tests; putting the tonic-flask floor back to 2 fails the
   staple-line tests; removing the vein's new clause fails the seam test.
