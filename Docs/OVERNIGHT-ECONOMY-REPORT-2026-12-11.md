@@ -1,5 +1,6 @@
 # Overnight economy session — morning report
-**2026-12-11, 05:25Z to 13:25Z. Base `bfd6cc705`, head `ffda89466`.**
+**2026-12-11, 05:25Z to 13:25Z. Base `bfd6cc705`, head `4869d538d` — nineteen
+commits, every one pushed to `origin/main` and confirmed remotely.**
 
 Working notes, measurements and the per-objective detail live in
 [the session doc](OVERNIGHT-ECONOMY-SESSION-2026-12-11.md). This file is the
@@ -9,7 +10,7 @@ report the brief asked for, in its order.
 
 ## 1. Everything implemented
 
-Fourteen commits, all pushed to `origin/main` and confirmed remotely
+Nineteen commits, all pushed to `origin/main` and confirmed remotely
 (`git rev-list --left-right --count origin/main...main` = `0 0` after each).
 
 | commit | what it does | brief |
@@ -29,8 +30,10 @@ Fourteen commits, all pushed to `origin/main` and confirmed remotely
 | `5e5d4969b` | **The Drowned Ledger's quartermaster buys salvaged timber** while its survey line is out — the second specialized buyer, and the Sodden↔Spread supply relationship. | §8, §10 |
 | `ffda89466` | The trade screen's sell side names what the counter can pay. | §11 |
 | `c267de4b0` | This report, and the save/load counter-check the cold-eye pass found missing. | §19 |
-| `0fecdce4f` | The trap reader says when two traps share one water. | §12, §11 |
-| (next) | Mending Tine's weir puts the inn's own roast perch in every new consignment. | §9 |
+| `0fecdce4f` | **The trap reader says when two traps share one water.** | §12, §11 |
+| `f60d3cfed` | **Mending Tine's weir puts the inn's own roast perch in every new consignment** — so helping the settlement is a trade, not a donation. | §9 |
+| `2e5f071a9` | The adversarial sweep the demand system was owed: 20 probes across six bug classes. | §16 |
+| `4869d538d` | Full and obstructed storage measured, and the one-fish exception it turned up. | §12 |
 
 ## 2. What the player can now do
 
@@ -163,8 +166,8 @@ what the brief asked for.
 Every slice ran in the independent clone (`/Users/steven/coo-verification/clone`),
 never in the owner's Editor.
 
-- **Final sweep over the whole economy and world-economy surface: 3522 tests,
-  3513 passed, 4 failed — and all four fail identically on the base commit
+- **Closing sweep over the whole economy and world-economy surface: 3639 tests,
+  3630 passed, 4 failed — and all four fail identically on the base commit
   `bfd6cc705` with none of tonight's work present.** That A/B was run, not
   assumed: a detached worktree at the base was synced into the clone and the two
   classes re-run (38 tests, the same 4 failures). They are
@@ -212,20 +215,24 @@ never in the owner's Editor.
 
 Listed in §1. Every push was followed by
 `git rev-list --left-right --count origin/main...main` returning `0 0`. Nothing
-was force-pushed. Staging was by explicit path with `.meta` files for the three
-new test files and the new scripts. The 87 pre-existing modified tracked files
-and 6592 untracked `ArtSource` files were left exactly as they were.
+was force-pushed. Staging was by explicit path with `.meta` files for every new
+file. The working tree still carries exactly the 87 pre-existing modified
+tracked files it started with, and its untracked `ArtSource` clutter, untouched;
+no save, preference, approved art or existing build other than this session's own
+was altered. The owner's Unity Editor was never driven: all 60-odd test runs and
+both builds went through the independent clone at
+`/Users/steven/coo-verification/clone`.
 
 ## 10. The Mac build
 
 `/Users/steven/coo-builds/overnight-economy-2026-12-11/CavesOfOoo.app`
 
-**Rebuilt at the final milestone, 10:13Z, from the head of this session.**
+**Rebuilt at the final milestone, 11:06Z, after the last runtime commit.**
 Development build for StandaloneOSX out of the verification clone:
-`Succeeded errors=0 warnings=4 seconds=37.6`, 553 MB on disk, one enabled scene
+`Succeeded errors=0 warnings=4 seconds=21.8`, 553 MB on disk, one enabled scene
 (`Assets/Scenes/Main/SampleScene.unity`).
 
-Smoke-launched and closed: the bootstrap reached "DONE. Zone has 2717 entities"
+Smoke-launched and closed: the bootstrap reached "DONE. Zone has 2690 entities"
 with **zero errors or exceptions** in `~/Library/Logs/DefaultCompany/caves-of-ooo/Player.log`.
 No keyboard play (see §7). An earlier build of the same path, made at 08:0xZ
 before the last six commits, was replaced by this one; no other existing build
