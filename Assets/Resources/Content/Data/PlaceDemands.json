@@ -1,0 +1,13 @@
+{
+  "Demands": [
+    {
+      "Place": "Tine",
+      "SiteId": "Weir",
+      "StockTable": "InnkeeperStock",
+      "Wants": "LakePerch",
+      "WantsName": "lake perch",
+      "Reason": "The weir is gapped, so the inn has no fish of its own. Buys lake perch at what it is worth here, by the lot, while that lasts.",
+      "Supplied": "The mended weir keeps the inn in fish, so perch fetch only the counter rate here now."
+    }
+  ]
+}

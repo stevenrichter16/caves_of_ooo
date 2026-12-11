@@ -145,7 +145,7 @@ the kitchen work.
   inherited blueprint. The patron's stacked-meal commit guard is therefore
   defensive and unexercised by current content.
 
-### 07:30–09:00Z — §7, a trap you can make instead of buy
+### 06:00–06:58Z — §7, a trap you can make instead of buy
 
 The measured entry cost was the problem: 35 drams for Orrit's mended trap, 70%
 of the starting purse, before the player has any way to earn. There is now a
@@ -207,7 +207,7 @@ lot actually carried: *"You carry 4 lake perch: 7 drams over the counter, up to
 row, because the porter's fare comes out of the same purse. No promise is made
 that the booking cannot keep.
 
-### 09:00–10:15Z — §14, the expedition, walked
+### 06:58–07:10Z — §14, the expedition, walked
 
 `GatheredTrapExpeditionTests` plays the whole free route through the real verbs
 and the real clock: real generated world at seed 64, real zones, real sources,
@@ -278,3 +278,80 @@ controlled bench.
   reports **whole** deliveries to recover the purchase (5A).
 - `FlatPixelHarvestProducts` asserted timber's recipe tokens as `shape_haft`
   after an earlier slice added `make_wooden_hoe`; it had been failing on main.
+
+### 07:15–08:05Z — 5D, the pricing sweep
+
+`EarlyEconomyAccountingTests`: **15 of 15 pass on main**. The four failures I
+noted earlier came from a stale, partial assembly (a run that executed the wrong
+test class and whose log held CS0103 errors), not from the game. The ECO-01
+clamp and the ECO-02 per-unit minimum hold.
+
+The per-unit minimum's bulk question, answered against the actual blueprints
+rather than by argument: of 25 stackable blueprints, **none** pays more than
+half its worth at the worst trade performance. The minimum only binds for
+value-2 goods (CoarseGrit, PreparedLiningClay), where a full stack of 20 fetches
+20 of 40 instead of 14. The coupling worth knowing is that a **value-1**
+stackable would sell at its full worth and ignore haggling entirely, because
+`min(count, worth)` equals the lot's worth there; no such blueprint exists today.
+
+### 08:05Z — §8 and §10, Tine's inn while the weir is gapped
+
+Tine (`Overworld.13.7.0`) already ships a **fishing weir that is out of order**:
+"The weir's stakes have rotted at the waterline; the perch go round it"
+(`PlaceSites.json`, stage Fouled, severity 1). Nothing in the economy had
+noticed. Now its innkeeper does.
+
+**`PlaceDemands.json` + `PlaceDemandPart`**: a settlement whose own installation
+is broken has one counter that buys what the installation used to supply, at the
+lot's full local worth, until the installation is mended. Authored as data, so
+no price rule anywhere names a particular item, and a malformed catalogue
+installs no premium at all (four cases pin that).
+
+Measured at Tine, seed 64, ordinary performance 0.35:
+
+| lot | worth | ordinary counter | Tine's inn | paid |
+|---:|---:|---:|---:|---:|
+| 1 perch | 5 | 1 | 5 | 5 |
+| 2 perch | 10 | 3 | 10 | 10 |
+| 3 perch | 15 | 5 | 15 | 15 |
+| 4 perch | 20 | 7 | 20 | 20 |
+
+The reader says why, in the counter's own words: *"The weir is gapped, so the inn
+has no fish of its own. Buys lake perch at what it is worth here, by the lot,
+while that lasts."* After a lasting repair it says: *"The mended weir keeps the
+inn in fish, so perch fetch only the counter rate here now."*
+
+Bounds, all measured:
+- **Finite and self-ending.** Mending the weir drops the quote from 15 to 5 and
+  `IsShort()` goes false. No timer, no quest, no deterioration if nobody comes.
+- **No arbitrage.** Buying a perch from the same short inn costs 14 and selling
+  it back pays 5.
+- **Capped at the purse** and at the lot's worth: purse 4 → 7 (the ordinary
+  price, the demand adds nothing), purse 19 → 19, purse 200 → 20.
+- **Nothing else is touched.** Dried meat, cord, timber and even *roasted* perch
+  all quote below their worth at the same counter.
+- **Local.** Exactly one of Tine's ten counters carries it, and no counter at
+  Morrowfast does.
+- **Survives save/load** with the lots it has taken in.
+- Removing the one line in `TradeSystem.GetSellPrice` fails three of the tests,
+  so they are not vacuous.
+
+**The regional relationship this makes real (§10).** Every lake perch in the
+world comes out of Stump country (`SprayPool` is the only `FishWater`
+blueprint, and only Stump builders place it). Tine is a Spread lakeside village
+whose own weir is down. So fish carried from a Stump pond to Tine's inn fetch
+2.9× what any ordinary counter pays — and if the player ever mends the weir, that
+trade closes and the fisher must carry to Morrowfast's Second Bowl instead. Two
+settlements now want the same catch for different reasons, and one of them can
+be put beyond needing it.
+
+**Second relationship identified, not implemented:** Cinderhold's mine pump is
+broken and its smith already has a stock project bound to it, so the pump's
+repair materials (2 IronSpikeComponent + oak + a leather binding) are a
+Beating-to-Cinderhold supply run with a shop-stock consequence already wired at
+the far end. It needs no new system, only the demand row and a verified bill.
+
+**Open follow-on:** mending the weir currently only ends a premium; it should
+also *give* the inn fish (one perch a day onto its shelf, capped), which would
+close the loop into the kitchen and patron systems already shipped. Designed,
+not built.

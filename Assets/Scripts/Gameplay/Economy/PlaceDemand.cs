@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CavesOfOoo.Core
+{
+    /// <summary>
+    /// One settlement's standing need while one of its own installations is out of order:
+    /// the counter named here buys the named goods at their full local worth, because the
+    /// thing that used to supply them is broken. Authored in
+    /// Resources/Content/Data/PlaceDemands.json so a new demand is content, not code, and
+    /// so no price rule anywhere names a particular item.
+    ///
+    /// The demand ends when the site is mended. It is deliberately not a quest: the
+    /// settlement never deteriorates for want of supply, and nothing is taken from the
+    /// player who ignores it.
+    /// </summary>
+    public sealed class PlaceDemandDefinition
+    {
+        public string Place { get; }
+        public string SiteId { get; }
+        public string StockTable { get; }
+        public string Wants { get; }
+        public string WantsName { get; }
+        public string Reason { get; }
+        public string Supplied { get; }
+        internal PlaceDemandDefinition(PlaceDemandRow row)
+        {
+            Place = row.Place; SiteId = row.SiteId; StockTable = row.StockTable;
+            Wants = row.Wants; WantsName = row.WantsName; Reason = row.Reason; Supplied = row.Supplied;
+        }
+        public bool Whole => !string.IsNullOrEmpty(Place) && !string.IsNullOrEmpty(SiteId)
+            && !string.IsNullOrEmpty(StockTable) && !string.IsNullOrEmpty(Wants)
+            && !string.IsNullOrEmpty(WantsName) && !string.IsNullOrEmpty(Reason) && !string.IsNullOrEmpty(Supplied);
+    }
+
+    [Serializable] internal sealed class PlaceDemandRow
+    { public string Place, SiteId, StockTable, Wants, WantsName, Reason, Supplied; }
+    [Serializable] internal sealed class PlaceDemandFile { public PlaceDemandRow[] Demands; }
+
+    /// <summary>
+    /// The authored catalogue. A malformed file installs nothing, so a content mistake
+    /// cannot invent a premium: every caller fails closed to the ordinary price.
+    /// </summary>
+    public static class PlaceDemands
+    {
+        private static readonly List<PlaceDemandDefinition> All = new List<PlaceDemandDefinition>();
+        private static bool loaded;
+
+        public static int Count { get { LoadDefaults(); return All.Count; } }
+
+        public static void LoadDefaults()
+        {
+            if (loaded) return;
+            var asset = Resources.Load<TextAsset>("Content/Data/PlaceDemands");
+            InitializeFromJson(asset == null ? null : asset.text);
+        }
+
+        public static void InitializeFromJson(string json)
+        {
+            All.Clear();
+            loaded = true;
+            if (string.IsNullOrEmpty(json)) return;
+            PlaceDemandFile file = null;
+            try { file = JsonUtility.FromJson<PlaceDemandFile>(json); }
+            catch (Exception) { return; }
+            if (file?.Demands == null) return;
+            var staged = new List<PlaceDemandDefinition>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var row in file.Demands)
+            {
+                if (row == null) return;
+                var definition = new PlaceDemandDefinition(row);
+                if (!definition.Whole || !seen.Add(definition.Place + "|" + definition.StockTable)) return;
+                staged.Add(definition);
+            }
+            All.AddRange(staged);
+        }
+
+        public static void ResetForTests() { All.Clear(); loaded = false; }
+
+        /// <summary>The demand a counter in this zone carries, or null.</summary>
+        public static PlaceDemandDefinition For(string zoneId, string stockTable)
+        {
+            LoadDefaults();
+            if (string.IsNullOrEmpty(zoneId) || string.IsNullOrEmpty(stockTable)) return null;
+            string place = PlaceSiteCatalog.PlaceAt(zoneId);
+            if (string.IsNullOrEmpty(place)) return null;
+            foreach (var definition in All)
+                if (definition.Place == place && definition.StockTable == stockTable) return definition;
+            return null;
+        }
+
+        /// <summary>
+        /// Whether the installation behind a demand is still out of order. A site the
+        /// settlement has no record of counts as working: an absent record is not a
+        /// shortage, or an unvisited settlement would pay premiums for nothing.
+        /// </summary>
+        public static bool Unmet(PlaceDemandDefinition demand, string zoneId)
+        {
+            if (demand == null || string.IsNullOrEmpty(zoneId) || SettlementManager.Current == null) return false;
+            var site = SettlementManager.Current.GetSite(zoneId, demand.SiteId);
+            return site != null && site.Stage < RepairStage.StableRepair;
+        }
+
+        /// <summary>
+        /// Gives a counter in a settlement with a standing need the Part that states it,
+        /// once. Called from the ordinary trader pass on zone entry, so no settlement
+        /// needs its own wiring.
+        /// </summary>
+        public static void Ensure(Entity trader, Zone zone)
+        {
+            var table = trader?.GetPart<TraderPart>()?.StockTable;
+            if (zone == null || string.IsNullOrEmpty(table) || trader.SpatialZone != zone) return;
+            var demand = For(zone.ZoneID, table);
+            if (demand == null) return;
+            if (trader.GetPart<PlaceDemandPart>() is { } existing)
+            {
+                if (existing.ParentEntity == trader && existing.SiteId == demand.SiteId) return;
+                trader.RemovePart(existing);
+            }
+            trader.AddPart(new PlaceDemandPart { Place = demand.Place, SiteId = demand.SiteId, Wants = demand.Wants });
+        }
+    }
+}

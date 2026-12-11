@@ -76,6 +76,9 @@ namespace CavesOfOoo.Core
                 // Specials have their own saved day window, independent of purse
                 // replenishment. Opted-in staples replace the old low-shelf roll.
                 MerchantStockService.Reconcile(e, zone, currentTurn);
+                // A settlement with an installation out of order has a counter that buys
+                // what the installation used to supply. Authored content, one pass.
+                PlaceDemands.Ensure(e, zone);
 
                 int last = e.GetIntProperty(LastRestockProp, int.MinValue);
                 if (last != int.MinValue && (long)currentTurn - last <= RestockIntervalTurns)

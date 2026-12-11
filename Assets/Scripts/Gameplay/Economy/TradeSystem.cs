@@ -149,7 +149,10 @@ namespace CavesOfOoo.Core
             // the proceeds depended on how many confirmations the seller sat through.
             // Never above the lot's own worth, which is what keeps resale from paying.
             double quoted = Math.Max(Math.Min(count, worth), WholeDrams(worth * performance / factionMod, roundUp: false));
-            return Math.Max(1, (int)quoted);
+            // A counter whose own settlement cannot supply it pays the lot's full local
+            // worth instead, while that lasts (PlaceDemandPart). Never more than the
+            // worth and never more than its purse, so resale still cannot pay.
+            return PlaceDemandPart.OfferFrom(trader, item, count, Math.Max(1, (int)quoted));
         }
 
         /// <summary>
