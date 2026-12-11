@@ -925,6 +925,15 @@ hours left and nobody awake to review it, a careful fix in the most
 transaction-heavy path I touched tonight is the wrong risk. It is written up as
 the top remaining item with the three file:line references above.
 
+**A third fact that settles it: the cache is a lottery.** A second attempt wrote
+the fix's RED test properly — harvest a cache in the real allotment, expect the
+coin on the ground and five drams for picking it up. It went red on the wrong
+line, because the harvest said *"You harvest compost find, but find nothing worth
+keeping."* `CompostCache` rolls a yield chance below 100, which is why the
+expedition's first cache gave nothing and three caches produced three coins. So
+a deterministic test of the credit needs control of that roll, which I did not
+have time to build honestly. I removed the test rather than commit a red one.
+
 **An experiment that failed and is worth recording:** I wrote a test to pin
 today's behaviour (harvest pays nothing, pickup pays five). It failed in a way
 that was not the defect: the pickup refused with no message, and adding the test
@@ -935,3 +944,49 @@ I removed it rather than ship a test whose failure mode I had not understood, an
 rather than spend the remaining time on test-order coupling. The receipt in
 `Receipts_TheGathererExpedition` already shows the defect in play: three coins in
 the pack and "You can't trade gold coin (x3)" at the counter.
+
+---
+
+## Where to pick this up
+
+Everything below is current as of the last commit of the session. Nothing is
+half-applied: every commit is self-contained, pushed, and remotely confirmed.
+
+**Read first:** `Docs/OVERNIGHT-ECONOMY-REPORT-2026-12-11.md` — the twelve-part
+morning report, with the measurements, the commit table and the honest limits.
+This file is the working log behind it, in time order.
+
+**The state of the tree.** `main` at the session's head. The 87 pre-existing
+modified tracked files and the untracked `ArtSource` clutter are untouched. The
+Mac app at `/Users/steven/coo-builds/overnight-economy-2026-12-11/CavesOfOoo.app`
+was built after the last runtime commit and smoke-launched clean; the three
+commits after it are tests and documentation only.
+
+**How to verify anything here.** The clone runner, never the owner's Editor:
+
+    /private/tmp/claude-501/s/497676767005/scratchpad/run.sh "<filter>" <name>
+
+(that scratchpad is session-local and will be cleaned up; the durable equivalent
+is `Tools/CloneVerification/` plus `/Users/steven/coo-verification/clone`.) The
+last full economy sweep was 3943 tests, 3933 passed, 4 failed — and those four
+fail identically on the base commit `bfd6cc705`, A/B'd in a detached worktree.
+
+**The four pre-existing failures**, so nobody rediscovers them:
+`RealInventoryApplyTreatsOnceAndPaysOneActionOnlyAfterCommit("valid")` and three
+cases of `ActualNativeOwnersCarryUsefulContextWithoutInventedHarvestStock`
+(Overworld.11.9, 12.10, 11.11).
+
+**The next three things I would do, in order.**
+
+1. **The harvested coin** (`HarvestablePart.cs:328-344`). The recommended fix is
+   in the report: leave a coin yield on the ground where the branch already
+   exists, so the audited pickup path pays for it; guard it on a drop cell
+   existing. A deterministic test needs control of the cache's yield roll —
+   `CompostCache` rolls below 100, which is what defeated my second attempt.
+2. **A GUI play session.** Everything in this log is measured through real
+   commands in the real world, but nothing was played at a keyboard: the owner's
+   Editor was running all night and must not be driven, and computer-use had no
+   granted applications. The fishing and artisan routes are the two to play.
+3. **A second settlement for the meal patrons.** `SettlementMealPatronPart` is
+   generic and attached by data; Morrowfast is the only place that uses it. Tine
+   or the Drowned Ledger would prove the system travels.

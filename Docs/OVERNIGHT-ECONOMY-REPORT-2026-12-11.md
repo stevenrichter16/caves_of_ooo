@@ -184,8 +184,8 @@ what the brief asked for.
 Every slice ran in the independent clone (`/Users/steven/coo-verification/clone`),
 never in the owner's Editor.
 
-- **Closing sweep over the whole economy and world-economy surface: 3669 tests,
-  3659 passed, 4 failed — and all four fail identically on the base commit
+- **Closing sweep over the whole economy and world-economy surface: 3943 tests,
+  3933 passed, 4 failed — and all four fail identically on the base commit
   `bfd6cc705` with none of tonight's work present.** That A/B was run, not
   assumed: a detached worktree at the base was synced into the clone and the two
   classes re-run (38 tests, the same 4 failures). They are
@@ -276,7 +276,14 @@ re-placed before each build — the first attempt tonight failed on exactly that
    worth nothing. The fix has to credit inside that packing loop's rollback or a
    refused harvest mints drams — which is why I did not attempt it at 01:00 with
    nobody awake. The receipt showing it in play is
-   `Receipts_TheGathererExpedition`.
+   `Receipts_TheGathererExpedition`. Two honest attempts at the test are written
+   up in the session log; the second found a third fact worth having: the cache
+   rolls a yield chance below 100 ("You harvest compost find, but find nothing
+   worth keeping"), so a deterministic test of the credit needs control of that
+   roll. **The smallest fix I would recommend** is not new currency code at all:
+   leave a coin yield on the ground in that packing loop (the branch is already
+   there for a full pack) so the audited pickup path does the paying — but only
+   where a drop cell exists, or a harvest that cannot drop would start refusing.
 2. **A real GUI play session** of the fishing and artisan routes, with
    screenshots. Everything else is measured; this is the one claim I cannot make.
 3. **A full pack still takes one fish.** Measured tonight: with no room at all, a
