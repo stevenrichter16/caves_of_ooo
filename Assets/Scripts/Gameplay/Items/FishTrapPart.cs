@@ -120,7 +120,31 @@ namespace CavesOfOoo.Core
             // A pond nobody has fished has no stock record yet and is full.
             string look = p.StockLeft < 0 ? FishStockPart.Look(1, 1) : FishStockPart.Look(p.StockLeft, p.Capacity);
             string next = p.Held >= Capacity ? " It is full: it catches no more until you empty it." : NextFish(zone, now, p, " The next fish is ");
-            return $"Holds {p.Held} fish. The pond looks {look}." + next;
+            return $"Holds {p.Held} fish. The pond looks {look}." + Sharing(zone, p.Anchor) + next;
+        }
+
+        /// <summary>
+        /// Whether anyone else is drawing on the same water, named in the reader. Two traps
+        /// on one pond share its fish — set two on a pond of seven and they come up four
+        /// and three, which reads as a bug until the reader says why. Found by measuring
+        /// the yield curve (2026-12-11); the behaviour is the ecology and is unchanged.
+        /// A reader-only scan, never a per-tick one.
+        /// </summary>
+        string Sharing(Zone zone, Entity anchor)
+        {
+            if (zone == null || anchor == null) return "";
+            int others = 0;
+            foreach (var other in zone.GetAllEntities())
+            {
+                if (other == null || other == ParentEntity) continue;
+                var trap = other.GetPart<FishTrapPart>();
+                if (trap == null || !trap.Standing(zone)) continue;
+                var at = zone.GetEntityCell(other);
+                if (at != null && FishPond.TryFind(zone, at.X, at.Y, out var theirs) && theirs == anchor) others++;
+            }
+            return others <= 0 ? ""
+                : others == 1 ? " Another trap works this same water."
+                : $" {others} other traps work this same water.";
         }
 
         /// <summary>How to use the trap, what it needs and what it gives, from the live constants (the owner, 2026-11-21). The "right now" line is built from <see cref="AddRows"/>'s rows.</summary>

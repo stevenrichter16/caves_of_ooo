@@ -186,5 +186,42 @@ namespace CavesOfOoo.Tests
                 + $" and the trap holds {Trap(trap).HeldNow(wild, Now)}");
             Assert.Greater(Trap(trap).HeldNow(wild, Now), 0, "and the pond coming back feeds it again");
         }
+
+        /// <summary>
+        /// The confusion the yield curve turned up: two traps on one pond came up four and
+        /// three from seven fish, and nothing told the player they were sharing. The reader
+        /// now says so. Measured on one pond and on two, so the clause cannot be a constant.
+        /// </summary>
+        [Test]
+        public void Receipts_TheReaderSaysWhenTwoTrapsShareOneWater()
+        {
+            var first = Set("CampFishTrap", PondX0 - 2, PondY0, "east");
+            var alone = Trap(first).DescribeState(Reader(first));
+            TestContext.WriteLine($"one trap on the pond:  {alone}");
+            Assert.That(alone, Does.Not.Contain("same water"), "a lone trap shares nothing");
+
+            var far = Set("WovenFishTrap", FarX0 - 2, FarY0, "east");
+            string stillAlone = Trap(first).DescribeState(Reader(first));
+            TestContext.WriteLine($"and one on the far pond: {stillAlone}");
+            Assert.That(stillAlone, Does.Not.Contain("same water"), "a trap on another pond is not sharing");
+
+            var second = Set("WovenFishTrap", PondX0 - 2, PondY0 + 3, "east");
+            string shared = Trap(first).DescribeState(Reader(first));
+            string otherSide = Trap(second).DescribeState(Reader(second));
+            TestContext.WriteLine($"two on the pond:        {shared}");
+            TestContext.WriteLine($"as the second reads it: {otherSide}");
+            Assert.That(shared, Does.Contain("Another trap works this same water."),
+                "the pond's thinness has to be attributable at the point of decision");
+            Assert.That(otherSide, Does.Contain("Another trap works this same water."), "and from either trap");
+
+            var third = Set("WovenFishTrap", PondX0 - 2, PondY0 + 4, "east");
+            string crowded = Trap(first).DescribeState(Reader(first));
+            TestContext.WriteLine($"three on the pond:      {crowded}");
+            Assert.That(crowded, Does.Contain("2 other traps work this same water."), "and it counts them");
+            Assert.IsNotNull(third);
+        }
+
+        private DescribeContext Reader(Entity trap)
+            => new DescribeContext { Viewer = Actor, Zone = wild, Cell = wild.GetEntityCell(trap) };
     }
 }

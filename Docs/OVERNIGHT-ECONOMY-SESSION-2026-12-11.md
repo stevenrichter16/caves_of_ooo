@@ -716,3 +716,21 @@ seconds=37.6`, 553 MB, smoke-launched to "DONE. Zone has 2717 entities" with
 zero errors in `Player.log`, then closed. The first attempt failed because the
 clone sync deletes the clone-only build entry point; recorded in the report
 rather than hidden.
+
+### 10:40–11:05Z — the trap reader says when two traps share one water
+
+The §12 yield curve turned up a confusion I recorded and then fixed: two traps on
+one pond of seven came up four and three, and nothing told the player they were
+competing. The pond's own state was already legible ("the pond looks thin"), but
+not *attributable* — which reads as a bug in the trap.
+
+The trap's reader now names it:
+
+    one trap on the pond:   Holds 0 fish. The pond looks full of fish. The next fish is due around Dusk.
+    two on the pond:        … full of fish. Another trap works this same water. The next fish is …
+    three on the pond:      … full of fish. 2 other traps work this same water. The next fish is …
+
+A trap on a different pond does not count, measured on a second independent pond
+in the same zone. The clause is reader-only — it scans standing traps when
+somebody examines one, never per tick — and no catch behaviour changed: the
+ecology was already right, only silent.

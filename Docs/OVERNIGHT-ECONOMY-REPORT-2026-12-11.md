@@ -28,6 +28,8 @@ Fourteen commits, all pushed to `origin/main` and confirmed remotely
 | `26a583880` | **The choir-iron seam names the Choir's gift**, not just buying and the law. | §9 |
 | `5e5d4969b` | **The Drowned Ledger's quartermaster buys salvaged timber** while its survey line is out — the second specialized buyer, and the Sodden↔Spread supply relationship. | §8, §10 |
 | `ffda89466` | The trade screen's sell side names what the counter can pay. | §11 |
+| `c267de4b0` | This report, and the save/load counter-check the cold-eye pass found missing. | §19 |
+| (next) | The trap reader says when two traps share one water. | §12, §11 |
 
 ## 2. What the player can now do
 
@@ -47,6 +49,8 @@ Fourteen commits, all pushed to `origin/main` and confirmed remotely
   already in the pack.
 - **Learn at the seam that the grove's keepers give iron for blood**, which no
   text in the game said before.
+- **See why a pond is thinning**: a trap's reader now says "Another trap works
+  this same water" when two of them share one pond.
 
 ## 3. Where and how to try it
 
@@ -221,8 +225,6 @@ re-placed before each build — the first attempt tonight failed on exactly that
 
 1. **A real GUI play session** of the fishing and artisan routes, with
    screenshots. Everything else is measured; this is the one claim I cannot make.
-2. **Tell the player that traps on one pond compete.** Two traps returned 4 and 3
-   from a seven-fish pond, which reads as a bug and is not one.
 3. **Storage-fixture worth.** A camp box is worth 40 and a base chest 0, while
    the chest retails at 115. One of those two numbers is wrong.
 4. `shape_head` burns a 30-dram tepuibone into a 5-dram part. Either the recipe
