@@ -29,6 +29,24 @@ namespace CavesOfOoo.Core
             if (!PreparationRecipeService.TryPrepare(actor, this, command.Substring(14), zone, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
             e.Handled = true; return false;
         }
+        /// <summary>
+        /// Every authored preparation recipe, as (id, material, units, product), and the
+        /// resale note for one of them. Public only so the shipped content can be audited
+        /// from a test: a recipe may destroy resale worth, but the row has to say so.
+        /// </summary>
+        public static System.Collections.Generic.IEnumerable<(string Id, string Material, int Units, string Product)> AuthoredRecipes()
+        {
+            foreach (var recipe in PreparationRecipeService.Recipes)
+                yield return (recipe.Id, recipe.Input, recipe.Units, recipe.Output);
+        }
+
+        public static string ResaleNoteFor(string id, CavesOfOoo.Data.EntityFactory factory, Entity input)
+        {
+            foreach (var recipe in PreparationRecipeService.Recipes)
+                if (recipe.Id == id) return PreparationRecipeService.ResaleNote(recipe, factory, input);
+            return "";
+        }
+
         internal bool Allows(PreparationRecipeService.Recipe recipe)
         {
             if (recipe == null || ParentEntity?.GetPart<PreparationRecipePart>() != this
@@ -62,7 +80,8 @@ namespace CavesOfOoo.Core
             else
                 row = actions.AddAction(recipe.Id, recipe.Text, "PrepareRecipe|" + recipe.Id, '\0', 18);
             string instructions = "Uses " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(ParentEntity) + "."
-                + (recipe.Still ? " Work beside an alchemy still." : recipe.Forge ? " Fire it at a working forge." : "");
+                + (recipe.Still ? " Work beside an alchemy still." : recipe.Forge ? " Fire it at a working forge." : "")
+                + PreparationRecipeService.ResaleNote(recipe, SeedPart.Factory, ParentEntity);
             var preview = PackRecipeEffects.FromBlueprint(SeedPart.Factory, recipe.Output);
             row.AsRecipe(recipe.Category, MaterialProcessActions.Label(SeedPart.Factory, recipe.Output),
                 effects: preview.Details, instructions: instructions, highlights: preview.Highlights, purpose: preview.Purpose);
@@ -103,6 +122,29 @@ namespace CavesOfOoo.Core
             new Recipe("concentrate_mendleaf", "MendleafSprig", "ConcentratedMendleaf", 2, true, "still: 2 mendleaf -> 1 vital:2", PackRecipeCategory.AlchemySupplies),
             new Recipe("detox_grove_red", "GroveRed", "CleansedGrovePulp", 1, true, "still: detox grove-red -> vital:2", PackRecipeCategory.AlchemySupplies),
         };
+        /// <summary>
+        /// What the exchange does to the material's worth, read from the real Commerce
+        /// values of the stack in hand and of the product. A recipe is allowed to destroy
+        /// resale value — a bandage should be worth less than the cord it came from — but
+        /// the player should not have to discover that after spending the material.
+        /// Worths, not counter prices: a counter pays a fraction of either.
+        /// </summary>
+        internal static string ResaleNote(Recipe recipe, CavesOfOoo.Data.EntityFactory factory, Entity input)
+        {
+            if (recipe == null || factory == null || input == null
+                || input.BlueprintName != recipe.Input || recipe.Units <= 0) return "";
+            int material = (input.GetPart<CommercePart>()?.Value ?? 0) * recipe.Units;
+            if (!factory.Blueprints.ContainsKey(recipe.Output)) return "";
+            int product = factory.CreateEntity(recipe.Output)?.GetPart<CommercePart>()?.Value ?? 0;
+            if (product == 0)
+                return material > 0 ? " No counter buys this one: make it to use, not to sell." : "";
+            if (material == 0 || product == material) return "";
+            string stock = material == 1 ? "1 dram of material becomes" : material + " drams of material become";
+            return product < material
+                ? $" Worth less prepared: {stock} {product}."
+                : $" Worth more prepared: {stock} {product}.";
+        }
+
         internal static bool TryPrepare(Entity actor, PreparationRecipePart part, string id, Zone zone, InventoryTransaction tx)
         {
             Recipe recipe = null; foreach (var row in Recipes) if (row.Id == id) { recipe = row; break; }

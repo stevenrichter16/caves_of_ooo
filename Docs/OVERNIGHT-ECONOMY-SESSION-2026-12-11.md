@@ -394,3 +394,67 @@ Put the floor back to two and the new test names the exact fault while the shelf
 refuses to build, so the fix is the one digit it claims to be.
 
 `MerchantStapleLine|ProvisionerConsignment`: **54 of 54 pass**, up from 3 of 52.
+
+### 09:20–10:05Z — §13, what every recipe does to the material's worth
+
+Measured from the real blueprints rather than argued about. Material worth is the
+input's Commerce value times the units a recipe takes; product worth is the
+product's own.
+
+| recipe | material | n | worth in | product | worth out | delta |
+|---|---|---:|---:|---|---:|---:|
+| shape_haft | SalvagedTimber | 1 | 3 | FieldHaftComponent | 3 | 0 |
+| make_camp_guard | SalvagedTimber | 3 | 9 | CampGuard | 9 | 0 |
+| make_camp_pump_intake | SalvagedTimber | 1 | 3 | CampPumpIntake | 0 | −3 |
+| **make_camp_box** | SalvagedTimber | 4 | 12 | CampBox | **40** | **+28** |
+| make_field_satchel | KnotflaxCord | 2 | 6 | FieldSatchel | 8 | +2 |
+| make_wooden_chest | SalvagedTimber | 6 | 18 | BaseChest | 0 | −18 |
+| make_wooden_hoe | SalvagedTimber | 2 | 6 | WoodenHoe | 0 | −6 |
+| weave_fish_trap | KnotflaxCord | 3 | 9 | WovenFishTrap | 10 | +1 |
+| make_tonic_flask | FireClay | 1 | 1 | TonicFlask | 3 | +2 |
+| make_clay_flask | FireClay | 2 | 2 | ClayFlask | 5 | +3 |
+| braid_binding | KnotflaxCord | 1 | 3 | PlainCordBindingComponent | 3 | 0 |
+| **shape_head** | Tepuibone | 1 | **30** | TepuiboneHeadComponent | 5 | **−25** |
+| bandage | KnotflaxCord | 1 | 3 | KnotflaxBandage | 2 | −1 |
+| concentrate_mendleaf | MendleafSprig | 2 | 12 | ConcentratedMendleaf | 6 | −6 |
+| detox_grove_red | GroveRed | 1 | 18 | CleansedGrovePulp | 12 | −6 |
+
+Five gain, four lose, three break even, three make something no counter buys.
+**The shape of that is right** and I did not retune it: the losers are
+consumables and tools whose point is the use (a bandage stops bleeding; a hoe
+tills; a chest holds), and the gainers gain little. Nothing here is a resale
+machine.
+
+**What was wrong was that the player could not know.** A recipe row said "Uses 1
+knotflax cord" and nothing about the fact that the coil is worth more than the
+bandage, or that a wooden hoe is worth nothing at any counter. So the rows now
+carry one computed sentence:
+
+- `bandage: 1 cord, stops bleeding only` → *Uses 1 knotflax cord. Worth less
+  prepared: 3 drams of material become 2.*
+- `weave fish trap · 3 knotflax cord` → *Worth more prepared: 9 drams of
+  material become 10.*
+- `make wooden hoe · 2 timber` → *No counter buys this one: make it to use, not
+  to sell.*
+
+It is computed from the same Commerce values the table reads, so it cannot drift
+from the content, and it says *worth*, not price, because a counter pays a
+fraction of either — the §5A lesson about the trap that "cost 55".
+
+**Two observations recorded, not acted on:**
+
+1. **CampBox is the one outlier at +28** (4 timber worth 12 → a box worth 40).
+   Timber comes from trees, which are everywhere, so "chop, build a box, sell
+   it" pays about 14 drams a box at ordinary performance — more per hour than
+   the fishing routes measured tonight. It is bounded by purses (a trader floors
+   at 100 drams per restock), by the box's weight of 12 and by travel, so it is
+   not unlimited; and an artisan livelihood paying well is what §3 asks for. But
+   it sits oddly beside `make_wooden_chest`, which spends 6 timber on a chest
+   worth nothing at all. If the owner wants those two reconciled, the honest fix
+   is a value pass on the two storage fixtures, not a change to the recipes, and
+   it would change an authored purchase price (a camp box retails at 115), so I
+   left it for a decision rather than quietly retuning it.
+2. **shape_head burns a 30-dram tepuibone into a 5-dram part.** The row already
+   names the payoff ("1d3/−1PV"), and now also names the cost. Whether a 1d3
+   cudgel head is worth a tepuibone is a weapon-balance question, not an
+   economy one.
