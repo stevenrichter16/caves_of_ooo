@@ -43,7 +43,9 @@ namespace CavesOfOoo.Core
                 "Copy-room supply included: an extra drying book in each new consignment.", condition: "Quillhold.DesksLit"));
         static readonly Profile Provisioner = new Profile("ProvisionerStock",
             new[] { "LiquidFlask", "TonicFlask", "Waterskin", "DriedMeat", "Starapple", "Torch", "CandyCarrotSeed", "LampOil", "FieldSatchel" },
-            new[] { 1, 2, 1, 2, 1, 1, 1, 3, 1 },
+            // One tonic flask, not two: a liquid vessel does not stack, and a staple line is
+            // filled as a single stack, so a floor of two threw and voided the whole shelf.
+            new[] { 1, 1, 1, 2, 1, 1, 1, 3, 1 },
             new[] { "Mushroom", "RawMeat", "EmberwheatSeed", "WaterTonic", "CampHearth", "PoisonGasGrenade" });
         static readonly string[] WeaponChoices = { "SplitHaftTokenTrinket", "Mace", "Hatchet", "LongSword", "Battleaxe", "Warhammer",
             "SteelBladeComponent", "SerratedEdgeComponent", "StunGasGrenade" };
@@ -100,6 +102,19 @@ namespace CavesOfOoo.Core
                 ? profile : null;
         }
         internal static bool ManagesStaples(Entity merchant) => ProfileFor(merchant)?.Staples.Length > 0;
+
+        /// <summary>
+        /// Every authored staple line, as (stock table, blueprint, floor). Public so a
+        /// test can hold the authored content to what the consignment can actually build:
+        /// a line is filled as one stack, so a floor above one needs a stackable good.
+        /// Asking for two of something unstackable voided the whole shelf silently.
+        /// </summary>
+        public static IEnumerable<(string Profile, string Blueprint, int Floor)> AuthoredStapleLines()
+        {
+            foreach (var profile in new[] { Farmer, Armorer, Scribe, Provisioner, Weaponsmith, CinderholdSmith, GantryCaravan })
+                for (int n = 0; n < profile.Staples.Length; n++)
+                    yield return (profile.Id, profile.Staples[n], profile.Floors[n]);
+        }
         static bool Valid(Entity merchant, Zone zone, Profile profile)
         {
             var pack = merchant?.GetPart<InventoryPart>();
@@ -468,8 +483,10 @@ namespace CavesOfOoo.Core
             }
             catch (Exception error)
             {
+                // The reason is authored text from this file, never player or save data,
+                // and without it a deferral says nothing a debugger can act on.
                 CavesOfOoo.Diagnostics.Diag.Record("trade", "ConsignmentDeferred", actor: merchant,
-                    payload: new { reason = error.GetType().Name });
+                    payload: new { reason = error.GetType().Name, detail = error.Message, profile = profile.Id });
                 return false;
             }
             finally { if (!transaction.IsCommitted) transaction.Rollback(); activity.StockBusy = false; }

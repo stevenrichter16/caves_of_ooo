@@ -355,3 +355,42 @@ the far end. It needs no new system, only the demand row and a verified bill.
 also *give* the inn fish (one perch a day onto its shelf, capped), which would
 close the loop into the kitchen and patron systems already shipped. Designed,
 not built.
+
+### 08:50–09:20Z — the general store had no stock at all
+
+While sweeping the economy suites I kept seeing `ProvisionerConsignmentTests`
+fail 49 of its 52 cases on main, reproduced on HEAD without any of my changes.
+Every failure died in the same place: `MerchantStockService.Reconcile` returned
+false for an ordinary provisioner.
+
+The cause, found by probing each gate in turn and then reading the deferral
+diag: a consignment fills each staple line as **one stack**, and a guard added
+on 2026-11-23 throws when a line's floor is above one but the good does not
+stack that far. `ProvisionerStock` asks for **two tonic flasks** — a liquid
+vessel, which deliberately does not stack. The throw voids the whole
+consignment, so from 2026-11-23 until tonight **the provisioner, the first shop
+most players meet, had no managed shelf at all**: no flask, no waterskin, no
+dried meat, no torch, no lamp oil, no satchel. Not in tests, and not in play.
+
+Fixed by authoring one tonic flask instead of two, which is all a line can hold,
+and then pinning the general rule so it cannot come back quietly:
+
+| profile | staple | floor | stacks to |
+|---|---|---:|---:|
+| FarmerStock | CandyCarrotSeed | 3 | 99 |
+| FarmerStock | EmberwheatSeed | 2 | 99 |
+| ProvisionerStock | DriedMeat | 2 | 99 |
+| ProvisionerStock | LampOil | 3 | 99 |
+| WeaponsmithStock | IronSpikeComponent | 2 | 99 |
+
+and a counter-check that four unstackable staples are still authored at one, so
+the gate is not vacuous. A fresh provisioner now stocks all nine lines: flask 1,
+tonic flask 1, waterskin 1, dried meat 2, starapple 1, torch 1, carrot seed 1,
+lamp oil 3, satchel 1. The deferral diag now carries the exception's own message
+and the profile id, because `{"reason":"InvalidOperationException"}` told a
+debugger nothing.
+
+Put the floor back to two and the new test names the exact fault while the shelf
+refuses to build, so the fix is the one digit it claims to be.
+
+`MerchantStapleLine|ProvisionerConsignment`: **54 of 54 pass**, up from 3 of 52.
