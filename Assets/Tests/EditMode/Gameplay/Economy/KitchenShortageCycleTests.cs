@@ -70,6 +70,7 @@ namespace CavesOfOoo.Tests
             LootTableRegistry.ResetForTests();
             PlayerReputation.Reset();
             FactionManager.Reset();
+            SettlementRuntime.ActiveZone = null;
         }
 
         // ════════════════════════════════════════════════════════════════════
@@ -132,7 +133,11 @@ namespace CavesOfOoo.Tests
         private (int quoted, int paid, int turns, string display) Deliver(Run run)
         {
             Assert.IsTrue(run.Zone.MoveEntity(run.Player, PostX, PostY + 1), "the player must reach the post");
-            var term = Rows(run, run.Post, "MerchantHandoff|").Single();
+            var terms = Rows(run, run.Post, "MerchantHandoff|");
+            Assert.AreEqual(1, terms.Length, "the post must offer exactly one booking; it offered: "
+                + string.Join(" / ", WorldInteractionSystem.GatherCellActions(run.Post,
+                    run.Zone.GetEntityCell(run.Post), run.Player).Select(row => $"[{row.Display}] {row.Hint}")));
+            var term = terms[0];
             Assert.IsTrue(Act(run, run.Post, term.Command), $"booking: {term.Display}");
             int quoted = run.Order.Price, turns = 0;
             for (; turns < 160 && run.Order.Phase != MerchantPickupPhase.Delivered; turns++) AIBoredEvent.Check(run.Courier);
@@ -520,5 +525,328 @@ namespace CavesOfOoo.Tests
                 TestContext.WriteLine($"  {Away(item),3} cells  {item.GetDisplayName()}");
             Assert.That(Reader(run.Post), Does.Contain("Sella"), "the sign has to name the buyer, or nothing does");
         }
+        // ════════════════════════════════════════════════════════════════════
+        // Downstream consumption: the settlement eats what the player delivers
+        // ════════════════════════════════════════════════════════════════════
+
+        private SettlementMealPatronPart[] Patrons(Run run) => MorrowfastContent.SecondBowlPatrons
+            .Select(id => MorrowfastSceneRuntime.FindOwner(run.Zone, id)?.GetPart<SettlementMealPatronPart>())
+            .Where(part => part != null).ToArray();
+
+        /// <summary>
+        /// Ordinary settlement turns: the real TakeTurn event on the cook and on every
+        /// patron, which is what the turn manager fires in play, so their whole goal stack
+        /// runs — the kitchen work, the walk to the counter, and the walk back to work.
+        /// Stops early once the kitchen has run out, and returns the turns it took.
+        /// </summary>
+        private int TownTurns(Run run, int turns, bool untilEmpty = false)
+        {
+            var patrons = Patrons(run);
+            for (int turn = 1; turn <= turns; turn++)
+            {
+                run.Sella.FireEventAndRelease(GameEvent.New("TakeTurn"));
+                run.Courier.FireEventAndRelease(GameEvent.New("TakeTurn"));
+                foreach (var patron in patrons) patron.ParentEntity.FireEventAndRelease(GameEvent.New("TakeTurn"));
+                TurnManager.Active.AdvanceClock(1);
+                if (untilEmpty && run.Kitchen.IsOutOfStock() && turn > 24) return turn;
+            }
+            return turns;
+        }
+
+        /// <summary>
+        /// The whole point of the shortage premium: that it comes back. Two cycles, and in
+        /// neither of them does the player buy a thing. Sella cooks, her neighbours come
+        /// and eat, the shelf empties, and the next lot of fish is wanted again.
+        ///
+        /// <para>Controlled: the fish are handed to the player rather than caught, because
+        /// this bench is about the demand end — the earned catch is measured in
+        /// Receipts_FromAStumpCatchToTheSecondBowl. Everything after the handover is
+        /// ordinary: the public booking row, the real courier, Sella's own kitchen
+        /// behaviour, the residents' own idle turns and real transactions.</para>
+        /// </summary>
+        [Test]
+        public void Receipts_TwoCyclesClearedByTheNeighbours()
+        {
+            var run = Arrive();
+            var patrons = Patrons(run);
+            Assert.AreEqual(MorrowfastContent.SecondBowlPatrons.Length, patrons.Length,
+                "every authored patron must have been wired to the Second Bowl");
+            TestContext.WriteLine("Morrowfast seed 64. Who eats at the Second Bowl:");
+            foreach (var patron in patrons)
+                TestContext.WriteLine($"  {patron.ParentEntity.GetDisplayName(),-20} purse"
+                    + $" {TradeSystem.GetDrams(patron.ParentEntity),4}  ->"
+                    + $" {(TradeSystem.GetDrams(patron.ParentEntity) >= 5 ? "pays the dish's worth" : "fed by the common table")}");
+
+            int playerStart = TradeSystem.GetDrams(run.Player), sellaStart = TradeSystem.GetDrams(run.Sella);
+            TestContext.WriteLine("");
+            TestContext.WriteLine("cycle  step                               raw  cooked  eaten  her purse  player");
+            int eatenTotal = 0, delivered = 0;
+
+            for (int cycle = 1; cycle <= 2; cycle++)
+            {
+                Assert.IsTrue(run.Kitchen.IsOutOfStock(), $"cycle {cycle} must open on a short kitchen");
+                var reader = run.Kitchen.DescribeState(new DescribeContext
+                { Viewer = run.Player, Zone = run.Zone, Cell = run.Zone.GetEntityCell(run.Sella) });
+                TestContext.WriteLine($"{cycle,5}  reader: {reader}");
+
+                Catch(run, 3);
+                var receipt = Deliver(run);
+                delivered += 3;
+                TestContext.WriteLine($"{cycle,5}  {"delivered 3 perch for " + receipt.quoted,-33}"
+                    + $"  {RawOnShelf(run),3}  {ServingsOnShelf(run),6}  {run.Kitchen.Served,5}"
+                    + $"  {TradeSystem.GetDrams(run.Sella),9}  {TradeSystem.GetDrams(run.Player),6}");
+                Assert.AreEqual(receipt.quoted, receipt.paid, "the quote is the payment");
+                Assert.AreEqual(15, receipt.quoted, "a short kitchen pays three perch their full worth");
+
+                // Ordinary settlement turns: she cooks, they come and eat, the shelf empties.
+                int servedBefore = run.Kitchen.Served;
+                int took = TownTurns(run, WorldClock.DayLengthTicks, untilEmpty: true);
+                TestContext.WriteLine($"{cycle,5}  {"after " + took + " ordinary town turns",-33}"
+                    + $"  {RawOnShelf(run),3}  {ServingsOnShelf(run),6}  {run.Kitchen.Served,5}"
+                    + $"  {TradeSystem.GetDrams(run.Sella),9}  {TradeSystem.GetDrams(run.Player),6}");
+                eatenTotal = run.Kitchen.Served;
+                Assert.Greater(run.Kitchen.Served, servedBefore, $"cycle {cycle}: the neighbours must have eaten");
+                Assert.IsTrue(run.Kitchen.IsOutOfStock(),
+                    $"cycle {cycle}: eating through the stock must reopen the shortage");
+            }
+
+            TestContext.WriteLine("");
+            TestContext.WriteLine($"{delivered} perch delivered over two cycles; {eatenTotal} meals eaten by residents;"
+                + $" the player bought back {0} of them.");
+            TestContext.WriteLine($"the player is up {TradeSystem.GetDrams(run.Player) - playerStart} drams;"
+                + $" Sella went from {sellaStart} to {TradeSystem.GetDrams(run.Sella)}.");
+            foreach (var patron in patrons)
+                TestContext.WriteLine($"  {patron.ParentEntity.GetDisplayName(),-20} ate {patron.Meals}, purse now"
+                    + $" {TradeSystem.GetDrams(patron.ParentEntity)}");
+
+            Assert.AreEqual(30, TradeSystem.GetDrams(run.Player) - playerStart,
+                "two full-worth deliveries, nothing bought back");
+            Assert.AreEqual(eatenTotal, patrons.Sum(patron => patron.Meals),
+                "every meal the counter served went to a resident");
+            Assert.Less(TradeSystem.GetDrams(run.Sella), sellaStart,
+                "and the cook really paid for them, out of her own purse");
+        }
+
+        /// <summary>
+        /// A resident eats one meal a day and no more, however long the kitchen is stocked:
+        /// the cadence is what keeps demand finite instead of a drain.
+        /// </summary>
+        [Test]
+        public void AResidentEatsOnceADayAndNoMore()
+        {
+            var run = Arrive();
+            Catch(run, 3);
+            Deliver(run);
+            TownTurns(run, WorldClock.DayLengthTicks / 3);
+            var patrons = Patrons(run);
+            int firstDay = patrons.Sum(patron => patron.Meals);
+            Assert.Greater(firstDay, 0, "someone must eat on the first day");
+            Assert.LessOrEqual(firstDay, patrons.Length, "nobody eats twice in one day");
+            foreach (var patron in patrons)
+                Assert.LessOrEqual(patron.Meals, 1, $"{patron.ParentEntity.GetDisplayName()} ate more than once in a day");
+            TestContext.WriteLine($"{firstDay} meals among {patrons.Length} residents in the first third of a day;"
+                + $" next sittings at {string.Join(", ", patrons.Select(p => p.NextMealTick))}"
+                + $" (now {WorldClock.CurrentTick}, a day is {WorldClock.DayLengthTicks}).");
+        }
+
+        /// <summary>
+        /// The counter's reader is where the player sees that supplying it mattered.
+        /// </summary>
+        [Test]
+        public void TheCounterSaysHowManyMealsTheDeliveriesHaveFed()
+        {
+            var run = Arrive();
+            string Reader() => run.Kitchen.DescribeState(new DescribeContext
+            { Viewer = run.Player, Zone = run.Zone, Cell = run.Zone.GetEntityCell(run.Sella) });
+            Assert.That(Reader(), Does.Not.Contain("Neighbours"), "nothing to report before any delivery");
+            Catch(run, 3);
+            Deliver(run);
+            TownTurns(run, WorldClock.DayLengthTicks / 4);
+            TestContext.WriteLine(Reader());
+            Assert.That(Reader(), Does.Contain($"Neighbours have taken {run.Kitchen.Served} meal"),
+                "the reader must report what the deliveries fed");
+        }
+
+        /// <summary>
+        /// The meal is a real transaction, not a stock deletion: one dish leaves the shelf,
+        /// the drams of a resident who has them reach the cook, and a hungry resident is
+        /// actually fed.
+        /// </summary>
+        [Test]
+        public void APaidMealMovesOneDishAndItsWorthAndNothingElse()
+        {
+            var run = Arrive();
+            Catch(run, 1);
+            Deliver(run);
+            Assert.IsTrue(LetHerCook(run), "she must cook the delivered fish");
+            Assert.AreEqual(1, ServingsOnShelf(run));
+
+            var paying = Patrons(run).Where(patron => TradeSystem.GetDrams(patron.ParentEntity) > 0).ToArray();
+            Assert.IsNotEmpty(paying, "at least one resident must carry a purse, or nothing is ever paid");
+            int shelfBefore = run.Shelf.Objects.Count, cookBefore = TradeSystem.GetDrams(run.Sella);
+            var pursesBefore = Patrons(run).ToDictionary(patron => patron,
+                patron => TradeSystem.GetDrams(patron.ParentEntity));
+
+            TownTurns(run, 120);
+            Assert.AreEqual(0, ServingsOnShelf(run), "the dish left the shelf");
+            Assert.AreEqual(shelfBefore - 1, run.Shelf.Objects.Count, "exactly one item left it");
+            Assert.AreEqual(1, run.Kitchen.Served);
+            var ate = Patrons(run).Single(patron => patron.Meals == 1);
+            int paid = pursesBefore[ate] - TradeSystem.GetDrams(ate.ParentEntity);
+            TestContext.WriteLine($"{ate.ParentEntity.GetDisplayName()} ate and paid {paid};"
+                + $" Sella {cookBefore} -> {TradeSystem.GetDrams(run.Sella)}");
+            Assert.AreEqual(cookBefore + paid, TradeSystem.GetDrams(run.Sella), "what one paid is what she received");
+            Assert.AreEqual(pursesBefore[ate] >= 5 ? 5 : 0, paid, "a resident pays the dish's own worth, or nothing");
+            foreach (var patron in Patrons(run))
+                if (patron != ate)
+                    Assert.AreEqual(pursesBefore[patron], TradeSystem.GetDrams(patron.ParentEntity),
+                        "nobody else paid for it");
+        }
+
+        /// <summary>
+        /// A resident will not take a lot the player has already booked a porter for, and
+        /// will not touch the raw fish: only a cooked dish off the counter's own shelf.
+        /// </summary>
+        [Test]
+        public void ResidentsLeaveRawStockAndBookedCargoAlone()
+        {
+            var run = Arrive();
+            Catch(run, 2);
+            Deliver(run);
+            Assert.AreEqual(2, RawOnShelf(run), "she is holding raw fish");
+            var patrons = Patrons(run);
+            for (int turn = 0; turn < 60; turn++)
+                foreach (var patron in patrons) AIBoredEvent.Check(patron.ParentEntity);
+            Assert.AreEqual(2, RawOnShelf(run), "raw fish is not a meal");
+            Assert.AreEqual(0, run.Kitchen.Served, "and nothing was served");
+            Assert.IsTrue(patrons.All(patron => patron.Meals == 0));
+        }
+
+        /// <summary>
+        /// The paid branch, pinned on the one resident who carries a purse. Orrit the rope
+        /// mender has 300 drams of his own, and a meal costs him what the dish is worth —
+        /// no haggling between neighbours. Nothing is minted: his drams are the cook's
+        /// takings, and the four purses are all the demand there is until the restock
+        /// floor tops anyone up.
+        /// </summary>
+        [Test]
+        public void TheResidentWithAPurseActuallyPaysForTheirMeal()
+        {
+            var run = Arrive();
+            var orrit = Patrons(run).Single(patron => TradeSystem.GetDrams(patron.ParentEntity) > 0);
+            int his = TradeSystem.GetDrams(orrit.ParentEntity), hers = TradeSystem.GetDrams(run.Sella);
+            // Two lots in the same day: the three nearest neighbours clear the first,
+            // and the rope mender at the far corner of the settlement gets the second.
+            int spent = 0, took = 0;
+            for (int lot = 1; lot <= 2 && orrit.Meals == 0; lot++)
+            {
+                Catch(run, run.Order.MaxUnits);
+                int purse = TradeSystem.GetDrams(run.Sella);
+                Deliver(run);
+                spent += purse - TradeSystem.GetDrams(run.Sella);
+                took += TownTurns(run, WorldClock.DayLengthTicks, untilEmpty: true);
+            }
+            int hersAfterBuying = hers - spent;
+
+            int dish = TradeSystem.GetItemValue(factory.CreateEntity("RoastedLakePerch"), 1);
+            TestContext.WriteLine($"{orrit.ParentEntity.GetDisplayName()} after {took} turns: ate {orrit.Meals},"
+                + $" purse {his} -> {TradeSystem.GetDrams(orrit.ParentEntity)} (a dish is worth {dish})");
+            TestContext.WriteLine($"Sella {hers} -> {hersAfterBuying} after buying {run.Kitchen.Served} fish"
+                + $" -> {TradeSystem.GetDrams(run.Sella)} after serving {run.Kitchen.Served} meals");
+            Assert.AreEqual(1, orrit.Meals, "he eats once");
+            Assert.AreEqual(his - dish, TradeSystem.GetDrams(orrit.ParentEntity), "and pays the dish's worth");
+            Assert.AreEqual(hersAfterBuying + dish, TradeSystem.GetDrams(run.Sella),
+                "which is exactly what the cook took in: no other coin appeared");
+            Assert.Greater(run.Kitchen.Served, 1, "the others ate too, on the common table");
+        }
+
+        /// <summary>
+        /// A resident who has eaten comes back the next day — the cadence resumes rather
+        /// than ending, which is what makes supplying the kitchen a living and not a
+        /// one-off sale.
+        /// </summary>
+        [Test]
+        public void AResidentComesBackTheNextDay()
+        {
+            var run = Arrive();
+            Catch(run, 2);
+            Deliver(run);
+            TownTurns(run, WorldClock.DayLengthTicks, untilEmpty: true);
+            int firstDay = run.Kitchen.Served;
+            Assert.Greater(firstDay, 0, "someone ate on the first day");
+            var fed = Patrons(run).Where(patron => patron.Meals > 0).ToArray();
+            TestContext.WriteLine($"day 1: {firstDay} meals; next sittings"
+                + $" {string.Join(", ", fed.Select(patron => patron.NextMealTick))} (now {WorldClock.CurrentTick})");
+
+            TurnManager.Active.AdvanceClock(WorldClock.DayLengthTicks);
+            Catch(run, 2);
+            TestContext.WriteLine($"day 2 state: phase={run.Order.Phase} payout={run.Order.Payout}"
+                + $" revision={run.Order.Revision} postItems={run.Post.GetPart<InventoryPart>().Objects.Count}"
+                + $" sellaDrams={TradeSystem.GetDrams(run.Sella)}"
+                + $" unable={TradeSystem.TraderUnableToTrade(run.Sella, out string why)}:{why}"
+                + $" courierAt={run.Zone.GetEntityPosition(run.Courier)} courierCell={run.Zone.GetEntityCell(run.Courier) != null}"
+                + $" postBlocked={LocalPorterReservationPart.Blocks(run.Post)}"
+                + $" clock={WorldClock.CurrentTick} band={WorldClock.GetBand(WorldClock.CurrentTick)}");
+            Deliver(run);
+            int took = TownTurns(run, WorldClock.DayLengthTicks, untilEmpty: true);
+            TestContext.WriteLine($"day 2: {run.Kitchen.Served - firstDay} more meals in {took} turns");
+            Assert.Greater(run.Kitchen.Served, firstDay, "and they come back for supper the next day");
+            Assert.IsTrue(fed.All(patron => patron.Meals >= 1));
+        }
+
+        /// <summary>
+        /// Bounded processing: residents eat only in the zone the player is actually in.
+        /// Leave Morrowfast with the counter stocked and nothing is eaten behind your
+        /// back; come back and the table clears while you watch. One meal is ever pending
+        /// however long you were away, so a week's absence is not a week's meals.
+        /// </summary>
+        [Test]
+        public void NobodyEatsWhileTheZoneIsUnloaded()
+        {
+            var run = Arrive();
+            Catch(run, 2);
+            Deliver(run);
+            Assert.IsTrue(LetHerCook(run), "she cooks the delivered fish");
+            var patron = Patrons(run).First();
+            Assert.IsNull(patron.Blocked(run.Zone), "while you are here, they would set out");
+
+            var away = run.Manager.GetZone("Overworld.3.5.0");
+            run.Manager.SetActiveZone(away);
+            SettlementRuntime.ActiveZone = away;
+            TestContext.WriteLine($"blocked while the player is one zone over: {patron.Blocked(run.Zone)}");
+            Assert.AreEqual("cannot-walk", patron.Blocked(run.Zone));
+            int before = run.Kitchen.Served;
+            TownTurns(run, WorldClock.DayLengthTicks);
+            Assert.AreEqual(before, run.Kitchen.Served, "an unloaded settlement eats nothing");
+
+            run.Manager.SetActiveZone(run.Zone);
+            SettlementRuntime.ActiveZone = run.Zone;
+            TownTurns(run, 200, untilEmpty: true);
+            TestContext.WriteLine($"on return, {run.Kitchen.Served - before} meals were taken while you watched");
+            Assert.Greater(run.Kitchen.Served, before, "and clears it once you are back");
+        }
+
+        /// <summary>
+        /// The daily loop: once the courier has walked back to the verge, the next lot can
+        /// be booked, straight away or a day later. The quote needs the porter's own clear
+        /// walk to the loading point, so a courier still standing at the buyer's elbow
+        /// offers nothing until it has gone home — which ordinary turns see to.
+        /// </summary>
+        [TestCase(0)] [TestCase(1)] [TestCase(300)] [TestCase(1200)]
+        public void ASecondLotCanBeBookedOnceTheCourierIsHome(int advance)
+        {
+            var run = Arrive();
+            Catch(run, 2);
+            Deliver(run);
+            TownTurns(run, WorldClock.DayLengthTicks, untilEmpty: true);
+            if (advance > 0) TurnManager.Active.AdvanceClock(advance);
+            Catch(run, 2);
+            Assert.IsTrue(run.Zone.MoveEntity(run.Player, PostX, PostY + 1), "the player must reach the post");
+            var rows = Rows(run, run.Post, "MerchantHandoff|");
+            TestContext.WriteLine($"{advance} ticks after the first round trip: {rows.Length} booking"
+                + $" ({(rows.Length > 0 ? rows[0].Display : "none")}) at tick {WorldClock.CurrentTick}");
+            Assert.AreEqual(1, rows.Length, "the next lot must be bookable");
+        }
+
     }
 }

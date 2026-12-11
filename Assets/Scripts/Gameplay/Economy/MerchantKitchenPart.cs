@@ -14,6 +14,10 @@ namespace CavesOfOoo.Core
         public Entity Stove;
         public int WorkX, WorkY;
         public string Ingredient, Product, IngredientName, ProductName;
+        /// <summary>Meals this counter has served its own settlement, the visible downstream
+        /// end of a supply trade (<see cref="SettlementMealPatronPart"/>). Never reset: it is
+        /// what the player's deliveries have actually fed.</summary>
+        public int Served;
         private const int WorkReach = 8;
 
         public string DescribeState(DescribeContext context)
@@ -21,15 +25,19 @@ namespace CavesOfOoo.Core
             var merchant = ParentEntity;
             var stock = merchant?.GetPart<InventoryPart>();
             if (stock == null || context.Zone != merchant.SpatialZone) return null;
-            if (HasServing(stock)) return $"Has {ProductName} for sale.";
-            if (FindIngredient(stock) != null) return $"Has {IngredientName} to cook at the stove.";
+            if (HasServing(stock)) return $"Has {ProductName} for sale." + Eaten();
+            if (FindIngredient(stock) != null) return $"Has {IngredientName} to cook at the stove." + Eaten();
             // Deliberately vague about the amount. What the kitchen can actually pay depends
             // on its purse after the porter's fare, so only the booking row can name a figure
             // the kitchen will honour; promising the lot's full worth here was a quote the
             // shortage offer does not always keep.
             return $"Buys {IngredientName} to cook at the stove. The kitchen has none, so a delivery"
-                + " may pay more than the counter rate. Booking one names the exact amount.";
+                + " may pay more than the counter rate. Booking one names the exact amount." + Eaten();
         }
+
+        /// <summary>What the deliveries have fed, when there is anything to report.</summary>
+        private string Eaten() => Served <= 0 ? ""
+            : $" Neighbours have taken {Served} meal{(Served == 1 ? "" : "s")} here.";
 
         /// <summary>
         /// Whether the kitchen has run out: nothing cooked to sell and nothing raw to cook.

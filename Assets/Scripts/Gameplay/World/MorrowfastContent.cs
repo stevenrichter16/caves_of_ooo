@@ -115,13 +115,42 @@ namespace CavesOfOoo.Core
             var cook = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor");
             var stove = MorrowfastSceneRuntime.FindOwner(zone, "inn-outdoor-stove");
             if (cook?.GetPart<TraderPart>()?.StockTable != "MorrowfastProvisionerStock"
-                || cook.HasPart<MerchantKitchenPart>() || stove?.GetPart<CampfirePart>() == null) return;
-            cook.AddPart(new MerchantKitchenPart
+                || stove?.GetPart<CampfirePart>() == null) return;
+            // A settlement saved before the kitchen or its patrons existed gains whichever
+            // it is missing; neither is ever replaced, so eaten meals and stock survive.
+            if (!cook.HasPart<MerchantKitchenPart>())
+                cook.AddPart(new MerchantKitchenPart
+                {
+                    Stove = stove, WorkX = 48, WorkY = 20,
+                    Ingredient = FishTrapPart.FishBlueprint, Product = "RoastedLakePerch",
+                    IngredientName = "lake perch", ProductName = "roasted lake perch"
+                });
+            EnsureSecondBowlPatrons(zone, cook);
+        }
+
+        /// <summary>
+        /// Who eats at the Second Bowl. These four can leave their own work for a meal:
+        /// the clerk, the rope mender, the gardener and the traveler who has just walked
+        /// in off the northern path. The two watchkeepers hold the archway and Pell has
+        /// his own stove, so neither comes. Idempotent, and it never replaces a resident's
+        /// existing patronage, so a saved settlement keeps whatever it has already eaten.
+        /// </summary>
+        public static readonly string[] SecondBowlPatrons =
+            { "east-robed-resident", "southwest-craftsperson", "farra-sprig", "edden-brack" };
+
+        public static void EnsureSecondBowlPatrons(Zone zone, Entity cook)
+        {
+            if (cook?.GetPart<MerchantKitchenPart>() is not { } kitchen || kitchen.ParentEntity != cook) return;
+            foreach (string id in SecondBowlPatrons)
             {
-                Stove = stove, WorkX = 48, WorkY = 20,
-                Ingredient = FishTrapPart.FishBlueprint, Product = "RoastedLakePerch",
-                IngredientName = "lake perch", ProductName = "roasted lake perch"
-            });
+                var guest = MorrowfastSceneRuntime.FindOwner(zone, id);
+                if (guest == null || guest == cook || guest.HasPart<SettlementMealPatronPart>()
+                    || guest.GetPart<MorrowfastResidentPart>()?.ResidentId != id) continue;
+                guest.AddPart(new SettlementMealPatronPart
+                {
+                    Counter = cook, Meal = kitchen.Product, MealName = kitchen.ProductName
+                });
+            }
         }
 
         private const string SecondBowlResident = "southern-food-vendor";
