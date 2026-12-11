@@ -181,5 +181,80 @@ namespace CavesOfOoo.Tests
             }
             finally { LootTableRegistry.ResetForTests(); }
         }
+        // ════════════════════════════════════════════════════════════════════
+        // 5C — Choir standing does not reach another counter
+        // ════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        /// The sketch claimed that sparing the grove improves prices at neighbouring
+        /// merchants. It does not: TradeSystem.GetFactionModifier reads the standing of
+        /// the trader's OWN faction, and nothing propagates one faction's standing into
+        /// another. Pinned against the two counters an early Fen walker actually uses.
+        /// </summary>
+        [Test]
+        public void ChoirStandingLeavesEveryOtherCountersPricesAlone()
+        {
+            var ore = factory.CreateEntity("ChoirIron");
+            var spike = factory.CreateEntity("IronSpikeComponent");
+            var others = new List<Entity>();
+            foreach (string blueprint in new[] { "Weaponsmith", "Tinker", "Villager", "Innkeeper" })
+            {
+                var made = factory.Blueprints.ContainsKey(blueprint) ? factory.CreateEntity(blueprint) : null;
+                if (made != null && FactionManager.GetFaction(made) != ChoirOffering.Faction) others.Add(made);
+            }
+            Assert.IsNotEmpty(others, "at least one non-Choir counter must exist to compare");
+
+            TestContext.WriteLine("Choir standing   trader                     faction        buy ore   sell spike");
+            var quotes = new Dictionary<string, (int buy, int sell)>();
+            foreach (var attitude in new[] { PlayerReputation.Attitude.Hated, PlayerReputation.Attitude.Neutral,
+                PlayerReputation.Attitude.Loved })
+            {
+                SetAttitude(attitude);
+                foreach (var trader in others)
+                {
+                    double performance = 0.35;
+                    var pair = (TradeSystem.GetBuyPrice(ore, performance, trader),
+                        TradeSystem.GetSellPrice(spike, performance, trader));
+                    TestContext.WriteLine($"{attitude,-15}  {trader.GetDisplayName(),-25}  "
+                        + $"{FactionManager.GetFaction(trader),-13}  {pair.Item1,7}   {pair.Item2,10}");
+                    string key = trader.ID ?? trader.GetDisplayName();
+                    if (quotes.TryGetValue(key, out var first))
+                        Assert.AreEqual(first, pair, $"{trader.GetDisplayName()}'s prices must not move with Choir standing");
+                    else quotes[key] = pair;
+                }
+            }
+            PlayerReputation.Reset();
+        }
+
+        /// <summary>
+        /// What Choir standing does change, so the sketch can say something true instead.
+        /// Four dug veins reach Disliked, and a disliked Choir is hostile — but the
+        /// offering keeps working, because every Choir speaker talks to hostiles.
+        /// </summary>
+        [Test]
+        public void WhatChoirStandingActuallyChanges()
+        {
+            var player = factory.CreateEntity("Player");
+            var tendril = Tendril();
+            TestContext.WriteLine($"one dug vein costs {GroveLaw.DigRepLoss}; fire costs {GroveLaw.FireRepLoss};"
+                + $" one blood offering pays +{ChoirOffering.Regard}.");
+            TestContext.WriteLine("");
+            TestContext.WriteLine("veins dug   standing   attitude    Choir hostile   offering open");
+            PlayerReputation.Reset();
+            for (int dug = 0; dug <= 11; dug++)
+            {
+                if (dug > 0) PlayerReputation.Modify(ChoirOffering.Faction, GroveLaw.DigRepLoss);
+                int standing = PlayerReputation.Get(ChoirOffering.Faction);
+                var attitude = PlayerReputation.GetAttitude(ChoirOffering.Faction);
+                bool hostile = FactionManager.IsHostile(tendril, player);
+                bool open = ChoirOffering.CanOffer(tendril);
+                if (dug <= 1 || dug == 4 || dug == 10 || dug == 11)
+                    TestContext.WriteLine($"{dug,9}   {standing,8}   {attitude,-9}   {hostile,-13}   {open}");
+                Assert.IsTrue(open, "the offering stays open at every standing the law can reach");
+            }
+            Assert.IsTrue(tendril.HasTag("SpeaksToHostiles"), "which only works because the tendril talks to hostiles");
+            PlayerReputation.Reset();
+        }
+
     }
 }

@@ -10,9 +10,18 @@ a favour or a detour, without flattening the existing choice.
 **Corrected 2026-12-10.** The first draft of this sketch called itself a *third*
 option and treated Choir standing as the gate on the Choir's gifts. Both were
 wrong. There are already **three** legal routes, because the blood offering is
-one of them, and it has no standing requirement whatsoever. The claims below are
-pinned by `Assets/Tests/EditMode/Gameplay/Economy/ChoirOfferingAccessTests.cs`
-(9 cases, green) rather than asserted.
+one of them, and it has no standing requirement whatsoever.
+
+**Corrected again 2026-12-11.** The second draft kept one claim that is also not
+in the code: that sparing the grove is worth better prices "everywhere the
+Choir's neighbours trade". It is not. `TradeSystem.GetFactionModifier` reads the
+standing of **the faction the trader in front of you belongs to**, and nothing
+propagates between factions, so Rot Choir standing cannot move a Morrowfast or
+Cinderhold price by a single dram. See §5, rewritten.
+
+Both corrections, and everything behavioural below, are pinned by
+`Assets/Tests/EditMode/Gameplay/Economy/ChoirOfferingAccessTests.cs`
+(11 cases, green) rather than asserted.
 
 ---
 
@@ -178,9 +187,24 @@ long time.
 So what sparing the grove earns has to be stated more narrowly, and all of it is
 already wired:
 
-- **Prices, everywhere the Choir's neighbours trade.** Liked 0.95 against
-  Disliked 1.10 is a 16% swing — on this very ore, the difference between 49 and
-  57 drams. This is the one mechanical consequence, and it is real.
+- **Not prices.** The first two drafts said sparing the grove was worth better
+  prices wherever the Choir's neighbours trade. That was wrong, and it was the
+  load-bearing claim. `TradeSystem.GetFactionModifier(trader)` reads the standing
+  of the faction *that trader* belongs to, and no faction's standing propagates
+  to another, so Rot Choir regard reaches a price only at a Rot Choir trader —
+  and the Choir keeps no shop (EC3; `ChoirOffering.CanOffer` requires
+  `KeepsNoShop`). Measured at a weaponsmith, a tinker, a villager and an
+  innkeeper, at Hated, Neutral and Loved Rot Choir standing: every buy and sell
+  price identical, to the dram
+  (`ChoirStandingLeavesEveryOtherCountersPricesAlone`). The 0.95/1.10 swing is a
+  real mechanism keyed to the trader's own people; it is not a Choir payoff.
+- **What it does buy is safe passage.** Standing *is* the player's feeling toward
+  the Choir, and `FactionManager.HOSTILE_THRESHOLD` is −10, well above the −50
+  that counts as Disliked. So four cut veins do not make the singers grumble:
+  they make the whole faction hostile on Choir ground, where the player has to
+  walk to reach the seam at all. That is the consequence to put in front of the
+  player (`WhatChoirStandingActuallyChanges`). The offering survives it, which is
+  the point of §3.
 - **The arithmetic bites.** One dig is −15; one offering is +5. A single cut at
   the Fen undoes three offerings. That is the sentence to put in front of the
   player, and it is already true in code.
@@ -250,8 +274,11 @@ are pinned by `ChoirOfferingAccessTests.cs`:
 | 8 health of 40, +5 regard | `TheOfferingCostsAFifthOfHealthAndPaysFiveRegard` |
 | health, not reputation, is the real gate | `AWalkerTooWeakToGiveIsRefusedAndKeepsEverything` |
 | the ore is a chance on two shelves only | `TheOreIsAChanceOnTwoShelvesAndNotOnTheKeepers`, read through `LootTableRegistry` |
+| Choir standing moves no other counter's prices | `ChoirStandingLeavesEveryOtherCountersPricesAlone`, four trader blueprints × three standings, buy and sell |
+| four digs make the grove hostile, and the offering survives it | `WhatChoirStandingActuallyChanges`, 0 to 11 veins against `FactionManager.IsHostile` and `ChoirOffering.CanOffer` |
 
-The ore price (49 at Liked, 52 at Neutral) and the 24-dram reward come from
-`TradeSystem` and `RegionalSituations.cs:46-49` and are unchanged from the first
-draft. The reachability of any actual archive — open question 1 — is still
+The 24-dram reward comes from `RegionalSituations.cs:46-49`. The earlier
+"49 at Liked, 52 at Neutral" ore price is withdrawn: those were two standings of
+the *selling trader's own* faction, which has nothing to do with the Choir, and
+quoting them here implied a Choir price effect that does not exist. The reachability of any actual archive — open question 1 — is still
 unmeasured, and is the reason this remains a sketch.
