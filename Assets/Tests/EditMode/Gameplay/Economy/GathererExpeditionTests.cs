@@ -263,5 +263,6 @@ namespace CavesOfOoo.Tests
                 + " per-turn figure as a floor, not as the game's own geography.");
             Assert.Greater(earned, 0, "a day of gathering has to be worth more than nothing");
         }
+
     }
 }

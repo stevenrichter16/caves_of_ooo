@@ -265,10 +265,18 @@ re-placed before each build — the first attempt tonight failed on exactly that
 
 ## 11. Remaining work, in priority order
 
-1. **The compost cache's unsellable yield.** Bare hands' richest harvest is gold
-   coins, and coins are `NoTrade` by design (EC2, to stop a minting round trip).
-   Either the cache should yield something a counter takes, or coins need a use.
-   Measured, not guessed: the receipt is in the session log.
+1. **A harvested coin pays nothing; the same coin picked up pays five.** This is
+   the sharpest defect of the night and I left it for you on purpose. A gold coin
+   is currency on two of the three acquisition paths — `PickupCommand.cs:165` and
+   `TakeFromContainerCommand.cs:195` both credit `quantity * 5` drams and never
+   pack it — but `HarvestablePart.cs:328-344` packs every product through
+   `AddCraftedUnitWithinCapacity`, coins included. Coins are `NoTrade` (EC2, so
+   that selling them cannot mint drams), so a harvested coin is dead weight: the
+   gatherer's richest bare-hands yield, three caches of it in the allotment,
+   worth nothing. The fix has to credit inside that packing loop's rollback or a
+   refused harvest mints drams — which is why I did not attempt it at 01:00 with
+   nobody awake. The receipt showing it in play is
+   `Receipts_TheGathererExpedition`.
 2. **A real GUI play session** of the fishing and artisan routes, with
    screenshots. Everything else is measured; this is the one claim I cannot make.
 3. **A full pack still takes one fish.** Measured tonight: with no room at all, a

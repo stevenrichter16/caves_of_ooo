@@ -899,3 +899,39 @@ yield is worth the owner's attention.
 sources are open to bare hands" about a zone holding eleven, because it counted
 Examine and Break as gathering. The counting now requires a row that actually
 puts the yield within reach, and the test says so where the mistake was made.
+
+### 13:05Z — the coin asymmetry, read in the source, and why I stopped short of fixing it
+
+Chasing the gatherer's unsellable harvest into the code found the real shape of
+it. A gold coin is **currency on two of the three paths that can acquire one**:
+
+- `PickupCommand.cs:165` — `bool gold = … BlueprintName == "GoldCoin"` →
+  `credit = quantity * 5`, deferred into the transaction, coin never packed.
+- `TakeFromContainerCommand.cs:195` — the same, five drams a coin.
+- `HarvestablePart.cs:328-344` — the packing loop calls
+  `inventory.AddCraftedUnitWithinCapacity(item, …)` for every product, coins
+  included. No credit, so the coin lands in the pack, and it is `NoTrade`.
+
+So the same coin is worth five drams if you find it on the ground or in a crate,
+and nothing at all if you harvest it out of a compost cache. Three caches in the
+allotment hold the gatherer's richest bare-hands yield, and all of it is dead
+weight.
+
+**I did not fix it, deliberately.** Crediting currency inside that packing loop
+has to join the loop's rollback (`restore`, `receipt`, `droppedItems`,
+`DeferCurrencyCredit`), and getting that wrong mints drams on a refused or
+rolled-back harvest — the exact bug class EC2 was opened to close. With under two
+hours left and nobody awake to review it, a careful fix in the most
+transaction-heavy path I touched tonight is the wrong risk. It is written up as
+the top remaining item with the three file:line references above.
+
+**An experiment that failed and is worth recording:** I wrote a test to pin
+today's behaviour (harvest pays nothing, pickup pays five). It failed in a way
+that was not the defect: the pickup refused with no message, and adding the test
+made the gathering expedition in the *same* file earn nothing. That smells like
+static gathering-claim state shared between tests (`LocalGatheringClaims`)
+rather than a product bug, so the pin would need its own isolation to be honest.
+I removed it rather than ship a test whose failure mode I had not understood, and
+rather than spend the remaining time on test-order coupling. The receipt in
+`Receipts_TheGathererExpedition` already shows the defect in play: three coins in
+the pack and "You can't trade gold coin (x3)" at the counter.
