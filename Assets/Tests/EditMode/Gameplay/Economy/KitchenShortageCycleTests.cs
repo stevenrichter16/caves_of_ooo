@@ -848,5 +848,94 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, rows.Length, "the next lot must be bookable");
         }
 
+        // ════════════════════════════════════════════════════════════════════
+        // §11 — the two figures, where the decision is made
+        // ════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        /// A player standing at a short counter with fish in the pack could not see the
+        /// gap between the counter rate and a delivery without walking to the loading
+        /// point. Sella's own reader now names both for the lot actually carried.
+        /// </summary>
+        [Test]
+        public void TheShortCounterNamesTheCounterRateAndTheDeliveryCeilingForWhatYouCarry()
+        {
+            var run = Arrive();
+            string Reader() => run.Kitchen.DescribeState(new DescribeContext
+            { Viewer = run.Player, Zone = run.Zone, Cell = run.Zone.GetEntityCell(run.Sella) });
+
+            Assert.That(Reader(), Does.Not.Contain("You carry"),
+                "with nothing in the pack there is nothing to compare");
+
+            var lot = Catch(run, 4);
+            double performance = TradeSystem.GetTradePerformance(run.Player);
+            int counter = TradeSystem.GetSellPrice(lot, performance, run.Sella, 4);
+            int worth = (int)(TradeSystem.GetItemValue(lot) * RegionalValue.Modifier(lot, run.Sella));
+            string text = Reader();
+            TestContext.WriteLine(text);
+            Assert.That(text, Does.Contain("You carry 4 lake perch")
+                .And.Contain($"{counter} drams over the counter")
+                .And.Contain($"up to {worth} delivered"));
+            Assert.Greater(worth, counter, "the gap is the whole reason to say it");
+        }
+
+        /// <summary>
+        /// The ceiling is honest: what the booking actually quotes for the same lot is
+        /// never more than the reader's "up to", so the counter never over-promises.
+        /// </summary>
+        [Test]
+        public void TheDeliveryCeilingIsNeverLessThanTheBookingActuallyQuotes()
+        {
+            var run = Arrive();
+            var lot = Catch(run, run.Order.MaxUnits);
+            string text = run.Kitchen.DescribeState(new DescribeContext
+            { Viewer = run.Player, Zone = run.Zone, Cell = run.Zone.GetEntityCell(run.Sella) });
+            int ceiling = int.Parse(text.Split("up to ")[1].Split(' ')[0]);
+
+            Assert.IsTrue(run.Zone.MoveEntity(run.Player, PostX, PostY + 1), "the player must reach the post");
+            Assert.IsTrue(Act(run, run.Post, Rows(run, run.Post, "MerchantHandoff|").Single().Command));
+            TestContext.WriteLine($"reader ceiling {ceiling}, booking quote {run.Order.Price}");
+            Assert.LessOrEqual(run.Order.Price, ceiling, "the counter must not promise more than the booking keeps");
+        }
+
+        /// <summary>
+        /// Once the kitchen has stock the comparison goes away: the delivery premium is
+        /// for a shortage, and saying otherwise would advertise a price nobody pays.
+        /// </summary>
+        [Test]
+        public void AStockedCounterSaysNothingAboutDeliveries()
+        {
+            var run = Arrive();
+            Catch(run, 3);
+            Deliver(run);
+            string text = run.Kitchen.DescribeState(new DescribeContext
+            { Viewer = run.Player, Zone = run.Zone, Cell = run.Zone.GetEntityCell(run.Sella) });
+            TestContext.WriteLine(text);
+            Assert.That(text, Does.Not.Contain("You carry").And.Not.Contain("delivered"));
+        }
+
+        /// <summary>
+        /// Goods the kitchen does not cook are not quoted, and neither is the merchant's
+        /// own stock read back to them: the line is about the viewer's pack only.
+        /// </summary>
+        [Test]
+        public void OnlyTheViewersOwnTradeableIngredientIsQuoted()
+        {
+            var run = Arrive();
+            var timber = factory.CreateEntity("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 4;
+            Assert.IsTrue(run.Player.GetPart<InventoryPart>().AddObject(timber));
+            var reader = new DescribeContext { Viewer = run.Player, Zone = run.Zone, Cell = run.Zone.GetEntityCell(run.Sella) };
+            Assert.That(run.Kitchen.DescribeState(reader), Does.Not.Contain("You carry"),
+                "timber is not what the Second Bowl cooks");
+
+            var hers = Catch(run, 2);
+            Assert.IsTrue(run.Player.GetPart<InventoryPart>().RemoveObject(hers));
+            Assert.IsTrue(run.Sella.GetPart<InventoryPart>().AddObject(hers));
+            Assert.That(run.Kitchen.DescribeState(new DescribeContext
+            { Viewer = run.Sella, Zone = run.Zone, Cell = run.Zone.GetEntityCell(run.Sella) }),
+                Does.Not.Contain("You carry"), "a merchant reading her own counter is not a customer");
+        }
+
     }
 }

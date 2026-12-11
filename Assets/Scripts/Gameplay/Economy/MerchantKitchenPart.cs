@@ -32,7 +32,33 @@ namespace CavesOfOoo.Core
             // the kitchen will honour; promising the lot's full worth here was a quote the
             // shortage offer does not always keep.
             return $"Buys {IngredientName} to cook at the stove. The kitchen has none, so a delivery"
-                + " may pay more than the counter rate. Booking one names the exact amount." + Eaten();
+                + " may pay more than the counter rate. Booking one names the exact amount."
+                + Carrying(context) + Eaten();
+        }
+
+        /// <summary>
+        /// The two figures a player standing at a short counter with the goods in hand
+        /// cannot otherwise compare: what the counter pays for the lot right now, and the
+        /// most a delivery of it could be worth. The ceiling is the lot's own worth, which
+        /// is what <see cref="ShortageOffer"/> caps at; the exact payable figure still comes
+        /// from the booking row, because the porter's fare comes out of the same purse.
+        /// </summary>
+        private string Carrying(DescribeContext context)
+        {
+            var merchant = ParentEntity;
+            var viewer = context.Viewer;
+            if (viewer == null || viewer == merchant || viewer.GetPart<InventoryPart>() is not { } pack
+                || TradeSystem.TraderUnableToTrade(merchant, out _)) return "";
+            var lot = pack.Objects.FirstOrDefault(item => item?.BlueprintName == Ingredient
+                && WorldResourceActions.Carried(viewer, item, single: false)
+                && TradeSystem.CanBeTraded(item, viewer, merchant, "Sell"));
+            if (lot == null) return "";
+            int units = lot.GetPart<StackerPart>()?.StackCount ?? 1;
+            int counter = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(viewer), merchant, units);
+            int worth = (int)(TradeSystem.GetItemValue(lot) * RegionalValue.Modifier(lot, merchant));
+            if (worth <= counter) return "";
+            return $" You carry {units} {InventoryPart.GetUnitDisplayName(lot)}:"
+                + $" {counter} drams over the counter, up to {worth} delivered.";
         }
 
         /// <summary>What the deliveries have fed, when there is anything to report.</summary>
