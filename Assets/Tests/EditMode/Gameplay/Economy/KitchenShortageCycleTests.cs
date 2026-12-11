@@ -303,12 +303,17 @@ namespace CavesOfOoo.Tests
             pack.MaxWeight = 400;
             var trap = factory.CreateEntity("CampFishTrap");
             Assert.IsTrue(pack.AddObject(trap), "the player carries the trap in");
-            int trapCost = TradeSystem.GetItemValue(trap);
+            // The trap's blueprint worth, which is NOT a price anyone pays: Morrowfast's
+            // own mended trap is staged at 12 and retails at 35 through a real purchase.
+            // See FishingLivelihoodReceiptsTests.Receipts_WhatTheEntryIntoFishingCosts.
+            int blueprintWorth = TradeSystem.GetItemValue(trap);
+            const int MendedRetail = 35;
             var setDown = InventorySystem.GetActions(player, trap)
                 .Where(row => row.Name == "SetDownFixture" && !row.IsDisabled).ToArray();
             TestContext.WriteLine($"{pond.ZoneID} ({away} world step{(away == 1 ? "" : "s")} from Morrowfast),"
                 + $" standing {stand.x},{stand.y} on the shore.");
-            TestContext.WriteLine($"a fish trap is worth {trapCost} drams; set-down rows offered here:"
+            TestContext.WriteLine($"this generic camp trap's blueprint worth is {blueprintWorth} drams, which no"
+                + $" counter charges; Orrit's mended trap retails at {MendedRetail}. Set-down rows offered here:"
                 + $" {(setDown.Length == 0 ? "none" : string.Join(", ", setDown.Select(row => row.Display)))}");
             Assert.IsNotEmpty(setDown, "the ordinary set-down verb has to offer the shore");
             Assert.IsTrue(InventorySystem.PerformAction(player, trap, setDown[0].Command, pond), "setting the trap down");
@@ -345,8 +350,10 @@ namespace CavesOfOoo.Tests
             TestContext.WriteLine($"booking row: \"{receipt.display}\"");
             TestContext.WriteLine($"quoted {receipt.quoted}, paid {receipt.paid}, after {receipt.turns} courier turns;"
                 + $" the player leaves with {TradeSystem.GetDrams(run.Player)} drams");
-            TestContext.WriteLine($"{caught} earned perch against a {trapCost}-dram trap:"
-                + $" {(receipt.paid > 0 ? (trapCost / (double)receipt.paid).ToString("0.0") : "-")} deliveries to pay the trap off");
+            TestContext.WriteLine($"{caught} earned perch paid {receipt.paid}; against the {MendedRetail}-dram"
+                + $" measured price of Morrowfast's mended trap that is"
+                + $" {(receipt.paid > 0 ? Math.Ceiling(MendedRetail / (double)receipt.paid).ToString("0") : "-")}"
+                + " whole deliveries to recover the purchase.");
             Assert.AreEqual(receipt.quoted, receipt.paid, "the quote and the payment have to agree");
             Assert.AreEqual(caught, RawOnShelf(run), "the exact catch reached her shelf");
         }

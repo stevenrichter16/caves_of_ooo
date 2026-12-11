@@ -206,3 +206,75 @@ lot actually carried: *"You carry 4 lake perch: 7 drams over the counter, up to
 `ShortageOffer` caps at; the exact payable figure still comes from the booking
 row, because the porter's fare comes out of the same purse. No promise is made
 that the booking cannot keep.
+
+### 09:00–10:15Z — §14, the expedition, walked
+
+`GatheredTrapExpeditionTests` plays the whole free route through the real verbs
+and the real clock: real generated world at seed 64, real zones, real sources,
+`FindPath` + `MovementSystem.TryMove` for every step, the authored harvest and
+"gather into pack" rows, the real recipe, the real set-down verb, 1200 ordinary
+turns at the water, the real take verb, the real loading post, the real porter
+and a real payment. Nothing is given to the player and nothing is bought.
+
+It is a **controlled bench, not a session played at a keyboard**: the player is
+placed at each zone's ordinary arrival edge rather than travelling the overworld,
+and the harness takes the turns. Labelled as such in the file.
+
+```
+step                                               turns  coils  fish  drams
+arrived at the allotment (Overworld.2.6.0)            0      0     0     50
+harvest (dry knotflax bundle)                        17      2     0     50
+gather into pack (knotflax crop)                     22      4     0     50
+wove the trap (weave fish trap · 3 knotflax cord)    23      1     0     50
+carried it to Overworld.2.5.0, standing 8,13         23      1     0     50
+set the trap down (set down east), holds 2           24      1     0     50
+waited 1200 turns and took the catch               1225      1     2     50
+walked to Sella Kettle                             1253      1     2     50
+booked it: "send 2 lake perch to Sella Kettle (10 drams)"  1276
+the porter carried it in (41 of his own turns)     1317      1     0     50
+collected the payment                              1339      1     0     60
+```
+
+**Receipt:** 1339 turns (1.1 game days), of which 1200 were waiting on the trap.
+0 drams spent, 10 earned, purse 50 → 60. The same two perch over her counter
+would have paid **3**. One coil is left over and the trap is still standing.
+
+The geography is tight and was not arranged: the cord allotment is one world
+step west of Morrowfast (`Overworld.2.6.0`), the nearest fishable pond one step
+north-west (`Overworld.2.5.0`), and the town is where the fish sells.
+
+**Accessibility, measured** (`TheAllotmentHoldsEnoughCordForATrapOnFoot…`): from
+the zone's eastern arrival edge, 16 turns of walking reach 4 coils — a dry
+knotflax bundle (2, harvest) and a ripe knotflax crop (2, gather into pack). A
+third crop is still at seed stage and offers only "clear young crop (no yield)",
+which is honest. A trap needs 3.
+
+**What this says about the two routes:**
+
+| route | capital | fish a day | drams a day, delivered |
+|---|---:|---:|---:|
+| woven trap, gathered cord | 0 | 2 | 10 |
+| Orrit's mended wicker trap | 35 | 4 | 20 |
+
+The bought trap pays itself back in two whole deliveries and then doubles the
+rate, which is the balance §7 asks for: the free route is a real livelihood and
+the purchase is still worth making.
+
+**Honesty bound — GUI play not achieved.** §14 asks for a session at the
+keyboard. The owner's Editor is running (PID 2477) and must not be used for
+tests; computer-use has no granted applications, and this project's own prior
+experience (memory `live-editor-play-capture`, 2026-11-19) is that Unity's Input
+System ignores injected and background key presses unless Unity is frontmost,
+which needs full-screen control, which needs the owner present to approve. One
+request will be made later in the session alongside the Mac build; if it goes
+unanswered this stands as "play not achieved", and everything above remains a
+controlled bench.
+
+### Corrections landed
+
+- `Receipts_FromAStumpCatchToTheSecondBowl` no longer divides by 55. It now
+  names 55 as the generic camp trap's blueprint worth "which no counter
+  charges", cites the measured 35-dram retail of Morrowfast's mended trap, and
+  reports **whole** deliveries to recover the purchase (5A).
+- `FlatPixelHarvestProducts` asserted timber's recipe tokens as `shape_haft`
+  after an earlier slice added `make_wooden_hoe`; it had been failing on main.
