@@ -6414,6 +6414,42 @@
       ]
     },
     {
+      "Name": "WovenFishTrap",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            { "Key": "DisplayName", "Value": "woven fish trap" },
+            { "Key": "RenderString", "Value": "u" },
+            { "Key": "ColorString", "Value": "&w" },
+            { "Key": "RenderLayer", "Value": "5" }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            { "Key": "Takeable", "Value": "true" },
+            { "Key": "Weight", "Value": "6" }
+          ]
+        },
+        { "Name": "FishTrap", "Params": [ { "Key": "Capacity", "Value": "2" } ] },
+        { "Name": "Commerce", "Params": [ { "Key": "Value", "Value": "10" } ] },
+        {
+          "Name": "Examinable",
+          "Params": [
+            { "Key": "Description", "Value": "A fyke of knotflax cord, woven by hand and weighted with stones. It holds two fish where a wicker weir holds four, and it cost three coils and an evening." }
+          ]
+        },
+        { "Name": "PackableFixture", "Params": [ { "Key": "Kind", "Value": "camp-woven-fishtrap" } ] }
+      ],
+      "Stats": [],
+      "Tags": [
+        { "Key": "Item", "Value": "true" },
+        { "Key": "Tier", "Value": "1" }
+      ]
+    },
+    {
       "Name": "CampAwning",
       "Inherits": "PhysicalObject",
       "Parts": [
@@ -49607,7 +49643,7 @@
           "Params": [
             {
               "Key": "RecipeIds",
-              "Value": "braid_binding,bandage"
+              "Value": "braid_binding,bandage,weave_fish_trap"
             }
           ]
         }

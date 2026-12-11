@@ -144,3 +144,65 @@ the kitchen work.
   `Objects.json`, yet a perch stack of 4 works, so the part comes from an
   inherited blueprint. The patron's stacked-meal commit guard is therefore
   defensive and unexercised by current content.
+
+### 07:30–09:00Z — §7, a trap you can make instead of buy
+
+The measured entry cost was the problem: 35 drams for Orrit's mended trap, 70%
+of the starting purse, before the player has any way to earn. There is now a
+second trap, made rather than bought, through the systems that already exist.
+
+**`WovenFishTrap`** — a fyke of knotflax cord. Three coils weave one through the
+ordinary preparation-recipe verb (`weave_fish_trap`, the same system that makes
+the field satchel out of two coils): no station, no tool, no merchant. It is a
+real camp kit of its own kind (`camp-woven-fishtrap`), sets down on the same
+`ShoreGround` beside the same fishable ponds, and **holds two fish where the
+wicker weir holds four** — which is the whole difference between the trap you
+can make and the trap you must buy. `FishTrapPart.Capacity` is now an instance
+field defaulting to the old `MaxHeld`, so the wicker trap is unchanged and an
+old save loads at four.
+
+Measured at Morrowfast (`Receipts_TheThreeWaysIntoFishing`):
+
+| route | drams | holds | where the cost falls |
+|---|---:|---:|---|
+| buy Orrit's mended wicker trap | 35 | 4 | drams, all at once |
+| buy three coils from Orrit and weave it | 26 | 2 | drams, rather fewer |
+| gather three coils and weave it | **0** | 2 | a detour and an evening |
+
+Orrit stocks exactly three coils, so the shop route is there for a player who
+would rather pay than walk. Gathering is free, which is the point: the
+gatherer's livelihood now pays for the fisher's.
+
+Guards, all measured:
+- Two coils will not weave a trap and nothing is spent (`TwoCoilsIsNotEnoughForATrap_Counter`).
+- Weaving is not an arbitrage: three coils sell for 3 and the trap they become
+  sells for 3 (`WeavingCordIntoATrapIsNotAWayToMakeMoney`).
+- One pond, two trap types, one supply: a wicker and a woven trap on the same
+  pond of 7 took 4 and 2 in ten days and left 1
+  (`AWovenTrapAndAWickerTrapShareTheOnePond`). More gear does not make more fish.
+- The woven trap fills at two and says so, and the two fish come out of the
+  pond's own stock (`TheWovenTrapFishesTheSameWaterAndFillsAtTwo`).
+
+Discoverability without docs: the cord's own carried-item reader now says
+*"Three coils weave a fish trap that holds two fish, where a bought wicker weir
+holds four: set it on the shore of a fishable pond and come back for the
+catch,"* alongside the existing lines about where to gather knotflax. The recipe
+also appears in the pack recipe reference under field supplies, like every other.
+
+**Second acquisition path, designed and not implemented:** renting or borrowing
+Orrit's trap against a deposit. The tree's rental system is Ink-based and
+weapon-shaped (`RentalSystem`, `RentalPart`, a Quartermaster dialogue), and
+bending a livelihood tool onto a content-granted currency would undercut the
+drams economy this session is about. Repairing a damaged trap found in the world
+is the better second path and needs a broken trap placed somewhere with a reason
+to look; not attempted tonight.
+
+### §11, at the counter
+
+A player standing at a short kitchen with fish in hand could not see the gap
+between the counter rate and a delivery. Sella's reader now names both for the
+lot actually carried: *"You carry 4 lake perch: 7 drams over the counter, up to
+20 delivered."* The ceiling is the lot's own worth, which is what
+`ShortageOffer` caps at; the exact payable figure still comes from the booking
+row, because the porter's fare comes out of the same purse. No promise is made
+that the booking cannot keep.

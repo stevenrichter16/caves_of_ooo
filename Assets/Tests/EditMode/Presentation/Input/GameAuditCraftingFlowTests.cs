@@ -505,8 +505,14 @@ namespace CavesOfOoo.Tests
         {
             var cord = Carry("KnotflaxCord", 3);
             var timber = Carry("SalvagedTimber", 2);
-            Assert.That(cord.GetPart<PreparationRecipePart>().RecipeIds, Is.EqualTo("braid_binding,bandage"),
+            // Cord that predates the storage recipes carries only the original two
+            // permissions, and braid_binding is what lets it weave: the satchel row must
+            // come from that fallback, not from the blueprint listing the satchel.
+            var permissions = cord.GetPart<PreparationRecipePart>();
+            Assert.That(permissions.RecipeIds.Split(','), Does.Contain("braid_binding").And.Contain("bandage"));
+            Assert.That(permissions.RecipeIds.Split(','), Does.Not.Contain("make_field_satchel"),
                 "The original permission on previously saved cord supports weaving.");
+            permissions.RecipeIds = "braid_binding,bandage";
             var before = Inventory.GetCarriedWeight();
             var oldFactory = SeedPart.Factory;
             try

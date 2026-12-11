@@ -19,6 +19,13 @@ namespace CavesOfOoo.Core
         private const string StorePrefix = "StoreTrapFish|";
         public const int MaxHeld = 4, CatchTicks = WorldClock.DayLengthTicks / 2, SoonTicks = 120;
 
+        /// <summary>
+        /// How many fish this trap holds at once: the wicker weir's <see cref="MaxHeld"/>
+        /// unless its blueprint says otherwise. A woven cord trap holds two, which is the
+        /// whole difference between the trap you can make and the trap you must buy.
+        /// </summary>
+        public int Capacity = MaxHeld;
+
         private static bool IsStore(string command) => command?.StartsWith(StorePrefix, StringComparison.Ordinal) == true;
         public bool OwnsInventoryReceipt(string command) => IsStore(command) && ParentEntity?.GetPart<FishTrapPart>() == this;
 
@@ -44,11 +51,11 @@ namespace CavesOfOoo.Core
             int capacity = stock?.Capacity ?? FishStockPart.MaxCapacity, available = stock != null ? stock.AvailableAt(now) : -1;
             if (stock == null) { /* a pond nobody has fished is full: its capacity is set when the stock is first made */ available = int.MaxValue; }
             if (from < 0 || now <= from) return new Projection(Held, Progress, 0, true, anchor, stock != null ? available : -1, stock?.Capacity ?? 0);
-            if (Held >= MaxHeld || available <= 0) return new Projection(Held, 0, 0, true, anchor, stock != null ? available : -1, stock?.Capacity ?? 0);
+            if (Held >= Capacity || available <= 0) return new Projection(Held, 0, 0, true, anchor, stock != null ? available : -1, stock?.Capacity ?? 0);
             int progress = Progress + (now - from), catches = progress / CatchTicks;
             if (catches <= 0) return new Projection(Held, progress, 0, true, anchor, stock != null ? available : -1, stock?.Capacity ?? 0);
-            int take = Math.Min(Math.Min(catches, MaxHeld - Held), available);
-            bool limited = take < catches || Held + take >= MaxHeld || (available != int.MaxValue && available - take <= 0);
+            int take = Math.Min(Math.Min(catches, Capacity - Held), available);
+            bool limited = take < catches || Held + take >= Capacity || (available != int.MaxValue && available - take <= 0);
             return new Projection(Held + take, limited ? 0 : progress - catches * CatchTicks, take, true, anchor, stock != null ? available - take : -1, stock?.Capacity ?? 0);
         }
 
@@ -69,7 +76,7 @@ namespace CavesOfOoo.Core
             if (stock != null)
             {
                 stock.Reconcile(now);
-                taken = Math.Min(p.Taken, Math.Min(MaxHeld - Held, stock.Available));
+                taken = Math.Min(p.Taken, Math.Min(Capacity - Held, stock.Available));
                 stock.Available -= taken;
             }
             Held += taken; Progress = taken == p.Taken ? p.Progress : 0; LastTick = now;
@@ -112,7 +119,7 @@ namespace CavesOfOoo.Core
             if (!p.Pond) return p.Held > 0 ? $"Holds {p.Held} fish. No new fish can be caught here." : "No fishable water beside the trap.";
             // A pond nobody has fished has no stock record yet and is full.
             string look = p.StockLeft < 0 ? FishStockPart.Look(1, 1) : FishStockPart.Look(p.StockLeft, p.Capacity);
-            string next = p.Held >= MaxHeld ? " It is full: it catches no more until you empty it." : NextFish(zone, now, p, " The next fish is ");
+            string next = p.Held >= Capacity ? " It is full: it catches no more until you empty it." : NextFish(zone, now, p, " The next fish is ");
             return $"Holds {p.Held} fish. The pond looks {look}." + next;
         }
 
@@ -127,7 +134,7 @@ namespace CavesOfOoo.Core
                 guide.Choices.Add("Once placed, use its C menu to Take the fish.");
                 guide.Notes.Add("You can also press C toward suitable shoreline and choose Set down.");
             }
-            guide.Limits.Add($"Catches up to one fish every half day while placed beside water with fish. Holds up to {MaxHeld} fish.");
+            guide.Limits.Add($"Catches up to one fish every half day while placed beside water with fish. Holds up to {Capacity} fish.");
             guide.Choices.Add("Stand within reach of the trap and an adjacent camp box you placed to store the catch directly.");
             guide.Notes.Add("It needs no bait or fuel. Traps on the same pond share the same stock. The pond recovers one fish per day.");
             guide.Notes.Add("Taking it up keeps the catch. It stops fishing until set down again.");
@@ -138,7 +145,7 @@ namespace CavesOfOoo.Core
         /// (full trap, or a pond fished out for now: the water's own look already says that).</summary>
         string NextFish(Zone zone, int now, Projection p, string lead)
         {
-            if (!p.Pond || p.Held >= MaxHeld || p.StockLeft == 0) return "";
+            if (!p.Pond || p.Held >= Capacity || p.StockLeft == 0) return "";
             int remaining = CatchTicks - p.Progress; if (remaining < 0) remaining = 0;
             if (remaining <= SoonTicks) return lead + "due soon.";
             return lead + "due around " + WorldClock.BandName(WorldClock.GetBand(now + remaining), WorldMap.GetDepth(zone?.ZoneID)) + ".";

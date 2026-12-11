@@ -51,14 +51,26 @@ namespace CavesOfOoo.Tests
             Assert.True(player.GetPart<InventoryPart>().CanConsumeOne(timber), "Inspection must not spend the material.");
         }
 
+        /// <summary>
+        /// Jamming a trap's mechanism is timber's use, and cord guidance must not promise
+        /// it. Cord may name its own uses, the woven fish trap among them; what it must
+        /// never claim is that a coil jams a mechanism.
+        /// </summary>
         [Test] public void CordGuidanceDoesNotPromiseTimberJamming()
         {
             var player = scope.Factory.CreateEntity("Player");
             var cord = scope.Factory.CreateEntity("KnotflaxCord");
             Assert.True(player.GetPart<InventoryPart>().AddObject(cord));
             Assert.True(MaterialUseDescription.TryDescribe(player, cord, scope.Factory, out string text));
+            text = text.ToLowerInvariant();
             StringAssert.Contains("well line", text);
-            StringAssert.DoesNotContain("trap", text.ToLowerInvariant());
+            StringAssert.DoesNotContain("jam", text);
+            StringAssert.DoesNotContain("mechanism", text);
+            StringAssert.DoesNotContain("spike trap", text);
+            StringAssert.DoesNotContain("bear trap", text);
+            StringAssert.DoesNotContain("fire trap", text);
+            StringAssert.DoesNotContain("pressure", text);
+            Assert.True(player.GetPart<InventoryPart>().CanConsumeOne(cord), "Inspection must not spend the material.");
         }
 
         [Test] public void MissingOptInOnAnOldTrapDoesNotAcquireJamAction()

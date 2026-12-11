@@ -160,7 +160,7 @@ namespace CavesOfOoo.Tests
         private static readonly string[] MovableBlueprints =
         {
             "BaseChest", "CampBox", "CampHearth", "CampBench", "CampTrough", "CampFishTrap",
-            "CampSettlingTray", "CampAwning", "CampGuard", "CampPumpIntake", "CampStill"
+            "WovenFishTrap", "CampSettlingTray", "CampAwning", "CampGuard", "CampPumpIntake", "CampStill"
         };
 
         [Test]
@@ -174,7 +174,7 @@ namespace CavesOfOoo.Tests
         [TestCaseSource(nameof(MovableBlueprints))]
         public void MovingAndPackingKeepTheExactKitAndItsStoredState(string blueprint)
         {
-            if (blueprint == "CampFishTrap")
+            if (blueprint is "CampFishTrap" or "WovenFishTrap")
             {
                 for (int x = AX + 2; x <= AX + 4; x++)
                     for (int y = AY - 1; y <= AY + 2; y++)

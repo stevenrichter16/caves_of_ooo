@@ -772,6 +772,85 @@ namespace CavesOfOoo.Tests
         }
 
         static string BandAt(int tick) => WorldClock.BandName(WorldClock.GetBand(tick), 0);
+        // ── the woven trap: a trap you can make instead of buy (§7, affordable entry) ──
+
+        /// <summary>
+        /// Three coils of gathered knotflax cord weave a trap. No station, no tool, no
+        /// merchant: the gatherer's first livelihood pays for the fisher's. The product is
+        /// a real kit of its own kind, not a second-hand wicker weir.
+        /// </summary>
+        [Test] public void ThreeCoilsOfCordWeaveAFishTrap()
+        {
+            var cord = Carry("KnotflaxCord");
+            cord.GetPart<StackerPart>().StackCount = 3;
+            var row = Actions(cord).SingleOrDefault(a => a.Command == "PrepareRecipe|weave_fish_trap");
+            Assert.NotNull(row, "a weave row on the cord: "
+                + string.Join(" / ", Actions(cord).Select(a => a.Display + (a.IsDisabled ? " [" + a.DisabledCode + "]" : ""))));
+            Assert.IsFalse(row.IsDisabled, "three coils is enough: " + row.DisabledCode);
+            Assert.True(Act(cord, row.Command), string.Join("|", MessageLog.GetRecent(3)));
+
+            Assert.AreEqual(0, Count("KnotflaxCord"), "all three coils are spent");
+            var woven = Pack.Objects.Single(item => item.BlueprintName == "WovenFishTrap");
+            Assert.AreEqual(2, woven.GetPart<FishTrapPart>()?.Capacity, "a cord trap holds two fish");
+            Assert.AreEqual(CampKinds.WovenFishTrap, woven.GetPart<PackableFixturePart>()?.Kind);
+            Assert.IsNull(woven.GetPart<StackerPart>(), "a kit is one object, never a stack");
+            Assert.AreEqual(-1, woven.GetPart<PackableFixturePart>()?.SetTick, "it has not been set down yet");
+        }
+
+        [Test] public void TwoCoilsIsNotEnoughForATrap_Counter()
+        {
+            var cord = Carry("KnotflaxCord");
+            cord.GetPart<StackerPart>().StackCount = 2;
+            var row = Actions(cord).SingleOrDefault(a => a.Command == "PrepareRecipe|weave_fish_trap");
+            Assert.IsTrue(row == null || row.IsDisabled, "two coils must not weave a trap");
+            Assert.AreEqual(2, Count("KnotflaxCord"), "and nothing is spent");
+        }
+
+        /// <summary>
+        /// The woven trap sets down on the same shore and draws on the same pond: two
+        /// trap types, one ecology. It holds two instead of four, which is the whole
+        /// difference between the cheap trap and the bought one.
+        /// </summary>
+        [Test] public void TheWovenTrapFishesTheSameWaterAndFillsAtTwo()
+        {
+            wild.RemoveEntity(Actor); Assert.True(wild.AddEntity(Actor, PondX0 - 2, PondY0 + 2));
+            var kit = Carry("WovenFishTrap");
+            var row = SetDownRows(kit).FirstOrDefault(r => Dir(r) == "east");
+            Assert.NotNull(row, "the shore takes a woven trap too: "
+                + string.Join(" / ", Actions(kit).Select(a => a.Display + (a.IsDisabled ? " [" + a.DisabledCode + "]" : ""))));
+            Assert.True(Act(kit, row.Command), string.Join("|", MessageLog.GetRecent(3)));
+
+            Days(3);
+            var part = Part(kit);
+            Assert.AreEqual(2, part.HeldNow(wild, Clock.TickCount), "three days of catching stops at two fish");
+            StringAssert.Contains("full", Read(kit), "and says so");
+            Assert.AreEqual(2, part.Reconcile(wild, Clock.TickCount), "two fish are committed");
+            Assert.AreEqual(Stock().Capacity - 2, Stock().AvailableAt(Clock.TickCount),
+                "and they came out of the pond's own supply");
+        }
+
+        /// <summary>
+        /// Both trap types on one pond share its supply — more traps do not make more
+        /// fish. The ecological constraint is the pond, not the gear.
+        /// </summary>
+        [Test] public void AWovenTrapAndAWickerTrapShareTheOnePond()
+        {
+            var wicker = SetTrap(PondX0 - 2, PondY0 + 1, "east");
+            wild.RemoveEntity(Actor); Assert.True(wild.AddEntity(Actor, PondX0 - 2, PondY0 + 3));
+            var woven = Carry("WovenFishTrap");
+            var row = SetDownRows(woven).First(r => Dir(r) == "east");
+            Assert.True(Act(woven, row.Command));
+
+            Days(10);
+            int took = Part(wicker).Reconcile(wild, Clock.TickCount) + Part(woven).Reconcile(wild, Clock.TickCount);
+            int capacity = Stock().Capacity, left = Stock().AvailableAt(Clock.TickCount);
+            TestContext.WriteLine($"pond of {capacity}: wicker {Part(wicker).Held}, woven {Part(woven).Held},"
+                + $" {left} left after ten days, {took} taken");
+            Assert.AreEqual(Part(wicker).Held + Part(woven).Held, took, "both traps drew from the one reconciliation");
+            Assert.LessOrEqual(Part(wicker).Held, FishTrapPart.MaxHeld);
+            Assert.LessOrEqual(Part(woven).Held, 2);
+            Assert.GreaterOrEqual(Stock().AvailableAt(Clock.TickCount), 0, "a pond is never overdrawn");
+        }
     }
 
     internal sealed class LateFixturePickupProbe : Part
@@ -785,5 +864,6 @@ namespace CavesOfOoo.Tests
             Observe();
             throw new InvalidOperationException("Interrupt the provisional fixture pickup.");
         }
+
     }
 }

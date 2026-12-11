@@ -68,6 +68,17 @@
       "Voice": ""
     },
     {
+      "Kind": "camp-woven-fishtrap",
+      "Class": "Carried",
+      "Blueprint": "WovenFishTrap",
+      "Solid": false,
+      "GroundClass": "ShoreGround",
+      "Rounds": 1,
+      "Protects": [],
+      "Manifest": [],
+      "Voice": ""
+    },
+    {
       "Kind": "camp-tray",
       "Class": "Carried",
       "Blueprint": "CampSettlingTray",

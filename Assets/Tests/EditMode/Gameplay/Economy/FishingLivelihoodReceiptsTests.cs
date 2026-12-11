@@ -192,5 +192,71 @@ namespace CavesOfOoo.Tests
             });
             Assert.AreEqual(attitude, PlayerReputation.GetAttitude(faction), "the standing fixture must land");
         }
+        // ════════════════════════════════════════════════════════════════════
+        // §7 — the three ways into fishing, priced against each other
+        // ════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        /// What it costs to start fishing, by route, measured in the real settlement. The
+        /// woven trap exists so that a player who has nothing but time can fish: three
+        /// coils of knotflax, gathered, weigh nothing against 35 drams. Buying the coils
+        /// instead is cheaper than buying the trap but not free, and the bought trap is
+        /// still the better tool — four fish to two.
+        /// </summary>
+        [Test]
+        public void Receipts_TheThreeWaysIntoFishing()
+        {
+            var (zone, player, orrit, _) = Morrowfast();
+            var trap = MendedTrap(orrit);
+            Assert.IsNotNull(trap, "Orrit must be holding his mended trap");
+            double performance = TradeSystem.GetTradePerformance(player);
+            int bought = TradeSystem.GetBuyPrice(trap, performance, orrit, 1);
+
+            var cord = orrit.GetPart<InventoryPart>().Objects
+                .FirstOrDefault(item => item?.BlueprintName == "KnotflaxCord");
+            Assert.IsNotNull(cord, "Orrit must stock knotflax cord, or the woven trap has no shop route");
+            int coils = cord.GetPart<StackerPart>()?.StackCount ?? 1;
+            int threeCoils = TradeSystem.GetBuyPrice(cord, performance, orrit, 3);
+
+            var woven = factory.CreateEntity("WovenFishTrap");
+            int wovenWorth = TradeSystem.GetItemValue(woven, 1);
+
+            TestContext.WriteLine($"Morrowfast seed 64, Ego {player.GetStat("Ego").Value},"
+                + $" performance {performance:0.##}, {TradeSystem.GetDrams(player)} drams to hand."
+                + $" Orrit holds {coils} coils of cord.");
+            TestContext.WriteLine("");
+            TestContext.WriteLine("route                                   drams   holds   where the cost falls");
+            TestContext.WriteLine($"buy Orrit's mended wicker trap          {bought,5}   {FishTrapPart.MaxHeld,5}   drams, all at once");
+            TestContext.WriteLine($"buy three coils and weave it            {threeCoils,5}   {woven.GetPart<FishTrapPart>().Capacity,5}   drams, rather fewer");
+            TestContext.WriteLine($"gather three coils and weave it             0   {woven.GetPart<FishTrapPart>().Capacity,5}   a detour and an evening");
+            TestContext.WriteLine("");
+            TestContext.WriteLine($"the woven trap is worth {wovenWorth} against the wicker weir's"
+                + $" {TradeSystem.GetItemValue(trap, 1)}: cheaper to make, worth less, and it holds half as much.");
+
+            Assert.Less(threeCoils, bought, "buying the materials must undercut buying the finished trap");
+            Assert.Greater(threeCoils, 0, "but it is not free unless you gather");
+            Assert.AreEqual(2, woven.GetPart<FishTrapPart>().Capacity);
+            Assert.Less(wovenWorth, TradeSystem.GetItemValue(trap, 1),
+                "and the bought trap keeps its value as the better tool");
+        }
+
+        /// <summary>
+        /// Weaving is not an arbitrage: three coils and the trap they become fetch the
+        /// same across the counter, so nobody weaves traps to sell them.
+        /// </summary>
+        [Test]
+        public void WeavingCordIntoATrapIsNotAWayToMakeMoney()
+        {
+            var (zone, player, orrit, _) = Morrowfast();
+            double performance = TradeSystem.GetTradePerformance(player);
+            var cord = factory.CreateEntity("KnotflaxCord");
+            cord.GetPart<StackerPart>().StackCount = 3;
+            var woven = factory.CreateEntity("WovenFishTrap");
+            int coils = TradeSystem.GetSellPrice(cord, performance, orrit, 3);
+            int trap = TradeSystem.GetSellPrice(woven, performance, orrit, 1);
+            TestContext.WriteLine($"three coils sell for {coils}; the trap they weave into sells for {trap}.");
+            Assert.LessOrEqual(trap, coils + 1, "weaving must not conjure drams out of cord");
+        }
+
     }
 }

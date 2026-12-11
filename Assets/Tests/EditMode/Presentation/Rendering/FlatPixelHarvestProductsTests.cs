@@ -253,8 +253,8 @@ namespace CavesOfOoo.Tests
             reagent.PropertiesRaw = valid; Native(owner);
         }
         [TestCase("GroveRed", "detox_grove_red")] [TestCase("Tepuibone", "shape_head")]
-        [TestCase("SalvagedTimber", "shape_haft")] [TestCase("MendleafSprig", "concentrate_mendleaf")]
-        [TestCase("KnotflaxCord", "braid_binding,bandage")]
+        [TestCase("SalvagedTimber", "shape_haft,make_wooden_hoe")] [TestCase("MendleafSprig", "concentrate_mendleaf")]
+        [TestCase("KnotflaxCord", "braid_binding,bandage,weave_fish_trap")]
         public void AuthoredRecipeTokensAreRequiredButPreparationIsNeverExecutedByArt(string id, string expected)
         {
             Create(); var owner = Owner(id); Native(owner); var recipe = owner.GetPart<PreparationRecipePart>();

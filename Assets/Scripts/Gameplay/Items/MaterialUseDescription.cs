@@ -75,10 +75,10 @@ namespace CavesOfOoo.Core
                 bool timber = item.BlueprintName == "SalvagedTimber";
                 overview = timber
                     ? "Use two lengths to brace a damaged wooden gate. Use one on a nearby trap that offers Jam mechanism. The jam is permanent.\nSound timber also fuels a hearth and makes camp boxes."
-                    : "Use one coil to replace a snapped well line.\nLay a snare on nearby open ground. It spends the coil and can catch anyone who crosses it.";
+                    : "Use one coil to replace a snapped well line.\nLay a snare on nearby open ground. It spends the coil and can catch anyone who crosses it.\nWeave three coils into a fish trap of your own.";
                 text = (timber
                     ? "Two lengths brace a damaged wooden gate. One length makes a permanent wooden jam in a visible spike trap, bear trap, fire trap or pressure plate that offers the action. Stand beside that trap and choose Jam mechanism; a successful jam spends one length and cannot be removed or reclaimed. Recover timber from finite pallets or fallen frame salvage, or ask a mender."
-                    : "One coil replaces a snapped well line. Gather a dry knotflax bundle or harvest ripe knotflax from a tilled bed. One coil also lays a visible, single-use snare on adjacent empty ground. The first creature crossing it cannot move for two of its turns but can still attack or cast. You and your companions can be caught too; the spent cord cannot be recovered.")
+                    : "One coil replaces a snapped well line. Gather a dry knotflax bundle or harvest ripe knotflax from a tilled bed. Three coils weave a fish trap that holds two fish, where a bought wicker weir holds four: set it on the shore of a fishable pond and come back for the catch. One coil also lays a visible, single-use snare on adjacent empty ground. The first creature crossing it cannot move for two of its turns but can still attack or cast. You and your companions can be caught too; the spent cord cannot be recovered.")
                     + " For repairs, stand beside the damaged object, examine it, then choose its repair action. Only successful work spends supplies.";
                 return true;
             }

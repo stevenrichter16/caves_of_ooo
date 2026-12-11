@@ -37,7 +37,9 @@ namespace CavesOfOoo.Core
             // Existing stacks carry these permissions even when they predate the storage recipes.
             return Array.IndexOf(authored, recipe.Id) >= 0
                 || PreparationRecipeService.UsesSoundTimber(recipe.Id) && Array.IndexOf(authored, "shape_haft") >= 0
-                || recipe.Id == PreparationRecipeService.FieldSatchelRecipe && Array.IndexOf(authored, "braid_binding") >= 0;
+                || (recipe.Id == PreparationRecipeService.FieldSatchelRecipe
+                        || recipe.Id == PreparationRecipeService.WovenTrapRecipe)
+                    && Array.IndexOf(authored, "braid_binding") >= 0;
         }
 
         private void AddRecipeAction(InventoryActionList actions, PreparationRecipeService.Recipe recipe, Entity actor, Zone zone)
@@ -74,6 +76,7 @@ namespace CavesOfOoo.Core
         internal const string FieldSatchelRecipe = "make_field_satchel";
         internal const string WoodenChestRecipe = "make_wooden_chest";
         internal const string WoodenHoeRecipe = "make_wooden_hoe";
+        internal const string WovenTrapRecipe = "weave_fish_trap";
         private const string CampBoxBlueprint = "CampBox";
 
         internal sealed class Recipe
@@ -91,6 +94,7 @@ namespace CavesOfOoo.Core
             new Recipe(FieldSatchelRecipe, "KnotflaxCord", "FieldSatchel", 2, false, "weave field satchel · 2 knotflax cord", PackRecipeCategory.Storage),
             new Recipe(WoodenChestRecipe, "SalvagedTimber", "BaseChest", 6, false, "make wooden chest · 6 timber", PackRecipeCategory.Storage),
             new Recipe(WoodenHoeRecipe, "SalvagedTimber", "WoodenHoe", 2, false, "make wooden hoe · 2 timber", PackRecipeCategory.ToolsAndGear),
+            new Recipe(WovenTrapRecipe, "KnotflaxCord", "WovenFishTrap", 3, false, "weave fish trap · 3 knotflax cord", PackRecipeCategory.FieldSupplies),
             new Recipe("make_tonic_flask", "FireClay", "TonicFlask", 1, false, "fire a tonic flask · 1 fire clay", PackRecipeCategory.AlchemySupplies, forge: true),
             new Recipe("make_clay_flask", "FireClay", "ClayFlask", 2, false, "fire a clay flask · 2 fire clay", PackRecipeCategory.AlchemySupplies, forge: true),
             new Recipe("braid_binding", "KnotflaxCord", "PlainCordBindingComponent", 1, false, "braid binding: 1 cord, no bonus", PackRecipeCategory.WeaponParts),
@@ -132,6 +136,11 @@ namespace CavesOfOoo.Core
                         && product.GetPart<InstallablePart>() is null or { Mode: InstallablePart.Portable, IsLoose: true }
                         && !product.HasPart<InstallationMarkerPart>()
                         && StorageFits(actor, input, recipe, product),
+                    WovenTrapRecipe => product.GetPart<FishTrapPart>() is { Capacity: 2, Held: 0, LastTick: -1 } trap
+                        && trap.ParentEntity == product
+                        && product.GetPart<PackableFixturePart>() is { Kind: CampKinds.WovenFishTrap, SetTick: -1 }
+                        && product.GetPart<PhysicsPart>() is { Takeable: true, Solid: false }
+                        && !product.HasPart<InstallationMarkerPart>() && !product.HasPart<StackerPart>(),
                     FieldSatchelRecipe => EmptyCarriedStorage(product) && !product.HasPart<InstallablePart>()
                         && !product.HasPart<PackableFixturePart>() && !product.HasPart<InstallationMarkerPart>()
                         && StorageFits(actor, input, recipe, product),
