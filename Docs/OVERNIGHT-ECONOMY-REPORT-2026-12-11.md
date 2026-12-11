@@ -35,7 +35,7 @@ Nineteen commits, all pushed to `origin/main` and confirmed remotely
 | `2e5f071a9` | The adversarial sweep the demand system was owed: 20 probes across six bug classes. | §16 |
 | `4869d538d` | Full and obstructed storage measured, and the one-fish exception it turned up. | §12 |
 | `499f5f51f` | The report's closing numbers. | §19 |
-| (next) | **Three defects from tonight's own work:** the demand's lot tally had no writer, a sale's record did not say a shortage moved the price, and the woven trap had no inventory icon. | §16 |
+| `956b67e62` | **Three defects from tonight's own work:** the demand's lot tally had no writer, a sale's record did not say a shortage moved the price, and the woven trap had no inventory icon. | §16 |
 
 ## 2. What the player can now do
 
@@ -171,8 +171,8 @@ what the brief asked for.
 Every slice ran in the independent clone (`/Users/steven/coo-verification/clone`),
 never in the owner's Editor.
 
-- **Closing sweep over the whole economy and world-economy surface: 3639 tests,
-  3630 passed, 4 failed — and all four fail identically on the base commit
+- **Closing sweep over the whole economy and world-economy surface: 3669 tests,
+  3659 passed, 4 failed — and all four fail identically on the base commit
   `bfd6cc705` with none of tonight's work present.** That A/B was run, not
   assumed: a detached worktree at the base was synced into the clone and the two
   classes re-run (38 tests, the same 4 failures). They are
@@ -232,13 +232,14 @@ both builds went through the independent clone at
 
 `/Users/steven/coo-builds/overnight-economy-2026-12-11/CavesOfOoo.app`
 
-**Rebuilt at the final milestone, 11:06Z, after the last runtime commit.**
+**Rebuilt at 11:35Z, after the last runtime commit of the session.**
 Development build for StandaloneOSX out of the verification clone:
-`Succeeded errors=0 warnings=4 seconds=21.8`, 553 MB on disk, one enabled scene
+`Succeeded errors=0 warnings=4 seconds=20.1`, 553 MB on disk, one enabled scene
 (`Assets/Scenes/Main/SampleScene.unity`).
 
 Smoke-launched and closed: the bootstrap reached "DONE. Zone has 2690 entities"
 with **zero errors or exceptions** in `~/Library/Logs/DefaultCompany/caves-of-ooo/Player.log`.
+The owner's own Editor was still running, untouched, throughout.
 No keyboard play (see §7). An earlier build of the same path, made at 08:0xZ
 before the last six commits, was replaced by this one; no other existing build
 was touched.
@@ -267,7 +268,13 @@ re-placed before each build — the first attempt tonight failed on exactly that
 6. The woven trap borrows the wicker trap's inventory icon; it should have one of
    its own when art resumes. Eight other blueprints have no icon at all, all
    pre-existing.
-7. Three unstackable staples elsewhere are authored at one; a future floor above
+7. **The saved-part golden is 53 parts behind** (`SavedPartContract.txt` says 422,
+   the code has 475). Nothing is broken — the "nothing was removed or retyped"
+   gate is green — but the file has stopped documenting new parts, including 51
+   from the machine and camp program and tonight's two. One command regenerates
+   it; I left it alone because it would enshrine other agents' work in a commit
+   of mine. The command is in the session log.
+8. Three unstackable staples elsewhere are authored at one; a future floor above
    one on any of them would void that consignment the same way.
 
 ## 12. A candid assessment

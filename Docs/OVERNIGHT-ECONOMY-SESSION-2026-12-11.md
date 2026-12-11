@@ -824,3 +824,24 @@ commit (A/B'd), and the ninth was mine. It now maps to the wicker trap's frame �
 deliberate reuse of approved art, the same way its world body reuses the trap's,
 not a new sprite. Recorded as owed: a trap woven of cord should eventually have
 an icon of its own.
+
+### 12:20Z — a finding I am not acting on: the saved-part golden is 53 parts behind
+
+`Docs/MACHINE-ARCHITECTURE-SPEC.md` C1/S1 keeps a golden file of every Part and
+its saved fields, at `Assets/Tests/EditMode/Gameplay/Save/SavedPartContract.txt`.
+Its header says `# parts=422`. A regeneration run in the clone produces **475**.
+
+Nothing is broken: the gate that matters — "every golden Part and field still
+exists unchanged" — is green, so no save surface has been removed or retyped.
+What has happened is that the file has stopped *documenting* new parts. The 53
+missing ones include tonight's two (`PlaceDemandPart`,
+`SettlementMealPatronPart`) and 51 from earlier work, most of them the machine
+and camp program (`AnvilWorkPart`, `CampPumpIntakePart`, `CargoSledPart`,
+`CartHarnessPart`, `BrineRimStockPart`, `AIMiddayShadePart` and the rest).
+
+I am leaving it alone deliberately. Regenerating is one command, but it would
+enshrine 51 parts of someone else's work in a commit of mine, and the spec says
+regeneration is for additions the owner knows about. The owner's command is:
+
+    COO_REGENERATE_SAVED_PART_CONTRACT=1 <unity> -runTests \
+      -testFilter SavedPartContractTests   # writes the golden, 422 -> 475
