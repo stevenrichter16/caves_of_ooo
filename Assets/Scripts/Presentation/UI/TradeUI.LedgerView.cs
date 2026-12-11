@@ -178,6 +178,16 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(649, 69, 607, 37), benefit, LGreen, 15, wrap: true);
         }
 
+        /// <summary>
+        /// What the money line over a list says. Buying, it is the counter's purse, which
+        /// is what you can spend against. Selling, it was only your own purse — so a
+        /// player carrying a twenty-dram lot to a counter holding two learnt the ceiling
+        /// by being refused. It now names both, because a counter's purchasing power is
+        /// the one number that decides whether a haul is worth the walk.
+        /// </summary>
+        public static string MoneyLine(bool buying, int traderDrams, int playerDrams)
+            => buying ? traderDrams + " drams" : playerDrams + " drams · they hold " + traderDrams;
+
         private void RenderTradeList(int side, List<TradeRow> rows, int scroll, int cursor)
         {
             bool buying = side == 0;
@@ -189,10 +199,9 @@ namespace CavesOfOoo.Rendering
                 : (buying ? "Merchant’s goods" : "Your pack");
             TradeText(new Rect(x + 13, 111, 310, 29), title, active ? LGold : LInk, 21, FontStyle.Bold);
             if (_tender == TenderKind.Drams)
-            {
-                int drams = TradeSystem.GetDrams(buying ? _trader : PlayerEntity);
-                TradeText(new Rect(x + 324, 111, 269, 29), drams + " drams", LInk, 19, FontStyle.Normal, TextAnchor.MiddleRight);
-            }
+                TradeText(new Rect(x + 324, 111, 269, 29),
+                    MoneyLine(buying, TradeSystem.GetDrams(_trader), TradeSystem.GetDrams(PlayerEntity)),
+                    LInk, 19, FontStyle.Normal, TextAnchor.MiddleRight);
             TradeBox(new Rect(x + 12, 143, list.width - 24, 1), LBorder);
             TradeText(new Rect(x + 14, 146, 280, 24), "Item", LMuted, 15);
             TradeText(new Rect(x + 411, 146, 82, 24), _deal != null ? "In offer" : "Qty", LMuted, 15,
