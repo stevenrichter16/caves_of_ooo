@@ -458,3 +458,49 @@ fraction of either — the §5A lesson about the trap that "cost 55".
    names the payoff ("1d3/−1PV"), and now also names the cost. Whether a 1d3
    cudgel head is worth a tepuibone is a weapon-balance question, not an
    economy one.
+
+### 10:05–10:40Z — §12 / ECO-04, the trap's yield curve and the time accounting
+
+One untouched pond, seed 64, both traps set down through the real verb. A catch
+period is 600 turns; a day is 1200. The pond this seed gave held 7.
+
+| elapsed | wicker weir (holds 4) | woven trap (holds 2) |
+|---|---:|---:|
+| ¼ day | 0 | 0 |
+| ½ day | 1 | 1 |
+| 1 day | 2 | 2 |
+| 2 days | 4 | 2 |
+| 4 days | 4 | 2 |
+
+Reading a trap changes nothing: the pond still projected 7 of 7 afterwards.
+
+**Attention pays nothing.** One trap was brought up to date six times across two
+days, as though the player stood on the bank; another, on its own pond, was left
+alone with its zone not even loaded and read once at the end. Both held 4. Time
+fills a trap, not attention.
+
+**But a shared pond is first come, first served** — and this is worth the
+owner's attention. My first version of that comparison put both traps on the
+*same* pond, and the watched one took 4 while the one left alone got 3: the pond
+of 7 was emptied, and the trap that was read first claimed the fish. That is the
+finite supply working as designed, not an accounting slip, and it means a fisher
+with two traps on one pond should haul the one they care about first. Nothing in
+the game says so; the reader names the water and the next fish but not the
+competition.
+
+**A full trap banks no time.** Three idle days after filling, the next fish still
+costs a whole period from the moment you empty it. Deliberate, and now pinned
+with the figure.
+
+**Save and load at four stages changes nothing:**
+
+| stage | held | part period | restored held | restored part period |
+|---|---:|---:|---:|---:|
+| half a period in | 0 | 300 | 0 | 300 |
+| one fish, half a period | 1 | 300 | 1 | 300 |
+| full | 4 | 0 | 4 | 0 |
+| emptied, pond spent | 0 | 0 | 0 | 0 |
+
+A spent pond gives a standing trap nothing until something regrows, and one
+regrowth period later it offers exactly one fish, which the trap then takes. No
+fish is minted by a reload and none is lost.
