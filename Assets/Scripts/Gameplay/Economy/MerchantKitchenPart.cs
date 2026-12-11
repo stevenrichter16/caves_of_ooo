@@ -23,8 +23,12 @@ namespace CavesOfOoo.Core
             if (stock == null || context.Zone != merchant.SpatialZone) return null;
             if (HasServing(stock)) return $"Has {ProductName} for sale.";
             if (FindIngredient(stock) != null) return $"Has {IngredientName} to cook at the stove.";
+            // Deliberately vague about the amount. What the kitchen can actually pay depends
+            // on its purse after the porter's fare, so only the booking row can name a figure
+            // the kitchen will honour; promising the lot's full worth here was a quote the
+            // shortage offer does not always keep.
             return $"Buys {IngredientName} to cook at the stove. The kitchen has none, so a delivery"
-                + $" earns the {IngredientName}'s full worth instead of the counter rate.";
+                + " may pay more than the counter rate. Booking one names the exact amount.";
         }
 
         /// <summary>

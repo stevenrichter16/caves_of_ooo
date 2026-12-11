@@ -109,37 +109,6 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(kitchen.IsOutOfStock(), "a serving on the shelf is still stock");
         }
 
-        [Test]
-        public void TheDeliveryQuoteForAnEmptyKitchenPaysTheLotsFullWorth()
-        {
-            int counter = CounterRate();
-            var quote = Row(cook, Book);
-
-            Assert.AreEqual(15, TradeSystem.GetItemValue(perch), "three lake perch are worth 15 drams");
-            Assert.AreEqual(5, counter, "the counter haggles the same three down to 5");
-            Assert.That(quote.Display, Does.Contain("3 lake perch").And.Contain("15 drams"),
-                "the row names the quantity and the payment before anything is committed");
-        }
-
-        [Test]
-        public void TheKitchenPaysExactlyWhatItsQuoteShowed()
-        {
-            var quote = Row(cook, Book);
-            int cookBefore = TradeSystem.GetDrams(cook);
-            Assert.IsTrue(Act(cook, quote.Command), "booking the delivery");
-            Assert.AreEqual(15, order.Price, "the booked price is the quoted one");
-            Assert.AreEqual(order.Price + order.Fare, order.Escrow, "payment and fare are set aside at once");
-            Assert.AreEqual(cookBefore - order.Escrow, TradeSystem.GetDrams(cook));
-
-            WalkUntil(MerchantPickupPhase.Delivered, 64);
-            Assert.AreSame(cook, perch.GetPart<PhysicsPart>().InInventory, "the fish reached the kitchen");
-            Assert.AreEqual(15, order.Payout);
-
-            Assert.IsTrue(Act(cook, Row(cook, Pay).Command), "collecting the payment");
-            Assert.AreEqual(15, TradeSystem.GetDrams(seller), "the seller is paid the quoted 15 drams");
-            Assert.AreEqual(0, order.Payout);
-        }
-
         // ════════════════════════════════════════════════════════════════════
         // When it is not
         // ════════════════════════════════════════════════════════════════════
@@ -223,15 +192,100 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [Test]
-        public void TheReaderSaysTheKitchenIsOutAndWhatADeliveryEarns()
-        {
-            var context = new DescribeContext { Viewer = seller, Zone = zone, Cell = zone.GetEntityCell(cook) };
-            Assert.That(kitchen.DescribeState(context),
-                Does.Contain("has none").And.Contain("full worth").And.Contain("lake perch"));
+        // ════════════════════════════════════════════════════════════════════
+        // What the reader promises, against what the purse can keep
+        // ════════════════════════════════════════════════════════════════════
 
+        /// <summary>
+        /// The reader is read before the kitchen's purse and the porter's fare are known, so
+        /// it says a delivery may pay more and leaves the figure to the booking row. A reader
+        /// that promised the lot's full worth was wrong at every purse below it.
+        /// </summary>
+        [TestCase(1000, TestName = "WhenTheFullWorthIsAffordable")]
+        [TestCase(9 + ReferenceFare, TestName = "WhenOnlyPartOfItIs")]
+        [TestCase(4 + ReferenceFare, TestName = "WhenNoneOfItIs")]
+        public void TheReaderOnlySaysADeliveryMayPayMore(int purse)
+        {
+            TradeSystem.SetDrams(cook, purse);
+            Assert.That(Reader(), Does.Contain("has none").And.Contain("may pay more than the counter rate")
+                .And.Contain("lake perch").And.Not.Contain("full worth"),
+                "the reader cannot know the fare, so it must not name a price");
+        }
+
+        [Test]
+        public void AStockedKitchenKeepsItsOrdinaryReaderLine()
+        {
             Assert.IsTrue(cook.GetPart<InventoryPart>().AddObject(factory.CreateEntity("LakePerch")));
-            Assert.That(kitchen.DescribeState(context), Does.Contain("Has lake perch to cook").And.Not.Contain("full worth"));
+            Assert.That(Reader(), Does.Contain("Has lake perch to cook").And.Not.Contain("may pay more"));
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        // The booking row is the authority: quoted, escrowed and paid
+        // ════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        /// One lot of three perch, at three purses. The row quotes what the kitchen can keep
+        /// after the fare, escrows exactly that plus the fare, and pays exactly that.
+        /// </summary>
+        [TestCase(1000, 15, TestName = "AffordsTheWholeWorth")]
+        [TestCase(15 + ReferenceFare, 15, TestName = "AffordsTheWholeWorthToTheDram")]
+        [TestCase(9 + ReferenceFare, 9, TestName = "AffordsOnlyPartOfIt")]
+        public void TheRowQuotesWhatTheKitchenCanPayAndPaysIt(int purse, int expected)
+        {
+            TradeSystem.SetDrams(cook, purse);
+            Assert.AreEqual(ReferenceFare, Fare(), "fixture fare drifted; update ReferenceFare");
+            Assert.AreEqual(15, TradeSystem.GetItemValue(perch), "three lake perch are worth 15 drams");
+            Assert.AreEqual(5, CounterRate(), "the counter haggles the same three down to 5");
+
+            var quote = Row(cook, Book);
+            Assert.That(quote.Display, Does.Contain("3 lake perch").And.Contain($"{expected} drams"),
+                "the row names the quantity and the payment before anything is committed");
+
+            Assert.IsTrue(Act(cook, quote.Command), "booking the delivery");
+            Assert.AreEqual(expected, order.Price, "the booked price is the quoted one");
+            Assert.AreEqual(expected + ReferenceFare, order.Escrow, "payment and fare are set aside together");
+            Assert.AreEqual(purse - order.Escrow, TradeSystem.GetDrams(cook), "and come out of the kitchen's purse");
+
+            WalkUntil(MerchantPickupPhase.Delivered, 64);
+            Assert.AreSame(cook, perch.GetPart<PhysicsPart>().InInventory, "the fish reached the kitchen");
+            Assert.AreEqual(expected, order.Payout);
+            Assert.IsTrue(Act(cook, Row(cook, Pay).Command), "collecting the payment");
+            Assert.AreEqual(expected, TradeSystem.GetDrams(seller), "the seller is paid the quoted amount");
+            Assert.AreEqual(0, order.Payout);
+        }
+
+        /// <summary>
+        /// Below the counter rate plus the fare there is nothing to book: the offer never
+        /// drops under the ordinary price, so the kitchen simply cannot afford the lot.
+        /// </summary>
+        [Test]
+        public void AKitchenThatCannotCoverTheFareAndTheCounterRateOffersNoBooking()
+        {
+            TradeSystem.SetDrams(cook, 4 + ReferenceFare);
+            Assert.IsEmpty(Rows(cook, Book), "no bookable row");
+
+            var disabled = WorldInteractionSystem.GatherCellActions(cook, zone.GetEntityCell(cook), seller)
+                .Single(row => row.Name == "Book merchant pickup");
+            Assert.That(disabled.DisabledReason, Does.Contain("funds"), "the greyed row says the buyer needs money");
+            Assert.AreEqual(0, order.Escrow, "nothing is set aside");
+            Assert.AreEqual(0, order.Payout);
+            Assert.AreEqual(0, TradeSystem.GetDrams(seller), "and nothing is paid");
+            Assert.AreEqual(4 + ReferenceFare, TradeSystem.GetDrams(cook), "the kitchen's purse is untouched");
+        }
+
+        private const int ReferenceFare = 3;
+
+        private string Reader() =>
+            kitchen.DescribeState(new DescribeContext { Viewer = seller, Zone = zone, Cell = zone.GetEntityCell(cook) });
+
+        /// <summary>The porter's fare for this fixture's route, read off a fully funded quote.</summary>
+        private int Fare()
+        {
+            int purse = TradeSystem.GetDrams(cook);
+            TradeSystem.SetDrams(cook, 1000);
+            string hint = Row(cook, Book).Hint;
+            TradeSystem.SetDrams(cook, purse);
+            return int.Parse(System.Text.RegularExpressions.Regex.Match(hint, @"(\d+)-dram fare").Groups[1].Value);
         }
 
         private InventoryAction[] Rows(Entity target, string prefix) =>
