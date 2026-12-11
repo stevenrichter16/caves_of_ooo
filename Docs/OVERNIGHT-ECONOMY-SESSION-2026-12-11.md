@@ -601,7 +601,8 @@ settlement (its own innkeeper):
 | 3 | 9 | 3 | **9** |
 | 4 | 12 | 4 | **12** |
 
-Three times the ordinary rate, and the demand is one authored row, not code.
+Three times the ordinary rate, and the demand is one more authored row (the
+catalogue now holds two), not code.
 Mending the line drops the quote for four timber from 12 to 4 and the reader
 changes to say why. The round trip is a loss at every size — the camp pays 12
 for four timber and asks 35 for the same lot — so neither premium can be farmed
@@ -624,3 +625,94 @@ says so), and a demand for goods the player can only buy at 2.9× worth and sell
 back at 1× worth is a trap, not a livelihood. The same test killed an oak-haft
 demand at the Ledger: `shape_haft` makes a *field* haft worth 3, not the oak
 haft worth 8, so there is no production route. Recorded rather than shipped.
+
+### §15 — the economic receipts, consolidated
+
+Every figure below is one of four kinds, marked: **[M]** measured in a real
+transaction or a real action through the game's own systems; **[C]** a controlled
+experiment (a fixture state set deliberately, then measured); **[A]** analysis
+over authored data without running the game; **[P]** actual play through the
+input path — of which there is **none** tonight, and that is stated plainly.
+
+**The character.** Ordinary `Player` blueprint, Ego 16 → trade performance
+**0.35** [M], 40 hitpoints, starting purse **50 drams** [M], neutral standing
+with every faction. Seed **64** throughout.
+
+**Money.** Fishing route: 0 spent, 10 earned [M]. Artisan route: 35 spent on a
+hatchet, 14 earned on one box, purse 50 → 29 [M]. No money was granted to a
+player entity in any receipt; the starting purse is the blueprint's own.
+
+**Purchases.** One hatchet at 35 [M] (and the refused dagger pair at 58 [M]).
+Three knotflax cords are *gatherable*, so the woven trap's cash cost is 0 [M];
+bought instead, the three cords cost 26 [M].
+
+**Sales.** Two perch to a short kitchen, 10 [M]. One camp box to the mender, 14
+[M]. Four perch to Tine's short inn, 20 [C]. Four timber to the Drowned Ledger's
+short quartermaster, 12 [C]. The same lots at ordinary counters: 3, 4, 7, 4 [C].
+
+**Materials.** 3 knotflax cord → 1 woven trap [M]. 6 salvaged timber → 1 camp box
++ 2 left over [M]. The full fifteen-recipe worth table is §13 above [A].
+
+**Equipment.** One hatchet, kept [M]. One woven trap (capacity 2) or one bought
+wicker trap (capacity 4) [M].
+
+**Travel.** Fishing: Morrowfast → the allotment → a pond → back, 1339 turns in
+all [M]. Artisan: 79 turns to the first tree, 13 to carry the box to the counter
+[M]. Tine and the Drowned Ledger were reached by their own zone addresses in
+controlled fixtures, not walked [C].
+
+**Active time versus passive production.** Fishing: ~139 active turns, 1200 turns
+of the trap working unattended [M]. Artisan: 98 turns, all active [M]. The trap
+yield curve — ¼ day 0, ½ day 1, 1 day 2, 2 days 4 (wicker) — is [C].
+
+**In-game time.** 1.1 game days for the fishing receipt, 0.08 for the artisan
+[M]. One day is 1200 turns; a trap period is 600 [A].
+
+**Injuries.** The choir-iron offering cost 8 of 40 hitpoints [M]. No combat in
+either livelihood receipt; no healing, no protection flag, no injuries otherwise.
+
+**Relationships.** The blood offering paid +5 Choir regard [M]; mining the vein
+would cost −15 [A]. No standing changed in either livelihood receipt [M].
+
+**Infrastructure.** Nothing was mended in the receipts. Mending Tine's weir drops
+a four-perch lot from 20 to 7 [C]; mending the Ledger's line drops four timber
+from 12 to 4 [C]; both are the consequence, in the player's favour or not.
+
+**Purchases avoided.** The woven trap avoids a 35-dram purchase [M]. The
+provisioner fix restores nine staple lines that had been unbuyable — flask,
+tonic flask, waterskin, 2 dried meat, starapple, torch, carrot seed, 3 lamp oil,
+satchel [C].
+
+**Remaining stock.** After the fishing receipt: one woven trap, set, with 0 fish
+banked and a pond holding 5 of 7 [M]. After the artisan receipt: one hatchet, 2
+salvaged timber [M].
+
+### 10:00–10:40Z — the close: cold-eye pass, final sweep, build
+
+**Cold-eye review (CLAUDE.md Q1–Q4) over tonight's slices.**
+- *Q1 symmetry.* `TradeUI.MoneyLine` is deliberately asymmetric — one purse while
+  buying, two while selling — because the buying side's number is already the one
+  you spend against. Written into its doc comment so the next reader does not
+  "fix" it.
+- *Q2 cross-feature consistency.* Both demand rows carry identical fields and
+  both readers end on the same shape of sentence; the catalogue test now asserts
+  each row by place, table, site and blueprint rather than counting them.
+- *Q3 counter-check completeness.* One gap found and closed: Tine's demand had a
+  save/load counter-check and the Ledger's did not, although a demand is attached
+  by stock table at restock and nothing would have noticed if only the first
+  survived. `TheCampsDemandSurvivesASaveAndLoadToo` now pins it (17/17).
+- *Q4 doc-vs-impl drift.* One line in this document still said the demand
+  catalogue held one row. Corrected.
+
+**Final sweep.** 3522 tests over the economy and its neighbours: 3513 passed, 4
+failed, and all four reproduce on the base commit `bfd6cc705` — verified by
+syncing a detached worktree of the base into the clone and re-running those two
+classes (38 tests, same 4 failures). An unfiltered run of everything was
+attempted first and did not finish in 84 minutes; it was stopped to free the
+clone for the build.
+
+**Build.** Rebuilt at the final milestone: `Succeeded errors=0 warnings=4
+seconds=37.6`, 553 MB, smoke-launched to "DONE. Zone has 2717 entities" with
+zero errors in `Player.log`, then closed. The first attempt failed because the
+clone sync deletes the clone-only build entry point; recorded in the report
+rather than hidden.

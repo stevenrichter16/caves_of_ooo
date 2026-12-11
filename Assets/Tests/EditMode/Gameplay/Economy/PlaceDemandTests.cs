@@ -362,6 +362,23 @@ namespace CavesOfOoo.Tests
             Assert.Greater(TradeSystem.GetDrams(quartermaster), 0, "and it is still solvent");
         }
 
+        /// <summary>
+        /// Cold-eye Q3: the Tine demand has a save/load counter-check and the second one
+        /// must have its own, because a demand is attached by stock table at restock and
+        /// nothing would notice if only the first survived.
+        /// </summary>
+        [Test]
+        public void TheCampsDemandSurvivesASaveAndLoadToo()
+        {
+            var (_, _, quartermaster, _) = Ledger();
+            quartermaster.GetPart<PlaceDemandPart>().Lots = 2;
+            var demand = PartRoundTripHelper.RoundTripEntity(quartermaster).GetPart<PlaceDemandPart>();
+            Assert.IsNotNull(demand, "the demand has to survive the save graph");
+            Assert.AreEqual("SurveyLine", demand.SiteId);
+            Assert.AreEqual("SalvagedTimber", demand.Wants);
+            Assert.AreEqual(2, demand.Lots, "and so does what the traveller has carried in");
+        }
+
         [Test]
         public void MendingTheSurveyLineEndsTheTimberPremium()
         {
