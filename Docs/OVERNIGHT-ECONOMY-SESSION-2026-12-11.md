@@ -734,3 +734,34 @@ A trap on a different pond does not count, measured on a second independent pond
 in the same zone. The clause is reader-only — it scans standing traps when
 somebody examines one, never per tick — and no catch behaviour changed: the
 ecology was already right, only silent.
+
+### 11:05–11:35Z — §9's lasting benefit: the mended weir feeds the inn it supplies
+
+Tonight's Tine premium created a problem worth fixing in the same night. The inn
+pays travellers full worth for perch **because its weir is gapped**; mending the
+weir ends the premium. So, as shipped at 07:31Z, helping that settlement cost
+the player money and gave nothing back — exactly the shape §9 warned about from
+the other side ("avoid automatically refunding every financial sacrifice" — and
+equally, do not make helping a pure loss).
+
+The machinery already existed: `MerchantStockService.ProjectSupply` binds a
+merchant's future consignments to a repaired settlement site. Tine's inn now has
+a profile of its own — Tine only, no staple lines, no choices, so its ordinary
+shelf is still its loot table's business — and one addition:
+
+    weir out:          Mend the fishing weir to put the inn's own fish into future consignments.
+    just mended:       Weir mended: the inn's own perch joins the next consignment.
+    next consignment:  Weir supply included: a roast perch in each new consignment.
+    the inn's consignment now holds: roasted lake perch
+
+**The choice is now legible on both sides**, measured separately:
+
+| | weir gapped | weir mended |
+|---|---|---|
+| four perch carried in | pays **20** | pays 7 |
+| the inn's own shelf | no fish of its own | **a roast perch in every new lot** |
+
+A patched weir earns nothing lasting (only `StableRepair` or better counts), an
+inn anywhere else gets nothing from Tine's weir and takes no scheduled
+consignment at all, the lot already on the shelf is not retrofitted, and three
+further lots still carry exactly one perch each — not a growing pile.

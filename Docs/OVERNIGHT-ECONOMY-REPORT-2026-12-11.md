@@ -29,7 +29,8 @@ Fourteen commits, all pushed to `origin/main` and confirmed remotely
 | `5e5d4969b` | **The Drowned Ledger's quartermaster buys salvaged timber** while its survey line is out — the second specialized buyer, and the Sodden↔Spread supply relationship. | §8, §10 |
 | `ffda89466` | The trade screen's sell side names what the counter can pay. | §11 |
 | `c267de4b0` | This report, and the save/load counter-check the cold-eye pass found missing. | §19 |
-| (next) | The trap reader says when two traps share one water. | §12, §11 |
+| `0fecdce4f` | The trap reader says when two traps share one water. | §12, §11 |
+| (next) | Mending Tine's weir puts the inn's own roast perch in every new consignment. | §9 |
 
 ## 2. What the player can now do
 
@@ -51,6 +52,9 @@ Fourteen commits, all pushed to `origin/main` and confirmed remotely
   text in the game said before.
 - **See why a pond is thinning**: a trap's reader now says "Another trap works
   this same water" when two of them share one pond.
+- **Mend Tine's weir and keep something for it.** The premium ends, but the inn
+  then carries a roast perch of its own in every new consignment — so helping the
+  settlement is a trade, not a donation.
 
 ## 3. Where and how to try it
 
@@ -78,6 +82,7 @@ Seed 64 throughout.
 | four timber at an ordinary counter | 4 | 4 |
 | four timber at the Drowned Ledger, line out | 4 | **12** |
 | a shortage, once supplied | stayed supplied for ever | **reopens** as residents eat |
+| mending Tine's weir | ended the premium, gave nothing | ends the premium, **and the inn stocks roast perch for good** |
 | the general store's shelf | **empty** (whole consignment voided) | 9 lines stocked |
 | cheapest wood-cutting tool at Morrowfast | 58 (a pair, bought whole) | **35** |
 | what a recipe row told you about worth | nothing | which way it runs, and by how much |
@@ -229,8 +234,6 @@ re-placed before each build — the first attempt tonight failed on exactly that
    the chest retails at 115. One of those two numbers is wrong.
 4. `shape_head` burns a 30-dram tepuibone into a 5-dram part. Either the recipe
    or the part is mispriced.
-5. **Tine's other half:** mending the weir ends the premium but does not give the
-   inn its own fish. `MerchantStockService.ProjectSupply` is the machinery.
 6. A fourth choir-iron route (reclaimed dead iron) if the owner wants it — the
    six feasibility questions are answered in the Fen doc, and the archive brace
    is a protected barrier that must not be dismantled for it.

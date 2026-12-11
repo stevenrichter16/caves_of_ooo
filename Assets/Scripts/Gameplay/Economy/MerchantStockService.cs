@@ -60,6 +60,22 @@ namespace CavesOfOoo.Core
                 "Mine work restored: a sounding rod joins the next consignment.",
                 "Mine work supply included: an extra sounding rod in each new consignment.",
                 site: "Pump", condition: "Cinderhold.Sealed"));
+        /// <summary>
+        /// Tine's inn, and nowhere else's. The gapped weir is why the inn buys fish from
+        /// travellers at all (Resources/Content/Data/PlaceDemands.json); mending it ends
+        /// that premium, so without this, helping the settlement only cost the player
+        /// money. Mended, the inn has its own perch again and a roast one joins each new
+        /// consignment — a lasting benefit in kind, not a refund of the repair. No staple
+        /// lines and no choices: the inn's ordinary shelf is still its own loot table's
+        /// business, and only this one addition is scheduled.
+        /// </summary>
+        static readonly Profile TineInn = new Profile("InnkeeperStock",
+            Array.Empty<string>(), Array.Empty<int>(), Array.Empty<string>(), "Tine",
+            new ProjectSupply("RoastedLakePerch",
+                "Mend the fishing weir to put the inn's own fish into future consignments.",
+                "Weir mended: the inn's own perch joins the next consignment.",
+                "Weir supply included: a roast perch in each new consignment.", site: "Weir"));
+
         // The exchange keeps its ordinary catalogue. Only the caravan import
         // participates in the saved consignment schedule.
         static readonly RegionalSituationDefinition GantryExchange = RegionalSituations.Find("gantry-grain");
@@ -97,7 +113,8 @@ namespace CavesOfOoo.Core
 
             var profile = trader.StockTable == Farmer.Id ? Farmer : trader.StockTable == Armorer.Id ? Armorer
                 : trader.StockTable == Scribe.Id ? Scribe : trader.StockTable == Provisioner.Id ? Provisioner
-                : trader.StockTable == Weaponsmith.Id ? (PlaceSiteCatalog.PlaceAt(merchant.SpatialZone?.ZoneID) == "Cinderhold" ? CinderholdSmith : Weaponsmith) : null;
+                : trader.StockTable == Weaponsmith.Id ? (PlaceSiteCatalog.PlaceAt(merchant.SpatialZone?.ZoneID) == "Cinderhold" ? CinderholdSmith : Weaponsmith)
+                : trader.StockTable == TineInn.Id ? TineInn : null;
             return profile != null && (profile.Place == null || PlaceSiteCatalog.PlaceAt(merchant.SpatialZone?.ZoneID) == profile.Place)
                 ? profile : null;
         }
@@ -111,7 +128,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static IEnumerable<(string Profile, string Blueprint, int Floor)> AuthoredStapleLines()
         {
-            foreach (var profile in new[] { Farmer, Armorer, Scribe, Provisioner, Weaponsmith, CinderholdSmith, GantryCaravan })
+            foreach (var profile in new[] { Farmer, Armorer, Scribe, Provisioner, Weaponsmith, CinderholdSmith, GantryCaravan, TineInn })
                 for (int n = 0; n < profile.Staples.Length; n++)
                     yield return (profile.Id, profile.Staples[n], profile.Floors[n]);
         }
