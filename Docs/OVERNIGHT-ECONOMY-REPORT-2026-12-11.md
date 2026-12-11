@@ -241,14 +241,18 @@ re-placed before each build — the first attempt tonight failed on exactly that
 
 1. **A real GUI play session** of the fishing and artisan routes, with
    screenshots. Everything else is measured; this is the one claim I cannot make.
+2. **A full pack still takes one fish.** Measured tonight: with no room at all, a
+   collect takes one perch and leaves the rest in the trap. Nothing is lost and
+   the action never dead-ends, which looks deliberate — but it overfills the pack
+   by one item and no text says so. Your call which way to settle it.
 3. **Storage-fixture worth.** A camp box is worth 40 and a base chest 0, while
    the chest retails at 115. One of those two numbers is wrong.
 4. `shape_head` burns a 30-dram tepuibone into a 5-dram part. Either the recipe
    or the part is mispriced.
-6. A fourth choir-iron route (reclaimed dead iron) if the owner wants it — the
+5. A fourth choir-iron route (reclaimed dead iron) if the owner wants it — the
    six feasibility questions are answered in the Fen doc, and the archive brace
    is a protected barrier that must not be dismantled for it.
-7. Three unstackable staples elsewhere are authored at one; a future floor above
+6. Three unstackable staples elsewhere are authored at one; a future floor above
    one on any of them would void that consignment the same way.
 
 ## 12. A candid assessment

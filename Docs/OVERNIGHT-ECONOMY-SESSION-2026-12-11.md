@@ -765,3 +765,25 @@ A patched weir earns nothing lasting (only `StableRepair` or better counts), an
 inn anywhere else gets nothing from Tine's weir and takes no scheduled
 consignment at all, the lot already on the shelf is not retrofitted, and three
 further lots still carry exactly one perch each — not a growing pile.
+
+### 11:35–11:55Z — §12's full and obstructed storage, and what it turned up
+
+The collect rows promise two things in words that nothing had measured: "Moves as
+many fish as you can carry to your pack" and "The fish stay in the trap if the
+box is full."
+
+| the pack | carried | left in the trap | on the ground | pond |
+|---|---:|---:|---:|---:|
+| room for two, four fish waiting | 2 | 2 | 0 | unchanged by the transfer |
+| room for none, two fish waiting | **1** | 1 | 0 | unchanged |
+
+Custody holds in both cases: every fish is in the trap, the pack or nowhere else,
+and the pond is never charged twice for a transfer. Taking the rest once there is
+room brings all four out.
+
+**The finding, recorded rather than changed:** a pack with *no* room still takes
+one fish. That means the action never dead-ends on a full pack — which looks
+deliberate — but it overfills the pack by one item and no text anywhere says so.
+Changing it is the owner's call: made strict, a loaded player could not empty a
+trap at all; left as it is, the carry limit has a one-item exception nobody has
+written down.

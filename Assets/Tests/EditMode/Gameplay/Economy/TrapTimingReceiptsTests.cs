@@ -223,5 +223,69 @@ namespace CavesOfOoo.Tests
 
         private DescribeContext Reader(Entity trap)
             => new DescribeContext { Viewer = Actor, Zone = wild, Cell = wild.GetEntityCell(trap) };
+
+        /// <summary>
+        /// §12's full and obstructed storage, which the rows promise in words ("Moves as
+        /// many fish as you can carry"; "The fish stay in the trap if the box is full") and
+        /// nothing had measured. Custody is the thing at risk: a fish that cannot fit must
+        /// stay in the trap, never disappear between the two.
+        /// </summary>
+        [Test]
+        public void Receipts_AFullPackLeavesTheRestOfTheCatchInTheTrap()
+        {
+            var trap = Set("CampFishTrap", PondX0 - 2, PondY0, "east");
+            Clock.AdvanceClock(4 * FishTrapPart.CatchTicks);
+            Assert.AreEqual(4, Held(trap), "four periods, four fish");
+
+            var one = Factory.CreateEntity(FishTrapPart.FishBlueprint);
+            int fish = one.GetPart<PhysicsPart>()?.Weight ?? 0;
+            Assert.Greater(fish, 0, "a perch has to weigh something for this to be a real test");
+
+            Pack.MaxWeight = Pack.GetCarriedWeight() + fish * 2 + fish / 2;   // room for two
+            int before = Pack.Objects.Sum(i2 => BarterDeal.Units(i2));
+            Assert.IsTrue(Act(trap, FishTrapPart.Command), "taking the fish must still work with a tight pack");
+            int carried = Pack.Objects.Where(i2 => i2.BlueprintName == FishTrapPart.FishBlueprint)
+                .Sum(i2 => BarterDeal.Units(i2));
+            int left = Held(trap);
+            TestContext.WriteLine($"a pack with room for two: carried {carried}, trap kept {left}, pond still has {Stock().AvailableAt(Now)}");
+            Assert.AreEqual(4, carried + left, "no fish may vanish between the trap and the pack");
+            Assert.Greater(carried, 0, "and what fits is carried");
+            Assert.Greater(left, 0, "while the rest waits in the trap");
+            int stock = Stock().AvailableAt(Now);
+            Assert.AreEqual(before + carried, Pack.Objects.Sum(i2 => BarterDeal.Units(i2)), "and the pack holds exactly what it took");
+
+            Pack.MaxWeight = 400;
+            Assert.IsTrue(Act(trap, FishTrapPart.Command), "and the rest comes out once there is room");
+            Assert.AreEqual(stock, Stock().AvailableAt(Now), "the pond is not charged again for a transfer");
+            Assert.AreEqual(0, Held(trap));
+            Assert.AreEqual(4, Pack.Objects.Where(i2 => i2.BlueprintName == FishTrapPart.FishBlueprint)
+                .Sum(i2 => BarterDeal.Units(i2)), "all four, in the end");
+        }
+
+        /// <summary>
+        /// The obstructed case, measured rather than assumed — and it is not what the row's
+        /// words imply. A pack with no room at all still takes **one** fish and leaves the
+        /// rest in the trap; nothing is dropped and nothing is lost. So the action never
+        /// dead-ends on a full pack, which looks deliberate, but it does overfill the pack
+        /// by one and no text says so. Recorded for the owner rather than changed.
+        /// </summary>
+        [Test]
+        public void AnOverloadedPackStillTakesOneFishAndLosesNone()
+        {
+            var trap = Set("CampFishTrap", PondX0 - 2, PondY0, "east");
+            Clock.AdvanceClock(2 * FishTrapPart.CatchTicks);
+            Assert.AreEqual(2, Held(trap));
+            Pack.MaxWeight = 1;
+            int fishInPack = Pack.Objects.Count(i2 => i2.BlueprintName == FishTrapPart.FishBlueprint);
+            bool acted = Act(trap, FishTrapPart.Command);
+            int onGround = wild.GetReadOnlyEntities().Count(e => e.BlueprintName == FishTrapPart.FishBlueprint);
+            int inTrap = Held(trap);
+            int nowInPack = Pack.Objects.Count(i2 => i2.BlueprintName == FishTrapPart.FishBlueprint);
+            TestContext.WriteLine($"overloaded pack: acted={acted} trap={inTrap} pack={nowInPack} ground={onGround}"
+                );
+            Assert.AreEqual(2, inTrap + onGround + (nowInPack - fishInPack),
+                "every fish must be somewhere: the trap, the ground or the pack");
+            Pack.MaxWeight = 400;
+        }
     }
 }
