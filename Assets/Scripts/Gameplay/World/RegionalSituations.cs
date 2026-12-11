@@ -39,6 +39,18 @@ namespace CavesOfOoo.Core
     /// cue and action queries never generate another chunk or repair its owners.</summary>
     public static class RegionalSituations
     {
+        /// <summary>
+        /// What the seam itself tells a player who is standing there with a pick. It named
+        /// buying and it named the Choir's law, but never the Choir's own gift — the one
+        /// legal route that spares the grove — which left the grove-sparing route
+        /// undiscoverable at the exact moment the choice is made. It promises nothing,
+        /// because an offering gives whatever the shelf holds.
+        /// </summary>
+        public const string VeinAdvice = " A nearby request can also be supplied with iron"
+            + " brought or bought elsewhere. Digging here incurs the Choir's law. The grove's"
+            + " own speakers sell nothing, but one will give what its shelf holds to anyone"
+            + " who offers blood, whatever it thinks of them.";
+
         private const int IronSupplyRewardDrams = 24;
 
         private static readonly RegionalSituationDefinition[] definitions =
@@ -209,7 +221,7 @@ namespace CavesOfOoo.Core
             {
                 var harvest=owner.GetPart<HarvestablePart>();
                 if(!physics.Solid||!owner.HasTag("MineralVein")||harvest?.YieldBlueprint!="ChoirIron"||harvest.YieldMin<1||harvest.YieldChance!=100)return;
-                owner.GetPart<ExaminablePart>().Text+=" A nearby request can also be supplied with iron brought or bought elsewhere. Digging here incurs the Choir's law.";
+                owner.GetPart<ExaminablePart>().Text+=VeinAdvice;
             }
             else
             {

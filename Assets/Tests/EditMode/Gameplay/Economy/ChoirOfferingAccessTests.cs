@@ -256,5 +256,68 @@ namespace CavesOfOoo.Tests
             PlayerReputation.Reset();
         }
 
+
+        /// <summary>
+        /// §9's discovery defect: the decision happens at the seam, with a pick in hand,
+        /// and the vein's own reader named buying and named the Choir's law but never
+        /// named the Choir's gift — the one legal route that spares the grove. It does
+        /// now, and it still promises nothing, because the gift is whatever the shelf
+        /// holds.
+        /// </summary>
+        [Test]
+        public void Receipts_TheVeinNamesAllThreeRoutesAndPromisesNothing()
+        {
+            var vein = factory.CreateEntity("ChoirIronVein");
+            Assert.IsNotNull(vein, "the vein blueprint must exist");
+            string staged = RegionalSituations.VeinAdvice;
+            TestContext.WriteLine($"the vein's own text: {vein.GetPart<ExaminablePart>()?.Text}");
+            TestContext.WriteLine("");
+            TestContext.WriteLine($"what the iron situation adds:{staged}");
+
+            Assert.That(staged, Does.Contain("brought or bought elsewhere"), "buying is still named");
+            Assert.That(staged, Does.Contain("Choir's law"), "and so is the cost of digging");
+            Assert.That(staged.ToLowerInvariant(), Does.Contain("blood"),
+                "and now the gift that spares the grove, which nothing told the player about");
+            foreach (string promise in new[] { "will give you the ore", "guarantees", "always" })
+                Assert.That(staged, Does.Not.Contain(promise),
+                    "the gift is whatever the shelf holds, so the reader must not promise ore");
+        }
+
+        /// <summary>
+        /// The three routes side by side, measured rather than described: what each one
+        /// costs, whether it can be aimed, and what it does to the grove and to standing.
+        /// </summary>
+        [Test]
+        public void Receipts_TheThreeRoutesToChoirIron()
+        {
+            var walker = factory.CreateEntity("Player");
+            int health = walker.GetStat("Hitpoints")?.Value ?? 0;
+            var tendril = Tendril();
+            var arcanist = factory.CreateEntity("Player");   // a stand-in purse for the quote only
+            TradeSystem.SetDrams(arcanist, 130);
+            var ore = factory.CreateEntity("ChoirIron");
+            double performance = TradeSystem.GetTradePerformance(walker);
+            int buy = TradeSystem.GetBuyPrice(ore, performance, null, 1);
+
+            TestContext.WriteLine($"a walker of {health} health, trade performance {performance:0.00},"
+                + $" and one ore worth {TradeSystem.GetItemValue(ore)}; both iron jobs pay 24 drams and fire clay.");
+            TestContext.WriteLine("");
+            TestContext.WriteLine($"{"route",-14} {"what it costs",-26} {"can you aim it?",-16} {"grove",-10} standing");
+            TestContext.WriteLine($"{"buy",-14} {buy + " drams, at a 30% shelf",-26} {"no",-16} {"untouched",-10} unchanged");
+            TestContext.WriteLine($"{"mine",-14} {"one action",-26} {"yes",-16} {"cut",-10} {GroveLaw.DigRepLoss}");
+            TestContext.WriteLine($"{"offer blood",-14} {ChoirOffering.Cost(walker) + " health, 45% shelf",-26} {"no",-16} {"untouched",-10} +{ChoirOffering.Regard}");
+
+            int before = PlayerReputation.Get(ChoirOffering.Faction);
+            Assert.IsTrue(ChoirOffering.CanOffer(tendril), "a Choir speaker holding something can give it");
+            Assert.IsNull(ChoirOffering.Offer(tendril, walker), "the offering has to go through");
+            int after = walker.GetStat("Hitpoints")?.Value ?? 0;
+            TestContext.WriteLine("");
+            TestContext.WriteLine($"offering measured: health {health} -> {after},"
+                + $" Choir regard {before} -> {PlayerReputation.Get(ChoirOffering.Faction)},"
+                + $" and the shelf it emptied held {walker.GetPart<InventoryPart>().Objects.Count} thing(s).");
+            Assert.Less(after, health, "blood is the price");
+            Assert.Greater(PlayerReputation.Get(ChoirOffering.Faction), before, "and it is remembered");
+            Assert.Greater(buy, 24, "buying still pays more than the job it finishes");
+        }
     }
 }

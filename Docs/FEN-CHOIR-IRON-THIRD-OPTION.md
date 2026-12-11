@@ -1,6 +1,10 @@
 # A fourth way to choir-iron at the Fen — design sketch
 
-**Status: design only.** Nothing here is implemented. Written alongside the
+**Status: the discovery fix is implemented (2026-12-11); the reclamation route is
+still design only.** The vein now names the Choir's gift as well as buying and
+the law — §4's "cheaper fix", which the sketch itself said deserved doing
+whether or not reclamation is ever built. Everything in §2, §3 and §6 remains a
+sketch. Written alongside the
 Second Bowl kitchen-order experiment (`Docs/ECONOMY-SYSTEM.md`, and the
 December 6 early-game economy audit), which is in the tree and tested.
 
@@ -282,3 +286,81 @@ The 24-dram reward comes from `RegionalSituations.cs:46-49`. The earlier
 the *selling trader's own* faction, which has nothing to do with the Choir, and
 quoting them here implied a Choir price effect that does not exist. The reachability of any actual archive — open question 1 — is still
 unmeasured, and is the reason this remains a sketch.
+
+
+---
+
+## 7. What was built on 2026-12-11, and the six questions answered
+
+### Built: the seam names all three routes
+
+`RegionalSituations.VeinAdvice` is what the iron situation appends to the vein's
+own text. It named buying and it named the Choir's law, and said nothing about
+the Choir's gift — so the one legal, grove-sparing route in the game was
+invisible at the exact moment a player stands at the seam deciding. It now ends:
+
+> The grove's own speakers sell nothing, but one will give what its shelf holds
+> to anyone who offers blood, whatever it thinks of them.
+
+Three clauses, each of them true of the code: the Choir sells nothing (EC3),
+the gift is *whatever the shelf holds* rather than the ore, and standing is not a
+gate (`ChoirOffering.CanOffer` consults only faction and shelf). It promises no
+ore, and a test refuses the words that would.
+
+Measured at the same seed, trade performance 0.35, a walker of 40 health:
+
+| route | what it costs | can you aim it? | grove | standing |
+|---|---|---|---|---|
+| buy | 52 drams, at a 30% shelf | no | untouched | unchanged |
+| mine | one action | **yes** | cut | −15 |
+| offer blood | 8 health, 45% shelf | no | untouched | +5 |
+
+The offering was then actually performed: health 40 → 32, Choir regard 0 → 5,
+and the shelf it emptied held exactly what was on it. Buying still costs 52 to
+finish a job that pays 24.
+
+### The six questions §9 asked, before any reclamation route is built
+
+1. **Does the archive brace already have an owner and a meaning?** Yes.
+   `LibraryChoirIronWall` is `Indestructible`, carries `SealedLibraryBarrier`,
+   and its examine text ("no filament grows in the seams") is the whole
+   justification for calling it dead metal. It is a *barrier*, and the brief is
+   explicit: do not dismantle a protected barrier to make a proposal work. So
+   reclamation cannot take the barrier's own ribs. It would need its own
+   staged, non-barrier brace in that site — which is content, not a tweak.
+2. **Would it flatten the existing choice?** Only if it also paid regard. One
+   certain ore and nothing else keeps the blood offering the only route that
+   buys standing, and keeps mining the only free one.
+3. **What does it cost that the others do not?** Time, and only time: a detour
+   plus a return errand. That is the gap in the current set, where the one
+   reliable route costs the grove.
+4. **Is it discoverable without documentation?** Not yet. The vein now names
+   three routes; a fourth would need the keeper's own line, gated on the iron
+   situation being active, and that line does not exist.
+5. **What stops it repeating into a supply?** A brace is a place with a finite
+   number of ribs, and both iron jobs want one ore each. It must not restock.
+6. **Does anything in the world already do this job?** Partly — the two iron
+   jobs are themselves the demand, and `RegionalSituations` already stages
+   cargo, rewards and readers for errands of exactly this shape. A reclamation
+   route should be another situation, not a new system.
+
+**Recommendation.** Build it only if the owner wants a fourth route; the
+discovery defect that made mining win by default is now fixed, which was the
+cheap half of the problem. If it is built, it belongs in `RegionalSituations`
+with its own staged brace, one certain ore, no regard, and a keeper's line.
+
+### A lasting benefit for helping a community — what already exists
+
+§9 also asked for one tangible lasting benefit. The machinery is already there
+and is worth naming so it is not reinvented: `MerchantStockService.ProjectSupply`
+binds a merchant's future consignments to a repaired settlement site, so mending
+the oven adds baking to the farmer's shelf for good, supplying the copy-room
+lamps adds drying books to the scribe's, and restoring Cinderhold's mine work
+adds sounding rods to the smith's. `ProjectBenefit` prints the unmet/ready/
+included line on the trade screen.
+
+Tine's weir had no such consequence at all before tonight, which is why its inn
+now pays for fish while the weir is gapped and stops when it is mended
+(`PlaceDemands.json`). The premium ending *is* the consequence; the matching
+"and now the inn has its own fish" half is designed and not built — see the
+session doc.
