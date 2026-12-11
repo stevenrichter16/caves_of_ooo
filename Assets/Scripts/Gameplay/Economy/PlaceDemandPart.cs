@@ -62,7 +62,30 @@ namespace CavesOfOoo.Core
 
         /// <summary>The offer a counter in this zone makes, or the ordinary price.</summary>
         public static int OfferFrom(Entity buyer, Entity cargo, int units, int ordinary)
-            => buyer?.GetPart<PlaceDemandPart>() is { } demand && demand.ParentEntity == buyer
-                ? demand.Offer(cargo, units, ordinary) : ordinary;
+            => Of(buyer) is { } demand ? demand.Offer(cargo, units, ordinary) : ordinary;
+
+        /// <summary>This counter's own standing need, or null. A part re-parented by hand
+        /// belongs to nobody and offers nothing.</summary>
+        public static PlaceDemandPart Of(Entity buyer)
+            => buyer?.GetPart<PlaceDemandPart>() is { } demand && demand.ParentEntity == buyer ? demand : null;
+
+        /// <summary>
+        /// Whether this counter would pay its premium for <paramref name="cargo"/> right
+        /// now: it is the goods the authored demand names and the installation behind it is
+        /// still out of order.
+        /// </summary>
+        public bool Wanted(Entity cargo) => cargo != null && cargo.BlueprintName == Wants && IsShort();
+
+        /// <summary>
+        /// One lot taken under the premium, counted when a sale completes. Without this the
+        /// tally was dead: the reader's "Has taken N lots from travellers" could never
+        /// appear, because nothing in the game ever wrote <see cref="Lots"/>.
+        /// </summary>
+        public static bool Credit(Entity buyer, Entity cargo)
+        {
+            if (Of(buyer) is not { } demand || !demand.Wanted(cargo)) return false;
+            demand.Lots++;
+            return true;
+        }
     }
 }

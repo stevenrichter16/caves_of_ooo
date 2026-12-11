@@ -34,6 +34,8 @@ Nineteen commits, all pushed to `origin/main` and confirmed remotely
 | `f60d3cfed` | **Mending Tine's weir puts the inn's own roast perch in every new consignment** — so helping the settlement is a trade, not a donation. | §9 |
 | `2e5f071a9` | The adversarial sweep the demand system was owed: 20 probes across six bug classes. | §16 |
 | `4869d538d` | Full and obstructed storage measured, and the one-fish exception it turned up. | §12 |
+| `499f5f51f` | The report's closing numbers. | §19 |
+| (next) | **Three defects from tonight's own work:** the demand's lot tally had no writer, a sale's record did not say a shortage moved the price, and the woven trap had no inventory icon. | §16 |
 
 ## 2. What the player can now do
 
@@ -53,6 +55,9 @@ Nineteen commits, all pushed to `origin/main` and confirmed remotely
   already in the pack.
 - **Learn at the seam that the grove's keepers give iron for blood**, which no
   text in the game said before.
+- **See a counter remember what it owes them**: "Has taken 3 lots from
+  travellers" — a sentence that could not appear before tonight's last fix,
+  because nothing ever wrote the tally.
 - **See why a pond is thinning**: a trap's reader now says "Another trap works
   this same water" when two of them share one pond.
 - **Mend Tine's weir and keep something for it.** The premium ends, but the inn
@@ -259,7 +264,10 @@ re-placed before each build — the first attempt tonight failed on exactly that
 5. A fourth choir-iron route (reclaimed dead iron) if the owner wants it — the
    six feasibility questions are answered in the Fen doc, and the archive brace
    is a protected barrier that must not be dismantled for it.
-6. Three unstackable staples elsewhere are authored at one; a future floor above
+6. The woven trap borrows the wicker trap's inventory icon; it should have one of
+   its own when art resumes. Eight other blueprints have no icon at all, all
+   pre-existing.
+7. Three unstackable staples elsewhere are authored at one; a future floor above
    one on any of them would void that consignment the same way.
 
 ## 12. A candid assessment

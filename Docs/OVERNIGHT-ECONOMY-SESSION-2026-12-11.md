@@ -787,3 +787,40 @@ deliberate — but it overfills the pack by one item and no text anywhere says s
 Changing it is the owner's call: made strict, a loaded player could not empty a
 trap at all; left as it is, the carry limit has a one-item exception nobody has
 written down.
+
+### 11:55–12:20Z — the tally nothing wrote, the record that said nothing, and a missing icon
+
+Three defects from tonight's own work, found by asking the questions CLAUDE.md's
+cold eye asks rather than by a test failing.
+
+**1. `PlaceDemandPart.Lots` had no writer.** The reader's sentence "Has taken 3
+lots from travellers." could never appear in the game: the field was declared,
+read, saved and loaded, and no production code ever incremented it. A completed
+sale of the wanted goods under the premium now counts one lot, and nothing else
+does — not cord sold at the same counter, not perch sold after the weir is
+mended. What the counter already owes a traveller is not forgotten when the weir
+is mended, which is the point of the sentence:
+
+    after three lots: The weir is gapped, so the inn has no fish of its own. Buys
+      lake perch at what it is worth here, by the lot, while that lasts. Has taken
+      3 lots from travellers.
+    after mending: The mended weir keeps the inn in fish, so perch fetch only the
+      counter rate here now. Has taken 3 lots from travellers.
+
+**2. A sale's record did not say a shortage had moved the price.** CLAUDE.md's
+observability rule is that every gate emits a record; a premium that silently
+triples a price is exactly the thing a future "why did this counter pay 20 and
+not 7?" needs. The existing `trade/Sold` record now carries it:
+
+    {"itemName":"lake perch (x2)","itemId":"2697","price":10,"dramsAfter":60,"perf":0.35,"shortage":true}
+
+and `"shortage":false` once the weir is mended. No new record and no new channel,
+so nothing floods: it rides the committed-sale path only, not the quote path the
+trade screen walks every frame.
+
+**3. The woven trap had no inventory icon.** `EveryPortableBlueprintAndStorageOwnerHasAnIcon`
+listed nine blueprints without one; eight of those fail identically on the base
+commit (A/B'd), and the ninth was mine. It now maps to the wicker trap's frame —
+deliberate reuse of approved art, the same way its world body reuses the trap's,
+not a new sprite. Recorded as owed: a trap woven of cord should eventually have
+an icon of its own.

@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
+using CavesOfOoo.Diagnostics;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -417,6 +418,78 @@ namespace CavesOfOoo.Tests
                 TestContext.WriteLine($"{units} timber: the camp pays {sells}, and asks {buys} for the same lot");
                 Assert.Less(sells, buys, "a round trip at the short counter must always lose");
             }
+        }
+
+        // ── the tally, which nothing used to write ──────────────────────────
+
+        /// <summary>
+        /// Found by asking what writes the field: the reader's "Has taken N lots from
+        /// travellers" could never appear, because no production code ever incremented
+        /// Lots. A completed sale under the premium now counts, and nothing else does.
+        /// </summary>
+        [Test]
+        public void Receipts_TheCounterCountsTheLotsItTookFromTravellers()
+        {
+            var (zone, player, innkeeper) = Tine();
+            var demand = innkeeper.GetPart<PlaceDemandPart>();
+            var reader = new DescribeContext { Viewer = player, Zone = zone, Cell = zone.GetEntityCell(innkeeper) };
+            Assert.AreEqual(0, demand.Lots, "a counter nobody has supplied owes nothing");
+            Assert.That(demand.DescribeState(reader), Does.Not.Contain("Has taken"),
+                "and says nothing about lots taken");
+
+            for (int sale = 1; sale <= 3; sale++)
+            {
+                var perch = Perch(player, 2);
+                Assert.IsTrue(TradeSystem.SellToTrader(player, innkeeper, perch, out string refusal), refusal);
+                Assert.AreEqual(sale, demand.Lots, "each completed lot is counted once");
+            }
+            TestContext.WriteLine($"after three lots: {demand.DescribeState(reader)}");
+            Assert.That(demand.DescribeState(reader), Does.Contain("Has taken 3 lots from travellers."));
+
+            // Goods it does not want are not lots, and neither is anything sold after the mend.
+            var cord = factory.CreateEntity("KnotflaxCord");
+            cord.GetPart<StackerPart>().StackCount = 3;
+            Assert.IsTrue(player.GetPart<InventoryPart>().AddObject(cord));
+            TradeSystem.SellToTrader(player, innkeeper, cord, out _);
+            Assert.AreEqual(3, demand.Lots, "cord is not what the inn is short of");
+
+            var site = Weir(zone);
+            site.Stage = RepairStage.StableRepair;
+            site.ResolvedByMethod = RepairMethodId.ManualRepair;
+            var after = Perch(player, 2);
+            Assert.IsTrue(TradeSystem.SellToTrader(player, innkeeper, after, out string why), why);
+            Assert.AreEqual(3, demand.Lots, "a mended weir buys fish at the counter rate, not as a lot owed");
+            TestContext.WriteLine($"after mending: {demand.DescribeState(reader)}");
+            Assert.That(demand.DescribeState(reader), Does.Contain("Has taken 3 lots from travellers."),
+                "and what the counter already owes the traveller is not forgotten");
+        }
+
+        /// <summary>
+        /// CLAUDE.md's observability rule: the record of a sale must say whether a
+        /// settlement shortage moved the price, or "why did this counter pay 20 and not 7?"
+        /// cannot be answered from the diag stream.
+        /// </summary>
+        [Test]
+        public void ASaleUnderThePremiumIsMarkedInTheTradeRecord()
+        {
+            var (zone, player, innkeeper) = Tine();
+            Diag.ResetAll();
+            var perch = Perch(player, 2);
+            Assert.IsTrue(TradeSystem.SellToTrader(player, innkeeper, perch, out string refusal), refusal);
+            var sold = DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "Sold", Limit = 8 });
+            Assert.IsNotEmpty(sold.Records, "a completed sale is recorded");
+            string payload = sold.Records[sold.Records.Count - 1].PayloadJson ?? "";
+            TestContext.WriteLine($"the record: {payload}");
+            StringAssert.Contains("\"shortage\":true", payload.Replace(" ", ""));
+
+            Weir(zone).Stage = RepairStage.StableRepair;
+            Diag.ResetAll();
+            var ordinary = Perch(player, 2);
+            Assert.IsTrue(TradeSystem.SellToTrader(player, innkeeper, ordinary, out string why), why);
+            var plain = DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "Sold", Limit = 8 });
+            Assert.IsNotEmpty(plain.Records);
+            StringAssert.Contains("\"shortage\":false",
+                (plain.Records[plain.Records.Count - 1].PayloadJson ?? "").Replace(" ", ""));
         }
     }
 }

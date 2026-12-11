@@ -292,10 +292,15 @@ namespace CavesOfOoo.Core
                 return RefuseSale(seller, trader, item, result.ErrorMessage, out failureReason);
 
             int price = command.Price; double perf = command.Performance;
+            // A settlement short of its own supply pays the lot's worth instead of the
+            // haggled price, so the sale is counted on its tally and named in the record:
+            // otherwise "why did this counter pay 20 and not 7?" is unanswerable from the
+            // diag stream, and the counter's tally would never be written at all.
+            bool shortage = PlaceDemandPart.Credit(trader, item);
             MessageLog.Add($"You sell {itemName} for {price} drams.");
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record(category: "trade", kind: "Sold", actor: seller, target: trader,
-                    payload: new { itemName, itemId = item.ID, price, dramsAfter = GetDrams(seller), perf });
+                    payload: new { itemName, itemId = item.ID, price, dramsAfter = GetDrams(seller), perf, shortage });
             return true;
         }
 
