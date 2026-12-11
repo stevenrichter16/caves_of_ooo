@@ -581,3 +581,46 @@ The fishing route's elapsed time is mostly the trap working while the player is
 elsewhere, which is the point of it; the artisan route is all active turns. So
 they are not competing for the same minute, and a player doing both is strictly
 better off — which is what §3 asked for.
+
+### 08:55–09:20Z — §8's second specialized buyer: the Drowned Ledger's quartermaster
+
+Tine's inn buys fish because its weir is gapped. The second buyer runs the
+relationship the other way: **the Sodden has no sound timber, and the Spread has
+66 trees in a single zone.** The Drowned Ledger is a survey camp whose line is
+out, and whose own repair text says why — "You drive oak down past the soft peat
+into the firm." Its stakes keep bending. So its quartermaster buys salvaged
+timber at the lot's full worth while the line is out.
+
+Measured at seed 64, performance 0.35, against an ordinary counter in the same
+settlement (its own innkeeper):
+
+| lot | worth | the inn pays | the quartermaster pays |
+|---:|---:|---:|---:|
+| 1 | 3 | 1 | **3** |
+| 2 | 6 | 2 | **6** |
+| 3 | 9 | 3 | **9** |
+| 4 | 12 | 4 | **12** |
+
+Three times the ordinary rate, and the demand is one authored row, not code.
+Mending the line drops the quote for four timber from 12 to 4 and the reader
+changes to say why. The round trip is a loss at every size — the camp pays 12
+for four timber and asks 35 for the same lot — so neither premium can be farmed
+by buying the goods back, which is structural rather than patched: a demand pays
+at most the lot's *worth*, and buying costs worth divided by performance.
+
+**Which traders could host a demand at all.** Probed, not guessed: the five
+places that own a repairable site are Tine (Weir), the Drowned Ledger
+(SurveyLine), Cinderhold (Pump), Gantry (GuestPole) and Wellmeet (Scales), and
+every one of them staffs a full counter list (elder 120, merchant 500,
+quartermaster 150, innkeeper 250, villagers 100, plus a weaponsmith 300 at
+Cinderhold).
+
+**The second relationship I identified and did not implement, with the reason.**
+Cinderhold's flooded lower level stops its mine, and its smith's consignments
+already gain a sounding rod when the pump runs, so an iron demand there looked
+obvious. It fails the supply test: nothing a player can gather or craft produces
+`IronSpikeComponent`, the smith *sells* the repair iron (the elder's own pitch
+says so), and a demand for goods the player can only buy at 2.9× worth and sell
+back at 1× worth is a trap, not a livelihood. The same test killed an oak-haft
+demand at the Ledger: `shape_haft` makes a *field* haft worth 3, not the oak
+haft worth 8, so there is no production route. Recorded rather than shipped.

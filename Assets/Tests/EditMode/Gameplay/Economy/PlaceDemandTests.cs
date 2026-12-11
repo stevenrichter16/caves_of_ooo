@@ -17,6 +17,7 @@ namespace CavesOfOoo.Tests
     public sealed class PlaceDemandTests
     {
         private const int TineX = 13, TineY = 7;
+        private const int LedgerX = 17, LedgerY = 5;
         private EntityFactory factory, previousTrader, previousRestock;
         private System.Random previousRng;
         private TurnManager previousClock;
@@ -97,13 +98,21 @@ namespace CavesOfOoo.Tests
         public void TheShippedCatalogueIsExactlyTheAuthoredDemands()
         {
             PlaceDemands.ResetForTests();
-            Assert.AreEqual(1, PlaceDemands.Count, "each demand is deliberate; a new one needs its own slice");
-            var demand = PlaceDemands.For(WorldMap.ToZoneID(TineX, TineY, 0), "InnkeeperStock");
-            Assert.IsNotNull(demand);
-            Assert.AreEqual("Weir", demand.SiteId);
-            Assert.AreEqual("LakePerch", demand.Wants);
-            Assert.IsTrue(factory.Blueprints.ContainsKey(demand.Wants), "a demand for goods that do not exist is a typo");
-            Assert.IsNotNull(PlaceSiteCatalog.Get(demand.Place, demand.SiteId), "and so is a demand on a site that does not exist");
+            Assert.AreEqual(2, PlaceDemands.Count, "each demand is deliberate; a new one needs its own slice");
+            foreach (var (zoneId, table, site, wants) in new[]
+            {
+                (WorldMap.ToZoneID(TineX, TineY, 0), "InnkeeperStock", "Weir", "LakePerch"),
+                (WorldMap.ToZoneID(LedgerX, LedgerY, 0), "QuartermasterStock", "SurveyLine", "SalvagedTimber"),
+            })
+            {
+                var demand = PlaceDemands.For(zoneId, table);
+                Assert.IsNotNull(demand, table + " at " + zoneId);
+                Assert.AreEqual(site, demand.SiteId);
+                Assert.AreEqual(wants, demand.Wants);
+                Assert.IsTrue(factory.Blueprints.ContainsKey(demand.Wants), "a demand for goods that do not exist is a typo");
+                Assert.IsNotNull(PlaceSiteCatalog.Get(demand.Place, demand.SiteId), "and so is a demand on a site that does not exist");
+                TestContext.WriteLine($"{demand.Place}: {demand.StockTable} wants {demand.WantsName} while {demand.SiteId} is out");
+            }
         }
 
         [TestCase("{not json")]
@@ -281,6 +290,116 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("Weir", demand.SiteId);
             Assert.AreEqual("LakePerch", demand.Wants);
             Assert.AreEqual(3, demand.Lots, "and so does what the traveller has brought in");
+        }
+
+        // ── the second counter: a survey camp with no sound timber ──────────
+
+        private (Zone zone, Entity player, Entity quartermaster, Entity innkeeper) Ledger(int seed = 64)
+        {
+            var manager = new OverworldZoneManager(factory, seed);
+            var zone = manager.GetZone(WorldMap.ToZoneID(LedgerX, LedgerY, 0));
+            manager.SetActiveZone(zone);
+            SettlementRuntime.ActiveZone = zone;
+            TraderRestockSystem.RestockZone(zone, 1);
+            var people = zone.GetAllEntities().Where(item => item?.GetPart<TraderPart>() != null).ToList();
+            var quartermaster = people.FirstOrDefault(item => item.GetPart<TraderPart>().StockTable == "QuartermasterStock");
+            var innkeeper = people.FirstOrDefault(item => item.GetPart<TraderPart>().StockTable == "InnkeeperStock");
+            Assert.IsNotNull(quartermaster, "the Ledger must have a quartermaster, or the authored demand has no counter");
+            Assert.IsNotNull(innkeeper, "and an innkeeper to compare against");
+            var player = factory.CreateEntity("Player");
+            Assert.IsTrue(Place(zone, player), "the player must be able to stand at the Ledger");
+            return (zone, player, quartermaster, innkeeper);
+        }
+
+        private Entity Timber(Entity holder, int units)
+        {
+            var timber = factory.CreateEntity("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = units;
+            Assert.IsTrue(holder.GetPart<InventoryPart>().AddObject(timber));
+            return timber;
+        }
+
+        /// <summary>
+        /// §10's regional relationship, the other way round from Tine's: the Sodden has no
+        /// sound timber and the Spread has 66 trees in a single zone, so carrying timber
+        /// into the mire is worth the walk while the camp's stakes keep bending. Measured
+        /// against an ordinary counter in the same settlement.
+        /// </summary>
+        [Test]
+        public void Receipts_TheSurveyCampPaysForSoundTimberWhileTheLineIsOut()
+        {
+            var (zone, player, quartermaster, innkeeper) = Ledger();
+            var site = SettlementManager.Current?.GetSite(zone.ZoneID, "SurveyLine");
+            Assert.IsNotNull(site, "the Ledger's survey line must have a settlement record");
+            Assert.Less((int)site.Stage, (int)RepairStage.StableRepair, "as generated, the line is out");
+            var demand = quartermaster.GetPart<PlaceDemandPart>();
+            Assert.IsNotNull(demand, "the ordinary trader pass must have given the quartermaster the demand");
+            Assert.IsNull(innkeeper.GetPart<PlaceDemandPart>(), "and nobody else in the camp");
+
+            double performance = TradeSystem.GetTradePerformance(player);
+            var reader = new DescribeContext { Viewer = player, Zone = zone, Cell = zone.GetEntityCell(quartermaster) };
+            TestContext.WriteLine($"{quartermaster.GetDisplayName()} at the Drowned Ledger,"
+                + $" purse {TradeSystem.GetDrams(quartermaster)}, performance {performance:0.##}."
+                + $" Survey line: {site.Stage}.");
+            TestContext.WriteLine($"reader: {demand.DescribeState(reader)}");
+            TestContext.WriteLine("");
+            TestContext.WriteLine("lot  worth  ordinary counter  the camp  paid");
+
+            for (int units = 1; units <= 4; units++)
+            {
+                var timber = Timber(player, units);
+                int worth = TradeSystem.GetItemValue(timber, units);
+                int ordinary = TradeSystem.GetSellPrice(timber, performance, innkeeper, units);
+                int quoted = TradeSystem.GetSellPrice(timber, performance, quartermaster, units);
+                int before = TradeSystem.GetDrams(player);
+                Assert.IsTrue(TradeSystem.SellToTrader(player, quartermaster, timber, out string refusal), refusal);
+                int paid = TradeSystem.GetDrams(player) - before;
+                TestContext.WriteLine($"{units,3} {worth,6} {ordinary,17} {quoted,9} {paid,5}");
+                Assert.AreEqual(quoted, paid, "the quote is the payment");
+                Assert.AreEqual(worth, paid, "a camp short of timber pays the lot its full worth");
+                Assert.Greater(paid, ordinary, "which is more than its innkeeper would give");
+            }
+            Assert.Greater(TradeSystem.GetDrams(quartermaster), 0, "and it is still solvent");
+        }
+
+        [Test]
+        public void MendingTheSurveyLineEndsTheTimberPremium()
+        {
+            var (zone, player, quartermaster, _) = Ledger();
+            var timber = Timber(player, 4);
+            double performance = TradeSystem.GetTradePerformance(player);
+            int shortQuote = TradeSystem.GetSellPrice(timber, performance, quartermaster, 4);
+
+            var site = SettlementManager.Current.GetSite(zone.ZoneID, "SurveyLine");
+            site.Stage = RepairStage.StableRepair;
+            site.ResolvedByMethod = RepairMethodId.ManualRepair;
+            int mendedQuote = TradeSystem.GetSellPrice(timber, performance, quartermaster, 4);
+
+            var reader = new DescribeContext { Viewer = player, Zone = zone, Cell = zone.GetEntityCell(quartermaster) };
+            TestContext.WriteLine($"short {shortQuote}, mended {mendedQuote}");
+            TestContext.WriteLine($"reader after mending: {quartermaster.GetPart<PlaceDemandPart>().DescribeState(reader)}");
+            Assert.Less(mendedQuote, shortQuote, "the camp supplies itself again");
+            Assert.IsFalse(quartermaster.GetPart<PlaceDemandPart>().IsShort());
+        }
+
+        /// <summary>
+        /// Neither premium can be farmed by buying the same goods back: a demand pays at
+        /// most the lot's worth, and buying costs worth divided by trade performance, so
+        /// the round trip is a loss at every lot size and at both counters.
+        /// </summary>
+        [Test]
+        public void NeitherPremiumCanBeFarmedByBuyingTheGoodsBack()
+        {
+            var (zone, player, quartermaster, _) = Ledger();
+            double performance = TradeSystem.GetTradePerformance(player);
+            for (int units = 1; units <= 4; units++)
+            {
+                var timber = Timber(player, units);
+                int sells = TradeSystem.GetSellPrice(timber, performance, quartermaster, units);
+                int buys = TradeSystem.GetBuyPrice(timber, performance, quartermaster, units);
+                TestContext.WriteLine($"{units} timber: the camp pays {sells}, and asks {buys} for the same lot");
+                Assert.Less(sells, buys, "a round trip at the short counter must always lose");
+            }
         }
     }
 }
