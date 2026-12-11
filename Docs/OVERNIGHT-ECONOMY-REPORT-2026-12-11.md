@@ -36,6 +36,7 @@ Nineteen commits, all pushed to `origin/main` and confirmed remotely
 | `4869d538d` | Full and obstructed storage measured, and the one-fish exception it turned up. | §12 |
 | `499f5f51f` | The report's closing numbers. | §19 |
 | `956b67e62` | **Three defects from tonight's own work:** the demand's lot tally had no writer, a sale's record did not say a shortage moved the price, and the woven trap had no inventory icon. | §16 |
+| `(last)` | **The gatherer's receipt**: the third lifestyle measured — 11 bare-hands sources against 66 that need a tool, 7 drams in 202 turns, and a compost yield no counter takes. | §3, §14 |
 
 ## 2. What the player can now do
 
@@ -135,10 +136,22 @@ At performance 0.35 (Ego 16, neutral standing):
 | perch to Tine while its weir is gapped | 0 | 20 per 4 | 0.05 |
 | perch over an ordinary counter | 0 | 3 per 2 | 0.02 |
 | cord or timber sold unworked | 0 | 3–4 | 0.03 |
+| **bare-handed gathering, no tools at all** | 0 | 7 a trip | **0.03** |
 
 The artisan route earns fastest per turn and needs 35 drams first. The trap route
 earns while you do something else and needs nothing. Both beat selling raw
 material, which is the shape the brief asked for.
+
+**The tool is the livelihood.** Measured on the same seed: a player who owns
+nothing gathers 7 drams in 202 turns, because 11 sources in the opening region
+yield to bare hands and **66 will not give up what they hold without a tool**.
+Spending 35 of the opening 50 turns that 0.03 a turn into 0.14 and opens all 66.
+So bare-handed gathering is the way back from a spent purse — about five trips to
+afford a hatchet — not a lifestyle of its own. That reads as credible progression
+rather than a defect, but one thing in it does not: the most abundant bare-hands
+yield is the compost cache, and what it gives cannot be sold at all
+("You can't trade gold coin (x3)"). That is EC2's `NoTrade` on coins working as
+designed; the consequence for a gatherer was not measured until tonight.
 
 ## 7. Screenshots and clips
 
@@ -252,29 +265,33 @@ re-placed before each build — the first attempt tonight failed on exactly that
 
 ## 11. Remaining work, in priority order
 
-1. **A real GUI play session** of the fishing and artisan routes, with
+1. **The compost cache's unsellable yield.** Bare hands' richest harvest is gold
+   coins, and coins are `NoTrade` by design (EC2, to stop a minting round trip).
+   Either the cache should yield something a counter takes, or coins need a use.
+   Measured, not guessed: the receipt is in the session log.
+2. **A real GUI play session** of the fishing and artisan routes, with
    screenshots. Everything else is measured; this is the one claim I cannot make.
-2. **A full pack still takes one fish.** Measured tonight: with no room at all, a
+3. **A full pack still takes one fish.** Measured tonight: with no room at all, a
    collect takes one perch and leaves the rest in the trap. Nothing is lost and
    the action never dead-ends, which looks deliberate — but it overfills the pack
    by one item and no text says so. Your call which way to settle it.
-3. **Storage-fixture worth.** A camp box is worth 40 and a base chest 0, while
+4. **Storage-fixture worth.** A camp box is worth 40 and a base chest 0, while
    the chest retails at 115. One of those two numbers is wrong.
-4. `shape_head` burns a 30-dram tepuibone into a 5-dram part. Either the recipe
+5. `shape_head` burns a 30-dram tepuibone into a 5-dram part. Either the recipe
    or the part is mispriced.
-5. A fourth choir-iron route (reclaimed dead iron) if the owner wants it — the
+6. A fourth choir-iron route (reclaimed dead iron) if the owner wants it — the
    six feasibility questions are answered in the Fen doc, and the archive brace
    is a protected barrier that must not be dismantled for it.
-6. The woven trap borrows the wicker trap's inventory icon; it should have one of
+7. The woven trap borrows the wicker trap's inventory icon; it should have one of
    its own when art resumes. Eight other blueprints have no icon at all, all
    pre-existing.
-7. **The saved-part golden is 53 parts behind** (`SavedPartContract.txt` says 422,
+8. **The saved-part golden is 53 parts behind** (`SavedPartContract.txt` says 422,
    the code has 475). Nothing is broken — the "nothing was removed or retyped"
    gate is green — but the file has stopped documenting new parts, including 51
    from the machine and camp program and tonight's two. One command regenerates
    it; I left it alone because it would enshrine other agents' work in a commit
    of mine. The command is in the session log.
-8. Three unstackable staples elsewhere are authored at one; a future floor above
+9. Three unstackable staples elsewhere are authored at one; a future floor above
    one on any of them would void that consignment the same way.
 
 ## 12. A candid assessment

@@ -845,3 +845,57 @@ regeneration is for additions the owner knows about. The owner's command is:
 
     COO_REGENERATE_SAVED_PART_CONTRACT=1 <unity> -runTests \
       -testFilter SavedPartContractTests   # writes the golden, 422 -> 475
+
+### 12:40–13:05Z — the gatherer's receipt, the third lifestyle measured
+
+§3 names several livelihoods; I had measured two. This is the third, on the same
+seed and the same world: a player who owns no tools, buys nothing and kills
+nothing. The test assumes nothing about what there is to gather — it surveys four
+real zones and asks each source what a bare-handed player may do with it.
+
+**What the opening region gives bare hands** (seed 64, four zones):
+
+| source | count | yields | worth | bare hands |
+|---|---:|---|---:|---|
+| Tree | 62 | salvaged timber | 3 | nothing — `Harvest[missing-hatchet]` |
+| HollowLog | 3 | salvaged timber | 3 | Open |
+| CompostCache | 3 | **gold coin** | 1 | Harvest |
+| RepairClayBank | 1 | fire clay | 1 | Harvest |
+| DryClaySpoilHeap | 1 | dry clay spoil | 4 | Harvest |
+| RepairCordBundle | 1 | knotflax cord | 3 | Harvest |
+| MushroomRing | 2 | mushroom | 3 | Harvest |
+| LateKnotflaxStand / RainClaySeam / RainFallenSealbark / RepairTimberPile | 4 | seed heads, spoil, slat, timber | 0–4 | Examine only |
+
+**11 sources yield to bare hands; 66 hold something and will not give it up
+without a tool.**
+
+**The expedition:** 5 gathering actions, 202 turns, **7 drams net** — 0.03 per
+turn. 166 of those turns were walking, which is as much this harness's doing as
+the game's (it drops the player at the zone's east edge and the sources lie
+west), so read the rate as a floor.
+
+**The finding.** The most abundant thing bare hands can harvest is the compost
+cache, and what it yields cannot be sold: "You can't trade gold coin (x3)". That
+is EC2 working as designed — coins were made `NoTrade` to stop a dram-minting
+round trip — but the consequence is that a gatherer's richest bare-hands yield is
+worth nothing to them. `KnotflaxSeedHeads` is worth 0 as well.
+
+**The three lifestyles side by side**, all on seed 64:
+
+| lifestyle | outlay | measured return | per turn |
+|---|---:|---|---:|
+| artisan (hatchet) | 35 | 14 drams in 98 turns, one camp box | 0.14 |
+| fisher (mended trap) | 35 | one perch per 600 turns, 4 held; 5–12 a lot at a short counter | — |
+| gatherer (nothing) | 0 | 7 drams in 202 turns | 0.03 |
+
+So **the tool is the livelihood**: 35 drams out of a 50-dram opening purse turns
+0.03 a turn into 0.14, and opens 66 timber sources that bare hands cannot touch.
+Bare-handed gathering is the way back from a spent purse, not a lifestyle — about
+five trips to afford a hatchet. That reads as credible progression rather than a
+defect, but it is now measured instead of assumed, and the unsellable compost
+yield is worth the owner's attention.
+
+**Corrected before publishing:** my own first draft of this receipt printed "77
+sources are open to bare hands" about a zone holding eleven, because it counted
+Examine and Break as gathering. The counting now requires a row that actually
+puts the yield within reach, and the test says so where the mistake was made.
