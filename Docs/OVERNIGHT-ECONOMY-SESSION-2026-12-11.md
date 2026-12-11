@@ -947,6 +947,44 @@ the pack and "You can't trade gold coin (x3)" at the counter.
 
 ---
 
+### 13:05–13:20Z — the coin fix, attempted properly, and reverted
+
+Having written the finding up, I went back and did it the right way round, because
+the obstacle turned out to be solvable: `HarvestablePart.YieldChance` is a public
+field, so a test can set the cache's roll to 100 and stop the lottery deciding a
+credit test. That is a controlled setup and the test says so on the line where it
+happens.
+
+**RED, on the right line:** `compost find: yields 1-3 x GoldCoin at 60%` →
+"You harvest compost find: 1 x GoldCoin." → **1 coin packed, 0 on the ground,
+purse unchanged at 50.**
+
+**The fix I tried:** in the packing loop, divert a coin to the ground where a drop
+cell exists (`IsLooseCurrency(item, dropCell)`), so the audited pickup path does
+the paying, plus a message that reads sensibly when nothing was packed. No new
+currency code, no new rollback: the loop already drops what a pack cannot take.
+
+**GREEN:** "You harvest compost find: 2 x GoldCoin, left on the ground." → 0
+packed, 2 on the ground, step onto them, `InventorySystem.Pickup` → **purse 50 →
+60.** Ten drams where the player used to get dead weight. (`PerformAction` is the
+wrong entry point for a loose coin, by the way: a coin publishes no action row.
+`InventorySystem.Pickup` is what the key press reaches.)
+
+**Then the wide sweep said no.** `ActualCacheRollConsumesOnlyCacheAndRevealsExistingNativeRow(True)`
+fails with it: that test expects the compost row underneath the cache to be
+revealed, and my coin now sits in that cell. That is an existing, deliberate
+expectation about what a cache leaves behind — not a stale assertion for me to
+rewrite at 01:20 with nobody awake.
+
+**So I reverted the production change** (`HarvestablePart.cs` is byte-identical to
+HEAD again) and kept the test, marked `[Ignore]` with the whole story in its
+reason, so the next person starts from a written-down RED instead of from this
+paragraph. The same wide filter also showed eight failures in suites I had not run
+before (SpawnRing3D import, campfire flavour, bounded stock distribution, the
+vessel matrix, stack-value rounding). I am not claiming those are pre-existing on
+evidence I do not have — what I can say is that my change is reverted, so the tree
+those suites run against is exactly HEAD's.
+
 ## Where to pick this up
 
 Everything below is current as of the last commit of the session. Nothing is

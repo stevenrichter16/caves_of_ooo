@@ -274,16 +274,24 @@ re-placed before each build — the first attempt tonight failed on exactly that
    that selling them cannot mint drams), so a harvested coin is dead weight: the
    gatherer's richest bare-hands yield, three caches of it in the allotment,
    worth nothing. The fix has to credit inside that packing loop's rollback or a
-   refused harvest mints drams — which is why I did not attempt it at 01:00 with
-   nobody awake. The receipt showing it in play is
+   refused harvest mints drams. The receipt showing it in play is
    `Receipts_TheGathererExpedition`. Two honest attempts at the test are written
    up in the session log; the second found a third fact worth having: the cache
    rolls a yield chance below 100 ("You harvest compost find, but find nothing
    worth keeping"), so a deterministic test of the credit needs control of that
-   roll. **The smallest fix I would recommend** is not new currency code at all:
-   leave a coin yield on the ground in that packing loop (the branch is already
-   there for a full pack) so the audited pickup path does the paying — but only
-   where a drop cell exists, or a harvest that cannot drop would start refusing.
+   roll — which `HarvestablePart.YieldChance` being public solves. **I then wrote
+   that test and tried the fix.** Leaving a coin on the ground in the packing loop
+   (the branch is already there for a full pack) made it pass: 2 coins, purse 50 →
+   60, ten drams where the player used to get dead weight. But it fails
+   `ActualCacheRollConsumesOnlyCacheAndRevealsExistingNativeRow(True)`, which
+   expects the compost row revealed in the cell the coin now occupies — a
+   deliberate existing expectation, not a stale assertion for me to rewrite
+   unsupervised. **So I reverted the change and kept the test**, marked `[Ignore]`
+   with the whole story in its reason:
+   `HarvestedCoinCreditTests.Receipts_AHarvestedCoinIsWorthWhatAFoundCoinIsWorth`.
+   Whoever picks it up starts from a written-down RED. The smaller of the two ways
+   out is probably to drop the coin on the harvester's cell rather than the
+   source's.
 2. **A real GUI play session** of the fishing and artisan routes, with
    screenshots. Everything else is measured; this is the one claim I cannot make.
 3. **A full pack still takes one fish.** Measured tonight: with no room at all, a
