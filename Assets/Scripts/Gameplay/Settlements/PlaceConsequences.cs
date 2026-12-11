@@ -43,11 +43,8 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>Trade rates from saved local conditions and explicitly linked working sites.</summary>
-        public static double PriceModifier(Entity trader) => PriceModifier(trader, out _);
-
-        internal static double PriceModifier(Entity trader, out bool hasWorkingPriceSite)
+        public static double PriceModifier(Entity trader)
         {
-            hasWorkingPriceSite = false;
             var zone = trader?.SpatialZone;
             string place = PlaceSiteCatalog.PlaceAt(zone?.ZoneID);
             var settlements = SettlementManager.Current;
@@ -56,7 +53,6 @@ namespace CavesOfOoo.Core
             foreach (var c in PlaceConditionCatalog.All)
             {
                 if (c.Place != place) continue;
-                hasWorkingPriceSite |= c.HasWorkingPrice;
                 if (c.Price > 0 && c.Price != 1.0
                     && (settlements.HasExistingCondition(zone.ZoneID, c.Condition) || WorkingPriceSite(zone, c) != null))
                     m *= c.Price;

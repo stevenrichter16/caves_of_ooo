@@ -69,7 +69,7 @@ namespace CavesOfOoo.Core
         /// <summary>
         /// Get the faction price modifier based on player reputation with the trader's faction.
         /// Loved: 0.85 (15% discount), Liked: 0.95 (5% discount),
-        /// Neutral: 1.0, Disliked: 1.10 (10% markup).
+        /// Neutral: 1.0, Disliked and Hated: 1.10 (10% markup).
         /// </summary>
         public static double GetFactionModifier(Entity trader)
         {
@@ -82,17 +82,33 @@ namespace CavesOfOoo.Core
             {
                 case PlayerReputation.Attitude.Loved: return 0.85;
                 case PlayerReputation.Attitude.Liked: return 0.95;
-                case PlayerReputation.Attitude.Disliked: return 1.10;
+                // Hated shares the markup rather than falling through to the neutral
+                // rate, which priced the worst standing in the game better than merely
+                // being disliked.
+                case PlayerReputation.Attitude.Disliked:
+                case PlayerReputation.Attitude.Hated: return 1.10;
                 default: return 1.0;
             }
         }
 
+        // Performance and the price modifiers are decimal fractions held in binary, so a
+        // product that should come to a whole number of drams can land a hair under it
+        // (90 x 0.70 reaches 62.999...). Settle the drams at the ninth place, which moves
+        // only the quotes that representation had already cost a dram.
+        const int DramPlaces = 9;
+        static double WholeDrams(double amount, bool roundUp)
+        {
+            double settled = Math.Round(amount, DramPlaces);
+            return roundUp ? Math.Ceiling(settled) : Math.Floor(settled);
+        }
+
         static double QuotedPriceModifier(Entity trader, double performance)
         {
-            double modifier = GetFactionModifier(trader) * PlaceConsequences.PriceModifier(trader, out bool workingSiteMarket);
-            // At a working-site market the full combination of reputation and
-            // local rates may narrow the spread to parity. It cannot reverse it.
-            return workingSiteMarket ? Math.Max(modifier, performance) : modifier;
+            double modifier = GetFactionModifier(trader) * PlaceConsequences.PriceModifier(trader);
+            // The full combination of reputation and local rates may narrow the spread to
+            // parity. It cannot reverse it: a modifier below the trade performance would
+            // buy under the good's worth and sell over it at the one counter.
+            return Math.Max(modifier, performance);
         }
 
         /// <summary>
@@ -111,7 +127,7 @@ namespace CavesOfOoo.Core
             // C4: the place's conditions (a Concord tithe, a rebuilt oven) move its prices.
             double factionMod = QuotedPriceModifier(trader, performance);
             // EC5: salt is cheap near the flats and precious far from them (the good's own worth).
-            return (int)Math.Ceiling(value * RegionalValue.Modifier(item, trader) / performance * factionMod);
+            return (int)WholeDrams(value * RegionalValue.Modifier(item, trader) / performance * factionMod, roundUp: true);
         }
 
         /// <summary>
@@ -127,7 +143,13 @@ namespace CavesOfOoo.Core
             int value = GetItemValue(item, count);
             if (value <= 0) return 0;
             double factionMod = QuotedPriceModifier(trader, performance);
-            return Math.Max(1, (int)Math.Floor(value * RegionalValue.Modifier(item, trader) * performance / factionMod));
+            double worth = value * RegionalValue.Modifier(item, trader);
+            // The one-dram minimum is per unit, not per transaction: otherwise a lot of
+            // cheap goods quoted less whole than the same goods sold one at a time, and
+            // the proceeds depended on how many confirmations the seller sat through.
+            // Never above the lot's own worth, which is what keeps resale from paying.
+            double quoted = Math.Max(Math.Min(count, worth), WholeDrams(worth * performance / factionMod, roundUp: false));
+            return Math.Max(1, (int)quoted);
         }
 
         /// <summary>

@@ -746,12 +746,17 @@ namespace CavesOfOoo.Tests
         [Test] public void CountersigningTheShortCountWinsTheExchangeAndLowersPrices()
         {
             var gantry = Place(GantryZone, "GantryRegistrar", "Merchant"); var registrar = Who(gantry, "GantryRegistrar");
-            var torch = factory.CreateEntity("LongSword"); int before = TradeSystem.GetBuyPrice(torch, 1.0, Who(gantry, "Merchant"));
+            // A quote is only ever asked for at a performance GetTradePerformance can
+            // return, which tops out at 0.95. Above that the shared rule holds the
+            // effective modifier at the performance, so a local rate under it cannot
+            // reverse the spread — and a 1.0 fixture would read as no discount at all.
+            double perf = TradeSystem.GetTradePerformance(player);
+            var torch = factory.CreateEntity("LongSword"); int before = TradeSystem.GetBuyPrice(torch, perf, Who(gantry, "Merchant"));
             Assert.IsNull(ConcernConversation.Accept(registrar, player, "gantry.manifest"));
             Take(registrar, Status(registrar, "gantry.manifest"), "Countersign");
             Tick(); Assert.AreEqual(2, Approach("gantry.manifest"));
             Assert.True(Holds(GantryZone, "Gantry.ShortCountSigned"));
-            Assert.Less(TradeSystem.GetBuyPrice(torch, 1.0, Who(gantry, "Merchant")), before, "the exchange is grateful");
+            Assert.Less(TradeSystem.GetBuyPrice(torch, perf, Who(gantry, "Merchant")), before, "the exchange is grateful");
             Assert.Less(PlayerReputation.Get("TentRight"), 0, "the cloth remembers");
             StringAssert.Contains("short count", PlaceConsequences.LineFor("Overworld.8.16.0"), "Wellmeet has heard");
         }
