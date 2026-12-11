@@ -1,0 +1,185 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CavesOfOoo.Core;
+using CavesOfOoo.Data;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CavesOfOoo.Tests
+{
+    /// <summary>
+    /// What the blood offering actually gates on, pinned before
+    /// Docs/FEN-CHOIR-IRON-THIRD-OPTION.md claims anything about it. The sketch had said
+    /// a walker "in good standing" could give blood and receive the shelf; these tests
+    /// establish that standing is not a gate at all, which changes what sparing the grove
+    /// can honestly be said to protect.
+    /// </summary>
+    public sealed class ChoirOfferingAccessTests
+    {
+        private EntityFactory factory;
+
+        [SetUp]
+        public void SetUp()
+        {
+            factory = new EntityFactory();
+            factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
+            FactionManager.Initialize();
+            PlayerReputation.Reset();
+            MessageLog.Clear();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            PlayerReputation.Reset();
+            FactionManager.Reset();
+        }
+
+        private Entity Tendril()
+        {
+            var tendril = factory.CreateEntity("ChoirTendril");
+            Assert.AreEqual(ChoirOffering.Faction, FactionManager.GetFaction(tendril), "the tendril is Choir");
+            Assert.IsTrue(tendril.GetPart<InventoryPart>().AddObject(factory.CreateEntity("ChoirIron")),
+                "put the ore the Fen's jobs want on its shelf");
+            return tendril;
+        }
+
+        private static void SetAttitude(PlayerReputation.Attitude wanted)
+        {
+            PlayerReputation.Reset();
+            int step = wanted switch
+            {
+                PlayerReputation.Attitude.Loved => 200,
+                PlayerReputation.Attitude.Liked => 60,
+                PlayerReputation.Attitude.Disliked => -60,
+                PlayerReputation.Attitude.Hated => -200,
+                _ => 0
+            };
+            if (step != 0) PlayerReputation.Modify(ChoirOffering.Faction, step);
+            Assert.AreEqual(wanted, PlayerReputation.GetAttitude(ChoirOffering.Faction), "fixture must reach the standing");
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        // Standing is not a gate
+        // ════════════════════════════════════════════════════════════════════
+
+        [TestCase(PlayerReputation.Attitude.Loved)]
+        [TestCase(PlayerReputation.Attitude.Liked)]
+        [TestCase(PlayerReputation.Attitude.Neutral)]
+        [TestCase(PlayerReputation.Attitude.Disliked)]
+        [TestCase(PlayerReputation.Attitude.Hated)]
+        public void TheOfferingIsOpenAtEveryStanding(PlayerReputation.Attitude attitude)
+        {
+            SetAttitude(attitude);
+            var tendril = Tendril();
+            var walker = factory.CreateEntity("Player");
+            Assert.IsTrue(ChoirOffering.CanOffer(tendril), $"the offering must stand at {attitude}");
+            Assert.IsNull(ChoirOffering.Offer(tendril, walker), $"and go through at {attitude}");
+            Assert.AreEqual(1, walker.GetPart<InventoryPart>().Objects
+                .Count(item => item?.BlueprintName == "ChoirIron"), "the walker receives the ore");
+        }
+
+        /// <summary>Counter: an empty shelf is the only thing that closes it.</summary>
+        public void AnEmptyShelfIsTheOnlyRefusal()
+        {
+            var tendril = factory.CreateEntity("ChoirTendril");
+            Assert.IsFalse(ChoirOffering.CanOffer(tendril), "nothing held, nothing offered");
+        }
+
+        /// <summary>
+        /// Standing does not close the conversation either: every Choir speaker that has
+        /// one is tagged SpeaksToHostiles, so even open hostility leaves the offering
+        /// reachable. Canon's reason is in ConversationManager: the Choir does not do enmity.
+        /// </summary>
+        [Test]
+        public void EveryChoirSpeakerWithAConversationTalksToHostiles()
+        {
+            var speakers = new List<string>();
+            foreach (var name in factory.Blueprints.Keys)
+            {
+                var made = factory.CreateEntity(name);
+                if (made == null || FactionManager.GetFaction(made) != ChoirOffering.Faction) continue;
+                if (made.GetPart<ConversationPart>() == null) continue;
+                speakers.Add(name);
+                Assert.IsTrue(made.HasTag("SpeaksToHostiles"),
+                    $"{name} speaks for the Choir, so hostility must not silence it");
+            }
+            Assert.IsNotEmpty(speakers, "there must be Choir speakers at all");
+            TestContext.WriteLine($"Choir speakers that talk at any standing: {string.Join(", ", speakers)}");
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        // What it costs, and what it can actually yield
+        // ════════════════════════════════════════════════════════════════════
+
+        [Test]
+        public void TheOfferingCostsAFifthOfHealthAndPaysFiveRegard()
+        {
+            var tendril = Tendril();
+            var walker = factory.CreateEntity("Player");
+            var hp = walker.GetStat("Hitpoints");
+            Assert.AreEqual(40, hp.Max, "the shipped player has 40 maximum health");
+            Assert.AreEqual(8, ChoirOffering.Cost(walker), "a fifth of it");
+            int before = PlayerReputation.Get(ChoirOffering.Faction);
+            Assert.IsNull(ChoirOffering.Offer(tendril, walker));
+            Assert.AreEqual(32, hp.Value, "the soil takes the eight");
+            Assert.AreEqual(before + ChoirOffering.Regard, PlayerReputation.Get(ChoirOffering.Faction));
+        }
+
+        /// <summary>
+        /// Counter: a walker who cannot spare the blood is refused and loses nothing. This
+        /// is the offering's real gate, and it is health, not reputation.
+        /// </summary>
+        [Test]
+        public void AWalkerTooWeakToGiveIsRefusedAndKeepsEverything()
+        {
+            var tendril = Tendril();
+            var walker = factory.CreateEntity("Player");
+            walker.GetStat("Hitpoints").BaseValue = ChoirOffering.Cost(walker);
+            Assert.AreEqual("too_weak", ChoirOffering.Offer(tendril, walker));
+            Assert.AreEqual(1, tendril.GetPart<InventoryPart>().Objects.Count, "the shelf keeps the ore");
+            Assert.AreEqual(0, PlayerReputation.Get(ChoirOffering.Faction), "and no regard is earned");
+        }
+
+        /// <summary>
+        /// The offering cannot be aimed at choir-iron, and neither can shopping. Exactly
+        /// two trader tables stock the ore at all — the tendril's at 45% and an arcanist's
+        /// at 30% — and the five shrine keepers hold none. Every existing legal route to
+        /// the ore is therefore a chance, which is the gap a reclamation route would fill.
+        /// </summary>
+        [Test]
+        public void TheOreIsAChanceOnTwoShelvesAndNotOnTheKeepers()
+        {
+            LootTableRegistry.ResetForTests();
+            LootTableRegistry.InitializeFromJsonSources(Directory
+                .GetFiles(Path.Combine(Application.dataPath, "Resources/Content/Data/Loot"), "*.json")
+                .OrderBy(path => path).Select(File.ReadAllText));
+            try
+            {
+                var holding = new List<string>();
+                foreach (var name in new[] { "ChoirStock", "GnomeStock", "ArcanistStock", "TinkerStock",
+                    "MorrowfastProvisionerStock", "SmithStock", "GeneralStock" })
+                {
+                    var table = LootTableRegistry.Get(name);
+                    if (table == null) continue;
+                    var ore = table.Entries.FirstOrDefault(entry => entry.Blueprint == "ChoirIron");
+                    TestContext.WriteLine($"{name,-28} {(ore == null ? "no choir-iron" : $"choir-iron at {ore.Chance}%")}");
+                    if (ore != null) holding.Add(name);
+                }
+                CollectionAssert.AreEquivalent(new[] { "ChoirStock", "ArcanistStock" }, holding,
+                    "only the tendril and the arcanist stock the ore, and both only sometimes");
+                Assert.AreEqual(45, LootTableRegistry.Get("ChoirStock").Entries
+                    .First(entry => entry.Blueprint == "ChoirIron").Chance);
+
+                var keeper = factory.CreateEntity("Mogu");
+                Assert.AreEqual(ChoirOffering.Faction, FactionManager.GetFaction(keeper), "Mogu is a Choir keeper");
+                Assert.AreEqual("GnomeStock", keeper.GetPart<TraderPart>()?.StockTable,
+                    "and keeps the table that holds no iron");
+                Assert.AreEqual("ChoirStock", factory.CreateEntity("ChoirTendril").GetPart<TraderPart>()?.StockTable,
+                    "the tendril is the one Choir shelf that can hold it");
+            }
+            finally { LootTableRegistry.ResetForTests(); }
+        }
+    }
+}

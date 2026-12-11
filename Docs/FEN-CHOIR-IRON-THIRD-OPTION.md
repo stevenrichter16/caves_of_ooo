@@ -1,4 +1,4 @@
-# A third way to choir-iron at the Fen — design sketch
+# A fourth way to choir-iron at the Fen — design sketch
 
 **Status: design only.** Nothing here is implemented. Written alongside the
 Second Bowl kitchen-order experiment (`Docs/ECONOMY-SYSTEM.md`, and the
@@ -7,9 +7,16 @@ December 6 early-game economy audit), which is in the tree and tested.
 The audit asked for one believable *legal* source of choir-iron that costs time,
 a favour or a detour, without flattening the existing choice.
 
+**Corrected 2026-12-10.** The first draft of this sketch called itself a *third*
+option and treated Choir standing as the gate on the Choir's gifts. Both were
+wrong. There are already **three** legal routes, because the blood offering is
+one of them, and it has no standing requirement whatsoever. The claims below are
+pinned by `Assets/Tests/EditMode/Gameplay/Economy/ChoirOfferingAccessTests.cs`
+(9 cases, green) rather than asserted.
+
 ---
 
-## 1. What the two existing choices actually cost
+## 1. What the three existing routes actually cost
 
 Both iron jobs (`RegionalSituations.cs:46-49`) want **one** choir-iron ore for
 **24 drams + fire clay**: `morrowfast-iron` for Orrit Coilstitch's repairs, and
@@ -17,26 +24,45 @@ Both iron jobs (`RegionalSituations.cs:46-49`) want **one** choir-iron ore for
 zone as a `ChoirIronVein` — solid, `MineralVein`-tagged, `Harvestable` for 1–2
 `ChoirIron` at 100% chance.
 
-| | cost | grove | Choir standing | reward |
+| route | cost | reliable? | grove | Choir standing |
 |---|---|---|---|---|
-| **Buy it** | 49 drams at Liked, 52 at Neutral (ore value 18, `ceil(18 × 0.95 / 0.35)`) | untouched | unchanged | 24 drams + fire clay |
-| **Mine it** | free, one action | cut | **−15** (`GroveLaw.DigRepLoss`) | 24 drams + fire clay, and 1–2 ore so sometimes a spare |
+| **Buy it** | 49 drams at Liked, 52 at Neutral (ore value 18, `ceil(18 × 0.95 / 0.35)`) | **no** — only two shelves in the game stock it | untouched | unchanged |
+| **Mine it** | free, one action | **yes** — 100% harvest, 1–2 ore | cut | **−15** (`GroveLaw.DigRepLoss`) |
+| **Offer blood** | 8 health of 40 (`BloodPercent` 20) | **no** — 45% that the shelf holds ore | untouched | **+5** (`ChoirOffering.Regard`) |
 
-Two things follow that the sketch has to respect.
+Four things follow that the sketch has to respect.
 
-**Buying is a loss.** You pay 49–52 to earn 24. Nobody does this for the money;
-it is something you do because you do not want to cut the grove, and the audit
-is right that it reads as a tax on scruples rather than a choice.
+**Buying is a loss, and it is not even dependable.** You pay 49–52 to earn 24.
+Worse, nobody is reliably selling: exactly two stock tables in the game carry
+`ChoirIron` — `ChoirStock` at 45% and `ArcanistStock` at 30% — and the Choir does
+not sell at all (EC3), which leaves one arcanist with a 130-dram purse and a
+30% chance. "Buy it" is therefore *shop until someone has one*, not a purchase
+you can plan.
 
 **Mining is nearly free and genuinely cheap in standing.** −15 against the
 Choir's thresholds (`PlayerReputation`: Liked +50, Disliked −50) means four digs
 before the Choir dislikes you. The law is act-based and never forgets, but one
-job's worth of digging barely registers. So the current choice is lopsided: mine
-unless you have a specific reason not to.
+job's worth of digging barely registers.
 
-The third way therefore cannot just be "a cheaper way to be nice". It has to be
-the option that pays you something the other two do not, in a currency the Fen
-actually uses.
+**The blood offering is already the legal, grove-sparing route — and it is
+unconditional.** `ChoirOffering.CanOffer` gates on exactly two things: the
+speaker is Choir, and its shelf is not empty. Standing is never consulted.
+Nor does hostility close the door: every Choir speaker with a conversation
+(`ChoirTendril`, `Mogu`, `Grib`, `Nam`, `Sien`, `Sopp`, `EncasedElder`) carries
+`SpeaksToHostiles`, which `ConversationManager` honours on canon grounds — the
+Choir does not do enmity. A player the Choir *hates* can still walk up, bleed,
+and be given the shelf. The only refusals are an empty shelf and a walker with
+too little health to spare (`too_weak`, which changes nothing).
+
+**But the offering cannot be aimed.** You do not ask for iron; you give blood and
+receive *whatever the shelf holds*, and only the tendril's table can hold ore at
+all. The five shrine keepers run `GnomeStock` — reagents, a mushroom, an iron
+spike, berries — and never the ore. So the grove-sparing route that exists is a
+lottery ticket bought with health.
+
+So the real gap is not "a legal route" and not "a route that spares the grove".
+Both exist. The gap is that **mining is the only route a player can rely on**,
+which is why mining wins by default.
 
 ---
 
@@ -77,14 +103,38 @@ returns +5 regard. A keeper who gives *leave to take dead iron* asks for
 participation rather than blood: carry something back the other way, since the
 detour passes a place the Choir cannot reach itself.
 
-**Nothing from the grove and nothing from the purse.** That is the point. The
-third option is the one that costs you the thing an early player has most of
-(legs) and least of (patience), and spends neither of the two things the other
-options spend.
+**Nothing from the grove, nothing from the purse, and no blood.** That is the
+point. It costs the thing an early player has most of (legs) and least of
+(patience), and spends none of the three things the other routes spend.
 
-| | cost | grove | Choir standing |
-|---|---|---|---|
-| **Reclaim it** | a detour and a return errand | untouched | **unchanged, and the keeper now knows you** |
+| route | cost | reliable? | grove | Choir standing |
+|---|---|---|---|---|
+| **Reclaim it** | a detour and a return errand | **yes, by design** | untouched | unchanged, and the keeper now knows you |
+
+### Why it is still worth the travel, given the offering exists
+
+This is the question the first draft failed to ask, and it has four answers.
+
+1. **It is the only legal route you can aim.** Buying is 30% at one arcanist;
+   the offering is 45% at one tendril. Reclamation would be the first way to
+   *decide* to have choir-iron without cutting a seam. For a player who has
+   taken the job and wants to finish it this week, that is the whole difference.
+2. **It spends time, not health.** Eight health of forty is a real risk in a
+   Grovelands zone, and the offering refuses outright below that line — exactly
+   when a wounded player most wants the job done. A detour is payable at any
+   health.
+3. **The offering takes the whole shelf, which a player may not want.** `Offer`
+   empties the tendril: codex, ink, reagents and all. That is correct for its
+   fiction and it also means the ore comes with a bill the player did not
+   choose. Reclamation would take one thing.
+4. **It is repeatable in a legible way.** Both iron jobs want one ore each. The
+   offering's shelf refills on the trader restock cycle, so a second ore means a
+   second roll of 45% on a shelf that may not have refreshed. A reclaimed brace
+   is a *place*: finite, but a known one you can go back to.
+
+What it must not become is a better offering. If reclamation also paid regard,
+it would dominate the offering outright. It should pay **one certain ore and
+nothing else**, and leave standing to the blood.
 
 ## 4. How the player learns about it
 
@@ -94,10 +144,16 @@ text already carries the second half of this:
 > A nearby request can also be supplied with iron brought or bought elsewhere.
 > Digging here incurs the Choir's law.
 
-It names buying and it names the penalty. It does not name the keeper. One added
-clause — that the grove's keepers know where iron lies that is already dead —
-puts all three options in front of a player standing at the seam with a pick,
-which is the moment the decision happens.
+It names buying and it names the penalty. It names neither the Choir's own
+gift nor the keeper. One added clause — that the grove's keepers give to those
+who give, and know where iron lies that is already dead — puts all four routes
+in front of a player standing at the seam with a pick, which is the moment the
+decision happens.
+
+The blood offering deserves that mention whether or not reclamation is ever
+built. It is in the game, it is legal, it spares the grove, and nothing at the
+vein tells the player it exists — which is its own discovery defect, and a
+cheaper one to fix than this whole sketch.
 
 The keeper's own line then carries the detail, gated on the iron situation being
 active, so it does not clutter her conversation otherwise. This is the same
@@ -109,31 +165,50 @@ vein, the fix is the vein's text — not more ore and not more drams.
 
 ## 5. What sparing the grove visibly earns later
 
-Choir standing is the payoff, and it is already wired to concrete things, so
-this needs no new reward hook:
+**First, a correction the tests forced.** The earlier draft said a walker *in
+good standing* could give blood and receive the shelf, and concluded that
+sparing the grove protects access to the Choir's gifts. It does not. Access is
+unconditional — Hated walkers are served, and every Choir speaker is tagged to
+talk to hostiles (`TheOfferingIsOpenAtEveryStanding`,
+`EveryChoirSpeakerWithAConversationTalksToHostiles`). Any design that leans on
+"keep your standing or lose the gifts" is leaning on something that is not in
+the code, and that canon is against: the singers have not minded anything for a
+long time.
 
-- **The Choir's shelf holds the very ore the job wants.** `ChoirStock` carries
-  `ChoirIron` at 45%. A walker in good standing can give blood to a keeper and
-  receive what it holds (`ChoirOffering`, +5 regard, a fifth of max health). The
-  grove you did not cut is the grove that keeps handing you iron.
+So what sparing the grove earns has to be stated more narrowly, and all of it is
+already wired:
+
+- **Prices, everywhere the Choir's neighbours trade.** Liked 0.95 against
+  Disliked 1.10 is a 16% swing — on this very ore, the difference between 49 and
+  57 drams. This is the one mechanical consequence, and it is real.
 - **The arithmetic bites.** One dig is −15; one offering is +5. A single cut at
   the Fen undoes three offerings. That is the sentence to put in front of the
   player, and it is already true in code.
-- **Standing moves prices everywhere the Choir's neighbours trade.** Liked 0.95
-  against Disliked 1.10 is a 16% swing — on this very ore, the difference
-  between 49 and 57 drams.
 - **The thresholds are reachable in both directions.** From 0, four digs cross
   into Disliked; ten offerings reach Liked. Both are a handful of sessions, so
   the ledger is something a player can feel moving.
+- **The fiction, which is not nothing.** Being disliked by a faction that
+  refuses to act on it is a particular kind of consequence, and the right one
+  here. But it is a *reading*, not a lever, and the design must not promise a
+  lever.
+
+If the Choir's gifts are ever meant to narrow for a walker who cuts the grove,
+that is a new rule with its own canon problem — not an existing payoff this
+sketch can spend.
 
 ## 6. What this deliberately does not do
 
-- **It does not make mining worse.** −15 stays. The third option earns its place
-  by paying standing, not by the others being penalised further.
+- **It does not make mining worse.** −15 stays. The fourth route earns its place
+  by being certain, not by the others being penalised further.
 - **It does not make buying cheaper.** Paying 49 to earn 24 stays a bad trade.
   Its reason to exist is that it needs no travel at all: it is the option for a
   player who has drams and no time, which is a different player than this
   sketch serves.
+- **It does not touch the blood offering.** No standing gate, no HP change, no
+  new entry on `ChoirStock`. The offering stays the generous, unaimed one, and
+  reclamation stays the deliberate, narrow one.
+- **It does not pay Choir standing.** Deliberate: see §3. Regard is what blood
+  buys.
 - **It does not add a shop.** The Choir sells nothing (EC3) and that holds.
 - **It does not need a new currency, item or reward table.** Every figure above
   is one already in the tree.
@@ -155,4 +230,28 @@ this needs no new reward hook:
 4. **Whether the yield should be one ore or two.** The vein gives 1–2. A detour
    this long giving one ore may read as worse than mining even to a player who
    cares; giving three would make the grove the cheap option and collapse the
-   choice the other way.
+   choice the other way. §3 argues for exactly one, on the grounds that
+   certainty is what the route sells.
+5. **Whether the arcanist should be told about it.** `ArcanistStock` already
+   carries the ore at 30%, and an arcanist is the one person in the game who
+   sells it. If reclamation exists, a line from the arcanist pointing at the
+   archive is cheaper discovery than a new keeper conversation — and it is in
+   character for someone who deals in sealed libraries.
+
+## 8. How these claims were checked
+
+Every number above is read from the tree, not remembered. The behavioural ones
+are pinned by `ChoirOfferingAccessTests.cs`:
+
+| claim | how |
+|---|---|
+| the offering ignores standing | `TheOfferingIsOpenAtEveryStanding`, all five attitudes, Hated included |
+| hostility does not silence the Choir | `EveryChoirSpeakerWithAConversationTalksToHostiles` enumerates every Choir blueprint with a `ConversationPart` |
+| 8 health of 40, +5 regard | `TheOfferingCostsAFifthOfHealthAndPaysFiveRegard` |
+| health, not reputation, is the real gate | `AWalkerTooWeakToGiveIsRefusedAndKeepsEverything` |
+| the ore is a chance on two shelves only | `TheOreIsAChanceOnTwoShelvesAndNotOnTheKeepers`, read through `LootTableRegistry` |
+
+The ore price (49 at Liked, 52 at Neutral) and the 24-dram reward come from
+`TradeSystem` and `RegionalSituations.cs:46-49` and are unchanged from the first
+draft. The reachability of any actual archive — open question 1 — is still
+unmeasured, and is the reason this remains a sketch.
