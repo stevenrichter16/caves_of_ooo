@@ -244,3 +244,25 @@ the lasting fix is yours to do and costs more, and the delivery is what the plac
   that sale -- walked back and made the delivery again properly; the second one (six
   lengths, 14 drams) is the one in the surviving save. The first one is in the screenshots
   and in the log, and I am not pretending it did not happen.
+
+### The bearing and the silence, in play (`tine-weir/19`, `tine-weir/20`)
+
+After the stakes went in at Tine I walked back across the village to the inn and talked to
+the innkeeper. Before the delivery he had said *"If you have perch, I'll take them. The
+weir's gapped and my pot's empty."* Now he says nothing about fish: the weir is catching,
+so he is not short. That is the consequence of the choice, read off the screen from the
+other end of the town.
+
+Then I travelled to the Drowned Ledger, where the stakes I drove two days earlier had
+given, and walked up to the survey line:
+
+> The survey line is out of line.
+> **The camp's quartermaster buys salvaged timber to stake the worst of it. They are somewhere north-east of here.**
+> Mend for good: oak haft 0/3, leather binding 0/1
+> Patch (700 turns): willow haft 0/2
+>
+> h — salvage two willow stakes · m — mend the survey line for good · p — patch the survey line for now
+
+He is at 68,6; I was at 42,14. North-east is right. One broken thing, and from it: what
+it needs, who buys it, which way they are, and two ways to do it yourself -- including
+salvaging the willow for the patch on the spot.
