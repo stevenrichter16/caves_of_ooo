@@ -1,6 +1,6 @@
 # Livelihood night — 2026-12-12
 
-Session 03:17:32Z to 09:30Z, worked straight through: six hours and a quarter. One Unity/Git owner (this session, on the
+Session 03:17:32Z to 09:25Z, worked straight through: six hours and seven minutes. One Unity/Git owner (this session, on the
 independent clone at `/Users/steven/coo-verification/clone`); your Editor, your saves, your
 preferences, your 87 modified tracked files and your earlier builds were not touched.
 
@@ -286,7 +286,7 @@ healing tonics in the pack the whole time and I never drank one.
 
 ## 6. Time
 
-Started 03:17:32Z, finished at 09:30Z: **six hours and a quarter, worked straight through**,
+Started 03:17:32Z, finished 09:25Z: **six hours and seven minutes, worked straight through**,
 against an eight-hour window. I stopped when the brief was delivered and the last thing left
 on my list was a world-data change I would rather you made than I did — the fishable shore in
 §4 — not because the clock ran out. No idle waiting: the gaps are
