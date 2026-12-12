@@ -275,6 +275,12 @@ namespace CavesOfOoo.Core
             int steps = there.Count + back.Count;
             int fare = 1 + (steps + 7) / 8;
             if (units <= 0 || units > Count(cargo)) units = Count(cargo);
+            // This price reads a standing shortage like any other, but the courier pays
+            // through its own deferred credit and never calls PlaceDemandPart.Credit -- it
+            // cannot, because the carrier may die on the road and the buyer is refunded. So
+            // a counter that books couriers must not also hold a *finite* need, or the
+            // premium would be paid daily against an allowance nothing spends. Pinned by
+            // ACounterNeverBothBooksACourierAndCarriesAFiniteNeed.
             int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer, units);
             // A kitchen with nothing left to cook pays over its counter rate for one delivery,
             // down to the ordinary price when the fare has eaten its purse.

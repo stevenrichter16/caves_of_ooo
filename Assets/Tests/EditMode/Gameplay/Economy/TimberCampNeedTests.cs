@@ -201,6 +201,51 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        /// <summary>
+        /// A courier booking and a finite need must not sit on the same counter. The
+        /// pickup path prices a lot through <c>GetSellPrice</c>, which reads the premium,
+        /// but it pays through its own deferred credit and never calls
+        /// <see cref="PlaceDemandPart.Credit(Entity, string, int)"/> -- and it must not,
+        /// because the courier can die on the road and the buyer is refunded. So a
+        /// counter that both books couriers and carries a finite need would pay the
+        /// premium for a lot that never counts against the allowance, every day,
+        /// for ever.
+        ///
+        /// Nothing ships in that shape today: the two pickup buyers take lake perch at
+        /// Morrowfast and fire-moss at Cinderhold, and neither place states a need. This
+        /// pins that, so whoever first gives a quartermaster a courier has to decide
+        /// where the units are counted -- at the handoff or at the delivery -- instead of
+        /// finding out from a purse.
+        /// </summary>
+        [Test]
+        public void ACounterNeverBothBooksACourierAndCarriesAFiniteNeed()
+        {
+            var manager = new OverworldZoneManager(factory, 64);
+            int seen = 0;
+            for (int x = 0; x < 20; x++)
+                for (int y = 0; y < 20; y++)
+                {
+                    string id = WorldMap.ToZoneID(x, y, 0);
+                    if (string.IsNullOrEmpty(PlaceSiteCatalog.PlaceAt(id))) continue;
+                    var zone = manager.GetZone(id);
+                    manager.SetActiveZone(zone); SettlementRuntime.ActiveZone = zone;
+                    TraderRestockSystem.RestockZone(zone, 1);
+                    foreach (var person in zone.GetAllEntities())
+                    {
+                        var need = person?.GetPart<PlaceDemandPart>();
+                        if (need == null) continue;
+                        seen++;
+                        // A standing shortage has no allowance to leak: its Remaining never falls.
+                        if (need.Remaining != int.MaxValue)
+                            Assert.IsFalse(person.HasPart<MerchantPickupPart>(),
+                                $"{person.GetDisplayName()} at {need.Place} both books a courier and holds a finite need; "
+                                + "the courier path does not count units against the allowance");
+                    }
+                }
+            Assert.Greater(seen, 0, "the scan found no needs at all, so it proved nothing");
+            TestContext.WriteLine($"counters carrying a need, across the authored places: {seen}");
+        }
+
         private Camp Arrive()
         {
             var manager = new OverworldZoneManager(factory, 64);
