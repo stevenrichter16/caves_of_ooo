@@ -134,7 +134,7 @@ namespace CavesOfOoo.Core
                     if (lit) parts.Add("hearth lit, " + amount + " fuel");
                     else if (amount > 0) parts.Add("hearth cold, " + amount + " fuel");
                 }
-                else if (kind == CampKinds.FishTrap && e.GetPart<FishTrapPart>() is FishTrapPart trap)
+                else if (kind is CampKinds.FishTrap or CampKinds.WovenFishTrap && e.GetPart<FishTrapPart>() is FishTrapPart trap)
                 {
                     // Nothing reconciles a zone you are not in, so the note projects the trap to now (read-only): what you would find.
                     int fish = trap.HeldNow(e.SpatialZone, WorldClock.CurrentTick); if (fish > 0) parts.Add("fish trap holds " + fish + " by now");

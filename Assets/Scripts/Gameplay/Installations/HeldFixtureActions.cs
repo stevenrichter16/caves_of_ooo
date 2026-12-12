@@ -44,6 +44,12 @@ namespace CavesOfOoo.Core
                 return "It needs open ground right beside water it can fish: a wide pool of falling water, such as a cascade basin.";
             if (kit?.GroundClass == PlacementCheck.IntakeGround && code is PlacementCheck.ClassSpecific or PlacementCheck.OpenNeighbours)
                 return "The intake needs a dry bank beside one mire pool, with the other sides open and clear.";
+            // A trap refused by the country it is in used to say only "Nothing can be set
+            // down in this country", which reads as a dead end to someone who has just
+            // woven one beside the flax. Say where it does go.
+            if (kit?.GroundClass == PlacementCheck.ShoreGround && code is PlacementCheck.PoiZone or PlacementCheck.ProtectedGround
+                or PlacementCheck.Biome or PlacementCheck.UnsupportedZone)
+                return Reason(code) + " Carry it to open ground beside water it can fish: a wide pool of falling water, such as a cascade basin.";
             return Reason(code);
         }
 

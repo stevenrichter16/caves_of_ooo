@@ -315,7 +315,7 @@ namespace CavesOfOoo.Core
                 }
                 tx.AfterCommit(() =>
                 {
-                    MessageLog.Add(storage == null ? "You lift the weir and take " + want + " fish." + (after.Held > want ? " " + (after.Held - want) + " stay in the trap: your pack is full." : "")
+                    MessageLog.Add(storage == null ? "You lift the trap and take " + want + " fish." + (after.Held > want ? " " + (after.Held - want) + (after.Held - want == 1 ? " stays" : " stay") + " in the trap: your pack is full." : "")
                         : $"You store {want} fish in the {storage.Box.GetDisplayName()}.");
                     Diag.Record("furniture", "FishTaken", actor, owner, new { taken = want, left = after.Held - want, box = storage?.Box.ID });
                 });

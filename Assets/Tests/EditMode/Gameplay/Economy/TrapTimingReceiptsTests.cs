@@ -262,30 +262,166 @@ namespace CavesOfOoo.Tests
                 .Sum(i2 => BarterDeal.Units(i2)), "all four, in the end");
         }
 
+        // ════════════════════════════════════════════════════════════════════
+        // a full pack, measured in units (corrected 2026-12-12)
+        // ════════════════════════════════════════════════════════════════════
+        //
+        // The 2026-12-11 report said "a full pack still takes one fish" and "overfills the
+        // pack by one". That test set MaxWeight to 1 on an EMPTY pack: a perch weighs 1,
+        // so the pack had room for exactly one fish and took exactly one. It also counted
+        // stacks, not units. The implementation was right; the test and the report were not.
+
+        private int PerchUnits() => Pack.Objects.Where(item => item.BlueprintName == FishTrapPart.FishBlueprint).Sum(item => BarterDeal.Units(item));
+        private int PerchOnGround() => wild.GetReadOnlyEntities().Where(e => e.BlueprintName == FishTrapPart.FishBlueprint
+            && e.GetPart<PhysicsPart>()?.InInventory == null).Sum(e => BarterDeal.Units(e));
+        private int PerchWeight() { var one = Factory.CreateEntity(FishTrapPart.FishBlueprint); return Math.Max(1, HandlingService.GetWeight(one)); }
+
         /// <summary>
-        /// The obstructed case, measured rather than assumed — and it is not what the row's
-        /// words imply. A pack with no room at all still takes **one** fish and leaves the
-        /// rest in the trap; nothing is dropped and nothing is lost. So the action never
-        /// dead-ends on a full pack, which looks deliberate, but it does overfill the pack
-        /// by one and no text says so. Recorded for the owner rather than changed.
+        /// Carried weight equal to the limit: the collection is refused, says why, and
+        /// leaves the catch, the pond, the pack and the ground exactly as they were.
+        /// </summary>
+        [TestCase("CampFishTrap", 4)] [TestCase("WovenFishTrap", 2)]
+        public void Receipts_APackAtItsLimitTakesNothingAndChangesNothing(string blueprint, int held)
+        {
+            var trap = Set(blueprint, PondX0 - 2, PondY0, "east");
+            Clock.AdvanceClock(4 * FishTrapPart.CatchTicks);
+            Assert.AreEqual(held, Held(trap));
+            Carry("SalvagedTimber");   // something real in the pack, so "full" is not "empty with a limit of zero"
+            Assert.Greater(Pack.GetCarriedWeight(), 0);
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            int stock = Stock().AvailableAt(Now), units = Pack.Objects.Sum(item => BarterDeal.Units(item));
+            Diag.ResetAll(); MessageLog.Clear();
+
+            bool acted = Act(trap, FishTrapPart.Command);
+            TestContext.WriteLine($"{blueprint}: carried {Pack.GetCarriedWeight()} of {Pack.MaxWeight}; acted={acted}; trap {Held(trap)}; pack perch {PerchUnits()};"
+                + $" ground {PerchOnGround()}; pond {Stock().AvailableAt(Now)}; said \"{string.Join(" | ", MessageLog.GetRecent(2))}\"");
+            Assert.IsFalse(acted, "a pack at its limit takes nothing");
+            Assert.AreEqual(held, Held(trap), "the catch stays in the trap");
+            Assert.AreEqual(0, PerchUnits()); Assert.AreEqual(0, PerchOnGround());
+            Assert.AreEqual(units, Pack.Objects.Sum(item => BarterDeal.Units(item)), "the pack is not overfilled");
+            Assert.AreEqual(stock, Stock().AvailableAt(Now), "the pond is not charged for a refusal");
+            Assert.That(string.Join(" ", MessageLog.GetRecent(2)), Does.Contain("You cannot carry any more fish."));
+            var refused = DiagQuery.Apply(new DiagQuery.Filter { Category = "furniture", Kind = "FishTrapRefused", Limit = 4 });
+            Assert.AreEqual(1, refused.Records.Count);
+            Assert.That(refused.Records[0].PayloadJson, Does.Contain("no-room"));
+        }
+
+        /// <summary>Room for exactly one fish: one unit is carried, the rest wait, and the message says so.</summary>
+        [TestCase("CampFishTrap", 4)] [TestCase("WovenFishTrap", 2)]
+        public void Receipts_RoomForExactlyOneFishTakesExactlyOne(string blueprint, int held)
+        {
+            var trap = Set(blueprint, PondX0 - 2, PondY0, "east");
+            Clock.AdvanceClock(4 * FishTrapPart.CatchTicks);
+            Carry("SalvagedTimber");
+            Pack.MaxWeight = Pack.GetCarriedWeight() + PerchWeight();
+            int stock = Stock().AvailableAt(Now);
+            MessageLog.Clear();
+            Assert.IsTrue(Act(trap, FishTrapPart.Command));
+            TestContext.WriteLine($"{blueprint}: took {PerchUnits()}, trap keeps {Held(trap)}; said \"{string.Join(" | ", MessageLog.GetRecent(2))}\"");
+            Assert.AreEqual(1, PerchUnits(), "one unit, counted in the stack");
+            Assert.AreEqual(held - 1, Held(trap));
+            Assert.AreEqual(0, PerchOnGround());
+            Assert.AreEqual(Pack.MaxWeight, Pack.GetCarriedWeight(), "the pack is exactly full, not over");
+            Assert.That(string.Join(" ", MessageLog.GetRecent(2)), Does.Contain($"take 1 fish. {held - 1} {(held - 1 == 1 ? "stays" : "stay")} in the trap: your pack is full."));
+            Assert.IsFalse(Act(trap, FishTrapPart.Command), "and now it is at its limit");
+            Assert.AreEqual(held - 1, Held(trap)); Assert.AreEqual(1, PerchUnits());
+            _ = stock;
+        }
+
+        /// <summary>
+        /// A pack at its limit with a camp box beside the trap: the box row moves the whole
+        /// catch, the pack is untouched, and a box that cannot hold it leaves the catch in the trap.
+        /// </summary>
+        [TestCase("CampFishTrap", 4)] [TestCase("WovenFishTrap", 2)]
+        public void Receipts_AFullPackCanStillStoreTheCatchInANearbyBox(string blueprint, int held)
+        {
+            var trap = Set(blueprint, PondX0 - 2, PondY0, "east");
+            var box = Set("CampBox", PondX0 - 2, PondY0, "north");   // beside the trap and beside you: the row needs both
+            foreach (var seen in new[] { wild.GetEntityCell(box), wild.GetEntityCell(trap) }) seen.IsVisible = seen.Explored = true;   // and both in plain sight
+            Clock.AdvanceClock(4 * FishTrapPart.CatchTicks);
+            Carry("SalvagedTimber");
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            int weight = Pack.GetCarriedWeight();
+            var rows = WorldInteractionSystem.GatherActions(trap, Actor);
+            TestContext.WriteLine($"{blueprint} rows: " + string.Join(" / ", rows.Select(row => row.Display + (row.IsDisabled ? " [" + row.DisabledCode + "]" : ""))));
+            var store = rows.FirstOrDefault(row => row.Name == "StoreTrapFish" && !row.IsDisabled);
+            Assert.IsNotNull(store, "the trap must offer the box beside it");
+            Assert.That(store.Display, Does.Contain($"store {held} fish in"));
+            Assert.IsFalse(Act(trap, FishTrapPart.Command), "the pack itself still takes nothing");
+            Assert.IsTrue(Act(trap, store.Command), string.Join(" | ", MessageLog.GetRecent(2)));
+            int boxed = box.GetPart<ContainerPart>().Contents.Where(item => item.BlueprintName == FishTrapPart.FishBlueprint).Sum(item => BarterDeal.Units(item));
+            TestContext.WriteLine($"{blueprint}: boxed {boxed}, trap {Held(trap)}, pack perch {PerchUnits()}, pack weight {Pack.GetCarriedWeight()} of {Pack.MaxWeight}; said \"{string.Join(" | ", MessageLog.GetRecent(1))}\"");
+            Assert.AreEqual(held, boxed, "the whole catch is in the box, counted in units");
+            Assert.AreEqual(0, Held(trap)); Assert.AreEqual(0, PerchUnits()); Assert.AreEqual(0, PerchOnGround());
+            Assert.AreEqual(weight, Pack.GetCarriedWeight(), "and the pack carries what it carried");
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        // woven and bought traps are the same kind of thing
+        // ════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        /// Both traps have the fishing capability, so both must report a catch when you
+        /// arrive. The arrival reader tested for the bought trap's kind alone, so a woven
+        /// trap with a fish in it said only "You keep here: woven fish trap." Seen in play
+        /// on 2026-12-12 before it was measured here.
+        /// </summary>
+        [TestCase("CampFishTrap")] [TestCase("WovenFishTrap")]
+        public void Receipts_EitherTrapReportsItsCatchOnArrival(string blueprint)
+        {
+            var trap = Set(blueprint, PondX0 - 2, PondY0, "east");
+            string empty = HeldFixtureReader.ArrivalNote(wild);
+            Clock.AdvanceClock(FishTrapPart.CatchTicks);
+            string one = HeldFixtureReader.ArrivalNote(wild);
+            TestContext.WriteLine($"{blueprint}: empty \"{empty}\"; after one period \"{one}\"");
+            Assert.That(empty, Does.StartWith("You keep here: ").And.Not.Contain("holds"), "counter-check: an empty trap reports no catch");
+            Assert.That(one, Does.Contain("fish trap holds 1 by now"));
+            Assert.IsTrue(Act(trap, FishTrapPart.Command));
+            Assert.That(HeldFixtureReader.ArrivalNote(wild), Does.Not.Contain("holds"), "and says nothing once it is emptied");
+        }
+
+        /// <summary>
+        /// The same verbs, the same reader lines and the same saved state for both, through
+        /// placement, a catch, collection, a save and load, and being taken up again.
+        /// The only authored difference is capacity.
         /// </summary>
         [Test]
-        public void AnOverloadedPackStillTakesOneFishAndLosesNone()
+        public void Receipts_TheTwoTrapsBehaveAlikeFromPlacementToPacking()
         {
-            var trap = Set("CampFishTrap", PondX0 - 2, PondY0, "east");
-            Clock.AdvanceClock(2 * FishTrapPart.CatchTicks);
-            Assert.AreEqual(2, Held(trap));
-            Pack.MaxWeight = 1;
-            int fishInPack = Pack.Objects.Count(i2 => i2.BlueprintName == FishTrapPart.FishBlueprint);
-            bool acted = Act(trap, FishTrapPart.Command);
-            int onGround = wild.GetReadOnlyEntities().Count(e => e.BlueprintName == FishTrapPart.FishBlueprint);
-            int inTrap = Held(trap);
-            int nowInPack = Pack.Objects.Count(i2 => i2.BlueprintName == FishTrapPart.FishBlueprint);
-            TestContext.WriteLine($"overloaded pack: acted={acted} trap={inTrap} pack={nowInPack} ground={onGround}"
-                );
-            Assert.AreEqual(2, inTrap + onGround + (nowInPack - fishInPack),
-                "every fish must be somewhere: the trap, the ground or the pack");
-            Pack.MaxWeight = 400;
+            string Shape(string blueprint, int y, out int capacity)
+            {
+                var log = new List<string>();
+                var kit = Carry(blueprint);
+                var fixture = kit.GetPart<PackableFixturePart>();
+                var unplaced = new DescribeContext { Viewer = Actor, Zone = wild, Cell = wild.GetEntityCell(Actor) };
+                log.Add("in pack state: " + (fixture.DescribeState(unplaced) ?? "(none)"));
+                log.Add("in pack verbs: " + string.Join(",", Actions(kit).Select(row => row.Name).Distinct().OrderBy(name => name)));
+                Pack.RemoveObject(kit);
+                var trap = Set(blueprint, PondX0 - 2, y, "east");
+                capacity = Trap(trap).Capacity;
+                log.Add("placed verbs: " + string.Join(",", Actions(trap).Select(row => row.Name + (row.IsDisabled ? "[" + row.DisabledCode + "]" : "")).Distinct().OrderBy(name => name)));
+                Clock.AdvanceClock(FishTrapPart.CatchTicks);
+                log.Add("holding verbs: " + string.Join(",", Actions(trap).Select(row => row.Name + (row.IsDisabled ? "[" + row.DisabledCode + "]" : "")).Distinct().OrderBy(name => name)));
+                log.Add("arrival mentions catch: " + HeldFixtureReader.ArrivalNote(wild).Contains("fish trap holds 1 by now"));
+                var copy = PartRoundTripHelper.RoundTripEntity(trap).GetPart<FishTrapPart>();
+                log.Add($"save keeps held/progress: {(copy.Held, copy.Progress) == (Trap(trap).Held, Trap(trap).Progress)} capacity kept: {copy.Capacity == capacity}");
+                int before = PerchUnits();
+                MessageLog.Clear();
+                log.Add("take: " + Act(trap, FishTrapPart.Command) + " +" + (PerchUnits() - before) + " \"" + string.Join(" | ", MessageLog.GetRecent(1)) + "\"");
+                var up = Actions(trap).FirstOrDefault(row => row.Name == "TakeUpFixture" && !row.IsDisabled)
+                    ?? Actions(trap).FirstOrDefault(row => row.Display.StartsWith("take up", StringComparison.Ordinal) && !row.IsDisabled);
+                log.Add("take up offered: " + (up != null));
+                if (up != null) log.Add("taken up: " + Act(trap, up.Command) + ", back in pack: " + Pack.Objects.Contains(trap));
+                foreach (var perch in Pack.Objects.Where(item => item.BlueprintName == FishTrapPart.FishBlueprint).ToArray()) Pack.RemoveObject(perch);
+                if (Pack.Objects.Contains(trap)) Pack.RemoveObject(trap);
+                return string.Join("\n", log);
+            }
+            string bought = Shape("CampFishTrap", PondY0, out int boughtCapacity);
+            string woven = Shape("WovenFishTrap", PondY0 + 3, out int wovenCapacity);
+            TestContext.WriteLine("-- bought\n" + bought + "\n-- woven\n" + woven);
+            Assert.AreEqual(bought, woven, "the two traps must read and behave alike");
+            Assert.That(bought, Does.Contain("arrival mentions catch: True").And.Contain("take: True +1").And.Contain("taken up: True, back in pack: True"));
+            Assert.AreEqual((4, 2), (boughtCapacity, wovenCapacity), "capacity is the one authored difference");
         }
     }
 }

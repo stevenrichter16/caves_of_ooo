@@ -381,7 +381,8 @@ namespace CavesOfOoo.Core
                             && (outputTemplate == null || outputTemplate.Matches(item))));
                 }
                 int dropped = droppedItems.Count;
-                string yieldName = fixedProduct != null && count > 0 ? products[0].GetDisplayName() : product;
+                // The yield is named as the player will see it in the pack ("salvaged timber"), not by its blueprint ("SalvagedTimber").
+                string yieldName = count > 0 && products.Length > 0 && products[0] != null ? products[0].GetDisplayName() : product;
                 transaction.AfterCommit(()=>audio?.Publish());
                 transaction.AfterCommit(() =>
                 {

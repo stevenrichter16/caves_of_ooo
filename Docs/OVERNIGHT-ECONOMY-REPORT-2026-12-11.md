@@ -44,7 +44,12 @@ Nineteen commits, all pushed to `origin/main` and confirmed remotely
   set it on a pond, come back a day later with two perch. Nothing is spent.
 - **Sell those perch for what they are worth, twice over.** Morrowfast's cook
   pays a shortage premium when her shelf is bare, and Tine's inn pays full lot
-  worth while its weir is gapped — 10 drams for four perch instead of 7, or 3.
+  worth while its weir is gapped — 20 drams for four perch instead of 7.
+  *(Corrected 2026-12-12: this line said 10. Verified by
+  `TimberCampNeedTests.TinesStandingShortageIsNotFinite`: 4 lake perch, sold over
+  the counter to Perret Reedfall, innkeeper at Tine, weir gapped, her purse 250,
+  an ordinary character's trade performance: worth 20, paid 20. The 10 is a
+  different sale: a booked delivery to Morrowfast's short kitchen.)*
 - **Watch the shortage reopen.** The settlement's own residents eat the dish, so
   the premium comes back without the player buying anything back.
 - **Chop and build instead.** Buy a hatchet for 35, fell two trees, build a camp
@@ -294,10 +299,13 @@ re-placed before each build — the first attempt tonight failed on exactly that
    source's.
 2. **A real GUI play session** of the fishing and artisan routes, with
    screenshots. Everything else is measured; this is the one claim I cannot make.
-3. **A full pack still takes one fish.** Measured tonight: with no room at all, a
-   collect takes one perch and leaves the rest in the trap. Nothing is lost and
-   the action never dead-ends, which looks deliberate — but it overfills the pack
-   by one item and no text says so. Your call which way to settle it.
+3. ~~A full pack still takes one fish.~~ **Wrong, corrected 2026-12-12.** The
+   test set the limit to 1 on an empty pack; a perch weighs 1, so there was room
+   for exactly one and it took exactly one. It also counted stacks, not units.
+   Measured properly (`TrapTimingReceiptsTests`, both traps): carried weight equal
+   to the limit takes nothing and changes nothing ("You cannot carry any more
+   fish."); room for one takes one and says how many stay; a camp box beside the
+   trap takes the whole catch. The implementation was right.
 4. **Storage-fixture worth.** A camp box is worth 40 and a base chest 0, while
    the chest retails at 115. One of those two numbers is wrong.
 5. `shape_head` burns a 30-dram tepuibone into a 5-dram part. Either the recipe
