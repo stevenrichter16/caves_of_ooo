@@ -63,5 +63,53 @@ Open: 1, 5 (partly: Sella's reader now names the loading point), 6, 7.
 | 3390-3430 | two trees beside it: "chop for timber (3)" each. 10 timber in three actions. Timber is not scarce here: 40-odd trees in this one zone. |
 | 3440 | timber's action list: braced pump intake 1, camp box 4, guard frame 3, wooden chest 6, hoe 2, haft 1. Made a camp box (4). Log: "You prepare 4 salvaged timber." It does not say what was made. 6 lengths left for the camp. |
 | 3480 | pond: "You keep here: woven fish trap." (old build; the fixed line adds the catch) |
+| 3480-3600 | pond again (new build): "As you left it: fish trap holds 2 by now." Set the camp box down beside the trap. A sky-sari (level 12, 2d8, stoop for double) dropped on the level-1 character for 40 of 40. Dead. Loaded the last save, took the 2 perch and left at once. |
+| ~4000 | Drowned Ledger, arrival 39,11. Survey line at 42,15: "(out of line) ... Mend for good: oak haft 0/3, leather binding 0/1; Patch (700 turns): willow haft 0/2". Nothing on the line names timber or the quartermaster. |
+| 4000-5900 | about 190 steps looking for the quartermaster. He is Harlun Rusk, inside a hall at the far east (68,6), reached through one door on its south side. His chat says nothing about timber. |
+| 5900 | examine: "Wants 6 more salvaged timber (6 in all) to cut six stakes for the worst of the line ... You carry 6: 18 drams for the lot, which is all it wants." |
+| 5910 | sell side: timber x6 = 18, camp box 14, perch x2 = 3; he holds 150. Sold 4 with the quantity picker: +12, purse 20 -> 32. Log read "You trade 4 salvaged timber (x6) for nothing. You receive 12 drams." (fixed). Reader: "Wants 2 more (4 of 6 set aside) ... Has taken 1 lot from travellers." |
+| 5920 | F5, quit, relaunch, Continue: still "Wants 2 more salvaged timber (4 of 6 set aside)". |
+| 5930 | sold the last 2: +6, purse 38. Field notes: "The camp has its six lengths...". Reader: "Six stakes cut from travellers' timber are holding the survey line for about 700 more turns. When they give, the camp will want 6 more salvaged timber; until then it pays only the counter rate." |
+| 6270 | survey line: "(patched) (about 360 more turns)". 700 turns is 70 steps in play, so the stakes had half gone before I crossed the camp. The row now holds two days (fixed, in the next build). |
+| 8060 | left, fished, sold in Morrowfast, came back. On arrival: "The patch stakes at the Drowned Ledger have bent with the peat. The line is out again." Line reads "(out of line)". Quartermaster: "Wants 6 more salvaged timber (6 in all) ... Travellers' salvaged timber has gone into this 1 time. Has taken 2 lots from travellers." |
+
+The four questions, answered from the screen:
+
+1. How much and why: six lengths, to cut six stakes for the worst of the line (his examine text; not his chat).
+2. Less or more: carrying 4 he quotes 12 "and it would still want 2"; a test prints the nine-length quote (6 at the camp's price, 3 at the counter rate).
+3. Where it went: the survey line itself reads "(patched)" with the time left, and the camp's field notes announce it.
+4. What makes another delivery worth it: the stakes give, the line reads out again and he wants six more.
+
+Two practical uses compared: a camp box (4 lengths) sells for 14; the same 4 lengths pay 12 at the camp's price. So the box is the better sale and the better tool, and the camp's premium (3 a length against a counter rate of about 1) only beats raw timber. The camp matters as a place to sell the lengths left over after building, not as a rival to building.
+
+Problems found on this trip:
+
+1. The sky-sari at the nearest pond killed a new character outright, twice, without a warning I saw. Not changed (bestiary balance is not mine to move tonight); see the final report.
+2. The quartermaster is hard to find and silent in chat. The broken line now says "The camp's quartermaster buys salvaged timber to stake the worst of it." (fixed), and the timber's description names the camp. His chat is still silent, and the hall is still at the far end.
+3. Timber is abundant: 10 lengths in three actions. The six-length need is a ten-minute errand, not a livelihood, unless the route is the cost.
+4. The 700-turn hold (fixed: two days), the sale wording (fixed), the unnamed product (fixed).
 
 Screenshots: `Docs/Verification/LivelihoodNight-2026-12-12/timber-trip/`.
+
+## Fishing trip 2: the four-fish handoff (guided)
+
+| tick | what happened |
+|---|---|
+| 6620 | pond: "As you left it: fish trap holds 2 by now." Took 2 (4 perch in the pack) and left on the same turn. Staying one more turn the first time was a second death by sky-sari. |
+| 6870 | Sella Kettle, examine: "You carry 4 lake perch: 7 drams over the counter for all 4. One delivery takes 3: up to 15 drams, and you keep 1. Deliveries start at west bridge loading point." |
+| 7160 | loading point row: "send 3 lake perch to Sella Kettle (15 drams), keep 1". Hint: "Buyer pays the 6-dram fare ... One handoff takes up to 3; the other 1 stay in your pack." (grammar fixed) |
+| 7170 | "Sella Kettle books the porter and sets aside 15 drams for the sale." Pack: 1 perch. No dropping, no rearranging. |
+| 7440-7640 | "Mira Reed collects the lake perch from the loading point." "Sella Kettle receives the lake perch. Your payment is ready." "Sella Kettle cooks 1 lake perch over The Second Bowl outside stove." |
+| 7640 | her menu: "Sella Kettle received 3 lake perch. Payment ready: 15 drams." Collected: purse 38 -> 53. |
+| 7740 | "Edden Brack takes roasted lake perch from Sella Kettle's counter." She cooks the next. |
+
+Receipt: 3 perch by delivery 15 drams (5 each) against 7 for all 4 over the counter (under 2 each). The kept perch is worth about 2 at her counter.
+
+Screenshots: `Docs/Verification/LivelihoodNight-2026-12-12/four-fish-handoff/`.
+
+
+## Test evidence notes
+
+- Six failures seen in tonight's wider runs also fail, the same way, with every file changed tonight put back to `5935560d3` (run `base1`, same clone, same Unity): `DensityAuthoredExamineCoverage("Campfire")`, `DensityLootCensus(20,20,7)`, `SoddenPreparationInput("valid")`, and three `SpreadLandscapeVariety` zones. They are not from tonight's work.
+- `GatheredTrapExpeditionTests` (two tests) fail when `FlatPixelRainSeamTests` runs before them in the same batch: the allotment then has no knotflax to gather. They pass in a batch without it (run `h14`, 256 of 256). That is a test-order dependence, probably weather left set by the rain fixture; not fixed tonight.
+- The cord's own examine text already says three coils weave a trap (`MaterialUseDescription`), so "no clue from cord to trap" in the first trip's list was wrong: the clue is there, in the item's uses.

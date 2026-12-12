@@ -39,12 +39,18 @@ namespace CavesOfOoo.Core
         public string Standing { get; }
         /// <summary>How long what the delivery builds holds, in turns; 0 uses the site's own patch length.</summary>
         public int Holds { get; }
+        /// <summary>
+        /// Optional. What the broken installation itself says about who is buying
+        /// ("The quartermaster in the east hall buys..."), so the need can be found
+        /// from the thing that is broken and not only from the counter.
+        /// </summary>
+        public string Pointer { get; }
         public bool Finite => Need > 0;
         internal PlaceDemandDefinition(PlaceDemandRow row)
         {
             Place = row.Place; SiteId = row.SiteId; StockTable = row.StockTable;
             Wants = row.Wants; WantsName = row.WantsName; Reason = row.Reason; Supplied = row.Supplied;
-            Need = row.Need; Holds = row.Holds; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing;
+            Need = row.Need; Holds = row.Holds; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer;
         }
         public bool Whole => !string.IsNullOrEmpty(Place) && !string.IsNullOrEmpty(SiteId)
             && !string.IsNullOrEmpty(StockTable) && !string.IsNullOrEmpty(Wants)
@@ -54,7 +60,7 @@ namespace CavesOfOoo.Core
     }
 
     [Serializable] internal sealed class PlaceDemandRow
-    { public string Place, SiteId, StockTable, Wants, WantsName, Reason, Supplied, Use, Fulfilled, Standing; public int Need, Holds; }
+    { public string Place, SiteId, StockTable, Wants, WantsName, Reason, Supplied, Use, Fulfilled, Standing, Pointer; public int Need, Holds; }
     [Serializable] internal sealed class PlaceDemandFile { public PlaceDemandRow[] Demands; }
 
     /// <summary>
@@ -108,6 +114,16 @@ namespace CavesOfOoo.Core
             foreach (var definition in All)
                 if (definition.Place == place && definition.StockTable == stockTable) return definition;
             return null;
+        }
+
+        /// <summary>What a broken installation says about who buys for it, or "".</summary>
+        public static string PointerFor(string place, string siteId)
+        {
+            LoadDefaults();
+            if (string.IsNullOrEmpty(place) || string.IsNullOrEmpty(siteId)) return "";
+            foreach (var definition in All)
+                if (definition.Place == place && definition.SiteId == siteId) return definition.Pointer ?? "";
+            return "";
         }
 
         /// <summary>

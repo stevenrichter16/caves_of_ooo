@@ -69,6 +69,26 @@ namespace CavesOfOoo.Tests
                 .Sum(item => item.GetPart<StackerPart>()?.StackCount ?? 1);
         }
 
+        /// <summary>
+        /// Found in play on 2026-12-12: the line named oak and willow and nothing else,
+        /// and the quartermaster took about 190 steps to find. The broken line now says
+        /// who is buying for it; a patched or mended line does not.
+        /// </summary>
+        [Test]
+        public void TheBrokenLineSaysWhoBuysForIt()
+        {
+            var camp = Arrive();
+            var line = camp.Zone.GetAllEntities().First(item => item.BlueprintName == "SurveyLine").GetPart<PlaceSiteObjectPart>();
+            string Reads() => line.DescribeState(new DescribeContext { Viewer = camp.Player, Zone = camp.Zone, Cell = camp.Zone.GetEntityCell(line.ParentEntity), Full = true });
+            TestContext.WriteLine("out: " + Reads());
+            Assert.That(Reads(), Does.Contain("quartermaster buys salvaged timber"));
+            Sell(camp, Timber(camp, Need));
+            TestContext.WriteLine("staked: " + Reads());
+            Assert.That(Reads(), Does.Not.Contain("quartermaster buys"), "a holding line asks for nothing");
+            Assert.AreEqual("", PlaceDemands.PointerFor("Tine", "Weir"), "a place that authored no pointer says nothing");
+            Assert.AreEqual("", PlaceDemands.PointerFor(null, "SurveyLine"));
+        }
+
         private Camp Arrive()
         {
             var manager = new OverworldZoneManager(factory, 64);

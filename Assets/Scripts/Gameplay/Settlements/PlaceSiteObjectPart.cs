@@ -73,7 +73,8 @@ namespace CavesOfOoo.Core
             if (site.Stage >= RepairStage.StableRepair) return "Mended, and working.";
             if (ContractStatus is string booked) return booked;
             if (site.Stage == RepairStage.TemporarilyPurified) { string left = Remaining(site); return "Patched for now" + (left == "" ? "." : ": it holds " + left + ", then fails.") + (context.Full ? " " + Advice(data, site, context.Viewer) : ""); }
-            return data.Broken + (context.Full ? " " + Advice(data, site, context.Viewer) : "");
+            string pointer = context.Full ? PlaceDemands.PointerFor(Place, SiteId) : "";
+            return data.Broken + (context.Full ? " " + Advice(data, site, context.Viewer) : "") + (pointer == "" ? "" : " " + pointer);
         }
 
         internal string ExamineRepairRequirements()
