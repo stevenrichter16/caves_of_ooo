@@ -49,8 +49,6 @@ namespace CavesOfOoo.Core
             new[] { "Mushroom", "RawMeat", "EmberwheatSeed", "WaterTonic", "CampHearth", "PoisonGasGrenade" });
         static readonly string[] WeaponChoices = { "SplitHaftTokenTrinket", "Mace", "Hatchet", "LongSword", "Battleaxe", "Warhammer",
             "SteelBladeComponent", "SerratedEdgeComponent", "StunGasGrenade" };
-        // The daily lot includes the smith's ration of dry knotflax chaff.
-        static readonly IReadOnlyList<BrewPropertyAmount> WorkshopKindling = new[] { new BrewPropertyAmount("combustible", 1) };
         static readonly Profile Weaponsmith = new Profile("WeaponsmithStock",
             new[] { "Dagger", "ShortSword", "Spear", "OakHaftComponent", "LeatherBindingComponent" }, new[] { 1, 1, 1, 1, 1 }, WeaponChoices);
         static readonly Profile CinderholdSmith = new Profile("WeaponsmithStock",
@@ -232,29 +230,36 @@ namespace CavesOfOoo.Core
         }
         static bool HasWeaponWorkshop(Profile profile) => profile == Weaponsmith || profile == CinderholdSmith;
 
-        static Entity WorkshopMoss(Entity merchant)
+        /// <summary>
+        /// The unit of quenching stock this workshop would put into its next lot, or null.
+        /// <see cref="WorkshopQuenchStock.Supported"/> is walked in its own order, so a
+        /// shelf holding both materials spends the fire first and the readout can say so
+        /// before the traveller pays for the sword in the case.
+        /// </summary>
+        static Entity WorkshopQuench(Entity merchant)
         {
             var pack = merchant.GetPart<InventoryPart>();
-            return pack?.Objects.FirstOrDefault(item => item?.BlueprintName == "FireMoss"
-                && item.GetPart<ReagentPart>() is { } reagent && reagent.ParentEntity == item
-                && !LocalPorterReservationPart.Blocks(item) && pack.CanConsumeOne(item) && Key(merchant, item) != null
-                && BurningQuench(ResolveWorkshopBrew(reagent)));
+            if (pack == null) return null;
+            foreach (var material in WorkshopQuenchStock.Supported)
+                foreach (var item in pack.Objects)
+                    if (item?.BlueprintName == material.Blueprint && WorkshopQuenchStock.MaterialOf(item) == material
+                        && !LocalPorterReservationPart.Blocks(item) && pack.CanConsumeOne(item) && Key(merchant, item) != null)
+                        return item;
+            return null;
         }
 
-        static BrewResult ResolveWorkshopBrew(ReagentPart reagent)
-            => BrewResolver.Resolve(new[] { reagent.GetProperties(), WorkshopKindling });
-
-        static bool BurningQuench(BrewResult brew) => brew.IsBrew && brew.Effects.Count == 1 && brew.HasEffect("Burning");
-
-        static bool ApplyWorkshopTemper(Entity blade, Entity moss)
+        static bool ApplyWorkshopTemper(Entity blade, Entity stock)
         {
-            // Same resolved burning brew and metal fatigue the player's quench uses.
+            // Same resolved brew and metal fatigue the player's own quench uses; the row
+            // only decides which brew, and the naming and the on-hit spec stay the
+            // tempering service's business, so a third material needs nothing here.
             var melee = blade.GetPart<MeleeWeaponPart>();
             if (melee?.GetType() != typeof(MeleeWeaponPart) || melee.BaseDamage != "1d8" || melee.PenBonus != 2
                 || melee.HitBonus != 0 || melee.Stat != "Strength" || melee.Attributes != "Cutting LongBlades"
                 || melee.OnHitEffectsRaw != "" || melee.EmitGasOnHitRaw != "") return false;
-            var brew = ResolveWorkshopBrew(moss.GetPart<ReagentPart>());
-            return BurningQuench(brew) && WeaponTemperingService.TryTemperPreparedBlade(blade, brew);
+            if (WorkshopQuenchStock.MaterialOf(stock) is not { } material) return false;
+            var brew = WorkshopQuenchStock.Resolve(stock.GetPart<ReagentPart>());
+            return WorkshopQuenchStock.Quenches(brew, material) && WeaponTemperingService.TryTemperPreparedBlade(blade, brew);
         }
         static long UsableUnits(Entity merchant, string blueprint, string key)
         {
@@ -374,7 +379,7 @@ namespace CavesOfOoo.Core
             try
             {
                 if (!transaction.TryClaim(merchant, merchant, "MerchantConsignment")) return false;
-                var moss = specialDue && HasWeaponWorkshop(profile) ? WorkshopMoss(merchant) : null;
+                var moss = specialDue && HasWeaponWorkshop(profile) ? WorkshopQuench(merchant) : null;
                 string mossKey = moss == null ? null : Key(merchant, moss);
                 int mossUnits = moss == null ? 0 : BarterDeal.Units(moss);
                 var expected = state == null ? null : new StateReceipt(state);
@@ -438,7 +443,7 @@ namespace CavesOfOoo.Core
                 if (!Valid(merchant, zone, profile) || TraderRestockSystem.Factory != factory
                     || merchant.GetPart<InventoryPart>() != pack || merchant.GetPart<MerchantStockPart>() != state
                     || activity.Views > 0 || activity.Trades > 0 || HasOffer(activity)
-                    || moss != null && (WorkshopMoss(merchant) != moss || Key(merchant, moss) != mossKey || BarterDeal.Units(moss) != mossUnits)
+                    || moss != null && (WorkshopQuench(merchant) != moss || Key(merchant, moss) != mossKey || BarterDeal.Units(moss) != mossUnits)
                     || specialDue && ProjectBonus(profile, zone) != bonus
                     || staplesDue && Enumerable.Range(0, profile.Staples.Length).Any(n => UsableUnits(merchant, profile.Staples[n], stapleKeys[n]) != heldUnits[n])
                     || products.Any(i => i.ID != productIds[i] || BarterDeal.Units(i) != productCounts[i] || Key(staging, i) != productKeys[i])
@@ -536,8 +541,10 @@ namespace CavesOfOoo.Core
                 return state.BonusApplied && ProfileFor(merchant) == GantryCaravan
                     ? "* Wellmeet imports restock after a game day." : "";
             if (HasWeaponWorkshop(ProfileFor(merchant)))
-                return WorkshopMoss(merchant) != null ? "* Daily specials. Fire-moss ready for the next lot."
-                    : "* Daily specials. Sell fire-moss for flame quenching.";
+            {
+                var next = WorkshopQuenchStock.MaterialOf(WorkshopQuench(merchant));
+                return "* Daily specials. " + WorkshopQuenchStock.Explain(merchant, next);
+            }
             return "* Specials change after a game day. Staples return periodically.";
         }
         public static string ProjectBenefit(Entity merchant)

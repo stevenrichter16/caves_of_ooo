@@ -134,7 +134,7 @@ namespace CavesOfOoo.Core
                 return false;
             }
             var stock = Buyer.GetPart<InventoryPart>().Objects;
-            long onHand = stock.Where(item => item?.BlueprintName == MaterialBlueprint
+            long onHand = stock.Where(item => Accepts(item?.BlueprintName)
                     && WorldResourceActions.Carried(Buyer, item, single: false))
                 .Sum(item => (long)Count(item));
             if (onHand + quote.Units > MaxUnits)

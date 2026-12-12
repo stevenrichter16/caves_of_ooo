@@ -60,8 +60,8 @@ namespace CavesOfOoo.Core
             {
                 // A stack larger than one handoff is not refused: the courier takes the
                 // eligible part and the rest stays in the seller's pack.
-                int held = Count(cargo), units = Math.Min(held, MaxUnits);
-                if (cargo?.BlueprintName != MaterialBlueprint || units < 1
+                int held = Count(cargo), units = Math.Min(held, Math.Min(MaxUnits, WorkshopQuenchStock.IntakeRoom(this)));
+                if (!Accepts(cargo?.BlueprintName) || units < 1
                     || held > units && cargo.GetPart<StackerPart>()?.CanSplit() != true
                     || !WorldResourceActions.Carried(actor, cargo, single: false) || LocalPorterReservationPart.Blocks(cargo)
                     || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !FitsUnits(cargo, units)) continue;

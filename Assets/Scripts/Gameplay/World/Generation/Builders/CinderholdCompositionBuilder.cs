@@ -283,7 +283,9 @@ namespace CavesOfOoo.Core
                 && staged.First(entry => entry.e.BlueprintName == "Weaponsmith").e is { } buyer
                 && !buyer.HasPart<MerchantPickupPart>())
             {
-                buyer.AddPart(new MerchantPickupPart { Worker = worker, MaterialBlueprint = "FireMoss", MaterialName = "fire-moss", MaxUnits = 3 });
+                buyer.AddPart(new MerchantPickupPart { Worker = worker, MaterialBlueprint = "FireMoss",
+                    MaterialBlueprintsRaw = WorkshopQuenchStock.AcceptedRaw, MaterialName = WorkshopQuenchStock.AcceptedNames,
+                    MaxUnits = WorkshopQuenchStock.Commission });
                 worker.AddPart(new MerchantPickupCarrierPart { Buyer = buyer });
                 staged.First(entry => entry.e.BlueprintName == "CinderholdNoticeBoard").e.GetPart<ExaminablePart>().Text
                     += "\nLeave a stack of fire-moss in your camp box and speak to the smith to book pickup.";

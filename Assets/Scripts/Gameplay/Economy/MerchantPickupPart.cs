@@ -17,6 +17,15 @@ namespace CavesOfOoo.Core
         public override string Name => "MerchantPickup";
         public Entity Worker, Seller, Box, Cargo;
         public string MaterialBlueprint, MaterialName, OrderID, Note;
+        /// <summary>
+        /// Every blueprint this order's intake takes, comma-separated, when it takes more
+        /// than <see cref="MaterialBlueprint"/>. Empty means the one blueprint, which is
+        /// every order that existed before a shop wanted a choice of materials. The three
+        /// intakes -- a one-off booking, a handoff at the loading point and the daily
+        /// return -- all read it through <see cref="Accepts"/>, so a shop that adds a
+        /// material adds it here and nowhere in the porter's walk or the payment.
+        /// </summary>
+        public string MaterialBlueprintsRaw;
         public int MaxUnits, Units, Price, Fare, Escrow, Payout, Revision;
         public long PayoutRevision;
         public int BoxX, BoxY, LandingX, LandingY;
@@ -190,7 +199,13 @@ namespace CavesOfOoo.Core
                 }
                 if (dailyQuote != null) offered |= AddScheduleQuote(actor, box, site, dailyQuote, actions);
             }
-            if (!offered)
+            // A full commission is said even when a standing agreement is still on offer:
+            // the agreement is about future mornings, and the traveller standing here with
+            // a boxful today is owed the reason nothing can be sent now.
+            if (WorkshopQuenchStock.IntakeRoom(this) == 0)
+                actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-full",
+                    $"{PickupBuyerName} has all the {MaterialName} she can use. She works one unit into each day's lot; come back when some of it is spent.");
+            else if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
                     firstWait ?? (LoadingPost != null
                         ? $"Carry {MaterialName} to {LoadingPost.GetDisplayName()} and hand over up to {MaxUnits} there, or put one stack of up to {MaxUnits} in your installed camp box on the loading verge. The porter needs a clear walk and the buyer needs funds."
@@ -232,10 +247,20 @@ namespace CavesOfOoo.Core
                 || WorldClock.CurrentTick < 0 || !CarrierAvailableForBooking(zone)
                 || TradeSystem.TraderUnableToTrade(Buyer, out _)
                 || box.GetPart<ContainerPart>() is not { IsLocked: false } store) return false;
-            var matches = store.Contents.Where(item => item?.BlueprintName == MaterialBlueprint).Take(2).ToArray();
+            var matches = store.Contents.Where(item => Accepts(item?.BlueprintName)).Take(2).ToArray();
             if (matches.Length != 1) return false;
             var cargo = matches[0];
             int units = Count(cargo);
+            // A finite commission is the buyer's own ceiling, on top of what one porter
+            // can carry: she is paying a fare for this lot, so she will not book more
+            // than she can still use right now. Three boundaries matter here. A lot
+            // already on the road keeps its agreed payment however the shelf fills while
+            // it walks, so this is a booking rule and not a delivery rule. A standing
+            // daily agreement is about future mornings, not this one, so it is not capped
+            // here either -- the dispatch has always checked the shelf on the day
+            // (MerchantPickupSchedule). And a pickup order for anything else is none of
+            // this rule's business.
+            if (!dailyReturn && units > WorkshopQuenchStock.IntakeRoom(this)) return false;
             if (units < 1 || units > MaxUnits || !Contained(box, cargo) || LocalPorterReservationPart.Blocks(cargo)
                 || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !Fits(cargo)) return false;
             quote = QuoteFor(actor, zone, box, cargo, out wait, dailyReturn);
@@ -513,7 +538,11 @@ namespace CavesOfOoo.Core
 
         private bool Claim(InventoryTransaction tx, Entity actor, Entity cargo) => tx.TryClaim(Buyer, actor, Name)
             && tx.TryClaim(Worker, actor, Name) && tx.TryClaim(cargo, actor, Name);
-        private bool TermsMatch() => Cargo?.BlueprintName == MaterialBlueprint && Units > 0 && Units == Count(Cargo);
+        // The live order's own terms, re-checked at every step of the walk and before
+        // every commit. It asks the intake what it takes, not one blueprint: a shop with
+        // a choice of materials books the one that was actually in the box, and an order
+        // for a single material is the same question with one answer.
+        private bool TermsMatch() => Accepts(Cargo?.BlueprintName) && Units > 0 && Units == Count(Cargo);
         private bool Pending(Zone zone) => Phase == MerchantPickupPhase.Collecting && Funded && TermsMatch()
             && StandingSource(Box, zone) && zone.GetEntityPosition(Box) == (BoxX, BoxY)
             && Mark(Box) != null && Mark(Cargo) != null && SourceContains(Box, Cargo);
@@ -526,6 +555,15 @@ namespace CavesOfOoo.Core
         private bool Fits(Entity cargo, bool alreadyCarried = false) =>
             LocalPorterPart.FitsWeight(Worker, cargo, InventoryPart.GetItemWeight(cargo), alreadyCarried, out _);
         private static int Count(Entity item) => item?.GetPart<StackerPart>()?.StackCount ?? (item == null ? 0 : 1);
+        /// <summary>Whether this order's intake takes that blueprint at all.</summary>
+        internal bool Accepts(string blueprint)
+        {
+            if (string.IsNullOrEmpty(blueprint)) return false;
+            if (string.IsNullOrEmpty(MaterialBlueprintsRaw)) return blueprint == MaterialBlueprint;
+            foreach (var entry in MaterialBlueprintsRaw.Split(','))
+                if (entry.Trim() == blueprint) return true;
+            return false;
+        }
         private static bool Contained(Entity box, Entity cargo) =>
             box.GetPart<ContainerPart>() is { IsLocked: false } store && cargo.SpatialZone == null
             && cargo.GetPart<PhysicsPart>() is { Takeable: true, Equipped: null } physics && physics.InInventory == box

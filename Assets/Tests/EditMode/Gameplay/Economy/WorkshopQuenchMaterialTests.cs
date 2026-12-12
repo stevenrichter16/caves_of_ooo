@@ -1,0 +1,308 @@
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using NUnit.Framework;
+
+namespace CavesOfOoo.Tests
+{
+    /// <summary>
+    /// The smith's second quenching material, and the finite commission both routes fill.
+    /// The fire-moss trip that is already played and recorded
+    /// (Docs/Verification/MachineSystems/BrinnaDailyPickup20261130) stays the regression
+    /// case in WeaponMerchantConsignmentTests; this file is the second material and the
+    /// arithmetic that must hold with two of them on one shelf.
+    /// </summary>
+    public sealed class WorkshopQuenchMaterialTests : FiftyWorldFixture
+    {
+        CavesOfOoo.Data.EntityFactory oldTrader, oldRestock;
+
+        [SetUp] public void PrepareWorkshop()
+        {
+            oldTrader = TraderPart.Factory; oldRestock = TraderRestockSystem.Factory;
+            TraderPart.Factory = null; TraderRestockSystem.Factory = Factory; Zone.ZoneID = "Overworld.14.9.0";
+            Pack.MaxWeight = 1000; TradeSystem.SetDrams(Actor, 10000);
+        }
+        [TearDown] public void RestoreWorkshop()
+        { TraderPart.Factory = oldTrader; TraderRestockSystem.Factory = oldRestock; }
+
+        Entity Smith()
+        {
+            var e = Place("Weaponsmith"); e.ID = "general-weapon-supply";
+            e.GetPart<InventoryPart>().MaxWeight = 1000; TradeSystem.SetDrams(e, 10000);
+            return e;
+        }
+        /// <summary>A smith who also runs a porter order, so the commission applies.</summary>
+        Entity Commissioner()
+        {
+            var e = Smith();
+            var worker = Place("CinderholdWorkshopPorter", 12, 10);
+            e.AddPart(new MerchantPickupPart
+            {
+                Worker = worker, MaterialBlueprint = "FireMoss",
+                MaterialBlueprintsRaw = WorkshopQuenchStock.AcceptedRaw,
+                MaterialName = WorkshopQuenchStock.AcceptedNames, MaxUnits = WorkshopQuenchStock.Commission,
+            });
+            return e;
+        }
+        static int Units(Entity e, string bp) =>
+            e.GetPart<InventoryPart>().Objects.Where(x => x.BlueprintName == bp).Sum(BarterDeal.Units);
+        MerchantStockPart Start(Entity e, int tick = 10)
+        { Assert.True(MerchantStockService.Reconcile(e, Zone, tick)); var s = e.GetPart<MerchantStockPart>(); Assert.NotNull(s); return s; }
+        static Entity Tempered(MerchantStockPart stock) => stock.Specials.SingleOrDefault(x => x.HasPart<WeaponTemperPart>());
+        Entity Saved(Entity e)
+        {
+            using var stream = new MemoryStream();
+            var w = new SaveWriter(stream); w.WriteEntityReference(e); w.WriteQueuedEntityBodies();
+            stream.Position = 0; var r = new SaveReader(stream, Factory);
+            var copy = r.ReadEntityReference(); r.ReadEntityBodies(); return copy;
+        }
+
+        // ══════════════════ the second material ══════════════════
+
+        [Test]
+        public void SoldFrostLichenSustainsOneFrostQuenchedSpecialPerRotation()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            for (int i = 0; i < 2; i++) Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
+            Assert.AreEqual(2, Units(smith, "FrostLichen"));
+            for (int day = 1; day <= 2; day++)
+            {
+                Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 1200 * day));
+                var sword = Tempered(stock);
+                Assert.NotNull(sword, "day " + day + " produced no quenched blade");
+                Assert.AreEqual("LongSword", sword.BlueprintName);
+                Assert.That(sword.GetDisplayName(), Does.Contain("frost-quenched"));
+                Assert.That(sword.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Frozen,"));
+                Assert.AreEqual(1, sword.GetPart<WeaponTemperPart>().TemperCount);
+                Assert.AreEqual(2 - day, Units(smith, "FrostLichen"));
+            }
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 3610));
+            Assert.IsNull(Tempered(stock), "a later rotation after the supply ran out still quenched something");
+        }
+
+        [Test]
+        public void TheForgeWorksFireFirstAndTheShelfSaysWhichIsNext()
+        {
+            var smith = Commissioner();
+            var stock = Start(smith);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
+            Assert.That(MerchantStockService.Describe(smith), Does.Contain("fire-moss").IgnoreCase,
+                "with both on the shelf the readout did not name the one she will use next");
+
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.That(Tempered(stock).GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Burning,"));
+            Assert.Zero(Units(smith, "FireMoss"));
+            Assert.AreEqual(1, Units(smith, "FrostLichen"));
+
+            Assert.That(MerchantStockService.Describe(smith), Does.Contain("frost lichen").IgnoreCase);
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.That(Tempered(stock).GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Frozen,"));
+        }
+
+        [Test]
+        public void TheTwoQuenchesPutDifferentThingsOnTheBlade()
+        {
+            var burner = Smith();
+            var chiller = Place("Weaponsmith", 13, 10);
+            chiller.ID = "second-weapon-supply";
+            chiller.GetPart<InventoryPart>().MaxWeight = 1000; TradeSystem.SetDrams(chiller, 10000);
+            var hot = Start(burner); var cold = Start(chiller);
+            Assert.True(TradeSystem.SellToTrader(Actor, burner, Carry("FireMoss")));
+            Assert.True(TradeSystem.SellToTrader(Actor, chiller, Carry("FrostLichen")));
+            Assert.True(MerchantStockService.Reconcile(burner, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(chiller, Zone, 1210));
+            string burning = Tempered(hot).GetPart<MeleeWeaponPart>().OnHitEffectsRaw;
+            string frozen = Tempered(cold).GetPart<MeleeWeaponPart>().OnHitEffectsRaw;
+            Assert.AreNotEqual(burning, frozen);
+            Assert.That(burning, Does.Contain("Burning").And.Not.Contain("Frozen"));
+            Assert.That(frozen, Does.Contain("Frozen").And.Not.Contain("Burning"));
+        }
+
+        [Test]
+        public void TheFrostBladeSurvivesContinueAndStillCarriesItsCold()
+        {
+            var original = Smith();
+            Start(original);
+            Assert.True(TradeSystem.SellToTrader(Actor, original, Carry("FrostLichen")));
+            var smith = Saved(original);
+            Assert.True(Zone.RemoveEntity(original));
+            Assert.True(Zone.AddEntity(smith, 11, 10));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            var sword = Tempered(smith.GetPart<MerchantStockPart>());
+            Assert.NotNull(sword);
+            Assert.Zero(Units(smith, "FrostLichen"));
+            var loaded = Saved(smith);
+            var carried = Tempered(loaded.GetPart<MerchantStockPart>());
+            Assert.AreEqual(sword.ID, carried.ID);
+            Assert.That(carried.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Frozen,"));
+            Assert.True(TradeSystem.BuyFromTrader(Actor, smith, sword));
+            Assert.Contains(sword, Pack.Objects);
+            Assert.That(sword.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Frozen,"));
+        }
+
+        // ══════════════════ what she says ══════════════════
+
+        [Test]
+        public void SheSaysWhatSheWantsHowManyAndWhatItWillDo()
+        {
+            var smith = Commissioner();
+            Start(smith);
+            string empty = MerchantStockService.Describe(smith);
+            Assert.That(empty, Does.Contain("fire-moss").And.Contain("frost lichen"));
+            Assert.That(empty, Does.Contain("3"), "she did not say how many she can use");
+
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
+            string one = MerchantStockService.Describe(smith);
+            Assert.That(one, Does.Contain("frost lichen"));
+            Assert.That(one, Does.Contain("freezes"), "she did not say what it will do to the next special");
+            Assert.That(one, Does.Contain("2 more"));
+
+            for (int i = 0; i < 2; i++) Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
+            Assert.Zero(WorkshopQuenchStock.Room(smith));
+            Assert.That(MerchantStockService.Describe(smith), Does.Contain("all she can use"));
+        }
+
+        [Test]
+        public void AnOrdinarySmithWithNoPorterTakesTheSameStockByHand()
+        {
+            // Fire-moss has always been a face-to-face sale at any weapon workshop. The
+            // porter and its fare are Cinderhold's; the bench is every smith's.
+            var smith = Smith();
+            var stock = Start(smith);
+            Assert.AreEqual(3, WorkshopQuenchStock.Room(smith));
+            Assert.That(MerchantStockService.Describe(smith), Does.Contain("frost lichen").IgnoreCase);
+            Assert.AreEqual(2, stock.Specials.Count);
+            Assert.AreEqual(1, Units(smith, "ShortSword"));
+        }
+
+        [Test]
+        public void AShopThatIsNoWorkshopIsNotAskedForQuenchingStock()
+        {
+            var farmer = Place("Farmer");
+            farmer.ID = "village-farmer";
+            farmer.GetPart<InventoryPart>().MaxWeight = 1000; TradeSystem.SetDrams(farmer, 1000);
+            Assert.True(MerchantStockService.Reconcile(farmer, Zone, 10));
+            Assert.That(MerchantStockService.Describe(farmer), Does.Not.Contain("quench"));
+            Assert.That(MerchantStockService.Describe(farmer), Does.Not.Contain("lichen"));
+        }
+
+        // ══════════════════ the finite commission ══════════════════
+
+        [Test]
+        public void TheCommissionCountsUnitsOfEitherMaterialOnTheOneShelf()
+        {
+            var smith = Commissioner();
+            Start(smith);
+            Assert.AreEqual(3, WorkshopQuenchStock.Room(smith));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
+            Assert.AreEqual(2, WorkshopQuenchStock.Room(smith));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
+            Assert.AreEqual(1, WorkshopQuenchStock.Room(smith));
+            Assert.AreEqual(2, WorkshopQuenchStock.Held(smith));
+
+            // A lot spends one unit, which makes room for one more: the order is finite
+            // at any moment without ever becoming a dead end.
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.AreEqual(2, WorkshopQuenchStock.Room(smith));
+        }
+
+        [Test]
+        public void AStackCountsItsUnitsNotItsStacks()
+        {
+            var smith = Commissioner();
+            Start(smith);
+            var lot = Carry("FrostLichen");
+            lot.GetPart<StackerPart>().StackCount = 3;
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, lot));
+            Assert.AreEqual(3, WorkshopQuenchStock.Held(smith));
+            Assert.Zero(WorkshopQuenchStock.Room(smith));
+        }
+
+        [Test]
+        public void AUnitFundsOneSpecialAndNoMore()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.NotNull(Tempered(stock));
+            Assert.Zero(Units(smith, "FrostLichen"));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.IsNull(Tempered(stock), "the same unit funded a second blade");
+        }
+
+        // ══════════════════ the row is the whole of it ══════════════════
+
+        [Test]
+        public void EverySupportedMaterialResolvesToTheEffectItsRowPromises()
+        {
+            Assert.That(WorkshopQuenchStock.Supported.Count, Is.GreaterThanOrEqualTo(2));
+            foreach (var material in WorkshopQuenchStock.Supported)
+            {
+                var item = Factory.CreateEntity(material.Blueprint);
+                Assert.NotNull(item, material.Blueprint + " is not an authored good");
+                var reagent = item.GetPart<ReagentPart>();
+                Assert.NotNull(reagent, material.Blueprint + " is not a reagent");
+                var brew = WorkshopQuenchStock.Resolve(reagent);
+                Assert.True(WorkshopQuenchStock.Quenches(brew, material),
+                    material.Blueprint + " does not resolve to " + material.Effect);
+                Assert.AreSame(material, WorkshopQuenchStock.MaterialOf(item));
+            }
+        }
+
+        [Test]
+        public void TheAcceptedFieldAndTheTableAreTheSameList()
+        {
+            CollectionAssert.AreEqual(WorkshopQuenchStock.Supported.Select(m => m.Blueprint).ToArray(),
+                WorkshopQuenchStock.AcceptedRaw.Split(','));
+            foreach (var material in WorkshopQuenchStock.Supported)
+                Assert.That(WorkshopQuenchStock.AcceptedNames, Does.Contain(material.Name));
+        }
+
+        // ══════════════════ counter-checks ══════════════════
+
+        [Test]
+        public void AContaminatedLichenThatResolvesToFireIsNotAFrostQuench()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            var lichen = Factory.CreateEntity("FrostLichen");
+            lichen.GetPart<ReagentPart>().PropertiesRaw = "cold:2, heat:2";
+            Assert.IsNull(WorkshopQuenchStock.MaterialOf(lichen),
+                "a reagent that no longer brews what its row promises was still accepted");
+            Assert.True(smith.GetPart<InventoryPart>().AddObject(lichen));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.IsNull(Tempered(stock));
+            Assert.AreSame(smith, lichen.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [Test]
+        public void AFreeUntradeableLichenCannotSupplyACommercialTemper()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            var lichen = Factory.CreateEntity("FrostLichen");
+            lichen.SetTag("NoTrade");
+            Assert.True(smith.GetPart<InventoryPart>().AddObject(lichen));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.IsNull(Tempered(stock));
+            Assert.AreSame(smith, lichen.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [Test]
+        public void AnUnsupportedReagentOnTheShelfQuenchesNothing()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            Assert.IsNull(WorkshopQuenchStock.Find("SparkRoot"));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("SparkRoot")));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.IsNull(Tempered(stock));
+            Assert.Zero(WorkshopQuenchStock.Held(smith));
+        }
+    }
+}

@@ -1,3 +1,4 @@
+using System.Linq;
 namespace CavesOfOoo.Core
 {
     /// <summary>A workshop loading spot derived from the actual saved town and its trade service.</summary>
@@ -33,7 +34,8 @@ namespace CavesOfOoo.Core
                 if (buyer.BlueprintName != "Weaponsmith" || buyer.GetProperty("SettlementId") != zone.ZoneID
                     || buyer.GetPart<TraderPart>()?.StockTable != "WeaponsmithStock"
                     || !WorldResourceActions.Ground(buyer, zone) || !LocalGatheringClaims.Alive(buyer)
-                    || buyer.GetPart<MerchantPickupPart>() is not { MaterialBlueprint: "FireMoss", LoadingPost: null, Worker: { } worker }
+                    || buyer.GetPart<MerchantPickupPart>() is not { LoadingPost: null, Worker: { } worker } order
+                    || !WorkshopQuenchStock.Supported.All(m => order.Accepts(m.Blueprint))
                     || worker.BlueprintName != CinderholdCompositionPlan.WorkshopPorter
                     || worker.GetProperty("SettlementId") != zone.ZoneID
                     || !WorldResourceActions.Ground(worker, zone) || !LocalGatheringClaims.Alive(worker)
@@ -46,7 +48,7 @@ namespace CavesOfOoo.Core
         internal static string Notice(Entity owner, Zone zone) =>
             owner?.BlueprintName == "CinderholdNoticeBoard" && owner.GetProperty("SettlementId") == zone?.ZoneID
             && WorldResourceActions.Ground(owner, zone) && IsMarked(zone.GetCell(X, Y))
-                ? "Set a camp box on the marked grass just west of the well square’s southwest corner. Leave fire-moss in the box and arrange pickup with Brinna."
+                ? "Set a camp box on the marked grass just west of the well square’s southwest corner. Leave fire-moss or frost lichen in the box and arrange pickup with Brinna."
                 : null;
     }
 }

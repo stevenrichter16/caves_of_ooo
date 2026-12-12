@@ -1,0 +1,298 @@
+using System;
+using System.IO;
+using System.Linq;
+using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
+using NUnit.Framework;
+
+namespace CavesOfOoo.Tests
+{
+    /// <summary>
+    /// The two ways quenching stock reaches the workshop -- sold over the counter, or sent
+    /// from a fitting by the porter -- filling one finite commission. The fixture is the
+    /// played Cinderhold arrangement: Brinna, her porter, and an installed camp box.
+    /// </summary>
+    public sealed class WorkshopQuenchIntakeTests
+    {
+        const string Book = "MerchantPickupBook|", Pay = "MerchantPickupPay|", Cancel = "MerchantPickupCancel|";
+        Zone zone;
+        Entity seller, buyer, worker, box;
+        MerchantPickupPart order;
+        TurnManager previousClock;
+        CavesOfOoo.Data.EntityFactory factory, oldTrader, oldRestock;
+
+        Entity moss, spare;
+
+        [SetUp]
+        public void SetUp()
+        {
+            factory = CinderholdCompositionTests.Factory();
+            oldTrader = TraderPart.Factory; oldRestock = TraderRestockSystem.Factory;
+            previousClock = TurnManager.Active;
+            _ = new TurnManager();
+            zone = new Zone("MerchantQuenchIntakeTest");
+            seller = CinderholdCompositionTests.Player();
+            seller.ID = "quench-seller";
+            seller.AddPart(new PhysicsPart { Solid = true, Takeable = false });
+            buyer = factory.CreateEntity("Weaponsmith");
+            worker = factory.CreateEntity("CinderholdWorkshopPorter");
+            box = factory.CreateEntity("CampBox");
+            moss = factory.CreateEntity("FireMoss");
+            spare = factory.CreateEntity("SalvagedTimber");
+            moss.GetPart<StackerPart>().StackCount = 3;
+            Assert.IsTrue(zone.AddEntity(seller, 9, 10));
+            Assert.IsTrue(zone.AddEntity(buyer, 10, 10));
+            Assert.IsTrue(zone.AddEntity(worker, 12, 10));
+            Assert.IsTrue(zone.AddEntity(box, 17, 10));
+            order = new MerchantPickupPart
+            {
+                Worker = worker, MaterialBlueprint = "FireMoss",
+                MaterialBlueprintsRaw = WorkshopQuenchStock.AcceptedRaw,
+                MaterialName = WorkshopQuenchStock.AcceptedNames,
+                MaxUnits = WorkshopQuenchStock.Commission,
+            };
+            buyer.AddPart(order);
+            worker.AddPart(new MerchantPickupCarrierPart { Buyer = buyer });
+            if (box.GetPart<InstallablePart>() is not { } installation) box.AddPart(installation = new InstallablePart());
+            installation.State = InstallablePart.Installed;
+            installation.Mode = InstallablePart.Portable;
+            if (box.GetPart<InstallationMarkerPart>() is not { } marker) box.AddPart(marker = new InstallationMarkerPart());
+            marker.Origin = CavesOfOoo.Core.HeldFixtureActions.PlayerOrigin;
+            marker.InstallationId = "player:" + box.ID;
+            box.GetPart<PackableFixturePart>().SetTick = 0;
+            box.GetPart<PhysicsPart>().Solid = true;
+            box.GetPart<PhysicsPart>().Takeable = false;
+            Assert.IsTrue(box.GetPart<ContainerPart>().AddItem(moss));
+            Assert.IsTrue(box.GetPart<ContainerPart>().AddItem(spare));
+            TradeSystem.SetDrams(seller, 4);
+            TradeSystem.SetDrams(buyer, 25);
+            TradeSystem.SetDrams(worker, 0);
+            foreach (var cell in new[] { zone.GetEntityCell(buyer), zone.GetEntityCell(worker) })
+            { cell.IsVisible = true; cell.Explored = true; }
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            TraderPart.Factory = oldTrader; TraderRestockSystem.Factory = oldRestock;
+            typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, previousClock);
+        }
+
+        /// <summary>Take the fixture's fire-moss back out, for a test about the other material.</summary>
+        void ClearMoss() => Assert.IsTrue(box.GetPart<ContainerPart>().RemoveItem(moss));
+
+        Entity InBox(string blueprint, int units = 1)
+        {
+            var item = factory.CreateEntity(blueprint);
+            if (units > 1) item.GetPart<StackerPart>().StackCount = units;
+            Assert.IsTrue(box.GetPart<ContainerPart>().AddItem(item));
+            return item;
+        }
+        Entity Carried(string blueprint, int units = 1)
+        {
+            seller.GetPart<InventoryPart>().MaxWeight = 1000;
+            var item = factory.CreateEntity(blueprint);
+            if (units > 1) item.GetPart<StackerPart>().StackCount = units;
+            Assert.IsTrue(seller.GetPart<InventoryPart>().AddObject(item));
+            return item;
+        }
+        InventoryAction[] Rows(Entity target, string prefix) =>
+            CavesOfOoo.Core.WorldInteractionSystem.GatherCellActions(target, zone.GetEntityCell(target), seller)
+                .Where(row => row.Command?.StartsWith(prefix, StringComparison.Ordinal) == true).ToArray();
+        InventoryAction Row(Entity target, string prefix) => Rows(target, prefix).Single();
+        string lastRefusal = "";
+        bool Act(Entity target, string command)
+        {
+            var result = InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(target, command), seller, zone);
+            lastRefusal = result.Success ? "" : $"{result.ErrorCode}/{result.FailurePhase}: {result.ErrorMessage}";
+            return result.Success;
+        }
+        void Do(Entity target, string command) => Assert.IsTrue(Act(target, command), lastRefusal);
+        void WalkUntil(MerchantPickupPhase phase, int maxActions = 48)
+        {
+            for (int step = 0; order.Phase != phase && step < maxActions; step++) AIBoredEvent.Check(worker);
+            Assert.That(order.Phase, Is.EqualTo(phase));
+        }
+        static int Units(Entity holder, string blueprint) =>
+            holder.GetPart<InventoryPart>().Objects.Where(x => x?.BlueprintName == blueprint).Sum(BarterDeal.Units);
+        /// <summary>The reason a blocked row gives, by its disabled code.</summary>
+        string Blocked(string code) =>
+            CavesOfOoo.Core.WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller)
+                .FirstOrDefault(row => row.DisabledCode == code)?.DisabledReason ?? "";
+
+        // ══════════════════ the fitting takes the second material ══════════════════
+
+        [Test]
+        public void FrostLichenGoesFromTheBoxToTheShelfTheSameWayFireMossDoes()
+        {
+            ClearMoss();
+            InBox("FrostLichen", 2);
+            var quote = Row(buyer, Book);
+            Assert.That(quote.Display, Does.Contain("2 frost lichen"));
+            Do(buyer, quote.Command);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.AreEqual(2, Units(buyer, "FrostLichen"));
+            Assert.AreEqual(2, WorkshopQuenchStock.Held(buyer));
+            Do(buyer, Row(buyer, Pay).Command);
+            Assert.That(TradeSystem.GetDrams(seller), Is.GreaterThan(4));
+        }
+
+        [Test]
+        public void CargoIsCountedByItsUnitsWhenSheReceivesIt()
+        {
+            ClearMoss();
+            InBox("FrostLichen", 3);
+            Do(buyer, Row(buyer, Book).Command);
+            Assert.AreEqual(3, WorkshopQuenchStock.InTransit(buyer),
+                "a lot already on the road was not counted against the commission");
+            Assert.Zero(WorkshopQuenchStock.Room(buyer));
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.AreEqual(3, WorkshopQuenchStock.Held(buyer));
+            Assert.Zero(WorkshopQuenchStock.InTransit(buyer));
+            Assert.Zero(WorkshopQuenchStock.Room(buyer));
+        }
+
+        [Test]
+        public void EitherMaterialFillsTheSameFiniteOrder()
+        {
+            ClearMoss();
+            Assert.IsTrue(TradeSystem.SellToTrader(seller, buyer, Carried("FireMoss", 2)));
+            Assert.AreEqual(1, WorkshopQuenchStock.Room(buyer));
+            InBox("FrostLichen", 1);
+            Do(buyer, Row(buyer, Book).Command);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.AreEqual(3, WorkshopQuenchStock.Held(buyer));
+            Assert.AreEqual(2, Units(buyer, "FireMoss"));
+            Assert.AreEqual(1, Units(buyer, "FrostLichen"));
+        }
+
+        [Test]
+        public void ABookingBeyondWhatSheCanUseIsRefusedAndSaysWhy()
+        {
+            ClearMoss();
+            Assert.IsTrue(TradeSystem.SellToTrader(seller, buyer, Carried("FireMoss", 3)));
+            Assert.Zero(WorkshopQuenchStock.Room(buyer));
+            InBox("FrostLichen", 1);
+            Assert.IsEmpty(Rows(buyer, Book));
+            Assert.That(Blocked("merchant-pickup-full"), Does.Contain("all the").And.Contain("can use"));
+        }
+
+        [Test]
+        public void ABookingWithinWhatIsLeftIsStillTaken()
+        {
+            ClearMoss();
+            Assert.IsTrue(TradeSystem.SellToTrader(seller, buyer, Carried("FireMoss", 2)));
+            InBox("FrostLichen", 1);
+            Do(buyer, Row(buyer, Book).Command);
+            Assert.AreEqual(MerchantPickupPhase.Collecting, order.Phase);
+        }
+
+        [Test]
+        public void ABoxHoldingBothMaterialsIsStillOneStackTooMany()
+        {
+            // The porter takes one stack per trip. With two acceptable stacks in the box
+            // there is no telling which lot was meant, so the existing rule refuses -- now
+            // across materials rather than within one.
+            InBox("FrostLichen", 1);
+            Assert.IsEmpty(Rows(buyer, Book));
+            ClearMoss();
+            Assert.IsNotEmpty(Rows(buyer, Book));
+        }
+
+        // ══════════════════ a lot already on the road ══════════════════
+
+        [Test]
+        public void AnAgreedFareIsStillPaidWhenTheSellerFillsTheOrderByHand()
+        {
+            ClearMoss();
+            TradeSystem.SetDrams(buyer, 400);
+            InBox("FrostLichen", 2);
+            Do(buyer, Row(buyer, Book).Command);
+            int agreed = order.Price + order.Fare;
+            Assert.AreEqual(agreed, order.Escrow);
+            // The traveller walks back to the shop and sells her three by hand while the
+            // porter is still on the road with the lot she already agreed to buy.
+            Assert.IsTrue(TradeSystem.SellToTrader(seller, buyer, Carried("FireMoss", 3)));
+            Assert.Zero(WorkshopQuenchStock.Room(buyer));
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.AreEqual(2, Units(buyer, "FrostLichen"), "the agreed lot was refused at the door");
+            Assert.AreEqual(5, WorkshopQuenchStock.Held(buyer));
+            int before = TradeSystem.GetDrams(seller);
+            Do(buyer, Row(buyer, Pay).Command);
+            Assert.That(TradeSystem.GetDrams(seller), Is.GreaterThan(before),
+                "the fare and price she had already agreed to were not honoured");
+            Assert.Zero(order.Escrow);
+        }
+
+        [Test]
+        public void AnInterruptedDeliveryLeavesTheCommissionExactlyWhereItWas()
+        {
+            ClearMoss();
+            var lichen = InBox("FrostLichen", 3);
+            Do(buyer, Row(buyer, Book).Command);
+            Assert.Zero(WorkshopQuenchStock.Room(buyer));
+            Do(buyer, Row(buyer, Cancel).Command);
+            Assert.Zero(WorkshopQuenchStock.Held(buyer));
+            Assert.Zero(WorkshopQuenchStock.InTransit(buyer));
+            Assert.AreEqual(3, WorkshopQuenchStock.Room(buyer));
+            Assert.Zero(order.Escrow);
+            Assert.AreEqual(3, BarterDeal.Units(lichen));
+            Assert.IsFalse(LocalPorterReservationPart.Blocks(lichen));
+            // And the refused trip can simply be booked again.
+            Do(buyer, Row(buyer, Book).Command);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.AreEqual(3, WorkshopQuenchStock.Held(buyer));
+        }
+
+        [Test]
+        public void CargoInTransitStillCountsOnceAfterContinue()
+        {
+            ClearMoss();
+            InBox("FrostLichen", 2);
+            Do(buyer, Row(buyer, Book).Command);
+            WalkUntil(MerchantPickupPhase.Carrying);
+            Assert.AreEqual(2, WorkshopQuenchStock.InTransit(buyer));
+            using var stream = new MemoryStream();
+            var w = new SaveWriter(stream);
+            w.WriteEntityReference(buyer); w.WriteQueuedEntityBodies();
+            stream.Position = 0;
+            var r = new SaveReader(stream, factory);
+            var copy = r.ReadEntityReference(); r.ReadEntityBodies();
+            var reloaded = copy.GetPart<MerchantPickupPart>();
+            Assert.AreEqual(MerchantPickupPhase.Carrying, reloaded.Phase);
+            Assert.AreEqual(2, reloaded.Units);
+            Assert.AreEqual(WorkshopQuenchStock.AcceptedRaw, reloaded.MaterialBlueprintsRaw);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.AreEqual(2, Units(buyer, "FrostLichen"));
+            Assert.AreEqual(2, WorkshopQuenchStock.Held(buyer));
+        }
+
+        // ══════════════════ the whole trip, to the blade ══════════════════
+
+        [Test]
+        public void ADeliveredLichenBecomesTheNextLotsFrostQuenchedSword()
+        {
+            string id = zone.ZoneID;
+            zone.ZoneID = "Overworld.14.9.0";
+            TraderPart.Factory = null; TraderRestockSystem.Factory = factory;
+            try
+            {
+                Assert.IsTrue(MerchantStockService.Reconcile(buyer, zone, 10));
+                ClearMoss();
+            InBox("FrostLichen", 1);
+                Do(buyer, Row(buyer, Book).Command);
+                WalkUntil(MerchantPickupPhase.Delivered);
+                Do(buyer, Row(buyer, Pay).Command);
+                Assert.That(MerchantStockService.Describe(buyer), Does.Contain("frost lichen"));
+                Assert.IsTrue(MerchantStockService.Reconcile(buyer, zone, 10 + WorldClock.DayLengthTicks));
+                var sword = buyer.GetPart<MerchantStockPart>().Specials.Single(x => x.HasPart<WeaponTemperPart>());
+                Assert.That(sword.GetDisplayName(), Does.Contain("frost-quenched"));
+                Assert.That(sword.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Frozen,"));
+                Assert.Zero(Units(buyer, "FrostLichen"));
+                Assert.AreEqual(3, WorkshopQuenchStock.Room(buyer));
+            }
+            finally { zone.ZoneID = id; }
+        }
+    }
+}
