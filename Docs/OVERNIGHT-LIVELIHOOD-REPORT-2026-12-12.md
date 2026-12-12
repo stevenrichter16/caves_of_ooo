@@ -105,9 +105,16 @@ Every run is a batchmode EditMode run on the independent clone, never in your Ed
 | h37 | the Tine work, wide | 2131 scheduled, 2125 passed, 1 failed |
 | h46 | wide regression | 2169 scheduled, 2163 passed, 1 failed |
 | h52 | wide regression, with the fishing and Urqu files | 2533 scheduled, 2527 passed, 1 failed |
-| **h56** | **the final run, on the delivered commit** | **2538 scheduled, 2532 passed, 1 failed** |
+| h56 | a wide run whose filter, I then noticed, named none of tonight's own suites | 2538 scheduled, 2532 passed, 1 failed |
+| **h60** | **the final run on the delivered commit, with every suite I touched named in the filter** | **2591 scheduled, 2585 passed, 1 failed** |
 | base2 | the same wide filter, every file restored to `5935560d3` | **the same 1 failure** |
 | h54 / base3 | FlatPixel + fishing + expedition, mine and the baseline | 6797 and 6794 scheduled, **the same 7 failures** |
+
+The h56 line is there on purpose. Its filter looked wide and ran 2538 cases, but not one
+of them was from the files this night added -- a regex of area words that none of
+`TimberCampNeedTests`, `TineWeirNeedTests`, `HarvestedCoinCreditTests` or
+`RecipeResaleWorthTests` happens to match. The run that counts is h60, where the filter
+names them and the five tests I most wanted to see are in its XML by name.
 
 The one failure is `FinalPipelineLeavesReciprocalTravelAndReachableEldersAndMerchants(729490642)`,
 which is **order-dependent and pre-existing** — it passes alone (h31, 4 of 4) and it fails
@@ -173,7 +180,10 @@ remote. Explicit paths, `.meta` files for new tests, no force.
 - plus eight documentation commits carrying 137 screenshots
 
 **Build:** `/Users/steven/coo-builds/livelihood-2026-12-12/CavesOfOoo.app` (350 MB), built
-from `0bcea2ebd`, 0 errors / 4 warnings, launched fresh and Continued after the build.
+from the delivered commit `212338e0e`, 0 errors / 4 warnings, and then played: launched
+fresh, Continued into the save at Tine, and read the gapped weir's two buyers off the
+screen (`tine-weir/21`). It carries its own company and product name, so its saves and
+preferences are its own and yours were never opened.
 
 ---
 

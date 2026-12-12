@@ -175,6 +175,14 @@ prints each one's stage and its counters). Two were rejected:
 - **Gantry's guest-cloth** has no patch at all, only a lasting repair. A delivery there
   would silently finish the whole job, which is the thing the brief says not to do.
 
+The brief's other early-work branch was an easier public workshop. There is nothing there
+to make easier: everything the two livelihoods need is a *pack* recipe, offered off the
+material in your own inventory wherever you are standing -- `weave fish trap - 3 knotflax
+cord` off the cord, `shape haft`, `make camp box`, `make wooden chest`, `make wooden hoe`
+off the timber. Only the still and the forge recipes want a fixture beside you
+(`PreparationRecipePart.cs:78-80`), and neither livelihood uses one. A public bench would
+be a bench nobody needed.
+
 **Tine's weir** was the one. It patches with salvaged timber -- the same material the
 Ledger wants, fifteen world steps away -- and its lasting mend still takes oak hafts and
 the player's own hands, so no sale can finish it.
