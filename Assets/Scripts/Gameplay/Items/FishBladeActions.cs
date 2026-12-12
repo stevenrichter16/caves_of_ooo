@@ -134,7 +134,9 @@ namespace CavesOfOoo.Core
         {
             if (!Holds(actor, blade, Blade) && !Wielded(actor, blade)) return Reject(actor, blade, command, "blade-unavailable");
             // Out of the hand first, then spent: a hand must never be left holding a fish
-            // that no longer exists, and a failed thaw must leave it held.
+            // that no longer exists. If the swap below then refuses -- every one of those
+            // paths is defensive, and none is reachable from the fire's own row -- the blade
+            // itself survives, in the pack rather than the hand: the hand is not put back.
             if (Wielded(actor, blade) && !InventorySystem.UnequipItem(actor, blade))
                 return Reject(actor, blade, command, "hand-not-free");
             if (!Holds(actor, blade, Blade)) return Reject(actor, blade, command, "blade-unavailable");

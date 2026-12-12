@@ -288,7 +288,8 @@ namespace CavesOfOoo.Core
                     MaxUnits = WorkshopQuenchStock.Commission });
                 worker.AddPart(new MerchantPickupCarrierPart { Buyer = buyer });
                 staged.First(entry => entry.e.BlueprintName == "CinderholdNoticeBoard").e.GetPart<ExaminablePart>().Text
-                    += "\nLeave a stack of fire-moss in your camp box and speak to the smith to book pickup.";
+                    += "\nLeave a stack of " + WorkshopQuenchStock.AcceptedNames
+                        + " in your camp box and speak to the smith to book pickup.";
             }
             var added=new List<Entity>();
             foreach(var s in staged)
