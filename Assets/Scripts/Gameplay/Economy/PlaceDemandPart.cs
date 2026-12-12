@@ -131,6 +131,9 @@ namespace CavesOfOoo.Core
                 if (demand == null || demand.SiteId != siteId || !demand.IsShort()) continue;
                 string pointer = demand.Definition()?.Pointer;
                 if (string.IsNullOrEmpty(pointer)) continue;
+                // Two counters can be carrying one need -- a part left on an outranked
+                // trader by an older save, say. The need is still one need: say it once.
+                if (lines.Any(line => line.StartsWith(pointer, StringComparison.Ordinal))) continue;
                 string way = Bearing(zone, origin, other);
                 lines.Add(pointer + (way == "" ? "" : way == "close by" ? " They are close by." : " They are somewhere " + way + " of here."));
             }

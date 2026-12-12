@@ -295,6 +295,80 @@ namespace CavesOfOoo.Tests
                 .Count(item => item?.GetPart<PlaceDemandPart>()?.Wants == "SalvagedTimber"), "and only one of them");
         }
 
+        // ════════════════════════════════════════════════════════════════════════
+        //  Hypothesis-driven pass over tonight's own code (2026-12-12)
+        // ════════════════════════════════════════════════════════════════════════
+
+        /// <summary>Reading the broken thing must not be what does the work.</summary>
+        [Test]
+        public void Adversarial_ReadingTheWeirDoesNotStakeIt()
+        {
+            var tine = Arrive(TineX, TineY);
+            var weir = tine.Zone.GetAllEntities().First(item => item.GetPart<PlaceSiteObjectPart>()?.SiteId == "Weir");
+            Sell(tine, Carry(tine, "SalvagedTimber", Need - 1), tine.Quartermaster);
+            Assert.AreEqual(Need - 1, tine.Timber.Units, "three of four are set aside");
+            Assert.AreEqual(RepairStage.Fouled, tine.Site("Weir").Stage);
+            for (int look = 0; look < 5; look++)
+            {
+                var menu = new List<string>();
+                weir.GetPart<PlaceSiteObjectPart>().AppendMenuStatus(new DescribeContext
+                { Viewer = tine.Player, Zone = tine.Zone, Cell = tine.Zone.GetEntityCell(weir) }, menu);
+                Read(tine, tine.Quartermaster);
+            }
+            Assert.AreEqual(RepairStage.Fouled, tine.Site("Weir").Stage, "looking is not staking");
+            Assert.AreEqual(1, tine.Timber.Remaining);
+            Assert.AreEqual(0, tine.Timber.Rounds);
+        }
+
+        /// <summary>A dead keeper buys nothing, and the weir stops naming them.</summary>
+        [Test]
+        public void Adversarial_AKeeperWhoIsGoneIsNotStillAdvertisedByTheWeir()
+        {
+            var tine = Arrive(TineX, TineY);
+            var weir = tine.Zone.GetAllEntities().First(item => item.GetPart<PlaceSiteObjectPart>()?.SiteId == "Weir");
+            string Lines()
+            {
+                var menu = new List<string>();
+                weir.GetPart<PlaceSiteObjectPart>().AppendMenuStatus(new DescribeContext
+                { Viewer = tine.Player, Zone = tine.Zone, Cell = tine.Zone.GetEntityCell(weir) }, menu);
+                return string.Join(" ", menu);
+            }
+            Assert.That(Lines(), Does.Contain("quartermaster buys salvaged timber").And.Contain("buying lake perch"));
+            tine.Zone.RemoveEntity(tine.Quartermaster);
+            tine.Zone.RemoveEntity(tine.Innkeeper);
+            TestContext.WriteLine("with both gone: " + Lines());
+            Assert.That(Lines(), Does.Not.Contain("quartermaster buys salvaged timber"));
+            Assert.That(Lines(), Does.Not.Contain("buying lake perch"));
+        }
+
+        /// <summary>Two counters carrying the same need must not say the same line twice.</summary>
+        [Test]
+        public void Adversarial_TwoCountersWithTheSameNeedSayItOnce()
+        {
+            var tine = Arrive(TineX, TineY);
+            var weir = tine.Zone.GetAllEntities().First(item => item.GetPart<PlaceSiteObjectPart>()?.SiteId == "Weir");
+            var merchant = tine.Zone.GetAllEntities().First(item => item.GetPart<TraderPart>()?.StockTable == "MerchantStock");
+            // A part left over from an older save, on a counter Ensure would not choose.
+            merchant.AddPart(new PlaceDemandPart { Place = "Tine", SiteId = "Weir", Wants = "SalvagedTimber" });
+            var menu = new List<string>();
+            weir.GetPart<PlaceSiteObjectPart>().AppendMenuStatus(new DescribeContext
+            { Viewer = tine.Player, Zone = tine.Zone, Cell = tine.Zone.GetEntityCell(weir) }, menu);
+            TestContext.WriteLine("menu:\n  " + string.Join("\n  ", menu));
+            Assert.AreEqual(1, menu.Count(line => line.StartsWith("Tine's quartermaster buys")),
+                "one need, one line, however many counters are carrying it");
+        }
+
+        /// <summary>A standing shortage has no number to put in its ask.</summary>
+        [Test]
+        public void Adversarial_TheInnsAskHasNoCountToName()
+        {
+            var tine = Arrive(TineX, TineY);
+            Assert.AreEqual(int.MaxValue, tine.Fish.Remaining, "the inn's shortage has no stated end");
+            string said = PlaceDemandPart.AppendText("Warm hearth.", tine.Innkeeper, "Start");
+            TestContext.WriteLine("said: " + said);
+            Assert.That(said, Does.Contain("If you have perch").And.Not.Contain("{0}").And.Not.Contain("2147483647"));
+        }
+
         /// <summary>
         /// What four lengths are worth at either end of the map, and what each one does
         /// to the place that takes it. Evidence for the choice, not an assertion about
