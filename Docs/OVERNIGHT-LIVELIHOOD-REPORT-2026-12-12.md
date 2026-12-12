@@ -68,6 +68,14 @@ Then I found the quartermaster and did it properly:
 > **You sell 6 salvaged timber for 14 drams.** (four at the camp's price, two at the counter rate; purse 73 → 87)
 > **Four lengths go in at the waterline before the tide turns: stakes driven, planks worked in between. The weir leans into the current and holds. The inn will have its own fish while it does.**
 
+Two in-game days later I came back, and partway across the town the log said on its own:
+**"The weir at Tine has gapped again. The perch are going round it."** At the weir, both
+livings were named again, each with its own bearing -- *"Tine's quartermaster buys salvaged
+timber to stake the gap. They are somewhere south-west of here. The inn is buying lake perch
+while it is gapped. They are somewhere north-east of here."* -- and both bearings were right
+for where I stood. That screen is `tine-weir/21`, and it is the night's question answered in
+one picture: discover, choose, come back and see.
+
 Then I walked back across the town to the inn. Before the delivery the innkeeper had said
 *"If you have perch, I'll take them. The weir's gapped and my pot's empty."* Afterwards he
 says nothing about fish, because he is catching his own. The quartermaster, asked again,
@@ -129,8 +137,8 @@ barter deal were each paid the premium against the same need (36 drams where 24 
 
 ## 3. What is committed
 
-28 commits, `5935560d3..0bcea2ebd`, all on `origin/main`, each pushed and verified against
-the remote. Explicit paths, `.meta` files for new tests, no force.
+36 commits, `5935560d3..HEAD`, all on `origin/main`, each pushed and verified against the
+remote. Explicit paths, `.meta` files for new tests, no force.
 
 **The first trip's problems (§2 of the brief)**
 - `53401e4a1` the loading point takes what one handoff holds and says what stays
@@ -153,10 +161,14 @@ the remote. Explicit paths, `.meta` files for new tests, no force.
 - `989a012d6` one broken thing, every living it is making
 - `c2ad56112` four questions about tonight's own code, one of them a bug
 
-**The evidence (§4)**
+**The fishing shore (§4, and the night's finding)**
 - `0b4d0a9ae` where the opening's fishable water sits, and what hunts there
 - `5da9a97c0` the shore says what hunts it, and where the quiet water is
-- plus five documentation commits carrying ~70 screenshots
+- `5ae77b871` the world map says which of your things are standing in sari country
+- `0da3c7bdc` the arrival is fair; it is the coming back that is not (a correction of mine)
+- `ffb99f037` the expedition starts at its own hour of its own day (the flake, fixed)
+- `696b4ee01` EC8 written up in `Docs/ECONOMY-SYSTEM.md`, where the other EC sections live
+- plus eight documentation commits carrying 137 screenshots
 
 **Build:** `/Users/steven/coo-builds/livelihood-2026-12-12/CavesOfOoo.app` (350 MB), built
 from `0bcea2ebd`, 0 errors / 4 warnings, launched fresh and Continued after the build.
@@ -209,7 +221,8 @@ healing tonics in the pack the whole time and I never drank one.
   every Unity player and batchmode Editor on this machine until `DYLD_INSERT_LIBRARIES` masks
   HID; with that mask the build runs, but the keys I send are queued into its input system,
   not pressed on the keyboard. Everything above was played through that queue. No clip.
-- **The hunted-water line is the one thing I built tonight that I have not seen in play** —
+- **The hunted-water set-down line is the one thing I built tonight that I have not seen in
+  play** (the map's "Sari country." I did see, and it is screenshotted) —
   seeing it means taking the trap up and setting it down again, two turns on that shore, and
   I was not willing to spend a third character on a screenshot. It is proven by test with the
   receipt printed both ways.
@@ -220,8 +233,10 @@ healing tonics in the pack the whole time and I never drank one.
   perch is worth 5, so two perch booked to Sella is 10 and four perch at Tine's short inn
   is 20. The 7 is the ordinary counter rate for four fish when nobody is short. Written up
   in the night's notes so the next reader does not have to find it out twice.
-- **One pre-existing order-dependent test failure** (`FinalPipeline…(729490642)`), reproduced
-  on last night's code.
+- **Pre-existing failures I did not fix and am not hiding:** one order-dependent settlement
+  test (`FinalPipeline…(729490642)`), and seven FlatPixel soil/authority tests. Both sets
+  reproduce exactly on `5935560d3` with every file of mine restored (runs base2 and base3),
+  so none of them are tonight's.
 - The expedition receipts' **test-order pollution is fixed**: the rain-seam presentation
   tests advance the world clock about sixteen days to photograph dormant knotflax, and a
   dormant allotment has no cord in it, so the expedition failed after them and passed alone.

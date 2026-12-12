@@ -354,3 +354,26 @@ The night's own receipts print all three side by side:
 So there was never a conflict to resolve, only two different lot sizes written down in two
 different places. It is recorded here so the next reader does not have to find that out
 twice.
+
+## Coming back to Tine two days later (`tine-weir/21`)
+
+Last play of the night, on the final build. I travelled back to Tine and walked across it,
+and partway the log said on its own:
+
+> **The weir at Tine has gapped again. The perch are going round it.**
+
+The stakes I paid for had held their two days. At the weir:
+
+> **You see a fishing weir (gapped).**
+> The fishing weir is gapped.
+> **Tine's quartermaster buys salvaged timber to stake the gap. They are somewhere south-west of here.**
+> **The inn is buying lake perch while it is gapped. They are somewhere north-east of here.**
+> Mend for good: salvaged timber 0/2, sound oak haft or rough field haft 0/2, ...and 2 more (see Examine)
+> m — mend the fishing weir for good · p — patch the fishing weir for now
+
+Both bearings are correct from where I stood at 43,14: the quartermaster is at 14,19 and the
+inn at 67,7. One broken thing, two livings, which way each of them is, and two ways to fix
+it myself -- and a shortage that came back because the fix I bought was a temporary one, on
+a clock the game started when I paid for it.
+
+That is the night's question answered on one screen: discover, choose, come back and see.
