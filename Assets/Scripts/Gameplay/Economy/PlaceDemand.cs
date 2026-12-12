@@ -45,12 +45,18 @@ namespace CavesOfOoo.Core
         /// from the thing that is broken and not only from the counter.
         /// </summary>
         public string Pointer { get; }
+        /// <summary>
+        /// Optional. What the keeper says when you talk to them while they are short,
+        /// so the need can be heard from the person and not only read off them.
+        /// "{0}" is replaced with how many units are still wanted.
+        /// </summary>
+        public string Asks { get; }
         public bool Finite => Need > 0;
         internal PlaceDemandDefinition(PlaceDemandRow row)
         {
             Place = row.Place; SiteId = row.SiteId; StockTable = row.StockTable;
             Wants = row.Wants; WantsName = row.WantsName; Reason = row.Reason; Supplied = row.Supplied;
-            Need = row.Need; Holds = row.Holds; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer;
+            Need = row.Need; Holds = row.Holds; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer; Asks = row.Asks;
         }
         public bool Whole => !string.IsNullOrEmpty(Place) && !string.IsNullOrEmpty(SiteId)
             && !string.IsNullOrEmpty(StockTable) && !string.IsNullOrEmpty(Wants)
@@ -60,7 +66,7 @@ namespace CavesOfOoo.Core
     }
 
     [Serializable] internal sealed class PlaceDemandRow
-    { public string Place, SiteId, StockTable, Wants, WantsName, Reason, Supplied, Use, Fulfilled, Standing, Pointer; public int Need, Holds; }
+    { public string Place, SiteId, StockTable, Wants, WantsName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks; public int Need, Holds; }
     [Serializable] internal sealed class PlaceDemandFile { public PlaceDemandRow[] Demands; }
 
     /// <summary>

@@ -20,14 +20,15 @@ namespace CavesOfOoo.Core
         public static string CurrentText => TallyRentalDialogue.PresentText(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext);
 
-        private static string CurrentTextWithContext => ConcordCarriage.AppendText(ConcordAccount.AppendText(RegionalGuidance.AppendText(SpreadDiscoveryReports.AppendText(FirstHourGuidance.Describe(Speaker, Listener,
+        // A counter whose settlement is short of something says so when you talk to it.
+        private static string CurrentTextWithContext => PlaceDemandPart.AppendText(ConcordCarriage.AppendText(ConcordAccount.AppendText(RegionalGuidance.AppendText(SpreadDiscoveryReports.AppendText(FirstHourGuidance.Describe(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID,
             WorldTravellers.DescribeConversation(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID,
             LocalPeople.DescribeConversation(Speaker, Listener,
                 CurrentConversation?.ID, CurrentNode?.ID, CurrentNode?.Text ?? ""))))),
             Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick),
-            Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick);
+            Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick), Speaker, CurrentNode?.ID);
 
         /// <summary>
         /// Set by the StartTrade action before conversation ends.

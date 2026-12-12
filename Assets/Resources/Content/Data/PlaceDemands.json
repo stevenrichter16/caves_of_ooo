@@ -7,7 +7,8 @@
       "Wants": "LakePerch",
       "WantsName": "lake perch",
       "Reason": "The weir is gapped, so the inn has no fish of its own. Buys lake perch at what it is worth here, by the lot, while that lasts.",
-      "Supplied": "The mended weir keeps the inn in fish, so perch fetch only the counter rate here now."
+      "Supplied": "The mended weir keeps the inn in fish, so perch fetch only the counter rate here now.",
+   "Asks": "If you have perch, I'll take them. The weir's gapped and my pot's empty, so I'll pay what they're worth here while that lasts."
     },
     {
       "Place": "the Drowned Ledger",
@@ -20,6 +21,7 @@
       "Need": 6,
       "Holds": 2400,
    "Pointer": "The camp's quartermaster buys salvaged timber to stake the worst of it.",
+   "Asks": "Sound timber, if you're carrying any. {0} more lengths and the line gets its stakes; I'll pay what it's worth here for that much.",
       "Use": "to cut six stakes for the worst of the line",
       "Fulfilled": "The camp has its six lengths. They are cut to stakes and driven along the worst of the survey line before the ink on your receipt is dry. Salvage will not last in the peat as oak would, but the line reads true for now.",
       "Standing": "Six stakes cut from travellers' timber are holding the survey line"

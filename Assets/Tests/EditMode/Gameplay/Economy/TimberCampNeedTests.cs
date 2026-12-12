@@ -126,6 +126,39 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(camp.Demand.Staked);
         }
 
+        /// <summary>
+        /// Found in play on 2026-12-12: his chat said nothing about timber, so the need
+        /// could only be read off him. He now says it while he is short, and stops when
+        /// the line is staked. A keeper with no authored ask says nothing.
+        /// </summary>
+        [Test]
+        public void TheKeeperSaysWhatHeIsShortOfWhenYouTalkToHim()
+        {
+            var camp = Arrive();
+            string Greeting(Entity who, string node = "Start") => PlaceDemandPart.AppendText("Live and drink.", who, node);
+            TestContext.WriteLine("quartermaster: " + Greeting(camp.Dremma));
+            Assert.That(Greeting(camp.Dremma), Does.StartWith("Live and drink.").And.Contain("6 more lengths"));
+            Assert.AreEqual("Live and drink.", Greeting(camp.Dremma, "Rack"), "only the greeting node");
+
+            // the Ledger's own innkeeper carries no need of her own, so she says nothing
+            Assert.AreEqual("Live and drink.", Greeting(camp.Innkeeper));
+
+            Sell(camp, Timber(camp, Need));
+            Assert.IsTrue(camp.Demand.Staked);
+            Assert.AreEqual("Live and drink.", Greeting(camp.Dremma), "a staked line asks for nothing");
+
+            Assert.AreEqual("Live and drink.", PlaceDemandPart.AppendText("Live and drink.", null, "Start"));
+
+            // Tine's shortage is standing, not finite: she asks without a count
+            var manager = new OverworldZoneManager(factory, 64);
+            var tine = manager.GetZone(WorldMap.ToZoneID(13, 7, 0));
+            manager.SetActiveZone(tine); SettlementRuntime.ActiveZone = tine;
+            TraderRestockSystem.RestockZone(tine, 1);
+            var inn = tine.GetAllEntities().First(item => item?.GetPart<TraderPart>()?.StockTable == "InnkeeperStock");
+            TestContext.WriteLine("Tine's innkeeper: " + Greeting(inn));
+            Assert.That(Greeting(inn), Does.Contain("perch").And.Not.Contain("2147483647").And.Not.Contain("{0}"));
+        }
+
         private Camp Arrive()
         {
             var manager = new OverworldZoneManager(factory, 64);

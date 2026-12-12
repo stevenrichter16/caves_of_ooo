@@ -34,7 +34,7 @@ namespace CavesOfOoo.Core
         /// <summary>Finite needs only: how many times the place has done that work from deliveries.</summary>
         public int Rounds;
 
-        private PlaceDemandDefinition Definition()
+        internal PlaceDemandDefinition Definition()
         {
             var trader = ParentEntity?.GetPart<TraderPart>();
             var demand = trader == null ? null : PlaceDemands.For(ParentEntity.SpatialZone?.ZoneID, trader.StockTable);
@@ -76,6 +76,22 @@ namespace CavesOfOoo.Core
 
         /// <summary>Whether this counter is still short.</summary>
         public bool IsShort() => Remaining > 0;
+
+        /// <summary>
+        /// A keeper who is short says so when you talk to them. Found in play on
+        /// 2026-12-12: the quartermaster who wanted six lengths said nothing about
+        /// timber in conversation, and only his examine text carried the need.
+        /// </summary>
+        public static string AppendText(string original, Entity speaker, string nodeId)
+        {
+            if (nodeId != "Start") return original;
+            var demand = Of(speaker);
+            string ask = demand?.Definition()?.Asks;
+            if (demand == null || string.IsNullOrEmpty(ask) || !demand.IsShort()) return original;
+            int left = demand.Remaining;
+            string said = string.Format(ask, left == int.MaxValue ? "" : left.ToString());
+            return string.IsNullOrEmpty(original) ? said : original + "\n\n" + said;
+        }
 
         public string DescribeState(DescribeContext context)
         {
