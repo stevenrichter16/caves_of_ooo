@@ -260,7 +260,19 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static bool Credit(Entity buyer, string blueprint, int premiumUnits)
         {
-            if (premiumUnits <= 0 || Of(buyer) is not { } demand || blueprint != demand.Wants
+            if (premiumUnits <= 0)
+            {
+                // A sale of the very goods this counter wants, which got the ordinary rate
+                // because the allowance is spent. It is the one price a player comes back
+                // confused about, so it leaves a record saying which need is already met.
+                if (Of(buyer) is { } met && blueprint == met.Wants && met.Definition() is { Finite: true } authored
+                    && Diag.IsChannelEnabled("trade"))
+                    Diag.Record("trade", "DemandAllowanceSpent", actor: null, target: buyer,
+                        payload: new { place = met.Place, site = met.SiteId, wants = blueprint, held = met.Units,
+                            need = authored.Need, staked = met.Staked, rounds = met.Rounds });
+                return false;
+            }
+            if (Of(buyer) is not { } demand || blueprint != demand.Wants
                 || demand.Definition() is not { } definition) return false;
             demand.Lots++;
             demand.TotalUnits = (int)Math.Min(int.MaxValue, (long)demand.TotalUnits + premiumUnits);

@@ -569,6 +569,37 @@ namespace CavesOfOoo.Tests
         }
 
         /// <summary>
+        /// The premium is a gate, and a gate that refuses says why. Selling the wanted
+        /// goods to the right counter after the allowance is spent is the one case a
+        /// player comes back confused about -- "my lengths paid four" -- and before this
+        /// the only trace was the price itself. A sale of something the camp never wanted
+        /// stays silent, so the record means what it says.
+        /// </summary>
+        [Test]
+        public void Adversarial_ASaleThatMissesASpentAllowanceSaysSo()
+        {
+            var camp = Arrive();
+            Sell(camp, Timber(camp, Need));
+            Assert.AreEqual(0, camp.Demand.Remaining, "the allowance is spent");
+            Diag.ResetAll();
+
+            Sell(camp, Timber(camp, 2));
+            var spent = DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "DemandAllowanceSpent", Limit = 10 }).Records;
+            Assert.AreEqual(1, spent.Count, "the sale that missed the premium is on the record");
+            TestContext.WriteLine("the record: " + spent[0].PayloadJson);
+            Assert.That(spent[0].PayloadJson, Does.Contain("SalvagedTimber").And.Contain("SurveyLine"));
+            Assert.AreEqual(0, DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "DemandSetAside", Limit = 10 }).Records.Count,
+                "and nothing was set aside");
+
+            // Counter-check: goods this counter never wanted say nothing either way.
+            var cord = factory.CreateEntity("KnotflaxCord");
+            Assert.IsTrue(camp.Player.GetPart<InventoryPart>().AddObject(cord));
+            TradeSystem.SellToTrader(camp.Player, camp.Dremma, cord, out _);
+            Assert.AreEqual(1, DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "DemandAllowanceSpent", Limit = 10 }).Records.Count,
+                "an ordinary sale of goods with no need behind them is not a missed premium");
+        }
+
+        /// <summary>
         /// Tine is unchanged, on purpose: its inn has no stated need because its fish have
         /// no destination beyond the shelf, and repairing the weir must stay the way to
         /// end its shortage. A standing shortage has no allowance and sets nothing aside.
