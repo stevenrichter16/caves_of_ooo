@@ -16,9 +16,11 @@ All of it in an isolated build (`/Users/steven/coo-builds/livelihood-2026-12-12/
 on its own save, `Caves of Ooo Livelihood Night`, driven by keys queued into the build's own
 input system. **This is not OS-level real input** — that acceptance item is still open, see
 §5 — but every screen below is a screen the game drew, and every number is one it printed.
-**137 screenshots** are in `Docs/Verification/LivelihoodNight-2026-12-12/`: 34 of the first
+**138 screenshots** are in `Docs/Verification/LivelihoodNight-2026-12-12/`: 34 of the first
 fishing trip, 17 of the four-fish handoff, 45 of the timber trip, 17 of the verification
-pass over the fixes, 20 of the Tine route, and 4 of the sari.
+pass over the fixes, 21 of the Tine route, and 4 of the sari. The folder has a
+[README](Verification/LivelihoodNight-2026-12-12/README.md) naming the five worth opening
+first.
 
 ### A fishing trip, start to finish (guided: I knew where to sell)
 Gathered three knotflax cords on the Morrowfast allotment with bare hands, wove a fish trap
@@ -177,7 +179,7 @@ remote. Explicit paths, `.meta` files for new tests, no force.
 - `0da3c7bdc` the arrival is fair; it is the coming back that is not (a correction of mine)
 - `ffb99f037` the expedition starts at its own hour of its own day (the flake, fixed)
 - `696b4ee01` EC8 written up in `Docs/ECONOMY-SYSTEM.md`, where the other EC sections live
-- plus eight documentation commits carrying 137 screenshots
+- plus ten documentation commits carrying 138 screenshots and their index
 
 **Build:** `/Users/steven/coo-builds/livelihood-2026-12-12/CavesOfOoo.app` (350 MB), built
 from the delivered commit `212338e0e`, 0 errors / 4 warnings, and then played: launched
@@ -265,7 +267,7 @@ healing tonics in the pack the whole time and I never drank one.
 
 Started 03:17:32Z, worked continuously through this report. No idle waiting: the gaps are
 clone test runs — 58 of them, three to fifteen minutes each — and twelve isolated builds.
-201 screenshots were taken; 137 of them are in the repository.
+203 screenshots were taken; 138 of them are in the repository, with an index.
 
 The harness that produced all of it is now committed too, at
 [`Tools/PlayHarness/`](../Tools/PlayHarness/README.md): the HID shim that lets a second
