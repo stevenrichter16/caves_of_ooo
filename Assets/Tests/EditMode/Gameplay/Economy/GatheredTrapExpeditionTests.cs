@@ -175,6 +175,76 @@ namespace CavesOfOoo.Tests
         /// it. It is evidence for the owner's decision, not a judgement that the gradient
         /// is wrong: the pressure around the Felling-Site is authored.
         /// </summary>
+        /// <summary>
+        /// Played on 2026-12-12, three times: arriving at the cascade basin puts a
+        /// level-12 sky-sari on a level-1 character, twice fatally and once for 22 damage
+        /// on the first step, standing on my own trap. Quieter fishable water exists four
+        /// world steps north. Setting the trap down on hunted water must say so, and
+        /// setting it down on quiet water must not.
+        /// </summary>
+        [Test]
+        public void SettingTheTrapOnHuntedWaterSaysSo()
+        {
+            var manager = new OverworldZoneManager(factory, Seed);
+            string Place(string zoneId)
+            {
+                var zone = manager.GetZone(zoneId);
+                var shore = FirstShore(zone);
+                Assert.IsNotNull(shore, "shore in " + zoneId);
+                var player = factory.CreateEntity("Player");
+                manager.SetActiveZone(zone);
+                SettlementRuntime.ActiveZone = zone;
+                Assert.IsTrue(zone.AddEntity(player, shore.Value.x, shore.Value.y));
+                var trap = factory.CreateEntity("WovenFishTrap");
+                player.GetPart<InventoryPart>().AddObject(trap);
+                var setDown = InventorySystem.GetActions(player, trap)
+                    .FirstOrDefault(row => row.Name == "SetDownFixture" && !row.IsDisabled);
+                Assert.IsNotNull(setDown, "the set-down verb in " + zoneId);
+                MessageLog.Clear();
+                Assert.IsTrue(InventorySystem.PerformAction(player, trap, setDown.Command, zone), "setting down");
+                string said = string.Join(" | ", MessageLog.GetRecentEntries(8).Select(entry => entry.Text));
+                TestContext.WriteLine(zoneId + (UrquPressure.IsActiveAt(zoneId) ? " (hunted): " : " (quiet):  ") + said);
+                zone.RemoveEntity(player);
+                return said;
+            }
+            Assert.That(Place("Overworld.2.5.0"), Does.Contain("sari").And.Contains("north"),
+                "the hunted basin has to say what hunts it and where quieter water is");
+            Assert.That(Place("Overworld.1.2.0"), Does.Not.Contain("sari"),
+                "quiet water says nothing: the warning is about this shore, not about fishing");
+        }
+
+        private static (int x, int y)? FirstShore(Zone zone)
+        {
+            for (int x = 1; x < Zone.Width - 1; x++)
+                for (int y = 1; y < Zone.Height - 1; y++)
+                    if (FishPond.StructuralAt(zone, x, y) == null && FishPond.TryFind(zone, x, y, out _)
+                        && zone.GetCell(x, y) is { IsInterior: false } dry
+                        && !dry.Occupants.Any(item => item.GetPart<PhysicsPart>() is { Solid: true }))
+                        return (x, y);
+            return null;
+        }
+
+        [Test]
+        public void Receipts_HowFarToWaterThatNothingIsHuntingOver()
+        {
+            var manager = new OverworldZoneManager(factory, Seed);
+            TestContext.WriteLine("zone              fishable  urqu  steps from Morrowfast (3,6)");
+            for (int x = 0; x <= 8; x++)
+                for (int y = 1; y <= 10; y++)
+                {
+                    string id = WorldMap.ToZoneID(x, y, 0);
+                    var zone = manager.GetZone(id);
+                    if (zone == null) continue;
+                    int cells = 0;
+                    for (int cx = 0; cx < Zone.Width; cx++)
+                        for (int cy = 0; cy < Zone.Height; cy++)
+                            if (FishPond.StructuralAt(zone, cx, cy) != null) cells++;
+                    if (cells < FishPond.MinCells) continue;
+                    int steps = Math.Max(Math.Abs(x - 3), Math.Abs(y - 6));
+                    TestContext.WriteLine($"{id,-18}{cells,8}  {(UrquPressure.IsActiveAt(id) ? "yes" : "NO "),4}  {steps}");
+                }
+        }
+
         [Test]
         public void Receipts_TheNearestFishableShoreIsInsideTheUrquGradient()
         {
