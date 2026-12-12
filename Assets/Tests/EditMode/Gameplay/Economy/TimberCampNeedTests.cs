@@ -89,6 +89,37 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("", PlaceDemands.PointerFor(null, "SurveyLine"));
         }
 
+        /// <summary>
+        /// Hypothesis: timber stacks at twenty, so a traveller with twenty-six lengths
+        /// carries two stacks, and a deal with six marked on each prices each line as
+        /// if the whole need were still open: twice the premium for one need.
+        /// </summary>
+        [Test]
+        public void Adversarial_TwoStacksInOneDealShareTheOneNeed()
+        {
+            var camp = Arrive();
+            Timber(camp, 20); Timber(camp, 6);
+            var stacks = camp.Player.GetPart<InventoryPart>().Objects.Where(item => item.BlueprintName == "SalvagedTimber").ToList();
+            Assert.AreEqual(2, stacks.Count, "twenty-six lengths are two stacks");
+            double perf = TradeSystem.GetTradePerformance(camp.Player);
+            int sixAtPremium = TradeSystem.GetSellPrice(stacks[0], perf, camp.Dremma, Need);
+            int twelveInOne = TradeSystem.GetSellPrice(stacks[0], perf, camp.Dremma, 2 * Need);
+
+            var deal = new BarterDeal(camp.Player, camp.Dremma);
+            Assert.IsTrue(deal.SetGive(stacks[0], Need));
+            Assert.IsTrue(deal.SetGive(stacks[1], Need));
+            TestContext.WriteLine($"six at the premium {sixAtPremium}; twelve in one line {twelveInOne}; six and six on two lines {deal.GiveValue}");
+            Assert.Less(deal.GiveValue, 2 * sixAtPremium, "the second line is not paid the premium again");
+            Assert.That(deal.GiveValue, Is.InRange(twelveInOne - 1, twelveInOne + 1), "two lines pay what one line of the same units pays");
+
+            int purse = TradeSystem.GetDrams(camp.Player);
+            int quoted = deal.GiveValue;
+            Assert.IsTrue(Barter.TryDeal(deal, out string why), why);
+            Assert.AreEqual(quoted, TradeSystem.GetDrams(camp.Player) - purse, "paid what was quoted");
+            Assert.AreEqual((1, Need), (camp.Demand.Lots, camp.Demand.TotalUnits), "one lot, six units under the premium");
+            Assert.IsTrue(camp.Demand.Staked);
+        }
+
         private Camp Arrive()
         {
             var manager = new OverworldZoneManager(factory, 64);

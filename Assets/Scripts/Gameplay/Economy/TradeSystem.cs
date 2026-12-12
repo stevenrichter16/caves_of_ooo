@@ -139,6 +139,14 @@ namespace CavesOfOoo.Core
 
         /// <summary>The sell price of <paramref name="count"/> units (EC6b barter lines).</summary>
         public static int GetSellPrice(Entity item, double performance, Entity trader, int count)
+            => GetSellPrice(item, performance, trader, count, 0);
+
+        /// <summary>
+        /// As above, for one line of a deal with several: <paramref name="pledged"/> is
+        /// what earlier lines have already put against the buyer's standing need, so two
+        /// stacks of the same goods cannot each be paid the premium for the one need.
+        /// </summary>
+        public static int GetSellPrice(Entity item, double performance, Entity trader, int count, int pledged)
         {
             int value = GetItemValue(item, count);
             if (value <= 0) return 0;
@@ -152,7 +160,7 @@ namespace CavesOfOoo.Core
             // A counter whose own settlement cannot supply it pays the lot's full local
             // worth instead, while that lasts (PlaceDemandPart). Never more than the
             // worth and never more than its purse, so resale still cannot pay.
-            return PlaceDemandPart.OfferFrom(trader, item, count, Math.Max(1, (int)quoted));
+            return PlaceDemandPart.OfferFrom(trader, item, count, Math.Max(1, (int)quoted), pledged);
         }
 
         /// <summary>

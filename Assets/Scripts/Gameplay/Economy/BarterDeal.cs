@@ -58,7 +58,22 @@ namespace CavesOfOoo.Core
 
         public int GiveValue
         {
-            get { long sum = 0; foreach (var l in gives) sum += TradeSystem.GetSellPrice(l.Item, Performance, Trader, l.Count); return Clamp(sum); }
+            get { return Clamp(GivesValue(gives, Performance, Trader)); }
+        }
+        /// <summary>
+        /// What the trader pays for the lines given, in order. Lines of goods the
+        /// trader's settlement is short of share the one need: each line is priced
+        /// against what the lines before it left.
+        /// </summary>
+        internal static long GivesValue(IEnumerable<Line> lines, double performance, Entity trader)
+        {
+            long sum = 0; int pledged = 0;
+            foreach (var l in lines)
+            {
+                sum += TradeSystem.GetSellPrice(l.Item, performance, trader, l.Count, pledged);
+                pledged += PlaceDemandPart.PremiumUnits(trader, l.Item, l.Count, pledged);
+            }
+            return sum;
         }
         public int TakeValue
         {
@@ -273,8 +288,8 @@ namespace CavesOfOoo.Core
                 {
                     var check = Check(transaction, player, trader, line, pack, "Sell");
                     if (check != null) return check;
-                    give += TradeSystem.GetSellPrice(line.Item, perf, trader, line.Count);
                 }
+                give = BarterDeal.GivesValue(_deal.Gives, perf, trader);
                 foreach (var line in _deal.Takes)
                 {
                     var check = Check(transaction, player, trader, line, shelf, "Buy");

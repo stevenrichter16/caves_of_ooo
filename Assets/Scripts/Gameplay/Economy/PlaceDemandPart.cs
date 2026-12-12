@@ -131,11 +131,12 @@ namespace CavesOfOoo.Core
         /// <paramref name="ordinary"/> unchanged for anything it does not need, so no item
         /// is named anywhere but in the authored demand.
         /// </summary>
-        public int Offer(Entity cargo, int units, int ordinary)
+        public int Offer(Entity cargo, int units, int ordinary, int pledged = 0)
         {
             var buyer = ParentEntity;
             if (buyer == null || cargo == null || units <= 0 || cargo.BlueprintName != Wants) return ordinary;
-            int premium = Math.Min(units, Remaining);
+            // Units earlier lines of the same deal have already put against the need.
+            int premium = Math.Min(units, Math.Max(0, Remaining - Math.Max(0, pledged)));
             if (premium <= 0) return ordinary;
             int worth = (int)(TradeSystem.GetItemValue(cargo, premium) * RegionalValue.Modifier(cargo, buyer));
             int rest = units - premium;
@@ -144,8 +145,8 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>The offer a counter in this zone makes, or the ordinary price.</summary>
-        public static int OfferFrom(Entity buyer, Entity cargo, int units, int ordinary)
-            => Of(buyer) is { } demand ? demand.Offer(cargo, units, ordinary) : ordinary;
+        public static int OfferFrom(Entity buyer, Entity cargo, int units, int ordinary, int pledged = 0)
+            => Of(buyer) is { } demand ? demand.Offer(cargo, units, ordinary, pledged) : ordinary;
 
         /// <summary>This counter's own standing need, or null. A part re-parented by hand
         /// belongs to nobody and offers nothing.</summary>
@@ -164,9 +165,9 @@ namespace CavesOfOoo.Core
         /// <see cref="Credit(Entity, string, int)"/>, so every way of completing a trade
         /// (a whole stack, part of one, a barter line) counts the same sale the same way.
         /// </summary>
-        public static int PremiumUnits(Entity buyer, Entity cargo, int units)
+        public static int PremiumUnits(Entity buyer, Entity cargo, int units, int pledged = 0)
             => Of(buyer) is { } demand && cargo != null && cargo.BlueprintName == demand.Wants && units > 0
-                ? Math.Min(units, demand.Remaining) : 0;
+                ? Math.Min(units, Math.Max(0, demand.Remaining - Math.Max(0, pledged))) : 0;
 
         /// <summary>
         /// One completed transfer counted once: one lot, and its units. For a finite need
