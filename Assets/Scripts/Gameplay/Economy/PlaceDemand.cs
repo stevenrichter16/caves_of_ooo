@@ -127,8 +127,13 @@ namespace CavesOfOoo.Core
         {
             LoadDefaults();
             if (string.IsNullOrEmpty(place) || string.IsNullOrEmpty(siteId)) return "";
+            // A place may have more than one counter reading the same installation
+            // (Tine's inn is short of fish while its weir is gapped; its quartermaster is
+            // short of the timber that would stake it). The installation points at
+            // whichever of them is actually buying something for it.
             foreach (var definition in All)
-                if (definition.Place == place && definition.SiteId == siteId) return definition.Pointer ?? "";
+                if (definition.Place == place && definition.SiteId == siteId
+                    && !string.IsNullOrEmpty(definition.Pointer)) return definition.Pointer;
             return "";
         }
 
@@ -141,7 +146,10 @@ namespace CavesOfOoo.Core
         {
             if (demand == null || string.IsNullOrEmpty(zoneId) || SettlementManager.Current == null) return false;
             var site = SettlementManager.Current.GetSite(zoneId, demand.SiteId);
-            return site != null && site.Stage < RepairStage.StableRepair;
+            // A patch counts. While the weir is staked it is catching, so the inn is not
+            // short of fish; when the stakes give, the shortage comes back with the relapse.
+            // Anything less than a patch leaves the installation doing nothing for the place.
+            return site != null && site.Stage < RepairStage.TemporarilyPurified;
         }
 
         /// <summary>

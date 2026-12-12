@@ -182,8 +182,15 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(7, demand.Offer(Perch(4), 4, 7), "a stale quote cannot be cashed after the mend");
             site.Stage = RepairStage.ImprovedWithCaretaker;
             Assert.AreEqual(7, demand.Offer(Perch(4), 4, 7), "nor after a better one");
+            // Changed deliberately on 2026-12-12, when Tine's quartermaster began buying
+            // timber to stake the weir: a patched weir is catching, so the inn is not short
+            // of fish while it holds. Before that date a patch left the premium standing,
+            // which would have made staking the weir pay the supplier and change nothing
+            // else in the town. When the stakes give, the relapse brings the premium back.
             site.Stage = RepairStage.TemporarilyPurified;
-            Assert.AreEqual(20, demand.Offer(Perch(4), 4, 7), "a patch is still short, which is the design");
+            Assert.AreEqual(7, demand.Offer(Perch(4), 4, 7), "a patched weir catches, so the inn pays the counter rate while it holds");
+            site.Stage = RepairStage.Fouled;
+            Assert.AreEqual(20, demand.Offer(Perch(4), 4, 7), "and is short again the moment it gaps");
         }
 
         [Test]

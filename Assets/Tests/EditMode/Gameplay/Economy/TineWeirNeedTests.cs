@@ -1,0 +1,237 @@
+using System;
+using System.IO;
+using System.Linq;
+using CavesOfOoo.Core;
+using CavesOfOoo.Data;
+using CavesOfOoo.Diagnostics;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CavesOfOoo.Tests
+{
+    /// <summary>
+    /// Tine's gapped weir, and the choice it puts on a length of salvaged timber.
+    ///
+    /// Tine's inn has paid the full worth of lake perch since 2026-12-11, because the weir
+    /// is gapped and the inn has no fish of its own. The weir's own repair takes salvaged
+    /// timber -- the same material the Drowned Ledger's survey line wants, fifteen world
+    /// steps away. From 2026-12-12 Tine's quartermaster buys four lengths to drive stakes
+    /// across the gap, and when they go in the weir catches again: the inn stops paying
+    /// the premium for fish until the stakes give.
+    ///
+    /// So the same four lengths are worth something at either end of the map, and selling
+    /// them here ends the fishing premium here. That is the point: a real choice with a
+    /// visible consequence, not two counters that both just pay.
+    ///
+    /// The zone, the traders, the site record and every sale are the real ones (seed 64).
+    /// Controlled, and marked where it happens: the goods are created in the pack, and the
+    /// clock is moved by hand to reach a relapse.
+    /// </summary>
+    public sealed class TineWeirNeedTests
+    {
+        private const int TineX = 13, TineY = 7, LedgerX = 17, LedgerY = 5, Need = 4;
+        private EntityFactory factory, previousTrader, previousRestock;
+        private System.Random previousRng;
+        private TurnManager previousClock;
+        private OverworldZoneManager manager;
+        private int turn;
+
+        [SetUp]
+        public void SetUp()
+        {
+            previousTrader = TraderPart.Factory; previousRestock = TraderRestockSystem.Factory;
+            previousRng = TraderPart.Rng; previousClock = TurnManager.Active;
+            _ = new TurnManager();
+            factory = new EntityFactory();
+            factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
+            LootTableRegistry.InitializeFromJsonSources(Directory
+                .GetFiles(Path.Combine(Application.dataPath, "Resources/Content/Data/Loot"), "*.json")
+                .OrderBy(path => path).Select(File.ReadAllText));
+            TraderPart.Factory = factory; TraderRestockSystem.Factory = factory;
+            TraderPart.Rng = new System.Random(64);
+            FactionManager.Initialize(); PlaceDemands.ResetForTests(); MessageLog.Clear(); Diag.ResetAll();
+            manager = new OverworldZoneManager(factory, 64);
+            turn = 0;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            TraderPart.Factory = previousTrader; TraderRestockSystem.Factory = previousRestock;
+            TraderPart.Rng = previousRng;
+            typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, previousClock);
+            LootTableRegistry.ResetForTests(); PlaceDemands.ResetForTests();
+            SettlementRuntime.ActiveZone = null; FactionManager.Reset();
+        }
+
+        private sealed class Town
+        {
+            public Zone Zone; public Entity Player, Quartermaster, Innkeeper;
+            public PlaceDemandPart Timber, Fish;
+            public RepairableSiteState Site(string id) => SettlementManager.Current.GetSite(Zone.ZoneID, id);
+        }
+
+        private Town Arrive(int x, int y)
+        {
+            var zone = manager.GetZone(WorldMap.ToZoneID(x, y, 0));
+            manager.SetActiveZone(zone); SettlementRuntime.ActiveZone = zone;
+            TraderRestockSystem.RestockZone(zone, 1);
+            SettlementManager.Current.SetCurrentTurnProvider(() => turn);
+            var people = zone.GetAllEntities().Where(item => item?.GetPart<TraderPart>() != null).ToList();
+            var town = new Town
+            {
+                Zone = zone, Player = factory.CreateEntity("Player"),
+                Quartermaster = people.First(item => item.GetPart<TraderPart>().StockTable == "QuartermasterStock"),
+                Innkeeper = people.First(item => item.GetPart<TraderPart>().StockTable == "InnkeeperStock"),
+            };
+            town.Timber = town.Quartermaster.GetPart<PlaceDemandPart>();
+            town.Fish = town.Innkeeper.GetPart<PlaceDemandPart>();
+            town.Player.GetPart<InventoryPart>().MaxWeight = 4000;
+            bool placed = false;
+            for (int px = 1; px < Zone.Width - 1 && !placed; px++)
+                for (int py = 1; py < Zone.Height - 1 && !placed; py++)
+                    if (zone.GetCell(px, py) is { } cell && !cell.IsWall() && !cell.IsInterior
+                        && !cell.Occupants.Any(item => item.GetPart<PhysicsPart>() is { Solid: true }))
+                        placed = zone.AddEntity(town.Player, px, py);
+            Assert.IsTrue(placed, "the player stands in the town");
+            return town;
+        }
+
+        private Entity Carry(Town town, string blueprint, int units)
+        {
+            var goods = factory.CreateEntity(blueprint);
+            goods.GetPart<StackerPart>().StackCount = units;
+            Assert.IsTrue(town.Player.GetPart<InventoryPart>().AddObject(goods));
+            return town.Player.GetPart<InventoryPart>().Objects.First(item => item.BlueprintName == blueprint);
+        }
+
+        private int Sell(Town town, Entity goods, Entity to)
+        {
+            int before = TradeSystem.GetDrams(town.Player);
+            Assert.IsTrue(TradeSystem.SellToTrader(town.Player, to, goods, out string refusal), refusal);
+            return TradeSystem.GetDrams(town.Player) - before;
+        }
+
+        private static string Read(Town town, Entity keeper)
+            => keeper.GetPart<PlaceDemandPart>()?.DescribeState(new DescribeContext
+            { Viewer = town.Player, Zone = town.Zone, Cell = town.Zone.GetEntityCell(keeper) }) ?? "";
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  What the quartermaster wants, and says
+        // ════════════════════════════════════════════════════════════════════════
+
+        [Test]
+        public void TheQuartermasterWantsFourLengthsForTheGapAndSaysSoWhenYouTalk()
+        {
+            var tine = Arrive(TineX, TineY);
+            Assert.IsNotNull(tine.Timber, "Tine's quartermaster carries the weir's need");
+            Assert.Less((int)tine.Site("Weir").Stage, (int)RepairStage.TemporarilyPurified, "as generated, the weir is gapped");
+            Assert.AreEqual(Need, tine.Timber.Remaining);
+
+            string reader = Read(tine, tine.Quartermaster);
+            TestContext.WriteLine("reader: " + reader);
+            Assert.That(reader, Does.Contain("Wants 4 more salvaged timber").And.Contain("stakes across the gap at the waterline"));
+
+            string said = PlaceDemandPart.AppendText("Well met.", tine.Quartermaster, "Start");
+            TestContext.WriteLine("said: " + said);
+            Assert.That(said, Does.Contain("4 more lengths and the weir gets its stakes back"));
+        }
+
+        [Test]
+        public void TheGappedWeirSaysWhoBuysTimberForIt()
+        {
+            var tine = Arrive(TineX, TineY);
+            string pointer = PlaceDemands.PointerFor("Tine", "Weir");
+            TestContext.WriteLine("pointer: " + pointer);
+            Assert.That(pointer, Does.Contain("Tine's quartermaster").And.Contain("salvaged timber"));
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  The consequence: a staked weir catches, so the inn stops paying for fish
+        // ════════════════════════════════════════════════════════════════════════
+
+        [Test]
+        public void StakingTheWeirStopsTheInnPayingTheFishPremiumUntilItGives()
+        {
+            var tine = Arrive(TineX, TineY);
+            var perch = Carry(tine, "LakePerch", 4);
+            int before = TradeSystem.GetSellPrice(perch, TradeSystem.GetTradePerformance(tine.Player), tine.Innkeeper, 4);
+            TestContext.WriteLine("four perch at the inn, weir gapped: " + before);
+            Assert.AreEqual(20, before, "the gapped weir pays the full worth of a lot of perch");
+
+            int paid = Sell(tine, Carry(tine, "SalvagedTimber", Need), tine.Quartermaster);
+            TestContext.WriteLine("four lengths to the quartermaster: " + paid);
+            Assert.AreEqual(RepairStage.TemporarilyPurified, tine.Site("Weir").Stage, "the stakes go in");
+
+            int after = TradeSystem.GetSellPrice(perch, TradeSystem.GetTradePerformance(tine.Player), tine.Innkeeper, 4);
+            TestContext.WriteLine("four perch at the inn, weir staked: " + after);
+            Assert.Less(after, before, "the weir is catching, so the inn is no longer short of fish");
+            string inn = Read(tine, tine.Innkeeper);
+            TestContext.WriteLine("inn: " + inn);
+            Assert.That(inn, Does.Contain("catching again"));
+
+            // Controlled: the clock is moved to the relapse turn, as travel would.
+            turn = (tine.Site("Weir").RelapseAtTurn ?? 0) + 1;
+            SettlementManager.Current.AdvanceSettlement(tine.Zone.ZoneID, turn);
+            TestContext.WriteLine("at the relapse: " + string.Join(" | ", MessageLog.GetRecent(2)));
+            Assert.AreEqual(before, TradeSystem.GetSellPrice(perch, TradeSystem.GetTradePerformance(tine.Player), tine.Innkeeper, 4),
+                "when the stakes give, the perch go round again and the inn pays again");
+            Assert.AreEqual(Need, tine.Timber.Remaining, "and the quartermaster wants his four lengths again");
+        }
+
+        /// <summary>Counter-check: fish sold to the inn feed the inn. They do not stake the weir.</summary>
+        [Test]
+        public void SellingPerchToTheInnLeavesTheWeirGapped()
+        {
+            var tine = Arrive(TineX, TineY);
+            Sell(tine, Carry(tine, "LakePerch", 4), tine.Innkeeper);
+            Assert.Less((int)tine.Site("Weir").Stage, (int)RepairStage.TemporarilyPurified, "fish do not mend a weir");
+            Assert.AreEqual(Need, tine.Timber.Remaining);
+        }
+
+        /// <summary>Counter-check: the premium is four lengths' worth, not every length.</summary>
+        [Test]
+        public void TheFifthLengthFetchesTheCounterRate()
+        {
+            var tine = Arrive(TineX, TineY);
+            var timber = Carry(tine, "SalvagedTimber", 8);
+            var perf = TradeSystem.GetTradePerformance(tine.Player);
+            int four = TradeSystem.GetSellPrice(timber, perf, tine.Quartermaster, 4);
+            int eight = TradeSystem.GetSellPrice(timber, perf, tine.Quartermaster, 8);
+            TestContext.WriteLine($"four {four} / eight {eight}");
+            Assert.Less(eight - four, four, "what is past the need fetches the ordinary counter rate");
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
+        //  The choice
+        // ════════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        /// What four lengths are worth at either end of the map, and what each one does
+        /// to the place that takes it. Evidence for the choice, not an assertion about
+        /// which is better.
+        /// </summary>
+        [Test]
+        public void Receipts_TheSameFourLengthsAtTwoDestinations()
+        {
+            var tine = Arrive(TineX, TineY);
+            var tinePerf = TradeSystem.GetTradePerformance(tine.Player);
+            var tineTimber = Carry(tine, "SalvagedTimber", 4);
+            TestContext.WriteLine("Tine, weir gapped:");
+            TestContext.WriteLine("    quartermaster pays " + TradeSystem.GetSellPrice(tineTimber, tinePerf, tine.Quartermaster, 4)
+                + " for four, counter rate " + TradeSystem.GetSellPrice(tineTimber, tinePerf, tine.Innkeeper, 4));
+            TestContext.WriteLine("    " + PlaceDemands.PointerFor("Tine", "Weir"));
+            TestContext.WriteLine("    and while they hold, four perch at the inn fall from "
+                + TradeSystem.GetSellPrice(Carry(tine, "LakePerch", 4), tinePerf, tine.Innkeeper, 4) + " to the counter rate");
+
+            var ledger = Arrive(LedgerX, LedgerY);
+            var ledgerPerf = TradeSystem.GetTradePerformance(ledger.Player);
+            var ledgerTimber = Carry(ledger, "SalvagedTimber", 4);
+            TestContext.WriteLine("the Drowned Ledger, survey line out:");
+            TestContext.WriteLine("    quartermaster pays " + TradeSystem.GetSellPrice(ledgerTimber, ledgerPerf, ledger.Quartermaster, 4)
+                + " for four of six, counter rate " + TradeSystem.GetSellPrice(ledgerTimber, ledgerPerf, ledger.Innkeeper, 4));
+            TestContext.WriteLine("    " + PlaceDemands.PointerFor("the Drowned Ledger", "SurveyLine"));
+            Assert.AreEqual(6, ledger.Timber.Remaining, "the Ledger still wants its own six");
+        }
+    }
+}

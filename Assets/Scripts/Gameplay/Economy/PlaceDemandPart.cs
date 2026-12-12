@@ -114,7 +114,7 @@ namespace CavesOfOoo.Core
                 string holds = turns <= 0 ? " for now" : days >= 2 ? $" for about {days} more days" : days == 1 ? " for about a day more"
                     : " for less than a day more";
                 return Staked
-                    ? $"{demand.Standing}{holds}. When they give, the camp will want {demand.Need} more {demand.WantsName}; until then it pays only the counter rate.{history}"
+                    ? $"{demand.Standing}{holds}. When they give, {Place} will want {demand.Need} more {demand.WantsName}; until then it pays only the counter rate.{history}"
                     : $"The patch on the {SiteName()} is holding{holds}, so {demand.WantsName} fetches only the counter rate here until it gives."
                         + (Units > 0 ? $" {Units} of {demand.Need} are already set aside." : "") + history;
             }

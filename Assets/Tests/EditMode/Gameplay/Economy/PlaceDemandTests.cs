@@ -99,10 +99,11 @@ namespace CavesOfOoo.Tests
         public void TheShippedCatalogueIsExactlyTheAuthoredDemands()
         {
             PlaceDemands.ResetForTests();
-            Assert.AreEqual(2, PlaceDemands.Count, "each demand is deliberate; a new one needs its own slice");
+            Assert.AreEqual(3, PlaceDemands.Count, "each demand is deliberate; a new one needs its own slice");
             foreach (var (zoneId, table, site, wants) in new[]
             {
                 (WorldMap.ToZoneID(TineX, TineY, 0), "InnkeeperStock", "Weir", "LakePerch"),
+                (WorldMap.ToZoneID(TineX, TineY, 0), "QuartermasterStock", "Weir", "SalvagedTimber"),
                 (WorldMap.ToZoneID(LedgerX, LedgerY, 0), "QuartermasterStock", "SurveyLine", "SalvagedTimber"),
             })
             {
@@ -270,8 +271,10 @@ namespace CavesOfOoo.Tests
             TraderRestockSystem.RestockZone(zone, 1);
             int withDemand = zone.GetAllEntities().Count(item => item?.GetPart<PlaceDemandPart>() != null);
             int traders = zone.GetAllEntities().Count(item => item?.GetPart<TraderPart>() != null);
-            TestContext.WriteLine($"Tine: {withDemand} of {traders} counters carry the demand");
-            Assert.AreEqual(1, withDemand, "exactly the authored counter, and no other");
+            TestContext.WriteLine($"Tine: {withDemand} of {traders} counters carry a demand");
+            Assert.AreEqual(2, withDemand, "exactly the authored counters, and no others: the inn for fish, the quartermaster for timber");
+            Assert.AreEqual(1, zone.GetAllEntities().Count(item => item?.GetPart<PlaceDemandPart>()?.Wants == "LakePerch"));
+            Assert.AreEqual(1, zone.GetAllEntities().Count(item => item?.GetPart<PlaceDemandPart>()?.Wants == "SalvagedTimber"));
 
             var elsewhere = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
             manager.SetActiveZone(elsewhere);

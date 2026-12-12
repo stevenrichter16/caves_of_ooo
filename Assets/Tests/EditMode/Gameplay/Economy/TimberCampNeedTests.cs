@@ -91,7 +91,7 @@ namespace CavesOfOoo.Tests
             Sell(camp, Timber(camp, Need));
             TestContext.WriteLine("staked: " + Reads());
             Assert.That(Reads(), Does.Not.Contain("quartermaster buys"), "a holding line asks for nothing");
-            Assert.AreEqual("", PlaceDemands.PointerFor("Tine", "Weir"), "a place that authored no pointer says nothing");
+            Assert.AreEqual("", PlaceDemands.PointerFor("Gantry", "GuestPole"), "a place with nobody buying for it says nothing");
             Assert.AreEqual("", PlaceDemands.PointerFor(null, "SurveyLine"));
         }
 
@@ -169,6 +169,36 @@ namespace CavesOfOoo.Tests
             var inn = tine.GetAllEntities().First(item => item?.GetPart<TraderPart>()?.StockTable == "InnkeeperStock");
             TestContext.WriteLine("Tine's innkeeper: " + Greeting(inn));
             Assert.That(Greeting(inn), Does.Contain("perch").And.Not.Contain("2147483647").And.Not.Contain("{0}"));
+        }
+
+        /// <summary>
+        /// Which broken places could carry a demand of their own: what is out, what its
+        /// patch takes, and which counters are standing in the zone to ask for it.
+        /// Evidence for choosing the next regional material, not an assertion about one.
+        /// </summary>
+        [Test]
+        public void Receipts_WhichBrokenPlacesCouldCarryADemand()
+        {
+            var manager = new OverworldZoneManager(factory, 64);
+            foreach (var place in new[] { "Tine", "Gantry", "Wellmeet", "the Drowned Ledger", "Cinderhold" })
+            {
+                string id = null;
+                for (int x = 0; x < 20 && id == null; x++)
+                    for (int y = 0; y < 20 && id == null; y++)
+                        if (PlaceSiteCatalog.PlaceAt(WorldMap.ToZoneID(x, y, 0)) == place) id = WorldMap.ToZoneID(x, y, 0);
+                if (id == null) { TestContext.WriteLine(place + ": no zone"); continue; }
+                var zone = manager.GetZone(id);
+                manager.SetActiveZone(zone); SettlementRuntime.ActiveZone = zone;
+                TraderRestockSystem.RestockZone(zone, 1);
+                var counters = zone.GetAllEntities().Where(e => e?.GetPart<TraderPart>() != null)
+                    .Select(e => e.GetPart<TraderPart>().StockTable + " (" + e.GetDisplayName() + ")").Distinct().OrderBy(s => s);
+                var site = zone.GetAllEntities().Select(e => e.GetPart<PlaceSiteObjectPart>()).FirstOrDefault(s => s != null);
+                var state = site == null ? null : SettlementManager.Current.GetSite(id, site.SiteId);
+                var demand = zone.GetAllEntities().Select(e => e.GetPart<PlaceDemandPart>()).FirstOrDefault(d => d != null);
+                TestContext.WriteLine($"{place} ({id}) site={site?.SiteId ?? "-"} stage={state?.Stage.ToString() ?? "-"} "
+                    + $"demand={(demand == null ? "none" : "yes")}");
+                TestContext.WriteLine("    counters: " + string.Join(", ", counters));
+            }
         }
 
         private Camp Arrive()
@@ -316,7 +346,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, camp.Shelf, "the six lengths are in the line, not for sale");
             Assert.IsTrue(camp.Demand.Staked); Assert.AreEqual(1, camp.Demand.Rounds);
             Assert.That(camp.Read(), Does.Contain("Six stakes cut from travellers' timber are holding the survey line for about 2 more days")
-                .And.Contain("When they give, the camp will want 6 more salvaged timber")
+                .And.Contain("When they give, the Drowned Ledger will want 6 more salvaged timber")
                 .And.Contain("Travellers' salvaged timber has gone into this 1 time."));
             var fulfilled = DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "DemandFulfilled", Limit = 4 });
             Assert.AreEqual(1, fulfilled.Records.Count, "the diag stream says the work was done, once");

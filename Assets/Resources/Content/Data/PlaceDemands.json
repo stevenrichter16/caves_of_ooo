@@ -7,8 +7,24 @@
       "Wants": "LakePerch",
       "WantsName": "lake perch",
       "Reason": "The weir is gapped, so the inn has no fish of its own. Buys lake perch at what it is worth here, by the lot, while that lasts.",
-      "Supplied": "The mended weir keeps the inn in fish, so perch fetch only the counter rate here now.",
-   "Asks": "If you have perch, I'll take them. The weir's gapped and my pot's empty, so I'll pay what they're worth here while that lasts."
+      "Supplied": "The weir is catching again, so perch fetch only the counter rate here now.",
+      "Asks": "If you have perch, I'll take them. The weir's gapped and my pot's empty, so I'll pay what they're worth here while that lasts."
+    },
+    {
+      "Place": "Tine",
+      "SiteId": "Weir",
+      "StockTable": "QuartermasterStock",
+      "Wants": "SalvagedTimber",
+      "WantsName": "salvaged timber",
+      "Reason": "The weir is gapped at the waterline and the perch go round it, so sound timber is wanted here.",
+      "Supplied": "The weir is holding, so the store pays only the counter rate for timber.",
+      "Need": 4,
+      "Holds": 2400,
+      "Use": "to drive new stakes across the gap at the waterline",
+      "Fulfilled": "Four lengths go in at the waterline before the tide turns: stakes driven, planks worked in between. The weir leans into the current and holds. The inn will have its own fish while it does.",
+      "Standing": "Stakes driven from travellers' timber are holding the weir",
+      "Pointer": "Tine's quartermaster buys salvaged timber to stake the gap.",
+      "Asks": "Sound timber, if you have it. {0} more lengths and the weir gets its stakes back; I'll pay what it's worth here for that much."
     },
     {
       "Place": "the Drowned Ledger",
@@ -20,8 +36,8 @@
       "Supplied": "Oak driven down to the firm holds the line now, so the camp pays only the counter rate for timber.",
       "Need": 6,
       "Holds": 2400,
-   "Pointer": "The camp's quartermaster buys salvaged timber to stake the worst of it.",
-   "Asks": "Sound timber, if you're carrying any. {0} more lengths and the line gets its stakes; I'll pay what it's worth here for that much.",
+      "Pointer": "The camp's quartermaster buys salvaged timber to stake the worst of it.",
+      "Asks": "Sound timber, if you're carrying any. {0} more lengths and the line gets its stakes; I'll pay what it's worth here for that much.",
       "Use": "to cut six stakes for the worst of the line",
       "Fulfilled": "The camp has its six lengths. They are cut to stakes and driven along the worst of the survey line before the ink on your receipt is dry. Salvage will not last in the peat as oak would, but the line reads true for now.",
       "Standing": "Six stakes cut from travellers' timber are holding the survey line"
