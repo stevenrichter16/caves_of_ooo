@@ -186,8 +186,14 @@ The fix is small and does not touch the raptor: one fishable water four steps ou
 exists outside the gradient (`Overworld.1.2.0`, `5.2.0`). Make one of them reachable as the
 ordinary first shore, and the basin becomes what it should be — the richer water, with teeth.
 
-Tonight I did the half of that which needs no world change: **the shore now says what hunts
-it.** Setting a trap down on hunted water reads *"Feathers on the shale and a kill picked
+Tonight I did the two halves of that which need no world change. **The world map now says
+which of your things are standing in sari country** -- played, this one:
+
+> You keep woven fish trap: 1 west, 1 north of here. As you left it: fish trap holds 2 by
+> now. **Sari country.**
+
+read off the map screen before travelling, which is where the decision actually is. And
+**the shore says what hunts it.** Setting a trap down on hunted water reads *"Feathers on the shale and a kill picked
 clean: a sari hunts this basin. The still water north of the shelf is outside their range."*
 and says nothing at all on quiet water. In fairness to the raptor: the character had two
 healing tonics in the pack the whole time and I never drank one.
