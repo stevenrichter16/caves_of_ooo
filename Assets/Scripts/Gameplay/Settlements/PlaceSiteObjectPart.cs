@@ -92,6 +92,9 @@ namespace CavesOfOoo.Core
             // standing need: the examine panel drops this part's own state reader while
             // this bill is showing, and the bill is what a player reads at the thing.
             string buyer = site.Stage == RepairStage.Fouled ? PlaceDemands.PointerFor(Place, SiteId) : "";
+            // From the installation itself: whoever reads this bill is standing at it.
+            if (buyer != "" && PlaceDemandPart.WhereTheCounterStands(zone, ParentEntity, SiteId) is { Length: > 0 } where)
+                buyer += where == "close by" ? " They are close by." : " They are somewhere " + where + " of here.";
             var lines = new List<string>
             {
                 site.Stage == RepairStage.Fouled ? data.Broken + (buyer == "" ? "" : " " + buyer)
@@ -153,7 +156,11 @@ namespace CavesOfOoo.Core
             // Found in play on 2026-12-12 at Tine: this menu is the first thing a player
             // reads at a broken installation, and it was the one surface that did not say
             // who buys the materials for it.
-            if (site.Stage == RepairStage.Fouled && PlaceDemands.PointerFor(Place, SiteId) is { Length: > 0 } buyer) lines.Add(buyer);
+            if (site.Stage == RepairStage.Fouled && PlaceDemands.PointerFor(Place, SiteId) is { Length: > 0 } buyer)
+            {
+                string way = PlaceDemandPart.WhereTheCounterStands(ParentEntity?.SpatialZone, context.Viewer ?? ParentEntity, SiteId);
+                lines.Add(buyer + (way == "" ? "" : way == "close by" ? " They are close by." : " They are somewhere " + way + " of here."));
+            }
             AddFix(lines, "Mend for good: ", data.Lasting, context.Viewer);
             if (data.HasPatch && site.Stage == RepairStage.Fouled) AddFix(lines, "Patch (" + data.Patch.RelapseTurns + " turns): ", data.Patch, context.Viewer);
         }

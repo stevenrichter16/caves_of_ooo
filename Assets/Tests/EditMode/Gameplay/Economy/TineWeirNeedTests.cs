@@ -153,14 +153,26 @@ namespace CavesOfOoo.Tests
             weir.GetPart<PlaceSiteObjectPart>().AppendMenuStatus(new DescribeContext
             { Viewer = tine.Player, Zone = tine.Zone, Cell = tine.Zone.GetEntityCell(weir) }, menu);
             TestContext.WriteLine("menu:\n  " + string.Join("\n  ", menu));
-            Assert.That(menu, Does.Contain(pointer), "the menu says who buys for it");
+            Assert.That(string.Join(" ", menu), Does.Contain(pointer), "the menu says who buys for it");
+
+            // Which way to walk. In play the pointer named the quartermaster and a quarter
+            // of an hour of walking did not find him.
+            var where = tine.Zone.GetEntityCell(tine.Quartermaster);
+            var at = tine.Zone.GetEntityCell(tine.Player);
+            string expected = where.Y < at.Y - 2 ? "north" : where.Y > at.Y + 2 ? "south" : "";
+            expected += where.X < at.X - 2 ? (expected.Length > 0 ? "-" : "") + "west"
+                : where.X > at.X + 2 ? (expected.Length > 0 ? "-" : "") + "east" : "";
+            TestContext.WriteLine($"player {at.X},{at.Y} quartermaster {where.X},{where.Y} -> {expected}");
+            Assert.That(string.Join(" ", menu), expected == ""
+                ? (NUnit.Framework.Constraints.IResolveConstraint)Does.Contain("close by")
+                : Does.Contain("somewhere " + expected + " of here"));
 
             Sell(tine, Carry(tine, "SalvagedTimber", Need), tine.Quartermaster);
             var staked = new List<string>();
             weir.GetPart<PlaceSiteObjectPart>().AppendMenuStatus(new DescribeContext
             { Viewer = tine.Player, Zone = tine.Zone, Cell = tine.Zone.GetEntityCell(weir) }, staked);
             TestContext.WriteLine("staked:\n  " + string.Join("\n  ", staked));
-            Assert.That(staked, Does.Not.Contain(pointer), "a weir that is holding asks for nothing");
+            Assert.That(string.Join(" ", staked), Does.Not.Contain(pointer), "a weir that is holding asks for nothing");
         }
 
         // ════════════════════════════════════════════════════════════════════════
@@ -222,6 +234,35 @@ namespace CavesOfOoo.Tests
         // ════════════════════════════════════════════════════════════════════════
         //  The choice
         // ════════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        /// Which counters Tine and the Drowned Ledger are actually generated with, over
+        /// ten worlds. A demand that names one stock table is only as reliable as the
+        /// generator's willingness to place that keeper, and in the world I played Tine
+        /// had no quartermaster at all.
+        /// </summary>
+        [Test]
+        public void Receipts_WhichCountersTheseTownsAreGeneratedWith()
+        {
+            foreach (var (name, x, y) in new[] { ("Tine", TineX, TineY), ("the Drowned Ledger", LedgerX, LedgerY) })
+            {
+                var counts = new Dictionary<string, int>();
+                for (int seed = 60; seed < 70; seed++)
+                {
+                    TraderPart.Rng = new System.Random(seed);
+                    var world = new OverworldZoneManager(factory, seed);
+                    var zone = world.GetZone(WorldMap.ToZoneID(x, y, 0));
+                    world.SetActiveZone(zone); SettlementRuntime.ActiveZone = zone;
+                    TraderRestockSystem.RestockZone(zone, 1);
+                    foreach (var table in zone.GetAllEntities().Select(item => item?.GetPart<TraderPart>()?.StockTable)
+                        .Where(table => !string.IsNullOrEmpty(table)).Distinct())
+                        counts[table] = counts.GetValueOrDefault(table) + 1;
+                }
+                TestContext.WriteLine(name + ", counters present in 10 worlds:");
+                foreach (var pair in counts.OrderByDescending(pair => pair.Value))
+                    TestContext.WriteLine($"    {pair.Value,2}/10  {pair.Key}");
+            }
+        }
 
         /// <summary>
         /// Found in play on 2026-12-12: the Tine of that world had no quartermaster at

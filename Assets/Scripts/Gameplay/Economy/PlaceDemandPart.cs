@@ -74,6 +74,36 @@ namespace CavesOfOoo.Core
             }
         }
 
+        /// <summary>
+        /// Where the counter that is short of this stands, from where the viewer stands:
+        /// a compass word, not a position. Found in play on 2026-12-12: the weir said who
+        /// buys timber for it and a quarter of an hour of walking did not find him, because
+        /// nothing in the town says which way to go. Empty when nobody in this zone is
+        /// short for that installation, or when the viewer is standing with them.
+        /// </summary>
+        public static string WhereTheCounterStands(Zone zone, Entity viewer, string siteId)
+        {
+            if (zone == null || viewer == null || string.IsNullOrEmpty(siteId)) return "";
+            var here = zone.GetEntityCell(viewer);
+            if (here == null) return "";
+            foreach (var other in zone.GetAllEntities())
+            {
+                var demand = other?.GetPart<PlaceDemandPart>();
+                if (demand == null || demand.SiteId != siteId || !demand.IsShort()) continue;
+                var there = zone.GetEntityCell(other);
+                if (there == null) continue;
+                int dx = there.X - here.X, dy = there.Y - here.Y;
+                if (Math.Abs(dx) < 3 && Math.Abs(dy) < 3) return "close by";
+                var word = "";
+                if (dy <= -3) word += "north";
+                else if (dy >= 3) word += "south";
+                if (dx <= -3) word += (word.Length > 0 ? "-" : "") + "west";
+                else if (dx >= 3) word += (word.Length > 0 ? "-" : "") + "east";
+                return word.Length == 0 ? "close by" : word;
+            }
+            return "";
+        }
+
         /// <summary>Whether this counter is still short.</summary>
         public bool IsShort() => Remaining > 0;
 
