@@ -198,3 +198,49 @@ mend as supplied, so a patched weir would have left the inn's premium standing a
 delivery would have changed nothing in the town. A patch counts now. The adversarial test
 that pinned the old rule carries the reversal and its reason in a comment, not a silent
 edit.
+
+## Playing the Tine route (screenshots in `tine-weir/`)
+
+The second relationship, walked from the player's side in the isolated build.
+
+| what happened | what the screen said |
+|---|---|
+| arrived at Tine, walked to the weir | "The fishing weir is gapped. **Tine's quartermaster buys salvaged timber to stake the gap.** Mend for good: salvaged timber 6/2, sound oak haft or rough field haft 0/2, hatchet 1/1 (kept). Patch (150 turns): salvaged timber 6/1" |
+| talked to the innkeeper | "If you have perch, I'll take them. The weir's gapped and my pot's empty, so I'll pay what they're worth here while that lasts." |
+| chopped two trees in the next world cell | "You harvest tree: 3 x salvaged timber" twice; six lengths, no cost but the walk |
+| patched the weir myself with one length | "You wedge a plank across the worst gap. It will hold for a while." |
+| walked across the village to the inn | he was short of fish again -- **the patch had already expired**: 150 turns is 15 steps, and the walk was sixty |
+| found the quartermaster, at last, at 14,19 | "Sound timber, if you have it. **4 more lengths and the weir gets its stakes back**; I'll pay what it's worth here for that much." |
+| his sell list, six lengths in the pack | "salvaged timber x6 -- **14**": four at the camp's price and two at the counter rate |
+| sold all six | "**You sell 6 salvaged timber for 14 drams.**" Purse 73 -> 87, exactly the quote. |
+| and in the same breath | "**Four lengths go in at the waterline before the tide turns: stakes driven, planks worked in between. The weir leans into the current and holds. The inn will have its own fish while it does.**" |
+| talked to him again | nothing about timber. He is not short any more. |
+
+**Three uses for the same material, in one menu.** Standing at the gapped weir with six
+lengths, the player can wedge a plank in it themselves for one length, mend it for good
+with two lengths and two oak hafts -- which the quartermaster sells, 22 drams each -- or
+sell four to him and let the town stake it properly. The town's stakes hold two days; your
+own plank holds fifteen steps. That is the shape I wanted: the cheap fix is real but poor,
+the lasting fix is yours to do and costs more, and the delivery is what the place is for.
+
+### What play cost, honestly
+
+- **I could not find the quartermaster for about twenty-five minutes.** I swept Tine's
+  north strip, its road, its waterfront and its east end before finding him in a room in
+  the far south-west. The pointer tells you *who* buys; nothing tells you *where* they
+  stand. That is the biggest thing play showed me tonight, and it is the next thing I
+  would fix.
+- **I wrote a commit saying this town had no quartermaster at all.** It does: he was in
+  the one building I had not walked into, and `Receipts_WhichCountersTheseTownsAreGeneratedWith`
+  shows a quartermaster in Tine and the Ledger in 10 worlds out of 10. The change that
+  commit made -- a demand naming its counters best first -- is still right as robustness
+  (the generator does omit tinkers and wardens), but the evidence I gave for it was wrong,
+  and I am saying so here rather than leaving the claim standing.
+- **I destroyed two sandstone walls in Tine.** Walking into a wall with a held direction
+  attacks it, and repeated steps knock it down. Both breaches are in the played save.
+- **I killed the run once, by accident, after the first successful delivery.** A stray
+  Enter in a menu chose Attack on the quartermaster, an Ember Spit went off, he speared
+  me, and a level-one character with 16 HP died. I loaded the last save -- which is before
+  that sale -- walked back and made the delivery again properly; the second one (six
+  lengths, 14 drams) is the one in the surviving save. The first one is in the screenshots
+  and in the log, and I am not pretending it did not happen.
