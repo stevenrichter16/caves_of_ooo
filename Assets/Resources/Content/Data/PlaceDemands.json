@@ -3,7 +3,7 @@
     {
       "Place": "Tine",
       "SiteId": "Weir",
-      "StockTable": "InnkeeperStock",
+      "StockTable": "InnkeeperStock,WaysideCookStock",
       "Wants": "LakePerch",
       "WantsName": "lake perch",
       "Reason": "The weir is gapped, so the inn has no fish of its own. Buys lake perch at what it is worth here, by the lot, while that lasts.",
@@ -13,7 +13,7 @@
     {
       "Place": "Tine",
       "SiteId": "Weir",
-      "StockTable": "QuartermasterStock",
+      "StockTable": "QuartermasterStock,MerchantStock",
       "Wants": "SalvagedTimber",
       "WantsName": "salvaged timber",
       "Reason": "The weir is gapped at the waterline and the perch go round it, so sound timber is wanted here.",
@@ -29,7 +29,7 @@
     {
       "Place": "the Drowned Ledger",
       "SiteId": "SurveyLine",
-      "StockTable": "QuartermasterStock",
+      "StockTable": "QuartermasterStock,MerchantStock",
       "Wants": "SalvagedTimber",
       "WantsName": "salvaged timber",
       "Reason": "The survey line is out and its stakes keep bending in the peat, so sound timber is wanted here.",

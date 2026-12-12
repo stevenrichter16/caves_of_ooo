@@ -224,6 +224,32 @@ namespace CavesOfOoo.Tests
         // ════════════════════════════════════════════════════════════════════════
 
         /// <summary>
+        /// Found in play on 2026-12-12: the Tine of that world had no quartermaster at
+        /// all -- an innkeeper, a merchant, a tinker, an elder, a warden and villagers,
+        /// and nobody to state the weir's need. A demand names its counters best first
+        /// and goes to the best one the settlement actually has.
+        /// </summary>
+        [Test]
+        public void ATownWithoutAQuartermasterStillHasSomebodyWhoBuysForTheWeir()
+        {
+            var tine = Arrive(TineX, TineY);
+            var quartermaster = tine.Quartermaster;
+            var merchant = tine.Zone.GetAllEntities().First(item => item.GetPart<TraderPart>()?.StockTable == "MerchantStock");
+            Assert.IsNotNull(quartermaster.GetPart<PlaceDemandPart>(), "the quartermaster outranks the merchant and carries it");
+            Assert.IsNull(merchant.GetPart<PlaceDemandPart>(), "and the merchant does not, while he is there");
+
+            // The quartermaster leaves town; the merchant is what the weir has left.
+            tine.Zone.RemoveEntity(quartermaster);
+            TraderRestockSystem.RestockZone(tine.Zone, 2);
+            var carried = merchant.GetPart<PlaceDemandPart>();
+            Assert.IsNotNull(carried, "somebody in the town states the need");
+            TestContext.WriteLine("without a quartermaster: " + Read(tine, merchant));
+            Assert.That(Read(tine, merchant), Does.Contain("Wants 4 more salvaged timber"));
+            Assert.AreEqual(1, tine.Zone.GetAllEntities()
+                .Count(item => item?.GetPart<PlaceDemandPart>()?.Wants == "SalvagedTimber"), "and only one of them");
+        }
+
+        /// <summary>
         /// What four lengths are worth at either end of the map, and what each one does
         /// to the place that takes it. Evidence for the choice, not an assertion about
         /// which is better.

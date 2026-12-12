@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CavesOfOoo.Core
@@ -19,7 +20,15 @@ namespace CavesOfOoo.Core
     {
         public string Place { get; }
         public string SiteId { get; }
+        /// <summary>
+        /// Which counter states the need. More than one may be named, best first
+        /// ("QuartermasterStock,MerchantStock"): settlements of the same kind do not all
+        /// get the same counters, and a need that only a quartermaster can state is
+        /// silently absent from a town that was generated without one. Exactly one
+        /// counter in the settlement carries it: the best one the place actually has.
+        /// </summary>
         public string StockTable { get; }
+        public string[] Tables { get; }
         public string Wants { get; }
         public string WantsName { get; }
         public string Reason { get; }
@@ -31,6 +40,9 @@ namespace CavesOfOoo.Core
         /// its own site with them, and it wants more only when that patch fails.
         /// </summary>
         public int Need { get; }
+
+        /// <summary>Where a counter stands in this demand's preference, or -1 for one it never uses.</summary>
+        public int Rank(string stockTable) => string.IsNullOrEmpty(stockTable) ? -1 : Array.IndexOf(Tables, stockTable);
         /// <summary>What the units are for ("to cut six stakes for the worst of the line").</summary>
         public string Use { get; }
         /// <summary>Announced when the need is met and the place does the work.</summary>
@@ -55,6 +67,7 @@ namespace CavesOfOoo.Core
         internal PlaceDemandDefinition(PlaceDemandRow row)
         {
             Place = row.Place; SiteId = row.SiteId; StockTable = row.StockTable;
+            Tables = (row.StockTable ?? "").Split(',').Select(name => name.Trim()).Where(name => name.Length > 0).ToArray();
             Wants = row.Wants; WantsName = row.WantsName; Reason = row.Reason; Supplied = row.Supplied;
             Need = row.Need; Holds = row.Holds; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer; Asks = row.Asks;
         }
@@ -118,8 +131,27 @@ namespace CavesOfOoo.Core
             string place = PlaceSiteCatalog.PlaceAt(zoneId);
             if (string.IsNullOrEmpty(place)) return null;
             foreach (var definition in All)
-                if (definition.Place == place && definition.StockTable == stockTable) return definition;
+                if (definition.Place == place && definition.Rank(stockTable) >= 0) return definition;
             return null;
+        }
+
+        /// <summary>
+        /// Whether this zone has a counter that outranks the given one for this demand.
+        /// The need belongs to the settlement, not to a particular keeper, so it goes to
+        /// the best counter present and to no other.
+        /// </summary>
+        private static bool Outranked(PlaceDemandDefinition demand, Zone zone, Entity trader, int rank)
+        {
+            foreach (var other in zone.GetAllEntities())
+            {
+                if (other == null || other == trader) continue;
+                string table = other.GetPart<TraderPart>()?.StockTable;
+                if (string.IsNullOrEmpty(table)) continue;
+                int theirs = demand.Rank(table);
+                if (theirs < 0) continue;
+                if (theirs < rank || (theirs == rank && string.CompareOrdinal(other.ID, trader.ID) < 0)) return true;
+            }
+            return false;
         }
 
         /// <summary>What a broken installation says about who buys for it, or "".</summary>
@@ -162,7 +194,12 @@ namespace CavesOfOoo.Core
             var table = trader?.GetPart<TraderPart>()?.StockTable;
             if (zone == null || string.IsNullOrEmpty(table) || trader.SpatialZone != zone) return;
             var demand = For(zone.ZoneID, table);
-            if (demand == null) return;
+            if (demand != null && Outranked(demand, zone, trader, demand.Rank(table))) demand = null;
+            if (demand == null)
+            {
+                if (trader.GetPart<PlaceDemandPart>() is { } stale) trader.RemovePart(stale);
+                return;
+            }
             if (trader.GetPart<PlaceDemandPart>() is { } existing)
             {
                 if (existing.ParentEntity == trader && existing.SiteId == demand.SiteId) return;
