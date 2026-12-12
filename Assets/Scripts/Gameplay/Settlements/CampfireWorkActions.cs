@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
         const string DryPrefix = "DryGear|";
         internal const string FeedFullCommand = "FeedCookingFireFull", StokeCommand = "StokeCookingFire";
         internal static bool IsCommand(string command) => command == "FeedCookingFire" || command == "RelightCookingFire" || command == FeedFullCommand || command == StokeCommand
-            || command?.StartsWith(DryPrefix, StringComparison.Ordinal) == true;
+            || command?.StartsWith(DryPrefix, StringComparison.Ordinal) == true || FishBladeActions.IsThawCommand(command);
         internal static bool Source(Entity actor, CampfirePart fire, Zone zone)
         {
             var owner = fire?.ParentEntity; var heat = owner?.GetPart<ThermalPart>();
@@ -51,6 +51,8 @@ namespace CavesOfOoo.Core
             {
                 int wet = 0; foreach (var gear in pack.Objects) if (Gear(actor, gear)) wet++;
                 if (wet > 0) parts.Add("dry " + wet + " wet " + (wet == 1 ? "thing" : "things"));
+                int blades = FishBladeActions.Blades(actor).Count();
+                if (blades > 0) parts.Add("thaw " + blades + " frozen " + (blades == 1 ? "fish" : "fish"));
             }
             return parts.Count == 0 ? null : "Here you can: " + string.Join(", ", parts) + ".";
         }
@@ -68,6 +70,8 @@ namespace CavesOfOoo.Core
                     row.WorldMenuInput = gear;
                     row.WorldMenuItemAside = $"{Math.Round(before * 100)}% → {Math.Round(after * 100)}% wet";
                 }
+            // A thing frozen through is thawed at the same heat that dries a wet coat.
+            if (Hot(fire)) FishBladeActions.AddThawRows(actor, zone, actions);
             if (!Fuel(fire, out var fuel)) return;
             int feedN = FeedCount(fuel, TimberCarried(actor));
             if (feedN >= 1)
@@ -153,7 +157,14 @@ namespace CavesOfOoo.Core
             {
                 var owner = fire.ParentEntity;
                 if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(owner, actor, command)) return false;
-                if (command.StartsWith(DryPrefix, StringComparison.Ordinal))
+                if (FishBladeActions.IsThawCommand(command))
+                {
+                    var fields = command.Split('|'); if (fields.Length != 2) return WorldResourceActions.Reject(actor, owner, command, "malformed_selection");
+                    var blade = FishBladeActions.ExactBlade(actor, fields[1]);
+                    if (!Hot(fire) || blade == null) return WorldResourceActions.Reject(actor, blade, command, "heat_or_blade_unavailable");
+                    if (!FishBladeActions.Thaw(actor, blade, zone, command, tx)) return false;
+                }
+                else if (command.StartsWith(DryPrefix, StringComparison.Ordinal))
                 {
                     var fields = command.Split('|'); if (fields.Length != 2) return WorldResourceActions.Reject(actor, owner, command, "malformed_selection");
                     var gear = WorldResourceActions.ExactCarried(actor, fields[1]);

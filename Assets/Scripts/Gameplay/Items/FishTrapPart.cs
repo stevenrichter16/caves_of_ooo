@@ -15,7 +15,8 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "FishTrap";
 
-        public const string Command = "TakeTrapFish", FishBlueprint = "LakePerch";
+        /// <summary>The fish of ordinary water. Which fish a given pond actually holds is <see cref="FishSpecies.ForPond"/>; this is what a trap beside no pond, or beside plain water, would bring up.</summary>
+        public const string Command = "TakeTrapFish", FishBlueprint = FishSpecies.Ordinary;
         private const string StorePrefix = "StoreTrapFish|";
         public const int MaxHeld = 4, CatchTicks = WorldClock.DayLengthTicks / 2, SoonTicks = 120;
 
@@ -119,7 +120,11 @@ namespace CavesOfOoo.Core
             if (!p.Pond) return p.Held > 0 ? $"Holds {p.Held} fish. No new fish can be caught here." : "No fishable water beside the trap.";
             // A pond nobody has fished has no stock record yet and is full.
             string look = p.StockLeft < 0 ? FishStockPart.Look(1, 1) : FishStockPart.Look(p.StockLeft, p.Capacity);
-            string next = p.Held >= Capacity ? " It is full: it catches no more until you empty it." : NextFish(zone, now, p, " The next fish is ");
+            // Naming the fish is how a fisher finds the deep basins: a reader beside the
+            // water says what is in it before a trap has ever come up.
+            string species = FishSpecies.NameOf(FishSpecies.ForPond(zone, p.Anchor));
+            string next = p.Held >= Capacity ? " It is full: it catches no more until you empty it."
+                : NextFish(zone, now, p, " The next fish is " + (species == null ? "" : "a " + species + ", "));
             return $"Holds {p.Held} fish. The pond looks {look}." + Sharing(zone, p.Anchor) + next;
         }
 
@@ -297,7 +302,9 @@ namespace CavesOfOoo.Core
                 // Creation callbacks can run other actions. Claim the trap,
                 // actor and common pond before creating any output, then use
                 // the current projection rather than the pre-callback amount.
-                var factory = HarvestablePart.Factory; var fish = factory?.CreateEntity(FishBlueprint);
+                // The water decides the species, not the trap: the same pond gives the same
+                // fish to anyone who sets a trap on it.
+                var factory = HarvestablePart.Factory; var fish = factory?.CreateEntity(FishSpecies.ForPond(zone, anchor));
                 if (fish == null) return Block(actor, "no-fish", "The trap holds nothing you can take.");
                 if (!Standing(zone) || actor.GetPart<InventoryPart>() != pack || !WorldResourceActions.Nearby(actor, ParentEntity, zone))
                     return Block(actor, "invalid-context", "You cannot reach the trap now.");

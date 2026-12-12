@@ -711,11 +711,54 @@ namespace CavesOfOoo.Tests
         [Test] public void TheReaderSaysWhenTheNextFishIsDue_InTheNameOfTheTimeOfDayNeverATickCount()
         {
             var trap = SetTrap(PondX0 - 2, PondY0 + 2, "east"); int t0 = WorldClock.CurrentTick;
-            string line = Read(trap); StringAssert.Contains("next fish is due around " + BandAt(t0 + FishTrapPart.CatchTicks), line);
+            // The line now names the fish as well as the hour, because the water decides the
+            // species and a reader is how a fisher finds the deep basins (FishSpecies).
+            string line = Read(trap); StringAssert.Contains("The next fish is a ", line);
+            StringAssert.Contains("due around " + BandAt(t0 + FishTrapPart.CatchTicks), line);
+            FishPond.TryFind(wild, PondX0 - 1, PondY0 + 1, out var pond);
+            StringAssert.Contains(FishSpecies.NameOf(FishSpecies.ForPond(wild, pond)), line);
             Assert.False(System.Text.RegularExpressions.Regex.IsMatch(line, @"\b\d{3,}\b"), "no tick counts: " + line);
             Days(0.5); line = Read(trap);   // one is in; the clock for the next starts from the catch, a half day on
-            StringAssert.Contains("Holds 1 fish", line); StringAssert.Contains("next fish is due around " + BandAt(WorldClock.CurrentTick + FishTrapPart.CatchTicks), line);
+            StringAssert.Contains("Holds 1 fish", line); StringAssert.Contains("due around " + BandAt(WorldClock.CurrentTick + FishTrapPart.CatchTicks), line);
             Assert.AreEqual(0, Part(trap).Held, "reading changes nothing");
+        }
+
+        // ── which fish (the water decides, not the trap) ──
+
+        [Test] public void WhatTheTrapBringsUpIsWhatItsWaterHolds()
+        {
+            var trap = SetTrap(PondX0 - 2, PondY0 + 2, "east"); Days(1.1);
+            FishPond.TryFind(wild, PondX0 - 1, PondY0 + 1, out var pond);
+            string expected = FishSpecies.ForPond(wild, pond);
+            Assert.That(expected, Is.EqualTo(FishSpecies.Cutlass).Or.EqualTo(FishSpecies.Ordinary));
+            Assert.True(Act(trap, TakeRow(trap).Command), string.Join("|", MessageLog.GetRecent(3)));
+            var caught = Pack.Objects.Where(o => o.GetPart<FoodPart>() != null).ToArray();
+            Assert.AreEqual(1, caught.Length, "one take, one kind of fish");
+            Assert.AreEqual(expected, caught[0].BlueprintName);
+        }
+
+        [Test] public void ADeeperBasinHoldsTheOtherFishAndTheTrapBringsThatUpInstead()
+        {
+            // Extending the water northward moves the pond's anchor, which is a different
+            // basin as far as the water is concerned. Both fish must stay reachable: the
+            // weir at Tine wants lake perch by name, and the cutlass perch only freezes.
+            var trap = SetTrap(PondX0 - 2, PondY0 + 2, "east");
+            FishPond.TryFind(wild, PondX0 - 1, PondY0 + 1, out var pond);
+            string first = FishSpecies.ForPond(wild, pond);
+            string other = null;
+            for (int y = PondY0 - 1; y > 1 && other == null; y--)
+            {
+                for (int x = PondX0; x <= PondX1; x++) Assert.True(wild.AddEntity(Factory.CreateEntity("SprayPool"), x, y));
+                Assert.True(FishPond.TryFind(wild, PondX0 - 1, PondY0 + 1, out pond));
+                if (FishSpecies.ForPond(wild, pond) != first) other = FishSpecies.ForPond(wild, pond);
+            }
+            Assert.NotNull(other, "no extension of the water ever held the other fish");
+            Days(1.1);
+            Assert.True(Act(trap, TakeRow(trap).Command), string.Join("|", MessageLog.GetRecent(3)));
+            var caught = Pack.Objects.Where(o => o.GetPart<FoodPart>() != null).ToArray();
+            Assert.AreEqual(1, caught.Length);
+            Assert.AreEqual(other, caught[0].BlueprintName, "the trap brought up the old basin's fish");
+            Assert.AreNotEqual(first, other);
         }
 
         [Test] public void WhenTheNextFishIsAboutToComeTheReaderSaysSoInsteadOfNamingTheBand()

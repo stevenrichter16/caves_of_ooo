@@ -116,6 +116,7 @@ namespace CavesOfOoo.Tests
             ("Mushroom", "RoastedMushroom"),
             ("RawMeat", "CookedMeat"),
             ("LakePerch", "RoastedLakePerch"),
+            ("CutlassPerch", "RoastedCutlassPerch"),
             ("Hearthbulb", "RoastedHearthbulb"),
         };
 
