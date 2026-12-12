@@ -44,17 +44,35 @@ namespace CavesOfOoo.Core
         /// <summary>The tick they next want a meal (-1: as soon as there is one), and how many they have taken.</summary>
         public int NextMealTick = -1, Meals;
 
+        /// <summary>
+        /// How long a resident stands at a counter with nothing served before going back
+        /// to their own day, how many steps they will spend getting there, and how long
+        /// before they think of trying again. A cook with fish and no way to cook it (a
+        /// dead stove, somebody standing in her work cell) used to hold every hungry
+        /// neighbour at her counter for good: each idle turn was claimed by the wait.
+        /// </summary>
+        public const int Patience = 24, WalkPatience = Reach * 2, RetryTicks = MealIntervalTicks / 4;
+
+        /// <summary>This visit so far: turns stood waiting at the counter, steps taken toward it.</summary>
+        public int Waited, Walked;
+        /// <summary>After giving up, the tick they will next consider a meal (-1: any time).</summary>
+        public int RetryTick = -1;
+        /// <summary>Visits abandoned unfed, ever.</summary>
+        public int GaveUp;
+
         public string DescribeState(DescribeContext context)
         {
             if (Counter == null || context.Zone == null || context.Zone != ParentEntity?.SpatialZone) return null;
             string counter = Counter.GetDisplayName();
             if (!Hungry(WorldClock.CurrentTick)) return $"Has eaten at {counter}'s counter today.";
+            if (Resting(WorldClock.CurrentTick)) return $"Gave up waiting at {counter}'s counter, and will try again later.";
             return Coming()
                 ? $"On the way to {counter}'s counter for {MealName}."
                 : $"Eats at {counter}'s counter whenever there is {MealName}.";
         }
 
         private bool Hungry(int now) => NextMealTick < 0 || now >= NextMealTick;
+        private bool Resting(int now) => RetryTick >= 0 && now < RetryTick;
 
         /// <summary>
         /// Whether there is a meal coming: a cooked dish now, or an ingredient the counter
@@ -105,6 +123,7 @@ namespace CavesOfOoo.Core
             if (zone == null || guest == null || counter == null || string.IsNullOrEmpty(Meal)) return "unconfigured";
             if (counter == guest) return "own-counter";
             if (!Hungry(WorldClock.CurrentTick)) return "not-hungry";
+            if (Resting(WorldClock.CurrentTick)) return "gave-up";
             if (!LocalGatheringClaims.Alive(counter) || counter.SpatialZone != zone) return "counter-away";
             if (FactionManager.IsHostile(counter, guest) || FactionManager.IsHostile(guest, counter)) return "hostile";
             if (!LocalPorterPart.CanDoLocalWork(guest, zone)) return "cannot-walk";
@@ -140,14 +159,34 @@ namespace CavesOfOoo.Core
                 if (Dish() != null) return Serve(zone);
                 // At the counter with the next dish still on the stove: wait here for it,
                 // which spends the turn through the ordinary wait goal instead of letting
-                // BoredGoal send them home mid-meal.
+                // BoredGoal send them home mid-meal. But only for so long: a dish that
+                // never comes must not keep them from their own work.
+                if (++Waited > Patience) return Abandon("waited");
                 guest.GetPart<BrainPart>()?.PushGoal(new WaitGoal());
                 return true;
             }
 
+            if (++Walked > WalkPatience) return Abandon("walked");
             var (dx, dy) = route.Steps[0];
             return MovementSystem.TryMoveChecked(guest, zone, dx, dy,
                 () => zone.GetEntityCell(guest) == here && Coming());
+        }
+
+        /// <summary>
+        /// Ends this visit unfed. Returns false so the idle turn falls through to the
+        /// resident's ordinary activity at once; they are still hungry, and will set out
+        /// again after <see cref="RetryTicks"/> if there is then something coming.
+        /// </summary>
+        private bool Abandon(string why)
+        {
+            int waited = Waited, walked = Walked;
+            Waited = Walked = 0;
+            GaveUp++;
+            RetryTick = WorldClock.CurrentTick + RetryTicks;
+            MessageLog.Add($"{ParentEntity.GetDisplayName()} gives up waiting at {Counter.GetDisplayName()}'s counter.");
+            Diag.Record("trade", "SettlementMealGaveUp", ParentEntity, Counter,
+                new { meal = Meal, why, waited, walked, retryTick = RetryTick, gaveUp = GaveUp });
+            return false;
         }
 
         /// <summary>One dish, off the counter's shelf and eaten, paid for if the resident can.</summary>
@@ -167,7 +206,7 @@ namespace CavesOfOoo.Core
             bool pays = worth > 0 && purse >= worth && Tender.For(counter) == TenderKind.Drams;
             int price = pays ? worth : 0;
             int units = dish.GetPart<StackerPart>()?.StackCount ?? 1;
-            int priorMeals = Meals, priorNext = NextMealTick;
+            int priorMeals = Meals, priorNext = NextMealTick, priorWaited = Waited, priorWalked = Walked, priorRetry = RetryTick;
             var kitchen = counter.GetPart<MerchantKitchenPart>();
             int priorServed = kitchen?.Served ?? 0;
 
@@ -195,11 +234,13 @@ namespace CavesOfOoo.Core
                 {
                     Meals++;
                     NextMealTick = WorldClock.CurrentTick + MealIntervalTicks;
+                    Waited = Walked = 0; RetryTick = -1;
                     if (kitchen != null) kitchen.Served++;
                 }, () =>
                 {
                     Meals = priorMeals;
                     NextMealTick = priorNext;
+                    Waited = priorWaited; Walked = priorWalked; RetryTick = priorRetry;
                     if (kitchen != null) kitchen.Served = priorServed;
                 });
 

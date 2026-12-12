@@ -5,6 +5,7 @@ using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
+using CavesOfOoo.Diagnostics;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -905,6 +906,141 @@ namespace CavesOfOoo.Tests
             TestContext.WriteLine(text);
             Assert.That(text, Does.Contain($"You carry {size} lake perch: {(counter == 1 ? "1 dram" : counter + " drams")} over the counter, up to {worth} delivered.")
                 .And.Contain("Deliveries start at west bridge loading point").And.Not.Contain("1 drams").And.Not.Contain("you keep"));
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        // §11b — a patron goes back to work
+        // ════════════════════════════════════════════════════════════════════
+
+        private string Where(Run run, Entity who) { var (x, y) = run.Zone.GetEntityPosition(who); return $"{x},{y}"; }
+
+        private string PatronLine(Run run, SettlementMealPatronPart patron) =>
+            $"{patron.ParentEntity.GetDisplayName()} at {Where(run, patron.ParentEntity)}: meals {patron.Meals}, gave up {patron.GaveUp},"
+            + $" waited {patron.Waited}, walked {patron.Walked}, retry {patron.RetryTick}, now {patron.Blocked(run.Zone) ?? "on the way"}";
+
+        /// <summary>
+        /// A usable stove: the visit finishes. The resident eats, the meal is announced,
+        /// and from then on their idle turns are their own again for the rest of the day.
+        /// </summary>
+        [Test]
+        public void Receipts_AUsableStove_TheVisitEndsInAMealAndTheResidentGoesBackToTheirDay()
+        {
+            var run = Arrive();
+            Catch(run, 2);
+            Deliver(run);
+            MessageLog.Clear();
+            int took = TownTurns(run, 300, untilEmpty: true);
+            var patrons = Patrons(run);
+            foreach (var patron in patrons) TestContext.WriteLine(PatronLine(run, patron));
+            var fed = patrons.Where(patron => patron.Meals > 0).ToArray();
+            Assert.IsNotEmpty(fed, "someone must have eaten");
+            Assert.That(string.Join(" | ", MessageLog.GetRecent(40)), Does.Contain("for lake perch stew").Or.Contain("from Sella Kettle's counter"),
+                "the successful meal stays visible in the log");
+            foreach (var patron in fed)
+            {
+                Assert.AreEqual("not-hungry", patron.Blocked(run.Zone), "a fed resident's idle turns are their own");
+                Assert.AreEqual((0, 0, -1), (patron.Waited, patron.Walked, patron.RetryTick), "and the visit's counters are cleared");
+                Assert.AreEqual(1, patron.Meals, "once a day");
+            }
+            Assert.AreEqual(0, patrons.Sum(patron => patron.GaveUp), "counter-check: with a working kitchen nobody gives up");
+            TestContext.WriteLine($"{fed.Length} fed in {took} turns; nobody gave up");
+        }
+
+        /// <summary>
+        /// The cook has fish and cannot cook it. Before this, every hungry neighbour who
+        /// reached her counter stood there for good, because each idle turn was claimed by
+        /// the wait. They now give up after <see cref="SettlementMealPatronPart.Patience"/>
+        /// turns, go back to their own day, and come back later; when the kitchen works
+        /// again they are fed, once.
+        /// </summary>
+        [TestCase("blocked work cell")] [TestCase("stove that cannot cook")]
+        public void Receipts_AKitchenThatCannotCook_PatronsGiveUpResumeAndTryAgain(string fault)
+        {
+            var run = Arrive();
+            // Controlled: the fault is set by hand before the fish arrive.
+            Entity obstacle = null; CampfirePart fire = null;
+            if (fault == "blocked work cell")
+            {
+                var stance = run.Zone.GetCell(run.Kitchen.WorkX, run.Kitchen.WorkY);
+                if (run.Zone.GetEntityCell(run.Sella) == stance)
+                    Assert.IsTrue(new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(d => run.Zone.MoveEntity(run.Sella, stance.X + d.Item1, stance.Y + d.Item2)),
+                        "the cook must be able to step off her work cell");
+                obstacle = factory.CreateEntity("Rock");
+                Assert.IsTrue(obstacle.GetPart<PhysicsPart>().Solid, "the obstacle must be solid");
+                Assert.IsTrue(run.Zone.AddEntity(obstacle, stance.X, stance.Y), "something is left standing in her work cell");
+            }
+            else
+            {
+                fire = run.Stove.GetPart<CampfirePart>();
+                Assert.IsNotNull(fire);
+                run.Stove.RemovePart(fire);
+            }
+            Catch(run, 2);
+            Deliver(run);
+            Assert.AreEqual(0, ServingsOnShelf(run), "precondition: nothing is cooked");
+            Assert.Greater(RawOnShelf(run), 0, "precondition: she has the fish");
+            var patrons = Patrons(run);
+            Assert.IsTrue(patrons.Any(patron => patron.Blocked(run.Zone) == null), "precondition: someone sets out");
+            var home = patrons.ToDictionary(patron => patron, patron => Where(run, patron.ParentEntity));
+
+            MessageLog.Clear(); Diag.ResetAll();   // the diag buffer outlives a test
+            TownTurns(run, SettlementMealPatronPart.RetryTicks - 10);
+            TestContext.WriteLine($"-- {fault}: after {SettlementMealPatronPart.RetryTicks - 10} turns");
+            foreach (var patron in patrons) TestContext.WriteLine(PatronLine(run, patron));
+            Assert.AreEqual(0, run.Kitchen.Served, "nothing could be cooked, so nothing was served");
+            Assert.AreEqual(0, ServingsOnShelf(run));
+            var quit = patrons.Where(patron => patron.GaveUp > 0).ToArray();
+            Assert.IsNotEmpty(quit, "someone waited, and gave up");
+            foreach (var patron in quit)
+            {
+                Assert.AreEqual(1, patron.GaveUp, "one visit, one giving up: not a loop inside the retry window");
+                Assert.AreEqual("gave-up", patron.Blocked(run.Zone), "their idle turns are their own until the retry");
+                Assert.AreEqual((0, 0), (patron.Waited, patron.Walked));
+                Assert.AreEqual(0, patron.Meals);
+            }
+            foreach (var patron in patrons)
+                Assert.That(patron.Waited, Is.LessThanOrEqualTo(SettlementMealPatronPart.Patience), "nobody stands at the counter past their patience");
+            Assert.That(string.Join(" | ", MessageLog.GetRecent(60)), Does.Contain("gives up waiting at Sella Kettle's counter"));
+            var gaveUp = DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "SettlementMealGaveUp", Limit = 16 });
+            Assert.AreEqual(quit.Length, gaveUp.Records.Count, "each giving up is recorded once");
+            var reader = quit[0].DescribeState(new DescribeContext { Viewer = run.Player, Zone = run.Zone, Cell = run.Zone.GetEntityCell(quit[0].ParentEntity) });
+            TestContext.WriteLine("reader: " + reader);
+            Assert.That(reader, Does.Contain("Gave up waiting at").And.Contain("will try again later"));
+
+            // The kitchen is put right. They try again when their retry comes round, and eat once.
+            if (obstacle != null) Assert.IsTrue(run.Zone.RemoveEntity(obstacle)); else run.Stove.AddPart(fire);
+            TownTurns(run, 400);
+            TestContext.WriteLine("-- after the kitchen is put right");
+            foreach (var patron in patrons) TestContext.WriteLine(PatronLine(run, patron));
+            Assert.Greater(run.Kitchen.Served, 0, "the kitchen cooks and serves again");
+            var fedAfter = quit.Where(patron => patron.Meals > 0).ToArray();
+            Assert.IsNotEmpty(fedAfter, "a resident who gave up came back and was fed");
+            foreach (var patron in patrons) Assert.LessOrEqual(patron.Meals, 1, "still once a day");
+            foreach (var patron in fedAfter) Assert.AreEqual(-1, patron.RetryTick);
+        }
+
+        /// <summary>The retry is a real wait: one tick before it nobody sets out, at it they do.</summary>
+        [Test]
+        public void AResidentWhoGaveUpStaysAwayUntilTheRetryTick()
+        {
+            var run = Arrive();
+            var fire = run.Stove.GetPart<CampfirePart>();
+            run.Stove.RemovePart(fire);
+            Catch(run, 2);
+            Deliver(run);
+            var patron = Patrons(run).First(candidate => candidate.Blocked(run.Zone) == null);
+            for (int turn = 0; turn < 200 && patron.GaveUp == 0; turn++)
+            {
+                patron.ParentEntity.FireEventAndRelease(GameEvent.New("TakeTurn"));
+                TurnManager.Active.AdvanceClock(1);
+            }
+            Assert.AreEqual(1, patron.GaveUp, "precondition: they gave up");
+            int retry = patron.RetryTick;
+            Assert.AreEqual(SettlementMealPatronPart.RetryTicks, retry - (WorldClock.CurrentTick - 1), "a quarter day after giving up");
+            TurnManager.Active.AdvanceClock(retry - WorldClock.CurrentTick - 1);
+            Assert.AreEqual("gave-up", patron.Blocked(run.Zone), "one tick early");
+            TurnManager.Active.AdvanceClock(1);
+            Assert.AreNotEqual("gave-up", patron.Blocked(run.Zone), "at the retry tick they may set out again");
         }
 
         // ════════════════════════════════════════════════════════════════════
