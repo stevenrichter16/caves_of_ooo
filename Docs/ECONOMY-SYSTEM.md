@@ -849,3 +849,67 @@ Composed offers and F1 use the current tender and counted line value.
 The native playtest covered ordinary buy, sell, refusal, cancellation,
 a partially composed offer and Continue.
 [Trading screen playtest](Verification/TradeLedger20261127/README.md)
+
+## 14. EC8 — a place that is short of something (2026-12-11 / 2026-12-12)
+
+A settlement with a broken installation needs a material to put it right, and one of its
+counters will pay the full local worth for that material until it has enough. That is the
+whole rule. It is what turns gathering into a livelihood: the thing you pick up has a
+destination, the destination runs out, and it comes back when the repair gives.
+
+### The catalogue
+
+`Assets/Resources/Content/Data/PlaceDemands.json`, read by `PlaceDemands` (`PlaceDemand.cs`),
+one row per shortage:
+
+| field | what it is |
+|---|---|
+| `Place`, `SiteId` | the settlement and the broken installation the need belongs to |
+| `Wants`, `WantsName` | the blueprint, and what the people call it |
+| `Need` | how many units close the shortage (`0` = standing, never closes) |
+| `Holds` | how long the repair the delivery buys lasts, in turns |
+| `Tables` | the counters that may carry it, **best first** (`"QuartermasterStock,MerchantStock"`) |
+| `Use`, `Fulfilled`, `Supplied`, `Standing` | what the keeper says it is for, what happens when it goes in, and what they say afterwards |
+| `Pointer` | what the broken thing itself says about this buyer |
+| `Asks` | what the keeper says in their greeting while they are short, `{0}` = how many more |
+
+Shipped rows: the Drowned Ledger's survey line (6 salvaged timber), Tine's weir (4 salvaged
+timber), and Tine's inn (lake perch, standing, while the weir is gapped).
+
+### The rules
+
+- **The need belongs to the town, not to a counter.** `PlaceDemandPart.Ensure` gives the
+  part to the best-ranked counter the town actually generated, and takes it off an
+  outranked one. Ten worlds in ten give Tine and the Ledger a quartermaster, but tinkers
+  appear in eight and wardens in six, so a need that named one counter would sometimes
+  have no mouth at all.
+- **The premium is the material's full local worth**, against the ordinary counter floor.
+  A material worth 1 dram therefore cannot carry a demand — the premium would be invisible.
+  That is why Cinderhold's pump (fire clay) and Wellmeet's scales (silver sand) have none.
+- **It is finite and it is one need.** Partial stacks, barter, travel, a fresh purse and a
+  reopened menu all draw on the same remaining count; two stacks of the wanted goods in one
+  deal are not each paid the premium.
+- **A patch counts as supplied.** `Unmet` is `Stage < TemporarilyPurified`: once the thing
+  is holding, nothing about it is short, including the knock-on shortage (Tine's inn stops
+  paying for perch the moment the weir is staked).
+- **Sales never finish the job.** Every site's lasting mend needs materials or a tool the
+  delivery does not provide; what a delivery buys is the patch, and it gives in `Holds`.
+
+### Where a player meets it
+
+Four surfaces, all driven by the counters that are actually in the zone and actually short,
+so a town that lacks a counter says nothing rather than lying:
+
+1. **The broken thing's menu and its repair bill** carry one line per buyer, with a compass
+   word: *"Tine's quartermaster buys salvaged timber to stake the gap. They are somewhere
+   south-east of here."* One installation can name two livings — Tine's gapped weir names
+   the timber that would stake it and the perch its inn is buying because it is gapped.
+2. **The keeper's greeting**, while they are short: *"Sound timber, if you have it. 4 more
+   lengths and the weir gets its stakes back."*
+3. **The trade screen**, which quotes the split honestly when you sell more than the need:
+   *"6 at the camp's price and 2 at the counter rate, 20 drams in all."*
+4. **The announcement**, when the last unit goes in, and the keeper's reader afterwards:
+   how long it holds, and what it will want when it gives.
+
+Played end to end at both destinations on 2026-12-12; see
+[the night's report](OVERNIGHT-LIVELIHOOD-REPORT-2026-12-12.md) and its 137 screenshots.
