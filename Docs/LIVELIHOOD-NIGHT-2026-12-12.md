@@ -333,3 +333,24 @@ What actually happened to me is the second half: they persist, nothing re-places
 over a few days they end up at the water -- where the fish are, where the trap is, and where
 a fisher has to stand. So the first trip is warned and the return trips are not. The
 recommendation does not change; the reason for it does.
+
+## The ten-drams-or-twenty question, settled
+
+Last night's two documents each carry a figure for perch and they look as though they
+disagree: the session log books *"send 2 lake perch to Sella Kettle (10 drams)"*, and the
+report's table says *"four perch at Tine while the weir is gapped: 7 ordinary, **20**"*.
+
+They agree. A lake perch is worth **5 drams** (`Objects.json`, Commerce Value 5), and a
+shortage pays the full local worth of what it is short of. Two perch is 10, four perch is
+20; the counts differ, the rate does not. The 7 is the ordinary counter rate for four fish
+at 35% trade performance, which is what you get when nobody is short.
+
+The night's own receipts print all three side by side:
+
+    four perch at the inn, weir gapped:        20
+    four lengths to the quartermaster:         12
+    four perch at the inn, weir staked:         7
+
+So there was never a conflict to resolve, only two different lot sizes written down in two
+different places. It is recorded here so the next reader does not have to find that out
+twice.

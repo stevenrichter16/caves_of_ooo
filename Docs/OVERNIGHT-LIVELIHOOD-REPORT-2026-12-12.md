@@ -216,6 +216,10 @@ healing tonics in the pack the whole time and I never drank one.
 - **Tine's self-patch holds 150 turns — fifteen steps.** I patched the weir and it had failed
   before I had walked to the inn. I left it alone rather than change a number that balances
   against the delivery; it is your call whether that is the intended shape.
+- **The 10-vs-20 perch figure from last night is settled, and was never a conflict**: a
+  perch is worth 5, so two perch booked to Sella is 10 and four perch at Tine's short inn
+  is 20. The 7 is the ordinary counter rate for four fish when nobody is short. Written up
+  in the night's notes so the next reader does not have to find it out twice.
 - **One pre-existing order-dependent test failure** (`FinalPipeline…(729490642)`), reproduced
   on last night's code.
 - The expedition receipts' **test-order pollution is fixed**: the rain-seam presentation
