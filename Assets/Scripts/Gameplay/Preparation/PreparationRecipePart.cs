@@ -40,6 +40,14 @@ namespace CavesOfOoo.Core
                 yield return (recipe.Id, recipe.Input, recipe.Units, recipe.Output);
         }
 
+        /// <summary>The product's base worth as the recipe list reads it: from the blueprint, building nothing.</summary>
+        public static int ProductWorthFor(string id, CavesOfOoo.Data.EntityFactory factory)
+        {
+            foreach (var recipe in PreparationRecipeService.Recipes)
+                if (recipe.Id == id) return PreparationRecipeService.BlueprintWorth(factory, recipe.Output);
+            return -1;
+        }
+
         public static string ResaleNoteFor(string id, CavesOfOoo.Data.EntityFactory factory, Entity input)
         {
             foreach (var recipe in PreparationRecipeService.Recipes)
@@ -135,15 +143,34 @@ namespace CavesOfOoo.Core
                 || input.BlueprintName != recipe.Input || recipe.Units <= 0) return "";
             int material = (input.GetPart<CommercePart>()?.Value ?? 0) * recipe.Units;
             if (!factory.Blueprints.ContainsKey(recipe.Output)) return "";
-            int product = factory.CreateEntity(recipe.Output)?.GetPart<CommercePart>()?.Value ?? 0;
+            int product = BlueprintWorth(factory, recipe.Output);
             if (product == 0)
                 return material > 0 ? " No counter buys this one: make it to use, not to sell." : "";
             if (material == 0 || product == material) return "";
             string stock = material == 1 ? "1 dram of material becomes" : material + " drams of material become";
+            // Base worth is what a counter starts from, never what it pays. Say so, or the
+            // figure reads as a quotation the first shop will not honour.
             return product < material
-                ? $" Worth less prepared: {stock} {product}."
-                : $" Worth more prepared: {stock} {product}.";
+                ? $" Worth less prepared (base worth, not a shop price): {stock} {product}."
+                : $" Worth more prepared (base worth, not a shop price): {stock} {product}.";
         }
+
+        /// <summary>
+        /// The product's base worth, read from the baked blueprint. Browsing recipes must
+        /// not build the finished item: that spent an entity ID on every row drawn and ran
+        /// the product's construction for a reader that only wanted one number. Baking has
+        /// already folded inherited Commerce values into the blueprint.
+        /// </summary>
+        internal static int BlueprintWorth(CavesOfOoo.Data.EntityFactory factory, string blueprint)
+        {
+            if (factory == null || string.IsNullOrEmpty(blueprint)
+                || !factory.Blueprints.TryGetValue(blueprint, out var baked)
+                || !baked.Parts.TryGetValue("Commerce", out var fields)) return 0;
+            return fields != null && fields.TryGetValue(nameof(CommercePart.Value), out string raw)
+                && int.TryParse(raw, System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out int worth) ? Math.Max(0, worth) : DefaultWorth;
+        }
+        private static readonly int DefaultWorth = new CommercePart().Value;
 
         internal static bool TryPrepare(Entity actor, PreparationRecipePart part, string id, Zone zone, InventoryTransaction tx)
         {
