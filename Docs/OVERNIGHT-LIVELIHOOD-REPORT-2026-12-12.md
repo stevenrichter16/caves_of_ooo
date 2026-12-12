@@ -144,6 +144,17 @@ being advertised (pinned), a standing shortage has no number to print into a gre
 An earlier one in the same style found a real money bug: two stacks of wanted goods in one
 barter deal were each paid the premium against the same need (36 drams where 24 was right).
 
+Asking the same question of the *other* ways goods reach a counter turned up one more place
+the allowance could leak, and it is now closed by construction. The courier pickup path
+prices a lot through `GetSellPrice`, which reads the premium, but pays through its own
+deferred credit and never counts the units -- and it must not, because the carrier can die
+on the road and the buyer is refunded, so units counted at the handoff would stake a weir
+with timber that never arrived. Nothing ships in that shape (the two courier buyers take
+lake perch at Morrowfast and fire-moss at Cinderhold, and neither place states a need), and
+a scan of every authored place now fails if a counter ever both books a courier and holds a
+finite need. The next person to give a quartermaster a porter has to decide where the units
+count instead of finding out from a purse.
+
 ---
 
 ## 3. What is committed
