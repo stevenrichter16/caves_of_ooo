@@ -178,9 +178,24 @@ namespace CavesOfOoo.Core
             if (deal.Tender == TenderKind.None) return Refuse(deal, "no_shop", Explain("no_shop"), out failureReason);
             if (deal.IsEmpty) return Refuse(deal, "empty", Explain("empty"), out failureReason);
 
+            // What the trader's standing need would take of this deal, read before the
+            // goods move (a line can merge into the shelf's stack and lose its count).
+            // A part-stack sale from the quantity picker and a mixed barter both come
+            // through here, and must count on the buyer's tally exactly as a whole-stack
+            // counter sale does: once per completed deal, with its units.
+            string wanted = null; int premiumUnits = 0;
+            foreach (var line in deal.Gives)
+            {
+                int units = PlaceDemandPart.PremiumUnits(deal.Trader, line.Item, line.Count);
+                if (units <= 0) continue;
+                wanted = line.Item.BlueprintName;
+                premiumUnits = Math.Max(premiumUnits, Math.Min(PlaceDemandPart.PremiumUnits(deal.Trader, line.Item, int.MaxValue), premiumUnits + units));
+            }
+
             var command = new DealCommand(deal);
             var result = InventorySystem.ExecuteCommand(command, deal.Player);
             if (!result.Success) return Refuse(deal, command.Reason ?? "transfer_failed", result.ErrorMessage, out failureReason);
+            bool shortage = PlaceDemandPart.Credit(deal.Trader, wanted, premiumUnits);
 
             MerchantStockService.ForgetOffer(deal);
             MessageLog.Add(Receipt(command));
@@ -189,7 +204,7 @@ namespace CavesOfOoo.Core
                 {
                     tender = command.Tender.ToString(), given = command.GivenNames, taken = command.TakenNames,
                     giveValue = command.GiveValue, takeValue = command.TakeValue, dramsPaid = command.DramsPaid,
-                    dramsReceived = command.DramsReceived, surplus = command.Surplus
+                    dramsReceived = command.DramsReceived, surplus = command.Surplus, shortage, premiumUnits
                 });
             return true;
         }

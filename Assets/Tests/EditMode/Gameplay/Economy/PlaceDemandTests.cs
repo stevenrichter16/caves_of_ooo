@@ -346,7 +346,8 @@ namespace CavesOfOoo.Tests
             TestContext.WriteLine("");
             TestContext.WriteLine("lot  worth  ordinary counter  the camp  paid");
 
-            for (int units = 1; units <= 4; units++)
+            // 1 + 2 + 3 is the camp's whole need of six (TimberCampNeedTests covers the edges).
+            for (int units = 1; units <= 3; units++)
             {
                 var timber = Timber(player, units);
                 int worth = TradeSystem.GetItemValue(timber, units);

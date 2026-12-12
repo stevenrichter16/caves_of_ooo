@@ -286,6 +286,8 @@ namespace CavesOfOoo.Core
                 return RefuseSale(seller, trader, item, NoDrams, out failureReason);
             // Name/quantity must be captured before destination merging absorbs the input.
             string itemName = item.GetDisplayName();
+            string blueprint = item.BlueprintName;
+            int premiumUnits = PlaceDemandPart.PremiumUnits(trader, item, item.GetPart<StackerPart>()?.StackCount ?? 1);
             var command = new SellTransferCommand(trader, item);
             var result = InventorySystem.ExecuteCommand(command, seller);
             if (!result.Success)
@@ -296,11 +298,13 @@ namespace CavesOfOoo.Core
             // haggled price, so the sale is counted on its tally and named in the record:
             // otherwise "why did this counter pay 20 and not 7?" is unanswerable from the
             // diag stream, and the counter's tally would never be written at all.
-            bool shortage = PlaceDemandPart.Credit(trader, item);
+            // Counted from what was read before the transfer: merging into the counter's own
+            // stack changes the item's count, and a count read afterwards would be the shelf's.
+            bool shortage = PlaceDemandPart.Credit(trader, blueprint, premiumUnits);
             MessageLog.Add($"You sell {itemName} for {price} drams.");
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record(category: "trade", kind: "Sold", actor: seller, target: trader,
-                    payload: new { itemName, itemId = item.ID, price, dramsAfter = GetDrams(seller), perf, shortage });
+                    payload: new { itemName, itemId = item.ID, price, dramsAfter = GetDrams(seller), perf, shortage, premiumUnits });
             return true;
         }
 

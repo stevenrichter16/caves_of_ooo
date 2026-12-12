@@ -1,4 +1,5 @@
 using System;
+using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
@@ -20,9 +21,18 @@ namespace CavesOfOoo.Core
         public int Order => 26;
 
         public string Place = "", SiteId = "", Wants = "";
-        /// <summary>Lots bought under the premium. Never reset: it is what the counter owes
+        /// <summary>Sales that took at least one unit under the premium. Never reset: it is what the counter owes
         /// the traveller who kept it going while its own supply was down.</summary>
         public int Lots;
+        /// <summary>Units taken under the premium, ever. A sale of four counts one lot and four units.</summary>
+        public int TotalUnits;
+        /// <summary>Finite needs only: units set aside toward the present need. Saved, so a fresh
+        /// purse, a reopened menu, travel or Continue cannot restore an allowance already used.</summary>
+        public int Units;
+        /// <summary>Finite needs only: the place has done its work with the present units and that work stands.</summary>
+        public bool Staked;
+        /// <summary>Finite needs only: how many times the place has done that work from deliveries.</summary>
+        public int Rounds;
 
         private PlaceDemandDefinition Definition()
         {
@@ -31,33 +41,104 @@ namespace CavesOfOoo.Core
             return demand != null && demand.SiteId == SiteId && demand.Wants == Wants ? demand : null;
         }
 
-        /// <summary>Whether this counter is still short.</summary>
-        public bool IsShort()
+        private RepairableSiteState Site() => SettlementManager.Current?.GetSite(ParentEntity?.SpatialZone?.ZoneID, SiteId);
+
+        /// <summary>
+        /// Brings a finite need up to date with the site, lazily, when someone looks or
+        /// trades: no per-turn simulation. Work done from deliveries that has since failed
+        /// opens a new need; a full need whose work could not be done yet is tried again.
+        /// </summary>
+        private void Sync(PlaceDemandDefinition demand)
         {
-            var demand = Definition();
-            return demand != null && PlaceDemands.Unmet(demand, ParentEntity?.SpatialZone?.ZoneID);
+            if (demand == null || !demand.Finite || Site() is not { } site) return;
+            bool broken = site.Stage < RepairStage.TemporarilyPurified;
+            if (Staked && broken) { Staked = false; Units = 0; }
+            else if (!Staked && broken && Units >= demand.Need) Fulfil(demand);
         }
+
+        /// <summary>
+        /// Units this counter would still take at the premium right now. A standing
+        /// shortage has no limit; a finite need has what is left of it, and nothing while
+        /// the site is patched or mended by anyone.
+        /// </summary>
+        public int Remaining
+        {
+            get
+            {
+                var demand = Definition();
+                string zone = ParentEntity?.SpatialZone?.ZoneID;
+                if (demand == null || !PlaceDemands.Unmet(demand, zone)) return 0;
+                if (!demand.Finite) return int.MaxValue;
+                Sync(demand);
+                return Site() is { } site && site.Stage < RepairStage.TemporarilyPurified ? Math.Max(0, demand.Need - Units) : 0;
+            }
+        }
+
+        /// <summary>Whether this counter is still short.</summary>
+        public bool IsShort() => Remaining > 0;
 
         public string DescribeState(DescribeContext context)
         {
             var demand = Definition();
             if (demand == null || context.Zone == null || context.Zone != ParentEntity?.SpatialZone) return null;
             string bought = Lots <= 0 ? "" : $" Has taken {Lots} lot{(Lots == 1 ? "" : "s")} from travellers.";
-            return (IsShort() ? demand.Reason : demand.Supplied) + bought;
+            if (!demand.Finite) return (IsShort() ? demand.Reason : demand.Supplied) + bought;
+
+            int left = Remaining;   // syncs
+            var site = Site();
+            string history = (Rounds <= 0 ? "" : $" Travellers' {demand.WantsName} has gone into this {Rounds} time{(Rounds == 1 ? "" : "s")}.") + bought;
+            if (site == null || site.Stage >= RepairStage.StableRepair) return demand.Supplied + history;
+            if (site.Stage == RepairStage.TemporarilyPurified)
+            {
+                int turns = site.RelapseAtTurn.HasValue && SettlementManager.Current != null
+                    ? site.RelapseAtTurn.Value - SettlementManager.Current.GetCurrentTurn() : 0;
+                string holds = turns > 0 ? $" for about {turns} more turns" : " for now";
+                return Staked
+                    ? $"{demand.Standing}{holds}. When they give, the camp will want {demand.Need} more {demand.WantsName}; until then it pays only the counter rate.{history}"
+                    : $"The patch on the {SiteName()} is holding{holds}, so {demand.WantsName} fetches only the counter rate here until it gives."
+                        + (Units > 0 ? $" {Units} of {demand.Need} are already set aside." : "") + history;
+            }
+            string want = $"{demand.Reason} Wants {left} more {demand.WantsName}"
+                + (Units > 0 ? $" ({Units} of {demand.Need} set aside)" : $" ({demand.Need} in all)")
+                + $" {demand.Use}, at what it is worth here; any past that fetches the counter rate.";
+            return want + Carrying(demand, context.Viewer, left) + history;
+        }
+
+        private string SiteName() => PlaceSiteCatalog.Get(Place, SiteId)?.Name ?? "site";
+
+        /// <summary>What the viewer's own stack would fetch here, split at the need: a real quote for goods in hand.</summary>
+        private string Carrying(PlaceDemandDefinition demand, Entity viewer, int left)
+        {
+            var pack = viewer?.GetPart<InventoryPart>();
+            if (pack == null || left <= 0) return "";
+            Entity stack = null;
+            foreach (var item in pack.Objects)
+                if (item != null && item.BlueprintName == demand.Wants && !item.HasTag("NoTrade")) { stack = item; break; }
+            if (stack == null) return "";
+            int units = stack.GetPart<StackerPart>()?.StackCount ?? 1, premium = Math.Min(units, left);
+            int quote = TradeSystem.GetSellPrice(stack, TradeSystem.GetTradePerformance(viewer), ParentEntity, units);
+            string drams = quote == 1 ? "1 dram" : quote + " drams";
+            return units <= left
+                ? $" You carry {units}: {drams} for the lot, " + (left == units ? "which is all it wants." : $"and it would still want {left - units}.")
+                : $" You carry {units}: {premium} at the camp's price and {units - premium} at the counter rate, {drams} in all.";
         }
 
         /// <summary>
-        /// What this counter pays for one lot: its full local worth while it is short, as
-        /// far as its purse reaches, and the ordinary price otherwise. Returns
+        /// What this counter pays for a lot: full local worth for the units it still needs,
+        /// the ordinary rate for any beyond them, as far as its purse reaches. Returns
         /// <paramref name="ordinary"/> unchanged for anything it does not need, so no item
         /// is named anywhere but in the authored demand.
         /// </summary>
         public int Offer(Entity cargo, int units, int ordinary)
         {
             var buyer = ParentEntity;
-            if (buyer == null || cargo == null || units <= 0 || cargo.BlueprintName != Wants || !IsShort()) return ordinary;
-            int worth = (int)(TradeSystem.GetItemValue(cargo, units) * RegionalValue.Modifier(cargo, buyer));
-            return Math.Max(ordinary, Math.Min(worth, TradeSystem.GetDrams(buyer)));
+            if (buyer == null || cargo == null || units <= 0 || cargo.BlueprintName != Wants) return ordinary;
+            int premium = Math.Min(units, Remaining);
+            if (premium <= 0) return ordinary;
+            int worth = (int)(TradeSystem.GetItemValue(cargo, premium) * RegionalValue.Modifier(cargo, buyer));
+            int rest = units - premium;
+            int beyond = rest <= 0 ? 0 : (int)((long)ordinary * rest / units);
+            return Math.Max(ordinary, Math.Min(worth + beyond, TradeSystem.GetDrams(buyer)));
         }
 
         /// <summary>The offer a counter in this zone makes, or the ordinary price.</summary>
@@ -71,21 +152,59 @@ namespace CavesOfOoo.Core
 
         /// <summary>
         /// Whether this counter would pay its premium for <paramref name="cargo"/> right
-        /// now: it is the goods the authored demand names and the installation behind it is
-        /// still out of order.
+        /// now: it is the goods the authored demand names and some of the need is left.
         /// </summary>
         public bool Wanted(Entity cargo) => cargo != null && cargo.BlueprintName == Wants && IsShort();
 
         /// <summary>
-        /// One lot taken under the premium, counted when a sale completes. Without this the
-        /// tally was dead: the reader's "Has taken N lots from travellers" could never
-        /// appear, because nothing in the game ever wrote <see cref="Lots"/>.
+        /// Units a completed transfer of <paramref name="units"/> would put under the
+        /// premium. Read before the transfer, credited after it with
+        /// <see cref="Credit(Entity, string, int)"/>, so every way of completing a trade
+        /// (a whole stack, part of one, a barter line) counts the same sale the same way.
         /// </summary>
-        public static bool Credit(Entity buyer, Entity cargo)
+        public static int PremiumUnits(Entity buyer, Entity cargo, int units)
+            => Of(buyer) is { } demand && cargo != null && cargo.BlueprintName == demand.Wants && units > 0
+                ? Math.Min(units, demand.Remaining) : 0;
+
+        /// <summary>
+        /// One completed transfer counted once: one lot, and its units. For a finite need
+        /// the units leave the shelf at once, because they are for the work and not for
+        /// resale, and when the need is met the place does the work.
+        /// </summary>
+        public static bool Credit(Entity buyer, string blueprint, int premiumUnits)
         {
-            if (Of(buyer) is not { } demand || !demand.Wanted(cargo)) return false;
+            if (premiumUnits <= 0 || Of(buyer) is not { } demand || blueprint != demand.Wants
+                || demand.Definition() is not { } definition) return false;
             demand.Lots++;
+            demand.TotalUnits = (int)Math.Min(int.MaxValue, (long)demand.TotalUnits + premiumUnits);
+            if (!definition.Finite) return true;
+            demand.Units = (int)Math.Min(int.MaxValue, (long)demand.Units + premiumUnits);
+            CavesOfOoo.Concerns.ConcernItems.TakeCarried(buyer, blueprint, premiumUnits);
+            if (Diag.IsChannelEnabled("trade"))
+                Diag.Record("trade", "DemandSetAside", actor: null, target: buyer,
+                    payload: new { place = demand.Place, site = demand.SiteId, wants = blueprint, units = premiumUnits, held = demand.Units, need = definition.Need });
+            if (demand.Units >= definition.Need) demand.Fulfil(definition);
             return true;
+        }
+
+        /// <summary>The whole-stack form the counter sale has always used.</summary>
+        public static bool Credit(Entity buyer, Entity cargo)
+            => cargo != null && Credit(buyer, cargo.BlueprintName,
+                PremiumUnits(buyer, cargo, cargo.GetPart<StackerPart>()?.StackCount ?? 1));
+
+        /// <summary>
+        /// The place does its own work with what it was brought: the site's ordinary
+        /// patch, through the settlement's own record, so it reads, relapses and can be
+        /// properly repaired exactly as a patch made by hand. Never a lasting repair.
+        /// </summary>
+        private void Fulfil(PlaceDemandDefinition demand)
+        {
+            string zone = ParentEntity?.SpatialZone?.ZoneID;
+            bool done = SettlementManager.Current?.PatchPlaceSiteFromSupply(zone, SiteId, demand.Fulfilled) == true;
+            if (done) { Staked = true; Rounds++; }
+            if (Diag.IsChannelEnabled("trade"))
+                Diag.Record("trade", done ? "DemandFulfilled" : "DemandFulfilmentDeferred", actor: null, target: ParentEntity,
+                    payload: new { place = Place, site = SiteId, units = Units, need = demand.Need, rounds = Rounds });
         }
     }
 }

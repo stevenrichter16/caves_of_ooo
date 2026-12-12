@@ -24,18 +24,35 @@ namespace CavesOfOoo.Core
         public string WantsName { get; }
         public string Reason { get; }
         public string Supplied { get; }
+        /// <summary>
+        /// How many units the place needs before it can do its own work with them. Zero
+        /// is a standing shortage with no stated end (Tine's inn). A positive need is
+        /// finite: the premium covers exactly that many units, the place then patches
+        /// its own site with them, and it wants more only when that patch fails.
+        /// </summary>
+        public int Need { get; }
+        /// <summary>What the units are for ("to cut six stakes for the worst of the line").</summary>
+        public string Use { get; }
+        /// <summary>Announced when the need is met and the place does the work.</summary>
+        public string Fulfilled { get; }
+        /// <summary>The reader's line while the work done from deliveries is holding.</summary>
+        public string Standing { get; }
+        public bool Finite => Need > 0;
         internal PlaceDemandDefinition(PlaceDemandRow row)
         {
             Place = row.Place; SiteId = row.SiteId; StockTable = row.StockTable;
             Wants = row.Wants; WantsName = row.WantsName; Reason = row.Reason; Supplied = row.Supplied;
+            Need = row.Need; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing;
         }
         public bool Whole => !string.IsNullOrEmpty(Place) && !string.IsNullOrEmpty(SiteId)
             && !string.IsNullOrEmpty(StockTable) && !string.IsNullOrEmpty(Wants)
-            && !string.IsNullOrEmpty(WantsName) && !string.IsNullOrEmpty(Reason) && !string.IsNullOrEmpty(Supplied);
+            && !string.IsNullOrEmpty(WantsName) && !string.IsNullOrEmpty(Reason) && !string.IsNullOrEmpty(Supplied)
+            // A finite need must say what it is for and what became of it, or it is not installed.
+            && Need >= 0 && (Need == 0 || !string.IsNullOrEmpty(Use) && !string.IsNullOrEmpty(Fulfilled) && !string.IsNullOrEmpty(Standing));
     }
 
     [Serializable] internal sealed class PlaceDemandRow
-    { public string Place, SiteId, StockTable, Wants, WantsName, Reason, Supplied; }
+    { public string Place, SiteId, StockTable, Wants, WantsName, Reason, Supplied, Use, Fulfilled, Standing; public int Need; }
     [Serializable] internal sealed class PlaceDemandFile { public PlaceDemandRow[] Demands; }
 
     /// <summary>

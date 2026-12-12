@@ -520,6 +520,31 @@ namespace CavesOfOoo.Core
             return null;
         }
 
+        /// <summary>
+        /// The place patches its own structure with supply it was brought (PlaceDemandPart).
+        /// The same stage, relapse clock, conditions and listeners as a patch made by hand,
+        /// so there is one patch and not a second copy of it; only the words differ. Refused
+        /// unless the site is plainly broken, so it can never stand in for a lasting repair
+        /// or overwrite one, and never while a contract is pending on the site.
+        /// </summary>
+        public bool PatchPlaceSiteFromSupply(string settlementId, string siteId, string text)
+        {
+            if (string.IsNullOrEmpty(settlementId)) return false;
+            var patch = PlaceSiteCatalog.Get(PlaceSiteCatalog.PlaceAt(settlementId), siteId)?.Patch;
+            SettlementState state = GetOrCreateSettlement(settlementId, ResolvePoi(settlementId));
+            RepairableSiteState site = state?.GetSite(siteId);
+            if (patch == null || site == null || site.Stage >= RepairStage.TemporarilyPurified
+                || PendingWeirContract(settlementId, siteId).HasValue) return false;
+            site.ResolvedAtTurn = GetCurrentTurn();
+            site.Stage = RepairStage.TemporarilyPurified; site.OutcomeTier = RepairOutcomeTier.Temporary;
+            site.ResolvedByMethod = RepairMethodId.PatchedRepair;
+            site.RelapseAtTurn = (int)Math.Min(int.MaxValue, (long)site.ResolvedAtTurn + patch.RelapseTurns);
+            if (!string.IsNullOrEmpty(text)) MessageLog.AddAnnouncement(text);
+            SyncConditions(state);
+            RaiseSiteChanged(settlementId, site);
+            return true;
+        }
+
         private void ApplyPlaceRepair(SettlementState state, RepairableSiteState site, string settlementId, bool lasting, PlaceSiteFixData fix)
         {
             site.ResolvedAtTurn = GetCurrentTurn();
