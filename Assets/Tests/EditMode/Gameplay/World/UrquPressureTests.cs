@@ -220,6 +220,31 @@ namespace CavesOfOoo.Tests
                 "and coming back places nothing: what is waiting by the water is what you left there");
         }
 
+        /// <summary>
+        /// The map note about what you keep standing says when it is standing in sari
+        /// country, because that is where you decide whether to walk back to it.
+        /// </summary>
+        [Test] public void WhatYouKeepInSariCountrySaysSoOnTheMap()
+        {
+            var (sx, sy) = Cells((x, y) => WorldMapAuthoring.BiomeAt(x, y) == BiomeType.Stump).First();
+            string hunted = Z(sx, sy);
+            UrquPressure.Manifest(sx, sy, "test");
+            Assert.IsTrue(UrquPressure.IsActiveAt(hunted));
+            var quiet = Cells((x, y) => !UrquPressure.IsActiveAt(Z(x, y))).First();
+            TestContext.WriteLine($"hunted {hunted} -> \"{Note(hunted)}\"");
+            TestContext.WriteLine($"quiet  {Z(quiet.x, quiet.y)} -> \"{Note(Z(quiet.x, quiet.y))}\"");
+            Assert.That(Note(hunted), Does.Contain("Sari country"));
+            Assert.That(Note(Z(quiet.x, quiet.y)), Does.Not.Contain("Sari"), "quiet country says nothing");
+        }
+
+        static string Note(string zoneId)
+        {
+            var method = typeof(HeldFixtureReader).GetMethod("Hunted",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.IsNotNull(method, "HeldFixtureReader.Hunted");
+            return (string)method.Invoke(null, new object[] { zoneId });
+        }
+
         [Test] public void TheSkySariCirclesOnlyOverTheStumpAndTheBeating()
         {
             var spread = new Zone("Overworld.11.6.0"); spread.AddEntity(player, 40, 12);

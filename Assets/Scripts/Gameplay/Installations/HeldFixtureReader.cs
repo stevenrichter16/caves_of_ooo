@@ -222,12 +222,24 @@ namespace CavesOfOoo.Core
                 var entry = byZone[order[i]]; var things = new List<string>();
                 if (namedBy.TryGetValue(order[i], out var camps)) things.AddRange(camps);
                 foreach (var pair in entry.names) things.Add(pair.Value == 1 ? pair.Key : pair.Key + " (x" + pair.Value + ")");
-                lines.Add("You keep " + string.Join(", ", things) + ": " + Offset(entry.dx, entry.dy) + (entry.z != 0 ? ", below ground." : ".") + Status(fixturesBy[order[i]]));
+                lines.Add("You keep " + string.Join(", ", things) + ": " + Offset(entry.dx, entry.dy) + (entry.z != 0 ? ", below ground." : ".")
+                    + Status(fixturesBy[order[i]]) + Hunted(order[i]));
             }
             int rest = order.Count - maxLines;
             if (rest > 0) lines.Add("You keep things in " + rest + " more " + (rest == 1 ? "place." : "places."));
             return lines;
         }
+
+        /// <summary>
+        /// Whether what you keep standing is standing in sari country, said on the world
+        /// map, where you are deciding whether to walk back to it. Found in play on
+        /// 2026-12-12: a trap at the cascade basin went on fishing for two days while the
+        /// pair that had been placed on my first visit settled onto the water beside it,
+        /// and I learned that by arriving. Knowing before you travel is the difference
+        /// between a choice and an ambush.
+        /// </summary>
+        static string Hunted(string zoneId)
+            => UrquPressure.IsActiveAt(zoneId) ? " Sari country." : "";
 
         static string Offset(int dx, int dy)
         {
