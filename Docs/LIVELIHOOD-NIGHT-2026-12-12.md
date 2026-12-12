@@ -274,7 +274,9 @@ woven and set two in-game days earlier. It was still there and still working -- 
 here: woven fish trap. As you left it: fish trap holds 2 by now."*
 
 I never got the fish. I arrived at 40,12 with 40 HP, well rested, at dawn. A sky-sari was
-at 39,11 and a sari-snake at 41,12, standing on my trap. One step later:
+at 39,11 and a sari-snake at 41,12, standing on my trap -- not placed there by my arrival
+(the first arrival starts them four and seven cells off, and says so), but left there by my
+last visit, drifted to the water, which is the one place I have to stand. One step later:
 
 > Sari... sari... The sound is clear in the air.
 > **sky-sari hits you in the handwear for 22 damage! (18 HP remaining)**
@@ -288,7 +290,8 @@ water outside the Urqu gradient.** All three waters near the start, (1,4), (2,5)
 any of them places a level-12 raptor that hits a level-1 character for twenty to forty.
 The trap works. The curve works. The buyer works. The shore is a death sentence, and the
 livelihood this whole night is about is gated behind a fight the character who would take
-it up cannot win.
+it up cannot win. The first visit is fair. It is the coming back -- which is the whole
+shape of trap fishing -- that starts with the raptor already on the trap.
 
 The fix is small and it does not touch the raptor: **put one fishable shore outside the
 gradient**, and leave (2,5) exactly as it is -- the richer water, with teeth. Then the
@@ -297,8 +300,9 @@ choice is a real one, which is the point.
 ### Four arrivals, three deaths (`sky-sari-03`)
 
 I went back once more, on the build that carries the new warning, to photograph it in
-play. The spawn is identical every time: **sky-sari at 39,11, sari-snake at 41,12,
-standing on my trap, with me at 40,12 on arrival.** Menus are free, so I read the pile
+play. The scene was identical to the last visit, because it is the same two animals where I
+last saw them: **sky-sari at 39,11, sari-snake at 41,12, standing on my trap, with me at
+40,12 on arrival.** Menus are free, so I read the pile
 ("a pile of items, including: woven fish trap, sari-snake") without spending a turn --
 and then spent one. *"sky-sari hits you in the left arm for 14 damage! You are dead."*
 
@@ -315,3 +319,17 @@ So the warning itself is proven by test, with its receipt printed both ways --
 -- and **not** yet seen on screen in play, because seeing it means taking the trap up and
 setting it down again, two turns on that shore, and I was not willing to spend a third
 character on a screenshot. It is the one thing I built tonight that I have not played.
+
+### A correction I owe the record
+
+I first wrote that arriving at that basin *places* a sari on top of you. It does not, and I
+should have read the code before saying so. `UrquPressure.OnZoneEntered` places the snake on
+ring 4 and the sky-sari on ring 7 from your arrival cell, once per manifestation, and prints
+*"The air here says sari, sari, and does not finish the word."* That is a fair opening, and
+`Receipts_HowFarOffTheSariStartWhenYouFirstArrive` now pins it (36,8 four cells off; 33,5
+seven cells off; the line said).
+
+What actually happened to me is the second half: they persist, nothing re-places them, and
+over a few days they end up at the water -- where the fish are, where the trap is, and where
+a fisher has to stand. So the first trip is warned and the return trips are not. The
+recommendation does not change; the reason for it does.

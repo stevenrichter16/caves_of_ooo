@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -185,6 +186,38 @@ namespace CavesOfOoo.Tests
             SetTick(1000 + 8 * WorldClock.DayLengthTicks);
             UrquPressure.Manifest(11, 6, "test");
             Assert.AreEqual(1, UrquPressure.OnZoneEntered(player, zone), "a later manifestation can bring a new snake");
+        }
+
+        /// <summary>
+        /// Played on 2026-12-12: four arrivals at the cascade basin at Overworld.2.5.0,
+        /// three dead characters, and every time the sari was already beside my trap. This
+        /// pins what the arrival itself does -- rings 4 and 7, with the warning line -- so
+        /// the record says plainly that the ambush is not the arrival placing them on top
+        /// of you. It is that they stay where you left them, and the shore is where the
+        /// work is.
+        /// </summary>
+        [Test] public void Receipts_HowFarOffTheSariStartWhenYouFirstArrive()
+        {
+            var (sx, sy) = Cells((x, y) => WorldMapAuthoring.BiomeAt(x, y) == BiomeType.Stump).First();
+            var zone = new Zone(Z(sx, sy)); zone.AddEntity(player, 40, 12);
+            UrquPressure.Manifest(sx, sy, "test");
+            MessageLog.Clear();
+            int placed = UrquPressure.OnZoneEntered(player, zone);
+            var at = zone.GetEntityCell(player);
+            TestContext.WriteLine($"{zone.ZoneID}: player {at.X},{at.Y}, placed {placed}");
+            foreach (var other in zone.GetAllEntities())
+            {
+                if (other.BlueprintName != "SkySari" && other.BlueprintName != "SariSnake") continue;
+                var cell = zone.GetEntityCell(other);
+                int away = Math.Max(Math.Abs(cell.X - at.X), Math.Abs(cell.Y - at.Y));
+                TestContext.WriteLine($"  {other.BlueprintName,-10} {cell.X},{cell.Y}  {away} cells off");
+                Assert.GreaterOrEqual(away, 4, other.BlueprintName + " must not start on top of whoever walked in");
+            }
+            TestContext.WriteLine("  said: " + string.Join(" | ", MessageLog.GetRecentEntries(3).Select(entry => entry.Text)));
+            Assert.That(string.Join(" ", MessageLog.GetRecentEntries(3).Select(entry => entry.Text)), Does.Contain("sari"),
+                "the first arrival is announced, which is the only warning there is");
+            Assert.AreEqual(0, UrquPressure.OnZoneEntered(player, zone),
+                "and coming back places nothing: what is waiting by the water is what you left there");
         }
 
         [Test] public void TheSkySariCirclesOnlyOverTheStumpAndTheBeating()

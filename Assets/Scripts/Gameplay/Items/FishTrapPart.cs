@@ -180,11 +180,13 @@ namespace CavesOfOoo.Core
 
         /// <summary>
         /// Water a sari hunts over. Found in play on 2026-12-12: every fishable shore
-        /// within two world steps of the opening is inside the Urqu gradient, where
-        /// arriving places a level-12 raptor on whoever is standing there; it took 22, 40
-        /// and 40 damage off a level-1 character on three visits. The trap works and the
-        /// buyer works, so the shore should say what it costs rather than teach it by
-        /// killing you. Quieter fishable water is four world steps north.
+        /// within two world steps of the opening is inside the Urqu gradient. The first
+        /// arrival is fair -- the snake starts four cells off, the sari seven, and the air
+        /// says so (UrquPressureTests.Receipts_HowFarOffTheSariStartWhenYouFirstArrive) --
+        /// but they stay where you leave them, and where they drift to is the water, which
+        /// is the one place the work is. Four visits, three dead characters. The trap works
+        /// and the buyer works, so the shore should say what it costs rather than teach it
+        /// by killing you. Quieter fishable water is four world steps north.
         /// </summary>
         internal const string HuntedNote =
             "Feathers on the shale and a kill picked clean: a sari hunts this basin. The still water north of the shelf is outside their range.";

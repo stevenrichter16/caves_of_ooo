@@ -176,11 +176,12 @@ namespace CavesOfOoo.Tests
         /// is wrong: the pressure around the Felling-Site is authored.
         /// </summary>
         /// <summary>
-        /// Played on 2026-12-12, three times: arriving at the cascade basin puts a
-        /// level-12 sky-sari on a level-1 character, twice fatally and once for 22 damage
-        /// on the first step, standing on my own trap. Quieter fishable water exists four
-        /// world steps north. Setting the trap down on hunted water must say so, and
-        /// setting it down on quiet water must not.
+        /// Played on 2026-12-12, four times: a level-12 sky-sari met a level-1 character
+        /// at the cascade basin, three times fatally and once for 22 damage on the first
+        /// step while I stood on my own trap. The arrival itself is fair (rings 4 and 7,
+        /// with a warning); what is waiting by the water on every later visit is what you
+        /// left there. Quieter fishable water exists four world steps north. Setting the
+        /// trap down on hunted water must say so, and on quiet water must not.
         /// </summary>
         [Test]
         public void SettingTheTrapOnHuntedWaterSaysSo()

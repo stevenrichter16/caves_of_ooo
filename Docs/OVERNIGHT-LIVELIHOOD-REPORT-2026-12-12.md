@@ -164,15 +164,22 @@ from `0bcea2ebd`, 0 errors / 4 warnings, launched fresh and Continued after the 
 
 **Put one fishable shore outside the Urqu gradient, and leave the cascade basin exactly as it is.**
 
-Four times tonight I arrived at that basin. Every time the spawn was identical: a level-12
-sky-sari one cell diagonally away, a sari-snake standing on my trap. It killed the character
-three times and took 22 of 40 HP the fourth, while I was standing on the trap I had woven,
-and I left without the catch the trap had been filling the whole time I was away.
+Four times tonight I arrived at that basin. The first arrival is fair -- the snake starts
+four cells off, the sky-sari seven, and the air says *"sari, sari, and does not finish the
+word"*. But nothing re-places them afterwards, and where they drift to is the water, which
+is the one place a fisher has to stand. Every return began with a level-12 sky-sari one cell
+diagonally away and a sari-snake on my trap. It killed the character three times and took 22
+of 40 HP the fourth, and I left without the catch the trap had been filling the whole time I
+was away.
+
+(I first wrote that the arrival *places* them on top of you. That was wrong, I caught it by
+reading the code afterwards, and `Receipts_HowFarOffTheSariStartWhenYouFirstArrive` now pins
+what it really does.)
 
 Nothing in that is a bug. The raptor is doing what it is for. But the entire livelihood this
-night is about — weave a trap, find a shore, come back for the catch, sell it — is gated
-behind a fight a level-1 character cannot take, and **all three waters a new character can
-reach are inside the same gradient.** The trap works. The curve works. The buyers work. The
+night is about — weave a trap, find a shore, **come back for the catch**, sell it — puts the
+coming back in the one place the hunters have settled, and **all three waters a new character
+can reach are inside the same gradient.** The trap works. The curve works. The buyers work. The
 shore is a death sentence.
 
 The fix is small and does not touch the raptor: one fishable water four steps out already
