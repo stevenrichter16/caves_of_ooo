@@ -895,6 +895,14 @@ timber), and Tine's inn (lake perch, standing, while the weir is gapped).
 - **Sales never finish the job.** Every site's lasting mend needs materials or a tool the
   delivery does not provide; what a delivery buys is the patch, and it gives in `Holds`.
 
+### What a query can read
+
+Every branch of the premium leaves a `trade` record: `DemandSetAside` when units go under
+it, `DemandFulfilled` (or `DemandFulfilmentDeferred`) when the place does its own work with
+them, and `DemandAllowanceSpent` when a sale of the wanted goods gets the ordinary rate
+because the need is already met — the one price a player comes back confused about. A sale
+of goods no counter here wants says nothing.
+
 ### Where a player meets it
 
 Four surfaces, all driven by the counters that are actually in the zone and actually short,
