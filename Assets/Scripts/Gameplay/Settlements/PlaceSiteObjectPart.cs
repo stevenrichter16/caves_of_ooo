@@ -150,6 +150,10 @@ namespace CavesOfOoo.Core
             string left = Remaining(site);
             lines.Add("The " + data.Name + (Plural ? " are " : " is ") + StateWord(site) + (left == "" ? "." : " (" + left + ")."));
             if (site.Stage >= RepairStage.StableRepair) return;
+            // Found in play on 2026-12-12 at Tine: this menu is the first thing a player
+            // reads at a broken installation, and it was the one surface that did not say
+            // who buys the materials for it.
+            if (site.Stage == RepairStage.Fouled && PlaceDemands.PointerFor(Place, SiteId) is { Length: > 0 } buyer) lines.Add(buyer);
             AddFix(lines, "Mend for good: ", data.Lasting, context.Viewer);
             if (data.HasPatch && site.Stage == RepairStage.Fouled) AddFix(lines, "Patch (" + data.Patch.RelapseTurns + " turns): ", data.Patch, context.Viewer);
         }

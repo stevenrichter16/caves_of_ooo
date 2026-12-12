@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
@@ -144,6 +145,22 @@ namespace CavesOfOoo.Tests
             string pointer = PlaceDemands.PointerFor("Tine", "Weir");
             TestContext.WriteLine("pointer: " + pointer);
             Assert.That(pointer, Does.Contain("Tine's quartermaster").And.Contain("salvaged timber"));
+
+            // The interact menu is the first thing a player reads at the weir, and in play
+            // on 2026-12-12 it was the one surface that did not carry the pointer.
+            var weir = tine.Zone.GetAllEntities().First(item => item.GetPart<PlaceSiteObjectPart>()?.SiteId == "Weir");
+            var menu = new List<string>();
+            weir.GetPart<PlaceSiteObjectPart>().AppendMenuStatus(new DescribeContext
+            { Viewer = tine.Player, Zone = tine.Zone, Cell = tine.Zone.GetEntityCell(weir) }, menu);
+            TestContext.WriteLine("menu:\n  " + string.Join("\n  ", menu));
+            Assert.That(menu, Does.Contain(pointer), "the menu says who buys for it");
+
+            Sell(tine, Carry(tine, "SalvagedTimber", Need), tine.Quartermaster);
+            var staked = new List<string>();
+            weir.GetPart<PlaceSiteObjectPart>().AppendMenuStatus(new DescribeContext
+            { Viewer = tine.Player, Zone = tine.Zone, Cell = tine.Zone.GetEntityCell(weir) }, staked);
+            TestContext.WriteLine("staked:\n  " + string.Join("\n  ", staked));
+            Assert.That(staked, Does.Not.Contain(pointer), "a weir that is holding asks for nothing");
         }
 
         // ════════════════════════════════════════════════════════════════════════
