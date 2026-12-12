@@ -266,3 +266,30 @@ given, and walked up to the survey line:
 He is at 68,6; I was at 42,14. North-east is right. One broken thing, and from it: what
 it needs, who buys it, which way they are, and two ways to do it yourself -- including
 salvaging the willow for the patch on the spot.
+
+## Going back for the catch (`sky-sari-01`, `sky-sari-02`)
+
+Last thing I did in play: travelled back to the pond at (2,5) to empty the trap I had
+woven and set two in-game days earlier. It was still there and still working -- *"You keep
+here: woven fish trap. As you left it: fish trap holds 2 by now."*
+
+I never got the fish. I arrived at 40,12 with 40 HP, well rested, at dawn. A sky-sari was
+at 39,11 and a sari-snake at 41,12, standing on my trap. One step later:
+
+> Sari... sari... The sound is clear in the air.
+> **sky-sari hits you in the handwear for 22 damage! (18 HP remaining)**
+> sari-snake hits you in the body for 4 damage! (14 HP remaining)
+
+I opened the map and left with 14 HP and no catch. That is the third time tonight a
+sky-sari has met me at a fishable shore -- twice fatally earlier -- and it is the single
+most important design change I would make after playing: **the opening has no fishable
+water outside the Urqu gradient.** All three waters near the start, (1,4), (2,5) and
+(4,4), sit inside `UrquPressure.GradientRadius = 2` of the Felling-Site, so arriving at
+any of them places a level-12 raptor that hits a level-1 character for twenty to forty.
+The trap works. The curve works. The buyer works. The shore is a death sentence, and the
+livelihood this whole night is about is gated behind a fight the character who would take
+it up cannot win.
+
+The fix is small and it does not touch the raptor: **put one fishable shore outside the
+gradient**, and leave (2,5) exactly as it is -- the richer water, with teeth. Then the
+choice is a real one, which is the point.
