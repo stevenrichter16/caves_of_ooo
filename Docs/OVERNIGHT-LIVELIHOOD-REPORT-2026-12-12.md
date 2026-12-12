@@ -1,6 +1,6 @@
 # Livelihood night — 2026-12-12
 
-Session 03:17:32Z to the time of this report. One Unity/Git owner (this session, on the
+Session 03:17:32Z to 09:30Z, worked straight through: six hours and a quarter. One Unity/Git owner (this session, on the
 independent clone at `/Users/steven/coo-verification/clone`); your Editor, your saves, your
 preferences, your 87 modified tracked files and your earlier builds were not touched.
 
@@ -162,8 +162,9 @@ count instead of finding out from a purse.
 
 ## 3. What is committed
 
-36 commits, `5935560d3..HEAD`, all on `origin/main`, each pushed and verified against the
-remote. Explicit paths, `.meta` files for new tests, no force.
+46 commits, `5935560d3..65f4b690f`, all on `origin/main`, each pushed and verified against
+the remote. Explicit paths, `.meta` files for new tests, no force. Your 87 modified tracked
+files and 6592 untracked ones are exactly as I found them; nothing of mine is left unstaged.
 
 **The first trip's problems (§2 of the brief)**
 - `53401e4a1` the loading point takes what one handoff holds and says what stays
@@ -192,8 +193,14 @@ remote. Explicit paths, `.meta` files for new tests, no force.
 - `5ae77b871` the world map says which of your things are standing in sari country
 - `0da3c7bdc` the arrival is fair; it is the coming back that is not (a correction of mine)
 - `ffb99f037` the expedition starts at its own hour of its own day (the flake, fixed)
-- `696b4ee01` EC8 written up in `Docs/ECONOMY-SYSTEM.md`, where the other EC sections live
-- plus ten documentation commits carrying 138 screenshots and their index
+- `696b4ee01` / `212338e0e` EC8 written up in `Docs/ECONOMY-SYSTEM.md`, where the other EC
+  sections live
+
+**Closing the night (the cold-eye pass, after the tests were green)**
+- `77290501a` the sale that missed the premium says which need is already met
+- `77d8fbd44` a courier and a finite need must never sit on the same counter
+- `3d2c249b8` `Tools/PlayHarness/`: how tonight's play evidence was actually made
+- plus twelve documentation commits carrying 138 screenshots, their index, and a handoff
 
 **Build:** `/Users/steven/coo-builds/livelihood-2026-12-12/CavesOfOoo.app` (350 MB), built
 from the delivered commit `212338e0e`, 0 errors / 4 warnings, and then played: launched
@@ -279,7 +286,10 @@ healing tonics in the pack the whole time and I never drank one.
 
 ## 6. Time
 
-Started 03:17:32Z, worked continuously through this report. No idle waiting: the gaps are
+Started 03:17:32Z, finished at 09:30Z: **six hours and a quarter, worked straight through**,
+against an eight-hour window. I stopped when the brief was delivered and the last thing left
+on my list was a world-data change I would rather you made than I did — the fishable shore in
+§4 — not because the clock ran out. No idle waiting: the gaps are
 clone test runs — 58 of them, three to fifteen minutes each — and twelve isolated builds.
 203 screenshots were taken; 138 of them are in the repository, with an index.
 
