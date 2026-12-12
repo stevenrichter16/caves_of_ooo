@@ -82,6 +82,12 @@ namespace CavesOfOoo.Tests
             string Reads() => line.DescribeState(new DescribeContext { Viewer = camp.Player, Zone = camp.Zone, Cell = camp.Zone.GetEntityCell(line.ParentEntity), Full = true });
             TestContext.WriteLine("out: " + Reads());
             Assert.That(Reads(), Does.Contain("quartermaster buys salvaged timber"));
+            // The examine panel drops this part's state reader while the repair bill shows,
+            // so the bill itself has to carry it. Found in play: it did not.
+            string bill = (string)typeof(PlaceSiteObjectPart).GetMethod("ExamineRepairRequirements",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(line, null);
+            TestContext.WriteLine("bill: " + bill);
+            Assert.That(bill, Does.Contain("quartermaster buys salvaged timber"));
             Sell(camp, Timber(camp, Need));
             TestContext.WriteLine("staked: " + Reads());
             Assert.That(Reads(), Does.Not.Contain("quartermaster buys"), "a holding line asks for nothing");

@@ -88,9 +88,13 @@ namespace CavesOfOoo.Core
                 || site.Stage >= RepairStage.StableRepair || ContractStatus != null) return null;
 
             string left = Remaining(site);
+            // A broken site says who buys the materials for it, when its place has a
+            // standing need: the examine panel drops this part's own state reader while
+            // this bill is showing, and the bill is what a player reads at the thing.
+            string buyer = site.Stage == RepairStage.Fouled ? PlaceDemands.PointerFor(Place, SiteId) : "";
             var lines = new List<string>
             {
-                site.Stage == RepairStage.Fouled ? data.Broken
+                site.Stage == RepairStage.Fouled ? data.Broken + (buyer == "" ? "" : " " + buyer)
                     : "Patched for now" + (left == "" ? "." : " for " + left + "."),
                 "", "Lasting repair"
             };
