@@ -163,6 +163,44 @@ namespace CavesOfOoo.Tests
         }
 
         /// <summary>Puts the player on a standable cell at the zone's arrival edge.</summary>
+        /// <summary>
+        /// Played on 2026-12-12: the only fishable shore a new character can reach near
+        /// the opening is the cascade basin one world step north-west of Morrowfast, and
+        /// it is permanently inside the Urqu gradient around the Felling-Site. Three
+        /// visits, three stoops by a level-12 Sky-Sari: 40, 40 and 22 damage against a
+        /// level-1 character's 40 HP. Two of them killed me.
+        ///
+        /// This test states what is true today, so a change to either side is visible:
+        /// the pond is in the gradient, and no fishable water near the opening is out of
+        /// it. It is evidence for the owner's decision, not a judgement that the gradient
+        /// is wrong: the pressure around the Felling-Site is authored.
+        /// </summary>
+        [Test]
+        public void Receipts_TheNearestFishableShoreIsInsideTheUrquGradient()
+        {
+            var manager = new OverworldZoneManager(factory, Seed);
+            TestContext.WriteLine("zone              fishable cells  Urqu gradient");
+            bool anyOut = false, pondIn = false;
+            // Morrowfast and the cells a new character can walk to in one or two world steps.
+            for (int x = 1; x <= 4; x++)
+                for (int y = 4; y <= 7; y++)
+                {
+                    string id = WorldMap.ToZoneID(x, y, 0);
+                    var zone = manager.GetZone(id);
+                    if (zone == null) continue;
+                    int cells = 0;
+                    for (int cx = 0; cx < Zone.Width; cx++)
+                        for (int cy = 0; cy < Zone.Height; cy++)
+                            if (FishPond.StructuralAt(zone, cx, cy) != null) cells++;
+                    if (cells < FishPond.MinCells) continue;
+                    bool urqu = UrquPressure.IsActiveAt(id);
+                    TestContext.WriteLine($"{id,-18}{cells,10}  {(urqu ? "yes" : "no"),13}");
+                    if (urqu) { if (x == 2 && y == 5) pondIn = true; } else anyOut = true;
+                }
+            Assert.IsTrue(pondIn, "the cascade basin at (2,5) is inside the gradient");
+            Assert.IsFalse(anyOut, "no fishable water near the opening is outside it; if this fails, one has been added and the finding is answered");
+        }
+
         private static bool Arrive(Zone zone, Entity player, bool fromEast)
         {
             foreach (int x in fromEast
