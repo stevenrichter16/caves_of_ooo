@@ -113,3 +113,30 @@ Screenshots: `Docs/Verification/LivelihoodNight-2026-12-12/four-fish-handoff/`.
 - Six failures seen in tonight's wider runs also fail, the same way, with every file changed tonight put back to `5935560d3` (run `base1`, same clone, same Unity): `DensityAuthoredExamineCoverage("Campfire")`, `DensityLootCensus(20,20,7)`, `SoddenPreparationInput("valid")`, and three `SpreadLandscapeVariety` zones. They are not from tonight's work.
 - `GatheredTrapExpeditionTests` (two tests) fail when `FlatPixelRainSeamTests` runs before them in the same batch: the allotment then has no knotflax to gather. They pass in a batch without it (run `h14`, 256 of 256). That is a test-order dependence, probably weather left set by the rain fixture; not fixed tonight.
 - The cord's own examine text already says three coils weave a trap (`MaterialUseDescription`), so "no clue from cord to trap" in the first trip's list was wrong: the clue is there, in the item's uses.
+
+## Verification pass: playing the fixes (build from 15faf7cc9, screenshots in `verification-pass/`)
+
+Every fix made tonight, read back off the screen in a fresh build:
+
+| tick | what the screen said |
+|---|---|
+| 8740 | survey line, out: "The survey stakes lean out of line... **The camp's quartermaster buys salvaged timber to stake the worst of it.**" The pointer had to go in the repair bill: the examine panel drops the site's own state reader while the bill shows (`ExamineDocumentBuilder`), which the first attempt missed. |
+| 9150-9290 | four trees, 12 lengths. |
+| 9300 | "**You prepare 4 salvaged timber: camp box.**" |
+| 9980 | carrying 8, he says: "You carry 8: **6 at the camp's price and 2 at the counter rate, 20 drams in all**." His sell list agrees: timber x8 = 20. |
+| 9980 | sold all 8 with [A]: purse 53 -> 73, exactly the quote. "**You sell 8 salvaged timber for 20 drams.**" (the stack label "(x8)" is gone) and the camp's announcement in the same breath. |
+| 9980 | examine: "Six stakes... are holding the survey line **for about 2 more days**." (it was 700 turns, which is 70 steps) |
+| 9980 | chat while staked: no ask. |
+| 11050-11070 | pond: took 2 fish; a Sky-Sari stooped for 22 (18 HP left). Third visit, third stoop. |
+| 11310 | carrying exactly 3: "send 3 lake perch to Sella Kettle (15 drams)" -- no "keep" clause, no leftover hint. Sent. |
+| 12490 | back at the Ledger after two days away. The quartermaster, unprompted: "**Sound timber, if you're carrying any. 6 more lengths and the line gets its stakes; I'll pay what it's worth here for that much.**" |
+
+The last line is the one that matters for the night's question. Before tonight the need existed only in his examine text; a player who talked to him learned nothing. Now the thing that is broken points at the buyer, and the buyer asks for what he is short of.
+
+## The sky-sari, and why it is the design change I would make
+
+Three visits to the cascade basin at (2,5), three stoops: 40, 40, 22 against a level-1 character's 40 HP. Two of them killed me. It is not chance. `UrquPressure.InGradient` makes every Stump cell within two world steps of the Felling-Site permanently Urqu-active, and `OnZoneEntered` then places a Sky-Sari (level 12, 2d8 melee, stoop at 200%) seven cells from the player on every arrival. `Receipts_TheNearestFishableShoreIsInsideTheUrquGradient` prints the three fishable waters near the opening -- (1,4), (2,5), (4,4) -- and all three are inside it. There is no fishable water near the opening that is not.
+
+So the first livelihood the game offers a new character sends them, with no weapon worth the name, to the only shore they can reach, which is inside an authored predation zone. The loop is survivable only by taking the catch and leaving on the same turn, which I learned by dying twice.
+
+I did not change it: the pressure around the Felling-Site is authored, and the Sky-Sari is its point. The change I would make is to give the opening one fishable water outside the gradient -- a basin a step the other way from Morrowfast -- and leave (2,5) exactly as it is, as the richer water that costs something to work. That keeps the consequence and gives the livelihood somewhere to be learned.
