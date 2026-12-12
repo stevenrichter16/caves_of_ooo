@@ -142,7 +142,7 @@ namespace CavesOfOoo.Tests
         public void TheGappedWeirSaysWhoBuysTimberForIt()
         {
             var tine = Arrive(TineX, TineY);
-            string pointer = PlaceDemands.PointerFor("Tine", "Weir");
+            string pointer = PlaceDemands.PointerFor("Tine", "Weir", "SalvagedTimber");
             TestContext.WriteLine("pointer: " + pointer);
             Assert.That(pointer, Does.Contain("Tine's quartermaster").And.Contain("salvaged timber"));
 
@@ -167,12 +167,17 @@ namespace CavesOfOoo.Tests
                 ? (NUnit.Framework.Constraints.IResolveConstraint)Does.Contain("close by")
                 : Does.Contain("somewhere " + expected + " of here"));
 
+            // The same broken thing also says the inn is buying the fish it is not
+            // catching: one installation, two livings, both readable where it stands.
+            Assert.That(string.Join(" ", menu), Does.Contain("The inn is buying lake perch while it is gapped."));
+
             Sell(tine, Carry(tine, "SalvagedTimber", Need), tine.Quartermaster);
             var staked = new List<string>();
             weir.GetPart<PlaceSiteObjectPart>().AppendMenuStatus(new DescribeContext
             { Viewer = tine.Player, Zone = tine.Zone, Cell = tine.Zone.GetEntityCell(weir) }, staked);
             TestContext.WriteLine("staked:\n  " + string.Join("\n  ", staked));
             Assert.That(string.Join(" ", staked), Does.Not.Contain(pointer), "a weir that is holding asks for nothing");
+            Assert.That(string.Join(" ", staked), Does.Not.Contain("buying lake perch"), "nor for fish: it is catching them");
         }
 
         // ════════════════════════════════════════════════════════════════════════
@@ -304,7 +309,7 @@ namespace CavesOfOoo.Tests
             TestContext.WriteLine("Tine, weir gapped:");
             TestContext.WriteLine("    quartermaster pays " + TradeSystem.GetSellPrice(tineTimber, tinePerf, tine.Quartermaster, 4)
                 + " for four, counter rate " + TradeSystem.GetSellPrice(tineTimber, tinePerf, tine.Innkeeper, 4));
-            TestContext.WriteLine("    " + PlaceDemands.PointerFor("Tine", "Weir"));
+            TestContext.WriteLine("    " + PlaceDemands.PointerFor("Tine", "Weir", "SalvagedTimber"));
             TestContext.WriteLine("    and while they hold, four perch at the inn fall from "
                 + TradeSystem.GetSellPrice(Carry(tine, "LakePerch", 4), tinePerf, tine.Innkeeper, 4) + " to the counter rate");
 

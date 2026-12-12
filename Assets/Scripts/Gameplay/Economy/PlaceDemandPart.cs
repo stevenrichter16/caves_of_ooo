@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
@@ -90,18 +92,49 @@ namespace CavesOfOoo.Core
             {
                 var demand = other?.GetPart<PlaceDemandPart>();
                 if (demand == null || demand.SiteId != siteId || !demand.IsShort()) continue;
-                var there = zone.GetEntityCell(other);
-                if (there == null) continue;
-                int dx = there.X - here.X, dy = there.Y - here.Y;
-                if (Math.Abs(dx) < 3 && Math.Abs(dy) < 3) return "close by";
-                var word = "";
-                if (dy <= -3) word += "north";
-                else if (dy >= 3) word += "south";
-                if (dx <= -3) word += (word.Length > 0 ? "-" : "") + "west";
-                else if (dx >= 3) word += (word.Length > 0 ? "-" : "") + "east";
-                return word.Length == 0 ? "close by" : word;
+                return Bearing(zone, viewer, other);
             }
             return "";
+        }
+
+        /// <summary>A compass word from one entity to another in the same zone, or "".</summary>
+        private static string Bearing(Zone zone, Entity from, Entity to)
+        {
+            var here = from == null ? null : zone.GetEntityCell(from);
+            var there = to == null ? null : zone.GetEntityCell(to);
+            if (here == null || there == null) return "";
+            int dx = there.X - here.X, dy = there.Y - here.Y;
+            if (Math.Abs(dx) < 3 && Math.Abs(dy) < 3) return "close by";
+            var word = "";
+            if (dy <= -3) word += "north";
+            else if (dy >= 3) word += "south";
+            if (dx <= -3) word += (word.Length > 0 ? "-" : "") + "west";
+            else if (dx >= 3) word += (word.Length > 0 ? "-" : "") + "east";
+            return word.Length == 0 ? "close by" : word;
+        }
+
+        /// <summary>
+        /// What a broken installation says about everyone who is buying something because
+        /// of it, and which way they stand: one line each, from the counters that are
+        /// actually in this zone and actually short. Tine's gapped weir has two -- the
+        /// quartermaster wants the timber that would stake it, and the inn is buying the
+        /// perch it is not catching -- so standing at the broken thing is where a player
+        /// can learn there is a living in either.
+        /// </summary>
+        public static List<string> PointerLines(Zone zone, Entity origin, string siteId)
+        {
+            var lines = new List<string>();
+            if (zone == null || string.IsNullOrEmpty(siteId)) return lines;
+            foreach (var other in zone.GetAllEntities().OrderBy(item => item?.ID, StringComparer.Ordinal))
+            {
+                var demand = other?.GetPart<PlaceDemandPart>();
+                if (demand == null || demand.SiteId != siteId || !demand.IsShort()) continue;
+                string pointer = demand.Definition()?.Pointer;
+                if (string.IsNullOrEmpty(pointer)) continue;
+                string way = Bearing(zone, origin, other);
+                lines.Add(pointer + (way == "" ? "" : way == "close by" ? " They are close by." : " They are somewhere " + way + " of here."));
+            }
+            return lines;
         }
 
         /// <summary>Whether this counter is still short.</summary>

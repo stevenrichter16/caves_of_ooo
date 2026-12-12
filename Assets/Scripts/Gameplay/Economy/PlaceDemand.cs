@@ -155,7 +155,7 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>What a broken installation says about who buys for it, or "".</summary>
-        public static string PointerFor(string place, string siteId)
+        public static string PointerFor(string place, string siteId, string wants = null)
         {
             LoadDefaults();
             if (string.IsNullOrEmpty(place) || string.IsNullOrEmpty(siteId)) return "";
@@ -165,6 +165,7 @@ namespace CavesOfOoo.Core
             // whichever of them is actually buying something for it.
             foreach (var definition in All)
                 if (definition.Place == place && definition.SiteId == siteId
+                    && (wants == null || definition.Wants == wants)
                     && !string.IsNullOrEmpty(definition.Pointer)) return definition.Pointer;
             return "";
         }

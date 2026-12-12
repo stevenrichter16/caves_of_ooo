@@ -73,7 +73,8 @@ namespace CavesOfOoo.Core
             if (site.Stage >= RepairStage.StableRepair) return "Mended, and working.";
             if (ContractStatus is string booked) return booked;
             if (site.Stage == RepairStage.TemporarilyPurified) { string left = Remaining(site); return "Patched for now" + (left == "" ? "." : ": it holds " + left + ", then fails.") + (context.Full ? " " + Advice(data, site, context.Viewer) : ""); }
-            string pointer = context.Full ? PlaceDemands.PointerFor(Place, SiteId) : "";
+            string pointer = context.Full
+                ? string.Join(" ", PlaceDemandPart.PointerLines(ParentEntity?.SpatialZone, context.Viewer ?? ParentEntity, SiteId)) : "";
             return data.Broken + (context.Full ? " " + Advice(data, site, context.Viewer) : "") + (pointer == "" ? "" : " " + pointer);
         }
 
@@ -91,10 +92,9 @@ namespace CavesOfOoo.Core
             // A broken site says who buys the materials for it, when its place has a
             // standing need: the examine panel drops this part's own state reader while
             // this bill is showing, and the bill is what a player reads at the thing.
-            string buyer = site.Stage == RepairStage.Fouled ? PlaceDemands.PointerFor(Place, SiteId) : "";
             // From the installation itself: whoever reads this bill is standing at it.
-            if (buyer != "" && PlaceDemandPart.WhereTheCounterStands(zone, ParentEntity, SiteId) is { Length: > 0 } where)
-                buyer += where == "close by" ? " They are close by." : " They are somewhere " + where + " of here.";
+            string buyer = site.Stage == RepairStage.Fouled
+                ? string.Join(" ", PlaceDemandPart.PointerLines(zone, ParentEntity, SiteId)) : "";
             var lines = new List<string>
             {
                 site.Stage == RepairStage.Fouled ? data.Broken + (buyer == "" ? "" : " " + buyer)
@@ -156,11 +156,8 @@ namespace CavesOfOoo.Core
             // Found in play on 2026-12-12 at Tine: this menu is the first thing a player
             // reads at a broken installation, and it was the one surface that did not say
             // who buys the materials for it.
-            if (site.Stage == RepairStage.Fouled && PlaceDemands.PointerFor(Place, SiteId) is { Length: > 0 } buyer)
-            {
-                string way = PlaceDemandPart.WhereTheCounterStands(ParentEntity?.SpatialZone, context.Viewer ?? ParentEntity, SiteId);
-                lines.Add(buyer + (way == "" ? "" : way == "close by" ? " They are close by." : " They are somewhere " + way + " of here."));
-            }
+            if (site.Stage == RepairStage.Fouled)
+                lines.AddRange(PlaceDemandPart.PointerLines(ParentEntity?.SpatialZone, context.Viewer ?? ParentEntity, SiteId));
             AddFix(lines, "Mend for good: ", data.Lasting, context.Viewer);
             if (data.HasPatch && site.Stage == RepairStage.Fouled) AddFix(lines, "Patch (" + data.Patch.RelapseTurns + " turns): ", data.Patch, context.Viewer);
         }
