@@ -1066,7 +1066,7 @@ namespace CavesOfOoo.Tests
             var row = Rows(run, run.Post, "MerchantHandoff|").Single();
             TestContext.WriteLine($"{caught} caught: [{row.Display}] {row.Hint}");
             Assert.That(row.Display, Does.Contain($"send {sent} lake perch to Sella Kettle"));
-            if (kept > 0) Assert.That(row.Display + row.Hint, Does.Contain($"keep {kept}").And.Contain($"the other {kept} stay in your pack"));
+            if (kept > 0) Assert.That(row.Display + row.Hint, Does.Contain($"keep {kept}").And.Contain($"the other {kept} {(kept == 1 ? "stays" : "stay")} in your pack"));
             else Assert.That(row.Display + row.Hint, Does.Not.Contain("keep").And.Not.Contain("stay in your pack"));
 
             int purse = TradeSystem.GetDrams(run.Player), hers = TradeSystem.GetDrams(run.Sella);

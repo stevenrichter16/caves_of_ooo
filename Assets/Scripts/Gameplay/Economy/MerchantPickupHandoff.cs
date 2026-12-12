@@ -82,7 +82,7 @@ namespace CavesOfOoo.Core
             {
                 int kept = Count(quote.Cargo) - quote.Units;
                 string keep = kept > 0 ? $", keep {kept}" : "";
-                string rest = kept > 0 ? $" One handoff takes up to {MaxUnits}; the other {kept} stay in your pack." : "";
+                string rest = kept > 0 ? $" One handoff takes up to {MaxUnits}; the other {kept} {(kept == 1 ? "stays" : "stay")} in your pack." : "";
                 actions.AddActionWithHint("Hand off merchant delivery", $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)}){keep}",
                     quote.Command, $"{Worker.GetDisplayName()} collects here. {DeliveryTerms(quote)}{rest}",
                     'v', 55, time: ActionTime.OneAction);

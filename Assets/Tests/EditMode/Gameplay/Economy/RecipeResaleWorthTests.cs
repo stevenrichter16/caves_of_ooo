@@ -144,6 +144,24 @@ namespace CavesOfOoo.Tests
         /// the world exactly as it was: the next entity made has the ID it would have had,
         /// the pack and the zone hold the same things, and nothing was logged.
         /// </summary>
+        /// <summary>
+        /// Making something says what was made. Seen in play on 2026-12-12: four timber
+        /// became a camp box and the log said only "You prepare 4 salvaged timber."
+        /// </summary>
+        [Test]
+        public void MakingSomethingNamesIt()
+        {
+            var timber = Factory.CreateEntity("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 4;
+            Assert.IsTrue(Pack.AddObject(timber));
+            var row = Actions(timber).FirstOrDefault(action => action.Command == "PrepareRecipe|make_camp_box" && !action.IsDisabled);
+            Assert.IsNotNull(row, string.Join(" / ", Actions(timber).Select(action => action.Command + (action.IsDisabled ? " [" + action.DisabledReason + "]" : ""))));
+            MessageLog.Clear();
+            Assert.IsTrue(Act(timber, row.Command), string.Join(" | ", MessageLog.GetRecent(2)));
+            Assert.That(string.Join(" | ", MessageLog.GetRecent(3)), Does.Contain("You prepare 4 salvaged timber: camp box."));
+            Assert.IsTrue(Pack.Objects.Any(item => item.BlueprintName == "CampBox"));
+        }
+
         [Test]
         public void BrowsingRecipesTwentyTimesChangesNothing()
         {

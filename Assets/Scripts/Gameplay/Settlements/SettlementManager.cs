@@ -527,7 +527,7 @@ namespace CavesOfOoo.Core
         /// unless the site is plainly broken, so it can never stand in for a lasting repair
         /// or overwrite one, and never while a contract is pending on the site.
         /// </summary>
-        public bool PatchPlaceSiteFromSupply(string settlementId, string siteId, string text)
+        public bool PatchPlaceSiteFromSupply(string settlementId, string siteId, string text, int holdTurns = 0)
         {
             if (string.IsNullOrEmpty(settlementId)) return false;
             var patch = PlaceSiteCatalog.Get(PlaceSiteCatalog.PlaceAt(settlementId), siteId)?.Patch;
@@ -538,7 +538,7 @@ namespace CavesOfOoo.Core
             site.ResolvedAtTurn = GetCurrentTurn();
             site.Stage = RepairStage.TemporarilyPurified; site.OutcomeTier = RepairOutcomeTier.Temporary;
             site.ResolvedByMethod = RepairMethodId.PatchedRepair;
-            site.RelapseAtTurn = (int)Math.Min(int.MaxValue, (long)site.ResolvedAtTurn + patch.RelapseTurns);
+            site.RelapseAtTurn = (int)Math.Min(int.MaxValue, (long)site.ResolvedAtTurn + (holdTurns > 0 ? holdTurns : patch.RelapseTurns));
             if (!string.IsNullOrEmpty(text)) MessageLog.AddAnnouncement(text);
             SyncConditions(state);
             RaiseSiteChanged(settlementId, site);

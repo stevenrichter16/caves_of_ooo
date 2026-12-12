@@ -172,6 +172,15 @@ namespace CavesOfOoo.Core
         }
         private static readonly int DefaultWorth = new CommercePart().Value;
 
+        /// <summary>": camp box", read from the baked blueprint so naming the product builds nothing; "" when it has no display name.</summary>
+        internal static string MadeNote(CavesOfOoo.Data.EntityFactory factory, string blueprint)
+        {
+            if (factory == null || string.IsNullOrEmpty(blueprint) || !factory.Blueprints.TryGetValue(blueprint, out var baked)
+                || !baked.Parts.TryGetValue("Render", out var fields) || fields == null
+                || !fields.TryGetValue(nameof(RenderPart.DisplayName), out string name) || string.IsNullOrWhiteSpace(name)) return "";
+            return ": " + name;
+        }
+
         internal static bool TryPrepare(Entity actor, PreparationRecipePart part, string id, Zone zone, InventoryTransaction tx)
         {
             Recipe recipe = null; foreach (var row in Recipes) if (row.Id == id) { recipe = row; break; }
@@ -215,7 +224,8 @@ namespace CavesOfOoo.Core
                         && StorageFits(actor, input, recipe, product),
                     _ => product.HasPart<WeaponComponentPart>()
                 },
-                "You prepare " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(input) + ".");
+                // Says what was made. It said only "You prepare 4 salvaged timber." (seen in play, 2026-12-12).
+                "You prepare " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(input) + MadeNote(factory, recipe.Output) + ".");
         }
 
         internal static bool UsesSoundTimber(string id) => id is GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe or WoodenHoeRecipe;

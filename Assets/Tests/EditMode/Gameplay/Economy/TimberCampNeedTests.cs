@@ -25,7 +25,7 @@ namespace CavesOfOoo.Tests
     /// </summary>
     public sealed class TimberCampNeedTests
     {
-        private const int LedgerX = 17, LedgerY = 5, Need = 6;
+        private const int LedgerX = 17, LedgerY = 5, Need = 6, Holds = 2 * WorldClock.DayLengthTicks;
         private EntityFactory factory, previousTrader, previousRestock;
         private System.Random previousRng;
         private TurnManager previousClock;
@@ -184,13 +184,13 @@ namespace CavesOfOoo.Tests
 
             Assert.AreEqual(RepairStage.TemporarilyPurified, camp.Line.Stage, "the camp patched its own line");
             Assert.AreEqual(RepairMethodId.PatchedRepair, camp.Line.ResolvedByMethod);
-            Assert.AreEqual(700, camp.Line.RelapseAtTurn - turn, "on the survey line's own authored patch clock");
+            Assert.AreEqual(Holds, camp.Line.RelapseAtTurn - turn, "for the two days the demand row gives travellers' stakes");
             Assert.AreNotEqual(before, after, "and the line itself reads differently");
             Assert.That(after, Does.Contain("Patched for now"));
             Assert.That(string.Join(" ", MessageLog.GetRecent(3)), Does.Contain("The camp has its six lengths"));
             Assert.AreEqual(0, camp.Shelf, "the six lengths are in the line, not for sale");
             Assert.IsTrue(camp.Demand.Staked); Assert.AreEqual(1, camp.Demand.Rounds);
-            Assert.That(camp.Read(), Does.Contain("Six stakes cut from travellers' timber are holding the survey line for about 700 more turns")
+            Assert.That(camp.Read(), Does.Contain("Six stakes cut from travellers' timber are holding the survey line for about 2 more days")
                 .And.Contain("When they give, the camp will want 6 more salvaged timber")
                 .And.Contain("Travellers' salvaged timber has gone into this 1 time."));
             var fulfilled = DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "DemandFulfilled", Limit = 4 });
@@ -215,15 +215,15 @@ namespace CavesOfOoo.Tests
             for (int i = 0; i < 5; i++) camp.Read();
             var restored = PartRoundTripHelper.RoundTripEntity(camp.Dremma).GetPart<PlaceDemandPart>();
             Assert.AreEqual(Need, restored.Units); Assert.IsTrue(restored.Staked); Assert.AreEqual(1, restored.Rounds);
-            turn = 699; SettlementManager.Current.AdvanceSettlement(camp.Zone.ZoneID, turn);
-            Assert.AreEqual(0, camp.Demand.Remaining, "a fresh purse, a restock, a reopened reader, a reload and 699 turns restore nothing");
+            turn = Holds - 1; SettlementManager.Current.AdvanceSettlement(camp.Zone.ZoneID, turn);
+            Assert.AreEqual(0, camp.Demand.Remaining, "a fresh purse, a restock, a reopened reader, a reload and a day and more restore nothing");
             Assert.AreEqual(counter, TradeSystem.GetSellPrice(more, TradeSystem.GetTradePerformance(camp.Player), camp.Dremma, 3));
             Assert.AreEqual(Sell(camp, more), counter, "an ordinary sale is still available, at the ordinary price");
             Assert.AreEqual(1, camp.Demand.Lots, "and is not counted as a lot under the premium");
             Assert.AreEqual(3, camp.Shelf, "ordinary timber goes on the shelf");
 
             // Controlled: the clock is moved to the relapse turn.
-            turn = 700; SettlementManager.Current.AdvanceSettlement(camp.Zone.ZoneID, turn);
+            turn = Holds; SettlementManager.Current.AdvanceSettlement(camp.Zone.ZoneID, turn);
             TestContext.WriteLine("at the relapse: " + string.Join(" | ", MessageLog.GetRecent(2)));
             Assert.Less((int)camp.Line.Stage, (int)RepairStage.TemporarilyPurified, "the stakes have bent");
             Assert.AreEqual(Need, camp.Demand.Remaining, "and the camp wants six more");
@@ -233,7 +233,7 @@ namespace CavesOfOoo.Tests
             int again = Sell(camp, Timber(camp, Need));
             Assert.AreEqual(2, camp.Demand.Rounds);
             Assert.AreEqual(RepairStage.TemporarilyPurified, camp.Line.Stage);
-            Assert.AreEqual(1400, camp.Line.RelapseAtTurn);
+            Assert.AreEqual(2 * Holds, camp.Line.RelapseAtTurn);
             TestContext.WriteLine($"second delivery paid {again}; rounds {camp.Demand.Rounds}; lots {camp.Demand.Lots}; units ever {camp.Demand.TotalUnits}");
         }
 
@@ -261,7 +261,10 @@ namespace CavesOfOoo.Tests
             var part = new BarterDeal(camp.Player, camp.Dremma);
             Assert.IsTrue(part.SetGive(stack, 2));
             int partQuote = part.GiveValue;
+            MessageLog.Clear();
             Assert.IsTrue(Barter.TryDeal(part, out string why), why);
+            // A part of a stack sold for drams reads as a sale. It said "You trade 2 salvaged timber (x4) for nothing. You receive 6 drams."
+            Assert.That(string.Join(" | ", MessageLog.GetRecent(3)), Does.Contain("You sell 2 salvaged timber for 6 drams.").And.Not.Contain("for nothing"));
             Assert.AreEqual((2, 3), (camp.Demand.Lots, camp.Demand.Units), "part stack");
             Assert.AreEqual(partQuote, TradeSystem.GetDrams(camp.Player) - purse, "paid what the picker quoted");
             Assert.AreEqual(Worth(camp, stack, 2), partQuote, "at the premium");

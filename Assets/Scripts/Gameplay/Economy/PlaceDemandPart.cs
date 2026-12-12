@@ -92,7 +92,9 @@ namespace CavesOfOoo.Core
             {
                 int turns = site.RelapseAtTurn.HasValue && SettlementManager.Current != null
                     ? site.RelapseAtTurn.Value - SettlementManager.Current.GetCurrentTurn() : 0;
-                string holds = turns > 0 ? $" for about {turns} more turns" : " for now";
+                int days = turns / WorldClock.DayLengthTicks;
+                string holds = turns <= 0 ? " for now" : days >= 2 ? $" for about {days} more days" : days == 1 ? " for about a day more"
+                    : " for less than a day more";
                 return Staked
                     ? $"{demand.Standing}{holds}. When they give, the camp will want {demand.Need} more {demand.WantsName}; until then it pays only the counter rate.{history}"
                     : $"The patch on the {SiteName()} is holding{holds}, so {demand.WantsName} fetches only the counter rate here until it gives."
@@ -200,7 +202,7 @@ namespace CavesOfOoo.Core
         private void Fulfil(PlaceDemandDefinition demand)
         {
             string zone = ParentEntity?.SpatialZone?.ZoneID;
-            bool done = SettlementManager.Current?.PatchPlaceSiteFromSupply(zone, SiteId, demand.Fulfilled) == true;
+            bool done = SettlementManager.Current?.PatchPlaceSiteFromSupply(zone, SiteId, demand.Fulfilled, demand.Holds) == true;
             if (done) { Staked = true; Rounds++; }
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record("trade", done ? "DemandFulfilled" : "DemandFulfilmentDeferred", actor: null, target: ParentEntity,

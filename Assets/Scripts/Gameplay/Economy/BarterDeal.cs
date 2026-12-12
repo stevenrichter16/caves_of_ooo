@@ -225,6 +225,12 @@ namespace CavesOfOoo.Core
 
         static string Receipt(DealCommand c)
         {
+            // A part of a stack sold through the quantity picker is a sale, and reads as one. It said
+            // "You trade 4 salvaged timber (x6) for nothing. You receive 12 drams." (seen in play, 2026-12-12).
+            if (c.GivenNames.Length > 0 && c.TakenNames.Length == 0 && c.DramsReceived > 0 && c.DramsPaid == 0 && c.Surplus == 0)
+                return $"You sell {c.GivenNames} for {c.DramsReceived} dram{(c.DramsReceived == 1 ? "" : "s")}.";
+            if (c.TakenNames.Length > 0 && c.GivenNames.Length == 0 && c.DramsPaid > 0 && c.DramsReceived == 0 && c.Surplus == 0)
+                return $"You buy {c.TakenNames} for {c.DramsPaid} dram{(c.DramsPaid == 1 ? "" : "s")}.";
             string text = "You trade " + (c.GivenNames.Length > 0 ? c.GivenNames : "nothing")
                 + " for " + (c.TakenNames.Length > 0 ? c.TakenNames : "nothing") + ".";
             if (c.DramsPaid > 0) text += $" You pay {c.DramsPaid} drams.";
@@ -326,7 +332,7 @@ namespace CavesOfOoo.Core
                 string tooHeavy, List<string> names)
             {
                 string name = line.Count > 1 || line.Item.GetPart<StackerPart>() != null && line.Count != BarterDeal.Units(line.Item)
-                    ? line.Count + " " + line.Item.GetDisplayName() : line.Item.GetDisplayName();
+                    ? line.Count + " " + InventoryPart.GetUnitDisplayName(line.Item) : line.Item.GetDisplayName();   // "4 salvaged timber", not "4 salvaged timber (x6)"
                 Entity moving = line.Item;
                 MerchantStockService.ReleaseForTransfer(from.ParentEntity, moving, transaction);
                 var source = InventoryTransferSnapshot.Capture(from);
