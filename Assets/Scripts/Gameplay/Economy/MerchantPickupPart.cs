@@ -192,7 +192,9 @@ namespace CavesOfOoo.Core
             }
             if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
-                    firstWait ?? $"Put one tradeable stack of up to {MaxUnits} {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}. The porter needs a clear walk and the buyer needs funds.",
+                    firstWait ?? (LoadingPost != null
+                        ? $"Carry {MaterialName} to {LoadingPost.GetDisplayName()} and hand over up to {MaxUnits} there, or put one stack of up to {MaxUnits} in your installed camp box on the loading verge. The porter needs a clear walk and the buyer needs funds."
+                        : $"Put one tradeable stack of up to {MaxUnits} {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}. The porter needs a clear walk and the buyer needs funds."),
                     'v', 55);
         }
 
@@ -202,6 +204,8 @@ namespace CavesOfOoo.Core
             public Cell Landing;
             public int Units, Price, Fare, Steps, ReturnSteps;
             public string Command;
+            public Quote For(Entity cargo) => new Quote { Cargo = cargo, Landing = Landing, Units = Units, Price = Price,
+                Fare = Fare, Steps = Steps, ReturnSteps = ReturnSteps, Command = Command };
         }
 
         private static string DramAmount(int amount) => amount == 1 ? "1 dram" : $"{amount} drams";
@@ -238,7 +242,7 @@ namespace CavesOfOoo.Core
             return quote != null;
         }
 
-        private Quote QuoteFor(Entity actor, Zone zone, Entity source, Entity cargo, out string wait, bool dailyReturn = false)
+        private Quote QuoteFor(Entity actor, Zone zone, Entity source, Entity cargo, out string wait, bool dailyReturn = false, int units = 0)
         {
             wait = null;
             var there = LocalPorterPart.Route(Worker, source, zone);
@@ -270,13 +274,13 @@ namespace CavesOfOoo.Core
             }
             int steps = there.Count + back.Count;
             int fare = 1 + (steps + 7) / 8;
-            int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer);
+            if (units <= 0 || units > Count(cargo)) units = Count(cargo);
+            int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer, units);
             // A kitchen with nothing left to cook pays over its counter rate for one delivery,
             // down to the ordinary price when the fare has eaten its purse.
-            price = MerchantKitchenPart.ShortageOffer(Buyer, cargo, price, TradeSystem.GetDrams(Buyer) - fare);
+            price = MerchantKitchenPart.ShortageOffer(Buyer, cargo, price, TradeSystem.GetDrams(Buyer) - fare, units);
             if (price <= 0 || (long)price + fare > TradeSystem.GetDrams(Buyer) || (long)Payout + price > int.MaxValue) return null;
             var (x, y) = zone.GetEntityPosition(source);
-            int units = Count(cargo);
             return new Quote {
                 Cargo = cargo, Units = units, Price = price, Fare = fare, Landing = landing, Steps = steps, ReturnSteps = back.Count,
                 Command = $"{(source == LoadingPost ? Handoff : Book)}{Buyer.ID}|{actor.ID}|{Revision}|{source.ID}|{cargo.ID}|{units}|{price}|{fare}|{steps}|{x}|{y}|{landing.X}|{landing.Y}"

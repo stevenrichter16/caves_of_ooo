@@ -880,10 +880,171 @@ namespace CavesOfOoo.Tests
             int worth = (int)(TradeSystem.GetItemValue(lot) * RegionalValue.Modifier(lot, run.Sella));
             string text = Reader();
             TestContext.WriteLine(text);
+            // Four is more than one delivery takes. The reader used to say "up to 20
+            // delivered" for the whole stack, a sale the loading point would not make.
+            int most = run.Order.MaxUnits;
+            int part = (int)(TradeSystem.GetItemValue(lot, most) * RegionalValue.Modifier(lot, run.Sella));
             Assert.That(text, Does.Contain("You carry 4 lake perch")
-                .And.Contain($"{counter} drams over the counter")
-                .And.Contain($"up to {worth} delivered"));
-            Assert.Greater(worth, counter, "the gap is the whole reason to say it");
+                .And.Contain($"{counter} drams over the counter for all 4")
+                .And.Contain($"One delivery takes {most}: up to {part} drams, and you keep {4 - most}")
+                .And.Contain("Deliveries start at west bridge loading point")
+                .And.Not.Contain($"up to {worth}"));
+            Assert.Greater(part, counter, "the gap is the whole reason to say it");
+        }
+
+        /// <summary>A lot the courier can take whole keeps the short form, with proper grammar for one dram.</summary>
+        [TestCase(1)] [TestCase(3)]
+        public void ALotOneDeliveryTakesIsQuotedWhole(int size)
+        {
+            var run = Arrive();
+            var lot = Catch(run, size);
+            int counter = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(run.Player), run.Sella, size);
+            int worth = (int)(TradeSystem.GetItemValue(lot) * RegionalValue.Modifier(lot, run.Sella));
+            string text = run.Kitchen.DescribeState(new DescribeContext
+            { Viewer = run.Player, Zone = run.Zone, Cell = run.Zone.GetEntityCell(run.Sella) });
+            TestContext.WriteLine(text);
+            Assert.That(text, Does.Contain($"You carry {size} lake perch: {(counter == 1 ? "1 dram" : counter + " drams")} over the counter, up to {worth} delivered.")
+                .And.Contain("Deliveries start at west bridge loading point").And.Not.Contain("1 drams").And.Not.Contain("you keep"));
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        // §12 — a catch larger than one handoff
+        // ════════════════════════════════════════════════════════════════════
+
+        private int PerchIn(InventoryPart pack) => pack.Objects.Where(item => item?.BlueprintName == FishTrapPart.FishBlueprint)
+            .Sum(item => item.GetPart<StackerPart>()?.StackCount ?? 1);
+
+        /// <summary>
+        /// A four-fish trap fills the pack with a stack the three-fish handoff refused
+        /// outright, so the seller had to drop a fish to be served. The post now takes
+        /// what the courier carries, says what stays, and pays for exactly that part.
+        /// </summary>
+        [TestCase(1)] [TestCase(3)] [TestCase(4)] [TestCase(7)]
+        public void ThePostTakesWhatOneHandoffHoldsAndTheRestStaysInThePack(int caught)
+        {
+            var run = Arrive();
+            var lot = Catch(run, caught);
+            int sent = Math.Min(caught, run.Order.MaxUnits), kept = caught - sent;
+            var pack = run.Player.GetPart<InventoryPart>();
+            Assert.IsTrue(run.Zone.MoveEntity(run.Player, PostX, PostY + 1), "the player must reach the post");
+            var row = Rows(run, run.Post, "MerchantHandoff|").Single();
+            TestContext.WriteLine($"{caught} caught: [{row.Display}] {row.Hint}");
+            Assert.That(row.Display, Does.Contain($"send {sent} lake perch to Sella Kettle"));
+            if (kept > 0) Assert.That(row.Display + row.Hint, Does.Contain($"keep {kept}").And.Contain($"the other {kept} stay in your pack"));
+            else Assert.That(row.Display + row.Hint, Does.Not.Contain("keep").And.Not.Contain("stay in your pack"));
+
+            int purse = TradeSystem.GetDrams(run.Player), hers = TradeSystem.GetDrams(run.Sella);
+            Assert.IsTrue(Act(run, run.Post, row.Command), "the handoff");
+            Assert.AreEqual(sent, PerchIn(run.Post.GetPart<InventoryPart>()), "the post holds exactly the lot sent");
+            Assert.AreEqual(kept, PerchIn(pack), "the rest never left the pack");
+            Assert.AreEqual(sent, run.Order.Units, "the booking is for the part sent");
+            Assert.That(row.Display, Does.Contain($"({run.Order.Price} dram"), "the row named the price the booking keeps");
+            Assert.AreEqual(purse, TradeSystem.GetDrams(run.Player), "nothing is paid before delivery");
+
+            for (int turns = 0; turns < 160 && run.Order.Phase != MerchantPickupPhase.Delivered; turns++) AIBoredEvent.Check(run.Courier);
+            Assert.AreEqual(MerchantPickupPhase.Delivered, run.Order.Phase, "the courier must complete the route");
+            int quoted = run.Order.Payout;
+            var (sx, sy) = run.Zone.GetEntityPosition(run.Sella);
+            Assert.IsTrue(run.Zone.MoveEntity(run.Player, sx, sy + 1) || run.Zone.MoveEntity(run.Player, sx + 1, sy));
+            Assert.IsTrue(Act(run, run.Sella, Rows(run, run.Sella, "MerchantPickupPay|").Single().Command), "collecting");
+            Assert.AreEqual(purse + quoted, TradeSystem.GetDrams(run.Player), "paid once, for the lot sent");
+            Assert.AreEqual(kept, PerchIn(pack), "the kept fish are still the seller's after payment");
+            Assert.Less(TradeSystem.GetDrams(run.Sella), hers, "the buyer's purse paid for it");
+            TestContext.WriteLine($"{caught} caught, {sent} sent for {quoted}, {kept} kept");
+        }
+
+        /// <summary>The price of a part-lot is the price of that many fish, not of the stack it came from.</summary>
+        [Test]
+        public void ThreeOutOfFourPayWhatThreeAlonePay()
+        {
+            var alone = Arrive();
+            Catch(alone, 3);
+            Assert.IsTrue(alone.Zone.MoveEntity(alone.Player, PostX, PostY + 1));
+            Assert.IsTrue(Act(alone, alone.Post, Rows(alone, alone.Post, "MerchantHandoff|").Single().Command));
+            int three = alone.Order.Price;
+
+            TearDown(); SetUp();
+            var four = Arrive();
+            Catch(four, 4);
+            Assert.IsTrue(four.Zone.MoveEntity(four.Player, PostX, PostY + 1));
+            Assert.IsTrue(Act(four, four.Post, Rows(four, four.Post, "MerchantHandoff|").Single().Command));
+            Assert.AreEqual(three, four.Order.Price, "three of four are worth what three are worth");
+        }
+
+        /// <summary>A buyer who cannot pay the fare and the fish offers nothing, and nothing moves.</summary>
+        [TestCase(1)] [TestCase(3)] [TestCase(4)]
+        public void ABuyerWithoutFundsOffersNoHandoffAndNothingMoves(int caught)
+        {
+            var run = Arrive();
+            var lot = Catch(run, caught);
+            TradeSystem.SetDrams(run.Sella, 1);
+            Assert.IsTrue(run.Zone.MoveEntity(run.Player, PostX, PostY + 1));
+            Assert.IsEmpty(Rows(run, run.Post, "MerchantHandoff|"), "no funds, no offer");
+            var all = WorldInteractionSystem.GatherCellActions(run.Post, run.Zone.GetEntityCell(run.Post), run.Player);
+            Assert.That(string.Join(" ", all.Select(row => row.DisabledReason)), Does.Contain("the buyer needs funds"));
+            Assert.AreEqual(caught, lot.GetPart<StackerPart>().StackCount, "the stack is whole");
+            Assert.AreEqual(1, run.Player.GetPart<InventoryPart>().Objects.Count(item => item.BlueprintName == FishTrapPart.FishBlueprint));
+            Assert.AreEqual(MerchantPickupPhase.Ready, run.Order.Phase);
+        }
+
+        /// <summary>
+        /// A row read before the terms changed must not be honoured at the old price,
+        /// and a refused handoff must not have split the stack on the way to refusing.
+        /// </summary>
+        [TestCase(3)] [TestCase(4)]
+        public void AStaleRowIsRefusedAndTheStackIsNotSplit(int caught)
+        {
+            var run = Arrive();
+            var lot = Catch(run, caught);
+            var pack = run.Player.GetPart<InventoryPart>();
+            Assert.IsTrue(run.Zone.MoveEntity(run.Player, PostX, PostY + 1));
+            var before = Rows(run, run.Post, "MerchantHandoff|").Single();
+            // Her purse falls far enough that the shortage premium is no longer affordable.
+            TradeSystem.SetDrams(run.Sella, 12);
+            var after = Rows(run, run.Post, "MerchantHandoff|");
+            TestContext.WriteLine($"before [{before.Display}] after [{(after.Length > 0 ? after[0].Display : "none")}]");
+            Assert.IsTrue(after.Length == 0 || after[0].Command != before.Command, "the fixture must actually change the quote");
+            Assert.IsFalse(Act(run, run.Post, before.Command), "the old row must be refused");
+            Assert.AreEqual(caught, lot.GetPart<StackerPart>().StackCount, "a refused handoff leaves the stack whole");
+            Assert.AreEqual(caught, PerchIn(pack));
+            Assert.AreEqual(0, PerchIn(run.Post.GetPart<InventoryPart>()));
+            Assert.AreEqual(MerchantPickupPhase.Ready, run.Order.Phase);
+            if (after.Length > 0)
+            {
+                Assert.IsTrue(Act(run, run.Post, after[0].Command), "the current row still works");
+                Assert.AreEqual(caught - Math.Min(caught, run.Order.MaxUnits), PerchIn(pack));
+            }
+        }
+
+        /// <summary>
+        /// Cancelling before the courier arrives gives back exactly the lot sent, releases
+        /// the buyer's held payment, and leaves the kept fish where they were.
+        /// </summary>
+        [TestCase(3)] [TestCase(4)]
+        public void CancellingReturnsTheLotSentAndReleasesThePayment(int caught)
+        {
+            var run = Arrive();
+            Catch(run, caught);
+            var pack = run.Player.GetPart<InventoryPart>();
+            int sent = Math.Min(caught, run.Order.MaxUnits);
+            int purse = TradeSystem.GetDrams(run.Player), hers = TradeSystem.GetDrams(run.Sella);
+            Assert.IsTrue(run.Zone.MoveEntity(run.Player, PostX, PostY + 1));
+            Assert.IsTrue(Act(run, run.Post, Rows(run, run.Post, "MerchantHandoff|").Single().Command));
+            Assert.AreEqual(caught - sent, PerchIn(pack));
+
+            Assert.IsTrue(Act(run, run.Post, Rows(run, run.Post, "MerchantPickupCancel|").Single().Command), "cancelling");
+            Assert.That(run.Order.Phase, Is.Not.EqualTo(MerchantPickupPhase.Collecting).And.Not.EqualTo(MerchantPickupPhase.Carrying), "the booking is over");
+            Assert.AreEqual(0, run.Order.Escrow, "nothing is still held");
+            int onGround = run.Zone.GetCell(PostX, PostY).Objects.Concat(run.Zone.GetCell(PostX, PostY + 1).Objects)
+                .Where(item => item.BlueprintName == FishTrapPart.FishBlueprint).Sum(item => item.GetPart<StackerPart>()?.StackCount ?? 1);
+            TestContext.WriteLine($"{caught} caught, {sent} sent, cancelled: {PerchIn(pack)} in pack, {onGround} on the ground,"
+                + $" {PerchIn(run.Post.GetPart<InventoryPart>())} in the post");
+            Assert.AreEqual(caught, PerchIn(pack) + onGround, "every fish is accounted for, once");
+            Assert.AreEqual(0, PerchIn(run.Post.GetPart<InventoryPart>()), "the post is empty again");
+            Assert.AreEqual(purse, TradeSystem.GetDrams(run.Player), "the seller was paid nothing");
+            Assert.AreEqual(hers, TradeSystem.GetDrams(run.Sella), "the buyer's held payment and fare came back");
+            Assert.AreEqual(1, Rows(run, run.Post, "MerchantHandoff|").Length + (PerchIn(pack) == 0 ? 1 : 0),
+                "whatever is still carried can be offered again");
         }
 
         /// <summary>

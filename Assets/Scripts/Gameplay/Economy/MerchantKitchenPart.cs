@@ -57,9 +57,24 @@ namespace CavesOfOoo.Core
             int counter = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(viewer), merchant, units);
             int worth = (int)(TradeSystem.GetItemValue(lot) * RegionalValue.Modifier(lot, merchant));
             if (worth <= counter) return "";
+            // A delivery has a size. Saying what the whole stack is worth delivered, when
+            // the porter takes fewer, promised a sale the booking row would not offer.
+            var pickup = merchant.GetPart<MerchantPickupPart>();
+            int most = pickup?.MaxUnits ?? 0;
+            // The figures were no use to a seller who did not know where a delivery starts.
+            string where = pickup?.HandoffPlace is { Length: > 0 } place ? $" Deliveries start at {place}." : "";
+            if (most > 0 && units > most)
+            {
+                int part = (int)(TradeSystem.GetItemValue(lot, most) * RegionalValue.Modifier(lot, merchant));
+                return $" You carry {units} {InventoryPart.GetUnitDisplayName(lot)}:"
+                    + $" {Drams(counter)} over the counter for all {units}. One delivery takes {most}:"
+                    + $" up to {Drams(part)}, and you keep {units - most}.{where}";
+            }
             return $" You carry {units} {InventoryPart.GetUnitDisplayName(lot)}:"
-                + $" {counter} drams over the counter, up to {worth} delivered.";
+                + $" {Drams(counter)} over the counter, up to {worth} delivered.{where}";
         }
+
+        private static string Drams(int amount) => amount == 1 ? "1 dram" : $"{amount} drams";
 
         /// <summary>What the deliveries have fed, when there is anything to report.</summary>
         private string Eaten() => Served <= 0 ? ""
@@ -83,12 +98,13 @@ namespace CavesOfOoo.Core
         /// <paramref name="ordinary"/> price. The cap at the lot's worth is the same ceiling that
         /// keeps a shop selling dearer than it buys.
         /// </summary>
-        public static int ShortageOffer(Entity buyer, Entity cargo, int ordinary, int budget)
+        public static int ShortageOffer(Entity buyer, Entity cargo, int ordinary, int budget, int units = 0)
         {
             var kitchen = buyer?.GetPart<MerchantKitchenPart>();
             if (kitchen == null || kitchen.ParentEntity != buyer || cargo == null
                 || cargo.BlueprintName != kitchen.Ingredient || !kitchen.IsOutOfStock()) return ordinary;
-            int worth = (int)(TradeSystem.GetItemValue(cargo) * RegionalValue.Modifier(cargo, buyer));
+            int value = units > 0 ? TradeSystem.GetItemValue(cargo, units) : TradeSystem.GetItemValue(cargo);
+            int worth = (int)(value * RegionalValue.Modifier(cargo, buyer));
             return Math.Max(ordinary, Math.Min(worth, budget));
         }
 

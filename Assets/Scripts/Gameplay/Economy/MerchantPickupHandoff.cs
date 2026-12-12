@@ -14,6 +14,9 @@ namespace CavesOfOoo.Core
         private const string Handoff = "MerchantHandoff|";
         public Entity LoadingPost;
         public int LoadingX, LoadingY;
+        /// <summary>Where a seller on foot hands the goods over, when there is such a place.</summary>
+        internal string HandoffPlace => LoadingPost?.GetDisplayName();
+
         private bool UsesPublicHandoff => LoadingPost != null || LoadingX != 0 || LoadingY != 0
             || MorrowfastContent.IsSecondBowlMerchant(Buyer);
 
@@ -55,11 +58,21 @@ namespace CavesOfOoo.Core
                 || actor.GetPart<InventoryPart>() is not { } pack) yield break;
             foreach (var cargo in pack.Objects)
             {
-                if (cargo?.BlueprintName != MaterialBlueprint || Count(cargo) < 1 || Count(cargo) > MaxUnits
+                // A stack larger than one handoff is not refused: the courier takes the
+                // eligible part and the rest stays in the seller's pack.
+                int held = Count(cargo), units = Math.Min(held, MaxUnits);
+                if (cargo?.BlueprintName != MaterialBlueprint || units < 1
+                    || held > units && cargo.GetPart<StackerPart>()?.CanSplit() != true
                     || !WorldResourceActions.Carried(actor, cargo, single: false) || LocalPorterReservationPart.Blocks(cargo)
-                    || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !Fits(cargo)) continue;
-                if (QuoteFor(actor, zone, LoadingPost, cargo, out _) is { } offer) yield return offer;
+                    || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !FitsUnits(cargo, units)) continue;
+                if (QuoteFor(actor, zone, LoadingPost, cargo, out _, units: units) is { } offer) yield return offer;
             }
+        }
+
+        private bool FitsUnits(Entity cargo, int units)
+        {
+            int held = Count(cargo);
+            return held > 0 && LocalPorterPart.FitsWeight(Worker, cargo, InventoryPart.GetItemWeight(cargo) * units / held, false, out _);
         }
 
         private void AddHandoffs(Entity actor, Zone zone, InventoryActionList actions)
@@ -67,14 +80,17 @@ namespace CavesOfOoo.Core
             bool offered = false;
             foreach (var quote in HandoffQuotes(actor, zone))
             {
-                actions.AddActionWithHint("Hand off merchant delivery", $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)})",
-                    quote.Command, $"{Worker.GetDisplayName()} collects here. {DeliveryTerms(quote)}",
+                int kept = Count(quote.Cargo) - quote.Units;
+                string keep = kept > 0 ? $", keep {kept}" : "";
+                string rest = kept > 0 ? $" One handoff takes up to {MaxUnits}; the other {kept} stay in your pack." : "";
+                actions.AddActionWithHint("Hand off merchant delivery", $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)}){keep}",
+                    quote.Command, $"{Worker.GetDisplayName()} collects here. {DeliveryTerms(quote)}{rest}",
                     'v', 55, time: ActionTime.OneAction);
                 offered = true;
             }
             if (!offered)
                 actions.AddDisabled("Hand off merchant delivery", $"send {MaterialName} to {Buyer.GetDisplayName()}", "merchant-handoff-not-ready",
-                    $"Bring a tradeable stack of up to {MaxUnits} {MaterialName}. The courier needs a clear route and the buyer needs funds.", 'v', 55);
+                    $"Bring tradeable {MaterialName}; one handoff takes up to {MaxUnits}. The courier needs a clear route and the buyer needs funds.", 'v', 55);
         }
 
         private bool TryHandoff(Entity actor, Zone zone, string command, InventoryTransaction tx)
@@ -89,7 +105,18 @@ namespace CavesOfOoo.Core
             var source = InventoryTransferSnapshot.Capture(from);
             var destination = InventoryTransferSnapshot.Capture(to, cargo);
             tx.Do(null, source.Restore);
-            if (!source.Apply(() => from.RemoveObject(cargo))) return false;
+            if (chosen.Units < Count(cargo))
+            {
+                // Only the eligible units leave the pack. The split unit is a new entity,
+                // so the destination receipt is taken after it exists.
+                Entity lot = null;
+                if (!source.Apply(() => (lot = cargo.GetPart<StackerPart>()?.SplitStack(chosen.Units)) != null)) return false;
+                from.RefreshHandlingCarryPenalty();
+                cargo = lot;
+                chosen = chosen.For(lot);
+                destination = InventoryTransferSnapshot.Capture(to, cargo);
+            }
+            else if (!source.Apply(() => from.RemoveObject(cargo))) return false;
             tx.Do(null, destination.Restore);
             if (!destination.Apply(() => to.AddRetrievedObject(cargo))) return false;
             return Reserve(actor, LoadingPost, chosen, zone, tx);
