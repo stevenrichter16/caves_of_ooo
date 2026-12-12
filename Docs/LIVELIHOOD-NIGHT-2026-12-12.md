@@ -385,3 +385,52 @@ it myself -- and a shortage that came back because the fix I bought was a tempor
 a clock the game started when I paid for it.
 
 That is the night's question answered on one screen: discover, choose, come back and see.
+
+---
+
+## Handoff
+
+**Read first:** [`Docs/OVERNIGHT-LIVELIHOOD-REPORT-2026-12-12.md`](OVERNIGHT-LIVELIHOOD-REPORT-2026-12-12.md)
+— what I played, what the tests prove, what is committed, what is open. This file is the
+working log behind it, in time order. The screenshots have their own
+[index](Verification/LivelihoodNight-2026-12-12/README.md).
+
+**The state of the tree.** `main` at this session's head, every commit pushed and confirmed
+on the remote. The 87 pre-existing modified tracked files and the untracked `ArtSource`
+clutter are untouched; nothing of mine is unstaged. The owner's Editor ran all night and was
+never driven. The Mac app at
+`/Users/steven/coo-builds/livelihood-2026-12-12/CavesOfOoo.app` is built from the delivered
+commit and was launched and played after the build.
+
+**How to verify anything here.** The clone runner, never the owner's Editor:
+
+    /private/tmp/claude-501/s/497676767005/scratchpad/run.sh "<filter>" <name>
+
+That scratchpad is session-local and will be cleaned up; the durable equivalents are
+`Tools/CloneVerification/` (the test chain) and, new tonight, `Tools/PlayHarness/` (the
+isolated build, the HID shim and the key driver that produced every screenshot). Beware the
+filter: it is a regex over full test names, and an area-word filter that looks wide can miss
+whole files — `TimberCampNeedTests` matches none of "Economy|Trade|Merchant|…". Name the
+files you care about.
+
+**The pre-existing failures,** so nobody rediscovers them: one order-dependent settlement
+case (`FinalPipelineLeavesReciprocalTravelAndReachableEldersAndMerchants(729490642)`, passes
+alone) and seven FlatPixel soil/authority cases. Both sets reproduce on `5935560d3` with
+every file of mine restored.
+
+**The next three things I would do, in order.**
+
+1. **Put one fishable shore outside the Urqu gradient**, near the opening. Every water
+   within two world steps of where a new character starts is inside it; the nearest quiet
+   water is four steps north, which is four loading screens before a first livelihood pays.
+   The receipt that lists them is `Receipts_HowFarToWaterThatNothingIsHuntingOver`. This is
+   the one change I would make after playing, and it is world data, not code.
+2. **Meal patrons in a second settlement.** Still the open item from last night:
+   `SettlementMealPatronPart` is generic and attached by data, and Morrowfast is the only
+   place that uses it. Tine now has a demand and a kitchen-shaped inn, which makes it the
+   obvious second home — but check first that its fish have somewhere to go that the weir
+   does not already close.
+3. **Tine's self-patch holds 150 turns** — fifteen steps. I patched the weir by hand and it
+   had failed before I had walked to the inn. I left the number alone because it balances
+   against the delivery's 2400, but somebody should decide whether that is the intended
+   shape or an accident.
