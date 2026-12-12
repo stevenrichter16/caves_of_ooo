@@ -61,6 +61,9 @@ buying. Standing at it:
 > Mend for good: salvaged timber 0/2, sound oak haft or rough field haft 0/2, hatchet 1/1 (kept)
 > Patch (150 turns): salvaged timber 0/1
 
+(The bearing is from where you are standing, so it is "south-east" here and "south-west"
+further down: same quartermaster, different doorway.)
+
 Three uses for the same six lengths, in one menu: wedge a plank in it yourself for one
 length, mend it for good with two lengths and two hafts, or sell four to the quartermaster
 and let the town stake it properly. I did the cheap one first — *"You wedge a plank across
