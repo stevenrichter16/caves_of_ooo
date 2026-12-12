@@ -293,3 +293,25 @@ it up cannot win.
 The fix is small and it does not touch the raptor: **put one fishable shore outside the
 gradient**, and leave (2,5) exactly as it is -- the richer water, with teeth. Then the
 choice is a real one, which is the point.
+
+### Four arrivals, three deaths (`sky-sari-03`)
+
+I went back once more, on the build that carries the new warning, to photograph it in
+play. The spawn is identical every time: **sky-sari at 39,11, sari-snake at 41,12,
+standing on my trap, with me at 40,12 on arrival.** Menus are free, so I read the pile
+("a pile of items, including: woven fish trap, sari-snake") without spending a turn --
+and then spent one. *"sky-sari hits you in the left arm for 14 damage! You are dead."*
+
+Four arrivals at that shore tonight, three dead characters and one escape at 14 HP. I
+loaded the last save, which put me back on the shore, and left again immediately.
+
+So the warning itself is proven by test, with its receipt printed both ways --
+
+    Overworld.2.5.0 (hunted): Feathers on the shale and a kill picked clean: a sari hunts
+                              this basin. The still water north of the shelf is outside
+                              their range. | You set woven fish trap down.
+    Overworld.1.2.0 (quiet):  You set woven fish trap down.
+
+-- and **not** yet seen on screen in play, because seeing it means taking the trap up and
+setting it down again, two turns on that shore, and I was not willing to spend a third
+character on a screenshot. It is the one thing I built tonight that I have not played.
