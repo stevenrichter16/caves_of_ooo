@@ -89,7 +89,9 @@ namespace CavesOfOoo.Core
             string ask = demand?.Definition()?.Asks;
             if (demand == null || string.IsNullOrEmpty(ask) || !demand.IsShort()) return original;
             int left = demand.Remaining;
-            string said = string.Format(ask, left == int.MaxValue ? "" : left.ToString());
+            // Replace, never string.Format: a stray brace in authored content would throw
+            // inside the conversation's own text property, which renders every frame.
+            string said = ask.Replace("{0}", left == int.MaxValue ? "" : left.ToString());
             return string.IsNullOrEmpty(original) ? said : original + "\n\n" + said;
         }
 

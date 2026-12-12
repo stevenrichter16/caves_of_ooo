@@ -140,3 +140,19 @@ Three visits to the cascade basin at (2,5), three stoops: 40, 40, 22 against a l
 So the first livelihood the game offers a new character sends them, with no weapon worth the name, to the only shore they can reach, which is inside an authored predation zone. The loop is survivable only by taking the catch and leaving on the same turn, which I learned by dying twice.
 
 I did not change it: the pressure around the Felling-Site is authored, and the Sky-Sari is its point. The change I would make is to give the opening one fishable water outside the gradient -- a basin a step the other way from Morrowfast -- and leave (2,5) exactly as it is, as the richer water that costs something to work. That keeps the consequence and gives the livelihood somewhere to be learned.
+
+## What a demand row can say now (`Assets/Resources/Content/Data/PlaceDemands.json`)
+
+Last night's rows had `Place`, `SiteId`, `StockTable`, `Wants`, `WantsName`, `Reason` and `Supplied`. Tonight's add:
+
+| field | what it does | absent means |
+|---|---|---|
+| `Need` | units the place needs before it can do its own work with them; a finite need, premium-covered, then it patches its own site | a standing shortage with no end (Tine) |
+| `Use` | what the units are for, in the quote: "to cut six stakes for the worst of the line" | required with `Need` |
+| `Fulfilled` | announced when the need is met and the work is done | required with `Need` |
+| `Standing` | the reader's line while that work holds | required with `Need` |
+| `Holds` | how long the work holds, in turns; the reader counts it in days | the site's own patch length |
+| `Pointer` | what the broken installation itself says about who is buying | the installation says nothing |
+| `Asks` | what the keeper says when you talk to them while they are short; `{0}` is how many units are left | the keeper says nothing |
+
+A malformed row installs nothing, so a content mistake cannot invent a premium. `Asks` is substituted by replacement, not `string.Format`, because the conversation's text property renders every frame and a stray brace would throw in it.

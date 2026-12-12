@@ -149,6 +149,18 @@ namespace CavesOfOoo.Tests
 
             Assert.AreEqual("Live and drink.", PlaceDemandPart.AppendText("Live and drink.", null, "Start"));
 
+            // A brace in authored content must not throw inside the conversation's text.
+            PlaceDemands.ResetForTests();
+            PlaceDemands.InitializeFromJson("{\"Demands\":[{\"Place\":\"the Drowned Ledger\",\"SiteId\":\"SurveyLine\","
+                + "\"StockTable\":\"QuartermasterStock\",\"Wants\":\"SalvagedTimber\",\"WantsName\":\"salvaged timber\","
+                + "\"Reason\":\"r\",\"Supplied\":\"s\",\"Need\":6,\"Holds\":2400,\"Use\":\"u\",\"Fulfilled\":\"f\","
+                + "\"Standing\":\"st\",\"Asks\":\"Timber {0}, say {not a slot}.\"}]}");
+            var braces = Arrive();
+            Assert.DoesNotThrow(() => Greeting(braces.Dremma));
+            TestContext.WriteLine("braces: " + Greeting(braces.Dremma));
+            Assert.That(Greeting(braces.Dremma), Does.Contain("Timber 6, say {not a slot}."));
+            PlaceDemands.ResetForTests();
+
             // Tine's shortage is standing, not finite: she asks without a count
             var manager = new OverworldZoneManager(factory, 64);
             var tine = manager.GetZone(WorldMap.ToZoneID(13, 7, 0));
