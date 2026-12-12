@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using NUnit.Framework;
@@ -10,19 +11,17 @@ using UnityEngine;
 namespace CavesOfOoo.Tests
 {
     /// <summary>
-    /// A gold coin is currency on two of the three paths that can acquire one:
-    /// PickupCommand.cs:165 and TakeFromContainerCommand.cs:195 both credit five drams a
-    /// coin and never pack it, because coins carry NoTrade so that selling them cannot
-    /// mint drams (EC2). The third path — HarvestablePart's packing loop — packed the coin
-    /// like any other yield, so a compost cache handed the gatherer dead weight no counter
-    /// would take.
+    /// A gold coin is currency on every path that can acquire one. PickupCommand and
+    /// TakeFromContainerCommand credit five drams a coin and never pack it, because coins
+    /// carry NoTrade so that selling them cannot mint drams (EC2). HarvestablePart used to
+    /// pack a harvested coin like any other yield, so a compost cache handed the gatherer
+    /// dead weight no counter would take. It now credits the purse through the harvest's
+    /// own transaction (2026-12-12): no coin entity is placed anywhere, so the compost row
+    /// under the cache is revealed as before.
     ///
-    /// A controlled setup, clearly identified: the zone, the cache, the walk, the verbs
-    /// and the trade are the real ones, but the test sets the cache's authored yield
-    /// chance to 100 so the roll cannot decide the outcome. CompostCache rolls below 100
-    /// in the world — that is why one cache in three gives nothing — and a credit test
-    /// must not be a lottery. One test, in its own class, because gathering claims are
-    /// static across a run.
+    /// A controlled setup, clearly identified: the zone, the cache, the walk and the verbs
+    /// are the real ones, but each test sets the cache's authored yield chance so the roll
+    /// cannot decide the outcome. CompostCache rolls below 100 in the world.
     /// </summary>
     public sealed class HarvestedCoinCreditTests
     {
@@ -93,78 +92,174 @@ namespace CavesOfOoo.Tests
 
         private static int Units(Entity item) => item?.GetPart<StackerPart>()?.StackCount ?? (item == null ? 0 : 1);
 
-        /// <summary>
-        /// Harvesting a compost cache must leave the player five drams a coin better off,
-        /// exactly as finding the same coin on the ground does — not holding a NoTrade
-        /// stack no counter will take. The coin is left where the source stood, so the
-        /// ordinary pickup that already knows how to pay for a coin does the paying.
-        /// </summary>
-        [Test, Ignore("Red on purpose and left red: a harvested coin is packed unspendable today."
-            + " The fix I tried — leaving a coin yield on the ground in HarvestablePart's packing"
-            + " loop so the audited pickup pays for it — makes this test pass (2 coins, purse 50 ->"
-            + " 60) but it breaks an existing expectation:"
-            + " ActualCacheRollConsumesOnlyCacheAndRevealsExistingNativeRow(True) then finds a gold"
-            + " coin where it expects the compost row underneath. Resolving that collision is the"
-            + " next owner's call, and the session log of 2026-12-11 has the whole attempt.")]
-        public void Receipts_AHarvestedCoinIsWorthWhatAFoundCoinIsWorth()
+        private sealed class Site { public OverworldZoneManager Manager; public Zone Zone; public Entity Player, Cache; public HarvestablePart Part; public int X, Y; }
+
+        /// <summary>The real allotment, a real cache, the walk to it. Controlled: the yield chance.</summary>
+        private Site AtTheCache(int chance = 100)
         {
             var manager = new OverworldZoneManager(factory, Seed);
             var zone = manager.GetZone(RepairCultivationSite.ZoneID);
             manager.SetActiveZone(zone); SettlementRuntime.ActiveZone = zone;
             var player = factory.CreateEntity("Player");
-            player.GetPart<InventoryPart>().MaxWeight = 400;
             Assert.IsTrue(Arrive(zone, player, fromEast: true));
-            int opening = TradeSystem.GetDrams(player);
-
-            var cache = zone.GetAllEntities().FirstOrDefault(e =>
-                e?.GetPart<HarvestablePart>() is { YieldBlueprint: "GoldCoin" });
+            var cache = zone.GetAllEntities().FirstOrDefault(e => e?.GetPart<HarvestablePart>() is { YieldBlueprint: "GoldCoin" });
             Assert.IsNotNull(cache, "the allotment must hold a compost cache");
             var part = cache.GetPart<HarvestablePart>();
-            TestContext.WriteLine($"{cache.GetDisplayName()}: yields {part.YieldMin}-{part.YieldMax}"
-                + $" x {part.YieldBlueprint} at {part.YieldChance}% — the controlled step is the next line");
-            part.YieldChance = 100;   // controlled: the roll must not decide a credit test
+            TestContext.WriteLine($"{cache.GetDisplayName()}: yields {part.YieldMin}-{part.YieldMax} x {part.YieldBlueprint}"
+                + $" at {part.YieldChance}% in the world; this test sets {chance}%");
+            part.YieldChance = chance;   // controlled: the roll must not decide a credit test
             Assert.GreaterOrEqual(Walk(zone, player, cache), 0, "walking to the cache");
-            var row = WorldInteractionSystem.GatherActions(cache, player)
-                .FirstOrDefault(r => !r.IsDisabled && r.Name == "Harvest");
+            var (x, y) = zone.GetEntityPosition(cache);
+            return new Site { Manager = manager, Zone = zone, Player = player, Cache = cache, Part = part, X = x, Y = y };
+        }
+
+        private static InventoryAction HarvestRow(Site site) => WorldInteractionSystem.GatherActions(site.Cache, site.Player)
+            .FirstOrDefault(r => !r.IsDisabled && r.Name == "Harvest");
+
+        /// <summary>The event the Harvest row sends, with a caller's transaction when one is given.</summary>
+        private static bool Fire(Site site, InventoryTransaction outer)
+        {
+            var e = GameEvent.New("InventoryAction");
+            e.SetParameter("Command", (object)"Harvest");
+            e.SetParameter("Actor", (object)site.Player);
+            e.SetParameter("Zone", (object)site.Zone);
+            if (outer != null) e.SetParameter("InventoryTransaction", (object)outer);
+            site.Cache.FireEvent(e);
+            bool handled = e.Handled;
+            e.Release();
+            return handled;
+        }
+
+        private static int Coins(Site site) => site.Player.GetPart<InventoryPart>().Objects.Where(i => i?.BlueprintName == "GoldCoin").Sum(Units)
+            + site.Zone.GetAllEntities().Where(e => e?.BlueprintName == "GoldCoin" && e.GetPart<PhysicsPart>()?.InInventory == null).Sum(Units);
+
+        private static int Credited() => MessageLog.GetRecent(4).Select(line =>
+            System.Text.RegularExpressions.Regex.Match(line, @": (\d+) gold \((\d+) drams\)")).Where(m => m.Success)
+            .Select(m => int.Parse(m.Groups[1].Value)).LastOrDefault();
+
+        /// <summary>
+        /// Harvesting a compost cache leaves the player five drams a coin better off,
+        /// exactly as finding the same coin on the ground does, once, with no NoTrade
+        /// stack in the pack and nothing left lying on the compost row underneath.
+        /// </summary>
+        [Test]
+        public void Receipts_AHarvestedCoinIsWorthWhatAFoundCoinIsWorth()
+        {
+            var site = AtTheCache();
+            int opening = TradeSystem.GetDrams(site.Player);
+            bool rowBeneath = site.Zone.GetCell(site.X, site.Y).Objects.Any(o => o.BlueprintName == "CompostRow");
+            var row = HarvestRow(site);
             Assert.IsNotNull(row, "bare hands must be able to harvest a compost cache");
-            Assert.IsTrue(InventorySystem.PerformAction(player, cache, row.Command, zone),
+            Assert.IsTrue(InventorySystem.PerformAction(site.Player, site.Cache, row.Command, site.Zone),
                 "harvesting: " + string.Join(" | ", MessageLog.GetRecent(2)));
+            int coins = Credited(), earned = TradeSystem.GetDrams(site.Player) - opening;
             TestContext.WriteLine("harvest said: " + string.Join(" | ", MessageLog.GetRecent(2)));
+            TestContext.WriteLine($"purse {opening} -> {TradeSystem.GetDrams(site.Player)} for {coins} coins; coin entities left anywhere: {Coins(site)}");
+            Assert.That(coins, Is.InRange(site.Part.YieldMin, site.Part.YieldMax), "the message names the coins rolled");
+            Assert.AreEqual(coins * HarvestablePart.DramsPerCoin, earned, "five drams a coin, the same as a coin found on the ground");
+            Assert.AreEqual(5, HarvestablePart.DramsPerCoin, "the rate ordinary pickup uses");
+            Assert.AreEqual(0, Coins(site), "a coin is currency: none packed, none dropped");
+            Assert.IsNull(site.Zone.GetEntityCell(site.Cache), "the cache is spent");
+            Assert.AreEqual(rowBeneath, site.Zone.GetCell(site.X, site.Y).Objects.Any(o => o.BlueprintName == "CompostRow"),
+                "whatever lay under the cache is still there, and nothing was put on top of it");
+            Assert.IsFalse(site.Zone.GetCell(site.X, site.Y).Objects.Any(o => o.BlueprintName == "GoldCoin"));
+        }
 
-            int packed = player.GetPart<InventoryPart>().Objects
-                .Where(i => i?.BlueprintName == "GoldCoin").Sum(Units);
-            var ground = zone.GetAllEntities().Where(e => e?.BlueprintName == "GoldCoin"
-                && e.GetPart<PhysicsPart>()?.InInventory == null).ToArray();
-            int loose = ground.Sum(Units);
-            TestContext.WriteLine($"after the harvest: {packed} coins packed, {loose} on the ground,"
-                + $" purse {TradeSystem.GetDrams(player)}");
-            Assert.Greater(packed + loose, 0, "the yield has to be somewhere");
-            Assert.AreEqual(0, packed, "a coin is currency, not cargo: packed, it is unspendable");
+        /// <summary>Counter-check: the same harvest with a failed roll spends the cache and credits nothing.</summary>
+        [Test]
+        public void AFailedRollCreditsNothing()
+        {
+            var site = AtTheCache(chance: 0);
+            int opening = TradeSystem.GetDrams(site.Player);
+            Assert.IsTrue(InventorySystem.PerformAction(site.Player, site.Cache, HarvestRow(site).Command, site.Zone));
+            TestContext.WriteLine("harvest said: " + string.Join(" | ", MessageLog.GetRecent(1)));
+            Assert.AreEqual(opening, TradeSystem.GetDrams(site.Player));
+            Assert.AreEqual(0, Coins(site));
+            Assert.IsTrue(site.Part.Harvested);
+        }
 
-            foreach (var coin in ground)
-            {
-                var mine = zone.GetEntityCell(player); var theirs = zone.GetEntityCell(coin);
-                TestContext.WriteLine($"  coin at {theirs?.X},{theirs?.Y}; player at {mine?.X},{mine?.Y}");
-                if (theirs != null && (mine == null || mine.X != theirs.X || mine.Y != theirs.Y))
-                {
-                    // Picking money off the ground is done by standing on it, as it is for
-                    // any other loose item: one ordinary step.
-                    Assert.IsTrue(MovementSystem.TryMove(player, zone, theirs.X - mine.X, theirs.Y - mine.Y),
-                        "stepping onto the coin");
-                    TurnManager.Active.AdvanceClock(1);
-                }
-                // InventorySystem.Pickup is the command the key press reaches for a loose
-                // item; PerformAction wants a row from the item's own action list, which a
-                // coin does not publish.
-                Assert.IsTrue(InventorySystem.Pickup(player, coin, zone),
-                    "picking the coin up: " + string.Join(" | ", MessageLog.GetRecent(2)));
-            }
-            int earned = TradeSystem.GetDrams(player) - opening;
-            TestContext.WriteLine($"picked up: purse {opening} -> {TradeSystem.GetDrams(player)}"
-                + $" ({earned} drams for {loose} coins)");
-            Assert.AreEqual(loose * 5, earned, "five drams a coin, the same as any coin found on the ground");
-            Assert.IsEmpty(player.GetPart<InventoryPart>().Objects.Where(i => i?.BlueprintName == "GoldCoin"),
-                "and nothing NoTrade left in the pack");
+        /// <summary>The same input twice pays once: the second press has no cache to harvest.</summary>
+        [Test]
+        public void ARepeatedHarvestPaysOnce()
+        {
+            var site = AtTheCache();
+            string command = HarvestRow(site).Command;
+            Assert.IsTrue(InventorySystem.PerformAction(site.Player, site.Cache, command, site.Zone));
+            int after = TradeSystem.GetDrams(site.Player);
+            Assert.IsFalse(InventorySystem.PerformAction(site.Player, site.Cache, command, site.Zone), "the spent cache refuses");
+            Assert.IsFalse(Fire(site, null), "and so does the part itself");
+            Assert.AreEqual(after, TradeSystem.GetDrams(site.Player), "no second credit");
+            Assert.AreEqual(0, Coins(site));
+        }
+
+        /// <summary>A pack at its limit cannot lose the value: currency needs no room, so nothing is dropped or refused.</summary>
+        [Test]
+        public void AFullPackStillReceivesTheValue()
+        {
+            var site = AtTheCache();
+            var pack = site.Player.GetPart<InventoryPart>();
+            pack.MaxWeight = 0;
+            int opening = TradeSystem.GetDrams(site.Player), carried = pack.Objects.Count;
+            Assert.IsTrue(InventorySystem.PerformAction(site.Player, site.Cache, HarvestRow(site).Command, site.Zone),
+                "harvesting: " + string.Join(" | ", MessageLog.GetRecent(2)));
+            Assert.AreEqual(Credited() * 5, TradeSystem.GetDrams(site.Player) - opening);
+            Assert.Greater(TradeSystem.GetDrams(site.Player), opening);
+            Assert.AreEqual(carried, pack.Objects.Count, "nothing was packed");
+            Assert.AreEqual(0, Coins(site), "nothing was dropped");
+        }
+
+        /// <summary>A purse that cannot hold the coins refuses the harvest whole: the cache stays, the purse stays.</summary>
+        [Test]
+        public void APurseThatCannotHoldItRefusesAndTheCacheStays()
+        {
+            var site = AtTheCache();
+            TradeSystem.SetDrams(site.Player, int.MaxValue - 2);
+            var row = HarvestRow(site);
+            Assert.IsFalse(InventorySystem.PerformAction(site.Player, site.Cache, row.Command, site.Zone));
+            Assert.AreEqual(int.MaxValue - 2, TradeSystem.GetDrams(site.Player));
+            Assert.IsFalse(site.Part.Harvested, "a refused harvest leaves the cache to be harvested");
+            Assert.AreSame(site.Zone.GetCell(site.X, site.Y), site.Zone.GetEntityCell(site.Cache));
+            Assert.AreEqual(0, Coins(site));
+            TradeSystem.SetDrams(site.Player, 0);
+            Assert.IsTrue(InventorySystem.PerformAction(site.Player, site.Cache, HarvestRow(site).Command, site.Zone), "and it still works afterwards");
+            Assert.AreEqual(Credited() * 5, TradeSystem.GetDrams(site.Player));
+        }
+
+        /// <summary>An outer transaction that rolls back takes the credit and the harvest back with it.</summary>
+        [Test]
+        public void ARolledBackHarvestCreditsNothingAndRestoresTheCache()
+        {
+            var site = AtTheCache();
+            int opening = TradeSystem.GetDrams(site.Player);
+            var outer = new InventoryTransaction();
+            Assert.IsTrue(Fire(site, outer));
+            Assert.AreEqual(opening, TradeSystem.GetDrams(site.Player), "the credit is not spendable before commit");
+            outer.Rollback();
+            Assert.AreEqual(opening, TradeSystem.GetDrams(site.Player));
+            Assert.IsFalse(site.Part.Harvested);
+            Assert.AreSame(site.Zone.GetCell(site.X, site.Y), site.Zone.GetEntityCell(site.Cache));
+            Assert.AreEqual(0, Coins(site));
+        }
+
+        /// <summary>Save and Continue after the harvest: the purse is what it was, and the cache does not come back.</summary>
+        [Test]
+        public void AReloadNeitherRepeatsTheCreditNorRestoresTheCache()
+        {
+            var site = AtTheCache();
+            string cacheId = site.Cache.ID;
+            Assert.IsTrue(InventorySystem.PerformAction(site.Player, site.Cache, HarvestRow(site).Command, site.Zone));
+            int after = TradeSystem.GetDrams(site.Player);
+            var state = GameSessionState.Capture("coin", "test", site.Manager, TurnManager.Active, site.Player);
+            using var stream = new MemoryStream();
+            state.Save(new SaveWriter(stream));
+            stream.Position = 0;
+            var loaded = GameSessionState.Load(new SaveReader(stream, factory));
+            var zone = loaded.ZoneManager.GetZone(loaded.ActiveZoneID);
+            Assert.AreEqual(after, TradeSystem.GetDrams(loaded.Player), "the purse survives as saved");
+            Assert.IsFalse(zone.GetAllEntities().Any(e => e.ID == cacheId), "the spent cache is not restored");
+            Assert.IsFalse(zone.GetAllEntities().Any(e => e.BlueprintName == "GoldCoin" && zone.GetEntityCell(e) != null
+                && zone.GetEntityCell(e).X == site.X && zone.GetEntityCell(e).Y == site.Y), "and no coin appears where it stood");
+            Assert.IsFalse(loaded.Player.GetPart<InventoryPart>().Objects.Any(i => i.BlueprintName == "GoldCoin"));
         }
     }
 }

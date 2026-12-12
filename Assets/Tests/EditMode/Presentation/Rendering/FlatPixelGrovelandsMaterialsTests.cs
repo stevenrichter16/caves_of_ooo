@@ -376,11 +376,15 @@ namespace CavesOfOoo.Tests
             Add("Grass");var row=Add("CompostRow");var cache=Add("CompostCache");Assert.AreEqual(row.GetPart<RenderPart>().RenderLayer,cache.GetPart<RenderPart>().RenderLayer);
             Native(cache);Assert.False(Subject(row));var actor=Add("Player",X-1,Y);
             int before=DensityLootTestScope.Gear(actor).Where(e=>e.BlueprintName=="GoldCoin").Sum(e=>e.GetPart<StackerPart>()?.StackCount??1);
+            int purse=TradeSystem.GetDrams(actor);
             Assert.True(Act(cache,actor,"Harvest",new FixedRoll(succeeds?0:99)));Assert.True(cache.GetPart<HarvestablePart>().Harvested);Assert.IsNull(zone.GetEntityCell(cache));
             Assert.AreSame(zone.GetCell(X,Y),zone.GetEntityCell(row));Native(row);Assert.False(Subject(cache));
             int after=DensityLootTestScope.Gear(actor).Where(e=>e.BlueprintName=="GoldCoin").Sum(e=>e.GetPart<StackerPart>()?.StackCount??1)
-                +zone.GetCell(X,Y).Objects.Where(e=>e.BlueprintName=="GoldCoin").Sum(e=>e.GetPart<StackerPart>()?.StackCount??1);
+                +zone.GetCell(X,Y).Objects.Where(e=>e.BlueprintName=="GoldCoin").Sum(e=>e.GetPart<StackerPart>()?.StackCount??1)
+                // A harvested coin is credited as currency (2026-12-12), as a found coin is: count the purse.
+                +(TradeSystem.GetDrams(actor)-purse)/HarvestablePart.DramsPerCoin;
             Assert.AreEqual(before+(succeeds?1:0),after,"A valid failed yield spends cache without inventing coins.");
+            Assert.False(DensityLootTestScope.Gear(actor).Any(e=>e.BlueprintName=="GoldCoin"),"A harvested coin is never packed as unspendable cargo.");
         }
         [Test] public void ReversedEqualLayerRowCacheOrderKeepsActualSelectedOwner()
         {

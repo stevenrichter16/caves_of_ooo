@@ -29,6 +29,9 @@ namespace CavesOfOoo.Core
         public const int MaximumYieldCount = 64;
 
         // The authored yield is saved with the source, including in older games.
+        /// <summary>The one blueprint that is money, and what one of it is worth in every acquisition path.</summary>
+        public const string CoinBlueprint = "GoldCoin";
+        public const int DramsPerCoin = 5;
         private bool NeedsHatchet => YieldBlueprint == "SalvagedTimber";
         internal bool IsTimberChop => GetType() == typeof(HarvestablePart) && !Harvested && NeedsHatchet;
         private const string HatchetRequired = "Salvaging timber requires a sound hatchet in your pack or hand.";
@@ -265,6 +268,17 @@ namespace CavesOfOoo.Core
                 bool rollPassed = chance >= 100 || rng.Next(100) < chance;
                 int count = rollPassed ? (max > min ? rng.Next(min, max + 1) : min) : 0;
                 string sourceName = source.GetDisplayName();
+                // A coin is currency on every path that acquires one: ground pickup and
+                // container take both credit the purse and never pack it, because a coin
+                // is NoTrade and a packed one is dead weight. A harvested coin is credited
+                // the same way, through this transaction, so it lands once or not at all.
+                bool currency = product == CoinBlueprint && fixedProduct == null && !seasonalYield.HasValue;
+                long credit = currency ? (long)count * DramsPerCoin : 0;
+                if (currency && (long)TradeSystem.GetDrams(actor) + credit > int.MaxValue)
+                {
+                    MessageLog.Add("You cannot carry that much currency.");
+                    return Fail("currency-overflow");
+                }
                 var products = new Entity[count];
                 Func<bool> moistYield = null;
                 for (int i = 0; i < count; i++)
@@ -327,6 +341,7 @@ namespace CavesOfOoo.Core
                     }
                     foreach (var item in products)
                     {
+                        if (currency) continue;
                         bool accepted = false;
                         Entity recipient = null;
                         if (inventory != null)
@@ -348,6 +363,7 @@ namespace CavesOfOoo.Core
                 }
                 bool applied = receipt == null ? Transfer() : receipt.Apply(Transfer);
                 if (!applied || (receipt != null && !receipt.ClaimChanges(transaction, actor, "Harvest"))) return Fail("transfer-refused");
+                if (credit > 0) transaction.DeferCurrencyCredit(actor, (int)credit);
                 if (container != null)
                     transaction.BeforeCommit(() => container.ParentEntity == source && container.Contents.Count == 0
                         && source.SpatialZone == null && contents.All(item => zone.GetEntityCell(item) == sourceCell
@@ -372,8 +388,9 @@ namespace CavesOfOoo.Core
                     if (dropCell != null) ZoneRenderHooks.MarkCellDirty(dropCell.X, dropCell.Y, "Harvested");
                     GroveLaw.OnDig(actor, zone, source);
                     if (Diag.IsChannelEnabled("loot")) Diag.Record("loot", "Harvested", actor, source,
-                        new { source = source.BlueprintName, yield = product, count = packed, dropped, rollPassed });
-                    MessageLog.Add(dropped > 0
+                        new { source = source.BlueprintName, yield = product, count = currency ? count : packed, dropped, rollPassed, credited = credit });
+                    MessageLog.Add(credit > 0 ? $"You harvest {sourceName}: {count} gold ({credit} drams)."
+                        : dropped > 0
                         ? $"You harvest {sourceName}: {packed} x {yieldName} packed, {dropped} left on the ground."
                         : packed > 0 ? $"You harvest {sourceName}: {packed} x {yieldName}."
                         : $"You harvest {sourceName}, but find nothing worth keeping.");
