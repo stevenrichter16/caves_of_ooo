@@ -156,3 +156,45 @@ Last night's rows had `Place`, `SiteId`, `StockTable`, `Wants`, `WantsName`, `Re
 | `Asks` | what the keeper says when you talk to them while they are short; `{0}` is how many units are left | the keeper says nothing |
 
 A malformed row installs nothing, so a content mistake cannot invent a premium. `Asks` is substituted by replacement, not `string.Format`, because the conversation's text property renders every frame and a stray brace would throw in it.
+
+## A second destination: Tine's weir (the "if early" work)
+
+The night's question has three legs. Discovery and returning later were the weak ones at
+the start and both got real work. The third -- *choose between worthwhile uses for what
+they gather* -- was still thin: timber had the camp box, a chest, a haft, and one buyer.
+
+Five settlements ship a broken installation (`PlaceSites.json`): Tine's weir, Gantry's
+guest-cloth, Wellmeet's pan scales, the Ledger's survey line, Cinderhold's mine pump. I
+surveyed all five for a second relationship (`Receipts_WhichBrokenPlacesCouldCarryADemand`
+prints each one's stage and its counters). Two were rejected:
+
+- **Cinderhold's pump** patches with **fire clay**, and **Wellmeet's scales** with **silver
+  sand**. Both materials are worth 1 dram, and the premium rule pays full local worth
+  against a counter floor of 1 per unit -- so a demand on either would pay *exactly* the
+  ordinary rate. A premium nobody can see is not a relationship.
+- **Gantry's guest-cloth** has no patch at all, only a lasting repair. A delivery there
+  would silently finish the whole job, which is the thing the brief says not to do.
+
+**Tine's weir** was the one. It patches with salvaged timber -- the same material the
+Ledger wants, fifteen world steps away -- and its lasting mend still takes oak hafts and
+the player's own hands, so no sale can finish it.
+
+Four lengths pay **12** at either end of the map. What differs is what happens next:
+
+| | the Drowned Ledger | Tine |
+|---|---|---|
+| wants | 6 lengths for the survey line | 4 lengths for the weir |
+| four lengths pay | 12 (counter rate 4) | 12 (counter rate 4) |
+| after the sale | the line is staked for two days | the weir is staked for two days |
+| and also | nothing else changes | **four perch at the inn fall from 20 to 7** |
+
+That last row is the choice. Tine's inn has paid the full worth of perch since 2026-12-11
+*because the weir is gapped*. Stake the weir and it is catching again, so the inn is no
+longer short of fish -- you have ended your own fishing premium in that town for two days,
+in exchange for 12 drams and a weir that works. When the stakes give, both come back.
+
+Making that true needed one rule change: `PlaceDemands.Unmet` counted only a *lasting*
+mend as supplied, so a patched weir would have left the inn's premium standing and the
+delivery would have changed nothing in the town. A patch counts now. The adversarial test
+that pinned the old rule carries the reversal and its reason in a comment, not a silent
+edit.
