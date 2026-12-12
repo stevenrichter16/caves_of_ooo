@@ -104,8 +104,10 @@ Every run is a batchmode EditMode run on the independent clone, never in your Ed
 | h27 | economy, trade, fish, trap, kitchen | **2310 scheduled, 2305 passed, 0 failed** |
 | h37 | the Tine work, wide | 2131 scheduled, 2125 passed, 1 failed |
 | h46 | wide regression | 2169 scheduled, 2163 passed, 1 failed |
-| h52 | final wide regression, with the fishing and Urqu files | **2533 scheduled, 2527 passed, 1 failed** |
+| h52 | wide regression, with the fishing and Urqu files | 2533 scheduled, 2527 passed, 1 failed |
+| **h56** | **the final run, on the delivered commit** | **2538 scheduled, 2532 passed, 1 failed** |
 | base2 | the same wide filter, every file restored to `5935560d3` | **the same 1 failure** |
+| h54 / base3 | FlatPixel + fishing + expedition, mine and the baseline | 6797 and 6794 scheduled, **the same 7 failures** |
 
 The one failure is `FinalPipelineLeavesReciprocalTravelAndReachableEldersAndMerchants(729490642)`,
 which is **order-dependent and pre-existing** — it passes alone (h31, 4 of 4) and it fails
@@ -251,5 +253,12 @@ healing tonics in the pack the whole time and I never drank one.
 
 ## 6. Time
 
-Started 03:17:32Z, worked continuously through this report. No idle waiting; the gaps are
-clone test runs (three to seven minutes each, 46 of them) and ten isolated builds.
+Started 03:17:32Z, worked continuously through this report. No idle waiting: the gaps are
+clone test runs — 58 of them, three to fifteen minutes each — and twelve isolated builds.
+201 screenshots were taken; 137 of them are in the repository.
+
+The harness that produced all of it is now committed too, at
+[`Tools/PlayHarness/`](../Tools/PlayHarness/README.md): the HID shim that lets a second
+Unity process start at all while your Editor holds its synthetic gamepad, the clone build
+script, the key driver, and the traps worth knowing before the next session spends a
+character finding them.
