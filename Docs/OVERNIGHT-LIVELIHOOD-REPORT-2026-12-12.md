@@ -16,7 +16,9 @@ All of it in an isolated build (`/Users/steven/coo-builds/livelihood-2026-12-12/
 on its own save, `Caves of Ooo Livelihood Night`, driven by keys queued into the build's own
 input system. **This is not OS-level real input** — that acceptance item is still open, see
 §5 — but every screen below is a screen the game drew, and every number is one it printed.
-About 70 screenshots are in `Docs/Verification/LivelihoodNight-2026-12-12/`.
+**137 screenshots** are in `Docs/Verification/LivelihoodNight-2026-12-12/`: 34 of the first
+fishing trip, 17 of the four-fish handoff, 45 of the timber trip, 17 of the verification
+pass over the fixes, 20 of the Tine route, and 4 of the sari.
 
 ### A fishing trip, start to finish (guided: I knew where to sell)
 Gathered three knotflax cords on the Morrowfast allotment with bare hands, wove a fish trap
@@ -93,7 +95,8 @@ Every run is a batchmode EditMode run on the independent clone, never in your Ed
 |---|---|---|
 | h27 | economy, trade, fish, trap, kitchen | **2310 scheduled, 2305 passed, 0 failed** |
 | h37 | the Tine work, wide | 2131 scheduled, 2125 passed, 1 failed |
-| h46 | final wide regression | **2169 scheduled, 2163 passed, 1 failed** |
+| h46 | wide regression | 2169 scheduled, 2163 passed, 1 failed |
+| h52 | final wide regression, with the fishing and Urqu files | **2533 scheduled, 2527 passed, 1 failed** |
 | base2 | the same wide filter, every file restored to `5935560d3` | **the same 1 failure** |
 
 The one failure is `FinalPipelineLeavesReciprocalTravelAndReachableEldersAndMerchants(729490642)`,
@@ -215,9 +218,10 @@ healing tonics in the pack the whole time and I never drank one.
   against the delivery; it is your call whether that is the intended shape.
 - **One pre-existing order-dependent test failure** (`FinalPipeline…(729490642)`), reproduced
   on last night's code.
-- **A test-order pollution** in the expedition receipts: `FlatPixelRainSeam` fixtures leave the
-  allotment with no gatherable knotflax, so `Receipts_TheGathererExpedition` fails after them
-  and passes alone. Recorded, not fixed.
+- The expedition receipts' **test-order pollution is fixed**: the rain-seam presentation
+  tests advance the world clock about sixteen days to photograph dormant knotflax, and a
+  dormant allotment has no cord in it, so the expedition failed after them and passed alone.
+  The expedition now pins its own hour of its own day.
 - **Unkillable processes:** six Unity processes are stuck in uninterruptible state from before
   the HID mask (pids 30889, 31259, 31894, 32798, 33529, 37137). Only a reboot, or your Editor
   releasing that gamepad, clears them.

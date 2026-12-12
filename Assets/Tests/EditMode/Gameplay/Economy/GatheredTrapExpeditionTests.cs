@@ -41,7 +41,14 @@ namespace CavesOfOoo.Tests
             previousCrop = CropSystem.Factory;
             previousRng = TraderPart.Rng;
             previousClock = TurnManager.Active;
-            _ = new TurnManager();
+            // Start every expedition at the same hour of the same day. Without this the
+            // whole fixture inherits whatever clock the test before it left behind: the
+            // rain-seam presentation tests advance it about sixteen days to photograph
+            // dormant knotflax, and a dormant allotment has no cord in it, so the
+            // expedition receipts failed in a wide run and passed alone. Found 2026-12-12.
+            var turns = new TurnManager();
+            typeof(TurnManager).GetProperty("TickCount").SetValue(turns, 600);
+            typeof(TurnManager).GetProperty("Active").SetValue(null, turns);
             factory = new EntityFactory();
             factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
             LootTableRegistry.InitializeFromJsonSources(Directory
