@@ -294,6 +294,11 @@ namespace CavesOfOoo.Core
                 return RefuseSale(seller, trader, item, NoDrams, out failureReason);
             // Name/quantity must be captured before destination merging absorbs the input.
             string itemName = item.GetDisplayName();
+            // A sale reads as a sale: "8 salvaged timber", as a part-stack sale says it,
+            // not the stack's own label "salvaged timber (x8)". Seen in play 2026-12-12.
+            int soldUnits = item.GetPart<StackerPart>()?.StackCount ?? 1;
+            string soldName = soldUnits > 1
+                ? soldUnits + " " + InventoryPart.GetUnitDisplayName(item) : itemName;
             string blueprint = item.BlueprintName;
             int premiumUnits = PlaceDemandPart.PremiumUnits(trader, item, item.GetPart<StackerPart>()?.StackCount ?? 1);
             var command = new SellTransferCommand(trader, item);
@@ -309,7 +314,7 @@ namespace CavesOfOoo.Core
             // Counted from what was read before the transfer: merging into the counter's own
             // stack changes the item's count, and a count read afterwards would be the shelf's.
             bool shortage = PlaceDemandPart.Credit(trader, blueprint, premiumUnits);
-            MessageLog.Add($"You sell {itemName} for {price} drams.");
+            MessageLog.Add($"You sell {soldName} for {price} dram{(price == 1 ? "" : "s")}.");
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record(category: "trade", kind: "Sold", actor: seller, target: trader,
                     payload: new { itemName, itemId = item.ID, price, dramsAfter = GetDrams(seller), perf, shortage, premiumUnits });

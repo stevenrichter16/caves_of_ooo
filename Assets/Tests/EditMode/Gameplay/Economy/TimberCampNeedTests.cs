@@ -164,6 +164,29 @@ namespace CavesOfOoo.Tests
             return camp.Player.GetPart<InventoryPart>().Objects.First(item => item.BlueprintName == "SalvagedTimber");
         }
 
+        /// <summary>
+        /// Both ways of selling say the same thing. In play the whole stack said
+        /// "You sell salvaged timber (x8) for 20 drams" while the quantity picker said
+        /// "You sell 2 salvaged timber for 6 drams".
+        /// </summary>
+        [Test]
+        public void BothWaysOfSellingReadTheSame()
+        {
+            var camp = Arrive();
+            MessageLog.Clear();
+            Sell(camp, Timber(camp, 8));
+            string whole = MessageLog.GetRecent(3).FirstOrDefault(line => line.StartsWith("You sell"));
+            TestContext.WriteLine("whole stack: " + whole);
+            Assert.That(whole, Does.Contain("You sell 8 salvaged timber for ").And.Not.Contain("(x8)"));
+
+            var one = Timber(camp, 1);
+            MessageLog.Clear();
+            Sell(camp, one);
+            string single = MessageLog.GetRecent(3).FirstOrDefault(line => line.StartsWith("You sell"));
+            TestContext.WriteLine("one length: " + single);
+            Assert.That(single, Does.Contain("You sell salvaged timber for ").And.Not.Contain("1 salvaged"));
+        }
+
         private int Sell(Camp camp, Entity timber)
         {
             int before = TradeSystem.GetDrams(camp.Player);
