@@ -59,6 +59,109 @@ namespace CavesOfOoo.Tests
             return entity;
         }
 
+        private static int ChoiceTo(string target)
+        {
+            var choices = ConversationManager.VisibleChoices;
+            for (int i = 0; i < choices.Count; i++)
+                if (choices[i].Target == target) return i;
+            return -1;
+        }
+
+        [Test]
+        public void ReserveCoilReferralBelongsToTheTravelerWhoHeardNemmAndSurvivesReload()
+        {
+            var player = CreatePlayer();
+            var orrit = CreateNPC("Morrowfast_Orrit");
+            var nemm = CreateNPC("Morrowfast_Nemm");
+            KnowledgePart.Teach(orrit, "morrowfast.nemm.reserve-coil", 3);
+
+            Assert.True(ConversationManager.StartConversation(orrit, player));
+            Assert.That(ChoiceTo("Cord"), Is.EqualTo(-1));
+            ConversationManager.EndConversation();
+            Assert.True(ConversationManager.StartConversation(nemm, player));
+            ConversationManager.RefreshVisibleChoices();
+            Assert.IsNull(player.GetPart<KnowledgePart>(), "Seeing the bell question does not teach the answer.");
+            Assert.True(ConversationManager.SelectChoice(ChoiceTo("Bell")));
+            ConversationManager.EndConversation();
+
+            var loaded = PartRoundTripHelper.RoundTripEntity(player);
+            Assert.True(ConversationManager.StartConversation(orrit, loaded));
+            Assert.That(ChoiceTo("Cord"), Is.GreaterThanOrEqualTo(0));
+            Assert.True(ConversationManager.SelectChoice(ChoiceTo("Cord")));
+            StringAssert.Contains("southwest shop", ConversationManager.CurrentText);
+            ConversationManager.EndConversation();
+            Assert.True(ConversationManager.StartConversation(orrit, CreatePlayer()));
+            Assert.That(ChoiceTo("Cord"), Is.EqualTo(-1));
+            ConversationManager.EndConversation();
+        }
+
+        [Test]
+        public void HouseVexOnlyLetsTheListenerTellNylaWhatTheronDisclosed()
+        {
+            HouseDramaRuntime.Reset();
+            try
+            {
+                HouseDramaRuntime.RegisterDrama(new HouseDramaData { ID = "Vex" });
+                HouseDramaRuntime.ActivateDrama("Vex");
+                var player = CreatePlayer();
+                var nyla = CreateNPC("Drama_Vex_RisingInheritor");
+                var theron = CreateNPC("Drama_Vex_DiminishedHead");
+                Assert.True(ConversationManager.StartConversation(nyla, player));
+                Assert.AreEqual(-1, ChoiceTo("LyraTruth"));
+                ConversationManager.EndConversation();
+                Assert.True(ConversationManager.StartConversation(theron, player));
+                Assert.True(ConversationManager.SelectChoice(ChoiceTo("LyraGrief")));
+                Assert.True(ConversationManager.SelectChoice(ChoiceTo("LyraSecret")));
+                ConversationManager.EndConversation();
+                Assert.True(ConversationManager.StartConversation(nyla, player));
+                Assert.True(ConversationManager.SelectChoice(ChoiceTo("LyraTruth")));
+                StringAssert.Contains("mislabeled bottle", ConversationManager.CurrentText);
+                Assert.AreEqual(-1, ChoiceTo("Confrontation"));
+            }
+            finally
+            {
+                ConversationManager.EndConversation();
+                HouseDramaRuntime.Reset();
+            }
+        }
+
+        [Test]
+        public void ThreskerWitnessKnowledgeCannotStandInForHearingAboutSennaOrTheSaltSales()
+        {
+            HouseDramaRuntime.Reset();
+            try
+            {
+                HouseDramaRuntime.RegisterDrama(new HouseDramaData { ID = "Thresker" });
+                HouseDramaRuntime.ActivateDrama("Thresker");
+                HouseDramaRuntime.RevealWitnessFact("Thresker", "corvin", "salt_stores_intact");
+                var player = CreatePlayer();
+                var maren = CreateNPC("Drama_Thresker_NamedAntagonist");
+                Assert.True(ConversationManager.StartConversation(maren, player));
+                Assert.AreEqual(-1, ChoiceTo("MarenSenna"));
+                Assert.AreEqual(-1, ChoiceTo("MarenConfronted"));
+                ConversationManager.EndConversation();
+                Assert.True(ConversationManager.StartConversation(CreateNPC("Drama_Thresker_RisingInheritor"), player));
+                Assert.True(ConversationManager.SelectChoice(ChoiceTo("CraftExplain")));
+                Assert.True(ConversationManager.SelectChoice(ChoiceTo("AldricClue")));
+                ConversationManager.EndConversation();
+                Assert.True(ConversationManager.StartConversation(maren, player));
+                Assert.GreaterOrEqual(ChoiceTo("MarenSenna"), 0);
+                Assert.AreEqual(-1, ChoiceTo("MarenConfronted"), "A name does not establish an accusation.");
+                ConversationManager.EndConversation();
+                Assert.True(ConversationManager.StartConversation(CreateNPC("Drama_Thresker_SilencedHelper"), player));
+                foreach (string target in new[] { "HoltDeflects", "HoltEdge", "HoltOpening", "HoltBreaks" })
+                    Assert.True(ConversationManager.SelectChoice(ChoiceTo(target)), target);
+                ConversationManager.EndConversation();
+                Assert.True(ConversationManager.StartConversation(maren, player));
+                Assert.GreaterOrEqual(ChoiceTo("MarenConfronted"), 0);
+            }
+            finally
+            {
+                ConversationManager.EndConversation();
+                HouseDramaRuntime.Reset();
+            }
+        }
+
         private ConversationData CreateSimpleConversation(string id = "TestConv")
         {
             var conv = new ConversationData { ID = id };

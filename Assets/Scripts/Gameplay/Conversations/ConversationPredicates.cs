@@ -81,6 +81,13 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        private static bool KnowsTopic(Entity character, string argument)
+        {
+            int colon = argument?.LastIndexOf(':') ?? -1;
+            return colon > 0 && int.TryParse(argument.Substring(colon + 1), out int tier)
+                && tier > 0 && character?.GetPart<KnowledgePart>()?.Knows(argument.Substring(0, colon), tier) == true;
+        }
+
         private static void RegisterDefaults()
         {
             Register("IfFoundingBloom", (speaker, listener, arg) => FoundingPlumePart.HasBloom(listener));
@@ -333,15 +340,8 @@ namespace CavesOfOoo.Core
 
             // arg: "topic:minTier"
             // Fail-closed: malformed args or missing KnowledgePart return false.
-            Register("IfSpeakerKnows", (speaker, listener, arg) =>
-            {
-                int colon = arg.IndexOf(':');
-                if (colon < 0) return false;
-                if (!int.TryParse(arg.Substring(colon + 1), out int minTier)) return false;
-                var kp = speaker?.GetPart<KnowledgePart>();
-                if (kp == null) return false;
-                return kp.Knows(arg.Substring(0, colon), minTier);
-            });
+            Register("IfSpeakerKnows", (speaker, listener, arg) => KnowsTopic(speaker, arg));
+            Register("IfListenerKnows", (speaker, listener, arg) => KnowsTopic(listener, arg));
 
             // ── QS.2 quest predicates ────────────────────────────────────
             // Per Docs/QUEST-SYSTEM.md. All read from the StoryletPart

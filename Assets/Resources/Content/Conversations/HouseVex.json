@@ -17,7 +17,7 @@
               "Target": "TheronWeight"
             },
             {
-              "Text": "Tell me about Lyra.",
+              "Text": "Why do you label each bottle twice?",
               "Target": "LyraGrief",
               "Predicates": [{ "Key": "IfDramaActive", "Value": "Vex" }]
             },
@@ -26,7 +26,8 @@
               "Target": "WarlordTruth",
               "Predicates": [
                 { "Key": "IfDramaActive",  "Value": "Vex" },
-                { "Key": "IfWitnessKnows", "Value": "Vex:theron:poisons_reach_warlords" }
+                { "Key": "IfWitnessKnows", "Value": "Vex:theron:poisons_reach_warlords" },
+                {"Key": "IfListenerKnows", "Value": "vex.sael.war-camps:3"}
               ]
             },
             {
@@ -36,7 +37,9 @@
                 { "Key": "IfDramaActive",         "Value": "Vex" },
                 { "Key": "IfWitnessKnows",        "Value": "Vex:theron:poisons_reach_warlords" },
                 { "Key": "IfPathTaken",           "Value": "Vex:FounderLetter:LetterUncovered" },
-                { "Key": "IfPressurePointState",  "Value": "Vex:PoisonMerchant:active" }
+                { "Key": "IfPressurePointState",  "Value": "Vex:PoisonMerchant:active" },
+                {"Key": "IfListenerKnows", "Value": "vex.sael.war-camps:3"},
+                {"Key": "IfListenerKnows", "Value": "vex.vorus.letter:3"}
               ]
             },
             {
@@ -67,13 +70,15 @@
           "ID": "VorusLegacy",
           "Text": "'He believed venom was medicine that hadn't been asked politely. Eighty-seven years old and he'd still walk the canopy paths for a green mamba. He thought the jungle would guard its own secrets from bad men.' A tired breath. 'The jungle did not.'",
           "Choices": [
+            {"Text": "May I hear the letter again?", "Target": "LetterShared", "Predicates": [{"Key": "IfPathTaken", "Value": "Vex:FounderLetter:LetterUncovered"}]},
             {
               "Text": "He wrote his intent down somewhere, didn't he?",
               "Target": "AskLetter",
               "Predicates": [
                 { "Key": "IfDramaActive",        "Value": "Vex" },
                 { "Key": "IfWitnessKnows",       "Value": "Vex:theron:poisons_reach_warlords" },
-                { "Key": "IfPressurePointState", "Value": "Vex:FounderLetter:active" }
+                { "Key": "IfPressurePointState", "Value": "Vex:FounderLetter:active" },
+                {"Key": "IfListenerKnows", "Value": "vex.sael.war-camps:3"}
               ]
             },
             {
@@ -102,6 +107,7 @@
         },
         {
           "ID": "LetterShared",
+          "Reveals": ["vex.vorus.letter"],
           "Text": "Theron reads it aloud, slowly, and his voice does not falter until the last line. ''To distill is to decide what a dangerous thing becomes.'' He folds the letter with both hands. 'Nyla should hear this. All of it.'",
           "Choices": [
             {
@@ -116,6 +122,7 @@
         },
         {
           "ID": "KessDemand",
+          "Reveals": ["vex.kess.contract"],
           "Text": "'Kess Ballow wants the entire monsoon harvest, early. Every gland, every fang, every specimen we can strip out of the wet season. If I give him that, the jungle gives us nothing next year.' His jaw sets. 'If I refuse, I find out what his patience is worth.'",
           "Choices": [
             {
@@ -184,6 +191,7 @@
         },
         {
           "ID": "PressTheron",
+          "Reveals": ["vex.theron.sent-to-sael"],
           "Text": "'The one holding my family. Whichever that turns out to be.' He rubs his eyes. 'If you want to know what my hesitation costs, ask Sael. She loads the crates. She watches the road they leave on.' It is as close to asking for help as he will come.",
           "Choices": [
             {
@@ -198,10 +206,10 @@
         },
         {
           "ID": "LyraGrief",
-          "Text": "'My granddaughter. Eleven years old. She wanted to learn the craft so badly she let herself into the distillery alone.' The words come level, worn smooth from repetition. 'One bottle was mislabeled. One. We mark everything twice now.'",
+          "Text": "'My granddaughter Lyra. Eleven years old. She wanted to learn the craft so badly she let herself into the distillery alone.' The words come level, worn smooth from repetition. 'One bottle was mislabeled. One. We mark everything twice now.'",
           "Choices": [
             {
-              "Text": "Does Nyla know how it happened?",
+              "Text": "Does the rest of the family know what happened?",
               "Target": "LyraSecret"
             },
             {
@@ -212,6 +220,7 @@
         },
         {
           "ID": "LyraSecret",
+          "Reveals": ["vex.lyra.accident"],
           "Text": "'Nyla knows her cousin died. Not the how of it. I couldn't put that in the house along with the grief.' He looks at the twice-marked shelves. 'Maybe the how is the part that would have kept her out of Kess's arithmetic.'",
           "Choices": [
             {
@@ -337,20 +346,21 @@
               "Target": "Ambition"
             },
             {
-              "Text": "What's Kess Ballow to your house?",
+              "Text": "Who buys most of your stock?",
               "Target": "KessView"
             },
             {
               "Text": "Do you know how your cousin Lyra died?",
               "Target": "LyraTruth",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Vex" }]
+              "Predicates": [{ "Key": "IfDramaActive", "Value": "Vex" }, {"Key": "IfListenerKnows", "Value": "vex.lyra.accident:3"}]
             },
             {
               "Text": "Kess pays best. Take his contracts and don't look back.",
               "Target": "Sideshift",
               "Predicates": [
                 { "Key": "IfDramaActive",        "Value": "Vex" },
-                { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" }
+                { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" },
+                {"Key": "IfListenerKnows", "Value": "vex.kess.contract:3"}
               ]
             },
             {
@@ -360,7 +370,9 @@
                 { "Key": "IfDramaActive",        "Value": "Vex" },
                 { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" },
                 { "Key": "IfWitnessKnows",       "Value": "Vex:theron:poisons_reach_warlords" },
-                { "Key": "IfWitnessKnows",       "Value": "Vex:theron:competing_merchant_valdris" }
+                { "Key": "IfWitnessKnows",       "Value": "Vex:theron:competing_merchant_valdris" },
+                {"Key": "IfListenerKnows", "Value": "vex.sael.war-camps:3"},
+                {"Key": "IfListenerKnows", "Value": "vex.valdris.offer:3"}
               ]
             },
             {
@@ -403,7 +415,8 @@
         },
         {
           "ID": "KessView",
-          "Text": "'Our best customer. He pays triple rate, in advance, in coin that doesn't bounce.' She recites it like a defense she has given before. 'High-value compounds for discreet buyers. That isn't crime, it's commerce. Every trade house in the basin would take his contract.'",
+          "Reveals": ["vex.kess.contract"],
+          "Text": "'Kess Ballow. Our best customer. He pays triple rate, in advance, in coin that doesn't bounce.' She recites it like a defense she has given before. 'High-value compounds for discreet buyers. That isn't crime, it's commerce. Every trade house in the basin would take his contract.'",
           "Choices": [
             {
               "Text": "Do you know what his buyers do with it?",
@@ -535,7 +548,8 @@
               "Target": "Confronted",
               "Predicates": [
                 { "Key": "IfDramaActive",  "Value": "Vex" },
-                { "Key": "IfWitnessKnows", "Value": "Vex:theron:poisons_reach_warlords" }
+                { "Key": "IfWitnessKnows", "Value": "Vex:theron:poisons_reach_warlords" },
+                {"Key": "IfListenerKnows", "Value": "vex.sael.war-camps:3"}
               ],
               "Actions": [
                 { "Key": "RevealWitnessFact", "Value": "Vex:kess:player_knows_his_crimes" }
@@ -547,7 +561,8 @@
               "Predicates": [
                 { "Key": "IfDramaActive",        "Value": "Vex" },
                 { "Key": "IfWitnessKnows",       "Value": "Vex:theron:competing_merchant_valdris" },
-                { "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }
+                { "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" },
+                {"Key": "IfListenerKnows", "Value": "vex.valdris.offer:3"}
               ]
             },
             {
@@ -562,7 +577,7 @@
           "Choices": [
             {
               "Text": "Theron doesn't seem to find it wholesome.",
-              "Target": "BusinessPressed"
+              "Target": "BusinessPressed", "Predicates": [{"Key": "IfListenerKnows", "Value": "vex.theron.sent-to-sael:3"}]
             },
             {
               "Text": "What kind of demand?",
@@ -634,7 +649,8 @@
               "Target": "ValdrisOffer",
               "Predicates": [
                 { "Key": "IfWitnessKnows",       "Value": "Vex:theron:competing_merchant_valdris" },
-                { "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }
+                { "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" },
+                {"Key": "IfListenerKnows", "Value": "vex.valdris.offer:3"}
               ]
             },
             {
@@ -716,16 +732,17 @@
               "Target": "Nervous"
             },
             {
-              "Text": "Theron already suspects what Kess does with these bottles.",
+              "Text": "Theron told me to ask you where the crates go.",
               "Target": "Opening",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Vex" }]
+              "Predicates": [{ "Key": "IfDramaActive", "Value": "Vex" }, {"Key": "IfListenerKnows", "Value": "vex.theron.sent-to-sael:3"}]
             },
             {
               "Text": "Vorus meant all of this for healing. I've read his own words.",
               "Target": "VorusBeat",
               "Predicates": [
                 { "Key": "IfDramaActive", "Value": "Vex" },
-                { "Key": "IfPathTaken",   "Value": "Vex:FounderLetter:LetterUncovered" }
+                { "Key": "IfPathTaken",   "Value": "Vex:FounderLetter:LetterUncovered" },
+                {"Key": "IfListenerKnows", "Value": "vex.vorus.letter:3"}
               ]
             },
             {
@@ -796,7 +813,7 @@
           "Choices": [
             {
               "Text": "Theron is one honest answer away from acting. Your silence isn't protecting the house — it's protecting Kess.",
-              "Target": "Breaks",
+              "Target": "Breaks", "Predicates": [{"Key": "IfListenerKnows", "Value": "vex.theron.sent-to-sael:3"}],
               "Actions": [{ "Key": "AddMessage", "Value": "Sael looks toward the distillery for a long moment." }]
             },
             {
@@ -807,6 +824,7 @@
         },
         {
           "ID": "Breaks",
+          "Reveals": ["vex.sael.war-camps"],
           "Text": "'The crates go upriver.' She says it fast, like lancing a wound. 'Past the trade posts, to camps flying warcolors. I've watched them break Vex seals open on spear racks and laugh about which village is next. Three seasons I've watched.' She breathes out. 'There. Said. That is what my manifests feed.'",
           "Choices": [
             {
@@ -821,6 +839,7 @@
         },
         {
           "ID": "After",
+          "Reveals": ["vex.valdris.offer"],
           "Text": "'Courage.' She reties the same knot, slower now. 'One more thing, since I'm spending honesty today. A southern merchant — Valdris — stopped my cart twice this season asking whether House Vex would sell healing draughts. Open ledgers, honest rates. I told him nothing.' A pause. 'Maybe you shouldn't tell him nothing.'",
           "Choices": [
             {

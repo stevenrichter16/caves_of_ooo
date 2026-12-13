@@ -41,6 +41,8 @@ namespace CavesOfOoo.Data
     {
         public string ID;
         public string Text;
+        // Facts disclosed by this line when the listener actually reaches it.
+        public List<string> Reveals;
         public bool AllowEscape = true;
         public List<ChoiceData> Choices = new List<ChoiceData>();
     }
