@@ -121,15 +121,16 @@ namespace CavesOfOoo.Core
             if (factory != null && factory.Blueprints.TryGetValue(guide, out var blueprint)
                 && blueprint.Parts.TryGetValue("Render", out var render)
                 && render.TryGetValue("DisplayName", out var name) && !string.IsNullOrWhiteSpace(name)) guideName = name;
-            // Match SettlementManager's exact blueprint and CanConsumeOne gate.
-            bool carried = false;
-            foreach (var candidate in inventory.Objects)
-                if (candidate != null && candidate.BlueprintName == guide && inventory.CanConsumeOne(candidate))
-                { carried = true; break; }
+            bool oven = item.BlueprintName == SettlementRepairDefinitions.FireClayBlueprint;
+            bool carried = oven && SettlementManager.OvenSupply(inventory.ParentEntity, guide) != null;
+            if (!oven)
+                foreach (var candidate in inventory.Objects)
+                    if (candidate?.BlueprintName == guide && inventory.CanConsumeOne(candidate))
+                    { carried = true; break; }
             string guideStatus = carried ? "You have the " + guideName + "." : "Missing " + guideName + ".";
             overview = "Use one measure to " + use + ". Speak to its " + resident + ".\n" + guideStatus;
-            text = "One measure can "+use+". Speak to its "+resident
-                +" where this repair is offered. The material is spent; the guide is kept.\n\nRequired guide: "+guideName
+            text = "One measure can "+use+". " + (oven ? "Work beside the oven or speak to its farmer." : "Speak to its "+resident+" where this repair is offered.")
+                +" The material is spent; the guide is kept.\n\nRequired guide: "+guideName
                 +(carried?" (carried).":" (missing). Ask the settlement elder about the damaged site for its guide.");
             if (item.BlueprintName == SettlementRepairDefinitions.FireClayBlueprint)
                 text += "\n\nAnother use: Morrowfast's bell. Ask Nemm about it and inspect the reserve cord first."
@@ -137,7 +138,7 @@ namespace CavesOfOoo.Core
             if (item.BlueprintName == SettlementRepairDefinitions.FireClayBlueprint)
             {
                 overview = "Smother flames on yourself or an adjacent creature or object. One measure puts out the flames without adding wetness.\n"
-                    + "Use fire clay to patch well linings or batch pans. A settlement oven takes one measure and its guide. " + guideStatus;
+                    + "Use fire clay to patch well linings or batch pans. At a cracked settlement oven, use one measure and its guide to rebuild the firebox. " + guideStatus;
                 text += "\n\nStructural repair: two measures seal a split clay-lined catch well. Stand beside it and choose Repair; this repair needs no guide. Exposed fire-clay seams provide finite supplies."
                     + "\n\nEmergency use: smother flames on yourself or an adjacent burning creature or object with one measure. This adds no wetness, useful around electrical threats. Existing wetness and other ailments remain. It provides no lasting fire protection; leave the source of heat.";
             }

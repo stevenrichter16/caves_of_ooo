@@ -1,0 +1,116 @@
+{
+  "privateRun": "/Users/steven/coo-verification/runs/SillOvenRepair20261213",
+  "checkpoints": {
+    "origin": {
+      "save": "8a9521745258fd027065cbf6986e052031e93a9d75568f637b621936521bc374",
+      "observed": [
+        "10003 Oven x1 (25, 11) ",
+        "7203 Hearthbulb x2 ('2699', 'Player') ",
+        "7205 HearthbulbSeed x1 ('2699', 'Player') ",
+        "10027 FireClay x1 ('2699', 'Player') ",
+        "10263 OvenBuildersGuide x1 ('2699', 'Player') ",
+        "player 2300 (26, 10) 40/40 50"
+      ]
+    },
+    "release-rebuilt": {
+      "save": "3060e88268a8f2bf4eb4f79f8379c61465c05872a0b879aea94c266e26c32cc7",
+      "observed": [
+        "10003 Oven x1 (25, 11) ",
+        "7203 Hearthbulb x2 ('2699', 'Player') ",
+        "7205 HearthbulbSeed x1 ('2699', 'Player') ",
+        "10263 OvenBuildersGuide x1 ('2699', 'Player') ",
+        "player 2310 (26, 10) 40/40 50"
+      ]
+    },
+    "release-cooked": {
+      "save": "b500f8a3d9c10276e85da8e01c2c1122d5d13ba4721cc8ce16bf8ad353c51937",
+      "observed": [
+        "10003 Oven x1 (25, 11) ",
+        "7205 HearthbulbSeed x1 ('2699', 'Player') ",
+        "10263 OvenBuildersGuide x1 ('2699', 'Player') ",
+        "10264 RoastedHearthbulb x2 ('2699', 'Player') ",
+        "player 2320 (26, 10) 40/40 50"
+      ]
+    },
+    "release-persisted": {
+      "save": "1956fd0660c2ca735ee700d6bd1ab0ce479c44665cbaa89a64d0565bdeadc4c8",
+      "observed": [
+        "10003 Oven x1 (25, 11) ",
+        "7205 HearthbulbSeed x1 ('2699', 'Player') ",
+        "10263 OvenBuildersGuide x1 ('2699', 'Player') ",
+        "10264 RoastedHearthbulb x2 ('2699', 'Player') ",
+        "player 2320 (26, 10) 40/40 50"
+      ]
+    },
+    "without-guide-state": {
+      "save": "2ab45f31d84552efe24d9fc87e59864801f0a154761cad9b7bc5d6a4f6115617",
+      "observed": [
+        "10003 Oven x1 (25, 11) ",
+        "10263 OvenBuildersGuide x1 (26, 10) ",
+        "7203 Hearthbulb x2 ('2699', 'Player') ",
+        "7205 HearthbulbSeed x1 ('2699', 'Player') ",
+        "10027 FireClay x1 ('2699', 'Player') ",
+        "player 2300 (26, 10) 40/40 50"
+      ]
+    },
+    "refusal-confirmed": {
+      "save": "7ffbb8d6fc6e2be4ac6bf3f97c006bdb5660b34c65ac0ea805b94f35113a2079",
+      "observed": [
+        "10003 Oven x1 (25, 11) ",
+        "10263 OvenBuildersGuide x1 (26, 10) ",
+        "7203 Hearthbulb x2 ('2699', 'Player') ",
+        "7205 HearthbulbSeed x1 ('2699', 'Player') ",
+        "10027 FireClay x1 ('2699', 'Player') ",
+        "player 2300 (26, 10) 40/40 50"
+      ]
+    },
+    "farmer-origin": {
+      "save": "bc847f585c4088f20f7442393a315488d2f44170edebfd6a656a15eee6477232",
+      "observed": [
+        "12492 Oven x1 (1, 8) ",
+        "7203 Hearthbulb x2 ('2699', 'Player') ",
+        "7205 HearthbulbSeed x1 ('2699', 'Player') ",
+        "10027 FireClay x1 ('2699', 'Player') ",
+        "10263 OvenBuildersGuide x1 ('2699', 'Player') ",
+        "player 2500 (56, 19) 23/40 50"
+      ]
+    },
+    "farmer-fixed": {
+      "save": "943d3d999d8d8830ec082ce81858761bdc5cad2f5f4c7bc32cf6ddbfe8e78a14",
+      "observed": [
+        "12492 Oven x1 (1, 8) ",
+        "7203 Hearthbulb x2 ('2699', 'Player') ",
+        "7205 HearthbulbSeed x1 ('2699', 'Player') ",
+        "10263 OvenBuildersGuide x1 ('2699', 'Player') ",
+        "player 2500 (56, 19) 23/40 50"
+      ]
+    }
+  },
+  "native": {
+    "red": {
+      "total": "10",
+      "passed": "4",
+      "failed": "6",
+      "sha256": "a367abbadce95e763285809d85ee704c48d3b5e6bb03f41964bb9bef770acea0"
+    },
+    "candidate": {
+      "total": "144",
+      "passed": "144",
+      "failed": "0",
+      "sha256": "023f513d80a6cf4abfdea58d487197444d484d272f250e4792c5f535fa93ebf6"
+    },
+    "final": {
+      "total": "149",
+      "passed": "149",
+      "failed": "0",
+      "sha256": "d4e94af3ea830a1eb9a1566e3ead2db3738fdf9ddfa05d6a3cbe472ab2139406"
+    },
+    "release": {
+      "total": "149",
+      "passed": "149",
+      "failed": "0",
+      "sha256": "7d5943bb60edf1bce6113d6547a219b17771cc894073d535440c34d029cf592c"
+    }
+  },
+  "inputFilesVerified": 16
+}

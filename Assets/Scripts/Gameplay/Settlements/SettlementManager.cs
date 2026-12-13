@@ -243,6 +243,75 @@ namespace CavesOfOoo.Core
             RaiseSiteChanged(state.SettlementId, site);
         }
 
+        internal static bool OvenNeedsRepair(RepairableSiteState site)
+            => site?.SiteId == SettlementSiteDefinitions.VillageOvenSiteId && site.SiteType == RepairableSiteType.HeatStone
+                && (site.Stage == RepairStage.Fouled || site.Stage == RepairStage.TemporarilyPurified);
+
+        private static bool AvailableOvenSupply(Entity actor, InventoryPart pack, Entity item, string blueprint)
+            => item?.BlueprintName == blueprint && !LocalPorterReservationPart.Blocks(item)
+                && WorldResourceActions.Carried(actor, item, false) && pack.CanConsumeOne(item);
+
+        internal static Entity OvenSupply(Entity actor, string blueprint)
+        {
+            var pack = actor?.GetPart<InventoryPart>();
+            if (pack == null) return null;
+            foreach (var item in pack.Objects)
+                if (AvailableOvenSupply(actor, pack, item, blueprint)) return item;
+            return null;
+        }
+
+        // The farmer and the physical firebox settle the same bill against the same saved site.
+        internal bool StageOvenRebuild(SettlementState state, RepairableSiteState site, Entity actor, InventoryTransaction tx, bool handToFarmer = false)
+        {
+            if (tx == null || state == null || !OvenNeedsRepair(site)) return false;
+            const string book = SettlementRepairDefinitions.OvenBuildersGuideBlueprint;
+            const string material = SettlementRepairDefinitions.FireClayBlueprint;
+            var pack = actor?.GetPart<InventoryPart>();
+            var guide = OvenSupply(actor, book);
+            var clay = OvenSupply(actor, material);
+            if (guide == null || clay == null || !tx.TryClaim(clay, actor, "RebuildOven")) return false;
+
+            var expectedStage = site.Stage;
+            tx.BeforeCommit(() => ExistingSettlement(state.SettlementId) == state && state.GetSite(site.SiteId) == site
+                && OvenNeedsRepair(site) && site.Stage == expectedStage && actor.GetPart<InventoryPart>() == pack
+                && AvailableOvenSupply(actor, pack, guide, book) && AvailableOvenSupply(actor, pack, clay, material));
+            InventoryTransferSnapshot payment = null;
+            RepairableSiteState before = null;
+            tx.ApplyAtCommit(() =>
+            {
+                payment = InventoryTransferSnapshot.Capture(pack);
+                if (!payment.Apply(() => pack.TryStageConsumeOne(clay, tx)))
+                    throw new InvalidOperationException("The fire clay is no longer available.");
+                before = site.Clone();
+                site.Stage = RepairStage.StableRepair;
+                site.OutcomeTier = RepairOutcomeTier.Stable;
+                site.ResolvedByMethod = RepairMethodId.OvenRebuild;
+                site.ResolvedAtTurn = GetCurrentTurn();
+                site.RelapseAtTurn = null;
+            }, () =>
+            {
+                payment?.Restore();
+                if (before == null) return;
+                site.Stage = before.Stage;
+                site.OutcomeTier = before.OutcomeTier;
+                site.ResolvedByMethod = before.ResolvedByMethod;
+                site.ResolvedAtTurn = before.ResolvedAtTurn;
+                site.RelapseAtTurn = before.RelapseAtTurn;
+            });
+            if (handToFarmer)
+            {
+                string unit = InventoryPart.GetUnitDisplayName(clay);
+                tx.AfterCommit(() => MessageLog.Add("You hand over " + unit + "."));
+            }
+            tx.AfterCommit(() =>
+            {
+                SyncConditions(state);
+                MessageLog.AddAnnouncement("You pack fresh fire clay into the firebox and seal the cracks properly. Heat radiates evenly again.");
+                RaiseSiteChanged(state.SettlementId, site);
+            });
+            return true;
+        }
+
         public bool ApplyRepairMethod(string settlementId, string siteId, RepairMethodId method, Entity player)
         {
             PointOfInterest poi = ResolvePoi(settlementId);
@@ -324,26 +393,20 @@ namespace CavesOfOoo.Core
                     break;
 
                 case RepairMethodId.OvenRebuild:
-                    if (site.Stage == RepairStage.StableRepair || site.Stage == RepairStage.ImprovedWithCaretaker)
+                    var repair = new InventoryTransaction();
+                    try
                     {
-                        MessageLog.Add("The oven's firebox is already rebuilt.");
-                        return false;
+                        if (!StageOvenRebuild(state, site, player, repair, handToFarmer: true))
+                        {
+                            MessageLog.Add(OvenNeedsRepair(site)
+                                ? SettlementRepairDefinitions.GetMethodFailureMessage(method)
+                                : "The oven does not need rebuilding.");
+                            return false;
+                        }
+                        repair.Commit();
+                        return true;
                     }
-
-                    if (!HasInventoryItem(player, SettlementRepairDefinitions.OvenBuildersGuideBlueprint)
-                        || !ConsumeInventoryItem(player, SettlementRepairDefinitions.FireClayBlueprint))
-                    {
-                        MessageLog.Add(SettlementRepairDefinitions.GetMethodFailureMessage(method));
-                        return false;
-                    }
-
-                    site.Stage = RepairStage.StableRepair;
-                    site.OutcomeTier = RepairOutcomeTier.Stable;
-                    site.ResolvedByMethod = method;
-                    site.ResolvedAtTurn = GetCurrentTurn();
-                    site.RelapseAtTurn = null;
-                    MessageLog.AddAnnouncement("You pack fresh fire clay into the firebox and seal the cracks properly. Heat radiates evenly again.");
-                    break;
+                    finally { if (!repair.IsCommitted) repair.Rollback(); }
 
                 case RepairMethodId.TeachBaker:
                     if (site.Stage != RepairStage.StableRepair)

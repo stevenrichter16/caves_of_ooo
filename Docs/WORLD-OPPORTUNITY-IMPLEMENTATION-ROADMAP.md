@@ -1,3 +1,5 @@
+**Keep local repair and the service it restores connected for #21–27 and #39.** At a village oven, one recovered fire clay and the retained guide restore permanent heat even when the farmer is absent. A traveler can also work with the farmer. At Sill the direct repair cooked two bulbs from another region. [Sill firebox](Verification/MachineSystems/SillOvenRepair20261213/README.md)
+
 **Use a harvest at a working settlement fitting for #21–27 and #39.** The same bulb can help buy a finite seed from a Tent-Right farmer, supply Pell’s cash order, or become a cold-resistant meal at a repaired public oven. The first and third outcomes were played from the same crop. See the separate Pell receipt for the second. [Wellmeet oven and harvest](Verification/MachineSystems/VillageOvenHarvest20261213/README.md)
 
 **Show the local cost of completing a project for #33 and #39.** At Tine a fisher can sell the catch before restoring the weir or trade afterward at the ordinary price. The elder gives the terms before either repair approach. [Matched Tine sales](Verification/MachineSystems/TineWeirCatchChoice20261213/README.md)

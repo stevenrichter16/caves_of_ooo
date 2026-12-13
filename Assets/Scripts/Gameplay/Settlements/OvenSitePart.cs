@@ -1,3 +1,6 @@
+using System;
+using CavesOfOoo.Core.Inventory;
+
 namespace CavesOfOoo.Core
 {
     /// <summary>
@@ -7,7 +10,7 @@ namespace CavesOfOoo.Core
     /// - Aura lifecycle (starts/stops particle FX based on repair stage)
     /// - Proximity ambient messages (one-shot per zone visit when player is adjacent)
     /// </summary>
-    public class OvenSitePart : Part, IDescribeState
+    public class OvenSitePart : Part, IDescribeState, IInventoryActionReceiptOwner
     {
         public override string Name => "OvenSite";
 
@@ -43,7 +46,54 @@ namespace CavesOfOoo.Core
             var site = InstalledSite(context.Zone ?? ParentEntity?.SpatialZone);
             if (site == null) return null;
             return HeatsFood(site.Stage) ? "Stand beside the oven to cook food from your pack."
-                : "Mend the firebox to cook here.";
+                : SettlementManager.OvenNeedsRepair(site) ? "Rebuild the firebox here with one fire clay and the oven builder's guide." : null;
+        }
+
+        private const string RebuildPrefix = "RebuildVillageOven|";
+        public bool OwnsInventoryReceipt(string command) => command?.StartsWith(RebuildPrefix, StringComparison.Ordinal) == true;
+
+        private bool AtFirebox(Entity actor, Zone zone, Cell cell)
+            => actor?.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
+                && WorldResourceActions.Nearby(actor, ParentEntity, zone)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
+
+        private void OfferOrRebuild(GameEvent e)
+        {
+            var actor = e.GetParameter<Entity>("Actor");
+            var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
+            var owner = ParentEntity;
+            var cell = zone?.GetEntityCell(owner);
+            var site = InstalledSite(zone);
+            if (!SettlementManager.OvenNeedsRepair(site) || !AtFirebox(actor, zone, cell)) return;
+            string command = $"{RebuildPrefix}{Uri.EscapeDataString(zone.ZoneID)}|{cell.X}|{cell.Y}|{Uri.EscapeDataString(owner.ID)}";
+            if (e.ID == "GetInventoryActions")
+            {
+                var rows = e.GetParameter<InventoryActionList>("Actions");
+                var guide = SettlementManager.OvenSupply(actor, SettlementRepairDefinitions.OvenBuildersGuideBlueprint);
+                var clay = SettlementManager.OvenSupply(actor, SettlementRepairDefinitions.FireClayBlueprint);
+                const string label = "rebuild the firebox (1 fire clay)";
+                if (clay != null && guide != null)
+                    rows?.AddActionWithHint("RebuildOven", label, command, "Uses one fire clay. You keep the guide and can cook here permanently.", 'r', 20, false, ActionTime.OneAction);
+                else
+                {
+                    string missing = guide != null ? "1 fire clay" : clay != null ? "the oven builder's guide" : "1 fire clay and the oven builder's guide";
+                    rows?.AddDisabled("RebuildOven", label, "oven-supplies-short", "Carry " + missing + " in your pack.", 'r', 20);
+                }
+                return;
+            }
+            if (e.GetStringParameter("Command") != command) return;
+            var manager = PlaceConditionLightPart.SettlementAt(zone);
+            var tx = e.GetParameter<InventoryTransaction>("InventoryTransaction");
+            if (!manager.StageOvenRebuild(manager.ExistingSettlement(SettlementId), site, actor, tx)) return;
+            var from = zone.GetEntityCell(actor);
+            tx.BeforeCommit(() => ParentEntity == owner && InstalledSite(zone) == site && zone.GetEntityCell(owner) == cell
+                && zone.GetEntityCell(actor) == from && AtFirebox(actor, zone, cell));
+            tx.AfterCommit(() =>
+            {
+                manager.RefreshActiveZonePresentation(zone);
+                if (SettlementRuntime.ActiveZone == zone) SettlementRuntime.MarkZoneDirty();
+            });
+            e.Handled = true;
         }
 
         private int _renderFrameCounter;
@@ -55,6 +105,11 @@ namespace CavesOfOoo.Core
 
         public override bool HandleEvent(GameEvent e)
         {
+            if (e.ID == "GetInventoryActions" || e.ID == "InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command")))
+            {
+                OfferOrRebuild(e);
+                return !e.Handled;
+            }
             if (e.ID == "Render")
                 return HandleRender(e);
             if (e.ID == "EndTurn")

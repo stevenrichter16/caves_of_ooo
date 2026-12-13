@@ -1,3 +1,5 @@
+**A traveler can rebuild a village oven where it stands.** The farmer and the physical oven accept one loose fire clay and a retained oven builder’s guide. The same lasting repair supplies cooking heat. Missing supplies are visible on the oven. [Sill and Wellmeet play](Verification/MachineSystems/SillOvenRepair20261213/README.md)
+
 **A repaired village oven cooks the food a traveler brings.** It uses the same cooking action as other sources of heat. A temporary mend supplies heat while it holds. A lasting repair also opens the farmer’s existing baked-food consignment. [Wellmeet oven and harvest](Verification/MachineSystems/VillageOvenHarvest20261213/README.md)
 
 **A repair can close a market as well as open a service.** While a player still has a choice, the local resident can explain who buys the goods and what changes once the equipment works. At Tine this appears on the first offer and on already accepted work. [Matched Tine sales](Verification/MachineSystems/TineWeirCatchChoice20261213/README.md)
