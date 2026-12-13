@@ -9,8 +9,6 @@ namespace CavesOfOoo.Core
         private const string KitchenPrefix = "WestBankKitchen:";
         private const string KitchenSend = "WestBankDeliverToDryHem";
         private const string KitchenReturn = "WestBankReturnDryHemStock";
-        private const int KitchenX = 33;
-        private const int KitchenY = 11;
 
         public Entity KitchenRunner;
         public Entity KitchenDish;
@@ -117,10 +115,8 @@ namespace CavesOfOoo.Core
             bool Ready() => Current() && (carrying ? CourierCanCarry(courier, crop, zone)
                 && WorldResourceActions.Carried(courier, crop) : FitsOne(courier) && PaidBulbAtCounter())
                 && (KitchenReturning || (BuyerPresent(zone) && DryHemServingPart.AtStove(zone) == stove && CookStockEmpty(stove)));
-            var stance = zone.GetCell(KitchenX, KitchenY);
             var route = !cook ? WorkRoute(courier, zone)
-                : LocalPorterPart.ClearStep(courier, zone, stance)
-                    ? LocalPorterPart.RouteToCell(courier, zone.GetEntityCell(stove), zone, c => c == stance) : null;
+                : LocalPorterPart.RouteToCell(courier, zone.GetEntityCell(stove), zone, c => CanWorkAtStove(courier, zone, stove, c));
             if (route == null)
                 return PauseKitchen(cook ? $"{name} is waiting for a clear way to the warming stove. Check the guesthouse door."
                     : $"{name} is waiting for room at the produce counter.");
@@ -131,7 +127,8 @@ namespace CavesOfOoo.Core
                 return true;
             }
 
-            bool Arrived() => Ready() && zone.GetEntityPosition(courier) == (cook ? (KitchenX, KitchenY) : (X - 1, Y));
+            bool Arrived() => Ready() && (cook ? CanWorkAtStove(courier, zone, stove, zone.GetEntityCell(courier))
+                : zone.GetEntityPosition(courier) == (X - 1, Y));
             using var action = ActionResolutionGuard.TryEnterAction(courier);
             if (action == null || !Arrived()) return true;
             var tx = new InventoryTransaction();
@@ -173,12 +170,21 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        private static bool CanWorkAtStove(Entity courier, Zone zone, Entity stove, Cell at)
+        {
+            var heat = zone.GetEntityCell(stove);
+            if (at == null || heat == null || Math.Abs(at.X - heat.X) + Math.Abs(at.Y - heat.Y) != 1) return false;
+            var room = MorrowfastSceneRuntime.GetRoomAt(zone, heat.X, heat.Y);
+            return room != null && MorrowfastSceneRuntime.GetRoomAt(zone, at.X, at.Y) == room
+                && LocalPorterPart.ClearStep(courier, zone, at);
+        }
+
         private bool StageKitchenCook(Entity courier, Entity crop, Entity stove, Zone zone, InventoryTransaction tx)
         {
             var stationPack = stove.GetPart<InventoryPart>();
             var runnerPack = courier.GetPart<InventoryPart>();
             bool AtHeat() => ActiveZone(zone) && CounterCurrent(zone) && CourierPresent(courier, zone)
-                && zone.GetEntityPosition(courier) == (KitchenX, KitchenY) && LocalPorterPart.CanDoLocalWork(courier, zone)
+                && CanWorkAtStove(courier, zone, stove, zone.GetEntityCell(courier)) && LocalPorterPart.CanDoLocalWork(courier, zone)
                 && DryHemServingPart.AtStove(zone) == stove && stove.GetPart<InventoryPart>() == stationPack
                 && courier.GetPart<InventoryPart>() == runnerPack && BuyerPresent(zone)
                 && Budget == 0 && PaidSeller != null && ReceivedCrop == crop;

@@ -172,7 +172,8 @@ namespace CavesOfOoo.Tests
             WorkUntil(() => OrderReference("KitchenDish") != null);
             var stove = Owner(StoveId);
             var cooked = OrderReference("KitchenDish");
-            Assert.That(town.GetEntityPosition(courier), Is.EqualTo((33, 11)));
+            var work = town.GetEntityPosition(courier);
+            Assert.That(System.Math.Abs(work.x - 33) + System.Math.Abs(work.y - 10), Is.EqualTo(1));
             Assert.That(cooked.BlueprintName, Is.EqualTo("RoastedHearthbulb"));
             Assert.That(stove.GetPart<InventoryPart>().Objects.Single(), Is.SameAs(cooked));
             Assert.That(cooked.GetPart<PhysicsPart>().InInventory, Is.SameAs(stove));
@@ -196,7 +197,7 @@ namespace CavesOfOoo.Tests
             Assert.That(order.PaidSeller, Is.SameAs(player));
             Assert.That(town.GetReadOnlyEntities().Single(e => e.ID == cloth.ID).GetIntProperty("MorrowfastDryGoodsReturned"), Is.EqualTo(1));
 
-            MovePlayer(32, 10);
+            MovePlayer(32, 11);
             var serving = Offer(stove, TakeServing);
             Assert.That(serving, Is.Not.Null);
             var stranger = MorrowfastTestWorld.Actor(factory, town, 33, 9);
@@ -206,13 +207,36 @@ namespace CavesOfOoo.Tests
             MovePlayer(51, 17);
             Assert.That(Offer(wrongStove, TakeServing), Is.Null);
             Assert.That(Choose(wrongStove, serving), Is.False);
-            MovePlayer(32, 10);
+            MovePlayer(32, 11);
             Assert.That(Choose(stove, serving), Is.True);
             Assert.That(Choose(stove, serving), Is.False);
             for (int i = 0; i < 6; i++) AIBoredEvent.Check(courier);
             Assert.That(stove.GetPart<InventoryPart>().Objects, Is.Empty);
             Assert.That(player.GetPart<InventoryPart>().Objects.Single(e => e.BlueprintName == "RoastedHearthbulb"), Is.SameAs(dish));
             Assert.That(player.GetPart<InventoryPart>().Objects.Single(e => e.ID == retained.ID).GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(58));
+        }
+
+        [Test]
+        public void TheTravelerCanStandBesideTheStoveWhileTheCookUsesAnotherSide()
+        {
+            SellFromTwo();
+            AskCourier();
+            SetDoor(true);
+            MovePlayer(33, 11);
+            var west = factory.CreateEntity("Wall");
+            Assert.True(town.AddEntity(west, 32, 10));
+            Assert.True(town.AddEntity(factory.CreateEntity("Wall"), 33, 9));
+            WorkUntil(() => raw.GetPart<PhysicsPart>().InInventory == courier);
+            for (int i = 0; i < 40; i++) AIBoredEvent.Check(courier);
+            Assert.That(order.KitchenDish, Is.Null);
+            Assert.That(raw.GetPart<PhysicsPart>().InInventory, Is.SameAs(courier));
+            Assert.True(town.RemoveEntity(west));
+            WorkUntil(() => order.KitchenDish != null);
+            var at = town.GetEntityCell(courier);
+            Assert.That((at.X, at.Y), Is.EqualTo((32, 10)));
+            Assert.That(town.GetEntityPosition(player), Is.EqualTo((33, 11)));
+            Assert.That(Owner(StoveId).GetPart<InventoryPart>().Objects.Single(), Is.SameAs(order.KitchenDish));
             Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(58));
         }
 

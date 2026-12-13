@@ -135,3 +135,9 @@ I opened the retained western allotment save from November 29. Nell was already 
 I reached the counter at (21,15) and watched Nell finish her walk. Pell paid eight drams once, bringing me to 58. I sent Nell on to the Dry Hem with the same bulb. She picked it up, I opened the door, and she roasted it after I stepped away from her usual place beside the stove. I took the serving and ate it. It restored three health and granted 20 cold resistance for 100 player turns. The difficulty she had when I stood beside the stove is the next kitchen case.
 
 Two new native cases failed before the change. The field and route selection passed 14/14. The wider regression passed 212 cases with one explicit test skipped. It covers an obstructed landing, changing the instruction back to an escort, saving with the traveler and loaded porter in different zones, and avoiding a second active copy of Nell. At this checkpoint the town leg waits for town to become active.
+
+## A cook can use another side of the stove
+
+On the first kitchen run I held (33,11) beside the stove and Nell waited even after I opened the guesthouse door. Stepping one square west allowed her to cook. I replayed the delivery from an earlier earned sale after changing the choice of working space. This time I stayed at (33,11). Nell walked to the west side at (32,10), roasted the one paid bulb and left the serving for me. [Collecting the meal while still standing south of the stove](20-another-side-of-the-stove.png)
+
+Cooking checks for a reachable, safe square directly beside the stove inside the same room. Closing the door or obstructing every working side still holds the delivery. The new case failed on the fixed-position implementation. The final cooking, settlement and courier selection passed 89/89.
