@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace CavesOfOoo.Core
 {
@@ -17,6 +18,38 @@ namespace CavesOfOoo.Core
         public const int MinCells = 12, MaxCells = Zone.Width * Zone.Height;
         public const string PouredPool = "PouredLiquidPool", FishTag = "FishWater", LegacyBlueprint = "SprayPool";
         internal enum Activity { None, Quiet, Thin, Active, Deep }
+        static readonly ConditionalWeakTable<OverworldZoneManager, TineCompositionPlan> villageLakes = new();
+
+        // Older Tine saves use the ordinary puddle blueprint for the whole lake.
+        // Only surviving water within the original shoreline is habitat.
+        static bool VillageLakeAt(Zone zone, int x, int y)
+        {
+            if (zone.ZoneID != TineCompositionPlan.ZoneID) return false;
+            var manager = WorldLocationContext.For(zone);
+            if (manager?.WorldMap == null || !manager.CachedZones.TryGetValue(zone.ZoneID, out var current)
+                || current != zone || manager.WorldMap.GetBiome(13, 7) != BiomeType.Spread) return false;
+            var site = manager.WorldMap.GetPOI(13, 7);
+            return AreaCompositionScope.IsTineSite(site) && site.Name == "Tine"
+                && villageLakes.GetValue(manager, source => TineCompositionPlan.Create(TineCompositionPlan.ZoneID, source.WorldSeed)).IsWet(x, y);
+        }
+
+        internal static bool IsVillageLakeWater(Entity water)
+        {
+            var zone = water.SpatialZone;
+            if (zone?.ZoneID != TineCompositionPlan.ZoneID || water.GetPart<LiquidPoolPart>()?.LiquidId != "water") return false;
+            var cell = zone.GetEntityCell(water);
+            return cell != null && VillageLakeAt(zone, cell.X, cell.Y);
+        }
+
+        internal static bool RetainsStock(Zone zone, int now)
+        {
+            foreach (var water in zone.GetReadOnlyEntitiesWithPart<FishStockPart>())
+            {
+                var stock = water.GetPart<FishStockPart>();
+                if (stock.AvailableAt(now) < stock.Capacity || stock.BelowNet(now)) return true;
+            }
+            return false;
+        }
 
         /// <summary>The pool owner of a fishable-water cell, whatever its volume or ice: the pond's structure. Null when the cell holds none.</summary>
         public static Entity StructuralAt(Zone zone, int x, int y)
@@ -27,7 +60,8 @@ namespace CavesOfOoo.Core
             {
                 var e = cell.Objects[i]; var pool = e?.GetPart<LiquidPoolPart>();
                 if (pool == null || pool.ParentEntity != e || pool.LiquidId != "water" || e.BlueprintName == PouredPool || e.HasPart<FiniteLiquidFilmPart>()) continue;
-                if (e.HasTag(FishTag) || e.BlueprintName == LegacyBlueprint) return e;
+                if (e.HasTag(FishTag) || e.BlueprintName == LegacyBlueprint
+                    || e.BlueprintName == "WaterPuddle" && VillageLakeAt(zone, x, y)) return e;
             }
             return null;
         }

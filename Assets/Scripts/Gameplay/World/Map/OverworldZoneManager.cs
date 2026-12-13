@@ -1279,6 +1279,7 @@ namespace CavesOfOoo.Core
             && !CurationIntakePart.Retain(this,zoneID) && !RepairCultivationSite.Retain(this,zoneID)
             && !BiomeCropPlacement.Retain(this,zoneID) && !SecondExplorationSites.Retain(this,zoneID)
             && !InstallationMarkerPart.Retain(this,zoneID) && !CausewaySteamSeam.Retain(this,zoneID)
+            && !(CachedZones.TryGetValue(zoneID, out var fishingZone) && FishPond.RetainsStock(fishingZone, WorldClock.CurrentTick))
             && !SillSettlingPocket.Retain(this,zoneID) && !CropRain.Retain(this,zoneID)
             && !(zoneID == BrineRimStockPart.Site && CachedZones.TryGetValue(zoneID, out var brineRim)
                  && brineRim.GetReadOnlyEntitiesWithPart<BrineRimStockPart>().Count > 0)

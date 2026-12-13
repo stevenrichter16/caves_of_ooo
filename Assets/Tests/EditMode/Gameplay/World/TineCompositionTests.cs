@@ -11,6 +11,64 @@ namespace CavesOfOoo.Tests
     {
         public const string Id="Overworld.13.7.0";
         public static EntityFactory Factory()=>GrovelandsCompositionTests.Factory();
+        [Test]
+        public void ARecoveredWildPondCanUnloadOnceTheSurfaceShoalReturns()
+        {
+            const string id = "Overworld.2.5.0";
+            var factory = Factory();
+            var manager = new OverworldZoneManager(factory, 64);
+            var zone = new Zone(id);
+            manager.CachedZones[id] = zone;
+            var water = factory.CreateEntity("SprayPool");
+            Assert.True(zone.AddEntity(water, 5, 5));
+            int now = WorldClock.CurrentTick;
+            var stock = FishStockPart.For(zone, water, now);
+            stock.LastNetCast = now;
+            manager.UnloadZone(id);
+            Assert.True(manager.CachedZones.ContainsKey(id), "Even full water can still have a shoal too deep for a net.");
+            stock.LastNetCast = -1;
+            stock.Available--;
+            stock.LastTick = now - FishStockPart.RegenTicks;
+            manager.UnloadZone(id);
+            Assert.False(manager.CachedZones.ContainsKey(id), "No ongoing debt needs the zone to stay loaded.");
+        }
+        [Test]
+        public void AllThreeVillageLakesSupportOrdinaryFishingAndKeepStockOnTheSurvivingWater()
+        {
+            var seen = new HashSet<string>();
+            var factory = Factory();
+            for (int seed = 1; seed <= 64 && seen.Count < 3; seed++)
+            {
+                var plan = TineCompositionPlan.Create(Id, seed);
+                if (!seen.Add(plan.FormationName)) continue;
+                var manager = new OverworldZoneManager(factory, seed);
+                var zone = manager.GetZone(Id);
+                var water = zone.GetAllEntities().First(e => e.BlueprintName == "WaterPuddle"
+                    && plan.IsWet(zone.GetEntityCell(e).X, zone.GetEntityCell(e).Y));
+                var cell = zone.GetEntityCell(water);
+                Assert.AreSame(water, FishPond.StructuralAt(zone, cell.X, cell.Y), plan.FormationName);
+                Assert.AreEqual("lake water", water.GetDisplayName());
+                Assert.True(FishPond.TryFind(zone, cell.X, cell.Y, out var anchor));
+                Assert.AreEqual(FishSpecies.Ordinary, FishSpecies.ForPond(zone, anchor));
+                Assert.IsNull(anchor.GetPart<FishStockPart>());
+                var stock = FishStockPart.For(zone, anchor, WorldClock.CurrentTick);
+                stock.Available = 1;
+                manager.UnloadZone(Id);
+                Assert.AreSame(zone, manager.GetZone(Id), "An early return cannot regenerate a fished village.");
+                Assert.True(FishPond.TryFind(zone, cell.X, cell.Y, out var again));
+                Assert.AreSame(stock, again.GetPart<FishStockPart>());
+                var elsewhere = factory.CreateEntity("WaterPuddle");
+                Assert.True(zone.AddEntity(elsewhere, 40, 12));
+                Assert.AreEqual("puddle of water", elsewhere.GetDisplayName());
+                Assert.IsNull(FishPond.StructuralAt(zone, 40, 12), "Water on the well apron is outside the lake.");
+                Assert.True(zone.RemoveEntity(water));
+                Assert.IsNull(FishPond.PoolAt(zone, cell.X, cell.Y), "The plan alone cannot supply water.");
+                Assert.True(zone.AddEntity(water, cell.X, cell.Y));
+                manager.WorldMap.GetPOI(13, 7).Profile = "Other";
+                Assert.IsNull(FishPond.StructuralAt(zone, cell.X, cell.Y), "The surviving settlement must still be Tine.");
+            }
+            Assert.AreEqual(3, seen.Count);
+        }
         [SetUp] public void LoadLoot()=>CinderholdCompositionTests.LoadLoot();
         [TearDown] public void ResetLoot()=>LootTableRegistry.ResetForTests();
         [Test] public void ExactLocalLakeKeepsMappedRoadButDoesNotPretendToBeAMappedRiver()

@@ -245,3 +245,11 @@ I arrived at a knotflax patch with no cord, fish or trap. I harvested two length
 At Morrowfast, Sella bought the two perch for 4 drams. I stayed to see where they went. Sella cooked perch at her outside stove and Edden Brack collected a roasted perch from the counter. The trip began on a private midgame save. I gathered the cord, made the tool, caught the fish, traveled, sold them, and waited for supper using ordinary controls. [Sella cooks the catch and Edden collects supper](37-the-fisher-feeds-morrowfast.png)
 
 Cast nets and set traps draw from the same finite pond. A cast makes the fish dive for one game day. A trap can reach them during that period. The initial recipe and tool tests failed before implementation, and the first playable recipe pass exposed a missing output check. The fishing and crafting selection passed 69/69. After matching the map rings to the deep-water state, the trap and cast comparison passed 57/57, including fishing just before and at a full day. These selections overlap.
+
+## The fishing village has a fishable lake
+
+Tine is described as a fishing village. Its weir and inn already worked, but its lake used ordinary puddle entities and refused the same net and traps that worked in the Stump. I brought my woven net from Morrowfast, walked down to the water between the duckboards and landed one ordinary lake perch. After saving, quitting and choosing Continue, the catch was in my pack and the lake still said the shoal was deep. The water at this shore now reads “lake water.” [The same shore after Continue](38-tine-lake-after-continue.png)
+
+Existing saves use the lake's original footprint and the surviving water at each cell. Well-apron puddles, water poured on the ground, and a missing water cell supply no extra fish. Casts and traps draw from one connected lake. A village returning early after settlement changes keeps its stock while fish are still scarce or too deep to net. Once a wild pond has recovered, the stock alone no longer keeps its zone in memory. The existing communal weir still supplies the inn on its own repair terms.
+
+The first test failed on the Eastern Cove shore. The final 174 native cases passed across fishing, the three village lake shapes, returning to a worked pond and rendering the water. The Northern Inlet was played on the Mac.

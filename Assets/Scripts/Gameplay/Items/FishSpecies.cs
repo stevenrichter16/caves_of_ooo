@@ -1,8 +1,8 @@
 namespace CavesOfOoo.Core
 {
     /// <summary>
-    /// Which fish a pond holds. Every fishable water in the world today is a cascade basin
-    /// of the Stump ("things live in it that live nowhere drier"), and the basins are unequal
+    /// Which fish a pond holds. Tine's flood-remnant lake supports ordinary lake perch.
+    /// The cascade basins of the Stump ("things live in it that live nowhere drier") are unequal
     /// by design: a gorge is three of them along one drainage. One basin in
     /// <see cref="CutlassInEvery"/> is deep enough for the flat-bodied cutlass perch; the
     /// rest give the ordinary lake perch that the weir at Tine wants.
@@ -23,7 +23,7 @@ namespace CavesOfOoo.Core
         /// <summary>The blueprint a pond's next fish will be. Ordinary when there is no pond.</summary>
         public static string ForPond(Zone zone, Entity anchor)
         {
-            if (zone == null || anchor == null) return Ordinary;
+            if (zone == null || anchor == null || zone.ZoneID == TineCompositionPlan.ZoneID) return Ordinary;
             var at = zone.GetEntityCell(anchor);
             string key = zone.ZoneID + ":species:" + (at?.X ?? 0) + "," + (at?.Y ?? 0);
             return FormationSelector.StableIndex(key, CutlassInEvery) == 0 ? Cutlass : Ordinary;
