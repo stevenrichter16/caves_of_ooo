@@ -171,29 +171,34 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("bog-mire", gone.LiquidId); Assert.AreEqual(9, gone.Volume);
         }
 
-        [Test]
-        public void ALoadedFieldSatchelTravelsAsOneSealedParcelAndNeedsRoomForItsWholeWeight()
+        [TestCase("FieldSatchel", 6, 4)]
+        [TestCase("CampBox", 17, 6)]
+        [TestCase("BaseChest", 25, 7)]
+        public void ALoadedCampContainerTravelsAsOneSealedParcelAndNeedsRoomForItsWholeWeight(string blueprint, int weight, int fee)
         {
             var player = Player();
             var factor = Keeper(Cinderhold);
             var origin = lastZone;
             Assert.True(origin.AddEntity(player, 19, 12));
-            var satchel = Carry(player, "FieldSatchel");
+            var satchel = Carry(player, blueprint);
             var food = Carry(player, "DriedMeat", 2);
             var tonic = Carry(player, "HealingTonic");
             Assert.True(CarriedStorage.TryDeposit(player, satchel, food, origin, out var foodFailure), foodFailure);
             Assert.True(CarriedStorage.TryDeposit(player, satchel, tonic, origin, out var tonicFailure), tonicFailure);
             var contents = satchel.GetPart<ContainerPart>().Contents;
             CollectionAssert.AreEquivalent(new[] { food, tonic }, contents);
-            Assert.AreEqual(6, HandlingService.GetWeight(satchel));
-            Assert.AreEqual(4, ConcordCarriage.Fee(satchel));
+            Assert.AreEqual(weight, HandlingService.GetWeight(satchel));
+            Assert.AreEqual(fee, ConcordCarriage.Fee(satchel));
             Assert.AreEqual(6, ConcordCarriage.Fee(food) + ConcordCarriage.Fee(tonic));
 
             Assert.False(TradeSystem.CanBeTraded(satchel, player, factor, "Sell"), "A normal shop still quotes only the empty shell.");
             Assert.True(ConcordCarriage.Eligible(player, factor).Contains(satchel), "The freight list offers the sealed load.");
-            Assert.IsNull(ConcordCarriage.Send(factor, player, Arg(LastCounter, satchel)));
+            var terms = ConcordCarriage.BuildNode("confirm|" + Arg(LastCounter, satchel), factor, player);
+            StringAssert.Contains(weight + " lb total", terms.Text);
+            var choice = terms.Choices.Single(c => c.Actions?.Any(a => a.Key == ConcordCarriage.SendAction) == true);
+            Assert.IsNull(ConcordCarriage.Send(factor, player, choice.Actions.Single().Value));
             var carriage = player.GetPart<ConcordCarriagePart>();
-            Assert.AreEqual(96, TradeSystem.GetDrams(player));
+            Assert.AreEqual(100 - fee, TradeSystem.GetDrams(player));
             Assert.AreSame(satchel, carriage.Goods.Single());
             Assert.IsEmpty(Pack(player).Objects);
             Assert.AreSame(satchel, food.GetPart<PhysicsPart>().InInventory);
@@ -203,17 +208,17 @@ namespace CavesOfOoo.Tests
             origin.RemoveEntity(player);
             Assert.True(lastZone.AddEntity(player, 19, 12));
             clock.AdvanceClock(3 * WorldClock.DayLengthTicks);
-            Pack(player).MaxWeight = 5;
+            Pack(player).MaxWeight = weight - 1;
             Assert.AreEqual("too_heavy", ConcordCarriage.Collect(envoy, player, LastCounter));
             Assert.AreSame(satchel, carriage.Goods.Single());
             Assert.IsEmpty(Pack(player).Objects);
-            Pack(player).MaxWeight = 6;
+            Pack(player).MaxWeight = weight;
             Assert.IsNull(ConcordCarriage.Collect(envoy, player, LastCounter));
             Assert.IsEmpty(carriage.Goods);
             Assert.AreSame(satchel, Pack(player).Objects.Single());
             CollectionAssert.AreEquivalent(new[] { food, tonic }, contents);
             Assert.AreEqual(2, food.GetPart<StackerPart>().StackCount);
-            Assert.AreEqual(96, TradeSystem.GetDrams(player));
+            Assert.AreEqual(100 - fee, TradeSystem.GetDrams(player));
             Assert.AreEqual("nothing_to_collect", ConcordCarriage.Collect(envoy, player, LastCounter));
         }
 
@@ -249,18 +254,18 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [Test]
-        public void AQuotedSatchelRefusesAReplacementOfTheSameKindWeightAndCount()
+        [TestCase("FieldSatchel")] [TestCase("CampBox")] [TestCase("BaseChest")]
+        public void AQuotedContainerRefusesAReplacementOfTheSameKindWeightAndCount(string blueprint)
         {
             var player = Player();
             var factor = Keeper(Cinderhold);
             Assert.True(lastZone.AddEntity(player, 19, 12));
-            var satchel = Carry(player, "FieldSatchel");
+            var satchel = Carry(player, blueprint);
             var original = Carry(player, "HealingTonic");
             Assert.True(CarriedStorage.TryDeposit(player, satchel, original, lastZone, out _));
             var node = ConcordCarriage.BuildNode("confirm|" + Arg(LastCounter, satchel), factor, player);
             StringAssert.Contains("Contents: healing tonic", node.Text);
-            StringAssert.Contains("2 lb total", node.Text);
+            StringAssert.Contains(HandlingService.GetWeight(satchel) + " lb total", node.Text);
             var quote = node.Choices.SelectMany(c => c.Actions).Single(a => a.Key == ConcordCarriage.SendAction).Value;
 
             Assert.True(CarriedStorage.TryWithdraw(player, satchel, original, lastZone, out _));

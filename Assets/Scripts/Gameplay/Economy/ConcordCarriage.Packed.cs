@@ -9,9 +9,9 @@ namespace CavesOfOoo.Core
     public static partial class ConcordCarriage
     {
         static readonly ConditionalWeakTable<Entity, PackedParcel> PackedQuotes = new();
-        const string PackedChanged = "The satchel, its contents or the clerk changed. Ask for a fresh quote.";
+        const string PackedChanged = "The parcel, its contents or the clerk changed. Ask for a fresh quote.";
 
-        static bool IsPackedSatchel(Entity item) => item?.BlueprintName == "FieldSatchel"
+        static bool IsPackedStorage(Entity item) => CarriedStorage.UsesCarriedContents(item)
             && item.GetPart<ContainerPart>()?.Contents?.Count > 0;
 
         static string RememberPackedQuote(Entity player, PackedParcel parcel, string destination)
@@ -36,7 +36,7 @@ namespace CavesOfOoo.Core
 
         static string SendPacked(Entity keeper, Entity player, Entity item, Post here, Post to, string[] parts)
         {
-            if (parts.Length >= 3 && parts[2] != "1") return Refuse(keeper, player, "invalid_argument", "The clerk takes the whole satchel.");
+            if (parts.Length >= 3 && parts[2] != "1") return Refuse(keeper, player, "invalid_argument", "The clerk takes the whole container.");
             PackedParcel parcel;
             if (parts.Length == 4)
             {
@@ -148,7 +148,7 @@ namespace CavesOfOoo.Core
 
             internal static PackedParcel Capture(Entity player, Entity keeper, Entity item, bool carried)
             {
-                if (!IsPackedSatchel(item) || keeper?.SpatialZone == null || player?.GetPart<InventoryPart>() is not InventoryPart pack
+                if (!IsPackedStorage(item) || keeper?.SpatialZone == null || player?.GetPart<InventoryPart>() is not InventoryPart pack
                     || !CarriedStorage.HasUnaliasedLooseContents(pack, item)) return null;
                 var parcel = new PackedParcel(player, keeper, item);
                 return parcel.Current(carried) ? parcel : null;

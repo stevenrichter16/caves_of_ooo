@@ -483,7 +483,7 @@ namespace CavesOfOoo.Core
         // The carriage validates the whole container and its children itself.
         // It still needs the shell's ordinary ownership vetoes.
         internal static bool CanEntrustPackedShell(Entity shell, Entity actor, Entity clerk)
-            => shell?.BlueprintName == "FieldSatchel" && !shell.HasTag("NoTrade")
+            => CarriedStorage.IsEligible(shell) && !shell.HasTag("NoTrade")
                 && AllowsOwnershipChange(shell, actor, clerk, "Carriage");
 
         static bool AllowsOwnershipChange(Entity item, Entity actor, Entity trader, string direction)

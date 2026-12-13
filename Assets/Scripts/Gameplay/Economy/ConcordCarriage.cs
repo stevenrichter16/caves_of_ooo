@@ -106,7 +106,9 @@ namespace CavesOfOoo.Core
         public static string ItemRefusal(Entity player, Entity keeper, Entity item)
         {
             if (item == null) return "nothing";
-            if (IsPackedSatchel(item)) return CheckPacked(player, keeper, item, out _);
+            if (IsPackedStorage(item)) return CheckPacked(player, keeper, item, out _);
+            if (item.GetPart<ContainerPart>()?.Contents?.Count > 0)
+                return "Pack those goods in a portable storage container before sending them.";
             string name = item.GetDisplayName();
             if (item.GetPart<PhysicsPart>()?.Equipped != null) return "You wear " + name + ". Take it off first.";
             if (MaterialProcessService.IsProtected(item) || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(item)) return name + " is held for work in progress. The cart cannot take it.";
@@ -251,7 +253,7 @@ namespace CavesOfOoo.Core
             int pages = Math.Max(1, (items.Count + PageSize - 1) / PageSize); if (page >= pages) page = pages - 1; id = "send|" + to.ZoneId + (page > 0 ? "|" + page : "");
             var text = new StringBuilder(Terms(here, to));
             if (items.Count == 0) text.Append("\n\nNothing you carry will go: the cart takes what can change hands, unworn, and refuses spores, unsealed bodies and anything that sings.");
-            else text.Append("\n\nWhich stack?").Append(pages > 1 ? " (page " + (page + 1) + " of " + pages + ", heaviest first)" : "");
+            else text.Append("\n\nA packed satchel, camp box or wooden chest can travel as one parcel. Which load?").Append(pages > 1 ? " (page " + (page + 1) + " of " + pages + ", heaviest first)" : "");
             var node = Node(id, text.ToString());
             for (int i = page * PageSize; i < items.Count && i < (page + 1) * PageSize; i++)
                 node.Choices.Add(new ChoiceData { Text = "[" + items[i].GetDisplayName() + " - " + Fee(items[i]) + " drams]", Target = "", Actions = Params(OpenAction, "confirm|" + to.ZoneId + "|" + items[i].ID) });
@@ -278,7 +280,7 @@ namespace CavesOfOoo.Core
             var item = Find(player, itemId);
             if (item == null) return null;
             PackedParcel packed = null;
-            string refusal = KeeperRefusal(keeper) ?? (IsPackedSatchel(item) ? CheckPacked(player, keeper, item, out packed)
+            string refusal = KeeperRefusal(keeper) ?? (IsPackedStorage(item) ? CheckPacked(player, keeper, item, out packed)
                 : ItemRefusal(player, keeper, item)) ?? GateRefusal(player);
             int drams = TradeSystem.GetDrams(player);
             var text = new StringBuilder();
@@ -297,7 +299,7 @@ namespace CavesOfOoo.Core
                     string what = stack == 1 ? "it" : count == stack ? "all " + count : count == 1 ? "one" : "half (" + count + ")";
                     string argument = to.ZoneId + "|" + itemId + (count == stack ? "" : "|" + count);
                     if (packed != null) argument += "|1|" + RememberPackedQuote(player, packed, to.ZoneId);
-                    node.Choices.Add(new ChoiceData { Text = "[Send " + (packed != null ? "sealed satchel" : what) + " - " + fee + " drams.]", Target = "Start",
+                    node.Choices.Add(new ChoiceData { Text = "[Send " + (packed != null ? "sealed " + item.GetDisplayName(includeStackCount: false) : what) + " - " + fee + " drams.]", Target = "Start",
                         Actions = Params(SendAction, argument) });
                 }
             if (refusal == null && !any) node.Text += "\n\nYou do not have the fee.";
@@ -329,7 +331,7 @@ namespace CavesOfOoo.Core
             if (gate != null) return Refuse(keeper, player, "ledger_closed", gate);
             var item = Find(player, parts[1]);
             if (item == null) return Refuse(keeper, player, "not_carried", "You are not carrying that any more.");
-            if (parts.Length == 4 || IsPackedSatchel(item))
+            if (parts.Length == 4 || IsPackedStorage(item))
                 return SendPacked(keeper, player, item, here, to, parts);
             string refusal = ItemRefusal(player, keeper, item);
             if (refusal != null) return Refuse(keeper, player, "not_carried_by_cart", refusal);
@@ -375,7 +377,7 @@ namespace CavesOfOoo.Core
             {
                 if (!part.Whole(i) || part.To[i] != here.ZoneId || now < part.ReadyTick[i]) continue;
                 var goods = part.Goods[i]; string label = goods.GetDisplayName();
-                if (IsPackedSatchel(goods))
+                if (IsPackedStorage(goods))
                 {
                     if (!CollectPacked(keeper, player, part, i, now, out bool overweight))
                     { if (overweight) tooHeavy++; continue; }
