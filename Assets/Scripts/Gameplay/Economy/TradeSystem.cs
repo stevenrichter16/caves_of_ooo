@@ -202,6 +202,7 @@ namespace CavesOfOoo.Core
             if (Tender.For(trader) == TenderKind.Barter)
                 return RefuseBuy(buyer, trader, item, NoDrams, out failureReason);
             string itemName = item.GetDisplayName();
+            string unitName = item.GetDisplayName(includeStackCount: false);
             int units = item.GetPart<StackerPart>()?.StackCount ?? 1;
             string boughtName = units > 1 ? units + " " + InventoryPart.GetUnitDisplayName(item) : itemName;
             var command = new BuyTransferCommand(trader, item);
@@ -210,7 +211,7 @@ namespace CavesOfOoo.Core
             int price = command.Price; double perf = command.Performance;
             string receipt = $"You buy {boughtName} for {price} dram{(price == 1 ? "" : "s")}.";
             MessageLog.Add(receipt);
-            MarketReceipts.Remember(buyer, trader, receipt);
+            MarketReceipts.Remember(buyer, trader, receipt, unitName, buying: true, units: units, drams: price);
             Diag.Record("trade", "Bought", actor: buyer, target: trader,
                 payload: new { itemName, itemId = item.ID, price, dramsAfter = GetDrams(buyer), perf });
             return true;
@@ -298,6 +299,7 @@ namespace CavesOfOoo.Core
                 return RefuseSale(seller, trader, item, NoDrams, out failureReason);
             // Name/quantity must be captured before destination merging absorbs the input.
             string itemName = item.GetDisplayName();
+            string unitName = item.GetDisplayName(includeStackCount: false);
             // A sale reads as a sale: "8 salvaged timber", as a part-stack sale says it,
             // not the stack's own label "salvaged timber (x8)". Seen in play 2026-12-12.
             int soldUnits = item.GetPart<StackerPart>()?.StackCount ?? 1;
@@ -320,7 +322,7 @@ namespace CavesOfOoo.Core
             bool shortage = PlaceDemandPart.Credit(trader, blueprint, premiumUnits);
             string receipt = $"You sell {soldName} for {price} dram{(price == 1 ? "" : "s")}.";
             MessageLog.Add(receipt);
-            MarketReceipts.Remember(seller, trader, receipt);
+            MarketReceipts.Remember(seller, trader, receipt, unitName, buying: false, units: soldUnits, drams: price);
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record(category: "trade", kind: "Sold", actor: seller, target: trader,
                     payload: new { itemName, itemId = item.ID, price, dramsAfter = GetDrams(seller), perf, shortage, premiumUnits });

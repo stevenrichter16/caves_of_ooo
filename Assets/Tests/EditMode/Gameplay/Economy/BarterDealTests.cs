@@ -110,6 +110,67 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(MarketReceipts.Read(trader));
         }
 
+        [Test] public void BeforeTradingYouCanCompareWhatYouActuallyPaidOrReceivedForTheSameItem()
+        {
+            var (player, trader) = Market(Spread);
+            trader.Properties["LocalPersonalName"] = "Reed";
+            var salt = Give(trader, "PaleSalt", 3);
+            string name = salt.GetPart<RenderPart>().DisplayName;
+            TradeSystem.SetDrams(player, 0);
+            Assert.False(TradeSystem.BuyFromTrader(player, trader, salt));
+            Assert.IsNull(MarketReceipts.LastPrice(player, name, buying: true));
+
+            TradeSystem.SetDrams(player, 1000);
+            Assert.True(TradeSystem.BuyFromTrader(player, trader, salt));
+            int paid = 1000 - TradeSystem.GetDrams(player);
+            string purchase = MarketReceipts.LastPrice(player, name, buying: true);
+            Assert.IsNotNull(purchase, "This buyer completed a cash purchase in person.");
+            Assert.That(purchase, Does.Contain($"Bought 3 for {paid}").And.Contain("Reed").And.Contain("Day "));
+            Assert.IsNull(MarketReceipts.LastPrice(player, name, buying: false));
+            trader.Properties["LocalPersonalName"] = "Fen";
+            var portion = new BarterDeal(player, trader);
+            Assert.True(portion.SetGive(salt, 2));
+            int before = TradeSystem.GetDrams(player);
+            Assert.True(Barter.TryDeal(portion, out var why), why);
+            int received = TradeSystem.GetDrams(player) - before;
+            string sale = MarketReceipts.LastPrice(player, name, buying: false);
+            Assert.That(sale, Does.Contain($"Sold 2 for {received}").And.Contain("Fen").And.Not.Contain("Reed"));
+            Assert.AreEqual(purchase, MarketReceipts.LastPrice(player, name, buying: true));
+
+            var swap = new BarterDeal(player, trader);
+            Assert.True(swap.SetGive(salt, 1));
+            Assert.True(swap.SetTake(Give(trader, "SalvagedTimber"), 1));
+            Assert.True(Barter.TryDeal(swap, out why), why);
+            Assert.AreEqual(sale, MarketReceipts.LastPrice(player, name, buying: false), "Mixed goods do not establish a cash price.");
+            Assert.IsNull(MarketReceipts.LastPrice(trader, name, buying: true));
+            Assert.IsNull(MarketReceipts.LastPrice(player, "salvaged timber", buying: true));
+        }
+
+        [Test] public void CommonSalesKeepOtherObservedPricesThroughSaveAndReturn()
+        {
+            var (player, trader) = Market(Spread);
+            TradeSystem.SetDrams(trader, 20000);
+            foreach (string good in new[] { "Iron Spike", "Clay Pot" })
+            {
+                var lot = Give(player, "SalvagedTimber");
+                lot.GetPart<RenderPart>().DisplayName = good;
+                Assert.True(TradeSystem.SellToTrader(player, trader, lot));
+            }
+            for (int i = 0; i < 36; i++)
+            {
+                var fish = Give(player, "LakePerch");
+                Assert.True(TradeSystem.SellToTrader(player, trader, fish), "sale " + i);
+            }
+            var copy = PartRoundTripHelper.RoundTripEntityViaTokenGraph(player);
+            foreach (string good in new[] { "Iron Spike", "Clay Pot", "lake perch" })
+            {
+                string observed = MarketReceipts.LastPrice(copy, good, buying: false);
+                Assert.IsNotNull(observed, good);
+                Assert.AreEqual(MarketReceipts.LastPrice(player, good, buying: false), observed);
+            }
+            Assert.AreEqual(3, copy.Properties.Keys.Count(key => key.StartsWith("MarketPrice.Good.")));
+        }
+
         [Test] public void PartOfAStackIsPricedInProportionAndTheWholeStackAsBefore()
         {
             var (player, trader) = Market(Spread);

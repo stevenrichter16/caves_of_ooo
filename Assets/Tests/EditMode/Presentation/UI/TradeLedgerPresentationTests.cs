@@ -110,6 +110,7 @@ namespace CavesOfOoo.Tests
             trade.Open(merchant);
             typeof(TradeUI).GetMethod("ShowConfirmation", Private).Invoke(trade, null);
 
+            typeof(TradeUI).GetMethod("SetTradeAmount", Private).Invoke(trade, new object[] { 3 });
             typeof(TradeUI).GetField("_leftCursor", Private).SetValue(trade, 1);
             if (changedQuantity) shown.GetPart<StackerPart>().StackCount = 2;
             typeof(TradeUI).GetMethod("ConfirmTrade", Private).Invoke(trade, null);
@@ -155,7 +156,7 @@ namespace CavesOfOoo.Tests
             trade.Open(merchant);
             typeof(TradeUI).GetField("_panel", Private).SetValue(trade, 1);
             typeof(TradeUI).GetMethod("ShowConfirmation", Private).Invoke(trade, null);
-            typeof(TradeUI).GetMethod("SetSaleAmount", Private).Invoke(trade, new object[] { 3 });
+            typeof(TradeUI).GetMethod("SetTradeAmount", Private).Invoke(trade, new object[] { 3 });
             typeof(TradeUI).GetMethod("Render", Private).Invoke(trade, null);
             int price = TradeSystem.GetSellPrice(timber, TradeSystem.GetTradePerformance(Actor), merchant, 3);
             StringAssert.Contains("Sell 3 / 10 · " + price + " drams", TradeLedgerTestReader.VisibleText(trade));
@@ -170,6 +171,28 @@ namespace CavesOfOoo.Tests
                 .Where(item => item.BlueprintName == "SalvagedTimber").Sum(item => item.GetPart<StackerPart>().StackCount));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OrdinaryPurchaseLetsAPoorTravelerBuyTwoFromALargerLot(bool stale)
+        {
+            var lot = Stock("HealingTonic", "Field remedy", 8);
+            int cash = TradeSystem.GetBuyPrice(lot, TradeSystem.GetTradePerformance(Actor), merchant, 2);
+            TradeSystem.SetDrams(Actor, cash);
+            trade.Open(merchant);
+            typeof(TradeUI).GetMethod("ShowConfirmation", Private).Invoke(trade, null);
+            StringAssert.Contains("Buy 1 / 8", TradeLedgerTestReader.VisibleText(trade));
+            typeof(TradeUI).GetMethod("SetTradeAmount", Private).Invoke(trade, new object[] { 2 });
+            StringAssert.Contains("Buy 2 of 8", trade.SelectedDecisionDetails());
+            StringAssert.Contains("Drams after: 0", trade.SelectedDecisionDetails());
+            if (stale) lot.GetPart<StackerPart>().StackCount = 7;
+            typeof(TradeUI).GetMethod("ConfirmTrade", Private).Invoke(trade, null);
+            Assert.AreEqual(stale ? 7 : 6, lot.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(stale ? 0 : 2, Pack.Objects.Where(item => item.GetPart<RenderPart>()?.DisplayName == "Field remedy")
+                .Sum(item => item.GetPart<StackerPart>().StackCount));
+            Assert.AreEqual(stale ? cash : 0, TradeSystem.GetDrams(Actor));
+            Assert.AreEqual(stale ? 283 : 283 + cash, TradeSystem.GetDrams(merchant));
+        }
+
         [Test]
         public void WholeStackConfirmationShowsTheFullNameAndCanonicalPriceInSeparateLabels()
         {
@@ -180,12 +203,14 @@ namespace CavesOfOoo.Tests
 
             typeof(TradeUI).GetMethod("ShowConfirmation", Private).Invoke(trade, null);
 
+            typeof(TradeUI).GetMethod("SetTradeAmount", Private).Invoke(trade, new object[] { 5 });
+            typeof(TradeUI).GetMethod("Render", Private).Invoke(trade, null);
             var labels = TradeLedgerTestReader.VisibleLabels(trade);
             Assert.True(labels.Any(label => label.text.IndexOf("Buy item", StringComparison.OrdinalIgnoreCase) >= 0));
             var nameLabel = labels.FirstOrDefault(label => NormalizeLine(label.text).Contains(name));
             Assert.NotNull(nameLabel, "The complete item name must survive the confirmation layout.");
             var priceLabel = labels.FirstOrDefault(label => label.text.IndexOf(price + " drams", StringComparison.OrdinalIgnoreCase) >= 0
-                && label.text.IndexOf("whole stack", StringComparison.OrdinalIgnoreCase) >= 0);
+                && label.text.IndexOf("Buy 5 / 5", StringComparison.OrdinalIgnoreCase) >= 0);
             Assert.NotNull(priceLabel);
             Assert.AreNotSame(nameLabel, priceLabel);
             Assert.AreEqual(137, TradeSystem.GetDrams(Actor), "The preview takes no payment.");

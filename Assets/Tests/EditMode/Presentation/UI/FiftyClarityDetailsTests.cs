@@ -172,7 +172,7 @@ namespace CavesOfOoo.Tests
             TradeSystem.SetDrams(actor, 1000);
             int price = buying ? TradeSystem.GetBuyPrice(item, TradeSystem.GetTradePerformance(actor), trader)
                 : TradeSystem.GetSellPrice(item, TradeSystem.GetTradePerformance(actor), trader);
-            string text = Detail("Trade", actor, trader, item, buying, null, null);
+            string text = Detail("Trade", actor, trader, item, buying, null, null, null);
             StringAssert.Contains("3 units", text); StringAssert.Contains("Total weight: 6", text);
             StringAssert.Contains("Drams after: " + (1000 + (buying ? -price : price)), text);
             Assert.AreEqual(1000, TradeSystem.GetDrams(actor)); Assert.AreEqual(3, item.GetPart<StackerPart>().StackCount);
@@ -187,7 +187,7 @@ namespace CavesOfOoo.Tests
             trader.GetPart<InventoryPart>().AddObject(item);
             TradeSystem.SetDrams(actor, 10);
             int price = TradeSystem.GetBuyPrice(item, TradeSystem.GetTradePerformance(actor), trader);
-            string text = Detail("Trade", actor, trader, item, true, null, null);
+            string text = Detail("Trade", actor, trader, item, true, null, null, null);
             Assert.That(text, Does.Contain("Need " + (price - 10) + " more drams"));
             Assert.That(text, Does.Not.Contain("Drams after: -"));
             Assert.That(TradeSystem.GetDrams(actor), Is.EqualTo(10));

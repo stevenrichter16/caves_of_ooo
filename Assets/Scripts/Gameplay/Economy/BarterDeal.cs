@@ -219,7 +219,8 @@ namespace CavesOfOoo.Core
             MerchantStockService.ForgetOffer(deal);
             string receipt = Receipt(command);
             MessageLog.Add(receipt);
-            MarketReceipts.Remember(deal.Player, deal.Trader, receipt);
+            MarketReceipts.Remember(deal.Player, deal.Trader, receipt, command.CashItemName,
+                buying: command.DramsPaid > 0, units: command.CashUnits, drams: Math.Max(command.DramsPaid, command.DramsReceived));
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record("trade", "Bartered", actor: deal.Player, target: deal.Trader, payload: new
                 {
@@ -273,7 +274,8 @@ namespace CavesOfOoo.Core
             readonly BarterDeal _deal;
             internal TenderKind Tender { get; private set; }
             internal int GiveValue, TakeValue, DramsPaid, DramsReceived, Surplus;
-            internal int PremiumUnits;
+            internal int PremiumUnits, CashUnits;
+            internal string CashItemName;
             internal List<(string Blueprint, int Units)> Supply;
             internal string GivenNames = "", TakenNames = "", Reason;
             public string Name => "Barter";
@@ -317,6 +319,15 @@ namespace CavesOfOoo.Core
                     if (net < 0 && TradeSystem.GetDrams(trader) < -net) return Fail("trader_cannot_afford", Explain("trader_cannot_afford"));
                     if (net > 0 && (long)TradeSystem.GetDrams(trader) + net > int.MaxValue) return Fail("currency_overflow", "The trader cannot carry that much currency.");
                     if (net < 0 && (long)TradeSystem.GetDrams(player) - net > int.MaxValue) return Fail("currency_overflow", "You cannot carry that much currency.");
+                }
+
+                // A single line settled entirely in drams has an observed price,
+                // including partial-stack sales from the ordinary trading screen.
+                if (Tender == TenderKind.Drams && _deal.Gives.Count + _deal.Takes.Count == 1)
+                {
+                    var line = _deal.Gives.Count == 1 ? _deal.Gives[0] : _deal.Takes[0];
+                    CashItemName = line.Item.GetDisplayName(includeStackCount: false);
+                    CashUnits = line.Count;
                 }
 
                 // Gives first, so what leaves the pack frees its weight for what arrives.

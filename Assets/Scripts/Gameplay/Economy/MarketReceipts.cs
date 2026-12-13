@@ -10,13 +10,59 @@ namespace CavesOfOoo.Core
         private const string Slot = "TradeReceipt.";
         private const string Cursor = "TradeReceiptNext";
 
+        // The notebook holds the last purchase and sale of each named good, up to
+        // 32 distinct entries. Trading the same fish daily never crowds out the tools.
+        private const int PriceCapacity = 32;
+        private static readonly string[] PriceGoods = new string[PriceCapacity];
+        private static readonly string[] PriceTerms = new string[PriceCapacity];
+
+        static MarketReceipts()
+        {
+            for (int i = 0; i < PriceCapacity; i++)
+            {
+                PriceGoods[i] = "MarketPrice.Good." + i;
+                PriceTerms[i] = "MarketPrice.Terms." + i;
+            }
+        }
+
+        private static string Good(string name, bool buying) => (buying ? "buy " : "sell ") + name;
+
+        public static string LastPrice(Entity traveler, string itemName, bool buying)
+        {
+            if (traveler == null || string.IsNullOrEmpty(itemName)) return null;
+            string good = Good(itemName, buying);
+            for (int i = 0; i < PriceCapacity; i++)
+            {
+                string observed = traveler.GetProperty(PriceGoods[i]);
+                if (observed == null) break;
+                if (observed == good) return traveler.GetProperty(PriceTerms[i]);
+            }
+            return null;
+        }
+
+        private static void WritePrice(Entity owner, string good, string terms)
+        {
+            string newest = good;
+            for (int i = 0; i < PriceCapacity; i++)
+            {
+                string previous = owner.GetProperty(PriceGoods[i]);
+                string previousTerms = owner.GetProperty(PriceTerms[i]);
+                owner.Properties[PriceGoods[i]] = good;
+                owner.Properties[PriceTerms[i]] = terms;
+                if (previous == null || previous == newest) break;
+                good = previous;
+                terms = previousTerms;
+            }
+        }
+
         private static int Next(Entity owner)
         {
             int next = owner.GetIntProperty(Cursor);
             return next >= 0 && next < Capacity ? next : 0;
         }
 
-        internal static void Remember(Entity traveler, Entity counter, string exchange)
+        internal static void Remember(Entity traveler, Entity counter, string exchange,
+            string itemName = null, bool buying = false, int units = 0, int drams = 0)
         {
             var zone = traveler?.SpatialZone;
             if (zone == null || !traveler.HasTag("Player") || counter == traveler
@@ -32,6 +78,13 @@ namespace CavesOfOoo.Core
                 if (depth > 0) place += $", depth {depth}";
             }
             int day = WorldClock.CurrentTick / WorldClock.DayLengthTicks + 1;
+            if (!string.IsNullOrEmpty(itemName) && units > 0 && drams > 0)
+            {
+                string action = buying ? "Bought" : "Sold";
+                string currency = drams == 1 ? "dram" : "drams";
+                WritePrice(traveler, Good(itemName, buying),
+                    $"{action} {units} for {drams} {currency} · {name}{place} · Day {day}");
+            }
             int next = Next(traveler);
             traveler.Properties[Slot + next] = $"Day {day} · {name}{place}\n{exchange}";
             traveler.IntProperties[Cursor] = (next + 1) % Capacity;
