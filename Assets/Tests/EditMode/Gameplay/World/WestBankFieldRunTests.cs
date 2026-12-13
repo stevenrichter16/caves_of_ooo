@@ -200,6 +200,38 @@ namespace CavesOfOoo.Tests
             AssertStillUnpaid();
         }
 
+        [TestCase(20, false)]
+        [TestCase(1200, false)]
+        [TestCase(1200, true)]
+        public void EnteringTownAccountsForOneCarriersElapsedWalkAndStopsAtAnObstruction(int elapsed, bool blocked)
+        {
+            using var native = new HotbarSaveFixture(true, false);
+            var departure = BookAndReadyAtTheEdge();
+            ChangeCrossingInstructions("go ahead");
+            WaitInField();
+            Assert.That(town.GetEntityPosition(runner), Is.EqualTo((0, 21)));
+            if (blocked)
+            {
+                Assert.True(town.AddEntity(factory.CreateEntity("Wall"), 0, 20));
+                Assert.True(town.AddEntity(factory.CreateEntity("Wall"), 1, 21));
+            }
+            turns.AdvanceClock(elapsed);
+            var state = GameSessionState.Capture("head-start", "head-start", manager, turns, player);
+            native.BindOld(state);
+            var result = CrossPlayer(departure);
+            typeof(InputHandler).GetMethod("CompleteZoneTransition", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(native.Input, new object[] { result, false });
+            var at = town.GetEntityPosition(runner);
+            if (blocked)
+                Assert.That(at, Is.EqualTo((0, 21)));
+            else if (elapsed < 100)
+                Assert.That(System.Math.Abs(at.x) + System.Math.Abs(at.y - 21), Is.InRange(2, 3));
+            else
+                Assert.That(at, Is.EqualTo((21, 14)));
+            Assert.True(turns.IsRegistered(runner));
+            AssertStillUnpaid();
+        }
+
         [Test]
         public void ASelectedWalkIsBookedWithOneBulbAndSurvivesJournalDeletionAndContinue()
         {

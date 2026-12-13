@@ -84,6 +84,7 @@ namespace CavesOfOoo.Core
             if (!source.TryTransferEntityTo(worker, destination, landing.X, landing.Y)) return false;
             brain.CurrentZone = destination;
             order.ReportCrossing(true);
+            if (ahead) order.AheadDepartureTickPlusOne = (long)turns.TickCount + 1;
             if (!ahead || CellStatusReadout.IsDisclosedCell(source, at))
                 MessageLog.Add(ahead ? "Nell crosses into Morrowfast with your hearthbulb." : "Nell crosses beside you with your hearthbulb.");
             Diag.Record("freight", "WestBankFieldCargoCrossed", worker, cargo,

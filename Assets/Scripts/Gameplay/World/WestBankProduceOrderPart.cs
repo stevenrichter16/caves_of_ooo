@@ -35,6 +35,7 @@ namespace CavesOfOoo.Core
         public Entity PendingSeller;
         public string CourierAttempt;
         public string IndependentCrossingAttempt;
+        public long AheadDepartureTickPlusOne;
         public string Note;
 
         private Entity ReservedCarrier => PendingCarrier ?? Courier;
@@ -207,7 +208,7 @@ namespace CavesOfOoo.Core
                         actions?.AddActionWithHint("WestBankCrossingInstructions",
                             GoesAhead ? "ask Nell to wait for me at the crossing" : "tell Nell to go ahead to Morrowfast",
                             CrossingKey(), GoesAhead ? "Nell will meet you at the east edge of the field."
-                                : "Nell can cross the east edge on her own. Follow when you’re ready.", 'j', 44, time: ActionTime.OneAction);
+                                : "Nell can cross on her own. Give her time and she can reach Pell before you.", 'j', 44, time: ActionTime.OneAction);
                     return true;
                 }
                 if (ReceivedCrop != null)
@@ -360,7 +361,9 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        internal bool TryAdvanceCourier(Entity courier, Zone zone)
+        internal bool TryAdvanceCourier(Entity courier, Zone zone) => AdvanceCourier(courier, zone, null);
+
+        private bool AdvanceCourier(Entity courier, Zone zone, Func<Cell, bool> headStartStep)
         {
             if (!CourierPresent(courier, zone) || !ActiveZone(zone)) return false;
             if (KitchenRunner == courier) return AdvanceKitchen(courier, zone);
@@ -377,6 +380,8 @@ namespace CavesOfOoo.Core
             var seller = PendingSeller;
             bool CurrentOrder() => Funded(zone) && Payable(seller, zone) && PendingCrop == crop
                 && PendingSeller == seller && ReservedCarrier == courier && HasReservedCrop() && CourierCanCarry(courier, crop, zone);
+            bool WalkTo(Cell next, Func<bool> stillAgreed) => headStartStep?.Invoke(next) != false
+                && Step(courier, zone, next, () => stillAgreed() && headStartStep?.Invoke(next) != false);
             if (!CurrentOrder())
             {
                 role.ReadyToCross = false;
@@ -387,7 +392,8 @@ namespace CavesOfOoo.Core
             bool FinishLeg()
             {
                 if (!fieldLeg)
-                    return Deliver(courier, seller, crop, zone) || Pause($"{name} is holding your hearthbulb. You can take it back.");
+                    return headStartStep != null || Deliver(courier, seller, crop, zone)
+                        || Pause($"{name} is holding your hearthbulb. You can take it back.");
                 if (role.ReadyToCross)
                 {
                     if (GoesAhead) WestBankFieldRun.TryGoAhead(this, seller, zone, CounterZone(zone));
@@ -400,8 +406,7 @@ namespace CavesOfOoo.Core
 
             if (BookedWalk is { } walk)
             {
-                var result = walk.Advance(courier, zone, cell => Step(courier, zone, cell,
-                    () => BookedWalk == walk && CurrentOrder()));
+                var result = walk.Advance(courier, zone, cell => WalkTo(cell, () => BookedWalk == walk && CurrentOrder()));
                 if (result == FreightWalkResult.LegComplete) return FinishLeg();
                 role.ReadyToCross = false;
                 if (result == FreightWalkResult.Blocked)
@@ -420,9 +425,40 @@ namespace CavesOfOoo.Core
             if (route.Count == 0) return FinishLeg();
 
             role.ReadyToCross = false;
-            if (!Step(courier, zone, route[0], CurrentOrder)) return Pause($"{name} is waiting for a clear path.");
+            if (!WalkTo(route[0], CurrentOrder))
+                return Pause($"{name} is waiting for a clear path.");
             Note = null;
             return true;
+        }
+
+        // The town has just become active. Spend only game time elapsed since
+        // this departure and stop at the first obstruction. Handoff, hazards and
+        // combat still take ordinary turns once the traveler enters town.
+        internal void ResumeIndependentWalk(Entity seller, Zone town, TurnManager turns)
+        {
+            if (AheadDepartureTickPlusOne <= 0 || turns == null || !CounterCurrent(town) || !ActiveZone(town)
+                || PendingSeller != seller || seller?.SpatialZone != town) return;
+            long elapsed = (long)turns.TickCount - (AheadDepartureTickPlusOne - 1);
+            AheadDepartureTickPlusOne = 0;
+            var courier = FieldCourier;
+            if (elapsed <= 0 || !GoesAhead || courier == null || ReservedCarrier != courier || !HasReservedCrop()
+                || !turns.IsRegistered(courier) || !CourierPresent(courier, town) || KitchenRunner == courier) return;
+            var cargo = PendingCrop;
+            string attempt = CourierAttempt;
+            long energy = elapsed * Math.Clamp(turns.GetSpeed(courier), 0, TurnManager.DefaultSpeed);
+            for (int i = 0; i < LocalPorterPart.MaximumSteps && energy >= TurnManager.ActionThreshold; i++)
+            {
+                var before = town.GetEntityCell(courier);
+                if (before == null || !LocalPorterPart.ClearStep(courier, town, before) || !HasReservedCrop()
+                    || courier.GetPart<StatusEffectsPart>()?.GetAllEffects().Count > 0
+                    || courier.GetPart<ThermalPart>()?.IsAflame == true) break;
+                bool CanSpend(Cell next) => PendingCrop == cargo && CourierAttempt == attempt
+                    && energy >= TurnManager.ActionThreshold + WalkingFootingPart.EntrySurcharge(next);
+                if (!AdvanceCourier(courier, town, CanSpend)) break;
+                var after = town.GetEntityCell(courier);
+                if (after == null || after == before) break;
+                energy -= TurnManager.ActionThreshold + WalkingFootingPart.EntrySurcharge(after);
+            }
         }
 
         internal bool CanCrossWithCargo(Entity courier, Entity seller, Zone source, Zone destination, bool ahead)

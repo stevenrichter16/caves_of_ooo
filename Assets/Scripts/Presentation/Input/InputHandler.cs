@@ -1261,6 +1261,7 @@ namespace CavesOfOoo.Rendering
                 ZoneRenderer.SetZone(result.NewZone);
 
             SettlementRuntime.ActiveZone = result.NewZone;
+            WestBankProduceOrderPart.AtCounter(result.NewZone)?.ResumeIndependentWalk(PlayerEntity, result.NewZone, TurnManager);
 
             // Update camera to follow player in new zone
             if (CameraFollow != null)

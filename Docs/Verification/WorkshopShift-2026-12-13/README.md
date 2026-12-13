@@ -141,3 +141,9 @@ Two new native cases failed before the change. The field and route selection pas
 On the first kitchen run I held (33,11) beside the stove and Nell waited even after I opened the guesthouse door. Stepping one square west allowed her to cook. I replayed the delivery from an earlier earned sale after changing the choice of working space. This time I stayed at (33,11). Nell walked to the west side at (32,10), roasted the one paid bulb and left the serving for me. [Collecting the meal while still standing south of the stove](20-another-side-of-the-stove.png)
 
 Cooking checks for a reachable, safe square directly beside the stove inside the same room. Closing the door or obstructing every working side still holds the delivery. The new case failed on the fixed-position implementation. The final cooking, settlement and courier selection passed 89/89.
+
+## Working the field while Nell gets a head start
+
+After Nell crossed, I walked to a dry knotflax bundle, harvested two cord, saved, quit and chose Continue. A mosshulk killed the traveler on the direct way back. I loaded the field save and took the overland route into Morrowfast. I entered the town square with 50 drams. Nell finished the delivery within ten more walking turns and I found her at the produce counter. In this run the money reached my purse before I reached Pell. That exposed the need for him to hold an absent seller’s payment.
+
+The head start uses elapsed game ticks and the porter’s movement cost once on town entry. Tests observed two to three steps after twenty ticks, arrival beside the counter after a long absence, and no progress at an obstructed entrance. Nell still had the exact bulb in all three cases until an ordinary turn could complete the handoff. The field selection passed 47/47. The wider selection passed 122 with one skipped.

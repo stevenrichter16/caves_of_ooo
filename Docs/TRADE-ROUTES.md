@@ -600,7 +600,7 @@ crosses east beside her. The player takes (79,22) to (0,22) and Nell
 takes (79,21) to (0,21). She then walks to Pell’s counter. Mira, Nell
 and direct hand delivery share the same bulb order and eight drams.
 
-After booking, speak to Nell again to tell her to go ahead. She crosses on her own turn with the bulb. You can change your mind while she is still in the field. If you follow later, she resumes walking to Pell as soon as town is active. The counter holds its eight drams until delivery. [Nell leaves ahead of the traveler](Verification/WorkshopShift-2026-12-13/19-nell-leaves-the-field.png)
+After booking, speak to Nell again to tell her to go ahead. She crosses on her own turn with the bulb. You can change your mind while she is still in the field. If you follow later, time spent away gives her a head start. On entering town the game checks up to 32 actual steps along her agreed route, stopping at danger or an obstruction. The handoff takes an ordinary turn. The counter holds its eight drams until delivery. [Nell leaves ahead of the traveler](Verification/WorkshopShift-2026-12-13/19-nell-leaves-the-field.png)
 
 The exact landing must be open for Nell’s load. The player can still
 enter town if Nell’s square is unsafe. She waits back in the field
