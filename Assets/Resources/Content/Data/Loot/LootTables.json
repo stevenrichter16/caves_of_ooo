@@ -1803,7 +1803,8 @@
           "TableRef": "ComponentAny",
           "Chance": 25
         },
-        { "Blueprint": "QuarrySweepings", "Chance": 30 }
+        { "Blueprint": "QuarrySweepings", "Chance": 30 },
+        { "Blueprint": "IronWashings", "Chance": 25 }
       ]
     },
     {

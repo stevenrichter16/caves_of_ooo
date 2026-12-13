@@ -183,6 +183,49 @@ namespace CavesOfOoo.Tests
             }
             Assert.Greater(packets,0);Assert.Less(packets,48);
         }
+        [Test]
+        public void ShallowOreCachesSometimesHoldOnePacketOfIronWashings()
+        {
+            int packets = 0;
+            for (int seed = 0; seed < 64; seed++)
+            {
+                var cache = Factory.CreateEntity("OreCache");
+                LootStocker.StockContainer(cache, "OreCacheT1", Factory, new System.Random(seed));
+                var lot = cache.GetPart<ContainerPart>().Contents.SingleOrDefault(item => item.BlueprintName == "IronWashings");
+                if (lot == null) continue;
+                Assert.AreSame(cache, lot.GetPart<PhysicsPart>().InInventory);
+                Assert.AreEqual(1, lot.GetPart<StackerPart>().StackCount);
+                packets++;
+            }
+            Assert.That(packets, Is.InRange(1, 63));
+        }
+
+        [Test]
+        public void ARecoveredPacketScreensIntoOneOrdinaryOreAndOneMeasureOfTrailSand()
+        {
+            Assert.True(Factory.Blueprints.ContainsKey("IronWashings"), "The traveler can find a physical packet.");
+            var packet = Carry("IronWashings");
+            var description = ExamineDocumentBuilder.BuildInventory(packet, Actor).ToPlainText();
+            Assert.That(description, Does.Contain("choir-iron ore").IgnoreCase);
+            Assert.That(description, Does.Contain("silver sand").IgnoreCase);
+            const string action = "MaterialProcess|screen_size_grades|";
+            Assert.False(Actions(packet).Any(row => row.Command.StartsWith(action) && !row.IsDisabled));
+            var tool = Sieve();
+            string command = Choice(packet, action);
+            Assert.True(Act(packet, command));
+            Assert.That(MessageLog.GetRecent(3), Does.Contain("You pack 1 silver sand + 1 choir-iron ore."));
+            Assert.False(Act(packet, command), "One finite lot can only be screened once.");
+            Assert.AreEqual(1, Count("ChoirIron"));
+            Assert.AreEqual(1, Count("SilverSand"));
+            var ore = Pack.Objects.Single(item => item.BlueprintName == "ChoirIron");
+            var sand = Pack.Objects.Single(item => item.BlueprintName == "SilverSand");
+            Assert.True(ore.HasPart<MineralPreparationPart>());
+            Assert.True(sand.HasPart<TrailMarkingPart>());
+            Assert.That(ore.GetPart<PhysicsPart>().Weight + sand.GetPart<PhysicsPart>().Weight, Is.EqualTo(packet.GetPart<PhysicsPart>().Weight));
+            Assert.That(TradeSystem.GetItemValue(ore) + TradeSystem.GetItemValue(sand), Is.LessThanOrEqualTo(TradeSystem.GetItemValue(packet)));
+            Assert.Contains(tool, Pack.Objects);
+        }
+
         [Test] public void LoadingAnOldCacheDoesNotInventSweepingsStock()
         {
             var cache=Factory.CreateEntity("OreCache");var original=Factory.CreateEntity("PaleSalt");Assert.True(cache.GetPart<ContainerPart>().AddItem(original));

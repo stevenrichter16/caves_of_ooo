@@ -87,3 +87,9 @@ At the west bridge Mira booked the other fish for five drams. The quote gave sev
 ## The same blade becomes supper
 
 I took the blade to the Second Bowl stove where Sella had just cooked the other half of my catch. The stove could cook fish but offered no way to thaw mine. Town stoves that provide cooking heat now also thaw frozen fish and dry wet gear. On the same saved traveler I thawed the blade, cooked the resulting cutlass perch and ate it. Each step used the regular game controls. The stove change and its neighboring cooking and fishing checks passed 166/166. [The thaw action beside Sella’s stove](13-thaw-at-second-bowl.png)
+
+## From a shallow ore cache to the pruning-post smith
+
+A shallow cache at (40,13) in Overworld.6.5.1 generated with glow-quartz, salt-bearing sweepings and iron-bearing washings. For this private test I supplied a hand sieve and placed the traveler near the cave entrance with no ore. I took just the washings. One pass through the sieve put one choir-iron ore and one silver sand in the pack. I carried both out of the mine and south to Cinderhold, fought a sari-snake en route and found Brinna sitting at home. I read her request, accepted it and handed her the recovered ore. The traveler went from 20 to 44 drams, received one fire clay and kept the sand and sieve. Brinna took the ore into her trade stock. [The untouched contents of the cache](14-sorted-quarry-cache.png)
+
+Fresh shallow caches can contain these washings. Existing caches retain their actual contents. Quarry and regional request checks passed 196/196. A later set of 318 checks passed 313, including the three new receipts for screening into a pack, beside a box and into a box. Five seasonal allotment checks failed in the larger run. Investigation continues separately.

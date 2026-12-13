@@ -127,6 +127,7 @@ namespace CavesOfOoo.Tests
             Assert.That(HandlingService.GetWeight(spoil), Is.EqualTo(3));
 
             Assert.That(Act(spoil, leave.Command), Is.True);
+            Assert.That(MessageLog.GetRecent(3), Does.Contain("You pack 2 fire clay. You leave 1 coarse grit at your feet."));
             var grit = cell.Objects.Single(e => e.BlueprintName == "CoarseGrit");
             Assert.That(Zone.GetEntityCell(grit), Is.SameAs(cell));
             Assert.That(grit.GetPart<StackerPart>().StackCount, Is.EqualTo(1));

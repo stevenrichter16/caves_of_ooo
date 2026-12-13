@@ -104,6 +104,7 @@ namespace CavesOfOoo.Tests
             Assert.False(Act(box, allToPack.Command));
             Assert.False(CellMenu(11, 10).Any(IsBoxScreeningRow));
             Assert.True(ChooseRow(KeepBoxGritChoice(), 11, 10));
+            Assert.That(MessageLog.GetRecent(3), Does.Contain("You pack 2 fire clay. You leave 1 coarse grit in the box."));
             var grit = container.Contents.Single();
             Assert.AreEqual("CoarseGrit", grit.BlueprintName);
             Assert.That(grit.ID, Is.Not.EqualTo(packet.ID));

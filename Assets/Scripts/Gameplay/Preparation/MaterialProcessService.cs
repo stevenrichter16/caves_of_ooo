@@ -328,13 +328,18 @@ namespace CavesOfOoo.Core
             if(!Final())return Refuse();
             foreach(var owner in products.Concat(received).Concat(inputs).Distinct())if(!Guard(owner,tx))return Refuse();
             tx.BeforeCommit(Final);
-            string message = quote.KeepGritInStock ? "You pack the finer material and leave the grit in the box."
-                : groundedGrit != null ? "You pack the finer fraction and leave the coarse grit loose at your feet."
-                : "You complete the quoted " + plan.Definition.Mode.ToLowerInvariant() + " work. The declared inputs are spent; the products are in your pack.";
+            var output = MaterialProcessActions.Outputs(plan.Factory, quote.Result);
+            string message = $"You pack {output}.";
+            if (quote.KeepGritInStock || groundedGrit != null)
+            {
+                var packed = MaterialProcessActions.Output(plan.Factory, quote.Result, 0);
+                var grit = MaterialProcessActions.Output(plan.Factory, quote.Result, 1);
+                string destination = quote.KeepGritInStock ? "in the box" : "at your feet";
+                message = $"You pack {packed}. You leave {grit} {destination}.";
+            }
             if (SeedFramePart.IsKnotflaxWork(plan.Definition))
             {
                 var sourceName = MaterialProcessActions.Label(plan.Factory, plan.Definition.SourceBlueprint);
-                var output = MaterialProcessActions.Outputs(plan.Factory, quote.Result);
                 message = $"You winnow {units} {sourceName} and get {output}.";
             }
             PreparationActions.Complete(tx,actor,input,command,message);

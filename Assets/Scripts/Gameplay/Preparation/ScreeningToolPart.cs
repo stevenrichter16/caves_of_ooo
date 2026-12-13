@@ -9,8 +9,8 @@ namespace CavesOfOoo.Core
         public int Order=>35;
         public void DescribeUse(DescribeContext context,UseGuide guide)
         {
-            guide.How.Add("Carry this sieve and examine a known packet to see what screening yields.");
-            guide.How.Add("Sort clay spoil for lining repairs and grit for footing. Quarry sweepings can supply pale-salt for weapon infusion and silver sand for trail marks.");
+            guide.How.Add("Examine a packet to see what it contains. Carry the sieve and select the packet to screen it.");
+            guide.How.Add("Clay spoil gives clay for repairs and grit for footing. In ore caches, salt-bearing sweepings yield pale-salt and iron-bearing washings yield choir-iron. Both also yield silver sand for trail marks.");
             guide.How.Add("Away from a public seed frame, rub one gathered knotflax bundle over the sieve to keep a seed. The fixed frame can also save chaff in fair weather.");
             guide.How.Add("On a dry floor under cover, use carried bellows and the sieve together to keep both the seed and the chaff.");
             guide.Needs.Add("An identified packet or gathered knotflax bundle and room for what you keep.");

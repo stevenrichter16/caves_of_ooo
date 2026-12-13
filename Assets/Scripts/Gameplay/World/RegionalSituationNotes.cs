@@ -86,7 +86,7 @@ namespace CavesOfOoo.Core
                 :d.Kind==RegionalSituationKind.Supply
                     ?" At this reading, the marked local supply is unavailable or exhausted. Outside goods still fulfill the request."
                     :" The marked consignment is unavailable. It cannot be accepted unless the original cargo becomes available again.";
-            string warning=d.SourceBiome==BiomeType.Grovelands?" Choir law charges standing for digging local mineral veins."
+            string warning=d.SourceBiome==BiomeType.Grovelands?" Choir law charges standing for digging local mineral veins. Some shallow ore caches hold iron-bearing washings. A hand sieve recovers the ore."
                 :d.SourceBiome==BiomeType.Sodden?" Follow the dry approach; heat makes peat release marsh gas. Leaving the marked bank intact earns three extra drams."
                 :d.SourceBiome==BiomeType.Beating?" Height exposure parches bare heads; headgear or actual interior shelter protects you."
                 :available==true?" The marked ripe rows can be harvested once, leaving stubble.":string.Empty;

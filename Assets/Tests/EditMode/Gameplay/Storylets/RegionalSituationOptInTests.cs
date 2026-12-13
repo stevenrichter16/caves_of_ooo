@@ -83,6 +83,11 @@ namespace CavesOfOoo.Tests
                 Assert.IsTrue(text.Contains("ordinary") || text.Contains("loose goods"), "The unique cargo requirement must not read as a normal supply purchase.");
             }
             else Assert.IsTrue(text.Contains("bought") || text.Contains("already carried") || text.Contains("outside goods"));
+            if (d.ItemBlueprint == "ChoirIron")
+            {
+                StringAssert.Contains("some shallow ore caches", text);
+                StringAssert.Contains("hand sieve", text);
+            }
             StringAssert.Contains(ItemLabel(d.RewardBlueprint), text);
             StringAssert.Contains(d.RewardDrams + " drams", text);
             var source = WorldMap.FromZoneID(d.SourceZoneId);

@@ -87,6 +87,20 @@
       "Tags": []
     },
     {
+      "Name": "IronWashings",
+      "Inherits": "Item",
+      "Parts": [
+        { "Name": "Render", "Params": [{ "Key": "DisplayName", "Value": "iron-bearing quarry washings" },{ "Key": "RenderString", "Value": "%" },{ "Key": "ColorString", "Value": "&c" },{ "Key": "RenderLayer", "Value": "5" }] },
+        { "Name": "Physics", "Params": [{ "Key": "Takeable", "Value": "true" },{ "Key": "Weight", "Value": "3" },{ "Key": "Category", "Value": "Materials" }] },
+        { "Name": "Stacker", "Params": [{ "Key": "StackCount", "Value": "1" },{ "Key": "MaxStack", "Value": "20" }] },
+        { "Name": "Commerce", "Params": [{ "Key": "Value", "Value": "19" }] },
+        { "Name": "SiftableStock", "Params": [{ "Key": "Contents", "Value": "SilverSand:1:0;ChoirIron:1:2" }] },
+        { "Name": "Examinable", "Params": [{ "Key": "Description", "Value": "Marked for salvage. The miners have washed the stone clean. Dark chips rattle in the pale sand at the bottom of the sack." }] }
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
       "Name": "DryClaySpoilHeap",
       "Inherits": "PhysicalObject",
       "Parts": [

@@ -60,9 +60,10 @@ namespace CavesOfOoo.Core
         internal static string Label(CavesOfOoo.Data.EntityFactory factory,string bp)
             => !string.IsNullOrEmpty(bp) && factory?.Blueprints.TryGetValue(bp, out var blueprint) == true
                 && blueprint.Parts.TryGetValue("Render",out var p) && p.TryGetValue("DisplayName",out var label) ? label : bp;
+        internal static string Output(CavesOfOoo.Data.EntityFactory factory, MaterialProcessDefinition definition, int index)
+            => definition.OutputCounts[index].ToString(CultureInfo.InvariantCulture) + " " + Label(factory, definition.OutputBlueprints[index]);
         internal static string Outputs(CavesOfOoo.Data.EntityFactory factory, MaterialProcessDefinition definition)
-            => string.Join(" + ", definition.OutputBlueprints.Select((bp, i) =>
-                definition.OutputCounts[i].ToString(CultureInfo.InvariantCulture) + " " + Label(factory, bp)));
+            => string.Join(" + ", definition.OutputBlueprints.Select((_, index) => Output(factory, definition, index)));
 
         private static string OutputNames(CavesOfOoo.Data.EntityFactory factory, MaterialProcessDefinition definition)
             => string.Join(" + ", definition.OutputBlueprints.Select(bp => Label(factory, bp)));
