@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
@@ -259,6 +260,9 @@ namespace CavesOfOoo.Core
             => Of(buyer) is { } demand && cargo != null && demand.Definition()?.Accepts(cargo.BlueprintName) == true && units > 0
                 ? Math.Min(units, Math.Max(0, demand.Remaining - Math.Max(0, pledged))) : 0;
 
+        internal static bool SetAsideDelivery(Entity buyer, int premiumUnits, InventoryTransferSnapshot delivery, InventoryTransaction transaction)
+            => premiumUnits == 0 || Of(buyer)?.Definition()?.Finite != true || delivery.TryConsumeReceivedUnits(premiumUnits, transaction);
+
         /// <summary>
         /// One completed transfer counted once: one lot, and its units. For a finite need
         /// the units leave the shelf at once, because they are for the work and not for
@@ -281,8 +285,8 @@ namespace CavesOfOoo.Core
             return Credit(buyer, new[] { (blueprint, premiumUnits) });
         }
 
-        // A mixed basket is one sale. Reserve the actual materials in that basket when
-        // a finite project consumes the delivery.
+        // The transfer already reserved the delivered units. Count the whole basket
+        // only after every item moved and its payment committed.
         internal static bool Credit(Entity buyer, IReadOnlyList<(string Blueprint, int Units)> goods)
         {
             if (goods == null || goods.Count == 0 || Of(buyer) is not { } demand
@@ -297,8 +301,6 @@ namespace CavesOfOoo.Core
             demand.TotalUnits = (int)Math.Min(int.MaxValue, (long)demand.TotalUnits + premiumUnits);
             if (!definition.Finite) return true;
             demand.Units = (int)Math.Min(int.MaxValue, (long)demand.Units + premiumUnits);
-            foreach (var line in goods)
-                CavesOfOoo.Concerns.ConcernItems.TakeCarried(buyer, line.Blueprint, line.Units);
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record("trade", "DemandSetAside", actor: null, target: buyer,
                     payload: new { place = demand.Place, site = demand.SiteId, wants = definition.Wants, units = premiumUnits, held = demand.Units, need = definition.Need });

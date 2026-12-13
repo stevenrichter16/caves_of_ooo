@@ -193,26 +193,10 @@ namespace CavesOfOoo.Core
             if (deal.Tender == TenderKind.None) return Refuse(deal, "no_shop", Explain("no_shop"), out failureReason);
             if (deal.IsEmpty) return Refuse(deal, "empty", Explain("empty"), out failureReason);
 
-            // What the trader's standing need would take of this deal, read before the
-            // goods move (a line can merge into the shelf's stack and lose its count).
-            // A part-stack sale from the quantity picker and a mixed barter both come
-            // through here, and must count on the buyer's tally exactly as a whole-stack
-            // counter sale does: once per completed deal, with its units.
-            List<(string Blueprint, int Units)> supply = null;
-            int premiumUnits = 0;
-            foreach (var line in deal.Gives)
-            {
-                int units = PlaceDemandPart.PremiumUnits(deal.Trader, line.Item, line.Count, premiumUnits);
-                if (units <= 0) continue;
-                supply ??= new List<(string, int)>();
-                supply.Add((line.Item.BlueprintName, units));
-                premiumUnits += units;
-            }
-
             var command = new DealCommand(deal);
             var result = InventorySystem.ExecuteCommand(command, deal.Player);
             if (!result.Success) return Refuse(deal, command.Reason ?? "transfer_failed", result.ErrorMessage, out failureReason);
-            bool shortage = PlaceDemandPart.Credit(deal.Trader, supply);
+            bool shortage = PlaceDemandPart.Credit(deal.Trader, command.Supply);
 
             MerchantStockService.ForgetOffer(deal);
             MessageLog.Add(Receipt(command));
@@ -221,7 +205,7 @@ namespace CavesOfOoo.Core
                 {
                     tender = command.Tender.ToString(), given = command.GivenNames, taken = command.TakenNames,
                     giveValue = command.GiveValue, takeValue = command.TakeValue, dramsPaid = command.DramsPaid,
-                    dramsReceived = command.DramsReceived, surplus = command.Surplus, shortage, premiumUnits
+                    dramsReceived = command.DramsReceived, surplus = command.Surplus, shortage, premiumUnits = command.PremiumUnits
                 });
             return true;
         }
@@ -269,6 +253,8 @@ namespace CavesOfOoo.Core
             readonly BarterDeal _deal;
             internal TenderKind Tender { get; private set; }
             internal int GiveValue, TakeValue, DramsPaid, DramsReceived, Surplus;
+            internal int PremiumUnits;
+            internal List<(string Blueprint, int Units)> Supply;
             internal string GivenNames = "", TakenNames = "", Reason;
             public string Name => "Barter";
             internal DealCommand(BarterDeal deal) { _deal = deal; }
@@ -317,7 +303,14 @@ namespace CavesOfOoo.Core
                 var given = new List<string>(); var taken = new List<string>();
                 foreach (var line in _deal.Gives)
                 {
-                    var moved = Move(transaction, player, line, pack, shelf, "The trader cannot carry that much weight.", given);
+                    int premium = PlaceDemandPart.PremiumUnits(trader, line.Item, line.Count, PremiumUnits);
+                    if (premium > 0)
+                    {
+                        Supply ??= new List<(string, int)>();
+                        Supply.Add((line.Item.BlueprintName, premium));
+                        PremiumUnits += premium;
+                    }
+                    var moved = Move(transaction, player, line, pack, shelf, "The trader cannot carry that much weight.", given, premium);
                     if (moved != null) return moved;
                 }
                 foreach (var line in _deal.Takes)
@@ -346,7 +339,7 @@ namespace CavesOfOoo.Core
             }
 
             InventoryCommandResult Move(InventoryTransaction transaction, Entity player, BarterDeal.Line line, InventoryPart from, InventoryPart to,
-                string tooHeavy, List<string> names)
+                string tooHeavy, List<string> names, int setAside = 0)
             {
                 string name = line.Count > 1 || line.Item.GetPart<StackerPart>() != null && line.Count != BarterDeal.Units(line.Item)
                     ? line.Count + " " + InventoryPart.GetUnitDisplayName(line.Item) : line.Item.GetDisplayName();   // "4 salvaged timber", not "4 salvaged timber (x6)"
@@ -370,6 +363,8 @@ namespace CavesOfOoo.Core
                 if (!destination.Apply(() => to.AddObject(moving))) return Fail("overweight", tooHeavy);
                 if (!destination.ClaimChanges(transaction, player, Name))
                     return Fail("in_transfer", "A destination stack is already being transferred.");
+                if (!PlaceDemandPart.SetAsideDelivery(to.ParentEntity, setAside, destination, transaction))
+                    return Fail("set_aside_refused", "The buyer could not set aside the delivered goods.");
                 names.Add(name);
                 return null;
             }

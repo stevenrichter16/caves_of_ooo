@@ -157,6 +157,72 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, camp.Pack + Hafts(pack));
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void ARepairUsesTheDeliveredWoodAndLeavesProtectedShelfStockAlone(bool useBasket)
+        {
+            var camp = Arrive();
+            var shelf = camp.Dremma.GetPart<InventoryPart>();
+            var reserved = factory.CreateEntity("SalvagedTimber");
+            reserved.SetTag("NoTrade");
+            reserved.GetPart<StackerPart>().StackCount = 3;
+            Assert.True(shelf.AddObject(reserved));
+            var cargo = Timber(camp, 8);
+            if (useBasket)
+            {
+                var deal = new BarterDeal(camp.Player, camp.Dremma);
+                Assert.True(deal.SetGive(cargo, 7));
+                Assert.True(Barter.TryDeal(deal, out string reason), reason);
+            }
+            else Assert.True(TradeSystem.SellToTrader(camp.Player, camp.Dremma, cargo));
+            Assert.True(shelf.Objects.Contains(reserved), "a sale cannot spend a different owner's protected supplies");
+            Assert.AreEqual(3, BarterDeal.Units(reserved));
+            Assert.AreEqual(useBasket ? 1 : 0, camp.Pack);
+            Assert.AreEqual(useBasket ? 1 : 2, shelf.Objects.Where(item => item.BlueprintName == "SalvagedTimber" && item != reserved).Sum(BarterDeal.Units));
+            Assert.AreEqual((1, Need, 1), (camp.Demand.Lots, camp.Demand.TotalUnits, camp.Demand.Rounds));
+        }
+
+        [Test]
+        public void SplittingAnArrivalAcrossTwoShelfStacksSetsAsideOnlyTheIncrease()
+        {
+            var camp = Arrive();
+            var shelf = camp.Dremma.GetPart<InventoryPart>();
+            var old = factory.CreateEntity("SalvagedTimber");
+            old.GetPart<StackerPart>().StackCount = old.GetPart<StackerPart>().MaxStack - 2;
+            int before = BarterDeal.Units(old);
+            Assert.True(shelf.AddObject(old));
+            Sell(camp, Timber(camp, 6));
+            Assert.True(shelf.Objects.Contains(old));
+            Assert.AreEqual(before, BarterDeal.Units(old));
+            Assert.AreEqual(before, camp.Shelf);
+            Assert.AreEqual(Need, camp.Demand.TotalUnits);
+        }
+
+        [Test]
+        public void AFailedBarterReturnsTheReservedTimberAndPaysForNoRepair()
+        {
+            var camp = Arrive();
+            var wood = Timber(camp, Need);
+            var pack = camp.Player.GetPart<InventoryPart>();
+            var shelf = camp.Dremma.GetPart<InventoryPart>();
+            var heavy = factory.CreateEntity("Hatchet");
+            heavy.GetPart<RenderPart>().DisplayName = "heavy hatchet";
+            Assert.True(shelf.AddObject(heavy));
+            heavy.GetPart<PhysicsPart>().Weight = 200;
+            pack.MaxWeight = 20;
+            TradeSystem.SetDrams(camp.Player, 1000);
+            var deal = new BarterDeal(camp.Player, camp.Dremma);
+            Assert.True(deal.SetGive(wood, Need));
+            Assert.True(deal.SetTake(heavy, 1));
+            int purse = TradeSystem.GetDrams(camp.Player);
+            Assert.False(Barter.TryDeal(deal, out _));
+            Assert.AreEqual(purse, TradeSystem.GetDrams(camp.Player));
+            Assert.True(pack.Objects.Contains(wood));
+            Assert.AreEqual(Need, camp.Pack);
+            Assert.True(shelf.Objects.Contains(heavy));
+            Assert.AreEqual((0, 0, 0), (camp.Demand.Lots, camp.Demand.TotalUnits, camp.Demand.Rounds));
+            Assert.Less((int)camp.Line.Stage, (int)RepairStage.TemporarilyPurified);
+        }
+
         /// <summary>
         /// Found in play on 2026-12-12: his chat said nothing about timber, so the need
         /// could only be read off him. He now says it while he is short, and stops when

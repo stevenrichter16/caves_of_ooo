@@ -43,6 +43,22 @@ namespace CavesOfOoo.Core.Inventory
             return true;
         }
 
+        // Set aside only what this transfer actually added. The incoming item
+        // can fill an existing stack, become a new one, or do both.
+        internal bool TryConsumeReceivedUnits(int units, InventoryTransaction transaction)
+        {
+            if (_inventory == null || transaction == null || units < 0) return false;
+            foreach (var entry in _changed)
+            {
+                int added = Math.Min(units, entry.AddedUnits(_list));
+                for (int n = 0; n < added; n++)
+                    if (!_inventory.TryStageConsumeOne(entry.Item, transaction)) return false;
+                units -= added;
+                if (units == 0) return true;
+            }
+            return units == 0;
+        }
+
         /// <summary>Seal the actual recipients of a transfer, including its merge targets.</summary>
         internal void WatchChangedOwners(InventoryTransaction transaction)
         {
@@ -94,6 +110,8 @@ namespace CavesOfOoo.Core.Inventory
             internal bool HasChanged(List<Entity> list) => Item != null &&
                 ((Index >= 0) != list.Contains(Item) || (_stacker?.StackCount ?? 1) != _count
                 || _physics?.InInventory != _carriedBy || _physics?.Equipped != _equippedBy || _clay.Changed(Item));
+            internal int AddedUnits(List<Entity> list) => !list.Contains(Item) ? 0
+                : Math.Max(0, (_stacker?.StackCount ?? 1) - (Index < 0 ? 0 : _count));
             internal void Restore()
             {
                 if (_stacker != null) _stacker.StackCount = _count;

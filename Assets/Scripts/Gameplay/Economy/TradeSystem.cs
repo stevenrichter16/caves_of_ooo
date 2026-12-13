@@ -300,7 +300,6 @@ namespace CavesOfOoo.Core
             string soldName = soldUnits > 1
                 ? soldUnits + " " + InventoryPart.GetUnitDisplayName(item) : itemName;
             string blueprint = item.BlueprintName;
-            int premiumUnits = PlaceDemandPart.PremiumUnits(trader, item, item.GetPart<StackerPart>()?.StackCount ?? 1);
             var command = new SellTransferCommand(trader, item);
             var result = InventorySystem.ExecuteCommand(command, seller);
             if (!result.Success)
@@ -313,6 +312,7 @@ namespace CavesOfOoo.Core
             // diag stream, and the counter's tally would never be written at all.
             // Counted from what was read before the transfer: merging into the counter's own
             // stack changes the item's count, and a count read afterwards would be the shelf's.
+            int premiumUnits = command.PremiumUnits;
             bool shortage = PlaceDemandPart.Credit(trader, blueprint, premiumUnits);
             MessageLog.Add($"You sell {soldName} for {price} dram{(price == 1 ? "" : "s")}.");
             if (Diag.IsChannelEnabled("trade"))
@@ -336,6 +336,7 @@ namespace CavesOfOoo.Core
         {
             private readonly Entity _trader, _item;
             internal int Price { get; private set; }
+            internal int PremiumUnits { get; private set; }
             internal double Performance { get; private set; }
             public string Name => "SellToTrader";
             internal SellTransferCommand(Entity trader, Entity item)
@@ -354,6 +355,7 @@ namespace CavesOfOoo.Core
                 if (!CanBeTraded(_item, context.Actor, _trader, "Sell"))
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, $"You can't trade {_item.GetDisplayName()}.");
                 Performance = GetTradePerformance(context.Actor); Price = GetSellPrice(_item, Performance, _trader);
+                PremiumUnits = PlaceDemandPart.PremiumUnits(_trader, _item, BarterDeal.Units(_item));
                 if (GetDrams(_trader) < Price)
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "The trader can't afford that.");
                 if (UnequipCommand.CaptureEquippedState(context, _item).HasLocation)
@@ -378,6 +380,8 @@ namespace CavesOfOoo.Core
 
                 if (!destination.ClaimChanges(transaction, context.Actor, Name))
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "A destination stack is already being transferred.");
+                if (!PlaceDemandPart.SetAsideDelivery(_trader, PremiumUnits, destination, transaction))
+                    return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "The buyer could not set aside the delivered goods.");
                 transaction.DeferCurrencyTransfer(_trader, context.Actor, Price);
                 return InventoryCommandResult.Ok();
             }
