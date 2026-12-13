@@ -1,3 +1,11 @@
+**December 13, 2026 — The cost of using a five-blot note.** At Ivrin's
+counter the deal screen now names the short payer and how many drams
+they need. Doreth's 15-dram job covered the shortfall. A real cast from
+the purchased book and five recovered blots completed the comparison
+with keeping the note for a loan. The original writing vial kept its
+previous 20 blots through Continue. All 128 focused cases passed.
+[Mac comparison](Verification/MachineSystems/QuillholdBookCharge20261213/README.md)
+
 **December 13, 2026 — Standing on a recorded pickup route.** The booking menu
 keeps the named route visible when the traveler blocks its first square.
 Stepping aside restored Ressa's 16-dram clay offer and Sella's 10-dram

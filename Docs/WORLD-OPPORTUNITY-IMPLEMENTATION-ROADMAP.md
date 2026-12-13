@@ -1,3 +1,10 @@
+**Spend a measured dose elsewhere for #2, #8, #36 and #39.**
+A Quillhold note's five blots can refill one spent charge in Ivrin's
+book. A local paid job covered the gap between the traveler's first
+offer and the book price. The deal now reports that gap for either
+payer. The loan shelf remains useful to a lighter traveler.
+[Playtest and exact quantities](Verification/MachineSystems/QuillholdBookCharge20261213/README.md)
+
 **Collect fuel at a Stump foothill seep for #11, #14 and #18.**
 Nearby C and Examine show the drawable oil and its practical use.
 The traveler can walk around the slick or fill a flask from the dry

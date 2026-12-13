@@ -1,0 +1,210 @@
+{
+  "phases": {
+    "earned-book": {
+      "tick": 3810,
+      "hp": "27/40",
+      "at": [
+        36,
+        6
+      ],
+      "shelf": null,
+      "issued": true,
+      "ink": 50,
+      "drams": 1,
+      "objects": [
+        {
+          "id": "9873",
+          "bp": "LiquidFlask",
+          "holder": "pack",
+          "Volume": 5,
+          "Capacity": 12
+        },
+        {
+          "id": "12619",
+          "bp": "WritingInkVial",
+          "holder": "pack",
+          "Volume": 20,
+          "Capacity": 25
+        },
+        {
+          "id": "12620",
+          "bp": "InkNote",
+          "holder": "pack",
+          "Blots": 0
+        },
+        {
+          "id": "14936",
+          "bp": "ShatteredRimeGrimoire",
+          "holder": "pack",
+          "Charges": 10,
+          "MaxCharges": 10
+        },
+        {
+          "id": "12593",
+          "bp": "QuillholdLoanDryingBreeze",
+          "holder": "shelf"
+        }
+      ]
+    },
+    "cast": {
+      "tick": 4330,
+      "hp": "27/40",
+      "at": [
+        39,
+        11
+      ],
+      "shelf": null,
+      "issued": true,
+      "ink": 50,
+      "drams": 1,
+      "objects": [
+        {
+          "id": "9873",
+          "bp": "LiquidFlask",
+          "holder": "pack",
+          "Volume": 5,
+          "Capacity": 12
+        },
+        {
+          "id": "12619",
+          "bp": "WritingInkVial",
+          "holder": "pack",
+          "Volume": 20,
+          "Capacity": 25
+        },
+        {
+          "id": "12620",
+          "bp": "InkNote",
+          "holder": "pack",
+          "Blots": 0
+        },
+        {
+          "id": "14936",
+          "bp": "ShatteredRimeGrimoire",
+          "holder": "pack",
+          "Charges": 9,
+          "MaxCharges": 10
+        },
+        {
+          "id": "12593",
+          "bp": "QuillholdLoanDryingBreeze",
+          "holder": "shelf"
+        }
+      ]
+    },
+    "recharged-save": {
+      "tick": 4340,
+      "hp": "19/40",
+      "at": [
+        39,
+        11
+      ],
+      "shelf": null,
+      "issued": true,
+      "ink": 50,
+      "drams": 1,
+      "objects": [
+        {
+          "id": "9873",
+          "bp": "LiquidFlask",
+          "holder": "pack",
+          "Volume": 0,
+          "Capacity": 12
+        },
+        {
+          "id": "12619",
+          "bp": "WritingInkVial",
+          "holder": "pack",
+          "Volume": 20,
+          "Capacity": 25
+        },
+        {
+          "id": "12620",
+          "bp": "InkNote",
+          "holder": "pack",
+          "Blots": 0
+        },
+        {
+          "id": "14936",
+          "bp": "ShatteredRimeGrimoire",
+          "holder": "pack",
+          "Charges": 10,
+          "MaxCharges": 10
+        },
+        {
+          "id": "12593",
+          "bp": "QuillholdLoanDryingBreeze",
+          "holder": "shelf"
+        }
+      ]
+    },
+    "continued-save": {
+      "tick": 4340,
+      "hp": "19/40",
+      "at": [
+        39,
+        11
+      ],
+      "shelf": null,
+      "issued": true,
+      "ink": 50,
+      "drams": 1,
+      "objects": [
+        {
+          "id": "9873",
+          "bp": "LiquidFlask",
+          "holder": "pack",
+          "Volume": 0,
+          "Capacity": 12
+        },
+        {
+          "id": "12619",
+          "bp": "WritingInkVial",
+          "holder": "pack",
+          "Volume": 20,
+          "Capacity": 25
+        },
+        {
+          "id": "12620",
+          "bp": "InkNote",
+          "holder": "pack",
+          "Blots": 0
+        },
+        {
+          "id": "14936",
+          "bp": "ShatteredRimeGrimoire",
+          "holder": "pack",
+          "Charges": 10,
+          "MaxCharges": 10
+        },
+        {
+          "id": "12593",
+          "bp": "QuillholdLoanDryingBreeze",
+          "holder": "shelf"
+        }
+      ]
+    }
+  },
+  "inventory_actions": "item menu 0: read | re-ink (9/10 to 10/10; 5 blots from liquid flask, 5 to 0) | re-ink (9/10 to 10/10; 5 blots from writing ink vial, 20 to 15) | examine | Label item | Drop",
+  "re_ink_message": "log: You re-ink Rite of the Shattered Rime for 5 blots. Charges 10/10. 0 blots left in the vessel.",
+  "player_short": "Give 34   Take 48   You pay 14 drams. You need 11 more drams.",
+  "trader_short": "Give 34   Take 0   You receive 34 drams. Trader needs 34 more drams.",
+  "funded_purchase": "log: You trade 4 gladroot seed, 2 emberwheat seed, 2 healing tonic, 2 dried meat, silver sand, 3 lamp oil for Rite of the Shattered Rime. You pay 14 drams.",
+  "initial_fixture_hashes_verified": 4,
+  "native_results": {
+    "both-red": {
+      "total": "2",
+      "passed": "0",
+      "failed": "2",
+      "skipped": "0",
+      "inconclusive": "0"
+    },
+    "green": {
+      "total": "128",
+      "passed": "128",
+      "failed": "0",
+      "skipped": "0",
+      "inconclusive": "0"
+    }
+  }
+}

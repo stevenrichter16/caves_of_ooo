@@ -78,6 +78,38 @@ namespace CavesOfOoo.Tests
             typeof(TradeUI).GetField(panel == 0 ? "_leftCursor" : "_rightCursor", Private).SetValue(ui, index);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ADramDealShowsWhoIsShortBeforeTheOffer(bool playerPays)
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var owner = playerPays ? trader : player;
+            var payer = playerPays ? player : trader;
+            var item = Give(owner, "ShatteredRimeGrimoire");
+            ui.Open(trader);
+            ui.DealKey(KeyCode.D);
+            Select(ui, playerPays ? 0 : 1, 0);
+            ui.DealKey(KeyCode.RightArrow);
+            int due = System.Math.Abs(ui.Deal.Balance);
+            Assert.Greater(due, 2);
+            TradeSystem.SetDrams(payer, due - 2);
+
+            ui.DealKey(KeyCode.LeftArrow);
+            ui.DealKey(KeyCode.RightArrow);
+            string quote = ui.DealSummary(out var color);
+            Assert.That(ScreenText(ui), Does.Contain(quote));
+            Assert.That(quote, Does.Contain(playerPays ? "You need 2 more drams" : "Trader needs 2 more drams"));
+            Assert.That(color, Is.EqualTo(QudColorParser.BrightRed));
+            Assert.AreSame(item, owner.GetPart<InventoryPart>().Objects.Single(i => i == item));
+            Assert.That(TradeSystem.GetDrams(payer), Is.EqualTo(due - 2));
+
+            TradeSystem.SetDrams(payer, due - 1);
+            Assert.That(ui.DealSummary(out _), Does.Contain("1 more dram.").And.Not.Contain("1 more drams"));
+            TradeSystem.SetDrams(payer, due);
+            Assert.That(ui.DealSummary(out color), Does.Contain(playerPays ? $"You pay {due}" : $"You receive {due}").And.Not.Contain("need"));
+            Assert.That(color, Is.EqualTo(QudColorParser.BrightYellow));
+        }
+
         [Test] public void ABarterTraderOpensTheBarterScreen()
         {
             var (_, _, trader, ui) = Screen(Deep);

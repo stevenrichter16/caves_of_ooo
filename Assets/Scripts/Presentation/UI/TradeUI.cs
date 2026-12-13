@@ -562,9 +562,15 @@ namespace CavesOfOoo.Rendering
                 if (balance > 0) { color = QudColorParser.BrightYellow; return text + "They keep " + balance + " over."; }
                 color = QudColorParser.BrightGreen; return text + "Even.";
             }
-            if (balance < 0) { color = _deal.Refusal() == null ? QudColorParser.BrightYellow : QudColorParser.BrightRed; return text + "You pay " + (-balance) + " drams."; }
-            if (balance > 0) { color = _deal.Refusal() == null ? QudColorParser.BrightYellow : QudColorParser.BrightRed; return text + "You receive " + balance + " drams."; }
-            color = QudColorParser.BrightGreen; return text + "Even.";
+            if (balance == 0) { color = QudColorParser.BrightGreen; return text + "Even."; }
+            int amount = System.Math.Abs(balance);
+            string unit = amount == 1 ? "dram" : "drams";
+            text += (balance < 0 ? "You pay " : "You receive ") + amount + " " + unit + ".";
+            int missing = _deal.MissingDrams(balance);
+            color = missing > 0 ? QudColorParser.BrightRed : QudColorParser.BrightYellow;
+            if (missing == 0) return text;
+            string who = balance < 0 ? "You need" : "Trader needs";
+            return text + $" {who} {missing} more {(missing == 1 ? "dram" : "drams")}.";
         }
 
     }

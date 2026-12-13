@@ -112,9 +112,13 @@ namespace CavesOfOoo.Core
             if (IsEmpty) return "empty";
             int balance = Balance;
             if (Tender == TenderKind.Barter) return balance < 0 ? "short" : null;
-            if (balance < 0 && TradeSystem.GetDrams(Player) < -balance) return "cannot_afford";
-            if (balance > 0 && TradeSystem.GetDrams(Trader) < balance) return "trader_cannot_afford";
-            return null;
+            return MissingDrams(balance) > 0 ? (balance < 0 ? "cannot_afford" : "trader_cannot_afford") : null;
+        }
+
+        internal int MissingDrams(int balance)
+        {
+            var payer = balance < 0 ? Player : Trader;
+            return Math.Max(0, Math.Abs(balance) - TradeSystem.GetDrams(payer));
         }
 
         /// <summary>Close the gap with salt (goods tagged <see cref="RegionalValue.SaltTag"/>). Short: first return

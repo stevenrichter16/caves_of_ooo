@@ -174,6 +174,20 @@ flask. Prior cellar expeditions already tested ordinary sealed ink on an
 earned, depleted book. [Two vessels](Verification/MachineSystems/QuillholdNoteDose20261213/two-vessels.png) ·
 [Continued save quantities](Verification/MachineSystems/QuillholdNoteDose20261213/continued.json)
 
+**Five blots can pay for a cast.** That same traveler earned 15 drams
+from Doreth and bought Ivrin's only copy of the Rite of the Shattered
+Rime. One cast against a wild sari-snake spent one of its ten charges.
+The book offered a choice between the five blots in the ordinary flask
+and five from the writing vial. Choosing the flask restored the charge.
+Fresh Continue kept the book full, the flask empty, the note dry and
+all 20 blots in the writing vial. A borrowed Drying Breeze still has
+value to a traveler who would prefer to keep the note as tender.
+
+At a cash trader's deal screen, a short purse now shows who needs more
+drams and exactly how many. At Ivrin's counter, goods worth 34 toward
+a 48-dram book left 14 to pay. With three in hand the traveler could
+see that an 11-dram job would cover the gap. [Trade and ink receipts](Verification/MachineSystems/QuillholdBookCharge20261213/README.md)
+
 ### Writing ink for Tine’s last copy
 
 The scribe’s existing supply approach needs three equal portions of
