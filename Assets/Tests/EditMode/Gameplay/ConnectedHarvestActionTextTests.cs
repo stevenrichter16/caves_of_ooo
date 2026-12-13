@@ -7,6 +7,27 @@ namespace CavesOfOoo.Tests
     /// <summary>Public blueprint parameter contract, independent of the new pallet.</summary>
     public sealed class ConnectedHarvestActionTextTests
     {
+        [Test]
+        public void HarvestingTwoCordNamesTheYieldOnceEvenAfterItStacks()
+        {
+            using var scope = new DensityLootTestScope();
+            var previous = HarvestablePart.Factory;
+            try
+            {
+                HarvestablePart.Factory = scope.Factory;
+                var zone = new Zone("field");
+                var bundle = scope.Factory.CreateEntity("RepairCordBundle");
+                var actor = scope.Factory.CreateEntity("Player");
+                Assert.True(zone.AddEntity(actor, 10, 10));
+                Assert.True(zone.AddEntity(bundle, 11, 10));
+                Assert.True(DensityHarvestSecurityTests.Act(bundle, actor, zone));
+                var product = actor.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "KnotflaxCord");
+                Assert.That(product.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+                Assert.That(MessageLog.GetLast(), Is.EqualTo("You harvest dry knotflax bundle: 2 x knotflax cord."));
+            }
+            finally { HarvestablePart.Factory = previous; }
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void ConfiguredDisplayUsesTheExistingHarvestCommandAndSurvivesSave(bool custom)
         {
