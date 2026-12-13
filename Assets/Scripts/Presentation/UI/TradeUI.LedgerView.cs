@@ -207,7 +207,7 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(x + 411, 146, 82, 24), _deal != null ? "In offer" : "Qty", LMuted, 15,
                 FontStyle.Normal, TextAnchor.MiddleRight);
             string tender = _tender == TenderKind.Drams ? "Drams" : "Value";
-            TradeText(new Rect(x + 493, 146, 99, 24), _deal != null ? tender + " / item" : tender, LMuted, 15,
+            TradeText(new Rect(x + 493, 146, 99, 24), tender, LMuted, 15,
                 FontStyle.Normal, TextAnchor.MiddleRight);
             if (rows.Count == 0)
             {
@@ -245,7 +245,7 @@ namespace CavesOfOoo.Rendering
             string count = _deal == null ? "×" + units : marked + " / " + units;
             TradeText(new Rect(x + 411, y, 82, TradeRowHeight), count, marked > 0 ? LGreen : LMuted,
                 16, FontStyle.Normal, TextAnchor.MiddleRight);
-            string value = (_deal == null ? row.Price : UnitQuote(row.Item, buying)).ToString();
+            string value = (_deal == null ? row.Price : _deal.QuoteLine(row.Item, buying, Mathf.Max(1, marked))).ToString();
             TradeText(new Rect(x + 496, y, 96, TradeRowHeight), value, LInk, 17, FontStyle.Normal, TextAnchor.MiddleRight);
         }
 
@@ -258,11 +258,13 @@ namespace CavesOfOoo.Rendering
                 TradeText(new Rect(38, 653, 1000, 29), row.Name, LInk, 21, FontStyle.Bold);
                 bool buying = _panel == 0;
                 int units = BarterDeal.Units(row.Item);
+                int marked = _deal == null ? 0 : MarkedCount(row.Item, buying);
                 string quantity = _deal == null ? (units == 1 ? "1 item" : units + " items · whole stack")
-                    : MarkedCount(row.Item, buying) + " / " + units + " in offer";
+                    : marked + " / " + units + " in offer";
                 string tender = _tender == TenderKind.Drams ? " drams" : " value";
                 string quote = _deal == null ? row.Price + tender
-                    : UnitQuote(row.Item, buying) + tender + " per item";
+                    : _deal.QuoteLine(row.Item, buying, Mathf.Max(1, marked)) + tender
+                        + (marked == 0 ? " for one" : " for the marked goods");
                 TradeText(new Rect(38, 683, 1000, 23), $"{quantity}   ·   {row.Weight} lb total   ·   {quote}", LMuted, 17);
                 TradeButton(TradeExamineButton, "Examine   [F1]", false);
             }
@@ -278,10 +280,6 @@ namespace CavesOfOoo.Rendering
                 : (_panel == 0 ? "[Enter] Buy stack" : "[Enter] Sell") + "     [Tab] Switch side     [D] Compose deal     [Esc] Close";
             TradeText(new Rect(24, 766, 1232, 28), controls, LMuted, 17);
         }
-
-        private int UnitQuote(Entity item, bool buying) => buying
-            ? TradeSystem.GetBuyPrice(item, _performance, _trader, 1)
-            : TradeSystem.GetSellPrice(item, _performance, _trader, 1);
 
         private void RenderTradeConfirmation()
         {

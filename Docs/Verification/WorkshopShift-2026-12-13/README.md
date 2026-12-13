@@ -175,3 +175,9 @@ A sky-sari followed the quarry traveler into Wellmeet's roofed hall. The bird co
 I used a private controlled start on open Beating sand with a hostile sky-sari six cells away and a shade awning in my pack. At (5,7) the bird cast its shadow over me. I pitched the awning at (4,7), stayed still, saved, quit and chose Continue. On the next wait the bird broke off at the canopy. I still had 32 HP. Repeating from the initial save and waiting in the open instead produced a critical hit for 32 and killed the traveler. [The sky-sari breaks off its dive after Continue](25-awning-turns-a-dive.png)
 
 Four native cases reproduced marking a target through a roof, launching from cover, landing through a roof, and striking through a newly raised canopy. The final sky-sari, shelter and cue selection passed 144/144. The comparison above used real turns and the ordinary set-down action. The starting position, awning and hostile bird were supplied for the comparison.
+
+## Mixed offers show what each marked item contributes
+
+The first Wellmeet deal showed a unit value of five beside both materials while the offer itself totaled 23. F1 also understated the grit by one. The ledger now shows the value of the marked quantity on each line. For unmarked goods it previews one unit at the remaining rate. F1 uses the same offer and its order of addition.
+
+I loaded the saved traveler back at Elveth's counter, marked three sand and one grit, and requested one pale-salt. The two selling lines showed 17 and 6. The payout and salt both showed 23. I selected the grit and its detail strip also showed six. The native reader initially quoted five for that line; the corrected trade, camp and mining selection passed 149/149. [The marked lines add up to the offer](26-mixed-barter-line-values.png)

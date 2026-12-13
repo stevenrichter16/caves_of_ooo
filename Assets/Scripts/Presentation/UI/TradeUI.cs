@@ -26,7 +26,7 @@ namespace CavesOfOoo.Rendering
             bool buying = (_confirmActive ? _confirmPanel : _panel) == 0;
             int? count = _deal == null ? null : MarkedCount(row.Item, buying);
             return InventoryDecisionDetails.Trade(PlayerEntity, _trader, row.Item, buying, count,
-                selectedCount: _confirmActive && !buying ? _confirmCount : null);
+                selectedCount: _confirmActive && !buying ? _confirmCount : null, deal: _deal);
         }
 
         internal bool ConsumeExamineRequest()

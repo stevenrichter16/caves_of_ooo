@@ -214,6 +214,33 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ExaminingOneBallastLineShowsItsActualShareOfTheMixedOffer()
+        {
+            var (_, zone, buyer, seller) = WellmeetMarket();
+            var sand = CarryGoods(seller, "SilverSand", 3);
+            var grit = CarryGoods(seller, "CoarseGrit", 1);
+            var host = new GameObject("Wellmeet barter");
+            try
+            {
+                var screen = host.AddComponent<CavesOfOoo.Rendering.TradeUI>();
+                screen.PlayerEntity = seller;
+                screen.CurrentZone = zone;
+                screen.Open(buyer);
+                Assert.True(screen.Deal.SetGive(sand, 3));
+                int sandValue = screen.Deal.GiveValue;
+                Assert.True(screen.Deal.SetGive(grit, 1));
+                int gritValue = screen.Deal.GiveValue - sandValue;
+                var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                typeof(CavesOfOoo.Rendering.TradeUI).GetField("_panel", flags).SetValue(screen, 1);
+                var goods = seller.GetPart<InventoryPart>().Objects.Where(item => item.HasPart<CommercePart>()
+                    && TradeSystem.CanBeTraded(item, seller, buyer, "Sell")).ToList();
+                typeof(CavesOfOoo.Rendering.TradeUI).GetField("_rightCursor", flags).SetValue(screen, goods.IndexOf(grit));
+                Assert.That(screen.SelectedDecisionDetails(), Does.Contain($"Marked line: {gritValue} value."));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
+        }
+
+        [Test]
         public void APartialBarterUsesOnlyItsShareAndAnEmptyShelfCannotPromiseSalt()
         {
             var (_, _, buyer, seller) = WellmeetMarket();

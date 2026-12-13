@@ -132,7 +132,8 @@ namespace CavesOfOoo.Rendering
                 }
             return header + (remaining <= 0 ? "\nThe entire stack can merge without a new entry." : "\nContainer is full; this stack needs a new entry.");
         }
-        public static string Trade(Entity actor, Entity trader, Entity item, bool buying, int? markedCount = null, int? selectedCount = null)
+        public static string Trade(Entity actor, Entity trader, Entity item, bool buying, int? markedCount = null, int? selectedCount = null,
+            BarterDeal deal = null)
         {
             if (actor == null || trader == null || !Owned(buying ? trader : actor, item)) return null;
             double perf = TradeSystem.GetTradePerformance(actor);
@@ -140,13 +141,13 @@ namespace CavesOfOoo.Rendering
             {
                 bool barter = Tender.For(trader) == TenderKind.Barter;
                 string tender = barter ? " value" : " drams";
-                int unitPrice = buying ? TradeSystem.GetBuyPrice(item, perf, trader, 1) : TradeSystem.GetSellPrice(item, perf, trader, 1);
+                deal ??= new BarterDeal(actor, trader);
+                int unitPrice = deal.QuoteLine(item, buying, 1);
                 int count = markedCount.Value;
-                int total = count <= 0 ? 0 : buying ? TradeSystem.GetBuyPrice(item, perf, trader, count)
-                    : TradeSystem.GetSellPrice(item, perf, trader, count);
+                int total = deal.QuoteLine(item, buying, count);
                 return BaseItem(item) + "\n\n" + (buying ? "Take from merchant" : "Give from your pack")
                     + "\nIn offer: " + count + " of " + BarterDeal.Units(item) + ".\n"
-                    + Weight(item) + "\nPer item: " + unitPrice + tender + ".\nMarked line: " + total + tender + "."
+                    + Weight(item) + "\nFor one: " + unitPrice + tender + ".\nMarked line: " + total + tender + "."
                     + "\nReview the balance of the whole offer before confirming.";
             }
             int available = Math.Max(1, BarterDeal.Units(item));

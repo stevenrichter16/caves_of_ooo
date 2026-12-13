@@ -48,6 +48,24 @@ namespace CavesOfOoo.Core
         public int Giving(Entity item) => CountIn(gives, item);
         public int Taking(Entity item) => CountIn(takes, item);
 
+        /// <summary>Quote this line in the order in which the goods were offered.
+        /// Goods still outside the offer would be added after its current lines.</summary>
+        public int QuoteLine(Entity item, bool buying, int count)
+        {
+            if (item == null || count <= 0) return 0;
+            if (buying) return TradeSystem.GetBuyPrice(item, Performance, Trader, count);
+            int pledged = 0;
+            if (PlaceDemandPart.Of(Trader)?.Wanted(item) == true)
+            {
+                foreach (var line in gives)
+                {
+                    if (line.Item == item) break;
+                    pledged += PlaceDemandPart.PremiumUnits(Trader, line.Item, line.Count, pledged);
+                }
+            }
+            return TradeSystem.GetSellPrice(item, Performance, Trader, count, pledged);
+        }
+
         /// <summary>Put <paramref name="count"/> units of an item from the player's pack into the deal (clamped to
         /// the stack; 0 removes the line). False when nothing changed or the item may not join: it is not in the
         /// pack, it may not be traded, or the trader keeps no shop.</summary>
