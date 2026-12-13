@@ -51,3 +51,9 @@ I reopened the same unmodified save beside Dovrin at tick 4250. This time he ask
 For the sale I used a separate copy with two fresh fish of each kind placed in the pack. I offered two cutlass perch and one lake perch in a single deal. Dovrin paid the quoted 15 drams, the purse went from 22 to 37, and one lake perch stayed with the traveler. Both species count against the same demand. Repairing the weir ends the premium for both. A frozen fish blade and an already roasted meal keep their ordinary trade value. [Dovrin receives the mixed catch](08-dovrin-buys-the-catch.png)
 
 The returning-buyer and mixed-catch cases each failed before their respective fixes. All 71 cases in the combined settlement demand, barter and return check passed.
+
+## A survey camp uses timber and rough field hafts in the same repair
+
+I loaded the November 15 Drowned Ledger save in a private copy with four salvaged timber and three rough field hafts added to the pack. I walked from (39,11) to (69,6), beside Tovren Vask at (70,6). His greeting named both kinds. One sale paid 19 drams for the seven pieces. The crew used four timber and two hafts, and the spare haft appeared on the merchant's shelf. My purse rose from 30 to 49.
+
+I saved, quit, reopened the Mac player and examined Tovren. The survey line was holding for about two more game days, and his ledger showed one delivery and one repair. The permanent oak repair remains a separate option. The new mixed-material test failed before the change. All 92 selected demand, barter and weir cases passed afterward. I also corrected the rack greeting, which had claimed Tovren did not trade in coin immediately before he paid me. [The survey line after Continue](09-survey-line-after-continue.png)

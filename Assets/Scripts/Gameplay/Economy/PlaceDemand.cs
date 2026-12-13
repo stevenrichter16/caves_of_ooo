@@ -31,6 +31,8 @@ namespace CavesOfOoo.Core
         public string[] Tables { get; }
         public string Wants { get; }
         public string WantsName { get; }
+        private readonly string singularName;
+        public string QuantityName(int units) => units == 1 && !string.IsNullOrEmpty(singularName) ? singularName : WantsName;
         public IReadOnlyList<string> Alternatives { get; }
         public bool Accepts(string blueprint) => !string.IsNullOrEmpty(blueprint)
             && (blueprint == Wants || Alternatives.Contains(blueprint));
@@ -71,7 +73,8 @@ namespace CavesOfOoo.Core
         {
             Place = row.Place; SiteId = row.SiteId; StockTable = row.StockTable;
             Tables = (row.StockTable ?? "").Split(',').Select(name => name.Trim()).Where(name => name.Length > 0).ToArray();
-            Wants = row.Wants; Alternatives = row.Alternatives ?? Array.Empty<string>(); WantsName = row.WantsName; Reason = row.Reason; Supplied = row.Supplied;
+            Wants = row.Wants; Alternatives = row.Alternatives ?? Array.Empty<string>();
+            WantsName = row.WantsName; singularName = row.SingularName; Reason = row.Reason; Supplied = row.Supplied;
             Need = row.Need; Holds = row.Holds; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer; Asks = row.Asks;
         }
         public bool Whole => !string.IsNullOrEmpty(Place) && !string.IsNullOrEmpty(SiteId)
@@ -84,7 +87,7 @@ namespace CavesOfOoo.Core
     }
 
     [Serializable] internal sealed class PlaceDemandRow
-    { public string Place, SiteId, StockTable, Wants, WantsName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks; public int Need, Holds; public string[] Alternatives; }
+    { public string Place, SiteId, StockTable, Wants, WantsName, SingularName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks; public int Need, Holds; public string[] Alternatives; }
     [Serializable] internal sealed class PlaceDemandFile { public PlaceDemandRow[] Demands; }
 
     /// <summary>

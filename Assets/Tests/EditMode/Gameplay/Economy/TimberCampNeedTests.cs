@@ -126,6 +126,37 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(camp.Demand.Staked);
         }
 
+        [Test]
+        public void TheSurveyCrewCanDriveRoughHaftsAlongsideTimberAndKeepsOnlySix()
+        {
+            var camp = Arrive();
+            var pack = camp.Player.GetPart<InventoryPart>();
+            var shelf = camp.Dremma.GetPart<InventoryPart>();
+            int Hafts(InventoryPart inventory) => inventory.Objects.Where(item => item.BlueprintName == "FieldHaftComponent").Sum(BarterDeal.Units);
+            int originalHafts = Hafts(shelf);
+            int originalTimber = camp.Shelf;
+            var timber = Timber(camp, 4);
+            for (int i = 0; i < 3; i++)
+                Assert.IsTrue(pack.AddObject(factory.CreateEntity("FieldHaftComponent")));
+            string preview = camp.Read();
+            Assert.That(preview, Does.Contain("salvaged timber ×4").And.Contain("rough field haft ×3"));
+            var deal = new BarterDeal(camp.Player, camp.Dremma);
+            Assert.IsTrue(deal.SetGive(timber, 4));
+            foreach (var haft in pack.Objects.Where(item => item.BlueprintName == "FieldHaftComponent"))
+            {
+                Assert.That(camp.Demand.Wanted(haft), Is.True);
+                Assert.IsTrue(deal.SetGive(haft, BarterDeal.Units(haft)));
+            }
+            int quote = deal.GiveValue, purse = TradeSystem.GetDrams(camp.Player);
+            Assert.IsTrue(Barter.TryDeal(deal, out string why), why);
+            Assert.AreEqual(quote, TradeSystem.GetDrams(camp.Player) - purse);
+            Assert.AreEqual((1, 6, 1), (camp.Demand.Lots, camp.Demand.TotalUnits, camp.Demand.Rounds));
+            Assert.AreEqual(RepairStage.TemporarilyPurified, camp.Line.Stage);
+            Assert.AreEqual(originalTimber, camp.Shelf);
+            Assert.AreEqual(originalHafts + 1, Hafts(shelf), "the seventh piece stays ordinary sale stock");
+            Assert.AreEqual(0, camp.Pack + Hafts(pack));
+        }
+
         /// <summary>
         /// Found in play on 2026-12-12: his chat said nothing about timber, so the need
         /// could only be read off him. He now says it while he is short, and stops when
@@ -137,7 +168,7 @@ namespace CavesOfOoo.Tests
             var camp = Arrive();
             string Greeting(Entity who, string node = "Start") => PlaceDemandPart.AppendText("Live and drink.", who, node);
             TestContext.WriteLine("quartermaster: " + Greeting(camp.Dremma));
-            Assert.That(Greeting(camp.Dremma), Does.StartWith("Live and drink.").And.Contain("6 more lengths"));
+            Assert.That(Greeting(camp.Dremma), Does.StartWith("Live and drink.").And.Contain("rough field hafts").And.Contain("6 more for the survey line"));
             Assert.AreEqual("Live and drink.", Greeting(camp.Dremma, "Rack"), "only the greeting node");
 
             // the Ledger's own innkeeper carries no need of her own, so she says nothing
@@ -329,7 +360,7 @@ namespace CavesOfOoo.Tests
             string text = camp.Read();
             TestContext.WriteLine("empty-handed: " + text);
             Assert.That(text, Does.Contain("stakes keep bending in the peat")
-                .And.Contain("Wants 6 more salvaged timber (6 in all) to cut six stakes for the worst of the line")
+                .And.Contain("Wants 6 more lengths of wood (6 in all) to stake the worst of the line")
                 .And.Contain("any past that fetches the counter rate"));
             Assert.That(text, Does.Not.Contain("You carry"), "nothing is quoted for goods the viewer does not hold");
             Assert.AreEqual(Need, camp.Demand.Remaining);
@@ -391,8 +422,8 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, camp.Shelf, "the six lengths are in the line, not for sale");
             Assert.IsTrue(camp.Demand.Staked); Assert.AreEqual(1, camp.Demand.Rounds);
             Assert.That(camp.Read(), Does.Contain("Six stakes cut from travellers' timber are holding the survey line for about 2 more days")
-                .And.Contain("When they give, the Drowned Ledger will want 6 more salvaged timber")
-                .And.Contain("Travellers' salvaged timber has gone into this 1 time."));
+                .And.Contain("When they give, the Drowned Ledger will want 6 more lengths of wood")
+                .And.Contain("Travellers have supplied this repair 1 time."));
             var fulfilled = DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "DemandFulfilled", Limit = 4 });
             Assert.AreEqual(1, fulfilled.Records.Count, "the diag stream says the work was done, once");
         }
@@ -429,7 +460,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Need, camp.Demand.Remaining, "and the camp wants six more");
             Assert.AreEqual(0, camp.Demand.Units); Assert.IsFalse(camp.Demand.Staked);
             TestContext.WriteLine("she says: " + camp.Read());
-            Assert.That(camp.Read(), Does.Contain("Wants 6 more salvaged timber").And.Contain("has gone into this 1 time."));
+            Assert.That(camp.Read(), Does.Contain("Wants 6 more lengths of wood").And.Contain("supplied this repair 1 time."));
             int again = Sell(camp, Timber(camp, Need));
             Assert.AreEqual(2, camp.Demand.Rounds);
             Assert.AreEqual(RepairStage.TemporarilyPurified, camp.Line.Stage);
@@ -486,7 +517,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, camp.Shelf, "none of the needed lengths reached the shelf by any of the three routes");
             TestContext.WriteLine($"whole 1 paid {paidWhole}; part 2 paid {partQuote}; mixed 2 + tonic for {ware.GetDisplayName()};"
                 + $" tally {camp.Demand.Lots} lots, {camp.Demand.Units} of {Need} units. She says: {camp.Read()}");
-            Assert.That(camp.Read(), Does.Contain("Wants 1 more salvaged timber (5 of 6 set aside)").And.Contain("Has taken 3 lots from travellers."));
+            Assert.That(camp.Read(), Does.Contain("Wants 1 more length of wood (5 of 6 set aside)").And.Contain("Has taken 3 lots from travellers."));
 
             var bartered = DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "Bartered", Limit = 8 });
             Assert.That(bartered.Records.Last().PayloadJson.Replace(" ", ""), Does.Contain("\"shortage\":true").And.Contain("\"premiumUnits\":2"));

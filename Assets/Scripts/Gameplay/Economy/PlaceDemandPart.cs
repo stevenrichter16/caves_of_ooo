@@ -170,7 +170,7 @@ namespace CavesOfOoo.Core
 
             int left = Remaining;   // syncs
             var site = Site();
-            string history = (Rounds <= 0 ? "" : $" Travellers' {demand.WantsName} has gone into this {Rounds} time{(Rounds == 1 ? "" : "s")}.") + bought;
+            string history = (Rounds <= 0 ? "" : $" Travellers have supplied this repair {Rounds} time{(Rounds == 1 ? "" : "s")}.") + bought;
             if (site == null || site.Stage >= RepairStage.StableRepair) return demand.Supplied + history;
             if (site.Stage == RepairStage.TemporarilyPurified)
             {
@@ -184,7 +184,7 @@ namespace CavesOfOoo.Core
                     : $"The patch on the {SiteName()} is holding{holds}, so {demand.WantsName} fetches only the counter rate here until it gives."
                         + (Units > 0 ? $" {Units} of {demand.Need} are already set aside." : "") + history;
             }
-            string want = $"{demand.Reason} Wants {left} more {demand.WantsName}"
+            string want = $"{demand.Reason} Wants {left} more {demand.QuantityName(left)}"
                 + (Units > 0 ? $" ({Units} of {demand.Need} set aside)" : $" ({demand.Need} in all)")
                 + $" {demand.Use}, at what it is worth here; any past that fetches the counter rate.";
             return want + Carrying(demand, context.Viewer, left) + history;
@@ -197,10 +197,16 @@ namespace CavesOfOoo.Core
         {
             var pack = viewer?.GetPart<InventoryPart>();
             if (pack == null || left <= 0) return "";
-            Entity stack = null;
-            foreach (var item in pack.Objects)
-                if (item != null && demand.Accepts(item.BlueprintName) && !item.HasTag("NoTrade")) { stack = item; break; }
-            if (stack == null) return "";
+            var usable = pack.Objects.Where(item => item != null && demand.Accepts(item.BlueprintName)
+                && item.GetPart<CommercePart>() != null && TradeSystem.CanBeTraded(item, viewer, ParentEntity, "Sell")).ToList();
+            if (usable.Count == 0) return "";
+            if (usable.Count > 1)
+            {
+                var counts = usable.GroupBy(item => item.GetDisplayName(includeStackCount: false))
+                    .Select(group => $"{group.Key} ×{group.Sum(item => (long)BarterDeal.Units(item))}");
+                return $" In your pack: {string.Join(", ", counts)}. The crew will pay the premium for {left} more in total.";
+            }
+            var stack = usable[0];
             int units = stack.GetPart<StackerPart>()?.StackCount ?? 1, premium = Math.Min(units, left);
             int quote = TradeSystem.GetSellPrice(stack, TradeSystem.GetTradePerformance(viewer), ParentEntity, units);
             string drams = quote == 1 ? "1 dram" : quote + " drams";
