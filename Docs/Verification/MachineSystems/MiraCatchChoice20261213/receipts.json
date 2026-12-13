@@ -1,0 +1,223 @@
+{
+  "booked": {
+    "tick": 9060,
+    "player": [
+      48,
+      20
+    ],
+    "mira": [
+      17,
+      14
+    ],
+    "hp": "6/40",
+    "wallet": 15,
+    "miraWallet": null,
+    "fish": [
+      {
+        "id": "71588",
+        "food": "LakePerch",
+        "holder": "traveler",
+        "units": 1
+      },
+      {
+        "id": "71591",
+        "food": "LakePerch",
+        "holder": "box",
+        "units": 1
+      }
+    ],
+    "order": {
+      "Phase": 1,
+      "Escrow": 12,
+      "Payout": 0,
+      "Revision": 1,
+      "Price": 5,
+      "Fare": 7
+    }
+  },
+  "encountered": {
+    "tick": 9390,
+    "player": [
+      45,
+      14
+    ],
+    "mira": [
+      44,
+      15
+    ],
+    "hp": "6/40",
+    "wallet": 15,
+    "miraWallet": null,
+    "fish": [
+      {
+        "id": "71588",
+        "food": "LakePerch",
+        "holder": "traveler",
+        "units": 1
+      },
+      {
+        "id": "71591",
+        "food": "LakePerch",
+        "holder": "Mira",
+        "units": 1
+      }
+    ],
+    "order": {
+      "Phase": 2,
+      "Escrow": 12,
+      "Payout": 0,
+      "Revision": 1,
+      "Price": 5,
+      "Fare": 7
+    }
+  },
+  "raw-final-shared": {
+    "tick": 9400,
+    "player": [
+      45,
+      14
+    ],
+    "mira": [
+      45,
+      15
+    ],
+    "hp": "6/40",
+    "wallet": 15,
+    "miraWallet": null,
+    "fish": [
+      {
+        "id": "71591",
+        "food": "LakePerch",
+        "holder": "Mira",
+        "units": 1
+      }
+    ],
+    "order": {
+      "Phase": 2,
+      "Escrow": 12,
+      "Payout": 0,
+      "Revision": 1,
+      "Price": 5,
+      "Fare": 7
+    }
+  },
+  "cooked": {
+    "tick": 9070,
+    "player": [
+      48,
+      20
+    ],
+    "mira": [
+      18,
+      14
+    ],
+    "hp": "6/40",
+    "wallet": 15,
+    "miraWallet": null,
+    "fish": [
+      {
+        "id": "71592",
+        "food": "RoastedLakePerch",
+        "holder": "traveler",
+        "units": 1
+      },
+      {
+        "id": "71591",
+        "food": "LakePerch",
+        "holder": "box",
+        "units": 1
+      }
+    ],
+    "order": {
+      "Phase": 1,
+      "Escrow": 12,
+      "Payout": 0,
+      "Revision": 1,
+      "Price": 5,
+      "Fare": 7
+    }
+  },
+  "roast-shared": {
+    "tick": 9400,
+    "player": [
+      45,
+      14
+    ],
+    "mira": [
+      45,
+      15
+    ],
+    "hp": "6/40",
+    "wallet": 15,
+    "miraWallet": null,
+    "fish": [
+      {
+        "id": "71591",
+        "food": "LakePerch",
+        "holder": "Mira",
+        "units": 1
+      }
+    ],
+    "order": {
+      "Phase": 2,
+      "Escrow": 12,
+      "Payout": 0,
+      "Revision": 1,
+      "Price": 5,
+      "Fare": 7
+    }
+  },
+  "roast-paid": {
+    "tick": 9610,
+    "player": [
+      48,
+      20
+    ],
+    "mira": [
+      41,
+      15
+    ],
+    "hp": "6/40",
+    "wallet": 20,
+    "miraWallet": 7,
+    "fish": [],
+    "order": {
+      "Phase": 3,
+      "Escrow": 0,
+      "Payout": 0,
+      "Revision": 1,
+      "Price": 5,
+      "Fare": 7
+    }
+  },
+  "catch-sold": {
+    "tick": 9570,
+    "player": [
+      48,
+      21
+    ],
+    "mira": [
+      46,
+      14
+    ],
+    "hp": "6/40",
+    "wallet": 20,
+    "miraWallet": 7,
+    "fish": [
+      {
+        "id": "71591",
+        "food": "RoastedLakePerch",
+        "holder": "Sella",
+        "units": 1
+      }
+    ],
+    "order": {
+      "Phase": 3,
+      "Escrow": 0,
+      "Payout": 0,
+      "Revision": 1,
+      "Price": 5,
+      "Fare": 7
+    }
+  }
+}

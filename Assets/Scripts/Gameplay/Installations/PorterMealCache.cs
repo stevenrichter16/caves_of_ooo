@@ -74,9 +74,10 @@ namespace CavesOfOoo.Core
                 {
                     string name = worker.GetProperty("LocalPersonalName", worker.GetDisplayName());
                     string itemName = InventoryPart.GetUnitDisplayName(meal);
+                    string healing = CompanionCareActions.WorkerMealDescription(meal);
                     var row = rows.AddActionWithHint("Set aside porter meal", $"set aside {itemName} for {name}",
                         Offer + Revision(box) + "|" + Uri.EscapeDataString(worker.ID) + "|" + Uri.EscapeDataString(meal.ID),
-                        $"One serving for {name}. They can eat here if hurt while working for you.", priority: 17, time: ActionTime.Free);
+                        $"If hurt while working for you, {name} can eat one serving here to {healing}.", priority: 17, time: ActionTime.Free);
                     row.WorldMenuInput = meal;
                     row.WorldMenuItemAside = name;
                 }

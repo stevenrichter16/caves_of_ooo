@@ -158,10 +158,12 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(meal, target.GetEffect<PreparedMealEffect>()); Assert.False(Pack.Objects.Contains(item));
         }
 
+        [TestCase("LakePerch", false)] [TestCase("LakePerch", true)]
+        [TestCase("CutlassPerch", false)] [TestCase("CutlassPerch", true)]
         [TestCase("RoastedLakePerch", false)] [TestCase("RoastedLakePerch", true)]
         [TestCase("RoastedCutlassPerch", false)] [TestCase("RoastedCutlassPerch", true)]
         [TestCase("SaltCuredPerch", false)] [TestCase("SaltCuredPerch", true)]
-        public void PreparedPerchSharesOnePortionWithoutReplacingPreparation(string blueprint, bool loaded)
+        public void PerchSharesOnePortionWithoutReplacingPreparation(string blueprint, bool loaded)
         {
             var target = Companion();
             target.GetStat("Hitpoints").BaseValue = 1;
@@ -175,8 +177,15 @@ namespace CavesOfOoo.Tests
             Assert.True(Pack.AddObject(perch));
             int actorHp = Actor.GetStatValue("Hitpoints");
 
-            Assert.True(Act(perch, SelectCare(perch, target, true)));
-            Assert.That(target.GetStatValue("Hitpoints"), Is.InRange(5, blueprint == "SaltCuredPerch" ? 14 : 11));
+            var (low, high) = blueprint switch {
+                "LakePerch" or "CutlassPerch" => (2, 8),
+                "SaltCuredPerch" => (4, 13),
+                _ => (4, 10)
+            };
+            var share = Actions(perch).Single(CareAction);
+            Assert.That(share.Display, Does.Contain($"heal {low} to {high} HP"));
+            Assert.True(Act(perch, share.Command));
+            Assert.That(target.GetStatValue("Hitpoints"), Is.InRange(1 + low, 1 + high));
             Assert.AreEqual(actorHp, Actor.GetStatValue("Hitpoints"));
             Assert.AreEqual(1, Amount(perch));
             Assert.AreSame(prepared, target.GetEffect<PreparedMealEffect>());
@@ -197,15 +206,38 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, target.GetStatValue("Hitpoints"));
         }
 
-        [TestCase("RoastedLakePerch", false)]
-        [TestCase("LakePerch", true)]
-        public void PerchShareRefusesUnneededOrRawFood(string blueprint, bool injured)
+        [TestCase("RoastedLakePerch")]
+        [TestCase("LakePerch")]
+        [TestCase("CutlassPerch")]
+        public void HealthyCompanionKeepsTheFishInYourPack(string blueprint)
         {
             var target = Companion();
-            if (injured) target.GetStat("Hitpoints").BaseValue = 1;
+            Assert.That(target.GetStatValue("Hitpoints"), Is.EqualTo(target.GetStat("Hitpoints").Max));
             var perch = Carry(blueprint);
             Assert.False(Actions(perch).Any(CareAction));
             Assert.AreEqual(1, Amount(perch));
+        }
+
+        [TestCase("2d2147483648")]
+        [TestCase("2d2147483647")]
+        [TestCase("2d4+2147483647")]
+        public void InvalidMealRollCannotOfferAid(string roll)
+        {
+            var target = Companion();
+            target.GetStat("Hitpoints").BaseValue = 1;
+            var food = Carry("DriedMeat");
+            food.GetPart<FoodPart>().Healing = roll;
+            Assert.False(Actions(food).Any(CareAction));
+            Assert.That(Pack.Objects, Does.Contain(food));
+        }
+
+        [Test]
+        public void RawMeatClassifiedAsAnIngredientCannotBeSharedAsAMeal()
+        {
+            var target = Companion();
+            target.GetStat("Hitpoints").BaseValue = 1;
+            var food = Carry("RawMeat");
+            Assert.False(Actions(food).Any(CareAction));
         }
 
         [TestCase("SoddenFieldDressing", false)] [TestCase("SumpsievePad", true)] [TestCase("Antidote", true)]

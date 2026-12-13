@@ -49,23 +49,9 @@ namespace CavesOfOoo.Core
             => tonic != null && tonic.GetType() == typeof(TonicPart) && tonic.ParentEntity == item
                 && item.Parts.Count(part => part is TonicPart) == 1
                 && tonic.Effect == "Healing" && tonic.Duration == 0
-                && SafeHealing(tonic.Healing) && string.IsNullOrEmpty(tonic.StatBoost)
+                && DiceRoller.TryGetHealingRange(tonic.Healing, out _, out _) && string.IsNullOrEmpty(tonic.StatBoost)
                 && !item.HasPart<StatusTonicPart>() && !item.HasPart<CureTonicPart>()
                 && !item.HasPart<BrewItemPart>();
-
-        static bool SafeHealing(string expression)
-        {
-            try
-            {
-                var (count, sides, modifier) = DiceRoller.Parse(expression);
-                return count is > 0 and <= 100 && sides > 0 && sides < int.MaxValue
-                    && (long)count + modifier > 0 && (long)count * sides + modifier <= int.MaxValue / 2;
-            }
-            catch (Exception error) when (error is OverflowException || error is FormatException)
-            {
-                return false;
-            }
-        }
 
         internal static CarriedTonicUse Offer(Entity actor, Entity vessel, Entity item, Zone zone)
         {

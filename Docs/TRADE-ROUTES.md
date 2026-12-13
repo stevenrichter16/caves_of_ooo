@@ -22,6 +22,8 @@ route depends on the goods, the carrier, and the ground in that playthrough.
 
 ## What already works
 
+A hurt porter can eat the traveler’s raw catch immediately or a stronger roasted serving. The camp box quotes the same healing range before the player sets a portion aside for a named worker. The worker carries on with the booked goods. [Mira’s catch and Sella’s payment](Verification/MachineSystems/MiraCatchChoice20261213/README.md)
+
 Merchant pickup offers show the exact cargo, buyer and price on the
 action. The selected offer shows the two estimated legs, who funds the
 fare and where to collect after delivery. Daily offers show the current

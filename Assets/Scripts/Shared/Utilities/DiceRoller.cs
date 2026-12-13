@@ -47,6 +47,20 @@ namespace CavesOfOoo.Core
             return rng.Next(1, sides + 1);
         }
 
+        // Bounds shared by healing previews and actions that spend a finite serving.
+        internal static bool TryGetHealingRange(string expression, out int minimum, out int maximum)
+        {
+            var (count, sides, modifier) = Parse(expression);
+            long low = (long)count + modifier;
+            long high = (long)count * sides + modifier;
+            minimum = maximum = 0;
+            if (count is <= 0 or > 100 || sides <= 0 || sides == int.MaxValue || low <= 0 || high > int.MaxValue / 2)
+                return false;
+            minimum = (int)low;
+            maximum = (int)high;
+            return true;
+        }
+
         /// <summary>
         /// Parse a dice expression into its components.
         /// Returns (count, sides, modifier). Returns (0,0,0) if invalid.
@@ -57,14 +71,11 @@ namespace CavesOfOoo.Core
                 return (0, 0, 0);
 
             var match = DicePattern.Match(expression.Trim());
-            if (!match.Success)
-                return (0, 0, 0);
-
-            int count = int.Parse(match.Groups[1].Value);
-            int sides = int.Parse(match.Groups[2].Value);
             int modifier = 0;
-            if (match.Groups[3].Success)
-                modifier = int.Parse(match.Groups[3].Value);
+            if (!match.Success || !int.TryParse(match.Groups[1].Value, out int count)
+                || !int.TryParse(match.Groups[2].Value, out int sides)
+                || (match.Groups[3].Success && !int.TryParse(match.Groups[3].Value, out modifier)))
+                return (0, 0, 0);
 
             return (count, sides, modifier);
         }

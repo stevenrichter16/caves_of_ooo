@@ -1,3 +1,5 @@
+**Spend a catch on the route or sell it for #21–27 and #39.** Mira accepted the Stump perch raw or roasted while carrying Sella’s independent freight. A camp box can reserve the same meal and show its healing range. [Matched Morrowfast play](Verification/MachineSystems/MiraCatchChoice20261213/README.md)
+
 **Recover the brewing vessel on a working delivery for #21–27 and #39.**
 Direct first aid spent one tonic on an injured workshop porter, returned
 the empty flask to the seller and left the three fire-moss available

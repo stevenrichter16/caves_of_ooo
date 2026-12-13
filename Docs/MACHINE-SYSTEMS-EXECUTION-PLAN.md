@@ -1,3 +1,5 @@
+**December 13, 2026 — A fresh catch on Mira’s route.** Morrowfast play compared feeding a hurt porter, roasting the same earned fish, and selling it. The Share menu and camp-box meal offer now show the actual healing range. [Care, cargo and payment](Verification/MachineSystems/MiraCatchChoice20261213/README.md)
+
 **December 13, 2026 — Keep the vessel after helping a patient.**
 The same bottled treatment leaves its empty flask with the helper at
 Sill's scribe and on a loaded Cinderhold delivery. Both uses survived

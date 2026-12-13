@@ -71,11 +71,14 @@ namespace CavesOfOoo.Tests
             typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, previousClock);
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void APorterUsesOnlyTheServingTheSellerSetAsideAtAnOwnedFitting(bool cancel)
+        [TestCase("SaltCuredPerch", false, 4, 13)]
+        [TestCase("SaltCuredPerch", true, 4, 13)]
+        [TestCase("LakePerch", false, 2, 8)]
+        [TestCase("RoastedLakePerch", false, 4, 10)]
+        [TestCase("DriedMeat", false, 3, 12)]
+        public void APorterUsesOnlyTheServingTheSellerSetAsideAtAnOwnedFitting(string food, bool cancel, int min, int max)
         {
-            var meal = CinderholdCompositionTests.Factory().CreateEntity("SaltCuredPerch");
+            var meal = CinderholdCompositionTests.Factory().CreateEntity(food);
             var boxCell = zone.GetEntityCell(box);
             boxCell.Explored = boxCell.IsVisible = true;
             Assert.True(box.GetPart<ContainerPart>().AddItem(meal));
@@ -83,6 +86,7 @@ namespace CavesOfOoo.Tests
             var offer = Rows(box, "PorterMealOffer|").SingleOrDefault();
             Assert.That(offer, Is.Not.Null, "a visible porter and a healing meal in a placed box");
             Assert.That(offer.Time, Is.EqualTo(ActionTime.Free), "the C menu dispatches declared actions");
+            Assert.That(offer.Hint, Does.Contain($"heal {min} to {max} HP"));
             Assert.True(Act(box, offer.Command));
             Assert.False(Act(box, offer.Command), "stale offer");
             if (cancel) Assert.True(Act(box, Row(box, "PorterMealCancel|").Command));
@@ -94,7 +98,7 @@ namespace CavesOfOoo.Tests
             WalkUntil(MerchantPickupPhase.Delivered);
             Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(moss));
             if (cancel) Assert.AreEqual(2, health.Value);
-            else Assert.That(health.Value, Is.InRange(6, 15));
+            else Assert.That(health.Value, Is.InRange(2 + min, 2 + max));
             Assert.AreEqual(cancel, box.GetPart<ContainerPart>().Contents.Contains(meal));
             Assert.True(box.GetPart<ContainerPart>().Contents.Contains(spare), "private timber stayed in place");
             Assert.AreEqual(4, TradeSystem.GetDrams(seller));

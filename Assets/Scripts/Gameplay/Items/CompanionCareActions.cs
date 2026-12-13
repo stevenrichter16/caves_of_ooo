@@ -52,6 +52,13 @@ namespace CavesOfOoo.Core
         static string DescribeAction(Entity target, Payload payload)
             => (payload.Meal ? "share with " : "treat ") + target.GetDisplayName() + " (1 item; " + payload.Description + ")";
 
+        static Payload HealingMeal(string roll)
+        {
+            if (!DiceRoller.TryGetHealingRange(roll, out int low, out int high)) return null;
+            string amount = low == high ? high.ToString(CultureInfo.InvariantCulture) : $"{low} to {high}";
+            return new Payload { Kind = "HealingMeal", Healing = roll, Description = $"heal {amount} HP" };
+        }
+
         static string SelectionFailure(Entity actor, Entity item, Zone zone, string command, Payload payload,
             out Entity target, out int amount)
         {
@@ -220,6 +227,9 @@ namespace CavesOfOoo.Core
         internal static string WorkerMealHealing(Entity item) =>
             ReadPayload(item) is { Kind: "HealingMeal" } meal ? meal.Healing : null;
 
+        internal static string WorkerMealDescription(Entity item) =>
+            ReadPayload(item) is { Kind: "HealingMeal" } meal ? meal.Description : null;
+
         static Payload ReadPayload(Entity item)
         {
             if (item == null) return null;
@@ -233,7 +243,7 @@ namespace CavesOfOoo.Core
                     return perch?.ParentEntity == item && item.Parts.Count(part => part is FoodPart) == 1
                         && perch.Cooking == "Meal" && perch.Healing == (cured ? "3d4+1" : "2d4+2")
                         && string.IsNullOrEmpty(perch.MealStat) && perch.MealBonus == 0
-                        ? new Payload { Kind = "HealingMeal", Healing = perch.Healing, Description = cured ? "heal 4 to 13 HP" : "heal 4 to 10 HP" }
+                        ? HealingMeal(perch.Healing)
                         : null;
                 case "CookedMeat": case "ToastedEmberwheat": case "RoastedMushroom": case "RoastedHearthbulb": case "RoastedStarapple":
                     var food = item.GetPart<FoodPart>();
@@ -252,8 +262,7 @@ namespace CavesOfOoo.Core
                     if (ordinary == null || ordinary.ParentEntity != item || ordinary.Cooking != "Meal"
                         || item.Parts.Count(part => part is FoodPart) != 1 || !string.IsNullOrEmpty(ordinary.MealStat)
                         || ordinary.MealBonus != 0 || string.IsNullOrEmpty(ordinary.Healing)) return null;
-                    return new Payload { Kind = "HealingMeal", Healing = ordinary.Healing,
-                        Description = "heal " + ordinary.Healing + " HP" };
+                    return HealingMeal(ordinary.Healing);
             }
         }
         sealed class Payload
