@@ -13,6 +13,7 @@ namespace CavesOfOoo.Core
     {
         public const string PostID = "morrowfast-west-bank-produce";
         private const string SellPrefix = "WestBankProduceSell:";
+        private const string CollectPrefix = "WestBankProduceCollect:";
         private const string SellAction = "WestBankSellHearthbulb";
         private const string SendPrefix = "WestBankProduceSend:";
         private const string ReclaimPrefix = "WestBankProduceReclaim:";
@@ -25,6 +26,7 @@ namespace CavesOfOoo.Core
 
         public override string Name => "WestBankProduceOrder";
         public int Budget;
+        public int PaymentHeld;
         public Entity PaidSeller;
         public Entity ReceivedCrop;
         public Entity Courier;
@@ -44,7 +46,8 @@ namespace CavesOfOoo.Core
 
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 26;
-        public bool OwnsInventoryReceipt(string command) => command?.StartsWith(SellPrefix, StringComparison.Ordinal) == true;
+        public bool OwnsInventoryReceipt(string command) => command != null
+            && (command.StartsWith(SellPrefix, StringComparison.Ordinal) || command.StartsWith(CollectPrefix, StringComparison.Ordinal));
         public bool NotifyAfterCommit(string command) => OwnsInventoryReceipt(command);
 
         internal static void EnsurePost(Zone zone, EntityFactory factory, MorrowfastSceneStatePart state)
@@ -88,6 +91,8 @@ namespace CavesOfOoo.Core
 
         public string DescribeState(DescribeContext context)
         {
+            if (PaymentHeld == Price && context.Viewer == PaidSeller)
+                return $"Nell delivered your hearthbulb. Collect {Price} drams here. " + KitchenOrderStatus(context);
             if (ReceivedCrop != null && PaidSeller != null) return KitchenOrderStatus(context);
             if (HasReservedCrop())
                 return context.Viewer == PendingSeller && !string.IsNullOrEmpty(Note)
@@ -107,8 +112,18 @@ namespace CavesOfOoo.Core
             if (!AtPost(actor, zone)) return true;
             if (e.ID == "GetInventoryActions")
             {
-                if (!Open(zone)) return true;
                 var actions = e.GetParameter<InventoryActionList>("Actions");
+                if (HasPaymentFor(actor))
+                {
+                    string label = $"collect {Price} drams for your hearthbulb";
+                    if (Payable(actor, zone))
+                        actions?.AddActionWithHint("WestBankCollectPayment", label, CollectKey(actor),
+                            "Pell set aside your payment when Nell delivered the bulb.", 'v', 45, time: ActionTime.OneAction);
+                    else actions?.AddDisabled("WestBankCollectPayment", label, "west-bank-purse-full",
+                        "Make room in your purse. Your payment stays here.", 'v', 45);
+                    return true;
+                }
+                if (!Open(zone)) return true;
                 var crop = OfferedCrop(actor, zone);
                 if (crop == null)
                     actions?.AddDisabled(SellAction, "sell one hearthbulb", "west-bank-bulb-unavailable",
@@ -121,8 +136,24 @@ namespace CavesOfOoo.Core
             string command = e.GetStringParameter("Command");
             if (!OwnsInventoryReceipt(command)) return true;
             var tx = e.GetParameter<InventoryTransaction>("InventoryTransaction");
-            e.Handled = tx != null && Accept(actor, zone, command, tx);
+            e.Handled = tx != null && (command.StartsWith(CollectPrefix, StringComparison.Ordinal)
+                ? Collect(actor, zone, command, tx) : Accept(actor, zone, command, tx));
             return !e.Handled;
+        }
+
+        private bool HasPaymentFor(Entity seller) => seller != null && PaidSeller == seller && Budget == 0 && PaymentHeld == Price;
+        private string CollectKey(Entity seller) => $"{CollectPrefix}{CourierAttempt}:{seller.ID}";
+
+        private bool Collect(Entity seller, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (!HasPaymentFor(seller) || !AtPost(seller, zone) || !Payable(seller, zone) || command != CollectKey(seller)
+                || !tx.TryClaim(ParentEntity, seller, command)) return false;
+            tx.Do(() => PaymentHeld = 0, () => PaymentHeld = Price);
+            tx.DeferCurrencyCredit(seller, Price);
+            tx.BeforeCommit(() => AtPost(seller, zone) && Payable(seller, zone) && PaidSeller == seller
+                && command == CollectKey(seller) && Budget == 0 && PaymentHeld == 0);
+            tx.AfterCommit(() => MessageLog.Add($"You collect {Price} drams from the produce counter for your hearthbulb."));
+            return true;
         }
 
         private bool Accept(Entity seller, Zone zone, string command, InventoryTransaction tx)
@@ -139,17 +170,21 @@ namespace CavesOfOoo.Core
             InventoryTransaction tx, Func<bool> stillAuthorized)
         {
             var zone = ParentEntity.SpatialZone;
-            if (!Funded(zone) || !Payable(seller, zone) || !stillAuthorized()
+            bool canHold = custodian == FieldCourier && GoesAhead;
+            bool CanSettle() => canHold ? SellerHere(seller, zone) : Payable(seller, zone);
+            bool ShouldHold() => canHold && (!Payable(seller, zone) || !WorldResourceActions.Nearby(seller, ParentEntity, zone));
+            if (!Funded(zone) || !CanSettle() || !stillAuthorized()
                 || !IsRawBulb(crop) || Count(crop) != 1 || !WorldResourceActions.Carried(custodian, crop)
                 || !tx.TryClaim(ParentEntity, seller, command) || !tx.TryClaim(crop, seller, command)) return false;
             var pack = custodian.GetPart<InventoryPart>();
             var stock = ParentEntity.GetPart<InventoryPart>();
             if (!MoveSingle(pack, stock, crop, tx)) return false;
             ChangeReservation(tx, null, null, null, CourierAttempt);
-            tx.Do(() => { Budget = 0; PaidSeller = seller; ReceivedCrop = crop; },
-                () => { Budget = Price; PaidSeller = null; ReceivedCrop = null; });
-            tx.DeferCurrencyCredit(seller, Price);
-            tx.BeforeCommit(() => stillAuthorized() && Payable(seller, zone) && BuyerPresent(zone)
+            bool held = ShouldHold();
+            tx.Do(() => { Budget = 0; PaidSeller = seller; ReceivedCrop = crop; PaymentHeld = held ? Price : 0; },
+                () => { Budget = Price; PaidSeller = null; ReceivedCrop = null; PaymentHeld = 0; });
+            if (!held) tx.DeferCurrencyCredit(seller, Price);
+            tx.BeforeCommit(() => stillAuthorized() && CanSettle() && ShouldHold() == held && BuyerPresent(zone)
                 && zone.GetReadOnlyEntities().Count(owner => owner.ID == PostID) == 1
                 && custodian.GetPart<InventoryPart>() == pack && ParentEntity.GetPart<InventoryPart>() == stock
                 && stock.Objects.Count == 1 && stock.EquippedItems.Count == 0 && stock.Objects[0] == crop
@@ -157,10 +192,13 @@ namespace CavesOfOoo.Core
                 && Budget == 0 && PaidSeller == seller && ReceivedCrop == crop && PendingCrop == null);
             tx.AfterCommit(() =>
             {
-                MessageLog.Add(custodian == seller ? $"You leave one hearthbulb for The Dry Hem and receive {Price} drams."
-                    : $"{CourierName(custodian)} delivers your hearthbulb to Pell. You receive {Price} drams.");
+                if (!held)
+                    MessageLog.Add(custodian == seller ? $"You leave one hearthbulb for The Dry Hem and receive {Price} drams."
+                        : $"{CourierName(custodian)} delivers your hearthbulb to Pell. You receive {Price} drams.");
+                else if (CellStatusReadout.IsDisclosedCell(zone, zone.GetEntityCell(ParentEntity)))
+                    MessageLog.Add($"Nell delivers your hearthbulb. Pell sets aside {Price} drams for you at the counter.");
                 Diag.Record("event", "WestBankProduceReceived", seller, ParentEntity,
-                    new { item = crop.ID, carrier = custodian.ID, drams = Price });
+                    new { item = crop.ID, carrier = custodian.ID, drams = Price, held });
             });
             return true;
         }
@@ -208,7 +246,7 @@ namespace CavesOfOoo.Core
                         actions?.AddActionWithHint("WestBankCrossingInstructions",
                             GoesAhead ? "ask Nell to wait for me at the crossing" : "tell Nell to go ahead to Morrowfast",
                             CrossingKey(), GoesAhead ? "Nell will meet you at the east edge of the field."
-                                : "Nell can cross on her own. Give her time and she can reach Pell before you.", 'j', 44, time: ActionTime.OneAction);
+                                : "Nell can reach Pell before you. Collect your eight drams at his counter.", 'j', 44, time: ActionTime.OneAction);
                     return true;
                 }
                 if (ReceivedCrop != null)
@@ -378,7 +416,7 @@ namespace CavesOfOoo.Core
             string name = CourierName(courier);
             var crop = PendingCrop;
             var seller = PendingSeller;
-            bool CurrentOrder() => Funded(zone) && Payable(seller, zone) && PendingCrop == crop
+            bool CurrentOrder() => Funded(zone) && (courier == FieldCourier && GoesAhead ? SellerHere(seller, zone) : Payable(seller, zone)) && PendingCrop == crop
                 && PendingSeller == seller && ReservedCarrier == courier && HasReservedCrop() && CourierCanCarry(courier, crop, zone);
             bool WalkTo(Cell next, Func<bool> stillAgreed) => headStartStep?.Invoke(next) != false
                 && Step(courier, zone, next, () => stillAgreed() && headStartStep?.Invoke(next) != false);
@@ -467,7 +505,7 @@ namespace CavesOfOoo.Core
                 && (BookedWalk == null || BookedWalk.WaitingForCrossing)
                 && CourierPresent(courier, source) && ActiveZone(source) && HasReservedCrop()
                 && CounterZone(source) == destination && Funded(source)
-                && (!ahead || GoesAhead) && Payable(seller, ahead ? source : destination) && CourierCanCarry(courier, PendingCrop, source);
+                && (!ahead || GoesAhead) && (ahead ? SellerHere(seller, source) : Payable(seller, destination)) && CourierCanCarry(courier, PendingCrop, source);
 
         internal void ReportCrossing(bool crossed)
         {
@@ -635,8 +673,8 @@ namespace CavesOfOoo.Core
 
         private static bool CanCarryOrder(Entity courier, Zone zone) => FitsOne(courier) && LocalPorterPart.CanDoLocalWork(courier, zone);
 
-        private static bool Payable(Entity seller, Zone zone) => LocalGatheringClaims.Alive(seller)
-            && zone?.GetEntityCell(seller) != null && TradeSystem.GetDrams(seller) <= int.MaxValue - Price;
+        private static bool SellerHere(Entity seller, Zone zone) => LocalGatheringClaims.Alive(seller) && zone?.GetEntityCell(seller) != null;
+        private static bool Payable(Entity seller, Zone zone) => SellerHere(seller, zone) && TradeSystem.GetDrams(seller) <= int.MaxValue - Price;
 
         private static bool BuyerPresent(Zone zone) =>
             LocalGatheringClaims.Alive(MorrowfastSceneRuntime.FindOwner(zone, "western-shopkeeper"));
@@ -645,7 +683,7 @@ namespace CavesOfOoo.Core
         {
             var town = CounterZone(local);
             return ActiveZone(local) && CounterCurrent(town) && town.GetReadOnlyEntities().Count(owner => owner.ID == PostID) == 1
-                && Budget == Price && PaidSeller == null && ReceivedCrop == null && BuyerPresent(town)
+                && Budget == Price && PaymentHeld == 0 && PaidSeller == null && ReceivedCrop == null && BuyerPresent(town)
                 && ParentEntity.GetPart<InventoryPart>() is { } stock && stock.Objects.Count == 0 && stock.EquippedItems.Count == 0;
         }
 

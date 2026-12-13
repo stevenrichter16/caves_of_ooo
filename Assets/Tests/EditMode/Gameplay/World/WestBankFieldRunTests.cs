@@ -232,6 +232,57 @@ namespace CavesOfOoo.Tests
             AssertStillUnpaid();
         }
 
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void IndependentReceiptPaysHereOrLeavesTheExactPaymentForItsSeller(bool atCounter, bool purseFull)
+        {
+            using var native = new HotbarSaveFixture(true, false);
+            var departure = BookAndReadyAtTheEdge();
+            ChangeCrossingInstructions("go ahead");
+            WaitInField();
+            turns.AdvanceClock(1200);
+            native.BindOld(GameSessionState.Capture("payment", "payment", manager, turns, player));
+            var arrival = CrossPlayer(departure);
+            typeof(InputHandler).GetMethod("CompleteZoneTransition", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(native.Input, new object[] { arrival, false });
+            if (atCounter) Assert.True(town.MoveEntity(player, 22, 15));
+            if (purseFull) TradeSystem.SetDrams(player, int.MaxValue);
+            AIBoredEvent.Check(runner);
+            Assert.That(order.ReceivedCrop, Is.SameAs(bulb));
+            Assert.That(order.Budget, Is.Zero);
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(purseFull ? int.MaxValue : atCounter ? 58 : 50));
+
+            var loaded = MorrowfastTestWorld.RoundTrip(manager, player, factory);
+            var zone = loaded.ZoneManager.ActiveZone;
+            var counter = zone.GetReadOnlyEntities().Single(e => e.ID == WestBankProduceOrderPart.PostID);
+            var cell = zone.GetEntityCell(counter);
+            cell.Explored = cell.IsVisible = true;
+            var seller = loaded.Player;
+            if (!atCounter) Assert.True(zone.MoveEntity(seller, 22, 15));
+            var rows = WorldInteractionSystem.GatherCellActions(counter, cell, seller);
+            var offer = rows.SingleOrDefault(row => row.Name == "WestBankCollectPayment");
+            if (atCounter && !purseFull)
+            {
+                Assert.That(offer, Is.Null, "Payment made on the spot cannot be collected again.");
+                return;
+            }
+            Assert.That(offer, Is.Not.Null);
+            Assert.That(offer.IsDisabled, Is.EqualTo(purseFull));
+            if (purseFull) TradeSystem.SetDrams(seller, 50);
+            string key = WorldInteractionSystem.GatherCellActions(counter, cell, seller)
+                .Single(row => row.Name == "WestBankCollectPayment" && !row.IsDisabled).Command;
+            bool Collect(Entity actor) => InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(counter, key), actor, zone).Success;
+            var stranger = MorrowfastTestWorld.Actor(factory, zone, 23, 14);
+            Assert.False(Collect(stranger));
+            Assert.True(zone.MoveEntity(seller, 27, 15));
+            Assert.False(Collect(seller));
+            Assert.True(zone.MoveEntity(seller, 22, 15));
+            Assert.True(Collect(seller));
+            Assert.False(Collect(seller));
+            Assert.That(TradeSystem.GetDrams(seller), Is.EqualTo(58));
+        }
+
         [Test]
         public void ASelectedWalkIsBookedWithOneBulbAndSurvivesJournalDeletionAndContinue()
         {
