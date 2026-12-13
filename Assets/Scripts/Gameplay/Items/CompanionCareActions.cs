@@ -215,6 +215,9 @@ namespace CavesOfOoo.Core
             return p.Cure == "All" ? (effect.GetEffectType() & Effect.TYPE_NEGATIVE) != 0
                 : !string.IsNullOrEmpty(p.Cure) && (effect.ClassName == p.Cure || p.Cure == nameof(PoisonedEffect) && effect is PoisonedByGasEffect);
         }
+        internal static string WorkerMealHealing(Entity item) =>
+            ReadPayload(item) is { Kind: "HealingMeal" } meal ? meal.Healing : null;
+
         static Payload ReadPayload(Entity item)
         {
             if (item == null) return null;
@@ -242,7 +245,13 @@ namespace CavesOfOoo.Core
                     if (string.IsNullOrEmpty(tonic.Healing) && string.IsNullOrEmpty(cure?.CureEffect)) return null;
                     return new Payload { Kind = "Tonic", Healing = tonic.Healing, Cure = cure?.CureEffect ?? "", Drink = tonic.Drink,
                         Description = !string.IsNullOrEmpty(tonic.Healing) ? "heal " + tonic.Healing : cure.CureEffect == "All" ? "current ailments" : "cure " + cure.CureEffect.Replace("Effect", "").ToLowerInvariant() };
-                default: return null;
+                default:
+                    var ordinary = item.GetPart<FoodPart>();
+                    if (ordinary == null || ordinary.ParentEntity != item || ordinary.Cooking != "Meal"
+                        || item.Parts.Count(part => part is FoodPart) != 1 || !string.IsNullOrEmpty(ordinary.MealStat)
+                        || ordinary.MealBonus != 0 || string.IsNullOrEmpty(ordinary.Healing)) return null;
+                    return new Payload { Kind = "HealingMeal", Healing = ordinary.Healing,
+                        Description = "heal " + ordinary.Healing + " HP" };
             }
         }
         sealed class Payload

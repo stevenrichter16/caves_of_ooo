@@ -218,6 +218,7 @@ namespace CavesOfOoo.Core
             if (Phase == LocalPorterPhase.Carrying && !StaticShelf(zone))
                 return Execute(zone, (_, tx) => RequestReturn(tx, "The shelf is gone. The porter is bringing the box back."));
             if (Role?.Available(Worker, zone) != true) return Pause("The porter has paused for safety.");
+            if (PorterMealCache.TryEat(Worker, Payer, zone)) return true;
             if (Phase == LocalPorterPhase.Booked)
                 return Execute(zone, Load);
 

@@ -71,6 +71,78 @@ namespace CavesOfOoo.Tests
             typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, previousClock);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void APorterUsesOnlyTheServingTheSellerSetAsideAtAnOwnedFitting(bool cancel)
+        {
+            var meal = CinderholdCompositionTests.Factory().CreateEntity("SaltCuredPerch");
+            var boxCell = zone.GetEntityCell(box);
+            boxCell.Explored = boxCell.IsVisible = true;
+            Assert.True(box.GetPart<ContainerPart>().AddItem(meal));
+            Assert.True(zone.MoveEntity(seller, 16, 11));
+            var offer = Rows(box, "PorterMealOffer|").SingleOrDefault();
+            Assert.That(offer, Is.Not.Null, "a visible porter and a healing meal in a placed box");
+            Assert.That(offer.Time, Is.EqualTo(ActionTime.Free), "the C menu dispatches declared actions");
+            Assert.True(Act(box, offer.Command));
+            Assert.False(Act(box, offer.Command), "stale offer");
+            if (cancel) Assert.True(Act(box, Row(box, "PorterMealCancel|").Command));
+            Assert.True(zone.MoveEntity(seller, 9, 10));
+            var health = worker.GetStat("Hitpoints");
+            health.BaseValue = 2;
+            Assert.True(Act(buyer, Row(buyer, Book).Command));
+            Assert.AreEqual(2, health.Value, "no meal is eaten at a distance");
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(moss));
+            if (cancel) Assert.AreEqual(2, health.Value);
+            else Assert.That(health.Value, Is.InRange(6, 15));
+            Assert.AreEqual(cancel, box.GetPart<ContainerPart>().Contents.Contains(meal));
+            Assert.True(box.GetPart<ContainerPart>().Contents.Contains(spare), "private timber stayed in place");
+            Assert.AreEqual(4, TradeSystem.GetDrams(seller));
+        }
+
+        [TestCase("healthy")]
+        [TestCase("different item")]
+        [TestCase("other job's food")]
+        [TestCase("new placement")]
+        [TestCase("different worker")]
+        [TestCase("ordinary food")]
+        public void AMealPromiseAppliesToOneRealServingOneWorkerAndOnePlace(string situation)
+        {
+            var factory = CinderholdCompositionTests.Factory();
+            var meal = factory.CreateEntity("DriedMeat");
+            var pack = box.GetPart<ContainerPart>();
+            Assert.True(pack.AddItem(meal));
+            zone.GetEntityCell(box).Explored = zone.GetEntityCell(box).IsVisible = true;
+            Assert.True(zone.MoveEntity(seller, 16, 11));
+            Assert.True(Act(box, Row(box, "PorterMealOffer|").Command));
+            if (situation == "different item")
+            {
+                Assert.True(pack.RemoveItem(meal));
+                Assert.True(pack.AddItem(factory.CreateEntity("DriedMeat")));
+            }
+            else if (situation == "other job's food") meal.AddPart(new LocalPorterReservationPart { OrderID = "another contract" });
+            else if (situation == "new placement") box.GetPart<PackableFixturePart>().PlacementSerial++;
+            else if (situation == "different worker") worker.ID += "-different";
+            Assert.True(zone.MoveEntity(seller, 9, 10));
+            var hp = worker.GetStat("Hitpoints");
+            hp.BaseValue = situation == "healthy" ? hp.Max : 2;
+            int before = hp.Value;
+            Assert.True(Act(buyer, Row(buyer, Book).Command));
+            WalkUntil(MerchantPickupPhase.Delivered);
+            if (situation == "ordinary food")
+            {
+                Assert.That(hp.Value - before, Is.InRange(3, 12));
+                Assert.That(box.GetProperty("PorterMealSlip"), Does.Contain("dried meat"));
+                Assert.False(pack.Contents.Contains(meal));
+            }
+            else
+            {
+                Assert.AreEqual(before, hp.Value);
+                Assert.True(pack.Contents.Any(e => e.BlueprintName == "DriedMeat"));
+                Assert.IsNull(box.GetProperty("PorterMealSlip"));
+            }
+        }
+
         [Test]
         public void SellerCanFeedAWoundedWorkshopPorterWithoutRedirectingTheDelivery()
         {

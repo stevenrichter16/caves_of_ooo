@@ -145,7 +145,7 @@ namespace CavesOfOoo.Core
             && command?.StartsWith(FairWeatherDryingPart.AwningPrefix, StringComparison.Ordinal) == true;
         public bool OwnsInventoryReceipt(string command) => SupportsGuardAssignment && FieldSiteAssignments.IsCommand(command)
             || SupportsPickupPlan && FieldPickupPlanPart.IsCommand(command)
-            || Kind == CampKinds.Box && PeatWorksClayOrderPart.IsSupplyCommand(command)
+            || Kind == CampKinds.Box && (PeatWorksClayOrderPart.IsSupplyCommand(command) || PorterMealCache.IsCommand(command))
             || IsDryingCommand(command);
 
         /// <summary>
@@ -203,6 +203,7 @@ namespace CavesOfOoo.Core
             var box = ParentEntity;
             var zone = context.Zone;
             if (Kind != CampKinds.Box || context.Viewer?.HasTag("Player") != true || !FieldSitePart.StandingBox(box, zone)) return;
+            if (PorterMealCache.Describe(context.Viewer, box, zone) is string meal) lines.Add(meal);
             PeatWorksClayOrderPart.At(zone)?.AppendPickupStatus(context, lines, box);
             foreach (var buyer in zone.GetReadOnlyEntitiesWithPart<MerchantPickupPart>())
                 buyer.GetPart<MerchantPickupPart>()?.AppendPickupStatus(context, lines, box);
@@ -295,7 +296,11 @@ namespace CavesOfOoo.Core
             HeldFixtureActions.AddActions(actor, ParentEntity, rows);
             if (SupportsGuardAssignment) FieldSiteAssignments.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
             if (SupportsPickupPlan) FieldPickupPlanPart.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
-            if (Kind == CampKinds.Box) PeatWorksClayOrderPart.AddSupplyActions(actor, ParentEntity, actor?.SpatialZone, rows);
+            if (Kind == CampKinds.Box)
+            {
+                PeatWorksClayOrderPart.AddSupplyActions(actor, ParentEntity, actor?.SpatialZone, rows);
+                PorterMealCache.AddActions(actor, ParentEntity, zone, rows);
+            }
             if (SupportsShelteredDrying)
                 RouteWorkMenu.Rows(ParentEntity, actor, zone, rows, DryingChoices(actor, zone), retain);
         }
@@ -335,6 +340,11 @@ namespace CavesOfOoo.Core
                 if (IsDryingCommand(command))
                 {
                     e.Handled = RouteWorkMenu.Act(ParentEntity, e);
+                    return !e.Handled;
+                }
+                if (Kind == CampKinds.Box && PorterMealCache.IsCommand(command))
+                {
+                    e.Handled = PorterMealCache.TryAct(actor, ParentEntity, zone, command, transaction);
                     return !e.Handled;
                 }
                 if (OwnsInventoryReceipt(command))

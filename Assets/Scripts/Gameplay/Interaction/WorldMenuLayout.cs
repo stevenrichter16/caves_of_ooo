@@ -18,13 +18,14 @@ namespace CavesOfOoo.Core
         public const string ManageStill = "manage still";
         public const string ManageBox = "manage box";
         public const string ManageFitting = "manage fitting";
+        public const string PorterMeal = "set aside a porter meal";
         public const string FuelFire = "fuel fire";
         public const string DryGear = "dry gear";
         public const string Carried = "use a carried item";
 
         internal static bool IsMenuGroup(string heading) =>
             heading is Process or DistilBrine or LacquerGear or SetBowerSign or Brew or PickupPlan or ArrangePickup or PumpLiquid
-                or ManageStill or ManageBox or ManageFitting or FuelFire or DryGear or Carried;
+                or ManageStill or ManageBox or ManageFitting or FuelFire or DryGear or Carried or PorterMeal;
 
         internal static bool IsCampStill(Entity target) =>
             target?.GetPart<PackableFixturePart>() is { Kind: CampKinds.Still }
@@ -63,6 +64,7 @@ namespace CavesOfOoo.Core
             }
             AddGroup(PickupPlan, GroupHint(PickupPlan));
             AddGroup(ArrangePickup, GroupHint(ArrangePickup), allowSingle: false);
+            if (box) AddGroup(PorterMeal, GroupHint(PorterMeal), allowSingle: false);
             AddGroup(PumpLiquid, GroupHint(PumpLiquid), allowSingle: false);
             AddGroup(FuelFire, GroupHint(FuelFire), allowSingle: false);
             AddGroup(DryGear, GroupHint(DryGear), allowSingle: false);
@@ -182,6 +184,7 @@ namespace CavesOfOoo.Core
             if (row.Name is "PlanFieldPickup" or "ClearFieldPickup" or "SetPickupGuard" or "MoveBookedPickup") return PickupPlan;
             if (row.Name is "Book merchant pickup" or "Schedule merchant pickup" or "Hand off merchant delivery") return ArrangePickup;
             if (row.Command?.StartsWith("PumpLiquid|", StringComparison.Ordinal) == true) return PumpLiquid;
+            if (row.Name == "Set aside porter meal") return PorterMeal;
             if (row.Name == "DryGear") return DryGear;
             if (row.Name is "FeedCookingFire" or "FeedCookingFireFull" or "StokeCookingFire" or "FeedReagentFuel"
                 || StoredTimberFeed.IsCommand(row.Command) || LiquidHearthFuel.IsCommand(row.Command)) return FuelFire;
@@ -232,6 +235,7 @@ namespace CavesOfOoo.Core
             LacquerGear => "Each tier uses one pitchpod resin and adds one armor while worn.",
             SetBowerSign => "Use one glow-quartz to mark a piece. It gives +5 Bower regard while worn.",
             DryGear => "Choose a wet item to dry beside the fire.",
+            PorterMeal => "Choose one serving from the box for a porter.",
             PickupPlan => "Choose where a buyer will collect the output.",
             ArrangePickup => "See the available deliveries and pickup terms.",
             PumpLiquid => "Choose where the liquid will go.",

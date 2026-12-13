@@ -471,6 +471,8 @@ cargo out of the supply offer. Give the player a normal view of what is
 left and keep manual use of their own stock. Town stops require an
 authorized fixture under the local placement rules.
 
+A working porter can now eat one meal the player set aside in their standing camp box. Open the box to store a healing meal, then use its interaction menu to choose the serving and worker. A hurt worker on an active delivery can spend a turn eating it from an adjacent cell. Moving the box or replacing the selected food invalidates the offer. Other contents remain private. A dated note at the box records what the worker took. The traveler can withdraw an unused offer. [Cinderhold playtest](Verification/WorkshopShift-2026-12-13/README.md#leave-supper-for-a-working-porter)
+
 Use stops when they change the route. A stop might let a worker treat a
 slippery doorstep, reach a conventional supply they already use, or wait
 in a better place while a crossing opens. Keep the route usable when a
@@ -480,8 +482,7 @@ refills. Water should use actual actor exposure and finite relief. The
 current Beating exposure clock tracks the player, and idle NPC well visits
 end beside the water. A visible carrier thirst loop needs its own
 qualification. A later medicine cache can reuse the finite dose and actual
-HP change already verified when the player treated Kesset. Carrier
-withdrawal and self-treatment need separate proof. [Glare clock](../Assets/Scripts/Gameplay/World/BeatingGlareSystem.cs) · [Well visits](../Assets/Scripts/Gameplay/AI/Goals/VisitWaterSourceGoal.cs) · [Civilian treatment](Verification/MachineSystems/SillCivilianAid20261128/README.md)
+HP change already verified when the player treated Kesset. Taking medicine from an authorized cache still needs separate proof. [Glare clock](../Assets/Scripts/Gameplay/World/BeatingGlareSystem.cs) · [Well visits](../Assets/Scripts/Gameplay/AI/Goals/VisitWaterSourceGoal.cs) · [Civilian treatment](Verification/MachineSystems/SillCivilianAid20261128/README.md)
 
 ### Delays, recovery and time away
 

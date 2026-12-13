@@ -42,6 +42,32 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void HiredPorterCanEatOnePromisedServingWithoutOpeningTheParcel()
+        {
+            var ledger = Arrange();
+            var cache = Place("CampBox", 11, 9);
+            cache.AddPart(new InstallablePart { State = InstallablePart.Installed, Mode = InstallablePart.Portable });
+            cache.AddPart(new InstallationMarkerPart { Origin = HeldFixtureActions.PlayerOrigin, InstallationId = "player:" + cache.ID });
+            cache.GetPart<PackableFixturePart>().SetTick = 0;
+            cache.GetPart<PhysicsPart>().Solid = true;
+            cache.GetPart<PhysicsPart>().Takeable = false;
+            Zone.GetEntityCell(cache).IsVisible = Zone.GetEntityCell(cache).Explored = true;
+            Zone.GetEntityCell(ledger.Worker).IsVisible = Zone.GetEntityCell(ledger.Worker).Explored = true;
+            var meal = Carry("DriedMeat");
+            meal.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(InventorySystem.PutInContainer(Actor, cache, meal));
+            var health = ledger.Worker.GetStat("Hitpoints");
+            health.BaseValue = 1;
+            Assert.True(Act(cache, Actions(cache).Single(row => row.Command.StartsWith("PorterMealOffer|")).Command));
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            Assert.That(health.Value, Is.InRange(4, 13));
+            Assert.AreEqual(1, cache.GetPart<ContainerPart>().Contents.Single().GetPart<StackerPart>().StackCount);
+            Assert.That(ledger.Box.GetPart<ContainerPart>().Contents.Single().BlueprintName, Is.EqualTo("PreparedLiningClay"));
+            Assert.That(ledger.Shelf.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(ledger.Box));
+        }
+
+        [Test]
         public void LocalPorterNeverInventsAFasterRouteForSoftGround()
         {
             var ledger = ArrangeWithSoftWalk();

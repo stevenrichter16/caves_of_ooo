@@ -524,6 +524,7 @@ namespace CavesOfOoo.Core
                 Note = "The porter has paused for safety.";
                 return false;
             }
+            if (PorterMealCache.TryEat(Worker, Seller, zone)) return true;
             var here = zone.GetEntityCell(Worker);
             if (Phase == MerchantPickupPhase.Collecting)
             {
