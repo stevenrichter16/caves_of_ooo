@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CavesOfOoo.Core;       // NarrativeStatePart (live counter facts)
 using CavesOfOoo.Storylets;
+using CavesOfOoo.Concerns;
 
 namespace CavesOfOoo.Rendering
 {
@@ -102,9 +103,11 @@ namespace CavesOfOoo.Rendering
                     }
                 }
 
+                var concern = ConcernRegistry.IsConcernQuest(s.QuestId)
+                    ? ConcernRegistry.Get(s.QuestId.Substring(ConcernRegistry.QuestPrefix.Length)) : null;
                 active.Add(new QuestLogActiveEntry(
                     s.QuestId, stageId, s.CurrentStageIndex, s.EnteredStageAtTurn,
-                    stages, currentObjectives));
+                    stages, currentObjectives, concern?.Reward?.DescribePayment(ConversationActions.Factory)));
             }
 
             // ES.2: titles, not ids; and the ledger's own account of what ended how.

@@ -29,7 +29,7 @@ namespace CavesOfOoo.Core
                 { if (found != null || candidate.ParentEntity != owner) return null; found = candidate; }
             return found;
         }
-        static bool Vessel(Entity actor, Entity owner, out LiquidVesselPart liquid)
+        internal static bool Vessel(Entity actor, Entity owner, out LiquidVesselPart liquid)
         {
             liquid = Unique<LiquidVesselPart>(owner);
             var stack = Unique<StackerPart>(owner);

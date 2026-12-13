@@ -271,6 +271,8 @@ namespace CavesOfOoo.Rendering
                 foreach (var entry in _snapshot.Active)
                 {
                     AddQuestText(3, StoryletPart.QuestDisplayName(entry.QuestId), ColQuest);
+                    if (!string.IsNullOrEmpty(entry.PaymentOnReturn))
+                        AddQuestText(6, "On return · " + entry.PaymentOnReturn, ColDim);
                     if (entry.Stages.Count == 0) AddQuestText(6, "stage " + (entry.CurrentStageIndex + 1), ColCurrent);
                     for (int j = 0; j < entry.Stages.Count; j++)
                     {

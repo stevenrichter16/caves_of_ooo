@@ -8,6 +8,27 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "HearthGlow";
 
+        internal const string DefinitionSeen = "FieldCampfireGlowDefinitionSeen";
+
+        public override void Initialize()
+        {
+            if (ParentEntity?.BlueprintName == "FieldCampfire")
+                ParentEntity.IntProperties[DefinitionSeen] = 1;
+        }
+
+        internal static void UpgradeLoadedDefinition(Entity fire, CavesOfOoo.Data.EntityFactory factory)
+        {
+            if (fire?.BlueprintName != "FieldCampfire" || fire.IntProperties.ContainsKey(DefinitionSeen)
+                || fire.HasPart<HearthGlowPart>() || fire.GetPart<CampfirePart>()?.FiniteCooking != true
+                || fire.GetPart<ThermalPart>()?.ParentEntity != fire || fire.GetPart<FuelPart>()?.ParentEntity != fire
+                || fire.GetPart<LightSourcePart>() is not { } light || light.ParentEntity != fire
+                || factory?.Blueprints.TryGetValue(fire.BlueprintName, out var definition) != true
+                || !definition.Parts.ContainsKey("HearthGlow")) return;
+            var glow = new HearthGlowPart();
+            fire.AddPart(glow);
+            light.Enabled = glow.Burning();
+        }
+
         internal bool Burning()
         {
             var owner = ParentEntity; var fire = owner?.GetPart<CampfirePart>(); var heat = owner?.GetPart<ThermalPart>(); var fuel = owner?.GetPart<FuelPart>();

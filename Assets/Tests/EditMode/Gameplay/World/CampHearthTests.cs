@@ -91,6 +91,40 @@ namespace CavesOfOoo.Tests
 
         void Turn(Entity e) { var ev = GameEvent.New("EndTurn"); e.FireEvent(ev); ev.Release(); }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void APlayerBuiltCampfireLightsItsCellAndSpendsOnlyItsSavedFuel(bool olderSave)
+        {
+            var fire = Factory.CreateEntity("FieldCampfire");
+            var heat = fire.GetPart<ThermalPart>();
+            heat.Temperature = 450;
+            var fuel = fire.GetPart<FuelPart>();
+            fuel.FuelMass = fuel.BurnRate * 2;
+            if (olderSave)
+            {
+                var former = fire.GetPart<HearthGlowPart>();
+                if (former != null) fire.RemovePart(former);
+                fire.IntProperties.Remove("FieldCampfireGlowDefinitionSeen");
+                using var stream = new MemoryStream();
+                var writer = new SaveWriter(stream);
+                writer.WriteEntityReference(fire); writer.WriteQueuedEntityBodies();
+                stream.Position = 0;
+                var reader = new SaveReader(stream, Factory);
+                fire = reader.ReadEntityReference(); reader.ReadEntityBodies();
+                Assert.True(fire.GetPart<LightSourcePart>().Enabled);
+            }
+            Assert.True(Zone.AddEntity(fire, 6, 6));
+            Assert.AreEqual(1, fire.Parts.Count(part => part is HearthGlowPart));
+            fuel = fire.GetPart<FuelPart>();
+            Assert.AreEqual(fuel.BurnRate * 2, fuel.FuelMass, .0001f);
+            Turn(fire);
+            Assert.AreEqual(fuel.BurnRate, fuel.FuelMass, .0001f);
+            Assert.True(fire.GetPart<LightSourcePart>().Enabled);
+            Turn(fire);
+            Assert.Zero(fuel.FuelMass);
+            Assert.False(fire.GetPart<LightSourcePart>().Enabled);
+        }
+
         [Test] public void ALitHearthGlowsAndASpentOrColdOneDoesNot()
         {
             var h = SetDown(); var light = h.GetPart<LightSourcePart>(); Assert.False(light.Enabled, "sold dark"); Turn(h); Assert.False(light.Enabled);

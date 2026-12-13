@@ -43,12 +43,7 @@ namespace CavesOfOoo.Core
         // Definitions are already baked by the native factory. Read their labels
         // instead of creating throwaway items or printing internal blueprint IDs.
         internal static string ItemName(EntityFactory factory,string blueprint)
-        {
-            if(factory!=null&&blueprint!=null&&factory.Blueprints.TryGetValue(blueprint,out var data)
-                &&data.Parts.TryGetValue("Render",out var render)&&render.TryGetValue("DisplayName",out var name)
-                &&!string.IsNullOrWhiteSpace(name))return name;
-            return "requested goods";
-        }
+            => factory?.GetBlueprintDisplayName(blueprint) ?? "requested goods";
         internal static string Describe(RegionalSituationDefinition d,string state,Entity recipient,
             EntityFactory factory,bool localSupplyAvailable)
         {

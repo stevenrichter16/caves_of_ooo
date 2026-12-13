@@ -68,6 +68,41 @@ namespace CavesOfOoo.Tests
         static bool Has(string text) => ConversationManager.VisibleChoices.Any(c => c.Text.Contains(text));
         static string Q => ConcernRegistry.QuestIdFor("sill.well");
 
+        [TestCase("quillhold.lamps", "3 blots of ink", "50 XP")]
+        [TestCase("posy.composition", "20 drams", "50 XP")]
+        [TestCase("wellmeet.scales", "2 × pale-salt", "1300 XP")]
+        [TestCase("tine.scribe", "copy of Readings from a plaque-wall", "50 XP")]
+        [TestCase("sill.well", "10 drams", "60 XP")]
+        public void WorkNamesTheAgreedRewardBeforeAcceptanceAndWhenReporting(string id, string payment, string experience)
+        {
+            var previousFactory = ConversationActions.Factory;
+            try
+            {
+                ConversationActions.Factory = factory;
+                CheckRewardOffer(id, payment, experience);
+            }
+            finally { ConversationActions.Factory = previousFactory; }
+        }
+
+        void CheckRewardOffer(string id, string payment, string experience)
+        {
+            int purse = TradeSystem.GetDrams(player);
+            int xp = player.GetStat("Experience").BaseValue;
+            int carried = player.GetPart<InventoryPart>().Objects.Count;
+            foreach (var stage in new[] { "pitch", "report" })
+            {
+                string text = ConcernConversation.BuildNode(stage + "|" + id, keeper, player).Text;
+                StringAssert.Contains(payment, text);
+                StringAssert.Contains(experience, text);
+                StringAssert.DoesNotContain("GiveItem", text);
+                StringAssert.DoesNotContain("Codex05", text);
+            }
+            Assert.AreEqual(purse, TradeSystem.GetDrams(player));
+            Assert.AreEqual(xp, player.GetStat("Experience").BaseValue);
+            Assert.AreEqual(carried, player.GetPart<InventoryPart>().Objects.Count);
+            Assert.False(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(id)));
+        }
+
         // ════════════════ who raises it, where ════════════════
 
         [Test] public void TheWellKeeperInSillRaisesTheWell()
@@ -101,6 +136,8 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("filtration ring", ConversationManager.CurrentText);
             ConversationManager.SelectChoice(Index("I'll see to it."));
             Assert.True(storylets.IsQuestActive(Q));
+            Assert.AreEqual("10 drams · 60 XP", CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets)
+                .Active.Single(entry => entry.QuestId == Q).PaymentOnReturn);
             var entry = storylets.GetClosure(Q);
             Assert.AreEqual(ClosureState.Open, entry.State); Assert.AreEqual(keeper.ID, entry.GiverId);
             Assert.True(Has("About the bitter well"), "now it is followed up, not offered");
@@ -146,7 +183,7 @@ namespace CavesOfOoo.Tests
 
             int xp = player.GetStatValue("Experience", 0);
             Talk(keeper); ConversationManager.SelectChoice(Index("It's done"));
-            ConversationManager.SelectChoice(Index("Glad to help"));
+            ConversationManager.SelectChoice(Index("Collect reward"));
             Assert.True(storylets.IsQuestCompleted(Q));
             Assert.AreEqual(ClosureState.Closed, storylets.GetClosure(Q).State);
             Assert.AreEqual(50, TradeSystem.GetDrams(player), "10 drams reward");

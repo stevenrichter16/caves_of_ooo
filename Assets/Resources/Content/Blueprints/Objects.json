@@ -24735,7 +24735,8 @@
         { "Name": "Campfire", "Params": [ { "Key": "FiniteCooking", "Value": "true" }, { "Key": "AllowRest", "Value": "false" } ] },
         { "Name": "Thermal", "Params": [ { "Key": "Temperature", "Value": "25" }, { "Key": "AmbientTemperature", "Value": "25" } ] },
         { "Name": "Fuel", "Params": [ { "Key": "FuelMass", "Value": "0" }, { "Key": "MaxFuel", "Value": "30" }, { "Key": "ExhaustProduct", "Value": "" } ] },
-        { "Name": "LightSource", "Params": [ { "Key": "Enabled", "Value": "false" } ] }
+        { "Name": "LightSource", "Params": [ { "Key": "Enabled", "Value": "false" } ] },
+        { "Name": "HearthGlow" }
       ]
     },
     {

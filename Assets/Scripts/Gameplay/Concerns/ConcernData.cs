@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Concerns
@@ -194,6 +195,34 @@ namespace CavesOfOoo.Concerns
         public int Drams;
         /// <summary>Any further effects on report (reputation, items, taught powers).</summary>
         public List<ConversationParam> Effects = new List<ConversationParam>();
+
+        public string DescribePayment(EntityFactory factory)
+        {
+            long drams = Drams, ink = 0, xp = XP;
+            var goods = new List<string>();
+            foreach (var action in Effects)
+            {
+                if (action == null || string.IsNullOrEmpty(action.Key)) continue;
+                // Only promise unconditional payments. Future guarded effects can have different outcomes.
+                if (action.Key.StartsWith("If", StringComparison.Ordinal)) break;
+                if (action.Key == "GiveItem")
+                {
+                    goods.Add(factory?.GetBlueprintDisplayName(action.Value) ?? "item");
+                    continue;
+                }
+                if (!int.TryParse(action.Value, out int amount) || amount <= 0) continue;
+                if (action.Key == "GiveDrams") drams += amount;
+                if (action.Key == "GiveInk") ink += amount;
+                if (action.Key == "AwardXP") xp += amount;
+            }
+            var terms = new List<string>();
+            if (drams > 0) terms.Add(drams == 1 ? "1 dram" : drams + " drams");
+            if (ink > 0) terms.Add(ink == 1 ? "1 blot of ink" : ink + " blots of ink");
+            foreach (var group in goods.GroupBy(name => name))
+                terms.Add(group.Count() == 1 ? group.Key : group.Count() + " × " + group.Key);
+            if (xp > 0) terms.Add(xp + " XP");
+            return string.Join(" · ", terms);
+        }
     }
 
     public static class ConcernKinds

@@ -37,6 +37,7 @@ namespace CavesOfOoo.Tests
         }
         [SetUp] public void Setup()
         {
+            turn = 10;
             PlaceSiteCatalog.Reset(); PlaceConditionCatalog.Reset(); ReadableDocumentCatalog.ResetForTests();
             StoryletRegistry.Reset(); ConcernRegistry.LoadAll();
             MessageLog.Clear(); Diag.ResetAll(); ConversationActions.Factory = factory; PlayerReputation.Reset();
@@ -321,7 +322,10 @@ namespace CavesOfOoo.Tests
             Give("Hatchet", 1);
             var weir = PlaceSites.Site("Tine", "Weir");
             if (startWithPatch)
+            {
                 Assert.IsNull(ConversationActions.ExecuteRequired("RepairPlaceSite", elder, player, "Tine:Weir:Patch"));
+                turn += 10; // Book after the patch so it expires before the crew is due.
+            }
             var originalStage = startWithPatch ? RepairStage.TemporarilyPurified : RepairStage.Fouled;
             var originalMethod = startWithPatch ? RepairMethodId.PatchedRepair : RepairMethodId.None;
             int? expiry = weir.RelapseAtTurn;
@@ -863,9 +867,9 @@ namespace CavesOfOoo.Tests
             return (zone, scribe);
         }
 
-        private Entity SupplyFlask(string liquid, int volume)
+        private Entity SupplyFlask(string liquid, int volume, string blueprint = "LiquidFlask")
         {
-            var flask = factory.CreateEntity("LiquidFlask");
+            var flask = factory.CreateEntity(blueprint);
             var contents = flask.GetPart<LiquidVesselPart>();
             contents.LiquidId = liquid;
             contents.Volume = volume;
@@ -1192,17 +1196,41 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(before, TradeSystem.GetDrams(player));
         }
 
-        [TestCase(true)] [TestCase(false)]
-        public void SlipsEastLampsRefuseSplitMeasuresAndTheWrongLiquid(bool split)
+        [TestCase("Slip", false)] [TestCase("Slip", true)]
+        [TestCase("Quillhold", false)] [TestCase("Quillhold", true)]
+        public void TwoDifferentFlasksCanShareAnOilHandoverWhenTheTravelerAgrees(string town, bool changed)
+        {
+            using var liquids = new CopyDeskLiquidScope();
+            Entity owner = town == "Slip" ? SlipLampTown().warden : StartCopyDeskSupply().scribe;
+            var clay = SupplyFlask("oil", 2, "ClayFlask").GetPart<LiquidVesselPart>();
+            var glass = SupplyFlask("oil", 1, "TonicFlask").GetPart<LiquidVesselPart>();
+            var water = SupplyFlask("water", 4).GetPart<LiquidVesselPart>();
+            if (town == "Slip") OpenSlipLampStatus(owner); else OpenCopyDeskStatus(owner);
+            var option = ConversationManager.VisibleChoices.Single(row => row.GetAction(HandLiquidSupply) != null);
+            StringAssert.Contains("clay flask", option.Text);
+            StringAssert.Contains("tonic flask", option.Text);
+            Assert.AreEqual(2, clay.Volume);
+            if (changed) glass.Volume = 0;
+            bool worked = ConversationActions.TryExecuteAll(option.Actions, owner, player);
+            Assert.AreEqual(!changed, worked);
+            Assert.AreEqual(changed ? 2 : 0, clay.Volume);
+            Assert.AreEqual(0, glass.Volume);
+            Assert.AreEqual(4, water.Volume);
+            Assert.True(player.GetPart<InventoryPart>().Contains(clay.ParentEntity));
+            Assert.True(player.GetPart<InventoryPart>().Contains(glass.ParentEntity));
+            string fact = town == "Slip" ? ConcernRegistry.DoneFact(SlipEast, "lamps") : ConcernRegistry.DoneFact(CopyDesks, "oil");
+            Assert.AreEqual(changed ? 0 : 1, NarrativeStatePart.Current.GetFact(fact));
+            Assert.False(ConversationActions.TryExecuteAll(option.Actions, owner, player));
+        }
+
+        [Test] public void SlipsEastLampsRefuseTheWrongLiquid()
         {
             using var liquids = new CopyDeskLiquidScope();
             var (_, warden) = SlipLampTown();
-            var flasks = split ? new[] { SupplyFlask("oil", 2), SupplyFlask("oil", 2) }
-                : new[] { SupplyFlask("water", 5) };
+            var flask = SupplyFlask("water", 5);
             OpenSlipLampStatus(warden);
-
             Assert.False(ConversationManager.VisibleChoices.Any(row => row.GetAction(HandLiquidSupply) != null));
-            Assert.That(flasks.All(flask => flask.GetPart<LiquidVesselPart>().Volume == (split ? 2 : 5)), Is.True);
+            Assert.AreEqual(5, flask.GetPart<LiquidVesselPart>().Volume);
             Assert.AreEqual(0, NarrativeStatePart.Current.GetFact(ConcernRegistry.DoneFact(SlipEast, "lamps")));
         }
 

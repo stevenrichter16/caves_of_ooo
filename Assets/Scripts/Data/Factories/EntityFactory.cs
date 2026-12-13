@@ -466,6 +466,15 @@ namespace CavesOfOoo.Data
             return bp;
         }
 
+        /// <summary>Read the authored name without spawning an item.</summary>
+        public string GetBlueprintDisplayName(string id)
+        {
+            if (string.IsNullOrEmpty(id) || !Blueprints.TryGetValue(id, out var blueprint)
+                || !blueprint.Parts.TryGetValue("Render", out var render)
+                || !render.TryGetValue("DisplayName", out var name) || string.IsNullOrWhiteSpace(name)) return null;
+            return name;
+        }
+
         /// <summary>
         /// If the entity has a Body part, initialize its anatomy from the
         /// Anatomy property (e.g. "Humanoid", "Quadruped", "Insectoid", "Simple").
