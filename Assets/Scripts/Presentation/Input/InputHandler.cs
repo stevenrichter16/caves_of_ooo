@@ -3432,6 +3432,7 @@ namespace CavesOfOoo.Rendering
                     // share its cell with dropped loot).
                     OpenWorldActionMenuFor(target, cell,
                         includeBackRow: WorldInteractionSystem.IsPileCell(cell, PlayerEntity));
+                    if (target.HasPart<ForgePart>()) WorldActionMenuUI.RestoreHighlight(action);
                 }
                 else
                 {

@@ -1,3 +1,5 @@
+**Second-pass forge usability, December 13.** Selecting an existing short sword and a carried tonic exposes Quench short sword throughout the ingredient list. The old traveler used both exact items in an isolated playtest and retained the resulting effects through Continue. [Forge playtest](Verification/MachineSystems/ForgeCompletion20261213/README.md)
+
 **One northern harvest can serve two different people in Gantry.** The existing exchange buys two sheaves of emberwheat for six drams and a tonic. The guest-cloth host accepts the same grain alongside two portions from the traveler’s pack. The choice changes what the traveler keeps, who benefits and which work is still open. [Matched Gantry outcomes](Verification/MachineSystems/GantryGuestBowl20261213/README.md)
 
 **Reuse a writing vial between local jobs for #2, #21–27 and #39.** After giving its ink to the Tine scribe, the traveler bottled a Morrowfast seamleaf tonic in the empty vial. Drinking returned an empty vial that bottled a second sprig after Continue. [Writing vial playtest](Verification/MachineSystems/WritingVialReturn20261213/README.md)

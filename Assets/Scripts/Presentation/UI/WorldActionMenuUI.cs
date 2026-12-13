@@ -113,6 +113,15 @@ namespace CavesOfOoo.Rendering
         private char[] _shortcuts = System.Array.Empty<char>();
         private int _cursorIndex;
         private int _scrollOffset;
+        private bool _hasForgeFinish;
+
+        // The finish button occupies the last visible row, even as the choices above it scroll.
+        private int VisibleActionIndex(int row)
+        {
+            if (_hasForgeFinish && row == Mathf.Min(_actions.Count, POPUP_MAX_VISIBLE) - 1)
+                return _actions.Count - 1;
+            return _scrollOffset + row;
+        }
         private Vector3 _lastMousePosition;
 
         // ---- Selection output ----
@@ -243,6 +252,14 @@ namespace CavesOfOoo.Rendering
             _actions.Clear();
             if (actions != null)
                 _actions.AddRange(actions);
+            int finish = _actions.FindIndex(a => a?.Command == "CraftKit");
+            _hasForgeFinish = finish >= 0;
+            if (_hasForgeFinish && finish != _actions.Count - 1)
+            {
+                var action = _actions[finish];
+                _actions.RemoveAt(finish);
+                _actions.Add(action);
+            }
             _shortcuts = MenuShortcutMap.ForActions(_actions);
             // Size from every choice once so scrolling cannot move the popup.
             // Leave the established row/hotkey layout intact. Dynamic names
@@ -345,7 +362,10 @@ namespace CavesOfOoo.Rendering
             {
                 if (_cursorIndex > 0)
                 {
-                    FocusRow(_cursorIndex - 1);
+                    int previous = _hasForgeFinish && _cursorIndex == _actions.Count - 1
+                        ? VisibleActionIndex(Mathf.Min(_actions.Count, POPUP_MAX_VISIBLE) - 2)
+                        : _cursorIndex - 1;
+                    FocusRow(previous);
                     ScrollIntoView();
                     Render();
                 }
@@ -360,6 +380,13 @@ namespace CavesOfOoo.Rendering
                     ScrollIntoView();
                     Render();
                 }
+                return;
+            }
+
+            if (_hasForgeFinish && HighlightedOptions == null && InputHelper.GetKeyDown(KeyCode.LeftArrow))
+            {
+                FocusRow(_actions.Count - 1);
+                Render();
                 return;
             }
 
@@ -461,6 +488,11 @@ namespace CavesOfOoo.Rendering
         private void ScrollIntoView()
         {
             int visible = Mathf.Min(_actions.Count, POPUP_MAX_VISIBLE);
+            if (_hasForgeFinish)
+            {
+                if (_cursorIndex == _actions.Count - 1) return;
+                visible--;
+            }
             if (visible <= 0) return;
 
             if (_cursorIndex < _scrollOffset)
@@ -634,7 +666,7 @@ namespace CavesOfOoo.Rendering
             {
                 for (int vi = 0; vi < visibleCount; vi++)
                 {
-                    int idx = _scrollOffset + vi;
+                    int idx = VisibleActionIndex(vi);
                     if (idx >= totalRows) break;
 
                     int rowY = contentY + vi;
@@ -663,7 +695,7 @@ namespace CavesOfOoo.Rendering
                 if (_scrollOffset > 0)
                     DrawChar(_popupW - 2, contentY, '^', QudColorParser.Gray);
                 if (_scrollOffset + visibleCount < totalRows)
-                    DrawChar(_popupW - 2, contentY + visibleCount - 1, 'v', QudColorParser.Gray);
+                    DrawChar(_popupW - 2, contentY + visibleCount - (_hasForgeFinish ? 2 : 1), 'v', QudColorParser.Gray);
             }
             // The highlighted row says what it does, in small text under the list.
             int hintY = contentY + visibleCount + 1;
@@ -681,6 +713,7 @@ namespace CavesOfOoo.Rendering
             string footer = controller
                 ? (_titleOverride != null ? "[A]select [B]back" : "[A]select [B]back [LT+RT]details")
                 : (_titleOverride != null ? "[Enter]ok [Esc]back" : "[F1]details [Enter]ok [Esc]back");
+            if (_hasForgeFinish) footer = "[Left]focus finish  " + footer;
             DrawText(2, borderH, footer, QudColorParser.Gray);
             _fgDrawn = true;
             _fgDrawnW = _popupW;
@@ -704,6 +737,7 @@ namespace CavesOfOoo.Rendering
             string footer = NativeGamepadInput.IsConnected ? "A Select    B Back" : "Enter Select    Esc Back";
             if (_hasOptions) footer = (NativeGamepadInput.IsConnected ? "D-pad ←/→ Change choice    " : "←/→ Change choice    ") + footer;
             if (details) footer += NativeGamepadInput.IsConnected ? "    LT + RT Details" : "    F1 Details";
+            if (_hasForgeFinish) footer = (NativeGamepadInput.IsConnected ? "D-pad ← Focus finish    " : "← Focus finish    ") + footer;
             _ledger.Card(BuildTitle(), footer);
 
             int y = 74;
@@ -729,7 +763,7 @@ namespace CavesOfOoo.Rendering
             }
             for (int i = 0; i < count && _scrollOffset + i < _actions.Count; i++)
             {
-                int index = _scrollOffset + i;
+                int index = VisibleActionIndex(i);
                 var action = _actions[index];
                 var row = new Rect(24, y, width - 48, line);
                 _ledgerRows.Add(row);
@@ -741,8 +775,9 @@ namespace CavesOfOoo.Rendering
             }
             if (rangeHeight > 0)
             {
+                int fixedRows = _hasForgeFinish ? 1 : 0;
                 _ledger.Label(new Rect(24, y, width - 48, 20),
-                    $"{_scrollOffset + 1}–{Mathf.Min(_scrollOffset + count, _actions.Count)} of {_actions.Count}",
+                    $"{_scrollOffset + 1}–{_scrollOffset + count - fixedRows} of {_actions.Count - fixedRows}",
                     LMuted, 15, TextAnchor.MiddleRight);
                 y += rangeHeight;
             }
@@ -815,7 +850,7 @@ namespace CavesOfOoo.Rendering
             {
                 if (_ledger == null || !_ledger.TryPoint(_lastMousePosition, out var point)) return -1;
                 for (int i = 0; i < _ledgerRows.Count; i++)
-                    if (_ledgerRows[i].Contains(point)) return _scrollOffset + i;
+                    if (_ledgerRows[i].Contains(point)) return VisibleActionIndex(i);
                 return -1;
             }
             if (!CenteredPopupLayout.ScreenToGrid(PopupCamera, Tilemap, _lastMousePosition,
@@ -832,7 +867,7 @@ namespace CavesOfOoo.Rendering
             if (gx > 0 && gx < _popupW - 1 && gy >= contentY && gy < contentY + visibleCount)
             {
                 int vi = gy - contentY;
-                int rowIdx = _scrollOffset + vi;
+                int rowIdx = VisibleActionIndex(vi);
                 if (rowIdx < totalRows)
                     return rowIdx;
             }

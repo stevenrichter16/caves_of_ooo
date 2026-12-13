@@ -1,3 +1,5 @@
+**Keep the final forge action in view while choosing parts.** The last visible row stays available even with a full pack. A weapon and quench give the action the weapon’s name, and changing a pick keeps focus on that ingredient. [Forge playtest](Verification/MachineSystems/ForgeCompletion20261213/README.md)
+
 **Mixed food deliveries use the meals already in the pack.** A settlement food bill can prefer a traditional ingredient and take other ordinary meals in the same handover. The exact stack quantities are visible before confirmation. In Gantry, two locally harvested emberwheat sheaves and two dried meat filled the guest bowl while the pole still needed repair. [Matched Gantry outcomes](Verification/MachineSystems/GantryGuestBowl20261213/README.md)
 
 **A shop can sell a full vessel that comes back empty after brewing.** The dose records the type of vessel supplied by the traveler. Drinking or treating someone returns one empty vessel of that type. The writing vial keeps its 25-blot capacity and the shop still sells it filled. [Writing vial playtest](Verification/MachineSystems/WritingVialReturn20261213/README.md)

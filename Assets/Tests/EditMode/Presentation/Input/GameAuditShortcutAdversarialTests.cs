@@ -17,6 +17,30 @@ namespace CavesOfOoo.Tests
         WorldActionMenuUI Menu(params InventoryAction[] actions)=>World(Item("Chest"),actions.ToList());
         static int Content(WorldActionMenuUI ui)=>(int)typeof(WorldActionMenuUI).GetProperty("ContentY",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(ui);
         static char Label(WorldActionMenuUI ui,int index)=>RowKey(ui,ui.Tilemap,index-(int)Get(ui,"_scrollOffset"),Content(ui));
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ForgeCompletionStaysVisibleAndSelectableWhileIngredientsScroll(bool scroll)
+        {
+            var parts = Enumerable.Range(0, 19).Select(i => Action('\0', "CraftToggle:" + i)).ToList();
+            var finish = Action('c', "CraftKit");
+            parts.Insert(15, finish);
+            var ui = Menu(parts.ToArray());
+            Assert.AreSame(parts[0], ui.HighlightedAction);
+            if (scroll)
+                for (int i = 0; i < 16; i++) Press(Key.DownArrow, ui.HandleInput);
+            Assert.AreEqual('c', RowKey(ui, ui.Tilemap, 11, Content(ui)), "The completion key is visible on the last displayed row.");
+            int offset = (int)Get(ui, "_scrollOffset");
+            Press(Key.LeftArrow, ui.HandleInput);
+            Assert.AreSame(finish, ui.HighlightedAction);
+            Press(Key.UpArrow, ui.HandleInput);
+            Assert.AreEqual(offset + 10, Get(ui, "_cursorIndex"), "Up returns to the visible option above the finish button.");
+            Assert.AreEqual(offset, Get(ui, "_scrollOffset"));
+            Press(Key.LeftArrow, ui.HandleInput);
+            Assert.IsFalse(ui.SelectionMade, "Focusing the finish action must not spend materials.");
+            Press(Key.Enter, ui.HandleInput);
+            Assert.AreSame(finish, ui.SelectedAction);
+        }
+
         [TestCase('!')] [TestCase('1')] [TestCase('\0')] [TestCase(' ')]
         public void UnsupportedOrMissingAuthoredKeyGetsUsableFallback(char raw)
         {var action=Action(raw);var ui=Menu(action);Assert.AreEqual('a',Label(ui,0));Press(Key.A,ui.HandleInput);Assert.AreSame(action,ui.SelectedAction);Assert.AreEqual(raw,action.Key);}

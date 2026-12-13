@@ -91,7 +91,7 @@ namespace CavesOfOoo.Core
                 guide.How.Add("Set the bench down before using it to forge, re-forge or temper weapons.");
                 return;
             }
-            guide.How.Add("Stand beside it and press C toward it. Pick supplies from your pack, then choose Craft.");
+            guide.How.Add("Stand beside it and press C toward it. Pick supplies from your pack. At the bottom, choose Craft, Re-forge or Quench.");
             guide.Choices.Add("Forge a weapon with a blade, a haft and a binding.");
             guide.Choices.Add("Re-forge a weapon made from parts with one replacement part.");
             guide.Choices.Add("Temper a melee weapon with one quench brew that has an effect.");
@@ -194,7 +194,15 @@ namespace CavesOfOoo.Core
                             item => item.HasPart<MeleeWeaponPart>()
                                 && !item.HasPart<WeaponComponentPart>());
 
-                        actions.AddAction("Craft", ">> Craft <<", "CraftKit", 'c', 1);
+                        var picks = CraftingMarkPart.CollectMarked(actor);
+                        string finish = "Craft with selected items";
+                        if (picks.Weapons.Count == 1)
+                        {
+                            string weapon = picks.Weapons[0].GetDisplayName();
+                            if (picks.Components.Count == 1) finish = "Re-forge " + weapon;
+                            else if (picks.Components.Count == 0 && picks.Coatings.Count == 1) finish = "Quench " + weapon;
+                        }
+                        actions.AddAction("Craft", finish, "CraftKit", 'c', 1);
                     }
                     else
                     {

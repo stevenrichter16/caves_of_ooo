@@ -361,6 +361,21 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
         }
 
         [Test]
+        public void PickedWeaponAndTonicNameTheExactQuenchAction()
+        {
+            var smith = CreateSmith();
+            var weapon = GiveMarked(smith, "ForgedWeapon");
+            GiveMarkedCoating(smith, "Poisoned:2");
+            MakeZoneWithForge(smith, out Entity forge);
+
+            var rows = WorldInteractionSystem.GatherActions(forge, smith);
+            var finish = rows.FindAll(row => row.Command == "CraftKit");
+            Assert.That(finish, Has.Count.EqualTo(1));
+            Assert.That(finish[0].Display, Is.EqualTo("Quench " + weapon.GetDisplayName()));
+            Assert.That(finish[0].Key, Is.EqualTo('c'));
+        }
+
+        [Test]
         public void CraftKit_WeaponPlusQuench_TempersTheExistingWeapon()
         {
             var smith = CreateSmith();
