@@ -555,7 +555,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase("untakeable")]
-        [TestCase("too-large")]
+        [TestCase("no-capacity")]
         [TestCase("no-trade")]
         [TestCase("unfunded")]
         [TestCase("foreign-box")]
@@ -564,7 +564,7 @@ namespace CavesOfOoo.Tests
             switch (refusal)
             {
                 case "untakeable": moss.GetPart<PhysicsPart>().Takeable = false; break;
-                case "too-large": moss.GetPart<StackerPart>().StackCount = 4; break;
+                case "no-capacity": worker.GetPart<InventoryPart>().MaxWeight = 0; break;
                 case "no-trade": moss.SetTag("NoTrade"); break;
                 case "unfunded": TradeSystem.SetDrams(buyer, 0); break;
                 case "foreign-box": box.GetPart<InstallationMarkerPart>().Origin = "Generated"; break;

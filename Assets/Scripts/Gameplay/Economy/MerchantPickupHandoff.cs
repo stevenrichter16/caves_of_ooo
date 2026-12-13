@@ -60,19 +60,22 @@ namespace CavesOfOoo.Core
             {
                 // A stack larger than one handoff is not refused: the courier takes the
                 // eligible part and the rest stays in the seller's pack.
-                int held = Count(cargo), units = Math.Min(held, Math.Min(MaxUnits, WorkshopQuenchStock.IntakeRoom(this)));
+                int units = CarryableUnits(cargo, WorkshopQuenchStock.IntakeRoom(this));
                 if (!Accepts(cargo?.BlueprintName) || units < 1
-                    || held > units && cargo.GetPart<StackerPart>()?.CanSplit() != true
                     || !WorldResourceActions.Carried(actor, cargo, single: false) || LocalPorterReservationPart.Blocks(cargo)
-                    || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !FitsUnits(cargo, units)) continue;
+                    || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell")) continue;
                 if (QuoteFor(actor, zone, LoadingPost, cargo, out _, units: units) is { } offer) yield return offer;
             }
         }
 
-        private bool FitsUnits(Entity cargo, int units)
+        private int CarryableUnits(Entity cargo, int allowance)
         {
             int held = Count(cargo);
-            return held > 0 && LocalPorterPart.FitsWeight(Worker, cargo, InventoryPart.GetItemWeight(cargo) * units / held, false, out _);
+            if (held <= 0 || allowance <= 0) return 0;
+            int unitWeight = HandlingService.GetWeight(cargo);
+            if (!LocalPorterPart.FitsWeight(Worker, cargo, unitWeight, false, out int free)) return 0;
+            int units = Math.Min(Math.Min(held, MaxUnits), Math.Min(allowance, free / unitWeight));
+            return units < held && cargo.GetPart<StackerPart>()?.CanSplit() != true ? 0 : units;
         }
 
         private void AddHandoffs(Entity actor, Zone zone, InventoryActionList actions)

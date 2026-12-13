@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
@@ -55,7 +54,7 @@ namespace CavesOfOoo.Core
             var (x, y) = box.SpatialZone.GetEntityPosition(box);
             actions.AddActionWithHint("Schedule merchant pickup",
                 $"schedule daily pickup of {InventoryPart.GetUnitDisplayName(quote.Cargo)} from {site} (At least {DramAmount(minimum)} per unit)", ScheduleKey(quote, minimum, next),
-                $"Recheck {DawnLabel(next)}. Now {LotText(quote)} at {x},{y}. {WalkingTerms(quote)} "
+                $"Recheck {DawnLabel(next)}. Up to {LotText(quote)} at {x},{y} with this load. {WalkingTerms(quote)} "
                     + $"Buyer pays the fare. Collect from {PickupBuyerName} after delivery. {DailyReturnSteps} steps max loaded.",
                 '\0', 54, time: ActionTime.Free);
         }
@@ -135,15 +134,6 @@ namespace CavesOfOoo.Core
             if ((long)quote.Units * ScheduleMinimumPrice > quote.Price)
             {
                 ScheduleNote = "The current offer is below your agreed price.";
-                return false;
-            }
-            var stock = Buyer.GetPart<InventoryPart>().Objects;
-            long onHand = stock.Where(item => Accepts(item?.BlueprintName)
-                    && WorldResourceActions.Carried(Buyer, item, single: false))
-                .Sum(item => (long)Count(item));
-            if (onHand + quote.Units > MaxUnits)
-            {
-                ScheduleNote = "The workshop still has stock to use.";
                 return false;
             }
             return Execute(tx =>

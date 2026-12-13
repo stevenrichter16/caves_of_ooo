@@ -224,11 +224,71 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void OversizeBoxExplainsHowMuchOfItsLoadIsWanted()
+        public void BoxOfferHonorsFreeCarryWeightAndRejectsAChangedRemainder()
+        {
+            var pack = worker.GetPart<InventoryPart>();
+            pack.MaxWeight = pack.GetCarriedWeight() + HandlingService.GetWeight(moss);
+            var first = Row(buyer, Book);
+            Assert.That(first.Display, Does.Contain("1 fire-moss").And.Contain("leave 2"));
+            moss.GetPart<StackerPart>().StackCount = 5;
+            Assert.IsFalse(Act(buyer, first.Command));
+            Assert.Zero(order.Escrow);
+            var updated = Row(buyer, Book);
+            Assert.That(updated.Display, Does.Contain("1 fire-moss").And.Contain("leave 4"));
+            Do(buyer, updated.Command);
+            WalkUntil(MerchantPickupPhase.Carrying);
+            Assert.AreEqual(1, Units(worker, "FireMoss"));
+            Assert.AreEqual(4, BarterDeal.Units(moss));
+        }
+
+        [TestCase("deliver")]
+        [TestCase("cancel")]
+        [TestCase("daily")]
+        public void PorterTakesOnlyTheAgreedShareOfAFullBox(string outcome)
         {
             Assert.IsTrue(TradeSystem.SellToTrader(seller, buyer, Carried("FireMoss", 2)));
-            Assert.IsEmpty(Rows(buyer, Book));
-            Assert.That(Blocked("merchant-pickup-not-ready"), Does.Contain("box holds 3").And.Contain("book 1 more"));
+            box.GetPart<ContainerPart>().MaxItems = box.GetPart<ContainerPart>().Contents.Count;
+            if (outcome == "daily")
+            {
+                Do(buyer, Row(buyer, "MerchantPickupSchedule|").Command);
+                TurnManager.Active.AdvanceClock(order.NextCollectionTick - WorldClock.CurrentTick);
+                AIBoredEvent.Check(worker);
+            }
+            else
+            {
+                var offer = Row(buyer, Book);
+                Assert.That(offer.Display, Does.Contain("1 fire-moss").And.Contain("leave 2"));
+                Do(buyer, offer.Command);
+            }
+            Assert.AreEqual(MerchantPickupPhase.Collecting, order.Phase);
+            Assert.AreEqual(1, order.Units);
+            Assert.AreEqual(3, BarterDeal.Units(moss), "nothing leaves before the porter arrives");
+            int price = order.Price;
+            ReloadZone();
+            var stock = box.GetPart<ContainerPart>().Contents.Single(item => item.BlueprintName == "FireMoss");
+            if (outcome == "cancel")
+            {
+                Do(buyer, Row(buyer, Cancel).Command);
+                Assert.AreEqual(3, BarterDeal.Units(stock));
+                Assert.IsFalse(LocalPorterReservationPart.Blocks(stock));
+                Assert.Zero(order.Escrow);
+                Assert.Zero(order.Payout);
+                return;
+            }
+            WalkUntil(MerchantPickupPhase.Carrying);
+            Assert.AreEqual(2, BarterDeal.Units(stock));
+            Assert.That(box.GetPart<ContainerPart>().Contents, Does.Contain(stock));
+            Assert.IsFalse(LocalPorterReservationPart.Blocks(stock));
+            Assert.AreEqual(1, Units(worker, "FireMoss"));
+            ReloadZone();
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.AreEqual(3, Units(buyer, "FireMoss"));
+            Assert.Zero(Units(worker, "FireMoss"));
+            int before = TradeSystem.GetDrams(seller);
+            var pay = Row(buyer, Pay).Command;
+            Do(buyer, pay);
+            Assert.AreEqual(before + price, TradeSystem.GetDrams(seller));
+            Assert.IsFalse(Act(buyer, pay));
         }
 
         [Test]

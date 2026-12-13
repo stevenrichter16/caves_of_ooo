@@ -27,6 +27,9 @@ namespace CavesOfOoo.Core
         /// </summary>
         public string MaterialBlueprintsRaw;
         public int MaxUnits, Units, Price, Fare, Escrow, Payout, Revision;
+        // A partial reservation keeps the whole physical stack in its box until pickup.
+        // Older bookings reserved exact lots, represented by zero here.
+        public int ReservedStackSize;
         public long PayoutRevision;
         public int BoxX, BoxY, LandingX, LandingY;
         public bool DailyReturn;
@@ -88,6 +91,8 @@ namespace CavesOfOoo.Core
                         if (Pending(zone))
                         {
                             lines.Add($"{lot} reserved in {source}.");
+                            if (ReservedStackSize > Units)
+                                lines.Add($"{ReservedStackSize - Units} will stay in the box.");
                             if (WorldResourceActions.DisclosedGroundOccupant(box, zone, context.Cell)
                                 && box.GetPart<ContainerPart>() is { } storage && storage.Contents.Any(item => item != null && item != Cargo))
                                 lines.Add("Other items stay in the box until pickup or cancellation.");
@@ -215,8 +220,10 @@ namespace CavesOfOoo.Core
                 if (oneOff)
                 {
                     var (x, y) = zone.GetEntityPosition(box);
+                    int left = Count(quote.Cargo) - quote.Units;
+                    string remainder = left > 0 ? $", leave {left} in the box" : "";
                     actions.AddActionWithHint("Book merchant pickup",
-                        $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)})",
+                        $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)}){remainder}",
                         quote.Command, $"{site} at {x},{y}. {DeliveryTerms(quote)}",
                         'v', 55, time: ActionTime.OneAction);
                     offered = true;
@@ -232,8 +239,8 @@ namespace CavesOfOoo.Core
             else if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
                     firstWait ?? (LoadingPost != null
-                        ? $"Carry {MaterialName} to {LoadingPost.GetDisplayName()} and hand over up to {MaxUnits} there, or put one stack of up to {MaxUnits} in your installed camp box on the loading verge. The porter needs a clear walk and the buyer needs funds."
-                        : $"Put one tradeable stack of up to {MaxUnits} {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}. The porter needs a clear walk and the buyer needs funds."),
+                        ? $"Bring {MaterialName} to {LoadingPost.GetDisplayName()}, or put it in your installed camp box on the loading verge. The porter takes up to {MaxUnits} per trip and leaves the rest. The route must be clear and the buyer must have funds."
+                        : $"Put tradeable {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}. The porter takes up to {MaxUnits} per trip and leaves the rest. The route must be clear and the buyer must have funds."),
                     'v', 55);
         }
 
@@ -282,7 +289,6 @@ namespace CavesOfOoo.Core
                 return false;
             }
             var cargo = matches[0];
-            int units = Count(cargo);
             // A finite commission is the buyer's own ceiling, on top of what one porter
             // can carry: she is paying a fare for this lot, so she will not book more
             // than she can still use right now. Three boundaries matter here. A lot
@@ -292,15 +298,19 @@ namespace CavesOfOoo.Core
             // here either -- the dispatch has always checked the shelf on the day
             // (MerchantPickupSchedule). And a pickup order for anything else is none of
             // this rule's business.
-            int room = WorkshopQuenchStock.IntakeRoom(this);
-            if (!dailyReturn && units > room)
+            int room = dailyReturn && !dispatch ? MaxUnits : WorkshopQuenchStock.IntakeRoom(this);
+            if (dispatch)
             {
-                wait = $"The box holds {units} {InventoryPart.GetUnitDisplayName(cargo)}. The workshop can book {room} more. Set aside the excess or sell it at the counter.";
-                return false;
+                long held = Buyer.GetPart<InventoryPart>().Objects
+                    .Where(item => Accepts(item?.BlueprintName) && WorldResourceActions.Carried(Buyer, item, single: false))
+                    .Sum(item => (long)Count(item));
+                room = (int)Math.Min(room, Math.Max(0L, MaxUnits - held));
+                if (room == 0) { wait = "The workshop still has stock to use."; return false; }
             }
-            if (units < 1 || units > MaxUnits || !Contained(box, cargo) || LocalPorterReservationPart.Blocks(cargo)
-                || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !Fits(cargo)) return false;
-            quote = QuoteFor(actor, zone, box, cargo, out wait, dailyReturn);
+            int units = CarryableUnits(cargo, room);
+            if (units < 1 || !Contained(box, cargo) || LocalPorterReservationPart.Blocks(cargo)
+                || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell")) return false;
+            quote = QuoteFor(actor, zone, box, cargo, out wait, dailyReturn, units);
             return quote != null;
         }
 
@@ -351,7 +361,7 @@ namespace CavesOfOoo.Core
             var (x, y) = zone.GetEntityPosition(source);
             return new Quote {
                 Cargo = cargo, Units = units, Price = price, Fare = fare, Landing = landing, Steps = steps, ReturnSteps = back.Count,
-                Command = $"{(source == LoadingPost ? Handoff : Book)}{Buyer.ID}|{actor.ID}|{Revision}|{source.ID}|{cargo.ID}|{units}|{price}|{fare}|{steps}|{x}|{y}|{landing.X}|{landing.Y}"
+                Command = $"{(source == LoadingPost ? Handoff : Book)}{Buyer.ID}|{actor.ID}|{Revision}|{source.ID}|{cargo.ID}|{units}|{price}|{fare}|{steps}|{x}|{y}|{landing.X}|{landing.Y}|{Count(cargo)}"
             };
         }
 
@@ -369,6 +379,9 @@ namespace CavesOfOoo.Core
             var cargo = quote.Cargo;
             bool campBox = box != LoadingPost;
             if (!Claim(tx, actor, cargo) || !tx.TryClaim(box, actor, Name)) return false;
+            int previousSize = ReservedStackSize;
+            tx.Do(() => ReservedStackSize = campBox && Count(cargo) > quote.Units ? Count(cargo) : 0,
+                () => ReservedStackSize = previousSize);
             string order = Guid.NewGuid().ToString("N");
             var boxMark = new LocalPorterReservationPart { Ledger = Buyer, OrderID = order };
             var cargoMark = new LocalPorterReservationPart { Ledger = Buyer, OrderID = order };
@@ -422,7 +435,7 @@ namespace CavesOfOoo.Core
             {
                 var landing = zone.GetCell(LandingX, LandingY);
                 bool advanced = here == landing
-                    ? Fits(Cargo) && HomeRoute(zone) != null && Execute(tx => PickUp(zone, tx))
+                    ? CanLiftBookedLot() && HomeRoute(zone) != null && Execute(tx => PickUp(zone, tx))
                     : Walk(zone, here, LocalPorterPart.RouteToExactCell(Worker, landing, zone, LocalPorterPart.MaximumSteps),
                         () => Pending(zone));
                 Note = advanced ? null : "The porter needs a clear loading spot and a walk back.";
@@ -469,9 +482,22 @@ namespace CavesOfOoo.Core
             if (!Claim(tx, Worker, cargo) || !tx.TryClaim(box, Worker, Name)) return false;
             var source = publicPack == null ? InventoryTransferSnapshot.Capture(store)
                 : InventoryTransferSnapshot.Capture(publicPack);
-            var destination = InventoryTransferSnapshot.Capture(pack, cargo);
             tx.Do(null, source.Restore);
-            if (!source.Apply(() => publicPack == null ? store.RemoveItem(cargo) : publicPack.RemoveObject(cargo))) return false;
+            if (ReservedStackSize > Units && store != null)
+            {
+                var original = cargo;
+                var claim = Mark(original);
+                tx.Do(() => original.RemovePart(claim), () => original.AddPart(claim));
+                if (!source.Apply(() => (cargo = original.GetPart<StackerPart>()?.SplitStack(Units)) != null)
+                    || !tx.TryClaim(cargo, Worker, Name)) return false;
+                tx.Do(() => { cargo.AddPart(claim); Cargo = cargo; },
+                    () => { cargo.RemovePart(claim); Cargo = original; });
+                source.WatchChangedOwners(tx);
+                tx.BeforeCommit(() => Contained(box, original) && Count(original) == ReservedStackSize - Units
+                    && !LocalPorterReservationPart.Blocks(original));
+            }
+            else if (!source.Apply(() => publicPack == null ? store.RemoveItem(cargo) : publicPack.RemoveObject(cargo))) return false;
+            var destination = InventoryTransferSnapshot.Capture(pack, cargo);
             tx.Do(null, destination.Restore);
             if (!destination.Apply(() => pack.AddRetrievedObject(cargo))) return false;
             tx.Do(() => { box.RemovePart(mark); Phase = MerchantPickupPhase.Carrying; },
@@ -579,7 +605,14 @@ namespace CavesOfOoo.Core
         // every commit. It asks the intake what it takes, not one blueprint: a shop with
         // a choice of materials books the one that was actually in the box, and an order
         // for a single material is the same question with one answer.
-        private bool TermsMatch() => Accepts(Cargo?.BlueprintName) && Units > 0 && Units == Count(Cargo);
+        private bool TermsMatch() => Accepts(Cargo?.BlueprintName) && Units > 0
+            && (Phase == MerchantPickupPhase.Collecting && ReservedStackSize > Units ? ReservedStackSize : Units) == Count(Cargo);
+        private bool CanLiftBookedLot()
+        {
+            if (ReservedStackSize <= Units) return Fits(Cargo);
+            long weight = (long)HandlingService.GetWeight(Cargo) * Units;
+            return weight > 0 && weight <= int.MaxValue && LocalPorterPart.FitsWeight(Worker, Cargo, (int)weight, false, out _);
+        }
         private bool Pending(Zone zone) => Phase == MerchantPickupPhase.Collecting && Funded && TermsMatch()
             && StandingSource(Box, zone) && zone.GetEntityPosition(Box) == (BoxX, BoxY)
             && Mark(Box) != null && Mark(Cargo) != null && SourceContains(Box, Cargo);
