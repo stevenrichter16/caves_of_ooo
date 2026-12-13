@@ -142,17 +142,10 @@ namespace CavesOfOoo.Core
             if (tonic?.Drink != true) return false;
             var item = tonic.ParentEntity;
             var zone = item?.SpatialZone ?? item?.GetPart<PhysicsPart>()?.InInventory?.SpatialZone;
-            var factory = item?.ContentFactory ?? WorldLocationContext.For(zone)?.Factory ?? MaterialReactionResolver.Factory;
+            var factory = tonic.VesselFactory(zone);
             if (factory == null) return false;
-            if (string.IsNullOrEmpty(tonic.EmptyVesselBlueprint)) return true;
-            var blueprint = factory.GetBlueprint(tonic.EmptyVesselBlueprint);
-            if (blueprint == null || !blueprint.Parts.TryGetValue("LiquidVessel", out var vessel)) return true;
-            if (vessel.TryGetValue("Capacity", out var cap) && (!int.TryParse(cap, out int capacity) || capacity <= 0)
-                || vessel.TryGetValue("Volume", out var fill) && (!int.TryParse(fill, out int volume) || volume != 0)
-                || vessel.TryGetValue("LiquidId", out var liquid) && !string.IsNullOrEmpty(liquid)
-                || blueprint.Parts.TryGetValue("Stacker", out var stack) && stack.TryGetValue("StackCount", out var count)
-                    && (!int.TryParse(count, out int units) || units != 1)) return true;
-            name = factory.GetBlueprintDisplayName(tonic.EmptyVesselBlueprint) ?? "container";
+            var shell = tonic.EmptyShellTemplate(factory);
+            if (shell != null) name = factory.GetBlueprintDisplayName(shell.Name) ?? "container";
             return true;
         }
 

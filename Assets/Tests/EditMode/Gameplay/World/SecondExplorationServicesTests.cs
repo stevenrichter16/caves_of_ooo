@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
@@ -792,6 +793,129 @@ namespace CavesOfOoo.Tests
                 var nextDose = Pack.Objects.Single(item => item.BlueprintName == BrewingService.BrewBlueprintName);
                 Assert.That(nextDose.GetPart<TonicPart>().EmptyVesselBlueprint, Is.EqualTo("ClayFlask"));
             }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void WritingInkVialBrewReturnsOneEmptyShellWithoutRefillingAnyInk(bool treatPatient)
+        {
+            var recipient = treatPatient ? Provider("CivilianAidPart") : Actor;
+            var hp = recipient.GetStat("Hitpoints");
+            hp.BaseValue = hp.Max - 10;
+            int before = hp.Value;
+            var fullStock = Carry("WritingInkVial");
+            var ink = fullStock.GetPart<LiquidVesselPart>();
+            Assert.That(ink.Capacity, Is.EqualTo(25));
+            Assert.That(ink.Volume, Is.EqualTo(25));
+            Assert.That(ink.LiquidId, Is.EqualTo("iron-gall-ink"));
+            var sprig = Carry("SeamleafSprig");
+            var ingredients = new[] { sprig };
+            Assert.False(InventorySystem.ExecuteCommand(new BrewReagentsCommand(ingredients, Factory), Actor, Zone).Success);
+            Assert.That(Pack.Objects, Has.Member(sprig));
+
+            var bottle = Factory.CreateEntity("WritingInkVial");
+            bottle.GetPart<LiquidVesselPart>().Volume = 0;
+            bottle.GetPart<LiquidVesselPart>().LiquidId = "";
+            // Civilian aid deliberately excludes NoTrade stock; own use still returns that restriction.
+            if (!treatPatient) bottle.SetTag("NoTrade");
+            Assert.True(Pack.AddObject(bottle));
+            var brew = new BrewReagentsCommand(ingredients, Factory);
+            Assert.True(InventorySystem.ExecuteCommand(brew, Actor, Zone).Success);
+            Assert.That(brew.BrewCount, Is.EqualTo(1));
+            var dose = Pack.Objects.Single(item => item.BlueprintName == BrewingService.BrewBlueprintName);
+            Assert.That(dose.GetPart<TonicPart>().EmptyVesselBlueprint, Is.EqualTo("WritingInkVial"));
+            Assert.That(dose.HasTag("NoTrade"), Is.EqualTo(!treatPatient));
+            Assert.That(Pack.Objects, Has.No.Member(bottle));
+            var command = treatPatient ? Selected(recipient, "TreatPatient|", dose) : Choice(dose, "ApplyTonic");
+            var target = treatPatient ? recipient : dose;
+
+            Assert.True(Act(target, command));
+            Assert.That(hp.Value - before, Is.InRange(2, 8));
+            Assert.That(Pack.Objects, Has.No.Member(dose));
+            var shells = Pack.Objects.Where(item => item.BlueprintName == "WritingInkVial").ToArray();
+            Assert.That(shells, Has.Length.EqualTo(2));
+            var returned = shells.Single(item => item != fullStock);
+            AssertEmptyReturnedWritingVial(returned, !treatPatient);
+            Assert.That(ink.Volume, Is.EqualTo(25));
+            Assert.That(ink.LiquidId, Is.EqualTo("iron-gall-ink"));
+            var newStock = Factory.CreateEntity("WritingInkVial").GetPart<LiquidVesselPart>();
+            Assert.That(newStock.Capacity, Is.EqualTo(25));
+            Assert.That(newStock.Volume, Is.EqualTo(25));
+            Assert.That(newStock.LiquidId, Is.EqualTo("iron-gall-ink"));
+            int healed = hp.Value;
+            Assert.False(Act(target, command));
+            Assert.That(hp.Value, Is.EqualTo(healed));
+            Assert.That(Pack.Objects.Where(item => item.BlueprintName == "WritingInkVial"), Is.EquivalentTo(shells));
+        }
+
+        [Test]
+        public void SavedDoseWithTheExistingWritingVialBlueprintStillReturnsAnEmptyShell()
+        {
+            var dose = Carry(BrewingService.BrewBlueprintName);
+            var tonic = dose.GetPart<TonicPart>();
+            tonic.Healing = "2d4";
+            tonic.EmptyVesselBlueprint = "WritingInkVial";
+            dose.SetTag("NoTrade");
+            Actor.GetStat("Hitpoints").BaseValue = Actor.GetStat("Hitpoints").Max - 10;
+            var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
+            manager.SetActiveZone(Zone);
+            using var bytes = new MemoryStream();
+            GameSessionState.Capture("stored-ink-vial-dose", "native", manager, Clock, Actor).Save(new SaveWriter(bytes));
+            bytes.Position = 0;
+            var loaded = GameSessionState.Load(new SaveReader(bytes, Factory));
+            Actor = loaded.Player;
+            Zone = loaded.ZoneManager.ActiveZone;
+            var savedDose = Pack.Objects.Single(item => item.ID == dose.ID);
+            Assert.That(savedDose, Is.Not.SameAs(dose));
+            Assert.That(savedDose.GetPart<TonicPart>().EmptyVesselBlueprint, Is.EqualTo("WritingInkVial"));
+
+            Assert.True(Act(savedDose, Choice(savedDose, "ApplyTonic")));
+            Assert.That(Pack.Objects, Has.No.Member(savedDose));
+            AssertEmptyReturnedWritingVial(Pack.Objects.Single(item => item.BlueprintName == "WritingInkVial"), noTrade: true);
+        }
+
+        [TestCase("InkVial", null, null)]
+        [TestCase("Waterskin", null, null)]
+        [TestCase("WritingInkVial", "ReturnEmptyAfterBrewing", null)]
+        [TestCase("WritingInkVial", "Volume", "invalid")]
+        [TestCase("WritingInkVial", "Volume", "26")]
+        [TestCase("WritingInkVial", "LiquidId", null)]
+        public void UnsupportedReturnTemplatesDoNotHealOrSpendADose(string recordedVessel, string field, string value)
+        {
+            var hp = Actor.GetStat("Hitpoints");
+            hp.BaseValue = hp.Max - 10;
+            int before = hp.Value;
+            var dose = Carry(BrewingService.BrewBlueprintName);
+            dose.GetPart<TonicPart>().Healing = "2d4";
+            dose.GetPart<TonicPart>().EmptyVesselBlueprint = recordedVessel;
+            var stock = Factory.GetBlueprint(recordedVessel);
+            const string returnTag = "ReturnEmptyAfterBrewing";
+            if (field == returnTag) stock.Tags.Remove(returnTag);
+            else if (field != null)
+            {
+                stock.Tags[returnTag] = "true";
+                if (value == null) stock.Parts["LiquidVessel"].Remove(field);
+                else stock.Parts["LiquidVessel"][field] = value;
+            }
+
+            Assert.True(TonicExamineService.TryDescribeDetails(dose, out var text));
+            Assert.That(text, Does.Contain("cannot drink"));
+            Assert.That(text, Does.Not.Contain("Drink to get"));
+            Assert.False(Act(dose, "ApplyTonic"));
+            Assert.That(Pack.Objects, Has.Member(dose));
+            Assert.That(hp.Value, Is.EqualTo(before));
+            Assert.That(Count(recordedVessel), Is.Zero);
+        }
+
+        void AssertEmptyReturnedWritingVial(Entity bottle, bool noTrade)
+        {
+            var contents = bottle.GetPart<LiquidVesselPart>();
+            Assert.That(contents.Capacity, Is.EqualTo(25));
+            Assert.That(contents.Volume, Is.Zero);
+            Assert.That(contents.LiquidId, Is.Empty);
+            Assert.That(Units(bottle), Is.EqualTo(1));
+            Assert.That(bottle.HasTag("NoTrade"), Is.EqualTo(noTrade));
+            Assert.That(bottle.GetPart<PhysicsPart>().InInventory, Is.SameAs(Actor));
         }
 
         [Test]

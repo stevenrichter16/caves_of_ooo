@@ -1,0 +1,241 @@
+{
+  "run": "/Users/steven/coo-verification/runs/WritingVialReturn20261213",
+  "inputFilesMatched": 12,
+  "observations": {
+    "sprigs-and-writing-vial": {
+      "cell": [
+        63,
+        10
+      ],
+      "drams": 63,
+      "hp": "40/40",
+      "pack": {
+        "14339": {
+          "blueprint": "WritingInkVial",
+          "capacity": 25,
+          "count": 1,
+          "ironGallPresent": false,
+          "volume": 0
+        },
+        "17120": {
+          "blueprint": "SeamleafSprig",
+          "count": 2
+        },
+        "17122": {
+          "blueprint": "SeamleafSeed",
+          "count": 1
+        },
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2
+        }
+      },
+      "turn": 18760,
+      "zone": "Overworld.2.6.0",
+      "sha256": "d9cd5a11a8cb3b5988df73a113940c9d841d14d84b4949e5f704c98b1119df0b"
+    },
+    "earned-writing-vial-tonic": {
+      "cell": [
+        63,
+        10
+      ],
+      "drams": 63,
+      "hp": "40/40",
+      "pack": {
+        "17120": {
+          "blueprint": "SeamleafSprig",
+          "count": 1
+        },
+        "17122": {
+          "blueprint": "SeamleafSeed",
+          "count": 1
+        },
+        "17123": {
+          "blueprint": "BrewedTonic",
+          "count": 1,
+          "mending": true,
+          "writingVial": true
+        },
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2
+        }
+      },
+      "turn": 18760,
+      "zone": "Overworld.2.6.0",
+      "sha256": "b9fe2a6c22fa2f91bccfea9525f65581abdf57c5951a9fc249e421e342ee7b8b"
+    },
+    "writing-vial-after-drink": {
+      "cell": [
+        63,
+        10
+      ],
+      "drams": 63,
+      "hp": "40/40",
+      "pack": {
+        "17120": {
+          "blueprint": "SeamleafSprig",
+          "count": 1
+        },
+        "17122": {
+          "blueprint": "SeamleafSeed",
+          "count": 1
+        },
+        "17123": {
+          "blueprint": "BrewedTonic",
+          "count": 1,
+          "mending": true,
+          "writingVial": true
+        },
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2
+        }
+      },
+      "turn": 18760,
+      "zone": "Overworld.2.6.0",
+      "sha256": "9e91781eb8261af2fcda0e783d550af9084ebd5d6a93d8b19fd46c89e82d18b7"
+    },
+    "returned-shell": {
+      "cell": [
+        63,
+        10
+      ],
+      "drams": 63,
+      "hp": "40/40",
+      "pack": {
+        "17120": {
+          "blueprint": "SeamleafSprig",
+          "count": 1
+        },
+        "17122": {
+          "blueprint": "SeamleafSeed",
+          "count": 1
+        },
+        "17124": {
+          "blueprint": "WritingInkVial",
+          "capacity": 25,
+          "count": 1,
+          "ironGallPresent": false,
+          "volume": 0
+        },
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2
+        }
+      },
+      "turn": 18770,
+      "zone": "Overworld.2.6.0",
+      "sha256": "de18e212809ffe32581c879950828f0f26946360826c9f0cab0a8898981d824c"
+    },
+    "returned-shell-continued": {
+      "cell": [
+        63,
+        10
+      ],
+      "drams": 63,
+      "hp": "40/40",
+      "pack": {
+        "17120": {
+          "blueprint": "SeamleafSprig",
+          "count": 1
+        },
+        "17122": {
+          "blueprint": "SeamleafSeed",
+          "count": 1
+        },
+        "17124": {
+          "blueprint": "WritingInkVial",
+          "capacity": 25,
+          "count": 1,
+          "ironGallPresent": false,
+          "volume": 0
+        },
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2
+        }
+      },
+      "turn": 18770,
+      "zone": "Overworld.2.6.0",
+      "sha256": "de18e212809ffe32581c879950828f0f26946360826c9f0cab0a8898981d824c"
+    },
+    "rebottled-ink-vial": {
+      "cell": [
+        63,
+        10
+      ],
+      "drams": 63,
+      "hp": "40/40",
+      "pack": {
+        "17122": {
+          "blueprint": "SeamleafSeed",
+          "count": 1
+        },
+        "17125": {
+          "blueprint": "BrewedTonic",
+          "count": 1,
+          "mending": true,
+          "writingVial": true
+        },
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2
+        }
+      },
+      "turn": 18770,
+      "zone": "Overworld.2.6.0",
+      "sha256": "f76a357bd0d043009225a83838413b307b58d29a0774e6e1acb963f55421fe02"
+    },
+    "rebottled-continued": {
+      "cell": [
+        63,
+        10
+      ],
+      "drams": 63,
+      "hp": "40/40",
+      "pack": {
+        "17122": {
+          "blueprint": "SeamleafSeed",
+          "count": 1
+        },
+        "17125": {
+          "blueprint": "BrewedTonic",
+          "count": 1,
+          "mending": true,
+          "writingVial": true
+        },
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2
+        }
+      },
+      "turn": 18770,
+      "zone": "Overworld.2.6.0",
+      "sha256": "f76a357bd0d043009225a83838413b307b58d29a0774e6e1acb963f55421fe02"
+    }
+  },
+  "native": {
+    "vial-red": {
+      "total": "25",
+      "passed": "21",
+      "failed": "4",
+      "skipped": "0",
+      "inconclusive": "0"
+    },
+    "vial-green": {
+      "total": "312",
+      "passed": "312",
+      "failed": "0",
+      "skipped": "0",
+      "inconclusive": "0"
+    },
+    "vial-final-checks": {
+      "total": "359",
+      "passed": "359",
+      "failed": "0",
+      "skipped": "0",
+      "inconclusive": "0"
+    }
+  }
+}

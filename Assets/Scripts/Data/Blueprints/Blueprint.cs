@@ -47,6 +47,14 @@ namespace CavesOfOoo.Data
         /// Whether inheritance has been resolved.
         /// </summary>
         public bool Baked;
+
+        // Share the resolved blueprint for reading and override one part for this spawn.
+        internal Blueprint WithPartParameters(string part, Dictionary<string, string> parameters)
+        {
+            var copy = (Blueprint)MemberwiseClone();
+            copy.Parts = new Dictionary<string, Dictionary<string, string>>(Parts) { [part] = parameters };
+            return copy;
+        }
     }
 
     /// <summary>

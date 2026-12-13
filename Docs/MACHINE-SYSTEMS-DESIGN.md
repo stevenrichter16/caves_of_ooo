@@ -1,3 +1,5 @@
+**A shop can sell a full vessel that comes back empty after brewing.** The dose records the type of vessel supplied by the traveler. Drinking or treating someone returns one empty vessel of that type. The writing vial keeps its 25-blot capacity and the shop still sells it filled. [Writing vial playtest](Verification/MachineSystems/WritingVialReturn20261213/README.md)
+
 **Name the vessel a dose will return.** A traveler spending eight drams on a bottle can see the cost of each use in Examine. Drinking mending tonic returns the named empty vessel for the next brew. Throwing the same tonic can heal someone at a distance and spends the bottle. [Mac playtest and saved outcomes](Verification/MachineSystems/SeamleafHarvestTrade20261213/README.md)
 
 **A traveler can rebuild a village oven where it stands.** The farmer and the physical oven accept one loose fire clay and a retained oven builder’s guide. The same lasting repair supplies cooking heat. Missing supplies are visible on the oven. [Sill and Wellmeet play](Verification/MachineSystems/SillOvenRepair20261213/README.md)

@@ -1,3 +1,4 @@
+using System.Linq;
 using CavesOfOoo.Core;
 using NUnit.Framework;
 
@@ -33,6 +34,7 @@ namespace CavesOfOoo.Tests.Gameplay.Items
         [TestCase("TonicFlask", "tonic flask")]
         [TestCase("ClayFlask", "clay flask")]
         [TestCase("GreybladderCup", "greybladder cup")]
+        [TestCase("WritingInkVial", "writing ink vial")]
         public void BottledHealingShowsWhichEmptyContainerYouKeepOrSpend(string vessel, string name)
         {
             var factory = AuthoredItems();
@@ -40,14 +42,20 @@ namespace CavesOfOoo.Tests.Gameplay.Items
             var tonic = dose.GetPart<TonicPart>();
             tonic.Healing = "2d4";
             tonic.EmptyVesselBlueprint = vessel;
+            var stock = factory.GetBlueprint(vessel);
+            var parameters = stock.Parts["LiquidVessel"].ToArray();
+            var tags = stock.Tags.ToArray();
 
             Assert.True(TonicExamineService.TryDescribeDetails(dose, out var text));
             Assert.That(text, Does.Contain("Drink to get an empty " + name + " back."));
             Assert.That(text, Does.Contain("Throwing breaks the container."));
+            Assert.That(factory.GetBlueprint(vessel), Is.SameAs(stock));
+            CollectionAssert.AreEquivalent(parameters, stock.Parts["LiquidVessel"].ToArray());
+            CollectionAssert.AreEquivalent(tags, stock.Tags.ToArray());
         }
 
         [TestCase("Waterskin")]
-        [TestCase("WritingInkVial")]
+        [TestCase("InkVial")]
         [TestCase("UnknownVessel")]
         public void AnUnreturnableVesselIsNotPromisedAsAnEmpty(string vessel)
         {

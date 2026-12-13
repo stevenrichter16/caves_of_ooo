@@ -8,7 +8,8 @@ namespace CavesOfOoo.Core
     public sealed class LiquidVesselPart : Part, IToolMenuState, IDescribeUse, IInventoryActionReceiptOwner
     {
         public override string Name => "LiquidVessel";
-        public int Capacity = 12;
+        internal const int DefaultCapacity = 12;
+        public int Capacity = DefaultCapacity;
         public int Volume;
         public string LiquidId = "";
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<LiquidVesselPart>() == this && AcidRinseActions.IsCommand(command);

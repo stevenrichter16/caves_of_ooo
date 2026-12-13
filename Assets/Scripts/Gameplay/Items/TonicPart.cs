@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using CavesOfOoo.Data;
 using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
@@ -42,13 +44,43 @@ namespace CavesOfOoo.Core
             if (ParentEntity?.BlueprintName == "BurnSalve") Drink = false;
         }
 
+        internal EntityFactory VesselFactory(Zone zone) =>
+            ParentEntity?.ContentFactory ?? WorldLocationContext.For(zone)?.Factory ?? MaterialReactionResolver.Factory;
+
+        // A returned bottle is created empty even when shops stock it full.
+        // Both Examine and use read the same template. The stock template is shared and read-only.
+        internal Blueprint EmptyShellTemplate(EntityFactory factory)
+        {
+            if (string.IsNullOrEmpty(EmptyVesselBlueprint)) return null;
+            var stock = factory?.GetBlueprint(EmptyVesselBlueprint);
+            if (stock == null || !stock.Parts.TryGetValue("LiquidVessel", out var vessel)) return null;
+            if (stock.Parts.TryGetValue("Stacker", out var stack) && stack.TryGetValue("StackCount", out var count)
+                && (!int.TryParse(count, out int units) || units != 1)) return null;
+
+            int capacity = LiquidVesselPart.DefaultCapacity;
+            int volume = 0;
+            if (vessel.TryGetValue("Capacity", out var cap) && !int.TryParse(cap, out capacity)) return null;
+            if (vessel.TryGetValue("Volume", out var fill) && !int.TryParse(fill, out volume)) return null;
+            if (capacity <= 0 || volume < 0 || volume > capacity) return null;
+
+            vessel.TryGetValue("LiquidId", out var liquid);
+            if (volume == 0) return string.IsNullOrEmpty(liquid) ? stock : null;
+            if (!stock.Tags.ContainsKey("ReturnEmptyAfterBrewing") || string.IsNullOrWhiteSpace(liquid)) return null;
+            return stock.WithPartParameters("LiquidVessel", new Dictionary<string, string>(vessel)
+            {
+                ["Volume"] = "0",
+                ["LiquidId"] = ""
+            });
+        }
+
         internal bool TryPrepareEmptyVessel(Zone zone, out Entity empty)
         {
             empty = null;
             if (!Drink || IsPreparedFood) return true;
-            var factory = ParentEntity?.ContentFactory ?? WorldLocationContext.For(zone)?.Factory ?? MaterialReactionResolver.Factory;
-            if (string.IsNullOrEmpty(EmptyVesselBlueprint) || factory?.GetBlueprint(EmptyVesselBlueprint) == null) return false;
-            empty = factory.CreateEntity(EmptyVesselBlueprint);
+            var factory = VesselFactory(zone);
+            var shell = EmptyShellTemplate(factory);
+            if (shell == null) return false;
+            empty = factory.CreateEntity(shell);
             if (!BrewingService.EmptyVessel(empty) || (empty.GetPart<StackerPart>()?.StackCount ?? 1) != 1) return false;
             if (ParentEntity.HasTag("NoTrade")) empty.SetTag("NoTrade");
             return true;
