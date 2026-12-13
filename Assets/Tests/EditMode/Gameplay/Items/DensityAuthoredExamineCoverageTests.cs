@@ -51,7 +51,6 @@ namespace CavesOfOoo.Tests
         [TestCase("HollowLog")]
         [TestCase("Chair")]
         [TestCase("Bed")]
-        [TestCase("Campfire")]
         [TestCase("Well")]
         [TestCase("MarketStall")]
         [TestCase("BerryBush")]
@@ -68,6 +67,18 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, Count(text, examine.Text));
             Assert.AreEqual(examine.Text, examine.Description);
             Assert.AreEqual(text, examine.BuildExamineLine(), "Inspection must be stable.");
+        }
+
+        [TestCase("Campfire")]
+        [TestCase("FieldCampfire")]
+        public void OrdinaryFireExaminationShowsFuelAndTimeLeft(string blueprint)
+        {
+            var fire = factory.CreateEntity(blueprint);
+            var lines = fire.GetPart<ExaminablePart>().BuildExamineLine().Split('\n');
+            Assert.AreEqual(3, lines.Length);
+            StringAssert.StartsWith("Fuel: ", lines[1]);
+            StringAssert.StartsWith("Flame remaining: ", lines[2]);
+            Assert.AreEqual(CellStatusReadout.FuelLine(fire), string.Join("\n", lines.Skip(1)));
         }
 
         [TestCase("PhysicalObject")]

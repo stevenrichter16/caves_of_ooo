@@ -104,6 +104,12 @@ namespace CavesOfOoo.Tests
                 var actions=((IEnumerable)Get(popup,"Actions")).Cast<object>().ToArray();
                 int drop=Array.FindIndex(actions,x=>(string)Get(x,"Command")=="drop"); Assert.GreaterOrEqual(drop,0);
                 Call(r.UI,"ExecuteItemAction",drop);
+                Assert.AreEqual(2, r.Pack.Objects.Count, "Opening the amount picker moves nothing.");
+                Assert.AreSame(selected.Item, Get(r.UI, "_dropAmountItem"));
+                Assert.AreEqual(selected.StackCount, Get(r.UI, "_dropAmountLimit"));
+                Assert.AreEqual(1, Get(r.UI, "_dropAmount"));
+                Call(r.UI, "AdjustDropAmount", selected.StackCount);
+                Call(r.UI, "ConfirmDropAmount");
                 Assert.AreEqual(1,r.Pack.Objects.Count); Assert.False(r.Pack.Contains(selected.Item));
                 Assert.AreEqual(5-selected.StackCount,r.Pack.Objects.Single().GetPart<StackerPart>().StackCount);
             }

@@ -79,8 +79,14 @@ namespace CavesOfOoo.Tests
         {
             var still = Place("AlchemyStill"); var rows = Actions(still); var brew = rows.Single(a => a.Name == "Brew"); var batch = rows.Single(a => a.Name == "BrewBatch");
             StringAssert.Contains("Pick reagents", brew.Hint); Assert.AreEqual("brew a full batch", batch.Display, "nothing picked: no size to show");
-            Reagent("MendleafSprig", true); Reagent("MendleafSprig", true); rows = Actions(still); batch = rows.Single(a => a.Name == "BrewBatch"); brew = rows.Single(a => a.Name == "Brew");
-            int max = BrewingService.GetMaxBatchCount(CraftingMarkPart.CollectMarked(Actor).Reagents);
+            Reagent("MendleafSprig", true); Reagent("MendleafSprig", true);
+            rows = Actions(still);
+            StringAssert.Contains("flask", rows.Single(a => a.Name == "Brew").DisabledReason.ToLowerInvariant());
+            Assert.False(rows.Any(a => a.Name == "BrewBatch"));
+            Carry("LiquidFlask"); Carry("TonicFlask");
+            rows = Actions(still); batch = rows.Single(a => a.Name == "BrewBatch"); brew = rows.Single(a => a.Name == "Brew");
+            var picks = CraftingMarkPart.CollectMarked(Actor).Reagents;
+            int max = System.Math.Min(2, BrewingService.GetMaxBatchCount(picks));
             Assert.IsNotEmpty(brew.Hint); if (max > 1) { StringAssert.Contains("up to " + max, batch.Display); StringAssert.Contains("up to " + max, batch.Hint); } else Assert.AreEqual("brew a full batch", batch.Display);
         }
     }

@@ -41,11 +41,15 @@ coo_ensure_mcp() {
 }
 
 # coo_sync <clone-path>: copy the working tree into the clone (what the tests read: Assets, Packages,
-# ProjectSettings, Docs and four small ArtSource folders; the rest of ArtSource is 1.5 GB and not needed).
+# ProjectSettings, Docs and the art sources used by EditMode tests).
 coo_sync() {
   local n="$1" d
   for d in Assets Packages ProjectSettings Docs; do rsync -a --delete --exclude 'InitTestScene*' "$COO_MAIN/$d/" "$n/$d/"; done
   for d in SpreadScenery3D SpreadNativeStyle3D SpreadPortable3D SpreadEquipment3D; do mkdir -p "$n/ArtSource/$d"; rsync -a --delete "$COO_MAIN/ArtSource/$d/" "$n/ArtSource/$d/"; done
+  for d in CurationYard3D/kit.json SpawnRing3D/catalog.json; do
+    mkdir -p "$n/ArtSource/${d%/*}"
+    rsync -a "$COO_MAIN/ArtSource/$d" "$n/ArtSource/$d"
+  done
 }
 
 # coo_unity_run <clone-path> <filter regex> <result-name>: run EditMode tests in the clone and summarise.

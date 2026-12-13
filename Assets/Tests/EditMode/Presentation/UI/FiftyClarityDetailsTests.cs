@@ -68,7 +68,14 @@ namespace CavesOfOoo.Tests
             Assert.NotNull(type, "Missing clarity query " + typeName);
             var fn = type.GetMethod(method, BindingFlags.Public | BindingFlags.Static);
             Assert.NotNull(fn, "Missing clarity query " + method);
-            return fn.Invoke(null, args);
+            var parameters = fn.GetParameters();
+            var actual = args.ToList();
+            foreach (var optional in parameters.Skip(args.Length))
+            {
+                Assert.True(optional.IsOptional, "Missing required argument " + optional.Name);
+                actual.Add(optional.DefaultValue);
+            }
+            return fn.Invoke(null, actual.ToArray());
         }
         protected static string Detail(string method, params object[] args) => (string)Query("InventoryDecisionDetails", method, args);
 

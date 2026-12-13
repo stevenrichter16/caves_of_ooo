@@ -123,7 +123,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public void MarkVisited(int x, int y)
         {
-            if (!InBounds(x, y)) return;
+            if (!Contains(Visited, x, y)) return;
             Visited[x, y] = true;
         }
 
@@ -133,19 +133,19 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool IsVisited(int x, int y)
         {
-            if (!InBounds(x, y)) return false;
+            if (!Contains(Visited, x, y)) return false;
             return Visited[x, y];
         }
 
         public BiomeType GetBiome(int x, int y)
         {
-            if (!InBounds(x, y)) return BiomeType.Cave;
+            if (!Contains(Tiles, x, y)) return BiomeType.Cave;
             return Tiles[x, y];
         }
 
         public PointOfInterest GetPOI(int x, int y)
         {
-            if (!InBounds(x, y)) return null;
+            if (!Contains(POIs, x, y)) return null;
             return POIs[x, y];
         }
 
@@ -180,7 +180,7 @@ namespace CavesOfOoo.Core
                         POIType.Sinkhole, name, null,
                         WorldMapAuthoring.TierAt(x, y), profile: SinkholeSites.ProfileFor(name)));
                 var poi = GetPOI(x, y);
-                if (poi.Type == POIType.Sinkhole && poi.Name == name)
+                if (poi?.Type == POIType.Sinkhole && poi.Name == name)
                     poi.Profile = SinkholeSites.ProfileFor(name);
             }
         }
@@ -200,6 +200,7 @@ namespace CavesOfOoo.Core
         /// Saved landmarks, visitation and all neighboring cells remain intact.</summary>
         public void RehydrateMultiCellPilot()
         {
+            if (!Contains(Tiles, MultiCellPilotRuntime.WorldX, MultiCellPilotRuntime.WorldY)) return;
             Tiles[MultiCellPilotRuntime.WorldX, MultiCellPilotRuntime.WorldY] =
                 WorldMapAuthoring.BiomeAt(MultiCellPilotRuntime.WorldX, MultiCellPilotRuntime.WorldY);
         }
@@ -222,13 +223,18 @@ namespace CavesOfOoo.Core
 
         public void SetPOI(int x, int y, PointOfInterest poi)
         {
-            if (InBounds(x, y))
+            if (Contains(POIs, x, y))
                 POIs[x, y] = poi;
         }
 
         public bool HasPOI(int x, int y)
         {
-            return InBounds(x, y) && POIs[x, y] != null;
+            return GetPOI(x, y) != null;
+        }
+
+        private bool Contains<T>(T[,] cells, int x, int y)
+        {
+            return InBounds(x, y) && cells != null && x < cells.GetLength(0) && y < cells.GetLength(1);
         }
 
         public bool InBounds(int x, int y)

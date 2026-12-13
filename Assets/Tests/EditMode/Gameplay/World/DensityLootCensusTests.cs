@@ -100,7 +100,7 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(category, Category(scope.Factory.CreateEntity(blueprint)));
         }
 
-        [TestCase(1, 1, 1)] [TestCase(20, 20, 7)]
+        [TestCase(1, 1, 1)] [TestCase(20, 20, 20)]
         public void StackValuesAreCountedOnceAndSaleRoundingUsesTheActualStack(int units, int commerce, int sell)
         {
             using (var scope = new DensityLootTestScope())

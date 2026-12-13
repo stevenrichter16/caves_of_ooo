@@ -69,8 +69,8 @@ namespace CavesOfOoo.Tests
         {
             int tick=turns.TickCount,energy=turns.GetEnergy(actor);Pad(new GamepadState().WithButton(GamepadButton.Start));Assert.AreEqual("ControllerMenu",State);
             var rows=(List<InventoryAction>)typeof(WorldActionMenuUI).GetField("_actions",Private).GetValue(input.WorldActionMenuUI);
-            CollectionAssert.AreEqual(new[]{"Inventory and equipment","Attributes and current effects","Skills","Abilities","Quest log","Factions","Controls","World log"},rows.Select(x=>x.Display).ToArray());
-            Pad(new GamepadState());input.WorldActionMenuUI.RestoreHighlight(rows.Last());Pad(new GamepadState().WithButton(GamepadButton.South));
+            CollectionAssert.AreEqual(new[]{"Inventory and equipment","Attributes and current effects","Skills","Abilities","Quest log","Factions","Controls","World log","Route journal"},rows.Select(x=>x.Display).ToArray());
+            Pad(new GamepadState());input.WorldActionMenuUI.RestoreHighlight(rows.Single(row => row.Display == "World log"));Pad(new GamepadState().WithButton(GamepadButton.South));
             Assert.AreEqual("LogHistoryOpen",State);Assert.True(input.LogHistoryUI.IsOpen);Assert.False(input.AnnouncementUI.IsOpen);Assert.True(fg.GetUsedTilesCount()>0);
             Pad(new GamepadState());for(int i=0;i<12&&input.LogHistoryUI.Model.FirstEntryIndex>0;i++){Pad(new GamepadState().WithButton(GamepadButton.LeftShoulder));Pad(new GamepadState());}
             Assert.Less(input.LogHistoryUI.Model.FirstEntryIndex,30);Pad(new GamepadState().WithButton(GamepadButton.East));Assert.AreEqual("Normal",State);Assert.False(input.LogHistoryUI.IsOpen);Unchanged(tick,energy);
@@ -82,7 +82,8 @@ namespace CavesOfOoo.Tests
             Pad(new GamepadState().WithButton(GamepadButton.Start));Assert.AreEqual("ControllerMenu",State);
             var menu=input.WorldActionMenuUI;
             var rows=(List<InventoryAction>)typeof(WorldActionMenuUI).GetField("_actions",Private).GetValue(menu);
-            Assert.AreEqual("World log",rows.Last().Display);
+            int logIndex = rows.FindIndex(row => row.Display == "World log");
+            Assert.Greater(logIndex, 0);
 
             // Project the actual legacy pointer onto row zero without moving it
             // or replacing Input.mousePosition. This recreates the native overlap.
@@ -91,7 +92,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0,(int)typeof(WorldActionMenuUI).GetMethod("GetRowAtMouse",Private).Invoke(menu,null),
                 "Real pointer must hit row zero, otherwise the old hover-reset defect is not exercised.");
             Pad(new GamepadState());Key();
-            for(int i=1;i<rows.Count;i++)
+            for(int i=1;i<=logIndex;i++)
             {
                 if(controller)Pad(new GamepadState().WithButton(GamepadButton.DpadDown));else Key(UnityEngine.InputSystem.Key.DownArrow);
                 Assert.AreSame(rows[i],menu.HighlightedAction,"Each fresh direction reaches the next actual row.");

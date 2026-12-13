@@ -84,6 +84,9 @@ namespace CavesOfOoo.Rendering
                 case '▼': return (char)0x1F;
                 case '◄': return (char)0x11;
                 case '►': return (char)0x10;
+                case '‹': return '<';
+                case '›': return '>';
+                case '✓': return (char)0xFB; // The atlas's rising tick.
 
                 // ── No CP437 equivalent: fall back to readable ASCII
                 //    rather than to '?' ──

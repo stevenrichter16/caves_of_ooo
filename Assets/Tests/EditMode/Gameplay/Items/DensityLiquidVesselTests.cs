@@ -14,7 +14,7 @@ namespace CavesOfOoo.Tests
  {
   static readonly (string Blueprint, int Capacity)[] MeasuredVessels =
   {
-   ("LiquidFlask", 12), ("TonicFlask", 4), ("ClayFlask", 12), ("GreybladderCup", 6)
+   ("LiquidFlask", 12), ("TonicFlask", 4), ("ClayFlask", 12), ("GreybladderCup", 6), ("WritingInkVial", 25)
   };
 
   EntityFactory factory,oldFactory;Entity actor;Zone zone;Dictionary<string,LiquidDefinition> saved;bool initialized;
@@ -251,8 +251,9 @@ namespace CavesOfOoo.Tests
    var vessel = factory.CreateEntity(blueprint);
    var contents = vessel.GetPart<LiquidVesselPart>();
    Assert.That(contents.Capacity, Is.EqualTo(capacity));
-   Assert.That(contents.Volume, Is.Zero);
-   Assert.That(contents.LiquidId, Is.Empty);
+   bool soldFull = blueprint == "WritingInkVial";
+   Assert.AreEqual(soldFull ? capacity : 0, contents.Volume);
+   Assert.AreEqual(soldFull ? "iron-gall-ink" : "", contents.LiquidId);
    Assert.True(actor.GetPart<InventoryPart>().AddObject(vessel));
    var definitions = (Dictionary<string, LiquidDefinition>)Registry.GetValue(null);
    Assert.That(definitions.Keys, Is.Not.Empty);

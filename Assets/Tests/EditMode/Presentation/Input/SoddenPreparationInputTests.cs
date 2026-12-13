@@ -102,8 +102,8 @@ namespace CavesOfOoo.Tests
                 if (condition == "stale") Assert.True(actor.GetPart<InventoryPart>().RemoveObject(dressing));
                 int energy = turns.GetEnergy(actor); Release(); InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter)); InputSystem.Update();
                 Assert.True(keyboard.enterKey.wasPressedThisFrame); Call(ui.Input, "HandleInventoryInput"); bool success = condition == "valid";
-                Assert.AreEqual(!success, inventory.IsOpen, "A committed dressing use closes the popup and reaches native turn payment.");
-                Assert.AreEqual(success ? "Normal" : "InventoryOpen", Get(ui.Input, "_inputState").ToString());
+                Assert.True(inventory.IsOpen, "Using a dressing keeps the pack open while the turn is paid.");
+                Assert.AreEqual("InventoryOpen", Get(ui.Input, "_inputState").ToString());
                 Assert.False(inventory.ConsumePendingEverydayTurn(), "One input dispatch consumes the action signal once.");
                 Assert.AreEqual(success || condition == "stale" ? 0 : 1, Units(actor, "SoddenFieldDressing"));
                 Assert.AreEqual(!success, status.HasEffect<PoisonedEffect>()); Assert.AreEqual(!success, status.HasEffect<BleedingEffect>()); Assert.AreEqual(hp, actor.GetStatValue("Hitpoints"));

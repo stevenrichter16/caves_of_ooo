@@ -10,6 +10,25 @@ namespace CavesOfOoo.Tests
     {
         private EntityFactory _factory;
 
+        [Test]
+        public void MissingCellsReturnUnknownUntilTheirLayerExists()
+        {
+            var map = new WorldMap(17)
+            {
+                POIs = new PointOfInterest[1, 1], Tiles = new BiomeType[2, 2], Visited = null
+            };
+            var poi = new PointOfInterest(POIType.Village, "Market", tier: 1);
+            map.SetPOI(1, 1, poi);
+            map.MarkVisited(1, 1);
+            Assert.False(map.HasPOI(1, 1));
+            Assert.False(map.IsVisited(1, 1));
+            Assert.AreEqual(BiomeType.Cave, map.GetBiome(2, 0));
+            Assert.DoesNotThrow(map.RehydrateAuthoredSinkholes);
+            Assert.DoesNotThrow(map.RehydrateMultiCellPilot);
+            map.SetPOI(0, 0, poi);
+            Assert.AreSame(poi, map.GetPOI(0, 0));
+        }
+
         private const string TestBlueprints = @"{
           ""Objects"": [
             { ""Name"": ""GoldCoin"", ""Inherits"": ""PhysicalObject"" },

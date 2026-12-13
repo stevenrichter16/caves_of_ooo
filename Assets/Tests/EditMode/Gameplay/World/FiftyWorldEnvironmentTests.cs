@@ -79,12 +79,22 @@ namespace CavesOfOoo.Tests
             var held = HeldTorch(); var spare = Place("Torch"); Assert.True(Act(spare, "ExtinguishTorch"));
             Assert.True(Act(spare, "LightTorch")); Assert.True(spare.GetPart<ThermalPart>().IsAflame); Assert.AreEqual(50, held.GetPart<FuelPart>().FuelMass);
         }
-        [TestCase("stowed")] [TestCase("off")] [TestCase("spent")]
-        public void StowedExtinguishedOrExhaustedTorchesCannotDonateFire(string state)
+        [TestCase("in pack", true)] [TestCase("in chest", false)]
+        [TestCase("off", false)] [TestCase("spent", false)]
+        public void AWorkingTorchInReachCanDonateFire(string state, bool canLight)
         {
-            var held = HeldTorch(state != "stowed"); var spare = Place("Torch"); Assert.True(Act(spare, "ExtinguishTorch"));
-            if (state == "off") Assert.True(Act(held, "ExtinguishTorch")); if (state == "spent") held.GetPart<FuelPart>().FuelMass = 0;
-            Assert.False(Act(spare, "LightTorch")); Assert.False(spare.GetPart<ThermalPart>().IsAflame);
+            var held = HeldTorch(false);
+            var spare = Place("Torch");
+            Assert.True(Act(spare, "ExtinguishTorch"));
+            if (state == "in chest")
+            {
+                Assert.True(Pack.RemoveObject(held));
+                Assert.True(Place("Chest", 9, 10).GetPart<ContainerPart>().AddItem(held));
+            }
+            if (state == "off") Assert.True(Act(held, "ExtinguishTorch"));
+            if (state == "spent") held.GetPart<FuelPart>().FuelMass = 0;
+            Assert.AreEqual(canLight, Act(spare, "LightTorch"));
+            Assert.AreEqual(canLight, spare.GetPart<ThermalPart>().IsAflame);
         }
     }
 }

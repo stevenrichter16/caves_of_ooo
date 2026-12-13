@@ -34,7 +34,7 @@ namespace CavesOfOoo.Tests
         static VoxelWorldPresentation Adapter(VoxelWorldMeshCatalog catalog)
         {
             try {return (VoxelWorldPresentation)Activator.CreateInstance(typeof(VoxelWorldPresentation),BindingFlags.Instance|BindingFlags.NonPublic,
-                null,new object[]{"Overworld.3.7.0",catalog,false},null);}
+                null,new object[]{"Overworld.3.7.0",catalog,false,false},null);}
             catch(TargetInvocationException error){throw error.InnerException??error;}
         }
         static MeshFilter Filter(GameObject root,Mesh mesh)

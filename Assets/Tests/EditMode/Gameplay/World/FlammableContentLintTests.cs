@@ -69,6 +69,9 @@ namespace CavesOfOoo.Tests
                 if (phys != null && phys.Takeable) continue;   // items: out of scope
 
                 if (BurnsForeverByDesign.Contains(name)) continue;
+                // A finite installed fire burns through its fuel rather than its structure.
+                if (e.GetPart<CampfirePart>()?.FiniteCooking == true && e.HasPart<HearthGlowPart>()
+                    && e.GetPart<FuelPart>() is { MaxFuel: > 0, BurnRate: > 0 }) continue;
                 bool hasPool = e.GetPart<DestructiblePart>() != null
                     || e.GetStat("Hitpoints") != null;
                 if (!hasPool) offenders.Add(name);

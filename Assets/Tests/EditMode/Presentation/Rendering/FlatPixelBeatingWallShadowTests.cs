@@ -310,7 +310,11 @@ namespace CavesOfOoo.Tests
             public Tile GroundAt(int x, int y) => ground.GetTile<Tile>(Position(x, y));
             public void Dirty(int x, int y) => Renderer.MarkCellDirty(x, y, "wall shade receiver/source fixture");
             public void Step()
-            { try { typeof(ZoneRenderer).GetMethod("LateUpdate", I).Invoke(Renderer, null); } catch (TargetInvocationException e) { throw e.InnerException ?? e; } }
+            {
+                try { typeof(ZoneRenderer).GetMethod("LateUpdate", I).Invoke(Renderer, null); }
+                catch (TargetInvocationException e) when (e.InnerException != null)
+                { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw(); }
+            }
             static Bounds TileBounds(Tilemap map, int x, int y)
             {
                 var pos = Position(x, y); var tile = map.GetTile<Tile>(pos); Assert.NotNull(tile);
