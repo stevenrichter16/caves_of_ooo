@@ -39,6 +39,62 @@ namespace CavesOfOoo.Core
             => IsAloft && zone != null && zone.ZoneID == MarkZone && x == MarkX && y == MarkY
                 && !ShadePart.CoversFromAbove(zone, zone.GetCell(x, y));
 
+        private static readonly (int X, int Y)[] NearbySteps =
+        {
+            (0, -1), (-1, 0), (1, 0), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1)
+        };
+
+        internal static bool TryTakeCover(BrainPart brain, Zone zone)
+        {
+            var birds = zone.GetReadOnlyEntitiesWithPart<StoopPart>();
+            if (birds.Count == 0) return false;
+            var actor = brain.ParentEntity;
+            var here = zone.GetEntityCell(actor);
+            for (int i = 0; i < birds.Count; i++)
+            {
+                var attack = birds[i].GetPart<StoopPart>();
+                if (attack.Quarry == actor && attack.Shadows(zone, here.X, here.Y))
+                    return attack.TryReachCover(brain, zone, here);
+            }
+            return false;
+        }
+
+        private bool TryReachCover(BrainPart brain, Zone zone, Cell here)
+        {
+            var actor = brain.ParentEntity;
+            if (!CanReact()) return false;
+            foreach (var (dx, dy) in NearbySteps)
+            {
+                var step = zone.GetCell(here.X + dx, here.Y + dy);
+                if (!SafeCover(step, dx, dy)) continue;
+                bool moved = MovementSystem.TryMoveChecked(actor, zone, dx, dy,
+                    () => zone.GetEntityCell(actor) == here && ParentEntity?.SpatialZone == zone
+                        && Quarry == actor && Shadows(zone, here.X, here.Y)
+                        && CanReact() && SafeCover(step, dx, dy));
+                if (moved) MessageLog.AddObserved(actor, actor.GetDisplayName() + " ducks under cover as the shadow passes.");
+                return moved;
+            }
+            return false;
+
+            bool CanReact() => brain.SightRadius > 0 && !brain.InConversation && !actor.HasTag("Player")
+                && actor.GetStatValue("Hitpoints") > 0 && !actor.HasPart<SpatialFootprintPart>()
+                && !(brain.PeekGoal() is DormantGoal) && !CompanionOrders.IsStaying(actor)
+                && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
+                && !actor.HasEffect<RootedEffect>() && !actor.HasEffect<SittingEffect>()
+                && !actor.HasEffect<ConfusedEffect>() && actor.GetEffect<GrappledEffect>() is not { Broken: false };
+
+            bool SafeCover(Cell cell, int dx, int dy)
+            {
+                if (cell == null || !ShadePart.CoversFromAbove(zone, cell)
+                    || !zone.CanPlaceFootprint(actor, cell.X, cell.Y) || PlacementCheck.Hazard(zone, cell, actor)
+                    || TerrainNavigationWeight.ForStep(zone, cell.X, cell.Y, actor) != 0) return false;
+                foreach (var occupant in cell.Occupants)
+                    if (occupant.HasTag("Creature")) return false;
+                return dx == 0 || dy == 0 || zone.CanPlaceFootprint(actor, here.X + dx, here.Y)
+                    || zone.CanPlaceFootprint(actor, here.X, here.Y + dy);
+            }
+        }
+
         public bool TryAct(Entity target, Zone zone, Random rng, bool targetVisible)
         {
             if (IsAloft) return true;

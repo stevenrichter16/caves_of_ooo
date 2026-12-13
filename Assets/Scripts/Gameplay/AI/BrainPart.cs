@@ -655,6 +655,9 @@ namespace CavesOfOoo.Core
                 // Safety: skip player entities
                 if (ParentEntity.HasTag("Player")) return true;
 
+                // A visible shadow gives the quarry one ordinary turn to reach nearby cover.
+                if (StoopPart.TryTakeCover(this, CurrentZone)) return true;
+
                 // Ensure RNG exists
                 if (Rng == null) Rng = new Random();
 

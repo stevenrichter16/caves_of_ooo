@@ -183,6 +183,53 @@ namespace CavesOfOoo.Tests
             Assert.That(f.Zone.GetEntityCell(bird), Is.SameAs(f.Zone.GetCell(10, 10)));
         }
 
+        [TestCase("Merchant")]
+        [TestCase("CinderholdWorkshopPorter")]
+        public void AThreatenedWorkerUsesNearbyCoverThenResumesTheirTurn(string blueprint)
+        {
+            var bird = Bird();
+            var worker = Beast(blueprint, 14, 10);
+            var duty = new WaitGoal(12);
+            worker.GetPart<BrainPart>().PushGoal(duty);
+            var roof = f.Zone.GetCell(14, 9);
+            roof.IsInterior = true;
+            var stoop = bird.GetPart<StoopPart>();
+            int hp = worker.GetStatValue("Hitpoints");
+            Assert.True(stoop.TryAct(worker, f.Zone, new FixedRandom(), true));
+            Assert.AreNotSame(roof, f.Zone.GetEntityCell(worker), "Reaction waits for the worker's turn.");
+            worker.FireEventAndRelease(GameEvent.New("TakeTurn"));
+            Assert.AreSame(roof, f.Zone.GetEntityCell(worker));
+            Assert.AreSame(duty, worker.GetPart<BrainPart>().PeekGoal());
+            Assert.AreEqual(0, duty.Age, "Moving takes this turn.");
+            stoop.AdvancePending(f.Zone, new FixedRandom());
+            stoop.AdvancePending(f.Zone, new FixedRandom());
+            Assert.AreEqual(hp, worker.GetStatValue("Hitpoints"));
+            worker.FireEventAndRelease(GameEvent.New("TakeTurn"));
+            Assert.AreEqual(1, duty.Age);
+        }
+
+        [TestCase("occupied")]
+        [TestCase("pool")]
+        [TestCase("other target")]
+        [TestCase("no sight")]
+        [TestCase("in conversation")]
+        public void AShadowDoesNotSendAnUnawareWorkerOrAWorkerWithoutSafeCoverRunning(string reason)
+        {
+            var bird = Bird();
+            var worker = Beast("Merchant", 14, 10);
+            var brain = worker.GetPart<BrainPart>();
+            brain.PushGoal(new WaitGoal(12));
+            f.Zone.GetCell(14, 9).IsInterior = true;
+            if (reason == "occupied") Beast("Merchant", 14, 9);
+            if (reason == "pool") Water(14, 9);
+            if (reason == "no sight") brain.SightRadius = 0;
+            if (reason == "in conversation") brain.InConversation = true;
+            var quarry = reason == "other target" ? Beast("Merchant", 15, 10) : worker;
+            Assert.True(bird.GetPart<StoopPart>().TryAct(quarry, f.Zone, new FixedRandom(), true));
+            worker.FireEventAndRelease(GameEvent.New("TakeTurn"));
+            Assert.AreSame(f.Zone.GetCell(14, 10), f.Zone.GetEntityCell(worker));
+        }
+
         [Test] public void SteppingOutOfTheShadowLeavesItsTalonsOnEmptyGround()
         {
             var bird = Bird(); var you = f.Target(14, 10); var stoop = bird.GetPart<StoopPart>();
