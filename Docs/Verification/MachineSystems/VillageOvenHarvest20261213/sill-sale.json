@@ -1,0 +1,140 @@
+{
+  "sill-entry": {
+    "tick": 730,
+    "health": "40/40",
+    "player_cell": [
+      39,
+      11
+    ],
+    "player_drams": 50,
+    "eastern_merchant_drams": 500,
+    "bulbs": [
+      {
+        "id": "7203",
+        "units": 2,
+        "owner": "2699"
+      }
+    ],
+    "observed_casualties": []
+  },
+  "first-sill-customer": {
+    "tick": 930,
+    "health": "40/40",
+    "player_cell": [
+      59,
+      11
+    ],
+    "player_drams": 50,
+    "eastern_merchant_drams": 500,
+    "bulbs": [
+      {
+        "id": "7203",
+        "units": 2,
+        "owner": "2699"
+      }
+    ],
+    "observed_casualties": []
+  },
+  "cash-paid": {
+    "tick": 930,
+    "health": "40/40",
+    "player_cell": [
+      59,
+      11
+    ],
+    "player_drams": 52,
+    "eastern_merchant_drams": 498,
+    "bulbs": [
+      {
+        "id": "7203",
+        "units": 1,
+        "owner": "2699"
+      },
+      {
+        "id": "94d6e0a3ab234f42a321a7674c4fbcea",
+        "units": 1,
+        "owner": "10197"
+      }
+    ],
+    "observed_casualties": []
+  },
+  "cash-reloaded": {
+    "tick": 930,
+    "health": "40/40",
+    "player_cell": [
+      59,
+      11
+    ],
+    "player_drams": 52,
+    "eastern_merchant_drams": 498,
+    "bulbs": [
+      {
+        "id": "7203",
+        "units": 1,
+        "owner": "2699"
+      },
+      {
+        "id": "94d6e0a3ab234f42a321a7674c4fbcea",
+        "units": 1,
+        "owner": "10197"
+      }
+    ],
+    "observed_casualties": []
+  },
+  "clay-on-ground": {
+    "tick": 1270,
+    "health": "40/40",
+    "player_cell": [
+      18,
+      8
+    ],
+    "player_drams": 50,
+    "eastern_merchant_drams": 500,
+    "bulbs": [
+      {
+        "id": "7203",
+        "units": 2,
+        "owner": "2699"
+      }
+    ],
+    "observed_casualties": [
+      {
+        "corpse_id": "10256",
+        "SourceID": "10019",
+        "KillerID": "10105",
+        "KillerBlueprint": "SootGremlin"
+      }
+    ]
+  },
+  "beside-fallen-stock": {
+    "tick": 1450,
+    "health": "40/40",
+    "player_cell": [
+      36,
+      8
+    ],
+    "player_drams": 50,
+    "eastern_merchant_drams": 500,
+    "bulbs": [
+      {
+        "id": "7203",
+        "units": 2,
+        "owner": "2699"
+      }
+    ],
+    "observed_casualties": [
+      {
+        "corpse_id": "10256",
+        "SourceID": "10019",
+        "KillerID": "10105",
+        "KillerBlueprint": "SootGremlin"
+      },
+      {
+        "corpse_id": "10258",
+        "SourceID": "10066",
+        "KillerID": "10105",
+        "KillerBlueprint": "SootGremlin"
+      }
+    ]
+  }
+}
