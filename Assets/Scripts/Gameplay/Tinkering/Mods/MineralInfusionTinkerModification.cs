@@ -164,6 +164,14 @@ namespace CavesOfOoo.Core
             item.ModIntProperty("ModificationCount", 1);
             return true;
         }
+
+        internal bool ApplyToUnequipped(Entity item)
+        {
+            if (item?.GetPart<PhysicsPart>() is not { Equipped: null }) return false;
+            var previous = CurrentCrafter;
+            try { CurrentCrafter = null; return Apply(item, out _); }
+            finally { CurrentCrafter = previous; }
+        }
     }
 
     public sealed class PaleSaltTinkerModification : MineralInfusionTinkerModification
@@ -178,11 +186,12 @@ namespace CavesOfOoo.Core
 
     public sealed class ChoirIronTinkerModification : MineralInfusionTinkerModification
     {
+        internal const int InfusionTier = 3;
         internal const string Adjective = "choir-iron-edged";
         public override string Id => "mod_choiriron";
         public override string DisplayName => "Choir-Iron Infusion";
         protected override string EnhancementName => nameof(EnhancementChoirIron);
-        protected override int Tier => 3;
+        protected override int Tier => InfusionTier;
         protected override string DisplayAdjective => Adjective;
     }
 

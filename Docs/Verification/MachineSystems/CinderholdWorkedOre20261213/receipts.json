@@ -1,0 +1,545 @@
+{
+  "baseline": "0ae17528b",
+  "run_folder": "/Users/steven/coo-verification/runs/CinderholdWorkedOre20261213",
+  "tests": {
+    "ore-red-cases": {
+      "total": 4,
+      "passed": 2,
+      "failed": 2,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "ore-final": {
+      "total": 372,
+      "passed": 372,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "damage": {
+      "total": 63,
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    }
+  },
+  "source_fixture_files_verified": {
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/earned-mine-basket/50e670c30b6d48feb82756df64bd1cbc/Quick.sav.gz": "34c557de8aad3d8bd05e95091eeb1a268833aff9d2790943be7d6b31a78f9475",
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/earned-mine-basket/50e670c30b6d48feb82756df64bd1cbc/Quick.sav.gz.bak": "b5de79b285f328e6bbed23c8a69f0ad754bb42b8315f175c2f29a2e6b683e3f5",
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/earned-mine-basket/50e670c30b6d48feb82756df64bd1cbc/Quick.json.bak": "56dd56ac5021becb3e66bcb124c76826b2c4a520b7f65a6e8821afb9aed49a9c",
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/earned-mine-basket/50e670c30b6d48feb82756df64bd1cbc/Quick.json": "c230ef08347691a1dfa9ef128a4ae89121560e54eaa84f46278a6922685a097c"
+  },
+  "checkpoints": {
+    "origin": {
+      "tick": 11500,
+      "at": [
+        38,
+        9
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115785",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "108218",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 10000,
+      "generation": 0,
+      "wallet": 44
+    },
+    "at-smith": {
+      "tick": 11680,
+      "at": [
+        20,
+        18
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115785",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "108218",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 10000,
+      "generation": 0,
+      "wallet": 44
+    },
+    "prior-outcome": {
+      "tick": 11680,
+      "at": [
+        20,
+        18
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115785",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "108218",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115793",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 11680,
+      "generation": 1,
+      "wallet": 44
+    },
+    "spent-first-ore": {
+      "tick": 11680,
+      "at": [
+        20,
+        18
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115785",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115793",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": true,
+          "bonus": 6
+        }
+      ],
+      "last": 11680,
+      "generation": 1,
+      "wallet": 44
+    },
+    "pump-ore-sold": {
+      "tick": 11680,
+      "at": [
+        20,
+        18
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115793",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": true,
+          "bonus": 6
+        },
+        {
+          "id": "115785",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 11680,
+      "generation": 1,
+      "wallet": 50
+    },
+    "kept-at-new-lot": {
+      "tick": 12880,
+      "at": [
+        20,
+        18
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115785",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115800",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 12880,
+      "generation": 2,
+      "wallet": 44
+    },
+    "bought": {
+      "tick": 12880,
+      "at": [
+        20,
+        18
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115800",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": true,
+          "bonus": 6
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 12880,
+      "generation": 2,
+      "wallet": 0
+    },
+    "bought-continued": {
+      "tick": 12880,
+      "at": [
+        20,
+        18
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115800",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": true,
+          "bonus": 6
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 12880,
+      "generation": 2,
+      "wallet": 0
+    },
+    "at-forge": {
+      "tick": 11830,
+      "at": [
+        55,
+        6
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115785",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "108218",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 10000,
+      "generation": 0,
+      "wallet": 44
+    },
+    "personal-edged": {
+      "tick": 11840,
+      "at": [
+        55,
+        6
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "2699",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": true,
+          "bonus": 6
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "108218",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 10000,
+      "generation": 0,
+      "wallet": 44
+    },
+    "personal-continued": {
+      "tick": 11840,
+      "at": [
+        55,
+        6
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "2699",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": true,
+          "bonus": 6
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "108218",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 10000,
+      "generation": 0,
+      "wallet": 44
+    }
+  }
+}

@@ -62,6 +62,133 @@ namespace CavesOfOoo.Tests
         // ══════════════════ the second material ══════════════════
 
         [Test]
+        public void ADeliveredOreMakesOneOrdinarilyPricedChoirIronBlade()
+        {
+            var smith = Commissioner();
+            var stock = Start(smith);
+            var ore = Carry("ChoirIron");
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, ore));
+            Assert.That(MerchantStockService.Describe(smith), Does.Contain("choir-iron ore").And.Contain("+6 damage against fungal"));
+            Assert.AreEqual(3, WorkshopQuenchStock.Room(smith));
+            Assert.That(smith.GetPart<MerchantPickupPart>().MaterialBlueprintsRaw.Split(','), Does.Not.Contain("ChoirIron"));
+
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            var blade = stock.Specials.Single(item => item.HasPart<EnhancementChoirIron>());
+            Assert.AreEqual("LongSword", blade.BlueprintName);
+            Assert.That(blade.GetDisplayName(), Does.Contain("choir-iron-edged"));
+            Assert.AreEqual(6, blade.GetPart<EnhancementChoirIron>().BonusDamage);
+            Assert.AreEqual("Fungal", blade.GetPart<EnhancementChoirIron>().TargetMaterialTag);
+            Assert.AreEqual(Factory.CreateEntity("LongSword").GetPart<CommercePart>().Value, blade.GetPart<CommercePart>().Value);
+            Assert.False(blade.HasPart<WeaponTemperPart>());
+            Assert.AreEqual(2, stock.Specials.Count);
+            Assert.AreEqual(0, Units(smith, "ChoirIron"));
+            Assert.IsNull(ore.GetPart<PhysicsPart>().InInventory);
+            Assert.False(MerchantStockService.Reconcile(smith, Zone, 1210));
+            var restored = Saved(smith);
+            Assert.AreEqual(blade.ID, restored.GetPart<MerchantStockPart>().Specials.Single(s => s.HasPart<EnhancementChoirIron>()).ID);
+            Assert.AreEqual(0, Units(restored, "ChoirIron"));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.False(stock.Specials.Any(item => item.HasPart<EnhancementChoirIron>()));
+        }
+
+        [Test]
+        public void ShelvedQuenchGoesBeforeOreAndBothProduceOnlyTheirOwnEffect()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("ChoirIron")));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.NotNull(Tempered(stock));
+            Assert.AreEqual(1, Units(smith, "ChoirIron"));
+            Assert.False(stock.Specials.Any(i => i.HasPart<EnhancementChoirIron>()));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.AreEqual(0, Units(smith, "ChoirIron"));
+            Assert.IsNull(Tempered(stock));
+            Assert.True(stock.Specials.Any(i => i.HasPart<EnhancementChoirIron>()));
+        }
+
+        [Test]
+        public void ASecondOreStaysOnTheShelfUntilAnotherDay()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("ChoirIron")));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("ChoirIron")));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            var first = stock.Specials.Single(i => i.HasPart<EnhancementChoirIron>());
+            Assert.AreEqual(1, Units(smith, "ChoirIron"));
+            Assert.False(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.AreNotEqual(first.ID, stock.Specials.Single(i => i.HasPart<EnhancementChoirIron>()).ID);
+            Assert.AreEqual(0, Units(smith, "ChoirIron"));
+        }
+
+        [TestCase("PaleSalt")]
+        [TestCase("ChoirIron")]
+        public void TheSmithKeepsUnusableMineralStock(string blueprint)
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            var item = Carry(blueprint);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, item));
+            if (blueprint == "ChoirIron") item.RemovePart(item.GetPart<MineralPreparationPart>());
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.AreEqual(1, Units(smith, blueprint));
+            Assert.False(stock.Specials.Any(i => i.HasPart<EnhancementChoirIron>()));
+        }
+
+        [Test]
+        public void BookedQuenchCargoDoesNotGetDisplacedByAnOreSale()
+        {
+            var smith = Commissioner();
+            var stock = Start(smith);
+            var order = smith.GetPart<MerchantPickupPart>();
+            var cargo = Factory.CreateEntity("FireMoss");
+            Assert.True(order.Worker.GetPart<InventoryPart>().AddObject(cargo));
+            order.Phase = MerchantPickupPhase.Carrying;
+            order.Cargo = cargo;
+            order.Units = 1;
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("ChoirIron")));
+            Assert.That(MerchantStockService.Describe(smith), Does.Contain("Quench delivery pending"));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.False(stock.Specials.Any(i => i.HasPart<EnhancementChoirIron>()));
+            Assert.AreEqual(1, Units(smith, "ChoirIron"));
+            Assert.AreSame(order.Worker, cargo.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(MerchantPickupPhase.Carrying, order.Phase);
+        }
+
+        [Test]
+        public void QuenchStockArrivingDuringBladeCreationPreservesTheOreAndPreviousLot()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            var previous = stock.Specials.ToArray();
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("ChoirIron")));
+            var moss = Factory.CreateEntity("FireMoss");
+            Factory.RegisterPartType<QuillholdFactoryProbe>();
+            var parts = Factory.Blueprints["LongSword"].Parts;
+            parts.Add(nameof(QuillholdFactoryProbe), new System.Collections.Generic.Dictionary<string,string>());
+            try
+            {
+                QuillholdFactoryProbe.CreatedCallback = _ => smith.GetPart<InventoryPart>().AddObject(moss);
+                Assert.False(MerchantStockService.Reconcile(smith, Zone, 1210));
+                CollectionAssert.AreEqual(previous, stock.Specials);
+                Assert.AreEqual(10, stock.LastSpecialTick);
+                Assert.AreEqual(1, Units(smith, "ChoirIron"));
+                Assert.AreEqual(1, Units(smith, "FireMoss"));
+            }
+            finally
+            {
+                parts.Remove(nameof(QuillholdFactoryProbe));
+                QuillholdFactoryProbe.CreatedCallback = null;
+            }
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.NotNull(Tempered(stock));
+            Assert.AreEqual(1, Units(smith, "ChoirIron"));
+        }
+
+        [Test]
         public void SoldFrostLichenSustainsOneFrostQuenchedSpecialPerRotation()
         {
             var smith = Smith();

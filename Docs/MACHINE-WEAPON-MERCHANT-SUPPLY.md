@@ -1,5 +1,13 @@
 # Weapon merchant standard stock and specials — November 23, 2026
 
+## Choir-iron for a daily special
+
+A weaponsmith who owns a usable piece of choir-iron ore can work it into one long sword in the next daily lot. The ordinary forge infusion gives the sword +6 damage on damaging hits against fungal targets. It occupies one regular special slot and carries the same base price as the ordinary long sword. The other slot and any project stock still follow their own rotation.
+
+The counter can buy ore, and Cinderhold's existing iron request can supply it. A carrier booked for a quench still collects the agreed reagent. Held fire-moss, frost lichen and spark-root go first. When an agreed quench is still in transit, the smith keeps the ore. Without another usable unit, a later lot returns to its ordinary selection. A traveler can also keep the ore and choose which of their own weapons to infuse at a forge.
+
+In matched Cinderhold play, Brinna paid six drams for the pump ore and made a 68-dram edged sword. Keeping the ore left an ordinary 68-dram special. Using it at the public forge gave the traveler's existing long sword the same edge. [Two shop lots, purchase and personal forge](Verification/MachineSystems/CinderholdWorkedOre20261213/README.md)
+
 ## Fire-moss for the smith’s next lot
 
 Weaponsmiths can now use delivered fire-moss from their own stock. One

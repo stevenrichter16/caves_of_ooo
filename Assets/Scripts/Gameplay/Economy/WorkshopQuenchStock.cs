@@ -137,14 +137,18 @@ namespace CavesOfOoo.Core
         /// can use, and what the next lot's blade will do. The caller decides whether this
         /// shop keeps a quenching bench at all; this only says the words.
         /// </summary>
-        public static string Explain(Entity merchant, Material next)
+        public static string Explain(Entity merchant, Material next, bool workingOre = false)
         {
-            string blade = next == null ? $"Supply {AcceptedNames} for the next long sword."
+            const int ironBonus = ChoirIronTinkerModification.InfusionTier * EnhancementTagBonusBase.BONUS_DAMAGE_PER_TIER;
+            string blade = workingOre ? $"Next long sword uses one choir-iron ore (+{ironBonus} damage against fungal targets)."
+                : next == null && InTransit(merchant) > 0 ? "Quench delivery pending. Ore waits until the booked quench is used."
+                : next == null ? $"Quench with {AcceptedNames}, or sell choir-iron ore for an edge."
                 : $"Next long sword uses {next.Name} and {next.Promise}.";
             var order = merchant?.GetPart<MerchantPickupPart>();
             if (order?.Worker == null) return blade;
             int room = IntakeRoom(order);
             if (room == int.MaxValue) return blade;
+            if (workingOre) return blade + $" Quench pickup allowance: {room}.";
             return blade + (room > 0
                 ? $" Pickup allowance: {room} more {(room == 1 ? "unit" : "units")}."
                 : " Pickup allowance full. You can still sell at the counter.");

@@ -74,13 +74,12 @@ namespace CavesOfOoo.Core
             };
             tx.Do(null, restore);
             // The target is carried; never inherit a legacy tinker caller's equipped owner.
-            var oldCrafter = MineralInfusionTinkerModification.CurrentCrafter; bool applied;
-            try { MineralInfusionTinkerModification.CurrentCrafter = null; applied = modification.Apply(item, out _); }
+            bool applied;
+            try { applied = modification.ApplyToUnequipped(item); }
             finally
             {
                 // Freeze this call's actual additions before the outer command publishes callbacks.
                 foreach (var part in item.Parts) if (part is IItemEnhancement added && !original.Contains(added)) introduced.Add(added);
-                MineralInfusionTinkerModification.CurrentCrafter = oldCrafter;
             }
             if (!applied || !PreparationActions.Carried(actor, item) || !receipt.Apply(() => pack.TryConsumeOne(mineral))
                 || !receipt.ClaimChanges(tx, actor, command)) { restore(); PreparationActions.Reject(actor, mineral, command, "infusion_or_transfer"); return true; }

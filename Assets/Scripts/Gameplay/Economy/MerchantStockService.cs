@@ -250,18 +250,31 @@ namespace CavesOfOoo.Core
         }
 
         internal static bool CanUseQuenchStock(Entity merchant, Entity item) =>
-            WorkshopQuenchStock.MaterialOf(item) != null && !LocalPorterReservationPart.Blocks(item)
+            WorkshopQuenchStock.MaterialOf(item) != null && CanSpendWorkshopUnit(merchant, item);
+
+        static bool CanSpendWorkshopUnit(Entity merchant, Entity item) => !LocalPorterReservationPart.Blocks(item)
             && merchant?.GetPart<InventoryPart>()?.CanConsumeOne(item) == true && Key(merchant, item) != null;
 
-        static bool ApplyWorkshopTemper(Entity blade, Entity stock)
+        // The carrier's contract is for quench reagents. A counter sale or a local
+        // supply request can put ore on the same shelf without changing that contract.
+        static Entity NextWorkshopInput(Entity merchant)
         {
-            // Same resolved brew and metal fatigue the player's own quench uses; the row
-            // only decides which brew, and the naming and the on-hit spec stay the
-            // tempering service's business, so a third material needs nothing here.
+            var quench = WorkshopQuench(merchant);
+            if (quench != null || WorkshopQuenchStock.InTransit(merchant) > 0) return quench;
+            return merchant.GetPart<InventoryPart>()?.Objects.FirstOrDefault(item =>
+                item?.BlueprintName == "ChoirIron" && item.GetPart<MineralPreparationPart>()?.ParentEntity == item
+                && CanSpendWorkshopUnit(merchant, item));
+        }
+
+        static bool WorkSpecialBlade(Entity blade, Entity stock)
+        {
             var melee = blade.GetPart<MeleeWeaponPart>();
             if (melee?.GetType() != typeof(MeleeWeaponPart) || melee.BaseDamage != "1d8" || melee.PenBonus != 2
                 || melee.HitBonus != 0 || melee.Stat != "Strength" || melee.Attributes != "Cutting LongBlades"
                 || melee.OnHitEffectsRaw != "" || melee.EmitGasOnHitRaw != "") return false;
+            if (stock.BlueprintName == "ChoirIron")
+                return !blade.HasPart<WeaponTemperPart>() && ItemEnhancing.CountEnhancements(blade) == 0
+                    && new ChoirIronTinkerModification().ApplyToUnequipped(blade);
             if (WorkshopQuenchStock.MaterialOf(stock) is not { } material) return false;
             var brew = WorkshopQuenchStock.Resolve(stock.GetPart<ReagentPart>());
             return WorkshopQuenchStock.Quenches(brew, material) && WeaponTemperingService.TryTemperPreparedBlade(blade, brew);
@@ -407,9 +420,10 @@ namespace CavesOfOoo.Core
             try
             {
                 if (!transaction.TryClaim(merchant, merchant, "MerchantConsignment")) return false;
-                var moss = specialDue && HasWeaponWorkshop(profile) ? WorkshopQuench(merchant) : null;
-                string mossKey = moss == null ? null : Key(merchant, moss);
-                int mossUnits = moss == null ? 0 : BarterDeal.Units(moss);
+                var workshopInput = specialDue && HasWeaponWorkshop(profile) ? NextWorkshopInput(merchant) : null;
+                string inputId = workshopInput?.ID;
+                string inputKey = workshopInput == null ? null : Key(merchant, workshopInput);
+                int inputUnits = workshopInput == null ? 0 : BarterDeal.Units(workshopInput);
                 var expected = state == null ? null : new StateReceipt(state);
                 var products = new List<Entity>(); var newSpecials = new List<Entity>(); var newKeys = new List<string>();
                 var productKeys = new Dictionary<Entity, string>(); var productCounts = new Dictionary<Entity, int>();
@@ -450,17 +464,17 @@ namespace CavesOfOoo.Core
                 int generation = state == null ? 0 : state.Generation + (specialDue ? 1 : 0);
                 bool bonus = specialDue && ProjectBonus(profile, zone, tick);
                 string[] selected = specialDue ? Selection(profile, merchant, generation, bonus) : null;
-                int temperAt = -1;
-                if (moss != null)
+                int workedSlot = -1;
+                if (workshopInput != null)
                 {
-                    temperAt = Array.IndexOf(selected, "LongSword");
-                    if (temperAt < 0) { temperAt = 1; selected[temperAt] = "LongSword"; }
+                    workedSlot = Array.IndexOf(selected, "LongSword");
+                    if (workedSlot < 0) { workedSlot = 1; selected[workedSlot] = "LongSword"; }
                 }
                 if (specialDue)
                     for (int n = 0; n < selected.Length; n++)
                     {
                         var item = create(selected[n]);
-                        if (n == temperAt && !ApplyWorkshopTemper(item, moss)) return false;
+                        if (n == workedSlot && !WorkSpecialBlade(item, workshopInput)) return false;
                         string key = Key(staging, item);
                         if (key == null) return false;
                         products.Add(item); newSpecials.Add(item); newKeys.Add(key);
@@ -471,7 +485,8 @@ namespace CavesOfOoo.Core
                 if (!Valid(merchant, zone, profile) || TraderRestockSystem.Factory != factory
                     || merchant.GetPart<InventoryPart>() != pack || merchant.GetPart<MerchantStockPart>() != state
                     || activity.Views > 0 || activity.Trades > 0 || HasOffer(activity)
-                    || moss != null && (WorkshopQuench(merchant) != moss || Key(merchant, moss) != mossKey || BarterDeal.Units(moss) != mossUnits)
+                    || specialDue && HasWeaponWorkshop(profile) && NextWorkshopInput(merchant) != workshopInput
+                    || workshopInput != null && (workshopInput.ID != inputId || Key(merchant, workshopInput) != inputKey || BarterDeal.Units(workshopInput) != inputUnits)
                     || specialDue && ProjectBonus(profile, zone, tick) != bonus
                     || staplesDue && Enumerable.Range(0, profile.Staples.Length).Any(n => UsableUnits(merchant, profile.Staples[n], stapleKeys[n]) != heldUnits[n])
                     || products.Any(i => i.ID != productIds[i] || BarterDeal.Units(i) != productCounts[i] || Key(staging, i) != productKeys[i])
@@ -490,13 +505,13 @@ namespace CavesOfOoo.Core
                     }
                 foreach (var item in retire.Concat(products))
                     if (!transaction.TryClaim(item, merchant, "MerchantConsignment")) return false;
-                if (moss != null && !transaction.TryClaim(moss, merchant, "MerchantConsignment")) return false;
+                if (workshopInput != null && !transaction.TryClaim(workshopInput, merchant, "MerchantConsignment")) return false;
                 var receipt = InventoryTransferSnapshot.Capture(pack, products.ToArray());
                 transaction.Do(null, receipt.Restore);
                 if (!receipt.Apply(() =>
                 {
                     foreach (var item in retire) if (!pack.RemoveObject(item)) return false;
-                    if (moss != null && !pack.TryStageConsumeOne(moss, transaction)) return false;
+                    if (workshopInput != null && !pack.TryStageConsumeOne(workshopInput, transaction)) return false;
                     foreach (var item in products)
                     {
                         if (!stagedPack.RemoveObject(item)) return false;
@@ -520,9 +535,9 @@ namespace CavesOfOoo.Core
                 transaction.BeforeCommit(() => (canWork == null || canWork()) && Valid(merchant, zone, profile) && TraderRestockSystem.Factory == factory
                     && merchant.GetPart<InventoryPart>() == pack && merchant.GetPart<MerchantStockPart>() == installed
                     && activity.Views == 0 && activity.Trades == 0 && !HasOffer(activity)
-                    && (moss == null || (mossUnits == 1
-                        ? !pack.Objects.Contains(moss) && moss.GetPart<PhysicsPart>()?.InInventory == null
-                        : Key(merchant, moss) == mossKey && BarterDeal.Units(moss) == mossUnits - 1))
+                    && (workshopInput == null || (inputUnits == 1
+                        ? !pack.Objects.Contains(workshopInput) && workshopInput.GetPart<PhysicsPart>()?.InInventory == null
+                        : Key(merchant, workshopInput) == inputKey && BarterDeal.Units(workshopInput) == inputUnits - 1))
                     && (!specialDue || ProjectBonus(profile, zone, tick) == bonus)
                     && newSpecials.All(i => pack.Objects.Contains(i) && i.ID == productIds[i] && BarterDeal.Units(i) == productCounts[i]
                         && productKeys[i] != null && Key(merchant, i) == productKeys[i])
@@ -570,8 +585,8 @@ namespace CavesOfOoo.Core
                     ? "* Wellmeet imports restock after a game day." : "";
             if (HasWeaponWorkshop(ProfileFor(merchant)))
             {
-                var next = WorkshopQuenchStock.MaterialOf(WorkshopQuench(merchant));
-                return "* Daily specials. " + WorkshopQuenchStock.Explain(merchant, next);
+                var input = NextWorkshopInput(merchant);
+                return "* Daily specials. " + WorkshopQuenchStock.Explain(merchant, WorkshopQuenchStock.MaterialOf(input), input?.BlueprintName == "ChoirIron");
             }
             return "* Specials change after a game day. Staples return periodically.";
         }
