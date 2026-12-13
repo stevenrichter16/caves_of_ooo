@@ -163,7 +163,7 @@ namespace CavesOfOoo.Tests
 
             for (int i = 0; i < 2; i++) Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
             Assert.Zero(WorkshopQuenchStock.Room(smith));
-            Assert.That(MerchantStockService.Describe(smith), Does.Contain("all she can use"));
+            Assert.That(MerchantStockService.Describe(smith), Does.Contain("Pickup allowance full").And.Contain("sell at the counter"));
         }
 
         [Test]
@@ -174,7 +174,7 @@ namespace CavesOfOoo.Tests
             var smith = Smith();
             var stock = Start(smith);
             Assert.AreEqual(3, WorkshopQuenchStock.Room(smith));
-            Assert.That(MerchantStockService.Describe(smith), Does.Contain("frost lichen").IgnoreCase);
+            Assert.That(MerchantStockService.Describe(smith), Does.Contain("frost lichen").IgnoreCase.And.Not.Contain("Pickup"));
             Assert.AreEqual(2, stock.Specials.Count);
             Assert.AreEqual(1, Units(smith, "ShortSword"));
         }

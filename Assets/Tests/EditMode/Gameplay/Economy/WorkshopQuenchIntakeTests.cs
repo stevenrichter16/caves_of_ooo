@@ -220,7 +220,15 @@ namespace CavesOfOoo.Tests
             Assert.Zero(WorkshopQuenchStock.Room(buyer));
             InBox("FrostLichen", 1);
             Assert.IsEmpty(Rows(buyer, Book));
-            Assert.That(Blocked("merchant-pickup-full"), Does.Contain("all the").And.Contain("can use"));
+            Assert.That(Blocked("merchant-pickup-full"), Does.Contain("3 units").And.Contain("sell at the counter"));
+        }
+
+        [Test]
+        public void OversizeBoxExplainsHowMuchOfItsLoadIsWanted()
+        {
+            Assert.IsTrue(TradeSystem.SellToTrader(seller, buyer, Carried("FireMoss", 2)));
+            Assert.IsEmpty(Rows(buyer, Book));
+            Assert.That(Blocked("merchant-pickup-not-ready"), Does.Contain("box holds 3").And.Contain("book 1 more"));
         }
 
         [Test]
@@ -234,15 +242,41 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void ABoxHoldingBothMaterialsIsStillOneStackTooMany()
+        public void PlayerChoosesThePhysicalLotInAMixedWorkshopBox()
         {
-            // The porter takes one stack per trip. With two acceptable stacks in the box
-            // there is no telling which lot was meant, so the existing rule refuses -- now
-            // across materials rather than within one.
-            InBox("FrostLichen", 1);
-            Assert.IsEmpty(Rows(buyer, Book));
-            ClearMoss();
-            Assert.IsNotEmpty(Rows(buyer, Book));
+            var frost = InBox("FrostLichen", 1);
+            var offers = Rows(buyer, Book);
+            Assert.That(offers.Length, Is.EqualTo(2));
+            var frostOffer = offers.Single(offer => offer.Display.Contains("frost lichen"));
+            var fireOffer = offers.Single(offer => offer.Display.Contains("fire-moss"));
+            Do(buyer, frostOffer.Command);
+            Assert.IsFalse(Act(buyer, fireOffer.Command));
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(frost));
+            CollectionAssert.Contains(box.GetPart<ContainerPart>().Contents, moss);
+            CollectionAssert.Contains(box.GetPart<ContainerPart>().Contents, spare);
+            Assert.AreEqual(3, BarterDeal.Units(moss));
+        }
+
+        [Test]
+        public void DailyWorkshopOrderWaitsForTheAgreedMaterialAfterContinue()
+        {
+            var frost = InBox("FrostLichen", 1);
+            var offers = Rows(buyer, "MerchantPickupSchedule|");
+            var frostOffer = offers.Single(offer => offer.Display.Contains("frost lichen"));
+            Do(buyer, frostOffer.Command);
+            Assert.IsTrue(box.GetPart<ContainerPart>().RemoveItem(frost));
+            ReloadZone();
+            TurnManager.Active.AdvanceClock(order.NextCollectionTick - WorldClock.CurrentTick);
+            AIBoredEvent.Check(worker);
+            Assert.AreEqual(MerchantPickupPhase.Ready, order.Phase);
+            Assert.That(order.ScheduleNote, Does.Contain("frost lichen"));
+            Assert.Zero(order.Escrow);
+            var newFrost = InBox("FrostLichen");
+            TurnManager.Active.AdvanceClock(order.NextScheduleCheck - WorldClock.CurrentTick);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(newFrost));
+            Assert.Zero(Units(buyer, "FireMoss"));
         }
 
         // ══════════════════ a lot already on the road ══════════════════

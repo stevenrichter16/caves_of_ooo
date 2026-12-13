@@ -174,8 +174,8 @@ namespace CavesOfOoo.Rendering
             if (benefit.Length == 0) benefit = PlaceConsequences.WorkingPriceNote(_trader);
             string terms = _tender == TenderKind.Barter ? "Goods and salt" : "Trade performance " + (int)(_performance * 100) + "%";
             TradeText(new Rect(24, 72, 193, 28), terms, LMuted, 16);
-            TradeText(new Rect(226, 72, 405, 28), stock, LMuted, 15);
-            TradeText(new Rect(649, 69, 607, 37), benefit, LGreen, 15, wrap: true);
+            TradeText(new Rect(226, 69, 1030, 18), stock, LMuted, 15);
+            TradeText(new Rect(226, 87, 1030, 18), benefit, LGreen, 15);
         }
 
         /// <summary>

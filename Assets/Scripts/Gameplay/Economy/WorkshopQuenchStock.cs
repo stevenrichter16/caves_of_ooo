@@ -19,13 +19,9 @@ namespace CavesOfOoo.Core
     /// still. The readout says which is next, so the traveller is never guessing which of
     /// several deliveries bought the sword in the case.</para>
     ///
-    /// <para><b>The commission is finite at any moment.</b> A workshop will carry at most
-    /// <see cref="Commission"/> units of unspent quenching stock, because a lot takes one
-    /// and a day passes between lots. Direct sale and porter delivery fill the same number
-    /// -- both put units on the same shelf -- and a lot spending one makes room for one
-    /// more. Nothing is stored: the shelf is the count, so a fresh purse, a reopened menu,
-    /// travel or Continue cannot restore a commission already filled, and a unit already
-    /// spent on a blade cannot be counted again.</para>
+    /// <para>Porter bookings count the unspent stock and outstanding deliveries
+    /// against the workshop’s three-unit allowance. Counter sales still use the
+    /// merchant’s ordinary purse and pack. Each daily blade spends one unit.</para>
     /// </summary>
     public static class WorkshopQuenchStock
     {
@@ -123,10 +119,8 @@ namespace CavesOfOoo.Core
         /// <summary>
         /// Units of quenching stock this shop would still commission: what is left of
         /// <see cref="Commission"/> after what it holds and what is already on the road.
-        /// <see cref="int.MaxValue"/> for anyone who is not a quenching workshop, so an
-        /// ordinary pickup order is not capped by a rule that is none of its business.
         /// </summary>
-        public static int Room(Entity merchant) => Math.Max(0, Commission - Held(merchant) - InTransit(merchant));
+        public static int Room(Entity merchant) => (int)Math.Max(0L, Commission - (long)Held(merchant) - InTransit(merchant));
 
         /// <summary>
         /// The units a porter order may book in one go. A quenching order is held to what
@@ -135,7 +129,7 @@ namespace CavesOfOoo.Core
         /// business and is not capped by it.
         /// </summary>
         public static int IntakeRoom(MerchantPickupPart order) =>
-            order != null && Table.Any(m => order.Accepts(m.Blueprint))
+            order?.ParentEntity?.GetPart<TraderPart>()?.StockTable == "WeaponsmithStock" && Table.Any(m => order.Accepts(m.Blueprint))
                 ? Room(order.ParentEntity) : int.MaxValue;
 
         /// <summary>
@@ -145,13 +139,15 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static string Explain(Entity merchant, Material next)
         {
-            int room = Room(merchant);
-            if (next != null)
-                return $"Next lot: {next.Name} quenches the long sword, so it {next.Promise}."
-                    + (room > 0 ? $" She can use {room} more." : " She has all she can use.");
-            return room > 0
-                ? $"She will take up to {room} {AcceptedNames}: each one quenches a long sword in a coming lot."
-                : $"She has all the {AcceptedNames} she can use.";
+            string blade = next == null ? $"Supply {AcceptedNames} for the next long sword."
+                : $"Next long sword uses {next.Name} and {next.Promise}.";
+            var order = merchant?.GetPart<MerchantPickupPart>();
+            if (order?.Worker == null) return blade;
+            int room = IntakeRoom(order);
+            if (room == int.MaxValue) return blade;
+            return blade + (room > 0
+                ? $" Pickup allowance: {room} more {(room == 1 ? "unit" : "units")}."
+                : " Pickup allowance full. You can still sell at the counter.");
         }
     }
 }

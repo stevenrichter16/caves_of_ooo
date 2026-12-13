@@ -187,16 +187,27 @@ namespace CavesOfOoo.Core
         private bool CarrierCurrent(Zone zone) => WorldResourceActions.Ground(Worker, zone) && LocalGatheringClaims.Alive(Worker)
             && Worker.GetPart<MerchantPickupCarrierPart>()?.Buyer == Buyer;
 
+        private IEnumerable<(Entity Box, string Material)> BoxMaterials(Zone zone)
+        {
+            foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
+            {
+                if (!AcceptsCampBox(box, zone) || box.GetPart<ContainerPart>() is not { IsLocked: false } store)
+                    continue;
+                foreach (var material in store.Contents.Select(item => item?.BlueprintName).Where(Accepts).Distinct())
+                    yield return (box, material);
+            }
+        }
+
         private void AddQuotes(Entity actor, Zone zone, InventoryActionList actions)
         {
             bool offered = false;
             bool canSchedule = !UsesPublicHandoff && ScheduleId == null;
             string firstWait = null;
-            foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
+            foreach (var (box, material) in BoxMaterials(zone))
             {
-                bool oneOff = TryQuote(actor, zone, box, out var quote, out string wait);
+                bool oneOff = TryQuote(actor, zone, box, material, out var quote, out string wait);
                 firstWait ??= wait;
-                var dailyQuote = canSchedule && TryQuote(actor, zone, box, out var scheduled, out _, dailyReturn: true)
+                var dailyQuote = canSchedule && TryQuote(actor, zone, box, material, out var scheduled, out _, dailyReturn: true)
                     ? scheduled : null;
                 if (!oneOff && dailyQuote == null) continue;
                 string camp = box.GetPart<PackableFixturePart>()?.CampName;
@@ -210,14 +221,14 @@ namespace CavesOfOoo.Core
                         'v', 55, time: ActionTime.OneAction);
                     offered = true;
                 }
-                if (dailyQuote != null) offered |= AddScheduleQuote(actor, box, site, dailyQuote, actions);
+                if (dailyQuote != null) AddScheduleQuote(actor, box, site, dailyQuote, actions);
             }
             // A full commission is said even when a standing agreement is still on offer:
             // the agreement is about future mornings, and the traveller standing here with
             // a boxful today is owed the reason nothing can be sent now.
             if (WorkshopQuenchStock.IntakeRoom(this) == 0)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-full",
-                    $"{PickupBuyerName} has all the {MaterialName} she can use. She works one unit into each day's lot; come back when some of it is spent.");
+                    $"The workshop has booked or received its {WorkshopQuenchStock.Commission} units. A daily blade uses one. You can still sell at the counter.");
             else if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
                     firstWait ?? (LoadingPost != null
@@ -249,7 +260,7 @@ namespace CavesOfOoo.Core
         private static string DeliveryTerms(Quote quote) =>
             $"About {WalkingTerms(quote)} Buyer pays the {quote.Fare}-dram fare. Collect from the buyer after delivery.";
 
-        private bool TryQuote(Entity actor, Zone zone, Entity box, out Quote quote, out string wait,
+        private bool TryQuote(Entity actor, Zone zone, Entity box, string material, out Quote quote, out string wait,
             bool dailyReturn = false, bool dispatch = false)
         {
             quote = null;
@@ -260,8 +271,16 @@ namespace CavesOfOoo.Core
                 || WorldClock.CurrentTick < 0 || !CarrierAvailableForBooking(zone)
                 || TradeSystem.TraderUnableToTrade(Buyer, out _)
                 || box.GetPart<ContainerPart>() is not { IsLocked: false } store) return false;
-            var matches = store.Contents.Where(item => Accepts(item?.BlueprintName)).Take(2).ToArray();
-            if (matches.Length != 1) return false;
+            var matches = store.Contents.Where(item => Accepts(item?.BlueprintName)
+                && (material == null || item.BlueprintName == material)).Take(2).ToArray();
+            if (matches.Length != 1)
+            {
+                if (matches.Length == 0 && dispatch && ScheduleMaterialName != null)
+                    wait = $"Waiting for {ScheduleMaterialName} in the agreed box.";
+                else if (matches.Length > 1)
+                    wait = "Leave one matching stack in the box so the porter can identify the load.";
+                return false;
+            }
             var cargo = matches[0];
             int units = Count(cargo);
             // A finite commission is the buyer's own ceiling, on top of what one porter
@@ -273,7 +292,12 @@ namespace CavesOfOoo.Core
             // here either -- the dispatch has always checked the shelf on the day
             // (MerchantPickupSchedule). And a pickup order for anything else is none of
             // this rule's business.
-            if (!dailyReturn && units > WorkshopQuenchStock.IntakeRoom(this)) return false;
+            int room = WorkshopQuenchStock.IntakeRoom(this);
+            if (!dailyReturn && units > room)
+            {
+                wait = $"The box holds {units} {InventoryPart.GetUnitDisplayName(cargo)}. The workshop can book {room} more. Set aside the excess or sell it at the counter.";
+                return false;
+            }
             if (units < 1 || units > MaxUnits || !Contained(box, cargo) || LocalPorterReservationPart.Blocks(cargo)
                 || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !Fits(cargo)) return false;
             quote = QuoteFor(actor, zone, box, cargo, out wait, dailyReturn);
@@ -334,8 +358,8 @@ namespace CavesOfOoo.Core
         private bool TryBook(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
             if (command?.StartsWith(Book, StringComparison.Ordinal) != true) return false;
-            foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
-                if (TryQuote(actor, zone, box, out var quote, out _) && quote.Command == command)
+            foreach (var (box, material) in BoxMaterials(zone))
+                if (TryQuote(actor, zone, box, material, out var quote, out _) && quote.Command == command)
                     return Reserve(actor, box, quote, zone, tx);
             return false;
         }
