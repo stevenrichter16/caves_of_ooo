@@ -781,9 +781,19 @@ namespace CavesOfOoo.Tests
         [Test] public void TheGuestClothIsRehungOrTheBowlFilled()
         {
             var gantry = Place(GantryZone, "TentRightHost"); var host = Who(gantry, "TentRightHost");
+            Assert.True(gantry.MoveEntity(player, 11, 10));
+            foreach (var owner in new[] { player, host })
+            {
+                var cell = gantry.GetEntityCell(owner);
+                cell.IsVisible = cell.Explored = true;
+            }
             Assert.IsNull(ConcernConversation.Accept(host, player, "gantry.cloth"));
             Give("Starapple", 4);
-            Take(host, Status(host, "gantry.cloth"), "Hand over 4");
+            Assert.True(ConversationManager.StartConversation(host, player));
+            Assert.IsNull(ConcernConversation.Open(host, player, "status|gantry.cloth"));
+            ConversationManager.RefreshVisibleChoices();
+            Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList()
+                .FindIndex(choice => choice.Text.Contains("Hand over 4"))));
             Tick(); Assert.AreEqual(2, Approach("gantry.cloth"));
             Assert.True(Holds(GantryZone, "Gantry.GuestBowlFilled"));
             Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Gantry", "GuestPole").Stage, "the cloth is still down: a different place");

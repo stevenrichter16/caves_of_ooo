@@ -189,6 +189,11 @@ namespace CavesOfOoo.Concerns
                 && (a.Kind != "Supply" || a.Supply.Blueprint != "FireClay" || a.Supply.Count < 1
                     || a.Supply.MaterialGrade != RepairMaterialPart.LiningClay || !string.IsNullOrEmpty(a.Supply.MeasuredLiquid)))
                 problems.Add(aw + ": invalid compatible supply grade '" + a.Supply.MaterialGrade + "'");
+            if (a.Supply?.FoodPortions == true && (a.Kind != "Supply" || !ConcernConversation.UsesFoodPortions(a.Supply)
+                || factory != null && (!factory.Blueprints.TryGetValue(a.Supply.Blueprint, out var food)
+                    || food?.Parts == null || !food.Parts.TryGetValue("Food", out var values) || values == null
+                    || !values.TryGetValue(nameof(FoodPart.Cooking), out string category) || category != "Meal")))
+                problems.Add(aw + ": food portions need an ordinary meal as the preferred supply and cannot be mixed with another supply rule");
             if (a.HasCarry)
             {
                 if (!Known(a.Carry.Item)) problems.Add(aw + ": unknown carry item '" + a.Carry.Item + "'");

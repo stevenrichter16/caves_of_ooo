@@ -107,6 +107,8 @@ namespace CavesOfOoo.Concerns
         public int MeasuredUnitsPerItem;
         /// <summary>Optional repair grade accepted alongside the ordinary supply blueprint.</summary>
         public string MaterialGrade;
+        /// <summary>Accept this many portions of ordinary meal food, including a mix of foods.</summary>
+        public bool FoodPortions;
     }
 
     [Serializable]

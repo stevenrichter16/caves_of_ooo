@@ -1,0 +1,312 @@
+{
+  "run": "/Users/steven/coo-verification/runs/GantryGuestBowl20261213",
+  "suppliedSources": "/Users/steven/coo-verification/runs/WritingVialReturn20261213",
+  "inputFilesMatched": 12,
+  "checkpoints": {
+    "gantry-grain-in-town": {
+      "bowlConditionRecord": false,
+      "cell": [
+        39,
+        11
+      ],
+      "drams": 31,
+      "experience": 84,
+      "facts": {
+        "approach": 0,
+        "bowl.done": 0,
+        "reported": 0
+      },
+      "health": "26/40",
+      "items": {
+        "17616": [
+          "Emberwheat",
+          2,
+          "pack"
+        ],
+        "2706": [
+          "HealingTonic",
+          2,
+          "pack"
+        ],
+        "2707": [
+          "DriedMeat",
+          2,
+          "pack"
+        ]
+      },
+      "poleStage": 3,
+      "tentRight": 0,
+      "tick": 2610,
+      "zone": "Overworld.7.8.0",
+      "sha256": "d4aea4b69c7d1514fdc493df9e46761aefbbcf70c1df2ebdc7bb5b1c59b325ba"
+    },
+    "torn-grain-in-town": {
+      "bowlConditionRecord": false,
+      "cell": [
+        39,
+        11
+      ],
+      "drams": 50,
+      "experience": 9,
+      "facts": {
+        "approach": 0,
+        "bowl.done": 0,
+        "reported": 0
+      },
+      "health": "40/40",
+      "items": {
+        "11605": [
+          "HealingTonic",
+          2,
+          "exchange"
+        ],
+        "11685": [
+          "DriedMeat",
+          1,
+          "exchange"
+        ],
+        "2706": [
+          "HealingTonic",
+          2,
+          "pack"
+        ],
+        "2707": [
+          "DriedMeat",
+          2,
+          "pack"
+        ],
+        "9375": [
+          "Emberwheat",
+          2,
+          "pack"
+        ]
+      },
+      "poleStage": 1,
+      "tentRight": 0,
+      "tick": 1090,
+      "zone": "Overworld.7.8.0",
+      "sha256": "b66ff6529c1802b9a5b3603e6da01823784272162565eee30c4a6074294338f5"
+    },
+    "bowl-active-and-supplied": {
+      "bowlConditionRecord": false,
+      "cell": [
+        60,
+        11
+      ],
+      "drams": 50,
+      "experience": 9,
+      "facts": {
+        "approach": 0,
+        "bowl.done": 0,
+        "reported": 0
+      },
+      "health": "40/40",
+      "items": {
+        "11605": [
+          "HealingTonic",
+          2,
+          "exchange"
+        ],
+        "11685": [
+          "DriedMeat",
+          1,
+          "exchange"
+        ],
+        "2706": [
+          "HealingTonic",
+          2,
+          "pack"
+        ],
+        "2707": [
+          "DriedMeat",
+          2,
+          "pack"
+        ],
+        "9375": [
+          "Emberwheat",
+          2,
+          "pack"
+        ]
+      },
+      "poleStage": 1,
+      "tentRight": 0,
+      "tick": 1300,
+      "zone": "Overworld.7.8.0",
+      "sha256": "6574bd974cc23e24a89cb9bded35db31377bbea1b3eddbc09cea6f7d77124c10"
+    },
+    "gantry-exchange-paid-continued": {
+      "bowlConditionRecord": false,
+      "cell": [
+        57,
+        18
+      ],
+      "drams": 56,
+      "experience": 9,
+      "facts": {
+        "approach": 0,
+        "bowl.done": 0,
+        "reported": 0
+      },
+      "health": "40/40",
+      "items": {
+        "11605": [
+          "HealingTonic",
+          2,
+          "exchange"
+        ],
+        "11685": [
+          "DriedMeat",
+          1,
+          "exchange"
+        ],
+        "2706": [
+          "HealingTonic",
+          3,
+          "pack"
+        ],
+        "2707": [
+          "DriedMeat",
+          2,
+          "pack"
+        ],
+        "9375": [
+          "Emberwheat",
+          2,
+          "exchange"
+        ]
+      },
+      "poleStage": 1,
+      "tentRight": 0,
+      "tick": 1430,
+      "zone": "Overworld.7.8.0",
+      "sha256": "45ae8bb00746acab9753263b960f2367cbeaac505dc45f8c8749122b787c3fdf"
+    },
+    "gave-food": {
+      "bowlConditionRecord": false,
+      "cell": [
+        60,
+        11
+      ],
+      "drams": 50,
+      "experience": 9,
+      "facts": {
+        "approach": 0,
+        "bowl.done": 1,
+        "reported": 0
+      },
+      "health": "40/40",
+      "items": {
+        "11605": [
+          "HealingTonic",
+          2,
+          "exchange"
+        ],
+        "11685": [
+          "DriedMeat",
+          1,
+          "exchange"
+        ],
+        "2706": [
+          "HealingTonic",
+          2,
+          "pack"
+        ]
+      },
+      "poleStage": 1,
+      "tentRight": 0,
+      "tick": 1300,
+      "zone": "Overworld.7.8.0",
+      "sha256": "6a615f2efdb558b1cec3d7960a85e45b58f248cfe726e75856e657652859fecc"
+    },
+    "bowl-settled": {
+      "bowlConditionRecord": true,
+      "cell": [
+        60,
+        11
+      ],
+      "drams": 50,
+      "experience": 9,
+      "facts": {
+        "approach": 2,
+        "bowl.done": 1,
+        "reported": 0
+      },
+      "health": "40/40",
+      "items": {
+        "11605": [
+          "HealingTonic",
+          2,
+          "exchange"
+        ],
+        "11685": [
+          "DriedMeat",
+          1,
+          "exchange"
+        ],
+        "2706": [
+          "HealingTonic",
+          2,
+          "pack"
+        ]
+      },
+      "poleStage": 1,
+      "tentRight": 2,
+      "tick": 1310,
+      "zone": "Overworld.7.8.0",
+      "sha256": "7283e0cc42676757bc6a3502c2fbf79b01d9092ea08eebee61051faa56db0f9a"
+    },
+    "bowl-rewarded-continued": {
+      "bowlConditionRecord": true,
+      "cell": [
+        61,
+        12
+      ],
+      "drams": 50,
+      "experience": 49,
+      "facts": {
+        "approach": 2,
+        "bowl.done": 1,
+        "reported": 1
+      },
+      "health": "40/40",
+      "items": {
+        "11605": [
+          "HealingTonic",
+          2,
+          "exchange"
+        ],
+        "11685": [
+          "DriedMeat",
+          1,
+          "exchange"
+        ],
+        "2706": [
+          "HealingTonic",
+          2,
+          "pack"
+        ]
+      },
+      "poleStage": 1,
+      "tentRight": 2,
+      "tick": 1320,
+      "zone": "Overworld.7.8.0",
+      "sha256": "07f98fd19917fd7dae76b55cc3326c2b1094d747df896bebd7ea82dcf8a1eb06"
+    }
+  },
+  "native": {
+    "bowl-red": {
+      "total": "8",
+      "passed": "5",
+      "failed": "3",
+      "skipped": "0",
+      "inconclusive": "0"
+    },
+    "bowl-green": {
+      "total": "178",
+      "passed": "178",
+      "failed": "0",
+      "skipped": "0",
+      "inconclusive": "0"
+    }
+  }
+}

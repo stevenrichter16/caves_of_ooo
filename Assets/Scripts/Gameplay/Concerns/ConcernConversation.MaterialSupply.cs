@@ -17,29 +17,69 @@ namespace CavesOfOoo.Concerns
         private static bool UsesClayGrade(ConcernSupplyData supply) => supply?.Blueprint == "FireClay"
             && supply.MaterialGrade == RepairMaterialPart.LiningClay && string.IsNullOrEmpty(supply.MeasuredLiquid);
 
+        internal static bool UsesFoodPortions(ConcernSupplyData supply) => supply?.FoodPortions == true
+            && !string.IsNullOrEmpty(supply.Blueprint) && supply.Count > 0 && string.IsNullOrEmpty(supply.MeasuredLiquid)
+            && string.IsNullOrEmpty(supply.MaterialGrade) && !supply.MixMeasuredWithItems && supply.MeasuredUnitsPerItem == 0;
+
+        private static bool CanHandMaterialSupply(ConcernData concern, ConcernApproachData approach, Entity speaker, Entity listener)
+            => CanHandSupplyInPerson(concern, approach, speaker, listener)
+                && (UsesClayGrade(approach.Supply) || UsesFoodPortions(approach.Supply)
+                    && ConversationPredicates.CheckAll(concern.Requires, speaker, listener));
+
+        private static FoodPart ProvisionFood(Entity item)
+        {
+            var food = item?.GetPart<FoodPart>();
+            if (food?.GetType() != typeof(FoodPart) || food.ParentEntity != item || food.Cooking != "Meal"
+                || item.Parts.Count(part => part is FoodPart) != 1
+                || !item.HasTag("Item") || item.HasTag("Creature") || item.HasTag("Terrain")
+                || item.HasTag("QuestItem") || item.HasTag("NoTrade") || item.HasTag("RegionalSituationCargo")
+                || LocalPorterReservationPart.Blocks(item)
+                || item.HasPart<TonicPart>() || item.HasPart<CureTonicPart>() || item.HasPart<StatusTonicPart>()
+                || item.HasPart<ReagentPart>() || item.HasPart<BrewItemPart>()
+                || item.GetPart<ContainerPart>()?.Contents?.Count > 0 || item.GetPart<LiquidVesselPart>()?.Volume > 0
+                || item.GetPart<DestructiblePart>() is { Gone: true } || HasFoodHazard(item)
+                || !string.IsNullOrEmpty(food.Healing) && !DiceRoller.TryGetHealingRange(food.Healing, out _, out _)
+                || (!string.IsNullOrEmpty(food.MealStat) || food.MealBonus != 0)
+                    && !PreparedMealEffect.Valid(food.MealStat, food.MealBonus, food.MealDuration)) return null;
+            return food;
+        }
+
+        private static bool HasFoodHazard(Entity item) => item.GetPart<StatusEffectsPart>()?.GetAllEffects().Any(effect =>
+            effect?.Owner == item && effect.Duration != 0
+            && (effect is BurningEffect or PoisonedEffect or PoisonedByGasEffect or AcidicEffect
+                || effect is LiquidCoveredEffect { Amount: > 0 } coat
+                && LiquidRegistry.IsInitialized && LiquidRegistry.Get(coat.LiquidId)?.PerTurnDamage?.Amount > 0)) == true;
+
         private static IEnumerable<MaterialPayment> MaterialBill(Entity listener, ConcernSupplyData supply, int required,
             Predicate<Entity> accepts = null)
         {
             var inventory = listener?.GetPart<InventoryPart>();
             bool compatibleClay = UsesClayGrade(supply);
-            if (inventory == null || required < 1 || !compatibleClay && supply?.MixMeasuredWithItems != true) yield break;
+            bool foodPortions = UsesFoodPortions(supply);
+            if (inventory == null || required < 1 || !compatibleClay && !foodPortions && supply?.MixMeasuredWithItems != true) yield break;
             var factory = ConversationActions.Factory;
-            foreach (var owner in inventory.Objects.Where(item => item != null).OrderBy(item => item.BlueprintName != supply.Blueprint))
+            foreach (var owner in inventory.Objects.Where(item => item != null && (!foodPortions || item.GetPart<FoodPart>()?.Cooking == "Meal"))
+                .OrderBy(item => item.BlueprintName != supply.Blueprint)
+                .ThenBy(item => foodPortions && !string.IsNullOrEmpty(item.GetPart<FoodPart>()?.MealStat)))
             {
                 if (!inventory.CanConsumeOne(owner) || !WorldResourceActions.Carried(listener, owner, single: false)
                     || accepts?.Invoke(owner) == false) continue;
+                var stack = owner.GetPart<StackerPart>();
+                if (foodPortions && stack != null && stack.StackCount > stack.MaxStack) continue;
                 var alternate = !compatibleClay || owner.BlueprintName == supply.Blueprint
                     ? null : RepairMaterialPart.Read(factory, owner, supply.MaterialGrade);
-                if (alternate == null && owner.BlueprintName != supply.Blueprint) continue;
-                int count = owner.GetPart<StackerPart>()?.StackCount ?? 1;
+                var food = foodPortions ? ProvisionFood(owner) : null;
+                if (foodPortions ? food == null || inventory.EquippedItems.Values.Any(other => other?.ID == owner.ID)
+                    : alternate == null && owner.BlueprintName != supply.Blueprint) continue;
+                int count = stack?.StackCount ?? 1;
                 int units = Math.Min(count, required);
-                yield return new MaterialPayment(owner, count, units, alternate);
+                yield return new MaterialPayment(owner, count, units, alternate, food);
                 required -= units;
                 if (required == 0) yield break;
             }
         }
 
-        private static int CountSupply(Entity listener, ConcernSupplyData supply) => string.IsNullOrEmpty(supply.MaterialGrade)
+        private static int CountSupply(Entity listener, ConcernSupplyData supply) => string.IsNullOrEmpty(supply.MaterialGrade) && !supply.FoodPortions
             ? ConcernItems.CountCarried(listener, supply.Blueprint)
             : MaterialBill(listener, supply, int.MaxValue).Sum(part => part.Units);
 
@@ -54,14 +94,21 @@ namespace CavesOfOoo.Concerns
             private readonly StackerPart stack;
             private readonly MaterialProcessItemState alternate;
             private readonly ConnectedClayProvenance.Snapshot provenance;
+            private readonly FoodPart food;
+            private readonly (string Healing, string Stat, int Bonus, int Duration) foodPayload;
 
-            internal MaterialPayment(Entity owner, int count, int units, MaterialProcessItemState alternate)
+            internal MaterialPayment(Entity owner, int count, int units, MaterialProcessItemState alternate, FoodPart food)
             {
                 Owner = owner; id = owner.ID; Blueprint = owner.BlueprintName;
                 physics = owner.GetPart<PhysicsPart>(); stack = owner.GetPart<StackerPart>();
                 this.count = count; Units = units; this.alternate = alternate;
+                this.food = food;
+                foodPayload = food == null ? default : FoodPayload(food);
                 provenance = new ConnectedClayProvenance.Snapshot(owner);
             }
+
+            private static (string, string, int, int) FoodPayload(FoodPart part)
+                => (part.Healing, part.MealStat, part.MealBonus, part.MealDuration);
 
             private bool IdentityCurrent => Owner.ID == id && Owner.BlueprintName == Blueprint
                 && Owner.GetPart<PhysicsPart>() == physics && Owner.GetPart<StackerPart>() == stack;
@@ -69,15 +116,19 @@ namespace CavesOfOoo.Concerns
             internal bool Current(Entity listener, InventoryPart inventory, bool paid)
             {
                 int spent = paid ? Units : 0;
+                int left = count - spent;
                 if (!IdentityCurrent || provenance.Changed(Owner, spent) || alternate?.MatchesAfterPayment(spent) == false
                     || inventory.Objects.Any(other => other != Owner && other?.ID == id)) return false;
-                int left = count - spent;
+                if (food != null && (physics?.ParentEntity != Owner || ProvisionFood(Owner) != food || FoodPayload(food) != foodPayload
+                    || stack != null && (stack.ParentEntity != Owner || left > stack.MaxStack || left == 0 && stack.StackCount != 1)
+                    || inventory.EquippedItems.Values.Any(other => other?.ID == id))) return false;
                 return left > 0
                     ? WorldResourceActions.Carried(listener, Owner, single: false) && (stack?.StackCount ?? 1) == left
                     : Owner.SpatialZone == null && physics.InInventory == null && physics.Equipped == null && !inventory.Objects.Contains(Owner);
             }
 
             internal bool CanRestore(Entity listener) => IdentityCurrent && Owner.SpatialZone == null
+                && (food == null || physics?.ParentEntity == Owner && (stack == null || stack.ParentEntity == Owner))
                 && physics.Equipped == null && (physics.InInventory == null || physics.InInventory == listener);
         }
 
@@ -90,6 +141,7 @@ namespace CavesOfOoo.Concerns
             internal readonly MaterialPayment[] Bill;
             internal readonly NarrativeStatePart Narrative;
             internal readonly string Fact, Text;
+            internal readonly bool FoodPortions;
             private readonly ConcernSupplyData supply;
             private readonly int count;
             private readonly Zone zone;
@@ -103,16 +155,18 @@ namespace CavesOfOoo.Concerns
                 Concern = concern; Approach = approach; Speaker = speaker; Listener = listener; Bill = bill;
                 Inventory = listener.GetPart<InventoryPart>(); Narrative = NarrativeStatePart.Current;
                 Fact = ConcernRegistry.DoneFact(concern.Id, approach.Id); supply = approach.Supply; count = supply.Count;
+                FoodPortions = UsesFoodPortions(supply);
                 zone = speaker.SpatialZone; speakerCell = zone.GetEntityCell(speaker); listenerCell = zone.GetEntityCell(listener);
                 speakerId = speaker.ID; listenerId = listener.ID; factory = ConversationActions.Factory;
-                Text = string.Join(" + ", bill.GroupBy(payment => payment.Blueprint)
-                    .Select(group => group.Sum(payment => payment.Units) + " " + UnitName(listener, group.Key)));
+                Text = string.Join(" + ", bill.GroupBy(payment => (payment.Blueprint, Name: FoodPortions
+                        ? InventoryPart.GetUnitDisplayName(payment.Owner) : UnitName(listener, payment.Blueprint)))
+                    .Select(group => group.Sum(payment => payment.Units) + " " + group.Key.Name));
             }
 
             internal bool Current(bool paid) => ConversationManager.Speaker == Speaker && ConversationManager.Listener == Listener
-                && CanHandSupplyInPerson(Concern, Approach, Speaker, Listener) && !FactionManager.IsHostile(Speaker, Listener)
+                && CanHandMaterialSupply(Concern, Approach, Speaker, Listener) && !FactionManager.IsHostile(Speaker, Listener)
                 && ReferenceEquals(ConcernRegistry.Get(Concern.Id), Concern) && Concern.Approaches.Contains(Approach)
-                && Approach.Supply == supply && UsesClayGrade(supply) && supply.Count == count
+                && Approach.Supply == supply && UsesFoodPortions(supply) == FoodPortions && supply.Count == count
                 && NarrativeStatePart.Current == Narrative && Narrative.GetFact(Fact) == (paid ? 1 : 0)
                 && Speaker.SpatialZone == zone && zone.GetEntityCell(Speaker) == speakerCell && zone.GetEntityCell(Listener) == listenerCell
                 && (WorldLocationContext.For(zone) is not { } world || world.ActiveZone == zone)
@@ -124,7 +178,7 @@ namespace CavesOfOoo.Concerns
             Entity speaker, Entity listener)
         {
             var supply = approach.Supply;
-            if (!UsesClayGrade(supply) || !CanHandSupplyInPerson(concern, approach, speaker, listener)) return;
+            if (!CanHandMaterialSupply(concern, approach, speaker, listener)) return;
             var bill = MaterialBill(listener, supply, supply.Count).ToArray();
             if (bill.Sum(payment => payment.Units) != supply.Count) return;
             var quote = new MaterialSupplyQuote(concern, approach, speaker, listener, bill);
@@ -133,7 +187,7 @@ namespace CavesOfOoo.Concerns
             MaterialSupplyQuotes.GetOrCreateValue(node).Add(token, quote);
             node.Choices.Add(new ChoiceData
             {
-                Text = $"[Give {quote.Text}.]",
+                Text = quote.FoodPortions ? $"[Hand over {quote.Text}.]" : $"[Give {quote.Text}.]",
                 Target = "",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = MaterialSupplyAction, Value = token } }
             });
@@ -151,7 +205,8 @@ namespace CavesOfOoo.Concerns
                 if (ConversationManager.Speaker == speaker && ConversationManager.Listener == listener
                     && CanHandSupplyInPerson(quote.Concern, quote.Approach, speaker, listener))
                 {
-                    MessageLog.Add("Those clay measures changed. Check what you can hand over.");
+                    MessageLog.Add(quote.FoodPortions ? "Those food portions changed. Check what you can hand over."
+                        : "Those clay measures changed. Check what you can hand over.");
                     ConversationManager.CurrentNode = StatusNode(quote.Concern, speaker, listener);
                 }
                 return "material_supply_changed";

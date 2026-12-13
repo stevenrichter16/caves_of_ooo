@@ -86,7 +86,8 @@
       "Tier": 1,
       "Title": "The Torn Guest-Cloth",
       "Pitch": "Sit. There is water. There was shade. The guest-cloth has torn through, and a guest under a torn cloth is not under the oath. I do not ask your business. I ask a cloth: a good cloak will serve, and a stake to peg it. The guest bowl is low as well; whatever fills it is enough.",
-      "Thanks": "There is water. There is shade. Sit.",
+      "Thanks": "You've seen to the next guest. Sit. The water is yours to share.",
+      "DecisionNote": "Four portions will fill the guest bowl. Emberwheat, dried meat or starapples will do. You can mix them.",
       "Requires": [
         {
           "Key": "IfNotPlaceSiteStage",
@@ -116,11 +117,12 @@
         {
           "Id": "bowl",
           "Kind": "Supply",
-          "Label": "Fill the guest bowl with four starapples while the cloth is down.",
+          "Label": "Fill the guest bowl with four portions of food while the cloth is down. Starapples, bread grain and dried meat all serve.",
           "Objective": "Fill the guest bowl at Gantry",
           "Supply": {
             "Blueprint": "Starapple",
-            "Count": 4
+            "Count": 4,
+            "FoodPortions": true
           },
           "Outcome": [
             {

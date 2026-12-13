@@ -251,7 +251,7 @@ namespace CavesOfOoo.Concerns
                         n.Choices.Add(new ChoiceData { Text = "[Patch the " + restore.Name + " for now.]", Target = "",
                             Actions = new List<ConversationParam> { new ConversationParam { Key = RepairAction, Value = c.Place + ":" + restore.Id + ":Patch" } } });
                 }
-                if (a.HasSupply && string.IsNullOrEmpty(a.Supply.MaterialGrade) && a.Supply.MeasuredUnitsPerItem == 0
+                if (a.HasSupply && string.IsNullOrEmpty(a.Supply.MaterialGrade) && !a.Supply.FoodPortions && a.Supply.MeasuredUnitsPerItem == 0
                     && ConcernItems.CountCarried(listener, a.Supply.Blueprint) >= a.Supply.Count)
                     n.Choices.Add(new ChoiceData { Text = "[Hand over " + a.Supply.Count + " " + UnitName(listener, a.Supply.Blueprint) + ".]", Target = "",
                         Actions = new List<ConversationParam> { new ConversationParam { Key = SupplyAction, Value = c.Id + "|" + a.Id } } });
@@ -416,7 +416,7 @@ namespace CavesOfOoo.Concerns
             if (a == null || !a.HasSupply) return "no_supply";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
             if (IsDone(c, a)) return "already_done";
-            if (!string.IsNullOrEmpty(a.Supply.MaterialGrade)) return "material_supply_requires_quote";
+            if (!string.IsNullOrEmpty(a.Supply.MaterialGrade) || a.Supply.FoodPortions) return "material_supply_requires_quote";
             if (a.Supply.MeasuredUnitsPerItem != 0) return "measured_supply_requires_quote";
             if (!ConcernItems.TakeCarried(listener, a.Supply.Blueprint, a.Supply.Count)) return "short";
             NarrativeStatePart.Current?.SetFact(ConcernRegistry.DoneFact(c.Id, a.Id), 1);

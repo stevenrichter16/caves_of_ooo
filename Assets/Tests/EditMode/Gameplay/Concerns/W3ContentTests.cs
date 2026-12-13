@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Concerns;
@@ -404,5 +406,217 @@ namespace CavesOfOoo.Tests
             static bool IsMaterialQuote(ChoiceData choice)
                 => choice.Actions?.Any(action => action.Key == ConcernConversation.MaterialSupplyAction) == true;
         }
+
+        const string GantryBowlZone = "Overworld.7.8.0", GantryBowlConcern = "gantry.cloth";
+        const string GantryBowlFilled = "Gantry.GuestBowlFilled";
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void GantryGuestBowlAcceptsAQuotedMixOrFourApplesAndPaysOnlyOnce(bool allApples)
+        {
+            var (host, manager) = EnterGantryBowl();
+            var pack = player.GetPart<InventoryPart>();
+            var first = GiveBowlFood(allApples ? "Starapple" : "Emberwheat", allApples ? 4 : 2);
+            var second = allApples ? null : GiveBowlFood("DriedMeat", 2);
+            var kept = GiveBowlFood("RawMeat", 2);
+            int experience = player.GetStat("Experience").BaseValue, drams = TradeSystem.GetDrams(player);
+            var concern = ConcernRegistry.Get(GantryBowlConcern);
+            OpenBowl(host);
+            var quote = ConversationManager.VisibleChoices.Single(IsHandover);
+            if (allApples) Assert.That(quote.Text, Does.Contain("4 starapple").IgnoreCase);
+            else Assert.That(quote.Text, Does.Contain("2 emberwheat").And.Contain("2 dried meat").IgnoreCase);
+
+            SelectBowlChoice(IsHandover);
+            Assert.That(pack.Objects, Has.No.Member(first));
+            if (second != null) Assert.That(pack.Objects, Has.No.Member(second));
+            Assert.That(pack.Objects, Has.Member(kept));
+            Assert.That(kept.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            Assert.That(player.GetStat("Experience").BaseValue, Is.EqualTo(experience));
+            Tick();
+            Assert.That(Approach(GantryBowlConcern), Is.EqualTo(2));
+            Assert.True(Holds(GantryBowlZone, GantryBowlFilled));
+            Assert.That(PlaceSites.Site("Gantry", "GuestPole").Stage, Is.EqualTo(RepairStage.Fouled));
+            Assert.IsNull(ConcernConversation.Open(host, player, "report|" + GantryBowlConcern));
+            ConversationManager.RefreshVisibleChoices();
+            SelectBowlChoice(choice => choice.Actions?.Any(action => action.Key == ConcernConversation.ReportAction) == true);
+            AssertPaidOnce(host);
+
+            if (allApples) return;
+            ConversationManager.EndConversation();
+            var world = new Entity { ID = "gantry-bowl-native-world", BlueprintName = "World" };
+            world.AddPart(storylets);
+            world.AddPart(NarrativeStatePart.Current);
+            using var stream = new MemoryStream();
+            GameSessionState.Capture("gantry-bowl", "native", manager, null, player, world: world).Save(new SaveWriter(stream));
+            stream.Position = 0;
+            var saved = GameSessionState.Load(new SaveReader(stream, factory));
+            player = saved.Player;
+            current = saved.ZoneManager.ActiveZone;
+            StoryletPart.LocalPlayer = player;
+            StoryletPart.Current = storylets = saved.World.GetPart<StoryletPart>();
+            NarrativeStatePart.Current = saved.World.GetPart<NarrativeStatePart>();
+            host = Who(current, "TentRightHost");
+            Assert.That(Approach(GantryBowlConcern), Is.EqualTo(2));
+            Assert.True(Holds(GantryBowlZone, GantryBowlFilled));
+            Assert.That(ConcernItems.CountCarried(player, "Emberwheat") + ConcernItems.CountCarried(player, "DriedMeat"), Is.Zero);
+            Assert.That(ConcernItems.CountCarried(player, "RawMeat"), Is.EqualTo(2));
+            AssertPaidOnce(host);
+
+            void AssertPaidOnce(Entity speaker)
+            {
+                Assert.That(ConcernConversation.StateOf(concern, speaker, player), Is.EqualTo(ConcernConversation.State.Done));
+                Assert.That(ConcernConversation.Report(speaker, player, GantryBowlConcern), Is.EqualTo("not_reportable"));
+                Assert.That(player.GetStat("Experience").BaseValue, Is.EqualTo(experience + concern.Reward.XP));
+                Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(drams + concern.Reward.Drams));
+            }
+        }
+
+        [TestCase("raw meat")]
+        [TestCase("unsafe meal")]
+        [TestCase("reserved meal")]
+        [TestCase("contaminated meal")]
+        public void GantryGuestBowlCountsOnlySafeUnreservedFood(string excluded)
+        {
+            var (host, _) = EnterGantryBowl();
+            GiveBowlFood("Starapple", 3);
+            var other = GiveBowlFood(excluded == "raw meat" ? "RawMeat" : "DriedMeat", 1);
+            if (excluded == "unsafe meal") other.GetPart<FoodPart>().Healing = "-1d4";
+            if (excluded == "reserved meal") other.AddPart(new LocalPorterReservationPart { OrderID = "existing-order" });
+            if (excluded == "contaminated meal") Assert.True(other.ApplyEffect(new AcidicEffect(.4f), player, current));
+
+            OpenBowl(host);
+            Assert.That(ConversationManager.VisibleChoices.Any(IsHandover), Is.False);
+            Assert.That(ConversationManager.CurrentNode.Text, Does.Contain("3 of 4"));
+            Assert.That(player.GetPart<InventoryPart>().Objects, Has.Member(other));
+            Assert.False(Holds(GantryBowlZone, GantryBowlFilled));
+        }
+
+        [TestCase("")]
+        [TestCase("1d6+1")]
+        public void GantryGuestBowlQuotesAnOlderMealWithAHarmlessHealingValue(string healing)
+        {
+            var (host, _) = EnterGantryBowl();
+            GiveBowlFood("Starapple", 3);
+            var meal = GiveBowlFood("DriedMeat", 1);
+            meal.GetPart<FoodPart>().Healing = healing;
+
+            OpenBowl(host);
+            Assert.That(ConversationManager.VisibleChoices.Single(IsHandover).Text, Does.Contain("1 dried meat"));
+            SelectBowlChoice(IsHandover);
+            Assert.That(player.GetPart<InventoryPart>().Objects, Has.No.Member(meal));
+            Tick();
+            Assert.True(Holds(GantryBowlZone, GantryBowlFilled));
+        }
+
+        [Test]
+        public void GantryGuestBowlTakesALabelledPreparedMealWithoutApplyingItsBuff()
+        {
+            var (host, _) = EnterGantryBowl();
+            GiveBowlFood("Starapple", 3);
+            var meal = GiveBowlFood("RoastedHearthbulb", 1);
+            meal.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Guest" });
+            var health = player.GetStat("Hitpoints");
+            health.BaseValue = health.Max - 10;
+            int hpBefore = health.Value;
+            int coldBefore = player.GetStatValue("ColdResistance");
+
+            OpenBowl(host);
+            Assert.That(ConversationManager.VisibleChoices.Single(IsHandover).Text, Does.Contain("1 roasted hearthbulb"));
+            SelectBowlChoice(IsHandover);
+            Assert.That(player.GetPart<InventoryPart>().Objects, Has.No.Member(meal));
+            Assert.That(health.Value, Is.EqualTo(hpBefore));
+            Assert.That(player.GetStatValue("ColdResistance"), Is.EqualTo(coldBefore));
+            Assert.False(player.HasEffect<PreparedMealEffect>());
+            Tick();
+            Assert.True(Holds(GantryBowlZone, GantryBowlFilled));
+        }
+
+        [Test]
+        public void GantryGuestBowlRejectsAnExactStackReplacementThenAcceptsAFreshQuote()
+        {
+            var (host, _) = EnterGantryBowl();
+            var pack = player.GetPart<InventoryPart>();
+            var grain = GiveBowlFood("Emberwheat", 2);
+            var meat = GiveBowlFood("DriedMeat", 2);
+            OpenBowl(host);
+            var obsolete = ConversationManager.VisibleChoices.Single(IsHandover);
+            Assert.True(pack.RemoveObject(meat));
+            var replacement = factory.CreateEntity("DriedMeat");
+            replacement.ID = meat.ID;
+            replacement.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(pack.AddObject(replacement));
+
+            Assert.False(ConversationActions.TryExecuteAll(obsolete.Actions, host, player));
+            Assert.That(pack.Objects, Has.Member(grain));
+            Assert.That(pack.Objects, Has.Member(replacement));
+            Assert.That(grain.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            Assert.That(replacement.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            Tick();
+            Assert.That(Approach(GantryBowlConcern), Is.Zero);
+            Assert.False(Holds(GantryBowlZone, GantryBowlFilled));
+
+            OpenBowl(host);
+            SelectBowlChoice(IsHandover);
+            Assert.That(pack.Objects, Has.No.Member(grain));
+            Assert.That(pack.Objects, Has.No.Member(replacement));
+            Tick();
+            Assert.True(Holds(GantryBowlZone, GantryBowlFilled));
+        }
+
+        [Test]
+        public void ARehungGuestClothInvalidatesAnOlderBowlQuoteWithoutTakingFood()
+        {
+            var (host, _) = EnterGantryBowl();
+            GiveBowlFood("Emberwheat", 2);
+            GiveBowlFood("DriedMeat", 2);
+            OpenBowl(host);
+            var obsolete = ConversationManager.VisibleChoices.Single(IsHandover);
+            PlaceSites.Site("Gantry", "GuestPole").Stage = RepairStage.StableRepair;
+
+            Assert.False(ConversationActions.TryExecuteAll(obsolete.Actions, host, player));
+            OpenBowl(host);
+            Assert.That(ConversationManager.VisibleChoices.Any(IsHandover), Is.False);
+            Assert.That(ConcernItems.CountCarried(player, "Emberwheat"), Is.EqualTo(2));
+            Assert.That(ConcernItems.CountCarried(player, "DriedMeat"), Is.EqualTo(2));
+            Assert.False(Holds(GantryBowlZone, GantryBowlFilled));
+        }
+
+        (Entity Host, OverworldZoneManager Manager) EnterGantryBowl()
+        {
+            var place = Place(GantryBowlZone, "TentRightHost");
+            var manager = new OverworldZoneManager(factory, 64);
+            manager.ReplaceLoadedState(new Dictionary<string, Zone> { { GantryBowlZone, place } }, GantryBowlZone, null);
+            manager.SetTurnProvider(() => turn);
+            var host = Who(place, "TentRightHost");
+            Assert.True(place.MoveEntity(player, 11, 10));
+            foreach (var owner in new[] { player, host })
+            {
+                var cell = place.GetEntityCell(owner);
+                cell.IsVisible = cell.Explored = true;
+            }
+            Assert.IsNull(ConcernConversation.Accept(host, player, GantryBowlConcern));
+            Assert.True(ConversationManager.StartConversation(host, player));
+            return (host, manager);
+        }
+
+        void OpenBowl(Entity host)
+        {
+            Assert.IsNull(ConcernConversation.Open(host, player, "status|" + GantryBowlConcern));
+            ConversationManager.RefreshVisibleChoices();
+        }
+
+        Entity GiveBowlFood(string blueprint, int count)
+        {
+            var item = factory.CreateEntity(blueprint);
+            item.GetPart<StackerPart>().StackCount = count;
+            Assert.True(player.GetPart<InventoryPart>().AddObject(item));
+            return item;
+        }
+
+        static bool IsHandover(ChoiceData choice)
+            => choice.Actions?.Any(action => action.Key.StartsWith("HandConcern", StringComparison.Ordinal)) == true;
+
+        static void SelectBowlChoice(Predicate<ChoiceData> choice)
+            => Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().FindIndex(choice)));
     }
 }
