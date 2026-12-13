@@ -4700,6 +4700,7 @@ namespace CavesOfOoo.Rendering
             if (CameraFollow != null) CameraFollow.SetUIView(FullscreenUiGridWidth, FullscreenUiGridHeight);
             TradeUI.PlayerEntity = PlayerEntity;
             TradeUI.CurrentZone = CurrentZone;
+            TradeUI.OpenReceipts = OpenTradeReceipts;
             TradeUI.Open(trader);
             _inputState = InputState.TradeOpen;
         }

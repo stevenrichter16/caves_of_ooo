@@ -446,7 +446,10 @@ namespace CavesOfOoo.Tests
             Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(second));
             Assert.That(order.Payout, Is.EqualTo(firstPay + order.Price));
             Assert.IsFalse(Act(buyer, firstClaim));
+            Assert.False(seller.Properties.ContainsKey("TradeReceipt.0"), "delivery alone is not a payment collected");
             Assert.IsTrue(Act(buyer, Row(buyer, Pay).Command));
+            Assert.That(seller.Properties.TryGetValue("TradeReceipt.0", out var receipt), Is.True);
+            Assert.That(receipt, Does.Contain($"You collect {firstPay + order.Price} drams"));
             Assert.That(TradeSystem.GetDrams(seller), Is.EqualTo(4 + firstPay + order.Price));
             Assert.That(box.GetPart<ContainerPart>().Contents, Is.EqualTo(new[] { spare }));
         }

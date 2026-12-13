@@ -217,7 +217,9 @@ namespace CavesOfOoo.Core
             bool shortage = PlaceDemandPart.Credit(deal.Trader, command.Supply);
 
             MerchantStockService.ForgetOffer(deal);
-            MessageLog.Add(Receipt(command));
+            string receipt = Receipt(command);
+            MessageLog.Add(receipt);
+            MarketReceipts.Remember(deal.Player, deal.Trader, receipt);
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record("trade", "Bartered", actor: deal.Player, target: deal.Trader, payload: new
                 {

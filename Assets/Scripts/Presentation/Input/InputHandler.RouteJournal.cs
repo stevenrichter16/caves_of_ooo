@@ -13,6 +13,12 @@ namespace CavesOfOoo.Rendering
         private Entity _routeNameActor;
         private RecordedRoute _routeToName;
 
+        private void OpenTradeReceipts()
+        {
+            var document = MarketReceipts.Journal(PlayerEntity);
+            OpenDecisionReaderWithPresentation(document.ToPlainText(), document);
+        }
+
         private void OpenRouteJournal()
         {
             RouteRecording.RecordGapIfMoved(PlayerEntity, CurrentZone);
@@ -44,6 +50,7 @@ namespace CavesOfOoo.Rendering
                 }));
             }
 
+            options.Add(("Trade receipts", OpenTradeReceipts));
             if (journal?.Saved != null)
                 foreach (var route in journal.Saved)
                     options.Add((route.Name, () => OpenSavedRoute(route)));

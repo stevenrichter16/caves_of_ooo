@@ -13,6 +13,7 @@ namespace CavesOfOoo.Rendering
         private const float CanvasHeight = 800;
         private const float TradeRowHeight = 25;
         private const int VisibleRows = 18;
+        private static readonly Rect TradeReceiptsButton = new Rect(913, 24, 156, 36);
         private static readonly Rect TradeModeButton = new Rect(1082, 24, 174, 36);
         private static readonly Rect TradeConfirmButton = new Rect(674, 475, 252, 42);
         private static readonly Rect TradeCancelButton = new Rect(354, 475, 252, 42);
@@ -165,7 +166,8 @@ namespace CavesOfOoo.Rendering
         {
             string title = _tender == TenderKind.Barter ? "Barter" : _deal != null ? "Deal" : "Trade";
             TradeText(new Rect(24, 15, 214, 52), title, LInk, 42, FontStyle.Bold);
-            TradeText(new Rect(218, 23, 846, 44), _trader.GetDisplayName(), LGold, 30);
+            TradeText(new Rect(218, 23, 680, 44), _trader.GetDisplayName(), LGold, 30);
+            TradeButton(TradeReceiptsButton, "Receipts   [R]", false);
             if (_tender == TenderKind.Drams)
                 TradeButton(TradeModeButton, _deal == null ? "Compose deal   [D]" : "Shop   [D]", false);
             TradeBox(new Rect(24, 68, 1232, 1), LBorder);
@@ -186,7 +188,9 @@ namespace CavesOfOoo.Rendering
         /// the one number that decides whether a haul is worth the walk.
         /// </summary>
         public static string MoneyLine(bool buying, int traderDrams, int playerDrams)
-            => buying ? traderDrams + " drams" : playerDrams + " drams · they hold " + traderDrams;
+            => buying ? Drams(traderDrams) : Drams(playerDrams) + " · they hold " + traderDrams;
+
+        private static string Drams(long value) => value == 1 ? "1 dram" : value + " drams";
 
         private void RenderTradeList(int side, List<TradeRow> rows, int scroll, int cursor)
         {
@@ -261,10 +265,9 @@ namespace CavesOfOoo.Rendering
                 int marked = _deal == null ? 0 : MarkedCount(row.Item, buying);
                 string quantity = _deal == null ? (units == 1 ? "1 item" : units + " items · whole stack")
                     : marked + " / " + units + " in offer";
-                string tender = _tender == TenderKind.Drams ? " drams" : " value";
-                string quote = _deal == null ? row.Price + tender
-                    : _deal.QuoteLine(row.Item, buying, Mathf.Max(1, marked)) + tender
-                        + (marked == 0 ? " for one" : " for the marked goods");
+                int value = _deal == null ? row.Price : _deal.QuoteLine(row.Item, buying, Mathf.Max(1, marked));
+                string quote = _tender == TenderKind.Drams ? Drams(value) : value + " value";
+                if (_deal != null) quote += marked == 0 ? " for one" : " for the marked goods";
                 TradeText(new Rect(38, 683, 1000, 23), $"{quantity}   ·   {row.Weight} lb total   ·   {quote}", LMuted, 17);
                 TradeButton(TradeExamineButton, "Examine   [F1]", false);
             }
@@ -297,8 +300,8 @@ namespace CavesOfOoo.Rendering
             {
                 TradeButton(TradeConfirmExamineButton, "Examine   [F1]", false);
                 TradeText(new Rect(350, 325, 580, 58), _confirmRow.Name, LInk, 23, FontStyle.Bold, wrap: true);
-                string price = CanChooseSaleAmount ? $"Sell {_confirmCount} / {_confirmStockCount} · {_confirmRow.Price} drams"
-                    : (_confirmCount > 1 ? "Whole stack · " + _confirmCount + " items · " : "") + _confirmRow.Price + " drams";
+                string price = CanChooseSaleAmount ? $"Sell {_confirmCount} / {_confirmStockCount} · {Drams(_confirmRow.Price)}"
+                    : (_confirmCount > 1 ? "Whole stack · " + _confirmCount + " items · " : "") + Drams(_confirmRow.Price);
                 TradeText(new Rect(350, 388, CanChooseSaleAmount ? 375 : 580, 31), price, LGold, 23, FontStyle.Bold);
                 if (CanChooseSaleAmount)
                 {
@@ -310,7 +313,7 @@ namespace CavesOfOoo.Rendering
                 long tradedWeight = (long)_confirmRow.Weight / Mathf.Max(1, _confirmStockCount) * _confirmCount;
                 long weight = (PlayerEntity.GetPart<InventoryPart>()?.GetCarriedWeight() ?? 0L)
                     + (buying ? 1L : -1L) * tradedWeight;
-                TradeText(new Rect(350, 425, 580, 30), $"After trade   ·   {after} drams   ·   {weight} lb carried",
+                TradeText(new Rect(350, 425, 580, 30), $"After trade   ·   {Drams(after)}   ·   {weight} lb carried",
                     after < 0 ? LRed : LMuted, 18);
             }
             TradeButton(TradeCancelButton, "No, cancel   [N / Esc]", _confirmChoice == 1);

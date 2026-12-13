@@ -68,6 +68,48 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ pricing of part of a stack ════════════════
 
+        [Test] public void OnlyACompletedTradeWritesAReceiptToTheTravelersJournal()
+        {
+            var (player, trader) = Market(Spread);
+            var salt = Give(trader, "PaleSalt", 3);
+            TradeSystem.SetDrams(player, 0);
+            Assert.False(TradeSystem.BuyFromTrader(player, trader, salt, out _));
+            Assert.False(player.Properties.Keys.Any(key => key.StartsWith("TradeReceipt.")));
+            TradeSystem.SetDrams(player, 100);
+            Assert.True(TradeSystem.BuyFromTrader(player, trader, salt, out var reason), reason);
+            int paid = 100 - TradeSystem.GetDrams(player);
+            Assert.That(player.Properties.Where(pair => pair.Key.StartsWith("TradeReceipt.")).Select(pair => pair.Value),
+                Has.Exactly(1).Contains($"You buy 3 pale-salt for {paid} dram"));
+            Assert.False(trader.Properties.Keys.Any(key => key.StartsWith("TradeReceipt.")));
+        }
+
+        [Test] public void ReceiptsKeepThePricesPeopleAndPlacesActuallySeenInNewestFirstOrder()
+        {
+            var (player, trader) = Market(Spread);
+            TradeSystem.SetDrams(trader, 5000);
+            trader.Properties["LocalPersonalName"] = "First counter";
+            Assert.True(TradeSystem.SellToTrader(player, trader, Give(player, "SalvagedTimber", 2), out var saleReason), saleReason);
+            Assert.That(MarketReceipts.Read(player).Single(), Does.Contain("You sell 2 salvaged timber"));
+            var timber = Give(player, "SalvagedTimber", MarketReceipts.Capacity + 2);
+            for (int index = 0; index < MarketReceipts.Capacity + 2; index++)
+            {
+                trader.Properties["LocalPersonalName"] = $"Counter {index}";
+                var deal = new BarterDeal(player, trader);
+                Assert.True(deal.SetGive(timber, 1));
+                Assert.True(Barter.TryDeal(deal, out var reason), reason);
+            }
+            var receipts = MarketReceipts.Read(player);
+            Assert.That(receipts.Count, Is.EqualTo(MarketReceipts.Capacity));
+            for (int age = 0; age < receipts.Count; age++)
+                Assert.That(receipts[age], Does.Contain($"Counter {MarketReceipts.Capacity + 1 - age} · Map")
+                    .And.Contain("salvaged timber").And.Contain(" dram"));
+            string text = MarketReceipts.Journal(player).ToPlainText();
+            trader.Properties["LocalPersonalName"] = "A later buyer";
+            TradeSystem.SetDrams(trader, 0);
+            Assert.AreEqual(text, MarketReceipts.Journal(player).ToPlainText());
+            Assert.IsEmpty(MarketReceipts.Read(trader));
+        }
+
         [Test] public void PartOfAStackIsPricedInProportionAndTheWholeStackAsBefore()
         {
             var (player, trader) = Market(Spread);
@@ -94,6 +136,8 @@ namespace CavesOfOoo.Tests
             Assert.True(Barter.TryDeal(deal, out string reason), reason);
             Assert.True(trader.GetPart<InventoryPart>().Contains(sword)); Assert.True(player.GetPart<InventoryPart>().Contains(tonic));
             Assert.AreEqual(100, TradeSystem.GetDrams(player), "no drams move in barter"); Assert.AreEqual(100, TradeSystem.GetDrams(trader));
+            var receipt = MarketReceipts.Read(player).Single();
+            Assert.That(receipt, Does.Contain("You trade ").And.Contain("tonic").And.Not.Contain("drams"));
             Assert.AreEqual(1, DiagQuery.Apply(new DiagQuery.Filter { Category = "trade", Kind = "Bartered", Limit = 5 }).Records.Count);
         }
 

@@ -202,11 +202,15 @@ namespace CavesOfOoo.Core
             if (Tender.For(trader) == TenderKind.Barter)
                 return RefuseBuy(buyer, trader, item, NoDrams, out failureReason);
             string itemName = item.GetDisplayName();
+            int units = item.GetPart<StackerPart>()?.StackCount ?? 1;
+            string boughtName = units > 1 ? units + " " + InventoryPart.GetUnitDisplayName(item) : itemName;
             var command = new BuyTransferCommand(trader, item);
             var result = InventorySystem.ExecuteCommand(command, buyer);
             if (!result.Success) return RefuseBuy(buyer, trader, item, result.ErrorMessage, out failureReason);
             int price = command.Price; double perf = command.Performance;
-            MessageLog.Add($"You buy {itemName} for {price} drams.");
+            string receipt = $"You buy {boughtName} for {price} dram{(price == 1 ? "" : "s")}.";
+            MessageLog.Add(receipt);
+            MarketReceipts.Remember(buyer, trader, receipt);
             Diag.Record("trade", "Bought", actor: buyer, target: trader,
                 payload: new { itemName, itemId = item.ID, price, dramsAfter = GetDrams(buyer), perf });
             return true;
@@ -314,7 +318,9 @@ namespace CavesOfOoo.Core
             // stack changes the item's count, and a count read afterwards would be the shelf's.
             int premiumUnits = command.PremiumUnits;
             bool shortage = PlaceDemandPart.Credit(trader, blueprint, premiumUnits);
-            MessageLog.Add($"You sell {soldName} for {price} dram{(price == 1 ? "" : "s")}.");
+            string receipt = $"You sell {soldName} for {price} dram{(price == 1 ? "" : "s")}.";
+            MessageLog.Add(receipt);
+            MarketReceipts.Remember(seller, trader, receipt);
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record(category: "trade", kind: "Sold", actor: seller, target: trader,
                     payload: new { itemName, itemId = item.ID, price, dramsAfter = GetDrams(seller), perf, shortage, premiumUnits });

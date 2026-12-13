@@ -16,6 +16,7 @@ namespace CavesOfOoo.Rendering
 
         private bool _isOpen;
         private bool _examineRequested;
+        internal System.Action OpenReceipts;
         public bool IsOpen => _isOpen;
 
         public string SelectedDecisionDetails()
@@ -222,6 +223,11 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            if (InputHelper.GetKeyDown(KeyCode.R))
+            {
+                OpenReceipts?.Invoke();
+                return;
+            }
             if (InputHelper.GetKeyDown(KeyCode.Tab))
             {
                 _panel = 1 - _panel;
@@ -488,6 +494,11 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            if (click && TradeReceiptsButton.Contains(point))
+            {
+                OpenReceipts?.Invoke();
+                return;
+            }
             if (click && _tender == TenderKind.Drams && TradeModeButton.Contains(point))
             {
                 DealKey(KeyCode.D);

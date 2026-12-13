@@ -663,7 +663,12 @@ namespace CavesOfOoo.Core
             tx.DeferCurrencyCredit(actor, amount);
             tx.BeforeCommit(() => WorldResourceActions.Nearby(actor, counter, zone) && actor == Seller
                 && (counter == Buyer ? BuyerCurrent(zone) : !BuyerCurrent(zone) && CarrierCurrent(zone)));
-            tx.AfterCommit(() => MessageLog.Add($"You collect {amount} drams for the delivery."));
+            tx.AfterCommit(() =>
+            {
+                string receipt = $"You collect {amount} dram{(amount == 1 ? "" : "s")} in delivery payments.";
+                MessageLog.Add(receipt);
+                MarketReceipts.Remember(actor, counter, receipt);
+            });
             return true;
         }
 
