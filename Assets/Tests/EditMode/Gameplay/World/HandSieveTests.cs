@@ -44,6 +44,26 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void OlderCarriedPaleSaltCanReceiveTheNextSievedBatchAfterContinue()
+        {
+            var older = Factory.CreateEntity("PaleSalt");
+            older.Tags.Remove(RegionalValue.SaltTag);
+            older.GetPart<StackerPart>().StackCount = 3;
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(older);
+            Assert.True(Pack.AddObject(loaded));
+            Sieve();
+            var packet = Feed();
+            Assert.True(Act(packet, Screen(packet)), "An ordinary older salt stack cannot block processing.");
+            Assert.That(loaded.ID, Is.EqualTo(older.ID));
+            Assert.That(loaded.GetPart<StackerPart>().StackCount, Is.EqualTo(4));
+            Assert.True(loaded.HasTag(RegionalValue.SaltTag));
+            Assert.That(Count("SilverSand"), Is.EqualTo(2));
+            Assert.That(Count("QuarrySweepings"), Is.Zero);
+            var ore = PartRoundTripHelper.RoundTripEntityViaTokenGraph(Factory.CreateEntity("ChoirIron"));
+            Assert.False(ore.HasTag(RegionalValue.SaltTag));
+        }
+
+        [Test]
         public void QuarryPacketReadersExplainBothFractionsAndDiscardedMassWithoutASieve()
         {
             var packet = Feed();

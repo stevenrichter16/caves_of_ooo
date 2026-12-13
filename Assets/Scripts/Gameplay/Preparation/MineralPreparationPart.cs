@@ -7,6 +7,14 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "MineralPreparation";
 
+        public override void OnAfterLoad(SaveReader reader)
+        {
+            // Older pale-salt predates the regional salt trade. Keep the existing
+            // physical stack and restore its ability to join salt and serve as tender.
+            if (ParentEntity?.BlueprintName == "PaleSalt" && !ParentEntity.HasTag(RegionalValue.SaltTag))
+                ParentEntity.Tags.Add(RegionalValue.SaltTag, "");
+        }
+
         public int Order => 0;
 
         public void DescribeUse(DescribeContext context, UseGuide guide)

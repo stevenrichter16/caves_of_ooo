@@ -153,3 +153,9 @@ The head start uses elapsed game ticks and the porter’s movement cost once on 
 I continued the farm save holding the two knotflax cord and 50 drams. I let 35 turns pass on the world map, entered Morrowfast from the square and walked west. My purse still held 50 when I reached the counter. Nell was already there with the delivery complete. I saved beside it, quit, and started the Mac player again. Continue showed “collect 8 drams for your hearthbulb.” I collected once and had 58. I reopened the counter and the collection row was gone. [The eight drams held for the seller after Continue](21-pell-keeps-your-payment.png)
 
 Before the fix the distant seller received money immediately, and a full purse prevented Nell from handing over a real bulb. Both cases failed natively. The corrected counter can hold the already-funded payment for the seller in either circumstance, even if the crop moves on to the kitchen. A seller beside the delivery with room in their purse is paid immediately. The field run passed 11/11, and the broader courier, cooking and settlement selection passed 126/126.
+
+## Returning miners can add a new batch to their old salt
+
+I went back to the first natural ore cache and took the salt-bearing sweepings I had left behind. The sieve offered the expected recipe, but my older pale-salt stack prevented the action from finishing. I kept this exact save. After the fix, I chose Continue and used the same packet and hand sieve. The packet supplied one pale-salt and two silver sand. The existing salt increased to two and the sand to four. I still had 44 drams. [The successful sieve receipt beneath the original refusal](22-recovered-quarry-sweepings.png)
+
+The saved pale-salt predated the tag used by regional salt traders. Loading restores that property to pale-salt. The stack keeps its identity and quantity. The native reproduction failed before the change; the final mining, material and market selection passed 167/167.
