@@ -65,6 +65,9 @@ namespace CavesOfOoo.Core
                     || !WorldResourceActions.Carried(actor, cargo, single: false) || LocalPorterReservationPart.Blocks(cargo)
                     || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell")) continue;
                 if (QuoteFor(actor, zone, LoadingPost, cargo, out _, units: units) is { } offer) yield return offer;
+                foreach (var route in SavedWalks(actor))
+                    if (QuoteFor(actor, zone, LoadingPost, cargo, out _, units: units, recorded: route) is { } guided)
+                        yield return guided;
             }
         }
 
@@ -85,8 +88,9 @@ namespace CavesOfOoo.Core
             {
                 int kept = Count(quote.Cargo) - quote.Units;
                 string keep = kept > 0 ? $", keep {kept}" : "";
+                string via = quote.Walk == null ? "" : $" via {quote.Walk.Route.Name}";
                 string rest = kept > 0 ? $" One handoff takes up to {MaxUnits}; the other {kept} {(kept == 1 ? "stays" : "stay")} in your pack." : "";
-                actions.AddActionWithHint("Hand off merchant delivery", $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)}){keep}",
+                actions.AddActionWithHint("Hand off merchant delivery", $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)}){via}{keep}",
                     quote.Command, $"{Worker.GetDisplayName()} collects here. {DeliveryTerms(quote)}{rest}",
                     'v', 55, time: ActionTime.OneAction);
                 offered = true;

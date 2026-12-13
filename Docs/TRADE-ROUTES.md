@@ -690,3 +690,9 @@ inventory, exact cargo, stop contents, purse and receipt before and after.
 Interrupt the transfer, close the edge, and Continue mid-leg. A completion
 should show the same goods reaching a real use and the carrier taking the
 next step for a reason the player can see.
+
+### Recorded deliveries from a local loading spot to a shop
+
+At the west bridge in Morrowfast, or beside a camp box accepted by the buyer, start recording at a square the porter can stand on to collect the goods. Walk to a square beside the buyer and finish the recording. Mark a visit as required if that specific stop matters. At the loading point or buyer's counter, a one-off pickup offers each currently usable saved walk alongside the ordinary route. The quote names the route, the empty and loaded distances, the payment and the buyer’s fare. Local porters walk cardinal steps, so a diagonal taken by the traveler can count as two.
+
+The porter takes the ordinary approach to the agreed loading square, lifts the physical lot and follows a copy of the selected walk. They can take short safe detours between visits. A blocked required stop holds the shipment. At the final square the buyer must be close enough to receive the goods. Continue restores the porter’s progress, the reserved lot and the original escrow. Daily agreements currently use the standard walk. [Morrowfast playtest and quotes](Verification/WorkshopShift-2026-12-13/README.md)

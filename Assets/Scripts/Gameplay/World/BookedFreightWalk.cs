@@ -73,20 +73,25 @@ namespace CavesOfOoo.Core
         }
 
         internal static BookedFreightWalk FromLocal(RecordedRoute route, Entity courier, Entity shelf, Zone zone,
-            out List<Cell> quotedSteps)
-            => FromLocal(route, courier, zone, zone?.GetEntityCell(shelf), exact: false, out quotedSteps);
+            out List<Cell> quotedSteps, Cell plannedStart = null)
+            => FromLocal(route, courier, zone, zone?.GetEntityCell(shelf), exact: false, out quotedSteps, plannedStart);
 
         internal static BookedFreightWalk FromLocalToLanding(RecordedRoute route, Entity courier, Zone zone, Cell landing,
             out List<Cell> quotedSteps)
             => FromLocal(route, courier, zone, landing, exact: true, out quotedSteps);
 
         private static BookedFreightWalk FromLocal(RecordedRoute route, Entity courier, Zone zone, Cell destination,
-            bool exact, out List<Cell> quotedSteps)
+            bool exact, out List<Cell> quotedSteps, Cell plannedStart = null)
         {
             quotedSteps = null;
             if (route?.Points is not { Count: >= 2 and <= LocalPorterPart.MaximumSteps + 1 } points || route.Truncated
                 || destination == null || destination.ParentZone != zone || !CurrentCell(courier, zone, out var start))
                 return null;
+            if (plannedStart != null)
+            {
+                if (plannedStart.ParentZone != zone || !LocalPorterPart.ClearStep(courier, zone, plannedStart)) return null;
+                start = plannedStart;
+            }
             var finish = points[points.Count - 1];
             if (finish?.ZoneId != zone.ZoneID
                 || Math.Max(Math.Abs((long)finish.X - destination.X), Math.Abs((long)finish.Y - destination.Y)) != (exact ? 0 : 1))

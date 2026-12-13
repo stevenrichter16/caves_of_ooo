@@ -129,6 +129,60 @@ namespace CavesOfOoo.Tests
             InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(target, command),
                 world.Player, world.Zone).Success;
 
+        [Test]
+        public void TheBridgePorterResumesTheSelectedWalkWithTheSameParcelAfterContinue()
+        {
+            var world = Open();
+            Catch(world, 5);
+            Assert.True(world.Zone.MoveEntity(world.Player, PostX, PostY + 1));
+            // Observe a real ordinary delivery in a separate copy, then offer that surveyed road on the original save.
+            var ordinary = RoundTrip(world);
+            Assert.True(Act(ordinary, ordinary.Post, Rows(ordinary, ordinary.Post, "MerchantHandoff|").Single().Command));
+            for (int i = 0; i < 64 && ordinary.Order.Phase == MerchantPickupPhase.Collecting; i++) AIBoredEvent.Check(ordinary.Courier);
+            Assert.That(ordinary.Order.Phase, Is.EqualTo(MerchantPickupPhase.Carrying));
+            var route = new RecordedRoute { Name = "Kitchen lane" };
+            var last = (-1, -1);
+            for (int i = 0; i < 64 && ordinary.Order.Phase == MerchantPickupPhase.Carrying; i++)
+            {
+                var at = ordinary.Zone.GetEntityPosition(ordinary.Courier);
+                if (at != last) route.Points.Add(new RecordedRoutePoint { ZoneId = ordinary.Zone.ZoneID, X = at.x, Y = at.y,
+                    Kind = route.Points.Count == 0 ? RouteFootfallKind.Start : RouteFootfallKind.Walk, Required = route.Points.Count == 5 });
+                last = at;
+                AIBoredEvent.Check(ordinary.Courier);
+            }
+            Assert.That(ordinary.Order.Phase, Is.EqualTo(MerchantPickupPhase.Delivered));
+            Assert.That(route.Points.Count, Is.GreaterThan(5));
+            world = RoundTrip(world);
+            if (!world.Player.HasPart<RecordedRoutesPart>()) world.Player.AddPart(new RecordedRoutesPart());
+            var journal = world.Player.GetPart<RecordedRoutesPart>();
+            journal.Saved.Add(route);
+            var quotes = Rows(world, world.Post, "MerchantHandoff|");
+            Assert.That(quotes.Length, Is.EqualTo(2), "Both the ordinary and the surveyed walk are available.");
+            Assert.True(Act(world, world.Post, quotes.Single(row => row.Display.Contains(route.Name)).Command));
+            string parcel = world.Order.Cargo.ID;
+            int units = world.Order.Units, price = world.Order.Price, fare = world.Order.Fare;
+            Assert.That(units, Is.LessThan(5));
+            journal.Saved.Clear();
+            for (int i = 0; i < 60 && (world.Order.Phase != MerchantPickupPhase.Carrying || world.Order.LoadedWalk.Next < 3); i++)
+                AIBoredEvent.Check(world.Courier);
+            Assert.That(world.Order.Phase, Is.EqualTo(MerchantPickupPhase.Carrying));
+            int next = world.Order.LoadedWalk.Next;
+            Assert.That(next, Is.GreaterThanOrEqualTo(3));
+            world = RoundTrip(world);
+            Assert.That(world.Order.LoadedWalk.Next, Is.EqualTo(next));
+            Assert.That(world.Order.LoadedWalk.Route.Name, Is.EqualTo(route.Name));
+            Assert.That(world.Order.Cargo.ID, Is.EqualTo(parcel));
+            Assert.That(world.Order.Cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(world.Courier));
+            int courierPurse = TradeSystem.GetDrams(world.Courier);
+            for (int i = 0; i < 64 && world.Order.Phase != MerchantPickupPhase.Delivered; i++) AIBoredEvent.Check(world.Courier);
+            Assert.That(world.Order.Phase, Is.EqualTo(MerchantPickupPhase.Delivered));
+            Assert.That(world.Raw, Is.EqualTo(units));
+            Assert.That(world.Order.Payout, Is.EqualTo(price));
+            Assert.That(TradeSystem.GetDrams(world.Courier), Is.EqualTo(courierPurse + fare));
+            var remainder = world.Player.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == FishTrapPart.FishBlueprint);
+            Assert.That(remainder.GetPart<StackerPart>().StackCount, Is.EqualTo(5 - units));
+        }
+
         /// <summary>The whole public route in the restored world: book at the post, let the
         /// porter walk, collect from the cook. Every figure is the restored world's own.</summary>
         private (int quoted, int paid, int turns, string display) Deliver(World world)

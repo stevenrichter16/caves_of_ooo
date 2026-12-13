@@ -33,6 +33,7 @@ namespace CavesOfOoo.Core
         public long PayoutRevision;
         public int BoxX, BoxY, LandingX, LandingY;
         public bool DailyReturn;
+        public BookedFreightWalk LoadedWalk;
         public MerchantPickupPhase Phase;
 
         public ReaderScope Scope => ReaderScope.Both;
@@ -85,6 +86,7 @@ namespace CavesOfOoo.Core
                 bool canUseBuyer = buyerPresent && !FactionManager.IsHostile(Buyer, viewer);
                 string counter = canUseBuyer ? PickupBuyerName : !buyerPresent && CarrierCurrent(zone) ? carrier : null;
                 string collect = counter == null ? "" : $" Collect from {counter}.";
+                if (Active && LoadedWalk?.Route != null) lines.Add($"Agreed route to the buyer: {LoadedWalk.Route.Name}.");
                 switch (Phase)
                 {
                     case MerchantPickupPhase.Collecting:
@@ -214,7 +216,7 @@ namespace CavesOfOoo.Core
                 firstWait ??= wait;
                 var dailyQuote = canSchedule && TryQuote(actor, zone, box, material, out var scheduled, out _, dailyReturn: true)
                     ? scheduled : null;
-                if (!oneOff && dailyQuote == null) continue;
+
                 string camp = box.GetPart<PackableFixturePart>()?.CampName;
                 string site = string.IsNullOrWhiteSpace(camp) ? "camp box" : camp;
                 if (oneOff)
@@ -226,6 +228,14 @@ namespace CavesOfOoo.Core
                         $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)}){remainder}",
                         quote.Command, $"{site} at {x},{y}. {DeliveryTerms(quote)}",
                         'v', 55, time: ActionTime.OneAction);
+                    offered = true;
+                }
+                foreach (var route in SavedWalks(actor))
+                {
+                    if (!TryQuote(actor, zone, box, material, out var guided, out _, recorded: route)) continue;
+                    actions.AddActionWithHint("Book merchant pickup",
+                        $"send {LotText(guided)} via {route.Name} ({DramAmount(guided.Price)})",
+                        guided.Command, $"{site}. {DeliveryTerms(guided)}", 'v', 54, time: ActionTime.OneAction);
                     offered = true;
                 }
                 if (dailyQuote != null) AddScheduleQuote(actor, box, site, dailyQuote, actions);
@@ -249,9 +259,10 @@ namespace CavesOfOoo.Core
             public Entity Cargo;
             public Cell Landing;
             public int Units, Price, Fare, Steps, ReturnSteps;
-            public string Command;
+            public string Command, WalkKey;
+            public BookedFreightWalk Walk;
             public Quote For(Entity cargo) => new Quote { Cargo = cargo, Landing = Landing, Units = Units, Price = Price,
-                Fare = Fare, Steps = Steps, ReturnSteps = ReturnSteps, Command = Command };
+                Fare = Fare, Steps = Steps, ReturnSteps = ReturnSteps, Command = Command, Walk = Walk, WalkKey = WalkKey };
         }
 
         private static string DramAmount(int amount) => amount == 1 ? "1 dram" : $"{amount} drams";
@@ -268,7 +279,7 @@ namespace CavesOfOoo.Core
             $"About {WalkingTerms(quote)} Buyer pays the {quote.Fare}-dram fare. Collect from the buyer after delivery.";
 
         private bool TryQuote(Entity actor, Zone zone, Entity box, string material, out Quote quote, out string wait,
-            bool dailyReturn = false, bool dispatch = false)
+            bool dailyReturn = false, bool dispatch = false, RecordedRoute recorded = null)
         {
             quote = null;
             wait = null;
@@ -314,7 +325,7 @@ namespace CavesOfOoo.Core
             int units = CarryableUnits(cargo, room);
             if (units < 1 || !Contained(box, cargo) || LocalPorterReservationPart.Blocks(cargo)
                 || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell")) return false;
-            quote = QuoteFor(actor, zone, box, cargo, out wait, dailyReturn, units);
+            quote = QuoteFor(actor, zone, box, cargo, out wait, dailyReturn, units, recorded);
             return quote != null;
         }
 
@@ -329,17 +340,55 @@ namespace CavesOfOoo.Core
             && item.GetPart<CommercePart>()?.Value > 0 && item.GetStatValue("Hitpoints", 1) > 0
             && WorkshopQuenchStock.MaterialOf(item) != null;
 
-        private Quote QuoteFor(Entity actor, Zone zone, Entity source, Entity cargo, out string wait, bool dailyReturn = false, int units = 0)
+        private Quote QuoteFor(Entity actor, Zone zone, Entity source, Entity cargo, out string wait, bool dailyReturn = false, int units = 0, RecordedRoute recorded = null)
         {
             wait = null;
-            var there = LocalPorterPart.Route(Worker, source, zone);
+            BookedFreightWalk walk = null;
+            string walkKey = null;
+            List<Cell> there, back;
+            Cell landing;
+            if (recorded != null)
+            {
+                walk = PlanLoadedWalk(recorded, source, zone, out landing, out there, out back);
+                if (walk == null) return null;
+                walkKey = LoadedWalkKey(walk.Route);
+            }
+            else if (!PlanStandard(source, zone, dailyReturn, out landing, out there, out back, out wait)) return null;
+            int steps = there.Count + back.Count;
+            int fare = 1 + (steps + 7) / 8;
+            if (units <= 0 || units > Count(cargo)) units = Count(cargo);
+            // This price reads a standing shortage like any other, but the courier pays
+            // through its own deferred credit and never calls PlaceDemandPart.Credit -- it
+            // cannot, because the carrier may die on the road and the buyer is refunded. So
+            // a counter that books couriers must not also hold a *finite* need, or the
+            // premium would be paid daily against an allowance nothing spends. Pinned by
+            // ACounterNeverBothBooksACourierAndCarriesAFiniteNeed.
+            int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer, units);
+            // A kitchen with nothing left to cook pays over its counter rate for one delivery,
+            // down to the ordinary price when the fare has eaten its purse.
+            price = MerchantKitchenPart.ShortageOffer(Buyer, cargo, price, TradeSystem.GetDrams(Buyer) - fare, units);
+            if (price <= 0 || (long)price + fare > TradeSystem.GetDrams(Buyer) || (long)Payout + price > int.MaxValue) return null;
+            var (x, y) = zone.GetEntityPosition(source);
+            return new Quote {
+                Cargo = cargo, Units = units, Price = price, Fare = fare, Landing = landing, Walk = walk, WalkKey = walkKey, Steps = steps, ReturnSteps = back.Count,
+                Command = $"{(source == LoadingPost ? Handoff : Book)}{Buyer.ID}|{actor.ID}|{Revision}|{source.ID}|{cargo.ID}|{units}|{price}|{fare}|{steps}|{x}|{y}|{landing.X}|{landing.Y}|{Count(cargo)}" + (walkKey == null ? "" : "|" + walkKey)
+            };
+        }
+
+        private bool PlanStandard(Entity source, Zone zone, bool dailyReturn, out Cell landing, out List<Cell> there,
+            out List<Cell> back, out string wait)
+        {
+            wait = null;
+            landing = null;
+            back = null;
+            there = LocalPorterPart.Route(Worker, source, zone);
             if (there == null)
             {
                 wait = "The porter needs a clear walk to the box.";
-                return null;
+                return false;
             }
-            var landing = there.LastOrDefault() ?? zone.GetEntityCell(Worker);
-            var back = ReturnRoute(zone, landing, dailyReturn);
+            landing = there.LastOrDefault() ?? zone.GetEntityCell(Worker);
+            back = ReturnRoute(zone, landing, dailyReturn);
             if (back == null && source != LoadingPost)
             {
                 // The nearest side of a box may leave no legal loaded walk.
@@ -357,35 +406,44 @@ namespace CavesOfOoo.Core
                 wait = dailyReturn
                     ? $"The porter needs a clear walk of up to {DailyReturnSteps} steps from the box to the buyer."
                     : "The porter needs a clear walk from your box to the buyer.";
-                return null;
+                return false;
             }
-            int steps = there.Count + back.Count;
-            int fare = 1 + (steps + 7) / 8;
-            if (units <= 0 || units > Count(cargo)) units = Count(cargo);
-            // This price reads a standing shortage like any other, but the courier pays
-            // through its own deferred credit and never calls PlaceDemandPart.Credit -- it
-            // cannot, because the carrier may die on the road and the buyer is refunded. So
-            // a counter that books couriers must not also hold a *finite* need, or the
-            // premium would be paid daily against an allowance nothing spends. Pinned by
-            // ACounterNeverBothBooksACourierAndCarriesAFiniteNeed.
-            int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer, units);
-            // A kitchen with nothing left to cook pays over its counter rate for one delivery,
-            // down to the ordinary price when the fare has eaten its purse.
-            price = MerchantKitchenPart.ShortageOffer(Buyer, cargo, price, TradeSystem.GetDrams(Buyer) - fare, units);
-            if (price <= 0 || (long)price + fare > TradeSystem.GetDrams(Buyer) || (long)Payout + price > int.MaxValue) return null;
-            var (x, y) = zone.GetEntityPosition(source);
-            return new Quote {
-                Cargo = cargo, Units = units, Price = price, Fare = fare, Landing = landing, Steps = steps, ReturnSteps = back.Count,
-                Command = $"{(source == LoadingPost ? Handoff : Book)}{Buyer.ID}|{actor.ID}|{Revision}|{source.ID}|{cargo.ID}|{units}|{price}|{fare}|{steps}|{x}|{y}|{landing.X}|{landing.Y}|{Count(cargo)}"
-            };
+            return true;
+        }
+
+        private static IEnumerable<RecordedRoute> SavedWalks(Entity seller) =>
+            RouteRecording.Get(seller)?.Saved?.Take(RouteRecording.MaxRoutes)
+                .Where(route => !string.IsNullOrWhiteSpace(route?.Name) && route.Name.Length <= RouteRecording.MaxNameLength)
+                ?? Enumerable.Empty<RecordedRoute>();
+
+        private static string LoadedWalkKey(RecordedRoute route) => Uri.EscapeDataString(route.Name) + ":"
+            + string.Join(",", route.Points.Select(point => $"{point.X}/{point.Y}/{point.Required}"));
+
+        private BookedFreightWalk PlanLoadedWalk(RecordedRoute route, Entity source, Zone zone, out Cell landing,
+            out List<Cell> approach, out List<Cell> loaded)
+        {
+            landing = null;
+            approach = loaded = null;
+            if (route?.Points is not { Count: >= 2 and <= LocalPorterPart.MaximumSteps + 1 } points
+                || points[0] is not { } first || first.ZoneId != zone.ZoneID || zone.GetEntityCell(source) is not { } boxCell
+                || Math.Max(Math.Abs((long)first.X - boxCell.X), Math.Abs((long)first.Y - boxCell.Y)) != 1) return null;
+            landing = zone.GetCell(first.X, first.Y);
+            if (landing == null) return null;
+            approach = LocalPorterPart.RouteToExactCell(Worker, landing, zone, LocalPorterPart.MaximumSteps);
+            return approach == null ? null : BookedFreightWalk.FromLocal(route, Worker, Buyer, zone, out loaded, landing);
         }
 
         private bool TryBook(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
             if (command?.StartsWith(Book, StringComparison.Ordinal) != true) return false;
             foreach (var (box, material) in BoxMaterials(zone))
+            {
                 if (TryQuote(actor, zone, box, material, out var quote, out _) && quote.Command == command)
                     return Reserve(actor, box, quote, zone, tx);
+                foreach (var route in SavedWalks(actor))
+                    if (TryQuote(actor, zone, box, material, out var guided, out _, recorded: route) && guided.Command == command)
+                        return Reserve(actor, box, guided, zone, tx);
+            }
             return false;
         }
 
@@ -394,6 +452,8 @@ namespace CavesOfOoo.Core
             var cargo = quote.Cargo;
             bool campBox = box != LoadingPost;
             if (!Claim(tx, actor, cargo) || !tx.TryClaim(box, actor, Name)) return false;
+            var previousWalk = LoadedWalk;
+            tx.Do(() => LoadedWalk = quote.Walk, () => LoadedWalk = previousWalk);
             int previousSize = ReservedStackSize;
             tx.Do(() => ReservedStackSize = campBox && Count(cargo) > quote.Units ? Count(cargo) : 0,
                 () => ReservedStackSize = previousSize);
@@ -421,9 +481,12 @@ namespace CavesOfOoo.Core
                 && (box == LoadingPost ? HandoffReady(actor, zone, reserved: true)
                     : AcceptsCampBox(box, zone) && CarrierAvailableForBooking(zone) && (scheduled ? ScheduleMatches(actor, box, zone)
                         : WorldResourceActions.Nearby(actor, Buyer, zone)))
-                && (!campBox || HomeRoute(zone, quote.Landing)?.Count == quote.ReturnSteps
+                && (quote.Walk == null ? !campBox || HomeRoute(zone, quote.Landing)?.Count == quote.ReturnSteps
                     && LocalPorterPart.RouteToExactCell(Worker, quote.Landing, zone, LocalPorterPart.MaximumSteps)?.Count
-                        == quote.Steps - quote.ReturnSteps)
+                        == quote.Steps - quote.ReturnSteps : SavedWalks(actor).Any(route =>
+                            PlanLoadedWalk(route, box, zone, out var stop, out var outward, out var loaded) is { } checkedWalk
+                            && stop == quote.Landing && outward.Count + loaded.Count == quote.Steps
+                            && loaded.Count == quote.ReturnSteps && LoadedWalkKey(checkedWalk.Route) == quote.WalkKey))
                 && !FactionManager.IsHostile(Buyer, actor)
                 && !TradeSystem.TraderUnableToTrade(Buyer, out _));
             tx.AfterCommit(() => {
@@ -450,7 +513,7 @@ namespace CavesOfOoo.Core
             {
                 var landing = zone.GetCell(LandingX, LandingY);
                 bool advanced = here == landing
-                    ? CanLiftBookedLot() && HomeRoute(zone) != null && Execute(tx => PickUp(zone, tx))
+                    ? CanLiftBookedLot() && CanLeaveLoadingPoint(zone) && Execute(tx => PickUp(zone, tx))
                     : Walk(zone, here, LocalPorterPart.RouteToExactCell(Worker, landing, zone, LocalPorterPart.MaximumSteps),
                         () => Pending(zone));
                 Note = advanced ? null : "The porter needs a clear loading spot and a walk back.";
@@ -459,6 +522,15 @@ namespace CavesOfOoo.Core
             if (!Fits(Cargo, alreadyCarried: true))
             {
                 Note = "The porter is over capacity.";
+                return true;
+            }
+            if (LoadedWalk is { } walk)
+            {
+                var result = walk.Advance(Worker, zone, next => Step(zone, here, next,
+                    () => LoadedWalk == walk && Loaded() && Fits(Cargo, alreadyCarried: true)));
+                if (result == FreightWalkResult.LegComplete)
+                    Note = Execute(tx => Receive(zone, tx)) ? null : $"Waiting for {PickupBuyerName} at the end of {walk.Route.Name}.";
+                else Note = result == FreightWalkResult.Stepped ? null : $"Waiting for a safe step on {walk.Route.Name}.";
                 return true;
             }
             var home = HomeRoute(zone);
@@ -470,6 +542,8 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        private bool CanLeaveLoadingPoint(Zone zone) => LoadedWalk is { } walk ? walk.CanStart(Worker, zone) : HomeRoute(zone) != null;
+
         private List<Cell> HomeRoute(Zone zone, Cell start = null) =>
             ReturnRoute(zone, start, DailyReturn && !UsesPublicHandoff);
 
@@ -478,9 +552,10 @@ namespace CavesOfOoo.Core
                 maximumSteps: daily ? DailyReturnSteps : LocalPorterPart.MaximumSteps);
 
         private bool Walk(Zone zone, Cell here, List<Cell> route, Func<bool> stillCurrent)
+            => route is { Count: > 0 } && Step(zone, here, route[0], stillCurrent);
+
+        private bool Step(Zone zone, Cell here, Cell next, Func<bool> stillCurrent)
         {
-            if (route is not { Count: > 0 }) return false;
-            var next = route[0];
             return MovementSystem.TryMoveChecked(Worker, zone, next.X - here.X, next.Y - here.Y,
                 () => CurrentZone(zone) && BuyerCurrent(zone) && CarrierCurrent(zone) && zone.GetEntityCell(Worker) == here
                     && stillCurrent() && LocalPorterPart.CanDoLocalWork(Worker, zone) && LocalPorterPart.ClearStep(Worker, zone, next));
@@ -522,7 +597,7 @@ namespace CavesOfOoo.Core
                 && CarrierCurrent(zone) && StandingSource(box, zone)
                 && (publicPack == null ? box.GetPart<ContainerPart>() == store && !store.Contents.Contains(cargo)
                     : box.GetPart<InventoryPart>() == publicPack && !publicPack.Objects.Contains(cargo))
-                && !LocalPorterReservationPart.Blocks(box) && HomeRoute(zone) != null);
+                && !LocalPorterReservationPart.Blocks(box) && CanLeaveLoadingPoint(zone));
             tx.AfterCommit(() => {
                 if (here.IsVisible) MessageLog.Add(box == LoadingPost
                     ? $"{Worker.GetDisplayName()} collects the {CargoName()} from the loading point."

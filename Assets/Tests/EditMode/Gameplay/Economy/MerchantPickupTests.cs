@@ -574,6 +574,75 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(LocalPorterReservationPart.Blocks(moss));
         }
 
+        private RecordedRoute SurveyNorthYard()
+        {
+            var route = new RecordedRoute { Name = "North yard" };
+            var positions = new[] { (16, 9), (16, 8), (16, 7), (16, 6), (15, 6), (14, 6), (13, 6), (12, 6), (11, 6), (10, 7), (10, 8), (10, 9) };
+            foreach (var (x, y) in positions)
+                route.Points.Add(new RecordedRoutePoint { ZoneId = zone.ZoneID, X = x, Y = y,
+                    Kind = route.Points.Count == 0 ? RouteFootfallKind.Start : RouteFootfallKind.Walk, Required = x == 16 && y == 6 });
+            if (!seller.HasPart<RecordedRoutesPart>()) seller.AddPart(new RecordedRoutesPart());
+            seller.GetPart<RecordedRoutesPart>().Saved.Add(route);
+            return route;
+        }
+
+        [Test]
+        public void ShopPorterFollowsTheAgreedLoadedWalkAndPaysTheQuotedFare()
+        {
+            var route = SurveyNorthYard();
+            var ordinary = Rows(buyer, Book).Single(a => !a.Display.Contains(route.Name));
+            var chosen = Rows(buyer, Book).Single(a => a.Display.Contains(route.Name));
+            Assert.That(ordinary.Hint, Does.Contain("5 loaded"));
+            // The porter takes two cardinal steps along the traveler’s diagonal.
+            Assert.That(chosen.Hint, Does.Contain("12 loaded").And.Contain("4-dram fare"));
+            Assert.True(Act(buyer, chosen.Command));
+            int agreedFare = order.Fare;
+            seller.GetPart<RecordedRoutesPart>().Saved.Clear();
+            WalkUntil(MerchantPickupPhase.Carrying);
+            bool passedYard = false;
+            for (int i = 0; i < 24 && order.Phase == MerchantPickupPhase.Carrying; i++)
+            {
+                AIBoredEvent.Check(worker);
+                if (zone.GetEntityPosition(worker) == (16, 6)) passedYard = true;
+            }
+            Assert.True(passedYard);
+            Assert.AreEqual(MerchantPickupPhase.Delivered, order.Phase);
+            Assert.AreSame(buyer, moss.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(agreedFare, TradeSystem.GetDrams(worker));
+            Assert.True(Act(buyer, Row(buyer, Pay).Command));
+            Assert.That(Rows(buyer, Pay), Is.Empty);
+        }
+
+        [Test]
+        public void ShopPorterWaitsForTheRequiredStopAndKeepsTheGoods()
+        {
+            var route = SurveyNorthYard();
+            Assert.True(Act(buyer, Rows(buyer, Book).Single(a => a.Display.Contains(route.Name)).Command));
+            WalkUntil(MerchantPickupPhase.Carrying);
+            var wall = CinderholdCompositionTests.Factory().CreateEntity("SandstoneWall");
+            Assert.True(zone.AddEntity(wall, 16, 6));
+            for (int i = 0; i < 24; i++) AIBoredEvent.Check(worker);
+            Assert.That(order.Phase, Is.EqualTo(MerchantPickupPhase.Carrying));
+            Assert.That(moss.GetPart<PhysicsPart>().InInventory, Is.SameAs(worker));
+            Assert.That(order.Note, Does.Contain(route.Name));
+            Assert.That(order.Payout, Is.Zero);
+            Assert.True(zone.RemoveEntity(wall));
+            WalkUntil(MerchantPickupPhase.Delivered);
+        }
+
+        [Test]
+        public void EditingARecordedShopWalkInvalidatesItsQuoteButLeavesOrdinaryPickup()
+        {
+            var route = SurveyNorthYard();
+            var old = Rows(buyer, Book).Single(a => a.Display.Contains(route.Name));
+            route.Points[3].Required = false;
+            Assert.False(Act(buyer, old.Command));
+            Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(25));
+            route.Points[0].X = 5;
+            Assert.That(Rows(buyer, Book).Any(a => a.Display.Contains(route.Name)), Is.False);
+            Assert.True(Act(buyer, Row(buyer, Book).Command));
+        }
+
         private InventoryAction[] Rows(Entity target, string prefix) =>
             WorldInteractionSystem.GatherCellActions(target, zone.GetEntityCell(target), seller)
                 .Where(row => row.Command?.StartsWith(prefix, StringComparison.Ordinal) == true).ToArray();
