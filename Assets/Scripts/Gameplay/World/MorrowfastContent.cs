@@ -129,6 +129,12 @@ namespace CavesOfOoo.Core
                     Ingredient = FishTrapPart.FishBlueprint, Product = "RoastedLakePerch",
                     IngredientName = "lake perch", ProductName = "roasted lake perch"
                 });
+            var kitchen = cook.GetPart<MerchantKitchenPart>();
+            if (kitchen.Ingredient == FishSpecies.Ordinary && kitchen.Product == "RoastedLakePerch" && kitchen.OtherRecipes == null)
+            {
+                kitchen.OtherRecipes = new[] { new MerchantKitchenPart.Recipe { Ingredient = FishSpecies.Cutlass, Product = "RoastedCutlassPerch" } };
+                kitchen.MenuIngredients = PerchNames;
+            }
             EnsureSecondBowlPatrons(zone, cook);
         }
 
@@ -157,6 +163,8 @@ namespace CavesOfOoo.Core
             }
         }
 
+        private const string PerchNames = "lake perch or cutlass perch";
+        private const string LoadingInstructions = "Leave up to three lake perch or cutlass perch here for Mira Reed to take to the Second Bowl. Sella pays after delivery.";
         private const string SecondBowlResident = "southern-food-vendor";
         private const string SecondBowlPost = "morrowfast-west-bridge-loading-point";
         private const int BridgePostX = 26, BridgePostY = 15, BoxVergeY = BridgePostY + 2;
@@ -218,6 +226,14 @@ namespace CavesOfOoo.Core
             const int x = BridgePostX, y = BridgePostY;
             var cook = MorrowfastSceneRuntime.FindOwner(zone, SecondBowlResident);
             var courier = WestBankProduceOrderPart.AtCounter(zone)?.Courier;
+            if (cook?.GetPart<MerchantPickupPart>() is { } saved && saved.MaterialBlueprint == FishSpecies.Ordinary
+                && saved.Worker == courier && saved.LoadingPost?.ID == id && saved.LoadingPost.SpatialZone == zone
+                && saved.LoadingPost.GetPart<MerchantPickupHandoffPart>()?.Buyer == cook && string.IsNullOrEmpty(saved.MaterialBlueprintsRaw))
+            {
+                saved.MaterialBlueprintsRaw = FishSpecies.Ordinary + "," + FishSpecies.Cutlass;
+                saved.MaterialName = PerchNames;
+                if (saved.LoadingPost.GetPart<ExaminablePart>() is { } sign) sign.Text = LoadingInstructions;
+            }
             if (cook?.HasPart<MerchantKitchenPart>() != true || cook.HasPart<MerchantPickupPart>()
                 || courier?.GetPart<WestBankProduceCourierPart>() is not { Field: false }
                 || courier.HasPart<MerchantPickupCarrierPart>() || !LocalGatheringClaims.Alive(courier)
@@ -242,13 +258,14 @@ namespace CavesOfOoo.Core
             physics.Solid = false;
             render.DisplayName = "west bridge loading point";
             render.RenderLayer = 7;
-            examine.Text = "Leave up to three lake perch here for Mira Reed to take to the Second Bowl. Sella pays after delivery.";
+            examine.Text = LoadingInstructions;
             post.AddPart(new InventoryPart());
             post.AddPart(new MerchantPickupHandoffPart { Buyer = cook });
             if (!zone.AddEntity(post, x, y)) return;
             cook.AddPart(new MerchantPickupPart {
                 Worker = courier, LoadingPost = post, LoadingX = x, LoadingY = y,
-                MaterialBlueprint = FishTrapPart.FishBlueprint, MaterialName = "lake perch", MaxUnits = 3
+                MaterialBlueprint = FishSpecies.Ordinary, MaterialBlueprintsRaw = FishSpecies.Ordinary + "," + FishSpecies.Cutlass,
+                MaterialName = PerchNames, MaxUnits = 3
             });
             courier.AddPart(new MerchantPickupCarrierPart { Buyer = cook });
             ZoneRenderHooks.MarkCellDirty(cell, "WestBridgeLoadingPointPlaced");

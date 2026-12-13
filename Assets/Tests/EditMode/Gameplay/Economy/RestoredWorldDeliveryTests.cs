@@ -154,6 +154,31 @@ namespace CavesOfOoo.Tests
         /// purse and shelf, the kitchen, the loading point, the porter and the order.
         /// </summary>
         [Test]
+        public void ExistingBridgeBookingsKeepTheirGoodsAndPriceWhenTheMenuExpands()
+        {
+            var before = Open();
+            Catch(before, 2);
+            Assert.IsTrue(before.Zone.MoveEntity(before.Player, PostX, PostY + 1));
+            var booking = Rows(before, before.Post, "MerchantHandoff|").Single();
+            Assert.IsTrue(Act(before, before.Post, booking.Command));
+            int quoted = before.Order.Price, revision = before.Order.Revision;
+            string cargoId = before.Order.Cargo.ID;
+            before.Kitchen.OtherRecipes = null;
+            before.Kitchen.MenuIngredients = null;
+            before.Order.MaterialBlueprintsRaw = null;
+            before.Order.MaterialName = "lake perch";
+
+            var after = RoundTrip(before);
+            Assert.AreEqual(quoted, after.Order.Price);
+            Assert.AreEqual(cargoId, after.Order.Cargo.ID);
+            Assert.AreEqual(revision, after.Order.Revision);
+            Assert.That(after.Order.MaterialBlueprintsRaw, Does.Contain("CutlassPerch"));
+            Assert.That(after.Kitchen.OtherRecipes.Single().Product, Is.EqualTo("RoastedCutlassPerch"));
+            Assert.AreSame(after.Post, after.Order.LoadingPost);
+            Assert.AreSame(after.Courier, after.Order.Worker);
+        }
+
+        [Test]
         public void Receipts_TheRestoredWorldStillHasEveryPartOfTheTrade()
         {
             var before = Open();

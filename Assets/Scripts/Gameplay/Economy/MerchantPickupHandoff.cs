@@ -61,7 +61,7 @@ namespace CavesOfOoo.Core
                 // A stack larger than one handoff is not refused: the courier takes the
                 // eligible part and the rest stays in the seller's pack.
                 int units = CarryableUnits(cargo, WorkshopQuenchStock.IntakeRoom(this));
-                if (!Accepts(cargo?.BlueprintName) || units < 1
+                if (!Accepts(cargo?.BlueprintName) || !UsableForBuyer(cargo) || units < 1
                     || !WorldResourceActions.Carried(actor, cargo, single: false) || LocalPorterReservationPart.Blocks(cargo)
                     || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell")) continue;
                 if (QuoteFor(actor, zone, LoadingPost, cargo, out _, units: units) is { } offer) yield return offer;
@@ -140,13 +140,15 @@ namespace CavesOfOoo.Core
         internal Cell BoxVerge(Zone zone, bool westBank = false) => MorrowfastContent.SecondBowlBoxVerge(zone, ParentEntity, westBank);
         public string DescribeState(DescribeContext context)
         {
-            string order = OrderPart?.DescribeState(context);
+            var pickup = OrderPart;
+            if (pickup == null) return null;
+            string order = pickup.DescribeState(context);
             var zone = context.Zone ?? ParentEntity?.SpatialZone;
             bool east = BoxVerge(zone) != null, west = BoxVerge(zone, westBank: true) != null;
             if (!east && !west) return order;
             string place = east && west ? "two steps south of this sign or on the mark southwest of Pell’s counter"
                 : east ? "two steps south of this sign" : "on the mark southwest of Pell’s counter";
-            string instruction = $"Set a camp box {place}. Put lake perch inside and book with Sella.";
+            string instruction = $"Set a camp box {place}. Put {pickup.MaterialName} inside and book with Sella.";
             return order == null ? instruction : order + "\n" + instruction;
         }
         public override bool HandleEvent(GameEvent e) => OrderPart?.HandleCounter(ParentEntity, e) ?? true;

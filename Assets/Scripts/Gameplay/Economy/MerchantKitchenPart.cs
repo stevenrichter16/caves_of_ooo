@@ -14,6 +14,12 @@ namespace CavesOfOoo.Core
         public Entity Stove;
         public int WorkX, WorkY;
         public string Ingredient, Product, IngredientName, ProductName;
+        public sealed class Recipe
+        {
+            public string Ingredient, Product;
+        }
+        public Recipe[] OtherRecipes;
+        public string MenuIngredients;
         /// <summary>Meals this counter has served its own settlement, the visible downstream
         /// end of a supply trade (<see cref="SettlementMealPatronPart"/>). Never reset: it is
         /// what the player's deliveries have actually fed.</summary>
@@ -25,13 +31,13 @@ namespace CavesOfOoo.Core
             var merchant = ParentEntity;
             var stock = merchant?.GetPart<InventoryPart>();
             if (stock == null || context.Zone != merchant.SpatialZone) return null;
-            if (HasServing(stock)) return $"Has {ProductName} for sale." + Eaten();
-            if (FindIngredient(stock) != null) return $"Has {IngredientName} to cook at the stove." + Eaten();
+            if (Serving(stock) is { } serving) return $"Has {InventoryPart.GetUnitDisplayName(serving)} for sale." + Eaten();
+            if (FindIngredient(stock) is { } raw) return $"Has {InventoryPart.GetUnitDisplayName(raw)} to cook at the stove." + Eaten();
             // Deliberately vague about the amount. What the kitchen can actually pay depends
             // on its purse after the porter's fare, so only the booking row can name a figure
             // the kitchen will honour; promising the lot's full worth here was a quote the
             // shortage offer does not always keep.
-            return $"Buys {IngredientName} to cook at the stove. The kitchen has none, so a delivery"
+            return $"Buys {MenuIngredients ?? IngredientName} to cook at the stove. The kitchen has none, so a delivery"
                 + " may pay more than the counter rate. Booking one names the exact amount."
                 + Carrying(context) + Eaten();
         }
@@ -49,7 +55,7 @@ namespace CavesOfOoo.Core
             var viewer = context.Viewer;
             if (viewer == null || viewer == merchant || viewer.GetPart<InventoryPart>() is not { } pack
                 || TradeSystem.TraderUnableToTrade(merchant, out _)) return "";
-            var lot = pack.Objects.FirstOrDefault(item => item?.BlueprintName == Ingredient
+            var lot = pack.Objects.FirstOrDefault(item => UsableRecipe(item)
                 && WorldResourceActions.Carried(viewer, item, single: false)
                 && TradeSystem.CanBeTraded(item, viewer, merchant, "Sell"));
             if (lot == null) return "";
@@ -88,7 +94,7 @@ namespace CavesOfOoo.Core
         public bool IsOutOfStock()
         {
             var stock = ParentEntity?.GetPart<InventoryPart>();
-            return stock != null && !HasServing(stock) && FindIngredient(stock) == null;
+            return stock != null && Serving(stock) == null && FindIngredient(stock) == null;
         }
 
         /// <summary>
@@ -102,7 +108,7 @@ namespace CavesOfOoo.Core
         {
             var kitchen = buyer?.GetPart<MerchantKitchenPart>();
             if (kitchen == null || kitchen.ParentEntity != buyer || cargo == null
-                || cargo.BlueprintName != kitchen.Ingredient || !kitchen.IsOutOfStock()) return ordinary;
+                || !kitchen.UsableRecipe(cargo) || !kitchen.IsOutOfStock()) return ordinary;
             int value = units > 0 ? TradeSystem.GetItemValue(cargo, units) : TradeSystem.GetItemValue(cargo);
             int worth = (int)(value * RegionalValue.Modifier(cargo, buyer));
             return Math.Max(ordinary, Math.Min(worth, budget));
@@ -115,14 +121,32 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        private bool HasServing(InventoryPart stock)
-            => stock.Objects.Any(item => item?.BlueprintName == Product
-                && WorldResourceActions.Carried(stock.ParentEntity, item, single: false));
+        private string ProductOf(string ingredient)
+        {
+            if (string.IsNullOrEmpty(ingredient)) return null;
+            if (ingredient == Ingredient) return Product;
+            return OtherRecipes?.FirstOrDefault(recipe => recipe?.Ingredient == ingredient)?.Product;
+        }
+
+        internal bool HasRecipeFor(string ingredient) => !string.IsNullOrEmpty(ProductOf(ingredient));
+
+        internal bool UsableRecipe(Entity item) => item?.GetPart<CookablePart>() is { } cook
+            && cook.ParentEntity == item && !string.IsNullOrEmpty(cook.Into) && cook.Into == ProductOf(item.BlueprintName);
+
+        internal bool Serves(string blueprint) => !string.IsNullOrEmpty(blueprint)
+            && (blueprint == Product || OtherRecipes?.Any(recipe => recipe?.Product == blueprint) == true);
+
+        internal static bool CanServe(InventoryPart stock, Entity item) => item?.GetPart<FoodPart>() is { } food
+            && food.ParentEntity == item && !item.HasTag("NoTrade") && stock.CanConsumeOne(item)
+            && WorldResourceActions.Carried(stock.ParentEntity, item, single: false)
+            && !LocalPorterReservationPart.Blocks(item) && !MaterialProcessService.IsProtected(item);
+
+        internal Entity Serving(InventoryPart stock) => stock?.Objects.FirstOrDefault(item =>
+            Serves(item?.BlueprintName) && CanServe(stock, item));
 
         private Entity FindIngredient(InventoryPart stock)
-            => stock.Objects.FirstOrDefault(item => item?.BlueprintName == Ingredient && !item.HasTag("NoTrade")
-                && item.GetPart<CookablePart>() is { } recipe && recipe.ParentEntity == item && recipe.Into == Product
-                && WorldResourceActions.Carried(stock.ParentEntity, item, single: false)
+            => stock.Objects.FirstOrDefault(item => UsableRecipe(item) && !item.HasTag("NoTrade")
+                && stock.CanConsumeOne(item) && WorldResourceActions.Carried(stock.ParentEntity, item, single: false)
                 && !LocalPorterReservationPart.Blocks(item) && !MaterialProcessService.IsProtected(item));
 
         private bool TryWork(Zone zone)
@@ -130,7 +154,7 @@ namespace CavesOfOoo.Core
             var merchant = ParentEntity;
             var stove = Stove;
             var stock = merchant.GetPart<InventoryPart>();
-            if (zone == null || stove == null || stock == null || HasServing(stock) || FindIngredient(stock) is not { } raw
+            if (zone == null || stove == null || stock == null || Serving(stock) != null || FindIngredient(stock) is not { } raw
                 || !LocalPorterPart.CanDoLocalWork(merchant, zone)) return false;
 
             var fireCell = zone.GetEntityCell(stove);
@@ -141,7 +165,7 @@ namespace CavesOfOoo.Core
                 && stance != null && stance == zone.GetCell(WorkX, WorkY)
                 && Math.Max(Math.Abs(stance.X - fireCell.X), Math.Abs(stance.Y - fireCell.Y)) <= 1
                 && LocalPorterPart.CanDoLocalWork(merchant, zone);
-            bool Ready() => Current() && !HasServing(stock) && FindIngredient(stock) == raw;
+            bool Ready() => Current() && Serving(stock) == null && FindIngredient(stock) == raw;
             if (!Ready() || !LocalPorterPart.ClearStep(merchant, zone, stance)) return false;
 
             var here = zone.GetEntityCell(merchant);
@@ -165,9 +189,9 @@ namespace CavesOfOoo.Core
             {
                 if (!CookingService.TryCookOneAt(merchant, raw, zone, stove, MaterialReactionResolver.Factory, tx, out var serving))
                     return false;
-                tx.BeforeCommit(() => current() && serving.BlueprintName == Product
+                tx.BeforeCommit(() => current() && serving.BlueprintName == ProductOf(raw.BlueprintName)
                     && WorldResourceActions.Carried(merchant, serving)
-                    && stock.Objects.Count(item => item?.BlueprintName == Product) == 1);
+                    && Serving(stock) == serving);
                 tx.Commit();
                 return true;
             }

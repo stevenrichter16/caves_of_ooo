@@ -66,9 +66,10 @@ namespace CavesOfOoo.Core
             string counter = Counter.GetDisplayName();
             if (!Hungry(WorldClock.CurrentTick)) return $"Has eaten at {counter}'s counter today.";
             if (Resting(WorldClock.CurrentTick)) return $"Gave up waiting at {counter}'s counter, and will try again later.";
+            if (Dish() is { } dish) return $"On the way to {counter}'s counter for {InventoryPart.GetUnitDisplayName(dish)}.";
             return Coming()
-                ? $"On the way to {counter}'s counter for {MealName}."
-                : $"Eats at {counter}'s counter whenever there is {MealName}.";
+                ? $"On the way to {counter}'s counter for a meal."
+                : $"Eats at {counter}'s counter when a meal is ready.";
         }
 
         private bool Hungry(int now) => NextMealTick < 0 || now >= NextMealTick;
@@ -93,11 +94,9 @@ namespace CavesOfOoo.Core
         {
             var stock = Counter?.GetPart<InventoryPart>();
             if (stock == null || stock.ParentEntity != Counter) return null;
-            return stock.Objects.FirstOrDefault(item => item?.BlueprintName == Meal
-                && item.GetPart<FoodPart>() is { } food && food.ParentEntity == item
-                && !item.HasTag("NoTrade") && stock.CanConsumeOne(item)
-                && WorldResourceActions.Carried(Counter, item, single: false)
-                && !LocalPorterReservationPart.Blocks(item) && !MaterialProcessService.IsProtected(item));
+            var kitchen = Counter.GetPart<MerchantKitchenPart>();
+            if (kitchen != null && Meal == kitchen.Product) return kitchen.Serving(stock);
+            return stock.Objects.FirstOrDefault(item => item?.BlueprintName == Meal && MerchantKitchenPart.CanServe(stock, item));
         }
 
         public override bool HandleEvent(GameEvent e)
@@ -209,6 +208,7 @@ namespace CavesOfOoo.Core
             int priorMeals = Meals, priorNext = NextMealTick, priorWaited = Waited, priorWalked = Walked, priorRetry = RetryTick;
             var kitchen = counter.GetPart<MerchantKitchenPart>();
             int priorServed = kitchen?.Served ?? 0;
+            string mealName = InventoryPart.GetUnitDisplayName(dish);
 
             var tx = new InventoryTransaction();
             try
@@ -253,10 +253,10 @@ namespace CavesOfOoo.Core
                 tx.AfterCommit(() =>
                 {
                     MessageLog.Add(price > 0
-                        ? $"{guest.GetDisplayName()} pays {counter.GetDisplayName()} {price} drams for {MealName}."
-                        : $"{guest.GetDisplayName()} takes {MealName} from {counter.GetDisplayName()}'s counter.");
+                        ? $"{guest.GetDisplayName()} pays {counter.GetDisplayName()} {price} drams for {mealName}."
+                        : $"{guest.GetDisplayName()} takes {mealName} from {counter.GetDisplayName()}'s counter.");
                     Diag.Record("trade", "SettlementMealTaken", guest, counter,
-                        new { meal = Meal, price, healed, served = kitchen?.Served ?? 0, meals = Meals });
+                        new { meal = dish.BlueprintName, price, healed, served = kitchen?.Served ?? 0, meals = Meals });
                 });
                 tx.Commit();
                 return true;

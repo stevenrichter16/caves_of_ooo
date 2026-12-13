@@ -281,7 +281,7 @@ namespace CavesOfOoo.Core
             bool workshop = WorkshopQuenchStock.IsCommission(this);
             var matches = store.Contents.Where(item => Accepts(item?.BlueprintName)
                 && (material == null || item.BlueprintName == material)
-                && (!workshop || WorkshopLot(item))).Take(2).ToArray();
+                && UsableForBuyer(item)).Take(2).ToArray();
             if (matches.Length != 1)
             {
                 if (matches.Length == 0 && workshop && material != null && store.Contents.Any(item => item?.BlueprintName == material))
@@ -316,6 +316,13 @@ namespace CavesOfOoo.Core
                 || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell")) return false;
             quote = QuoteFor(actor, zone, box, cargo, out wait, dailyReturn, units);
             return quote != null;
+        }
+
+        private bool UsableForBuyer(Entity item)
+        {
+            if (WorkshopQuenchStock.IsCommission(this)) return WorkshopLot(item);
+            var kitchen = Buyer?.GetPart<MerchantKitchenPart>();
+            return kitchen == null || !kitchen.HasRecipeFor(item?.BlueprintName) || kitchen.UsableRecipe(item);
         }
 
         private static bool WorkshopLot(Entity item) => item != null && !item.HasTag("NoTrade")

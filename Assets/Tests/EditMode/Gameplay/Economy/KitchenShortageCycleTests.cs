@@ -537,6 +537,50 @@ namespace CavesOfOoo.Tests
         // Downstream consumption: the settlement eats what the player delivers
         // ════════════════════════════════════════════════════════════════════
 
+        [Test]
+        public void CutlassCatchTravelsFromBridgeToStoveToANeighboursMeal()
+        {
+            var run = Arrive();
+            var cutlass = factory.CreateEntity("CutlassPerch");
+            Assert.IsTrue(run.Player.GetPart<InventoryPart>().AddObject(cutlass));
+            var reader = new DescribeContext { Viewer = run.Player, Zone = run.Zone, Cell = run.Zone.GetEntityCell(run.Sella) };
+            Assert.That(run.Kitchen.DescribeState(reader), Does.Contain("cutlass perch"));
+            var delivery = Deliver(run);
+            Assert.AreEqual(5, delivery.paid);
+            Assert.That(delivery.display, Does.Contain("cutlass perch"));
+            Assert.That(run.Shelf.Objects, Does.Contain(cutlass));
+            for (int turn = 0; turn < 80 && run.Shelf.Objects.Contains(cutlass); turn++)
+                AIBoredEvent.Check(run.Sella);
+            var dish = run.Shelf.Objects.Single(item => item.BlueprintName == "RoastedCutlassPerch");
+            Assert.That(run.Kitchen.DescribeState(reader), Does.Contain("roasted cutlass perch"));
+            Assert.That(run.Shelf.Objects.Any(item => item.BlueprintName == "RoastedLakePerch"), Is.False);
+            Assert.IsFalse(run.Kitchen.IsOutOfStock());
+            int previous = run.Kitchen.Served;
+            TownTurns(run, 400, untilEmpty: true);
+            Assert.AreEqual(previous + 1, run.Kitchen.Served);
+            Assert.IsFalse(run.Shelf.Objects.Contains(dish));
+            Assert.IsTrue(run.Kitchen.IsOutOfStock());
+        }
+
+        [Test]
+        public void AReservedRoastAndASpoiledCatchDoNotCloseTheKitchenShortage()
+        {
+            var run = Arrive();
+            var fish = factory.CreateEntity("CutlassPerch");
+            fish.GetPart<CookablePart>().Into = "RoastedLakePerch";
+            Assert.IsTrue(run.Player.GetPart<InventoryPart>().AddObject(fish));
+            Assert.AreEqual(2, MerchantKitchenPart.ShortageOffer(run.Sella, fish, 2, 1000));
+            Assert.IsTrue(run.Zone.MoveEntity(run.Player, PostX, PostY + 1));
+            Assert.IsEmpty(Rows(run, run.Post, "MerchantHandoff|"), "the kitchen cannot cook this catch as offered");
+            var reserved = factory.CreateEntity("RoastedLakePerch");
+            reserved.SetTag("NoTrade");
+            Assert.IsTrue(run.Shelf.AddObject(reserved));
+            Assert.IsTrue(run.Kitchen.IsOutOfStock());
+            TownTurns(run, 30);
+            Assert.AreEqual(0, run.Kitchen.Served);
+            Assert.That(run.Shelf.Objects, Does.Contain(reserved));
+        }
+
         private SettlementMealPatronPart[] Patrons(Run run) => MorrowfastContent.SecondBowlPatrons
             .Select(id => MorrowfastSceneRuntime.FindOwner(run.Zone, id)?.GetPart<SettlementMealPatronPart>())
             .Where(part => part != null).ToArray();
