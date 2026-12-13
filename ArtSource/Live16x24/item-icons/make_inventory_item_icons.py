@@ -80,6 +80,8 @@ STORAGE_FAMILIES = {
     "CurationMaintenanceRack": "shelf",
     "CurationRecoveryCabinet": "cabinet",
     "CurationToolCabinet": "cabinet",
+    "GleanersSaleBox": "well_box",
+    "PeatWorksStillCase": "cabinet",
     "GantryExchangeCounter": "bench",
     "Graveyard": "marker",
     "LiningClayReceivingShelf": "shelf",
@@ -110,6 +112,17 @@ ITEM_ART_OVERRIDES = {
     "Sporeblade": "sporeblade",
     "CurationInspectionKey": "inspection_key",
     "AbsentmintLeaf": "absentmint_leaf",
+    "KnotflaxCastNet": "cast_net", "WoodenHoe": "hoe", "CampGuard": "guard_frame",
+    "CampPumpIntake": "pump_brace", "GleanersSaleBox": "well_box", "GodRecipeBook": "recipe_book",
+    "ClayFlask": "clay_flask", "TonicFlask": "tonic_glass", "WritingInkVial": "ink_vial",
+}
+
+# These existing variants use precisely the same picture as their named source.
+SHARED_FRAMES = {
+    "BaseChest": "Chest", "PeatWorksStillCase": "CurationConservationCase",
+    "RainClaySpoil": "DryClaySpoil", "InkNote": "SealedLetter",
+    "IronWashings": "QuarrySweepings", "SillBankGravel": "QuarrySweepings",
+    "WovenFishTrap": "CampFishTrap",
 }
 
 
@@ -119,6 +132,30 @@ def pixels(*rows):
 
 
 TEMPLATES = {
+    "cast_net": pixels("...oo", "..o..o", "...ooT", ".....oTo", ".....THTo",
+                       "....To.otT", "...To.tT.oT", "..To.tT.tT.T", ".To.tT.tT.tTT",
+                       "oSTTTTTTTTTTSo", ".oSsSsoosSsSo", "..oo.....ooo"),
+    "hoe": pixels(".........ooooo", "........otTTTo", ".......otTtoTo", "......otTto.To",
+                  ".....otTto..To", "....otTto...o", "...otTto", "..otTto", ".otTto", ".oToo", "..oo"),
+    "guard_frame": pixels("..oo.......oo", "..oTo.....oTo", "..oTo.....oTo", ".ooToooooooToo",
+                          ".oTTttTttTtTTo", ".oTotttttttToo", "..oTo.....oTo", ".oTToo...ooTTo",
+                          ".ooooo...ooooo"),
+    "pump_brace": pixels("......oooo", ".....oSSssoo", "....oSso..oso", "...oSso...oso",
+                          "..oSTTToo..oo", ".oToStToTo", "oTooSSooTTo", ".ooossoo.oo",
+                          "...osSSso", "..osksksso", "..osssSSso", "...oooooo"),
+    "well_box": pixels("...oooooooooo", "..oTTTTTTTTTTo", ".oTtttoootttTo", "oTtttotTtotTTo",
+                        "oTttttoootTTTo", "oTTTTTTTTTTTTo", "otttttoSotttto", "oTTtttoootttTo",
+                        "otttttttttttto", ".oooooooooooo"),
+    "recipe_book": pixels("...ooooooooooo", "..otrTTTTTTTTo", "..otrTpppTTTTo", "..otrTpTTppTTo",
+                           "..otrTpppppTTo", "..otrTTTTTosso", "..otrTppTTosSo", "..otrTTTTToooo",
+                           "..otrrrrttttto", "..opPPPPPPPPPo", "...ooooooooooo"),
+    "clay_flask": pixels(".....oooo", ".....oTTo", ".....ottto", "....oAttAo", "...oHAAAAAo",
+                          "..oHAAAAAAao", "..oAAAAAAAao", "..oAAaAAAaao", "...oaaaaaao", "....oooooo"),
+    "tonic_glass": pixels(".....oooo", ".....oTTo", ".....oSSo", ".....oHqo", "....oHqAqo",
+                           "...oHqqAAqo", "..oHqAAAAAqo", ".oHqqAAAAAAqo", ".oqAAAAAAAaqo",
+                           "..osssssssso", "...oooooooo"),
+    "ink_vial": pixels("....oooooo", "....otTTto", ".....osso", "...ooHqqsoo", "..oHqqkkkkso",
+                        "..oqkkkkkkso", "..oqkpppkkso", "..oskpppkaso", "..oskkkkkaso", "...oooooooo"),
     # The same warm outline and materials as the existing item families.
     "box": pixels("...oooooooooo", "..oTTTTTTTToo", ".ooTtttTttooTo", ".oTTTTTTTToTto",
                   ".otttosottoTto", ".oTttosottoTto", ".otTttttttooTo", ".oTtttttTtooo",
@@ -232,6 +269,7 @@ FAMILIES = {
 }
 
 ACCENTS = {
+    "ClayFlask": "o", "TonicFlask": "C", "WritingInkVial": "b", "KnotflaxCastNet": "W",
     "CampAwning": "G", "CampFishTrap": "y", "CampStill": "c", "CampTrough": "C",
     "FieldSatchel": "g", "FieldMeal": "O", "PreparedLiningClay": "o", "CoarseGrit": "W",
     "KnotflaxSeedHeads": "G", "DetectiveNotebook": "w", "CrunchyLocket": "O",
@@ -267,8 +305,23 @@ def render():
         raise ValueError("Choose icon art for these storage owners: " + ", ".join(sorted(missing_storage)))
     existing = json.loads(Path(world.INDEX).read_text())
     world_frames = {row["Blueprint"]: row["Frame"] for row in existing["Icons"]}
-    named = sorted((item_names | storage_names) - RUNTIME_ITEM_FAMILIES.keys())
-    names = [UNKNOWN, *named, *RUNTIME_ITEM_FAMILIES]
+    required = item_names | storage_names | RUNTIME_ITEM_FAMILIES.keys() | {UNKNOWN}
+    # The index is the stable allocation table. New items append. A newly
+    # distinct silhouette receives its own slot even if it used to be shared.
+    old = {row["Blueprint"]: row["Frame"] for row in json.loads(INDEX.read_text())["Icons"]}
+    names = [name for name in old if name in required] + sorted(required - old.keys())
+    frames = {}
+    used = set()
+    next_slot = max(old.values(), default=-1) + 1
+    for name in names:
+        if name in SHARED_FRAMES:
+            continue
+        slot = old.get(name)
+        if slot is None or slot in used:
+            slot = next_slot
+            next_slot += 1
+        frames[name] = slot
+        used.add(slot)
     images = {}
 
     def asset(path):
@@ -304,17 +357,18 @@ def render():
         world.paint(frame, rows, world.palette_for(code), 0, 0, h=SIZE)
         return frame
 
-    rows = (len(names) + COLUMNS - 1) // COLUMNS
+    rows = max(used) // COLUMNS + 1
     atlas = Image.new("RGBA", (COLUMNS * SIZE, rows * SIZE))
     icons = []
-    for index, name in enumerate(names):
+    for name, index in frames.items():
         frame = centered(draw(name))
         atlas.paste(frame, (index % COLUMNS * SIZE, index // COLUMNS * SIZE))
-        icons.append({"Blueprint": name, "Frame": index})
+    for name in names:
+        icons.append({"Blueprint": name, "Frame": frames[SHARED_FRAMES.get(name, name)]})
     png = io.BytesIO()
     atlas.save(png, format="PNG")
     data = {"Columns": COLUMNS, "FrameHeight": SIZE, "Icons": icons}
-    return (png.getvalue(), (json.dumps(data, indent=1) + "\n").encode(),
+    return (png.getvalue(), (json.dumps(data, indent=2) + "\n").encode(),
             len(item_names | RUNTIME_ITEM_FAMILIES.keys()), len(icons))
 
 

@@ -56,6 +56,11 @@ namespace CavesOfOoo.Tests
         [TestCase("Sporeblade", "VenomGland", false)]
         [TestCase("CurationInspectionKey", "SealbarkSlat", false)]
         [TestCase("AbsentmintLeaf", "LiquidFlask", false)]
+        [TestCase("KnotflaxCastNet", "WovenFishTrap", false)]
+        [TestCase("ClayFlask", "TonicFlask", false)]
+        [TestCase("TonicFlask", "WritingInkVial", false)]
+        [TestCase("WoodenHoe", "Hatchet", false)]
+        [TestCase("CampGuard", "CampPumpIntake", false)]
         [TestCase("Chest", "LockedChest", true)]
         [TestCase("Chest", "MimicChest", true)]
         public void InventoryArtDistinguishesDifferentBodiesAndPreservesSharedVariants(

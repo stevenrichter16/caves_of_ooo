@@ -136,7 +136,7 @@
     },
     {
       "Blueprint": "KnotflaxCastNet",
-      "Frame": 32
+      "Frame": 399
     },
     {
       "Blueprint": "WovenFishTrap",
@@ -1625,6 +1625,38 @@
     {
       "Blueprint": "SeveredLimb",
       "Frame": 393
+    },
+    {
+      "Blueprint": "CampGuard",
+      "Frame": 400
+    },
+    {
+      "Blueprint": "CampPumpIntake",
+      "Frame": 401
+    },
+    {
+      "Blueprint": "ClayFlask",
+      "Frame": 402
+    },
+    {
+      "Blueprint": "GleanersSaleBox",
+      "Frame": 403
+    },
+    {
+      "Blueprint": "GodRecipeBook",
+      "Frame": 404
+    },
+    {
+      "Blueprint": "TonicFlask",
+      "Frame": 405
+    },
+    {
+      "Blueprint": "WoodenHoe",
+      "Frame": 406
+    },
+    {
+      "Blueprint": "WritingInkVial",
+      "Frame": 407
     }
   ]
 }

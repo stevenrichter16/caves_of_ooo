@@ -261,3 +261,9 @@ Ostrel Wethand lent me one cast net for 3 ink and quoted 1 ink back. His directi
 I carried both Tine catches to Kesset Driftbent's inn. With the weir gapped, she paid 10 drams for the pair, compared with 4 for the pair I previously sold to Sella in Morrowfast. I kept the ink cost of borrowing separate from my earnings in drams. [Both sales in the same traveler's journal](40-two-inns-perch-prices.png)
 
 The native comparison initially failed on Tine's missing fishing rack. The final selection passed 110/110, including a private tool kept alongside a rental, a retail copy sold separately, out-of-stock handling, return and the other two towns' work-tool racks.
+
+## Inventory pictures that match the gear
+
+The full regression found eight portable items and storage fixtures that showed the fallback icon. The inventory now has dedicated pictures for the braced pump intake, camp guard frame, clay flask, tonic flask, writing ink vial, wooden hoe, God Recipe Book and well steward's sale box. A cast net has its own knotted mesh silhouette. The same net can be seen on the borrower's pack and trade rows in the Mac player.
+
+I compared the icon pixels by item name before and after generation. All 405 previously indexed entries other than the cast net kept their pictures and frame numbers. A second generator run reproduced the same atlas and index. Five of the eleven initial icon checks failed. All 39 cases in the final icon, tool and world-art selection passed.
