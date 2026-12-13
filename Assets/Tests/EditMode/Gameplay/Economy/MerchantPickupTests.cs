@@ -643,6 +643,79 @@ namespace CavesOfOoo.Tests
             Assert.True(Act(buyer, Row(buyer, Book).Command));
         }
 
+        [Test]
+        public void DailyShopDeliveriesReuseTheSurveyAfterItLeavesTheJournal()
+        {
+            int day = WorldClock.DayLengthTicks;
+            var route = SurveyNorthYard();
+            moss.GetPart<StackerPart>().StackCount = 1;
+            var daily = Rows(buyer, Schedule).Single(a => a.Display.Contains(route.Name));
+            Assert.That(daily.Hint, Does.Contain("12 loaded"));
+            Assert.True(Act(buyer, daily.Command));
+            seller.GetPart<RecordedRoutesPart>().Saved.Clear();
+            Assert.That(PickupSlip(box, seller), Does.Contain(route.Name));
+            for (int visit = 1; visit <= 2; visit++)
+            {
+                Tick(day * visit);
+                Assert.That(order.Phase, Is.EqualTo(MerchantPickupPhase.Collecting));
+                Assert.That(order.LoadedWalk.Route.Name, Is.EqualTo(route.Name));
+                Assert.That(order.LoadedWalk.Next, Is.Zero);
+                WalkUntil(MerchantPickupPhase.Carrying);
+                bool visited = false;
+                for (int i = 0; i < 30 && order.Phase == MerchantPickupPhase.Carrying; i++)
+                {
+                    AIBoredEvent.Check(worker);
+                    if (zone.GetEntityPosition(worker) == (16, 6)) visited = true;
+                }
+                Assert.True(visited);
+                Assert.That(order.Phase, Is.EqualTo(MerchantPickupPhase.Delivered));
+                if (visit == 1) Assert.True(box.GetPart<ContainerPart>().AddItem(CinderholdCompositionTests.Factory().CreateEntity("FireMoss")));
+            }
+            Assert.That(order.Payout, Is.GreaterThan(order.Price));
+            Assert.True(Act(buyer, Row(buyer, Pay).Command));
+        }
+
+        [Test]
+        public void ALongSurveyCanUseTheDailyPickupDistance()
+        {
+            Assert.True(zone.MoveEntity(box, 46, 10));
+            Assert.True(zone.MoveEntity(worker, 48, 10));
+            var route = new RecordedRoute { Name = "Long walk" };
+            for (int x = 45; x >= 11; x--)
+                route.Points.Add(new RecordedRoutePoint { ZoneId = zone.ZoneID, X = x, Y = 9,
+                    Kind = x == 45 ? RouteFootfallKind.Start : RouteFootfallKind.Walk });
+            if (!seller.HasPart<RecordedRoutesPart>()) seller.AddPart(new RecordedRoutesPart());
+            seller.GetPart<RecordedRoutesPart>().Saved.Add(route);
+            Assert.That(Rows(buyer, Book).Any(a => a.Display.Contains(route.Name)), Is.False);
+            var daily = Rows(buyer, Schedule).Single(a => a.Display.Contains(route.Name));
+            Assert.That(daily.Hint, Does.Contain("34 loaded"));
+            Assert.True(Act(buyer, daily.Command));
+            Tick(WorldClock.DayLengthTicks);
+            WalkUntil(MerchantPickupPhase.Delivered, 55);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DailySurveyWaitsWithoutSpendingWhenTheBuyerOrRoadIsUnavailable(bool movedBuyer)
+        {
+            var route = SurveyNorthYard();
+            Assert.True(Act(buyer, Rows(buyer, Schedule).Single(a => a.Display.Contains(route.Name)).Command));
+            var wall = CinderholdCompositionTests.Factory().CreateEntity("SandstoneWall");
+            if (movedBuyer) Assert.True(zone.MoveEntity(buyer, 10, 15));
+            else Assert.True(zone.AddEntity(wall, 16, 6));
+            int day = WorldClock.DayLengthTicks;
+            Tick(day);
+            Assert.IsFalse(LocalPorterReservationPart.Blocks(moss));
+            Assert.That(order.Escrow, Is.Zero);
+            Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(25));
+            Assert.That(order.ScheduleNote, Does.Contain(route.Name));
+            if (movedBuyer) Assert.True(zone.MoveEntity(buyer, 10, 10));
+            else Assert.True(zone.RemoveEntity(wall));
+            Tick(day + 60);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.That(order.Revision, Is.EqualTo(1));
+        }
+
         private InventoryAction[] Rows(Entity target, string prefix) =>
             WorldInteractionSystem.GatherCellActions(target, zone.GetEntityCell(target), seller)
                 .Where(row => row.Command?.StartsWith(prefix, StringComparison.Ordinal) == true).ToArray();

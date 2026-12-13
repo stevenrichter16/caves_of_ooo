@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
@@ -10,6 +12,7 @@ namespace CavesOfOoo.Core
         private const int DailyReturnSteps = 64;
 
         public Entity ScheduleSeller, ScheduleBox;
+        public RecordedRoute ScheduleWalk;
         public string ScheduleId, ScheduleNote;
         // Older agreements can still dispatch a single eligible stack of any accepted material.
         public string ScheduleMaterial, ScheduleMaterialName;
@@ -38,11 +41,19 @@ namespace CavesOfOoo.Core
             if (ScheduleId == null || viewer != ScheduleSeller) return null;
             string site = ScheduleMaterialName == null ? $"Daily pickup from the box at {ScheduleX},{ScheduleY}."
                 : $"Daily pickup of {ScheduleMaterialName} from the box at {ScheduleX},{ScheduleY}.";
+            if (ScheduleWalk != null) site += $" The porter follows {ScheduleWalk.Name} to the buyer.";
             if (!ScheduleMatches(viewer, ScheduleBox, zone))
                 return site + " Collection is paused until you restore the agreed setup or make a new schedule.";
             if (NextCollectionTick < 0) return site + " No further pickup time is available.";
             if (WorldClock.CurrentTick < NextCollectionTick) return site + $" Next attempt on {DawnLabel(NextCollectionTick)}.";
             return site + " A pickup is due." + (ScheduleNote == null ? "" : " " + ScheduleNote);
+        }
+
+        private IEnumerable<Quote> ScheduleChoices(Entity actor, Entity box, string material, Zone zone)
+        {
+            if (TryQuote(actor, zone, box, material, out var ordinary, out _, dailyReturn: true)) yield return ordinary;
+            foreach (var route in SavedWalks(actor))
+                if (TryQuote(actor, zone, box, material, out var guided, out _, dailyReturn: true, recorded: route)) yield return guided;
         }
 
         private void AddScheduleQuote(Entity actor, Entity box, string site, Quote quote, InventoryActionList actions)
@@ -52,8 +63,9 @@ namespace CavesOfOoo.Core
             int minimum = TradeSystem.GetSellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
             if (minimum <= 0) return;
             var (x, y) = box.SpatialZone.GetEntityPosition(box);
+            string via = quote.Walk == null ? "" : $" via {quote.Walk.Route.Name}";
             actions.AddActionWithHint("Schedule merchant pickup",
-                $"schedule daily pickup of {InventoryPart.GetUnitDisplayName(quote.Cargo)} from {site} (At least {DramAmount(minimum)} per unit)", ScheduleKey(quote, minimum, next),
+                $"schedule daily pickup of {InventoryPart.GetUnitDisplayName(quote.Cargo)} from {site}{via} (At least {DramAmount(minimum)} per unit)", ScheduleKey(quote, minimum, next),
                 $"Recheck {DawnLabel(next)}. Up to {LotText(quote)} at {x},{y} with this load. {WalkingTerms(quote)} "
                     + $"Buyer pays the fare. Collect from {PickupBuyerName} after delivery. {DailyReturnSteps} steps max loaded.",
                 '\0', 54, time: ActionTime.Free);
@@ -74,9 +86,9 @@ namespace CavesOfOoo.Core
             if (command == Stop + ScheduleId && ScheduleId != null && actor == ScheduleSeller)
             {
                 if (!tx.TryClaim(Buyer, actor, Name)) return false;
-                var prior = (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote, ScheduleMaterial, ScheduleMaterialName);
-                tx.Do(() => { ScheduleId = ScheduleNote = ScheduleMaterial = ScheduleMaterialName = null; ScheduleSeller = ScheduleBox = null; },
-                    () => (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote, ScheduleMaterial, ScheduleMaterialName) = prior);
+                var prior = (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote, ScheduleMaterial, ScheduleMaterialName, ScheduleWalk);
+                tx.Do(() => { ScheduleId = ScheduleNote = ScheduleMaterial = ScheduleMaterialName = null; ScheduleSeller = ScheduleBox = null; ScheduleWalk = null; },
+                    () => (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote, ScheduleMaterial, ScheduleMaterialName, ScheduleWalk) = prior);
                 tx.AfterCommit(() => MessageLog.Add("Daily pickups are stopped."));
                 return true;
             }
@@ -84,33 +96,40 @@ namespace CavesOfOoo.Core
             int day = NextDawn(WorldClock.CurrentTick);
             if (!command.StartsWith(Schedule, StringComparison.Ordinal) || ScheduleId != null || day < 0) return false;
             foreach (var (box, material) in BoxMaterials(zone))
-            {
-                if (!TryQuote(actor, zone, box, material, out var quote, out _, dailyReturn: true)) continue;
-                int minimum = TradeSystem.GetSellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
-                if (minimum <= 0 || command != ScheduleKey(quote, minimum, day)) continue;
-                if (!Claim(tx, actor, quote.Cargo) || !tx.TryClaim(box, actor, Name)) return false;
-                string id = Guid.NewGuid().ToString("N");
-                var prior = (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote, ScheduleX, ScheduleY,
-                    SchedulePlacement, ScheduleMinimumPrice, NextCollectionTick, NextScheduleCheck, ScheduleMaterial, ScheduleMaterialName);
-                tx.Do(() =>
+                foreach (var quote in ScheduleChoices(actor, box, material, zone))
                 {
-                    ScheduleId = id; ScheduleSeller = actor; ScheduleBox = box; ScheduleNote = null;
-                    (ScheduleX, ScheduleY) = zone.GetEntityPosition(box);
-                    SchedulePlacement = box.GetPart<PackableFixturePart>().PlacementSerial;
-                    ScheduleMinimumPrice = minimum;
-                    ScheduleMaterial = material;
-                    ScheduleMaterialName = InventoryPart.GetUnitDisplayName(quote.Cargo);
-                    NextCollectionTick = day;
-                    NextScheduleCheck = day;
-                }, () => (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote, ScheduleX, ScheduleY,
-                    SchedulePlacement, ScheduleMinimumPrice, NextCollectionTick, NextScheduleCheck, ScheduleMaterial, ScheduleMaterialName) = prior);
-                tx.BeforeCommit(() => ScheduleId == id && ScheduleMatches(actor, box, zone) && BuyerCurrent(zone)
-                    && WorldResourceActions.Nearby(actor, Buyer, zone) && NextDawn(WorldClock.CurrentTick) == day
-                    && TryQuote(actor, zone, box, material, out var current, out _, dailyReturn: true) && ScheduleKey(current, minimum, day) == command);
-                tx.AfterCommit(() => MessageLog.Add($"Daily pickup arranged. First attempt on {DawnLabel(day)}."));
-                return true;
-            }
+                    int minimum = TradeSystem.GetSellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
+                    if (minimum > 0 && command == ScheduleKey(quote, minimum, day))
+                        return StartSchedule(actor, box, material, zone, quote, minimum, day, command, tx);
+                }
             return false;
+        }
+
+        private bool StartSchedule(Entity actor, Entity box, string material, Zone zone, Quote quote,
+            int minimum, int day, string command, InventoryTransaction tx)
+        {
+            if (!Claim(tx, actor, quote.Cargo) || !tx.TryClaim(box, actor, Name)) return false;
+            string id = Guid.NewGuid().ToString("N");
+            var prior = (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote, ScheduleX, ScheduleY,
+                SchedulePlacement, ScheduleMinimumPrice, NextCollectionTick, NextScheduleCheck, ScheduleMaterial, ScheduleMaterialName, ScheduleWalk);
+            tx.Do(() =>
+            {
+                ScheduleId = id; ScheduleSeller = actor; ScheduleBox = box; ScheduleNote = null;
+                (ScheduleX, ScheduleY) = zone.GetEntityPosition(box);
+                SchedulePlacement = box.GetPart<PackableFixturePart>().PlacementSerial;
+                ScheduleMinimumPrice = minimum;
+                ScheduleWalk = quote.Walk?.Route;
+                ScheduleMaterial = material;
+                ScheduleMaterialName = InventoryPart.GetUnitDisplayName(quote.Cargo);
+                NextCollectionTick = day;
+                NextScheduleCheck = day;
+            }, () => (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote, ScheduleX, ScheduleY,
+                SchedulePlacement, ScheduleMinimumPrice, NextCollectionTick, NextScheduleCheck, ScheduleMaterial, ScheduleMaterialName, ScheduleWalk) = prior);
+            tx.BeforeCommit(() => ScheduleId == id && ScheduleMatches(actor, box, zone) && BuyerCurrent(zone)
+                && WorldResourceActions.Nearby(actor, Buyer, zone) && NextDawn(WorldClock.CurrentTick) == day
+                && ScheduleChoices(actor, box, material, zone).Any(current => ScheduleKey(current, minimum, day) == command));
+            tx.AfterCommit(() => MessageLog.Add($"Daily pickup arranged. First attempt on {DawnLabel(day)}."));
+            return true;
         }
 
         private bool TryScheduledPickup(Zone zone)
@@ -126,7 +145,7 @@ namespace CavesOfOoo.Core
                 ScheduleNote = "The buyer is unwilling to trade.";
                 return false;
             }
-            if (!TryQuote(actor, zone, box, ScheduleMaterial, out var quote, out var wait, dailyReturn: true, dispatch: true))
+            if (!TryQuote(actor, zone, box, ScheduleMaterial, out var quote, out var wait, dailyReturn: true, dispatch: true, recorded: ScheduleWalk))
             {
                 ScheduleNote = wait ?? "Waiting for eligible stock, an available porter or buyer funds.";
                 return false;

@@ -73,18 +73,18 @@ namespace CavesOfOoo.Core
         }
 
         internal static BookedFreightWalk FromLocal(RecordedRoute route, Entity courier, Entity shelf, Zone zone,
-            out List<Cell> quotedSteps, Cell plannedStart = null)
-            => FromLocal(route, courier, zone, zone?.GetEntityCell(shelf), exact: false, out quotedSteps, plannedStart);
+            out List<Cell> quotedSteps, Cell plannedStart = null, int maximumSteps = LocalPorterPart.MaximumSteps)
+            => FromLocal(route, courier, zone, zone?.GetEntityCell(shelf), exact: false, out quotedSteps, plannedStart, maximumSteps);
 
         internal static BookedFreightWalk FromLocalToLanding(RecordedRoute route, Entity courier, Zone zone, Cell landing,
             out List<Cell> quotedSteps)
             => FromLocal(route, courier, zone, landing, exact: true, out quotedSteps);
 
         private static BookedFreightWalk FromLocal(RecordedRoute route, Entity courier, Zone zone, Cell destination,
-            bool exact, out List<Cell> quotedSteps, Cell plannedStart = null)
+            bool exact, out List<Cell> quotedSteps, Cell plannedStart = null, int maximumSteps = LocalPorterPart.MaximumSteps)
         {
             quotedSteps = null;
-            if (route?.Points is not { Count: >= 2 and <= LocalPorterPart.MaximumSteps + 1 } points || route.Truncated
+            if (route?.Points is not { Count: >= 2 } points || points.Count > maximumSteps + 1 || route.Truncated
                 || destination == null || destination.ParentZone != zone || !CurrentCell(courier, zone, out var start))
                 return null;
             if (plannedStart != null)
@@ -110,7 +110,7 @@ namespace CavesOfOoo.Core
                 if (i > 0 && (target == prior || Math.Max(Math.Abs(target.X - prior.X), Math.Abs(target.Y - prior.Y)) != 1))
                     return null;
                 var leg = LocalPorterPart.RouteToExactCell(courier, target, zone, DetourLimit, plannedStart: prior);
-                if (leg == null || steps.Count + leg.Count > LocalPorterPart.MaximumSteps) return null;
+                if (leg == null || steps.Count + leg.Count > maximumSteps) return null;
                 steps.AddRange(leg);
                 copy.Points.Add(new RecordedRoutePoint
                     { ZoneId = point.ZoneId, X = point.X, Y = point.Y, Kind = point.Kind, Required = point.Required });

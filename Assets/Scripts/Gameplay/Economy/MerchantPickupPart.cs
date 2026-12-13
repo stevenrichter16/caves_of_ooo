@@ -214,8 +214,6 @@ namespace CavesOfOoo.Core
             {
                 bool oneOff = TryQuote(actor, zone, box, material, out var quote, out string wait);
                 firstWait ??= wait;
-                var dailyQuote = canSchedule && TryQuote(actor, zone, box, material, out var scheduled, out _, dailyReturn: true)
-                    ? scheduled : null;
 
                 string camp = box.GetPart<PackableFixturePart>()?.CampName;
                 string site = string.IsNullOrWhiteSpace(camp) ? "camp box" : camp;
@@ -238,7 +236,9 @@ namespace CavesOfOoo.Core
                         guided.Command, $"{site}. {DeliveryTerms(guided)}", 'v', 54, time: ActionTime.OneAction);
                     offered = true;
                 }
-                if (dailyQuote != null) AddScheduleQuote(actor, box, site, dailyQuote, actions);
+                if (canSchedule)
+                    foreach (var daily in ScheduleChoices(actor, box, material, zone))
+                        AddScheduleQuote(actor, box, site, daily, actions);
             }
             // A full commission is said even when a standing agreement is still on offer:
             // the agreement is about future mornings, and the traveller standing here with
@@ -349,8 +349,17 @@ namespace CavesOfOoo.Core
             Cell landing;
             if (recorded != null)
             {
-                walk = PlanLoadedWalk(recorded, source, zone, out landing, out there, out back);
-                if (walk == null) return null;
+                walk = PlanLoadedWalk(recorded, source, zone, dailyReturn, out landing, out there, out back);
+                if (walk == null)
+                {
+                    var end = recorded.Points?.LastOrDefault();
+                    var shop = zone.GetEntityCell(Buyer);
+                    bool atShop = end != null && shop != null && end.ZoneId == zone.ZoneID
+                        && Math.Max(Math.Abs((long)end.X - shop.X), Math.Abs((long)end.Y - shop.Y)) == 1;
+                    wait = atShop ? $"Waiting for a clear approach and a safe walk along {recorded.Name}."
+                        : $"Waiting for {PickupBuyerName} at the end of {recorded.Name}.";
+                    return null;
+                }
                 walkKey = LoadedWalkKey(walk.Route);
             }
             else if (!PlanStandard(source, zone, dailyReturn, out landing, out there, out back, out wait)) return null;
@@ -419,18 +428,28 @@ namespace CavesOfOoo.Core
         private static string LoadedWalkKey(RecordedRoute route) => Uri.EscapeDataString(route.Name) + ":"
             + string.Join(",", route.Points.Select(point => $"{point.X}/{point.Y}/{point.Required}"));
 
-        private BookedFreightWalk PlanLoadedWalk(RecordedRoute route, Entity source, Zone zone, out Cell landing,
+        private BookedFreightWalk PlanLoadedWalk(RecordedRoute route, Entity source, Zone zone, bool daily, out Cell landing,
             out List<Cell> approach, out List<Cell> loaded)
         {
             landing = null;
             approach = loaded = null;
-            if (route?.Points is not { Count: >= 2 and <= LocalPorterPart.MaximumSteps + 1 } points
+            int limit = daily ? DailyReturnSteps : LocalPorterPart.MaximumSteps;
+            if (route?.Points is not { Count: >= 2 } points || points.Count > limit + 1
                 || points[0] is not { } first || first.ZoneId != zone.ZoneID || zone.GetEntityCell(source) is not { } boxCell
                 || Math.Max(Math.Abs((long)first.X - boxCell.X), Math.Abs((long)first.Y - boxCell.Y)) != 1) return null;
             landing = zone.GetCell(first.X, first.Y);
             if (landing == null) return null;
             approach = LocalPorterPart.RouteToExactCell(Worker, landing, zone, LocalPorterPart.MaximumSteps);
-            return approach == null ? null : BookedFreightWalk.FromLocal(route, Worker, Buyer, zone, out loaded, landing);
+            return approach == null ? null : BookedFreightWalk.FromLocal(route, Worker, Buyer, zone, out loaded, landing, limit);
+        }
+
+        private bool RecordedTermsCurrent(Entity actor, Entity box, Zone zone, Quote quote, bool scheduled)
+        {
+            bool Matches(RecordedRoute route) =>
+                PlanLoadedWalk(route, box, zone, scheduled, out var stop, out var outward, out var loaded) is { } walk
+                && stop == quote.Landing && outward.Count + loaded.Count == quote.Steps && loaded.Count == quote.ReturnSteps
+                && LoadedWalkKey(walk.Route) == quote.WalkKey;
+            return scheduled ? Matches(ScheduleWalk) : SavedWalks(actor).Any(Matches);
         }
 
         private bool TryBook(Entity actor, Zone zone, string command, InventoryTransaction tx)
@@ -483,10 +502,7 @@ namespace CavesOfOoo.Core
                         : WorldResourceActions.Nearby(actor, Buyer, zone)))
                 && (quote.Walk == null ? !campBox || HomeRoute(zone, quote.Landing)?.Count == quote.ReturnSteps
                     && LocalPorterPart.RouteToExactCell(Worker, quote.Landing, zone, LocalPorterPart.MaximumSteps)?.Count
-                        == quote.Steps - quote.ReturnSteps : SavedWalks(actor).Any(route =>
-                            PlanLoadedWalk(route, box, zone, out var stop, out var outward, out var loaded) is { } checkedWalk
-                            && stop == quote.Landing && outward.Count + loaded.Count == quote.Steps
-                            && loaded.Count == quote.ReturnSteps && LoadedWalkKey(checkedWalk.Route) == quote.WalkKey))
+                        == quote.Steps - quote.ReturnSteps : RecordedTermsCurrent(actor, box, zone, quote, scheduled))
                 && !FactionManager.IsHostile(Buyer, actor)
                 && !TradeSystem.TraderUnableToTrade(Buyer, out _));
             tx.AfterCommit(() => {
