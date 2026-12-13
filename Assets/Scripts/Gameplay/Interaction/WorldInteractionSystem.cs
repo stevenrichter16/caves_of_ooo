@@ -235,6 +235,26 @@ namespace CavesOfOoo.Core
             return count >= 2;
         }
 
+        /// <summary>When a resident and their seat share a cell, open the resident's
+        /// ordinary menu. Loose goods and other occupants still use the pile picker.</summary>
+        internal static Entity SeatedSpeaker(Cell cell, Entity actor)
+        {
+            if (actor?.SpatialZone != cell?.ParentZone || cell is not { IsVisible: true, Explored: true })
+                return null;
+            foreach (var speaker in cell.Occupants)
+            {
+                if (speaker == actor || !IsQueryable(speaker) || !speaker.HasPart<ConversationPart>()
+                    || speaker.GetEffect<SittingEffect>()?.Furniture is not { } seat
+                    || !cell.Objects.Contains(seat) || !LocalGatheringClaims.Alive(speaker)
+                    || !WorldResourceActions.DisclosedGroundOccupant(speaker, cell.ParentZone, cell)
+                    || !LocalGatheringClaims.Friendly(speaker, actor)) continue;
+                if (cell.Occupants.Any(other => IsQueryable(other) && other != actor && other != speaker
+                    && other != seat && !IsTerrain(other))) return null;
+                return speaker;
+            }
+            return null;
+        }
+
         /// <summary>
         /// Command prefix for the look-mode "what's here" picker rows; the
         /// suffix is the target entity's ID. InputHandler intercepts these

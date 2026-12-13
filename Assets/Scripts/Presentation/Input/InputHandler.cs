@@ -3014,6 +3014,11 @@ namespace CavesOfOoo.Rendering
             // keystroke away for the things that are not simple loot.
             if (WorldInteractionSystem.IsPileCell(cell, PlayerEntity))
             {
+                if (WorldInteractionSystem.SeatedSpeaker(cell, PlayerEntity) is { } speaker)
+                {
+                    OpenWorldActionMenuFor(speaker, cell, includeBackRow: true);
+                    return;
+                }
                 var pileRows = WorldMenuLayout.Pile(cell, PlayerEntity);
                 if (pileRows.Count > 0)
                 {

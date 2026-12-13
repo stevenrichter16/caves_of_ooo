@@ -299,6 +299,39 @@ namespace CavesOfOoo.Tests
                     "the pile now opens a SUMMARY, not the raw one-row-per-object picker");
         }
 
+        [TestCase("chair")]
+        [TestCase("bed")]
+        [TestCase("loose item")]
+        [TestCase("hidden speaker")]
+        public void InteractWithSeatedResidentKeepsTheFurnitureAccessible(string setup)
+        {
+            var zone = new Zone("Workshop");
+            var player = CreatePlayer();
+            zone.AddEntity(player, 10, 10);
+            var furniture = new Entity { ID = "seat" };
+            if (setup == "bed") furniture.AddPart(new BedPart());
+            else furniture.AddPart(new ChairPart());
+            furniture.AddPart(new PhysicsPart { Takeable = false });
+            zone.AddEntity(furniture, 11, 10);
+            var speaker = new Entity { ID = "speaker" };
+            speaker.SetTag("Creature");
+            speaker.Statistics["Hitpoints"] = new Stat { Name = "Hitpoints", BaseValue = 10, Max = 10 };
+            speaker.AddPart(new PhysicsPart { Takeable = false });
+            speaker.AddPart(new RenderPart { Visible = setup != "hidden speaker" });
+            speaker.AddPart(new ConversationPart());
+            zone.AddEntity(speaker, 11, 10);
+            Assert.IsTrue(speaker.ApplyEffect(new SittingEffect(furniture)));
+            var cell = zone.GetCell(11, 10);
+            cell.Explored = cell.IsVisible = true;
+            if (setup == "loose item") zone.AddEntity(CreateLooseItem("dropped load"), 11, 10);
+            var input = BuildInputHandler(player, zone);
+            InvokeNonPublic(input, "InteractInDirection", 1, 0);
+            var actions = GetMenuActions(input.WorldActionMenuUI).ConvertAll(row => row.Command);
+            Assert.That(actions.Contains("Chat"), Is.EqualTo(setup == "chair" || setup == "bed"));
+            Assert.That(actions.Contains(WorldInteractionSystem.ViewPileCommand), Is.EqualTo(setup == "loose item"));
+            CollectionAssert.Contains(actions, WorldInteractionSystem.PickCellCommand);
+        }
+
         [Test]
         public void PileSummary_LeadsWithTakeItems_AndCountsThem()
         {

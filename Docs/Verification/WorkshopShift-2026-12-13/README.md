@@ -19,3 +19,7 @@ Brinna left the workshop. At tick 8930 the box still reported the porter carryin
 In a copy of an earned Stump fishing save, the trap at (45,12) in Overworld.2.5.0 held a lake perch. I took it up with the fitting menu, lost 17 HP to a sky-sari, saved, and traveled overland. I set the same trap beside a different basin at (40,15) in Overworld.1.2.0. Examine showed one lake perch still inside. Both basins in this playtest produced lake perch. The screenshot also caught a bad tip about northern waters being safe. [The relocated catch](04-relocated-catch.png)
 
 Three native cases cover moving to water with a different species. After a half day there, the trap held two fish from the first basin and one from the second. The save round-trip retained all three. Collection into the pack, a partly full pack, and a camp box retained the correct quantities of each species. A box with only one free slot refused the mixed catch. The new cases failed before the fix. All 55 fishing cases passed afterward.
+
+## Speaking to a buyer at home
+
+At (20,19) in the delivered Cinderhold save, I pressed C and west toward Brinna on her straw bed. Her pickup, chat and other services opened immediately. Choosing Everything here still let me select her bed. The two screenshots from this check are in the local run under `buyer-home/speak-at-home.png` and `buyer-home/access-the-bed.png`. Four input cases cover a chair, bed, loose goods sharing the cell, and a hidden speaker. The first two reproduced the original detour through the pile picker.
