@@ -92,9 +92,10 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(meal, target.GetEffect<PreparedMealEffect>()); Assert.False(Pack.Objects.Contains(item));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void RoastedPerchSharesOnePortionWithoutReplacingPreparation(bool loaded)
+        [TestCase("RoastedLakePerch", false)] [TestCase("RoastedLakePerch", true)]
+        [TestCase("RoastedCutlassPerch", false)] [TestCase("RoastedCutlassPerch", true)]
+        [TestCase("SaltCuredPerch", false)] [TestCase("SaltCuredPerch", true)]
+        public void PreparedPerchSharesOnePortionWithoutReplacingPreparation(string blueprint, bool loaded)
         {
             var target = Companion();
             target.GetStat("Hitpoints").BaseValue = 1;
@@ -102,14 +103,14 @@ namespace CavesOfOoo.Tests
             Assert.True(target.ApplyEffect(prepared));
             var bleeding = new BleedingEffect();
             Assert.True(target.ApplyEffect(bleeding));
-            var perch = Factory.CreateEntity("RoastedLakePerch");
+            var perch = Factory.CreateEntity(blueprint);
             perch.GetPart<StackerPart>().StackCount = 2;
             if (loaded) perch = PartRoundTripHelper.RoundTripEntityViaTokenGraph(perch);
             Assert.True(Pack.AddObject(perch));
             int actorHp = Actor.GetStatValue("Hitpoints");
 
             Assert.True(Act(perch, SelectCare(perch, target, true)));
-            Assert.That(target.GetStatValue("Hitpoints"), Is.InRange(5, 11));
+            Assert.That(target.GetStatValue("Hitpoints"), Is.InRange(5, blueprint == "SaltCuredPerch" ? 14 : 11));
             Assert.AreEqual(actorHp, Actor.GetStatValue("Hitpoints"));
             Assert.AreEqual(1, Amount(perch));
             Assert.AreSame(prepared, target.GetEffect<PreparedMealEffect>());

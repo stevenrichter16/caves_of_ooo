@@ -88,6 +88,7 @@ namespace CavesOfOoo.Core
                 if (WeaponForgingService.IsBindingSlot(slot)) return "Use it to fasten a weapon's head to its handle.";
                 if (WeaponForgingService.IsBladeSlot(slot)) return "Use it as the striking part when making a weapon.";
             }
+            if (product == SaltCuring.Product) return "Carry two fish as one light meal. Eat it or share it with an injured companion.";
             if (blueprint.Parts.ContainsKey("Food")) return "Eat it as a prepared meal.";
             return product switch
             {
@@ -107,7 +108,7 @@ namespace CavesOfOoo.Core
                 "HearthNozzle" => "Direct heat from a hearth onto a nearby tile.",
                 "DischargeRod" => "Store a spark and release it onto a nearby tile.",
                 "SteamCondenser" => "Collect water from steam venting nearby.",
-                "PaleSalt" => "Use it at a forge to enhance equipment.",
+                "PaleSalt" => "Salt fresh perch for the road or use it at a forge to enhance equipment.",
                 "SilverSand" => "Use it to repair a well's filtration ring.",
                 "CuredLeatherOffcut" => "Cut it into a weapon binding.",
                 "RecoveredIronBlank" => "Shape it into an iron spike.",

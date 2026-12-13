@@ -27181,7 +27181,7 @@
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "Green-barred and still cold from the lake. Somebody gutted it already, and not neatly." } ] }
       ],
-      "Tags": [ { "Key": "Tier", "Value": "1" } ]
+      "Tags": [ { "Key": "CuresTo", "Value": "SaltCuredPerch" }, { "Key": "Tier", "Value": "1" } ]
     },
     {
       "Name": "RoastedLakePerch",
@@ -27213,7 +27213,7 @@
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "Long and flat, pale as the back of a knife, with a straight spine like a rib of glass. Limp in the hand -- but frozen hard, the trappers in the spray say, it holds an edge." } ] }
       ],
-      "Tags": [ { "Key": "Tier", "Value": "1" } ]
+      "Tags": [ { "Key": "CuresTo", "Value": "SaltCuredPerch" }, { "Key": "Tier", "Value": "1" } ]
     },
     {
       "Name": "RoastedCutlassPerch",
@@ -27227,6 +27227,23 @@
         { "Name": "Commerce", "Params": [ { "Key": "Value", "Value": "5" } ] },
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "Cooked through. The long spine lifts out whole, and the flesh beside it is sweeter than a lake fish." } ] }
+      ],
+      "Tags": [ { "Key": "Tier", "Value": "1" } ]
+    },
+    {
+      "Name": "SaltCuredPerch",
+      "Inherits": "FoodItem",
+      "Parts": [
+        { "Name": "Render", "Params": [
+          { "Key": "DisplayName", "Value": "salt-cured perch" }, { "Key": "RenderString", "Value": "%" },
+          { "Key": "ColorString", "Value": "&y" }, { "Key": "RenderLayer", "Value": "5" } ] },
+        { "Name": "Physics", "Params": [ { "Key": "Takeable", "Value": "true" }, { "Key": "Weight", "Value": "1" } ] },
+        { "Name": "Food", "Params": [
+          { "Key": "Healing", "Value": "3d4+1" }, { "Key": "Cooking", "Value": "Meal" },
+          { "Key": "Message", "Value": "You pull the salted strips apart and eat them." } ] },
+        { "Name": "Commerce", "Params": [ { "Key": "Value", "Value": "12" } ] },
+        { "Name": "Examinable", "Params": [
+          { "Key": "Description", "Value": "Two perch, boned and pressed into one light travel portion. White salt catches in the folds." } ] }
       ],
       "Tags": [ { "Key": "Tier", "Value": "1" } ]
     },

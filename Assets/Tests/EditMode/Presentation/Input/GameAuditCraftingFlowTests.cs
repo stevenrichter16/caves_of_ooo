@@ -224,6 +224,33 @@ namespace CavesOfOoo.Tests
         const string Bandage = "PrepareRecipe|bandage";
         const string Satchel = "PrepareRecipe|make_field_satchel";
 
+        [Test]
+        public void FishCuringShowsBothIngredientsOneInstructionAndAMakeButton()
+        {
+            var previous = MaterialReactionResolver.Factory;
+            try
+            {
+                MaterialReactionResolver.Factory = Factory;
+                var fish = Carry("LakePerch", 2);
+                Carry("PaleSalt", 1);
+                OpenRecipes();
+                var rows = (IList)Get("_craftRows");
+                int index = Enumerable.Range(0, rows.Count).Single(i =>
+                    (Field(rows[i], "RecipeAction") as InventoryAction)?.RecipeId == "cure:SaltCuredPerch");
+                Set("_craftCursorIndex", index);
+                var action = (InventoryAction)Field(rows[index], "RecipeAction");
+                Assert.AreEqual(1, Field(rows[index], "RecipeWeight"));
+                Assert.That(ReadIngredients(action, fish), Is.EquivalentTo(new[]
+                {
+                    ("Fresh perch (either species)", 2, 2), ("pale-salt", 1, 1)
+                }));
+                string body = (string)Call("PackRecipeDetailsBody");
+                Assert.AreEqual(1, body.Split(new[] { "Use 2 lake perch" }, StringSplitOptions.None).Length - 1);
+                Assert.AreEqual("Make", Call("get_PackRecipeCommitLabel"));
+            }
+            finally { MaterialReactionResolver.Factory = previous; }
+        }
+
         [TestCase(0, "0 / 2", "LRed")]
         [TestCase(1, "1 / 2", "LGold")]
         [TestCase(2, "2 / 2", "LGreen")]

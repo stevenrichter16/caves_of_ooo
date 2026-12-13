@@ -865,17 +865,38 @@
   },
   {
    "Blueprint": "CutlassPerch",
-   "Frame": 123,
+   "Frame": 266,
    "Glyph": "%",
    "Color": "&C",
-   "Family": "fish"
+   "Family": "cutlass_fish"
+  },
+  {
+   "Blueprint": "RoastedLakePerch",
+   "Frame": 268,
+   "Glyph": "%",
+   "Color": "&y",
+   "Family": "roast_perch"
+  },
+  {
+   "Blueprint": "RoastedCutlassPerch",
+   "Frame": 269,
+   "Glyph": "%",
+   "Color": "&y",
+   "Family": "roast_cutlass"
+  },
+  {
+   "Blueprint": "SaltCuredPerch",
+   "Frame": 270,
+   "Glyph": "%",
+   "Color": "&y",
+   "Family": "cured_fish"
   },
   {
    "Blueprint": "FrozenCutlassPerch",
-   "Frame": 123,
+   "Frame": 267,
    "Glyph": "/",
    "Color": "&C",
-   "Family": "fish"
+   "Family": "ice_fish_blade"
   },
   {
    "Blueprint": "LakePerch",

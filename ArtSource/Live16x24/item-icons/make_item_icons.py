@@ -123,6 +123,23 @@ T["fish"] = [
     "................", "................", "................", "................", "................",
     "................", "...ooooooo...o..", "..oHAAAAAAo.oAo.", ".oeAAAAAAAAoAAo.", ".oAAAAAAAAAAAAo.",
     "..oaaaaaaao.oao.", "...ooooooo...o..", "................", "................", "................", "................"]
+# Road provisions, the long silver catch, and its frozen blade keep separate silhouettes.
+T["cutlass_fish"] = [
+    ".........oo.....", ".......ooAo.....", "....oooAAao..oo.", "..ooqAAAAAoooAo.",
+    ".oeHAAAAAAAAAao.", ".oooooaaaaoo.oo.", "......oooo......"]
+T["ice_fish_blade"] = [
+    ".............oo.", "............oHo.", "...........oHao.", "..........oHAo..",
+    ".........oHAo...", "........oHAo....", ".......oHAo.....", "......oHAo......",
+    "...oooeAao......", "....oAaoo.......", "...oAoo.........", "..ooo..........."]
+T["roast_perch"] = [
+    "...oooooooo..o..", "..oTtTTtTTtooto.", ".oTtTTtTTtTTTto.", "..otTtTTtTtooto.",
+    "...oooooooo..o.."]
+T["roast_cutlass"] = [
+    "........oo......", "....ooooToo...o.", "..ooTtTTtTtooto.", ".oTtTTtTTtTTTto.",
+    ".oooTtTTtToo.oo.", "....oooooo......"]
+T["cured_fish"] = [
+    "......okk.......", "...ooopkpooo....", "..opPppkppPpo...", "..okkkkkkkkko...",
+    "..oPPPPkPPPPo...", "...oookooooo...."]
 T["sprig"] = [
     "................", "................", "................", "..........oo....", ".........oHAo...",
     ".....oo.oAAo....", "....oHAooAao....", "....oAAoo.o.....", ".....ooo.o......", ".......oto......",
@@ -268,6 +285,10 @@ T["shroud"] = L([".oooo", "oHAAAoooooooo", "oAAAAoHAkAAkAoo", "oAAAAaAAAkkAAAAo"
 def family(name, glyph):
     n = name
     has = lambda *ks: any(k in n for k in ks)
+    fish_art = {"CutlassPerch": "cutlass_fish", "FrozenCutlassPerch": "ice_fish_blade",
+                "RoastedLakePerch": "roast_perch", "RoastedCutlassPerch": "roast_cutlass",
+                "SaltCuredPerch": "cured_fish"}
+    if name in fish_art: return fish_art[name]
     if has("Key") and glyph == "/": return "key"
     if has("Corpse"): return "corpse_bird" if has("jay", "Magpie", "Sari", "Bird") else "corpse"
     if glyph == "&" and has("Body"): return "shroud"

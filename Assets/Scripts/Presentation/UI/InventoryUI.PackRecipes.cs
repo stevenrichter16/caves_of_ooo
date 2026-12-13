@@ -158,7 +158,7 @@ namespace CavesOfOoo.Rendering
         private string PackRecipeSelectionText => _craftRows.Count == 0 ? PackRecipeEmptyText
             : "Open a category and select a recipe.";
 
-        private string PackRecipeCommitLabel => SelectedPackRecipe.RecipeAction?.RecipeCategory == PackRecipeCategory.Food
+        private string PackRecipeCommitLabel => SelectedPackRecipe.RecipeAction?.RecipeId?.StartsWith("cook:", StringComparison.Ordinal) == true
             ? "Cook stack" : "Make";
 
         private PackRecipeRequirements SelectedPackRecipeRequirements()
@@ -191,6 +191,7 @@ namespace CavesOfOoo.Rendering
                 ? "" : "Makes " + action.RecipeResult + "\n\n";
             string note = action.IsDisabled ? action.DisabledReason : action.Hint;
             string instruction = action.RecipeInstructions ?? action.Display;
+            if (string.Equals(instruction, note, StringComparison.OrdinalIgnoreCase)) note = "";
             if (!string.IsNullOrEmpty(instruction)) instruction = CapitalizeRecipeText(instruction) + "\n\n";
             string input = !showInput || row.Item == null ? "" : "Carried input: " + row.Item.GetDisplayName() + "\n\n";
             return (purpose + effects + result + instruction + input + note).TrimEnd();

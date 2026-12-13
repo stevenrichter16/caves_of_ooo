@@ -12,11 +12,12 @@ namespace CavesOfOoo.Core
         public string Into = "";
 
         public bool OwnsInventoryReceipt(string command)
-            => ParentEntity?.GetPart<CookablePart>() == this && CookingService.IsCookAt(command);
+            => ParentEntity?.GetPart<CookablePart>() == this && (CookingService.IsCookAt(command) || SaltCuring.IsCommand(command));
 
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
             guide.How.Add("Choose Cook in your pack to cook the whole stack.");
+            if (SaltCuring.Accepts(MaterialReactionResolver.Factory, ParentEntity)) guide.How.Add(SaltCuring.Instructions);
             guide.ReadyText = "Ready to cook.";
             guide.Notes.Add("Stand beside a usable fire. You can also choose Cook from the fire's menu. Camp hearths and coals need heat and fuel.");
             guide.Notes.Add("A burning object such as a cart can cook food while its flames last.");
@@ -58,6 +59,7 @@ namespace CavesOfOoo.Core
                 var actor = e.GetParameter<Entity>("Actor");
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 if (actions == null || actor?.GetPart<InventoryPart>()?.CanConsumeOne(ParentEntity) != true) return true;
+                SaltCuring.AddAction(actor, ParentEntity, MaterialReactionResolver.Factory, actions);
                 string title = MaterialProcessActions.Label(MaterialReactionResolver.Factory, Into);
                 int count = ParentEntity.GetPart<StackerPart>()?.StackCount ?? 1;
                 string result = count > 1 ? count + " " + title : title;
@@ -95,6 +97,13 @@ namespace CavesOfOoo.Core
             }
             if (e.ID != "InventoryAction") return true;
             string command = e.GetStringParameter("Command");
+            if (SaltCuring.IsCommand(command))
+            {
+                if (!SaltCuring.TryCure(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),
+                    MaterialReactionResolver.Factory, command, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
+                e.Handled = true;
+                return false;
+            }
             if (command != "Cook" && !CookingService.IsCookAt(command)) return true;
             // Bootstrap already wires the real content factory for food transformations.
             if (!CookingService.TryCook(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),

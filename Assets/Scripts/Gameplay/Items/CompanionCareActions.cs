@@ -209,12 +209,13 @@ namespace CavesOfOoo.Core
             {
                 case "SoddenFieldDressing": return item.GetPart<SoddenDressingPart>()?.ParentEntity == item ? new Payload { Kind = "Dressing", Description = "ordinary poison and bleeding" } : null;
                 case "FieldMeal": return item.GetPart<FieldMealPart>()?.ParentEntity == item ? new Payload { Kind = "FieldMeal", Healing = "3d4", Description = "heal 3d4; one bleed" } : null;
-                case "RoastedLakePerch":
+                case "RoastedLakePerch": case "RoastedCutlassPerch": case SaltCuring.Product:
+                    bool cured = item.BlueprintName == SaltCuring.Product;
                     var perch = item.GetPart<FoodPart>();
                     return perch?.ParentEntity == item && item.Parts.Count(part => part is FoodPart) == 1
-                        && perch.Cooking == "Meal" && perch.Healing == "2d4+2"
+                        && perch.Cooking == "Meal" && perch.Healing == (cured ? "3d4+1" : "2d4+2")
                         && string.IsNullOrEmpty(perch.MealStat) && perch.MealBonus == 0
-                        ? new Payload { Kind = "HealingMeal", Healing = perch.Healing, Description = "heal 4 to 10 HP" }
+                        ? new Payload { Kind = "HealingMeal", Healing = perch.Healing, Description = cured ? "heal 4 to 13 HP" : "heal 4 to 10 HP" }
                         : null;
                 case "CookedMeat": case "ToastedEmberwheat": case "RoastedMushroom": case "RoastedHearthbulb": case "RoastedStarapple":
                     var food = item.GetPart<FoodPart>();

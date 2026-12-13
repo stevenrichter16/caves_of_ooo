@@ -48,6 +48,7 @@ namespace CavesOfOoo.Core
                 }
                 return (int)Math.Min(int.MaxValue, total);
             }
+            if (id == SaltCuring.Recipe) return UnitWeight(SaltCuring.Product);
             if (id == "still:bake-clay") return UnitWeight(LiquidSettlingPart.ClayBlueprint);
             if (id.StartsWith("tinker:", StringComparison.Ordinal)
                 && TinkerRecipeRegistry.TryGetRecipe(id.Substring(7), out var tinker)
@@ -130,6 +131,10 @@ namespace CavesOfOoo.Core
             string key = split < 0 ? "" : id.Substring(split + 1);
             switch (family)
             {
+                case "cure" when id == SaltCuring.Recipe:
+                    Match("Fresh perch (either species)", item => SaltCuring.AvailableFish(_factory, _actor, item), 2);
+                    Match(Name(SaltCuring.Salt), item => SaltCuring.AvailableSalt(_actor, item));
+                    break;
                 case "cook":
                     Tools.Add("Usable fire nearby");
                     Selected(key, _source == null ? 1 : Math.Max(1, Units(_source)), item => item.HasPart<CookablePart>());

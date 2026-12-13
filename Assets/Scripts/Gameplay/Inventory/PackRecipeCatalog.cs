@@ -21,6 +21,7 @@ namespace CavesOfOoo.Core
                 AddProduct(rows, factory, recipe.Id, recipe.Category, recipe.Output, requirements);
             }
 
+            AddProduct(rows, factory, SaltCuring.Recipe, PackRecipeCategory.Food, SaltCuring.Product, SaltCuring.Instructions);
             foreach (var process in MaterialProcessRegistry.All())
                 AddProcess(rows, factory, process);
 
