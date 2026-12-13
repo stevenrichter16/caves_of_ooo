@@ -198,19 +198,21 @@ namespace CavesOfOoo.Core
             // A part-stack sale from the quantity picker and a mixed barter both come
             // through here, and must count on the buyer's tally exactly as a whole-stack
             // counter sale does: once per completed deal, with its units.
-            string wanted = null; int premiumUnits = 0;
+            List<(string Blueprint, int Units)> supply = null;
+            int premiumUnits = 0;
             foreach (var line in deal.Gives)
             {
-                int units = PlaceDemandPart.PremiumUnits(deal.Trader, line.Item, line.Count);
+                int units = PlaceDemandPart.PremiumUnits(deal.Trader, line.Item, line.Count, premiumUnits);
                 if (units <= 0) continue;
-                wanted = line.Item.BlueprintName;
-                premiumUnits = Math.Max(premiumUnits, Math.Min(PlaceDemandPart.PremiumUnits(deal.Trader, line.Item, int.MaxValue), premiumUnits + units));
+                supply ??= new List<(string, int)>();
+                supply.Add((line.Item.BlueprintName, units));
+                premiumUnits += units;
             }
 
             var command = new DealCommand(deal);
             var result = InventorySystem.ExecuteCommand(command, deal.Player);
             if (!result.Success) return Refuse(deal, command.Reason ?? "transfer_failed", result.ErrorMessage, out failureReason);
-            bool shortage = PlaceDemandPart.Credit(deal.Trader, wanted, premiumUnits);
+            bool shortage = PlaceDemandPart.Credit(deal.Trader, supply);
 
             MerchantStockService.ForgetOffer(deal);
             MessageLog.Add(Receipt(command));

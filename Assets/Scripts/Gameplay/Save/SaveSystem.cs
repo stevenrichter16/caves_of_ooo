@@ -1136,6 +1136,11 @@ namespace CavesOfOoo.Core
             {
                 foreach (var kvp in zones) kvp.Value.RebuildEntityCellsFromCells();
                 LocalPeople.Restore(state.ZoneManager, state.World);
+                // Continue can open directly beside a buyer without passing through
+                // zone-entry restock. Restore the local orders without rotating stock.
+                if (state.ZoneManager.ActiveZone is { } market)
+                    foreach (var trader in market.GetReadOnlyEntitiesWithPart<TraderPart>())
+                        PlaceDemands.Ensure(trader, market);
                 if (zones.TryGetValue(WorldMap.StartingZoneID, out var sillZone))
                     CivilianAidPart.BindSillResident(sillZone, state.ZoneManager);
                 if(zones.TryGetValue(MultiCellPilotRuntime.ZoneID,out var pilotZone))

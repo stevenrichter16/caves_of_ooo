@@ -93,6 +93,60 @@ namespace CavesOfOoo.Tests
 
         private static RepairableSiteState Weir(Zone zone) => SettlementManager.Current?.GetSite(zone.ZoneID, "Weir");
 
+        [Test]
+        public void ContinueInAnOlderTownRestoresItsBuyersWithTheirShelfPurseAndTallyIntact()
+        {
+            var (zone, player, inn) = Tine();
+            inn.RemovePart(PlaceDemandPart.Of(inn));
+            var other = zone.GetAllEntities().First(e => e.GetPart<TraderPart>()?.StockTable == "QuartermasterStock");
+            var outstanding = PlaceDemandPart.Of(other);
+            outstanding.Units = 2;
+            outstanding.Lots = 1;
+            var pack = inn.GetPart<InventoryPart>();
+            var shelf = pack.Objects.ToArray();
+            int purse = TradeSystem.GetDrams(inn);
+            var state = new GameSessionState { Player = player, ZoneManager = WorldLocationContext.For(zone) };
+            SaveGraphSerializer.RebuildLoadedWorld(state);
+            Assert.NotNull(PlaceDemandPart.Of(inn));
+            Assert.That(PlaceDemandPart.AppendText("", inn, "Start"), Does.Contain("perch"));
+            SaveGraphSerializer.RebuildLoadedWorld(state);
+            Assert.AreEqual(1, inn.Parts.Count(part => part is PlaceDemandPart));
+            Assert.AreSame(outstanding, PlaceDemandPart.Of(other));
+            Assert.AreEqual(2, outstanding.Units);
+            Assert.AreEqual(1, outstanding.Lots);
+            CollectionAssert.AreEqual(shelf, pack.Objects);
+            Assert.AreEqual(purse, TradeSystem.GetDrams(inn));
+        }
+
+        [Test]
+        public void TinesInnBuysBothFreshPerchInOneLotAndLeavesTheFrozenBladeToItsOwner()
+        {
+            var (zone, player, inn) = Tine();
+            var ordinary = Perch(player, 2);
+            var cutlass = factory.CreateEntity("CutlassPerch");
+            cutlass.GetPart<StackerPart>().StackCount = 3;
+            var blade = factory.CreateEntity("FrozenCutlassPerch");
+            Assert.True(player.GetPart<InventoryPart>().AddObject(cutlass));
+            Assert.True(player.GetPart<InventoryPart>().AddObject(blade));
+            var demand = PlaceDemandPart.Of(inn);
+            Assert.True(demand.Wanted(cutlass));
+            Assert.False(demand.Wanted(blade));
+            Assert.False(demand.Wanted(factory.CreateEntity("RoastedCutlassPerch")));
+            var deal = new BarterDeal(player, inn);
+            Assert.True(deal.SetGive(ordinary, 2));
+            Assert.True(deal.SetGive(cutlass, 2));
+            int price = TradeSystem.GetItemValue(ordinary, 2) + TradeSystem.GetItemValue(cutlass, 2);
+            int purse = TradeSystem.GetDrams(player);
+            Assert.True(Barter.TryDeal(deal, out var refusal), refusal);
+            Assert.AreEqual(price, TradeSystem.GetDrams(player) - purse);
+            Assert.AreEqual(1, demand.Lots);
+            Assert.AreEqual(4, demand.TotalUnits);
+            Assert.True(player.GetPart<InventoryPart>().Objects.Contains(blade));
+            Assert.AreEqual(1, BarterDeal.Units(cutlass));
+            Weir(zone).Stage = RepairStage.StableRepair;
+            Assert.False(demand.Wanted(cutlass));
+        }
+
         // ── the authored catalogue ──────────────────────────────────────────
 
         [Test]

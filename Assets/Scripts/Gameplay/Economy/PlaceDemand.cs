@@ -31,6 +31,9 @@ namespace CavesOfOoo.Core
         public string[] Tables { get; }
         public string Wants { get; }
         public string WantsName { get; }
+        public IReadOnlyList<string> Alternatives { get; }
+        public bool Accepts(string blueprint) => !string.IsNullOrEmpty(blueprint)
+            && (blueprint == Wants || Alternatives.Contains(blueprint));
         public string Reason { get; }
         public string Supplied { get; }
         /// <summary>
@@ -68,18 +71,20 @@ namespace CavesOfOoo.Core
         {
             Place = row.Place; SiteId = row.SiteId; StockTable = row.StockTable;
             Tables = (row.StockTable ?? "").Split(',').Select(name => name.Trim()).Where(name => name.Length > 0).ToArray();
-            Wants = row.Wants; WantsName = row.WantsName; Reason = row.Reason; Supplied = row.Supplied;
+            Wants = row.Wants; Alternatives = row.Alternatives ?? Array.Empty<string>(); WantsName = row.WantsName; Reason = row.Reason; Supplied = row.Supplied;
             Need = row.Need; Holds = row.Holds; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer; Asks = row.Asks;
         }
         public bool Whole => !string.IsNullOrEmpty(Place) && !string.IsNullOrEmpty(SiteId)
             && !string.IsNullOrEmpty(StockTable) && !string.IsNullOrEmpty(Wants)
+            && Alternatives.All(name => !string.IsNullOrWhiteSpace(name) && name != Wants)
+            && Alternatives.Distinct(StringComparer.Ordinal).Count() == Alternatives.Count
             && !string.IsNullOrEmpty(WantsName) && !string.IsNullOrEmpty(Reason) && !string.IsNullOrEmpty(Supplied)
             // A finite need must say what it is for and what became of it, or it is not installed.
             && Need >= 0 && Holds >= 0 && (Need == 0 || !string.IsNullOrEmpty(Use) && !string.IsNullOrEmpty(Fulfilled) && !string.IsNullOrEmpty(Standing));
     }
 
     [Serializable] internal sealed class PlaceDemandRow
-    { public string Place, SiteId, StockTable, Wants, WantsName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks; public int Need, Holds; }
+    { public string Place, SiteId, StockTable, Wants, WantsName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks; public int Need, Holds; public string[] Alternatives; }
     [Serializable] internal sealed class PlaceDemandFile { public PlaceDemandRow[] Demands; }
 
     /// <summary>
@@ -165,7 +170,7 @@ namespace CavesOfOoo.Core
             // whichever of them is actually buying something for it.
             foreach (var definition in All)
                 if (definition.Place == place && definition.SiteId == siteId
-                    && (wants == null || definition.Wants == wants)
+                    && (wants == null || definition.Accepts(wants))
                     && !string.IsNullOrEmpty(definition.Pointer)) return definition.Pointer;
             return "";
         }

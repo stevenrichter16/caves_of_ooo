@@ -43,3 +43,11 @@ I continued the November 30 field-stakes save beside the gapped weir. The charac
 At tick 3920, Dovrin was sitting in the inn at (15,7). His shelf had one roasted lake perch for 12 drams. After the weir gapped again, at tick 4250 the same unsold fish remained on the shelf. The shop explained that the last lot had already been supplied and the weir needed fixing again. The shelf check used ordinary inputs on the Mac, including the repair and the waits. One of three delivery-boundary cases failed before the change. All 149 selected repair, trade and settlement cases passed afterward. [The inn's fish while the patch holds](07-tines-roast-perch.png)
 
 The older save also exposed a separate issue. Dovrin's greeting lacked the request for fresh fish after the weir gapped. The meal on the shelf and the missing request are distinct observations.
+
+## A fisher can sell a mixed catch at Tine
+
+I reopened the same unmodified save beside Dovrin at tick 4250. This time he asked for fresh lake perch or cutlass perch before I opened his shop. Continue now restores a town's shortage buyers without refreshing their money or shelves. Dovrin still had the cooked fish from the earlier lot.
+
+For the sale I used a separate copy with two fresh fish of each kind placed in the pack. I offered two cutlass perch and one lake perch in a single deal. Dovrin paid the quoted 15 drams, the purse went from 22 to 37, and one lake perch stayed with the traveler. Both species count against the same demand. Repairing the weir ends the premium for both. A frozen fish blade and an already roasted meal keep their ordinary trade value. [Dovrin receives the mixed catch](08-dovrin-buys-the-catch.png)
+
+The returning-buyer and mixed-catch cases each failed before their respective fixes. All 71 cases in the combined settlement demand, barter and return check passed.

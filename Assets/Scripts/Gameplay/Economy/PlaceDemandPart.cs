@@ -199,7 +199,7 @@ namespace CavesOfOoo.Core
             if (pack == null || left <= 0) return "";
             Entity stack = null;
             foreach (var item in pack.Objects)
-                if (item != null && item.BlueprintName == demand.Wants && !item.HasTag("NoTrade")) { stack = item; break; }
+                if (item != null && demand.Accepts(item.BlueprintName) && !item.HasTag("NoTrade")) { stack = item; break; }
             if (stack == null) return "";
             int units = stack.GetPart<StackerPart>()?.StackCount ?? 1, premium = Math.Min(units, left);
             int quote = TradeSystem.GetSellPrice(stack, TradeSystem.GetTradePerformance(viewer), ParentEntity, units);
@@ -218,7 +218,7 @@ namespace CavesOfOoo.Core
         public int Offer(Entity cargo, int units, int ordinary, int pledged = 0)
         {
             var buyer = ParentEntity;
-            if (buyer == null || cargo == null || units <= 0 || cargo.BlueprintName != Wants) return ordinary;
+            if (buyer == null || cargo == null || units <= 0 || Definition()?.Accepts(cargo.BlueprintName) != true) return ordinary;
             // Units earlier lines of the same deal have already put against the need.
             int premium = Math.Min(units, Math.Max(0, Remaining - Math.Max(0, pledged)));
             if (premium <= 0) return ordinary;
@@ -241,7 +241,7 @@ namespace CavesOfOoo.Core
         /// Whether this counter would pay its premium for <paramref name="cargo"/> right
         /// now: it is the goods the authored demand names and some of the need is left.
         /// </summary>
-        public bool Wanted(Entity cargo) => cargo != null && cargo.BlueprintName == Wants && IsShort();
+        public bool Wanted(Entity cargo) => cargo != null && Definition()?.Accepts(cargo.BlueprintName) == true && IsShort();
 
         /// <summary>
         /// Units a completed transfer of <paramref name="units"/> would put under the
@@ -250,7 +250,7 @@ namespace CavesOfOoo.Core
         /// (a whole stack, part of one, a barter line) counts the same sale the same way.
         /// </summary>
         public static int PremiumUnits(Entity buyer, Entity cargo, int units, int pledged = 0)
-            => Of(buyer) is { } demand && cargo != null && cargo.BlueprintName == demand.Wants && units > 0
+            => Of(buyer) is { } demand && cargo != null && demand.Definition()?.Accepts(cargo.BlueprintName) == true && units > 0
                 ? Math.Min(units, Math.Max(0, demand.Remaining - Math.Max(0, pledged))) : 0;
 
         /// <summary>
@@ -265,23 +265,37 @@ namespace CavesOfOoo.Core
                 // A sale of the very goods this counter wants, which got the ordinary rate
                 // because the allowance is spent. It is the one price a player comes back
                 // confused about, so it leaves a record saying which need is already met.
-                if (Of(buyer) is { } met && blueprint == met.Wants && met.Definition() is { Finite: true } authored
+                if (Of(buyer) is { } met && met.Definition() is { Finite: true } authored && authored.Accepts(blueprint)
                     && Diag.IsChannelEnabled("trade"))
                     Diag.Record("trade", "DemandAllowanceSpent", actor: null, target: buyer,
                         payload: new { place = met.Place, site = met.SiteId, wants = blueprint, held = met.Units,
                             need = authored.Need, staked = met.Staked, rounds = met.Rounds });
                 return false;
             }
-            if (Of(buyer) is not { } demand || blueprint != demand.Wants
+            return Credit(buyer, new[] { (blueprint, premiumUnits) });
+        }
+
+        // A mixed basket is one sale. Reserve the actual materials in that basket when
+        // a finite project consumes the delivery.
+        internal static bool Credit(Entity buyer, IReadOnlyList<(string Blueprint, int Units)> goods)
+        {
+            if (goods == null || goods.Count == 0 || Of(buyer) is not { } demand
                 || demand.Definition() is not { } definition) return false;
+            long premiumUnits = 0;
+            foreach (var line in goods)
+            {
+                if (line.Units <= 0 || !definition.Accepts(line.Blueprint)) return false;
+                premiumUnits += line.Units;
+            }
             demand.Lots++;
             demand.TotalUnits = (int)Math.Min(int.MaxValue, (long)demand.TotalUnits + premiumUnits);
             if (!definition.Finite) return true;
             demand.Units = (int)Math.Min(int.MaxValue, (long)demand.Units + premiumUnits);
-            CavesOfOoo.Concerns.ConcernItems.TakeCarried(buyer, blueprint, premiumUnits);
+            foreach (var line in goods)
+                CavesOfOoo.Concerns.ConcernItems.TakeCarried(buyer, line.Blueprint, line.Units);
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record("trade", "DemandSetAside", actor: null, target: buyer,
-                    payload: new { place = demand.Place, site = demand.SiteId, wants = blueprint, units = premiumUnits, held = demand.Units, need = definition.Need });
+                    payload: new { place = demand.Place, site = demand.SiteId, wants = definition.Wants, units = premiumUnits, held = demand.Units, need = definition.Need });
             if (demand.Units >= definition.Need) demand.Fulfil(definition);
             return true;
         }

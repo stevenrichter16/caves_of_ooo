@@ -169,7 +169,7 @@ namespace CavesOfOoo.Tests
 
             // The same broken thing also says the inn is buying the fish it is not
             // catching: one installation, two livings, both readable where it stands.
-            Assert.That(string.Join(" ", menu), Does.Contain("The inn is buying lake perch while it is gapped."));
+            Assert.That(string.Join(" ", menu), Does.Contain("The inn is buying lake perch and cutlass perch while it is gapped."));
 
             Sell(tine, Carry(tine, "SalvagedTimber", Need), tine.Quartermaster);
             var staked = new List<string>();
