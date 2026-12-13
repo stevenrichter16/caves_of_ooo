@@ -1,3 +1,5 @@
+**December 13, 2026 — Wellmeet’s rebuilt oven.** One harvested bulb and the used guide bought a knotflax seed from Orrava. On the matched branch the traveler cooked the same bulb at the oven, healed three HP, and kept the guide and the meal’s +20 cold resistance through Continue. Both pack and world cooking worked. Twelve new native cases passed. Six earlier reader assertions still failed on both versions. [Wellmeet oven and harvest](Verification/MachineSystems/VillageOvenHarvest20261213/README.md)
+
 **Tine’s elder explains the fish price before a repair.** One earned perch sold to Kesset for five drams with the weir gapped and two with it operating. Both sales survived Continue. [Matched Tine sales](Verification/MachineSystems/TineWeirCatchChoice20261213/README.md)
 
 **Cinderhold’s loading verge.** The box and the smith’s pickup menu explain which goods to leave for collection and where to sell choir-iron ore. A matched saved-town replay took the original pump ore from the box to Brinna’s shelf for six drams. [Cinderhold playtest](Verification/MachineSystems/WorkshopOrePickup20261213/README.md)

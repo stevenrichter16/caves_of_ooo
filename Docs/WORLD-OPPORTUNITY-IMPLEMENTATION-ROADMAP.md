@@ -1,3 +1,5 @@
+**Use a harvest at a working settlement fitting for #21–27 and #39.** The same bulb can help buy a finite seed from a Tent-Right farmer, supply Pell’s cash order, or become a cold-resistant meal at a repaired public oven. The first and third outcomes were played from the same crop. See the separate Pell receipt for the second. [Wellmeet oven and harvest](Verification/MachineSystems/VillageOvenHarvest20261213/README.md)
+
 **Show the local cost of completing a project for #33 and #39.** At Tine a fisher can sell the catch before restoring the weir or trade afterward at the ordinary price. The elder gives the terms before either repair approach. [Matched Tine sales](Verification/MachineSystems/TineWeirCatchChoice20261213/README.md)
 
 **Compare a physical pickup with a counter sale for #33 and #39.** A two-pound ore from the mine pump fits easily into the pack. Staging it at the verge would still require walking to the smith, so the marked spot now explains which materials warrant a pickup. [Cinderhold playtest](Verification/MachineSystems/WorkshopOrePickup20261213/README.md)

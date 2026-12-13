@@ -59,7 +59,7 @@ namespace CavesOfOoo.Core
             if (source == null || (exact && !source.Current(actor, zone)))
                 return Fail("no_fire", selected || exact ? "That fire is no longer usable." : NoReadyFire);
             Entity station = source.Owner;
-            bool boundSource = selected || source.Improvised || exact;
+            bool boundSource = selected || source.RequiresBoundSource || exact;
             bool own = transaction == null;
             transaction ??= new InventoryTransaction();
             try
@@ -173,8 +173,7 @@ namespace CavesOfOoo.Core
         {
             var found = new List<Entity>();
             if (actor == null || zone?.GetEntityCell(actor) == null) return found;
-            foreach (var entity in zone.GetReadOnlyEntitiesWithPart<CampfirePart>())
-                if (new StationProof(entity, zone).Current(actor, zone)) found.Add(entity);
+            foreach (var source in AuthoredBeside(actor, zone)) found.Add(source.Owner);
             foreach (var source in ImprovisedBeside(actor, zone)) found.Add(source.Owner);
             return found;
         }
@@ -188,14 +187,25 @@ namespace CavesOfOoo.Core
                     && new StationProof(fire, zone).Current(actor, zone)) yield return fire;
         }
 
-        private static StationProof FindStation(Entity actor, Zone zone, bool allowImprovised)
+        private static IEnumerable<StationProof> AuthoredBeside(Entity actor, Zone zone)
         {
-            if (actor == null || zone?.GetEntityCell(actor) == null) return null;
             foreach (var entity in zone.GetReadOnlyEntitiesWithPart<CampfirePart>())
             {
                 var source = new StationProof(entity, zone);
-                if (source.Current(actor, zone)) return source;
+                if (source.Current(actor, zone)) yield return source;
             }
+            foreach (var entity in zone.GetReadOnlyEntitiesWithPart<OvenSitePart>())
+            {
+                if (entity.HasPart<CampfirePart>()) continue;
+                var source = new StationProof(entity, zone);
+                if (!source.Improvised && source.Current(actor, zone)) yield return source;
+            }
+        }
+
+        private static StationProof FindStation(Entity actor, Zone zone, bool allowImprovised)
+        {
+            if (actor == null || zone?.GetEntityCell(actor) == null) return null;
+            foreach (var source in AuthoredBeside(actor, zone)) return source;
             if (allowImprovised)
                 foreach (var source in ImprovisedBeside(actor, zone)) return source;
             return null;
@@ -245,7 +255,7 @@ namespace CavesOfOoo.Core
                     {
                         if (entity.HasPart<CampfirePart>() || !seen.Add(entity) || !entity.HasEffect<BurningEffect>()) continue;
                         var source = new StationProof(entity, zone);
-                        if (source.Current(actor, zone)) yield return source;
+                        if (source.Improvised && source.Current(actor, zone)) yield return source;
                     }
                 }
             }
@@ -262,6 +272,8 @@ namespace CavesOfOoo.Core
             internal readonly Entity Owner;
             readonly Cell anchor;
             readonly CampfirePart campfire;
+            readonly OvenSitePart oven;
+            readonly RepairableSiteState workingSite;
             readonly PhysicsPart physics;
             readonly FuelPart fuel;
             readonly ThermalPart thermal;
@@ -271,13 +283,19 @@ namespace CavesOfOoo.Core
             readonly DestructiblePart structure;
             readonly RenderPart render;
 
-            internal bool Improvised => campfire == null;
+            internal bool Improvised => campfire == null && workingSite == null;
+            internal bool RequiresBoundSource => campfire == null;
 
             internal StationProof(Entity owner, Zone zone)
             {
                 Owner = owner; anchor = zone.GetEntityCell(owner);
                 campfire = owner.GetPart<CampfirePart>(); physics = owner.GetPart<PhysicsPart>();
                 fuel = owner.GetPart<FuelPart>(); thermal = owner.GetPart<ThermalPart>();
+                if (campfire == null)
+                {
+                    oven = owner.GetPart<OvenSitePart>();
+                    workingSite = oven?.WorkingSite(zone);
+                }
                 finite = campfire != null && campfire.FiniteCooking;
                 if (Improvised)
                 {
@@ -298,6 +316,9 @@ namespace CavesOfOoo.Core
                     || !ReferenceEquals(fuel, Owner.GetPart<FuelPart>()) || (fuel != null && fuel.ParentEntity != Owner)
                     || !ReferenceEquals(thermal, Owner.GetPart<ThermalPart>()) || (thermal != null && thermal.ParentEntity != Owner)
                     || SpatialQuery.Distance(zone, actor, Owner) > 1) return false;
+                if (workingSite != null)
+                    return ReferenceEquals(oven, Owner.GetPart<OvenSitePart>()) && oven.ParentEntity == Owner
+                        && ReferenceEquals(workingSite, oven.WorkingSite(zone)) && DisclosedTo(actor, zone);
                 if (Improvised) return BurningSceneryCurrent(actor, zone);
                 return campfire.ParentEntity == Owner && campfire.FiniteCooking == finite
                     && (!finite || (fuel != null && thermal != null && Finite(fuel.FuelMass) && fuel.FuelMass > 0
@@ -307,7 +328,11 @@ namespace CavesOfOoo.Core
             internal bool SelectedCurrent(Entity actor, Zone zone)
             {
                 if (!Current(actor, zone)) return false;
-                if (Improvised) return true;
+                return RequiresBoundSource || DisclosedTo(actor, zone);
+            }
+
+            private bool DisclosedTo(Entity actor, Zone zone)
+            {
                 if (!WorldResourceActions.ActorCurrent(actor, zone)) return false;
                 foreach (var contact in zone.GetOccupiedCells(Owner))
                     if (VisibleContact(actor, contact) && WorldResourceActions.DisclosedGroundOccupant(Owner, zone, contact)) return true;

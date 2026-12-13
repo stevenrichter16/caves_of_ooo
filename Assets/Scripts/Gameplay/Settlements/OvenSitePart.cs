@@ -7,12 +7,44 @@ namespace CavesOfOoo.Core
     /// - Aura lifecycle (starts/stops particle FX based on repair stage)
     /// - Proximity ambient messages (one-shot per zone visit when player is adjacent)
     /// </summary>
-    public class OvenSitePart : Part
+    public class OvenSitePart : Part, IDescribeState
     {
         public override string Name => "OvenSite";
 
         public string SettlementId;
         public string SiteId;
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 30;
+
+        private RepairableSiteState InstalledSite(Zone zone)
+        {
+            var owner = ParentEntity;
+            if (zone == null || SettlementId != zone.ZoneID || SiteId != SettlementSiteDefinitions.VillageOvenSiteId
+                || owner?.GetPart<OvenSitePart>() != this || owner.GetPart<PhysicsPart>()?.Takeable != false
+                || owner.GetProperty("SettlementId") != SettlementId || owner.GetProperty("SettlementSiteId") != SiteId
+                || !WorldResourceActions.Ground(owner, zone)) return null;
+            var site = PlaceConditionLightPart.SettlementAt(zone)?.ExistingSettlement(SettlementId)?.GetSite(SiteId);
+            return site?.SiteType == RepairableSiteType.HeatStone ? site : null;
+        }
+
+        private static bool HeatsFood(RepairStage stage)
+            => stage == RepairStage.TemporarilyPurified || stage == RepairStage.StableRepair
+                || stage == RepairStage.ImprovedWithCaretaker;
+
+        internal RepairableSiteState WorkingSite(Zone zone)
+        {
+            var site = InstalledSite(zone);
+            return site != null && HeatsFood(site.Stage) ? site : null;
+        }
+
+        public string DescribeState(DescribeContext context)
+        {
+            var site = InstalledSite(context.Zone ?? ParentEntity?.SpatialZone);
+            if (site == null) return null;
+            return HeatsFood(site.Stage) ? "Stand beside the oven to cook food from your pack."
+                : "Mend the firebox to cook here.";
+        }
 
         private int _renderFrameCounter;
         private bool _proximityMessageShown;

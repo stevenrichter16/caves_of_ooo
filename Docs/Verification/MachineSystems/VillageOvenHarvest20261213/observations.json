@@ -1,0 +1,656 @@
+{
+  "baseline": "0e99027f7",
+  "native_environment": "Unity 6000.3.4f1, Apple M5, macOS 26.0",
+  "source_checkpoints_verified": 8,
+  "native": {
+    "cases": 241,
+    "baseline_pass": 228,
+    "final_pass": 235,
+    "now_passing": [
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.AQuotedOvenCannotUseItsSitePartAfterThatPartMovesToAnotherOven",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.SelectedVillageOvenCannotFallbackOrSpendWhenLosingHeat(False)",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.SelectedVillageOvenCannotFallbackOrSpendWhenLosingHeat(True)",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.TrackedVillageOvenMatchesSavedStageInPackAndWorld(TemporarilyPurified,True)",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.TrackedVillageOvenMatchesSavedStageInPackAndWorld(StableRepair,True)",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.TrackedVillageOvenMatchesSavedStageInPackAndWorld(ImprovedWithCaretaker,True)",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.VillageOvenMenuCooksOnlyTheSelectedPerchStack"
+    ],
+    "failed_on_both": [
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.AColdNeighborDoesNotHideAnotherReadyFireAndAnOldCookQuoteCannotSpend",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.PerchPackAndReaderUseTheSameLegacyOrFiniteReadinessAsTheCookingStation(False,25.0f,0.0f,True)",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.PerchPackAndReaderUseTheSameLegacyOrFiniteReadinessAsTheCookingStation(True,149.99f,7.0f,False)",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.PerchPackAndReaderUseTheSameLegacyOrFiniteReadinessAsTheCookingStation(True,500.0f,0.0f,False)",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.PerchPackAndReaderUseTheSameLegacyOrFiniteReadinessAsTheCookingStation(True,150.0f,1.0f,True)",
+      "CavesOfOoo.Tests.FiniteCookingSourceTests.UnheatedPerchExplainsOptionalCookingAndStillOffersRawEat"
+    ],
+    "raw_report_hashes": {
+      "baseline-comparable.xml": "4201d52c1b077ccfc187d277ef2c0f670807a529480963a325d46d9db6ead2a3",
+      "final-comparable.xml": "f6fa6b089b02d16849cfbdf19b30a5382fc31c45efe5fe12a77dfa18cdd85477"
+    }
+  },
+  "play": {
+    "picked": {
+      "tick": 550,
+      "zone": "WorldMap",
+      "health": "40/40",
+      "player_drams": 50,
+      "player_location": [
+        32,
+        9
+      ],
+      "items": [
+        {
+          "id": "7203",
+          "item": "Hearthbulb",
+          "units": 2,
+          "owner": "2699"
+        },
+        {
+          "id": "7205",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "2699"
+        }
+      ],
+      "meal": null
+    },
+    "single-at-farmer": {
+      "tick": 2500,
+      "zone": "Overworld.8.16.0",
+      "health": "23/40",
+      "player_drams": 50,
+      "player_location": [
+        56,
+        19
+      ],
+      "items": [
+        {
+          "id": "2f9b0ef3ce914689b360a13ca4e82006",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": [
+            56,
+            19
+          ]
+        },
+        {
+          "id": "7203",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7205",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "10263",
+          "item": "OvenBuildersGuide",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12639",
+          "item": "KnotflaxSeed",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "12640",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "12553"
+        }
+      ],
+      "meal": null
+    },
+    "traded": {
+      "tick": 2500,
+      "zone": "Overworld.8.16.0",
+      "health": "23/40",
+      "player_drams": 50,
+      "player_location": [
+        56,
+        19
+      ],
+      "items": [
+        {
+          "id": "2f9b0ef3ce914689b360a13ca4e82006",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": [
+            56,
+            19
+          ]
+        },
+        {
+          "id": "7205",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12639",
+          "item": "KnotflaxSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12640",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "7203",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "10263",
+          "item": "OvenBuildersGuide",
+          "units": 1,
+          "owner": "12553"
+        }
+      ],
+      "meal": null
+    },
+    "traded-reloaded": {
+      "tick": 2500,
+      "zone": "Overworld.8.16.0",
+      "health": "23/40",
+      "player_drams": 50,
+      "player_location": [
+        56,
+        19
+      ],
+      "items": [
+        {
+          "id": "2f9b0ef3ce914689b360a13ca4e82006",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": [
+            56,
+            19
+          ]
+        },
+        {
+          "id": "7205",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12639",
+          "item": "KnotflaxSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12640",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "7203",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "10263",
+          "item": "OvenBuildersGuide",
+          "units": 1,
+          "owner": "12553"
+        }
+      ],
+      "meal": null
+    },
+    "earned-at-oven": {
+      "tick": 2990,
+      "zone": "Overworld.8.16.0",
+      "health": "23/40",
+      "player_drams": 50,
+      "player_location": [
+        2,
+        7
+      ],
+      "items": [
+        {
+          "id": "2f9b0ef3ce914689b360a13ca4e82006",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": [
+            56,
+            19
+          ]
+        },
+        {
+          "id": "7203",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7205",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "10263",
+          "item": "OvenBuildersGuide",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12639",
+          "item": "KnotflaxSeed",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "12640",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "12553"
+        }
+      ],
+      "meal": null
+    },
+    "roasted": {
+      "tick": 3000,
+      "zone": "Overworld.8.16.0",
+      "health": "23/40",
+      "player_drams": 50,
+      "player_location": [
+        2,
+        7
+      ],
+      "items": [
+        {
+          "id": "2f9b0ef3ce914689b360a13ca4e82006",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": [
+            56,
+            19
+          ]
+        },
+        {
+          "id": "7205",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "10263",
+          "item": "OvenBuildersGuide",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "14836",
+          "item": "RoastedHearthbulb",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12639",
+          "item": "KnotflaxSeed",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "12640",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "12553"
+        }
+      ],
+      "meal": null
+    },
+    "roasted-reloaded": {
+      "tick": 3000,
+      "zone": "Overworld.8.16.0",
+      "health": "23/40",
+      "player_drams": 50,
+      "player_location": [
+        2,
+        7
+      ],
+      "items": [
+        {
+          "id": "2f9b0ef3ce914689b360a13ca4e82006",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": [
+            56,
+            19
+          ]
+        },
+        {
+          "id": "7205",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "10263",
+          "item": "OvenBuildersGuide",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "14836",
+          "item": "RoastedHearthbulb",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12639",
+          "item": "KnotflaxSeed",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "12640",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "12553"
+        }
+      ],
+      "meal": null
+    },
+    "pack-cooked": {
+      "tick": 3000,
+      "zone": "Overworld.8.16.0",
+      "health": "23/40",
+      "player_drams": 50,
+      "player_location": [
+        2,
+        7
+      ],
+      "items": [
+        {
+          "id": "2f9b0ef3ce914689b360a13ca4e82006",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": [
+            56,
+            19
+          ]
+        },
+        {
+          "id": "7205",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "10263",
+          "item": "OvenBuildersGuide",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "14836",
+          "item": "RoastedHearthbulb",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12639",
+          "item": "KnotflaxSeed",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "12640",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "12553"
+        }
+      ],
+      "meal": null
+    },
+    "supper": {
+      "tick": 3010,
+      "zone": "Overworld.8.16.0",
+      "health": "26/40",
+      "player_drams": 50,
+      "player_location": [
+        2,
+        7
+      ],
+      "items": [
+        {
+          "id": "2f9b0ef3ce914689b360a13ca4e82006",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": [
+            56,
+            19
+          ]
+        },
+        {
+          "id": "7205",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "10263",
+          "item": "OvenBuildersGuide",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12639",
+          "item": "KnotflaxSeed",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "12640",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "12553"
+        }
+      ],
+      "meal": {
+        "stat": "ColdResistance",
+        "duration": 100,
+        "bonus": 20,
+        "applied": 20
+      }
+    },
+    "supper-reloaded": {
+      "tick": 3010,
+      "zone": "Overworld.8.16.0",
+      "health": "26/40",
+      "player_drams": 50,
+      "player_location": [
+        2,
+        7
+      ],
+      "items": [
+        {
+          "id": "2f9b0ef3ce914689b360a13ca4e82006",
+          "item": "Hearthbulb",
+          "units": 1,
+          "owner": [
+            56,
+            19
+          ]
+        },
+        {
+          "id": "7205",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "10263",
+          "item": "OvenBuildersGuide",
+          "units": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "12639",
+          "item": "KnotflaxSeed",
+          "units": 1,
+          "owner": "12553"
+        },
+        {
+          "id": "12640",
+          "item": "HearthbulbSeed",
+          "units": 1,
+          "owner": "12553"
+        }
+      ],
+      "meal": {
+        "stat": "ColdResistance",
+        "duration": 100,
+        "bonus": 20,
+        "applied": 20
+      }
+    }
+  },
+  "ordinary_input_receipts": {
+    "harvest/crop.labels.txt": [
+      "You see a hearthbulb crop.",
+      "Enter Select    Esc Back    F1 Details",
+      "h",
+      "harvest onto the ground",
+      "a",
+      "harvest into your pack",
+      "b",
+      "harvest: 3x seeds, no produce",
+      "x",
+      "examine",
+      "c",
+      "<< everything here",
+      "Action details",
+      "Cut the plant and leave 2 × hearthbulb and 1 × hearthbulb seed on this tile."
+    ],
+    "harvest/agreed-barter.labels.txt": [
+      "Barter",
+      "Orrava Waterkept, farmer",
+      "Receipts   [R]",
+      "Goods and salt",
+      "Specials change after a game day. Staples return periodically.",
+      "Oven repaired: baking joins the next consignment.",
+      "Merchant’s goods",
+      "Item",
+      "In offer",
+      "Value",
+      "gladroot seed",
+      "0 / 3",
+      "8",
+      "starapple",
+      "0 / 1",
+      "12",
+      "emberwheat seed",
+      "0 / 2",
+      "12",
+      "knotflax seed",
+      "Special stock",
+      "1 / 1",
+      "10",
+      "hearthbulb seed",
+      "Special stock",
+      "0 / 1",
+      "10",
+      "pale-salt",
+      "0 / 13",
+      "19",
+      "Your pack",
+      "Item",
+      "In offer",
+      "Value",
+      "watering grimoire",
+      "0 / 1",
+      "12",
+      "gladroot seed",
+      "0 / 4",
+      "1",
+      "emberwheat seed",
+      "0 / 2",
+      "2",
+      "healing tonic",
+      "0 / 2",
+      "6",
+      "dried meat",
+      "0 / 2",
+      "2",
+      "God Recipe Book",
+      "0 / 1",
+      "0",
+      "hearthbulb",
+      "1 / 1",
+      "2",
+      "hearthbulb seed",
+      "0 / 1",
+      "1",
+      "oven builder's guide",
+      "1 / 1",
+      "8",
+      "oven builder's guide",
+      "1 / 1 in offer   ·   1 lb total   ·   8 value for the marked goods",
+      "Examine   [F1]",
+      "Give 10   Take 10   Even.",
+      "[Enter / →] Add one     [←] Remove one     [A] All     [S] Add salt     [O] Offer     [Tab] Switch side     [Esc] Close"
+    ],
+    "return-to-square/before-cook.labels.txt": [
+      "You see a repaired oven.",
+      "Enter Select    Esc Back    F1 Details",
+      "x",
+      "examine",
+      "a",
+      "<< everything here"
+    ],
+    "release-cook/cook-at-rebuilt-oven.labels.txt": [
+      "You see a repaired oven.",
+      "Enter Select    Esc Back    F1 Details",
+      "x",
+      "examine",
+      "a",
+      "cook this stack over repaired oven [hearthbulb]",
+      "b",
+      "<< everything here"
+    ],
+    "release-continue/roast-details.labels.txt": [
+      "roasted hearthbulb",
+      "[Enter] Close   [Esc] Back",
+      "EXAMINE",
+      "The split skin holds a soft, sweet center. A small",
+      "meal that keeps well in its own wrapper.",
+      "",
+      "USE & MECHANICS",
+      "",
+      "Eat one unit. Heals 2d4 HP.",
+      "+20 cold resistance for 100 of your turns. Replaces",
+      "your previous prepared meal.",
+      "Tactical use: Share this meal with an adjacent",
+      "companion. Its preparation replaces their previous",
+      "meal and expires on their turns. Resistance does",
+      "not grant immunity or prevent freezing. Spend one",
+      "item and your own action; only a living willing",
+      "party member within reach can receive it. Self-use",
+      "remains available.",
+      "",
+      "Type",
+      "Food",
+      "Weight",
+      "1 lb each",
+      "Close",
+      "Back"
+    ]
+  },
+  "private_archive": "/Users/steven/coo-verification/runs/VillageOvenHarvest20261213"
+}

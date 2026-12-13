@@ -1,3 +1,5 @@
+**A repaired village oven cooks the food a traveler brings.** It uses the same cooking action as other sources of heat. A temporary mend supplies heat while it holds. A lasting repair also opens the farmer’s existing baked-food consignment. [Wellmeet oven and harvest](Verification/MachineSystems/VillageOvenHarvest20261213/README.md)
+
 **A repair can close a market as well as open a service.** While a player still has a choice, the local resident can explain who buys the goods and what changes once the equipment works. At Tine this appears on the first offer and on already accepted work. [Matched Tine sales](Verification/MachineSystems/TineWeirCatchChoice20261213/README.md)
 
 **Explain the destination when someone sets down the load.** Cinderhold’s verge names the three goods its porter can collect and the counter that buys ore. The read works at the fitting before a traveler commits to the walk. [Cinderhold playtest](Verification/MachineSystems/WorkshopOrePickup20261213/README.md)
