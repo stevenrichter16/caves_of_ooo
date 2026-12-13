@@ -261,8 +261,9 @@ namespace CavesOfOoo.Core
         private string DescribeAfflictions()
         {
             var effects = ParentEntity?.GetPart<StatusEffectsPart>()?.GetAllEffects();
-            if (effects == null || effects.Count == 0) return string.Empty;
-            string result = "\nAfflicted:";
+            string heading = CellStatusReadout.EffectHeading(effects);
+            if (heading == null) return string.Empty;
+            string result = "\n" + heading;
             for (int i = 0; i < effects.Count; i++)
                 if (effects[i] != null) result += "\n  - " + EffectDescriber.Describe(effects[i]);
             return result;

@@ -182,6 +182,32 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SittingIsAnActivityInLookExamineAndThePileMenu()
+        {
+            var zone = new Zone("Z");
+            Reveal(zone, 7, 5);
+            var seated = Viper(zone, 7, 5);
+            var chair = new Entity { ID = "chair", BlueprintName = "Chair" };
+            chair.AddPart(new RenderPart { DisplayName = "chair" });
+            zone.AddEntity(chair, 7, 5);
+            seated.ApplyEffect(new SittingEffect());
+            var lines = new System.Collections.Generic.List<string>();
+            CellStatusReadout.AppendAfflictionLines(seated, lines);
+            Assert.AreEqual("Activity:", lines[0]);
+            Assert.That(string.Join(" ", lines), Does.Contain("Sitting"));
+            var examine = seated.GetPart<ExaminablePart>() ?? new ExaminablePart();
+            if (examine.ParentEntity == null) seated.AddPart(examine);
+            Assert.That(examine.BuildExamineLine(), Does.Contain("Activity:").And.Not.Contain("Afflicted:"));
+            var menu = CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(seated, zone.GetCell(7, 5), zone);
+            Assert.That(menu[0], Does.EndWith("activity:").IgnoreCase);
+            seated.ApplyEffect(new PoisonedEffect(8, "1d2"));
+            lines.Clear();
+            CellStatusReadout.AppendAfflictionLines(seated, lines);
+            Assert.AreEqual("Status:", lines[0]);
+            Assert.That(string.Join(" ", lines), Does.Contain("poison").IgnoreCase.And.Contain("sitting").IgnoreCase);
+        }
+
+        [Test]
         public void MenuStatusBlock_ListsAfflictions_TheHerbalistRepro()
         {
             // The reported bug, round two: "Rotwood Herbalist" + [HP]

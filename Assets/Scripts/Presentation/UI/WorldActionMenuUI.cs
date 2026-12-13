@@ -521,7 +521,7 @@ namespace CavesOfOoo.Rendering
             {
                 // Pile titles name the pile, not the target — re-own the
                 // header so the afflictions cannot be misattributed.
-                lines[0] = target.GetDisplayName() + " - afflicted:";
+                lines[0] = target.GetDisplayName() + " - " + lines[0].ToLowerInvariant();
             }
 
             // A fire or torch always says its fuel and what that is in turns (not on a pile summary, whose lines are not about one thing).

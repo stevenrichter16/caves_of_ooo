@@ -213,7 +213,7 @@ namespace CavesOfOoo.Core
         // twin of the Jet Blast tile gap).
 
         /// <summary>
-        /// Append "Afflicted:" plus one line per live status effect on
+        /// Append an activity or status heading plus one line per live effect on
         /// <paramref name="entity"/> — the look-mode / FOCUS-panel long
         /// form. No-op for null entities and clean targets, so the
         /// common hover contributes zero lines.
@@ -225,15 +225,33 @@ namespace CavesOfOoo.Core
                 return;
 
             IReadOnlyList<Effect> effects = effectsPart.GetAllEffects();
-            if (effects == null || effects.Count == 0)
+            string heading = EffectHeading(effects);
+            if (heading == null)
                 return;
 
-            details.Add("Afflicted:");
+            details.Add(heading);
             for (int i = 0; i < effects.Count; i++)
             {
                 if (effects[i] != null)
                     details.Add("- " + EffectDescriber.Describe(effects[i]));
             }
+        }
+
+        internal static string EffectHeading(IReadOnlyList<Effect> effects)
+        {
+            if (effects == null || effects.Count == 0) return null;
+            bool activity = false, other = false, harmful = false;
+            foreach (var effect in effects)
+            {
+                if (effect == null) continue;
+                if (effect.IsOfTypes(Effect.TYPE_ACTIVITY | Effect.TYPE_VOLUNTARY) && !effect.IsOfType(Effect.TYPE_NEGATIVE))
+                    activity = true;
+                else
+                    other = true;
+                harmful |= effect.IsOfType(Effect.TYPE_NEGATIVE);
+            }
+            if (!other) return activity ? "Activity:" : null;
+            return harmful && !activity ? "Afflicted:" : "Status:";
         }
 
 
