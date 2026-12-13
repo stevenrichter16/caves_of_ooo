@@ -73,16 +73,10 @@ Screenshots land in the same folder as 1280x800 PNGs.
 
 ## Isolation and cleanup
 
-The build writes to `~/Library/Application Support/<company>/<product>/` and to the
-standalone preferences domain of its application identifier. Back that domain up before the
-first launch and restore it at the end:
-
-```
-defaults export com.DefaultCompany.2D-URP /tmp/prefs-backup.plist
-# ... play ...
-defaults import com.DefaultCompany.2D-URP /tmp/prefs-backup.plist
-```
-
-The owner's own save, preferences and open Editor are never touched by any of this.
+The build writes saves to `~/Library/Application Support/CavesOfOooPlaytests/<product>/`.
+Set a distinct `COO_BUILD_PRODUCT` for a new session. The harness bundle identifier
+`com.cavesofooo.playharness` gives it a separate macOS preferences domain. Keep player
+saves and preferences out of the test setup. To Continue an earlier playtest, copy that
+test product’s Saves directory into the new test product before launching.
 
 Written up from the night it was built: [the livelihood report](../../Docs/OVERNIGHT-LIVELIHOOD-REPORT-2026-12-12.md).
