@@ -152,14 +152,17 @@ namespace CavesOfOoo.Rendering
             int available = Math.Max(1, BarterDeal.Units(item));
             int selected = Math.Clamp(selectedCount ?? available, 1, available);
             int price = buying ? TradeSystem.GetBuyPrice(item, perf, trader, selected) : TradeSystem.GetSellPrice(item, perf, trader, selected);
-            long after = (long)TradeSystem.GetDrams(actor) + (buying ? -price : price);
+            int purse = TradeSystem.GetDrams(actor);
+            long after = (long)purse + (buying ? -price : price);
+            string funds = after < 0
+                ? $"Need {-after} more dram{(after == -1 ? "" : "s")}."
+                : $"Drams after: {after}.";
             var pack = actor.GetPart<InventoryPart>();
             long weight = (pack?.GetCarriedWeight() ?? 0L) + (buying ? 1L : -1L) * InventoryPart.GetItemWeight(item) / available * selected;
             string quantity = selected == available ? "the entire stack: " + Units(item) : selected + " of " + available;
             return BaseItem(item) + "\n\n" + (buying ? "Buy " : "Sell ") + quantity + ".\n"
-                + Weight(item) + "\nPrice: " + price + " drams.\nDrams now: " + TradeSystem.GetDrams(actor) + ". Drams after: " + after + ".\n"
+                + Weight(item) + "\nPrice: " + price + " drams.\nDrams now: " + purse + ". " + funds + "\n"
                 + "Pack weight after: " + weight + "."
-                + (after < 0 ? "\nYou cannot afford this purchase." : "")
                 + (pack != null && pack.GetMaxCarryWeight() >= 0 && weight > pack.GetMaxCarryWeight() ? "\nThis leaves you overburdened." : "")
                 + (pack != null && pack.MaxWeight >= 0 && weight > pack.MaxWeight ? "\nAbove your inventory's hard capacity." : "")
                 + "\nCurrent quote only; the trade rechecks price, stock and permission.";

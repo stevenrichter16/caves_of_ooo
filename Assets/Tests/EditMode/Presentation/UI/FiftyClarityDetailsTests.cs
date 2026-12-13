@@ -178,6 +178,21 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1000, TradeSystem.GetDrams(actor)); Assert.AreEqual(3, item.GetPart<StackerPart>().StackCount);
         }
 
+        [Test]
+        public void UnaffordableGearShowsWhatTheBuyerStillNeeds()
+        {
+            var trader = factory.CreateEntity("Player");
+            var item = Loose("workshop sword", 2, 1);
+            item.AddPart(new CommercePart { Value = 30 });
+            trader.GetPart<InventoryPart>().AddObject(item);
+            TradeSystem.SetDrams(actor, 10);
+            int price = TradeSystem.GetBuyPrice(item, TradeSystem.GetTradePerformance(actor), trader);
+            string text = Detail("Trade", actor, trader, item, true, null, null);
+            Assert.That(text, Does.Contain("Need " + (price - 10) + " more drams"));
+            Assert.That(text, Does.Not.Contain("Drams after: -"));
+            Assert.That(TradeSystem.GetDrams(actor), Is.EqualTo(10));
+        }
+
         [Test] public void HandlingShowsActorGatesAndRangeWithoutConfusingStackWeightWithLift()
         {
             var item = Loose("small stones", 2, 20); Pack.AddObject(item);
