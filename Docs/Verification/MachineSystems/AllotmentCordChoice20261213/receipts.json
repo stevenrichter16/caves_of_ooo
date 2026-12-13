@@ -1,0 +1,308 @@
+{
+  "baseline": "0cf512fe1",
+  "local_run": "/Users/steven/coo-verification/runs/AllotmentCordChoice20261213",
+  "tests": {
+    "before": {
+      "passed": 0,
+      "failed": 5,
+      "skipped": 0,
+      "total": 5
+    },
+    "tested": {
+      "passed": 319,
+      "failed": 0,
+      "skipped": 0,
+      "total": 319
+    }
+  },
+  "input_hashes": {
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/nell-sent-fiber-earned/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz": "bdcf36aca99e08c64d5ae80ff114743696cbb1df9e02dfbb92cba9175c8a7607",
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/nell-sent-fiber-earned/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz.bak": "3fc25da77075cf4d7855ee0de1337d340ae316bfaab7259ae1d78849aa3ec405",
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/nell-sent-fiber-earned/c6079358f8fc4e4d83fd8416612932e3/Quick.json.bak": "82f62e4a5f4f267677863efb55c55a15adf2787256103a217e16d3224cb92ebc",
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/nell-sent-fiber-earned/c6079358f8fc4e4d83fd8416612932e3/Quick.json": "fa9bd66f2d6ca4e04593813667fa82bb6d35247e00e2a21b23d38d1e0de5106b"
+  },
+  "checkpoints": {
+    "origin": {
+      "tick": 1930,
+      "zone": "Overworld.2.6.0",
+      "player_at": [
+        65,
+        15
+      ],
+      "health": "40/40",
+      "purse": 50,
+      "goods": [
+        {
+          "id": "7202",
+          "item": "FireClay",
+          "units": 4
+        },
+        {
+          "id": "7204",
+          "item": "Hearthbulb",
+          "units": 1
+        },
+        {
+          "id": "9282",
+          "item": "KnotflaxCord",
+          "units": 2
+        }
+      ],
+      "wells": [
+        {
+          "id": "7184",
+          "bp": "RepairLinedWell",
+          "cell": [
+            58,
+            9
+          ],
+          "repaired": false
+        },
+        {
+          "id": "7185",
+          "bp": "RepairRopeWell",
+          "cell": [
+            66,
+            9
+          ],
+          "repaired": false
+        }
+      ]
+    },
+    "at-well": {
+      "tick": 2090,
+      "zone": "Overworld.2.6.0",
+      "player_at": [
+        65,
+        10
+      ],
+      "health": "40/40",
+      "purse": 50,
+      "goods": [
+        {
+          "id": "7202",
+          "item": "FireClay",
+          "units": 4
+        },
+        {
+          "id": "7204",
+          "item": "Hearthbulb",
+          "units": 1
+        },
+        {
+          "id": "9282",
+          "item": "KnotflaxCord",
+          "units": 2
+        }
+      ],
+      "wells": [
+        {
+          "id": "7184",
+          "bp": "RepairLinedWell",
+          "cell": [
+            58,
+            9
+          ],
+          "repaired": false
+        },
+        {
+          "id": "7185",
+          "bp": "RepairRopeWell",
+          "cell": [
+            66,
+            9
+          ],
+          "repaired": false
+        }
+      ]
+    },
+    "repaired-final": {
+      "tick": 2100,
+      "zone": "Overworld.2.6.0",
+      "player_at": [
+        65,
+        10
+      ],
+      "health": "40/40",
+      "purse": 50,
+      "goods": [
+        {
+          "id": "7202",
+          "item": "FireClay",
+          "units": 4
+        },
+        {
+          "id": "7204",
+          "item": "Hearthbulb",
+          "units": 1
+        },
+        {
+          "id": "9282",
+          "item": "KnotflaxCord",
+          "units": 1
+        }
+      ],
+      "wells": [
+        {
+          "id": "7184",
+          "bp": "RepairLinedWell",
+          "cell": [
+            58,
+            9
+          ],
+          "repaired": false
+        },
+        {
+          "id": "7185",
+          "bp": "RepairRopeWell",
+          "cell": [
+            66,
+            9
+          ],
+          "repaired": true
+        }
+      ]
+    },
+    "repaired-continued": {
+      "tick": 2100,
+      "zone": "Overworld.2.6.0",
+      "player_at": [
+        65,
+        10
+      ],
+      "health": "40/40",
+      "purse": 50,
+      "goods": [
+        {
+          "id": "7202",
+          "item": "FireClay",
+          "units": 4
+        },
+        {
+          "id": "7204",
+          "item": "Hearthbulb",
+          "units": 1
+        },
+        {
+          "id": "9282",
+          "item": "KnotflaxCord",
+          "units": 1
+        }
+      ],
+      "wells": [
+        {
+          "id": "7184",
+          "bp": "RepairLinedWell",
+          "cell": [
+            58,
+            9
+          ],
+          "repaired": false
+        },
+        {
+          "id": "7185",
+          "bp": "RepairRopeWell",
+          "cell": [
+            66,
+            9
+          ],
+          "repaired": true
+        }
+      ]
+    },
+    "net-and-water": {
+      "tick": 2170,
+      "zone": "Overworld.2.6.0",
+      "player_at": [
+        59,
+        10
+      ],
+      "health": "40/40",
+      "purse": 50,
+      "goods": [
+        {
+          "id": "7202",
+          "item": "FireClay",
+          "units": 2
+        },
+        {
+          "id": "7204",
+          "item": "Hearthbulb",
+          "units": 1
+        },
+        {
+          "id": "9283",
+          "item": "KnotflaxCastNet",
+          "units": 1
+        }
+      ],
+      "wells": [
+        {
+          "id": "7184",
+          "bp": "RepairLinedWell",
+          "cell": [
+            58,
+            9
+          ],
+          "repaired": true
+        },
+        {
+          "id": "7185",
+          "bp": "RepairRopeWell",
+          "cell": [
+            66,
+            9
+          ],
+          "repaired": false
+        }
+      ]
+    },
+    "net-continued": {
+      "tick": 2170,
+      "zone": "Overworld.2.6.0",
+      "player_at": [
+        59,
+        10
+      ],
+      "health": "40/40",
+      "purse": 50,
+      "goods": [
+        {
+          "id": "7202",
+          "item": "FireClay",
+          "units": 2
+        },
+        {
+          "id": "7204",
+          "item": "Hearthbulb",
+          "units": 1
+        },
+        {
+          "id": "9283",
+          "item": "KnotflaxCastNet",
+          "units": 1
+        }
+      ],
+      "wells": [
+        {
+          "id": "7184",
+          "bp": "RepairLinedWell",
+          "cell": [
+            58,
+            9
+          ],
+          "repaired": true
+        },
+        {
+          "id": "7185",
+          "bp": "RepairRopeWell",
+          "cell": [
+            66,
+            9
+          ],
+          "repaired": false
+        }
+      ]
+    }
+  }
+}

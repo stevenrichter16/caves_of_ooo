@@ -70,15 +70,33 @@ namespace CavesOfOoo.Core
                     + " The cold mist can drift and harm allies too. Throwing spends the bladder.";
                 return true;
             }
-            if (item.BlueprintName == "SalvagedTimber" || item.BlueprintName == "KnotflaxCord")
+            if (item.BlueprintName == "KnotflaxCord")
             {
-                bool timber = item.BlueprintName == "SalvagedTimber";
-                overview = timber
-                    ? "Use two lengths to brace a damaged wooden gate. Use one on a nearby trap that offers Jam mechanism. The jam is permanent.\nSound timber also fuels a hearth and makes camp boxes."
-                    : "Use one coil to replace a snapped well line.\nLay a snare on nearby open ground. It spends the coil and can catch anyone who crosses it.\nWeave three coils into a fish trap of your own.";
-                text = (timber
-                    ? "Two lengths brace a damaged wooden gate. One length makes a permanent wooden jam in a visible spike trap, bear trap, fire trap or pressure plate that offers the action. Stand beside that trap and choose Jam mechanism; a successful jam spends one length and cannot be removed or reclaimed. Recover timber from finite pallets or fallen frame salvage, or ask a mender."
-                    : "One coil replaces a snapped well line. Gather a dry knotflax bundle or harvest ripe knotflax from a tilled bed. Three coils weave a fish trap that holds two fish, where a bought wicker weir holds four: set it on the shore of a fishable pond and come back for the catch. One coil also lays a visible, single-use snare on adjacent empty ground. The first creature crossing it cannot move for two of its turns but can still attack or cast. You and your companions can be caught too; the spent cord cannot be recovered.")
+                overview = "Replace a snapped well line with 1 coil to draw water.";
+                var preparation = PreparationActions.Carried(actor, item) ? item.GetPart<PreparationRecipePart>() : null;
+                string trapCapacity = "";
+                foreach (var recipe in PreparationRecipeService.Recipes)
+                {
+                    if (recipe.Input != item.BlueprintName || preparation?.Allows(recipe) != true) continue;
+                    if (recipe.Id == PreparationRecipeService.CastNetRecipe)
+                        overview += $"\nWeave {recipe.Units} coils into a cast net. Cast at fish rings to catch one fish.";
+                    if (recipe.Id == PreparationRecipeService.WovenTrapRecipe)
+                    {
+                        overview += $"\nWeave {recipe.Units} coils into a fish trap. Set it beside a fishable pond and return for the catch.";
+                        trapCapacity = " The woven trap holds two fish. A bought wicker weir holds four.";
+                    }
+                }
+                overview += "\nOne coil sets a snare that can catch anyone, including you.";
+                text = overview + trapCapacity
+                    + "\nGather a dry knotflax bundle or harvest ripe knotflax from a tilled bed."
+                    + " To replace a well line, stand beside the damaged well and choose its repair action."
+                    + " Lay a snare on adjacent open ground. It holds the first creature that crosses it for two of its turns. The creature can still attack or cast. The spent cord cannot be recovered.";
+                return true;
+            }
+            if (item.BlueprintName == "SalvagedTimber")
+            {
+                overview = "Use two lengths to brace a damaged wooden gate. Use one on a nearby trap that offers Jam mechanism. The jam is permanent.\nSound timber also fuels a hearth and makes camp boxes.";
+                text = "Two lengths brace a damaged wooden gate. One length makes a permanent wooden jam in a visible spike trap, bear trap, fire trap or pressure plate that offers the action. Stand beside that trap and choose Jam mechanism; a successful jam spends one length and cannot be removed or reclaimed. Recover timber from finite pallets or fallen frame salvage, or ask a mender."
                     + " For repairs, stand beside the damaged object, examine it, then choose its repair action. Only successful work spends supplies.";
                 return true;
             }

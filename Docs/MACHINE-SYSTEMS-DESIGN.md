@@ -1,3 +1,5 @@
+**Show what the carried material can make.** Knotflax fishing guidance takes quantities and permissions from the recipes available on the selected coil. The reader distinguishes an active cast at visible fish rings from a trap that catches fish over time. [Matched allotment play](Verification/MachineSystems/AllotmentCordChoice20261213/README.md)
+
 **Choose who works recovered choir-iron.** A weaponsmith can spend a usable unit of choir-iron from her own shop on one blade in the next daily lot. A booked quench keeps priority. The ordinary forge applies the same effect to a compatible weapon the traveler owns. Both uses spend the ore once and can change what the player carries home. [Cinderhold workshop comparison](Verification/MachineSystems/CinderholdWorkedOre20261213/README.md)
 
 **Look at the goods before handing over a regional request.**

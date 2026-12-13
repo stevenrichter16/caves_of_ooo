@@ -1,3 +1,5 @@
+**Use harvested cord or use clay for #8, #33 and #39.** One coil restores the western allotment hoist. Two coils make a cast net, and two measures of lining clay can restore the other well on the same trip. Both routes provided drinking water and survived Continue. [Matched allotment play](Verification/MachineSystems/AllotmentCordChoice20261213/README.md)
+
 **Supply a workshop or keep the material for #21–27 and #39.** The ore from Cinderhold's mine pump now changes one long sword in Brinna's next lot. A trip to the public forge uses the same ore on a weapon the traveler already owns. A matched shop visit without the ore produced an ordinary sword. [Mine to smith and personal forge](Verification/MachineSystems/CinderholdWorkedOre20261213/README.md)
 
 **Use a fitting’s output to fill a town request for #21–27 and #39.** An earned piece of choir-iron from Cinderhold’s mine pump reached Orrit in Morrowfast. The supply offer recognizes materials the traveler brought from elsewhere and previews the reward. Orrit held it on his shelf. Porter collection of this ore remains open. [Mine to rope shop](Verification/MachineSystems/PumpOreRequest20261213/README.md)

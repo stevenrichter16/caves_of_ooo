@@ -83,6 +83,27 @@ namespace CavesOfOoo.Tests
             finally{scope.Factory.Blueprints.Add(missing,blueprint);}
             Assert.True(RepairCultivationSite.TryInstall(zone,scope.Factory));OriginalsRemain(zone,before);
         }
+        [Test] public void AllotmentNoticeExplainsBothWellRepairsInFreshAndSavedFields()
+        {
+            const string old = "A split catch-well lining takes two fire clay; the sound hoist well needs one knotflax cord.";
+            var zone = Plain();
+            Assert.True(RepairCultivationSite.TryInstall(zone, scope.Factory));
+            var notice = Role(zone, "notice").GetPart<ExaminablePart>();
+            var fresh = notice.GetDescriptionText();
+            Assert.That(fresh, Does.Contain("snapped hoist line").And.Contain("one knotflax cord")
+                .And.Contain("draw water").And.Contain("prepared lining clay").And.Not.Contain("sound hoist"));
+            notice.Text = old + " Tail of the saved notice.";
+            Assert.That(notice.GetDescriptionText(), Does.Contain("snapped hoist line").And.EndWith(" Tail of the saved notice."));
+            Assert.That(notice.Text, Does.StartWith(old), "Reading must not rewrite the save.");
+            var unrelated = scope.Factory.CreateEntity("Signpost").GetPart<ExaminablePart>();
+            unrelated.Text = old;
+            Assert.AreEqual(old, unrelated.GetDescriptionText());
+            unrelated.ParentEntity.ID = notice.ParentEntity.ID;
+            unrelated.ParentEntity.Properties[RepairCultivationSite.RoleKey] = "notice";
+            Assert.True(Plain("Other field").AddEntity(unrelated.ParentEntity, 5, 5));
+            Assert.AreEqual(old, unrelated.GetDescriptionText());
+        }
+
         [Test] public void PlacementPreservesPriorOwnersAndRepeatCannotRefillOrMoveAnything()
         {
             var zone=Plain();var oldItem=scope.Factory.CreateEntity("FireClay");Assert.True(zone.AddEntity(oldItem,63,11));

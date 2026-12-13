@@ -56,6 +56,10 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            if (owner?.ID == RepairCultivationSite.AnchorID && owner.BlueprintName == "Signpost"
+                && owner.SpatialZone?.ZoneID == RepairCultivationSite.ZoneID
+                && owner.GetProperty(RepairCultivationSite.RoleKey) == "notice" && owner.GetPart<ExaminablePart>() == this)
+                return Text?.Replace(RepairCultivationSite.LegacyWellRepairGuidance, RepairCultivationSite.WellRepairGuidance);
             if (owner?.BlueprintName == "GuestClothPole" && owner.GetPart<RestoredPlaceRestPart>()?.ParentEntity == owner)
                 return "A public guest-cloth pole at Gantry.";
             if (Text == GleanersDistrict.LegacyWellFlavor && owner?.GetPart<ExaminablePart>() == this)

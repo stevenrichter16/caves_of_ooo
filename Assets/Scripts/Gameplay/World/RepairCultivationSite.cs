@@ -11,7 +11,9 @@ namespace CavesOfOoo.Core
     public static class RepairCultivationSite
     {
         public const string ZoneID="Overworld.2.6.0", RoleKey="RepairCultivation.Role";
-        private const string AnchorID="repair-cultivation:allotment-notice";
+        internal const string AnchorID="repair-cultivation:allotment-notice";
+        internal const string LegacyWellRepairGuidance = "A split catch-well lining takes two fire clay; the sound hoist well needs one knotflax cord.";
+        internal const string WellRepairGuidance = "Replace a snapped hoist line with one knotflax cord to draw water. Patch a split catch-well lining with two measures of fire clay, prepared lining clay, or one of each.";
         private static readonly (string bp,string role,int x,int y,int stage)[] Specs={
             ("RepairLinedWell","lining",-4,-2,-1),("RepairRopeWell","rope",4,-2,-1),
             ("RepairWoodenGate","gate",0,3,-1),("RepairClayBank","clay",-4,1,-1),
@@ -65,7 +67,7 @@ namespace CavesOfOoo.Core
                     if(spec.role=="notice")
                     {
                         e.ID=AnchorID;e.GetPart<RenderPart>().DisplayName="allotment notice";
-                        e.GetPart<ExaminablePart>().Text="The allotment west of Morrowfast. A split catch-well lining takes two fire clay; the sound hoist well needs one knotflax cord. Two lengths of salvaged timber brace the jammed gate. Exposed clay, fallen timber and a dry cord bundle lie nearby. Examine a damaged object, then Repair it with carried supplies. The tilled rows grow knotflax for cord, hearthbulbs for roasting and seamleaf for vital brews. Harvest a ripe plant, pick up its produce and seed, then plant again in its empty bed. The seed keeper and Morrowfast provisioner sell seeds and inert sludge for compost. Plant a seed in a prepared bed, then carry one sludge to the fresh crop and choose compost before any wet growth: once per crop, growth stages take 25 percent less time. Compost supplies no water. Conjure Rain moistens planted crops; dry crops pause, while moist crops grow as time passes even while you are away.";
+                        e.GetPart<ExaminablePart>().Text="The allotment west of Morrowfast. "+WellRepairGuidance+" Two lengths of salvaged timber brace the jammed gate. Exposed clay, fallen timber and a dry cord bundle lie nearby. Examine a damaged object, then Repair it with carried supplies. The tilled rows grow knotflax for cord, hearthbulbs for roasting and seamleaf for vital brews. Harvest a ripe plant, pick up its produce and seed, then plant again in its empty bed. The seed keeper and Morrowfast provisioner sell seeds and inert sludge for compost. Plant a seed in a prepared bed, then carry one sludge to the fresh crop and choose compost before any wet growth: once per crop, growth stages take 25 percent less time. Compost supplies no water. Conjure Rain moistens planted crops; dry crops pause, while moist crops grow as time passes even while you are away.";
                     }
                     staged.Add(e);
                 }

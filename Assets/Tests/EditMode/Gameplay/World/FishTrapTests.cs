@@ -62,6 +62,29 @@ namespace CavesOfOoo.Tests
         string Read(Entity e) { var l = new List<string>(); StateReader.Collect(e, true, wild, wild.GetEntityCell(e), Actor, l); return string.Join(" ", l); }
         FishStockPart Stock() { FishPond.TryFind(wild, PondX0 - 1, PondY0 + 1, out var anchor); return anchor.GetPart<FishStockPart>(); }
 
+        [TestCase("braid_binding,bandage", true, true)]
+        [TestCase("weave_cast_net", true, false)]
+        [TestCase("weave_fish_trap", false, true)]
+        [TestCase("bandage", false, false)]
+        public void CordReaderShowsOnlyFishingChoicesThisStackSupports(string recipes, bool net, bool trap)
+        {
+            var cord = Carry("KnotflaxCord");
+            cord.GetPart<StackerPart>().StackCount = 2;
+            cord.GetPart<PreparationRecipePart>().RecipeIds = recipes;
+            var summary = ExamineDocumentBuilder.BuildInventory(cord, Actor).Sections.Single(s => s.Heading == "Field uses").Text;
+            Assert.True(MaterialUseDescription.TryDescribe(Actor, cord, null, out var details));
+            foreach (var page in new[] { summary, details })
+            {
+                Assert.That(page, Does.Contain("well line").And.Contain("draw water"));
+                Assert.AreEqual(net, page.Contains("cast net"), page);
+                Assert.AreEqual(trap, page.Contains("fish trap"), page);
+                if (net) Assert.That(page, Does.Contain("2 coils").And.Contain("fish rings"));
+                if (trap) Assert.That(page, Does.Contain("3 coils").And.Contain("return"));
+            }
+            Assert.AreEqual(2, cord.GetPart<StackerPart>().StackCount);
+            Assert.Contains(cord, Pack.Objects);
+        }
+
         [Test]
         public void ATravelingFisherCanWeaveACastNetAndTakeOneFishFromTheSharedPond()
         {
