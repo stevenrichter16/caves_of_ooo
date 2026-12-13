@@ -534,6 +534,142 @@ namespace CavesOfOoo.Tests
             TestContext.WriteLine($"second delivery paid {again}; rounds {camp.Demand.Rounds}; lots {camp.Demand.Lots}; units ever {camp.Demand.TotalUnits}");
         }
 
+        [TestCase(false, false, false)]
+        [TestCase(true, false, false)]
+        [TestCase(false, true, false)]
+        [TestCase(true, true, true)]
+        public void HandPatchAfterPaidRelapseUsesCurrentRepairAndKeepsOnlyPaidHistory(
+            bool readBuyerWhileBroken, bool continueBeforeReading, bool legacyCompletedBatch)
+        {
+            var camp = Arrive();
+            Assert.Greater(Sell(camp, Timber(camp, Need)), 0);
+            Assert.AreEqual((Need, 1, Need, true, 1),
+                (camp.Demand.Units, camp.Demand.Rounds, camp.Demand.TotalUnits, camp.Demand.Staked, camp.Demand.Lots));
+
+            turn = camp.Line.RelapseAtTurn.Value;
+            Assert.True(SettlementManager.Current.AdvanceSettlement(camp.Zone.ZoneID, turn));
+            Assert.AreEqual(RepairStage.Fouled, camp.Line.Stage);
+            if (readBuyerWhileBroken) Assert.That(camp.Read(), Does.Contain("Wants 6 more lengths of wood"));
+
+            var line = camp.Zone.GetAllEntities().Single(owner => owner.BlueprintName == "SurveyLine");
+            var site = camp.Zone.GetEntityCell(line);
+            var approach = new[] { (site.X - 1, site.Y), (site.X + 1, site.Y), (site.X, site.Y - 1), (site.X, site.Y + 1) }
+                .Select(at => camp.Zone.GetCell(at.Item1, at.Item2)).First(cell => cell != null && !cell.BlocksMovement(camp.Player));
+            Assert.True(camp.Zone.MoveEntity(camp.Player, approach.X, approach.Y));
+            site.IsVisible = site.Explored = approach.IsVisible = approach.Explored = true;
+            var pack = camp.Player.GetPart<InventoryPart>();
+            Assert.True(pack.AddObject(factory.CreateEntity("WillowHaftComponent")));
+            Assert.True(pack.AddObject(factory.CreateEntity("WillowHaftComponent")));
+            var patch = WorldInteractionSystem.GatherCellActions(line, site, camp.Player).Single(row =>
+                !row.IsDisabled && row.Command == "PlaceSiteRepair|Patch");
+            int purse = TradeSystem.GetDrams(camp.Player);
+            Assert.True(InventorySystem.PerformAction(camp.Player, patch.Via ?? line, patch.Command, camp.Zone));
+            Assert.False(pack.Objects.Any(item => item.BlueprintName == "WillowHaftComponent"));
+            Assert.AreEqual(RepairStage.TemporarilyPurified, camp.Line.Stage);
+            Assert.AreEqual(turn + 700, camp.Line.RelapseAtTurn);
+            Assert.AreEqual(purse, TradeSystem.GetDrams(camp.Player));
+
+            if (legacyCompletedBatch)
+            {
+                // An older save could retain completed-batch fields through a hand patch.
+                camp.Demand.Staked = true;
+                camp.Demand.Units = Need;
+            }
+            if (continueBeforeReading) ContinueCamp(camp);
+            string current = camp.Read();
+            Assert.That(current, Does.Contain("The patch on the survey line is holding")
+                .And.Contain("supplied this repair 1 time").And.Not.Contain("Six stakes cut from travellers' timber")
+                .And.Not.Contain("6 of 6"));
+            Assert.That(current, Does.Contain("less than a day").Or.Contain("14 hours"));
+            Assert.AreEqual((1, Need, 1, 0, 0),
+                (camp.Demand.Rounds, camp.Demand.TotalUnits, camp.Demand.Lots, camp.Demand.Remaining, camp.Shelf));
+            var nextDelivery = Timber(camp, Need);
+            Assert.AreEqual(Counter(camp, nextDelivery, Need),
+                TradeSystem.GetSellPrice(nextDelivery, TradeSystem.GetTradePerformance(camp.Player), camp.Dremma, Need));
+
+            turn = camp.Line.RelapseAtTurn.Value - 1;
+            Assert.False(SettlementManager.Current.AdvanceSettlement(camp.Zone.ZoneID, turn));
+            Assert.AreEqual(0, camp.Demand.Remaining);
+            turn++;
+            Assert.True(SettlementManager.Current.AdvanceSettlement(camp.Zone.ZoneID, turn));
+            Assert.That(camp.Read(), Does.Contain("Wants 6 more lengths of wood").And.Contain("supplied this repair 1 time"));
+            Assert.AreEqual(Need, camp.Demand.Remaining);
+            Assert.AreEqual(0, camp.Demand.Units);
+            Assert.Greater(Sell(camp, nextDelivery), 0);
+            Assert.AreEqual((Need, 2, 2 * Need, true, 2),
+                (camp.Demand.Units, camp.Demand.Rounds, camp.Demand.TotalUnits, camp.Demand.Staked, camp.Demand.Lots));
+            Assert.AreEqual(0, camp.Shelf);
+        }
+
+        [Test]
+        public void PaidPatchReaderRequiresBothOriginalRepairTermsAfterContinueAndRollback()
+        {
+            var camp = Arrive();
+            Assert.That(camp.Read(), Does.Contain("Wants 6 more lengths of wood"));
+            int Quote(Entity wood, int units) => TradeSystem.GetSellPrice(wood,
+                TradeSystem.GetTradePerformance(camp.Player), camp.Dremma, units);
+            var first = Timber(camp, 2);
+            int firstQuote = Quote(first, 2);
+            Assert.AreEqual(Worth(camp, first, 2), firstQuote);
+            Assert.AreEqual(firstQuote, Sell(camp, first));
+            Assert.That(camp.Read(), Does.Contain("Wants 4 more lengths of wood (2 of 6 set aside)"));
+            var rest = Timber(camp, 4);
+            int restQuote = Quote(rest, 4);
+            Assert.AreEqual(restQuote, Sell(camp, rest));
+            string funded = camp.Read();
+            Assert.That(funded, Does.Contain("Six stakes cut from travellers' timber")
+                .And.Contain("supplied this repair 1 time").And.Contain("Has taken 2 lots"));
+
+            ContinueCamp(camp);
+            Assert.AreEqual(funded, camp.Read(), "the live repair terms and buyer receipt survive binary Continue");
+            var settlements = SettlementManager.Current;
+            string zone = camp.Zone.ZoneID;
+            var original = settlements.SnapshotSite(zone, "SurveyLine");
+
+            void AssertUnfunded()
+            {
+                Assert.That(camp.Read(), Does.Contain("The patch on the survey line is holding")
+                    .And.Not.Contain("Six stakes cut from travellers' timber").And.Not.Contain("6 of 6")
+                    .And.Contain("supplied this repair 1 time").And.Contain("Has taken 2 lots"));
+                Assert.AreEqual(0, camp.Demand.Remaining);
+            }
+
+            camp.Line.ResolvedAtTurn = original.ResolvedAtTurn + 1;
+            AssertUnfunded();
+            settlements.RestoreSite(zone, original);
+            Assert.AreEqual(funded, camp.Read());
+
+            camp.Line.RelapseAtTurn = original.RelapseAtTurn.Value - 1;
+            AssertUnfunded();
+            settlements.RestoreSite(zone, original);
+            Assert.AreEqual(funded, camp.Read());
+
+            var next = Timber(camp, Need);
+            Assert.AreEqual(Counter(camp, next, Need), Quote(next, Need));
+            Assert.AreEqual((1, Need, 2, 0),
+                (camp.Demand.Rounds, camp.Demand.TotalUnits, camp.Demand.Lots, camp.Shelf));
+            turn = original.RelapseAtTurn.Value;
+            Assert.True(settlements.AdvanceSettlement(zone, turn));
+            Assert.AreEqual(Need, camp.Demand.Remaining);
+            Assert.AreEqual(Worth(camp, next, Need), Quote(next, Need));
+        }
+
+        void ContinueCamp(Camp camp)
+        {
+            var manager = WorldLocationContext.For(camp.Zone);
+            using var stream = new MemoryStream();
+            GameSessionState.Capture("timber-need", "native", manager, null, camp.Player).Save(new SaveWriter(stream));
+            stream.Position = 0;
+            var saved = GameSessionState.Load(new SaveReader(stream, factory));
+            saved.ZoneManager.SetTurnProvider(() => turn);
+            camp.Zone = saved.ZoneManager.ActiveZone;
+            SettlementRuntime.ActiveZone = camp.Zone;
+            camp.Player = saved.Player;
+            camp.Dremma = camp.Zone.GetAllEntities().Single(owner => owner.ID == camp.Dremma.ID);
+            camp.Innkeeper = camp.Zone.GetAllEntities().Single(owner => owner.ID == camp.Innkeeper.ID);
+            camp.Demand = camp.Dremma.GetPart<PlaceDemandPart>();
+        }
+
         // ════════════════════════════════════════════════════════════════════
         // every completed trade counts once; anything else counts nothing
         // ════════════════════════════════════════════════════════════════════

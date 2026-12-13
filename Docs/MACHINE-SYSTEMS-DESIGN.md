@@ -1,3 +1,5 @@
+**Credit work to the repair it funded.** The Drowned Ledger quartermaster records the repair term paid for by the timber order. After a later hand repair he reports the current term and ordinary price while keeping the prior delivery history. [Survey-line playtest](Verification/MachineSystems/LedgerSecondPatch20261213/README.md)
+
 **Keep the final forge action in view while choosing parts.** The last visible row stays available even with a full pack. A weapon and quench give the action the weapon’s name, and changing a pick keeps focus on that ingredient. [Forge playtest](Verification/MachineSystems/ForgeCompletion20261213/README.md)
 
 **Mixed food deliveries use the meals already in the pack.** A settlement food bill can prefer a traditional ingredient and take other ordinary meals in the same handover. The exact stack quantities are visible before confirmation. In Gantry, two locally harvested emberwheat sheaves and two dried meat filled the guest bowl while the pole still needed repair. [Matched Gantry outcomes](Verification/MachineSystems/GantryGuestBowl20261213/README.md)

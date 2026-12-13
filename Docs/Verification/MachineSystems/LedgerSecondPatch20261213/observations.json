@@ -1,0 +1,406 @@
+{
+  "old-arrival": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": null,
+      "CrewPatchResolvedAtTurn": null,
+      "Lots": null,
+      "Rounds": null,
+      "TotalUnits": null,
+      "Units": null,
+      "drams": 150,
+      "staked": null
+    },
+    "cell": [
+      39,
+      11
+    ],
+    "drams": 3,
+    "goods": {
+      "2706": [
+        "HealingTonic",
+        2
+      ]
+    },
+    "hp": "31/40",
+    "site": {
+      "at": -1,
+      "method": 0,
+      "stage": 1,
+      "until": null
+    },
+    "tick": 2250,
+    "sha256": "b28c304172e4090fa78de2977243b388c4b12b658675eb96028bdd051b8d0990"
+  },
+  "at-buyer-after-one": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": null,
+      "CrewPatchResolvedAtTurn": null,
+      "Lots": 1,
+      "Rounds": 0,
+      "TotalUnits": 1,
+      "Units": 1,
+      "drams": 147,
+      "staked": false
+    },
+    "cell": [
+      43,
+      5
+    ],
+    "drams": 6,
+    "goods": {
+      "15319": [
+        "WillowHaftComponent",
+        2
+      ],
+      "2706": [
+        "HealingTonic",
+        2
+      ],
+      "private-ledger-six-wood": [
+        "SalvagedTimber",
+        5
+      ]
+    },
+    "hp": "15/40",
+    "site": {
+      "at": -1,
+      "method": 0,
+      "stage": 1,
+      "until": null
+    },
+    "tick": 2720,
+    "sha256": "3ab8da232bc01b9e7c0326c75d482eaf92abc4347d1199228a8a5a804dcc2fcf"
+  },
+  "funded-with-stamp": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": 5120,
+      "CrewPatchResolvedAtTurn": 2720,
+      "Lots": 2,
+      "Rounds": 1,
+      "TotalUnits": 6,
+      "Units": 6,
+      "drams": 132,
+      "staked": true
+    },
+    "cell": [
+      43,
+      5
+    ],
+    "drams": 21,
+    "goods": {
+      "15319": [
+        "WillowHaftComponent",
+        2
+      ],
+      "2706": [
+        "HealingTonic",
+        2
+      ]
+    },
+    "hp": "15/40",
+    "site": {
+      "at": 2720,
+      "method": 11,
+      "stage": 2,
+      "until": 5120
+    },
+    "tick": 2720,
+    "sha256": "39e70bb3cad345bcd7c214db5ddb5c76b7ef8e0ecd5096f01dc95b22583d7a57"
+  },
+  "confirmed-crew-checked": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": 5120,
+      "CrewPatchResolvedAtTurn": 2720,
+      "Lots": 2,
+      "Rounds": 1,
+      "TotalUnits": 6,
+      "Units": 6,
+      "drams": 132,
+      "staked": true
+    },
+    "cell": [
+      43,
+      5
+    ],
+    "drams": 21,
+    "goods": {
+      "15319": [
+        "WillowHaftComponent",
+        2
+      ],
+      "2706": [
+        "HealingTonic",
+        2
+      ]
+    },
+    "hp": "15/40",
+    "site": {
+      "at": 2720,
+      "method": 11,
+      "stage": 2,
+      "until": 5120
+    },
+    "tick": 2720,
+    "sha256": "dcd145e59d8912630f142d41496ef9c0887bb027236858b028a110fe13c5768d"
+  },
+  "crew-expired-unread": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": null,
+      "CrewPatchResolvedAtTurn": null,
+      "Lots": 2,
+      "Rounds": 1,
+      "TotalUnits": 6,
+      "Units": 6,
+      "drams": 132,
+      "staked": true
+    },
+    "cell": [
+      21,
+      19
+    ],
+    "drams": 21,
+    "goods": {
+      "15319": [
+        "WillowHaftComponent",
+        2
+      ],
+      "2706": [
+        "HealingTonic",
+        1
+      ]
+    },
+    "hp": "11/40",
+    "site": {
+      "at": -1,
+      "method": 0,
+      "stage": 1,
+      "until": null
+    },
+    "tick": 5120,
+    "sha256": "3c2a73d2210c1bdbb9467fc815ea0aeb6582fbf01c5025ffa34237c5d95a9c94"
+  },
+  "old-examine-checked": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": null,
+      "CrewPatchResolvedAtTurn": null,
+      "Lots": 2,
+      "Rounds": 1,
+      "TotalUnits": 6,
+      "Units": 6,
+      "drams": 132,
+      "staked": true
+    },
+    "cell": [
+      42,
+      4
+    ],
+    "drams": 21,
+    "goods": {
+      "2706": [
+        "HealingTonic",
+        1
+      ]
+    },
+    "hp": "11/40",
+    "site": {
+      "at": 5130,
+      "method": 11,
+      "stage": 2,
+      "until": 5830
+    },
+    "tick": 5410,
+    "sha256": "973d994911011543206d0776dd195754dc56578381ace7915ada3db6b78ae490"
+  },
+  "old-inspected-paid": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": null,
+      "CrewPatchResolvedAtTurn": null,
+      "Lots": 2,
+      "Rounds": 1,
+      "TotalUnits": 6,
+      "Units": 0,
+      "drams": 132,
+      "staked": false
+    },
+    "cell": [
+      24,
+      21
+    ],
+    "drams": 21,
+    "goods": {
+      "2706": [
+        "HealingTonic",
+        1
+      ]
+    },
+    "hp": "11/40",
+    "site": {
+      "at": 5680,
+      "method": 11,
+      "stage": 2,
+      "until": 6380
+    },
+    "tick": 5680,
+    "sha256": "865d44c544e3e5d3b3b8fb8e74bd0e0314a75895d1b7d3c3c0ffc8a16949aba9"
+  },
+  "old-physical-paid": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": null,
+      "CrewPatchResolvedAtTurn": null,
+      "Lots": 2,
+      "Rounds": 1,
+      "TotalUnits": 6,
+      "Units": 0,
+      "drams": 132,
+      "staked": false
+    },
+    "cell": [
+      39,
+      16
+    ],
+    "drams": 21,
+    "goods": {
+      "2706": [
+        "HealingTonic",
+        1
+      ]
+    },
+    "hp": "11/40",
+    "site": {
+      "at": 5300,
+      "method": 11,
+      "stage": 2,
+      "until": 6000
+    },
+    "tick": 5310,
+    "sha256": "870950699b3e1be24dd7fd35a781d9eb31bb4f3e29aebac32660041a207ffce7"
+  },
+  "final-unread-paid": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": -1,
+      "CrewPatchResolvedAtTurn": -1,
+      "Lots": 2,
+      "Rounds": 1,
+      "TotalUnits": 6,
+      "Units": 6,
+      "drams": 132,
+      "staked": true
+    },
+    "cell": [
+      20,
+      20
+    ],
+    "drams": 21,
+    "goods": {
+      "2706": [
+        "HealingTonic",
+        1
+      ]
+    },
+    "hp": "11/40",
+    "site": {
+      "at": 5130,
+      "method": 11,
+      "stage": 2,
+      "until": 5830
+    },
+    "tick": 5130,
+    "sha256": "3ade04364b88f4d3cb1670c83130eafedb37aef8afb65f7ff0fc335a122fcac0"
+  },
+  "fixed-continue-checked": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": -1,
+      "CrewPatchResolvedAtTurn": -1,
+      "Lots": 2,
+      "Rounds": 1,
+      "TotalUnits": 6,
+      "Units": 6,
+      "drams": 132,
+      "staked": true
+    },
+    "cell": [
+      42,
+      4
+    ],
+    "drams": 21,
+    "goods": {
+      "2706": [
+        "HealingTonic",
+        1
+      ]
+    },
+    "hp": "11/40",
+    "site": {
+      "at": 5130,
+      "method": 11,
+      "stage": 2,
+      "until": 5830
+    },
+    "tick": 5410,
+    "sha256": "42cc7c3904a61fbc593d25807aa6f03e81f98b7f4e5e05e8544ca38965779494"
+  },
+  "final-physical-read": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": -1,
+      "CrewPatchResolvedAtTurn": -1,
+      "Lots": 2,
+      "Rounds": 1,
+      "TotalUnits": 6,
+      "Units": 0,
+      "drams": 132,
+      "staked": false
+    },
+    "cell": [
+      42,
+      4
+    ],
+    "drams": 21,
+    "goods": {
+      "2706": [
+        "HealingTonic",
+        1
+      ]
+    },
+    "hp": "11/40",
+    "site": {
+      "at": 5300,
+      "method": 11,
+      "stage": 2,
+      "until": 6000
+    },
+    "tick": 5430,
+    "sha256": "ae4ae86bb738721b034180b2eff8d422082e881d44f25c2398181f193007b6c9"
+  },
+  "willow-order-read": {
+    "buyer": {
+      "CrewPatchRelapseAtTurn": -1,
+      "CrewPatchResolvedAtTurn": -1,
+      "Lots": 2,
+      "Rounds": 1,
+      "TotalUnits": 6,
+      "Units": 0,
+      "drams": 132,
+      "staked": false
+    },
+    "cell": [
+      42,
+      4
+    ],
+    "drams": 21,
+    "goods": {
+      "2706": [
+        "HealingTonic",
+        1
+      ]
+    },
+    "hp": "11/40",
+    "site": {
+      "at": -1,
+      "method": 0,
+      "stage": 1,
+      "until": null
+    },
+    "tick": 5830,
+    "sha256": "b22a9c0dc17864b8b0172b9f0c798f554acb02d4626f24e38d0ca431d3b0a324"
+  }
+}

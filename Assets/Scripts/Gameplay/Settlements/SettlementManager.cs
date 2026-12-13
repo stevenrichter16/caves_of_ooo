@@ -591,6 +591,9 @@ namespace CavesOfOoo.Core
         /// or overwrite one, and never while a contract is pending on the site.
         /// </summary>
         public bool PatchPlaceSiteFromSupply(string settlementId, string siteId, string text, int holdTurns = 0)
+            => PatchPlaceSiteFromSupply(settlementId, siteId, text, holdTurns, null);
+
+        internal bool PatchPlaceSiteFromSupply(string settlementId, string siteId, string text, int holdTurns, Action<int, int> recordPatch)
         {
             if (string.IsNullOrEmpty(settlementId)) return false;
             var patch = PlaceSiteCatalog.Get(PlaceSiteCatalog.PlaceAt(settlementId), siteId)?.Patch;
@@ -602,6 +605,7 @@ namespace CavesOfOoo.Core
             site.Stage = RepairStage.TemporarilyPurified; site.OutcomeTier = RepairOutcomeTier.Temporary;
             site.ResolvedByMethod = RepairMethodId.PatchedRepair;
             site.RelapseAtTurn = (int)Math.Min(int.MaxValue, (long)site.ResolvedAtTurn + (holdTurns > 0 ? holdTurns : patch.RelapseTurns));
+            recordPatch?.Invoke(site.ResolvedAtTurn, site.RelapseAtTurn.Value);
             if (!string.IsNullOrEmpty(text)) MessageLog.AddAnnouncement(text);
             SyncConditions(state);
             RaiseSiteChanged(settlementId, site);

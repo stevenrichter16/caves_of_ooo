@@ -36,6 +36,8 @@ namespace CavesOfOoo.Core
         public bool Staked;
         /// <summary>Finite needs only: how many times the place has done that work from deliveries.</summary>
         public int Rounds;
+        /// <summary>The site's recorded turns for this counter's completed patch. Older saves have no attribution.</summary>
+        public int CrewPatchResolvedAtTurn = -1, CrewPatchRelapseAtTurn = -1;
 
         internal PlaceDemandDefinition Definition()
         {
@@ -55,9 +57,20 @@ namespace CavesOfOoo.Core
         {
             if (demand == null || !demand.Finite || Site() is not { } site) return;
             bool broken = site.Stage < RepairStage.TemporarilyPurified;
-            if (Staked && broken) { Staked = false; Units = 0; }
+            if (Staked && broken)
+            {
+                Staked = false;
+                Units = 0;
+                CrewPatchResolvedAtTurn = CrewPatchRelapseAtTurn = -1;
+            }
             else if (!Staked && broken && Units >= demand.Need) Fulfil(demand);
         }
+
+        private bool HasCrewPatchRecord => CrewPatchResolvedAtTurn >= 0 && CrewPatchRelapseAtTurn > CrewPatchResolvedAtTurn;
+
+        private bool CrewPatchIsCurrent(RepairableSiteState site) => Staked && HasCrewPatchRecord
+            && site.ResolvedByMethod == RepairMethodId.PatchedRepair && site.OutcomeTier == RepairOutcomeTier.Temporary
+            && site.ResolvedAtTurn == CrewPatchResolvedAtTurn && site.RelapseAtTurn == CrewPatchRelapseAtTurn;
 
         /// <summary>
         /// Units this counter would still take at the premium right now. A standing
@@ -182,10 +195,10 @@ namespace CavesOfOoo.Core
                 int days = turns / WorldClock.DayLengthTicks;
                 string holds = turns <= 0 ? " for now" : days >= 2 ? $" for about {days} more days" : days == 1 ? " for about a day more"
                     : " for less than a day more";
-                return Staked
+                return CrewPatchIsCurrent(site)
                     ? $"{demand.Standing}{holds}. When they give, {Place} will want {demand.Need} more {demand.WantsName}; until then it pays only the counter rate.{history}"
-                    : $"The patch on the {SiteName()} is holding{holds}, so {demand.WantsName} fetches only the counter rate here until it gives."
-                        + (Units > 0 ? $" {Units} of {demand.Need} are already set aside." : "") + history;
+                    : $"The patch on the {SiteName()} is holding{holds}. The usual counter rate applies to {demand.WantsName} until the patch gives."
+                        + (!Staked && Units > 0 ? $" {Units} of {demand.Need} are already set aside." : "") + history;
             }
             string want = $"{demand.Reason} Wants {left} more {demand.QuantityName(left)}"
                 + (Units > 0 ? $" ({Units} of {demand.Need} set aside)" : $" ({demand.Need} in all)")
@@ -360,11 +373,18 @@ namespace CavesOfOoo.Core
         private void Fulfil(PlaceDemandDefinition demand)
         {
             string zone = ParentEntity?.SpatialZone?.ZoneID;
-            bool done = SettlementManager.Current?.PatchPlaceSiteFromSupply(zone, SiteId, demand.Fulfilled, demand.Holds) == true;
-            if (done) { Staked = true; Rounds++; }
+            bool done = SettlementManager.Current?.PatchPlaceSiteFromSupply(zone, SiteId, demand.Fulfilled, demand.Holds, RecordCrewPatch) == true;
             if (Diag.IsChannelEnabled("trade"))
                 Diag.Record("trade", done ? "DemandFulfilled" : "DemandFulfilmentDeferred", actor: null, target: ParentEntity,
                     payload: new { place = Place, site = SiteId, units = Units, need = demand.Need, rounds = Rounds });
+        }
+
+        private void RecordCrewPatch(int resolvedAtTurn, int relapseAtTurn)
+        {
+            CrewPatchResolvedAtTurn = resolvedAtTurn;
+            CrewPatchRelapseAtTurn = relapseAtTurn;
+            Staked = true;
+            Rounds++;
         }
     }
 }
