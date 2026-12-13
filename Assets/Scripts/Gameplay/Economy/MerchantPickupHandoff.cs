@@ -93,6 +93,9 @@ namespace CavesOfOoo.Core
                 actions.AddActionWithHint("Hand off merchant delivery", $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)}){via}{keep}",
                     quote.Command, $"{Worker.GetDisplayName()} collects here. {DeliveryTerms(quote)}{rest}",
                     'v', 55, time: ActionTime.OneAction);
+                if (quote.Walk == null)
+                    BookedFreightWalk.AddOccupiedStartRows(actions, "Hand off merchant delivery", actor, Worker,
+                        zone.GetEntityCell(Buyer), loadedFrom: zone.GetEntityCell(LoadingPost));
                 offered = true;
             }
             if (!offered)

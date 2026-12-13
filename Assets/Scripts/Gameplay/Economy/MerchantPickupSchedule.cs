@@ -62,6 +62,9 @@ namespace CavesOfOoo.Core
             if (ScheduleId != null || next < 0) return;
             int minimum = TradeSystem.GetSellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
             if (minimum <= 0) return;
+            if (quote.Walk == null)
+                BookedFreightWalk.AddOccupiedStartRows(actions, "Schedule merchant pickup", actor, Worker,
+                    box.SpatialZone.GetEntityCell(Buyer), loadedFrom: box.SpatialZone.GetEntityCell(box), maximumSteps: DailyReturnSteps);
             var (x, y) = box.SpatialZone.GetEntityPosition(box);
             string via = quote.Walk == null ? "" : $" via {quote.Walk.Route.Name}";
             actions.AddActionWithHint("Schedule merchant pickup",

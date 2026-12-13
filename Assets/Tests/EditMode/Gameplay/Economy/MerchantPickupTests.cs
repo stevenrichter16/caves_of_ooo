@@ -692,6 +692,56 @@ namespace CavesOfOoo.Tests
             return route;
         }
 
+        [TestCase(1, "Book merchant pickup")]
+        [TestCase(17, "Schedule merchant pickup")]
+        public void CampBoxReportsAnOccupiedStartOnceWithinTheApplicableWalkLimit(int laps, string service)
+        {
+            Assert.True(zone.MoveEntity(box, 12, 9));
+            var route = new RecordedRoute { Name = "Yard circuit" };
+            for (int i = 0; i <= 2 * laps; i++)
+                route.Points.Add(new RecordedRoutePoint { ZoneId = zone.ZoneID, X = 11, Y = 9 - i % 2,
+                    Kind = i == 0 ? RouteFootfallKind.Start : RouteFootfallKind.Walk });
+            var journal = new RecordedRoutesPart();
+            seller.AddPart(journal);
+            journal.Saved.Add(route);
+            Assert.True(zone.MoveEntity(seller, 11, 9));
+            var rows = WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller);
+            var held = rows.Single(row => row.Display.Contains(route.Name));
+            Assert.That(held.Name, Is.EqualTo(service));
+            Assert.That(held.IsDisabled, Is.True);
+            Assert.That(held.Display, Does.Not.Contain("dram"));
+            Assert.False(Act(buyer, held.Command));
+            Assert.That(order.ScheduleId, Is.Null);
+            Assert.AreSame(box, moss.GetPart<PhysicsPart>().InInventory);
+            route.Points[1].Kind = RouteFootfallKind.Gap;
+            Assert.False(WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller)
+                .Any(row => row.Display.Contains(route.Name)));
+            route.Points[1].Kind = RouteFootfallKind.Walk;
+            Assert.True(zone.MoveEntity(seller, 9, 10));
+            var offered = WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller)
+                .Where(row => row.Display.Contains(route.Name)).ToList();
+            Assert.True(offered.Any(row => row.Name == service && !row.IsDisabled));
+            Assert.That(offered.Any(row => row.Name == "Book merchant pickup"), Is.EqualTo(laps == 1));
+        }
+
+        [Test]
+        public void AnOrdinaryPickupOnTheNearSideDoesNotAdvertiseAnUnreachableRecordedStart()
+        {
+            Assert.True(zone.MoveEntity(worker, 10, 12));
+            Assert.True(zone.MoveEntity(box, 42, 12));
+            Assert.True(zone.MoveEntity(buyer, 44, 12));
+            Assert.True(zone.MoveEntity(seller, 43, 12));
+            var route = new RecordedRoute { Name = "Far side" };
+            route.Points.Add(new RecordedRoutePoint { ZoneId = zone.ZoneID, X = 43, Y = 12, Kind = RouteFootfallKind.Start });
+            route.Points.Add(new RecordedRoutePoint { ZoneId = zone.ZoneID, X = 43, Y = 11, Kind = RouteFootfallKind.Walk });
+            var journal = new RecordedRoutesPart();
+            seller.AddPart(journal);
+            journal.Saved.Add(route);
+            var rows = WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller);
+            Assert.True(rows.Any(row => row.Name == "Book merchant pickup" && !row.IsDisabled));
+            Assert.False(rows.Any(row => row.Display.Contains(route.Name)));
+        }
+
         [Test]
         public void ShopPorterFollowsTheAgreedLoadedWalkAndPaysTheQuotedFare()
         {

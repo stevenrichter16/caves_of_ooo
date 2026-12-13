@@ -1469,7 +1469,9 @@ Ordinary bare hauling and the two-board dismantle remain available.
     Ressa walked around a strip of soft peat to the same clay box. The two extra
     steps delayed payment by one turn. The saved route applies to her approach
     and to the loaded leg of a merchant pickup. Both offers identify the leg.
-    [Peat Works comparison](Verification/MachineSystems/RessaFirmBend20261213/README.md)
+    Standing on the recorded start now leaves the route visible with a reason.
+    [Peat Works comparison](Verification/MachineSystems/RessaFirmBend20261213/README.md) ·
+    [Two occupied starts](Verification/MachineSystems/OccupiedRouteStart20261213/README.md)
 
 29. **Give movable goods provenance and finite ownership.** Place real quantities
     from a declared source budget, with supported custody and recovery rules.

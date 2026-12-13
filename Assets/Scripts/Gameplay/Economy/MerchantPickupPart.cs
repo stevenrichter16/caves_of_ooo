@@ -226,6 +226,8 @@ namespace CavesOfOoo.Core
                         $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)}){remainder}",
                         quote.Command, $"{site} at {x},{y}. {DeliveryTerms(quote)}",
                         'v', 55, time: ActionTime.OneAction);
+                    BookedFreightWalk.AddOccupiedStartRows(actions, "Book merchant pickup", actor, Worker,
+                        zone.GetEntityCell(Buyer), loadedFrom: zone.GetEntityCell(box));
                     offered = true;
                 }
                 foreach (var route in SavedWalks(actor))
@@ -439,7 +441,7 @@ namespace CavesOfOoo.Core
                 || points[0] is not { } first || first.ZoneId != zone.ZoneID || zone.GetEntityCell(source) is not { } boxCell
                 || Math.Max(Math.Abs((long)first.X - boxCell.X), Math.Abs((long)first.Y - boxCell.Y)) != 1) return null;
             landing = zone.GetCell(first.X, first.Y);
-            if (landing == null) return null;
+            if (landing == null || !LocalPorterPart.ClearStep(Worker, zone, landing)) return null;
             approach = LocalPorterPart.RouteToExactCell(Worker, landing, zone, LocalPorterPart.MaximumSteps);
             return approach == null ? null : BookedFreightWalk.FromLocal(route, Worker, Buyer, zone, out loaded, landing, limit);
         }

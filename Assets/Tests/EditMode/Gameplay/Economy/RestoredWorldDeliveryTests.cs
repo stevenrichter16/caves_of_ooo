@@ -161,6 +161,27 @@ namespace CavesOfOoo.Tests
             var savedOffer = quotes.Single(row => row.Display.Contains(route.Name));
             Assert.That(savedOffer.Hint, Does.Contain("loaded (saved route)"));
             Assert.That(quotes.Single(row => row != savedOffer).Hint, Does.Not.Contain("(saved route)"));
+            var first = route.Points[0];
+            Assert.True(world.Zone.MoveEntity(world.Player, first.X, first.Y));
+            var heldRows = WorldInteractionSystem.GatherCellActions(world.Post, world.Zone.GetEntityCell(world.Post), world.Player);
+            var held = heldRows.Single(row => row.IsDisabled && row.Display.Contains(route.Name));
+            Assert.That(held.DisabledReason, Does.Contain("first square").And.Contain("Step aside"));
+            Assert.That(heldRows.Count(row => row.Command.StartsWith("MerchantHandoff|")), Is.EqualTo(1));
+            Assert.False(Act(world, world.Post, held.Command));
+            Assert.False(Act(world, world.Post, savedOffer.Command));
+            Assert.That(world.Order.Escrow, Is.Zero);
+            Assert.That(world.Post.GetPart<InventoryPart>().Objects, Is.Empty);
+
+            route.Truncated = true;
+            Assert.False(WorldInteractionSystem.GatherCellActions(world.Post, world.Zone.GetEntityCell(world.Post), world.Player)
+                .Any(row => row.Display.Contains(route.Name)));
+            route.Truncated = false;
+            var finish = route.Points.Last();
+            finish.X += 8;
+            Assert.False(WorldInteractionSystem.GatherCellActions(world.Post, world.Zone.GetEntityCell(world.Post), world.Player)
+                .Any(row => row.Display.Contains(route.Name)));
+            finish.X -= 8;
+            Assert.True(world.Zone.MoveEntity(world.Player, PostX, PostY + 1));
             Assert.True(Act(world, world.Post, savedOffer.Command));
             string parcel = world.Order.Cargo.ID;
             int units = world.Order.Units, price = world.Order.Price, fare = world.Order.Fare;

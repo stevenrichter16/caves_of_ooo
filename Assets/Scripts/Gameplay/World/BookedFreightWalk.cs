@@ -80,35 +80,75 @@ namespace CavesOfOoo.Core
             out List<Cell> quotedSteps)
             => FromLocal(route, courier, zone, landing, exact: true, out quotedSteps);
 
+        // A saved walk can be recognized from its recorded squares even when its first square
+        // is occupied. Never inspect the terrain or other occupants to explain the seller's position.
+        internal static void AddOccupiedStartRows(InventoryActionList rows, string actionName, Entity seller,
+            Entity carrier, Cell destination, Cell loadedFrom = null, int maximumSteps = LocalPorterPart.MaximumSteps)
+        {
+            var zone = destination?.ParentZone;
+            if (RouteRecording.Get(seller)?.Saved is not { Count: > 0 } routes || zone == null
+                || zone.GetEntityCell(seller) is not { } here || zone.GetEntityCell(carrier) is not { } worker
+                || !(seller.HasTag("Creature") || seller.HasTag("Solid") || seller.GetPart<PhysicsPart>()?.Solid == true)) return;
+            // Ressa joins the first point from the rig. Merchant walks start beside the load.
+            bool savedApproach = loadedFrom == null;
+            int toStart = Math.Abs(here.X - worker.X) + Math.Abs(here.Y - worker.Y);
+            if (toStart > (savedApproach ? DetourLimit : LocalPorterPart.MaximumSteps)) return;
+            if (!savedApproach && (loadedFrom.ParentZone != zone
+                || Math.Max(Math.Abs(here.X - loadedFrom.X), Math.Abs(here.Y - loadedFrom.Y)) != 1)) return;
+            int remaining = maximumSteps - (savedApproach ? toStart : 0);
+            for (int i = 0; i < Math.Min(routes.Count, RouteRecording.MaxRoutes); i++)
+            {
+                var route = routes[i];
+                if (string.IsNullOrWhiteSpace(route?.Name) || route.Name.Length > RouteRecording.MaxNameLength
+                    || route.Points is not { Count: > 0 } || !Matches(route.Points[0], here)
+                    || !FitsLocalWalk(route, destination, savedApproach, remaining)) continue;
+                string code = "occupied-route-start-" + route.Name;
+                if (rows.Actions.Exists(row => row.DisabledCode == code)) continue;
+                rows.AddDisabled(actionName, $"saved route: {route.Name}", code,
+                    "You're standing on the first square of this route. Step aside and check again.", priority: 54);
+            }
+        }
+
+        private static bool FitsLocalWalk(RecordedRoute route, Cell destination, bool exact, int maximumSteps)
+        {
+            if (route?.Points is not { Count: >= 2 } points || points.Count > maximumSteps + 1 || route.Truncated)
+                return false;
+            var zone = destination.ParentZone;
+            int length = 0;
+            for (int i = 0; i < points.Count; i++)
+            {
+                var point = points[i];
+                if (point == null || point.ZoneId != zone.ZoneID || point.Kind != (i == 0 ? RouteFootfallKind.Start : RouteFootfallKind.Walk)
+                    || !zone.InBounds(point.X, point.Y) || (!exact && Matches(point, destination))) return false;
+                if (i == 0) continue;
+                int dx = Math.Abs(point.X - points[i - 1].X), dy = Math.Abs(point.Y - points[i - 1].Y);
+                if (Math.Max(dx, dy) != 1) return false;
+                length += dx + dy; // The porter walks cardinally, even when the traveler walked diagonally.
+            }
+            var finish = points[points.Count - 1];
+            return length <= maximumSteps
+                && Math.Max(Math.Abs(finish.X - destination.X), Math.Abs(finish.Y - destination.Y)) == (exact ? 0 : 1);
+        }
+
         private static BookedFreightWalk FromLocal(RecordedRoute route, Entity courier, Zone zone, Cell destination,
             bool exact, out List<Cell> quotedSteps, Cell plannedStart = null, int maximumSteps = LocalPorterPart.MaximumSteps)
         {
             quotedSteps = null;
-            if (route?.Points is not { Count: >= 2 } points || points.Count > maximumSteps + 1 || route.Truncated
-                || destination == null || destination.ParentZone != zone || !CurrentCell(courier, zone, out var start))
+            if (destination == null || destination.ParentZone != zone || !FitsLocalWalk(route, destination, exact, maximumSteps)
+                || !CurrentCell(courier, zone, out var start))
                 return null;
             if (plannedStart != null)
             {
                 if (plannedStart.ParentZone != zone || !LocalPorterPart.ClearStep(courier, zone, plannedStart)) return null;
                 start = plannedStart;
             }
-            var finish = points[points.Count - 1];
-            if (finish?.ZoneId != zone.ZoneID
-                || Math.Max(Math.Abs((long)finish.X - destination.X), Math.Abs((long)finish.Y - destination.Y)) != (exact ? 0 : 1))
-                return null;
-
             var copy = new RecordedRoute { Name = route.Name };
             var steps = new List<Cell>();
             var prior = start;
-            for (int i = 0; i < points.Count; i++)
+            foreach (var point in route.Points)
             {
-                var point = points[i];
-                if (point?.ZoneId != zone.ZoneID || point.Kind != (i == 0 ? RouteFootfallKind.Start : RouteFootfallKind.Walk))
-                    return null;
                 var target = zone.GetCell(point.X, point.Y);
-                if (target == null || !exact && target == destination || !LocalPorterPart.ClearStep(courier, zone, target)) return null;
-                if (i > 0 && (target == prior || Math.Max(Math.Abs(target.X - prior.X), Math.Abs(target.Y - prior.Y)) != 1))
-                    return null;
+                if (target == null || !LocalPorterPart.ClearStep(courier, zone, target)) return null;
                 var leg = LocalPorterPart.RouteToExactCell(courier, target, zone, DetourLimit, plannedStart: prior);
                 if (leg == null || steps.Count + leg.Count > maximumSteps) return null;
                 steps.AddRange(leg);

@@ -197,6 +197,7 @@ namespace CavesOfOoo.Core
                     $"{there} {(there == 1 ? "step" : "steps")} to pickup, {loaded}{guard} {payment}",
                     'v', 55, time: ActionTime.OneAction);
                 standard.WorldMenuAside = WalkingEstimate(outward, pace, backTurns);
+                BookedFreightWalk.AddOccupiedStartRows(rows, "BookPeatClayViaWalk", seller, buyer, landing);
                 foreach (var choice in PickupWalks(seller, buyer, zone, landing))
                 {
                     var saved = rows.AddActionWithHint("BookPeatClayViaWalk", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams) — saved route: {choice.walk.Route.Name}",

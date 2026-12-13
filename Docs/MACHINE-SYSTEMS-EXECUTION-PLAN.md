@@ -1,3 +1,9 @@
+**December 13, 2026 — Standing on a recorded pickup route.** The booking menu
+keeps the named route visible when the traveler blocks its first square.
+Stepping aside restored Ressa's 16-dram clay offer and Sella's 10-dram
+fish offer. Selecting either disabled row spent no turn, goods or money.
+All 167 focused checks passed. [Mac comparisons](Verification/MachineSystems/OccupiedRouteStart20261213/README.md)
+
 **December 13, 2026 — Booking a recorded pickup.** Ressa followed all 15
 firm squares to the Peat Works box. She paid the same 16 drams one turn
 later than on the standard walk. Quotes now mark the saved leg at the

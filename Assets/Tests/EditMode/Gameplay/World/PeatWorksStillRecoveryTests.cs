@@ -310,6 +310,34 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void OccupyingTheClayWalkStartExplainsWhyTheSavedOfferCannotBeBooked()
+        {
+            var (cutter, _, box, clay) = PrepareClaySale();
+            var walk = RecordPickupWalk(cutter, box);
+            var original = Menu(cutter).Single(row => row.Name == "BookPeatClayViaWalk");
+            var first = walk.Points[0];
+            Assert.True(works.MoveEntity(player, first.X, first.Y));
+            var rows = Menu(cutter);
+            Assert.True(rows.Any(row => row.Name == "BookPeatClay" && !row.IsDisabled));
+            var held = rows.Single(row => row.IsDisabled && row.Display.Contains(walk.Name));
+            Assert.That(held.DisabledReason, Does.Contain("first square").And.Contain("Step aside"));
+            Assert.False(InventorySystem.PerformAction(player, cutter, held.Command, works));
+            Assert.False(InventorySystem.PerformAction(player, cutter, original.Command, works));
+            Assert.False(LocalPorterReservationPart.Blocks(box));
+            Assert.AreSame(clay, box.GetPart<ContainerPart>().Contents.Single());
+
+            var bend = walk.Points.Single(point => point.Required);
+            var wall = scope.Factory.CreateEntity("StoneWall");
+            Assert.True(works.AddEntity(wall, bend.X, bend.Y));
+            Assert.That(Menu(cutter).Single(row => row.IsDisabled && row.Display.Contains(walk.Name)).DisabledReason,
+                Is.EqualTo(held.DisabledReason));
+            Assert.True(works.MoveEntity(player, 55, 4));
+            Assert.False(Menu(cutter).Any(row => row.Display.Contains(walk.Name)));
+            Assert.True(works.RemoveEntity(wall));
+            Assert.That(Menu(cutter).Single(row => row.Display.Contains(walk.Name)).Command, Is.EqualTo(original.Command));
+        }
+
+        [Test]
         public void SavedPickupWalkWaitsForARequiredVisitAndKeepsThePaidClayOrder()
         {
             var (cutter, _, box, clay) = PrepareClaySale();

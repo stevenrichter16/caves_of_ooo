@@ -12,7 +12,9 @@ the same quote used by the booking. The daily example is current and the
 actual dispatch rechecks it. Ressa’s clay sale makes its payment ready
 at pickup. Her saved walk leads to the box. A merchant’s saved walk
 leads from the loading spot to the buyer. The quote marks the leg the
-worker will follow. [Trade routes](TRADE-ROUTES.md)
+worker will follow. If the seller stands on the first square of a relevant
+recording, the menu keeps its name and explains where to step. Selecting
+that row costs nothing. Moving prompts a fresh route check. [Trade routes](TRADE-ROUTES.md)
 
 **A camp box can load from another side.**
 The ordinary local search tries another reachable side of an authorized
