@@ -135,10 +135,45 @@ namespace CavesOfOoo.Core
             return EffectDescriber.Describe(effect);
         }
 
+        // Read the recipe's recorded vessel without creating an item during Examine.
+        private static bool ReadBottle(TonicPart tonic, out string name)
+        {
+            name = null;
+            if (tonic?.Drink != true) return false;
+            var item = tonic.ParentEntity;
+            var zone = item?.SpatialZone ?? item?.GetPart<PhysicsPart>()?.InInventory?.SpatialZone;
+            var factory = item?.ContentFactory ?? WorldLocationContext.For(zone)?.Factory ?? MaterialReactionResolver.Factory;
+            if (factory == null) return false;
+            if (string.IsNullOrEmpty(tonic.EmptyVesselBlueprint)) return true;
+            var blueprint = factory.GetBlueprint(tonic.EmptyVesselBlueprint);
+            if (blueprint == null || !blueprint.Parts.TryGetValue("LiquidVessel", out var vessel)) return true;
+            if (vessel.TryGetValue("Capacity", out var cap) && (!int.TryParse(cap, out int capacity) || capacity <= 0)
+                || vessel.TryGetValue("Volume", out var fill) && (!int.TryParse(fill, out int volume) || volume != 0)
+                || vessel.TryGetValue("LiquidId", out var liquid) && !string.IsNullOrEmpty(liquid)
+                || blueprint.Parts.TryGetValue("Stacker", out var stack) && stack.TryGetValue("StackCount", out var count)
+                    && (!int.TryParse(count, out int units) || units != 1)) return true;
+            name = factory.GetBlueprintDisplayName(tonic.EmptyVesselBlueprint) ?? "container";
+            return true;
+        }
+
         private static string DescribeDelivery(TonicPart tonic, BrewItemPart brew)
         {
             if (tonic?.IsPreparedFood == true)
                 return "Eat to use. No flask or still needed.";
+            if (ReadBottle(tonic, out string bottle))
+            {
+                string delivery = bottle == null ? "You cannot drink this dose because its container cannot be returned empty."
+                    : "Drink to get an empty " + bottle + " back.";
+                var item = tonic.ParentEntity;
+                if (item.GetPart<PhysicsPart>()?.Takeable == true && HandlingService.IsCarryable(item) && HandlingService.IsThrowable(item)
+                    && ThrowPayloadResolver.HasTonicPayload(item))
+                    delivery += " Throwing breaks the container.";
+                if (brew?.Form == "Coating")
+                    return "Use this dose to temper a weapon at the tinker's forge. " + delivery;
+                if (brew?.GetEffects().Count > 0)
+                    delivery += " The dose can also quench a blade at the tinker's forge.";
+                return delivery;
+            }
             if (brew != null)
             {
                 switch (brew.Form)

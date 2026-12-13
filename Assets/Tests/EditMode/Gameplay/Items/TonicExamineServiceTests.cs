@@ -22,6 +22,66 @@ namespace CavesOfOoo.Tests.Gameplay.Items
             return item;
         }
 
+        private static CavesOfOoo.Data.EntityFactory AuthoredItems()
+        {
+            var factory = new CavesOfOoo.Data.EntityFactory();
+            factory.LoadBlueprints(System.IO.File.ReadAllText(System.IO.Path.Combine(
+                UnityEngine.Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
+            return factory;
+        }
+
+        [TestCase("TonicFlask", "tonic flask")]
+        [TestCase("ClayFlask", "clay flask")]
+        [TestCase("GreybladderCup", "greybladder cup")]
+        public void BottledHealingShowsWhichEmptyContainerYouKeepOrSpend(string vessel, string name)
+        {
+            var factory = AuthoredItems();
+            var dose = factory.CreateEntity("BrewedTonic");
+            var tonic = dose.GetPart<TonicPart>();
+            tonic.Healing = "2d4";
+            tonic.EmptyVesselBlueprint = vessel;
+
+            Assert.True(TonicExamineService.TryDescribeDetails(dose, out var text));
+            Assert.That(text, Does.Contain("Drink to get an empty " + name + " back."));
+            Assert.That(text, Does.Contain("Throwing breaks the container."));
+        }
+
+        [TestCase("Waterskin")]
+        [TestCase("WritingInkVial")]
+        [TestCase("UnknownVessel")]
+        public void AnUnreturnableVesselIsNotPromisedAsAnEmpty(string vessel)
+        {
+            var factory = AuthoredItems();
+            var dose = factory.CreateEntity("HealingTonic");
+            dose.GetPart<TonicPart>().EmptyVesselBlueprint = vessel;
+            Assert.True(TonicExamineService.TryDescribeDetails(dose, out var text));
+            Assert.That(text, Does.Not.Contain("Drink to get"));
+            Assert.That(text, Does.Contain("cannot drink"));
+        }
+
+        [TestCase("Coating")]
+        [TestCase("Throwable")]
+        public void ADrinkableBrewKeepsItsForgeAndThrowUses(string form)
+        {
+            var dose = AuthoredItems().CreateEntity("BrewedTonic");
+            dose.AddPart(new BrewItemPart { Form = form, EffectsRaw = "Burning:2" });
+            Assert.True(TonicExamineService.TryDescribeDetails(dose, out var text));
+            Assert.That(text, Does.Contain("empty tonic flask").And.Contain("forge").And.Contain("Throwing breaks"));
+        }
+
+        [TestCase(false, false)]
+        [TestCase(true, true)]
+        public void MedicineThatIsAppliedOrEatenDoesNotPromiseAnEmptyBottle(bool drink, bool food)
+        {
+            var item = AuthoredItems().CreateEntity(food ? "BrewedTonic" : "BurnSalve");
+            var tonic = item.GetPart<TonicPart>();
+            tonic.Drink = drink;
+            tonic.PreparedFood = food;
+            tonic.Healing = "1d4";
+            Assert.True(TonicExamineService.TryDescribeDetails(item, out var text));
+            Assert.That(text, Does.Not.Contain("Drink to get"));
+        }
+
         [Test]
         public void Healing_And_StatBoost_LinesCarryExactValues()
         {

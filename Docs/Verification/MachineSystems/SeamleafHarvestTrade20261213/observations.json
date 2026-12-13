@@ -1,0 +1,640 @@
+{
+  "run": "/Users/steven/coo-verification/runs/SillOvenRepair20261213",
+  "checkpoints": {
+    "seamleaf-start": {
+      "tick": 520,
+      "zone": "Overworld.2.6.0",
+      "playerCell": [
+        59,
+        8
+      ],
+      "hp": "40/40",
+      "purses": {
+        "player": [
+          "2699",
+          50
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        }
+      },
+      "saveSHA256": "b226afe4d2a5f5593e53c22dd90b4370e587a0265e9f497d4ab59346c217d4d1"
+    },
+    "loose-sprig": {
+      "tick": 570,
+      "zone": "Overworld.2.6.0",
+      "playerCell": [
+        63,
+        10
+      ],
+      "hp": "40/40",
+      "purses": {
+        "player": [
+          "2699",
+          50
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        }
+      },
+      "saveSHA256": "07b4c6e0c9615204d997a591ae8f9734c7a70b92367e4cc433f3aee60be9a69a"
+    },
+    "earned-at-sella": {
+      "tick": 790,
+      "zone": "Overworld.3.6.0",
+      "playerCell": [
+        48,
+        21
+      ],
+      "hp": "40/40",
+      "purses": {
+        "Sella": [
+          "morrowfast-owner:southern-food-vendor",
+          200
+        ],
+        "player": [
+          "2699",
+          50
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9249": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        },
+        "9250": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        }
+      },
+      "saveSHA256": "49db137faf41a5ced1c466091382f42cc1070d95959f6db44b819c45e50000df"
+    },
+    "sold-reloaded": {
+      "tick": 790,
+      "zone": "Overworld.3.6.0",
+      "playerCell": [
+        48,
+        21
+      ],
+      "hp": "40/40",
+      "purses": {
+        "Sella": [
+          "morrowfast-owner:southern-food-vendor",
+          198
+        ],
+        "player": [
+          "2699",
+          52
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "3bdb00d956314a1c84b188c04df789b7": {
+          "blueprint": "SeamleafSprig",
+          "count": 1,
+          "heldBy": "Sella"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9249": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        },
+        "9250": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        }
+      },
+      "saveSHA256": "31141463fe31ecdf5e6bbfc985dfac7f3d9878825dfafa18ebc0f8725092919a"
+    },
+    "purchased-flask": {
+      "tick": 790,
+      "zone": "Overworld.3.6.0",
+      "playerCell": [
+        48,
+        21
+      ],
+      "hp": "40/40",
+      "purses": {
+        "Sella": [
+          "morrowfast-owner:southern-food-vendor",
+          208
+        ],
+        "player": [
+          "2699",
+          42
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9249": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9250": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        }
+      },
+      "saveSHA256": "e2f8ae4eea60432cf6a544b04cfc59a15c637a01d873b5a71f696c4c7921e4af"
+    },
+    "earned-tonic": {
+      "tick": 790,
+      "zone": "Overworld.3.6.0",
+      "playerCell": [
+        48,
+        21
+      ],
+      "hp": "40/40",
+      "purses": {
+        "Sella": [
+          "morrowfast-owner:southern-food-vendor",
+          208
+        ],
+        "player": [
+          "2699",
+          42
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9250": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        },
+        "9283": {
+          "blueprint": "BrewedTonic",
+          "count": 1,
+          "heldBy": "pack",
+          "records2d4": true,
+          "recordsTonicFlask": true
+        }
+      },
+      "saveSHA256": "e230a044b1e113677d65e50fa601dac494e40eb06d21beea1fee5a7b40d3340f"
+    },
+    "beside-hurt-arcanist": {
+      "tick": 1910,
+      "zone": "Overworld.10.10.0",
+      "playerCell": [
+        66,
+        8
+      ],
+      "hp": "40/40",
+      "purses": {
+        "player": [
+          "2699",
+          42
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9283": {
+          "blueprint": "BrewedTonic",
+          "count": 1,
+          "heldBy": "pack",
+          "records2d4": true,
+          "recordsTonicFlask": true
+        }
+      },
+      "saveSHA256": "3499843a6c238008f64915dc01a89dbc3ea26245adddfbcd2be3842d59aa3819"
+    },
+    "splash-persisted": {
+      "tick": 1920,
+      "zone": "Overworld.10.10.0",
+      "playerCell": [
+        66,
+        8
+      ],
+      "hp": "40/40",
+      "purses": {
+        "player": [
+          "2699",
+          42
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        }
+      },
+      "saveSHA256": "66b65ad5c2f647da965098f43462e2284496bdcbf654e7335ae047f92e4f31cc"
+    },
+    "safe-with-brew": {
+      "tick": 2390,
+      "zone": "Overworld.3.6.0",
+      "playerCell": [
+        38,
+        10
+      ],
+      "hp": "6/40",
+      "purses": {
+        "Sella": [
+          "morrowfast-owner:southern-food-vendor",
+          208
+        ],
+        "player": [
+          "2699",
+          42
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9250": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        },
+        "9283": {
+          "blueprint": "BrewedTonic",
+          "count": 1,
+          "heldBy": "pack",
+          "records2d4": true,
+          "recordsTonicFlask": true
+        }
+      },
+      "saveSHA256": "2777f6088eaa395e0eb03240987ca23101fc7d97977da0dbad9919f4d0cde474"
+    },
+    "wait-control": {
+      "tick": 2400,
+      "zone": "Overworld.3.6.0",
+      "playerCell": [
+        38,
+        10
+      ],
+      "hp": "6/40",
+      "purses": {
+        "Sella": [
+          "morrowfast-owner:southern-food-vendor",
+          208
+        ],
+        "player": [
+          "2699",
+          42
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9250": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        },
+        "9283": {
+          "blueprint": "BrewedTonic",
+          "count": 1,
+          "heldBy": "pack",
+          "records2d4": true,
+          "recordsTonicFlask": true
+        }
+      },
+      "saveSHA256": "5bf763856546e42065bf5464c80ff7c0b90de8efbf9f0b41feb6d34f847b7773"
+    },
+    "safe-drink-persisted": {
+      "tick": 2400,
+      "zone": "Overworld.3.6.0",
+      "playerCell": [
+        38,
+        10
+      ],
+      "hp": "12/40",
+      "purses": {
+        "Sella": [
+          "morrowfast-owner:southern-food-vendor",
+          208
+        ],
+        "player": [
+          "2699",
+          42
+        ]
+      },
+      "goods": {
+        "14713": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9250": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        }
+      },
+      "saveSHA256": "ceb0e54f3322c24cfb859c2b94ae4d57ca9708322126a4330d3a52f8708b55c5"
+    },
+    "rebottled-persisted": {
+      "tick": 2400,
+      "zone": "Overworld.3.6.0",
+      "playerCell": [
+        38,
+        10
+      ],
+      "hp": "12/40",
+      "purses": {
+        "Sella": [
+          "morrowfast-owner:southern-food-vendor",
+          208
+        ],
+        "player": [
+          "2699",
+          42
+        ]
+      },
+      "goods": {
+        "14714": {
+          "blueprint": "BrewedTonic",
+          "count": 1,
+          "heldBy": "pack",
+          "records2d4": true,
+          "recordsTonicFlask": true
+        },
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9250": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        }
+      },
+      "saveSHA256": "8312c55416cbdf9b2620ee3ac88fd3b7a5c2e904caca3fd26001ed9cd1749567"
+    },
+    "examined-brew": {
+      "tick": 790,
+      "zone": "Overworld.3.6.0",
+      "playerCell": [
+        48,
+        21
+      ],
+      "hp": "40/40",
+      "purses": {
+        "Sella": [
+          "morrowfast-owner:southern-food-vendor",
+          208
+        ],
+        "player": [
+          "2699",
+          42
+        ]
+      },
+      "goods": {
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9250": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        },
+        "9283": {
+          "blueprint": "BrewedTonic",
+          "count": 1,
+          "heldBy": "pack",
+          "records2d4": true,
+          "recordsTonicFlask": true
+        }
+      },
+      "saveSHA256": "4de04882dfd4cd597a8c4fef3485c4e0a08b845293d1e9fb4d880a4fb4fd8a01"
+    },
+    "reader-drink-persisted": {
+      "tick": 2400,
+      "zone": "Overworld.3.6.0",
+      "playerCell": [
+        38,
+        10
+      ],
+      "hp": "9/40",
+      "purses": {
+        "Sella": [
+          "morrowfast-owner:southern-food-vendor",
+          208
+        ],
+        "player": [
+          "2699",
+          42
+        ]
+      },
+      "goods": {
+        "14712": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "2706": {
+          "blueprint": "HealingTonic",
+          "count": 2,
+          "heldBy": "pack"
+        },
+        "7203": {
+          "blueprint": "SeamleafSprig",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "7205": {
+          "blueprint": "SeamleafSeed",
+          "count": 1,
+          "heldBy": "pack"
+        },
+        "9250": {
+          "blueprint": "TonicFlask",
+          "count": 1,
+          "heldBy": "Sella"
+        }
+      },
+      "saveSHA256": "ea667ac6c4001df3c0dca713ba6bf0780cb144edf220cc127b6f92f0ff558072"
+    }
+  },
+  "native": {
+    "sprig-delivery": {
+      "total": "78",
+      "passed": "78",
+      "failed": "0",
+      "skipped": "0"
+    },
+    "reader-red-exact": {
+      "total": "17",
+      "passed": "14",
+      "failed": "3",
+      "skipped": "0"
+    },
+    "sprig-final-red": {
+      "total": "19",
+      "passed": "11",
+      "failed": "8",
+      "skipped": "0"
+    },
+    "sprig-final": {
+      "total": "125",
+      "passed": "125",
+      "failed": "0",
+      "skipped": "0"
+    }
+  }
+}

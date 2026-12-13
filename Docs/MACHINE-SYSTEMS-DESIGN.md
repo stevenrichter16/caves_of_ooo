@@ -1,3 +1,5 @@
+**Name the vessel a dose will return.** A traveler spending eight drams on a bottle can see the cost of each use in Examine. Drinking mending tonic returns the named empty vessel for the next brew. Throwing the same tonic can heal someone at a distance and spends the bottle. [Mac playtest and saved outcomes](Verification/MachineSystems/SeamleafHarvestTrade20261213/README.md)
+
 **A traveler can rebuild a village oven where it stands.** The farmer and the physical oven accept one loose fire clay and a retained oven builder’s guide. The same lasting repair supplies cooking heat. Missing supplies are visible on the oven. [Sill and Wellmeet play](Verification/MachineSystems/SillOvenRepair20261213/README.md)
 
 **A repaired village oven cooks the food a traveler brings.** It uses the same cooking action as other sources of heat. A temporary mend supplies heat while it holds. A lasting repair also opens the farmer’s existing baked-food consignment. [Wellmeet oven and harvest](Verification/MachineSystems/VillageOvenHarvest20261213/README.md)
