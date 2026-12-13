@@ -364,9 +364,32 @@ namespace CavesOfOoo.Core
             return pack.AddObject(item);
         }
 
-        /// <summary>Authoritative arrival/shop-open only. Repaint, load and stock
-        /// enumeration never call this. One missed window creates at most one lot.</summary>
-        public static bool Reconcile(Entity merchant, Zone zone, int tick)
+        // A standing order gives an attended workshop its own opportunity to use
+        // an ingredient. The counter and the porter share the same saved lot window.
+        internal static void WorkDueCommission(Entity smith, Zone zone, int tick)
+        {
+            var state = smith.GetPart<MerchantStockPart>();
+            if (state != null && (long)tick - state.LastSpecialTick < WorldClock.DayLengthTicks) return;
+            if (!HasWeaponWorkshop(ProfileFor(smith)) || WorkshopQuench(smith) == null) return;
+            bool CanWork()
+            {
+                var world = WorldLocationContext.For(zone);
+                return (world == null || world.ActiveZone == zone && world.Factory == TraderRestockSystem.Factory)
+                    && LocalPorterPart.CanDoLocalWork(smith, zone);
+            }
+            if (!CanWork() || !Reconcile(smith, zone, tick, CanWork)) return;
+            if (CellStatusReadout.IsDisclosedCell(zone, zone.GetEntityCell(smith)))
+            {
+                var blade = smith.GetPart<MerchantStockPart>().Specials.FirstOrDefault(item => item.HasPart<WeaponTemperPart>());
+                if (blade != null) MessageLog.Add($"{smith.GetDisplayName()} finishes a {blade.GetDisplayName()} for the shop.");
+            }
+        }
+
+        /// <summary>One missed window creates at most one lot, whether checked
+        /// by arrival, opening trade, or the working shop's scheduled pickup.</summary>
+        public static bool Reconcile(Entity merchant, Zone zone, int tick) => Reconcile(merchant, zone, tick, null);
+
+        static bool Reconcile(Entity merchant, Zone zone, int tick, Func<bool> canWork)
         {
             var profile = ProfileFor(merchant); var factory = TraderRestockSystem.Factory;
             if (tick < 0 || factory == null || !Valid(merchant, zone, profile)) return false;
@@ -494,7 +517,7 @@ namespace CavesOfOoo.Core
                         installed.SelectionRaw = string.Join("|", selected); installed.BonusApplied = bonus;
                     }
                 }, () => { if (state == null) merchant.RemovePart(installed); else metadata.Restore(installed); });
-                transaction.BeforeCommit(() => Valid(merchant, zone, profile) && TraderRestockSystem.Factory == factory
+                transaction.BeforeCommit(() => (canWork == null || canWork()) && Valid(merchant, zone, profile) && TraderRestockSystem.Factory == factory
                     && merchant.GetPart<InventoryPart>() == pack && merchant.GetPart<MerchantStockPart>() == installed
                     && activity.Views == 0 && activity.Trades == 0 && !HasOffer(activity)
                     && (moss == null || (mossUnits == 1

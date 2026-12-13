@@ -466,6 +466,43 @@ namespace CavesOfOoo.Tests
 
         // ══════════════════ the whole trip, to the blade ══════════════════
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StandingOrderMakesADueBladeBeforeRecheckingTheBox(bool shopOpen)
+        {
+            zone.ZoneID = "Overworld.14.9.0";
+            TraderRestockSystem.Factory = factory;
+            Assert.IsTrue(MerchantStockService.Reconcile(buyer, zone, WorldClock.CurrentTick));
+            var state = buyer.GetPart<MerchantStockPart>();
+            int previous = state.Generation;
+            var lichen = factory.CreateEntity("FrostLichen");
+            lichen.GetPart<StackerPart>().StackCount = WorkshopQuenchStock.Commission;
+            Assert.IsTrue(buyer.GetPart<InventoryPart>().AddObject(lichen));
+            Do(buyer, Row(buyer, "MerchantPickupSchedule|").Command);
+            TurnManager.Active.AdvanceClock(order.NextCollectionTick - WorldClock.CurrentTick);
+
+            using (shopOpen ? MerchantStockService.BeginView(buyer) : null)
+                AIBoredEvent.Check(worker);
+            if (shopOpen)
+            {
+                Assert.AreEqual(previous, state.Generation);
+                Assert.AreEqual(3, Units(buyer, "FrostLichen"));
+                Assert.AreEqual(MerchantPickupPhase.Ready, order.Phase);
+                TurnManager.Active.AdvanceClock(order.NextScheduleCheck - WorldClock.CurrentTick);
+                AIBoredEvent.Check(worker);
+            }
+
+            Assert.AreEqual(previous + 1, state.Generation, "The loaded workshop can finish its daily blade without a trade visit.");
+            Assert.That(state.Specials.Single(i => i.HasPart<WeaponTemperPart>()).GetDisplayName(), Does.Contain("frost-quenched"));
+            Assert.AreEqual(2, Units(buyer, "FrostLichen"));
+            Assert.AreEqual(1, order.Units, "Book only the room opened by this one blade.");
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.AreEqual(2, moss.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(3, WorkshopQuenchStock.Held(buyer));
+            Assert.AreEqual(previous + 1, state.Generation);
+            Assert.Greater(order.Payout, 0);
+        }
+
         [Test]
         public void ADeliveredLichenBecomesTheNextLotsFrostQuenchedSword()
         {

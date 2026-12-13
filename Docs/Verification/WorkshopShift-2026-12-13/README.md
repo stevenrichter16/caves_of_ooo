@@ -113,3 +113,9 @@ At Workshop yard I recorded a 14-step walk from (65,12) beside my camp box to (5
 On day 8 Brinna reserved one fire-moss and two drams. The order named the agreed route and said two moss would stay in the box. The porter arrived beside her at (55,8) and I collected the two drams. On day 9 the agreement initially said “The workshop still has stock to use.” Opening trade allowed the shop to use one of its ingredients. The porter then delivered one more on the same agreement. I collected the two drams again (five to seven to nine). [Second delivery and next collection date](16-second-yard-delivery.png)
 
 The 90 selected merchant pickup and recorded-route checks passed. They cover two independent walks under a single contract, deleting the journal entry, a changed receiving position, a blocked road, and the longer daily distance. The playtest also exposed the standing shop's dependence on a trade visit for fresh demand.
+
+## The shop makes room for a third delivery on its own
+
+I continued the day 9 save with one fire-moss left in the box and stayed beside Brinna without opening trade. The first day 10 check came shortly before the next sword was due. On the next check I saw Brinna finish a flame-quenched long sword and reserve two drams for the remaining moss. The same porter followed yard lane. While the porter was carrying it, I stopped the standing order. The last delivery still arrived and paid out, bringing the traveler's purse from nine drams to eleven. [Brinna finishes the sword and books the porter](17-smith-works-without-opening-trade.png)
+
+A loaded weaponsmith with a standing collection now uses the same daily stock rules as a shop visit. Finishing a blade consumes one usable reagent. A currently open trade or a hostile encounter can defer the work. Multiple missed windows yield at most one blade on that check. Two tests reproduced the missing unattended production; 131 related tests passed after the change.
