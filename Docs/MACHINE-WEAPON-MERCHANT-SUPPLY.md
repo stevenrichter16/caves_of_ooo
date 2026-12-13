@@ -1,3 +1,5 @@
+**Box or counter.** The marked workshop verge names the goods for porter pickup and directs choir-iron ore to the weaponsmith. One earned piece paid six drams at the counter. The loaded-box alternative still required the fourteen-square walk to Brinna. [Cinderhold playtest](Verification/MachineSystems/WorkshopOrePickup20261213/README.md)
+
 # Weapon merchant standard stock and specials — November 23, 2026
 
 ## Choir-iron for a daily special

@@ -49,6 +49,7 @@ namespace CavesOfOoo.Core
 
         /// <summary>The most unspent quenching stock a workshop will commission at once.</summary>
         public const int Commission = 3;
+        internal const string OreCounterAdvice = "Sell choir-iron ore at the weaponsmith’s counter.";
 
         // The daily lot includes the smith's ration of dry knotflax chaff. Fire-moss
         // needs it (heat alone does not catch); frost lichen is indifferent to it, which

@@ -565,7 +565,7 @@ namespace CavesOfOoo.Rendering
                     lines.Add(air);
                 string ground = CellStatusReadout.GroundLine(zone, cell, includeFishActivity: true, includePoisonGas: false);
                 if (!string.IsNullOrEmpty(ground))
-                    lines.Add(ground);
+                    lines.AddRange(ground.Split('\n'));
             }
 
             if (lines.Count > MAX_STATUS_ROWS)

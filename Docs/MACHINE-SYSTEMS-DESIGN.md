@@ -1,3 +1,5 @@
+**Explain the destination when someone sets down the load.** Cinderhold’s verge names the three goods its porter can collect and the counter that buys ore. The read works at the fitting before a traveler commits to the walk. [Cinderhold playtest](Verification/MachineSystems/WorkshopOrePickup20261213/README.md)
+
 **Show the repair bill where the player acts.** A visible, adjacent fixed structure that needs a single named material shows how much of its bill the traveler can pay. A partial bill keeps the action visible with its shortfall. A complete bill spends eligible carried stock when the traveler confirms. [The repaired bucket line](Verification/MachineSystems/AllotmentCordChoice20261213/README.md#after-the-last-cord-is-spent)
 
 **Show what the carried material can make.** Knotflax fishing guidance takes quantities and permissions from the recipes available on the selected coil. The reader distinguishes an active cast at visible fish rings from a trap that catches fish over time. [Matched allotment play](Verification/MachineSystems/AllotmentCordChoice20261213/README.md)

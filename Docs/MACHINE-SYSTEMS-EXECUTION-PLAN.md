@@ -1,3 +1,5 @@
+**Cinderhold’s loading verge.** The box and the smith’s pickup menu explain which goods to leave for collection and where to sell choir-iron ore. A matched saved-town replay took the original pump ore from the box to Brinna’s shelf for six drams. [Cinderhold playtest](Verification/MachineSystems/WorkshopOrePickup20261213/README.md)
+
 **Repairs show what the pack can supply.** The rope well now stays visibly unavailable after the traveler spends both cords on a net. Trying the repair cost no turn. From the stocked save, replacing the line used one cord and restored drinking through Continue. [Repair with an empty or stocked pack](Verification/MachineSystems/AllotmentCordChoice20261213/README.md#after-the-last-cord-is-spent)
 
 **Knotflax at the western allotment.** Carried cord now explains the two-coil cast net separately from the three-coil shore trap. An older saved allotment notice gives the correct bills for both wells. In matched play, one traveler drank after replacing the hoist line, while another kept a net and opened the clay-lined well instead. [Two coils, two working outcomes](Verification/MachineSystems/AllotmentCordChoice20261213/README.md)

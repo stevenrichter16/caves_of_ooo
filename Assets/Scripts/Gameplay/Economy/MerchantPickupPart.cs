@@ -250,10 +250,17 @@ namespace CavesOfOoo.Core
                     $"The workshop has booked or received its {WorkshopQuenchStock.Commission} units. A daily blade uses one. You can still sell at the counter.");
             else if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
-                    firstWait ?? (LoadingPost != null
-                        ? $"Bring {MaterialName} to {LoadingPost.GetDisplayName()}, or put it in your installed camp box on the loading verge. The porter takes up to {MaxUnits} per trip and leaves the rest. The route must be clear and the buyer must have funds."
-                        : $"Put tradeable {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}. The porter takes up to {MaxUnits} per trip and leaves the rest. The route must be clear and the buyer must have funds."),
-                    'v', 55);
+                    firstWait ?? StockingHint(), 'v', 55);
+        }
+
+        private string StockingHint()
+        {
+            if (LoadingPost == null && !UsesPublicHandoff && WorkshopQuenchStock.IsCommission(this))
+                return $"Leave {MaterialName} in your camp box for pickup (up to {MaxUnits} per trip). " + WorkshopQuenchStock.OreCounterAdvice;
+            string where = LoadingPost != null
+                ? $"Bring {MaterialName} to {LoadingPost.GetDisplayName()}, or put it in your installed camp box on the loading verge."
+                : $"Put tradeable {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}.";
+            return $"{where} The porter takes up to {MaxUnits} per trip and leaves the rest. The route must be clear and the buyer must have funds.";
         }
 
         private sealed class Quote

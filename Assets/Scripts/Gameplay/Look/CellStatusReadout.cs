@@ -34,10 +34,12 @@ namespace CavesOfOoo.Core
 
         internal static string GroundLine(Zone zone, Cell cell, bool includeFishActivity, bool includePoisonGas = true)
         {
-            var parts = Collect(zone, cell, withCounts: true, includeFishActivity, includePoisonGas);
+            var parts = Collect(zone, cell, out bool workshopVerge, withCounts: true, includeFishActivity, includePoisonGas);
             if (parts == null || parts.Count == 0)
                 return null;
             string line = "On the ground: " + string.Join(", ", parts);
+            if (workshopVerge)
+                line += "\nLeave " + WorkshopQuenchStock.AcceptedNames + " in a camp box for pickup.\n" + WorkshopQuenchStock.OreCounterAdvice;
             // The starting pond is authored as permanent wet ground. Its basin owns the finite fillable supply.
             if (ReferenceGladePlan.IsActive(zone) && ReferenceGladePlan.IsPond(cell.X, cell.Y)
                 && zone.TileState.Get(cell.X, cell.Y)?.Coatings.Exists(layer => layer.Id == "water"
@@ -198,7 +200,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static string GroundSummary(Zone zone, Cell cell)
         {
-            var parts = Collect(zone, cell, withCounts: false, includeFishActivity: true);
+            var parts = Collect(zone, cell, out _, withCounts: false, includeFishActivity: true);
             if (parts == null || parts.Count == 0)
                 return null;
             return string.Join(", ", parts);
@@ -266,9 +268,10 @@ namespace CavesOfOoo.Core
                 && manager.CachedZones.TryGetValue(zone.ZoneID, out var current) && current == zone);
         }
 
-        private static List<string> Collect(Zone zone, Cell cell, bool withCounts, bool includeFishActivity,
+        private static List<string> Collect(Zone zone, Cell cell, out bool workshopVerge, bool withCounts, bool includeFishActivity,
             bool includePoisonGas = true)
         {
+            workshopVerge = false;
             if (!IsDisclosedCell(zone, cell)) return null;
 
             // Coordinates come from the cell itself, read only after the
@@ -279,7 +282,8 @@ namespace CavesOfOoo.Core
             bool preparedBed = HasDisclosedPreparedBed(zone, cell);
             bool deck = MorrowfastSceneRuntime.BridgeAnchorDisclosed(cell)
                 && MorrowfastSceneRuntime.BridgeDeckAt(cell)?.GetPart<RenderPart>()?.Visible == true;
-            string loadingVerge = CinderholdLoadingVerge.IsMarked(cell) ? "workshop loading verge"
+            workshopVerge = CinderholdLoadingVerge.IsMarked(cell);
+            string loadingVerge = workshopVerge ? "workshop loading verge"
                 : MorrowfastContent.IsWestBridgeVerge(cell) ? "west-bank loading verge" : null;
             string poisonGas = includePoisonGas && HasDisclosedPoisonGas(zone, cell)
                 ? (withCounts ? PoisonGasAdvice : "poison gas") : null;

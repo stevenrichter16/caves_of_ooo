@@ -1,0 +1,165 @@
+{
+  "baseline": "8ec86addf",
+  "supplied": "One empty camp box 115786 in a private copy of the earned pump-ore save.",
+  "assets": {
+    "ore": "115785",
+    "box": "115786",
+    "buyer": "113005",
+    "porter": "113028"
+  },
+  "starting_save_hashes": {
+    "/Users/steven/coo-verification/runs/CinderholdWorkedOre20261213/origin/50e670c30b6d48feb82756df64bd1cbc/Quick.sav.gz": "34c557de8aad3d8bd05e95091eeb1a268833aff9d2790943be7d6b31a78f9475",
+    "/Users/steven/coo-verification/runs/CinderholdWorkedOre20261213/origin/50e670c30b6d48feb82756df64bd1cbc/Quick.sav.gz.bak": "b5de79b285f328e6bbed23c8a69f0ad754bb42b8315f175c2f29a2e6b683e3f5",
+    "/Users/steven/coo-verification/runs/CinderholdWorkedOre20261213/origin/50e670c30b6d48feb82756df64bd1cbc/Quick.json.bak": "56dd56ac5021becb3e66bcb124c76826b2c4a520b7f65a6e8821afb9aed49a9c",
+    "/Users/steven/coo-verification/runs/CinderholdWorkedOre20261213/origin/50e670c30b6d48feb82756df64bd1cbc/Quick.json": "c230ef08347691a1dfa9ef128a4ae89121560e54eaa84f46278a6922685a097c",
+    "/Users/steven/coo-verification/runs/CinderholdWorkedOre20261213/at-smith/50e670c30b6d48feb82756df64bd1cbc/Quick.sav.gz": "f7030a13ef875252a53aa831d31d30a614f8c8203c3050c9f07fe318d4ad8a0a",
+    "/Users/steven/coo-verification/runs/CinderholdWorkedOre20261213/at-smith/50e670c30b6d48feb82756df64bd1cbc/Quick.sav.gz.bak": "34c557de8aad3d8bd05e95091eeb1a268833aff9d2790943be7d6b31a78f9475",
+    "/Users/steven/coo-verification/runs/CinderholdWorkedOre20261213/at-smith/50e670c30b6d48feb82756df64bd1cbc/Quick.json.bak": "c230ef08347691a1dfa9ef128a4ae89121560e54eaa84f46278a6922685a097c",
+    "/Users/steven/coo-verification/runs/CinderholdWorkedOre20261213/at-smith/50e670c30b6d48feb82756df64bd1cbc/Quick.json": "1330546e3cb06a498455031bdef7d868e96744ef05273020bbbd5c7d5bbb1d40"
+  },
+  "checkpoints": {
+    "with-box": {
+      "tick": 11500,
+      "position": [
+        38,
+        9
+      ],
+      "wallet": 44,
+      "ore_in_player": true,
+      "ore_in_smith": false,
+      "box_cell": null,
+      "box_contents": []
+    },
+    "filled-verge": {
+      "tick": 11560,
+      "position": [
+        34,
+        14
+      ],
+      "wallet": 44,
+      "ore_in_player": false,
+      "ore_in_smith": false,
+      "box_cell": [
+        34,
+        15
+      ],
+      "box_contents": [
+        "115785"
+      ]
+    },
+    "after-verge-read": {
+      "tick": 11560,
+      "position": [
+        34,
+        14
+      ],
+      "wallet": 44,
+      "ore_in_player": false,
+      "ore_in_smith": false,
+      "box_cell": [
+        34,
+        15
+      ],
+      "box_contents": [
+        "115785"
+      ]
+    },
+    "ore-at-counter": {
+      "tick": 11700,
+      "position": [
+        20,
+        18
+      ],
+      "wallet": 44,
+      "ore_in_player": false,
+      "ore_in_smith": false,
+      "box_cell": [
+        34,
+        15
+      ],
+      "box_contents": [
+        "115785"
+      ]
+    },
+    "after-counter-read": {
+      "tick": 11700,
+      "position": [
+        20,
+        18
+      ],
+      "wallet": 44,
+      "ore_in_player": false,
+      "ore_in_smith": false,
+      "box_cell": [
+        34,
+        15
+      ],
+      "box_contents": [
+        "115785"
+      ]
+    },
+    "ore-paid": {
+      "tick": 11710,
+      "position": [
+        20,
+        18
+      ],
+      "wallet": 50,
+      "ore_in_player": false,
+      "ore_in_smith": true,
+      "box_cell": [
+        34,
+        15
+      ],
+      "box_contents": []
+    },
+    "ore-paid-continued": {
+      "tick": 11710,
+      "position": [
+        20,
+        18
+      ],
+      "wallet": 50,
+      "ore_in_player": false,
+      "ore_in_smith": true,
+      "box_cell": [
+        34,
+        15
+      ],
+      "box_contents": []
+    }
+  },
+  "tests": {
+    "menu-red": {
+      "passed": 0,
+      "failed": 2,
+      "total": 2,
+      "skipped": 0
+    },
+    "candidate": {
+      "passed": 201,
+      "failed": 0,
+      "total": 201,
+      "skipped": 0
+    },
+    "clipped-red": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1,
+      "skipped": 0
+    },
+    "final": {
+      "passed": 553,
+      "failed": 10,
+      "total": 563,
+      "skipped": 0
+    },
+    "metal": {
+      "passed": 34,
+      "failed": 0,
+      "total": 34,
+      "skipped": 0
+    },
+    "renderer_note": "Ten GPU cases failed with the null renderer. All ten are included in the 34 passing Metal cases. All 563 distinct final cases passed across the two runs."
+  }
+}

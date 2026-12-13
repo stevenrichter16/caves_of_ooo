@@ -237,6 +237,40 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(-5,PlayerReputation.Get("SaccharineConcord"));Assert.IsFalse(HasItem(p,"PruningWrit"));Assert.IsFalse(StoryletPart.Current.IsQuestActive("PruningContract"));Assert.AreEqual(0,TradeSystem.GetDrams(p));
             });
         }
+        [Test]
+        public void TheWorkshopVergeExplainsWhichGoodsToBoxBeforeTheTravelerLeavesOre()
+        {
+            var manager = new OverworldZoneManager(Factory(), 65);
+            var zone = manager.GetZone(Id);
+            manager.SetActiveZone(zone);
+            var verge = zone.GetCell(34, 15);
+            verge.Explored = verge.IsVisible = true;
+            string detail = CellStatusReadout.GroundLine(zone, verge);
+            Assert.That(detail, Does.Contain("fire-moss").And.Contain("frost lichen").And.Contain("spark-root"));
+            Assert.That(detail, Does.Contain("choir-iron ore").And.Contain("counter"));
+            Assert.That(CellStatusReadout.GroundSummary(zone, verge), Does.Not.Contain("counter"));
+
+            var next = zone.GetCell(33, 15);
+            next.Explored = next.IsVisible = true;
+            Assert.That(CellStatusReadout.GroundLine(zone, next) ?? "", Does.Not.Contain("choir-iron"));
+            verge.IsVisible = false;
+            Assert.IsNull(CellStatusReadout.GroundLine(zone, verge));
+        }
+
+        [Test]
+        public void TheInteractionMenuGivesEachVergeInstructionAVisibleRow()
+        {
+            var manager = new OverworldZoneManager(Factory(), 65);
+            var zone = manager.GetZone(Id);
+            manager.SetActiveZone(zone);
+            var cell = zone.GetCell(34, 15);
+            cell.IsVisible = cell.Explored = true;
+            var grass = cell.Objects.Single(item => item.BlueprintName == "Grass");
+            var lines = CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(grass, cell, zone);
+            Assert.That(lines.Any(line => line.StartsWith("Sell choir-iron ore") && !line.Contains("\n")), Is.True);
+            Assert.That(lines.Any(line => line.Contains("fire-moss") && !line.Contains("\n")), Is.True);
+        }
+
         [TestCase("install")]
         [TestCase("authority changed")]
         [TestCase("ground changed")]

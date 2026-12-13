@@ -151,6 +151,22 @@ namespace CavesOfOoo.Tests
 
         // ══════════════════ the fitting takes the second material ══════════════════
 
+        [Test]
+        public void TheWorkshopDirectsOreToTheCounterAndReservesOnlyTheBoxedQuench()
+        {
+            var ore = InBox("ChoirIron");
+            ClearMoss();
+            Assert.That(Blocked("merchant-pickup-not-ready"), Does.Contain("choir-iron ore").And.Contain("counter"));
+            Assert.IsEmpty(Rows(buyer, "MerchantPickupBook|"));
+            Assert.AreEqual(0, order.Escrow);
+
+            InBox("FrostLichen");
+            Do(buyer, Row(buyer, "MerchantPickupBook|").Command);
+            Assert.AreEqual("FrostLichen", order.Cargo.BlueprintName);
+            Assert.Contains(ore, box.GetPart<ContainerPart>().Contents);
+            Assert.IsFalse(LocalPorterReservationPart.Blocks(ore));
+        }
+
         [TestCase(null)]
         [TestCase("FireMoss,FrostLichen")]
         public void ExistingWorkshopBooksNewMaterialsWithoutRegeneratingTown(string savedMaterials)
