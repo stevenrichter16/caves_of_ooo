@@ -14,6 +14,77 @@ namespace CavesOfOoo.Tests
         const string Offcut = "CuredLeatherOffcut";
         const string Binding = "LeatherBindingComponent";
 
+        [TestCase("RepairRopeWell", "KnotflaxCord", 1)]
+        [TestCase("RepairWoodenGate", Timber, 2)]
+        public void ExactStructuralRepairsQuoteTheCarriedBillAndRecheckOnSelection(string blueprint, string material, int needed)
+        {
+            var fixture = Place(blueprint);
+            var cell = Zone.GetEntityCell(fixture);
+            cell.IsVisible = cell.Explored = true;
+            InventoryAction Quote() => CellMenu(cell.X, cell.Y).Single(row => row.Name == "Repair");
+            var empty = Quote();
+            Assert.True(empty.IsDisabled);
+            Assert.That(empty.DisabledReason, Does.Contain($"0 of {needed}"));
+            Assert.False(ChooseRow(empty, cell.X, cell.Y));
+            var supply = Carry(material);
+            if (needed > 1)
+            {
+                var partial = Quote();
+                Assert.True(partial.IsDisabled);
+                Assert.That(partial.DisabledReason, Does.Contain($"1 of {needed}"));
+            }
+            supply.GetPart<StackerPart>().StackCount = needed;
+            var ready = Quote();
+            Assert.False(ready.IsDisabled);
+            Assert.That(ready.Hint, Does.Contain($"{needed} of {needed}"));
+            Assert.True(Pack.RemoveObject(supply));
+            Assert.False(ChooseRow(ready, cell.X, cell.Y));
+            Assert.That(MessageLog.GetAllEntries().Last().Text, Does.Contain($"0 of {needed}"));
+            Assert.False(fixture.GetPart<RepairablePart>().Repaired);
+        }
+
+        [Test] public void ABookedCordCannotHideTheUsableCoilForAStructuralRepair()
+        {
+            var well = Place("RepairRopeWell");
+            var cell = Zone.GetEntityCell(well);
+            cell.IsVisible = cell.Explored = true;
+            var reserved = Carry("KnotflaxCord");
+            reserved.AddPart(new LocalPorterReservationPart { Ledger = Actor, OrderID = "booked" });
+            Assert.True(CellMenu(cell.X, cell.Y).Single(row => row.Name == "Repair").IsDisabled);
+            var loose = Carry("KnotflaxCord");
+            var offer = CellMenu(cell.X, cell.Y).Single(row => row.Name == "Repair");
+            Assert.False(offer.IsDisabled);
+            Assert.True(ChooseRow(offer, cell.X, cell.Y));
+            Assert.True(Pack.Objects.Contains(reserved));
+            Assert.False(Pack.Objects.Contains(loose));
+        }
+
+        [Test] public void AnExactRepairOnlyQuotesPackContentsAtAVisibleLocalStructure()
+        {
+            var well = Place("RepairRopeWell");
+            var cell = Zone.GetEntityCell(well);
+            cell.IsVisible = cell.Explored = true;
+            Carry("KnotflaxCord");
+            InventoryAction Quote(Entity viewer)
+            {
+                var actions = new InventoryActionList();
+                var query = GameEvent.New("GetInventoryActions");
+                query.SetParameter("Actor", (object)viewer);
+                query.SetParameter("Actions", (object)actions);
+                well.FireEventAndRelease(query);
+                return actions.Actions.Single(row => row.Name == "Repair");
+            }
+            Assert.That(Quote(null).Hint, Is.Null.Or.Empty);
+            cell.IsVisible = false;
+            Assert.That(Quote(Actor).Hint, Is.Null.Or.Empty);
+            cell.IsVisible = true;
+            well.GetPart<RenderPart>().Visible = false;
+            Assert.That(Quote(Actor).Hint, Is.Null.Or.Empty);
+            well.GetPart<RenderPart>().Visible = true;
+            Assert.True(Zone.MoveEntity(Actor, 5, 5));
+            Assert.That(Quote(Actor).Hint, Is.Null.Or.Empty);
+        }
+
         [TestCase("RepairLinedWell")]
         [TestCase("ConnectedBatchPan")]
         [TestCase("AbandonedFieldWorkRig")]

@@ -1,3 +1,5 @@
+**For #8 and #39, let the player see what a material choice closed.** After spending both cords on the cast net, the hoist still shows its repair and the missing cord. The other well still takes clay. [Matched inspection and payment](Verification/MachineSystems/AllotmentCordChoice20261213/README.md#after-the-last-cord-is-spent)
+
 **Use harvested cord or use clay for #8, #33 and #39.** One coil restores the western allotment hoist. Two coils make a cast net, and two measures of lining clay can restore the other well on the same trip. Both routes provided drinking water and survived Continue. [Matched allotment play](Verification/MachineSystems/AllotmentCordChoice20261213/README.md)
 
 **Supply a workshop or keep the material for #21–27 and #39.** The ore from Cinderhold's mine pump now changes one long sword in Brinna's next lot. A trip to the public forge uses the same ore on a weapon the traveler already owns. A matched shop visit without the ore produced an ordinary sword. [Mine to smith and personal forge](Verification/MachineSystems/CinderholdWorkedOre20261213/README.md)

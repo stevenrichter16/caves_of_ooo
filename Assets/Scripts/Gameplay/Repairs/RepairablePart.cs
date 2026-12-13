@@ -33,6 +33,8 @@ namespace CavesOfOoo.Core
             !PortableEquipment && !string.IsNullOrEmpty(recipe?.MaterialGrade)
             || HasSubstitute(recipe, PortableEquipment);
 
+        private bool IsFixedStructure => !PortableEquipment && !FieldWorkRigRules.IsRig(ParentEntity);
+
         private static bool HasSubstitute(RepairRecipe recipe, bool portableEquipment) =>
             !string.IsNullOrEmpty(recipe?.SubstituteBlueprint) && recipe.PortableSubstitute == portableEquipment;
 
@@ -100,7 +102,26 @@ namespace CavesOfOoo.Core
                             string stock = LocalStockHint(viewer, site, recipe);
                             actions.AddActionWithHint("Repair", label, RepairCommand, "Uses " + bill + "." + stock, 'r', 20);
                         }
-                        else actions.AddAction("Repair", recipe.ActionText + " (" + bill + ")", RepairCommand, 'r', 20);
+                        else
+                        {
+                            string label = recipe.ActionText + " (" + bill + ")";
+                            var viewer = e.GetParameter<Entity>("Actor");
+                            var site = e.GetParameter<Zone>("Zone") ?? viewer?.SpatialZone;
+                            var cell = site?.GetEntityCell(ParentEntity);
+                            if (IsFixedStructure && Context(viewer, site, recipe) == null
+                                && CellStatusReadout.IsDisclosedCell(site, cell)
+                                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, site, cell))
+                            {
+                                int held = SelectPayment(viewer, site, viewer.GetPart<InventoryPart>(), recipe, compatible: false)
+                                    .Sum(payment => payment.Units);
+                                string stock = ExactStockCount(held, recipe);
+                                if (held < recipe.Quantity)
+                                    actions.AddDisabled("Repair", label, "repair-materials-short", stock, 'r', 20);
+                                else
+                                    actions.AddActionWithHint("Repair", label, RepairCommand, stock, 'r', 20);
+                            }
+                            else actions.AddAction("Repair", label, RepairCommand, 'r', 20);
+                        }
                     }
                 }
                 return true;
@@ -180,6 +201,9 @@ namespace CavesOfOoo.Core
         private static string StockCount(int payable, RepairRecipe recipe)
             => $"{payable} of {recipe.Quantity} compatible measures in pack.";
 
+        private string ExactStockCount(int payable, RepairRecipe recipe)
+            => $"Your pack can supply {payable} of {Bill(recipe)}.";
+
         private static bool Carried(Entity item,Entity actor,InventoryPart inventory,string blueprint)
         {
             var physical=item?.GetPart<PhysicsPart>(); var stack=item?.GetPart<StackerPart>();
@@ -222,7 +246,7 @@ namespace CavesOfOoo.Core
                 && (Alternate == null || Alternate.Matches());
         }
 
-        private static IEnumerable<Payment> SelectPayment(Entity actor, Zone zone, InventoryPart inventory,
+        private IEnumerable<Payment> SelectPayment(Entity actor, Zone zone, InventoryPart inventory,
             RepairRecipe recipe, bool compatible)
         {
             int remaining = recipe.Quantity;
@@ -236,7 +260,7 @@ namespace CavesOfOoo.Core
                 {
                     if (item == null || (item.BlueprintName != recipe.MaterialBlueprint) != alternate
                         || !Carried(item, actor, inventory, item.BlueprintName)) continue;
-                    if (compatible && (string.IsNullOrEmpty(item.ID) ||
+                    if ((compatible || IsFixedStructure) && (string.IsNullOrEmpty(item.ID) ||
                         inventory.Objects.Count(other => other?.ID == item.ID) != 1
                         || LocalPorterReservationPart.Blocks(item) || MaterialProcessService.IsProtected(item))) continue;
                     if (!RepairMaterialPart.ReadPayment(factory, item, recipe, out var state)) continue;
@@ -299,7 +323,7 @@ namespace CavesOfOoo.Core
             int payable = bill.Sum(p => p.Units);
             if (payable != recipe.Quantity)
                 return Reject(actor, "missing-materials", !string.IsNullOrEmpty(recipe.MaterialGrade)
-                    ? StockCount(payable, recipe) : null);
+                    ? StockCount(payable, recipe) : IsFixedStructure && !compatible ? ExactStockCount(payable, recipe) : null);
             foreach (var payment in bill)
                 if (!tx.TryClaim(payment.Item, actor, RepairCommand)
                     || compatible && !MaterialProcessService.ReserveInput(payment.Item, tx))
