@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Diagnostics;
+using CavesOfOoo.Core.Inventory;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -759,6 +760,83 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, caught.Length);
             Assert.AreEqual(other, caught[0].BlueprintName, "the trap brought up the old basin's fish");
             Assert.AreNotEqual(first, other);
+        }
+
+        [TestCase("pack")]
+        [TestCase("box")]
+        [TestCase("partial pack")]
+        public void MovedTrapKeepsBothBasinsCatch(string destination)
+        {
+            var trap = SetTrap(AX, AY, "east");
+            Assert.True(FishPond.TryFind(wild, AX + 1, AY, out var firstPond));
+            string firstFish = FishSpecies.ForPond(wild, firstPond);
+            Days(1);
+            Assert.True(Act(trap, World(trap).Single(row => row.Name == "TakeUpFixture").Command));
+            Assert.AreEqual(2, Part(trap).Held);
+
+            // Give the same kit another fishable shore with a different species.
+            int x = 40;
+            for (; x < Zone.Width - 4; x++)
+            {
+                var pool = Factory.CreateEntity("SprayPool");
+                Assert.True(wild.AddEntity(pool, x, PondY0));
+                bool other = FishSpecies.ForPond(wild, pool) != firstFish;
+                wild.RemoveEntity(pool);
+                if (other) break;
+            }
+            Assert.Less(x, Zone.Width - 4);
+            for (int dx = 0; dx < 4; dx++)
+                for (int dy = 0; dy < 3; dy++)
+                    Assert.True(wild.AddEntity(Factory.CreateEntity("SprayPool"), x + dx, PondY0 + dy));
+            wild.RemoveEntity(Actor);
+            Assert.True(wild.AddEntity(Actor, x - 2, PondY0 + 1));
+            Assert.True(Act(trap, SetDownRows(trap).Single(row => Dir(row) == "east").Command));
+            Assert.True(FishPond.TryFind(wild, x - 1, PondY0 + 1, out var secondPond));
+            string secondFish = FishSpecies.ForPond(wild, secondPond);
+            Assert.AreNotEqual(firstFish, secondFish);
+            Days(0.5);
+
+            string firstName = FishSpecies.NameOf(firstFish);
+            string secondName = FishSpecies.NameOf(secondFish);
+            Assert.That(Read(trap), Does.Contain("2 " + firstName).And.Contain("1 " + secondName));
+            Assert.AreEqual(2, Part(trap).Held, "Looking leaves the newly due catch in the pond.");
+            Part(trap).Reconcile(wild, WorldClock.CurrentTick);
+            var savedTrap = PartRoundTripHelper.RoundTripEntityViaTokenGraph(trap);
+            string savedCatch = savedTrap.GetPart<FishTrapPart>().DescribeState(new DescribeContext());
+            Assert.That(savedCatch, Does.Contain("2 " + firstName).And.Contain("1 " + secondName));
+
+            var collection = Pack.Objects;
+            if (destination == "box")
+            {
+                var box = Carry("CampBox");
+                Assert.True(Act(box, SetDownRows(box).Single(row => Dir(row) == "south").Command));
+                foreach (var fixture in new[] { box, trap })
+                    wild.GetEntityCell(fixture).IsVisible = wild.GetEntityCell(fixture).Explored = true;
+                var contents = box.GetPart<ContainerPart>();
+                collection = contents.Contents;
+                contents.MaxItems = 1;
+                var store = StoreRow(trap).Command;
+                Assert.False(Act(trap, store), "A box with one empty slot cannot take two kinds of fish.");
+                Assert.IsEmpty(collection);
+                Assert.AreEqual(3, Part(trap).HeldNow(wild, WorldClock.CurrentTick));
+                contents.MaxItems = 2;
+                Assert.True(Act(trap, StoreRow(trap).Command));
+            }
+            else
+            {
+                if (destination == "partial pack")
+                {
+                    Pack.MaxWeight = Pack.GetCarriedWeight() + HandlingService.GetWeight(Factory.CreateEntity(firstFish));
+                    Assert.True(Act(trap, TakeRow(trap).Command));
+                    Assert.AreEqual(1, collection.Where(e => e.BlueprintName == firstFish).Sum(BarterDeal.Units));
+                    Assert.AreEqual(2, Part(trap).Held);
+                    Pack.MaxWeight = 400;
+                }
+                Assert.True(Act(trap, TakeRow(trap).Command));
+            }
+            Assert.AreEqual(2, collection.Where(e => e.BlueprintName == firstFish).Sum(BarterDeal.Units));
+            Assert.AreEqual(1, collection.Where(e => e.BlueprintName == secondFish).Sum(BarterDeal.Units));
+            Assert.Zero(Part(trap).Held);
         }
 
         [Test] public void WhenTheNextFishIsAboutToComeTheReaderSaysSoInsteadOfNamingTheBand()

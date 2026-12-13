@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Diagnostics;
@@ -32,6 +33,31 @@ namespace CavesOfOoo.Core
 
         /// <summary>Fish in the trap; the tick it was last brought up to date (-1 never); and the part of a catch period already elapsed.</summary>
         public int Held, LastTick = -1, Progress;
+
+        // Old saves stored only Held. New catches keep their species in capture order.
+        public List<string> CaughtSpecies = new List<string>();
+
+        List<string> CatchAt(Zone zone, Entity anchor, int count)
+        {
+            var catchList = CaughtSpecies?.Take(count).ToList() ?? new List<string>();
+            if (catchList.Count < count)
+            {
+                string species = FishSpecies.ForPond(zone, anchor);
+                while (catchList.Count < count) catchList.Add(species);
+            }
+            return catchList;
+        }
+
+        public override void OnAfterLoad(SaveReader reader)
+        {
+            if (Held <= 0 || CaughtSpecies?.Count == Held) return;
+            var zone = ParentEntity?.SpatialZone;
+            Entity anchor = null;
+            if (Standing(zone) && zone.GetEntityCell(ParentEntity) is { } cell)
+                FishPond.TryFind(zone, cell.X, cell.Y, out anchor);
+            // A packed legacy trap has no recoverable source. Keep its fish as lake perch.
+            CaughtSpecies = CatchAt(zone, anchor, Held);
+        }
 
         bool Standing(Zone zone) => zone != null && ParentEntity?.SpatialZone == zone && !PackableFixturePart.IsInertKit(ParentEntity);
 
@@ -68,10 +94,10 @@ namespace CavesOfOoo.Core
         {
             if (!Standing(zone)) return 0;
             var p = Project(zone, now);
-            return ApplyProjection(p, p.Taken > 0 ? FishStockPart.For(zone, p.Anchor, now) : null, now);
+            return ApplyProjection(zone, p, p.Taken > 0 ? FishStockPart.For(zone, p.Anchor, now) : null, now);
         }
 
-        int ApplyProjection(Projection p, FishStockPart stock, int now)
+        int ApplyProjection(Zone zone, Projection p, FishStockPart stock, int now)
         {
             int taken = 0;
             if (stock != null)
@@ -80,6 +106,8 @@ namespace CavesOfOoo.Core
                 taken = Math.Min(p.Taken, Math.Min(Capacity - Held, stock.Available));
                 stock.Available -= taken;
             }
+            if (taken > 0 || CaughtSpecies?.Count != Held)
+                CaughtSpecies = CatchAt(zone, p.Anchor, Held + taken);
             Held += taken; Progress = taken == p.Taken ? p.Progress : 0; LastTick = now;
             return taken;
         }
@@ -93,17 +121,18 @@ namespace CavesOfOoo.Core
             var trap = ParentEntity;
             var priorStock = anchor?.GetPart<FishStockPart>();
             var stock = priorStock;
+            var previousCatch = CaughtSpecies;
             int held = Held, last = LastTick, progress = Progress;
             int available = priorStock?.Available ?? 0, stockLast = priorStock?.LastTick ?? 0;
             tx.Do(null, () =>
             {
-                if (trap.GetPart<FishTrapPart>() == this) { Held = held; LastTick = last; Progress = progress; }
+                if (trap.GetPart<FishTrapPart>() == this) { Held = held; CaughtSpecies = previousCatch; LastTick = last; Progress = progress; }
                 if (stock == null || anchor.GetPart<FishStockPart>() != stock) return;
                 if (priorStock == null) anchor.RemovePart(stock);
                 else { stock.Available = available; stock.LastTick = stockLast; }
             });
             if (anchor != null) stock = FishStockPart.For(zone, anchor, now);
-            ApplyProjection(p, stock, now);
+            ApplyProjection(zone, p, stock, now);
             return true;
         }
 
@@ -112,12 +141,19 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 40;
 
+        string CatchLabel(Zone zone, Entity anchor, int count)
+        {
+            if (count == 0) return "0 fish";
+            var groups = CatchAt(zone, anchor, count).GroupBy(species => species);
+            return count + " fish (" + string.Join(", ", groups.Select(g => g.Count() + " " + FishSpecies.NameOf(g.Key))) + ")";
+        }
+
         public string DescribeState(DescribeContext context)
         {
             var zone = context.Zone ?? ParentEntity?.SpatialZone;
-            if (!Standing(zone)) return Held > 0 ? $"It holds {Held} fish. Set the trap down to collect them." : null;
+            if (!Standing(zone)) return Held > 0 ? $"It holds {CatchLabel(null, null, Held)}. Set the trap down to collect them." : null;
             int now = WorldClock.CurrentTick; var p = Project(zone, now);
-            if (!p.Pond) return p.Held > 0 ? $"Holds {p.Held} fish. No new fish can be caught here." : "No fishable water beside the trap.";
+            if (!p.Pond) return p.Held > 0 ? $"Holds {CatchLabel(zone, p.Anchor, p.Held)}. No new fish can be caught here." : "No fishable water beside the trap.";
             // A pond nobody has fished has no stock record yet and is full.
             string look = p.StockLeft < 0 ? FishStockPart.Look(1, 1) : FishStockPart.Look(p.StockLeft, p.Capacity);
             // Naming the fish is how a fisher finds the deep basins: a reader beside the
@@ -125,7 +161,7 @@ namespace CavesOfOoo.Core
             string species = FishSpecies.NameOf(FishSpecies.ForPond(zone, p.Anchor));
             string next = p.Held >= Capacity ? " It is full: it catches no more until you empty it."
                 : NextFish(zone, now, p, " The next fish is " + (species == null ? "" : "a " + species + ", "));
-            return $"Holds {p.Held} fish. The pond looks {look}." + Sharing(zone, p.Anchor) + next;
+            return $"Holds {CatchLabel(zone, p.Anchor, p.Held)}. The pond looks {look}." + Sharing(zone, p.Anchor) + next;
         }
 
         /// <summary>
@@ -275,7 +311,7 @@ namespace CavesOfOoo.Core
             string anchor = p.Anchor == null ? "" : PreparationActions.Escaped(p.Anchor);
             var at = zone.GetEntityCell(box);
             return $"{StorePrefix}{PreparationActions.Escaped(box)}|{marker.InstallationId},{marker.Revision}|{TrapPlacement(zone)}|"
-                + $"{PreparationActions.Escaped(actor)}|{at.X},{at.Y}|{p.Held},{LastTick},{p.Taken},{anchor}";
+                + $"{PreparationActions.Escaped(actor)}|{at.X},{at.Y}|{p.Held},{LastTick},{p.Taken},{anchor}|{string.Join(",", CatchAt(zone, p.Anchor, p.Held))}";
         }
 
         bool Take(Entity actor, Zone zone, string command, InventoryTransaction tx)
@@ -299,37 +335,51 @@ namespace CavesOfOoo.Core
                 if (storage != null && !tx.TryClaim(storage.Box, actor, Command)) return Block(actor, "in-progress", "The box is already being used.");
                 var anchor = before.Anchor;
                 if (anchor != null && !tx.TryClaim(anchor, actor, Command)) return Block(actor, "in-progress", "The pond is already being worked.");
-                // Creation callbacks can run other actions. Claim the trap,
-                // actor and common pond before creating any output, then use
-                // the current projection rather than the pre-callback amount.
-                // The water decides the species, not the trap: the same pond gives the same
-                // fish to anyone who sets a trap on it.
-                var factory = HarvestablePart.Factory; var fish = factory?.CreateEntity(FishSpecies.ForPond(zone, anchor));
-                if (fish == null) return Block(actor, "no-fish", "The trap holds nothing you can take.");
+                // Claim first; creating or receiving an item can run gameplay callbacks.
+                var catchList = CatchAt(zone, anchor, before.Held);
+                var landed = new List<string>();
+                var outputs = new List<Entity>();
+                int room = pack.MaxWeight < 0 ? int.MaxValue : Math.Max(0, pack.MaxWeight - pack.GetCarriedWeight());
+                foreach (var group in catchList.GroupBy(species => species))
+                {
+                    var fish = HarvestablePart.Factory?.CreateEntity(group.Key);
+                    if (fish == null) return Block(actor, "no-fish", "The trap holds nothing you can take.");
+                    int unit = Math.Max(1, HandlingService.GetWeight(fish));
+                    var stack = fish.GetPart<StackerPart>();
+                    int maxStack = stack?.MaxStack ?? 1;
+                    int count = storage == null ? Math.Min(group.Count(), Math.Min(room / unit, maxStack)) : group.Count();
+                    if (count > maxStack) return Block(actor, "invalid-catch", "The catch cannot be stored.");
+                    if (count == 0) continue;
+                    if (storage == null) room -= count * unit;
+                    if (stack != null) stack.StackCount = count;
+                    outputs.Add(fish);
+                    landed.AddRange(group.Take(count));
+                }
+                int want = landed.Count;
+                if (want == 0) return Block(actor, "no-room", "You cannot carry any more fish.");
                 if (!Standing(zone) || actor.GetPart<InventoryPart>() != pack || !WorldResourceActions.Nearby(actor, ParentEntity, zone))
                     return Block(actor, "invalid-context", "You cannot reach the trap now.");
                 before = Project(zone, now);
-                if (before.Anchor != anchor || before.Held <= 0) return Block(actor, "changed-source", "The catch changed before you could take it.");
+                if (before.Anchor != anchor || !catchList.SequenceEqual(CatchAt(zone, anchor, before.Held)))
+                    return Block(actor, "changed-source", "The catch changed before you could take it.");
                 if (storage != null && (!storage.Current() || command != StoreQuote(actor, storage.Box, zone, before)))
                     return Block(actor, "changed-storage", "The box or catch changed. Check the trap again.");
-                int unit = Math.Max(1, HandlingService.GetWeight(fish)), room = pack.MaxWeight < 0 ? int.MaxValue : Math.Max(0, (pack.MaxWeight - pack.GetCarriedWeight()) / unit);
-                int maxStack = fish.GetPart<StackerPart>()?.MaxStack ?? 1;
-                int want = storage == null ? Math.Min(before.Held, Math.Min(room, maxStack)) : before.Held;
-                if (want <= 0) return Block(actor, "no-room", "You cannot carry any more fish.");
-                if (storage != null && want > maxStack) return Block(actor, "invalid-catch", "The catch cannot be stored.");
-                if (fish.GetPart<StackerPart>() != null) fish.GetPart<StackerPart>().StackCount = want;
-                var receipt = storage == null ? InventoryTransferSnapshot.Capture(pack, fish)
-                    : InventoryTransferSnapshot.Capture(storage.Container, fish);
+                var incoming = outputs.ToArray();
+                var receipt = storage == null ? InventoryTransferSnapshot.Capture(pack, incoming)
+                    : InventoryTransferSnapshot.Capture(storage.Container, incoming);
                 tx.Do(null, receipt.Restore);
-                if (!receipt.Apply(() => storage == null ? pack.AddObject(fish) : storage.Container.AddItem(fish))
+                if (!receipt.Apply(() => outputs.All(fish => storage == null ? pack.AddObject(fish) : storage.Container.AddItem(fish)))
                     || !receipt.ClaimChanges(tx, actor, Command))
                     return Block(actor, "no-room", storage == null ? "You cannot carry the fish." : "The box cannot hold the catch.");
                 var after = Project(zone, now);
                 if (!Standing(zone) || actor.GetPart<InventoryPart>() != pack || !WorldResourceActions.Nearby(actor, ParentEntity, zone)
-                    || after.Anchor != anchor || after.Held < want)
+                    || after.Anchor != anchor || !catchList.SequenceEqual(CatchAt(zone, anchor, after.Held)))
                     return Block(actor, "changed-source", "The catch changed before you could take it.");
                 if (!StageCatch(actor, zone, now, after, tx)) return false;
-                Held -= want;
+                // Use a new list, so a late rollback still has the original catch.
+                foreach (string species in landed) catchList.Remove(species);
+                CaughtSpecies = catchList;
+                Held = catchList.Count;
                 var owner = ParentEntity;
                 if (storage != null)
                 {
@@ -340,7 +390,7 @@ namespace CavesOfOoo.Core
                     receipt.WatchChangedOwners(tx);
                     tx.BeforeCommit(() => owner.GetPart<FishTrapPart>() == this && Standing(zone) && storage.Current()
                         && WorldResourceActions.Nearby(actor, owner, zone) && TrapPlacement(zone) == placement
-                        && (Held, LastTick, Progress) == retained && after.Anchor?.GetPart<FishStockPart>() == reconciled
+                        && (Held, LastTick, Progress) == retained && CaughtSpecies == catchList && after.Anchor?.GetPart<FishStockPart>() == reconciled
                         && (reconciled?.Available, reconciled?.LastTick) == remainingStock
                         && !owner.HasEffect<BrokenEffect>() && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true);
                 }
