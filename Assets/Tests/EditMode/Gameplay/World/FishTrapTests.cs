@@ -399,7 +399,7 @@ namespace CavesOfOoo.Tests
         {
             var trap = SetTrap(PondX0 - 2, PondY0 + 2, "east"); var part = Part(trap); Days(2.1);
             Assert.True(Act(trap, TakeRow(trap).Command), string.Join("|", MessageLog.GetRecent(3)));
-            Assert.AreEqual(4, Perch()); Assert.AreEqual(0, part.Held); StringAssert.Contains("take 4 fish", string.Join(" ", MessageLog.GetRecent(3)).Replace("took", "take"));
+            Assert.AreEqual(4, Perch()); Assert.AreEqual(0, part.Held); StringAssert.Contains("take 4 lake perch", string.Join(" ", MessageLog.GetRecent(3)).Replace("took", "take"));
             Assert.AreEqual(1, DiagQuery.Apply(new DiagQuery.Filter { Category = "furniture", Kind = "FishTaken", Limit = 5 }).Records.Count);
             Days(0.5); Assert.AreEqual(1, part.HeldNow(wild, WorldClock.CurrentTick), "it fishes again");
         }
@@ -834,10 +834,15 @@ namespace CavesOfOoo.Tests
                     Assert.True(Act(trap, TakeRow(trap).Command));
                     Assert.AreEqual(1, collection.Where(e => e.BlueprintName == firstFish).Sum(BarterDeal.Units));
                     Assert.AreEqual(2, Part(trap).Held);
+                    Assert.That(MessageLog.GetRecent(1).Single(), Does.Contain("1 " + FishSpecies.NameOf(firstFish)));
                     Pack.MaxWeight = 400;
                 }
                 Assert.True(Act(trap, TakeRow(trap).Command));
             }
+            string received = MessageLog.GetRecent(1).Single();
+            int lastFirstCount = destination == "partial pack" ? 1 : 2;
+            Assert.That(received, Does.Contain(lastFirstCount + " " + FishSpecies.NameOf(firstFish)));
+            Assert.That(received, Does.Contain("1 " + FishSpecies.NameOf(secondFish)));
             Assert.AreEqual(2, collection.Where(e => e.BlueprintName == firstFish).Sum(BarterDeal.Units));
             Assert.AreEqual(1, collection.Where(e => e.BlueprintName == secondFish).Sum(BarterDeal.Units));
             Assert.Zero(Part(trap).Held);

@@ -401,8 +401,14 @@ namespace CavesOfOoo.Core
                 }
                 tx.AfterCommit(() =>
                 {
-                    MessageLog.Add(storage == null ? "You lift the trap and take " + want + " fish." + (after.Held > want ? " " + (after.Held - want) + (after.Held - want == 1 ? " stays" : " stay") + " in the trap: your pack is full." : "")
-                        : $"You store {want} fish in the {storage.Box.GetDisplayName()}.");
+                    string catchNames = string.Join(" and ", landed.GroupBy(species => species)
+                        .Select(group => $"{group.Count()} {FishSpecies.NameOf(group.Key)}"));
+                    int left = after.Held - want;
+                    string receipt = storage == null ? $"You lift the trap and take {catchNames}."
+                        : $"You store {catchNames} in the {storage.Box.GetDisplayName()}.";
+                    if (storage == null && left > 0)
+                        receipt += $" {left} {(left == 1 ? "stays" : "stay")} in the trap: your pack is full.";
+                    MessageLog.Add(receipt);
                     Diag.Record("furniture", "FishTaken", actor, owner, new { taken = want, left = after.Held - want, box = storage?.Box.ID });
                 });
                 if (own) tx.Commit();

@@ -322,7 +322,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(held - 1, Held(trap));
             Assert.AreEqual(0, PerchOnGround());
             Assert.AreEqual(Pack.MaxWeight, Pack.GetCarriedWeight(), "the pack is exactly full, not over");
-            Assert.That(string.Join(" ", MessageLog.GetRecent(2)), Does.Contain($"take 1 fish. {held - 1} {(held - 1 == 1 ? "stays" : "stay")} in the trap: your pack is full."));
+            Assert.That(string.Join(" ", MessageLog.GetRecent(2)), Does.Contain($"take 1 lake perch. {held - 1} {(held - 1 == 1 ? "stays" : "stay")} in the trap: your pack is full."));
             Assert.IsFalse(Act(trap, FishTrapPart.Command), "and now it is at its limit");
             Assert.AreEqual(held - 1, Held(trap)); Assert.AreEqual(1, PerchUnits());
             _ = stock;
