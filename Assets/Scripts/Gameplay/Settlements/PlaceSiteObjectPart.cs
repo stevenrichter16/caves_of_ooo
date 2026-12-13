@@ -18,6 +18,7 @@ namespace CavesOfOoo.Core
     public sealed class PlaceSiteObjectPart : Part, IDescribeState, IMenuStatus, IDescribeUse, IInventoryActionReceiptOwner
     {
         public override string Name => "PlaceSiteObject";
+        public override void OnAfterLoad(SaveReader reader) => PumpLandingBasketPart.RestoreOriginal(this, reader);
 
         /// <summary>The authored place and its site id (PlaceSites.json). Set by the placement that puts the object in the town; saved.</summary>
         public string Place = "", SiteId = "";
@@ -291,35 +292,38 @@ namespace CavesOfOoo.Core
         }
     }
 
-    /// <summary>Two salvageable spares beside the original line. The working structure stays in place.</summary>
-    public sealed class SurveyLineSpareStakesPart : HarvestablePart, IDescribeState, IPostCommitInventoryActionNotification
+    /// <summary>Single-use stock that belongs to a permanently retained public installation.</summary>
+    public abstract class TownSiteSalvagePart : HarvestablePart, IDescribeState, IPostCommitInventoryActionNotification
     {
-        public override string Name => "SurveyLineSpareStakes";
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 32;
         internal override bool RetainsFixedSource => true;
+        public abstract string DescribeState(DescribeContext context);
 
-        bool CurrentSource(Zone zone)
+        protected abstract bool CurrentSource(Zone zone);
+        protected virtual bool Accessible(Zone zone) => true;
+
+        protected bool AtInstallation(Zone zone, string zoneId, string installation, string product, int units, bool solid)
         {
             var owner = ParentEntity;
             var world = WorldLocationContext.For(zone);
-            return zone?.ZoneID == DrownedLedgerCompositionPlan.ZoneID && world?.ActiveZone == zone
-                && world.Factory == Factory && CanCreateYield(Factory, YieldBlueprint)
-                && world.CachedZones.TryGetValue(zone.ZoneID, out var current) && current == zone
-                && owner?.BlueprintName == "SurveyLine" && owner.GetProperty("SettlementId") == zone.ZoneID
-                && owner.GetPart<InstallationMarkerPart>() is { ParentEntity: var marked, InstallationId: "ledger-survey-line", Origin: "Generated", RetainZone: true, Revision: 1 }
-                && marked == owner && owner.GetPart<PlaceSiteObjectPart>() is { Place: "the Drowned Ledger", SiteId: "SurveyLine" }
-                && WorldResourceActions.Ground(owner, zone) && owner.GetPart<PhysicsPart>() is { Takeable: false, Solid: false }
-                && owner.GetPart<RenderPart>() is { Visible: true }
-                && owner.GetPart<HarvestablePart>() == this && owner.Parts.Count(part => part is HarvestablePart) == 1
-                && zone.GetReadOnlyEntitiesWithPart<SurveyLineSpareStakesPart>().Count == 1
-                && YieldBlueprint == "WillowHaftComponent" && YieldMin == 2 && YieldMax == 2 && YieldChance == 100;
+            if (zone?.ZoneID != zoneId || world?.ActiveZone != zone || world.Factory != Factory
+                || !world.CachedZones.TryGetValue(zoneId, out var current) || current != zone
+                || owner?.GetPart<PlaceSiteObjectPart>() is not { } body || body.ParentEntity != owner
+                || PlaceSiteCatalog.PlaceAt(zoneId) != body.Place || owner.GetProperty("SettlementId") != zoneId)
+                return false;
+            var spec = InstallationRegistry.SiteBody(body.Place, body.SiteId);
+            return spec?.Id == installation && spec.Blueprint == owner.BlueprintName && spec.Retain
+                && owner.GetPart<InstallationMarkerPart>() is { Origin: "Generated", RetainZone: true } marker
+                && marker.ParentEntity == owner && marker.InstallationId == installation && marker.Revision == spec.Revision
+                && WorldResourceActions.Ground(owner, zone)
+                && owner.GetPart<PhysicsPart>() is { Takeable: false } physics && physics.Solid == solid
+                && owner.GetPart<RenderPart>() is { Visible: true } && owner.GetPart<HarvestablePart>() == this
+                && owner.Parts.Count(part => part is HarvestablePart) == 1
+                && zone.GetReadOnlyEntitiesWithPart<PlaceSiteObjectPart>().Count(item => item.BlueprintName == spec.Blueprint) == 1
+                && YieldBlueprint == product && YieldMin == units && YieldMax == units && YieldChance == 100
+                && CanCreateYield(Factory, product);
         }
-
-        public string DescribeState(DescribeContext context)
-            => !CurrentSource(context.Zone ?? ParentEntity?.SpatialZone) ? null : Harvested
-                ? "The spare stakes beside the line have been taken."
-                : "Two spare willow stakes lie beside the cord. Take them to patch the line for a while.";
 
         public bool OwnsInventoryReceipt(string command)
             => command == "Harvest" && ParentEntity?.GetPart<HarvestablePart>() == this;
@@ -327,7 +331,7 @@ namespace CavesOfOoo.Core
         public bool NotifyAfterCommit(string command) => OwnsInventoryReceipt(command);
 
         internal override bool CanGatherFixedSource(Entity actor, Zone zone)
-            => CurrentSource(zone) && RouteWorkMenu.ActorReady(actor, zone)
+            => CurrentSource(zone) && Accessible(zone) && RouteWorkMenu.ActorReady(actor, zone)
                 && WorldResourceActions.Nearby(actor, ParentEntity, zone) && RouteWorkMenu.Visible(zone.GetEntityCell(ParentEntity));
 
         internal override Func<bool> CaptureFixedGathering(Entity actor, Zone zone, Cell cell)
@@ -340,4 +344,76 @@ namespace CavesOfOoo.Core
                 && CanGatherFixedSource(actor, zone);
         }
     }
+
+    /// <summary>Two salvageable spares beside the original survey line.</summary>
+    public sealed class SurveyLineSpareStakesPart : TownSiteSalvagePart
+    {
+        public override string Name => "SurveyLineSpareStakes";
+        protected override bool CurrentSource(Zone zone) => AtInstallation(zone, DrownedLedgerCompositionPlan.ZoneID,
+            "ledger-survey-line", "WillowHaftComponent", 2, false);
+        public override string DescribeState(DescribeContext context)
+            => !CurrentSource(context.Zone ?? ParentEntity?.SpatialZone) ? null : Harvested
+                ? "The spare stakes beside the line have been taken."
+                : "Two spare willow stakes lie beside the cord. Take them to patch the line for a while.";
+    }
+
+    /// <summary>The old wash basket on the first landing can be emptied once when the water drops.</summary>
+    public sealed class PumpLandingBasketPart : TownSiteSalvagePart, IMenuStatus
+    {
+        public override string Name => "PumpLandingBasket";
+        internal override string CollectionMessage(int packed, int dropped) => dropped > 0
+            ? "You lift the sack of iron-bearing washings from the basket and set it at your feet."
+            : "You lift a sack of iron-bearing washings from the basket.";
+        const string Seen = "MineLandingBasketSeen";
+
+        public PumpLandingBasketPart()
+        {
+            YieldBlueprint = "IronWashings";
+            ActionText = "empty the wash basket";
+        }
+        public override void Initialize() => ParentEntity.IntProperties[Seen] = 1;
+
+        internal static void RestoreOriginal(PlaceSiteObjectPart body, SaveReader reader)
+        {
+            var owner = body.ParentEntity;
+            if (owner?.BlueprintName == "MinePump" && body.Place == "Cinderhold" && body.SiteId == "Pump"
+                && owner.GetProperty("SettlementId") == CinderholdCompositionPlan.ZoneID
+                && owner.GetPart<InstallationMarkerPart>() is { InstallationId: "cinderhold-mine-pump", Origin: "Generated", RetainZone: true, Revision: 1 }
+                && !owner.IntProperties.ContainsKey(Seen) && !owner.HasPart<HarvestablePart>()
+                && reader?.Factory?.Blueprints.TryGetValue("MinePump", out var blueprint) == true
+                && blueprint.Parts.ContainsKey("PumpLandingBasket"))
+                owner.AddPart(new PumpLandingBasketPart());
+        }
+
+        protected override bool CurrentSource(Zone zone) => AtInstallation(zone, CinderholdCompositionPlan.ZoneID,
+            "cinderhold-mine-pump", "IronWashings", 1, true);
+
+        protected override bool Accessible(Zone zone)
+        {
+            var manager = WorldLocationContext.For(zone)?.SettlementManager;
+            if (manager == null || !manager.TryGetExistingSite(zone.ZoneID, "Pump", out var pump)) return false;
+            return pump.Stage == RepairStage.StableRepair || pump.Stage == RepairStage.ImprovedWithCaretaker
+                || pump.Stage == RepairStage.TemporarilyPurified && pump.RelapseAtTurn > manager.GetCurrentTurn()
+                || manager.HasExistingCondition(zone.ZoneID, "Cinderhold.Sealed")
+                || manager.HasExistingCondition(zone.ZoneID, "Cinderhold.LevelCleared");
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            var state = DescribeState(context);
+            if (state != null) lines.Add(state);
+        }
+
+        public override string DescribeState(DescribeContext context)
+        {
+            var zone = context.Zone ?? ParentEntity?.SpatialZone;
+            if (!CurrentSource(zone)) return null;
+            if (Harvested) return "The wash basket on the mine landing is empty.";
+            return Accessible(zone)
+                ? context.Full ? "The water is below the landing. Empty the wash basket for one sack of iron-bearing washings. A hand sieve separates the ore from the sand."
+                    : "The wash basket is within reach. One sack of iron-bearing washings remains."
+                : "A wash basket is underwater on the mine landing. You can reach it when the water drops.";
+        }
+    }
+
 }

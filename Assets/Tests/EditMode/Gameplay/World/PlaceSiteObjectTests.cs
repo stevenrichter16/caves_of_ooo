@@ -172,6 +172,9 @@ namespace CavesOfOoo.Tests
         const string Ledger = "the Drowned Ledger", SurveySite = "SurveyLine", WillowStake = "WillowHaftComponent";
 
         void WithSurveyLine(Action<OverworldZoneManager, Entity, RepairableSiteState> check)
+            => WithPlacedSite(Ledger, SurveySite, SurveySite, check);
+
+        void WithPlacedSite(string place, string blueprint, string siteId, Action<OverworldZoneManager, Entity, RepairableSiteState> check)
         {
             using var scope = new HaulingContentScope();
             scope.Seed(64);
@@ -183,18 +186,114 @@ namespace CavesOfOoo.Tests
                 var manager = new OverworldZoneManager(scope.Factory, 64);
                 manager.SetTurnProvider(() => Clock.TickCount);
                 Assert.True(Zone.RemoveEntity(Actor));
-                manager.SetActiveZone(ZoneOf(Ledger));
+                manager.SetActiveZone(ZoneOf(place));
                 Zone = manager.ActiveZone;
                 SettlementRuntime.ActiveZone = Zone;
-                var line = Zone.GetReadOnlyEntities().Single(owner => owner.BlueprintName == SurveySite);
+                var line = Zone.GetReadOnlyEntities().Single(owner => owner.BlueprintName == blueprint);
                 var cell = Zone.GetEntityCell(line);
                 var approach = new[] { (cell.X - 1, cell.Y), (cell.X + 1, cell.Y), (cell.X, cell.Y - 1), (cell.X, cell.Y + 1) }
                     .Select(at => Zone.GetCell(at.Item1, at.Item2)).First(at => at != null && !at.BlocksMovement(Actor));
                 Assert.True(Zone.AddEntity(Actor, approach.X, approach.Y));
                 cell.IsVisible = cell.Explored = approach.IsVisible = approach.Explored = true;
-                check(manager, line, manager.SettlementManager.GetSite(Zone.ZoneID, SurveySite));
+                check(manager, line, manager.SettlementManager.GetSite(Zone.ZoneID, siteId));
             }
             finally { HarvestablePart.Factory = oldHarvest; }
+        }
+
+        [TestCase("patch")]
+        [TestCase("repair")]
+        [TestCase("seal")]
+        [TestCase("bail")]
+        public void LoweringTheWaterMakesOneMineBasketReachable(string method)
+        {
+            WithPlacedSite("Cinderhold", "MinePump", "Pump", (world, pump, site) =>
+            {
+                var cell = Zone.GetEntityCell(pump);
+                Assert.That(Examine(pump), Does.Contain("underwater"));
+                Assert.That(string.Join(" ", Menu(pump)), Does.Contain("underwater"));
+                Assert.False(CellMenu(cell.X, cell.Y).Any(r => r.Command == "Harvest" && !r.IsDisabled));
+                Assert.False(Act(pump, "Harvest"));
+                if (method == "patch" || method == "repair")
+                {
+                    bool lasting = method == "repair";
+                    if (lasting) GiveLasting(); else Give("FireClay", 2);
+                    Assert.Null(world.SettlementManager.RepairPlaceSite(Zone.ZoneID, "Pump", lasting, Actor));
+                }
+                else
+                    world.SettlementManager.SetCondition(Zone.ZoneID, method == "seal" ? "Cinderhold.Sealed" : "Cinderhold.LevelCleared", true);
+
+                var row = SurveyAction(pump, "Harvest");
+                Assert.That(row.Display, Does.Contain("wash basket"));
+                Assert.That(string.Join(" ", Menu(pump)), Does.Contain("within reach"));
+                Assert.That(Examine(pump), Does.Contain("sieve"));
+                Assert.True(ChooseSurveyAction(pump, row));
+                Assert.AreEqual(1, Count("IronWashings"));
+                Assert.That(MessageLog.GetRecent(5), Does.Contain("You lift a sack of iron-bearing washings from the basket."));
+                Assert.That(Examine(pump), Does.Contain("empty"));
+                Assert.False(Act(pump, "Harvest"));
+                Assert.AreSame(cell, Zone.GetEntityCell(pump));
+                var copy = PartRoundTripHelper.RoundTripEntityViaTokenGraph(pump);
+                Assert.True(copy.GetPart<HarvestablePart>().Harvested);
+            });
+        }
+
+        [Test]
+        public void TheBasketDropsBesideTheTravelerWhenThePackIsFull()
+        {
+            WithPlacedSite("Cinderhold", "MinePump", "Pump", (world, pump, site) =>
+            {
+                site.Stage = RepairStage.StableRepair;
+                Pack.MaxWeight = Pack.GetCarriedWeight();
+                var cell = Zone.GetEntityCell(Actor);
+                Assert.True(ChooseSurveyAction(pump, SurveyAction(pump, "Harvest")));
+                Assert.Zero(Count("IronWashings"));
+                Assert.That(MessageLog.GetRecent(5), Does.Contain("You lift the sack of iron-bearing washings from the basket and set it at your feet."));
+                Assert.AreEqual(1, cell.Objects.Count(item => item.BlueprintName == "IronWashings"));
+                Assert.False(Zone.GetEntityCell(pump).Objects.Any(item => item.BlueprintName == "IronWashings"));
+                Assert.False(Act(pump, "Harvest"));
+            });
+        }
+
+        [Test]
+        public void OnlyTheOriginalOlderMinePumpReceivesItsLandingBasket()
+        {
+            WithPlacedSite("Cinderhold", "MinePump", "Pump", (world, pump, site) =>
+            {
+                pump.RemovePart(pump.GetPart<HarvestablePart>());
+                var reader = new SaveReader(new MemoryStream(), world.Factory);
+                var body = pump.GetPart<PlaceSiteObjectPart>();
+                body.OnAfterLoad(reader);
+                Assert.Null(pump.GetPart<HarvestablePart>(), "Do not refill a deliberately removed basket.");
+                pump.IntProperties.Remove("MineLandingBasketSeen");
+                var marker = pump.GetPart<InstallationMarkerPart>();
+                marker.Origin = "Relocated";
+                body.OnAfterLoad(reader);
+                Assert.Null(pump.GetPart<HarvestablePart>());
+                marker.Origin = "Generated";
+                body.OnAfterLoad(reader);
+                var basket = pump.GetPart<HarvestablePart>();
+                Assert.AreEqual("PumpLandingBasket", basket?.Name);
+                basket.Harvested = true;
+                body.OnAfterLoad(reader);
+                Assert.AreSame(basket, pump.GetPart<HarvestablePart>());
+                Assert.True(basket.Harvested);
+                Assert.That(pump.Parts.Count(part => part is HarvestablePart), Is.EqualTo(1));
+            });
+        }
+
+        [Test]
+        public void TheFloodReturnsAtPatchExpiryBeforeTheLocalUpdate()
+        {
+            WithPlacedSite("Cinderhold", "MinePump", "Pump", (world, pump, site) =>
+            {
+                Give("FireClay", 2);
+                Assert.Null(world.SettlementManager.RepairPlaceSite(Zone.ZoneID, "Pump", false, Actor));
+                var offered = SurveyAction(pump, "Harvest");
+                SchedulePlayerAt(site.RelapseAtTurn.Value);
+                Assert.False(Act(pump, offered.Command));
+                Assert.Zero(Count("IronWashings"));
+                Assert.That(Examine(pump), Does.Contain("underwater"));
+            });
         }
 
         InventoryAction SurveyAction(Entity line, string command)

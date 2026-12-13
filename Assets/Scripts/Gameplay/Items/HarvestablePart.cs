@@ -90,6 +90,7 @@ namespace CavesOfOoo.Core
 
         internal bool SeasonalAccess(Zone zone) => this is not SeasonalHarvestPart seasonal || seasonal.Ready(zone);
         internal virtual bool RetainsFixedSource => false;
+        internal virtual string CollectionMessage(int packed, int dropped) => null;
         internal virtual bool CanGatherFixedSource(Entity actor, Zone zone) => true;
         internal virtual Func<bool> CaptureFixedGathering(Entity actor, Zone zone, Cell cell) => null;
         internal virtual string AlternateFixedYield(string choice) => null;
@@ -152,7 +153,7 @@ namespace CavesOfOoo.Core
             if (physics?.InInventory != null || physics?.Equipped != null) return "not-owned";
             if (zone == null || zone.GetEntityCell(actor) == null || (sourceCell = zone.GetEntityCell(ParentEntity)) == null) return "detached-source-or-actor";
             if (SpatialQuery.Distance(zone, actor, ParentEntity) > 1) return "out-of-reach";
-            dropCell = sourceCell;
+            dropCell = RetainsFixedSource && physics?.Solid == true ? zone.GetEntityCell(actor) : sourceCell;
             return null;
         }
 
@@ -191,7 +192,9 @@ namespace CavesOfOoo.Core
             if (factory == null || string.IsNullOrEmpty(product) || !factory.Blueprints.ContainsKey(product))
                 return Reject(actor, "missing-yield");
             bool exactYield = seasonalYield.HasValue || RetainsFixedSource && rainSeam == null;
-            var outputTemplate = fixedProduct != null ? MaterialProcessTemplate.CaptureFixedHarvest(factory, product)
+            bool fixedStock = fixedProduct != null || RetainsFixedSource && exactYield && !seasonalYield.HasValue
+                && factory.Blueprints[product].Parts.ContainsKey("SiftableStock");
+            var outputTemplate = fixedStock ? MaterialProcessTemplate.CaptureFixedHarvest(factory, product)
                 : exactYield ? MaterialProcessTemplate.Capture(factory, product, true) : null;
             if (!CanCreateYield(factory, product) || exactYield && outputTemplate == null)
                 return Reject(actor, "invalid-product");
@@ -310,7 +313,7 @@ namespace CavesOfOoo.Core
                     return Fail("source-changed");
 
                 receipt = inventory == null ? null : InventoryTransferSnapshot.Capture(inventory, products);
-                var fixedRecipients = fixedProduct == null ? null : new List<Entity>(products.Length);
+                var fixedRecipients = fixedStock ? new List<Entity>(products.Length) : null;
                 int packed = 0;
                 bool Transfer()
                 {
@@ -373,8 +376,8 @@ namespace CavesOfOoo.Core
                 {
                     if (exactYield) receipt?.WatchChangedOwners(transaction);
                     transaction.BeforeCommit(() => fixedProof() && outputTemplate?.Current() != false
-                        && (fixedChoice == null || AlternateFixedYield(fixedChoice) == fixedProduct
-                            && fixedRecipients.All(item => outputTemplate.Matches(item)))
+                        && (fixedChoice == null || AlternateFixedYield(fixedChoice) == fixedProduct)
+                        && (fixedRecipients == null || fixedRecipients.All(item => outputTemplate.Matches(item)))
                         && (rainSeam == null || moistYield?.Invoke() == true)
                         && droppedItems.All(item => zone.GetEntityCell(item) == dropCell
                             && item.GetPart<PhysicsPart>() is { InInventory: null, Equipped: null }
@@ -390,11 +393,11 @@ namespace CavesOfOoo.Core
                     GroveLaw.OnDig(actor, zone, source);
                     if (Diag.IsChannelEnabled("loot")) Diag.Record("loot", "Harvested", actor, source,
                         new { source = source.BlueprintName, yield = product, count = currency ? count : packed, dropped, rollPassed, credited = credit });
-                    MessageLog.Add(credit > 0 ? $"You harvest {sourceName}: {count} gold ({credit} drams)."
+                    MessageLog.Add(CollectionMessage(packed, dropped) ?? (credit > 0 ? $"You harvest {sourceName}: {count} gold ({credit} drams)."
                         : dropped > 0
                         ? $"You harvest {sourceName}: {packed} x {yieldName} packed, {dropped} left on the ground."
                         : packed > 0 ? $"You harvest {sourceName}: {packed} x {yieldName}."
-                        : $"You harvest {sourceName}, but find nothing worth keeping.");
+                        : $"You harvest {sourceName}, but find nothing worth keeping."));
                     if (contents.Length > 0) MessageLog.Add("Its contents spill onto the ground.");
                 });
                 if (ownTransaction) transaction.Commit();

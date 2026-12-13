@@ -271,7 +271,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "A timber frame stretched with a fine knotflax mesh. Screen a real packet of salt-bearing quarry sweepings into its declared pale-salt and silver-sand fractions. The same sieve is kept."
+              "Value": "A fine knotflax mesh in a timber frame. It separates small grains from larger pieces."
             }
           ]
         }
@@ -6840,6 +6840,7 @@
             { "Key": "MendedWord", "Value": "running" }
           ]
         },
+        { "Name": "PumpLandingBasket" },
         {
           "Name": "Examinable",
           "Params": [

@@ -108,6 +108,8 @@ namespace CavesOfOoo.Core
             if (owner?.BlueprintName == "DryClaySpoil")
                 return Text?.Replace("A dry, known clay-working mixture: two measures of fine fire clay and one measure of coarse grit.",
                     "A dry, known clay-working mixture.");
+            if (owner?.BlueprintName == "HandSieve" && Text == "A timber frame stretched with a fine knotflax mesh. Screen a real packet of salt-bearing quarry sweepings into its declared pale-salt and silver-sand fractions. The same sieve is kept.")
+                return "A fine knotflax mesh in a timber frame. It separates small grains from larger pieces.";
             if (owner?.BlueprintName == "QuarrySweepings")
                 return Text?.Replace(" A carried hand sieve separates one pale-salt and two silver sand; two weight of dust is discarded.", "");
             if (owner?.BlueprintName == SeasonalSeedSite.Bundle)
