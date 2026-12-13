@@ -36,14 +36,20 @@ namespace CavesOfOoo.Core
         // Existing and shop-bought tonics come in the standard four-unit flask.
         public string EmptyVesselBlueprint = "TonicFlask";
 
+        public override void OnAfterLoad(SaveReader reader)
+        {
+            // Older burn salves inherited the parent tonic's drinking action.
+            if (ParentEntity?.BlueprintName == "BurnSalve") Drink = false;
+        }
+
         internal bool TryPrepareEmptyVessel(Zone zone, out Entity empty)
         {
             empty = null;
             if (!Drink || IsPreparedFood) return true;
             var factory = ParentEntity?.ContentFactory ?? WorldLocationContext.For(zone)?.Factory ?? MaterialReactionResolver.Factory;
-            if (factory?.GetBlueprint(EmptyVesselBlueprint) == null) return false;
+            if (string.IsNullOrEmpty(EmptyVesselBlueprint) || factory?.GetBlueprint(EmptyVesselBlueprint) == null) return false;
             empty = factory.CreateEntity(EmptyVesselBlueprint);
-            if (!BrewingService.EmptyVessel(empty)) return false;
+            if (!BrewingService.EmptyVessel(empty) || (empty.GetPart<StackerPart>()?.StackCount ?? 1) != 1) return false;
             if (ParentEntity.HasTag("NoTrade")) empty.SetTag("NoTrade");
             return true;
         }
@@ -53,6 +59,19 @@ namespace CavesOfOoo.Core
             // Its bottle was already being carried, including in an overweight pack.
             if (empty != null && pack.AddCraftedUnit(empty, out _))
                 MessageLog.Add("Returned to pack: " + InventoryPart.GetUnitDisplayName(empty) + ".");
+        }
+
+        // Giving a dose uses the helper's stock. Only a committed treatment
+        // makes the empty vessel available for the next brew.
+        internal bool StageTreatmentVessel(Zone zone, InventoryPart pack, InventoryTransaction transaction)
+        {
+            var item = ParentEntity;
+            var expected = (Drink, IsPreparedFood, EmptyVesselBlueprint, item.HasTag("NoTrade"));
+            if (!TryPrepareEmptyVessel(zone, out var empty)) return false;
+            transaction.BeforeCommit(() => item.GetPart<TonicPart>() == this
+                && (Drink, IsPreparedFood, EmptyVesselBlueprint, item.HasTag("NoTrade")) == expected);
+            if (empty != null) transaction.AfterCommit(() => ReturnEmptyVessel(pack, empty));
+            return true;
         }
         internal bool IsPreparedFood => PreparedFood
             || string.Equals(ParentEntity?.GetPart<BrewItemPart>()?.Form, "Food", StringComparison.OrdinalIgnoreCase);

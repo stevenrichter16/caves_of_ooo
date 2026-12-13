@@ -1,3 +1,9 @@
+**Recover the brewing vessel on a working delivery for #21–27 and #39.**
+Direct first aid spent one tonic on an injured workshop porter, returned
+the empty flask to the seller and left the three fire-moss available
+for delivery. The same recovery worked at a village scribe.
+[Wound, vessel and delivery payment](Verification/MachineSystems/CareVessel20261213/README.md)
+
 **Spend a measured dose elsewhere for #2, #8, #36 and #39.**
 A Quillhold note's five blots can refill one spent charge in Ivrin's
 book. A local paid job covered the gap between the traveler's first

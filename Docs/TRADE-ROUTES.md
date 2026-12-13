@@ -473,6 +473,12 @@ authorized fixture under the local placement rules.
 
 A working porter can now eat one meal the player set aside in their standing camp box. Open the box to store a healing meal, then use its interaction menu to choose the serving and worker. A hurt worker on an active delivery can spend a turn eating it from an adjacent cell. Moving the box or replacing the selected food invalidates the offer. Other contents remain private. A dated note at the box records what the worker took. The traveler can withdraw an unused offer. [Cinderhold playtest](Verification/WorkshopShift-2026-12-13/README.md#leave-supper-for-a-working-porter)
 
+A traveler carrying a healing tonic can also treat an injured porter in
+person and keep the empty flask for brewing. In Cinderhold, Brinna's
+porter recovered 15 HP on his loaded return trip. After Continue he
+delivered the fire-moss and the seller collected seven drams.
+[First aid on the route](Verification/MachineSystems/CareVessel20261213/README.md)
+
 Use stops when they change the route. A stop might let a worker treat a
 slippery doorstep, reach a conventional supply they already use, or wait
 in a better place while a crossing opens. Keep the route usable when a

@@ -1,3 +1,10 @@
+**December 13, 2026 — Keep the vessel after helping a patient.**
+The same bottled treatment leaves its empty flask with the helper at
+Sill's scribe and on a loaded Cinderhold delivery. Both uses survived
+fresh Continue. Brinna paid seven drams afterward. In the broader
+selection, 708 of 709 cases passed. The remaining raw-perch expectation
+also failed on the preceding main. [Two Mac treatments](Verification/MachineSystems/CareVessel20261213/README.md)
+
 **December 13, 2026 — The cost of using a five-blot note.** At Ivrin's
 counter the deal screen now names the short payer and how many drams
 they need. Doreth's 15-dram job covered the shortfall. A real cast from

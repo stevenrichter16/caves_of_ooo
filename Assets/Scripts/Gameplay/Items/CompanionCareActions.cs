@@ -84,6 +84,8 @@ namespace CavesOfOoo.Core
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(item, actor, command) || !tx.TryClaim(target, actor, command))
                 return Reject(actor, item, "in-progress");
             var pack = actor.GetPart<InventoryPart>(); var physics = item.GetPart<PhysicsPart>(); var parts = item.Parts.ToArray();
+            if (payload.Kind == "Tonic" && !item.GetPart<TonicPart>().StageTreatmentVessel(zone, pack, tx))
+                return Reject(actor, item, "vessel-unavailable");
             var recipientHealth = target.GetStat("Hitpoints"); StatusEffectsPart treatedStatus = null;
             string blueprint = item.BlueprintName; var payment = InventoryTransferSnapshot.Capture(pack, item);
             tx.Do(null, payment.Restore);

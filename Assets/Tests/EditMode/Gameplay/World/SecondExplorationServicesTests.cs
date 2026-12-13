@@ -747,6 +747,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(!healthy, Act(patient, "TreatPatient|" + Id(medicine)));
             if (healthy) { Assert.AreEqual(before, hp.Value); Assert.True(Pack.Objects.Contains(medicine)); }
             else { Assert.Greater(hp.Value, before); Assert.False(Pack.Objects.Contains(medicine)); }
+            Assert.That(Pack.Objects.Count(item => item.BlueprintName == "TonicFlask"), Is.EqualTo(healthy ? 0 : 1));
             Assert.AreEqual(ownHp, Actor.GetStatValue("Hitpoints"));
         }
 
@@ -765,7 +766,7 @@ namespace CavesOfOoo.Tests
             var source = Carry(ingredient);
             var ingredients = secondIngredient == null ? new[] { source } : new[] { source, Carry(secondIngredient) };
             Assert.That(BrewingService.PreviewBrew(ingredients).Form, Is.EqualTo(form));
-            if (form != "Food") Carry("TonicFlask");
+            if (form != "Food") Carry("ClayFlask");
             var brew = new BrewReagentsCommand(ingredients, Factory);
             Assert.That(InventorySystem.ExecuteCommand(brew, Actor, Zone).Success, Is.True);
             Assert.That(brew.BrewCount, Is.EqualTo(1));
@@ -778,9 +779,31 @@ namespace CavesOfOoo.Tests
             Assert.That(Act(patient, Selected(patient, "TreatPatient|", dose)), Is.True);
             Assert.That(hp.Value - before, Is.InRange(dice, dice * 4));
             Assert.That(Pack.Objects, Has.No.Member(dose));
+            Assert.That(Pack.Objects.Count(item => item.BlueprintName == "ClayFlask"), Is.EqualTo(form == "Food" ? 0 : 1));
+            Assert.False(Pack.Objects.Any(item => item.BlueprintName == "TonicFlask"));
             Assert.That(Pack.Objects, Has.Member(standard));
             Assert.That(Units(standard), Is.EqualTo(2));
             Assert.That(Actor.GetStatValue("Hitpoints"), Is.EqualTo(donorHealth));
+
+            if (form != "Food")
+            {
+                var nextBrew = new BrewReagentsCommand(new[] { Carry("MendleafSprig") }, Factory);
+                Assert.True(InventorySystem.ExecuteCommand(nextBrew, Actor, Zone).Success);
+                var nextDose = Pack.Objects.Single(item => item.BlueprintName == BrewingService.BrewBlueprintName);
+                Assert.That(nextDose.GetPart<TonicPart>().EmptyVesselBlueprint, Is.EqualTo("ClayFlask"));
+            }
+        }
+
+        [Test]
+        public void TreatingWithADressingDoesNotUseItsOtherActions()
+        {
+            var patient = Provider("CivilianAidPart");
+            Assert.True(patient.ApplyEffect(new BleedingEffect()));
+            var dressing = Carry("SoddenFieldDressing");
+            dressing.AddPart(new TonicPart { Drink = true, EmptyVesselBlueprint = "Dagger" });
+            Assert.True(Act(patient, Selected(patient, "TreatPatient|", dressing)));
+            Assert.False(patient.HasEffect<BleedingEffect>());
+            Assert.False(Pack.Objects.Any(item => item.HasPart<LiquidVesselPart>()));
         }
 
         [TestCase("mixed")]

@@ -50,13 +50,79 @@ namespace CavesOfOoo.Tests
         public void RealCarriedRemedyTreatsAnActuallyNeedyCompanion(string blueprint)
         {
             var target = Companion(); var effect = Need(target, blueprint); var item = Carry(blueprint);
+            bool bottled = blueprint is "HealingTonic" or "Panacea" or "Antidote";
+            if (bottled) item.GetPart<TonicPart>().EmptyVesselBlueprint = "ClayFlask";
             int helperHp = Actor.GetStatValue("Hitpoints"), before = target.GetStatValue("Hitpoints");
             Assert.True(Act(item, SelectCare(item, target)));
             Assert.False(Pack.Objects.Contains(item)); Assert.AreEqual(helperHp, Actor.GetStatValue("Hitpoints"));
+            var vessels = Pack.Objects.Where(i => i.GetPart<LiquidVesselPart>() != null).ToArray();
+            Assert.That(vessels.Length, Is.EqualTo(bottled ? 1 : 0));
+            if (bottled)
+            {
+                Assert.That(vessels[0].BlueprintName, Is.EqualTo("ClayFlask"));
+                Assert.That(vessels[0].GetPart<LiquidVesselPart>().Volume, Is.Zero);
+            }
             if (effect != null) Assert.False(target.GetPart<StatusEffectsPart>().GetAllEffects().Contains(effect));
             else Assert.Greater(target.GetStatValue("Hitpoints"), before);
             if (blueprint == "BurnSalve" || blueprint == "SootrootPulp")
                 Assert.LessOrEqual(target.GetPart<ThermalPart>().Temperature, target.GetPart<ThermalPart>().AmbientTemperature);
+        }
+
+        [Test]
+        public void OlderBurnSalveIsAppliedFromItsWrapping()
+        {
+            var salve = Factory.CreateEntity("BurnSalve");
+            Assert.That(salve.GetPart<TonicPart>().Drink, Is.False);
+            salve.GetPart<TonicPart>().Drink = true;
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(salve, Factory);
+            Assert.That(loaded.GetPart<TonicPart>().Drink, Is.False);
+        }
+
+        [Test]
+        public void GivingFoodUsesTheMealEvenIfTheItemAlsoHasABottledAction()
+        {
+            var target = Companion();
+            target.GetStat("Hitpoints").BaseValue = 1;
+            var meal = Carry("RoastedLakePerch");
+            meal.AddPart(new TonicPart { Drink = true, EmptyVesselBlueprint = "Dagger" });
+            Assert.True(Act(meal, SelectCare(meal, target, true)));
+            Assert.Greater(target.GetStatValue("Hitpoints"), 1);
+            Assert.False(Pack.Objects.Any(i => i.HasPart<LiquidVesselPart>()));
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void RefusedCompanionDrinkReturnsNeitherHealingNorAFlask(bool lateVeto)
+        {
+            var target = Companion();
+            target.GetStat("Hitpoints").BaseValue = 1;
+            var medicine = Carry("HealingTonic");
+            var selected = SelectCare(medicine, target);
+            if (lateVeto) FailAfter();
+            else medicine.GetPart<TonicPart>().EmptyVesselBlueprint = "Dagger";
+
+            Assert.False(Act(medicine, selected));
+            Assert.That(target.GetStatValue("Hitpoints"), Is.EqualTo(1));
+            Assert.That(Pack.Objects, Does.Contain(medicine));
+            Assert.False(Pack.Objects.Any(i => i.HasPart<LiquidVesselPart>()));
+        }
+
+        [Test]
+        public void VesselChangedDuringTreatmentKeepsTheDoseAndItsNewVesselType()
+        {
+            var target = Companion();
+            target.GetStat("Hitpoints").BaseValue = 1;
+            var item = Carry("HealingTonic");
+            string command = SelectCare(item, target);
+            Actor.AddPart(new Hook("AfterInventoryAction", e =>
+            {
+                item.GetPart<TonicPart>().EmptyVesselBlueprint = "ClayFlask";
+                return true;
+            }));
+            Assert.False(Act(item, command));
+            Assert.That(target.GetStatValue("Hitpoints"), Is.EqualTo(1));
+            Assert.That(Pack.Objects, Does.Contain(item));
+            Assert.That(item.GetPart<TonicPart>().EmptyVesselBlueprint, Is.EqualTo("ClayFlask"));
+            Assert.False(Pack.Objects.Any(i => i.HasPart<LiquidVesselPart>()));
         }
 
         [TestCase("HealingTonic")] [TestCase("Antidote")] [TestCase("BurnSalve")] [TestCase("Panacea")]

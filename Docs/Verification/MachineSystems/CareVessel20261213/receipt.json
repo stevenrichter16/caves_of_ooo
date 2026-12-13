@@ -1,0 +1,322 @@
+{
+  "archived_inputs_checked": 8,
+  "native": {
+    "red2": {
+      "total": "22",
+      "passed": "12",
+      "failed": "10",
+      "inconclusive": "0",
+      "skipped": "0"
+    },
+    "raw-perch-base": {
+      "total": "2",
+      "passed": "1",
+      "failed": "1",
+      "inconclusive": "0",
+      "skipped": "0"
+    },
+    "final": {
+      "total": "709",
+      "passed": "708",
+      "failed": "1",
+      "inconclusive": "0",
+      "skipped": "0"
+    }
+  },
+  "snapshots": {
+    "initial": {
+      "tick": 2260,
+      "zone": "Overworld.10.10.0",
+      "at": [
+        37,
+        9
+      ],
+      "purse": 5,
+      "hp": "40/40",
+      "pack": [
+        {
+          "id": "2706",
+          "type": "HealingTonic",
+          "units": 2
+        },
+        {
+          "id": "9873",
+          "type": "LiquidFlask",
+          "volume": 0,
+          "capacity": 12
+        },
+        {
+          "id": "10242",
+          "type": "LiquidFlask",
+          "volume": 12,
+          "capacity": 12
+        }
+      ]
+    },
+    "old-result": {
+      "tick": 2270,
+      "zone": "Overworld.10.10.0",
+      "at": [
+        37,
+        9
+      ],
+      "purse": 5,
+      "hp": "40/40",
+      "pack": [
+        {
+          "id": "2706",
+          "type": "HealingTonic",
+          "units": 1
+        },
+        {
+          "id": "9873",
+          "type": "LiquidFlask",
+          "volume": 0,
+          "capacity": 12
+        },
+        {
+          "id": "10242",
+          "type": "LiquidFlask",
+          "volume": 12,
+          "capacity": 12
+        }
+      ]
+    },
+    "sill-fixed": {
+      "tick": 2270,
+      "zone": "Overworld.10.10.0",
+      "at": [
+        37,
+        9
+      ],
+      "purse": 5,
+      "hp": "40/40",
+      "pack": [
+        {
+          "id": "2706",
+          "type": "HealingTonic",
+          "units": 1
+        },
+        {
+          "id": "9873",
+          "type": "LiquidFlask",
+          "volume": 0,
+          "capacity": 12
+        },
+        {
+          "id": "10242",
+          "type": "LiquidFlask",
+          "volume": 12,
+          "capacity": 12
+        },
+        {
+          "id": "12619",
+          "type": "TonicFlask",
+          "volume": 0,
+          "capacity": 4
+        }
+      ]
+    },
+    "sill-continue": {
+      "tick": 2270,
+      "zone": "Overworld.10.10.0",
+      "at": [
+        37,
+        9
+      ],
+      "purse": 5,
+      "hp": "40/40",
+      "pack": [
+        {
+          "id": "2706",
+          "type": "HealingTonic",
+          "units": 1
+        },
+        {
+          "id": "9873",
+          "type": "LiquidFlask",
+          "volume": 0,
+          "capacity": 12
+        },
+        {
+          "id": "10242",
+          "type": "LiquidFlask",
+          "volume": 12,
+          "capacity": 12
+        },
+        {
+          "id": "12619",
+          "type": "TonicFlask",
+          "volume": 0,
+          "capacity": 4
+        }
+      ]
+    },
+    "porter-paid": {
+      "tick": 7600,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        63,
+        16
+      ],
+      "purse": 5,
+      "hp": "42/42",
+      "pack": [
+        {
+          "id": "9873",
+          "type": "LiquidFlask",
+          "volume": 1,
+          "capacity": 12
+        },
+        {
+          "id": "10242",
+          "type": "LiquidFlask",
+          "volume": 12,
+          "capacity": 12
+        },
+        {
+          "id": "33209",
+          "type": "TonicFlask",
+          "volume": 0,
+          "capacity": 4
+        }
+      ]
+    },
+    "porter-continued": {
+      "tick": 7600,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        63,
+        16
+      ],
+      "purse": 5,
+      "hp": "42/42",
+      "pack": [
+        {
+          "id": "9873",
+          "type": "LiquidFlask",
+          "volume": 1,
+          "capacity": 12
+        },
+        {
+          "id": "10242",
+          "type": "LiquidFlask",
+          "volume": 12,
+          "capacity": 12
+        },
+        {
+          "id": "33209",
+          "type": "TonicFlask",
+          "volume": 0,
+          "capacity": 4
+        }
+      ]
+    },
+    "workshop-done": {
+      "tick": 7710,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        56,
+        19
+      ],
+      "purse": 12,
+      "hp": "42/42",
+      "pack": [
+        {
+          "id": "9873",
+          "type": "LiquidFlask",
+          "volume": 1,
+          "capacity": 12
+        },
+        {
+          "id": "10242",
+          "type": "LiquidFlask",
+          "volume": 12,
+          "capacity": 12
+        },
+        {
+          "id": "33209",
+          "type": "TonicFlask",
+          "volume": 0,
+          "capacity": 4
+        }
+      ]
+    },
+    "porter-initial": {
+      "tick": 7290,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        65,
+        12
+      ],
+      "purse": 5,
+      "hp": "42/42",
+      "pack": [
+        {
+          "id": "9873",
+          "type": "LiquidFlask",
+          "volume": 1,
+          "capacity": 12
+        },
+        {
+          "id": "10242",
+          "type": "LiquidFlask",
+          "volume": 12,
+          "capacity": 12
+        },
+        {
+          "id": "33208",
+          "type": "HealingTonic",
+          "units": 1
+        }
+      ]
+    }
+  },
+  "displayed": {
+    "before/before-care": [
+      "zone=Overworld.10.10.0 at=37,9 tick=2260 hp=40 drams=5",
+      "UI WorldActionLedger: You see Kesset Lowbank, scribe.  [HP 13/20] | Enter Select    Esc Back    F1 Details | Afflicted: | - Witnessed - 18 turns left. | a | treat with healing tonic (1) | c | chat | x | examine | b | pour >> | d | scatter grit north (1 item) [silver sand] | e | << everything here"
+    ],
+    "sill-fixed/paid": [
+      "zone=Overworld.10.10.0 at=37,9 tick=2270 hp=40 drams=5",
+      "actor: Kesset Lowbank, scribe at 37,8 HP 20/20"
+    ],
+    "sill-continue/continued": [
+      "zone=Overworld.10.10.0 at=37,9 tick=2270 hp=40 drams=5",
+      "actor: Kesset Lowbank, scribe at 37,8 HP 20/20",
+      "UI WorldActionLedger: You see Kesset Lowbank, scribe.  [HP 20/20] | Enter Select    Esc Back    F1 Details | Afflicted: | - Witnessed - 17 turns left. | c | chat | x | examine | a | pour >> | b | scatter grit north (1 item) [silver sand] | d | << everything here"
+    ],
+    "workshop/terms": [
+      "zone=Overworld.6.6.0 at=56,7 tick=7430 hp=42 drams=5",
+      "UI WorldActionLedger: Arrange pickup | Enter Select    Esc Back    F1 Details | v | send 3 fire-moss to Brinna Lowbank (7 drams) | a | schedule daily pickup of fire-moss from Workshop yard (At least 2 drams per unit) | b | << back | Action details | Workshop yard at 66,12. About 6 steps to pickup, 12 loaded. Buyer pays the 4-dram fare. Collect from the buyer after delivery."
+    ],
+    "workshop/choose-care": [
+      "zone=Overworld.6.6.0 at=63,16 tick=7590 hp=42 drams=5",
+      "actor: workshop porter at 63,17 HP 9/28",
+      "UI WorldActionLedger: You see a workshop porter.  [HP 9/28] | Enter Select    Esc Back    F1 Details | x | examine | a | pour >> | b | scatter grit south (1 item) [silver sand] | c | share with workshop porter (1 item; heal 3d4 HP) [dried meat] | d | share with workshop porter (1 item; heal 4 to 13 HP) [salt-cured perch] | e | treat workshop porter (1 item; heal 4d6+4) [healing tonic] | f | << everything here"
+    ],
+    "workshop/treated": [
+      "zone=Overworld.6.6.0 at=63,16 tick=7600 hp=42 drams=5",
+      "log: Returned to pack: tonic flask.",
+      "log: You use healing tonic to treat workshop porter. Restored 15 HP.",
+      "actor: workshop porter at 62,17 HP 24/28"
+    ],
+    "workshop-continue/continued": [
+      "zone=Overworld.6.6.0 at=63,16 tick=7600 hp=42 drams=5",
+      "log: Returned to pack: tonic flask.",
+      "log: You use healing tonic to treat workshop porter. Restored 15 HP.",
+      "actor: workshop porter at 62,17 HP 24/28",
+      "UI WorldActionLedger: You see a workshop porter.  [HP 24/28] | Enter Select    Esc Back    F1 Details | x | examine | a | pour >> | b | scatter grit southwest (1 item) [silver sand] | c | share with workshop porter (1 item; heal 3d4 HP) [dried meat] | d | share with workshop porter (1 item; heal 4 to 13 HP) [salt-cured perch] | e | << everything here"
+    ],
+    "workshop-continue/collect": [
+      "zone=Overworld.6.6.0 at=56,19 tick=7710 hp=42 drams=5",
+      "actor: workshop porter at 57,19 HP 24/28",
+      "UI WorldActionLedger: You see Brinna Lowbank, weaponsmith.  [HP 20/20] | Enter Select    Esc Back    F1 Details | Brinna Lowbank, weaponsmith - activity: | - Sitting. | b | collect delivery payment (7 drams) | d | prepare loadouts (outfitter) | e | ask to step aside | c | chat | a | accept this request | q | read the regional request | x | examine | f | pour >> | g | scatter grit south (1 item) [silver sand] | h | << everything here | Action details | Take the earnings from goods already received."
+    ],
+    "workshop-continue/collected": [
+      "zone=Overworld.6.6.0 at=56,19 tick=7710 hp=42 drams=12",
+      "log: You collect 7 drams in delivery payments.",
+      "actor: workshop porter at 57,19 HP 24/28"
+    ]
+  }
+}

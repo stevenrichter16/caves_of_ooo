@@ -549,6 +549,7 @@ namespace CavesOfOoo.Core
             string patientId = patient.ID, medicineId = medicine.ID, blueprint = medicine.BlueprintName;
             var acceptedParts = medicine.Parts.ToArray();
             var tonic = medicine.GetPart<TonicPart>(); var cure = medicine.GetPart<CureTonicPart>();
+            if (blueprint != "SoddenFieldDressing" && !tonic.StageTreatmentVessel(zone, pack, tx)) return false;
             var payload = (tonic?.Healing, tonic?.StatBoost, tonic?.Effect, tonic?.Duration, tonic?.Drink, cure?.CureEffect);
 
             bool SameMedicine() => medicine.ID == medicineId && medicine.GetPart<PhysicsPart>() == physics
