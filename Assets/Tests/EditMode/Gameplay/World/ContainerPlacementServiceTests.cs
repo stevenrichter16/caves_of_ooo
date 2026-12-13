@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using NUnit.Framework;
 using CavesOfOoo.Core;
@@ -93,6 +94,23 @@ namespace CavesOfOoo.Tests
                     zone.AddEntity(_factory.CreateEntity(border ? "Wall" : "Floor"), x, y);
                 }
             return zone;
+        }
+
+        [Test]
+        public void GeneratingASecondWorldStocksContainersFromItsOwnFactory()
+        {
+            var room = MakeRoom();
+            var otherWorld = new EntityFactory();
+            otherWorld.LoadBlueprints(Blueprints);
+            ContainerPlacementService.Factory = otherWorld;
+            var builder = new ContainerBuilder(BiomeType.Spread, 1, Kind.Village) { CaptureSourceReceipts = true };
+            Assert.True(builder.BuildZone(room, _factory, new System.Random(42)));
+            Assert.That(CountContainers(room), Is.GreaterThan(0));
+            Assert.That(builder.SourceReceipt.Factory, Is.SameAs(_factory));
+            Assert.That(builder.SourceReceipt.IsCurrent, Is.True);
+            Assert.That(ContainerPlacementService.Factory, Is.SameAs(otherWorld));
+            var owners = room.GetReadOnlyEntities();
+            Assert.That(owners.Select(e => e.ID).Distinct().Count(), Is.EqualTo(owners.Count));
         }
 
         private static int CountContainers(Zone zone)

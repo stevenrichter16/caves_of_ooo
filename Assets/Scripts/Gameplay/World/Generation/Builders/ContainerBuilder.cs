@@ -41,16 +41,9 @@ namespace CavesOfOoo.Core
         {
             SourceReceipt = null; int revision = ++sourceRevision;
             var owners = CaptureSourceReceipts ? new List<Entity>() : null;
-            // The service takes the factory from its own static hook
-            // (bootstrap-wired, CorpsePart convention); fall back to the
-            // pipeline's factory so headless/test pipelines work too.
-            if (ContainerPlacementService.Factory == null)
-                ContainerPlacementService.Factory = factory;
-
-            var sourceFactory = ContainerPlacementService.Factory;
-            int expected = ContainerPlacementService.Populate(zone, _biome, _tier, _kind, rng, owners);
+            int expected = ContainerPlacementService.Populate(zone, _biome, _tier, _kind, rng, owners, factory);
             if (owners != null && CaptureSourceReceipts && revision == sourceRevision)
-                SourceReceipt = new SpreadGenerationReceipt(this, zone, sourceFactory, revision, owners, expected);
+                SourceReceipt = new SpreadGenerationReceipt(this, zone, factory, revision, owners, expected);
             return true;
         }
     }
