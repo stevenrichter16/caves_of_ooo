@@ -41,6 +41,19 @@ namespace CavesOfOoo.Core
         private string PaymentKey => $"{Pay}{Buyer.ID}|{PayoutRevision}|{Payout}";
         private string CancellationKey => Cancel + OrderID;
 
+        public override void OnAfterLoad(SaveReader reader)
+        {
+            // Towns keep their original residents. Refresh this workshop's catalogue
+            // without touching the cargo, price or reservation of an existing trip.
+            if (Buyer?.BlueprintName == "Weaponsmith" && MaterialBlueprint == "FireMoss"
+                && Worker?.BlueprintName == CinderholdCompositionPlan.WorkshopPorter
+                && Worker.GetPart<MerchantPickupCarrierPart>()?.Buyer == Buyer)
+            {
+                MaterialBlueprintsRaw = WorkshopQuenchStock.AcceptedRaw;
+                MaterialName = WorkshopQuenchStock.AcceptedNames;
+            }
+        }
+
         public bool OwnsInventoryReceipt(string command) => command != null
             && (command.StartsWith(Book, StringComparison.Ordinal) || command.StartsWith(Cancel, StringComparison.Ordinal)
                 || command.StartsWith(Pay, StringComparison.Ordinal) || IsScheduleCommand(command) || IsHandoffCommand(command));

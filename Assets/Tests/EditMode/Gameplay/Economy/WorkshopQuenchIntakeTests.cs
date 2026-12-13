@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
@@ -20,6 +21,7 @@ namespace CavesOfOoo.Tests
         Entity seller, buyer, worker, box;
         MerchantPickupPart order;
         TurnManager previousClock;
+        SettlementManager previousSettlements;
         CavesOfOoo.Data.EntityFactory factory, oldTrader, oldRestock;
 
         Entity moss, spare;
@@ -30,6 +32,7 @@ namespace CavesOfOoo.Tests
             factory = CinderholdCompositionTests.Factory();
             oldTrader = TraderPart.Factory; oldRestock = TraderRestockSystem.Factory;
             previousClock = TurnManager.Active;
+            previousSettlements = SettlementManager.Current;
             _ = new TurnManager();
             zone = new Zone("MerchantQuenchIntakeTest");
             seller = CinderholdCompositionTests.Player();
@@ -75,6 +78,7 @@ namespace CavesOfOoo.Tests
         [TearDown]
         public void TearDown()
         {
+            typeof(SettlementManager).GetProperty(nameof(SettlementManager.Current)).SetValue(null, previousSettlements);
             TraderPart.Factory = oldTrader; TraderRestockSystem.Factory = oldRestock;
             typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, previousClock);
         }
@@ -114,6 +118,30 @@ namespace CavesOfOoo.Tests
             for (int step = 0; order.Phase != phase && step < maxActions; step++) AIBoredEvent.Check(worker);
             Assert.That(order.Phase, Is.EqualTo(phase));
         }
+        void ReloadZone()
+        {
+            var world = OverworldZoneManager.CreateDetached(factory, 65);
+            world.ReplaceLoadedState(new Dictionary<string, Zone> { [zone.ZoneID] = zone }, zone.ZoneID,
+                new Dictionary<string, List<ZoneConnection>>());
+            using var stream = new MemoryStream();
+            var writer = new SaveWriter(stream);
+            SaveGraphSerializer.SaveOverworldZoneManager(world, writer);
+            writer.WriteQueuedEntityBodies();
+            stream.Position = 0;
+            var reader = new SaveReader(stream, factory);
+            zone = SaveGraphSerializer.LoadOverworldZoneManager(reader).ActiveZone;
+            reader.ReadEntityBodies();
+            zone.RebuildEntityCellsFromCells();
+            var entities = zone.GetAllEntities().ToDictionary(e => e.ID);
+            seller = entities[seller.ID];
+            buyer = entities[buyer.ID];
+            worker = entities[worker.ID];
+            box = entities[box.ID];
+            order = buyer.GetPart<MerchantPickupPart>();
+            Assert.AreSame(worker, order.Worker);
+            Assert.AreSame(buyer, worker.GetPart<MerchantPickupCarrierPart>().Buyer);
+        }
+
         static int Units(Entity holder, string blueprint) =>
             holder.GetPart<InventoryPart>().Objects.Where(x => x?.BlueprintName == blueprint).Sum(BarterDeal.Units);
         /// <summary>The reason a blocked row gives, by its disabled code.</summary>
@@ -122,6 +150,23 @@ namespace CavesOfOoo.Tests
                 .FirstOrDefault(row => row.DisabledCode == code)?.DisabledReason ?? "";
 
         // ══════════════════ the fitting takes the second material ══════════════════
+
+        [TestCase(null)]
+        [TestCase("FireMoss,FrostLichen")]
+        public void ExistingWorkshopBooksNewMaterialsWithoutRegeneratingTown(string savedMaterials)
+        {
+            order.MaterialBlueprintsRaw = savedMaterials;
+            order.MaterialName = "fire-moss";
+            ClearMoss();
+            InBox("SparkRoot");
+            ReloadZone();
+            Assert.AreEqual(WorkshopQuenchStock.AcceptedNames, order.MaterialName);
+            var offer = Row(buyer, Book);
+            Assert.That(offer.Display, Does.Contain("spark-root"));
+            Do(buyer, offer.Command);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.AreEqual(1, Units(buyer, "SparkRoot"));
+        }
 
         [Test]
         public void FrostLichenGoesFromTheBoxToTheShelfTheSameWayFireMossDoes()
@@ -253,19 +298,25 @@ namespace CavesOfOoo.Tests
             Do(buyer, Row(buyer, Book).Command);
             WalkUntil(MerchantPickupPhase.Carrying);
             Assert.AreEqual(2, WorkshopQuenchStock.InTransit(buyer));
-            using var stream = new MemoryStream();
-            var w = new SaveWriter(stream);
-            w.WriteEntityReference(buyer); w.WriteQueuedEntityBodies();
-            stream.Position = 0;
-            var r = new SaveReader(stream, factory);
-            var copy = r.ReadEntityReference(); r.ReadEntityBodies();
-            var reloaded = copy.GetPart<MerchantPickupPart>();
-            Assert.AreEqual(MerchantPickupPhase.Carrying, reloaded.Phase);
-            Assert.AreEqual(2, reloaded.Units);
-            Assert.AreEqual(WorkshopQuenchStock.AcceptedRaw, reloaded.MaterialBlueprintsRaw);
+            string cargoID = order.Cargo.ID;
+            var originalWorker = worker;
+            int payout = order.Price;
+            ReloadZone();
+            Assert.AreNotSame(originalWorker, worker);
+            Assert.AreEqual(MerchantPickupPhase.Carrying, order.Phase);
+            Assert.AreEqual(cargoID, order.Cargo.ID);
+            Assert.AreEqual(2, WorkshopQuenchStock.InTransit(buyer));
+            Assert.AreEqual(2, Units(worker, "FrostLichen"));
             WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.Zero(Units(worker, "FrostLichen"));
             Assert.AreEqual(2, Units(buyer, "FrostLichen"));
-            Assert.AreEqual(2, WorkshopQuenchStock.Held(buyer));
+            Assert.Zero(WorkshopQuenchStock.InTransit(buyer));
+            int beforePay = TradeSystem.GetDrams(seller);
+            var pay = Row(buyer, Pay).Command;
+            Do(buyer, pay);
+            Assert.AreEqual(beforePay + payout, TradeSystem.GetDrams(seller));
+            Assert.IsFalse(Act(buyer, pay));
+            Assert.AreEqual(beforePay + payout, TradeSystem.GetDrams(seller));
         }
 
         // ══════════════════ the whole trip, to the blade ══════════════════
@@ -280,7 +331,7 @@ namespace CavesOfOoo.Tests
             {
                 Assert.IsTrue(MerchantStockService.Reconcile(buyer, zone, 10));
                 ClearMoss();
-            InBox("FrostLichen", 1);
+                InBox("FrostLichen", 1);
                 Do(buyer, Row(buyer, Book).Command);
                 WalkUntil(MerchantPickupPhase.Delivered);
                 Do(buyer, Row(buyer, Pay).Command);
