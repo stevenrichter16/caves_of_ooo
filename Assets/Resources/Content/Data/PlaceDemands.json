@@ -29,6 +29,25 @@
       "Asks": "Sound timber, if you have it. {0} more lengths and the weir gets its stakes back; I'll pay what it's worth here for that much."
     },
     {
+      "Place": "Wellmeet",
+      "SiteId": "Scales",
+      "StockTable": "QuartermasterStock,MerchantStock",
+      "Wants": "SilverSand",
+      "Alternatives": ["CoarseGrit"],
+      "WantsName": "measures of ballast",
+      "SingularName": "measure of ballast",
+      "Need": 4,
+      "BarterGood": "PaleSalt",
+      "Holds": 1800,
+      "Reason": "The salt pan hangs low. The market crew buys silver sand and coarse grit to balance the beam.",
+      "Supplied": "The salt pan weighs true. Ballast fetches the ordinary counter rate again.",
+      "Use": "to fill two ballast bags for the scales",
+      "Fulfilled": "The crew weighs out two ballast bags and ties them across the cracked counterweight. The salt pan hangs level. Buyers and sellers can use the trued scales.",
+      "Standing": "The crew’s ballast bags are keeping the salt scales level",
+      "Pointer": "The quartermaster or supply merchant trades goods for silver sand or coarse grit. Bring two measures straight to the scales to patch them yourself.",
+      "Asks": "See how the salt pan sits? I can trade for {0} more. Silver sand or coarse grit, either will do. We pack the ballast in bags so it stays put longer."
+    },
+    {
       "Place": "the Drowned Ledger",
       "SiteId": "SurveyLine",
       "StockTable": "QuartermasterStock,MerchantStock",

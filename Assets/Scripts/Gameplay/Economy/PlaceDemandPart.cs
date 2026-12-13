@@ -159,6 +159,8 @@ namespace CavesOfOoo.Core
             // Replace, never string.Format: a stray brace in authored content would throw
             // inside the conversation's own text property, which renders every frame.
             string said = ask.Replace("{0}", left == int.MaxValue ? "" : left.ToString());
+            var terms = demand.BarterTerms(demand.Definition(), left);
+            if (!string.IsNullOrEmpty(terms)) said += " " + terms;
             return string.IsNullOrEmpty(original) ? said : original + "\n\n" + said;
         }
 
@@ -188,7 +190,26 @@ namespace CavesOfOoo.Core
             string want = $"{demand.Reason} Wants {left} more {demand.QuantityName(left)}"
                 + (Units > 0 ? $" ({Units} of {demand.Need} set aside)" : $" ({demand.Need} in all)")
                 + $" {demand.Use}, at what it is worth here; any past that fetches the counter rate.";
-            return want + Carrying(demand, context.Viewer, left) + history;
+            string barterTerms = BarterTerms(demand, left);
+            return want + (barterTerms == "" ? "" : " " + barterTerms) + Carrying(demand, context.Viewer, left) + history;
+        }
+
+        private Entity ShelfGood(PlaceDemandDefinition demand)
+        {
+            if (string.IsNullOrEmpty(demand?.BarterGood) || Tender.For(ParentEntity) != TenderKind.Barter) return null;
+            return ParentEntity.GetPart<InventoryPart>()?.Objects.FirstOrDefault(item =>
+                item?.BlueprintName == demand.BarterGood && BarterDeal.Units(item) > 0
+                && TradeSystem.CanBeTraded(item, null, ParentEntity, "Buy"));
+        }
+
+        private string BarterTerms(PlaceDemandDefinition demand, int left)
+        {
+            var good = ShelfGood(demand);
+            if (good == null) return "";
+            string name = good.GetDisplayName(includeStackCount: false);
+            return left == demand.Need
+                ? $"Trade all {demand.Need} together for one {name}, or put their value toward other goods."
+                : $"Each remaining measure counts toward the price of {name} or other goods on the shelf.";
         }
 
         private string SiteName() => PlaceSiteCatalog.Get(Place, SiteId)?.Name ?? "site";
@@ -201,15 +222,18 @@ namespace CavesOfOoo.Core
             var usable = pack.Objects.Where(item => item != null && demand.Accepts(item.BlueprintName)
                 && item.GetPart<CommercePart>() != null && TradeSystem.CanBeTraded(item, viewer, ParentEntity, "Sell")).ToList();
             if (usable.Count == 0) return "";
+            bool barter = Tender.For(ParentEntity) == TenderKind.Barter;
             if (usable.Count > 1)
             {
                 var counts = usable.GroupBy(item => item.GetDisplayName(includeStackCount: false))
                     .Select(group => $"{group.Key} ×{group.Sum(item => (long)BarterDeal.Units(item))}");
-                return $" In your pack: {string.Join(", ", counts)}. The crew will pay the premium for {left} more in total.";
+                string terms = barter ? "Choose goods from this shelf in exchange." : $"The crew will pay the premium for {left} more in total.";
+                return $" In your pack: {string.Join(", ", counts)}. {terms}";
             }
             var stack = usable[0];
             int units = stack.GetPart<StackerPart>()?.StackCount ?? 1, premium = Math.Min(units, left);
             int quote = TradeSystem.GetSellPrice(stack, TradeSystem.GetTradePerformance(viewer), ParentEntity, units);
+            if (barter) return $" You carry {units}, worth {quote} in barter here. Choose goods from this shelf in exchange.";
             string drams = quote == 1 ? "1 dram" : quote + " drams";
             return units <= left
                 ? $" You carry {units}: {drams} for the lot, " + (left == units ? "which is all it wants." : $"and it would still want {left - units}.")
@@ -222,22 +246,37 @@ namespace CavesOfOoo.Core
         /// <paramref name="ordinary"/> unchanged for anything it does not need, so no item
         /// is named anywhere but in the authored demand.
         /// </summary>
-        public int Offer(Entity cargo, int units, int ordinary, int pledged = 0)
+        public int Offer(Entity cargo, int units, int ordinary, int pledged = 0, double performance = 0.35)
         {
             var buyer = ParentEntity;
-            if (buyer == null || cargo == null || units <= 0 || Definition()?.Accepts(cargo.BlueprintName) != true) return ordinary;
+            var demand = Definition();
+            if (buyer == null || cargo == null || units <= 0 || demand?.Accepts(cargo.BlueprintName) != true) return ordinary;
             // Units earlier lines of the same deal have already put against the need.
-            int premium = Math.Min(units, Math.Max(0, Remaining - Math.Max(0, pledged)));
+            int left = Math.Max(0, Remaining - Math.Max(0, pledged));
+            int premium = Math.Min(units, left);
             if (premium <= 0) return ordinary;
             int worth = (int)(TradeSystem.GetItemValue(cargo, premium) * RegionalValue.Modifier(cargo, buyer));
+            if (ShelfGood(demand) is Entity good)
+            {
+                // Price each unit's share of the shelf good. Cumulative whole values keep
+                // a mixed or split basket worth exactly as much as a single full stack.
+                long price = TradeSystem.GetBuyPrice(good, performance, buyer, 1);
+                int delivered = demand.Need - left;
+                long share = price * (delivered + premium) / demand.Need - price * delivered / demand.Need;
+                worth = Math.Max(worth, (int)share);
+            }
             int rest = units - premium;
             int beyond = rest <= 0 ? 0 : (int)((long)ordinary * rest / units);
-            return Math.Max(ordinary, Math.Min(worth + beyond, TradeSystem.GetDrams(buyer)));
+            // Barter is settled against the goods actually chosen from the shelf.
+            // An empty dram purse affects only a counter offering cash.
+            int value = (int)Math.Min(int.MaxValue, (long)worth + beyond);
+            if (Tender.For(buyer) != TenderKind.Barter) value = Math.Min(value, TradeSystem.GetDrams(buyer));
+            return Math.Max(ordinary, value);
         }
 
         /// <summary>The offer a counter in this zone makes, or the ordinary price.</summary>
-        public static int OfferFrom(Entity buyer, Entity cargo, int units, int ordinary, int pledged = 0)
-            => Of(buyer) is { } demand ? demand.Offer(cargo, units, ordinary, pledged) : ordinary;
+        public static int OfferFrom(Entity buyer, Entity cargo, int units, int ordinary, int pledged = 0, double performance = 0.35)
+            => Of(buyer) is { } demand ? demand.Offer(cargo, units, ordinary, pledged, performance) : ordinary;
 
         /// <summary>This counter's own standing need, or null. A part re-parented by hand
         /// belongs to nobody and offers nothing.</summary>

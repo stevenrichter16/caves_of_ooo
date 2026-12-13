@@ -45,6 +45,8 @@ namespace CavesOfOoo.Core
         /// its own site with them, and it wants more only when that patch fails.
         /// </summary>
         public int Need { get; }
+        /// <summary>Optional shelf good whose price a complete barter delivery covers.</summary>
+        public string BarterGood { get; }
 
         /// <summary>Where a counter stands in this demand's preference, or -1 for one it never uses.</summary>
         public int Rank(string stockTable) => string.IsNullOrEmpty(stockTable) ? -1 : Array.IndexOf(Tables, stockTable);
@@ -75,7 +77,7 @@ namespace CavesOfOoo.Core
             Tables = (row.StockTable ?? "").Split(',').Select(name => name.Trim()).Where(name => name.Length > 0).ToArray();
             Wants = row.Wants; Alternatives = row.Alternatives ?? Array.Empty<string>();
             WantsName = row.WantsName; singularName = row.SingularName; Reason = row.Reason; Supplied = row.Supplied;
-            Need = row.Need; Holds = row.Holds; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer; Asks = row.Asks;
+            BarterGood = row.BarterGood; Need = row.Need; Holds = row.Holds; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer; Asks = row.Asks;
         }
         public bool Whole => !string.IsNullOrEmpty(Place) && !string.IsNullOrEmpty(SiteId)
             && !string.IsNullOrEmpty(StockTable) && !string.IsNullOrEmpty(Wants)
@@ -83,11 +85,12 @@ namespace CavesOfOoo.Core
             && Alternatives.Distinct(StringComparer.Ordinal).Count() == Alternatives.Count
             && !string.IsNullOrEmpty(WantsName) && !string.IsNullOrEmpty(Reason) && !string.IsNullOrEmpty(Supplied)
             // A finite need must say what it is for and what became of it, or it is not installed.
+            && (string.IsNullOrEmpty(BarterGood) || Need > 0 && !Accepts(BarterGood))
             && Need >= 0 && Holds >= 0 && (Need == 0 || !string.IsNullOrEmpty(Use) && !string.IsNullOrEmpty(Fulfilled) && !string.IsNullOrEmpty(Standing));
     }
 
     [Serializable] internal sealed class PlaceDemandRow
-    { public string Place, SiteId, StockTable, Wants, WantsName, SingularName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks; public int Need, Holds; public string[] Alternatives; }
+    { public string Place, SiteId, StockTable, Wants, WantsName, SingularName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks, BarterGood; public int Need, Holds; public string[] Alternatives; }
     [Serializable] internal sealed class PlaceDemandFile { public PlaceDemandRow[] Demands; }
 
     /// <summary>

@@ -160,7 +160,7 @@ namespace CavesOfOoo.Core
             // A counter whose own settlement cannot supply it pays the lot's full local
             // worth instead, while that lasts (PlaceDemandPart). Never more than the
             // worth and never more than its purse, so resale still cannot pay.
-            return PlaceDemandPart.OfferFrom(trader, item, count, Math.Max(1, (int)quoted), pledged);
+            return PlaceDemandPart.OfferFrom(trader, item, count, Math.Max(1, (int)quoted), pledged, performance);
         }
 
         /// <summary>

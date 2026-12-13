@@ -147,18 +147,112 @@ namespace CavesOfOoo.Tests
             Assert.False(demand.Wanted(cutlass));
         }
 
+        private (OverworldZoneManager manager, Zone zone, Entity buyer, Entity seller) WellmeetMarket()
+        {
+            var manager = new OverworldZoneManager(factory, 64);
+            var zone = manager.GetZone(WellmeetCompositionPlan.ZoneID);
+            manager.SetActiveZone(zone);
+            SettlementRuntime.ActiveZone = zone;
+            TraderRestockSystem.RestockZone(zone, 1);
+            var buyer = zone.GetAllEntities().Single(entity => PlaceDemandPart.Of(entity)?.SiteId == "Scales");
+            var seller = factory.CreateEntity("Player");
+            Assert.True(Place(zone, seller));
+            return (manager, zone, buyer, seller);
+        }
+
+        private Entity CarryGoods(Entity seller, string blueprint, int units)
+        {
+            var item = factory.CreateEntity(blueprint);
+            item.GetPart<StackerPart>().StackCount = units;
+            Assert.True(seller.GetPart<InventoryPart>().AddObject(item));
+            return item;
+        }
+
+        [Test]
+        public void WellmeetsQuartermasterCanBuyMixedBallastAndRestoreTheWorkingMarketRate()
+        {
+            var (manager, zone, buyer, seller) = WellmeetMarket();
+            var offer = PlaceDemandPart.Of(buyer);
+            Assert.That(buyer.GetPart<TraderPart>().StockTable, Is.EqualTo("QuartermasterStock").Or.EqualTo("MerchantStock"));
+            Assert.That(offer.Remaining, Is.EqualTo(4));
+            Assert.That(PlaceConsequences.PriceModifier(buyer), Is.EqualTo(1.0));
+            var reader = new DescribeContext { Viewer = seller, Zone = zone, Cell = zone.GetEntityCell(buyer) };
+            var sand = CarryGoods(seller, "SilverSand", 2);
+            Assert.That(offer.DescribeState(reader), Does.Contain("in barter").And.Not.Contain("drams"));
+            var grit = CarryGoods(seller, "CoarseGrit", 3);
+            Assert.That(offer.DescribeState(reader), Does.Contain("silver sand ×2").And.Contain("coarse grit ×3")
+                .And.Contain("Choose goods").And.Not.Contain("drams"));
+            Assert.False(offer.Wanted(factory.CreateEntity("FireClay")));
+            Assert.That(Tender.For(buyer), Is.EqualTo(TenderKind.Barter));
+            TradeSystem.SetDrams(buyer, 0);
+            int sellerBefore = TradeSystem.GetDrams(seller);
+            var salt = buyer.GetPart<InventoryPart>().Objects.First(item => item.BlueprintName == "PaleSalt");
+            int saltBefore = BarterDeal.Units(salt);
+            var deal = new BarterDeal(seller, buyer);
+            Assert.True(deal.SetTake(salt, 1));
+            Assert.True(deal.SetGive(sand, 2));
+            Assert.True(deal.SetGive(grit, 1));
+            Assert.That(deal.GiveValue, Is.LessThan(deal.TakeValue));
+            Assert.False(Barter.TryDeal(deal, out var error), "Three measures cannot buy the posted reward.");
+            Assert.That(offer.Remaining, Is.EqualTo(4));
+            Assert.That(BarterDeal.Units(grit), Is.EqualTo(3));
+            Assert.True(deal.SetGive(grit, 2));
+            Assert.That(deal.GiveValue, Is.EqualTo(deal.TakeValue), "Four measures must buy one real shelf unit.");
+            Assert.That(deal.DramsToPlayer, Is.Zero);
+            Assert.That(PlaceDemandPart.AppendText("", buyer, "Start"), Does.Contain("pale-salt"));
+            Assert.True(Barter.TryDeal(deal, out error), error);
+            Assert.That(BarterDeal.Units(salt), Is.EqualTo(saltBefore - 1));
+            Assert.That(seller.GetPart<InventoryPart>().Objects.Any(item => item.BlueprintName == "PaleSalt"), Is.True);
+            var site = manager.SettlementManager.GetSite(zone.ZoneID, "Scales");
+            Assert.That(site.Stage, Is.EqualTo(RepairStage.TemporarilyPurified));
+            Assert.That(site.RelapseAtTurn - site.ResolvedAtTurn, Is.EqualTo(1800));
+            Assert.That(offer.Wanted(grit), Is.False);
+            Assert.That(BarterDeal.Units(grit), Is.EqualTo(1));
+            Assert.That(PlaceConsequences.PriceModifier(buyer), Is.EqualTo(0.97).Within(0.0001));
+            Assert.That(TradeSystem.GetDrams(seller), Is.EqualTo(sellerBefore));
+            Assert.That(TradeSystem.GetDrams(buyer), Is.Zero);
+        }
+
+        [Test]
+        public void APartialBarterUsesOnlyItsShareAndAnEmptyShelfCannotPromiseSalt()
+        {
+            var (_, _, buyer, seller) = WellmeetMarket();
+            var demand = PlaceDemandPart.Of(buyer);
+            var salt = buyer.GetPart<InventoryPart>().Objects.First(item => item.BlueprintName == "PaleSalt");
+            var grit = CarryGoods(seller, "CoarseGrit", 5);
+            double performance = TradeSystem.GetTradePerformance(seller);
+            int price = TradeSystem.GetBuyPrice(salt, performance, buyer, 1);
+            var first = new BarterDeal(seller, buyer);
+            Assert.True(first.SetGive(grit, 1));
+            int firstValue = first.GiveValue;
+            Assert.True(Barter.TryDeal(first, out var error), error);
+            Assert.That(demand.Remaining, Is.EqualTo(3));
+
+            var next = new BarterDeal(seller, buyer);
+            Assert.True(next.SetGive(grit, 3));
+            Assert.That(firstValue + next.GiveValue, Is.EqualTo(price));
+            Assert.That(TradeSystem.GetSellPrice(grit, .65, buyer, 3),
+                Is.EqualTo(TradeSystem.GetBuyPrice(salt, .65, buyer, 1)
+                    - TradeSystem.GetBuyPrice(salt, .65, buyer, 1) / 4));
+            Assert.True(buyer.GetPart<InventoryPart>().RemoveObject(salt));
+            Assert.That(next.GiveValue, Is.EqualTo(6), "Without shelf stock, three wanted grit get their local commodity value.");
+            Assert.That(PlaceDemandPart.AppendText("", buyer, "Start"), Does.Not.Contain("pale-salt"));
+            Assert.That(demand.Remaining, Is.EqualTo(3));
+        }
+
         // ── the authored catalogue ──────────────────────────────────────────
 
         [Test]
         public void TheShippedCatalogueIsExactlyTheAuthoredDemands()
         {
             PlaceDemands.ResetForTests();
-            Assert.AreEqual(3, PlaceDemands.Count, "each demand is deliberate; a new one needs its own slice");
+            Assert.AreEqual(4, PlaceDemands.Count, "each demand is deliberate; a new one needs its own slice");
             foreach (var (zoneId, table, site, wants) in new[]
             {
                 (WorldMap.ToZoneID(TineX, TineY, 0), "InnkeeperStock", "Weir", "LakePerch"),
                 (WorldMap.ToZoneID(TineX, TineY, 0), "QuartermasterStock", "Weir", "SalvagedTimber"),
                 (WorldMap.ToZoneID(LedgerX, LedgerY, 0), "QuartermasterStock", "SurveyLine", "SalvagedTimber"),
+                (WellmeetCompositionPlan.ZoneID, "QuartermasterStock", "Scales", "SilverSand"),
             })
             {
                 var demand = PlaceDemands.For(zoneId, table);
