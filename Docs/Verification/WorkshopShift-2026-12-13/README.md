@@ -167,3 +167,11 @@ I surfaced from the mine with four silver sand, one coarse grit, two pale-salt a
 The crew tied two ballast bags across the counterweight. The scales worked again. The iron helmet on Elveth's shelf dropped from 72 to 70 and her remaining twelve pale-salt were 22 each. I had one silver sand, three pale-salt and 44 drams. I dismissed the crew announcement, saved, quit, and chose Continue in another Mac process. The quantities and repaired prices persisted. [The crew hangs the salt pan level](24-wellmeet-crew-trues-the-scales.png)
 
 On the first playtest a full delivery was worth six and the cheapest thing on the shelf cost 23. I added a way for the finite demand to quote against an actual good the buyer stocks. A short delivery earns its share and any surplus fetches the normal rate. The crew's temporary repair lasts 1,800 game ticks. The direct two-unit patch and lasting repair remain alternatives. Play covered the complete barter. Native tests covered a short delivery, mixed stacks, empty shelves, the direct repair and a trader with no cash. The final combined market and mining selection passed 167/167.
+
+## A shade awning can turn a sky-sari's dive
+
+A sky-sari followed the quarry traveler into Wellmeet's roofed hall. The bird could mark an indoor target and dive through the roof. Roofed cells and the footprint of an intact, standing shade awning now block that aerial attack. An ordinary ground attack can still reach a sheltered traveler or NPC.
+
+I used a private controlled start on open Beating sand with a hostile sky-sari six cells away and a shade awning in my pack. At (5,7) the bird cast its shadow over me. I pitched the awning at (4,7), stayed still, saved, quit and chose Continue. On the next wait the bird broke off at the canopy. I still had 32 HP. Repeating from the initial save and waiting in the open instead produced a critical hit for 32 and killed the traveler. [The sky-sari breaks off its dive after Continue](25-awning-turns-a-dive.png)
+
+Four native cases reproduced marking a target through a roof, launching from cover, landing through a roof, and striking through a newly raised canopy. The final sky-sari, shelter and cue selection passed 144/144. The comparison above used real turns and the ordinary set-down action. The starting position, awning and hostile bird were supplied for the comparison.

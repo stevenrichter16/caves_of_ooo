@@ -51,7 +51,7 @@ namespace CavesOfOoo.Rendering
                     var stoop = e?.GetPart<StoopPart>();
                     if (stoop == null || !stoop.IsAloft || stoop.MarkZone != zone.ZoneID) continue;
                     var cell = zone.GetCell(stoop.MarkX, stoop.MarkY);
-                    if (cell == null || !cell.IsVisible) continue;
+                    if (cell == null || !cell.IsVisible || !stoop.Shadows(zone, cell.X, cell.Y)) continue;
                     Place(shown++, stoop.MarkX, stoop.MarkY);
                 }
             for (int i = shown; i < pool.Count; i++) if (pool[i].enabled) pool[i].enabled = false;

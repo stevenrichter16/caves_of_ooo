@@ -126,6 +126,63 @@ namespace CavesOfOoo.Tests
             Assert.False(stoop.IsAloft);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AStoopNeedsOpenSkyAtLaunchAndOverItsQuarry(bool coverBird)
+        {
+            var bird = Bird();
+            var quarry = f.Target(14, 10);
+            var roof = f.Zone.GetEntityCell(coverBird ? bird : quarry);
+            roof.IsInterior = true;
+            var stoop = bird.GetPart<StoopPart>();
+            Assert.False(stoop.TryAct(quarry, f.Zone, new FixedRandom(), true));
+            Assert.False(stoop.IsAloft);
+            roof.IsInterior = false;
+            Assert.True(stoop.TryAct(quarry, f.Zone, new FixedRandom(), true));
+        }
+
+        [Test]
+        public void AStandingCanopyDeflectsAnAlreadyMarkedDiveAndTheBirdStaysOutside()
+        {
+            var bird = Bird();
+            var quarry = f.Target(14, 10);
+            var stoop = bird.GetPart<StoopPart>();
+            Assert.True(stoop.TryAct(quarry, f.Zone, new FixedRandom(), true));
+            int hp = quarry.GetStatValue("Hitpoints");
+            var canopy = f.Factory.CreateEntity("CampAwning");
+            var installation = canopy.GetPart<InstallablePart>() ?? new InstallablePart();
+            installation.State = InstallablePart.Installed;
+            if (installation.ParentEntity == null) canopy.AddPart(installation);
+            Assert.True(f.Zone.AddEntity(canopy, 15, 10));
+            Assert.True(ShadePart.Covers(f.Zone, f.Zone.GetEntityCell(quarry)));
+            stoop.AdvancePending(f.Zone, new FixedRandom());
+            stoop.AdvancePending(f.Zone, new FixedRandom());
+            Assert.That(quarry.GetStatValue("Hitpoints"), Is.EqualTo(hp));
+            Assert.That(f.Zone.GetEntityCell(bird), Is.SameAs(f.Zone.GetCell(10, 10)));
+            Assert.False(stoop.IsAloft);
+            Assert.That(string.Join(" ", MessageLog.GetRecent(3)), Does.Contain("cover"));
+            stoop.Cooldown = 0;
+            installation.State = InstallablePart.Loose;
+            Assert.True(stoop.TryAct(quarry, f.Zone, new FixedRandom(), true));
+        }
+
+        [Test]
+        public void AnOpenMarkDoesNotLetTheBirdLandThroughARoof()
+        {
+            var bird = Bird();
+            var quarry = f.Target(14, 10);
+            var stoop = bird.GetPart<StoopPart>();
+            Assert.True(stoop.TryAct(quarry, f.Zone, new FixedRandom(), true));
+            for (int x = 13; x <= 15; x++)
+                for (int y = 9; y <= 11; y++)
+                    if (x != 14 || y != 10) f.Zone.GetCell(x, y).IsInterior = true;
+            int hp = quarry.GetStatValue("Hitpoints");
+            stoop.AdvancePending(f.Zone, new FixedRandom());
+            stoop.AdvancePending(f.Zone, new FixedRandom());
+            Assert.That(quarry.GetStatValue("Hitpoints"), Is.EqualTo(hp));
+            Assert.That(f.Zone.GetEntityCell(bird), Is.SameAs(f.Zone.GetCell(10, 10)));
+        }
+
         [Test] public void SteppingOutOfTheShadowLeavesItsTalonsOnEmptyGround()
         {
             var bird = Bird(); var you = f.Target(14, 10); var stoop = bird.GetPart<StoopPart>();

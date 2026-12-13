@@ -21,6 +21,14 @@ namespace CavesOfOoo.Core
 
         /// <summary>Whether any standing shade covers the cell. Read-only; looks only at the few cells around it.</summary>
         public static bool Covers(Zone zone, Cell cell)
+            => Covers(zone, cell, overhead: false);
+
+        /// <summary>Roofs and intact standing canopies cover the footprint below them.</summary>
+        public static bool CoversFromAbove(Zone zone, Cell cell)
+            => cell != null && zone != null && cell.ParentZone == zone
+                && (cell.IsInterior || Covers(zone, cell, overhead: true));
+
+        private static bool Covers(Zone zone, Cell cell, bool overhead)
         {
             if (zone == null || cell == null) return false;
             for (int dx = -MaxRadius; dx <= MaxRadius; dx++)
@@ -31,11 +39,16 @@ namespace CavesOfOoo.Core
                     for (int i = 0; i < at.Objects.Count; i++)
                     {
                         var shade = at.Objects[i]?.GetPart<ShadePart>();
-                        if (shade != null && shade.ParentEntity == at.Objects[i] && shade.Shading && Math.Min(shade.Radius, MaxRadius) >= reach) return true;
+                        if (shade == null || shade.ParentEntity != at.Objects[i] || !shade.Shading || Math.Min(shade.Radius, MaxRadius) < reach) continue;
+                        if (!overhead || shade.IntactCanopy()) return true;
                     }
                 }
             return false;
         }
+
+        private bool IntactCanopy()
+            => !ParentEntity.HasEffect<BrokenEffect>() && !RepairablePart.BlocksFunction(ParentEntity)
+                && ParentEntity.GetPart<DestructiblePart>() is not { Gone: true } and not { HP: <= 0 };
 
         // ── reader ──
 
@@ -53,7 +66,8 @@ namespace CavesOfOoo.Core
             int reach = Math.Min(Radius, MaxRadius);
             bool standing = !PackableFixturePart.IsInertKit(ParentEntity) && ParentEntity?.SpatialZone != null;
             guide.How.Add((standing ? "Stand under it: it shades" : "Set it down and stand under it: it shades") + " its own cell and the cells within " + reach + " of it.");
-            guide.Limits.Add("It only matters where the sun does: in the Beating at the Height of the day, bareheaded in the open you gain a stack of Parched every " + BeatingGlareSystem.ExposureTurnsPerStack + " turns, and under shade the count does not run. A hat or a roof does the same. Carried or taken up, it shades nothing.");
+            guide.How.Add("An intact canopy blocks a sky-sari’s dive over the ground it covers. The bird can still approach on foot.");
+            guide.Limits.Add("In the Beating at the Height of the day, bareheaded in the open you gain a stack of Parched every " + BeatingGlareSystem.ExposureTurnsPerStack + " turns, and under shade the count does not run. A hat or a roof does the same. Carried or taken up, it shades nothing.");
         }
 
         /// <summary>Whether the viewer (only the full reader passes one) stands within this one's reach: a plain geometric fact about where they are, so a reader can say the shade is theirs.</summary>

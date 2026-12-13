@@ -36,7 +36,8 @@ namespace CavesOfOoo.Core
 
         /// <summary>Is this cell under a shadow right now? (The cue layer reads it.)</summary>
         public bool Shadows(Zone zone, int x, int y)
-            => IsAloft && zone != null && zone.ZoneID == MarkZone && x == MarkX && y == MarkY;
+            => IsAloft && zone != null && zone.ZoneID == MarkZone && x == MarkX && y == MarkY
+                && !ShadePart.CoversFromAbove(zone, zone.GetCell(x, y));
 
         public bool TryAct(Entity target, Zone zone, Random rng, bool targetVisible)
         {
@@ -47,7 +48,8 @@ namespace CavesOfOoo.Core
             int d = SpatialQuery.Distance(zone, self, target);
             if (d <= 1 || d > Range) return false;
             var cell = zone.GetEntityCell(target);
-            if (cell == null) return false;
+            if (cell == null || ShadePart.CoversFromAbove(zone, cell)
+                || ShadePart.CoversFromAbove(zone, zone.GetEntityCell(self))) return false;
             MarkX = cell.X; MarkY = cell.Y; MarkZone = zone.ZoneID; Quarry = target;
             Countdown = Math.Max(1, ShadowTurns);
             MessageLog.Add(target.HasTag("Player") ? "A shadow crosses you." : "A shadow crosses " + target.GetDisplayName() + ".");
@@ -73,7 +75,12 @@ namespace CavesOfOoo.Core
             var victim = Quarry;
             bool there = victim != null && victim.SpatialZone == zone && zone.GetEntityCell(victim) is Cell c
                 && c.X == MarkX && c.Y == MarkY && victim.GetStatValue("Hitpoints") > 0;
-            if (LandBeside(zone, MarkX, MarkY) && there)
+            if (ShadePart.CoversFromAbove(zone, zone.GetCell(MarkX, MarkY)))
+            {
+                Record("StoopMissed", victim, "overhead-cover");
+                MessageLog.Add(self.GetDisplayName() + " breaks off its dive at the cover.");
+            }
+            else if (LandBeside(zone, MarkX, MarkY) && there)
             {
                 Record("StoopHit", victim, null);
                 MessageLog.Add(self.GetDisplayName() + " drops out of the sky onto " + victim.GetDisplayName() + "!");
@@ -94,13 +101,14 @@ namespace CavesOfOoo.Core
         {
             var self = ParentEntity;
             var here = zone.GetEntityCell(self);
-            if (here != null && Math.Max(Math.Abs(here.X - x), Math.Abs(here.Y - y)) == 1) return true;
+            if (here != null && Math.Max(Math.Abs(here.X - x), Math.Abs(here.Y - y)) == 1
+                && !ShadePart.CoversFromAbove(zone, here)) return true;
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     if (dx == 0 && dy == 0) continue;
                     var cell = zone.GetCell(x + dx, y + dy);
-                    if (cell == null || cell.BlocksMovement()) continue;
+                    if (cell == null || cell.BlocksMovement() || ShadePart.CoversFromAbove(zone, cell)) continue;
                     bool free = true;
                     foreach (var o in cell.Occupants) if (o.HasTag("Creature")) { free = false; break; }
                     if (free && MovementSystem.ForceMoveTo(self, zone, x + dx, y + dy)) return true;
