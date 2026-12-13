@@ -67,8 +67,34 @@ namespace CavesOfOoo.Core
             fault.RemoveBrokenWithUndo(tx); return !item.HasEffect<BrokenEffect>();
         }
     }
-    public sealed class RentalDeskPart : SecondExplorationServicePart, IInventoryActionReceiptOwner
+    public sealed class RentalDeskPart : SecondExplorationServicePart, IInventoryActionReceiptOwner, ITraderStockPolicy
     {
+        internal const string FieldRack = "FieldToolRack";
+        const string RackTool = "FieldToolLoan";
+        static readonly string[] WorkTools = { "HandSieve", "Scraper" };
+
+        bool ITraderStockPolicy.AllowsTrade(Entity item, bool fromTrader)
+            => !fromTrader || item?.HasTag(RackTool) != true;
+
+        internal static void OpenFieldRack(Entity counter, CavesOfOoo.Data.EntityFactory factory)
+        {
+            var stock = counter?.GetPart<InventoryPart>();
+            if (factory == null || stock == null) return;
+            if (!counter.HasPart<RentalDeskPart>()) counter.AddPart(new RentalDeskPart());
+            counter.SetTag(FieldRack);
+            foreach (var blueprint in WorkTools)
+            {
+                string issue = RackTool + "." + blueprint;
+                if (counter.GetIntProperty(issue) == 1 || !factory.Blueprints.ContainsKey(blueprint)) continue;
+                // Opening a conversation again never replaces a tool that has left this counter.
+                counter.SetIntProperty(issue, 1);
+                var tool = factory.CreateEntity(blueprint);
+                tool.SetTag("Rentable");
+                tool.SetTag(RackTool);
+                if (!stock.AddObject(tool)) counter.SetIntProperty(issue, 0);
+            }
+        }
+
         const string Return = "ReturnRental";
         const string ReturnPrefix = Return + "|";
         public override string Name => "RentalDesk";

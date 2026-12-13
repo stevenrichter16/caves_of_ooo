@@ -5,9 +5,9 @@ using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>Offers from Tally's existing rack and return counter. A displayed
+    /// <summary>Offers from local quartermasters' racks and return counters. A displayed
     /// choice owns its quote only for the lifetime of the current conversation view.</summary>
-    internal static class TallyRentalDialogue
+    internal static class QuartermasterRentalDialogue
     {
         private sealed class Quote
         {
@@ -23,7 +23,11 @@ namespace CavesOfOoo.Core
         internal static void Clear() => offers.Clear();
 
         internal static void Begin(Entity speaker, Entity listener, string conversation)
-            => counterConversation = IsTallyQuartermaster(speaker, listener, conversation);
+        {
+            counterConversation = IsRegionalQuartermaster(speaker, listener, conversation);
+            if (counterConversation && AtCounter(speaker, listener, conversation))
+                RentalDeskPart.OpenFieldRack(speaker, WorldLocationContext.For(speaker.SpatialZone)?.Factory);
+        }
 
         internal static void End()
         {
@@ -31,27 +35,35 @@ namespace CavesOfOoo.Core
             counterConversation = false;
         }
 
-        private static bool IsTallyQuartermaster(Entity speaker, Entity listener, string conversation)
+        private static bool IsRegionalQuartermaster(Entity speaker, Entity listener, string conversation)
         {
             var zone = speaker?.SpatialZone;
-            return conversation == "Quartermaster_1" && TallyCompositionPlan.IsSupportedZone(zone?.ZoneID)
+            return conversation == "Quartermaster_1" && (TallyCompositionPlan.IsSupportedZone(zone?.ZoneID)
+                    || zone?.ZoneID == CinderholdCompositionPlan.ZoneID)
                 && speaker.BlueprintName == "Quartermaster" && WorldResourceActions.Ground(speaker, zone)
                 && listener?.HasTag("Player") == true;
         }
 
         private static bool AtCounter(Entity speaker, Entity listener, string conversation)
-            => IsTallyQuartermaster(speaker, listener, conversation) && SecondExplorationActions.Live(speaker)
+            => IsRegionalQuartermaster(speaker, listener, conversation) && SecondExplorationActions.Live(speaker)
                 && WorldResourceActions.Nearby(listener, speaker, speaker.SpatialZone);
 
         internal static string PresentText(Entity speaker, Entity listener, string conversation, string node, string text)
-            => (node == "Wares" || node == "Return") && AtCounter(speaker, listener, conversation)
+        {
+            if (!AtCounter(speaker, listener, conversation)) return text;
+            if (node == "FieldWork" && speaker.HasTag(RentalDeskPart.FieldRack))
+                return speaker.SpatialZone.ZoneID == CinderholdCompositionPlan.ZoneID
+                    ? "The allotments are four map cells west. Look beside the wells for a dry clay heap. A sieve gets clay and grit out of the spoil. If you only need clay, try the exposed seam."
+                    : "Sill is four map cells north. When the settling pocket clears, you can pick out the sand by hand. Take the whole gravel deposit if you want to sieve out the grit as well.";
+            return node == "Wares" || node == "FieldTools" || node == "Return"
                 ? $"You have {RentalSystem.GetInk(listener)} Ink.\n\n{text}" : text;
+        }
 
         internal static ChoiceData PresentChoice(Entity speaker, Entity listener, string conversation, string node, ChoiceData source)
         {
             if (!counterConversation || source.Actions?.Count != 1 || string.IsNullOrWhiteSpace(source.Text)) return source;
             string action = source.Actions[0]?.Key;
-            if (!(node == "Wares" && action == "RentItem" || node == "Return" && action == "ReturnRentals")) return source;
+            if (!((node == "Wares" || node == "FieldTools") && action == "RentItem" || node == "Return" && action == "ReturnRentals")) return source;
 
             var quote = AtCounter(speaker, listener, conversation) ? Read(speaker, listener, source)
                 : new Quote { Text = action == "RentItem" ? Label(source) + " | counter out of reach" : "Counter out of reach" };
@@ -88,7 +100,7 @@ namespace CavesOfOoo.Core
             string label = Label(source);
             var item = RentalSystem.FindRackLoan(speaker, action.Value);
             if (!WorldResourceActions.Carried(speaker, item) || !RentalSystem.IsRentable(item) || RentalSystem.IsRented(item))
-                return new Quote { Text = label + " | out of stock", Refusal = "The rack has none of that weapon available." };
+                return new Quote { Text = label + " | out of stock", Refusal = "There are none left on the rack." };
 
             int cost = RentalSystem.GetRentalCost(item, listener, speaker);
             int refund = RentalSystem.GetRefund(cost);
@@ -101,7 +113,7 @@ namespace CavesOfOoo.Core
             else if (!CanFit(listener.GetPart<InventoryPart>(), item))
             {
                 quote.Text += " | too heavy";
-                quote.Refusal = "You can't carry that weapon right now.";
+                quote.Refusal = "That is too heavy for your pack.";
             }
             return quote;
         }

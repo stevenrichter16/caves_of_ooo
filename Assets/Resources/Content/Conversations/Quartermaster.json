@@ -12,7 +12,12 @@
               "Target": "Wares"
             },
             {
-              "Text": "I'm here to return a weapon.",
+              "Text": "Which work tools can I borrow?",
+              "Target": "FieldTools",
+              "Predicates": [{ "Key": "IfSpeakerHaveTag", "Value": "FieldToolRack" }]
+            },
+            {
+              "Text": "I'm here to return a loan.",
               "Target": "Return"
             },
             {
@@ -27,7 +32,7 @@
         },
         {
           "ID": "Explain",
-          "Text": "Simple. I lend, you fight, you bring the steel back. The price is in ink -- one part in four of what the blade would cost outright. Bring it back unbroken and I'll refund half the ink, no questions. Don't bring it back, and you keep the blade and I keep the ink. Lose it on the dying ground and we're both poorer.",
+          "Text": "Leave a quarter of the purchase price in ink. Bring the loan back and you get half that ink back, rounded down. Take as long as you need.",
           "Choices": [
             {
               "Text": "Show me what's on the rack.",
@@ -65,8 +70,34 @@
           ]
         },
         {
+          "ID": "FieldTools",
+          "Text": "The hand sieve separates sand, salt or ore from loose material. The scraper takes scale from a vent or skims a pool. Bring the tool back when you're done.",
+          "Choices": [
+            {
+              "Text": "Hand sieve",
+              "Target": "Start",
+              "Actions": [{ "Key": "RentItem", "Value": "HandSieve" }]
+            },
+            {
+              "Text": "Scraper",
+              "Target": "Start",
+              "Actions": [{ "Key": "RentItem", "Value": "Scraper" }]
+            },
+            { "Text": "Where could I try the sieve?", "Target": "FieldWork" },
+            { "Text": "Back.", "Target": "Start" }
+          ]
+        },
+        {
+          "ID": "FieldWork",
+          "Text": "Look for loose material with fine grains mixed among the stones.",
+          "Choices": [
+            { "Text": "Back to the tools.", "Target": "FieldTools" },
+            { "Text": "Thanks. I'll look for it.", "Target": "End" }
+          ]
+        },
+        {
           "ID": "Return",
-          "Text": "Set them on the counter. I'll check the edge.",
+          "Text": "Set your loans on the counter. I'll get your ink.",
           "Choices": [
             {
               "Text": "Here you are.",

@@ -17,7 +17,7 @@ namespace CavesOfOoo.Core
         public static bool IsActive => CurrentConversation != null;
 
         /// <summary>Per-speaker presentation; shared authored nodes remain immutable.</summary>
-        public static string CurrentText => TallyRentalDialogue.PresentText(Speaker, Listener,
+        public static string CurrentText => QuartermasterRentalDialogue.PresentText(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext);
 
         // A counter whose settlement is short of something says so when you talk to it.
@@ -94,7 +94,7 @@ namespace CavesOfOoo.Core
             CurrentNode = startNode;
             Speaker = speaker;
             Listener = listener;
-            TallyRentalDialogue.Begin(speaker, listener, convID);
+            QuartermasterRentalDialogue.Begin(speaker, listener, convID);
 
             // Set NPC brain to conversation mode
             var brain = speaker.GetPart<BrainPart>();
@@ -118,7 +118,7 @@ namespace CavesOfOoo.Core
             var choice = _visibleChoices[choiceIndex];
 
             // Execute actions
-            if (!TallyRentalDialogue.CanSelect(choice, Speaker, Listener, CurrentConversation.ID)
+            if (!QuartermasterRentalDialogue.CanSelect(choice, Speaker, Listener, CurrentConversation.ID)
                 || !ConversationActions.TryExecuteAll(choice.Actions, Speaker, Listener))
             {
                 RefreshVisibleChoices();
@@ -163,7 +163,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static void EndConversation()
         {
-            TallyRentalDialogue.End();
+            QuartermasterRentalDialogue.End();
             if (Speaker != null)
             {
                 var brain = Speaker.GetPart<BrainPart>();
@@ -221,7 +221,7 @@ namespace CavesOfOoo.Core
         public static void RefreshVisibleChoices()
         {
             _visibleChoices.Clear();
-            TallyRentalDialogue.Clear();
+            QuartermasterRentalDialogue.Clear();
             SpreadDiscoveryReports.ClearOffers();
             if (CurrentNode == null) return;
 
@@ -232,7 +232,7 @@ namespace CavesOfOoo.Core
                 {
                     var presented = FirstHourGuidance.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID,
                         LocalPeople.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID, choice));
-                    _visibleChoices.Add(TallyRentalDialogue.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID, presented));
+                    _visibleChoices.Add(QuartermasterRentalDialogue.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID, presented));
                 }
             }
 

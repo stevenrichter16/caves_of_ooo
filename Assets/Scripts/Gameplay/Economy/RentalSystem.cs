@@ -102,7 +102,8 @@ namespace CavesOfOoo.Core
 
         internal static Entity FindRackLoan(Entity lessor, string blueprint)
             => string.IsNullOrEmpty(blueprint) ? null
-                : lessor?.GetPart<InventoryPart>()?.Objects.Find(item => item?.BlueprintName == blueprint);
+                : lessor?.GetPart<InventoryPart>()?.Objects.Find(item => item?.BlueprintName == blueprint
+                    && IsRentable(item) && !IsRented(item));
 
         // Snapshot in ordinary return order. Equipped items can be indexed by
         // more than one slot, but the counter accepts each physical loan once.

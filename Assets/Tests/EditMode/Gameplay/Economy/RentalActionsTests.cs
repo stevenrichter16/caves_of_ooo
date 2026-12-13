@@ -328,6 +328,51 @@ namespace CavesOfOoo.Tests
         private static int LoanerChoice(string weapon) => FindChoice(choice =>
             choice.Text.IndexOf("loaner " + weapon, StringComparison.OrdinalIgnoreCase) >= 0);
 
+        [TestCase(CinderholdCompositionPlan.ZoneID, "HandSieve")]
+        [TestCase(TallyCompositionPlan.ZoneID, "Scraper")]
+        public void TownToolRackLendsOneWorkingToolAndTakesItBack(string place, string blueprint)
+        {
+            var factory = CinderholdCompositionTests.Factory();
+            var manager = new OverworldZoneManager(factory, 64);
+            var zone = manager.GetZone(place);
+            var lessor = zone.GetReadOnlyEntities().Single(owner => owner.BlueprintName == "Quartermaster");
+            var player = CreatePlayer(100);
+            player.ID = "traveling-worker";
+            player.AddPart(new PhysicsPart());
+            var counter = zone.GetEntityCell(lessor);
+            Assert.True(zone.AddEntity(player, counter.X, counter.Y + 1));
+            var stock = lessor.GetPart<InventoryPart>();
+            var retail = factory.CreateEntity(blueprint);
+            Assert.True(stock.AddObject(retail));
+            OpenQuartermaster(lessor, player, "FieldTools");
+            Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.Target == "FieldWork")));
+            Assert.That(ConversationManager.CurrentText, Does.Contain(place == CinderholdCompositionPlan.ZoneID
+                ? "four map cells west" : "four map cells north"));
+            Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.Target == "FieldTools")));
+            var rental = stock.Objects.Single(item => item.BlueprintName == blueprint && RentalSystem.IsRentable(item));
+            int choice = FindChoice(row => row.GetAction("RentItem") == blueprint);
+            int price = RentalSystem.GetRentalCost(rental, player, lessor);
+            Assert.Positive(price);
+            Assert.That(ConversationManager.VisibleChoices[choice].Text, Does.Contain(price + " Ink"));
+            CollectionAssert.DoesNotContain(TradeSystem.GetTraderStock(lessor), rental);
+            CollectionAssert.Contains(TradeSystem.GetTraderStock(lessor), retail);
+            Assert.True(ConversationManager.SelectChoice(choice));
+            Assert.That(player.GetPart<InventoryPart>().Objects, Does.Contain(rental));
+            Assert.AreEqual(100 - price, RentalSystem.GetInk(player));
+            Assert.True(blueprint == "HandSieve" ? rental.HasPart<ScreeningToolPart>() : rental.HasPart<ScraperPart>());
+            ConversationManager.EndConversation();
+            OpenQuartermaster(lessor, player, "FieldTools");
+            choice = FindChoice(row => row.GetAction("RentItem") == blueprint);
+            Assert.That(ConversationManager.VisibleChoices[choice].Text, Does.Contain("out of stock"));
+            Assert.True(ConversationManager.SelectChoice(choice));
+            Assert.AreEqual(100 - price, RentalSystem.GetInk(player));
+            ConversationManager.EndConversation();
+            OpenQuartermaster(lessor, player, "Return");
+            Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.GetAction("ReturnRentals") != null)));
+            Assert.That(stock.Objects, Does.Contain(rental));
+            Assert.AreEqual(100 - price + price / 2, RentalSystem.GetInk(player));
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void TallyWares_ShowsWalletPriceAndRefundWithoutRenting(bool hasDesk)
