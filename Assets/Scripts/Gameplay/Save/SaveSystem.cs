@@ -1049,9 +1049,22 @@ namespace CavesOfOoo.Core
             }
             reader.ExpectCheck("Entity.End");
             OriginalEnemyIdentity.EntityBody(entity);
+            RestoreWorkerHealthLimit(entity, reader.Factory);
             CookablePart.RestoreLakePerchRecipe(entity, reader.Factory);
             HarvestablePart.RestoreChopSalvage(entity, reader.Factory);
             PreparationRecipePart.RestoreFlaskRecipes(entity);
+        }
+
+        // These residents shipped with a generic 999 HP limit. Keep their actual
+        // injuries, any previously gained health, and individually altered limits.
+        private static void RestoreWorkerHealthLimit(Entity entity, EntityFactory factory)
+        {
+            if (entity.BlueprintName is not ("GleanersPorter" or "CinderholdWorkshopPorter" or "WaysideClayPorter"
+                or "GleanersWellSteward" or "WaysideClaySupplier" or "WaysideKitchenHand")
+                || entity.GetStat("Hitpoints") is not { Max: 999 } hp || factory == null
+                || !factory.Blueprints.TryGetValue(entity.BlueprintName, out var blueprint)
+                || !blueprint.Stats.TryGetValue("Hitpoints", out var definition) || definition.Max <= 0) return;
+            hp.Max = Math.Min(hp.Max, Math.Max(definition.Max, Math.Max(hp.BaseValue, hp.Value)));
         }
 
         public static void SaveOverworldZoneManager(OverworldZoneManager manager, SaveWriter writer)

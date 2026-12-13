@@ -88,7 +88,7 @@ namespace CavesOfOoo.Core
                 if (WeaponForgingService.IsBindingSlot(slot)) return "Use it to fasten a weapon's head to its handle.";
                 if (WeaponForgingService.IsBladeSlot(slot)) return "Use it as the striking part when making a weapon.";
             }
-            if (product == SaltCuring.Product) return "Carry two fish as one light meal. Eat it or share it with an injured companion.";
+            if (product == SaltCuring.Product) return "Carry two fish as one light meal. Eat it or feed a wounded companion or a porter working for you.";
             if (blueprint.Parts.ContainsKey("Food")) return "Eat it as a prepared meal.";
             return product switch
             {

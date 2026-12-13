@@ -5,7 +5,7 @@ using System.Linq;
 namespace CavesOfOoo.Core
 {
     /// <summary>A local worker who may quote for a physical handover.</summary>
-    public sealed class LocalPorterPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    public sealed class LocalPorterPart : Part, IInventoryActionReceiptOwner, IDescribeState, IAcceptsWorkCrewCare
     {
         public override string Name => "LocalPorter";
         public Entity Ledger;
@@ -18,6 +18,10 @@ namespace CavesOfOoo.Core
 
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 38;
+
+        bool IAcceptsWorkCrewCare.AcceptsCareFrom(Entity actor, Zone zone) =>
+            Ledger?.GetPart<LocalPorterLedgerPart>() is { Active: true } job && job.Worker == ParentEntity
+            && job.Payer == actor && job.OrderZone == zone.ZoneID && job.SiteCurrent(zone);
 
         public bool OwnsInventoryReceipt(string command) => LocalCarrierOutfitting.IsCommand(command);
 

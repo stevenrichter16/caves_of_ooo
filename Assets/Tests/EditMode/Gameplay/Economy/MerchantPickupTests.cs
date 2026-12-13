@@ -71,6 +71,37 @@ namespace CavesOfOoo.Tests
             typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, previousClock);
         }
 
+        [Test]
+        public void SellerCanFeedAWoundedWorkshopPorterWithoutRedirectingTheDelivery()
+        {
+            var meal = CinderholdCompositionTests.Factory().CreateEntity("SaltCuredPerch");
+            Assert.True(seller.GetPart<InventoryPart>().AddObject(meal));
+            Assert.True(Act(buyer, Row(buyer, Book).Command));
+            Assert.True(zone.MoveEntity(seller, 12, 11));
+            worker.GetStat("Hitpoints").BaseValue = 1;
+            InventoryAction Offer() => InventorySystem.GetActions(seller, meal)
+                .SingleOrDefault(row => row.Command.StartsWith("ShareMeal|"));
+            var offered = Offer();
+            Assert.NotNull(offered);
+            var reservation = new LocalPorterReservationPart { OrderID = "another delivery" };
+            meal.AddPart(reservation);
+            Assert.IsNull(Offer(), "A parcel promised for delivery is not lunch.");
+            Assert.False(Act(meal, offered.Command));
+            meal.RemovePart(reservation);
+            order.Seller = buyer;
+            Assert.False(Act(meal, offered.Command), "The active seller must still be the one offering food.");
+            order.Seller = seller;
+            worker.GetStat("Hitpoints").BaseValue = worker.GetStat("Hitpoints").Max;
+            Assert.IsNull(Offer(), "Travel alone costs no provisions.");
+            worker.GetStat("Hitpoints").BaseValue = 1;
+            Assert.True(Act(meal, Offer().Command));
+            Assert.Greater(worker.GetStatValue("Hitpoints"), 1);
+            Assert.That(MessageLog.GetLast(), Does.Contain($"Restored {worker.GetStatValue("Hitpoints") - 1} HP."));
+            Assert.That(seller.GetPart<InventoryPart>().Objects, Has.No.Member(meal));
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.Greater(order.Payout, 0);
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void BoxQuoteShowsBothLegsAndCollectsFromTheBuyerAfterReceipt(bool namedCamp)

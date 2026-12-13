@@ -8,6 +8,12 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
+    // A worker may accept supplies from someone involved in their current job.
+    internal interface IAcceptsWorkCrewCare
+    {
+        bool AcceptsCareFrom(Entity actor, Zone zone);
+    }
+
     /// <summary>Paid, adjacent care using the existing payloads of supported
     /// carried remedies and meals. Party consent, usefulness and exact selection
     /// are rechecked through the final inventory commit.</summary>
@@ -28,7 +34,8 @@ namespace CavesOfOoo.Core
                 string command = (payload.Meal ? Share : Treat) + Escape(zone.ZoneID) + "|" + origin.X + "|" + origin.Y
                     + "|" + Escape(target.ID) + "|" + at.X + "|" + at.Y + "|" + Quantity(item) + "|" + Escape(payload.Signature);
                 actions.AddAction(payload.Meal ? "ShareMeal" : "TreatCompanion",
-                    DescribeAction(target, payload), command, '\0', 18);
+                    DescribeAction(target, payload), command, '\0', 18)
+                    .AtVisibleEntity(zone, target).InGroup(payload.Meal ? "share a meal" : "give first aid");
             }
         }
 
@@ -164,7 +171,8 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() => Diag.Record("event", "CompanionCareUsed", actor, target,
                 new { item = item.BlueprintName, healed, cured, sharedMeal = payload.Meal, preparation = payload.Stat }));
             tx.AfterCommit(() => MessageLog.Add("You " + (payload.Meal ? "share " : "use ") + item.GetDisplayName()
-                + (payload.Meal ? " with " : " to treat ") + target.GetDisplayName() + "."));
+                + (payload.Meal ? " with " : " to treat ") + target.GetDisplayName() + "."
+                + (healed > 0 ? $" Restored {healed} HP." : "")));
             return true;
         }
 
@@ -173,14 +181,19 @@ namespace CavesOfOoo.Core
             payload = ReadPayload(item);
             return payload != null && WorldResourceActions.ActorCurrent(actor, zone)
                 && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
-                && WorldResourceActions.Carried(actor, item, false) && actor.GetPart<InventoryPart>().CanConsumeOne(item);
+                && WorldResourceActions.Carried(actor, item, false) && !LocalPorterReservationPart.Blocks(item)
+                && actor.GetPart<InventoryPart>().CanConsumeOne(item);
         }
         static bool Recipient(Entity actor, Entity target, Zone zone)
         {
             if (target == actor || !WorldResourceActions.Nearby(actor, target, zone) || !target.HasTag("Creature")
                 || target.GetStat("Hitpoints") == null || target.GetStatValue("Hitpoints") <= 0 || CombatSystem.IsDeathHandled(target)
-                || !BrainPart.ArePartyAligned(actor, target) || target.GetPart<BrainPart>()?.IsPersonallyHostileTo(actor) == true
+                || target.GetPart<BrainPart>()?.IsPersonallyHostileTo(actor) == true
                 || actor.GetPart<BrainPart>()?.IsPersonallyHostileTo(target) == true) return false;
+            if (!BrainPart.ArePartyAligned(actor, target)
+                && (!target.Parts.OfType<IAcceptsWorkCrewCare>().Any(role => role.AcceptsCareFrom(actor, zone))
+                    || FactionManager.IsHostile(actor, target) || FactionManager.IsHostile(target, actor)
+                    || !WorldResourceActions.DisclosedGroundOccupant(target, zone, zone.GetEntityCell(target)))) return false;
             var status = target.GetPart<StatusEffectsPart>(); var thermal = target.GetPart<ThermalPart>();
             return (status == null || status.ParentEntity == target && status.GetAllEffects().All(e => e != null && e.Owner == target))
                 && (thermal == null || WorldResourceActions.Finite(thermal.Temperature) && WorldResourceActions.Finite(thermal.AmbientTemperature));

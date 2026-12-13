@@ -12,6 +12,36 @@ namespace CavesOfOoo.Tests
     public sealed class LocalPorterOrderTests : FiftyWorldFixture
     {
         [Test]
+        public void HirerCanTreatAnInjuredPorterAndTheFundedDeliveryStillCompletes()
+        {
+            var ledger = Arrange();
+            var worker = ledger.Worker;
+            worker.GetStat("Hitpoints").BaseValue = 1;
+            var at = Zone.GetEntityCell(worker);
+            at.IsVisible = at.Explored = true;
+            var remedy = Carry("HealingTonic");
+            InventoryAction Offer() => Actions(remedy).SingleOrDefault(row => row.Command.StartsWith("TreatCompanion|"));
+            Assert.IsNull(Offer(), "An off-duty stranger has no agreement with the traveler.");
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            var offered = Offer();
+            Assert.NotNull(offered);
+            Assert.That(CellMenu(at.X, at.Y).Any(row => row.Via == remedy && row.Command == offered.Command), Is.True);
+            at.IsVisible = false;
+            Assert.IsNull(Offer());
+            at.IsVisible = true;
+            var payer = ledger.Payer;
+            ledger.Payer = worker;
+            Assert.False(Act(remedy, offered.Command));
+            Assert.That(Pack.Objects, Has.Member(remedy));
+            ledger.Payer = payer;
+            Assert.True(Act(remedy, Offer().Command));
+            Assert.Greater(worker.GetStatValue("Hitpoints"), 1);
+            Assert.That(Pack.Objects, Has.No.Member(remedy));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            Assert.That(ledger.Shelf.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(ledger.Box));
+        }
+
+        [Test]
         public void LocalPorterNeverInventsAFasterRouteForSoftGround()
         {
             var ledger = ArrangeWithSoftWalk();

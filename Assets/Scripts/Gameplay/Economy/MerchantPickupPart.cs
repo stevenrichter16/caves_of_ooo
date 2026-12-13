@@ -765,13 +765,16 @@ namespace CavesOfOoo.Core
         }
     }
 
-    public sealed class MerchantPickupCarrierPart : Part, IInventoryActionReceiptOwner, IDescribeQuickWorldState
+    public sealed class MerchantPickupCarrierPart : Part, IInventoryActionReceiptOwner, IDescribeQuickWorldState, IAcceptsWorkCrewCare
     {
         public override string Name => "MerchantPickupCarrier";
         public Entity Buyer;
         private MerchantPickupPart OrderPart => Buyer?.GetPart<MerchantPickupPart>() is { } order
             && order.Worker == ParentEntity ? order : null;
         internal bool HasActiveOrder => OrderPart?.Active == true;
+        bool IAcceptsWorkCrewCare.AcceptsCareFrom(Entity actor, Zone zone) =>
+            OrderPart is { Active: true } job && (job.Seller == actor || Buyer == actor)
+            && WorldResourceActions.Ground(Buyer, zone);
         internal List<Cell> ReturnViaLoadingPoint(Zone zone) => OrderPart?.ReturnViaLoadingPoint(zone);
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 36;

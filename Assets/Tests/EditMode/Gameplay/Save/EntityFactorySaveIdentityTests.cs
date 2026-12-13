@@ -34,6 +34,31 @@ namespace CavesOfOoo.Tests
             return stream.ToArray();
         }
 
+        [TestCase("GleanersPorter", 28)]
+        [TestCase("CinderholdWorkshopPorter", 28)]
+        [TestCase("WaysideClayPorter", 28)]
+        [TestCase("GleanersWellSteward", 24)]
+        [TestCase("WaysideClaySupplier", 24)]
+        [TestCase("WaysideKitchenHand", 24)]
+        public void WorkingResidentsStartHealthyAndKeepRealWoundsOnContinue(string blueprint, int maximum)
+        {
+            var factory = CinderholdCompositionTests.Factory();
+            var worker = factory.CreateEntity(blueprint);
+            var hp = worker.GetStat("Hitpoints");
+            Assert.AreEqual(maximum, hp.Value);
+            Assert.AreEqual(maximum, hp.Max, "A new worker should have a full health bar.");
+            hp.Max = 999;
+            hp.BaseValue = 9;
+            var restored = LoadGraph(SaveGraph(worker), factory).GetStat("Hitpoints");
+            Assert.AreEqual(maximum, restored.Max);
+            Assert.AreEqual(9, restored.Value);
+            hp.BaseValue = maximum + 3;
+            restored = LoadGraph(SaveGraph(worker), factory).GetStat("Hitpoints");
+            Assert.AreEqual(maximum + 3, restored.Value, "Health already acquired in an old save stays.");
+            hp.Max = 47;
+            Assert.AreEqual(47, LoadGraph(SaveGraph(worker), factory).GetStat("Hitpoints").Max);
+        }
+
         static Entity LoadGraph(byte[] bytes, EntityFactory factory)
         {
             using var stream = new MemoryStream(bytes);
