@@ -1,0 +1,42 @@
+{
+  "tick": 2460,
+  "hp": "37/40",
+  "at": [
+    10,
+    10
+  ],
+  "shelf": [
+    9,
+    10
+  ],
+  "issued": true,
+  "ink": 50,
+  "drams": 3,
+  "objects": [
+    {
+      "id": "9873",
+      "bp": "LiquidFlask",
+      "holder": "pack",
+      "Volume": 5,
+      "Capacity": 12
+    },
+    {
+      "id": "12619",
+      "bp": "WritingInkVial",
+      "holder": "pack",
+      "Volume": 20,
+      "Capacity": 25
+    },
+    {
+      "id": "12620",
+      "bp": "InkNote",
+      "holder": "pack",
+      "Blots": 0
+    },
+    {
+      "id": "12593",
+      "bp": "QuillholdLoanDryingBreeze",
+      "holder": "shelf"
+    }
+  ]
+}

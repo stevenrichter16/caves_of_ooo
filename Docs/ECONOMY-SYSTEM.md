@@ -161,6 +161,19 @@ wallet at 43. A separate Continue kept that return. Each of the five
 note and rental actions took one turn. Ordinary vial acquisition and
 re-inking a grimoire from the extracted dose were outside this replay.
 
+**A note can refill a separate ordinary flask.** In a December 13 private Mac
+replay the traveler at the Quillhold shelf emptied the 12 water from flask
+9873, then extracted the five blots from note 12620 into that flask.
+Writing vial 12619 still held its original 20 blots. After a fresh Continue
+the pour menu identified both vessels as iron-gall ink. The save kept the
+dry paper, the 5/12 flask, the 20/25 vial, 50 wallet Ink and three drams at
+tick 2460. The old starting fixture supplied the original sealed vial.
+This traveler has no rechargeable book in the pack. The next comparison
+needs a genuinely spent charge to test using those five blots from the
+flask. Prior cellar expeditions already tested ordinary sealed ink on an
+earned, depleted book. [Two vessels](Verification/MachineSystems/QuillholdNoteDose20261213/two-vessels.png) ·
+[Continued save quantities](Verification/MachineSystems/QuillholdNoteDose20261213/continued.json)
+
 ### Writing ink for Tine’s last copy
 
 The scribe’s existing supply approach needs three equal portions of
