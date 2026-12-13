@@ -34,3 +34,5 @@ The firm approach goes through (53,13) **and then (53,14)** before turning east.
 All 230 selected Unity tests passed. All 128 cases from the previous fishing and bridge regression were present and gave the same results. This run also covered porter quotes, the west-bank field run and the optional Peat Works supply stop. The scouting used copies of earlier play sessions. It did not move the player's traveler or change the map.
 
 The save probes, their raw route coordinates and the XML test results are in `~/coo-verification/runs/ScheduledRouteScout-20261213`.
+
+The subsequent Mac playtest followed all 15 firm squares, including both bends. Ressa took one turn longer to make the same clay payment available. [Recorded walk and payment after Continue](../RessaFirmBend20261213/README.md)
