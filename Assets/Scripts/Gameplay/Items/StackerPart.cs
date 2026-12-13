@@ -55,6 +55,7 @@ namespace CavesOfOoo.Core
             if (otherStacker == null) return false;
             if (string.IsNullOrEmpty(ParentEntity.BlueprintName)) return false;
             if (ParentEntity.BlueprintName != other.BlueprintName) return false;
+            if (ParentEntity.HasTag("Rentable") || other.HasTag("Rentable")) return false;
             if (!StorageLabels.SameStackLabel(ParentEntity, other)) return false;
             if (!CuttingToolPart.CompatibleStackState(ParentEntity,other)) return false;
             if (!MaterialProcessPayloadPolicies.CanMergeProcessingInputs(ParentEntity, other)) return false;

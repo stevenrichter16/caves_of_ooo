@@ -330,6 +330,7 @@ namespace CavesOfOoo.Tests
 
         [TestCase(CinderholdCompositionPlan.ZoneID, "HandSieve")]
         [TestCase(TallyCompositionPlan.ZoneID, "Scraper")]
+        [TestCase(TineCompositionPlan.ZoneID, "KnotflaxCastNet")]
         public void TownToolRackLendsOneWorkingToolAndTakesItBack(string place, string blueprint)
         {
             var factory = CinderholdCompositionTests.Factory();
@@ -344,11 +345,20 @@ namespace CavesOfOoo.Tests
             var stock = lessor.GetPart<InventoryPart>();
             var retail = factory.CreateEntity(blueprint);
             Assert.True(stock.AddObject(retail));
-            OpenQuartermaster(lessor, player, "FieldTools");
-            Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.Target == "FieldWork")));
-            Assert.That(ConversationManager.CurrentText, Does.Contain(place == CinderholdCompositionPlan.ZoneID
-                ? "four map cells west" : "four map cells north"));
-            Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.Target == "FieldTools")));
+            bool fishing = place == TineCompositionPlan.ZoneID;
+            var owned = factory.CreateEntity(blueprint);
+            Assert.True(player.GetPart<InventoryPart>().AddObject(owned));
+            string tools = fishing ? "ShoreTools" : "FieldTools";
+            OpenQuartermaster(lessor, player, tools);
+            if (fishing)
+                Assert.That(ConversationManager.CurrentText, Does.Contain("fish rings"));
+            else
+            {
+                Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.Target == "FieldWork")));
+                Assert.That(ConversationManager.CurrentText, Does.Contain(place == CinderholdCompositionPlan.ZoneID
+                    ? "four map cells west" : "four map cells north"));
+                Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.Target == tools)));
+            }
             var rental = stock.Objects.Single(item => item.BlueprintName == blueprint && RentalSystem.IsRentable(item));
             int choice = FindChoice(row => row.GetAction("RentItem") == blueprint);
             int price = RentalSystem.GetRentalCost(rental, player, lessor);
@@ -359,9 +369,9 @@ namespace CavesOfOoo.Tests
             Assert.True(ConversationManager.SelectChoice(choice));
             Assert.That(player.GetPart<InventoryPart>().Objects, Does.Contain(rental));
             Assert.AreEqual(100 - price, RentalSystem.GetInk(player));
-            Assert.True(blueprint == "HandSieve" ? rental.HasPart<ScreeningToolPart>() : rental.HasPart<ScraperPart>());
+            Assert.True(fishing ? rental.HasPart<CastNetPart>() : blueprint == "HandSieve" ? rental.HasPart<ScreeningToolPart>() : rental.HasPart<ScraperPart>());
             ConversationManager.EndConversation();
-            OpenQuartermaster(lessor, player, "FieldTools");
+            OpenQuartermaster(lessor, player, tools);
             choice = FindChoice(row => row.GetAction("RentItem") == blueprint);
             Assert.That(ConversationManager.VisibleChoices[choice].Text, Does.Contain("out of stock"));
             Assert.True(ConversationManager.SelectChoice(choice));
@@ -370,6 +380,8 @@ namespace CavesOfOoo.Tests
             OpenQuartermaster(lessor, player, "Return");
             Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.GetAction("ReturnRentals") != null)));
             Assert.That(stock.Objects, Does.Contain(rental));
+            Assert.That(player.GetPart<InventoryPart>().Objects, Does.Contain(owned));
+            Assert.AreEqual(1, owned.GetPart<StackerPart>()?.StackCount ?? 1, "Returning the loan leaves your own tool in the pack.");
             Assert.AreEqual(100 - price + price / 2, RentalSystem.GetInk(player));
         }
 

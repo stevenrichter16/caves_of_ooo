@@ -39,7 +39,7 @@ namespace CavesOfOoo.Core
         {
             var zone = speaker?.SpatialZone;
             return conversation == "Quartermaster_1" && (TallyCompositionPlan.IsSupportedZone(zone?.ZoneID)
-                    || zone?.ZoneID == CinderholdCompositionPlan.ZoneID)
+                    || zone?.ZoneID == CinderholdCompositionPlan.ZoneID || zone?.ZoneID == TineCompositionPlan.ZoneID)
                 && speaker.BlueprintName == "Quartermaster" && WorldResourceActions.Ground(speaker, zone)
                 && listener?.HasTag("Player") == true;
         }
@@ -55,7 +55,7 @@ namespace CavesOfOoo.Core
                 return speaker.SpatialZone.ZoneID == CinderholdCompositionPlan.ZoneID
                     ? "The allotments are four map cells west. Look beside the wells for a dry clay heap. A sieve gets clay and grit out of the spoil. If you only need clay, try the exposed seam."
                     : "Sill is four map cells north. When the settling pocket clears, you can pick out the sand by hand. Take the whole gravel deposit if you want to sieve out the grit as well.";
-            return node == "Wares" || node == "FieldTools" || node == "Return"
+            return node == "Wares" || node == "FieldTools" || node == "ShoreTools" || node == "Return"
                 ? $"You have {RentalSystem.GetInk(listener)} Ink.\n\n{text}" : text;
         }
 
@@ -63,7 +63,7 @@ namespace CavesOfOoo.Core
         {
             if (!counterConversation || source.Actions?.Count != 1 || string.IsNullOrWhiteSpace(source.Text)) return source;
             string action = source.Actions[0]?.Key;
-            if (!((node == "Wares" || node == "FieldTools") && action == "RentItem" || node == "Return" && action == "ReturnRentals")) return source;
+            if (!((node == "Wares" || node == "FieldTools" || node == "ShoreTools") && action == "RentItem" || node == "Return" && action == "ReturnRentals")) return source;
 
             var quote = AtCounter(speaker, listener, conversation) ? Read(speaker, listener, source)
                 : new Quote { Text = action == "RentItem" ? Label(source) + " | counter out of reach" : "Counter out of reach" };

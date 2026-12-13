@@ -72,6 +72,7 @@ namespace CavesOfOoo.Core
         internal const string FieldRack = "FieldToolRack";
         const string RackTool = "FieldToolLoan";
         static readonly string[] WorkTools = { "HandSieve", "Scraper" };
+        static readonly string[] ShoreTools = { "KnotflaxCastNet" };
 
         bool ITraderStockPolicy.AllowsTrade(Entity item, bool fromTrader)
             => !fromTrader || item?.HasTag(RackTool) != true;
@@ -81,14 +82,17 @@ namespace CavesOfOoo.Core
             var stock = counter?.GetPart<InventoryPart>();
             if (factory == null || stock == null) return;
             if (!counter.HasPart<RentalDeskPart>()) counter.AddPart(new RentalDeskPart());
-            counter.SetTag(FieldRack);
-            foreach (var blueprint in WorkTools)
+            bool lakeside = counter.SpatialZone?.ZoneID == TineCompositionPlan.ZoneID;
+            counter.SetTag(lakeside ? "FishingNetRack" : FieldRack);
+            foreach (var blueprint in lakeside ? ShoreTools : WorkTools)
             {
                 string issue = RackTool + "." + blueprint;
                 if (counter.GetIntProperty(issue) == 1 || !factory.Blueprints.ContainsKey(blueprint)) continue;
                 // Opening a conversation again never replaces a tool that has left this counter.
                 counter.SetIntProperty(issue, 1);
                 var tool = factory.CreateEntity(blueprint);
+                // This particular copy is on loan. The player's own nets still stack.
+                if (tool.GetPart<StackerPart>() is StackerPart stack) stack.MaxStack = 1;
                 tool.SetTag("Rentable");
                 tool.SetTag(RackTool);
                 if (!stock.AddObject(tool)) counter.SetIntProperty(issue, 0);

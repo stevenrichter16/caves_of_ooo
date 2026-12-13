@@ -17,6 +17,11 @@
               "Predicates": [{ "Key": "IfSpeakerHaveTag", "Value": "FieldToolRack" }]
             },
             {
+              "Text": "Can I borrow a fishing net?",
+              "Target": "ShoreTools",
+              "Predicates": [{ "Key": "IfSpeakerHaveTag", "Value": "FishingNetRack" }]
+            },
+            {
               "Text": "I'm here to return a loan.",
               "Target": "Return"
             },
@@ -84,6 +89,18 @@
               "Actions": [{ "Key": "RentItem", "Value": "Scraper" }]
             },
             { "Text": "Where could I try the sieve?", "Target": "FieldWork" },
+            { "Text": "Back.", "Target": "Start" }
+          ]
+        },
+        {
+          "ID": "ShoreTools",
+          "Text": "Walk out to the duckboards and look for fish rings. Cast from the bank for one perch. If the weir has a gap, the inn pays extra for fresh fish. You can also weave your own net from two lengths of knotflax cord.",
+          "Choices": [
+            {
+              "Text": "Knotflax cast net",
+              "Target": "Start",
+              "Actions": [{ "Key": "RentItem", "Value": "KnotflaxCastNet" }]
+            },
             { "Text": "Back.", "Target": "Start" }
           ]
         },

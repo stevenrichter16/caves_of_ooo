@@ -253,3 +253,11 @@ Tine is described as a fishing village. Its weir and inn already worked, but its
 Existing saves use the lake's original footprint and the surviving water at each cell. Well-apron puddles, water poured on the ground, and a missing water cell supply no extra fish. Casts and traps draw from one connected lake. A village returning early after settlement changes keeps its stock while fish are still scarce or too deep to net. Once a wild pond has recovered, the stock alone no longer keeps its zone in memory. The existing communal weir still supplies the inn on its own repair terms.
 
 The first test failed on the Eastern Cove shore. The final 174 native cases passed across fishing, the three village lake shapes, returning to a worked pond and rendering the water. The Northern Inlet was played on the Mac.
+
+## A borrowed net at Tine
+
+Ostrel Wethand lent me one cast net for 3 ink and quoted 1 ink back. His directions pointed me to the duckboards, explained the rings, and mentioned that the inn buys fresh fish when its weir has a gap. I left my own net on the floor to ensure I really worked with his. I carried the borrowed net to the other side of the same lake. The shoal stayed deep until a full day had passed. When the rings returned, his net landed one fish. After saving, I returned the net, recovered 1 ink and picked up my original. [The quartermaster's terms](39-tine-net-rental.png)
+
+I carried both Tine catches to Kesset Driftbent's inn. With the weir gapped, she paid 10 drams for the pair, compared with 4 for the pair I previously sold to Sella in Morrowfast. I kept the ink cost of borrowing separate from my earnings in drams. [Both sales in the same traveler's journal](40-two-inns-perch-prices.png)
+
+The native comparison initially failed on Tine's missing fishing rack. The final selection passed 110/110, including a private tool kept alongside a rental, a retail copy sold separately, out-of-stock handling, return and the other two towns' work-tool racks.
