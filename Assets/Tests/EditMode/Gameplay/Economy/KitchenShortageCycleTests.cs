@@ -538,6 +538,33 @@ namespace CavesOfOoo.Tests
         // ════════════════════════════════════════════════════════════════════
 
         [Test]
+        public void TheSecondBowlStoveThawsTheTravelersFishAndDriesTheirCoat()
+        {
+            var run = Arrive();
+            Assert.True(run.Zone.RemoveEntity(run.Player));
+            Assert.True(run.Zone.AddEntity(run.Player, 48, 20));
+            var pack = run.Player.GetPart<InventoryPart>();
+            var blade = factory.CreateEntity("FrozenCutlassPerch");
+            var cloak = factory.CreateEntity("Cloak");
+            Assert.True(pack.AddObject(blade));
+            Assert.True(pack.AddObject(cloak));
+            Assert.True(cloak.ApplyEffect(new WetEffect(1)));
+            var rows = WorldInteractionSystem.GatherActions(run.Stove, run.Player);
+            Assert.That(rows.Select(row => row.Name), Does.Contain("ThawFishBlade"));
+            Assert.That(rows.Select(row => row.Name), Does.Contain("DryGear"));
+            Assert.False(rows.Any(row => row.Name == "FeedCookingFire"));
+            string thaw = rows.Single(row => row.Name == "ThawFishBlade").Command;
+            string dry = rows.Single(row => row.Name == "DryGear").Command;
+            Assert.True(InventorySystem.PerformAction(run.Player, run.Stove, dry, run.Zone));
+            Assert.That(cloak.GetEffect<WetEffect>()?.Moisture ?? 0, Is.LessThan(1f));
+            Assert.True(InventorySystem.PerformAction(run.Player, run.Stove, thaw, run.Zone));
+            Assert.False(pack.Objects.Contains(blade));
+            var fish = pack.Objects.Single(item => item.BlueprintName == "CutlassPerch");
+            Assert.True(CookingService.TryCook(run.Player, fish, run.Zone, factory));
+            Assert.AreEqual(1, pack.Objects.Count(item => item.BlueprintName == "RoastedCutlassPerch"));
+        }
+
+        [Test]
         public void CutlassCatchTravelsFromBridgeToStoveToANeighboursMeal()
         {
             var run = Arrive();

@@ -9,11 +9,25 @@ namespace CavesOfOoo.Core
         internal const string FeedFullCommand = "FeedCookingFireFull", StokeCommand = "StokeCookingFire";
         internal static bool IsCommand(string command) => command == "FeedCookingFire" || command == "RelightCookingFire" || command == FeedFullCommand || command == StokeCommand
             || command?.StartsWith(DryPrefix, StringComparison.Ordinal) == true || FishBladeActions.IsThawCommand(command);
-        internal static bool Source(Entity actor, CampfirePart fire, Zone zone)
+        static bool HearthInReach(Entity actor, CampfirePart fire, Zone zone)
         {
-            var owner = fire?.ParentEntity; var heat = owner?.GetPart<ThermalPart>();
+            var owner = fire?.ParentEntity;
             return WorldResourceActions.Nearby(actor, owner, zone) && owner.GetPart<CampfirePart>() == fire && !owner.GetPart<PhysicsPart>().Takeable
-                && !owner.HasTag("Creature") && heat?.ParentEntity == owner && WorldResourceActions.Finite(heat.Temperature);
+                && !owner.HasTag("Creature");
+        }
+        internal static bool Source(Entity actor, CampfirePart fire, Zone zone) => HearthInReach(actor, fire, zone)
+            && fire.ParentEntity.GetPart<ThermalPart>() is { } heat && heat.ParentEntity == fire.ParentEntity
+            && WorldResourceActions.Finite(heat.Temperature);
+
+        // Town ovens that supply permanent cooking heat have no combustion parts. A hearth
+        // with a physical heat or fuel state must still meet its own heat requirements.
+        static bool WorkHeat(Entity actor, CampfirePart fire, Zone zone)
+        {
+            if (!HearthInReach(actor, fire, zone)) return false;
+            var owner = fire.ParentEntity;
+            if (owner.GetPart<ThermalPart>() is not { } heat)
+                return !fire.FiniteCooking && !owner.HasPart<FuelPart>();
+            return heat.ParentEntity == owner && WorldResourceActions.Finite(heat.Temperature) && Hot(fire);
         }
         internal static bool Fuel(CampfirePart fire, out FuelPart fuel)
         {
@@ -59,8 +73,9 @@ namespace CavesOfOoo.Core
 
         internal static void AddActions(Entity actor, CampfirePart fire, Zone zone, InventoryActionList actions)
         {
-            if (actions == null || !Source(actor, fire, zone)) return;
-            if (Hot(fire) && actor.GetPart<InventoryPart>() is InventoryPart pack)
+            if (actions == null) return;
+            bool heatForWork = WorkHeat(actor, fire, zone);
+            if (heatForWork && actor.GetPart<InventoryPart>() is InventoryPart pack)
                 foreach (var gear in pack.Objects) if (Gear(actor, gear))
                 {
                     float before = gear.GetEffect<WetEffect>().Moisture;
@@ -71,8 +86,8 @@ namespace CavesOfOoo.Core
                     row.WorldMenuItemAside = $"{Math.Round(before * 100)}% → {Math.Round(after * 100)}% wet";
                 }
             // A thing frozen through is thawed at the same heat that dries a wet coat.
-            if (Hot(fire)) FishBladeActions.AddThawRows(actor, zone, actions);
-            if (!Fuel(fire, out var fuel)) return;
+            if (heatForWork) FishBladeActions.AddThawRows(actor, zone, actions);
+            if (!Source(actor, fire, zone) || !Fuel(fire, out var fuel)) return;
             int feedN = FeedCount(fuel, TimberCarried(actor));
             if (feedN >= 1)
             {
@@ -151,24 +166,27 @@ namespace CavesOfOoo.Core
         internal static bool TryAct(Entity actor, CampfirePart fire, Zone zone, string command, InventoryTransaction tx)
         {
             if (!IsCommand(command)) return false;
-            if (!Source(actor, fire, zone)) return WorldResourceActions.Reject(actor, fire?.ParentEntity, command, "invalid_fire_context");
+            bool needsHeat = FishBladeActions.IsThawCommand(command) || command.StartsWith(DryPrefix, StringComparison.Ordinal);
+            if (needsHeat ? !WorkHeat(actor, fire, zone) : !Source(actor, fire, zone))
+                return WorldResourceActions.Reject(actor, fire?.ParentEntity, command, "invalid_fire_context");
             bool own = tx == null; tx ??= new InventoryTransaction();
             try
             {
                 var owner = fire.ParentEntity;
                 if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(owner, actor, command)) return false;
+                if (needsHeat) tx.BeforeCommit(() => WorkHeat(actor, fire, zone));
                 if (FishBladeActions.IsThawCommand(command))
                 {
                     var fields = command.Split('|'); if (fields.Length != 2) return WorldResourceActions.Reject(actor, owner, command, "malformed_selection");
                     var blade = FishBladeActions.ExactBlade(actor, fields[1]);
-                    if (!Hot(fire) || blade == null) return WorldResourceActions.Reject(actor, blade, command, "heat_or_blade_unavailable");
+                    if (blade == null) return WorldResourceActions.Reject(actor, blade, command, "heat_or_blade_unavailable");
                     if (!FishBladeActions.Thaw(actor, blade, zone, command, tx)) return false;
                 }
                 else if (command.StartsWith(DryPrefix, StringComparison.Ordinal))
                 {
                     var fields = command.Split('|'); if (fields.Length != 2) return WorldResourceActions.Reject(actor, owner, command, "malformed_selection");
                     var gear = WorldResourceActions.ExactCarried(actor, fields[1]);
-                    if (!Hot(fire) || !Gear(actor, gear)) return WorldResourceActions.Reject(actor, gear, command, "heat_or_dryable_gear_unavailable");
+                    if (!Gear(actor, gear)) return WorldResourceActions.Reject(actor, gear, command, "heat_or_dryable_gear_unavailable");
                     if (!tx.TryClaim(gear, actor, command)) return false;
                     var wet = gear.GetEffect<WetEffect>(); var effects = gear.GetPart<StatusEffectsPart>(); float before = wet.Moisture;
                     string cause = wet.LastRemovalCause; int index = 0;
