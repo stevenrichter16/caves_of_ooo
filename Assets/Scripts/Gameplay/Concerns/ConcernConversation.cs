@@ -174,6 +174,7 @@ namespace CavesOfOoo.Concerns
         {
             Record("Offered", speaker, c, null);
             var text = new StringBuilder(c.Pitch);
+            if (!string.IsNullOrWhiteSpace(c.DecisionNote)) text.Insert(0, c.DecisionNote + "\n\n");
             string terms = c.Reward?.DescribePayment(ConversationActions.Factory) ?? "";
             if (terms.Length > 0) text.Insert(0, "On return · " + terms + "\n\n");
             foreach (var a in c.Approaches) text.Append("\n\n- ").Append(a.Label);
@@ -205,7 +206,8 @@ namespace CavesOfOoo.Concerns
                 waiting.Choices.Add(Back());
                 return waiting;
             }
-            var text = new StringBuilder("\"Any word on it?\"\n");
+            var text = new StringBuilder(string.IsNullOrWhiteSpace(c.DecisionNote) ? "\"Any word on it?\"" : c.DecisionNote);
+            text.Append('\n');
             var quest = StoryletPart.Current?.GetQuestState(ConcernRegistry.QuestIdFor(c.Id));
             foreach (var a in c.Approaches)
             {

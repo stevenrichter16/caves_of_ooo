@@ -1,5 +1,7 @@
 # Economy as a first-class system — findings (research in progress)
 
+**Tine’s weir and perch sales.** Kesset paid five drams for a freshly caught lake perch while the weir was gapped and two after the Concord repair. The elder now explains this before committing. The ordinary merchant purse, current quote and raw-fish demand still determine each transaction. [Matched Tine sales](Verification/MachineSystems/TineWeirCatchChoice20261213/README.md)
+
 **Status:** survey (§4) and proposed design (§5), 2026-11-01. Implementation starts with
 the §5.3 verification sweep, then EC1.
 

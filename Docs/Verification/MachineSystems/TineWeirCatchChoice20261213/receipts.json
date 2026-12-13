@@ -1,0 +1,191 @@
+{
+  "raw_run": "TineWeirCatchChoice20261213",
+  "save_states": {
+    "cleared-pack": {
+      "tick": 6770,
+      "player_cell": [
+        14,
+        8
+      ],
+      "player_drams": 48,
+      "carried_raw_perch": {},
+      "innkeeper": "14518",
+      "innkeeper_drams": 258,
+      "shelf_raw_perch": {
+        "14626": 1
+      },
+      "original_cast_net": true
+    },
+    "new-catch": {
+      "tick": 8270,
+      "player_cell": [
+        39,
+        9
+      ],
+      "player_drams": 48,
+      "carried_raw_perch": {
+        "14629": 1
+      },
+      "innkeeper": "14518",
+      "innkeeper_drams": 258,
+      "shelf_raw_perch": {
+        "14626": 1
+      },
+      "original_cast_net": true
+    },
+    "working-concern": {
+      "tick": 8580,
+      "player_cell": [
+        8,
+        6
+      ],
+      "player_drams": 48,
+      "carried_raw_perch": {
+        "14629": 1
+      },
+      "innkeeper": "14518",
+      "innkeeper_drams": 258,
+      "shelf_raw_perch": {
+        "14626": 1
+      },
+      "original_cast_net": true
+    },
+    "final-booked": {
+      "tick": 8580,
+      "player_cell": [
+        8,
+        6
+      ],
+      "player_drams": 3,
+      "carried_raw_perch": {
+        "14629": 1
+      },
+      "innkeeper": "14518",
+      "innkeeper_drams": 258,
+      "shelf_raw_perch": {
+        "14626": 1
+      },
+      "original_cast_net": true
+    },
+    "gapped-at-inn": {
+      "tick": 9830,
+      "player_cell": [
+        13,
+        7
+      ],
+      "player_drams": 48,
+      "carried_raw_perch": {
+        "14629": 1
+      },
+      "innkeeper": "14518",
+      "innkeeper_drams": 258,
+      "shelf_raw_perch": {
+        "14626": 1
+      },
+      "original_cast_net": true
+    },
+    "repaired-at-inn": {
+      "tick": 9830,
+      "player_cell": [
+        13,
+        7
+      ],
+      "player_drams": 3,
+      "carried_raw_perch": {
+        "14629": 1
+      },
+      "innkeeper": "14518",
+      "innkeeper_drams": 258,
+      "shelf_raw_perch": {
+        "14626": 1
+      },
+      "original_cast_net": true
+    },
+    "final-gap-sold": {
+      "tick": 9830,
+      "player_cell": [
+        13,
+        7
+      ],
+      "player_drams": 53,
+      "carried_raw_perch": {},
+      "innkeeper": "14518",
+      "innkeeper_drams": 253,
+      "shelf_raw_perch": {
+        "14626": 2
+      },
+      "original_cast_net": true
+    },
+    "final-fixed-sold": {
+      "tick": 9830,
+      "player_cell": [
+        13,
+        7
+      ],
+      "player_drams": 5,
+      "carried_raw_perch": {},
+      "innkeeper": "14518",
+      "innkeeper_drams": 256,
+      "shelf_raw_perch": {
+        "14626": 2
+      },
+      "original_cast_net": true
+    },
+    "final-gap-continued": {
+      "tick": 9830,
+      "player_cell": [
+        13,
+        7
+      ],
+      "player_drams": 53,
+      "carried_raw_perch": {},
+      "innkeeper": "14518",
+      "innkeeper_drams": 253,
+      "shelf_raw_perch": {
+        "14626": 2
+      },
+      "original_cast_net": true
+    },
+    "final-fixed-continued": {
+      "tick": 9830,
+      "player_cell": [
+        13,
+        7
+      ],
+      "player_drams": 5,
+      "carried_raw_perch": {},
+      "innkeeper": "14518",
+      "innkeeper_drams": 256,
+      "shelf_raw_perch": {
+        "14626": 2
+      },
+      "original_cast_net": true
+    }
+  },
+  "original_archive_sha256": {
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/after-buying-the-village-catch/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz": "0379318a9d0da0df2bc1ab64eff2b05da677175287967a4a179099feb27458c1",
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/after-buying-the-village-catch/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz.bak": "24b5b0994eb3df278845db9c61771467af95a76e89e43208f7ea51a843693b29",
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/after-buying-the-village-catch/c6079358f8fc4e4d83fd8416612932e3/Quick.json.bak": "046ec276de0d5275a2813152f045e817cca0822c1e05f73d370d13d392bd96f5",
+    "/Users/steven/coo-verification/runs/WorkshopShift20261213/after-buying-the-village-catch/c6079358f8fc4e4d83fd8416612932e3/Quick.json": "f16250e3e2183658a569c0536b37494b1da8c5ef6c5004dc32fcbeb52c596462"
+  },
+  "native": {
+    "terms-red": {
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "final": {
+      "total": 178,
+      "passed": 178,
+      "failed": 0,
+      "skipped": 0
+    },
+    "final-wording": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    }
+  }
+}

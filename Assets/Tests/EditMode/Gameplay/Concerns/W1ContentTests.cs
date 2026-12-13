@@ -84,6 +84,19 @@ namespace CavesOfOoo.Tests
         private const string TineWeirConcern = "tine.weir";
         private const string TineWeirContract = "Tine:Weir:45";
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TineElderExplainsPerchPricesBeforeChoosingHowToRepair(bool alreadyAccepted)
+        {
+            var (_, _, elder, _) = ActiveTineForWeirStock();
+            if (alreadyAccepted) Assert.IsNull(ConcernConversation.Accept(elder, player, TineWeirConcern));
+            var node = ConcernConversation.BuildNode((alreadyAccepted ? "status|" : "pitch|") + TineWeirConcern, elder, player);
+            Assert.That(node.Text, Does.Contain("fresh lake or cutlass perch").And.Contain("usual price"));
+            Assert.That(node.Text.IndexOf("usual price", StringComparison.Ordinal), Is.LessThan(
+                node.Text.IndexOf(alreadyAccepted ? "[ ]" : "The weir's gone", StringComparison.Ordinal)));
+            Assert.That(node.Choices.Any(choice => choice.Text.Contains(alreadyAccepted ? "Book Concord" : "I'll see to it")), Is.True);
+        }
+
         private (Zone zone, OverworldZoneManager manager, Entity elder, Entity merchant) ActiveTineForWeirStock()
         {
             turn = 10;

@@ -1,3 +1,5 @@
+**Tine’s elder explains the fish price before a repair.** One earned perch sold to Kesset for five drams with the weir gapped and two with it operating. Both sales survived Continue. [Matched Tine sales](Verification/MachineSystems/TineWeirCatchChoice20261213/README.md)
+
 **Cinderhold’s loading verge.** The box and the smith’s pickup menu explain which goods to leave for collection and where to sell choir-iron ore. A matched saved-town replay took the original pump ore from the box to Brinna’s shelf for six drams. [Cinderhold playtest](Verification/MachineSystems/WorkshopOrePickup20261213/README.md)
 
 **Repairs show what the pack can supply.** The rope well now stays visibly unavailable after the traveler spends both cords on a net. Trying the repair cost no turn. From the stocked save, replacing the line used one cord and restored drinking through Continue. [Repair with an empty or stocked pack](Verification/MachineSystems/AllotmentCordChoice20261213/README.md#after-the-last-cord-is-spent)

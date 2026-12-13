@@ -35,6 +35,8 @@ namespace CavesOfOoo.Concerns
         public string Title;
         /// <summary>What the owner says when raising it.</summary>
         public string Pitch;
+        /// <summary>A local consequence to explain before the player commits to the work.</summary>
+        public string DecisionNote;
         /// <summary>What the owner says on hearing it is done; also the journal accomplishment.</summary>
         public string Thanks;
         /// <summary>Predicates that must all pass before the owner raises it.</summary>

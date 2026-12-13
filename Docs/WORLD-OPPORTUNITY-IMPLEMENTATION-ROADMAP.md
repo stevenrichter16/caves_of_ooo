@@ -1,3 +1,5 @@
+**Show the local cost of completing a project for #33 and #39.** At Tine a fisher can sell the catch before restoring the weir or trade afterward at the ordinary price. The elder gives the terms before either repair approach. [Matched Tine sales](Verification/MachineSystems/TineWeirCatchChoice20261213/README.md)
+
 **Compare a physical pickup with a counter sale for #33 and #39.** A two-pound ore from the mine pump fits easily into the pack. Staging it at the verge would still require walking to the smith, so the marked spot now explains which materials warrant a pickup. [Cinderhold playtest](Verification/MachineSystems/WorkshopOrePickup20261213/README.md)
 
 **For #8 and #39, let the player see what a material choice closed.** After spending both cords on the cast net, the hoist still shows its repair and the missing cord. The other well still takes clay. [Matched inspection and payment](Verification/MachineSystems/AllotmentCordChoice20261213/README.md#after-the-last-cord-is-spent)
