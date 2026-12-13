@@ -288,16 +288,38 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(crate.HasPart<PublicCargoStoragePart>());
         }
 
+        [Test]
+        public void PublicSpareTimberKeepsItsRecipesAndOtherOrdinaryItemParts()
+        {
+            using var scope = new HaulingContentScope();
+            scope.Seed(64);
+            var blueprint = scope.Factory.Blueprints["SalvagedTimber"];
+            blueprint.Parts["StorageLabel"] = new Dictionary<string, string>();
+            blueprint.Parts["Commerce"]["Value"] = "4";
+            var manager = OverworldZoneManager.CreateDetached(scope.Factory, 64, true);
+            var site = manager.GetZone(Id);
+            var crate = site.GetReadOnlyEntities().Single(owner => owner.HasPart<PublicCargoStoragePart>());
+            var timber = crate.GetPart<ContainerPart>().Contents.Single();
+            Assert.AreEqual(2, timber.GetPart<StackerPart>().StackCount);
+            Assert.True(timber.HasPart<StorageLabelPart>());
+            Assert.That(timber.GetPart<PreparationRecipePart>().RecipeIds, Does.Contain("make_wooden_hoe"));
+            Assert.AreEqual(4, timber.GetPart<CommercePart>().Value);
+        }
+
         [TestCase("wet")]
         [TestCase("occupied")]
         [TestCase("missing-stock")]
         [TestCase("quest-stock")]
+        [TestCase("vessel-stock")]
+        [TestCase("short-stack")]
         public void LateObstructionOrMissingTimberKeepsTheOriginalEmptyFurnishing(string fault)
         {
             using var scope = new HaulingContentScope();
             scope.Seed(64);
             if (fault == "missing-stock") scope.Factory.Blueprints.Remove("SalvagedTimber");
             if (fault == "quest-stock") scope.Factory.Blueprints["SalvagedTimber"].Tags["QuestItem"] = "";
+            if (fault == "vessel-stock") scope.Factory.Blueprints["SalvagedTimber"].Parts["Container"] = new Dictionary<string, string>();
+            if (fault == "short-stack") scope.Factory.Blueprints["SalvagedTimber"].Parts["Stacker"]["MaxStack"] = "1";
             var m = new CargoProbeManager(scope.Factory, fault);
             var z = m.GetZone(Id);
             var crate = z.GetCell(20, 19).Objects.Single(e => e.BlueprintName == "Crate");

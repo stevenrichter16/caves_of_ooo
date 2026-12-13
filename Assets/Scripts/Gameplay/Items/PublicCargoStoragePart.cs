@@ -207,6 +207,16 @@ namespace CavesOfOoo.Core
             && !item.HasTag("Currency") && !item.HasPart<ContainerPart>() && !item.HasPart<RentalPart>() && !item.HasPart<SpatialFootprintPart>()
             && !item.HasPart<InstallationMarkerPart>() && !LocalPorterReservationPart.Blocks(item) && WeightOfStack(item) >= 0;
 
+        internal static bool AcceptsStartingTimber(Entity item, int boards)
+        {
+            if (!PreparationActions.Fresh(item, Timber) || !LooseGoods(item) || item.HasPart<BrainPart>()
+                || item.GetPart<PhysicsPart>() is not { Takeable: true, Solid: false }
+                || item.GetPart<StackerPart>() is not { StackCount: 1 } stack
+                || boards <= 0 || boards > stack.MaxStack || item.Parts.Any(part => part?.ParentEntity != item)) return false;
+            int weight = WeightOfStack(item);
+            return weight > 0 && (long)weight * boards <= CargoLimit;
+        }
+
         private static int WeightOfStack(Entity item)
         {
             int units = item?.GetPart<StackerPart>()?.StackCount ?? 1;

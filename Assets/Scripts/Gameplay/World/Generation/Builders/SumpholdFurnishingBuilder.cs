@@ -141,13 +141,14 @@ namespace CavesOfOoo.Core
             string tileState = zone.TileState.ToSaveString();
             var reservations = new HashSet<(int,int)>(zone.GenReservedCells);
             var timber = sourceFactory.CreateEntity("SalvagedTimber");
-            if (!ValidTimber(timber) || !Current(zone, sourceFactory, completed) || !unchanged() || !graph()
+            const int boards = 2;
+            if (!PublicCargoStoragePart.AcceptsStartingTimber(timber, boards) || !Current(zone, sourceFactory, completed) || !unchanged() || !graph()
                 || !owners.SequenceEqual(zone.GetReadOnlyEntities()) || tileState != zone.TileState.ToSaveString()
                 || !reservations.SetEquals(zone.GenReservedCells) || HasLocalID(owners, timber.ID)
                 || !CargoLane(zone, crate, westCargo)) return;
 
             var container = crate.GetPart<ContainerPart>();
-            timber.GetPart<StackerPart>().StackCount = 2;
+            timber.GetPart<StackerPart>().StackCount = boards;
             if (!container.AddItem(timber)) return;
             crate.AddPart(new HandlingPart { Weight = CargoShellWeight, Carryable = false, Throwable = false, BulkClass = "Massive" });
             crate.AddPart(new ContainerLoadPart());
@@ -201,15 +202,6 @@ namespace CavesOfOoo.Core
                 || e.GetPart<InventoryPart>() is InventoryPart pack
                     && (pack.Objects.Any(item => item?.ID == id) || pack.EquippedItems.Values.Any(item => item?.ID == id)));
 
-        static bool ValidTimber(Entity timber)
-            => timber?.BlueprintName == "SalvagedTimber" && !string.IsNullOrEmpty(timber.ID) && timber.SpatialZone == null
-                && timber.Tags.Count == 1 && timber.HasTag("Item")
-                && timber.GetPart<StackerPart>() is { StackCount: 1, MaxStack: 20 }
-                && timber.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 1, InInventory: null, Equipped: null }
-                && timber.GetPart<CommercePart>()?.Value == 3 && timber.GetPart<PreparationRecipePart>()?.RecipeIds == "shape_haft"
-                && timber.Parts.Count == 6 && timber.Parts.All(p => p?.ParentEntity == timber
-                    && (p is RenderPart || p is PhysicsPart || p is StackerPart || p is CommercePart
-                        || p is ExaminablePart || p is PreparationRecipePart));
         static bool Adjacent(bool[,] reach,int x,int y) =>
             (x>0&&reach[x-1,y])||(x+1<Zone.Width&&reach[x+1,y])||(y>0&&reach[x,y-1])||(y+1<Zone.Height&&reach[x,y+1]);
         static bool Fits(Zone z,SumpholdCompositionPlan p,int x,int y,bool interior)
