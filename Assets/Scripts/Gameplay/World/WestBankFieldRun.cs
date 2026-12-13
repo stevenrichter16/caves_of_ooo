@@ -3,7 +3,7 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>The allotment escort uses two neighboring lanes at the east edge.</summary>
+    /// <summary>Both crossing arrangements use the same field edge and town landing for the carrier and her load.</summary>
     internal static class WestBankFieldRun
     {
         internal const int CarrierRow = 21;
@@ -23,18 +23,32 @@ namespace CavesOfOoo.Core
                 return false;
 
             var order = WestBankProduceOrderPart.AtCounter(destination);
+            return MoveCarrier(order, traveler, source, destination, turns, ahead: false);
+        }
+
+        internal static bool TryGoAhead(WestBankProduceOrderPart order, Entity seller, Zone source, Zone destination)
+        {
+            if (source?.ZoneID != RepairCultivationSite.ZoneID || destination?.ZoneID != MorrowfastSceneRuntime.ZoneID
+                || order != WestBankProduceOrderPart.AtCounter(destination)) return false;
+            return MoveCarrier(order, seller, source, destination, TurnManager.Active, ahead: true);
+        }
+
+        private static bool MoveCarrier(WestBankProduceOrderPart order, Entity traveler, Zone source, Zone destination,
+            TurnManager turns, bool ahead)
+        {
             var worker = order?.FieldCourier;
-            if (worker == null || !turns.IsRegistered(worker) || worker.GetPart<BrainPart>() is not { } brain) return false;
+            if (worker == null || turns == null || !turns.IsRegistered(worker) || worker.GetPart<BrainPart>() is not { } brain) return false;
             var at = source.GetCell(Zone.Width - 1, CarrierRow);
             var landing = destination.GetCell(0, CarrierRow);
             var cargo = order.PendingCrop;
             string attempt = order.CourierAttempt;
 
             bool StillAgreed() => order.PendingCrop == cargo && order.CourierAttempt == attempt
-                && traveler.SpatialZone == destination && destination.GetEntityPosition(traveler) == (0, TravelerRow)
+                && (ahead ? traveler.SpatialZone == source
+                    : traveler.SpatialZone == destination && destination.GetEntityPosition(traveler) == (0, TravelerRow))
                 && source.GetEntityCell(worker) == at && worker.GetPart<BrainPart>() == brain && brain.CurrentZone == source
-                && turns.CurrentActor == traveler && turns.IsRegistered(worker)
-                && order.CanCrossWithCargo(worker, traveler, source, destination)
+                && turns.CurrentActor == (ahead ? worker : traveler) && turns.IsRegistered(worker) && turns.IsRegistered(traveler)
+                && order.CanCrossWithCargo(worker, traveler, source, destination, ahead)
                 && LocalPorterPart.ClearStep(worker, source, at);
             bool ClearLanding() => !landing.HasObjectWithTag("ExcludeZoneArrival")
                 && LocalPorterPart.ClearStep(worker, destination, landing)
@@ -46,7 +60,7 @@ namespace CavesOfOoo.Core
             if (!ClearLanding())
             {
                 order.ReportCrossing(false);
-                MessageLog.Add("Nell couldn’t cross. She has your hearthbulb on the other side.");
+                if (!ahead) MessageLog.Add("Nell couldn’t cross. She has your hearthbulb on the other side.");
                 return false;
             }
 
@@ -70,9 +84,10 @@ namespace CavesOfOoo.Core
             if (!source.TryTransferEntityTo(worker, destination, landing.X, landing.Y)) return false;
             brain.CurrentZone = destination;
             order.ReportCrossing(true);
-            MessageLog.Add("Nell crosses beside you with your hearthbulb.");
+            if (!ahead || CellStatusReadout.IsDisclosedCell(source, at))
+                MessageLog.Add(ahead ? "Nell crosses into Morrowfast with your hearthbulb." : "Nell crosses beside you with your hearthbulb.");
             Diag.Record("freight", "WestBankFieldCargoCrossed", worker, cargo,
-                new { from = source.ZoneID, to = destination.ZoneID, x = landing.X, y = landing.Y });
+                new { from = source.ZoneID, to = destination.ZoneID, x = landing.X, y = landing.Y, ahead });
             return true;
         }
     }

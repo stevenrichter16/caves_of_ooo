@@ -381,7 +381,15 @@ namespace CavesOfOoo.Core
                         turnEvent.SetParameter("Zone", (object)actorZone);
                     actor.FireEventAndRelease(turnEvent);
 
-                    EndTurn(actor, actorZone);
+                    // An NPC can cross a real zone boundary on its own turn. Finish that
+                    // action where it landed, then let zone activation schedule its next turn.
+                    var afterAction = actor.SpatialZone;
+                    bool leftActiveZone = afterAction != null && afterAction != actorZone
+                        && WorldLocationContext.For(actorZone) is { } world && world.ActiveZone == actorZone
+                        && WorldLocationContext.For(afterAction) == world;
+                    EndTurn(actor, leftActiveZone ? afterAction : actorZone);
+                    if (leftActiveZone && actor.SpatialZone == afterAction
+                        && WorldLocationContext.For(afterAction)?.ActiveZone != afterAction) RemoveEntity(actor);
                 }
             }
         }

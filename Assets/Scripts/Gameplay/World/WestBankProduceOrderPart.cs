@@ -16,6 +16,7 @@ namespace CavesOfOoo.Core
         private const string SellAction = "WestBankSellHearthbulb";
         private const string SendPrefix = "WestBankProduceSend:";
         private const string ReclaimPrefix = "WestBankProduceReclaim:";
+        private const string CrossingPrefix = "WestBankCrossing:";
         private const string Crop = "Hearthbulb";
         private const string Cooked = "RoastedHearthbulb";
         private const int Price = 8;
@@ -33,9 +34,11 @@ namespace CavesOfOoo.Core
         public Entity PendingCrop;
         public Entity PendingSeller;
         public string CourierAttempt;
+        public string IndependentCrossingAttempt;
         public string Note;
 
         private Entity ReservedCarrier => PendingCarrier ?? Courier;
+        private bool GoesAhead => !string.IsNullOrEmpty(CourierAttempt) && IndependentCrossingAttempt == CourierAttempt;
         internal bool HasWorkFor(Entity courier) => (PendingCrop != null && ReservedCarrier == courier) || KitchenRunner == courier;
 
         public ReaderScope Scope => ReaderScope.Both;
@@ -183,7 +186,7 @@ namespace CavesOfOoo.Core
 
         internal static bool IsCourierCommand(string command) => command != null
             && (command.StartsWith(SendPrefix, StringComparison.Ordinal) || command.StartsWith(ReclaimPrefix, StringComparison.Ordinal)
-                || IsKitchenCommand(command));
+                || command.StartsWith(CrossingPrefix, StringComparison.Ordinal) || IsKitchenCommand(command));
 
         internal bool HandleCourierEvent(Entity courier, GameEvent e)
         {
@@ -200,6 +203,11 @@ namespace CavesOfOoo.Core
                     if (ReservedCarrier == courier && PendingSeller == seller && FitsOne(seller))
                         actions?.AddActionWithHint("WestBankReclaimHearthbulb", "take back your hearthbulb",
                             ReclaimKey(seller), Note ?? (BookedWalk == null ? null : $"Following {BookedWalk.Route.Name}."), 'v', 45, time: ActionTime.OneAction);
+                    if (CanGiveCrossingInstructions(seller, courier, zone))
+                        actions?.AddActionWithHint("WestBankCrossingInstructions",
+                            GoesAhead ? "ask Nell to wait for me at the crossing" : "tell Nell to go ahead to Morrowfast",
+                            CrossingKey(), GoesAhead ? "Nell will meet you at the east edge of the field."
+                                : "Nell can cross the east edge on her own. Follow when you’re ready.", 'j', 44, time: ActionTime.OneAction);
                     return true;
                 }
                 if (ReceivedCrop != null)
@@ -218,7 +226,7 @@ namespace CavesOfOoo.Core
                 else
                 {
                     string leg = IsField(zone)
-                        ? $"{route.Count} steps to the east edge. Once Nell is ready, cross one square south of her."
+                        ? $"{route.Count} steps to the east edge. Cross beside Nell there, or tell her to go ahead after booking."
                         : $"{route.Count} steps to the counter.";
                     string routeLabel = IsField(zone) ? label + " — standard route" : label;
                     actions?.AddActionWithHint("WestBankSendHearthbulb", routeLabel, SendKey(seller, courier, crop),
@@ -242,6 +250,7 @@ namespace CavesOfOoo.Core
             if (!IsCourierCommand(command) || e.GetParameter<InventoryTransaction>("InventoryTransaction") is not { } tx) return true;
             e.Handled = IsKitchenCommand(command) ? BookKitchen(seller, courier, zone, command, tx)
                 : command.StartsWith(SendPrefix, StringComparison.Ordinal) ? Send(seller, courier, zone, command, tx)
+                : command.StartsWith(CrossingPrefix, StringComparison.Ordinal) ? ChangeCrossingInstructions(seller, courier, zone, command, tx)
                 : Reclaim(seller, courier, zone, command, tx);
             return !e.Handled;
         }
@@ -326,6 +335,31 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        private bool CanGiveCrossingInstructions(Entity seller, Entity courier, Zone zone) => IsField(zone)
+            && courier == FieldCourier && courier == ReservedCarrier && seller == PendingSeller && HasReservedCrop()
+            && !string.IsNullOrEmpty(CourierAttempt) && AtCourier(seller, courier, zone);
+
+        private string CrossingKey() => $"{CrossingPrefix}{CourierAttempt}:{PendingCrop.ID}:{(GoesAhead ? "escort" : "ahead")}";
+
+        private bool ChangeCrossingInstructions(Entity seller, Entity courier, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (!CanGiveCrossingInstructions(seller, courier, zone) || command != CrossingKey()
+                || !tx.TryClaim(ParentEntity, seller, command) || !tx.TryClaim(courier, seller, command)) return false;
+            var attempt = CourierAttempt;
+            var previous = IndependentCrossingAttempt;
+            var previousNote = Note;
+            var cargo = PendingCrop;
+            bool ahead = !GoesAhead;
+            string instructions = ahead ? "Nell will cross ahead with your hearthbulb. Meet her in Morrowfast."
+                : "Nell will wait at the east edge. Cross one square south of her.";
+            tx.Do(() => { IndependentCrossingAttempt = ahead ? attempt : null; Note = instructions; },
+                () => { IndependentCrossingAttempt = previous; Note = previousNote; });
+            tx.BeforeCommit(() => CanGiveCrossingInstructions(seller, courier, zone) && CourierAttempt == attempt
+                && PendingCrop == cargo && GoesAhead == ahead);
+            tx.AfterCommit(() => MessageLog.Add(instructions));
+            return true;
+        }
+
         internal bool TryAdvanceCourier(Entity courier, Zone zone)
         {
             if (!CourierPresent(courier, zone) || !ActiveZone(zone)) return false;
@@ -354,9 +388,14 @@ namespace CavesOfOoo.Core
             {
                 if (!fieldLeg)
                     return Deliver(courier, seller, crop, zone) || Pause($"{name} is holding your hearthbulb. You can take it back.");
-                if (role.ReadyToCross) return true;
+                if (role.ReadyToCross)
+                {
+                    if (GoesAhead) WestBankFieldRun.TryGoAhead(this, seller, zone, CounterZone(zone));
+                    return true;
+                }
                 role.ReadyToCross = true;
-                return Pause("Nell is ready. Cross east into Morrowfast one square south of her.");
+                return Pause(GoesAhead ? "Nell is ready to cross into Morrowfast."
+                    : "Nell is ready. Cross east into Morrowfast one square south of her.");
             }
 
             if (BookedWalk is { } walk)
@@ -386,13 +425,13 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        internal bool CanCrossWithCargo(Entity courier, Entity seller, Zone source, Zone destination)
+        internal bool CanCrossWithCargo(Entity courier, Entity seller, Zone source, Zone destination, bool ahead)
             => courier == FieldCourier && seller != null && seller == PendingSeller && ReservedCarrier == courier
                 && courier.GetPart<WestBankProduceCourierPart>()?.ReadyToCross == true
                 && (BookedWalk == null || BookedWalk.WaitingForCrossing)
                 && CourierPresent(courier, source) && ActiveZone(source) && HasReservedCrop()
                 && CounterZone(source) == destination && Funded(source)
-                && Payable(seller, destination) && CourierCanCarry(courier, PendingCrop, source);
+                && (!ahead || GoesAhead) && Payable(seller, ahead ? source : destination) && CourierCanCarry(courier, PendingCrop, source);
 
         internal void ReportCrossing(bool crossed)
         {

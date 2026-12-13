@@ -15,7 +15,7 @@ namespace CavesOfOoo.Tests
         private const BindingFlags StaticMethods = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private EntityFactory factory;
         private OverworldZoneManager manager;
-        private TurnManager turns;
+        private TurnManager turns, previousTurns;
         private Zone field, town, previousZone;
         private Entity player, runner, bulb;
         private WestBankProduceOrderPart order;
@@ -24,6 +24,7 @@ namespace CavesOfOoo.Tests
         public void GenerateWorld()
         {
             previousZone = SettlementRuntime.ActiveZone;
+            previousTurns = TurnManager.Active;
             factory = MorrowfastTestWorld.Factory();
             manager = OverworldZoneManager.CreateDetached(factory, 65, true);
             town = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
@@ -39,7 +40,11 @@ namespace CavesOfOoo.Tests
         }
 
         [TearDown]
-        public void RestoreActiveZone() => SettlementRuntime.ActiveZone = previousZone;
+        public void RestoreActiveZone()
+        {
+            SettlementRuntime.ActiveZone = previousZone;
+            typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, previousTurns);
+        }
 
         private static Entity ReferenceField(Part part, string name)
         {
@@ -123,6 +128,76 @@ namespace CavesOfOoo.Tests
             Assert.That(ReferenceField(order, "PendingCarrier"), Is.SameAs(runner));
             Assert.That(bulb.GetPart<PhysicsPart>().InInventory, Is.SameAs(runner));
             Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(50));
+        }
+
+        private string ChangeCrossingInstructions(string expected)
+        {
+            var cell = field.GetEntityCell(runner);
+            cell.IsVisible = cell.Explored = true;
+            var row = WorldInteractionSystem.GatherCellActions(runner, cell, player)
+                .SingleOrDefault(action => action.Name == "WestBankCrossingInstructions" && !action.IsDisabled);
+            Assert.That(row, Is.Not.Null, "The seller can give their booked field porter crossing instructions.");
+            Assert.That(row.Display, Does.Contain(expected));
+            var result = InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(row.Via ?? runner, row.Command), player, field);
+            Assert.That(result.Success, Is.True, result.ErrorMessage);
+            return row.Command;
+        }
+
+        private void WaitInField()
+        {
+            turns.EndTurn(player, field);
+            Assert.That(turns.ProcessUntilPlayerTurn(), Is.SameAs(player));
+        }
+
+        [Test]
+        public void NellCanTakeTheBulbAheadAndContinueKeepsTheTwoActorsInDifferentZones()
+        {
+            BookAndReadyAtTheEdge();
+            string previous = ChangeCrossingInstructions("go ahead");
+            Assert.False(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(runner, previous), player, field).Success);
+            Assert.That(field.MoveEntity(player, 77, 22), Is.True);
+            WaitInField();
+            Assert.That(field.GetEntityCell(runner), Is.Null);
+            Assert.That(town.GetEntityPosition(runner), Is.EqualTo((0, 21)));
+            Assert.That(runner.GetPart<BrainPart>().CurrentZone, Is.SameAs(town));
+            Assert.False(turns.IsRegistered(runner));
+            AssertStillUnpaid();
+            WaitInField();
+            Assert.That(town.GetEntityPosition(runner), Is.EqualTo((0, 21)));
+
+            using var stream = new MemoryStream();
+            GameSessionState.Capture("ahead", "ahead", manager, turns, player).Save(new SaveWriter(stream));
+            stream.Position = 0;
+            var loaded = GameSessionState.Load(new SaveReader(stream, factory));
+            var restoredTown = loaded.ZoneManager.CachedZones[town.ZoneID];
+            var restored = restoredTown.GetReadOnlyEntities().Single(e => e.ID == FieldCourierId);
+            Assert.That(loaded.ZoneManager.ActiveZone.ZoneID, Is.EqualTo(field.ZoneID));
+            Assert.False(loaded.TurnManager.IsRegistered(restored));
+            var receipt = restoredTown.GetReadOnlyEntities().Single(e => e.ID == WestBankProduceOrderPart.PostID)
+                .GetPart<WestBankProduceOrderPart>();
+            Assert.That(receipt.PendingCarrier, Is.SameAs(restored));
+            Assert.That(receipt.PendingCrop, Is.SameAs(restored.GetPart<InventoryPart>().Objects.Single(item => item.ID == bulb.ID)));
+            Assert.That(receipt.Budget, Is.EqualTo(8));
+            Assert.That(TradeSystem.GetDrams(loaded.Player), Is.EqualTo(50));
+        }
+
+        [Test]
+        public void ABlockedIndependentLandingKeepsNellAndHerGoodsInTheFieldAndTheSellerCanChangeTheirMind()
+        {
+            BookAndReadyAtTheEdge();
+            ChangeCrossingInstructions("go ahead");
+            var obstacle = factory.CreateEntity("Wall");
+            Assert.True(town.AddEntity(obstacle, 0, 21));
+            WaitInField();
+            Assert.That(field.GetEntityPosition(runner), Is.EqualTo((79, 21)));
+            Assert.True(turns.IsRegistered(runner));
+            Assert.That(order.Note, Does.Contain("blocked"));
+            AssertStillUnpaid();
+            ChangeCrossingInstructions("wait for me");
+            Assert.True(town.RemoveEntity(obstacle));
+            WaitInField();
+            Assert.That(field.GetEntityPosition(runner), Is.EqualTo((79, 21)));
+            AssertStillUnpaid();
         }
 
         [Test]

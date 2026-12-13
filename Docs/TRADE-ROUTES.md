@@ -600,6 +600,8 @@ crosses east beside her. The player takes (79,22) to (0,22) and Nell
 takes (79,21) to (0,21). She then walks to Pell’s counter. Mira, Nell
 and direct hand delivery share the same bulb order and eight drams.
 
+After booking, speak to Nell again to tell her to go ahead. She crosses on her own turn with the bulb. You can change your mind while she is still in the field. If you follow later, she resumes walking to Pell as soon as town is active. The counter holds its eight drams until delivery. [Nell leaves ahead of the traveler](Verification/WorkshopShift-2026-12-13/19-nell-leaves-the-field.png)
+
 The exact landing must be open for Nell’s load. The player can still
 enter town if Nell’s square is unsafe. She waits back in the field
 with the same bulb and the offer remains reserved. The seller can
@@ -668,8 +670,8 @@ bog mire also matches the existing still’s clay input.
    blocked, even when the player enters town. On a clear lane the
    counter takes the bulb and pays once. Both branches survive the
    transition autosave. A compatible selected journal walk follows its
-   recorded stops and can take a bounded local detour. Autonomous
-   crossing remains a later service.
+   recorded stops and can take a bounded local detour. The seller can
+   also tell Nell to cross ahead and meet her in town.
    [Western approach survey](Verification/MachineSystems/RouteCrossingSurvey20261129/README.md) · [Escorted delivery](Verification/MachineSystems/WestBankFieldRun20261129/README.md)
 
 3. **A field-to-town lot.** At one fishing or processing site, connect an
