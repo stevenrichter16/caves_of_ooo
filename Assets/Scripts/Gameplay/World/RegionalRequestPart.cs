@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Storylets;
 
@@ -91,7 +92,15 @@ namespace CavesOfOoo.Core
             {
                 var actions=e.GetParameter<InventoryActionList>("Actions");
                 if(CanAct(actor,zone,"read"))actions?.AddAction("RegionalRequestRead","read the regional request","RegionalRequest:read",'q',9);
-                if(CanAct(actor,zone,"accept"))actions?.AddAction("RegionalRequestAccept","accept this request","RegionalRequest:accept",'a',9);
+                if(actions!=null && CanAct(actor,zone,"accept"))
+                {
+                    var offer = actions.AddAction("RegionalRequestAccept","accept this request","RegionalRequest:accept",'a',9);
+                    if (definition.Kind == RegionalSituationKind.Supply)
+                    {
+                        var factory = WorldLocationContext.For(zone).Factory;
+                        offer.Hint = SupplyInPack(actor, factory) + " " + RewardText(factory);
+                    }
+                }
                 if(actions!=null&&CanAct(actor,zone,"deliver"))AddDeliveryAction(actor,zone,actions);
                 if(CanAct(actor,zone,"release"))actions?.AddAction("RegionalRequestRelease","release this request","RegionalRequest:release",'u',8);
                 return true;
@@ -119,6 +128,8 @@ namespace CavesOfOoo.Core
                 // an accepted/released receipt just to explain the terms.
                 string preview=RegionalSituationNotes.Preview(definition,ParentEntity,manager.Factory,
                     ObservedAvailability(actor,manager),Accepted);
+                if (definition.Kind == RegionalSituationKind.Supply && !Accepted)
+                    preview = SupplyInPack(actor, manager.Factory) + " The marked source is optional. " + preview;
                 transaction.AfterCommit(()=>MessageLog.Add(preview));
             }
             else if(action=="accept")
@@ -157,6 +168,18 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        private string SupplyInPack(Entity actor, EntityFactory factory)
+        {
+            int carried = CountSupply(actor, actor.GetPart<InventoryPart>());
+            string item = RegionalSituationNotes.ItemName(factory, definition.ItemBlueprint);
+            return carried >= definition.ItemCount
+                ? $"You have the full order in your pack ({definition.ItemCount} × {item})."
+                : $"You have {carried} of {definition.ItemCount} needed ({item}).";
+        }
+
+        private string RewardText(EntityFactory factory)
+            => $"Pays {definition.RewardDrams} drams and one {RegionalSituationNotes.ItemName(factory, definition.RewardBlueprint)} on delivery.";
+
         private void AddDeliveryAction(Entity actor, Zone zone, InventoryActionList actions)
         {
             var factory = WorldLocationContext.For(zone)?.Factory;
@@ -164,7 +187,7 @@ namespace CavesOfOoo.Core
             string goods = $"{definition.ItemCount} {item}";
             bool recovery = definition.Kind == RegionalSituationKind.Recovery;
             string label = "deliver " + (recovery ? definition.RecoveryCargoName : goods);
-            string reward = $"Pays {definition.RewardDrams} drams and one {RegionalSituationNotes.ItemName(factory, definition.RewardBlueprint)}.";
+            string reward = RewardText(factory);
             string bonus = definition.Id == "sumphold-oil" ? " 3 extra drams if the marked bank stays intact." : "";
             int carried = recovery ? 0 : CountSupply(actor, actor.GetPart<InventoryPart>());
             bool ready = recovery ? RegionalSituations.CarriedCargo(actor, definition, expectedInstance) != null

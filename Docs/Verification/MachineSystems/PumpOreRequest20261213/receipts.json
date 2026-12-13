@@ -1,0 +1,178 @@
+{
+  "pump-baseline": {
+    "tick": 11500,
+    "zone": "Overworld.6.6.0",
+    "actor": 1,
+    "at": [
+      38,
+      9
+    ],
+    "orrit": 69386,
+    "orrit_at": null,
+    "wallet": 44,
+    "items": [
+      [
+        "108217",
+        "SilverSand",
+        1,
+        2
+      ],
+      [
+        "115779",
+        "FireClay",
+        1,
+        1
+      ],
+      [
+        "115785",
+        "ChoirIron",
+        1,
+        1
+      ],
+      [
+        "71534",
+        "FireClay",
+        69386,
+        4
+      ]
+    ]
+  },
+  "orrit-arrival": {
+    "tick": 11990,
+    "zone": "Overworld.3.6.0",
+    "actor": 1,
+    "at": [
+      31,
+      21
+    ],
+    "orrit": 69387,
+    "orrit_at": [
+      32,
+      21
+    ],
+    "wallet": 44,
+    "items": [
+      [
+        "108217",
+        "SilverSand",
+        1,
+        2
+      ],
+      [
+        "115779",
+        "FireClay",
+        1,
+        1
+      ],
+      [
+        "115785",
+        "ChoirIron",
+        1,
+        1
+      ],
+      [
+        "71534",
+        "FireClay",
+        69387,
+        4
+      ]
+    ]
+  },
+  "orrit-request-continued": {
+    "tick": 11990,
+    "zone": "Overworld.3.6.0",
+    "actor": 1,
+    "at": [
+      31,
+      21
+    ],
+    "orrit": 69387,
+    "orrit_at": [
+      32,
+      21
+    ],
+    "wallet": 68,
+    "items": [
+      [
+        "108217",
+        "SilverSand",
+        1,
+        2
+      ],
+      [
+        "115779",
+        "FireClay",
+        1,
+        2
+      ],
+      [
+        "71534",
+        "FireClay",
+        69387,
+        4
+      ],
+      [
+        "115785",
+        "ChoirIron",
+        69387,
+        1
+      ]
+    ]
+  },
+  "orrit-ordinary-sale": {
+    "tick": 11990,
+    "zone": "Overworld.3.6.0",
+    "actor": 1,
+    "at": [
+      31,
+      21
+    ],
+    "orrit": 69387,
+    "orrit_at": [
+      32,
+      21
+    ],
+    "wallet": 50,
+    "items": [
+      [
+        "108217",
+        "SilverSand",
+        1,
+        2
+      ],
+      [
+        "115779",
+        "FireClay",
+        1,
+        1
+      ],
+      [
+        "71534",
+        "FireClay",
+        69387,
+        4
+      ],
+      [
+        "115785",
+        "ChoirIron",
+        69387,
+        1
+      ]
+    ]
+  },
+  "native": {
+    "request-red": {
+      "total": "4",
+      "passed": "1",
+      "failed": "3",
+      "skipped": "0"
+    },
+    "request-final": {
+      "total": "143",
+      "passed": "143",
+      "failed": "0",
+      "skipped": "0"
+    }
+  },
+  "original_input_files_verified": 12
+}

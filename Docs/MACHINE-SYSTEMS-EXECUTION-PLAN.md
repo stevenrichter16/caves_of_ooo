@@ -1,3 +1,5 @@
+**December 13, 2026 — Take Cinderhold pump ore to a different town.** Orrit’s request and the other regional supply offers now compare the current pack with the required units and quote the payment before acceptance. The earned ore covered his order for 24 drams and one fire clay. A separate ordinary quote offered six. [Morrowfast supply order](Verification/MachineSystems/PumpOreRequest20261213/README.md)
+
 **December 13, 2026 — A fresh catch on Mira’s route.** Morrowfast play compared feeding a hurt porter, roasting the same earned fish, and selling it. The Share menu and camp-box meal offer now show the actual healing range. [Care, cargo and payment](Verification/MachineSystems/MiraCatchChoice20261213/README.md)
 
 **December 13, 2026 — Keep the vessel after helping a patient.**

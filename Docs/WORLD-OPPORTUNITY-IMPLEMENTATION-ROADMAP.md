@@ -1,3 +1,5 @@
+**Use a fitting’s output to fill a town request for #21–27 and #39.** An earned piece of choir-iron from Cinderhold’s mine pump reached Orrit in Morrowfast. The supply offer recognizes materials the traveler brought from elsewhere and previews the reward. Collection by a porter and workshop consumption of this ore are open. [Mine to rope shop](Verification/MachineSystems/PumpOreRequest20261213/README.md)
+
 **Spend a catch on the route or sell it for #21–27 and #39.** Mira accepted the Stump perch raw or roasted while carrying Sella’s independent freight. A camp box can reserve the same meal and show its healing range. [Matched Morrowfast play](Verification/MachineSystems/MiraCatchChoice20261213/README.md)
 
 **Recover the brewing vessel on a working delivery for #21–27 and #39.**

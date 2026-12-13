@@ -123,6 +123,55 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, Units(player, "Emberwheat"));
         }
 
+        [TestCase("morrowfast-iron")]
+        [TestCase("cinderhold-iron")]
+        [TestCase("gantry-grain")]
+        public void SupplyOfferReadsTheCurrentPackBeforeAcceptance(string id)
+        {
+            var d = RegionalSituations.Find(id);
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            bool knewSource = manager.CachedZones.ContainsKey(d.SourceZoneId);
+            Assert.False(knewSource, "Reading this offer must work before visiting its marked source.");
+            int drams = TradeSystem.GetDrams(player);
+            Carry("SilverSand", 1);
+            var offer = AcceptRow(b.recipient);
+            Assert.False(offer.IsDisabled);
+            Assert.That(offer.Hint, Does.Contain($"0 of {d.ItemCount}").And.Contain(Display(d.ItemBlueprint)));
+            if (d.ItemCount > 1)
+            {
+                Carry(d.ItemBlueprint, d.ItemCount - 1);
+                Assert.That(AcceptRow(b.recipient).Hint, Does.Contain($"1 of {d.ItemCount}"));
+            }
+            Carry(d.ItemBlueprint, 1);
+            string ready = $"You have the full order in your pack ({d.ItemCount} × {Display(d.ItemBlueprint)}).";
+            Assert.That(AcceptRow(b.recipient).Hint, Does.StartWith(ready)
+                .And.Contain($"{d.RewardDrams} drams").And.Contain(Display(d.RewardBlueprint)));
+            MessageLog.Clear();
+            Assert.True(b.request.TryAct(player, b.zone, "read"));
+            Assert.That(MessageLog.GetMessages().Last(), Does.StartWith(ready).And.Contain("The marked source is optional."));
+            var item = player.GetPart<InventoryPart>().Objects.First(o => o.BlueprintName == d.ItemBlueprint);
+            item.GetPart<PhysicsPart>().Equipped = player;
+            Assert.That(AcceptRow(b.recipient).Hint, Does.Contain("of " + d.ItemCount));
+            Assert.AreEqual(knewSource, manager.CachedZones.ContainsKey(d.SourceZoneId));
+            Assert.AreEqual(drams, TradeSystem.GetDrams(player));
+            Assert.IsEmpty(RegionalSituationNotes.Read(player));
+            Assert.False(b.request.Accepted);
+            Assert.True(b.request.TryAct(player, b.zone, "accept"));
+        }
+
+        [Test]
+        public void RecoveryAcceptDoesNotOfferToUseLooseGoodsFromThePack()
+        {
+            var b = Bind("wellmeet-filters");
+            StandBy(b.zone, b.recipient);
+            Carry("SilverSand", 2);
+            Assert.That(AcceptRow(b.recipient).Hint, Is.Null.Or.Empty);
+            MessageLog.Clear();
+            Assert.True(b.request.TryAct(player, b.zone, "read"));
+            Assert.That(MessageLog.GetMessages().Last(), Does.Contain("sealed consignment").And.Not.Contain("in your pack"));
+        }
+
         [Test]
         public void SumpholdDeliveryPreviewKeepsTheBankBonusConditional()
         {
@@ -203,6 +252,8 @@ namespace CavesOfOoo.Tests
         private string Display(string blueprint)=>factory.CreateEntity(blueprint).GetPart<RenderPart>().DisplayName.ToLowerInvariant();
         private InventoryAction DeliveryRow(Entity recipient) => WorldInteractionSystem.GatherActions(recipient, player)
             .Single(action => action.Name == "RegionalRequestDeliver");
+        private InventoryAction AcceptRow(Entity recipient) => WorldInteractionSystem.GatherActions(recipient, player)
+            .Single(action => action.Name == "RegionalRequestAccept");
         private (Zone zone, Entity recipient, RegionalRequestPart request) Bind(string id)
         {
             var d = RegionalSituations.Find(id); Assert.NotNull(d, id);

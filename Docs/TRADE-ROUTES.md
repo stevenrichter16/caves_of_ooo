@@ -4,6 +4,8 @@ November 29, 2026. Architecture proposal for physical trade between
 settlements and field fittings. The working foundations below describe
 the current game. Each later milestone states what remains proposed.
 
+A traveler can also carry a fitting’s output to a supply customer in person. At the counter, the request shows how much of the order is already in the pack and what the customer pays on delivery. A piece of ore screened from Cinderhold pump washings earned 24 drams and one fire clay at Orrit’s rope shop. Ordinary trade offered six drams. [The same ore at the same counter](Verification/MachineSystems/PumpOreRequest20261213/README.md)
+
 ## What the player would do
 
 Find a real customer, a valuable source or a useful place to leave supplies.
