@@ -364,7 +364,7 @@ namespace CavesOfOoo.Core
             }
             else if (!PlanStandard(source, zone, dailyReturn, out landing, out there, out back, out wait)) return null;
             int steps = there.Count + back.Count;
-            int fare = 1 + (steps + 7) / 8;
+            int fare = WalkingFare(steps);
             if (units <= 0 || units > Count(cargo)) units = Count(cargo);
             // This price reads a standing shortage like any other, but the courier pays
             // through its own deferred credit and never calls PlaceDemandPart.Credit -- it
@@ -736,6 +736,8 @@ namespace CavesOfOoo.Core
             && WorldResourceActions.Carried(Worker, Cargo, single: false);
         private bool Fits(Entity cargo, bool alreadyCarried = false) =>
             LocalPorterPart.FitsWeight(Worker, cargo, InventoryPart.GetItemWeight(cargo), alreadyCarried, out _);
+        internal static int WalkingFare(int steps) => 1 + (steps + 7) / 8;
+
         private static int Count(Entity item) => item?.GetPart<StackerPart>()?.StackCount ?? (item == null ? 0 : 1);
         /// <summary>Whether this order's intake takes that blueprint at all.</summary>
         internal bool Accepts(string blueprint)

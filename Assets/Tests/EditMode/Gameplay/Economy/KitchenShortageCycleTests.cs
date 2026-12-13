@@ -964,6 +964,37 @@ namespace CavesOfOoo.Tests
             Assert.Greater(part, counter, "the gap is the whole reason to say it");
         }
 
+        [Test]
+        public void AskAtTheKitchenBeforeSellingOrSendingYourFish()
+        {
+            var run = Arrive();
+            var fish = Catch(run, 2);
+            var at = run.Zone.GetEntityCell(run.Sella);
+            Assert.True(run.Zone.MoveEntity(run.Player, at.X + 1, at.Y - 1));
+            var dialogue = Resources.Load<TextAsset>("Content/Conversations/Morrowfast");
+            ConversationLoader.Reset();
+            ConversationLoader.LoadFromJson(dialogue.text, dialogue.name);
+            try
+            {
+                Assert.True(ConversationManager.StartConversation(run.Sella, run.Player));
+                int ask = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Target == "KitchenPrices");
+                Assert.GreaterOrEqual(ask, 0, "The ordinary greeting offers a price before opening trade.");
+                Assert.True(ConversationManager.SelectChoice(ask));
+                int price = TradeSystem.GetSellPrice(fish, TradeSystem.GetTradePerformance(run.Player), run.Sella, 2);
+                Assert.That(ConversationManager.CurrentText, Does.Contain("2 lake perch").And.Contain(price + " drams")
+                    .And.Contain("west bridge").IgnoreCase);
+                Assert.AreEqual(2, fish.GetPart<StackerPart>().StackCount);
+                TradeSystem.SetDrams(run.Sella, price);
+                Assert.That(ConversationManager.CurrentText, Does.Contain("cover a porter").And.Not.Contain("up to"));
+                TradeSystem.SetDrams(run.Sella, 0);
+                Assert.That(ConversationManager.CurrentText, Does.Contain("no drams").And.Not.Contain("up to"));
+                TradeSystem.SetDrams(run.Sella, 100);
+                Assert.True(run.Shelf.AddObject(factory.CreateEntity("RoastedLakePerch")));
+                Assert.That(ConversationManager.CurrentText, Does.Contain("2 lake perch").And.Not.Contain("up to"));
+            }
+            finally { ConversationManager.EndConversation(); ConversationLoader.Reset(); }
+        }
+
         /// <summary>A lot the courier can take whole keeps the short form, with proper grammar for one dram.</summary>
         [TestCase(1)] [TestCase(3)]
         public void ALotOneDeliveryTakesIsQuotedWhole(int size)

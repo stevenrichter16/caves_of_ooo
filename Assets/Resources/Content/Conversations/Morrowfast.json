@@ -552,6 +552,10 @@
               "Actions": []
             },
             {
+              "Text": "What are you paying for fish?",
+              "Target": "KitchenPrices"
+            },
+            {
               "Text": "Why leave an extra place?",
               "Target": "Bowl",
               "Predicates": [],
@@ -569,6 +573,14 @@
               "Predicates": [],
               "Actions": []
             }
+          ]
+        },
+        {
+          "ID": "KitchenPrices",
+          "Text": "Bring your catch to the counter and I'll look it over.",
+          "AllowEscape": true,
+          "Choices": [
+            { "Text": "Back.", "Target": "Start" }
           ]
         },
         {

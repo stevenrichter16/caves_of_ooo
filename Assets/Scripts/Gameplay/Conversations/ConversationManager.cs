@@ -17,8 +17,9 @@ namespace CavesOfOoo.Core
         public static bool IsActive => CurrentConversation != null;
 
         /// <summary>Per-speaker presentation; shared authored nodes remain immutable.</summary>
-        public static string CurrentText => QuartermasterRentalDialogue.PresentText(Speaker, Listener,
-            CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext);
+        public static string CurrentText => CurrentNode?.ID == "KitchenPrices"
+            && Speaker?.GetPart<MerchantKitchenPart>()?.CounterTerms(Listener) is string terms ? terms
+            : QuartermasterRentalDialogue.PresentText(Speaker, Listener, CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext);
 
         // A counter whose settlement is short of something says so when you talk to it.
         private static string CurrentTextWithContext => PlaceDemandPart.AppendText(ConcordCarriage.AppendText(ConcordAccount.AppendText(RegionalGuidance.AppendText(SpreadDiscoveryReports.AppendText(FirstHourGuidance.Describe(Speaker, Listener,

@@ -53,11 +53,7 @@ namespace CavesOfOoo.Core
         {
             var merchant = ParentEntity;
             var viewer = context.Viewer;
-            if (viewer == null || viewer == merchant || viewer.GetPart<InventoryPart>() is not { } pack
-                || TradeSystem.TraderUnableToTrade(merchant, out _)) return "";
-            var lot = pack.Objects.FirstOrDefault(item => UsableRecipe(item)
-                && WorldResourceActions.Carried(viewer, item, single: false)
-                && TradeSystem.CanBeTraded(item, viewer, merchant, "Sell"));
+            var lot = CarriedIngredient(viewer);
             if (lot == null) return "";
             int units = lot.GetPart<StackerPart>()?.StackCount ?? 1;
             int counter = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(viewer), merchant, units);
@@ -81,6 +77,48 @@ namespace CavesOfOoo.Core
         }
 
         private static string Drams(int amount) => amount == 1 ? "1 dram" : $"{amount} drams";
+
+        private Entity CarriedIngredient(Entity viewer)
+        {
+            if (viewer == null || viewer == ParentEntity || viewer.GetPart<InventoryPart>() is not { } pack
+                || TradeSystem.TraderUnableToTrade(ParentEntity, out _)) return null;
+            return pack.Objects.FirstOrDefault(item => UsableRecipe(item)
+                && WorldResourceActions.Carried(viewer, item, single: false)
+                && TradeSystem.CanBeTraded(item, viewer, ParentEntity, "Sell"));
+        }
+
+        internal string CounterTerms(Entity viewer)
+        {
+            var merchant = ParentEntity;
+            if (!WorldResourceActions.Nearby(viewer, merchant, merchant?.SpatialZone)) return null;
+            int purse = TradeSystem.GetDrams(merchant);
+            if (purse <= 0) return "I have no drams to spend right now. You can still look at the shelf.";
+
+            var lot = CarriedIngredient(viewer);
+            string terms = $"I buy {MenuIngredients ?? IngredientName} here at the counter.";
+            int units = 0;
+            if (lot != null)
+            {
+                units = lot.GetPart<StackerPart>()?.StackCount ?? 1;
+                int counter = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(viewer), merchant, units);
+                string amount = units == 1 ? "" : units + " ";
+                terms = $"I pay {Drams(counter)} at the counter for your {amount}{InventoryPart.GetUnitDisplayName(lot)}.";
+                if (counter > purse) terms += $" I only have {Drams(purse)} to spend.";
+            }
+            var pickup = merchant.GetPart<MerchantPickupPart>();
+            if (!IsOutOfStock() || pickup?.HandoffPlace is not { Length: > 0 } landing) return terms;
+            if (pickup.Phase == MerchantPickupPhase.Collecting || pickup.Phase == MerchantPickupPhase.Carrying)
+                return terms + " My porter is already on a run.";
+            if (pickup.Phase == MerchantPickupPhase.Delivered) return terms + " There's a delivery payment to collect here.";
+            if (lot == null) return terms + $" My stove needs supplies. I also pay for pickups from {landing}.";
+            int shipment = Math.Min(units, pickup.MaxUnits);
+            if (shipment < 1) return terms;
+            int ordinary = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(viewer), merchant, shipment);
+            int available = purse - MerchantPickupPart.WalkingFare(0);
+            if (available < ordinary) return terms + " I can't also cover a porter for that load.";
+            int ceiling = ShortageOffer(merchant, lot, ordinary, available, shipment);
+            return terms + $" My stove is short. A pickup of {shipment} from {landing} can pay up to {Drams(ceiling)}. Check the exact offer before booking.";
+        }
 
         /// <summary>What the deliveries have fed, when there is anything to report.</summary>
         private string Eaten() => Served <= 0 ? ""

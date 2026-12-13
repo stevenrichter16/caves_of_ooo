@@ -267,3 +267,9 @@ The native comparison initially failed on Tine's missing fishing rack. The final
 The full regression found eight portable items and storage fixtures that showed the fallback icon. The inventory now has dedicated pictures for the braced pump intake, camp guard frame, clay flask, tonic flask, writing ink vial, wooden hoe, God Recipe Book and well steward's sale box. A cast net has its own knotted mesh silhouette. The same net can be seen on the borrower's pack and trade rows in the Mac player.
 
 I compared the icon pixels by item name before and after generation. All 405 previously indexed entries other than the cast net kept their pictures and frame numbers. A second generator run reproduced the same atlas and index. Five of the eleven initial icon checks failed. All 39 cases in the final icon, tool and world-art selection passed.
+
+## Ask Sella before deciding where to sell
+
+I brought one lake perch from Tine to Sella at the Second Bowl. The previous delivery had run out while I was away. I saw Vennit take a roast from her counter. When I asked what she would pay, Sella quoted 2 drams for my perch at the counter and a maximum of 5 for a pickup from the west bridge. I took the immediate 2 drams. The pickup is an alternative for that same fish. Its booking screen calculates the walk and confirms the exact terms. [Sella's quote with the fish still in my pack](41-sella-counter-and-pickup.png)
+
+The reply reads the fish in the traveler's pack, the kitchen's actual needs, the buyer's purse and the porter's current run. A waiting payment is mentioned when applicable. The new native check first failed because the question was missing. The final 44 kitchen cases passed, with poor-purse and affordable-fare cases rechecked in the wider 143-case selection.
