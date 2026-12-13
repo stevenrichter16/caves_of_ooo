@@ -69,12 +69,13 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        bool WickAvailable(Entity actor, Zone zone)
+        internal bool WickAvailable(Entity actor, Zone zone)
         {
             var owner = ParentEntity;
             if (!WorldResourceActions.Nearby(actor, owner, zone) || !RouteWorkMenu.Visible(zone.GetEntityCell(owner))
                 || owner.GetPart<RenderPart>()?.Visible != true
                 || owner.GetPart<DestructiblePart>() is { Gone: true } or { HP: <= 0 }
+                || owner.HasEffect<FrozenEffect>() || owner.GetEffect<WetEffect>()?.Moisture > 0.35f
                 || !TryReadState(zone, out bool lit) || !lit) return false;
             // The exact installed object comes from the save. Read the added
             // capability from its current declaration so existing saves qualify.

@@ -9,7 +9,8 @@ namespace CavesOfOoo.Core
     public sealed class TorchLightPart : Part, IInventoryActionReceiptOwner
     {
         public override string Name => "TorchLight";
-        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<TorchLightPart>() == this && PortableKindling.OwnsReceipt(ParentEntity, command);
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<TorchLightPart>() == this
+            && (PortableKindling.OwnsReceipt(ParentEntity, command) || PublicLampWicks.Owns(command));
         public const string LightCommand = "LightTorch", ExtinguishCommand = "ExtinguishTorch";
         public float LightTemperature = 450f;
 
@@ -45,9 +46,10 @@ namespace CavesOfOoo.Core
             {
                 var actor = e.GetParameter<Entity>("Actor");
                 PortableKindling.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
-                if (CanReach(actor, actor?.SpatialZone))
+                PublicLampWicks.AddActions(actor, ParentEntity, e.GetParameter<InventoryActionList>("Actions"));
+                bool lit = ParentEntity.GetPart<LightSourcePart>()?.Enabled == true;
+                if (CanTend(actor, actor?.SpatialZone, extinguishing: lit))
                 {
-                    bool lit = ParentEntity.GetPart<LightSourcePart>()?.Enabled == true;
                     string name = InventoryPart.GetUnitDisplayName(ParentEntity);
                     var row = e.GetParameter<InventoryActionList>("Actions")?.AddAction(lit ? "Extinguish" : "Light",
                         lit ? "extinguish " + name : "light " + name + " at nearby fire", lit ? ExtinguishCommand : LightCommand, 'l', 15);
@@ -58,6 +60,13 @@ namespace CavesOfOoo.Core
             if (e.ID == "InventoryAction")
             {
                 string command = e.GetStringParameter("Command");
+                if (PublicLampWicks.Owns(command))
+                {
+                    if (PublicLampWicks.LightTorch(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),
+                        command, e.GetParameter<InventoryTransaction>("InventoryTransaction")))
+                    { e.Handled = true; return false; }
+                    return true;
+                }
                 if (command != null && command.StartsWith(FireStarting.TorchCellPrefix, StringComparison.Ordinal))
                 {
                     if (TryLightCell(e.GetParameter<Entity>("Actor"), e.GetParameter<Zone>("Zone"), command, e.GetParameter<InventoryTransaction>("InventoryTransaction")))
@@ -101,7 +110,10 @@ namespace CavesOfOoo.Core
             if (actor == null || CombatSystem.IsDeathHandled(actor)
                 || (actor.GetStat("Hitpoints") is Stat hp && hp.Value <= 0))
                 return Reject(actor, "actor_dead", "You cannot use a torch right now.");
-            if (!CanReach(actor, zone)) return Reject(actor, "not_accessible", "Hold one torch, or stand beside a loose torch, to use it.");
+            bool extinguishing = command == ExtinguishCommand;
+            if (!CanTend(actor, zone, extinguishing)) return Reject(actor, "not_accessible", extinguishing
+                ? "Choose one lit torch in your pack, in your hand, or on the ground beside you."
+                : "Hold one torch or stand beside it to light it.");
             var light = ParentEntity.GetPart<LightSourcePart>();
             var fuel = ParentEntity.GetPart<FuelPart>();
             var thermal = ParentEntity.GetPart<ThermalPart>();
@@ -146,6 +158,7 @@ namespace CavesOfOoo.Core
                 });
                 if (lighting) { light.Enabled = true; thermal.Temperature = LightTemperature; }
                 else Extinguish(actor);
+                if (extinguishing) transaction.BeforeCommit(() => CanTend(actor, zone, true));
                 transaction.AfterCommit(() => { EquipmentChangeBus.NotifyChanged(actor); InvalidateLooseCell(); });
                 transaction.AfterCommit(() => Diag.Record("event", lighting ? "TorchLit" : "TorchExtinguished", actor, ParentEntity,
                     new { fuel = fuel.FuelMass }));
@@ -245,6 +258,11 @@ namespace CavesOfOoo.Core
         }
 
         internal void NotifyKindling(Entity actor) { EquipmentChangeBus.NotifyChanged(actor); InvalidateLooseCell(); }
+
+        bool CanTend(Entity actor, Zone zone, bool extinguishing) => CanReach(actor, zone)
+            || extinguishing && (ParentEntity.GetPart<StackerPart>()?.StackCount ?? 1) == 1
+                && WorldResourceActions.ActorCurrent(actor, zone)
+                && WorldResourceActions.Carried(actor, ParentEntity) && !LocalPorterReservationPart.Blocks(ParentEntity);
 
         internal bool CanReach(Entity actor, Zone zone)
         {

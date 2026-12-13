@@ -110,7 +110,7 @@ namespace CavesOfOoo.Core
             if (lines.Count > 0)
                 result.Add(new AnnouncementSection("Flame and fuel", string.Join("\n", lines),
                     AnnouncementTone.Normal, lines[0] + (lines.Count > 1
-                        ? "\nHold it lit for light. A lit, dry torch can ignite objects from your hand or pack."
+                        ? "\nWhen lit and dry, ignites from your hand or pack."
                         : "")));
 
             var weapon = item.GetPart<MeleeWeaponPart>();

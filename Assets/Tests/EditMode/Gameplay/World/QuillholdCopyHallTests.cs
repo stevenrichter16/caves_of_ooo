@@ -29,6 +29,36 @@ namespace CavesOfOoo.Tests
             return lines;
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ATravelerCanBorrowAFlameOnlyFromTheSuppliedDeskTheyAreBeside(bool putOut)
+        {
+            var factory = QuillholdCompositionTests.Factory();
+            var world = new OverworldZoneManager(factory, CopyHallSeed);
+            world.SetActiveZone(Id);
+            var zone = world.ActiveZone;
+            var desk = DeskAt(zone, 13);
+            var player = factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(player, 13, 19));
+            var torch = factory.CreateEntity("Torch");
+            Assert.True(zone.AddEntity(torch, 14, 19));
+            foreach (var cell in new[] { zone.GetEntityCell(player), zone.GetEntityCell(desk), zone.GetEntityCell(torch) })
+                cell.IsVisible = cell.Explored = true;
+            Assert.True(InventorySystem.PerformAction(player, torch, "ExtinguishTorch", zone));
+            float initialFuel = torch.GetPart<FuelPart>().FuelMass;
+            InventoryAction FromDesk() => InventorySystem.GetActions(player, torch)
+                .SingleOrDefault(row => row.Display.Contains("desk lamp"));
+            Assert.IsNull(FromDesk(), "A dark lamp cannot provide flame.");
+            world.SettlementManager.SetCondition(Id, DesksLit, true);
+            var offer = FromDesk();
+            Assert.IsNotNull(offer, "A live lamp beside the traveler must offer its actual flame.");
+            if (putOut) world.SettlementManager.SetCondition(Id, DesksLit, false);
+            Assert.AreEqual(!putOut, InventorySystem.PerformAction(player, torch, offer.Command, zone));
+            Assert.AreEqual(!putOut, torch.GetPart<LightSourcePart>().Enabled);
+            Assert.AreEqual(initialFuel, torch.GetPart<FuelPart>().FuelMass);
+            Assert.IsNull(FromDesk());
+        }
+
         [Test]
         public void SupplyingDeskLampsChangesBothBaysOnTheSameLightMapWithoutMoving()
         {

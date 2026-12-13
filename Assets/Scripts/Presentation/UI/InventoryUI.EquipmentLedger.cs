@@ -224,12 +224,11 @@ namespace CavesOfOoo.Rendering
                 // qualifier and any sections that do not fit in this pane.
                 if (lines.Count > available)
                 {
-                    if (!onHit) continue;
-                    var attempts = section.OverviewText.Split('\n');
+                    var facts = section.OverviewText.Split('\n');
                     lines.Clear();
-                    foreach (string attempt in attempts)
+                    foreach (string fact in facts)
                     {
-                        var wrapped = SkillScreenText.Wrap(attempt, columns);
+                        var wrapped = SkillScreenText.Wrap(fact, columns);
                         if (wrapped.Count > available - lines.Count) break;
                         lines.AddRange(wrapped);
                     }

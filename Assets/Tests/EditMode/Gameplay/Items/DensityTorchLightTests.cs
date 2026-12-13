@@ -40,8 +40,27 @@ namespace CavesOfOoo.Tests
         {Hold();Assert.True(Act("ExtinguishTorch"));var fire=Fire(15);Assert.False(Act("LightTorch"));zone.MoveEntity(fire,11,10);fire.GetPart<ThermalPart>().Temperature=25;Assert.False(Act("LightTorch"));}
         [TestCase(false)][TestCase(true)] public void WetOrExhaustedTorch_RefusesRelight(bool wet)
         {Hold();Assert.True(Act("ExtinguishTorch"));Fire();if(wet)torch.ApplyEffect(new WetEffect(1));else torch.GetPart<FuelPart>().FuelMass=0;Assert.False(Act("LightTorch"));Assert.AreEqual(25,torch.GetPart<ThermalPart>().Temperature);}
-        [Test] public void StowedTorch_DoesNotLightTickOrOfferAction()
-        {var map=new LightMap();map.Compute(zone);Assert.AreEqual(0.1f,map.GetBrightness(10,10),0.0001f);float fuel=torch.GetPart<FuelPart>().FuelMass;End();Assert.AreEqual(fuel,torch.GetPart<FuelPart>().FuelMass);Assert.False(InventorySystem.GetActions(actor,torch).Any(a=>a.Command=="ExtinguishTorch"));Assert.False(Act("ExtinguishTorch"));}
+        [Test] public void AStowedTorchCanBeSnuffedWithoutLightingTheZoneOrBurningExtraFuel()
+        {
+            var map = new LightMap();
+            map.Compute(zone);
+            Assert.AreEqual(0.1f, map.GetBrightness(10, 10), 0.0001f);
+            float fuel = torch.GetPart<FuelPart>().FuelMass;
+            End();
+            Assert.AreEqual(fuel, torch.GetPart<FuelPart>().FuelMass);
+            Assert.True(InventorySystem.GetActions(actor, torch).Any(a => a.Command == "ExtinguishTorch"));
+            Assert.True(Act("ExtinguishTorch"));
+            Assert.False(torch.GetPart<LightSourcePart>().Enabled);
+            Assert.False(Act("ExtinguishTorch"));
+            Assert.AreEqual(fuel, torch.GetPart<FuelPart>().FuelMass);
+        }
+        [Test] public void SnuffingAPackedTorchCannotExtinguishAnEntireStack()
+        {
+            torch.GetPart<StackerPart>().StackCount = 2;
+            Assert.False(InventorySystem.GetActions(actor, torch).Any(a => a.Command == "ExtinguishTorch"));
+            Assert.False(Act("ExtinguishTorch"));
+            Assert.True(torch.GetPart<LightSourcePart>().Enabled);
+        }
         [Test] public void HeldTick_ConsumesExactlyOneBurnRateWithoutDamagingTheTool()
         {Hold();End();Assert.AreEqual(49.7f,torch.GetPart<FuelPart>().FuelMass,0.0001f);Assert.AreEqual(5,torch.GetStatValue("Hitpoints"));Assert.AreEqual(20,actor.GetStatValue("Hitpoints"));Assert.False(torch.HasEffect<BurningEffect>());}
         [Test] public void DuplicateEquipmentSlot_TicksOnePhysicalTorchOnlyOnce()

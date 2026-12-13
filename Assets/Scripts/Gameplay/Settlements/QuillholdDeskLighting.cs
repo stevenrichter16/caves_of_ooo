@@ -68,6 +68,14 @@ namespace CavesOfOoo.Core
             return (DeskAt(zone, left) != null ? left : null, DeskAt(zone, right) != null ? right : null);
         }
 
+        internal static bool HasLitWick(Entity owner, Zone zone, Cell cell)
+        {
+            if (owner?.BlueprintName != DeskBlueprint || zone?.ZoneID != QuillholdCompositionPlan.ZoneID
+                || cell == null || DeskAt(zone, cell) != owner) return false;
+            var (left, right) = Sources(zone);
+            return cell == left || cell == right;
+        }
+
         internal static string Describe(Entity owner, Zone zone)
         {
             if (owner?.BlueprintName != DeskBlueprint) return null;
