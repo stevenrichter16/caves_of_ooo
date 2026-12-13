@@ -142,14 +142,15 @@ namespace CavesOfOoo.Rendering
             _sourceContainer = sourceContainer;
             _openedStorage = storage;
             _openedStorageCell = storage != null ? CurrentZone?.GetEntityCell(sourceContainer) : null;
-            _depositing = false;
+            _depositing = storage != null && storage.Contents.Count == 0 && StorageAccessible();
             _cursorIndex = 0;
             _scrollOffset = 0;
             _pickedUpAny = false;
             ClosingActivationKey = KeyCode.None;
             _statusMessage = null;
             _storedSuccessfully = false;
-            RefreshRowsAfterTransfer();
+            if (_depositing) RefreshStorageItems();
+            else RefreshRowsAfterTransfer();
             if (UseLedgerView) _lastLedgerPointer = ReadLedgerPointer(out _);
             Render();
         }
@@ -668,6 +669,7 @@ namespace CavesOfOoo.Rendering
             string footer = _depositing
                 ? controller ? "[A] Store selected   [LT+RT] Info   [B] Close" : "[Enter] Store selected   [F1] Info   [Esc] Close"
                 : controller ? "[A] Take   [Y] Take all   [LT+RT] Info   [B] Close" : "[Enter] Take   [Tab] Take all   [F1] Info   [Esc/G] Close";
+            if (_openedStorage != null) footer = (_depositing ? "[←] Contents   " : "[→] Store   ") + footer;
             _ledgerView.Card(title, footer);
             if (_openedStorage != null)
             {

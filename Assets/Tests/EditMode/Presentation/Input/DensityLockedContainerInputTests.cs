@@ -10,6 +10,20 @@ namespace CavesOfOoo.Tests
     public sealed class DensityLockedContainerInputTests : ShortcutFixture
     {
         [Test]
+        public void OpeningAnEmptyChestSelectsTheFirstItemYouCanStore()
+        {
+            var chest = Item("Chest");
+            Assert.True(Zone.AddEntity(chest, 11, 10));
+            var timber = Give(Player, "SalvagedTimber");
+            var input = OpenChest(chest, ledger: true);
+            Assert.That(chest.GetPart<ContainerPart>().Contents, Is.Empty);
+            Assert.True(Inventory.Contains(timber));
+            Press(Key.Enter, input.PickupUI.HandleInput);
+            Assert.That(chest.GetPart<ContainerPart>().Contents, Does.Contain(timber));
+            Assert.True(input.PickupUI.IsOpen);
+        }
+
+        [Test]
         public void StorageGroupsBothSidesAndOnlyItemRowsCanTransfer()
         {
             var chest = Item("Chest");

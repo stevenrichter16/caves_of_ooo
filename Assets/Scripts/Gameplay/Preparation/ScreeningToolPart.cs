@@ -10,6 +10,7 @@ namespace CavesOfOoo.Core
         public void DescribeUse(DescribeContext context,UseGuide guide)
         {
             guide.How.Add("Examine a packet to see what it contains. Carry the sieve and select the packet to screen it.");
+            guide.How.Add("At camp, store the sieve and packets in your camp box. Press C beside the box to screen a packet there.");
             guide.How.Add("Clay spoil gives clay for repairs and grit for footing. In ore caches, salt-bearing sweepings yield pale-salt and iron-bearing washings yield choir-iron. Both also yield silver sand for trail marks.");
             guide.How.Add("Away from a public seed frame, rub one gathered knotflax bundle over the sieve to keep a seed. The fixed frame can also save chaff in fair weather.");
             guide.How.Add("On a dry floor under cover, use carried bellows and the sieve together to keep both the seed and the chaff.");
@@ -17,6 +18,8 @@ namespace CavesOfOoo.Core
             guide.Limits.Add("One action spends one packet or bundle and keeps the sieve. The mesh passes fine and medium stock and retains coarse stock. Unlike materials of the same size stay mixed.");
             guide.WhyNot=MaterialScreeningWorkReceipt.Usable(context.Viewer,ParentEntity,context.Zone)
                 ?"choose a known stock, quarry-sweepings packet or gathered knotflax bundle for its exact preview"
+                :MaterialScreeningWorkReceipt.UsableInBox(context.Viewer,ParentEntity,context.Zone)
+                ?"press C beside this camp box to screen a packet stored with the sieve"
                 :"carry one sound, unfrozen sieve as an actual pack item";
         }
     }
@@ -30,9 +33,11 @@ namespace CavesOfOoo.Core
         readonly ScreeningToolPart capability;
         readonly Func<bool> identity;
         readonly int weight;
-        MaterialScreeningWorkReceipt(Entity actor,Entity source,Entity tool,Zone zone)
+        readonly MaterialProcessStock toolStock;
+        MaterialScreeningWorkReceipt(Entity actor,Entity source,Entity tool,Zone zone,MaterialProcessStock toolStock = null)
         {
             this.actor=actor;this.source=source;Tool=tool;this.zone=zone;
+            this.toolStock = toolStock;
             pack=actor.GetPart<InventoryPart>();physics=tool.GetPart<PhysicsPart>();
             capability=tool.GetPart<ScreeningToolPart>();identity=RouteWorkMenu.Identity(tool);weight=physics.Weight;
         }
@@ -60,17 +65,36 @@ namespace CavesOfOoo.Core
         static bool Available(Entity actor, Entity source, Entity tool, Zone zone)
             => HasScreeningCapability(tool) && IsSoundCarriedTool(actor, source, tool, zone);
         internal static bool Usable(Entity actor,Entity tool,Zone zone)=>Available(actor,null,tool,zone);
-        internal static MaterialScreeningWorkReceipt Resolve(Entity actor, Entity source, Zone zone, Predicate<Entity> accepts = null)
+        internal static bool UsableInBox(Entity actor, Entity tool, Zone zone)
+        {
+            var box = tool?.GetPart<PhysicsPart>()?.InInventory;
+            var stock = box == null ? null : MaterialProcessStock.Resolve(actor, box, zone);
+            return stock != null && AvailableInBox(stock, null, tool, zone);
+        }
+        static bool AvailableInBox(MaterialProcessStock stock, Entity source, Entity tool, Zone zone)
+            => HasScreeningCapability(tool) && tool != source && tool.ID != source?.ID && IsSoundTool(tool)
+                && !LocalPorterReservationPart.Blocks(tool) && !LocalPorterReservationPart.Blocks(stock.Box)
+                && stock.Contains(tool) && !MaterialProcessStock.ListedInGroundedContainer(zone, tool, stock.Box);
+
+        internal static MaterialScreeningWorkReceipt Resolve(Entity actor, Entity source, Zone zone, Predicate<Entity> accepts = null,
+            MaterialProcessStock stock = null)
         {
             var tool=actor?.GetPart<InventoryPart>()?.Objects.Where(e=>Available(actor,source,e,zone) && (accepts == null || accepts(e)))
                 .OrderBy(e=>e.ID,StringComparer.Ordinal).FirstOrDefault();
-            return tool==null?null:new MaterialScreeningWorkReceipt(actor,source,tool,zone);
+            if (tool != null) return new MaterialScreeningWorkReceipt(actor, source, tool, zone);
+            if (stock == null || !RouteWorkMenu.ActorReady(actor, zone)) return null;
+            var stored = stock.Container.Contents.Where(item => AvailableInBox(stock, source, item, zone)
+                    && (accepts == null || accepts(item))).OrderBy(item => item.ID, StringComparer.Ordinal).FirstOrDefault();
+            return stored == null ? null : new MaterialScreeningWorkReceipt(actor, source, stored, zone, stock);
         }
         public bool Current()=>actor.GetPart<InventoryPart>()==pack && identity() && Tool.GetPart<PhysicsPart>()==physics
-            && physics.Weight==weight && Tool.GetPart<ScreeningToolPart>()==capability && Available(actor,source,Tool,zone);
+            && physics.Weight==weight && Tool.GetPart<ScreeningToolPart>()==capability
+            && (toolStock == null ? Available(actor,source,Tool,zone)
+                : RouteWorkMenu.ActorReady(actor, zone) && AvailableInBox(toolStock, source, Tool, zone));
         public bool Begin(InventoryTransaction transaction,string command)
         {
             if(transaction==null || !Current() || !transaction.TryClaim(Tool,actor,command))return false;
+            if (toolStock != null && !toolStock.Begin(Tool, transaction, command)) return false;
             transaction.BeforeCommit(Current);return true;
         }
     }

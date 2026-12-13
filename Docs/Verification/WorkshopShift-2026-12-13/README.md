@@ -181,3 +181,9 @@ Four native cases reproduced marking a target through a roof, launching from cov
 The first Wellmeet deal showed a unit value of five beside both materials while the offer itself totaled 23. F1 also understated the grit by one. The ledger now shows the value of the marked quantity on each line. For unmarked goods it previews one unit at the remaining rate. F1 uses the same offer and its order of addition.
 
 I loaded the saved traveler back at Elveth's counter, marked three sand and one grit, and requested one pale-salt. The two selling lines showed 17 and 6. The payout and salt both showed 23. I selected the grit and its detail strip also showed six. The native reader initially quoted five for that line; the corrected trade, camp and mining selection passed 149/149. [The marked lines add up to the offer](26-mixed-barter-line-values.png)
+
+## A sieve can stay at a quarry camp
+
+I set an empty camp box on open ground. Opening it selected the first item I could store. I deposited the hand sieve and the salt-bearing packet recovered from the ore cache, closed the box and pressed C toward it. Selecting the screening row showed both yields and the discarded weight before I spent the packet. One action put one pale-salt and two silver sand in my pack. After saving, quitting and choosing Continue, the sieve was still in the box. This comparison supplied the camp box and starting position. The packet came from the earlier mine playtest. [The camp work preview](27-quarry-work-at-camp.png)
+
+The menu initially clipped its output estimate. The revised row fits on one line and puts the quantities in its selection details. The storage and worksite selection passed 131/131, including withdrawal, locking, porter reservations and rejection of a packet in another container.

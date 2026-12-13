@@ -69,7 +69,7 @@ namespace CavesOfOoo.Core
             IMaterialWorkReceipt work=shelteredWinnow ? ShelteredWinnowWorkReceipt.Resolve(actor, source, zone) : definition.WorkKind switch
             {
                 "HandCutting"=>MaterialCuttingWorkReceipt.Resolve(actor,source,zone),
-                "Screening"=>MaterialScreeningWorkReceipt.Resolve(actor,source,zone),
+                "Screening"=>MaterialScreeningWorkReceipt.Resolve(actor,source,zone,stock: stock),
                 _=>null
             };
             string kind=KindFor(definition);

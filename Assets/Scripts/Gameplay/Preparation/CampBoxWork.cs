@@ -163,11 +163,12 @@ namespace CavesOfOoo.Core
                     {
                         var definition = plan.Definition;
                         var actions = e.GetParameter<InventoryActionList>("Actions");
-                        bool screening = definition.Id == SiftableStockPart.ProcessId;
+                        bool sizeGrades = definition.Id == SiftableStockPart.ProcessId;
+                        bool screening = definition.WorkKind == "Screening";
                         string label = keepGrit ? $"sieve {Label(factory, definition.SourceBlueprint)} (leave grit in box)"
                             : screening ? $"screen {Label(factory, definition.SourceBlueprint)} from box" : "";
                         int weight = plan.StoredScreeningPackWeight(keepGrit);
-                        if (screening && !plan.RoomForStoredScreening(keepGrit))
+                        if (sizeGrades && !plan.RoomForStoredScreening(keepGrit))
                         {
                             actions?.AddDisabled("box-work", label, "box-screening-pack-full",
                                 $"Make room for {weight} lb of screened material.", '\0', 19);
@@ -186,9 +187,13 @@ namespace CavesOfOoo.Core
                         string outputs = MaterialProcessActions.Outputs(factory, definition);
                         if (screening)
                         {
-                            string hint = "One action. Makes " + outputs + ". Keep the sieve.";
+                            string toolHint = plan.Station.GetPart<PhysicsPart>()?.InInventory == box
+                                ? "The sieve stays in the box." : "Keep the sieve.";
+                            string hint = "One action. Makes " + outputs + ". " + toolHint;
                             if (keepGrit) hint += " The fine material goes to your pack and the grit stays here.";
-                            actions?.AddActionWithHint("box-work", label + $" ({weight} lb to pack)",
+                            if (!sizeGrades && definition.LossText.Length > 0) hint += " You " + definition.LossText + ".";
+                            if (sizeGrades) label += $" ({weight} lb to pack)";
+                            actions?.AddActionWithHint("box-work", label,
                                 Prefix + token, hint, '\0', 19, false, ActionTime.OneAction);
                             return;
                         }

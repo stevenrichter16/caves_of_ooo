@@ -282,6 +282,76 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AnInstalledBoxCanSupplyBothTheSieveAndThePacket()
+        {
+            var box = Box();
+            var container = box.GetPart<ContainerPart>();
+            var sieve = Factory.CreateEntity("HandSieve");
+            Assert.True(container.AddItem(sieve));
+            Stock(box, "DryClaySpoil");
+            var row = KeepBoxGritChoice();
+            Assert.That(row.Hint, Does.Contain("sieve stays in the box"));
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.That(Count("FireClay"), Is.EqualTo(2));
+            Assert.That(Count("HandSieve"), Is.Zero);
+            Assert.That(container.Contents, Does.Contain(sieve));
+            Assert.That(sieve.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+            Assert.That(container.Contents.Select(item => item.BlueprintName),
+                Is.EquivalentTo(new[] { "HandSieve", "CoarseGrit" }));
+        }
+
+        [Test]
+        public void AStoredSaltPacketShowsOutputAndLossBeforeItIsOpened()
+        {
+            var box = Box();
+            Assert.True(box.GetPart<ContainerPart>().AddItem(Factory.CreateEntity("HandSieve")));
+            Stock(box, "QuarrySweepings");
+            var row = CellMenu(11, 10).Single(IsBoxScreeningRow);
+            Assert.That(row.Display, Is.EqualTo("screen salt-bearing quarry sweepings from box"));
+            Assert.That(row.Hint, Does.Contain("1 pale-salt + 2 silver sand").And.Contain("2 lb").And.Contain("sieve stays in the box"));
+        }
+
+        [TestCase("removed")]
+        [TestCase("reserved")]
+        [TestCase("locked")]
+        [TestCase("box-reserved")]
+        public void TheStoredSieveMustStillBeAvailableWhenThePlayerStartsWork(string change)
+        {
+            var box = Box();
+            var container = box.GetPart<ContainerPart>();
+            var sieve = Factory.CreateEntity("HandSieve");
+            Assert.True(container.AddItem(sieve));
+            var packet = Stock(box, "DryClaySpoil");
+            var command = KeepBoxGritChoice().Command;
+            if (change == "removed") Assert.True(container.RemoveItem(sieve));
+            if (change == "reserved") sieve.AddPart(new LocalPorterReservationPart());
+            if (change == "locked") container.Locked = true;
+            if (change == "box-reserved") box.AddPart(new LocalPorterReservationPart());
+            int tick = Clock.TickCount;
+            Assert.False(Act(box, command));
+            Assert.False(CellMenu(11, 10).Any(IsBoxScreeningRow));
+            Assert.That(container.Contents, Does.Contain(packet));
+            Assert.That(Count("FireClay"), Is.Zero);
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+        }
+
+        [Test]
+        public void ABoxSieveIsOnlyAvailableForWorkInsideThatBox()
+        {
+            var box = Box();
+            var container = box.GetPart<ContainerPart>();
+            Assert.True(container.AddItem(Factory.CreateEntity("HandSieve")));
+            var carriedPacket = Carry("DryClaySpoil");
+            Assert.False(Actions(carriedPacket).Any(row => !row.IsDisabled
+                && row.Command?.StartsWith("MaterialProcess|screen_size_grades|", StringComparison.Ordinal) == true));
+            Stock(box, "DryClaySpoil");
+            Assert.True(CellMenu(11, 10).Any(IsBoxScreeningRow));
+            box.GetPart<InstallationMarkerPart>().Origin = "Generated";
+            Assert.False(CellMenu(11, 10).Any(IsBoxScreeningRow));
+            Assert.That(Count("DryClaySpoil"), Is.EqualTo(1));
+        }
+
+        [Test]
         public void CarriedScreeningDoesNotUseSpoilInTheNearbyBox()
         {
             var box = Box();
