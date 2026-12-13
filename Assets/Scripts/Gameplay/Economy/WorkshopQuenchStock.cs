@@ -13,10 +13,11 @@ namespace CavesOfOoo.Core
     /// own (Resources/Content/Data/Alchemy/BrewRules.json) and the naming, the on-hit spec
     /// and the metal fatigue are all <see cref="WeaponTemperingService"/>'s, unchanged.
     ///
-    /// <para><b>The order is the order the forge works them in.</b> A smith with both on
-    /// the shelf quenches in fire first: the forge is lit for it anyway, and the chill
-    /// work waits for the fire to die back. The readout says which is next, so the
-    /// traveller is never guessing which of two deliveries bought the sword in the case.</para>
+    /// <para><b>The order is the order the forge works them in.</b> A shelf with more than
+    /// one quenches in fire first: the forge is lit for it anyway. The chill work waits for
+    /// the fire to die back, and the charged work waits again, for a quench gone cold and
+    /// still. The readout says which is next, so the traveller is never guessing which of
+    /// several deliveries bought the sword in the case.</para>
     ///
     /// <para><b>The commission is finite at any moment.</b> A workshop will carry at most
     /// <see cref="Commission"/> units of unspent quenching stock, because a lot takes one
@@ -47,6 +48,7 @@ namespace CavesOfOoo.Core
         {
             new Material("FireMoss", "fire-moss", "Burning", "sets what it cuts alight"),
             new Material("FrostLichen", "frost lichen", "Frozen", "freezes what it cuts where it stands"),
+            new Material("SparkRoot", "spark-root", "Electrified", "stuns what it cuts, and bites harder into anything wet"),
         };
 
         /// <summary>The most unspent quenching stock a workshop will commission at once.</summary>

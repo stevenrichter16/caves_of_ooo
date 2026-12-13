@@ -263,6 +263,87 @@ namespace CavesOfOoo.Tests
                 Assert.That(WorkshopQuenchStock.AcceptedNames, Does.Contain(material.Name));
         }
 
+        // ══════════════════ the third material ══════════════════
+
+        [Test]
+        public void SoldSparkRootSustainsOneStormQuenchedSpecialPerRotation()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("SparkRoot")));
+            Assert.AreEqual(1, Units(smith, "SparkRoot"));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            var sword = Tempered(stock);
+            Assert.NotNull(sword, "the charged lot produced no quenched blade");
+            Assert.AreEqual("LongSword", sword.BlueprintName);
+            Assert.That(sword.GetDisplayName(), Does.Contain("storm-quenched"),
+                "the bench already names this quench; the shelf did not use the name");
+            Assert.That(sword.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Electrified,"));
+            Assert.AreEqual(1, sword.GetPart<WeaponTemperPart>().TemperCount);
+            Assert.Zero(Units(smith, "SparkRoot"));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.IsNull(Tempered(stock), "the same root funded a second blade");
+        }
+
+        [Test]
+        public void TheThreeQuenchesPutThreeDifferentThingsOnTheBlade()
+        {
+            string Raw(string reagent, int x)
+            {
+                var shop = Place("Weaponsmith", x, 10);
+                shop.ID = "supply-" + reagent;
+                shop.GetPart<InventoryPart>().MaxWeight = 1000; TradeSystem.SetDrams(shop, 10000);
+                var stock = Start(shop);
+                Assert.True(TradeSystem.SellToTrader(Actor, shop, Carry(reagent)));
+                Assert.True(MerchantStockService.Reconcile(shop, Zone, 1210));
+                return Tempered(stock).GetPart<MeleeWeaponPart>().OnHitEffectsRaw;
+            }
+            string burning = Raw("FireMoss", 11), frozen = Raw("FrostLichen", 13), charged = Raw("SparkRoot", 15);
+            CollectionAssert.AllItemsAreUnique(new[] { burning, frozen, charged });
+            Assert.That(charged, Does.Contain("Electrified").And.Not.Contain("Burning").And.Not.Contain("Frozen"));
+        }
+
+        [Test]
+        public void TheForgeWorksFireThenChillThenCharge()
+        {
+            // One shelf, all three, one lot a day: the table's order is the forge's order,
+            // and the readout names the one coming next before each lot is struck.
+            var smith = Commissioner();
+            var stock = Start(smith);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("SparkRoot")));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
+            Assert.Zero(WorkshopQuenchStock.Room(smith), "three units did not fill a commission of three");
+
+            string[] wanted = { "Burning,", "Frozen,", "Electrified," };
+            string[] named = { "fire-moss", "frost lichen", "spark-root" };
+            for (int lot = 0; lot < 3; lot++)
+            {
+                Assert.That(MerchantStockService.Describe(smith), Does.Contain(named[lot]).IgnoreCase,
+                    "before lot " + (lot + 1) + " she did not name the material she works next");
+                Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210 + 1200 * lot));
+                Assert.That(Tempered(stock).GetPart<MeleeWeaponPart>().OnHitEffectsRaw,
+                    Does.StartWith(wanted[lot]), "lot " + (lot + 1) + " was worked out of order");
+            }
+            Assert.AreEqual(3, WorkshopQuenchStock.Room(smith), "three lots did not free the whole commission");
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 4810));
+            Assert.IsNull(Tempered(stock), "a rotation after the shelf ran dry still quenched something");
+        }
+
+        [Test]
+        public void TheChargedBladeIsWorthCarryingForADifferentReasonThanTheOtherTwo()
+        {
+            var smith = Commissioner();
+            Start(smith);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("SparkRoot")));
+            string said = MerchantStockService.Describe(smith);
+            Assert.That(said, Does.Contain("spark-root"));
+            Assert.That(said, Does.Contain("stun").IgnoreCase,
+                "she did not say what the charged quench will do to the next special");
+            Assert.That(said, Does.Not.Contain("alight").And.Not.Contain("freezes"),
+                "the charged lot promised another material's effect");
+        }
+
         // ══════════════════ counter-checks ══════════════════
 
         [Test]
@@ -294,12 +375,22 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void AnUnsupportedReagentOnTheShelfQuenchesNothing()
+        public void AReagentThatBrewsTwoThingsAtOnceQuenchesNothing()
         {
+            // Glacier salt is cold enough to freeze a blade, and a shop will happily buy
+            // it. It is still no quench: cold:3 with binding:1 is also a mortar, so it
+            // resolves to Frozen AND Stoneskin, and a quench has to promise exactly one
+            // thing or the shelf's word and the blade's on-hit spec can disagree. This is
+            // the reason a material is refused, not the fact that a list omits it --
+            // spark-root used to stand here and is now a row of its own.
             var smith = Smith();
             var stock = Start(smith);
-            Assert.IsNull(WorkshopQuenchStock.Find("SparkRoot"));
-            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("SparkRoot")));
+            var salt = Factory.CreateEntity("GlacierSalt");
+            Assert.AreEqual(2, WorkshopQuenchStock.Resolve(salt.GetPart<ReagentPart>()).Effects.Count,
+                "glacier salt stopped resolving to two effects; this counter-check needs a new example");
+            Assert.IsNull(WorkshopQuenchStock.Find("GlacierSalt"));
+            Assert.IsNull(WorkshopQuenchStock.MaterialOf(salt));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("GlacierSalt")));
             Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
             Assert.IsNull(Tempered(stock));
             Assert.Zero(WorkshopQuenchStock.Held(smith));
