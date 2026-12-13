@@ -15,6 +15,10 @@ namespace CavesOfOoo.Core
 
         public int Capacity, Available, LastTick;
 
+        public int LastNetCast = -1;
+
+        internal bool BelowNet(int now) => LastNetCast >= 0 && (long)now - LastNetCast < RegenTicks;
+
         /// <summary>The stock on an anchor, created full on first use. Null when there is no anchor.</summary>
         public static FishStockPart For(Zone zone, Entity anchor, int now)
         {

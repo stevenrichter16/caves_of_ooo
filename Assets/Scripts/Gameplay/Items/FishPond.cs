@@ -16,7 +16,7 @@ namespace CavesOfOoo.Core
         // connected pond different anchors when approached from opposite shores.
         public const int MinCells = 12, MaxCells = Zone.Width * Zone.Height;
         public const string PouredPool = "PouredLiquidPool", FishTag = "FishWater", LegacyBlueprint = "SprayPool";
-        internal enum Activity { None, Quiet, Thin, Active }
+        internal enum Activity { None, Quiet, Thin, Active, Deep }
 
         /// <summary>The pool owner of a fishable-water cell, whatever its volume or ice: the pond's structure. Null when the cell holds none.</summary>
         public static Entity StructuralAt(Zone zone, int x, int y)
@@ -80,7 +80,7 @@ namespace CavesOfOoo.Core
             return anchor != null;
         }
 
-        static Entity StockHolder(Zone zone, List<Entity> water)
+        internal static Entity StockHolder(Zone zone, List<Entity> water)
         {
             (int y, int x) best = (int.MaxValue, int.MaxValue);
             Entity anchor = null, stocked = null;
@@ -109,6 +109,7 @@ namespace CavesOfOoo.Core
             if (stock == null || stock.ParentEntity != holder) return Activity.Active;
             int available = stock.AvailableAt(now);
             if (available <= 0) return Activity.Quiet;
+            if (stock.BelowNet(now)) return Activity.Deep;
             return available * 3 <= stock.Capacity ? Activity.Thin : Activity.Active;
         }
 
@@ -124,6 +125,7 @@ namespace CavesOfOoo.Core
             var activity = ReadActivity(holder, now);
             if (activity == Activity.Quiet) return "water quiet";
             string fish = FishSpecies.NameOf(FishSpecies.ForPond(zone, holder));
+            if (activity == Activity.Deep) return $"fish moving deep ({fish})";
             return activity == Activity.Thin ? $"faint fish rings ({fish})" : $"fish rings ({fish})";
         }
 

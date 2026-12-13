@@ -1,0 +1,127 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CavesOfOoo.Core.Inventory;
+
+namespace CavesOfOoo.Core
+{
+    /// <summary>One active cast from the bank draws on the same stock as every trap in the basin.</summary>
+    public sealed class CastNetPart : Part, IDescribeUse
+    {
+        public override string Name => "CastNet";
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 40;
+        const string Cast = "CastNet|";
+
+        public void DescribeUse(DescribeContext context, UseGuide guide)
+        {
+            guide.How.Add("Stand on the bank beside fish rings. Use the net from your pack or choose Cast net on the water.");
+            guide.How.Add("One cast lands one fish. The shoal stays deep for a day. Traps can still fish there.");
+        }
+
+        bool Ready(Entity actor, Zone zone) => WorldResourceActions.ActorCurrent(actor, zone)
+            && WorldResourceActions.Carried(actor, ParentEntity, false) && !ParentEntity.HasEffect<BrokenEffect>()
+            && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true && !LocalPorterReservationPart.Blocks(ParentEntity);
+
+        IEnumerable<(Entity anchor, List<Cell> shore)> Schools(Entity actor, Zone zone)
+        {
+            if (!Ready(actor, zone)) yield break;
+            var at = zone.GetEntityCell(actor);
+            if (at.Objects.Any(item => item?.GetPart<LiquidPoolPart>() is { Volume: > 0 })) yield break;
+            var seen = new HashSet<Entity>();
+            for (int y = at.Y - 1; y <= at.Y + 1; y++)
+            for (int x = at.X - 1; x <= at.X + 1; x++)
+            {
+                var pool = FishPond.PoolAt(zone, x, y);
+                var cell = zone.GetCell(x, y);
+                if (pool == null || seen.Contains(pool) || !WorldResourceActions.DisclosedGroundOccupant(pool, zone, cell)) continue;
+                var basin = FishPond.Component(zone, x, y);
+                seen.UnionWith(basin);
+                if (basin.Count < FishPond.MinCells) continue;
+                var shore = basin.Select(zone.GetEntityCell).Where(c => c != null && Math.Max(Math.Abs(c.X - at.X), Math.Abs(c.Y - at.Y)) == 1
+                    && WorldResourceActions.DisclosedGroundOccupant(FishPond.PoolAt(zone, c.X, c.Y), zone, c)).ToList();
+                if (shore.Count != 0) yield return (FishPond.StockHolder(zone, basin), shore);
+            }
+        }
+
+        static string Command(Entity anchor, Zone zone) => Cast + Uri.EscapeDataString(zone.ZoneID) + "|" + PreparationActions.Escaped(anchor);
+
+        static string Unavailable(FishStockPart stock, int now)
+        {
+            if (stock == null) return null;
+            int available = stock.AvailableAt(now);
+            if (available <= 0) return "The water is quiet. Try another pond.";
+            if (stock.BelowNet(now)) return "The shoal went deep after the last cast. Try another pond or come back in a day.";
+            return (long)available * 3 <= stock.Capacity ? "Only a few fish are rising. A set trap can still catch them." : null;
+        }
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (e.ID != "GetInventoryActions" && e.ID != "InventoryAction") return true;
+            var actor = e.GetParameter<Entity>("Actor");
+            var zone = PreparationActions.ZoneFor(e, actor);
+            if (e.ID == "GetInventoryActions")
+            {
+                var rows = e.GetParameter<InventoryActionList>("Actions");
+                if (rows == null) return true;
+                foreach (var (anchor, shore) in Schools(actor, zone))
+                {
+                    string species = FishSpecies.ForPond(zone, anchor);
+                    string reason = Unavailable(anchor.GetPart<FishStockPart>(), WorldClock.CurrentTick);
+                    var pack = actor.GetPart<InventoryPart>();
+                    int weight = HarvestablePart.Factory == null ? -1 : SiftableStockPart.Weight(HarvestablePart.Factory, species);
+                    if (reason == null && (weight <= 0 || pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + weight > pack.MaxWeight))
+                        reason = weight <= 0 ? "You cannot land this fish." : "Make room in your pack for one fish.";
+                    string title = "cast net for " + FishSpecies.NameOf(species);
+                    var row = reason == null
+                        ? rows.AddActionWithHint(Name, title, Command(anchor, zone), "Land one fish now. The rest of the shoal will stay deep for a day.", time: ActionTime.OneAction)
+                        : rows.AddDisabled(Name, title, "cannot-cast", reason);
+                    foreach (var c in shore) row.AtCell(c.X, c.Y);
+                }
+                return true;
+            }
+            string command = e.GetStringParameter("Command");
+            if (command?.StartsWith(Cast, StringComparison.Ordinal) != true) return true;
+            var target = Schools(actor, zone).FirstOrDefault(s => Command(s.anchor, zone) == command).anchor;
+            if (target == null || !Land(actor, zone, target, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
+            e.Handled = true;
+            return false;
+        }
+
+        bool Land(Entity actor, Zone zone, Entity anchor, InventoryTransaction tx)
+        {
+            var pack = actor.GetPart<InventoryPart>();
+            var prior = anchor.GetPart<FishStockPart>();
+            int now = WorldClock.CurrentTick;
+            if (tx == null || Unavailable(prior, now) != null || !tx.TryClaim(ParentEntity, actor, Cast)
+                || !tx.TryClaim(anchor, actor, Cast) || !tx.TryClaim(actor, actor, Cast)) return false;
+            string species = FishSpecies.ForPond(zone, anchor);
+            var fish = HarvestablePart.Factory?.CreateEntity(species);
+            if (fish == null) return false;
+            int available = prior?.Available ?? 0, last = prior?.LastTick ?? 0, cast = prior?.LastNetCast ?? -1;
+            var receipt = InventoryTransferSnapshot.Capture(pack, fish);
+            tx.Do(null, receipt.Restore);
+            if (!receipt.Apply(() => pack.AddObject(fish)) || !receipt.ClaimChanges(tx, actor, Cast)) return false;
+            receipt.WatchChangedOwners(tx);
+            tx.BeforeCommit(() => now == WorldClock.CurrentTick && actor.GetPart<InventoryPart>() == pack
+                && (pack.MaxWeight < 0 || pack.GetCarriedWeight() <= pack.MaxWeight)
+                && Schools(actor, zone).Any(s => s.anchor == anchor) && anchor.GetPart<FishStockPart>() == prior
+                && Unavailable(prior, now) == null && (prior == null || prior.Available == available && prior.LastTick == last && prior.LastNetCast == cast));
+            FishStockPart stock = null;
+            tx.ApplyAtCommit(() =>
+            {
+                stock = FishStockPart.For(zone, anchor, now);
+                stock.Reconcile(now);
+                stock.Available--;
+                stock.LastNetCast = now;
+            }, () =>
+            {
+                if (stock == null) return;
+                if (prior == null) anchor.RemovePart(stock);
+                else { stock.Available = available; stock.LastTick = last; stock.LastNetCast = cast; }
+            });
+            tx.AfterCommit(() => MessageLog.Add($"You land one {FishSpecies.NameOf(species)}. The rest of the shoal slips into deeper water."));
+            return true;
+        }
+    }
+}

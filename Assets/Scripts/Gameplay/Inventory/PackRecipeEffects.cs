@@ -79,6 +79,7 @@ namespace CavesOfOoo.Core
 
         private static string Purpose(Blueprint blueprint, string product)
         {
+            if (blueprint.Parts.ContainsKey("CastNet")) return "Catch one fish immediately from a shoal near the bank. After a cast the fish stay deep for a day.";
             if (blueprint.Parts.ContainsKey("Hoe")) return "Till soil near you so you can plant seeds.";
             if (product == "SerratedEdgeComponent") return "Fit it to a weapon for a chance to cause bleeding on damaging hits.";
             if (blueprint.Parts.TryGetValue("WeaponComponent", out var component))

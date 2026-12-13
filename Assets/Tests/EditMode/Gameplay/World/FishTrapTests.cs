@@ -62,6 +62,59 @@ namespace CavesOfOoo.Tests
         string Read(Entity e) { var l = new List<string>(); StateReader.Collect(e, true, wild, wild.GetEntityCell(e), Actor, l); return string.Join(" ", l); }
         FishStockPart Stock() { FishPond.TryFind(wild, PondX0 - 1, PondY0 + 1, out var anchor); return anchor.GetPart<FishStockPart>(); }
 
+        [Test]
+        public void ATravelingFisherCanWeaveACastNetAndTakeOneFishFromTheSharedPond()
+        {
+            Entity cord = Carry("KnotflaxCord");
+            cord.GetPart<StackerPart>().StackCount = 2;
+            // A stack saved before cast nets existed retains its ordinary crafting permissions.
+            cord.GetPart<PreparationRecipePart>().RecipeIds = "braid_binding,bandage,weave_fish_trap";
+            var weave = Actions(cord).SingleOrDefault(row => row.Name == "weave_cast_net" && !row.IsDisabled);
+            Assert.NotNull(weave, "Two cords can be worked by hand.");
+            Assert.True(Act(cord, weave.Command));
+            var net = Pack.Objects.Single(item => item.BlueprintName == "KnotflaxCastNet");
+            Assert.False(Pack.Objects.Contains(cord));
+            Assert.True(Zone.MoveEntity(Actor, PondX0 - 1, PondY0 + 1));
+            var shore = Zone.GetCell(PondX0, PondY0 + 1);
+            shore.IsVisible = shore.Explored = true;
+            Assert.True(FishPond.TryFind(Zone, shore.X, shore.Y, out var anchor));
+            var row = CellMenu(shore.X, shore.Y).SingleOrDefault(a => a.Name == "CastNet" && a.Via == net);
+            Assert.NotNull(row);
+            Assert.IsNull(anchor.GetPart<FishStockPart>(), "Looking at the water must leave its stock untouched.");
+            Assert.True(Act(net, row.Command));
+            Assert.That(Pack.Objects.Count(i => i.BlueprintName == FishSpecies.ForPond(Zone, anchor)), Is.EqualTo(1));
+            Assert.AreEqual(Stock().Capacity - 1, Stock().Available);
+            Assert.False(Act(net, row.Command), "The same school has gone deep.");
+            Assert.True(Pack.RemoveObject(net));
+            var second = Carry("KnotflaxCastNet");
+            Assert.That(Actions(second).Any(a => a.Name == "CastNet" && !a.IsDisabled), Is.False);
+            var trap = SetTrap(PondX0 - 2, PondY0 + 2, "east");
+            int untilRising = Stock().LastNetCast + WorldClock.DayLengthTicks - WorldClock.CurrentTick;
+            Clock.AdvanceClock(untilRising - 1);
+            Assert.True(Act(trap, TakeRow(trap).Command), "A set trap can still reach this shoal below the surface.");
+            Assert.AreEqual(2, Perch());
+            Assert.True(Zone.MoveEntity(Actor, PondX0 - 1, PondY0 + 1));
+            Assert.That(Actions(second).Any(a => a.Name == "CastNet" && !a.IsDisabled), Is.False);
+            Clock.AdvanceClock(1);
+            Assert.That(Actions(second).Any(a => a.Name == "CastNet" && !a.IsDisabled), Is.True);
+        }
+
+        [Test]
+        public void AFullPackAndUnseenWaterCannotSpendThePondsSurfaceCatch()
+        {
+            var net = Carry("KnotflaxCastNet");
+            Assert.True(Zone.MoveEntity(Actor, PondX0 - 1, PondY0 + 1));
+            var cell = wild.GetCell(PondX0, PondY0 + 1);
+            cell.Explored = cell.IsVisible = true;
+            var quoted = Actions(net).First(a => a.Name == "CastNet" && !a.IsDisabled);
+            cell.IsVisible = false;
+            Assert.False(Act(net, quoted.Command));
+            cell.IsVisible = true;
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            Assert.False(Act(net, quoted.Command));
+            Assert.IsNull(Stock());
+        }
+
         // ── placement ──
 
         [Test] public void ShoreGroundNeedsAFishablePondBeside_AndOtherKitsStillRefuseTheWaterEdge_Counter()
@@ -304,6 +357,12 @@ namespace CavesOfOoo.Tests
             OnlyMark(west, "Thin");
             Assert.AreEqual(0, stock.Available);
             Assert.AreEqual(stockTick, stock.LastTick);
+            stock.LastNetCast = WorldClock.CurrentTick;
+            Fill(eastBank);
+            Assert.AreEqual(0, marks.Count, "Deep fish do not leave a misleading surface ring.");
+            Days(1);
+            Fill(eastBank);
+            OnlyMark(west, "Thin");
 
             west.IsVisible = false;
             Fill(eastBank);

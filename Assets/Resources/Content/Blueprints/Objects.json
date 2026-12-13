@@ -49653,6 +49653,81 @@
       "Tags": []
     },
     {
+      "Name": "KnotflaxCastNet",
+      "Inherits": "Item",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            {
+              "Key": "DisplayName",
+              "Value": "knotflax cast net"
+            },
+            {
+              "Key": "RenderString",
+              "Value": "#"
+            },
+            {
+              "Key": "ColorString",
+              "Value": "&w"
+            },
+            {
+              "Key": "RenderLayer",
+              "Value": "5"
+            }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            {
+              "Key": "Weight",
+              "Value": "2"
+            },
+            {
+              "Key": "Category",
+              "Value": "Tools"
+            }
+          ]
+        },
+        {
+          "Name": "Commerce",
+          "Params": [
+            {
+              "Key": "Value",
+              "Value": "5"
+            }
+          ]
+        },
+        {
+          "Name": "Stacker",
+          "Params": [
+            {
+              "Key": "StackCount",
+              "Value": "1"
+            },
+            {
+              "Key": "MaxStack",
+              "Value": "12"
+            }
+          ]
+        },
+        {
+          "Name": "CastNet",
+          "Params": []
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A broad mesh of knotted cord. A loop stays around the wrist while the weighted hem spreads over the water."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Name": "KnotflaxCord",
       "Inherits": "Item",
       "Parts": [
@@ -49726,7 +49801,7 @@
           "Params": [
             {
               "Key": "RecipeIds",
-              "Value": "braid_binding,bandage,weave_fish_trap"
+              "Value": "braid_binding,bandage,weave_fish_trap,weave_cast_net"
             }
           ]
         }
