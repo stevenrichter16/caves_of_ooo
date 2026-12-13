@@ -23,3 +23,9 @@ Three native cases cover moving to water with a different species. After a half 
 ## Speaking to a buyer at home
 
 At (20,19) in the delivered Cinderhold save, I pressed C and west toward Brinna on her straw bed. Her pickup, chat and other services opened immediately. Choosing Everything here still let me select her bed. The two screenshots from this check are in the local run under `buyer-home/speak-at-home.png` and `buyer-home/access-the-bed.png`. Four input cases cover a chair, bed, loose goods sharing the cell, and a hidden speaker. The first two reproduced the original detour through the pile picker.
+
+## Reading water before committing the trap
+
+In Overworld.1.2.0 the traveler saw a shadow, moved south, and the sky-sari struck empty ground. The old save had the world-wide UrquActive story flag. Its northern basin still had sari. The trap now explains how to evade that dive. In a new Mac process I reopened this shore, pointed C toward the water and read “fish rings (lake perch).” This lets the traveler decide whether the water holds the catch they want. Thin water also names the fish. Empty, frozen, hidden and undersized pools give no species away. Reading creates no fish or stock ledger. [Identify a catch from the water](05-fish-rings.png)
+
+The three new shore checks first failed. All 160 selected fishing, wildlife, merchant and interaction cases passed after the changes, including the ordinary quiet northern basin and a world-wide manifestation reaching it.

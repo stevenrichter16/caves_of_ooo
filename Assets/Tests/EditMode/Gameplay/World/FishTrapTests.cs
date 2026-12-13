@@ -187,6 +187,7 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(anchor.GetPart<FishStockPart>());
             Assert.AreEqual(tick, WorldClock.CurrentTick);
             StringAssert.Contains("fish rings", line);
+            StringAssert.Contains(FishSpecies.NameOf(FishSpecies.ForPond(wild, anchor)), line);
             StringAssert.DoesNotContain("faint fish rings", line);
         }
 
@@ -197,6 +198,7 @@ namespace CavesOfOoo.Tests
                 string line = CellStatusReadout.GroundLine(wild, cell) ?? "";
                 StringAssert.DoesNotContain("fish rings", line);
                 StringAssert.DoesNotContain("water quiet", line);
+                StringAssert.DoesNotContain("perch", line);
             }
 
             var bank = wild.GetCell(PondX0 - 1, PondY0 + 2);
@@ -244,10 +246,12 @@ namespace CavesOfOoo.Tests
             var stock = new FishStockPart { Available = 0, Capacity = 6, LastTick = stockTick };
             savedHolder.AddPart(stock);
             StringAssert.Contains("water quiet", CellStatusReadout.GroundLine(wild, water));
+            StringAssert.DoesNotContain("perch", CellStatusReadout.GroundLine(wild, water));
 
             Days(1);
             Assert.AreEqual(1, Part(trap).HeldNow(wild, WorldClock.CurrentTick), "an installed trap also forecasts this catch");
             StringAssert.Contains("faint fish rings", CellStatusReadout.GroundLine(wild, water));
+            StringAssert.Contains(FishSpecies.NameOf(FishSpecies.ForPond(wild, savedHolder)), CellStatusReadout.GroundLine(wild, water));
             Assert.AreEqual(0, Part(trap).Held);
             Assert.AreEqual(0, stock.Available);
             Assert.AreEqual(stockTick, stock.LastTick);

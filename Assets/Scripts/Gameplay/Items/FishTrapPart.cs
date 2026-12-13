@@ -199,7 +199,8 @@ namespace CavesOfOoo.Core
                 guide.Choices.Add("Once placed, use its C menu to Take the fish.");
                 guide.Notes.Add("You can also press C toward suitable shoreline and choose Set down.");
             }
-            if (HuntedWater(context?.Zone ?? ParentEntity?.SpatialZone)) guide.Limits.Add(HuntedNote);
+            if (Standing(ParentEntity?.SpatialZone) && ShoreWarning(ParentEntity.SpatialZone) is { } warning)
+                guide.Limits.Add(warning);
             guide.Limits.Add($"Catches up to one fish every half day while placed beside water with fish. Holds up to {Capacity} fish.");
             guide.Choices.Add("Stand within reach of the trap and an adjacent camp box you placed to store the catch directly.");
             guide.Notes.Add("It needs no bait or fuel. Traps on the same pond share the same stock. The pond recovers one fish per day.");
@@ -229,17 +230,21 @@ namespace CavesOfOoo.Core
         /// and the buyer works, so the shore should say what it costs rather than teach it
         /// by killing you. Quieter fishable water is four world steps north.
         /// </summary>
-        internal const string HuntedNote =
-            "Feathers on the shale and a kill picked clean: a sari hunts this basin. The still water north of the shelf is outside their range.";
-
-        private static bool HuntedWater(Zone zone)
-            => zone != null && UrquPressure.IsActiveAt(zone.ZoneID);
+        private static string ShoreWarning(Zone zone)
+        {
+            if (zone == null || !UrquPressure.IsActiveAt(zone.ZoneID)) return null;
+            const string warning = "Sari hunt this shore. If a shadow crosses you, move before the sky-sari dives.";
+            var (x, y, _) = WorldMap.FromZoneID(zone.ZoneID);
+            return UrquPressure.InGradient(x, y) && !(NarrativeStatePart.Current?.GetFact(UrquPressure.StoryFact) > 0)
+                ? warning + " Fishers also work the outer basins north of Morrowfast."
+                : warning;
+        }
 
         public override bool HandleEvent(GameEvent e)
         {
-            if (e.ID == InstallEvents.Installed && HuntedWater(e.GetParameter<Zone>("Zone")))
+            if (e.ID == InstallEvents.Installed && ShoreWarning(e.GetParameter<Zone>("Zone")) is { } warning)
             {
-                MessageLog.Add(HuntedNote);
+                MessageLog.Add(warning);
                 Diag.Record("furniture", "FishTrapOnHuntedWater", actor: e.GetParameter<Entity>("Actor"),
                     target: ParentEntity, payload: new { zone = e.GetParameter<Zone>("Zone")?.ZoneID });
                 return true;

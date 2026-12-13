@@ -219,6 +219,16 @@ namespace CavesOfOoo.Tests
                 "the hunted basin has to say what hunts it and where quieter water is");
             Assert.That(Place("Overworld.1.2.0"), Does.Not.Contain("sari"),
                 "quiet water says nothing: the warning is about this shore, not about fishing");
+            var previousStory = NarrativeStatePart.Current;
+            try
+            {
+                NarrativeStatePart.Current = new NarrativeStatePart();
+                NarrativeStatePart.Current.SetFact(UrquPressure.StoryFact, 1);
+                string warning = Place("Overworld.5.2.0");
+                Assert.That(warning, Does.Contain("sari").And.Not.Contain("outside their range"),
+                    "A story-wide manifestation can reach the northern basins too.");
+            }
+            finally { NarrativeStatePart.Current = previousStory; }
         }
 
         private static (int x, int y)? FirstShore(Zone zone)

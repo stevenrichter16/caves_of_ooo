@@ -265,14 +265,7 @@ namespace CavesOfOoo.Core
                 : MorrowfastContent.IsWestBridgeVerge(cell) ? "west-bank loading verge" : null;
             string poisonGas = includePoisonGas && HasDisclosedPoisonGas(zone, cell)
                 ? (withCounts ? PoisonGasAdvice : "poison gas") : null;
-            var activity = includeFishActivity ? FishPond.VisibleActivity(zone, cell, WorldClock.CurrentTick) : FishPond.Activity.None;
-            string fishActivity = activity switch
-            {
-                FishPond.Activity.Active => "fish rings",
-                FishPond.Activity.Thin => "faint fish rings",
-                FishPond.Activity.Quiet => "water quiet",
-                _ => null
-            };
+            string fishActivity = includeFishActivity ? FishPond.DescribeVisibleActivity(zone, cell, WorldClock.CurrentTick) : null;
             if (state == null)
             {
                 if (!deck && !preparedBed && loadingVerge == null && fishActivity == null && poisonGas == null) return null;

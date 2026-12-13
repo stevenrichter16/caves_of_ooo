@@ -115,13 +115,16 @@ namespace CavesOfOoo.Core
         /// <summary>A cue on the visible, drawable surface of this exact basin.
         /// Only the actual pond ledger is projected. Traps have committed no
         /// catch merely because their readers forecast one.</summary>
-        internal static Activity VisibleActivity(Zone zone, Cell cell, int now)
+        internal static string DescribeVisibleActivity(Zone zone, Cell cell, int now)
         {
             if (zone == null || !Disclosed(cell) || cell.ParentZone != zone || zone.GetCell(cell.X, cell.Y) != cell)
-                return Activity.None;
-            var owner = StructuralAt(zone, cell.X, cell.Y);
-            return ShowsSurface(zone, cell, owner) && TryFind(zone, cell.X, cell.Y, out var holder)
-                ? ReadActivity(holder, now) : Activity.None;
+                return null;
+            if (!ShowsSurface(zone, cell, StructuralAt(zone, cell.X, cell.Y)) || !TryFind(zone, cell.X, cell.Y, out var holder))
+                return null;
+            var activity = ReadActivity(holder, now);
+            if (activity == Activity.Quiet) return "water quiet";
+            string fish = FishSpecies.NameOf(FishSpecies.ForPond(zone, holder));
+            return activity == Activity.Thin ? $"faint fish rings ({fish})" : $"fish rings ({fish})";
         }
 
         /// <summary>Choose one visible shore tile per active basin. Traverse each
