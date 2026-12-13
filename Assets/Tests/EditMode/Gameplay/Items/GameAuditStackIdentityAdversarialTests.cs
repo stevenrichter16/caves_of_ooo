@@ -18,6 +18,7 @@ namespace CavesOfOoo.Tests
             if (part is WeaponTemperPart temper) temper.TemperCount = 1;
             return item;
         }
+        [TestCase(typeof(ReagentPart))]
         [TestCase(typeof(TonicPart))]
         [TestCase(typeof(BrewItemPart))]
         [TestCase(typeof(StatusTonicPart))]
@@ -47,6 +48,7 @@ namespace CavesOfOoo.Tests
                 field.SetValue(part, before); Compatible(a, b, true);
             }
         }
+        [TestCase(typeof(ReagentPart))]
         [TestCase(typeof(TonicPart))]
         [TestCase(typeof(BrewItemPart))]
         [TestCase(typeof(StatusTonicPart))]

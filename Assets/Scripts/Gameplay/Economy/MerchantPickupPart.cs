@@ -278,11 +278,15 @@ namespace CavesOfOoo.Core
                 || WorldClock.CurrentTick < 0 || !CarrierAvailableForBooking(zone)
                 || TradeSystem.TraderUnableToTrade(Buyer, out _)
                 || box.GetPart<ContainerPart>() is not { IsLocked: false } store) return false;
+            bool workshop = WorkshopQuenchStock.IsCommission(this);
             var matches = store.Contents.Where(item => Accepts(item?.BlueprintName)
-                && (material == null || item.BlueprintName == material)).Take(2).ToArray();
+                && (material == null || item.BlueprintName == material)
+                && (!workshop || WorkshopLot(item))).Take(2).ToArray();
             if (matches.Length != 1)
             {
-                if (matches.Length == 0 && dispatch && ScheduleMaterialName != null)
+                if (matches.Length == 0 && workshop && material != null && store.Contents.Any(item => item?.BlueprintName == material))
+                    wait = "The stock in the box cannot temper a blade. Leave a tradeable lot with the right quenching effect.";
+                else if (matches.Length == 0 && dispatch && ScheduleMaterialName != null)
                     wait = $"Waiting for {ScheduleMaterialName} in the agreed box.";
                 else if (matches.Length > 1)
                     wait = "Leave one matching stack in the box so the porter can identify the load.";
@@ -301,7 +305,7 @@ namespace CavesOfOoo.Core
             int room = dailyReturn && !dispatch ? MaxUnits : WorkshopQuenchStock.IntakeRoom(this);
             if (dispatch)
             {
-                long held = Buyer.GetPart<InventoryPart>().Objects
+                long held = workshop ? WorkshopQuenchStock.Held(Buyer) : Buyer.GetPart<InventoryPart>().Objects
                     .Where(item => Accepts(item?.BlueprintName) && WorldResourceActions.Carried(Buyer, item, single: false))
                     .Sum(item => (long)Count(item));
                 room = (int)Math.Min(room, Math.Max(0L, MaxUnits - held));
@@ -313,6 +317,10 @@ namespace CavesOfOoo.Core
             quote = QuoteFor(actor, zone, box, cargo, out wait, dailyReturn, units);
             return quote != null;
         }
+
+        private static bool WorkshopLot(Entity item) => item != null && !item.HasTag("NoTrade")
+            && item.GetPart<CommercePart>()?.Value > 0 && item.GetStatValue("Hitpoints", 1) > 0
+            && WorkshopQuenchStock.MaterialOf(item) != null;
 
         private Quote QuoteFor(Entity actor, Zone zone, Entity source, Entity cargo, out string wait, bool dailyReturn = false, int units = 0)
         {

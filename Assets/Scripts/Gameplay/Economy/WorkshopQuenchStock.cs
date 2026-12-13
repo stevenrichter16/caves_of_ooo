@@ -42,9 +42,9 @@ namespace CavesOfOoo.Core
 
         static readonly Material[] Table =
         {
-            new Material("FireMoss", "fire-moss", "Burning", "sets what it cuts alight"),
-            new Material("FrostLichen", "frost lichen", "Frozen", "freezes what it cuts where it stands"),
-            new Material("SparkRoot", "spark-root", "Electrified", "stuns what it cuts, and bites harder into anything wet"),
+            new Material("FireMoss", "fire-moss", "Burning", "can set its target alight"),
+            new Material("FrostLichen", "frost lichen", "Frozen", "can freeze its target"),
+            new Material("SparkRoot", "spark-root", "Electrified", "can stun its target with a shock that hits harder when wet"),
         };
 
         /// <summary>The most unspent quenching stock a workshop will commission at once.</summary>
@@ -102,8 +102,7 @@ namespace CavesOfOoo.Core
             if (pack == null) return 0;
             long units = 0;
             foreach (var item in pack.Objects)
-                if (item != null && Find(item.BlueprintName) != null
-                    && WorldResourceActions.Carried(merchant, item, single: false))
+                if (MerchantStockService.CanUseQuenchStock(merchant, item))
                     units += BarterDeal.Units(item);
             return (int)Math.Min(int.MaxValue, units);
         }
@@ -128,9 +127,10 @@ namespace CavesOfOoo.Core
         /// paying a fare for it. An order for anything else is none of this rule's
         /// business and is not capped by it.
         /// </summary>
-        public static int IntakeRoom(MerchantPickupPart order) =>
-            order?.ParentEntity?.GetPart<TraderPart>()?.StockTable == "WeaponsmithStock" && Table.Any(m => order.Accepts(m.Blueprint))
-                ? Room(order.ParentEntity) : int.MaxValue;
+        internal static bool IsCommission(MerchantPickupPart order) =>
+            order?.ParentEntity?.GetPart<TraderPart>()?.StockTable == "WeaponsmithStock" && Table.Any(m => order.Accepts(m.Blueprint));
+
+        public static int IntakeRoom(MerchantPickupPart order) => IsCommission(order) ? Room(order.ParentEntity) : int.MaxValue;
 
         /// <summary>
         /// The shop's own line about its quenching stock: what it wants, how much more it

@@ -37,7 +37,7 @@ namespace CavesOfOoo.Core
 
         private static int Group(Entity item, Part part)
         {
-            if (part is TonicPart || part is BrewItemPart || part is StatusTonicPart || part is CureTonicPart) return 1;
+            if (part is TonicPart || part is BrewItemPart || part is StatusTonicPart || part is CureTonicPart || part is ReagentPart) return 1;
             if (part is TorchLightPart) return 5;
             if (part is FoodPart) return 6;
             if (part is GrimoirePart) return 7;
@@ -66,6 +66,11 @@ namespace CavesOfOoo.Core
             var type = a.GetType();
             if (type != b.GetType()) return false;
             // Exact types: an extension may add state that these comparisons do not know.
+            if (type == typeof(ReagentPart))
+            {
+                var left = (ReagentPart)a; var right = (ReagentPart)b;
+                return left.PropertiesRaw == right.PropertiesRaw && left.FlavorText == right.FlavorText;
+            }
             if (type == typeof(TorchLightPart))
             {
                 var x = a.ParentEntity; var y = b.ParentEntity;
@@ -99,7 +104,7 @@ namespace CavesOfOoo.Core
             {
                 var x = (TonicPart)a; var y = (TonicPart)b;
                 return x.Effect == y.Effect && x.Duration == y.Duration && x.Healing == y.Healing
-                    && x.StatBoost == y.StatBoost && x.Message == y.Message && x.Drink == y.Drink;
+                    && x.StatBoost == y.StatBoost && x.Message == y.Message && x.Drink == y.Drink && x.PreparedFood == y.PreparedFood;
             }
             if (type == typeof(BrewItemPart))
             { var x = (BrewItemPart)a; var y = (BrewItemPart)b; return x.EffectsRaw == y.EffectsRaw && x.Form == y.Form; }

@@ -223,6 +223,57 @@ namespace CavesOfOoo.Tests
             Assert.That(Blocked("merchant-pickup-full"), Does.Contain("3 units").And.Contain("sell at the counter"));
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void UnusableShelfStockLeavesRoomForARealCommission(bool noTrade)
+        {
+            var spoiled = factory.CreateEntity("FrostLichen");
+            spoiled.GetPart<StackerPart>().StackCount = 3;
+            if (noTrade) spoiled.SetTag("NoTrade");
+            else spoiled.GetPart<ReagentPart>().PropertiesRaw = "cold:2, heat:2";
+            Assert.True(buyer.GetPart<InventoryPart>().AddObject(spoiled));
+            Assert.Zero(WorkshopQuenchStock.Held(buyer));
+            Assert.AreEqual(WorkshopQuenchStock.Commission, WorkshopQuenchStock.Room(buyer));
+            Do(buyer, Row(buyer, Book).Command);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.AreEqual(3, WorkshopQuenchStock.Held(buyer));
+            Assert.AreEqual(3, Units(buyer, "FrostLichen"), "unsuitable stock remains on the shelf");
+        }
+
+        [Test]
+        public void AChangedReagentCannotBookTheOldQuenchQuoteOrHideAGoodLot()
+        {
+            ClearMoss();
+            var spoiled = InBox("FrostLichen", 1);
+            string quote = Row(buyer, Book).Command;
+            int purse = TradeSystem.GetDrams(buyer);
+            spoiled.GetPart<ReagentPart>().PropertiesRaw = "cold:2, heat:2";
+            Assert.False(Act(buyer, quote));
+            Assert.IsEmpty(Rows(buyer, Book));
+            Assert.AreEqual(purse, TradeSystem.GetDrams(buyer));
+            Assert.AreEqual(MerchantPickupPhase.Ready, order.Phase);
+            var sound = InBox("FrostLichen", 2);
+            Assert.AreNotSame(sound, spoiled);
+            Assert.Zero(spoiled.GetPart<StackerPart>().MergeFrom(sound), "moving a good unit must preserve both reagents");
+            Do(buyer, Row(buyer, Book).Command);
+            Assert.AreSame(sound, order.Cargo);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.True(box.GetPart<ContainerPart>().Contents.Contains(spoiled));
+            Assert.AreEqual(2, WorkshopQuenchStock.Held(buyer));
+        }
+
+        [Test]
+        public void OrdinaryReagentsStillStackWhenTheirPropertiesAndHintsAgree()
+        {
+            ClearMoss();
+            var first = InBox("FrostLichen", 1);
+            InBox("FrostLichen", 2);
+            Assert.AreEqual(3, BarterDeal.Units(first));
+            var split = first.GetPart<StackerPart>().SplitStack(1);
+            Assert.NotNull(split);
+            Assert.AreEqual(WorkshopQuenchStock.MaterialOf(first), WorkshopQuenchStock.MaterialOf(split));
+            Assert.AreEqual(1, first.GetPart<StackerPart>().MergeFrom(split));
+        }
+
         [Test]
         public void BoxOfferHonorsFreeCarryWeightAndRejectsAChangedRemainder()
         {

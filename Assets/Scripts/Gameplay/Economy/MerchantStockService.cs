@@ -244,11 +244,14 @@ namespace CavesOfOoo.Core
             if (pack == null) return null;
             foreach (var material in WorkshopQuenchStock.Supported)
                 foreach (var item in pack.Objects)
-                    if (item?.BlueprintName == material.Blueprint && WorkshopQuenchStock.MaterialOf(item) == material
-                        && !LocalPorterReservationPart.Blocks(item) && pack.CanConsumeOne(item) && Key(merchant, item) != null)
+                    if (item?.BlueprintName == material.Blueprint && CanUseQuenchStock(merchant, item))
                         return item;
             return null;
         }
+
+        internal static bool CanUseQuenchStock(Entity merchant, Entity item) =>
+            WorkshopQuenchStock.MaterialOf(item) != null && !LocalPorterReservationPart.Blocks(item)
+            && merchant?.GetPart<InventoryPart>()?.CanConsumeOne(item) == true && Key(merchant, item) != null;
 
         static bool ApplyWorkshopTemper(Entity blade, Entity stock)
         {

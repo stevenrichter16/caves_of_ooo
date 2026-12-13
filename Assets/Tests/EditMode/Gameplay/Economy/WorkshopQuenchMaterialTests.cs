@@ -158,7 +158,7 @@ namespace CavesOfOoo.Tests
             Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
             string one = MerchantStockService.Describe(smith);
             Assert.That(one, Does.Contain("frost lichen"));
-            Assert.That(one, Does.Contain("freezes"), "she did not say what it will do to the next special");
+            Assert.That(one, Does.Contain("can freeze"), "the preview should describe the possible effect on a hit");
             Assert.That(one, Does.Contain("2 more"));
 
             for (int i = 0; i < 2; i++) Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));

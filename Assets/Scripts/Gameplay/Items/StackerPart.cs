@@ -83,9 +83,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public int MergeFrom(Entity other)
         {
-            if (other == null || !StorageLabels.SameStackLabel(ParentEntity, other)
-                || !MaterialProcessPayloadPolicies.CanMergeProcessingInputs(ParentEntity, other)) return 0;
-            if (!CuttingToolPart.CompatibleStackState(ParentEntity,other)) return 0;
+            if (!CanStackWith(other)) return 0;
             if (MaterialProcessService.IsProtected(other) || MaterialProcessService.IsProtected(ParentEntity)
                 || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(other)
                 || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(ParentEntity)) return 0;
