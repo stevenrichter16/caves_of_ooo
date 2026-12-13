@@ -158,7 +158,10 @@ namespace CavesOfOoo.Tests
             journal.Saved.Add(route);
             var quotes = Rows(world, world.Post, "MerchantHandoff|");
             Assert.That(quotes.Length, Is.EqualTo(2), "Both the ordinary and the surveyed walk are available.");
-            Assert.True(Act(world, world.Post, quotes.Single(row => row.Display.Contains(route.Name)).Command));
+            var savedOffer = quotes.Single(row => row.Display.Contains(route.Name));
+            Assert.That(savedOffer.Hint, Does.Contain("loaded (saved route)"));
+            Assert.That(quotes.Single(row => row != savedOffer).Hint, Does.Not.Contain("(saved route)"));
+            Assert.True(Act(world, world.Post, savedOffer.Command));
             string parcel = world.Order.Cargo.ID;
             int units = world.Order.Units, price = world.Order.Price, fare = world.Order.Fare;
             Assert.That(units, Is.LessThan(5));

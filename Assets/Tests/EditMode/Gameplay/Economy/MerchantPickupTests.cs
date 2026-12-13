@@ -700,7 +700,8 @@ namespace CavesOfOoo.Tests
             var chosen = Rows(buyer, Book).Single(a => a.Display.Contains(route.Name));
             Assert.That(ordinary.Hint, Does.Contain("5 loaded"));
             // The porter takes two cardinal steps along the traveler’s diagonal.
-            Assert.That(chosen.Hint, Does.Contain("12 loaded").And.Contain("4-dram fare"));
+            Assert.That(chosen.Hint, Does.Contain("12 loaded (saved route)").And.Contain("4-dram fare"));
+            Assert.That(ordinary.Hint, Does.Not.Contain("(saved route)"));
             Assert.True(Act(buyer, chosen.Command));
             int agreedFare = order.Fare;
             seller.GetPart<RecordedRoutesPart>().Saved.Clear();
@@ -756,7 +757,7 @@ namespace CavesOfOoo.Tests
             var route = SurveyNorthYard();
             moss.GetPart<StackerPart>().StackCount = 1;
             var daily = Rows(buyer, Schedule).Single(a => a.Display.Contains(route.Name));
-            Assert.That(daily.Hint, Does.Contain("12 loaded"));
+            Assert.That(daily.Hint, Does.Contain("12 loaded (saved route)"));
             Assert.True(Act(buyer, daily.Command));
             seller.GetPart<RecordedRoutesPart>().Saved.Clear();
             Assert.That(PickupSlip(box, seller), Does.Contain(route.Name));

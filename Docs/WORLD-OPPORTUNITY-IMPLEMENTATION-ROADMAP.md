@@ -1466,6 +1466,10 @@ Ordinary bare hauling and the two-board dismantle remain available.
 28. **Validate routes for the advertised actor and load.** Check standing space,
     width, turns, doors, hazards and endpoint access. A package that a person can
     carry does not prove a beam can be dragged or a sled can turn there.
+    Ressa walked around a strip of soft peat to the same clay box. The two extra
+    steps delayed payment by one turn. The saved route applies to her approach
+    and to the loaded leg of a merchant pickup. Both offers identify the leg.
+    [Peat Works comparison](Verification/MachineSystems/RessaFirmBend20261213/README.md)
 
 29. **Give movable goods provenance and finite ownership.** Place real quantities
     from a declared source budget, with supported custody and recovery rules.

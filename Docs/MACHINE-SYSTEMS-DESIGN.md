@@ -10,7 +10,9 @@ still pays the wetland bonus only if the marked bank is preserved.
 Merchant offers display existing cargo, walking estimates and fare from
 the same quote used by the booking. The daily example is current and the
 actual dispatch rechecks it. Ressa’s clay sale makes its payment ready
-at pickup. [Trade routes](TRADE-ROUTES.md)
+at pickup. Her saved walk leads to the box. A merchant’s saved walk
+leads from the loading spot to the buyer. The quote marks the leg the
+worker will follow. [Trade routes](TRADE-ROUTES.md)
 
 **A camp box can load from another side.**
 The ordinary local search tries another reachable side of an authorized

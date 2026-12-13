@@ -304,6 +304,8 @@ namespace CavesOfOoo.Tests
             Assert.That(walked.WorldMenuAside, Is.EqualTo($"≈{saved.Count + added}/{inward.Count + added} turns"));
             Assert.That(standard.Display, Does.Contain("16 drams"));
             Assert.That(walked.Display, Does.Contain("16 drams"));
+            Assert.That(walked.Hint, Does.Contain($"{saved.Count} steps to pickup (saved route), {inward.Count} loaded to rig"));
+            Assert.That(standard.Hint, Does.Not.Contain("(saved route)"));
             Assert.False(LocalPorterReservationPart.Blocks(box));
         }
 

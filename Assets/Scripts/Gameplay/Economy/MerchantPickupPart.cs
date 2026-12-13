@@ -272,7 +272,8 @@ namespace CavesOfOoo.Core
         private static string WalkingTerms(Quote quote)
         {
             int toPickup = quote.Steps - quote.ReturnSteps;
-            return $"{toPickup} {(toPickup == 1 ? "step" : "steps")} to pickup, {quote.ReturnSteps} loaded.";
+            string saved = quote.Walk == null ? "" : " (saved route)";
+            return $"{toPickup} {(toPickup == 1 ? "step" : "steps")} to pickup, {quote.ReturnSteps} loaded{saved}.";
         }
 
         private static string DeliveryTerms(Quote quote) =>

@@ -201,7 +201,7 @@ namespace CavesOfOoo.Core
                 {
                     var saved = rows.AddActionWithHint("BookPeatClayViaWalk", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams) — saved route: {choice.walk.Route.Name}",
                         key + "|" + choice.key,
-                        $"About {choice.steps.Count} {(choice.steps.Count == 1 ? "step" : "steps")} to pickup, {loaded}{guard} {payment}",
+                        $"About {choice.steps.Count} {(choice.steps.Count == 1 ? "step" : "steps")} to pickup (saved route), {loaded}{guard} {payment}",
                         '\0', 54, time: ActionTime.OneAction);
                     saved.WorldMenuAside = WalkingEstimate(choice.steps, pace, backTurns);
                 }

@@ -1,3 +1,12 @@
+**December 13, 2026 — Booking a recorded pickup.** Ressa followed all 15
+firm squares to the Peat Works box. She paid the same 16 drams one turn
+later than on the standard walk. Quotes now mark the saved leg at the
+point of booking. Four Mac offers covered Ressa, Sella and Brinna's
+one-off and daily orders. All 134 focused tests passed. Standing on the
+first square of a walk can hide its booking option at both Ressa and
+Sella. The two played comparisons are available for a follow-up on
+showing the reason. [Booking menus](Verification/MachineSystems/SavedRouteQuotes20261213/README.md)
+
 **Natural Stump oil can replenish a torch from dry ground — December 1, 2026.**
 Nearby C and Examine say how much oil can be drawn and name torch and
 hearth fuel. At the original foothill seep, an ordinary 14-step walk
