@@ -22,8 +22,9 @@ namespace CavesOfOoo.Core
         sealed class ProjectSupply
         {
             internal readonly string Item, Site, Condition, Unmet, Ready, Included;
-            internal ProjectSupply(string item, string unmet, string ready, string included, string site = null, string condition = null)
-            { Item = item; Unmet = unmet; Ready = ready; Included = included; Site = site; Condition = condition; }
+            internal readonly bool WorksWhilePatched;
+            internal ProjectSupply(string item, string unmet, string ready, string included, string site = null, string condition = null, bool worksWhilePatched = false)
+            { WorksWhilePatched = worksWhilePatched; Item = item; Unmet = unmet; Ready = ready; Included = included; Site = site; Condition = condition; }
         }
         static readonly Profile Farmer = new Profile("FarmerStock",
             new[] { "CandyCarrotSeed", "EmberwheatSeed" }, new[] { 3, 2 },
@@ -70,9 +71,9 @@ namespace CavesOfOoo.Core
         static readonly Profile TineInn = new Profile("InnkeeperStock",
             Array.Empty<string>(), Array.Empty<int>(), Array.Empty<string>(), "Tine",
             new ProjectSupply("RoastedLakePerch",
-                "Mend the fishing weir to put the inn's own fish into future consignments.",
-                "Weir mended: the inn's own perch joins the next consignment.",
-                "Weir supply included: a roast perch in each new consignment.", site: "Weir"));
+                "The fishing weir is gapped. Patch or mend it to supply the inn with perch.",
+                "The weir is catching. The inn roasts a perch with each new lot while it holds.",
+                "The last lot included a roast perch. The inn gets another each day while the weir holds.", site: "Weir", worksWhilePatched: true));
 
         // The exchange keeps its ordinary catalogue. Only the caravan import
         // participates in the saved consignment schedule.
@@ -204,7 +205,7 @@ namespace CavesOfOoo.Core
                 int at = Math.Min(index, members.Count); members.Insert(at, item); keys.Insert(at, key);
             });
         }
-        static bool ProjectBonus(Profile profile, Zone zone)
+        static bool ProjectBonus(Profile profile, Zone zone, int tick)
         {
             var project = profile.Project;
             var manager = profile == GantryCaravan
@@ -212,7 +213,8 @@ namespace CavesOfOoo.Core
             if (project == null || zone == null || manager == null) return false;
             if (project.Condition != null && manager.HasExistingCondition(zone.ZoneID, project.Condition)) return true;
             return project.Site != null && manager.TryGetExistingSite(zone.ZoneID, project.Site, out var site)
-                && (site.Stage == RepairStage.StableRepair || site.Stage == RepairStage.ImprovedWithCaretaker);
+                && (site.Stage == RepairStage.StableRepair || site.Stage == RepairStage.ImprovedWithCaretaker
+                    || project.WorksWhilePatched && site.Stage == RepairStage.TemporarilyPurified && site.RelapseAtTurn > tick);
         }
         static uint StableHash(string value)
         { uint h = 2166136261; foreach (char c in value) { h = unchecked((h ^ c) * 16777619); } return h; }
@@ -420,7 +422,7 @@ namespace CavesOfOoo.Core
                         productIds.Add(sample, sample.ID); suppliedUnits[n] = missing;
                     }
                 int generation = state == null ? 0 : state.Generation + (specialDue ? 1 : 0);
-                bool bonus = specialDue && ProjectBonus(profile, zone);
+                bool bonus = specialDue && ProjectBonus(profile, zone, tick);
                 string[] selected = specialDue ? Selection(profile, merchant, generation, bonus) : null;
                 int temperAt = -1;
                 if (moss != null)
@@ -444,7 +446,7 @@ namespace CavesOfOoo.Core
                     || merchant.GetPart<InventoryPart>() != pack || merchant.GetPart<MerchantStockPart>() != state
                     || activity.Views > 0 || activity.Trades > 0 || HasOffer(activity)
                     || moss != null && (WorkshopQuench(merchant) != moss || Key(merchant, moss) != mossKey || BarterDeal.Units(moss) != mossUnits)
-                    || specialDue && ProjectBonus(profile, zone) != bonus
+                    || specialDue && ProjectBonus(profile, zone, tick) != bonus
                     || staplesDue && Enumerable.Range(0, profile.Staples.Length).Any(n => UsableUnits(merchant, profile.Staples[n], stapleKeys[n]) != heldUnits[n])
                     || products.Any(i => i.ID != productIds[i] || BarterDeal.Units(i) != productCounts[i] || Key(staging, i) != productKeys[i])
                     || expected != null && !expected.Matches(state)) return false;
@@ -495,7 +497,7 @@ namespace CavesOfOoo.Core
                     && (moss == null || (mossUnits == 1
                         ? !pack.Objects.Contains(moss) && moss.GetPart<PhysicsPart>()?.InInventory == null
                         : Key(merchant, moss) == mossKey && BarterDeal.Units(moss) == mossUnits - 1))
-                    && (!specialDue || ProjectBonus(profile, zone) == bonus)
+                    && (!specialDue || ProjectBonus(profile, zone, tick) == bonus)
                     && newSpecials.All(i => pack.Objects.Contains(i) && i.ID == productIds[i] && BarterDeal.Units(i) == productCounts[i]
                         && productKeys[i] != null && Key(merchant, i) == productKeys[i])
                     && (!staplesDue || Enumerable.Range(0, profile.Staples.Length).All(n =>
@@ -552,8 +554,11 @@ namespace CavesOfOoo.Core
             var state = merchant?.GetPart<MerchantStockPart>();
             var profile = ProfileFor(merchant); var project = profile?.Project;
             if (state?.ProfileId != profile?.Id || project == null) return "";
+            bool supplied = ProjectBonus(profile, merchant.SpatialZone, WorldClock.CurrentTick);
+            if (state.BonusApplied && project.WorksWhilePatched && !supplied)
+                return "The last lot was supplied before the repair failed. " + project.Unmet;
             if (state.BonusApplied) return project.Included;
-            return ProjectBonus(profile, merchant.SpatialZone) ? project.Ready : project.Unmet;
+            return supplied ? project.Ready : project.Unmet;
         }
     }
 }

@@ -54,12 +54,23 @@ namespace CavesOfOoo.Core
         string StateWord(RepairableSiteState site)
             => site.Stage >= RepairStage.StableRepair ? MendedWord : site.Stage == RepairStage.TemporarilyPurified ? PatchedWord : BrokenWord;
 
-        /// <summary>"about 420 more turns" for a patch, or empty when the site is not patched or has no recorded failure turn.</summary>
+        static string Duration(int ticks)
+        {
+            if (ticks == WorldClock.DayLengthTicks) return "one day";
+            if (ticks % WorldClock.DayLengthTicks == 0) return (ticks / WorldClock.DayLengthTicks) + " days";
+            if (ticks == WorldClock.DayLengthTicks / 2) return "half a day";
+            if (ticks < WorldClock.DayLengthTicks / 24) return "less than an hour";
+            double hours = 24.0 * ticks / WorldClock.DayLengthTicks;
+            long rounded = (long)Math.Round(hours, MidpointRounding.AwayFromZero);
+            return (hours == rounded ? "" : "about ") + rounded + (rounded == 1 ? " hour" : " hours");
+        }
+
+        /// <summary>Time left on the actual saved patch, in game-world time.</summary>
         string Remaining(RepairableSiteState site)
         {
             if (site.Stage != RepairStage.TemporarilyPurified || site.RelapseAtTurn == null || SettlementManager.Current == null) return "";
             int left = site.RelapseAtTurn.Value - SettlementManager.Current.GetCurrentTurn();
-            return left <= 0 ? "" : "about " + left + " more turns";
+            return left <= 0 ? "" : Duration(left);
         }
 
         // ── readers ──
@@ -105,7 +116,7 @@ namespace CavesOfOoo.Core
             if (data.HasPatch && site.Stage == RepairStage.Fouled)
             {
                 lines.Add("");
-                lines.Add("Temporary patch (about " + data.Patch.RelapseTurns + " turns)");
+                lines.Add("Temporary patch (" + Duration(data.Patch.RelapseTurns) + ")");
                 AddRepairRequirements(lines, data.Patch);
             }
             return string.Join("\n", lines);
@@ -132,7 +143,7 @@ namespace CavesOfOoo.Core
             guide.How.Add("Stand beside it, press C and choose mend the " + data.Name + " for good" + (data.HasPatch && site.Stage == RepairStage.Fouled ? ", or patch it for now" : "") + ". The menu lists each material with how many you carry.");
             guide.Needs.Add("to mend it for good: " + PlaceSiteRepairs.NeedsPlain(data.Lasting));
             if (data.HasPatch && site.Stage == RepairStage.Fouled) guide.Needs.Add("to patch it for now: " + PlaceSiteRepairs.NeedsPlain(data.Patch));
-            guide.Limits.Add("Mending uses up the materials and keeps any tool, and the repair lasts." + (data.HasPatch && site.Stage == RepairStage.Fouled ? " A patch holds about " + data.Patch.RelapseTurns + " turns, then fails." : ""));
+            guide.Limits.Add("Mending uses up the materials and keeps any tool, and the repair lasts." + (data.HasPatch && site.Stage == RepairStage.Fouled ? " A patch lasts " + Duration(data.Patch.RelapseTurns) + "." : ""));
             guide.WhyNot = "you are not beside it";
         }
 
@@ -159,7 +170,7 @@ namespace CavesOfOoo.Core
             if (site.Stage == RepairStage.Fouled)
                 lines.AddRange(PlaceDemandPart.PointerLines(ParentEntity?.SpatialZone, context.Viewer ?? ParentEntity, SiteId));
             AddFix(lines, "Mend for good: ", data.Lasting, context.Viewer);
-            if (data.HasPatch && site.Stage == RepairStage.Fouled) AddFix(lines, "Patch (" + data.Patch.RelapseTurns + " turns): ", data.Patch, context.Viewer);
+            if (data.HasPatch && site.Stage == RepairStage.Fouled) AddFix(lines, "Patch (" + Duration(data.Patch.RelapseTurns) + "): ", data.Patch, context.Viewer);
         }
 
         static void AddFix(List<string> lines, string label, PlaceSiteFixData fix, Entity viewer)
@@ -215,7 +226,7 @@ namespace CavesOfOoo.Core
             if (data.HasPatch && site.Stage == RepairStage.Fouled)
             {
                 AddRow(actions, actor, data, site, false, "PlaceSitePatch", "patch the " + data.Name + " for now", 'p', 19,
-                    MaterialHint(data.Patch, "Uses up the patch materials.") + " It holds about " + data.Patch.RelapseTurns + " turns, then fails.");
+                    MaterialHint(data.Patch, "Uses up the patch materials.") + " It lasts " + Duration(data.Patch.RelapseTurns) + ".");
             }
         }
 

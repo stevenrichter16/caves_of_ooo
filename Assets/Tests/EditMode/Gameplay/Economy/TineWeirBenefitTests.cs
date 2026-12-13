@@ -76,14 +76,37 @@ namespace CavesOfOoo.Tests
 
         [TestCase(RepairStage.TemporarilyPurified)]
         [TestCase(RepairStage.Fouled)]
-        public void APatchedOrGappedWeirEarnsNothingLasting(RepairStage stage)
+        public void AWeirWithNoLiveRepairSuppliesNoPerch(RepairStage stage)
         {
             Local().GetSite("Weir").Stage = stage;
             var inn = Inn();
             var state = Start(inn);
-            Assert.IsFalse(state.BonusApplied, "only a lasting repair counts");
+            Assert.IsFalse(state.BonusApplied, "a temporary patch needs a recorded expiry");
             Assert.AreEqual(0, Perch(state));
             StringAssert.Contains("weir", MerchantStockService.ProjectBenefit(inn));
+        }
+
+        [TestCase(1209, 0)]
+        [TestCase(1210, 0)]
+        [TestCase(1211, 1)]
+        public void InnUsesTheTemporaryCatchOnlyWhenTheWeirStillHoldsAtDelivery(int expiry, int meals)
+        {
+            var inn = Inn();
+            var site = Local().GetSite("Weir");
+            var state = Start(inn);
+            site.Stage = RepairStage.TemporarilyPurified;
+            site.RelapseAtTurn = expiry;
+            Assert.True(MerchantStockService.Reconcile(inn, Zone, 1210));
+            Assert.AreEqual(meals, Perch(state));
+            if (meals == 1)
+            {
+                site.Stage = RepairStage.Fouled;
+                StringAssert.Contains("last lot", MerchantStockService.ProjectBenefit(inn));
+                StringAssert.Contains("gapped", MerchantStockService.ProjectBenefit(inn));
+                Assert.AreEqual(1, Perch(state), "the gap does not remove the fish already cooked");
+            }
+            Assert.True(MerchantStockService.Reconcile(inn, Zone, 2410));
+            Assert.AreEqual(0, Perch(state));
         }
 
         [Test]

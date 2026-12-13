@@ -58,7 +58,7 @@ namespace CavesOfOoo.Tests
             var pump = Pump(); pump.GetPart<PlaceSiteObjectPart>().Place = "Cinderhold"; pump.GetPart<PlaceSiteObjectPart>().SiteId = "Pump"; Give("IronSpikeComponent", 1);
             StringAssert.Contains("sheared at the collar", Examine(pump)); var lines = Menu(pump);
             Assert.AreEqual("The mine pump is sheared.", lines[0]); Assert.True(lines.All(l => l.Length <= 44), "each line fits the narrowest menu: " + string.Join(" / ", lines));
-            string joined = string.Join(" ", lines); StringAssert.Contains("Mend for good:", joined); StringAssert.Contains("iron spike 1/2", joined); StringAssert.Contains("oak haft 0/1", joined); StringAssert.Contains("leather binding 0/1", joined); StringAssert.Contains("Patch (600 turns):", joined); StringAssert.Contains("fire clay 0/2", joined);
+            string joined = string.Join(" ", lines); StringAssert.Contains("Mend for good:", joined); StringAssert.Contains("iron spike 1/2", joined); StringAssert.Contains("oak haft 0/1", joined); StringAssert.Contains("leather binding 0/1", joined); StringAssert.Contains("Patch (half a day):", joined); StringAssert.Contains("fire clay 0/2", joined);
         }
 
         [Test] public void ExaminingTheTineWeirShowsOneKeptToolAndTheDistinctTemporaryPatch()
@@ -80,7 +80,7 @@ namespace CavesOfOoo.Tests
                 StringAssert.Contains("hatchet", warning.Text);
                 StringAssert.Contains("kept", warning.Text);
                 StringAssert.Contains("rough field haft", warning.Text);
-                StringAssert.Contains("150 turns", warning.Text);
+                StringAssert.Contains("Temporary patch (one day)", warning.Text);
                 site.Stage = RepairStage.StableRepair;
                 Assert.IsFalse(ExamineDocumentBuilder.BuildWorld(weir, zone, cell).Sections.Any(s => s.Heading == "Needs repair"));
             }
@@ -117,7 +117,7 @@ namespace CavesOfOoo.Tests
         {
             var pump = Pump(); Link(pump); Give("FireClay", 2); Assert.True(Act(pump, Row(pump, "PlaceSitePatch").Command), string.Join("|", MessageLog.GetRecent(3)));
             Assert.AreEqual(RepairStage.TemporarilyPurified, Site.Stage); Assert.AreEqual(100 + 600, Site.RelapseAtTurn); Assert.AreEqual(0, Count("FireClay"));
-            turn = 400; StringAssert.Contains("it holds about 300 more turns, then fails", Examine(pump)); StringAssert.Contains("(about 300 more turns)", Menu(pump)[0]);
+            turn = 400; StringAssert.Contains("it holds 6 hours, then fails", Examine(pump)); StringAssert.Contains("(6 hours)", Menu(pump)[0]);
             Assert.IsNull(Row(pump, "PlaceSitePatch"), "already patched"); Assert.NotNull(Row(pump, "PlaceSiteMend"), "making it last is still offered"); Assert.True(Row(pump, "PlaceSiteMend").IsDisabled);
             GiveLasting(); Assert.True(Act(pump, Row(pump, "PlaceSiteMend").Command)); Assert.AreEqual(RepairStage.StableRepair, Site.Stage); Assert.IsNull(Site.RelapseAtTurn);
         }
