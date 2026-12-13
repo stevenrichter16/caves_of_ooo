@@ -25,6 +25,69 @@ namespace CavesOfOoo.Tests
         [TearDown] public void TearDownUx() { TileReactionSystem.ResetForTests(); }
 
         Entity Hearth(float fuel = 20f, float temperature = 25f) { var h = Place("CampHearth", 11, 10); h.GetPart<PhysicsPart>().Takeable = false; h.AddPart(new InstallablePart { Mode = InstallablePart.Portable, State = InstallablePart.Installed }); h.GetPart<FuelPart>().FuelMass = fuel; h.GetPart<ThermalPart>().Temperature = temperature; return h; }
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FieldFireFromNewOrExistingCampLetsYouRestOnOneTimber(bool fromOlderSave)
+        {
+            var fire = Factory.CreateEntity("FieldCampfire");
+            if (fromOlderSave)
+            {
+                if (fire.GetPart<HearthRestPart>() is { } rest) fire.RemovePart(rest);
+                fire.IntProperties.Remove("FieldCampfireRestDefinitionSeen");
+                using var stream = new MemoryStream();
+                var writer = new SaveWriter(stream);
+                writer.WriteEntityReference(fire); writer.WriteQueuedEntityBodies();
+                stream.Position = 0;
+                var reader = new SaveReader(stream, Factory);
+                fire = reader.ReadEntityReference(); reader.ReadEntityBodies();
+            }
+            Assert.True(Zone.AddEntity(fire, 11, 10));
+            Assert.True(Actions(fire).Single(action => action.Name == "HearthRest").IsDisabled);
+            Carry("SalvagedTimber"); Assert.True(Act(fire, "FeedCookingFire"));
+            fire.GetPart<ThermalPart>().Temperature = 450;
+            Assert.False(Actions(fire).Single(action => action.Command == "RestAtHearth").IsDisabled);
+            Actor.GetStat("Hitpoints").BaseValue = 1;
+            Assert.True(Act(fire, "RestAtHearth"));
+            Assert.AreEqual(Actor.GetStat("Hitpoints").Max, Actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual(60, Clock.TickCount);
+            Assert.Zero(fire.GetPart<FuelPart>().FuelMass);
+            Assert.False(fire.GetPart<LightSourcePart>().Enabled);
+        }
+
+        [TestCase("HealingTonic")]
+        [TestCase("Antidote")]
+        [TestCase("FrostTonic")]
+        public void DrinkingEachDoseReturnsExactlyOneUsableEmptyFlask(string blueprint)
+        {
+            var tonic = Carry(blueprint);
+            tonic.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(Act(tonic, "ApplyTonic"));
+            Assert.AreEqual(1, Count(blueprint)); Assert.AreEqual(1, Count("TonicFlask"));
+            Assert.True(Act(tonic, "ApplyTonic"));
+            Assert.AreEqual(0, Count(blueprint)); Assert.AreEqual(2, Count("TonicFlask"));
+            foreach (var flask in Pack.Objects.Where(item => item.BlueprintName == "TonicFlask"))
+            {
+                var vessel = flask.GetPart<LiquidVesselPart>();
+                Assert.Zero(vessel.Volume); Assert.AreEqual(4, vessel.Capacity);
+            }
+            Assert.False(Act(tonic, "ApplyTonic")); Assert.AreEqual(2, Count("TonicFlask"));
+        }
+
+        [Test] public void RipeCropShowsBothDestinationsQuantitiesAndOverflow()
+        {
+            var ripe = Crop(stage: 2);
+            var ground = Actions(ripe).Single(a => a.Command == "HarvestCultivatedCrop");
+            var gather = Actions(ripe).Single(a => a.Command == "GatherCrop");
+            StringAssert.Contains("ground", ground.Display); StringAssert.Contains("pack", gather.Display);
+            foreach (var row in new[] { ground, gather })
+            {
+                StringAssert.Contains("2 × gladroot", row.Hint);
+                StringAssert.Contains("1 × gladroot seed", row.Hint);
+                StringAssert.Contains("Cut the plant", row.Hint);
+            }
+            StringAssert.Contains("stays here", gather.Hint);
+        }
+
         Entity Striker(int strikes = 20) { var s = Carry("FlintStriker"); s.GetPart<FlintStrikerPart>().Strikes = strikes; return s; }
         Cell OilCell(int x = 11, int y = 10)
         {
@@ -44,6 +107,7 @@ namespace CavesOfOoo.Tests
             cell.IsVisible = cell.Explored = true;
             int before = Pack.Objects.Count;
             var row = WorldMenuLayout.Target(ground, cell, Actor).Single(action => action.Command == "BuildCampfire");
+            Assert.AreEqual("build unlit campfire", row.Display);
             var host = new GameObject("campfire input");
             try
             {

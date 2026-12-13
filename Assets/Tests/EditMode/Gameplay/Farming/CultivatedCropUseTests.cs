@@ -94,7 +94,7 @@ namespace CavesOfOoo.Tests
             Actor.GetStat("Hitpoints").BaseValue = 10;
             Assert.True(Use(tonic, "ApplyTonic").Success);
             Assert.That(Actor.GetStatValue("Hitpoints"), Is.InRange(12, 18));
-            Assert.Zero(Units("BrewedTonic")); Assert.IsEmpty(Actor.GetPart<InventoryPart>().Objects);
+            Assert.Zero(Units("BrewedTonic")); Assert.AreEqual(1, Units("TonicFlask"));
         }
 
         [Test] public void UnsupportedRawBulbCannotBeBrewed_AndNoSuppliesAreSpent()

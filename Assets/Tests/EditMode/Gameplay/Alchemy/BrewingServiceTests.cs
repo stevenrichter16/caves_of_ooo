@@ -44,6 +44,11 @@ namespace CavesOfOoo.Tests
       ""Tags"": [ { ""Key"": ""Item"", ""Value"": """" } ]
     },
     {
+      ""Name"": ""TonicFlask"",
+      ""Inherits"": ""Item"",
+      ""Parts"": [{ ""Name"": ""LiquidVessel"" }]
+    },
+    {
       ""Name"": ""BrewedTonic"",
       ""Inherits"": ""Item"",
       ""Parts"": [
@@ -189,7 +194,7 @@ namespace CavesOfOoo.Tests
 
         internal static Entity GiveEmptyBrewFlasks(Entity actor, int count = 20)
         {
-            var flask = new Entity { BlueprintName = "TestBrewFlask", ID = System.Guid.NewGuid().ToString() };
+            var flask = new Entity { BlueprintName = "TonicFlask", ID = System.Guid.NewGuid().ToString() };
             flask.AddPart(new PhysicsPart { Takeable = true });
             flask.AddPart(new LiquidVesselPart());
             if (count > 1) flask.AddPart(new StackerPart { StackCount = count, MaxStack = count });
@@ -321,6 +326,28 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEqual(prior, pack.Objects, "no exact input changes and no dose appears");
             Assert.Zero(shells, "the reader counts only shells with unambiguous custody");
             Assert.Zero(batch, "the preview must agree with execution");
+        }
+
+        [TestCase("LiquidFlask")]
+        [TestCase("TonicFlask")]
+        [TestCase("ClayFlask")]
+        public void DrinkingABrewReturnsThePaidVesselToBrewAgain(string blueprint)
+        {
+            var factory = CreateAuthoredBrewFactory();
+            var crafter = CreateCrafter(withFlasks: false);
+            var original = GiveItem(crafter, factory, blueprint);
+            for (int use = 0; use < 2; use++)
+            {
+                var reagent = GiveItem(crafter, factory, "MendleafSprig");
+                Assert.True(BrewingService.TryBrew(crafter, factory, new[] { reagent }, out var dose, out _, out var reason), reason);
+                Assert.Zero(PreviewShellCount(crafter));
+                Assert.True(InventorySystem.PerformAction(crafter, dose, "ApplyTonic"));
+                Assert.AreEqual(1, PreviewShellCount(crafter));
+                var returned = crafter.GetPart<InventoryPart>().Objects.Find(item => item.BlueprintName == blueprint);
+                Assert.NotNull(returned);
+                Assert.Zero(returned.GetPart<LiquidVesselPart>().Volume);
+                Assert.AreEqual(original.GetPart<LiquidVesselPart>().Capacity, returned.GetPart<LiquidVesselPart>().Capacity);
+            }
         }
 
         private static int PreviewShellCount(Entity crafter)

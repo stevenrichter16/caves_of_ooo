@@ -37,7 +37,13 @@ namespace CavesOfOoo.Core
             int startY,
             int dx,
             int dy,
-            int maxRange)
+            int maxRange) => TraceDirection(zone, caster, startX, startY, dx, dy, maxRange, false);
+
+        public static LineTraceResult TraceMeleeReach(Zone zone, Entity attacker, int startX, int startY,
+            int dx, int dy, int reach) => TraceDirection(zone, attacker, startX, startY, dx, dy, reach, true);
+
+        private static LineTraceResult TraceDirection(Zone zone, Entity caster, int startX, int startY,
+            int dx, int dy, int maxRange, bool melee)
         {
             var result = new LineTraceResult();
 
@@ -54,7 +60,7 @@ namespace CavesOfOoo.Core
             {
                 x += dx;
                 y += dy;
-                if (StepTrace(zone, caster, x, y, result))
+                if (StepTrace(zone, caster, x, y, result, melee))
                     return result;
             }
 
@@ -121,7 +127,7 @@ namespace CavesOfOoo.Core
         /// Records a single trace step at (x, y) into result.
         /// Returns true if tracing should stop (out-of-bounds, null cell, hit entity, or solid wall).
         /// </summary>
-        private static bool StepTrace(Zone zone, Entity caster, int x, int y, LineTraceResult result)
+        private static bool StepTrace(Zone zone, Entity caster, int x, int y, LineTraceResult result, bool melee = false)
         {
             if (!zone.InBounds(x, y))
                 return true;
@@ -132,7 +138,8 @@ namespace CavesOfOoo.Core
 
             result.Path.Add(new Point(x, y));
             result.ImpactCell = cell;
-            if (!cell.IsSolid())
+            bool blocked = melee ? cell.BlocksMovement(caster) : cell.IsSolid();
+            if (!blocked)
                 result.LastTraversableCell = cell;
 
             Entity hitCreature = GetFirstCreature(cell, caster);
@@ -142,14 +149,15 @@ namespace CavesOfOoo.Core
                 return true;
             }
 
-            Entity hitObject = GetFirstTargetableObject(cell, caster);
+            // A loose item can be struck by a thrown projectile. A reaching blade passes over it.
+            Entity hitObject = melee ? null : GetFirstTargetableObject(cell, caster);
             if (hitObject != null)
             {
                 result.HitEntity = hitObject;
                 return true;
             }
 
-            if (cell.IsSolid())
+            if (blocked)
             {
                 result.BlockedBySolid = true;
                 return true;

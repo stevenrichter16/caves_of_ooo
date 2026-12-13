@@ -386,6 +386,51 @@ namespace CavesOfOoo.Tests
         //  required" — Lunge requires LongBlades.)
         // ════════════════════════════════════════════════════════════════
 
+        [TestCase("Cutting LongBlades", "LongBlades_Lunge", "CommandLunge")]
+        [TestCase("Piercing", "ShortBlades_Shank", "CommandShank")]
+        [TestCase("Bludgeoning Cudgel", "Cudgel_Conk", "CommandConk")]
+        [TestCase("Cutting Axe", "Axe_Berserk", "CommandAxeBerserk")]
+        public void DefensiveOffhandKeepsTheMatchingWeaponSkillUsable(string attributes, string skill, string command)
+        {
+            var actor = MakeBodiedCreature("traveler");
+            var target = MakeBodiedCreature("target");
+            var zone = new Zone();
+            zone.AddEntity(actor, 5, 5); zone.AddEntity(target, 6, 5);
+            var guard = new Entity { ID = "buckler" };
+            guard.AddPart(new PhysicsPart { Takeable = true });
+            guard.AddPart(new EquippablePart { Slot = "Hand" });
+            guard.AddPart(new ArmorPart { AV = 1 });
+            // Also exercise a shield encountered first in anatomical traversal.
+            var first = actor.GetPart<Body>().GetParts().Find(p => p.Type == "Hand");
+            Assert.True(actor.GetPart<InventoryPart>().EquipToBodyPart(guard, first));
+            var other = actor.GetPart<Body>().GetParts().Find(p => p.Type == "Hand" && p != first);
+            var weapon = MakeWeaponEntity("weapon", "1d8", attributes);
+            Assert.True(actor.GetPart<InventoryPart>().EquipToBodyPart(weapon, other));
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(skill, "test"));
+            Assert.True(actor.GetPart<SkillsPart>().TryRouteSkillCommand(command, zone, new Random(9), 1, 0));
+            Assert.AreSame(guard, first.Equipped);
+            Assert.AreSame(weapon, other.Equipped);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BucklerLeavesLungeUsableAcrossLooseGearButNeverThroughSolidFurniture(bool solid)
+        {
+            var (actor, target, zone, _) = MakeLungeFixture();
+            zone.AddEntity(actor, 5, 5); zone.AddEntity(target, 7, 5);
+            var guard = new Entity { ID = "buckler" };
+            guard.AddPart(new PhysicsPart { Takeable = true });
+            guard.AddPart(new EquippablePart { Slot = "Hand" });
+            guard.AddPart(new ArmorPart { AV = 1 });
+            var hand = actor.GetPart<Body>().GetParts().Find(p => p.Type == "Hand" && p.Equipped == null);
+            Assert.True(actor.GetPart<InventoryPart>().EquipToBodyPart(guard, hand));
+            var obstacle = new Entity { ID = "between" }; obstacle.AddPart(new PhysicsPart { Solid = solid });
+            zone.AddEntity(obstacle, 6, 5);
+            Assert.AreEqual(!solid, actor.GetPart<SkillsPart>().TryRouteSkillCommand("CommandLunge", zone, new Random(31), 1, 0));
+            Assert.AreSame(guard, hand.Equipped);
+            Assert.AreSame(obstacle, LineTargeting.TraceFirstImpact(zone, actor, 5, 5, 1, 0, 2).HitEntity);
+        }
+
         [Test]
         public void Lunge_WithCudgelWeapon_RefusesToSwing()
         {

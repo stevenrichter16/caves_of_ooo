@@ -4164,12 +4164,18 @@ namespace CavesOfOoo.Tests
             {
                 Name = "Hitpoints", BaseValue = 10, Min = 0, Max = 30
             };
-            var tonic = CreateTonicItem("10d1", drink: true);
-            actor.GetPart<InventoryPart>().AddObject(tonic);
+            var factory = new EntityFactory();
+            factory.LoadBlueprints(UnityEngine.Resources.Load<UnityEngine.TextAsset>("Content/Blueprints/Objects").text);
+            var tonic = factory.CreateEntity("HealingTonic");
+            tonic.GetPart<TonicPart>().Healing = "10d1";
+            var pack = actor.GetPart<InventoryPart>();
+            pack.AddObject(tonic);
 
             bool result = InventorySystem.PerformAction(actor, tonic, "ApplyTonic");
             Assert.IsTrue(result);
             Assert.AreEqual(20, actor.GetStatValue("Hitpoints"));
+            Assert.That(pack.Objects, Has.Count.EqualTo(1));
+            Assert.AreEqual("TonicFlask", pack.Objects[0].BlueprintName);
         }
 
         [Test]

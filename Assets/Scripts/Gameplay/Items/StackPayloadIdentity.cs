@@ -104,7 +104,8 @@ namespace CavesOfOoo.Core
             {
                 var x = (TonicPart)a; var y = (TonicPart)b;
                 return x.Effect == y.Effect && x.Duration == y.Duration && x.Healing == y.Healing
-                    && x.StatBoost == y.StatBoost && x.Message == y.Message && x.Drink == y.Drink && x.PreparedFood == y.PreparedFood;
+                    && x.StatBoost == y.StatBoost && x.Message == y.Message && x.Drink == y.Drink && x.PreparedFood == y.PreparedFood
+                    && x.EmptyVesselBlueprint == y.EmptyVesselBlueprint;
             }
             if (type == typeof(BrewItemPart))
             { var x = (BrewItemPart)a; var y = (BrewItemPart)b; return x.EffectsRaw == y.EffectsRaw && x.Form == y.Form; }

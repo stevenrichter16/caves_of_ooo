@@ -15,6 +15,22 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "HearthRest";
 
+        public bool MayBurnOutDuringRest;
+        private const string FieldRestDefined = "FieldCampfireRestDefinitionSeen";
+
+        public override void Initialize()
+        {
+            if (ParentEntity?.BlueprintName == "FieldCampfire") ParentEntity.IntProperties[FieldRestDefined] = 1;
+        }
+
+        internal static void UpgradeFieldFire(Entity owner, CavesOfOoo.Data.EntityFactory factory)
+        {
+            if (owner?.BlueprintName == "FieldCampfire" && !owner.IntProperties.ContainsKey(FieldRestDefined)
+                && !owner.HasPart<HearthRestPart>() && owner.GetPart<CampfirePart>()?.FiniteCooking == true
+                && factory?.GetBlueprint("FieldCampfire")?.Parts.ContainsKey("HearthRest") == true)
+                owner.AddPart(new HearthRestPart { MayBurnOutDuringRest = true });
+        }
+
         // "What can I do here?" for the rest: what a night here would cost, only when it could be taken now.
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 45;
@@ -45,6 +61,11 @@ namespace CavesOfOoo.Core
             if (PackableFixturePart.IsInertKit(ParentEntity) || ParentEntity?.GetPart<PhysicsPart>()?.InInventory != null) return;   // a carried hearth explains setting down; the fire's own guide names resting
             var fuel = ParentEntity?.GetPart<FuelPart>();
             guide.How.Add("Press C beside it and choose rest, or rest until a time of day: the fire keeps burning while you sleep, and the row says how much fuel the night takes.");
+            if (MayBurnOutDuringRest)
+            {
+                guide.Needs.Add("Light the fire and make sure no hostile creature is within " + RestSystem.HostileScanRadius + " tiles. You can finish resting even if the fire goes out.");
+                return;
+            }
             guide.Needs.Add("to rest by it: no hostile creature within " + RestSystem.HostileScanRadius + " cells, as for any rest, and a lit fire with fuel enough for the night" + (fuel != null && UsableRate(fuel) ? " (it burns about " + fuel.BurnRate.ToString("G3", System.Globalization.CultureInfo.InvariantCulture) + " fuel for every turn you rest)" : ""));
             guide.Limits.Add("The fuel the night burns is spent. If the fire could not last a normal rest the row is greyed and says what would fix it.");
         }
@@ -116,7 +137,7 @@ namespace CavesOfOoo.Core
             if (fuel.FuelMass <= 0) return ("no_fuel", "The fire has no fuel. Feed it and light it before you settle down.");
             if (!CampfireWorkActions.Hot(fire)) return ("fire_out", "The fire is out. Light it before you settle down.");
             night = Plan(fuel, heat, ticks); int minimum = Math.Min(ticks, RestSystem.RestClockTurns);
-            if (night.BurnTicks >= minimum) return null;
+            if (night.BurnTicks >= minimum || fire.ParentEntity.GetPart<HearthRestPart>()?.MayBurnOutDuringRest == true) return null;
             if (FuelTicks(fuel) < minimum)
                 return ("fuel_short", "The fire would not last the night: it needs about " + FuelFor(fuel, minimum) + " fuel and there are " + (int)Math.Floor(fuel.FuelMass) + ".");
             return ("fire_low", "The fire is burning too low to keep through the night. When it dies down, light it again from a flame.");

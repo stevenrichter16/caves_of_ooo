@@ -180,7 +180,12 @@ namespace CavesOfOoo.Core
                 {
                     case BrewOutcomeKind.Brew:
                         prepared = factory.CreateEntity(BrewBlueprintName);
-                        if (prepared != null) ConfigureBrewItem(prepared, brewResult);
+                        if (prepared != null)
+                        {
+                            ConfigureBrewItem(prepared, brewResult);
+                            if (vessel != null && prepared.GetPart<TonicPart>() is { } bottled)
+                                bottled.EmptyVesselBlueprint = vessel.BlueprintName;
+                        }
                         break;
                     case BrewOutcomeKind.InertSludge:
                         prepared = factory.CreateEntity(SludgeBlueprintName);

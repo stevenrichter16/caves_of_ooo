@@ -13,6 +13,7 @@ namespace CavesOfOoo.Core
     {
         public string ID;
         public string BlueprintName;
+        internal CavesOfOoo.Data.EntityFactory ContentFactory { get; set; }
 
         /// <summary>
         /// All parts attached to this entity.
@@ -440,6 +441,7 @@ namespace CavesOfOoo.Core
             // A split unit is independently selectable, including during Part.Initialize.
             var clone = new Entity { ID = Guid.NewGuid().ToString("N") };
             clone.BlueprintName = BlueprintName;
+            clone.ContentFactory = ContentFactory;
 
             foreach (var kvp in Tags)
                 clone.Tags[kvp.Key] = kvp.Value;
