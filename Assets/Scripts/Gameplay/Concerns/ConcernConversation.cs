@@ -138,6 +138,12 @@ namespace CavesOfOoo.Concerns
         static bool IsDone(ConcernData c, ConcernApproachData a)
             => (NarrativeStatePart.Current?.GetFact(ConcernRegistry.DoneFact(c.Id, a.Id)) ?? 0) > 0;
 
+        // Conversation takes no game time. A payment can satisfy the journal's
+        // triggers while its objective is still waiting for the next tick.
+        static bool OfferFulfilled(ConcernApproachData approach, Entity listener)
+            => approach.Offer?.Count > 0 && approach.Triggers?.Count > 0
+                && ConversationPredicates.CheckAll(approach.Triggers, null, listener);
+
         static ChoiceData Open(string text, string key) => new ChoiceData
         { Text = text, Target = "", Actions = new List<ConversationParam> { new ConversationParam { Key = OpenAction, Value = key } } };
         static ChoiceData Back() => new ChoiceData { Text = "[Back]", Target = "Start" };
@@ -211,7 +217,8 @@ namespace CavesOfOoo.Concerns
             var quest = StoryletPart.Current?.GetQuestState(ConcernRegistry.QuestIdFor(c.Id));
             foreach (var a in c.Approaches)
             {
-                text.Append("\n").Append(quest != null && quest.FinishedObjectives.Contains(a.Id) ? "[x] " : "[ ] ").Append(a.Objective);
+                bool done = quest?.FinishedObjectives.Contains(a.Id) == true || OfferFulfilled(a, listener);
+                text.Append("\n").Append(done ? "[x] " : "[ ] ").Append(a.Objective);
                 if (a.HasConfront && ConcernWorld.SiteOf(c.Id, a.Id) != null && !string.IsNullOrEmpty(a.Confront.Site))
                     text.Append(" - ").Append(a.Confront.Site);
                 if (a.HasRestore && PlaceSiteCatalog.Get(c.Place, a.Restore.Site) is PlaceSiteData site)
@@ -262,7 +269,7 @@ namespace CavesOfOoo.Concerns
                         Actions = new List<ConversationParam> { new ConversationParam { Key = IssueCargoAction, Value = c.Id + "|" + a.Id } } });
             }
             foreach (var a in c.Approaches)
-                if (a.Offer != null && a.Offer.Count > 0 && !string.IsNullOrEmpty(a.OfferText))
+                if (a.Offer != null && a.Offer.Count > 0 && !string.IsNullOrEmpty(a.OfferText) && !OfferFulfilled(a, listener))
                     n.Choices.Add(new ChoiceData { Text = "[" + a.OfferText + "]", Target = "Start",
                         Actions = new List<ConversationParam> { new ConversationParam { Key = OfferAction, Value = c.Id + "|" + a.Id } } });
             n.Choices.Add(new ChoiceData { Text = "[I'm giving this up. I'm telling you so.]", Target = "",
@@ -373,6 +380,7 @@ namespace CavesOfOoo.Concerns
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
             var a = c.Approaches.Find(x => x.Id == parts[1]);
             if (a == null || a.Offer == null || a.Offer.Count == 0) return "no_offer";
+            if (OfferFulfilled(a, listener)) return "already_done";
             if (!ConversationActions.TryExecuteAll(a.Offer, speaker, listener)) return "offer_refused";
             Record("OfferTaken", speaker, c, a.Id);
             return null;

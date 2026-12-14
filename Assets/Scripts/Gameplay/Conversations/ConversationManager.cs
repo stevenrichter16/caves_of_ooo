@@ -197,7 +197,7 @@ namespace CavesOfOoo.Core
         /// trade.]" opens an empty window — the bug this replaced.
         /// Public: pinned by tests.
         /// </summary>
-        public static bool CanTrade(Entity speaker)
+        public static bool CanTrade(Entity speaker, Entity listener = null)
         {
             if (speaker == null) return false;
             var inv = speaker.GetPart<InventoryPart>();
@@ -211,7 +211,7 @@ namespace CavesOfOoo.Core
                 return true;
             if (inv.Objects.Count > 0) return true;
             // A sold-out merchant with coin can still BUY from you.
-            return TradeSystem.GetDrams(speaker) > 0;
+            return TradeSystem.GetDrams(speaker) > 0 || (listener != null && PlaceConsequences.HasFirstCounterLot(listener, speaker));
         }
 
         static bool AuthorsOffering(ConversationData conversation)
@@ -260,7 +260,7 @@ namespace CavesOfOoo.Core
             // The option must never lie: a trader is someone with a
             // stock table (TraderPart), goods on the shelf, or a purse
             // to buy what the player is selling.
-            if (Speaker != null && CanTrade(Speaker))
+            if (Speaker != null && CanTrade(Speaker, Listener))
             {
                 _visibleChoices.Add(new ChoiceData
                 {

@@ -100,6 +100,7 @@ namespace CavesOfOoo.Rendering
             if (PlayerEntity == null || trader == null) return;
             MerchantStockService.ForgetOffer(_deal);
             _stockView?.Dispose();
+            PlaceConsequences.OpenCounter(PlayerEntity, trader, CurrentZone);
             MerchantStockService.Reconcile(trader, trader.SpatialZone, TurnManager.Active?.TickCount ?? 0);
             _stockView = MerchantStockService.BeginView(trader);
             _trader = trader;

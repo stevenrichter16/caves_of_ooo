@@ -287,7 +287,15 @@
       "Condition": "Sumphold.EastCutCleared",
       "Price": 0.97,
       "Remarks": [
-        "The east cut's being worked. Smell the racks."
+        "Spades in the east cut again. The peat-cutters have dry bricks to sell."
+      ],
+      "Stock": [
+        {
+          "Owner": "PeatCutter",
+          "Blueprint": "DriedPeatBrick",
+          "FirstLotAtCounter": true,
+          "Count": 2
+        }
       ],
       "HeardIn": [
         "Tine"
@@ -299,7 +307,15 @@
       "Condition": "Sumphold.PestContract",
       "Price": 1.03,
       "Remarks": [
-        "The Concord's pest man takes a share of every rack now."
+        "The Concord takes its share. The peat-cutters still have a little dry fuel to sell."
+      ],
+      "Stock": [
+        {
+          "Owner": "PeatCutter",
+          "Blueprint": "DriedPeatBrick",
+          "FirstLotAtCounter": true,
+          "Count": 1
+        }
       ]
     },
     {

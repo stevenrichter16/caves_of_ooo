@@ -42,6 +42,24 @@ namespace CavesOfOoo.Tests
             var f = Fire(0, blueprint); Resin(); var row = CellMenu(11, 10).Single(a => a.Command.StartsWith(Prefix));
             Assert.AreEqual(ActionTime.OneAction, row.Time); Assert.True(ChooseRow(row, 11, 10)); Assert.AreEqual(5, f.GetPart<FuelPart>().FuelMass);
         }
+        [Test] public void OneDryPeatBrickAddsTenFuelWithoutLightingAnOrdinaryCampfire()
+        {
+            var fire = Fire(0, "Campfire");
+            var brick = Carry("DriedPeatBrick");
+            Assert.AreEqual("combustible:2", brick.GetPart<ReagentPart>().PropertiesRaw);
+            Assert.False(brick.HasEffect<WetEffect>());
+            brick.GetPart<StackerPart>().StackCount = 2;
+
+            var row = CellMenu(11, 10).Single(action => action.Command.StartsWith(Prefix));
+            StringAssert.Contains("1 dried peat brick", row.Display.ToLowerInvariant());
+            StringAssert.Contains("+10 fuel", row.Display);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.True(Pack.Objects.Contains(brick));
+            Assert.AreEqual(1, Count("DriedPeatBrick"));
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(25, fire.GetPart<ThermalPart>().Temperature);
+        }
         [Test] public void PreviewShowsActualClampedGainAndLostSurplusAndIsFree()
         {
             var f = Fire(29); Resin(); int tick = Clock.TickCount; var row = Rows(f).Single();
@@ -163,7 +181,8 @@ namespace CavesOfOoo.Tests
             Assert.False(Act(f, "FeedReagentFuel|forged"));
             Assert.AreEqual(1, DiagQuery.Apply(new DiagQuery.Filter { Category = "event", Kind = "ReagentFuelRefused", Limit = 10 }).Records.Count);
         }
-        [TestCase("PitchpodResin", 5)] [TestCase("LampOil", 15)] public void TheMaterialExplainsItsFiniteFuelUseWithoutSpendingAnything(string blueprint, int amount)
+        [TestCase("PitchpodResin", 5)] [TestCase("LampOil", 15)] [TestCase("DriedPeatBrick", 10)]
+        public void TheMaterialExplainsItsFiniteFuelUseWithoutSpendingAnything(string blueprint, int amount)
         {
             var item = Carry(blueprint); var text = new System.Collections.Generic.List<string>(); int tick = Clock.TickCount;
             UseGuides.Collect(item, Zone, Zone.GetEntityCell(Actor), Actor, text);

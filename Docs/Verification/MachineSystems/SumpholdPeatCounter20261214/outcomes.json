@@ -1,0 +1,152 @@
+{
+  "verification": "Isolated native Mac player, Unity 6000.3.4f1; Apple M5",
+  "native": {
+    "total": "310",
+    "passed": "310",
+    "failed": "0",
+    "skipped": "0",
+    "inconclusive": "0"
+  },
+  "nativeXmlSHA256": "d416965bb56c2bf40df900a2554648a2f7c39e65b21db98d160757f1ff2ed0bd",
+  "world": {
+    "clear-market-purchased": {
+      "zone": "Overworld.15.6.0",
+      "cell": [
+        46,
+        5
+      ],
+      "hp": "23/42",
+      "turn": 9990,
+      "money": 31,
+      "cutter": true,
+      "stockStamps": {
+        "PlaceStock:Sumphold.EastCutCleared:DriedPeatBrick": 9990,
+        "PlaceStock:Sumphold.PestContract:DriedPeatBrick": null
+      },
+      "bricks": [
+        [
+          "26049",
+          1,
+          "cutter"
+        ],
+        [
+          "58eed3215a0247f7958ff02ce0028c4c",
+          1,
+          "traveler"
+        ]
+      ]
+    },
+    "clear-market-fed": {
+      "zone": "Overworld.15.6.0",
+      "cell": [
+        46,
+        5
+      ],
+      "hp": "23/42",
+      "turn": 10010,
+      "money": 31,
+      "cutter": true,
+      "stockStamps": {
+        "PlaceStock:Sumphold.EastCutCleared:DriedPeatBrick": 9990,
+        "PlaceStock:Sumphold.PestContract:DriedPeatBrick": null
+      },
+      "bricks": [
+        [
+          "26049",
+          1,
+          "cutter"
+        ]
+      ]
+    },
+    "reloaded-fuel": {
+      "zone": "Overworld.15.6.0",
+      "cell": [
+        46,
+        5
+      ],
+      "hp": "23/42",
+      "turn": 10010,
+      "money": 31,
+      "cutter": true,
+      "stockStamps": {
+        "PlaceStock:Sumphold.EastCutCleared:DriedPeatBrick": 9990,
+        "PlaceStock:Sumphold.PestContract:DriedPeatBrick": null
+      },
+      "bricks": [
+        [
+          "26049",
+          1,
+          "cutter"
+        ]
+      ]
+    },
+    "paid-final-stocked": {
+      "zone": "Overworld.15.6.0",
+      "cell": [
+        53,
+        4
+      ],
+      "hp": "31/42",
+      "turn": 9780,
+      "money": 0,
+      "cutter": true,
+      "stockStamps": {
+        "PlaceStock:Sumphold.EastCutCleared:DriedPeatBrick": null,
+        "PlaceStock:Sumphold.PestContract:DriedPeatBrick": 9780
+      },
+      "bricks": [
+        [
+          "26040",
+          1,
+          "cutter"
+        ]
+      ]
+    },
+    "reloaded-contract": {
+      "zone": "Overworld.15.6.0",
+      "cell": [
+        53,
+        4
+      ],
+      "hp": "31/42",
+      "turn": 9780,
+      "money": 0,
+      "cutter": true,
+      "stockStamps": {
+        "PlaceStock:Sumphold.EastCutCleared:DriedPeatBrick": null,
+        "PlaceStock:Sumphold.PestContract:DriedPeatBrick": 9780
+      },
+      "bricks": [
+        [
+          "26040",
+          1,
+          "cutter"
+        ]
+      ]
+    }
+  },
+  "traveler": {
+    "turn": 24337,
+    "zone": "Overworld.16.2.0",
+    "cell": [
+      73,
+      8
+    ],
+    "hp": "11/43",
+    "drams": 705,
+    "carriedEntries": 32,
+    "temper": [
+      [
+        "2075",
+        "ShortSword",
+        1,
+        [
+          "Electrified",
+          "Poison",
+          "Wet"
+        ]
+      ]
+    ],
+    "productionFilesMatched": 4
+  }
+}

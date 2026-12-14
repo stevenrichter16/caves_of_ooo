@@ -119,6 +119,8 @@ namespace CavesOfOoo.Core
         public int Count = 1;
         /// <summary>When declared, the saved working site governs stock. The condition still identifies the existing restock window.</summary>
         public string StableSite;
+        /// <summary>The first lot may also be collected when the buyer opens local trade.</summary>
+        public bool FirstLotAtCounter;
     }
 
     [Serializable]

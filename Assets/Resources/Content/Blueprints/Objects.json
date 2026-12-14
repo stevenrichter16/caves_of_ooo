@@ -28789,6 +28789,75 @@
       ]
     },
     {
+      "Name": "DriedPeatBrick",
+      "Inherits": "ReagentItem",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            {
+              "Key": "DisplayName",
+              "Value": "dried peat brick"
+            },
+            {
+              "Key": "RenderString",
+              "Value": "="
+            },
+            {
+              "Key": "ColorString",
+              "Value": "&w"
+            }
+          ]
+        },
+        {
+          "Name": "Reagent",
+          "Params": [
+            {
+              "Key": "PropertiesRaw",
+              "Value": "combustible:2"
+            },
+            {
+              "Key": "FlavorText",
+              "Value": "Dry peat crumbles into a combustible brewing ingredient."
+            }
+          ]
+        },
+        {
+          "Name": "Material",
+          "Params": [
+            {
+              "Key": "MaterialID",
+              "Value": "Peat"
+            },
+            {
+              "Key": "MaterialTagsRaw",
+              "Value": "Organic,Fuel"
+            }
+          ]
+        },
+        {
+          "Name": "Commerce",
+          "Params": [
+            {
+              "Key": "Value",
+              "Value": "2"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Feeds a campfire for up to 10 fuel. Light the fire separately. The cutter’s spade marks still show along one edge."
+            }
+          ]
+        }
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
       "Name": "FireClay",
       "Inherits": "Item",
       "Parts": [

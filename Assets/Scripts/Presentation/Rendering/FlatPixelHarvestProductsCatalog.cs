@@ -36,7 +36,7 @@ namespace CavesOfOoo.Rendering
             {
                 case "PaleSalt": case "Bone": case "SaltbriarSprig": case "ChoirIron": case "Honeycomb":
                 case "GroveRed": case "Tepuibone": case "KnotflaxCord": case "GlowQuartz": case "Mushroom":
-                case "FireClay": case "SalvagedTimber": case "StoneburrSeed": case "FrostLichen":
+                case "DriedPeatBrick": case "FireClay": case "SalvagedTimber": case "StoneburrSeed": case "FrostLichen":
                 case "MendleafSprig": case "WildBerries": case "GoldCoin": return true;
                 default: return false;
             }
@@ -70,6 +70,7 @@ namespace CavesOfOoo.Rendering
                 case "Mushroom":
                     if (!Meal(owner) || Owned<CookablePart>(owner)?.Into != "RoastedMushroom") return false;
                     group = _items; frame = 4; break;
+                case "DriedPeatBrick":
                 case "FireClay": group = _items; frame = 9; break;
                 case "SalvagedTimber": if (!Recipe(owner, "shape_haft")) return false; group = _items; frame = 10; break;
                 case "StoneburrSeed": if (!Reagent(owner, BrewProperties.Binding)) return false; group = _works; frame = 0; break;

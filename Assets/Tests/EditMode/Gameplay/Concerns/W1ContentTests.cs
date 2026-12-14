@@ -1096,6 +1096,65 @@ namespace CavesOfOoo.Tests
             foreach (var f in frogs) f.FireEvent(GameEvent.New("Died"));
             Tick(); Assert.AreEqual(1, Approach("sumphold.cut"));
             Assert.True(Holds(SumpZone, "Sumphold.EastCutCleared"));
+            MoveTo(sump);
+            PlaceConsequences.OnZoneEntered(player, sump, arriving: true);
+            Assert.AreEqual(2, ConcernItems.CountCarried(cutter, "DriedPeatBrick"));
+        }
+
+        [Test]
+        public void SumpholdsPaidPestOfferCannotBeTakenTwiceBeforeTheNextTick()
+        {
+            const string concern = "sumphold.cut";
+            const string offer = concern + "|pest";
+            var sump = Place(SumpZone, "PeatCutter");
+            var cutter = Who(sump, "PeatCutter");
+            Assert.True(sump.MoveEntity(player, 11, 10));
+            Assert.IsNull(ConcernConversation.Accept(cutter, player, concern));
+            int originalTurn = turn;
+            int purse = TradeSystem.GetDrams(player);
+            Assert.GreaterOrEqual(purse, 60);
+
+            void OpenStatus()
+            {
+                Assert.True(ConversationManager.StartConversation(cutter, player));
+                var openRows = ConversationManager.VisibleChoices.ToList();
+                int index = openRows.FindIndex(row => row.GetAction(ConcernConversation.OpenAction) == "status|" + concern);
+                Assert.GreaterOrEqual(index, 0);
+                Assert.True(ConversationManager.SelectChoice(index));
+            }
+
+            OpenStatus();
+            var offerRows = ConversationManager.VisibleChoices.ToList();
+            var quotedPayment = offerRows.Single(row => row.GetAction(ConcernConversation.OfferAction) == offer);
+            Assert.True(ConversationManager.SelectChoice(offerRows.IndexOf(quotedPayment)));
+            Assert.AreEqual(purse - 30, TradeSystem.GetDrams(player));
+            Assert.AreEqual(1, NarrativeStatePart.Current.GetFact(ConcernRegistry.DoneFact(concern, "pest")));
+
+            ConversationManager.EndConversation();
+            OpenStatus();
+            bool offeredAgain = ConversationManager.VisibleChoices.Any(row => row.GetAction(ConcernConversation.OfferAction) == offer);
+            string refusal = ConcernConversation.TakeOffer(cutter, player, quotedPayment.GetAction(ConcernConversation.OfferAction));
+            Assert.AreEqual((false, true, purse - 30, originalTurn),
+                (offeredAgain, refusal != null, TradeSystem.GetDrams(player), turn),
+                "Reopened payment row, stale-offer refusal, remaining purse and unchanged turn.");
+            ConversationManager.EndConversation();
+            Tick();
+            Assert.True(Holds(SumpZone, "Sumphold.PestContract"));
+            sump.GetEntityCell(cutter).Explored = sump.GetEntityCell(cutter).IsVisible = true;
+            var host = new GameObject("Paid cutter trade");
+            var counter = host.AddComponent<CavesOfOoo.Rendering.TradeUI>();
+            try
+            {
+                counter.CurrentZone = sump;
+                counter.PlayerEntity = player;
+                counter.Open(cutter);
+                Assert.AreEqual(1, ConcernItems.CountCarried(cutter, "DriedPeatBrick"));
+            }
+            finally
+            {
+                counter.Close();
+                UnityEngine.Object.DestroyImmediate(host);
+            }
         }
 
         const string SlipEast = "slip.east", SlipLamps = "Slip.EastLampsLit", SlipNames = "Slip.NamesSaid";

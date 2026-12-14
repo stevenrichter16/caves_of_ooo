@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
@@ -103,6 +104,64 @@ namespace CavesOfOoo.Core
             return "";
         }
 
+        static string StockKey(PlaceConditionData rule, PlaceStockData stock)
+            => StockStamp + rule.Condition + ":" + stock.Blueprint;
+
+        static int TopUp(Entity owner, PlaceConditionData rule, PlaceStockData stock, int turn, bool firstCounterVisit = false)
+        {
+            string key = StockKey(rule, stock);
+            int last = owner.GetIntProperty(key, int.MinValue);
+            if (last != int.MinValue && (long)turn - last <= TraderRestockSystem.RestockIntervalTurns) return 0;
+
+            var inventory = owner.GetPart<InventoryPart>();
+            int have = CavesOfOoo.Concerns.ConcernItems.CountCarried(owner, stock.Blueprint);
+            int added = 0;
+            for (int i = have; i < stock.Count; i++)
+            {
+                var item = ConversationActions.Factory.CreateEntity(stock.Blueprint);
+                if (item != null && inventory.AddObject(item)) added++;
+            }
+            // A partial lot is still issued. Selling it must never open another first lot.
+            if (!firstCounterVisit || have > 0 || added > 0)
+            {
+                owner.SetIntProperty(key, turn);
+                Record("PlaceStocked", rule, owner.BlueprintName + ":" + stock.Blueprint);
+            }
+            return added;
+        }
+
+        static IEnumerable<(PlaceConditionData rule, PlaceStockData stock)> FirstCounterLots(Entity player, Entity trader, Zone zone)
+        {
+            var settlements = SettlementManager.Current;
+            if (settlements == null || ConversationActions.Factory == null || trader == null
+                || !WorldAmbience.IsPresentPlayer(player, zone) || !WorldResourceActions.Nearby(player, trader, zone)
+                || !WorldResourceActions.DisclosedGroundOccupant(trader, zone, zone.GetEntityCell(trader))
+                || trader.GetPart<InventoryPart>() == null || trader.GetStatValue("Hitpoints") <= 0
+                || CombatSystem.IsDeathHandled(trader) || FactionManager.IsHostile(trader, player)) yield break;
+            string place = PlaceSiteCatalog.PlaceAt(zone.ZoneID);
+            foreach (var rule in PlaceConditionCatalog.All)
+            {
+                if (rule.Place != place || rule.Stock == null) continue;
+                foreach (var stock in rule.Stock)
+                    if (stock?.FirstLotAtCounter == true && stock.Owner == trader.BlueprintName
+                        && trader.GetIntProperty(StockKey(rule, stock), int.MinValue) == int.MinValue
+                        && StockAvailable(player, zone, stock, settlements.HasExistingCondition(zone.ZoneID, rule.Condition)))
+                        yield return (rule, stock);
+            }
+        }
+
+        internal static bool HasFirstCounterLot(Entity player, Entity trader)
+        {
+            foreach (var lot in FirstCounterLots(player, trader, trader?.SpatialZone)) return true;
+            return false;
+        }
+
+        internal static void OpenCounter(Entity player, Entity trader, Zone zone)
+        {
+            foreach (var lot in FirstCounterLots(player, trader, zone))
+                TopUp(trader, lot.rule, lot.stock, SettlementManager.Current.GetCurrentTurn(), firstCounterVisit: true);
+        }
+
         /// <summary>Stock top-ups and, on a real arrival, new residents. Returns how many
         /// things were added.</summary>
         public static int OnZoneEntered(Entity player, Zone zone, bool arriving)
@@ -118,21 +177,11 @@ namespace CavesOfOoo.Core
                 if (c.Stock != null && factory != null)
                     foreach (var s in c.Stock)
                     {
-                        if (!StockAvailable(player, zone, s, conditionHolds)) continue;
+                        if (!StockAvailable(player, zone, s, conditionHolds) || (s.FirstLotAtCounter && !arriving)) continue;
                         foreach (var owner in zone.GetAllEntities())
                         {
                             if (owner.BlueprintName != s.Owner || owner.GetPart<InventoryPart>() == null) continue;
-                            string stamp = StockStamp + c.Condition + ":" + s.Blueprint;
-                            int last = owner.GetIntProperty(stamp, int.MinValue);
-                            if (last != int.MinValue && (long)turn - last <= TraderRestockSystem.RestockIntervalTurns) continue;
-                            int have = CavesOfOoo.Concerns.ConcernItems.CountCarried(owner, s.Blueprint);
-                            for (int i = have; i < s.Count; i++)
-                            {
-                                var item = factory.CreateEntity(s.Blueprint);
-                                if (item != null && owner.GetPart<InventoryPart>().AddObject(item)) added++;
-                            }
-                            owner.SetIntProperty(stamp, turn);
-                            Record("PlaceStocked", c, owner.BlueprintName + ":" + s.Blueprint);
+                            added += TopUp(owner, c, s, turn);
                         }
                     }
                 if (conditionHolds && arriving && c.Arrivals != null && factory != null)

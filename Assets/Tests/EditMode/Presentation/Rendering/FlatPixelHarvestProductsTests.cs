@@ -31,6 +31,7 @@ namespace CavesOfOoo.Tests
             new object[] { "ChoirIron", 0, 3 }, new object[] { "Honeycomb", 0, 4 }, new object[] { "GroveRed", 0, 5 },
             new object[] { "Tepuibone", 0, 6 }, new object[] { "KnotflaxCord", 0, 7 },
             new object[] { "GlowQuartz", 1, 6 }, new object[] { "Mushroom", 1, 4 }, new object[] { "FireClay", 1, 9 },
+            new object[] { "DriedPeatBrick", 1, 9 },
             new object[] { "SalvagedTimber", 1, 10 }, new object[] { "StoneburrSeed", 2, 0 }, new object[] { "FrostLichen", 2, 1 },
             new object[] { "MendleafSprig", 2, 2 }, new object[] { "WildBerries", 2, 3 }, new object[] { "GoldCoin", 2, 4 }
         };
@@ -125,7 +126,7 @@ namespace CavesOfOoo.Tests
         [TestCaseSource(nameof(Products))]
         public void RealFactoryProductPaintsNativeAndExactSubjectOutsideOpeningBeforeResourceAssertion(string id, int group, int frame)
         {
-            var owner = Add(id); world = new FlatPixelGreyboxCatalog();
+            var owner = Add(id); var material = owner.GetPart<MaterialPart>(); world = new FlatPixelGreyboxCatalog();
             Assert.False(FlatPixelGreyboxCatalog.IsAdmitted(zone));
             var value = View(); Assert.AreSame(owner, value.Owner);
             Assert.True(value.NativeForeground, "A declared harvested item is still a glyph outside the opening.");
@@ -133,7 +134,8 @@ namespace CavesOfOoo.Tests
             Assert.True(world.TryGetPresentationSubjectSprite(zone, owner, X, Y, out var sprite, out var tint));
             Assert.AreSame(value.ForegroundTile.sprite, sprite); Assert.AreEqual(Color.white, tint);
             Assert.NotNull(owner.GetPart<StackerPart>()); Assert.NotNull(owner.GetPart<CommercePart>());
-            Assert.IsNull(owner.GetPart<MaterialPart>()); Assert.IsNull(owner.GetPart<ThermalPart>());
+            Assert.AreEqual(id == "DriedPeatBrick" ? "Peat" : null, material?.MaterialID);
+            Assert.AreSame(material, owner.GetPart<MaterialPart>()); Assert.IsNull(owner.GetPart<ThermalPart>());
             Assert.AreEqual(id == "GroveRed" ? 3 : 5, owner.GetPart<RenderPart>().RenderLayer);
         }
 
@@ -155,14 +157,22 @@ namespace CavesOfOoo.Tests
 
         [Test] public void AllSeventeenFramesAreCachedWithoutMutatingBorrowedTexturesOrItemState()
         {
-            Create(); var distinct = new HashSet<Tile>();
+            Create(); var frames = new Dictionary<(int, int), Tile>();
             foreach (var row in Rows)
             {
-                var owner = Owner((string)row[0]); int parts = owner.Parts.Count; var tile = Native(owner); Assert.True(distinct.Add(tile));
+                var owner = Owner((string)row[0]); int parts = owner.Parts.Count;
+                var material = owner.GetPart<MaterialPart>();
+                var tile = Native(owner); var region = ((int)row[1], (int)row[2]);
+                if (frames.TryGetValue(region, out var cached)) Assert.AreSame(cached, tile);
+                else
+                {
+                    Assert.False(frames.ContainsValue(tile));
+                    frames.Add(region, tile);
+                }
                 owner.GetPart<RenderPart>().DisplayName = "named material"; owner.GetPart<CommercePart>().Value += 13;
                 owner.GetPart<StackerPart>().StackCount = Math.Min(3, owner.GetPart<StackerPart>().MaxStack);
                 for (int i = 0; i < 8; i++) Assert.AreSame(tile, Native(owner));
-                Assert.AreEqual(parts, owner.Parts.Count); Assert.IsNull(owner.GetPart<MaterialPart>());
+                Assert.AreEqual(parts, owner.Parts.Count); Assert.AreSame(material, owner.GetPart<MaterialPart>());
                 Assert.AreEqual(FilterMode.Bilinear, TextureFor(owner.BlueprintName).filterMode);
                 Assert.AreEqual(TextureWrapMode.Repeat, TextureFor(owner.BlueprintName).wrapMode);
             }
@@ -258,9 +268,11 @@ namespace CavesOfOoo.Tests
         public void AuthoredRecipeTokensAreRequiredButPreparationIsNeverExecutedByArt(string id, string expected)
         {
             Create(); var owner = Owner(id); Native(owner); var recipe = owner.GetPart<PreparationRecipePart>();
-            Assert.AreEqual(expected, recipe.RecipeIds); int count = owner.GetPart<StackerPart>().StackCount;
-            recipe.RecipeIds = "foreign_" + expected.Replace(",", ",foreign_"); Refused(owner);
-            recipe.RecipeIds = expected; Native(owner); Assert.AreEqual(count, owner.GetPart<StackerPart>().StackCount);
+            var authored = recipe.RecipeIds;
+            CollectionAssert.IsSubsetOf(expected.Split(','), authored.Split(','));
+            int count = owner.GetPart<StackerPart>().StackCount;
+            recipe.RecipeIds = "foreign_" + authored.Replace(",", ",foreign_"); Refused(owner);
+            recipe.RecipeIds = authored; Native(owner); Assert.AreEqual(count, owner.GetPart<StackerPart>().StackCount);
         }
         [TestCase("SaltbriarSprig")] [TestCase("Honeycomb")] [TestCase("WildBerries")] [TestCase("Mushroom")]
         public void MealAndCookTransitionRemainTheOriginalProductRatherThanAnAlias(string id)

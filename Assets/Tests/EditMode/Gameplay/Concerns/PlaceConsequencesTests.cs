@@ -4,6 +4,7 @@ using CavesOfOoo.Concerns;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
+using CavesOfOoo.Rendering;
 using CavesOfOoo.Storylets;
 using CavesOfOoo.Skills;
 using NUnit.Framework;
@@ -104,6 +105,190 @@ namespace CavesOfOoo.Tests
             turn += TraderRestockSystem.RestockIntervalTurns + 1;
             PlaceConsequences.OnZoneEntered(player, sill, arriving: true);
             Assert.AreEqual(2, Carried(farmer, "Waterskin"), "topped up again after it");
+        }
+
+        [TestCase("Sumphold.EastCutCleared", 2)]
+        [TestCase("Sumphold.PestContract", 1)]
+        public void ASettledCutOpensLocalPeatFuelStockOnTheOrdinaryRestockClock(string condition, int expectedStock)
+        {
+            const string brick = "DriedPeatBrick";
+            PlaceConditionCatalog.LoadFromJson(File.ReadAllText(Path.Combine(Application.dataPath,
+                "Resources/Content/Data/PlaceConditions.json")));
+            var sumphold = new Zone(SumpholdCompositionPlan.ZoneID);
+            var cutter = factory.CreateEntity("PeatCutter");
+            var distantCutter = factory.CreateEntity("PeatCutter");
+            sill.RemoveEntity(player);
+            sumphold.AddEntity(player, 10, 10);
+            sumphold.AddEntity(cutter, 11, 10);
+            tine.AddEntity(distantCutter, 11, 10);
+
+            PlaceConsequences.OnZoneEntered(player, sumphold, arriving: true);
+            Assert.AreEqual(0, Carried(cutter, brick));
+            Assert.False(TradeSystem.GetTraderStock(cutter).Any(item => item.BlueprintName == brick));
+
+            Assert.IsNull(ConversationActions.ExecuteRequired("SetPlaceCondition", cutter, player, "Sumphold:" + condition));
+            PlaceConsequences.OnZoneEntered(player, sumphold, arriving: true);
+            PlaceConsequences.OnZoneEntered(player, tine, arriving: true);
+            Assert.AreEqual(expectedStock, Carried(cutter, brick));
+            Assert.AreEqual(0, Carried(distantCutter, brick));
+            Assert.True(ConversationManager.CanTrade(cutter));
+
+            var offeredBrick = TradeSystem.GetTraderStock(cutter).First(item => item.BlueprintName == brick);
+            TradeSystem.SetDrams(player, 200);
+            var deal = new BarterDeal(player, cutter);
+            Assert.True(deal.SetTake(offeredBrick, 1));
+            int price = deal.TakeValue;
+            Assert.Greater(price, 0);
+            Assert.True(Barter.TryDeal(deal, out string failure), failure);
+            Assert.AreEqual(200 - price, TradeSystem.GetDrams(player));
+            Assert.AreEqual(1, Carried(player, brick));
+
+            PlaceConsequences.OnZoneEntered(player, sumphold, arriving: true);
+            Assert.AreEqual(expectedStock - 1, Carried(cutter, brick), "reentry alone does not replace a sale");
+            turn += TraderRestockSystem.RestockIntervalTurns;
+            PlaceConsequences.OnZoneEntered(player, sumphold, arriving: true);
+            Assert.AreEqual(expectedStock - 1, Carried(cutter, brick), "still in the cooldown at its boundary");
+            turn++;
+            PlaceConsequences.OnZoneEntered(player, sumphold, arriving: true);
+            Assert.AreEqual(expectedStock, Carried(cutter, brick));
+        }
+
+        [TestCase("Sumphold.EastCutCleared", 2)]
+        [TestCase("Sumphold.PestContract", 1)]
+        public void ASettledCutPresentsItsFirstStockAtTheLocalTradeCounter(string condition, int expectedStock)
+        {
+            const string brick = "DriedPeatBrick";
+            PlaceConditionCatalog.LoadFromJson(File.ReadAllText(Path.Combine(Application.dataPath,
+                "Resources/Content/Data/PlaceConditions.json")));
+            var sumphold = new Zone(SumpholdCompositionPlan.ZoneID);
+            var cutter = factory.CreateEntity("PeatCutter");
+            var elsewhere = factory.CreateEntity("PeatCutter");
+            var unrelated = factory.CreateEntity("Farmer");
+            Assert.True(sill.RemoveEntity(player));
+            Assert.True(sumphold.AddEntity(player, 10, 10));
+            Assert.True(sumphold.AddEntity(cutter, 11, 10));
+            Assert.True(sumphold.AddEntity(unrelated, 10, 11));
+            Assert.True(tine.AddEntity(elsewhere, 11, 10));
+            foreach (var resident in new[] { player, cutter, unrelated })
+            {
+                var cell = sumphold.GetEntityCell(resident);
+                cell.IsVisible = cell.Explored = true;
+            }
+
+            var host = new GameObject("Peat counter test");
+            var trade = host.AddComponent<TradeUI>();
+            trade.PlayerEntity = player;
+            trade.CurrentZone = sumphold;
+            try
+            {
+                var inventory = cutter.GetPart<InventoryPart>();
+                foreach (var goods in inventory.Objects.ToArray()) inventory.RemoveObject(goods);
+                TradeSystem.SetDrams(cutter, 0);
+                Assert.False(ConversationManager.CanTrade(cutter, player));
+                trade.Open(cutter);
+                Assert.AreEqual(0, Carried(cutter, brick), "no local work has been earned");
+                trade.Close();
+
+                Assert.IsNull(ConversationActions.ExecuteRequired("SetPlaceCondition", cutter, player, "Sumphold:" + condition));
+                Assert.True(ConversationManager.CanTrade(cutter, player), "even a cutter with an empty purse offers trade");
+                Assert.AreEqual(0, Carried(cutter, brick), "seeing the dialogue choice cannot issue stock");
+                PlaceConsequences.OnZoneEntered(player, sumphold, arriving: false);
+                Assert.AreEqual(0, Carried(cutter, brick), "a settlement update is not a counter visit");
+                trade.Open(elsewhere);
+                Assert.AreEqual(0, Carried(elsewhere, brick), "a cutter in another place cannot receive this lot");
+                trade.Close();
+                trade.Open(unrelated);
+                Assert.AreEqual(0, Carried(unrelated, brick), "the lot belongs to the cutter");
+                trade.Close();
+                Assert.True(sumphold.MoveEntity(player, 20, 20));
+                trade.Open(cutter);
+                Assert.AreEqual(0, Carried(cutter, brick), "a stale remote counter cannot issue the first lot");
+                trade.Close();
+
+                Assert.True(sumphold.MoveEntity(player, 10, 10));
+                trade.Open(cutter);
+                Assert.AreEqual(expectedStock, Carried(cutter, brick));
+                Assert.That(TradeLedgerTestReader.VisibleText(trade), Does.Contain("dried peat brick").IgnoreCase);
+                Assert.AreEqual(0, Carried(player, brick));
+                trade.Close();
+
+                var stock = cutter.GetPart<InventoryPart>();
+                foreach (var item in stock.Objects.Where(item => item.BlueprintName == brick).ToArray())
+                    Assert.True(stock.RemoveObject(item));
+                PlaceConsequences.OnZoneEntered(player, sumphold, arriving: true);
+                Assert.AreEqual(0, Carried(cutter, brick), "counter and arrival share the exact stocking stamp");
+                turn += TraderRestockSystem.RestockIntervalTurns + 1;
+                Assert.False(ConversationManager.CanTrade(cutter, player), "an empty spent counter has no new offer");
+                PlaceConsequences.OnZoneEntered(player, sumphold, arriving: false);
+                trade.Open(cutter);
+                Assert.AreEqual(0, Carried(cutter, brick), "reopening alone never creates later stock");
+                trade.Close();
+                PlaceConsequences.OnZoneEntered(player, sumphold, arriving: true);
+                Assert.AreEqual(expectedStock, Carried(cutter, brick), "an ordinary return can replenish the lot");
+            }
+            finally
+            {
+                trade.Close();
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
+        public void APartlyFilledFirstLotCannotBeSoldAndIssuedAgainAtTheCounter()
+        {
+            PlaceConditionCatalog.LoadFromJson(File.ReadAllText(Path.Combine(Application.dataPath,
+                "Resources/Content/Data/PlaceConditions.json")));
+            var sumphold = new Zone(SumpholdCompositionPlan.ZoneID);
+            var cutter = factory.CreateEntity("PeatCutter");
+            sill.RemoveEntity(player);
+            sumphold.AddEntity(player, 10, 10);
+            sumphold.AddEntity(cutter, 11, 10);
+            sumphold.GetEntityCell(cutter).IsVisible = sumphold.GetEntityCell(cutter).Explored = true;
+            Assert.IsNull(ConversationActions.ExecuteRequired("SetPlaceCondition", cutter, player, "Sumphold:Sumphold.EastCutCleared"));
+            var inventory = cutter.GetPart<InventoryPart>();
+            inventory.MaxWeight = inventory.GetCarriedWeight() + 1;
+            var host = new GameObject("Cutter with room for one brick");
+            var trade = host.AddComponent<TradeUI>();
+            trade.CurrentZone = sumphold;
+            trade.PlayerEntity = player;
+            try
+            {
+                trade.Open(cutter);
+                Assert.AreEqual(1, Carried(cutter, "DriedPeatBrick"));
+                var brick = inventory.Objects.Single(item => item.BlueprintName == "DriedPeatBrick");
+                trade.Close();
+                Assert.True(inventory.RemoveObject(brick));
+                trade.Open(cutter);
+                Assert.AreEqual(0, Carried(cutter, "DriedPeatBrick"), "the first visit issued its available stock");
+            }
+            finally
+            {
+                trade.Close();
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
+        public void AnOrdinaryPlaceStockRuleRemainsArrivalOnlyAtTheCounter()
+        {
+            Set();
+            var host = new GameObject("Ordinary counter stock test");
+            var trade = host.AddComponent<TradeUI>();
+            trade.PlayerEntity = player;
+            trade.CurrentZone = sill;
+            try
+            {
+                trade.Open(farmer);
+                Assert.AreEqual(0, Carried(farmer, "Waterskin"));
+                trade.Close();
+                PlaceConsequences.OnZoneEntered(player, sill, arriving: true);
+                Assert.AreEqual(2, Carried(farmer, "Waterskin"));
+            }
+            finally
+            {
+                trade.Close();
+                Object.DestroyImmediate(host);
+            }
         }
 
         // ════════════════ arrivals ════════════════
