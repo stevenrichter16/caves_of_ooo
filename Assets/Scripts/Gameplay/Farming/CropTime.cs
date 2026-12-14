@@ -67,16 +67,13 @@ namespace CavesOfOoo.Core
             {
                 if (crop.GrowthTimingVersion == 0)
                 {
-                    if (crop.LastGrowthWorldTick != -1 || crop.GrowthWetTickRemainder != 0)
+                    if (!ValidClockStamp(crop, currentTick))
                         return Reject(crop, "invalid-legacy-stamp");
                     crop.GrowthTimingVersion = CurrentVersion;
                     crop.LastGrowthWorldTick = currentTick;
                     return true;
                 }
-                if (crop.GrowthTimingVersion != CurrentVersion || crop.LastGrowthWorldTick < 0
-                    || crop.LastGrowthWorldTick > currentTick || crop.GrowthWetTickRemainder < 0
-                    || crop.GrowthWetTickRemainder >= WorldTicksPerUnit
-                    || (crop.MoistureTicks == 0 && crop.GrowthWetTickRemainder != 0))
+                if (!ValidClockStamp(crop, currentTick))
                     return Reject(crop, "invalid-clock-stamp");
 
                 // Widen before arithmetic; even a near-int-max valid clock and
@@ -85,7 +82,7 @@ namespace CavesOfOoo.Core
                 if (elapsed == 0) return true;
                 int beforeMoisture = crop.MoistureTicks;
                 long wetTicks = elapsed + crop.GrowthWetTickRemainder;
-                int units = (int)System.Math.Min(wetTicks / WorldTicksPerUnit, (long)beforeMoisture);
+                int units = CompletedWetRounds(wetTicks, beforeMoisture);
                 int remainder = units >= beforeMoisture ? 0 : (int)(wetTicks % WorldTicksPerUnit);
 
                 // Reserve the interval before yield factories/notifications can
@@ -100,6 +97,35 @@ namespace CavesOfOoo.Core
                 return true;
             }
             finally { Updating.Remove(crop); }
+        }
+
+        static int CompletedWetRounds(long wetTicks, int moisture) =>
+            (int)System.Math.Min(wetTicks / WorldTicksPerUnit, moisture);
+
+        internal static bool ValidClockStamp(CropPart crop, int currentTick)
+        {
+            if (crop.GrowthTimingVersion == 0)
+                return crop.LastGrowthWorldTick == -1 && crop.GrowthWetTickRemainder == 0;
+            return crop.GrowthTimingVersion == CurrentVersion && crop.LastGrowthWorldTick >= 0
+                && crop.LastGrowthWorldTick <= currentTick && crop.GrowthWetTickRemainder >= 0
+                && crop.GrowthWetTickRemainder < WorldTicksPerUnit
+                && (crop.MoistureTicks > 0 || crop.GrowthWetTickRemainder == 0);
+        }
+
+        // Read the same already-earned wet time as Reconcile, without advancing
+        // the crop, spending water, or predicting a future shower.
+        internal static (long Remaining, int Moisture, int Stage) WaterUntilHarvest(CropPart crop)
+        {
+            long currentStage = System.Math.Max(1L, (long)crop.TicksPerStage - crop.TicksInStage);
+            long remaining = currentStage + (crop.GrowthStage == 0 ? crop.TicksPerStage : 0L);
+            int elapsedRounds = 0;
+            if (crop.GrowthTimingVersion == CurrentVersion)
+            {
+                long elapsed = (long)WorldClock.CurrentTick - crop.LastGrowthWorldTick;
+                elapsedRounds = CompletedWetRounds(elapsed + crop.GrowthWetTickRemainder, crop.MoistureTicks);
+            }
+            return (System.Math.Max(0L, remaining - elapsedRounds), crop.MoistureTicks - elapsedRounds,
+                elapsedRounds >= currentStage ? 1 : crop.GrowthStage);
         }
 
         internal static bool IsCurrentOwner(CropPart crop, Zone zone)

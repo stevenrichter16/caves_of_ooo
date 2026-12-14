@@ -18,15 +18,20 @@ namespace CavesOfOoo.Core
         /// reconciled while browsing. Each row names one physical carried owner.</summary>
         public static void AddActions(Entity actor, Entity owner, Zone zone, InventoryActionList actions)
         {
-            if (actions == null || CropInvalid(actor, owner, zone, out var crop) != null
-                || crop.GrowthStage == 2 || crop.MoistureTicks >= MoisturePerUnit) return;
+            if (actions == null || CropInvalid(actor, owner, zone, out var crop) != null || crop.GrowthStage == 2) return;
+            var (remaining, moisture, _) = CropTime.WaterUntilHarvest(crop);
+            if (remaining == 0 || moisture >= MoisturePerUnit) return;
+            long added = Math.Min(remaining, MoisturePerUnit) - Math.Min(remaining, moisture);
+            string benefit = added == 0 ? "Enough water already to reach harvest."
+                : $"One measure adds {added} growing {(added == 1 ? "round" : "rounds")}. "
+                    + (remaining <= MoisturePerUnit ? "That will last until harvest." : "Check again when the soil dries.");
             foreach (var vessel in actor.GetPart<InventoryPart>().Objects)
             {
                 if (VesselInvalid(actor, vessel, out var skin, out var liquid) != null || FindVessel(actor, vessel.ID) != vessel) continue;
                 int available = skin != null ? skin.Charges : liquid.Volume;
                 string name = StorageLabels.WithMark(vessel, vessel.GetDisplayName());
-                actions.AddAction("WaterCrop", $"water with {name} (1 of {available})",
-                    Prefix + Uri.EscapeDataString(vessel.ID), '\0', 19);
+                actions.AddActionWithHint("WaterCrop", $"water with {name} (1 of {available})",
+                    Prefix + Uri.EscapeDataString(vessel.ID), benefit, '\0', 19);
             }
         }
 
@@ -151,15 +156,7 @@ namespace CavesOfOoo.Core
             if (!CultivatedSoilPart.IsCultivated(zone, zone.GetEntityCell(owner))) return "unprepared-bed";
             if (crop.GrowthStage < 0 || crop.GrowthStage > (crop.HarvestAtMaturity ? 2 : 1)
                 || crop.MoistureTicks < 0 || crop.TicksInStage < 0 || crop.TicksPerStage <= 0) return "invalid-crop";
-            if (crop.GrowthTimingVersion == 0)
-            {
-                if (crop.LastGrowthWorldTick != -1 || crop.GrowthWetTickRemainder != 0) return "invalid-crop";
-            }
-            else if (crop.GrowthTimingVersion != CropTime.CurrentVersion || crop.LastGrowthWorldTick < 0
-                || crop.LastGrowthWorldTick > WorldClock.CurrentTick || crop.GrowthWetTickRemainder < 0
-                || crop.GrowthWetTickRemainder >= CropTime.WorldTicksPerUnit
-                || (crop.MoistureTicks == 0 && crop.GrowthWetTickRemainder != 0)) return "invalid-crop";
-            return null;
+            return CropTime.ValidClockStamp(crop, WorldClock.CurrentTick) ? null : "invalid-crop";
         }
 
         static Entity FindVessel(Entity actor, string id)

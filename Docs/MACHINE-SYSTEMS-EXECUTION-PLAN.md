@@ -1,3 +1,5 @@
+**December 13 — A camp garden and a trip to town.** A traveler made a hoe, grew two rounds of sumpsieve beside a portable still, sold three pads at Sumphold and returned for the second harvest. In matched conditions, waiting before watering saved one clean measure. [Camp garden playtest](Verification/MachineSystems/CampGarden20261213/README.md)
+
 **December 13 — Payment where Ressa collected the clay.** The original field box pays the same 16 drams as Ressa or the notice. Collecting there saved an eight-square walk. Fresh Continue retained the payment and buyer-held cargo. [Field payment playtest](Verification/MachineSystems/PeatBoxPayment20261213/README.md)
 
 **December 13 — Brinna works at the forge.** Two waits beside Brinna turned one of three earned fire-moss into her daily special before trade. A traveler sold a camp still for 48, bought the exact sword for 57 and kept it through Continue. [Cinderhold playtest](Verification/MachineSystems/CinderholdLocalSmith20261213/README.md)

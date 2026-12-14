@@ -1,0 +1,985 @@
+{
+  "earned-pad": {
+    "tick": 6950,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      7
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          7
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 12,
+        "liquid": "brine"
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "holder": "2699"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23318",
+        "kind": "SumpsieveSeed",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23319",
+        "kind": "SalvagedTimber",
+        "holder": "2699",
+        "StackCount": 2
+      }
+    ]
+  },
+  "crafted-hoe": {
+    "tick": 6960,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      7
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          7
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 12,
+        "liquid": "brine"
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "holder": "2699"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23318",
+        "kind": "SumpsieveSeed",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "dry-seed": {
+    "tick": 7040,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          12
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "23326",
+        "kind": "SumpsieveCrop",
+        "cell": [
+          35,
+          12
+        ],
+        "MoistureTicks": 0,
+        "GrowthStage": 0,
+        "TicksInStage": 0
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 12,
+        "liquid": "brine"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "growing-with-refill": {
+    "tick": 7060,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          12
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "23326",
+        "kind": "SumpsieveCrop",
+        "cell": [
+          35,
+          12
+        ],
+        "MoistureTicks": 38,
+        "GrowthStage": 0,
+        "TicksInStage": 2
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 2,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 8,
+        "liquid": "brine"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "waited-ripe": {
+    "tick": 7540,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          12
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "23326",
+        "kind": "SumpsieveCrop",
+        "cell": [
+          35,
+          12
+        ],
+        "MoistureTicks": 31,
+        "GrowthStage": 2,
+        "TicksInStage": 0
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 8,
+        "liquid": "brine"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "early-ripe": {
+    "tick": 7540,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          12
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "23326",
+        "kind": "SumpsieveCrop",
+        "cell": [
+          35,
+          12
+        ],
+        "MoistureTicks": 32,
+        "GrowthStage": 2,
+        "TicksInStage": 0
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 0,
+        "liquid": ""
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 8,
+        "liquid": "brine"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "first-cut": {
+    "tick": 7550,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          12
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 8,
+        "liquid": "brine"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 3
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23329",
+        "kind": "SumpsieveSeed",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "second-planted": {
+    "tick": 7560,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          12
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "23330",
+        "kind": "SumpsieveCrop",
+        "cell": [
+          35,
+          12
+        ],
+        "MoistureTicks": 0,
+        "GrowthStage": 0,
+        "TicksInStage": 0
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 8,
+        "liquid": "brine"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 3
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "second-refilled": {
+    "tick": 7580,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          12
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "23330",
+        "kind": "SumpsieveCrop",
+        "cell": [
+          35,
+          12
+        ],
+        "MoistureTicks": 38,
+        "GrowthStage": 0,
+        "TicksInStage": 2
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 2,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 4,
+        "liquid": "brine"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 3
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "second-cut": {
+    "tick": 8070,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          12
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "23331",
+        "kind": "SumpsievePad",
+        "cell": [
+          35,
+          12
+        ],
+        "StackCount": 1
+      },
+      {
+        "id": "23332",
+        "kind": "SumpsievePad",
+        "cell": [
+          35,
+          12
+        ],
+        "StackCount": 1
+      },
+      {
+        "id": "23333",
+        "kind": "SumpsieveSeed",
+        "cell": [
+          35,
+          12
+        ],
+        "StackCount": 1
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 4,
+        "liquid": "brine"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 3
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "full-pack": {
+    "tick": 7540,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          12
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "23326",
+        "kind": "SumpsieveCrop",
+        "cell": [
+          35,
+          12
+        ],
+        "MoistureTicks": 31,
+        "GrowthStage": 2,
+        "TicksInStage": 0
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 8,
+        "liquid": "brine"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "overflow-kept": {
+    "tick": 7550,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      34,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          34,
+          12
+        ],
+        "Drams": 3
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "23327",
+        "kind": "SumpsievePad",
+        "cell": [
+          35,
+          12
+        ],
+        "StackCount": 1
+      },
+      {
+        "id": "23328",
+        "kind": "SumpsievePad",
+        "cell": [
+          35,
+          12
+        ],
+        "StackCount": 1
+      },
+      {
+        "id": "23329",
+        "kind": "SumpsieveSeed",
+        "cell": [
+          35,
+          12
+        ],
+        "StackCount": 1
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 8,
+        "liquid": "brine"
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      }
+    ]
+  },
+  "sold": {
+    "tick": 8170,
+    "zone": "Overworld.15.6.0",
+    "cell": [
+      42,
+      5
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          42,
+          5
+        ],
+        "Drams": 6
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 4,
+        "liquid": "brine"
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "23255",
+        "StackCount": 3
+      }
+    ]
+  },
+  "sale-kept": {
+    "tick": 8170,
+    "zone": "Overworld.15.6.0",
+    "cell": [
+      42,
+      5
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          42,
+          5
+        ],
+        "Drams": 6
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 4,
+        "liquid": "brine"
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "23255",
+        "StackCount": 3
+      }
+    ]
+  },
+  "recovered-harvest": {
+    "tick": 8270,
+    "zone": "Overworld.15.7.0",
+    "cell": [
+      35,
+      12
+    ],
+    "hp": "42/42",
+    "selectedObjects": [
+      {
+        "id": "2699",
+        "kind": "Player",
+        "cell": [
+          35,
+          12
+        ],
+        "Drams": 6
+      },
+      {
+        "id": "15138",
+        "kind": "CampStill",
+        "cell": [
+          33,
+          12
+        ]
+      },
+      {
+        "id": "9873",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 1,
+        "liquid": "water"
+      },
+      {
+        "id": "10242",
+        "kind": "LiquidFlask",
+        "holder": "2699",
+        "Volume": 4,
+        "liquid": "brine"
+      },
+      {
+        "id": "23325",
+        "kind": "WoodenHoe",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23333",
+        "kind": "SumpsieveSeed",
+        "holder": "2699",
+        "StackCount": 1
+      },
+      {
+        "id": "23332",
+        "kind": "SumpsievePad",
+        "holder": "2699",
+        "StackCount": 2
+      },
+      {
+        "id": "23316",
+        "kind": "SumpsievePad",
+        "holder": "23255",
+        "StackCount": 3
+      }
+    ]
+  },
+  "travelerCompatibility": {
+    "pre-forge": {
+      "tick": 12797,
+      "zone": "Overworld.10.10.0",
+      "version": 8,
+      "cell": [
+        40,
+        4
+      ],
+      "hp": "43/43",
+      "money": 496,
+      "temper": 0,
+      "effects": [],
+      "packEntryCount": 31
+    },
+    "post-quench": {
+      "tick": 12837,
+      "zone": "Overworld.10.10.0",
+      "version": 8,
+      "cell": [
+        36,
+        6
+      ],
+      "hp": "43/43",
+      "money": 496,
+      "temper": 1,
+      "effects": [
+        "Electrified",
+        "Poison",
+        "Wet"
+      ],
+      "packEntryCount": 30
+    }
+  }
+}

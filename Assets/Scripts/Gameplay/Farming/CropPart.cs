@@ -242,7 +242,7 @@ namespace CavesOfOoo.Core
                 || cell == null || cell.ParentZone != zone || !cell.IsVisible
                 || owner.SpatialZone != zone || !ReferenceEquals(zone.GetEntityCell(owner), cell)
                 || !cell.Objects.Contains(owner) || GrowthStage < 0 || GrowthStage > (HarvestAtMaturity ? 2 : 1)
-                || MoistureTicks < 0 || TicksPerStage <= 0 || TicksInStage < 0)
+                || MoistureTicks < 0 || TicksPerStage <= 0 || TicksInStage < 0 || !CropTime.ValidClockStamp(this, WorldClock.CurrentTick))
                 return null;
             var render = owner.GetPart<RenderPart>();
             var physics = owner.GetPart<PhysicsPart>();
@@ -252,12 +252,16 @@ namespace CavesOfOoo.Core
                 return null;
             if (HarvestAtMaturity && GrowthStage == 2)
                 return "Growth: ripe. Cutting this plant yields " + HarvestContents() + ". Leave it on the ground or gather it into your pack. The prepared bed can be planted again.";
-            return "Growth: " + (GrowthStage == 0 ? "seed" : "sprout") + ". Soil is "
-                + (MoistureTicks > 0 ? "moist; growth continues." : "dry; growth is paused.")
+            var (remaining, moisture, stage) = CropTime.WaterUntilHarvest(this);
+            if (remaining == 0) return "Growth: ready to mature. No more water needed.";
+            string water = moisture >= remaining ? " Enough water to reach harvest."
+                : $" Soil water covers {moisture} of {remaining} remaining growing {(remaining == 1 ? "round" : "rounds")}.";
+            return "Growth: " + (stage == 0 ? "seed" : "sprout") + ". Soil is "
+                + (moisture > 0 ? "moist; growth continues." : "dry; growth is paused.") + water
                 + " Conjure Rain nearby to water this crop, or use a carried vessel of clean water on a prepared bed. "
                 + (HarvestAtMaturity ? "At maturity, harvest onto the ground or directly into your pack."
                     : "At maturity, produce falls here to pick up.")
-                + " Growth follows passing world time while the soil is moist." + CropRain.Examine(this, zone, cell);
+                + CropRain.Examine(this, zone, cell);
         }
 
         private void MarkOwnCellDirty(string source)

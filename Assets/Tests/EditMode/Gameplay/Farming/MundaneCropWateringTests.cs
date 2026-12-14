@@ -58,6 +58,148 @@ namespace CavesOfOoo.Tests
         InventoryAction[] Rows(Entity crop) => WorldInteractionSystem.GatherActions(crop, Player())
             .Where(a => a.Command.StartsWith(Prefix, StringComparison.Ordinal)).ToArray();
 
+        [TestCase(0, 0, 24, 0, 40)]
+        [TestCase(0, 0, 24, 39, 1)]
+        [TestCase(1, 16, 24, 0, 8)]
+        [TestCase(0, 0, 7, 0, 14)]
+        public void WaterRowQuotesOnlyAdditionalUsefulGrowingRounds(int stage, int progress, int stageLength,
+            int stored, int additional)
+        {
+            var owner = Planted(water: stored, stage: stage, length: stageLength);
+            var crop = owner.GetPart<CropPart>();
+            crop.TicksInStage = progress;
+            var vessel = Vessel("flask");
+            var spare = Vessel("gourd", 2);
+            string noun = additional == 1 ? "round" : "rounds";
+
+            InventoryAction row = null;
+            for (int view = 0; view < 2; view++)
+            {
+                row = Rows(owner).Single(option => !option.IsDisabled && option.Command == Command(vessel));
+                Assert.That(row.Display, Does.Contain("1 of 3"));
+                Assert.That(row.Display + " " + row.Hint,
+                    Does.Match($@"(?i)\badds {additional} growing {noun}\b"));
+            }
+            AssertState(crop, stage, progress, stored);
+            Assert.AreEqual(0, crop.LastGrowthWorldTick);
+            Assert.AreEqual(0, Clock.TickCount);
+            Assert.AreEqual(3, Units(vessel));
+            Assert.AreEqual(2, Units(spare));
+
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(owner, row.Command), Player(), Zone).Success);
+            Assert.AreEqual(2, Units(vessel));
+            Assert.AreSame(Player(), vessel.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(2, Units(spare));
+            AssertState(crop, stage, progress, 40);
+            Assert.False(Zone.GetCell(5, 5).Objects.Any(item => item.HasPart<LiquidPoolPart>()));
+            Assert.False(Zone.TileState.HasCoating(5, 5, "water"));
+        }
+
+        [Test]
+        public void EnoughForTheRemainingGrowthIsClearBeforeAnOptionalTopUp()
+        {
+            var owner = Planted(water: 9, stage: 1, length: 24);
+            var crop = owner.GetPart<CropPart>();
+            crop.TicksInStage = 16;
+            var vessel = Vessel();
+
+            var row = Rows(owner).Single(choice => choice.Command == Command(vessel) && !choice.IsDisabled);
+            Assert.That(row.Display, Does.Contain("1 of 3"));
+            Assert.That(row.Display + " " + row.Hint, Does.Contain("enough water already").IgnoreCase
+                .And.Not.Contain("adds 31 growing rounds"));
+            AssertState(crop, 1, 16, 9);
+            Assert.AreEqual(0, Clock.TickCount);
+            Assert.AreEqual(3, Units(vessel));
+            Assert.True(Act(owner, vessel));
+            Assert.AreEqual(2, Units(vessel));
+            AssertState(crop, 1, 16, 40);
+        }
+
+        private string ExamineVisibleCrop(Entity owner)
+        {
+            var cell = Zone.GetEntityCell(owner);
+            cell.IsVisible = cell.Explored = true;
+            var document = ExamineDocumentBuilder.BuildWorld(owner, Zone, cell, Player());
+            Assert.NotNull(document, "The actually visible world crop must remain inspectable.");
+            Assert.True(ExamineDocumentBuilder.IsCurrentSubject(document));
+            return string.Join("\n", document.Sections.Select(section => section.Text));
+        }
+
+        [Test]
+        public void WorldExamineAndWaterQuoteProjectTheSameEarnedWetTimeWithoutAdvancingIt()
+        {
+            var owner = Planted(water: 3, length: 24);
+            var crop = owner.GetPart<CropPart>();
+            crop.TicksInStage = 23;
+            var vessel = Vessel("flask");
+            Clock.AdvanceClock(19);
+
+            string read = ExamineVisibleCrop(owner);
+            Assert.That(read, Does.Contain("Growth: sprout").And.Contain("covers 2 of 24 remaining growing rounds"));
+            var row = Rows(owner).Single(choice => choice.Command == Command(vessel) && !choice.IsDisabled);
+            Assert.That(row.Display + " " + row.Hint, Does.Contain("adds 22 growing rounds"));
+            Assert.AreEqual(read, ExamineVisibleCrop(owner));
+            AssertState(crop, 0, 23, 3);
+            Assert.AreEqual(0, crop.LastGrowthWorldTick);
+            Assert.AreEqual(0, crop.GrowthWetTickRemainder);
+            Assert.AreEqual(19, Clock.TickCount);
+            Assert.AreEqual(3, Units(vessel));
+
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(owner, row.Command), Player(), Zone).Success);
+            AssertState(crop, 1, 0, 40);
+            Assert.AreEqual(19, crop.LastGrowthWorldTick);
+            Assert.AreEqual(9, crop.GrowthWetTickRemainder);
+            Assert.AreEqual(2, Units(vessel));
+        }
+
+        [TestCase(99, 0, 0, 3)]
+        [TestCase(CropTime.CurrentVersion, 0, -20, 3)]
+        [TestCase(CropTime.CurrentVersion, 0, 20, 3)]
+        [TestCase(CropTime.CurrentVersion, 20, 0, 3)]
+        [TestCase(CropTime.CurrentVersion, 0, 1, 0)]
+        [TestCase(0, 0, 0, 3)]
+        [TestCase(0, -1, 1, 3)]
+        public void ACorruptCropClockOffersNoGrowthClaimAndCannotSpendWater(int version, int last, int fraction, int moisture)
+        {
+            var owner = Planted(water: moisture, length: 24);
+            var crop = owner.GetPart<CropPart>();
+            crop.GrowthTimingVersion = version;
+            crop.LastGrowthWorldTick = last;
+            crop.GrowthWetTickRemainder = fraction;
+            var vessel = Vessel("flask");
+            Clock.AdvanceClock(19);
+
+            Assert.That(ExamineVisibleCrop(owner), Does.Not.Contain("Growth:").And.Not.Contain("Soil water covers"));
+            Assert.IsEmpty(Rows(owner));
+            Assert.False(Act(owner, vessel));
+            AssertState(crop, 0, 0, moisture);
+            Assert.AreEqual((version, last, fraction), (crop.GrowthTimingVersion, crop.LastGrowthWorldTick, crop.GrowthWetTickRemainder));
+            Assert.AreEqual(3, Units(vessel));
+        }
+
+        [Test]
+        public void ValidLegacyCropIsReadableWithoutInventingElapsedGrowth()
+        {
+            var owner = Planted(water: 3, length: 24);
+            var crop = owner.GetPart<CropPart>();
+            crop.TicksInStage = 23;
+            crop.GrowthTimingVersion = 0;
+            crop.LastGrowthWorldTick = -1;
+            var vessel = Vessel("flask");
+            Clock.AdvanceClock(19);
+
+            Assert.That(ExamineVisibleCrop(owner), Does.Contain("Growth: seed").And.Contain("covers 3 of 25 remaining growing rounds"));
+            Assert.That(Rows(owner).Single(row => row.Command == Command(vessel)).Hint, Does.Contain("adds 22 growing rounds"));
+            Assert.AreEqual((0, -1, 0), (crop.GrowthTimingVersion, crop.LastGrowthWorldTick, crop.GrowthWetTickRemainder));
+            AssertState(crop, 0, 23, 3);
+            Assert.AreEqual(3, Units(vessel));
+
+            Assert.True(Act(owner, vessel));
+            AssertState(crop, 0, 23, 40);
+            Assert.AreEqual((CropTime.CurrentVersion, 19, 0), (crop.GrowthTimingVersion, crop.LastGrowthWorldTick, crop.GrowthWetTickRemainder));
+            Assert.AreEqual(2, Units(vessel));
+        }
+
         [TestCase("skin")] [TestCase("gourd")] [TestCase("flask")]
         public void ExactCarriedWaterUnitTopsOnePreparedCropWithoutMakingAPool(string kind)
         {

@@ -1,3 +1,5 @@
+**Sodden Fen camp gardening, second pass.** Earned seed, a timber hoe, brine from the pack and a camp still supported two harvests by Sella’s shelter. A trip to Sumphold paid three drams. The traveler returned for the second crop. A controlled full pack left the complete yield at the bed through Continue. [Camp garden playtest](Verification/MachineSystems/CampGarden20261213/README.md)
+
 **Peat Works fitting and route payoff.** A seller can keep working beside the still after Ressa collects one measure, or walk back to the rig to claim payment and take both measures for repair. Matched play earned 16 drams either way. [Field payment playtest](Verification/MachineSystems/PeatBoxPayment20261213/README.md)
 
 **December 13 — Witness an earned harvest reach the shop shelf.** A local idle weaponsmith can work one actual quench or ore into a due special. A second Cinderhold visit tested ordinary consignment away from the forge. Both saved outcomes retained exact stock. [Cinderhold playtest](Verification/MachineSystems/CinderholdLocalSmith20261213/README.md)

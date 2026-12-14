@@ -1,3 +1,5 @@
+**Watering a crop with a finite flask.** The watering action shows the extra growing rounds one measure supplies up to harvest. Examine uses the same saved progress and moisture. A field still can supply clean water from brine, and the player can leave a harvest on the bed for later. [Camp garden playtest](Verification/MachineSystems/CampGarden20261213/README.md)
+
 **Collect a field sale at its source.** Ressa’s clay payment becomes claimable at the seller’s original camp-box placement when the physical pickup succeeds. The box, buyer and notice draw from one account. Losing access to the box leaves the other claim points available. [Field payment playtest](Verification/MachineSystems/PeatBoxPayment20261213/README.md)
 
 **A weaponsmith can spend a working turn at the forge.** A due lot, a physically held input and a ready forge within two clear squares let the traveler witness the work. Shop visits and local pickup orders share that lot. A smith walking away preserves the materials for later. [Cinderhold playtest](Verification/MachineSystems/CinderholdLocalSmith20261213/README.md)
