@@ -1055,6 +1055,26 @@ namespace CavesOfOoo.Core
             CookablePart.RestoreLakePerchRecipe(entity, reader.Factory);
             HarvestablePart.RestoreChopSalvage(entity, reader.Factory);
             PreparationRecipePart.RestoreFlaskRecipes(entity);
+            RestoreWardOilRecipeParts(entity, reader.Factory);
+        }
+
+        private static void RestoreWardOilRecipeParts(Entity entity, EntityFactory factory)
+        {
+            if (entity.BlueprintName is not (MaterialProcessInputPart.WardOilSource or "LanternOilRecipe")
+                || !entity.HasTag("Item") || entity.HasTag("Creature") || entity.HasTag("Terrain")
+                || entity.GetPart<PhysicsPart>() is not { Takeable: true } || factory?.Blueprints == null
+                || !factory.Blueprints.TryGetValue(entity.BlueprintName, out var blueprint) || blueprint?.Parts == null) return;
+
+            const string recipe = MaterialProcessInputPart.WardOilRecipeId;
+            if (entity.BlueprintName == MaterialProcessInputPart.WardOilSource
+                && !entity.HasPart<MaterialProcessInputPart>()
+                && blueprint.Parts.TryGetValue("MaterialProcessInput", out var source)
+                && source.TryGetValue(nameof(MaterialProcessInputPart.ProcessIds), out var ids) && ids == recipe)
+                entity.AddPart(new MaterialProcessInputPart { ProcessIds = recipe });
+            else if (entity.BlueprintName == "LanternOilRecipe" && !entity.HasPart<RecipeBookPart>()
+                && blueprint.Parts.TryGetValue("RecipeBook", out var book)
+                && book.TryGetValue(nameof(RecipeBookPart.RecipeIds), out var lessons) && lessons == recipe)
+                entity.AddPart(new RecipeBookPart { RecipeIds = recipe });
         }
 
         // These residents shipped with a generic 999 HP limit. Keep their actual

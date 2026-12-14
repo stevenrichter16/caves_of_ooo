@@ -35,6 +35,7 @@ namespace CavesOfOoo.Core
         {
             var rows = WorldInteractionSystem.GatherCellActions(target, cell, actor);
             ConsolidateSingleVessel(rows);
+            var stillRecipes = TakeStillRecipes(rows, target);
             string management = ManagementHeading(target);
             bool still = management == ManageStill;
             bool box = management == ManageBox;
@@ -52,6 +53,11 @@ namespace CavesOfOoo.Core
                 GroupRepeatedRows(rows, management, ArrangePickup);
                 GroupRepeatedRows(rows, management, PumpLiquid);
                 GroupRepeatedRows(rows, management, ManageFitting);
+                if (stillRecipes.Count > 0)
+                {
+                    int brew = rows.FindLastIndex(row => row.Name is "Brew" or "BrewBatch");
+                    rows.InsertRange(brew + 1, stillRecipes);
+                }
                 return rows;
             }
 
@@ -61,6 +67,7 @@ namespace CavesOfOoo.Core
             {
                 AddGroup(Process, "Settle mire, bake fire clay, or distil brine.");
                 AddGroup(Brew, "Choose your reagents and brew one mix or a full batch.");
+                result.AddRange(stillRecipes);
             }
             AddGroup(PickupPlan, GroupHint(PickupPlan));
             AddGroup(ArrangePickup, GroupHint(ArrangePickup), allowSingle: false);
@@ -126,13 +133,29 @@ namespace CavesOfOoo.Core
                 string management = ManagementHeading(target);
                 rows = heading is LacquerGear or SetBowerSign
                     ? BenchGroupMembers(offered, heading)
-                    : offered.Where(row => Section(row, management) == heading).ToList();
+                    : offered.Where(row => Section(row, management) == heading
+                        && (heading != Carried || !IsCampStill(target) || !IsReadyStillRecipe(row))).ToList();
             }
             if (heading == Process) CombineBakeDestinations(rows);
             else NameItemChoices(rows);
             rows.Add(new InventoryAction("ToolGroupBack", "<< back", WorldInteractionSystem.ToolGroupBackPrefix + heading, '\0', 0));
             return rows;
         }
+
+        private static IReadOnlyList<InventoryAction> TakeStillRecipes(List<InventoryAction> rows, Entity target)
+        {
+            if (target?.HasPart<AlchemyStillPart>() != true) return Array.Empty<InventoryAction>();
+            // Keep the original carried source and quoted station. Another
+            // still can share this tile without supplying this target's row.
+            var bound = rows.Where(row => IsReadyStillRecipe(row) && row.VisibleWorldTarget == target).ToList();
+            rows.RemoveAll(IsReadyStillRecipe);
+            return bound;
+        }
+
+        private static bool IsReadyStillRecipe(InventoryAction row)
+            => !row.IsDisabled && row.Via != null && row.VisibleWorldTarget != null
+                && MaterialProcessInputPart.IsCommand(row.Command)
+                && MaterialProcessRegistry.Get(row.RecipeId)?.WorkKind == AlchemyStillPart.WorkKind;
 
         private static void NameItemChoices(List<InventoryAction> rows)
         {

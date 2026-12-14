@@ -76,6 +76,7 @@ namespace CavesOfOoo.Core
             bool canUseSieve = !shelteredWinnow && stock == null && SeedFramePart.IsKnotflaxWork(definition);
             var station = shelteredWinnow ? (work as ShelteredWinnowWorkReceipt)?.AirTool
                 : canUseSieve ? VisibleSeedFrame(actor, zone)
+                : kind == AlchemyStillPart.Kind ? VisibleAlchemyStill(actor, zone)
                 : kind == null ? work?.Tool : StationQuery.Resolve(actor, zone, kind);
             if (station == null && canUseSieve)
             {
@@ -126,16 +127,20 @@ namespace CavesOfOoo.Core
         {
             "ForgeCold" => ForgeWorkReceipt.Kind,
             SeedFramePart.WorkKind => SeedFramePart.Kind,
+            AlchemyStillPart.WorkKind => AlchemyStillPart.Kind,
             _ => null
         };
         static bool VisibleStation(Entity actor,Entity station,Zone zone,string kind)
-            => StationQuery.Near(actor,station,zone,kind) && zone.GetEntityCell(station) is Cell cell && cell.IsVisible && cell.Explored;
-        internal static Entity VisibleSeedFrame(Entity actor, Zone zone)
+            => StationQuery.Near(actor,station,zone,kind) && zone.GetEntityCell(station) is Cell cell && cell.IsVisible && cell.Explored
+                && (kind != AlchemyStillPart.Kind || WorldResourceActions.DisclosedGroundOccupant(station, zone, cell));
+        internal static Entity VisibleSeedFrame(Entity actor, Zone zone) => FindVisibleStation(actor, zone, SeedFramePart.Kind);
+        internal static Entity VisibleAlchemyStill(Entity actor, Zone zone) => FindVisibleStation(actor, zone, AlchemyStillPart.Kind);
+        static Entity FindVisibleStation(Entity actor, Zone zone, string kind)
         {
             var candidates = new List<StationCandidate>();
-            StationQuery.Collect(actor, zone, SeedFramePart.Kind, candidates);
+            StationQuery.Collect(actor, zone, kind, candidates);
             return candidates.FirstOrDefault(candidate => candidate.Ready
-                && VisibleStation(actor, candidate.Station, zone, SeedFramePart.Kind)).Station;
+                && VisibleStation(actor, candidate.Station, zone, kind)).Station;
         }
         internal bool ContextCurrent()
             => ForgePart.Factory==Factory && (sizeStock==null?MaterialProcessRegistry.Get(Definition.Id)==Definition

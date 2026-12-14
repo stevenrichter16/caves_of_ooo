@@ -328,6 +328,19 @@
       ],
       "ActionText": "winnow",
       "LossText": "discard dry chaff"
+    },
+    {
+      "Id": "make_ward_oil",
+      "SourceBlueprint": "LampOil",
+      "Mode": "Process",
+      "WorkKind": "AlchemyStill",
+      "InputCount": 1,
+      "AdditionalInputBlueprints": ["FireMoss", "PaleSalt"],
+      "AdditionalInputCounts": [1, 1],
+      "OutputBlueprints": ["WardOil"],
+      "OutputCounts": [1],
+      "ActionText": "make ward oil",
+      "LossText": "reuse the lamp oil's container"
     }
   ]
 }

@@ -801,6 +801,363 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ Sill's arc ════════════════
 
+        private const string SillLanternConcern = "sill.lantern";
+
+        private void OpenSillLanternDialogue(Entity speaker, string conversation)
+        {
+            ConversationManager.EndConversation();
+            ConversationLoader.LoadAll();
+            speaker.GetPart<ConversationPart>().ConversationID = conversation;
+            speaker.Properties["SettlementId"] = SillZone;
+            Assert.True(ConversationManager.StartConversation(speaker, player));
+        }
+
+        private static void ChooseSillLanternDialogue(Func<ChoiceData, bool> predicate)
+        {
+            int index = ConversationManager.VisibleChoices.ToList().FindIndex(choice => predicate(choice));
+            Assert.GreaterOrEqual(index, 0);
+            Assert.True(ConversationManager.SelectChoice(index));
+        }
+
+        private static void AssertWardOilDirections(string text, bool includeMerchant = true)
+        {
+            Assert.That(text, Does.Match(@"(?i)\b(?:one|1)\s+(?:(?:portion|measure|flask|dose|unit)\s+of\s+)?ward[ -]oil\b"));
+            Assert.That(text, Does.Match(@"(?i)\brecipe\b"));
+            if (includeMerchant)
+                Assert.That(text, Does.Match(@"(?i)\bmerchant\b"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SillLanternElderExplainsTheOilOnFirstAndRepeatVisits(bool alreadyGiven)
+        {
+            var sill = Place(SillZone, "Elder");
+            var elder = Who(sill, "Elder");
+            OpenSillLanternDialogue(elder, "Elder_Well_1");
+            ChooseSillLanternDialogue(choice => choice.Target == "LanternHint");
+            if (!alreadyGiven)
+            {
+                AssertWardOilDirections(ConversationManager.CurrentText);
+                Assert.That(ConversationManager.CurrentText, Does.Match(@"(?i)\bkindle\b"));
+                return;
+            }
+            ChooseSillLanternDialogue(choice => choice.GetAction("GiveItem") == "LanternOilRecipe");
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "LanternOilRecipe"));
+            Assert.False(ConversationManager.VisibleChoices.Any(choice => choice.Target == "LanternHint"));
+            ChooseSillLanternDialogue(choice => choice.Target == "AlreadyGaveLanternRecipe");
+            AssertWardOilDirections(ConversationManager.CurrentText);
+        }
+
+        [Test]
+        public void SillLanternWardenExplainsTheOilBeforeThePlayerHasIt()
+        {
+            var sill = Place(SillZone, "Warden");
+            OpenSillLanternDialogue(Who(sill, "Warden"), "Warden_Lantern_1");
+            Assert.False(ConversationManager.VisibleChoices.Any(choice => choice.Target == "LanternReforge"));
+            ChooseSillLanternDialogue(choice => choice.Target == "LanternTrouble");
+            AssertWardOilDirections(ConversationManager.CurrentText);
+            Assert.That(ConversationManager.CurrentText, Does.Match(@"(?i)\belder\b"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SillLanternConcernExplainsTheChoiceBeforeAndAfterAcceptance(bool accepted)
+        {
+            var sill = Place(SillZone, "Warden");
+            var warden = Who(sill, "Warden");
+            if (accepted) Assert.IsNull(ConcernConversation.Accept(warden, player, SillLanternConcern));
+            var node = accepted ? Status(warden, SillLanternConcern)
+                : ConcernConversation.BuildNode("pitch|" + SillLanternConcern, warden, player);
+            AssertWardOilDirections(node.Text, includeMerchant: !accepted);
+            if (!accepted) Assert.That(node.Text, Does.Match(@"(?i)\belder\b"));
+        }
+
+        [Test]
+        public void SillLanternUsesTheVillageMerchantsOneWardOilAndKeepsTheEldersRecipe()
+        {
+            var sill = Place(SillZone);
+            var population = new VillagePopulationBuilder(
+                new PointOfInterest(POIType.Village, "Sill", "Villagers", 1), SettlementManager.Current);
+            Assert.True(population.BuildZone(sill, factory, new System.Random(64)));
+            var elder = Who(sill, "Elder");
+            var warden = Who(sill, "Warden");
+            Assert.IsNull(ConcernConversation.Accept(warden, player, SillLanternConcern));
+            OpenSillLanternDialogue(elder, "Elder_Well_1");
+            ChooseSillLanternDialogue(choice => choice.Target == "LanternHint");
+            ChooseSillLanternDialogue(choice => choice.GetAction("GiveItem") == "LanternOilRecipe");
+            var inventory = player.GetPart<InventoryPart>();
+            var recipe = inventory.Objects.Single(item => item.BlueprintName == "LanternOilRecipe");
+            var merchant = Who(sill, "Merchant");
+            var oil = TradeSystem.GetTraderStock(merchant).Single(item => item.BlueprintName == "WardOil");
+            int price = TradeSystem.GetBuyPrice(oil, TradeSystem.GetTradePerformance(player), merchant);
+            int purse = TradeSystem.GetDrams(player);
+            Assert.Positive(price);
+            Assert.True(TradeSystem.BuyFromTrader(player, merchant, oil, out var reason), reason);
+            Assert.AreEqual(purse - price, TradeSystem.GetDrams(player));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "WardOil"));
+            CollectionAssert.Contains(inventory.Objects, oil);
+
+            OpenSillLanternDialogue(warden, "Warden_Lantern_1");
+            ChooseSillLanternDialogue(choice => choice.Target == "LanternReforge");
+            ChooseSillLanternDialogue(choice => choice.GetAction("ResolveSettlementSite") == "VillageLantern:LanternReforge");
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "WardOil"));
+            CollectionAssert.Contains(inventory.Objects, recipe);
+            Assert.AreEqual(RepairMethodId.LanternReforge, PlaceSites.Site("Sill", "VillageLantern").ResolvedByMethod);
+            Assert.AreEqual(RepairStage.StableRepair, PlaceSites.Site("Sill", "VillageLantern").Stage);
+            Tick();
+            Assert.AreEqual(1, Approach(SillLanternConcern));
+        }
+
+        [Test]
+        public void SillLanternKindleAndContractRemainSeparateFromWardOil()
+        {
+            var sill = Place(SillZone, "Warden");
+            var warden = Who(sill, "Warden");
+            Assert.IsNull(ConcernConversation.Accept(warden, player, SillLanternConcern));
+            player.Properties["KnowsKindleRite"] = "true";
+            OpenSillLanternDialogue(warden, "Warden_Lantern_1");
+            ChooseSillLanternDialogue(choice => choice.Target == "KindleRite");
+            ChooseSillLanternDialogue(choice => choice.GetAction("ResolveSettlementSite") == "VillageLantern:KindleRite");
+            var site = PlaceSites.Site("Sill", "VillageLantern");
+            Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
+            Assert.AreEqual(turn + SettlementRepairDefinitions.KindleRelapseTurns, site.RelapseAtTurn);
+            Tick();
+            Assert.AreEqual(0, Approach(SillLanternConcern));
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "WardOil"));
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "LanternOilRecipe"));
+            var authoredContract = ConcernRegistry.Get(SillLanternConcern).Approaches
+                .Single(approach => approach.Id == "contract").Offer
+                .Single(action => action.Key == "ContractPlaceRepair");
+            Assert.AreEqual("Sill:VillageLantern:40", authoredContract.Value);
+            var contract = Status(warden, SillLanternConcern).Choices.Single(choice =>
+                choice.GetAction(ConcernConversation.OfferAction) == SillLanternConcern + "|contract");
+            int purse = TradeSystem.GetDrams(player);
+            Assert.True(ConversationActions.TryExecuteAll(contract.Actions, warden, player));
+            Assert.AreEqual(purse - 40, TradeSystem.GetDrams(player));
+            Assert.AreEqual(RepairStage.StableRepair, site.Stage);
+            Assert.AreEqual(RepairMethodId.Contracted, site.ResolvedByMethod);
+            Tick();
+            Assert.AreEqual(2, Approach(SillLanternConcern));
+        }
+
+        private const string WardOilRecipeId = "make_ward_oil";
+
+        private void WithWardOilCatalogue(Action test)
+        {
+            var oldForge = ForgePart.Factory;
+            var oldStill = AlchemyStillPart.Factory;
+            var oldHarvest = HarvestablePart.Factory;
+            try
+            {
+                ForgePart.Factory = AlchemyStillPart.Factory = HarvestablePart.Factory = factory;
+                MaterialProcessRegistry.ResetForTests();
+                MaterialProcessRegistry.LoadDefaults();
+                test();
+            }
+            finally
+            {
+                ForgePart.Factory = oldForge;
+                AlchemyStillPart.Factory = oldStill;
+                HarvestablePart.Factory = oldHarvest;
+                MaterialProcessRegistry.ResetForTests();
+            }
+        }
+
+        private (Zone zone, Entity still) SillWardOilStill(string blueprint = "AlchemyStill")
+        {
+            var zone = Place(SillZone, blueprint);
+            var still = Who(zone, blueprint);
+            Assert.True(zone.MoveEntity(still, 11, 10));
+            zone.GetCell(11, 10).IsVisible = zone.GetCell(11, 10).Explored = true;
+            return (zone, still);
+        }
+
+        private static Entity LegacyWardOilOwner(Entity item, Part laterPart)
+        {
+            if (laterPart != null) Assert.True(item.RemovePart(laterPart));
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(item, factory);
+            Assert.AreEqual(item.ID, loaded.ID);
+            return loaded;
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SillWardOilPaperTeachesOnlyItsBatchAndTheStillSpendsExactlyOneOfEachInput(bool legacy)
+        {
+            WithWardOilCatalogue(() =>
+            {
+                var (zone, still) = SillWardOilStill();
+                var inventory = player.GetPart<InventoryPart>();
+                var paper = factory.CreateEntity("LanternOilRecipe");
+                var oil = factory.CreateEntity("LampOil");
+                oil.GetPart<StackerPart>().StackCount = 2;
+                if (legacy)
+                {
+                    paper = LegacyWardOilOwner(paper, paper.GetPart<RecipeBookPart>());
+                    oil = LegacyWardOilOwner(oil, oil.GetPart<MaterialProcessInputPart>());
+                }
+                Assert.True(inventory.AddObject(paper));
+                Assert.True(inventory.AddObject(oil));
+                Give("FireMoss", 2);
+                Give("PaleSalt", 2);
+
+                var read = InventorySystem.GetActions(player, paper)
+                    .SingleOrDefault(row => row.Name == RecipeBookPart.ReadCommand && !row.IsDisabled);
+                Assert.NotNull(read, "the physical lantern paper teaches the ward oil process");
+                Assert.True(InventorySystem.PerformAction(player, paper, read.Command, zone));
+                var knowledge = player.GetPart<RecipeKnowledgePart>();
+                Assert.False(knowledge.KnowsAll);
+                CollectionAssert.AreEqual(new[] { WardOilRecipeId }, knowledge.KnownIds);
+                CollectionAssert.Contains(inventory.Objects, paper);
+
+                var work = InventorySystem.GetActions(player, oil)
+                    .Single(row => row.RecipeId == WardOilRecipeId && !row.IsDisabled);
+                Assert.AreEqual(PackRecipeCategory.AlchemySupplies, work.RecipeCategory);
+                Assert.That(work.Command, Does.Contain("|" + still.ID + "|"));
+                Assert.That(work.Display + " " + work.Hint, Does.Contain("ward oil").IgnoreCase);
+                if (legacy)
+                {
+                    var worldWork = WorldInteractionSystem.GatherCellActions(still, zone.GetEntityCell(still), player)
+                        .Single(row => row.RecipeId == WardOilRecipeId && !row.IsDisabled);
+                    Assert.AreSame(oil, worldWork.Via);
+                    Assert.AreEqual(work.Command, worldWork.Command);
+                    work = worldWork;
+                }
+                Assert.True(InventorySystem.PerformAction(player, work.Via ?? oil, work.Command, zone));
+                Assert.AreEqual(1, ConcernItems.CountCarried(player, "WardOil"));
+                Assert.AreEqual(1, ConcernItems.CountCarried(player, "LampOil"));
+                Assert.AreEqual(1, oil.GetPart<StackerPart>().StackCount);
+                CollectionAssert.Contains(inventory.Objects, oil);
+                Assert.AreEqual(1, ConcernItems.CountCarried(player, "FireMoss"));
+                Assert.AreEqual(1, ConcernItems.CountCarried(player, "PaleSalt"));
+                CollectionAssert.Contains(inventory.Objects, paper);
+            });
+        }
+
+        [TestCase("FireMoss")]
+        [TestCase("PaleSalt")]
+        [TestCase("still")]
+        [TestCase("loose still")]
+        [TestCase("late")]
+        public void SillWardOilRefusesStaleWorkWithoutLosingTheRemainingInputs(string interruption)
+        {
+            WithWardOilCatalogue(() =>
+            {
+                var (zone, still) = SillWardOilStill();
+                Give("LampOil", 1);
+                Give("FireMoss", 1);
+                Give("PaleSalt", 1);
+                var inventory = player.GetPart<InventoryPart>();
+                var oil = inventory.Objects.Single(item => item.BlueprintName == "LampOil");
+                var order = InventorySystem.GetActions(player, oil)
+                    .SingleOrDefault(row => row.RecipeId == WardOilRecipeId && !row.IsDisabled);
+                Assert.NotNull(order, "the prepared traveler originally had a valid still quote");
+                var observer = new AfterWardOilWork { Interrupt = () => Assert.True(zone.RemoveEntity(still)) };
+                if (interruption == "late") player.AddPart(observer);
+                else if (interruption == "still") Assert.True(zone.RemoveEntity(still));
+                else if (interruption == "loose still") still.AddPart(new InstallablePart { State = InstallablePart.Loose });
+                else Assert.True(inventory.RemoveObject(inventory.Objects.Single(item => item.BlueprintName == interruption)));
+                var remaining = inventory.Objects.ToArray();
+
+                Assert.False(InventorySystem.PerformAction(player, oil, order.Command, zone));
+                CollectionAssert.AreEquivalent(remaining, inventory.Objects);
+                Assert.AreEqual(0, ConcernItems.CountCarried(player, "WardOil"));
+                Assert.False(InventorySystem.GetActions(player, oil).Any(row => row.RecipeId == WardOilRecipeId && !row.IsDisabled));
+                if (interruption == "late") Assert.True(observer.Ran, "the actual action had reached the late observer");
+            });
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SillWardOilMenuPlacesOneBoundRecipeBesideBrewing(bool portable)
+        {
+            WithWardOilCatalogue(() =>
+            {
+                var (zone, still) = SillWardOilStill(portable ? "CampStill" : "AlchemyStill");
+                if (portable)
+                {
+                    still.AddPart(new InstallablePart { Mode = InstallablePart.Portable, State = InstallablePart.Installed });
+                    still.AddPart(new InstallationMarkerPart { Origin = HeldFixtureActions.PlayerOrigin });
+                    still.GetPart<PhysicsPart>().Takeable = false;
+                }
+                Give("LampOil", 1);
+                Give("FireMoss", 1);
+                Give("PaleSalt", 1);
+                var inventory = player.GetPart<InventoryPart>();
+                var oil = inventory.Objects.Single(item => item.BlueprintName == "LampOil");
+                var fireMoss = inventory.Objects.Single(item => item.BlueprintName == "FireMoss");
+                var tile = zone.GetEntityCell(still);
+                Entity second = null;
+                if (!portable)
+                {
+                    second = factory.CreateEntity("AlchemyStill");
+                    Assert.True(zone.AddEntity(second, tile.X, tile.Y));
+                }
+                var quote = InventorySystem.GetActions(player, oil)
+                    .Single(row => row.RecipeId == WardOilRecipeId && !row.IsDisabled);
+                if (second != null && quote.Command.Split('|')[2] == second.ID)
+                    (still, second) = (second, still);
+
+                var rows = WorldMenuLayout.Target(still, tile, player);
+                var work = rows.Single(row => row.RecipeId == WardOilRecipeId && !row.IsDisabled);
+                Assert.AreSame(oil, work.Via);
+                Assert.AreEqual(quote.Command, work.Command);
+                Assert.That(work.Command, Does.Contain("|" + still.ID + "|"));
+                int brew = portable
+                    ? rows.FindIndex(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == WorldMenuLayout.Brew)
+                    : rows.FindLastIndex(row => row.Name is "Brew" or "BrewBatch");
+                Assert.GreaterOrEqual(brew, 0);
+                Assert.AreEqual(brew + 1, rows.IndexOf(work));
+
+                string toggle = CraftingMarkPart.ToggleCommandPrefix + fireMoss.ID;
+                if (portable)
+                {
+                    Assert.True(WorldMenuLayout.Children(tile, player, WorldMenuLayout.Brew, still, pile: false)
+                        .Any(row => row.Command == toggle));
+                    Assert.False(WorldMenuLayout.Children(tile, player, WorldMenuLayout.Carried, still, pile: false)
+                        .Any(row => row.RecipeId == WardOilRecipeId));
+                }
+                else
+                {
+                    Assert.Greater(rows.FindIndex(row => row.Command == toggle), rows.IndexOf(work));
+                    Assert.False(WorldMenuLayout.Target(second, tile, player)
+                        .Any(row => row.RecipeId == WardOilRecipeId));
+                    Assert.True(zone.RemoveEntity(second));
+                }
+
+                var chest = factory.CreateEntity("Chest");
+                Assert.True(zone.AddEntity(chest, 10, 11));
+                var chestCell = zone.GetEntityCell(chest);
+                chestCell.IsVisible = chestCell.Explored = true;
+                var chestRows = WorldMenuLayout.Target(chest, chestCell, player);
+                Assert.True(chestRows.Any(row => row.Command == "OpenContainer"));
+                Assert.False(chestRows.Any(row => row.RecipeId == WardOilRecipeId));
+
+                still.GetPart<RenderPart>().Visible = false;
+                Assert.False(WorldMenuLayout.Target(still, tile, player)
+                    .Any(row => row.RecipeId == WardOilRecipeId && !row.IsDisabled));
+                Assert.AreEqual(1, ConcernItems.CountCarried(player, "LampOil"));
+                Assert.AreEqual(0, ConcernItems.CountCarried(player, "WardOil"));
+            });
+        }
+
+        private sealed class AfterWardOilWork : Part
+        {
+            internal Action Interrupt;
+            internal bool Ran;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command")?.StartsWith(
+                    "MaterialProcess|" + WardOilRecipeId + "|", StringComparison.Ordinal) == true)
+                {
+                    Ran = true;
+                    Interrupt();
+                }
+                return true;
+            }
+        }
+
         [Test] public void TheBridgeMoneyFollowsTheWellAndTheLetterStrikesIt()
         {
             var sill = Place(SillZone, "Elder", "WellKeeper"); var elder = Who(sill, "Elder");

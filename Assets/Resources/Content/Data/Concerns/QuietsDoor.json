@@ -14,7 +14,7 @@
         }
       ],
       "Withheld": "Not yet. The founding-wall tender needs a chip of tepuibone. You'll find it on the Stump's slopes. Olderdeep opens in the Grovelands, two atlas squares west of Cinderhold. Go down two levels there to find her. Come back when our people count you a friend.",
-      "Pitch": "Sit low; the light's tired. Our warden went up to the lip when the green went strange last time. The green came back. She didn't. Third row now, by the cold wall, and nobody to go up. The Dim is coming again; you can see it at the edge of the patch. The ward-jars are nearly dry. Ward is made from sari venom, and the sari sit at the lip above us, in upstairs light. We don't go up. You do. Upstairs folk sell an oil that does the same work, near enough. It smells of upstairs. We'd use it.",
+      "Pitch": "Sit low; the light's tired. Our warden went up to the lip when the green went strange last time. The green came back. She didn't. Third row now, by the cold wall, and nobody to go up. The Dim is coming again; you can see it at the edge of the patch. The ward-jars are nearly dry. Ward is made from sari venom, and the sari sit at the lip above us, in upstairs light. We don't go up. You do. Upstairs folk sell an oil that does the same work, near enough. Three portions of ward oil would fill our jars. It smells of upstairs. We'd use it.",
       "Thanks": "The jars are full. When the Dim comes we'll be quiet in it. You'll be welcome to be quiet with us.",
       "Approaches": [
         {
@@ -46,8 +46,8 @@
         {
           "Id": "oil",
           "Kind": "Supply",
-          "Label": "Bring down three flasks of upstairs ward oil.",
-          "Objective": "Bring the Quiet three flasks of ward oil",
+          "Label": "Bring three portions of ward oil, bought or made.",
+          "Objective": "Bring the Quiet three portions of ward oil",
           "Supply": {
             "Blueprint": "WardOil",
             "Count": 3

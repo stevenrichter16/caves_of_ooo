@@ -1,3 +1,5 @@
+**December 14 — Make or buy ward oil.** A copied traveler returned from a shallow ore cache, made the oil in Sill, and used it for the watch lantern or took a mixed purchase and batch to Kelmra. The original delivery could lose its reward during the turn between payment and reporting. The giver now acknowledges receipt immediately. [Ward oil playtest](Verification/MachineSystems/WardOil20261214/README.md)
+
 **December 14 — Tool returns across regional counters.** Completed the Tally–Tine–Tally sieve circuit on an existing traveler, with a matched local return, 214 targeted tests, independent review and fresh Continue. Tine retained its own fishing net. [Regional loan playtest](Verification/MachineSystems/RegionalToolReturns20261214/README.md)
 
 **December 14 — Restored ordinary access to Sill’s armor shop.** Checked the new public approaches, the older town’s actual purchase and fresh Continue, and the inactive Sill in a separate copy of the current save. The 146 targeted checks passed. [Sill armorer playtest](Verification/MachineSystems/SillShopAccess20261214/README.md)

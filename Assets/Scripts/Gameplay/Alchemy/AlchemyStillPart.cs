@@ -19,10 +19,12 @@ namespace CavesOfOoo.Core
     /// </summary>
     public class AlchemyStillPart : Part, IStationCapability, IMenuStatus, IDescribeUse, IDescribeUseRows
     {
+        internal const string Kind = "still";
+        internal const string WorkKind = "AlchemyStill";
         public override string Name => "AlchemyStill";
 
         // ── station capability (Docs/MACHINE-STATIONS.md): the still keeps its older presence-only rule ──
-        static readonly string[] StationKinds = { "still" };
+        static readonly string[] StationKinds = { Kind };
         public System.Collections.Generic.IReadOnlyList<string> Kinds => StationKinds;
         public int Reach => 1;
         public ReadinessMode Readiness => ReadinessMode.PresenceOnly;
@@ -46,6 +48,7 @@ namespace CavesOfOoo.Core
             }
             guide.How.Add("Stand beside the still and press C toward it.");
             guide.Choices.Add("Pick reagents from your pack and choose brew the mix.");
+            guide.Choices.Add("Choose make ward oil with packaged lamp oil, fire-moss and pale-salt. Ward oil reuses the lamp oil's container.");
             guide.Limits.Add("Use one empty flask per dose of liquid brew.");
             guide.Notes.Add("The menu previews the brew. Choose brew a full batch to repeat the mix with the reagents you have.");
             guide.WhyNot = "you are not beside it";
@@ -158,6 +161,6 @@ namespace CavesOfOoo.Core
         /// with an AlchemyStillPart. False when the zone is null or the
         /// actor isn't placed in it.
         /// </summary>
-        public static bool IsNearStill(Entity actor, Zone zone) => StationQuery.NearPresence(actor, zone, "still");
+        public static bool IsNearStill(Entity actor, Zone zone) => StationQuery.NearPresence(actor, zone, Kind);
     }
 }

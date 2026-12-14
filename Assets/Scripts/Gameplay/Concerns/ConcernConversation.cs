@@ -123,7 +123,7 @@ namespace CavesOfOoo.Concerns
         {
             foreach (var c in ConcernRegistry.All)
             {
-                if (StateOf(c, speaker, listener) != State.Working) continue;
+                if (StateOf(c, speaker, listener) != State.Working || ReceivedSupply(c) != null) continue;
                 foreach (var a in c.Approaches)
                 {
                     if (!a.HasCarry || a.Carry.Place != place || a.Carry.Recipient != speaker.BlueprintName) continue;
@@ -137,6 +137,16 @@ namespace CavesOfOoo.Concerns
 
         static bool IsDone(ConcernData c, ConcernApproachData a)
             => (NarrativeStatePart.Current?.GetFact(ConcernRegistry.DoneFact(c.Id, a.Id)) ?? 0) > 0;
+
+        // A full handover is durable immediately. Its journal outcome and reward still await their usual turn and report.
+        static ConcernApproachData ReceivedSupply(ConcernData concern, ConcernApproachData except = null)
+            => concern.Approaches.Find(approach => approach != except && approach.HasSupply && IsDone(concern, approach));
+
+        internal static bool IsPaidSupplyRepairAlternative(Entity speaker, Entity listener, string place, string site)
+            => speaker != null && PlaceOf(speaker) == place && ConcernRegistry.All.Any(concern => OwnedBy(concern, speaker, place)
+                && StateOf(concern, speaker, listener) is State.Working or State.Reportable
+                && concern.Approaches.Any(approach => approach.HasRestore && approach.Restore.Site == site)
+                && ReceivedSupply(concern) != null);
 
         // Conversation takes no game time. A payment can satisfy the journal's
         // triggers while its objective is still waiting for the next tick.
@@ -211,6 +221,15 @@ namespace CavesOfOoo.Concerns
                 var waiting = Node("status|" + c.Id, booked + " The Concord will take its tithe once the weir is working.");
                 waiting.Choices.Add(Back());
                 return waiting;
+            }
+            if (ReceivedSupply(c) is { } received)
+            {
+                var state = StateOf(c, speaker, listener);
+                var delivery = Node("status|" + c.Id, "[x] " + received.Objective + "\n\nSupplies received."
+                    + (state == State.Working ? " After your next turn, speak to me again to report the job." : ""));
+                if (state == State.Reportable) delivery.Choices.Add(Open("[Report back.]", "report|" + c.Id));
+                delivery.Choices.Add(Back());
+                return delivery;
             }
             var text = new StringBuilder(string.IsNullOrWhiteSpace(c.DecisionNote) ? "\"Any word on it?\"" : c.DecisionNote);
             text.Append('\n');
@@ -339,6 +358,7 @@ namespace CavesOfOoo.Concerns
             if (c == null || sp == null) return "unknown_concern";
             var state = StateOf(c, speaker, listener);
             if (state != State.Offerable && state != State.Working && state != State.Reportable) return "nothing_to_refuse";
+            if (ReceivedSupply(c) != null) return "supply_already_received";
             string q = ConcernRegistry.QuestIdFor(id);
             if (state == State.Offerable) { sp.StartQuest(new QuestState { QuestId = q }); sp.SetGiver(q, speaker, speaker?.SpatialZone); }
             if (!sp.RefuseQuest(q, listener)) return "refuse_failed";
@@ -378,6 +398,7 @@ namespace CavesOfOoo.Concerns
             var c = parts != null && parts.Length == 2 ? ConcernRegistry.Get(parts[0]) : null;
             if (c == null) return "unknown_concern";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
+            if (ReceivedSupply(c) != null) return "supply_already_received";
             var a = c.Approaches.Find(x => x.Id == parts[1]);
             if (a == null || a.Offer == null || a.Offer.Count == 0) return "no_offer";
             if (OfferFulfilled(a, listener)) return "already_done";
@@ -424,6 +445,7 @@ namespace CavesOfOoo.Concerns
             if (a == null || !a.HasSupply) return "no_supply";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
             if (IsDone(c, a)) return "already_done";
+            if (ReceivedSupply(c) != null) return "supply_already_received";
             if (!string.IsNullOrEmpty(a.Supply.MaterialGrade) || a.Supply.FoodPortions) return "material_supply_requires_quote";
             if (a.Supply.MeasuredUnitsPerItem != 0) return "measured_supply_requires_quote";
             if (!ConcernItems.TakeCarried(listener, a.Supply.Blueprint, a.Supply.Count)) return "short";
@@ -525,6 +547,7 @@ namespace CavesOfOoo.Concerns
                 && CanMeasureSupply(Concern, Approach, Speaker, Listener) && !FactionManager.IsHostile(Speaker, Listener)
                 && ReferenceEquals(ConcernRegistry.Get(Concern.Id), Concern) && Concern.Approaches.Contains(Approach)
                 && NarrativeStatePart.Current == Narrative && Narrative.GetFact(Fact) == (paid ? 1 : 0)
+                && ReceivedSupply(Concern, paid ? Approach : null) == null
                 && Approach.Supply == supply && supply.MeasuredLiquid == Liquid && supply.Count == required
                 && (Measures.Length == 1 || supply.MixMeasuredWithItems)
                 && (Items.Length == 0 || supply.MixMeasuredWithItems && supply.Blueprint == supplyBlueprint
@@ -653,6 +676,7 @@ namespace CavesOfOoo.Concerns
             if (a == null || !a.HasCarry) return "no_cargo";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
             if (IsDone(c, a)) return "already_done";
+            if (ReceivedSupply(c) != null) return "supply_already_received";
             string key = ConcernItems.CargoKey(c.Id, a.Id);
             if (ConcernItems.FindCargo(listener, a.Carry.Item, key) != null) return "already_carried";
             var item = ConversationActions.Factory?.CreateEntity(a.Carry.Item);
@@ -674,6 +698,7 @@ namespace CavesOfOoo.Concerns
             if (c == null) return "unknown_concern";
             if (a == null || !a.HasCarry) return "no_cargo";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
+            if (ReceivedSupply(c) != null) return "supply_already_received";
             if (speaker?.BlueprintName != a.Carry.Recipient || PlaceOf(speaker) != a.Carry.Place) return "wrong_recipient";
             var item = ConcernItems.FindCargo(listener, a.Carry.Item, ConcernItems.CargoKey(c.Id, a.Id));
             if (item == null) return "not_carried";

@@ -165,7 +165,7 @@
       "Faction": "Villagers",
       "Tier": 1,
       "Title": "The Watch Lantern",
-      "Pitch": "The watch lantern gutters every few nights. The kindle rite gets it lit again but the ward oil is nearly spent, and without it the light doesn't carry past the hedges. The recipe is somewhere; the oil can be made. Or the Concord sells a sealed lantern that never needs us at all. They say.",
+      "Pitch": "The watch lantern gutters every few nights. The kindle rite gets it lit again, but the light hardly reaches the hedges. The elder has the lantern oil recipe. Bring it back with one ward oil. You can make the oil at an alchemy still or buy it from a village merchant who has some. The Concord will put in a sealed lantern for 40 drams.",
       "Thanks": "The lantern burns all night now, and the watch can see the road to the bend.",
       "Requires": [
         {
@@ -177,8 +177,8 @@
         {
           "Id": "reforge",
           "Kind": "Restore",
-          "Label": "Fill the reservoir with ward oil you make from the recipe, and reseal the housing.",
-          "Objective": "Reforge the watch lantern with ward oil",
+          "Label": "Bring the lantern oil recipe and one ward oil, bought or made, to the warden.",
+          "Objective": "Bring Sill’s warden the lantern oil recipe and one ward oil",
           "Triggers": [
             {
               "Key": "IfPlaceSiteStage",

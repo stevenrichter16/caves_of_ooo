@@ -53,6 +53,11 @@ namespace CavesOfOoo.Core
                 else if (StationQuery.Resolve(actor, zone, SeedFramePart.Kind) == null)
                     misses.Add(new Miss(NoStation, "Stand beside an intact public seed frame."));
             }
+            else if (d.WorkKind == AlchemyStillPart.WorkKind)
+            {
+                if (MaterialProcessPlan.VisibleAlchemyStill(actor, zone) == null)
+                    misses.Add(new Miss(NoStation, "Stand beside a working alchemy still."));
+            }
             else if (ForgeWorkReceipt.Resolve(actor, zone) == null)
             {
                 bool acceptsAnvil = AnvilPointWorkReceipt.Supports(d);

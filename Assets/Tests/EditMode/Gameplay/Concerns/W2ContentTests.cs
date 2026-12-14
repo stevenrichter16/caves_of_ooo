@@ -491,6 +491,96 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(PlayerReputation.LIKED_THRESHOLD + 3, PlayerReputation.Get("CatacombFolk"));
         }
 
+        [Test] public void AcceptedWardOilIsAcknowledgedBeforeTickAndCannotBeAbandoned()
+        {
+            const string concern = "quiet.dim";
+            PlayerReputation.Set("CatacombFolk", PlayerReputation.LIKED_THRESHOLD);
+            var quiet = Place(QuietZone, "Elder"); var elder = Who(quiet, "Elder");
+            Assert.IsNull(ConcernConversation.Accept(elder, player, concern));
+            Give("WardOil", 2);
+            var partial = Status(elder, concern);
+            StringAssert.Contains("[ ] Bring the Quiet three portions of ward oil (you carry 2 of 3)", partial.Text);
+            Assert.False(HasChoice(partial, "Hand over 3"));
+            var staleAbandon = Choice(partial, "giving this up");
+
+            Give("WardOil", 4);
+            var before = Status(elder, concern);
+            var stalePayment = Choice(before, "Hand over 3");
+            Take(elder, before, "Hand over 3");
+            Assert.AreEqual(3, ConcernItems.CountCarried(player, "WardOil"));
+            Assert.AreEqual(0, Approach(concern), "acknowledgement does not advance game time or apply the outcome");
+            Assert.AreEqual("not_reportable", ConcernConversation.Report(elder, player, concern));
+            var accepted = ConversationManager.CurrentNode;
+            StringAssert.Contains("[x] Bring the Quiet three portions of ward oil", accepted.Text);
+            StringAssert.Contains("your next turn", accepted.Text);
+            Assert.False(HasChoice(accepted, "giving this up"));
+            Assert.False(HasChoice(accepted, "Hand over 3"));
+            Assert.False(ConversationActions.TryExecuteAll(staleAbandon.Actions, elder, player));
+            Assert.False(ConversationActions.TryExecuteAll(stalePayment.Actions, elder, player));
+            Assert.AreEqual(3, ConcernItems.CountCarried(player, "WardOil"));
+
+            Tick();
+            Assert.AreEqual(2, Approach(concern));
+            Assert.True(Holds(QuietZone, "Quiet.WardFromOil"));
+            Assert.False(ConversationActions.TryExecuteAll(staleAbandon.Actions, elder, player));
+            Assert.IsNull(ConcernConversation.Report(elder, player, concern));
+            Assert.True(storylets.IsQuestCompleted(ConcernRegistry.QuestIdFor(concern)));
+        }
+
+        [Test] public void AcceptedCompositionResinBlocksStaleAlternativeOffer()
+        {
+            const string concern = "posy.composition", posyZone = "Overworld.5.9.0";
+            var posy = Place(posyZone, "Elder"); var elder = Who(posy, "Elder");
+            Assert.IsNull(ConcernConversation.Accept(elder, player, concern));
+            Give("PitchpodResin", 2);
+            var before = Status(elder, concern);
+            var staleAlternative = Choice(before, "Stand where she places you");
+            Take(elder, before, "Hand over 2");
+            Assert.False(HasChoice(ConversationManager.CurrentNode, "Stand where she places you"));
+            Assert.False(ConversationActions.TryExecuteAll(staleAlternative.Actions, elder, player));
+            Tick();
+            Assert.AreEqual(1, Approach(concern));
+            Assert.True(Holds(posyZone, "Posy.CompositionSealed"));
+            Assert.False(Holds(posyZone, "Posy.YouWereHeld"));
+        }
+
+        [Test] public void SuppliedPumpConcernBlocksItsStaleRepairUntilReported()
+        {
+            const string concern = "cinderhold.pump";
+            var town = Place(CinderholdCompositionPlan.ZoneID, "Elder"); var elder = Who(town, "Elder");
+            Assert.True(town.MoveEntity(player, 11, 10));
+            foreach (var resident in new[] { player, elder })
+            {
+                var cell = town.GetEntityCell(resident);
+                cell.IsVisible = cell.Explored = true;
+            }
+            Assert.IsNull(ConcernConversation.Accept(elder, player, concern));
+            Give("FireClay", 4);
+            Give("IronSpikeComponent", 2);
+            Give("OakHaftComponent", 1);
+            Give("LeatherBindingComponent", 1);
+            ConversationLoader.LoadAll();
+            Assert.True(ConversationManager.StartConversation(elder, player));
+            Assert.IsNull(ConcernConversation.Open(elder, player, "status|" + concern));
+            var before = ConversationManager.CurrentNode;
+            var staleRepair = Choice(before, "Repair the mine pump");
+            Take(elder, before, "Give 4");
+            Assert.IsFalse(HasChoice(ConversationManager.CurrentNode, "Repair the mine pump"));
+            Assert.False(ConversationActions.TryExecuteAll(staleRepair.Actions, elder, player));
+            Assert.AreEqual(2, ConcernItems.CountCarried(player, "IronSpikeComponent"));
+            Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Cinderhold", "Pump").Stage);
+
+            Tick();
+            Assert.AreEqual(3, Approach(concern));
+            Assert.False(ConversationActions.TryExecuteAll(staleRepair.Actions, elder, player));
+            Assert.IsNull(ConcernConversation.Report(elder, player, concern));
+            ConversationManager.EndConversation();
+            Assert.True(ConversationManager.StartConversation(elder, player));
+            Assert.IsNull(ConversationActions.ExecuteRequired(ConcernConversation.RepairAction, elder, player, "Cinderhold:Pump:Lasting"));
+            Assert.AreEqual(RepairStage.StableRepair, PlaceSites.Site("Cinderhold", "Pump").Stage);
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "IronSpikeComponent"));
+        }
+
         [Test] public void TheSariAtTheLipGiveProperWard()
         {
             PlayerReputation.Set("CatacombFolk", PlayerReputation.LIKED_THRESHOLD);

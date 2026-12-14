@@ -204,13 +204,17 @@ namespace CavesOfOoo.Core
                     "ForgeCold" => "Working forge",
                     "HandCutting" => "Usable cutting tool",
                     "Screening" => "Sound hand sieve",
+                    AlchemyStillPart.WorkKind => "Working alchemy still nearby",
                     _ => null
                 };
                 if (tool != null) Tools.Add(tool);
             }
+            var stillInput = process.WorkKind == AlchemyStillPart.WorkKind
+                ? MaterialProcessTemplate.Capture(_factory, process.SourceBlueprint) : null;
             Selected(process.SourceBlueprint, process.InputCount,
                 item => MaterialProcessPlan.PermissionPart(item, process) != null
-                    && (process.Id != SiftableStockPart.ProcessId || item.HasPart<SiftableStockPart>()));
+                    && (process.Id != SiftableStockPart.ProcessId || item.HasPart<SiftableStockPart>())
+                    && (process.WorkKind != AlchemyStillPart.WorkKind || stillInput?.Snapshot(item, true) != null));
             for (int i = 0; i < process.AdditionalInputBlueprints.Count; i++)
             {
                 string blueprint = process.AdditionalInputBlueprints[i];

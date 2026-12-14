@@ -7028,6 +7028,15 @@
               "Value": "A slow, greasy oil that clings to its container. It serves both the still and a torch in need of fuel."
             }
           ]
+        },
+        {
+          "Name": "MaterialProcessInput",
+          "Params": [
+            {
+              "Key": "ProcessIds",
+              "Value": "make_ward_oil"
+            }
+          ]
         }
       ],
       "Stats": [],
@@ -30874,6 +30883,15 @@
       "Name": "LanternOilRecipe",
       "Inherits": "Item",
       "Parts": [
+        {
+          "Name": "RecipeBook",
+          "Params": [
+            {
+              "Key": "RecipeIds",
+              "Value": "make_ward_oil"
+            }
+          ]
+        },
         {
           "Name": "Render",
           "Params": [

@@ -119,6 +119,7 @@ namespace CavesOfOoo.Concerns
                 && ReferenceEquals(ConcernRegistry.Get(Concern.Id), Concern) && Concern.Approaches.Contains(Approach)
                 && Approach.Supply == supply && UsesMeasuredInk(supply) && supply.Count == required
                 && NarrativeStatePart.Current == Narrative && Narrative.GetFact(Fact) == 0
+                && ReceivedSupply(Concern) == null
                 && Speaker.SpatialZone == zone && Listener.SpatialZone == zone
                 && zone.GetEntityCell(Speaker) == issuerCell && zone.GetEntityCell(Listener) == playerCell
                 && (WorldLocationContext.For(zone) is not { } world || world.ActiveZone == zone)

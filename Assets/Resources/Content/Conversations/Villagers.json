@@ -558,7 +558,7 @@
         },
         {
           "ID": "LanternHint",
-          "Text": "The watch lantern... yes. The old warden kept it burning with a special oil — ward oil, he called it. I have his recipe, but the ingredients come from the caves. Take it, and ask the warden to help. There's also a kindle rite in the village chest that might coax the flame back temporarily.",
+          "Text": "Take the old warden’s lantern oil recipe. Buy one ward oil from a village merchant who has it, or read the recipe and make it at an alchemy still. Bring the warden both the oil and the recipe. If you only need light tonight, there’s a kindle rite in the village chest.",
           "Choices": [
             {
               "Text": "I'll take the recipe.",
@@ -576,7 +576,7 @@
         },
         {
           "ID": "AlreadyGaveLanternRecipe",
-          "Text": "I already gave you the ward oil recipe. Find the ingredients in the caves and bring them to the warden. He'll know what to do with the lantern.",
+          "Text": "Read the lantern oil recipe I gave you. One lamp oil, one fire-moss and one pale-salt make a portion at an alchemy still. You can also buy a ready portion from a village merchant who has it. Either way, take the warden one ward oil and the recipe.",
           "Choices": [
             {
               "Text": "Understood.",

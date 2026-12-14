@@ -1,3 +1,5 @@
+**Two buyers for the same preparation.** A portion made from packaged lamp oil, fire-moss and pale-salt at a working alchemy still stacks with bought ward oil. The same material repairs Sill’s watch lantern with the recipe in hand or supplies one of the Quiet’s three jars. The receipt belongs to the completed handover, even before the next game turn advances the journal. [Ward oil playtest](Verification/MachineSystems/WardOil20261214/README.md)
+
 **Finite regional tool racks.** A returned work tool or net can be borrowed where its new quartermaster physically holds it. Visiting the original rack while its tool is away still shows the shortage. The return pays against the recorded deposit. [Regional loan playtest](Verification/MachineSystems/RegionalToolReturns20261214/README.md)
 
 **Public access to trade.** A public workshop needs a walkable approach outside its walls. Sill’s ordinary shop stamps now reserve that approach. In an older sealed Bulwark, the same armorer sold the same stock through a restored physical entrance. [Sill armorer playtest](Verification/MachineSystems/SillShopAccess20261214/README.md)

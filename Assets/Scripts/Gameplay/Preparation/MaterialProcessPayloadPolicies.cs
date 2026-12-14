@@ -47,6 +47,7 @@ namespace CavesOfOoo.Core
             Policies[typeof(BotanicalProcessingPart)]=new ScalarPolicy(typeof(BotanicalProcessingPart));
             Policies[typeof(SeedPart)]=new ScalarPolicy(typeof(SeedPart));
             Policies[typeof(ReagentPart)]=new ScalarPolicy(typeof(ReagentPart));
+            Policies[typeof(TorchRefuelPart)]=new ScalarPolicy(typeof(TorchRefuelPart),false);
             // Compared by inertness only, never by Revision: consuming the last unit of a stack invalidates its throw
             // receipt (bumping Revision), which must not make the commit that caused it refuse.
             Policies[typeof(ThrownRecoveryPart)]=new TrackingPolicy<ThrownRecoveryPart>(t=>string.IsNullOrEmpty(t.ThrowerId) && string.IsNullOrEmpty(t.ItemId)
@@ -228,7 +229,10 @@ namespace CavesOfOoo.Core
             foreach(var row in bp.Parts)
             {
                 if(row.Value==null || !factory.TryGetRegisteredPartType(row.Key,out var type))return null;
-                if(type==typeof(ReagentPart) && (name!=SeedFramePart.Chaff || row.Key!="Reagent"))return null;
+                // The ward-oil inputs use legacy packaged reagents; no ordinary reagent or torch-fuel action is created as a process output.
+                if (type == typeof(ReagentPart) && (row.Key != "Reagent"
+                    || name != SeedFramePart.Chaff && (requireCreationSafe || name is not (MaterialProcessInputPart.WardOilSource or "FireMoss")))) return null;
+                if (type == typeof(TorchRefuelPart) && (requireCreationSafe || name != MaterialProcessInputPart.WardOilSource || row.Key != "TorchRefuel")) return null;
                 // Only the known stand's ordinary cultivated-bed seed is admitted as an output.
                 if(type==typeof(SeedPart) && (!requireCreationSafe || name!="KnotflaxSeed" || row.Value.Count!=2
                     || !row.Value.TryGetValue("CropBlueprint",out string crop) || crop!="KnotflaxCrop"

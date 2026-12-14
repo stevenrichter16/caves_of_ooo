@@ -12,6 +12,8 @@ namespace CavesOfOoo.Core
     /// <summary>Authored permission only. No material tag implies a salvage yield.</summary>
     public sealed class MaterialProcessInputPart : Part, IPostCommitInventoryActionNotification, IDescribeState
     {
+        internal const string WardOilRecipeId = "make_ward_oil";
+        internal const string WardOilSource = "LampOil";
         public override string Name => "MaterialProcessInput";
         public string ProcessIds = "";
         public ReaderScope Scope => ReaderScope.Both;
@@ -80,6 +82,7 @@ namespace CavesOfOoo.Core
                 "HandCutting" => "Carry a usable cutting tool.",
                 "Screening" => "Carry a sound hand sieve.",
                 SeedFramePart.WorkKind => "Use a sound hand sieve or an intact public seed frame.",
+                AlchemyStillPart.WorkKind => "Use a working alchemy still.",
                 _ => ""
             };
             return ("Uses " + string.Join(", ", supplies.Prepend(source)) + ". " + work).TrimEnd();
@@ -93,6 +96,7 @@ namespace CavesOfOoo.Core
                 : definition.WorkKind switch
                 {
                     SeedFramePart.WorkKind => PackRecipeCategory.FieldSupplies,
+                    AlchemyStillPart.WorkKind => PackRecipeCategory.AlchemySupplies,
                     "ForgeCold" => PackRecipeCategory.ToolsAndGear,
                     "HandCutting" => PackRecipeCategory.WeaponParts,
                     _ => AnvilPointWorkReceipt.Supports(definition) ? PackRecipeCategory.WeaponParts : PackRecipeCategory.Materials
@@ -194,6 +198,13 @@ namespace CavesOfOoo.Core
                     var row=AsRecipe(actions?.AddAction(id,d.ActionText+": "+inputs+" -> "+outputs+(d.LossText.Length>0?"; "+d.LossText:"")+" (1 action, pack)",
                         Command(quoted),'\0',19,false,ActionTime.OneAction), plan.Factory, d);
                     row?.WithRecipeTools(plan.WorkTool);
+                    if (row != null && d.WorkKind == AlchemyStillPart.WorkKind)
+                    {
+                        row.Display = d.ActionText;
+                        row.Hint = $"Use {inputs} beside the still. Makes {outputs} in your pack. One action."
+                            + (d.LossText.Length == 0 ? "" : " " + char.ToUpperInvariant(d.LossText[0]) + d.LossText.Substring(1) + ".");
+                        row.AtVisibleEntity(zone, plan.Station);
+                    }
                     if (row != null && plan.StationKind == AnvilWorkPart.Kind)
                     {
                         var hammer = plan.WorkTool.GetPart<RenderPart>()?.DisplayName ?? plan.WorkTool.BlueprintName;
