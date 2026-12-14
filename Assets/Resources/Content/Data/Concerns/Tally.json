@@ -7,8 +7,9 @@
       "Faction": "SaccharineConcord",
       "Tier": 1,
       "Title": "An Outstanding Account",
-      "Pitch": "Small matter, friend, small rate. The farmer at Sill bought seed on our terms two seasons ago and the account is still outstanding. Carry our notice to her and the account settles. Settle it yourself, twenty-five drams, and it settles faster, which is the only kind of moving we like. That's the rate.",
-      "Thanks": "Settled. You see? Nobody was hurt and the column adds up. That's the rate.",
+      "Pitch": "Small matter, friend. Sill’s farmer bought seed two seasons ago. Carry our notice to her and bring back her answer. She still owes the drams. Or pay 25 drams here and I’ll clear her account. The shops in Sill give slightly better prices once it’s cleared.",
+      "DecisionNote": "Deliver the notice and bring back the farmer’s answer. The debt stays unpaid. Pay 25 drams here to clear it, and prices in Sill ease a little.",
+      "Thanks": "That takes care of your errand, friend. Ten drams to you, as agreed.",
       "Approaches": [
         {
           "Id": "notice",

@@ -245,6 +245,14 @@ namespace CavesOfOoo.Core
 
             Register(WellKeeperPurification.Predicate, (speaker, listener, arg) => WellKeeperPurification.CanTeach(speaker, listener));
 
+            Register("IfLocalSettlementCondition", (speaker, listener, condition) =>
+            {
+                var zone = speaker?.SpatialZone;
+                if (zone == null || listener?.SpatialZone != zone || string.IsNullOrWhiteSpace(condition)) return false;
+                var world = WorldLocationContext.For(zone);
+                return world?.ActiveZone == zone && world.SettlementManager?.HasExistingCondition(zone.ZoneID, condition) == true;
+            });
+
             Register("IfSettlementSiteStage", (speaker, listener, arg) =>
             {
                 if (speaker == null || string.IsNullOrWhiteSpace(arg) || SettlementManager.Current == null)

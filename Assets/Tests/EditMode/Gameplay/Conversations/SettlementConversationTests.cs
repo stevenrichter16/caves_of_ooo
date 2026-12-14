@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+using CavesOfOoo.Data;
 using NUnit.Framework;
 using CavesOfOoo.Core;
 
@@ -44,6 +47,38 @@ namespace CavesOfOoo.Tests
 
             Assert.IsTrue(fouled);
             Assert.IsFalse(stable);
+        }
+
+        [TestCase("Sill.FarmerDunned", "SeedNotice")]
+        [TestCase("Sill.FarmerDebtCleared", "SeedPaid")]
+        public void LocalSeedAccountReplyRequiresTheConditionWhereBothPeopleStand(string condition, string replyId)
+        {
+            var world = OverworldZoneManager.CreateDetached(null, 64);
+            var sill = new Zone(SettlementId);
+            var other = new Zone("Overworld.10.14.0");
+            var zones = new Dictionary<string, Zone> { { sill.ZoneID, sill }, { other.ZoneID, other } };
+            world.ReplaceLoadedState(zones, sill.ZoneID, null);
+            world.SettlementManager.GetOrCreateSettlement(sill.ZoneID, new PointOfInterest(POIType.Village, "Sill", "Villagers", 1));
+            sill.AddEntity(_speaker, 4, 4);
+            sill.AddEntity(_listener, 4, 5);
+            var data = UnityEngine.Resources.Load<UnityEngine.TextAsset>("Content/Conversations/FriendlyNPCs");
+            var farmer = UnityEngine.JsonUtility.FromJson<ConversationFileData>(data.text).Conversations.Single(c => c.ID == "Farmer_1");
+            var reply = farmer.GetStartNode().Choices.SingleOrDefault(c => c.Target == replyId);
+            Assert.NotNull(reply, "The farmer should have a response to this outcome.");
+            Assert.That(farmer.GetNode(replyId)?.Text, Does.Contain("harvest").IgnoreCase);
+            bool Available() => ConversationPredicates.CheckAll(reply.Predicates, _speaker, _listener);
+            Assert.False(Available(), "An unresolved account must not disclose its outcome.");
+            world.SettlementManager.SetCondition(sill.ZoneID, condition, true);
+            Assert.True(Available());
+            var alternative = farmer.GetStartNode().Choices.Single(c => c.Target == (replyId == "SeedPaid" ? "SeedNotice" : "SeedPaid"));
+            Assert.False(ConversationPredicates.CheckAll(alternative.Predicates, _speaker, _listener));
+            sill.RemoveEntity(_speaker);
+            other.AddEntity(_speaker, 4, 4);
+            Assert.False(Available(), "A speaker elsewhere cannot read this settlement’s outcome.");
+            sill.RemoveEntity(_listener);
+            other.AddEntity(_listener, 4, 5);
+            world.ReplaceLoadedState(zones, other.ZoneID, null);
+            Assert.False(Available(), "Travel does not transfer Sill’s conditions to another settlement.");
         }
 
         [Test]

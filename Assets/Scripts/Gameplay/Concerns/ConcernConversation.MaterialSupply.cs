@@ -168,7 +168,7 @@ namespace CavesOfOoo.Concerns
                 && ReferenceEquals(ConcernRegistry.Get(Concern.Id), Concern) && Concern.Approaches.Contains(Approach)
                 && Approach.Supply == supply && UsesFoodPortions(supply) == FoodPortions && supply.Count == count
                 && NarrativeStatePart.Current == Narrative && Narrative.GetFact(Fact) == (paid ? 1 : 0)
-                && ReceivedSupply(Concern, paid ? Approach : null) == null
+                && CommittedWork(Concern, paid ? Approach : null) == null
                 && Speaker.SpatialZone == zone && zone.GetEntityCell(Speaker) == speakerCell && zone.GetEntityCell(Listener) == listenerCell
                 && (WorldLocationContext.For(zone) is not { } world || world.ActiveZone == zone)
                 && Speaker.ID == speakerId && Listener.ID == listenerId && Listener.GetPart<InventoryPart>() == Inventory

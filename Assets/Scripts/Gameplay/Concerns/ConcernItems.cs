@@ -41,6 +41,8 @@ namespace CavesOfOoo.Concerns
 
         public static string CargoKey(string concernId, string approachId) => concernId + "|" + approachId;
 
+        internal static bool IsConsignment(Entity item) => !string.IsNullOrEmpty(item?.GetProperty(CargoProperty));
+
         public static Entity FindCargo(Entity actor, string blueprint, string key)
         {
             var inventory = actor?.GetPart<InventoryPart>();

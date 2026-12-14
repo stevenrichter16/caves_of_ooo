@@ -1,4 +1,5 @@
 using System;
+using CavesOfOoo.Concerns;
 
 namespace CavesOfOoo.Core
 {
@@ -55,6 +56,7 @@ namespace CavesOfOoo.Core
             if (otherStacker == null) return false;
             if (string.IsNullOrEmpty(ParentEntity.BlueprintName)) return false;
             if (ParentEntity.BlueprintName != other.BlueprintName) return false;
+            if (ConcernItems.IsConsignment(ParentEntity) || ConcernItems.IsConsignment(other)) return false;
             if (ParentEntity.HasTag("Rentable") || other.HasTag("Rentable")) return false;
             if (!StorageLabels.SameStackLabel(ParentEntity, other)) return false;
             if (!CuttingToolPart.CompatibleStackState(ParentEntity,other)) return false;
@@ -112,7 +114,7 @@ namespace CavesOfOoo.Core
         /// never offer a partial amount of a stack that would refuse to split.</summary>
         public bool CanSplit()
         {
-            if (!MaterialProcessPayloadPolicies.CanSplitProcessingInput(ParentEntity) || !CuttingToolPart.CanSplitInstance(ParentEntity)) return false;
+            if (!CanSplitPayload(ParentEntity)) return false;
             if (MaterialProcessService.IsProtected(ParentEntity) || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(ParentEntity)) return false;
             var torch = ParentEntity.GetPart<TorchLightPart>();
             return torch == null || torch.CanSplitSafely();
@@ -120,7 +122,7 @@ namespace CavesOfOoo.Core
 
         public Entity SplitStack(int count)
         {
-            if (!MaterialProcessPayloadPolicies.CanSplitProcessingInput(ParentEntity) || !CuttingToolPart.CanSplitInstance(ParentEntity)) return null;
+            if (!CanSplitPayload(ParentEntity)) return null;
             if (MaterialProcessService.IsProtected(ParentEntity) || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(ParentEntity)) return null;
             if (count <= 0 || count >= StackCount) return null;
             var torch = ParentEntity.GetPart<TorchLightPart>();
@@ -142,7 +144,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public Entity RemoveOne()
         {
-            if (StackCount > 1 && (!MaterialProcessPayloadPolicies.CanSplitProcessingInput(ParentEntity) || !CuttingToolPart.CanSplitInstance(ParentEntity))) return null;
+            if (StackCount > 1 && !CanSplitPayload(ParentEntity)) return null;
             if (MaterialProcessService.IsProtected(ParentEntity) || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(ParentEntity)) return null;
             if (StackCount <= 1) return ParentEntity;
             var torch = ParentEntity.GetPart<TorchLightPart>();
@@ -156,6 +158,9 @@ namespace CavesOfOoo.Core
             ConnectedClayProvenance.Split(ParentEntity, clone, 1);
             return clone;
         }
+
+        internal static bool CanSplitPayload(Entity owner) => !ConcernItems.IsConsignment(owner)
+            && MaterialProcessPayloadPolicies.CanSplitProcessingInput(owner) && CuttingToolPart.CanSplitInstance(owner);
 
         // Counts remain public fields for blueprint/save compatibility. Primitive quantity
         // operations refresh only inventories that actually carry their participants.

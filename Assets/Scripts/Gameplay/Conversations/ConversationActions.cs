@@ -337,7 +337,8 @@ namespace CavesOfOoo.Core
             {
                 var parts = arg?.Split(':');
                 if (parts == null || parts.Length != 3 || (parts[2] != "Lasting" && parts[2] != "Patch")) return "invalid_argument";
-                if (CavesOfOoo.Concerns.ConcernConversation.IsPaidSupplyRepairAlternative(speaker, listener, parts[0], parts[1])) return "supply_already_received";
+                string committed = CavesOfOoo.Concerns.ConcernConversation.CommittedRepairRefusal(speaker, listener, parts[0], parts[1]);
+                if (committed != null) return committed;
                 string zoneId = CavesOfOoo.Concerns.PlaceSites.ZoneIdOf(parts[0]);
                 if (zoneId == null) return "unknown_place";
                 if (SettlementManager.Current == null) return "missing_settlement_manager";

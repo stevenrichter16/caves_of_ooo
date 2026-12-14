@@ -123,7 +123,7 @@ namespace CavesOfOoo.Concerns
         {
             foreach (var c in ConcernRegistry.All)
             {
-                if (StateOf(c, speaker, listener) != State.Working || ReceivedSupply(c) != null) continue;
+                if (StateOf(c, speaker, listener) != State.Working || CommittedWork(c) != null) continue;
                 foreach (var a in c.Approaches)
                 {
                     if (!a.HasCarry || a.Carry.Place != place || a.Carry.Recipient != speaker.BlueprintName) continue;
@@ -138,15 +138,27 @@ namespace CavesOfOoo.Concerns
         static bool IsDone(ConcernData c, ConcernApproachData a)
             => (NarrativeStatePart.Current?.GetFact(ConcernRegistry.DoneFact(c.Id, a.Id)) ?? 0) > 0;
 
-        // A full handover is durable immediately. Its journal outcome and reward still await their usual turn and report.
-        static ConcernApproachData ReceivedSupply(ConcernData concern, ConcernApproachData except = null)
-            => concern.Approaches.Find(approach => approach != except && approach.HasSupply && IsDone(concern, approach));
+        static bool IsCashSettlement(ConcernApproachData approach) => approach.Kind == "Settle"
+            && approach.Offer?.Any(step => step.Key == "PayDrams" && int.TryParse(step.Value, out int amount) && amount > 0) == true;
 
-        internal static bool IsPaidSupplyRepairAlternative(Entity speaker, Entity listener, string place, string site)
-            => speaker != null && PlaceOf(speaker) == place && ConcernRegistry.All.Any(concern => OwnedBy(concern, speaker, place)
-                && StateOf(concern, speaker, listener) is State.Working or State.Reportable
-                && concern.Approaches.Any(approach => approach.HasRestore && approach.Restore.Site == site)
-                && ReceivedSupply(concern) != null);
+        // These approaches record their own completed transfer before the journal advances on a turn.
+        static ConcernApproachData CommittedWork(ConcernData concern, ConcernApproachData except = null)
+            => concern.Approaches.Find(approach => approach != except
+                && (approach.HasSupply || approach.HasCarry || IsCashSettlement(approach)) && IsDone(concern, approach));
+
+        static string CommittedWorkRefusal(ConcernApproachData approach)
+            => approach.HasSupply ? "supply_already_received" : approach.HasCarry ? "cargo_already_delivered" : "payment_already_accepted";
+
+        internal static string CommittedRepairRefusal(Entity speaker, Entity listener, string place, string site)
+        {
+            if (speaker == null || PlaceOf(speaker) != place) return null;
+            foreach (var concern in ConcernRegistry.All)
+                if (OwnedBy(concern, speaker, place) && StateOf(concern, speaker, listener) is State.Working or State.Reportable
+                    && concern.Approaches.Any(approach => approach.HasRestore && approach.Restore.Site == site)
+                    && CommittedWork(concern) is { } committed)
+                    return CommittedWorkRefusal(committed);
+            return null;
+        }
 
         // Conversation takes no game time. A payment can satisfy the journal's
         // triggers while its objective is still waiting for the next tick.
@@ -222,15 +234,7 @@ namespace CavesOfOoo.Concerns
                 waiting.Choices.Add(Back());
                 return waiting;
             }
-            if (ReceivedSupply(c) is { } received)
-            {
-                var state = StateOf(c, speaker, listener);
-                var delivery = Node("status|" + c.Id, "[x] " + received.Objective + "\n\nSupplies received."
-                    + (state == State.Working ? " After your next turn, speak to me again to report the job." : ""));
-                if (state == State.Reportable) delivery.Choices.Add(Open("[Report back.]", "report|" + c.Id));
-                delivery.Choices.Add(Back());
-                return delivery;
-            }
+            if (CommittedWork(c) is { } committed) return CommittedStatusNode(c, committed, speaker, listener);
             var text = new StringBuilder(string.IsNullOrWhiteSpace(c.DecisionNote) ? "\"Any word on it?\"" : c.DecisionNote);
             text.Append('\n');
             var quest = StoryletPart.Current?.GetQuestState(ConcernRegistry.QuestIdFor(c.Id));
@@ -289,12 +293,35 @@ namespace CavesOfOoo.Concerns
             }
             foreach (var a in c.Approaches)
                 if (a.Offer != null && a.Offer.Count > 0 && !string.IsNullOrEmpty(a.OfferText) && !OfferFulfilled(a, listener))
-                    n.Choices.Add(new ChoiceData { Text = "[" + a.OfferText + "]", Target = "Start",
+                    n.Choices.Add(new ChoiceData { Text = "[" + a.OfferText + "]", Target = IsCashSettlement(a) ? "" : "Start",
                         Actions = new List<ConversationParam> { new ConversationParam { Key = OfferAction, Value = c.Id + "|" + a.Id } } });
             n.Choices.Add(new ChoiceData { Text = "[I'm giving this up. I'm telling you so.]", Target = "",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = RefuseAction, Value = c.Id } } });
             n.Choices.Add(Back());
             return n;
+        }
+
+        static NodeData CommittedStatusNode(ConcernData concern, ConcernApproachData approach, Entity speaker, Entity listener,
+            string deliveryReply = null)
+        {
+            bool atIssuer = speaker != null && OwnedBy(concern, speaker, PlaceOf(speaker));
+            var state = StateOf(concern, speaker, listener);
+            var text = new StringBuilder();
+            if (deliveryReply != null) text.Append('"').Append(deliveryReply).Append("\"\n\n");
+            text.Append("[x] ").Append(approach.Objective).Append("\n\n")
+                .Append(approach.HasSupply ? "Supplies received." : approach.HasCarry ? "Delivery accepted." : "Payment accepted.");
+            if (IsCashSettlement(approach))
+                foreach (var alternative in concern.Approaches)
+                    if (alternative.HasCarry && ConcernItems.FindCargo(listener, alternative.Carry.Item,
+                            ConcernItems.CargoKey(concern.Id, alternative.Id)) != null)
+                        text.Append(" You no longer need to deliver ").Append(alternative.Carry.ItemName).Append('.');
+            if (state == State.Working)
+                text.Append(atIssuer ? " After your next turn, speak to me again to report the job."
+                    : $" After your next turn, return to the {OwnerName(concern)} at {concern.Place} to report the job.");
+            var node = Node(deliveryReply == null ? "status|" + concern.Id : "delivered|" + concern.Id + "|" + approach.Id, text.ToString());
+            if (state == State.Reportable && atIssuer) node.Choices.Add(Open("[Report back.]", "report|" + concern.Id));
+            node.Choices.Add(Back());
+            return node;
         }
 
         static NodeData ReportNode(ConcernData c)
@@ -358,7 +385,7 @@ namespace CavesOfOoo.Concerns
             if (c == null || sp == null) return "unknown_concern";
             var state = StateOf(c, speaker, listener);
             if (state != State.Offerable && state != State.Working && state != State.Reportable) return "nothing_to_refuse";
-            if (ReceivedSupply(c) != null) return "supply_already_received";
+            if (CommittedWork(c) is { } committed) return CommittedWorkRefusal(committed);
             string q = ConcernRegistry.QuestIdFor(id);
             if (state == State.Offerable) { sp.StartQuest(new QuestState { QuestId = q }); sp.SetGiver(q, speaker, speaker?.SpatialZone); }
             if (!sp.RefuseQuest(q, listener)) return "refuse_failed";
@@ -398,12 +425,17 @@ namespace CavesOfOoo.Concerns
             var c = parts != null && parts.Length == 2 ? ConcernRegistry.Get(parts[0]) : null;
             if (c == null) return "unknown_concern";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
-            if (ReceivedSupply(c) != null) return "supply_already_received";
+            var committed = CommittedWork(c);
+            if (committed?.HasSupply == true) return CommittedWorkRefusal(committed);
             var a = c.Approaches.Find(x => x.Id == parts[1]);
             if (a == null || a.Offer == null || a.Offer.Count == 0) return "no_offer";
             if (OfferFulfilled(a, listener)) return "already_done";
+            if (committed != null) return CommittedWorkRefusal(committed);
+            bool cash = IsCashSettlement(a);
+            if (cash && NarrativeStatePart.Current == null) return "missing_narrative_state";
             if (!ConversationActions.TryExecuteAll(a.Offer, speaker, listener)) return "offer_refused";
             Record("OfferTaken", speaker, c, a.Id);
+            if (cash && IsDone(c, a)) ConversationManager.CurrentNode = CommittedStatusNode(c, a, speaker, listener);
             return null;
         }
 
@@ -445,7 +477,7 @@ namespace CavesOfOoo.Concerns
             if (a == null || !a.HasSupply) return "no_supply";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
             if (IsDone(c, a)) return "already_done";
-            if (ReceivedSupply(c) != null) return "supply_already_received";
+            if (CommittedWork(c) is { } committed) return CommittedWorkRefusal(committed);
             if (!string.IsNullOrEmpty(a.Supply.MaterialGrade) || a.Supply.FoodPortions) return "material_supply_requires_quote";
             if (a.Supply.MeasuredUnitsPerItem != 0) return "measured_supply_requires_quote";
             if (!ConcernItems.TakeCarried(listener, a.Supply.Blueprint, a.Supply.Count)) return "short";
@@ -547,7 +579,7 @@ namespace CavesOfOoo.Concerns
                 && CanMeasureSupply(Concern, Approach, Speaker, Listener) && !FactionManager.IsHostile(Speaker, Listener)
                 && ReferenceEquals(ConcernRegistry.Get(Concern.Id), Concern) && Concern.Approaches.Contains(Approach)
                 && NarrativeStatePart.Current == Narrative && Narrative.GetFact(Fact) == (paid ? 1 : 0)
-                && ReceivedSupply(Concern, paid ? Approach : null) == null
+                && CommittedWork(Concern, paid ? Approach : null) == null
                 && Approach.Supply == supply && supply.MeasuredLiquid == Liquid && supply.Count == required
                 && (Measures.Length == 1 || supply.MixMeasuredWithItems)
                 && (Items.Length == 0 || supply.MixMeasuredWithItems && supply.Blueprint == supplyBlueprint
@@ -676,7 +708,7 @@ namespace CavesOfOoo.Concerns
             if (a == null || !a.HasCarry) return "no_cargo";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
             if (IsDone(c, a)) return "already_done";
-            if (ReceivedSupply(c) != null) return "supply_already_received";
+            if (CommittedWork(c) is { } committed) return CommittedWorkRefusal(committed);
             string key = ConcernItems.CargoKey(c.Id, a.Id);
             if (ConcernItems.FindCargo(listener, a.Carry.Item, key) != null) return "already_carried";
             var item = ConversationActions.Factory?.CreateEntity(a.Carry.Item);
@@ -698,15 +730,21 @@ namespace CavesOfOoo.Concerns
             if (c == null) return "unknown_concern";
             if (a == null || !a.HasCarry) return "no_cargo";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
-            if (ReceivedSupply(c) != null) return "supply_already_received";
+            if (CommittedWork(c) is { } committed) return CommittedWorkRefusal(committed);
             if (speaker?.BlueprintName != a.Carry.Recipient || PlaceOf(speaker) != a.Carry.Place) return "wrong_recipient";
-            var item = ConcernItems.FindCargo(listener, a.Carry.Item, ConcernItems.CargoKey(c.Id, a.Id));
+            string cargoKey = ConcernItems.CargoKey(c.Id, a.Id);
+            var item = ConcernItems.FindCargo(listener, a.Carry.Item, cargoKey);
             if (item == null) return "not_carried";
-            if (!listener.GetPart<InventoryPart>().RemoveObject(item)) return "cannot_hand_over";
-            NarrativeStatePart.Current?.SetFact(ConcernRegistry.DoneFact(c.Id, a.Id), 1);
-            var n = Node("delivered|" + c.Id + "|" + a.Id, "\"" + a.Carry.Reply + "\"");
-            n.Choices.Add(Back());
-            ConversationManager.CurrentNode = n;
+            var narrative = NarrativeStatePart.Current;
+            if (narrative == null) return "missing_narrative_state";
+            bool legacyRemainder = item.GetPart<StackerPart>()?.StackCount > 1;
+            if (!WorldResourceActions.Carried(listener, item, single: false) || LocalPorterReservationPart.Blocks(item)
+                || !listener.GetPart<InventoryPart>().TryConsumeOne(item)) return "cannot_hand_over";
+            // An old merged stack can prove only one consignment. Keep its remaining units and retire that one spent key.
+            if (legacyRemainder && item.GetProperty(ConcernItems.CargoProperty) == cargoKey)
+                item.Properties.Remove(ConcernItems.CargoProperty);
+            narrative.SetFact(ConcernRegistry.DoneFact(c.Id, a.Id), 1);
+            ConversationManager.CurrentNode = CommittedStatusNode(c, a, speaker, listener, a.Carry.Reply ?? "");
             Record("CargoDelivered", speaker, c, a.Id);
             return null;
         }

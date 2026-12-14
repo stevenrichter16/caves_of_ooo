@@ -1430,6 +1430,289 @@ namespace CavesOfOoo.Tests
             Assert.True(Holds(SillZone, "Sill.FarmerDunned"));
         }
 
+        private const string TallySeedAccount = "tally.account";
+        private const string TallySeedNotice = TallySeedAccount + "|notice";
+        private const string TallySeedPayment = TallySeedAccount + "|settle";
+
+        private Entity OpenTallySeedAccount()
+        {
+            var factor = Who(Place(TallyZone, "Elder"), "Elder");
+            Assert.IsNull(ConcernConversation.Accept(factor, player, TallySeedAccount));
+            return factor;
+        }
+
+        private ChoiceData TallyAccountChoice(Entity factor, string action, string value)
+            => Status(factor, TallySeedAccount).Choices.Single(choice => choice.GetAction(action) == value);
+
+        private Entity SeedNotice() => ConcernItems.FindCargo(player, "SealedLetter", TallySeedNotice);
+
+        private void AssertOneTallyAccountReport(Entity factor, int purse, int experience)
+        {
+            Assert.IsNull(ConcernConversation.Report(factor, player, TallySeedAccount));
+            Assert.IsNotNull(ConcernConversation.Report(factor, player, TallySeedAccount));
+            Assert.AreEqual(purse + 10, TradeSystem.GetDrams(player));
+            Assert.AreEqual(experience + 40, player.GetStat("Experience").BaseValue);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TallyNoticeStaysSeparateWhileOrdinaryLettersStack(bool ordinaryFirst)
+        {
+            var factor = OpenTallySeedAccount();
+            var inventory = player.GetPart<InventoryPart>();
+            var ordinary = factory.CreateEntity("SealedLetter");
+            var second = factory.CreateEntity("SealedLetter");
+            string noticeName = ConcernRegistry.Get(TallySeedAccount).Approaches.Single(approach => approach.Id == "notice").Carry.ItemName;
+            ordinary.GetPart<RenderPart>().DisplayName = second.GetPart<RenderPart>().DisplayName = noticeName;
+            if (ordinaryFirst) Assert.True(inventory.AddObject(ordinary));
+            Assert.IsNull(ConcernConversation.IssueCargo(factor, player, TallySeedNotice));
+            if (!ordinaryFirst) Assert.True(inventory.AddObject(ordinary));
+            Assert.True(inventory.AddObject(second));
+
+            var notice = SeedNotice();
+            Assert.NotNull(notice);
+            Assert.AreNotSame(ordinary, notice);
+            CollectionAssert.Contains(inventory.Objects, ordinary);
+            Assert.AreEqual(1, notice.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(2, ordinary.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(3, ConcernItems.CountCarried(player, "SealedLetter"));
+        }
+
+        [Test]
+        public void TallyNoticeAndSillBridgeLetterRemainDistinctActiveConsignments()
+        {
+            const string bridgeLetter = "sill.tithe|letter";
+            var factor = OpenTallySeedAccount();
+            Assert.IsNull(ConcernConversation.IssueCargo(factor, player, TallySeedNotice));
+            var notice = SeedNotice();
+            Assert.NotNull(notice);
+
+            var sill = Place(SillZone, "Elder", "Farmer");
+            var elder = Who(sill, "Elder");
+            storylets.StartQuest(new QuestState { QuestId = ConcernRegistry.QuestIdFor("sill.well") });
+            storylets.CompleteQuest(ConcernRegistry.QuestIdFor("sill.well"));
+            Assert.IsNull(ConcernConversation.Accept(elder, player, "sill.tithe"));
+            notice.GetPart<RenderPart>().DisplayName = ConcernRegistry.Get("sill.tithe").Approaches
+                .Single(approach => approach.Id == "letter").Carry.ItemName;
+            Assert.IsNull(ConcernConversation.IssueCargo(elder, player, bridgeLetter));
+            var letter = ConcernItems.FindCargo(player, "SealedLetter", bridgeLetter);
+            Assert.NotNull(letter);
+            Assert.AreNotSame(notice, letter);
+            Assert.AreEqual(2, ConcernItems.CountCarried(player, "SealedLetter"));
+
+            Assert.IsNull(ConcernConversation.DeliverCargo(Who(sill, "Farmer"), player, TallySeedNotice));
+            Assert.AreSame(letter, ConcernItems.FindCargo(player, "SealedLetter", bridgeLetter));
+            var gantry = Place(GantryZone, "GantryRegistrar");
+            Assert.IsNull(ConcernConversation.DeliverCargo(Who(gantry, "GantryRegistrar"), player, bridgeLetter));
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "SealedLetter"));
+            Tick();
+            Assert.True(Holds(SillZone, "Sill.FarmerDunned"));
+            Assert.True(Holds(SillZone, "Sill.TitheStruck"));
+        }
+
+        [Test]
+        public void LegacyMergedNoticeCannotBeSplitIntoTwoCopiesOfTheConsignment()
+        {
+            var factor = OpenTallySeedAccount();
+            Assert.IsNull(ConcernConversation.IssueCargo(factor, player, TallySeedNotice));
+            var stack = SeedNotice().GetPart<StackerPart>();
+            stack.StackCount = 2;
+
+            Assert.False(stack.CanSplit());
+            Assert.IsNull(stack.SplitStack(1));
+            Assert.IsNull(stack.RemoveOne());
+            Assert.AreEqual(2, stack.StackCount);
+        }
+
+        [Test]
+        public void DeliveringALegacyMergedTallyNoticePreservesTheOtherLetters()
+        {
+            var factor = OpenTallySeedAccount();
+            var tally = current;
+            Assert.IsNull(ConcernConversation.IssueCargo(factor, player, TallySeedNotice));
+            var notice = SeedNotice();
+            Assert.NotNull(notice);
+            // Older inventories could save ordinary units in the issued notice's stack.
+            notice.GetPart<StackerPart>().StackCount = 3;
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(notice, factory);
+            var inventory = player.GetPart<InventoryPart>();
+            Assert.True(inventory.RemoveObject(notice));
+            Assert.True(inventory.AddObject(loaded));
+            Assert.AreSame(loaded, SeedNotice());
+            Assert.AreEqual(3, ConcernItems.CountCarried(player, "SealedLetter"));
+
+            var farmer = Who(Place(SillZone, "Farmer"), "Farmer");
+            Assert.IsNull(ConcernConversation.DeliverCargo(farmer, player, TallySeedNotice));
+            Assert.IsNull(SeedNotice());
+            Assert.AreEqual(2, ConcernItems.CountCarried(player, "SealedLetter"));
+            Assert.IsNotNull(ConcernConversation.DeliverCargo(farmer, player, TallySeedNotice));
+            Assert.AreEqual(2, ConcernItems.CountCarried(player, "SealedLetter"));
+
+            MoveTo(tally);
+            int purse = TradeSystem.GetDrams(player), experience = player.GetStat("Experience").BaseValue;
+            Tick();
+            Assert.True(Holds(SillZone, "Sill.FarmerDunned"));
+            AssertOneTallyAccountReport(factor, purse, experience);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TallyPaidSeedAccountRejectsStaleAbandonmentAndIssue(bool afterTick)
+        {
+            var factor = OpenTallySeedAccount();
+            var pay = TallyAccountChoice(factor, ConcernConversation.OfferAction, TallySeedPayment);
+            var issue = TallyAccountChoice(factor, ConcernConversation.IssueCargoAction, TallySeedNotice);
+            var abandon = TallyAccountChoice(factor, ConcernConversation.RefuseAction, TallySeedAccount);
+            int purse = TradeSystem.GetDrams(player), experience = player.GetStat("Experience").BaseValue;
+            Assert.True(ConversationActions.TryExecuteAll(pay.Actions, factor, player));
+            Assert.AreEqual(purse - 25, TradeSystem.GetDrams(player));
+            if (afterTick) Tick();
+
+            bool issued = ConversationActions.TryExecuteAll(issue.Actions, factor, player);
+            bool abandoned = ConversationActions.TryExecuteAll(abandon.Actions, factor, player);
+            Assert.False(issued || abandoned, $"Stale issue accepted: {issued}. Stale abandonment accepted: {abandoned}.");
+            Assert.False(ConversationActions.TryExecuteAll(pay.Actions, factor, player));
+            Assert.IsNull(SeedNotice());
+            Assert.AreEqual(purse - 25, TradeSystem.GetDrams(player));
+
+            if (!afterTick)
+            {
+                Assert.IsNotNull(ConcernConversation.Report(factor, player, TallySeedAccount));
+                Tick();
+            }
+            Assert.AreEqual(2, Approach(TallySeedAccount));
+            Assert.True(Holds(SillZone, "Sill.FarmerDebtCleared"));
+            Assert.False(Holds(SillZone, "Sill.FarmerDunned"));
+            AssertOneTallyAccountReport(factor, purse - 25, experience);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TallyHeldSeedNoticeDoesNotCommitAndShortPaymentPreservesIt(bool shortPayment)
+        {
+            var factor = OpenTallySeedAccount();
+            var tally = current;
+            Assert.IsNull(ConcernConversation.IssueCargo(factor, player, TallySeedNotice));
+            var notice = SeedNotice();
+            Assert.NotNull(notice);
+            var inventory = player.GetPart<InventoryPart>();
+            var lookalike = factory.CreateEntity("SealedLetter");
+            lookalike.GetPart<RenderPart>().DisplayName = notice.GetPart<RenderPart>().DisplayName;
+            Assert.True(inventory.AddObject(lookalike));
+
+            var sill = Place(SillZone, "Farmer", "Merchant");
+            var farmer = Who(sill, "Farmer");
+            var merchant = Who(sill, "Merchant");
+            var good = factory.CreateEntity("WardedCloak");
+            Assert.True(merchant.GetPart<InventoryPart>().AddObject(good));
+            double performance = TradeSystem.GetTradePerformance(player);
+            int before = TradeSystem.GetBuyPrice(good, performance, merchant);
+            MoveTo(tally);
+            int purse = shortPayment ? 24 : 25;
+            TradeSystem.SetDrams(player, purse);
+            int experience = player.GetStat("Experience").BaseValue;
+            var pay = TallyAccountChoice(factor, ConcernConversation.OfferAction, TallySeedPayment);
+            Assert.AreEqual(!shortPayment, ConversationActions.TryExecuteAll(pay.Actions, factor, player));
+            Assert.AreSame(notice, SeedNotice());
+            CollectionAssert.Contains(inventory.Objects, lookalike);
+            if (shortPayment)
+            {
+                Assert.AreEqual(purse, TradeSystem.GetDrams(player));
+                MoveTo(sill);
+                Assert.True(inventory.RemoveObject(notice));
+                Assert.IsNotNull(ConcernConversation.DeliverCargo(farmer, player, TallySeedNotice),
+                    "a letter with the same display name is not the issued notice");
+                Assert.True(inventory.AddObject(notice));
+                Assert.IsNull(ConcernConversation.DeliverCargo(farmer, player, TallySeedNotice));
+                CollectionAssert.DoesNotContain(inventory.Objects, notice);
+                CollectionAssert.Contains(inventory.Objects, lookalike);
+                MoveTo(tally);
+            }
+            else
+            {
+                Assert.AreEqual(0, TradeSystem.GetDrams(player));
+                MoveTo(sill);
+                Assert.IsNotNull(ConcernConversation.DeliverCargo(farmer, player, TallySeedNotice));
+                Assert.AreSame(notice, SeedNotice());
+                MoveTo(tally);
+            }
+
+            Tick();
+            Assert.AreEqual(shortPayment ? 1 : 2, Approach(TallySeedAccount));
+            Assert.AreEqual(shortPayment, Holds(SillZone, "Sill.FarmerDunned"));
+            Assert.AreEqual(!shortPayment, Holds(SillZone, "Sill.FarmerDebtCleared"));
+            int after = TradeSystem.GetBuyPrice(good, performance, merchant);
+            if (shortPayment) Assert.AreEqual(before, after);
+            else Assert.Less(after, before);
+            AssertOneTallyAccountReport(factor, shortPayment ? purse : 0, experience);
+            if (!shortPayment) Assert.AreSame(notice, SeedNotice());
+            CollectionAssert.Contains(inventory.Objects, lookalike);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TallyDeliveredSeedNoticeRejectsStalePaymentEvenOnContinue(bool continueBeforeTick)
+        {
+            var factor = OpenTallySeedAccount();
+            var tally = current;
+            var pay = TallyAccountChoice(factor, ConcernConversation.OfferAction, TallySeedPayment);
+            Assert.IsNull(ConcernConversation.IssueCargo(factor, player, TallySeedNotice));
+            var sill = Place(SillZone, "Farmer");
+            var farmer = Who(sill, "Farmer");
+            Assert.IsNull(ConcernConversation.DeliverCargo(farmer, player, TallySeedNotice));
+            Assert.IsNull(SeedNotice());
+            if (continueBeforeTick)
+            {
+                var world = new Entity { ID = "tally-notice-test", BlueprintName = "World" };
+                world.AddPart(storylets);
+                world.AddPart(NarrativeStatePart.Current);
+                var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(world, factory);
+                StoryletPart.Current = storylets = loaded.GetPart<StoryletPart>();
+                NarrativeStatePart.Current = loaded.GetPart<NarrativeStatePart>();
+            }
+            MoveTo(tally);
+            int purse = TradeSystem.GetDrams(player), experience = player.GetStat("Experience").BaseValue;
+            Assert.False(ConversationActions.TryExecuteAll(pay.Actions, factor, player));
+            Assert.AreEqual(purse, TradeSystem.GetDrams(player));
+            Tick();
+            Assert.False(ConversationActions.TryExecuteAll(pay.Actions, factor, player));
+            Assert.AreEqual(1, Approach(TallySeedAccount));
+            Assert.True(Holds(SillZone, "Sill.FarmerDunned"));
+            Assert.False(Holds(SillZone, "Sill.FarmerDebtCleared"));
+            AssertOneTallyAccountReport(factor, purse, experience);
+        }
+
+        [Test]
+        public void TallySeedPaymentLeavesAnotherUncommittedDeliveryReversible()
+        {
+            var factor = OpenTallySeedAccount();
+            var pay = TallyAccountChoice(factor, ConcernConversation.OfferAction, TallySeedPayment);
+            Assert.True(ConversationActions.TryExecuteAll(pay.Actions, factor, player));
+            var filer = Who(Place(MarrowZone, "CurationIntakeFiler"), "CurationIntakeFiler");
+            Assert.IsNull(ConcernConversation.Accept(filer, player, "marrowstye.wing"));
+            Take(filer, Status(filer, "marrowstye.wing"), "I'll carry");
+            Assert.IsNull(ConcernConversation.Refuse(filer, player, "marrowstye.wing"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TallySeedOfferDistinguishesTheOutstandingDebtFromPayment(bool accepted)
+        {
+            var factor = Who(Place(TallyZone, "Elder"), "Elder");
+            if (accepted) Assert.IsNull(ConcernConversation.Accept(factor, player, TallySeedAccount));
+            var node = ConcernConversation.BuildNode((accepted ? "status|" : "pitch|") + TallySeedAccount, factor, player);
+            Assert.That(node.Text, Does.Contain("notice").IgnoreCase);
+            Assert.That(node.Text, Does.Match(@"(?i)\b(?:still\s+(?:owes?|has\s+to\s+pay|must\s+pay)|unpaid|remains?\s+(?:due|open|outstanding)|(?:stays?|leaves?)\s+(?:the\s+)?debt|(?:debt|account)\s+(?:remains?|stays?)|(?:doesn.t|does\s+not|won.t)\s+(?:pay|clear|settle))\b"));
+            Assert.That(node.Text, Does.Match(@"(?i)\b(?:25|twenty.five)\s+drams\b"));
+            Assert.That(node.Text, Does.Match(@"(?i)\b(?:clear(?:s|ed)?|pay\s+off|settle(?:s|d)?)\b"));
+            Assert.That(node.Text, Does.Match(@"(?i)\b(?:prices?|(?:shop|trade)\s+rates?)\b"));
+            if (!accepted)
+            {
+                Assert.That(node.Text, Does.Contain("10 drams").IgnoreCase);
+                Assert.That(node.Text, Does.Contain("40 XP").IgnoreCase);
+            }
+        }
+
         [Test] public void MarrowstyesCardsAreRuledVoidAtTheSaltVault()
         {
             var marrow = Place(MarrowZone, "CurationIntakeFiler"); var filer = Who(marrow, "CurationIntakeFiler");
