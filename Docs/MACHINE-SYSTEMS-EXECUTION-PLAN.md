@@ -1,3 +1,5 @@
+**December 14 — First meetings in Quillhold and the Salt-Vault.** Ask Hollin about her map or available work. Ask Teodra about her ledger or how to find a file. Each archivist explains their own sealing material before the traveler can accept it. Both givers and the existing closure passed focused native checks. [First meetings at the archives](Verification/MachineSystems/ArchiveFirstQuestions20261214/README.md)
+
 **December 14 — Find carried storage and lamp oil.** A copied traveler filtered for Containers, stowed their existing iron key beside the satchel’s pad, continued and retrieved the same key. Both relevant filters found the original oil stack. All 412 focused checks passed. [Pack storage playtest](Verification/MachineSystems/PackStorageCategories20261214/README.md)
 
 **December 14 — Apply one pad in place.** An older Mac player reproduced the missing satchel action. A traveler in the corrected player used one knitmoss pad, retained the selection and continued with the other pad in the same satchel. [Carried knitmoss playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)

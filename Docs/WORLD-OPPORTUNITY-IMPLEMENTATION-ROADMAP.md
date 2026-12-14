@@ -1,3 +1,5 @@
+**Second pass — Getting a reason to travel.** A visible map in Quillhold leads to a practical question about preservation. A traveler can decline, take the memory-marble, or follow the directions to compare Teodra’s account in person. [First meetings at the archives](Verification/MachineSystems/ArchiveFirstQuestions20261214/README.md)
+
 **Second pass — Find a place for the next loose item.** The Containers filter finds satchels and both kinds of packed camp storage. The traveler can stow a spare key and get that exact key back after Continue. Camp Equipment still leads to the box and chest. [Pack storage playtest](Verification/MachineSystems/PackStorageCategories20261214/README.md)
 
 **Second pass — Treat an injury from the field satchel.** Both plain HP-restoring consumables now offer their own action in the expanded pack. The stored pad costs one turn, leaves the second pad selected, and survives Continue in place. [Carried knitmoss playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)

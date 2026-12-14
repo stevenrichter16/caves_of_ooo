@@ -1,3 +1,5 @@
+**Let an archivist introduce their own knowledge.** A map and an open ledger give the traveler a reason to ask the first question. The speaker can explain the material and its cost before offering it. Accepting an item remains a separate choice. [First meetings at the archives](Verification/MachineSystems/ArchiveFirstQuestions20261214/README.md)
+
 **Find storage by what it holds.** A portable holder can be both ordinary pack storage and a camp fitting. Keep one primary entry in the full pack and let both uses lead to that same item in Browse. The same approach keeps a dual-use brewing reagent discoverable as a processing material. [Pack storage playtest](Verification/MachineSystems/PackStorageCategories20261214/README.md)
 
 **Reach a healing item in a carried container.** The amount of immediate healing and the form of use determine whether a traveler can drink or apply one item directly from carried storage. The original stack pays the cost. A bottled dose returns a flask and a pad leaves no bottle. [Carried knitmoss playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)

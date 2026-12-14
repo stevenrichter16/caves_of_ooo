@@ -234,7 +234,27 @@ namespace CavesOfOoo.Tests
             else { zone = manager.GetZone(StillleafSaltVault.ZoneId); giver = zone.GetAllEntities().Single(e => e.ID == StillleafSaltVault.IndexerId); stone = "MuteStone"; node = "MuteStone"; flag = "KeepMuteStoneGiven"; }
             MoveTo(zone, giver);
             Assert.IsTrue(ConversationManager.StartConversation(giver, player));
-            int ask = Choice(target: node); Assert.GreaterOrEqual(ask, 0, "the stone is asked for, once"); Assert.IsTrue(ConversationManager.SelectChoice(ask));
+            int ask = Choice(target: node);
+            Assert.GreaterOrEqual(ask, 0, "both witnesses can introduce the subject on a first visit");
+            string question = ConversationManager.VisibleChoices[ask].Text;
+            StringAssert.DoesNotContain("sealing", question);
+            StringAssert.DoesNotContain("Three Dispositions", question);
+            if (who == "Searcher")
+            {
+                int work = Choice(target: "Contract");
+                Assert.GreaterOrEqual(work, 0);
+                StringAssert.DoesNotContain("You said", ConversationManager.VisibleChoices[work].Text);
+            }
+            else
+            {
+                int file = Choice(target: "Index");
+                Assert.GreaterOrEqual(file, 0);
+                StringAssert.DoesNotContain("keeper", ConversationManager.VisibleChoices[file].Text);
+            }
+            Assert.IsTrue(ConversationManager.SelectChoice(ask));
+            StringAssert.Contains("seal the Root", ConversationManager.CurrentNode.Text);
+            Assert.AreEqual(0, Carried(stone));
+            Assert.IsFalse(StoryletPart.Current.IsQuestActive(EndingRoutes.KeepQuestId));
             string said = ConversationManager.CurrentNode.Text; StringAssert.Contains("heal", said, "the cost is said before the stone changes hands"); StringAssert.DoesNotContain("best", said);
             int decline = Choice(target: "Start"); Assert.GreaterOrEqual(decline, 0, "'not from me' is a real choice");
             int carry = Choice(actionKey: "GiveItem", actionValue: stone); Assert.GreaterOrEqual(carry, 0);

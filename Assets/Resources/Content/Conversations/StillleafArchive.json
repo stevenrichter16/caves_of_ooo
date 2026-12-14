@@ -15,7 +15,7 @@
               "Actions": []
             },
             {
-              "Text": "You said you had work for an outsider.",
+              "Text": "Do you have work for an outsider?",
               "Target": "Contract",
               "Predicates": [
                 {
@@ -74,7 +74,7 @@
               ]
             },
             {
-              "Text": "The Three Dispositions name three stones that would hold the world still. Have you memory-marble for the sealing?",
+              "Text": "How do you keep a map from being lost?",
               "Target": "Stone",
               "Predicates": [ { "Key": "IfNotHaveProperty", "Value": "KeepMemoryMarbleGiven" }, { "Key": "IfFact", "Value": "Ending:=:0" } ],
               "Actions": []
@@ -219,7 +219,7 @@
         },
         {
           "ID": "Stone",
-          "Text": "Hollin sets the survey map aside. 'Kept. The Reader would have it so, and the Mainline would file the whole world under continuing. I will tell you the margin first, since no one else will: a kept world heals nothing. The estranged stay estranged; the tired stay tired; and the Six stay exactly as they are, forever. That is the whole of what it keeps.' She works a chip loose from the archive wall with the back of a knife and does not look at it. 'Memory-marble. It holds what is written harder than the hand. If you mean to seal the Root you will need tepuibone and mute-stone beside it; tepuibone lies loose where the Root is, and Curation keeps mute-stone. And if you set this down, tell me, not the stone.'",
+          "Text": "Hollin sets the survey map aside. 'Paper tears. For a record we mean to keep, there is memory-marble. The Reader would go further and seal the Root in stone to keep the world as it is. I will tell you the margin first, since no one else will: a kept world heals nothing. The estranged stay estranged; the tired stay tired; and the Six stay exactly as they are, forever. That is the whole of what it keeps.' She works a chip loose from the archive wall with the back of a knife and does not look at it. 'Memory-marble. It holds what is written harder than the hand. If you mean to seal the Root you will need tepuibone and mute-stone beside it; tepuibone lies loose where the Root is, and Curation keeps mute-stone. And if you set this down, tell me, not the stone.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -284,7 +284,7 @@
           "AllowEscape": true,
           "Choices": [
             {
-              "Text": "I am looking for a keeper's file.",
+              "Text": "How do I look up a file?",
               "Target": "Index",
               "Predicates": [],
               "Actions": []
@@ -349,7 +349,7 @@
               ]
             },
             {
-              "Text": "Curation keeps mute-stone. I need it for the sealing of the Root.",
+              "Text": "Why does every entry in your ledger end the same way?",
               "Target": "MuteStone",
               "Predicates": [ { "Key": "IfNotHaveProperty", "Value": "KeepMuteStoneGiven" }, { "Key": "IfFact", "Value": "Ending:=:0" } ],
               "Actions": []
@@ -390,7 +390,7 @@
         },
         {
           "ID": "Index",
-          "Text": "'Then you have nothing. We file the preserved by their last words: the final sentence, entered exactly, argued over for a week if need be. A name is not an index. A place is not an index. Bring me the words and I will find the file; bring me anything else and I will file you under: visitors, unproductive.'",
+          "Text": "'We file the preserved by their last words: the final sentence, entered exactly, argued over for a week if need be. A name is not an index. A place is not an index. Bring me the words and I will find the file; bring me anything else and I will file you under: visitors, unproductive.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -541,7 +541,7 @@
         },
         {
           "ID": "MuteStone",
-          "Text": "The gloved hand stops. 'The sealing. Filed under continuing - all of it, forever.' Teodra Halm looks up for the first time. 'You should know what that costs before you ask me for the stone. A kept world does not heal. The estranged stay estranged, the tired stay tired, and the file is never closed. Curation prefers it. I am telling you the margin anyway.' A drawer opens; a pale grey stone comes out wrapped in salt-cloth. 'Mute-stone. It does not answer, so nothing can unsay it. Tepuibone lies loose where the Root is; memory-marble is the archivists' to give. If you change your mind, say so here. The file does not editorialise, but it records.'",
+          "Text": "Teodra turns the ledger so you can read the last word. 'Continuing. The file stays open. Curation would seal the Root in stone and enter the whole world that way.' She looks up. 'You should know what that costs. A kept world does not heal. The estranged stay estranged, the tired stay tired, and the file is never closed. Curation prefers it. I am telling you the margin anyway.' A drawer opens; a pale grey stone comes out wrapped in salt-cloth. 'Mute-stone. It does not answer, so nothing can unsay it. Tepuibone lies loose where the Root is; memory-marble is the archivists' to give. If you change your mind, say so here. The file does not editorialise, but it records.'",
           "AllowEscape": true,
           "Choices": [
             {
