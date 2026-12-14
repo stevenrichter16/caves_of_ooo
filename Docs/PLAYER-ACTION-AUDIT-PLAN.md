@@ -11,6 +11,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Unlock with a key in carried storage
+
+Try Unlock on a visible keyed door or chest with the matching key in an accessible packed holder. Compare withdrawing the key first, then return after Continue. The box should open and the key should stay where it started. Use the same check across all matching key families and keep storage and door permissions intact. [Strongbox and satchel playtest](Verification/MachineSystems/CarriedKeys20261214/README.md)
+
 ## Ask an ordinary first question
 
 At both stone givers the older choices named the solution before the traveler had heard it. Start with the map in front of Hollin or the ledger under Teodra’s hand. Asking for work or instructions at the desk also makes sense on a first visit. File retrieval continues to require the actual keeper’s words. [First meetings at the archives](Verification/MachineSystems/ArchiveFirstQuestions20261214/README.md)

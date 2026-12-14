@@ -1,3 +1,5 @@
+**Second pass — Carry the key past the crossing.** A traveler can unlock the iron strongbox they find on the road while keeping their key packed. NPCs can use the same rule on an accessible retreat door. [Strongbox and satchel playtest](Verification/MachineSystems/CarriedKeys20261214/README.md)
+
 **Second pass — Use the harvest when the need arises.** A sumpsieve pad grown from recovered water treated naturally acquired marsh-gas poisoning from the traveler’s bag. Loose use and direct use produced the same result. [Stored medicine playtest](Verification/MachineSystems/StoredRemedies20261214/README.md)
 
 **Second pass — Getting a reason to travel.** A visible map in Quillhold leads to a practical question about preservation. A traveler can decline, take the memory-marble, or follow the directions to compare Teodra’s account in person. [First meetings at the archives](Verification/MachineSystems/ArchiveFirstQuestions20261214/README.md)

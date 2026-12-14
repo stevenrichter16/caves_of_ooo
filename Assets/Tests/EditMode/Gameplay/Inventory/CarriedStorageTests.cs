@@ -339,6 +339,69 @@ namespace CavesOfOoo.Tests
             Assert.False(Pack.AddObject(Loose("test-one-more", 1)));
         }
 
+        [TestCase("FieldSatchel", "IronKey", "LockedDoor")]
+        [TestCase("CampBox", "SpareIronKey", "LockedChest")]
+        [TestCase("BaseChest", "IronKey", "Reliquary")]
+        [TestCase("FieldSatchel", "SpareIronKey", "StrongBox")]
+        [TestCase("FieldSatchel", "CounterStoreKey", "CounterStoreChest")]
+        [TestCase("FieldSatchel", "CurationCounterfoil", "CurationToolCabinet")]
+        [TestCase("FieldSatchel", "CurationInspectionKey", "CurationQuarantineGate")]
+        [TestCase("FieldSatchel", "StillleafKey", "SealedLibraryDoor")]
+        public void CarriedKeyOpensItsMatchingLockAndStaysInItsHolder(string holderName, string keyName, string lockName)
+        {
+            var holder = Carry(holderName);
+            var key = Carry(keyName);
+            var target = Place(lockName);
+            Assert.True(CarriedStorage.TryDeposit(Actor, holder, key, Zone, out string reason), reason);
+            if (keyName == "StillleafKey")
+                Assert.True(StillleafCustody.HasKey(Actor), "archive custody recognizes the same reachable key");
+            var attempt = GameEvent.New("AttemptUnlock");
+            attempt.SetParameter("Actor", (object)Actor);
+            target.FireEvent(attempt);
+            Assert.That(attempt.GetParameter<Entity>("KeyUsed"), Is.SameAs(key));
+            attempt.Release();
+            Assert.False(target.GetPart<LockPart>().IsLocked);
+            Assert.That(key.GetPart<PhysicsPart>().InInventory, Is.SameAs(holder));
+            CollectionAssert.Contains(holder.GetPart<ContainerPart>().Contents, key);
+        }
+
+        [TestCase("locked holder")]
+        [TestCase("reserved holder")]
+        [TestCase("reserved key")]
+        [TestCase("wrong key")]
+        [TestCase("ground holder")]
+        [TestCase("wrong door owner")]
+        public void UnavailableStoredKeyCannotOpenTheLock(string condition)
+        {
+            var holder = Carry("FieldSatchel");
+            var key = Carry(condition == "wrong key" ? "CounterStoreKey" : "SpareIronKey");
+            Assert.True(CarriedStorage.TryDeposit(Actor, holder, key, Zone, out string reason), reason);
+            var target = Place("StrongBox");
+            if (condition == "locked holder") holder.GetPart<ContainerPart>().Locked = true;
+            if (condition == "reserved holder") holder.AddPart(new LocalPorterReservationPart());
+            if (condition == "reserved key") key.AddPart(new LocalPorterReservationPart());
+            if (condition == "ground holder") { Pack.RemoveObject(holder); Assert.True(Zone.AddEntity(holder, 10, 10)); }
+            if (condition == "wrong door owner") target.AddPart(new DoorPart { OwnerId = "someone-else" });
+            Act(target, "Unlock");
+            Assert.True(target.GetPart<LockPart>().IsLocked);
+            Assert.That(key.GetPart<PhysicsPart>().InInventory, Is.SameAs(holder));
+        }
+
+        [Test]
+        public void WhenBothKeysFitTheExistingLooseKeyIsUsedFirst()
+        {
+            var holder = Carry("FieldSatchel");
+            var stored = Carry("SpareIronKey");
+            Assert.True(CarriedStorage.TryDeposit(Actor, holder, stored, Zone, out string reason), reason);
+            var loose = Carry("IronKey");
+            var target = Place("StrongBox");
+            var attempt = GameEvent.New("AttemptUnlock");
+            attempt.SetParameter("Actor", (object)Actor);
+            target.FireEvent(attempt);
+            Assert.That(attempt.GetParameter<Entity>("KeyUsed"), Is.SameAs(loose));
+            attempt.Release();
+        }
+
         Entity CarrySatchel(int slots)
         {
             var result = Satchel(slots);

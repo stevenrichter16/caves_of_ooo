@@ -8,6 +8,9 @@ namespace CavesOfOoo.Core
     /// <summary>Moves loose goods between two directly carried parts of the same pack.</summary>
     public static class CarriedStorage
     {
+        // The physical graph supports at most 64 owners, including this vessel.
+        internal const int MaxContents = 63;
+
         public static bool IsEligible(Entity vessel)
         {
             if (!UsesCarriedContents(vessel) || vessel.GetPart<ContainerPart>() is not ContainerPart container
@@ -125,7 +128,7 @@ namespace CavesOfOoo.Core
         static bool IntactContents(InventoryPart pack, Entity vessel, ContainerPart container, bool looseOnly)
         {
             // The existing cargo query bounds the entire physical graph to 64 owners.
-            if (container.Contents.Count >= 64 || InventoryPart.GetItemWeight(vessel) == int.MaxValue) return false;
+            if (container.Contents.Count > MaxContents || InventoryPart.GetItemWeight(vessel) == int.MaxValue) return false;
 
             var ids = new HashSet<string> { vessel.ID };
             foreach (var item in container.Contents)
@@ -167,7 +170,7 @@ namespace CavesOfOoo.Core
         static bool HasRoom(ContainerPart container, Entity item)
         {
             if ((container.MaxItems < 0 || container.Contents.Count < container.MaxItems)
-                && container.Contents.Count < 63) return true;
+                && container.Contents.Count < MaxContents) return true;
 
             var stack = item.GetPart<StackerPart>();
             if (stack == null) return false;

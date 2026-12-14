@@ -1,3 +1,5 @@
+**Keep a reusable key where the traveler packed it.** Opening a keyed lock can use a matching key in accessible carried storage. The same rule informs NPC movement and the keeper’s key check at Stillleaf. A locked kit, a freight reservation or a door belonging to someone else still limits access. [Strongbox and satchel playtest](Verification/MachineSystems/CarriedKeys20261214/README.md)
+
 **Reach a remedy where it is packed.** A single instant cure in accessible carried storage uses its authored treatment, bottle and turn rules. The action explains the remedy without revealing unknown conditions. The condition and empty vessel change only when the exact dose is spent. [Stored medicine playtest](Verification/MachineSystems/StoredRemedies20261214/README.md)
 
 **Let an archivist introduce their own knowledge.** A map and an open ledger give the traveler a reason to ask the first question. The speaker can explain the material and its cost before offering it. Accepting an item remains a separate choice. [First meetings at the archives](Verification/MachineSystems/ArchiveFirstQuestions20261214/README.md)

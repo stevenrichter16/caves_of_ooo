@@ -161,23 +161,10 @@ namespace CavesOfOoo.Core
             }
             else
             {
-                var inv = actor.GetPart<InventoryPart>();
-                if (inv != null && inv.Objects != null)
-                {
-                    for (int i = 0; i < inv.Objects.Count; i++)
-                    {
-                        var item = inv.Objects[i];
-                        if (item == null) continue;
-                        var key = item.GetPart<KeyPart>();
-                        if (key != null && key.KeyId == KeyId)
-                        {
-                            IsLocked = false;
-                            keyUsed = item;
-                            break;
-                        }
-                    }
-                }
-                succeeded = !IsLocked;
+                var zone = e.GetParameter<Zone>("Zone") ?? ParentEntity?.SpatialZone ?? actor.SpatialZone;
+                keyUsed = KeyPart.FindAccessible(actor, KeyId, zone);
+                succeeded = keyUsed != null;
+                if (succeeded) IsLocked = false;
             }
 
             if(wasLocked&&!IsLocked)door?.RefreshAfterLockChange();
@@ -189,7 +176,9 @@ namespace CavesOfOoo.Core
             if (succeeded && keyUsed != null)
             {
                 string actorName = actor?.GetDisplayName() ?? "someone";
-                MessageLog.Add($"{actorName} unlocks the {thing}.");
+                MessageLog.Add(actor?.HasTag("Player") == true
+                    ? $"You unlock the {thing}."
+                    : $"{actorName} unlocks the {thing}.");
             }
             else if (!succeeded)
             {

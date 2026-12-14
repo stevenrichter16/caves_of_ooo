@@ -45,12 +45,8 @@ namespace CavesOfOoo.Core
             return null;
         }
         public static bool HasKey(Entity player)
-        {
-            var inventory = player?.GetPart<InventoryPart>();
-            if (inventory != null) foreach (var e in inventory.Objects)
-                if (e.GetPart<KeyPart>()?.KeyId == SealedLibraryBuilder.KeyID) return true;
-            return false;
-        }
+            => KeyPart.FindAccessible(player, SealedLibraryBuilder.KeyID, player?.SpatialZone) != null;
+
         private static Entity FindRegister(Zone zone)
         {
             foreach (var e in zone.GetReadOnlyEntities()) if (e.ID == StillleafArchive.RegisterId) return e;

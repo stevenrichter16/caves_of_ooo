@@ -554,11 +554,7 @@ namespace CavesOfOoo.Core
             var door = owner.GetPart<DoorPart>();
             if (door != null && !door.CanUnlock(actor, zone)) return false;
             if (string.IsNullOrEmpty(latch.KeyId)) return true;
-            var inventory = actor.GetPart<InventoryPart>();
-            if (inventory?.Objects == null) return false;
-            foreach (var item in inventory.Objects)
-                if (item?.GetPart<KeyPart>()?.KeyId == latch.KeyId) return true;
-            return false;
+            return KeyPart.FindAccessible(actor, latch.KeyId, zone) != null;
         }
 
         /// <summary>

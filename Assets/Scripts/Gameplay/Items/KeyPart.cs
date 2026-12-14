@@ -2,14 +2,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>
     /// Marks an inventory item as a key for matching <see cref="LockPart"/>s.
-    ///
-    /// LK.2 (data shape) — pure data. The lookup that fires when the
-    /// player bumps a locked door iterates inventory and matches
-    /// <see cref="KeyId"/> against <see cref="LockPart.KeyId"/>.
-    ///
-    /// <para>Contract: keys are master-key in v1 (using a key doesn't
-    /// remove it from inventory). Consumable single-use keys are a
-    /// later flag — see Docs/LOCK-AND-KEY.md self-review.</para>
+    /// Matching keys are reusable and remain in their current holder.
     /// </summary>
     public sealed class KeyPart : Part
     {
@@ -20,5 +13,29 @@ namespace CavesOfOoo.Core
         /// Empty string = no-op key (matches no lock by ID).
         /// </summary>
         public string KeyId = "";
+
+        internal static Entity FindAccessible(Entity actor, string keyId, Zone zone)
+        {
+            var items = actor?.GetPart<InventoryPart>()?.Objects;
+            if (items == null || string.IsNullOrEmpty(keyId)) return null;
+
+            foreach (var item in items)
+                if (item?.GetPart<KeyPart>()?.KeyId == keyId) return item;
+
+            foreach (var holder in items)
+            {
+                if (!CarriedStorage.UsesCarriedContents(holder)) continue;
+                var contents = holder.GetPart<ContainerPart>()?.Contents;
+                if (contents == null || contents.Count > CarriedStorage.MaxContents) continue;
+                foreach (var item in contents)
+                {
+                    var key = item?.GetPart<KeyPart>();
+                    if (key?.KeyId == keyId && key.ParentEntity == item
+                        && CarriedStorage.CanWithdraw(actor, holder, item, zone, out _))
+                        return item;
+                }
+            }
+            return null;
+        }
     }
 }

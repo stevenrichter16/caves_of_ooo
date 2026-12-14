@@ -51,10 +51,21 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(footprint?(10,10):(11,11),zone.GetEntityPosition(actor));
             Assert.AreEqual(footprint?0:1,probe.Cells.Count);
         }
-        [Test]public void SaferLockedDoorUsesExistingMatchingKeyAsOneStationaryAction()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SaferLockedDoorUsesExistingMatchingKeyAsOneStationaryAction(bool stored)
         {
             Acid(11,10);actor.SetTag("CanOpenDoors");actor.AddPart(new InventoryPart());
             var key=new Entity{ID="matching-key"};key.AddPart(new PhysicsPart{Takeable=true});key.AddPart(new KeyPart{KeyId="retreat"});Assert.True(actor.GetPart<InventoryPart>().AddObject(key));
+            if (stored)
+            {
+                var holder = new Entity { ID = "retreat-bag", BlueprintName = "FieldSatchel" };
+                holder.AddPart(new PhysicsPart { Takeable = true, Solid = false });
+                holder.AddPart(new ContainerPart());
+                holder.AddPart(new ContainerLoadPart());
+                Assert.True(actor.GetPart<InventoryPart>().AddObject(holder));
+                Assert.True(CarriedStorage.TryDeposit(actor, holder, key, zone, out string reason), reason);
+            }
             var door=new Entity{ID="safe-locked-door"};door.AddPart(new PhysicsPart());door.AddPart(new RenderPart());var part=new DoorPart{IsOpen=false};door.AddPart(part);var latch=new LockPart{KeyId="retreat",IsLocked=true};door.AddPart(latch);Assert.True(zone.AddEntity(door,11,9));
             var probe=Probe();Assert.True(AIHelpers.TryStepAway(actor,zone,10,10,8,10));Assert.False(latch.IsLocked);Assert.False(part.IsOpen);Assert.AreEqual((10,10),zone.GetEntityPosition(actor));CollectionAssert.AreEqual(new[]{(11,9)},probe.Cells);
         }

@@ -150,10 +150,20 @@ namespace CavesOfOoo.Tests
         //   Reseal in place
         // ════════════════════════════════════════════════════════════
 
-        [Test]
-        public void ResealInPlace_LocksTheDoorAgain_PaysNoOne_AndBothCanBeToldTruthfully()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ResealInPlace_LocksTheDoorAgain_PaysNoOne_AndBothCanBeToldTruthfully(bool stored)
         {
             AtCustodyStage(); GoOutsideTheDoor(); CarryKey();
+            if (stored)
+            {
+                manager.SetActiveZone(vault);
+                var pack = player.GetPart<InventoryPart>();
+                var key = pack.Objects.Single(item => item.BlueprintName == StillleafArchive.KeyBlueprint);
+                var bag = factory.CreateEntity("FieldSatchel");
+                Assert.True(pack.AddObject(bag));
+                Assert.True(CarriedStorage.TryDeposit(player, bag, key, vault, out string reason), reason);
+            }
             Assert.IsFalse(DoorOffersReseal(), "a sealed door has nothing to offer");
             Assert.IsFalse(MovementSystem.TryMove(player, vault, 1, 0)); Assert.IsFalse(door.GetPart<LockPart>().IsLocked, "opened by the real bump");
             Assert.IsTrue(DoorOffersReseal(), "an open door offers to be resealed");
