@@ -1,0 +1,162 @@
+{
+  "by-peat-cutter": {
+    "tick": 9770,
+    "cell": [
+      53,
+      4
+    ],
+    "hp": "31/42",
+    "drams": 21,
+    "eastCutFlagPresent": false,
+    "trackedItems": [
+      [
+        "23323",
+        "SoddenFieldDressing",
+        1
+      ],
+      [
+        "23121",
+        "Dagger",
+        1
+      ],
+      [
+        "23207",
+        "ShortSword",
+        2
+      ],
+      [
+        "23209",
+        "InkVial",
+        1
+      ]
+    ]
+  },
+  "east-arrived": {
+    "tick": 9810,
+    "cell": [
+      40,
+      12
+    ],
+    "hp": "31/42",
+    "drams": 21,
+    "eastCutFlagPresent": false,
+    "trackedItems": [
+      [
+        "23323",
+        "SoddenFieldDressing",
+        1
+      ],
+      [
+        "23121",
+        "Dagger",
+        1
+      ],
+      [
+        "23207",
+        "ShortSword",
+        2
+      ],
+      [
+        "23209",
+        "InkVial",
+        1
+      ]
+    ]
+  },
+  "cut-after-contact": {
+    "tick": 9840,
+    "cell": [
+      39,
+      12
+    ],
+    "hp": "23/42",
+    "drams": 21,
+    "eastCutFlagPresent": true,
+    "trackedItems": [
+      [
+        "23323",
+        "SoddenFieldDressing",
+        1
+      ],
+      [
+        "23121",
+        "Dagger",
+        1
+      ],
+      [
+        "23207",
+        "ShortSword",
+        2
+      ],
+      [
+        "23209",
+        "InkVial",
+        1
+      ]
+    ]
+  },
+  "cut-before-report": {
+    "tick": 9990,
+    "cell": [
+      46,
+      5
+    ],
+    "hp": "23/42",
+    "drams": 21,
+    "eastCutFlagPresent": true,
+    "trackedItems": [
+      [
+        "23323",
+        "SoddenFieldDressing",
+        1
+      ],
+      [
+        "23121",
+        "Dagger",
+        1
+      ],
+      [
+        "23207",
+        "ShortSword",
+        2
+      ],
+      [
+        "23209",
+        "InkVial",
+        1
+      ]
+    ]
+  },
+  "cut-reward-paid": {
+    "tick": 9990,
+    "cell": [
+      46,
+      5
+    ],
+    "hp": "23/42",
+    "drams": 36,
+    "eastCutFlagPresent": true,
+    "trackedItems": [
+      [
+        "23323",
+        "SoddenFieldDressing",
+        1
+      ],
+      [
+        "23121",
+        "Dagger",
+        1
+      ],
+      [
+        "23207",
+        "ShortSword",
+        2
+      ],
+      [
+        "23209",
+        "InkVial",
+        1
+      ]
+    ]
+  }
+}
