@@ -859,6 +859,22 @@ namespace CavesOfOoo.Tests
             Assert.That(ConversationManager.CurrentText, Does.Match(@"(?i)\belder\b"));
         }
 
+        [TestCase(RepairStage.Fouled, true)]
+        [TestCase(RepairStage.TemporarilyPurified, true)]
+        [TestCase(RepairStage.StableRepair, false)]
+        [TestCase(RepairStage.ImprovedWithCaretaker, false)]
+        public void SillWardenOffersOilOnlyWhileItCanHelp(RepairStage stage, bool canReforge)
+        {
+            var sill = Place(SillZone, "Warden");
+            Give("LanternOilRecipe", 1);
+            Give("WardOil", 1);
+            PlaceSites.Site("Sill", "VillageLantern").Stage = stage;
+            OpenSillLanternDialogue(Who(sill, "Warden"), "Warden_Lantern_1");
+            Assert.That(ConversationManager.VisibleChoices.Any(c => c.Target == "LanternReforge"), Is.EqualTo(canReforge));
+            if (stage != RepairStage.Fouled)
+                Assert.That(ConversationManager.CurrentText, Does.Not.Contain("lantern is out"));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void SillLanternConcernExplainsTheChoiceBeforeAndAfterAcceptance(bool accepted)

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
@@ -74,6 +76,171 @@ namespace CavesOfOoo.Tests
             }
             finally { SettlementRuntime.ActiveZone = prior; AsciiFxBus.Clear(); }
         }
+
+        private const string LanternSiteId = SettlementSiteDefinitions.VillageLanternSiteId;
+
+        private static Entity VillageLantern(Zone zone) => zone.GetAllEntities().Single(entity =>
+            entity.BlueprintName == "WatchLantern" && entity.GetProperty("SettlementSiteId") == LanternSiteId);
+
+        private static Entity AddLanternExaminer(EntityEquipmentContentFixture content, Zone zone)
+        {
+            var player = content.Create("Player");
+            var at = zone.GetEntityPosition(VillageLantern(zone));
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    var cell = zone.GetCell(at.x + dx, at.y + dy);
+                    if (cell != null && !cell.BlocksMovement(player) && zone.AddEntity(player, cell.X, cell.Y))
+                        return player;
+                }
+            Assert.Fail("The village lantern has no approach for Examine.");
+            return null;
+        }
+
+        private static (string quick, AnnouncementDocument full) ExamineLantern(Entity owner, Zone zone, Entity player)
+        {
+            var cell = zone.GetEntityCell(owner);
+            cell.IsVisible = cell.Explored = true;
+            var full = ExamineDocumentBuilder.BuildWorld(owner, zone, cell, player);
+            Assert.NotNull(full);
+            return (owner.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, cell, player), full);
+        }
+
+        private static string LanternState(AnnouncementDocument document) =>
+            document.Sections.SingleOrDefault(section => section.Heading == "Current state")?.Text ?? "";
+
+        [TestCase(RepairStage.Fouled, "guttering")]
+        [TestCase(RepairStage.TemporarilyPurified, "will fade")]
+        [TestCase(RepairStage.StableRepair, "lasting repair")]
+        [TestCase(RepairStage.ImprovedWithCaretaker, "knows how to maintain")]
+        public void WatchLanternExamineReportsTheCurrentSettlementStage(RepairStage expected, string cue)
+        {
+            using var content = new EntityEquipmentContentFixture();
+            var world = new OverworldZoneManager(content.Factory, 729490642);
+            var zone = world.GetZone(WorldMap.StartingZoneID);
+            world.SetActiveZone(zone);
+            var player = AddLanternExaminer(content, zone);
+            var owner = VillageLantern(zone);
+            var manager = world.SettlementManager;
+            int turn = 50;
+            world.SetTurnProvider(() => turn);
+
+            if (expected == RepairStage.TemporarilyPurified)
+            {
+                player.Properties[SettlementSiteDefinitions.LanternKnowledgeProperty] = "1";
+                Assert.True(manager.ApplyRepairMethod(zone.ZoneID, LanternSiteId, RepairMethodId.KindleRite, player));
+                turn = manager.GetSite(zone.ZoneID, LanternSiteId).RelapseAtTurn.Value - 2;
+            }
+            if (expected is RepairStage.StableRepair or RepairStage.ImprovedWithCaretaker)
+            {
+                var pack = player.GetPart<InventoryPart>();
+                Assert.True(pack.AddObject(content.Create(SettlementRepairDefinitions.LanternOilRecipeBlueprint)));
+                Assert.True(pack.AddObject(content.Create(SettlementRepairDefinitions.WardOilBlueprint)));
+                Assert.True(manager.ApplyRepairMethod(zone.ZoneID, LanternSiteId, RepairMethodId.LanternReforge, player));
+                if (expected == RepairStage.ImprovedWithCaretaker)
+                {
+                    Assert.True(pack.AddObject(content.Create("GrimoireCopy")));
+                    Assert.True(manager.ApplyRepairMethod(zone.ZoneID, LanternSiteId, RepairMethodId.TeachWarden, player));
+                }
+            }
+
+            var light = owner.GetPart<LightSourcePart>();
+            var before = (light.Enabled, light.Radius, light.Intensity, light.LightColor);
+            var (quick, full) = ExamineLantern(owner, zone, player);
+            Assert.That(quick, Does.Contain(cue).IgnoreCase);
+            string state = LanternState(full);
+            Assert.That(state, Does.Contain(cue).IgnoreCase);
+            Assert.AreEqual(before, (light.Enabled, light.Radius, light.Intensity, light.LightColor));
+            Assert.AreEqual(expected, manager.GetSite(zone.ZoneID, LanternSiteId).Stage);
+
+            var bill = full.Sections.SingleOrDefault(section => section.Heading == "Needs repair");
+            if (expected is RepairStage.Fouled or RepairStage.TemporarilyPurified)
+            {
+                Assert.NotNull(bill);
+                Assert.That(bill.Text, Does.Contain("1 ward oil").And.Contain("lantern oil recipe"));
+                Assert.That(quick, Does.Contain("1 ward oil").And.Contain("lantern oil recipe"));
+            }
+            else Assert.IsNull(bill);
+
+            if (expected == RepairStage.StableRepair)
+            {
+                Assert.That(state, Does.Contain("grimoire copy").And.Contain("warden"));
+                Assert.That(state, Does.Not.Contain("knows how to maintain"));
+            }
+            if (expected == RepairStage.ImprovedWithCaretaker)
+                Assert.That(state, Does.Not.Contain("grimoire copy"));
+        }
+
+        [Test]
+        public void WatchLanternExamineUsesTheSavedStageBeforeRendering()
+        {
+            using var content = new EntityEquipmentContentFixture();
+            var world = new OverworldZoneManager(content.Factory, 729490642);
+            var zone = world.GetZone(WorldMap.StartingZoneID);
+            world.SetActiveZone(zone);
+            var player = AddLanternExaminer(content, zone);
+            var pack = player.GetPart<InventoryPart>();
+            Assert.True(pack.AddObject(content.Create(SettlementRepairDefinitions.LanternOilRecipeBlueprint)));
+            Assert.True(pack.AddObject(content.Create(SettlementRepairDefinitions.WardOilBlueprint)));
+            Assert.True(world.SettlementManager.ApplyRepairMethod(zone.ZoneID, LanternSiteId, RepairMethodId.LanternReforge, player));
+
+            var turns = new TurnManager();
+            turns.RestoreSavedState(19, true, player, new List<TurnManager.SavedTurnEntry>
+            {
+                new TurnManager.SavedTurnEntry { Entity = player, Energy = 1000 }
+            });
+            var saved = GameSessionState.Capture("watch-lantern", "watch-lantern", world, turns, player);
+            using var stream = new MemoryStream();
+            saved.Save(new SaveWriter(stream));
+            stream.Position = 0;
+            var loaded = GameSessionState.Load(new SaveReader(stream, content.Factory));
+            var loadedZone = loaded.ZoneManager.ActiveZone;
+            var loadedOwner = VillageLantern(loadedZone);
+            Assert.AreEqual(VillageLantern(zone).ID, loadedOwner.ID);
+            var (quick, full) = ExamineLantern(loadedOwner, loadedZone, loaded.Player);
+            Assert.That(quick, Does.Contain("lasting repair").IgnoreCase);
+            Assert.That(LanternState(full), Does.Contain("lasting repair").And.Contain("warden"));
+        }
+
+        [TestCase("WatchLantern")]
+        [TestCase("mimic")]
+        [TestCase("LanternGroundMarker")]
+        [TestCase("Torch")]
+        [TestCase("foreign")]
+        public void WatchLanternExamineRejectsAnUnboundOrForeignOwner(string caseName)
+        {
+            using var content = new EntityEquipmentContentFixture();
+            var world = new OverworldZoneManager(content.Factory, 729490642);
+            var zone = world.GetZone(WorldMap.StartingZoneID);
+            world.SetActiveZone(zone);
+            var player = AddLanternExaminer(content, zone);
+            Entity owner;
+            if (caseName == "foreign")
+            {
+                var foreign = OverworldZoneManager.CreateDetached(content.Factory, 729490643);
+                zone = foreign.GetZone(WorldMap.StartingZoneID);
+                owner = VillageLantern(zone);
+            }
+            else if (caseName == "LanternGroundMarker")
+            {
+                owner = zone.GetAllEntities().First(entity => entity.BlueprintName == caseName
+                    && entity.GetProperty("SettlementSiteId") == LanternSiteId);
+            }
+            else
+            {
+                owner = content.Create(caseName == "mimic" ? "WatchLantern" : caseName);
+                if (caseName == "mimic")
+                    owner.AddPart(new LanternSitePart { SettlementId = zone.ZoneID, SiteId = LanternSiteId });
+                var at = zone.GetEntityPosition(player);
+                Assert.True(zone.AddEntity(owner, at.x, at.y));
+            }
+
+            var (quick, full) = ExamineLantern(owner, zone, player);
+            Assert.That(quick, Does.Not.Contain("guttering").And.Not.Contain("warden").And.Not.Contain("ward oil"));
+            Assert.That(LanternState(full), Does.Not.Contain("guttering").And.Not.Contain("warden"));
+            Assert.False(full.Sections.Any(section => section.Heading == "Needs repair"));
+        }
+
         [TestCase("Overworld.4.6.2","FoundingListener")]
         [TestCase("Overworld.4.6.2","FoundingPlaqueTender")]
         [TestCase("Overworld.8.16.0","TentRightHost")]

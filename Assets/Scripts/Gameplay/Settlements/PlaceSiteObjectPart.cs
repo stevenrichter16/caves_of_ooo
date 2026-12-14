@@ -55,7 +55,7 @@ namespace CavesOfOoo.Core
         string StateWord(RepairableSiteState site)
             => site.Stage >= RepairStage.StableRepair ? MendedWord : site.Stage == RepairStage.TemporarilyPurified ? PatchedWord : BrokenWord;
 
-        static string Duration(int ticks)
+        internal static string Duration(int ticks)
         {
             if (ticks == WorldClock.DayLengthTicks) return "one day";
             if (ticks % WorldClock.DayLengthTicks == 0) return (ticks / WorldClock.DayLengthTicks) + " days";

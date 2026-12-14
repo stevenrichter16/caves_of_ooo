@@ -7,7 +7,7 @@ namespace CavesOfOoo.Core
     /// - Aura lifecycle (starts/stops particle FX based on repair stage)
     /// - Proximity ambient messages (one-shot per zone visit when player is adjacent)
     /// </summary>
-    public class LanternSitePart : Part
+    public class LanternSitePart : Part, IDescribeQuickWorldState
     {
         public override string Name => "LanternSite";
 
@@ -20,6 +20,43 @@ namespace CavesOfOoo.Core
         /// <summary>Last native stage applied to this owner. Presentation can read it without consulting another active world.</summary>
         public RepairStage VisualStage => _lastAppliedStage;
         private bool _auraStarted;
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 20;
+
+        public string DescribeState(DescribeContext context)
+        {
+            var owner = ParentEntity;
+            if (context == null || owner == null || context.Owner != owner
+                || !WorldResourceActions.DisclosedGroundOccupant(owner, context.Zone, context.Cell)) return null;
+            return PlacedSiteState(context.Zone, context.Viewer)?.Stage switch
+            {
+                RepairStage.Fouled => "The lantern is guttering.",
+                RepairStage.TemporarilyPurified => "Temporarily kindled. The light will fade.",
+                RepairStage.StableRepair => "The lantern burns steadily after a lasting repair."
+                    + (context.Full ? "\nBring a grimoire copy to the warden to teach lantern maintenance." : ""),
+                RepairStage.ImprovedWithCaretaker => "The lantern burns steadily. The warden knows how to maintain it.",
+                _ => null
+            };
+        }
+
+        internal RepairableSiteState PlacedSiteState(Zone zone, Entity viewer)
+        {
+            var owner = ParentEntity;
+            if (owner?.BlueprintName != "WatchLantern" || SiteId != SettlementSiteDefinitions.VillageLanternSiteId
+                || zone == null || SettlementId != zone.ZoneID || owner.GetProperty("SettlementId") != SettlementId
+                || owner.GetProperty("SettlementSiteId") != SiteId || !WorldResourceActions.Ground(owner, zone)
+                || (viewer != null && !WorldResourceActions.Ground(viewer, zone))
+                || owner.GetPart<PhysicsPart>().Takeable || owner.HasPart<DraggedPart>()
+                || owner.GetPart<LanternSitePart>() != this) return null;
+            int lanternParts = 0;
+            foreach (var part in owner.Parts)
+                if (part is LanternSitePart && ++lanternParts > 1) return null;
+            var world = WorldLocationContext.For(zone);
+            return world?.ActiveZone == zone && world.CachedZones.TryGetValue(zone.ZoneID, out var cached) && cached == zone
+                && world.SettlementManager.TryGetExistingSite(SettlementId, SiteId, out var site)
+                && site.SiteType == RepairableSiteType.LightBeacon ? site : null;
+        }
 
         public override bool HandleEvent(GameEvent e)
         {

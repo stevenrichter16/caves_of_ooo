@@ -1,3 +1,5 @@
+**Second pass — Teaching after a repair.** A repaired lamp leads to its warden, who tells the traveler what book he would keep. The traveler bought the scribe’s real copy and returned to find the warden’s beacon after Continue. [Sill lantern playtest](Verification/MachineSystems/SillWatchLanternReader20261214/README.md)
+
 **Second pass — Trade terms follow a seed account home.** On two trips Sill’s farmer recognized the outcome of Tally’s account. A real seed purchase showed the local price change. Separate sealed letters can travel in the same pack for different recipients. [Tally seed account playtest](Verification/MachineSystems/TallySeedAccount20261214/README.md)
 
 **Second pass — Carry ward oil home or take it farther.** One shallow cave salt plus two ordinary supplies became a portion at Sill’s still. The warden used one, and a separate trip to Tally and the Quiet completed Kelmra’s three-portion delivery. A merchant who stocks prepared oil offers a shorter path. [Ward oil playtest](Verification/MachineSystems/WardOil20261214/README.md)

@@ -15,7 +15,7 @@ namespace CavesOfOoo.Core
             var site = owner.GetPart<PlaceSiteObjectPart>();
             if (site?.ParentEntity == owner && site.ExamineRepairRequirements() is string siteBill)
                 return Warning(siteBill);
-            if (LegacyPlaceBill(owner) is string legacyBill) return Warning(legacyBill);
+            if (LegacyPlaceBill(owner, viewer, zone) is string legacyBill) return Warning(legacyBill);
 
             var repair = owner.GetPart<RepairablePart>();
             var broken = owner.GetEffect<BrokenEffect>();
@@ -51,45 +51,49 @@ namespace CavesOfOoo.Core
         private static AnnouncementSection Warning(string text) =>
             new AnnouncementSection(Heading, text, AnnouncementTone.Warning, "Needs repair. See full details for the requirements.");
 
-        private static string LegacyPlaceBill(Entity owner)
+        private static string LegacyPlaceBill(Entity owner, Entity viewer, Zone viewZone)
         {
             if (owner.SpatialZone is not Zone zone || WorldLocationContext.For(zone) is not OverworldZoneManager world
                 || !world.CachedZones.TryGetValue(zone.ZoneID, out var current) || current != zone) return null;
 
             string settlement, site, material, guide, rite;
-            int turns;
+            int ticks;
+            RepairableSiteState state = null;
             switch (owner.GetPart<WellSitePart>(), owner.GetPart<OvenSitePart>(), owner.GetPart<LanternSitePart>())
             {
                 case (WellSitePart well, null, null) when well.ParentEntity == owner:
                     settlement = well.SettlementId; site = well.SiteId;
                     material = SettlementRepairDefinitions.SilverSandBlueprint;
                     guide = "well maintenance manual"; rite = "water-purification rite";
-                    turns = SettlementRepairDefinitions.PurifyRelapseTurns;
+                    ticks = SettlementRepairDefinitions.PurifyRelapseTurns;
                     break;
                 case (null, OvenSitePart oven, null) when oven.ParentEntity == owner:
                     settlement = oven.SettlementId; site = oven.SiteId;
                     material = SettlementRepairDefinitions.FireClayBlueprint;
                     guide = "oven builder's guide"; rite = "mending rite";
-                    turns = SettlementRepairDefinitions.MendingRelapseTurns;
+                    ticks = SettlementRepairDefinitions.MendingRelapseTurns;
                     break;
                 case (null, null, LanternSitePart lantern) when lantern.ParentEntity == owner:
+                    if (viewZone != zone) return null;
+                    state = lantern.PlacedSiteState(zone, viewer);
+                    if (state == null) return null;
                     settlement = lantern.SettlementId; site = lantern.SiteId;
                     material = SettlementRepairDefinitions.WardOilBlueprint;
                     guide = "lantern oil recipe"; rite = "kindle rite";
-                    turns = SettlementRepairDefinitions.KindleRelapseTurns;
+                    ticks = SettlementRepairDefinitions.KindleRelapseTurns;
                     break;
                 default:
                     return null;
             }
 
-            if (settlement != zone.ZoneID || !world.SettlementManager.TryGetExistingSite(settlement, site, out var state)
+            if (settlement != zone.ZoneID || (state == null && !world.SettlementManager.TryGetExistingSite(settlement, site, out state))
                 || state.Stage >= RepairStage.StableRepair) return null;
             var lines = new List<string>();
             if (state.Stage == RepairStage.TemporarilyPurified) lines.Add("Working temporarily. A lasting repair is still available.\n");
             lines.Add("Lasting repair\n- 1 " + PlaceSiteRepairs.NameOf(material) + " (used)\n- " + guide + " (kept)");
             lines.Add(NoTools);
             if (state.Stage == RepairStage.Fouled)
-                lines.Add("Temporary remedy\n- Know the " + rite + " (lasts about " + turns + " turns).");
+                lines.Add("Temporary remedy\n- Know the " + rite + " (lasts " + PlaceSiteObjectPart.Duration(ticks) + ").");
             return string.Join("\n\n", lines);
         }
     }

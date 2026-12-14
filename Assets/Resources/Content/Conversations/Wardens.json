@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Halt, traveler. I am the warden of this village. The watch lantern is out and the nights have gotten bold. What do you need?",
+          "Text": "I keep the village watch. What brings you here?",
           "Choices": [
             {
               "Text": "What happened to the watch lantern?",
@@ -56,6 +56,14 @@
                 {
                   "Key": "IfHaveItem",
                   "Value": "WardOil"
+                },
+                {
+                  "Key": "IfNotSettlementSiteStage",
+                  "Value": "VillageLantern:StableRepair"
+                },
+                {
+                  "Key": "IfNotSettlementSiteStage",
+                  "Value": "VillageLantern:ImprovedWithCaretaker"
                 }
               ]
             },
@@ -70,6 +78,16 @@
                 {
                   "Key": "IfHaveItemWithTag",
                   "Value": "GrimoireCopy"
+                }
+              ]
+            },
+            {
+              "Text": "How's the repair holding up?",
+              "Target": "LanternSteady",
+              "Predicates": [
+                {
+                  "Key": "IfSettlementSiteStage",
+                  "Value": "VillageLantern:StableRepair"
                 }
               ]
             },
@@ -175,7 +193,7 @@
         },
         {
           "ID": "AfterReforge",
-          "Text": "That light is steady as sunrise. The creatures won't dare come close with that burning. You've given this village its nights back.",
+          "Text": "Look at that steady flame. From here I can see the hedge again. Thank you, traveler.",
           "Choices": [
             {
               "Text": "Glad to help.",
@@ -226,8 +244,18 @@
           ]
         },
         {
+          "ID": "LanternSteady",
+          "Text": "The flame's steady. I can see clear to the hedge again. If you bring me a grimoire copy to keep, I could learn to tend it myself.",
+          "Choices": [
+            {
+              "Text": "Back.",
+              "Target": "Start"
+            }
+          ]
+        },
+        {
           "ID": "LanternGood",
-          "Text": "Burning bright every night, just as you showed me. Haven't seen a creature within bowshot of the village since. The children play outside after dark again.",
+          "Text": "Burning bright. Trim the wick, check the oil. I can do both myself now.",
           "Choices": [
             {
               "Text": "That's good to hear.",
