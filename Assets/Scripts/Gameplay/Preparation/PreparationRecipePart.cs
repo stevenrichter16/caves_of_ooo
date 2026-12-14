@@ -193,7 +193,7 @@ namespace CavesOfOoo.Core
                 || soundTimber && !SoundTimberReady(input)
                 || recipe.Category == PackRecipeCategory.Storage && !StorageFits(actor, input, recipe))
                 return PreparationActions.Reject(actor, input, command, "recipe_or_station");
-            return PreparationActions.Transform(actor, input, zone, factory, tx, command, recipe.Units, new[] { recipe.Output },
+            bool prepared = PreparationActions.Transform(actor, input, zone, factory, tx, command, recipe.Units, new[] { recipe.Output },
                 () => SeedPart.Factory == factory && part.RecipeIds == authored && part.Allows(recipe) && (!recipe.Still || AlchemyStillPart.IsNearStill(actor, zone))
                     && (!recipe.Forge || ForgePart.IsNearForge(actor, zone)) && (!soundTimber || SoundTimberReady(input)),
                 (product, _) => recipe.Id switch
@@ -230,6 +230,9 @@ namespace CavesOfOoo.Core
                 },
                 // Says what was made. It said only "You prepare 4 salvaged timber." (seen in play, 2026-12-12).
                 "You prepare " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(input) + MadeNote(factory, recipe.Output) + ".");
+            if (prepared && id == WoodenHoeRecipe && GuidedLesson.KnowsHoe(actor))
+                tx.AfterCommit(() => GuidedLesson.Accomplish(actor, GuidedLesson.Workbench));
+            return prepared;
         }
 
         internal static bool UsesSoundTimber(string id) => id is GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe or WoodenHoeRecipe;

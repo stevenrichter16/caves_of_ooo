@@ -134,6 +134,7 @@ namespace CavesOfOoo.Rendering
                     bool readyNow = row.RecipeAction != null && !row.RecipeAction.IsDisabled;
                     const int nameGlyph = 9, highlightGlyph = 8, textWidth = 430;
                     var (name, highlights) = PackRecipeListLabels(row, textWidth, nameGlyph, highlightGlyph);
+                    if (GuidedLesson.Suggests(PlayerEntity, row.RecipeAction)) name += "   ·   Quest";
                     LLabel(new Rect(44, bounds.y + 6, textWidth, 20), name,
                         selected || readyNow ? LInk : LMuted, nameGlyph * 2);
                     if (highlights.Length > 0)

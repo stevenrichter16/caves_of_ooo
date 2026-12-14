@@ -98,7 +98,9 @@ namespace CavesOfOoo.Rendering
         }
 
         private string PackRecipeSectionLabel(CraftRow row)
-            => (_openRecipeSections.Contains(row.RecipeSection) ? "[-] " : "[+] ") + row.Text;
+            => (_openRecipeSections.Contains(row.RecipeSection) ? "[-] " : "[+] ") + row.Text
+                + (row.RecipeSection == PackRecipeCategory.ToolsAndGear && GuidedLesson.Tracked(PlayerEntity)?.Id == GuidedLesson.Workbench
+                    && GuidedLesson.KnowsHoe(PlayerEntity) ? "   ·   Quest" : "");
 
         private static string PackRecipeHeading(PackRecipeCategory category) => category switch
         {

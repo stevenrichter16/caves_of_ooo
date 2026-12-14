@@ -158,6 +158,28 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test] public void CompletedSupperKeepsItsInstructionsWithoutRestartingTheQuest()
+        {
+            StoryletRegistry.LoadAll();
+            GuidedLesson.All[0].Toggle(StoryletPart.LocalPlayer);
+            story.CompleteQuest(GuidedLesson.Supper, StoryletPart.LocalPlayer);
+            ui.Open(); Key(KeyCode.L);
+            StringAssert.Contains("How to do this again", Screen());
+            StringAssert.Contains("Cook", Screen());
+            Key(KeyCode.Return);
+            Assert.True(story.IsQuestCompleted(GuidedLesson.Supper));
+            Assert.IsNull(GuidedLesson.Tracked(StoryletPart.LocalPlayer));
+        }
+
+        [Test] public void WorkbenchStartsWithTheBookUnlessTheHoeRecipeIsAlreadyKnown()
+        {
+            var lesson = GuidedLesson.All.Single(l => l.Title == "From book to workbench");
+            var actor = StoryletPart.LocalPlayer;
+            StringAssert.Contains("book", lesson.Next(actor).Direction.ToLowerInvariant());
+            actor.AddPart(new RecipeKnowledgePart { KnownIds = new[] { "make_wooden_hoe" } });
+            StringAssert.Contains("timber", lesson.Next(actor).Direction.ToLowerInvariant());
+        }
+
         void State(GamepadState state) { InputSystem.QueueStateEvent(pad, state); InputSystem.Update(); InputHelper.GetKey(KeyCode.None); }
         void Press(GamepadButton button) { State(new GamepadState()); State(new GamepadState().WithButton(button)); Assert.True(ui.HandleInput()); State(new GamepadState()); }
     }

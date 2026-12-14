@@ -1077,6 +1077,24 @@ namespace CavesOfOoo.Tests
             Assert.That(LocalPorterReservationPart.Blocks(fresh.Box), Is.False);
         }
 
+        [Test]
+        public void PorterLessonUsesThePackedBoxThenFindsATileInReachOfBothParticipants()
+        {
+            Zone.ZoneID = GleanersDistrict.SurfaceID;
+            var ledger = Arrange();
+            ledger.ParentEntity.BlueprintName = "GleanersLoadingMarker";
+            for (int x = 8; x <= 12; x++)
+            for (int y = 8; y <= 12; y++)
+                Zone.GetCell(x,y).IsVisible = Zone.GetCell(x,y).Explored = true;
+            var lesson = GuidedLesson.All.Single(entry => entry.Id == GuidedLesson.Freight);
+            Assert.That(lesson.Next(Actor).Direction, Does.Contain("Everything here, clay loading marker, then Hire porter"));
+            Assert.True(Zone.MoveEntity(Actor, 9, 11));
+            var stand = lesson.Next(Actor);
+            Assert.That(stand.Direction, Does.Contain("beside both"));
+            Assert.That(SpatialQuery.DistanceToCell(Zone, ledger.Worker, stand.Target.X, stand.Target.Y), Is.LessThanOrEqualTo(1));
+            Assert.That(SpatialQuery.DistanceToCell(Zone, ledger.ParentEntity, stand.Target.X, stand.Target.Y), Is.LessThanOrEqualTo(1));
+        }
+
         private LocalPorterLedgerPart Arrange()
         {
             var board = Place("Signpost", 10, 11);

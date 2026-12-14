@@ -195,6 +195,34 @@
           }
         ]
       }
+    },
+    {
+      "ID": "LearnBookToWorkbench",
+      "OneShot": true,
+      "Tracked": true,
+      "Triggers": [],
+      "Effects": [],
+      "Quest": {
+        "Name": "From book to workbench",
+        "Accomplishment": "You made a wooden hoe from a recipe you learned.",
+        "Stages": [
+          {
+            "ID": "Make a wooden hoe",
+            "Objectives": [
+              {
+                "ID": "practice",
+                "Text": "Learn the wooden hoe recipe and craft one from two sound salvaged timber.",
+                "Triggers": [
+                  {
+                    "Key": "IfQuestCompleted",
+                    "Value": "LearnBookToWorkbench"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

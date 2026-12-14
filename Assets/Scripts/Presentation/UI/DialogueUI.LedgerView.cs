@@ -95,6 +95,7 @@ namespace CavesOfOoo.Rendering
                     "Leave" => LMuted,
                     _ => LGold
                 };
+                bool lessonTrade = tag == "Trade" && GuidedLesson.Tracked(CavesOfOoo.Storylets.StoryletPart.LocalPlayer)?.Id == GuidedLesson.Trade;
                 string text = choice?.Text;
                 Color textColor = LInk;
                 if ((tag == "Attack" && text == "[Attack]") || (tag == "Trade" && text == "[Let's trade.]"))
@@ -102,6 +103,11 @@ namespace CavesOfOoo.Rendering
                     text = tag;
                     textColor = tagColor;
                     tag = string.Empty;
+                }
+                if (lessonTrade)
+                {
+                    tag = "Quest step";
+                    tagColor = textColor = LGold;
                 }
                 int width = ChoiceTextWidth(tag);
                 _ledgerWrapBuffer.Clear();

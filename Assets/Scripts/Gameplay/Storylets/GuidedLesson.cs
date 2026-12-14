@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Storylets;
 
 namespace CavesOfOoo.Core
@@ -14,20 +15,23 @@ namespace CavesOfOoo.Core
         public const string Forge = "LearnForgeWeapon";
         public const string Trade = "LearnMarket";
         public const string Freight = "LearnLocalFreight";
+        public const string Workbench = "LearnBookToWorkbench";
         const string TrackingKey = "Learn.Tracked";
-        public readonly string Id, Subject, Title, Outcome;
+        public readonly string Id, Subject, Title, Outcome, Instructions;
         public readonly Func<Entity, LessonStep> Next;
-        GuidedLesson(string id, string subject, string title, string outcome, Func<Entity, LessonStep> next)
-        { Id = id; Subject = subject; Title = title; Outcome = outcome; Next = next; }
+        GuidedLesson(string id, string subject, string title, string outcome, string instructions, Func<Entity, LessonStep> next)
+        { Id = id; Subject = subject; Title = title; Outcome = outcome; Instructions = instructions; Next = next; }
 
         public static readonly IReadOnlyList<GuidedLesson> All = Array.AsReadOnly(new[] {
-            new GuidedLesson(Supper, "Cooking", "Supper at Sill", "Sill’s village oven offers one raw hearthbulb. Cook it for supper, or use raw food and a fire you find elsewhere.", SupperStep),
-            new GuidedLesson(Rest, "Camp", "A place to rest", "Find a campfire and recover your health. An ordinary rest passes 60 turns.", RestStep),
-            new GuidedLesson(Plant, "Growing food", "Your first planting", "Plant one seed. The crop stays where you plant it and grows as game time passes.", PlantStep),
-            new GuidedLesson(Fish, "Fishing", "Read the rings", "Weave or borrow a cast net and land one fish from an active shoal.", FishStep),
-            new GuidedLesson(Forge, "Smithing", "A weapon of your own", "Choose the head, haft, and binding at a forge. Your choices become the finished weapon.", ForgeStep),
-            new GuidedLesson(Trade, "Trading", "Your first exchange", "Buy, sell, or barter something you choose. Review the price before you commit.", TradeStep),
-            new GuidedLesson(Freight, "Hauling", "Hire a local porter", "Pack a real clay shipment, agree a fare, and have the porter deliver it to the receiving shelf.", FreightStep)
+            new GuidedLesson(Supper, "Cooking", "Supper at Sill", "Sill’s village oven offers one raw hearthbulb. Cook it for supper, or use raw food and a fire you find elsewhere.", "Get raw food, such as a hearthbulb or fresh perch. Stand beside a working oven or hot campfire. Select the food in your pack and choose Cook.", SupperStep),
+            new GuidedLesson(Rest, "Camp", "A place to rest", "Find a campfire and recover your health. An ordinary rest passes 60 turns.", "Use C on a campfire and choose Rest. If the tile is crowded, choose Everything here, then campfire. For your own fire, add salvaged timber and light it from a lit torch, nearby flame, or flint striker. Your campfire can go out while you rest.", RestStep),
+            new GuidedLesson(Plant, "Growing food", "Your first planting", "Plant one seed. The crop stays where you plant it and grows as game time passes.", "Carry a seed. For a seed that needs a bed, carry a wooden hoe and choose Till soil on open grass. Use C on the bed and choose the seed. When the crop ripens, gather it into your pack or harvest it onto the ground.", PlantStep),
+            new GuidedLesson(Fish, "Fishing", "Read the rings", "Weave or borrow a cast net and land one fish from an active shoal.", "Borrow a cast net from the quartermaster in Tine, or select two knotflax cord in your pack and weave a cast net. Stand on dry ground beside strong fish rings. Use C on the water and choose Cast net. The shoal dives after a catch. Try another pond or return in a game day.", FishStep),
+            new GuidedLesson(Forge, "Smithing", "A weapon of your own", "Choose the head, haft, and binding at a forge. Your choices become the finished weapon.", "Bring a head or blade, a haft, and a binding to a working forge. Use C on it, pick one of each part, then choose Craft with selected items. A portable bench must be set down before use.", ForgeStep),
+            new GuidedLesson(Trade, "Trading", "Your first exchange", "Buy, sell, or barter something you choose. Review the price before you commit.", "Talk to a merchant. Choose Trade. Select an item on the buy or sell side, review the quantity and price, then confirm. You can also compose a barter deal.", TradeStep),
+            new GuidedLesson(Freight, "Hauling", "Hire a local porter", "Pack a real clay shipment, agree a fare, and have the porter deliver it to the receiving shelf.", "Bring fire clay or prepared lining clay to the Gleaners’ loading marker. Use C on the pile. In Everything here, choose small lining clay box, Open, then Store from pack. Leave the packed box on the marker. Stand beside the porter and marker. In Everything here, choose clay loading marker, then Hire porter. Stay in the district until delivery.", FreightStep),
+            new GuidedLesson(Workbench, "Crafting", "From book to workbench", "Learn a recipe and turn two pieces of salvaged timber into a wooden hoe.",
+                "Read the God Recipe Book in your pack. Carry two sound salvaged timber in one stack. Open Crafting, choose Recipes, then Tools & gear. Select wooden hoe and craft it. The hoe lets you till open grass for planting.", WorkbenchStep)
         });
 
         // A self-directed lesson is never a promise to a giver in the world's ending ledger.
@@ -151,7 +155,7 @@ namespace CavesOfOoo.Core
                 if (fire != null && (oven == null || Range(here,fire) < Range(here,oven))) return Approach(actor, fire, "the cooking fire", "Select " + name + " in your pack and choose Cook.");
                 if (oven != null) return Approach(actor, oven, "the working oven", "Select " + name + " in your pack and choose Cook.");
             }
-            return new LessonStep("Carry " + name + " to a working oven or hot campfire. You can also build a campfire on an empty tile and stoke it with timber.");
+            return new LessonStep("Carry " + name + " to a working oven or hot campfire. You can also build a campfire on an empty tile and stoke it with timber and a flame or flint striker.");
         }
 
         static LessonStep RestStep(Entity actor)
@@ -159,7 +163,7 @@ namespace CavesOfOoo.Core
             var zone = actor?.SpatialZone;
             var fire = Nearest<CampfirePart>(actor, e => e.GetPart<PhysicsPart>()?.Takeable == false
                 && !PackableFixturePart.IsInertKit(e) && (e.GetPart<CampfirePart>().AllowRest || e.HasPart<HearthRestPart>()));
-            if (fire == null) return new LessonStep("Find a campfire, or use C on an empty tile to build one. Stoke a new fire with salvaged timber.");
+            if (fire == null) return new LessonStep("Find a campfire, or use C on an empty tile to build one. Bring salvaged timber and a lit torch, flint striker, or nearby flame to start your fire.");
             if (Range(zone.GetEntityCell(actor),fire)<=1)
             {
                 foreach (var item in fire.Occupants)
@@ -169,7 +173,23 @@ namespace CavesOfOoo.Core
                     hearth.AddUseRows(actor, zone, rows);
                     foreach (var row in rows.Actions)
                     {
-                        if (row.IsDisabled) return new LessonStep(row.DisabledReason + " Examine the hearth for fuel and rest options.",fire);
+                        if (row.IsDisabled)
+                        {
+                            var stove = new InventoryActionList();
+                            var source = item.GetPart<CampfirePart>();
+                            CampfireWorkActions.AddActions(actor, source, zone, stove);
+                            var stoke = stove.Actions.FirstOrDefault(option => option.Command == CampfireWorkActions.StokeCommand && !option.IsDisabled);
+                            var light = stove.Actions.FirstOrDefault(option => option.Command == "RelightCookingFire" && !option.IsDisabled);
+                            if (stoke != null || light != null)
+                                return new LessonStep("Use C on the hearth and choose " + (stoke ?? light).Display + ".", fire);
+                            if (!CampfireWorkActions.Hot(source))
+                            {
+                                bool hasFuel = item.GetPart<FuelPart>()?.FuelMass > 0 || CampfireWorkActions.TimberCarried(actor) > 0;
+                                bool hasFlame = IgnitionSources.Find(actor, zone, item) != null;
+                                if (!hasFuel || !hasFlame) return new LessonStep("Bring " + (!hasFuel && !hasFlame ? "salvaged timber and a flame" : !hasFuel ? "salvaged timber" : "a flame") + " to the hearth. A lit torch, flint striker, or nearby fire can light it.", fire);
+                            }
+                            return new LessonStep(row.DisabledReason, fire);
+                        }
                         if (row.Command == HearthRestPart.RestCommand)
                             return new LessonStep("Use C on the hearth and choose " + row.Display + ". Resting spends time and fuel.",fire);
                     }
@@ -178,22 +198,69 @@ namespace CavesOfOoo.Core
             return Approach(actor, fire, "the campfire", "Use C on the campfire and choose Rest. If another object is on top, choose Everything here, then campfire.");
         }
 
+        internal static bool KnowsHoe(Entity actor) => actor?.GetPart<RecipeKnowledgePart>()?.Knows(PreparationRecipeService.WoodenHoeRecipe) == true;
+
+        static bool TeachesHoe(Entity item) => item?.GetPart<RecipeBookPart>() is RecipeBookPart book
+            && (book.TeachAll || (book.RecipeIds ?? "").Split(',').Any(id => id.Trim() == PreparationRecipeService.WoodenHoeRecipe));
+
+        static LessonStep WorkbenchStep(Entity actor)
+        {
+            var pack = actor?.GetPart<InventoryPart>();
+            if (!KnowsHoe(actor))
+            {
+                var book = pack?.Objects.FirstOrDefault(TeachesHoe);
+                if (book != null)
+                    return new LessonStep("Open your pack (I). Select " + InventoryPart.GetUnitDisplayName(book) + " and choose its Read action to learn the hoe recipe.");
+                if (pack != null)
+                    foreach (var carried in pack.Objects)
+                        if (CarriedStorage.UsesCarriedContents(carried) && carried.GetPart<ContainerPart>().Contents.Any(TeachesHoe))
+                            return new LessonStep("Take the recipe book out of " + InventoryPart.GetUnitDisplayName(carried) + ". Select the book in your pack and read it.");
+                var loose = Nearest<RecipeBookPart>(actor, TeachesHoe);
+                if (loose != null) return Approach(actor, loose, "the recipe book", "Stand on the recipe book and pick it up with G. Then read it in your pack.");
+                return new LessonStep("Find your God Recipe Book. If you stored it, take it back into your pack and read it to learn the hoe recipe.");
+            }
+            if (pack != null && pack.Objects.Any(item => item.BlueprintName == "SalvagedTimber"
+                && PreparationRecipeService.SoundTimberReady(item) && pack.CanConsumeOne(item) && item.GetPart<StackerPart>()?.StackCount >= 2))
+                return new LessonStep("Open Crafting, then Recipes. Expand Tools & gear, select wooden hoe, and craft it.");
+            return new LessonStep("Gather two sound salvaged timber in one stack. With a hatchet in your pack, use C on fallen branches or chop a dead tree for timber.");
+        }
+
         static LessonStep FishStep(Entity actor)
         {
             var zone = actor?.SpatialZone;
-            if (InPack<CastNetPart>(actor) == null)
-                return new LessonStep("Weave a cast net from two knotflax cord in Crafting, or get a ready-made net.");
+            var nets = actor?.GetPart<InventoryPart>()?.Objects.Where(item => item.HasPart<CastNetPart>()).ToList();
+            if (nets == null || nets.Count == 0)
+            {
+                var counter = Nearest<RentalDeskPart>(actor, e => e.BlueprintName == "Quartermaster" && zone.ZoneID == TineCompositionPlan.ZoneID);
+                if (counter != null) return Approach(actor, counter, "Tine’s quartermaster", "Talk to the quartermaster. Choose Can I borrow a fishing net? and check the ink price.");
+                if (zone?.ZoneID == TineCompositionPlan.ZoneID)
+                    return new LessonStep("Find the quartermaster by Tine’s lake to borrow a cast net, or select two knotflax cord in your pack and weave a cast net.");
+                var travel = TravelTo(actor, TineCompositionPlan.ZoneID, "Tine");
+                return new LessonStep(travel.Direction + " Borrow a cast net from the quartermaster, or select two knotflax cord in your pack and weave a cast net.", travel.Target);
+            }
+            if (actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true)
+                return new LessonStep("You can cast again when you can act.");
+            var net = nets.Select(item => item.GetPart<CastNetPart>()).FirstOrDefault(part => part.Ready(actor, zone));
+            if (net == null) return new LessonStep("This net cannot be used. Select two knotflax cord in your pack to weave another net, or ask Tine’s quartermaster if one is available.");
             var here = zone?.GetEntityCell(actor);
             if (here != null)
             {
+                var casts = new InventoryActionList();
+                net.AddCastRows(actor, zone, casts);
+                var ready = casts.Actions.FirstOrDefault(row => !row.IsDisabled);
+                if (ready != null)
+                {
+                    var target = ready.TargetCells[0];
+                    return new LessonStep("Cast from here. Use C on the marked water and choose " + ready.Display + ".", zone.GetCell(target.x, target.y));
+                }
+                var blocked = casts.Actions.FirstOrDefault();
+                if (blocked != null) return new LessonStep(blocked.DisabledReason);
                 var marks = new Dictionary<Cell,FishPond.Activity>();
                 FishPond.FillShoreMarks(zone, here, WorldClock.CurrentTick, marks);
-                Cell best = null;
-                foreach (var mark in marks)
-                    if (mark.Value == FishPond.Activity.Active && (best == null || Range(here,mark.Key) < Range(here,best))) best=mark.Key;
-                if (best != null) return Approach(actor,best,"the fish rings","Stand on dry bank beside the rings. Use the cast net from your pack.");
+                var active = marks.Where(mark => mark.Value == FishPond.Activity.Active).OrderBy(mark => Range(here, mark.Key)).FirstOrDefault().Key;
+                if (active != null) return new LessonStep("Find dry ground beside the marked fish rings. Cast while standing on the bank.", active);
             }
-            return new LessonStep("Walk the bank of a freshwater pond. Look for strong fish rings. Quiet water and faint rings need time to recover.");
+            return new LessonStep("Walk the freshwater shoreline and watch for strong fish rings. You can also try the duckboards at Tine’s lake.");
         }
 
         static LessonStep ForgeStep(Entity actor)
@@ -213,8 +280,18 @@ namespace CavesOfOoo.Core
             if (!blade) return new LessonStep("Get a weapon head or blade component. Look for loose components at a smithy or check a merchant’s stock.");
             if (!haft) return new LessonStep("Shape a haft from one salvaged timber in Crafting, or bring a ready-made haft.");
             if (!binding) return new LessonStep("Braid one knotflax cord into a binding in Crafting, or bring a ready-made binding.");
-            var forge=Nearest<ForgePart>(actor,e=>true);
+            var forge=Nearest<ForgePart>(actor, e => !PackableFixturePart.IsInertKit(e) && StationReadiness.Evaluate(e, actor.SpatialZone, "forge", out _));
             if (forge!=null) return Approach(actor,forge,"the forge","Use C on the forge. Pick a head, haft and binding, then choose Craft with selected items.");
+            var unavailable = Nearest<ForgePart>(actor, e => true);
+            if (unavailable != null)
+            {
+                foreach (var item in unavailable.Occupants.Where(e => e.HasPart<ForgePart>()))
+                {
+                    if (PackableFixturePart.IsInertKit(item)) return new LessonStep("Set down the portable bench to use it, or take the parts to Sill’s forge.", unavailable);
+                    if (!StationReadiness.Evaluate(item, actor.SpatialZone, "forge", out string reason))
+                        return new LessonStep(ForgePart.RigUnavailableReason(reason) + " You can also use Sill’s forge.", unavailable);
+                }
+            }
             return new LessonStep("Take the three parts to a tinker's forge. You can find one in Sill.");
         }
 
@@ -228,41 +305,101 @@ namespace CavesOfOoo.Core
         static LessonStep FreightStep(Entity actor)
         {
             var zone=actor?.SpatialZone;
-            if (zone?.ZoneID != GleanersDistrict.SurfaceID)
-                return TravelTo(actor, GleanersDistrict.SurfaceID, "the Gleaners’ district");
-            var post=Nearest<LocalPorterLedgerPart>(actor,e=>e.BlueprintName=="GleanersLoadingMarker");
-            if (post==null)
+            if (zone == null) return TravelTo(actor, GleanersDistrict.SurfaceID, "the Gleaners’ district");
+            if (zone.ZoneID != GleanersDistrict.SurfaceID && WorldLocationContext.For(zone)?.CachedZones.TryGetValue(GleanersDistrict.SurfaceID, out var surface) == true
+                && surface.GetReadOnlyEntitiesWithPart<LocalPorterLedgerPart>().Any(e => e.BlueprintName == "GleanersLoadingMarker"
+                    && e.GetPart<LocalPorterLedgerPart>() is { Active: true } job && job.Payer == actor))
+                return new LessonStep("Return to the Gleaners’ district. Your booked porter travels while you spend turns there.");
+
+            bool hasClay = CarriesLiningClay(actor, zone);
+            if (zone.ZoneID == GleanersCellarBuilder.ZoneID)
             {
-                foreach (var ledger in zone.GetReadOnlyEntitiesWithPart<LocalPorterLedgerPart>())
-                    if (ledger.BlueprintName=="GleanersLoadingMarker")
-                        return new LessonStep("Find the loading marker beside the old supply cellar stairs in the Gleaners’ district.");
-                return new LessonStep("There is no clay loading marker in this district. You can hide these directions or choose another lesson.");
+                if (hasClay)
+                {
+                    var up = Nearest<StairsUpPart>(actor, e => e.GetProperty(GleanersCellarBuilder.RoleKey) == "stairs");
+                    return new LessonStep("Bring the clay back to the loading marker. Stand on the cellar stairs and go up (<).", up);
+                }
+                var crate = Nearest<ContainerPart>(actor, e => e.GetProperty(GleanersCellarBuilder.RoleKey) == "supplies");
+                if (crate != null) return Approach(actor, crate, "the supply crate", "Use C on the supply crate. Open it and take fire clay if any remains.");
+                var tally = Nearest<ExaminablePart>(actor, e => e.GetProperty(GleanersCellarBuilder.RoleKey) == "notice");
+                return new LessonStep("The cellar tally by the stairs describes two ways to the far supply crate. Check the crate for fire clay.", tally);
             }
-            foreach (var e in post.Occupants)
+            if (zone.ZoneID != GleanersDistrict.SurfaceID) return TravelTo(actor, GleanersDistrict.SurfaceID, "the Gleaners’ district");
+            var marker = zone.GetReadOnlyEntitiesWithPart<LocalPorterLedgerPart>().FirstOrDefault(e => e.BlueprintName == "GleanersLoadingMarker");
+            if (marker == null) return new LessonStep("There is no clay loading marker in this district. You can choose another lesson.");
+            var post = Nearest<LocalPorterLedgerPart>(actor, e => e == marker);
+            var ledger = marker.GetPart<LocalPorterLedgerPart>();
+            if (ledger.Active && ledger.Payer == actor)
             {
-                var ledger=e.GetPart<LocalPorterLedgerPart>();
-                if (e.BlueprintName!="GleanersLoadingMarker" || ledger==null) continue;
-                if (ledger.Active && ledger.Payer==actor)
-                {
-                    var label=ledger.Phase==LocalPorterPhase.Booked ? "Your box is awaiting pickup." :
-                        ledger.Phase==LocalPorterPhase.Carrying ? "Your porter is carrying the box to the receiving shelf." : "Your porter is returning the box.";
-                    return new LessonStep(label+" Let game turns pass. Examine the marker for delivery status.",post);
-                }
-                if (ledger.Active) return new LessonStep("The porter has another job. Check the loading marker again after delivery.",post);
-                if (Range(zone.GetEntityCell(actor),post)<=1)
-                {
-                    if (ledger.TryLessonQuote(actor,zone,out var quote,out string refusal))
-                        return new LessonStep("Use C on the marker and choose Hire porter. The quoted fare is "+quote.Fare+" drams.",post);
-                    if (!string.IsNullOrWhiteSpace(refusal) && refusal != "Set the packed clay box at this loading marker.")
-                        return new LessonStep(refusal,post);
-                }
-                string amount=DeliveryStoragePart.ParcelMeasureText(ledger.Shelf,zone);
-                return Approach(actor,post,"the loading marker","Pack "+amount+" measures of compatible clay in the parcel box. Set it on the marker and check the hire quote.");
+                string status = ledger.Phase == LocalPorterPhase.Booked ? "Your box is awaiting pickup."
+                    : ledger.Phase == LocalPorterPhase.Carrying ? "Your porter is taking the box to the receiving shelf." : "Your porter is returning the box.";
+                return new LessonStep(status + " Stay in this district and let turns pass. Examine the marker for updates.", post);
             }
-            return new LessonStep("Look for the clay parcel loading marker.");
+            if (post == null) return new LessonStep("Find the loading marker beside the supply cellar stairs in the western ruin.");
+            if (ledger.Active) return new LessonStep("The porter has another job. Check the marker again after delivery.", post);
+            var box = ledger.Box;
+            if (box == null) return new LessonStep("The loading marker is missing its small lining clay box.", post);
+            bool onPost = zone.GetEntityCell(box) == post;
+            bool carried = actor.GetPart<InventoryPart>()?.Objects.Contains(box) == true;
+            if (!onPost && !carried)
+                return new LessonStep("Bring the small lining clay box back to the marker. Check the receiving shelf if a delivery has already arrived.", post);
+            if (DeliveryStoragePart.ParcelWeightOrZero(box, zone, ledger.Shelf) == 0)
+            {
+                string amount = DeliveryStoragePart.ParcelMeasureText(ledger.Shelf, zone);
+                if (!hasClay)
+                {
+                    var stairs = Nearest<StairsDownPart>(actor, e => e.GetProperty(GleanersDistrict.RoleKey) == "stairs");
+                    return new LessonStep("Bring " + amount + " measures of fire clay or prepared lining clay. To look for fire clay, descend the old supply cellar stairs (>).", stairs);
+                }
+                if (!onPost) return new LessonStep("Set the small lining clay box on the loading marker so you can pack it.", post);
+                return Approach(actor, post, "the loading marker", "Use C on the pile. Choose Everything here, small lining clay box, then Open. Choose Store from pack and add " + amount + " measures of clay. Split larger stacks first.");
+            }
+            if (!onPost) return new LessonStep("Set the packed small lining clay box on the loading marker.", post);
+            var here = zone.GetEntityCell(actor);
+            var worker = Nearest<LocalPorterPart>(actor, e => e == ledger.Worker);
+            if (worker != null && (Range(here, post) > 1 || Range(here, worker) > 1))
+            {
+                var standing = Enumerable.Range(0, 8).Select(dir => zone.GetCellInDirection(post.X, post.Y, dir)).Append(post)
+                    .Where(cell => cell?.IsVisible == true && cell.Explored && Range(cell, worker) <= 1 && !cell.BlocksMovement(actor))
+                    .OrderBy(cell => Range(here, cell)).FirstOrDefault();
+                if (standing != null)
+                    return new LessonStep("Stand on the marked tile beside both the porter and the loading marker. Use C on the pile. Choose Everything here, clay loading marker, then Hire porter.", standing);
+            }
+            if (Range(here, post) > 1) return Approach(actor, post, "the loading marker", "Stand beside both the marker and the porter.");
+            if (ledger.TryLessonQuote(actor, zone, out var quote, out var refusal))
+                return new LessonStep("Use C on the pile. Choose Everything here, clay loading marker, then Hire porter. The fare is " + quote.Fare + " drams.", post);
+            return new LessonStep(refusal ?? "Check the loading marker for a hire quote.", post);
         }
 
-        public static bool Suggests(Entity actor, InventoryAction row)
+        static bool CarriesLiningClay(Entity actor, Zone zone)
+        {
+            var recipe = RepairRecipeRegistry.Get("clay-well-lining");
+            var factory = WorldLocationContext.For(zone)?.Factory ?? HarvestablePart.Factory;
+            return actor?.GetPart<InventoryPart>()?.Objects.Any(item => RepairMaterialPart.ReadPayment(factory, item, recipe, out _)) == true;
+        }
+
+        static bool FreightChoice(Entity actor, InventoryAction row, Entity target, Cell cell, bool pileSummary)
+        {
+            if (cell == null || cell.ParentZone != actor.SpatialZone) return false;
+            if (cell.ParentZone.ZoneID == GleanersCellarBuilder.ZoneID)
+                return row.Command == "OpenContainer" && target?.GetProperty(GleanersCellarBuilder.RoleKey) == "supplies"
+                    && !CarriesLiningClay(actor, cell.ParentZone);
+            if (cell.ParentZone.ZoneID != GleanersDistrict.SurfaceID) return false;
+            var marker = cell.Occupants.FirstOrDefault(e => e.BlueprintName == "GleanersLoadingMarker");
+            if (marker?.GetPart<LocalPorterLedgerPart>() is not LocalPorterLedgerPart ledger || ledger.Active
+                || ledger.Box == null || !cell.Occupants.Contains(ledger.Box)) return false;
+            if (row.Name is "Hire porter" or "Hire porter via walk") return target == marker;
+            if (row.Command != "OpenContainer" && row.Command != WorldInteractionSystem.PickCellCommand
+                && row.Command?.StartsWith(WorldInteractionSystem.PickTargetCommandPrefix, StringComparison.Ordinal) != true) return false;
+            bool packed = DeliveryStoragePart.ParcelWeightOrZero(ledger.Box, cell.ParentZone, ledger.Shelf) > 0;
+            if (!packed && !CarriesLiningClay(actor, cell.ParentZone)) return false;
+            Entity next = packed ? marker : ledger.Box;
+            if (row.Command == WorldInteractionSystem.PickCellCommand) return pileSummary;
+            return row.Command == WorldInteractionSystem.PickTargetCommandPrefix + next.ID
+                || !packed && target == next && row.Command == "OpenContainer";
+        }
+
+        public static bool Suggests(Entity actor, InventoryAction row, Entity target = null, Cell cell = null, bool pileSummary = false)
         {
             if (row == null || row.IsDisabled) return false;
             string cmd = row.Command;
@@ -272,7 +409,9 @@ namespace CavesOfOoo.Core
                 Rest => cmd is "RestAtCampfire" or "RestUntilNextBand" or HearthRestPart.RestCommand or HearthRestPart.BandCommand,
                 Plant => cmd == "TillSoil" || cmd == "PlantSeed" || cmd?.StartsWith("PlantSeedAt|",StringComparison.Ordinal)==true || cmd == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Plant,
                 Fish => row.Name == "CastNet",
-                Freight => row.Name == "Hire porter" || row.Name == "Hire porter via walk",
+                Freight => FreightChoice(actor, row, target, cell, pileSummary),
+                Workbench => (!KnowsHoe(actor) && row.Name == RecipeBookPart.ReadCommand && (cmd == RecipeBookPart.ReadCommand || TeachesHoe(target))) || (KnowsHoe(actor) && row.RecipeId == PreparationRecipeService.WoodenHoeRecipe),
+                Trade => cmd == "Chat" && target?.HasPart<TraderPart>() == true && !TradeSystem.TraderUnableToTrade(target, out _),
                 Forge => cmd == "CraftKit" && ForgeReady(actor),
                 _ => false
             };

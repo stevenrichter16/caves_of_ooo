@@ -19,7 +19,7 @@ namespace CavesOfOoo.Core
             guide.How.Add("One cast lands one fish. The shoal stays deep for a day. Traps can still fish there.");
         }
 
-        bool Ready(Entity actor, Zone zone) => WorldResourceActions.ActorCurrent(actor, zone)
+        internal bool Ready(Entity actor, Zone zone) => WorldResourceActions.ActorCurrent(actor, zone)
             && WorldResourceActions.Carried(actor, ParentEntity, false) && !ParentEntity.HasEffect<BrokenEffect>()
             && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true && !LocalPorterReservationPart.Blocks(ParentEntity);
 
@@ -55,6 +55,24 @@ namespace CavesOfOoo.Core
             return (long)available * 3 <= stock.Capacity ? "Only a few fish are rising. A set trap can still catch them." : null;
         }
 
+        internal void AddCastRows(Entity actor, Zone zone, InventoryActionList rows)
+        {
+            foreach (var (anchor, shore) in Schools(actor, zone))
+            {
+                string species = FishSpecies.ForPond(zone, anchor);
+                string reason = Unavailable(anchor.GetPart<FishStockPart>(), WorldClock.CurrentTick);
+                var pack = actor.GetPart<InventoryPart>();
+                int weight = HarvestablePart.Factory == null ? -1 : SiftableStockPart.Weight(HarvestablePart.Factory, species);
+                if (reason == null && (weight <= 0 || pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + weight > pack.MaxWeight))
+                    reason = weight <= 0 ? "You cannot land this fish." : "Make room in your pack for one fish.";
+                string title = "cast net for " + FishSpecies.NameOf(species);
+                var row = reason == null
+                    ? rows.AddActionWithHint(Name, title, Command(anchor, zone), "Land one fish now. The rest of the shoal will stay deep for a day.", time: ActionTime.OneAction)
+                    : rows.AddDisabled(Name, title, "cannot-cast", reason);
+                foreach (var c in shore) row.AtCell(c.X, c.Y);
+            }
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID != "GetInventoryActions" && e.ID != "InventoryAction") return true;
@@ -64,20 +82,7 @@ namespace CavesOfOoo.Core
             {
                 var rows = e.GetParameter<InventoryActionList>("Actions");
                 if (rows == null) return true;
-                foreach (var (anchor, shore) in Schools(actor, zone))
-                {
-                    string species = FishSpecies.ForPond(zone, anchor);
-                    string reason = Unavailable(anchor.GetPart<FishStockPart>(), WorldClock.CurrentTick);
-                    var pack = actor.GetPart<InventoryPart>();
-                    int weight = HarvestablePart.Factory == null ? -1 : SiftableStockPart.Weight(HarvestablePart.Factory, species);
-                    if (reason == null && (weight <= 0 || pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + weight > pack.MaxWeight))
-                        reason = weight <= 0 ? "You cannot land this fish." : "Make room in your pack for one fish.";
-                    string title = "cast net for " + FishSpecies.NameOf(species);
-                    var row = reason == null
-                        ? rows.AddActionWithHint(Name, title, Command(anchor, zone), "Land one fish now. The rest of the shoal will stay deep for a day.", time: ActionTime.OneAction)
-                        : rows.AddDisabled(Name, title, "cannot-cast", reason);
-                    foreach (var c in shore) row.AtCell(c.X, c.Y);
-                }
+                AddCastRows(actor, zone, rows);
                 return true;
             }
             string command = e.GetStringParameter("Command");

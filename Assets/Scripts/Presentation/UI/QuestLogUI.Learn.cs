@@ -14,7 +14,7 @@ namespace CavesOfOoo.Rendering
         static readonly string[] Sections = { "Quests", "Field notes", "Learn" };
         static Rect TabBox(int index) => new Rect(24 + index * 154, 72, 147, 35);
         static Rect LessonBox(int index) => new Rect(24, 161 + index * 55, 305, 51);
-        static Rect TrackBox => new Rect(354, 325, 240, 42);
+        static Rect TrackBox => new Rect(354, 405, 240, 42);
         GuidedLesson SelectedLesson => GuidedLesson.All[_lessonIndex];
 
         void SelectSection(int section)
@@ -35,7 +35,7 @@ namespace CavesOfOoo.Rendering
             if (_section != 2) return false;
             for (int i = 0; i < GuidedLesson.All.Count; i++)
                 if (LessonBox(i).Contains(point)) { SelectLesson(i); return true; }
-            if (!TrackBox.Contains(point)) return false;
+            if (LessonStatus(SelectedLesson) == "Completed" || !TrackBox.Contains(point)) return false;
             ToggleLesson(); return true;
         }
         void DrawTabs()
@@ -60,7 +60,7 @@ namespace CavesOfOoo.Rendering
         {
             var lesson = SelectedLesson;
             string status = LessonStatus(lesson);
-            string next = status == "Completed" ? "You have practiced this skill. You can use it again anywhere the conditions fit."
+            string next = status == "Completed" ? lesson.Instructions
                 : lesson.Next(StoryletPart.LocalPlayer).Direction;
             next = DeviceHint(next);
             string action = status == "Completed" ? "Completed" : status == "Following" ? "Hide directions"
@@ -75,7 +75,7 @@ namespace CavesOfOoo.Rendering
                     DrawText(3,4+2*i,(i==_lessonIndex ? "> " : "  ")+GuidedLesson.All[i].Title+"   "+LessonStatus(GuidedLesson.All[i]),i==_lessonIndex?ColCurrent:ColQuest);
                 int y = 6 + GuidedLesson.All.Count * 2;
                 foreach (var line in WrapJournalText(lesson.Outcome,70)) DrawText(3,y++,line,ColQuest);
-                DrawText(3,++y,"Next step",ColHeader); y++;
+                DrawText(3,++y,status == "Completed" ? "How to do this again" : "Next step",ColHeader); y++;
                 foreach (var line in WrapJournalText(next,70)) DrawText(3,y++,line,ColQuest);
                 DrawText(3,y+2,action,ColCurrent); DrawText(2,H-2,footer,ColDim); return;
             }
@@ -93,10 +93,13 @@ namespace CavesOfOoo.Rendering
             _ledgerView.Box(new Rect(340,161,1,206),LBorder);
             _ledgerView.Label(new Rect(354,153,630,40),lesson.Title,LGold,27,bold:true);
             _ledgerView.Label(new Rect(354,193,620,44),lesson.Outcome,LInk,18,wrap:true);
-            _ledgerView.Label(new Rect(354,239,620,24),status=="Completed"?"COMPLETED":"NEXT STEP",LGreen,15,bold:true);
-            _ledgerView.Label(new Rect(354,264,620,56),next,LInk,19,wrap:true);
-            _ledgerView.Frame(TrackBox,status=="Completed"?LBorder:LGold,LSelected);
-            _ledgerView.Label(TrackBox,action,status=="Completed"?LGreen:LGold,18,TextAnchor.MiddleCenter,bold:true);
+            _ledgerView.Label(new Rect(354,239,620,24),status=="Completed"?"HOW TO DO THIS AGAIN":"NEXT STEP",LGreen,15,bold:true);
+            _ledgerView.Label(new Rect(354,264,620,status=="Completed" ? 260 : 138),next,LInk,19,wrap:true);
+            if (status != "Completed")
+            {
+                _ledgerView.Frame(TrackBox,LGold,LSelected);
+                _ledgerView.Label(TrackBox,action,LGold,18,TextAnchor.MiddleCenter,bold:true);
+            }
             _ledgerView.End();
         }
 
@@ -169,7 +172,7 @@ namespace CavesOfOoo.Rendering
             if (!NativeGamepadInput.IsConnected || string.IsNullOrEmpty(line)) return line;
             return line.Replace("Use C on", "Aim and press A on").Replace("use C on", "aim and press A on")
                 .Replace("open the world map (<)", "open the world map (D-pad up)").Replace("Open the world map (<)", "Open the world map (D-pad up)")
-                .Replace("(>)", "(D-pad down)").Replace("Open your pack (I)", "Open your pack from the character menu")
+                .Replace("go up (<)", "go up (D-pad up)").Replace("(>)", "(D-pad down)").Replace("Open your pack (I)", "Open your pack from the character menu")
                 .Replace("pick it up with G", "use Interact to pick it up");
         }
 

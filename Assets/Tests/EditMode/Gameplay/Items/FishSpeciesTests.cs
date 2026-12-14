@@ -64,6 +64,22 @@ namespace CavesOfOoo.Tests
         // ══════════════════ the water decides ══════════════════
 
         [Test]
+        public void FishingLessonMarksWaterThatAcceptsTheCastAndExplainsAFullPack()
+        {
+            Basin(6, 6);
+            var water = zone.GetCell(6, 6);
+            water.IsVisible = water.Explored = true;
+            var pack = player.GetPart<InventoryPart>();
+            Assert.True(pack.AddObject(factory.CreateEntity("KnotflaxCastNet")));
+            var lesson = GuidedLesson.All.Single(entry => entry.Id == GuidedLesson.Fish);
+            var ready = lesson.Next(player);
+            Assert.That(ready.Direction, Does.Contain("Cast from here"));
+            Assert.AreSame(water, ready.Target);
+            pack.MaxWeight = pack.GetCarriedWeight();
+            Assert.That(lesson.Next(player).Direction, Does.Contain("Make room"));
+        }
+
+        [Test]
         public void ABasinAlwaysHoldsTheSameFishHoweverOftenYouAsk()
         {
             var anchor = Basin(10, 10);

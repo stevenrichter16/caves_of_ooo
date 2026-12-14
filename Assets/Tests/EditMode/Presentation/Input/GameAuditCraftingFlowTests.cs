@@ -6,6 +6,7 @@ using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
+using CavesOfOoo.Storylets;
 using NUnit.Framework;
 using UnityEngine;
 namespace CavesOfOoo.Tests
@@ -73,6 +74,36 @@ namespace CavesOfOoo.Tests
             Assert.That(Zone.GetEntityCell(book), Is.EqualTo(Zone.GetCell(10, 11)));
             Assert.That(book.GetPart<PhysicsPart>().InInventory, Is.Null);
             Assert.False(Actor.HasPart<RecipeKnowledgePart>());
+        }
+
+        [Test]
+        public void WorkbenchRecognizesOnlyACraftedHoeAndOnlyWhenTheActionCommits()
+        {
+            var previous = StoryletPart.Current;
+            var player = StoryletPart.LocalPlayer;
+            try
+            {
+                var journal = StoryletPart.Current = new StoryletPart();
+                StoryletPart.LocalPlayer = Actor;
+                var lesson = GuidedLesson.All.Single(entry => entry.Id == GuidedLesson.Workbench);
+                var book = LessonBook("make_wooden_hoe");
+                Carry("WoodenHoe");
+                lesson.Toggle(Actor);
+                Assert.False(journal.IsQuestCompleted(lesson.Id));
+                Assert.That(lesson.Next(Actor).Direction, Does.Contain("Read"));
+                Assert.True(Act(book, Reading(book).Command));
+                var wood = Carry("SalvagedTimber");
+                const string craft = "PrepareRecipe|make_wooden_hoe";
+                wood.GetPart<StackerPart>().StackCount = 1;
+                Assert.False(Act(wood, craft));
+                Assert.True(journal.IsQuestActive(lesson.Id));
+                wood.GetPart<StackerPart>().StackCount = 2;
+                Assert.That(lesson.Next(Actor).Direction, Does.Contain("Tools & gear"));
+                Assert.True(Act(wood, craft));
+                Assert.True(journal.IsQuestCompleted(lesson.Id));
+                Assert.AreEqual(2, Count("WoodenHoe"));
+            }
+            finally { StoryletPart.Current = previous; StoryletPart.LocalPlayer = player; }
         }
 
         private Entity LessonBook(string ids)

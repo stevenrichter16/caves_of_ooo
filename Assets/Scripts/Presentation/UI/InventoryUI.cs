@@ -313,10 +313,10 @@ namespace CavesOfOoo.Rendering
             public string Hint;
             public bool IsDisabled => !string.IsNullOrWhiteSpace(DisabledReason);
 
-            public static ItemAction FromInventoryAction(InventoryAction action) => new ItemAction
+            public static ItemAction FromInventoryAction(InventoryAction action, Entity item = null) => new ItemAction
             {
                 Label = action.IsDisabled ? action.Display + " (unavailable)"
-                    : GuidedLesson.Suggests(CavesOfOoo.Storylets.StoryletPart.LocalPlayer, action) ? action.Display + "   ·   Quest" : action.Display,
+                    : GuidedLesson.Suggests(CavesOfOoo.Storylets.StoryletPart.LocalPlayer, action, item) ? action.Display + "   ·   Quest" : action.Display,
                 Command = action.Command, TimeDeclared = action.Time != ActionTime.Unspecified,
                 Time = action.Time, DisabledCode = action.DisabledCode,
                 DisabledReason = action.DisabledReason, Hint = action.Hint
@@ -1322,7 +1322,7 @@ namespace CavesOfOoo.Rendering
                     if (a.Command == "OpenContainer" && storageView) continue;
                     if ((materialGuidance || tonicGuidance || equipmentGuidance)
                         && a.Command == "Examine") continue;
-                    actions.Add(ItemAction.FromInventoryAction(a));
+                    actions.Add(ItemAction.FromInventoryAction(a, item));
                 }
             }
             if (storageView)
