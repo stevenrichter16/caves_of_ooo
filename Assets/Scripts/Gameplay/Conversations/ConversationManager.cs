@@ -21,13 +21,25 @@ namespace CavesOfOoo.Core
             && Speaker?.GetPart<MerchantKitchenPart>()?.CounterTerms(Listener) is string terms ? terms
             : QuartermasterRentalDialogue.PresentText(Speaker, Listener, CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext);
 
+        private static string AuthoredText
+        {
+            get
+            {
+                var alternate = CurrentNode?.TextAfterFact;
+                if (!string.IsNullOrEmpty(alternate?.Key) && !string.IsNullOrEmpty(alternate.Value)
+                    && NarrativeStatePart.Current?.GetFact(alternate.Key) == 1)
+                    return alternate.Value;
+                return CurrentNode?.Text ?? "";
+            }
+        }
+
         // A counter whose settlement is short of something says so when you talk to it.
         private static string CurrentTextWithContext => PlaceDemandPart.AppendText(ConcordCarriage.AppendText(ConcordAccount.AppendText(RegionalGuidance.AppendText(SpreadDiscoveryReports.AppendText(FirstHourGuidance.Describe(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID,
             WorldTravellers.DescribeConversation(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID,
             LocalPeople.DescribeConversation(Speaker, Listener,
-                CurrentConversation?.ID, CurrentNode?.ID, CurrentNode?.Text ?? ""))))),
+                CurrentConversation?.ID, CurrentNode?.ID, AuthoredText))))),
             Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick),
             Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick), Speaker, CurrentNode?.ID);
 

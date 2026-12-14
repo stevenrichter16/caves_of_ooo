@@ -66,6 +66,7 @@ namespace CavesOfOoo.Tests
             Stone(); Assert.IsTrue(ConversationManager.StartConversation(_tender, _player));
             int choice = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Actions != null && c.Actions.Any(a => a.Key == "OfferFoundingStone"));
             Assert.GreaterOrEqual(choice, 0); ConversationManager.SelectChoice(choice);
+            StringAssert.Contains("your chip", ConversationManager.CurrentText);
             Assert.AreEqual(50, PlayerReputation.Get("CatacombFolk")); ConversationManager.EndConversation();
             var listener = _factory.CreateEntity("FoundingListener");
             Assert.IsTrue(ConversationManager.StartConversation(listener, _player));
@@ -81,6 +82,25 @@ namespace CavesOfOoo.Tests
             Assert.GreaterOrEqual(choice, 0); _player.GetPart<InventoryPart>().RemoveObject(stone);
             ConversationManager.SelectChoice(choice);
             Assert.AreEqual(0, PlayerReputation.Get("CatacombFolk")); Assert.AreEqual(0, NarrativeStatePart.Current.GetFact("FoundingStoneOffered"));
+            StringAssert.Contains("Bring one", ConversationManager.CurrentText);
+        }
+        [TestCase(false)] [TestCase(true)]
+        public void FoundingConversationsRememberTheChipIndependentlyOfStanding(bool gaveChip)
+        {
+            if (gaveChip) { Stone(); Offer(); }
+            PlayerReputation.Set("CatacombFolk", PlayerReputation.LIKED_THRESHOLD);
+            Assert.IsTrue(ConversationManager.StartConversation(_tender, _player));
+            if (gaveChip) StringAssert.Contains("your chip", ConversationManager.CurrentText);
+            else StringAssert.Contains("Bring one", ConversationManager.CurrentText);
+            ConversationManager.EndConversation();
+
+            var listener = _factory.CreateEntity("FoundingListener");
+            Assert.IsTrue(ConversationManager.StartConversation(listener, _player));
+            var trust = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Target == "Trust");
+            Assert.GreaterOrEqual(trust, 0);
+            ConversationManager.SelectChoice(trust);
+            if (gaveChip) StringAssert.Contains("You stayed", ConversationManager.CurrentText);
+            else StringAssert.Contains("Stump's slopes", ConversationManager.CurrentText);
         }
         [TestCase(-1, false)] [TestCase(0, true)]
         public void OfferRowMatchesRawStandingBoundary(int rep, bool offered)

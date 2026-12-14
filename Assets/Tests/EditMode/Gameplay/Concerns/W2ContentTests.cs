@@ -466,6 +466,11 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("Olderdeep", directions);
             StringAssert.Contains("founding-wall tender", directions);
             StringAssert.Contains("tepuibone", directions);
+            var cinderhold = WorldMapAuthoring.Places.Single(place => place.Name == "Cinderhold");
+            var mouth = SinkholeSites.All.Single(site => site.Name == "Olderdeep");
+            Assert.AreEqual((cinderhold.X - 2, cinderhold.Y), (mouth.X, mouth.Y));
+            StringAssert.Contains("two atlas squares west of Cinderhold", directions);
+            StringAssert.Contains("Grovelands", directions);
             Assert.AreEqual(0, PlayerReputation.Get("CatacombFolk"), "asking for directions earns no standing");
             Assert.AreEqual(QuestCueState.None, ConcernConversation.CueFor(elder, quiet, player));
             Assert.AreEqual("not_offerable", ConcernConversation.Accept(elder, player, "quiet.dim"));

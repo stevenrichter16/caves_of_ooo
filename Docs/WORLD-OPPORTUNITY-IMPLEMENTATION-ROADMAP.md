@@ -1,3 +1,5 @@
+**Second pass — Harvest, carry and offer a mineral.** The pack held one of two Stump chips. The traveler could leave Olderdeep with that chip or give it to the tender and earn a hearing from Kelmra. The named landmark and remembered gift are verified on a copy of the existing traveler. [Stump–Olderdeep playtest](Verification/MachineSystems/StumpFoundingTrust20261214/README.md)
+
 **The Quiet’s Door, second pass.** A neutral visitor can use an existing mineral and service to earn standing for the ward-oil job. The elder explains whom to see and where to find a chip. [Quiet’s Door playtest](Verification/MachineSystems/QuietDoorTrustDirections20261214/README.md)
 
 **Sumphold fuel, second pass.** A returning traveler can turn access to the east cut into a portable fuel reserve. Buying one brick left the other for later. Taking the Concord contract reduced the initial local supply. A traveler with other fuel could decline at the same quote and keep the money. [Sumphold counter playtest](Verification/MachineSystems/SumpholdPeatCounter20261214/README.md)

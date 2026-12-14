@@ -1,3 +1,5 @@
+**A physical gift and a remembered favor.** A tepuibone chip braces an inscription and changes how the traveler is welcomed at the Quiet’s Door. Authored dialogue can acknowledge a completed world fact. A traveler who gained standing elsewhere still hears why the tender needs a chip. [Stump–Olderdeep playtest](Verification/MachineSystems/StumpFoundingTrust20261214/README.md)
+
 **Trust and an existing material service.** The Quiet’s elder directs strangers to an existing use for a tepuibone chip. The founding-wall tender can accept it from a neutral visitor and earn them enough standing to hear about the ward work. [Quiet’s Door playtest](Verification/MachineSystems/QuietDoorTrustDirections20261214/README.md)
 
 **Peat-cutting supports household fuel.** A completed East Cut job unlocks a finite first lot of dry fuel at local cutters. A one-pound brick uses the shared combustible action and feeds up to ten fuel to a campfire. Ignition is separate. First stock and subsequent arrivals share the cutter’s existing restock stamp. [Sumphold counter playtest](Verification/MachineSystems/SumpholdPeatCounter20261214/README.md)

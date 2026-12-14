@@ -141,8 +141,7 @@ namespace CavesOfOoo.Tests
             var menu=new GameObject("W67Menu"); _objects.Add(menu); input.WorldActionMenuUI=menu.AddComponent<WorldActionMenuUI>();
             input.PlayerEntity=actor; input.CurrentZone=zone; input.TurnManager=turns;
             Call(input,"InteractInDirection",0,0);
-            var pick=Actions(input).Single(a=>a.Command==WorldInteractionSystem.PickTargetCommandPrefix+plume.ID);
-            Call(input,"ExecuteWorldActionSelection",pick,actor,zone.GetCell(10,10),false);
+            Assert.AreSame(plume, input.WorldActionMenuUI.SelectedTarget, "The single object underfoot opens directly.");
             var sleep=Actions(input).Single(a=>a.Command==FoundingPlumePart.SleepCommand);
             if(placement!="none") zone.AddEntity(_factory.CreateEntity("FellingBarePosition"),placement=="same"?10:11,10);
             Call(input,"ExecuteWorldActionSelection",sleep,plume,zone.GetCell(10,10),false);

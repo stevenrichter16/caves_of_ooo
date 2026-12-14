@@ -41,6 +41,9 @@ namespace CavesOfOoo.Data
     {
         public string ID;
         public string Text;
+        // Optional replacement for Text once the named world fact is completed (value 1).
+        // Key is the fact name. Value is the line spoken after completion.
+        public ConversationParam TextAfterFact;
         // Facts disclosed by this line when the listener actually reaches it.
         public List<string> Reveals;
         public bool AllowEscape = true;

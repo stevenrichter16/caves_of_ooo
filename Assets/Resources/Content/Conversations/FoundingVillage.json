@@ -22,8 +22,9 @@
         },
         {
           "ID": "Trust",
+          "TextAfterFact": { "Key": "FoundingStoneOffered", "Value": "You stayed while she spoke the name. We remember that here." },
           "Text": "The tender is working at our oldest wall. She needs a chip of tepuibone for a crumbling edge. There are pale seams upstairs, on the Stump's slopes. Take her one and stay while she speaks the name. If you've hurt a hearth, she won't forget it for a stone.",
-          "Choices": [{ "Text": "I will speak with the tender.", "Target": "Start" }]
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "Rest",
@@ -47,6 +48,7 @@
       "Nodes": [
         {
           "ID": "Start",
+          "TextAfterFact": { "Key": "FoundingStoneOffered", "Value": "See that pale edge under the last syllable? That's your chip. I can dust my mother's row again without losing a letter." },
           "Text": "Keep the lamp low, please. My mother taught me this row. The edge is giving way under the last syllable; a chip of tepuibone would brace it while I work. Bring one from the Stump's slopes, if you can. Stay while I speak the name. It's easier to keep one with someone listening.",
           "Choices": [
             { "Text": "Place one tepuibone chip beside the inscription and listen.", "Target": "Start", "Predicates": [{ "Key": "IfCanOfferFoundingStone", "Value": "" }], "Actions": [{ "Key": "OfferFoundingStone", "Value": "" }] },
