@@ -165,8 +165,11 @@ namespace CavesOfOoo.Storylets
             if (isNew)
             {
                 // ES.1: a (re)taken act is a new undertaking; an earlier end is superseded.
-                _ledger[state.QuestId] = new ClosureEntry { QuestId = state.QuestId, State = ClosureState.Open, UndertakenTurn = Now };
-                EmitClosure("Undertaken", state.QuestId, spoken: false);
+                if (!GuidedLesson.IsLesson(state.QuestId))
+                {
+                    _ledger[state.QuestId] = new ClosureEntry { QuestId = state.QuestId, State = ClosureState.Open, UndertakenTurn = Now };
+                    EmitClosure("Undertaken", state.QuestId, spoken: false);
+                }
                 FireQuestEvent("QuestStarted", state.QuestId);
                 // ALPHA narrative-feedback SM3: quest lifecycle must be
                 // visible on screen, not just in diag records.
@@ -245,6 +248,7 @@ namespace CavesOfOoo.Storylets
 
         private void End(string questId, ClosureState state)
         {
+            if (GuidedLesson.IsLesson(questId)) return;
             if (!_ledger.TryGetValue(questId, out var entry))
                 _ledger[questId] = entry = new ClosureEntry { QuestId = questId };
             entry.State = state; entry.EndedTurn = Now; entry.Spoken = true;
@@ -918,6 +922,7 @@ namespace CavesOfOoo.Storylets
                 foreach (var id in _quests.Keys) _ledger[id] = new ClosureEntry { QuestId = id, State = ClosureState.Open };
                 foreach (var id in _failedQuests) if (!_ledger.ContainsKey(id)) _ledger[id] = new ClosureEntry { QuestId = id, State = ClosureState.Open };
             }
+            foreach (var lesson in GuidedLesson.All) _ledger.Remove(lesson.Id);
         }
     }
 }

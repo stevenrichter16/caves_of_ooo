@@ -210,6 +210,7 @@ namespace CavesOfOoo.Core
             if (!result.Success) return RefuseBuy(buyer, trader, item, result.ErrorMessage, out failureReason);
             int price = command.Price; double perf = command.Performance;
             string receipt = $"You buy {boughtName} for {price} dram{(price == 1 ? "" : "s")}.";
+            GuidedLesson.Accomplish(buyer, GuidedLesson.Trade);
             MessageLog.Add(receipt);
             MarketReceipts.Remember(buyer, trader, receipt, unitName, buying: true, units: units, drams: price);
             Diag.Record("trade", "Bought", actor: buyer, target: trader,
@@ -321,6 +322,7 @@ namespace CavesOfOoo.Core
             int premiumUnits = command.PremiumUnits;
             bool shortage = PlaceDemandPart.Credit(trader, blueprint, premiumUnits);
             string receipt = $"You sell {soldName} for {price} dram{(price == 1 ? "" : "s")}.";
+            GuidedLesson.Accomplish(seller, GuidedLesson.Trade);
             MessageLog.Add(receipt);
             MarketReceipts.Remember(seller, trader, receipt, unitName, buying: false, units: soldUnits, drams: price);
             if (Diag.IsChannelEnabled("trade"))

@@ -104,6 +104,7 @@ namespace CavesOfOoo.Tests
         {
             LongJournal(); Notes(); ui.Open(); string first = Screen(); Key(KeyCode.RightArrow); string questPage = Screen(); Assert.AreNotEqual(first, questPage);
             Key(KeyCode.Tab); Assert.True(ui.NotesVisible); Key(KeyCode.RightArrow); Assert.Greater(ui.NotesPage, 0); string notePage = Screen();
+            Key(KeyCode.Tab); StringAssert.Contains("Supper at Sill", Screen());
             Key(KeyCode.Tab); Assert.False(ui.NotesVisible); Assert.AreEqual(questPage, Screen());
             Key(KeyCode.Tab); Assert.AreEqual(notePage, Screen());
             Key(KeyCode.LeftArrow); Assert.Zero(ui.NotesPage);
@@ -123,6 +124,40 @@ namespace CavesOfOoo.Tests
             ui.Open(); string first = Screen(); StringAssert.Contains("page 1 / 1", first);
             Key(KeyCode.PageDown); Assert.AreEqual(first, Screen()); Key(KeyCode.PageUp); Assert.AreEqual(first, Screen());
         }
+        [Test] public void ExistingTravelerCanDiscoverTrackAndUnpinSupperWithoutSpendingATurn()
+        {
+            int? before = TurnManager.Active?.TickCount;
+            ui.Open();
+            StringAssert.Contains("Learn", Screen());
+            Key(KeyCode.L);
+            StringAssert.Contains("Supper at Sill", Screen());
+            Assert.False(story.IsQuestActive("LearnSupperAtSill"));
+            Key(KeyCode.Return);
+            Assert.True(story.IsQuestActive("LearnSupperAtSill"));
+            Assert.AreEqual("LearnSupperAtSill", StoryletPart.LocalPlayer.GetProperty("Learn.Tracked"));
+            ui.Close(); ui.Open(); Key(KeyCode.L); Key(KeyCode.Return);
+            Assert.IsNull(StoryletPart.LocalPlayer.GetProperty("Learn.Tracked"));
+            Assert.True(story.IsQuestActive("LearnSupperAtSill"));
+            Assert.True(story.ReadLedger().Clean, "A voluntary tutorial must never block the ending.");
+            story.CompleteQuest("LearnSupperAtSill");
+            Assert.IsNull(story.GetClosure("LearnSupperAtSill"));
+            Assert.AreEqual(before, TurnManager.Active?.TickCount);
+        }
+
+        [Test] public void EveryLearnQuestHasANamedObjectiveAndDirectionsBeforeEnrollment()
+        {
+            StoryletRegistry.LoadAll();
+            foreach (var lesson in GuidedLesson.All)
+            {
+                var entry = StoryletRegistry.FindQuest(lesson.Id);
+                Assert.NotNull(entry,lesson.Id);
+                Assert.AreEqual(lesson.Title,entry.Name);
+                Assert.IsNotEmpty(entry.Stages.Single().Objectives.Single().Text);
+                Assert.IsNotEmpty(lesson.Next(StoryletPart.LocalPlayer).Direction);
+                Assert.False(story.IsQuestActive(lesson.Id));
+            }
+        }
+
         void State(GamepadState state) { InputSystem.QueueStateEvent(pad, state); InputSystem.Update(); InputHelper.GetKey(KeyCode.None); }
         void Press(GamepadButton button) { State(new GamepadState()); State(new GamepadState().WithButton(button)); Assert.True(ui.HandleInput()); State(new GamepadState()); }
     }

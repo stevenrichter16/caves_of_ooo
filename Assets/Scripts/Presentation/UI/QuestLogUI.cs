@@ -20,7 +20,7 @@ namespace CavesOfOoo.Rendering
     /// <see cref="QuestLogStateBuilder"/>, so no per-open wiring is
     /// needed.</para>
     /// </summary>
-    public class QuestLogUI : MonoBehaviour
+    public partial class QuestLogUI : MonoBehaviour
     {
         /// <summary>The shared CP437 tilemap (assigned by GameBootstrap,
         /// same instance InventoryUI draws to).</summary>
@@ -38,7 +38,7 @@ namespace CavesOfOoo.Rendering
         public bool IsOpen => _isOpen;
 
         private QuestLogSnapshot _snapshot;
-        public bool NotesVisible { get; private set; }
+        public bool NotesVisible => _section == 1;
         public int NotesPage { get; private set; }
         /// <summary>Zero-based quest page, independent of the field-note page.</summary>
         public int QuestPage { get; private set; }
@@ -84,7 +84,11 @@ namespace CavesOfOoo.Rendering
         public void Open()
         {
             _isOpen = true;
-            NotesVisible=false;NotesPage=0;QuestPage=0;
+            _section = 0; NotesPage=0; QuestPage=0;
+            var tracked = GuidedLesson.Tracked(StoryletPart.LocalPlayer);
+            _lessonIndex = 0;
+            for (int i = 0; i < GuidedLesson.All.Count; i++)
+                if (GuidedLesson.All[i] == tracked) _lessonIndex = i;
             Rebuild();
             Render();
         }
@@ -101,6 +105,7 @@ namespace CavesOfOoo.Rendering
 
         private void OnDisable()
         {
+            HideGuide();
             if (_isOpen) Close();
         }
 
@@ -145,7 +150,17 @@ namespace CavesOfOoo.Rendering
                 Close();
                 return true;
             }
-            if(input.GetKeyDown(KeyCode.Tab)){NotesVisible=!NotesVisible;Rebuild();Render();return true;}
+            if (UseLedgerView && _ledgerView != null && LedgerModalView.ReadPointer(out var screen)
+                && _ledgerView.TryPoint(screen, out var point) && HandleJournalClick(point)) return true;
+            if (input.GetKeyDown(KeyCode.L)) { SelectSection(2); return true; }
+            if (input.GetKeyDown(KeyCode.Tab)) { SelectSection((_section + 1) % 3); return true; }
+            if (_section == 2)
+            {
+                if (input.GetKeyDown(KeyCode.DownArrow)) SelectLesson(_lessonIndex + 1);
+                else if (input.GetKeyDown(KeyCode.UpArrow)) SelectLesson(_lessonIndex - 1);
+                else if (input.GetKeyDown(KeyCode.Return) || input.GetKeyDown(KeyCode.KeypadEnter)) ToggleLesson();
+                return true;
+            }
             // ES.3: renounce lost acts aloud from the journal; only acts whose giver is gone are touched.
             if(!NotesVisible&&input.GetKeyDown(KeyCode.R)){if((StoryletPart.Current?.RenounceLost(StoryletPart.LocalPlayer)??0)>0){Rebuild();Render();}return true;}
             int delta=input.GetKeyDown(KeyCode.PageDown)||input.GetKeyDown(KeyCode.RightArrow)?1:
@@ -160,6 +175,7 @@ namespace CavesOfOoo.Rendering
 
         private void Render()
         {
+            if (_section == 2) { RenderLearn(); return; }
             if (!NotesVisible) BuildQuestRows();
             if (UseLedgerView)
             {
@@ -198,7 +214,7 @@ namespace CavesOfOoo.Rendering
             const int width = 1024;
             const int inset = 24;
             const int innerWidth = width - inset * 2;
-            const int bodyTop = 113;
+            const int bodyTop = 154;
             int page = NotesVisible ? NotesPage : QuestPage;
             int pageCapacity = NotesVisible ? NotesLinesPerPage : QuestLinesPerPage;
             int pageCount = NotesVisible ? Mathf.Max(1, (_noteLines.Count + pageCapacity - 1) / pageCapacity) : QuestPageCount;
@@ -209,12 +225,13 @@ namespace CavesOfOoo.Rendering
             if (_ledgerView == null) _ledgerView = LedgerModalView.Create(transform, "QuestJournalLedger");
             _ledgerView.Begin(GameplayCamera, width, height);
             _ledgerView.Card(NotesVisible ? "Field notes" : "Quest log", FooterHint());
+            DrawTabs();
             string summary = NotesVisible ? "Requests and directions"
                 : $"Closure    {_snapshot.ClosureClosed} closed    {_snapshot.ClosureRefused} refused    {_snapshot.ClosureOpen} open";
-            _ledgerView.Label(new Rect(inset, 76, 670, 26), summary, LMuted, 17, bold: true);
-            _ledgerView.Label(new Rect(width - inset - 220, 76, 220, 26), $"Page {page + 1} / {pageCount}", LMuted, 16,
+            _ledgerView.Label(new Rect(inset, 117, 670, 26), summary, LMuted, 17, bold: true);
+            _ledgerView.Label(new Rect(width - inset - 220, 117, 220, 26), $"Page {page + 1} / {pageCount}", LMuted, 16,
                 TextAnchor.MiddleRight);
-            _ledgerView.Box(new Rect(inset, 103, innerWidth, 1), LBorder);
+            _ledgerView.Box(new Rect(inset, 144, innerWidth, 1), LBorder);
 
             if (NotesVisible)
             {
@@ -339,8 +356,8 @@ namespace CavesOfOoo.Rendering
         private string FooterHint()
         {
             string hint = NativeGamepadInput.IsConnected
-                ? "[Y] quests / notes  [LB/RB] pages  [B] close"
-                : "[Tab] quests / notes  [PgUp/PgDn] pages  [Q/Esc] close";
+                ? "[Y] Quests / Notes / Learn    [LB/RB] pages    [B] close"
+                : "[Tab] Quests / Notes / Learn    [L] Learn    [PgUp/PgDn] pages    [Esc] close";
             return (!NotesVisible && _snapshot.LostCount > 0 ? "[R] renounce lost  " : "") + hint;
         }
 

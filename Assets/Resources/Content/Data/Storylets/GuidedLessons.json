@@ -1,0 +1,200 @@
+{
+  "Storylets": [
+    {
+      "ID": "LearnSupperAtSill",
+      "OneShot": true,
+      "Tracked": true,
+      "Triggers": [],
+      "Effects": [],
+      "Quest": {
+        "Name": "Supper at Sill",
+        "Accomplishment": "You cooked supper with your own hands.",
+        "Stages": [
+          {
+            "ID": "Make supper",
+            "Objectives": [
+              {
+                "ID": "practice",
+                "Text": "Cook a raw ingredient at a working oven or hot fire.",
+                "Triggers": [
+                  {
+                    "Key": "IfQuestCompleted",
+                    "Value": "LearnSupperAtSill"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "ID": "LearnCampRest",
+      "OneShot": true,
+      "Tracked": true,
+      "Triggers": [],
+      "Effects": [],
+      "Quest": {
+        "Name": "A place to rest",
+        "Accomplishment": "You found shelter and rested at a campfire.",
+        "Stages": [
+          {
+            "ID": "Make camp",
+            "Objectives": [
+              {
+                "ID": "practice",
+                "Text": "Rest at a campfire once it is safe.",
+                "Triggers": [
+                  {
+                    "Key": "IfQuestCompleted",
+                    "Value": "LearnCampRest"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "ID": "LearnFirstPlanting",
+      "OneShot": true,
+      "Tracked": true,
+      "Triggers": [],
+      "Effects": [],
+      "Quest": {
+        "Name": "Your first planting",
+        "Accomplishment": "You planted a crop of your own.",
+        "Stages": [
+          {
+            "ID": "Sow a seed",
+            "Objectives": [
+              {
+                "ID": "practice",
+                "Text": "Plant a seed in suitable ground.",
+                "Triggers": [
+                  {
+                    "Key": "IfQuestCompleted",
+                    "Value": "LearnFirstPlanting"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "ID": "LearnCastNet",
+      "OneShot": true,
+      "Tracked": true,
+      "Triggers": [],
+      "Effects": [],
+      "Quest": {
+        "Name": "Read the rings",
+        "Accomplishment": "You read the rising rings and landed a fish.",
+        "Stages": [
+          {
+            "ID": "Cast from the bank",
+            "Objectives": [
+              {
+                "ID": "practice",
+                "Text": "Land a fish with a cast net.",
+                "Triggers": [
+                  {
+                    "Key": "IfQuestCompleted",
+                    "Value": "LearnCastNet"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "ID": "LearnForgeWeapon",
+      "OneShot": true,
+      "Tracked": true,
+      "Triggers": [],
+      "Effects": [],
+      "Quest": {
+        "Name": "A weapon of your own",
+        "Accomplishment": "You forged a weapon from parts you chose.",
+        "Stages": [
+          {
+            "ID": "Forge a weapon",
+            "Objectives": [
+              {
+                "ID": "practice",
+                "Text": "Forge a weapon from a head, haft, and binding.",
+                "Triggers": [
+                  {
+                    "Key": "IfQuestCompleted",
+                    "Value": "LearnForgeWeapon"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "ID": "LearnMarket",
+      "OneShot": true,
+      "Tracked": true,
+      "Triggers": [],
+      "Effects": [],
+      "Quest": {
+        "Name": "Your first exchange",
+        "Accomplishment": "You made a deal in the market.",
+        "Stages": [
+          {
+            "ID": "Make an exchange",
+            "Objectives": [
+              {
+                "ID": "practice",
+                "Text": "Complete a purchase, sale, or barter with a trader.",
+                "Triggers": [
+                  {
+                    "Key": "IfQuestCompleted",
+                    "Value": "LearnMarket"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "ID": "LearnLocalFreight",
+      "OneShot": true,
+      "Tracked": true,
+      "Triggers": [],
+      "Effects": [],
+      "Quest": {
+        "Name": "Hire a local porter",
+        "Accomplishment": "You paid a local porter to bring a packed clay box to its receiving shelf.",
+        "Stages": [
+          {
+            "ID": "Deliver the clay",
+            "Objectives": [
+              {
+                "ID": "practice",
+                "Text": "Have a porter deliver your packed clay parcel from the Gleaners’ loading marker.",
+                "Triggers": [
+                  {
+                    "Key": "IfQuestCompleted",
+                    "Value": "LearnLocalFreight"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

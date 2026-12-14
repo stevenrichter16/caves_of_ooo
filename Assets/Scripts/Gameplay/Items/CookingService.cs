@@ -148,6 +148,7 @@ namespace CavesOfOoo.Core
                 transaction.AfterCommit(()=>audio?.Publish());
                 transaction.AfterCommit(() => Diag.Record("event", "FoodCooked", actor, food,
                     new { from = food.BlueprintName, into, count, station = station.BlueprintName }));
+                transaction.AfterCommit(() => GuidedLesson.Accomplish(actor, GuidedLesson.Supper));
                 string cook = cookName == null ? "You cook " : cookName + " cooks ";
                 transaction.AfterCommit(() => MessageLog.Add(cook + count + " " + InventoryPart.GetUnitDisplayName(food)
                     + (boundSource ? " over " + station.GetDisplayName() : "") + "."));
@@ -261,6 +262,16 @@ namespace CavesOfOoo.Core
             }
         }
 
+        internal static bool HasCookingHeat(Entity owner)
+        {
+            var fire = owner?.GetPart<CampfirePart>();
+            if (fire == null) return false;
+            if (!fire.FiniteCooking) return true;
+            float fuel = owner.GetPart<FuelPart>()?.FuelMass ?? 0;
+            float heat = owner.GetPart<ThermalPart>()?.Temperature ?? 0;
+            return !float.IsInfinity(fuel) && fuel > 0 && !float.IsInfinity(heat) && heat >= MinimumFiniteCookingTemperature;
+        }
+
         internal static bool VisibleContact(Entity actor, Cell cell)
             => cell?.IsVisible == true && cell.Explored
                 && SpatialQuery.DistanceToCell(cell.ParentZone, actor, cell.X, cell.Y) <= 1;
@@ -320,9 +331,7 @@ namespace CavesOfOoo.Core
                     return ReferenceEquals(oven, Owner.GetPart<OvenSitePart>()) && oven.ParentEntity == Owner
                         && ReferenceEquals(workingSite, oven.WorkingSite(zone)) && DisclosedTo(actor, zone);
                 if (Improvised) return BurningSceneryCurrent(actor, zone);
-                return campfire.ParentEntity == Owner && campfire.FiniteCooking == finite
-                    && (!finite || (fuel != null && thermal != null && Finite(fuel.FuelMass) && fuel.FuelMass > 0
-                    && Finite(thermal.Temperature) && thermal.Temperature >= MinimumFiniteCookingTemperature));
+                return campfire.ParentEntity == Owner && campfire.FiniteCooking == finite && HasCookingHeat(Owner);
             }
 
             internal bool SelectedCurrent(Entity actor, Zone zone)

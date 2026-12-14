@@ -67,6 +67,59 @@ namespace CavesOfOoo.Tests
         {var raw=factory.CreateEntity("RawMeat");raw.GetPart<StackerPart>().StackCount=quantity;Assert.True(actor.GetPart<InventoryPart>().AddObject(raw));Assert.AreSame(actor,raw.GetPart<PhysicsPart>().InInventory);return raw;}
         int Units(string blueprint)=>actor.GetPart<InventoryPart>().Objects.Where(e=>e.BlueprintName==blueprint).Sum(e=>e.GetPart<StackerPart>()?.StackCount??1);
 
+        [Test] public void SupperRequiresTheTravelersCommittedCookingAndCanFinishWhileAnotherLessonIsPinned()
+        {
+            var previousJournal = CavesOfOoo.Storylets.StoryletPart.Current;
+            var previousPlayer = CavesOfOoo.Storylets.StoryletPart.LocalPlayer;
+            try
+            {
+                var journal = new CavesOfOoo.Storylets.StoryletPart();
+                CavesOfOoo.Storylets.StoryletPart.Current = journal;
+                CavesOfOoo.Storylets.StoryletPart.LocalPlayer = actor;
+                var supper = GuidedLesson.All.Single(l => l.Id == GuidedLesson.Supper);
+                var rest = GuidedLesson.All.Single(l => l.Id == GuidedLesson.Rest);
+                supper.Toggle(actor); rest.Toggle(actor);
+                var raw = Raw(1);
+                Assert.False(CookingService.TryCook(actor, raw, zone, factory));
+                Assert.False(journal.IsQuestCompleted(supper.Id));
+                Station();
+                var tx = new CavesOfOoo.Core.Inventory.InventoryTransaction();
+                try
+                {
+                    Assert.True(CookingService.TryCook(actor, raw, zone, factory, tx));
+                    Assert.False(journal.IsQuestCompleted(supper.Id));
+                }
+                finally { tx.Rollback(); }
+                Assert.AreEqual(1, Units("RawMeat"));
+                CavesOfOoo.Storylets.StoryletPart.LocalPlayer = new Entity();
+                Assert.True(CookingService.TryCook(actor, raw, zone, factory));
+                Assert.False(journal.IsQuestCompleted(supper.Id), "Another actor cooking cannot complete the traveler's lesson.");
+                CavesOfOoo.Storylets.StoryletPart.LocalPlayer = actor;
+                Assert.True(CookingService.TryCook(actor, Raw(1), zone, factory));
+                Assert.True(journal.IsQuestCompleted(supper.Id));
+                Assert.AreSame(rest, GuidedLesson.Tracked(actor));
+            }
+            finally
+            {
+                CavesOfOoo.Storylets.StoryletPart.Current = previousJournal;
+                CavesOfOoo.Storylets.StoryletPart.LocalPlayer = previousPlayer;
+            }
+        }
+
+        [Test] public void LessonMarksOnlyVisibleFoodAndNeverGeneratesAZoneForDirections()
+        {
+            var food = factory.CreateEntity("Hearthbulb");
+            Assert.True(zone.AddEntity(food,12,10));
+            var cell=zone.GetCell(12,10);
+            var lesson=GuidedLesson.All.Single(l => l.Id == GuidedLesson.Supper);
+            cell.Explored=true; cell.IsVisible=false;
+            Assert.IsNull(lesson.Next(actor).Target);
+            cell.IsVisible=true;
+            Assert.AreSame(cell,lesson.Next(actor).Target);
+            food.GetPart<RenderPart>().Visible=false;
+            Assert.IsNull(lesson.Next(actor).Target);
+        }
+
         private Entity Perch(int quantity = 2)
         {
             var raw = factory.CreateEntity("LakePerch");

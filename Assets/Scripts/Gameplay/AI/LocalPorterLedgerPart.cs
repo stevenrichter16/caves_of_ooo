@@ -514,6 +514,9 @@ namespace CavesOfOoo.Core
             var oldPhase = Phase;
             var oldNote = Note;
             var closingOrder = OrderID;
+            var customer = Payer;
+            if (result == LocalPorterPhase.Delivered && shipment == null && ParentEntity.BlueprintName == "GleanersLoadingMarker")
+                tx.AfterCommit(() => GuidedLesson.Accomplish(customer, GuidedLesson.Freight));
             var recipient = result == LocalPorterPhase.Delivered ? Worker : Payer;
             bool publicFailureNotice = Payer.HasTag("Player") && result != LocalPorterPhase.Delivered;
             if (result is LocalPorterPhase.Delivered or LocalPorterPhase.Cancelled)
@@ -576,6 +579,9 @@ namespace CavesOfOoo.Core
                 ledger?.Shipment?.ObserveOverdue(ledger, zone);
             }
         }
+
+        internal bool TryLessonQuote(Entity actor, Zone zone, out LocalPorterQuote quote, out string refusal)
+            => Offer(actor, zone, out quote, out refusal);
 
         private bool Offer(Entity actor, Zone zone, out LocalPorterQuote quote, out string refusal, LocalShipmentReceiverPart shipment = null)
         {

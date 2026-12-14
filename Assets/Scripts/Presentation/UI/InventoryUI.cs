@@ -315,7 +315,8 @@ namespace CavesOfOoo.Rendering
 
             public static ItemAction FromInventoryAction(InventoryAction action) => new ItemAction
             {
-                Label = action.IsDisabled ? action.Display + " (unavailable)" : action.Display,
+                Label = action.IsDisabled ? action.Display + " (unavailable)"
+                    : GuidedLesson.Suggests(CavesOfOoo.Storylets.StoryletPart.LocalPlayer, action) ? action.Display + "   ·   Quest" : action.Display,
                 Command = action.Command, TimeDeclared = action.Time != ActionTime.Unspecified,
                 Time = action.Time, DisabledCode = action.DisabledCode,
                 DisabledReason = action.DisabledReason, Hint = action.Hint

@@ -120,6 +120,7 @@ namespace CavesOfOoo.Core
                 if (prior == null) anchor.RemovePart(stock);
                 else { stock.Available = available; stock.LastTick = last; stock.LastNetCast = cast; }
             });
+            tx.AfterCommit(() => GuidedLesson.Accomplish(actor, GuidedLesson.Fish));
             tx.AfterCommit(() => MessageLog.Add($"You land one {FishSpecies.NameOf(species)}. The rest of the shoal slips into deeper water."));
             return true;
         }

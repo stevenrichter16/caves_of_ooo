@@ -222,6 +222,7 @@ namespace CavesOfOoo.Core
 
             MerchantStockService.ForgetOffer(deal);
             string receipt = Receipt(command);
+            GuidedLesson.Accomplish(deal.Player, GuidedLesson.Trade);
             MessageLog.Add(receipt);
             MarketReceipts.Remember(deal.Player, deal.Trader, receipt, command.CashItemName,
                 buying: command.DramsPaid > 0, units: command.CashUnits, drams: Math.Max(command.DramsPaid, command.DramsReceived));

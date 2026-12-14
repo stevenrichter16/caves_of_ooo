@@ -87,6 +87,7 @@ namespace CavesOfOoo.Core
                 return RejectDiag(crafter, reason);
             }
             weapon = recipient;
+            transaction.AfterCommit(() => GuidedLesson.Accomplish(crafter, GuidedLesson.Forge));
             string successText = crafter.GetDisplayName() + " forges " + InventoryPart.GetUnitDisplayName(recipient) + ".";
             if (deferSuccess) transaction.AfterCommit(() => MessageLog.Add(successText)); else MessageLog.Add(successText);
             if (Diag.IsChannelEnabled(DiagCategory))

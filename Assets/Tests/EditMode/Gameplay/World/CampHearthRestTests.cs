@@ -59,6 +59,32 @@ namespace CavesOfOoo.Tests
             Assert.False(Act(h, "RestAtHearth")); Assert.AreEqual(3, Hp); Assert.AreEqual(0, Clock.TickCount); Assert.AreEqual(10f, Fuel(h), 0.001f);
         }
 
+        [Test] public void CampLessonAcceptsARealRestAtYourOwnHearthAndRejectsAnUnlitOne()
+        {
+            var oldPlayer=CavesOfOoo.Storylets.StoryletPart.LocalPlayer;
+            var oldJournal=CavesOfOoo.Storylets.StoryletPart.Current;
+            try
+            {
+                var journal=new CavesOfOoo.Storylets.StoryletPart();
+                CavesOfOoo.Storylets.StoryletPart.Current=journal;
+                CavesOfOoo.Storylets.StoryletPart.LocalPlayer=Actor;
+                var lesson=GuidedLesson.All.Single(l=>l.Id==GuidedLesson.Rest);
+                lesson.Toggle(Actor);
+                var hearth=Hearth(30,lit:false);
+                Assert.False(Act(hearth,HearthRestPart.RestCommand));
+                Assert.True(journal.IsQuestActive(lesson.Id));
+                hearth.GetPart<ThermalPart>().Temperature=300;
+                Assert.True(Act(hearth,HearthRestPart.RestCommand));
+                Assert.True(journal.IsQuestCompleted(lesson.Id));
+                Assert.IsTrue(journal.ReadLedger().Clean);
+            }
+            finally
+            {
+                CavesOfOoo.Storylets.StoryletPart.Current=oldJournal;
+                CavesOfOoo.Storylets.StoryletPart.LocalPlayer=oldPlayer;
+            }
+        }
+
         [Test] public void ExactlyEnoughFuelRestsAndTheFireBurnsOutInTheNight()
         {
             var h = Hearth(15); Assert.True(Act(h, "RestAtHearth")); Assert.AreEqual(0f, Fuel(h), 0.001f); Assert.AreEqual(60, Clock.TickCount); Assert.AreEqual(h.GetPart<ThermalPart>().AmbientTemperature, h.GetPart<ThermalPart>().Temperature, 0.001f, "burnt out is cold"); Assert.False(h.GetPart<LightSourcePart>().Enabled, "and dark without waiting for the next turn");

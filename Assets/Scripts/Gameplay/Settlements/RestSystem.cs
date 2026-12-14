@@ -103,6 +103,7 @@ namespace CavesOfOoo.Core
             void CureBleeding() => actor.GetPart<StatusEffectsPart>()?.RemoveEffect<BleedingEffect>();
             void Report()
             {
+                if (site == "campfire" || site == HearthRestPart.Site) GuidedLesson.Accomplish(actor, GuidedLesson.Rest);
                 MessageLog.Add(healed > 0
                     ? $"You rest by the {site}. ({healed} HP restored; time passes.)"
                     : $"You rest by the {site}. Time passes.");

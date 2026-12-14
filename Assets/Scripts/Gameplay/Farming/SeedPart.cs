@@ -87,7 +87,7 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>Whether a seed of this kind could take in <paramref name="cell"/> as it stands: plantable terrain, no crop already growing, not barren, and tilled soil where this seed (or a prepared-bed row) needs it. The same gates <see cref="DoPlant"/> applies.</summary>
-        bool CanPlantAt(Zone zone, Cell cell, bool preparedBedRow)
+        internal bool CanPlantAt(Zone zone, Cell cell, bool preparedBedRow)
         {
             if (zone == null || cell == null || cell.HasObjectWithPart<CropPart>() || BarrenGroundRules.IsBarren(cell)) return false;
             bool plantable = false;
@@ -244,6 +244,7 @@ namespace CavesOfOoo.Core
                 ZoneRenderHooks.MarkCellDirty(pos.x, pos.y, "CropPlanted");
                 transaction.AfterCommit(() =>
                 {
+                    GuidedLesson.Accomplish(actor, GuidedLesson.Plant);
                     MessageLog.Add($"{actor.GetDisplayName()} plants {InventoryPart.GetUnitDisplayName(seed)}.");
                     if (Diag.IsChannelEnabled("crop")) Diag.Record("crop", "CropPlanted", actor: actor, target: crop,
                         payload: new { cropBlueprint = blueprint, x = pos.x, y = pos.y });

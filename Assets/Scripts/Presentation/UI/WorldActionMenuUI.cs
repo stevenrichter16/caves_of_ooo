@@ -689,7 +689,7 @@ namespace CavesOfOoo.Rendering
                         label = label.Substring(0, maxLabelLen - 1) + "~";
                     // A disabled row is listed, but dim even when highlighted.
                     DrawText(5, rowY, label,
-                        RowDisabled(action) ? QudColorParser.DarkGray : selected ? QudColorParser.White : QudColorParser.Gray);
+                        RowDisabled(action) ? QudColorParser.DarkGray : GuidedLesson.Suggests(CavesOfOoo.Storylets.StoryletPart.LocalPlayer, action) ? QudColorParser.BrightYellow : selected ? QudColorParser.White : QudColorParser.Gray);
                 }
 
                 if (_scrollOffset > 0)
@@ -769,8 +769,12 @@ namespace CavesOfOoo.Rendering
                 _ledgerRows.Add(row);
                 string key = _shortcuts[index] == '\0' || NativeGamepadInput.IsConnected ? null : _shortcuts[index].ToString();
                 bool disabled = RowDisabled(action);
-                _ledger.Row(row, action?.Display ?? action?.Name, index == _cursorIndex,
-                    key, disabled ? "Unavailable" : action?.WorldMenuAside, disabled);
+                bool guided = !disabled && GuidedLesson.Suggests(CavesOfOoo.Storylets.StoryletPart.LocalPlayer, action);
+                string aside = disabled ? "Unavailable" : action?.WorldMenuAside;
+                if (guided && string.IsNullOrEmpty(aside)) aside = "Quest step";
+                _ledger.Row(row, action?.Display ?? action?.Name, index == _cursorIndex, key, aside, disabled);
+                if (guided)
+                    _ledger.Box(new Rect(row.xMax - 4, row.y + 3, 4, row.height - 6), LGold);
                 y += step;
             }
             if (rangeHeight > 0)

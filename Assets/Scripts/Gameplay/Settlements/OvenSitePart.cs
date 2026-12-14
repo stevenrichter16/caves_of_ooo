@@ -50,7 +50,7 @@ namespace CavesOfOoo.Core
         }
 
         private const string RebuildPrefix = "RebuildVillageOven|";
-        public bool OwnsInventoryReceipt(string command) => command?.StartsWith(RebuildPrefix, StringComparison.Ordinal) == true;
+        public bool OwnsInventoryReceipt(string command) => command == SupperProvision.Command || command?.StartsWith(RebuildPrefix, StringComparison.Ordinal) == true;
 
         private bool AtFirebox(Entity actor, Zone zone, Cell cell)
             => actor?.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
@@ -107,7 +107,8 @@ namespace CavesOfOoo.Core
         {
             if (e.ID == "GetInventoryActions" || e.ID == "InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command")))
             {
-                OfferOrRebuild(e);
+                SupperProvision.Handle(ParentEntity, e);
+                if (!e.Handled) OfferOrRebuild(e);
                 return !e.Handled;
             }
             if (e.ID == "Render")

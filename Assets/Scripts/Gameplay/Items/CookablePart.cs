@@ -4,7 +4,7 @@ using CavesOfOoo.Data;
 namespace CavesOfOoo.Core
 {
     /// <summary>Authored inventory recipe; thermal ground recipes remain independent.</summary>
-    public sealed class CookablePart : Part, IDescribeUse, IInventoryActionReceiptOwner
+    public sealed class CookablePart : Part, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
     {
         private const string CookNearbyLabel = "cook this stack beside a fire";
         public override string Name => "Cookable";
@@ -17,7 +17,14 @@ namespace CavesOfOoo.Core
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
             guide.How.Add("Choose Cook in your pack to cook the whole stack.");
-            if (SaltCuring.Accepts(MaterialReactionResolver.Factory, ParentEntity)) guide.How.Add(SaltCuring.Instructions);
+            if (SaltCuring.Accepts(MaterialReactionResolver.Factory, ParentEntity))
+            {
+                guide.Notes.Add(SaltCuring.Instructions);
+                var curing = new InventoryActionList();
+                SaltCuring.AddAction(context.Viewer, ParentEntity, MaterialReactionResolver.Factory, curing);
+                foreach (var row in curing.Actions)
+                    guide.Choices.Add(row.IsDisabled ? "Salt curing needs two fresh perch and one pale-salt." : "Ready to salt-cure: " + row.Hint);
+            }
             guide.ReadyText = "Ready to cook.";
             guide.Notes.Add("Stand beside a usable fire. You can also choose Cook from the fire's menu. Camp hearths and coals need heat and fuel.");
             guide.Notes.Add("A burning object such as a cart can cook food while its flames last.");
@@ -60,39 +67,7 @@ namespace CavesOfOoo.Core
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 if (actions == null || actor?.GetPart<InventoryPart>()?.CanConsumeOne(ParentEntity) != true) return true;
                 SaltCuring.AddAction(actor, ParentEntity, MaterialReactionResolver.Factory, actions);
-                string title = MaterialProcessActions.Label(MaterialReactionResolver.Factory, Into);
-                int count = ParentEntity.GetPart<StackerPart>()?.StackCount ?? 1;
-                string result = count > 1 ? count + " " + title : title;
-                var preview = PackRecipeEffects.FromBlueprint(MaterialReactionResolver.Factory, Into);
-                var zone = actor.SpatialZone;
-                var stations = CookingService.StationsBeside(actor, zone);
-                if (stations.Count == 0)
-                    actions.AddDisabled("Cook", CookNearbyLabel, "no_fire", CookingService.NoReadyFire, 'c', 19)
-                        .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details,
-                            highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName);
-                else
-                {
-                    InventoryAction authored = null;
-                    char key = 'c';
-                    foreach (var station in stations)
-                    {
-                        if (station.HasPart<CampfirePart>())
-                        {
-                            authored ??= actions.AddAction("Cook", CookNearbyLabel, "Cook", 'c', 19)
-                                .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details,
-                                    highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName);
-                            key = '\0';
-                            continue;
-                        }
-                        var row = actions.AddAction("Cook", CookOverLabel(station),
-                            CookingService.CookAt(zone, station), key, 18, time: ActionTime.OneAction)
-                            .InGroup(ToolGroups.Cook).AsRecipe(PackRecipeCategory.Food, title, result,
-                                preview.Details, highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName);
-                        key = '\0';
-                        foreach (var cell in zone.GetOccupiedCells(station))
-                            if (CookingService.VisibleContact(actor, cell)) row.AtCell(cell.X, cell.Y);
-                    }
-                }
+                AddUseRows(actor, actor.SpatialZone, actions);
                 return true;
             }
             if (e.ID != "InventoryAction") return true;
@@ -110,6 +85,43 @@ namespace CavesOfOoo.Core
                 MaterialReactionResolver.Factory, e.GetParameter<InventoryTransaction>("InventoryTransaction"), command)) return true;
             e.Handled = true;
             return false;
+        }
+
+        public void AddUseRows(Entity actor, Zone zone, InventoryActionList actions)
+        {
+            if (actions == null || actor?.GetPart<InventoryPart>()?.CanConsumeOne(ParentEntity) != true) return;
+            string title = MaterialProcessActions.Label(MaterialReactionResolver.Factory, Into);
+            int count = ParentEntity.GetPart<StackerPart>()?.StackCount ?? 1;
+            string result = count > 1 ? count + " " + title : title;
+            var preview = PackRecipeEffects.FromBlueprint(MaterialReactionResolver.Factory, Into);
+            var stations = CookingService.StationsBeside(actor, zone);
+            if (stations.Count == 0)
+                actions.AddDisabled("Cook", CookNearbyLabel, "no_fire", CookingService.NoReadyFire, 'c', 19)
+                    .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details,
+                        highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName);
+            else
+            {
+                InventoryAction authored = null;
+                char key = 'c';
+                foreach (var station in stations)
+                {
+                    if (station.HasPart<CampfirePart>())
+                    {
+                        authored ??= actions.AddAction("Cook", CookNearbyLabel, "Cook", 'c', 19)
+                            .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details,
+                                highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName);
+                        key = '\0';
+                        continue;
+                    }
+                    var row = actions.AddAction("Cook", CookOverLabel(station),
+                        CookingService.CookAt(zone, station), key, 18, time: ActionTime.OneAction)
+                        .InGroup(ToolGroups.Cook).AsRecipe(PackRecipeCategory.Food, title, result,
+                            preview.Details, highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName);
+                    key = '\0';
+                    foreach (var cell in zone.GetOccupiedCells(station))
+                        if (CookingService.VisibleContact(actor, cell)) row.AtCell(cell.X, cell.Y);
+                }
+            }
         }
 
         private static string CookOverLabel(Entity fire) => "cook this stack over " + fire.GetDisplayName();
