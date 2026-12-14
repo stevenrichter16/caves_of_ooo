@@ -1,3 +1,5 @@
+**Show what a treatment actually leaves on the ground.** A grown sumpsieve pad sold for one dram at the elder’s counter. The traveler kept the other pad and seed through Continue. Examine and aiming distinguish applied treatments from bottles and report the actual residue. [Pad sale and treatment comparison](Verification/MachineSystems/SumpsievePadMarket20261213/README.md)
+
 **Show how a target changes an upgrade.** A traveler can spend one glow-quartz on a dagger for light while equipped or on a torch for extra reach while held and lit. The pack and recipe previews explain both before payment. [Quartz forge playtest](Verification/MachineSystems/QuartzTorchChoice20261213/README.md)
 
 **Credit work to the repair it funded.** The Drowned Ledger quartermaster records the repair term paid for by the timber order. After a later hand repair he reports the current term and ordinary price while keeping the prior delivery history. [Survey-line playtest](Verification/MachineSystems/LedgerSecondPatch20261213/README.md)

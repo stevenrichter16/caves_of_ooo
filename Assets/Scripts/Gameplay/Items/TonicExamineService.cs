@@ -114,7 +114,9 @@ namespace CavesOfOoo.Core
             string ground = ThrowPayloadResolver.DescribeGroundPolicy(item);
             if (!string.IsNullOrEmpty(ground))
             {
-                sb.Append("\n\nBroad shatters over the target and adjacent open cells. Focused Splash requires its skill and keeps the splash in one cell; the total liquid budget stays the same.\n");
+                sb.Append("\n\nOn impact, it ").Append(ThrowPayloadResolver.ImpactVerb(item)).Append(". ");
+                sb.Append("Broad reaches the landing square and adjacent open squares. ");
+                sb.Append("The Focused Splash skill lets you limit the landing area to one square.\n");
                 sb.Append(ground);
             }
 
@@ -185,7 +187,7 @@ namespace CavesOfOoo.Core
                 if (tonic != null && brew.GetEffects().Count > 0)
                 {
                     return (tonic.Drink ? "Drunk when used." : "Applied when used.")
-                        + " Can be thrown to shatter, or quench a blade at the tinker's forge.";
+                        + " Can be thrown or used to quench a blade at the tinker's forge.";
                 }
             }
 

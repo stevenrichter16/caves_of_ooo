@@ -24,11 +24,11 @@ namespace CavesOfOoo.Core
             else
             {
                 string contact=p.Trace.AmbiguousContact?"indistinguishable obstruction":p.Trace.HitEntity!=null?p.Trace.HitEntity.GetDisplayName():p.Trace.BlockedBySolid?"cover":"ground";
-                string disposition=tonic?"shatters":item?.GetPart<GasGrenadePart>()!=null?"detonates":"rests";
+                string disposition=tonic?ThrowPayloadResolver.ImpactVerb(item):item?.GetPart<GasGrenadePart>()!=null?"detonates":"rests";
                 var rest=p.Trace.BurstCell;
                 p.Description=aim+" / "+cost+". First contact: "+contact+"; "+disposition
                     +(rest==null?" (no safe floor)":" at ["+rest.X+","+rest.Y+"]")+".";
-                if(tonic)p.Description+=" "+(focused?"Focused":"Broad")+" initial splash; later reactions can spread. "+ThrowPayloadResolver.DescribeGroundPolicy(item);
+                if(tonic)p.Description+=" "+(focused?"Focused":"Broad")+" initial landing area. "+ThrowPayloadResolver.DescribeGroundPolicy(item);
                 foreach(var splash in p.Splash)
                     if(!splash.IsVisible || !splash.Explored){p.Description+=" Unseen splash cells are uncertain.";break;}
                 if(p.Trace.HitEntity?.HasTag("Creature")==true && !FactionManager.IsHostile(actor,p.Trace.HitEntity))

@@ -1,3 +1,5 @@
+**December 13 — A spare pad at Sumphold.** A grown sumpsieve pad sold for one dram at the elder’s counter. The traveler kept the other pad and seed through Continue. Examine and aiming distinguish applied treatments from bottles and report the actual residue. [Pad sale and treatment comparison](Verification/MachineSystems/SumpsievePadMarket20261213/README.md)
+
 **December 13 — Glow-quartz infusion preview.** A traveler can spend one glow-quartz on a dagger for light while equipped or on a torch for extra reach while held and lit. The pack and recipe previews explain both before payment. [Quartz forge playtest](Verification/MachineSystems/QuartzTorchChoice20261213/README.md)
 
 **December 13 — Drowned Ledger repair credit.** After the funded patch expired, Nerrit wrongly credited the two-stake sorter repair to the six-timber crew. The corrected reader survives Continue. The physical C action and intervening buyer visit were compared on the same expired save. A genuine two-lot timber sale still earned 18 drams, and the subsequent willow deadline reopened demand for six. [Survey-line playtest](Verification/MachineSystems/LedgerSecondPatch20261213/README.md)

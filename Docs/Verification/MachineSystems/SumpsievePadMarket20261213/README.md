@@ -1,0 +1,15 @@
+# The price of a spare sumpsieve pad
+
+At Sella’s Dressing Shelter, a level 3 traveler had two pads from a harvested crop, its seed and five drams. Would taking the spare to Sumphold justify a dedicated journey, or was it a useful sale if the traveler was going there anyway?
+
+From the original Fair6230 save, ordinary travel took one northbound world step to Sumphold. Six local steps brought the traveler from the village entry to its living elder. A villager briefly occupied the intended approach. The traveler entered through the doorway and traded diagonally from (42,5). Health stayed at 20/42. The journey, including the two map transitions, took 100 game ticks.
+
+The shelf valued both pads together at two drams. The confirmation quoted one dram for one pad and previewed a balance of six. The elder paid from his own purse. Continue kept the traveler’s original singleton (23316), the seed (23318), and the sold singleton on elder 23255. Their balances were six and 119. The original and revised Mac builds produced the same trade. One dram makes this a small sale on the way through. The housing, price, and ordinary trade service already support that choice. The earlier [Brine Camp treatment](../SumpsieveGasPad20261127/README.md) shows what keeping the pad can buy when gas strikes.
+
+The market’s F1 reader gave a dry pad the same glass-shattering text and liquid budget as a bottle. The throw preview and landing message also used the bottle verb. They now describe an applied treatment as spent. The landing area follows the same rules for both forms. Broad can reach creatures on adjacent open squares. Focused Splash narrows the landing area. The ground policy says whether an item actually leaves a film or affects the ground. The pad leaves no residue.
+
+[Old field notes](old-notes.png) · [Revised field notes](pad-notes.png) · [Sell one pad](one-pad.png) · [Save comparisons](sales.json)
+
+Native controls put two poisoned creatures on adjacent squares and throw one pad from a stack of two. Broad cures both, and Focused cures only the creature on the chosen square in this setup. The test checks the actual effects, stock and ground volume. In a separate branch after the sale, the traveler threw the retained pad. The game reported that it was spent and reached two targets. A sari-snake then hit the traveler for five damage. That throw established the item cost and landing message. No poison cure was inferred from the two-target count. The merchant playtest covers one town, buyer and save.
+
+Four dry-treatment cases failed before the wording change. All 192 final native checks passed, including bottle controls and the Broad and Focused throws. Independent source and recorded gameplay reviews checked the treatment, price, travel and saved custody. Two more isolated launches opened and saved the traveler’s level 4 v8 character at turns 12,797 and 12,837. The first kept all 31 pack entries. The second kept all 30 and the original short sword’s one temper with Electrified, Poison and Wet. Each matched its starting position, health, money, item identities and counts.

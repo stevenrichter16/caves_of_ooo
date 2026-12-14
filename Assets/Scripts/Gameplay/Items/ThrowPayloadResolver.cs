@@ -12,6 +12,10 @@ namespace CavesOfOoo.Core
         static readonly int[] OffsetY = { 0, -1, -1, 0, 1, 1, 1, 0, -1 };
         public static bool HasTonicPayload(Entity item) => item?.GetPart<TonicPart>()?.HasThrowablePayload() == true;
 
+        internal static string ImpactVerb(Entity item) =>
+            item.GetPart<TonicPart>()?.Drink == true || item.GetPart<BrewItemPart>()?.Form == "Throwable"
+                ? "shatters" : "is spent";
+
         /// <summary>Item-only policy shared by Examine and the throw preview; no world queries.</summary>
         public static string DescribeGroundPolicy(Entity item)
         {
@@ -119,9 +123,9 @@ namespace CavesOfOoo.Core
                 Diag.Record("liquid", "ThrownPayloadResolved", actor, item,
                     new { throwSerial, focused, directTargets = applied, deposited, liquid = policy.Liquid,
                         heat = policy.Heat, cold = policy.Cold, charge = policy.Charge });
-                string result = applied > 0 ? "splashing " + applied + " target" + (applied == 1 ? "" : "s")
+                string result = applied > 0 ? "reaching " + applied + " target" + (applied == 1 ? "" : "s")
                     : deposited > 0 ? "leaving a thin " + policy.Liquid + " film" : "with no direct effect";
-                MessageLog.Add(item.GetDisplayName() + " shatters, " + result + ".");
+                MessageLog.Add(item.GetDisplayName() + " " + ImpactVerb(item) + ", " + result + ".");
             }
             finally
             {

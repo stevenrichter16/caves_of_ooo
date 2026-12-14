@@ -4,6 +4,8 @@ using System.Linq;
 using System.IO;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Skills;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -244,6 +246,56 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(Zone.GetCell(30, 20), Zone.GetEntityCell(moved));
             Assert.AreEqual(40, moved.GetStatValue("Hitpoints")); Assert.Null(moved.GetEffect<ElectrifiedEffect>());
         }
+        [TestCase("WaterTonic", "9 contact units")]
+        [TestCase("FrostTonic", "1 cold")]
+        [TestCase("HealingTonic", "no ground residue")]
+        public void BottledPayloadQuotesImpactAndOnlyItsOwnGroundEffect(string blueprint, string ground)
+        {
+            var bottle = Factory.CreateEntity(blueprint);
+            Assert.True(TonicExamineService.TryDescribeDetails(bottle, out var description));
+            foreach (var cell in Zone.Cells) { cell.IsVisible = true; cell.Explored = true; }
+            var aim = ThrowPreview.Build(Zone, Actor, bottle, ThrowIntent.Ground(12, 10), 8, false, false);
+            foreach (string text in new[] { description, aim.Description })
+                Assert.That(text, Does.Contain("shatters").And.Contain(ground).And.Not.Contain("liquid budget"));
+        }
+
+        [TestCase("SumpsievePad")]
+        [TestCase("KnotflaxBandage")]
+        [TestCase("ClaspbeanPulp")]
+        [TestCase("AbsentmintLeaf")]
+        public void AppliedTreatmentsDescribeTheirThrowWithoutGlassOrLiquid(string blueprint)
+        {
+            var item = Factory.CreateEntity(blueprint);
+            Assert.True(TonicExamineService.TryDescribeDetails(item, out var examine));
+            Assert.That(examine, Does.Contain("landing square").And.Contain("Focused Splash"));
+            Assert.That(examine.ToLowerInvariant(), Does.Not.Contain("shatter").And.Not.Contain("liquid budget"));
+            Assert.That(examine, Does.Contain("no ground residue"));
+            foreach (var cell in Zone.Cells) { cell.IsVisible = true; cell.Explored = true; }
+            var preview = ThrowPreview.Build(Zone, Actor, item, ThrowIntent.Ground(15, 10), 8, false, false);
+            Assert.That(preview.Description, Does.Contain("spent").And.Not.Contain("shatters").And.Not.Contain("later reactions"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SumpsievePadCuresPoisonOnEachCreatureInTheLandingArea(bool focused)
+        {
+            var center = Creature(12, 10, "center");
+            var neighbor = Creature(12, 11, "neighbor");
+            Assert.True(center.ApplyEffect(new PoisonedEffect()));
+            Assert.True(neighbor.ApplyEffect(new PoisonedEffect()));
+            foreach (var cell in Zone.Cells) { cell.IsVisible = true; cell.Explored = true; }
+            if (focused) Assert.True(Actor.GetPart<SkillsPart>().AddSkill("Throwing_FocusedSplash"));
+            var pad = Carry("SumpsievePad");
+            pad.GetPart<StackerPart>().StackCount = 2;
+            var command = new ThrowItemCommand(pad, ThrowIntent.Ground(12, 10), new Random(17), ThrowMode.Ordinary, focused);
+            Assert.True(InventorySystem.ExecuteCommand(command, Actor, Zone).ActionCommitted);
+            Assert.AreEqual(1, Pack.Objects.Where(o => o.BlueprintName == "SumpsievePad")
+                .Sum(o => o.GetPart<StackerPart>().StackCount));
+            Assert.False(center.HasEffect<PoisonedEffect>());
+            Assert.AreEqual(focused, neighbor.HasEffect<PoisonedEffect>());
+            Assert.Zero(Matter);
+        }
+
         [TestCase("WaterTonic", "9 contact units", "6 local turns")]
         [TestCase("ScarletSundewDew", "3 contact units", "too little to collect")]
         [TestCase("HealingTonic", "Direct targets only", "no ground residue")]
