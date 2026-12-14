@@ -1,3 +1,5 @@
+**The Quiet’s Door, second pass.** A neutral visitor can use an existing mineral and service to earn standing for the ward-oil job. The elder explains whom to see and where to find a chip. [Quiet’s Door playtest](Verification/MachineSystems/QuietDoorTrustDirections20261214/README.md)
+
 **Sumphold fuel, second pass.** A returning traveler can turn access to the east cut into a portable fuel reserve. Buying one brick left the other for later. Taking the Concord contract reduced the initial local supply. A traveler with other fuel could decline at the same quote and keep the money. [Sumphold counter playtest](Verification/MachineSystems/SumpholdPeatCounter20261214/README.md)
 
 **Field storage and hand delivery, second pass.** Sumphold oil and Wellmeet filter-sand recovery now preview the load. In actual Sumphold play the light pack needed no depot. Staging a three-pound tool made a six-pound parcel fit in a controlled heavy pack. A fresh Continue preserved the earned payment, buyer stock and stored tool. [Field evidence](Verification/MachineSystems/SumpholdDepot20261213/README.md)
