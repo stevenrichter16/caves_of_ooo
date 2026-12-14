@@ -202,6 +202,15 @@ namespace CavesOfOoo.Rendering
 
         internal void RefreshAfterHealing(Entity item)
         {
+            // The final bottled dose can add an empty flask elsewhere in the pack.
+            // Keep the next previously visible row (or the preceding one at the end).
+            if (TryGetSelectedStorageChild(out var row) && row.Item.Item == item
+                && !row.StorageContainer.Contents.Contains(item) && _denseRows.Count > 1)
+            {
+                int ordinal = DenseOrdinal;
+                int neighbor = ordinal + 1 < _denseRows.Count ? ordinal + 1 : ordinal - 1;
+                item = _rows[_denseRows[neighbor]].Item.Item;
+            }
             RebuildSelecting(item);
             Render();
         }
@@ -2092,34 +2101,43 @@ namespace CavesOfOoo.Rendering
 
         private void BuildItemRows(Entity preferred = null)
         {
-            for (int i = 0; i < _state.Categories.Count; i++)
+            if (string.IsNullOrEmpty(_inventoryCategory))
             {
-                var cat = _state.Categories[i];
-                if (!string.IsNullOrEmpty(_inventoryCategory) && cat.CategoryName != _inventoryCategory) continue;
-                var matching = cat.Items.Where(it => InventoryBrowseQuery.MatchesDisplay(it, _inventoryQuery)).ToList();
-                if (matching.Count == 0) continue;
-                var groups = InventoryItemGroups.Project(matching, preferred, !_inventoryUngrouped);
-                if (_inventorySort != "Category") groups.Sort(CompareBrowseGroups);
-                _rows.Add(new DisplayRow { IsHeader = true, Text = cat.CategoryName, Color = QudColorParser.BrightYellow });
-                foreach (var group in groups)
+                foreach (var group in _state.Categories)
+                    AddPackCategoryRows(group.CategoryName, group.Items, preferred);
+                return;
+            }
+
+            var items = _state.Categories.SelectMany(group => group.Items)
+                .Where(item => item.Category == _inventoryCategory || item.AlternateCategory == _inventoryCategory);
+            AddPackCategoryRows(_inventoryCategory, items, preferred);
+        }
+
+        private void AddPackCategoryRows(string category, IEnumerable<InventoryScreenData.ItemDisplay> items, Entity preferred)
+        {
+            var matching = items.Where(item => InventoryBrowseQuery.MatchesDisplay(item, _inventoryQuery));
+            var groups = InventoryItemGroups.Project(matching, preferred, !_inventoryUngrouped);
+            if (groups.Count == 0) return;
+            if (_inventorySort != "Category") groups.Sort(CompareBrowseGroups);
+            _rows.Add(new DisplayRow { IsHeader = true, Text = category, Color = QudColorParser.BrightYellow });
+            foreach (var group in groups)
+            {
+                var item = group.Selected;
+                string equipped = item.IsEquipped ? " [E]" : "";
+                string line = "  " + item.Name;
+                int nameWidth = RIGHT_W - 16;
+                if (line.Length < nameWidth) line += new string(' ', nameWidth - line.Length);
+                else line = line.Substring(0, nameWidth);
+                line += item.Weight.ToString().PadLeft(4) + "lb ";
+                line += item.Value.ToString().PadLeft(4) + "$" + equipped;
+                CarriedStorage.TryBrowse(PlayerEntity, item.Item, out var storage);
+                _rows.Add(new DisplayRow
                 {
-                    var item = group.Selected;
-                    string equipped = item.IsEquipped ? " [E]" : "";
-                    string line = "  " + item.Name;
-                    int nameWidth = RIGHT_W - 16;
-                    if (line.Length < nameWidth) line += new string(' ', nameWidth - line.Length);
-                    else line = line.Substring(0, nameWidth);
-                    line += item.Weight.ToString().PadLeft(4) + "lb ";
-                    line += item.Value.ToString().PadLeft(4) + "$" + equipped;
-                    CarriedStorage.TryBrowse(PlayerEntity, item.Item, out var storage);
-                    _rows.Add(new DisplayRow
-                    {
-                        IsHeader = false, Text = line,
-                        Color = item.IsEquipped ? QudColorParser.BrightCyan : QudColorParser.Gray,
-                        Item = item, Group = group, StorageContainer = storage
-                    });
-                    if (storage != null) AddInlineStorageRows(item.Item, storage);
-                }
+                    IsHeader = false, Text = line,
+                    Color = item.IsEquipped ? QudColorParser.BrightCyan : QudColorParser.Gray,
+                    Item = item, Group = group, StorageContainer = storage
+                });
+                if (storage != null) AddInlineStorageRows(item.Item, storage);
             }
         }
 

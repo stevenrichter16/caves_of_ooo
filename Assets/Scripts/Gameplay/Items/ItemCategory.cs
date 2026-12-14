@@ -102,8 +102,12 @@ namespace CavesOfOoo.Core
         /// Get the category of an entity from its PhysicsPart.Category.
         /// Falls back to inferring from parts if not set.
         /// </summary>
-        public static string GetCategory(Entity entity)
+        public static string GetCategory(Entity entity) => GetCategory(entity, out _);
+
+        // The whole pack has one row per item. A second public use may also be found through Browse.
+        internal static string GetCategory(Entity entity, out string alternate)
         {
+            alternate = null;
             if (entity == null) return Unknown;
 
             var physics = entity.GetPart<PhysicsPart>();
@@ -129,9 +133,15 @@ namespace CavesOfOoo.Core
             // Refine the old empty/Miscellaneous fallback for existing saves as
             // well as new goods. Presence checks never invoke use/state providers
             // or rewrite the entity. Primary use wins over incidental living light.
-            if (entity.HasPart<PackableFixturePart>()) return CampEquipment;
+            bool portableStorage = physics is { Takeable: true } && !entity.HasTag("Creature")
+                && entity.HasPart<ContainerPart>() && entity.HasPart<ContainerLoadPart>();
+            if (entity.HasPart<PackableFixturePart>())
+            {
+                if (portableStorage) alternate = Containers;
+                return CampEquipment;
+            }
             if (entity.HasPart<WeaponComponentPart>()) return Components;
-            if (entity.HasPart<LiquidVesselPart>() || entity.HasPart<WaterskinPart>()) return Containers;
+            if (portableStorage || entity.HasPart<LiquidVesselPart>() || entity.HasPart<WaterskinPart>()) return Containers;
             if (entity.HasPart<GasGrenadePart>()) return Grenades;
             if (entity.HasPart<TonicPart>() || entity.HasPart<CureTonicPart>() || entity.HasPart<StatusTonicPart>()) return Tonics;
             if (entity.HasPart<GrimoirePart>() || entity.HasPart<RecipeBookPart>()) return Books;
@@ -140,9 +150,14 @@ namespace CavesOfOoo.Core
                 || entity.HasPart<FlintStrikerPart>() || entity.HasPart<FieldWorkToolPart>() || entity.HasPart<LayableDevicePart>()
                 || entity.HasPart<DirectLiquidPumpPart>()) return Tools;
             if (entity.HasPart<SeedPart>()) return Seeds;
+            if (entity.HasPart<ReagentPart>())
+            {
+                if (entity.HasPart<MaterialProcessInputPart>()) alternate = Materials;
+                return Reagents;
+            }
             if (entity.HasPart<MaterialProcessInputPart>() || entity.HasPart<MineralPreparationPart>() || entity.HasPart<BotanicalProcessingPart>()
                 || MaterialItems.Contains(entity.BlueprintName ?? "")) return Materials;
-            if (entity.HasPart<ReagentPart>() || PreparedOils.Contains(entity.BlueprintName ?? "")) return Reagents;
+            if (PreparedOils.Contains(entity.BlueprintName ?? "")) return Reagents;
             if (entity.HasPart<LightSourcePart>() || entity.HasPart<TorchLightPart>()) return LightSources;
 
             return Miscellaneous;

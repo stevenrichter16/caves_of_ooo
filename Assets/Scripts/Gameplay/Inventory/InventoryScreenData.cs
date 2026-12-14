@@ -22,6 +22,7 @@ namespace CavesOfOoo.Core
             public string Name;
             public string State;
             public string Category;
+            internal string AlternateCategory;
             public int Weight;
             public int Value;
             public int StackCount;
@@ -481,7 +482,8 @@ namespace CavesOfOoo.Core
                 Item = item,
                 Name = item.GetDisplayName(),
                 State = PublicItemState(actor, item),
-                Category = ItemCategory.GetCategory(item),
+                Category = ItemCategory.GetCategory(item, out string alternate),
+                AlternateCategory = alternate,
                 Weight = InventoryPart.GetItemWeight(item),
                 Value = TradeSystem.GetItemValue(item),
                 StackCount = stacker != null ? stacker.StackCount : 1,

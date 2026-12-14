@@ -1,3 +1,5 @@
+**December 14 — Find carried storage and lamp oil.** A copied traveler filtered for Containers, stowed their existing iron key beside the satchel’s pad, continued and retrieved the same key. Both relevant filters found the original oil stack. All 412 focused checks passed. [Pack storage playtest](Verification/MachineSystems/PackStorageCategories20261214/README.md)
+
 **December 14 — Apply one pad in place.** An older Mac player reproduced the missing satchel action. A traveler in the corrected player used one knitmoss pad, retained the selection and continued with the other pad in the same satchel. [Carried knitmoss playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)
 
 **December 14 — Report to the host who sent you.** Wellmeet’s arriving keeper explains their visit. Varrik accepts the report and remembers the actual resolution. Verified the older keeper, the named return direction, a separate 45-dram payment, fresh Continue and 251 focused checks. [Wellmeet playtest](Verification/MachineSystems/WellmeetKeeper20261214/README.md)

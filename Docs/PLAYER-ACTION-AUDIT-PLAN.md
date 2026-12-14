@@ -13,7 +13,7 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Treat a wound from a carried bag
 
-The field satchel offered Drink for a healing tonic. A knitmoss pad in the same pocket offered only withdrawal, labelling and Back. Both are immediate self-healing items. The player can now apply one pad directly, spend the same turn, and keep the remainder in the bag. The native inventory also showed the satchel itself under Miscellaneous. A later check should compare all carried holders and make them easy to find by what they hold. [Carried pad playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)
+The field satchel offered Drink for a healing tonic. A knitmoss pad in the same pocket offered only withdrawal, labelling and Back. Both are immediate self-healing items. The player can now apply one pad directly, spend the same turn, and keep the remainder in the bag. The subsequent storage check moved the satchel to Containers and included both packed camp storage fixtures in that filter. [Pack storage playtest](Verification/MachineSystems/PackStorageCategories20261214/README.md) [Carried pad playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)
 
 ## Know the load before taking it
 

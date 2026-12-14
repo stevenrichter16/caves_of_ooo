@@ -61,9 +61,12 @@ namespace CavesOfOoo.Rendering
         {
             _ledgerCommands.Clear(); _ledgerCommandIndex = 0; _ledgerCommandTitle = "CATEGORIES";
             AddLedgerCommand((string.IsNullOrEmpty(_inventoryCategory) ? "[x] " : "[ ] ") + "All categories", () => SetInventoryCategory(""));
-            foreach (var group in _state.Categories)
+            var alternates = _state.Categories.SelectMany(group => group.Items)
+                .Select(item => item.AlternateCategory).Where(category => category != null);
+            var categories = _state.Categories.Select(group => group.CategoryName).Union(alternates)
+                .OrderBy(ItemCategory.GetSortOrder);
+            foreach (string category in categories)
             {
-                string category = group.CategoryName;
                 AddLedgerCommand((_inventoryCategory == category ? "[x] " : "[ ] ") + category, () => SetInventoryCategory(category));
             }
             _ledgerCommandsOpen = true; Render();

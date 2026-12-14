@@ -1,3 +1,5 @@
+**Find storage by what it holds.** A portable holder can be both ordinary pack storage and a camp fitting. Keep one primary entry in the full pack and let both uses lead to that same item in Browse. The same approach keeps a dual-use brewing reagent discoverable as a processing material. [Pack storage playtest](Verification/MachineSystems/PackStorageCategories20261214/README.md)
+
 **Reach a healing item in a carried container.** The amount of immediate healing and the form of use determine whether a traveler can drink or apply one item directly from carried storage. The original stack pays the cost. A bottled dose returns a flask and a pad leaves no bottle. [Carried knitmoss playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)
 
 **Who received the letter, who can explain it, and who pays.** A visitor and the local host can share guest-right while knowing different things. A personal commission can ask for its original giver on return. Role-based jobs continue to share their normal service. [Wellmeet playtest](Verification/MachineSystems/WellmeetKeeper20261214/README.md)

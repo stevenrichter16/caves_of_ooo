@@ -1,3 +1,5 @@
+**Second pass — Find a place for the next loose item.** The Containers filter finds satchels and both kinds of packed camp storage. The traveler can stow a spare key and get that exact key back after Continue. Camp Equipment still leads to the box and chest. [Pack storage playtest](Verification/MachineSystems/PackStorageCategories20261214/README.md)
+
 **Second pass — Treat an injury from the field satchel.** Both plain HP-restoring consumables now offer their own action in the expanded pack. The stored pad costs one turn, leaves the second pad selected, and survives Continue in place. [Carried knitmoss playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)
 
 **Second pass — Follow a letter back to its sender.** The First Tent gives the original host’s name. At Wellmeet, the traveler can ask the arriving keeper about the guest or report directly to the local host. The host distinguishes delivery from payment. Both routes earned one reward in native play. [Wellmeet playtest](Verification/MachineSystems/WellmeetKeeper20261214/README.md)

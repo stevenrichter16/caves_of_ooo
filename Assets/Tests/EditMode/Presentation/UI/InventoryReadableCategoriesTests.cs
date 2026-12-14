@@ -8,6 +8,11 @@ namespace CavesOfOoo.Tests
     public sealed partial class InventoryLedgerInteractionTests
     {
         [TestCase("LiquidFlask","Containers")] [TestCase("Waterskin","Containers")]
+        [TestCase("FieldSatchel","Containers")] [TestCase("ClayFlask","Containers")]
+        [TestCase("WritingInkVial","Containers")] [TestCase("TonicFlask","Containers")]
+        [TestCase("SunbladderShell","Containers")] [TestCase("RaingourdCup","Containers")]
+        [TestCase("LiningClayParcel","Containers")] [TestCase("GleanersSaleBox","Containers")]
+        [TestCase("BaseChest","Camp Equipment")] [TestCase("CargoSled","Tools")]
         [TestCase("DrawgourdShell","Containers")] [TestCase("GreybladderCup","Containers")]
         [TestCase("CandyCarrotSeed","Seeds")] [TestCase("PrismreedSeed","Seeds")]
         [TestCase("PrismreedPith","Reagents")] [TestCase("SourmantleFold","Reagents")]
@@ -35,6 +40,66 @@ namespace CavesOfOoo.Tests
                 Assert.AreSame(r.Player,physics.InInventory); Assert.False(r.UI.ConsumePendingEverydayTurn());
             }
         }
+        [TestCase("CampBox", "Camp Equipment", "Containers")]
+        [TestCase("BaseChest", "Camp Equipment", "Containers")]
+        [TestCase("LampOil", "Reagents", "Materials")]
+        public void DualUseItemAppearsOnceInEachRelevantBrowseFilter(string blueprint, string primary, string other)
+        {
+            using var r = new Rig();
+            var item = CountedCarry(r, blueprint);
+            r.Open();
+            r.Tab(1);
+            Assert.AreEqual(primary, CountedDisplay(CountedRows(r).Single()).Category);
+            Call(r.UI, "OpenCategoryChooser");
+            var options = r.Rows("_ledgerCommands").Cast<object>().Select(x => Get(x, "Label")).ToArray();
+            CollectionAssert.AreEquivalent(new[] { "[x] All categories", "[ ] " + primary, "[ ] " + other }, options);
+            Call(r.UI, "CancelLedgerPopup");
+            foreach (var filter in new[] { other, primary, "" })
+            {
+                BrowseCategory(r, filter);
+                CollectionAssert.AreEqual(new[] { item }, DenseOwners(r));
+                AssertSelectedItemIsPainted(r, item);
+            }
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+        }
+
+        [TestCase("CampTrough")] [TestCase("CampFishTrap")] [TestCase("WovenFishTrap")]
+        [TestCase("CampAwning")] [TestCase("CampSettlingTray")] [TestCase("CampHearth")]
+        [TestCase("CampBench")] [TestCase("CampGuard")] [TestCase("CampPumpIntake")] [TestCase("CampStill")]
+        public void OtherCampFittingsStayInCampEquipmentOnly(string blueprint)
+        {
+            using var r = new Rig();
+            var item = CountedCarry(r, blueprint);
+            r.Open();
+            r.Tab(1);
+            BrowseCategory(r, "Containers");
+            Assert.IsEmpty(DenseOwners(r));
+            BrowseCategory(r, "Camp Equipment");
+            CollectionAssert.AreEqual(new[] { item }, DenseOwners(r));
+        }
+
+        [TestCase("", true)] [TestCase("Miscellaneous", true)]
+        [TestCase("Unknown", false)] [TestCase("Family keepsakes", false)]
+        public void FullOrLockedChestKeepsItsBrowseIdentityAndCannotGrantAccess(string oldCategory, bool visibleInContainers)
+        {
+            using var r = new Rig();
+            var chest = CountedCarry(r, "BaseChest");
+            var physics = chest.GetPart<PhysicsPart>();
+            physics.Category = oldCategory;
+            var contents = chest.GetPart<ContainerPart>();
+            var key = r.Factory.CreateEntity("IronKey");
+            contents.MaxItems = 1;
+            Assert.True(contents.AddItem(key));
+            contents.Locked = true;
+            r.Open();
+            r.Tab(1);
+            BrowseCategory(r, "Containers");
+            Assert.AreEqual(visibleInContainers ? 1 : 0, DenseOwners(r).Length);
+            Assert.AreEqual(oldCategory, physics.Category);
+            Assert.False(CarriedStorage.TryBrowse(r.Player, chest, out _));
+            CollectionAssert.AreEqual(new[] { key }, contents.Contents);
+        }
+
         [TestCase("Unknown")] [TestCase("Artifacts")] [TestCase("Quest Items")]
         [TestCase("Family keepsakes")] [TestCase("Food")] [TestCase("All categories")]
         public void ReadableCategoriesPreserveExplicitProtectedAndCustomLabels(string category)
