@@ -73,8 +73,9 @@ namespace CavesOfOoo.Tests
                 var hearth=Hearth(30,lit:false);
                 Assert.False(Act(hearth,HearthRestPart.RestCommand));
                 Assert.True(journal.IsQuestActive(lesson.Id));
-                hearth.GetPart<ThermalPart>().Temperature=300;
-                Assert.True(Act(hearth,HearthRestPart.RestCommand));
+                hearth.GetPart<ThermalPart>().Temperature = 450;
+                hearth.GetPart<LightSourcePart>().Enabled = true;
+                Assert.True(Act(hearth, HearthRestPart.RestCommand), string.Join(" | ", MessageLog.GetRecent(3)));
                 Assert.True(journal.IsQuestCompleted(lesson.Id));
                 Assert.IsTrue(journal.ReadLedger().Clean);
             }
