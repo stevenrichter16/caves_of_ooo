@@ -1,3 +1,5 @@
+**A weaponsmith can spend a working turn at the forge.** A due lot, a physically held input and a ready forge within two clear squares let the traveler witness the work. Shop visits and local pickup orders share that lot. A smith walking away preserves the materials for later. [Cinderhold playtest](Verification/MachineSystems/CinderholdLocalSmith20261213/README.md)
+
 **December 13 — Hospitality at Gantry.** A host can name a traveler guest while the public guest-cloth is torn. Gantry’s host directs travelers to the roofed caravan tent for shelter. Rehanging the cloth provides an additional public rest and drying site. [Host, tent and saved outcomes](Verification/MachineSystems/GantryHostOath20261213/README.md)
 
 **Show what a treatment actually leaves on the ground.** A grown sumpsieve pad sold for one dram at the elder’s counter. The traveler kept the other pad and seed through Continue. Examine and aiming distinguish applied treatments from bottles and report the actual residue. [Pad sale and treatment comparison](Verification/MachineSystems/SumpsievePadMarket20261213/README.md)

@@ -1,0 +1,846 @@
+{
+  "baseline": {
+    "tick": 7520,
+    "generation": 0,
+    "last": 6310,
+    "smith": "30699",
+    "smithCell": [
+      55,
+      7
+    ],
+    "playerCell": [
+      56,
+      7
+    ],
+    "sitting": false,
+    "rows": [
+      [
+        "28404",
+        "ChoirIron",
+        "2699",
+        2,
+        0,
+        false
+      ],
+      [
+        "30705",
+        "LongSword",
+        "30699",
+        1,
+        0,
+        false
+      ],
+      [
+        "30805",
+        "FireMoss",
+        "30699",
+        3,
+        0,
+        false
+      ]
+    ],
+    "money": 12,
+    "heldSchedule": 0
+  },
+  "work": {
+    "before": {
+      "tick": 7500,
+      "generation": 0,
+      "last": 6310,
+      "smith": "30699",
+      "smithCell": [
+        55,
+        7
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          3,
+          0,
+          false
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "witness-0-step-0": {
+      "tick": 7510,
+      "generation": 0,
+      "last": 6310,
+      "smith": "30699",
+      "smithCell": [
+        55,
+        7
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          3,
+          0,
+          false
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "witness-0-step-1": {
+      "tick": 7520,
+      "generation": 1,
+      "last": 7510,
+      "smith": "30699",
+      "smithCell": [
+        55,
+        7
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30807",
+          "LongSword",
+          "30699",
+          1,
+          1,
+          true
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "after-return": {
+      "tick": 7520,
+      "generation": 1,
+      "last": 7510,
+      "smith": "30699",
+      "smithCell": [
+        55,
+        7
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30807",
+          "LongSword",
+          "30699",
+          1,
+          1,
+          true
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "after-store": {
+      "tick": 7520,
+      "generation": 1,
+      "last": 7510,
+      "smith": "30699",
+      "smithCell": [
+        55,
+        7
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30807",
+          "LongSword",
+          "30699",
+          1,
+          1,
+          true
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    }
+  },
+  "purchaseContinued": {
+    "tick": 7520,
+    "generation": 1,
+    "last": 7510,
+    "smith": "30699",
+    "smithCell": [
+      55,
+      7
+    ],
+    "playerCell": [
+      56,
+      7
+    ],
+    "sitting": false,
+    "rows": [
+      [
+        "28404",
+        "ChoirIron",
+        "2699",
+        2,
+        0,
+        false
+      ],
+      [
+        "30705",
+        "LongSword",
+        "30699",
+        1,
+        0,
+        false
+      ],
+      [
+        "30805",
+        "FireMoss",
+        "30699",
+        2,
+        0,
+        false
+      ],
+      [
+        "30807",
+        "LongSword",
+        "2699",
+        1,
+        1,
+        true
+      ]
+    ],
+    "money": 3,
+    "heldSchedule": 0
+  },
+  "away": {
+    "start": {
+      "tick": 7430,
+      "generation": 0,
+      "last": 6310,
+      "smith": "30699",
+      "smithCell": [
+        55,
+        7
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          3,
+          0,
+          false
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "release-standing-before": {
+      "tick": 7500,
+      "generation": 0,
+      "last": 6310,
+      "smith": "30699",
+      "smithCell": [
+        51,
+        10
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          3,
+          0,
+          false
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "release-standing-due": {
+      "tick": 7510,
+      "generation": 0,
+      "last": 6310,
+      "smith": "30699",
+      "smithCell": [
+        50,
+        11
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          3,
+          0,
+          false
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "release-idle-1": {
+      "tick": 7520,
+      "generation": 0,
+      "last": 6310,
+      "smith": "30699",
+      "smithCell": [
+        49,
+        12
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          3,
+          0,
+          false
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "release-idle-3": {
+      "tick": 7550,
+      "generation": 0,
+      "last": 6310,
+      "smith": "30699",
+      "smithCell": [
+        46,
+        15
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          3,
+          0,
+          false
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "release-idle-5": {
+      "tick": 7600,
+      "generation": 0,
+      "last": 6310,
+      "smith": "30699",
+      "smithCell": [
+        41,
+        16
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          3,
+          0,
+          false
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "release-idle-10": {
+      "tick": 7700,
+      "generation": 0,
+      "last": 6310,
+      "smith": "30699",
+      "smithCell": [
+        31,
+        16
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          3,
+          0,
+          false
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    },
+    "release-standing-reopened": {
+      "tick": 7700,
+      "generation": 0,
+      "last": 6310,
+      "smith": "30699",
+      "smithCell": [
+        31,
+        16
+      ],
+      "playerCell": [
+        56,
+        7
+      ],
+      "sitting": false,
+      "rows": [
+        [
+          "28404",
+          "ChoirIron",
+          "2699",
+          2,
+          0,
+          false
+        ],
+        [
+          "30705",
+          "LongSword",
+          "30699",
+          1,
+          0,
+          false
+        ],
+        [
+          "30805",
+          "FireMoss",
+          "30699",
+          3,
+          0,
+          false
+        ]
+      ],
+      "money": 12,
+      "heldSchedule": 0
+    }
+  },
+  "otherCounter": {
+    "before": {
+      "tick": 12880,
+      "at": [
+        20,
+        18
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115793",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": true,
+          "bonus": 6
+        },
+        {
+          "id": "115785",
+          "bp": "ChoirIron",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "last": 11680,
+      "generation": 1,
+      "wallet": 50
+    },
+    "after": {
+      "tick": 12880,
+      "at": [
+        20,
+        18
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115800",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": true,
+          "bonus": 6
+        }
+      ],
+      "last": 12880,
+      "generation": 2,
+      "wallet": 50
+    },
+    "continued": {
+      "tick": 12880,
+      "at": [
+        20,
+        18
+      ],
+      "smith_at": [
+        19,
+        19
+      ],
+      "smith": "113005",
+      "player": [
+        {
+          "id": "108217",
+          "bp": "SilverSand",
+          "count": 2,
+          "edge": false,
+          "bonus": null
+        }
+      ],
+      "stock": [
+        {
+          "id": "113011",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": false,
+          "bonus": null
+        },
+        {
+          "id": "115800",
+          "bp": "LongSword",
+          "count": 1,
+          "edge": true,
+          "bonus": 6
+        }
+      ],
+      "last": 12880,
+      "generation": 2,
+      "wallet": 50
+    }
+  },
+  "travelerCompatibility": {
+    "pre-forge": {
+      "tick": 12797,
+      "zone": "Overworld.10.10.0",
+      "version": 8,
+      "cell": [
+        40,
+        4
+      ],
+      "hp": "43/43",
+      "money": 496,
+      "temper": 0,
+      "effects": [],
+      "packEntryCount": 31
+    },
+    "post-quench": {
+      "tick": 12837,
+      "zone": "Overworld.10.10.0",
+      "version": 8,
+      "cell": [
+        36,
+        6
+      ],
+      "hp": "43/43",
+      "money": 496,
+      "temper": 1,
+      "effects": [
+        "Electrified",
+        "Poison",
+        "Wet"
+      ],
+      "packEntryCount": 30
+    }
+  }
+}

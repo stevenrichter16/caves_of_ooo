@@ -14,5 +14,14 @@ namespace CavesOfOoo.Core
         public bool BonusApplied;
         public List<Entity> Specials = new List<Entity>();
         public List<string> SpecialKeys = new List<string>();
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (e.ID != AIBoredEvent.ID || ProfileId != "WeaponsmithStock"
+                || !MerchantStockService.WorkDueLot(ParentEntity, ParentEntity?.SpatialZone, WorldClock.CurrentTick, atCounter: true))
+                return true;
+            e.Handled = true;
+            return false;
+        }
     }
 }

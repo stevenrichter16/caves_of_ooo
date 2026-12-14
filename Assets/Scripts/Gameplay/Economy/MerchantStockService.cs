@@ -89,6 +89,7 @@ namespace CavesOfOoo.Core
         {
             internal int Trades, Views;
             internal bool StockBusy;
+            internal long NextWorkshopAttempt;
             internal readonly List<WeakReference<BarterDeal>> Offers = new List<WeakReference<BarterDeal>>();
         }
         sealed class Lease : IDisposable
@@ -377,25 +378,62 @@ namespace CavesOfOoo.Core
             return pack.AddObject(item);
         }
 
-        // A standing order gives an attended workshop its own opportunity to use
-        // an ingredient. The counter and the porter share the same saved lot window.
-        internal static void WorkDueCommission(Entity smith, Zone zone, int tick)
+        // The Cinderhold work counter is two squares from its forge. Only a fixed,
+        // ready forge in the same unobstructed work area supports local production.
+        static Entity CounterForge(Entity smith, Zone zone)
         {
+            var at = zone?.GetEntityCell(smith);
+            if (at == null || smith.HasEffect<SittingEffect>()) return null;
+            for (int x = at.X - 2; x <= at.X + 2; x++)
+            for (int y = at.Y - 2; y <= at.Y + 2; y++)
+            {
+                var cell = zone.GetCell(x, y);
+                if (cell == null) continue;
+                foreach (var station in cell.Objects)
+                    if (station.HasPart<ForgePart>() && !FieldWorkRigRules.IsRig(station)
+                        && station.GetPart<PhysicsPart>() is { Takeable: false }
+                        && StationReadiness.Evaluate(station, zone, "forge", out _)
+                        && AIHelpers.HasLineOfSight(zone, at.X, at.Y, x, y)) return station;
+            }
+            return null;
+        }
+
+        // A local shift and an existing standing order use the same saved lot.
+        // The order only calls for spending quench stock to make room for a pickup.
+        internal static bool WorkDueLot(Entity smith, Zone zone, int tick, bool atCounter)
+        {
+            if (smith == null || zone == null) return false;
             var state = smith.GetPart<MerchantStockPart>();
-            if (state != null && (long)tick - state.LastSpecialTick < WorldClock.DayLengthTicks) return;
-            if (!HasWeaponWorkshop(ProfileFor(smith)) || WorkshopQuench(smith) == null) return;
+            if (state != null && (long)tick - state.LastSpecialTick < WorldClock.DayLengthTicks) return false;
+            if (atCounter && smith.HasEffect<SittingEffect>() || !HasWeaponWorkshop(ProfileFor(smith))) return false;
+            var activity = For(smith);
+            if (activity.StockBusy || activity.Trades > 0 || activity.Views > 0 || HasOffer(activity)
+                || atCounter && tick < activity.NextWorkshopAttempt) return false;
+            var workCell = zone.GetEntityCell(smith);
+            var forge = atCounter ? CounterForge(smith, zone) : null;
+            if (atCounter && forge == null || (atCounter ? NextWorkshopInput(smith) : WorkshopQuench(smith)) == null) return false;
             bool CanWork()
             {
                 var world = WorldLocationContext.For(zone);
                 return (world == null || world.ActiveZone == zone && world.Factory == TraderRestockSystem.Factory)
+                    && (!atCounter || zone.GetEntityCell(smith) == workCell && CounterForge(smith, zone) == forge)
                     && LocalPorterPart.CanDoLocalWork(smith, zone);
             }
-            if (!CanWork() || !Reconcile(smith, zone, tick, CanWork)) return;
-            if (CellStatusReadout.IsDisclosedCell(zone, zone.GetEntityCell(smith)))
+            if (!CanWork()) return false;
+            if (!Reconcile(smith, zone, tick, CanWork))
             {
-                var blade = smith.GetPart<MerchantStockPart>().Specials.FirstOrDefault(item => item.HasPart<WeaponTemperPart>());
+                // A full or otherwise unavailable shelf can be tried again shortly.
+                if (atCounter) activity.NextWorkshopAttempt = (long)tick + 50;
+                return false;
+            }
+            if (smith.GetPart<RenderPart>()?.Visible == true && CellStatusReadout.IsDisclosedCell(zone, zone.GetEntityCell(smith))
+                && (atCounter || CounterForge(smith, zone) != null))
+            {
+                var blade = smith.GetPart<MerchantStockPart>().Specials.FirstOrDefault(item =>
+                    item.HasPart<WeaponTemperPart>() || item.HasPart<EnhancementChoirIron>());
                 if (blade != null) MessageLog.Add($"{smith.GetDisplayName()} finishes a {blade.GetDisplayName()} for the shop.");
             }
+            return true;
         }
 
         /// <summary>One missed window creates at most one lot, whether checked

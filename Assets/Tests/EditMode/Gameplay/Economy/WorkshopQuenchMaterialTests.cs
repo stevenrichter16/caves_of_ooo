@@ -62,6 +62,141 @@ namespace CavesOfOoo.Tests
         // ══════════════════ the second material ══════════════════
 
         [Test]
+        public void LoadedSmithFinishesDueQuenchBeforeTradeAndLeavesOreForTheNextDay()
+        {
+            var smith = Smith();
+            Place("TinkersForge", 13, 10);
+            var stock = Start(smith);
+            Assert.IsNull(smith.GetPart<MerchantPickupPart>());
+            var ore = Carry("ChoirIron");
+            var quench = Carry("FrostLichen");
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, ore));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, quench));
+            Assert.AreSame(smith, ore.GetPart<PhysicsPart>().InInventory);
+            Assert.AreSame(smith, quench.GetPart<PhysicsPart>().InInventory);
+            int due = stock.LastSpecialTick + WorldClock.DayLengthTicks;
+            int previousGeneration = stock.Generation;
+
+            smith.GetPart<BrainPart>().CurrentZone = Zone;
+            Clock.AdvanceClock(due - 1);
+            Assert.True(AIBoredEvent.Check(smith), "Work that is not yet due leaves the idle event available.");
+            Assert.AreEqual(previousGeneration, stock.Generation);
+            Assert.IsNull(Tempered(stock));
+            Assert.AreEqual(1, Units(smith, "FrostLichen"));
+
+            Clock.AdvanceClock(1);
+            Assert.False(AIBoredEvent.Check(smith), "Finishing the due quench takes this idle opportunity.");
+            var blade = Tempered(stock);
+            Assert.NotNull(blade, "The loaded smith did not finish a due consignment on her own turn before any trade opened.");
+            Assert.That(blade.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Frozen,"));
+            Assert.AreSame(smith, blade.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(due, stock.LastSpecialTick);
+            Assert.AreEqual(previousGeneration + 1, stock.Generation);
+            Assert.AreEqual(0, Units(smith, "FrostLichen"));
+            Assert.AreSame(smith, ore.GetPart<PhysicsPart>().InInventory);
+            Assert.False(stock.Specials.Any(i => i.HasPart<EnhancementChoirIron>()));
+
+            Assert.True(AIBoredEvent.Check(smith), "The paid lot cannot consume another idle opportunity at the same tick.");
+            for (int opened = 0; opened < 2; opened++)
+            {
+                Assert.False(MerchantStockService.Reconcile(smith, Zone, Clock.TickCount));
+                using (MerchantStockService.BeginView(smith))
+                    Assert.AreSame(blade, Tempered(stock));
+            }
+            Assert.AreEqual(previousGeneration + 1, stock.Generation);
+            Assert.AreEqual(1, Units(smith, "ChoirIron"));
+
+            Clock.AdvanceClock(WorldClock.DayLengthTicks);
+            Assert.False(AIBoredEvent.Check(smith));
+            Assert.AreEqual(previousGeneration + 2, stock.Generation);
+            Assert.AreEqual(0, Units(smith, "ChoirIron"));
+            Assert.That(stock.Specials.Count(i => i.HasPart<EnhancementChoirIron>()), Is.EqualTo(1));
+            Assert.IsNull(Tempered(stock));
+        }
+
+        [Test]
+        public void FrozenAndLastStunTurnHoldDueInputUntilAWorkingIdleAction()
+        {
+            var smith = Smith();
+            Place("TinkersForge", 13, 10);
+            var stock = Start(smith);
+            var quench = Carry("FrostLichen");
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, quench));
+            int previousGeneration = stock.Generation;
+            int due = stock.LastSpecialTick + WorldClock.DayLengthTicks;
+            smith.GetPart<BrainPart>().CurrentZone = Zone;
+            Clock.AdvanceClock(due);
+
+            Assert.True(smith.ForceApplyEffect(new FrozenEffect(), zone: Zone));
+            Assert.True(AIBoredEvent.Check(smith));
+            Assert.True(smith.HasEffect<FrozenEffect>());
+            Assert.AreSame(smith, quench.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(1, Units(smith, "FrostLichen"));
+            Assert.AreEqual(previousGeneration, stock.Generation);
+            Assert.IsNull(Tempered(stock));
+
+            Assert.True(smith.RemoveEffect<FrozenEffect>());
+            Assert.True(smith.ForceApplyEffect(new StunnedEffect(duration: 1), zone: Zone));
+            var begin = GameEvent.New("BeginTakeAction");
+            begin.SetParameter("Zone", (object)Zone);
+            Assert.False(smith.FireEventAndRelease(begin), "The last tick of stun still vetoes the action.");
+            Clock.EndTurn(smith, Zone);
+            Assert.False(smith.HasEffect<StunnedEffect>());
+            Assert.AreEqual(previousGeneration, stock.Generation, "The end of the blocked turn must never count as idle work.");
+            Assert.AreSame(smith, quench.GetPart<PhysicsPart>().InInventory);
+            Assert.IsNull(Tempered(stock));
+
+            Clock.AdvanceClock(TurnManager.ActionThreshold / TurnManager.DefaultSpeed);
+            Assert.False(AIBoredEvent.Check(smith));
+            Assert.NotNull(Tempered(stock), "The next genuine idle opportunity can finish the same due work.");
+            Assert.AreEqual(Clock.TickCount, stock.LastSpecialTick);
+            Assert.AreEqual(previousGeneration + 1, stock.Generation);
+            Assert.AreEqual(0, Units(smith, "FrostLichen"));
+        }
+
+        [TestCase("missing")]
+        [TestCase("distant")]
+        [TestCase("occluded")]
+        [TestCase("seated")]
+        public void NoAccessibleWorkingForgeLeavesDueStockForAnOrdinaryCounterVisit(string situation)
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            var ore = Carry("ChoirIron");
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, ore));
+            if (situation != "missing")
+                Place("TinkersForge", situation == "distant" ? 14 : 13, 10);
+            if (situation == "occluded")
+            {
+                Place("Wall", 12, 10);
+                Assert.False(AIHelpers.HasLineOfSight(Zone, 11, 10, 13, 10));
+            }
+            if (situation == "seated")
+            {
+                var bed = Place("Bed", 11, 10);
+                Assert.True(smith.ForceApplyEffect(new SittingEffect(bed), zone: Zone));
+                Assert.AreSame(bed, smith.GetEffect<SittingEffect>()?.Furniture);
+            }
+            int generation = stock.Generation;
+            int due = stock.LastSpecialTick + WorldClock.DayLengthTicks;
+            smith.GetPart<BrainPart>().CurrentZone = Zone;
+            Clock.AdvanceClock(due);
+
+            Assert.True(AIBoredEvent.Check(smith), "Work away from a usable forge leaves idle behavior available.");
+            Assert.AreEqual(generation, stock.Generation);
+            Assert.AreSame(smith, ore.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(1, Units(smith, "ChoirIron"));
+            Assert.False(stock.Specials.Any(item => item.HasPart<EnhancementChoirIron>()));
+
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, due), "Opening trade keeps the normal consignment fallback.");
+            using (MerchantStockService.BeginView(smith))
+            {
+                Assert.AreEqual(0, Units(smith, "ChoirIron"));
+                Assert.AreEqual(1, stock.Specials.Count(item => item.HasPart<EnhancementChoirIron>()));
+            }
+        }
+
+        [Test]
         public void ADeliveredOreMakesOneOrdinarilyPricedChoirIronBlade()
         {
             var smith = Commissioner();

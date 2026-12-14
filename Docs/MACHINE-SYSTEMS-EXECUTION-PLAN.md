@@ -1,3 +1,5 @@
+**December 13 — Brinna works at the forge.** Two waits beside Brinna turned one of three earned fire-moss into her daily special before trade. A traveler sold a camp still for 48, bought the exact sword for 57 and kept it through Continue. [Cinderhold playtest](Verification/MachineSystems/CinderholdLocalSmith20261213/README.md)
+
 **December 13 — Hospitality at Gantry.** Elveth names a guest at the torn pole. A second traveler declined and slept in the caravan tent. Both outcomes survived Continue. [Host, tent and saved outcomes](Verification/MachineSystems/GantryHostOath20261213/README.md)
 
 **December 13 — A spare pad at Sumphold.** A grown sumpsieve pad sold for one dram at the elder’s counter. The traveler kept the other pad and seed through Continue. Examine and aiming distinguish applied treatments from bottles and report the actual residue. [Pad sale and treatment comparison](Verification/MachineSystems/SumpsievePadMarket20261213/README.md)

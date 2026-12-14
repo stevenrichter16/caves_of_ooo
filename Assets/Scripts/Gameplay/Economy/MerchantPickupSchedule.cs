@@ -148,7 +148,7 @@ namespace CavesOfOoo.Core
                 ScheduleNote = "The buyer is unwilling to trade.";
                 return false;
             }
-            if (WorkshopQuenchStock.IsCommission(this)) MerchantStockService.WorkDueCommission(Buyer, zone, now);
+            if (WorkshopQuenchStock.IsCommission(this)) MerchantStockService.WorkDueLot(Buyer, zone, now, atCounter: false);
             if (!TryQuote(actor, zone, box, ScheduleMaterial, out var quote, out var wait, dailyReturn: true, dispatch: true, recorded: ScheduleWalk))
             {
                 ScheduleNote = wait ?? "Waiting for eligible stock, an available porter or buyer funds.";
