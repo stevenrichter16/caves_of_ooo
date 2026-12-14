@@ -15,13 +15,14 @@ namespace CavesOfOoo.Rendering
         private const int VisibleRows = 18;
         private static readonly Rect TradeReceiptsButton = new Rect(913, 24, 156, 36);
         private static readonly Rect TradeModeButton = new Rect(1082, 24, 174, 36);
-        private static readonly Rect TradeConfirmButton = new Rect(674, 475, 252, 42);
-        private static readonly Rect TradeCancelButton = new Rect(354, 475, 252, 42);
+        private static readonly Rect TradeConfirmButton = new Rect(674, 500, 252, 42);
+        private static readonly Rect TradeCancelButton = new Rect(354, 500, 252, 42);
         private static readonly Rect TradeExamineButton = new Rect(1055, 662, 186, 34);
         private static readonly Rect TradeConfirmExamineButton = new Rect(750, 269, 180, 35);
         private static readonly Rect TradeAmountLess = new Rect(736, 389, 46, 29);
         private static readonly Rect TradeAmountMore = new Rect(792, 389, 46, 29);
         private static readonly Rect TradeAmountAll = new Rect(848, 389, 82, 29);
+        private static readonly Rect TradeAmountMax = new Rect(805, 461, 125, 29);
         private static Rect TradeList(int side) => new Rect(24 + side * 625, 173, 607, TradeRowHeight * VisibleRows);
         private readonly List<Image> _tradeImages = new List<Image>();
         private readonly List<Text> _tradeLabels = new List<Text>();
@@ -293,11 +294,12 @@ namespace CavesOfOoo.Rendering
         private void RenderTradeConfirmation()
         {
             TradeBox(new Rect(0, 0, CanvasWidth, CanvasHeight), new Color(0, 0, 0, .78f));
-            TradeFrame(new Rect(326, 252, 628, 290), LGold, LPanel);
+            TradeFrame(new Rect(326, 252, 628, 309), LGold, LPanel);
             bool buying = _confirmPanel == 0;
             string title = _confirmDeal ? "Offer this deal" : buying ? "Buy item" : "Sell item";
             TradeText(new Rect(350, 270, 580, 40), title, LGold, 31, FontStyle.Bold);
             TradeBox(new Rect(350, 317, 580, 1), LBorder);
+            bool funded = true;
             if (_confirmDeal)
             {
                 TradeText(new Rect(350, 326, 580, 70), DealSummary(out _), LInk, 21, wrap: true);
@@ -320,11 +322,23 @@ namespace CavesOfOoo.Rendering
                 long tradedWeight = (long)_confirmRow.Weight / Mathf.Max(1, _confirmStockCount) * _confirmCount;
                 long weight = (PlayerEntity.GetPart<InventoryPart>()?.GetCarriedWeight() ?? 0L)
                     + (buying ? 1L : -1L) * tradedWeight;
-                TradeText(new Rect(350, 425, 580, 30), $"After trade   ·   {Drams(after)}   ·   {weight} lb carried",
-                    after < 0 ? LRed : LMuted, 18);
+                var limit = TradeSystem.GetCashLimit(PlayerEntity, _trader, _confirmRow.Item, buying);
+                funded = _confirmRow.Price <= limit.Budget;
+                string summary = funded
+                    ? $"After trade   ·   {Drams(after)}   ·   {weight} lb carried"
+                    : limit.ReceiverLimited ? $"This payment exceeds purse space by {Drams(_confirmRow.Price - limit.Budget)}."
+                    : $"Short by {Drams(_confirmRow.Price - limit.Budget)}.";
+                TradeText(new Rect(350, 421, 580, 38), summary, funded ? LMuted : LRed, 18, wrap: true);
+                if (limit.Units < _confirmStockCount)
+                {
+                    TradeText(new Rect(350, 459, 450, 34), InventoryDecisionDetails.CashLimitText(buying, _confirmStockCount, limit),
+                        LInk, 18, wrap: true);
+                    if (limit.Units > 0) TradeButton(TradeAmountMax, $"Max {limit.Units} [M]", false);
+                }
             }
             TradeButton(TradeCancelButton, "No, cancel   [N / Esc]", _confirmChoice == 1);
-            TradeButton(TradeConfirmButton, "Yes, confirm   [Y]", _confirmChoice == 0);
+            if (funded) TradeButton(TradeConfirmButton, "Yes, confirm   [Y]", _confirmChoice == 0);
+            else TradeText(TradeConfirmButton, "Payment unavailable", LMuted, 17, alignment: TextAnchor.MiddleCenter);
         }
 
         private void TradeButton(Rect bounds, string caption, bool selected)

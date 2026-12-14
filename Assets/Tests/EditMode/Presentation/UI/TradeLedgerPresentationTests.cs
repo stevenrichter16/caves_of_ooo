@@ -193,6 +193,120 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(stale ? 283 : 283 + cash, TradeSystem.GetDrams(merchant));
         }
 
+        private static (int Budget, int Units, bool ReceiverLimited) CashLimit(Entity traveler, Entity shop, Entity lot, bool buying)
+        {
+            var method = typeof(TradeSystem).GetMethod("GetCashLimit", BindingFlags.NonPublic | BindingFlags.Static);
+            return ((int, int, bool))method.Invoke(null, new object[] { traveler, shop, lot, buying });
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CashLimitMatchesEveryLegalQuantityAcrossAuthoredShopStacks(bool buying)
+        {
+            var payer = buying ? Actor : merchant;
+            var receiver = buying ? merchant : Actor;
+            var names = new System.Collections.Generic.List<string>();
+            foreach (var blueprint in Factory.Blueprints.Values.Where(b => b.Parts.ContainsKey("Stacker") && b.Parts.ContainsKey("Commerce")))
+            {
+                var item = Factory.CreateEntity(blueprint.Name);
+                var stack = item.GetPart<StackerPart>();
+                int count = Math.Min(7, stack.MaxStack);
+                if (count < 2 || !TradeSystem.CanBeTraded(item, Actor, merchant, buying ? "Buy" : "Sell")) continue;
+                stack.StackCount = count;
+                double performance = TradeSystem.GetTradePerformance(Actor);
+                int Price(int n) => buying ? TradeSystem.GetBuyPrice(item, performance, merchant, n)
+                    : TradeSystem.GetSellPrice(item, performance, merchant, n);
+                TradeSystem.SetDrams(receiver, 0);
+                foreach (int funds in new[] { 0, Price(1), Price(2), Price(count) })
+                {
+                    TradeSystem.SetDrams(payer, funds);
+                    int expected = 0;
+                    for (int n = 1; n <= count; n++)
+                        if ((n == count || stack.CanSplit()) && Price(n) <= funds) expected = n;
+                    Assert.AreEqual(expected, CashLimit(Actor, merchant, item, buying).Units, blueprint.Name + " at " + funds);
+                }
+                Assert.AreEqual(count, stack.StackCount, blueprint.Name);
+                names.Add(blueprint.Name);
+            }
+            Assert.Greater(names.Count, 30);
+            TestContext.Out.WriteLine(names.Count + " eligible blueprints: " + string.Join(", ", names.OrderBy(n => n)));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReceivingPurseAndIndivisibleLotsLimitAvailableCashQuantities(bool buying)
+        {
+            var lot = Stock("BogSap", "bog sap", 4);
+            double performance = TradeSystem.GetTradePerformance(Actor);
+            int two = buying ? TradeSystem.GetBuyPrice(lot, performance, merchant, 2) : TradeSystem.GetSellPrice(lot, performance, merchant, 2);
+            TradeSystem.SetDrams(buying ? Actor : merchant, 250);
+            TradeSystem.SetDrams(buying ? merchant : Actor, int.MaxValue - two);
+            Assert.AreEqual((two, 2, true), CashLimit(Actor, merchant, lot, buying));
+            lot.Properties[CavesOfOoo.Concerns.ConcernItems.CargoProperty] = "consignment";
+            Assert.False(lot.GetPart<StackerPart>().CanSplit());
+            Assert.AreEqual((two, 0, true), CashLimit(Actor, merchant, lot, buying));
+            TradeSystem.SetDrams(buying ? merchant : Actor, 0);
+            Assert.AreEqual(4, CashLimit(Actor, merchant, lot, buying).Units);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AnUnaffordableCashLotKeepsThePickerAndOffersTheLargestFundedQuantity(bool buying)
+        {
+            var lot = buying ? Stock("BogSap", "bog sap", 4) : Carry("BogSap");
+            lot.GetPart<StackerPart>().StackCount = 4;
+            int Price(int count) => buying
+                ? TradeSystem.GetBuyPrice(lot, TradeSystem.GetTradePerformance(Actor), merchant, count)
+                : TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(Actor), merchant, count);
+            int cash = Price(2);
+            Assert.Greater(Price(3), cash);
+            TradeSystem.SetDrams(buying ? Actor : merchant, cash);
+            trade.Open(merchant);
+            typeof(TradeUI).GetField("_panel", Private).SetValue(trade, buying ? 0 : 1);
+            typeof(TradeUI).GetMethod("ShowConfirmation", Private).Invoke(trade, null);
+            string text = TradeLedgerTestReader.VisibleText(trade);
+            StringAssert.Contains("can afford 2 of 4", text);
+            StringAssert.Contains("Max 2 [M]", text);
+            typeof(TradeUI).GetMethod("SetTradeAmount", Private).Invoke(trade, new object[] { 4 });
+            typeof(TradeUI).GetMethod("ConfirmTrade", Private).Invoke(trade, null);
+            text = TradeLedgerTestReader.VisibleText(trade);
+            StringAssert.Contains(buying ? "Buy 4 / 4" : "Sell 4 / 4", text);
+            StringAssert.Contains("Short by", text);
+            StringAssert.DoesNotContain("After trade", text);
+            string details = trade.SelectedDecisionDetails();
+            StringAssert.Contains(buying ? "Need " : "The trader needs ", details);
+            StringAssert.DoesNotContain("Pack weight after:", details);
+            Assert.AreEqual(cash, TradeSystem.GetDrams(buying ? Actor : merchant));
+            Assert.AreEqual(4, lot.GetPart<StackerPart>().StackCount);
+
+            typeof(TradeUI).GetMethod("SelectAffordableAmount", Private).Invoke(trade, null);
+            text = TradeLedgerTestReader.VisibleText(trade);
+            StringAssert.Contains(buying ? "Buy 2 / 4" : "Sell 2 / 4", text);
+            Assert.AreEqual(4, lot.GetPart<StackerPart>().StackCount, "Choosing a quantity doesn't complete the trade");
+            typeof(TradeUI).GetMethod("ConfirmTrade", Private).Invoke(trade, null);
+            Assert.AreEqual(2, lot.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(0, TradeSystem.GetDrams(buying ? Actor : merchant));
+        }
+
+        [Test]
+        public void CashLimitRechecksThePurseAndNeverSubstitutesASmallerSale()
+        {
+            var lot = Carry("BogSap");
+            lot.GetPart<StackerPart>().StackCount = 4;
+            trade.Open(merchant);
+            typeof(TradeUI).GetField("_panel", Private).SetValue(trade, 1);
+            typeof(TradeUI).GetMethod("ShowConfirmation", Private).Invoke(trade, null);
+            typeof(TradeUI).GetMethod("SetTradeAmount", Private).Invoke(trade, new object[] { 3 });
+            TradeSystem.SetDrams(merchant, 0);
+            typeof(TradeUI).GetMethod("ConfirmTrade", Private).Invoke(trade, null);
+            var text = TradeLedgerTestReader.VisibleText(trade);
+            StringAssert.Contains("Sell 3 / 4", text);
+            StringAssert.Contains("cannot afford this lot", text);
+            StringAssert.DoesNotContain("Max 0", text);
+            Assert.AreEqual(4, lot.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(137, TradeSystem.GetDrams(Actor));
+        }
+
         [Test]
         public void WholeStackConfirmationShowsTheFullNameAndCanonicalPriceInSeparateLabels()
         {

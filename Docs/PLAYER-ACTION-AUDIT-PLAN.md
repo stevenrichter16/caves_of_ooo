@@ -11,6 +11,14 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Trade with a short purse
+
+In an ordinary cash shop, try offering more than one side can afford. Check whether the picker explains whose purse is short, preserves the requested quantity and lets the player choose a funded amount. Compare one sale with multiple smaller sales, a well-funded buyer, an unsplittable lot and a negotiated exchange. [Sill cash trade playtest](Verification/MachineSystems/AffordableTrade20261214/README.md)
+
+## Close a doorway
+
+At Sill, trying to close the door where Ostrel stood explained that the doorway was occupied and left tick 28457 unchanged. After walking to the clear doorway at (21,18), Close succeeded and advanced 28677 to 28687. The existing behavior covered both cases.
+
 ## Unlock with a key in carried storage
 
 Try Unlock on a visible keyed door or chest with the matching key in an accessible packed holder. Compare withdrawing the key first, then return after Continue. The box should open and the key should stay where it started. Use the same check across all matching key families and keep storage and door permissions intact. [Strongbox and satchel playtest](Verification/MachineSystems/CarriedKeys20261214/README.md)

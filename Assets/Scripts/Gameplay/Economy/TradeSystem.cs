@@ -163,6 +163,33 @@ namespace CavesOfOoo.Core
             return PlaceDemandPart.OfferFrom(trader, item, count, Math.Max(1, (int)quoted), pledged, performance);
         }
 
+        /// <summary>How much of one cash lot the two purses can settle at its current price.</summary>
+        internal static (int Budget, int Units, bool ReceiverLimited) GetCashLimit(
+            Entity player, Entity trader, Entity item, bool buying)
+        {
+            int cash = GetDrams(buying ? player : trader);
+            int room = int.MaxValue - GetDrams(buying ? trader : player);
+            int budget = Math.Min(cash, room);
+            int units = BarterDeal.Units(item);
+            double performance = GetTradePerformance(player);
+            int Price(int count) => buying ? GetBuyPrice(item, performance, trader, count)
+                : GetSellPrice(item, performance, trader, count);
+            if (Price(units) <= budget) return (budget, units, room < cash);
+            if (units <= 1 || item?.GetPart<StackerPart>()?.CanSplit() != true)
+                return (budget, 0, room < cash);
+
+            // Rounding and finite local demand apply to the lot. Quoting a single unit
+            // and multiplying can give the wrong boundary. No goods move during lookup.
+            int low = 0, high = units - 1;
+            while (low < high)
+            {
+                int count = low + (high - low + 1) / 2;
+                if (Price(count) <= budget) low = count;
+                else high = count - 1;
+            }
+            return (budget, low, room < cash);
+        }
+
         /// <summary>
         /// Get the drams (currency) an entity has.
         /// </summary>

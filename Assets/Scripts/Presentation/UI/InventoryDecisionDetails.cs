@@ -132,6 +132,19 @@ namespace CavesOfOoo.Rendering
                 }
             return header + (remaining <= 0 ? "\nThe entire stack can merge without a new entry." : "\nContainer is full; this stack needs a new entry.");
         }
+
+        internal static string CashLimitText(bool buying, int stock, (int Budget, int Units, bool ReceiverLimited) limit)
+        {
+            if (limit.Units >= stock) return "";
+            string amount = limit.Budget == 1 ? "1 dram" : limit.Budget + " drams";
+            if (limit.ReceiverLimited)
+                return (buying ? "The trader's purse" : "Your purse") + " can receive only " + amount + ".";
+            string payer = buying ? "You" : "The trader";
+            return limit.Units == 0
+                ? payer + " cannot afford " + (stock > 1 ? "this lot" : "this item") + " (" + amount + " on hand)."
+                : payer + " can afford " + limit.Units + " of " + stock + " (" + amount + " on hand).";
+        }
+
         public static string Trade(Entity actor, Entity trader, Entity item, bool buying, int? markedCount = null, int? selectedCount = null,
             BarterDeal deal = null)
         {
@@ -155,15 +168,23 @@ namespace CavesOfOoo.Rendering
             int price = buying ? TradeSystem.GetBuyPrice(item, perf, trader, selected) : TradeSystem.GetSellPrice(item, perf, trader, selected);
             int purse = TradeSystem.GetDrams(actor);
             long after = (long)purse + (buying ? -price : price);
-            string funds = after < 0
-                ? $"Need {-after} more dram{(after == -1 ? "" : "s")}."
-                : $"Drams after: {after}.";
+            var limit = TradeSystem.GetCashLimit(actor, trader, item, buying);
+            string limitText = CashLimitText(buying, available, limit);
+            string funds = $"Drams after: {after}.";
+            if (price > limit.Budget)
+            {
+                int missing = price - limit.Budget;
+                string drams = missing == 1 ? "dram" : "drams";
+                funds = limit.ReceiverLimited ? $"Payment exceeds purse space by {missing} {drams}."
+                    : buying ? $"Need {missing} more {drams}." : $"The trader needs {missing} more {drams}.";
+            }
+            if (limitText.Length > 0) funds += "\n" + limitText;
             var pack = actor.GetPart<InventoryPart>();
             long weight = (pack?.GetCarriedWeight() ?? 0L) + (buying ? 1L : -1L) * InventoryPart.GetItemWeight(item) / available * selected;
             string quantity = selected == available ? "the entire stack: " + Units(item) : selected + " of " + available;
             return BaseItem(item) + "\n\n" + (buying ? "Buy " : "Sell ") + quantity + ".\n"
                 + Weight(item) + "\nPrice: " + price + " drams.\nDrams now: " + purse + ". " + funds + "\n"
-                + "Pack weight after: " + weight + "."
+                + (price <= limit.Budget ? "Pack weight after: " : "Pack weight if funded: ") + weight + "."
                 + (pack != null && pack.GetMaxCarryWeight() >= 0 && weight > pack.GetMaxCarryWeight() ? "\nThis leaves you overburdened." : "")
                 + (pack != null && pack.MaxWeight >= 0 && weight > pack.MaxWeight ? "\nAbove your inventory's hard capacity." : "")
                 + "\nCurrent quote only; the trade rechecks price, stock and permission.";

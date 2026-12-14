@@ -1,3 +1,5 @@
+**December 14 — Trade the quantity a purse can cover.** Ostrel bought two of four bog sap for 6 drams. Two single sales gave the same payout. With 100 drams he took all four for 12. At another Sill counter, a traveler sold one healing tonic to afford one gladroot seed. [Sill cash trade playtest](Verification/MachineSystems/AffordableTrade20261214/README.md)
+
 **December 14 — Unlock from the satchel.** A traveler used their existing spare key on a naturally generated iron strongbox. Carrying the key loose or inside a satchel opened the same contents at the same tick. Continue kept the strongbox unlocked and the key in its satchel. 624 distinct focused checks passed. [Strongbox and satchel playtest](Verification/MachineSystems/CarriedKeys20261214/README.md)
 
 **December 14 — Treat gas poisoning from the satchel.** On the earned Brine Camp injury a traveler applied the same sumpsieve pad from the bag or after ordinary withdrawal. Both branches cleared gas in one turn and returned no flask. A fresh Continue preserved the result. All 464 final focused checks passed. [Stored medicine playtest](Verification/MachineSystems/StoredRemedies20261214/README.md)

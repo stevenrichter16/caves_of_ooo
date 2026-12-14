@@ -1,3 +1,5 @@
+**Second pass — Sell part of a harvest.** A cash-poor buyer can take a smaller quantity of an ordinary resource. The traveler can keep the rest, or turn a sale into enough money for a needed purchase on the same visit. [Sill cash trade playtest](Verification/MachineSystems/AffordableTrade20261214/README.md)
+
 **Second pass — Carry the key past the crossing.** A traveler can unlock the iron strongbox they find on the road while keeping their key packed. NPCs can use the same rule on an accessible retreat door. [Strongbox and satchel playtest](Verification/MachineSystems/CarriedKeys20261214/README.md)
 
 **Second pass — Use the harvest when the need arises.** A sumpsieve pad grown from recovered water treated naturally acquired marsh-gas poisoning from the traveler’s bag. Loose use and direct use produced the same result. [Stored medicine playtest](Verification/MachineSystems/StoredRemedies20261214/README.md)

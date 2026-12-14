@@ -59,6 +59,7 @@ namespace CavesOfOoo.Rendering
         private bool _confirmDeal;
         public bool IsDealMode => _isOpen && _deal != null;
         public BarterDeal Deal => _deal;
+        private string _statusMessage;
         public string StatusMessage => _statusMessage;
         private static readonly KeyCode[] DealKeys =
         {
@@ -343,6 +344,7 @@ namespace CavesOfOoo.Rendering
         {
             _confirmRow = SelectedRow();
             if (_confirmRow.Item == null) return;
+            _statusMessage = null;
             _confirmStockCount = _confirmCount = BarterDeal.Units(_confirmRow.Item);
             _confirmActive = true;
             _confirmDeal = false;
@@ -355,6 +357,7 @@ namespace CavesOfOoo.Rendering
 
         private void SetTradeAmount(int amount)
         {
+            _statusMessage = null;
             _confirmCount = Mathf.Clamp(amount, 1, _confirmStockCount);
             _confirmRow.Price = CashPrice(_confirmRow.Item, _confirmPanel == 0, _confirmCount);
         }
@@ -366,6 +369,16 @@ namespace CavesOfOoo.Rendering
                 : TradeSystem.GetSellPrice(item, performance, _trader, count);
         }
 
+        private void SelectAffordableAmount()
+        {
+            if (!CanChooseTradeAmount) return;
+            int max = TradeSystem.GetCashLimit(PlayerEntity, _trader, _confirmRow.Item, _confirmPanel == 0).Units;
+            if (max <= 0 || max >= _confirmStockCount) return;
+            _quantityTyped = -1;
+            SetTradeAmount(max);
+            Render();
+        }
+
         private void HandleConfirmInput()
         {
             if (InputHelper.GetKeyDown(KeyCode.Escape) || InputHelper.GetKeyDown(KeyCode.N))
@@ -374,6 +387,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             if (InputHelper.GetKeyDown(KeyCode.Y)) { ConfirmTrade(); return; }
+            if (CanChooseTradeAmount && InputHelper.GetKeyDown(KeyCode.M)) { SelectAffordableAmount(); return; }
             if (CanChooseTradeAmount && InputHelper.TryAdjustQuantity(_confirmStockCount, ref _confirmCount, ref _quantityTyped))
             {
                 SetTradeAmount(_confirmCount);
@@ -401,37 +415,63 @@ namespace CavesOfOoo.Rendering
 
         private void ConfirmTrade()
         {
-            _confirmActive = false;
+            if (!_confirmActive) return;
             if (_confirmDeal)
             {
-                _confirmDeal = false;
+                _confirmActive = _confirmDeal = false;
                 ExecuteDeal();
                 return;
             }
 
             var row = _confirmRow;
-            _confirmRow = default;
-            if (row.Item == null) return;
+            if (row.Item == null) { CancelConfirmation(); return; }
             bool buying = _confirmPanel == 0;
             int price = CashPrice(row.Item, buying, _confirmCount);
-            if (price != row.Price || BarterDeal.Units(row.Item) != _confirmStockCount)
+            if (Tender.For(_trader) != TenderKind.Drams)
             {
+                Open(_trader);
+                _statusMessage = "The trader’s payment terms changed. Review the offer again.";
+                Render();
+                return;
+            }
+            var owner = buying ? _trader : PlayerEntity;
+            if (price != row.Price || BarterDeal.Units(row.Item) != _confirmStockCount
+                || owner.GetPart<InventoryPart>()?.Contains(row.Item) != true
+                || _confirmCount < _confirmStockCount && !CanChooseTradeAmount)
+            {
+                _confirmActive = false;
+                _confirmRow = default;
                 _statusMessage = "The quantity or price changed. Review the current quote before trading.";
                 Rebuild();
                 Render();
                 return;
             }
+            // A failed funding check never changes the quantity or commits a smaller sale.
+            if (price > TradeSystem.GetCashLimit(PlayerEntity, _trader, row.Item, buying).Budget)
+            {
+                Render();
+                return;
+            }
+            string reason;
+            bool ok;
             if (_confirmCount < _confirmStockCount)
             {
                 var deal = new BarterDeal(PlayerEntity, _trader);
                 bool selected = buying ? deal.SetTake(row.Item, _confirmCount) : deal.SetGive(row.Item, _confirmCount);
-                if (!selected) _statusMessage = buying ? "That stack cannot be bought." : "That stack cannot be sold.";
-                else _statusMessage = Barter.TryDeal(deal, out string reason) ? null : reason;
+                reason = buying ? "That stack cannot be bought." : "That stack cannot be sold.";
+                ok = selected && Barter.TryDeal(deal, out reason);
                 MerchantStockService.ForgetOffer(deal);
-                Rebuild();
-                Render();
             }
-            else ExecuteTradeItem(row.Item, buying);
+            else
+            {
+                ok = buying ? TradeSystem.BuyFromTrader(PlayerEntity, _trader, row.Item, out reason)
+                    : TradeSystem.SellToTrader(PlayerEntity, _trader, row.Item, out reason);
+            }
+            _statusMessage = ok ? null : reason;
+            _confirmActive = false;
+            _confirmRow = default;
+            Rebuild();
+            Render();
         }
 
         private void CancelConfirmation()
@@ -460,22 +500,6 @@ namespace CavesOfOoo.Rendering
             if (_confirmActive && _confirmDeal) ConfirmTrade();
         }
 
-        // BETA AUDIT 🔴 #8 — TradeSystem's failure messages go to the
-        // MESSAGE LOG, which is invisible behind this fullscreen UI:
-        // a failed buy looked like a dead Enter key. Mirror
-        // PickupUI._statusMessage: capture the result, show the reason
-        // on the trade screen itself.
-        private string _statusMessage;
-
-        private void ExecuteTradeItem(Entity item, bool buying)
-        {
-            bool ok = buying ? TradeSystem.BuyFromTrader(PlayerEntity, _trader, item, out string reason)
-                : TradeSystem.SellToTrader(PlayerEntity, _trader, item, out reason);
-            _statusMessage = ok ? null : reason;
-            Rebuild();
-            Render();
-        }
-
         private void HandleTradePointer()
         {
             var mouse = Mouse.current;
@@ -493,6 +517,7 @@ namespace CavesOfOoo.Rendering
                 else if (click && TradeCancelButton.Contains(point)) CancelConfirmation();
                 else if (click && CanChooseTradeAmount)
                 {
+                    if (TradeAmountMax.Contains(point)) { SelectAffordableAmount(); return; }
                     int amount = TradeAmountLess.Contains(point) ? _confirmCount - 1
                         : TradeAmountMore.Contains(point) ? _confirmCount + 1
                         : TradeAmountAll.Contains(point) ? _confirmStockCount : _confirmCount;

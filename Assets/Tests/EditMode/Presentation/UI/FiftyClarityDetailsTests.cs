@@ -177,6 +177,7 @@ namespace CavesOfOoo.Tests
             var item = Loose("quoted goods", 2, 3); item.AddPart(new CommercePart { Value = 7 });
             if (buying) trader.GetPart<InventoryPart>().AddObject(item); else Pack.AddObject(item);
             TradeSystem.SetDrams(actor, 1000);
+            TradeSystem.SetDrams(trader, 1000);
             int price = buying ? TradeSystem.GetBuyPrice(item, TradeSystem.GetTradePerformance(actor), trader)
                 : TradeSystem.GetSellPrice(item, TradeSystem.GetTradePerformance(actor), trader);
             string text = Detail("Trade", actor, trader, item, buying, null, null, null);
