@@ -64,6 +64,22 @@ namespace CavesOfOoo.Tests
         // ══════════════════ the water decides ══════════════════
 
         [Test]
+        public void TineLessonFindsTheQuartermasterBeforeTheFirstConversationOpensTheRack()
+        {
+            zone.ZoneID = TineCompositionPlan.ZoneID;
+            var counter = factory.CreateEntity("Quartermaster");
+            counter.GetPart<ConversationPart>().ConversationID = "Quartermaster_1";
+            Assert.True(zone.AddEntity(counter, 6, 5));
+            var tile = zone.GetCell(6, 5);
+            tile.IsVisible = tile.Explored = true;
+            Assert.False(counter.HasPart<RentalDeskPart>());
+            var lesson = GuidedLesson.All.Single(entry => entry.Id == GuidedLesson.Fish);
+            Assert.That(lesson.Next(player).Direction, Does.Contain("Can I borrow a fishing net?"));
+            Assert.AreSame(tile, lesson.Next(player).Target);
+            Assert.False(counter.HasPart<RentalDeskPart>(), "Showing directions must not open or stock the rack.");
+        }
+
+        [Test]
         public void FishingLessonMarksWaterThatAcceptsTheCastAndExplainsAFullPack()
         {
             Basin(6, 6);

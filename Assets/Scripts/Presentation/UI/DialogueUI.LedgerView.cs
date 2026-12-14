@@ -84,6 +84,10 @@ namespace CavesOfOoo.Rendering
         private void MeasureLedgerChoices()
         {
             _ledgerChoices.Clear();
+            var player = CavesOfOoo.Storylets.StoryletPart.LocalPlayer;
+            var lesson = GuidedLesson.Tracked(player);
+            bool borrowingNet = lesson?.Id == GuidedLesson.Fish && GuidedLesson.NeedsFishingNet(player)
+                && GuidedLesson.IsFishingCounter(player, ConversationManager.Speaker);
             foreach (var choice in ConversationManager.VisibleChoices)
             {
                 InferChoiceTag(choice, out string tag, out _);
@@ -95,7 +99,8 @@ namespace CavesOfOoo.Rendering
                     "Leave" => LMuted,
                     _ => LGold
                 };
-                bool lessonTrade = tag == "Trade" && GuidedLesson.Tracked(CavesOfOoo.Storylets.StoryletPart.LocalPlayer)?.Id == GuidedLesson.Trade;
+                bool questStep = tag == "Trade" && lesson?.Id == GuidedLesson.Trade
+                    || borrowingNet && (choice?.Target == "ShoreTools" || choice?.GetAction("RentItem") == "KnotflaxCastNet");
                 string text = choice?.Text;
                 Color textColor = LInk;
                 if ((tag == "Attack" && text == "[Attack]") || (tag == "Trade" && text == "[Let's trade.]"))
@@ -104,7 +109,7 @@ namespace CavesOfOoo.Rendering
                     textColor = tagColor;
                     tag = string.Empty;
                 }
-                if (lessonTrade)
+                if (questStep)
                 {
                     tag = "Quest step";
                     tagColor = textColor = LGold;

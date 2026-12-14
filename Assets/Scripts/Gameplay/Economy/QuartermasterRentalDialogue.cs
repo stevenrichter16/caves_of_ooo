@@ -35,7 +35,7 @@ namespace CavesOfOoo.Core
             counterConversation = false;
         }
 
-        private static bool IsRegionalQuartermaster(Entity speaker, Entity listener, string conversation)
+        internal static bool IsRegionalQuartermaster(Entity speaker, Entity listener, string conversation)
         {
             var zone = speaker?.SpatialZone;
             return conversation == "Quartermaster_1" && (TallyCompositionPlan.IsSupportedZone(zone?.ZoneID)

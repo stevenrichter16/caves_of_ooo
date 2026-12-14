@@ -225,13 +225,20 @@ namespace CavesOfOoo.Core
             return new LessonStep("Gather two sound salvaged timber in one stack. With a hatchet in your pack, use C on fallen branches or chop a dead tree for timber.");
         }
 
+        internal static bool IsFishingCounter(Entity actor, Entity npc) =>
+            npc?.SpatialZone?.ZoneID == TineCompositionPlan.ZoneID && !CombatSystem.IsDeathHandled(npc)
+            && QuartermasterRentalDialogue.IsRegionalQuartermaster(npc, actor, npc.GetPart<ConversationPart>()?.ConversationID);
+
+        internal static bool NeedsFishingNet(Entity actor) => actor?.GetPart<InventoryPart>()?.Objects
+            .Any(item => item.HasPart<CastNetPart>() && !item.HasEffect<BrokenEffect>()) != true;
+
         static LessonStep FishStep(Entity actor)
         {
             var zone = actor?.SpatialZone;
             var nets = actor?.GetPart<InventoryPart>()?.Objects.Where(item => item.HasPart<CastNetPart>()).ToList();
             if (nets == null || nets.Count == 0)
             {
-                var counter = Nearest<RentalDeskPart>(actor, e => e.BlueprintName == "Quartermaster" && zone.ZoneID == TineCompositionPlan.ZoneID);
+                var counter = Nearest<ConversationPart>(actor, e => IsFishingCounter(actor, e));
                 if (counter != null) return Approach(actor, counter, "Tine’s quartermaster", "Talk to the quartermaster. Choose Can I borrow a fishing net? and check the ink price.");
                 if (zone?.ZoneID == TineCompositionPlan.ZoneID)
                     return new LessonStep("Find the quartermaster by Tine’s lake to borrow a cast net, or select two knotflax cord in your pack and weave a cast net.");
@@ -408,7 +415,7 @@ namespace CavesOfOoo.Core
                 Supper => cmd == SupperProvision.Command || row.Name == "Cook" || cmd == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Cook,
                 Rest => cmd is "RestAtCampfire" or "RestUntilNextBand" or HearthRestPart.RestCommand or HearthRestPart.BandCommand,
                 Plant => cmd == "TillSoil" || cmd == "PlantSeed" || cmd?.StartsWith("PlantSeedAt|",StringComparison.Ordinal)==true || cmd == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Plant,
-                Fish => row.Name == "CastNet",
+                Fish => row.Name == "CastNet" || cmd == "Chat" && NeedsFishingNet(actor) && IsFishingCounter(actor, target),
                 Freight => FreightChoice(actor, row, target, cell, pileSummary),
                 Workbench => (!KnowsHoe(actor) && row.Name == RecipeBookPart.ReadCommand && (cmd == RecipeBookPart.ReadCommand || TeachesHoe(target))) || (KnowsHoe(actor) && row.RecipeId == PreparationRecipeService.WoodenHoeRecipe),
                 Trade => cmd == "Chat" && target?.HasPart<TraderPart>() == true && !TradeSystem.TraderUnableToTrade(target, out _),
