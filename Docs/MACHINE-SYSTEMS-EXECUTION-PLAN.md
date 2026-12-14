@@ -1,3 +1,5 @@
+**December 13 — Hospitality at Gantry.** Elveth names a guest at the torn pole. A second traveler declined and slept in the caravan tent. Both outcomes survived Continue. [Host, tent and saved outcomes](Verification/MachineSystems/GantryHostOath20261213/README.md)
+
 **December 13 — A spare pad at Sumphold.** A grown sumpsieve pad sold for one dram at the elder’s counter. The traveler kept the other pad and seed through Continue. Examine and aiming distinguish applied treatments from bottles and report the actual residue. [Pad sale and treatment comparison](Verification/MachineSystems/SumpsievePadMarket20261213/README.md)
 
 **December 13 — Glow-quartz infusion preview.** A traveler can spend one glow-quartz on a dagger for light while equipped or on a torch for extra reach while held and lit. The pack and recipe previews explain both before payment. [Quartz forge playtest](Verification/MachineSystems/QuartzTorchChoice20261213/README.md)

@@ -14,6 +14,15 @@ namespace CavesOfOoo.Core
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;
+            if (node == "Start" && conversation == "TentRightHost_1" && speaker.BlueprintName == "TentRightHost"
+                && zone.ZoneID == GantryCompositionPlan.ZoneID && speaker.GetProperty("SettlementId") == zone.ZoneID
+                && RestoredPlaceRestPart.GantryPole(zone) != null
+                && WorldLocationContext.For(zone).SettlementManager.TryGetExistingSite(zone.ZoneID, "GuestPole", out var pole)
+                && pole.Stage == RepairStage.Fouled)
+            {
+                if (TentRightOath.IsOathbreaker()) return "The public cloth is torn. You broke the oath. I cannot name you guest.";
+                return "The public cloth is torn. There's shelter in the caravan tent. For guest-right, take my hem.\n\n" + fallback;
+            }
             if (IsGladeWarden(speaker, conversation, zone))
             {
                 switch (node)

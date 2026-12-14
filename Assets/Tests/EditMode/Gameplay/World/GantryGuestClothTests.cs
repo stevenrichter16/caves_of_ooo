@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using CavesOfOoo.Concerns;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Data;
@@ -17,6 +18,7 @@ namespace CavesOfOoo.Tests
         const string Rest = "RestAtRestoredPlaceSite";
         const string Mend = "PlaceSiteRepair|Lasting";
         const string Drying = "DryUnderGuestCloth|";
+        const string GuestOath = "There is water. There is shade. Sit, and be named a guest. For three days what is mine is between us: the fire's side, the bread's half, the wall at your back while you sleep.";
         static readonly FieldInfo LootTables = typeof(LootTableRegistry).GetField("_byName", BindingFlags.Static | BindingFlags.NonPublic);
         static readonly FieldInfo LootInitialized = typeof(LootTableRegistry).GetField("_initialized", BindingFlags.Static | BindingFlags.NonPublic);
         Dictionary<string, LootTableData> previousLootTables;
@@ -75,6 +77,124 @@ namespace CavesOfOoo.Tests
         {
             var at = Zone.GetEntityCell(pole);
             return ChooseRow(row, at.X, at.Y);
+        }
+
+        Entity OpenHostGreeting()
+        {
+            var host = Zone.GetReadOnlyEntities().Single(owner => owner.BlueprintName == "TentRightHost");
+            var at = Zone.GetEntityCell(host);
+            var beside = new[] { (at.X - 1, at.Y), (at.X + 1, at.Y), (at.X, at.Y - 1), (at.X, at.Y + 1) }
+                .Select(p => Zone.GetCell(p.Item1, p.Item2)).First(cell => cell != null && !cell.BlocksMovement(Actor));
+            Assert.True(Zone.MoveEntity(Actor, beside.X, beside.Y));
+            Assert.AreEqual("TentRightHost_1", host.GetPart<ConversationPart>().ConversationID);
+            Assert.True(ConversationManager.StartConversation(host, Actor));
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            return host;
+        }
+
+        static void ChooseHostNode(string target)
+        {
+            var choices = ConversationManager.VisibleChoices.ToList();
+            int index = choices.FindIndex(choice => choice.Target == target);
+            Assert.GreaterOrEqual(index, 0, "The host offers a choice leading to " + target);
+            Assert.True(ConversationManager.SelectChoice(index));
+            Assert.AreEqual(target, ConversationManager.CurrentNode.ID);
+        }
+
+        [Test]
+        public void AStrangerCanClaimGuestProtectionEvenWhenGantrysGreetingReportsTornCloth()
+        {
+            var oldNarrative = NarrativeStatePart.Current;
+            try
+            {
+                NarrativeStatePart.Current = new NarrativeStatePart();
+                var pole = EnterPlace();
+                var stand = Zone.GetEntityCell(Actor);
+                Injure();
+                Assert.AreEqual(RepairStage.Fouled, Site.Stage);
+                Assert.False(PoleMenu(pole).Any(RestRow));
+                var carried = Pack.Objects.ToArray();
+                int drams = TradeSystem.GetDrams(Actor);
+                var host = OpenHostGreeting();
+
+                string greeting = ConversationManager.CurrentText;
+                Assert.That(greeting, Does.EndWith(GuestOath));
+                string preface = greeting.Substring(0, greeting.Length - GuestOath.Length);
+                Assert.That(preface, Does.Contain("torn").IgnoreCase.And.Contain("caravan tent").IgnoreCase.And.Contain("hem").IgnoreCase);
+                ChooseHostNode("TheCloth");
+                ChooseHostNode("Start");
+                Assert.AreEqual(greeting, ConversationManager.CurrentText);
+                Assert.That(ConversationManager.VisibleChoices.Single(choice => choice.Target == "Named").GetAction("ClaimGuestRight"), Is.Not.Null);
+                ChooseHostNode("Named");
+                var protection = Actor.GetEffect<UnderTheClothEffect>();
+                Assert.That(protection, Is.Not.Null);
+                Assert.AreEqual(host.ID, protection.HostId);
+                Assert.AreEqual(Clock.TickCount + UnderTheClothEffect.OathTicks, protection.ExpiryTick);
+                CollectionAssert.AreEqual(carried, Pack.Objects);
+                Assert.AreEqual(drams, TradeSystem.GetDrams(Actor));
+                Assert.AreEqual(RepairStage.Fouled, Site.Stage);
+                ConversationManager.EndConversation();
+                Assert.True(Zone.MoveEntity(Actor, stand.X, stand.Y));
+                Assert.False(PoleMenu(pole).Any(RestRow));
+            }
+            finally
+            {
+                ConversationManager.EndConversation();
+                NarrativeStatePart.Current = oldNarrative;
+            }
+        }
+
+        [Test]
+        public void TheGantryHostStillRefusesAnOathbreakerWithTornCloth()
+        {
+            var oldNarrative = NarrativeStatePart.Current;
+            try
+            {
+                NarrativeStatePart.Current = new NarrativeStatePart();
+                NarrativeStatePart.Current.SetFact(TentRightOath.OathbreakerFact, 1);
+                EnterPlace();
+                Assert.AreEqual(RepairStage.Fouled, Site.Stage);
+                OpenHostGreeting();
+                Assert.That(ConversationManager.CurrentText, Does.Not.Contain("Sit, and be named a guest."));
+                Assert.False(ConversationManager.VisibleChoices.Any(choice => choice.GetAction("ClaimGuestRight") != null));
+                ChooseHostNode("NoCloth");
+                Assert.That(ConversationManager.CurrentText, Does.Contain("You broke a cloth."));
+                Assert.IsNull(Actor.GetEffect<UnderTheClothEffect>());
+            }
+            finally
+            {
+                ConversationManager.EndConversation();
+                NarrativeStatePart.Current = oldNarrative;
+            }
+        }
+
+        [TestCase(GantryCompositionPlan.ZoneID)]
+        [TestCase(WellmeetCompositionPlan.ZoneID)]
+        public void ARepairedGantryPoleAndAnotherTownKeepTheAuthoredHostGreeting(string zoneId)
+        {
+            var pole = EnterPlace(zoneId);
+            if (zoneId == GantryCompositionPlan.ZoneID)
+            {
+                Carry("Cloak");
+                Carry("OakHaftComponent");
+                Assert.True(ChoosePole(pole, PoleMenu(pole).Single(row => !row.IsDisabled && row.Command == Mend)));
+                Assert.AreEqual(RepairStage.StableRepair, Site.Stage);
+            }
+            try
+            {
+                OpenHostGreeting();
+                Assert.AreEqual(GuestOath, ConversationManager.CurrentText);
+            }
+            finally { ConversationManager.EndConversation(); }
+        }
+
+        [Test]
+        public void TheClothConcernAsksForShelterRepairWithoutCancellingGuestRight()
+        {
+            var text = Resources.Load<TextAsset>("Content/Data/Concerns/Gantry");
+            var concern = JsonUtility.FromJson<ConcernFileData>(text.text).Concerns.Single(c => c.Id == "gantry.cloth");
+            Assert.That(concern.Pitch, Does.Contain("torn").IgnoreCase.And.Contain("cloak").IgnoreCase
+                .And.Not.Contain("a guest under a torn cloth is not under the oath"));
         }
 
         InventoryAction[] DryingRows(Entity pole) => PoleMenu(pole)

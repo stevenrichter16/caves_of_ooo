@@ -1,3 +1,5 @@
+**December 13 — Hospitality at Gantry.** Gantry now makes three options visible on arrival. Claim three days of guest-right, use the caravan tent, or restore the public guest-cloth. The first two are possible while the pole is torn. [Host, tent and saved outcomes](Verification/MachineSystems/GantryHostOath20261213/README.md)
+
 **Sodden Fen shelter to Sumphold, second pass.** A grown sumpsieve pad sold for one dram at the elder’s counter. The traveler kept the other pad and seed through Continue. Examine and aiming distinguish applied treatments from bottles and report the actual residue. [Pad sale and treatment comparison](Verification/MachineSystems/SumpsievePadMarket20261213/README.md)
 
 **Morrowfast forge and Lampwell mineral, second pass.** A traveler can spend one glow-quartz on a dagger for light while equipped or on a torch for extra reach while held and lit. The pack and recipe previews explain both before payment. [Quartz forge playtest](Verification/MachineSystems/QuartzTorchChoice20261213/README.md)
