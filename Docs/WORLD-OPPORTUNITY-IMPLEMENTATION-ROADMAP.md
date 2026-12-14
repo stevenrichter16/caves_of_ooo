@@ -1,3 +1,5 @@
+**Field storage and hand delivery, second pass.** Sumphold oil and Wellmeet filter-sand recovery now preview the load. In actual Sumphold play the light pack needed no depot. Staging a three-pound tool made a six-pound parcel fit in a controlled heavy pack. A fresh Continue preserved the earned payment, buyer stock and stored tool. [Field evidence](Verification/MachineSystems/SumpholdDepot20261213/README.md)
+
 **Sodden Fen camp gardening, second pass.** Earned seed, a timber hoe, brine from the pack and a camp still supported two harvests by Sella’s shelter. A trip to Sumphold paid three drams. The traveler returned for the second crop. A controlled full pack left the complete yield at the bed through Continue. [Camp garden playtest](Verification/MachineSystems/CampGarden20261213/README.md)
 
 **Peat Works fitting and route payoff.** A seller can keep working beside the still after Ressa collects one measure, or walk back to the rig to claim payment and take both measures for repair. Matched play earned 16 drams either way. [Field payment playtest](Verification/MachineSystems/PeatBoxPayment20261213/README.md)

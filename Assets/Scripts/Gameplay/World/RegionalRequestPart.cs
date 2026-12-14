@@ -95,11 +95,10 @@ namespace CavesOfOoo.Core
                 if(actions!=null && CanAct(actor,zone,"accept"))
                 {
                     var offer = actions.AddAction("RegionalRequestAccept","accept this request","RegionalRequest:accept",'a',9);
-                    if (definition.Kind == RegionalSituationKind.Supply)
-                    {
-                        var factory = WorldLocationContext.For(zone).Factory;
-                        offer.Hint = SupplyInPack(actor, factory) + " " + RewardText(factory);
-                    }
+                    var factory = WorldLocationContext.For(zone).Factory;
+                    offer.Hint = definition.Kind == RegionalSituationKind.Recovery
+                        ? RecoveryPackText(actor) + " " + RewardText(factory) + definition.BankBonusText
+                        : SupplyInPack(actor, factory) + " " + RewardText(factory);
                 }
                 if(actions!=null&&CanAct(actor,zone,"deliver"))AddDeliveryAction(actor,zone,actions);
                 if(CanAct(actor,zone,"release"))actions?.AddAction("RegionalRequestRelease","release this request","RegionalRequest:release",'u',8);
@@ -130,6 +129,8 @@ namespace CavesOfOoo.Core
                     ObservedAvailability(actor,manager),Accepted);
                 if (definition.Kind == RegionalSituationKind.Supply && !Accepted)
                     preview = SupplyInPack(actor, manager.Factory) + " The marked source is optional. " + preview;
+                if (definition.Kind == RegionalSituationKind.Recovery)
+                    preview = RecoveryPackText(actor) + " " + preview;
                 transaction.AfterCommit(()=>MessageLog.Add(preview));
             }
             else if(action=="accept")
@@ -177,6 +178,32 @@ namespace CavesOfOoo.Core
                 : $"You have {carried} of {definition.ItemCount} needed ({item}).";
         }
 
+        private string RecoveryPackText(Entity actor)
+        {
+            var parcel = RegionalSituations.CarriedCargo(actor, definition, expectedInstance);
+            if (parcel != null)
+                return $"You already carry the {definition.RecoveryCargoName} ({InventoryPart.GetItemWeight(parcel)} lb).";
+
+            const int weight = RegionalSituations.SealedParcelWeight;
+            string load = $"The {definition.RecoveryCargoName} weighs {weight} lb.";
+            var pack = actor.GetPart<InventoryPart>();
+            if (pack == null) return load + " You have no pack.";
+
+            int carried = pack.GetCarriedWeight();
+            long free = (long)pack.MaxWeight - carried;
+            string space = pack.MaxWeight < 0 ? "You have room for the parcel."
+                : free >= weight ? $"You have room for the parcel ({free} lb free)."
+                : $"{Math.Max(0, free)} lb free. You need {weight - free} lb more room.";
+            int lift = HandlingService.GetLiftStrengthRequirement(weight, GripType.OneHand);
+            if (actor.GetStatValue("Strength", 0) < lift)
+                return $"{load} {space} You need Strength {lift} to lift it.";
+
+            int walkingLimit = pack.GetMaxCarryWeight();
+            if ((pack.MaxWeight < 0 || free >= weight) && walkingLimit >= 0 && (long)carried + weight > walkingLimit)
+                return $"{load} {space} You cannot walk with that load.";
+            return $"{load} {space}";
+        }
+
         private string RewardText(EntityFactory factory)
             => $"Pays {definition.RewardDrams} drams and one {RegionalSituationNotes.ItemName(factory, definition.RewardBlueprint)} on delivery.";
 
@@ -188,7 +215,7 @@ namespace CavesOfOoo.Core
             bool recovery = definition.Kind == RegionalSituationKind.Recovery;
             string label = "deliver " + (recovery ? definition.RecoveryCargoName : goods);
             string reward = RewardText(factory);
-            string bonus = definition.Id == "sumphold-oil" ? " 3 extra drams if the marked bank stays intact." : "";
+            string bonus = definition.BankBonusText;
             int carried = recovery ? 0 : CountSupply(actor, actor.GetPart<InventoryPart>());
             bool ready = recovery ? RegionalSituations.CarriedCargo(actor, definition, expectedInstance) != null
                 : carried >= definition.ItemCount;
@@ -297,7 +324,7 @@ namespace CavesOfOoo.Core
             tx.DeferCurrencyCredit(actor,definition.RewardDrams+preservation);
             var cell=zone.GetEntityCell(ParentEntity);if(cell!=null)ZoneRenderHooks.MarkCellDirty(cell.X,cell.Y,"RegionalRequestCompleted");
             string deliveryMessage="Delivered: "+definition.Title+". The goods join the recipient's trade stock."
-                +(preservation>0?" The marked wetland bank remained intact; three extra drams are included.":"");
+                +(preservation>0?" Both marked banks stayed intact. You earned three extra drams.":"");
             tx.AfterCommit(()=>MessageLog.Add(deliveryMessage));
             return true;
         }

@@ -160,16 +160,145 @@ namespace CavesOfOoo.Tests
             Assert.True(b.request.TryAct(player, b.zone, "accept"));
         }
 
-        [Test]
-        public void RecoveryAcceptDoesNotOfferToUseLooseGoodsFromThePack()
+        [TestCase("sumphold-oil", "sealed lamp-oil consignment", true)]
+        [TestCase("wellmeet-filters", "sealed filter-sand consignment", false)]
+        public void RecoveryOffersQuoteTheNamedParcelPaymentAndHardPackSpaceBeforeAcceptance(string id, string name, bool bankBonus)
         {
-            var b = Bind("wellmeet-filters");
+            var definition = RegionalSituations.Find(id);
+            var b = Bind(id);
             StandBy(b.zone, b.recipient);
-            Carry("SilverSand", 2);
-            Assert.That(AcceptRow(b.recipient).Hint, Is.Null.Or.Empty);
+            Carry(definition.ItemBlueprint, definition.ItemCount);
+            var pack = player.GetPart<InventoryPart>();
+            int weight = pack.GetCarriedWeight();
+            int cached = manager.CachedZoneCount;
+            int drams = TradeSystem.GetDrams(player);
+            var possessions = pack.Objects.ToArray();
+            var stock = b.recipient.GetPart<InventoryPart>().Objects.ToArray();
+            var properties = player.Properties.ToArray();
+            var intProperties = player.IntProperties.ToArray();
+            var knowledge = player.GetPart<KnowledgePart>();
+            var events = NarrativeStatePart.Current.EventLog.ToArray();
+            Assert.False(manager.CachedZones.ContainsKey(definition.SourceZoneId));
+
+            foreach (int free in new[] { -1, 7, 6, 5 })
+            {
+                pack.MaxWeight = free < 0 ? -1 : weight + free;
+                var offer = AcceptRow(b.recipient);
+                Assert.False(offer.IsDisabled, "Understanding that cargo will be heavy need not prevent accepting the work.");
+                Assert.AreEqual("RegionalRequest:accept", offer.Command);
+                foreach (string rendered in new[] { offer.Display + " " + offer.Hint, ReadOffer(b.request, b.zone) })
+                {
+                    string text = rendered.ToLowerInvariant();
+                    AssertRecoveryTerms(text, definition, name, bankBonus);
+                    Assert.That(text, Does.Not.Contain("already carry"), "Loose goods cannot stand in for the real parcel.");
+                    if (free >= 0) Assert.That(text, Does.Contain($"{free} lb free"));
+                    if (free == 5) Assert.That(text, Does.Contain("need 1 lb").And.Not.Contain("room for the parcel"));
+                    else Assert.That(text, Does.Contain("room for the parcel").And.Not.Contain("need 1 lb"));
+                }
+            }
+
+            Assert.False(b.request.Accepted || b.request.Completed);
+            Assert.IsNull(StoryletPart.Current.GetClosure("regional:" + b.request.InstanceId));
+            Assert.IsEmpty(RegionalSituationNotes.Read(player));
+            Assert.AreEqual(cached, manager.CachedZoneCount);
+            Assert.False(manager.CachedZones.ContainsKey(definition.SourceZoneId));
+            Assert.AreSame(knowledge, player.GetPart<KnowledgePart>());
+            CollectionAssert.AreEquivalent(properties, player.Properties);
+            CollectionAssert.AreEquivalent(intProperties, player.IntProperties);
+            CollectionAssert.AreEqual(events, NarrativeStatePart.Current.EventLog);
+            CollectionAssert.AreEqual(possessions, pack.Objects);
+            CollectionAssert.AreEqual(stock, b.recipient.GetPart<InventoryPart>().Objects);
+            Assert.AreEqual(definition.ItemCount, Units(player, definition.ItemBlueprint));
+            Assert.AreEqual(weight, pack.GetCarriedWeight());
+            Assert.AreEqual(drams, TradeSystem.GetDrams(player));
+        }
+
+        [TestCase("sumphold-oil", "sealed lamp-oil consignment", true)]
+        [TestCase("wellmeet-filters", "sealed filter-sand consignment", false)]
+        public void RecoveryOffersRecognizeAlreadyCarryingTheExactParcelWithAFullPack(string id, string name, bool bankBonus)
+        {
+            var definition = RegionalSituations.Find(id);
+            var b = Bind(id);
+            var source = manager.GetZone(definition.SourceZoneId);
+            var cargo = Source(source, id);
+            Assert.AreEqual(6, InventoryPart.GetItemWeight(cargo));
+            Assert.AreEqual(4, HandlingService.GetLiftStrengthRequirement(cargo));
+            var at = source.GetEntityPosition(cargo);
+            MovePlayer(source, at.x, at.y);
+            var pack = player.GetPart<InventoryPart>();
+            int weight = pack.GetCarriedWeight();
+            pack.MaxWeight = weight + 5;
+            Assert.False(InventorySystem.ExecuteCommand(new PickupCommand(cargo), player, source).Success);
+            Assert.AreEqual(at, source.GetEntityPosition(cargo));
+            pack.MaxWeight = weight + 6;
+            Assert.True(InventorySystem.ExecuteCommand(new PickupCommand(cargo), player, source).Success);
+            Assert.AreEqual(pack.MaxWeight, pack.GetCarriedWeight());
+            StandBy(b.zone, b.recipient);
+            int cached = manager.CachedZoneCount;
+            int drams = TradeSystem.GetDrams(player);
+
+            var offer = AcceptRow(b.recipient);
+            Assert.False(offer.IsDisabled);
+            foreach (string rendered in new[] { offer.Display + " " + offer.Hint, ReadOffer(b.request, b.zone) })
+            {
+                string text = rendered.ToLowerInvariant();
+                AssertRecoveryTerms(text, definition, name, bankBonus);
+                Assert.That(text, Does.Contain("already carry").And.Not.Contain("lb free").And.Not.Contain("need 6 lb")
+                    .And.Not.Contain("source is currently available"));
+            }
+            Assert.AreSame(player, cargo.GetPart<PhysicsPart>().InInventory);
+            Assert.That(pack.Objects.Count(item => item == cargo), Is.EqualTo(1));
+            Assert.IsNull(source.GetEntityCell(cargo));
+            Assert.AreEqual(cached, manager.CachedZoneCount);
+            Assert.AreEqual(drams, TradeSystem.GetDrams(player));
+            Assert.False(b.request.Accepted || b.request.Completed);
+            Assert.IsEmpty(RegionalSituationNotes.Read(player));
+        }
+
+        [TestCase("sumphold-oil")]
+        [TestCase("wellmeet-filters")]
+        public void RecoveryOfferDistinguishesRoomInThePackFromLiftingAndWalking(string id)
+        {
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            var pack = player.GetPart<InventoryPart>();
+            var strength = player.GetStat("Strength");
+            strength.BaseValue = 3;
+            int original = pack.GetCarriedWeight();
+            pack.MaxWeight = original + 6;
+            var offer = AcceptRow(b.recipient);
+            Assert.False(offer.IsDisabled);
+            foreach (string text in new[] { offer.Hint, ReadOffer(b.request, b.zone) })
+                Assert.That(text, Does.Contain("6 lb free").And.Contain("Strength 4 to lift").And.Not.Contain("cannot walk").IgnoreCase);
+
+            strength.BaseValue = 4;
+            pack.MaxWeight = -1;
+            int softLimit = pack.GetMaxCarryWeight();
+            Carry("SalvagedTimber", softLimit - original - 5);
+            Assert.AreEqual(softLimit - 5, pack.GetCarriedWeight());
+            pack.MaxWeight = pack.GetCarriedWeight() + 6;
+            offer = AcceptRow(b.recipient);
+            Assert.False(offer.IsDisabled);
+            foreach (string text in new[] { offer.Hint, ReadOffer(b.request, b.zone) })
+                Assert.That(text, Does.Contain("6 lb free").And.Contain("cannot walk").IgnoreCase);
+            Assert.False(manager.CachedZones.ContainsKey(RegionalSituations.Find(id).SourceZoneId));
+            Assert.False(b.request.Accepted);
+            Assert.IsEmpty(RegionalSituationNotes.Read(player));
+        }
+
+        private string ReadOffer(RegionalRequestPart request, Zone zone)
+        {
             MessageLog.Clear();
-            Assert.True(b.request.TryAct(player, b.zone, "read"));
-            Assert.That(MessageLog.GetMessages().Last(), Does.Contain("sealed consignment").And.Not.Contain("in your pack"));
+            Assert.True(request.TryAct(player, zone, "read"));
+            return MessageLog.GetMessages().Last();
+        }
+
+        private void AssertRecoveryTerms(string text, RegionalSituationDefinition definition, string name, bool bankBonus)
+        {
+            Assert.That(text, Does.Contain(name).And.Contain("6 lb")
+                .And.Contain($"{definition.RewardDrams} drams").And.Contain(Display(definition.RewardBlueprint)));
+            if (bankBonus) Assert.That(text, Does.Contain("3 extra drams if both marked banks stay intact"));
+            else Assert.That(text, Does.Not.Contain("marked bank").And.Not.Contain("extra drams"));
         }
 
         [Test]
@@ -181,7 +310,7 @@ namespace CavesOfOoo.Tests
 
             var blocked = DeliveryRow(b.recipient);
             Assert.That(blocked.DisabledReason, Does.Contain("12 drams").And.Contain("3 extra drams")
-                .And.Contain("if the marked bank"));
+                .And.Contain("if both marked banks"));
             Assert.That(blocked.Display, Does.Contain("sealed lamp-oil consignment"));
         }
 

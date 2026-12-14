@@ -1,0 +1,684 @@
+{
+  "checkpoints": {
+    "origin": {
+      "tick": 8780,
+      "zone": "Overworld.15.6.0",
+      "position": [
+        64,
+        18
+      ],
+      "hp": "37/42",
+      "drams": 6,
+      "packLb": 27,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 2
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 1
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          1
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 0,
+        "complete": 0
+      }
+    },
+    "lightened": {
+      "tick": 8780,
+      "zone": "Overworld.15.6.0",
+      "position": [
+        64,
+        18
+      ],
+      "hp": "37/42",
+      "drams": 6,
+      "packLb": 24,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 2
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "23282",
+          "quantity": 1
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          1
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 0,
+        "complete": 0
+      }
+    },
+    "direct-load": {
+      "tick": 9220,
+      "zone": "Overworld.16.6.0",
+      "position": [
+        31,
+        4
+      ],
+      "hp": "37/42",
+      "drams": 6,
+      "packLb": 33,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 2
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 1
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "player",
+          "quantity": 1
+        },
+        "regional:65:sumphold-oil:source": {
+          "item": "Sack",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          1
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 1,
+        "complete": 0
+      }
+    },
+    "direct-paid": {
+      "tick": 9330,
+      "zone": "Overworld.15.6.0",
+      "position": [
+        36,
+        4
+      ],
+      "hp": "37/42",
+      "drams": 21,
+      "packLb": 28,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 2
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          3
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 0,
+        "complete": 1
+      }
+    },
+    "depot-load": {
+      "tick": 9220,
+      "zone": "Overworld.16.6.0",
+      "position": [
+        31,
+        4
+      ],
+      "hp": "31/42",
+      "drams": 6,
+      "packLb": 30,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 2
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 1
+        },
+        "regional:65:sumphold-oil:source": {
+          "item": "Sack",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "23282",
+          "quantity": 1
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          1
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 1,
+        "complete": 0
+      }
+    },
+    "depot-paid": {
+      "tick": 9330,
+      "zone": "Overworld.15.6.0",
+      "position": [
+        36,
+        4
+      ],
+      "hp": "31/42",
+      "drams": 21,
+      "packLb": 25,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 2
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 2
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "23282",
+          "quantity": 1
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          3
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 0,
+        "complete": 1
+      }
+    },
+    "depot-returned": {
+      "tick": 9620,
+      "zone": "Overworld.15.6.0",
+      "position": [
+        64,
+        18
+      ],
+      "hp": "31/42",
+      "drams": 21,
+      "packLb": 28,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 2
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          3
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 0,
+        "complete": 1
+      }
+    },
+    "short-offer-pickup": {
+      "tick": 9210,
+      "zone": "Overworld.16.6.0",
+      "position": [
+        31,
+        4
+      ],
+      "hp": "36/42",
+      "drams": 6,
+      "packLb": 145,
+      "tracked": {
+        "regional:65:sumphold-oil:source": {
+          "item": "Sack",
+          "where": [
+            30,
+            3
+          ],
+          "quantity": 1
+        },
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 61
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 1
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          1
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 1,
+        "complete": 0
+      }
+    },
+    "heavy-after-unload": {
+      "tick": 8780,
+      "zone": "Overworld.15.6.0",
+      "position": [
+        64,
+        18
+      ],
+      "hp": "37/42",
+      "drams": 6,
+      "packLb": 142,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 61
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "23282",
+          "quantity": 1
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          1
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 0,
+        "complete": 0
+      }
+    },
+    "staged-heavy-pickup": {
+      "tick": 9230,
+      "zone": "Overworld.16.6.0",
+      "position": [
+        31,
+        4
+      ],
+      "hp": "34/42",
+      "drams": 6,
+      "packLb": 148,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 61
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 1
+        },
+        "regional:65:sumphold-oil:source": {
+          "item": "Sack",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "23282",
+          "quantity": 1
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          1
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 1,
+        "complete": 0
+      }
+    },
+    "staged-heavy-paid": {
+      "tick": 9340,
+      "zone": "Overworld.15.6.0",
+      "position": [
+        36,
+        4
+      ],
+      "hp": "34/42",
+      "drams": 21,
+      "packLb": 143,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 61
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 2
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "23282",
+          "quantity": 1
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          3
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 0,
+        "complete": 1
+      }
+    },
+    "heavy-continued": {
+      "tick": 9340,
+      "zone": "Overworld.15.6.0",
+      "position": [
+        36,
+        4
+      ],
+      "hp": "34/42",
+      "drams": 21,
+      "packLb": 143,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 61
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 2
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "23282",
+          "quantity": 1
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          3
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 0,
+        "complete": 1
+      }
+    },
+    "final-delivery": {
+      "tick": 9330,
+      "zone": "Overworld.15.6.0",
+      "position": [
+        36,
+        4
+      ],
+      "hp": "37/42",
+      "drams": 21,
+      "packLb": 28,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 2
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          3
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 0,
+        "complete": 1
+      }
+    },
+    "final-continued": {
+      "tick": 9330,
+      "zone": "Overworld.15.6.0",
+      "position": [
+        36,
+        4
+      ],
+      "hp": "37/42",
+      "drams": 21,
+      "packLb": 28,
+      "tracked": {
+        "2707": {
+          "item": "DriedMeat",
+          "where": "player",
+          "quantity": 2
+        },
+        "10241": {
+          "item": "SilverSand",
+          "where": "player",
+          "quantity": 2
+        },
+        "15129": {
+          "item": "PeatMalletHeadComponent",
+          "where": "player",
+          "quantity": 1
+        },
+        "23283": {
+          "item": "SalvagedTimber",
+          "where": "23282",
+          "quantity": 2
+        }
+      },
+      "merchantWardOil": [
+        [
+          "23152",
+          3
+        ]
+      ],
+      "merchantRequest": {
+        "accepted": 0,
+        "complete": 1
+      }
+    }
+  },
+  "privateLoadControl": {
+    "changedItemId": "2707",
+    "originalDriedMeat": 2,
+    "suppliedDriedMeat": 59,
+    "stagedTotal": 61,
+    "decodedBytesChangedPerStartingCopy": 1
+  },
+  "sourceBuildForBaseline": "e14d6602260dadda11ea113f591971667b1e4776",
+  "olderTravelerCopies": {
+    "pre-forge": {
+      "tick": 12797,
+      "zone": "Overworld.10.10.0",
+      "version": 8,
+      "cell": [
+        40,
+        4
+      ],
+      "hp": "43/43",
+      "money": 496,
+      "temper": 0,
+      "effects": [],
+      "packEntryCount": 31
+    },
+    "post-quench": {
+      "tick": 12837,
+      "zone": "Overworld.10.10.0",
+      "version": 8,
+      "cell": [
+        36,
+        6
+      ],
+      "hp": "43/43",
+      "money": 496,
+      "temper": 1,
+      "effects": [
+        "Electrified",
+        "Poison",
+        "Wet"
+      ],
+      "packEntryCount": 30
+    }
+  },
+  "productionMatchesBackupFiles": 4,
+  "nativeChecks": {
+    "before": {
+      "passed": 12,
+      "failed": 6,
+      "xmlSHA256": "6e972b094edc0a6e63d73be7511f34283ef888da73346691da842a53e9599207"
+    },
+    "final": {
+      "passed": 328,
+      "failed": 0,
+      "xmlSHA256": "4e7e29845e52aeea4dcfa3ead14475c2c7090e3beec8727b3c807dc38b93af0a"
+    }
+  }
+}

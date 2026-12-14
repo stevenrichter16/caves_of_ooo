@@ -1,3 +1,5 @@
+**December 13 — Freight from the Sumphold boatyard.** Brinna’s oil and Wellmeet’s filter-sand offers quote parcel weight, current pack space and payment. A light traveler delivered directly. A 145/150 lb traveler made room in the public crate and brought the six-pound sack back. Both paths paid the same 15 drams and one silver sand in Sumphold. [Freight comparison](Verification/MachineSystems/SumpholdDepot20261213/README.md)
+
 **December 13 — A camp garden and a trip to town.** A traveler made a hoe, grew two rounds of sumpsieve beside a portable still, sold three pads at Sumphold and returned for the second harvest. In matched conditions, waiting before watering saved one clean measure. [Camp garden playtest](Verification/MachineSystems/CampGarden20261213/README.md)
 
 **December 13 — Payment where Ressa collected the clay.** The original field box pays the same 16 drams as Ressa or the notice. Collecting there saved an eight-square walk. Fresh Continue retained the payment and buyer-held cargo. [Field payment playtest](Verification/MachineSystems/PeatBoxPayment20261213/README.md)

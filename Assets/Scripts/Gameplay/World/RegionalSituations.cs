@@ -18,6 +18,7 @@ namespace CavesOfOoo.Core
         public readonly RegionalSituationKind Kind;
         public readonly BiomeType SourceBiome;
         internal readonly string RecipientBlueprint, ResidentId, RecoveryCargoName;
+        internal string BankBonusText => Id == "sumphold-oil" ? " 3 extra drams if both marked banks stay intact." : "";
         internal readonly int SourceX,SourceY,RecipientX,RecipientY;
         internal readonly string RecipientName,RecipientProfile,RecipientFaction;
         internal RegionalSituationDefinition(string id, string title, string recipient, string source,
@@ -51,6 +52,8 @@ namespace CavesOfOoo.Core
             + " own speakers sell nothing, but one will give what its shelf holds to anyone"
             + " who offers blood, whatever it thinks of them.";
 
+        // Both recovery contracts use a sealed, one-handed sack.
+        internal const int SealedParcelWeight = 6;
         private const int IronSupplyRewardDrams = 24;
 
         private static readonly RegionalSituationDefinition[] definitions =
@@ -201,10 +204,10 @@ namespace CavesOfOoo.Core
                 if(physics.Solid)return;
                 var container=owner.GetPart<ContainerPart>();if(container!=null){if(container.Contents.Count!=0)return;owner.RemovePart(container);}
                 var stack=owner.GetPart<StackerPart>();if(stack!=null)owner.RemovePart(stack);
-                var handling=owner.GetPart<HandlingPart>();if(handling!=null){handling.Carryable=true;handling.Throwable=true;handling.Weight=6;}
+                var handling=owner.GetPart<HandlingPart>();if(handling!=null){handling.Carryable=true;handling.Throwable=true;handling.Weight=SealedParcelWeight;}
                 // Ordinary world sacks are not takeable. This explicitly
                 // authored, sealed consignment is a portable six-pound owner.
-                physics.Weight=6;physics.Takeable=true;
+                physics.Weight=SealedParcelWeight;physics.Takeable=true;
                 if(!owner.HasPart<DestructiblePart>())owner.AddPart(new DestructiblePart{HP=12,MaxHP=12});
                 var damage=owner.GetPart<DestructiblePart>();if(damage.HP<=0||damage.Gone||damage.Indestructible)return;
                 owner.Properties[CargoDefinition]=d.Id;owner.Properties[CargoInstance]=instance;
@@ -214,7 +217,7 @@ namespace CavesOfOoo.Core
                 owner.AddPart(new RegionalCargoPart());
                 owner.GetPart<RenderPart>().DisplayName=d.RecoveryCargoName;
                 owner.GetPart<ExaminablePart>().Text=d.Id=="sumphold-oil"
-                    ?"A sealed consignment for Sumphold's merchant. Its oil belongs in trade, not in the peat. Burning this wet ground releases marsh gas; leaving the marked bank intact earns a small preservation payment."
+                    ?"A sealed consignment for Sumphold's merchant. Burning the peat releases marsh gas. Return the sack with both marked banks intact to earn the extra payment."
                     :"Filter sand for Wellmeet's merchant. Height sun parches a bare head; headgear or actual shelter breaks the exposure. Carry the sealed consignment back intact.";
             }
             else if(d.ItemBlueprint=="ChoirIron")

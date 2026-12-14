@@ -62,14 +62,15 @@ namespace CavesOfOoo.Core
             if (item == null)
                 return 0;
 
-            int effectiveWeight = Math.Max(0, GetWeight(item));
-            int baseLift = (int)Math.Ceiling(effectiveWeight / 2.0);
-            if (GetGripType(item) == GripType.OneHand)
-                baseLift += 1;
+            return GetLiftStrengthRequirement(GetWeight(item), GetGripType(item), item.GetPart<HandlingPart>()?.MinLiftStrength ?? 0);
+        }
 
-            var handling = item.GetPart<HandlingPart>();
-            int minLiftStrength = handling?.MinLiftStrength ?? 0;
-            return Math.Max(baseLift, minLiftStrength);
+        internal static int GetLiftStrengthRequirement(int weight, GripType grip, int minimum = 0)
+        {
+            int baseLift = (int)Math.Ceiling(Math.Max(0, weight) / 2.0);
+            if (grip == GripType.OneHand)
+                baseLift += 1;
+            return Math.Max(baseLift, minimum);
         }
 
         public static int GetThrowStrengthRequirement(Entity item)

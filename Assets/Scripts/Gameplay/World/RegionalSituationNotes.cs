@@ -34,8 +34,8 @@ namespace CavesOfOoo.Core
                 +" drams and one "+ItemName(factory,definition.RewardBlueprint)+".";
             if(habitatPreserved.HasValue)
                 result+=habitatPreserved.Value
-                    ?" The marked bank was preserved at delivery; the payment includes three extra drams."
-                    :" The marked bank was not preserved at delivery; no preservation bonus was paid.";
+                    ?" Both marked banks were preserved at delivery. The payment includes three extra drams."
+                    :" At least one marked bank was not preserved at delivery. The payment was the base rate.";
             result+=" The goods joined the recipient's trade stock at delivery. If they remain available, "
                 +"their conversation offers trade; the goods may since have been sold. This request is settled and cannot pay again.";
             player.Properties[NoteKey(instance)]=result;
@@ -75,14 +75,15 @@ namespace CavesOfOoo.Core
             string goods=d.ItemCount+" x "+ItemName(factory,d.ItemBlueprint);
             string request=d.Kind==RegionalSituationKind.Supply
                 ?"Bring "+goods+"; bought or already carried goods are welcome."
-                :"Recover the marked sealed consignment containing "+goods+" intact; ordinary loose goods do not replace it.";
+                :"Payment requires the original sealed consignment containing "+goods+". Keep any loose goods.";
             string availability=!available.HasValue?" Source availability is unknown; it has not been checked."
+                :available.Value && d.Kind==RegionalSituationKind.Recovery?" The original parcel is accounted for."
                 :available.Value?" The marked source is currently available."
                 :d.Kind==RegionalSituationKind.Supply
                     ?" At this reading, the marked local supply is unavailable or exhausted. Outside goods still fulfill the request."
                     :" The marked consignment is unavailable. It cannot be accepted unless the original cargo becomes available again.";
             string warning=d.SourceBiome==BiomeType.Grovelands?" Choir law charges standing for digging local mineral veins. Some shallow ore caches hold iron-bearing washings. A hand sieve recovers the ore."
-                :d.SourceBiome==BiomeType.Sodden?" Follow the dry approach; heat makes peat release marsh gas. Leaving the marked bank intact earns three extra drams."
+                :d.SourceBiome==BiomeType.Sodden?" Follow the dry approach; heat makes peat release marsh gas." + d.BankBonusText
                 :d.SourceBiome==BiomeType.Beating?" Height exposure parches bare heads; headgear or actual interior shelter protects you."
                 :available==true?" The marked ripe rows can be harvested once, leaving stubble.":string.Empty;
             return "Source ("+d.SourceX+","+d.SourceY+"); return to "+who+" in "+d.RecipientName
