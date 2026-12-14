@@ -237,6 +237,26 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1.1, PlaceConsequences.PriceModifier(envoy), 1e-9, "you paid for it, so you pay for it");
         }
 
+        [Test] public void TheCounterDisclosesTheHigherLocalRateBeforeAnyPayment()
+        {
+            const string job = "lastcounter.retreat";
+            var counter = Place(CounterZone, "SaccharineEnvoy");
+            var envoy = Who(counter, "SaccharineEnvoy");
+            var pitch = ConcernConversation.BuildNode("pitch|" + job, envoy, player);
+            StringAssert.Contains("150 drams", pitch.Text);
+            StringAssert.Contains("10%", pitch.Text);
+            Assert.IsNull(ConcernConversation.Accept(envoy, player, job));
+            var payment = Choice(Status(envoy, job), "continuity surcharge");
+            StringAssert.Contains("150 drams", payment.Text);
+            StringAssert.Contains("higher shop prices", payment.Text);
+            TradeSystem.SetDrams(player, 149);
+            Assert.IsFalse(ConversationActions.TryExecuteAll(payment.Actions, envoy, player));
+            Tick();
+            Assert.AreEqual(149, TradeSystem.GetDrams(player));
+            Assert.False(Holds(CounterZone, "LastCounter.Underwritten"));
+            Assert.AreEqual(1.0, PlaceConsequences.PriceModifier(envoy), 1e-9);
+        }
+
         // ════════════════ Cinderhold: the drowned level ════════════════
 
         [Test] public void ThePumpTurnsForGoodOnlyWithIronAndOak()

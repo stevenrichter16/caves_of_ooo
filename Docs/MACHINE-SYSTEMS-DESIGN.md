@@ -1,3 +1,5 @@
+**Local prices as a lasting consequence.** At the Last Counter the player can pay to spare a trip or retrieve a ledger to keep the usual rates. The envoy now names the future buying and selling consequences before the commitment. [Last Counter comparison](Verification/MachineSystems/LastCounterTerms20261214/README.md)
+
 **A physical gift and a remembered favor.** A tepuibone chip braces an inscription and changes how the traveler is welcomed at the Quiet’s Door. Authored dialogue can acknowledge a completed world fact. A traveler who gained standing elsewhere still hears why the tender needs a chip. [Stump–Olderdeep playtest](Verification/MachineSystems/StumpFoundingTrust20261214/README.md)
 
 **Trust and an existing material service.** The Quiet’s elder directs strangers to an existing use for a tepuibone chip. The founding-wall tender can accept it from a neutral visitor and earn them enough standing to hear about the ward work. [Quiet’s Door playtest](Verification/MachineSystems/QuietDoorTrustDirections20261214/README.md)

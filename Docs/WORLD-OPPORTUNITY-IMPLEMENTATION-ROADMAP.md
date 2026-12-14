@@ -1,3 +1,5 @@
+**Second pass — Travel or underwrite a post.** The Last Counter’s two approaches changed the cost of later trade. A real ledger trip kept shop rates steady and cost the traveler health. Paying avoided that trip and raised local rates. [Last Counter comparison](Verification/MachineSystems/LastCounterTerms20261214/README.md)
+
 **Second pass — Harvest, carry and offer a mineral.** The pack held one of two Stump chips. The traveler could leave Olderdeep with that chip or give it to the tender and earn a hearing from Kelmra. The named landmark and remembered gift are verified on a copy of the existing traveler. [Stump–Olderdeep playtest](Verification/MachineSystems/StumpFoundingTrust20261214/README.md)
 
 **The Quiet’s Door, second pass.** A neutral visitor can use an existing mineral and service to earn standing for the ward-oil job. The elder explains whom to see and where to find a chip. [Quiet’s Door playtest](Verification/MachineSystems/QuietDoorTrustDirections20261214/README.md)
