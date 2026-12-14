@@ -116,6 +116,69 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, Foes(Arrive("Overworld.9.10.0")).Length, "only at the site");
         }
 
+        [TestCase(40, 12)]
+        [TestCase(2, 12)]
+        public void FirstArrivalGivesRoomToApproachAndKeepsTheSameFoes(int entryX, int entryY)
+        {
+            Accept();
+            var den = new Zone("Overworld.8.10.0");
+            current.RemoveEntity(player);
+            den.AddEntity(player, entryX, entryY);
+            current = den;
+            // A disconnected corner with available floor is a poor place for a quest target.
+            for (int y = 0; y < Zone.Height; y++)
+                den.AddEntity(factory.CreateEntity("Wall"), 24, y);
+            ConcernWorld.OnZoneEntered(player, den, arriving: true);
+            var foes = Foes(den);
+            Assert.AreEqual(3, foes.Length);
+            var cells = foes.Select(den.GetEntityPosition).ToArray();
+            Assert.AreEqual(3, cells.Distinct().Count());
+            foreach (var cell in cells)
+            {
+                Assert.GreaterOrEqual(System.Math.Max(System.Math.Abs(cell.x - entryX), System.Math.Abs(cell.y - entryY)), 9);
+                Assert.AreEqual(entryX < 24, cell.x < 24, "same side of the wall");
+            }
+            foreach (var other in cells.Skip(1))
+                Assert.LessOrEqual(System.Math.Max(System.Math.Abs(other.x - cells[0].x), System.Math.Abs(other.y - cells[0].y)), 2,
+                    "the group waits together when there is room");
+            ConcernWorld.OnZoneEntered(player, den, arriving: true);
+            CollectionAssert.AreEquivalent(foes, Foes(den));
+        }
+
+        [Test] public void CrampedEncounterKeepsItsFoesOnTheAvailableGround()
+        {
+            Accept();
+            var den = new Zone("Overworld.8.10.0");
+            current.RemoveEntity(player);
+            den.AddEntity(player, 40, 12);
+            current = den;
+            for (int x = 0; x < Zone.Width; x++)
+                for (int y = 0; y < Zone.Height; y++)
+                    if (y != 12 || x < 40 || x > 43) den.GenReservedCells.Add((x, y));
+            ConcernWorld.OnZoneEntered(player, den, arriving: true);
+            CollectionAssert.AreEquivalent(new[] { (41, 12), (42, 12), (43, 12) }, Foes(den).Select(den.GetEntityPosition));
+            Assert.AreEqual(0, NarrativeStatePart.Current.GetFact(ConcernRegistry.SlainFact(Id, "den")));
+        }
+
+        [Test] public void EnclosedArrivalDoesNotEarnCreditWithOpenGroundBeyondTheBlockage()
+        {
+            Accept();
+            var den = new Zone("Overworld.8.10.0");
+            current.RemoveEntity(player);
+            den.AddEntity(player, 2, 12);
+            current = den;
+            for (int x = 0; x < Zone.Width; x++)
+                for (int y = 0; y < Zone.Height; y++)
+                {
+                    if (x == 8 && y >= 11 && y <= 13) continue;
+                    den.GenReservedCells.Add((x, y));
+                    if (x == 3) den.AddEntity(factory.CreateEntity("Wall"), x, y);
+                }
+            ConcernWorld.OnZoneEntered(player, den, arriving: true);
+            CollectionAssert.AreEquivalent(new[] { (8, 11), (8, 12), (8, 13) }, Foes(den).Select(den.GetEntityPosition));
+            Assert.AreEqual(0, NarrativeStatePart.Current.GetFact(ConcernRegistry.SlainFact(Id, "den")));
+        }
+
         [Test] public void AFoeCarriesTheConcernsOwnNameButKeepsItsBody()
         {
             Load(gnomeName: "the one that digs");

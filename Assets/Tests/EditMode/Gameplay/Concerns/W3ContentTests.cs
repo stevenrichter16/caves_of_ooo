@@ -212,7 +212,10 @@ namespace CavesOfOoo.Tests
         [Test] public void WhatNestsInTheFirstCounterIsCleared()
         {
             var counter = Place(CounterZone, "SaccharineEnvoy"); var envoy = Who(counter, "SaccharineEnvoy");
+            var pitch = ConcernConversation.BuildNode("pitch|lastcounter.retreat", envoy, player);
+            StringAssert.Contains("buy panacea or a warded cloak here", pitch.Text);
             Assert.IsNull(ConcernConversation.Accept(envoy, player, "lastcounter.retreat"));
+            StringAssert.Contains("buy panacea or a warded cloak here", Status(envoy, "lastcounter.retreat").Text);
             Assert.AreEqual(OldCounterZone, ConcernWorld.SiteOf("lastcounter.retreat", "road"), "it nests in the first abandoned counter");
             var old = Visit(OldCounterZone);
             Assert.AreEqual(2, Foes(old).Count(f => f.BlueprintName == "DuneLurker"));
@@ -223,6 +226,7 @@ namespace CavesOfOoo.Tests
             MoveTo(counter);
             PlaceConsequences.OnZoneEntered(player, counter, arriving: true);
             Assert.GreaterOrEqual(ConcernItems.CountCarried(envoy, "Panacea"), 1, "expedition goods on the shelf");
+            Assert.GreaterOrEqual(ConcernItems.CountCarried(envoy, "WardedCloak"), 1);
             Assert.AreEqual(0.95, PlaceConsequences.PriceModifier(envoy), 1e-9);
         }
 

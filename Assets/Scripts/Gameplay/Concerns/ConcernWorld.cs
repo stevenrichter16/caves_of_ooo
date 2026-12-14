@@ -87,6 +87,9 @@ namespace CavesOfOoo.Concerns
         {
             if (player == null || zone == null || StoryletPart.Current == null || NarrativeStatePart.Current == null) return 0;
             var factory = ConversationActions.Factory;
+            var arrival = zone.GetEntityCell(player);
+            if (arrival == null) return 0;
+            bool[,] reachable = null;
             int placed = 0;
             foreach (var c in ConcernRegistry.All)
             {
@@ -95,19 +98,21 @@ namespace CavesOfOoo.Concerns
                 {
                     if (!a.HasConfront || SiteOf(c.Id, a.Id) != zone.ZoneID) continue;
                     if (NarrativeStatePart.Current.GetFact(PlacedFact(c.Id, a.Id)) > 0) continue;
-                    var at = zone.GetEntityPosition(player);
-                    int ax = Zone.Width - 1 - Math.Max(0, at.x), ay = Zone.Height - 1 - Math.Max(0, at.y);
+                    reachable ??= ConnectivityBuilder.FloodFill(zone, arrival.X, arrival.Y);
                     int here = 0, missed = 0;
+                    int groupX = Zone.Width - 1 - arrival.X, groupY = Zone.Height - 1 - arrival.Y;
                     string key = ConcernItems.CargoKey(c.Id, a.Id);
                     foreach (var f in a.Confront.Foes)
                         for (int i = 0; i < f.Count; i++)
                         {
                             var foe = factory?.CreateEntity(f.Blueprint);
-                            if (foe == null || !FindCellNear(zone, ax, ay, out int x, out int y)) { missed++; continue; }
+                            if (foe == null || !FindFoeCell(zone, arrival, reachable, groupX, groupY, out int x, out int y)) { missed++; continue; }
                             foe.Properties[FoeProperty] = key;
                             if (!string.IsNullOrWhiteSpace(f.Name) && foe.GetPart<RenderPart>() is RenderPart render) render.DisplayName = f.Name;
                             foe.AddPart(new AddFactWhenSlain { Fact = ConcernRegistry.SlainFact(c.Id, a.Id), Amount = 1 });
-                            if (zone.AddEntity(foe, x, y)) here++; else missed++;
+                            if (!zone.AddEntity(foe, x, y)) { missed++; continue; }
+                            if (here == 0) { groupX = x; groupY = y; }
+                            here++;
                         }
                     // A foe that could not be placed counts as gone, so the approach can never lock.
                     if (missed > 0) NarrativeStatePart.Current.AddFact(ConcernRegistry.SlainFact(c.Id, a.Id), missed);
@@ -117,6 +122,32 @@ namespace CavesOfOoo.Concerns
                 }
             }
             return placed;
+        }
+
+        // Atlas arrivals can land in the middle, where reflecting the arrival cell puts
+        // enemies beside the traveler. Allow an approach even when the reflection is close.
+        static bool FindFoeCell(Zone zone, Cell arrival, bool[,] reachable, int groupX, int groupY, out int x, out int y)
+        {
+            const int approachDistance = 9;
+            int bestSeparation = int.MinValue, bestOffset = int.MaxValue;
+            x = y = -1;
+            for (int cy = 2; cy < Zone.Height - 2; cy++)
+                for (int cx = 2; cx < Zone.Width - 2; cx++)
+                {
+                    // A trapped arrival can have no connected open ground. A legal site
+                    // beyond the blockage is preferable to awarding credit for a missing foe.
+                    int separation = reachable[cx, cy]
+                        ? Math.Min(approachDistance, Math.Max(Math.Abs(cx - arrival.X), Math.Abs(cy - arrival.Y)))
+                        : -1;
+                    int offset = Math.Abs(cx - groupX) + Math.Abs(cy - groupY);
+                    if (separation < bestSeparation || (separation == bestSeparation && offset >= bestOffset)) continue;
+                    if (!Open(zone, cx, cy)) continue;
+                    bestSeparation = separation;
+                    bestOffset = offset;
+                    x = cx;
+                    y = cy;
+                }
+            return x >= 0;
         }
 
         /// <summary>The property naming a placed guest's concern and approach ("id|approach").</summary>
