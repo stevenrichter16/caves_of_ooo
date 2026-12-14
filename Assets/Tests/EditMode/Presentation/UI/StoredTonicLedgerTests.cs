@@ -8,22 +8,27 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class InventoryLedgerInteractionTests
     {
-        [TestCase(2, false)]
-        [TestCase(1, false)]
-        [TestCase(2, true)]
-        public void ExpandedSatchelDrinksTheExactStoredTonicAndQueuesOneTurn(int doses, bool cancel)
+        [TestCase("HealingTonic", "FieldSatchel", "Drink", 2, false)]
+        [TestCase("HealingTonic", "FieldSatchel", "Drink", 1, false)]
+        [TestCase("HealingTonic", "FieldSatchel", "Drink", 2, true)]
+        [TestCase("KnitmossPad", "FieldSatchel", "Apply", 2, false)]
+        [TestCase("KnitmossPad", "CampBox", "Apply", 1, false)]
+        [TestCase("KnitmossPad", "BaseChest", "Apply", 2, true)]
+        public void ExpandedStorageUsesTheSelectedHealingItemAndQueuesOneTurn(
+            string blueprint, string containerBlueprint, string verb, int doses, bool cancel)
         {
             using var r = new Rig();
-            var tonic = r.Factory.CreateEntity("HealingTonic");
-            var looseTonic = r.Factory.CreateEntity("HealingTonic");
-            var vessel = r.Factory.CreateEntity("FieldSatchel");
+            var tonic = r.Factory.CreateEntity(blueprint);
+            var looseTonic = r.Factory.CreateEntity(blueprint);
+            var vessel = r.Factory.CreateEntity(containerBlueprint);
             tonic.GetPart<StackerPart>().StackCount = doses;
             looseTonic.GetPart<StackerPart>().StackCount = 2;
             var container = vessel.GetPart<ContainerPart>();
             Assert.True(container.AddItem(tonic));
             Assert.True(r.Pack.AddObject(vessel));
             Assert.True(r.Pack.AddObject(looseTonic));
-            Assert.True(tonic.GetPart<TonicPart>().Drink);
+            Assert.AreEqual(verb == "Drink", tonic.GetPart<TonicPart>().Drink);
+            int emptyFlasks = r.Pack.Objects.Count(item => item.BlueprintName == "TonicFlask");
             var hp = r.Player.GetStat("Hitpoints");
             hp.BaseValue = 10;
             int originalHp = hp.Value;
@@ -40,15 +45,17 @@ namespace CavesOfOoo.Tests
             var fallback = survivingRows[Math.Min(storedPosition, survivingRows.Length - 1)];
 
             var options = ((IList)Get(r.UI, "_ledgerCommands")).Cast<object>().ToArray();
-            var drinkRows = Enumerable.Range(0, options.Length).Where(index =>
-                ((string)Get(options[index], "Label")).StartsWith("Drink", StringComparison.Ordinal)).ToArray();
-            Assert.That(drinkRows, Has.Length.EqualTo(1), "The expanded child action menu must offer Drink.");
+            var useRows = Enumerable.Range(0, options.Length).Where(index =>
+                ((string)Get(options[index], "Label")).StartsWith(verb + " ", StringComparison.Ordinal)).ToArray();
+            Assert.That(useRows, Has.Length.EqualTo(1), $"The stored item must offer {verb}.");
+            Assert.AreEqual($"{verb} one {tonic.GetPart<RenderPart>().DisplayName} (one action)",
+                (string)Get(options[useRows[0]], "Label"));
             Assert.False(r.UI.ConsumePendingEverydayTurn(), "Opening the menu is free.");
 
             if (cancel)
                 Call(r.UI, "CancelLedgerPopup");
             else
-                r.ActivatePainted(r.FindHit("PopupRow", drinkRows[0]));
+                r.ActivatePainted(r.FindHit("PopupRow", useRows[0]));
 
             int remaining = cancel ? doses : doses - 1;
             if (remaining > 0)
@@ -62,6 +69,8 @@ namespace CavesOfOoo.Tests
                 Assert.IsEmpty(container.Contents);
                 Assert.IsNull(tonic.GetPart<PhysicsPart>().InInventory);
             }
+            Assert.AreEqual(emptyFlasks + (!cancel && verb == "Drink" ? 1 : 0),
+                r.Pack.Objects.Count(item => item.BlueprintName == "TonicFlask"));
             Assert.AreEqual(2, looseTonic.GetPart<StackerPart>().StackCount);
             Assert.AreSame(r.Player, looseTonic.GetPart<PhysicsPart>().InInventory);
             Assert.True(r.UI.IsOpen);
@@ -148,6 +157,31 @@ namespace CavesOfOoo.Tests
                 }
                 Assert.False(r.UI.ConsumePendingEverydayTurn());
             }
+        }
+
+        [TestCase("KnitmossPad", "prepared food")]
+        [TestCase("KnitmossPad", "unrecognized effect")]
+        [TestCase("ClaspbeanPulp", "cure")]
+        [TestCase("ShalebeanWax", "status")]
+        public void StoredGoodsWithOtherUsesRetainTheTakeAction(string blueprint, string kind)
+        {
+            using var r = new Rig();
+            var item = r.Factory.CreateEntity(blueprint);
+            var tonic = item.GetPart<TonicPart>();
+            if (kind == "prepared food") tonic.PreparedFood = true;
+            if (kind == "unrecognized effect") tonic.Effect = "Other";
+            var vessel = r.Factory.CreateEntity("FieldSatchel");
+            Assert.True(vessel.GetPart<ContainerPart>().AddItem(item));
+            Assert.True(r.Pack.AddObject(vessel));
+            r.Open();
+            r.Tab(1);
+            r.ActivatePainted(r.FindHit("Item", r.InventoryRow(vessel)));
+            r.ActivatePainted(r.FindHit("Item", r.InventoryRow(item)));
+            var labels = ((IList)Get(r.UI, "_ledgerCommands")).Cast<object>()
+                .Select(row => (string)Get(row, "Label")).ToArray();
+            CollectionAssert.Contains(labels, "Take to pack");
+            Assert.False(labels.Any(label => label.StartsWith("Apply ", StringComparison.Ordinal)));
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
         }
 
         [TestCase("2147483649d6")]

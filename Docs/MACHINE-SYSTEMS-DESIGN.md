@@ -1,3 +1,5 @@
+**Reach a healing item in a carried container.** The amount of immediate healing and the form of use determine whether a traveler can drink or apply one item directly from carried storage. The original stack pays the cost. A bottled dose returns a flask and a pad leaves no bottle. [Carried knitmoss playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)
+
 **Who received the letter, who can explain it, and who pays.** A visitor and the local host can share guest-right while knowing different things. A personal commission can ask for its original giver on return. Role-based jobs continue to share their normal service. [Wellmeet playtest](Verification/MachineSystems/WellmeetKeeper20261214/README.md)
 
 **Inspect a lasting repair where it was made.** Sill’s lamp identifies temporary light, a lasting repair, and a trained warden. The steady lamp can be left alone or used to find another local service. Only the actual placed lamp reads its village’s saved work. [Sill lantern playtest](Verification/MachineSystems/SillWatchLanternReader20261214/README.md)

@@ -11,6 +11,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Treat a wound from a carried bag
+
+The field satchel offered Drink for a healing tonic. A knitmoss pad in the same pocket offered only withdrawal, labelling and Back. Both are immediate self-healing items. The player can now apply one pad directly, spend the same turn, and keep the remainder in the bag. The native inventory also showed the satchel itself under Miscellaneous. A later check should compare all carried holders and make them easy to find by what they hold. [Carried pad playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)
+
 ## Know the load before taking it
 
 Can a traveler tell at a glance whether a find is worth making room for?

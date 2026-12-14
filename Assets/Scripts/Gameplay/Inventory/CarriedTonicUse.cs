@@ -24,7 +24,8 @@ namespace CavesOfOoo.Core
         readonly int units;
 
         internal Entity Item { get; }
-        internal string Label => (payload.drink ? "Drink " : "Apply ") + Item.GetDisplayName() + " (one action)";
+        internal string Label => (payload.drink ? "Drink one " : "Apply one ")
+            + InventoryPart.GetUnitDisplayName(Item) + " (one action)";
 
         CarriedTonicUse(Entity actor, Entity vessel, Entity item, Zone zone, TonicPart tonic)
         {
@@ -48,7 +49,8 @@ namespace CavesOfOoo.Core
         static bool SimpleHealing(Entity item, TonicPart tonic)
             => tonic != null && tonic.GetType() == typeof(TonicPart) && tonic.ParentEntity == item
                 && item.Parts.Count(part => part is TonicPart) == 1
-                && tonic.Effect == "Healing" && tonic.Duration == 0
+                && (string.IsNullOrEmpty(tonic.Effect) || tonic.Effect == "Healing")
+                && tonic.Duration == 0 && !tonic.IsPreparedFood && !item.HasPart<FoodPart>()
                 && DiceRoller.TryGetHealingRange(tonic.Healing, out _, out _) && string.IsNullOrEmpty(tonic.StatBoost)
                 && !item.HasPart<StatusTonicPart>() && !item.HasPart<CureTonicPart>()
                 && !item.HasPart<BrewItemPart>();

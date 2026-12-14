@@ -1,3 +1,5 @@
+**December 14 — Apply one pad in place.** An older Mac player reproduced the missing satchel action. A traveler in the corrected player used one knitmoss pad, retained the selection and continued with the other pad in the same satchel. [Carried knitmoss playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)
+
 **December 14 — Report to the host who sent you.** Wellmeet’s arriving keeper explains their visit. Varrik accepts the report and remembers the actual resolution. Verified the older keeper, the named return direction, a separate 45-dram payment, fresh Continue and 251 focused checks. [Wellmeet playtest](Verification/MachineSystems/WellmeetKeeper20261214/README.md)
 
 **December 14 — Sill’s watch lantern remembers the repair.** A traveler bought a grimoire copy for 41 drams, taught the warden, and examined his beacon after Continue. The lamp gives its saved condition and the warden stops requesting oil after the repair. The 347 focused native checks passed. [Sill lantern playtest](Verification/MachineSystems/SillWatchLanternReader20261214/README.md)
