@@ -1,3 +1,5 @@
+**December 13 — Payment where Ressa collected the clay.** The original field box pays the same 16 drams as Ressa or the notice. Collecting there saved an eight-square walk. Fresh Continue retained the payment and buyer-held cargo. [Field payment playtest](Verification/MachineSystems/PeatBoxPayment20261213/README.md)
+
 **December 13 — Brinna works at the forge.** Two waits beside Brinna turned one of three earned fire-moss into her daily special before trade. A traveler sold a camp still for 48, bought the exact sword for 57 and kept it through Continue. [Cinderhold playtest](Verification/MachineSystems/CinderholdLocalSmith20261213/README.md)
 
 **December 13 — Hospitality at Gantry.** Elveth names a guest at the torn pole. A second traveler declined and slept in the caravan tent. Both outcomes survived Continue. [Host, tent and saved outcomes](Verification/MachineSystems/GantryHostOath20261213/README.md)

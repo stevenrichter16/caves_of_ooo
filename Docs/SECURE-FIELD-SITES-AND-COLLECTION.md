@@ -1,5 +1,7 @@
 # Secure field sites and collection routes
 
+Ressa can leave her 16-dram clay payment at the original Peat Works camp box. The seller can also collect from Ressa or the cutters’ notice. All three settle the same account. [Field payment playtest](Verification/MachineSystems/PeatBoxPayment20261213/README.md)
+
 November 28, 2026. Design proposal in response to the player’s direction. A home or field installation can earn a dependable safety guarantee and become the source of real trade. A protected site and a viable route serve different purposes. Site investment keeps the belongings safe. Route work lets a buyer reach them and bring useful goods back to town.
 
 ## What the player would do

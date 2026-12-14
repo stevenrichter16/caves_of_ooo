@@ -436,7 +436,7 @@ namespace CavesOfOoo.Core
             => RouteWorkMenu.Visible(cell) && !PlacementCheck.ObservedGroundHazard(zone, cell)
                 ? GroundAt(zone, cell) : null;
 
-        private static string Placement(Entity fixture, Zone zone)
+        internal static string Placement(Entity fixture, Zone zone)
         {
             var cell = zone.GetEntityCell(fixture);
             var ground = GroundAt(zone, cell);

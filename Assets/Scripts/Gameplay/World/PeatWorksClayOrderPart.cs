@@ -15,12 +15,14 @@ namespace CavesOfOoo.Core
         internal const string BookPrefix = "PeatClayBook|";
         private const string CancelPrefix = "PeatClayCancel|";
         private const string PayoutPrefix = "PeatClayPayout|";
+        private const string BoxPayoutPrefix = "PeatClayBoxPayout|";
         private const string HandoverPrefix = "PeatClayHandover|";
 
         public override string Name => "PeatWorksClayOrder";
         public Entity Buyer, Rig, Seller, Still, Box, Cargo, Stock, LoadingGround;
         public int Budget, Escrow, Payout, Revision, DraftRevision, LoadingX, LoadingY, ExpiresAt;
         public string OrderID;
+        public string PayoutBoxPlacement;
         public PeatClayOrderPhase Phase;
         public bool RequiresLoadingGuard;
         public BookedFreightWalk PickupWalk;
@@ -74,7 +76,8 @@ namespace CavesOfOoo.Core
         internal void AppendPickupStatus(DescribeContext context, List<string> lines, Entity box)
         {
             var zone = context.Zone;
-            if (Seller == null || context.Viewer != Seller || !CurrentAccount(zone) || box != null && box != Box) return;
+            if (Seller == null || context.Viewer != Seller || !CurrentAccount(zone)
+                || box != null && (box != Box || !WorldResourceActions.DisclosedGroundOccupant(box, zone, zone.GetEntityCell(box)))) return;
             switch (Phase)
             {
                 case PeatClayOrderPhase.AwaitingPickup:
@@ -104,7 +107,8 @@ namespace CavesOfOoo.Core
                     break;
             }
             if (Payout == Price)
-                lines.Add($"Payment ready: {Price} drams. Collect at the cutters' notice"
+                lines.Add($"Payment ready: {Price} drams. " + (box != null && OriginalPaymentBox(box, zone)
+                    ? "Collect here, at the cutters' notice" : "Collect at the cutters' notice")
                     + (LocalGatheringClaims.Alive(Buyer) ? " or from Ressa." : "."));
             else if (Phase is PeatClayOrderPhase.Returning or PeatClayOrderPhase.Delivered or PeatClayOrderPhase.HandedOver
                 or PeatClayOrderPhase.KeptAfterRepair or PeatClayOrderPhase.Lost)
@@ -188,7 +192,7 @@ namespace CavesOfOoo.Core
                 int there = outward.Count;
                 string key = BookingKey(seller, buyer, plan, clay, landing, order?.Revision ?? 0, there, inward.Count);
                 string guard = plan.RequireLoadingGuard ? " Guard must reach pickup." : "";
-                const string payment = "No fee. Pay ready at pickup. Claim from Ressa or cutters' notice.";
+                const string payment = "No fee. Pay ready at pickup. Your box, Ressa or cutters' notice.";
                 string loaded = $"{inward.Count} loaded to rig.";
                 int pace = buyer.GetStatValue("Speed", TurnManager.DefaultSpeed);
                 int loadedPace = buyer.GetPart<InventoryPart>().SpeedWithAddedObject(clay);
@@ -379,6 +383,37 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        internal static bool IsBoxPayout(string command) => command?.StartsWith(BoxPayoutPrefix, StringComparison.Ordinal) == true;
+
+        private bool OriginalPaymentBox(Entity box, Zone zone)
+        {
+            if (box != Box || !FieldSitePart.StandingBox(box, zone) || !ExactGround(box, zone)
+                || !WorldResourceActions.DisclosedGroundOccupant(box, zone, zone.GetEntityCell(box))) return false;
+            string stamp = PayoutBoxPlacement;
+            // Earlier unpaid orders retained the original box placement on the agreed plan.
+            if (string.IsNullOrEmpty(stamp) && Still?.GetPart<FieldPickupPlanPart>() is { } plan
+                && plan.ParentEntity == Still && plan.SiteOwner == Seller && plan.Storage == box && plan.Revision == DraftRevision)
+                stamp = plan.StoragePlacement;
+            return !string.IsNullOrEmpty(stamp) && FieldPickupPlanPart.Placement(box, zone) == stamp;
+        }
+
+        private bool CanReachPaymentBox(Entity actor, Entity box, Zone zone) => actor == Seller
+            && PlayerCanUse(actor, box, zone) && OriginalPaymentBox(box, zone);
+
+        internal void AddBoxPayment(Entity actor, Entity box, Zone zone, InventoryActionList rows)
+        {
+            if (Payout == Price && CanReachPaymentBox(actor, box, zone))
+                rows?.AddActionWithHint("CollectPeatClay", $"collect clay payment ({Price} drams)", Key(BoxPayoutPrefix),
+                    "Take the payment Ressa left at pickup.", '\0', 57, time: ActionTime.Free);
+        }
+
+        internal bool TakeBoxPayment(Entity actor, Entity box, Zone zone, string command, InventoryTransaction tx)
+        {
+            bool Near() => CanReachPaymentBox(actor, box, zone);
+            return tx != null && Payout == Price && command == Key(BoxPayoutPrefix) && Near()
+                && tx.TryClaim(box, actor, BoxPayoutPrefix) && Pay(actor, zone, tx, Near);
+        }
+
         private bool Cancel(Entity actor, Zone zone, InventoryTransaction tx, Func<bool> nearby = null)
         {
             if (Phase != PeatClayOrderPhase.AwaitingPickup || Escrow != Price || Budget != 0
@@ -482,8 +517,25 @@ namespace CavesOfOoo.Core
             tx.Do(null, destination.Restore);
             if (!destination.Apply(() => inventory.AddRetrievedObject(Cargo)) || !CarryingBoth()) return false;
             var walk = PickupWalk;
-            tx.Do(() => { Box.RemovePart(mark); Phase = PeatClayOrderPhase.Returning; Escrow = 0; Payout = Price; PickupWalk = null; },
-                () => { Box.AddPart(mark); Phase = PeatClayOrderPhase.AwaitingPickup; Escrow = Price; Payout = 0; PickupWalk = walk; });
+            var oldPlacement = PayoutBoxPlacement;
+            string placement = Still.GetPart<FieldPickupPlanPart>().StoragePlacement;
+            tx.Do(() =>
+            {
+                Box.RemovePart(mark);
+                Phase = PeatClayOrderPhase.Returning;
+                Escrow = 0;
+                Payout = Price;
+                PickupWalk = null;
+                PayoutBoxPlacement = placement;
+            }, () =>
+            {
+                Box.AddPart(mark);
+                Phase = PeatClayOrderPhase.AwaitingPickup;
+                Escrow = Price;
+                Payout = 0;
+                PickupWalk = walk;
+                PayoutBoxPlacement = oldPlacement;
+            });
             tx.BeforeCommit(() => CurrentAccount(zone) && LayoutCurrent(zone) && Box.GetPart<ContainerPart>() == box
                 && !box.Contents.Contains(Cargo) && CarryingBoth() && zone.GetEntityCell(Buyer) == Landing(zone)
                 && FitsWhileLoaded() && LandingSafe(zone) && LocalPorterPart.CanDoLocalWork(Buyer, zone)

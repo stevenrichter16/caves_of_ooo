@@ -1,3 +1,5 @@
+**Collect a field sale at its source.** Ressa’s clay payment becomes claimable at the seller’s original camp-box placement when the physical pickup succeeds. The box, buyer and notice draw from one account. Losing access to the box leaves the other claim points available. [Field payment playtest](Verification/MachineSystems/PeatBoxPayment20261213/README.md)
+
 **A weaponsmith can spend a working turn at the forge.** A due lot, a physically held input and a ready forge within two clear squares let the traveler witness the work. Shop visits and local pickup orders share that lot. A smith walking away preserves the materials for later. [Cinderhold playtest](Verification/MachineSystems/CinderholdLocalSmith20261213/README.md)
 
 **December 13 — Hospitality at Gantry.** A host can name a traveler guest while the public guest-cloth is torn. Gantry’s host directs travelers to the roofed caravan tent for shelter. Rehanging the cloth provides an additional public rest and drying site. [Host, tent and saved outcomes](Verification/MachineSystems/GantryHostOath20261213/README.md)

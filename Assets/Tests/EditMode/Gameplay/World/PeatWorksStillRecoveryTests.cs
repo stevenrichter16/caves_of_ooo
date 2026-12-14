@@ -660,6 +660,155 @@ namespace CavesOfOoo.Tests
             CollectionAssert.DoesNotContain(Pack.Objects, cargo);
         }
 
+        private InventoryAction BoxPayment(Entity box, Entity actor = null) =>
+            WorldMenuLayout.Target(box, works.GetEntityCell(box), actor ?? player)
+                .SingleOrDefault(row => row.Name == "CollectPeatClay" && !row.IsDisabled);
+
+        private PeatWorksClayOrderPart BookPickupForBox()
+        {
+            var cutter = works.GetReadOnlyEntitiesWithPart<PeatWorksCutterPart>().Single();
+            var quote = Menu(cutter).Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            return works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SellerCanCollectTheSingleEarnedPaymentAtTheSourceBox(bool legacySave)
+        {
+            var (cutter, still, box, clay) = PrepareClaySale();
+            int before = TradeSystem.GetDrams(player);
+            var order = BookPickupForBox();
+            Assert.True(works.MoveEntity(player, 41, 3));
+            Assert.That((order.Escrow, order.Payout), Is.EqualTo((16, 0)));
+            Assert.AreSame(clay, box.GetPart<ContainerPart>().Contents.Single());
+            Assert.IsNull(BoxPayment(box), "Reserved money cannot be collected while the clay is still in the box.");
+
+            Assert.True(works.MoveEntity(player, 44, 1));
+            for (int i = 0; i < 40 && order.Phase == PeatClayOrderPhase.AwaitingPickup; i++) AIBoredEvent.Check(cutter);
+            Assert.That((order.Phase, order.Escrow, order.Payout), Is.EqualTo((PeatClayOrderPhase.Returning, 0, 16)));
+            Assert.IsEmpty(box.GetPart<ContainerPart>().Contents);
+            Assert.AreSame(cutter, clay.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(before, TradeSystem.GetDrams(player));
+
+            if (legacySave)
+            {
+                // Older earned accounts have the booked plan but no separate payout placement field.
+                typeof(PeatWorksClayOrderPart).GetField("PayoutBoxPlacement")?.SetValue(order, null);
+                using var archive = new MemoryStream();
+                GameSessionState.Capture("legacy-peat-pickup-pay", "traveler", manager, null, player).Save(new SaveWriter(archive));
+                archive.Position = 0;
+                var resumed = GameSessionState.Load(new SaveReader(archive, scope.Factory));
+                works = resumed.ZoneManager.ActiveZone;
+                SettlementRuntime.ActiveZone = works;
+                player = resumed.Player;
+                order = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+                Assert.AreEqual(box.ID, order.Box.ID);
+                box = order.Box;
+                cutter = order.Buyer;
+                clay = order.Cargo;
+            }
+            else still.GetPart<FieldPickupPlanPart>().Revision++;
+
+            Assert.True(works.MoveEntity(player, 40, 2));
+            var sourceCell = works.GetEntityCell(box);
+            sourceCell.IsVisible = sourceCell.Explored = true;
+            var claim = BoxPayment(box);
+            Assert.NotNull(claim, "The actual C menu on the source box should offer the same earned payment.");
+            Assert.That(claim.Display, Does.Contain("16 drams"));
+            Assert.AreEqual(ActionTime.Free, claim.Time);
+            Assert.True(InventorySystem.PerformAction(player, claim.Via ?? box, claim.Command, works));
+            Assert.AreEqual(before + 16, TradeSystem.GetDrams(player));
+            Assert.AreEqual(0, order.Payout);
+            Assert.AreSame(cutter, clay.GetPart<PhysicsPart>().InInventory);
+            Assert.IsNull(BoxPayment(box));
+            Assert.False(InventorySystem.PerformAction(player, claim.Via ?? box, claim.Command, works));
+
+            Assert.True(works.MoveEntity(player, 44, 1));
+            for (int i = 0; i < 40 && order.Phase == PeatClayOrderPhase.Returning; i++) AIBoredEvent.Check(cutter);
+            Assert.AreEqual(PeatClayOrderPhase.Delivered, order.Phase);
+            Assert.True(works.MoveEntity(player, 55, 4));
+            Assert.False(Menu(cutter).Any(row => row.Name == "CollectPeatClay"));
+            Assert.True(works.MoveEntity(player, 8, 10));
+            works.GetCell(8, 11).IsVisible = works.GetCell(8, 11).Explored = true;
+            Assert.False(Menu(order.ParentEntity).Any(row => row.Name == "CollectPeatClay"));
+            Assert.AreEqual(before + 16, TradeSystem.GetDrams(player));
+        }
+
+        [Test]
+        public void BoxPaymentRefusesAChangedPlacementAReplacementAnOutsiderAndRemoteRedemption()
+        {
+            var (cutter, _, box, _) = PrepareClaySale();
+            int before = TradeSystem.GetDrams(player);
+            var order = BookPickupForBox();
+            Assert.True(works.MoveEntity(player, 44, 1));
+            for (int i = 0; i < 80 && order.Phase != PeatClayOrderPhase.Delivered; i++) AIBoredEvent.Check(cutter);
+            Assert.AreEqual(PeatClayOrderPhase.Delivered, order.Phase);
+            Assert.True(works.MoveEntity(player, 41, 3));
+            var claim = BoxPayment(box);
+            Assert.NotNull(claim);
+
+            var sourceCell = works.GetEntityCell(box);
+            var render = box.GetPart<RenderPart>();
+            string QuickBoxState()
+            {
+                var lines = new List<string>();
+                StateReader.Collect(box, false, works, sourceCell, player, lines);
+                return string.Join("\n", lines);
+            }
+            Assert.True(sourceCell.IsVisible && sourceCell.Explored && render.Visible);
+            Assert.That(QuickBoxState(), Does.Contain("16 drams"));
+            render.Visible = false;
+            Assert.True(sourceCell.IsVisible && sourceCell.Explored);
+            Assert.IsNull(BoxPayment(box));
+            Assert.That(QuickBoxState(), Does.Not.Contain("16 drams").And.Not.Contain("Payment ready"));
+            Assert.False(InventorySystem.PerformAction(player, claim.Via ?? box, claim.Command, works));
+            Assert.AreEqual(16, order.Payout);
+            Assert.AreEqual(before, TradeSystem.GetDrams(player));
+            render.Visible = true;
+            Assert.NotNull(BoxPayment(box));
+
+            var outsider = scope.Factory.CreateEntity("Player");
+            Assert.True(works.AddEntity(outsider, 40, 2));
+            Assert.IsNull(BoxPayment(box, outsider));
+            Assert.False(InventorySystem.PerformAction(outsider, claim.Via ?? box, claim.Command, works));
+            Assert.True(works.RemoveEntity(outsider));
+
+            Assert.True(works.MoveEntity(player, 44, 1));
+            Assert.IsNull(BoxPayment(box));
+            Assert.False(InventorySystem.PerformAction(player, claim.Via ?? box, claim.Command, works));
+            Assert.True(works.MoveEntity(player, 41, 3));
+            Assert.True(Menu(box).Any(row => row.Name == "MoveFixture" && !row.IsDisabled));
+            var destination = new[] { (40, 4), (40, 2), (41, 2), (42, 3), (42, 4) }
+                .First(cell => HeldFixtureActions.CanMoveTo(player, box, works, cell.Item1, cell.Item2, out _));
+            string movement = HeldFixtureActions.MoveCommand(works, box, destination.Item1, destination.Item2);
+            Assert.True(InventorySystem.PerformAction(player, box, movement, works));
+            Assert.That(works.GetEntityPosition(box), Is.Not.EqualTo((40, 3)));
+            var at = works.GetEntityCell(box);
+            at.IsVisible = at.Explored = true;
+            Assert.IsNull(BoxPayment(box));
+            Assert.False(InventorySystem.PerformAction(player, claim.Via ?? box, claim.Command, works));
+
+            // A solid box moved next to its former square can block another box's placement.
+            var takeUp = Menu(box).Single(row => row.Name == "TakeUpFixture" && !row.IsDisabled);
+            Assert.True(InventorySystem.PerformAction(player, box, takeUp.Command, works));
+            Assert.Contains(box, Pack.Objects);
+            var otherBox = Carry("CampBox");
+            var setDown = InventorySystem.GetActions(player, otherBox)
+                .Single(row => row.Name == "SetDownFixture" && !row.IsDisabled && row.TargetCells?.Contains((40, 3)) == true);
+            Assert.True(InventorySystem.PerformAction(player, otherBox, setDown.Command, works));
+            Assert.That(works.GetEntityPosition(otherBox), Is.EqualTo((40, 3)));
+            Assert.IsNull(BoxPayment(otherBox));
+            Assert.False(InventorySystem.PerformAction(player, otherBox, claim.Command, works));
+            Assert.AreEqual(16, order.Payout);
+            Assert.AreEqual(before, TradeSystem.GetDrams(player));
+
+            Assert.True(works.MoveEntity(player, 55, 4));
+            var fallback = Menu(cutter).Single(row => row.Name == "CollectPeatClay" && !row.IsDisabled);
+            Assert.True(InventorySystem.PerformAction(player, cutter, fallback.Command, works));
+            Assert.AreEqual(before + 16, TradeSystem.GetDrams(player));
+        }
+
         [Test]
         public void RessaWearsSuppliedArmorOnTheSameBlockedAndResumedPickup()
         {

@@ -145,7 +145,8 @@ namespace CavesOfOoo.Core
             && command?.StartsWith(FairWeatherDryingPart.AwningPrefix, StringComparison.Ordinal) == true;
         public bool OwnsInventoryReceipt(string command) => SupportsGuardAssignment && FieldSiteAssignments.IsCommand(command)
             || SupportsPickupPlan && FieldPickupPlanPart.IsCommand(command)
-            || Kind == CampKinds.Box && (PeatWorksClayOrderPart.IsSupplyCommand(command) || PorterMealCache.IsCommand(command))
+            || Kind == CampKinds.Box && (PeatWorksClayOrderPart.IsSupplyCommand(command)
+                || PeatWorksClayOrderPart.IsBoxPayout(command) || PorterMealCache.IsCommand(command))
             || IsDryingCommand(command);
 
         /// <summary>
@@ -299,6 +300,7 @@ namespace CavesOfOoo.Core
             if (Kind == CampKinds.Box)
             {
                 PeatWorksClayOrderPart.AddSupplyActions(actor, ParentEntity, actor?.SpatialZone, rows);
+                PeatWorksClayOrderPart.At(zone)?.AddBoxPayment(actor, ParentEntity, zone, rows);
                 PorterMealCache.AddActions(actor, ParentEntity, zone, rows);
             }
             if (SupportsShelteredDrying)
@@ -345,6 +347,11 @@ namespace CavesOfOoo.Core
                 if (Kind == CampKinds.Box && PorterMealCache.IsCommand(command))
                 {
                     e.Handled = PorterMealCache.TryAct(actor, ParentEntity, zone, command, transaction);
+                    return !e.Handled;
+                }
+                if (Kind == CampKinds.Box && PeatWorksClayOrderPart.IsBoxPayout(command))
+                {
+                    e.Handled = PeatWorksClayOrderPart.At(zone)?.TakeBoxPayment(actor, ParentEntity, zone, command, transaction) == true;
                     return !e.Handled;
                 }
                 if (OwnsInventoryReceipt(command))

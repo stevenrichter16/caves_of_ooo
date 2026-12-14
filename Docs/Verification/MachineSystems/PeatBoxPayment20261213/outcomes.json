@@ -1,0 +1,285 @@
+{
+  "field": {
+    "before": {
+      "zone": "Overworld.17.7.0",
+      "tick": 4650,
+      "hp": "29/43",
+      "playerAt": [
+        57,
+        14
+      ],
+      "drams": 0,
+      "buyerAt": [
+        56,
+        7
+      ],
+      "boxAt": [
+        57,
+        15
+      ],
+      "cargoID": "17855",
+      "cargoAt": null,
+      "custody": "buyer",
+      "order": {
+        "Budget": 0,
+        "Escrow": 0,
+        "Payout": 16,
+        "Phase": 2,
+        "LoadingX": 56,
+        "LoadingY": 15,
+        "ExpiresAt": 5605,
+        "Revision": 1,
+        "Cargo": 17661,
+        "Stock": 17662,
+        "sameCargo": true,
+        "savedRouteFirm": false
+      }
+    },
+    "collected": {
+      "zone": "Overworld.17.7.0",
+      "tick": 4650,
+      "hp": "29/43",
+      "playerAt": [
+        57,
+        14
+      ],
+      "drams": 16,
+      "buyerAt": [
+        56,
+        7
+      ],
+      "boxAt": [
+        57,
+        15
+      ],
+      "cargoID": "17855",
+      "cargoAt": null,
+      "custody": "buyer",
+      "order": {
+        "Budget": 0,
+        "Escrow": 0,
+        "Payout": 0,
+        "Phase": 2,
+        "LoadingX": 56,
+        "LoadingY": 15,
+        "ExpiresAt": 5605,
+        "Revision": 1,
+        "Cargo": 17661,
+        "Stock": 17662,
+        "sameCargo": true,
+        "savedRouteFirm": false
+      }
+    },
+    "continued": {
+      "zone": "Overworld.17.7.0",
+      "tick": 4650,
+      "hp": "29/43",
+      "playerAt": [
+        57,
+        14
+      ],
+      "drams": 16,
+      "buyerAt": [
+        56,
+        7
+      ],
+      "boxAt": [
+        57,
+        15
+      ],
+      "cargoID": "17855",
+      "cargoAt": null,
+      "custody": "buyer",
+      "order": {
+        "Budget": 0,
+        "Escrow": 0,
+        "Payout": 0,
+        "Phase": 2,
+        "LoadingX": 56,
+        "LoadingY": 15,
+        "ExpiresAt": 5605,
+        "Revision": 1,
+        "Cargo": 17661,
+        "Stock": 17662,
+        "sameCargo": true,
+        "savedRouteFirm": false
+      }
+    }
+  },
+  "alternatives": {
+    "back-at-rig": {
+      "zone": "Overworld.17.7.0",
+      "tick": 4735,
+      "hp": "29/43",
+      "playerAt": [
+        55,
+        6
+      ],
+      "drams": 0,
+      "buyerAt": [
+        55,
+        5
+      ],
+      "boxAt": [
+        57,
+        15
+      ],
+      "cargoID": "17855",
+      "cargoAt": null,
+      "custody": "buyer",
+      "order": {
+        "Budget": 0,
+        "Escrow": 0,
+        "Payout": 16,
+        "Phase": 3,
+        "LoadingX": 56,
+        "LoadingY": 15,
+        "ExpiresAt": 5605,
+        "Revision": 1,
+        "Cargo": 17661,
+        "Stock": 17662,
+        "sameCargo": true,
+        "savedRouteFirm": false
+      }
+    },
+    "ressa-paid": {
+      "zone": "Overworld.17.7.0",
+      "tick": 4735,
+      "hp": "29/43",
+      "playerAt": [
+        55,
+        6
+      ],
+      "drams": 16,
+      "buyerAt": [
+        55,
+        5
+      ],
+      "boxAt": [
+        57,
+        15
+      ],
+      "cargoID": "17855",
+      "cargoAt": null,
+      "custody": "buyer",
+      "order": {
+        "Budget": 0,
+        "Escrow": 0,
+        "Payout": 0,
+        "Phase": 3,
+        "LoadingX": 56,
+        "LoadingY": 15,
+        "ExpiresAt": 5605,
+        "Revision": 1,
+        "Cargo": 17661,
+        "Stock": 17662,
+        "sameCargo": true,
+        "savedRouteFirm": false
+      }
+    },
+    "new-delivery": {
+      "zone": "Overworld.17.7.0",
+      "tick": 4655,
+      "hp": "29/43",
+      "playerAt": [
+        55,
+        6
+      ],
+      "drams": 0,
+      "buyerAt": [
+        56,
+        7
+      ],
+      "boxAt": [
+        57,
+        15
+      ],
+      "cargoID": "17855",
+      "cargoAt": null,
+      "custody": "buyer",
+      "order": {
+        "Budget": 0,
+        "Escrow": 0,
+        "Payout": 16,
+        "Phase": 2,
+        "LoadingX": 56,
+        "LoadingY": 15,
+        "ExpiresAt": 5605,
+        "Revision": 1,
+        "Cargo": 17661,
+        "Stock": 17662,
+        "sameCargo": true,
+        "savedRouteFirm": false
+      }
+    },
+    "new-paid": {
+      "zone": "Overworld.17.7.0",
+      "tick": 4740,
+      "hp": "29/43",
+      "playerAt": [
+        57,
+        14
+      ],
+      "drams": 16,
+      "buyerAt": [
+        55,
+        5
+      ],
+      "boxAt": [
+        57,
+        15
+      ],
+      "cargoID": "17855",
+      "cargoAt": null,
+      "custody": "buyer",
+      "order": {
+        "Budget": 0,
+        "Escrow": 0,
+        "Payout": 0,
+        "Phase": 3,
+        "LoadingX": 56,
+        "LoadingY": 15,
+        "ExpiresAt": 5605,
+        "Revision": 1,
+        "Cargo": 17661,
+        "Stock": 17662,
+        "sameCargo": true,
+        "savedRouteFirm": false
+      }
+    }
+  },
+  "saves": {
+    "pre-forge": {
+      "tick": 12797,
+      "zone": "Overworld.10.10.0",
+      "version": 8,
+      "cell": [
+        40,
+        4
+      ],
+      "hp": "43/43",
+      "money": 496,
+      "temper": 0,
+      "effects": [],
+      "packEntryCount": 31
+    },
+    "post-quench": {
+      "tick": 12837,
+      "zone": "Overworld.10.10.0",
+      "version": 8,
+      "cell": [
+        36,
+        6
+      ],
+      "hp": "43/43",
+      "money": 496,
+      "temper": 1,
+      "effects": [
+        "Electrified",
+        "Poison",
+        "Wet"
+      ],
+      "packEntryCount": 30
+    }
+  }
+}
