@@ -11,7 +11,7 @@ namespace CavesOfOoo.Rendering
 {
     public partial class InventoryUI
     {
-        struct LedgerCommand { public string Label; public Action Run; public Entity Item; }
+        struct LedgerCommand { public string Label; public string Hint; public Action Run; public Entity Item; }
         readonly List<LedgerCommand> _ledgerCommands = new List<LedgerCommand>(10);
         bool _ledgerCommandsOpen;
         int _ledgerCommandIndex;
@@ -155,8 +155,8 @@ namespace CavesOfOoo.Rendering
             AddLedgerCommand("Close inventory", Close);
             _ledgerCommandsOpen = true; Render();
         }
-        void AddLedgerCommand(string label, Action run, Entity item = null)
-            => _ledgerCommands.Add(new LedgerCommand { Label = label, Run = run, Item = item });
+        void AddLedgerCommand(string label, Action run, Entity item = null, string hint = null)
+            => _ledgerCommands.Add(new LedgerCommand { Label = label, Run = run, Item = item, Hint = hint });
         void ExecuteLedgerCommand(int index)
         {
             if (index < 0 || index >= _ledgerCommands.Count) return;
@@ -206,6 +206,7 @@ namespace CavesOfOoo.Rendering
                 title = _ledgerCommandTitle; count = _ledgerCommands.Count; cursor = _ledgerCommandIndex;
                 if (_dropAmountItem != null) owner = "Type an amount or use left and right. A selects all.";
                 label = i => _ledgerCommands[i].Label;
+                hint = i => _ledgerCommands[i].Hint;
                 item = i => _ledgerCommands[i].Item;
             }
             else if (_displaceConfirm != null)

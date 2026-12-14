@@ -159,15 +159,120 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("SumpsievePad", "gas poison", false)]
+        [TestCase("SumpsievePad", "poison", false)]
+        [TestCase("Antidote", "gas poison", true)]
+        [TestCase("Panacea", "all ailments", true)]
+        [TestCase("KnotflaxBandage", "bleeding", false)]
+        [TestCase("ClaspbeanPulp", "bleeding", false)]
+        [TestCase("MargincressRibbon", "bleeding", false)]
+        [TestCase("BurnSalve", "burning", false)]
+        [TestCase("SootrootPulp", "burning", false)]
+        [TestCase("AbsentmintLeaf", "confusion", false)]
+        [TestCase("BrinebuttonPaste", "fungus", false)]
+        [TestCase("SumpsievePad", "no matching ailment", false)]
+        public void UseOneStoredCureThroughThePack(string blueprint, string treatment, bool bottled)
+        {
+            using var r = new Rig();
+            var item = r.Factory.CreateEntity(blueprint);
+            item.GetPart<StackerPart>().StackCount = 2;
+            var bag = r.Factory.CreateEntity("FieldSatchel");
+            Assert.True(bag.GetPart<ContainerPart>().AddItem(item));
+            Assert.True(r.Pack.AddObject(bag));
+            var conditions = PaidSelfConsumptionInputTests.ConditionsToTreat(treatment);
+            var unrelated = PaidSelfConsumptionInputTests.UnrelatedCondition(treatment);
+            foreach (var effect in conditions) Assert.True(r.Player.ApplyEffect(effect, null, r.UI.CurrentZone));
+            Assert.True(r.Player.ApplyEffect(unrelated, null, r.UI.CurrentZone));
+            var looseActions = new InventoryActionList();
+            var offer = GameEvent.New("GetInventoryActions");
+            offer.SetParameter("Actions", (object)looseActions);
+            item.FireEventAndRelease(offer);
+            var looseHint = looseActions.Actions.Single(action => action.Command == "ApplyTonic").Hint;
+            Assert.That(looseHint, Is.Not.Null.And.Not.Empty);
+            var effects = r.Player.GetPart<StatusEffectsPart>();
+            var hp = r.Player.GetStat("Hitpoints");
+            int before = hp.Value;
+            r.Open();
+            r.Tab(1);
+            r.ActivatePainted(r.FindHit("Item", r.InventoryRow(bag)));
+            r.ActivatePainted(r.FindHit("Item", r.InventoryRow(item)));
+            var row = ((IList)Get(r.UI, "_ledgerCommands")).Cast<object>().First();
+            StringAssert.StartsWith(bottled ? "Drink one " : "Apply one ", (string)Get(row, "Label"));
+            Assert.That(r.Labels().Any(text => text.Content == looseHint), "Show the same use hint as the loose remedy.");
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+            r.ActivatePainted(r.FindHit("PopupRow", 0));
+            Assert.True(r.UI.IsOpen);
+            Assert.True(r.UI.ConsumePendingEverydayTurn());
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+            Assert.AreSame(item, Call(r.UI, "ConsumePendingHealingSelection"));
+            Assert.AreEqual(before, hp.Value);
+            foreach (var effect in conditions) CollectionAssert.DoesNotContain(effects.GetAllEffects(), effect);
+            CollectionAssert.Contains(effects.GetAllEffects(), unrelated);
+            Assert.AreEqual(1, item.GetPart<StackerPart>().StackCount);
+            Assert.AreSame(bag, item.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(bottled ? 1 : 0, r.Pack.Objects.Count(o => o.BlueprintName == "TonicFlask"));
+        }
+
+        [TestCase("different cure")]
+        [TestCase("replaced cure part")]
+        [TestCase("different empty bottle")]
+        [TestCase("changed trade restriction")]
+        public void ChangedStoredRemedyLeavesBothTheConditionAndDoseIntact(string change)
+        {
+            using var r = new Rig();
+            var item = r.Factory.CreateEntity("Antidote");
+            var bag = r.Factory.CreateEntity("CampBox");
+            Assert.True(bag.GetPart<ContainerPart>().AddItem(item));
+            Assert.True(r.Pack.AddObject(bag));
+            var poison = new PoisonedByGasEffect { Duration = 9 };
+            Assert.True(r.Player.ApplyEffect(poison, null, r.UI.CurrentZone));
+            r.Player.AddPart(new FiftyWorldEventProbe
+            {
+                Callback = ev =>
+                {
+                    if (ev.ID != "AfterInventoryAction") return;
+                    var cure = item.GetPart<CureTonicPart>();
+                    switch (change)
+                    {
+                        case "different cure": cure.CureEffect = nameof(BleedingEffect); break;
+                        case "replaced cure part":
+                            Assert.True(item.RemovePart(cure));
+                            item.AddPart(new CureTonicPart { CureEffect = cure.CureEffect });
+                            break;
+                        case "different empty bottle": item.GetPart<TonicPart>().EmptyVesselBlueprint = "LiquidFlask"; break;
+                        case "changed trade restriction": item.SetTag("NoTrade"); break;
+                    }
+                }
+            });
+            r.Open();
+            r.Tab(1);
+            r.ActivatePainted(r.FindHit("Item", r.InventoryRow(bag)));
+            r.ActivatePainted(r.FindHit("Item", r.InventoryRow(item)));
+            r.ActivatePainted(r.FindHit("PopupRow", 0));
+            Assert.True(r.UI.IsOpen);
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+            CollectionAssert.Contains(r.Player.GetPart<StatusEffectsPart>().GetAllEffects(), poison);
+            CollectionAssert.AreEqual(new[] { item }, bag.GetPart<ContainerPart>().Contents);
+            Assert.AreSame(bag, item.GetPart<PhysicsPart>().InInventory);
+            Assert.False(r.Pack.Objects.Any(o => o.BlueprintName == "TonicFlask" || o.BlueprintName == "LiquidFlask"));
+        }
+
         [TestCase("KnitmossPad", "prepared food")]
         [TestCase("KnitmossPad", "unrecognized effect")]
-        [TestCase("ClaspbeanPulp", "cure")]
+        [TestCase("ClaspbeanPulp", "unknown target")]
+        [TestCase("ClaspbeanPulp", "missing target")]
+        [TestCase("ClaspbeanPulp", "mixed healing")]
+        [TestCase("ClaspbeanPulp", "two cures")]
         [TestCase("ShalebeanWax", "status")]
         public void StoredGoodsWithOtherUsesRetainTheTakeAction(string blueprint, string kind)
         {
             using var r = new Rig();
             var item = r.Factory.CreateEntity(blueprint);
             var tonic = item.GetPart<TonicPart>();
+            if (kind == "unknown target") item.GetPart<CureTonicPart>().CureEffect = "UnrecognizedAilment";
+            if (kind == "two cures") item.AddPart(new CureTonicPart { CureEffect = "All" });
+            if (kind == "missing target") item.GetPart<CureTonicPart>().CureEffect = "";
+            if (kind == "mixed healing") tonic.Healing = "1d4";
             if (kind == "prepared food") tonic.PreparedFood = true;
             if (kind == "unrecognized effect") tonic.Effect = "Other";
             var vessel = r.Factory.CreateEntity("FieldSatchel");

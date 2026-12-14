@@ -122,7 +122,7 @@ namespace CavesOfOoo.Rendering
             _ledgerCommandTitle = item.GetDisplayName() + " in " + row.StorageOwner.GetDisplayName();
             var tonic = CarriedTonicUse.Offer(actor, row.StorageOwner, item, zone);
             if (tonic != null)
-                AddLedgerCommand(tonic.Label, () => UseStoredTonic(actor, zone, row, tonic), item);
+                AddLedgerCommand(tonic.Label, () => UseStoredTonic(actor, zone, row, tonic), item, tonic.Hint);
             if (CarriedStorage.CanWithdraw(actor, row.StorageOwner, item, zone, out _))
                 AddLedgerCommand("Take to pack", () => UseStoredItemAction(actor, zone, row, label: false));
             if (StorageLabels.CanEdit(actor, item))

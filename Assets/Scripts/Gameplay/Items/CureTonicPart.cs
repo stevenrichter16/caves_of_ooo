@@ -14,6 +14,29 @@ namespace CavesOfOoo.Core
 
         public string CureEffect = "";
 
+        internal bool HasDefinedTarget
+        {
+            get
+            {
+                if (CureEffect == "All") return true;
+                if (string.IsNullOrWhiteSpace(CureEffect)) return false;
+                var type = typeof(Effect).Assembly.GetType(typeof(Effect).Namespace + "." + CureEffect);
+                return type is { IsAbstract: false } && type.IsSubclassOf(typeof(Effect));
+            }
+        }
+
+        // Describe what the dose does without exposing any hidden condition on its target.
+        internal string UseHint => CureEffect switch
+        {
+            nameof(BleedingEffect) => "Stops bleeding.",
+            nameof(PoisonedEffect) => "Clears ordinary poison and lingering gas poisoning.",
+            nameof(BurningEffect) => "Extinguishes burning and cools you down.",
+            nameof(ConfusedEffect) => "Clears confusion.",
+            nameof(FungalInfectionEffect) => "Treats fungal infection.",
+            "All" => "Clears ailments and leaves beneficial effects in place.",
+            _ => null
+        };
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "ApplyTonic")

@@ -7,7 +7,7 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>One exact simple healing tonic spent in its carried container.</summary>
+    /// <summary>Spend one instant healing or cure-only dose from its carried container.</summary>
     internal sealed class CarriedTonicUse
     {
         readonly Entity actor, vessel;
@@ -19,7 +19,10 @@ namespace CavesOfOoo.Core
         readonly PhysicsPart physics;
         readonly StackerPart stack;
         readonly TonicPart tonic;
-        readonly (string healing, string message, bool drink) payload;
+        readonly CureTonicPart cure;
+        readonly string cureEffect;
+        readonly (string healing, string effect, string message, bool drink, string shell, bool noTrade) payload;
+        internal string Hint => cure?.UseHint;
         readonly string itemId, vesselId;
         readonly int units;
 
@@ -43,22 +46,36 @@ namespace CavesOfOoo.Core
             units = stack?.StackCount ?? 1;
             itemId = item.ID;
             vesselId = vessel.ID;
-            payload = (tonic.Healing, tonic.Message, tonic.Drink);
+            cure = item.GetPart<CureTonicPart>();
+            cureEffect = cure?.CureEffect;
+            payload = ReadPayload();
         }
 
-        static bool SimpleHealing(Entity item, TonicPart tonic)
-            => tonic != null && tonic.GetType() == typeof(TonicPart) && tonic.ParentEntity == item
-                && item.Parts.Count(part => part is TonicPart) == 1
-                && (string.IsNullOrEmpty(tonic.Effect) || tonic.Effect == "Healing")
-                && tonic.Duration == 0 && !tonic.IsPreparedFood && !item.HasPart<FoodPart>()
-                && DiceRoller.TryGetHealingRange(tonic.Healing, out _, out _) && string.IsNullOrEmpty(tonic.StatBoost)
-                && !item.HasPart<StatusTonicPart>() && !item.HasPart<CureTonicPart>()
-                && !item.HasPart<BrewItemPart>();
+        (string, string, string, bool, string, bool) ReadPayload()
+            => (tonic.Healing, tonic.Effect, tonic.Message, tonic.Drink, tonic.EmptyVesselBlueprint, Item.HasTag("NoTrade"));
+
+        static bool IsDirectMedicine(Entity item, TonicPart tonic)
+        {
+            if (tonic == null || tonic.GetType() != typeof(TonicPart) || tonic.ParentEntity != item
+                || item.Parts.Count(part => part is TonicPart) != 1 || tonic.Duration != 0
+                || tonic.IsPreparedFood || !string.IsNullOrEmpty(tonic.StatBoost)
+                || item.HasPart<FoodPart>() || item.HasPart<StatusTonicPart>() || item.HasPart<BrewItemPart>())
+                return false;
+
+            var cure = item.GetPart<CureTonicPart>();
+            if (cure == null)
+                return (string.IsNullOrEmpty(tonic.Effect) || tonic.Effect == "Healing")
+                    && DiceRoller.TryGetHealingRange(tonic.Healing, out _, out _);
+
+            return cure.GetType() == typeof(CureTonicPart) && cure.ParentEntity == item
+                && item.Parts.Count(part => part is CureTonicPart) == 1 && cure.HasDefinedTarget
+                && string.IsNullOrEmpty(tonic.Healing) && string.IsNullOrEmpty(tonic.Effect);
+        }
 
         internal static CarriedTonicUse Offer(Entity actor, Entity vessel, Entity item, Zone zone)
         {
             var tonic = item?.GetPart<TonicPart>();
-            if (!SimpleHealing(item, tonic) || !CarriedStorage.CanWithdraw(actor, vessel, item, zone, out _))
+            if (!IsDirectMedicine(item, tonic) || !CarriedStorage.CanWithdraw(actor, vessel, item, zone, out _))
                 return null;
             var offer = new CarriedTonicUse(actor, vessel, item, zone, tonic);
             return offer.NoOtherCopy() ? offer : null;
@@ -93,8 +110,9 @@ namespace CavesOfOoo.Core
                 && actor.GetPart<InventoryPart>() == pack && CarriedStorage.ActorCurrent(actor, zone)
                 && zone.GetEntityCell(actor) == origin && ExactContainer() && ExactItem()
                 && CarriedStorage.TryBrowse(actor, vessel, out var current) && current == holder
-                && Item.GetPart<TonicPart>() == tonic && SimpleHealing(Item, tonic)
-                && (tonic.Healing, tonic.Message, tonic.Drink) == payload && NoOtherCopy();
+                && Item.GetPart<TonicPart>() == tonic && IsDirectMedicine(Item, tonic)
+                && Item.GetPart<CureTonicPart>() == cure && cure?.CureEffect == cureEffect
+                && ReadPayload() == payload && NoOtherCopy();
 
         internal bool CanPay(InventoryContext context)
             => Ready(context) && InHolder() && (stack?.StackCount ?? 1) == units

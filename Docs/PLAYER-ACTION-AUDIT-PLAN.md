@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 At both stone givers the older choices named the solution before the traveler had heard it. Start with the map in front of Hollin or the ledger under Teodra’s hand. Asking for work or instructions at the desk also makes sense on a first visit. File retrieval continues to require the actual keeper’s words. [First meetings at the archives](Verification/MachineSystems/ArchiveFirstQuestions20261214/README.md)
 
+## Use a cure where it is packed
+
+A pad that clears gas poisoning in the loose pack now works directly from a carried bag. Both entry points tell the traveler what the selected remedy treats. The exact effect, flask and time remain item-specific. [Stored medicine playtest](Verification/MachineSystems/StoredRemedies20261214/README.md)
+
 ## Treat a wound from a carried bag
 
 The field satchel offered Drink for a healing tonic. A knitmoss pad in the same pocket offered only withdrawal, labelling and Back. Both are immediate self-healing items. The player can now apply one pad directly, spend the same turn, and keep the remainder in the bag. The subsequent storage check moved the satchel to Containers and included both packed camp storage fixtures in that filter. [Pack storage playtest](Verification/MachineSystems/PackStorageCategories20261214/README.md) [Carried pad playtest](Verification/MachineSystems/CarriedKnitmoss20261214/README.md)

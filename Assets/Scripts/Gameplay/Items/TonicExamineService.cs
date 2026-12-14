@@ -89,7 +89,7 @@ namespace CavesOfOoo.Core
                     ? "Cures ordinary poison and lingering gas poisoning; does not prevent new exposure."
                     : cure.CureEffect == nameof(BurningEffect)
                         ? "Extinguishes burning and cools the patient to ambient temperature or below."
-                        : "Cures: " + cure.CureEffect.Trim() + ".");
+                        : cure.UseHint ?? "Cures: " + cure.CureEffect.Trim() + ".");
 
             if (lines.Count == 0)
                 return false;

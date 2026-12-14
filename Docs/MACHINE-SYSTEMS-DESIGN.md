@@ -1,3 +1,5 @@
+**Reach a remedy where it is packed.** A single instant cure in accessible carried storage uses its authored treatment, bottle and turn rules. The action explains the remedy without revealing unknown conditions. The condition and empty vessel change only when the exact dose is spent. [Stored medicine playtest](Verification/MachineSystems/StoredRemedies20261214/README.md)
+
 **Let an archivist introduce their own knowledge.** A map and an open ledger give the traveler a reason to ask the first question. The speaker can explain the material and its cost before offering it. Accepting an item remains a separate choice. [First meetings at the archives](Verification/MachineSystems/ArchiveFirstQuestions20261214/README.md)
 
 **Find storage by what it holds.** A portable holder can be both ordinary pack storage and a camp fitting. Keep one primary entry in the full pack and let both uses lead to that same item in Browse. The same approach keeps a dual-use brewing reagent discoverable as a processing material. [Pack storage playtest](Verification/MachineSystems/PackStorageCategories20261214/README.md)

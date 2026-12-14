@@ -120,9 +120,9 @@ namespace CavesOfOoo.Core
                     if (IsPreparedFood)
                         actions.AddAction("Eat", "eat", ApplyCommand, 'e', 20);
                     else if (Drink)
-                        actions.AddAction("Drink", "drink", ApplyCommand, 'd', 20);
+                        actions.AddActionWithHint("Drink", "drink", ApplyCommand, ParentEntity.GetPart<CureTonicPart>()?.UseHint, 'd', 20);
                     else
-                        actions.AddAction("Apply", "apply", ApplyCommand, 'a', 20);
+                        actions.AddActionWithHint("Apply", "apply", ApplyCommand, ParentEntity.GetPart<CureTonicPart>()?.UseHint, 'a', 20);
                 }
                 return true;
             }

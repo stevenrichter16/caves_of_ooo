@@ -161,7 +161,7 @@ namespace CavesOfOoo.Tests
             finally { inputs.TearDown(); }
         }
 
-        static Effect[] ConditionsToTreat(string treatment) => treatment switch
+        internal static Effect[] ConditionsToTreat(string treatment) => treatment switch
         {
             "bleeding" or "field meal" => new Effect[] { new BleedingEffect(99, "1d1") },
             "poison" => new Effect[] { new PoisonedEffect(20, "1d1") },
@@ -174,7 +174,7 @@ namespace CavesOfOoo.Tests
             _ => Array.Empty<Effect>()
         };
 
-        static Effect UnrelatedCondition(string treatment) => treatment switch
+        internal static Effect UnrelatedCondition(string treatment) => treatment switch
         {
             "healing" or "brewed tonic" or "brewed food" => null,
             "confusion" => new PoisonedEffect(20, "1d1"),
