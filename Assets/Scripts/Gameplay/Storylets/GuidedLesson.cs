@@ -31,7 +31,7 @@ namespace CavesOfOoo.Core
             new GuidedLesson(Trade, "Trading", "Your first exchange", "Buy, sell, or barter something you choose. Review the price before you commit.", "Talk to a merchant. Choose Trade. Select an item on the buy or sell side, review the quantity and price, then confirm. You can also compose a barter deal.", TradeStep),
             new GuidedLesson(Freight, "Hauling", "Hire a local porter", "Pack a real clay shipment, agree a fare, and have the porter deliver it to the receiving shelf.", "Bring fire clay or prepared lining clay to the Gleaners’ loading marker. Use C on the pile. In Everything here, choose small lining clay box, Open, then Store from pack. Leave the packed box on the marker. Stand beside the porter and marker. In Everything here, choose clay loading marker, then Hire porter. Stay in the district until delivery.", FreightStep),
             new GuidedLesson(Workbench, "Crafting", "From book to workbench", "Learn a recipe and turn two pieces of salvaged timber into a wooden hoe.",
-                "Read the God Recipe Book in your pack. Carry two sound salvaged timber in one stack. Open Crafting, choose Recipes, then Tools & gear. Select wooden hoe and craft it. The hoe lets you till open grass for planting.", WorkbenchStep)
+                "Open your pack (I) and choose Inventory. Read the God Recipe Book. Carry two sound salvaged timber in one stack. Open Crafting, choose Recipes, then Tools & gear. Select wooden hoe and craft it. The hoe lets you till open grass for planting.", WorkbenchStep)
         });
 
         // A self-directed lesson is never a promise to a giver in the world's ending ledger.
@@ -148,7 +148,7 @@ namespace CavesOfOoo.Core
                 foreach (var source in CookingService.StationsBeside(actor, zone))
                     foreach (var cell in zone.GetOccupiedCells(source))
                         if (WorldResourceActions.DisclosedGroundOccupant(source, zone, cell))
-                            return new LessonStep("Open your pack (I). Select " + name + " and choose Cook.", cell);
+                            return new LessonStep("Open your pack (I) and choose Inventory. Select " + name + " and choose Cook.", cell);
                 var oven = Nearest<OvenSitePart>(actor, e => e.GetPart<OvenSitePart>().WorkingSite(zone) != null);
                 var fire = Nearest<CampfirePart>(actor, CookingService.HasCookingHeat);
                 var here = zone.GetEntityCell(actor);
@@ -210,7 +210,7 @@ namespace CavesOfOoo.Core
             {
                 var book = pack?.Objects.FirstOrDefault(TeachesHoe);
                 if (book != null)
-                    return new LessonStep("Open your pack (I). Select " + InventoryPart.GetUnitDisplayName(book) + " and choose its Read action to learn the hoe recipe.");
+                    return new LessonStep("Open your pack (I) and choose Inventory. Select " + InventoryPart.GetUnitDisplayName(book) + " and choose its Read action to learn the hoe recipe.");
                 if (pack != null)
                     foreach (var carried in pack.Objects)
                         if (CarriedStorage.UsesCarriedContents(carried) && carried.GetPart<ContainerPart>().Contents.Any(TeachesHoe))
@@ -221,7 +221,7 @@ namespace CavesOfOoo.Core
             }
             if (pack != null && pack.Objects.Any(item => item.BlueprintName == "SalvagedTimber"
                 && PreparationRecipeService.SoundTimberReady(item) && pack.CanConsumeOne(item) && item.GetPart<StackerPart>()?.StackCount >= 2))
-                return new LessonStep("Open Crafting, then Recipes. Expand Tools & gear, select wooden hoe, and craft it.");
+                return new LessonStep("Open your pack (I). Choose Crafting, Recipes, then Tools & gear. Select wooden hoe and craft it.");
             return new LessonStep("Gather two sound salvaged timber in one stack. With a hatchet in your pack, use C on fallen branches or chop a dead tree for timber.");
         }
 
