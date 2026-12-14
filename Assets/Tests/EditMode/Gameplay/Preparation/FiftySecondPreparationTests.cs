@@ -603,6 +603,43 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(crop, Zone.GetCell(10, 11).Objects.Single(e => e.HasPart<CropPart>())); Assert.AreEqual(id, crop.ID); Assert.AreEqual(1, p.GrowthStage); Assert.AreEqual(3, p.TicksInStage); Assert.AreEqual(7, p.MoistureTicks); Assert.AreEqual(4, p.GrowthWetTickRemainder); Assert.AreEqual(last, p.LastGrowthWorldTick);
             Assert.False(Zone.GetCell(11, 10).HasObjectWithPart<CropPart>());
         }
+        [TestCase("Torch", "held and lit")]
+        [TestCase("WickrushCandle", "held and lit")]
+        [TestCase("Dagger", "equipped")]
+        public void GlowQuartzQuotesLightConditionForTheActualTarget(string blueprint, string condition)
+        {
+            var mineral = Stock("GlowQuartz", 2);
+            var target = Stock(blueprint);
+            string command = "InfuseMineral|" + Id(target);
+            var unavailable = Actions(mineral).Single(action => action.Name == "InfuseMineral" + target.ID);
+            Assert.AreEqual("forge-required", unavailable.DisabledCode);
+            Assert.True(unavailable.IsDisabled);
+            Assert.That(unavailable.DisabledReason, Does.Contain("forge").IgnoreCase);
+
+            Forge();
+            var offer = Actions(mineral).Single(action => action.Command == command);
+            Assert.False(offer.IsDisabled);
+            Assert.That(offer.Hint, Does.Contain("+2 light radius").And.Contain(condition));
+            Assert.That(offer.RecipeEffects, Does.Contain("+2 light radius").And.Contain(condition));
+            Assert.That(offer.RecipeHighlights.Single(), Does.Contain("+2").And.Contain(condition));
+            Assert.That(PackCount("GlowQuartz"), Is.EqualTo(2));
+            Assert.That(ItemEnhancing.CountEnhancements(target), Is.Zero);
+        }
+
+        [TestCase("Torch", "held and lit")]
+        [TestCase("WickrushCandle", "held and lit")]
+        [TestCase("Dagger", "equipped")]
+        public void AppliedGlowQuartzDescribesTheSameLightCondition(string blueprint, string condition)
+        {
+            Forge();
+            var mineral = Stock("GlowQuartz", 2);
+            var target = Stock(blueprint);
+            Assert.True(Infuse(mineral, target));
+            Assert.That(target.GetPart<EnhancementGlowQuartz>().GetEffectDescription(),
+                Does.Contain("+2 light radius").And.Contain(condition));
+            Assert.That(PackCount("GlowQuartz"), Is.EqualTo(1));
+        }
+
         [TestCase("PaleSalt", "EnhancementPaleSalt")] [TestCase("ChoirIron", "EnhancementChoirIron")] [TestCase("GlowQuartz", "EnhancementGlowQuartz")]
         public void PhysicalMineralInfusionSpendsOneUnitWithoutDeveloperBits(string mineralName, string enhancement)
         {

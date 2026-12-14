@@ -94,13 +94,11 @@ namespace CavesOfOoo.Core
 
             string enhancement = "Enhancement" + mineral.BlueprintName;
             var preview = modification.EnhancementPreview();
-            string effect = preview?.GetEffectDescription();
-            string[] highlights = preview switch
-            {
-                EnhancementTagBonusBase damage => new[] { "+" + damage.BonusDamage + " damage vs " + damage.TargetMaterialTag },
-                EnhancementGlowQuartz light => new[] { "+" + light.RadiusBonus + " light radius (equipped)" },
-                _ => null
-            };
+            var light = preview as EnhancementGlowQuartz;
+            string generalEffect = preview?.GetEffectDescription();
+            string[] damageHighlights = preview is EnhancementTagBonusBase damage
+                ? new[] { "+" + damage.BonusDamage + " damage vs " + damage.TargetMaterialTag }
+                : null;
             foreach (var target in actor.GetPart<InventoryPart>().Objects)
             {
                 if (!Compatible(actor, target, modification, enhancement)) continue;
@@ -110,6 +108,10 @@ namespace CavesOfOoo.Core
                 var row = atForge
                     ? rows.AddAction(name, label, "InfuseMineral|" + PreparationActions.Escaped(target), '\0', 17)
                     : rows.AddDisabled(name, label, "forge-required", "Stand beside a working forge.", '\0', 17);
+                string effect = light?.DescribeLight(target) ?? generalEffect;
+                string[] highlights = light == null ? damageHighlights
+                    : new[] { $"+{light.RadiusBonus} light radius ({light.LightCondition(target)})" };
+                if (light != null && atForge) row.Hint = effect;
                 row.AsRecipe(PackRecipeCategory.EquipmentWork, InventoryPart.GetUnitDisplayName(target), "",
                     effects: effect, highlights: highlights, purpose: "Enhance this item with a mineral at a forge.",
                     recipeId: "infuse:" + mineral.BlueprintName);

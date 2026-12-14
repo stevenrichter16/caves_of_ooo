@@ -42,6 +42,85 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SelectedActionHintShowsCostAndClearsWhenChoiceChanges()
+        {
+            using (var r = new Rig())
+            {
+                var item = r.Carry("GlowQuartz", 2);
+                r.Open(); r.Select(item);
+                var display = InventoryScreenData.Build(r.Player).Categories.SelectMany(c => c.Items).Single(i => i.Item == item);
+                const string torchLabel = "Crack quartz with torch";
+                const string torchHint = "Consumes 1 fuel from the lit torch. Leaves 6 fuel.";
+                const string handLabel = "Crack quartz by hand";
+                const string handHint = "Uses one mineral. The light lasts 30 turns.";
+                display.Actions = new List<InventoryAction>
+                {
+                    new InventoryAction("torch preview", torchLabel, "torch_preview") { Hint = torchHint },
+                    new InventoryAction("hand preview", handLabel, "hand_preview") { Hint = handHint }
+                };
+                display.Actions.AddRange(Enumerable.Range(0, 9).Select(i =>
+                    new InventoryAction("extra" + i, "Other choice " + i, "extra_" + i)));
+                Call(r.UI, "OpenItemActionPopup", display);
+                var popup = Get(r.UI, "_itemActionPopup");
+                var actions = (IList)Get(popup, "Actions");
+
+                string Select(string command)
+                {
+                    Set(popup, "CursorIndex", Enumerable.Range(0, actions.Count)
+                        .Single(i => (string)Get(actions[i], "Command") == command));
+                    Call(r.UI, "Render"); RequireView(r);
+                    return VisibleText(r);
+                }
+
+                Assert.That(Select("torch_preview"), Does.Contain(Normal(torchLabel)).And.Contain(Normal(torchHint))
+                    .And.Not.Contain(Normal(handHint)));
+                var hits = (IEnumerable)Get(r.UI, "_ledgerHits");
+                Assert.That(hits.Cast<object>().Count(h => Get(h, "Kind").ToString() == "PopupRow"), Is.EqualTo(9),
+                    "A one-line hint fits below the ordinary nine choices.");
+                Assert.That(Select("hand_preview"), Does.Contain(Normal(handLabel)).And.Contain(Normal(handHint))
+                    .And.Not.Contain(Normal(torchHint)));
+                Assert.That(Select("drop"), Does.Not.Contain(Normal(torchHint)).And.Not.Contain(Normal(handHint)));
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+                Assert.True(r.Pack.Contains(item));
+                Assert.AreEqual(2, item.GetPart<StackerPart>().StackCount);
+            }
+        }
+
+        [Test]
+        public void SelectedFourLineQuoteKeepsItsPriceAndSeparateHintVisible()
+        {
+            using (var r = new Rig())
+            {
+                var item = r.Carry("DriedMeat");
+                r.Open(); r.Select(item);
+                var display = InventoryScreenData.Build(r.Player).Categories.SelectMany(c => c.Items).Single(i => i.Item == item);
+                const string price = "Price: 7 drams and 2 lengths of timber.";
+                const string quote = "Recover the usable fastenings from this worn field kit.\n"
+                    + "The worker will return one iron blank and a salvage offcut.\n"
+                    + "The old handles and their finish will be lost in the work.\n" + price;
+                const string hint = "Collect the pieces from the tray after this action.";
+                display.Actions = new List<InventoryAction>
+                {
+                    new InventoryAction("reclaim quote", quote, "reclaim_preview") { Hint = hint }
+                };
+                Call(r.UI, "OpenItemActionPopup", display);
+                var popup = Get(r.UI, "_itemActionPopup");
+                var actions = (IList)Get(popup, "Actions");
+                Set(popup, "CursorIndex", Enumerable.Range(0, actions.Count)
+                    .Single(i => (string)Get(actions[i], "Command") == "reclaim_preview"));
+                Call(r.UI, "Render"); RequireView(r);
+
+                var labels = VisibleLabels(r);
+                var quoteLabel = labels.Single(t => Normal(t.Content).Contains(Normal(quote)));
+                var hintLabel = labels.Single(t => Normal(t.Content).Contains(Normal(hint)));
+                StringAssert.Contains(price, quoteLabel.Content);
+                AssertTextFits(quoteLabel);
+                AssertTextFits(hintLabel);
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+            }
+        }
+
+        [Test]
         public void ActionPreviewKeepsShortRowsStableAndScrollsToTheRealLaterChoice()
         {
             using (var r = new Rig())

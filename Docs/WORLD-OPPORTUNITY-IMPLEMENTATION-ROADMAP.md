@@ -1,3 +1,5 @@
+**Morrowfast forge and Lampwell mineral, second pass.** A traveler can spend one glow-quartz on a dagger for light while equipped or on a torch for extra reach while held and lit. The pack and recipe previews explain both before payment. [Quartz forge playtest](Verification/MachineSystems/QuartzTorchChoice20261213/README.md)
+
 **Drowned Ledger survey line, second pass.** Two local willow hafts buy 14 hours at the line or through the sorter. Supplying six compatible lengths funds two days. The buyer can distinguish the work through Continue, and the next shortage reopens on its existing deadline. [Survey-line playtest](Verification/MachineSystems/LedgerSecondPatch20261213/README.md)
 
 **Second-pass forge usability, December 13.** Selecting an existing short sword and a carried tonic exposes Quench short sword throughout the ingredient list. The old traveler used both exact items in an isolated playtest and retained the resulting effects through Continue. [Forge playtest](Verification/MachineSystems/ForgeCompletion20261213/README.md)

@@ -1,3 +1,5 @@
+**Show how a target changes an upgrade.** A traveler can spend one glow-quartz on a dagger for light while equipped or on a torch for extra reach while held and lit. The pack and recipe previews explain both before payment. [Quartz forge playtest](Verification/MachineSystems/QuartzTorchChoice20261213/README.md)
+
 **Credit work to the repair it funded.** The Drowned Ledger quartermaster records the repair term paid for by the timber order. After a later hand repair he reports the current term and ordinary price while keeping the prior delivery history. [Survey-line playtest](Verification/MachineSystems/LedgerSecondPatch20261213/README.md)
 
 **Keep the final forge action in view while choosing parts.** The last visible row stays available even with a full pack. A weapon and quench give the action the weapon’s name, and changing a pick keeps focus on that ingredient. [Forge playtest](Verification/MachineSystems/ForgeCompletion20261213/README.md)

@@ -199,6 +199,7 @@ namespace CavesOfOoo.Rendering
             string title = "ITEM ACTIONS", owner = "", groupScope = "";
             int count = 0, cursor = 0;
             Func<int, string> label = null;
+            Func<int, string> hint = null;
             Func<int, Entity> item = null;
             if (_ledgerCommandsOpen)
             {
@@ -246,6 +247,8 @@ namespace CavesOfOoo.Rendering
                     count = _itemActionPopup.Actions.Count;
                     cursor = _itemActionPopup.CursorIndex;
                     label = i => _itemActionPopup.Actions[i].Label;
+                    if (!equipmentPlacement)
+                        hint = i => _itemActionPopup.Actions[i].Hint;
                     item = i => _itemActionPopup.Actions[i].Container;
                 }
             }
@@ -278,11 +281,11 @@ namespace CavesOfOoo.Rendering
                     string prefix = NativeGamepadInput.IsConnected || _ledgerCommandsOpen || shortcut < 0 || shortcut > 25 ? "" : ((char)('a' + shortcut)) + ") ";
                     return prefix + label(i);
                 };
-                // Keep the row layout stable as selection moves. Any clipped row
-                // reserves a preview for the selected label, including its costs.
+                // Reserve the same space as the cursor moves between choices.
                 bool hasPreview = false;
                 for (int i = 0; i < count; i++)
-                    if (SkillScreenText.Wrap(rowLabel(i), InventoryIconSettings.Enabled && item?.Invoke(i) != null ? 69 : 72).Count > 1)
+                    if (SkillScreenText.Wrap(hint?.Invoke(i), 73).Count > 1
+                        || SkillScreenText.Wrap(rowLabel(i), InventoryIconSettings.Enabled && item?.Invoke(i) != null ? 69 : 72).Count > 1)
                     { hasPreview = true; break; }
                 int capacity = hasPreview ? 6 : 9;
                 int start = Mathf.Clamp(cursor - capacity + 1, 0, Mathf.Max(0, count - capacity));
@@ -297,11 +300,29 @@ namespace CavesOfOoo.Rendering
                     LHit(rect, LedgerHitKind.PopupRow, i);
                 }
                 if (count == 0) LLabel(new Rect(x + 24, y + 148, width - 48, 72), SkillScreenText.Fit(_modTargetPopup?.EmptyReason ?? "No available choices.", 73, 3), LMuted);
-                if (count > capacity) LLabel(new Rect(x + 24, y + (hasPreview ? 340 : 448), width - 48, 22), (start + 1) + "-" + Mathf.Min(count, start + capacity) + " / " + count + " choices - scroll to continue", LMuted, 18);
+                if (count > capacity) LLabel(new Rect(x + 24, y + (hasPreview ? 340 : 444), width - 48, 22), (start + 1) + "-" + Mathf.Min(count, start + capacity) + " / " + count + " choices - scroll to continue", LMuted, 18);
+                string selectedHint = cursor >= 0 && cursor < count ? hint?.Invoke(cursor) : null;
+                if (!hasPreview && !string.IsNullOrWhiteSpace(selectedHint))
+                    LLabel(new Rect(x + 24, y + 467, width - 48, 22), SkillScreenText.Fit(selectedHint, 73, 1), LInk);
                 if (hasPreview && cursor >= 0 && cursor < count)
                 {
                     LBox(new Rect(x + 24, y + 368, width - 48, 1), LBorder);
-                    LLabel(new Rect(x + 24, y + 382, width - 48, 92), SkillScreenText.Fit(label(cursor), 73, 4), LInk);
+                    string detail = selectedHint;
+                    string preview = label(cursor);
+                    if (!string.IsNullOrWhiteSpace(detail))
+                    {
+                        bool clipped = SkillScreenText.Wrap(rowLabel(cursor),
+                            InventoryIconSettings.Enabled && item?.Invoke(cursor) != null ? 69 : 72).Count > 1;
+                        if (clipped)
+                        {
+                            int labelLines = Mathf.Min(4, SkillScreenText.Wrap(preview, 73).Count);
+                            preview = SkillScreenText.Fit(preview, 73, labelLines) + "\n"
+                                + SkillScreenText.Fit(detail, 73, 5 - labelLines);
+                        }
+                        else preview = detail;
+                    }
+                    int maxLines = string.IsNullOrWhiteSpace(detail) ? 4 : 5;
+                    LLabel(new Rect(x + 24, y + 372, width - 48, 116), SkillScreenText.Fit(preview, 73, maxLines), LInk);
                 }
             }
             if (equipmentPlacement && _displaceConfirm == null && !_itemActionPopup.InBodyPartPicker)

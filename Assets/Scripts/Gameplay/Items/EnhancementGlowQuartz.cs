@@ -73,11 +73,14 @@ namespace CavesOfOoo.Core
 
         public override string GetDisplayName() => "Glow-Quartz-tipped";
 
-        public override string GetEffectDescription()
-        {
-            // RadiusBonus set by TierConfigure (Tier * 1).
-            return $"Glow-Quartz: +{RadiusBonus} light radius while equipped";
-        }
+        internal string LightCondition(Entity target) =>
+            target?.GetPart<TorchLightPart>() != null ? "held and lit" : "equipped";
+
+        internal string DescribeLight(Entity target) =>
+            $"+{RadiusBonus} light radius while {LightCondition(target)}";
+
+        public override string GetEffectDescription() => "Glow-Quartz: " + DescribeLight(ParentEntity)
+            + (ParentEntity == null ? ". A torch or candle must also be lit" : "");
 
         // --- Lifecycle ---------------------------------------------
 
