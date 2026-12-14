@@ -38,6 +38,8 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool ClearsVegetation = false;
 
+        internal (int x, int y)? PublicDoorstep;
+
         /// <summary>Widest row (rows may be ragged — see ProspectorsCache).</summary>
         public int Width
         {
@@ -138,6 +140,7 @@ namespace CavesOfOoo.Core
                 MinTier = 1,
                 Rows = rows,
                 Legend = legend,
+                PublicDoorstep = (rows[2].Length, 2),
             };
         }
 
@@ -1224,6 +1227,7 @@ namespace CavesOfOoo.Core
         /// </param>
         private readonly int _maxStructures;
         internal SillCourtComposition Court { get; set; }
+        internal VillageBuilder TownVillage { get; set; }
 
         public LandmarkBuilder(BiomeType biome, int tier,
             IReadOnlyList<StructureStamp> catalogOverride = null, int priority = 3800,
@@ -1240,6 +1244,7 @@ namespace CavesOfOoo.Core
         {
             bool courtPlaced = Court != null && _maxStructures >= 2 && Court.TryPlace(zone, factory, rng);
             int placed = courtPlaced ? 2 : 0;
+            var houseApproaches = GetHouseApproaches(zone);
             foreach (var stamp in _catalog)
             {
                 if (placed >= _maxStructures) break;
@@ -1249,7 +1254,7 @@ namespace CavesOfOoo.Core
                 if (stamp.Chance < 100 && rng.Next(100) >= stamp.Chance) continue;
                 if (!AllBlueprintsKnown(stamp, factory)) continue;
 
-                if (TryPlace(zone, factory, rng, stamp))
+                if (TryPlace(zone, factory, rng, stamp, houseApproaches))
                     placed++;
             }
             return true;
@@ -1284,7 +1289,8 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private bool TryPlace(Zone zone, EntityFactory factory, System.Random rng, StructureStamp stamp)
+        private bool TryPlace(Zone zone, EntityFactory factory, System.Random rng, StructureStamp stamp,
+            HashSet<(int x, int y)> houseApproaches)
         {
             int w = stamp.Width, h = stamp.Height;
             int maxX = Zone.Width - w - EdgeMargin;
@@ -1295,18 +1301,111 @@ namespace CavesOfOoo.Core
             {
                 int ax = rng.Next(EdgeMargin, maxX);
                 int ay = rng.Next(EdgeMargin, maxY);
-                if (!FootprintClear(zone, stamp, ax, ay)) continue;
-
-                Apply(zone, factory, rng, stamp, ax, ay);
-                if (CavesOfOoo.Diagnostics.Diag.IsChannelEnabled("worldgen"))
-                {
-                    CavesOfOoo.Diagnostics.Diag.Record(
-                        category: "worldgen", kind: "StructurePlaced",
-                        payload: new { stamp = stamp.Name, zone = zone.ZoneID, ax, ay });
-                }
-                return true;
+                if (TryPlaceAt(zone, factory, rng, stamp, ax, ay, houseApproaches)) return true;
             }
+
+            if (stamp.PublicDoorstep.HasValue)
+                for (int ay = EdgeMargin; ay < maxY; ay++)
+                    for (int ax = EdgeMargin; ax < maxX; ax++)
+                        if (TryPlaceAt(zone, factory, rng, stamp, ax, ay, houseApproaches)) return true;
             return false;
+        }
+
+        private static bool TryPlaceAt(Zone zone, EntityFactory factory, System.Random rng,
+            StructureStamp stamp, int ax, int ay, HashSet<(int x, int y)> houseApproaches)
+        {
+            if (!FootprintClear(zone, stamp, ax, ay)) return false;
+            List<(int x, int y)> publicApproach = null;
+            if (stamp.PublicDoorstep is { } doorstep)
+            {
+                for (int y = 0; y < stamp.Height; y++)
+                    for (int x = 0; x < stamp.Rows[y].Length; x++)
+                    {
+                        var cell = zone.GetCell(ax + x, ay + y);
+                        if (cell.IsInterior || cell.BlocksMovement()
+                            || houseApproaches.Contains((cell.X, cell.Y))) return false;
+                    }
+                int xOutside = ax + doorstep.x, yOutside = ay + doorstep.y;
+                var outside = zone.GetCell(xOutside, yOutside);
+                if (zone.GenReservedCells.Contains((xOutside, yOutside))) return false;
+                foreach (var owner in outside.Occupants)
+                    if (!DoorPart.IsBareGround(owner)) return false;
+                publicApproach = FindPublicApproach(zone, xOutside, yOutside,
+                    ax, ay, stamp.Width, stamp.Height, houseApproaches);
+                if (publicApproach == null) return false;
+            }
+
+            Apply(zone, factory, rng, stamp, ax, ay);
+            if (publicApproach != null)
+                foreach (var cell in publicApproach) zone.GenReservedCells.Add(cell);
+            if (CavesOfOoo.Diagnostics.Diag.IsChannelEnabled("worldgen"))
+                CavesOfOoo.Diagnostics.Diag.Record(
+                    category: "worldgen", kind: "StructurePlaced",
+                    payload: new { stamp = stamp.Name, zone = zone.ZoneID, ax, ay });
+            return true;
+        }
+
+        private HashSet<(int x, int y)> GetHouseApproaches(Zone zone)
+        {
+            var result = new HashSet<(int x, int y)>();
+            if (TownVillage == null || !ReferenceEquals(TownVillage.ApertureSourceZone, zone)) return result;
+            // The population pass still puts the main well here after the shops.
+            result.Add(VillageBuilder.GetVillageSquareCenter());
+            foreach (var aperture in TownVillage.DoorApertures)
+            {
+                if (zone.GetEntityCell(aperture.FlankA) == null || zone.GetEntityCell(aperture.FlankB) == null) continue;
+                result.Add((aperture.X, aperture.Y));
+                result.Add((aperture.X + aperture.InDX, aperture.Y + aperture.InDY));
+                result.Add((aperture.X - aperture.InDX, aperture.Y - aperture.InDY));
+            }
+            return result;
+        }
+
+        internal static bool HasPublicApproach(Zone zone, int x, int y, int ax, int ay, int width, int height)
+            => FindPublicApproach(zone, x, y, ax, ay, width, height, null) != null;
+
+        private static readonly (int x, int y)[] PublicApproachSteps =
+            { (0, -1), (1, 0), (0, 1), (-1, 0) };
+
+        private static List<(int x, int y)> FindPublicApproach(Zone zone, int x, int y,
+            int ax, int ay, int width, int height, HashSet<(int x, int y)> excluded)
+        {
+            bool IsOutdoorGround((int x, int y) point)
+            {
+                if ((point.x >= ax && point.x < ax + width && point.y >= ay && point.y < ay + height)
+                    || excluded?.Contains(point) == true) return false;
+                var cell = zone.GetCell(point.x, point.y);
+                return cell != null && !cell.IsInterior && !cell.BlocksMovement()
+                    && !HasLiquid(cell) && !zone.TileState.Has(point.x, point.y);
+            }
+
+            var start = (x, y);
+            if (!IsOutdoorGround(start)) return null;
+            var queue = new Queue<(int x, int y)>();
+            var previous = new Dictionary<(int x, int y), (int x, int y)> { [start] = start };
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                var point = queue.Dequeue();
+                if (point.x == 0 || point.y == 0 || point.x == Zone.Width - 1 || point.y == Zone.Height - 1)
+                {
+                    var path = new List<(int x, int y)> { point };
+                    while (point != start)
+                    {
+                        point = previous[point];
+                        path.Add(point);
+                    }
+                    return path;
+                }
+                foreach (var step in PublicApproachSteps)
+                {
+                    var next = (point.x + step.x, point.y + step.y);
+                    if (previous.ContainsKey(next) || !IsOutdoorGround(next)) continue;
+                    previous.Add(next, point);
+                    queue.Enqueue(next);
+                }
+            }
+            return null;
         }
 
         private static bool FootprintClear(Zone zone, StructureStamp stamp, int ax, int ay)

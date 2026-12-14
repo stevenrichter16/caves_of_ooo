@@ -1,3 +1,5 @@
+**December 14 — Restored ordinary access to Sill’s armor shop.** Checked the new public approaches, the older town’s actual purchase and fresh Continue, and the inactive Sill in a separate copy of the current save. The 146 targeted checks passed. [Sill armorer playtest](Verification/MachineSystems/SillShopAccess20261214/README.md)
+
 **December 14 — Clearing the first abandoned counter.** Corrected point-blank quest spawns on atlas arrival. Darret previews his expedition goods. The existing traveler cleared two marked lurkers and a hound, bought the exact cloak and wore it. One return attempt died to native wildlife. Final focused tests passed 240/240. [Expedition playtest](Verification/MachineSystems/LastCounterExpedition20261214/README.md)
 
 **December 14 — The Last Counter’s terms.** Darret explains the lasting change in shop rates before the 150-dram payment. The same heartroot cost 15 after a ledger trip and 16 after underwriting. The same two healing tonics fetched quotes of 12 and 11. Both branches reloaded and collected the existing reward. [Last Counter comparison](Verification/MachineSystems/LastCounterTerms20261214/README.md)

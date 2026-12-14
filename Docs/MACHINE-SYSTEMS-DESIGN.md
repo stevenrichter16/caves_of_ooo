@@ -1,3 +1,5 @@
+**Public access to trade.** A public workshop needs a walkable approach outside its walls. Sill’s ordinary shop stamps now reserve that approach. In an older sealed Bulwark, the same armorer sold the same stock through a restored physical entrance. [Sill armorer playtest](Verification/MachineSystems/SillShopAccess20261214/README.md)
+
 **A useful supply after a physical job.** Clearing the abandoned eastern post opens Darret’s expedition stock. The player can learn this before accepting, approach a group of marked foes and purchase a finite item for the road home. The wildlife elsewhere in the district still acts independently. [Expedition playtest](Verification/MachineSystems/LastCounterExpedition20261214/README.md)
 
 **Local prices as a lasting consequence.** At the Last Counter the player can pay to spare a trip or retrieve a ledger to keep the usual rates. The envoy now names the future buying and selling consequences before the commitment. [Last Counter comparison](Verification/MachineSystems/LastCounterTerms20261214/README.md)

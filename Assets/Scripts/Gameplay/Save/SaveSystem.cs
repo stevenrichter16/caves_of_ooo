@@ -1157,7 +1157,10 @@ namespace CavesOfOoo.Core
                     foreach (var trader in market.GetReadOnlyEntitiesWithPart<TraderPart>())
                         PlaceDemands.Ensure(trader, market);
                 if (zones.TryGetValue(WorldMap.StartingZoneID, out var sillZone))
+                {
                     CivilianAidPart.BindSillResident(sillZone, state.ZoneManager);
+                    SillArmorerEntrance.Restore(state.ZoneManager, sillZone);
+                }
                 if(zones.TryGetValue(MultiCellPilotRuntime.ZoneID,out var pilotZone))
                     MultiCellPilotRuntime.UpgradeCachedZone(pilotZone,state.ZoneManager.Factory);
                 // The active loaded zone may render without another GetZone call.

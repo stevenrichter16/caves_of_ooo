@@ -95,6 +95,13 @@ namespace CavesOfOoo.Tests
                 Assert.False(zone.GetCell(p.x,p.y).BlocksMovement(),"No later decor/resident may occupy the working approach.");
             }
             var reachable=Reachable(zone,40,11);
+            foreach (string name in Keepers)
+            {
+                var home = zone.GetEntityCell(One(zone, name));
+                Assert.True(new[] { (0,-1), (1,0), (0,1), (-1,0) }.Any(step =>
+                    reachable[home.X + step.Item1, home.Y + step.Item2]),
+                    "A shopper must be able to walk from the well to " + name);
+            }
             foreach (var p in new[] { (36,6),(43,6),(33,5),(35,6),(46,6),(79,12) })
                 Assert.True(reachable[p.Item1,p.Item2],"Actual cardinal route from the well to "+p);
             Assert.IsNotEmpty(Owners(zone,"VillageDoor"),"Ordinary homes retain their existing doors.");
@@ -228,6 +235,69 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(Owners(zone,"Provisioner"));
             Assert.False(At(zone,One(zone,"Weaponsmith"),32,5),"A missing paired shop falls back to the existing ordinary town placement.");
             Assert.False(Aprons.All(p=>Has(zone,p.x,p.y,"StoneFloor")),"Do not leave a complete new court pretending its missing service exists.");
+        }
+
+        [TestCase("sealed")] [TestCase("opened inn")] [TestCase("side entrance")]
+        [TestCase("camp chest")] [TestCase("later wall")] [TestCase("damaged inn")]
+        [TestCase("locked wall")] [TestCase("marked stone")] [TestCase("different village")]
+        public void LegacyArmorerEntrancePreservesTheOriginalShopAndNeighbors(string layout)
+        {
+            var manager = Manager();
+            var zone = new Zone(Sill);
+            manager.SetActiveZone(zone);
+            Entity Place(string blueprint, int id, int x, int y)
+            {
+                var owner = scope.Factory.CreateEntity(blueprint);
+                owner.ID = id.ToString();
+                Assert.True(zone.AddEntity(owner, x, y));
+                return owner;
+            }
+            for (int x = 0; x < Zone.Width; x++)
+                for (int y = 0; y < Zone.Height; y++)
+                    zone.AddEntity(scope.Factory.CreateEntity("Grass"), x, y);
+            // Historical ShopStamp writes in row order with stock allocated between keeper and stall.
+            string[] rows = { "#####", "#K.m#", "#...+", "#####" };
+            int serial = 800001;
+            for (int y = 0; y < rows.Length; y++)
+                for (int x = 0; x < rows[y].Length; x++)
+                {
+                    char ch = rows[y][x];
+                    if (ch == '#') Place("StoneWall", serial++, 17+x, 5+y);
+                    if (ch == 'K')
+                    {
+                        var keeper = Place("Armorer", serial++, 17+x, 5+y);
+                        keeper.Properties[TraderRestockSystem.ShopStockTableProp] = "ArmorerStock";
+                        serial += 5;
+                    }
+                    if (ch == 'm') Place("MarketStall", serial++, 17+x, 5+y);
+                }
+            var inn = Place("VineWall", 780001, 22, 6);
+            var blocker = Place("VineWall", 780002, 22, 7);
+            Place("VineWall", 780003, 22, 8);
+            Entity Stone(int x,int y) => zone.GetCell(x,y).Objects.Single(e=>e.BlueprintName=="StoneWall");
+            var movable = Stone(19,5);
+            switch (layout)
+            {
+                case "opened inn": zone.RemoveEntity(blocker); break;
+                case "side entrance": zone.RemoveEntity(Stone(17,7)); break;
+                case "camp chest": Place("Chest", 900001, 21,7); break;
+                case "later wall": movable.ID = "900002"; break;
+                case "damaged inn": blocker.GetPart<DestructiblePart>().HP--; break;
+                case "locked wall": movable.AddPart(new LockPart()); break;
+                case "marked stone": movable.Properties["TravelersMark"] = "north"; break;
+                case "different village": manager.WorldMap.SetPOI(10,10,
+                    new PointOfInterest(POIType.Village,"Another village","Villagers")); break;
+            }
+            var positions = zone.GetAllEntities().ToDictionary(e=>e,e=>zone.GetEntityCell(e));
+            var state = new GameSessionState { ZoneManager = manager };
+            SaveGraphSerializer.RebuildLoadedWorld(state);
+            SaveGraphSerializer.RebuildLoadedWorld(state);
+            Assert.AreEqual(positions.Count,zone.EntityCount);
+            foreach (var pair in positions)
+                Assert.AreSame(pair.Key==movable && layout=="sealed" ? zone.GetCell(21,7) : pair.Value,
+                    zone.GetEntityCell(pair.Key), pair.Key.BlueprintName);
+            Assert.True(At(zone,inn,22,6));
+            Assert.AreEqual(layout!="sealed", zone.GetCell(19,5).BlocksMovement());
         }
 
         [Test] public void CachedTownIsReattachedWithoutRegenerationOrNewCourtOwners()

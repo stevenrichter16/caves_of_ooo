@@ -1,3 +1,5 @@
+**Second pass — Walk from Sill’s square to the armorer.** An existing traveler reached Yevven without breaking the inn wall. The 25 lb chain mail was too heavy. The 6 lb iron helmet cost 51 drams and stayed in the pack through Continue. [Sill armorer playtest](Verification/MachineSystems/SillShopAccess20261214/README.md)
+
 **Second pass — The eastern expedition.** Darret’s clearing alternative unlocked an actual 91-dram warded cloak and 227-dram panacea. The traveler bought and wore the cloak. Encounter placement now gives atlas arrivals room to approach when the terrain permits. [Expedition playtest](Verification/MachineSystems/LastCounterExpedition20261214/README.md)
 
 **Second pass — Travel or underwrite a post.** The Last Counter’s two approaches changed the cost of later trade. A real ledger trip kept shop rates steady and cost the traveler health. Paying avoided that trip and raised local rates. [Last Counter comparison](Verification/MachineSystems/LastCounterTerms20261214/README.md)

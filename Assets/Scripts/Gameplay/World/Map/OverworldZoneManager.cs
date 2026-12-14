@@ -1101,7 +1101,7 @@ namespace CavesOfOoo.Core
             if (isStartingTown)
             {
                 pipeline.AddBuilder(new LandmarkBuilder(biome, 1,
-                    StampCatalog.Town(), priority: 3860, maxStructures: 5){Court=court});
+                    StampCatalog.Town(), priority: 3860, maxStructures: 5){Court=court,TownVillage=ordinaryVillage});
             }
             pipeline.AddBuilder(new ConnectivityBuilder{FloorBlueprint=(wellmeet||firstTent)?"Sand":"Floor"});
             var entrance=new CaveEntranceBuilder(this);

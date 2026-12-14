@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using CavesOfOoo.Core;
@@ -84,6 +85,128 @@ namespace CavesOfOoo.Tests
             foreach (var e in zone.GetAllEntities())
                 if (e.BlueprintName == bp) found.Add(e);
             return found;
+        }
+
+        [TestCase("wall")]
+        [TestCase("enclosed")]
+        [TestCase("wet exit")]
+        public void TownShopRetriesWhenItsDoorstepCannotReachPublicGround(string obstruction)
+        {
+            var zone = new Zone("Overworld.10.10.0");
+            var blockers = obstruction == "wall" ? new[] { (22, 7) } : new[] { (22, 6), (22, 8) };
+            foreach (var (x, y) in blockers)
+                Assert.True(zone.AddEntity(_factory.CreateEntity("VineWall"), x, y));
+            string exitObject = obstruction == "wet exit" ? "WaterPuddle" : "VineWall";
+            if (obstruction != "wall")
+                Assert.True(zone.AddEntity(_factory.CreateEntity(exitObject), 23, 7));
+
+            var town = new LandmarkBuilder(BiomeType.Spread, 1,
+                new[] { StampCatalog.Town()[1] }, maxStructures: 1);
+            town.BuildZone(zone, _factory, new ShopAnchorRandom());
+
+            var armorers = FindByBlueprint(zone, "Armorer");
+            Assert.AreEqual(1, armorers.Count, "the repeated candidate must give way to another anchor");
+            var (keeperX, keeperY) = zone.GetEntityPosition(armorers[0]);
+            Assert.AreNotEqual((18, 6), (keeperX, keeperY), "the first shop opens against a blocked approach");
+            AssertShopEntrance(zone, keeperX, keeperY, width: 5);
+            foreach (var (x, y) in blockers)
+                Assert.True(zone.GetCell(x, y).IsWall(), "nearby architecture must survive");
+        }
+
+        [Test]
+        public void TownCatalogKeepsAllFivePublicEntrancesWhenRandomAnchorsRepeat()
+        {
+            var zone = new Zone("Overworld.10.10.0");
+            for (int x = 0; x < Zone.Width; x++)
+                Assert.True(zone.AddEntity(_factory.CreateEntity("WaterPuddle"), x, 0));
+            new LandmarkBuilder(BiomeType.Spread, 1, StampCatalog.Town(), maxStructures: 5)
+                .BuildZone(zone, _factory, new ShopAnchorRandom());
+
+            foreach (var (blueprint, width) in new[]
+            {
+                ("Weaponsmith", 6), ("Armorer", 5), ("Apothecary", 6),
+                ("Arcanist", 5), ("Provisioner", 5)
+            })
+            {
+                var keepers = FindByBlueprint(zone, blueprint);
+                Assert.AreEqual(1, keepers.Count, blueprint);
+                var (x, y) = zone.GetEntityPosition(keepers[0]);
+                AssertShopEntrance(zone, x, y, width);
+            }
+        }
+
+        [Test]
+        public void TownShopDoesNotClaimAnOrdinaryHouseDoorstep()
+        {
+            var zone = new Zone("Overworld.10.10.0");
+            var village = new VillageBuilder(BiomeType.Spread, new PointOfInterest(POIType.Village, "Sill"));
+            Assert.True(village.BuildZone(zone, _factory, new WestFacingHouseRandom()));
+
+            var town = new LandmarkBuilder(BiomeType.Spread, 1,
+                new[] { StampCatalog.Town()[1] }, maxStructures: 1);
+            typeof(LandmarkBuilder).GetProperty("TownVillage", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(town, village);
+            town.BuildZone(zone, _factory, new ShopAnchorRandom());
+            new VillageDoorPlacementBuilder(village).BuildZone(zone, _factory, new Random(5));
+
+            var doors = FindByBlueprint(zone, "VillageDoor");
+            Assert.AreEqual(1, doors.Count);
+            Assert.AreEqual((23, 7), zone.GetEntityPosition(doors[0]));
+            Assert.True(doors[0].GetPart<DoorPart>().IsOpen);
+            var armorers = FindByBlueprint(zone, "Armorer");
+            Assert.AreEqual(1, armorers.Count);
+            var (keeperX, keeperY) = zone.GetEntityPosition(armorers[0]);
+            Assert.AreNotEqual((18, 6), (keeperX, keeperY), "the shop cannot claim the house approach");
+            AssertShopEntrance(zone, keeperX, keeperY, width: 5);
+        }
+
+        private static void AssertShopEntrance(Zone zone, int keeperX, int keeperY, int width)
+        {
+            int x = keeperX + width - 1, y = keeperY + 1;
+            Assert.True(zone.GenReservedCells.Contains((x, y)), "the exterior doorstep is reserved");
+            Assert.False(zone.GetCell(x - 1, y).BlocksMovement(), "the doorway is unobstructed");
+            Assert.False(zone.GetCell(x, y).BlocksMovement(), "the doorstep is unobstructed");
+            var steps = new[] { (0, -1), (1, 0), (0, 1), (-1, 0) };
+            var pending = new Queue<(int x, int y)>();
+            var visited = new HashSet<(int x, int y)> { (x, y) };
+            pending.Enqueue((x, y));
+            while (pending.Count > 0)
+            {
+                var at = pending.Dequeue();
+                if (at.x == 0 || at.y == 0 || at.x == Zone.Width - 1 || at.y == Zone.Height - 1)
+                    return;
+                foreach (var (dx, dy) in steps)
+                {
+                    var next = (x: at.x + dx, y: at.y + dy);
+                    bool insideShop = next.x >= keeperX - 1 && next.x < x
+                        && next.y >= keeperY - 1 && next.y <= keeperY + 2;
+                    if (insideShop || !zone.GenReservedCells.Contains(next) || !visited.Add(next)) continue;
+                    var cell = zone.GetCell(next.x, next.y);
+                    if (cell == null || cell.IsInterior || cell.BlocksMovement()) continue;
+                    bool wet = false;
+                    foreach (var owner in cell.Objects)
+                        if (owner.HasPart<LiquidPoolPart>()) { wet = true; break; }
+                    if (!wet) pending.Enqueue(next);
+                }
+            }
+            Assert.Fail("a reserved, dry outdoor route connects the doorstep to the map edge");
+        }
+
+        private sealed class ShopAnchorRandom : Random
+        {
+            public override int Next(int minValue, int maxValue)
+                => minValue == 2 && (maxValue == 72 || maxValue == 73) ? 17
+                    : minValue == 2 && maxValue == 19 ? 5 : base.Next(minValue, maxValue);
+        }
+
+        private sealed class WestFacingHouseRandom : Random
+        {
+            public override int Next(int maxValue) => maxValue == 4 ? 2 : base.Next(maxValue);
+            public override int Next(int minValue, int maxValue)
+            {
+                if (minValue == 2) return maxValue == 73 ? 23 : 5;
+                return minValue == 1 ? 2 : minValue;
+            }
         }
 
         // ── 1. Placement mechanics ───────────────────────────────
