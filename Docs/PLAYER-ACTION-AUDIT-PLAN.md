@@ -2,6 +2,8 @@
 
 Look for small breaks in ordinary player actions across Caves of Ooo. Start at the moment a player expects to be able to do something. Check whether they can find it, see what it costs, do it, and make the next input. Keep each check to one action and its immediate result.
 
+Start with what the player can see, what they carry or wear, and what they have already been told. Try the obvious input. When it falls short, identify the trait that makes the action reasonable and check every shipped item, object or person with that trait. Record any exception and the observable reason for it. A shared rule can cover many items while a personal conversation can still belong to one specific NPC.
+
 | Finding | What to look for | Recent example |
 | --- | --- | --- |
 | Missing action | The game supports the result, but ordinary play gives the player no practical way to cause it. | Seeds can grow in a tilled bed, but a player at camp needs a way to till soil. |

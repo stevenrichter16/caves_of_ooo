@@ -79,7 +79,7 @@ namespace CavesOfOoo.Concerns
             var cue = QuestCueState.None;
             foreach (var c in ConcernRegistry.All)
             {
-                if (c.Place != place || c.Owner != owner.BlueprintName) continue;
+                if (!OwnedBy(c, owner, place)) continue;
                 var state = StateOf(c, owner, player);
                 if (state == State.Working || state == State.Reportable) return QuestCueState.Active;
                 if (state == State.Offerable) cue = QuestCueState.Available;
@@ -88,7 +88,26 @@ namespace CavesOfOoo.Concerns
         }
 
         static bool OwnedBy(ConcernData c, Entity speaker, string place)
-            => c.Place == place && speaker.BlueprintName == c.Owner;
+        {
+            if (speaker == null || c.Place != place || speaker.BlueprintName != c.Owner) return false;
+            var giver = RecordedGiver(c);
+            if (!string.IsNullOrEmpty(giver?.GiverId)) return giver.GiverId == speaker.ID;
+            return string.IsNullOrEmpty(c.ExcludedGiverProperty) || !speaker.Properties.ContainsKey(c.ExcludedGiverProperty);
+        }
+
+        static ClosureEntry RecordedGiver(ConcernData c) => c.PersonalGiver
+            ? StoryletPart.Current?.GetClosure(ConcernRegistry.QuestIdFor(c.Id)) : null;
+
+        static bool WrongGiver(ConcernData c, Entity speaker, Entity listener)
+            => (c.PersonalGiver || !string.IsNullOrEmpty(c.ExcludedGiverProperty))
+                && (speaker?.SpatialZone == null || speaker.SpatialZone != listener?.SpatialZone
+                    || !OwnedBy(c, speaker, PlaceOf(speaker)));
+
+        static string ReturnTo(ConcernData c)
+        {
+            string name = RecordedGiver(c)?.GiverName;
+            return string.IsNullOrWhiteSpace(name) ? "the " + OwnerName(c) : name;
+        }
 
         /// <summary>Called by ConversationManager.RefreshVisibleChoices.</summary>
         public static void AppendChoices(List<ChoiceData> choices)
@@ -185,7 +204,7 @@ namespace CavesOfOoo.Concerns
             if (parts == null || parts.Length != 2) return null;
             if (parts[0] == "list") return ListNode(parts[1], speaker, listener);
             var c = ConcernRegistry.Get(parts[1]);
-            if (c == null) return null;
+            if (c == null || WrongGiver(c, speaker, listener)) return null;
             switch (parts[0])
             {
                 case "pitch": return PitchNode(c, speaker, listener);
@@ -317,7 +336,7 @@ namespace CavesOfOoo.Concerns
                         text.Append(" You no longer need to deliver ").Append(alternative.Carry.ItemName).Append('.');
             if (state == State.Working)
                 text.Append(atIssuer ? " After your next turn, speak to me again to report the job."
-                    : $" After your next turn, return to the {OwnerName(concern)} at {concern.Place} to report the job.");
+                    : $" After your next turn, return to {ReturnTo(concern)} at {concern.Place} to report the job.");
             var node = Node(deliveryReply == null ? "status|" + concern.Id : "delivered|" + concern.Id + "|" + approach.Id, text.ToString());
             if (state == State.Reportable && atIssuer) node.Choices.Add(Open("[Report back.]", "report|" + concern.Id));
             node.Choices.Add(Back());
@@ -327,7 +346,9 @@ namespace CavesOfOoo.Concerns
         static NodeData ReportNode(ConcernData c)
         {
             string terms = c.Reward?.DescribePayment(ConversationActions.Factory) ?? "";
-            string text = "\"" + c.Thanks + "\"";
+            int choice = NarrativeStatePart.Current?.GetFact(ConcernRegistry.ApproachFact(c.Id)) ?? 0;
+            string response = choice > 0 && choice <= c.Approaches.Count ? c.Approaches[choice - 1].ReportThanks : null;
+            string text = "\"" + (string.IsNullOrWhiteSpace(response) ? c.Thanks : response) + "\"";
             var n = Node("report|" + c.Id, terms.Length > 0 ? "On return · " + terms + "\n\n" + text : text);
             n.Choices.Add(new ChoiceData { Text = terms.Length > 0 ? "[Collect reward.]" : "[Finish the job.]", Target = "Start",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = ReportAction, Value = c.Id } } });
@@ -367,6 +388,7 @@ namespace CavesOfOoo.Concerns
         {
             var c = ConcernRegistry.Get(id); var sp = StoryletPart.Current;
             if (c == null || sp == null) return "unknown_concern";
+            if (WrongGiver(c, speaker, listener)) return "wrong_giver";
             if (StateOf(c, speaker, listener) != State.Offerable) return "not_offerable";
             string q = ConcernRegistry.QuestIdFor(id);
             sp.StartQuest(new QuestState { QuestId = q });
@@ -383,6 +405,7 @@ namespace CavesOfOoo.Concerns
         {
             var c = ConcernRegistry.Get(id); var sp = StoryletPart.Current;
             if (c == null || sp == null) return "unknown_concern";
+            if (WrongGiver(c, speaker, listener)) return "wrong_giver";
             var state = StateOf(c, speaker, listener);
             if (state != State.Offerable && state != State.Working && state != State.Reportable) return "nothing_to_refuse";
             if (CommittedWork(c) is { } committed) return CommittedWorkRefusal(committed);
@@ -401,6 +424,7 @@ namespace CavesOfOoo.Concerns
         {
             var c = ConcernRegistry.Get(id); var sp = StoryletPart.Current;
             if (c == null || sp == null) return "unknown_concern";
+            if (WrongGiver(c, speaker, listener)) return "wrong_giver";
             if (StateOf(c, speaker, listener) != State.Reportable) return "not_reportable";
             // Complete first and pay only on success: a reward must never be paid for a
             // concern the journal still shows open.
@@ -424,6 +448,7 @@ namespace CavesOfOoo.Concerns
             var parts = arg?.Split('|');
             var c = parts != null && parts.Length == 2 ? ConcernRegistry.Get(parts[0]) : null;
             if (c == null) return "unknown_concern";
+            if (WrongGiver(c, speaker, listener)) return "wrong_giver";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
             var committed = CommittedWork(c);
             if (committed?.HasSupply == true) return CommittedWorkRefusal(committed);
@@ -705,6 +730,7 @@ namespace CavesOfOoo.Concerns
         {
             var (c, a) = Resolve(arg);
             if (c == null) return "unknown_concern";
+            if (WrongGiver(c, speaker, listener)) return "wrong_giver";
             if (a == null || !a.HasCarry) return "no_cargo";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
             if (IsDone(c, a)) return "already_done";

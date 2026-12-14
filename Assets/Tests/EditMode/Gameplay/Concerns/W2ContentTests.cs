@@ -128,10 +128,10 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("dry wash", PlaceConsequences.LineFor(FirstTentZone), "the First Tent has heard");
         }
 
-        [Test] public void AGuestWhoCarriesABladeToTheWashLosesTheirOwnCloth()
+        [Test] public void AGuestWhoStrikesHarlSKinLosesTheirOwnCloth()
         {
             var wellmeet = Place(WellmeetZone, "TentRightHost"); var host = Who(wellmeet, "TentRightHost");
-            StringAssert.Contains("cannot carry a blade out to them", ConcernRegistry.Get("wellmeet.guest").Pitch, "the host warns, as law");
+            StringAssert.Contains("striking another person breaks your own oath", ConcernRegistry.Get("wellmeet.guest").Pitch, "the host warns, as law");
             Assert.IsNull(ConcernConversation.Accept(host, player, "wellmeet.guest"));
             player.ApplyEffect(new UnderTheClothEffect(), host, null);
             var wash = Visit("Overworld.8.17.0");
@@ -174,19 +174,178 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, Approach("wellmeet.guest")); Assert.AreEqual(44, TradeSystem.GetDrams(player), "nothing taken");
         }
 
-        [Test] public void HerWordReachesTheKeepersAndAKeeperComesToWellmeet()
+        private const string UnderTheCloth = "wellmeet.guest";
+
+        private (Zone wellmeet, Entity host, Zone firstTent, Entity keeper, string receipt) ReturnWithTheFirstTentKeeper(string hostName = null)
         {
             var wellmeet = Place(WellmeetZone, "TentRightHost"); var host = Who(wellmeet, "TentRightHost");
-            Assert.IsNull(ConcernConversation.Accept(host, player, "wellmeet.guest"));
-            Take(host, Status(host, "wellmeet.guest"), "I'll carry");
+            if (hostName != null) host.GetPart<RenderPart>().DisplayName = hostName;
+            Assert.IsNull(ConcernConversation.Accept(host, player, UnderTheCloth));
+            Take(host, Status(host, UnderTheCloth), "I'll carry");
             var tent = Place(FirstTentZone, "TentRightHost");
-            Assert.IsNull(ConcernConversation.DeliverCargo(Who(tent, "TentRightHost"), player, "wellmeet.guest|keepers"));
-            Tick(); Assert.AreEqual(3, Approach("wellmeet.guest"));
+            var firstTentHost = Who(tent, "TentRightHost");
+            Assert.IsNull(ConcernConversation.DeliverCargo(firstTentHost, player, UnderTheCloth + "|keepers"));
+            string receipt = ConversationManager.CurrentNode.Text;
+            Tick(); Assert.AreEqual(3, Approach(UnderTheCloth));
             Assert.True(Holds(WellmeetZone, "Wellmeet.KeepersSent")); Assert.AreEqual(4, PlayerReputation.Get("TentRight"));
             MoveTo(wellmeet);
-            int hosts = wellmeet.GetAllEntities().Count(e => e.BlueprintName == "TentRightHost");
+            var residents = new HashSet<Entity>(wellmeet.GetAllEntities());
             PlaceConsequences.OnZoneEntered(player, wellmeet, arriving: true);
-            Assert.AreEqual(hosts + 1, wellmeet.GetAllEntities().Count(e => e.BlueprintName == "TentRightHost"), "a keeper at the pole");
+            var keeper = wellmeet.GetAllEntities().Single(entity => !residents.Contains(entity));
+            return (wellmeet, host, tent, keeper, receipt);
+        }
+
+        private void OpenWellmeetConversation(Entity speaker)
+        {
+            ConversationManager.EndConversation();
+            Assert.True(ConversationManager.StartConversation(speaker, player));
+        }
+
+        private static bool AskAboutTheGuest(ChoiceData choice) => choice.Text.Contains("guest's word");
+
+        [Test]
+        public void HerWordReachesTheKeepersAndAKeeperComesToWellmeet()
+        {
+            var (_, host, firstTent, keeper, _) = ReturnWithTheFirstTentKeeper();
+            ConversationLoader.LoadAll();
+            foreach (var ordinary in new[] { host, Who(firstTent, "TentRightHost") })
+            {
+                Assert.AreEqual("tent-right host", ordinary.GetDisplayName());
+                OpenWellmeetConversation(ordinary);
+                Assert.False(ConversationManager.VisibleChoices.Any(AskAboutTheGuest));
+                Assert.True(ConversationManager.VisibleChoices.Any(choice => choice.Text.Contains("What does the cloth mean?")));
+            }
+
+            Assert.That(keeper.GetDisplayName(), Does.Contain("oath-keeper").And.Contain("First Tent"));
+            PlayerReputation.Set("TentRight", PlayerReputation.LIKED_THRESHOLD);
+            OpenWellmeetConversation(keeper);
+            int question = ConversationManager.VisibleChoices.ToList().FindIndex(AskAboutTheGuest);
+            Assert.GreaterOrEqual(question, 0);
+            Assert.True(ConversationManager.SelectChoice(question));
+            Assert.That(ConversationManager.CurrentText, Does.Contain("Harl's kin").And.Contain("third day"));
+
+            OpenWellmeetConversation(keeper);
+            int oath = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Text.Contains("swear the oath"));
+            Assert.GreaterOrEqual(oath, 0);
+            Assert.True(ConversationManager.SelectChoice(oath));
+            int swear = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Text.Contains("I swear it"));
+            Assert.GreaterOrEqual(swear, 0);
+            Assert.True(ConversationManager.SelectChoice(swear));
+            Assert.AreEqual(1, NarrativeStatePart.Current.GetFact("TentRight.OathSworn"));
+
+            OpenWellmeetConversation(keeper);
+            int hospitality = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Text.Contains("I am your guest"));
+            Assert.GreaterOrEqual(hospitality, 0);
+            Assert.True(ConversationManager.SelectChoice(hospitality));
+            Assert.True(player.HasEffect<UnderTheClothEffect>());
+        }
+
+        [Test]
+        public void ReturningToWellmeetIdentifiesTheSamePreviouslySavedKeeper()
+        {
+            var (wellmeet, host, firstTent, keeper, _) = ReturnWithTheFirstTentKeeper();
+            string keeperId = keeper.ID;
+            var at = wellmeet.GetEntityPosition(keeper);
+            // The older arrival stored a stock host with the generated actor's saved identity.
+            var legacy = factory.CreateEntity("TentRightHost");
+            legacy.ID = keeperId;
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(legacy, factory);
+            Assert.True(wellmeet.RemoveEntity(keeper));
+            Assert.True(wellmeet.AddEntity(loaded, at.x, at.y));
+            MoveTo(firstTent);
+            MoveTo(wellmeet);
+            PlaceConsequences.OnZoneEntered(player, wellmeet, arriving: true);
+            PlaceConsequences.OnZoneEntered(player, wellmeet, arriving: true);
+
+            var present = wellmeet.GetAllEntities().Single(entity => entity.ID == keeperId);
+            Assert.AreSame(loaded, present);
+            Assert.AreEqual(at, wellmeet.GetEntityPosition(present));
+            Assert.AreEqual(2, wellmeet.GetAllEntities().Count(entity => entity.GetPart<ConversationPart>() != null));
+            Assert.AreEqual("tent-right host", host.GetDisplayName());
+            Assert.That(present.GetDisplayName(), Does.Contain("oath-keeper").And.Contain("First Tent"));
+            ConversationLoader.LoadAll();
+            OpenWellmeetConversation(present);
+            Assert.True(ConversationManager.VisibleChoices.Any(AskAboutTheGuest));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void UnderTheClothReportBelongsToTheWellmeetHost(bool olderJournal)
+        {
+            var (wellmeet, host, firstTent, keeper, _) = ReturnWithTheFirstTentKeeper();
+            string quest = ConcernRegistry.QuestIdFor(UnderTheCloth);
+            if (olderJournal) storylets.SetGiver(quest, null, wellmeet);
+            ConversationLoader.LoadAll();
+            int TotalExperience() => ProgressionCurve.CumulativeXPToReach(player.GetStatValue("Level"))
+                + player.GetStatValue("Experience");
+            int experience = TotalExperience();
+            OpenWellmeetConversation(keeper);
+            Assert.IsNotNull(ConcernConversation.Report(keeper, player, UnderTheCloth));
+            Assert.False(ConversationManager.VisibleChoices.Any(choice => choice.Text.ToLowerInvariant().Contains("under the cloth")));
+            MoveTo(firstTent);
+            Assert.IsNotNull(ConcernConversation.Report(Who(firstTent, "TentRightHost"), player, UnderTheCloth));
+            Assert.AreEqual(experience, TotalExperience());
+
+            MoveTo(wellmeet);
+            if (!olderJournal)
+            {
+                var anotherHost = factory.CreateEntity("TentRightHost");
+                Assert.True(wellmeet.AddEntity(anotherHost, 13, 10));
+                Assert.IsNotNull(ConcernConversation.Report(anotherHost, player, UnderTheCloth));
+            }
+            OpenWellmeetConversation(host);
+            int report = ConversationManager.VisibleChoices.ToList().FindIndex(choice =>
+                choice.Text.ToLowerInvariant().Contains("it's done: under the cloth"));
+            Assert.GreaterOrEqual(report, 0);
+            Assert.True(ConversationManager.SelectChoice(report));
+            int collect = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Text.Contains("Collect reward"));
+            Assert.GreaterOrEqual(collect, 0);
+            ConversationManager.SelectChoice(collect);
+            Assert.True(storylets.IsQuestCompleted(quest));
+            Assert.AreEqual(experience + 1500, TotalExperience());
+            Assert.IsNotNull(ConcernConversation.Report(host, player, UnderTheCloth));
+            Assert.AreEqual(experience + 1500, TotalExperience());
+        }
+
+        [Test]
+        public void UnderTheClothReceiptNamesTheOriginalHost()
+        {
+            const string hostName = "Nera";
+            var (_, _, _, _, receipt) = ReturnWithTheFirstTentKeeper(hostName);
+            Assert.That(receipt, Does.Contain("Wellmeet").And.Contain(hostName));
+        }
+
+        [TestCase(1, "wash")]
+        [TestCase(2, "45 drams")]
+        [TestCase(3, "First Tent")]
+        public void WellmeetHostRespondsToTheApproachThatActuallyResolvedTheJob(int approach, string expected)
+        {
+            var wellmeet = Place(WellmeetZone, "TentRightHost");
+            var host = Who(wellmeet, "TentRightHost");
+            Assert.IsNull(ConcernConversation.Accept(host, player, UnderTheCloth));
+            NarrativeStatePart.Current.SetFact(ConcernRegistry.ApproachFact(UnderTheCloth), approach);
+            var text = ConcernConversation.BuildNode("report|" + UnderTheCloth, host, player).Text;
+            Assert.That(text, Does.Contain(expected));
+            Assert.That(text, Does.Not.Contain("went south").And.Not.Contain("ended at dawn"));
+        }
+
+        [Test]
+        public void AnAlreadyArrivedOathKeeperCannotOfferUnderTheCloth()
+        {
+            var wellmeet = Place(WellmeetZone, "TentRightHost");
+            var host = Who(wellmeet, "TentRightHost");
+            SettlementManager.Current.SetCondition(WellmeetZone, "Wellmeet.KeepersSent", true);
+            PlaceConsequences.OnZoneEntered(player, wellmeet, arriving: true);
+            var keeper = wellmeet.GetAllEntities().Single(entity => entity != player && entity != host);
+            ConversationLoader.LoadAll();
+
+            Assert.IsNotNull(ConcernConversation.Accept(keeper, player, UnderTheCloth));
+            OpenWellmeetConversation(keeper);
+            Assert.False(ConversationManager.VisibleChoices.Any(choice => choice.Text.Contains("Is something wrong here?")));
+            Assert.False(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(UnderTheCloth)));
+            OpenWellmeetConversation(host);
+            Assert.True(ConversationManager.VisibleChoices.Any(choice => choice.Text.Contains("Is something wrong here?")));
+            Assert.IsNull(ConcernConversation.Accept(host, player, UnderTheCloth));
         }
 
         // ════════════════ Wellmeet: Short Weight ════════════════

@@ -28,6 +28,10 @@ namespace CavesOfOoo.Concerns
         public string Place;
         /// <summary>Blueprint of the resident who raises the concern.</summary>
         public string Owner;
+        /// <summary>Keep business with the resident recorded when the player accepted.</summary>
+        public bool PersonalGiver;
+        /// <summary>Distinguishes a visitor who shares the owner's blueprint from a local issuer.</summary>
+        public string ExcludedGiverProperty;
         /// <summary>The faction with the main stake.</summary>
         public string Faction;
         public int Tier = 1;
@@ -63,6 +67,8 @@ namespace CavesOfOoo.Concerns
         public string Label;
         /// <summary>Journal objective text.</summary>
         public string Objective;
+        /// <summary>Optional response from the giver for this specific completed approach.</summary>
+        public string ReportThanks;
         /// <summary>Predicates that, all passing, finish this approach.</summary>
         public List<ConversationParam> Triggers = new List<ConversationParam>();
         /// <summary>Effects when this approach finishes (the place changes this way).</summary>

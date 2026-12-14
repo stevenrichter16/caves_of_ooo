@@ -1462,6 +1462,16 @@
           "Text": "There is water. There is shade. Sit, and be named a guest. For three days what is mine is between us: the fire's side, the bread's half, the wall at your back while you sleep.",
           "Choices": [
             {
+              "Text": "What happened to the guest's word?",
+              "Target": "WellmeetGuestWord",
+              "Predicates": [
+                {
+                  "Key": "IfSpeakerHaveProperty",
+                  "Value": "WellmeetArrivingOathKeeper"
+                }
+              ]
+            },
+            {
               "Text": "I sit, and I am your guest.",
               "Target": "Named",
               "Actions": [
@@ -1644,6 +1654,16 @@
             {
               "Text": "Farewell.",
               "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "WellmeetGuestWord",
+          "Text": "Her word reached the First Tent. That's why I came. Under the cloth she owes me no answers before the third day. Harl's kin have a right to be heard, too. The host who sent you will want your news.",
+          "Choices": [
+            {
+              "Text": "Back to my other questions.",
+              "Target": "Start"
             }
           ]
         }

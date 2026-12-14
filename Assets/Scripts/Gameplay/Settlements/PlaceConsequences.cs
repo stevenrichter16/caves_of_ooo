@@ -188,7 +188,7 @@ namespace CavesOfOoo.Core
                     for (int a = 0; a < c.Arrivals.Count; a++)
                         for (int i = 0; i < c.Arrivals[a].Count; i++)
                         {
-                            string id = "place:" + c.Condition + ":" + a + ":" + i;
+                            string id = ArrivalId(c, a, i);
                             if (Contains(zone, id)) continue;
                             var who = factory.CreateEntity(c.Arrivals[a].Blueprint);
                             if (who == null || !FindCell(zone, out int x, out int y)) continue;
@@ -196,7 +196,61 @@ namespace CavesOfOoo.Core
                             if (zone.AddEntity(who, x, y)) { added++; Record("PlaceArrival", c, who.BlueprintName); }
                         }
             }
+            RefreshArrivalIdentities(zone);
             return added;
+        }
+
+        static string ArrivalId(PlaceConditionData rule, int group, int unit) => $"place:{rule.Condition}:{group}:{unit}";
+
+        /// <summary>Applies authored identity to already placed arrivals, including older saved residents.</summary>
+        public static void RefreshArrivalIdentities(Zone zone)
+        {
+            string place = PlaceSiteCatalog.PlaceAt(zone?.ZoneID);
+            if (place == null) return;
+            var world = WorldLocationContext.For(zone);
+            if (world != null && (world.ActiveZone != zone
+                || !world.CachedZones.TryGetValue(zone.ZoneID, out var current) || current != zone)) return;
+            var factory = world?.Factory ?? ConversationActions.Factory;
+            var settlements = world?.SettlementManager ?? SettlementManager.Current;
+            if (factory == null || settlements == null) return;
+
+            foreach (var rule in PlaceConditionCatalog.All)
+            {
+                if (rule.Place != place || rule.Arrivals == null || !settlements.HasExistingCondition(zone.ZoneID, rule.Condition)) continue;
+                for (int group = 0; group < rule.Arrivals.Count; group++)
+                {
+                    var arrival = rule.Arrivals[group];
+                    if (arrival?.HasIdentity != true || string.IsNullOrEmpty(arrival.Blueprint)
+                        || !factory.Blueprints.TryGetValue(arrival.Blueprint, out var blueprint) || blueprint?.Parts == null) continue;
+                    for (int unit = 0; unit < arrival.Count; unit++)
+                    {
+                        var resident = FindArrival(zone, ArrivalId(rule, group, unit));
+                        if (resident?.BlueprintName != arrival.Blueprint || !resident.HasTag("Creature") || resident.HasTag("Player")
+                            || resident.GetStatValue("Hitpoints") <= 0 || CombatSystem.IsDeathHandled(resident)
+                            || !WorldResourceActions.Ground(resident, zone)) continue;
+
+                        if (!string.IsNullOrWhiteSpace(arrival.DisplayName) && resident.GetPart<RenderPart>() is { } render
+                            && render.ParentEntity == resident && blueprint.Parts.TryGetValue("Render", out var authoredRender)
+                            && authoredRender.TryGetValue(nameof(RenderPart.DisplayName), out var defaultName) && render.DisplayName == defaultName)
+                            render.DisplayName = arrival.DisplayName;
+
+                        if (!string.IsNullOrWhiteSpace(arrival.DialogueMarker))
+                            resident.Properties.TryAdd(arrival.DialogueMarker, "");
+                    }
+                }
+            }
+        }
+
+        static Entity FindArrival(Zone zone, string id)
+        {
+            Entity found = null;
+            foreach (var resident in zone.GetReadOnlyEntities())
+            {
+                if (resident.ID != id) continue;
+                if (found != null) return null;
+                found = resident;
+            }
+            return found;
         }
 
         /// <summary>What a resident of this zone's place would say now: the first holding

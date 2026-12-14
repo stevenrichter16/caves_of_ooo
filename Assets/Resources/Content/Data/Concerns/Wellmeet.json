@@ -4,14 +4,17 @@
       "Id": "wellmeet.guest",
       "Place": "Wellmeet",
       "Owner": "TentRightHost",
+      "PersonalGiver": true,
+      "ExcludedGiverProperty": "WellmeetArrivingOathKeeper",
       "Faction": "TentRight",
       "Tier": 2,
       "Title": "Under the Cloth",
-      "Pitch": "There is water. Sit first; this keeps. Two nights ago a woman came in off the pans and claimed the cloth, and she is under it. I have not asked her business, and I will not before the third day. Her pursuers told me anyway, at the pole, loudly: she killed a man called Harl at the salt-scales, and they are his kin. Three of them are camped in the dry wash south of town. The oath holds them at the pole until the third day ends, and not one hour after. My clan keeps the oath. Nobody here will argue it, and nobody here will walk out to the wash for her. Someone not of my tent may. Hear one thing plainly, because it is law: if you sit under any cloth in this town, you cannot carry a blade out to them. The cloth comes off the one who strikes. The oath is not for sale; her debt to Harl's kin is another thing, and a debt can be paid. And if her word has reached the keepers at the First Tent, they may settle what the oath cannot.",
-      "Thanks": "The third day ended at dawn. She drank, I asked what a host may ask on the third day, she answered, and she went out by the north road. Harl's kin broke camp in the wash and went south. Whatever was done out there was done outside the cloth, which is where such things belong.",
+      "Pitch": "There is water if you want it. You can hear me standing. Two nights ago a woman came in off the pans and claimed the cloth, and she is under it. I have not asked her business, and I will not before the third day. Her pursuers told me anyway, at the pole, loudly: she killed a man called Harl at the salt-scales, and they are his kin. Three of them are camped in the dry wash south of town. The oath holds them at the pole until the third day ends, and not one hour after. My clan keeps the oath. Nobody here will argue it, and nobody here will walk out to the wash for her. Someone not of my tent may. Hear one thing plainly, because it is law: if you take guest-right here, striking another person breaks your own oath. The oath is not for sale; her debt to Harl's kin is another thing, and a debt can be paid. And if her word has reached the keepers at the First Tent, they may settle what the oath cannot.",
+      "Thanks": "You came back to give me word. I can answer her now. There's water here for you, whenever you pass this way.",
       "Approaches": [
         {
           "Id": "stand",
+          "ReportThanks": "I heard you went to the wash to face Harl's kin. You kept the fight outside my tent. There's water here for you.",
           "Kind": "Confront",
           "Label": "Go out to the dry wash south of Wellmeet and face Harl's kin.",
           "Objective": "Face Harl's kin at the dry wash south of Wellmeet",
@@ -39,6 +42,7 @@
         },
         {
           "Id": "price",
+          "ReportThanks": "You put down 45 drams for her debt. I can tell her that's settled. The bread and water were hers either way.",
           "Kind": "Settle",
           "Label": "Pay Harl's kin the blood-price on her behalf: 45 drams.",
           "Objective": "Pay Harl's kin the blood-price",
@@ -72,6 +76,7 @@
         },
         {
           "Id": "keepers",
+          "ReportThanks": "The First Tent heard her word. I can tell her an oath-keeper has taken up the matter. Thank you for carrying it.",
           "Kind": "Carry",
           "Label": "Carry her sealed word to the oath-keepers at the First Tent.",
           "Objective": "Carry the guest's word to the oath-keepers at the First Tent",
@@ -81,7 +86,7 @@
             "Place": "the First Tent",
             "Recipient": "TentRightHost",
             "Handover": "From a host at Wellmeet. A guest under his cloth asks the keepers to hear her when the third day ends.",
-            "Reply": "Then she will be heard, and so will Harl's kin, and the oath will say its piece between them. A keeper will be at Wellmeet's pole before the third day is out. You carried this without asking who she is. That is the first thing a keeper is taught, and you knew it already."
+            "Reply": "Then she will be heard, and so will Harl's kin, and the oath will say its piece between them. I'll send an oath-keeper to Wellmeet to hear them both. You carried this without asking who she is. That is the first thing a keeper is taught, and you knew it already."
           },
           "Outcome": [
             {

@@ -128,5 +128,10 @@ namespace CavesOfOoo.Core
     {
         public string Blueprint;
         public int Count = 1;
+        /// <summary>Replaces the blueprint's unchanged display name on this exact resident.</summary>
+        public string DisplayName;
+        /// <summary>Speaker property for choices in the resident's ordinary conversation.</summary>
+        public string DialogueMarker;
+        internal bool HasIdentity => !string.IsNullOrWhiteSpace(DisplayName) || !string.IsNullOrWhiteSpace(DialogueMarker);
     }
 }

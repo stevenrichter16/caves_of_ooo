@@ -352,7 +352,7 @@
       "Place": "Wellmeet",
       "Condition": "Wellmeet.BloodPricePaid",
       "Remarks": [
-        "Harl's kin took the price and went home. She owes them nothing now. The oath was never in it."
+        "The blood-price has been paid. She owes them nothing now. The oath was never in it."
       ],
       "HeardIn": [
         "Tally"
@@ -363,7 +363,7 @@
       "Place": "Wellmeet",
       "Condition": "Wellmeet.KeepersSent",
       "Remarks": [
-        "There is a keeper from the First Tent at the pole. She hears both sides, and then the oath says its piece."
+        "The First Tent has sent a keeper to Wellmeet. The guest and Harl's kin will each have a say."
       ],
       "HeardIn": [
         "the First Tent"
@@ -372,7 +372,9 @@
       "Arrivals": [
         {
           "Blueprint": "TentRightHost",
-          "Count": 1
+          "Count": 1,
+          "DisplayName": "oath-keeper from the First Tent",
+          "DialogueMarker": "WellmeetArrivingOathKeeper"
         }
       ]
     },

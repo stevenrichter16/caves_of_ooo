@@ -1,3 +1,5 @@
+**Who received the letter, who can explain it, and who pays.** A visitor and the local host can share guest-right while knowing different things. A personal commission can ask for its original giver on return. Role-based jobs continue to share their normal service. [Wellmeet playtest](Verification/MachineSystems/WellmeetKeeper20261214/README.md)
+
 **Inspect a lasting repair where it was made.** Sill’s lamp identifies temporary light, a lasting repair, and a trained warden. The steady lamp can be left alone or used to find another local service. Only the actual placed lamp reads its village’s saved work. [Sill lantern playtest](Verification/MachineSystems/SillWatchLanternReader20261214/README.md)
 
 **A debt, a delivery, and a local price.** Tally’s notice gets the farmer’s answer. Paying the debt instead improves Sill’s local rates. The exchange is committed when the money or consignment changes hands. An original sealed notice can be kept if the traveler changes their mind before handing it over. [Tally seed account playtest](Verification/MachineSystems/TallySeedAccount20261214/README.md)

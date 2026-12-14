@@ -1,3 +1,5 @@
+**Second pass — Follow a letter back to its sender.** The First Tent gives the original host’s name. At Wellmeet, the traveler can ask the arriving keeper about the guest or report directly to the local host. The host distinguishes delivery from payment. Both routes earned one reward in native play. [Wellmeet playtest](Verification/MachineSystems/WellmeetKeeper20261214/README.md)
+
 **Second pass — Teaching after a repair.** A repaired lamp leads to its warden, who tells the traveler what book he would keep. The traveler bought the scribe’s real copy and returned to find the warden’s beacon after Continue. [Sill lantern playtest](Verification/MachineSystems/SillWatchLanternReader20261214/README.md)
 
 **Second pass — Trade terms follow a seed account home.** On two trips Sill’s farmer recognized the outcome of Tally’s account. A real seed purchase showed the local price change. Separate sealed letters can travel in the same pack for different recipients. [Tally seed account playtest](Verification/MachineSystems/TallySeedAccount20261214/README.md)
