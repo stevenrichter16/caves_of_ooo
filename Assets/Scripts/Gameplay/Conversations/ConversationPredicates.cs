@@ -167,6 +167,8 @@ namespace CavesOfOoo.Core
             Register("IfSpeakerHaveTag", (speaker, listener, arg) =>
                 speaker != null && speaker.HasTag(arg));
 
+            Register(QuartermasterRentalDialogue.HasRackToolPredicate, QuartermasterRentalDialogue.HasRackTool);
+
             // Property on speaker
             Register("IfSpeakerHaveProperty", (speaker, listener, arg) =>
                 speaker != null && speaker.Properties.ContainsKey(arg));

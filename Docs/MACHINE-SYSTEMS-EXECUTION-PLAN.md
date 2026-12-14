@@ -1,3 +1,5 @@
+**December 14 — Tool returns across regional counters.** Completed the Tally–Tine–Tally sieve circuit on an existing traveler, with a matched local return, 214 targeted tests, independent review and fresh Continue. Tine retained its own fishing net. [Regional loan playtest](Verification/MachineSystems/RegionalToolReturns20261214/README.md)
+
 **December 14 — Restored ordinary access to Sill’s armor shop.** Checked the new public approaches, the older town’s actual purchase and fresh Continue, and the inactive Sill in a separate copy of the current save. The 146 targeted checks passed. [Sill armorer playtest](Verification/MachineSystems/SillShopAccess20261214/README.md)
 
 **December 14 — Clearing the first abandoned counter.** Corrected point-blank quest spawns on atlas arrival. Darret previews his expedition goods. The existing traveler cleared two marked lurkers and a hound, bought the exact cloak and wore it. One return attempt died to native wildlife. Final focused tests passed 240/240. [Expedition playtest](Verification/MachineSystems/LastCounterExpedition20261214/README.md)

@@ -37,7 +37,7 @@
         },
         {
           "ID": "Explain",
-          "Text": "Leave a quarter of the purchase price in ink. Bring the loan back and you get half that ink back, rounded down. Take as long as you need.",
+          "Text": "Leave a quarter of the purchase price in ink. Return it to a quartermaster to get half that ink back, rounded down. The tool stays where you return it. Take as long as you need.",
           "Choices": [
             {
               "Text": "Show me what's on the rack.",
@@ -76,7 +76,7 @@
         },
         {
           "ID": "FieldTools",
-          "Text": "The hand sieve separates sand, salt or ore from loose material. The scraper takes scale from a vent or skims a pool. Bring the tool back when you're done.",
+          "Text": "The hand sieve separates sand, salt or ore from loose material. The scraper takes scale from a vent or skims a pool. Return it here or to a quartermaster in another town.",
           "Choices": [
             {
               "Text": "Hand sieve",
@@ -87,6 +87,12 @@
               "Text": "Scraper",
               "Target": "Start",
               "Actions": [{ "Key": "RentItem", "Value": "Scraper" }]
+            },
+            {
+              "Text": "Knotflax cast net",
+              "Target": "Start",
+              "Predicates": [{ "Key": "IfRegionalRackHasTool", "Value": "KnotflaxCastNet" }],
+              "Actions": [{ "Key": "RentItem", "Value": "KnotflaxCastNet" }]
             },
             { "Text": "Where could I try the sieve?", "Target": "FieldWork" },
             { "Text": "Back.", "Target": "Start" }
@@ -100,6 +106,18 @@
               "Text": "Knotflax cast net",
               "Target": "Start",
               "Actions": [{ "Key": "RentItem", "Value": "KnotflaxCastNet" }]
+            },
+            {
+              "Text": "Hand sieve",
+              "Target": "Start",
+              "Predicates": [{ "Key": "IfRegionalRackHasTool", "Value": "HandSieve" }],
+              "Actions": [{ "Key": "RentItem", "Value": "HandSieve" }]
+            },
+            {
+              "Text": "Scraper",
+              "Target": "Start",
+              "Predicates": [{ "Key": "IfRegionalRackHasTool", "Value": "Scraper" }],
+              "Actions": [{ "Key": "RentItem", "Value": "Scraper" }]
             },
             { "Text": "Back.", "Target": "Start" }
           ]

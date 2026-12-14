@@ -1,3 +1,5 @@
+**Second pass — Borrow a tool at one town and leave it at another.** A Tally sieve reached Tine, became available beside the local net, and went back to Tally in the same traveler’s pack. A return can change what a town offers without generating a new tool. [Regional loan playtest](Verification/MachineSystems/RegionalToolReturns20261214/README.md)
+
 **Second pass — Walk from Sill’s square to the armorer.** An existing traveler reached Yevven without breaking the inn wall. The 25 lb chain mail was too heavy. The 6 lb iron helmet cost 51 drams and stayed in the pack through Continue. [Sill armorer playtest](Verification/MachineSystems/SillShopAccess20261214/README.md)
 
 **Second pass — The eastern expedition.** Darret’s clearing alternative unlocked an actual 91-dram warded cloak and 227-dram panacea. The traveler bought and wore the cloak. Encounter placement now gives atlas arrivals room to approach when the terrain permits. [Expedition playtest](Verification/MachineSystems/LastCounterExpedition20261214/README.md)

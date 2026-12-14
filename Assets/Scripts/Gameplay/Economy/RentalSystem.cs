@@ -101,9 +101,13 @@ namespace CavesOfOoo.Core
         internal static int GetRefund(int inkPaid) => (int)Math.Floor(inkPaid * REFUND_FRACTION);
 
         internal static Entity FindRackLoan(Entity lessor, string blueprint)
-            => string.IsNullOrEmpty(blueprint) ? null
-                : lessor?.GetPart<InventoryPart>()?.Objects.Find(item => item?.BlueprintName == blueprint
-                    && IsRentable(item) && !IsRented(item));
+        {
+            var stock = lessor?.GetPart<InventoryPart>()?.Objects;
+            if (stock == null || string.IsNullOrEmpty(blueprint)) return null;
+            bool issuedTool = RentalDeskPart.UsesToolRack(lessor, blueprint);
+            return stock.Find(item => item?.BlueprintName == blueprint && IsRentable(item) && !IsRented(item)
+                && (!issuedTool || RentalDeskPart.IsFieldToolLoan(item)));
+        }
 
         // Snapshot in ordinary return order. Equipped items can be indexed by
         // more than one slot, but the counter accepts each physical loan once.

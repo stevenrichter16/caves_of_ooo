@@ -74,8 +74,13 @@ namespace CavesOfOoo.Core
         static readonly string[] WorkTools = { "HandSieve", "Scraper" };
         static readonly string[] ShoreTools = { "KnotflaxCastNet" };
 
+        internal static bool IsFieldToolLoan(Entity item) => item?.HasTag(RackTool) == true;
+        internal static bool UsesToolRack(Entity counter, string blueprint)
+            => counter != null && (counter.HasTag(FieldRack) || counter.HasTag("FishingNetRack"))
+                && (Array.IndexOf(WorkTools, blueprint) >= 0 || Array.IndexOf(ShoreTools, blueprint) >= 0);
+
         bool ITraderStockPolicy.AllowsTrade(Entity item, bool fromTrader)
-            => !fromTrader || item?.HasTag(RackTool) != true;
+            => !fromTrader || !IsFieldToolLoan(item);
 
         internal static void OpenFieldRack(Entity counter, CavesOfOoo.Data.EntityFactory factory)
         {

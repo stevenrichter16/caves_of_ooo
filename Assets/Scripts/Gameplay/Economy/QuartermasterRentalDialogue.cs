@@ -9,6 +9,8 @@ namespace CavesOfOoo.Core
     /// choice owns its quote only for the lifetime of the current conversation view.</summary>
     internal static class QuartermasterRentalDialogue
     {
+        internal const string HasRackToolPredicate = "IfRegionalRackHasTool";
+
         private sealed class Quote
         {
             internal string Text, Refusal;
@@ -48,6 +50,13 @@ namespace CavesOfOoo.Core
             => IsRegionalQuartermaster(speaker, listener, conversation) && SecondExplorationActions.Live(speaker)
                 && WorldResourceActions.Nearby(listener, speaker, speaker.SpatialZone);
 
+        internal static bool HasRackTool(Entity speaker, Entity listener, string blueprint)
+        {
+            if (!AtCounter(speaker, listener, speaker?.GetPart<ConversationPart>()?.ConversationID)) return false;
+            var item = RentalSystem.FindRackLoan(speaker, blueprint);
+            return RentalDeskPart.IsFieldToolLoan(item) && WorldResourceActions.Carried(speaker, item);
+        }
+
         internal static string PresentText(Entity speaker, Entity listener, string conversation, string node, string text)
         {
             if (!AtCounter(speaker, listener, conversation)) return text;
@@ -61,7 +70,12 @@ namespace CavesOfOoo.Core
 
         internal static ChoiceData PresentChoice(Entity speaker, Entity listener, string conversation, string node, ChoiceData source)
         {
-            if (!counterConversation || source.Actions?.Count != 1 || string.IsNullOrWhiteSpace(source.Text)) return source;
+            if (!counterConversation || string.IsNullOrWhiteSpace(source.Text)) return source;
+            if (node == "Start" && source.Target == "ShoreTools"
+                && (HasRackTool(speaker, listener, "HandSieve") || HasRackTool(speaker, listener, "Scraper")))
+                return new ChoiceData { Text = source.Text + " (Other tools available.)",
+                    Target = source.Target, Actions = source.Actions, Predicates = source.Predicates };
+            if (source.Actions?.Count != 1) return source;
             string action = source.Actions[0]?.Key;
             if (!((node == "Wares" || node == "FieldTools" || node == "ShoreTools") && action == "RentItem" || node == "Return" && action == "ReturnRentals")) return source;
 
@@ -100,6 +114,8 @@ namespace CavesOfOoo.Core
             string label = Label(source);
             var item = RentalSystem.FindRackLoan(speaker, action.Value);
             if (!WorldResourceActions.Carried(speaker, item) || !RentalSystem.IsRentable(item) || RentalSystem.IsRented(item))
+                return new Quote { Text = label + " | out of stock", Refusal = "There are none left on the rack." };
+            if (source.GetPredicate(HasRackToolPredicate) != null && !RentalDeskPart.IsFieldToolLoan(item))
                 return new Quote { Text = label + " | out of stock", Refusal = "There are none left on the rack." };
 
             int cost = RentalSystem.GetRentalCost(item, listener, speaker);

@@ -385,6 +385,87 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(100 - price + price / 2, RentalSystem.GetInk(player));
         }
 
+        [TestCase(TallyCompositionPlan.ZoneID, TineCompositionPlan.ZoneID, "HandSieve", "KnotflaxCastNet")]
+        [TestCase(CinderholdCompositionPlan.ZoneID, TineCompositionPlan.ZoneID, "Scraper", "KnotflaxCastNet")]
+        [TestCase(TineCompositionPlan.ZoneID, TallyCompositionPlan.ZoneID, "KnotflaxCastNet", "HandSieve")]
+        public void RegionToolRackRelendsARealCrossCounterReturn(
+            string from, string to, string blueprint, string localBlueprint)
+        {
+            var factory = CinderholdCompositionTests.Factory();
+            var manager = new OverworldZoneManager(factory, 64);
+            var source = manager.GetZone(from);
+            var destination = manager.GetZone(to);
+            var lender = source.GetReadOnlyEntities().Single(owner => owner.BlueprintName == "Quartermaster");
+            var receiver = destination.GetReadOnlyEntities().Single(owner => owner.BlueprintName == "Quartermaster");
+            var player = CreatePlayer(100);
+            player.ID = "traveling-worker";
+            player.AddPart(new PhysicsPart());
+            var originalCounter = source.GetEntityCell(lender);
+            Assert.True(source.AddEntity(player, originalCounter.X, originalCounter.Y + 1));
+
+            OpenQuartermaster(lender, player, from == TineCompositionPlan.ZoneID ? "ShoreTools" : "FieldTools");
+            var sourceStock = lender.GetPart<InventoryPart>();
+            var tool = sourceStock.Objects.Single(item => item.BlueprintName == blueprint && RentalSystem.IsRentable(item));
+            int deposit = RentalSystem.GetRentalCost(tool, player, lender);
+            Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.GetAction("RentItem") == blueprint)));
+            ConversationManager.EndConversation();
+
+            Assert.True(source.RemoveEntity(player));
+            var receivingCounter = destination.GetEntityCell(receiver);
+            Assert.True(destination.AddEntity(player, receivingCounter.X, receivingCounter.Y + 1));
+            var receivingStock = receiver.GetPart<InventoryPart>();
+            var retail = factory.CreateEntity(blueprint);
+            retail.SetTag("Rentable");
+            if (retail.GetPart<StackerPart>() is StackerPart retailStack) retailStack.MaxStack = 1;
+            Assert.True(receivingStock.AddObject(retail));
+            var receivingMenu = to == TineCompositionPlan.ZoneID ? "ShoreTools" : "FieldTools";
+            OpenQuartermaster(receiver, player, receivingMenu);
+            Assert.False(ConversationManager.VisibleChoices.Any(row => row.GetAction("RentItem") == blueprint));
+            Assert.True(ConversationManager.VisibleChoices.Any(row => row.GetAction("RentItem") == localBlueprint));
+            ConversationManager.EndConversation();
+
+            OpenQuartermaster(receiver, player, "Return");
+            Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.GetAction("ReturnRentals") != null)));
+            Assert.That(receivingStock.Objects, Does.Contain(tool));
+            Assert.That(tool.GetPart<RentalPart>(), Is.Null);
+            int inkAfterRefund = 100 - deposit + deposit / 2;
+            Assert.AreEqual(inkAfterRefund, RentalSystem.GetInk(player));
+            CollectionAssert.DoesNotContain(TradeSystem.GetTraderStock(receiver), tool);
+            CollectionAssert.Contains(TradeSystem.GetTraderStock(receiver), retail);
+            if (to == TineCompositionPlan.ZoneID)
+                StringAssert.Contains("Other tools available", ConversationManager.VisibleChoices
+                    .Single(row => row.Target == "ShoreTools").Text);
+            ConversationManager.EndConversation();
+
+            OpenQuartermaster(receiver, player, receivingMenu);
+            Assert.True(ConversationManager.VisibleChoices.Any(row => row.GetAction("RentItem") == blueprint),
+                "a physical returned tool should be available on the receiving rack");
+            Assert.True(ConversationManager.VisibleChoices.Any(row => row.GetAction("RentItem") == localBlueprint));
+            int rerent = FindChoice(row => row.GetAction("RentItem") == blueprint);
+            int newDeposit = RentalSystem.GetRentalCost(tool, player, receiver);
+            StringAssert.Contains(newDeposit + " Ink", ConversationManager.VisibleChoices[rerent].Text);
+            Assert.True(ConversationManager.SelectChoice(rerent));
+            CollectionAssert.Contains(player.GetPart<InventoryPart>().Objects, tool);
+            CollectionAssert.DoesNotContain(receivingStock.Objects, tool);
+            CollectionAssert.Contains(receivingStock.Objects, retail);
+            Assert.AreEqual(newDeposit, tool.GetPart<RentalPart>()?.InkPaid);
+            Assert.AreEqual(inkAfterRefund - newDeposit, RentalSystem.GetInk(player));
+
+            ConversationManager.EndConversation();
+            Assert.True(destination.RemoveEntity(player));
+            Assert.True(source.AddEntity(player, originalCounter.X, originalCounter.Y + 1));
+            var homeRetail = factory.CreateEntity(blueprint);
+            homeRetail.SetTag("Rentable");
+            if (homeRetail.GetPart<StackerPart>() is StackerPart homeStack) homeStack.MaxStack = 1;
+            Assert.True(sourceStock.AddObject(homeRetail));
+            OpenQuartermaster(lender, player, from == TineCompositionPlan.ZoneID ? "ShoreTools" : "FieldTools");
+            Assert.False(sourceStock.Objects.Any(item => item.BlueprintName == blueprint && item.HasTag("FieldToolLoan")),
+                "returning elsewhere must not replace the issuing rack's missing tool");
+            CollectionAssert.Contains(TradeSystem.GetTraderStock(lender), homeRetail);
+            StringAssert.Contains("out of stock", ConversationManager.VisibleChoices
+                .Single(row => row.GetAction("RentItem") == blueprint).Text);
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void TallyWares_ShowsWalletPriceAndRefundWithoutRenting(bool hasDesk)
