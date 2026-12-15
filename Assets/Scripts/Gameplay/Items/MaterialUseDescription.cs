@@ -29,7 +29,7 @@ namespace CavesOfOoo.Core
                 if ((skin == null) == (vessel == null)) return false;
                 text = (skin != null
                     ? "Carries fresh water for drinking, crops, transfers and dousing burning scenery."
-                    : "Collects and pours one kind of liquid at a time. Water can also supply crops, transfers and douse burning scenery; this flask has no drinking action.")
+                    : "Collects and pours one kind of liquid at a time. Drink fresh water from the flask, use it on crops, transfer it or douse burning scenery.")
                     + "\n\nWith water inside, spend one unit to drench yourself or an adjacent creature. This puts out current flames and leaves the target wet."
                     + " Wetness helps resist heat ignition but strengthens a later electrical charge; it does not make fire attacks harmless."
                     + " Soaking a non-burning outsider provokes it. Fire clay can smother current flames without adding wetness."

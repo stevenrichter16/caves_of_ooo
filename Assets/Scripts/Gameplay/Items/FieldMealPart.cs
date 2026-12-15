@@ -6,12 +6,12 @@ namespace CavesOfOoo.Core
 {
     /// <summary>One meal, one Eat action: 3d4 healing and removal of one
     /// ordinary bleed. Both effects enlist in the caller's inventory receipt.</summary>
-    public sealed class FieldMealPart : Part, IInventoryActionReceiptOwner, IGroundFoodServing
+    public sealed class FieldMealPart : Part, IInventoryActionReceiptOwner, IFoodServing
     {
         public override string Name => "FieldMeal";
         public bool OwnsInventoryReceipt(string command) => GroundFoodEating.IsCommand(command);
-        string IGroundFoodServing.GroundServingKey() => ParentEntity?.BlueprintName == "FieldMeal" ? Name : null;
-        void IGroundFoodServing.ApplyPaidGroundServing(Entity actor, Zone zone, Random rng) => ApplyMeal(actor, rng, null);
+        string IFoodServing.ServingKey() => ParentEntity?.BlueprintName == "FieldMeal" ? Name : null;
+        void IFoodServing.ApplyPaidServing(Entity actor, Zone zone, Random rng, ConsumptionOrigin origin) => ApplyMeal(actor, rng, null, origin);
 
         bool Available(Entity actor)
         {
@@ -50,7 +50,7 @@ namespace CavesOfOoo.Core
             e.Handled = true; return false;
         }
 
-        private void ApplyMeal(Entity actor, Random rng, InventoryTransaction tx)
+        private void ApplyMeal(Entity actor, Random rng, InventoryTransaction tx, ConsumptionOrigin origin = ConsumptionOrigin.Pack)
         {
             var meal = ParentEntity; var hp = actor.GetStat("Hitpoints");
             var status = actor.GetPart<StatusEffectsPart>(); Effect bleed = null; int bleedIndex = -1;
@@ -70,7 +70,7 @@ namespace CavesOfOoo.Core
             void Report()
             {
                 MessageLog.Add("You eat the wrapped field meal." + (healed > 0 ? " You recover " + healed + " HP." : ""));
-                Diag.Record("event", "FieldMealEaten", actor, meal, new { healed, stoppedBleeding = bleed != null });
+                Diag.Record("event", "FieldMealEaten", actor, meal, new { healed, stoppedBleeding = bleed != null, fromGround = origin == ConsumptionOrigin.Ground, fromStorage = origin == ConsumptionOrigin.CarriedStorage });
             }
             if (tx != null) tx.AfterCommit(Report);
             else Report();

@@ -120,9 +120,9 @@ namespace CavesOfOoo.Rendering
             var zone = CurrentZone;
             var item = row.Item.Item;
             _ledgerCommandTitle = item.GetDisplayName() + " in " + row.StorageOwner.GetDisplayName();
-            var tonic = CarriedTonicUse.Offer(actor, row.StorageOwner, item, zone);
-            if (tonic != null)
-                AddLedgerCommand(tonic.Label, () => UseStoredTonic(actor, zone, row, tonic), item, tonic.Hint);
+            var use = CarriedConsumableUse.Offer(actor, row.StorageOwner, item, zone);
+            if (use != null)
+                AddLedgerCommand(use.Label, () => UseStoredConsumable(actor, zone, row, use), item, use.Hint);
             if (CarriedStorage.CanWithdraw(actor, row.StorageOwner, item, zone, out _))
                 AddLedgerCommand("Take to pack", () => UseStoredItemAction(actor, zone, row, label: false));
             if (StorageLabels.CanEdit(actor, item))
@@ -132,14 +132,14 @@ namespace CavesOfOoo.Rendering
             Render();
         }
 
-        void UseStoredTonic(Entity actor, Zone zone, DisplayRow row, CarriedTonicUse tonic)
+        void UseStoredConsumable(Entity actor, Zone zone, DisplayRow row, CarriedConsumableUse use)
         {
             if (PlayerEntity == actor && CurrentZone == zone && CurrentStorageChild(row))
             {
-                var result = tonic.Execute();
+                var result = use.Execute();
                 if (result.Success)
                 {
-                    if (IsSelfHealing(TonicPart.ApplyCommand, row.Item.Item))
+                    if (IsSelfHealing(use.OrdinaryCommand, row.Item.Item))
                     {
                         QueueHealingTurn(row.Item.Item, KeyCode.None);
                         return;

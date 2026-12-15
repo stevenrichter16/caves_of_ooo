@@ -1,0 +1,88 @@
+{
+  "focused": {
+    "total": 515,
+    "passed": 515,
+    "failed": 0,
+    "skipped": 0
+  },
+  "first": {
+    "total": 20,
+    "passed": 3,
+    "failed": 17,
+    "skipped": 0
+  },
+  "before_label_assertion_correction": {
+    "total": 515,
+    "passed": 511,
+    "failed": 4,
+    "skipped": 0
+  },
+  "states": {
+    "../ItemFirstStow20261214/peat-chest-continued": {
+      "tick": 5490,
+      "hp": "17/41",
+      "meat": [
+        "15199",
+        2
+      ],
+      "timber": [
+        "15199",
+        1
+      ]
+    },
+    "../DrinkFreshWater20261214/unpacked-food-eaten": {
+      "tick": 5500,
+      "hp": "22/41",
+      "meat": [
+        "2699",
+        1
+      ],
+      "timber": [
+        "15199",
+        1
+      ]
+    },
+    "chest-fed-continued": {
+      "tick": 5500,
+      "hp": "23/41",
+      "meat": [
+        "15199",
+        1
+      ],
+      "timber": [
+        "15199",
+        1
+      ]
+    },
+    "campbox-fed-continued": {
+      "tick": 5500,
+      "hp": "23/41",
+      "meat": [
+        "15194",
+        1
+      ],
+      "timber": [
+        "15199",
+        1
+      ]
+    },
+    "pantry-eaten": {
+      "tick": 5500,
+      "hp": "20/41",
+      "meat": [
+        "15199",
+        1
+      ],
+      "timber": [
+        "15199",
+        1
+      ]
+    }
+  },
+  "production_sha256": {
+    "Quick.sav.gz": "bb40b4149c94d1b7bc9312fb2b50d70a0ae71dc403ead3c5dfbd81920b0ba929",
+    "Quick.sav.gz.bak": "d3d8a74b354747a0cfb166212146c70fcedf6bd644068c622c03550f25e4eb1d",
+    "Quick.json.bak": "07665fb2b74d144eac3f44409dda7452c88e9550306ceb21a846188068b140a9",
+    "Quick.json": "dde2de61081fb0254b787d2aa5e165d278f49c5bb58401b8f7dbf86fcb718686"
+  }
+}

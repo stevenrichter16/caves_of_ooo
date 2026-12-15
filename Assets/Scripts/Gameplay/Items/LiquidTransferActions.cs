@@ -29,12 +29,12 @@ namespace CavesOfOoo.Core
                 { if (found != null || candidate.ParentEntity != owner) return null; found = candidate; }
             return found;
         }
-        internal static bool Vessel(Entity actor, Entity owner, out LiquidVesselPart liquid)
+        internal static bool Vessel(Entity actor, Entity owner, out LiquidVesselPart liquid, bool single = true)
         {
             liquid = Unique<LiquidVesselPart>(owner);
             var stack = Unique<StackerPart>(owner);
-            return WorldResourceActions.Carried(actor, owner) && Unique<PhysicsPart>(owner) != null
-                && (!owner.HasPart<StackerPart>() || (stack != null && stack.StackCount == 1 && stack.MaxStack >= 1))
+            return WorldResourceActions.Carried(actor, owner, single) && Unique<PhysicsPart>(owner) != null
+                && (!owner.HasPart<StackerPart>() || (stack != null && stack.StackCount <= stack.MaxStack))
                 && liquid != null && !owner.HasPart<WaterskinPart>() && !owner.HasTag("Creature")
                 && !owner.HasTag("Terrain") && !owner.HasPart<SpatialFootprintPart>()
                 && liquid.Capacity > 0 && liquid.Volume >= 0 && liquid.Volume <= liquid.Capacity

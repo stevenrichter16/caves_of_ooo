@@ -23,7 +23,11 @@ namespace CavesOfOoo.Core
         internal static void AddAction(Entity actor, WellPart well, Zone zone, InventoryActionList rows)
         {
             if (rows == null || !Available(actor, well, zone)) return;
-            if (!IsMetered(well)) { rows.AddAction("Draw water", "draw water", LegacyCommand, 'w', 20, time: ActionTime.Free); return; }
+            if (!IsMetered(well))
+            {
+                rows.AddAction("Draw water", "drink water here", LegacyCommand, 'w', 20, time: ActionTime.Free);
+                return;
+            }
             if (!ValidMeteredDebt(actor)) return;
             int debt = actor.GetEffect<ParchedEffect>()?.Stacks ?? 0;
             if (debt < 0 || debt > ParchedEffect.MaxStacks) return;
@@ -31,7 +35,7 @@ namespace CavesOfOoo.Core
             string command = MeteredPrefix + units.ToString(CultureInfo.InvariantCulture) + "|" + debt.ToString(CultureInfo.InvariantCulture);
             string hint = "Uses " + units + " water " + (units == 1 ? "unit" : "units") + " of " + Water(well) + " available; "
                 + (debt == 0 ? "there is no parch to relieve" : "relieves " + Math.Min(units, debt) + " of " + debt + " levels of parch") + ". One action.";
-            rows.AddActionWithHint("Draw water", "draw water (" + units + (units == 1 ? " unit)" : " units)"), command, hint, 'w', 20, time: ActionTime.OneAction);
+            rows.AddActionWithHint("Draw water", "drink water here (" + units + (units == 1 ? " unit)" : " units)"), command, hint, 'w', 20, time: ActionTime.OneAction);
         }
         internal static bool Available(Entity actor, WellPart well, Zone zone)
         {

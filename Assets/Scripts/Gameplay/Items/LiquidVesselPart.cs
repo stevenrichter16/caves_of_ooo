@@ -4,7 +4,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>A reusable single-liquid vessel. Volume uses the same units as
     /// LiquidPoolPart; its identity and capacity persist through the normal save
-    /// stream. Unlike the clean-water waterskin it has no drinking action.</summary>
+    /// stream. Fresh water may also be drunk directly.</summary>
     public sealed class LiquidVesselPart : Part, IToolMenuState, IDescribeUse, IInventoryActionReceiptOwner
     {
         public override string Name => "LiquidVessel";
@@ -12,7 +12,8 @@ namespace CavesOfOoo.Core
         public int Capacity = DefaultCapacity;
         public int Volume;
         public string LiquidId = "";
-        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<LiquidVesselPart>() == this && AcidRinseActions.IsCommand(command);
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<LiquidVesselPart>() == this
+            && (command == WaterVesselService.DrinkFlaskCommand || AcidRinseActions.IsCommand(command));
 
         internal static bool HasCarriedOil(Entity actor, Entity flask, bool allowEmpty = false)
             => PreparationActions.Carried(actor, flask) && WorldResourceActions.Carried(actor, flask)
@@ -45,6 +46,8 @@ namespace CavesOfOoo.Core
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
             guide.How.Add("Press C, then point toward a nearby pool and choose Fill. At a well, choose Draw water into flask.");
+            if (LiquidId == "water" && Volume > 0 && Volume <= Capacity)
+                guide.How.Add("Choose Drink water in your pack. If the flasks are stacked, choose Separate one first.");
             guide.How.Add("Choose Pour or Pour one on your square or one beside you.");
             if (HasOilContents(ParentEntity, allowEmpty: false))
                 guide.How.Add("Use the flask to refuel an unlit torch in your pack. At a hearth, choose Feed coals.");
@@ -54,6 +57,7 @@ namespace CavesOfOoo.Core
             guide.Limits.Add(contents == "empty" ? $"Empty. Holds {Capacity} units of one liquid." : $"Contents {contents}.");
             guide.Notes.Add("Fill from the pack or from the source's menu. An empty flask takes one kind of liquid. A partly filled flask takes more of that same liquid.");
             guide.Notes.Add("An empty flask can bottle one dose of a liquid brew.");
+            guide.Notes.Add("One drink uses one unit of fresh water and relieves one layer of parch.");
             guide.Notes.Add("Poured oil burns and makes the ground slick. Water conducts electricity and damps fire.");
             guide.Notes.Add(AcidRinseActions.UseText);
             guide.Notes.Add("Oil from the flask can refuel an unlit torch or feed hearth coals. You can use a lamp-oil measure for the torch too. Adding fuel leaves a cold hearth cold.");
@@ -65,6 +69,8 @@ namespace CavesOfOoo.Core
             if (e.ID == "GetInventoryActions")
             {
                 var actor = e.GetParameter<Entity>("Actor");
+                WaterVesselService.AddFlaskDrink(actor, ParentEntity, e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone,
+                    e.GetParameter<InventoryActionList>("Actions"));
                 VesselTorchRefueling.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
                 WaterTransferActions.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
                 LiquidTransferActions.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
@@ -76,6 +82,12 @@ namespace CavesOfOoo.Core
             }
             if (e.ID != "InventoryAction") return true;
             string command = e.GetStringParameter("Command");
+            if (command == WaterVesselService.DrinkFlaskCommand)
+            {
+                if (!WaterVesselService.TryAct(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),
+                    command, e.GetParameter<CavesOfOoo.Core.Inventory.InventoryTransaction>("InventoryTransaction"))) return true;
+                e.Handled = true; return false;
+            }
             if (VesselTorchRefueling.IsCommand(command))
             {
                 if (!VesselTorchRefueling.TryAct(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),

@@ -8,10 +8,20 @@ using CavesOfOoo.Storylets;
 
 namespace CavesOfOoo.Core
 {
-    internal interface IGroundFoodServing
+    internal enum ConsumptionOrigin { Pack, Ground, CarriedStorage }
+
+    internal interface IFoodServing
     {
-        string GroundServingKey();
-        void ApplyPaidGroundServing(Entity actor, Zone zone, Random rng);
+        string ServingKey();
+        void ApplyPaidServing(Entity actor, Zone zone, Random rng, ConsumptionOrigin origin);
+    }
+
+    internal static class FoodServing
+    {
+        internal static bool ValidHealing(string dice) => string.IsNullOrEmpty(dice) || DiceRoller.TryGetHealingRange(dice, out _, out _);
+
+        internal static string Key(params object[] fields) => string.Join("|", fields.Select(field =>
+            Uri.EscapeDataString(Convert.ToString(field, CultureInfo.InvariantCulture) ?? "")));
     }
 
     /// <summary>Consume one physical portion where it lies, through the normal food effects.</summary>
@@ -70,7 +80,7 @@ namespace CavesOfOoo.Core
             {
                 if (!removed) ThrowingRules.OnStackChanged(item);
                 if (!CombatSystem.IsDeathHandled(actor) && actor.GetStatValue("Hitpoints") > 0)
-                    ((IGroundFoodServing)food).ApplyPaidGroundServing(actor, zone, rng);
+                    ((IFoodServing)food).ApplyPaidServing(actor, zone, rng, ConsumptionOrigin.Ground);
                 ZoneRenderHooks.MarkCellDirty(cell, "GroundFoodEaten");
             });
             // Any uneaten portions remain in their original gathering reserve.
@@ -89,13 +99,13 @@ namespace CavesOfOoo.Core
                 || actor.GetStatValue("Hitpoints") <= 0
                 || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || WorldLocationContext.For(zone) is OverworldZoneManager manager && manager.ActiveZone != zone
-                || food is not IGroundFoodServing serving || !item.Parts.Contains(food)
-                || item.Parts.Count(part => part is IGroundFoodServing) != 1
+                || food is not IFoodServing serving || !item.Parts.Contains(food)
+                || item.Parts.Count(part => part is IFoodServing) != 1
                 || !IsLooseEdibleStock(item) || item.GetPart<PhysicsPart>() is not { Takeable: true, Solid: false }) return null;
             cell = zone.GetEntityCell(item);
             if (!WorldResourceActions.DisclosedGroundOccupant(item, zone, cell) || cell.Objects.Count(entry => entry?.ID == item.ID) != 1)
                 return null;
-            string payload = serving.GroundServingKey();
+            string payload = serving.ServingKey();
             if (payload == null || MaterialProcessStock.ListedInGroundedContainer(zone, item)
                 || ListedInGroundedInventory(zone, item)) return null;
             if (item.GetPart<ReserveYieldPart>() is { Released: false })
@@ -108,11 +118,11 @@ namespace CavesOfOoo.Core
             if (quantity <= 0 || stack != null && stack.ParentEntity != item) return null;
 
             var origin = zone.GetEntityCell(actor);
-            return Prefix + ServingKey(actor.ID, item.ID, zone.ZoneID, WorldLocationContext.For(zone)?.Exploration?.WorldKey,
+            return Prefix + FoodServing.Key(actor.ID, item.ID, zone.ZoneID, WorldLocationContext.For(zone)?.Exploration?.WorldKey,
                 origin.X, origin.Y, cell.X, cell.Y, quantity, payload);
         }
 
-        private static bool ListedInGroundedInventory(Zone zone, Entity item)
+        internal static bool ListedInGroundedInventory(Zone zone, Entity item)
         {
             string id = item.ID;
             bool Matches(Entity entry) => entry == item || !string.IsNullOrEmpty(id) && entry?.ID == id;
@@ -135,7 +145,7 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        private static bool IsLooseEdibleStock(Entity item) => item.HasTag("Item")
+        internal static bool IsLooseEdibleStock(Entity item) => item.HasTag("Item")
             && !item.HasTag("Creature") && !item.HasTag("Terrain") && !item.HasTag("Corpse")
             && !item.HasTag("Owned") && !item.HasTag("NoTake") && !item.HasTag("Quest") && !item.HasTag("QuestItem")
             && !item.HasTag("RegionalSituationCargo") && !item.HasPart<RegionalCargoPart>() && !ConcernItems.IsConsignment(item)
@@ -147,9 +157,5 @@ namespace CavesOfOoo.Core
             && !LocalPorterReservationPart.Blocks(item) && !MaterialProcessService.IsProtected(item)
             && !ContainedLiquidSourcePart.IsRecoveryCustodyProtected(item);
 
-        internal static bool ValidHealing(string dice) => string.IsNullOrEmpty(dice) || DiceRoller.TryGetHealingRange(dice, out _, out _);
-
-        internal static string ServingKey(params object[] fields) => string.Join("|", fields.Select(field =>
-            Uri.EscapeDataString(Convert.ToString(field, CultureInfo.InvariantCulture) ?? "")));
     }
 }

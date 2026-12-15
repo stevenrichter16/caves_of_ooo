@@ -29,11 +29,37 @@ namespace CavesOfOoo.Tests
         InventoryAction Row(Entity well) => Actions(well).Single(a => a.Name == "Draw water");
         static string Quote(int units, int debt) => Prefix + units + "|" + debt;
 
+        [TestCase("Well")]
+        [TestCase("GroveSeep")]
+        [TestCase("TankBrocchinia")]
+        [TestCase("DroversTrough")]
+        [TestCase("Cistern")]
+        [TestCase("RepairLinedWell")]
+        [TestCase("RepairRopeWell")]
+        public void TheSourceDrinkNamesTheActionAndLeavesTheFlaskAlone(string blueprint)
+        {
+            var source = Place(blueprint);
+            if (source.GetPart<RepairablePart>() is RepairablePart fault)
+            {
+                Assert.False(Actions(source).Any(action => action.Name == "Draw water"));
+                fault.Repaired = true;
+            }
+            var flask = Flask(1);
+            Thirst(2);
+            var row = Row(source);
+            Assert.AreEqual("drink water here", row.Display);
+            Assert.AreEqual(ActionTime.Free, row.Time);
+            Assert.True(Act(source, row.Command));
+            Debt(0);
+            Assert.AreEqual(1, Units(flask));
+        }
+
         [TestCase(1,3,1)] [TestCase(2,3,2)] [TestCase(3,3,3)] [TestCase(7,2,2)] [TestCase(3,0,1)]
         public void FiniteDosesBatchOnlyTheNeededAvailableWater(int stock, int debt, int units)
         {
             var well = Source(stock); Thirst(debt); var row = Row(well);
             Assert.AreEqual(Quote(units,debt), row.Command); Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.AreEqual("drink water here (" + units + (units == 1 ? " unit)" : " units)"), row.Display);
             Assert.True(Act(well,row.Command)); Assert.AreEqual(stock-units,well.GetPart<WellPart>().Stock);
             Debt(Math.Max(0,debt-units));
         }

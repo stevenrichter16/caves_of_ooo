@@ -1,0 +1,30 @@
+{
+  "first": {
+    "total": 15,
+    "passed": 3,
+    "failed": 12,
+    "skipped": 0
+  },
+  "focused": {
+    "total": 559,
+    "passed": 559,
+    "failed": 0,
+    "skipped": 0
+  },
+  "comparison": {
+    "before": {
+      "tick": 3200,
+      "volume": 3,
+      "liquid": "water",
+      "parch": 1,
+      "in_pack": true
+    },
+    "after": {
+      "tick": 3200,
+      "volume": 3,
+      "liquid": "water",
+      "parch": 0,
+      "in_pack": true
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "focused": {
+    "total": 559,
+    "passed": 559,
+    "failed": 0,
+    "skipped": 0
+  },
+  "first": {
+    "total": 26,
+    "passed": 12,
+    "failed": 14,
+    "skipped": 0
+  },
+  "pre_correction": {
+    "total": 510,
+    "passed": 509,
+    "failed": 1,
+    "skipped": 0
+  },
+  "states": {
+    "../PackedLoanReturns20261214/bought-satchel": {
+      "tick": 28847,
+      "volume": 12,
+      "liquid": "water",
+      "parch": 0,
+      "in_pack": true
+    },
+    "drink-in-sill-continued": {
+      "tick": 28857,
+      "volume": 11,
+      "liquid": "water",
+      "parch": 0,
+      "in_pack": true
+    },
+    "../ItemFirstStow20261214/comparison-after-drink": {
+      "tick": 28867,
+      "volume": 9,
+      "liquid": "water",
+      "parch": 0,
+      "in_pack": true
+    },
+    "wellmeet-water": {
+      "tick": 3190,
+      "volume": 4,
+      "liquid": "water",
+      "parch": 2,
+      "in_pack": true
+    },
+    "drink-at-wellmeet-continued": {
+      "tick": 3200,
+      "volume": 3,
+      "liquid": "water",
+      "parch": 1,
+      "in_pack": true
+    },
+    "empty-glass-continued": {
+      "tick": 3230,
+      "volume": 0,
+      "liquid": "",
+      "parch": 0,
+      "in_pack": true
+    },
+    "refilled": {
+      "tick": 3240,
+      "volume": 4,
+      "liquid": "water",
+      "parch": 0,
+      "in_pack": true
+    },
+    "read-drink-here-after": {
+      "tick": 3200,
+      "volume": 3,
+      "liquid": "water",
+      "parch": 0,
+      "in_pack": true
+    }
+  },
+  "production_sha256": {
+    "Quick.sav.gz": "bb40b4149c94d1b7bc9312fb2b50d70a0ae71dc403ead3c5dfbd81920b0ba929",
+    "Quick.sav.gz.bak": "d3d8a74b354747a0cfb166212146c70fcedf6bd644068c622c03550f25e4eb1d",
+    "Quick.json.bak": "07665fb2b74d144eac3f44409dda7452c88e9550306ceb21a846188068b140a9",
+    "Quick.json": "dde2de61081fb0254b787d2aa5e165d278f49c5bb58401b8f7dbf86fcb718686"
+  }
+}

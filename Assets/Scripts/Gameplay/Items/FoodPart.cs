@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
     /// Declares an "Eat" inventory action. When eaten, heals HP and is consumed.
     /// Set via blueprint params: Healing (dice), Message, Cooking (flavor tag).
     /// </summary>
-    public class FoodPart : Part, IInventoryActionReceiptOwner, IGroundFoodServing
+    public class FoodPart : Part, IInventoryActionReceiptOwner, IFoodServing
     {
         public override string Name => "Food";
         public bool OwnsInventoryReceipt(string command) => GroundFoodEating.IsCommand(command);
@@ -87,13 +87,13 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        string IGroundFoodServing.GroundServingKey() => GroundFoodEating.ValidHealing(Healing)
-            ? GroundFoodEating.ServingKey(Name, Healing, Message, Cooking, MealStat, MealBonus, MealDuration) : null;
+        string IFoodServing.ServingKey() => FoodServing.ValidHealing(Healing)
+            ? FoodServing.Key(Name, Healing, Message, Cooking, MealStat, MealBonus, MealDuration) : null;
 
-        void IGroundFoodServing.ApplyPaidGroundServing(Entity actor, Zone zone, Random rng)
-            => ApplyNutrition(actor, rng, null, fromGround: true);
+        void IFoodServing.ApplyPaidServing(Entity actor, Zone zone, Random rng, ConsumptionOrigin origin)
+            => ApplyNutrition(actor, rng, null, origin);
 
-        private void ApplyNutrition(Entity actor, Random rng, InventoryTransaction transaction, bool fromGround = false)
+        private void ApplyNutrition(Entity actor, Random rng, InventoryTransaction transaction, ConsumptionOrigin origin = ConsumptionOrigin.Pack)
         {
             // Heal if healing dice specified
             if (!string.IsNullOrEmpty(Healing))
@@ -132,11 +132,11 @@ namespace CavesOfOoo.Core
 
             // Show flavor message
             string displayMsg = !string.IsNullOrEmpty(Message) ? Message
-                : $"{actor.GetDisplayName()} eats {(fromGround ? InventoryPart.GetUnitDisplayName(ParentEntity) : ParentEntity.GetDisplayName())}.";
+                : $"{actor.GetDisplayName()} eats {(origin == ConsumptionOrigin.Pack ? ParentEntity.GetDisplayName() : InventoryPart.GetUnitDisplayName(ParentEntity))}.";
             MessageLog.Add(displayMsg);
 
             CavesOfOoo.Diagnostics.Diag.Record("event", "FoodEaten", actor: actor, target: ParentEntity,
-                payload: new { healing = Healing, fromGround });
+                payload: new { healing = Healing, fromGround = origin == ConsumptionOrigin.Ground, fromStorage = origin == ConsumptionOrigin.CarriedStorage });
         }
 
     }

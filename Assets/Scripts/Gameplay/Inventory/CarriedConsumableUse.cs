@@ -7,8 +7,8 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>Spend one instant healing or cure-only dose from its carried container.</summary>
-    internal sealed class CarriedTonicUse
+    /// <summary>Spend one food portion or medicine dose from its carried container.</summary>
+    internal sealed class CarriedConsumableUse
     {
         readonly Entity actor, vessel;
         readonly Zone zone;
@@ -25,12 +25,19 @@ namespace CavesOfOoo.Core
         internal string Hint => cure?.UseHint;
         readonly string itemId, vesselId;
         readonly int units;
+        readonly IFoodServing serving;
+        readonly Part[] foodParts;
+        readonly string foodKey;
+        internal const string EatCommand = "EatStoredFood";
 
         internal Entity Item { get; }
-        internal string Label => (payload.drink ? "Drink one " : "Apply one ")
+        internal string Command => serving == null ? TonicPart.ApplyCommand : EatCommand;
+        internal string OrdinaryCommand => serving != null && serving is not TonicPart ? "Eat" : TonicPart.ApplyCommand;
+        internal string Label => (serving != null ? "Eat one " : payload.drink ? "Drink one " : "Apply one ")
             + InventoryPart.GetUnitDisplayName(Item) + " (one action)";
 
-        CarriedTonicUse(Entity actor, Entity vessel, Entity item, Zone zone, TonicPart tonic)
+        CarriedConsumableUse(Entity actor, Entity vessel, Entity item, Zone zone, TonicPart tonic,
+            IFoodServing serving, string foodKey)
         {
             this.actor = actor;
             this.vessel = vessel;
@@ -46,9 +53,15 @@ namespace CavesOfOoo.Core
             units = stack?.StackCount ?? 1;
             itemId = item.ID;
             vesselId = vessel.ID;
-            cure = item.GetPart<CureTonicPart>();
-            cureEffect = cure?.CureEffect;
-            payload = ReadPayload();
+            this.serving = serving;
+            this.foodKey = foodKey;
+            if (serving != null) foodParts = item.Parts.ToArray();
+            else
+            {
+                cure = item.GetPart<CureTonicPart>();
+                cureEffect = cure?.CureEffect;
+                payload = ReadPayload();
+            }
         }
 
         (string, string, string, bool, string, bool) ReadPayload()
@@ -72,14 +85,26 @@ namespace CavesOfOoo.Core
                 && string.IsNullOrEmpty(tonic.Healing) && string.IsNullOrEmpty(tonic.Effect);
         }
 
-        internal static CarriedTonicUse Offer(Entity actor, Entity vessel, Entity item, Zone zone)
+        internal static CarriedConsumableUse Offer(Entity actor, Entity vessel, Entity item, Zone zone)
         {
-            var tonic = item?.GetPart<TonicPart>();
-            if (!IsDirectMedicine(item, tonic) || !CarriedStorage.CanWithdraw(actor, vessel, item, zone, out _))
-                return null;
-            var offer = new CarriedTonicUse(actor, vessel, item, zone, tonic);
+            if (item == null || !CarriedStorage.CanWithdraw(actor, vessel, item, zone, out _)) return null;
+            var tonic = item.GetPart<TonicPart>();
+            var food = item.Parts.OfType<IFoodServing>().FirstOrDefault();
+            if (food is Part foodPart && foodPart.ParentEntity == item && item.Parts.Count(part => part is IFoodServing) == 1
+                && FoodAvailable(actor, vessel, item) && food.ServingKey() is string key)
+            {
+                var meal = new CarriedConsumableUse(actor, vessel, item, zone, null, food, key);
+                return meal.NoOtherCopy() ? meal : null;
+            }
+            if (!IsDirectMedicine(item, tonic)) return null;
+            var offer = new CarriedConsumableUse(actor, vessel, item, zone, tonic, null, null);
             return offer.NoOtherCopy() ? offer : null;
         }
+
+        private static bool FoodAvailable(Entity actor, Entity vessel, Entity item)
+            => actor.GetStatValue("Hitpoints") > 0 && !LocalPorterReservationPart.Blocks(vessel)
+                && !MaterialProcessService.IsProtected(vessel) && GroundFoodEating.IsLooseEdibleStock(item)
+                && item.GetPart<ReserveYieldPart>() is not { Released: false };
 
         internal InventoryCommandResult Execute()
             => InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(this), actor, zone);
@@ -99,7 +124,8 @@ namespace CavesOfOoo.Core
                 && !pack.Objects.Where(owner => owner != vessel)
                     .Any(owner => owner?.GetPart<ContainerPart>()?.Contents?.Any(Matches) == true)
                 && !zone.GetReadOnlyEntitiesWithPart<ContainerPart>()
-                    .Any(owner => owner != vessel && owner.GetPart<ContainerPart>().Contents?.Any(Matches) == true);
+                    .Any(owner => owner != vessel && owner.GetPart<ContainerPart>().Contents?.Any(Matches) == true)
+                && (serving == null || !GroundFoodEating.ListedInGroundedInventory(zone, Item));
         }
 
         bool InHolder() => physics.InInventory == vessel
@@ -110,9 +136,15 @@ namespace CavesOfOoo.Core
                 && actor.GetPart<InventoryPart>() == pack && CarriedStorage.ActorCurrent(actor, zone)
                 && zone.GetEntityCell(actor) == origin && ExactContainer() && ExactItem()
                 && CarriedStorage.TryBrowse(actor, vessel, out var current) && current == holder
-                && Item.GetPart<TonicPart>() == tonic && IsDirectMedicine(Item, tonic)
-                && Item.GetPart<CureTonicPart>() == cure && cure?.CureEffect == cureEffect
-                && ReadPayload() == payload && NoOtherCopy();
+                && PayloadCurrent() && NoOtherCopy();
+
+        private bool PayloadCurrent()
+            => serving != null
+                ? FoodAvailable(actor, vessel, Item) && Item.Parts.SequenceEqual(foodParts)
+                    && ((Part)serving).ParentEntity == Item && serving.ServingKey() == foodKey
+                : Item.GetPart<TonicPart>() == tonic && IsDirectMedicine(Item, tonic)
+                    && Item.GetPart<CureTonicPart>() == cure && cure?.CureEffect == cureEffect
+                    && ReadPayload() == payload;
 
         internal bool CanPay(InventoryContext context)
             => Ready(context) && InHolder() && (stack?.StackCount ?? 1) == units
@@ -120,13 +152,15 @@ namespace CavesOfOoo.Core
 
         internal bool TryClaim(InventoryContext context, InventoryTransaction transaction)
             => CanPay(context) && transaction.TryClaimAction(actor)
-                && transaction.TryClaim(actor, actor, TonicPart.ApplyCommand)
-                && transaction.TryClaim(vessel, actor, TonicPart.ApplyCommand)
-                && transaction.TryClaim(Item, actor, TonicPart.ApplyCommand);
+                && transaction.TryClaim(actor, actor, Command)
+                && transaction.TryClaim(vessel, actor, Command)
+                && transaction.TryClaim(Item, actor, Command);
 
         internal bool TryStage(InventoryContext context, InventoryTransaction transaction)
         {
-            if (!CanPay(context) || !tonic.TryPrepareEmptyVessel(zone, out var empty) || !CanPay(context)) return false;
+            if (!CanPay(context)) return false;
+            if (serving != null) return StageFood(context, transaction);
+            if (!tonic.TryPrepareEmptyVessel(zone, out var empty) || !CanPay(context)) return false;
             int index = contents.IndexOf(Item);
             bool final = units == 1;
             if (final)
@@ -167,6 +201,44 @@ namespace CavesOfOoo.Core
                 tonic.ApplyPaidStoredUse(actor, zone);
             });
             return Paid();
+        }
+
+        private bool StageFood(InventoryContext context, InventoryTransaction transaction)
+        {
+            int index = -1;
+            bool removed = false;
+            // Complete the exact payment only once inventory observers have finished.
+            // An observer can move the meal or change its quantity independently.
+            transaction.BeforeCommit(() => CanPay(context));
+            transaction.ApplyAtCommit(() =>
+            {
+                if (units > 1) stack.StackCount--;
+                else
+                {
+                    index = contents.IndexOf(Item);
+                    if (!(removed = holder.RemoveItem(Item)))
+                        throw new InvalidOperationException("The selected food left its storage.");
+                }
+            }, () =>
+            {
+                if (units > 1) stack.StackCount = units;
+                else if (removed)
+                {
+                    contents.Insert(index, Item);
+                    physics.InInventory = vessel;
+                }
+            });
+            transaction.AfterCommit(() =>
+            {
+                pack.RefreshHandlingCarryPenalty();
+                Diag.Record("event", "ItemUnitConsumed", actor: actor, target: Item, payload: new
+                {
+                    blueprint = Item.BlueprintName, quantityBefore = units, quantityAfter = units - 1, storage = vessel.ID
+                });
+                if (!CombatSystem.IsDeathHandled(actor) && actor.GetStatValue("Hitpoints") > 0)
+                    serving.ApplyPaidServing(actor, zone, null, ConsumptionOrigin.CarriedStorage);
+            });
+            return true;
         }
 
         bool Detached() => physics.InInventory == null && (stack?.StackCount ?? 1) == units

@@ -326,7 +326,18 @@ namespace CavesOfOoo.Tests
   }
 
   [TestCase("water")][TestCase("oil")][TestCase("acid")]
-  public void ActualSelectedPoolFillsVesselWithoutChangingIdentityOrCreatingVolume(string id){var f=Flask();var p=Pool(id,20);Assert.True(Act(f,Fill(f,p)));Assert.AreEqual(id,Get<string>(f,"LiquidId"));Assert.AreEqual(12,Get<int>(f,"Volume"));Assert.AreEqual(8,p.GetPart<LiquidPoolPart>().Volume);Assert.False(InventorySystem.GetActions(actor,f).Any(a=>a.Command.Contains("Drink")));}
+  public void ActualSelectedPoolFillsVesselWithoutChangingIdentityOrCreatingVolume(string id)
+  {
+   var flask = Flask();
+   var pool = Pool(id, 20);
+   Assert.True(Act(flask, Fill(flask, pool)));
+   Assert.AreEqual(id, Get<string>(flask, "LiquidId"));
+   Assert.AreEqual(12, Get<int>(flask, "Volume"));
+   Assert.AreEqual(8, pool.GetPart<LiquidPoolPart>().Volume);
+   var drinks = InventorySystem.GetActions(actor, flask).Where(action => action.Name == "DrinkWater").ToArray();
+   Assert.AreEqual(id == "water" ? 1 : 0, drinks.Length);
+   if (id == "water") Assert.AreEqual("DrinkFlaskWater", drinks[0].Command);
+  }
   [Test]public void FillPartialVolumeAndPourGroundConserveBothSides(){var f=Flask();var p=Pool("oil",5);Assert.True(Act(f,Fill(f,p)));Assert.True(Act(f,Pour(f,10,11)));var poured=zone.GetCell(10,11).Objects.Single(e=>e.BlueprintName=="PouredLiquidPool");Assert.AreEqual("oil",poured.GetPart<LiquidPoolPart>().LiquidId);Assert.AreEqual(5,poured.GetPart<LiquidPoolPart>().Volume);Assert.AreEqual(0,p.GetPart<LiquidPoolPart>().Volume);Assert.AreEqual(0,Get<int>(f,"Volume"));Assert.AreEqual("",Get<string>(f,"LiquidId"));Assert.True(zone.TileState.HasCoating(10,11,"oil"));}
   [Test]public void LikeLiquidPourMergesWithoutDuplicateGroundPool(){var f=Flask("water",5);var p=Pool("water",7,10,11);Assert.True(Act(f,Pour(f,10,11)));Assert.AreEqual(12,p.GetPart<LiquidPoolPart>().Volume);Assert.AreEqual(1,zone.GetCell(10,11).Objects.Count(e=>e.HasPart<LiquidPoolPart>()));}
   [Test]public void UnlikeLiquidCannotReplaceOrCleanseVessel(){var f=Flask("acid",5);var p=Pool("water",20);Assert.False(InventorySystem.GetActions(actor,f).Any(a=>a.Name=="FillLiquid"));Assert.False(Act(f,"FillLiquidVessel|"+p.ID+"|water"));Assert.AreEqual("acid",Get<string>(f,"LiquidId"));Assert.AreEqual(5,Get<int>(f,"Volume"));Assert.AreEqual(20,p.GetPart<LiquidPoolPart>().Volume);}

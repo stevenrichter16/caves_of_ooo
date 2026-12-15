@@ -11,6 +11,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Drink from the chosen source and eat one stored portion
+
+Compare flask, waterskin and well against their actual costs, including the last sip. Compare eating from the traveler’s own pantry with withdrawing the stack. Check which original vessel or remaining portion returns after Continue. [Flask drinking](Verification/MachineSystems/DrinkFreshWater20261214/README.md) · [Eating from storage](Verification/MachineSystems/StoredProvisions20261214/README.md) · [Well choices](Verification/MachineSystems/SourceDrinkingLabels20261214/README.md)
+
 ## Put an item away from its own menu
 
 Start from the key or ration you want to put away. Compare one suitable bag, two suitable bags, a custom label and cancellation. Check original quantities, weight, time, custody and the bag-first alternative. [Sill and Peat Works playtest](Verification/MachineSystems/ItemFirstStow20261214/README.md)
