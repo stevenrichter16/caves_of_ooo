@@ -11,6 +11,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Take one when the whole stack is too heavy
+
+With three pounds free and two two-pound rations in sight, try taking one from the pile, then from an open crate. Check the pack, the remainder, the turn cost and fresh Continue. Compare with taking both immediately when both fit. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)
+
 ## Trade with a short purse
 
 In an ordinary cash shop, try offering more than one side can afford. Check whether the picker explains whose purse is short, preserves the requested quantity and lets the player choose a funded amount. Compare one sale with multiple smaller sales, a well-funded buyer, an unsplittable lot and a negotiated exchange. [Sill cash trade playtest](Verification/MachineSystems/AffordableTrade20261214/README.md)

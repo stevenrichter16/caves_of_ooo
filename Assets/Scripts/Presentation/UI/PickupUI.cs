@@ -65,6 +65,25 @@ namespace CavesOfOoo.Rendering
         private int RowsTop => LedgerRowsTop + (_openedStorage != null ? LedgerStorageTabsHeight : 0);
         private Rect ContentsTab => new Rect(LedgerInset, LedgerRowsTop, 165, 29);
         private Rect DepositTab => new Rect(ContentsTab.xMax + 8, LedgerRowsTop, 190, 29);
+        private Rect TakeOneButton
+        {
+            get
+            {
+                int visible = Mathf.Min(RowCount, POPUP_MAX_VISIBLE);
+                int top = RowsTop + Mathf.Max(visible, 1) * LedgerRowHeight
+                    + (RowCount > visible ? LedgerCounterHeight : 0);
+                return new Rect(LedgerWidth - LedgerInset - 150, top + 8, 150, 29);
+            }
+        }
+
+        private bool CanTakeOneSelected()
+        {
+            if (_depositing || !_isOpen || _cursorIndex < 0 || _cursorIndex >= RowCount
+                || _openedStorage != null && !StorageAccessible()) return false;
+            int index = RowAt(_cursorIndex).ItemIndex;
+            return index >= 0 && index < _items.Count
+                && TakeOneCommand.CanOffer(PlayerEntity, CurrentZone, _items[index], _sourceContainer);
+        }
 
         // Popup anchor in centered popup-grid coordinates.
         // All drawing uses popup-local grid coords (0,0 = top-left, Y down)
@@ -191,6 +210,15 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            // X is the existing menu controller binding for I. Read only the
+            // controller binding here so the keyboard's item-letter I stays intact.
+            if (InputHelper.GetKeyDown(KeyCode.Alpha1) || NativeGamepadInput.GetKeyDown(KeyCode.I))
+            {
+                ClosingActivationKey = InputHelper.GetKeyDown(KeyCode.Alpha1) ? KeyCode.Alpha1 : KeyCode.I;
+                TakeOneSelected();
+                return;
+            }
+
             if (_openedStorage != null)
             {
                 if (InputHelper.GetKeyDown(KeyCode.LeftArrow)) { ShowStorageSide(depositing: false); return; }
@@ -207,12 +235,26 @@ namespace CavesOfOoo.Rendering
                     if (ContentsTab.Contains(point)) { ShowStorageSide(depositing: false); return; }
                     if (DepositTab.Contains(point)) { ShowStorageSide(depositing: true); return; }
                 }
+                if (clicked && CanTakeOneSelected() && _ledgerView != null
+                    && _ledgerView.TryPoint(pointer, out var onePoint) && TakeOneButton.Contains(onePoint))
+                {
+                    TakeOneSelected();
+                    return;
+                }
                 pointerRow = clicked || pointer != _lastLedgerPointer ? GetLedgerRow(pointer) : -1;
                 _lastLedgerPointer = pointer;
             }
             else
             {
                 clicked = Input.GetMouseButtonDown(0);
+                if (clicked && CanTakeOneSelected() && CenteredPopupLayout.ScreenToGrid(PopupCamera, Tilemap,
+                    Input.mousePosition, out int oneX, out int oneY)
+                    && oneY == _worldTopY - Mathf.Min(Mathf.Max(RowCount, 1), POPUP_MAX_VISIBLE) - 5
+                    && oneX >= _worldOriginX + 1 && oneX < _worldOriginX + 18)
+                {
+                    TakeOneSelected();
+                    return;
+                }
                 if (clicked && _openedStorage != null && CenteredPopupLayout.ScreenToGrid(PopupCamera, Tilemap,
                     Input.mousePosition, out int x, out int y) && y == _worldTopY - 1 && x >= _worldOriginX + POPUP_W - 17
                     && x < _worldOriginX + POPUP_W - 2)
@@ -306,6 +348,29 @@ namespace CavesOfOoo.Rendering
                 _statusMessage = error ?? $"Can't pick up {item.GetDisplayName()}!";
             }
 
+            Render();
+        }
+
+        private void TakeOneSelected()
+        {
+            if (!CanTakeOneSelected())
+            {
+                _statusMessage = "You can't take one from that stack now.";
+                Render();
+                return;
+            }
+            var item = _items[RowAt(_cursorIndex).ItemIndex];
+            var result = InventorySystem.ExecuteCommand(
+                new TakeOneCommand(item, _sourceContainer), PlayerEntity, CurrentZone);
+            if (result.Success)
+            {
+                // End this visit so repeated partial takes cannot share its action.
+                // The exact remainder stays at the source for the next visit.
+                _pickedUpAny = true;
+                Close();
+                return;
+            }
+            _statusMessage = result.ErrorMessage ?? "You can't take one from that stack now.";
             Render();
         }
 
@@ -533,7 +598,7 @@ namespace CavesOfOoo.Rendering
         {
             int totalRows = RowCount;
             int visibleCount = Mathf.Min(totalRows > 0 ? totalRows : 1, POPUP_MAX_VISIBLE);
-            _popupH = visibleCount + 6; // top border + title + separator + content + bottom border + action bar + status
+            _popupH = visibleCount + 6 + (CanTakeOneSelected() ? 1 : 0);
             _worldOriginX = CenteredPopupLayout.GetCenteredOriginX(POPUP_W);
             _worldTopY = CenteredPopupLayout.GetCenteredTopY(_popupH);
         }
@@ -636,13 +701,17 @@ namespace CavesOfOoo.Rendering
             string actions = _depositing ? " [Enter]store [F1]info [Esc/g]close" : " [Enter]take [Tab]all [F1]info [Esc/g]close";
             DrawText(0, borderH, actions, QudColorParser.Gray);
 
+            bool canTakeOne = CanTakeOneSelected();
+            if (canTakeOne)
+                DrawText(1, borderH + 1, NativeGamepadInput.IsConnected ? "[X] Take one" : "[1] Take one", QudColorParser.BrightYellow);
+
             // An action result takes precedence over the selected load preview.
             string status = StatusLine(out bool warning);
             if (!string.IsNullOrEmpty(status))
             {
                 if (status.Length > POPUP_W - 2)
                     status = status.Substring(0, POPUP_W - 2);
-                DrawText(1, borderH + 1, status, warning ? QudColorParser.BrightRed
+                DrawText(1, borderH + 1 + (canTakeOne ? 1 : 0), status, warning ? QudColorParser.BrightRed
                     : _storedSuccessfully ? QudColorParser.BrightGreen : QudColorParser.Gray);
             }
 
@@ -704,9 +773,13 @@ namespace CavesOfOoo.Rendering
                     $"{RowAt(_scrollOffset).ShortcutIndex + 1}–{end} of {_items.Count}", LMuted, 16, TextAnchor.MiddleRight);
             }
             string status = StatusLine(out bool warning);
+            bool canTakeOne = CanTakeOneSelected();
             if (!string.IsNullOrEmpty(status))
-                _ledgerView.Label(new Rect(LedgerInset, rowsEnd + counterHeight, LedgerWidth - 2 * LedgerInset, LedgerStatusHeight),
+                _ledgerView.Label(new Rect(LedgerInset, rowsEnd + counterHeight,
+                        LedgerWidth - 2 * LedgerInset - (canTakeOne ? 160 : 0), LedgerStatusHeight),
                     status, warning ? LRed : _storedSuccessfully ? LGreen : LMuted, 18, wrap: true);
+            if (canTakeOne)
+                RenderStorageTab(TakeOneButton, controller ? "Take one [X]" : "Take one [1]", active: false);
             _ledgerView.End();
         }
 

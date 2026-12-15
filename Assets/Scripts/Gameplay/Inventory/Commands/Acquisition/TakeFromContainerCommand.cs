@@ -259,10 +259,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
             void Announce()
             {
-                var taken = GameEvent.New("Taken");
-                taken.SetParameter("Actor", (object)context.Actor);
-                taken.SetParameter("Item", (object)_item);
-                _item.FireEventAndRelease(taken);
+                PickupCommand.Notify("Taken", _item, context.Actor, _item);
                 MessageLog.Add(gold ? $"You pocket {quantity} gold ({credit} drams) from the {_container.GetDisplayName()}."
                     : $"You take {itemName} from the {_container.GetDisplayName()}.");
                 AcquisitionDiagnostics.Record(context, _item, Name, _container.ID, quantity);

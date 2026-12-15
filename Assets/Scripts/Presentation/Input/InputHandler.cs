@@ -1933,6 +1933,12 @@ namespace CavesOfOoo.Rendering
                     EndTurnAndProcess();
                     RequestZoneRedraw("Inventory.Pickup");
                 }
+                else if (TakeOneCommand.CanOffer(PlayerEntity, CurrentZone, item))
+                {
+                    // Keep ordinary G immediate. When the whole stack cannot be
+                    // taken, offer the explicit smaller choice without taking it.
+                    OpenPickup(items);
+                }
             }
             else
             {
@@ -1945,12 +1951,18 @@ namespace CavesOfOoo.Rendering
         /// Command-first pickup seam.
         /// </summary>
         private bool TryPickupViaCommand(Entity item)
+            => ExecutePickupCommand(item, takeOne: false);
+
+        private bool TryTakeOneViaCommand(Entity item)
+            => ExecutePickupCommand(item, takeOne: true);
+
+        private bool ExecutePickupCommand(Entity item, bool takeOne)
         {
             if (item == null)
                 return false;
 
             var result = InventorySystem.ExecuteCommand(
-                new PickupCommand(item),
+                takeOne ? (IInventoryCommand)new TakeOneCommand(item) : new PickupCommand(item),
                 PlayerEntity,
                 CurrentZone);
 
@@ -3035,6 +3047,17 @@ namespace CavesOfOoo.Rendering
         }
 
         private readonly Stack<WorldActionReaderContext> _worldMenuParents = new();
+        private const string TakeOneWorldCommand = "TakeOne";
+
+        private void AddTakeOneAction(List<InventoryAction> actions, Entity target, Cell cell)
+        {
+            int take = actions.FindIndex(action => action.Command == "Take" && !action.IsDisabled);
+            if (take < 0 || actions.Exists(action => action.Command == TakeOneWorldCommand)
+                || cell?.ParentZone != CurrentZone || CurrentZone?.GetEntityCell(target) != cell
+                || !TakeOneCommand.CanOffer(PlayerEntity, CurrentZone, target)) return;
+            actions.Insert(take + 1, new InventoryAction("TakeOne", "take one", TakeOneWorldCommand)
+            { Hint = "Take one from this stack. The rest stays here." });
+        }
 
         private void LeaveWorldMenuGroup()
         {
@@ -3114,6 +3137,7 @@ namespace CavesOfOoo.Rendering
             // Actor-aware gather: stations add in-menu crafting toggle rows
             // for the player's carried items (M3-L3 live-playtest finding).
             var actions = WorldMenuLayout.Target(target, cell, PlayerEntity);
+            AddTakeOneAction(actions, target, cell);
             if (actions.Count == 0)
             {
                 MessageLog.Add(WorldInteractionSystem.DescribeCell(cell, CurrentZone));
@@ -3476,9 +3500,11 @@ namespace CavesOfOoo.Rendering
             // row (see PhysicsPart.HandleGetInventoryActions) more than a
             // label — without this branch it would fall into the generic
             // InventoryAction dispatch below, which no Part listens for.
-            if (action.Command == "Take")
+            if (action.Command == "Take" || action.Command == TakeOneWorldCommand)
             {
-                if (TryPickupViaCommand(target))
+                bool pickedUp = action.Command == TakeOneWorldCommand
+                    ? TryTakeOneViaCommand(target) : TryPickupViaCommand(target);
+                if (pickedUp)
                 {
                     EndTurnAndProcess();
                     RequestZoneRedraw("Inventory.Pickup");
@@ -4908,6 +4934,7 @@ namespace CavesOfOoo.Rendering
             if (context.Picker) return WorldInteractionSystem.BuildTargetPickerActions(context.Cell, PlayerEntity);
             // The same composition the menu was opened with, so the details reader (and the menu it restores) keeps the tool and ignition rows.
             var actions = WorldMenuLayout.Target(context.Owner, context.Cell, PlayerEntity);
+            AddTakeOneAction(actions, context.Owner, context.Cell);
             if ((context.Back || WorldInteractionSystem.BuildTargetPickerActions(context.Cell, PlayerEntity).Count > 1)
                 && !actions.Exists(a => a.Command == WorldInteractionSystem.PickCellCommand))
                 actions.Add(new InventoryAction("PickCell", "<< everything here", WorldInteractionSystem.PickCellCommand, '\0', 0));
@@ -4974,7 +5001,8 @@ namespace CavesOfOoo.Rendering
             { MessageLog.Add("That selection is no longer available to inspect."); RestoreWorldActionReader(context); return; }
             var part = described.GetPart<ExaminablePart>();
             string action = fresh.Display ?? fresh.Name ?? "";
-            if ((DirectLiquidPumpPart.IsStrokeCommand(fresh.Command) || fresh.Group == ToolGroups.Condense)
+            if ((DirectLiquidPumpPart.IsStrokeCommand(fresh.Command) || fresh.Group == ToolGroups.Condense
+                || fresh.Command == TakeOneWorldCommand)
                 && !string.IsNullOrWhiteSpace(fresh.Hint))
                 action += "\n" + fresh.Hint;
             string text = "Selected action (reading only):\n" + action + "\n\n"

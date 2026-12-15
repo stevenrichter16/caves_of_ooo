@@ -1,3 +1,5 @@
+**December 14 — Take one from a pile or crate.** At Cinderhold the traveler kept their clay and took one of two dried meats. The original stack stayed on the ground or inside the same crate. After Continue the traveler ate the carried piece. Keyboard, pointer and virtual controller input each worked. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)
+
 **December 14 — Trade the quantity a purse can cover.** Ostrel bought two of four bog sap for 6 drams. Two single sales gave the same payout. With 100 drams he took all four for 12. At another Sill counter, a traveler sold one healing tonic to afford one gladroot seed. [Sill cash trade playtest](Verification/MachineSystems/AffordableTrade20261214/README.md)
 
 **December 14 — Unlock from the satchel.** A traveler used their existing spare key on a naturally generated iron strongbox. Carrying the key loose or inside a satchel opened the same contents at the same tick. Continue kept the strongbox unlocked and the key in its satchel. 624 distinct focused checks passed. [Strongbox and satchel playtest](Verification/MachineSystems/CarriedKeys20261214/README.md)

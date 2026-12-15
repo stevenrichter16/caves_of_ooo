@@ -1,3 +1,5 @@
+**Second pass — Leave part of the load for later.** Partial pickup lets a traveler collect a small usable amount while keeping room for another find. The same action applies to food, materials and unsellable loose reagents. Tested on a Cinderhold pile and open crate. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)
+
 **Second pass — Sell part of a harvest.** A cash-poor buyer can take a smaller quantity of an ordinary resource. The traveler can keep the rest, or turn a sale into enough money for a needed purchase on the same visit. [Sill cash trade playtest](Verification/MachineSystems/AffordableTrade20261214/README.md)
 
 **Second pass — Carry the key past the crossing.** A traveler can unlock the iron strongbox they find on the road while keeping their key packed. NPCs can use the same rule on an accessible retreat door. [Strongbox and satchel playtest](Verification/MachineSystems/CarriedKeys20261214/README.md)

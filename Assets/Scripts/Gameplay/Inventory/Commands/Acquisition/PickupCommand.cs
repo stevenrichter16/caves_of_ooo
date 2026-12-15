@@ -131,19 +131,13 @@ namespace CavesOfOoo.Core.Inventory.Commands
             }
 
             // Fire BeforePickup on actor.
-            var beforePickup = GameEvent.New("BeforePickup");
-            beforePickup.SetParameter("Actor", (object)actor);
-            beforePickup.SetParameter("Item", (object)_item);
-            if (!actor.FireEventAndRelease(beforePickup))
+            if (!Notify("BeforePickup", actor, actor, _item))
             {
                 return Refuse(context, "actor_veto", "Pickup was cancelled.");
             }
 
             // Fire BeforeBeingPickedUp on item.
-            var beforeBeing = GameEvent.New("BeforeBeingPickedUp");
-            beforeBeing.SetParameter("Actor", (object)actor);
-            beforeBeing.SetParameter("Item", (object)_item);
-            if (!_item.FireEventAndRelease(beforeBeing))
+            if (!Notify("BeforeBeingPickedUp", _item, actor, _item))
             {
                 return Refuse(context, "item_veto", "Item pickup was cancelled.");
             }
@@ -203,10 +197,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             // TakenEvent). World-object quest Parts (CompleteObjectiveOnTaken /
             // QuestStarter) live on the item and hook this. Fires before
             // AutoEquip; ground gold has a spent source and a pending commit credit.
-            var taken = GameEvent.New("Taken");
-            taken.SetParameter("Actor", (object)actor);
-            taken.SetParameter("Item", (object)_item);
-            _item.FireEventAndRelease(taken);
+            Notify("Taken", _item, actor, _item);
 
             MessageLog.Add(gold ? $"You pocket {quantity} gold ({credit} drams)."
                 : $"{actor.GetDisplayName()} picks up {itemName}.");
@@ -216,10 +207,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (!gold && !_retainIdentity && _autoEquip) new AutoEquipCommand(_item).Execute(context, transaction);
 
             // Fire AfterPickup on actor.
-            var afterPickup = GameEvent.New("AfterPickup");
-            afterPickup.SetParameter("Actor", (object)actor);
-            afterPickup.SetParameter("Item", (object)_item);
-            actor.FireEventAndRelease(afterPickup);
+            Notify("AfterPickup", actor, actor, _item);
 
             AcquisitionDiagnostics.Record(context, _item, Name, zone.ZoneID, quantity);
             LocalGatheringClaims.RecordTake(gathering, transaction);
@@ -248,6 +236,15 @@ namespace CavesOfOoo.Core.Inventory.Commands
             return context.Zone.GetEntityCell(_item) != null && physics != null
                 && physics.InInventory == null && physics.Equipped == null;
         }
+
+        internal static bool Notify(string eventId, Entity recipient, Entity actor, Entity item)
+        {
+            var notice = GameEvent.New(eventId);
+            notice.SetParameter("Actor", (object)actor);
+            notice.SetParameter("Item", (object)item);
+            return recipient.FireEventAndRelease(notice);
+        }
+
         private InventoryCommandResult Refuse(InventoryContext context, string reason, string message) =>
             AcquisitionDiagnostics.Refuse(context, _item, Name, context.Zone.ZoneID, reason, message);
     }

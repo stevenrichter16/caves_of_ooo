@@ -1,3 +1,5 @@
+**Carry part of a harvest.** A traveler can take one physically separable unit from a visible loose stack or an accessible ordinary container, keeping its material, label and source history. Whole pickup stays immediate when it fits. Reserved freight and mission custody retain their own transfer rules. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)
+
 **A price needs someone who can pay it.** A cash quote shows how many units the buyer can afford. Choosing that quantity is separate from confirming the trade. Use the existing price for each lot so rounding and local demand carry through. [Sill cash trade playtest](Verification/MachineSystems/AffordableTrade20261214/README.md)
 
 **Keep a reusable key where the traveler packed it.** Opening a keyed lock can use a matching key in accessible carried storage. The same rule informs NPC movement and the keeper’s key check at Stillleaf. A locked kit, a freight reservation or a door belonging to someone else still limits access. [Strongbox and satchel playtest](Verification/MachineSystems/CarriedKeys20261214/README.md)

@@ -5,6 +5,8 @@ using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace CavesOfOoo.Tests
 {
@@ -507,6 +509,187 @@ namespace CavesOfOoo.Tests
         // ════════════════════════════════════════════════════════
         // The missing "Take" row
         // ════════════════════════════════════════════════════════
+
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void SingleStackCanBeTakenDeliberatelyFromTheWorld(bool interact, bool roomForAll)
+        {
+            var zone = new Zone("Cinderhold ground pickup");
+            var player = CreatePlayer();
+            player.AddPart(new PhysicsPart());
+            var pack = player.GetPart<InventoryPart>();
+            pack.MaxWeight = roomForAll ? 4 : 3;
+            Assert.True(zone.AddEntity(player, 10, 10));
+            var food = CreateLooseItem("two rations");
+            food.BlueprintName = "DriedMeat";
+            food.AddPart(new StackerPart { StackCount = 2 });
+            int x = interact ? 11 : 10;
+            Assert.True(zone.AddEntity(food, x, 10));
+            var cell = zone.GetCell(x, 10);
+            cell.IsVisible = cell.Explored = true;
+            if (!interact) food.AddPart(new RenderPart { Visible = true });
+            var input = BuildVisibleExamineInput(player, zone);
+            input.PickupUI = input.gameObject.AddComponent<PickupUI>();
+            int before = input.TurnManager.TickCount;
+            if (interact)
+            {
+                InvokeNonPublic(input, "InteractInDirection", 1, 0);
+                var actions = GetMenuActions(input.WorldActionMenuUI);
+                Assert.True(actions.Exists(a => a.Command == "Take"));
+                var one = actions.Find(a => a.Display.StartsWith("take one", StringComparison.OrdinalIgnoreCase));
+                Assert.NotNull(one, "Taking one ration is an explicit choice at the loose stack.");
+                ExecuteVisibleCommand(input, one.Command);
+                Assert.AreEqual(1, food.GetPart<StackerPart>().StackCount);
+                Assert.AreSame(cell, zone.GetEntityCell(food));
+                Assert.AreEqual(2, pack.GetCarriedWeight());
+                Assert.Greater(input.TurnManager.TickCount, before);
+            }
+            else
+            {
+                InvokeNonPublic(input, "TryPickupItem");
+                if (roomForAll)
+                {
+                    CollectionAssert.Contains(pack.Objects, food);
+                    Assert.AreEqual(4, pack.GetCarriedWeight());
+                    Assert.False(input.PickupUI.IsOpen);
+                    Assert.Greater(input.TurnManager.TickCount, before);
+                }
+                else
+                {
+                    Assert.True(input.PickupUI.IsOpen, "Offer the quantity choice when the stack is alone underfoot.");
+                    CollectionAssert.Contains(GetPickupItems(input.PickupUI), food);
+                    Assert.AreEqual(0, pack.GetCarriedWeight());
+                    Assert.AreEqual(before, input.TurnManager.TickCount);
+                }
+            }
+        }
+
+        [TestCase(false, "take")]
+        [TestCase(true, "take")]
+        [TestCase(true, "cancel")]
+        [TestCase(false, "changed load")]
+        public void PickupKeyboardTakesOneAndPaysOnlyWhenTheVisitSucceeds(bool inContainer, string outcome)
+        {
+            var devices = new InputTestFixture();
+            devices.Setup();
+            try
+            {
+                var keyboard = InputSystem.AddDevice<Keyboard>();
+                var zone = new Zone("Take one input");
+                var player = CreatePlayer();
+                player.AddPart(new PhysicsPart());
+                Assert.True(zone.AddEntity(player, 10, 10));
+                var pack = player.GetPart<InventoryPart>();
+                pack.MaxWeight = 3;
+                var food = CreateLooseItem("input-two-rations");
+                food.BlueprintName = "DriedMeat";
+                food.AddPart(new StackerPart { StackCount = 2 });
+                food.AddPart(new RenderPart { DisplayName = "dried meat", Visible = true });
+                var other = CreateLooseItem("input-other-loot", 1);
+                other.AddPart(new RenderPart { DisplayName = "other loot", Visible = true });
+                Entity container = null;
+                if (inContainer)
+                {
+                    container = new Entity { ID = "input-crate", BlueprintName = "TestCrate" };
+                    container.AddPart(new PhysicsPart { Takeable = false });
+                    container.AddPart(new ContainerPart());
+                    Assert.True(zone.AddEntity(container, 11, 10));
+                    Assert.True(container.GetPart<ContainerPart>().AddItem(food));
+                    Assert.True(container.GetPart<ContainerPart>().AddItem(other));
+                }
+                else
+                {
+                    Assert.True(zone.AddEntity(food, 10, 10));
+                    Assert.True(zone.AddEntity(other, 10, 10));
+                    zone.GetCell(10, 10).IsVisible = zone.GetCell(10, 10).Explored = true;
+                }
+
+                var input = BuildVisibleExamineInput(player, zone);
+                input.PickupUI = input.gameObject.AddComponent<PickupUI>();
+                var clock = input.TurnManager;
+                int tick = clock.TickCount, energy = clock.GetEnergy(player);
+                if (inContainer)
+                {
+                    Assert.True(container.GetPart<RenderPart>()?.Visible == true);
+                    Assert.True(zone.GetCell(11, 10).IsVisible);
+                    InvokeNonPublic(input, "InteractInDirection", 1, 0);
+                    ExecuteVisibleCommand(input, "OpenContainer");
+                }
+                else InvokeNonPublic(input, "TryPickupItem");
+
+                Assert.AreEqual("PickupOpen", GetInputState(input));
+                Assert.True(input.PickupUI.IsOpen);
+                CollectionAssert.Contains(GetPickupItems(input.PickupUI), food);
+                // Storage groups by category; its first row is not necessarily
+                // the first entity inserted into the contents list.
+                for (int row = 0; row < GetPickupItems(input.PickupUI).Count
+                    && input.PickupUI.SelectedDecisionDetails()?.Contains("dried meat") != true; row++)
+                    Press(Key.DownArrow);
+                StringAssert.Contains("dried meat", input.PickupUI.SelectedDecisionDetails());
+                Assert.AreEqual(tick, clock.TickCount, "Opening the picker is free.");
+
+                if (outcome == "changed load") pack.MaxWeight = 1;
+                Press(outcome == "cancel" ? Key.Escape : Key.Digit1);
+                if (outcome == "take")
+                {
+                    Assert.False(input.PickupUI.IsOpen, "A partial take ends the visit before another take can share its action.");
+                    Assert.AreEqual("Normal", GetInputState(input));
+                    Assert.AreEqual(1, food.GetPart<StackerPart>().StackCount);
+                    Assert.AreEqual(1, pack.Objects.Count);
+                    var taken = pack.Objects[0];
+                    Assert.AreNotSame(food, taken);
+                    Assert.AreEqual("DriedMeat", taken.BlueprintName);
+                    Assert.AreEqual(1, taken.GetPart<StackerPart>().StackCount);
+                    Assert.AreSame(player, taken.GetPart<PhysicsPart>().InInventory);
+                    Assert.AreEqual(2, pack.GetCarriedWeight());
+                    Assert.Greater(clock.TickCount, tick);
+                    Assert.AreEqual(TurnManager.ActionThreshold,
+                        energy - clock.GetEnergy(player) + (clock.TickCount - tick) * player.GetStatValue("Speed"),
+                        "The input/close path pays exactly one normal action.");
+                }
+                else
+                {
+                    Assert.AreEqual(2, food.GetPart<StackerPart>().StackCount);
+                    Assert.IsEmpty(pack.Objects);
+                    Assert.AreEqual(tick, clock.TickCount);
+                    Assert.AreEqual(energy, clock.GetEnergy(player));
+                    if (outcome == "changed load")
+                    {
+                        Assert.True(input.PickupUI.IsOpen, "A refusal leaves the picker available.");
+                        StringAssert.Contains("can't take one", input.PickupUI.SelectedDecisionDetails());
+                        Press(Key.Escape);
+                    }
+                    Assert.False(input.PickupUI.IsOpen);
+                    Assert.AreEqual("Normal", GetInputState(input));
+                    Assert.AreEqual(tick, clock.TickCount, "Closing an unpaid visit is free.");
+                    Assert.AreEqual(energy, clock.GetEnergy(player));
+                }
+
+                if (inContainer)
+                {
+                    CollectionAssert.Contains(container.GetPart<ContainerPart>().Contents, food);
+                    CollectionAssert.Contains(container.GetPart<ContainerPart>().Contents, other);
+                    Assert.AreSame(container, food.GetPart<PhysicsPart>().InInventory);
+                }
+                else
+                {
+                    Assert.AreSame(zone.GetCell(10, 10), zone.GetEntityCell(food));
+                    Assert.AreSame(zone.GetCell(10, 10), zone.GetEntityCell(other));
+                }
+
+                void Press(Key key)
+                {
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    InputSystem.Update();
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+                    InputSystem.Update();
+                    InvokeNonPublic(input, "HandlePickupInput");
+                }
+            }
+            finally { devices.TearDown(); }
+        }
 
         [Test]
         public void ALooseTakeableItem_OffersTake()

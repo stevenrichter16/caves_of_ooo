@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -8,6 +9,7 @@ using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Rendering;
+using CavesOfOoo.Storylets;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -122,6 +124,294 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(!container && rollback, _zone.GetEntityCell(incoming) != null);
             if (rollback) Assert.AreSame(container ? sack : null, incoming.GetPart<PhysicsPart>().InInventory);
         }
+
+        private static Type TakeOneType()
+        {
+            var type = typeof(PickupCommand).Assembly.GetType(typeof(PickupCommand).Namespace + ".TakeOneCommand");
+            Assert.NotNull(type, "The ordinary acquisition commands need a checked one-unit transfer.");
+            return type;
+        }
+
+        private static IInventoryCommand TakeOne(Entity item, Entity source)
+            => (IInventoryCommand)Activator.CreateInstance(TakeOneType(), item, source);
+
+        private bool OffersOne(Entity item, Entity source = null)
+        {
+            var method = TakeOneType().GetMethod("CanOffer", BindingFlags.Public | BindingFlags.Static);
+            Assert.NotNull(method);
+            return (bool)method.Invoke(null, new object[] { _actor, _zone, item, source });
+        }
+
+        private Entity PutAtAdjacentSource(Entity item, bool inCrate)
+        {
+            foreach (var cell in new[] { _zone.GetCell(10, 10), _zone.GetCell(11, 10) })
+                cell.Explored = cell.IsVisible = true;
+            var source = inCrate ? Item("Crate") : item;
+            Assert.True(_zone.AddEntity(source, 11, 10));
+            if (inCrate) Assert.True(source.GetPart<ContainerPart>().AddItem(item));
+            return inCrate ? source : null;
+        }
+
+        [TestCase("DriedMeat", false)]
+        [TestCase("Starapple", true)]
+        [TestCase("SalvagedTimber", false)]
+        [TestCase("KnotflaxCord", true)]
+        [TestCase("DriedPeatBrick", true)]
+        public void OneUnitFitsWhereTheAuthoredFoodMaterialOrFuelStackDoesNot(string blueprint, bool inCrate)
+        {
+            var stack = Item(blueprint, 3);
+            stack.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 2, Text = "For the trip" });
+            var crate = PutAtAdjacentSource(stack, inCrate);
+            int initialWeight = Inv.GetCarriedWeight(), unitWeight = HandlingService.GetWeight(stack);
+            Assert.Greater(unitWeight, 0, blueprint);
+            Inv.MaxWeight = initialWeight + unitWeight;
+            IInventoryCommand whole = inCrate ? new TakeFromContainerCommand(crate, stack) : new PickupCommand(stack);
+            Assert.False(Run(whole).Success);
+            Assert.True(OffersOne(stack, crate));
+            Assert.AreEqual(3, stack.GetPart<StackerPart>().StackCount, "preview changes no quantities");
+            Assert.True(Run(TakeOne(stack, crate)).Success);
+
+            var taken = Inv.Objects.Single(item => item.BlueprintName == blueprint);
+            Assert.AreNotSame(stack, taken);
+            Assert.AreNotEqual(stack.ID, taken.ID);
+            Assert.AreEqual(1, taken.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(2, stack.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(initialWeight + unitWeight, Inv.GetCarriedWeight());
+            Assert.AreSame(_actor, taken.GetPart<PhysicsPart>().InInventory);
+            Assert.AreSame(crate, stack.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(inCrate ? (-1, -1) : (11, 10), _zone.GetEntityPosition(stack));
+            if (inCrate) CollectionAssert.Contains(crate.GetPart<ContainerPart>().Contents, stack);
+            var label = taken.GetPart<StorageLabelPart>();
+            Assert.NotNull(label);
+            Assert.AreNotSame(stack.GetPart<StorageLabelPart>(), label);
+            Assert.AreEqual("For the trip", label.Text);
+            Assert.AreEqual(2, label.ColorIndex);
+            Assert.False(OffersOne(stack, crate), "no room remains even for one unit");
+        }
+
+        [TestCase(1)]
+        [TestCase(3)]
+        public void TakingOnePreservesDifferentPerUnitWeightFromALegacyPackStack(int carriedUnitWeight)
+        {
+            var resident = Carry("DriedMeat", 2);
+            resident.GetPart<PhysicsPart>().Weight = carriedUnitWeight;
+            resident.GetPart<HandlingPart>().Weight = carriedUnitWeight;
+            var source = Item("DriedMeat", 3);
+            PutAtAdjacentSource(source, inCrate: false);
+
+            int startingWeight = Inv.GetCarriedWeight();
+            int combinedWeight = startingWeight + InventoryPart.GetItemWeight(source);
+            Assert.AreEqual(carriedUnitWeight, HandlingService.GetWeight(resident));
+            Assert.AreEqual(2, HandlingService.GetWeight(source));
+            Inv.MaxWeight = startingWeight + 2;
+            Assert.True(OffersOne(source));
+
+            var result = Run(TakeOne(source, null));
+            Assert.True(result.Success, result.ErrorMessage);
+            var taken = Inv.Objects.Single(item => item.BlueprintName == "DriedMeat" && item != resident);
+            Assert.True(Inv.Contains(resident));
+            Assert.AreEqual(2, resident.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(carriedUnitWeight, HandlingService.GetWeight(resident));
+            Assert.AreEqual(1, taken.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(2, HandlingService.GetWeight(taken));
+            Assert.AreSame(_actor, taken.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(2, source.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual((11, 10), _zone.GetEntityPosition(source));
+            Assert.AreEqual(Inv.MaxWeight, Inv.GetCarriedWeight());
+            Assert.AreEqual(combinedWeight, Inv.GetCarriedWeight() + InventoryPart.GetItemWeight(source));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EveryAuthoredOrdinaryPhysicalStackCanYieldOneUnitRegardlessOfValue(bool inCrate)
+        {
+            var tested = new List<string>();
+            var exclusions = new Dictionary<string, int>();
+            var failures = new List<string>();
+            int highestValue = 0;
+            int startingWeight = Inv.GetCarriedWeight();
+            _actor.GetStat("Strength").BaseValue = 100;
+
+            // The baked definitions include inherited stackers. Unnamed construction templates never become shelf rows.
+            var blueprints = _factory.Blueprints.Values.Where(blueprint => blueprint.Parts.ContainsKey("Stacker")
+                && blueprint.Parts.TryGetValue("Render", out var render)
+                && render.TryGetValue("DisplayName", out var name) && !string.IsNullOrWhiteSpace(name))
+                .OrderBy(blueprint => blueprint.Name, StringComparer.Ordinal);
+            foreach (var blueprint in blueprints)
+            {
+                var source = _factory.CreateEntity(blueprint);
+                var stack = source.GetPart<StackerPart>();
+                string exclusion = AuthoredStackExclusion(source, inCrate);
+                if (exclusion != null)
+                {
+                    exclusions.TryGetValue(exclusion, out int count);
+                    exclusions[exclusion] = count + 1;
+                    continue;
+                }
+
+                Assert.True(HandlingService.CanLift(_actor, source, out string liftFailure), blueprint.Name + ": " + liftFailure);
+                stack.StackCount = 2;
+                source.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 4, Text = "Keep" });
+                string sourceID = source.ID;
+                int weight = HandlingService.GetWeight(source);
+                Inv.MaxWeight = startingWeight + weight;
+                var crate = PutAtAdjacentSource(source, inCrate);
+
+                tested.Add(blueprint.Name);
+                highestValue = Math.Max(highestValue, source.GetPart<CommercePart>()?.Value ?? 0);
+                try
+                {
+                    if (!OffersOne(source, crate))
+                    {
+                        failures.Add(blueprint.Name + ": absent offer");
+                        continue;
+                    }
+
+                    var result = Run(TakeOne(source, crate));
+                    if (!result.Success)
+                    {
+                        failures.Add(blueprint.Name + ": " + result.ErrorMessage);
+                        continue;
+                    }
+
+                    var unit = Inv.Objects.Single(item => item.BlueprintName == blueprint.Name);
+                    Assert.AreNotSame(source, unit, blueprint.Name);
+                    Assert.AreNotEqual(sourceID, unit.ID, blueprint.Name);
+                    Assert.AreEqual(sourceID, source.ID, blueprint.Name);
+                    Assert.AreEqual((1, 1), (stack.StackCount, unit.GetPart<StackerPart>().StackCount), blueprint.Name);
+                    Assert.AreEqual(startingWeight + weight, Inv.GetCarriedWeight(), blueprint.Name);
+                    Assert.AreSame(_actor, unit.GetPart<PhysicsPart>().InInventory, blueprint.Name);
+                    Assert.IsNull(unit.GetPart<PhysicsPart>().Equipped, blueprint.Name);
+                    Assert.IsNull(_zone.GetEntityCell(unit), blueprint.Name);
+                    Assert.AreSame(crate, source.GetPart<PhysicsPart>().InInventory, blueprint.Name);
+                    if (inCrate) Assert.AreSame(source, crate.GetPart<ContainerPart>().Contents.Single(), blueprint.Name);
+                    else Assert.AreEqual((11, 10), _zone.GetEntityPosition(source), blueprint.Name);
+                    var unitLabel = unit.GetPart<StorageLabelPart>();
+                    Assert.NotNull(unitLabel, blueprint.Name);
+                    Assert.AreNotSame(source.GetPart<StorageLabelPart>(), unitLabel, blueprint.Name);
+                    Assert.AreEqual(((int)StorageLabelMode.Text, 4, "Keep"),
+                        (unitLabel.Mode, unitLabel.ColorIndex, unitLabel.Text), blueprint.Name);
+                    Assert.AreEqual(source.HasTag("NoTrade"), unit.HasTag("NoTrade"), blueprint.Name);
+                    Assert.AreEqual(source.GetPart<CommercePart>()?.Value, unit.GetPart<CommercePart>()?.Value, blueprint.Name);
+                    Assert.True(Inv.RemoveObject(unit), blueprint.Name);
+                }
+                finally
+                {
+                    if (inCrate) crate.GetPart<ContainerPart>().RemoveItem(source);
+                    _zone.RemoveEntity(crate ?? source);
+                }
+            }
+
+            TestContext.WriteLine($"{tested.Count} ordinary stack blueprints from {(inCrate ? "a crate" : "the floor")}; " +
+                string.Join(", ", exclusions.OrderBy(entry => entry.Key).Select(entry => $"{entry.Key}: {entry.Value}")));
+            Assert.That(tested.Count, Is.GreaterThanOrEqualTo(250));
+            Assert.That(highestValue, Is.GreaterThanOrEqualTo(100), "expensive stock must exercise the common transfer");
+            CollectionAssert.IsSubsetOf(new[] { "VentScale", "RimeFlake", "BrineCrust", "AcidCrust" }, tested);
+            Assert.That(failures, Is.Empty, string.Join("\n", failures));
+        }
+
+        private static string AuthoredStackExclusion(Entity source, bool inCrate)
+        {
+            var physics = source.GetPart<PhysicsPart>();
+            if (physics == null || !physics.Takeable || physics.Solid || !HandlingService.IsCarryable(source)
+                || !inCrate && source.GetPart<RenderPart>()?.Visible != true)
+                return "not loose and apparent";
+            if (source.BlueprintName == "GoldCoin" || source.HasTag("Currency")) return "currency";
+            if (source.HasTag("QuestItem") || source.HasTag("Quest") || source.HasTag("Unique") || source.HasTag("Essential")
+                || source.HasTag("Owned") || source.HasTag("NoTake") || source.HasTag("Rentable") || source.HasTag("Creature")
+                || source.HasTag("RegionalSituationCargo") || source.Properties.ContainsKey("QuestID")
+                || source.Properties.ContainsKey("OwnerID") || source.Properties.ContainsKey("Owner")
+                || source.HasPart<RegionalCargoPart>() || source.HasPart<StillleafRegisterPart>() || source.HasPart<QuestStarter>()
+                || source.HasPart<CompleteObjectiveOnTaken>() || source.HasPart<ReserveYieldPart>())
+                return "reserved identity or quest trigger";
+            if (source.HasPart<ContainerPart>() || source.HasPart<InventoryPart>() || source.HasPart<SpatialFootprintPart>()
+                || source.HasPart<PackableFixturePart>() || source.HasPart<GrimoireChargePart>() || source.HasPart<KeyPart>()
+                || source.HasPart<LiquidVesselPart>() || source.HasPart<WaterskinPart>() || source.HasPart<FlintStrikerPart>()
+                || source.GetPart<LightSourcePart>()?.Enabled == true || source.GetPart<StatusEffectsPart>()?.EffectCount > 0)
+                return "individual contents, charges or active effect";
+            var stack = source.GetPart<StackerPart>();
+            return stack == null || stack.MaxStack < 2 || !stack.CanSplit() ? "not physically divisible" : null;
+        }
+
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void OneClayMeasureMergesWithProvenanceAndRollsBackBothExactStocks(bool inCrate, bool rollback)
+        {
+            var existing = Carry("FireClay");
+            var source = Item("FireClay");
+            string worldKey = Guid.NewGuid().ToString("N");
+            Assert.True(ConnectedSpreadProgress.BindClay(source, worldKey, 0));
+            var origin = source.GetPart<ConnectedClayOriginPart>();
+            source.GetPart<StackerPart>().StackCount = 3;
+            var crate = PutAtAdjacentSource(source, inCrate);
+            Inv.MaxWeight = Inv.GetCarriedWeight() + HandlingService.GetWeight(source);
+
+            Assert.True(OffersOne(source, crate));
+            Assert.AreEqual(!rollback, Run(TakeOne(source, crate), rollback).Success);
+            Assert.AreSame(existing, Inv.Objects.Single(item => item.BlueprintName == "FireClay"));
+            Assert.AreEqual(rollback ? 1 : 2, existing.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(rollback ? 3 : 2, source.GetPart<StackerPart>().StackCount);
+            Assert.AreSame(origin, source.GetPart<ConnectedClayOriginPart>());
+            Assert.AreEqual(rollback ? 1 : 0, origin.Units);
+            Assert.AreEqual(source.ID, origin.OwnerID);
+            Assert.AreSame(crate, source.GetPart<PhysicsPart>().InInventory);
+            if (rollback) Assert.IsNull(existing.GetPart<ConnectedClayOriginPart>());
+            else
+            {
+                var transferred = existing.GetPart<ConnectedClayOriginPart>();
+                Assert.NotNull(transferred);
+                Assert.AreEqual((worldKey, existing.ID, 1), (transferred.WorldKey, transferred.OwnerID, transferred.Units));
+            }
+        }
+
+        [TestCase("moved ground")]
+        [TestCase("locked crate")]
+        [TestCase("moved to other crate")]
+        public void QuotedOneUnitCannotBeTakenAfterItsSourceChanges(string change)
+        {
+            var stack = Item("DriedMeat", 3);
+            var crate = PutAtAdjacentSource(stack, inCrate: change != "moved ground");
+            Inv.MaxWeight = Inv.GetCarriedWeight() + 2;
+            Assert.True(OffersOne(stack, crate));
+            var command = TakeOne(stack, crate);
+
+            if (change == "moved ground") Assert.True(_zone.MoveEntity(stack, 15, 10));
+            else if (change == "locked crate") crate.GetPart<ContainerPart>().Locked = true;
+            else
+            {
+                var replacement = Item("Crate");
+                Assert.True(_zone.AddEntity(replacement, 10, 11));
+                Assert.True(crate.GetPart<ContainerPart>().RemoveItem(stack));
+                Assert.True(replacement.GetPart<ContainerPart>().AddItem(stack));
+            }
+
+            Assert.False(OffersOne(stack, crate));
+            Assert.False(Run(command).Success);
+            Assert.AreEqual(3, stack.GetPart<StackerPart>().StackCount);
+            Assert.False(Inv.Objects.Any(item => item.BlueprintName == stack.BlueprintName));
+        }
+
+        [TestCase("single")]
+        [TestCase("hidden")]
+        [TestCase("not takeable")]
+        [TestCase("no room for one")]
+        public void OneUnitIsNotAdvertisedOrTakenWhenTheSourceOrLoadDisallowsIt(string reason)
+        {
+            var stack = Item("DriedMeat", reason == "single" ? 1 : 3);
+            PutAtAdjacentSource(stack, inCrate: false);
+            Inv.MaxWeight = Inv.GetCarriedWeight() + (reason == "no room for one" ? 1 : 2);
+            if (reason == "hidden") _zone.GetCell(11, 10).IsVisible = false;
+            if (reason == "not takeable") stack.GetPart<PhysicsPart>().Takeable = false;
+
+            Assert.False(OffersOne(stack));
+            Assert.False(Run(TakeOne(stack, null)).Success);
+            Assert.AreEqual(reason == "single" ? 1 : 3, stack.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual((11, 10), _zone.GetEntityPosition(stack));
+            Assert.False(Inv.Objects.Any(item => item.BlueprintName == stack.BlueprintName));
+        }
+
         [TestCase(false, false)] [TestCase(false, true)] [TestCase(true, false)] [TestCase(true, true)]
         public void RefusedAcquisitionDoesNotRemergeSourceSiblings(bool buy, bool full)
         {
