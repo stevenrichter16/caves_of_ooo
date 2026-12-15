@@ -1,3 +1,5 @@
+**December 15 — The cost of digging.** The Grovelands vein showed a 15-point loss before the traveler dug. Fresh Continue kept the ore and −15 standing. A Stump seam left standing unchanged. All 452 focused checks passed. Private Mac only. [Mining on Choir ground](Verification/MachineSystems/ChoirGround20261215/README.md)
+
 **December 15 — Harvesting remains.** The same reedfrog cost one turn on the bank and two with pickup. The oil and the spent body stayed settled through Continue in both branches. All 374 focused checks passed. Private Mac only. [Harvesting remains](Verification/MachineSystems/FieldHarvest20261215/README.md)
 
 **December 15 — Grit on a slick crossing.** Silver sand and coarse grit preview current slip risk, duration and renewal. A treated frozen puddle kept both timers through Continue. Both paths through the coarse grit menu paid one unit. 426 focused checks passed. The private player includes these changes. [Grit and ice](Verification/MachineSystems/GritFooting20261215/README.md)

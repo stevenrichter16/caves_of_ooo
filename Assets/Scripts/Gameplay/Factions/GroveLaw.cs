@@ -12,8 +12,8 @@ namespace CavesOfOoo.Core
     ///
     /// <para><b>Only the player answers to the law</b> (PlayerReputation
     /// is the player's ledger; NPC arson is the Choir's own problem),
-    /// and only on GROVELANDS SURFACE ground — the biome read statically
-    /// off the zone id, so the law needs no manager instance.</para>
+    /// on grove surfaces and Choir Cathedral floors. The zone id is
+    /// sufficient, so checking the law never generates a site.</para>
     ///
     /// <para><b>Fire charges per ignition.</b> A spreading blaze charges
     /// only the first arson (propagation events carry the burning
@@ -62,21 +62,34 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        /// <summary>The actor harvested something out of the ground.
-        /// Charges only when the target is a MINERAL VEIN (tagged) —
-        /// foraging a growth is not digging — and only the player,
-        /// and only on grove ground.</summary>
+        // No law here and an offense at the standing floor are distinct.
+        private static int? DigChange(Entity actor, Zone zone, Entity target)
+        {
+            if (target?.HasTag("MineralVein") != true || actor?.HasTag("Player") != true
+                || !IsChoirGround(zone)) return null;
+            return System.Math.Max(DigRepLoss, PlayerReputation.MIN_REP - PlayerReputation.Get("RotChoir"));
+        }
+
+        internal static string DigWarning(Entity actor, Zone zone, Entity target, Cell cell)
+        {
+            if (actor == null || zone == null || actor.SpatialZone != zone
+                || !WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)
+                || DigChange(actor, zone, target) is not int change) return null;
+            return change == 0
+                ? "The Rot Choir forbids digging here. Your standing is already at its lowest."
+                : $"Digging here costs {-change} standing with the Rot Choir.";
+        }
+
+        /// <summary>Only the player's mineral digs count. Foraging a growth is free.</summary>
         public static void OnDig(Entity actor, Zone zone, Entity target)
         {
-            if (actor == null || !actor.HasTag("Player")) return;
-            if (target == null || !target.HasTag("MineralVein")) return;
-            if (!IsChoirGround(zone)) return;
+            if (DigChange(actor, zone, target) is not int change) return;
 
-            PlayerReputation.Modify("RotChoir", DigRepLoss);
+            PlayerReputation.Modify("RotChoir", change);
             MessageLog.Add("The ground closes very slowly over the wound. Something has noticed the digging.");
             if (Diag.IsChannelEnabled("faction"))
                 Diag.Record("faction", "GroveDug", actor, target,
-                    new { repLoss = DigRepLoss, zoneID = zone.ZoneID });
+                    new { repLoss = change, zoneID = zone.ZoneID });
         }
 
         /// <summary>Something the player set alight caught, on grove

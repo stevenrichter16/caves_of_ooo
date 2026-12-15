@@ -1,3 +1,5 @@
+**Local consequences before gathering.** For a visible vein, show the standing loss that applies here and now. Use the same local law and floor for the warning and the completed dig. Foraging remains free. [Mining on Choir ground](Verification/MachineSystems/ChoirGround20261215/README.md)
+
 **Recovering materials from remains.** Tell players what they can recover and whether a failed attempt consumes the source. Read the saved terms on the visible or carried body so picking it up never changes the forecast. [Harvesting remains](Verification/MachineSystems/FieldHarvest20261215/README.md)
 
 **Footing.** Tell the traveler what a step would do before charging a measure. Check visible active coatings, existing grit and the ordinary slip rule. A surface name alone cannot predict sliding. Grit leaves other hazards active. [Grit and ice](Verification/MachineSystems/GritFooting20261215/README.md)

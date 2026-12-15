@@ -80,6 +80,99 @@ namespace CavesOfOoo.Tests
         // Do not dig
         // ════════════════════════════════════════════════════════
 
+        static string HarvestHint(Entity target, Entity actor) => WorldInteractionSystem.GatherActions(target, actor)
+            .Find(a => a.Command == "Harvest")?.Hint;
+
+        static string ReadLaw(Entity target, Entity actor, Zone zone)
+        {
+            var state = new System.Collections.Generic.List<string>();
+            StateReader.Collect(target, true, zone, zone.GetEntityCell(target), actor, state);
+            return string.Join(" ", state);
+        }
+
+        [TestCase(GroveZone, true)]
+        [TestCase("Overworld.5.4.2", true)]
+        [TestCase("Overworld.5.4.1", false)]
+        [TestCase("Overworld.2.7.2", false)]
+        [TestCase(BeatingZone, false)]
+        public void EachMineralVeinPreviewsOnlyTheLocalDiggingCost(string id, bool applies)
+        {
+            int count = 0;
+            foreach (var bp in _factory.Blueprints.Values)
+            {
+                if (!bp.Tags.ContainsKey("MineralVein")) continue;
+                count++;
+                var zone = new Zone(id);
+                var actor = Player(zone);
+                var vein = _factory.CreateEntity(bp.Name);
+                Assert.True(zone.AddEntity(vein, 11, 10), bp.Name);
+                var cell = zone.GetCell(11, 10);
+                cell.IsVisible = cell.Explored = true;
+                PlayerReputation.Set("RotChoir", 0);
+                string hint = HarvestHint(vein, actor);
+                if (applies)
+                {
+                    Assert.That(hint, Does.Contain("15").And.Contain("standing").And.Contain("Rot Choir"), bp.Name);
+                    Assert.That(ReadLaw(vein, actor, zone), Does.Contain(hint), bp.Name);
+                }
+                else
+                {
+                    Assert.IsEmpty(hint ?? "", bp.Name);
+                    Assert.That(ReadLaw(vein, actor, zone), Does.Not.Contain("standing"), bp.Name);
+                }
+                Assert.AreEqual(0, PlayerReputation.Get("RotChoir"));
+                Assert.AreSame(cell, zone.GetEntityCell(vein));
+                Assert.False(vein.GetPart<HarvestablePart>().Harvested);
+                Harvest(vein, actor, zone);
+                Assert.AreEqual(applies ? -15 : 0, PlayerReputation.Get("RotChoir"), bp.Name);
+            }
+            Assert.That(count, Is.GreaterThanOrEqualTo(4));
+        }
+
+        [TestCase(-195, "5 standing")]
+        [TestCase(-200, "lowest")]
+        [TestCase(150, "15 standing")]
+        public void EvenAnEmptyDigPreviewsActualCostAtTheStandingFloor(int before, string expected)
+        {
+            var zone = new Zone(GroveZone);
+            var actor = Player(zone);
+            var vein = _factory.CreateEntity("PaleSaltVein");
+            Assert.True(zone.AddEntity(vein, 11, 10));
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            vein.GetPart<HarvestablePart>().YieldChance = 0;
+            PlayerReputation.Set("RotChoir", before);
+            string hint = HarvestHint(vein, actor);
+            Assert.That(hint, Does.Contain(expected));
+            if (before < -185) Assert.That(hint, Does.Not.Contain("15"));
+            Assert.AreEqual(before, PlayerReputation.Get("RotChoir"));
+            Assert.Zero(FactionRecords("GroveDug"));
+            Harvest(vein, actor, zone);
+            Assert.True(vein.GetPart<HarvestablePart>().Harvested);
+            Assert.AreEqual(System.Math.Max(before - 15, -200), PlayerReputation.Get("RotChoir"));
+            Assert.AreEqual(1, FactionRecords("GroveDug"));
+            Assert.That(ReadLaw(vein, actor, zone), Does.Not.Contain("Rot Choir"));
+        }
+
+        [TestCase("fog")] [TestCase("unexplored")] [TestCase("invisible")]
+        [TestCase("plant")] [TestCase("npc")] [TestCase("missing viewer")] [TestCase("spent")]
+        public void NoDigWarningWithoutAVisibleRelevantPlayerAction(string reason)
+        {
+            var zone = new Zone(GroveZone);
+            var actor = Player(zone);
+            if (reason == "npc") actor.Tags.Remove("Player");
+            var source = _factory.CreateEntity(reason == "plant" ? "GroveRedGrowth" : "ChoirIronVein");
+            Assert.True(zone.AddEntity(source, 11, 10));
+            zone.GetCell(11, 10).IsVisible = reason != "fog";
+            zone.GetCell(11, 10).Explored = reason != "unexplored";
+            if (reason == "invisible") source.GetPart<RenderPart>().Visible = false;
+            if (reason == "spent") source.GetPart<HarvestablePart>().Harvested = true;
+            var viewer = reason == "missing viewer" ? null : actor;
+            Assert.That(HarvestHint(source, viewer) ?? "", Does.Not.Contain("Rot Choir"));
+            Assert.That(ReadLaw(source, viewer, zone), Does.Not.Contain("Rot Choir"));
+            Assert.AreEqual(0, PlayerReputation.Get("RotChoir"));
+        }
+
         [Test]
         public void DiggingAVein_OnChoirGround_CostsStanding()
         {

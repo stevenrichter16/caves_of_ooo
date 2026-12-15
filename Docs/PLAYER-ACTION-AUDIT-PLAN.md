@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Can the player tell before mining a visible vein that digging here will cost standing with the Rot Choir? Compare a seam on Choir ground with an ordinary seam and a nearby plant. Check what the traveler could already know, whether a warning would reveal hidden information, and what actually changes on the next turn.
+During a mild shower, can someone holding an empty or partly full flask find the same rain catch from the flask and the collecting frame? Compare both frames, the last measure, an ordinary shelter and fair weather. Check the shared allowance before and after returning.
+
+## The local cost of mining
+
+A visible mineral vein on Choir ground quotes the standing loss before the traveler digs. A Stump seam and ordinary foraging carry no penalty. [Mining on Choir ground](Verification/MachineSystems/ChoirGround20261215/README.md)
 
 ## Know what harvesting uses up
 

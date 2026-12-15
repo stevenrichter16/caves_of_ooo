@@ -81,6 +81,8 @@ namespace CavesOfOoo.Core
             if (NeedsHatchet) return ParentEntity?.HasPart<ContainerPart>() == true
                 ? HatchetRequired + " " + TimberSpillWarning : HatchetRequired;
             if (context == null || context.Owner != ParentEntity) return null;
+            if (ParentEntity?.HasTag("MineralVein") == true)
+                return GroveLaw.DigWarning(context.Viewer, context.Zone, ParentEntity, context.Cell);
             string hint = RemainsHint(context.Viewer, context.Zone, context.Cell);
             return hint != null && context.Full && YieldChance > 0
                 ? hint + " Anything too heavy to carry falls to the ground." : hint;
@@ -162,6 +164,9 @@ namespace CavesOfOoo.Core
                         actions.AddDisabled("Harvest", label, "missing-hatchet", HatchetRequired, 'h', 20);
                     else if (NeedsHatchet && ParentEntity.HasPart<ContainerPart>())
                         actions?.AddActionWithHint("Harvest", label, "Harvest", TimberSpillWarning, 'h', 20);
+                    else if (ParentEntity?.HasTag("MineralVein") == true)
+                        actions?.AddActionWithHint("Harvest", label, "Harvest",
+                            GroveLaw.DigWarning(actor, zone, ParentEntity, zone?.GetEntityCell(ParentEntity)), 'h', 20);
                     else if (ParentEntity?.HasTag("Corpse") == true && !NeedsHatchet)
                         actions?.AddActionWithHint("Harvest", label, "Harvest",
                             RemainsHint(actor, zone, zone?.GetEntityCell(ParentEntity)), 'h', 20);

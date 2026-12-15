@@ -1,3 +1,5 @@
+**Second pass — A reason to leave the ore.** A traveler deciding between the local vein and iron from elsewhere can see the Rot Choir cost before taking the first piece. A seam outside Choir ground carries no such charge. [Mining on Choir ground](Verification/MachineSystems/ChoirGround20261215/README.md)
+
 **Second pass — Harvest at the bank or carry the body.** A visible reedfrog now offers a known chance at oil before the player takes on ten pounds of weight. The same preview covers all 21 creature sources with a harvest product. [Harvesting remains](Verification/MachineSystems/FieldHarvest20261215/README.md)
 
 **Second pass — One measure of sand.** Choosing a direction in the pack shows the same slip hazard as the ground action. Spending a turn for traction, risking the short crossing or keeping the material for later all remain possible. [Grit and ice](Verification/MachineSystems/GritFooting20261215/README.md)
