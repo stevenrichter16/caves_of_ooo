@@ -1,9 +1,104 @@
+using System.Linq;
 using CavesOfOoo.Core;
 using NUnit.Framework;
 namespace CavesOfOoo.Tests
 {
     public sealed class FiftyWorldHarvestTests : FiftyWorldFixture
     {
+        static readonly string[] Forage = { "BerryBush", "Beehive", "MushroomRing", "Saltbriar",
+            "GroveRedGrowth", "MendleafPlant", "FrostLichenPatch", "StoneburrPatch", "CinderholdFireMossPatch" };
+
+        string Examine(Entity source)
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            StateReader.Collect(source, true, Zone, Zone.GetEntityCell(source), Actor, lines);
+            return string.Join(" ", lines);
+        }
+
+        [Test]
+        public void VisibleForageIsAnExplicitContentChoice()
+        {
+            CollectionAssert.AreEquivalent(Forage, Factory.Blueprints.Values.Where(b => b.Tags.ContainsKey("VisibleForage")).Select(b => b.Name));
+        }
+
+        [Test]
+        public void VisibleForageQuotesTheWholeSourceBeforeGathering(
+            [ValueSource(nameof(Forage))] string name, [Values(false, true)] bool full)
+        {
+            var source = Place(name);
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            if (full) Pack.MaxWeight = 0;
+            var harvest = source.GetPart<HarvestablePart>();
+            var product = harvest.YieldBlueprint;
+            var tick = Clock.TickCount;
+            string range = harvest.YieldMin == harvest.YieldMax ? harvest.YieldMin.ToString() : $"{harvest.YieldMin}–{harvest.YieldMax}";
+            var row = CellMenu(11, 10).Single(x => x.Command == "Harvest");
+            Assert.That(row.Hint, Does.Contain(Factory.GetBlueprintDisplayName(product)).And.Contain("×" + range).And.Contain("removes the "));
+            Assert.That(Examine(source), Does.Contain(row.Hint).And.Contain("ground"));
+            var examine = source.GetPart<ExaminablePart>();
+            Assert.That(examine.BuildWorldExamineLine(Zone, cell, Actor), Does.Contain(row.Hint));
+            Assert.That(examine.BuildWorldExamineLine(Zone, cell), Does.Not.Contain(row.Hint));
+            Assert.AreEqual(row.Hint, CellMenu(11, 10).Single(x => x.Command == "Harvest").Hint);
+            Assert.AreEqual(tick, Clock.TickCount);
+            Assert.IsFalse(harvest.Harvested);
+            Assert.AreEqual(0, Count(product));
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.IsNull(Zone.GetEntityCell(source));
+            int quantity = Count(product);
+            Assert.That(quantity, Is.InRange(harvest.YieldMin, harvest.YieldMax));
+            bool falls = full && Factory.CreateEntity(product).GetPart<PhysicsPart>().Weight > 0;
+            Assert.AreEqual(!falls, Pack.Objects.Any(e => e.BlueprintName == product));
+            foreach (var item in Zone.GetReadOnlyEntities().Where(e => e.BlueprintName == product))
+                Assert.AreSame(cell, Zone.GetEntityCell(item));
+            Assert.False(Act(source, "Harvest"));
+            Assert.AreEqual(quantity, Count(product));
+        }
+
+        [TestCase("HollowStump")] [TestCase("CompostCache")] [TestCase("ChoirIronVein")]
+        [TestCase("HollowLog")] [TestCase("RepairClayBank")] [TestCase("DryClaySpoilHeap")]
+        public void AVisibleObjectDoesNotDiscloseUnrelatedHarvestTerms(string name)
+        {
+            var source = Place(name);
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            string facts = Examine(source) + " " + string.Join(" ", CellMenu(11, 10).Select(a => a.Hint));
+            Assert.That(facts, Does.Not.Contain("removes the ").And.Not.Contain("GoldCoin").And.Not.Contain("gold coin"));
+        }
+
+        [TestCase("hidden")] [TestCase("substituted")] [TestCase("invalid")] [TestCase("spent")]
+        [TestCase("carried")] [TestCase("container")] [TestCase("unseen")]
+        public void UnknownOrChangedForageDoesNotTellThePlayerWhatToExpect(string change)
+        {
+            var source = Place("Beehive");
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            var h = source.GetPart<HarvestablePart>();
+            if (change == "hidden") cell.IsVisible = false;
+            if (change == "unseen") { cell.IsVisible = false; cell.Explored = false; }
+            if (change == "substituted") h.YieldBlueprint = "WildBerries";
+            if (change == "invalid") h.YieldMax = 0;
+            if (change == "spent") h.Harvested = true;
+            if (change == "container") source.AddPart(new ContainerPart());
+            if (change == "carried") { Zone.RemoveEntity(source); Assert.True(Pack.AddObject(source)); }
+            string info = Examine(source) + " " + string.Join(" ", WorldInteractionSystem.GatherActions(source, Actor).Select(a => a.Hint));
+            info += " " + source.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, cell, Actor);
+            Assert.That(info, Does.Not.Contain("removes the ").And.Not.Contain("×"));
+        }
+
+        [Test]
+        public void VisibleForageReadsTheSavedTermsAndNeverPromisesAChanceYield()
+        {
+            var source = Place("BerryBush");
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            var h = source.GetPart<HarvestablePart>();
+            h.YieldMin = h.YieldMax = 2; h.YieldChance = 40;
+            Assert.That(Examine(source), Does.Contain("40% chance").And.Contain("×2").And.Contain("either way"));
+            h.YieldChance = 0;
+            Assert.That(Examine(source), Does.Not.Contain("×").And.Contain("nothing").And.Contain("removes the bush"));
+        }
+
         [Test] public void FailedFieldHarvestRestoresOriginalRowAndEveryOutput()
         {
             var row = Place("RipeCropRow"); string name = row.GetPart<RenderPart>().DisplayName; string examine = row.GetPart<ExaminablePart>().Text;

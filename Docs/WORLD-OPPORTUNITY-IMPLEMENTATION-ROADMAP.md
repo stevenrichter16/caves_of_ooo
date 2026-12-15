@@ -1,3 +1,7 @@
+## December 15 · Take it or leave it
+
+A traveler sees what a patch will yield before it disappears. A harvested comb can become food or a sticky coating. Existing public, finite harvests only. [Play evidence](Verification/MachineSystems/WildHarvest20261215/README.md)
+
 ## December 15 · A use for the water you carried back
 
 A returned tonic flask filled in Sodden can prevent further greatdew damage while the plant still holds the traveler. Underfoot and inventory actions share the actual charge and treatment. A wet target can still be corroding. Practical field interaction only, no new machine or route acceptance. [Play evidence](Verification/MachineSystems/DewRinse20261215/README.md)

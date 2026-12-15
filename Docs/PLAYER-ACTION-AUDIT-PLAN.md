@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-In the Spread, check a bee orchard or wild forage on an ordinary walk. Compare a berry bush with a beehive. Can you tell what will be taken and what stays behind, and use the harvest from the pack or the ground if there is no room? Check the real harvest and the nearest ineligible object before deciding what needs work.
+Start with the confirmed honey message in ~/coo-verification/runs/WildHarvest20261215/comb-coat/state.txt. Use field-comb-taken to compare coating yourself against eating the same comb. Separate the liquid name from the adjective shown on a coated object. Then in the Beating, check a natural wall shelter or shade cistern during the Height. Compare the resting spot, the explicitly sheltered tile and open ground with the same head cover. Look for a visible way to tell where relief starts. Do not assume the wall itself blocks glare or repeat the earlier installed awning checks.
+
+## Know what happens when you harvest wild food
+
+In the Spread, taking fruit removed the bush and gathering honey removed the hive. Nine public sources now show the range and the removal in C, F1 and Examine. The same harvest offers food or another use after Continue. All 454 focused checks passed. [Play evidence](Verification/MachineSystems/WildHarvest20261215/README.md)
 
 ## Rinse acid while a greatdew is holding you
 

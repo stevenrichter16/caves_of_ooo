@@ -1,3 +1,7 @@
+## December 15 · What a wild harvest takes
+
+C, F1 and Examine show possible yield and source removal for nine visible forage sources. Walked to a berry bush and hive from an older controlled Workshop save, harvested, continued and spent the food. All 454 focused cases passed. Separate traveler copy and four original hashes checked. No public rebuild. [Play evidence](Verification/MachineSystems/WildHarvest20261215/README.md)
+
 ## December 15 · Rinse while caught
 
 On the same earned greatdew catch, waiting and drenching left 31/40 HP. Rinsing from C or the pack cost two of four water, left 35/40 HP and kept the hold. Continue kept both costs and consequences. All 416 focused checks passed. Independent reviews and a private traveler-copy check are complete. Public Mac stays at 88e44dbb4. Next compare wild forage at a Spread waysite. [Play evidence](Verification/MachineSystems/DewRinse20261215/README.md)

@@ -6984,7 +6984,8 @@
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "Three hand-sized mats cling to the warm stone. Gather them for kindling, brewing or the weaponsmith." }
         ] }
-      ]
+      ],
+      "Tags": [ { "Key": "VisibleForage", "Value": "patch" } ]
     },
     {
       "Name": "LampOil",
@@ -22328,7 +22329,9 @@
       ],
       "Stats": [],
       "Tags": [
-        { "Key": "Vegetation", "Value": "" } ]
+        { "Key": "Vegetation", "Value": "" },
+        { "Key": "VisibleForage", "Value": "plant" }
+      ]
     },
     {
       "Name": "AncientGuardian",
@@ -32671,7 +32674,10 @@
           ]
         }
       ],
-      "Tags": [ { "Key": "Vegetation", "Value": "" } ]
+      "Tags": [
+        { "Key": "Vegetation", "Value": "" },
+        { "Key": "VisibleForage", "Value": "bush" }
+      ]
     },
     {
       "Name": "Beehive",
@@ -32733,7 +32739,8 @@
             }
           ]
         }
-      ]
+      ],
+      "Tags": [ { "Key": "VisibleForage", "Value": "hive" } ]
     },
     {
       "Name": "HollowStump",
@@ -32849,7 +32856,10 @@
           ]
         }
       ],
-      "Tags": [ { "Key": "Vegetation", "Value": "" } ]
+      "Tags": [
+        { "Key": "Vegetation", "Value": "" },
+        { "Key": "VisibleForage", "Value": "ring" }
+      ]
     },
     {
       "Name": "Signpost",
@@ -37147,7 +37157,10 @@
           ]
         }
       ],
-      "Tags": [ { "Key": "Vegetation", "Value": "" } ]
+      "Tags": [
+        { "Key": "Vegetation", "Value": "" },
+        { "Key": "VisibleForage", "Value": "briar" }
+      ]
     },
     {
       "Name": "TentWall",
@@ -39623,7 +39636,9 @@
       ],
       "Stats": [],
       "Tags": [
-        { "Key": "Vegetation", "Value": "" } ]
+        { "Key": "Vegetation", "Value": "" },
+        { "Key": "VisibleForage", "Value": "growth" }
+      ]
     },
     {
       "Name": "Shambler",
@@ -47651,7 +47666,8 @@
         {
           "Key": "Vegetation",
           "Value": ""
-        }
+        },
+        { "Key": "VisibleForage", "Value": "patch" }
       ]
     },
     {
@@ -47728,7 +47744,8 @@
         {
           "Key": "Vegetation",
           "Value": ""
-        }
+        },
+        { "Key": "VisibleForage", "Value": "patch" }
       ]
     },
     {

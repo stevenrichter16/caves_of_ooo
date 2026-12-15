@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
     /// or stand within one cell of its physical footprint. Products and source
     /// consumption join the calling inventory transaction; overflow stays on
     /// the source cell. A failed roll still spends a valid source exactly once.</summary>
-    public class HarvestablePart : Part, IDescribeState
+    public class HarvestablePart : Part, IDescribeQuickWorldState
     {
         public override string Name => "Harvestable";
         public static EntityFactory Factory;
@@ -83,9 +83,32 @@ namespace CavesOfOoo.Core
             if (context == null || context.Owner != ParentEntity) return null;
             if (ParentEntity?.HasTag("MineralVein") == true)
                 return GroveLaw.DigWarning(context.Viewer, context.Zone, ParentEntity, context.Cell);
-            string hint = RemainsHint(context.Viewer, context.Zone, context.Cell);
+            string hint = RemainsHint(context.Viewer, context.Zone, context.Cell)
+                ?? ForageHint(context.Viewer, context.Zone, context.Cell);
             return hint != null && context.Full && YieldChance > 0
                 ? hint + " Anything too heavy to carry falls to the ground." : hint;
+        }
+
+        // Public harvest information comes from the authored source, including
+        // for old saves. A changed or hidden product is never a discovery hint.
+        private string ForageHint(Entity viewer, Zone zone, Cell cell)
+        {
+            var owner = ParentEntity;
+            if (string.IsNullOrEmpty(owner?.BlueprintName) || viewer == null || viewer.SpatialZone != zone
+                || GetType() != typeof(HarvestablePart) || Harvested || RetainsFixedSource || NeedsHatchet
+                || owner.HasTag("Creature") || owner.HasTag("Corpse") || owner.HasTag("MineralVein")
+                || owner.HasPart<ContainerPart>() || owner.GetPart<HarvestablePart>() != this
+                || Factory?.Blueprints.TryGetValue(owner.BlueprintName, out var source) != true
+                || !source.Tags.TryGetValue("VisibleForage", out var noun) || string.IsNullOrWhiteSpace(noun)
+                || !source.Parts.TryGetValue("Harvestable", out var fields)
+                || !fields.TryGetValue(nameof(YieldBlueprint), out var product) || product != YieldBlueprint
+                || product == CoinBlueprint || YieldMin < 1 || YieldMax < YieldMin || YieldMax > MaximumYieldCount
+                || YieldChance is < 0 or > 100 || owner.Parts.Count(p => p is HarvestablePart) != 1
+                || !CellStatusReadout.IsDisclosedCell(zone, cell)
+                || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
+                || !CanCreateYield(Factory, product)) return null;
+
+            return YieldHint($"Harvesting removes the {noun}");
         }
 
         // Read the terms saved on these remains. Never recreate the creature,
@@ -102,13 +125,18 @@ namespace CavesOfOoo.Core
                 && (viewer.SpatialZone != zone || !CellStatusReadout.IsDisclosedCell(zone, cell)
                     || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell))) return null;
             if (!CanCreateYield(Factory, YieldBlueprint)) return null;
+            return YieldHint(YieldChance == 0 ? "Harvesting still uses up the remains" : "Uses up the remains");
+        }
+
+        private string YieldHint(string cost)
+        {
             string name = Factory.GetBlueprintDisplayName(YieldBlueprint);
             if (string.IsNullOrWhiteSpace(name)) return null;
-            if (YieldChance == 0) return "You will recover nothing. Harvesting still uses up the remains.";
+            if (YieldChance == 0) return $"You will recover nothing. {cost}.";
             string amount = YieldMin == YieldMax ? YieldMin.ToString() : $"{YieldMin}–{YieldMax}";
             return YieldChance == 100
-                ? $"{name} ×{amount}. Uses up the remains."
-                : $"{YieldChance}% chance of {name} ×{amount}. Uses up the remains either way.";
+                ? $"{name} ×{amount}. {cost}."
+                : $"{YieldChance}% chance of {name} ×{amount}. {cost} either way.";
         }
 
         internal static bool CanCreateYield(EntityFactory factory, string blueprint)
@@ -205,6 +233,8 @@ namespace CavesOfOoo.Core
                             RemainsHint(actor, zone, zone?.GetEntityCell(ParentEntity)), 'h', 20);
                     else if (actions != null && PacketLoadHint(actor, zone) is string load)
                         actions.AddActionWithHint("Harvest", label, "Harvest", load, 'h', 20);
+                    else if (actions != null && ForageHint(actor, zone, zone?.GetEntityCell(ParentEntity)) is string forage)
+                        actions.AddActionWithHint("Harvest", label, "Harvest", forage, 'h', 20);
                     else actions?.AddAction("Harvest", label, "Harvest", 'h', 20);
                 }
                 return true;

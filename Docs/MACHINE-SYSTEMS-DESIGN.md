@@ -1,3 +1,7 @@
+## December 15 · Public forage
+
+The visible source tells a traveler what gathering consumes and the possible output. Nine ordinary sources opt in. The saved range controls the preview. Unrevealed contents, specialized sites and actual random rolls remain separate. No machine status change. [Play evidence](Verification/MachineSystems/WildHarvest20261215/README.md)
+
 ## December 15 · Clean water against corrosion
 
 Rinse acid serves an exposed traveler or visible adjacent companion. It costs two clean water and one action, stops direct corrosion and removes up to 20 liquid acid in the same wash. Preview the remaining risk. Leave other coatings, prior injuries and any plant hold intact. Wetness still conducts electricity. This is field care, with no change to machine acceptance. [Play evidence](Verification/MachineSystems/DewRinse20261215/README.md)
