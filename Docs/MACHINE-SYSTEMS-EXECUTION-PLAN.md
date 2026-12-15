@@ -1,3 +1,7 @@
+## December 15 · Cook over gathered brush
+
+A single patch now provides one small fuel item. At the same fire, brush left nine turns after ignition and timber showed nineteen. A supplied raw meal cooked in one action. A fresh Continue kept the food, the remaining heat and the spare timber. Both feeding menus and the last turn of the small fire were verified. The public Mac remains at the earlier field-and-fire build. [Play evidence](Verification/MachineSystems/BrushFuel20261215/README.md)
+
 ## December 15 · Know the cost of a haul before taking hold
 
 The stone coffer now explains its fixed lid and Strength threshold. A direct pull and a sled-assisted pull moved the same stocked Peat Works locker one square. The loaded locker and all six goods survived Continue. C and the pack preview the benefit of the sled. The public Mac remains at 88e44dbb4. [Play evidence](Verification/MachineSystems/HaulRequirements20261215/README.md)

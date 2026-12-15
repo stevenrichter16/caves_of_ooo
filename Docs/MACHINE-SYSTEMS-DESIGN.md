@@ -1,3 +1,7 @@
+## December 15 · Let the traveler carry a short fire’s worth of fuel
+
+C on clean, dry brush gathers one handful and leaves the underlying terrain. Its combustible property supplies up to five fuel through the same pack and hearth actions as other dry fuel. Ignition still needs a source. The patch can instead be left alone, broken or lit where it stands. Choose the handful to save timber for other work. [Play evidence](Verification/MachineSystems/BrushFuel20261215/README.md)
+
 ## December 15 · Keep freight, contents and handling separate
 
 Use the actual haul verdict, grip requirement, loaded weight and actor's Speed limits in C and Examine. A sled adds weight before reducing the penalty. A movable object offers storage only when it actually has a container. On a pile, bind the status to the selected owner. No new machine or route eligibility follows from these local checks. [Play evidence](Verification/MachineSystems/HaulRequirements20261215/README.md)

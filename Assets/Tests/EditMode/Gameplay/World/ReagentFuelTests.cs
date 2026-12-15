@@ -21,9 +21,187 @@ namespace CavesOfOoo.Tests
         InventoryAction[] Rows(Entity fire) => Actions(fire).Where(a => a.Command.StartsWith(Prefix, StringComparison.Ordinal)).ToArray();
         string Quote(Entity fire) { var rows = Rows(fire); Assert.AreEqual(1, rows.Length); return rows[0].Command; }
 
+        Entity Brush(int x = 11, int y = 9)
+        {
+            foreach (var cell in new[] { Zone.GetCell(10, 10), Zone.GetCell(11, 10), Zone.GetCell(x, y) })
+                cell.IsVisible = cell.Explored = true;
+            return Place("DryBrush", x, y);
+        }
+
+        [TestCase("FieldCampfire")] [TestCase("CampHearth")] [TestCase("Campfire")]
+        public void EmptyFireSuggestsGatheringKindlingWithoutClaimingAPatchIsPresent(string hearth)
+        {
+            var fire = Fire(0, hearth);
+            var relight = Actions(fire).Single(a => a.Name == "RelightCookingFire");
+            Assert.AreEqual("no_fuel", relight.DisabledCode);
+            StringAssert.Contains("kindling", relight.DisabledReason);
+            StringAssert.Contains("dry brush", relight.DisabledReason);
+            Assert.Zero(Count("BrushKindling"));
+            Assert.Zero(fire.GetPart<FuelPart>().FuelMass);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void OnePatchFeedsAnUnlitCampOnceFromEitherMenu(bool fromPack)
+        {
+            var brush = Brush();
+            var hearth = Place("FieldCampfire");
+            var fuel = hearth.GetPart<FuelPart>();
+            float before = fuel.FuelMass;
+            var row = CellMenu(11, 9).Single(a => a.Command == "Harvest");
+            StringAssert.Contains("gather kindling", row.Display);
+            StringAssert.Contains("5 fuel", row.Hint);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.True(ChooseRow(row, 11, 9));
+            Assert.IsNull(Zone.GetEntityCell(brush));
+            Assert.False(Act(brush, "Harvest"));
+            Assert.AreEqual(1, Count("BrushKindling"));
+            var item = Pack.Objects.Single(o => o.BlueprintName == "BrushKindling");
+            Assert.AreEqual(before, fuel.FuelMass);
+            if (fromPack)
+                Assert.True(Act(item, Choice(item, "FuelFromPack|")));
+            else
+                Assert.True(ChooseRow(CellMenu(11, 10).Single(a => a.Command.StartsWith(Prefix)), 11, 10));
+            Assert.AreEqual(before + 5, fuel.FuelMass);
+            Assert.False(hearth.GetPart<ThermalPart>().IsAflame);
+            Assert.AreEqual(0, Count("BrushKindling"));
+        }
+
+        [Test] public void GatheringAtYourFeetStacksAndOverflowStaysAtThePatch()
+        {
+            var first = Brush(10, 10);
+            Assert.True(Act(first, "Harvest"));
+            Assert.True(Act(Brush(), "Harvest"));
+            var stack = Pack.Objects.Single(o => o.BlueprintName == "BrushKindling");
+            Assert.AreEqual(2, stack.GetPart<StackerPart>().StackCount);
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            Assert.True(Act(Brush(9, 10), "Harvest"));
+            Assert.AreEqual(2, stack.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(1, Zone.GetCell(9, 10).Objects.Count(o => o.BlueprintName == "BrushKindling"));
+        }
+
+        static bool NativeBrush(Entity owner)
+        {
+            var eligible = typeof(CavesOfOoo.Rendering.FlatPixelBeatingMaterialsCatalog)
+                .GetMethod("IsEligibleDryBrush", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.NotNull(eligible);
+            return (bool)eligible.Invoke(null, new object[] { owner });
+        }
+
+        [Test] public void AnOlderPatchGainsOneActionAndKeepsItsSpriteThroughTwoLoads()
+        {
+            var brush = Factory.CreateEntity("DryBrush");
+            Assert.True(NativeBrush(brush));
+            brush.RemovePart(brush.GetPart<HarvestablePart>());
+            brush.IntProperties.Remove("BrushGatheringSeen");
+            var restored = PartRoundTripHelper.RoundTripEntityWithFactory(brush, Factory);
+            Assert.True(NativeBrush(restored));
+            Assert.AreEqual(1, restored.Parts.OfType<HarvestablePart>().Count());
+            var copy = PartRoundTripHelper.RoundTripEntityWithFactory(restored, Factory);
+            Assert.True(NativeBrush(copy));
+            Assert.AreEqual(1, copy.Parts.OfType<HarvestablePart>().Count());
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            Assert.True(Zone.AddEntity(copy, 11, 10));
+            Assert.True(Act(copy, "Harvest"));
+            var saved = PartRoundTripHelper.RoundTripEntityWithFactory(Pack.Objects.Single(o => o.BlueprintName == "BrushKindling"), Factory);
+            Assert.AreEqual(1, saved.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual("combustible:1", saved.GetPart<ReagentPart>().PropertiesRaw);
+        }
+
+        [TestCase("spent")] [TestCase("changed")] [TestCase("removed")]
+        public void LoadingNeverRefreshesAChangedOrRemovedGatheringPart(string state)
+        {
+            var brush = Factory.CreateEntity("DryBrush");
+            var part = brush.GetPart<HarvestablePart>();
+            if (state == "spent") part.Harvested = true;
+            if (state == "changed") part.YieldMin = 0;
+            if (state == "removed") brush.RemovePart(part);
+            var saved = PartRoundTripHelper.RoundTripEntityWithFactory(brush, Factory);
+            if (state == "removed") Assert.IsNull(saved.GetPart<HarvestablePart>());
+            else
+            {
+                Assert.False(NativeBrush(saved));
+                Assert.AreEqual(part.Harvested, saved.GetPart<HarvestablePart>().Harvested);
+                Assert.AreEqual(part.YieldMin, saved.GetPart<HarvestablePart>().YieldMin);
+            }
+            Assert.True(Zone.AddEntity(saved, 11, 10));
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            Assert.False(Act(saved, "Harvest"));
+            Assert.Zero(Count("BrushKindling"));
+        }
+
+        [Test] public void KindlingSupportsAnOrdinaryMealOnlyAfterLighting()
+        {
+            var brush = Brush();
+            var camp = Place("FieldCampfire");
+            var meat = Carry("RawMeat");
+            Assert.True(Act(brush, "Harvest"));
+            Assert.True(Act(camp, Quote(camp)));
+            Assert.False(CookingService.TryCook(Actor, meat, Zone, Factory));
+            camp.GetPart<ThermalPart>().Temperature = 450;
+            Assert.True(CookingService.TryCook(Actor, meat, Zone, Factory));
+            Assert.Zero(Count("RawMeat"));
+            Assert.AreEqual(1, Count("CookedMeat"));
+        }
+
+        [TestCase("wet")] [TestCase("frozen")] [TestCase("coated")] [TestCase("hot")]
+        [TestCase("ground")] [TestCase("owned")] [TestCase("reserved")]
+        [TestCase("hidden")] [TestCase("altered")] [TestCase("protected")]
+        public void ChangedPatchCannotYieldDryFuelFromAnEarlierOffer(string change)
+        {
+            var brush = Brush();
+            var row = Actions(brush).Single(a => a.Command == "Harvest");
+            switch (change)
+            {
+                case "wet": Assert.True(brush.ApplyEffect(new WetEffect())); break;
+                case "frozen": brush.GetPart<ThermalPart>().Temperature = -10; break;
+                case "ground": Zone.TileState.WriteCoating(11, 9, "water", 5); break;
+                case "owned": brush.SetTag("Owned"); break;
+                case "reserved": brush.AddPart(new LocalPorterReservationPart()); break;
+                case "coated": Assert.True(brush.ApplyEffect(new LiquidCoveredEffect("water", 1))); break;
+                case "hot": brush.GetPart<ThermalPart>().Temperature = 400; break;
+                case "hidden": Zone.GetCell(11, 9).IsVisible = false; break;
+                case "altered": brush.GetPart<HarvestablePart>().YieldMax = 2; break;
+                case "protected": brush.GetPart<DestructiblePart>().Indestructible = true; break;
+            }
+            Assert.False(Actions(brush).Any(a => a.Command == "Harvest" && !a.IsDisabled));
+            Assert.False(Act(brush, row.Command));
+            Assert.AreSame(Zone.GetCell(11, 9), Zone.GetEntityCell(brush));
+            Assert.Zero(Count("BrushKindling"));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void InvalidatingBrushDuringTransferRefundsOnlyTheGather(bool moved)
+        {
+            var brush = Brush();
+            bool ran = false;
+            Actor.AddPart(new RouteWorkAfterProbe { Run = () => {
+                ran = true;
+                if (moved) Assert.True(Zone.AddEntity(brush, 12, 10));
+                else brush.GetPart<ThermalPart>().Temperature = 400;
+            }});
+            Assert.False(Act(brush, "Harvest"));
+            Assert.True(ran);
+            Assert.Zero(Count("BrushKindling"));
+            Assert.False(brush.GetPart<HarvestablePart>().Harvested);
+            Assert.AreSame(moved ? Zone.GetCell(12, 10) : Zone.GetCell(11, 9), Zone.GetEntityCell(brush));
+        }
+
+        [Test] public void TheKindlingOfferDoesNotFollowOtherVegetationOrDistantBrush()
+        {
+            var far = Brush(12, 10);
+            Assert.False(Actions(far).Any(a => a.Command == "Harvest"));
+            Assert.False(Act(far, "Harvest"));
+            foreach (var blueprint in new[] { "Tree", "DeadTree", "Saltbriar", "Grass" })
+                Assert.AreNotEqual("BrushKindling", Factory.CreateEntity(blueprint).GetPart<HarvestablePart>()?.YieldBlueprint);
+            Assert.Zero(Count("BrushKindling"));
+        }
+
         [TestCase("LampOil", 15)]
         [TestCase("PitchpodResin", 5)]
         [TestCase("DryKnotflaxChaff", 5)]
+        [TestCase("BrushKindling", 5)]
         [TestCase("DriedPeatBrick", 10)]
         [TestCase("BlastcapSpore", 0)]
         public void FireTimePreviewOfEachCombustibleRespectsItsOtherUses(string blueprint, int expected)

@@ -230,14 +230,15 @@ namespace CavesOfOoo.Core
         static MaterialProcessTemplate Capture(EntityFactory factory,string name,bool requireCreationSafe,bool fixedHarvest,bool timberFuel=false)
         {
             if(factory?.Blueprints==null || !factory.Blueprints.TryGetValue(name,out var bp) || bp?.Parts==null || bp.Name!=name || bp.Tags==null || bp.Props==null || bp.IntProps==null || bp.Stats==null || bp.Stats.Values.Any(v=>v==null))return null;
-            if (name == SeedFramePart.Chaff && (!ValidChaff(factory, bp) || !requireCreationSafe)) return null;
+            bool dryFuel = name is SeedFramePart.Chaff or HarvestablePart.Kindling;
+            if (dryFuel && (!ValidDryFuel(factory, bp) || !requireCreationSafe)) return null;
             var policies=new Dictionary<string,(Type,IMaterialProcessPartPolicy)>();
             foreach(var row in bp.Parts)
             {
                 if(row.Value==null || !factory.TryGetRegisteredPartType(row.Key,out var type))return null;
                 // The ward-oil inputs use legacy packaged reagents; no ordinary reagent or torch-fuel action is created as a process output.
                 if (type == typeof(ReagentPart) && (row.Key != "Reagent"
-                    || name != SeedFramePart.Chaff && (requireCreationSafe || name is not (MaterialProcessInputPart.WardOilSource or "FireMoss")))) return null;
+                    || !dryFuel && (requireCreationSafe || name is not (MaterialProcessInputPart.WardOilSource or "FireMoss")))) return null;
                 if (type == typeof(TorchRefuelPart) && (requireCreationSafe || name != MaterialProcessInputPart.WardOilSource || row.Key != "TorchRefuel")) return null;
                 // Only the known stand's ordinary cultivated-bed seed is admitted as an output.
                 if(type==typeof(SeedPart) && (!requireCreationSafe || name!="KnotflaxSeed" || row.Value.Count!=2
@@ -252,7 +253,7 @@ namespace CavesOfOoo.Core
             }
             return new MaterialProcessTemplate(factory,bp,policies,requireCreationSafe,fixedHarvest,timberFuel);
         }
-        static bool ValidChaff(EntityFactory factory, Blueprint blueprint)
+        static bool ValidDryFuel(EntityFactory factory, Blueprint blueprint)
         {
             var parts = blueprint.Parts;
             return MaterialProcessRegistry.Portable(factory, blueprint.Name) && blueprint.Stats.Count == 0

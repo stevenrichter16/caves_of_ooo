@@ -520,7 +520,9 @@ namespace CavesOfOoo.Rendering
         }
         static bool HasForeignMeaning(Entity owner)
         {
-            bool harvest = owner.BlueprintName == "PaleSaltVein" || owner.BlueprintName == "Bones" || owner.BlueprintName == "Saltbriar";
+            bool harvest = owner.BlueprintName == "PaleSaltVein" || owner.BlueprintName == "Bones" || owner.BlueprintName == "Saltbriar"
+                || owner.BlueprintName == "DryBrush" && Owned<HarvestablePart>(owner) is
+                    { Harvested: false, YieldBlueprint: "BrushKindling", YieldMin: 1, YieldMax: 1, YieldChance: 100 };
             bool brine = owner.BlueprintName == "BrinePool", seep = owner.BlueprintName == "TarSeep";
             return owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
                 || !harvest && owner.HasPart<HarvestablePart>() || owner.HasPart<RepairablePart>() || owner.HasPart<DoorPart>()

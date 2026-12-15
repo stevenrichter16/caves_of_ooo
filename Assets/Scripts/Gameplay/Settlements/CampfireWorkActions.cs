@@ -223,7 +223,7 @@ namespace CavesOfOoo.Core
             else if (!burning)
                 // A fire that is out says what stops it from being lit instead of offering nothing.
                 actions.AddDisabled("RelightCookingFire", "relight coals from flame", fuel.FuelMass <= 0 ? "no_fuel" : "no_flame",
-                    fuel.FuelMass <= 0 ? "Add fuel first. Use salvaged timber or dry knotflax chaff."
+                    fuel.FuelMass <= 0 ? "Add fuel first. Gather kindling from clean, dry brush, or use salvaged timber or dry knotflax chaff."
                         : "Bring a flame from a nearby fire or a lit torch in your pack or hand. A flint striker also works."
                             + (FlintStrikerPart.WornHint(actor) ?? ""), '\0', 18);
             if (feedN >= 1 && flame != null && !burning)

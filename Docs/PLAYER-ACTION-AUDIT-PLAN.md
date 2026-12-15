@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At (5,7) in Overworld.9.16.0, a new fire east had no fuel. The dry brush northeast described easy ignition. Break destroyed it, leaving sand and the hearth still at 0/30. Compare gathering a handful for fuel with using the standing brush directly. Keep wet or burning brush, ordinary vegetation and actual timber distinct. See HaulRequirements20261215/brush-edge-camp and next-brush.md in the private run folder.
+A fallen beam at (28,1) in Overworld.2.6.0 describes a charred roof timber. From (28,2) at tick 3610, C and the supplied pack hatchet offered to cut the tree east for three timber. Neither offered to cut the beam north. The beam can be hauled intact at 60 lb. Check the tradeoff between keeping that load and cutting useful lengths. Preserve existing hauling, reservations, physical ownership, saved beams and regional art. The private comparison is in BrushFuel20261215/beam.log and beam-check-beside.
+
+## December 15 · Gather kindling for an empty fire
+
+In an existing camp on sand, breaking dry brush left nothing. Gathering it now gives one handful. Both C at the fire and the pack spent exactly that unit for 5 fuel. On grass, lighting the patch directly consumed it. Gathering preserved the option to use it elsewhere. [Play evidence](Verification/MachineSystems/BrushFuel20261215/README.md)
 
 ## December 15 · Read the weight and grip before hauling
 

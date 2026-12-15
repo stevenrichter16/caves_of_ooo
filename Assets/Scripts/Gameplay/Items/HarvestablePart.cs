@@ -38,8 +38,81 @@ namespace CavesOfOoo.Core
         private const string ChopSalvageSeen = "ChopSalvageDefinitionSeen";
         private static bool HasChopDefinition(Entity owner) => owner?.BlueprintName is "Tree" or "DeadTree" or "HollowLog";
 
+        internal const string Kindling = "BrushKindling";
+        private const string BrushSeen = "BrushGatheringSeen";
+        private const string BrushHint = "Gather this patch for one handful of kindling. It adds 5 fuel. Light the fire separately.";
+        private bool IsBrush => ParentEntity?.BlueprintName == "DryBrush" || YieldBlueprint == Kindling;
+
+        private static bool BrushSource(Entity owner) => owner?.BlueprintName == "DryBrush"
+            && owner.HasTag("Vegetation") && owner.HasTag("Terrain") && !owner.HasTag("Creature")
+            && !owner.HasPart<ContainerPart>() && !owner.HasPart<SpatialFootprintPart>()
+            && owner.GetPart<PhysicsPart>() is { Takeable: false, Solid: false, InInventory: null, Equipped: null }
+            && owner.GetPart<MaterialPart>()?.MaterialID == "DryPlant"
+            && owner.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 }
+            && owner.GetPart<ThermalPart>() != null;
+
+        // Older saves serialize existing Parts rather than respawning the blueprint.
+        // Only intact patches pre-dating this action need an upgrade.
+        internal static void RestoreBrushGathering(Entity owner, EntityFactory factory)
+        {
+            if (!BrushSource(owner) || owner.IntProperties.ContainsKey(BrushSeen) || owner.HasPart<HarvestablePart>()
+                || !CanCreateYield(factory, Kindling) || !factory.Blueprints.TryGetValue(owner.BlueprintName, out var blueprint)
+                || !blueprint.Parts.TryGetValue("Harvestable", out var fields)
+                || !fields.TryGetValue(nameof(YieldBlueprint), out var product) || product != Kindling
+                || !fields.TryGetValue(nameof(YieldMin), out var min) || min != "1"
+                || !fields.TryGetValue(nameof(YieldMax), out var max) || max != "1"
+                || !fields.TryGetValue(nameof(YieldChance), out var chance) || chance != "100"
+                || !fields.TryGetValue(nameof(ActionText), out var action) || string.IsNullOrWhiteSpace(action)) return;
+            owner.AddPart(new HarvestablePart { YieldBlueprint = product, ActionText = action });
+        }
+
+        private bool PlainBrush(Entity owner) => BrushSource(owner) && ParentEntity == owner
+            && GetType() == typeof(HarvestablePart) && owner.Parts.Count(p => p is HarvestablePart) == 1
+            && owner.GetPart<HarvestablePart>() == this && YieldBlueprint == Kindling
+            && YieldMin == 1 && YieldMax == 1 && YieldChance == 100
+            && !SecondExplorationActions.Special(owner) && !LocalPorterReservationPart.Blocks(owner);
+
+        private bool ReachableBrush(Entity actor, Zone zone, Cell cell)
+            => actor?.GetPart<InventoryPart>() != null && PlainBrush(ParentEntity)
+                && CellStatusReadout.IsDisclosedCell(zone, cell)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)
+                && WorldResourceActions.Nearby(actor, ParentEntity, zone);
+
+        private string BrushBlocker(Zone zone, Cell cell)
+        {
+            var source = ParentEntity;
+            var heat = source.GetPart<ThermalPart>();
+            var state = zone.TileState.Get(cell.X, cell.Y);
+            if (source.HasEffect<BurningEffect>() || source.HasEffect<SmolderingEffect>() || heat.IsAflame)
+                return "The brush is burning.";
+            if (source.HasEffect<FrozenEffect>() || heat.Temperature <= heat.FreezeTemperature || state?.Cold > 0)
+                return "Let the brush thaw first.";
+            if (source.HasEffect<WetEffect>()) return "Let the brush dry first.";
+            if (source.HasEffect<LiquidCoveredEffect>() || state?.Coatings.Count > 0 || state?.Residues.Count > 0)
+                return "Gather clean, dry brush for kindling.";
+            if (!WorldResourceActions.Finite(heat.Temperature) || state?.Heat > 0 || state?.Charge > 0)
+                return "Wait for the ground to settle before gathering.";
+            return null;
+        }
+
+        private Func<bool> CaptureBrush(Entity actor, Zone zone, Cell cell)
+        {
+            var source = ParentEntity;
+            var id = source.ID;
+            var origin = zone.GetEntityCell(actor);
+            var pack = actor.GetPart<InventoryPart>();
+            var physics = source.GetPart<PhysicsPart>();
+            // Harvest has already removed the source when the transaction commits.
+            return () => Harvested && source.ID == id && source.SpatialZone == null && PlainBrush(source)
+                && source.GetPart<PhysicsPart>() == physics && physics.ParentEntity == source
+                && zone.GetEntityCell(actor) == origin && actor.GetPart<InventoryPart>() == pack
+                && WorldResourceActions.ActorCurrent(actor, zone) && CellStatusReadout.IsDisclosedCell(zone, cell)
+                && BrushBlocker(zone, cell) == null;
+        }
+
         public override void Initialize()
         {
+            if (ParentEntity?.BlueprintName == "DryBrush") ParentEntity.IntProperties[BrushSeen] = 1;
             if (HasChopDefinition(ParentEntity)) ParentEntity.IntProperties[ChopSalvageSeen] = 1;
         }
 
@@ -81,6 +154,8 @@ namespace CavesOfOoo.Core
             if (NeedsHatchet) return ParentEntity?.HasPart<ContainerPart>() == true
                 ? HatchetRequired + " " + TimberSpillWarning : HatchetRequired;
             if (context == null || context.Owner != ParentEntity) return null;
+            if (IsBrush) return ReachableBrush(context.Viewer, context.Zone, context.Cell)
+                ? BrushBlocker(context.Zone, context.Cell) ?? BrushHint : null;
             if (ParentEntity?.HasTag("MineralVein") == true)
                 return GroveLaw.DigWarning(context.Viewer, context.Zone, ParentEntity, context.Cell);
             string hint = RemainsHint(context.Viewer, context.Zone, context.Cell)
@@ -220,7 +295,15 @@ namespace CavesOfOoo.Core
                     var actions = e.GetParameter<InventoryActionList>("Actions");
                     string label = ActionLabel();
                     string blocker = TimberBlocker();
-                    if (blocker != null) actions?.AddDisabled("Harvest", label, "timber-unavailable", blocker, 'h', 20);
+                    if (IsBrush)
+                    {
+                        var cell = zone?.GetEntityCell(ParentEntity);
+                        if (!ReachableBrush(actor, zone, cell)) return true;
+                        if (BrushBlocker(zone, cell) is string why)
+                            actions?.AddDisabled("Harvest", label, "brush-unavailable", why, 'h', 20);
+                        else actions?.AddActionWithHint("Harvest", label, "Harvest", BrushHint, 'h', 20, time: ActionTime.OneAction);
+                    }
+                    else if (blocker != null) actions?.AddDisabled("Harvest", label, "timber-unavailable", blocker, 'h', 20);
                     else if (actions != null && NeedsHatchet && MaterialCuttingWorkReceipt.Resolve(actor, ParentEntity, zone, woodStock: true) == null)
                         actions.AddDisabled("Harvest", label, "missing-hatchet", HatchetRequired, 'h', 20);
                     else if (NeedsHatchet && ParentEntity.HasPart<ContainerPart>())
@@ -253,6 +336,11 @@ namespace CavesOfOoo.Core
             if (FieldWorkRigRules.IsRig(ParentEntity) && !FieldWorkRigRules.Available(actor, ParentEntity, zone, true)) return "rig-unavailable";
             if (actor == null || ParentEntity == null) return "missing-context";
             if (TimberBlocker() != null) return "timber-unavailable";
+            if (IsBrush)
+            {
+                var patch = zone?.GetEntityCell(ParentEntity);
+                if (!ReachableBrush(actor, zone, patch) || BrushBlocker(zone, patch) != null) return "brush-unavailable";
+            }
             if (this is SeasonalHarvestPart seasonal)
             {
                 if (!seasonal.Ready(zone, selectedSeason)) return "seasonal-source-unavailable";
@@ -303,7 +391,8 @@ namespace CavesOfOoo.Core
             }
             var seasonalProof = (this as SeasonalHarvestPart)?.CaptureSeason(zone, sourceCell, seasonalYield?.Season);
             var rainSeam = this is RainSeamHarvestPart { PreparesWetClay: true } clay ? clay : null;
-            var fixedProof = CaptureFixedGathering(actor, zone, sourceCell);
+            bool brush = IsBrush;
+            var fixedProof = brush ? CaptureBrush(actor, zone, sourceCell) : CaptureFixedGathering(actor, zone, sourceCell);
             if (RetainsFixedSource && fixedProof == null) return Reject(actor, "fixed-source-unavailable");
             string declaredProduct = YieldBlueprint;
             int declaredMin = YieldMin, declaredMax = YieldMax, declaredChance = YieldChance;
@@ -316,7 +405,7 @@ namespace CavesOfOoo.Core
             var factory = Factory;
             if (factory == null || string.IsNullOrEmpty(product) || !factory.Blueprints.ContainsKey(product))
                 return Reject(actor, "missing-yield");
-            bool exactYield = seasonalYield.HasValue || RetainsFixedSource && rainSeam == null;
+            bool exactYield = brush || seasonalYield.HasValue || RetainsFixedSource && rainSeam == null;
             bool fixedStock = fixedProduct != null || RetainsFixedSource && exactYield && !seasonalYield.HasValue
                 && factory.Blueprints[product].Parts.ContainsKey("SiftableStock");
             var outputTemplate = fixedStock ? MaterialProcessTemplate.CaptureFixedHarvest(factory, product)
@@ -349,7 +438,9 @@ namespace CavesOfOoo.Core
                 restored = true;
                 foreach (var item in droppedItems) zone?.RemoveEntity(item);
                 receipt?.Restore();
-                if (removedFromZone && source.SpatialZone == null && source.GetPart<DestructiblePart>()?.Gone != true) zone.AddEntity(source, sourceCell.X, sourceCell.Y);
+                if (removedFromZone && source.SpatialZone == null && source.GetPart<DestructiblePart>()?.Gone != true
+                    && (!brush || source.GetPart<PhysicsPart>() is { InInventory: null, Equipped: null }))
+                    zone.AddEntity(source, sourceCell.X, sourceCell.Y);
                 for (int i = detached - 1; i >= 0; i--)
                 {
                     var item = contents[i];
@@ -438,7 +529,7 @@ namespace CavesOfOoo.Core
                     return Fail("source-changed");
 
                 receipt = inventory == null ? null : InventoryTransferSnapshot.Capture(inventory, products);
-                var fixedRecipients = fixedStock ? new List<Entity>(products.Length) : null;
+                var fixedRecipients = fixedStock || brush ? new List<Entity>(products.Length) : null;
                 int packed = 0;
                 bool Transfer()
                 {

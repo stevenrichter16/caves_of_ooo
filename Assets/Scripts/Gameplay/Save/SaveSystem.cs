@@ -1054,6 +1054,7 @@ namespace CavesOfOoo.Core
             RestoreWorkerHealthLimit(entity, reader.Factory);
             CookablePart.RestoreLakePerchRecipe(entity, reader.Factory);
             HarvestablePart.RestoreChopSalvage(entity, reader.Factory);
+            HarvestablePart.RestoreBrushGathering(entity, reader.Factory);
             PreparationRecipePart.RestoreFlaskRecipes(entity);
             RestoreWardOilRecipeParts(entity, reader.Factory);
         }

@@ -1,3 +1,7 @@
+## December 15 · A short stop on the trail
+
+One dry patch can supply the fuel for supper. Two matched branches compared a handful with a piece of timber, then spent the same ignition item. The smaller fire lasted long enough to cook and expired when predicted. This adds an outdoor use of gathering, carrying and cooking. Machine acceptance and route guarantees are unchanged. [Play evidence](Verification/MachineSystems/BrushFuel20261215/README.md)
+
 ## December 15 · A short move can favor leaving the sled in the pack
 
 Compare the current load with the fitted load before spending an action. At Peat Works, six extra pounds raised required Strength from 8 to 9 and improved hauling Speed from 70 to 81. The single pull was quicker overall without fitting. Repeated hauling and travel between chunks remain separate questions. [Play evidence](Verification/MachineSystems/HaulRequirements20261215/README.md)
