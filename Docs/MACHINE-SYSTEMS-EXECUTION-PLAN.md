@@ -1,3 +1,5 @@
+**December 15 — Clear a slick without looking under Spread.** C and the pack each spent one pith, kept the oil supply and let the traveler cross the cleared path after Continue. A brine patch offered cleanup, freezing, electrical discharge and fresh brine. All 392 final focused cases passed. Private player only. [Play evidence](Verification/MachineSystems/GroundFilmChoices20261215/README.md)
+
 **December 15 — Choose a deposit with the scraper.** A spent vent no longer hides usable ash. Pack and C each took one grain at 2630. Two connected pools offered one choice apiece. Both payments survived Continue. All 516 focused cases passed. Private player only. [Play evidence](Verification/MachineSystems/ScraperChoice20261215/README.md)
 
 **December 15 — Rain on a replanted bed.** The reader now explains that the bed has already caught as much rain as it can for now. Waiting left growth paused. One measure started growth and Continue kept the empty flask. The 431 focused checks and an overlapping 155 on final wording passed. [Play evidence](Verification/MachineSystems/ReplantedRain20261215/README.md)

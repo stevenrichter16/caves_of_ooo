@@ -66,13 +66,46 @@ namespace CavesOfOoo.Core
                 +"|"+Escape(target?.ID)+"|"+N(count)+"|"+Escape(liquid);
             var row=actions.AddAction("MaterialField",label,command,'\0',18);
             // Ground and objects are the environment; a creature (or yourself) is not, so those rows stay in the pack.
-            if(target==null)row.AtCell(x,y).InGroup(ToolGroups.Spread);else if(!target.HasTag("Creature"))row.AtEntity(zone,target);
+            if (target == null)
+            {
+                row.AtCell(x, y);
+                // Only adding a film is spreading. Camp menus can replace the
+                // action label with the item's name, so keep a short aside there.
+                switch (verb)
+                {
+                    case "Film":
+                        row.InGroup(ToolGroups.Spread);
+                        row.Hint = SpreadHint(liquid);
+                        break;
+                    case "Wick":
+                        string film = TileStateCatalog.DisplayName(liquid);
+                        row.WorldMenuItemAside = "wick " + film;
+                        row.Hint = $"Use 1 pith to soak up the {film} film. Other hazards remain.";
+                        break;
+                    case "Freeze":
+                        row.WorldMenuItemAside = "freeze ground";
+                        row.Hint = "Use 1 frost lichen. Anyone standing here can freeze. Ice left behind can cause slips.";
+                        break;
+                    case "Charge":
+                        row.WorldMenuItemAside = "electrify ground";
+                        row.Hint = "Use 1 spark-root. Anyone on connected wet ground or metal can be shocked, including you.";
+                        break;
+                }
+            }
+            else if (!target.HasTag("Creature")) row.AtEntity(zone, target);
             if (verb == "Kindle")
             {
                 row.InGroup(ToolGroups.Ignite);
                 row.WorldMenuItemAside = (target?.GetDisplayName() ?? "Ground") + " · 1 moss";
                 DescribeOpenFire(row, target, "1 fire-moss");
             }
+        }
+
+        internal static string SpreadHint(string liquid)
+        {
+            string cost = $"Use 1 item to spread a thin {TileStateCatalog.DisplayName(liquid)} film.";
+            string traits = LiquidRegistry.Get(liquid)?.DescribeTraits();
+            return string.IsNullOrEmpty(traits) ? cost : cost + " " + traits;
         }
 
         internal static void DescribeOpenFire(InventoryAction row, Entity target, string cost)
@@ -300,7 +333,7 @@ namespace CavesOfOoo.Core
         }
         static ZoneTileState.Layer Layer(Zone zone,int x,int y,string id)
         {var state=zone.TileState.Get(x,y);if(state!=null)foreach(var layer in state.Coatings)if(layer?.Id==id)return layer;return null;}
-        static string Label(string verb)=>verb=="Kindle"?"kindle":verb=="Cool"?"apply cold pack to":verb=="Warm"?"warm frozen":verb=="Coat"?"smear sticky coating on":verb=="Freeze"?"freeze wet ground":"discharge into conductor";
+        static string Label(string verb)=>verb=="Kindle"?"kindle":verb=="Cool"?"apply cold pack to":verb=="Warm"?"warm frozen":verb=="Coat"?"smear sticky coating on":verb=="Freeze"?"freeze wet ground":"electrify ground";
         static string Message(string verb,string liquid)=>verb=="Coat"?"You smear "+liquid+" onto the creature. Sticky coating spoils agility and dodge, and worsens fire damage."
             :verb=="Cool"?"You press on the cold pack. Cooling can extinguish hot flames, but may freeze the recipient."
             :verb=="Warm"?"You press warm pulp against the ice. The warmth helps it thaw."

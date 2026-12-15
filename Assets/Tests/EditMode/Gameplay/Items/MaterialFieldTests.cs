@@ -166,6 +166,108 @@ namespace CavesOfOoo.Tests
             Assert.Less(target.GetStatValue("Hitpoints"), hp); Assert.True(target.HasEffect<ElectrifiedEffect>());
             Assert.AreEqual(dryHp, dry.GetStatValue("Hitpoints")); Assert.False(dry.HasEffect<ElectrifiedEffect>());
         }
+        [TestCase("LampOil", "oil")] [TestCase("FrogOil", "oil")]
+        [TestCase("GlimmerBrine", "brine")] [TestCase("SlipsedgeGel", "gel")]
+        public void GroundFilmChoiceSpreadingPreviewsRealLiquidTraitsFromEitherMenu(string blueprint, string liquid)
+        {
+            var grass = Place("Grass");
+            var cell = Zone.GetEntityCell(grass);
+            var item = Carry(blueprint);
+            var direct = WorldMenuLayout.Target(grass, cell, Actor).Single(row => row.Via == item);
+            var traits = LiquidRegistry.Get(liquid).DescribeTraits();
+            Assert.IsNotEmpty(traits);
+            StringAssert.Contains(traits, direct.Hint);
+            StringAssert.Contains("1 item", direct.Hint);
+            Assert.AreEqual(direct.Hint, Actions(item).Single(row => row.Command == direct.Command).Hint);
+
+            Carry("SilverSand");
+            var choices = WorldMenuLayout.Children(cell, Actor, ToolGroups.Spread, grass, false);
+            var grouped = choices.Single(row => row.Via == item);
+            Assert.AreEqual(direct.Hint, grouped.Hint);
+            Assert.AreEqual(direct.Command, grouped.Command);
+            Assert.False(Zone.TileState.HasCoating(11, 10, liquid));
+            Assert.Contains(item, Pack.Objects);
+        }
+
+        [Test] public void GroundFilmChoiceEveryDefinedTemporaryFilmKeepsItsOwnActionsBesideSpread()
+        {
+            var grass = Place("Grass");
+            var cell = Zone.GetEntityCell(grass);
+            var pith = Carry("PrismreedPith");
+            var lichen = Carry("FrostLichen");
+            var root = Carry("SparkRoot");
+            Carry("LampOil"); Carry("GlimmerBrine"); Carry("SlipsedgeGel");
+            var liquids = Directory.GetFiles(Path.Combine(Application.dataPath, "Resources/Content/Data/LiquidDefinitions"), "*.json")
+                .SelectMany(file => JsonUtility.FromJson<LiquidDefinitionCollection>(File.ReadAllText(file)).Liquids)
+                .Select(def => def.Id).Distinct().ToArray();
+            Assert.Contains("brine", liquids);
+            foreach (var id in liquids)
+            {
+                Zone.TileState.WriteCoating(11, 10, id, 5);
+                var rows = WorldMenuLayout.Target(grass, cell, Actor);
+                var spread = WorldMenuLayout.Children(cell, Actor, ToolGroups.Spread, grass, false)
+                    .Where(row => row.Via != null).ToList();
+                Assert.True(spread.All(row => row.Command.StartsWith("MaterialField|Film|")), id);
+                Assert.AreEqual(3, spread.Count, id);
+                Check(pith, "Wick", id != "lava" && id != "ice", "wick", "film");
+                Check(lichen, "Freeze", id == "water" || LiquidRegistry.Get(id).GroundReactionFamily == "water", "freeze", "ice");
+                Check(root, "Charge", TilePropagationSystem.IsConductive(Zone, 11, 10), "electrify", "connected");
+                Assert.AreEqual(5, Zone.TileState.CoatingTurns(11, 10, id));
+                Zone.TileState.RemoveCoating(11, 10, id);
+
+                void Check(Entity tool, string verb, bool eligible, string label, string warning)
+                {
+                    bool Match(InventoryAction row) => row.Command?.StartsWith("MaterialField|" + verb + "|") == true;
+                    var pack = Actions(tool).Where(Match).ToArray();
+                    var world = rows.Where(Match).ToArray();
+                    Assert.AreEqual(eligible ? 1 : 0, world.Length, id + " " + verb);
+                    Assert.AreEqual(pack.Length, world.Length, id + " " + verb);
+                    if (!eligible) return;
+                    Assert.AreSame(tool, world[0].Via);
+                    Assert.AreEqual(pack.Single().Command, world[0].Command);
+                    StringAssert.Contains(label, world[0].Display);
+                    StringAssert.Contains(warning, world[0].Hint.ToLowerInvariant());
+                    Assert.AreEqual(pack.Single().Hint, world[0].Hint);
+                }
+            }
+        }
+
+        [TestCase("Grass")] [TestCase("Pile")] [TestCase("CampBox")] [TestCase("CampStill")]
+        public void GroundFilmChoiceTwoFilmsNameTheOneThatWillBeRemoved(string surface)
+        {
+            var target = Place(surface == "Pile" ? "Grass" : surface);
+            var cell = Zone.GetEntityCell(target);
+            var fitted = surface == "CampBox" || surface == "CampStill";
+            if (fitted)
+            {
+                if (!target.HasPart<InstallablePart>()) target.AddPart(new InstallablePart());
+                target.GetPart<InstallablePart>().State = InstallablePart.Installed;
+            }
+            if (surface == "Pile") { Place("SalvagedTimber"); Place("SilverSand"); }
+            var pith = Carry("PrismreedPith");
+            var oil = Carry("LampOil");
+            Zone.TileState.WriteCoating(11, 10, "brine", 4);
+            Zone.TileState.WriteCoating(11, 10, "oil", 6);
+            var rows = surface == "Pile" ? WorldInteractionSystem.BuildPileSummaryActions(cell, Actor)
+                : WorldMenuLayout.Target(target, cell, Actor);
+            if (fitted)
+            {
+                Assert.True(rows.Any(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == WorldMenuLayout.Carried));
+                rows = WorldMenuLayout.Children(cell, Actor, WorldMenuLayout.Carried, target, false);
+            }
+            var choices = rows.Where(row => row.Via == pith && row.Command.StartsWith("MaterialField|Wick|")).ToArray();
+            Assert.AreEqual(2, choices.Length, string.Join(" / ", rows.Select(row => row.Display)));
+            Assert.True(rows.Any(row => row.Via == oil && row.Command.StartsWith("MaterialField|Film|")));
+            string Caption(InventoryAction row) => fitted ? row.WorldMenuAside : row.Display;
+            Assert.True(choices.Any(row => Caption(row)?.Contains("wick brine") == true));
+            var clearOil = choices.Single(row => Caption(row)?.Contains("wick oil") == true);
+            Assert.True(ChooseRow(clearOil, 11, 10));
+            Assert.False(Zone.TileState.HasCoating(11, 10, "oil"));
+            Assert.AreEqual(4, Zone.TileState.CoatingTurns(11, 10, "brine"));
+            Assert.False(Pack.Objects.Contains(pith));
+            Assert.True(Pack.Objects.Contains(oil));
+        }
+
         [Test] public void PithRemovesExactlyOneThinFilmAndPreservesOtherGroundHazards()
         {
             var item = Carry("PrismreedPith"); Zone.TileState.WriteCoating(11, 10, "oil", 4); Zone.TileState.WriteCoating(11, 10, "water", 6);

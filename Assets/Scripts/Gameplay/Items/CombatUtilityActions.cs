@@ -50,7 +50,7 @@ namespace CavesOfOoo.Core
                     + "|" + Number(origin.X) + "|" + Number(origin.Y) + "|" + Number(x) + "|" + Number(y) + "|" + Number(count);
                 var row = actions.AddAction(grease ? "SpreadGrease" : "ScatterGrit",
                     (grease ? "spread grease " : "scatter grit ") + direction.name + " (1 item)", command, '\0', 18).AtCell(x, y).InGroup(ToolGroups.Spread);
-                if (!grease) row.Hint = CellStatusReadout.GritHint(zone, zone.GetCell(x, y));
+                row.Hint = grease ? MaterialFieldActions.SpreadHint("oil") : CellStatusReadout.GritHint(zone, zone.GetCell(x, y));
             }
         }
 

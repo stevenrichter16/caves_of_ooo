@@ -191,7 +191,7 @@ namespace CavesOfOoo.Core
         {
             var traits = new List<string>(5);
             if (Combustibility >= BurnsReadilyAt) traits.Add("burns readily");
-            if (Conductivity >= CarriesChargeAt) traits.Add("carries a charge");
+            if (Conductivity >= CarriesChargeAt) traits.Add("conducts electricity");
             if (FireDampen >= DampsFireAt) traits.Add("damps fire");
             if (Slippery) traits.Add("makes ground slippery");
             if (Sticky) traits.Add("clings");

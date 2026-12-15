@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Check ground cleanup when a carried material can add another layer. Compare an existing oil slick with brine on grass. Look for actions that the ground menu files under an opposite verb. Preserve ordinary spreading and verify which layer is removed.
+Check visible fishing water just after a cast and close to the next opportunity. Compare the exact bank, carried net and C. Does their advice let a player choose whether to check back soon, try a trap or move on?
+
+## Clean up a spill from the ground
+
+C now names the action instead of filing removal under Spread. Oil cleanup through either menu and the other brine choices survived Continue. All 392 focused checks passed. [Play evidence](Verification/MachineSystems/GroundFilmChoices20261215/README.md)
 
 ## Choose a reachable deposit from the scraper
 
