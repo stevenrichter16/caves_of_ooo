@@ -1,3 +1,7 @@
+## December 15 · Two perch and one hearthbulb
+
+The Sumphold campfire let the traveler select either food and showed the other directly after cooking. Fresh Continue kept all three cooked units. The same labels worked on a burning cart and an installed hearth. All 519 focused tests passed. Private Mac only. Check the separate zero-turn flame message at older campfires next. [Play evidence](Verification/MachineSystems/FireCookRows20261215/README.md)
+
 ## December 15 · The tally in the sack
 
 Read kept the same page in a wayside sack at 4360 and a carried camp box at 4600 through Continue. Taking the unread sheet from the sack cost one action. All 999 focused tests passed. Private Mac only. Next, check the food and quantity shown at a fire. [Play evidence](Verification/MachineSystems/StoredTally20261215/README.md)

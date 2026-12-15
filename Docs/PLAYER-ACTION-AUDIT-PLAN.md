@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At a usable outdoor fire, check how the cook row changes from one stack to a choice of foods. Compare the stack in the pack with what the fire actually offers.
+At Sumphold the older campfire offers cooking and rest with zero flame turns. Compare the visible rules with a built hearth and cold coals. Protect existing services. The next distinct comparison is the abandoned cart with a snapped axle versus a sound landing post. See ~/coo-verification/runs/FireCookRows20261215/next-design.md.
+
+## December 15 · Pick a food at the fire
+
+One choice shows its name and count. With two foods, cook >> lists both amounts. Choosing the other food first reversed the remaining row. Back left time and stock untouched. [Menu and play checks](Verification/MachineSystems/FireCookRows20261215/README.md)
 
 ## December 15 · Read a document where it lies
 

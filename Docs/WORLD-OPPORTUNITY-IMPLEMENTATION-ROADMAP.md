@@ -1,3 +1,7 @@
+## December 15 · Choose supper before spending a stack
+
+A lone stack now shows exactly how many items would go on the fire. With two lake perch and one hearthbulb, a traveler can spot the smaller meal and save the fish for later. An overturned cart offers the same choice only while hot and burning. [Play evidence](Verification/MachineSystems/FireCookRows20261215/README.md)
+
 ## December 15 · Leave a clue for the next traveler
 
 A traveler can follow the drover’s honey tip and leave the page at the hedge. Taking the tally along for later remains a separate decision. Learning the words does not reveal the state of a distant hive. [Play evidence](Verification/MachineSystems/StoredTally20261215/README.md)

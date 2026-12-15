@@ -265,7 +265,98 @@ namespace CavesOfOoo.Tests
             var fireCell = Zone.GetEntityCell(fire);
             fireCell.IsVisible = fireCell.Explored = true;
             Carry("Emberwheat"); Carry("Mushroom"); Carry("RawMeat");
-            var group = Groups(11, 10, ToolGroups.Cook); Assert.AreEqual(1, group.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); StringAssert.Contains("(3)", group[0].Display); Assert.AreEqual(3, Listed(11, 10, ToolGroups.Cook).Count(a => a.Name == "Cook"));
+            Assert.AreEqual("cook >>", Groups(11, 10, ToolGroups.Cook).Single().Display);
+            Assert.AreEqual(3, Listed(11, 10, ToolGroups.Cook).Count(a => a.Name == "Cook"));
+        }
+
+        [Test]
+        public void SingleCookChoiceNamesEachRawFoodAndShowsTheExactStack(
+            [Values("Campfire", "OverturnedCart")] string source, [Values(1, 4)] int count)
+        {
+            var fire = Place(source, 11, 10);
+            var cell = Zone.GetEntityCell(fire);
+            cell.IsVisible = cell.Explored = true;
+            Carry("CookedMeat");
+            if (source == "OverturnedCart")
+            {
+                Assert.True(fire.ApplyEffect(new BurningEffect(1f, Actor), Actor, Zone));
+                Zone.GetEntityCell(Actor).IsVisible = true;
+            }
+            Assert.IsEmpty(Rows(11, 10, "Cook"));
+            foreach (var bp in Factory.Blueprints.Where(pair => pair.Value.Parts.ContainsKey("Cookable")).Select(pair => pair.Key))
+            {
+                var food = Carry(bp);
+                food.GetPart<StackerPart>().StackCount = count;
+                var row = WorldMenuLayout.Target(fire, cell, Actor).Single(a => a.Name == "Cook");
+                Assert.AreEqual($"cook [{food.GetPart<RenderPart>().DisplayName} x{count}]", row.Display, bp);
+                Assert.AreSame(food, row.Via);
+                Assert.AreEqual(ActionTime.OneAction, row.Time);
+                Assert.True(Pack.RemoveObject(food));
+            }
+        }
+
+        [Test] public void TheSecondFoodOpensACountedListAndCookingTheBulbLeavesThePerchOnTheMenu()
+        {
+            var fire = Place("Campfire", 11, 10);
+            var cell = Zone.GetEntityCell(fire);
+            cell.IsVisible = cell.Explored = true;
+            var perch = Carry("LakePerch");
+            perch.GetPart<StackerPart>().StackCount = 2;
+            var root = Carry("Hearthbulb");
+            var rows = WorldMenuLayout.Target(fire, cell, Actor);
+            Assert.AreEqual("cook >>", rows.Single(a => WorldInteractionSystem.ToolGroupHeading(a.Command) == ToolGroups.Cook).Display);
+            Assert.False(rows.Any(a => a.Name == "Cook"));
+            var choices = WorldMenuLayout.Children(cell, Actor, ToolGroups.Cook, fire, false);
+            Assert.AreEqual(3, choices.Count);
+            Assert.AreEqual("<< back", choices.Last().Display);
+            var fish = choices.Single(a => a.Via == perch);
+            Assert.AreEqual("lake perch", fish.Display);
+            Assert.AreEqual("x2", fish.WorldMenuAside);
+            var bulb = choices.Single(a => a.Via == root);
+            Assert.AreEqual("hearthbulb", bulb.Display);
+            Assert.AreEqual("x1", bulb.WorldMenuAside);
+            Assert.True(ChooseRow(bulb, 11, 10));
+            Assert.AreEqual(1, Count("RoastedHearthbulb"));
+            Assert.AreEqual(2, Count("LakePerch"));
+            Assert.AreEqual("cook [lake perch x2]", Rows(11, 10, "Cook").Single().Display);
+        }
+
+        [Test] public void MarkedStacksOfTheSameFoodKeepSeparateCookChoices()
+        {
+            var fire = Place("Campfire", 11, 10);
+            var cell = Zone.GetEntityCell(fire);
+            cell.IsVisible = cell.Explored = true;
+            var first = Carry("LakePerch");
+            first.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Supper" });
+            var second = Carry("LakePerch");
+            Assert.AreEqual(1, Groups(11, 10, ToolGroups.Cook).Length);
+            var choices = WorldMenuLayout.Children(cell, Actor, ToolGroups.Cook, fire, false);
+            StringAssert.Contains("Supper", choices.Single(a => a.Via == first).Display);
+            Assert.True(ChooseRow(choices.Single(a => a.Via == second), 11, 10));
+            CollectionAssert.Contains(Pack.Objects, first);
+            Assert.AreEqual(1, Count("RoastedLakePerch"));
+        }
+
+        [Test] public void TwoBurningObjectsOnOneTileKeepTheirOwnCookingCommands()
+        {
+            var first = Place("OverturnedCart", 11, 10);
+            var second = Place("OverturnedCart", 11, 10);
+            var cell = Zone.GetEntityCell(first);
+            cell.IsVisible = cell.Explored = true;
+            Assert.True(first.ApplyEffect(new BurningEffect(1f, Actor), Actor, Zone));
+            Assert.True(second.ApplyEffect(new BurningEffect(1f, Actor), Actor, Zone));
+            var meat = Carry("RawMeat");
+            Assert.AreEqual(2, Actions(meat).Count(row => row.Name == "Cook"));
+            Assert.AreEqual("cook >>", Groups(11, 10, ToolGroups.Cook).Single().Display);
+            var choices = WorldMenuLayout.Children(cell, Actor, ToolGroups.Cook, first, false)
+                .Where(row => row.Name == "Cook").ToArray();
+            Assert.AreEqual(2, choices.Length);
+            Assert.AreNotEqual(choices[0].WorldMenuAside, choices[1].WorldMenuAside);
+            Assert.True(first.RemoveEffect<BurningEffect>());
+            Assert.False(ChooseRow(choices.Single(row => row.Command.EndsWith("|" + Id(first))), 11, 10));
+            Assert.AreEqual(1, Count("RawMeat"));
+            Assert.True(ChooseRow(choices.Single(row => row.Command.EndsWith("|" + Id(second))), 11, 10));
+            Assert.AreEqual(1, Count("CookedMeat"));
         }
 
         [Test] public void GreaseGritAndABrineFilmAreOneSpreadRowThatOpensTheirList()

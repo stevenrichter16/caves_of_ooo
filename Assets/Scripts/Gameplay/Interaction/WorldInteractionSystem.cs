@@ -471,12 +471,16 @@ namespace CavesOfOoo.Core
                 })
                 .ToDictionary(group => group.Key, group => group.ToList());
             var opened = new HashSet<string>();
-            foreach (var (row, _) in offered)
+            foreach (var (row, item) in offered)
             {
                 if (!string.IsNullOrEmpty(row.Group) && crowded.TryGetValue(row.Group, out var members)) { if (opened.Add(row.Group)) rows.Add(GroupRow(row.Group, members)); continue; }
+                if (row.Group == ToolGroups.Cook)
+                    row.Display = StorageLabels.WithMark(item, $"cook [{InventoryPart.GetUnitDisplayName(item)} x{CookCount(item)}]");
                 rows.Add(row);
             }
         }
+
+        internal static int CookCount(Entity food) => food.GetPart<StackerPart>()?.StackCount ?? 1;
 
         /// <summary>Default minimum for tool headings without a two-choice rule.</summary>
         public const int ToolGroupAt = 3;
@@ -540,6 +544,9 @@ namespace CavesOfOoo.Core
         static InventoryAction GroupRow(string heading, List<(InventoryAction row, Entity item)> members)
         {
             int priority = members.Max(member => member.row.Priority);
+            if (heading == ToolGroups.Cook)
+                return new InventoryAction("ToolGroup", "cook >>", ToolGroupPrefix + heading, '\0', priority)
+                    { Hint = "Choose what to cook." };
             if (heading == ToolGroups.Pour)
                 return new InventoryAction("ToolGroup", "pour >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose which liquid to pour and how much." };
@@ -602,8 +609,16 @@ namespace CavesOfOoo.Core
             // Four flasks of the same mire all read "pour bog mire east (12) [liquid flask]": the same choice four times. Rows that read alike collapse to the first (lowest id), so a full pack does not multiply a menu. A shared
             // row ("make camp here") is offered by every kit and is one choice whichever runs it.
             var seen = new HashSet<(string label, Entity target)>(); var kept = new List<(InventoryAction row, Entity item)>();
+            // Cooking consumes the selected stack. Identical words can refer to
+            // separately marked food or to two fires occupying the same tile.
+            HashSet<(Entity food, string command)> meals = null;
             foreach (var pair in offered)
-                if (pair.row.Group == ToolGroups.Ignite
+                if (pair.row.Group == ToolGroups.Cook)
+                {
+                    meals ??= new HashSet<(Entity, string)>();
+                    if (meals.Add((pair.item, pair.row.Command))) kept.Add(pair);
+                }
+                else if (pair.row.Group == ToolGroups.Ignite
                     || seen.Add((pair.row.Shared ? "shared|" + pair.row.Name + "|" + pair.row.Display : pair.row.Display, pair.row.VisibleWorldTarget))) kept.Add(pair);
             return kept;
         }

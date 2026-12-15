@@ -1,3 +1,7 @@
+## December 15 · Show the stack at the fire
+
+One cooking choice shows its food and count directly. Several share a single cook >> row. Keep each choice tied to the actual food and fire, including marked stacks and different flames sharing one cell. The label cannot determine what gets consumed. [Play evidence](Verification/MachineSystems/FireCookRows20261215/README.md)
+
 ## December 15 · Read without taking
 
 A visible paper in an accessible open container can be read in place. Inspecting it or attempting a read that fails grants no story or knowledge. Recheck the reader, paper and container at commit. Keep carriage and reading independent. [Play evidence](Verification/MachineSystems/StoredTally20261215/README.md)

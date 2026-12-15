@@ -112,6 +112,8 @@ namespace CavesOfOoo.Core
             if (!IsMenuGroup(heading) && heading != ToolGroups.Pour)
             {
                 var choices = WorldInteractionSystem.BuildToolGroupActions(cell, actor, heading, target, pile);
+                if (heading == ToolGroups.Cook)
+                    DescribeCookingChoices(cell, choices);
                 if (heading == ToolGroups.Condense)
                     choices = choices.OrderBy(row => string.IsNullOrEmpty(StorageLabels.MarkText(row.WorldMenuInput))).ToList();
                 NameItemChoices(choices);
@@ -157,6 +159,22 @@ namespace CavesOfOoo.Core
                 && MaterialProcessInputPart.IsCommand(row.Command)
                 && MaterialProcessRegistry.Get(row.RecipeId)?.WorkKind == AlchemyStillPart.WorkKind;
 
+        private static void DescribeCookingChoices(Cell cell, List<InventoryAction> rows)
+        {
+            var foods = rows.Where(row => row.Group == ToolGroups.Cook && row.Via != null);
+            bool severalFires = foods.Select(row => row.Command).Distinct().Skip(1).Any();
+            foreach (var row in foods)
+            {
+                row.WorldMenuItemAside = $"x{WorldInteractionSystem.CookCount(row.Via)}";
+                if (!severalFires) continue;
+                // Burning scenery targets a cell. Match only the already
+                // offered command rather than guessing from the top object.
+                var fire = row.VisibleWorldTarget ?? cell.Occupants.FirstOrDefault(owner =>
+                    owner.HasEffect<BurningEffect>() && CookingService.CookAt(cell.ParentZone, owner) == row.Command);
+                if (fire != null) row.WorldMenuItemAside += " · " + fire.GetDisplayName();
+            }
+        }
+
         private static void NameItemChoices(List<InventoryAction> rows)
         {
             var items = new List<(InventoryAction row, Entity item)>();
@@ -166,7 +184,7 @@ namespace CavesOfOoo.Core
                 if (item == null || row.Shared) continue;
                 if (string.IsNullOrWhiteSpace(row.Hint)) row.Hint = row.Display;
                 string name = InventoryPart.GetUnitDisplayName(item);
-                row.Display = row.Group == ToolGroups.Condense ? StorageLabels.WithMark(item, name) : name;
+                row.Display = row.Group is ToolGroups.Condense or ToolGroups.Cook ? StorageLabels.WithMark(item, name) : name;
                 if (row.Group != ToolGroups.Ignite)
                     row.WorldMenuAside = row.WorldMenuItemAside ?? row.WorldMenuAside;
                 items.Add((row, item));

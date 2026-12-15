@@ -81,9 +81,11 @@ changing an option or going back spends no turns.
 At cooking fires, multiple ways to add fuel share **Fuel fire**.
 A single **Add salvaged timber** row offers one timber or a larger
 load when both amounts fit. The larger load shows how much wood
-it will spend and fuel it will add. **Dry gear** and
-**Cook food here** open when there are at least two choices in their
-category. With one choice, it appears directly. Resting, lighting and
+it will spend and fuel it will add. **Dry gear** opens when there
+are at least two drying choices. A single food shows its count, for
+example `cook [lake perch x2]`. With several choices, `cook >>` opens
+a list of foods and their counts. Separate labels and distinct fires
+on the same tile remain selectable. Resting, lighting and
 examination remain on the main list when available. Other standing
 fittings share **Manage fitting**, with **Pickup plan** for multiple
 collection choices. The camp-wide packing action sits outside these
