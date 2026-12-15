@@ -72,6 +72,8 @@ namespace CavesOfOoo.Core
             if (e.ID == "GetInventoryActions")
             {
                 var actor = e.GetParameter<Entity>("Actor");
+                RainCollectorPart.AddPackActions(actor, ParentEntity, e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone,
+                    e.GetParameter<InventoryActionList>("Actions"));
                 CropWateringService.AddPackActions(actor, ParentEntity, e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone,
                     e.GetParameter<InventoryActionList>("Actions"));
                 WaterVesselService.AddFlaskDrink(actor, ParentEntity, e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone,
@@ -87,6 +89,11 @@ namespace CavesOfOoo.Core
             }
             if (e.ID != "InventoryAction") return true;
             string command = e.GetStringParameter("Command");
+            if (RainCollectorPart.IsCommand(command))
+            {
+                if (!RainCollectorPart.TryFromPack(e, ParentEntity)) return true;
+                e.Handled = true; return false;
+            }
             if (CropWateringService.IsPackCommand(command))
             {
                 if (!CropWateringService.TryFromPack(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),

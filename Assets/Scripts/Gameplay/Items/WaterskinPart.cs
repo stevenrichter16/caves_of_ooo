@@ -24,10 +24,12 @@ namespace CavesOfOoo.Core
             zone = zone ?? actor.SpatialZone;
             WaterTransferActions.AddActions(actor, ParentEntity, zone, rows); DouseWorldActions.AddActions(actor, ParentEntity, zone, rows);
             CropWateringService.AddPackActions(actor, ParentEntity, zone, rows);
+            bool canCatchRain = RainCollectorPart.AddPackActions(actor, ParentEntity, zone, rows);
             string drink = "drink water (" + Charges + "/" + Capacity + ")";
             if (Charges > 0) rows.AddAction("DrinkWater", drink, "DrinkWaterskin", 'd', 20); else rows.AddDisabled("DrinkWater", drink, "empty", "The waterskin is empty.", 'd', 20);
             if (Charges >= Capacity) rows.AddDisabled("FillWater", "fill from nearby fresh water", "full", "The waterskin is full.", 'f', 19);
-            else if (WaterVesselService.FreshSourceBeside(actor, zone) == null) rows.AddDisabled("FillWater", "fill from nearby fresh water", "no-water", "There is no fresh water beside you.", 'f', 19);
+            else if (WaterVesselService.FreshSourceBeside(actor, zone) == null) rows.AddDisabled("FillWater", "fill from nearby fresh water", "no-water",
+                canCatchRain ? "Choose Catch to collect rain from the nearby frame." : "There is no fresh water beside you.", 'f', 19);
             else rows.AddAction("FillWater", "fill from nearby fresh water", "FillWaterskin", 'f', 19);
         }
 
@@ -61,6 +63,11 @@ namespace CavesOfOoo.Core
             }
             if (e.ID != "InventoryAction") return true;
             string command = e.GetStringParameter("Command");
+            if (RainCollectorPart.IsCommand(command))
+            {
+                if (!RainCollectorPart.TryFromPack(e, ParentEntity)) return true;
+                e.Handled = true; return false;
+            }
             if (CropWateringService.IsPackCommand(command))
             {
                 if (!CropWateringService.TryFromPack(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),

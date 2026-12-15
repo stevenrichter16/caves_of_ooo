@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-During a mild shower, can someone holding an empty or partly full flask find the same rain catch from the flask and the collecting frame? Compare both frames, the last measure, an ordinary shelter and fair weather. Check the shared allowance before and after returning.
+Two sari-snakes beside the traveler show identical Drench rows. Can a traveler tell which one will get wet before they spend water or provoke it? Check fire clay and rescue as well as water, visible contact on large creatures and no disclosure of hidden targets.
+
+## Rain from either menu
+
+During a shower in Morrowfast a nearly full flask showed the same one-measure fill and two remaining on the flask and at the collecting frame. Both frames share the same allowance. [Catching rain](Verification/MachineSystems/CatchRain20261215/README.md)
 
 ## The local cost of mining
 

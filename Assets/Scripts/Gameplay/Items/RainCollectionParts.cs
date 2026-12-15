@@ -63,8 +63,9 @@ namespace CavesOfOoo.Core
         public int Order => 45;
         static T Unique<T>(Entity e) where T : Part
         { var parts = e?.Parts.OfType<T>().ToArray(); return parts?.Length == 1 && parts[0].ParentEntity == e ? parts[0] : null; }
-        internal static bool OwnsReceipt(Entity owner, string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true
-            && Unique<RainCollectorPart>(owner) != null;
+        internal static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
+        internal static bool OwnsReceipt(Entity owner, string command) => IsCommand(command)
+            && (Unique<RainCollectorPart>(owner) != null || Unique<LiquidVesselPart>(owner) != null || Unique<WaterskinPart>(owner) != null);
 
         bool Context(Entity actor, Zone zone, out RainCatchmentPart claim, out RegionalWeather.Observation weather)
         {
@@ -128,7 +129,7 @@ namespace CavesOfOoo.Core
         }
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("During mild showers, stand beside the frame, press C and choose catch rain, then the exact carried flask or waterskin.");
+            guide.How.Add("During a shower, stand beside the frame. Choose Catch on the frame or on a vessel in your pack.");
             guide.Needs.Add("a compatible carried water vessel with room, and the intact public collecting edge");
             guide.Limits.Add("Both frames share three water per shower interval. This is optional water for existing uses; fair weather costs nothing.");
         }
@@ -137,7 +138,7 @@ namespace CavesOfOoo.Core
             var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
             if (e.ID == "GetInventoryActions") { AddRows(actor, zone, e.GetParameter<InventoryActionList>("Actions")); return true; }
             string command = e.GetStringParameter("Command");
-            if (e.ID != "InventoryAction" || command?.StartsWith(Prefix, StringComparison.Ordinal) != true) return true;
+            if (e.ID != "InventoryAction" || !IsCommand(command)) return true;
             if (!TryCollect(actor, zone, command, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
             e.Handled = true; return false;
         }
@@ -147,29 +148,97 @@ namespace CavesOfOoo.Core
             => Prefix + Encode(Anchor.ID) + "|" + Encode(ParentEntity.ID) + "|" + Encode(vessel.ID) + "|" + Num(window)
                 + "|" + Num(claim.LastWindow) + "|" + Num(claim.Spent) + "|" + Encode(vessel.GetPart<LiquidVesselPart>()?.LiquidId ?? "skin")
                 + "|" + Num(amount) + "|" + Num(capacity);
+
+        // A choice from the pack also promises a particular direction. Never
+        // redirect it to the other frame, even if both draw on the same plot.
+        static string FromPack(string quote, Zone zone, Cell from, Cell at)
+            => quote + "|" + Encode(zone.ZoneID) + "|" + Num(from.X) + "|" + Num(from.Y) + "|" + Num(at.X) + "|" + Num(at.Y);
+
+        void Offer(InventoryActionList actions, Entity vessel,
+            RainCatchmentPart claim, int window, int units, int capacity, Cell from = null, Cell at = null)
+        {
+            int left = claim.Remaining(window);
+            int take = Math.Min(capacity - units, left);
+            if (take <= 0) return;
+            string command = Quote(vessel, claim, window, units, capacity);
+            string target = "in " + vessel.GetDisplayName();
+            if (from != null)
+            {
+                command = FromPack(command, from.ParentZone, from, at);
+                string direction = at == from ? "here" : (at.Y < from.Y ? "north" : at.Y > from.Y ? "south" : "")
+                    + (at.X < from.X ? "west" : at.X > from.X ? "east" : "");
+                target = "at frame " + direction;
+            }
+            actions.AddActionWithHint("CollectRain", $"catch {take} water {target} ({units}→{units + take}/{capacity})",
+                command, $"Clean rainwater. The shared supply will drop to {left - take}/{claim.Capacity}.",
+                '\0', 19, false, ActionTime.OneAction);
+        }
+
+        internal static bool AddPackActions(Entity actor, Entity vessel, Zone zone, InventoryActionList rows)
+        {
+            if (rows == null || actor == null || zone?.GetEntityCell(actor) is not Cell from
+                || !Receiver(actor, vessel, out int units, out int capacity)) return false;
+            int before = rows.Actions.Count;
+            for (int y = from.Y - 1; y <= from.Y + 1; y++)
+            for (int x = from.X - 1; x <= from.X + 1; x++)
+            {
+                var at = zone.GetCell(x, y);
+                if (at?.IsVisible != true || !at.Explored) continue;
+                foreach (var owner in at.Objects)
+                {
+                    if (owner?.GetPart<RainCollectorPart>() is not RainCollectorPart frame
+                        || frame.ParentEntity != owner || zone.GetEntityCell(owner) != at
+                        || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, at)
+                        || !frame.Context(actor, zone, out var claim, out var weather) || !weather.Raining) continue;
+                    frame.Offer(rows, vessel, claim, weather.Window, units, capacity, from, at);
+                }
+            }
+            return rows.Actions.Count != before;
+        }
+
+        internal static bool TryFromPack(GameEvent e, Entity selected)
+        {
+            var zone = e.GetParameter<Zone>("Zone");
+            string command = e.GetStringParameter("Command");
+            var fields = command.Split('|');
+            if (selected == null || fields.Length != 15 || fields[3] != Encode(selected.ID)) return false;
+            var frame = Unique<RainCollectorPart>(WorldResourceActions.ExactGround(zone, fields[2]));
+            return frame != null && frame.TryCollect(e.GetParameter<Entity>("Actor"), zone, command,
+                e.GetParameter<InventoryTransaction>("InventoryTransaction"), selected);
+        }
+
         void AddRows(Entity actor, Zone zone, InventoryActionList actions)
         {
             if (actions == null || actor == null || !Context(actor, zone, out var claim, out var weather)) return;
             if (!weather.Raining || claim.Remaining(weather.Window) <= 0)
             { actions.AddDisabled("CollectRain", "catch rain", weather.Raining ? "spent" : "fair", weather.Raining ? "This catchment's allowance is used for now." : "There are no mild showers now. Ordinary water sources still work.", '\0', 19); return; }
-            bool found = false;
+            bool found = false, hasFull = false;
             foreach (var item in actor.GetPart<InventoryPart>().Objects)
             {
-                if (!Receiver(actor, item, out int units, out int cap)) continue;
-                int take = Math.Min(cap - units, claim.Remaining(weather.Window)); found = true;
-                actions.AddActionWithHint("CollectRain", "catch " + take + " water in " + item.GetDisplayName() + " (" + units + "→" + (units + take) + "/" + cap + ")",
-                    Quote(item, claim, weather.Window, units, cap), "The selected vessel receives ordinary clean water. Both frames share three water this interval.", '\0', 19, false, ActionTime.OneAction);
+                if (!Receiver(actor, item, out int units, out int cap, needsRoom: false)) continue;
+                if (units == cap) { hasFull = true; continue; }
+                found = true;
+                Offer(actions, item, claim, weather.Window, units, cap);
             }
-            if (!found) actions.AddDisabled("CollectRain", "catch rain", "receiver", "Carry a compatible flask or waterskin with room for water.", '\0', 19);
+            if (!found) actions.AddDisabled("CollectRain", "catch rain", "receiver", hasFull
+                ? "Your water vessels are full. Make room or bring an empty one."
+                : "Bring an empty vessel or one partly filled with fresh water.", '\0', 19);
         }
-        bool TryCollect(Entity actor, Zone zone, string command, InventoryTransaction tx)
+        bool TryCollect(Entity actor, Zone zone, string command, InventoryTransaction tx, Entity selected = null)
         {
-            if (tx == null || !Context(actor, zone, out var claim, out var weather) || !weather.Raining) return false;
+            if (actor == null || tx == null || !Context(actor, zone, out var claim, out var weather) || !weather.Raining) return false;
             var bits = command.Split('|');
-            if (bits.Length != 10) return false;
+            if (bits.Length != (selected == null ? 10 : 15)) return false;
             var vessel = WorldResourceActions.ExactCarried(actor, bits[3]);
-            if (!Receiver(actor, vessel, out int before, out int capacity)
-                || command != Quote(vessel, claim, weather.Window, before, capacity)) return false;
+            if (!Receiver(actor, vessel, out int before, out int capacity)) return false;
+            string expected = Quote(vessel, claim, weather.Window, before, capacity);
+            if (selected != null)
+            {
+                var at = zone.GetEntityCell(ParentEntity);
+                if (selected != vessel || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, at)) return false;
+                expected = FromPack(expected, zone, zone.GetEntityCell(actor), at);
+            }
+            if (command != expected) return false;
             int take = Math.Min(capacity - before, claim.Remaining(weather.Window)); if (take <= 0) return false;
             var owner = ParentEntity; var anchor = Anchor; var ground = Ground; var rootGround = claim.Ground;
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(owner, actor, command)
@@ -208,6 +277,7 @@ namespace CavesOfOoo.Core
                 && currentWeather.Window == weather.Window && currentWeather.Raining && ParentEntity == owner
                 && Anchor == anchor && Ground == ground && claim.Ground == rootGround && actor.ID == aid && owner.ID == oid && anchor.ID == rid && vessel.ID == vid
                 && zone.GetEntityCell(actor) == actorCell && zone.GetEntityCell(owner) == ownerCell && zone.GetEntityCell(anchor) == anchorCell
+                && (selected == null || WorldResourceActions.DisclosedGroundOccupant(owner, zone, ownerCell))
                 && claim.WorldKey == world && claim.PlotKey == plot && claim.ActivatedAt == activation && claim.PolicyVersion == policy
                 && claim.LastWindow == weather.Window && claim.Spent == expectedSpent
                 && vessel.GetPart<PhysicsPart>() == physics && vessel.GetPart<WaterskinPart>() == skin && vessel.GetPart<LiquidVesselPart>() == liquid

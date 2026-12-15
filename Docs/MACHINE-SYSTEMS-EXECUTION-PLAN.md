@@ -1,3 +1,5 @@
+**December 15 — Rain from the pack.** Both controls filled one remaining space in the flask at Morrowfast. After Continue the second frame offered just two more. An empty writing vial collected three on another visit. 553 focused tests passed. Private Mac only. [Catching rain](Verification/MachineSystems/CatchRain20261215/README.md)
+
 **December 15 — The cost of digging.** The Grovelands vein showed a 15-point loss before the traveler dug. Fresh Continue kept the ore and −15 standing. A Stump seam left standing unchanged. All 452 focused checks passed. Private Mac only. [Mining on Choir ground](Verification/MachineSystems/ChoirGround20261215/README.md)
 
 **December 15 — Harvesting remains.** The same reedfrog cost one turn on the bank and two with pickup. The oil and the spent body stayed settled through Continue in both branches. All 374 focused checks passed. Private Mac only. [Harvesting remains](Verification/MachineSystems/FieldHarvest20261215/README.md)

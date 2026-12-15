@@ -125,6 +125,148 @@ namespace CavesOfOoo.Tests
         InventoryAction Row(Entity collector, Entity vessel) => Rows(collector).Single(a => a.Command.Split('|')[3] == Uri.EscapeDataString(vessel.ID));
         int Spent => (int)WeatherTestApi.Get(allowance, "Spent");
 
+        void Reveal(Entity frame)
+        {
+            var cell = Zone.GetEntityCell(frame);
+            cell.IsVisible = cell.Explored = true;
+        }
+
+        [TestCase("Waterskin")] [TestCase("DrawgourdShell")] [TestCase("SunbladderShell")] [TestCase("RaingourdCup")]
+        [TestCase("LiquidFlask")] [TestCase("TonicFlask")] [TestCase("ClayFlask")]
+        [TestCase("GreybladderCup")] [TestCase("WritingInkVial")]
+        public void SelectedVesselCatchesOnlyWhatFitsAndLeavesOtherFrameItsShare(string name)
+        {
+            Reveal(first); Reveal(second);
+            var spare = Flask(0);
+            var chosen = Carry(name);
+            int cap;
+            if (chosen.GetPart<WaterskinPart>() is WaterskinPart skin)
+            {
+                cap = skin.Capacity;
+                skin.Charges = cap - 1;
+            }
+            else
+            {
+                var liquid = chosen.GetPart<LiquidVesselPart>();
+                cap = liquid.Capacity;
+                liquid.Volume = cap - 1;
+                liquid.LiquidId = cap == 1 ? "" : "water";
+            }
+            Assert.Greater(cap, 0);
+            var east = Rows(chosen).Single(a => a.Display.Contains("east"));
+            Assert.That(east.Display, Does.Contain("1 water").And.Contain($"{cap - 1}").And.Contain($"/{cap}"));
+            Assert.That(east.Hint, Does.Contain("2").And.Contain("shared"));
+            Assert.AreEqual(ActionTime.OneAction, east.Time);
+            Assert.AreEqual(0, Spent);
+            Assert.AreEqual(cap - 1, Units(chosen));
+            string stale = Rows(spare).Single(a => a.Display.Contains("west")).Command;
+            Assert.False(Act(spare, east.Command));
+            Assert.False(Act(chosen, Row(first, spare).Command));
+            Assert.True(Act(chosen, east.Command));
+            Assert.AreEqual(0, Units(spare)); Assert.AreEqual(cap, Units(chosen));
+            Assert.AreEqual(1, Spent); Assert.IsEmpty(Rows(chosen));
+            Assert.False(Act(spare, stale));
+            Assert.True(Act(second, Row(second, spare).Command));
+            Assert.AreEqual(2, Units(spare)); Assert.AreEqual(3, Spent);
+            Assert.IsEmpty(Rows(spare)); Assert.IsEmpty(Rows(first));
+        }
+
+        [TestCase("fog")] [TestCase("unexplored")] [TestCase("invisible")] [TestCase("oil")]
+        [TestCase("full")] [TestCase("detached")] [TestCase("duplicate")] [TestCase("dirty")]
+        [TestCase("fair")] [TestCase("spent")] [TestCase("plain awning")]
+        public void AFlaskOffersNoCatchWithoutACurrentVisibleSupply(string reason)
+        {
+            Reveal(first); Zone.GetEntityCell(second).IsVisible = false;
+            var bottle = Flask(0);
+            string command = Rows(bottle).Single().Command;
+            var liquid = bottle.GetPart<LiquidVesselPart>();
+            switch (reason)
+            {
+                case "fog": Zone.GetEntityCell(first).IsVisible = false; break;
+                case "unexplored": Zone.GetEntityCell(first).Explored = false; break;
+                case "invisible": first.GetPart<RenderPart>().Visible = false; break;
+                case "oil": liquid.LiquidId = "oil"; liquid.Volume = 1; break;
+                case "full": liquid.LiquidId = "water"; liquid.Volume = liquid.Capacity; break;
+                case "detached": Pack.RemoveObject(bottle); Zone.AddEntity(bottle, 10, 10); break;
+                case "duplicate": bottle.AddPart(new LiquidVesselPart()); break;
+                case "dirty": WeatherTestApi.Set(firstPart, "Clean", false); break;
+                case "fair": do { Clock.AdvanceClock(600); } while (WeatherTestApi.Rain(64, BiomeType.Grovelands, Clock.TickCount / 600)); break;
+                case "spent": var other = Flask(0); Assert.True(Act(first, Row(first, other).Command)); break;
+                case "plain awning": Zone.RemoveEntity(first); Reveal(Place("CampAwning", 11, 10)); break;
+            }
+            int amount = liquid.Volume;
+            Assert.IsEmpty(Rows(bottle));
+            Assert.False(Act(bottle, command));
+            Assert.AreEqual(amount, liquid.Volume);
+            Assert.AreEqual(reason == "spent" ? 3 : 0, Spent);
+        }
+
+        [TestCase("location")] [TestCase("capacity")] [TestCase("amount")] [TestCase("later shower")]
+        public void CatchFromThePackCannotMoveOrResizeAQuotedAction(string change)
+        {
+            Reveal(first); Zone.GetEntityCell(second).IsVisible = false;
+            var flask = Flask(1);
+            string command = Rows(flask).Single().Command;
+            if (change == "location") Zone.MoveEntity(Actor, 10, 11);
+            if (change == "capacity") flask.GetPart<LiquidVesselPart>().Capacity--;
+            if (change == "amount") flask.GetPart<LiquidVesselPart>().Volume++;
+            if (change == "later shower") Clock.AdvanceClock(600 * 64);
+            Assert.False(Act(flask, command));
+            Assert.AreEqual(0, Spent);
+            Assert.AreEqual(change == "amount" ? 2 : 1, Units(flask));
+            Assert.True(Act(flask, Rows(flask).Single().Command));
+        }
+
+        [TestCase("fog")] [TestCase("capacity")] [TestCase("weather")] [TestCase("ground")] [TestCase("drop")]
+        public void InterruptedCatchRestoresOnlyTheRain(string reason)
+        {
+            Reveal(first); Zone.GetEntityCell(second).IsVisible = false;
+            var flask = Flask(1);
+            var liquid = flask.GetPart<LiquidVesselPart>();
+            int hp = Actor.GetStatValue("Hitpoints");
+            string command = Rows(flask).Single().Command;
+            Actor.AddPart(new RainCollectionCallback());
+            RainCollectionCallback.After = () =>
+            {
+                Actor.GetStat("Hitpoints").BaseValue -= 4;
+                if (reason == "fog") Zone.GetEntityCell(first).IsVisible = false;
+                if (reason == "capacity") liquid.Capacity--;
+                if (reason == "weather") Clock.AdvanceClock(600);
+                if (reason == "ground") Zone.RemoveEntity(Terrain(11, 10));
+                if (reason == "drop") { Pack.RemoveObject(flask); Zone.AddEntity(flask, 10, 10); }
+            };
+            Assert.False(Act(flask, command));
+            Assert.AreEqual(hp - 4, Actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual(0, Spent); Assert.AreEqual(1, Units(flask));
+            if (reason == "drop") Assert.AreSame(Zone.GetCell(10, 10), Zone.GetEntityCell(flask));
+            if (reason == "capacity") Assert.AreEqual(11, liquid.Capacity);
+        }
+
+        [Test]
+        public void FullVesselGetsASpecificRemedyOnTheFrame()
+        {
+            var flask = Flask(12);
+            var row = Actions(first).Single(a => a.Name == "CollectRain");
+            Assert.That(row.DisabledReason, Does.Contain("full").And.Contain("room"));
+            Assert.Zero(Spent);
+            flask.GetPart<LiquidVesselPart>().LiquidId = "oil";
+            Assert.That(Actions(first).Single(a => a.Name == "CollectRain").DisabledReason,
+                Does.Not.Contain("full").And.Contain("empty"));
+        }
+
+        [Test]
+        public void WaterskinCanDistinguishRainFromAMissingOrdinaryWaterSource()
+        {
+            Reveal(first); Reveal(second);
+            var skin = Skin();
+            var fill = Actions(skin).Single(a => a.Name == "FillWater");
+            Assert.That(fill.DisabledReason, Does.Contain("Catch").And.Contain("rain"));
+            Assert.Zero(Spent);
+            Assert.True(Act(skin, Rows(skin).First().Command));
+            Assert.AreEqual(3, Units(skin));
+            Assert.AreEqual(3, Spent);
+        }
+
         [Test] public void ExactFlaskReceivesThreeOrdinaryWaterUnitsWithoutChangingOtherVesselsOrWind()
         {
             var chosen = Flask(0); var other = Flask(0); var row = Row(first, chosen);
