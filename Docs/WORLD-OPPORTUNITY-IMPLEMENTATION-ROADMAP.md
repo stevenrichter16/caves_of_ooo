@@ -1,3 +1,7 @@
+## December 15 · Plan the next stop
+
+A traveler can see whether filling a flask will exhaust the supply. Three drinks at the covered cistern passed no time. Bottling all three cost one action and carried water onward. [Play evidence](Verification/MachineSystems/CisternReadout20261215/README.md)
+
 ## December 15 · Reading a shelter before moving
 
 At the same time and with the same gear, moving one square changed whether midday glare worsened thirst. Visible, explored ground now says where the protection begins. [Play evidence](Verification/MachineSystems/BeatingFloor20261215/README.md)

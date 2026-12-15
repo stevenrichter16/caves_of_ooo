@@ -18,7 +18,7 @@ namespace CavesOfOoo.Core
         }
         static bool IsMetered(WellPart well) => well.MeteredHydration
             && (well.ParentEntity.GetPart<LiquidPoolPart>() != null || well.Stock >= 0);
-        static int Water(WellPart well) => well.ParentEntity.GetPart<LiquidPoolPart>()?.Volume ?? well.Stock;
+        internal static int Water(WellPart well) => well.ParentEntity.GetPart<LiquidPoolPart>()?.Volume ?? well.Stock;
         static bool ValidMeteredDebt(Entity actor) => HydrationReliefReceipt.ValidContext(actor);
         internal static void AddAction(Entity actor, WellPart well, Zone zone, InventoryActionList rows)
         {

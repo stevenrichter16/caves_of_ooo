@@ -2,12 +2,124 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
 {
     public sealed class WellSupplyProvenanceTests : FiftyWorldFixture
     {
+        Cell Reveal(Entity source)
+        {
+            var cell = Zone.GetEntityCell(source);
+            cell.Explored = cell.IsVisible = true;
+            return cell;
+        }
+
+        void CheckSupply(Entity source, string expected)
+        {
+            var cell = Reveal(source);
+            var menu = WorldActionMenuUI.BuildStatusLinesFor(source, cell, Zone, Actor);
+            Assert.AreEqual(1, menu.Count(line => line == expected), string.Join(" / ", menu));
+            StringAssert.Contains(expected, source.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, cell, Actor));
+            StringAssert.Contains(expected, ExamineDocumentBuilder.BuildWorld(source, Zone, cell, Actor).ToPlainText());
+        }
+
+        [Test]
+        public void FiniteWellReportsEveryDrinkIncludingTheLastAndPreservesOldSavedCopy()
+        {
+            var source = Place("Cistern");
+            var flavor = source.GetPart<ExaminablePart>();
+            string current = flavor.GetDescriptionText();
+            StringAssert.Contains("stone cap", current);
+            const string old = "A stone-capped cistern sunk below the sand, filled by what little rain the Beating gets. Under the cover the water is dark and very cold, and there is not much of it.";
+            flavor.Text = old;
+            for (int stock = 3; stock >= 0; stock--)
+            {
+                CheckSupply(source, stock == 0 ? "No water left." : $"Water remaining: {stock} " + (stock == 1 ? "unit." : "units."));
+                Assert.AreEqual(stock, Water(source));
+                Assert.AreEqual(old, flavor.Text);
+                Assert.AreEqual(current, flavor.GetDescriptionText());
+                StringAssert.DoesNotContain("the water is dark", flavor.GetDescriptionText());
+                if (stock > 0) Assert.True(Act(source, "DrawWaterAtWell"));
+            }
+            AssertMenu(source, null, "drink", false);
+            flavor.Text = "A maker's mark under the lid.";
+            Assert.AreEqual(flavor.Text, flavor.GetDescriptionText());
+        }
+
+        [TestCase("Well")] [TestCase("Cistern")] [TestCase("DroversTrough")]
+        [TestCase("GroveSeep")] [TestCase("TankBrocchinia")]
+        [TestCase("RepairLinedWell")] [TestCase("RepairRopeWell")]
+        public void CurrentWellFamilyUsesPhysicalWaterAndNeverInventsAnEndlessCount(string blueprint)
+        {
+            var source = Place(blueprint);
+            var cell = Reveal(source);
+            var well = source.GetPart<WellPart>();
+            var pool = source.GetPart<LiquidPoolPart>();
+            if (pool != null)
+            {
+                well.Stock = 7;
+                pool.Volume = 0;
+                CheckSupply(source, "No water left.");
+                pool.Volume = 2;
+                CheckSupply(source, "Water remaining: 2 units.");
+                Assert.AreEqual(7, well.Stock);
+            }
+            else
+            {
+                if (well.Stock == -1)
+                    Assert.False(WorldActionMenuUI.BuildStatusLinesFor(source, cell, Zone, Actor)
+                        .Any(line => line.Contains("Water remaining") || line == "No water left."));
+                well.Stock = 1;
+                CheckSupply(source, "Water remaining: 1 unit.");
+            }
+        }
+
+        [TestCase("covered")] [TestCase("broken")]
+        public void ABlockedDrawDoesNotBecomeAnEmptySupply(string reason)
+        {
+            var source = Place("Cistern");
+            if (reason == "broken") source.AddPart(new RepairablePart());
+            else Zone.TileState.WriteCoating(11, 10, "ice", 5);
+            CheckSupply(source, "Water remaining: 3 units.");
+            AssertMenu(source, null, "drink", false);
+        }
+
+        [TestCase("unseen")] [TestCase("forgotten")] [TestCase("invisible")]
+        [TestCase("no viewer")] [TestCase("distant")] [TestCase("other cell")]
+        [TestCase("wrong liquid")] [TestCase("foreign pool")] [TestCase("bad amount")]
+        public void SupplyReadersRequireANearbyDisclosedWaterSource(string fault)
+        {
+            var source = Source("pool");
+            var pool = source.GetPart<LiquidPoolPart>();
+            var cell = Reveal(source);
+            if (fault == "unseen") cell.IsVisible = false;
+            if (fault == "forgotten") cell.Explored = false;
+            if (fault == "invisible") source.GetPart<RenderPart>().Visible = false;
+            if (fault == "distant") Assert.True(Zone.MoveEntity(Actor, 2, 10));
+            if (fault == "other cell") cell = Reveal(Actor);
+            if (fault == "wrong liquid") pool.LiquidId = "oil";
+            if (fault == "foreign pool") pool.ParentEntity = Actor;
+            if (fault == "bad amount") pool.Volume = -3;
+            Entity viewer = fault == "no viewer" ? null : Actor;
+            var menu = WorldActionMenuUI.BuildStatusLinesFor(source, cell, Zone, viewer);
+            Assert.False(menu.Any(line => line.Contains("Water remaining") || line == "No water left."));
+            string quick = source.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, cell, viewer);
+            StringAssert.DoesNotContain("Water remaining", quick);
+            StringAssert.DoesNotContain("No water left", quick);
+            var document = ExamineDocumentBuilder.BuildWorld(source, Zone, cell, viewer);
+            if (fault == "unseen" || fault == "forgotten" || fault == "invisible" || fault == "other cell")
+            {
+                Assert.IsNull(document);
+                return;
+            }
+            Assert.NotNull(document);
+            string full = document.ToPlainText();
+            StringAssert.DoesNotContain("Water remaining", full);
+            StringAssert.DoesNotContain("No water left", full);
+        }
+
         static IEnumerable<TestCaseData> BaseSpills()
         {
             foreach (string consumer in new[] { "drink", "skin", "flask" })

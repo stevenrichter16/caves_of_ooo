@@ -1,3 +1,7 @@
+## December 15 · Water left at a wayside stop
+
+The covered cistern now counts down through the last drink. A separate draw put all three units in a flask and kept the brine separate. Continue preserved depletion on both branches and on a pre-change empty save. All 330 focused cases passed. Private player only. [Play evidence](Verification/MachineSystems/CisternReadout20261215/README.md)
+
 ## December 15 · The edge of the shade
 
 C, Look and Examine identify sheltered Beating ground. At the wall, the tenth action left two stacks of Parched in shade and three next door. Both branches survived Continue. A second walk checked both sides of the cistern. All 439 focused checks passed, private player only. [Play evidence](Verification/MachineSystems/BeatingFloor20261215/README.md)

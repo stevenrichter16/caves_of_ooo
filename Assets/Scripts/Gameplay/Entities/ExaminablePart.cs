@@ -78,6 +78,10 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            if (owner?.BlueprintName == "Cistern" && owner.GetPart<WellPart>()?.ParentEntity == owner
+                && owner.GetPart<ExaminablePart>() == this
+                && Text == "A stone-capped cistern sunk below the sand, filled by what little rain the Beating gets. Under the cover the water is dark and very cold, and there is not much of it.")
+                return "A stone cap covers a cistern sunk below the sand. It keeps the little rain caught here cold and dark.";
             if (owner?.ID == RepairCultivationSite.AnchorID && owner.BlueprintName == "Signpost"
                 && owner.SpatialZone?.ZoneID == RepairCultivationSite.ZoneID
                 && owner.GetProperty(RepairCultivationSite.RoleKey) == "notice" && owner.GetPart<ExaminablePart>() == this)

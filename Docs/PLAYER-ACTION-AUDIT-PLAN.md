@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Follow the observed dry cistern at BeatingFloor20261215/inspectwater.log. Compare the finite supply before drinking, after a partial draw, and on an empty Continue. The old description still claims water is present. Check other wells with the same supply traits. Move on to another environment afterward.
+Compare bare terrain in C and the Examine log. The earlier walk at BeatingFloor20261215/exposed/deeper.labels.txt printed “You see a sand.” Preserve real object names, counts and custom descriptions. Then change environments and try an ordinary field action in the Spread, such as using a carried ignition source with damp fuel. Check prior evidence before choosing the interaction.
+
+## Read the remaining water before drawing
+
+The covered cistern shows three, two, one and empty. On a second branch the pack kept 3/12 water and 12/12 brine. Old empty saves agree. The same reader covers the seven well types and their finite variants. [Play evidence](Verification/MachineSystems/CisternReadout20261215/README.md)
 
 ## Choose a square in the shade
 

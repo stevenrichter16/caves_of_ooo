@@ -1,3 +1,7 @@
+## December 15 · Separate reserve from access
+
+C and Examine now show the physical reserve of nearby, visible finite wells. The quantity belongs to the source. It does not depend on flask capacity or grant permission to draw. No machine dependency or acceptance changed. [Play evidence](Verification/MachineSystems/CisternReadout20261215/README.md)
+
 ## December 15 · Shelter is local
 
 The floor reports the existing Beating interior rule, never the name of a ruin or nearby furniture. Protection from glare leaves other hazards and existing thirst intact. No machine status changes. [Play evidence](Verification/MachineSystems/BeatingFloor20261215/README.md)
