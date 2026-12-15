@@ -22,6 +22,63 @@ namespace CavesOfOoo.Tests
         { MessageLog.Restore(saved,pending,flash,next); MessageLog.TickProvider=provider; MessageLog.OnMessage=callback; }
         void Add(int count) { for(int i=0;i<count;i++) MessageLog.Add("entry-"+i.ToString("D3")); }
         static string Body(WorldLogHistoryModel m) => string.Join("\n",m.VisibleLines.Where(x=>!x.IsHeader).Select(x=>x.Text));
+
+        [Test]
+        public void OpeningOnOneExtraLineKeepsTheLatestExamineAndItsResultTogether()
+        {
+            MessageLog.TickProvider = () => 12850;
+            MessageLog.Add(string.Join("\n", Enumerable.Range(1, 22).Select(i => "earlier " + i)));
+            MessageLog.Add("You see the sand.\nShade here blocks midday glare.\nFine grains collect.\nRidges are smooth.");
+            var model = new WorldLogHistoryModel(56, 26);
+            model.Open();
+            var recent = model.VisibleLines.ToArray();
+            StringAssert.Contains("You see the sand.\nShade here blocks midday glare.", Body(model));
+            Assert.AreEqual("Ridges are smooth.", recent.Last().Text);
+            Assert.GreaterOrEqual(recent.Length, 25);
+            Assert.IsFalse(model.HasNewer);
+            Assert.True(model.Older());
+            Assert.False(model.HasOlder);
+            Assert.AreEqual("Tick 12850", model.VisibleLines[0].Text);
+            Assert.AreEqual("earlier 1", Body(model));
+            Assert.True(model.Newer());
+            CollectionAssert.AreEqual(recent, model.VisibleLines);
+            model.Oldest();
+            model.Latest();
+            CollectionAssert.AreEqual(recent, model.VisibleLines);
+        }
+
+        [TestCase(1)] [TestCase(2)] [TestCase(5)] [TestCase(8)] [TestCase(26)]
+        public void PageBothWaysWithoutRepeatingOrSkippingRowsAcrossWindows(int rows)
+        {
+            int tick = 0;
+            MessageLog.TickProvider = () => tick;
+            var expected = new List<string>();
+            for (int i = 0; i < 32; i++)
+            {
+                tick++;
+                var body = Enumerable.Range(0, i % 4 + 1).Select(n => "line " + i + "." + n).ToArray();
+                MessageLog.Add(string.Join("\n", body));
+                expected.Add("Tick " + tick);
+                expected.AddRange(body);
+            }
+            var model = new WorldLogHistoryModel(52, rows);
+            model.Open();
+            var pages = new List<WorldLogHistoryLine[]>();
+            do
+            {
+                Assert.That(model.VisibleLines.Count, Is.InRange(1, rows));
+                Assert.LessOrEqual(model.LastReadCount, 16);
+                pages.Add(model.VisibleLines.ToArray());
+                Assert.LessOrEqual(pages.Count, expected.Count);
+            } while (model.Older());
+            pages.Reverse();
+            CollectionAssert.AreEqual(expected, pages.SelectMany(page => page).Select(line => line.Text).ToArray());
+            for (int i = 0; i < pages.Count; i++)
+            {
+                CollectionAssert.AreEqual(pages[i], model.VisibleLines);
+                Assert.AreEqual(i + 1 < pages.Count, model.Newer());
+            }
+        }
         [TestCase(-10,3,3)] [TestCase(0,-1,0)] [TestCase(0,0,0)]
         [TestCase(int.MaxValue,int.MaxValue,0)] [TestCase(95,int.MaxValue,5)] [TestCase(0,int.MaxValue,64)]
         public void RangeClampsSafelyClearsOutputAndNeverCopiesOver64(int start,int count,int expected)

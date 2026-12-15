@@ -1,3 +1,7 @@
+## December 15 · Recover a local clue
+
+A player can reopen the world log at the wall and see which surface blocks glare. Both the Beating and the Spread kept their existing environmental rules. [Play evidence](Verification/MachineSystems/TerrainNames20261215/README.md)
+
 ## December 15 · Plan the next stop
 
 A traveler can see whether filling a flask will exhaust the supply. Three drinks at the covered cistern passed no time. Bottling all three cost one action and carried water onward. [Play evidence](Verification/MachineSystems/CisternReadout20261215/README.md)

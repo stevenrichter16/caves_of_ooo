@@ -93,8 +93,15 @@ namespace CavesOfOoo.Rendering
         private string EntryRange()
         {
             if (model.TotalEntries == 0) return "No messages yet.";
-            string range = $"Entries {model.FirstEntryIndex + 1}-{model.EndEntryIndex} of {model.TotalEntries}";
-            return model.NewerEntryCount > 0 ? $"{range}  ({model.NewerEntryCount} newer)" : range;
+            var lines = model.VisibleLines;
+            int shown = Mathf.Min(lines.Count, BodyRows);
+            if (shown == 0) return model.TotalEntries == 1 ? "1 new entry" : $"{model.TotalEntries} new entries";
+            int first = lines[0].EntryIndex + 1;
+            int last = lines[shown - 1].EntryIndex + 1;
+            string range = first == last ? $"Entry {first} of {model.TotalEntries}"
+                : $"Entries {first}-{last} of {model.TotalEntries}";
+            int newer = model.TotalEntries - last;
+            return newer > 0 ? $"{range}  ({newer} newer)" : range;
         }
 
         private string NavigationHint() => lastGamepad
@@ -106,17 +113,18 @@ namespace CavesOfOoo.Rendering
             const int width = 848;
             const int inset = 24;
             const int contentWidth = width - inset * 2;
-            const int bodyTop = 116;
-            const int lineHeight = 20;
+            const int bodyTop = 110;
             var lines = model.VisibleLines;
             int lineCount = Mathf.Min(lines.Count, BodyRows);
+            // Keep the full 26-row history inside the gameplay area without losing a line.
+            int lineHeight = lineCount > 23 ? 18 : 20;
             int bodyHeight = lineHeight * Mathf.Max(6, lineCount);
-            int height = bodyTop + bodyHeight + 101;
+            int height = bodyTop + bodyHeight + 96;
             if (_ledgerView == null) _ledgerView = LedgerModalView.Create(transform, "WorldLogLedger");
             _ledgerView.Begin(PopupCamera, width, height);
             _ledgerView.Card("World log", NavigationHint());
-            _ledgerView.Label(new Rect(inset, 76, contentWidth, 26), EntryRange(), LMuted, 17, bold: true);
-            _ledgerView.Box(new Rect(inset, 106, contentWidth, 1), LBorder);
+            _ledgerView.Label(new Rect(inset, 70, contentWidth, 26), EntryRange(), LMuted, 17, bold: true);
+            _ledgerView.Box(new Rect(inset, 100, contentWidth, 1), LBorder);
 
             for (int i = 0; i < lineCount; i++)
             {

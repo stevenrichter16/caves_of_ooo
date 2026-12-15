@@ -1,6 +1,7 @@
 using System.IO;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using Application = UnityEngine.Application;
 
@@ -169,6 +170,77 @@ namespace CavesOfOoo.Tests
             Assert.IsNotNull(entity, $"Blueprint '{blueprintName}' should resolve.");
             Assert.IsNotNull(entity.GetPart<ExaminablePart>(),
                 $"{blueprintName} inherits PhysicalObject so should have ExaminablePart attached.");
+        }
+
+        [Test]
+        public void EveryNamedSurfaceStartsWorldExamineWithItsInteractionHeading()
+        {
+            var checkedCount = 0;
+            var mismatches = new System.Collections.Generic.List<string>();
+            foreach (var blueprint in _factory.Blueprints.Values)
+            {
+                var tags = blueprint.Tags;
+                if (blueprint.Name == "Terrain" ||
+                    !(tags.ContainsKey("Terrain") || tags.ContainsKey("Floor") || tags.ContainsKey("Wall"))) continue;
+                var subject = _factory.CreateEntity(blueprint.Name);
+                var examine = subject.GetPart<ExaminablePart>();
+                Assert.NotNull(examine, blueprint.Name);
+                var zone = new Zone("ReadGround");
+                Assert.True(zone.AddEntity(subject, 10, 10), blueprint.Name);
+                var cell = zone.GetCell(10, 10);
+                cell.Explored = cell.IsVisible = true;
+                string title = WorldActionMenuUI.BuildTitleFor(cell, subject);
+                string line = examine.BuildWorldExamineLine(zone, cell);
+                string name = subject.GetDisplayName();
+                string expected = "You see " + (name.StartsWith("the ") || char.IsUpper(name[0]) ? "" : "the ") + name + ".";
+                if (!title.StartsWith(expected) || !line.StartsWith(expected))
+                    mismatches.Add(blueprint.Name + " " + title + " / " + line.Split('\n')[0]);
+                checkedCount++;
+            }
+            Assert.GreaterOrEqual(checkedCount, 111);
+            CollectionAssert.IsEmpty(mismatches);
+        }
+
+        [TestCase("sand", true, "the sand")]
+        [TestCase("grass", true, "the grass")]
+        [TestCase("some reeds", true, "some reeds")]
+        [TestCase("the oldest plaque", true, "the oldest plaque")]
+        [TestCase("Gantry timber partition", true, "Gantry timber partition")]
+        [TestCase("an old marker", true, "an old marker")]
+        [TestCase("apple", false, "an apple")]
+        [TestCase("Asphodel", false, "Asphodel")]
+        [TestCase("your chest", false, "your chest")]
+        public void WorldHeadingPreservesDeterminersNamesAndProse(string name, bool terrain, string phrase)
+        {
+            var zone = new Zone("Ground");
+            var subject = new Entity { ID = "read", BlueprintName = "Example" };
+            subject.AddPart(new RenderPart { DisplayName = name });
+            subject.AddPart(new ExaminablePart { Text = "A white mark." });
+            if (terrain) subject.SetTag("Floor");
+            Assert.True(zone.AddEntity(subject, 5, 5));
+            var cell = zone.GetCell(5, 5);
+            cell.Explored = cell.IsVisible = true;
+            string title = "You see " + phrase + ".";
+            Assert.AreEqual(title, WorldInteractionSystem.DescribeCell(cell));
+            string line = subject.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, cell);
+            StringAssert.StartsWith(title, line);
+            StringAssert.EndsWith("A white mark.", line);
+        }
+
+        [Test]
+        public void AStackOverSandKeepsItsNameAndQuantity()
+        {
+            var zone = new Zone("Ground");
+            var item = _factory.CreateEntity("GoldCoin");
+            var stack = item.GetPart<StackerPart>();
+            if (stack == null) item.AddPart(stack = new StackerPart());
+            stack.StackCount = 7;
+            Assert.True(zone.AddEntity(_factory.CreateEntity("Sand"), 5, 5));
+            Assert.True(zone.AddEntity(item, 5, 5));
+            var cell = zone.GetCell(5, 5);
+            var line = item.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, cell);
+            StringAssert.StartsWith(WorldInteractionSystem.DescribeCell(cell), line);
+            StringAssert.Contains("(x7)", line);
         }
 
         [Test]

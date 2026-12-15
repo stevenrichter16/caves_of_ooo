@@ -1,3 +1,7 @@
+## December 15 · Reading the ground again
+
+C and the Examine log now agree about terrain. F2 opened on the description and its shade cue together. Paging both ways preserved the same text and showed the visible entry numbers. Final focused run passed 394 cases. Private Mac only. [Play evidence](Verification/MachineSystems/TerrainNames20261215/README.md)
+
 ## December 15 · Water left at a wayside stop
 
 The covered cistern now counts down through the last drink. A separate draw put all three units in a flask and kept the brine separate. Continue preserved depletion on both branches and on a pre-change empty save. All 330 focused cases passed. Private player only. [Play evidence](Verification/MachineSystems/CisternReadout20261215/README.md)

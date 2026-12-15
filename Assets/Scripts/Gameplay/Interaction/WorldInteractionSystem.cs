@@ -203,9 +203,14 @@ namespace CavesOfOoo.Core
         internal static string DescribeEntity(Entity entity)
         {
             if (!IsQueryable(entity) || entity.HasTag("Player")) return null;
+            return ObservationSentence(entity, inWorld: true);
+        }
 
-            string name = entity.GetDisplayName();
-            string article = IsTerrain(entity) ? "the " : GetArticle(name);
+        // Only format the selected subject. The caller owns visibility, pile selection and state.
+        internal static string ObservationSentence(Entity entity, bool inWorld)
+        {
+            string name = entity?.GetDisplayName() ?? "something";
+            string article = GetArticle(name, inWorld && IsTerrain(entity));
             return $"You see {article}{name}.";
         }
 
@@ -639,12 +644,9 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>
-        /// Article selection — "a ", "an ", or "" for proper nouns / names
-        /// that already carry a determiner. Duplicated from ExaminablePart
-        /// rather than extracted to a shared utility because the two callers
-        /// are so few. If a third caller emerges, factor out.
+        /// Named subjects and existing determiners take precedence over terrain grammar.
         /// </summary>
-        private static string GetArticle(string name)
+        private static string GetArticle(string name, bool terrain)
         {
             if (string.IsNullOrEmpty(name)) return "";
             if (char.IsUpper(name[0])) return "";
@@ -656,6 +658,7 @@ namespace CavesOfOoo.Core
                 lower.StartsWith("her ") || lower.StartsWith("their "))
                 return "";
 
+            if (terrain) return "the ";
             char first = char.ToLowerInvariant(name[0]);
             bool vowel = first == 'a' || first == 'e' || first == 'i' ||
                          first == 'o' || first == 'u';

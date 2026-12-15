@@ -202,15 +202,13 @@ namespace CavesOfOoo.Core
             return string.IsNullOrEmpty(warning) ? description : warning + "\n\n" + description;
         }
 
-        private string BuildDescription(bool statusFirst, string ground, string cooking = null, string growth = null,
+        private string BuildDescription(bool inWorld, string ground, string cooking = null, string growth = null,
             string intent = null, string threat = null, Zone zone = null, Cell cell = null, Entity viewer = null)
         {
-            string name = ParentEntity?.GetDisplayName() ?? "something";
-            string article = GetArticle(name);
-            string baseLine = $"You see {article}{name}.";
+            string baseLine = WorldInteractionSystem.ObservationSentence(ParentEntity, inWorld);
             if (RepairInstructions is string instructions)
                 baseLine += "\n\n" + RepairInstructionsHeading.ToUpperInvariant() + "\n" + instructions;
-            bool disclosed = statusFirst && WorldResourceActions.Ground(viewer, zone)
+            bool disclosed = inWorld && WorldResourceActions.Ground(viewer, zone)
                 && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
             var repair = RepairExamine.Section(ParentEntity, disclosed ? viewer : null, disclosed ? zone : null);
             if (repair != null) baseLine += "\n\n" + repair.Heading.ToUpperInvariant() + "\n" + repair.Text + "\n";
@@ -228,7 +226,7 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < stateLines.Count; i++) baseLine += "\n" + stateLines[i];
             if (ParentEntity?.HasPart<CultivatedSoilPart>() == true)
                 baseLine += "\nTilled growing bed. Plant a carried seed here when the bed is empty. Conjure Rain waters planted crops; watered crops keep growing while you travel and rest, but dry soil stops growth.";
-            if (statusFirst)
+            if (inWorld)
             {
                 baseLine += DescribeAfflictions();
                 if (!string.IsNullOrEmpty(ground)) baseLine += "\n" + ground;
@@ -245,7 +243,7 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < useLines.Count; i++) baseLine += "\n" + useLines[i];
             string flavor = compactGuide && hasGuide ? null : GetDescriptionText();
             if (!string.IsNullOrWhiteSpace(flavor))
-                baseLine += (statusFirst || useLines.Count > 0 ? "\n\n" : " ") + flavor.Trim();
+                baseLine += (inWorld || useLines.Count > 0 ? "\n\n" : " ") + flavor.Trim();
 
             var carriedReward = ParentEntity?.GetPart<LegendaryIdentityPart>()?.DescribeCarriedReward();
             if (!string.IsNullOrWhiteSpace(carriedReward))
@@ -288,7 +286,7 @@ namespace CavesOfOoo.Core
                 }
             }
 
-            if (!statusFirst) baseLine += DescribeAfflictions();
+            if (!inWorld) baseLine += DescribeAfflictions();
             return baseLine;
         }
 
@@ -301,29 +299,6 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < effects.Count; i++)
                 if (effects[i] != null) result += "\n  - " + EffectDescriber.Describe(effects[i]);
             return result;
-        }
-
-        private static string GetArticle(string name)
-        {
-            if (string.IsNullOrEmpty(name)) return "";
-
-            // Proper nouns — skip article (e.g., "Asphodel", "Glimmer").
-            // Heuristic: uppercase first letter.
-            if (char.IsUpper(name[0])) return "";
-
-            // Already has a determiner.
-            string lower = name.ToLowerInvariant();
-            if (lower.StartsWith("a ") || lower.StartsWith("an ") ||
-                lower.StartsWith("the ") || lower.StartsWith("some ") ||
-                lower.StartsWith("your ") || lower.StartsWith("his ") ||
-                lower.StartsWith("her ") || lower.StartsWith("their "))
-                return "";
-
-            // Vowel-start → "an "; else "a ".
-            char first = char.ToLowerInvariant(name[0]);
-            bool vowel = first == 'a' || first == 'e' || first == 'i' ||
-                         first == 'o' || first == 'u';
-            return vowel ? "an " : "a ";
         }
     }
 }

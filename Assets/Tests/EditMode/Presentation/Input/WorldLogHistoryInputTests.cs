@@ -85,6 +85,48 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEqual(before, MessageLog.GetAllEntries());
         }
 
+        [Test] public void TheLogLabelsOnlyTheEntriesOnTheCurrentScreen()
+        {
+            MessageLog.Clear();
+            MessageLog.TickProvider = () => 12850;
+            var ui = Make("paged history").AddComponent<WorldLogHistoryUI>();
+            typeof(WorldLogHistoryUI).GetField("UseLedgerView", Private).SetValue(ui, true);
+            void Check(string label)
+            {
+                typeof(WorldLogHistoryUI).GetMethod("Render", Private).Invoke(ui, null);
+                var labels = ui.GetComponentsInChildren<UnityEngine.UI.Text>(true)
+                    .Where(t => t.gameObject.activeSelf).Select(t => t.text).ToList();
+                CollectionAssert.Contains(labels, label);
+            }
+            ui.Open();
+            Check("No messages yet.");
+            MessageLog.Add("The camp box is empty.");
+            Assert.True(ui.Model.Refresh());
+            Check("1 new entry");
+            MessageLog.Add(string.Join("\n", Enumerable.Range(1, 25).Select(i => "next " + i)));
+            ui.Model.Latest();
+            Check("Entry 2 of 2");
+            Assert.True(ui.Model.Older());
+            Check("Entry 1 of 2  (1 newer)");
+            MessageLog.Add("A later discovery.");
+            Assert.True(ui.Model.Refresh());
+            Check("Entry 1 of 3  (2 newer)");
+            Assert.True(ui.Model.Newer());
+            Check("Entry 2 of 3  (1 newer)");
+            Assert.True(ui.Model.Newer());
+            Check("Entry 3 of 3");
+            MessageLog.Clear();
+            MessageLog.Add(new string('x', 2900));
+            ui.Model.Latest();
+            Check("Entry 1 of 1");
+            var card = (RectTransform)ui.transform.Find("WorldLogLedger/Card");
+            Assert.AreEqual(26, ui.Model.VisibleLines.Count);
+            Assert.LessOrEqual(card.rect.height, 680f, "Keep the full log within the gameplay area at 1280 × 800.");
+            Assert.True(ui.Model.Older());
+            Assert.True(ui.Model.HasNewer);
+            Check("Entry 1 of 1");
+        }
+
         [Test] public void ActualCharacterMenuAppendsWorldLogAndNativeAOpensOlderHistoryWithoutCost()
         {
             int tick=turns.TickCount,energy=turns.GetEnergy(actor);Pad(new GamepadState().WithButton(GamepadButton.Start));Assert.AreEqual("ControllerMenu",State);

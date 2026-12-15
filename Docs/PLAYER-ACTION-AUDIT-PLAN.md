@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Compare bare terrain in C and the Examine log. The earlier walk at BeatingFloor20261215/exposed/deeper.labels.txt printed “You see a sand.” Preserve real object names, counts and custom descriptions. Then change environments and try an ordinary field action in the Spread, such as using a carried ignition source with damp fuel. Check prior evidence before choosing the interaction.
+From TerrainNames20261215/spent-coals-putout in the Spread, compare the existing single relight option with the three choices on dry coals. Waiting leaves 98% moisture. The existing nearby flame works at 99% but other lighting choices vanish. Keep wet torch and spreading fire rules separate.
+
+## Read terrain again in F2
+
+The last line used to open by itself. The log now shows recent context and reports the entries on screen. The sand and grass agree with C, and revisiting the bedroll still names the object. [Play evidence](Verification/MachineSystems/TerrainNames20261215/README.md)
 
 ## Read the remaining water before drawing
 

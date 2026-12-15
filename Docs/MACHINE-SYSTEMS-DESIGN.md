@@ -1,3 +1,7 @@
+## December 15 · Keep the subject with the observation
+
+C and world Examine share a subject line. F2 fills its newest page with context and retains the saved text unchanged. Selected terrain, ordinary items and pile summaries still have separate roles. No machine status changes. [Play evidence](Verification/MachineSystems/TerrainNames20261215/README.md)
+
 ## December 15 · Separate reserve from access
 
 C and Examine now show the physical reserve of nearby, visible finite wells. The quantity belongs to the source. It does not depend on flask capacity or grant permission to draw. No machine dependency or acceptance changed. [Play evidence](Verification/MachineSystems/CisternReadout20261215/README.md)

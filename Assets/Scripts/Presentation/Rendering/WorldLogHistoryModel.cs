@@ -25,7 +25,8 @@ namespace CavesOfOoo.Rendering
         readonly List<MessageLog.Entry> entries=new List<MessageLog.Entry>(WindowEntries);
         readonly List<WorldLogHistoryLine> lines=new List<WorldLogHistoryLine>();
         IReadOnlyList<WorldLogHistoryLine> visible=Array.Empty<WorldLogHistoryLine>();
-        int width,rows,top,start,end,total;
+        readonly List<int> pageStarts=new List<int>();
+        int width,rows,page,start,end,total;
         long revision,generation;
         bool opened;
         public WorldLogHistoryModel(int width=52,int pageRows=26){this.width=Clamp(width,8,72);rows=Clamp(pageRows,1,40);}
@@ -45,8 +46,8 @@ namespace CavesOfOoo.Rendering
         public int TopCharacterOffset=>visible.Count>0?visible[0].CharacterOffset:0;
         public int BuildCount {get;private set;}
         public int LastReadCount {get;private set;}
-        public bool HasOlder=>top>0||start>0;
-        public bool HasNewer=>top+rows<lines.Count||end<total;
+        public bool HasOlder=>page>0||start>0;
+        public bool HasNewer=>page+1<pageStarts.Count||end<total;
         public void Open(){opened=true;Latest();}
         public void Oldest(){opened=true;Load(0,false);}
         public void Latest(){opened=true;Load(Math.Max(0,MessageLog.Count-WindowEntries),true);}
@@ -60,14 +61,14 @@ namespace CavesOfOoo.Rendering
         public bool Older()
         {
             Refresh();
-            if(top>0){top=Math.Max(0,top-rows);SelectVisible();return true;}
+            if(page>0){page--;SelectVisible();return true;}
             if(start<=0)return false;
             Load(Math.Max(0,start-WindowEntries),true,start);return true;
         }
         public bool Newer()
         {
             Refresh();
-            if(top+rows<lines.Count){top+=rows;SelectVisible();return true;}
+            if(page+1<pageStarts.Count){page++;SelectVisible();return true;}
             if(end>=total)return false;
             Load(end,false);return true;
         }
@@ -77,13 +78,14 @@ namespace CavesOfOoo.Rendering
             if(width==newWidth&&rows==newRows)return;
             int anchor=TopEntryIndex,character=TopCharacterOffset;bool header=visible.Count>0&&visible[0].IsHeader;
             width=newWidth;rows=newRows;if(!opened)return;Wrap();
-            top=0;
+            int top=0;
             for(int i=0;i<lines.Count;i++)
             {
                 var line=lines[i];if(line.EntryIndex!=anchor)continue;
                 if(header&&line.IsHeader){top=i;break;}
                 if(!line.IsHeader&&line.CharacterOffset<=character)top=i;
             }
+            Paginate(top);
             SelectVisible();
         }
         void Load(int requested,bool last,int? limit=null)
@@ -92,7 +94,26 @@ namespace CavesOfOoo.Rendering
             int count=Math.Min(WindowEntries,(limit??total)-start);
             LastReadCount=MessageLog.CopyEntryRange(start,Math.Max(0,count),entries);end=start+entries.Count;
             revision=MessageLog.Revision;generation=MessageLog.HistoryGeneration;Wrap();
-            top=last&&lines.Count>0?((lines.Count-1)/rows)*rows:0;SelectVisible();
+            Paginate();
+            if(!last)page=0;
+            SelectVisible();
+        }
+
+        // Fill the newest page from the bottom. Both directions must use the same
+        // boundaries, including the short first page. A resize keeps its reading anchor.
+        void Paginate(int? anchor=null)
+        {
+            int top=anchor??Math.Max(0,lines.Count-rows);
+            pageStarts.Clear();
+            for(int i=top;i>0;i-=rows)pageStarts.Add(i);
+            pageStarts.Add(0);
+            pageStarts.Reverse();
+            page=pageStarts.Count-1;
+            for(int i=top+rows;i<lines.Count;i+=rows)pageStarts.Add(i);
+
+            // Do not leave a lone tick header on the preceding screen.
+            if(rows>1&&pageStarts.Count>1&&pageStarts[1]==1&&anchor!=1&&lines[0].IsHeader)
+                pageStarts[1]=2;
         }
         void Wrap()
         {
@@ -127,8 +148,10 @@ namespace CavesOfOoo.Rendering
         {lines.Add(new WorldLogHistoryLine(text,index,entry.Serial,entry.Tick,offset,false));}
         void SelectVisible()
         {
-            int length=Math.Min(rows,Math.Max(0,lines.Count-top));var copy=new WorldLogHistoryLine[length];
-            for(int i=0;i<length;i++)copy[i]=lines[top+i];visible=Array.AsReadOnly(copy);
+            int top=pageStarts[page];
+            int limit=page+1<pageStarts.Count?pageStarts[page+1]:lines.Count;
+            var copy=new WorldLogHistoryLine[limit-top];
+            for(int i=0;i<copy.Length;i++)copy[i]=lines[top+i];visible=Array.AsReadOnly(copy);
         }
         static int Clamp(int value,int minimum,int maximum)=>Math.Max(minimum,Math.Min(maximum,value));
     }

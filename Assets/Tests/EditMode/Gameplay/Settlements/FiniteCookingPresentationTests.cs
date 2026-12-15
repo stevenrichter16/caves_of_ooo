@@ -143,7 +143,8 @@ namespace CavesOfOoo.Tests
             source.GetPart<ThermalPart>().Temperature=hot?500:25;
             Assert.IsNull(Readiness());
             string description=source.GetPart<ExaminablePart>().BuildWorldExamineLine(zone,zone.GetEntityCell(source));
-            Assert.AreEqual("You see a campfire.\n"+CellStatusReadout.FuelLine(source),description);
+            Assert.AreEqual("You see the campfire.\n"+CellStatusReadout.FuelLine(source),description);
+            Assert.AreEqual("You see a campfire.\n"+CellStatusReadout.FuelLine(source),source.GetPart<ExaminablePart>().BuildExamineLine());
             Unchanged();
         }
         [TestCase(false)][TestCase(true)] public void FullSaveKeepsRestChoiceHeatFuelAndExactReplacement(bool allow)
