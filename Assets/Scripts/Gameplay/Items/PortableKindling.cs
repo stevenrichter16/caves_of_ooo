@@ -13,9 +13,11 @@ namespace CavesOfOoo.Core
     {
         const string Prefix = "KindleFuel|";
         const string ChosenMoss = "KindleWithMoss|", ChosenFlame = "KindleFrom|";
+        const string PackCoals = "PackCoals|";
+        internal static bool IsPackCommand(string command) => command?.StartsWith(PackCoals, StringComparison.Ordinal) == true;
         internal static bool IsCommand(string command) => command != null
             && (command.StartsWith(Prefix, StringComparison.Ordinal) || command.StartsWith(ChosenMoss, StringComparison.Ordinal)
-                || command.StartsWith(ChosenFlame, StringComparison.Ordinal));
+                || command.StartsWith(ChosenFlame, StringComparison.Ordinal) || IsPackCommand(command));
         internal static bool OwnsReceipt(Entity target, string command) => IsCommand(command)
             && target != null && (target.GetPart<TorchLightPart>()?.ParentEntity == target || target.GetPart<CampfirePart>()?.ParentEntity == target);
         static string E(string s) => Uri.EscapeDataString(s ?? "");
@@ -132,9 +134,67 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // The pack starts with a specific supply. Keep only that supply's
+        // explicit world choice, even when there's a cheaper flame nearby.
+        static IEnumerable<(Entity Hearth, Cell Cell, InventoryAction Choice, string Command)> PackChoices(
+            Entity actor, Entity source, Zone zone)
+        {
+            if (source == null || !(source.BlueprintName == "FireMoss" || source.HasPart<FlintStrikerPart>()
+                    || source.HasPart<TorchLightPart>()) || !RouteWorkMenu.ActorReady(actor, zone)
+                || !(Usable(actor, source, zone) || FlintStrikerPart.Usable(actor, source)
+                    || FireStarting.UsableTorch(actor, source))) yield break;
+            var origin = zone.GetEntityCell(actor);
+            var rows = new List<InventoryAction>();
+            for (int y = origin.Y - 1; y <= origin.Y + 1; y++)
+            for (int x = origin.X - 1; x <= origin.X + 1; x++)
+            {
+                var cell = zone.GetCell(x, y);
+                if (!RouteWorkMenu.Visible(cell)) continue;
+                foreach (var hearth in cell.Objects)
+                {
+                    if (hearth?.GetPart<CampfirePart>()?.FiniteCooking != true) continue;
+                    rows.Clear();
+                    AddWorldChoices(rows, actor, hearth, cell, showSingle: true);
+                    foreach (var choice in rows)
+                    {
+                        if (choice.IgnitionSource != source) continue;
+                        var strikes = source.GetPart<FlintStrikerPart>()?.Strikes;
+                        string quote = PackCoals + x + "|" + y + "|" + strikes + "|" + choice.Command;
+                        yield return (hearth, cell, choice, quote);
+                    }
+                }
+            }
+        }
+
+        internal static void AddPackChoices(Entity actor, Entity source, Zone zone, InventoryActionList actions)
+        {
+            foreach (var (hearth, cell, choice, command) in PackChoices(actor, source, zone))
+            {
+                var origin = zone.GetEntityCell(actor);
+                string place = origin == cell ? "here" : SoundingRodPart.Bearing(cell.X - origin.X, cell.Y - origin.Y);
+                actions.AddActionWithHint("LightCoals", $"light coals {place} ({hearth.GetDisplayName()})",
+                    command, choice.Hint, priority: 20, time: ActionTime.OneAction);
+            }
+        }
+
+        static bool LightFromPack(Entity actor, Entity source, Zone zone, string command, InventoryTransaction tx)
+        {
+            foreach (var (hearth, cell, choice, quote) in PackChoices(actor, source, zone))
+            {
+                if (command != quote) continue;
+                if (WorldResourceActions.ExactGround(zone, E(hearth.ID)) != hearth) return false;
+                tx.BeforeCommit(() => WorldResourceActions.DisclosedGroundOccupant(hearth, zone, cell));
+                // The ordinary hearth action owns both the source payment and heat rollback.
+                return TryAct(actor, hearth, zone, choice.Command, tx);
+            }
+            return false;
+        }
+
         internal static bool TryAct(Entity actor, Entity target, Zone zone, string command, InventoryTransaction tx)
         {
-            if (tx == null || !TargetState.TryCapture(actor, target, zone, out var state)) return false;
+            if (tx == null) return false;
+            if (IsPackCommand(command)) return LightFromPack(actor, target, zone, command, tx);
+            if (!TargetState.TryCapture(actor, target, zone, out var state)) return false;
             string[] f = command.Split('|'); var at = zone.GetEntityCell(actor);
             if (f.Length != 8 || WorldResourceActions.Decode(f[1]) != zone.ZoneID
                 || f[2] != at.X.ToString(CultureInfo.InvariantCulture) || f[3] != at.Y.ToString(CultureInfo.InvariantCulture)

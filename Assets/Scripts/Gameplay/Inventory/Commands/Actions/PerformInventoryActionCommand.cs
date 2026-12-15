@@ -92,7 +92,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     break;
                 }
             var snapshot = _storedConsumable != null || skinReceipt || coolingReceipt || bakeReceipt
-                || wellFlaskReceipt || rainReceipt || oilFuelReceipt || partReceipt
+                || wellFlaskReceipt || rainReceipt || oilFuelReceipt || partReceipt || PortableKindling.IsPackCommand(_actionCommand)
                 ? null : CaptureSnapshot(context, _item, wellStatReceipt);
             if (snapshot != null)
             {

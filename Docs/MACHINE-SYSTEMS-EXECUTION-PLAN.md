@@ -1,3 +1,7 @@
+## December 15 · Cooking coals from the pack
+
+Pack lighting reused the selected hearth action. Private visits spent one moss, one strike or no extra torch fuel. Continue preserved the coals for one cooked meal and the walk back. All 1,629 focused checks passed. [Play evidence](Verification/MachineSystems/PackCoals20261215/README.md)
+
 ## December 15 · Fire choices in the Grovelands
 
 The hearth, Ignite menu and pack now warn about the actual standing at risk. At the same fire, coals kept −18 and a blaze left −58 through Continue and a wait. Both could cook. All 892 focused tests passed. The separate pack shortcut to light coals is still open. [Play evidence](Verification/MachineSystems/ChoirFire20261215/README.md)

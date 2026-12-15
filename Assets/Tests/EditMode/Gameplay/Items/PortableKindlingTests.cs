@@ -12,6 +12,149 @@ namespace CavesOfOoo.Tests
         Entity Hearth(int fuel = 10) { var h = Place("CampHearth"); h.GetPart<PhysicsPart>().Takeable = false; h.GetPart<FuelPart>().FuelMass = fuel; return h; }
         Entity Moss(int n = 1) { var m = Carry("FireMoss"); m.GetPart<StackerPart>().StackCount = n; return m; }
         string Quote(Entity target) => Choice(target, Prefix);
+
+        InventoryAction[] Coals(Entity item) => Actions(item).Where(a => a.Name == "LightCoals").ToArray();
+
+        [Test, Combinatorial]
+        public void PackCanLightTheSameDampCoalsWithTheExactSelectedSupply(
+            [Values("FieldCampfire", "CampHearth", "SpreadCookingCoals", "Campfire")] string blueprint,
+            [Values("FireMoss", "FlintStriker", "Torch", "equipped")] string kind)
+        {
+            var fire = DousedFire(blueprint);
+            var moss = Moss(2);
+            var flint = Carry("FlintStriker");
+            var torch = Carry("Torch");
+            if (kind == "equipped") Assert.True(InventorySystem.Equip(Actor, torch));
+            int strikes = flint.GetPart<FlintStrikerPart>().Strikes;
+            float fuel = torch.GetPart<FuelPart>().FuelMass;
+            var chosen = kind == "FireMoss" ? moss : kind == "FlintStriker" ? flint : torch;
+            var row = Coals(chosen).Single();
+            StringAssert.Contains("light coals", row.Display);
+            StringAssert.Contains("east", row.Display);
+            StringAssert.Contains("cooking", row.Hint);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            var children = WorldMenuLayout.Children(Zone.GetEntityCell(fire), Actor, ToolGroups.Ignite, fire, false);
+            Assert.AreEqual(3, children.Count(a => a.Name == "KindleWith"));
+            Assert.False(children.Any(a => a.Name == "LightCoals"));
+            Assert.True(Act(chosen, row.Command));
+            Assert.AreEqual(kind == "FireMoss" ? 1 : 2, PackCount("FireMoss"));
+            Assert.AreEqual(strikes - (kind == "FlintStriker" ? 1 : 0), flint.GetPart<FlintStrikerPart>().Strikes);
+            Assert.AreEqual(fuel, torch.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+            Assert.True(fire.GetPart<ThermalPart>().IsAflame);
+            Assert.False(fire.HasEffect<BurningEffect>());
+            Assert.IsEmpty(Coals(chosen));
+        }
+
+        [TestCase("FieldCampfire", false)] [TestCase("CampHearth", true)]
+        [TestCase("SpreadCookingCoals", true)] [TestCase("Campfire", false)]
+        public void WickrushCandleSharesTheTorchRuleOnlyOnceItIsLit(string blueprint, bool equipped)
+        {
+            var fire = DousedFire(blueprint);
+            var candle = Carry("WickrushCandle");
+            if (equipped) Assert.True(InventorySystem.Equip(Actor, candle));
+            Assert.IsEmpty(Coals(candle));
+            candle.GetPart<ThermalPart>().Temperature = 450;
+            candle.GetPart<LightSourcePart>().Enabled = true;
+            var row = Coals(candle).Single();
+            StringAssert.Contains("wickrush candle", row.Hint);
+            float before = candle.GetPart<FuelPart>().FuelMass;
+            Assert.True(Act(candle, row.Command));
+            Assert.AreEqual(before, candle.GetPart<FuelPart>().FuelMass);
+            Assert.True(fire.GetPart<ThermalPart>().IsAflame);
+            Assert.False(fire.HasEffect<BurningEffect>());
+        }
+
+        [Test]
+        public void PackPicksOneHearthAndOneStrikerEvenWithFreeHeatNearby()
+        {
+            var east = DousedFire("FieldCampfire");
+            var south = Place("FieldCampfire", 10, 11);
+            south.GetPart<FuelPart>().FuelMass = 12;
+            south.GetPart<ThermalPart>().Temperature = 25;
+            Place("Campfire", 9, 10);
+            var first = Carry("FlintStriker");
+            var second = Carry("FlintStriker");
+            first.GetPart<FlintStrikerPart>().Strikes = 3;
+            second.GetPart<FlintStrikerPart>().Strikes = 8;
+            var rows = Coals(second);
+            Assert.AreEqual(2, rows.Length);
+            var choice = rows.Single(a => a.Display.Contains("south"));
+            Assert.False(Act(first, choice.Command));
+            Assert.True(Act(second, choice.Command));
+            Assert.AreEqual(3, first.GetPart<FlintStrikerPart>().Strikes);
+            Assert.AreEqual(7, second.GetPart<FlintStrikerPart>().Strikes);
+            Assert.False(east.GetPart<ThermalPart>().IsAflame);
+            Assert.True(south.GetPart<ThermalPart>().IsAflame);
+        }
+
+        [TestCase("hidden")] [TestCase("empty")] [TestCase("moved")] [TestCase("removed")]
+        [TestCase("soaked")] [TestCase("walk")] [TestCase("veto")] [TestCase("concealed late")]
+        public void PackCoalsRefuseChangedContextAndKeepTheMoss(string change)
+        {
+            var fire = DousedFire("FieldCampfire");
+            var moss = Moss();
+            var row = Coals(moss).Single();
+            var cell = Zone.GetEntityCell(fire);
+            if (change == "hidden") cell.IsVisible = false;
+            if (change == "empty") fire.GetPart<FuelPart>().FuelMass = 0;
+            if (change == "moved") { Zone.RemoveEntity(fire); Assert.True(Zone.AddEntity(fire, 10, 11)); }
+            if (change == "removed") Zone.RemoveEntity(fire);
+            if (change == "soaked") Assert.True(moss.ApplyEffect(new WetEffect(.99f)));
+            if (change == "walk") { Zone.RemoveEntity(Actor); Assert.True(Zone.AddEntity(Actor, 11, 11)); }
+            if (change == "veto") FailAfter();
+            if (change == "concealed late") Actor.AddPart(new KindlingCallbackPart { Callback = () => cell.IsVisible = false });
+            if (change is "hidden" or "empty" or "removed" or "soaked") Assert.IsEmpty(Coals(moss));
+            Assert.False(Act(moss, row.Command));
+            Assert.AreSame(moss, Packed("FireMoss"));
+            Assert.AreEqual(1, PackCount("FireMoss"));
+            Assert.AreEqual(25, fire.GetPart<ThermalPart>().Temperature);
+        }
+
+        [Test]
+        public void PackWillNotSwitchToAnotherTorchOrSpendTheLastStrikeTwice()
+        {
+            var fire = DousedFire("FieldCampfire");
+            var other = Carry("Torch");
+            Assert.True(InventorySystem.Equip(Actor, other));
+            var selected = Carry("Torch");
+            var quote = Coals(selected).Single().Command;
+            Assert.False(Act(other, quote));
+            Assert.True(Act(selected, "ExtinguishTorch"));
+            Assert.IsEmpty(Coals(selected));
+            Assert.False(Act(selected, quote));
+            var striker = Carry("FlintStriker");
+            var flint = striker.GetPart<FlintStrikerPart>();
+            flint.Strikes = 1;
+            quote = Coals(striker).Single().Command;
+            flint.Strikes = 0;
+            Assert.IsEmpty(Coals(striker));
+            Assert.False(Act(striker, quote));
+            Assert.AreEqual(25, fire.GetPart<ThermalPart>().Temperature);
+        }
+
+        [Test]
+        public void LosingTheSelectedFlameLateKeepsTheOtherTorchAndTheExternalChange()
+        {
+            var fire = DousedFire("CampHearth");
+            var other = Carry("Torch");
+            Assert.True(InventorySystem.Equip(Actor, other));
+            var selected = Carry("Torch");
+            string command = Coals(selected).Single().Command;
+            int hp = Actor.GetStatValue("Hitpoints");
+            Actor.AddPart(new KindlingCallbackPart { Callback = () =>
+            {
+                Actor.GetStat("Hitpoints").Penalty += 2;
+                selected.GetPart<ThermalPart>().Temperature = 25;
+                selected.GetPart<LightSourcePart>().Enabled = false;
+            } });
+            Assert.False(Act(selected, command));
+            Assert.AreEqual(hp - 2, Actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual(25, fire.GetPart<ThermalPart>().Temperature);
+            Assert.False(selected.GetPart<LightSourcePart>().Enabled);
+            Assert.IsEmpty(Coals(selected));
+            Assert.AreEqual(1, Coals(other).Length);
+        }
         [TestCase(1)] [TestCase(3)] public void TorchSpendsExactlyOneMossAndAddsNoFuel(int count)
         {
             var t = Torch(); var m = Moss(count); float fuel = t.GetPart<FuelPart>().FuelMass;

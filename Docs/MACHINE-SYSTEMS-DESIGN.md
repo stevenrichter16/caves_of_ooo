@@ -1,3 +1,7 @@
+## December 15 · Start with the fire starter
+
+A lit torch or wickrush candle, a dry striker and dry fire-moss can light a ready hearth directly from the item menu. Show the hearth and direction. Selecting the supply deliberately uses that exact supply, even if the traveler stands beside free heat. [Play evidence](Verification/MachineSystems/PackCoals20261215/README.md)
+
 ## December 15 · A fire worth warning about
 
 On Rot Choir ground, a spreading fire can cost standing. Show the amount at risk on the chosen object before spending moss or torch fuel. Ordinary cooking coals remain safe. The same player and place checks govern the warning and the charge. [Play evidence](Verification/MachineSystems/ChoirFire20261215/README.md)

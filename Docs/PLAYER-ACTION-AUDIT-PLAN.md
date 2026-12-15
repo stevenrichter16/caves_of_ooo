@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Choosing a carried fire-moss or torch at the cold hearth recommends lighting the coals but only offers a spreading blaze. Compare the pack with C, include the flint striker, and test an empty hearth and two valid targets. Preserve exactly which supply the player chose.
+On plain grass a hush strip could be laid, stepped on and taken up underfoot. The same menu offered to lay a device on two campfires, one hot and one cold. A strip actually landed on the hot hearth. Check what should count as free ground for a hush strip, spring trap or cord snare. Preserve ordinary paths, legitimate terrain combinations and recovery from older saves. Baseline in `~/coo-verification/runs/PackCoals20261215/felt.log` and `overlap.log`.
+
+## December 15 · Use the fire starter already in hand
+
+Light coals appears directly on a suitable carried supply at a visible cold hearth with fuel. Direction distinguishes nearby hearths. Choosing the torch saved the last moss. Choosing the flint took one strike even beside another hot fire. The same world choices are still available. [Play evidence](Verification/MachineSystems/PackCoals20261215/README.md)
 
 ## December 15 · A visible cost before the fire catches
 

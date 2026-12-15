@@ -345,6 +345,8 @@ namespace CavesOfOoo.Core
             // reference outlives it.
             item.FireEventAndRelease(e);
             CombatUtilityActions.AddActions(actor, item, actor?.SpatialZone, actionList);
+            if (worldToolCell == null)
+                PortableKindling.AddPackChoices(actor, item, actor?.SpatialZone, actionList);
             actionList.Sort();
             return actionList.Actions;
         }

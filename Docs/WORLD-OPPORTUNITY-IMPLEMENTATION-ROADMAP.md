@@ -1,3 +1,7 @@
+## December 15 · Keep the last moss for later
+
+A traveler with one fire-moss and a lit torch could save the moss, light the cooking coals in one turn and make a meal after returning. A deliberate choice of moss still spends the moss. C keeps the option of nearby heat. [Play evidence](Verification/MachineSystems/PackCoals20261215/README.md)
+
 ## December 15 · Two ways to use the last fire-moss
 
 Both fires can cook a meal. A traveler on Choir ground sees the cost of a spreading fire before committing. The same action elsewhere still warns about spread without quoting a local penalty. [Play evidence](Verification/MachineSystems/ChoirFire20261215/README.md)
