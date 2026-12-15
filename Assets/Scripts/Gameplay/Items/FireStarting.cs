@@ -15,7 +15,7 @@ namespace CavesOfOoo.Core
     /// </summary>
     internal static class FireStarting
     {
-        internal const string TorchCellPrefix = "TorchLightCell|";
+        internal const string SurfaceHint = "Lights the coating. Expect embers and smoke. Fire can spread.";
 
         /// <summary>A visible cell beside the actor (not their own) where a spark would light something.</summary>
         internal static bool Ignitable(Entity actor, Zone zone, int x, int y)
@@ -69,7 +69,7 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>Warn about a visible camp kit beside the cell.</summary>
-        static string Warning(Zone zone, Cell cell)
+        internal static string Warning(Zone zone, Cell cell)
         {
             for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
             {
@@ -97,10 +97,10 @@ namespace CavesOfOoo.Core
             foreach (var item in pack.EquippedItems.Values.Concat(pack.Objects).Distinct())
             {
                 string command, aside;
-                if (UsableTorch(actor, item))
+                if (EquipmentUtilityActions.TorchReady(actor, item))
                 {
-                    command = CellCommand(TorchCellPrefix, zone, origin, cell.X, cell.Y, item);
-                    aside = "Ground coating";
+                    command = EquipmentUtilityActions.TorchCommand(actor, item, zone, cell.X, cell.Y);
+                    aside = "Ground coating · 1 fuel";
                 }
                 else if (item?.GetPart<FlintStrikerPart>() != null && WorldResourceActions.Carried(actor, item, false))
                 {
@@ -109,8 +109,9 @@ namespace CavesOfOoo.Core
                     aside = "Ground coating · 1 strike";
                 }
                 else continue;
-                rows.Add(new InventoryAction("LightCell", "light the surface with " + IgnitionSources.Label(item) + warning, command, '\0', 40)
-                    { Time = ActionTime.OneAction, Via = item, Group = ToolGroups.Ignite, WorldMenuItemAside = aside });
+                string cost = item.HasPart<TorchLightPart>() ? " · 1 fuel" : "";
+                rows.Add(new InventoryAction("LightCell", "light the surface with " + IgnitionSources.Label(item) + cost + warning, command, '\0', 40)
+                    { Time = ActionTime.OneAction, Via = item, Group = ToolGroups.Ignite, WorldMenuItemAside = aside, Hint = SurfaceHint });
                 offered = true;
             }
             if (!offered && unusableStriker != null)

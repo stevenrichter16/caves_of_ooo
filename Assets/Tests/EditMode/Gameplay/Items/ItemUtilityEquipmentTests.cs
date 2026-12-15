@@ -38,6 +38,123 @@ namespace CavesOfOoo.Tests
             Assert.True(Zone.AddEntity(gas, 11, 10)); return gas;
         }
 
+        [TestCase(false, false)] [TestCase(false, true)] [TestCase(true, false)] [TestCase(true, true)]
+        public void OneExactTorchPaysTheSameForTheOilSurface(bool equipped, bool pack)
+        {
+            var torch = equipped ? Wear("Torch") : Carry("Torch");
+            var fuel = torch.GetPart<FuelPart>(); fuel.FuelMass = 42.000008f;
+            float before = fuel.FuelMass;
+            var seep = Place("TarSeep"); Zone.TileState.WriteCoating(11, 10, "oil", 9);
+            var rows = CellMenu(11, 10);
+            var film = rows.Single(row => row.Name == "LightCell" && row.Via == torch);
+            var source = rows.Single(row => row.Name == "TouchTorch" && row.Via == torch);
+            var fromPack = Actions(torch).Single(a => a.Command == film.Command);
+            Assert.That(fromPack.Display, Does.Contain("surface").And.Contain("1 fuel"));
+            Assert.That(film.Display, Does.Contain("1 fuel"));
+            Assert.That(source.Display, Does.Contain("tar seep").And.Not.Contain("42.000"));
+            Assert.That(source.Command, Is.Not.EqualTo(film.Command));
+            Assert.True(pack ? Act(torch, fromPack.Command) : ChooseRow(film, 11, 10));
+            Assert.AreEqual(before - 1, fuel.FuelMass);
+            Assert.False(Zone.TileState.HasCoating(11, 10, "oil"));
+            Assert.True(Zone.TileState.HasResidue(11, 10, "embers"));
+            Assert.Null(seep.GetEffect<BurningEffect>());
+            Assert.AreEqual(95, seep.GetPart<LiquidPoolPart>().Volume);
+            Assert.False(Act(torch, film.Command));
+        }
+
+        [TestCase("cold")] [TestCase("unexplored")] [TestCase("wet")] [TestCase("low")]
+        public void SurfaceCannotMakeAnEmptyPromise(string reason)
+        {
+            var torch = Carry("Torch"); Zone.TileState.WriteCoating(11, 10, "oil", 9);
+            string stale = CellMenu(11, 10).Single(a => a.Via == torch).Command;
+            if (reason == "cold") Zone.TileState.AddCold(11, 10, 2);
+            if (reason == "unexplored") Zone.GetCell(11, 10).Explored = false;
+            if (reason == "wet") torch.ApplyEffect(new WetEffect(1));
+            if (reason == "low") torch.GetPart<FuelPart>().FuelMass = .9f;
+            float before = torch.GetPart<FuelPart>().FuelMass;
+            Assert.False(Actions(torch).Any(a => a.Command.StartsWith("TouchTorch|")));
+            Assert.False(CellMenu(11, 10).Any(a => a.Via == torch && !a.IsDisabled));
+            Assert.False(Act(torch, stale));
+            Assert.AreEqual(before, torch.GetPart<FuelPart>().FuelMass);
+            Assert.True(Zone.TileState.HasCoating(11, 10, "oil"));
+        }
+
+        [Test] public void OnlyRealIgnitableFilmsOfferTorchAcrossTheCatalogue()
+        {
+            var torch = Carry("Torch");
+            var field = typeof(LiquidRegistry).GetField("_byId", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            var catalogue = (System.Collections.Generic.Dictionary<string, LiquidDefinition>)field.GetValue(null);
+            foreach (string id in catalogue.Keys.Concat(new[] { "ice" }).Distinct())
+            {
+                Zone.TileState.WriteCoating(11, 10, id, 9);
+                Assert.AreEqual(id == "oil", Actions(torch).Any(a => a.Command.StartsWith("TouchTorch|")), id);
+                Assert.AreEqual(id == "oil", CellMenu(11, 10).Any(a => a.Via == torch), id);
+                Zone.TileState.RemoveCoating(11, 10, id);
+            }
+        }
+
+        sealed class SpendDuringIgnition : Part
+        {
+            public FuelPart Fuel;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction") Fuel.FuelMass -= 2;
+                return true;
+            }
+        }
+
+        [Test] public void RejectedIgnitionRefundsOnlyItsOwnFuel()
+        {
+            var torch = Carry("Torch"); var fuel = torch.GetPart<FuelPart>(); fuel.FuelMass = 20;
+            Zone.TileState.WriteCoating(11, 10, "oil", 9);
+            string quote = At(torch, "TouchTorch|");
+            Actor.AddPart(new SpendDuringIgnition { Fuel = fuel });
+            Assert.False(Act(torch, quote));
+            Assert.AreEqual(18, fuel.FuelMass, "Keep the independent two-fuel expense.");
+            Assert.True(Zone.TileState.HasCoating(11, 10, "oil"));
+        }
+
+        [Test] public void BlockedSquareIsStillReachableWithTheExactLastUnit()
+        {
+            var hand = Wear("Torch"); var spare = Carry("Torch"); Place("StoneWall");
+            hand.GetPart<FuelPart>().FuelMass = spare.GetPart<FuelPart>().FuelMass = 1;
+            Zone.TileState.WriteCoating(11, 10, "oil", 9);
+            string pick = At(hand, "TouchTorch|");
+            Assert.False(Act(spare, pick), "no substitution even when fuel matches");
+            Assert.False(Act(hand, $"TorchLightCell|{Zone.ZoneID}|10|10|11|10|{hand.ID}"));
+            Assert.True(Zone.TileState.HasCoating(11, 10, "oil"));
+            Assert.True(Act(hand, pick));
+            Assert.Zero(hand.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(1, spare.GetPart<FuelPart>().FuelMass);
+            Assert.True(Zone.TileState.HasResidue(11, 10, "embers"));
+        }
+
+        [Test] public void RemovedFilmDoesNotSpendTheQuotedFuelOnThePoolInstead()
+        {
+            var torch = Carry("Torch"); var seep = Place("TarSeep");
+            Zone.TileState.WriteCoating(11, 10, "oil", 9);
+            var row = CellMenu(11, 10).Single(a => a.Name == "LightCell" && a.Via == torch);
+            float before = torch.GetPart<FuelPart>().FuelMass;
+            Zone.TileState.RemoveCoating(11, 10, "oil");
+            Assert.False(ChooseRow(row, 11, 10));
+            Assert.AreEqual(before, torch.GetPart<FuelPart>().FuelMass);
+            Assert.Null(seep.GetEffect<BurningEffect>());
+        }
+
+        [Test] public void WickrushCandleUsesTheSamePaidChoiceOnlyWhileAlight()
+        {
+            var candle = Carry("WickrushCandle"); Zone.TileState.WriteCoating(11, 10, "oil", 9);
+            Assert.False(CellMenu(11, 10).Any(row => row.Via == candle));
+            candle.GetPart<LightSourcePart>().Enabled = true;
+            candle.GetPart<ThermalPart>().Temperature = candle.GetPart<ThermalPart>().FlameTemperature + 10;
+            var row = CellMenu(11, 10).Single(a => a.Name == "LightCell" && a.Via == candle);
+            Assert.AreEqual(At(candle, "TouchTorch|"), row.Command);
+            float before = candle.GetPart<FuelPart>().FuelMass;
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.AreEqual(before - 1, candle.GetPart<FuelPart>().FuelMass);
+            Assert.True(Zone.TileState.HasResidue(11, 10, "embers"));
+        }
+
         [Test] public void HeldLitTorchPaysRealFuelToIgniteOnlyChosenOilFilm()
         {
             var torch = Wear("Torch"); Zone.TileState.WriteCoating(11, 10, "oil", 9);

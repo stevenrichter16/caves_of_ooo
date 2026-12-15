@@ -43,7 +43,7 @@ namespace CavesOfOoo.Core
             }
             return true;
         }
-        static bool TorchReady(Entity actor, Entity item)
+        internal static bool TorchReady(Entity actor, Entity item)
             => FireStarting.UsableTorch(actor, item) && item.GetPart<FuelPart>().FuelMass >= 1;
         static bool Charged(Entity actor) => actor?.GetEffect<ElectrifiedEffect>() is ElectrifiedEffect charge
             && charge.Duration > 0 && WorldResourceActions.Finite(charge.Charge) && charge.Charge > 0;
@@ -52,9 +52,9 @@ namespace CavesOfOoo.Core
         static string Verb(Entity actor, Entity item, Zone zone)
         {
             if (!ActorReady(actor, zone) || item == null) return null;
+            if (item.HasPart<TorchLightPart>()) return TorchReady(actor, item) ? "TouchTorch" : null;
             switch (item.BlueprintName)
             {
-                case "Torch": return TorchReady(actor,item) ? "TouchTorch" : null;
                 case "LampveinFan": return Equipped(actor,item,"Hand") ? "FanGas" : null;
                 case "GroundwireScreen": return Equipped(actor,item,"Hand") && Charged(actor) ? "GroundCharge" : null;
                 case "GripfrondWrap": return Equipped(actor,item,"Handwear") && !HasBrace(actor) ? "BraceGrip" : null;
@@ -87,21 +87,37 @@ namespace CavesOfOoo.Core
             foreach (var p in choices)
                 if (TileReady(actor,zone,verb,p.x,p.y)) Add(actions,actor,item,zone,verb,p.x,p.y,null);
         }
+        // Both menus quote the same physical source, target layer and unrounded fuel.
+        internal static string TorchCommand(Entity actor, Entity item, Zone zone, int x, int y, Entity target = null)
+        {
+            var origin = zone.GetEntityCell(actor);
+            return "TouchTorch|" + Escape(zone.ZoneID) + "|" + N(origin.X) + "|" + N(origin.Y) + "|" + N(x) + "|" + N(y)
+                + "|" + Escape(target?.ID) + "|" + Fingerprint(actor, item, target, "TouchTorch");
+        }
+
         static void Add(InventoryActionList actions,Entity actor,Entity item,Zone zone,string verb,int x,int y,Entity target)
         {
             var origin = zone.GetEntityCell(actor);
-            string command = verb + "|" + Escape(zone.ZoneID) + "|" + N(origin.X) + "|" + N(origin.Y) + "|" + N(x) + "|" + N(y)
+            string command = verb == "TouchTorch" ? TorchCommand(actor, item, zone, x, y, target) : verb + "|" + Escape(zone.ZoneID) + "|" + N(origin.X) + "|" + N(origin.Y) + "|" + N(x) + "|" + N(y)
                 + "|" + Escape(target?.ID) + "|" + Fingerprint(actor,item,target,verb);
-            string label = verb == "TouchTorch" ? "touch lit torch" : verb == "FanGas" ? FanLabel(target.GetPart<GasPoolPart>())
+            string label = verb == "TouchTorch" ? (target == null ? "light the surface" : "set ablaze") : verb == "FanGas" ? FanLabel(target.GetPart<GasPoolPart>())
                 : verb == "GroundCharge" ? "ground held charge" : verb == "BraceGrip" ? "brace against wall (one shove, 3 turns)"
                 : verb == "BraceBoots" ? "plant feet (one shove, 3 turns)" : "crack quartz light (1 mineral, 30 turns)";
             var row = actions.AddAction(verb,label + (target != null ? " - " + target.GetDisplayName() : "") + " [" + x + "," + y + "]",command,'\0',18);
-            if (verb == "TouchTorch" && target != null)
+            if (verb == "TouchTorch")
             {
-                row.InGroup(ToolGroups.Ignite);
-                row.WorldMenuItemAside = target.GetDisplayName() + " · 1 fuel";
-                row.Display += " (1 fuel, " + N(item.GetPart<FuelPart>().FuelMass) + " left)";
-                MaterialFieldActions.DescribeOpenFire(row, target, "1 torch fuel");
+                string left = item.GetPart<FuelPart>().FuelMass.ToString("0.##", CultureInfo.InvariantCulture);
+                string direction = SoundingRodPart.Bearing(x - origin.X, y - origin.Y);
+                row.Display = (target == null ? "light the surface" : "set " + target.GetDisplayName() + " ablaze")
+                    + " " + direction + " (1 fuel, " + left + " left)";
+                row.Hint = target == null ? FireStarting.SurfaceHint + FireStarting.Warning(zone, zone.GetCell(x, y))
+                    : "Lights the object itself. Fire can spread.";
+                if (target != null)
+                {
+                    row.InGroup(ToolGroups.Ignite);
+                    row.WorldMenuItemAside = target.GetDisplayName() + " · 1 fuel";
+                    MaterialFieldActions.DescribeOpenFire(row, target, "1 fuel");
+                }
             }
             else if (verb == "FanGas") row.Hint = "Gas can change again as the turn advances.";
             else if (verb == "GroundCharge")
@@ -129,11 +145,18 @@ namespace CavesOfOoo.Core
             if (verb == "CrackQuartz") return Deploy(actor,item,zone,command,tx,current,origin,parts,x,y);
             if (verb == "TouchTorch")
             {
+                if (!tx.TryClaimAction(actor)) return Reject(actor,item,command,"in-progress");
                 var fuel = item.GetPart<FuelPart>(); float before = fuel.FuelMass;
                 var heat = item.GetPart<ThermalPart>();
                 // Only payment is staged. Heat and its irreversible consequences publish after the outer action accepts.
-                tx.Do(() => fuel.FuelMass -= 1, () => fuel.FuelMass += 1);
-                tx.BeforeCommit(() => current() && FireStarting.TorchAccessible(actor, item) && fuel.FuelMass == before - 1
+                float paid = before - 1;
+                tx.Do(() => fuel.FuelMass = paid, () =>
+                {
+                    // Another callback may have spent fuel of its own. Refund only
+                    // this debit, preserving the exact prior float when unchanged.
+                    fuel.FuelMass = fuel.FuelMass == paid ? before : fuel.FuelMass + (before - paid);
+                });
+                tx.BeforeCommit(() => current() && FireStarting.TorchAccessible(actor, item) && fuel.FuelMass == paid
                     && item.GetPart<LightSourcePart>()?.Enabled == true
                     && WorldResourceActions.Finite(heat.Temperature) && WorldResourceActions.Finite(heat.FlameTemperature)
                     && heat.Temperature >= heat.FlameTemperature && !item.HasEffect<FrozenEffect>() && !item.HasEffect<BrokenEffect>()
@@ -183,7 +206,8 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() =>
             {
                 Diag.Record("event", "EquipmentUtilityApplied", actor, item, new { verb, x, y });
-                if (verb != "FanGas") MessageLog.Add(Feedback(verb));
+                if (verb != "FanGas") MessageLog.Add(verb == "TouchTorch" && target == null
+                    ? "You light the surface. Fire can spread." : Feedback(verb));
             });
             return true;
         }
@@ -226,10 +250,10 @@ namespace CavesOfOoo.Core
         }
         static bool TileReady(Entity actor,Zone zone,string verb,int x,int y)
         {
+            if (verb == "TouchTorch") return FireStarting.Ignitable(actor, zone, x, y);
             var cell=zone.GetCell(x,y);
             if(cell==null||!cell.IsVisible||!cell.IsPassable()||zone.GetOccupiedCells(actor).Contains(cell)
                 ||!zone.GetOccupiedCells(actor).Any(c=>Math.Abs((long)c.X-x)<=1&&Math.Abs((long)c.Y-y)<=1))return false;
-            if(verb=="TouchTorch")return MaterialFieldActions.CanKindleTile(zone,x,y);
             if(verb=="GroundCharge")return zone.TileState.Charge(x,y)<ZoneTileState.MaxEnergy;
             return verb=="CrackQuartz"&&cell.Occupants.All(e=>e.HasTag("Terrain")&&!e.HasTag("Creature"));
         }
@@ -245,10 +269,10 @@ namespace CavesOfOoo.Core
             int remaining = FanRemaining(gas.Density);
             return remaining == 0 ? "clear this cloud" : $"thin this cloud by {FanStrength} ({remaining} remains)";
         }
-        static string Fingerprint(Entity actor,Entity item,Entity target,string verb)=>verb=="TouchTorch"?N(item.GetPart<FuelPart>().FuelMass)
+        static string Fingerprint(Entity actor,Entity item,Entity target,string verb)=>verb=="TouchTorch"?Escape(item.ID)+":"+N(item.GetPart<FuelPart>().FuelMass)
             :verb=="FanGas"?N(target?.GetPart<GasPoolPart>()?.Density??-1):verb=="GroundCharge"?N(actor.GetEffect<ElectrifiedEffect>()?.Charge??0)+":"+N(actor.GetEffect<ElectrifiedEffect>()?.Duration??0)
             :verb=="CrackQuartz"?N(Quantity(item)):"ready";
-        static string Feedback(string verb)=>verb=="TouchTorch"?"You spend torch fuel to kindle the existing material. Fire can spread."
+        static string Feedback(string verb)=>verb=="TouchTorch"?"You spend 1 fuel to light it. Fire can spread."
             :verb=="GroundCharge"?"You ground the charge through the screen. Connected wet or metal ground can carry it onward."
             :"You brace for one physical shove or pull. Moving releases the stance.";
         static int Quantity(Entity item)=>item?.GetPart<StackerPart>()?.StackCount??1;

@@ -1,3 +1,7 @@
+## December 15 · Keep the layer and its source distinct
+
+The torch and Wickrush candle use the same visible surface check and exact one-fuel expense from the pack or the world. The quoted source, receiver and prepayment amount are checked again. A refused attempt refunds its own debit. A natural pool's drawable stock is distinct from its coating and its own thermal state. [Play evidence](Verification/MachineSystems/TarSeep20261215/README.md)
+
 ## December 15 · Remove the obstruction and leave its ground
 
 The terrain menu prefers a disclosed solid owner to overlapping ground cover and keeps ordinary objects first. Woodcutting can target a living plant wall or woody hedge from either the tool or the world. One paid structural blow uses the same listeners, hardness and wreckage rules as other damage. Fire retains ignition credit without reporting a deliberate strike. A cleared square can still be hazardous. [Play evidence](Verification/MachineSystems/VineWall20261215/README.md)

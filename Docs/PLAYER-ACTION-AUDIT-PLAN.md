@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-On the upper cave floor near 27,8, inspect a tar seep with a carried torch and a flask. Compare what the surface promises with what C and the carried items offer. Check whether a real cost, hazard or missing action explains any difference, and compare another pool before changing a rule.
+At the upper cave anchor near 51,7, compare the visible anchor with a carried knotflax cord. Both levels have been visited. The traveler has only one of the two cords. Check the missing quantity, the actual connection, where the second cord comes from and whether a safe refusal explains the next step. Avoid repeating the ordinary stair journey.
+
+## December 15 · One price for lighting the same ground
+
+Lighting an oil film from C used to cost less than doing it from the pack. Both now charge one fuel. The menu distinguishes embers on the surface from a burning seep. Separately, both ways of drawing oil filled the same flask and left the same 83 measures after Continue. [Play evidence](Verification/MachineSystems/TarSeep20261215/README.md)
 
 ## December 15 · Choose how to clear a vine wall
 

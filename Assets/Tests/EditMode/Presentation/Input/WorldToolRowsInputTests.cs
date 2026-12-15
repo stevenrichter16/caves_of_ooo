@@ -314,7 +314,7 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [TestCase("Ground coating", false)]
+        [TestCase("Ground coating · 1 fuel", false)]
         [TestCase("bush · 1 fuel", true)]
         public void IgnitePickerDistinguishesTheBushFromOilUnderIt(string aside, bool lightsBush)
         {
@@ -344,11 +344,11 @@ namespace CavesOfOoo.Tests
                 var choices = s.Actions.Where(row => row.Via == torch).ToArray();
                 Assert.AreEqual(2, choices.Length);
                 Assert.True(choices.All(row => row.Display == "torch"));
-                CollectionAssert.AreEquivalent(new[] { "Ground coating", "bush · 1 fuel" }, choices.Select(row => row.WorldMenuAside));
+                CollectionAssert.AreEquivalent(new[] { "Ground coating · 1 fuel", "bush · 1 fuel" }, choices.Select(row => row.WorldMenuAside));
                 Assert.That(s.Actions.Single(row => row.Via == striker).Display, Is.EqualTo("flint striker"));
 
                 s.Choose(choices.Single(row => row.WorldMenuAside == aside));
-                Assert.AreEqual(lightsBush ? fuel - 1 : fuel, torch.GetPart<FuelPart>().FuelMass);
+                Assert.AreEqual(fuel - 1, torch.GetPart<FuelPart>().FuelMass, "Both destinations use one fuel from the selected torch.");
                 Assert.AreEqual(strikes, striker.GetPart<FlintStrikerPart>().Strikes);
                 if (lightsBush) Assert.NotNull(bush.GetEffect<BurningEffect>());
                 else Assert.False(s.Zone.TileState.HasCoating(s.Cell.X, s.Cell.Y, "oil"));

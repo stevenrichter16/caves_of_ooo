@@ -1,3 +1,7 @@
+## December 15 · Choose what catches at a seep
+
+A traveler at a tar seep can collect finite oil, ignite the coating for smoke and embers, or set the seep itself alight. C and the carried item agree on payment for the chosen target. The separate brine approach offered no ignition. [Play evidence](Verification/MachineSystems/TarSeep20261215/README.md)
+
 ## December 15 · Open a path beside a cache
 
 A carried woodcutting tool can selectively clear plant barriers one square at a time. A matched chest stayed at 14/14 after the traveler opened a route and fell to 10/14 when fire spread. This demonstrates local access and preserved surroundings. No remote routing or security guarantee follows. [Play evidence](Verification/MachineSystems/VineWall20261215/README.md)
