@@ -1,3 +1,5 @@
+**December 14 Mac — Water, provisions and village rest.** The signed universal [Mac app](</Users/steven/coo-builds/water-provisions-and-village-rest-20261214/Caves of Ooo.app>) uses source a4c82ab00. The previous field-provisions-and-rentals build remains available. [Build verification](Verification/MachineSystems/FurnitureAvailability20261214/mac-build.txt)
+
 **December 14 — Village chairs and beds.** World actions explain when a place is taken or when to step onto the furniture. The seated traveler can still stand after Continue. [Village chairs and beds](Verification/MachineSystems/FurnitureAvailability20261214/README.md)
 
 **December 14 — Water and provisions.** Sill and Wellmeet travelers drank from carried flasks, the Peat Works traveler ate one ration without unpacking, and the well now distinguishes drinking from filling. The original glass and packed portions survived Continue. [Flask drinking](Verification/MachineSystems/DrinkFreshWater20261214/README.md) · [Eating from storage](Verification/MachineSystems/StoredProvisions20261214/README.md) · [Well choices](Verification/MachineSystems/SourceDrinkingLabels20261214/README.md)
