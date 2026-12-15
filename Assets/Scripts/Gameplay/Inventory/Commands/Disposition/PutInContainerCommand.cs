@@ -8,6 +8,29 @@ namespace CavesOfOoo.Core.Inventory.Commands
         private readonly ContainerPart _cargoContents;
         private readonly Cell _cargoCell;
 
+        private readonly System.Func<InventoryContext, bool> _packAccess;
+        const string Changed = "This container is no longer available. Stand beside it and choose it again.";
+
+        // Pin this visible destination without changing programmatic transfers,
+        // carried storage, or the dedicated cargo and delivery commands.
+        internal PutInContainerCommand(Entity container, Entity item, Entity actor, Zone zone) : this(container, item)
+        {
+            var storage = container.GetPart<ContainerPart>();
+            var contents = storage?.Contents;
+            var pack = actor.GetPart<InventoryPart>();
+            var from = zone.GetEntityCell(actor);
+            var to = zone.GetEntityCell(container);
+            string id = container.ID;
+            _packAccess = context => context.Actor == actor && (context.Zone ?? actor.SpatialZone) == zone
+                && actor.GetPart<InventoryPart>() == pack && context.Inventory == pack && zone.GetEntityCell(actor) == from
+                && from != to && container.ID == id && storage != null && storage.ParentEntity == container
+                && storage.Contents == contents && storage.OffersAdjacentDeposit(actor, zone, to);
+        }
+
+        private bool FromPackCurrent(InventoryContext context) => _packAccess(context)
+            && WorldResourceActions.Carried(context.Actor, _item, single: false)
+            && !LocalPorterReservationPart.Blocks(_item);
+
         public string Name => "PutInContainer";
 
         public PutInContainerCommand(Entity container, Entity item)
@@ -42,6 +65,9 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     InventoryValidationErrorCode.InvalidItem,
                     "Container is null.");
             }
+
+            if (_packAccess != null && !FromPackCurrent(context))
+                return InventoryValidationResult.Invalid(InventoryValidationErrorCode.BlockedByRule, Changed);
 
             var destination = _container.GetPart<ContainerPart>();
             if (destination == null)
@@ -84,6 +110,12 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
         public InventoryCommandResult Execute(InventoryContext context, InventoryTransaction transaction)
         {
+            if (_packAccess != null)
+            {
+                if (!FromPackCurrent(context))
+                    return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, Changed);
+                transaction.BeforeCommit(() => _packAccess(context) && !LocalPorterReservationPart.Blocks(_item));
+            }
             if (CargoRefusal(context) is string cargoFailure)
                 return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, cargoFailure);
             if (_container.HasPart<ContainedLiquidSourcePart>())
@@ -92,7 +124,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             var inventory = context.Inventory;
             var delivery = _container.GetPart<DeliveryStoragePart>();
             var repair = containerPart?.AccessRepair;
-            if ((delivery != null || _cargo != null || repair != null) && !transaction.TryClaim(_container, context.Actor, Name))
+            if ((_packAccess != null || delivery != null || _cargo != null || repair != null) && !transaction.TryClaim(_container, context.Actor, Name))
                 return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "That storage is already in use.");
             if (!transaction.TryClaim(_item, context.Actor, Name))
                 return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "Item transfer is already in progress.");
@@ -163,8 +195,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
             if (!destination.ClaimChanges(transaction, context.Actor, Name))
                 return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "A destination stack is already being transferred.");
-            if (_cargo != null || repair != null) destination.WatchChangedOwners(transaction);
-            if (delivery != null || _cargo != null || repair != null) transaction.AfterCommit(Announce);
+            if (_packAccess != null || _cargo != null || repair != null) destination.WatchChangedOwners(transaction);
+            if (_packAccess != null || delivery != null || _cargo != null || repair != null) transaction.AfterCommit(Announce);
             else Announce();
             return InventoryCommandResult.Ok();
 

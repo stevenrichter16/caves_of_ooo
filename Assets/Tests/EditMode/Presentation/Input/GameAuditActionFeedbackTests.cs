@@ -118,6 +118,166 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(stale ? 0 : 3, Zone.GetEntityCell(Player).Objects
                 .Where(item => item.BlueprintName == "SalvagedTimber").Sum(item => item.GetPart<StackerPart>().StackCount));
         }
+        private Entity PlaceStore(string blueprint, int x = 9, int y = 10)
+        {
+            var store = Item(blueprint);
+            Assert.IsTrue(Zone.AddEntity(store, x, y));
+            var cell = Zone.GetCell(x, y);
+            cell.Explored = cell.IsVisible = true;
+            return store;
+        }
+
+        private object[] Deposits(Entity item)
+        {
+            Assert.IsTrue(UI.ReopenItemActionPopupFor(item));
+            return ((IList)Field(Get("_itemActionPopup"), "Actions")).Cast<object>()
+                .Where(a => (string)Field(a, "Command") == "put_container").ToArray();
+        }
+
+        [TestCase("HollowLog")] [TestCase("Crate")] [TestCase("Chest")] [TestCase("WovenBasket")]
+        [TestCase("WoodenBarrel")] [TestCase("Urn")] [TestCase("Sack")] [TestCase("OreCache")]
+        [TestCase("BoneCache")] [TestCase("Graveyard")] [TestCase("Bookshelf")] [TestCase("WeaponRack")]
+        [TestCase("AlchemyShelf")] [TestCase("PeatWorksStillCase")] [TestCase("SoddenWorksLocker")]
+        [TestCase("GantryExchangeCounter")] [TestCase("QuillholdArchiveShelf")] [TestCase("TokenDish")]
+        [TestCase("CurationRecoveryCabinet")] [TestCase("CurationConservationCase")] [TestCase("CurationMaintenanceRack")]
+        [TestCase("ConnectedKitchenEscrow")] [TestCase("ConnectedKitchenPickup")] [TestCase("ConnectedReserveTray")]
+        [TestCase("FieldSatchel")]
+        public void FieldCacheStoresTheChosenItemAndPreservesTheOriginalContents(string blueprint)
+        {
+            var store = PlaceStore(blueprint);
+            var part = store.GetPart<ContainerPart>();
+            var item = Carry("FieldHaftComponent", 1);
+            if (blueprint == "PeatWorksStillCase") store.GetPart<RepairablePart>().Repaired = true;
+            if (part.MaxItems != 1) Assert.True(part.AddItem(Item("SilverSand")));
+            var before = part.Contents.ToArray();
+            var popup = OpenAction(item, "put_container", out int index);
+            var row = ((IList)Field(popup, "Actions"))[index];
+            Assert.AreSame(store, Field(row, "Container"));
+            StringAssert.Contains("west", (string)Field(row, "Label"));
+            Assert.False(InventorySystem.GetDepositContainers(Player, Zone).Contains(store));
+            Call("ExecuteItemAction", index);
+            Assert.IsFalse(Inventory.Contains(item), Status);
+            Assert.AreSame(store, item.GetPart<PhysicsPart>().InInventory);
+            CollectionAssert.AreEqual(before.Append(item), part.Contents);
+        }
+
+        [TestCase("hidden")] [TestCase("unseen")] [TestCase("locked")] [TestCase("moved")]
+        [TestCase("far")] [TestCase("replaced")] [TestCase("corpse")]
+        public void FieldCacheRetainsItsExactLocationAndAccess(string change)
+        {
+            var store = PlaceStore("HollowLog");
+            var item = Carry("FieldHaftComponent", 1);
+            OpenAction(item, "put_container", out int index);
+            var box = store.GetPart<ContainerPart>();
+            if (change == "hidden") store.GetPart<RenderPart>().Visible = false;
+            if (change == "unseen") Zone.GetCell(9,10).IsVisible = false;
+            if (change == "locked") box.Locked = true;
+            if (change == "corpse") store.SetTag("Corpse");
+            if (change == "replaced") { Zone.RemoveEntity(store); PlaceStore("HollowLog"); }
+            if (change == "moved" || change == "far")
+            {
+                Zone.RemoveEntity(store);
+                Assert.True(Zone.AddEntity(store, change == "far" ? 7 : 9, 11));
+                Zone.GetEntityCell(store).IsVisible = Zone.GetEntityCell(store).Explored = true;
+            }
+            Call("ExecuteItemAction", index);
+            Assert.True(Inventory.Contains(item));
+            Assert.IsEmpty(box.Contents);
+            if (change != "moved" && change != "replaced") Assert.IsEmpty(Deposits(item));
+        }
+
+        [TestCase("CinderholdOilRecoveryTray")] [TestCase("MimicChest")] [TestCase("LockedChest")]
+        [TestCase("StrongBox")] [TestCase("Reliquary")] [TestCase("CounterStoreChest")]
+        [TestCase("StillleafFileCabinet")] [TestCase("WellmeetGuestLocker")] [TestCase("CurationToolCabinet")]
+        [TestCase("BaseChest")] [TestCase("CampBox")]
+        public void FieldCacheDoesNotAdvertiseSpecialOrClosedStorage(string blueprint)
+        {
+            PlaceStore(blueprint);
+            Assert.IsEmpty(Deposits(Carry("FieldHaftComponent", 1)));
+        }
+
+        [TestCase("locked")] [TestCase("moved")] [TestCase("reserved")] [TestCase("hidden")]
+        public void FieldCacheAccessMustLastUntilCommit(string change)
+        {
+            var store = PlaceStore("HollowLog");
+            var item = Carry("FieldHaftComponent", 1);
+            var row = Deposits(item).Single();
+            var command = (CavesOfOoo.Core.Inventory.Commands.PutInContainerCommand)Field(row, "DepositQuote");
+            var context = new CavesOfOoo.Core.Inventory.InventoryContext(Player, Zone);
+            var transaction = new CavesOfOoo.Core.Inventory.InventoryTransaction();
+            var box = store.GetPart<ContainerPart>();
+            try
+            {
+                Assert.IsTrue(command.Validate(context).IsValid);
+                Assert.IsTrue(command.Execute(context, transaction).Success);
+                Assert.Contains(item, box.Contents);
+                if (change == "locked") box.Locked = true;
+                if (change == "reserved") store.AddPart(new LocalPorterReservationPart());
+                if (change == "hidden") store.GetPart<RenderPart>().Visible = false;
+                if (change == "moved")
+                {
+                    Zone.RemoveEntity(store);
+                    Assert.True(Zone.AddEntity(store, 9, 11));
+                    Zone.GetEntityCell(store).IsVisible = Zone.GetEntityCell(store).Explored = true;
+                }
+                Assert.Throws<InvalidOperationException>(() => transaction.Commit());
+            }
+            finally { transaction.Rollback(); }
+            Assert.IsEmpty(box.Contents);
+            Assert.True(Inventory.Contains(item));
+            Assert.AreSame(Player, item.GetPart<PhysicsPart>().InInventory);
+            if (change == "locked") Assert.True(box.Locked);
+            if (change == "reserved") Assert.True(store.HasPart<LocalPorterReservationPart>());
+            if (change == "hidden") Assert.False(store.GetPart<RenderPart>().Visible);
+            if (change == "moved") Assert.AreSame(Zone.GetCell(9,11), Zone.GetEntityCell(store));
+        }
+
+        [Test] public void FieldCacheDoesNotDiscloseANewFaultOnAHiddenCase()
+        {
+            var store = PlaceStore("PeatWorksStillCase");
+            var item = Carry("FieldHaftComponent", 1);
+            Assert.IsEmpty(Deposits(item));
+            store.GetPart<RepairablePart>().Repaired = true;
+            var row = Deposits(item).Single();
+            var command = (CavesOfOoo.Core.Inventory.Commands.PutInContainerCommand)Field(row, "DepositQuote");
+            store.GetPart<RenderPart>().Visible = false;
+            store.GetPart<RepairablePart>().Repaired = false;
+            var result = command.Validate(new CavesOfOoo.Core.Inventory.InventoryContext(Player, Zone));
+            StringAssert.Contains("no longer available", result.ErrorMessage);
+            Assert.True(Inventory.Contains(item));
+        }
+
+        [TestCase("LiningClayParcel")] [TestCase("GleanersSaleBox")] [TestCase("LiningClayReceivingShelf")]
+        [TestCase("LiningClaySupplyTray")] [TestCase("WaysideClayReceivingShelf")]
+        public void FieldCacheLeavesDeliveryPermissionsWithTheExistingService(string blueprint)
+        {
+            var store = PlaceStore(blueprint);
+            bool offered = InventorySystem.GetDepositContainers(Player, Zone).Contains(store);
+            var rows = Deposits(Carry("FieldHaftComponent", 1));
+            Assert.AreEqual(offered ? 1 : 0, rows.Length);
+            if (offered) Assert.IsNull(Field(rows[0], "DepositQuote"));
+        }
+
+        [Test] public void FieldCacheFullButMergeableAndTwoDirections()
+        {
+            var west = PlaceStore("WovenBasket");
+            var north = PlaceStore("WovenBasket",10,9);
+            var box = north.GetPart<ContainerPart>();
+            var pile = Item("SilverSand");
+            Assert.True(box.AddItem(pile));
+            box.MaxItems = 1;
+            var item = Carry("SilverSand", 2);
+            var rows = Deposits(item);
+            Assert.AreEqual(2, rows.Length);
+            var chosen = rows.Single(row => ((string)Field(row, "Label")).Contains("north"));
+            var popup = Get("_itemActionPopup");
+            int index = ((IList)Field(popup, "Actions")).IndexOf(chosen);
+            Call("ExecuteItemAction", index);
+            Assert.AreEqual(3, pile.GetPart<StackerPart>().StackCount);
+            Assert.IsEmpty(west.GetPart<ContainerPart>().Contents);
+            Assert.IsFalse(Inventory.Contains(item));
+        }
+
         [TestCase(false)] [TestCase(true)] public void ActualSackRefusalPreservesPopupWhileSuccessClosesIt(bool full)
         {
             var sack=Sack(full?6:5);var dagger=Carry("Dagger",1);var popup=OpenAction(dagger,"put_container",out int action);var before=Inventory.Objects.ToArray();

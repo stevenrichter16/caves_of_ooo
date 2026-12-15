@@ -220,6 +220,24 @@ namespace CavesOfOoo.Core
             return result;
         }
 
+        // A deliberate deposit can reach ordinary storage through Open → Store.
+        // Fuel, processing and automatic transfers still use GetDepositContainers.
+        internal static IEnumerable<Entity> AdjacentPackStorage(Entity actor, Zone zone)
+        {
+            var origin = zone?.GetEntityCell(actor);
+            if (origin == null) yield break;
+            for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if (dx == 0 && dy == 0) continue;
+                var cell = zone.GetCell(origin.X + dx, origin.Y + dy);
+                if (!RouteWorkMenu.Visible(cell)) continue;
+                foreach (var owner in cell.Objects)
+                    if (owner != actor && owner.GetPart<ContainerPart>()?.OffersAdjacentDeposit(actor, zone, cell) == true)
+                        yield return owner;
+            }
+        }
+
         /// <summary>
         /// Containers the actor can put things into: those at their feet, plus a container the player keeps standing within one cell (a set-down camp box is solid, so it
         /// can never be stood on). Local receiving fixtures can also admit adjacent access.

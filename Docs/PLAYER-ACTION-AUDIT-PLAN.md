@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Test using a hollow log as a trail cache. At Sodden (47,4) compare opening the log at (48,4) with putting a carried item inside. Check existing access and capacity before changing anything. Reuse the earlier chop and spill proof.
+From the same Sodden outing at (47,4), examine the reeds immediately north and south. Compare what the ground and a carried tool offer with another visible plant. Is there a supported use for what the traveler sees? Check existing materials and consumers before inventing any new yield.
+
+## Leave a spare item in a hollow log
+
+The solid log accepted Store from pack, but the selected item had no matching choice. Both now reach the same storage for free. The direction disappears out of reach. All 41 container blueprints checked under test conditions. [Play evidence](Verification/MachineSystems/LogCache20261215/README.md)
 
 ## Choose fuel and destination
 

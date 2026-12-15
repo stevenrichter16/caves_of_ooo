@@ -390,12 +390,8 @@ namespace CavesOfOoo.Rendering
             Render();
         }
 
-        private bool StorageInReach() => _openedStorageCell != null
-            && _sourceContainer?.GetPart<ContainerPart>() == _openedStorage
-            && CurrentZone?.GetEntityCell(_sourceContainer) == _openedStorageCell
-            && CarriedStorage.ActorCurrent(PlayerEntity, CurrentZone)
-            && WorldResourceActions.Ground(_sourceContainer, CurrentZone)
-            && DestructionSystem.IsWithinStrikeReach(PlayerEntity, _sourceContainer, CurrentZone);
+        private bool StorageInReach() => _openedStorage?.ParentEntity == _sourceContainer
+            && _openedStorage?.InStorageReach(PlayerEntity, CurrentZone, _openedStorageCell) == true;
 
         private bool StorageAccessible() => StorageInReach() && _openedStorage.OffersStorageView
             && !_openedStorage.IsLocked && _openedStorage.AllowsCleanAccess;

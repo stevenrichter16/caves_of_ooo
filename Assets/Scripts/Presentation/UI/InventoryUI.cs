@@ -310,7 +310,7 @@ namespace CavesOfOoo.Rendering
             public string Label;
             public string Command;
             public Entity Container;
-            public PutInContainerCommand CargoDeposit;
+            public PutInContainerCommand DepositQuote;
             public ContainerPart StorageContainer;
             public Action Stow;
             // Declared by the producing row (spec S3). A struct defaults to ActionTime 0 (Free), so a separate flag says whether Time was
@@ -1379,21 +1379,27 @@ namespace CavesOfOoo.Rendering
             // Container interaction seam: put selected item in a specific nearby container.
             if (CurrentZone != null)
             {
-                var containersAtFeet = InventorySystem.GetDepositContainers(PlayerEntity, CurrentZone);
-                for (int i = 0; i < containersAtFeet.Count; i++)
+                void AddDeposit(Entity container, string direction, PutInContainerCommand deposit)
                 {
-                    var container = containersAtFeet[i];
-                    string label = $"Put in {container.GetDisplayName()}";
-                    var cargo = container.GetPart<PublicCargoStoragePart>() == null ? null : new PutInContainerCommand(container, item);
-                    var quote = cargo?.Validate(new InventoryContext(PlayerEntity, CurrentZone));
+                    var quote = deposit?.Validate(new InventoryContext(PlayerEntity, CurrentZone));
                     actions.Add(new ItemAction
                     {
-                        Label = label,
+                        Label = $"Put in {container.GetDisplayName()}" + direction,
                         Command = "put_container",
                         Container = container,
-                        CargoDeposit = cargo,
+                        DepositQuote = deposit,
                         DisabledReason = quote?.ErrorMessage
                     });
+                }
+
+                foreach (var container in InventorySystem.GetDepositContainers(PlayerEntity, CurrentZone))
+                    AddDeposit(container, "", container.HasPart<PublicCargoStoragePart>() ? new PutInContainerCommand(container, item) : null);
+                var at = CurrentZone.GetEntityCell(PlayerEntity);
+                foreach (var container in InventorySystem.AdjacentPackStorage(PlayerEntity, CurrentZone))
+                {
+                    var cell = CurrentZone.GetEntityCell(container);
+                    AddDeposit(container, " " + SoundingRodPart.Bearing(cell.X - at.X, cell.Y - at.Y),
+                        new PutInContainerCommand(container, item, PlayerEntity, CurrentZone));
                 }
             }
 
@@ -1553,7 +1559,7 @@ namespace CavesOfOoo.Rendering
                     break;
                 case "disassemble": completed = TryDisassembleViaCommand(item); break;
                 case "toggle_craftmark": completed = TryToggleCraftMarkViaCommand(item); break;
-                case "put_container": completed = TryPutInContainerViaCommand(item, action.Container, action.CargoDeposit); break;
+                case "put_container": completed = TryPutInContainerViaCommand(item, action.Container, action.DepositQuote); break;
                 case "open_carried_storage":
                     SetStorageExpanded(item, action.StorageContainer, !IsStorageExpanded(item, action.StorageContainer));
                     return;
@@ -1921,7 +1927,7 @@ namespace CavesOfOoo.Rendering
         /// Container flow seam: put selected item into a chosen nearby container
         /// through command execution.
         /// </summary>
-        private bool TryPutInContainerViaCommand(Entity item, Entity container, PutInContainerCommand quotedCargo)
+        private bool TryPutInContainerViaCommand(Entity item, Entity container, PutInContainerCommand depositQuote)
         {
             ClearActionStatus();
             if (item == null)
@@ -1934,7 +1940,7 @@ namespace CavesOfOoo.Rendering
             }
 
             var result = InventorySystem.ExecuteCommand(
-                quotedCargo ?? new PutInContainerCommand(container, item),
+                depositQuote ?? new PutInContainerCommand(container, item),
                 PlayerEntity,
                 CurrentZone);
 

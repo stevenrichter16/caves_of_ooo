@@ -1,3 +1,5 @@
+**December 15 • A place to leave a spare.** A traveler can cache a carried item in a visible hollow log from either side of the interaction. The same shortcut covers ordinary accessible storage. A cache does not become a freight or automatic supply point. [Play evidence](Verification/MachineSystems/LogCache20261215/README.md)
+
 **December 15 • Two stacks and two fires.** Switching the selected timber stack changed which one was spent while the eastern fire still gained ten fuel. A stored stack paid the camp hearth independently. [Play evidence](Verification/MachineSystems/PackFuel20261215/README.md)
 
 **Fuel choice in the field.** Extra fuel can matter now or after relighting. Distinguish that from wasted capacity. C on a new fire over steam still reaches the shared catch. [Play evidence](Verification/MachineSystems/VentCamp20261215/README.md)

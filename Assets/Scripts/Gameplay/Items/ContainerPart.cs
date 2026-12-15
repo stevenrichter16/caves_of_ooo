@@ -51,6 +51,21 @@ namespace CavesOfOoo.Core
         internal bool OffersStorageView => ParentEntity != null && !ParentEntity.HasTag("Corpse")
             && !ParentEntity.HasPart<ContainedLiquidSourcePart>();
 
+        internal bool InStorageReach(Entity actor, Zone zone, Cell openedAt) => openedAt != null
+            && ParentEntity?.GetPart<ContainerPart>() == this && zone?.GetEntityCell(ParentEntity) == openedAt
+            && CarriedStorage.ActorCurrent(actor, zone) && WorldResourceActions.Ground(ParentEntity, zone)
+            && DestructionSystem.IsWithinStrikeReach(actor, ParentEntity, zone);
+
+        // Only the pack shortcut needs to discover the destination. Opening a
+        // container has its own discovery path. Both require the same physical reach.
+        internal bool OffersAdjacentDeposit(Entity actor, Zone zone, Cell cell)
+            => OffersStorageView && !IsLocked && AllowsCleanAccess && Contents != null
+                && !ParentEntity.HasTag("Creature") && !ParentEntity.HasPart<BrainPart>()
+                && !ParentEntity.HasPart<DeliveryStoragePart>() && !ParentEntity.HasPart<PublicCargoStoragePart>()
+                && !PackableFixturePart.IsInertKit(ParentEntity) && !HeldFixtureActions.IsPlayerHeld(ParentEntity)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)
+                && InStorageReach(actor, zone, cell) && RepairAccessFailure(actor, zone) == null;
+
         /// <summary>Max items allowed. -1 = unlimited.</summary>
         public int MaxItems = -1;
         public bool OwnsInventoryReceipt(string command)=>ParentEntity?.GetPart<ContainerPart>()==this
