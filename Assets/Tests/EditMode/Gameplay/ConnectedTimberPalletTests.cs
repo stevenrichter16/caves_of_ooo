@@ -150,6 +150,108 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(actor, dagger.GetPart<PhysicsPart>().Equipped);
         }
 
+        InventoryAction[] TimberRows(Entity tool) => InventorySystem.GetActions(actor, tool)
+            .Where(row => row.Command?.StartsWith("CutTimber|", StringComparison.Ordinal) == true).ToArray();
+
+        Entity InSight(string blueprint, int x = 11)
+        {
+            var target = Place(blueprint, x);
+            var cell = zone.GetEntityCell(target);
+            cell.Explored = cell.IsVisible = true;
+            return target;
+        }
+
+        [TestCase("Tree", 3)] [TestCase("DeadTree", 2)] [TestCase("HollowLog", 1)]
+        [TestCase(Pallet, 2)] [TestCase(Rig, 2)] [TestCase("RepairTimberPile", 4)] [TestCase("SoddenWorksSalvage", 4)]
+        public void ChosenWoodToolReachesTheSameTimberAsTheGround(string source, int count)
+        {
+            var tool = Carry("Hatchet");
+            var stock = InSight(source);
+            var row = TimberRows(tool).Single();
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            StringAssert.Contains("east", row.Display);
+            StringAssert.Contains(stock.GetDisplayName(), row.Display);
+            StringAssert.Contains(count.ToString(), row.Display);
+            if (source == Rig) StringAssert.Contains("lose workshop", row.Hint);
+            Assert.AreEqual(row.Command, TimberRows(tool).Single().Command);
+            Assert.True(InventorySystem.PerformAction(actor, tool, row.Command, zone));
+            Assert.AreEqual(count, Packed + Ground);
+            Assert.True(stock.GetPart<HarvestablePart>().Harvested);
+            Assert.IsNull(zone.GetEntityCell(stock));
+            Assert.Contains(tool, Inventory.Objects);
+            Assert.False(InventorySystem.PerformAction(actor, tool, row.Command, zone));
+            Assert.AreEqual(count, Packed + Ground);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void ChosenWoodToolCanKeepOrGiveUpTheLog(bool chooseLog)
+        {
+            var tool = Carry("Hatchet");
+            Assert.True(InventorySystem.Equip(actor, tool));
+            var log = InSight("HollowLog", 9);
+            var tree = InSight("Tree");
+            var stock = log.GetPart<ContainerPart>();
+            var moss = Factory.CreateEntity("FireMoss");
+            Assert.True(stock.AddItem(moss));
+            var rows = TimberRows(tool);
+            Assert.AreEqual(2, rows.Length);
+            var west = rows.Single(a => a.Display.Contains("west"));
+            Assert.That(west.Hint, Does.Contain("spill").And.Contain("destroy").And.Not.Contain("moss"));
+            var east = rows.Single(a => a.Display.Contains("east"));
+            Assert.False((east.Hint ?? "").Contains("spill"));
+            Assert.True(InventorySystem.PerformAction(actor, tool, (chooseLog ? west : east).Command, zone));
+            Assert.AreEqual(chooseLog ? 1 : 3, Packed + Ground);
+            Assert.AreEqual(chooseLog, zone.GetEntityCell(log) == null);
+            Assert.AreEqual(!chooseLog, zone.GetEntityCell(tree) == null);
+            Assert.AreEqual(!chooseLog, stock.Contents.Contains(moss));
+            Assert.AreSame(chooseLog ? zone.GetCell(9,10) : null, zone.GetEntityCell(moss));
+            Assert.AreSame(actor, tool.GetPart<PhysicsPart>().Equipped);
+        }
+
+        [TestCase("Reeds")] [TestCase("DryBrush")] [TestCase("Bush")] [TestCase("Grass")] [TestCase("WoodenBarrel")]
+        public void ChosenWoodToolDoesNotTurnOrdinaryPlantsOrPropsIntoTimber(string source)
+        {
+            var tool = Carry("Hatchet");
+            InSight(source);
+            Assert.IsEmpty(TimberRows(tool));
+        }
+
+        [TestCase("hidden")] [TestCase("moved")] [TestCase("actor moved")] [TestCase("burning")]
+        [TestCase("concealed")] [TestCase("dropped")]
+        [TestCase("replaced")] [TestCase("yield")] [TestCase("broken")] [TestCase("late break")]
+        public void ChosenWoodToolCannotSwitchToolOrSource(string change)
+        {
+            var first = Carry("Hatchet");
+            Assert.True(InventorySystem.Equip(actor, first));
+            var chosen = Carry("Hatchet");
+            var log = InSight("HollowLog");
+            var cell = zone.GetEntityCell(log);
+            var moss = Factory.CreateEntity("FireMoss");
+            Assert.True(log.GetPart<ContainerPart>().AddItem(moss));
+            var row = TimberRows(chosen).Single();
+            if (change == "hidden") cell.IsVisible = false;
+            if (change == "moved") { zone.RemoveEntity(log); Assert.True(zone.AddEntity(log, 10, 11)); }
+            if (change == "concealed") log.GetPart<RenderPart>().Visible = false;
+            if (change == "dropped") Assert.True(InventorySystem.Drop(actor, chosen, zone));
+            if (change == "actor moved") { zone.RemoveEntity(actor); Assert.True(zone.AddEntity(actor, 11, 11)); }
+            if (change == "burning") Assert.True(log.ApplyEffect(new BurningEffect()));
+            if (change == "replaced") { zone.RemoveEntity(log); InSight("HollowLog"); }
+            if (change == "yield") log.GetPart<HarvestablePart>().YieldMax = 2;
+            if (change == "broken") Assert.True(chosen.ApplyEffect(new BrokenEffect()));
+            if (change == "late break") actor.AddPart(new BreakToolAfterAction { Tool = chosen });
+            Assert.False(InventorySystem.PerformAction(actor, chosen, row.Command, zone));
+            Assert.AreEqual(0, Packed + Ground);
+            Assert.False(log.GetPart<HarvestablePart>().Harvested);
+            Assert.Contains(moss, log.GetPart<ContainerPart>().Contents);
+            Assert.IsNull(zone.GetEntityCell(moss));
+            if (change is "late break" or "broken")
+            {
+                Assert.True(chosen.HasEffect<BrokenEffect>());
+                Assert.AreSame(cell, zone.GetEntityCell(log));
+                Assert.AreEqual(1, TimberRows(first).Length);
+            }
+        }
+
         sealed class BreakToolAfterAction : Part
         {
             public override string Name => "BreakToolAfterAction";

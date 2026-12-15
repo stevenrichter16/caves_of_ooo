@@ -1,3 +1,5 @@
+**December 15 • Choose the source without losing the tool choice.** Ordinary timber, storage and a workshop share the harvest transaction. The pack keeps the exact cutter and names the source, direction, quantity and irreversible cost. Ordinary reeds and brush do not grant stock. [Play evidence](Verification/MachineSystems/SoddenReeds20261215/README.md)
+
 **December 15 • Using a found cache.** A deliberate pack deposit can target an accessible visible neighbor by direction, using the same physical reach as Open. Recheck access before revealing any repair problem and through commit. Keep automatic material draws, personal fittings and cargo permissions separate. [Play evidence](Verification/MachineSystems/LogCache20261215/README.md)
 
 **December 15 • A chosen fuel has a destination.** The selected item names each reachable visible fire and shares the fire’s payment and burn forecast. Old timber retains its original recipe list. Validate the same unit through the whole transaction. [Play evidence](Verification/MachineSystems/PackFuel20261215/README.md)

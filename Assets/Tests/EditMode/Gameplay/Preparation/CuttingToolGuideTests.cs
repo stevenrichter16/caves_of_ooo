@@ -127,6 +127,7 @@ namespace CavesOfOoo.Tests
                 case "bad yield": item.GetPart<HarvestablePart>().YieldMax = 0; break;
             }
             var text = Guide(tool);
+            Assert.False(InventorySystem.GetActions(Actor, tool).Any(row => row.Command?.StartsWith("CutTimber|") == true));
             Assert.That(text, Does.Not.Contain("chop for timber (3)").And.Not.Contain("One action cuts one length"));
         }
 

@@ -21,6 +21,26 @@ namespace CavesOfOoo.Tests
         const string Timber = "SalvagedTimber";
 
         [Test]
+        public void GleanersDryBranchFromTheToolKeepsItsWeatherAndSpentChecks()
+        {
+            WithDryBranch((_, zone, actor, branch, clock) =>
+            {
+                clock.AdvanceClock(BranchWeatherTick(zone, 0, false));
+                var tool = content.Factory.CreateEntity("Hatchet");
+                var pack = actor.GetPart<InventoryPart>();
+                Assert.True(pack.AddObject(tool));
+                InventoryAction[] Offers() => InventorySystem.GetActions(actor, tool)
+                    .Where(a => a.Command?.StartsWith("CutTimber|", StringComparison.Ordinal) == true).ToArray();
+                var row = Offers().Single();
+                Assert.True(InventorySystem.PerformAction(actor, tool, row.Command, zone));
+                Assert.That(zone.GetEntityCell(branch), Is.SameAs(zone.GetCell(43, 8)));
+                Assert.True(branch.GetPart<HarvestablePart>().Harvested);
+                Assert.IsEmpty(Offers());
+                Assert.That(pack.Objects.Count(item => item.BlueprintName == Timber), Is.EqualTo(1));
+            });
+        }
+
+        [Test]
         public void GleanersDryBranchFreshFieldworkKeepsOneFixedOwnerAndOneOrdinaryYield()
         {
             WithDryBranch((manager, zone, actor, branch, clock) =>
@@ -72,6 +92,8 @@ namespace CavesOfOoo.Tests
                 if (tool == "Hatchet")
                     Assert.That(UseGuides.SectionText(pack.Objects.Single(o => o.BlueprintName == tool), zone, null, actor),
                         Does.Not.Contain("cut one salvaged timber"));
+                if (tool == "Hatchet") Assert.False(InventorySystem.GetActions(actor, pack.Objects.Single(o => o.BlueprintName == tool))
+                    .Any(row => row.Command?.StartsWith("CutTimber|") == true));
                 int tick = clock.TickCount;
                 Assert.That(OpenBranchHarvestRows(zone, actor), Is.Empty);
                 Assert.False(InventorySystem.PerformAction(actor, branch, "Harvest", zone));

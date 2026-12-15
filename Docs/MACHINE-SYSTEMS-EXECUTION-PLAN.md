@@ -1,3 +1,5 @@
+**December 15 • Cut from the tool.** The traveler could stow the tool in a hollow log but could only cut from C. Both routes now yield one timber and the same three items on the ground at 2170 through Continue. The Grovelands tree gave three and opened the way. Final 464/464 focused. Private player. [Play evidence](Verification/MachineSystems/SoddenReeds20261215/README.md)
+
 **December 15 • Store from the pack.** In Sodden, C and the selected haft each stored that exact haft in the hollow log east at 2140. Fresh Continue at 2160 kept the two original items and the haft. Only the haft came back at 2170. All 323 focused checks passed on both final runs. Private player only. [Play evidence](Verification/MachineSystems/LogCache20261215/README.md)
 
 **December 15 • Fuel from the pack.** The Workshop traveler picked which timber stack to spend and which of two fires to feed. Older timber also paid from a camp box. At Sill both kinds of oil matched the C route. Fresh Continue, 836 focused passes and private Mac verification. No public replacement. [Play evidence](Verification/MachineSystems/PackFuel20261215/README.md)

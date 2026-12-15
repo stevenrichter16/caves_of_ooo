@@ -249,7 +249,7 @@ namespace CavesOfOoo.Core
         }
 
         internal bool DoHarvest(Entity actor, Zone zone, InventoryTransaction transaction, Random suppliedRandom = null,
-            (string Product, int Season)? seasonalYield = null, string fixedChoice = null)
+            (string Product, int Season)? seasonalYield = null, string fixedChoice = null, Entity selectedTool = null)
         {
             // Retain this physical source even if a later callback detaches its Part.
             var source = ParentEntity;
@@ -261,7 +261,11 @@ namespace CavesOfOoo.Core
             string reason = Validate(actor, zone, seasonalYield?.Season, out bool carried, out var sourceCell, out var dropCell);
             if (reason != null) return Reject(actor, reason);
             bool needsHatchet = NeedsHatchet;
-            var hatchet = needsHatchet ? MaterialCuttingWorkReceipt.Resolve(actor, source, zone, woodStock: true) : null;
+            // A choice made on the tool must not silently borrow a spare.
+            if (selectedTool != null && !needsHatchet) return Reject(actor, "source-changed");
+            var hatchet = !needsHatchet ? null : selectedTool != null
+                ? MaterialCuttingWorkReceipt.ForTool(actor, source, selectedTool, zone, woodStock: true)
+                : MaterialCuttingWorkReceipt.Resolve(actor, source, zone, woodStock: true);
             if (needsHatchet && hatchet == null)
             {
                 MessageLog.Add(HatchetRequired);

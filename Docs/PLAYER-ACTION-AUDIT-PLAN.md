@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-From the same Sodden outing at (47,4), examine the reeds immediately north and south. Compare what the ground and a carried tool offer with another visible plant. Is there a supported use for what the traveler sees? Check existing materials and consumers before inventing any new yield.
+The same traveler walked to (58,16) beside the greatdew. Can they see the risk before stepping on it, and if held can they tell which actions will advance the hold? Compare the path around the plant and check the wine-leaf sundew too.
+
+## Choose timber from the carried tool
+
+A hatchet beside a hollow log could be stored in it but had no direct cutting choice. The new action keeps the exact tool, warns before spilling the contents and uses the ordinary harvest. All eight sources checked. Plain reeds remain unchanged. [Play evidence](Verification/MachineSystems/SoddenReeds20261215/README.md)
 
 ## Leave a spare item in a hollow log
 

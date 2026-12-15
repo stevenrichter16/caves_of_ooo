@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Anatomy;
@@ -13,14 +14,26 @@ namespace CavesOfOoo.Core
         public bool WoodStock;
         public int Order => 35;
 
-        public bool OwnsInventoryReceipt(string command) => ScraperPart.IsBladeCommand(command);
+        const string TimberKey = "CutTimber";
+        static bool TimberCommand(string command) => command?.StartsWith(TimberKey + "|", StringComparison.Ordinal) == true;
+
+        public bool OwnsInventoryReceipt(string command) => TimberCommand(command) || ScraperPart.IsBladeCommand(command);
 
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == WorldInteractionSystem.WorldCellActionsEvent)
                 ScraperPart.AddBladeRows(ParentEntity, e);
+            if (e.ID == "GetInventoryActions" && WoodStock && e.GetParameter<Cell>("WorldToolCell") == null)
+            {
+                var actor = e.GetParameter<Entity>("Actor");
+                var zone = actor?.SpatialZone;
+                if (ParentEntity != null && RouteWorkMenu.ActorReady(actor, zone))
+                    RouteWorkMenu.Rows(ParentEntity, actor, zone, e.GetParameter<InventoryActionList>("Actions"),
+                        TimberChoices(actor, zone), true, packSource: this);
+            }
             if (e.ID == "InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command"))
-                && ScraperPart.WorkWithBlade(ParentEntity, e))
+                && (TimberCommand(e.GetStringParameter("Command"))
+                    ? RouteWorkMenu.Act(ParentEntity, e, this) : ScraperPart.WorkWithBlade(ParentEntity, e)))
             {
                 e.Handled = true;
                 return false;
@@ -28,37 +41,73 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        // Prefer an ordinary source over a container or a workshop. Give one
-        // example, even in a forest, and leave the actual choice to the C menu.
-        static string NearbyTimber(Entity actor, Zone zone)
+        // The guide and the pack see the same stock. Prefer ordinary wood to
+        // destroying storage or a workshop, without choosing for the player.
+        static IEnumerable<(Entity Target, HarvestablePart Stock, Cell Cell, string Bearing, string Action, int Cost)>
+            NearbyTimber(Entity actor, Zone zone)
         {
             var origin = zone?.GetEntityCell(actor);
-            if (origin == null) return null;
-            string example = null;
-            int best = int.MaxValue;
+            if (origin == null) yield break;
             for (int y = origin.Y - 1; y <= origin.Y + 1; y++)
             for (int x = origin.X - 1; x <= origin.X + 1; x++)
             {
                 var cell = zone.GetCell(x, y);
-                if (cell?.IsVisible != true || !cell.Explored) continue;
+                if (!RouteWorkMenu.Visible(cell)) continue;
                 foreach (var target in cell.Objects)
                 {
                     if (target?.GetPart<HarvestablePart>() is not HarvestablePart stock
                         || !WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)
-                        || stock.TimberActionFor(actor, zone) is not string label) continue;
-                    bool container = target.HasPart<ContainerPart>();
-                    int priority = FieldWorkRigRules.IsRig(target) ? 2 : container ? 1 : 0;
-                    if (priority >= best) continue;
-                    best = priority;
-                    string direction = (y < origin.Y ? "north" : y > origin.Y ? "south" : "")
-                        + (x < origin.X ? "west" : x > origin.X ? "east" : "");
-                    string where = cell == origin ? "underfoot" : "to the " + direction;
-                    example = $"Press C and select the {target.GetDisplayName()} {where}.\nChoose \"{label}\"."
-                        + (container ? "\n" + HarvestablePart.TimberSpillWarning : "");
-                    if (priority == 0) return example;
+                        || stock.TimberActionFor(actor, zone) is not string action) continue;
+                    string bearing = cell == origin ? "underfoot" : SoundingRodPart.Bearing(x - origin.X, y - origin.Y);
+                    int cost = FieldWorkRigRules.IsRig(target) ? 2 : target.HasPart<ContainerPart>() ? 1 : 0;
+                    yield return (target, stock, cell, bearing, action, cost);
                 }
             }
-            return example;
+        }
+
+        static string TimberGuide(Entity actor, Zone zone)
+        {
+            var best = NearbyTimber(actor, zone).OrderBy(row => row.Cost).FirstOrDefault();
+            if (best.Target == null) return null;
+            string where = best.Bearing == "underfoot" ? best.Bearing : "to the " + best.Bearing;
+            return $"Press C and select the {best.Target.GetDisplayName()} {where}.\nChoose \"{best.Action}\"."
+                + (best.Target.HasPart<ContainerPart>() ? "\n" + HarvestablePart.TimberSpillWarning : "");
+        }
+
+        IEnumerable<RouteWorkMenu.Entry> TimberChoices(Entity actor, Zone zone)
+        {
+            var tool = ParentEntity;
+            var origin = zone.GetEntityCell(actor);
+            foreach (var (target, stock, cell, bearing, action, cost) in NearbyTimber(actor, zone).OrderBy(row => row.Cost))
+            {
+                // Only promise a quantity where the stock guarantees it.
+                if (stock.YieldMin != stock.YieldMax || stock.YieldChance != 100) continue;
+                var selected = MaterialCuttingWorkReceipt.ForTool(actor, target, tool, zone, woodStock: true);
+                if (selected == null) continue;
+                int count = stock.YieldMin;
+                string name = target.GetDisplayName(), id = target.ID;
+                var storage = target.GetPart<ContainerPart>();
+                bool workshop = FieldWorkRigRules.IsRig(target);
+                string verb = workshop || action.StartsWith("dismantle", StringComparison.OrdinalIgnoreCase) ? "Dismantle" : "Cut";
+                bool Current() => RouteWorkMenu.ActorReady(actor, zone) && zone.GetEntityCell(actor) == origin
+                    && RouteWorkMenu.Visible(cell) && selected.Current() && target.ID == id && stock.ParentEntity == target
+                    && target.GetPart<HarvestablePart>() == stock && target.GetPart<ContainerPart>() == storage
+                    && stock.YieldBlueprint == "SalvagedTimber" && stock.YieldMin == count && stock.YieldMax == count && stock.YieldChance == 100;
+                yield return new RouteWorkMenu.Entry
+                {
+                    Actor = actor, Zone = zone, Cell = cell, Key = TimberKey, Claims = new[] { target },
+                    Label = $"{verb} {name} {bearing} ({count} timber)",
+                    Hint = storage != null ? HarvestablePart.TimberSpillWarning
+                        : workshop ? "You lose workshop access here. Dismantling cannot be undone."
+                        : "One turn. Excess timber stays on the ground.",
+                    Before = () => Current() && WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)
+                        && target.GetDisplayName() == name && FieldWorkRigRules.IsRig(target) == workshop
+                        && stock.TimberActionFor(actor, zone) == action,
+                    Apply = tx => stock.DoHarvest(actor, zone, tx, selectedTool: tool),
+                    After = () => Current() && stock.Harvested
+                        && (stock.RetainsFixedSource ? zone.GetEntityCell(target) == cell : target.SpatialZone == null)
+                };
+            }
         }
 
         /// <summary>Describe existing material-side work without gathering a
@@ -78,7 +127,7 @@ namespace CavesOfOoo.Core
             {
                 bool carried = UseGuides.CarriedBy(context.Viewer, owner);
                 bool ready = carried && MaterialCuttingWorkReceipt.Usable(context.Viewer, owner, context.Zone, woodStock: true);
-                string nearby = ready ? NearbyTimber(context.Viewer, context.Zone) : null;
+                string nearby = ready ? TimberGuide(context.Viewer, context.Zone) : null;
                 guide.How.Add(nearby ?? "Press C toward a tree or hollow log and choose Chop for timber.");
                 (nearby == null ? guide.Choices : guide.Notes).Add("Cut living or dead trees, hollow logs or a dry, exposed fallen branch. "
                     + "Pallets, fallen frames and field work rigs also yield timber.");
@@ -213,9 +262,9 @@ namespace CavesOfOoo.Core
         }
         internal static bool Usable(Entity actor, Entity tool, Zone zone, bool woodStock = false)
             => Available(actor, null, tool, zone, woodStock);
-        internal static MaterialCuttingWorkReceipt ForTool(Entity actor, Entity source, Entity tool, Zone zone)
-            => Available(actor, source, tool, zone, false)
-                ? new MaterialCuttingWorkReceipt(actor, source, tool, zone, false) : null;
+        internal static MaterialCuttingWorkReceipt ForTool(Entity actor, Entity source, Entity tool, Zone zone, bool woodStock = false)
+            => Available(actor, source, tool, zone, woodStock)
+                ? new MaterialCuttingWorkReceipt(actor, source, tool, zone, woodStock) : null;
         static bool OwnedOptional<T>(Entity item) where T:Part
         {var parts=item.Parts.OfType<T>().ToArray();return parts.Length<=1 && parts.All(p=>p.ParentEntity==item);}
         internal static MaterialCuttingWorkReceipt Resolve(Entity actor,Entity source,Zone zone,bool woodStock=false)
