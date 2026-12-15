@@ -76,6 +76,237 @@ namespace CavesOfOoo.Tests
             Assert.False(Actor.HasPart<RecipeKnowledgePart>());
         }
 
+        [TestCase("GodRecipeBook", true)]
+        [TestCase("LanternOilRecipe", false)]
+        public void AnUnreadGroundRecipeBookTeachesThroughOneWorldActionWithoutPickingItUp(string blueprint, bool teachesAll)
+        {
+            var book = InspectableBook(blueprint);
+            var ground = Zone.GetEntityCell(book);
+            var row = GroundReading(book);
+            Assert.False(row.IsDisabled);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.False(Actor.HasPart<RecipeKnowledgePart>(), "looking at the menu grants no lesson");
+            Assert.False(Act(book, RecipeBookPart.ReadCommand), "a carried read command cannot authorize a ground read");
+
+            var probe = new GroundReadProbe();
+            Actor.AddPart(probe);
+            Clock.AddEntity(Actor);
+            Clock.ProcessUntilPlayerTurn();
+            var host = new GameObject("Ground recipe book input test");
+            try
+            {
+                var input = host.AddComponent<InputHandler>();
+                input.PlayerEntity = Actor;
+                input.CurrentZone = Zone;
+                input.TurnManager = Clock;
+                var choose = typeof(InputHandler).GetMethod("ExecuteWorldActionSelection", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(choose);
+                choose.Invoke(input, new object[] { row, book, ground, false });
+                var learned = Actor.GetPart<RecipeKnowledgePart>();
+                Assert.NotNull(learned);
+                Assert.AreEqual(teachesAll, learned.KnowsAll);
+                Assert.True(learned.Knows("make_ward_oil"));
+                if (!teachesAll) CollectionAssert.AreEqual(new[] { "make_ward_oil" }, learned.KnownIds);
+                Assert.AreEqual(1, probe.PaidTurns);
+                Assert.Zero(probe.Pickups);
+                Assert.AreSame(ground, Zone.GetEntityCell(book));
+                Assert.IsNull(book.GetPart<PhysicsPart>().InInventory);
+                Assert.False(Pack.Contains(book));
+                Assert.True(MessageLog.HasPendingAnnouncement);
+
+                var repeat = GroundReading(book);
+                Assert.AreEqual("no-new-recipes", repeat.DisabledCode);
+                choose.Invoke(input, new object[] { row, book, ground, false });
+                Assert.AreEqual(1, probe.PaidTurns, "the old selection cannot charge another action");
+                Assert.AreSame(learned, Actor.GetPart<RecipeKnowledgePart>());
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
+        }
+
+        [Test]
+        public void APartlyKnownGroundBookNamesAndTeachesOnlyItsNewAvailableLesson()
+        {
+            var known = new RecipeKnowledgePart { KnownIds = new[] { "bandage" } };
+            Actor.AddPart(known);
+            var book = LessonBook("bandage, retired-recipe, shape_haft, shape_haft");
+            PutBookOnFloor(book);
+            var row = GroundReading(book);
+            Assert.That(row.Display, Does.Contain("1 new recipe"));
+            Assert.That(row.Hint, Does.Contain("rough field haft").And.Not.Contain("retired-recipe"));
+            Assert.True(ChooseRow(row, 10, 11));
+            Assert.That(known.KnownIds, Is.EqualTo(new[] { "bandage", "shape_haft" }));
+            Assert.False(known.KnowsAll);
+            Assert.AreEqual((10, 11), Zone.GetEntityPosition(book));
+        }
+
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void AQuotedGroundReadCannotFollowItsBookToAnotherCellOrThePack(bool duringAction, bool intoPack)
+        {
+            var book = InspectableBook("GodRecipeBook");
+            var row = GroundReading(book);
+            Assert.False(row.IsDisabled);
+            int hp = Actor.GetStatValue("Hitpoints");
+            int tick = Clock.TickCount;
+            bool moved = false;
+            void Relocate()
+            {
+                moved = intoPack ? Zone.RemoveEntity(book) && Pack.AddObject(book) : Zone.MoveEntity(book, 11, 10);
+                if (duringAction) Actor.GetStat("Hitpoints").BaseValue -= 3;
+            }
+
+            if (duringAction) Actor.AddPart(new GroundReadProbe { Interrupt = Relocate });
+            else Relocate();
+
+            Assert.False(Act(book, row.Command));
+            Assert.True(moved);
+            Assert.AreEqual(hp - (duringAction ? 3 : 0), Actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual(intoPack ? (-1, -1) : (11, 10), Zone.GetEntityPosition(book));
+            Assert.AreSame(intoPack ? Actor : null, book.GetPart<PhysicsPart>().InInventory);
+            Assert.False(Actor.HasPart<RecipeKnowledgePart>());
+            Assert.False(MessageLog.HasPendingAnnouncement);
+            Assert.AreEqual(tick, Clock.TickCount);
+        }
+
+        [TestCase("unseen")]
+        [TestCase("hidden book")]
+        [TestCase("out of reach")]
+        [TestCase("stunned reader")]
+        public void AnOldReadRowCannotBypassCurrentDisclosureReachOrActionBlock(string changed)
+        {
+            var book = InspectableBook("LanternOilRecipe");
+            var quote = GroundReading(book);
+            switch (changed)
+            {
+                case "unseen": Zone.GetEntityCell(book).IsVisible = false; break;
+                case "hidden book": book.GetPart<RenderPart>().Visible = false; break;
+                case "out of reach": Assert.True(Zone.MoveEntity(Actor, 10, 9)); break;
+                case "stunned reader": Assert.True(Actor.ApplyEffect(new StunnedEffect(duration: 3))); break;
+            }
+
+            Assert.False(WorldInteractionSystem.GatherActions(book, Actor).Any(row => row.Name == RecipeBookPart.ReadCommand && !row.IsDisabled));
+            Assert.False(Act(book, quote.Command));
+            Assert.False(Actor.HasPart<RecipeKnowledgePart>());
+            Assert.False(MessageLog.HasPendingAnnouncement);
+        }
+
+        [TestCase("private")]
+        [TestCase("merchant stock")]
+        [TestCase("locked chest")]
+        public void BooksInPrivateCustodyCannotTeachThroughTheWorld(string custody)
+        {
+            var book = InspectableBook("LanternOilRecipe");
+            var quote = GroundReading(book);
+            if (custody == "locked chest")
+            {
+                var box = Place("Chest").GetPart<ContainerPart>();
+                Assert.True(Zone.RemoveEntity(book));
+                Assert.True(box.AddItem(book));
+                box.Locked = true;
+                Assert.Contains(book, box.Contents);
+            }
+            else if (custody == "merchant stock")
+            {
+                var merchant = Place("Merchant");
+                Assert.True(Zone.RemoveEntity(book));
+                Assert.True(merchant.GetPart<InventoryPart>().AddObject(book));
+                Assert.AreSame(merchant, book.GetPart<PhysicsPart>().InInventory);
+            }
+            else book.SetTag("Owned");
+
+            Assert.False(WorldInteractionSystem.GatherActions(book, Actor).Any(row => row.Name == RecipeBookPart.ReadCommand && !row.IsDisabled));
+            Assert.False(Act(book, quote.Command));
+            Assert.False(Act(book, RecipeBookPart.ReadCommand));
+            Assert.False(Actor.HasPart<RecipeKnowledgePart>());
+            Assert.False(MessageLog.HasPendingAnnouncement);
+        }
+
+        [Test]
+        public void AWeaponSchematicOnTheGroundDoesNotOfferRecipeBookLessons()
+        {
+            var schematic = InspectableBook("SchematicHonedEdge");
+            Assert.False(schematic.HasPart<RecipeBookPart>());
+            Assert.False(WorldInteractionSystem.GatherActions(schematic, Actor)
+                .Any(row => row.Name == RecipeBookPart.ReadCommand));
+            Assert.False(Actor.HasPart<RecipeKnowledgePart>());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ADepletedGroundBookCannotTeachEvenIfItWasPreviouslyQuoted(bool depletedDuringRead)
+        {
+            var book = InspectableBook("LanternOilRecipe");
+            var stack = book.GetPart<StackerPart>();
+            if (stack == null)
+            {
+                stack = new StackerPart();
+                book.AddPart(stack);
+            }
+            var quote = GroundReading(book);
+            Assert.False(quote.IsDisabled);
+            int health = Actor.GetStatValue("Hitpoints");
+            if (depletedDuringRead)
+                Actor.AddPart(new GroundReadProbe { Interrupt = () =>
+                {
+                    stack.StackCount = 0;
+                    Actor.GetStat("Hitpoints").BaseValue -= 3;
+                } });
+            else
+            {
+                stack.StackCount = 0;
+                Assert.False(WorldInteractionSystem.GatherActions(book, Actor)
+                    .Any(row => row.Name == RecipeBookPart.ReadCommand && !row.IsDisabled));
+            }
+
+            Assert.False(Act(book, quote.Command));
+            Assert.AreEqual(0, stack.StackCount);
+            Assert.AreEqual(health - (depletedDuringRead ? 3 : 0), Actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual((10, 11), Zone.GetEntityPosition(book));
+            Assert.False(Actor.HasPart<RecipeKnowledgePart>());
+            Assert.False(MessageLog.HasPendingAnnouncement);
+        }
+
+        private Entity InspectableBook(string blueprint)
+        {
+            MessageLog.Clear();
+            var book = Carry(blueprint);
+            PutBookOnFloor(book);
+            return book;
+        }
+
+        private void PutBookOnFloor(Entity book)
+        {
+            Assert.True(Pack.RemoveObject(book));
+            Assert.True(Zone.AddEntity(book, 10, 11));
+            foreach (var cell in new[] { Zone.GetCell(10, 10), Zone.GetCell(10, 11), Zone.GetCell(11, 10) })
+                cell.IsVisible = cell.Explored = true;
+        }
+
+        private InventoryAction GroundReading(Entity book)
+        {
+            var cell = Zone.GetEntityCell(book);
+            Assert.NotNull(cell);
+            var row = CellMenu(cell.X, cell.Y).SingleOrDefault(action => action.Name == RecipeBookPart.ReadCommand);
+            Assert.NotNull(row, "The visible adjacent book needs a read action on its normal world menu.");
+            return row;
+        }
+
+        private sealed class GroundReadProbe : Part
+        {
+            public int PaidTurns, Pickups;
+            public Action Interrupt;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "EndTurn") PaidTurns++;
+                if (e.ID == "BeforePickup") Pickups++;
+                if (e.ID == "AfterInventoryAction") Interrupt?.Invoke();
+                return true;
+            }
+        }
+
         [Test]
         public void WorkbenchRecognizesOnlyACraftedHoeAndOnlyWhenTheActionCommits()
         {

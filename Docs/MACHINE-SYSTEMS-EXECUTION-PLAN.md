@@ -1,3 +1,5 @@
+**December 14 — Read a recipe book on the ground.** At Cinderhold the full catalog took one turn. At Sill the elder’s paper taught only ward oil. Both original books stayed on their tiles through Continue. [Ground-book playtest](Verification/MachineSystems/GroundRecipeBooks20261214/README.md)
+
 **December 14 — Take one from a pile or crate.** At Cinderhold the traveler kept their clay and took one of two dried meats. The original stack stayed on the ground or inside the same crate. After Continue the traveler ate the carried piece. Keyboard, pointer and virtual controller input each worked. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)
 
 **December 14 — Trade the quantity a purse can cover.** Ostrel bought two of four bog sap for 6 drams. Two single sales gave the same payout. With 100 drams he took all four for 12. At another Sill counter, a traveler sold one healing tonic to afford one gladroot seed. [Sill cash trade playtest](Verification/MachineSystems/AffordableTrade20261214/README.md)

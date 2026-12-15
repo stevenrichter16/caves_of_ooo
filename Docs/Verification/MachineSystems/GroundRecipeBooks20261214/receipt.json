@@ -1,0 +1,115 @@
+{
+  "baseCommit": "7c505c8e1",
+  "platform": "macOS, Apple M5, Unity 6000.3.4f1, private GameBootstrap player",
+  "tests": {
+    "widePassed": 393,
+    "finalCustodyPassed": 73,
+    "distinctPassingFinalCases": 436,
+    "oldRecipeBookFixtureReplaced": true,
+    "originalGroundFailures": 2,
+    "stackInterruptionFailuresBeforeGuard": 2
+  },
+  "play": {
+    "ground-master": {
+      "before": {
+        "blueprint": "GodRecipeBook",
+        "book": "17530",
+        "cell": [
+          64,
+          7
+        ],
+        "inventoryOwner": 0,
+        "tick": 4300,
+        "hp": "33/40",
+        "hasExplicitWardOilId": false,
+        "knowsAllRecipes": false
+      },
+      "after": {
+        "blueprint": "GodRecipeBook",
+        "book": "17530",
+        "cell": [
+          64,
+          7
+        ],
+        "inventoryOwner": 0,
+        "tick": 4310,
+        "hp": "33/40",
+        "hasExplicitWardOilId": false,
+        "knowsAllRecipes": true
+      },
+      "freshContinue": {
+        "blueprint": "GodRecipeBook",
+        "book": "17530",
+        "cell": [
+          64,
+          7
+        ],
+        "inventoryOwner": 0,
+        "tick": 4310,
+        "hp": "33/40",
+        "hasExplicitWardOilId": false,
+        "knowsAllRecipes": true
+      }
+    },
+    "sill-book": {
+      "before": {
+        "blueprint": "LanternOilRecipe",
+        "book": "12598",
+        "cell": [
+          71,
+          11
+        ],
+        "inventoryOwner": 0,
+        "tick": 2520,
+        "hp": "40/40",
+        "hasExplicitWardOilId": false,
+        "knowsAllRecipes": false
+      },
+      "after": {
+        "blueprint": "LanternOilRecipe",
+        "book": "12598",
+        "cell": [
+          71,
+          11
+        ],
+        "inventoryOwner": 0,
+        "tick": 2530,
+        "hp": "40/40",
+        "hasExplicitWardOilId": true,
+        "knowsAllRecipes": false
+      },
+      "freshContinue": {
+        "blueprint": "LanternOilRecipe",
+        "book": "12598",
+        "cell": [
+          71,
+          11
+        ],
+        "inventoryOwner": 0,
+        "tick": 2530,
+        "hp": "40/40",
+        "hasExplicitWardOilId": true,
+        "knowsAllRecipes": false
+      }
+    }
+  },
+  "controls": {
+    "originalCinderholdTakeThenRead": {
+      "start": 4300,
+      "end": 4320
+    },
+    "sillReadFromPack": {
+      "book": 12598,
+      "end": 2530,
+      "keptInPack": true
+    }
+  },
+  "saveCompatibility": {
+    "tick": 24337,
+    "hp": "11/43",
+    "drams": 705,
+    "carriedEntries": 32,
+    "temperedSword": 2075,
+    "fourOriginalFilesMatched": true
+  }
+}

@@ -180,6 +180,106 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("timber", lesson.Next(actor).Direction.ToLowerInvariant());
         }
 
+        [TestCase(10)] [TestCase(11)] [TestCase(15)]
+        public void WorkbenchGuidesToAnAccessibleGroundBookWithoutRequiringPickup(int bookX)
+        {
+            var lesson = GuidedLesson.All.Single(l => l.Id == GuidedLesson.Workbench);
+            var zone = WorkbenchGround();
+            var book = PlaceWorkbenchBook(zone, bookX);
+            var step = lesson.Next(StoryletPart.LocalPlayer);
+            Assert.AreSame(zone.GetEntityCell(book), step.Target);
+            if (bookX <= 11)
+            {
+                StringAssert.Contains("Use C", step.Direction);
+                StringAssert.Contains("choose Read", step.Direction);
+                StringAssert.Contains("Everything here", step.Direction);
+                StringAssert.DoesNotContain("pick it up", step.Direction);
+                Assert.True(WorldInteractionSystem.GatherActions(book, StoryletPart.LocalPlayer)
+                    .Any(row => row.Name == RecipeBookPart.ReadCommand && !row.IsDisabled));
+            }
+            else StringAssert.Contains("Walk east", step.Direction);
+            Assert.False(StoryletPart.LocalPlayer.HasPart<RecipeKnowledgePart>());
+            Assert.IsEmpty(StoryletPart.LocalPlayer.GetPart<InventoryPart>().Objects);
+            Assert.AreSame(zone.GetCell(bookX, 10), zone.GetEntityCell(book));
+        }
+
+        [TestCase("hidden")] [TestCase("unexplored")] [TestCase("out of sight")]
+        [TestCase("owned")] [TestCase("unrelated lessons")]
+        public void WorkbenchDoesNotPointToUnknownPrivateOrUnhelpfulGroundBooks(string condition)
+        {
+            var zone = WorkbenchGround();
+            var book = PlaceWorkbenchBook(zone, 11);
+            var cell = zone.GetEntityCell(book);
+            if (condition == "hidden") book.GetPart<RenderPart>().Visible = false;
+            if (condition == "unexplored") cell.Explored = false;
+            if (condition == "out of sight") cell.IsVisible = false;
+            if (condition == "owned") book.Properties["OwnerID"] = "someone else";
+            if (condition == "unrelated lessons")
+            {
+                book.GetPart<RecipeBookPart>().TeachAll = false;
+                book.GetPart<RecipeBookPart>().RecipeIds = "bandage";
+            }
+            var step = GuidedLesson.All.Single(l => l.Id == GuidedLesson.Workbench).Next(StoryletPart.LocalPlayer);
+            Assert.IsNull(step.Target);
+            StringAssert.Contains("Find your God Recipe Book", step.Direction);
+        }
+
+        [Test] public void WorkbenchSkipsPrivateBooksAndPreservesPackAndPackedBookGuidance()
+        {
+            var lesson = GuidedLesson.All.Single(l => l.Id == GuidedLesson.Workbench);
+            var zone = WorkbenchGround();
+            PlaceWorkbenchBook(zone, 11).Properties["OwnerID"] = "someone else";
+            var publicBook = PlaceWorkbenchBook(zone, 14);
+            Assert.AreSame(zone.GetEntityCell(publicBook), lesson.Next(StoryletPart.LocalPlayer).Target);
+
+            var pack = StoryletPart.LocalPlayer.GetPart<InventoryPart>();
+            var carried = WorkbenchBook("carried book");
+            Assert.True(pack.AddObject(carried));
+            var packedStep = lesson.Next(StoryletPart.LocalPlayer);
+            Assert.IsNull(packedStep.Target);
+            StringAssert.Contains("Select carried book", packedStep.Direction);
+            StringAssert.Contains("Read action", packedStep.Direction);
+
+            var satchel = new Entity { ID = "lesson-satchel", BlueprintName = "FieldSatchel" };
+            satchel.AddPart(new PhysicsPart { Takeable = true });
+            satchel.AddPart(new RenderPart { DisplayName = "field satchel" });
+            satchel.AddPart(new ContainerLoadPart());
+            satchel.AddPart(new ContainerPart());
+            Assert.True(pack.RemoveObject(carried));
+            Assert.True(satchel.GetPart<ContainerPart>().AddItem(carried));
+            Assert.True(pack.AddObject(satchel));
+            var storedStep = lesson.Next(StoryletPart.LocalPlayer);
+            Assert.IsNull(storedStep.Target);
+            StringAssert.Contains("Take the recipe book out of field satchel", storedStep.Direction);
+            Assert.AreSame(satchel, carried.GetPart<PhysicsPart>().InInventory);
+        }
+
+        Zone WorkbenchGround()
+        {
+            var actor = StoryletPart.LocalPlayer;
+            actor.ID = "workbench-reader";
+            actor.AddPart(new PhysicsPart());
+            actor.AddPart(new InventoryPart { MaxWeight = 100 });
+            var zone = new Zone("workbench lesson");
+            Assert.True(zone.AddEntity(actor, 10, 10));
+            return zone;
+        }
+        static Entity WorkbenchBook(string name)
+        {
+            var book = new Entity { ID = name, BlueprintName = RecipeBookPart.StarterBlueprint };
+            book.AddPart(new PhysicsPart { Takeable = true });
+            book.AddPart(new RenderPart { DisplayName = name, Visible = true });
+            book.AddPart(new RecipeBookPart { TeachAll = true });
+            return book;
+        }
+        static Entity PlaceWorkbenchBook(Zone zone, int x)
+        {
+            var book = WorkbenchBook("ground book " + x);
+            Assert.True(zone.AddEntity(book, x, 10));
+            zone.GetCell(x, 10).IsVisible = zone.GetCell(x, 10).Explored = true;
+            return book;
+        }
+
         void State(GamepadState state) { InputSystem.QueueStateEvent(pad, state); InputSystem.Update(); InputHelper.GetKey(KeyCode.None); }
         void Press(GamepadButton button) { State(new GamepadState()); State(new GamepadState().WithButton(button)); Assert.True(ui.HandleInput()); State(new GamepadState()); }
     }

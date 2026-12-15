@@ -1,3 +1,5 @@
+**Second pass — Read a method on site.** The traveler can consult the elder’s loose paper and plan a trip for ward oil ingredients, or take the paper along to the warden. [Ground-book playtest](Verification/MachineSystems/GroundRecipeBooks20261214/README.md)
+
 **Second pass — Leave part of the load for later.** Partial pickup lets a traveler collect a small usable amount while keeping room for another find. The same action applies to food, materials and unsellable loose reagents. Tested on a Cinderhold pile and open crate. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)
 
 **Second pass — Sell part of a harvest.** A cash-poor buyer can take a smaller quantity of an ordinary resource. The traveler can keep the rest, or turn a sale into enough money for a needed purchase on the same visit. [Sill cash trade playtest](Verification/MachineSystems/AffordableTrade20261214/README.md)

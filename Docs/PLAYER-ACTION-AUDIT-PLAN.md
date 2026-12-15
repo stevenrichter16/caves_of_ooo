@@ -11,6 +11,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Read a reachable book
+
+Try Read on the book underfoot. Check what the traveler learned, where the book ends up and what the journal tells them on return. Compare both types of recipe book with reading from the pack and trying to read unbought stock. [Ground-book playtest](Verification/MachineSystems/GroundRecipeBooks20261214/README.md)
+
 ## Take one when the whole stack is too heavy
 
 With three pounds free and two two-pound rations in sight, try taking one from the pile, then from an open crate. Check the pack, the remainder, the turn cost and fresh Continue. Compare with taking both immediately when both fit. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)

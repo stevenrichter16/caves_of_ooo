@@ -1,3 +1,5 @@
+**Read where the item lies.** Learning a method costs the same turn from a reachable public book as it does from the pack. Physical possession is a separate requirement for jobs that need the paper. [Ground-book playtest](Verification/MachineSystems/GroundRecipeBooks20261214/README.md)
+
 **Carry part of a harvest.** A traveler can take one physically separable unit from a visible loose stack or an accessible ordinary container, keeping its material, label and source history. Whole pickup stays immediate when it fits. Reserved freight and mission custody retain their own transfer rules. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)
 
 **A price needs someone who can pay it.** A cash quote shows how many units the buyer can afford. Choosing that quantity is separate from confirming the trade. Use the existing price for each lot so rounding and local demand carry through. [Sill cash trade playtest](Verification/MachineSystems/AffordableTrade20261214/README.md)

@@ -31,7 +31,7 @@ namespace CavesOfOoo.Core
             new GuidedLesson(Trade, "Trading", "Your first exchange", "Buy, sell, or barter something you choose. Review the price before you commit.", "Talk to a merchant. Choose Trade. Select an item on the buy or sell side, review the quantity and price, then confirm. You can also compose a barter deal.", TradeStep),
             new GuidedLesson(Freight, "Hauling", "Hire a local porter", "Pack a real clay shipment, agree a fare, and have the porter deliver it to the receiving shelf.", "Bring fire clay or prepared lining clay to the Gleaners’ loading marker. Use C on the pile. In Everything here, choose small lining clay box, Open, then Store from pack. Leave the packed box on the marker. Stand beside the porter and marker. In Everything here, choose clay loading marker, then Hire porter. Stay in the district until delivery.", FreightStep),
             new GuidedLesson(Workbench, "Crafting", "From book to workbench", "Learn a recipe and turn two pieces of salvaged timber into a wooden hoe.",
-                "Open your pack (I) and choose Inventory. Read the God Recipe Book. Carry two sound salvaged timber in one stack. Open Crafting, choose Recipes, then Tools & gear. Select wooden hoe and craft it. The hoe lets you till open grass for planting.", WorkbenchStep)
+                "Read the God Recipe Book in your pack (I), or use C on that book on the ground and choose Read. If the tile is crowded, choose Everything here, then the book. Carry two sound salvaged timber in one stack. Open Crafting, choose Recipes, then Tools & gear. Select wooden hoe and craft it. The hoe lets you till open grass for planting.", WorkbenchStep)
         });
 
         // A self-directed lesson is never a promise to a giver in the world's ending ledger.
@@ -215,8 +215,9 @@ namespace CavesOfOoo.Core
                     foreach (var carried in pack.Objects)
                         if (CarriedStorage.UsesCarriedContents(carried) && carried.GetPart<ContainerPart>().Contents.Any(TeachesHoe))
                             return new LessonStep("Take the recipe book out of " + InventoryPart.GetUnitDisplayName(carried) + ". Select the book in your pack and read it.");
-                var loose = Nearest<RecipeBookPart>(actor, TeachesHoe);
-                if (loose != null) return Approach(actor, loose, "the recipe book", "Stand on the recipe book and pick it up with G. Then read it in your pack.");
+                var loose = Nearest<RecipeBookPart>(actor, item => TeachesHoe(item)
+                    && item.GetPart<RecipeBookPart>().CanReadGround(actor, actor.SpatialZone, requireReach: false));
+                if (loose != null) return Approach(actor, loose, "the recipe book", "Use C on the recipe book and choose Read. If the tile is crowded, choose Everything here, then the book. The book stays on the ground.");
                 return new LessonStep("Find your God Recipe Book. If you stored it, take it back into your pack and read it to learn the hoe recipe.");
             }
             if (pack != null && pack.Objects.Any(item => item.BlueprintName == "SalvagedTimber"
