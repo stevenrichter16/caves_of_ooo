@@ -253,6 +253,22 @@ namespace CavesOfOoo.Core
                 return world?.ActiveZone == zone && world.SettlementManager?.HasExistingCondition(zone.ZoneID, condition) == true;
             });
 
+            // Ask about publicly observable work in the speaker's own settlement.
+            Register("IfLocalSettlementSiteStage", (speaker, listener, arg) =>
+            {
+                var zone = speaker?.SpatialZone;
+                if (zone == null || listener?.SpatialZone != zone || ResolveSettlementId(speaker) != zone.ZoneID
+                    || string.IsNullOrEmpty(arg)) return false;
+                var world = WorldLocationContext.For(zone);
+                if (world?.ActiveZone != zone) return false;
+                int separator = arg.IndexOf(':');
+                if (separator <= 0 || !world.SettlementManager.TryGetExistingSite(zone.ZoneID,
+                    arg.Substring(0, separator), out var site)) return false;
+                foreach (string name in arg.Substring(separator + 1).Split('|'))
+                    if (Enum.TryParse<RepairStage>(name, out var stage) && stage == site.Stage) return true;
+                return false;
+            });
+
             Register("IfSettlementSiteStage", (speaker, listener, arg) =>
             {
                 if (speaker == null || string.IsNullOrWhiteSpace(arg) || SettlementManager.Current == null)

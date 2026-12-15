@@ -451,72 +451,123 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Live and drink, wanderer. Our village endures, though the well has made that harder of late. What do you need?",
+          "Text": "Live and drink, wanderer. What would you like to know about our village?",
           "Choices": [
             {
-              "Text": "Tell me about the bitter well.",
-              "Target": "WellTrouble",
-              "Predicates": [{ "Key": "IfSettlementSiteStage", "Value": "MainWell:Fouled" }]
-            },
-            {
-              "Text": "The well tasted clean when I arrived. Will it hold?",
-              "Target": "WellTrouble",
-              "Predicates": [{ "Key": "IfSettlementSiteStage", "Value": "MainWell:TemporarilyPurified" }]
-            },
-            {
               "Text": "Do you have any records about repairing the well?",
               "Target": "GiveManual",
               "Predicates": [
-                { "Key": "IfSettlementSiteStage", "Value": "MainWell:Fouled" },
+                { "Key": "IfLocalSettlementSiteStage", "Value": "MainWell:Fouled|TemporarilyPurified" },
                 { "Key": "IfNotSpeakerHaveProperty", "Value": "ElderGaveWellManual" }
               ]
             },
             {
-              "Text": "Do you have any records about repairing the well?",
-              "Target": "GiveManual",
-              "Predicates": [
-                { "Key": "IfSettlementSiteStage", "Value": "MainWell:TemporarilyPurified" },
-                { "Key": "IfNotSpeakerHaveProperty", "Value": "ElderGaveWellManual" }
-              ]
-            },
-            {
-              "Text": "Do you still have those well records?",
+              "Text": "What did the well manual say we would need?",
               "Target": "AlreadyGaveManual",
-              "Predicates": [{ "Key": "IfSpeakerHaveProperty", "Value": "ElderGaveWellManual" }]
+              "Predicates": [
+                { "Key": "IfSpeakerHaveProperty", "Value": "ElderGaveWellManual" },
+                { "Key": "IfLocalSettlementSiteStage", "Value": "MainWell:Fouled|TemporarilyPurified" }
+              ]
             },
             {
               "Text": "Is there any way to purify the water?",
               "Target": "GrimoireHint",
               "Predicates": [
                 { "Key": "IfNotHaveProperty", "Value": "KnowsPurifyWater" },
-                { "Key": "IfSettlementSiteStage", "Value": "MainWell:Fouled" }
+                { "Key": "IfLocalSettlementSiteStage", "Value": "MainWell:Fouled" }
               ]
             },
             {
               "Text": "Is there anything else the village needs?",
               "Target": "OvenHint",
               "Predicates": [
-                { "Key": "IfSettlementSiteStage", "Value": "VillageOven:Fouled" },
+                { "Key": "IfLocalSettlementSiteStage", "Value": "VillageOven:Fouled|TemporarilyPurified" },
                 { "Key": "IfNotSpeakerHaveProperty", "Value": "ElderGaveOvenGuide" }
               ]
             },
             {
               "Text": "About the oven guide you mentioned?",
               "Target": "AlreadyGaveOvenGuide",
-              "Predicates": [{ "Key": "IfSpeakerHaveProperty", "Value": "ElderGaveOvenGuide" }]
+              "Predicates": [
+                { "Key": "IfSpeakerHaveProperty", "Value": "ElderGaveOvenGuide" },
+                { "Key": "IfLocalSettlementSiteStage", "Value": "VillageOven:Fouled|TemporarilyPurified" }
+              ]
             },
             {
-              "Text": "The watch lantern is out. Do you know how to relight it?",
+              "Text": "Do you have a recipe for the watch lantern oil?",
               "Target": "LanternHint",
               "Predicates": [
-                { "Key": "IfSettlementSiteStage", "Value": "VillageLantern:Fouled" },
+                { "Key": "IfLocalSettlementSiteStage", "Value": "VillageLantern:Fouled|TemporarilyPurified" },
                 { "Key": "IfNotSpeakerHaveProperty", "Value": "ElderGaveLanternRecipe" }
               ]
             },
             {
               "Text": "About the lantern oil recipe?",
               "Target": "AlreadyGaveLanternRecipe",
-              "Predicates": [{ "Key": "IfSpeakerHaveProperty", "Value": "ElderGaveLanternRecipe" }]
+              "Predicates": [
+                { "Key": "IfSpeakerHaveProperty", "Value": "ElderGaveLanternRecipe" },
+                { "Key": "IfLocalSettlementSiteStage", "Value": "VillageLantern:Fouled|TemporarilyPurified" }
+              ]
+            },
+            {
+              "Text": "How is the well holding up?",
+              "Target": "WellTrouble",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "MainWell:Fouled" }]
+            },
+            {
+              "Text": "How is the well holding up?",
+              "Target": "WellTemporary",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "MainWell:TemporarilyPurified" }]
+            },
+            {
+              "Text": "How is the well holding up?",
+              "Target": "WellRepaired",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "MainWell:StableRepair" }]
+            },
+            {
+              "Text": "How is the well holding up?",
+              "Target": "WellMaintained",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "MainWell:ImprovedWithCaretaker" }]
+            },
+            {
+              "Text": "How is the village oven holding up?",
+              "Target": "OvenCold",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "VillageOven:Fouled" }]
+            },
+            {
+              "Text": "How is the village oven holding up?",
+              "Target": "OvenTemporary",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "VillageOven:TemporarilyPurified" }]
+            },
+            {
+              "Text": "How is the village oven holding up?",
+              "Target": "OvenRepaired",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "VillageOven:StableRepair" }]
+            },
+            {
+              "Text": "How is the village oven holding up?",
+              "Target": "OvenMaintained",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "VillageOven:ImprovedWithCaretaker" }]
+            },
+            {
+              "Text": "How is the watch lantern holding up?",
+              "Target": "LanternFouled",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "VillageLantern:Fouled" }]
+            },
+            {
+              "Text": "How is the watch lantern holding up?",
+              "Target": "LanternTemporary",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "VillageLantern:TemporarilyPurified" }]
+            },
+            {
+              "Text": "How is the watch lantern holding up?",
+              "Target": "LanternRepaired",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "VillageLantern:StableRepair" }]
+            },
+            {
+              "Text": "How is the watch lantern holding up?",
+              "Target": "LanternMaintained",
+              "Predicates": [{ "Key": "IfLocalSettlementSiteStage", "Value": "VillageLantern:ImprovedWithCaretaker" }]
             },
             {
               "Text": "Tell me about this place.",
@@ -527,6 +578,61 @@
               "Target": "End"
             }
           ]
+        },
+        {
+          "ID": "WellTemporary",
+          "Text": "The well water comes up clean for now. The old ring is still cracked. The well-keeper can use the maintenance manual and a pouch of silver sand to mend it.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
+        },
+        {
+          "ID": "WellRepaired",
+          "Text": "The well ring is repaired. We can draw clean water again, even when the bucket runs deep.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
+        },
+        {
+          "ID": "WellMaintained",
+          "Text": "The water is clean. The well-keeper knows how to maintain the ring now.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
+        },
+        {
+          "ID": "OvenCold",
+          "Text": "The firebox is cracked. The oven loses too much heat to bake a loaf.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
+        },
+        {
+          "ID": "OvenTemporary",
+          "Text": "The oven holds enough heat to bake for now. The firebox still needs a lasting repair.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
+        },
+        {
+          "ID": "OvenRepaired",
+          "Text": "The oven’s firebox is rebuilt. It holds its heat through a whole bake again.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
+        },
+        {
+          "ID": "OvenMaintained",
+          "Text": "The oven holds its heat, and the farmer knows how to maintain the firebox.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
+        },
+        {
+          "ID": "LanternFouled",
+          "Text": "The watch lantern is guttering. Its flame keeps going out.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
+        },
+        {
+          "ID": "LanternTemporary",
+          "Text": "The watch lantern burns for now. The flame can still gutter out.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
+        },
+        {
+          "ID": "LanternRepaired",
+          "Text": "The watch lantern burns steady again. You can see the road by it.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
+        },
+        {
+          "ID": "LanternMaintained",
+          "Text": "The light is steady. The warden knows how to maintain the lantern and trim its wick.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "OvenHint",
@@ -596,7 +702,7 @@
         },
         {
           "ID": "WellTrouble",
-          "Text": "It started with a bitterness no one could ignore. Then the children took sick to their stomachs and the watervines lost their sweetness. The keeper says the water comes up wrong after every heavy draw, like the old filtration ring beneath the shaft has cracked.",
+          "Text": "The well water tastes bitter. The children felt it first. The keeper says the old ring lets foul water into the shaft when the bucket runs deep.",
           "Choices": [
             {
               "Text": "That sounds like a structural fault, not just bad luck.",

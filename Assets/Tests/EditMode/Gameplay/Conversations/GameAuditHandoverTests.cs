@@ -41,7 +41,10 @@ namespace CavesOfOoo.Tests
             _player.AddPart(new InventoryPart()); _player.AddPart(new PhysicsPart());
             _zone = new Zone(SettlementId); _zone.AddEntity(_player, 10, 10);
             SettlementRuntime.ActiveZone = _zone;
-            _manager = new SettlementManager(() => 17, _ => new PointOfInterest(POIType.Village, "Sill", "Villagers", 1));
+            var world = new OverworldZoneManager(_factory, 64);
+            world.ReplaceLoadedState(new Dictionary<string, Zone> { { SettlementId, _zone } }, SettlementId, null);
+            world.SetTurnProvider(() => 17);
+            _manager = world.SettlementManager;
             _manager.GetOrCreateSettlement(SettlementId, new PointOfInterest(POIType.Village, "Sill", "Villagers", 1));
             _changes = _dirty = 0;
             _manager.SiteStateChanged += (_, __) => _changes++;

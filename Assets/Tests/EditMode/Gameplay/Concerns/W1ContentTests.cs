@@ -803,6 +803,16 @@ namespace CavesOfOoo.Tests
 
         private const string SillLanternConcern = "sill.lantern";
 
+        private Zone PlaceSillWithLocalServices(params string[] residents)
+        {
+            var world = new OverworldZoneManager(factory, 64);
+            world.SetTurnProvider(() => turn);
+            var sill = Place(SillZone, residents);
+            world.ReplaceLoadedState(new Dictionary<string, Zone> { { SillZone, sill } }, SillZone, null);
+            world.SettlementManager.GetOrCreateSettlement(SillZone, new PointOfInterest(POIType.Village, "Sill", "Villagers", 1));
+            return sill;
+        }
+
         private void OpenSillLanternDialogue(Entity speaker, string conversation)
         {
             ConversationManager.EndConversation();
@@ -831,7 +841,7 @@ namespace CavesOfOoo.Tests
         [TestCase(true)]
         public void SillLanternElderExplainsTheOilOnFirstAndRepeatVisits(bool alreadyGiven)
         {
-            var sill = Place(SillZone, "Elder");
+            var sill = PlaceSillWithLocalServices("Elder");
             var elder = Who(sill, "Elder");
             OpenSillLanternDialogue(elder, "Elder_Well_1");
             ChooseSillLanternDialogue(choice => choice.Target == "LanternHint");
@@ -891,7 +901,7 @@ namespace CavesOfOoo.Tests
         [Test]
         public void SillLanternUsesTheVillageMerchantsOneWardOilAndKeepsTheEldersRecipe()
         {
-            var sill = Place(SillZone);
+            var sill = PlaceSillWithLocalServices();
             var population = new VillagePopulationBuilder(
                 new PointOfInterest(POIType.Village, "Sill", "Villagers", 1), SettlementManager.Current);
             Assert.True(population.BuildZone(sill, factory, new System.Random(64)));

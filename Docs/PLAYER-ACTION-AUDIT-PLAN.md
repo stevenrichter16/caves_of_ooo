@@ -11,6 +11,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Ask about finished work
+
+Return to the person who gave the instructions. Compare their answer for temporary, lasting and maintained repairs with what the site actually does. Check a traveler who still holds the manual and one who gave it away. Asking about a public service should reveal its condition without spending supplies or completing a personal contract. [Village repair conversations](Verification/MachineSystems/VillageRepairNews20261214/README.md)
+
 ## Check how much fits
 
 Open Info on a stack that is too heavy and compare both amounts with the pickup menu. At Cinderhold, the floor and crate each held two dried meats. The traveler could see why one would fit, take one, and return to find the other. The test catalog exercises 282 physically separable blueprints at both sources. [Cinderhold pickup details](Verification/MachineSystems/WholeStackReadout20261214/README.md)

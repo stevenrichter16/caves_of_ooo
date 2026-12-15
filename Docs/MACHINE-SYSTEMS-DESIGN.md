@@ -1,3 +1,5 @@
+**Let the traveler ask before making a claim.** Village elders can describe how a public service is working. Reporting a personal job and earning its reward still use the existing conversation with the person who hired the traveler. [Village repair conversations](Verification/MachineSystems/VillageRepairNews20261214/README.md)
+
 **Explain the available quantity.** Show the weight of the whole stack and, when just one piece fits, its weight in the traveler’s pack. A successful strength check alone cannot promise there is room. [Cinderhold pickup details](Verification/MachineSystems/WholeStackReadout20261214/README.md)
 
 **Read the material cost before going to work.** A printed reference lets the traveler learn who can help, what they must carry and which material will be spent. Consulting the manual is free. The original physical repair settles the bill. [Repair manual playtest](Verification/MachineSystems/SillRepairManuals20261214/README.md)

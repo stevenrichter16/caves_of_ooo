@@ -1,0 +1,71 @@
+{
+  "branches": [
+    {
+      "branch": "after-continue",
+      "input": "well-consulted",
+      "result": "elder the villagers   \u00b7 allied the well ring is repaired. we can draw clean water again, even when the bucket runs deep. responses a thank you. b trade c attack \u2191 / \u2193 or d-pad   navigate enter / a   select response esc / b   close",
+      "turn": 3830,
+      "cell": [
+        71,
+        11
+      ],
+      "drams": 4,
+      "inventory_entries": 11
+    },
+    {
+      "branch": "before-work",
+      "input": "../GroundRecipeBooks20261214/well-manual-given",
+      "result": "elder the villagers   \u00b7 allied the well water tastes bitter. the children felt it first. the keeper says the old ring lets foul water into the shaft when the bucket runs deep. responses a that sounds like a structural fault, not just bad luck. b farewell. leave c trade d attack \u2191 / \u2193 or d-pad   navigate enter / a   select response esc / b   close",
+      "turn": 2520,
+      "cell": [
+        71,
+        11
+      ],
+      "drams": 4,
+      "inventory_entries": 12
+    },
+    {
+      "branch": "lantern-care",
+      "input": "../TallySeedAccount20261214/warden-caretaker",
+      "result": "elder the villagers   \u00b7 allied the light is steady. the warden knows how to maintain the lantern and trim its wick. responses a thank you. b trade c attack \u2191 / \u2193 or d-pad   navigate enter / a   select response esc / b   close",
+      "turn": 28347,
+      "cell": [
+        71,
+        21
+      ],
+      "drams": 628,
+      "inventory_entries": 36
+    },
+    {
+      "branch": "sill-oven",
+      "input": "../SillRepairManuals20261214/oven-repaired",
+      "result": "elder the villagers   \u00b7 allied the oven\u2019s firebox is rebuilt. it holds its heat through a whole bake again. responses a thank you. b trade c attack \u2191 / \u2193 or d-pad   navigate enter / a   select response esc / b   close",
+      "turn": 2750,
+      "cell": [
+        58,
+        15
+      ],
+      "drams": 50,
+      "inventory_entries": 9
+    },
+    {
+      "branch": "well",
+      "input": "../SillRepairManuals20261214/sill-keeper-done",
+      "result": "elder the villagers   \u00b7 allied the well ring is repaired. we can draw clean water again, even when the bucket runs deep. responses a thank you. b trade c attack \u2191 / \u2193 or d-pad   navigate enter / a   select response esc / b   close",
+      "turn": 3830,
+      "cell": [
+        71,
+        11
+      ],
+      "drams": 4,
+      "inventory_entries": 11
+    }
+  ],
+  "native": {
+    "before": "10 / 10 new cases failed",
+    "after": "274 / 274 passed"
+  },
+  "save": "Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]",
+  "wellmeet": "Sky-sari killed the traveler on the walk to the elder. No oven conversation was seen on this branch.",
+  "evidence_directory": "/Users/steven/coo-verification/runs/VillageRepairNews20261214"
+}
