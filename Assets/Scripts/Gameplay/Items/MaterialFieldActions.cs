@@ -40,7 +40,7 @@ namespace CavesOfOoo.Core
                 {
                     if(!CanTarget(actor,target,zone,verb,liquid,null))continue;
                     var at=zone.GetEntityCell(target);
-                    Add(actions,item,zone,origin,verb,verb=="Kindle"?"":liquid,target,at.X,at.Y,count,
+                    Add(actions,actor,zone,origin,verb,verb=="Kindle"?"":liquid,target,at.X,at.Y,count,
                         Label(verb)+" "+(target==actor?"yourself":target.GetDisplayName())
                         +(HostilityRecipient(actor, target, verb) != null ? " (1 item; provokes)" : " (1 item)"));
                 }
@@ -53,14 +53,14 @@ namespace CavesOfOoo.Core
                     var state=zone.TileState.Get(x,y);if(state==null)continue;
                     foreach(var layer in state.Coatings)
                         if(layer!=null&&CanGround(zone,origin,verb,layer.Id,x,y))
-                            Add(actions,item,zone,origin,verb,layer.Id,null,x,y,count,"wick "+TileStateCatalog.DisplayName(layer.Id)+" "+direction.label+" (1 pith)");
+                            Add(actions,actor,zone,origin,verb,layer.Id,null,x,y,count,"wick "+TileStateCatalog.DisplayName(layer.Id)+" "+direction.label+" (1 pith)");
                 }
                 else if(CanGround(zone,origin,verb,liquid,x,y))
-                    Add(actions,item,zone,origin,verb,liquid,null,x,y,count,
+                    Add(actions,actor,zone,origin,verb,liquid,null,x,y,count,
                         (verb=="Film"?"spread "+liquid:Label(verb))+" "+direction.label+" (1 item)");
             }
         }
-        static void Add(InventoryActionList actions,Entity item,Zone zone,Cell origin,string verb,string liquid,Entity target,int x,int y,int count,string label)
+        static void Add(InventoryActionList actions,Entity actor,Zone zone,Cell origin,string verb,string liquid,Entity target,int x,int y,int count,string label)
         {
             string command=Prefix+verb+"|"+Escape(zone.ZoneID)+"|"+N(origin.X)+"|"+N(origin.Y)+"|"+N(x)+"|"+N(y)
                 +"|"+Escape(target?.ID)+"|"+N(count)+"|"+Escape(liquid);
@@ -97,7 +97,7 @@ namespace CavesOfOoo.Core
             {
                 row.InGroup(ToolGroups.Ignite);
                 row.WorldMenuItemAside = (target?.GetDisplayName() ?? "Ground") + " · 1 moss";
-                DescribeOpenFire(row, target, "1 fire-moss");
+                DescribeOpenFire(row, actor, zone, target, "1 fire-moss");
             }
         }
 
@@ -108,12 +108,21 @@ namespace CavesOfOoo.Core
             return string.IsNullOrEmpty(traits) ? cost : cost + " " + traits;
         }
 
-        internal static void DescribeOpenFire(InventoryAction row, Entity target, string cost)
+        internal static void DescribeOpenFire(InventoryAction row, Entity actor, Zone zone, Entity target, string cost)
         {
-            if (target?.GetPart<CampfirePart>()?.FiniteCooking != true) return;
-            row.Display = $"set {target.GetDisplayName()} ablaze ({cost}, can spread)";
-            row.WorldMenuItemAside = "can spread";
-            row.Hint = $"Uses {cost}. This fire can spread and burn nearby plants. To cook, light the coals instead.";
+            // The surface route heats a tile. Only the object route attempts
+            // to ignite a ThermalPart with the traveler as its source.
+            if (target == null) return;
+            bool campfire = target.GetPart<CampfirePart>()?.FiniteCooking == true;
+            if (campfire)
+            {
+                row.Display = $"set {target.GetDisplayName()} ablaze ({cost}, can spread)";
+                row.WorldMenuItemAside = "can spread";
+            }
+            string warning = GroveLaw.IgnitionWarning(actor, zone);
+            if (warning == null && !campfire) return;
+            row.Hint = (warning == null ? "" : warning + " ") + $"Uses {cost}. Fire can spread."
+                + (campfire ? " To cook, light the coals instead." : "");
         }
 
         internal static bool TryAct(Entity actor,Entity item,Zone zone,string command,InventoryTransaction tx)

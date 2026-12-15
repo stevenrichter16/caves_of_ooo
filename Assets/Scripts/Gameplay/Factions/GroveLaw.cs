@@ -92,14 +92,27 @@ namespace CavesOfOoo.Core
                     new { repLoss = change, zoneID = zone.ZoneID });
         }
 
+        private static bool CountsAsPlayerFire(Entity source, Zone zone)
+            => source?.HasTag("Player") == true && IsChoirGround(zone);
+
+        // A disclosed ignition attempt can still be vetoed by the target.
+        // Only OnIgnite charges standing, after a real catch.
+        internal static string IgnitionWarning(Entity source, Zone zone)
+        {
+            if (!CountsAsPlayerFire(source, zone)) return null;
+            int loss = System.Math.Min(-FireRepLoss, PlayerReputation.Get("RotChoir") - PlayerReputation.MIN_REP);
+            return loss == 0
+                ? "The Rot Choir forbids this. Your standing is already at its lowest."
+                : $"If it catches fire, you lose {loss} standing with the Rot Choir.";
+        }
+
         /// <summary>Something the player set alight caught, on grove
         /// ground. Propagation is not re-charged: spread events carry
         /// the burning entity as their source, which fails the player
         /// gate here.</summary>
         public static void OnIgnite(Entity source, Entity burned, Zone zone)
         {
-            if (source == null || !source.HasTag("Player")) return;
-            if (!IsChoirGround(zone)) return;
+            if (!CountsAsPlayerFire(source, zone)) return;
 
             PlayerReputation.Modify("RotChoir", FireRepLoss);
             MessageLog.Add("Fire, in a grove. Every column's light leans toward it. The singing does not stop, which is worse.");

@@ -1,3 +1,7 @@
+## December 15 · Fire choices in the Grovelands
+
+The hearth, Ignite menu and pack now warn about the actual standing at risk. At the same fire, coals kept −18 and a blaze left −58 through Continue and a wait. Both could cook. All 892 focused tests passed. The separate pack shortcut to light coals is still open. [Play evidence](Verification/MachineSystems/ChoirFire20261215/README.md)
+
 ## December 15 · Woven baskets in the Grovelands and marsh
 
 Loose baskets now show the total pickup weight and can be opened, carried, dropped or recovered underfoot. Both saved basket forms lose the old wicker movement block. A two-coin collection paid 10 drams once from either the ground or the pack. Final targeted run passed 1,470 of 1,470. Independent source and recorded-play reviews, private Mac and isolated traveler copy checked. Public Mac unchanged. [Play evidence](Verification/MachineSystems/WovenBasket20261215/README.md)

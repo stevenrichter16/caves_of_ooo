@@ -1,3 +1,7 @@
+## December 15 · A fire worth warning about
+
+On Rot Choir ground, a spreading fire can cost standing. Show the amount at risk on the chosen object before spending moss or torch fuel. Ordinary cooking coals remain safe. The same player and place checks govern the warning and the charge. [Play evidence](Verification/MachineSystems/ChoirFire20261215/README.md)
+
 ## December 15 · Carry a find or leave a cache
 
 An ordinary six-slot woven basket can stay where you found it, travel full or surrender one item. Show the 1 lb shell and its contents as a combined load. Keep coins inside until collected. Taking the coins on the ground and collecting them in the pack pay the same amount once. The Morrowfast supply basket remains a 35 lb hauling job. This extends carried storage and leaves the machine roster unchanged. [Play evidence](Verification/MachineSystems/WovenBasket20261215/README.md)

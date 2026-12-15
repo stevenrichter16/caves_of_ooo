@@ -116,7 +116,7 @@ namespace CavesOfOoo.Core
                 {
                     row.InGroup(ToolGroups.Ignite);
                     row.WorldMenuItemAside = target.GetDisplayName() + " · 1 fuel";
-                    MaterialFieldActions.DescribeOpenFire(row, target, "1 fuel");
+                    MaterialFieldActions.DescribeOpenFire(row, actor, zone, target, "1 fuel");
                 }
             }
             else if (verb == "FanGas") row.Hint = "Gas can change again as the turn advances.";

@@ -1,3 +1,7 @@
+## December 15 · Two ways to use the last fire-moss
+
+Both fires can cook a meal. A traveler on Choir ground sees the cost of a spreading fire before committing. The same action elsewhere still warns about spread without quoting a local penalty. [Play evidence](Verification/MachineSystems/ChoirFire20261215/README.md)
+
 ## December 15 · Keep the load together
 
 The two sprigs from the Grovelands compost row traveled in a waysite basket. Another visit took only its honeycomb and left the sprigs behind. The marsh basket held physical coins until collection and retained both frog oils. This gives a traveler a choice between capacity now and supplies for the return trip. [Play evidence](Verification/MachineSystems/WovenBasket20261215/README.md)

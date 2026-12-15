@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At a cold campfire on Choir ground, the same fire-moss could light the coals or set the campfire ablaze. The first left standing unchanged. The second cost 40 standing and the preview warned only about spread. Compare the carried item, nearby fire and an ordinary region. The baseline is in `~/coo-verification/runs/WovenBasket20261215/next-coals.md`. No ignition rule changed in the basket work.
+Choosing a carried fire-moss or torch at the cold hearth recommends lighting the coals but only offers a spreading blaze. Compare the pack with C, include the flint striker, and test an empty hearth and two valid targets. Preserve exactly which supply the player chose.
+
+## December 15 · A visible cost before the fire catches
+
+On Choir ground, a successful blaze cost 40 standing. The same fire-moss lit the coals without losing standing. Both outcomes survived Continue and a wait. The action now quotes the amount at risk from the nearby object or the carried source. [Play evidence](Verification/MachineSystems/ChoirFire20261215/README.md)
 
 ## December 15 · Carry a loaded woven basket
 

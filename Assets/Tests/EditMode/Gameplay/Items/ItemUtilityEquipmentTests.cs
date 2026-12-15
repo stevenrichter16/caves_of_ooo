@@ -38,6 +38,168 @@ namespace CavesOfOoo.Tests
             Assert.True(Zone.AddEntity(gas, 11, 10)); return gas;
         }
 
+        static string IgnitionTarget(InventoryAction row)
+            => row.Command.Split('|')[row.Name == "MaterialField" ? 7 : 6];
+
+        Entity ColdFire()
+        {
+            var fire = Place("FieldCampfire");
+            fire.GetPart<FuelPart>().FuelMass = 20;
+            fire.GetPart<ThermalPart>().Temperature = 25;
+            fire.GetPart<LightSourcePart>().Enabled = false;
+            return fire;
+        }
+
+        [TestCase("Overworld.2.6.0", "FireMoss", -18, -58, false)]
+        [TestCase("Overworld.2.6.0", "Torch", -18, -58, true)]
+        [TestCase("Overworld.5.4.2", "Torch", -195, -200, false)]
+        [TestCase("Overworld.2.6.0", "FireMoss", -200, -200, true)]
+        [TestCase("Overworld.5.4.1", "FireMoss", -18, -18, true)]
+        [TestCase("Overworld.8.16.0", "Torch", -18, -18, false)]
+        public void ChoirFireShowsTheActualLocalStakeBeforeTheObjectCatches(
+            string zone, string source, int before, int after, bool usePack)
+        {
+            var old = PlayerReputation.GetAll();
+            try
+            {
+                Zone.ZoneID = zone;
+                PlayerReputation.Set("RotChoir", before);
+                var fire = ColdFire();
+                var item = source == "Torch" && usePack ? Wear(source) : Carry(source);
+                string prefix = source == "Torch" ? "TouchTorch|" : "MaterialField|Kindle|";
+                var carried = Actions(item).Single(a => a.Command.StartsWith(prefix));
+                var nearby = CellMenu(11, 10).Single(a => a.Via == item && a.Command == carried.Command);
+                Assert.AreEqual(carried.Hint, nearby.Hint);
+                Assert.That(nearby.Hint, Does.Contain("spread").And.Contain("coals"));
+                if (after < before)
+                    Assert.That(nearby.Hint, Does.Contain("If").And.Contain($"{before - after} standing").And.Contain("Rot Choir"));
+                else if (before == PlayerReputation.MIN_REP)
+                    Assert.That(nearby.Hint, Does.Contain("Rot Choir").And.Contain("lowest").And.Not.Contain("lose 40"));
+                else Assert.That(nearby.Hint, Does.Not.Contain("Rot Choir"));
+                Assert.AreEqual(before, PlayerReputation.Get("RotChoir"));
+                Assert.IsNull(fire.GetEffect<BurningEffect>());
+                Assert.True(usePack ? Act(item, carried.Command) : ChooseRow(nearby, 11, 10));
+                Assert.IsNotNull(fire.GetEffect<BurningEffect>());
+                Assert.AreEqual(after, PlayerReputation.Get("RotChoir"));
+            }
+            finally { PlayerReputation.Restore(old); }
+        }
+
+        [TestCase("Torch")] [TestCase("FireMoss")]
+        public void ChoirFireWarnsOnlyForTheSpreadingChoiceInAMixedIgniteMenu(string source)
+        {
+            var old = PlayerReputation.GetAll();
+            try
+            {
+                Zone.ZoneID = "Overworld.2.6.0";
+                PlayerReputation.Set("RotChoir", -18);
+                var h = ColdFire();
+                var moss = Carry("FireMoss");
+                var torch = Carry("Torch");
+                var item = source == "Torch" ? torch : moss;
+                var rows = WorldMenuLayout.Children(Zone.GetEntityCell(h), Actor, ToolGroups.Ignite, h, false);
+                var fire = rows.Single(a => a.Via == item && a.WorldMenuAside == "can spread");
+                var safe = rows.Single(a => a.Command.StartsWith(source == "Torch" ? "KindleFrom|" : "KindleWithMoss|"));
+                Assert.That(fire.Hint, Does.Contain("40 standing").And.Contain("Rot Choir"));
+                Assert.That(safe.Hint, Does.Contain("cooking").And.Not.Contain("Rot Choir"));
+                Assert.True(ChooseRow(safe, 11, 10));
+                Assert.Greater(h.GetPart<ThermalPart>().Temperature, 25);
+                Assert.IsNull(h.GetEffect<BurningEffect>());
+                Assert.AreEqual(-18, PlayerReputation.Get("RotChoir"));
+            }
+            finally { PlayerReputation.Restore(old); }
+        }
+
+        [TestCase("Torch")] [TestCase("FireMoss")]
+        public void ChoirFireDistinguishesASurfaceFromTheObjectOnIt(string source)
+        {
+            var old = PlayerReputation.GetAll();
+            try
+            {
+                Zone.ZoneID = "Overworld.2.6.0";
+                PlayerReputation.Set("RotChoir", -18);
+                var tool = Carry(source);
+                var seep = Place("TarSeep");
+                Zone.TileState.WriteCoating(11, 10, "oil", 9);
+                string prefix = source == "Torch" ? "TouchTorch|" : "MaterialField|Kindle|";
+                var rows = Actions(tool).Where(a => a.Command.StartsWith(prefix)).ToArray();
+                var surface = rows.Single(a => IgnitionTarget(a) == "");
+                var obj = rows.Single(a => IgnitionTarget(a) == Id(seep));
+                Assert.That(surface.Hint ?? "", Does.Not.Contain("Rot Choir"));
+                Assert.That(obj.Hint, Does.Contain("40 standing").And.Contain("Rot Choir"));
+                Assert.True(Act(tool, surface.Command));
+                Assert.IsTrue(Zone.TileState.HasResidue(11, 10, "embers"));
+                Assert.IsNull(seep.GetEffect<BurningEffect>());
+                Assert.AreEqual(-18, PlayerReputation.Get("RotChoir"));
+            }
+            finally { PlayerReputation.Restore(old); }
+        }
+
+        sealed class PreventCatch : Part
+        {
+            public override bool HandleEvent(GameEvent e) => e.ID != "TryIgnite";
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void ChoirFireQuoteFollowsVisibleTargetAndVetoLeavesStandingAlone(bool player)
+        {
+            var old = PlayerReputation.GetAll();
+            try
+            {
+                Zone.ZoneID = "Overworld.2.6.0";
+                if (!player) Actor.Tags.Remove("Player");
+                PlayerReputation.Set("RotChoir", -20);
+                var target = Place("Bush");
+                var moss = Carry("FireMoss");
+                var cell = Zone.GetEntityCell(target);
+                cell.IsVisible = false;
+                Assert.False(Actions(moss).Any(a => a.Command.StartsWith("MaterialField|Kindle|")));
+                cell.IsVisible = true;
+                Place("SalvagedTimber");
+                var row = WorldInteractionSystem.GatherCellActions(target, cell, Actor)
+                    .Single(a => a.Via == moss && a.Command.StartsWith("MaterialField|Kindle|") && IgnitionTarget(a) == Id(target));
+                Assert.AreEqual(player, row.Hint?.Contains("Rot Choir") == true);
+                if (player) target.AddPart(new PreventCatch());
+                Assert.True(ChooseRow(row, 11, 10));
+                Assert.AreEqual(!player, target.GetEffect<BurningEffect>() != null);
+                Assert.AreEqual(-20, PlayerReputation.Get("RotChoir"));
+            }
+            finally { PlayerReputation.Restore(old); }
+        }
+
+        [Test]
+        public void ChoirFireWarnsOnEveryOfferedObjectAcrossBothSources()
+        {
+            var old = PlayerReputation.GetAll();
+            try
+            {
+                Zone.ZoneID = "Overworld.2.6.0";
+                PlayerReputation.Set("RotChoir", 10);
+                var moss = Carry("FireMoss");
+                var torch = Carry("Torch");
+                int checkedTargets = 0;
+                foreach (var bp in Factory.Blueprints.Values.Where(b => b.Parts.ContainsKey("Thermal")
+                    && b.Parts.ContainsKey("Material") && !b.Tags.ContainsKey("Creature")))
+                {
+                    var target = Place(bp.Name);
+                    var rows = Actions(moss).Concat(Actions(torch))
+                        .Where(a => a.Command.StartsWith("MaterialField|Kindle|") || a.Command.StartsWith("TouchTorch|"))
+                        .Where(a => IgnitionTarget(a) == Id(target)).ToArray();
+                    if (rows.Length > 0)
+                    {
+                        checkedTargets++;
+                        foreach (var row in rows)
+                            Assert.That(row.Hint, Does.Contain("40 standing").And.Contain("Rot Choir"), bp.Name);
+                    }
+                    Assert.True(Zone.RemoveEntity(target));
+                }
+                TestContext.WriteLine($"Choir ignition warnings checked on {checkedTargets} distinct blueprints.");
+                Assert.GreaterOrEqual(checkedTargets, 51);
+                Assert.AreEqual(10, PlayerReputation.Get("RotChoir"));
+            }
+            finally { PlayerReputation.Restore(old); }
+        }
+
         [TestCase(false, false)] [TestCase(false, true)] [TestCase(true, false)] [TestCase(true, true)]
         public void OneExactTorchPaysTheSameForTheOilSurface(bool equipped, bool pack)
         {
