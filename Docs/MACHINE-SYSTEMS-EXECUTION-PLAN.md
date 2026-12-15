@@ -1,3 +1,5 @@
+**December 14 — Compare a whole stack with one piece.** At Cinderhold, F1 on loose or crated dried meat showed 23/22 lb for both and 21/22 lb for one. After taking one, Continue preserved both pieces and the last piece no longer fit. [Cinderhold pickup details](Verification/MachineSystems/WholeStackReadout20261214/README.md)
+
 **December 14 — Follow the repair manual.** After reading, one traveler took silver sand to Dovrin at Sill and another brought fire clay to Orrava at Wellmeet. Both kept their original manuals through Continue. [Repair manual playtest](Verification/MachineSystems/SillRepairManuals20261214/README.md)
 
 **December 14 — Read a recipe book on the ground.** At Cinderhold the full catalog took one turn. At Sill the elder’s paper taught only ward oil. Both original books stayed on their tiles through Continue. [Ground-book playtest](Verification/MachineSystems/GroundRecipeBooks20261214/README.md)

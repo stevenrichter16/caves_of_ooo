@@ -142,12 +142,12 @@ namespace CavesOfOoo.Tests
             return (bool)method.Invoke(null, new object[] { _actor, _zone, item, source });
         }
 
-        private Entity PutAtAdjacentSource(Entity item, bool inCrate)
+        private Entity PutAtAdjacentSource(Entity item, bool inCrate, int floorX = 11)
         {
             foreach (var cell in new[] { _zone.GetCell(10, 10), _zone.GetCell(11, 10) })
                 cell.Explored = cell.IsVisible = true;
             var source = inCrate ? Item("Crate") : item;
-            Assert.True(_zone.AddEntity(source, 11, 10));
+            Assert.True(_zone.AddEntity(source, inCrate ? 11 : floorX, 10));
             if (inCrate) Assert.True(source.GetPart<ContainerPart>().AddItem(item));
             return inCrate ? source : null;
         }
@@ -255,7 +255,7 @@ namespace CavesOfOoo.Tests
                 string sourceID = source.ID;
                 int weight = HandlingService.GetWeight(source);
                 Inv.MaxWeight = startingWeight + weight;
-                var crate = PutAtAdjacentSource(source, inCrate);
+                var crate = PutAtAdjacentSource(source, inCrate, floorX: 10);
 
                 tested.Add(blueprint.Name);
                 highestValue = Math.Max(highestValue, source.GetPart<CommercePart>()?.Value ?? 0);
@@ -265,6 +265,14 @@ namespace CavesOfOoo.Tests
                     {
                         failures.Add(blueprint.Name + ": absent offer");
                         continue;
+                    }
+
+                    if (weight > 0)
+                    {
+                        string details = InventoryDecisionDetails.Loot(_actor, _zone, source, crate);
+                        if (string.IsNullOrEmpty(details) || details.IndexOf("Take one", StringComparison.OrdinalIgnoreCase) < 0
+                            || details.IndexOf("You can carry this item", StringComparison.OrdinalIgnoreCase) >= 0)
+                            failures.Add(blueprint.Name + ": over-limit Info must show the available Take one action.");
                     }
 
                     var result = Run(TakeOne(source, crate));
@@ -285,7 +293,7 @@ namespace CavesOfOoo.Tests
                     Assert.IsNull(_zone.GetEntityCell(unit), blueprint.Name);
                     Assert.AreSame(crate, source.GetPart<PhysicsPart>().InInventory, blueprint.Name);
                     if (inCrate) Assert.AreSame(source, crate.GetPart<ContainerPart>().Contents.Single(), blueprint.Name);
-                    else Assert.AreEqual((11, 10), _zone.GetEntityPosition(source), blueprint.Name);
+                    else Assert.AreEqual((10, 10), _zone.GetEntityPosition(source), blueprint.Name);
                     var unitLabel = unit.GetPart<StorageLabelPart>();
                     Assert.NotNull(unitLabel, blueprint.Name);
                     Assert.AreNotSame(source.GetPart<StorageLabelPart>(), unitLabel, blueprint.Name);
@@ -410,6 +418,28 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(reason == "single" ? 1 : 3, stack.GetPart<StackerPart>().StackCount);
             Assert.AreEqual((11, 10), _zone.GetEntityPosition(stack));
             Assert.False(Inv.Objects.Any(item => item.BlueprintName == stack.BlueprintName));
+        }
+
+        [Test]
+        public void InfoNeverSuggestsSplittingACarriedStackOrALoadedVessel()
+        {
+            var owned = Carry("DriedMeat", 2);
+            var vessel = Item("FieldSatchel");
+            var contents = Item("DriedMeat", 2);
+            Assert.True(vessel.GetPart<ContainerPart>().AddItem(contents));
+            PutAtAdjacentSource(vessel, inCrate: false, floorX: 10);
+            int initialWeight = Inv.GetCarriedWeight();
+            Inv.MaxWeight = initialWeight + 1;
+
+            string carried = InventoryDecisionDetails.Handling(_actor, owned);
+            string loaded = InventoryDecisionDetails.Loot(_actor, _zone, vessel, null);
+            Assert.That(carried, Does.Contain("2 units").And.Not.Contain("Take one"));
+            Assert.That(loaded, Does.Contain("loaded vessel").And.Contain("exceeds your carry limit").And.Not.Contain("Take one"));
+            Assert.False(OffersOne(owned));
+            Assert.False(OffersOne(vessel));
+            Assert.AreEqual(initialWeight, Inv.GetCarriedWeight());
+            Assert.AreEqual(2, owned.GetPart<StackerPart>().StackCount);
+            Assert.AreSame(contents, vessel.GetPart<ContainerPart>().Contents.Single());
         }
 
         [TestCase(false, false)] [TestCase(false, true)] [TestCase(true, false)] [TestCase(true, true)]

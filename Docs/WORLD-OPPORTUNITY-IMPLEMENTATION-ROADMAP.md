@@ -1,3 +1,5 @@
+**Second pass — Judge a load before moving it.** A traveler collecting supplies can see exactly how much a partial pickup leaves them carrying. The same calculation covers loose material and public crate stock. [Cinderhold pickup details](Verification/MachineSystems/WholeStackReadout20261214/README.md)
+
 **Second pass — Take the instructions to either town.** Sill and Wellmeet share a working oven design and well lining. A traveler can use the same repair references in both villages. [Repair manual playtest](Verification/MachineSystems/SillRepairManuals20261214/README.md)
 
 **Second pass — Read a method on site.** The traveler can consult the elder’s loose paper and plan a trip for ward oil ingredients, or take the paper along to the warden. [Ground-book playtest](Verification/MachineSystems/GroundRecipeBooks20261214/README.md)

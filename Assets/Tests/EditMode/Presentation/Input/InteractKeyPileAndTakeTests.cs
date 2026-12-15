@@ -691,6 +691,88 @@ namespace CavesOfOoo.Tests
             finally { devices.TearDown(); }
         }
 
+        [TestCase(false, 3, 2, false)]
+        [TestCase(true, 3, 2, false)]
+        [TestCase(false, 4, 2, false)]
+        [TestCase(true, 1, 2, false)]
+        [TestCase(false, 1, 1, false)]
+        [TestCase(true, 3, 2, true)]
+        public void PickupInfoAgreesWithTheWholeLoadAndOffersOnlyAnAvailableSingleUnit(
+            bool inContainer, int freeWeight, int quantity, bool protectedStock)
+        {
+            var zone = new Zone("Pickup reader limit test");
+            var player = CreatePlayer();
+            player.AddPart(new PhysicsPart());
+            Assert.True(zone.AddEntity(player, 10, 10));
+            var pack = player.GetPart<InventoryPart>();
+            var ballast = CreateLooseItem("reader-test-ballast", 19);
+            Assert.True(pack.AddObject(ballast));
+            Assert.AreEqual(19, pack.GetCarriedWeight());
+            pack.MaxWeight = 19 + freeWeight;
+            var food = CreateLooseItem("reader-two-rations");
+            food.BlueprintName = "DriedMeat";
+            food.AddPart(new RenderPart { DisplayName = "dried meat", Visible = true });
+            food.AddPart(new StackerPart { StackCount = quantity });
+            if (protectedStock) food.SetTag("QuestItem");
+
+            Entity crate = null;
+            if (inContainer)
+            {
+                crate = new Entity { ID = "reader-test-crate", BlueprintName = "TestCrate" };
+                crate.AddPart(new ExaminablePart());
+                crate.AddPart(new PhysicsPart { Takeable = false });
+                crate.AddPart(new ContainerPart());
+                Assert.True(zone.AddEntity(crate, 11, 10));
+                Assert.True(crate.GetPart<ContainerPart>().AddItem(food));
+            }
+            else
+            {
+                Assert.True(zone.AddEntity(food, 10, 10));
+                zone.GetCell(10, 10).IsVisible = zone.GetCell(10, 10).Explored = true;
+            }
+
+            var input = BuildVisibleExamineInput(player, zone);
+            input.PickupUI = input.gameObject.AddComponent<PickupUI>();
+            if (inContainer)
+            {
+                InvokeNonPublic(input, "InteractInDirection", 1, 0);
+                ExecuteVisibleCommand(input, "OpenContainer");
+            }
+            else InvokeNonPublic(input, "OpenPickup", new List<Entity> { food });
+            Assert.AreEqual("PickupOpen", GetInputState(input));
+            bool overLimit = 2 * quantity > freeWeight;
+            bool canTakeOne = (bool)InvokeNonPublic(input.PickupUI, "CanTakeOneSelected");
+            Assert.AreEqual(quantity > 1 && freeWeight >= 2 && !protectedStock, canTakeOne);
+
+            var clock = input.TurnManager;
+            int tick = clock.TickCount, energy = clock.GetEnergy(player);
+            InvokeNonPublic(input, "OpenPickupDetailsReader");
+            var reader = input.AnnouncementUI;
+            Assert.True(reader.IsOpen);
+            var lines = new List<string>();
+            for (int page = 0; page < reader.PageCount; page++)
+            {
+                Assert.True(reader.GoToPage(page));
+                lines.AddRange(reader.VisibleLines);
+            }
+            string text = string.Join(" ", lines);
+            Assert.That(text, Does.Contain("dried meat").IgnoreCase);
+            Assert.That(text, Does.Contain("Total weight: " + 2 * quantity).IgnoreCase);
+            Assert.AreEqual(overLimit, text.IndexOf("hard capacity", StringComparison.OrdinalIgnoreCase) >= 0, text);
+            if (overLimit) Assert.That(text, Does.Not.Contain("You can carry this item").IgnoreCase);
+            Assert.AreEqual(overLimit && canTakeOne, text.IndexOf("Take one", StringComparison.OrdinalIgnoreCase) >= 0, text);
+
+            reader.Close();
+            InvokeNonPublic(input, "CloseAnnouncement");
+            Assert.AreEqual("PickupOpen", GetInputState(input));
+            Assert.True(input.PickupUI.IsOpen);
+            Assert.AreEqual(tick, clock.TickCount);
+            Assert.AreEqual(energy, clock.GetEnergy(player));
+            Assert.AreEqual(19, pack.GetCarriedWeight());
+            Assert.AreEqual(quantity, food.GetPart<StackerPart>().StackCount);
+            Assert.AreSame(crate, food.GetPart<PhysicsPart>().InInventory);
+        }
+
         [Test]
         public void ALooseTakeableItem_OffersTake()
         {

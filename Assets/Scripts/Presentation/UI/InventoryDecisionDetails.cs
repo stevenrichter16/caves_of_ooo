@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 
 namespace CavesOfOoo.Rendering
 {
@@ -72,19 +73,21 @@ namespace CavesOfOoo.Rendering
                     || !container.Contents.Contains(item) || physics?.InInventory != sourceContainer || physics.Equipped != null
                     || item.SpatialZone != null || item.GetPart<RenderPart>()?.Visible != true || (item.GetPart<StackerPart>()?.StackCount ?? 1) <= 0) return null;
             }
-            return BaseItem(item) + "\n\n" + Weight(item) + "\n" + HandlingFacts(actor, item);
+            return BaseItem(item) + "\n\n" + Weight(item) + "\n" + HandlingFacts(actor, item, zone, sourceContainer);
         }
         public static string Handling(Entity actor, Entity item)
         {
             if (!Owned(actor, item) && !VisibleOwner(actor?.SpatialZone, item)) return null;
             return Weight(item) + "\n" + HandlingFacts(actor, item);
         }
-        static string HandlingFacts(Entity actor, Entity item)
+        static string HandlingFacts(Entity actor, Entity item, Zone pickupZone = null, Entity sourceContainer = null)
         {
             var lines = new List<string>();
             var pack = actor.GetPart<InventoryPart>();
             bool owned = Owned(actor, item);
             bool storage = CarriedStorage.UsesCarriedContents(item);
+            if (pack != null)
+                AddPackProjection(lines, actor, item, pack, owned, storage, pickupZone, sourceContainer);
             if (storage)
             {
                 lines.Add("The vessel and its contents count toward your pack weight.");
@@ -95,7 +98,7 @@ namespace CavesOfOoo.Rendering
             {
                 bool lift = HandlingService.CanLift(actor, item, out var liftReason);
                 lines.Add("Lift Strength: " + HandlingService.GetLiftStrengthRequirement(item) + "; yours: " + actor.GetStatValue("Strength") + ".");
-                lines.Add(lift ? "You can carry this item." : "This item cannot be carried now. " + liftReason);
+                if (!lift) lines.Add("This item cannot be carried now. " + liftReason);
             }
             lines.Add("Grip: " + (HandlingService.GetGripType(item) == GripType.TwoHand ? "two hands." : "one hand."));
             if (storage && !HandlingService.IsThrowable(item)) lines.Add("This vessel cannot be thrown.");
@@ -103,16 +106,41 @@ namespace CavesOfOoo.Rendering
                 lines.Add("Throw range: " + HandlingService.GetThrowRange(actor, item) + " cells. Throw Strength: " + HandlingService.GetThrowStrengthRequirement(item) + ".");
             else lines.Add(throwReason);
             if (DragRules.CanDrag(actor, item) == DragVerdict.Ok) lines.Add("You can haul this load from beside it; use its interaction menu.");
-            if (pack != null)
-            {
-                long after = (long)pack.GetCarriedWeight() + (owned ? 0 : InventoryPart.GetItemWeight(item));
-                int burden = pack.GetMaxCarryWeight();
-                lines.Add("Pack weight: " + pack.GetCarriedWeight() + "; with this item: " + after + ". Burden threshold: " + (burden < 0 ? "unlimited" : burden.ToString()) + ".");
-                if (burden >= 0 && after > burden) lines.Add("This weight would leave you overburdened.");
-                if (pack.MaxWeight >= 0 && after > pack.MaxWeight) lines.Add("Above this inventory's hard capacity (" + pack.MaxWeight + ").");
-            }
             return string.Join("\n", lines.Where(s => !string.IsNullOrEmpty(s)));
         }
+        static void AddPackProjection(List<string> lines, Entity actor, Entity item, InventoryPart pack,
+            bool owned, bool storage, Zone pickupZone, Entity sourceContainer)
+        {
+            int carried = pack.GetCarriedWeight();
+            int weight = InventoryPart.GetItemWeight(item);
+            if (carried == int.MaxValue || weight == int.MaxValue)
+            {
+                lines.Add("Pack weight unavailable.");
+                return;
+            }
+            int limit = storage ? CarriedStorage.CombinedWeightLimit(pack) : pack.MaxWeight;
+            string capacity = limit >= 0 ? "/" + limit : "";
+            lines.Add($"Current pack: {carried}{capacity} lb.");
+            long after = (long)carried + (owned ? 0 : weight);
+            if (!owned)
+            {
+                int units = item.GetPart<StackerPart>()?.StackCount ?? 1;
+                string load = units > 1 ? $"Pack with all {units}" : "Pack with this item";
+                bool overLimit = limit >= 0 && after > limit;
+                string limitName = storage ? "carry limit" : "hard capacity";
+                string excess = overLimit ? $" ({after - limit} lb over {limitName})" : "";
+                lines.Add($"{load}: {after}{capacity} lb{excess}.");
+                if (overLimit && pickupZone != null && TakeOneCommand.CanOffer(actor, pickupZone, item, sourceContainer))
+                {
+                    long withOne = (long)carried + Math.Max(0, HandlingService.GetWeight(item));
+                    lines.Add($"Take one: your pack would weigh {withOne}{capacity} lb.");
+                }
+            }
+            int burden = pack.GetMaxCarryWeight();
+            if (burden >= 0)
+                lines.Add(after > burden ? $"Above the {burden} lb burden threshold." : $"Burden threshold: {burden} lb.");
+        }
+
         public static string Container(Entity actor, Zone zone, Entity containerOwner, Entity item)
         {
             if (!Owned(actor, item) || !Near(actor, zone, containerOwner)) return null;

@@ -1,3 +1,5 @@
+**Explain the available quantity.** Show the weight of the whole stack and, when just one piece fits, its weight in the traveler’s pack. A successful strength check alone cannot promise there is room. [Cinderhold pickup details](Verification/MachineSystems/WholeStackReadout20261214/README.md)
+
 **Read the material cost before going to work.** A printed reference lets the traveler learn who can help, what they must carry and which material will be spent. Consulting the manual is free. The original physical repair settles the bill. [Repair manual playtest](Verification/MachineSystems/SillRepairManuals20261214/README.md)
 
 **Read where the item lies.** Learning a method costs the same turn from a reachable public book as it does from the pack. Physical possession is a separate requirement for jobs that need the paper. [Ground-book playtest](Verification/MachineSystems/GroundRecipeBooks20261214/README.md)

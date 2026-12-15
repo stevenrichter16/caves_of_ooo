@@ -1,0 +1,51 @@
+{
+  "build": "Private native Apple silicon player, Apple M5, Unity 6000.3.4f1, separate save profile",
+  "reproduction": {
+    "total": 2,
+    "passed": 0,
+    "failures": [
+      {
+        "test": "WholeLoadCapacityInTheDetailAgreesWithThePickup(False)",
+        "reason": "Expected: not String containing \"You can carry this item.\""
+      },
+      {
+        "test": "WholeLoadCapacityInTheDetailAgreesWithThePickup(True)",
+        "reason": "Expected: not String containing \"You can carry this item.\""
+      }
+    ]
+  },
+  "final": {
+    "total": 570,
+    "passed": 569,
+    "failures": [
+      {
+        "test": "CommonMaterialsShareACompactFirstReadAndKeepTheFullInstructions(\"KnotflaxCord\",\"snare\",\"companions can be caught\")",
+        "reason": "Expected: less than or equal to 3\n  But was:  4"
+      }
+    ]
+  },
+  "previous_runtime_cord_control": {
+    "total": 5,
+    "passed": 4,
+    "failures": [
+      {
+        "test": "CommonMaterialsShareACompactFirstReadAndKeepTheFullInstructions(\"KnotflaxCord\",\"snare\",\"companions can be caught\")",
+        "reason": "Expected: less than or equal to 3\n  But was:  4"
+      }
+    ]
+  },
+  "catalog": {
+    "eligible_floor": 282,
+    "eligible_crate": 282
+  },
+  "observations": [
+    "crate 4290 4300 {'2707': [2, '18295']} {'00ea8376f92e4c5d8c2d0a9e768b5312': [1, 'pack'], '2707': [1, '18295']}",
+    "floor 4290 4300 {'2707': [2, (64, 8)]} {'2707': [1, (64, 8)], 'e1c746eedb944c668c148439de47e975': [1, 'pack']}",
+    "remaining 4300 4300 {'00ea8376f92e4c5d8c2d0a9e768b5312': [1, 'pack'], '2707': [1, '18295']} {'00ea8376f92e4c5d8c2d0a9e768b5312': [1, 'pack'], '2707': [1, '18295']}"
+  ],
+  "protected_save": {
+    "unchanged_original_file_count": 4,
+    "check": "Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]"
+  },
+  "raw_receipts": "/Users/steven/coo-verification/runs/WholeStackReadout20261214"
+}
