@@ -44,11 +44,16 @@ namespace CavesOfOoo.Core
             {
                 var actor = e.GetParameter<Entity>("Actor");
                 var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
-                if (!Harvested && CanGatherFixedSource(actor, zone) && OffersGravel())
-                    e.GetParameter<InventoryActionList>("Actions")?.AddActionWithHint(GatherGravel,
+                if (!Harvested && CanGatherFixedSource(actor, zone) && OffersGravel()
+                    && e.GetParameter<InventoryActionList>("Actions") is InventoryActionList rows)
+                {
+                    const string use = "The same deposit as the sand. A hand sieve separates one silver sand and one coarse grit.";
+                    string load = PacketLoadHint(actor, zone, GatherGravel, weightInLabel: true);
+                    rows.AddActionWithHint(GatherGravel,
                         "gather the whole bank gravel (2 lb)", GatherGravel,
-                        "The same deposit as the sand. A hand sieve separates one silver sand and one coarse grit.",
+                        load == null ? use : use + " " + load,
                         '\0', 19, false, ActionTime.OneAction);
+                }
             }
             if (e.ID != "InventoryAction" || e.GetStringParameter("Command") != GatherGravel)
                 return base.HandleEvent(e);

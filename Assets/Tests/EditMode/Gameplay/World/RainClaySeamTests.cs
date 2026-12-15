@@ -139,6 +139,24 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void PacketLoadPreviewReportsWetClayAndRechecksTheLoadBeforeGathering()
+        {
+            EnterFreshAllotment();
+            var seam = Seam();
+            StandBeside(seam);
+            AdvanceTo(ShowerEnd + 10);
+            Pack.MaxWeight = Pack.GetCarriedWeight() + 2;
+            var row = Actions(seam).Single(a => a.Command == "Harvest");
+            Assert.That(row.Hint, Does.Contain("wet").IgnoreCase.And.Contain("3 lb").And.Contain("Free 1 lb"));
+            Assert.False(row.IsDisabled);
+            Pack.MaxWeight++;
+            Assert.That(Actions(seam).Single(a => a.Command == "Harvest").Hint, Does.Contain("Fits"));
+            Assert.True(Act(seam, row.Command));
+            Assert.That(Pack.Objects.Single(item => item.BlueprintName == PacketBlueprint).GetEffect<WetEffect>(), Is.Not.Null);
+            Assert.False(HasHarvest(seam));
+        }
+
+        [Test]
         public void CollectionDuringGraceKeepsAnExactSpentSeamAndWetPacketThroughSave()
         {
             var manager = EnterFreshAllotment();

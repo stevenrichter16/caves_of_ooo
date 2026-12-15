@@ -1,3 +1,5 @@
+**December 15 • Room for a harvest.** The same seam left one recoverable packet southwest or put it in the lighter pack. Sill gravel spent the shared sand choice and survived Continue. All 360 initial and 303 overlapping final checks passed. Private player only. [Play evidence](Verification/MachineSystems/GatherPacket20261215/README.md)
+
 **December 15 • Morrowfast screening.** The damp packet explains drying and a missing sieve separately. Ground drying, pickup, screening and fresh Continue kept both products and the sieve. The final 318 focused checks include the corrected destination tests. Private player only. [Play evidence](Verification/MachineSystems/ClayScreening20261215/README.md)
 
 **December 15 — Make camp on a narrow bank.** C and pack showed one spot. One step north revealed three and allowed both trays in one action. The dry road explained the manual alternative. One tray and its packed spare survived Continue. All 844 focused cases passed, plus 283 overlapping cases after wording. Private Mac only. [Play evidence](Verification/MachineSystems/CampPlacement20261215/README.md)

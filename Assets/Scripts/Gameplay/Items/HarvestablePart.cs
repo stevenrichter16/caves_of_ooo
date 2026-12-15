@@ -146,6 +146,39 @@ namespace CavesOfOoo.Core
             return ActionLabel();
         }
 
+        // A whole, known packet has a predictable weight. Read the selected
+        // alternative (e.g. bank gravel), without rolling or creating stock.
+        internal string PacketLoadHint(Entity actor, Zone zone, string choice = null, bool weightInLabel = false)
+        {
+            if (Harvested || YieldMin != 1 || YieldMax != 1 || YieldChance != 100
+                || (GetType() != typeof(HarvestablePart) && !RetainsFixedSource)
+                || ParentEntity == null || ParentEntity.HasTag("Corpse") || ParentEntity.HasTag("Creature")
+                || actor?.GetPart<InventoryPart>() is not InventoryPart pack || pack.ParentEntity != actor)
+                return null;
+            string product = choice == null ? YieldBlueprint : AlternateFixedYield(choice);
+            if (string.IsNullOrEmpty(product) || product == CoinBlueprint
+                || Factory?.Blueprints.TryGetValue(product, out var packet) != true
+                || packet?.Parts?.ContainsKey("SiftableStock") != true
+                || !CanCreateYield(Factory, product)
+                || ParentEntity.GetPart<HarvestablePart>() != this || ParentEntity.Parts.Count(p => p is HarvestablePart) != 1
+                || Validate(actor, zone, null, out bool carried, out var source, out var landing) != null || carried
+                || !CellStatusReadout.IsDisclosedCell(zone, source)
+                || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, source)
+                || MaterialProcessTemplate.CaptureFixedHarvest(Factory, product) == null)
+                return null;
+
+            int weight = SiftableStockPart.Weight(Factory, product);
+            if (weight <= 0) return null;
+            string load = this is RainSeamHarvestPart { PreparesWetClay: true }
+                ? $"One wet packet, {weight} lb. " : weightInLabel ? "" : $"One packet, {weight} lb. ";
+            long shortfall = pack.MaxWeight < 0 ? 0 : (long)pack.GetCarriedWeight() + weight - pack.MaxWeight;
+            if (shortfall <= 0) return load + "Fits in your pack.";
+            var here = zone.GetEntityCell(actor);
+            string where = landing == here ? "at your feet"
+                : "on the ground to the " + SoundingRodPart.Bearing(landing.X - here.X, landing.Y - here.Y);
+            return $"{load}Free {shortfall} lb or leave it {where}.";
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
@@ -170,6 +203,8 @@ namespace CavesOfOoo.Core
                     else if (ParentEntity?.HasTag("Corpse") == true && !NeedsHatchet)
                         actions?.AddActionWithHint("Harvest", label, "Harvest",
                             RemainsHint(actor, zone, zone?.GetEntityCell(ParentEntity)), 'h', 20);
+                    else if (actions != null && PacketLoadHint(actor, zone) is string load)
+                        actions.AddActionWithHint("Harvest", label, "Harvest", load, 'h', 20);
                     else actions?.AddAction("Harvest", label, "Harvest", 'h', 20);
                 }
                 return true;

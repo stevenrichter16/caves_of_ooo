@@ -23,6 +23,58 @@ namespace CavesOfOoo.Tests
             Assert.True(RepairCultivationSite.TryInstall(Zone,Factory));Assert.NotNull(Heap());Assert.AreEqual(13,Zone.GetReadOnlyEntities().Count(e=>e.GetProperty(RepairCultivationSite.RoleKey)!=null));
             var bank=Role("clay").GetPart<HarvestablePart>();Assert.AreEqual("FireClay",bank.YieldBlueprint);Assert.AreEqual(4,bank.YieldMin);Assert.AreEqual(4,bank.YieldMax);
         }
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(-1)]
+        public void PacketLoadPreviewPredictsTheDryHeapLandingWithoutSpendingIt(int room)
+        {
+            Assert.True(RepairCultivationSite.TryInstall(Zone, Factory));
+            var heap = Heap();
+            Beside(heap);
+            var cell = Zone.GetEntityCell(heap);
+            Pack.MaxWeight = room < 0 ? -1 : Pack.GetCarriedWeight() + room;
+            var before = Clock.TickCount;
+            string Hint() => Actions(heap).Single(a => a.Command == "Harvest").Hint;
+            string preview = Hint();
+            Assert.That(preview, Does.Contain("3 lb").And.Not.Contain("wet"));
+            Assert.That(preview, Does.Contain(room == 2 ? "Free 1 lb" : "Fits"));
+            if (room == 2)
+            {
+                var here = Zone.GetEntityCell(Actor);
+                Assert.That(preview, Does.Contain("on the ground to the " + SoundingRodPart.Bearing(cell.X - here.X, cell.Y - here.Y)));
+            }
+            Assert.That(Hint(), Is.EqualTo(preview));
+            Assert.That(Clock.TickCount, Is.EqualTo(before));
+            Assert.Zero(Count("DryClaySpoil"));
+            Assert.True(Act(heap, "Harvest"));
+            Assert.That(cell.Objects.Any(e => e.BlueprintName == "DryClaySpoil"), Is.EqualTo(room == 2));
+            Assert.That(Pack.Objects.Any(e => e.BlueprintName == "DryClaySpoil"), Is.EqualTo(room != 2));
+            Assert.AreEqual(1, Count("DryClaySpoil"));
+        }
+
+        [TestCase("hidden")]
+        [TestCase("distant")]
+        [TestCase("chance")]
+        [TestCase("unknown mixture")]
+        [TestCase("non-unit stock")]
+        [TestCase("spent")]
+        [TestCase("multiple")]
+        public void PacketLoadPreviewWithholdsUncertainOrUndisclosedOutcomes(string why)
+        {
+            Assert.True(RepairCultivationSite.TryInstall(Zone, Factory));
+            var heap = Heap();
+            if (why != "distant") Beside(heap);
+            else Assert.Greater(SpatialQuery.Distance(Zone, Actor, heap), 1);
+            var stock = heap.GetPart<HarvestablePart>();
+            if (why == "hidden") Zone.GetEntityCell(heap).IsVisible = false;
+            if (why == "chance") stock.YieldChance = 90;
+            if (why == "multiple") stock.YieldMax = 2;
+            if (why == "spent") stock.Harvested = true;
+            if (why == "unknown mixture") Factory.Blueprints["DryClaySpoil"].Parts["SiftableStock"]["Contents"] = "unknown";
+            if (why == "non-unit stock") Factory.Blueprints["DryClaySpoil"].Parts["Stacker"]["StackCount"] = "2";
+            Assert.False(Actions(heap).Any(a => a.Command == "Harvest" && (a.Hint ?? "").Contains("3 lb")));
+        }
+
         [Test] public void RealHarvestYieldsOnePacketAndRepeatCannotRefillIt()
         {
             Assert.True(RepairCultivationSite.TryInstall(Zone,Factory));var heap=Heap();Assert.NotNull(heap);Beside(heap);Assert.True(Act(heap,"Harvest"));

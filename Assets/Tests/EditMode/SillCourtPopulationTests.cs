@@ -530,6 +530,21 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void PacketLoadPreviewUsesTheGravelChoiceRatherThanTheLighterSand()
+        {
+            EnterSill();
+            DrainPocket(Flask(0));
+            Pack.MaxWeight = Pack.GetCarriedWeight() + 1;
+            var rows = HarvestRows();
+            var gravel = rows.Single(a => a.Command == GatherGravel);
+            Assert.That(gravel.Hint, Does.Contain("same deposit").And.Contain("Free 1 lb").And.Contain("hand sieve"));
+            Assert.False((rows.Single(a => a.Command == Harvest).Hint ?? "").Contains("Free 1 lb"));
+            Assert.True(ChooseRow(gravel, InletX, InletY));
+            Assert.That(Inlet.Objects.Count(e => e.BlueprintName == Gravel), Is.EqualTo(1));
+            Assert.That(HarvestRows(), Is.Empty);
+        }
+
+        [Test]
         public void GravelRollsBackIfRecoatedBeforeCommitAndNotifiesOnlyAfterSuccess()
         {
             EnterSill();

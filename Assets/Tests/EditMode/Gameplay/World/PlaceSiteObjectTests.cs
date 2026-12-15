@@ -245,7 +245,9 @@ namespace CavesOfOoo.Tests
                 site.Stage = RepairStage.StableRepair;
                 Pack.MaxWeight = Pack.GetCarriedWeight();
                 var cell = Zone.GetEntityCell(Actor);
-                Assert.True(ChooseSurveyAction(pump, SurveyAction(pump, "Harvest")));
+                var row = SurveyAction(pump, "Harvest");
+                Assert.That(row.Hint, Does.Contain("Free 3 lb").And.Contain("at your feet"));
+                Assert.True(ChooseSurveyAction(pump, row));
                 Assert.Zero(Count("IronWashings"));
                 Assert.That(MessageLog.GetRecent(5), Does.Contain("You lift the sack of iron-bearing washings from the basket and set it at your feet."));
                 Assert.AreEqual(1, cell.Objects.Count(item => item.BlueprintName == "IronWashings"));

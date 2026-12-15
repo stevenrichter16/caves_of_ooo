@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Before spending a finite deposit, check whether the traveler can tell where the packet will land. At the Morrowfast seam compare a full pack with the lighter load. Check dry spoil, Sill gravel and Cinderhold washings too.
+Compare the steam condenser in the pack with C at two visible vents. Do two tiles draw from one supply or two? Keep individual vessel identity and access from either face.
+
+## Choose whether to carry a whole packet
+
+The wet seam warns how much room to make and where to find the packet if you leave it. Dry spoil, the wash basket and whole bank gravel share the same capacity check. [Play evidence](Verification/MachineSystems/GatherPacket20261215/README.md)
 
 ## Spot a wet packet before looking for another tool
 

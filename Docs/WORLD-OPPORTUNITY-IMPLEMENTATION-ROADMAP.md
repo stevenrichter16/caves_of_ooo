@@ -1,3 +1,5 @@
+**Gathering for regional processing.** A traveler can leave wet spoil on the seam to dry or make room first. Sill shows the heavier alternative before it spends the sand. Four known packets share the rule. [Play evidence](Verification/MachineSystems/GatherPacket20261215/README.md)
+
 **Morrowfast • Screen a known mixture.** Wet and dry gathering now lead to distinct tool and drying advice across five packet types. A hot field campfire dried all five natively. Ground drying and actual separation were played. [Play evidence](Verification/MachineSystems/ClayScreening20261215/README.md)
 
 **December 15 — Choose camp ground before committing.** Moving north one cell allowed two settling trays instead of one. A partial camp names what stayed packed. Placement counts do not promise production. [Play evidence](Verification/MachineSystems/CampPlacement20261215/README.md)
