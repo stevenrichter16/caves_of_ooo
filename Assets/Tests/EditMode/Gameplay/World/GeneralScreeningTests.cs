@@ -21,6 +21,96 @@ namespace CavesOfOoo.Tests
         static Part Stock(Entity e)=>e.Parts.Single(p=>p.Name=="SiftableStock");
         static void SetContents(Entity e,string raw){var p=Stock(e);p.GetType().GetField("Contents").SetValue(p,raw);}
 
+        [TestCase("RainClaySpoil")]
+        [TestCase("DryClaySpoil")]
+        [TestCase("IronWashings")]
+        [TestCase("SillBankGravel")]
+        [TestCase("QuarrySweepings")]
+        public void ScreeningAdviceTracksTheRealPacketAndToolWithoutSpendingEither(string blueprint)
+        {
+            var packet = Carry(blueprint);
+            var tick = Clock.TickCount;
+            InventoryAction Blocked() => Actions(packet).Single(a => a.IsDisabled && a.Display.StartsWith("screen", StringComparison.Ordinal));
+            var dry = Blocked();
+            Assert.That(dry.DisabledReason, Does.Contain("hand sieve").IgnoreCase);
+            Assert.That(dry.DisabledReason, Does.Not.Contain("room").IgnoreCase);
+            Assert.That(dry.DisabledReason, Does.Not.Contain("dry").IgnoreCase);
+
+            var wet = new WetEffect(.25f);
+            Assert.True(packet.ApplyEffect(wet));
+            var both = Blocked();
+            Assert.That(both.DisabledReason, Does.Contain("dry").IgnoreCase.And.Contain("ground").IgnoreCase);
+            Assert.That(both.DisabledReason, Does.Contain("hand sieve").IgnoreCase);
+            Assert.That(both.Command, Does.StartWith("Disabled:"));
+            var sieve = Sieve();
+            var moisture = Blocked();
+            Assert.That(moisture.DisabledReason, Does.Contain("dry").IgnoreCase.And.Not.Contain("sieve").IgnoreCase);
+            Assert.That(Actions(packet).Any(a => a.Command.StartsWith("MaterialProcess|screen_", StringComparison.Ordinal)), Is.False);
+            Assert.That(ExamineDocumentBuilder.BuildInventory(packet, Actor).ToPlainText(),
+                Does.Contain("ground").IgnoreCase.And.Not.Contain("choose Screen size grades"));
+            Assert.That(packet.GetEffect<WetEffect>(), Is.SameAs(wet));
+            Assert.That(wet.Moisture, Is.EqualTo(.25f).Within(.0001f));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(Held(blueprint), Is.EqualTo(1));
+            Assert.That(moisture.DisabledReason, Does.Contain("campfire"));
+            var fire = Place("FieldCampfire");
+            fire.GetPart<FuelPart>().FuelMass = 9;
+            fire.GetPart<ThermalPart>().Temperature = 450;
+            var heat = Actions(packet).Single(a => a.Display.StartsWith("dry by ", StringComparison.Ordinal));
+            Assert.True(Act(packet, heat.Command));
+            Assert.False(packet.HasEffect<WetEffect>());
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            var ready = blueprint == "QuarrySweepings" ? Choice(packet, "MaterialProcess|screen_quarry_sweepings|") : Screen(packet);
+            Assert.True(Act(packet, ready));
+            Assert.That(Held(blueprint), Is.Zero);
+            Assert.That(Pack.GetCarriedWeight(), Is.LessThanOrEqualTo(Pack.MaxWeight));
+            Assert.That(Pack.Objects, Does.Contain(sieve));
+        }
+
+        [Test]
+        public void ScreeningAdviceForAStackOnlySuggestsGroundDrying()
+        {
+            var stack = Feed(2);
+            Assert.True(stack.ApplyEffect(new WetEffect(.25f)));
+            var row = Actions(stack).Single(a => a.DisabledCode == "wet-packet");
+            Assert.That(row.DisabledReason, Does.Contain("ground").And.Not.Contain("campfire"));
+            Assert.That(Held("DryClaySpoil"), Is.EqualTo(2));
+        }
+
+        [TestCase("changed contents")]
+        [TestCase("other effect")]
+        [TestCase("bad moisture")]
+        [TestCase("dead effect")]
+        [TestCase("seed heads")]
+        public void ScreeningAdviceDoesNotPromiseDryingFixesAnotherProblem(string problem)
+        {
+            Sieve();
+            var packet = problem == "seed heads" ? Carry("KnotflaxSeedHeads") : Feed();
+            var wet = new WetEffect(.25f);
+            Assert.True(packet.ApplyEffect(wet));
+            if (problem == "changed contents") SetContents(packet, "FireClay:1:0;CoarseGrit:2:2");
+            if (problem == "other effect") Assert.True(packet.ApplyEffect(new BrokenEffect()));
+            if (problem == "bad moisture") wet.Moisture = float.NaN;
+            if (problem == "dead effect") wet.Duration = 0;
+            Assert.False(Actions(packet).Any(a => a.DisabledCode == "wet-packet" || a.Command.StartsWith("MaterialProcess|screen_", StringComparison.Ordinal)));
+            Assert.That(ExamineDocumentBuilder.BuildInventory(packet, Actor).ToPlainText(), Does.Not.Contain("Dry this packet"));
+        }
+
+        [Test]
+        public void ScreeningAdviceNeverPaysAWetPacketOnAnOldCommandOrPromisesABrokenSieve()
+        {
+            var packet = Feed();
+            var sieve = Sieve();
+            var command = Screen(packet);
+            Assert.True(packet.ApplyEffect(new WetEffect(.25f)));
+            Assert.False(Act(packet, command));
+            Assert.True(sieve.ApplyEffect(new BrokenEffect()));
+            var row = Actions(packet).Single(a => a.DisabledCode == "wet-packet");
+            Assert.That(row.DisabledReason, Does.Contain("hand sieve").IgnoreCase);
+            Assert.That(Held("DryClaySpoil"), Is.EqualTo(1));
+            Assert.That(Held("FireClay") + Held("CoarseGrit"), Is.Zero);
+        }
+
         [Test]
         public void PacketExamineExplainsBothFractionsWithoutASieveAndKeepsTheScreeningQuote()
         {

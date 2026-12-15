@@ -1,3 +1,5 @@
+**December 15 • Packet readiness.** The manifest reader can diagnose one active wet effect without changing what a transaction accepts. Carried screening preserves mass. Stored outputs still require room. [Play evidence](Verification/MachineSystems/ClayScreening20261215/README.md)
+
 **December 15 — Place what fits.** Make camp counts individual candidate sites for matching kits. Mixed loads still follow actual placement order and caps. Trays seek disclosed sources and manual placement remains independent. No machine acceptance change. [Play evidence](Verification/MachineSystems/CampPlacement20261215/README.md)
 
 **December 15 — Soil access.** Ordinary seeds can still use damp grass without tilling. A pool blocks access for every seed at preview and commit. Existing crops stay put. No machine dependency changes. [Play evidence](Verification/MachineSystems/PoolPlanting20261215/README.md)

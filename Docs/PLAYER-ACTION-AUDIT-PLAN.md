@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Change location and activity. At the Morrowfast allotment compare wet spoil after rain with dry spoil. Can a traveler tell whether to dry the packet, find a sieve or free pack space? Check the packet, the tool and the nearby heat or shelter options.
+Before spending a finite deposit, check whether the traveler can tell where the packet will land. At the Morrowfast seam compare a full pack with the lighter load. Check dry spoil, Sill gravel and Cinderhold washings too.
+
+## Spot a wet packet before looking for another tool
+
+The packet lists the real obstacles. Taking dry spoil saved the drying step. Waiting with clay packed beside a rain collector left it wet. Ground drying made the same packet usable with the carried sieve. [Play evidence](Verification/MachineSystems/ClayScreening20261215/README.md)
 
 ## December 15 · A spot for each kit
 

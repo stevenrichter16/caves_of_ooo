@@ -283,6 +283,17 @@ namespace CavesOfOoo.Core
                 && Matches(owner, true, false, mark);
         }
 
+        // Read-only diagnosis. Never forgive wetness in a payment snapshot.
+        internal bool WouldMatchAfterDrying(Entity owner)
+        {
+            var effects = owner?.GetPart<StatusEffectsPart>();
+            return effects?.GetType() == typeof(StatusEffectsPart) && effects.ParentEntity == owner
+                && owner.Parts.Count(p => p is StatusEffectsPart) == 1 && effects.EffectCount == 1
+                && effects.GetEffect<WetEffect>() is WetEffect wet && wet.GetType() == typeof(WetEffect)
+                && wet.Owner == owner && (wet.Duration == Effect.DURATION_INDEFINITE || wet.Duration > 0)
+                && wet.Moisture > 0 && wet.Moisture <= 1 && Matches(owner, true, false, null, effects);
+        }
+
         // The harvest owns a newly applied wet effect independently. Validate
         // every other authored field and Part against its original template.
         internal bool MatchesPreparedWetStock(Entity owner, StatusEffectsPart prepared)

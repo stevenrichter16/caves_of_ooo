@@ -122,22 +122,49 @@ namespace CavesOfOoo.Core
                 string.Join("\n\n", details), instructions, highlights, string.Join("\n", purposes), recipeId);
         }
 
-        // This describes material potential. The action checks the actual tool,
-        // destination and capacity without the reader gathering any action rows.
-        internal static string DescribeScreening(Entity owner, Part provider, MaterialProcessDefinition definition)
+        // Both readers need a trustworthy manifest. Only wetness can be
+        // explained by drying. The actual quote still checks every Part.
+        static bool ScreeningPacket(Entity owner, Part provider, MaterialProcessDefinition definition, out bool wet)
         {
+            wet = false;
             var factory = ForgePart.Factory;
-            if (factory == null || string.IsNullOrEmpty(owner?.ID) || definition?.WorkKind != "Screening"
+            if (factory == null || provider == null || string.IsNullOrEmpty(owner?.ID) || definition?.WorkKind != "Screening"
                 || definition.Mode != "Process" || definition.InputCount != 1 || definition.AdditionalInputBlueprints.Count != 0
                 || !ReferenceEquals(MaterialProcessPlan.PermissionPart(owner, definition), provider)
                 || owner.GetPart<StackerPart>() is StackerPart stack && (stack.StackCount <= 0 || stack.StackCount > stack.MaxStack)
                 || MaterialProcessRegistry.ValidateForWork(factory, definition.WorkKind).Count != 0
-                || MaterialProcessTemplate.Capture(factory, owner.BlueprintName)?.Matches(owner, allowInstances: true) != true
-                || definition.OutputBlueprints.Any(bp => MaterialProcessTemplate.Capture(factory, bp, true) == null)) return null;
+                || definition.OutputBlueprints.Any(bp => MaterialProcessTemplate.Capture(factory, bp, true) == null)) return false;
+            var template = MaterialProcessTemplate.Capture(factory, owner.BlueprintName);
+            if (template == null) return false;
+            if (template.Matches(owner, allowInstances: true)) return true;
+            wet = template.WouldMatchAfterDrying(owner);
+            return wet;
+        }
 
+        static string DryPacket(Entity packet) => packet.GetPart<StackerPart>()?.StackCount > 1
+            ? "Drop the stack on the ground to dry."
+            : "Dry this packet first. Leave it on the ground or dry it by a hot campfire.";
+        internal static string DescribeScreening(Entity owner, Part provider, MaterialProcessDefinition definition)
+        {
+            if (!ScreeningPacket(owner, provider, definition, out bool wet)) return null;
             var loss = definition.LossText;
-            return "Screen one packet with a hand sieve to get " + Outputs(factory, definition) + "."
+            return (wet ? DryPacket(owner) + " " : "")
+                + "Screen one packet with a hand sieve to get " + Outputs(ForgePart.Factory, definition) + "."
                 + (loss.Length == 0 ? "" : " " + char.ToUpperInvariant(loss[0]) + loss.Substring(1) + ".");
+        }
+
+        static InventoryAction ScreeningAdvice(InventoryActionList actions, Entity actor, Entity owner,
+            Zone zone, MaterialProcessDefinition definition, SiftableStockPart sizeStock)
+        {
+            if (actions == null || !PreparationActions.CurrentActor(actor, zone) || !PreparationActions.Carried(actor, owner)
+                || !ScreeningPacket(owner, (Part)sizeStock ?? owner.GetPart<MaterialProcessInputPart>(), definition, out bool wet))
+                return null;
+            bool needsTool = MaterialScreeningWorkReceipt.Resolve(actor, owner, zone) == null;
+            if (!wet && !needsTool) return null;
+            const string tool = "Carry a working hand sieve.";
+            string reason = wet ? DryPacket(owner) + (needsTool ? " " + tool : "") : tool;
+            return actions.AddDisabled(definition.Id, definition.ActionText, wet ? "wet-packet" : MaterialProcessMisses.NoTool,
+                reason, '\0', sizeStock != null ? 19 : MaterialProcessMisses.RowPriority);
         }
 
         internal static bool Handle(Entity owner,GameEvent e,IEnumerable<string> ids,SiftableStockPart sizeStock=null)
@@ -184,11 +211,10 @@ namespace CavesOfOoo.Core
                             unavailable = actions?.AddDisabled(id, plan.Definition.ActionText,
                                 "crafting-reserved", "This item is set aside for crafting. Choose Take back (crafting) to make it available for material work.",
                                 '\0', MaterialProcessMisses.RowPriority);
+                        else if (definition?.WorkKind == "Screening" && definition.InputCount == 1 && definition.AdditionalInputBlueprints.Count == 0)
+                            unavailable = ScreeningAdvice(actions, actor, owner, zone, definition, sizeStock);
                         else if(sizeStock==null&&plan==null&&MaterialProcessMisses.Explain(actor,owner,id,zone,ForgePart.Factory) is MaterialProcessMisses.Miss miss)
                             unavailable = actions?.AddDisabled(id,definition.ActionText,miss.Code,miss.Reason,'\0',MaterialProcessMisses.RowPriority);
-                        else if(sizeStock!=null && definition!=null && PreparationActions.CurrentActor(actor,zone)
-                            && PreparationActions.Carried(actor,owner) && MaterialProcessTemplate.Capture(ForgePart.Factory,owner.BlueprintName)?.Snapshot(owner,true)!=null)
-                            unavailable = actions?.AddDisabled(id,"screen size grades","screening-unavailable","Carry a sound sieve and leave room for both grades.",'\0',19);
                         AsRecipe(unavailable, ForgePart.Factory, definition);
                         continue;
                     }

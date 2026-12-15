@@ -1,3 +1,5 @@
+**Morrowfast • Screen a known mixture.** Wet and dry gathering now lead to distinct tool and drying advice across five packet types. A hot field campfire dried all five natively. Ground drying and actual separation were played. [Play evidence](Verification/MachineSystems/ClayScreening20261215/README.md)
+
 **December 15 — Choose camp ground before committing.** Moving north one cell allowed two settling trays instead of one. A partial camp names what stayed packed. Placement counts do not promise production. [Play evidence](Verification/MachineSystems/CampPlacement20261215/README.md)
 
 **December 15 — Wet ground and planting.** One visible explanation directs the player to the bank, where ordinary planting still works without a hoe. Verified on an acid pool and adjoining grass. [Play evidence](Verification/MachineSystems/PoolPlanting20261215/README.md)
