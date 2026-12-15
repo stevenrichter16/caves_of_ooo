@@ -1,3 +1,7 @@
+## December 15 · Carry a backup for the fire
+
+When the southern campfire burned out, the same eastern coals could still be relit from a striker or dry moss. The remaining fuel limits useful heat. [Play evidence](Verification/MachineSystems/SoakedCoals20261215/README.md)
+
 ## December 15 · Recover a local clue
 
 A player can reopen the world log at the wall and see which surface blocks glare. Both the Beating and the Spread kept their existing environmental rules. [Play evidence](Verification/MachineSystems/TerrainNames20261215/README.md)

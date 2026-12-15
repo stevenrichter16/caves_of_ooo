@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-From TerrainNames20261215/spent-coals-putout in the Spread, compare the existing single relight option with the three choices on dry coals. Waiting leaves 98% moisture. The existing nearby flame works at 99% but other lighting choices vanish. Keep wet torch and spreading fire rules separate.
+At the ferry near PeatWater20261215/bank-draw, read the chalked slate through ordinary controls. Compare its directions with C and Examine at the actual post and boards. Check both slate variants before changing a promise. Keep local flavor without inventing a ferry service.
+
+## Choose a source after dousing
+
+The nearby flame previously hid two uses of the dry supplies in the pack. All three now light the same finite cooking fuel. An exhausted fire stops offering a nearby flame even while it retains heat. [Play evidence](Verification/MachineSystems/SoakedCoals20261215/README.md)
 
 ## Read terrain again in F2
 

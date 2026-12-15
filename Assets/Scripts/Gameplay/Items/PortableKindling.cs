@@ -34,16 +34,19 @@ namespace CavesOfOoo.Core
         }
         static bool Coherent(Entity item) => item != null && item.Parts.All(p => p.ParentEntity == item)
             && item.Parts.GroupBy(p => p.GetType()).All(g => g.Count() == 1);
-        static bool Dry(Entity item)
+        // Relighting a finite fire starts the fuel already in the hearth, as stoking does.
+        // Its surface can stay wet. Torches and fire-moss still need to be dry.
+        static bool IgnitionReady(Entity item, bool cookingCoals = false)
         {
             var wet = item.GetEffect<WetEffect>(); var frozen = item.GetEffect<FrozenEffect>();
-            return (wet == null || WorldResourceActions.Finite(wet.Moisture) && wet.Moisture <= .35f)
+            return (wet == null || WorldResourceActions.Finite(wet.Moisture) && wet.Moisture >= 0 && wet.Moisture <= 1
+                    && (cookingCoals || !wet.SuppressesIgnition))
                 && (frozen == null || WorldResourceActions.Finite(frozen.Cold) && frozen.Cold <= 0);
         }
         static bool Usable(Entity actor, Entity moss, Zone zone) => moss?.BlueprintName == "FireMoss"
             && Coherent(moss) && moss.GetPart<StackerPart>() != null && moss.GetPart<ReagentPart>()?.ParentEntity == moss
             && actor.GetPart<InventoryPart>()?.Objects.Contains(moss) == true
-            && WorldResourceActions.Carried(actor, moss, false) && Dry(moss)
+            && WorldResourceActions.Carried(actor, moss, false) && IgnitionReady(moss)
             && !zone.GetReadOnlyEntities().Any(e => e.ID == moss.ID);
         static Entity Select(Entity actor, Entity target, Zone zone) => IgnitionSources.Find(actor, zone, target) != null ? null
             : actor.GetPart<InventoryPart>()?.Objects.Where(m => m != target && Usable(actor, m, zone))
@@ -118,7 +121,12 @@ namespace CavesOfOoo.Core
                 if (state.Hearth != null)
                 {
                     row.WorldMenuAside = "light coals";
-                    row.Hint = "Lights the coals for cooking. " + (moss ? "Uses one dry fire-moss." : IgnitionSources.Label(source) + ".");
+                    string cost = moss ? "Uses one dry fire-moss."
+                        : source.SpatialZone != null ? "Uses a nearby flame."
+                        : source.GetPart<FlintStrikerPart>() is { } flint ? $"Uses one strike. {flint.Strikes} left."
+                        : "Uses your " + IgnitionSources.Label(source) + ".";
+                    row.Hint = (target.GetEffect<WetEffect>()?.SuppressesIgnition == true
+                        ? "Relights the damp coals for cooking. " : "Lights the coals for cooking. ") + cost;
                 }
                 rows.Insert(insertAt++, row);
             }
@@ -176,7 +184,7 @@ namespace CavesOfOoo.Core
             });
             bool PaidCurrent() => WorldResourceActions.ActorCurrent(actor, zone) && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
                 && actor.GetPart<InventoryPart>() == pack && zone.GetEntityCell(actor) == at
-                && moss.BlueprintName == "FireMoss" && moss.Parts.SequenceEqual(parts) && Coherent(moss) && Dry(moss)
+                && moss.BlueprintName == "FireMoss" && moss.Parts.SequenceEqual(parts) && Coherent(moss) && IgnitionReady(moss)
                 && (count > 1 ? Usable(actor, moss, zone) && Count(moss) == count - 1
                     : !pack.Objects.Contains(moss) && moss.SpatialZone == null && physics.InInventory == null && physics.Equipped == null);
             if (!payment.Apply(() => pack.TryConsumeOne(moss)) || !payment.ClaimChanges(tx, actor, command)
@@ -224,7 +232,11 @@ namespace CavesOfOoo.Core
                     target.GetPart<HearthGlowPart>()?.SyncLight();
                     ZoneRenderHooks.MarkCellDirty(state.TargetCell, "KindlingLit");
                 }
-                MessageLog.Add("You light the " + target.GetDisplayName() + " with " + source.GetDisplayName() + ".");
+                string sourceName = InventoryPart.GetUnitDisplayName(source);
+                MessageLog.Add(state.Torch != null ? "You light the " + target.GetDisplayName() + " with " + source.GetDisplayName() + "."
+                    : anchor != null ? $"You light the coals from the nearby {sourceName}."
+                    : striker != null ? $"You light the coals with the {sourceName}. {striker.Strikes} " + (striker.Strikes == 1 ? "strike" : "strikes") + " left."
+                    : $"You light the coals from your {sourceName}.");
                 Diag.Record("event", "KindlingLit", actor, target, new { source = source.ID });
             });
             return true;
@@ -258,11 +270,12 @@ namespace CavesOfOoo.Core
             {
                 state = null;
                 if (!WorldResourceActions.ActorCurrent(actor, zone) || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
-                    || !Coherent(target) || target.HasTag("Creature") || target.HasEffect<BrokenEffect>() || !Dry(target)
+                    || !Coherent(target) || target.HasTag("Creature") || target.HasEffect<BrokenEffect>()
                     || target.HasEffect<BurningEffect>() || (target.GetPart<StackerPart>()?.StackCount ?? 1) != 1) return false;
                 var torch = target.GetPart<TorchLightPart>(); var hearth = target.GetPart<CampfirePart>();
                 var heat = target.GetPart<ThermalPart>(); var fuel = target.GetPart<FuelPart>(); var light = target.GetPart<LightSourcePart>();
-                if (heat == null || fuel == null || !WorldResourceActions.Finite(heat.Temperature)
+                if (!IgnitionReady(target, cookingCoals: hearth?.FiniteCooking == true)
+                    || heat == null || fuel == null || !WorldResourceActions.Finite(heat.Temperature)
                     || !WorldResourceActions.Finite(heat.FlameTemperature) || !WorldResourceActions.Finite(fuel.FuelMass) || fuel.FuelMass <= 0
                     || !WorldResourceActions.Finite(fuel.MaxFuel) || fuel.MaxFuel <= 0 || fuel.FuelMass > fuel.MaxFuel
                     || !WorldResourceActions.Finite(fuel.BurnRate) || fuel.BurnRate <= 0) return false;
@@ -279,14 +292,15 @@ namespace CavesOfOoo.Core
             }
             internal bool Current(float temperature, bool enabled) => WorldResourceActions.ActorCurrent(Actor, Zone)
                 && Zone.GetEntityCell(Actor) == Origin && Target.SpatialZone == TargetZone && Zone.GetEntityCell(Target) == TargetCell
-                && Target.Parts.SequenceEqual(Parts) && Coherent(Target) && Dry(Target) && !Target.HasEffect<BrokenEffect>()
+                && Target.Parts.SequenceEqual(Parts) && Coherent(Target) && !Target.HasEffect<BrokenEffect>()
+                && IgnitionReady(Target, cookingCoals: Hearth != null)
                 && !Target.HasEffect<BurningEffect>() && (Target.GetPart<StackerPart>()?.StackCount ?? 1) == 1
                 && Target.GetPart<PhysicsPart>() == Physics && Physics.InInventory == InventoryOwner && Physics.Equipped == EquippedOwner
                 && Target.GetPart<ThermalPart>() == Heat && Heat.Temperature == temperature && Heat.FlameTemperature == FlameTemperature
                 && Target.GetPart<FuelPart>() == Fuel && Fuel.FuelMass == FuelMass && Fuel.MaxFuel == MaxFuel && Fuel.BurnRate == BurnRate
                 && (Torch != null ? Target.GetPart<TorchLightPart>() == Torch && Torch.LightTemperature == LightingTemperature
                     && Torch.CanReach(Actor, Zone) && TorchReach(Actor, Target, Zone) && Target.GetPart<LightSourcePart>() == Light && Light.Enabled == enabled
-                    : Target.GetPart<CampfirePart>() == Hearth && CampfireWorkActions.Source(Actor, Hearth, Zone));
+                    : Target.GetPart<CampfirePart>() == Hearth && Hearth.FiniteCooking && CampfireWorkActions.Source(Actor, Hearth, Zone));
         }
     }
 }

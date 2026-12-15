@@ -1,3 +1,7 @@
+## December 15 · A choice after dousing
+
+The Spread fire kept its fuel and offered a nearby flame, a strike or one dry fire-moss. Waiting, Back and paid choices were compared at the same spot. Both paid results survived Continue. Private player and 725 focused passes. [Play evidence](Verification/MachineSystems/SoakedCoals20261215/README.md)
+
 ## December 15 · Reading the ground again
 
 C and the Examine log now agree about terrain. F2 opened on the description and its shade cue together. Paging both ways preserved the same text and showed the visible entry numbers. Final focused run passed 394 cases. Private Mac only. [Play evidence](Verification/MachineSystems/TerrainNames20261215/README.md)

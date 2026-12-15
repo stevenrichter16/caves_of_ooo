@@ -1,3 +1,7 @@
+## December 15 · Relight the remaining cooking fuel
+
+Managed heat can start existing fuel while the surface is wet. A damp torch or wet fire-moss keeps its own ignition limit. The action preserves moisture for the ordinary heat tick. No recipe, machine status or save change. [Play evidence](Verification/MachineSystems/SoakedCoals20261215/README.md)
+
 ## December 15 · Keep the subject with the observation
 
 C and world Examine share a subject line. F2 fills its newest page with context and retains the saved text unchanged. Selected terrain, ordinary items and pile summaries still have separate roles. No machine status changes. [Play evidence](Verification/MachineSystems/TerrainNames20261215/README.md)

@@ -25,6 +25,89 @@ namespace CavesOfOoo.Tests
             Assert.True(Act(h, Quote(h))); Assert.AreEqual(1, PackCount("FireMoss")); Assert.AreEqual(10, h.GetPart<FuelPart>().FuelMass);
             Assert.True(h.GetPart<ThermalPart>().IsAflame); Assert.True(Actions(h).Any(a => a.Command.Contains("Cook")) || Actions(meat).Any(a => a.Command.Contains("Cook")), "Real existing cooking must become available.");
         }
+        Entity DousedFire(string blueprint)
+        {
+            var fire = Place(blueprint);
+            // The glade opts its otherwise permanent campfire into finite cooking.
+            if (blueprint == "Campfire") fire.GetPart<CampfirePart>().FiniteCooking = true;
+            fire.GetPart<PhysicsPart>().Takeable = false;
+            fire.GetPart<FuelPart>().FuelMass = 10;
+            fire.GetPart<ThermalPart>().Temperature = 25;
+            var cell = Zone.GetEntityCell(fire);
+            cell.IsVisible = cell.Explored = true;
+            Assert.True(fire.ApplyEffect(new WetEffect(.99f)));
+            return fire;
+        }
+
+        [Test, Combinatorial]
+        public void DousedCookingFireKeepsEveryDeliberateSourceAndChargesOnlyTheChosenOne(
+            [Values("FieldCampfire", "CampHearth", "SpreadCookingCoals", "Campfire")] string blueprint,
+            [Values("flame", "flint", "moss", "torch")] string source)
+        {
+            var fire = DousedFire(blueprint);
+            var flame = Place("Campfire", 9, 10);
+            var near = Zone.GetEntityCell(flame);
+            near.IsVisible = near.Explored = true;
+            var flint = Carry("FlintStriker");
+            var torch = Carry("Torch");
+            var moss = Moss(2);
+            int strikes = flint.GetPart<FlintStrikerPart>().Strikes;
+            var meat = Carry("RawMeat");
+            var wet = fire.GetEffect<WetEffect>();
+            float moisture = wet.Moisture;
+            var choices = WorldMenuLayout.Children(Zone.GetEntityCell(fire), Actor, ToolGroups.Ignite, fire, false)
+                .Where(a => a.Name == "KindleWith").ToArray();
+            Assert.AreEqual(4, choices.Length);
+            var chosen = source switch { "moss" => moss, "flint" => flint, "torch" => torch, _ => flame };
+            var row = choices.Single(a => a.Command.Split('|')[5] == Uri.EscapeDataString(chosen.ID));
+            StringAssert.Contains("damp coals for cooking", row.Hint);
+            if (source == "flint") StringAssert.Contains($"Uses one strike. {strikes} left.", row.Hint);
+            if (source == "flame") StringAssert.Contains("nearby flame", row.Hint);
+            MessageLog.Clear();
+            Assert.True(ChooseRow(row, 11, 10));
+            if (source == "flame") CollectionAssert.Contains(MessageLog.GetRecent(3), "You light the coals from the nearby campfire.");
+            if (source == "flint") CollectionAssert.Contains(MessageLog.GetRecent(3), $"You light the coals with the flint striker. {strikes - 1} strikes left.");
+            if (source == "torch") CollectionAssert.Contains(MessageLog.GetRecent(3), "You light the coals from your torch.");
+            Assert.AreEqual(strikes - (source == "flint" ? 1 : 0), flint.GetPart<FlintStrikerPart>().Strikes);
+            Assert.AreEqual(source == "moss" ? 1 : 2, PackCount("FireMoss"));
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+            Assert.AreSame(wet, fire.GetEffect<WetEffect>());
+            Assert.AreEqual(moisture, wet.Moisture, "Only a heat tick should dry the target.");
+            Assert.False(fire.HasEffect<BurningEffect>());
+            Assert.True(fire.GetPart<ThermalPart>().IsAflame);
+            Assert.True(Actions(fire).Any(a => a.Command.Contains("Cook")) || Actions(meat).Any(a => a.Command.Contains("Cook")));
+        }
+
+        [TestCase("pay")] [TestCase("veto")] [TestCase("wet moss")] [TestCase("empty")] [TestCase("invalid")]
+        public void OneDryMossCanRestartDousedCoalsAndRechecksBeforeSpending(string change)
+        {
+            var fire = DousedFire("FieldCampfire");
+            var moss = Moss(2);
+            string quote = Quote(fire);
+            if (change == "veto") FailAfter();
+            if (change == "wet moss") Assert.True(moss.ApplyEffect(new WetEffect(.9f)));
+            if (change == "empty") fire.GetPart<FuelPart>().FuelMass = 0;
+            if (change == "invalid") fire.GetEffect<WetEffect>().Moisture = float.NaN;
+            Assert.AreEqual(change == "pay", Act(fire, quote));
+            Assert.AreEqual(change == "pay" ? 1 : 2, PackCount("FireMoss"));
+            Assert.AreEqual(change == "pay" ? 450 : 25, fire.GetPart<ThermalPart>().Temperature);
+            Assert.AreEqual(change == "empty" ? 0 : 10, fire.GetPart<FuelPart>().FuelMass);
+            Assert.True(fire.HasEffect<WetEffect>());
+        }
+
+        [TestCase("torch")] [TestCase("infinite")] [TestCase("out of range")] [TestCase("frozen")]
+        public void WetCoalsExceptionDoesNotAllowInvalidTargetsOrWetTorches(string kind)
+        {
+            var target = kind == "torch" ? Torch() : DousedFire("Campfire");
+            if (kind == "torch") Assert.True(target.ApplyEffect(new WetEffect(.99f)));
+            if (kind == "infinite") target.GetPart<CampfirePart>().FiniteCooking = false;
+            if (kind == "out of range") target.GetEffect<WetEffect>().Moisture = 1.01f;
+            if (kind == "frozen") Assert.True(target.ApplyEffect(new FrozenEffect(1)));
+            Moss(2);
+            Assert.False(Actions(target).Any(a => a.Command.StartsWith(Prefix)));
+            Assert.AreEqual(2, PackCount("FireMoss"));
+        }
+
         [Test] public void FuelLessHearthAndTorchDoNotOfferOrSpendKindling()
         {
             Moss(2); var h = Hearth(0); var t = Torch(); t.GetPart<FuelPart>().FuelMass = 0;
