@@ -1,3 +1,5 @@
+**December 14 — Eat one portion where it lies.** At Cinderhold, eating the ground ration kept the carried one. Eating from the pack kept the original ground ration. Both cost one turn and survived Continue. Cooked meat retained its prepared-meal bonus. All 468 focused checks passed. [Play evidence](Verification/MachineSystems/LooseFood20261214/README.md)
+
 **December 14 — Unstake a cord snare.** At the allotment a traveler recovered the paid coil in one action after Continue and walked across the cleared square. Stepping into the armed loop instead spent the cord and rooted the traveler. An older loop can be cleared. A full pack explains how to make room. 468 focused cases passed. [Play evidence](Verification/MachineSystems/UnstakeCordSnare20261214/README.md)
 
 **December 14 — Playable Mac.** The signed universal build at 961c951ba includes the loose recipe books, repair manuals, pickup weights, village repair conversations and cord reader. The previous field-pickup Mac remains the rollback. [Build receipt](Verification/MachineSystems/ReadingKnotflaxCord20261214/mac-build.txt)

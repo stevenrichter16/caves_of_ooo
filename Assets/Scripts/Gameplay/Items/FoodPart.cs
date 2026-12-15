@@ -8,9 +8,10 @@ namespace CavesOfOoo.Core
     /// Declares an "Eat" inventory action. When eaten, heals HP and is consumed.
     /// Set via blueprint params: Healing (dice), Message, Cooking (flavor tag).
     /// </summary>
-    public class FoodPart : Part
+    public class FoodPart : Part, IInventoryActionReceiptOwner, IGroundFoodServing
     {
         public override string Name => "Food";
+        public bool OwnsInventoryReceipt(string command) => GroundFoodEating.IsCommand(command);
 
         /// <summary>Healing dice roll (e.g., "2d4", "1d6+2"). Empty = no healing.</summary>
         public string Healing = "";
@@ -43,15 +44,25 @@ namespace CavesOfOoo.Core
             {
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 var actor = e.GetParameter<Entity>("Actor");
-                if (actions != null && (actor == null
-                    || actor.GetPart<InventoryPart>()?.CanConsumeOne(ParentEntity) == true))
-                    actions.AddAction("Eat", "eat", "Eat", 'e', 20);
+                if (actions != null)
+                {
+                    if (ParentEntity?.SpatialZone == null && (actor == null
+                        || actor.GetPart<InventoryPart>()?.CanConsumeOne(ParentEntity) == true))
+                        actions.AddAction("Eat", "eat", "Eat", 'e', 20);
+                    else
+                        GroundFoodEating.AddChoice(actor, this, actions);
+                }
                 return true;
             }
 
             if (e.ID == "InventoryAction")
             {
                 string command = e.GetStringParameter("Command");
+                if (GroundFoodEating.IsCommand(command))
+                {
+                    e.Handled = GroundFoodEating.TryStage(this, e, command);
+                    return !e.Handled;
+                }
                 if (command != "Eat") return true;
 
                 var actor = e.GetParameter<Entity>("Actor");
@@ -65,23 +76,36 @@ namespace CavesOfOoo.Core
 
         private bool DoEat(Entity actor, GameEvent e)
         {
-            if (CombatSystem.IsDeathHandled(actor) || (actor.GetStat("Hitpoints") is Stat alive && alive.Value <= 0))
+            if (ParentEntity?.SpatialZone != null || CombatSystem.IsDeathHandled(actor)
+                || (actor.GetStat("Hitpoints") is Stat alive && alive.Value <= 0))
                 return true;
             if (!InventoryPart.TryConsumeOne(actor, ParentEntity))
                 return true; // Leave the consuming action unhandled on refusal.
 
+            ApplyNutrition(actor, e.GetParameter<Random>("Random"), e.GetParameter<InventoryTransaction>("InventoryTransaction"));
+            e.Handled = true;
+            return false;
+        }
+
+        string IGroundFoodServing.GroundServingKey() => GroundFoodEating.ValidHealing(Healing)
+            ? GroundFoodEating.ServingKey(Name, Healing, Message, Cooking, MealStat, MealBonus, MealDuration) : null;
+
+        void IGroundFoodServing.ApplyPaidGroundServing(Entity actor, Zone zone, Random rng)
+            => ApplyNutrition(actor, rng, null, fromGround: true);
+
+        private void ApplyNutrition(Entity actor, Random rng, InventoryTransaction transaction, bool fromGround = false)
+        {
             // Heal if healing dice specified
             if (!string.IsNullOrEmpty(Healing))
             {
-                var rng = e.GetParameter<Random>("Random") ?? new Random();
-                int healed = DiceRoller.Roll(Healing, rng);
+                int healed = DiceRoller.Roll(Healing, rng ?? new Random());
                 if (healed > 0)
                 {
                     var hp = actor.GetStat("Hitpoints");
                     if (hp != null)
                     {
                         int before = hp.Value;
-                        hp.BaseValue = Math.Min(hp.BaseValue + healed, hp.Max);
+                        hp.BaseValue = (int)Math.Min((long)hp.BaseValue + healed, hp.Max);
                         int actual = hp.Value - before;
                         if (actual > 0)
                             MessageLog.Add($"{actor.GetDisplayName()} heals {actual} HP.");
@@ -102,20 +126,17 @@ namespace CavesOfOoo.Core
                         && actor.ApplyEffect(new PreparedMealEffect(stat, bonus, duration)))
                         MessageLog.Add("Prepared meal: " + description);
                 };
-                var transaction = e.GetParameter<InventoryTransaction>("InventoryTransaction");
                 if (transaction != null) transaction.AfterCommit(prepare);
                 else prepare();
             }
 
             // Show flavor message
             string displayMsg = !string.IsNullOrEmpty(Message) ? Message
-                : $"{actor.GetDisplayName()} eats {ParentEntity.GetDisplayName()}.";
+                : $"{actor.GetDisplayName()} eats {(fromGround ? InventoryPart.GetUnitDisplayName(ParentEntity) : ParentEntity.GetDisplayName())}.";
             MessageLog.Add(displayMsg);
 
             CavesOfOoo.Diagnostics.Diag.Record("event", "FoodEaten", actor: actor, target: ParentEntity,
-                payload: new { healing = Healing });
-            e.Handled = true;
-            return false;
+                payload: new { healing = Healing, fromGround });
         }
 
     }

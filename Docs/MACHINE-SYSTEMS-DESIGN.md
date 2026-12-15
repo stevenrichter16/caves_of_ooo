@@ -1,3 +1,5 @@
+**Use a loose portion in place.** Within reach of freely available food, travelers can choose between eating it, packing it or leaving it. Each edible family keeps its ordinary effects. Pack capacity matters when taking the item. Reserve and custody rules still decide whether it can be eaten. [Play evidence](Verification/MachineSystems/LooseFood20261214/README.md)
+
 **Recover materials from an intact device.** Newly staked cord loops hold the paid physical coil until the first creature springs them or a neighbor takes them down. Clearing a previously saved loop can make passage possible even when no recoverable material was recorded. [Play evidence](Verification/MachineSystems/UnstakeCordSnare20261214/README.md)
 
 **Put comparable costs together.** The first line on a coil of knotflax now pairs the uses that cost one coil. Fishing recipes remain separate because a net catches a fish now and a set trap can be revisited later. The reader respects the recipes each stack allows. [Cord at the allotment well](Verification/MachineSystems/ReadingKnotflaxCord20261214/README.md)

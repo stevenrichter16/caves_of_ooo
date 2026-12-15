@@ -1,0 +1,220 @@
+{
+  "native": {
+    "red": {
+      "total": 14,
+      "passed": 0,
+      "failed": 14,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "category-red": {
+      "total": 7,
+      "passed": 3,
+      "failed": 4,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "custody-red": {
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "reviewed": {
+      "total": 468,
+      "passed": 468,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    }
+  },
+  "continued": {
+    "floor": {
+      "tick": 4310,
+      "hp": "40/40",
+      "cell": [
+        64,
+        7
+      ],
+      "remaining": [],
+      "carried_food": [
+        {
+          "id": "6854f8a7f5724031a746b89e95836f97",
+          "item": "DriedMeat",
+          "count": 1
+        }
+      ],
+      "bleeding": false,
+      "parched": false,
+      "prepared": false
+    },
+    "pack": {
+      "tick": 4310,
+      "hp": "38/40",
+      "cell": [
+        64,
+        7
+      ],
+      "remaining": [
+        {
+          "id": "2707",
+          "item": "DriedMeat",
+          "cell": [
+            64,
+            7
+          ],
+          "count": 1
+        }
+      ],
+      "carried_food": [],
+      "bleeding": false,
+      "parched": false,
+      "prepared": false
+    },
+    "pair": {
+      "tick": 4300,
+      "hp": "40/40",
+      "cell": [
+        64,
+        7
+      ],
+      "remaining": [
+        {
+          "id": "2707",
+          "item": "DriedMeat",
+          "cell": [
+            64,
+            7
+          ],
+          "count": 1
+        }
+      ],
+      "carried_food": [],
+      "bleeding": false,
+      "parched": false,
+      "prepared": false
+    },
+    "final-floor": {
+      "tick": 4310,
+      "hp": "40/40",
+      "cell": [
+        64,
+        7
+      ],
+      "remaining": [],
+      "carried_food": [
+        {
+          "id": "6854f8a7f5724031a746b89e95836f97",
+          "item": "DriedMeat",
+          "count": 1
+        }
+      ],
+      "bleeding": false,
+      "parched": false,
+      "prepared": false
+    },
+    "wrapped": {
+      "tick": 2100,
+      "hp": "23/40",
+      "cell": [
+        65,
+        10
+      ],
+      "remaining": [
+        {
+          "id": "9284",
+          "item": "BrewedTonic",
+          "cell": [
+            65,
+            11
+          ],
+          "count": 1
+        }
+      ],
+      "carried_food": [
+        {
+          "id": "2707",
+          "item": "DriedMeat",
+          "count": 2
+        }
+      ],
+      "bleeding": false,
+      "parched": true,
+      "prepared": false
+    },
+    "morsel": {
+      "tick": 2100,
+      "hp": "18/40",
+      "cell": [
+        65,
+        10
+      ],
+      "remaining": [
+        {
+          "id": "9285",
+          "item": "FieldMeal",
+          "cell": [
+            66,
+            10
+          ],
+          "count": 1
+        }
+      ],
+      "carried_food": [
+        {
+          "id": "2707",
+          "item": "DriedMeat",
+          "count": 2
+        }
+      ],
+      "bleeding": true,
+      "parched": true,
+      "prepared": false
+    },
+    "cooked-pile": {
+      "tick": 2530,
+      "hp": "21/40",
+      "cell": [
+        61,
+        2
+      ],
+      "remaining": [],
+      "carried_food": [
+        {
+          "id": "2707",
+          "item": "DriedMeat",
+          "count": 2
+        }
+      ],
+      "bleeding": true,
+      "parched": false,
+      "prepared": true
+    }
+  },
+  "current_traveler": {
+    "tick": 24337,
+    "hp": "11/43",
+    "drams": 705,
+    "carried_entries": 32,
+    "tempered": [
+      [
+        "2075",
+        "ShortSword",
+        1,
+        [
+          "Electrified",
+          "Poison",
+          "Wet"
+        ]
+      ]
+    ]
+  },
+  "production_sha256": {
+    "Quick.sav.gz": "bb40b4149c94d1b7bc9312fb2b50d70a0ae71dc403ead3c5dfbd81920b0ba929",
+    "Quick.sav.gz.bak": "d3d8a74b354747a0cfb166212146c70fcedf6bd644068c622c03550f25e4eb1d",
+    "Quick.json.bak": "07665fb2b74d144eac3f44409dda7452c88e9550306ceb21a846188068b140a9",
+    "Quick.json": "dde2de61081fb0254b787d2aa5e165d278f49c5bb58401b8f7dbf86fcb718686"
+  },
+  "control": "FieldMeal and a snack made from EmberFruit, alongside two assigned conditions, were supplied only in the isolated comparison. The Cinderhold rations and cooked-meat save were earned previously."
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Data;
 using CavesOfOoo.Core.Inventory;
 
@@ -12,10 +13,11 @@ namespace CavesOfOoo.Core
     /// Blueprint params: Effect (string tag), Duration (turns), Healing (dice),
     /// Message (flavor text), Drink (if true, uses "drink" instead of "apply").
     /// </summary>
-    public class TonicPart : Part
+    public class TonicPart : Part, IInventoryActionReceiptOwner, IGroundFoodServing
     {
         internal const string ApplyCommand = "ApplyTonic";
         public override string Name => "Tonic";
+        public bool OwnsInventoryReceipt(string command) => GroundFoodEating.IsCommand(command);
 
         /// <summary>Effect tag applied to the actor (e.g., "Regeneration", "SpeedBoost").</summary>
         public string Effect = "";
@@ -108,13 +110,35 @@ namespace CavesOfOoo.Core
         internal bool IsPreparedFood => PreparedFood
             || string.Equals(ParentEntity?.GetPart<BrewItemPart>()?.Form, "Food", StringComparison.OrdinalIgnoreCase);
 
+        string IGroundFoodServing.GroundServingKey()
+        {
+            var item = ParentEntity;
+            if (!IsPreparedFood || !GroundFoodEating.ValidHealing(Healing) || item.HasPart<LiquidVesselPart>()
+                || item.HasPart<WaterskinPart>() || item.GetPart<BrewItemPart>() is { } brew
+                    && !string.Equals(brew.Form, "Food", StringComparison.OrdinalIgnoreCase)) return null;
+            // The ordinary ApplyTonic event can compose prepared effects from several Parts.
+            var effects = item.Parts.Select(part => part switch
+            {
+                BrewItemPart made => GroundFoodEating.ServingKey(made.Name, made.Form, made.EffectsRaw),
+                StatusTonicPart status => GroundFoodEating.ServingKey(status.Name, status.EffectName,
+                    status.EffectDuration, status.EffectDamageDice, status.EffectMagnitude),
+                CureTonicPart cure => GroundFoodEating.ServingKey(cure.Name, cure.CureEffect),
+                _ => null
+            }).Where(key => key != null);
+            return GroundFoodEating.ServingKey(Name, Effect, Duration, Healing, StatBoost, Message, Drink, PreparedFood,
+                string.Join("|", effects));
+        }
+
+        void IGroundFoodServing.ApplyPaidGroundServing(Entity actor, Zone zone, Random rng)
+            => ApplyPayload(actor, actor, zone, rng ?? new Random(), true, true, null, fromGround: true);
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
             {
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 var actor = e.GetParameter<Entity>("Actor");
-                if (actions != null && (actor == null
+                if (actions != null && ParentEntity?.SpatialZone == null && (actor == null
                     || actor.GetPart<InventoryPart>()?.CanConsumeOne(ParentEntity) == true))
                 {
                     if (IsPreparedFood)
@@ -124,12 +148,18 @@ namespace CavesOfOoo.Core
                     else
                         actions.AddActionWithHint("Apply", "apply", ApplyCommand, ParentEntity.GetPart<CureTonicPart>()?.UseHint, 'a', 20);
                 }
+                else if (IsPreparedFood) GroundFoodEating.AddChoice(actor, this, actions);
                 return true;
             }
 
             if (e.ID == "InventoryAction")
             {
                 string command = e.GetStringParameter("Command");
+                if (GroundFoodEating.IsCommand(command))
+                {
+                    e.Handled = GroundFoodEating.TryStage(this, e, command);
+                    return !e.Handled;
+                }
                 if (command != ApplyCommand) return true;
 
                 var actor = e.GetParameter<Entity>("Actor");
@@ -143,6 +173,7 @@ namespace CavesOfOoo.Core
 
         private bool DoApply(Entity actor, GameEvent e)
         {
+            if (ParentEntity?.SpatialZone != null) return true;
             var rng = e.GetParameter<Random>("Random") ?? new Random();
             Zone zone = e.GetParameter<Zone>("Zone");
             var transaction = e.GetParameter<InventoryTransaction>("InventoryTransaction");
@@ -204,7 +235,7 @@ namespace CavesOfOoo.Core
             => ApplyPayload(actor, actor, zone, new Random(), true, true, null);
 
         private void ApplyPayload(Entity target, Entity user, Zone zone, Random rng, bool consumed,
-            bool showUseMessage, InventoryTransaction transaction)
+            bool showUseMessage, InventoryTransaction transaction, bool fromGround = false)
         {
             ApplyHealing(target, rng);
 
@@ -230,7 +261,7 @@ namespace CavesOfOoo.Core
             {
                 string verb = IsPreparedFood ? "eats" : Drink ? "drinks" : "applies";
                 string displayMsg = !string.IsNullOrEmpty(Message) ? Message
-                    : $"{target.GetDisplayName()} {verb} {ParentEntity.GetDisplayName()}.";
+                    : $"{target.GetDisplayName()} {verb} {(fromGround ? InventoryPart.GetUnitDisplayName(ParentEntity) : ParentEntity.GetDisplayName())}.";
                 MessageLog.Add(displayMsg);
             }
 
