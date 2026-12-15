@@ -87,6 +87,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     $"{_item.GetDisplayName()} cannot be carried.");
             }
 
+            if (_item.BlueprintName == "WovenBasket" && CarriedStorage.BasketRefusal(context.Inventory, _item) is string reason)
+                return InventoryValidationResult.Invalid(InventoryValidationErrorCode.BlockedByRule, reason);
             if (CarriedStorage.UsesCarriedContents(_item))
             {
                 if (!CarriedStorage.CanAcceptNewLoad(context.Inventory, _item))
@@ -120,6 +122,10 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
             bool storageVessel = CarriedStorage.UsesCarriedContents(_item);
             var actorCell = storageVessel ? zone.GetEntityCell(actor) : null;
+            var basketCell = _item.BlueprintName == "WovenBasket" ? zone.GetEntityCell(_item) : null;
+            bool disclosed = basketCell != null && WorldResourceActions.DisclosedGroundOccupant(_item, zone, basketCell);
+            if (basketCell != null && !CarriedStorage.GuardBasketPickup(transaction, actor, _item, zone))
+                return Refuse(context, "basket_changed", "That basket or its contents are no longer available here.");
             if (storageVessel && (!HandlingService.IsCarryable(_item) || !CarriedStorage.CanAcceptNewLoad(inventory, _item)))
                 return Refuse(context, "weight_limit", "The storage and its contents no longer fit in your pack.");
             if (!storageVessel && !HandlingService.CanLift(actor, _item, out string liftFailure))
@@ -145,6 +151,9 @@ namespace CavesOfOoo.Core.Inventory.Commands
             // Veto hooks can move/remove the source or change its quantity.
             if (LocalPorterReservationPart.Blocks(_item) || !IsGroundSource(context) || (_retainIdentity && !RetrievalSourceCurrent(context)))
                 return Refuse(context, "source_changed", "That item is no longer on this ground.");
+            if (basketCell != null && (zone.GetEntityCell(_item) != basketCell || !WorldResourceActions.Nearby(actor, _item, zone)
+                || disclosed && !WorldResourceActions.DisclosedGroundOccupant(_item, zone, basketCell)))
+                return Refuse(context, "basket_moved", "The basket is no longer within reach here.");
             if ((storageVessel || CarriedStorage.UsesCarriedContents(_item))
                 && (!WorldResourceActions.ActorCurrent(actor, zone) || actor.GetPart<InventoryPart>() != inventory
                     || storageVessel && zone.GetEntityCell(actor) != actorCell
@@ -157,7 +166,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             int quantity = stacker?.StackCount ?? 1;
             if (quantity <= 0) return Refuse(context, "empty_stack", "There is no positive unit to pick up.");
             bool gold = !_retainIdentity && _item.BlueprintName == "GoldCoin";
-            long credit = gold ? (long)quantity * 5 : 0;
+            long credit = gold ? (long)quantity * TakeFromContainerCommand.DramsPerCoin : 0;
             int purse = TradeSystem.GetDrams(actor);
             if (gold && (long)purse + credit > int.MaxValue)
                 return Refuse(context, "currency_overflow", "You cannot carry that much currency.");
@@ -168,7 +177,12 @@ namespace CavesOfOoo.Core.Inventory.Commands
             var progress = ConnectedSpreadProgress.CaptureTransfer(actor, _item, zone);
             if (!zone.RemoveEntity(_item))
                 return Refuse(context, "removal_refused", "The item could not be removed from the ground.");
-            transaction.Do(apply: null, undo: () => zone.AddEntity(_item, originalX, originalY));
+            // A callback can perform an independent move. Never reclaim that basket
+            // from another holder or cell while rolling back our own transfer.
+            bool MovedElsewhere() => basketCell != null && (_item.SpatialZone != null
+                || _item.GetPart<PhysicsPart>()?.InInventory is Entity owner && owner != actor
+                || _item.GetPart<PhysicsPart>()?.Equipped != null);
+            transaction.Do(apply: null, undo: () => { if (!MovedElsewhere()) zone.AddEntity(_item, originalX, originalY); });
 
             if (gold)
             {
@@ -183,7 +197,11 @@ namespace CavesOfOoo.Core.Inventory.Commands
             else
             {
                 var destination = InventoryTransferSnapshot.Capture(inventory, _item);
-                transaction.Do(apply: null, undo: destination.Restore);
+                transaction.Do(apply: null, undo: () =>
+                {
+                    if (MovedElsewhere()) destination.RestoreExcept(new System.Collections.Generic.HashSet<Entity> { _item });
+                    else destination.Restore();
+                });
                 if (!destination.Apply(() => _retainIdentity ? inventory.AddRetrievedObject(_item) : inventory.AddObject(_item)))
                 {
                     MessageLog.Add($"You can't carry {itemName}: too heavy!");

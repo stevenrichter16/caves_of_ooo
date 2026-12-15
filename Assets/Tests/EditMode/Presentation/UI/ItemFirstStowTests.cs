@@ -211,7 +211,17 @@ namespace CavesOfOoo.Tests
                     Assert.That(ItemStowIndices(r), Has.Length.EqualTo(1), blueprint);
                     Assert.True(CarriedStorage.TryDeposit(r.Player, vessel, item, r.UI.CurrentZone, out string reason), blueprint + " " + reason);
                     Assert.AreSame(item, vessel.GetPart<ContainerPart>().Contents.Single(), blueprint);
+                    int drams = TradeSystem.GetDrams(r.Player);
+                    int count = item.GetPart<StackerPart>()?.StackCount ?? 1;
                     Assert.True(CarriedStorage.TryWithdraw(r.Player, vessel, item, r.UI.CurrentZone, out reason), blueprint + " " + reason);
+                    if (blueprint == "GoldCoin")
+                    {
+                        Assert.AreEqual(drams + 5 * count, TradeSystem.GetDrams(r.Player));
+                        Assert.False(r.Pack.Contains(item));
+                        Assert.IsEmpty(vessel.GetPart<ContainerPart>().Contents);
+                        continue;
+                    }
+                    Assert.AreEqual(drams, TradeSystem.GetDrams(r.Player), blueprint);
                     admitted.Add(blueprint);
                     if (!item.HasTag("Item")) untagged.Add(blueprint);
                     categories.Add(ItemCategory.GetCategory(item));

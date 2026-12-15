@@ -1,3 +1,7 @@
+## December 15 · Carry a find or leave a cache
+
+An ordinary six-slot woven basket can stay where you found it, travel full or surrender one item. Show the 1 lb shell and its contents as a combined load. Keep coins inside until collected. Taking the coins on the ground and collecting them in the pack pay the same amount once. The Morrowfast supply basket remains a 35 lb hauling job. This extends carried storage and leaves the machine roster unchanged. [Play evidence](Verification/MachineSystems/WovenBasket20261215/README.md)
+
 ## December 15 · A find above a compost row
 
 Present the sole disclosed action first over a passive row. A plant can advertise an ordinary yield. A pocket search cannot promise a reward. The underlying object stays accessible. No change to resource rolls, machine status or settlement behavior. [Play evidence](Verification/MachineSystems/CompostRow20261215/README.md)

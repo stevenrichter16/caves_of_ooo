@@ -1,9 +1,8 @@
 # Carried storage and labels
 
-The player can organize supplies into two visually distinct vessels even
-when both have the same ordinary item name. A field satchel is light enough
-to carry between outings. A camp box can be loaded at camp and packed up
-with its contents. Both count against the player's carry limit.
+The player can label two matching vessels differently. Field satchels,
+ordinary woven baskets, packed camp boxes and packed base chests all count
+their contents toward the player's carry limit.
 
 ## Carry and contents
 
@@ -11,8 +10,11 @@ with its contents. Both count against the player's carry limit.
   `ContainerLoadPart` for shell plus contents weight. A one-pound sack of
   eleven pounds of goods uses twelve pounds of the same pack capacity as
   the loose goods and the shell. Existing equipment still counts as usual.
-- Use the existing camp box and give the field satchel its own portable
-  blueprint. Existing sacks in ruins and towns serve as placed caches.
+- Open a loose woven basket to sort or take goods. Take basket shows
+  the full weight before pickup. Its empty shell weighs 1 lb and it holds
+  six entries. Walking onto one and pressing G also works. The named
+  Morrowfast supply basket remains 35 lb freight. Existing sacks in ruins
+  and towns serve as placed caches.
   Public installations, delivery parcels, fixed chests, and liquid flasks
   keep their own custody, weight, and stacking rules.
 - The inventory's Open action shows an eligible carried vessel's exact
@@ -22,7 +24,9 @@ with its contents. Both count against the player's carry limit.
   nested storage and loaded freight out of the reorganization menus to
   protect access and prevent self-insertion or compacting cargo graphs.
 - Entry count is the vessel's existing storage capacity. Reorganization
-  leaves total carried mass unchanged. Loading a vessel on the ground and
+  leaves total carried mass unchanged. Coins stay physical until collected.
+  Collect shows the value and converts that stack into drams exactly once,
+  freeing the stack's weight. Loading a vessel on the ground and
   taking it up is checked against the full pack with the load included.
   Corrupt or ambiguously owned load graphs fail closed. These actions use
   ordinary save and transaction ownership rules. Moving supplies between

@@ -1,3 +1,7 @@
+## December 15 · Keep the load together
+
+The two sprigs from the Grovelands compost row traveled in a waysite basket. Another visit took only its honeycomb and left the sprigs behind. The marsh basket held physical coins until collection and retained both frog oils. This gives a traveler a choice between capacity now and supplies for the return trip. [Play evidence](Verification/MachineSystems/WovenBasket20261215/README.md)
+
 ## December 15 · A field opportunity from either direction
 
 Two opposite choices on a Grovelands walk now name the action at first contact. One earned sprig stack survived Continue. A working still remains an optional next step. No new route or production gate. [Play evidence](Verification/MachineSystems/CompostRow20261215/README.md)

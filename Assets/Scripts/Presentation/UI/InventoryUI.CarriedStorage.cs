@@ -124,7 +124,11 @@ namespace CavesOfOoo.Rendering
             if (use != null)
                 AddLedgerCommand(use.Label, () => UseStoredConsumable(actor, zone, row, use), item, use.Hint);
             if (CarriedStorage.CanWithdraw(actor, row.StorageOwner, item, zone, out _))
-                AddLedgerCommand("Take to pack", () => UseStoredItemAction(actor, zone, row, label: false));
+            {
+                long credit = CarriedStorage.CoinValue(item);
+                AddLedgerCommand(credit > 0 ? $"Collect {credit} drams" : "Take to pack",
+                    () => UseStoredItemAction(actor, zone, row, label: false));
+            }
             if (StorageLabels.CanEdit(actor, item))
                 AddLedgerCommand("Label item", () => UseStoredItemAction(actor, zone, row, label: true));
             AddLedgerCommand("Back to pack", () => { });
@@ -174,10 +178,11 @@ namespace CavesOfOoo.Rendering
             }
 
             string name = item.GetDisplayName();
+            long credit = CarriedStorage.CoinValue(item);
             if (CarriedStorage.TryWithdraw(actor, row.StorageOwner, item, zone, out string reason))
             {
                 RebuildSelecting(row.StorageOwner);
-                SetActionSuccess("Moved " + name + " to the pack.");
+                SetActionSuccess(credit > 0 ? $"Collected {credit} drams." : "Moved " + name + " to the pack.");
             }
             else
             {

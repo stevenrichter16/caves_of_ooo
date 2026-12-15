@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Follow the two earned sprigs to basket 7132 at the Grovelands waysite. See CompostRow20261215/basket.log and basket-check-beside at (42,19), tick 3930. The light woven basket describes carrying things and opens with one honeycomb. The pack offers Put in, but the basket has no Take. Compare an ordinary loose basket and a locally assigned cache. Protect the exact contents, owner and total weight. Check carried storage and freight rules before changing eligibility.
+At a cold campfire on Choir ground, the same fire-moss could light the coals or set the campfire ablaze. The first left standing unchanged. The second cost 40 standing and the preview warned only about spread. Compare the carried item, nearby fire and an ordinary region. The baseline is in `~/coo-verification/runs/WovenBasket20261215/next-coals.md`. No ignition rule changed in the basket work.
+
+## December 15 · Carry a loaded woven basket
+
+Open to take one item or leave a cache. Take basket shows its full weight. Walking onto a loose basket and pressing G also works. In the marsh, collecting a stack of two coins paid 10 drams once and kept both frog oils. The named supply cache still hauls at 35 lb. [Play evidence](Verification/MachineSystems/WovenBasket20261215/README.md)
 
 ## December 15 · A find hidden by its compost row
 

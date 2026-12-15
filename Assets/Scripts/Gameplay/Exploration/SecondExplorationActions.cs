@@ -24,8 +24,9 @@ namespace CavesOfOoo.Core
             && !FactionManager.IsHostile(other, actor) && !FactionManager.IsHostile(actor, other)
             && other.GetPart<BrainPart>() is BrainPart b && b.Target == null && b.PartyLeader == null
             && other.GetEffect<FrozenEffect>()?.Cold > 0 != true;
-        internal static bool Special(Entity item) => item == null || item.HasTag("QuestItem") || item.HasTag("Quest") || item.HasTag("Unique")
-            || item.HasTag("Essential") || item.HasTag("NoTrade") || item.HasTag("Owned") || item.HasTag("NoTake")
+        internal static bool Special(Entity item) => AssignedOrProtected(item) || item.HasTag("NoTrade");
+        internal static bool AssignedOrProtected(Entity item) => item == null || item.HasTag("QuestItem") || item.HasTag("Quest") || item.HasTag("Unique")
+            || item.HasTag("Essential") || item.HasTag("Owned") || item.HasTag("NoTake")
             || item.Properties.ContainsKey("QuestID") || item.Properties.ContainsKey("OwnerID") || item.Properties.ContainsKey("Owner");
         internal static bool Carried(Entity actor, Entity item, bool one = false) => WorldResourceActions.Carried(actor, item, one);
         internal static int Units(Entity e) => e?.GetPart<StackerPart>()?.StackCount ?? 1;

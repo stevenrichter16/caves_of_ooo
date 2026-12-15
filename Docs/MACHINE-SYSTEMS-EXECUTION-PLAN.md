@@ -1,3 +1,7 @@
+## December 15 · Woven baskets in the Grovelands and marsh
+
+Loose baskets now show the total pickup weight and can be opened, carried, dropped or recovered underfoot. Both saved basket forms lose the old wicker movement block. A two-coin collection paid 10 drams once from either the ground or the pack. Final targeted run passed 1,470 of 1,470. Independent source and recorded-play reviews, private Mac and isolated traveler copy checked. Public Mac unchanged. [Play evidence](Verification/MachineSystems/WovenBasket20261215/README.md)
+
 ## December 15 · Grovelands compost rows
 
 C opens a single visible find or plant on a passive row directly. Inspect the row through Everything here. Search and harvest each spent one action, both stayed spent on Continue and the exact sprigs survived. Hidden occupants no longer enter the interaction picker. All 483 focused cases passed. Private Mac and isolated traveler copy. [Play evidence](Verification/MachineSystems/CompostRow20261215/README.md)

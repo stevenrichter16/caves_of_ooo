@@ -93,7 +93,17 @@ namespace CavesOfOoo.Core
                 // outranks taking it), above Throw (15) and Examine (0):
                 // taking is usually the point of interacting with a loose
                 // item. Hotkey 'g' matches the standalone pickup key.
-                actions?.AddAction("Take", "take", "Take", 'g', 25);
+                if (ParentEntity?.BlueprintName == "WovenBasket" && e.GetParameter<Entity>("Actor")?.GetPart<InventoryPart>() is InventoryPart pack)
+                {
+                    var reason = CarriedStorage.BasketRefusal(pack, ParentEntity);
+                    int pounds = InventoryPart.GetItemWeight(ParentEntity);
+                    if (reason == null && !CarriedStorage.FitsCombinedLoad(pack, pounds))
+                        reason = $"The loaded basket weighs {pounds} lb. Take some items out or make room in your pack.";
+                    if (reason != null) actions?.AddDisabled("Take", "take basket", "basket-unavailable", reason, 'g', 25);
+                    else actions?.AddActionWithHint("Take", $"take basket ({pounds} lb)", "Take",
+                        "Carry the basket and everything inside it.", 'g', 25);
+                }
+                else actions?.AddAction("Take", "take", "Take", 'g', 25);
             }
             return true;
         }

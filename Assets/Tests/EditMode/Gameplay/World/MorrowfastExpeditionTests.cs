@@ -43,6 +43,12 @@ namespace CavesOfOoo.Tests
         {
             Assert.AreEqual(1, field.GetAllEntities().Count(e => e.GetIntProperty("MorrowfastDryGoodsCache") == 1));
             Assert.AreEqual("WovenBasket", Cache.BlueprintName);
+            Assert.IsFalse(Cache.GetPart<PhysicsPart>().Takeable);
+            Assert.IsTrue(Cache.HasTag("Solid"));
+            Assert.IsTrue(field.GetEntityCell(Cache).BlocksMovement());
+            Assert.IsFalse(Cache.HasPart<ContainerLoadPart>());
+            Assert.AreEqual(35, InventoryPart.GetItemWeight(Cache));
+            Assert.AreEqual(MorrowfastExpedition.ParcelId, Cache.GetPart<ContainerPart>().Contents.Single().ID);
             Assert.AreEqual(1, Cache.GetPart<ContainerPart>().Contents.Count);
             Assert.IsFalse(StoryletPart.Current.IsQuestActive("MorrowfastDryGoods"));
             Assert.IsFalse(manager.GetZone("Overworld.2.5.0").GetAllEntities().Any(e => e.GetIntProperty("MorrowfastDryGoodsCache") == 1));

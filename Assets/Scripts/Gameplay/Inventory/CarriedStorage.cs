@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Data;
+using CavesOfOoo.Storylets;
 
 namespace CavesOfOoo.Core
 {
@@ -10,6 +13,56 @@ namespace CavesOfOoo.Core
     {
         // The physical graph supports at most 64 owners, including this vessel.
         internal const int MaxContents = 63;
+
+        // A stockroom or assigned cargo can share the art and blueprint of a loose basket.
+        static bool OrdinaryBasket(Entity item)
+            => item?.BlueprintName == "WovenBasket" && item.ID != MorrowfastExpedition.CacheId
+                && item.GetIntProperty("MorrowfastDryGoodsCache") == 0 && !SecondExplorationActions.Special(item)
+                && item.GetPart<ContainerPart>() is { MaxItems: 6, IsLocked: false, AllowsCleanAccess: true } contents
+                && contents.GetType() == typeof(ContainerPart) && contents.ParentEntity == item
+                && contents.Contents != null && contents.Contents.Count <= contents.MaxItems
+                && item.Parts.Count(p => p is ContainerPart) == 1 && item.Parts.Count(p => p is PhysicsPart) == 1
+                && !item.HasTag("Creature") && !item.HasTag("Terrain") && !item.HasTag("Corpse")
+                && !item.HasPart<HandlingPart>() && !item.HasPart<InstallationMarkerPart>() && !item.HasPart<InstallablePart>()
+                && !item.HasPart<PackableFixturePart>() && !item.HasPart<PublicCargoStoragePart>()
+                && !item.HasPart<DeliveryStoragePart>() && !item.HasPart<GuestLockerPart>() && !item.HasPart<RentalPart>()
+                && !item.HasPart<DraggedPart>() && !item.HasPart<SledLoadPart>() && !item.HasPart<SpatialFootprintPart>()
+                && !item.HasPart<InventoryPart>() && !item.HasPart<StackerPart>() && !item.HasPart<ContainedLiquidSourcePart>()
+                && !item.HasPart<LockPart>() && item.GetPart<DestructiblePart>() is not { Gone: true };
+
+        internal static void RestoreBasket(Entity item, EntityFactory factory)
+        {
+            if (item.BlueprintName != "WovenBasket" || item.HasTag("Structural")
+                || item.GetPart<PhysicsPart>() is not { Solid: false, Equipped: null } body
+                || body.ParentEntity != item || !OrdinaryBasket(item)
+                || factory?.Blueprints.TryGetValue(item.BlueprintName, out var definition) != true
+                || !definition.Tags.ContainsKey("PortableBasket") || !definition.Parts.ContainsKey("ContainerLoad")
+                || !definition.Parts.TryGetValue("Physics", out var fields)
+                || !fields.TryGetValue("Weight", out var weight) || weight != "1"
+                || !fields.TryGetValue("Takeable", out var takeable) || takeable != "true") return;
+            // Restore only the old shell. A tagged basket whose load part was
+            // deliberately removed must not acquire a new one on Continue.
+            if (!item.HasTag("PortableBasket") && !item.HasPart<ContainerLoadPart>()
+                && !body.Takeable && body.Weight == 0 && body.InInventory == null)
+            {
+                item.SetTag("PortableBasket", "true");
+                body.Weight = 1;
+                body.Takeable = true;
+                item.AddPart(new ContainerLoadPart());
+            }
+
+            // Old wicker projected a material tag onto the tile even with
+            // nonblocking physics. Fix that exact signature on either save shape.
+            if (IsEligible(item)
+                && item.GetPart<MaterialPart>() is { MaterialID: "Wood", MaterialTagsRaw: "Solid,Organic,Combustible" } wicker
+                && definition.Parts.TryGetValue("Material", out var material)
+                && material.TryGetValue("MaterialTagsRaw", out var tags) && tags == "Organic,Combustible")
+            {
+                wicker.MaterialTagsRaw = tags;
+                wicker.MaterialTags.Remove("Solid");
+                item.Tags.Remove("Solid");
+            }
+        }
 
         public static bool IsEligible(Entity vessel)
         {
@@ -26,13 +79,15 @@ namespace CavesOfOoo.Core
                 return false;
 
             return vessel.BlueprintName == "FieldSatchel"
+                || vessel.HasTag("PortableBasket") && physics.Weight == 1 && OrdinaryBasket(vessel)
                 || vessel.GetPart<PackableFixturePart>() is PackableFixturePart kit
                 && kit.ParentEntity == vessel && kit.Kind == StorageFixtureKind(vessel)
                 && vessel.GetPart<InstallablePart>()?.State != InstallablePart.Installed;
         }
 
         internal static bool UsesCarriedContents(Entity vessel)
-            => (vessel?.BlueprintName == "FieldSatchel" || StorageFixtureKind(vessel) != null)
+            => vessel?.BlueprintName == "WovenBasket" && vessel.HasTag("PortableBasket")
+                || (vessel?.BlueprintName == "FieldSatchel" || StorageFixtureKind(vessel) != null)
                 && vessel.GetPart<ContainerLoadPart>()?.ParentEntity == vessel;
 
         private static string StorageFixtureKind(Entity vessel) => vessel?.BlueprintName switch
@@ -44,7 +99,45 @@ namespace CavesOfOoo.Core
 
         /// <summary>New acquisition fits the same pounds allowance as the loose goods.</summary>
         internal static bool CanAcceptNewLoad(InventoryPart pack, Entity vessel)
-            => UsesCarriedContents(vessel) && FitsCombinedLoad(pack, InventoryPart.GetItemWeight(vessel));
+            => UsesCarriedContents(vessel) && (vessel.BlueprintName != "WovenBasket" || BasketRefusal(pack, vessel) == null)
+                && FitsCombinedLoad(pack, InventoryPart.GetItemWeight(vessel));
+
+        internal static string BasketRefusal(InventoryPart pack, Entity basket)
+        {
+            if (LocalPorterReservationPart.Blocks(basket)) return "This basket is reserved for a delivery.";
+            if (!IsEligible(basket)) return "This basket cannot be carried.";
+            if (!HasUnaliasedLooseContents(pack, basket))
+                return "Open the basket and remove any other containers or bulky cargo first.";
+            foreach (var item in basket.GetPart<ContainerPart>().Contents)
+                if (LocalPorterReservationPart.Blocks(item) || MaterialProcessService.IsProtected(item)
+                    || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(item) || SecondExplorationActions.AssignedOrProtected(item)
+                    || item.HasTag("NoTrade") && item.BlueprintName != "GoldCoin"
+                    || item.HasPart<CompleteObjectiveOnTaken>() || item.HasPart<QuestStarter>())
+                    return "Open the basket and deal with the protected items separately.";
+            return null;
+        }
+
+        // Pin the actual goods through pickup callbacks. The basket itself is claimed
+        // by PickupCommand, and a failed pickup restores it to its original cell.
+        internal static bool GuardBasketPickup(InventoryTransaction transaction, Entity actor, Entity basket, Zone zone)
+        {
+            var pack = actor.GetPart<InventoryPart>();
+            if (!WorldResourceActions.Nearby(actor, basket, zone) || BasketRefusal(pack, basket) != null) return false;
+            var start = zone.GetEntityCell(actor);
+            var container = basket.GetPart<ContainerPart>();
+            var goods = container.Contents.Select(item => (item, item.ID, count: item.GetPart<StackerPart>()?.StackCount)).ToArray();
+            int weight = InventoryPart.GetItemWeight(basket);
+            foreach (var entry in goods)
+                if (!transaction.TryClaim(entry.item, actor, "Pickup")) return false;
+            transaction.BeforeCommit(() => ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == start
+                && actor.GetPart<InventoryPart>() == pack && WorldResourceActions.Carried(actor, basket)
+                && basket.GetPart<ContainerPart>() == container && BasketRefusal(pack, basket) == null
+                && InventoryPart.GetItemWeight(basket) == weight && FitsCombinedLoad(pack, 0)
+                && container.Contents.Count == goods.Length && !goods.Where((entry, i) =>
+                    container.Contents[i] != entry.item || entry.item.ID != entry.ID
+                    || entry.item.GetPart<StackerPart>()?.StackCount != entry.count).Any());
+            return true;
+        }
 
         internal static bool FitsCombinedLoad(InventoryPart pack, long incomingWeight, long removedWeight = 0)
         {
@@ -99,6 +192,9 @@ namespace CavesOfOoo.Core
 
         public static bool TryWithdraw(Entity actor, Entity vessel, Entity item, Zone zone, out string failure)
             => Move(actor, vessel, item, zone, false, out failure);
+
+        public static long CoinValue(Entity item) => item?.BlueprintName == "GoldCoin"
+            ? (long)(item.GetPart<StackerPart>()?.StackCount ?? 1) * TakeFromContainerCommand.DramsPerCoin : 0;
 
         internal static bool ActorCurrent(Entity actor, Zone zone)
         {
@@ -225,6 +321,10 @@ namespace CavesOfOoo.Core
                 int weight = pack.GetCarriedWeight();
                 int maxItems = container.MaxItems;
                 if (weight == int.MaxValue) return Failed("The combined load could not be weighed.");
+                long credit = depositing ? 0 : CoinValue(item);
+                if (credit > 0 && credit + TradeSystem.GetDrams(actor) > int.MaxValue)
+                    return Failed("You cannot carry that much currency.");
+                if (credit > 0) weight -= InventoryPart.GetItemWeight(item);
 
                 var packReceipt = InventoryTransferSnapshot.Capture(pack, item);
                 var storageReceipt = InventoryTransferSnapshot.Capture(container, item);
@@ -236,10 +336,19 @@ namespace CavesOfOoo.Core
                 transaction.Do(null, source.Restore);
                 if (!source.Apply(() => depositing ? pack.RemoveObject(item) : container.RemoveItem(item)))
                     return Failed("The item moved before it could be transferred.");
-                transaction.Do(null, destination.Restore);
-                if (!destination.Apply(() => depositing ? container.AddItem(item) : pack.AddStorageWithdrawal(item))
-                    || !destination.ClaimChanges(transaction, actor, Name))
-                    return Failed("The destination could not accept this item.");
+                if (credit > 0)
+                {
+                    var stack = item.GetPart<StackerPart>();
+                    TakeFromContainerCommand.SpendCoins(transaction, actor, pack, vessel, container, item,
+                        item.GetPart<PhysicsPart>(), stack, stack?.StackCount ?? 1);
+                }
+                else
+                {
+                    transaction.Do(null, destination.Restore);
+                    if (!destination.Apply(() => depositing ? container.AddItem(item) : pack.AddStorageWithdrawal(item))
+                        || !destination.ClaimChanges(transaction, actor, Name))
+                        return Failed("The destination could not accept this item.");
+                }
 
                 bool Current() => ActorCurrent(actor, zone) && actor.GetPart<InventoryPart>() == pack
                     && zone.GetEntityCell(actor) == actorCell && vessel.GetPart<ContainerPart>() == container

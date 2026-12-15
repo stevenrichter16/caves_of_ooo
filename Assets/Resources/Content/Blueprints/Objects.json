@@ -33858,6 +33858,7 @@
     {
       "Name": "WovenBasket",
       "Inherits": "PhysicalObject",
+      "Tags": [ { "Key": "PortableBasket", "Value": "true" } ],
       "Parts": [
         {
           "Name": "Render",
@@ -33883,12 +33884,15 @@
         {
           "Name": "Physics",
           "Params": [
+            { "Key": "Takeable", "Value": "true" },
+            { "Key": "Weight", "Value": "1" },
             {
               "Key": "Solid",
               "Value": "false"
             }
           ]
         },
+        { "Name": "ContainerLoad", "Params": [] },
         {
           "Name": "Container",
           "Params": [
@@ -33911,7 +33915,7 @@
             },
             {
               "Key": "MaterialTagsRaw",
-              "Value": "Solid,Organic,Combustible"
+              "Value": "Organic,Combustible"
             }
           ]
         },

@@ -11,6 +11,27 @@ namespace CavesOfOoo.Core.Inventory.Commands
         private readonly ContainerPart _cargoContents;
         private readonly Cell _cargoCell;
 
+        internal const int DramsPerCoin = 5;
+
+        // Both ground and packed containers keep coins physical until somebody
+        // withdraws them. A failed transfer cannot spend a coin or credit the purse.
+        internal static void SpendCoins(InventoryTransaction transaction, Entity actor, InventoryPart inventory,
+            Entity holder, ContainerPart container, Entity item, PhysicsPart physics, StackerPart stacker, int quantity)
+        {
+            transaction.Do(
+                apply: () => { if (stacker != null) stacker.StackCount = 0; },
+                undo: () => { if (stacker != null) stacker.StackCount = quantity; });
+            transaction.DeferCurrencyCredit(actor, checked(quantity * DramsPerCoin));
+            transaction.BeforeCommit(() => holder.GetPart<ContainerPart>() == container
+                && actor.GetPart<InventoryPart>() == inventory
+                && item.BlueprintName == "GoldCoin" && item.GetPart<PhysicsPart>() == physics
+                && physics.ParentEntity == item && physics.InInventory == null && physics.Equipped == null
+                && item.SpatialZone == null && item.GetPart<StackerPart>() == stacker
+                && (stacker == null || stacker.ParentEntity == item && stacker.StackCount == 0)
+                && !container.Contents.Contains(item) && !inventory.Objects.Contains(item)
+                && !inventory.EquippedItems.ContainsValue(item) && inventory.FindEquippedBodyPart(item) == null);
+        }
+
         public string Name => "TakeFromContainer";
 
         public TakeFromContainerCommand(Entity container, Entity item)
@@ -195,7 +216,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             bool gold = _item.BlueprintName == "GoldCoin";
             if (gold && !ExactContainedSource(containerPart, inventory, physics))
                 return Refuse(context, "invalid_coin_source", "The coin's container ownership is no longer valid.");
-            long credit = gold ? (long)quantity * 5 : 0;
+            long credit = gold ? (long)quantity * DramsPerCoin : 0;
             if (gold && (long)TradeSystem.GetDrams(context.Actor) + credit > int.MaxValue)
                 return Refuse(context, "currency_overflow", "You cannot carry that much currency.");
             var gathering = LocalGatheringClaims.CaptureTake(context.Actor, _item, context.Zone, _container);
@@ -206,22 +227,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return Refuse(context, "removal_refused", "Item is not in the container.");
             if (gold)
             {
-                // Match ordinary ground acquisition: spend the exact source now,
-                // but publish currency only when every outer callback commits.
-                transaction.Do(
-                    apply: () => { if (stacker != null) stacker.StackCount = 0; },
-                    undo: () => { if (stacker != null) stacker.StackCount = quantity; });
-                transaction.DeferCurrencyCredit(context.Actor, (int)credit);
-                // Taken callbacks may mutate raw Parts or reinsert the owner. A
-                // credit can commit only while this exact source remains spent.
-                transaction.BeforeCommit(() => _container.GetPart<ContainerPart>() == containerPart
-                    && context.Actor.GetPart<InventoryPart>() == inventory
-                    && _item.BlueprintName == "GoldCoin" && _item.GetPart<PhysicsPart>() == physics
-                    && physics.ParentEntity == _item && physics.InInventory == null && physics.Equipped == null
-                    && _item.SpatialZone == null && _item.GetPart<StackerPart>() == stacker
-                    && (stacker == null || stacker.ParentEntity == _item && stacker.StackCount == 0)
-                    && !containerPart.Contents.Contains(_item) && !inventory.Objects.Contains(_item)
-                    && !inventory.EquippedItems.ContainsValue(_item) && inventory.FindEquippedBodyPart(_item) == null);
+                SpendCoins(transaction, context.Actor, inventory, _container, containerPart, _item, physics, stacker, quantity);
             }
             else
             {

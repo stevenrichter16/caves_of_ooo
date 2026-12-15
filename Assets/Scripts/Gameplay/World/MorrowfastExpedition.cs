@@ -38,6 +38,10 @@ namespace CavesOfOoo.Core
             cache.GetPart<RenderPart>().DisplayName = "Morrowfast supply basket";
             cache.GetPart<ExaminablePart>().Text = "A dry wicker basket beside the eastward path. A cloth tag reads: Farra, common supper, Morrowfast -- one chunk east. Open it and take the wrapped cloth before crossing into town. You can haul this basket within the field, but hauling stops at chunk boundaries. The surrounding growth burns, and the Choir remembers fire.";
             var cp = cache.GetPart<PhysicsPart>(); cp.Weight = 35; cp.Takeable = false;
+            // This named freight prop already has a fixed loaded weight.
+            if (cache.GetPart<ContainerLoadPart>() is ContainerLoadPart load) cache.RemovePart(load);
+            cache.Tags.Remove("PortableBasket");
+            cache.SetTag("Solid");
             cache.AddPart(new HandlingPart { Carryable = false, Throwable = false, Weight = 35 });
             if (!cache.HasPart<DestructiblePart>()) cache.AddPart(new DestructiblePart { HP = 12, MaxHP = 12, Hardness = 0 });
             parcel.ID = ParcelId; parcel.SetIntProperty("MorrowfastDryGoodsParcel", 1);

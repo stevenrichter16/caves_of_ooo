@@ -193,11 +193,25 @@ namespace CavesOfOoo.Tests
         [TestCase("WovenBasket", 35, false)]
         public void FieldContainersKeepTheirDistinctAuthoredWeightRules(string name, int shell, bool loaded)
         {
-            var load = Load(name);
-            load.GetPart<PhysicsPart>().Takeable = false;
-            load.AddPart(new HandlingPart { Weight = shell, Carryable = false, Throwable = false });
-            if (loaded) load.AddPart(new ContainerLoadPart());
-            Assert.True(load.GetPart<ContainerPart>().AddItem(Factory.CreateEntity("KnotflaxCord")));
+            Entity load;
+            if (name == "WovenBasket")
+            {
+                var field = new Zone(MorrowfastExpedition.FieldZoneId);
+                Assert.True(field.AddEntity(Factory.CreateEntity("Grass"), 0, 0));
+                Assert.True(MorrowfastExpedition.TryInstall(field, Factory));
+                load = field.GetAllEntities().Single(e => e.ID == MorrowfastExpedition.CacheId);
+                Assert.AreEqual(MorrowfastExpedition.ParcelId, load.GetPart<ContainerPart>().Contents.Single().ID);
+                Assert.True(field.RemoveEntity(load));
+                Assert.True(Zone.AddEntity(load, 11, 10));
+            }
+            else
+            {
+                load = Load(name);
+                load.GetPart<PhysicsPart>().Takeable = false;
+                load.AddPart(new HandlingPart { Weight = shell, Carryable = false, Throwable = false });
+                if (loaded) load.AddPart(new ContainerLoadPart());
+                Assert.True(load.GetPart<ContainerPart>().AddItem(Factory.CreateEntity("KnotflaxCord")));
+            }
             int expected = loaded ? shell + 1 : shell;
             Assert.That(Status(load), Does.Contain($"Haul weight: {expected} lb").And.Not.Contain("sealed"));
             Assert.That(DragRules.WeightOf(load), Is.EqualTo(expected));
