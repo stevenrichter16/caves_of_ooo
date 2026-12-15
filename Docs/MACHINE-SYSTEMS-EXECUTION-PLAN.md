@@ -1,3 +1,5 @@
+**December 14 — Follow the repair manual.** After reading, one traveler took silver sand to Dovrin at Sill and another brought fire clay to Orrava at Wellmeet. Both kept their original manuals through Continue. [Repair manual playtest](Verification/MachineSystems/SillRepairManuals20261214/README.md)
+
 **December 14 — Read a recipe book on the ground.** At Cinderhold the full catalog took one turn. At Sill the elder’s paper taught only ward oil. Both original books stayed on their tiles through Continue. [Ground-book playtest](Verification/MachineSystems/GroundRecipeBooks20261214/README.md)
 
 **December 14 — Take one from a pile or crate.** At Cinderhold the traveler kept their clay and took one of two dried meats. The original stack stayed on the ground or inside the same crate. After Continue the traveler ate the carried piece. Keyboard, pointer and virtual controller input each worked. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)

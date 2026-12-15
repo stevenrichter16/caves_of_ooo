@@ -52,6 +52,28 @@ namespace CavesOfOoo.Core
         /// </summary>
         public string Description { get => Text; set => Text = value; }
 
+        internal const string RepairInstructionsHeading = "Repair instructions";
+
+        // These are physical references for the existing settlement repairs, not
+        // learnable recipes. Derive their instructions without changing saved Text.
+        internal string RepairInstructions
+        {
+            get
+            {
+                if (ParentEntity?.GetPart<ExaminablePart>() != this) return null;
+                return ParentEntity.BlueprintName switch
+                {
+                    SettlementRepairDefinitions.OvenBuildersGuideBlueprint =>
+                        "In Sill or Wellmeet, bring this guide to the damaged oven and choose Rebuild the firebox. You can also ask the local farmer.\n"
+                        + "The permanent repair costs 1 fire clay from your pack. You keep the guide and can cook at the oven afterward.",
+                    SettlementRepairDefinitions.WellMaintenanceManualBlueprint =>
+                        "Bring this manual to the well-keeper in Sill or Wellmeet. Ask about the well and offer to rebuild the filtration ring.\n"
+                        + "The permanent repair costs 1 silver sand from your pack. You keep the manual.",
+                    _ => null
+                };
+            }
+        }
+
         /// <summary>Current flavor copy without changing authored or saved Text/Description fields.</summary>
         public string GetDescriptionText()
         {
@@ -132,7 +154,7 @@ namespace CavesOfOoo.Core
                 // actions (Chat at 10, Open at 30) rank above it so the menu's
                 // default-selection still favors the meaningful interaction.
                 // Hotkey 'x' to avoid colliding with 'o' (Open) / 'c' (Chat).
-                actions?.AddAction("Examine", "examine", "Examine", 'x', 0);
+                actions?.AddAction("Examine", RepairInstructions != null ? "read repair instructions" : "examine", "Examine", 'x', 0);
                 return true;
             }
 
@@ -182,6 +204,8 @@ namespace CavesOfOoo.Core
             string name = ParentEntity?.GetDisplayName() ?? "something";
             string article = GetArticle(name);
             string baseLine = $"You see {article}{name}.";
+            if (RepairInstructions is string instructions)
+                baseLine += "\n\n" + RepairInstructionsHeading.ToUpperInvariant() + "\n" + instructions;
             bool disclosed = statusFirst && WorldResourceActions.Ground(viewer, zone)
                 && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
             var repair = RepairExamine.Section(ParentEntity, disclosed ? viewer : null, disclosed ? zone : null);

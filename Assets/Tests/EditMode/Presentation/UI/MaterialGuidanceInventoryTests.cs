@@ -155,6 +155,80 @@ namespace CavesOfOoo.Tests
             snapshot.AssertUnchanged(this);
         }
 
+        [TestCase("OvenBuildersGuide", "FireClay", "fire clay", "VillageOven", "firebox", "farmer")]
+        [TestCase("WellMaintenanceManual", "SilverSand", "silver sand", "MainWell", "filtration ring", "well-keeper")]
+        public void OldSettlementManualOpensTheFreeReaderWithExactDurableRepairInstructions(
+            string blueprint, string supply, string material, string siteId, string work, string resident)
+        {
+            const string sill = "Overworld.10.10.0";
+            var site = world.SettlementManager.GetSite(sill, siteId);
+            Assert.That(site.Stage, Is.EqualTo(RepairStage.Fouled));
+            var manual = Carry(blueprint);
+            var materials = Carry(supply, 2);
+            var examinable = manual.GetPart<ExaminablePart>();
+            Assert.NotNull(examinable);
+            examinable.Text = ""; // existing saved manuals only had the generic Examinable part
+            var manualParts = manual.Parts.ToArray();
+
+            var clock = (TurnManager)Activator.CreateInstance(typeof(TurnManager), Fields, null, new object[] { false }, null);
+            clock.AddEntity(player);
+            clock.ProcessUntilPlayerTurn();
+            input.TurnManager = clock;
+            int tick = clock.TickCount, energy = clock.GetEnergy(player);
+            var actorParts = player.Parts.ToArray();
+            var before = new Snapshot(this);
+
+            Assert.True(inventoryUI.ReopenItemActionPopupFor(manual));
+            var read = Actions().Cast<object>().Select((row, index) => (row, index))
+                .Single(entry => (string)Get(entry.row, "Command") == "Examine");
+            string actionLabel = (string)Get(read.row, "Label");
+            Call(inventoryUI, "ExecuteItemAction", read.index);
+            string text = OpenQueuedAnnouncement();
+            Assert.That(text, Does.Contain("Repair instructions").IgnoreCase);
+            AssertRepairInstructions(text, material, work, resident);
+            Has(actionLabel, @"\bread\b.*\binstructions\b", "the ordinary item action explicitly offers a read");
+            AssertRepairInstructions(examinable.BuildExamineLine(), material, work, resident);
+            CloseAnnouncement();
+
+            Assert.AreEqual(tick, clock.TickCount);
+            Assert.AreEqual(energy, clock.GetEnergy(player));
+            Assert.False(inventoryUI.ConsumePendingEverydayTurn());
+            before.AssertUnchanged(this);
+            CollectionAssert.AreEqual(manualParts, manual.Parts);
+            CollectionAssert.AreEqual(actorParts, player.Parts);
+            Assert.AreEqual("", examinable.Text);
+            Assert.AreEqual(2, Count(materials));
+            Assert.AreEqual(RepairStage.Fouled, site.Stage);
+        }
+
+        [TestCase("LanternOilRecipe")]
+        [TestCase("SchematicHonedEdge")]
+        [TestCase("SealedLetter")]
+        public void OtherPapersKeepTheirOrdinaryExamineAndDoNotShowARepairManualSection(string blueprint)
+        {
+            var item = Carry(blueprint);
+            var before = new Snapshot(this);
+            int index = OpenExamine(item, requireSingle: true);
+            Assert.False(Actions().Cast<object>().Any(row => ((string)Get(row, "Label"))
+                .IndexOf("read repair instructions", StringComparison.OrdinalIgnoreCase) >= 0));
+            Call(inventoryUI, "ExecuteItemAction", index);
+            string text = OpenQueuedAnnouncement();
+            Assert.That(text, Does.Not.Contain("Repair instructions").IgnoreCase);
+            CloseAnnouncement();
+            before.AssertUnchanged(this);
+        }
+
+        private static void AssertRepairInstructions(string text, string material, string work, string resident)
+        {
+            Assert.That(text, Does.Contain("Sill").And.Contain("Wellmeet").IgnoreCase);
+            Assert.That(text, Does.Contain(work).IgnoreCase);
+            Assert.That(text, Does.Contain(resident).IgnoreCase);
+            Has(text, @"\b(one|1)\s+(?:(?:measure|unit)\s+of\s+)?" + Regex.Escape(material) + @"\b", "state the exact repair payment");
+            Has(text, @"\b(stable|lasting|durable|permanent)\b", "state the durable result");
+            Has(text, @"\b(consum\w*|spent|spend\w*|costs?)\b", "state the material is used up");
+            Has(text, @"\b(kept|keep\w*|retain\w*)\b", "state the manual stays with the player");
+        }
+
         // H2: the guide-status line reflects current carried identity, not an
         // earlier popup or a similarly themed book. No new helper is prescribed.
         [TestCase("FireClay", "OvenBuildersGuide", "WellMaintenanceManual")]

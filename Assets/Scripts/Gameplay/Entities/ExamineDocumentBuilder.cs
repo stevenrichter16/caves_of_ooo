@@ -100,6 +100,7 @@ namespace CavesOfOoo.Core
             bool inWorld=zone!=null&&cell!=null;
             string warning=inWorld?LocalGatheringClaims.WarningFor(viewer,owner,zone):null;
             Add(sections,"Attention",warning,AnnouncementTone.Warning);
+            Add(sections,ExaminablePart.RepairInstructionsHeading,owner.GetPart<ExaminablePart>()?.RepairInstructions);
             var repair = RepairExamine.Section(owner, viewer, zone);
             if (repair != null) sections.Add(repair);
 

@@ -1,0 +1,178 @@
+{
+  "baseCommit": "7aeaefd6a",
+  "tests": {
+    "red": 2,
+    "baselineControlsPassed": 3,
+    "finalPassed": 374
+  },
+  "platform": "macOS Apple M5, Unity 6000.3.4f1, private native player",
+  "repairs": {
+    "oven-manual": {
+      "before": {
+        "tick": 2300,
+        "hp": "40/40",
+        "cell": [
+          26,
+          10
+        ],
+        "items": [
+          [
+            "10027",
+            "FireClay",
+            1
+          ],
+          [
+            "10263",
+            "OvenBuildersGuide",
+            1
+          ]
+        ]
+      },
+      "afterConsulting": {
+        "tick": 2300,
+        "hp": "40/40",
+        "cell": [
+          26,
+          10
+        ],
+        "items": [
+          [
+            "10027",
+            "FireClay",
+            1
+          ],
+          [
+            "10263",
+            "OvenBuildersGuide",
+            1
+          ]
+        ]
+      },
+      "after": {
+        "tick": 2310,
+        "hp": "40/40",
+        "cell": [
+          26,
+          10
+        ],
+        "items": [
+          [
+            "10263",
+            "OvenBuildersGuide",
+            1
+          ]
+        ]
+      }
+    },
+    "wellmeet-farmer": {
+      "source": "../VillageOvenHarvest20261213/at-wellmeet-farmer",
+      "before": {
+        "tick": 2500,
+        "hp": "23/40",
+        "cell": [
+          56,
+          19
+        ],
+        "items": [
+          [
+            "10027",
+            "FireClay",
+            1
+          ],
+          [
+            "10263",
+            "OvenBuildersGuide",
+            1
+          ]
+        ]
+      },
+      "after": {
+        "tick": 2500,
+        "hp": "23/40",
+        "cell": [
+          56,
+          19
+        ],
+        "items": [
+          [
+            "10263",
+            "OvenBuildersGuide",
+            1
+          ]
+        ]
+      },
+      "freshContinue": {
+        "tick": 2500,
+        "hp": "23/40",
+        "cell": [
+          56,
+          19
+        ],
+        "items": [
+          [
+            "10263",
+            "OvenBuildersGuide",
+            1
+          ]
+        ]
+      }
+    },
+    "sill-keeper": {
+      "source": "../GroundRecipeBooks20261214/well-manual-given",
+      "before": {
+        "tick": 2520,
+        "hp": "40/40",
+        "cell": [
+          71,
+          11
+        ],
+        "items": [
+          [
+            "10241",
+            "SilverSand",
+            1
+          ],
+          [
+            "12599",
+            "WellMaintenanceManual",
+            1
+          ]
+        ]
+      },
+      "after": {
+        "tick": 3160,
+        "hp": "40/40",
+        "cell": [
+          9,
+          18
+        ],
+        "items": [
+          [
+            "12599",
+            "WellMaintenanceManual",
+            1
+          ]
+        ]
+      },
+      "freshContinue": {
+        "tick": 3160,
+        "hp": "40/40",
+        "cell": [
+          9,
+          18
+        ],
+        "items": [
+          [
+            "12599",
+            "WellMaintenanceManual",
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "limits": {
+    "SillDirectOven": "Same repair on earlier wording before adding Wellmeet; final wording used with both named residents.",
+    "WellmeetWell": "Not replayed here."
+  }
+}

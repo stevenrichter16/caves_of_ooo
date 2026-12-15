@@ -1,3 +1,5 @@
+**Read the material cost before going to work.** A printed reference lets the traveler learn who can help, what they must carry and which material will be spent. Consulting the manual is free. The original physical repair settles the bill. [Repair manual playtest](Verification/MachineSystems/SillRepairManuals20261214/README.md)
+
 **Read where the item lies.** Learning a method costs the same turn from a reachable public book as it does from the pack. Physical possession is a separate requirement for jobs that need the paper. [Ground-book playtest](Verification/MachineSystems/GroundRecipeBooks20261214/README.md)
 
 **Carry part of a harvest.** A traveler can take one physically separable unit from a visible loose stack or an accessible ordinary container, keeping its material, label and source history. Whole pickup stays immediate when it fits. Reserved freight and mission custody retain their own transfer rules. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)

@@ -1,3 +1,5 @@
+**Second pass — Take the instructions to either town.** Sill and Wellmeet share a working oven design and well lining. A traveler can use the same repair references in both villages. [Repair manual playtest](Verification/MachineSystems/SillRepairManuals20261214/README.md)
+
 **Second pass — Read a method on site.** The traveler can consult the elder’s loose paper and plan a trip for ward oil ingredients, or take the paper along to the warden. [Ground-book playtest](Verification/MachineSystems/GroundRecipeBooks20261214/README.md)
 
 **Second pass — Leave part of the load for later.** Partial pickup lets a traveler collect a small usable amount while keeping room for another find. The same action applies to food, materials and unsellable loose reagents. Tested on a Cinderhold pile and open crate. [Cinderhold pickup playtest](Verification/MachineSystems/TakeOne20261214/README.md)
