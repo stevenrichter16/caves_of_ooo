@@ -135,6 +135,85 @@ namespace CavesOfOoo.Tests
                 BeatingGlareSystem.OnPlayerTurnEnd(player, zone, tick);
         }
 
+        const string ShadeAdvice = "Shade here blocks midday glare.";
+
+        [Test]
+        public void OnlyShelteredBeatingFloorsNameGlareAcrossTheAuthoredMap()
+        {
+            var zone = new Zone();
+            var floor = zone.GetCell(12, 11);
+            floor.Explored = floor.IsVisible = true;
+            Assert.Null(zone.TileState.Get(12, 11));
+            for (int y = 0; y < WorldMapAuthoring.BiomeRows.Length; y++)
+            for (int x = 0; x < WorldMapAuthoring.BiomeRows[y].Length; x++)
+            {
+                zone.ZoneID = $"Overworld.{x}.{y}.0";
+                bool beating = WorldMapAuthoring.BiomeAt(x, y) == BiomeType.Beating;
+                floor.IsInterior = true;
+                Assert.AreEqual(beating, CellStatusReadout.GroundLine(zone, floor)?.Contains(ShadeAdvice) == true, zone.ZoneID);
+                Assert.AreEqual(beating, CellStatusReadout.GroundSummary(zone, floor)?.Contains("midday shade") == true, zone.ZoneID);
+                floor.IsInterior = false;
+                Assert.False(CellStatusReadout.GroundLine(zone, floor)?.Contains(ShadeAdvice) == true, zone.ZoneID);
+                Assert.False(CellStatusReadout.GroundSummary(zone, floor)?.Contains("midday shade") == true, zone.ZoneID);
+            }
+        }
+
+        [TestCase("Overworld.16.16.1", true, true)]
+        [TestCase("Overworld.16.16.-1", true, true)]
+        [TestCase("Overworld.90.90.0", true, true)]
+        [TestCase("NotAnOverworld", true, true)]
+        [TestCase(BeatingZoneId, false, true)]
+        [TestCase(BeatingZoneId, true, false)]
+        public void UnseenOrOffSurfaceInteriorsDoNotSuggestGlareProtection(string id, bool visible, bool explored)
+        {
+            var zone = new Zone(id);
+            var floor = zone.GetCell(11, 10);
+            floor.IsInterior = true;
+            floor.Explored = explored;
+            floor.IsVisible = visible;
+            Assert.Null(CellStatusReadout.GroundLine(zone, floor));
+            Assert.Null(CellStatusReadout.GroundSummary(zone, floor));
+            Assert.Null(CellStatusReadout.GroundLine(new Zone(BeatingZoneId), floor));
+        }
+
+        [Test]
+        public void ShadeIsLocalAndDoesNotHideAnExistingHazard()
+        {
+            var zone = new Zone("Overworld.17.13.0");
+            var player = Traveller(zone);
+            var shelter = zone.GetCell(11, 10);
+            shelter.IsInterior = shelter.IsVisible = shelter.Explored = true;
+            var outside = zone.GetCell(10, 10);
+            outside.IsVisible = outside.Explored = true;
+            Assert.Null(CellStatusReadout.GroundLine(zone, outside));
+            Assert.AreEqual(ShadeAdvice, CellStatusReadout.GroundLine(zone, shelter));
+            CollectionAssert.Contains(LookQueryService.BuildSnapshot(player, zone, 11, 10).DetailLines, ShadeAdvice);
+            zone.TileState.WriteCoating(11, 10, "oil", 5);
+            string line = CellStatusReadout.GroundLine(zone, shelter);
+            StringAssert.Contains("oil (5 turns)", line);
+            StringAssert.EndsWith("\n" + ShadeAdvice, line);
+            StringAssert.Contains("oil", CellStatusReadout.GroundSummary(zone, shelter));
+            Assert.AreEqual(5, zone.TileState.CoatingTurns(11, 10, "oil"));
+        }
+
+        [Test]
+        public void ReadingShadeDoesNotBreakExposureAndUsingItDoesNotCureParched()
+        {
+            var zone = new Zone(BeatingZoneId);
+            var player = Traveller(zone);
+            var shelter = zone.GetCell(11, 10);
+            shelter.IsInterior = shelter.IsVisible = shelter.Explored = true;
+            Expose(player, zone, 1, DawnTick);
+            Assert.AreEqual(ShadeAdvice, CellStatusReadout.GroundLine(zone, shelter));
+            Expose(player, zone, 9);
+            Assert.AreEqual(ShadeAdvice, CellStatusReadout.GroundLine(zone, shelter));
+            Expose(player, zone, 1);
+            Assert.AreEqual(1, player.GetEffect<ParchedEffect>().Stacks);
+            Assert.True(zone.MoveEntity(player, 11, 10));
+            Expose(player, zone, 10);
+            Assert.AreEqual(1, player.GetEffect<ParchedEffect>().Stacks);
+        }
+
         [Test]
         public void TenExposedHeightTurns_Parches()
         {

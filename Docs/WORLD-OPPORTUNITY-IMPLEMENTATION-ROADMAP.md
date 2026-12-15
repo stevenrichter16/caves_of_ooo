@@ -1,3 +1,7 @@
+## December 15 · Reading a shelter before moving
+
+At the same time and with the same gear, moving one square changed whether midday glare worsened thirst. Visible, explored ground now says where the protection begins. [Play evidence](Verification/MachineSystems/BeatingFloor20261215/README.md)
+
 ## December 15 · Reading a field action
 
 The same comb offers food or coating. The recipient, cost and end of the effect are now distinguishable across a save. The world log preserves older turn boundaries. [Play evidence](Verification/MachineSystems/CoatingWords20261215/README.md)

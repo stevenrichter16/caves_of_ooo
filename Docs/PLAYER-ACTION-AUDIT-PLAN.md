@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Use the bareheaded arrival at the shade cistern in CoatingWords20261215/rim-walk-arrived. Compare both sides of the note against nearby exposed sand at Height. Check actual glare and the visible ground description. The separate eastern bedroll attempt ended in a hound encounter. Leave installed awnings alone.
+Follow the observed dry cistern at BeatingFloor20261215/inspectwater.log. Compare the finite supply before drinking, after a partial draw, and on an empty Continue. The old description still claims water is present. Check other wells with the same supply traits. Move on to another environment afterward.
+
+## Choose a square in the shade
+
+A bareheaded traveler can find a sheltered square at a wall or cistern before moving. The same ground rule keeps hazards visible. A matched ten-action comparison and fresh Continue verified that it blocks worsening glare without curing Parched. [Play evidence](Verification/MachineSystems/BeatingFloor20261215/README.md)
 
 ## Tell who got coated
 

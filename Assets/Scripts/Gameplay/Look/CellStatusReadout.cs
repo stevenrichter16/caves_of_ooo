@@ -21,6 +21,7 @@ namespace CavesOfOoo.Core
     public static class CellStatusReadout
     {
         private const string PoisonGasAdvice = "poison gas (wear a filter)";
+        private const string ShadeAdvice = "Shade here blocks midday glare.";
 
         /// <summary>
         /// Full detail line for look mode / FOCUS panel:
@@ -34,9 +35,9 @@ namespace CavesOfOoo.Core
 
         internal static string GroundLine(Zone zone, Cell cell, bool includeFishActivity, bool includePoisonGas = true)
         {
-            var parts = Collect(zone, cell, out bool workshopVerge, withCounts: true, includeFishActivity, includePoisonGas);
+            var parts = Collect(zone, cell, out bool workshopVerge, out bool shaded, withCounts: true, includeFishActivity, includePoisonGas);
             if (parts == null || parts.Count == 0)
-                return null;
+                return shaded ? ShadeAdvice : null;
             string line = "On the ground: " + string.Join(", ", parts);
             if (workshopVerge)
                 line += "\nLeave " + WorkshopQuenchStock.AcceptedNames + " in a camp box for pickup.\n" + WorkshopQuenchStock.OreCounterAdvice;
@@ -45,7 +46,7 @@ namespace CavesOfOoo.Core
                 && zone.TileState.Get(cell.X, cell.Y)?.Coatings.Exists(layer => layer.Id == "water"
                     && layer.Turns == ZoneTileState.Permanent && string.IsNullOrEmpty(layer.ProjectionOwnerId)) == true)
                 line += "\nThe shallow reed pond cannot fill a flask. Draw from the reed-bank water basin.";
-            return line;
+            return shaded ? line + "\n" + ShadeAdvice : line;
         }
 
         internal static string PoisonGasLine(Zone zone, Cell cell)
@@ -219,9 +220,10 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static string GroundSummary(Zone zone, Cell cell)
         {
-            var parts = Collect(zone, cell, out _, withCounts: false, includeFishActivity: true);
+            var parts = Collect(zone, cell, out _, out bool shaded, withCounts: false, includeFishActivity: true);
             if (parts == null || parts.Count == 0)
-                return null;
+                return shaded ? "midday shade" : null;
+            if (shaded) parts.Add("midday shade");
             return string.Join(", ", parts);
         }
 
@@ -312,11 +314,16 @@ namespace CavesOfOoo.Core
             return $"Slippery {TileStateCatalog.DisplayName(slick.Id)}{FormatTurns(turns, true)}. " + effect;
         }
 
-        private static List<string> Collect(Zone zone, Cell cell, out bool workshopVerge, bool withCounts, bool includeFishActivity,
+        private static List<string> Collect(Zone zone, Cell cell, out bool workshopVerge, out bool shaded, bool withCounts, bool includeFishActivity,
             bool includePoisonGas = true)
         {
             workshopVerge = false;
+            shaded = false;
             if (!IsDisclosedCell(zone, cell)) return null;
+
+            // Permanent shelter is useful to plan around even before Height.
+            // A neighboring wall or a site name alone does not protect this square.
+            shaded = cell.IsInterior && BeatingGlareSystem.IsBeatingSurface(zone);
 
             // Coordinates come from the cell itself, read only after the
             // null guard: the free x,y that used to ride alongside could

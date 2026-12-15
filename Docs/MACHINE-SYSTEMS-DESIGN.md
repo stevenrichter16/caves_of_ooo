@@ -1,3 +1,7 @@
+## December 15 · Shelter is local
+
+The floor reports the existing Beating interior rule, never the name of a ruin or nearby furniture. Protection from glare leaves other hazards and existing thirst intact. No machine status changes. [Play evidence](Verification/MachineSystems/BeatingFloor20261215/README.md)
+
 ## December 15 · Liquid contact
 
 Use adjectives for status labels and material names for contact. A reversible inventory operation reports the recipient only on commit. Later changes use current visibility. No change to material behavior or machine acceptance. [Play evidence](Verification/MachineSystems/CoatingWords20261215/README.md)

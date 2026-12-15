@@ -1,3 +1,7 @@
+## December 15 · The edge of the shade
+
+C, Look and Examine identify sheltered Beating ground. At the wall, the tenth action left two stacks of Parched in shade and three next door. Both branches survived Continue. A second walk checked both sides of the cistern. All 439 focused checks passed, private player only. [Play evidence](Verification/MachineSystems/BeatingFloor20261215/README.md)
+
 ## December 15 · A single coating report
 
 One harvested comb pays once and identifies who is coated. Continue retained it and two waits cleared it. F2 draws the proper turn breaks. All 353 focused cases passed. Private player and isolated traveler copy only. Next compare the sheltered and open sand beside the Beating cistern. [Play evidence](Verification/MachineSystems/CoatingWords20261215/README.md)
