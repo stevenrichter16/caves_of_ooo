@@ -51,7 +51,13 @@ namespace CavesOfOoo.Core
             if (stock == null) return null;
             int available = stock.AvailableAt(now);
             if (available <= 0) return "The water is quiet. Try another pond.";
-            if (stock.BelowNet(now)) return "The shoal went deep after the last cast. Try another pond or come back in a day.";
+            int remaining = stock.NetRecoveryTicks(now);
+            if (remaining > 0)
+            {
+                string when = remaining <= TurnManager.ActionThreshold / TurnManager.DefaultSpeed
+                    ? "very soon" : "in " + WorldClock.DescribeDuration(remaining);
+                return "The shoal is deep. Check for fish rings " + when + ". A set trap can still catch fish.";
+            }
             return (long)available * 3 <= stock.Capacity ? "Only a few fish are rising. A set trap can still catch them." : null;
         }
 

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Check visible fishing water just after a cast and close to the next opportunity. Compare the exact bank, carried net and C. Does their advice let a player choose whether to check back soon, try a trap or move on?
+Compare rinsing a visible acid coat with two measures in one container versus one in each of two carried containers. Try both the water and the affected square. Check whether transferring already solves this and whether a player can tell. Keep water finite, preserve other effects and avoid disclosing hidden targets.
+
+## When to look for fish rings
+
+At Tine the earlier advice sent the player away for another day with one wait left. The estimated return now follows the actual cast and survives Continue. [Play evidence](Verification/MachineSystems/ShoalReturn20261215/README.md)
 
 ## Clean up a spill from the ground
 

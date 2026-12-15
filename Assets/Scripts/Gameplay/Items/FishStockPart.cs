@@ -17,7 +17,10 @@ namespace CavesOfOoo.Core
 
         public int LastNetCast = -1;
 
-        internal bool BelowNet(int now) => LastNetCast >= 0 && (long)now - LastNetCast < RegenTicks;
+        internal int NetRecoveryTicks(int now) => LastNetCast < 0 ? 0
+            : (int)Math.Max(0L, Math.Min((long)RegenTicks, (long)LastNetCast + RegenTicks - now));
+
+        internal bool BelowNet(int now) => NetRecoveryTicks(now) > 0;
 
         /// <summary>The stock on an anchor, created full on first use. Null when there is no anchor.</summary>
         public static FishStockPart For(Zone zone, Entity anchor, int now)

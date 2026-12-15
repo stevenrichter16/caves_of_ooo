@@ -85,6 +85,75 @@ namespace CavesOfOoo.Tests
             Assert.Contains(cord, Pack.Objects);
         }
 
+        [TestCase(FishSpecies.Ordinary)] [TestCase(FishSpecies.Cutlass)]
+        public void ShoalReturnUsesTheOriginalNetCastOnBothMenusAndIgnoresLaterStockDraws(string species)
+        {
+            // Find an ordinary generated species assignment, then lay one independent basin there.
+            int x = 34;
+            var anchor = Place("SprayPool", x, 10);
+            while (FishSpecies.ForPond(wild, anchor) != species && x < Zone.Width - 5)
+                Assert.True(wild.MoveEntity(anchor, ++x, 10));
+            Assert.AreEqual(species, FishSpecies.ForPond(wild, anchor));
+            for (int i = 1; i < 12; i++) Place("SprayPool", x + i % 4, 10 + i / 4);
+            var net = Carry("KnotflaxCastNet");
+            Assert.True(wild.MoveEntity(Actor, x - 1, 10));
+            var edge = wild.GetCell(x, 10);
+            edge.IsVisible = edge.Explored = true;
+            InventoryAction InPack() => Actions(net).Single(a => a.Name == "CastNet");
+            InventoryAction AtBank() => CellMenu(x, 10).Single(a => a.Name == "CastNet" && a.Via == net);
+            Assert.True(Act(net, InPack().Command));
+            var stock = anchor.GetPart<FishStockPart>();
+            Assert.NotNull(stock);
+            int cast = stock.LastNetCast;
+            void Check(string phrase)
+            {
+                var before = (stock.Available, stock.LastTick, stock.LastNetCast, WorldClock.CurrentTick);
+                var pack = InPack();
+                var water = AtBank();
+                Assert.True(pack.IsDisabled && water.IsDisabled);
+                Assert.AreEqual(pack.DisabledReason, water.DisabledReason);
+                StringAssert.Contains(phrase, pack.DisabledReason);
+                StringAssert.Contains("trap", pack.DisabledReason);
+                Assert.AreEqual(before, (stock.Available, stock.LastTick, stock.LastNetCast, WorldClock.CurrentTick));
+            }
+            Clock.AdvanceClock(cast + FishStockPart.RegenTicks / 2 - WorldClock.CurrentTick);
+            stock.LastTick = WorldClock.CurrentTick;
+            Check("half a day");
+            Clock.AdvanceClock(FishStockPart.RegenTicks / 2 - 20);
+            Check("less than an hour");
+            Clock.AdvanceClock(10);
+            Check("very soon");
+            edge.IsVisible = false;
+            Assert.False(Actions(net).Any(a => a.Name == "CastNet"));
+            edge.IsVisible = true;
+            Clock.AdvanceClock(10);
+            Assert.False(InPack().IsDisabled || AtBank().IsDisabled);
+            Assert.True(ChooseRow(AtBank(), x, 10));
+            Assert.AreEqual(cast + FishStockPart.RegenTicks, stock.LastNetCast);
+        }
+
+        [Test] public void ShoalReturnNeverPromisesACatchFromAnEmptyOrThinPond()
+        {
+            var net = Carry("KnotflaxCastNet");
+            Assert.True(wild.MoveEntity(Actor, PondX0 - 1, PondY0 + 1));
+            var edge = wild.GetCell(PondX0, PondY0 + 1);
+            edge.Explored = edge.IsVisible = true;
+            Assert.True(FishPond.TryFind(wild, edge.X, edge.Y, out var anchor));
+            var stock = FishStockPart.For(wild, anchor, WorldClock.CurrentTick);
+            stock.LastNetCast = WorldClock.CurrentTick;
+            stock.Available = 0;
+            string Reason() => Actions(net).Single(a => a.Name == "CastNet").DisabledReason;
+            StringAssert.Contains("quiet", Reason());
+            StringAssert.DoesNotContain("trap", Reason());
+            Clock.AdvanceClock(FishStockPart.RegenTicks - 1);
+            stock.LastTick = WorldClock.CurrentTick;
+            stock.Available = 1;
+            StringAssert.Contains("very soon", Reason());
+            Clock.AdvanceClock(1);
+            StringAssert.Contains("few fish", Reason());
+            Assert.AreEqual(1, stock.Available);
+        }
+
         [Test]
         public void ATravelingFisherCanWeaveACastNetAndTakeOneFishFromTheSharedPond()
         {

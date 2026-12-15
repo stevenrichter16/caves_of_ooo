@@ -1,3 +1,4 @@
+using System;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
@@ -48,6 +49,18 @@ namespace CavesOfOoo.Core
 
         /// <summary>Ticks per band; four bands per day.</summary>
         public const int BandLengthTicks = DayLengthTicks / 4;
+
+        /// <summary>Describe a positive interval using the same day length as the world clock.</summary>
+        internal static string DescribeDuration(int ticks)
+        {
+            if (ticks == DayLengthTicks) return "one day";
+            if (ticks % DayLengthTicks == 0) return (ticks / DayLengthTicks) + " days";
+            if (ticks == DayLengthTicks / 2) return "half a day";
+            if (ticks < DayLengthTicks / 24) return "less than an hour";
+            double hours = 24.0 * ticks / DayLengthTicks;
+            long rounded = (long)Math.Round(hours, MidpointRounding.AwayFromZero);
+            return (hours == rounded ? "" : "about ") + rounded + (rounded == 1 ? " hour" : " hours");
+        }
 
         private static readonly string[] SurfaceNames =
             { "Dawn", "Height", "Dusk", "Dark" };

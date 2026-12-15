@@ -55,16 +55,7 @@ namespace CavesOfOoo.Core
         string StateWord(RepairableSiteState site)
             => site.Stage >= RepairStage.StableRepair ? MendedWord : site.Stage == RepairStage.TemporarilyPurified ? PatchedWord : BrokenWord;
 
-        internal static string Duration(int ticks)
-        {
-            if (ticks == WorldClock.DayLengthTicks) return "one day";
-            if (ticks % WorldClock.DayLengthTicks == 0) return (ticks / WorldClock.DayLengthTicks) + " days";
-            if (ticks == WorldClock.DayLengthTicks / 2) return "half a day";
-            if (ticks < WorldClock.DayLengthTicks / 24) return "less than an hour";
-            double hours = 24.0 * ticks / WorldClock.DayLengthTicks;
-            long rounded = (long)Math.Round(hours, MidpointRounding.AwayFromZero);
-            return (hours == rounded ? "" : "about ") + rounded + (rounded == 1 ? " hour" : " hours");
-        }
+        internal static string Duration(int ticks) => WorldClock.DescribeDuration(ticks);
 
         /// <summary>Time left on the actual saved patch, in game-world time.</summary>
         string Remaining(RepairableSiteState site)

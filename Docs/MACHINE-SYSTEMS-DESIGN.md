@@ -1,3 +1,5 @@
+**Fishing time.** Estimate the return of fish rings from the last cast. Stock replenishment has its own clock. Quiet and thin water retain their own limits. Use the common world duration wording for the shore and temporary repairs. [Play evidence](Verification/MachineSystems/ShoalReturn20261215/README.md)
+
 **Ground work shares a target without sharing a verb.** Show removal, freezing and electrification directly. Group actual spreading choices and preview the liquid’s own traits. Compact camp menus distinguish the film to be removed. Physical and save rules unchanged. [Play evidence](Verification/MachineSystems/GroundFilmChoices20261215/README.md)
 
 **One scraper choice per reachable supply.** The carried tool offers a visible face for each independent stock. Connected faces share an entry, with compass offsets when there is a choice. The command stays tied to that exact face. Trays retain nearest-source selection. [Play evidence](Verification/MachineSystems/ScraperChoice20261215/README.md)
