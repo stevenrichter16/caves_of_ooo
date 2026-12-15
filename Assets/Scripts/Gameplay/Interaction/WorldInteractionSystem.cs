@@ -487,7 +487,7 @@ namespace CavesOfOoo.Core
             var offered = new List<(InventoryAction row, Entity item)>();
             foreach (var item in pack.Objects.Concat(pack.EquippedItems.Values).Where(i => i != null).Distinct().ToArray())
             {
-                foreach (var row in InventorySystem.GetActions(actor, item))
+                foreach (var row in InventorySystem.GatherActions(actor, item, cell))
                     if (row != null && !row.FireOnActor && row.ActsOnCell(cell.X, cell.Y) && row.IsWorldTargetAvailable(zone, cell)) offered.Add((row, item));
                 var list = new InventoryActionList(); var e = GameEvent.New(WorldCellActionsEvent);
                 e.SetParameter("Actor", (object)actor); e.SetParameter("Zone", (object)zone); e.SetParameter("Cell", (object)cell); e.SetParameter("Actions", (object)list);

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Compare the steam condenser in the pack with C at two visible vents. Do two tiles draw from one supply or two? Keep individual vessel identity and access from either face.
+Compare building an unlit campfire on bare ground, a steam vent and a wet site. The vent offered it. Does the actual fire work as advertised, and do the original terrain and other actions remain available? Check before adding restrictions.
+
+## Choose a flask beside two vents
+
+At the Workshop, 12 vessels produced 24 water rows. The condenser now offers 12 there and preserves both direct vent actions. Separate supplies get visible directions. [Play evidence](Verification/MachineSystems/VentDirection20261215/README.md)
 
 ## Choose whether to carry a whole packet
 

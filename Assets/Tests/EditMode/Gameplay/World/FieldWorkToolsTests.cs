@@ -338,6 +338,99 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(Actions(tool).Any(row => row.DisabledCode == "vent-spent"));
         }
 
+        [TestCase("pack")]
+        [TestCase("east")]
+        [TestCase("southeast")]
+        public void CondenserSupplyKeepsOnePackChoicePerVesselAndBothWorldFaces(string side)
+        {
+            var vent = Place("SteamVent");
+            Place("SteamVent", 11, 11);
+            var stock = SourceStockPart.For(Zone, vent, Clock.TickCount);
+            var before = stock.Available;
+            var tool = Carry("SteamCondenser");
+            var first = Flask(1);
+            var second = Flask(1);
+            var rows = Actions(tool).Where(a => a.Command.StartsWith("CondenseSteam|")).ToArray();
+            Assert.That(rows, Has.Length.EqualTo(2));
+            Assert.That(rows.Select(a => a.Display).Distinct().Count(), Is.EqualTo(2));
+            Assert.False(rows.Any(a => a.Display.Contains("east")));
+            var pack = rows.Single(a => a.Display.Contains("flask 2"));
+            InventoryAction Face(int y) => CellMenu(11, y).Single(a => a.Via == tool
+                && a.Command.StartsWith("CondenseSteam|") && a.Display.Contains("flask 2"));
+            var east = Face(10);
+            var southeast = Face(11);
+            Assert.That(southeast.Command, Does.StartWith("CondenseSteam|11|11|"));
+            Assert.That(east.Command, Does.StartWith("CondenseSteam|11|10|"));
+            Assert.That(UseGuides.SectionText(tool, Zone, null, Actor), Does.Contain("flask 2"));
+            Assert.True(Actions(tool).Any(a => a.Command == pack.Command));
+            Assert.AreEqual(before, stock.Available);
+            Assert.True(side == "pack" ? Act(tool, pack.Command) : side == "east"
+                ? ChooseRow(east, 11, 10) : ChooseRow(southeast, 11, 11));
+            Assert.AreEqual(1, Units(first));
+            Assert.AreEqual(2, Units(second));
+            Assert.AreEqual(before - 1, stock.Available);
+            Assert.False(Act(tool, pack.Command));
+            Assert.AreEqual(before - 1, stock.Available);
+        }
+
+        [Test]
+        public void CondenserSupplyNamesEachIndependentVentByAVisibleFace()
+        {
+            var east = Place("SteamVent");
+            var west = Place("SteamVent", 9, 10);
+            var eastStock = SourceStockPart.For(Zone, east, Clock.TickCount);
+            var westStock = SourceStockPart.For(Zone, west, Clock.TickCount);
+            int left = westStock.Available, right = eastStock.Available;
+            var tool = Carry("SteamCondenser");
+            var flask = Flask(0);
+            var rows = Actions(tool).Where(a => a.Command.StartsWith("CondenseSteam|")).ToArray();
+            Assert.That(rows, Has.Length.EqualTo(2));
+            Assert.That(rows.Single(a => a.ActsOnCell(11, 10)).Display, Does.Contain("east"));
+            var take = rows.Single(a => a.Display.Contains("west"));
+            Assert.True(take.ActsOnCell(9, 10));
+            Assert.That(take.Hint, Does.Not.Contain("Split a flask stack"));
+            Assert.True(Act(tool, take.Command));
+            Assert.AreEqual(1, Units(flask));
+            Assert.AreEqual(left - 1, westStock.Available);
+            Assert.AreEqual(right, eastStock.Available);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CondenserSupplyShowsOneSpentNoticeAndWillNotSubstituteANewFace(bool hideVent)
+        {
+            var east = Place("SteamVent");
+            Place("SteamVent", 11, 11);
+            var stock = SourceStockPart.For(Zone, east, Clock.TickCount);
+            var tool = Carry("SteamCondenser");
+            var flask = Flask(0);
+            stock.Available = 0;
+            Assert.That(Actions(tool).Count(a => a.DisabledCode == "vent-spent"), Is.EqualTo(1));
+            foreach (int y in new[] { 10, 11 })
+                Assert.That(CellMenu(11, y).Count(a => a.Via == tool && a.DisabledCode == "vent-spent"), Is.EqualTo(1));
+            stock.Available = 1;
+            var old = Actions(tool).Single(a => a.Command.StartsWith("CondenseSteam|"));
+            int hidden = old.ActsOnCell(11, 10) ? 10 : 11;
+            var cell = Zone.GetCell(11, hidden);
+            if (hideVent) cell.Objects.Single(e => e.BlueprintName == "SteamVent").GetPart<RenderPart>().Visible = false;
+            else cell.IsVisible = false;
+            Assert.False(Act(tool, old.Command));
+            var current = Actions(tool).Single(a => a.Command.StartsWith("CondenseSteam|"));
+            Assert.False(current.ActsOnCell(11, hidden));
+            Assert.False(current.Display.Contains("east"));
+            Assert.AreEqual(1, stock.Available);
+            Assert.AreEqual(0, Units(flask));
+        }
+
+        [Test]
+        public void CondenserSupplyDoesNotRequireAViewerForAnEmptyReader()
+        {
+            var tool = Carry("SteamCondenser");
+            var rows = new InventoryActionList();
+            tool.GetPart<FieldWorkToolPart>().AddUseRows(null, Zone, rows);
+            Assert.IsEmpty(rows.Actions);
+        }
+
         [Test]
         public void CondenserRefillsAfterTheSameSavedDailyBoundary()
         {

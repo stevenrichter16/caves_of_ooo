@@ -21,7 +21,7 @@ namespace CavesOfOoo.Core
         {
             internal Entity Actor;internal Zone Zone;internal Entity[] Claims;
             internal string Command,Key,Label,Hint,Group;internal Cell Target;
-            internal Entity ChoiceItem;
+            internal Entity ChoiceItem, VentStock;
             internal string ChoiceAside;
             internal Func<bool> Before,After;internal Func<InventoryTransaction,bool> Pay;
             internal Action Publish;
@@ -50,7 +50,27 @@ namespace CavesOfOoo.Core
             var mid=zone.GetCell(origin.X+Math.Sign(dx),origin.Y+Math.Sign(dy));
             return Visible(mid) && !mid.BlocksMovement();
         }
-        IEnumerable<Quote> Choices(Entity actor,Zone zone,InventoryActionList rows)
+        // Group only the pack presentation. A shared holder may be out of
+        // sight, so use the position of the visible, usable face for bearings.
+        sealed class PackVents
+        {
+            readonly HashSet<(Entity holder, Entity vessel)> seen = new();
+            readonly List<(Cell face, InventoryAction row)> shown = new();
+            internal bool First(Entity holder, Entity vessel) => seen.Add((holder, vessel));
+            internal void Add(Cell face, InventoryAction row) => shown.Add((face, row));
+
+            internal void NameSupplies(Cell origin)
+            {
+                if (origin == null || !seen.Select(key => key.holder).Distinct().Skip(1).Any()) return;
+                foreach (var (face, row) in shown)
+                {
+                    string direction = face == origin ? "here" : SoundingRodPart.Bearing(face.X - origin.X, face.Y - origin.Y);
+                    row.Display = direction + " · " + row.Display;
+                }
+            }
+        }
+
+        IEnumerable<Quote> Choices(Entity actor,Zone zone,InventoryActionList rows, PackVents packVents)
         {
             if(!Usable(actor,zone))yield break;
             var owner=ParentEntity;var origin=zone.GetEntityCell(actor);var pack=actor.GetPart<InventoryPart>();
@@ -158,9 +178,11 @@ namespace CavesOfOoo.Core
                         if (stock?.ParentEntity == holder && stock.Available == 0 && stock.LastTick >= 0 && stock.LastTick <= now
                             && holder.Parts.Count(part => part is SourceStockPart) == 1)
                         {
-                            rows.AddDisabled("FieldWorkTool", $"condense water at {ventCell.X},{ventCell.Y}", "vent-spent",
+                            if (packVents != null && !packVents.First(holder, null)) continue;
+                            var spent = rows.AddDisabled("FieldWorkTool", "condense water", "vent-spent",
                                 "The vent is out of catches. Scrapers and trays share this supply. It recovers one catch per game day.", '\0', 19)
                                 .AtCell(ventCell.X, ventCell.Y);
+                            packVents?.Add(ventCell, spent);
                         }
                         continue;
                     }
@@ -187,8 +209,7 @@ namespace CavesOfOoo.Core
                         string aside = $"{initial}/{max} → {initial + 1}/{max}";
                         if (number > 0) aside = $"#{number} · {aside}";
                         string hint = $"Adds one water to {name} ({fill}). Uses one shared vent catch. Scrapers and trays share the same stock.";
-                        if (liquid != null) hint += " Split a flask stack first.";
-                        yield return Make(Water,"condense 1 water into "+name+" ("+fill+")",hint,ventCell,new[]{vent,holder,vessel},
+                        var choice = Make(Water,"condense 1 water into "+name+" ("+fill+")",hint,ventCell,new[]{vent,holder,vessel},
                             ()=>SourceBefore() && Receiver(initial),()=>SourceAfter() && Receiver(initial+1),tx=>
                             {
                                 paidStock=stock??SourceStockPart.For(zone,holder,now);paidStock.Reconcile(now);paidLast=paidStock.LastTick;paidStock.Available--;
@@ -211,6 +232,8 @@ namespace CavesOfOoo.Core
                                 SettlingTrayPart.InvalidateVisibleTrays(zone);
                                 MessageLog.Add("You catch one water in the "+name+". The vent's catch supply is reduced.");
                             },initialCharge,ToolGroups.Condense,vessel,aside);
+                        choice.VentStock = holder;
+                        yield return choice;
                     }
                 }
             }
@@ -236,14 +259,16 @@ namespace CavesOfOoo.Core
             && (!burning || CampfireWorkActions.Hot(fire)) && !RepairablePart.BlocksFunction(source) && !source.HasEffect<BrokenEffect>()
             && Visible(zone.GetEntityCell(source));
         static bool Steam(Entity actor,Entity source,Zone zone)=>source?.BlueprintName=="SteamVent" && WorldResourceActions.Nearby(actor,source,zone)
-            && Visible(zone.GetEntityCell(source)) && LiquidSourcePhase.CanDrawWater(zone,source) && source.GetPart<TileStateSourcePart>() is TileStateSourcePart tile
+            && WorldResourceActions.DisclosedGroundOccupant(source, zone, zone.GetEntityCell(source))
+            && LiquidSourcePhase.CanDrawWater(zone,source) && source.GetPart<TileStateSourcePart>() is TileStateSourcePart tile
             && tile.ParentEntity==source && tile.Heat>0 && tile.Coating=="water"
             && source.GetPart<MaterialPart>()?.MaterialID=="Steam" && ProofingSources.ElementOf(source)!=null;
-        void Rows(Entity actor,Zone zone,InventoryActionList rows,bool publish)
+        void Rows(Entity actor,Zone zone,InventoryActionList rows,bool publish, bool worldTool = false)
         {
             if(rows==null)return;Menu menu=null;Quote[] previous=Array.Empty<Quote>();
             if(publish){menu=Menus.GetValue(ParentEntity,_=>new Menu());previous=menu.Quotes.Values.ToArray();menu.Quotes.Clear();}
-            foreach(var quote in Choices(actor,zone,rows))
+            var packVents = Kind == "water" && !worldTool ? new PackVents() : null;
+            foreach(var quote in Choices(actor,zone,rows,packVents))
             {
                 if(!quote.Before())continue;var offered=quote;
                 if(publish)
@@ -255,18 +280,24 @@ namespace CavesOfOoo.Core
                         && p.Claims.SequenceEqual(quote.Claims) && p.Label==quote.Label && p.Hint==quote.Hint && p.Before())??quote;
                     menu.Quotes[offered.Command]=offered;
                 }
+                // Cache every exact command first. Looking in the pack must
+                // not invalidate a pending C choice on another vent face.
+                if (packVents != null && !packVents.First(offered.VentStock, offered.ChoiceItem)) continue;
                 var row = rows.AddActionWithHint("FieldWorkTool",offered.Label,offered.Command,offered.Hint,'\0',19,false,ActionTime.OneAction)
                     .AtCell(offered.Target.X,offered.Target.Y).InGroup(offered.Group);
                 row.WorldMenuInput = offered.ChoiceItem;
                 row.WorldMenuItemAside = offered.ChoiceAside;
+                packVents?.Add(offered.Target, row);
             }
+            if (actor != null) packVents?.NameSupplies(zone?.GetEntityCell(actor));
         }
         public void AddUseRows(Entity actor,Zone zone,InventoryActionList rows)=>Rows(actor,zone,rows,false);
         public override bool HandleEvent(GameEvent e)
         {
             if(ParentEntity?.GetPart<FieldWorkToolPart>()!=this)return true;
             var actor=e.GetParameter<Entity>("Actor");var zone=PreparationActions.ZoneFor(e,actor);
-            if(e.ID=="GetInventoryActions"){Rows(actor,zone,e.GetParameter<InventoryActionList>("Actions"),true);return true;}
+            if(e.ID=="GetInventoryActions"){Rows(actor,zone,e.GetParameter<InventoryActionList>("Actions"),true,
+                e.GetParameter<Cell>("WorldToolCell") != null);return true;}
             string command=e.GetStringParameter("Command");
             if(e.ID!="InventoryAction" || !IsCommand(command) || !Menus.TryGetValue(ParentEntity,out var menu) || !menu.Quotes.TryGetValue(command,out var q))return true;
             menu.Quotes.Remove(command);var tx=e.GetParameter<InventoryTransaction>("InventoryTransaction");

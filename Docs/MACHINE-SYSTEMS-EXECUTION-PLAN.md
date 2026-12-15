@@ -1,3 +1,5 @@
+**December 15 • Two vents, one catch.** South, southwest and the carried condenser each filled the marked flask in a matched trial. Continue kept the water and 3/4 shared supply. The final 563 focused checks passed. Private player only. [Play evidence](Verification/MachineSystems/VentDirection20261215/README.md)
+
 **December 15 • Room for a harvest.** The same seam left one recoverable packet southwest or put it in the lighter pack. Sill gravel spent the shared sand choice and survived Continue. All 360 initial and 303 overlapping final checks passed. Private player only. [Play evidence](Verification/MachineSystems/GatherPacket20261215/README.md)
 
 **December 15 • Morrowfast screening.** The damp packet explains drying and a missing sieve separately. Ground drying, pickup, screening and fresh Continue kept both products and the sieve. The final 318 focused checks include the corrected destination tests. Private player only. [Play evidence](Verification/MachineSystems/ClayScreening20261215/README.md)

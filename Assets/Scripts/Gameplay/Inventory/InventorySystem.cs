@@ -311,11 +311,17 @@ namespace CavesOfOoo.Core
         /// Mirrors Qud's GetInventoryActionsEvent flow.
         /// </summary>
         public static List<InventoryAction> GetActions(Entity actor, Entity item)
+            => GatherActions(actor, item, null);
+
+        // The world menu needs offers on the exact face the player chose.
+        // A carried tool may present one choice for several equivalent faces.
+        internal static List<InventoryAction> GatherActions(Entity actor, Entity item, Cell worldToolCell)
         {
             var actionList = new InventoryActionList();
             var e = GameEvent.New("GetInventoryActions");
             e.SetParameter("Actions", (object)actionList);
             e.SetParameter("Actor", (object)actor);
+            if (worldToolCell != null) e.SetParameter("WorldToolCell", (object)worldToolCell);
             // Listeners populate `actionList` (which we passed in) — the
             // event object's parameters can be released safely; the list
             // reference outlives it.

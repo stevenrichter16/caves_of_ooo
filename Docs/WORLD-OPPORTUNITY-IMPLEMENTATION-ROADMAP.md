@@ -1,3 +1,5 @@
+**Water from steam.** Two vents sharing a catch offer one pack choice per vessel. Distinct supplies remain selectable. A hidden or lost target cancels the original choice. [Play evidence](Verification/MachineSystems/VentDirection20261215/README.md)
+
 **Gathering for regional processing.** A traveler can leave wet spoil on the seam to dry or make room first. Sill shows the heavier alternative before it spends the sand. Four known packets share the rule. [Play evidence](Verification/MachineSystems/GatherPacket20261215/README.md)
 
 **Morrowfast • Screen a known mixture.** Wet and dry gathering now lead to distinct tool and drying advice across five packet types. A hot field campfire dried all five natively. Ground drying and actual separation were played. [Play evidence](Verification/MachineSystems/ClayScreening20261215/README.md)

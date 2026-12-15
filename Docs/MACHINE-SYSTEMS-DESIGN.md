@@ -1,3 +1,5 @@
+**December 15 • Shared steam.** Group equivalent pack choices by actual supply and receiver. Keep direct actions on every visible face and name distinct supplies by their usable direction. [Play evidence](Verification/MachineSystems/VentDirection20261215/README.md)
+
 **December 15 • Predict the landing of known mixtures.** A load hint uses the selected packet and actual overflow cell. It leaves the finite harvest available at any load. [Play evidence](Verification/MachineSystems/GatherPacket20261215/README.md)
 
 **December 15 • Packet readiness.** The manifest reader can diagnose one active wet effect without changing what a transaction accepts. Carried screening preserves mass. Stored outputs still require room. [Play evidence](Verification/MachineSystems/ClayScreening20261215/README.md)
