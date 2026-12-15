@@ -1,3 +1,7 @@
+## December 15 · Make a precise opening in the Sodden
+
+A carried hatchet took two turns to reach the intact chest. This traveler needed fourteen ordinary strikes. Fire damaged both chest and traveler and left the gap blocked. Continue kept the partial cut and later the opening. Both plant barriers covered, 844 focused passes, independent reviews and private traveler-copy check. Public Mac remains 88e44dbb4. [Play evidence](Verification/MachineSystems/VineWall20261215/README.md)
+
 ## December 15 · Take the stairs with C
 
 A real descent, Continue and ascent matched both travel keys at 9380, 9390 and 9400. Adjacent guidance, direct local travel, rope labels and reciprocal-link checks. Focused 333/333. Private player only. Public app unchanged. [Play evidence](Verification/MachineSystems/CaveStairs20261215/README.md)

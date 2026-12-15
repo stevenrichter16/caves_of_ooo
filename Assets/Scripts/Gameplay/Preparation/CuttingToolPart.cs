@@ -15,30 +15,89 @@ namespace CavesOfOoo.Core
         public int Order => 35;
 
         const string TimberKey = "CutTimber";
-        static bool TimberCommand(string command) => command?.StartsWith(TimberKey + "|", StringComparison.Ordinal) == true;
+        const string BarrierKey = "CutBarrier";
+        static bool WoodCommand(string command) => command?.StartsWith(TimberKey + "|", StringComparison.Ordinal) == true
+            || command?.StartsWith(BarrierKey + "|", StringComparison.Ordinal) == true;
 
-        public bool OwnsInventoryReceipt(string command) => TimberCommand(command) || ScraperPart.IsBladeCommand(command);
+        public bool OwnsInventoryReceipt(string command) => WoodCommand(command) || ScraperPart.IsBladeCommand(command);
 
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == WorldInteractionSystem.WorldCellActionsEvent)
                 ScraperPart.AddBladeRows(ParentEntity, e);
-            if (e.ID == "GetInventoryActions" && WoodStock && e.GetParameter<Cell>("WorldToolCell") == null)
+            if (e.ID == "GetInventoryActions" && WoodStock
+                && (e.GetParameter<Cell>("WorldToolCell") is not Cell cell || cell.Objects.Any(Barrier)))
             {
                 var actor = e.GetParameter<Entity>("Actor");
                 var zone = actor?.SpatialZone;
                 if (ParentEntity != null && RouteWorkMenu.ActorReady(actor, zone))
                     RouteWorkMenu.Rows(ParentEntity, actor, zone, e.GetParameter<InventoryActionList>("Actions"),
-                        TimberChoices(actor, zone), true, packSource: this);
+                        TimberChoices(actor, zone).Concat(BarrierChoices(actor, zone)), true, packSource: this);
             }
             if (e.ID == "InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command"))
-                && (TimberCommand(e.GetStringParameter("Command"))
+                && (WoodCommand(e.GetStringParameter("Command"))
                     ? RouteWorkMenu.Act(ParentEntity, e, this) : ScraperPart.WorkWithBlade(ParentEntity, e)))
             {
                 e.Handled = true;
                 return false;
             }
             return true;
+        }
+
+        // A thicket is a solid wall of plants or a woody hedge. A tree is
+        // timber stock, and a solid mushroom is neither of those things.
+        static bool Barrier(Entity target)
+        {
+            var material = target?.GetPart<MaterialPart>();
+            return material?.MaterialID == "Plant" && target.HasTag("Vegetation")
+                && (target.HasTag("Wall") || material.HasMaterialTag("Wood"))
+                && target.GetPart<PhysicsPart>() is { Solid: true, Takeable: false }
+                && target.GetPart<DestructiblePart>() is { Indestructible: false, Gone: false, HP: > 0 }
+                && !target.HasTag("Creature") && !target.HasPart<SpatialFootprintPart>()
+                && !target.HasPart<CropPart>() && !target.HasPart<HarvestablePart>() && !target.HasPart<ContainerPart>();
+        }
+
+        IEnumerable<RouteWorkMenu.Entry> BarrierChoices(Entity actor, Zone zone)
+        {
+            var origin = zone.GetEntityCell(actor);
+            var tool = ParentEntity;
+            if (origin == null || tool.HasEffect<FrozenEffect>() || RepairablePart.BlocksFunction(tool)) yield break;
+            for (int y = origin.Y - 1; y <= origin.Y + 1; y++)
+            for (int x = origin.X - 1; x <= origin.X + 1; x++)
+            {
+                var cell = zone.GetCell(x, y);
+                if (cell == origin || !RouteWorkMenu.Visible(cell)) continue;
+                foreach (var target in cell.Objects)
+                {
+                    if (!Barrier(target) || !WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)) continue;
+                    var selected = MaterialCuttingWorkReceipt.ForTool(actor, target, tool, zone, woodStock: true);
+                    if (selected == null) continue;
+                    var sameTarget = RouteWorkMenu.Identity(target);
+                    var structure = target.GetPart<DestructiblePart>();
+                    int hp = structure.HP, max = structure.MaxHP, hardness = structure.Hardness;
+                    string name = target.GetDisplayName(), bearing = SoundingRodPart.Bearing(x - origin.X, y - origin.Y);
+                    yield return new RouteWorkMenu.Entry
+                    {
+                        Actor = actor, Zone = zone, Cell = cell, WorldTarget = target, Key = BarrierKey, Claims = new[] { target },
+                        Label = $"Cut back {name} {bearing} ({hp}/{max})", Hint = "One chop. No timber.",
+                        Before = () => RouteWorkMenu.ActorReady(actor, zone) && zone.GetEntityCell(actor) == origin
+                            && selected.Current() && !tool.HasEffect<FrozenEffect>() && !RepairablePart.BlocksFunction(tool)
+                            && sameTarget() && Barrier(target) && WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)
+                            && structure.HP == hp && structure.MaxHP == max && structure.Hardness == hardness
+                            && target.GetDisplayName() == name,
+                        Resolve = () =>
+                        {
+                            var cut = new Damage(10);
+                            cut.AddAttribute("Slashing");
+                            DestructionSystem.RouteDamage(target, cut, actor, zone, narrateStrike: false);
+                            if (!structure.Gone && actor.HasTag("Player"))
+                                MessageLog.Add(structure.HP > 0 && structure.HP < hp
+                                    ? $"You cut back the {name}. {structure.HP}/{max} remains."
+                                    : $"The {name} resists the cut.");
+                        }
+                    };
+                }
+            }
         }
 
         // The guide and the pack see the same stock. Prefer ordinary wood to
@@ -128,14 +187,17 @@ namespace CavesOfOoo.Core
                 bool carried = UseGuides.CarriedBy(context.Viewer, owner);
                 bool ready = carried && MaterialCuttingWorkReceipt.Usable(context.Viewer, owner, context.Zone, woodStock: true);
                 string nearby = ready ? TimberGuide(context.Viewer, context.Zone) : null;
-                guide.How.Add(nearby ?? "Press C toward a tree or hollow log and choose Chop for timber.");
+                var barrier = ready ? BarrierChoices(context.Viewer, context.Zone).FirstOrDefault() : null;
+                if (barrier != null) guide.How.Add($"Choose \"{barrier.Label}\" here or press C toward the barrier.");
+                else guide.How.Add("Cut back vine walls and hedges one chop at a time. They yield no timber.");
+                if (nearby != null || barrier == null) guide.How.Add(nearby ?? "Press C toward a tree or hollow log and choose Chop for timber.");
                 (nearby == null ? guide.Choices : guide.Notes).Add("Cut living or dead trees, hollow logs or a dry, exposed fallen branch. "
                     + "Pallets, fallen frames and field work rigs also yield timber.");
                 guide.Limits.Add("One action. The hatchet can stay in your pack.");
                 if (!FlexibleStock)
                 {
                     if (!ready) guide.WhyNot = !carried ? UseGuides.PickUpFirst : "this exact tool must be sound and usable as one item";
-                    else if (nearby == null) guide.WhyNot = "stand beside wood you can cut";
+                    else if (nearby == null && barrier == null) guide.WhyNot = "stand beside wood you can cut";
                     return;
                 }
             }

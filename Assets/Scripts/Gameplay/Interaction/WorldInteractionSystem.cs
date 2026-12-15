@@ -42,7 +42,7 @@ namespace CavesOfOoo.Core
         ///
         /// Rule (in order):
         ///   - Highest render-layer entity that is NOT terrain-tagged
-        ///   - Otherwise, the highest render-layer terrain entity
+        ///   - Otherwise, a disclosed solid terrain owner, then other terrain, by layer
         ///   - Otherwise (empty cell or null), null
         ///
         /// Physical occupants can merge anchored entities with multi-cell
@@ -69,7 +69,7 @@ namespace CavesOfOoo.Core
                 if (!IsQueryable(e) || ReferenceEquals(e, actor)) continue;
                 if (IsTerrain(e))
                 {
-                    if (topTerrain == null || RenderLayer(e) >= RenderLayer(topTerrain)) topTerrain = e;
+                    if (PreferTerrain(e, topTerrain, cell)) topTerrain = e;
                     continue;
                 }
                 if (topObject == null || RenderLayer(e) >= RenderLayer(topObject)) topObject = e;
@@ -178,7 +178,7 @@ namespace CavesOfOoo.Core
                 if (e.HasTag("Player")) continue;
                 if (IsTerrain(e))
                 {
-                    if (topTerrain == null || RenderLayer(e) >= RenderLayer(topTerrain)) topTerrain = e;
+                    if (PreferTerrain(e, topTerrain, cell)) topTerrain = e;
                     continue;
                 }
                 InsertByRenderLayer(nonTerrain, e);
@@ -656,6 +656,17 @@ namespace CavesOfOoo.Core
                     return e;
             }
             return null;
+        }
+
+        // A high render layer of reeds must not hide the wall that stops you.
+        // Only the candidate's own visible obstruction can change priority.
+        static bool PreferTerrain(Entity candidate, Entity current, Cell cell)
+        {
+            if (current == null) return true;
+            bool Blocks(Entity owner) => owner.GetPart<PhysicsPart>()?.Solid == true
+                && WorldResourceActions.DisclosedGroundOccupant(owner, cell.ParentZone, cell);
+            bool solid = Blocks(candidate);
+            return solid != Blocks(current) ? solid : RenderLayer(candidate) >= RenderLayer(current);
         }
 
         /// <summary>

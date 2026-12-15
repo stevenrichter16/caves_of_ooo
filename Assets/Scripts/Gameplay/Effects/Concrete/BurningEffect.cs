@@ -173,7 +173,7 @@ namespace CavesOfOoo.Core
                 // early-outs on those. Before this, scenery could be set
                 // alight and then burn indefinitely without ever being
                 // consumed.
-                int landed = DestructionSystem.RouteDamage(target, fireDmg, IgnitionSource, zone);
+                int landed = DestructionSystem.RouteDamage(target, fireDmg, IgnitionSource, zone, narrateStrike: false);
                 // Report the returned figure, not fireDmg.Amount. The
                 // creature path mutates Amount in place via ApplyResistances
                 // so reading it back was correct there — but the object path

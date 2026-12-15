@@ -71,6 +71,9 @@ namespace CavesOfOoo.Core
         /// <see cref="DestroyVerdict.Destroyed"/> if it did not, or the
         /// reason nothing happened.</returns>
         public static DestroyVerdict Damage(Entity target, int amount, Entity source, Zone zone)
+            => ApplyStructuralDamage(target, amount, source, zone, narrateStrike: true);
+
+        static DestroyVerdict ApplyStructuralDamage(Entity target, int amount, Entity source, Zone zone, bool narrateStrike)
         {
             if (target == null) return DestroyVerdict.NoTarget;
             if (target.HasTag("Creature")) return DestroyVerdict.Living;
@@ -100,7 +103,7 @@ namespace CavesOfOoo.Core
                 // per-turn damage path for a burning hedgerow, where
                 // "You strike the hedgerow." every turn is both untrue and
                 // noise — BurningEffect logs its own line for that.
-                if (source != null && source.HasTag("Player"))
+                if (narrateStrike && source != null && source.HasTag("Player"))
                     MessageLog.Add($"You strike {target.GetDisplayName()}.");
                 return DestroyVerdict.Damaged;
             }
@@ -169,6 +172,9 @@ namespace CavesOfOoo.Core
             // Wreckage AFTER removal, so the replacement is not competing
             // with the thing it replaces for the same cell.
             string wreckage = part != null ? part.WreckageBlueprint : null;
+            // Plant walls inherit the stone Wall default, including in old saves.
+            if (wreckage == "Rubble" && target.HasTag("Wall") && target.HasTag("Vegetation")
+                && target.GetPart<MaterialPart>()?.MaterialID == "Plant") wreckage = null;
             if (!string.IsNullOrEmpty(wreckage) && zone != null && x >= 0)
                 BuilderSpawn.TryPlace(zone, EntityFactoryRef, wreckage, x, y);
 
@@ -197,6 +203,9 @@ namespace CavesOfOoo.Core
         /// </summary>
         /// <returns>How much actually landed, in whichever pool.</returns>
         public static int RouteDamage(Entity target, Damage damage, Entity source, Zone zone)
+            => RouteDamage(target, damage, source, zone, narrateStrike: true);
+
+        internal static int RouteDamage(Entity target, Damage damage, Entity source, Zone zone, bool narrateStrike)
         {
             if (target == null || damage == null || damage.Amount <= 0) return 0;
 
@@ -224,7 +233,7 @@ namespace CavesOfOoo.Core
 
                     int before = part.HP;
                     SpellFxCapture.Target(zone, target);
-                    var verdict = Damage(target, amount, source, zone);
+                    var verdict = ApplyStructuralDamage(target, amount, source, zone, narrateStrike);
                     SpellFxCapture.RecordDamage(zone, target, System.Math.Max(0, before - part.HP),
                         resisted: verdict != DestroyVerdict.Damaged && verdict != DestroyVerdict.Destroyed);
                     return System.Math.Max(0, before - part.HP);

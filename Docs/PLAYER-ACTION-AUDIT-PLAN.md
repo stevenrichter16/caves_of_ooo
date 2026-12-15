@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Try a visible vine wall with a carried hatchet or another ordinary cutting tool, then compare the tile menu with the tool and with ordinary break. Check what can actually be cleared, what remains and whether the player can cross it after Continue. Compare a plant barrier with a stone wall before assuming anything should drop.
+On the upper cave floor near 27,8, inspect a tar seep with a carried torch and a flask. Compare what the surface promises with what C and the carried items offer. Check whether a real cost, hazard or missing action explains any difference, and compare another pool before changing a rule.
+
+## December 15 · Choose how to clear a vine wall
+
+C used to name only the reeds. Either C or a packed hatchet now cuts the exact visible barrier. Two cuts opened the way to a chest at full health. Fire in the same place damaged the chest and traveler. Continued saves kept both the partial cut and the opening. Hedges share the action in tests. [Play evidence](Verification/MachineSystems/VineWall20261215/README.md)
 
 ## December 15 · Climb underfoot
 

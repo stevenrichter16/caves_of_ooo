@@ -1,3 +1,7 @@
+## December 15 · Open a path beside a cache
+
+A carried woodcutting tool can selectively clear plant barriers one square at a time. A matched chest stayed at 14/14 after the traveler opened a route and fell to 10/14 when fire spread. This demonstrates local access and preserved surroundings. No remote routing or security guarantee follows. [Play evidence](Verification/MachineSystems/VineWall20261215/README.md)
+
 ## December 15 · Use the crossing that is actually here
 
 Standing on a stair now lets the player take it from C. A paid, linked rope also offers a climb through the corresponding stair capability. No automatic approach, generated link or new route credit. [Play evidence](Verification/MachineSystems/CaveStairs20261215/README.md)

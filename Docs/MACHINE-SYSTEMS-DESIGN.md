@@ -1,3 +1,7 @@
+## December 15 · Remove the obstruction and leave its ground
+
+The terrain menu prefers a disclosed solid owner to overlapping ground cover and keeps ordinary objects first. Woodcutting can target a living plant wall or woody hedge from either the tool or the world. One paid structural blow uses the same listeners, hardness and wreckage rules as other damage. Fire retains ignition credit without reporting a deliberate strike. A cleared square can still be hazardous. [Play evidence](Verification/MachineSystems/VineWall20261215/README.md)
+
 ## December 15 · Travel from the object underfoot
 
 The selected stair supplies the direction. A connected rope supplies its own wording. The local action shares the existing vertical transition while omitting long-distance search and map fallback. No new travel state or change to machine acceptance. [Play evidence](Verification/MachineSystems/CaveStairs20261215/README.md)

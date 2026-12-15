@@ -16,6 +16,159 @@ namespace CavesOfOoo.Tests
             Assert.NotNull(text, "The tool should explain its existing material preparations.");
             return text;
         }
+        static bool Cut(InventoryAction row) => row.Command?.StartsWith("CutBarrier|", StringComparison.Ordinal) == true;
+
+        [TestCase("VineWall", false)] [TestCase("VineWall", true)]
+        [TestCase("Hedge", false)] [TestCase("Hedge", true)]
+        public void HatchetMakesOneCutOnExactlyOnePlantBarrier(string blueprint, bool fromPack)
+        {
+            var tool = Carry("Hatchet");
+            if (!fromPack) Assert.True(InventorySystem.Equip(Actor, tool));
+            var target = Place(blueprint); var hp = target.GetPart<DestructiblePart>();
+            var other = Place("VineWall", 11, 11);
+            var reeds = Place("Reeds");
+            var row = (fromPack ? Actions(tool).AsEnumerable() : CellMenu(11, 10)).Single(a => Cut(a) && a.Display.Contains(" east "));
+            Assert.That(row.Display, Does.Contain(target.GetDisplayName()));
+            if (!fromPack) Assert.AreSame(tool, row.Via);
+            StringAssert.Contains("Cut back", Guide(tool));
+            Assert.True(fromPack ? Act(tool, row.Command) : ChooseRow(row, 11, 10));
+            Assert.False(Act(tool, row.Command));
+            if (blueprint == "VineWall")
+            {
+                Assert.AreEqual(7, hp.HP);
+                Assert.True(ChooseRow(CellMenu(11, 10).Single(Cut), 11, 10));
+            }
+            Assert.True(hp.Gone);
+            Assert.Null(Zone.GetEntityCell(target));
+            Assert.AreSame(Zone.GetCell(11, 10), Zone.GetEntityCell(reeds));
+            Assert.AreEqual(14, other.GetPart<DestructiblePart>().HP);
+            Assert.Zero(Count("Rubble")); Assert.Zero(Count("SalvagedTimber"));
+            Assert.False(CellMenu(11, 10).Any(Cut));
+        }
+
+        [Test] public void SolidTerrainGetsAttentionBeforeReedsButNeverBeforeARealObject()
+        {
+            var wall = Place("VineWall"); var cell = Zone.GetCell(11, 10);
+            Place("Reeds");
+            Assert.AreSame(wall, WorldInteractionSystem.ResolveTarget(cell, Actor));
+            StringAssert.Contains(wall.GetDisplayName(), WorldInteractionSystem.DescribeCell(cell));
+            Assert.True(CellMenu(11, 10).Any(a => a.Command == DestructiblePart.BreakCommand));
+            var item = Place("SalvagedTimber");
+            Assert.AreSame(item, WorldInteractionSystem.ResolveTarget(cell, Actor));
+        }
+
+        [Test] public void HiddenWallCannotDisplaceReedsOrOfferACut()
+        {
+            var tool = Carry("Hatchet"); var wall = Place("VineWall"); var reeds = Place("Reeds");
+            wall.GetPart<RenderPart>().Visible = false;
+            Assert.AreSame(reeds, WorldInteractionSystem.ResolveTarget(Zone.GetCell(11, 10), Actor));
+            Assert.False(CellMenu(11, 10).Any(Cut)); Assert.False(Actions(tool).Any(Cut));
+        }
+
+        [Test] public void LookingAtOtherSquaresPreservesTimberAndBarrierChoices()
+        {
+            var tool = Carry("Hatchet"); var tree = Place("Tree", 10, 11); var wall = Place("VineWall");
+            var actions = Actions(tool); string timber = actions.Single(a => a.Command.StartsWith("CutTimber|")).Command;
+            var cut = actions.Single(Cut);
+            Assert.True(CellMenu(11, 10).Single(Cut).Command == cut.Command);
+            Assert.False(CellMenu(10, 11).Any(Cut));
+            Assert.True(Act(tool, timber)); Assert.Null(Zone.GetEntityCell(tree));
+            Assert.AreEqual(14, wall.GetPart<DestructiblePart>().HP);
+        }
+
+        [TestCase("Tree")] [TestCase("DeadTree")] [TestCase("HollowLog")] [TestCase("StoneWall")]
+        [TestCase("Bush")] [TestCase("BerryBush")] [TestCase("DryBrush")] [TestCase("Saltbriar")]
+        [TestCase("MycelialColumn")] [TestCase("FruitingBody")] [TestCase("BloomingFruitingBody")]
+        [TestCase("HearthPatch")] [TestCase("Greatdew")] [TestCase("WineLeafSundew")]
+        [TestCase("FoundingPlume")] [TestCase("OverwritNewGrowth")] [TestCase("PeatBog")] [TestCase("CandyCarrotCrop")]
+        public void PlantMatterAloneAndHardnessAloneAreInsufficient(string other)
+        {
+            var tool = Carry("Hatchet"); Place(other);
+            Assert.False(Actions(tool).Any(Cut)); Assert.False(CellMenu(11, 10).Any(Cut));
+        }
+
+        [TestCase("Dagger")] [TestCase("ShortSword")]
+        public void FlexibleCuttersCannotDoHeavyClearing(string blueprint)
+        {
+            var tool = Carry(blueprint); Place("VineWall");
+            Assert.False(Actions(tool).Any(Cut)); Assert.False(CellMenu(11, 10).Any(Cut));
+        }
+
+        [TestCase("broken")] [TestCase("protected")] [TestCase("hidden")] [TestCase("changed")]
+        [TestCase("replaced")] [TestCase("creature")] [TestCase("storage")] [TestCase("nonblocking")]
+        public void StaleCutNeverSwitchesToolsOrTargets(string change)
+        {
+            var tool = Carry("Hatchet"); var target = Place("VineWall");
+            var hp = target.GetPart<DestructiblePart>(); string command = Choice(tool, "CutBarrier|");
+            if (change == "broken") { Assert.True(tool.ApplyEffect(new BrokenEffect())); Carry("Hatchet"); }
+            if (change == "protected") hp.Indestructible = true;
+            if (change == "hidden") Zone.GetCell(11, 10).IsVisible = false;
+            if (change == "changed") hp.HP--;
+            if (change == "replaced") { Zone.RemoveEntity(target); Place("VineWall"); }
+            if (change == "creature") target.SetTag("Creature");
+            if (change == "storage") target.AddPart(new ContainerPart());
+            if (change == "nonblocking") target.GetPart<PhysicsPart>().Solid = false;
+            int before = hp.HP;
+            Assert.False(Act(tool, command)); Assert.AreEqual(before, hp.HP);
+            if (change != "changed" && change != "replaced") Assert.False(Actions(tool).Any(Cut));
+        }
+
+        sealed class ObserveCutPart : Part
+        {
+            public override string Name => "ObserveCut";
+            public Entity Source;
+            public bool Resist;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "TakeDamage")
+                {
+                    Source = e.GetParameter<Entity>("Source");
+                    if (Resist) e.GetParameter<Damage>("Damage").Amount = 0;
+                }
+                return e.ID != "BeforeDestroy";
+            }
+        }
+        [TestCase(true)] [TestCase(false)]
+        public void CutHonorsResistanceAndDestructionVeto(bool resist)
+        {
+            var tool = Carry("Hatchet"); var target = Place("Hedge");
+            var observer = new ObserveCutPart { Resist = resist }; target.AddPart(observer);
+            Assert.True(Act(tool, Choice(tool, "CutBarrier|")));
+            Assert.AreSame(Actor, observer.Source); Assert.NotNull(Zone.GetEntityCell(target));
+            Assert.False(target.GetPart<DestructiblePart>().Gone);
+            if (resist) Assert.AreEqual(10, target.GetPart<DestructiblePart>().HP);
+        }
+
+        [TestCase("VineWall", "Rubble", 0)] [TestCase("StoneWall", "Rubble", 1)]
+        [TestCase("VineWall", "SalvagedTimber", 1)]
+        public void OnlyInheritedStoneDebrisIsSuppressed(string blueprint, string wreckage, int expected)
+        {
+            var previous = DestructionSystem.EntityFactoryRef;
+            try
+            {
+                DestructionSystem.EntityFactoryRef = Factory;
+                var target = Place(blueprint);
+                if (wreckage != "Rubble") target.GetPart<DestructiblePart>().WreckageBlueprint = wreckage;
+                DestructionSystem.Damage(target, 99, Actor, Zone);
+                Assert.AreEqual(expected, Count(wreckage));
+            }
+            finally { DestructionSystem.EntityFactoryRef = previous; }
+        }
+
+        [Test] public void PassiveFireKeepsAttributionWithoutClaimingASwing()
+        {
+            var wall = Place("VineWall"); var observer = new ObserveCutPart(); wall.AddPart(observer);
+            var turn = GameEvent.New("BeginTakeAction"); turn.SetParameter("Zone", (object)Zone);
+            MessageLog.Clear();
+            try { new BurningEffect(1, Actor, new System.Random(42)).OnTurnStart(wall, turn); }
+            finally { turn.Release(); }
+            Assert.AreSame(Actor, observer.Source);
+            Assert.Less(wall.GetPart<DestructiblePart>().HP, 14);
+            Assert.False(MessageLog.GetRecent(8).Any(m => m.Contains("You strike")));
+            DestructionSystem.Damage(wall, 1, Actor, Zone);
+            Assert.True(MessageLog.GetRecent(8).Any(m => m.Contains("You strike")));
+        }
+
         [Test] public void KnifeExplainsThreeMaterialChoicesWithoutHidingCombatDetails()
         {
             var knife = Carry("Dagger"); string text = Guide(knife);

@@ -14,6 +14,8 @@ namespace CavesOfOoo.Core
         internal sealed class Entry
         {
             internal Entity Actor; internal Zone Zone; internal Cell Cell;
+            internal Entity WorldTarget;
+            internal Action Resolve;
             internal string Key,Label,Hint,Command; internal Entity[] Claims=Array.Empty<Entity>();
             internal ActionTime Time = ActionTime.OneAction;
             internal Func<bool> Before,After; internal Func<InventoryTransaction,bool> Apply; internal Action Publish;
@@ -38,7 +40,8 @@ namespace CavesOfOoo.Core
                 if(q.Command==null)q.Command=q.Key+"|"+Guid.NewGuid().ToString("N");
                 if(retain)cache[q.Command]=q;
                 var row=rows.AddActionWithHint("RouteWork",q.Label,q.Command,q.Hint,'\0',priority,false,q.Time);
-                if(packSource==null)row.AtCell(q.Cell.X,q.Cell.Y);
+                if(q.WorldTarget!=null)row.AtVisibleEntity(zone,q.WorldTarget);
+                else if(packSource==null)row.AtCell(q.Cell.X,q.Cell.Y);
             }
         }
         internal static bool Act(Entity owner,GameEvent e,Part packSource=null)
@@ -50,7 +53,16 @@ namespace CavesOfOoo.Core
             if(tx==null || q.Actor!=actor || q.Zone!=zone || !q.Before() || !tx.TryClaimAction(actor)
                 || !tx.TryClaim(actor,actor,command) || !tx.TryClaim(owner,actor,command))return false;
             foreach(var claim in q.Claims.Distinct())if(claim!=actor && claim!=owner && !tx.TryClaim(claim,actor,command))return false;
-            if(!q.Before() || !q.Apply(tx) || !q.After())return false;
+            if(!q.Before())return false;
+            // Irreversible work such as structural damage runs with the claims
+            // still held. A resisted attempt spends the action, a stale one never does.
+            if(q.Resolve!=null)
+            {
+                tx.SealAction();
+                q.Resolve();
+                return true;
+            }
+            if(!q.Apply(tx) || !q.After())return false;
             tx.BeforeCommit(q.After);
             if(q.Publish!=null)tx.AfterCommit(()=>{if(q.After())q.Publish();else Diag.Record("event","RouteWorkCommittedContextChanged",actor,owner,new{command});});
             return true;
