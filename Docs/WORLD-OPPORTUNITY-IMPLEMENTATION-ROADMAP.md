@@ -1,3 +1,5 @@
+**Second pass — Mark the way back.** The traveler can see when to clear the ground, move, or keep silver sand for slippery footing. The placed note reflects the author’s choice and makes no claim about the route ahead. [Play evidence](Verification/MachineSystems/SandTrail20261215/README.md)
+
 **Second pass — Find the bed.** Start at the seed or at a prepared patch. Show the missing ground condition before spending, keep usable neighbors distinct and avoid refunding independent actions. [Play evidence](Verification/MachineSystems/SeedDirections20261215/README.md)
 
 **Second pass — Choose shelter or heat.** A wet item can show the direction and result for a nearby hearth alongside shelter in the rain. Neither requires dropping the equipment or refueling an already usable fire. [Play evidence](Verification/MachineSystems/DryByFire20261215/README.md)

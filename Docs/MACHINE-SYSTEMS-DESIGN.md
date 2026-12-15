@@ -1,3 +1,5 @@
+**Marking a route.** A valid carried silver sand offers one explanation when seven trail notes share a blocked surface. Only disclosed items and marks get specific advice. Grit and marking retain their own costs. [Play evidence](Verification/MachineSystems/SandTrail20261215/README.md)
+
 **Planting ground.** Ground, pack and payment share the terrain check. The action names the visible neighboring bed by direction and verifies its identity again at settlement. Two seeds retain ordinary ground planting. All forty accept a suitable prepared bed. [Play evidence](Verification/MachineSystems/SeedDirections20261215/README.md)
 
 **Dry gear by a nearby fire.** Directly carried wet gear can use a visible working hearth within reach. The existing heat and custody checks govern both entry points. Diagonal heat does not extend the reach of an awning. [Play evidence](Verification/MachineSystems/DryByFire20261215/README.md)

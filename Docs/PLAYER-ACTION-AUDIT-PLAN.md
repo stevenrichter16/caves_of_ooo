@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At camp a dropped torch removes all seven trail note choices from silver sand. One step south restores them. Check whether a single refusal can explain the missing option without disclosing unseen obstacles. Then clarify dry soil after replanting in the same shower.
+The newly planted sumpsieve is dry, but its bed has already used this shower. Clarify the current rain allowance, then compare manual watering with waiting from the same earned checkpoint.
+
+## Mark a trail on clear ground
+
+A loose torch used to hide all seven options. The pack and ground now share an explanation. Both routes to the same clear patch kept the mark through Continue. [Play evidence](Verification/MachineSystems/SandTrail20261215/README.md)
 
 ## Choose a prepared bed from a seed
 

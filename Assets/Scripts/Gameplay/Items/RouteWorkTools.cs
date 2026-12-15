@@ -202,13 +202,35 @@ namespace CavesOfOoo.Core
             }
             return hasTerrain || BareCaveFloor.Resolve(zone, at, actor, placedMark) != null;
         }
-        IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor,Zone zone)
+        IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone, InventoryActionList rows)
         {
             var sand=ParentEntity;var factory=HarvestablePart.Factory;
             if(!RouteWorkMenu.ActorReady(actor,zone) || !WorldResourceActions.Carried(actor,sand,false) || sand.BlueprintName!="SilverSand" || factory==null)yield break;
-            var origin=zone.GetEntityCell(actor);if(!Floor(zone,origin,actor))yield break;
+            var origin = zone.GetEntityCell(actor);
+            if (!RouteWorkMenu.Visible(origin)) yield break;
             var markTemplate=MaterialProcessTemplate.Capture(factory,"TrailMark",true);if(markTemplate==null)yield break;
             var template=MaterialProcessTemplate.Capture(factory,sand.BlueprintName);var payload=template?.Snapshot(sand,true);if(payload==null)yield break;
+            // One shared remedy replaces all seven choices on blocked ground.
+            // Rows clears any earlier executable quotes before enumerating this.
+            if (!Floor(zone, origin, actor))
+            {
+                string reason = "Move to clear, dry ground to leave a trail note.";
+                foreach (var item in origin.Objects)
+                {
+                    if (!WorldResourceActions.DisclosedGroundOccupant(item, zone, origin)) continue;
+                    if (item.HasPart<TrailMarkPart>())
+                    {
+                        reason = "Brush away the old sand mark first or move to clear, dry ground.";
+                        break;
+                    }
+                    if (item.HasTag("Item") && item.GetPart<PhysicsPart>()?.Takeable == true)
+                        reason = "Pick up loose items here or move to clear, dry ground.";
+                }
+                var blocked = rows.AddDisabled("RouteWork", "mark a trail note here", "trail_ground", reason, '\0', 19);
+                blocked.AtCell(origin.X, origin.Y);
+                blocked.Hint = reason;
+                yield break;
+            }
             var pack=actor.GetPart<InventoryPart>();var physics=sand.GetPart<PhysicsPart>();var stack=sand.GetPart<StackerPart>();int count=stack?.StackCount??1;
             bool Context()=>RouteWorkMenu.ActorReady(actor,zone) && zone.GetEntityCell(actor)==origin && actor.GetPart<InventoryPart>()==pack
                 && HarvestablePart.Factory==factory && payload.Matches() && markTemplate.Current();
@@ -241,9 +263,24 @@ namespace CavesOfOoo.Core
             }
         }
         public override bool HandleEvent(GameEvent e)
-        {var actor=e.GetParameter<Entity>("Actor");var zone=PreparationActions.ZoneFor(e,actor);if(e.ID=="GetInventoryActions")RouteWorkMenu.Rows(ParentEntity,actor,zone,e.GetParameter<InventoryActionList>("Actions"),Choices(actor,zone),true);
-            if(e.ID=="InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command")) && RouteWorkMenu.Act(ParentEntity,e)){e.Handled=true;return false;}return true;}
-        public void AddUseRows(Entity actor,Zone zone,InventoryActionList rows)=>RouteWorkMenu.Rows(ParentEntity,actor,zone,rows,Choices(actor,zone),false);
+        {
+            if (e.ID == "GetInventoryActions")
+            {
+                var actor = e.GetParameter<Entity>("Actor");
+                var zone = PreparationActions.ZoneFor(e, actor);
+                var rows = e.GetParameter<InventoryActionList>("Actions");
+                RouteWorkMenu.Rows(ParentEntity, actor, zone, rows, Choices(actor, zone, rows), true);
+            }
+            if (e.ID == "InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command"))
+                && RouteWorkMenu.Act(ParentEntity, e))
+            {
+                e.Handled = true;
+                return false;
+            }
+            return true;
+        }
+        public void AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
+            => RouteWorkMenu.Rows(ParentEntity, actor, zone, rows, Choices(actor, zone, rows), false);
         public void DescribeUse(DescribeContext context,UseGuide guide)
         {guide.How.Add("Use carried silver sand to mark your dry floor with an arrow, exit, water or danger note.");guide.Limits.Add("One sand and one action per mark. Notes persist until brushed away; they do not reveal or verify anything. One per cell; no light or sand refund.");guide.WhyNot="stand on visible dry bare floor with silver sand";}
     }
