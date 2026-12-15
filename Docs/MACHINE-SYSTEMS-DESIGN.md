@@ -1,3 +1,7 @@
+## December 15 · A clear spot for camp fittings
+
+A walkable fire or a laid device reserves its footprint when placing a kit, moving it or making camp. A tray in range of a natural vent still gathers scale on adjacent clear ground. Old overlaps can be taken up normally. [Play evidence](Verification/MachineSystems/FixtureGround20261215/README.md)
+
 ## December 15 · One use of a patch of ground at a time
 
 A walkable hearth still occupies its square when cold. The pack and C exclude its footprint when laying a hush strip, a spring trap or a cord snare. A laid device also prevents building or setting down a fire there. Taking up a strip frees the ground. Existing overlaps remain recoverable. [Play evidence](Verification/MachineSystems/DeviceGround20261215/README.md)

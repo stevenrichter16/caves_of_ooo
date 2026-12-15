@@ -66,7 +66,7 @@ namespace CavesOfOoo.Core
                 case PlacementCheck.UnsupportedZone: return "Nothing can be set down here.";
                 case NoTraySite: return "No open spot near a visible source. Move closer to a vent or use Set down to place a tray by hand.";
                 case PlacementCheck.Ground: return "The ground here will not hold it.";
-                case PlacementCheck.CellOccupied: return "Something is already there.";
+                case PlacementCheck.CellOccupied: return "That spot is occupied. Choose clear ground nearby.";
                 case PlacementCheck.OpenNeighbours: return "It needs open ground on every side.";
                 case PlacementCheck.EdgeMargin: return "It is too near the edge of this ground.";
                 case PlacementCheck.StairsDoors: return "It is too near a door, a stair or a well.";
@@ -420,8 +420,7 @@ namespace CavesOfOoo.Core
 
             // Set Down and Make Camp share this final check. A later relocation
             // owns its new destination, just as it does for Move below.
-            if (kit.HasPart<CampfirePart>())
-                tx.BeforeCommit(() => zone.GetEntityCell(kit) != target || !PlacementCheck.HasGroundDevice(target, kit));
+            tx.BeforeCommit(() => zone.GetEntityCell(kit) != target || !PlacementCheck.GroundReserved(target, kit));
             if (loadingVerge)
                 tx.BeforeCommit(() => WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == origin
                     && actor.GetPart<InventoryPart>() == pack && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true

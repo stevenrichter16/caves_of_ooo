@@ -264,16 +264,21 @@ namespace CavesOfOoo.Core
             return terrain;
         }
 
-        internal static bool HasGroundDevice(Cell cell, Entity fixture)
+        // A walkable fire or laid device can also be tagged Terrain. Other
+        // ground layers, including nearby sources for a tray, remain usable.
+        internal static bool ReservesGround(Entity owner)
+            => owner.HasPart<CampfirePart>() || owner.HasPart<LaidDevicePart>() || owner.HasPart<CordSnarePart>();
+
+        internal static bool GroundReserved(Cell cell, Entity fixture)
         {
             foreach (var owner in cell.Occupants)
-                if (owner != null && owner != fixture && LayableDevicePart.IsGroundDevice(owner)) return true;
+                if (owner != null && owner != fixture && ReservesGround(owner)) return true;
             return false;
         }
 
         static bool Occupied(Cell cell, Entity fixture)
         {
-            if (fixture?.HasPart<CampfirePart>() == true && HasGroundDevice(cell, fixture)) return true;
+            if (GroundReserved(cell, fixture)) return true;
             for (int i = 0; i < cell.Objects.Count; i++)
             {
                 var e = cell.Objects[i];

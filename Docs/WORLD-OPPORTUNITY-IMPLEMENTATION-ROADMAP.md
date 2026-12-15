@@ -1,3 +1,7 @@
+## December 15 · Keep heat and collection accessible
+
+A nearby natural vent fed a tray on clear ground. The cold campfire kept its own fuel and ignition actions. Set Down, Move and Make Camp use the same rule for all carried kit types. The player can lift old overlapping trays. [Play evidence](Verification/MachineSystems/FixtureGround20261215/README.md)
+
 ## December 15 · Reuse a campsite square
 
 The same grass supports a hush strip or a fire. Retrieve the strip to put down a fire there. Layered paths and liquid films remain useful. The ground check applies to both the selected item and the selected place. [Play evidence](Verification/MachineSystems/DeviceGround20261215/README.md)

@@ -1,3 +1,7 @@
+## December 15 · A working tray beside a cold fire
+
+Both menus placed the same tray clear of the fire. The first Continue offered one vent scale. The second kept that scale, an empty tray and three of four vent charges. An older overlapping tray could be lifted. All 970 focused cases passed, covering all twelve kit types. Independent reviews, private Mac, traveler copy and four production hashes. No public rebuild. [Play evidence](Verification/MachineSystems/FixtureGround20261215/README.md)
+
 ## December 15 · Clear ground beside campfires
 
 Both menus placed one strip on grass. Walking onto it and choosing Take up restored five. An older save recovered a strip beneath a live fire without removing the fire. Set Down and Make Camp also caught late arrivals in native tests. All 816 focused cases passed. Independent source and play reviews, private Mac, traveler copy and four original hashes. The public app is unchanged. [Play evidence](Verification/MachineSystems/DeviceGround20261215/README.md)

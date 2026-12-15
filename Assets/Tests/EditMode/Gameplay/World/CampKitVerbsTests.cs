@@ -199,6 +199,55 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCaseSource(nameof(MovableBlueprints))]
+        public void EveryKitLeavesAnExistingFireOrDeviceAccessible(string blueprint)
+        {
+            SeeCampGround();
+            PrepareKitGround(blueprint);
+            var kit = Carry(blueprint);
+            var command = SetDownRow(kit, "east");
+            foreach (string name in new[] { "FieldCampfire", "Campfire", "HushStripLaid", "KnotflaxSnare", "SpringTrapLaid" })
+            {
+                var other = Place(name, AX + 1, AY);
+                Assert.False(SetDownRows(kit).Any(r => r.Command == command), name);
+                Assert.False(CellMenu(AX + 1, AY).Any(r => r.Command == command && !r.IsDisabled), name);
+                Assert.False(Act(kit, command), name);
+                Assert.Contains(kit, Pack.Objects);
+                Assert.AreSame(Zone.GetCell(AX + 1, AY), Zone.GetEntityCell(other));
+                Zone.RemoveEntity(other);
+            }
+            Assert.True(Act(kit, SetDownRow(kit, "east")));
+        }
+
+        [TestCaseSource(nameof(MovableBlueprints))]
+        public void ANewFireAfterSetDownLeavesTheOriginalKitPacked(string blueprint)
+        {
+            SeeCampGround();
+            PrepareKitGround(blueprint);
+            var kit = Carry(blueprint);
+            var command = SetDownRow(kit, "east");
+            Entity fire = null;
+            Actor.AddPart(new AfterFieldPlacement { OnPlaced = () => fire = Place("FieldCampfire", AX + 1, AY) });
+            Assert.False(Act(kit, command));
+            Assert.NotNull(fire);
+            Assert.AreSame(Zone.GetCell(AX + 1, AY), Zone.GetEntityCell(fire));
+            Assert.AreEqual(1, Pack.Objects.Count(e => e == kit));
+            Assert.Null(Zone.GetEntityCell(kit));
+            Assert.False(InstallationMarkerPart.Retains(kit));
+        }
+
+        [Test] public void ATrayWorksBesideTheSourceAndCannotMoveOverAnUnlitFire()
+        {
+            SeeCampGround();
+            var fire = Place("FieldCampfire", AX + 1, AY);
+            Place("SteamVent", AX + 2, AY - 1);
+            var tray = Standing("CampSettlingTray", "northeast");
+            Assert.False(Fits(tray, AX + 1, AY));
+            Assert.False(Act(tray, MoveTo(tray, 0, 1)));
+            Assert.AreSame(Zone.GetCell(AX + 1, AY - 1), Zone.GetEntityCell(tray));
+            Assert.AreSame(Zone.GetCell(AX + 1, AY), Zone.GetEntityCell(fire));
+        }
+
+        [TestCaseSource(nameof(MovableBlueprints))]
         public void CampPreviewCountsSpotsInsteadOfPromisingEveryKit(string blueprint)
         {
             SeeCampGround();

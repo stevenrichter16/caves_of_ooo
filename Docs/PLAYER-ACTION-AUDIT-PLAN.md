@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-A settling tray could be set down on the cold eastern fire. The tray then displaced the fire from the main C menu. Compare a clear square near the heat, verify what other camp kits do, and keep older overlaps recoverable. See `~/coo-verification/runs/DeviceGround20261215/traytest.log`.
+On the same healthy Grovelands tree, Break took one action and left 29/30 structure with no timber gained. Chop for timber took one action and gave three. Highlighting Break had no explanation. Check what a traveler should be told before damaging a harvest source. Compare ordinary breakables, objects with contents and objects that leave wreckage. See `~/coo-verification/runs/FixtureGround20261215/treecompare.log`.
+
+## December 15 · Set down the tray beside the fire
+
+The new spot left both menus accessible. After Continue, a nearby vent supplied one scale. The next Continue kept the empty tray, the scale and three of four charges. An old overlap still let the traveler lift the tray directly. [Play evidence](Verification/MachineSystems/FixtureGround20261215/README.md)
 
 ## December 15 · A strip or a fire
 

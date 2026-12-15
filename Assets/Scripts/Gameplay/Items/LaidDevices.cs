@@ -82,9 +82,6 @@ namespace CavesOfOoo.Core
             return made != null && made.Parts.TryGetValue("LaidDevice", out var p) && p.TryGetValue("ItemBlueprint", out var item) && !string.IsNullOrEmpty(item);
         }
 
-        internal static bool IsGroundDevice(Entity owner)
-            => owner.HasPart<LaidDevicePart>() || owner.HasPart<CordSnarePart>();
-
         // Terrain also includes walkable installations. Being able to step on one
         // doesn't make its footprint free for a second installation.
         internal static bool EmptyDestination(Zone zone, Cell origin, int x, int y, Entity placed = null)
@@ -96,7 +93,7 @@ namespace CavesOfOoo.Core
             {
                 if (e == null) return false;
                 if (e == placed) continue;
-                if (!e.HasTag("Terrain") || e.HasTag("Creature") || e.HasPart<CampfirePart>() || IsGroundDevice(e)) return false;
+                if (!e.HasTag("Terrain") || e.HasTag("Creature") || PlacementCheck.ReservesGround(e)) return false;
             }
             return true;
         }
