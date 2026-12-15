@@ -1,3 +1,5 @@
+**December 14 — Playable Mac.** The signed universal build at 961c951ba includes the loose recipe books, repair manuals, pickup weights, village repair conversations and cord reader. The previous field-pickup Mac remains the rollback. [Build receipt](Verification/MachineSystems/ReadingKnotflaxCord20261214/mac-build.txt)
+
 **December 14 — Read the cost of cord work.** Two earned coils at the allotment well showed the one-coil water and snare options together. Laying the snare took one turn and one coil. Fresh Continue kept both the remaining cord and the staked loop. [Cord at the allotment well](Verification/MachineSystems/ReadingKnotflaxCord20261214/README.md)
 
 **December 14 — Ask about work already done.** At Sill the elder described the repaired well and oven and the warden-maintained watch lantern. Returning after Continue brought the same answer. Fouled water still led to the manual. [Village repair conversations](Verification/MachineSystems/VillageRepairNews20261214/README.md)

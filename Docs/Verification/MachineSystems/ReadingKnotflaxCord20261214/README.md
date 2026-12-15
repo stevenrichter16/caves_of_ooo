@@ -7,3 +7,5 @@ At the allotment well, the traveler read both pages without spending a turn or c
 The earlier failing compact-reader test had reproduced on both runtimes. All 449 final focused native checks passed, including all five compact materials and the old and explicitly restricted cord recipes. Independent source and gameplay review covered wording, permissions and outcomes. The native playtest used ordinary inputs with a private Apple silicon player. A separate copy of the current traveler continued and saved, and all four original save files matched.
 
 [What the traveler read](two-coils.png) · [Inspection of the untriggered loop](untouched-snare.png) · [Exact results](receipt.json)
+
+The signed universal Mac release uses gameplay commit 961c951ba. It includes the ground recipe books, repair manuals, pickup capacity details, repair conversations and cord reader. The original bundle ID and both Mac architectures were verified. [Mac verification](mac-build.txt)
