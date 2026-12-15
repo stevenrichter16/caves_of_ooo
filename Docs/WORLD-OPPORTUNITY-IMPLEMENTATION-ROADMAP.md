@@ -1,3 +1,5 @@
+**Second pass — One measure of sand.** Choosing a direction in the pack shows the same slip hazard as the ground action. Spending a turn for traction, risking the short crossing or keeping the material for later all remain possible. [Grit and ice](Verification/MachineSystems/GritFooting20261215/README.md)
+
 **Second pass — Timber on a walk.** A Grovelands tree and a hollow log on the peat bank share a tool. The hatchet now shows the local action and makes the cost of losing a container clear before the cut. [Timber reader](Verification/MachineSystems/TimberReader20261214/README.md)
 
 **Second pass — From the still to the garden.** Clean water can be rationed from the flask itself. The Sodden traveler could compare two extra rounds on damp soil with seven later and keep a drink through harvest. No machine acceptance changed. [Water from the pack](Verification/MachineSystems/WaterFromPack20261214/README.md)

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-On a slick path, can the traveler tell before scattering grit where it will help, what it costs and what hazards remain? Compare a slippery film with dry ground, ice and a pool. Check the carried material and the ground action, then walk the treated tile. Reuse the earlier porter trial.
+At the peat bank the traveler can pick up a ten-pound reedfrog corpse or harvest it. Compare the information available from the ground, Examine and the carried remains. Can a player tell what they might recover and what happens if the attempt yields nothing?
+
+## Use grit where it matters
+
+The same sheet of ice showed no slip risk before a spill and three slippery turns after it. Silver sand and coarse grit now explain what the selected square needs, including refreshing existing grip. [Grit and ice](Verification/MachineSystems/GritFooting20261215/README.md)
 
 ## Timber beside the traveler
 

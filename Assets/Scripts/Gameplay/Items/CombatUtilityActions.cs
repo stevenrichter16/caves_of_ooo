@@ -48,8 +48,9 @@ namespace CavesOfOoo.Core
                 if (Destination(zone, origin, x, y, grease) != null) continue;
                 string command = (grease ? GreasePrefix : GritPrefix) + Uri.EscapeDataString(zone.ZoneID ?? "")
                     + "|" + Number(origin.X) + "|" + Number(origin.Y) + "|" + Number(x) + "|" + Number(y) + "|" + Number(count);
-                actions.AddAction(grease ? "SpreadGrease" : "ScatterGrit",
+                var row = actions.AddAction(grease ? "SpreadGrease" : "ScatterGrit",
                     (grease ? "spread grease " : "scatter grit ") + direction.name + " (1 item)", command, '\0', 18).AtCell(x, y).InGroup(ToolGroups.Spread);
+                if (!grease) row.Hint = CellStatusReadout.GritHint(zone, zone.GetCell(x, y));
             }
         }
 
@@ -135,7 +136,7 @@ namespace CavesOfOoo.Core
                 }
                 Diag.Record("event", "CombatUtilityUsed", actor, item, new { blueprint, x, y, layer = layerId, turns = duration, spent = 1 });
                 MessageLog.Add(grease ? "You spread a thin grease film. Anything crossing it may slip; it can still catch fire."
-                    : "You scatter silver grit for firm footing. It steadies oil and ice without making their other hazards safe.");
+                    : "You scatter silver sand for firm footing. Other ground hazards remain.");
                 if (grease) ZoneTileStateSystem.ResolveAfterAbility(zone, actor);
             });
             return true;

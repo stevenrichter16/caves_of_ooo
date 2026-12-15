@@ -143,7 +143,7 @@ namespace CavesOfOoo.Core
                     && (stack?.StackCount??1)==count && RouteWorkMenu.Visible(at) && CanApply(actor,zone,at);
                 yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=at,Key=Prefix+at.X+","+at.Y,
                     Label="scatter grit "+d.name+" (1 unit)",
-                    Hint="12 turns of shared firm footing. Oil, ice, acid and other contact hazards remain.",Before=Before,
+                    Hint=CellStatusReadout.GritHint(zone,at),Before=Before,
                     After=()=>applied?.Invoke()==true,
                     Apply=tx=>Before() && TryApplyFrom(actor,actor,zone,at,tx,()=>Context() && RouteWorkMenu.Visible(at),
                         ()=>RouteWorkMenu.Visible(at),payload,out applied),
@@ -168,10 +168,9 @@ namespace CavesOfOoo.Core
         public void AddUseRows(Entity actor,Zone zone,InventoryActionList rows)=>RouteWorkMenu.Rows(ParentEntity,actor,zone,rows,Choices(actor,zone),false);
         public void DescribeUse(DescribeContext context,UseGuide guide)
         {
-            guide.How.Add("Carry this suitable grit; scatter one unit here or onto visible adjacent clear ground.");
-            guide.Needs.Add("one actual carried unit; an available ground surface");
-            guide.Limits.Add("One action gives 12 turns of firm footing to ordinary movers. It prevents slipping, not liquid contact, heat or other hazards. No grit is recovered afterward.");
-            guide.WhyNot="carry plain suitable grit beside visible clear ground without a longer grit layer";
+            guide.How.Add("Scatter one unit underfoot or on a nearby tile to prevent slips.");
+            guide.Limits.Add($"One action. Everyone gets firm footing for {CombatUtilityActions.GritTurns} turns. Other hazards remain. You cannot recover the grit.");
+            guide.WhyNot="carry grit beside visible, open ground that can take more grit";
         }
     }
 }

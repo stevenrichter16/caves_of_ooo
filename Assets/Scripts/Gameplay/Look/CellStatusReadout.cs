@@ -268,6 +268,31 @@ namespace CavesOfOoo.Core
                 && manager.CachedZones.TryGetValue(zone.ZoneID, out var current) && current == zone);
         }
 
+        // An ice-sheet object alone does not cause a slide. Read the same
+        // contact as movement, including a pool's projected slippery liquid.
+        internal static string GritHint(Zone zone, Cell cell)
+        {
+            const int duration = CombatUtilityActions.GritTurns;
+            const string caution = " Other hazards remain.";
+            string effect = $"Stops slips for {duration} turns." + caution;
+            if (!IsDisclosedCell(zone, cell)) return effect;
+
+            // Applied grit suppresses the slip query even if oil is still underneath.
+            var state = zone.TileState.Get(cell.X, cell.Y);
+            if (state != null)
+                foreach (var layer in state.Residues)
+                    if (layer.Id == CombatUtilityActions.GritResidue && layer.Turns > 0)
+                    {
+                        string left = layer.Turns == 1 ? "1 turn" : $"{layer.Turns} turns";
+                        return $"Grit has {left} left. Refresh to {duration} turns." + caution;
+                    }
+
+            var slick = LiquidSlipSystem.FindSlipperyLiquid(zone, cell);
+            if (slick == null) return "No slip risk now. " + effect;
+            int turns = zone.TileState.CoatingTurns(cell.X, cell.Y, slick.Id);
+            return $"Slippery {TileStateCatalog.DisplayName(slick.Id)}{FormatTurns(turns, true)}. " + effect;
+        }
+
         private static List<string> Collect(Zone zone, Cell cell, out bool workshopVerge, bool withCounts, bool includeFishActivity,
             bool includePoisonGas = true)
         {

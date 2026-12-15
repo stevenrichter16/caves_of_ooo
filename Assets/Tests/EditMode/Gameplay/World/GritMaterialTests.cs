@@ -40,6 +40,100 @@ namespace CavesOfOoo.Tests
         static int Stock(Entity e,string bp)=>e.GetPart<InventoryPart>().Objects.Where(i=>i.BlueprintName==bp).Sum(i=>i.GetPart<StackerPart>()?.StackCount??1);
         Entity Mender()=>MorrowfastContent.CreateResident("southwest-craftsperson",Factory);
 
+        InventoryAction ScatterEast(Entity grit) => Actions(grit).Single(a =>
+            a.Display.StartsWith("scatter grit east (", StringComparison.Ordinal));
+
+        [Test]
+        public void AllShippedGritAndSlipperyLiquidVariantsAreRepresented()
+        {
+            CollectionAssert.AreEquivalent(new[] { "CoarseGrit" }, Factory.Blueprints.Values
+                .Where(b => b.Parts.ContainsKey("GritMaterial")).Select(b => b.Name));
+            CollectionAssert.AreEquivalent(new[] { "ice", "oil", "gel", "pebble-sundew-dew" },
+                Resources.LoadAll<TextAsset>("Content/Data/LiquidDefinitions")
+                    .SelectMany(a => JsonUtility.FromJson<LiquidDefinitionCollection>(a.text).Liquids)
+                    .Where(l => l.Slippery).Select(l => l.Id));
+        }
+
+        [Test]
+        public void BothMenusShowTheRealSlipSurfaceAndLeaveItsOtherEffectsAlone(
+            [Values("SilverSand", "CoarseGrit")] string material,
+            [Values("ice", "oil", "gel", "pebble-sundew-dew")] string liquid)
+        {
+            var item = Carry(material);
+            Place("Grass");
+            Zone.TileState.WriteCoating(11, 10, liquid, 20);
+            var east = Zone.GetCell(11, 10);
+            var hazard = LiquidSlipSystem.FindSlipperyLiquid(Zone, east);
+            Assert.NotNull(hazard);
+            var pack = ScatterEast(item);
+            var world = CellMenu(11, 10).Single(a => a.Via == item && a.Display.StartsWith("scatter grit"));
+            Assert.That(pack.Hint, Does.Contain(hazard.DisplayName).And.Contain("12 turns").And.Contain("Other hazards remain"));
+            Assert.That(pack.Hint, Does.Contain("20 turns"));
+            Assert.AreEqual(pack.Hint, world.Hint);
+            Assert.IsNull(Layer());
+            Assert.True(Pack.Objects.Contains(item));
+            Assert.True(ChooseRow(world, 11, 10));
+            Assert.False(Pack.Objects.Contains(item));
+            Assert.AreEqual(12, Layer().Turns);
+            Assert.IsNull(LiquidSlipSystem.FindSlipperyLiquid(Zone, east));
+            Assert.True(Zone.TileState.HasCoating(11, 10, liquid));
+            for (int i = 0; i < 12; ++i) Zone.TileState.Tick();
+            Assert.AreSame(hazard, LiquidSlipSystem.FindSlipperyLiquid(Zone, east));
+        }
+
+        [Test]
+        public void PreparationIsOptionalOnNonSlipperyGround(
+            [Values("SilverSand", "CoarseGrit")] string material,
+            [Values("grass", "sheet ice", "water", "acid")] string surface)
+        {
+            var item = Carry(material);
+            if (surface == "grass") Place("Grass");
+            else if (surface == "sheet ice") Place("IceSheet");
+            else Zone.TileState.WriteCoating(11, 10, surface, 8);
+            Assert.IsNull(LiquidSlipSystem.FindSlipperyLiquid(Zone, Zone.GetCell(11, 10)));
+            Assert.That(ScatterEast(item).Hint, Does.Contain("No slip risk").And.Contain("12 turns").And.Contain("Other hazards remain"));
+            Assert.True(Act(item, ScatterEast(item).Command));
+            Assert.AreEqual(12, Layer().Turns);
+        }
+
+        [TestCase("CoarseGrit")] [TestCase("SilverSand")]
+        public void AnOilPoolStaysFullAndExistingGritShowsTimeLeftInsteadOfCallingItDry(string material)
+        {
+            var pool = Factory.CreateEntity("PouredLiquidPool");
+            var liquid = pool.GetPart<LiquidPoolPart>();
+            liquid.LiquidId = "oil";
+            liquid.Volume = 5;
+            Assert.True(Zone.AddEntity(pool, 11, 10));
+            var item = Carry(material);
+            Assert.That(ScatterEast(item).Hint, Does.Contain("oil").And.Not.Contain(ZoneTileState.Permanent.ToString()));
+            Zone.TileState.WriteResidue(11, 10, "grit", 3);
+            Assert.That(ScatterEast(item).Hint, Does.Contain("3 turns left").And.Contain("12 turns").And.Not.Contain("No slip risk"));
+            Assert.AreEqual(3, Layer().Turns);
+            Zone.TileState.Tick();
+            Zone.TileState.Tick();
+            Assert.That(ScatterEast(item).Hint, Does.Contain("1 turn left"));
+            Assert.True(Act(item, ScatterEast(item).Command));
+            Assert.AreEqual(12, Layer().Turns);
+            Assert.AreEqual(5, liquid.Volume);
+            Assert.True(Zone.TileState.HasCoating(11, 10, "oil"));
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void UndisclosedGroundNeverRevealsTractionOrOil(bool unexplored)
+        {
+            var item = Carry("SilverSand");
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = unexplored;
+            cell.Explored = !unexplored;
+            string generic = ScatterEast(item).Hint;
+            Zone.TileState.WriteCoating(11, 10, "oil", 7);
+            Assert.That(generic, Does.Contain("12 turns").And.Not.Contain("No slip risk"));
+            Assert.AreEqual(generic, ScatterEast(item).Hint);
+            Zone.TileState.WriteResidue(11, 10, "grit", 3);
+            Assert.AreEqual(generic, ScatterEast(item).Hint);
+            Assert.False(HasEast(Grit()));
+        }
+
         [Test] public void LegacySilverSandStillSuppliesItsExistingTwelveTurnTraction()
         {var sand=Carry("SilverSand");Assert.True(Act(sand,Choice(sand,"ScatterGrit|",a=>a.Display=="scatter grit east (1 item)")));Assert.AreEqual(12,Layer().Turns);}
         [Test] public void FineFireClayIsNotQualifiedTractionGrit()

@@ -143,9 +143,9 @@ namespace CavesOfOoo.Core
             }
             if (item.BlueprintName == SettlementRepairDefinitions.SilverSandBlueprint)
             {
-                overview = $"Scatter one measure underfoot or nearby for {CombatUtilityActions.GritTurns} turns of firm footing over oil or ice.\n"
+                overview = $"Scatter one measure on slick ground like oil or ice to prevent slips for {CombatUtilityActions.GritTurns} turns. Other hazards remain.\n"
                     + "One measure also repairs a settlement well's filter. Speak to its keeper. " + guideStatus;
-                text += "\n\nScatter one measure as grit underfoot or onto nearby ground for twelve turns of firm footing over oil or ice."
+                text += $"\n\nScatter one measure as grit for {CombatUtilityActions.GritTurns} turns of firm footing on slippery surfaces, including oil, ice, gel and pebble-sundew dew."
                     + " Enemies can use that footing too. It does not put out fire or make dangerous liquids harmless.";
             }
             return true;
