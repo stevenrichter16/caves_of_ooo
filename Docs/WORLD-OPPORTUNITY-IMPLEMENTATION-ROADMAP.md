@@ -1,3 +1,5 @@
+**Second pass — Separate provisions while traveling.** A traveler carrying a camp box and a packed chest can choose the pantry for a stack of food and keep the other box available for work supplies. Packing goods costs no turn and leaves total weight unchanged. [Sill and Peat Works playtest](Verification/MachineSystems/ItemFirstStow20261214/README.md)
+
 **Second pass — Return field tools along the journey.** Borrow a sieve in Tine, pack it for travel and return it at Tally or Sill. The traveler can choose a convenient counter without unpacking the bag. [Counter playtest](Verification/MachineSystems/PackedLoanReturns20261214/README.md)
 
 **Second pass — Food on a full-pack journey.** A traveler can stop for one loose portion without rearranging cargo. Cooked food still grants its earned preparation, and a wrapped field meal can stop bleeding where it is found. [Play evidence](Verification/MachineSystems/LooseFood20261214/README.md)

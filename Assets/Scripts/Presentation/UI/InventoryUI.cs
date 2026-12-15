@@ -312,6 +312,7 @@ namespace CavesOfOoo.Rendering
             public Entity Container;
             public PutInContainerCommand CargoDeposit;
             public ContainerPart StorageContainer;
+            public Action Stow;
             // Declared by the producing row (spec S3). A struct defaults to ActionTime 0 (Free), so a separate flag says whether Time was
             // declared at all; undeclared rows keep the legacy charge chain.
             public bool TimeDeclared;
@@ -1372,6 +1373,8 @@ namespace CavesOfOoo.Rendering
                 });
             }
 
+            AddItemStowAction(item, actions);
+
             // Container interaction seam: put selected item in a specific nearby container.
             if (CurrentZone != null)
             {
@@ -1555,6 +1558,10 @@ namespace CavesOfOoo.Rendering
                     return;
                 case "stow_in_carried_storage":
                     OpenCarriedStorageStow(item, action.StorageContainer);
+                    return;
+                case "stow_selected_carried_item":
+                    _itemActionPopup.CursorIndex = index;
+                    action.Stow();
                     return;
                 case "edit_storage_label":
                     OpenStorageLabelEditor(item);

@@ -1,3 +1,5 @@
+**Let the traveler start from the item they are holding.** A compatible pack item names the one bag it can enter, or offers a single chooser with the names and marks of several suitable vessels. Both routes use the same storage limits and transfer the same quantity. [Sill and Peat Works playtest](Verification/MachineSystems/ItemFirstStow20261214/README.md)
+
 **Return the tool from the bag that holds it.** A matching counter can take a specific rental from accessible carried storage. The original deposit decides the refund and the receiving rack keeps the tool. A changed offer needs a fresh choice. [Counter playtest](Verification/MachineSystems/PackedLoanReturns20261214/README.md)
 
 **Use a loose portion in place.** Within reach of freely available food, travelers can choose between eating it, packing it or leaving it. Each edible family keeps its ordinary effects. Pack capacity matters when taking the item. Reserve and custody rules still decide whether it can be eaten. [Play evidence](Verification/MachineSystems/LooseFood20261214/README.md)

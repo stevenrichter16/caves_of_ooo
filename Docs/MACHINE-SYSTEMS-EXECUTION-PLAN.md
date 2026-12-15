@@ -1,3 +1,5 @@
+**December 14 — Stow a selected pack item.** In Sill the item-first and bag-first actions put the same key in the same satchel. At the Peat Works, choosing a wooden chest or camp box moved the original stack for free. A named pantry and its contents survived Continue. All 428 focused native tests passed. [Sill and Peat Works playtest](Verification/MachineSystems/ItemFirstStow20261214/README.md)
+
 **December 14 — Return a packed rental.** Ossik at Tally and Brinna at Sill each accepted the original sieve from a purchased satchel. The refund was 3 Ink at both desks and survived Continue. All 312 focused native checks passed. [Counter playtest](Verification/MachineSystems/PackedLoanReturns20261214/README.md)
 
 **December 14 — Eat one portion where it lies.** At Cinderhold, eating the ground ration kept the carried one. Eating from the pack kept the original ground ration. Both cost one turn and survived Continue. Cooked meat retained its prepared-meal bonus. All 468 focused checks passed. [Play evidence](Verification/MachineSystems/LooseFood20261214/README.md)

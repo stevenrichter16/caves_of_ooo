@@ -186,7 +186,7 @@ namespace CavesOfOoo.Rendering
                 _ledgerPaintScale = Mathf.Min(1, _denseLayout.Width / 1280, _denseLayout.Height / 800);
                 _ledgerPaintOffset = new Vector2((_denseLayout.Width - 1280 * _ledgerPaintScale) / 2, (_denseLayout.Height - 800 * _ledgerPaintScale) / 2);
             }
-            bool equipmentPlacement = _itemActionPopup?.AutomaticPlacement != null;
+            bool equipmentPlacement = !_ledgerCommandsOpen && _itemActionPopup?.AutomaticPlacement != null;
             const float x = 250, width = 780, height = 556;
             float y = equipmentPlacement ? (800 - height) / 2 : 142;
             _ledgerModalBounds = LedgerPaintRect(new Rect(x, y, width, height));
@@ -333,7 +333,8 @@ namespace CavesOfOoo.Rendering
             string controls = NativeGamepadInput.IsConnected
                 ? (candidateDetails ? "D-pad: browse  A: select  LT+RT: candidate details" : "D-pad: browse   A: select")
                 : (candidateDetails ? "Arrows: browse  Enter: select  F1: candidate details" : "Arrows: browse   Enter: select");
-            if (_itemActionPopup is { InBodyPartPicker: false } popup && cursor >= 0 && cursor < popup.Actions.Count)
+            if (!_ledgerCommandsOpen && _itemActionPopup is { InBodyPartPicker: false } popup
+                && cursor >= 0 && cursor < popup.Actions.Count)
             {
                 var command = popup.Actions[cursor].Command;
                 string detail = FieldBindingActions.IsCommand(command) ? "binding details"

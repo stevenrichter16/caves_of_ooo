@@ -234,6 +234,97 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        private void AddItemStowAction(Entity item, List<ItemAction> actions)
+        {
+            var actor = PlayerEntity;
+            var zone = CurrentZone;
+            var objects = actor?.GetPart<InventoryPart>()?.Objects;
+            if (objects?.Contains(item) != true) return;
+
+            var destinations = new List<(Entity Vessel, ContainerPart Container, string Name)>();
+            foreach (var vessel in objects)
+            {
+                if (vessel?.GetPart<ContainerPart>() is ContainerPart container
+                    && CarriedStorage.CanDeposit(actor, vessel, item, zone, out _))
+                    destinations.Add((vessel, container, ItemStowDestinationName(vessel)));
+            }
+            if (destinations.Count == 0) return;
+
+            var first = destinations[0];
+            bool single = destinations.Count == 1;
+            actions.Add(new ItemAction
+            {
+                Label = single ? "Stow in " + first.Name : "Stow in carried storage",
+                Command = "stow_selected_carried_item",
+                Container = single ? first.Vessel : null,
+                Stow = single ? () => StowSelectedItem(actor, zone, item, first.Vessel, first.Container)
+                    : () => OpenItemStowDestinations(actor, zone, item, destinations)
+            });
+        }
+
+        private static string ItemStowDestinationName(Entity vessel)
+        {
+            string name = vessel.GetDisplayName();
+            var label = StorageLabels.Read(vessel);
+            if (label.Mode == StorageLabelMode.Text)
+                return name + " (" + label.Text + ", " + StorageLabels.ColorNames[label.ColorIndex] + ")";
+            if (label.Mode == StorageLabelMode.ColorMark)
+                return name + " (" + StorageLabels.ColorNames[label.ColorIndex] + " mark)";
+            return name;
+        }
+
+        private void OpenItemStowDestinations(Entity actor, Zone zone, Entity item,
+            List<(Entity Vessel, ContainerPart Container, string Name)> destinations)
+        {
+            _ledgerCommands.Clear();
+            _ledgerCommandIndex = 0;
+            _ledgerCommandTitle = "STOW " + SkillScreenText.Fit(item.GetDisplayName(), 46, 1);
+            var labels = new Dictionary<string, (int Count, int Listed)>(StringComparer.OrdinalIgnoreCase);
+            foreach (var destination in destinations)
+            {
+                labels.TryGetValue(destination.Name, out var label);
+                labels[destination.Name] = (label.Count + 1, 0);
+            }
+            foreach (var destination in destinations)
+            {
+                string name = destination.Name;
+                var label = labels[name];
+                if (label.Count > 1)
+                {
+                    label.Listed++;
+                    labels[name] = label;
+                    name += " #" + label.Listed;
+                }
+                AddLedgerCommand(name,
+                    () => StowSelectedItem(actor, zone, item, destination.Vessel, destination.Container), destination.Vessel);
+            }
+            AddLedgerCommand("Back to item", CancelLedgerCommands);
+            // The existing popup is underneath this chooser, so Back or Escape
+            // restores the exact selection without searching for a matching item.
+            _ledgerCommandsOpen = true;
+            Render();
+        }
+
+        private void StowSelectedItem(Entity actor, Zone zone, Entity item, Entity vessel, ContainerPart container)
+        {
+            if (PlayerEntity != actor || CurrentZone != zone || vessel.GetPart<ContainerPart>() != container)
+            {
+                SetActionFailure("That storage selection changed.");
+                Render();
+                return;
+            }
+
+            string name = item.GetDisplayName();
+            if (CarriedStorage.TryDeposit(actor, vessel, item, zone, out string failure))
+            {
+                _itemActionPopup = null;
+                RebuildSelecting(vessel);
+                SetActionSuccess("Stowed " + name + " in " + ItemStowDestinationName(vessel) + ".");
+            }
+            else SetActionFailure(failure);
+            Render();
+        }
+
         private void OpenCarriedStorageStow(Entity vessel, ContainerPart expected)
         {
             if (!CurrentStorageView(vessel, expected) || !CarriedStorage.IsCarried(PlayerEntity, vessel))

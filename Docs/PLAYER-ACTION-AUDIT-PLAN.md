@@ -11,6 +11,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Put an item away from its own menu
+
+Start from the key or ration you want to put away. Compare one suitable bag, two suitable bags, a custom label and cancellation. Check original quantities, weight, time, custody and the bag-first alternative. [Sill and Peat Works playtest](Verification/MachineSystems/ItemFirstStow20261214/README.md)
+
 ## Return a loan from a bag
 
 Pack an actual rented tool, visit a matching counter and compare the refund to withdrawing it first. Check which original item the local rack has after Continue. Include changed prices, moved bags, library shelves and an unrelated keeper. [Counter playtest](Verification/MachineSystems/PackedLoanReturns20261214/README.md)
