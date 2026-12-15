@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the cold campfire east of (15,15), two burning torches in a single stack offered no way to light coals. Separate one restored both choices at the same tick. Compare C and the pack when a flame can be shared without changing either torch. Keep the fuel cost for setting something ablaze separate. See ~/coo-verification/runs/ShrineOffering20261215/followup-question.md.
+The drover’s tally can be read on the grass or in the pack. At the same hedge, the open burlap sack lists it under Documents. Check whether the traveler can read it there without taking it. Keep the knowledge and story tied to a successful read. See ~/coo-verification/runs/SharedFlame20261215/next-design.md.
+
+## December 15 · Light a campfire from a pair of torches
+
+A lit pair offers Light coals once under Ignite and in the pack. Both visits kept the torches together and left the same 19 turns of flame after Continue. Using moss instead cost one piece. [Play evidence](Verification/MachineSystems/SharedFlame20261215/README.md)
 
 ## December 15 · Read an offering first
 

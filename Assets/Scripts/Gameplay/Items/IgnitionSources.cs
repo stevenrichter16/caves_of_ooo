@@ -14,7 +14,7 @@ namespace CavesOfOoo.Core
             var pack = actor.GetPart<InventoryPart>();
             if (pack == null) yield break;
             foreach (var item in pack.EquippedItems.Values.Concat(pack.Objects).Distinct())
-                if (item != exclude && (FireStarting.UsableTorch(actor, item) || FlintStrikerPart.Usable(actor, item)))
+                if (item != exclude && (FireStarting.CanLendFlame(actor, item) || FlintStrikerPart.Usable(actor, item)))
                     yield return item;
         }
 
@@ -70,11 +70,21 @@ namespace CavesOfOoo.Core
                 tx.BeforeCommit(Current);
                 return true;
             }
-            if (!FireStarting.UsableTorch(actor, source)) return false;
+            if (!FireStarting.CanLendFlame(actor, source)) return false;
             var zone = actor.SpatialZone;
             var origin = zone?.GetEntityCell(actor);
+            string id = source.ID;
+            var stack = source.GetPart<StackerPart>();
+            int count = stack?.StackCount ?? 1;
+            var torch = source.GetPart<TorchLightPart>();
+            var light = source.GetPart<LightSourcePart>();
+            var fuel = source.GetPart<FuelPart>();
+            var thermal = source.GetPart<ThermalPart>();
             tx.BeforeCommit(() => origin != null && zone.GetEntityCell(actor) == origin
-                && FireStarting.UsableTorch(actor, source));
+                && source.ID == id && source.GetPart<StackerPart>() == stack && (stack?.StackCount ?? 1) == count
+                && source.GetPart<TorchLightPart>() == torch && source.GetPart<LightSourcePart>() == light
+                && source.GetPart<FuelPart>() == fuel && source.GetPart<ThermalPart>() == thermal
+                && FireStarting.CanLendFlame(actor, source));
             return true;
         }
 

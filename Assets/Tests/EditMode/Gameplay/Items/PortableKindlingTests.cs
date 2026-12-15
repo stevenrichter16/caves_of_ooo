@@ -15,6 +15,106 @@ namespace CavesOfOoo.Tests
 
         InventoryAction[] Coals(Entity item) => Actions(item).Where(a => a.Name == "LightCoals").ToArray();
 
+        Entity PairedTorch()
+        {
+            var pair = Carry("Torch");
+            Carry("Torch");
+            Assert.AreEqual(2, pair.GetPart<StackerPart>().StackCount);
+            return pair;
+        }
+
+        [Test]
+        public void OnlyTheTorchCurrentlyStacksAmongControlledFlames()
+        {
+            var lights = Factory.Blueprints.Values.Where(b => b.Parts.ContainsKey("TorchLight")).ToArray();
+            CollectionAssert.AreEquivalent(new[] { "Torch", "WickrushCandle" }, lights.Select(b => b.Name));
+            CollectionAssert.AreEquivalent(new[] { "Torch" }, lights.Where(b => b.Parts.ContainsKey("Stacker")).Select(b => b.Name));
+        }
+
+        [Test]
+        public void ACarriedPairCanLendFlameWithoutSplittingOrBurningBoth(
+            [Values("FieldCampfire", "CampHearth", "SpreadCookingCoals", "Campfire")] string blueprint, [Values] bool fromPack)
+        {
+            var fire = DousedFire(blueprint);
+            var pair = PairedTorch();
+            var moss = Moss(3);
+            float fuel = pair.GetPart<FuelPart>().FuelMass;
+            var packRow = Coals(pair).Single();
+            var worldRow = WorldMenuLayout.Children(Zone.GetEntityCell(fire), Actor, ToolGroups.Ignite, fire, false)
+                .Single(a => a.Command.StartsWith("KindleFrom|"));
+            StringAssert.Contains("No extra fuel", worldRow.Hint);
+            Assert.AreEqual(worldRow.Hint, packRow.Hint);
+            Assert.False(Actions(pair).Any(a => a.Command.StartsWith("TouchTorch|")), "Spending fuel still needs one torch");
+            Assert.True(Act(fromPack ? pair : fire, (fromPack ? packRow : worldRow).Command));
+            Assert.True(fire.GetPart<ThermalPart>().IsAflame);
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+            Assert.AreSame(pair, Pack.Objects.Single(i => i.BlueprintName == "Torch"));
+            Assert.AreEqual(2, pair.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(fuel, pair.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(3, moss.GetPart<StackerPart>().StackCount);
+        }
+
+        [Test]
+        public void ReplacingTheLightDuringTransferCancelsTheFire()
+        {
+            var fire = DousedFire("FieldCampfire");
+            var pair = PairedTorch();
+            string command = Coals(pair).Single().Command;
+            Actor.AddPart(new KindlingCallbackPart { Callback = () =>
+            {
+                pair.RemovePart(pair.GetPart<LightSourcePart>());
+                pair.AddPart(new LightSourcePart { Enabled = true });
+            } });
+            Assert.False(Act(pair, command));
+            Assert.AreEqual(25, fire.GetPart<ThermalPart>().Temperature);
+            Assert.AreEqual(2, pair.GetPart<StackerPart>().StackCount);
+        }
+
+        [Test]
+        public void AStackCanLightOneLooseTorchWithoutChangingTheSource()
+        {
+            var dark = Torch();
+            var pair = PairedTorch();
+            var row = Actions(dark).Single(a => a.Command.StartsWith("LightTorch|"));
+            Assert.True(Act(dark, row.Command));
+            Assert.True(dark.GetPart<LightSourcePart>().Enabled);
+            Assert.AreEqual(2, pair.GetPart<StackerPart>().StackCount);
+        }
+
+        [Test]
+        public void AChangedPairDoesNotSpendAnotherSourceOrCommitHeat(
+            [Values("split", "empty", "over", "removed", "reserved", "wet", "frozen", "off", "other-id", "alias")] string change,
+            [Values] bool late)
+        {
+            var fire = DousedFire("FieldCampfire");
+            var pair = PairedTorch();
+            var moss = Moss(2);
+            var stack = pair.GetPart<StackerPart>();
+            string command = Coals(pair).Single().Command;
+            void Change()
+            {
+                switch (change)
+                {
+                    case "split": stack.StackCount = 1; break;
+                    case "empty": stack.StackCount = 0; break;
+                    case "over": stack.StackCount = stack.MaxStack + 1; break;
+                    case "removed": Pack.RemoveObject(pair); break;
+                    case "reserved": pair.AddPart(new LocalPorterReservationPart()); break;
+                    case "wet": pair.ForceApplyEffect(new WetEffect(.99f)); break;
+                    case "frozen": pair.ForceApplyEffect(new FrozenEffect(1)); break;
+                    case "off": pair.GetPart<LightSourcePart>().Enabled = false; break;
+                    case "other-id": pair.ID += "-changed"; break;
+                    case "alias": moss.ID = pair.ID; break;
+                }
+            }
+            if (late) Actor.AddPart(new KindlingCallbackPart { Callback = Change });
+            else Change();
+            Assert.False(Act(pair, command));
+            Assert.AreEqual(25, fire.GetPart<ThermalPart>().Temperature);
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(2, moss.GetPart<StackerPart>().StackCount);
+        }
+
         [Test, Combinatorial]
         public void PackCanLightTheSameDampCoalsWithTheExactSelectedSupply(
             [Values("FieldCampfire", "CampHearth", "SpreadCookingCoals", "Campfire")] string blueprint,

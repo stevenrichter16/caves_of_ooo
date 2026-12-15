@@ -1,3 +1,7 @@
+## December 15 · Share a flame without separating torches
+
+Lighting cooking coals from an existing flame leaves that source unchanged. A stack of lit torches can supply it once. To spend fuel or extinguish a torch, choose one first. [Play evidence](Verification/MachineSystems/SharedFlame20261215/README.md)
+
 ## December 15 · Price an offering before the player pays
 
 Shrines show the five-dram price and protection in C and Examine. Each payment adds its own Stoneskin layer. A refused blessing or interrupted command must keep the earlier layers and charge nothing. [Play evidence](Verification/MachineSystems/ShrineOffering20261215/README.md)

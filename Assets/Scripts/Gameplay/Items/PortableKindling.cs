@@ -23,6 +23,7 @@ namespace CavesOfOoo.Core
         static string E(string s) => Uri.EscapeDataString(s ?? "");
         static string N(float n) => n.ToString("R", CultureInfo.InvariantCulture);
         static int Count(Entity item) => item.GetPart<StackerPart>()?.StackCount ?? 1;
+        static string FlameCount(Entity source) => Count(source) > 1 ? Count(source).ToString(CultureInfo.InvariantCulture) : "-";
         static bool TorchReach(Entity actor, Entity target, Zone zone)
         {
             var physics = target.GetPart<PhysicsPart>(); var pack = actor.GetPart<InventoryPart>();
@@ -116,7 +117,7 @@ namespace CavesOfOoo.Core
                 string label = "use " + (moss ? source.GetDisplayName() + " (spends 1)" : IgnitionSources.Label(source))
                     + " on the " + target.GetDisplayName();
                 string command = (moss ? ChosenMoss : ChosenFlame) + E(zone.ZoneID) + "|" + state.Origin.X + "|"
-                    + state.Origin.Y + "|" + E(target.ID) + "|" + E(source.ID) + "|" + (moss ? Count(source).ToString(CultureInfo.InvariantCulture) : "-")
+                    + state.Origin.Y + "|" + E(target.ID) + "|" + E(source.ID) + "|" + (moss ? Count(source).ToString(CultureInfo.InvariantCulture) : FlameCount(source))
                     + "|" + E(state.Key);
                 var row = new InventoryAction("KindleWith", label, command, '\0', 18)
                     { Time = ActionTime.OneAction, Group = ToolGroups.Ignite, IgnitionSource = source };
@@ -126,7 +127,7 @@ namespace CavesOfOoo.Core
                     string cost = moss ? "Uses one dry fire-moss."
                         : source.SpatialZone != null ? "Uses a nearby flame."
                         : source.GetPart<FlintStrikerPart>() is { } flint ? $"Uses one strike. {flint.Strikes} left."
-                        : "Uses your " + IgnitionSources.Label(source) + ".";
+                        : "Uses your " + IgnitionSources.Label(source) + ". No extra fuel.";
                     row.Hint = (target.GetEffect<WetEffect>()?.SuppressesIgnition == true
                         ? "Relights the damp coals for cooking. " : "Lights the coals for cooking. ") + cost;
                 }
@@ -142,7 +143,7 @@ namespace CavesOfOoo.Core
             if (source == null || !(source.BlueprintName == "FireMoss" || source.HasPart<FlintStrikerPart>()
                     || source.HasPart<TorchLightPart>()) || !RouteWorkMenu.ActorReady(actor, zone)
                 || !(Usable(actor, source, zone) || FlintStrikerPart.Usable(actor, source)
-                    || FireStarting.UsableTorch(actor, source))) yield break;
+                    || FireStarting.CanLendFlame(actor, source))) yield break;
             var origin = zone.GetEntityCell(actor);
             var rows = new List<InventoryAction>();
             for (int y = origin.Y - 1; y <= origin.Y + 1; y++)
@@ -200,7 +201,7 @@ namespace CavesOfOoo.Core
                 || f[2] != at.X.ToString(CultureInfo.InvariantCulture) || f[3] != at.Y.ToString(CultureInfo.InvariantCulture)
                 || WorldResourceActions.Decode(f[4]) != target.ID || WorldResourceActions.Decode(f[7]) != state.Key) return false;
             if (command.StartsWith(ChosenFlame, StringComparison.Ordinal))
-                return TryChosenFlame(state, command, WorldResourceActions.Decode(f[5]), tx);
+                return TryChosenFlame(state, command, WorldResourceActions.Decode(f[5]), f[6], tx);
             var moss = WorldResourceActions.ExactCarried(actor, f[5]);
             if (!Usable(actor, moss, zone) || f[6] != Count(moss).ToString(CultureInfo.InvariantCulture)
                 || (command.StartsWith(Prefix, StringComparison.Ordinal) ? Select(actor, target, zone) != moss
@@ -262,14 +263,14 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        static bool TryChosenFlame(TargetState state, string command, string sourceId, InventoryTransaction tx)
+        static bool TryChosenFlame(TargetState state, string command, string sourceId, string quotedCount, InventoryTransaction tx)
         {
             var actor = state.Actor;
             var zone = state.Zone;
             var target = state.Target;
             if (state.TargetCell == null || !TorchDisclosed(target, zone)) return false;
             var candidates = IgnitionSources.Choices(actor, zone, target).Where(source => source.ID == sourceId).Take(2).ToArray();
-            if (candidates.Length != 1) return false;
+            if (candidates.Length != 1 || FlameCount(candidates[0]) != quotedCount) return false;
             var source = candidates[0];
             var anchor = zone.GetEntityCell(source);
             var striker = source.GetPart<FlintStrikerPart>();
@@ -283,7 +284,7 @@ namespace CavesOfOoo.Core
                     ? source.GetPart<FlintStrikerPart>() == striker // Spend validates custody and collects at settlement.
                     : anchor != null ? zone.GetEntityCell(source) == anchor
                         && WorldResourceActions.DisclosedGroundOccupant(source, zone, anchor) && IgnitionSources.Hot(source)
-                        : FireStarting.UsableTorch(actor, source)));
+                        : FireStarting.CanLendFlame(actor, source)));
             tx.AfterCommit(() =>
             {
                 if (state.Torch != null) state.Torch.NotifyKindling(actor);

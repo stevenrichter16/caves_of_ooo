@@ -1,3 +1,7 @@
+## December 15 · Save the moss for the road
+
+Leave both torches together and light the coals from the pack. A nearby fire and a carried flame both let the traveler save the last striker charge or a piece of fire-moss. [Play evidence](Verification/MachineSystems/SharedFlame20261215/README.md)
+
 ## December 15 · Decide whether to spend the last five drams
 
 A traveler among the reeds can read the cost and duration of protection before leaving an offering. Repeated offerings explain the added layer. The player can carry on without spending a turn or any money. [Play evidence](Verification/MachineSystems/ShrineOffering20261215/README.md)

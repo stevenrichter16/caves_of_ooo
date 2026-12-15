@@ -1,3 +1,7 @@
+## December 15 · Two lit torches beside cold coals
+
+The Workshop fire kept 9.5 fuel through Continue from both C and the pack. The pair kept 50 fuel. Fire-moss reached the same result and spent one. All 970 focused tests passed. Independent reviews and private Mac play covered the choice and an isolated traveler copy passed Continue. No public rebuild. [Play evidence](Verification/MachineSystems/SharedFlame20261215/README.md)
+
 ## December 15 · A river shrine with two drams in the purse
 
 The river shrine showed the three missing drams. A controlled five-dram purse paid once and kept Stoneskin on Continue. At the other shrine two ordinary offerings left 40 of 50 drams and two separate layers through Continue. Independent source and gameplay review, private Mac and isolated traveler checks. No public rebuild. [Play evidence](Verification/MachineSystems/ShrineOffering20261215/README.md)

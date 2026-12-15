@@ -44,16 +44,30 @@ namespace CavesOfOoo.Core
         internal static bool TorchAccessible(Entity actor, Entity torch)
             => WorldResourceActions.Carried(actor, torch) || EquipmentUtilityActions.Equipped(actor, torch, "Hand");
 
-        internal static bool UsableTorch(Entity actor, Entity torch)
-            => torch?.GetPart<TorchLightPart>()?.ControlledFlameActive == true && TorchAccessible(actor, torch)
+        static bool HasUsableFlame(Entity torch)
+            => torch?.GetPart<TorchLightPart>()?.ControlledFlameActive == true
                 && !torch.HasEffect<BrokenEffect>()
                 && !(torch.GetEffect<WetEffect>() is WetEffect wet && !WorldResourceActions.Finite(wet.Moisture));
+
+        internal static bool UsableTorch(Entity actor, Entity torch)
+            => HasUsableFlame(torch) && TorchAccessible(actor, torch);
+
+        // Passing a flame leaves the source untouched. Spending fuel or changing a
+        // light still requires a single torch through TorchAccessible.
+        internal static bool CanLendFlame(Entity actor, Entity torch)
+        {
+            if (!HasUsableFlame(torch) || LocalPorterReservationPart.Blocks(torch)) return false;
+            var stack = torch.GetPart<StackerPart>();
+            return (stack == null || stack.StackCount <= stack.MaxStack)
+                && (WorldResourceActions.Carried(actor, torch, single: false)
+                    || EquipmentUtilityActions.Equipped(actor, torch, "Hand"));
+        }
 
         /// <summary>Prefer a hand-held torch, then an accessible torch in the pack.</summary>
         internal static Entity LitTorch(Entity actor, Entity exclude = null)
         {
             var pack = actor?.GetPart<InventoryPart>(); if (pack == null) return null;
-            return pack.EquippedItems.Values.Concat(pack.Objects).FirstOrDefault(item => item != exclude && UsableTorch(actor, item));
+            return pack.EquippedItems.Values.Concat(pack.Objects).FirstOrDefault(item => item != exclude && CanLendFlame(actor, item));
         }
 
         /// <summary>Queues the spark: heat goes into the cell through the routine every fire ability uses, once, after the action commits (tile heat cannot be undone).</summary>
