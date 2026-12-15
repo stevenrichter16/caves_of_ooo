@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the peat bank the traveler can pick up a ten-pound reedfrog corpse or harvest it. Compare the information available from the ground, Examine and the carried remains. Can a player tell what they might recover and what happens if the attempt yields nothing?
+Can the player tell before mining a visible vein that digging here will cost standing with the Rot Choir? Compare a seam on Choir ground with an ordinary seam and a nearby plant. Check what the traveler could already know, whether a warning would reveal hidden information, and what actually changes on the next turn.
+
+## Know what harvesting uses up
+
+The reedfrog at the peat bank can yield one or two oils, or nothing. Ground and pack both show the chance and warn that the attempt uses up the remains. The traveler can save a turn by harvesting on the ground. [Harvesting remains](Verification/MachineSystems/FieldHarvest20261215/README.md)
 
 ## Use grit where it matters
 

@@ -76,9 +76,38 @@ namespace CavesOfOoo.Core
         ReaderScope IDescribeState.Scope => ReaderScope.Both;
         int IDescribeState.Order => 38;
         string IDescribeState.DescribeState(DescribeContext context)
-            => !NeedsHatchet || Harvested ? null : ParentEntity?.HasPart<ContainerPart>() == true
-                ? HatchetRequired + " " + TimberSpillWarning
-                : HatchetRequired;
+        {
+            if (Harvested) return null;
+            if (NeedsHatchet) return ParentEntity?.HasPart<ContainerPart>() == true
+                ? HatchetRequired + " " + TimberSpillWarning : HatchetRequired;
+            if (context == null || context.Owner != ParentEntity) return null;
+            string hint = RemainsHint(context.Viewer, context.Zone, context.Cell);
+            return hint != null && context.Full && YieldChance > 0
+                ? hint + " Anything too heavy to carry falls to the ground." : hint;
+        }
+
+        // Read the terms saved on these remains. Never recreate the creature,
+        // inspect its other drops, or roll an outcome while building a menu.
+        private string RemainsHint(Entity viewer, Zone zone, Cell cell)
+        {
+            var owner = ParentEntity;
+            if (owner?.HasTag("Corpse") != true || owner.HasTag("Creature") || viewer == null
+                || GetType() != typeof(HarvestablePart) || Harvested || owner.GetPart<HarvestablePart>() != this
+                || owner.Parts.Count(p => p is HarvestablePart) != 1 || owner.HasPart<ContainerPart>()
+                || YieldBlueprint == CoinBlueprint || YieldMin < 1 || YieldMax < YieldMin
+                || YieldMax > MaximumYieldCount || YieldChance is < 0 or > 100) return null;
+            if (!WorldResourceActions.Carried(viewer, owner)
+                && (viewer.SpatialZone != zone || !CellStatusReadout.IsDisclosedCell(zone, cell)
+                    || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell))) return null;
+            if (!CanCreateYield(Factory, YieldBlueprint)) return null;
+            string name = Factory.GetBlueprintDisplayName(YieldBlueprint);
+            if (string.IsNullOrWhiteSpace(name)) return null;
+            if (YieldChance == 0) return "You will recover nothing. Harvesting still uses up the remains.";
+            string amount = YieldMin == YieldMax ? YieldMin.ToString() : $"{YieldMin}–{YieldMax}";
+            return YieldChance == 100
+                ? $"{name} ×{amount}. Uses up the remains."
+                : $"{YieldChance}% chance of {name} ×{amount}. Uses up the remains either way.";
+        }
 
         internal static bool CanCreateYield(EntityFactory factory, string blueprint)
             => factory != null && !string.IsNullOrEmpty(blueprint) && factory.Blueprints.TryGetValue(blueprint, out var product)
@@ -133,6 +162,9 @@ namespace CavesOfOoo.Core
                         actions.AddDisabled("Harvest", label, "missing-hatchet", HatchetRequired, 'h', 20);
                     else if (NeedsHatchet && ParentEntity.HasPart<ContainerPart>())
                         actions?.AddActionWithHint("Harvest", label, "Harvest", TimberSpillWarning, 'h', 20);
+                    else if (ParentEntity?.HasTag("Corpse") == true && !NeedsHatchet)
+                        actions?.AddActionWithHint("Harvest", label, "Harvest",
+                            RemainsHint(actor, zone, zone?.GetEntityCell(ParentEntity)), 'h', 20);
                     else actions?.AddAction("Harvest", label, "Harvest", 'h', 20);
                 }
                 return true;

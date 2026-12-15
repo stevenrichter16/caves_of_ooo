@@ -1,3 +1,5 @@
+**December 15 — Harvesting remains.** The same reedfrog cost one turn on the bank and two with pickup. The oil and the spent body stayed settled through Continue in both branches. All 374 focused checks passed. Private Mac only. [Harvesting remains](Verification/MachineSystems/FieldHarvest20261215/README.md)
+
 **December 15 — Grit on a slick crossing.** Silver sand and coarse grit preview current slip risk, duration and renewal. A treated frozen puddle kept both timers through Continue. Both paths through the coarse grit menu paid one unit. 426 focused checks passed. The private player includes these changes. [Grit and ice](Verification/MachineSystems/GritFooting20261215/README.md)
 
 **December 14 — Timber within reach.** The hatchet pointed southeast to a tree worth three timber. One action added all three and Continue kept them. At a hollow log the traveler could read the spill warning before choosing to open it or cut it. All 382 focused checks passed on the private verification project. [Timber reader](Verification/MachineSystems/TimberReader20261214/README.md)
