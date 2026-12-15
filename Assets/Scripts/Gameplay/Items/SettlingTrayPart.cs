@@ -186,6 +186,7 @@ namespace CavesOfOoo.Core
             {
                 if (Held > 0) guide.How.Add("Choose Gather in your pack to take what is in the tray.");
                 guide.How.Add($"Set it down within {ProofingSources.Reach} cells of a source. The Set down menu shows what it will catch.");
+                if (Held == 0) guide.How.Add("Once it collects material, choose Gather beside the tray or from your pack after picking it up.");
                 guide.Needs.Add("a steam vent, ash bed, frost vent, ice sheet, or pool of brine, acid or mire");
             }
             else guide.How.Add("Press C, point toward the tray and choose Gather.");

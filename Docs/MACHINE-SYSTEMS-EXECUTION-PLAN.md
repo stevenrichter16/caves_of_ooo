@@ -1,3 +1,5 @@
+**December 15 — Why Gather is blocked.** The pack explains disabled actions before Enter. Dropping a book let both scales fit. Continue kept four. The perch showed distinct fire and salt requirements. Empty trays explain how to gather later. All 667 focused checks passed. [Play evidence](Verification/MachineSystems/BlockedActionReasons20261215/README.md)
+
 **December 15 — A packed settling tray.** Two vent scales went into the original stack either beside the vent or three steps after lifting the tray. Continue kept all four and the vent stayed spent. All 517 focused checks passed. The full pack still required pressing an unavailable row for the reason. [Packed tray comparison](Verification/MachineSystems/PackedTray20261215/README.md)
 
 **December 15 — Take a packed catch.** At the Stump, lifting the trap and taking its perch cost two turns. Taking the perch directly cost one and left the trap in place. Fresh Continue kept the loose perch and empty packed trap. Both paths left six fish in the pond. 352 focused checks passed. [Retrieving a packed catch](Verification/MachineSystems/CarriedCatch20261215/README.md)

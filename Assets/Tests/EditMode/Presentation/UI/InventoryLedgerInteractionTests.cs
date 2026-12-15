@@ -712,6 +712,67 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        public sealed class BlockedChoiceProbe : Part
+        {
+            public override string Name => "BlockedChoiceProbe";
+            public string Reason, Label, Hint;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "GetInventoryActions")
+                {
+                    var rows = e.GetParameter<InventoryActionList>("Actions");
+                    rows.AddDisabled("TestBlocked", Label, "cannot-gather", Reason, 'g', 101).Hint = Hint;
+                    rows.AddActionWithHint("TestAvailable", "inspect the pan", "InspectPan", "Check the remaining scale.", 'i', 100);
+                }
+                return true;
+            }
+        }
+
+        [TestCase(1280, 800, false, false)]
+        [TestCase(960, 600, true, false)]
+        [TestCase(1920, 1080, true, true)]
+        public void BlockedItemPreviewExplainsTheRemedyBeforeSelection(int width, int height, bool longReason, bool longLabel)
+        {
+            using var r = new Rig(width, height);
+            var item = r.Carry("DriedMeat");
+            string reason = longReason
+                ? "The tray holds two measures of vent scale. Leave the tray packed and make room for one measure."
+                : "Make room in your pack.";
+            item.AddPart(new BlockedChoiceProbe
+            {
+                Label = longLabel ? "gather the vent scale from the tray beside the upper steam vent near the river bank" : "gather the scale",
+                Hint = longReason ? "Move the material now." : "",
+                Reason = reason
+            });
+            r.Open();
+            Assert.True(r.UI.ReopenItemActionPopupFor(item));
+            var popup = Get(r.UI, "_itemActionPopup");
+            var list = (IList)Get(popup, "Actions");
+            int blocked = Enumerable.Range(0, list.Count).Single(i => (string)Get(list[i], "DisabledCode") == "cannot-gather");
+            void Highlight(int index)
+            {
+                Call(r.UI, "SelectLedgerHit", r.FindHit("PopupRow", index));
+                Call(r.UI, "Render");
+            }
+            string[] Texts() => r.Labels().Select(l => l.Content.Replace('\n', ' ')).ToArray();
+            Highlight(blocked);
+            Assert.AreEqual(1, Texts().Count(t => t.Contains(reason)), string.Join(" / ", Texts()));
+            Assert.False(Texts().Any(t => t.Contains("Move the material now.")));
+            Assert.IsEmpty((string)Get(r.UI, "_actionStatus"));
+            r.ActivatePainted(r.FindHit("PopupRow", blocked));
+            Assert.AreSame(popup, Get(r.UI, "_itemActionPopup"));
+            Assert.AreEqual(1, Texts().Count(t => t.Contains(reason)));
+            Highlight(ActionIndex(r, "InspectPan"));
+            Assert.True(Texts().Any(t => t.Contains("Check the remaining scale.")));
+            Assert.False(Texts().Any(t => t.Contains(reason)));
+            // A letter shortcut can target a different row from the one under the cursor.
+            Call(r.UI, "ExecuteItemAction", blocked);
+            Assert.AreEqual(blocked, Get(popup, "CursorIndex"));
+            Assert.AreEqual(1, Texts().Count(t => t.Contains(reason)));
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+            Assert.True(r.Pack.Contains(item));
+        }
+
         static int ActionIndex(Rig r, string command)
         {
             var actions = (IList)Get(Get(r.UI, "_itemActionPopup"), "Actions");

@@ -249,7 +249,7 @@ namespace CavesOfOoo.Rendering
                     cursor = _itemActionPopup.CursorIndex;
                     label = i => _itemActionPopup.Actions[i].Label;
                     if (!equipmentPlacement)
-                        hint = i => _itemActionPopup.Actions[i].Hint;
+                        hint = i => _itemActionPopup.Actions[i].Preview;
                     item = i => _itemActionPopup.Actions[i].Container;
                 }
             }
@@ -316,7 +316,11 @@ namespace CavesOfOoo.Rendering
                             InventoryIconSettings.Enabled && item?.Invoke(cursor) != null ? 69 : 72).Count > 1;
                         if (clipped)
                         {
-                            int labelLines = Mathf.Min(4, SkillScreenText.Wrap(preview, 73).Count);
+                            // Keep the remedy readable even if a lengthy item name also wraps.
+                            bool blocked = !_ledgerCommandsOpen && _itemActionPopup != null
+                                && !_itemActionPopup.InBodyPartPicker && _itemActionPopup.Actions[cursor].IsDisabled;
+                            int titleLimit = blocked ? Mathf.Max(1, 5 - SkillScreenText.Wrap(detail, 73).Count) : 4;
+                            int labelLines = Mathf.Min(titleLimit, SkillScreenText.Wrap(preview, 73).Count);
                             preview = SkillScreenText.Fit(preview, 73, labelLines) + "\n"
                                 + SkillScreenText.Fit(detail, 73, 5 - labelLines);
                         }

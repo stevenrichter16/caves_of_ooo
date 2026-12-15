@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At 554/554 lb, why does the packed tray say only “unavailable” until the traveler tries Gather? Check whether highlighting the action can explain the refusal first. Then compare the menu on a wet torch with the drying choices on an awning.
+In a shower at an awning the wet torch has no Air out option, although the cloth offers it. Check the selected item against all eligible drying surfaces and changing weather.
+
+## Explain an unavailable item action
+
+At 554/554 lb the carried tray now explains how to make room before the traveler confirms. After dropping a book, two scales fit. The perch shows separate fire and salting requirements. All 667 focused checks passed. [Play evidence](Verification/MachineSystems/BlockedActionReasons20261215/README.md)
 
 ## Gather from a packed settling tray
 

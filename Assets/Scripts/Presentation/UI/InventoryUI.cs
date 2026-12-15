@@ -322,6 +322,7 @@ namespace CavesOfOoo.Rendering
             /// <summary>One line saying what the row does, shown on the detail line while the row is highlighted. Empty for most rows.</summary>
             public string Hint;
             public bool IsDisabled => !string.IsNullOrWhiteSpace(DisabledReason);
+            public string Preview => IsDisabled ? DisabledReason : Hint;
 
             public static ItemAction FromInventoryAction(InventoryAction action, Entity item = null) => new ItemAction
             {
@@ -1511,7 +1512,7 @@ namespace CavesOfOoo.Rendering
             ClearActionStatus();
             var action = _itemActionPopup.Actions[index];
             var item = _itemActionPopup.Item;
-            if (ShowDisabledItemAction(action, item)) return;
+            if (ShowDisabledItemAction(action, item, index)) return;
             var consumption = SelfConsumptionTurnProof.Capture(PlayerEntity, item, action.Command);
             bool completed;
             switch (action.Command)
@@ -1673,10 +1674,14 @@ namespace CavesOfOoo.Rendering
             FinishItemAction(action, item, consumption, completed, activationKey);
         }
 
-        private bool ShowDisabledItemAction(ItemAction action, Entity item)
+        private bool ShowDisabledItemAction(ItemAction action, Entity item, int popupIndex = -1)
         {
             if (!action.IsDisabled) return false;
-            SetActionFailure(action.DisabledReason);
+            // Keep the same reason visible on the chosen row, including letter shortcuts.
+            // Recipes and automatic equipment placement keep their own separate footer.
+            if (popupIndex >= 0 && _itemActionPopup is { AutomaticPlacement: null })
+                _itemActionPopup.CursorIndex = popupIndex;
+            else SetActionFailure(action.DisabledReason);
             MessageLog.Add(action.DisabledReason);
             Diag.Record("event", "ActionDisabled", actor: PlayerEntity, target: item,
                 payload: new { code = action.DisabledCode, command = action.Command, name = action.Label });
@@ -3014,10 +3019,10 @@ namespace CavesOfOoo.Rendering
                     }
                 }
                 else if (_itemActionPopup.CursorIndex < _itemActionPopup.Actions.Count
-                    && !string.IsNullOrWhiteSpace(_itemActionPopup.Actions[_itemActionPopup.CursorIndex].Hint))
+                    && !string.IsNullOrWhiteSpace(_itemActionPopup.Actions[_itemActionPopup.CursorIndex].Preview))
                 {
                     // A row that says what it does (knap an edge, strike a spark) shows that instead of the item's stat line.
-                    DrawText(1, H - 1, Truncate(_itemActionPopup.Actions[_itemActionPopup.CursorIndex].Hint, 78), QudColorParser.BrightCyan);
+                    DrawText(1, H - 1, Truncate(_itemActionPopup.Actions[_itemActionPopup.CursorIndex].Preview, 78), QudColorParser.BrightCyan);
                 }
                 else if (_itemActionPopup.CursorIndex < _itemActionPopup.Actions.Count)
                 {
