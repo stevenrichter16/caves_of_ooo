@@ -9,7 +9,8 @@ namespace CavesOfOoo.Core
         public override string Name => "Waterskin";
         public int Capacity = 3;
         public int Charges;
-        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<WaterskinPart>() == this && (AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command));
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<WaterskinPart>() == this && (AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command)
+                || CropWateringService.IsPackCommand(command));
 
         /// <summary>What a menu says to tell two skins apart: "2/3".</summary>
         public string ToolMenuState() => Capacity <= 0 || Charges < 0 || Charges > Capacity ? "water state unavailable" : Charges + "/" + Capacity;
@@ -22,6 +23,7 @@ namespace CavesOfOoo.Core
             if (rows == null || actor == null || actor.GetPart<InventoryPart>()?.Objects.Contains(ParentEntity) != true) return;
             zone = zone ?? actor.SpatialZone;
             WaterTransferActions.AddActions(actor, ParentEntity, zone, rows); DouseWorldActions.AddActions(actor, ParentEntity, zone, rows);
+            CropWateringService.AddPackActions(actor, ParentEntity, zone, rows);
             string drink = "drink water (" + Charges + "/" + Capacity + ")";
             if (Charges > 0) rows.AddAction("DrinkWater", drink, "DrinkWaterskin", 'd', 20); else rows.AddDisabled("DrinkWater", drink, "empty", "The waterskin is empty.", 'd', 20);
             if (Charges >= Capacity) rows.AddDisabled("FillWater", "fill from nearby fresh water", "full", "The waterskin is full.", 'f', 19);
@@ -59,6 +61,12 @@ namespace CavesOfOoo.Core
             }
             if (e.ID != "InventoryAction") return true;
             string command = e.GetStringParameter("Command");
+            if (CropWateringService.IsPackCommand(command))
+            {
+                if (!CropWateringService.TryFromPack(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),
+                    command, e.GetParameter<CavesOfOoo.Core.Inventory.InventoryTransaction>("InventoryTransaction"))) return true;
+                e.Handled = true; return false;
+            }
             if (WaterTransferActions.IsCommand(command) || DouseWorldActions.IsCommand(command))
             {
                 var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone"); var tx = e.GetParameter<InventoryTransaction>("InventoryTransaction");

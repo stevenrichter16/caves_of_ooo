@@ -13,8 +13,9 @@ namespace CavesOfOoo.Tests
     // resolution/presenter refresh. This is not a paid-input or camera-pixel witness.
     public sealed class MundaneCropWateringArtTests
     {
-        [TestCase(false)] [TestCase(true)]
-        public void ActualWateringCommandPublishesWetArtOnlyWhenItsPaymentCommits(bool outerFailure)
+        [TestCase(false, false)] [TestCase(true, false)]
+        [TestCase(false, true)] [TestCase(true, true)]
+        public void ActualWateringCommandPublishesWetArtOnlyWhenItsPaymentCommits(bool outerFailure, bool fromPack)
         {
             using (var globals = new HotbarSaveFixture(false, false))
             using (var f = new SpawnRing3DIntegrationFixture(GleanersCellarBuilder.ZoneID))
@@ -36,7 +37,13 @@ namespace CavesOfOoo.Tests
                 Assert.True(f.Player.GetPart<InventoryPart>().AddObject(vessel));
                 string command = "WaterCrop|" + Uri.EscapeDataString(vessel.ID);
                 Assert.True(WorldInteractionSystem.GatherActions(owner, f.Player).Any(a => a.Command == command));
-                if (outerFailure) f.Player.AddPart(new RejectAfterWatering());
+                if (fromPack)
+                {
+                    cell.IsVisible = cell.Explored = true;
+                    command = InventorySystem.GetActions(f.Player, vessel)
+                        .Single(a => a.Name == "WaterFromVessel" && a.Display.Contains("sootroot")).Command;
+                }
+                if (outerFailure) f.Player.AddPart(new RejectAfterWatering { Selected = command });
                 var reasons = new List<string>();
                 var oldDirty = ZoneRenderHooks.CellDirtyCallback;
                 ZoneRenderHooks.CellDirtyCallback = (x, y, reason) =>
@@ -47,7 +54,7 @@ namespace CavesOfOoo.Tests
                 try
                 {
                     Assert.AreEqual(!outerFailure, InventorySystem.ExecuteCommand(
-                        new PerformInventoryActionCommand(owner, command), f.Player, f.Zone).Success);
+                        new PerformInventoryActionCommand(fromPack ? vessel : owner, command), f.Player, f.Zone).Success);
                 }
                 finally { ZoneRenderHooks.CellDirtyCallback = oldDirty; }
                 Assert.AreEqual(outerFailure ? 3 : 2, vessel.GetPart<WaterskinPart>().Charges);
@@ -57,8 +64,9 @@ namespace CavesOfOoo.Tests
                 Assert.AreSame(cell, f.Zone.GetEntityCell(owner));
                 Assert.AreSame(soil, cell.Objects.Single(e => e.HasPart<CultivatedSoilPart>()));
                 Assert.True(CultivatedSoilPart.IsCultivated(f.Zone, cell));
-                Assert.Contains(outerFailure ? "CropHandWaterRollback" : "CropHandWatered", reasons);
-                Assert.False(reasons.Contains(outerFailure ? "CropHandWatered" : "CropHandWaterRollback"));
+                // A veto precedes both writes. No temporary wet tile needs undoing.
+                Assert.AreEqual(outerFailure ? 0 : 1, reasons.Count(reason => reason == "CropHandWatered"));
+                CollectionAssert.DoesNotContain(reasons, "CropHandWaterRollback");
                 var after = Exact(f, owner, "biome-crop-sootroot-0-" + (outerFailure ? "dry" : "wet"));
                 if (outerFailure) Assert.AreSame(dry, after);
                 else
@@ -82,9 +90,10 @@ namespace CavesOfOoo.Tests
 
         sealed class RejectAfterWatering : Part
         {
+            public string Selected;
             public override bool HandleEvent(GameEvent e)
             {
-                if (e.ID == "AfterInventoryAction" && CropWateringService.IsCommand(e.GetStringParameter("Command")))
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command") == Selected)
                     throw new InvalidOperationException("Rollback new water and its wet appearance.");
                 return true;
             }

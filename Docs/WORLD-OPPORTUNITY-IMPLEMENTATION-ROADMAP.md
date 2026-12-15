@@ -1,3 +1,5 @@
+**Second pass — From the still to the garden.** Clean water can be rationed from the flask itself. The Sodden traveler could compare two extra rounds on damp soil with seven later and keep a drink through harvest. No machine acceptance changed. [Water from the pack](Verification/MachineSystems/WaterFromPack20261214/README.md)
+
 **Second pass — Leave camp with water to spare.** The traveler can keep unused water in the chosen vessel, leave a cool fire with fuel ready for a return journey, or spend a full flask and recover the surplus from the ground. Built campfires and installed portable hearths share the heat rule. [Fire and water](Verification/MachineSystems/WorldWater20261214/README.md)
 
 **Field equipment.** Check how a work tool helps before paying. Tally showed the scraper’s use, weight, price, refund and shortfall. [Rental checks](Verification/MachineSystems/RackInspection20261214/README.md)

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Try a thirsty crop with a full flask and a waterskin. Compare the crop menu, the vessel in the pack and a deliberate ground pour. Is it clear which spends one measure, which floods the bed and which does nothing useful? Check prepared beds, wet and mature crops, and unplanted soil. Then move to a different everyday action away from town.
+At a Grovelands tree, C offered three timber. The carried hatchet instead directed the traveler to a dry fallen branch and described a single length. Compare the tool reader with the actual timber rows, including a hollow log, a spent branch and a site where dismantling would cost a working fixture.
+
+## Water a planted crop from the pack
+
+Compare one measure on a thirsty crop, a deliberate full pour, and saving the drink for later. The flask shows the direction and useful growing rounds. Enough moisture removes the pack shortcut and marks the existing crop top-up as optional. [Water from the pack](Verification/MachineSystems/WaterFromPack20261214/README.md)
 
 ## Leave a fire ready to relight
 

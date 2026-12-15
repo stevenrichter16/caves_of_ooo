@@ -58,6 +58,202 @@ namespace CavesOfOoo.Tests
         InventoryAction[] Rows(Entity crop) => WorldInteractionSystem.GatherActions(crop, Player())
             .Where(a => a.Command.StartsWith(Prefix, StringComparison.Ordinal)).ToArray();
 
+        InventoryAction[] FromPack(Entity vessel) => InventorySystem.GetActions(Player(), vessel)
+            .Where(a => a.Name == "WaterFromVessel").ToArray();
+
+        bool Use(Entity vessel, string command) => InventorySystem.ExecuteCommand(
+            new PerformInventoryActionCommand(vessel, command), Player(), Zone).Success;
+
+        void Reveal(int x = 5, int y = 5)
+        {
+            var cell = Zone.GetCell(x, y);
+            cell.IsVisible = cell.Explored = true;
+        }
+
+        [TestCase("Waterskin")] [TestCase("DrawgourdShell")] [TestCase("SunbladderShell")] [TestCase("RaingourdCup")]
+        [TestCase("LiquidFlask")] [TestCase("TonicFlask")] [TestCase("ClayFlask")]
+        [TestCase("GreybladderCup")] [TestCase("WritingInkVial")]
+        public void PackRowPaysExactlyOneFromTheChosenShellAndNeverSpills(string name)
+        {
+            var crop = Planted(stage: 1, length: 24).GetPart<CropPart>();
+            crop.TicksInStage = 17;
+            Reveal();
+            var spare = Vessel("flask", 3);
+            var chosen = Factory.CreateEntity(name);
+            if (chosen.GetPart<WaterskinPart>() is WaterskinPart skin) skin.Charges = 1;
+            else
+            {
+                var flask = chosen.GetPart<LiquidVesselPart>();
+                flask.Volume = 1; flask.LiquidId = "water";
+            }
+            Assert.True(Player().GetPart<InventoryPart>().AddObject(chosen));
+            var row = FromPack(chosen).Single();
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.That(row.Display, Does.Contain("east").And.Contain("1 water").And.Contain("7 growing rounds"));
+            Assert.AreEqual(1, Units(chosen));
+            AssertState(crop, 1, 17, 0);
+            Assert.False(Use(spare, row.Command));
+            Assert.True(Use(chosen, row.Command));
+            Assert.Zero(Units(chosen));
+            Assert.True(string.IsNullOrEmpty(chosen.GetPart<LiquidVesselPart>()?.LiquidId));
+            Assert.AreEqual(3, Units(spare));
+            AssertState(crop, 1, 17, 40);
+            Assert.IsEmpty(FromPack(spare));
+            Assert.False(Zone.GetCell(5, 5).Objects.Any(o => o.HasPart<LiquidPoolPart>()));
+            Assert.False(Zone.TileState.HasCoating(5, 5, "water"));
+        }
+
+        [Test]
+        public void EveryAuthoredGrowingCropAcceptsTheSameSingleMeasure()
+        {
+            var soil = Factory.CreateEntity("Grass");
+            soil.SetTag("Plantable"); soil.AddPart(new CultivatedSoilPart());
+            Assert.True(Zone.AddEntity(soil, 5, 5));
+            Reveal();
+            var skin = Vessel();
+            var names = Factory.Blueprints.Values.Where(bp => bp.Parts.ContainsKey("Crop")).Select(bp => bp.Name).ToArray();
+            Assert.GreaterOrEqual(names.Length, 40);
+            foreach (var name in names)
+            {
+                var owner = Factory.CreateEntity(name);
+                Assert.True(Zone.AddEntity(owner, 5, 5));
+                var crop = owner.GetPart<CropPart>();
+                crop.MoistureTicks = 0;
+                skin.GetPart<WaterskinPart>().Charges = 2;
+                var rows = FromPack(skin);
+                Assert.AreEqual(1, rows.Length, name);
+                Assert.True(Use(skin, rows[0].Command), name);
+                Assert.AreEqual(1, Units(skin), name);
+                Assert.AreEqual(40, crop.MoistureTicks, name);
+                Zone.RemoveEntity(owner);
+            }
+        }
+
+        [TestCase("dry ground")] [TestCase("empty bed")] [TestCase("not tilled")] [TestCase("hidden")]
+        [TestCase("unexplored")] [TestCase("unseen crop")] [TestCase("ripe")] [TestCase("enough")]
+        [TestCase("empty flask")] [TestCase("brine")] [TestCase("ink")] [TestCase("duplicate source")]
+        [TestCase("flooded")] [TestCase("ambiguous bed")]
+        public void PackOffersNoSpeculativeOrWastefulTending(string condition)
+        {
+            var vessel = Vessel("flask", condition == "empty flask" ? 0 : 2);
+            Reveal();
+            if (condition != "dry ground")
+            {
+                var owner = Planted(prepared: condition != "not tilled", stage: 1, length: 12);
+                switch (condition)
+                {
+                    case "empty bed": Zone.RemoveEntity(owner); break;
+                    case "hidden": Zone.GetCell(5, 5).IsVisible = false; break;
+                    case "unexplored": Zone.GetCell(5, 5).Explored = false; break;
+                    case "unseen crop": owner.GetPart<RenderPart>().Visible = false; break;
+                    case "ripe": owner.GetPart<CropPart>().GrowthStage = 2; break;
+                    case "enough": owner.GetPart<CropPart>().MoistureTicks = 12; break;
+                    case "brine": case "ink": vessel.GetPart<LiquidVesselPart>().LiquidId = condition; break;
+                    case "duplicate source": vessel.AddPart(new WaterskinPart { Charges = 1 }); break;
+                    case "flooded": Assert.True(Zone.AddEntity(Factory.CreateEntity("PouredLiquidPool"), 5, 5)); break;
+                    case "ambiguous bed": Crop(water: 0); break;
+                }
+            }
+            Assert.IsEmpty(FromPack(vessel));
+        }
+
+        [Test]
+        public void TwoSameNamedBedsUseDirectionsAndDoNotRedirectAStaleChoice()
+        {
+            var east = Planted();
+            var west = Crop(water: 0, x: 3);
+            var soil = Factory.CreateEntity("Grass"); soil.SetTag("Plantable"); soil.AddPart(new CultivatedSoilPart());
+            Assert.True(Zone.AddEntity(soil, 3, 5));
+            Reveal(); Reveal(3);
+            var vessel = Vessel();
+            var rows = FromPack(vessel);
+            Assert.AreEqual(2, rows.Length);
+            var command = rows.Single(a => a.Display.Contains("east")).Command;
+            Zone.RemoveEntity(east);
+            var replacement = Crop(water: 0);
+            Assert.False(Use(vessel, command));
+            Assert.True(Use(vessel, rows.Single(a => a.Display.Contains("west")).Command));
+            Assert.AreEqual(2, Units(vessel));
+            Assert.Zero(replacement.GetPart<CropPart>().MoistureTicks);
+            Assert.AreEqual(40, west.GetPart<CropPart>().MoistureTicks);
+        }
+
+        [TestCase("supply")] [TestCase("visibility")] [TestCase("actor")] [TestCase("soil")] [TestCase("moisture")]
+        [TestCase("after supply")] [TestCase("after visibility")] [TestCase("after actor")]
+        [TestCase("after soil")] [TestCase("after moisture")] [TestCase("after exception")]
+        public void ChangedPlanCancelsWithoutReversingIndependentChanges(string fault)
+        {
+            var crop = Planted().GetPart<CropPart>();
+            Reveal();
+            var vessel = Vessel("flask", 2);
+            var command = FromPack(vessel).Single().Command;
+            void Change()
+            {
+                switch (fault.Replace("after ", ""))
+                {
+                    case "supply": vessel.GetPart<LiquidVesselPart>().Volume = 1; break;
+                    case "visibility": Zone.GetCell(5, 5).IsVisible = false; break;
+                    case "actor": Zone.MoveEntity(player, 4, 4); break;
+                    case "soil": Zone.RemoveEntity(Zone.GetCell(5, 5).Objects.Single(o => o.HasPart<CultivatedSoilPart>())); break;
+                    case "moisture": crop.MoistureTicks = 6; break;
+                    case "exception": throw new InvalidOperationException("Cancel watering.");
+                }
+            }
+            if (fault.StartsWith("after ")) player.AddPart(new ChangeAfterWater { Change = Change });
+            else Change();
+            Assert.False(Use(vessel, command));
+            Assert.AreEqual(fault.EndsWith("supply") ? 1 : 2, Units(vessel));
+            Assert.AreEqual(fault.EndsWith("moisture") ? 6 : 0, crop.MoistureTicks);
+        }
+
+        [TestCase(true, true)] [TestCase(false, true)]
+        [TestCase(true, false)] [TestCase(false, false)]
+        public void EitherMenuPreservesIndependentHarmOnFailedWatering(bool pack, bool throwAfter)
+        {
+            var owner = Planted();
+            var vessel = Vessel();
+            Reveal();
+            var row = pack ? FromPack(vessel).Single() : Rows(owner).Single();
+            var health = Player().GetStat("Hitpoints");
+            int before = health.BaseValue;
+            player.AddPart(new ChangeAfterWater { Change = () =>
+            {
+                health.BaseValue--;
+                if (throwAfter) throw new InvalidOperationException("Independent interruption.");
+                Zone.GetCell(5, 5).IsVisible = false;
+            } });
+            Assert.False(Use(pack ? vessel : owner, row.Command));
+            Assert.AreEqual(before - 1, health.BaseValue);
+            Assert.AreEqual(3, Units(vessel));
+            Assert.Zero(owner.GetPart<CropPart>().MoistureTicks);
+        }
+
+        [TestCase(0, 0, "here")] [TestCase(0, -1, "north")] [TestCase(1, -1, "northeast")]
+        [TestCase(1, 0, "east")] [TestCase(1, 1, "southeast")] [TestCase(0, 1, "south")]
+        [TestCase(-1, 1, "southwest")] [TestCase(-1, 0, "west")] [TestCase(-1, -1, "northwest")]
+        public void PartlyMoistBedNamesItsExactDirectionAndOnlyTheUsefulTopUp(int dx, int dy, string direction)
+        {
+            var crop = Planted(water: 38).GetPart<CropPart>();
+            var vessel = Vessel();
+            if (dx != 1 || dy != 0) Assert.True(Zone.MoveEntity(player, 5 - dx, 5 - dy));
+            Reveal();
+            var row = FromPack(vessel).Single();
+            Assert.That(row.Display, Does.Contain(" " + direction + " (1 water, +2 growing rounds)"));
+            Assert.True(Use(vessel, row.Command));
+            Assert.AreEqual(2, Units(vessel));
+            Assert.AreEqual(40, crop.MoistureTicks);
+        }
+
+        sealed class ChangeAfterWater : Part
+        {
+            public Action Change;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction") Change();
+                return true;
+            }
+        }
+
         [TestCase(0, 0, 24, 0, 40)]
         [TestCase(0, 0, 24, 39, 1)]
         [TestCase(1, 16, 24, 0, 8)]
@@ -105,6 +301,7 @@ namespace CavesOfOoo.Tests
 
             var row = Rows(owner).Single(choice => choice.Command == Command(vessel) && !choice.IsDisabled);
             Assert.That(row.Display, Does.Contain("1 of 3"));
+            Assert.That(row.Display, Does.Contain("optional").IgnoreCase);
             Assert.That(row.Display + " " + row.Hint, Does.Contain("enough water already").IgnoreCase
                 .And.Not.Contain("adds 31 growing rounds"));
             AssertState(crop, 1, 16, 9);

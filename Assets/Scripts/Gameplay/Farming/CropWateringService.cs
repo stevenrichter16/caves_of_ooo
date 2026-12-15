@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using CavesOfOoo.Concerns;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Diagnostics;
 
@@ -11,6 +13,84 @@ namespace CavesOfOoo.Core
         public const int MoisturePerUnit = 40;
         const string Prefix = "WaterCrop|";
 
+        const string PackPrefix = "WaterFromVessel|";
+        internal static bool IsPackCommand(string command) => command?.StartsWith(PackPrefix, StringComparison.Ordinal) == true;
+
+        static long UsefulRounds(long remaining, int moisture)
+            => Math.Min(remaining, MoisturePerUnit) - Math.Min(remaining, moisture);
+
+        static string Benefit(long remaining, long added) => added == 0 ? "Enough water already to reach harvest."
+            : $"One measure adds {added} growing {(added == 1 ? "round" : "rounds")}. "
+                + (remaining <= MoisturePerUnit ? "That will last until harvest." : "Check again when the soil dries.");
+
+        // Only disclose a single visible crop on a prepared bed. Looking in a
+        // vessel must never reconcile the crop clock or reveal an unseen plant.
+        static Entity VisibleCrop(Zone zone, Cell cell)
+        {
+            if (cell?.IsVisible != true || !cell.Explored) return null;
+            Entity owner = null;
+            foreach (var item in cell.Objects)
+            {
+                if (item?.HasPart<CropPart>() != true) continue;
+                if (owner != null || !WorldResourceActions.DisclosedGroundOccupant(item, zone, cell)) return null;
+                owner = item;
+            }
+            return owner;
+        }
+
+        static string PackChoice(Entity actor, Entity vessel, Zone zone, Entity owner, int units,
+            out long remaining, out long added)
+        {
+            remaining = added = 0;
+            if (owner == null || CropInvalid(actor, owner, zone, out var crop) != null || crop.GrowthStage == 2) return null;
+            var cell = zone.GetEntityCell(owner);
+            var from = zone.GetEntityCell(actor);
+            var bed = CultivatedSoilPart.ExactBed(zone, cell);
+            if (bed == null || string.IsNullOrEmpty(bed.ParentEntity.ID)) return null;
+            var projected = CropTime.WaterUntilHarvest(crop);
+            remaining = projected.Remaining;
+            added = UsefulRounds(remaining, projected.Moisture);
+            if (added <= 0) return null;
+            return PackPrefix + Uri.EscapeDataString(owner.ID) + "|" + Uri.EscapeDataString(vessel.ID)
+                + "|" + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + Uri.EscapeDataString(bed.ParentEntity.ID)
+                + FormattableString.Invariant($"|{from.X}|{from.Y}|{cell.X}|{cell.Y}|{units}|{remaining}|{projected.Moisture}");
+        }
+
+        static readonly (int X, int Y, string Name)[] Directions =
+        {
+            (0, 0, "here"), (0, -1, "north"), (1, -1, "northeast"), (1, 0, "east"), (1, 1, "southeast"),
+            (0, 1, "south"), (-1, 1, "southwest"), (-1, 0, "west"), (-1, -1, "northwest")
+        };
+
+        internal static void AddPackActions(Entity actor, Entity vessel, Zone zone, InventoryActionList rows)
+        {
+            if (rows == null || actor == null || zone?.GetEntityCell(actor) is not Cell from
+                || VesselInvalid(actor, vessel, out var skin, out var liquid) != null) return;
+            foreach (var direction in Directions)
+            {
+                var owner = VisibleCrop(zone, zone.GetCell(from.X + direction.X, from.Y + direction.Y));
+                if (owner == null) continue;
+                var choice = PackChoice(actor, vessel, zone, owner, skin?.Charges ?? liquid.Volume, out long remaining, out long added);
+                if (choice == null) continue;
+                string rounds = added == 1 ? "round" : "rounds";
+                rows.AddActionWithHint("WaterFromVessel",
+                    $"water {owner.GetDisplayName()} {direction.Name} (1 water, +{added} growing {rounds})",
+                    choice, Benefit(remaining, added), '\0', 19, time: ActionTime.OneAction);
+            }
+        }
+
+        internal static bool TryFromPack(Entity actor, Entity vessel, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (tx == null || !IsPackCommand(command) || zone == null) return false;
+            var fields = command.Split('|');
+            var owner = fields.Length == 12 ? WorldResourceActions.ExactGround(zone, fields[1]) : null;
+            if (owner == null || VesselInvalid(actor, vessel, out var skin, out var liquid) != null
+                || VisibleCrop(zone, zone.GetEntityCell(owner)) != owner
+                || PackChoice(actor, vessel, zone, owner, skin?.Charges ?? liquid.Volume, out _, out _) != command)
+                return Reject(actor, owner, vessel, "stale-choice");
+            return Water(actor, owner, zone, vessel, tx, command);
+        }
+
         /// <summary>Recognizes the crop's exact-vessel selection command.</summary>
         public static bool IsCommand(string command) => command != null && command.StartsWith(Prefix, StringComparison.Ordinal);
 
@@ -18,19 +98,19 @@ namespace CavesOfOoo.Core
         /// reconciled while browsing. Each row names one physical carried owner.</summary>
         public static void AddActions(Entity actor, Entity owner, Zone zone, InventoryActionList actions)
         {
-            if (actions == null || CropInvalid(actor, owner, zone, out var crop) != null || crop.GrowthStage == 2) return;
+            if (actions == null || CropInvalid(actor, owner, zone, out var crop) != null || crop.GrowthStage == 2
+                || CultivatedSoilPart.ExactBed(zone, zone.GetEntityCell(owner)) == null) return;
             var (remaining, moisture, _) = CropTime.WaterUntilHarvest(crop);
             if (remaining == 0 || moisture >= MoisturePerUnit) return;
-            long added = Math.Min(remaining, MoisturePerUnit) - Math.Min(remaining, moisture);
-            string benefit = added == 0 ? "Enough water already to reach harvest."
-                : $"One measure adds {added} growing {(added == 1 ? "round" : "rounds")}. "
-                    + (remaining <= MoisturePerUnit ? "That will last until harvest." : "Check again when the soil dries.");
+            long added = UsefulRounds(remaining, moisture);
+            string benefit = Benefit(remaining, added);
+            string optional = added == 0 ? " · optional top-up" : "";
             foreach (var vessel in actor.GetPart<InventoryPart>().Objects)
             {
-                if (VesselInvalid(actor, vessel, out var skin, out var liquid) != null || FindVessel(actor, vessel.ID) != vessel) continue;
+                if (VesselInvalid(actor, vessel, out var skin, out var liquid) != null) continue;
                 int available = skin != null ? skin.Charges : liquid.Volume;
                 string name = StorageLabels.WithMark(vessel, vessel.GetDisplayName());
-                actions.AddActionWithHint("WaterCrop", $"water with {name} (1 of {available})",
+                actions.AddActionWithHint("WaterCrop", $"water with {name} (1 of {available}){optional}",
                     Prefix + Uri.EscapeDataString(vessel.ID), benefit, '\0', 19);
             }
         }
@@ -48,10 +128,18 @@ namespace CavesOfOoo.Core
             catch (UriFormatException) { return Reject(actor, owner, vessel, "invalid-selection"); }
             if (string.IsNullOrEmpty(id) || (vessel = FindVessel(actor, id)) == null)
                 return Reject(actor, owner, vessel, "vessel-unavailable");
+            return Water(actor, owner, zone, vessel, transaction, null);
+        }
+
+        static bool Water(Entity actor, Entity owner, Zone zone, Entity vessel, InventoryTransaction transaction, string packChoice)
+        {
+            string id = vessel.ID;
             string invalid = CropInvalid(actor, owner, zone, out var crop)
                 ?? VesselInvalid(actor, vessel, out _, out _);
             if (invalid != null) return Reject(actor, owner, vessel, invalid);
             var cell = zone.GetEntityCell(owner);
+            var bed = CultivatedSoilPart.ExactBed(zone, cell);
+            if (bed == null) return Reject(actor, owner, vessel, "unprepared-bed");
 
             // This interval predates the paid action. It may publish a legacy
             // harvest and remove the owner, so it must precede both snapshots
@@ -71,21 +159,37 @@ namespace CavesOfOoo.Core
             {
                 if (!transaction.TryClaim(actor, actor, "WaterCrop") || !transaction.TryClaim(owner, actor, "WaterCrop")
                     || !transaction.TryClaim(vessel, actor, "WaterCrop")) return Reject(actor, owner, vessel, "in-progress");
-                int waterBefore = skin != null ? skin.Charges : liquid.Volume;
+                int waterBefore = skin?.Charges ?? liquid.Volume;
+                int capacity = skin?.Capacity ?? liquid.Capacity;
                 int moistureBefore = crop.MoistureTicks;
-                string liquidBefore = liquid?.LiquidId;
-                StageMoisture(transaction, actor, owner, zone, crop, "CropHandWater");
-                transaction.Do(null, () =>
+                int stage = crop.GrowthStage, progress = crop.TicksInStage, length = crop.TicksPerStage;
+                var from = zone.GetEntityCell(actor);
+                bool disclosed = WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell);
+                int tick = WorldClock.CurrentTick;
+                // AfterInventoryAction may still veto, move the actor or spend
+                // water independently. Neither new field is visible until both settle.
+                transaction.BeforeCommit(() => WorldClock.CurrentTick == tick && zone.GetEntityCell(actor) == from
+                    && zone.GetEntityCell(owner) == cell && CultivatedSoilPart.ExactBed(zone, cell) == bed
+                    && (!disclosed || WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell))
+                    && CropInvalid(actor, owner, zone, out var live) == null && live == crop
+                    && crop.GrowthStage == stage && crop.TicksInStage == progress && crop.TicksPerStage == length
+                    && crop.MoistureTicks == moistureBefore && vessel.ID == id
+                    && VesselInvalid(actor, vessel, out var currentSkin, out var currentLiquid) == null
+                    && currentSkin == skin && currentLiquid == liquid && (skin?.Charges ?? liquid.Volume) == waterBefore
+                    && (skin?.Capacity ?? liquid.Capacity) == capacity
+                    && (packChoice == null || VisibleCrop(zone, cell) == owner
+                        && PackChoice(actor, vessel, zone, owner, waterBefore, out _, out _) == packChoice));
+                StageMoisture(transaction, actor, owner, zone, crop, "CropHandWater", atCommit: true);
+                void SetWater(int amount)
                 {
-                    if (skin != null) skin.Charges = waterBefore;
-                    else { liquid.Volume = waterBefore; liquid.LiquidId = liquidBefore; }
-                });
-                if (skin != null) skin.Charges--;
-                else { liquid.Volume--; if (liquid.Volume == 0) liquid.LiquidId = ""; }
+                    if (skin != null) skin.Charges = amount;
+                    else { liquid.Volume = amount; liquid.LiquidId = amount == 0 ? "" : "water"; }
+                }
+                transaction.ApplyAtCommit(() => SetWater(waterBefore - 1), () => SetWater(waterBefore));
                 transaction.AfterCommit(() => Diag.Record("crop", "HandWatered", actor, owner,
                     new { vesselId = vessel.ID, unitsSpent = 1, remaining = waterBefore - 1, moistureBefore, moistureAfter = MoisturePerUnit }));
                 transaction.AfterCommit(() => MessageLog.Add("You water the " + owner.GetDisplayName() + " with the "
-                    + StorageLabels.WithMark(vessel, vessel.GetDisplayName()) + ". (" + (waterBefore - 1) + " water remain)"));
+                    + StorageLabels.WithMark(vessel, vessel.GetDisplayName()) + ". (" + (waterBefore - 1) + " water left)"));
                 if (own) transaction.Commit();
                 return true;
             }
@@ -94,17 +198,18 @@ namespace CavesOfOoo.Core
 
         // Both manual sources settle earlier time before staging the same top-up.
         internal static void StageMoisture(InventoryTransaction transaction, Entity actor, Entity owner, Zone zone,
-            CropPart crop, string renderReason, Action afterMoistureUndo = null)
+            CropPart crop, string renderReason, Action afterMoistureUndo = null, bool atCommit = false)
         {
             var cell = zone.GetEntityCell(owner);
             var render = owner.GetPart<RenderPart>();
             int before = crop.MoistureTicks;
             string background = render?.BackgroundColor;
-            transaction.Do(() =>
+            void Apply()
             {
                 crop.MoistureTicks = MoisturePerUnit;
                 if (render != null) render.BackgroundColor = CropPart.WET_SOIL_BG;
-            }, () =>
+            }
+            void Undo()
             {
                 var current = owner.GetPart<CropPart>();
                 if (current != crop)
@@ -127,7 +232,9 @@ namespace CavesOfOoo.Core
                 afterMoistureUndo?.Invoke();
                 if (CropTime.IsCurrentOwner(crop, zone) && zone.GetEntityCell(owner) == cell)
                     ZoneRenderHooks.MarkCellDirty(cell, renderReason + "Rollback");
-            });
+            }
+            if (atCommit) transaction.ApplyAtCommit(Apply, Undo);
+            else transaction.Do(Apply, Undo);
             transaction.AfterCommit(() =>
             {
                 if (CropTime.IsCurrentOwner(crop, zone) && zone.GetEntityCell(owner) == cell)
@@ -176,14 +283,12 @@ namespace CavesOfOoo.Core
         static string VesselInvalid(Entity actor, Entity vessel, out WaterskinPart skin, out LiquidVesselPart liquid)
         {
             skin = vessel?.GetPart<WaterskinPart>(); liquid = vessel?.GetPart<LiquidVesselPart>();
-            var physics = vessel?.GetPart<PhysicsPart>();
-            var inventory = actor?.GetPart<InventoryPart>();
-            if (vessel == null || string.IsNullOrEmpty(vessel.ID) || inventory?.Objects.Contains(vessel) != true
-                || vessel.SpatialZone != null || physics == null || physics.ParentEntity != vessel || !physics.Takeable
-                || physics.InInventory != actor || physics.Equipped != null || inventory.EquippedItems.ContainsValue(vessel)
-                || inventory.FindEquippedBodyPart(vessel) != null || (vessel.GetPart<StackerPart>()?.StackCount ?? 1) != 1)
+            if (skin == null && liquid == null) return "invalid-vessel";
+            if (!WorldResourceActions.Carried(actor, vessel) || !vessel.GetPart<PhysicsPart>().Takeable
+                || LocalPorterReservationPart.Blocks(vessel) || ConcernItems.IsConsignment(vessel)
+                || MaterialProcessService.IsProtected(vessel) || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(vessel))
                 return "vessel-unavailable";
-            if ((skin == null) == (liquid == null)) return "invalid-vessel";
+            if (vessel.Parts.Count(part => part is WaterskinPart || part is LiquidVesselPart) != 1) return "invalid-vessel";
             if (skin != null)
                 return skin.ParentEntity != vessel || skin.Capacity <= 0 || skin.Charges < 0 || skin.Charges > skin.Capacity
                     ? "invalid-vessel" : skin.Charges == 0 ? "empty" : null;
@@ -206,6 +311,7 @@ namespace CavesOfOoo.Core
                 "already-watered" => "That crop already has enough water.",
                 "empty" => "That water vessel is empty.",
                 "not-water" => "Only clean water can tend this crop.",
+                "stale-choice" => "The bed or water supply changed. Choose a crop again.",
                 "in-progress" => "That crop or vessel is already in use.",
                 "vessel-unavailable" => "You must still carry the selected water vessel.",
                 _ => "You cannot water that crop with this selection."

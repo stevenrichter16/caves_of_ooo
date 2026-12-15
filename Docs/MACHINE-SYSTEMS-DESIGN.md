@@ -1,3 +1,5 @@
+**Tending a bed.** A carried water source can name a visible plant, direction and useful growth from a single measure. Tending tops up soil without runoff. An explicit pour can wet the ground. Water and soil change together after interruptions have been checked. [Water from the pack](Verification/MachineSystems/WaterFromPack20261214/README.md)
+
 **Spend only what the fire needs.** The selected vessel shows what it can do at the current heat. Put out keeps the unused liquid and the fuel. Cool spends a smaller supply on partial cooling. A deliberate full pour can leave a recoverable puddle. An ordinary burning object still costs one water to douse. [Fire and water](Verification/MachineSystems/WorldWater20261214/README.md)
 
 **Inspect before borrowing.** A quartermaster previews the physical item, its weight, use, price and return value. Back is free. A changed item or offer requires another review. [Rental checks](Verification/MachineSystems/RackInspection20261214/README.md)

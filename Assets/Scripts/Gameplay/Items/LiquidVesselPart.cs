@@ -13,7 +13,8 @@ namespace CavesOfOoo.Core
         public int Volume;
         public string LiquidId = "";
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<LiquidVesselPart>() == this
-            && (command == WaterVesselService.DrinkFlaskCommand || AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command));
+            && (command == WaterVesselService.DrinkFlaskCommand || AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command)
+                || CropWateringService.IsPackCommand(command));
 
         internal static bool HasCarriedOil(Entity actor, Entity flask, bool allowEmpty = false)
             => PreparationActions.Carried(actor, flask) && WorldResourceActions.Carried(actor, flask)
@@ -71,6 +72,8 @@ namespace CavesOfOoo.Core
             if (e.ID == "GetInventoryActions")
             {
                 var actor = e.GetParameter<Entity>("Actor");
+                CropWateringService.AddPackActions(actor, ParentEntity, e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone,
+                    e.GetParameter<InventoryActionList>("Actions"));
                 WaterVesselService.AddFlaskDrink(actor, ParentEntity, e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone,
                     e.GetParameter<InventoryActionList>("Actions"));
                 VesselTorchRefueling.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
@@ -84,6 +87,12 @@ namespace CavesOfOoo.Core
             }
             if (e.ID != "InventoryAction") return true;
             string command = e.GetStringParameter("Command");
+            if (CropWateringService.IsPackCommand(command))
+            {
+                if (!CropWateringService.TryFromPack(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),
+                    command, e.GetParameter<CavesOfOoo.Core.Inventory.InventoryTransaction>("InventoryTransaction"))) return true;
+                e.Handled = true; return false;
+            }
             if (command == WaterVesselService.DrinkFlaskCommand)
             {
                 if (!WaterVesselService.TryAct(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),

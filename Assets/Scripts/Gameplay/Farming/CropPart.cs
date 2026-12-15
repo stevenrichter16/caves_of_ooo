@@ -28,7 +28,7 @@ namespace CavesOfOoo.Core
     /// correction C2). Crop blueprints must not author their own
     /// BackgroundColor: dry-out "restores" by clearing to empty.</para>
     /// </summary>
-    public class CropPart : Part
+    public class CropPart : Part, IInventoryActionReceiptOwner
     {
         public override string Name => "Crop";
 
@@ -89,6 +89,11 @@ namespace CavesOfOoo.Core
         public int SeedYieldCount;
         /// <summary>Saved once-only preparation; compost changes stage length, never time or moisture.</summary>
         public bool Composted;
+
+        // Hand watering settles its two fields together. A cancellation must
+        // leave independent changes to the actor and old growth untouched.
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<CropPart>() == this
+            && CropWateringService.IsCommand(command);
 
         public override bool HandleEvent(GameEvent e)
         {

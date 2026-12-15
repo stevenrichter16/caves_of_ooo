@@ -1,3 +1,5 @@
+**December 14 — Water a plant from the pack.** The selected flask and the crop menu spent the same single measure. After Continue the traveler harvested two more pads and a seed with one drink left. The current public Mac still predates this change. [Water from the pack](Verification/MachineSystems/WaterFromPack20261214/README.md)
+
 **December 14 — Water on a built campfire.** A whole flask once made a puddle and left the fire lit. The traveler can now put it out with 8 of 12 measures in the matched trial and keep 9.5 fuel through Continue. Two uses of fire-moss on cold coals showed why cooking and spreading fire need distinct previews. Next, compare watering from the pack with watering a crop directly. [Fire and water](Verification/MachineSystems/WorldWater20261214/README.md)
 
 **December 14 — Rental preview.** Checked cancellation, shortfalls, one payment, a sold-out row and Continue at Tally. [Rental checks](Verification/MachineSystems/RackInspection20261214/README.md)
