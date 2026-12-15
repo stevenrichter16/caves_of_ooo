@@ -1,3 +1,5 @@
+**Second pass — Save water or grow now.** A field reader distinguishes a useful shower from one the bed has already received. A single flask measure can still buy real growth. [Play evidence](Verification/MachineSystems/ReplantedRain20261215/README.md)
+
 **Second pass — Mark the way back.** The traveler can see when to clear the ground, move, or keep silver sand for slippery footing. The placed note reflects the author’s choice and makes no claim about the route ahead. [Play evidence](Verification/MachineSystems/SandTrail20261215/README.md)
 
 **Second pass — Find the bed.** Start at the seed or at a prepared patch. Show the missing ground condition before spending, keep usable neighbors distinct and avoid refunding independent actions. [Play evidence](Verification/MachineSystems/SeedDirections20261215/README.md)

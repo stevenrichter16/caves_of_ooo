@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-The newly planted sumpsieve is dry, but its bed has already used this shower. Clarify the current rain allowance, then compare manual watering with waiting from the same earned checkpoint.
+Change biome and action. Beside multiple visible deposits, can a carried scraper reach the same fresh source as C when its nearest source is spent? The pack currently resolves one source by distance and identity. Compare separate and shared stocks before changing anything. Reuse the Beating brine-rim evidence.
+
+## Rain after replanting
+
+The reader explains why the dry bed cannot catch more rain right now. A matched wait and one-water comparison retained the difference across Continue. [Play evidence](Verification/MachineSystems/ReplantedRain20261215/README.md)
 
 ## Mark a trail on clear ground
 

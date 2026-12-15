@@ -28,16 +28,24 @@ namespace CavesOfOoo.Core
                     payload: new { bed = bed.ParentEntity.ID, window, tick, moisture = crop.MoistureTicks });
         }
 
-        internal static string Examine(CropPart crop, Zone zone, Cell cell)
+        internal static string Examine(CropPart crop, Zone zone, Cell cell, int moisture)
         {
             int tick = WorldClock.CurrentTick;
             var weather = RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion);
-            if (!weather.Valid || CultivatedSoilPart.ExactBed(zone, cell) is not { } bed) return "";
-            if (crop.LastNaturalRainWorldTick >= 0 && crop.LastNaturalRainWorldTick <= tick)
-                return " Rain reached this crop.";
-            if (!weather.Raining) return "";
+            if (!weather.Valid || !weather.Raining || CultivatedSoilPart.ExactBed(zone, cell) is not { } bed) return "";
             if (cell.IsInterior) return " The roof keeps rain off this bed.";
-            if (bed.LastNaturalRainWindow == weather.Window) return " Rain has already watered this bed.";
+
+            // A bed can spend its rain on an earlier crop. A crop's receipt
+            // from an earlier shower says nothing about the current one.
+            if (bed.LastNaturalRainWindow == weather.Window)
+            {
+                int received = crop.LastNaturalRainWorldTick;
+                if (moisture > 0 && received >= 0 && received <= tick
+                    && received / RegionalWeather.WindowTicks == weather.Window)
+                    return " Rain reached this crop.";
+                return " This bed has caught all the rain it can for now.";
+            }
+            if (bed.LastNaturalRainWindow < -1 || bed.LastNaturalRainWindow > weather.Window) return "";
             return " This bed is open to the shower.";
         }
 

@@ -1,3 +1,5 @@
+**December 15 — Rain on a replanted bed.** The reader now explains that the bed has already caught as much rain as it can for now. Waiting left growth paused. One measure started growth and Continue kept the empty flask. The 431 focused checks and an overlapping 155 on final wording passed. [Play evidence](Verification/MachineSystems/ReplantedRain20261215/README.md)
+
 **December 15 — Sand marks.** A loose torch explained the missing trail notes in the pack and underfoot. One step south, either control spent a single sand for the same north mark. Continue kept it and brushing gave no refund. All 325 focused tests passed. [Play evidence](Verification/MachineSystems/SandTrail20261215/README.md)
 
 **December 15 — Plant from the pack.** At camp the held seed now explains unusable ground and names the bed east. Both controls spent one seed and one action and kept the same crop after Continue. Eight older test failures reproduced independently. The dry crop’s rain history still needs clarification. [Play evidence](Verification/MachineSystems/SeedDirections20261215/README.md)

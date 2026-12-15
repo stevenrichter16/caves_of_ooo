@@ -263,10 +263,10 @@ namespace CavesOfOoo.Core
                 : $" Soil water covers {moisture} of {remaining} remaining growing {(remaining == 1 ? "round" : "rounds")}.";
             return "Growth: " + (stage == 0 ? "seed" : "sprout") + ". Soil is "
                 + (moisture > 0 ? "moist; growth continues." : "dry; growth is paused.") + water
-                + " Conjure Rain nearby to water this crop, or use a carried vessel of clean water on a prepared bed. "
-                + (HarvestAtMaturity ? "At maturity, harvest onto the ground or directly into your pack."
-                    : "At maturity, produce falls here to pick up.")
-                + CropRain.Examine(this, zone, cell);
+                + CropRain.Examine(this, zone, cell, moisture)
+                + (moisture >= remaining ? "" : " Conjure Rain nearby, or use a vessel of clean water on a prepared bed.")
+                + (HarvestAtMaturity ? " At maturity, harvest onto the ground or directly into your pack."
+                    : " At maturity, produce falls here to pick up.");
         }
 
         private void MarkOwnCellDirty(string source)
