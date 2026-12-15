@@ -21,6 +21,43 @@ namespace CavesOfOoo.Tests
         InventoryAction[] Rows(Entity fire) => Actions(fire).Where(a => a.Command.StartsWith(Prefix, StringComparison.Ordinal)).ToArray();
         string Quote(Entity fire) { var rows = Rows(fire); Assert.AreEqual(1, rows.Length); return rows[0].Command; }
 
+        [TestCase("LampOil", 15)]
+        [TestCase("PitchpodResin", 5)]
+        [TestCase("DryKnotflaxChaff", 5)]
+        [TestCase("DriedPeatBrick", 10)]
+        [TestCase("BlastcapSpore", 0)]
+        public void FireTimePreviewOfEachCombustibleRespectsItsOtherUses(string blueprint, int expected)
+        {
+            var h = Fire(1, "FieldCampfire");
+            h.GetPart<ThermalPart>().Temperature = 450;
+            var item = Carry(blueprint);
+            if (expected == 0)
+            {
+                Assert.IsEmpty(Rows(h));
+                Assert.AreEqual(1f, h.GetPart<FuelPart>().FuelMass);
+                Assert.Contains(item, Pack.Objects.ToList());
+                return;
+            }
+            var row = Rows(h).Single();
+            StringAssert.Contains("+" + expected + " fuel", row.Display);
+            StringAssert.Contains("extra turn", row.Hint);
+            Assert.True(Act(h, row.Command));
+            Assert.AreEqual(1f + expected, h.GetPart<FuelPart>().FuelMass);
+        }
+
+        [Test] public void FireTimePreviewKeepsRecipePermissionSeparateFromContent()
+        {
+            var h = Fire(1);
+            var item = Resin();
+            item.AddPart(new MaterialProcessInputPart { ProcessIds = "unrelated" });
+            var row = Rows(h).Single();
+            item.AddPart(new LiquidVesselPart { LiquidId = "water", Volume = 1, Capacity = 3 });
+            Assert.False(Act(h, row.Command));
+            Assert.IsEmpty(Rows(h));
+            Assert.AreEqual(3, Count("PitchpodResin"));
+            Assert.AreEqual(1f, h.GetPart<FuelPart>().FuelMass);
+        }
+
         [TestCase(1)] [TestCase(3)] public void ResinSpendsOneUnitForFiveFuelWithoutIgniting(int count)
         {
             var f = Fire(); Resin(count); var q = Quote(f); Assert.True(Act(f, q));

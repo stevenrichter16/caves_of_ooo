@@ -40,9 +40,41 @@ namespace CavesOfOoo.Core
         /// <summary>Salvaged timber carried, counting every stack.</summary>
         internal static int TimberCarried(Entity actor)
             => actor.GetPart<InventoryPart>()?.Objects.Where(e => e.BlueprintName == "SalvagedTimber" && WorldResourceActions.Carried(actor, e, false)).Sum(e => e.GetPart<StackerPart>()?.StackCount ?? 1) ?? 0;
-        /// <summary>How many timber feed the fire to full (each is ten fuel, the last may overfill) without feeding more than is carried.</summary>
+        const int FuelPerTimber = 10;
+        /// <summary>Count a partial last piece, but never more than is carried.</summary>
         internal static int FeedCount(FuelPart fuel, int carried)
-            => carried <= 0 || fuel.FuelMass >= fuel.MaxFuel ? 0 : Math.Min(carried, (int)Math.Ceiling((fuel.MaxFuel - fuel.FuelMass) / 10f - 1e-4f));
+            => carried <= 0 || fuel.FuelMass >= fuel.MaxFuel ? 0 : Math.Min(carried, (int)Math.Ceiling((fuel.MaxFuel - fuel.FuelMass) / FuelPerTimber - 1e-4f));
+        internal static float FedLevel(FuelPart fuel, int pieces)
+            => Math.Min(fuel.MaxFuel, fuel.FuelMass + (float)FuelPerTimber * pieces);
+        static string Units(float value) => value.ToString("G5", System.Globalization.CultureInfo.InvariantCulture);
+        static string Gain(float added) => "+" + Units(added) + " fuel";
+
+        // The action adds fuel before the world advances. The normal burn can
+        // use the entire top-up that same turn, especially on a nearly full fire.
+        internal static string TimberHint(CampfirePart fire, FuelPart fuel, int pieces, bool stoke = false, bool strike = false)
+        {
+            float added = FedLevel(fuel, pieces) - fuel.FuelMass;
+            float lost = FuelPerTimber * pieces - added;
+            string amount = $"{pieces} timber: {Gain(added)}." + (lost > 0 ? " " + Units(lost) + " lost." : "");
+            if (!stoke) return amount + FeedEffect(fire, fuel, FedLevel(fuel, pieces));
+            if (fire.ParentEntity.GetPart<ThermalPart>().Temperature >= CookingService.MinimumFiniteCookingTemperature)
+                return amount + " The coals are still hot. No flame needed.";
+            return amount + " Adds all the timber shown and lights it." + (strike ? " Uses 1 strike." : "");
+        }
+
+        internal static string FeedEffect(CampfirePart fire, FuelPart fuel, float filled)
+        {
+            if (!Hot(fire))
+                return fire.ParentEntity.GetPart<ThermalPart>().Temperature >= CookingService.MinimumFiniteCookingTemperature
+                    ? " The coals are still hot. No flame needed." : " Light the coals afterward.";
+            int? extra = CellStatusReadout.ExtraFlameTurns(fire, fuel, filled);
+            if (!extra.HasValue) return " Fire already lit.";
+            if (extra == 0) return " Fire already lit. No extra flame time.";
+            return $" Fire already lit, about {extra} extra " + (extra == 1 ? "turn." : "turns.");
+        }
+
+        internal static string TimberResult(CampfirePart fire, float added)
+            => " (" + Gain(added) + ")." + (Hot(fire) ? "" : " The fuel still needs flame.");
         static Entity Timber(Entity actor) => actor.GetPart<InventoryPart>()?.Objects.FirstOrDefault(e => e.BlueprintName == "SalvagedTimber" && WorldResourceActions.Carried(actor, e, false));
         static bool Gear(Entity actor, Entity gear) => WorldResourceActions.Carried(actor, gear) && gear.GetEffect<WetEffect>() is WetEffect wet
             && WorldResourceActions.Finite(wet.Moisture) && wet.Moisture > 0 && wet.Moisture <= 1 && wet.Duration != 0
@@ -158,13 +190,13 @@ namespace CavesOfOoo.Core
             int feedN = FeedCount(fuel, TimberCarried(actor));
             if (feedN >= 1)
             {
-                var single = actions.AddActionWithHint("FeedCookingFire", "feed coals (1 salvaged timber, up to 10 fuel)", "FeedCookingFire",
-                    "Adds one timber to the fire. Cold coals still need a flame to light.", 'f', 18, time: ActionTime.OneAction);
+                var single = actions.AddActionWithHint("FeedCookingFire", "feed coals (1 salvaged timber, " + Gain(FedLevel(fuel, 1) - fuel.FuelMass) + ")", "FeedCookingFire",
+                    TimberHint(fire, fuel, 1), 'f', 18, time: ActionTime.OneAction);
                 if (feedN >= 2)
                 {
-                    int gain = (int)Math.Min(fuel.MaxFuel - fuel.FuelMass, 10 * feedN);
-                    var load = actions.AddActionWithHint("FeedCookingFireFull", $"feed coals ({feedN} timber, +{gain} fuel)", FeedFullCommand,
-                        $"Adds {feedN} timber for {gain} fuel in one action. Cold coals still need a flame to light.", 'u', 18, time: ActionTime.OneAction);
+                    string gain = Gain(FedLevel(fuel, feedN) - fuel.FuelMass);
+                    var load = actions.AddActionWithHint("FeedCookingFireFull", $"feed coals ({feedN} timber, {gain})", FeedFullCommand,
+                        TimberHint(fire, fuel, feedN), 'u', 18, time: ActionTime.OneAction);
                     actions.PairWorldChoices("add salvaged timber", ("1 timber", single), ("Up to capacity", load));
                 }
             }
@@ -182,8 +214,11 @@ namespace CavesOfOoo.Core
                         : "Bring a flame from a nearby fire or a lit torch in your pack or hand. A flint striker also works."
                             + (FlintStrikerPart.WornHint(actor) ?? ""), '\0', 18);
             if (feedN >= 1 && flame != null && !burning)
-                actions.AddActionWithHint("StokeCookingFire", "stoke: feed " + feedN + " timber and light it" + strike, StokeCommand,
-                    "Adds all the timber the fire will take, then lights it from a flame you carry." + (strike.Length > 0 ? " Spends 1 strike." : ""), 't', 18, time: ActionTime.OneAction);
+            {
+                bool needsLight = fire.ParentEntity.GetPart<ThermalPart>().Temperature < CookingService.MinimumFiniteCookingTemperature;
+                actions.AddActionWithHint("StokeCookingFire", "stoke: feed " + feedN + " timber" + (needsLight ? " and light it" + strike : " to hot coals"), StokeCommand,
+                    TimberHint(fire, fuel, feedN, stoke: true, strike: strike.Length > 0), 't', 18, time: ActionTime.OneAction);
+            }
         }
         /// <summary>
         /// Feed to full, or stoke (feed to full, then light it from a flame in reach), as one action in the caller's transaction: every timber, the fuel, the strike and the heat
@@ -211,7 +246,7 @@ namespace CavesOfOoo.Core
                     return true;
                 }) || !receipt.ClaimChanges(tx, actor, command)) return false;
                 if (!Source(actor, fire, zone) || !Fuel(fire, out var current) || current != fuel || fuel.FuelMass != fuelBefore) return WorldResourceActions.Reject(actor, owner, command, "fire_changed_during_payment");
-                fuel.FuelMass = Math.Min(fuel.MaxFuel, fuelBefore + 10 * fed);
+                fuel.FuelMass = FedLevel(fuel, fed);
             }
             bool lit = false;
             if (stoke && fuel.FuelMass > 0 && heat.Temperature < CookingService.MinimumFiniteCookingTemperature)
@@ -222,10 +257,12 @@ namespace CavesOfOoo.Core
             }
             if (fed == 0 && !lit) return WorldResourceActions.Reject(actor, owner, command, "nothing_to_do");
             int piled = fed;
+            float added = fuel.FuelMass - fuelBefore;
             tx.AfterCommit(() =>
             {
                 owner.GetPart<HearthGlowPart>()?.SyncLight(); ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner), "CookingFed");
-                MessageLog.Add((piled > 0 ? "You pile " + piled + " salvaged timber on the coals" : "You tend the coals") + (lit ? " and light them from the flame." : ". The fuel still needs flame."));
+                MessageLog.Add((piled > 0 ? "You pile " + piled + " salvaged timber on the coals" : "You tend the coals")
+                    + (lit ? " and light them" : "") + TimberResult(fire, added));
             });
             return true;
         }
@@ -276,8 +313,9 @@ namespace CavesOfOoo.Core
                         tx.Do(null, () => { receipt.Restore(); fuel.FuelMass = before; });
                         if (!receipt.Apply(() => pack.TryConsumeOne(timber)) || !receipt.ClaimChanges(tx, actor, command)) return false;
                         if (!Source(actor, fire, zone) || !Fuel(fire, out var current) || current != fuel || fuel.FuelMass != before) return WorldResourceActions.Reject(actor, owner, command, "fire_changed_during_payment");
-                        fuel.FuelMass = Math.Min(fuel.MaxFuel, before + 10);
-                        tx.AfterCommit(() => MessageLog.Add("You feed one salvaged timber to the coals. The fuel still needs flame."));
+                        fuel.FuelMass = FedLevel(fuel, 1);
+                        float added = fuel.FuelMass - before;
+                        tx.AfterCommit(() => MessageLog.Add("You feed one salvaged timber to the coals" + TimberResult(fire, added)));
                     }
                     else
                     {
@@ -314,7 +352,7 @@ namespace CavesOfOoo.Core
             var heat = hearth.GetPart<ThermalPart>();
             var maximum = fuel.MaxFuel;
             var before = fuel.FuelMass;
-            var filled = Math.Min(maximum, before + 10);
+            var filled = CampfireWorkActions.FedLevel(fuel, 1);
             double gain = (double)filled - before;
             if (gain <= 0 || gain > 10) yield break;
             var temperature = heat.Temperature;
@@ -357,7 +395,7 @@ namespace CavesOfOoo.Core
                 {
                     Actor = actor, Zone = zone, Cell = hearthCell, Key = key, Claims = new[] { box, timber },
                     Label = "feed from camp box at " + boxCell.X + "," + boxCell.Y + " (+" + fuelText + " fuel)",
-                    Hint = "Uses one salvaged timber directly from your installed camp box. One action. Cold coals stay cold.",
+                    Hint = "From your camp box. " + CampfireWorkActions.TimberHint(fire, fuel, 1),
                     Before = Before, After = After,
                     Apply = tx =>
                     {
@@ -375,7 +413,7 @@ namespace CavesOfOoo.Core
                     {
                         hearth.GetPart<HearthGlowPart>()?.SyncLight();
                         ZoneRenderHooks.MarkCellDirty(hearthCell, "StoredTimberFed");
-                        MessageLog.Add("You feed one salvaged timber from the camp box to the coals.");
+                        MessageLog.Add("You feed one salvaged timber from the camp box to the coals" + CampfireWorkActions.TimberResult(fire, (float)gain));
                     }
                 };
             }

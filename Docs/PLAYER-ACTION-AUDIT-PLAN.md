@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Compare building an unlit campfire on bare ground, a steam vent and a wet site. The vent offered it. Does the actual fire work as advertised, and do the original terrain and other actions remain available? Check before adding restrictions.
+Compare the selected timber, combustible reagent and liquid oil with C on a nearby fire. Preserve the selected stack even with two supplies and more than one fire.
+
+## Decide whether to feed a fire
+
+The forecast now shows actual timber gain, overflow and estimated extra flame time where known. A new recipe had also made packaged lamp oil unusable at fires. Its 15 fuel action is restored. [Play evidence](Verification/MachineSystems/VentCamp20261215/README.md)
 
 ## Choose a flask beside two vents
 

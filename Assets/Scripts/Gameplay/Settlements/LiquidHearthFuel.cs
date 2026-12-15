@@ -102,7 +102,8 @@ namespace CavesOfOoo.Core
                     Label = (box == null ? "feed coals" : "feed oil from camp box at " + boxCell.X + "," + boxCell.Y)
                         + " (" + spent + " oil, +" + spent + " fuel)",
                     Hint = "Uses " + spent + " of " + volume + " oil in " + InventoryPart.GetUnitDisplayName(flask)
-                        + (box == null ? "." : ". The flask stays in the box.") + " One action. Cold coals stay cold.",
+                        + (box == null ? "." : ". The flask stays in the box.")
+                        + CampfireWorkActions.FeedEffect(fire, fuel, filled),
                     Before = () => Current(before, volume),
                     After = () => Current(filled, remaining),
                     Apply = tx =>

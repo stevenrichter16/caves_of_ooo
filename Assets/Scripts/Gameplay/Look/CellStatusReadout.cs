@@ -139,21 +139,40 @@ namespace CavesOfOoo.Core
 
         private static string EstimateFlameTurns(Entity owner, CampfirePart fire, FuelPart fuel, ThermalPart heat)
         {
+            var estimate = PredictFlame(owner, fire, fuel, heat, fuel.FuelMass);
+            return estimate.turns.HasValue ? FormatFlameTurns(estimate.turns.Value) : estimate.fallback;
+        }
+
+        // Compare feeding with leaving the same burning fire alone. Both choices
+        // advance the same clock. A capped or unknown horizon is not a count.
+        internal static int? ExtraFlameTurns(CampfirePart fire, FuelPart fuel, float filled)
+        {
+            var owner = fire.ParentEntity;
+            var heat = owner.GetPart<ThermalPart>();
+            if (heat == null || !CampfireWorkActions.Hot(fire)
+                || !WorldResourceActions.Finite(filled) || filled <= fuel.FuelMass || filled > fuel.MaxFuel)
+                return null;
+            int? now = PredictFlame(owner, fire, fuel, heat, fuel.FuelMass).turns;
+            return now.HasValue ? PredictFlame(owner, fire, fuel, heat, filled).turns - now : null;
+        }
+
+        private static (int? turns, string fallback) PredictFlame(Entity owner, CampfirePart fire, FuelPart fuel, ThermalPart heat, float amount)
+        {
             // Destructive combustion has intensity and self-heating beyond an
             // ordinary hearth's passive countdown. Do not invent a lifetime.
             var burning = owner.GetEffect<BurningEffect>();
-            if (burning?.Owner == owner && burning.Duration != 0) return "unavailable";
+            if (burning?.Owner == owner && burning.Duration != 0) return (null, "unavailable");
             float threshold = fire.FiniteCooking ? CookingService.MinimumFiniteCookingTemperature : heat.FlameTemperature;
             float temperature = heat.Temperature;
             float ambient = heat.AmbientTemperature;
             float decay = heat.AmbientDecayRate;
             if (!WorldResourceActions.Finite(temperature) || !WorldResourceActions.Finite(threshold)
                 || !WorldResourceActions.Finite(ambient) || !WorldResourceActions.Finite(decay)
-                || decay < 0f || decay > 1f) return "unavailable";
-            if (temperature < threshold || fuel.FuelMass == 0f
+                || decay < 0f || decay > 1f) return (null, "unavailable");
+            if (temperature < threshold || amount == 0f
                 || owner.GetPart<PackableFixturePart>() != null && (PackableFixturePart.IsInertKit(owner)
                     || owner.GetPart<PhysicsPart>()?.InInventory != null || owner.GetPart<PhysicsPart>()?.Equipped != null))
-                return "0 turns";
+                return (0, null);
 
             // Only the finite hearth spends fuel on its own. Coals and legacy
             // campfires cool without that debit, so their fuel does not set a timer.
@@ -162,8 +181,8 @@ namespace CavesOfOoo.Core
             if (fire.FiniteCooking && glow?.ParentEntity == owner
                 && owner.GetPart<LightSourcePart>()?.ParentEntity == owner)
             {
-                if (!WorldResourceActions.Finite(fuel.BurnRate) || fuel.BurnRate <= 0f) return "unavailable";
-                fuelTurns = Math.Ceiling(fuel.FuelMass / (double)fuel.BurnRate);
+                if (!WorldResourceActions.Finite(fuel.BurnRate) || fuel.BurnRate <= 0f) return (null, "unavailable");
+                fuelTurns = Math.Ceiling(amount / (double)fuel.BurnRate);
             }
 
             // Mirror ThermalPart's ordinary per-turn cooling and HearthGlow's
@@ -177,18 +196,18 @@ namespace CavesOfOoo.Core
                     next -= (next - ambient) * decay;
                     if (Math.Abs(next - ambient) < 0.5f) next = ambient;
                 }
-                if (!WorldResourceActions.Finite(next)) return "unavailable";
-                if (next < threshold) return FormatFlameTurns(turn - 1);
-                if (turn >= fuelTurns) return FormatFlameTurns(turn);
+                if (!WorldResourceActions.Finite(next)) return (null, "unavailable");
+                if (next < threshold) return (turn - 1, null);
+                if (turn >= fuelTurns) return (turn, null);
                 if (next == temperature)
                 {
-                    if (double.IsPositiveInfinity(fuelTurns)) return "indefinite";
-                    if (fuelTurns <= int.MaxValue) return FormatFlameTurns((int)fuelTurns);
+                    if (double.IsPositiveInfinity(fuelTurns)) return (null, "indefinite");
+                    if (fuelTurns <= int.MaxValue) return ((int)fuelTurns, null);
                     break;
                 }
                 temperature = next;
             }
-            return "at least " + predictionLimit.ToString(CultureInfo.InvariantCulture) + " turns";
+            return (null, "at least " + predictionLimit.ToString(CultureInfo.InvariantCulture) + " turns");
         }
 
         private static string FormatFlameTurns(int turns) => turns == 0 ? "0 turns"

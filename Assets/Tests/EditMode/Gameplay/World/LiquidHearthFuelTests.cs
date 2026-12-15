@@ -29,6 +29,14 @@ namespace CavesOfOoo.Tests
         static LiquidVesselPart Vessel(Entity flask) => flask.GetPart<LiquidVesselPart>();
         InventoryAction[] Rows(Entity hearth) => Actions(hearth).Where(row => row.Command.StartsWith(Prefix, StringComparison.Ordinal)).ToArray();
 
+        [Test] public void FireTimePreviewOnOilUsesOnlyTheUnitsBeingPoured()
+        {
+            var h = Hearth(1, 450);
+            Flask(7, "oil");
+            StringAssert.Contains("about 12 extra turns", Rows(h).Single().Hint);
+            Assert.AreEqual(1f, Fuel(h).FuelMass);
+        }
+
         [TestCase(4f, 1, 5f, 0)]
         [TestCase(4f, 7, 7f, 4)]
         [TestCase(28.25f, 7, 29.25f, 6)]

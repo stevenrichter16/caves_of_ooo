@@ -16,7 +16,9 @@ namespace CavesOfOoo.Core
         const string Prefix = "FeedReagentFuel|";
         static readonly HashSet<Type> SimpleParts = new HashSet<Type> {
             typeof(RenderPart), typeof(PhysicsPart), typeof(ExaminablePart), typeof(StackerPart),
-            typeof(CommercePart), typeof(HandlingPart), typeof(ReagentPart), typeof(TorchRefuelPart), typeof(MaterialPart)
+            typeof(CommercePart), typeof(HandlingPart), typeof(ReagentPart), typeof(TorchRefuelPart), typeof(MaterialPart),
+            // A recipe permission carries no contents and does not change the reagent's fuel properties.
+            typeof(MaterialProcessInputPart)
         };
         internal static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
         static string E(string value) => Uri.EscapeDataString(value ?? "");
@@ -76,7 +78,7 @@ namespace CavesOfOoo.Core
         internal static void DescribeUse(Entity item, UseGuide guide)
         {
             int tier = Tier(item?.GetPart<ReagentPart>()?.PropertiesRaw); if (tier == 0) return;
-            guide.How.Add("Stand beside a finite cooking fire, press C on the fire and choose feed coals with this reagent.");
+            guide.How.Add("Stand beside a cooking fire, press C on the fire and choose Fuel fire. Select this ingredient.");
             guide.Needs.Add("one dry, plain, stable reagent; its combustible property supplies " + tier * FuelPerTier + " fuel per item");
             guide.Limits.Add("Feeding adds no flame. The menu states the actual gain; surplus beyond the fire's capacity is lost. Use dry, untreated fuel. Volatile mixtures need another use.");
         }
@@ -98,7 +100,8 @@ namespace CavesOfOoo.Core
                 string command = Prefix + E(zone.ZoneID) + "|" + at.X + "|" + at.Y + "|" + E(fire.ParentEntity.ID) + "|" + E(item.ID)
                     + "|" + Count(item) + "|" + E(item.GetPart<ReagentPart>().PropertiesRaw) + "|" + E(Key(fire, fuel));
                 var row = actions.AddActionWithHint("FeedReagentFuel", "feed coals (1 " + InventoryPart.GetUnitDisplayName(item) + ", +" + N(gain) + " fuel)", command,
-                    "Spends exactly one dry, stable reagent. Adds fuel without lighting it. " + N(offered - gain) + " fuel is discarded beyond capacity; timber and other uses remain separate.",
+                    "Uses one ingredient. " + (offered > gain ? N(offered - gain) + " fuel lost." : "No fuel lost.")
+                        + CampfireWorkActions.FeedEffect(fire, fuel, fuel.FuelMass + gain),
                     '\0', 18, false, ActionTime.OneAction).AtEntity(zone, fire.ParentEntity);
                 row.WorldMenuInput = item;
                 row.WorldMenuItemAside = "+" + N(gain) + " fuel";

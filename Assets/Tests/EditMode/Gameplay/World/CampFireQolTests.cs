@@ -45,6 +45,122 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual('f', Row(h, "FeedCookingFire").Key); Assert.AreEqual('l', Row(h, "RelightCookingFire").Key); Assert.AreEqual('u', Row(h, "FeedCookingFireFull").Key); Assert.AreEqual('t', Row(h, "StokeCookingFire").Key);
         }
 
+        // A dropped camp kit has no fire clock until installed.
+        static void InstallForForecast(Entity h)
+        {
+            var install = h.GetPart<InstallablePart>();
+            if (install == null) h.AddPart(install = new InstallablePart());
+            install.State = InstallablePart.Installed;
+        }
+
+        [TestCase("FieldCampfire", 0.5f)]
+        [TestCase("CampHearth", 0.25f)]
+        [TestCase("SpreadCookingCoals", 1f)]
+        public void TimberQuoteShowsActualRoomAndDoesNotAskToRelightABurningFire(string blueprint, float room)
+        {
+            var h = Place(blueprint);
+            if (blueprint == "CampHearth") InstallForForecast(h);
+            h.GetPart<PhysicsPart>().Takeable = false;
+            var fuel = h.GetPart<FuelPart>();
+            fuel.FuelMass = fuel.MaxFuel - room;
+            h.GetPart<ThermalPart>().Temperature = 450f;
+            Timber(2);
+            var row = Row(h, "FeedCookingFire");
+            string units = room.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string lost = (10 - room).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            StringAssert.Contains("+" + units + " fuel", row.Display);
+            StringAssert.Contains(lost + " lost", row.Hint);
+            StringAssert.Contains("already lit", row.Hint);
+            Assert.IsNull(Row(h, "FeedCookingFireFull"));
+            Assert.True(Act(h, row.Command));
+            Assert.AreEqual(fuel.MaxFuel, Fuel(h));
+            Assert.AreEqual(1, Count("SalvagedTimber"));
+            var log = string.Join(" ", MessageLog.GetRecent(2));
+            StringAssert.Contains("+" + units + " fuel", log);
+            StringAssert.DoesNotContain("needs flame", log);
+        }
+
+        [TestCase(25, "FeedCookingFireFull")]
+        [TestCase(450, "FeedCookingFireFull")]
+        [TestCase(25, "StokeCookingFire")]
+        public void TimberQuoteGivesFractionalGainForTheSelectedLoad(int temperature, string command)
+        {
+            var h = Hearth(14.75f, temperature);
+            Timber(4);
+            var s = Striker();
+            var single = Row(h, "FeedCookingFire");
+            StringAssert.Contains("+10 fuel", single.Display);
+            StringAssert.DoesNotContain("lost", single.Hint);
+            var row = Row(h, command);
+            StringAssert.Contains("+15.25 fuel", row.Hint);
+            StringAssert.Contains("4.75 lost", row.Hint);
+            bool light = command == "StokeCookingFire";
+            Assert.True(Act(h, row.Command));
+            Assert.AreEqual(30f, Fuel(h));
+            Assert.AreEqual(2, Count("SalvagedTimber"));
+            Assert.AreEqual(light ? 19 : 20, s.GetPart<FlintStrikerPart>().Strikes);
+            var log = string.Join(" ", MessageLog.GetRecent(2));
+            StringAssert.Contains("+15.25 fuel", log);
+            Assert.That(log.Contains("needs flame"), Is.EqualTo(temperature == 25 && !light));
+        }
+
+        [Test] public void TimberQuoteDoesNotChargeForResidualHeatOrOfferPermanentFireFuel()
+        {
+            var h = Hearth(0, 450);
+            Timber(2);
+            var s = Striker(3);
+            var row = Row(h, "StokeCookingFire");
+            StringAssert.DoesNotContain("1 strike", row.Display + row.Hint);
+            StringAssert.Contains("hot", row.Hint);
+            Assert.True(Act(h, row.Command));
+            Assert.AreEqual(3, s.GetPart<FlintStrikerPart>().Strikes);
+            StringAssert.DoesNotContain("needs flame", string.Join(" ", MessageLog.GetRecent(2)));
+            var other = Place("Campfire", 9, 10);
+            other.GetPart<FuelPart>().FuelMass = 100;
+            Timber(1);
+            Assert.IsNull(Row(other, "FeedCookingFire"));
+        }
+
+        [TestCase(450, 1, 0.25f, "about 40 extra turns")]
+        [TestCase(151, 20, 0.25f, "No extra flame time")]
+        [TestCase(308.73346f, 20, 0.5f, "No extra flame time")]
+        public void FireTimePreviewSeparatesAddedFuelFromThisFlame(float heat, float before, float burn, string expected)
+        {
+            var h = Hearth(before, heat);
+            InstallForForecast(h);
+            h.GetPart<FuelPart>().BurnRate = burn;
+            Timber(3);
+            StringAssert.Contains(expected, Row(h, "FeedCookingFire").Hint);
+            Assert.AreEqual(before, Fuel(h));
+            Assert.AreEqual(heat, h.GetPart<ThermalPart>().Temperature);
+            Assert.AreEqual(3, Count("SalvagedTimber"));
+            Assert.AreEqual(0, Clock.TickCount);
+        }
+
+        [TestCase("cold")] [TestCase("invalid")] [TestCase("capped")] [TestCase("indefinite")]
+        public void FireTimePreviewDoesNotGuessAnUnknownOrUnlitHorizon(string state)
+        {
+            var h = Hearth(5, state == "cold" ? 25 : 450);
+            InstallForForecast(h);
+            Timber(1);
+            if (state == "invalid") h.GetPart<FuelPart>().BurnRate = 0;
+            if (state == "capped")
+            {
+                h.GetPart<FuelPart>().BurnRate = .00001f;
+                h.GetPart<ThermalPart>().AmbientDecayRate = .00001f;
+            }
+            if (state == "indefinite")
+            {
+                Zone.RemoveEntity(h);
+                h = Place("SpreadCookingCoals");
+                h.GetPart<FuelPart>().FuelMass = 5;
+                h.GetPart<ThermalPart>().AmbientDecayRate = 0;
+            }
+            var hint = Row(h, "FeedCookingFire").Hint;
+            StringAssert.DoesNotContain("extra turn", hint);
+            StringAssert.DoesNotContain("No extra flame time", hint);
+        }
+
         // ── feed to full ──
 
         [Test] public void FeedToFullFeedsAsManyTimberAsFitInOneAction_AndTheRowSaysHowMany()

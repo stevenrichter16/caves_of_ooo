@@ -314,6 +314,13 @@ namespace CavesOfOoo.Tests
             Assert.False(savedZone.GetReadOnlyEntities().Any(entity => entity.ID == flask.ID));
         }
 
+        [Test] public void FireTimePreviewIncludesBoxedFuel()
+        {
+            var (h, _, _) = TimberAndHearth(20);
+            h.GetPart<ThermalPart>().Temperature = 151;
+            StringAssert.Contains("No extra flame time", StoredTimberRows().Single().Hint);
+        }
+
         [TestCase(5f, 15f, false)]
         [TestCase(27f, 30f, true)]
         public void TheFireTakesOneExactStoredTimberAndLeavesItUnlit(float before, float after, bool packedAlternative)
@@ -324,6 +331,8 @@ namespace CavesOfOoo.Tests
                 Is.EqualTo(packedAlternative));
             var row = StoredTimberRows().Single();
 
+            StringAssert.Contains(before == 27f ? "+3 fuel" : "+10 fuel", row.Hint);
+            Assert.AreEqual(before == 27f, row.Hint.Contains("7 lost"));
             Assert.True(ChooseRow(row, AX - 1, AY));
             Assert.That(hearth.GetPart<FuelPart>().FuelMass, Is.EqualTo(after));
             Assert.That(hearth.GetPart<ThermalPart>().Temperature, Is.EqualTo(25f));

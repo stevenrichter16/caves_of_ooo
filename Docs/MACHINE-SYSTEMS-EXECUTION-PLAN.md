@@ -1,3 +1,5 @@
+**December 15 • What a timber buys.** The steam vent and fire coexist. Adding ten fuel gave no extra time before cooling, then an estimated 20 extra turns after relighting. Packaged lamp oil again supplied 15 fuel while three liquid measures supplied three. All 656 final focused checks passed. Private Mac only. [Play evidence](Verification/MachineSystems/VentCamp20261215/README.md)
+
 **December 15 • Two vents, one catch.** South, southwest and the carried condenser each filled the marked flask in a matched trial. Continue kept the water and 3/4 shared supply. The final 563 focused checks passed. Private player only. [Play evidence](Verification/MachineSystems/VentDirection20261215/README.md)
 
 **December 15 • Room for a harvest.** The same seam left one recoverable packet southwest or put it in the lighter pack. Sill gravel spent the shared sand choice and survived Continue. All 360 initial and 303 overlapping final checks passed. Private player only. [Play evidence](Verification/MachineSystems/GatherPacket20261215/README.md)
