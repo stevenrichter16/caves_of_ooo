@@ -1,3 +1,7 @@
+## December 15 · Use the crossing that is actually here
+
+Standing on a stair now lets the player take it from C. A paid, linked rope also offers a climb through the corresponding stair capability. No automatic approach, generated link or new route credit. [Play evidence](Verification/MachineSystems/CaveStairs20261215/README.md)
+
 ## December 15 · Check the destination of a clue
 
 Two Sodden slates describe what travelers can still do. One actual gourd slicked the reeds. A separate pair from an earned harvest went through Peat Works and fueled a torch. These were separate visits, with no new carrier or ferry service. [Play evidence](Verification/MachineSystems/FerrySlate20261215/README.md)

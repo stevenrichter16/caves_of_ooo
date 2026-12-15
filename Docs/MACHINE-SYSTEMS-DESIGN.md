@@ -1,3 +1,7 @@
+## December 15 · Travel from the object underfoot
+
+The selected stair supplies the direction. A connected rope supplies its own wording. The local action shares the existing vertical transition while omitting long-distance search and map fallback. No new travel state or change to machine acceptance. [Play evidence](Verification/MachineSystems/CaveStairs20261215/README.md)
+
 ## December 15 · Frog oil at the landing
 
 Raw oil changes footing directly. A pair can instead be strained for light. Validate the same authorized lamp-oil Parts and process before construction and when settling into old or new stock. This restores an existing transformation and grants no knowledge or new machine acceptance. [Play evidence](Verification/MachineSystems/FerrySlate20261215/README.md)

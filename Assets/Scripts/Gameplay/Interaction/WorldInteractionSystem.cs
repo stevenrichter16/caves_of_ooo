@@ -277,6 +277,45 @@ namespace CavesOfOoo.Core
         /// pile menu leads with.
         /// </summary>
         public const string ViewPileCommand = "ViewPile";
+
+        internal const string AscendStairs = "AscendStairs";
+        internal const string DescendStairs = "DescendStairs";
+
+        private static bool LocalStair(Entity stair, Cell cell, Entity actor, bool down)
+        {
+            var zone = cell?.ParentZone;
+            return zone != null && IsQueryable(stair)
+                && (down ? stair.HasPart<StairsDownPart>() : stair.HasPart<StairsUpPart>())
+                && !HelmwoodPassages.HasPassage(cell)
+                && WorldResourceActions.DisclosedGroundOccupant(stair, zone, cell)
+                && zone.GetEntityCell(stair) == cell && WorldResourceActions.Nearby(actor, stair, zone)
+                && (stair.GetPart<RopeShortcutPart>() is not { } rope || (rope.Down == down && rope.Connected(zone)));
+        }
+
+        internal static bool CanClimbHere(Entity stair, Cell cell, Entity actor, bool down)
+            => LocalStair(stair, cell, actor, down) && cell.ParentZone.GetEntityCell(actor) == cell;
+
+        private static void AddStairRow(List<InventoryAction> rows, Entity stair, Cell cell, Entity actor, bool pile)
+        {
+            if (stair == null) return;
+            bool down = stair.HasPart<StairsDownPart>();
+            if (!LocalStair(stair, cell, actor, down)) return;
+            string verb = down ? "descend" : "ascend";
+            string command = down ? DescendStairs : AscendStairs;
+            bool here = cell.ParentZone.GetEntityCell(actor) == cell;
+            bool rope = stair.HasPart<RopeShortcutPart>();
+            string label = rope ? (down ? "climb down the rope" : "climb up the rope") : verb + " stairs";
+            string guidance = rope ? "Step onto the rope landing to climb." : $"Step onto these stairs to {verb}.";
+            var row = here
+                ? new InventoryAction(command, label, command)
+                    { Time = ActionTime.OneAction, Hint = "Travel one level. Takes one action." }
+                : new InventoryAction(command, guidance, InventoryAction.DisabledCommandPrefix + command)
+                    { DisabledCode = "stand_on_stairs", DisabledReason = "Stand on the landing and interact underfoot (C, then period)." };
+            // Preserve the primary pickup action when loose items cover a stair.
+            int index = pile && rows.Count > 0 && rows[0].Command == ViewPileCommand ? 1 : 0;
+            rows.Insert(index, row.AtVisibleEntity(cell.ParentZone, stair));
+        }
+
         internal const string BuildCampfireCommand = "BuildCampfire";
 
         internal static bool CanBuildCampfire(Entity actor, Zone zone, Cell cell)
@@ -340,6 +379,8 @@ namespace CavesOfOoo.Core
             rows.AddAction("PickCell", "<< everything here", PickCellCommand, '\0', -1);
 
             rows.Sort();
+            foreach (var owner in cell.Occupants)
+                AddStairRow(rows.Actions, owner, cell, actor, pile: true);
             AppendUnderfootActions(rows.Actions, cell, actor);
             LocalShipmentReceiverPart.AppendWitnessActions(rows.Actions, cell, actor, null);
             AppendIgnitionActions(rows.Actions, cell, actor);
@@ -557,6 +598,7 @@ namespace CavesOfOoo.Core
             bool compactWorldChoices = false)
         {
             var actions = GatherActions(target, actor, compactWorldChoices);
+            AddStairRow(actions, target, cell, actor, pile: false);
             if (CanBuildCampfire(actor, cell?.ParentZone, cell)) actions.Add(CampfireBuildingRow());
             if (FieldworkActions.TillableSoil(actor, cell?.ParentZone, cell) != null
                 && FieldworkActions.FindHoe(actor, cell.ParentZone) != null)

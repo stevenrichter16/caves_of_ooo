@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-In the caves, compare C on stairs from one step away and underfoot against the travel keys. A real walk to 40,12 at depth one found only Examine and unrelated actions. Keep route finding and the world map separate from acting on a visible stair.
+Try a visible vine wall with a carried hatchet or another ordinary cutting tool, then compare the tile menu with the tool and with ordinary break. Check what can actually be cleared, what remains and whether the player can cross it after Continue. Compare a plant barrier with a stone wall before assuming anything should drop.
+
+## December 15 · Climb underfoot
+
+An earned walk found the stairs offered marking and pouring without a climb. C now explains the approach and offers the trip in both directions. The round trip with Continue matched the keys. A real loose anchor stayed inert. Connected ropes and invalid links checked natively. Focused 333/333. [Play evidence](Verification/MachineSystems/CaveStairs20261215/README.md)
 
 ## December 15 · Read the landing, then try the oil
 

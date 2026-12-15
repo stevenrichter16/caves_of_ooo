@@ -29,8 +29,7 @@ namespace CavesOfOoo.Core
 
             if (Installed)
             {
-                if (!Endpoint(zone, out var manager, out _, out _, out var other)
-                    || !other.Installed || !HasLink(manager, this) || !HasLink(manager, other))
+                if (!Connected(zone))
                     return "Both landings need to be connected before you can use this rope.";
                 return Down
                     ? "The rope is rigged. Use the ordinary stair controls to descend when the other landing is clear."
@@ -43,6 +42,10 @@ namespace CavesOfOoo.Core
                 ? "Both landings are clear. Rig the rope from here with two knotflax cord."
                 : "Both landings are clear. " + CordNeeded;
         }
+
+        internal bool Connected(Zone zone) => Installed
+            && Endpoint(zone, out var manager, out _, out _, out var other)
+            && other.Installed && HasLink(manager, this) && HasLink(manager, other);
 
         static bool HasLink(OverworldZoneManager manager, RopeShortcutPart end)
         {

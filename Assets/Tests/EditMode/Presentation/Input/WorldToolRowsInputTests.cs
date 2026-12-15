@@ -78,6 +78,112 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        static Entity PutStair(Scene s, string blueprint, bool underfoot)
+        {
+            var stair = s.Content.Factory.CreateEntity(blueprint);
+            Assert.True(s.Zone.AddEntity(stair, s.Cell.X, s.Cell.Y));
+            if (underfoot)
+            {
+                s.Zone.RemoveEntity(s.Player);
+                Assert.True(s.Zone.AddEntity(s.Player, s.Cell.X, s.Cell.Y));
+            }
+            return stair;
+        }
+
+        [TestCase("StairsUp", "ascend stairs")]
+        [TestCase("StairsDown", "descend stairs")]
+        public void LocalStairNeedsFootingAndSurvivesThePileMenu(string blueprint, string label)
+        {
+            using var s = new Scene();
+            var stair = PutStair(s, blueprint, false);
+            int tick = s.Turns.TickCount;
+            s.Open(stair);
+            var guidance = s.Actions.Single(a => a.Display.StartsWith("Step onto"));
+            Assert.True(guidance.IsDisabled);
+            StringAssert.Contains(label.Split(' ')[0], guidance.Display);
+            StringAssert.Contains("underfoot", guidance.DisabledReason);
+            s.Choose(guidance);
+            Assert.AreSame(s.Zone.GetCell(4, 4), s.Zone.GetEntityCell(s.Player));
+            s.Zone.RemoveEntity(s.Player);
+            Assert.True(s.Zone.AddEntity(s.Player, 5, 4));
+            s.Open(stair);
+            var ready = s.Actions.Single(a => a.Display == label);
+            Assert.False(ready.IsDisabled);
+            Assert.AreEqual(ActionTime.OneAction, ready.Time);
+            Assert.AreSame(ready, s.Actions[0]);
+            foreach (string item in new[] { "Torch", "FrogOil" })
+                Assert.True(s.Zone.AddEntity(s.Content.Factory.CreateEntity(item), 5, 4));
+            var pile = WorldInteractionSystem.BuildPileSummaryActions(s.Cell, s.Player);
+            Assert.AreEqual(1, pile.Count(a => a.Display == label && !a.IsDisabled));
+            Assert.True(pile.Any(a => a.Command == WorldInteractionSystem.ViewPileCommand));
+            Assert.AreEqual(tick, s.Turns.TickCount);
+        }
+
+        [TestCase("hidden")] [TestCase("fog")] [TestCase("replacement")]
+        [TestCase("move")] [TestCase("direction")] [TestCase("passage")]
+        public void LocalStairCannotRetargetWalkOrOpenTheMap(string change)
+        {
+            using var s = new Scene();
+            var stair = PutStair(s, "StairsDown", true);
+            int tick = s.Turns.TickCount;
+            s.Open(stair);
+            var row = s.Actions.Single(a => a.Display == "descend stairs");
+            switch (change)
+            {
+                case "hidden": stair.GetPart<RenderPart>().Visible = false; break;
+                case "fog": s.Cell.IsVisible = false; break;
+                case "replacement":
+                    s.Zone.RemoveEntity(stair);
+                    PutStair(s, "StairsDown", false);
+                    break;
+                case "move":
+                    s.Zone.RemoveEntity(s.Player);
+                    Assert.True(s.Zone.AddEntity(s.Player, 4, 4));
+                    break;
+                case "direction":
+                    stair.RemovePart(stair.GetPart<StairsDownPart>());
+                    Assert.True(s.Zone.AddEntity(s.Content.Factory.CreateEntity("StairsDown"), 8, 4));
+                    break;
+                case "passage": stair.AddPart(new WaterPassagePart()); break;
+            }
+            var before = s.Zone.GetEntityCell(s.Player);
+            s.Choose(row);
+            Assert.AreSame(before, s.Zone.GetEntityCell(s.Player));
+            Assert.AreSame(s.Zone, s.Ui.Input.CurrentZone);
+            Assert.IsNull(typeof(InputHandler).GetField("_stairPath", Private).GetValue(s.Ui.Input));
+            Assert.AreEqual(tick, s.Turns.TickCount);
+            Assert.False(WorldInteractionSystem.GatherCellActions(stair, s.Cell, s.Player)
+                .Any(a => a.Display == "descend stairs" && !a.IsDisabled));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void LocalStairHonorsTheReturnMarkerAndTravelCost(bool paired)
+        {
+            using var s = new Scene();
+            var stair = PutStair(s, "StairsDown", true);
+            var below = new Zone(WorldMap.GetZoneBelow(s.Zone.ZoneID));
+            if (paired) Assert.True(below.AddEntity(s.Content.Factory.CreateEntity("StairsUp"), 12, 12));
+            s.Manager.ReplaceLoadedState(new Dictionary<string, Zone> { [s.Zone.ZoneID] = s.Zone, [below.ZoneID] = below },
+                s.Zone.ZoneID, new Dictionary<string, List<ZoneConnection>>());
+            int tick = s.Turns.TickCount;
+            s.Open(stair);
+            string oldRoot = SaveGameService.SaveRootOverride;
+            string temp = System.IO.Path.Combine(Application.temporaryCachePath, "stair-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                SaveGameService.SaveRootOverride = temp;
+                s.Choose(s.Actions.Single(a => a.Display == "descend stairs"));
+                Assert.AreSame(paired ? below : s.Zone, s.Ui.Input.CurrentZone);
+                Assert.AreSame(paired ? below.GetCell(12, 12) : s.Cell, s.Ui.Input.CurrentZone.GetEntityCell(s.Player));
+                Assert.AreEqual(tick + (paired ? 10 : 0), s.Turns.TickCount);
+            }
+            finally
+            {
+                SaveGameService.SaveRootOverride = oldRoot;
+                if (System.IO.Directory.Exists(temp)) System.IO.Directory.Delete(temp, true);
+            }
+        }
+
         [Test] public void ChoosingAToolRowOnTheRealMenuRunsTheToolAndPaysExactlyOneAction()
         {
             using (var s = new Scene())

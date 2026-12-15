@@ -1537,6 +1537,12 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            TravelFromStairs(goingDown, cell);
+        }
+
+        // A local selection must never fall through to the shortcuts' path search or world map.
+        private void TravelFromStairs(bool goingDown, Cell cell)
+        {
             if (ZoneManager == null) return;
 
             var result = ZoneTransitionSystem.TransitionPlayerVertical(
@@ -3367,6 +3373,20 @@ namespace CavesOfOoo.Rendering
             {
                 MessageLog.Add($"{reachTarget.GetDisplayName()} is out of reach.");
                 _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            if (action.Command is WorldInteractionSystem.AscendStairs or WorldInteractionSystem.DescendStairs)
+            {
+                _inputState = _worldActionMenuReturnState;
+                bool down = action.Command == WorldInteractionSystem.DescendStairs;
+                if (cell?.ParentZone != CurrentZone ||
+                    !WorldInteractionSystem.CanClimbHere(action.VisibleWorldTarget, cell, PlayerEntity, down))
+                {
+                    MessageLog.Add("You cannot climb here now.");
+                    return;
+                }
+                TravelFromStairs(down, cell);
                 return;
             }
 

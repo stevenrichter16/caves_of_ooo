@@ -78,6 +78,32 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void LocalClimbIsOfferedOnlyForAConnectedRopeInItsOwnDirection()
+        {
+            var (lower, upperAnchor, lowerAnchor, manager) = MakeLandings();
+            var upper = Zone;
+            var top = upper.GetCell(LandingX, LandingY);
+            var bottom = lower.GetCell(LandingX, LandingY);
+            top.IsVisible = top.Explored = bottom.IsVisible = bottom.Explored = true;
+            List<InventoryAction> Rows(Entity owner, Cell cell)
+                => WorldInteractionSystem.GatherCellActions(owner, cell, Actor);
+            Assert.False(Rows(upperAnchor, top).Any(a => a.Name == "DescendStairs"));
+            Carry(Cord).GetPart<StackerPart>().StackCount = 2;
+            Assert.True(Act(upperAnchor, RigCommand));
+            var beside = Rows(upperAnchor, top).Single(a => a.Name == "DescendStairs");
+            Assert.True(beside.IsDisabled);
+            StringAssert.Contains("rope", beside.Display);
+            Assert.True(upper.MoveEntity(Actor, LandingX, LandingY));
+            Assert.True(Rows(upperAnchor, top).Any(a => a.Display == "climb down the rope" && !a.IsDisabled));
+            Assert.True(ZoneTransitionSystem.TransitionPlayerVertical(Actor, upper, true, LandingX, LandingY, manager).Success);
+            manager.SetActiveZone(lower);
+            Zone = SettlementRuntime.ActiveZone = lower;
+            Assert.True(Rows(lowerAnchor, bottom).Any(a => a.Display == "climb up the rope" && !a.IsDisabled));
+            manager.RemoveConnection(manager.GetConnections(UpperZoneId).Single(c => c.SourceZoneID == UpperZoneId));
+            Assert.False(Rows(lowerAnchor, bottom).Any(a => a.Name == "AscendStairs"));
+        }
+
+        [Test]
         public void ExistingTaggedStairsCannotDivertTheInstalledRopeRoundTrip()
         {
             var (lower, upperAnchor, lowerAnchor, manager) = MakeLandings();

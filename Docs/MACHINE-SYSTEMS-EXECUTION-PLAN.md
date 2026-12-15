@@ -1,3 +1,7 @@
+## December 15 · Take the stairs with C
+
+A real descent, Continue and ascent matched both travel keys at 9380, 9390 and 9400. Adjacent guidance, direct local travel, rope labels and reciprocal-link checks. Focused 333/333. Private player only. Public app unchanged. [Play evidence](Verification/MachineSystems/CaveStairs20261215/README.md)
+
 ## December 15 · The Sodden landing and Peat Works
 
 Both slates distinguish the old ferry from present uses for frog oil. The current strainer again accepts two actual gourds and returns usable lamp oil. A prior success predated the added ward-oil use. Separate private walks verified slick reeds and a refill after Continue. Focused 296/296. Public Mac unchanged. [Play evidence](Verification/MachineSystems/FerrySlate20261215/README.md)
