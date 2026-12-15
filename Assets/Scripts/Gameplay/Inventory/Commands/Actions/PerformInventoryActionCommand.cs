@@ -8,6 +8,11 @@ namespace CavesOfOoo.Core.Inventory.Commands
         private readonly string _actionCommand;
         private readonly CarriedConsumableUse _storedConsumable;
 
+        private readonly ReadableDocumentPart.StoredRead _storedRead;
+
+        internal PerformInventoryActionCommand(Entity item, ReadableDocumentPart.StoredRead read)
+            : this(item, "ReadDocument") => _storedRead = read;
+
         public string Name => "PerformInventoryAction";
 
         public PerformInventoryActionCommand(Entity item, string actionCommand)
@@ -67,7 +72,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
         {
             var actor = context.Actor;
             var zone = context.Zone;
-            if (_storedConsumable != null && !_storedConsumable.TryClaim(context, transaction))
+            if (_storedConsumable != null && !_storedConsumable.TryClaim(context, transaction)
+                || _storedRead != null && !_storedRead.Claim(context, transaction))
                 return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed,
                     "The selected item or its storage is already in use.");
 
@@ -132,6 +138,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 actionEvent.SetParameter("Actor", (object)actor);
                 actionEvent.SetParameter("Item", (object)_item);
                 actionEvent.SetParameter("Command", _actionCommand);
+                if (_storedRead != null) actionEvent.SetParameter("StoredRead", (object)_storedRead);
                 // Native Parts may join this command's receipt rather than commit
                 // a nested transaction before AfterInventoryAction has succeeded.
                 actionEvent.SetParameter("InventoryTransaction", (object)transaction);

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-The drover’s tally can be read on the grass or in the pack. At the same hedge, the open burlap sack lists it under Documents. Check whether the traveler can read it there without taking it. Keep the knowledge and story tied to a successful read. See ~/coo-verification/runs/SharedFlame20261215/next-design.md.
+At a usable outdoor fire, check how the cook row changes from one stack to a choice of foods. Compare the stack in the pack with what the fire actually offers.
+
+## December 15 · Read a document where it lies
+
+The same drover’s tally can be read on the ground, in the pack, in an open sack and inside a carried camp box. Info leaves it unread. Take still costs a turn. [Stored page checks and limits](Verification/MachineSystems/StoredTally20261215/README.md)
 
 ## December 15 · Light a campfire from a pair of torches
 

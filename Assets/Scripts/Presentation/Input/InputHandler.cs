@@ -776,6 +776,7 @@ namespace CavesOfOoo.Rendering
 
             if (_inputState == InputState.PickupOpen)
             {
+                if (TryOpenAnnouncement()) return;
                 if (InputHelper.GetKeyDown(KeyCode.F1)) { OpenPickupDetailsReader(); return; }
                 HandlePickupInput();
                 return;
@@ -5160,6 +5161,14 @@ namespace CavesOfOoo.Rendering
             // logically one burst until it reaches empty.
             if (_inputState != InputState.AnnouncementOpen)
                 _stateBeforeAnnouncement = _inputState;
+
+            // A page read from an open container returns to the same selection.
+            if (_inputState == InputState.PickupOpen && PickupUI?.IsOpen == true)
+            {
+                _decisionReaderActor = PlayerEntity;
+                _decisionReaderZone = CurrentZone;
+                PickupUI.HideForDecisionReader();
+            }
 
             // When the announcement is layering over the inventory, use
             // the UI-view overlay path — the normal SetCenteredPopupOverlayView

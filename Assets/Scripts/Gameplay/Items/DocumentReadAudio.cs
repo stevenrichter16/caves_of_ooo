@@ -6,16 +6,18 @@ namespace CavesOfOoo.Core
     {
         readonly Entity actor,document;readonly Zone zone;readonly Cell origin;
         readonly ReadableDocumentPart part;readonly string id;bool armed;
-        internal DocumentReadAudio(Entity actor,Zone zone,ReadableDocumentPart part)
-        {this.actor=actor;this.zone=zone??actor?.SpatialZone;this.part=part;document=part?.ParentEntity;id=part?.DocumentId;origin=this.zone?.GetEntityCell(actor);}
-        // A queued legacy announcement may outlive a failed inventory command.
+        readonly System.Func<bool> storedAccess;
+        internal DocumentReadAudio(Entity actor,Zone zone,ReadableDocumentPart part, System.Func<bool> storedAccess = null)
+        {this.storedAccess=storedAccess;this.actor=actor;this.zone=zone??actor?.SpatialZone;this.part=part;document=part?.ParentEntity;id=part?.DocumentId;origin=this.zone?.GetEntityCell(actor);}
         // Only the owning transaction can authorize physical paper feedback.
         internal void Arm()=>armed=true;
         bool Current()
         {
             if(!armed||actor==null||document==null||zone==null||origin==null||zone.GetEntityCell(actor)!=origin
                 ||document.GetPart<ReadableDocumentPart>()!=part||part.ParentEntity!=document||part.DocumentId!=id
-                ||document.GetPart<RenderPart>()?.Visible!=true||!part.CanReach(actor,zone))return false;
+                ||document.GetPart<RenderPart>()?.Visible!=true)return false;
+            if(storedAccess!=null)return storedAccess();
+            if(!part.CanReach(actor,zone))return false;
             if(document.SpatialZone==zone)
             {var at=zone.GetEntityCell(document);return at!=null&&at.IsVisible&&at.Explored;}
             return actor.GetPart<InventoryPart>()?.Contains(document)==true;

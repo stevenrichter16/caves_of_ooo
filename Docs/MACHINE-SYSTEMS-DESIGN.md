@@ -1,3 +1,7 @@
+## December 15 · Read without taking
+
+A visible paper in an accessible open container can be read in place. Inspecting it or attempting a read that fails grants no story or knowledge. Recheck the reader, paper and container at commit. Keep carriage and reading independent. [Play evidence](Verification/MachineSystems/StoredTally20261215/README.md)
+
 ## December 15 · Share a flame without separating torches
 
 Lighting cooking coals from an existing flame leaves that source unchanged. A stack of lit torches can supply it once. To spend fuel or extinguish a torch, choose one first. [Play evidence](Verification/MachineSystems/SharedFlame20261215/README.md)

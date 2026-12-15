@@ -41,18 +41,45 @@ namespace CavesOfOoo.Tests
   {Read();WorldAudioSettings.SfxVolume=0;Assert.True(reader.GoToPage(1));Assert.AreEqual(0,Audio.AcceptedSoundCount);WorldAudioSettings.SfxVolume=1;Audio.Update(1);Assert.AreEqual(0,Audio.AcceptedSoundCount);Assert.True(reader.GoToPage(0));Assert.AreEqual(1,Audio.AcceptedSoundCount);}
   [Test]public void ReopeningGenericReaderClearsThePreviousPhysicalContext()
   {Read();string text=(string)typeof(AnnouncementUI).GetField("_message",Private).GetValue(reader);reader.Open(text);Assert.True(reader.GoToPage(1));Assert.AreEqual(0,Audio.AcceptedSoundCount);reader.Close();Read();Flip();}
-  [Test]public void FailedOuterReadKeepsLegacyTextButCannotAuthorizePaperSound()
+  [Test]public void FailedOuterReadCannotRevealTextOrAuthorizePaperSound()
   {
-   FailAfter();Assert.False(Act(book,"ReadDocument"));OpenQueued();Assert.True(reader.GoToPage(1));Assert.AreEqual(0,Audio.AcceptedSoundCount,"queued legacy text must not bless a failed command");
+   FailAfter();Assert.False(Act(book,"ReadDocument"));Assert.False(MessageLog.HasPendingAnnouncement);Assert.AreEqual(0,Audio.AcceptedSoundCount);
    reader.Close();Actor.RemovePart(Actor.GetPart<FiftyWorldThrowAfterPart>());Read();Flip();
   }
   [TestCase(false)][TestCase(true)]public void PhysicalOriginArmsOnlyWhenItsActualParentTransactionCommits(bool commit)
   {
-   var tx=new InventoryTransaction();Stage(Actor,book,Zone,"ReadDocument",tx);OpenQueued();Assert.True(reader.GoToPage(1));Assert.AreEqual(0,Audio.AcceptedSoundCount);
-   if(commit)tx.Commit();else tx.Rollback();Assert.True(reader.GoToPage(0));Assert.AreEqual(commit?1:0,Audio.AcceptedSoundCount);tx.Commit();Assert.AreEqual(commit?1:0,Audio.AcceptedSoundCount);
+   var tx=new InventoryTransaction();Stage(Actor,book,Zone,"ReadDocument",tx);
+   Assert.False(MessageLog.HasPendingAnnouncement);Assert.AreEqual(0,Audio.AcceptedSoundCount);
+   if(commit)tx.Commit();else tx.Rollback();
+   Assert.AreEqual(commit,MessageLog.HasPendingAnnouncement);
+   if(commit){OpenQueued();Flip();}
+   tx.Commit();Assert.False(MessageLog.HasPendingAnnouncement);Assert.AreEqual(commit?1:0,Audio.AcceptedSoundCount);
   }
   [Test]public void DirectSuccessfulPublicReadArmsItsPhysicalContextImmediately()
   {Assert.True(book.GetPart<ReadableDocumentPart>().TryRead(Actor,Zone));OpenQueued();Flip();}
+  [TestCase(false)][TestCase(true)]
+  public void ReadingInTheSackReturnsToContentsAndOnlyAnAccessibleCopyTurnsPages(bool lockedAfterOpening)
+  {
+   var sack=Place("Sack");
+   var cell=Zone.GetEntityCell(sack);
+   cell.IsVisible=cell.Explored=true;
+   var bin=sack.GetPart<ContainerPart>();
+   Assert.True(Pack.RemoveObject(book));
+   Assert.True(bin.AddItem(book));
+   input.PickupUI=uiRoot.AddComponent<PickupUI>();
+   typeof(InputHandler).GetMethod("OpenContainerLoot",Private).Invoke(input,new object[]{sack,bin});
+   typeof(PickupUI).GetMethod("UseSecondaryAction",Private).Invoke(input.PickupUI,null);
+   OpenQueued();
+   bin.Locked=lockedAfterOpening;
+   Assert.True(reader.GoToPage(1));
+   Assert.AreEqual(lockedAfterOpening?0:1,Audio.AcceptedSoundCount);
+   reader.Close();
+   typeof(InputHandler).GetMethod("CloseAnnouncement",Private).Invoke(input,null);
+   Assert.True(input.PickupUI.IsOpen);
+   Assert.False(input.PickupUI.PickedUpAny);
+   Assert.AreSame(book,bin.Contents[0]);
+   Assert.False(Pack.Contains(book));
+  }
   [Test]public void GenericSemanticCannotImitateThePreparedPageRecording()
   {Router.SetWorld(Zone,Actor,true);WorldAudioHooks.Emit(WorldAudioCue.Page,Actor,Zone,10,10);Assert.AreEqual(0,Audio.AcceptedSoundCount);Read();Flip();}
  }

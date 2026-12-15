@@ -1,3 +1,7 @@
+## December 15 · The tally in the sack
+
+Read kept the same page in a wayside sack at 4360 and a carried camp box at 4600 through Continue. Taking the unread sheet from the sack cost one action. All 999 focused tests passed. Private Mac only. Next, check the food and quantity shown at a fire. [Play evidence](Verification/MachineSystems/StoredTally20261215/README.md)
+
 ## December 15 · Two lit torches beside cold coals
 
 The Workshop fire kept 9.5 fuel through Continue from both C and the pack. The pair kept 50 fuel. Fire-moss reached the same result and spent one. All 970 focused tests passed. Independent reviews and private Mac play covered the choice and an isolated traveler copy passed Continue. No public rebuild. [Play evidence](Verification/MachineSystems/SharedFlame20261215/README.md)

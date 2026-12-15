@@ -120,6 +120,16 @@ namespace CavesOfOoo.Rendering
             var zone = CurrentZone;
             var item = row.Item.Item;
             _ledgerCommandTitle = item.GetDisplayName() + " in " + row.StorageOwner.GetDisplayName();
+            var read = ReadableDocumentPart.OfferStoredRead(actor, zone, row.StorageOwner, item);
+            if (read != null)
+                AddLedgerCommand("Read", () =>
+                {
+                    if (PlayerEntity == actor && CurrentZone == zone && CurrentStorageChild(row)
+                        && InventorySystem.ExecuteCommand(read, actor, zone).Success) return;
+                    SetActionFailure("That document is no longer available.");
+                    Rebuild();
+                    Render();
+                }, item, "Leave the document here.");
             var use = CarriedConsumableUse.Offer(actor, row.StorageOwner, item, zone);
             if (use != null)
                 AddLedgerCommand(use.Label, () => UseStoredConsumable(actor, zone, row, use), item, use.Hint);

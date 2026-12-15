@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
+using CavesOfOoo.Core.Inventory;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -128,6 +129,179 @@ namespace CavesOfOoo.Tests
             e = GameEvent.New("InventoryAction"); e.SetParameter("Command", "NotRead");
             Assert.IsTrue(book.GetPart<ReadableDocumentPart>().HandleEvent(e)); e.Release();
             Assert.IsFalse(MessageLog.HasPendingAnnouncement);
+        }
+    }
+
+    public sealed class StoredDocumentTests : FiftyWorldFixture
+    {
+        const string Tally = "WaysiteNoteDrover3";
+        const string TallyId = "waysite-drover-3";
+        NarrativeStatePart previous;
+        NarrativeStatePart facts;
+
+        [SetUp] public void BeginReading()
+        {
+            previous = NarrativeStatePart.Current;
+            facts = NarrativeStatePart.Current = new NarrativeStatePart();
+            Actor.SetTag("Player");
+            var at = Zone.GetCell(11, 10);
+            at.Explored = at.IsVisible = true;
+            MessageLog.Clear();
+        }
+
+        [TearDown] public void FinishReading()
+        {
+            NarrativeStatePart.Current = previous;
+            MessageLog.Clear();
+        }
+
+        IInventoryCommand Offer(Entity item, Entity holder)
+            => ReadableDocumentPart.OfferStoredRead(Actor, Zone, holder, item);
+
+        void Unread()
+        {
+            Assert.AreEqual(0, facts.GetFact(ReadableDocumentPart.ReadFact(TallyId)));
+            Assert.False(MessageLog.HasPendingAnnouncement);
+        }
+
+        [TestCase("Sack", false)]
+        [TestCase("CampBox", true)]
+        [TestCase("BaseChest", true)]
+        [TestCase("WovenBasket", true)]
+        [TestCase("FieldSatchel", true)]
+        public void ReadEveryPortableDocumentTwiceWithoutTakingIt(string blueprint, bool carried)
+        {
+            var holder = carried ? Carry(blueprint) : Place(blueprint);
+            var bin = holder.GetPart<ContainerPart>();
+            int portable = 0, fixedCount = 0;
+            CollectionAssert.AreEquivalent(Factory.Blueprints.Values.Where(b => b.Parts.ContainsKey("ReadableDocument"))
+                .Select(b => b.Name), ReadableDocumentCatalog.All.Select(d => d.Blueprint));
+            foreach (var entry in ReadableDocumentCatalog.All)
+            {
+                var item = Factory.CreateEntity(entry.Blueprint);
+                bool mobile = item.GetPart<PhysicsPart>().Takeable;
+                Assert.True(bin.AddItem(item), entry.Blueprint);
+                int weight = Pack.GetCarriedWeight(), tick = Clock.TickCount;
+                if (!mobile)
+                {
+                    fixedCount++;
+                    Assert.IsNull(Offer(item, holder), entry.Blueprint);
+                }
+                else
+                {
+                    portable++;
+                    for (int attempt = 0; attempt < 2; ++attempt)
+                    {
+                        var read = Offer(item, holder);
+                        Assert.NotNull(read, entry.Blueprint);
+                        Assert.False(MessageLog.HasPendingAnnouncement);
+                        var result = InventorySystem.ExecuteCommand(read, Actor, Zone);
+                        Assert.True(result.Success, entry.Blueprint + " " + result.ErrorMessage);
+                        Assert.AreEqual(entry.Title + "\n\n" + entry.Text, MessageLog.ConsumeAnnouncement());
+                        Assert.AreEqual(1, facts.GetFact(ReadableDocumentPart.ReadFact(entry.Id)));
+                        Assert.AreSame(item, bin.Contents.Single());
+                        Assert.AreSame(holder, item.GetPart<PhysicsPart>().InInventory);
+                        Assert.False(Pack.Contains(item));
+                        Assert.AreEqual(weight, Pack.GetCarriedWeight());
+                        Assert.AreEqual(tick, Clock.TickCount);
+                    }
+                }
+                Assert.True(bin.RemoveItem(item));
+            }
+            Assert.AreEqual(30, portable);
+            Assert.AreEqual(9, fixedCount);
+        }
+
+        [Test]
+        public void EveryDocumentOnTheGroundReadsThroughTheFreeCommandIncludingFixedCopies()
+        {
+            foreach (var entry in ReadableDocumentCatalog.All)
+            {
+                var copy = Place(entry.Blueprint);
+                var read = WorldInteractionSystem.GatherActions(copy, Actor).Single(a => a.Command == "ReadDocument");
+                Assert.AreEqual(ActionTime.Free, read.Time, entry.Blueprint);
+                Assert.True(Act(copy, read.Command), entry.Blueprint);
+                Assert.AreEqual(entry.Title + "\n\n" + entry.Text, MessageLog.ConsumeAnnouncement());
+                Assert.AreEqual(1, facts.GetFact(ReadableDocumentPart.ReadFact(entry.Id)));
+                Assert.True(Zone.RemoveEntity(copy));
+            }
+        }
+
+        [Test]
+        public void AFullPackDoesNotBlockReadingOrTeachByPreview()
+        {
+            var holder = Place("Sack");
+            var tally = Factory.CreateEntity(Tally);
+            Assert.True(holder.GetPart<ContainerPart>().AddItem(tally));
+            Pack.MaxWeight = 0;
+            var read = Offer(tally, holder);
+            Assert.NotNull(read);
+            Unread();
+            Assert.True(InventorySystem.ExecuteCommand(read, Actor, Zone).Success);
+            Assert.AreEqual(1, facts.GetFact(ReadableDocumentPart.ReadFact(TallyId)));
+            Assert.True(holder.GetPart<ContainerPart>().Contents.Contains(tally));
+        }
+
+        [TestCase("FireMoss")][TestCase("GodRecipeBook")]
+        public void OtherItemsDoNotOfferAStory(string blueprint)
+        {
+            var holder = Place("Sack");
+            var item = Factory.CreateEntity(blueprint);
+            Assert.NotNull(item);
+            Assert.True(holder.GetPart<ContainerPart>().AddItem(item));
+            Assert.IsNull(Offer(item, holder));
+            Unread();
+        }
+
+        [TestCase("pack")][TestCase("ground")][TestCase("hidden")][TestCase("page")][TestCase("moved")]
+        public void InterruptingOrdinaryReadingNeverShowsTheStoryOrTeachesIt(string change)
+        {
+            var item = change == "pack" ? Carry(Tally) : Place(Tally);
+            if (change == "pack" || change == "ground") FailAfter();
+            else Actor.AddPart(new KindlingCallbackPart { Callback = () =>
+            {
+                if (change == "hidden") Zone.GetEntityCell(item).IsVisible = false;
+                if (change == "page") item.GetPart<ReadableDocumentPart>().DocumentId = "codex-01";
+                if (change == "moved") Zone.RemoveEntity(item);
+            } });
+            Assert.False(Act(item, "ReadDocument"));
+            Unread();
+        }
+
+        [Test]
+        public void StoredChoiceRechecksCustody([Values(false,true)] bool late,
+            [Values("lock","hide","reserve","swap","alias","moved","changed","other","taken","list","owner","payload")] string change)
+        {
+            var holder = Place("Sack");
+            var item = Factory.CreateEntity(Tally);
+            var bin = holder.GetPart<ContainerPart>();
+            Assert.True(bin.AddItem(item));
+            var read = Offer(item, holder);
+            Assert.NotNull(read);
+            void Change()
+            {
+                switch (change)
+                {
+                    case "lock": bin.Locked = true; break;
+                    case "hide": Zone.GetEntityCell(holder).IsVisible = false; break;
+                    case "reserve": holder.AddPart(new LocalPorterReservationPart()); break;
+                    case "swap": bin.Contents[0] = Factory.CreateEntity(Tally); break;
+                    case "alias": Carry("FireMoss").ID = item.ID; break;
+                    case "moved": Zone.RemoveEntity(holder); break;
+                    case "changed": item.ID += "-changed"; break;
+                    case "other": item.GetPart<PhysicsPart>().InInventory = Actor; break;
+                    case "taken": bin.RemoveItem(item); Pack.AddObject(item); break;
+                    case "list": bin.Contents = bin.Contents.ToList(); break;
+                    case "owner": holder.ID += "-changed"; break;
+                    case "payload": item.GetPart<ReadableDocumentPart>().DocumentId = "codex-01"; break;
+                }
+            }
+            if (late) Actor.AddPart(new KindlingCallbackPart { Callback = Change });
+            else Change();
+            Assert.False(InventorySystem.ExecuteCommand(read, Actor, Zone).Success);
+            Unread();
+            Assert.AreEqual(0, facts.GetFact(ReadableDocumentPart.ReadFact("codex-01")));
+            if (change == "taken") Assert.True(Pack.Contains(item));
         }
     }
 }

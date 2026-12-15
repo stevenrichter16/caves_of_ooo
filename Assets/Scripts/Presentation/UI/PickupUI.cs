@@ -65,7 +65,7 @@ namespace CavesOfOoo.Rendering
         private int RowsTop => LedgerRowsTop + (_openedStorage != null ? LedgerStorageTabsHeight : 0);
         private Rect ContentsTab => new Rect(LedgerInset, LedgerRowsTop, 165, 29);
         private Rect DepositTab => new Rect(ContentsTab.xMax + 8, LedgerRowsTop, 190, 29);
-        private Rect TakeOneButton
+        private Rect SecondaryButton
         {
             get
             {
@@ -74,6 +74,22 @@ namespace CavesOfOoo.Rendering
                     + (RowCount > visible ? LedgerCounterHeight : 0);
                 return new Rect(LedgerWidth - LedgerInset - 150, top + 8, 150, 29);
             }
+        }
+
+        // Single documents and divisible stacks share the secondary control.
+        // Retain the command shown for this row so a stale read never becomes a take.
+        private IInventoryCommand _selectedRead;
+        private bool HasSecondaryAction => _selectedRead != null || CanTakeOneSelected();
+        private string SecondaryLabel => _selectedRead != null ? "Read" : "Take one";
+
+        private IInventoryCommand SelectedRead()
+        {
+            if (!_isOpen || _depositing || _openedStorage == null
+                || _cursorIndex < 0 || _cursorIndex >= RowCount) return null;
+            int index = RowAt(_cursorIndex).ItemIndex;
+            if (index < 0 || index >= _items.Count || !_items[index].HasPart<ReadableDocumentPart>()
+                || !StorageAccessible()) return null;
+            return ReadableDocumentPart.OfferStoredRead(PlayerEntity, CurrentZone, _sourceContainer, _items[index]);
         }
 
         private bool CanTakeOneSelected()
@@ -179,6 +195,7 @@ namespace CavesOfOoo.Rendering
             HideForDecisionReader();
             _isOpen = false;
             _items.Clear();
+            _selectedRead = null;
             _sourceContainer = null;
             _openedStorage = null;
             _openedStorageCell = null;
@@ -215,7 +232,7 @@ namespace CavesOfOoo.Rendering
             if (InputHelper.GetKeyDown(KeyCode.Alpha1) || NativeGamepadInput.GetKeyDown(KeyCode.I))
             {
                 ClosingActivationKey = InputHelper.GetKeyDown(KeyCode.Alpha1) ? KeyCode.Alpha1 : KeyCode.I;
-                TakeOneSelected();
+                UseSecondaryAction();
                 return;
             }
 
@@ -235,10 +252,10 @@ namespace CavesOfOoo.Rendering
                     if (ContentsTab.Contains(point)) { ShowStorageSide(depositing: false); return; }
                     if (DepositTab.Contains(point)) { ShowStorageSide(depositing: true); return; }
                 }
-                if (clicked && CanTakeOneSelected() && _ledgerView != null
-                    && _ledgerView.TryPoint(pointer, out var onePoint) && TakeOneButton.Contains(onePoint))
+                if (clicked && HasSecondaryAction && _ledgerView != null
+                    && _ledgerView.TryPoint(pointer, out var onePoint) && SecondaryButton.Contains(onePoint))
                 {
-                    TakeOneSelected();
+                    UseSecondaryAction();
                     return;
                 }
                 pointerRow = clicked || pointer != _lastLedgerPointer ? GetLedgerRow(pointer) : -1;
@@ -247,12 +264,12 @@ namespace CavesOfOoo.Rendering
             else
             {
                 clicked = Input.GetMouseButtonDown(0);
-                if (clicked && CanTakeOneSelected() && CenteredPopupLayout.ScreenToGrid(PopupCamera, Tilemap,
+                if (clicked && HasSecondaryAction && CenteredPopupLayout.ScreenToGrid(PopupCamera, Tilemap,
                     Input.mousePosition, out int oneX, out int oneY)
                     && oneY == _worldTopY - Mathf.Min(Mathf.Max(RowCount, 1), POPUP_MAX_VISIBLE) - 5
                     && oneX >= _worldOriginX + 1 && oneX < _worldOriginX + 18)
                 {
-                    TakeOneSelected();
+                    UseSecondaryAction();
                     return;
                 }
                 if (clicked && _openedStorage != null && CenteredPopupLayout.ScreenToGrid(PopupCamera, Tilemap,
@@ -349,6 +366,22 @@ namespace CavesOfOoo.Rendering
             }
 
             Render();
+        }
+
+        private void UseSecondaryAction()
+        {
+            if (_selectedRead != null)
+            {
+                var result = InventorySystem.ExecuteCommand(_selectedRead, PlayerEntity, CurrentZone);
+                if (!result.Success)
+                {
+                    _statusMessage = "That document is no longer available.";
+                    _storedSuccessfully = false;
+                    Render();
+                }
+                return;
+            }
+            TakeOneSelected();
         }
 
         private void TakeOneSelected()
@@ -594,13 +627,14 @@ namespace CavesOfOoo.Rendering
         {
             int totalRows = RowCount;
             int visibleCount = Mathf.Min(totalRows > 0 ? totalRows : 1, POPUP_MAX_VISIBLE);
-            _popupH = visibleCount + 6 + (CanTakeOneSelected() ? 1 : 0);
+            _popupH = visibleCount + 6 + (HasSecondaryAction ? 1 : 0);
             _worldOriginX = CenteredPopupLayout.GetCenteredOriginX(POPUP_W);
             _worldTopY = CenteredPopupLayout.GetCenteredTopY(_popupH);
         }
 
         private void Render()
         {
+            _selectedRead = SelectedRead();
             // Erase the previous draw FIRST, using the rectangle we recorded
             // when we painted it. Re-computing the popup position below
             // updates _worldOriginX/_worldTopY/_popupH to the NEW values, so
@@ -697,9 +731,9 @@ namespace CavesOfOoo.Rendering
             string actions = _depositing ? " [Enter]store [F1]info [Esc/g]close" : " [Enter]take [Tab]all [F1]info [Esc/g]close";
             DrawText(0, borderH, actions, QudColorParser.Gray);
 
-            bool canTakeOne = CanTakeOneSelected();
-            if (canTakeOne)
-                DrawText(1, borderH + 1, NativeGamepadInput.IsConnected ? "[X] Take one" : "[1] Take one", QudColorParser.BrightYellow);
+            bool secondary = HasSecondaryAction;
+            if (secondary)
+                DrawText(1, borderH + 1, (NativeGamepadInput.IsConnected ? "[X] " : "[1] ") + SecondaryLabel, QudColorParser.BrightYellow);
 
             // An action result takes precedence over the selected load preview.
             string status = StatusLine(out bool warning);
@@ -707,7 +741,7 @@ namespace CavesOfOoo.Rendering
             {
                 if (status.Length > POPUP_W - 2)
                     status = status.Substring(0, POPUP_W - 2);
-                DrawText(1, borderH + 1 + (canTakeOne ? 1 : 0), status, warning ? QudColorParser.BrightRed
+                DrawText(1, borderH + 1 + (secondary ? 1 : 0), status, warning ? QudColorParser.BrightRed
                     : _storedSuccessfully ? QudColorParser.BrightGreen : QudColorParser.Gray);
             }
 
@@ -769,13 +803,13 @@ namespace CavesOfOoo.Rendering
                     $"{RowAt(_scrollOffset).ShortcutIndex + 1}–{end} of {_items.Count}", LMuted, 16, TextAnchor.MiddleRight);
             }
             string status = StatusLine(out bool warning);
-            bool canTakeOne = CanTakeOneSelected();
+            bool secondary = HasSecondaryAction;
             if (!string.IsNullOrEmpty(status))
                 _ledgerView.Label(new Rect(LedgerInset, rowsEnd + counterHeight,
-                        LedgerWidth - 2 * LedgerInset - (canTakeOne ? 160 : 0), LedgerStatusHeight),
+                        LedgerWidth - 2 * LedgerInset - (secondary ? 160 : 0), LedgerStatusHeight),
                     status, warning ? LRed : _storedSuccessfully ? LGreen : LMuted, 18, wrap: true);
-            if (canTakeOne)
-                RenderStorageTab(TakeOneButton, controller ? "Take one [X]" : "Take one [1]", active: false);
+            if (secondary)
+                RenderStorageTab(SecondaryButton, SecondaryLabel + (controller ? " [X]" : " [1]"), active: false);
             _ledgerView.End();
         }
 

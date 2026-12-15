@@ -1,3 +1,7 @@
+## December 15 · Leave a clue for the next traveler
+
+A traveler can follow the drover’s honey tip and leave the page at the hedge. Taking the tally along for later remains a separate decision. Learning the words does not reveal the state of a distant hive. [Play evidence](Verification/MachineSystems/StoredTally20261215/README.md)
+
 ## December 15 · Save the moss for the road
 
 Leave both torches together and light the coals from the pack. A nearby fire and a carried flame both let the traveler save the last striker charge or a piece of fire-moss. [Play evidence](Verification/MachineSystems/SharedFlame20261215/README.md)
