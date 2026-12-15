@@ -27,10 +27,10 @@ namespace CavesOfOoo.Tests
     {
         private static EntityFactory _factory;
 
-        /// <summary>The six, and the Strength each one demands. Kept
+        /// <summary>The freight props and the Strength each one demands. Kept
         /// literal rather than computed: if someone retunes a weight, this
         /// table should FAIL rather than silently agree with them.</summary>
-        private static readonly (string blueprint, int weight, int needsStrength)[] Haulables =
+        internal static readonly (string blueprint, int weight, int needsStrength)[] Haulables =
         {
             ("FallenBeam", 60, 8),
             ("HaulBarrel", 75, 10),

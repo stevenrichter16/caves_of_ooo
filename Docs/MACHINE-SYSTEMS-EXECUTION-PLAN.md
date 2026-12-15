@@ -1,3 +1,7 @@
+## December 15 · Know the cost of a haul before taking hold
+
+The stone coffer now explains its fixed lid and Strength threshold. A direct pull and a sled-assisted pull moved the same stocked Peat Works locker one square. The loaded locker and all six goods survived Continue. C and the pack preview the benefit of the sled. The public Mac remains at 88e44dbb4. [Play evidence](Verification/MachineSystems/HaulRequirements20261215/README.md)
+
 ## December 15 · Count the liquid beneath the steam
 
 C and Examine now show the selected nearby pool's remaining liquid. At the workshop the same single measure could be reclaimed from hot ash through the pack or from grass through C. A separate four-measure brine pour and refill survived Continue. The focused rerun passed 1,094 cases. Private Mac and traveler-copy checks only. Public build stays at 88e44dbb4. [Play evidence](Verification/MachineSystems/PuddleAmount20261215/README.md)

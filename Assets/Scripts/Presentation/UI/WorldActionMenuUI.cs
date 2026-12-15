@@ -241,17 +241,17 @@ namespace CavesOfOoo.Rendering
             _target = target;
             _cell = cell;
             _titleOverride = string.IsNullOrWhiteSpace(title) ? null : title;
-            _statusLines.Clear();
-            if (_titleOverride == null)
-                _statusLines.AddRange(BuildStatusLinesFor(target, cell, zone, actor));
-            else if (_titleOverride == WorldMenuLayout.Title(WorldMenuLayout.Brew))
-                _statusLines.AddRange(BrewMenuReadout.Lines(actor));
             // Physical occupancy cannot distinguish a pile summary from the
             // selected owner's menu after the player chooses an exact target.
             _cellIsPile = _titleOverride == null && isPileSummary;
             _actions.Clear();
             if (actions != null)
                 _actions.AddRange(actions);
+            _statusLines.Clear();
+            if (_titleOverride == null)
+                _statusLines.AddRange(BuildStatusLinesFor(target, cell, zone, actor, _cellIsPile || IsTargetPicker));
+            else if (_titleOverride == WorldMenuLayout.Title(WorldMenuLayout.Brew))
+                _statusLines.AddRange(BrewMenuReadout.Lines(actor));
             int finish = _actions.FindIndex(a => a?.Command == "CraftKit");
             _hasForgeFinish = finish >= 0;
             if (_hasForgeFinish && finish != _actions.Count - 1)
@@ -543,7 +543,8 @@ namespace CavesOfOoo.Rendering
         /// "...and N more" tail — Examine carries the full
         /// list.</para>
         /// </summary>
-        public static List<string> BuildStatusLinesFor(Entity target, Cell cell, Zone zone, Entity viewer = null)
+        public static List<string> BuildStatusLinesFor(Entity target, Cell cell, Zone zone, Entity viewer = null,
+            bool? summarizeCell = null)
         {
             var lines = new List<string>();
             CellStatusReadout.AppendAfflictionLines(target, lines);
@@ -583,8 +584,13 @@ namespace CavesOfOoo.Rendering
                 if (fuelLine != null) { lines.Insert(0, fuelLine); fuelRows = 1; }
             }
 
-            // A station says the live state of what the menu is for (a still's mix and what it would make). Not on a pile summary, and only for a viewer who can act.
-            if (viewer != null && target != null && !(cell != null && WorldInteractionSystem.IsPileCell(cell)))
+            // Without an explicit selection a pile has no single owner. After a pick,
+            // recheck the exact visible target before showing its own menu status.
+            bool pile = WorldInteractionSystem.IsPileCell(cell);
+            if (viewer != null && target != null && summarizeCell != true
+                && (!pile || summarizeCell == false && CellStatusReadout.IsDisclosedCell(zone, cell)
+                    && WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)
+                    && WorldResourceActions.Nearby(viewer, target, zone)))
             {
                 var station = new List<string>(); StateReader.CollectMenuStatus(target, zone, cell, viewer, station);
                 lines.InsertRange(fuelRows, station);

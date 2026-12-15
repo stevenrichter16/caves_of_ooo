@@ -201,7 +201,7 @@ namespace CavesOfOoo.Core
         /// <see cref="DragVerdict.NotAdjacent"/>, because walking closer
         /// will not help.
         /// </summary>
-        private static DragVerdict Evaluate(Entity actor, Entity target, Zone zone)
+        internal static DragVerdict Evaluate(Entity actor, Entity target, Zone zone)
         {
             DragVerdict basic = DragRules.CanDrag(actor, target);
             if (basic != DragVerdict.Ok) return basic;
@@ -248,28 +248,46 @@ namespace CavesOfOoo.Core
         /// one.</para>
         /// </summary>
         public static int PenaltyFor(Entity load)
+            => PenaltyFor(DragRules.WeightOf(load), CargoSledSupport.Assists(load));
+
+        private static int PenaltyFor(int weight, bool assisted)
         {
-            int weight = DragRules.WeightOf(load);
             if (weight <= 0) return 0;
             long penalty = (long)weight * PenaltyPerTenWeight / 10;
-            if (CargoSledSupport.Assists(load)) penalty /= 2;
+            if (assisted) penalty /= 2;
             return (int)System.Math.Min(int.MaxValue, penalty);
         }
 
-        /// <summary>Apply (positive) or lift (negative) a speed penalty,
-        /// clamped so hauling never reduces Speed below
-        /// <see cref="MinimumHaulingSpeed"/>.</summary>
-        private static int ApplySpeedPenalty(Entity actor, int delta)
+        // A traveler's own Speed minimum or maximum can also clip the effect.
+        // Read the same Stat calculation without ever altering the live grip.
+        private static int SpeedWithPenalty(Entity actor, int delta)
+        {
+            var speed = actor?.GetStat("Speed");
+            if (speed == null) return 0;
+            var projected = new Stat(speed) { Penalty = speed.Penalty + delta };
+            return projected.Value;
+        }
+
+        internal static int PreviewSpeed(Entity actor, int weight, bool assisted) =>
+            SpeedWithPenalty(actor, ClampedPenalty(actor, PenaltyFor(weight, assisted)));
+
+        internal static int CurrentSpeedLoss(Entity actor) =>
+            SpeedWithPenalty(actor, -actor.GetPart<DragPart>().AppliedPenalty) - actor.GetStatValue("Speed");
+
+        private static int ClampedPenalty(Entity actor, int delta)
         {
             var speed = actor?.GetStat("Speed");
             if (speed == null || delta <= 0) return 0;
 
             int headroom = speed.Value - MinimumHaulingSpeed;
-            if (headroom <= 0) return 0;
-            if (delta > headroom) delta = headroom;
+            return System.Math.Max(0, System.Math.Min(headroom, delta));
+        }
 
-            speed.Penalty += delta;
-            return delta;
+        private static int ApplySpeedPenalty(Entity actor, int delta)
+        {
+            int applied = ClampedPenalty(actor, delta);
+            if (applied > 0) actor.GetStat("Speed").Penalty += applied;
+            return applied;
         }
 
         /// <summary>Remove whatever penalty this DragPart actually applied.

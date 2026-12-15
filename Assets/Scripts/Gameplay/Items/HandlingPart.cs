@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
@@ -7,11 +8,11 @@ namespace CavesOfOoo.Core
     /// GripType describes intended hand usage; other fields gate carry/throw behavior.
     ///
     /// Also declares a "Throw" action on the world action menu when the item
-    /// is <see cref="Throwable"/>. Selecting Throw routes to the throw popup
+    /// is both carryable and throwable. Selecting Throw routes to the throw popup
     /// (InputHandler.ExecuteWorldActionSelection special-cases the command
     /// because throwing needs a target cell that only comes after aiming).
     /// </summary>
-    public sealed class HandlingPart : Part, IInventoryActionReceiptOwner
+    public sealed class HandlingPart : Part, IInventoryActionReceiptOwner, IDescribeQuickWorldState, IMenuStatus
     {
         public override string Name => "Handling";
 
@@ -24,12 +25,82 @@ namespace CavesOfOoo.Core
         public int MinThrowStrength = 0;
         public int CarryMovePenalty = 0;
 
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 40;
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            string text = DescribeState(context);
+            if (text != null) lines.Add(text);
+        }
+
+        public string DescribeState(DescribeContext context)
+        {
+            var load = ParentEntity;
+            if (Carryable || load == null || context?.Owner != load || load.GetPart<HandlingPart>() != this
+                || load.GetPart<PhysicsPart>()?.Takeable != false || load.HasTag("Creature")
+                || LocalPorterReservationPart.Blocks(load) || load.HasPart<GuestLockerPart>()
+                || SecondExplorationActions.Special(load) || load.GetPart<DestructiblePart>()?.Gone == true)
+                return null;
+
+            var box = load.GetPart<ContainerPart>();
+            var cargo = load.GetPart<ContainerLoadPart>();
+            if (box?.IsLocked == true || cargo != null && (cargo.ParentEntity != load || box?.ParentEntity != load)
+                || load.GetPart<SledLoadPart>() is SledLoadPart link && !CargoSledSupport.Paired(load, link.Sled))
+                return null;
+
+            var actor = context.Viewer;
+            var zone = context.Zone;
+            var cell = context.Cell;
+            // Preserve the original weight-only quick description on real loaded containers.
+            if (actor == null)
+            {
+                if (cargo == null || !WorldResourceActions.Ground(load, zone)) return null;
+                int total = DragRules.WeightOf(load);
+                return total == int.MaxValue ? null : $"Haul weight: {total} lb.";
+            }
+            if (!CellStatusReadout.IsDisclosedCell(zone, cell)
+                || !WorldResourceActions.DisclosedGroundOccupant(load, zone, cell)
+                || !WorldResourceActions.Nearby(actor, load, zone)
+                || SpatialQuery.DistanceToCell(zone, actor, cell.X, cell.Y) > 1) return null;
+
+            int weight = DragRules.WeightOf(load);
+            if (weight == int.MaxValue) return null;
+            string lid = box != null ? "" : load.BlueprintName switch
+            {
+                "StoneCoffer" => "The lid is fixed shut. ",
+                "HaulBarrel" => "The barrel is sealed. ",
+                _ => ""
+            };
+            string summary = $"{lid}Haul weight: {weight} lb. ";
+            if (DragSystem.GetDragged(actor) == load && DragSystem.GetDragger(load) == actor)
+            {
+                int paid = DragSystem.CurrentSpeedLoss(actor);
+                return summary + (paid > 0 ? $"Hauling. Speed reduced by {paid}." : "Hauling. Speed unchanged.");
+            }
+            int required = DragRules.RequiredStrength(weight, MinLiftStrength);
+            switch (DragSystem.Evaluate(actor, load, zone))
+            {
+                case DragVerdict.TakenByAnother: return summary + "Already being hauled.";
+                case DragVerdict.HandsFull: return summary + "Let go of your current load first.";
+                case DragVerdict.TooHeavy:
+                case DragVerdict.NotStrongEnough:
+                    return summary + $"Requires Strength {required}. You have {actor.GetStatValue("Strength")}.";
+                case DragVerdict.Ok:
+                    int now = actor.GetStatValue("Speed");
+                    int after = DragSystem.PreviewSpeed(actor, weight, CargoSledSupport.Assists(load));
+                    return summary + $"Requires Strength {required}. " +
+                        (after == now ? "Speed unchanged." : $"Speed {now} to {after}.");
+                default: return null;
+            }
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
             {
                 var actions = e.GetParameter<InventoryActionList>("Actions");
-                if (Throwable)
+                if (Throwable && Carryable)
                 {
                     // Priority 15 — above Examine (0), Chat (10), below Open (30).
                     // Hotkey 't' doesn't collide with Open/o, Chat/c, Examine/x.
@@ -75,7 +146,7 @@ namespace CavesOfOoo.Core
                 return;
             }
 
-            if (DragSystem.IsDragging(actor)) return;   // hands already full
+            if (DragSystem.IsDragging(actor) || DragSystem.IsBeingDragged(ParentEntity)) return;
             if (DragRules.CanDrag(actor, ParentEntity) != DragVerdict.Ok) return;
 
             actions.AddAction("Haul", "haul", HaulCommand, 'g', 20);

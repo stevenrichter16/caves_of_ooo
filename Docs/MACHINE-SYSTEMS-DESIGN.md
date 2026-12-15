@@ -1,3 +1,7 @@
+## December 15 · Keep freight, contents and handling separate
+
+Use the actual haul verdict, grip requirement, loaded weight and actor's Speed limits in C and Examine. A sled adds weight before reducing the penalty. A movable object offers storage only when it actually has a container. On a pile, bind the status to the selected owner. No new machine or route eligibility follows from these local checks. [Play evidence](Verification/MachineSystems/HaulRequirements20261215/README.md)
+
 ## December 15 · Read the pool separately from the surface
 
 A visible pool reports its own finite amount even without a suitable flask. The C menu keeps vessel requirements separate. Examine and C distinguish the physical amount from frozen or mixed conditions. Steam can replace a surface coating without emptying the pool. Existing oil, well, draw point and tray units remain local to their sources. No machine or recipe requirements changed. [Play evidence](Verification/MachineSystems/PuddleAmount20261215/README.md)

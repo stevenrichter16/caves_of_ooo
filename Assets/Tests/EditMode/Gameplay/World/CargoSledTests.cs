@@ -19,6 +19,217 @@ namespace CavesOfOoo.Tests
         Entity Sled()=>Carry("CargoSled");
         Entity Load(string name="FallenBeam")=>Place(name);
         void Fit(Entity sled)=>Assert.True(Act(sled,Choice(sled,"FitCargoSled|")));
+        string Status(Entity load)
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            StateReader.CollectMenuStatus(load, Zone, Zone.GetEntityCell(load), Actor, lines);
+            return string.Join(" ", lines);
+        }
+
+        [Test]
+        public void EveryFreightPropNamesItsActualGripAndSpeedBeforeTakingHold()
+        {
+            foreach (var (name, weight, threshold) in HaulableContentTests.Haulables)
+            {
+                var load = Load(name);
+                var cell = Zone.GetEntityCell(load);
+                Actor.GetStat("Strength").BaseValue = threshold - 1;
+                string weak = Status(load);
+                Assert.That(weak, Does.Contain($"Requires Strength {threshold}").And.Contain($"You have {threshold-1}"), name);
+                Assert.False(Actions(load).Any(a => a.Command == HandlingPart.HaulCommand), name);
+                Assert.That(weak.Contains("fixed shut"), Is.EqualTo(name == "StoneCoffer"));
+                Assert.That(weak.Contains("barrel is sealed"), Is.EqualTo(name == "HaulBarrel"));
+                Actor.GetStat("Strength").BaseValue = threshold;
+                string ready = Status(load);
+                Assert.That(ready, Does.Contain($"Haul weight: {weight} lb").And.Contain($"Requires Strength {threshold}"), name);
+                Assert.That(ExamineDocumentBuilder.BuildWorld(load, Zone, cell, Actor).ToPlainText(), Does.Contain(ready), name);
+                Assert.True(Actions(load).Any(a => a.Command == HandlingPart.HaulCommand), name);
+                Assert.That(Actor.GetStatValue("Speed"), Is.EqualTo(100));
+                Assert.That(DragSystem.TryGrab(Actor, load, Zone), Is.EqualTo(DragVerdict.Ok));
+                int speed = Actor.GetStatValue("Speed");
+                Assert.That(ready, Does.Contain($"Speed 100 to {speed}"), name);
+                Assert.That(Status(load), Does.Contain($"Speed reduced by {100-speed}").And.Not.Contain("Speed 100 to"), name);
+                DragSystem.Release(Actor);
+                Assert.That(Status(load), Is.EqualTo(ready), name);
+                Assert.True(Zone.RemoveEntity(load));
+            }
+        }
+
+        [Test]
+        public void SledChoiceAndFittedReaderAccountForSixPoundsAndTheSpeedFloor()
+        {
+            var load = Load("StoneCoffer");
+            var sled = Sled();
+            Actor.GetStat("Strength").BaseValue = 14;
+            Assert.False(Actions(sled).Any(a => a.Command.StartsWith("FitCargoSled|")));
+            Actor.GetStat("Strength").BaseValue = 15;
+            Assert.That(Actions(sled).Single(a => a.Command.StartsWith("FitCargoSled|")).Hint,
+                Does.Contain("Speed 56 without").And.Contain("77 with"));
+            Fit(sled);
+            Assert.That(Status(load), Does.Contain("116 lb").And.Contain("Strength 15").And.Contain("Speed 100 to 77"));
+            sled.ApplyEffect(new BrokenEffect());
+            Assert.That(Status(load), Does.Contain("116 lb").And.Contain("Speed 100 to 54"));
+            var speed = Actor.GetStat("Speed");
+            speed.BaseValue = 30;
+            Assert.That(speed.Min, Is.EqualTo(25));
+            Assert.That(Status(load), Does.Contain("Speed 30 to 25"));
+            Assert.That(DragSystem.TryGrab(Actor, load, Zone), Is.EqualTo(DragVerdict.Ok));
+            Assert.That(speed.Value, Is.EqualTo(25));
+            Assert.That(Status(load), Does.Contain("Speed reduced by 5"));
+            DragSystem.Release(Actor);
+            Assert.That(speed.Value, Is.EqualTo(30));
+            speed.Min = 0;
+            Assert.That(Status(load), Does.Contain("Speed 30 to 20"));
+            speed.BaseValue = speed.Max + 60;
+            Assert.That(Status(load), Does.Contain("Speed unchanged"));
+        }
+
+        [Test]
+        public void RealContainersKeepStorageAndLegacyFreightCannotOfferAnImpossibleThrow()
+        {
+            var locker = Load("SoddenWorksLocker");
+            locker.AddPart(new HandlingPart { Weight = 40, Carryable = false });
+            locker.AddPart(new ContainerLoadPart());
+            var box = locker.GetPart<ContainerPart>();
+            var cord = Factory.CreateEntity("KnotflaxCord");
+            Assert.True(box.AddItem(cord));
+            Assert.That(Status(locker), Does.Contain($"Haul weight: {40+HandlingService.GetWeight(cord)} lb").And.Not.Contain("fixed shut"));
+            Assert.True(CellMenu(11,10).Any(a => a.Command == HandlingPart.HaulCommand));
+            Assert.False(CellMenu(11,10).Any(a => a.Command == "Throw"));
+            box.Locked = true;
+            Assert.That(Status(locker), Does.Not.Contain("Haul weight:"));
+            box.Locked = false;
+            cord.GetPart<PhysicsPart>().InInventory = Actor;
+            Assert.That(Status(locker), Does.Not.Contain("Haul weight:"));
+            var loose = Place("Bone", 10,11);
+            if (!loose.HasPart<HandlingPart>()) loose.AddPart(new HandlingPart());
+            Assert.True(Actions(loose).Any(a => a.Command == "Throw"));
+            Assert.That(Status(loose), Does.Not.Contain("Haul weight:"));
+        }
+
+        [Test]
+        public void PileNamesNoFreightCostUntilTheTravelerSelectsTheLoadRatherThanTheSled()
+        {
+            var load = Load();
+            var sled = Sled();
+            Fit(sled);
+            var cell = Zone.GetEntityCell(load);
+            Assert.True(WorldInteractionSystem.IsPileCell(cell, Actor));
+            var root = new UnityEngine.GameObject("sled menu");
+            try
+            {
+                var menu = root.AddComponent<CavesOfOoo.Rendering.WorldActionMenuUI>();
+                var status = typeof(CavesOfOoo.Rendering.WorldActionMenuUI).GetField("_statusLines",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                string Read() => string.Join(" ", (System.Collections.Generic.List<string>)status.GetValue(menu));
+                menu.Open(Actor, load, cell, WorldInteractionSystem.GatherActions(load, Actor), Zone, isPileSummary:true);
+                Assert.That(Read(), Does.Not.Contain("Haul weight:"));
+                menu.Open(Actor, load, cell, WorldInteractionSystem.BuildTargetPickerActions(cell, Actor), Zone);
+                Assert.True(menu.IsTargetPicker);
+                Assert.That(Read(), Does.Not.Contain("Haul weight:"));
+                menu.Open(Actor, sled, cell, WorldInteractionSystem.GatherActions(sled, Actor), Zone);
+                Assert.That(Read(), Does.Not.Contain("Haul weight:"));
+                menu.Open(Actor, load, cell, WorldInteractionSystem.GatherActions(load, Actor), Zone);
+                Assert.That(Read(), Does.Contain("Haul weight: 66 lb").And.Contain("Speed 100 to 87"));
+                load.GetPart<RenderPart>().Visible = false;
+                menu.Open(Actor, load, cell, WorldInteractionSystem.GatherActions(load, Actor), Zone);
+                Assert.That(Read(), Does.Not.Contain("Haul weight:"));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void TheNearEndOfTheActualThreeCellPipeReportsOneHaulCost()
+        {
+            var zone = new Zone(MultiCellPilotRuntime.ZoneID);
+            Assert.True(MultiCellPilotRuntime.Ensure(zone, Factory));
+            var pipe = MultiCellPilotRuntime.FindOwner(zone, "movable-copper-pipe");
+            var viewer = Factory.CreateEntity("Player");
+            viewer.GetStat("Strength").BaseValue = 16;
+            viewer.GetStat("Speed").BaseValue = 100;
+            Assert.True(zone.AddEntity(viewer, 71, 3));
+            var near = zone.GetCell(70, 3);
+            var far = zone.GetCell(68, 3);
+            near.Explored = near.IsVisible = far.Explored = far.IsVisible = true;
+            var notes = new System.Collections.Generic.List<string>();
+            StateReader.CollectMenuStatus(pipe, zone, far, viewer, notes);
+            Assert.That(notes, Is.Empty);
+            StateReader.CollectMenuStatus(pipe, zone, near, viewer, notes);
+            Assert.That(notes.Single(), Does.Contain("60 lb").And.Contain("Strength 8").And.Contain("Speed 100 to 76"));
+            Assert.AreEqual(DragVerdict.Ok, DragSystem.TryGrab(viewer, pipe, zone));
+            Assert.AreEqual(76, viewer.GetStatValue("Speed"));
+        }
+
+        [Test]
+        public void AHiddenLoadCannotBeIdentifiedOrFittedFromAnEarlierSledChoice()
+        {
+            var load = Load();
+            var sled = Sled();
+            var command = Choice(sled, "FitCargoSled|");
+            load.GetPart<RenderPart>().Visible = false;
+            Assert.That(Status(load), Is.Empty);
+            Assert.False(Actions(sled).Any(a => a.Command.StartsWith("FitCargoSled|")));
+            Assert.False(Act(sled, command));
+            Assert.True(Pack.Objects.Contains(sled));
+            Assert.False(load.HasPart<SledLoadPart>());
+        }
+
+        [Test]
+        public void LockedCargoDoesNotDiscloseTheWeightThroughTheSledComparison()
+        {
+            var locker = Load("SoddenWorksLocker");
+            locker.AddPart(new HandlingPart { Weight = 40, Carryable = false });
+            locker.AddPart(new ContainerLoadPart());
+            var box = locker.GetPart<ContainerPart>();
+            Assert.True(box.AddItem(Factory.CreateEntity("SalvagedTimber")));
+            var sled = Sled();
+            Assert.That(Actions(sled).Single(a => a.Command.StartsWith("FitCargoSled|")).Hint, Does.Contain("Speed"));
+            box.Locked = true;
+            Assert.That(Status(locker), Does.Not.Contain("Haul weight:"));
+            Assert.False(Actions(sled).Any(a => a.Command.StartsWith("FitCargoSled|") && a.Hint.Contains("Speed")));
+        }
+
+        [TestCase("Crate", 72, true)]
+        [TestCase("WovenBasket", 35, false)]
+        public void FieldContainersKeepTheirDistinctAuthoredWeightRules(string name, int shell, bool loaded)
+        {
+            var load = Load(name);
+            load.GetPart<PhysicsPart>().Takeable = false;
+            load.AddPart(new HandlingPart { Weight = shell, Carryable = false, Throwable = false });
+            if (loaded) load.AddPart(new ContainerLoadPart());
+            Assert.True(load.GetPart<ContainerPart>().AddItem(Factory.CreateEntity("KnotflaxCord")));
+            int expected = loaded ? shell + 1 : shell;
+            Assert.That(Status(load), Does.Contain($"Haul weight: {expected} lb").And.Not.Contain("sealed"));
+            Assert.That(DragRules.WeightOf(load), Is.EqualTo(expected));
+            Assert.That(DragSystem.TryGrab(Actor, load, Zone), Is.EqualTo(DragVerdict.Ok));
+            Assert.That(Actor.GetStatValue("Speed"), Is.EqualTo(100 - expected * 4 / 10));
+        }
+
+        [Test]
+        public void HiddenDistantLivingReservedOrOccupiedFreightNeverPromisesAFreeGrip()
+        {
+            var load = Load();
+            var cell = Zone.GetEntityCell(load);
+            cell.IsVisible = false;
+            Assert.That(Status(load), Is.Empty);
+            cell.IsVisible = true;
+            Assert.That(Status(Place("MillStone", 15,10)), Is.Empty);
+            var holder = Place("Player", 11,11);
+            holder.GetStat("Strength").BaseValue = 18;
+            Assert.That(DragSystem.TryGrab(holder, load, Zone), Is.EqualTo(DragVerdict.Ok));
+            Assert.That(Status(load), Does.Contain("Already being hauled").And.Not.Contain("Speed"));
+            Assert.False(Actions(load).Any(a => a.Command == HandlingPart.HaulCommand));
+            DragSystem.Release(holder);
+            var other = Place("HaulBarrel", 10,11);
+            Assert.That(DragSystem.TryGrab(Actor, other, Zone), Is.EqualTo(DragVerdict.Ok));
+            Assert.That(Status(load), Does.Contain("Let go").And.Not.Contain("Speed"));
+            DragSystem.Release(Actor);
+            load.Tags["Creature"] = "";
+            Assert.That(Status(load), Is.Empty);
+            load.Tags.Remove("Creature");
+            load.AddPart(new LocalPorterReservationPart());
+            Assert.That(Status(load), Is.Empty);
+        }
         static Entity Link(Entity owner,string part,string field)
         {var p=owner.GetPart(part);Assert.NotNull(p,part);return (Entity)p.GetType().GetField(field).GetValue(p);}
 

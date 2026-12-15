@@ -155,15 +155,22 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void AnotherCurrentHaulerPreventsAPlayerHaulCueEvenThoughMenuDeclaresIt()
+        public void AnotherCurrentHaulerPreventsBothThePlayerHaulCueAndTheMenuAction()
         {
             using (var f = new Fixture())
             {
                 var other = f.Core.Owner("other", 12, 10);
                 other.Statistics["Strength"] = new Stat { Name = "Strength", Owner = other, BaseValue = 18 };
                 Assert.AreEqual(DragVerdict.Ok, DragSystem.TryGrab(other, f.Load, f.Zone));
-                try { f.Menu(HandlingPart.HaulCommand); Assert.IsNull(f.Find()); Assert.AreSame(other, DragSystem.GetDragger(f.Load)); }
+                try
+                {
+                    var rows = WorldInteractionSystem.GatherActions(f.Load, f.Player);
+                    Assert.False(rows.Any(a => a.Command == HandlingPart.HaulCommand || a.Command == HandlingPart.ReleaseCommand));
+                    Assert.IsNull(f.Find());
+                    Assert.AreSame(other, DragSystem.GetDragger(f.Load));
+                }
                 finally { DragSystem.Release(other); }
+                f.Menu(HandlingPart.HaulCommand);
                 f.Cue(HandlingPart.HaulCommand);
             }
         }

@@ -1,3 +1,7 @@
+## December 15 · A short move can favor leaving the sled in the pack
+
+Compare the current load with the fitted load before spending an action. At Peat Works, six extra pounds raised required Strength from 8 to 9 and improved hauling Speed from 70 to 81. The single pull was quicker overall without fitting. Repeated hauling and travel between chunks remain separate questions. [Play evidence](Verification/MachineSystems/HaulRequirements20261215/README.md)
+
 ## December 15 · Decide whether a return trip for liquid is worthwhile
 
 Before collecting, read the nearby pool's remaining amount. The pack and C draw from the same stock. A visible film alone supplies no extra measures. Water under steam and brine on grass confirmed the distinction. No machine acceptance or route status changed. [Play evidence](Verification/MachineSystems/PuddleAmount20261215/README.md)

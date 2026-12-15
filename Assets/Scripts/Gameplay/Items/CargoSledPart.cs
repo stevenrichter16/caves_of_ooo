@@ -86,8 +86,8 @@ namespace CavesOfOoo.Core
                         && DragRules.CanDrag(actor,load)==DragVerdict.Ok
                         && !pack.Objects.Any(e=>e==sled || e?.ID==sled.ID);
                     yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=at,Key="FitCargoSled|"+load.ID,
-                        Label=$"fit sled beneath {load.GetDisplayName()} (+{CargoSledSupport.SledWeight} weight; half hauling slowdown)",
-                        Hint="One action. The same load and sled remain on the ground; normal capacity and obstacles still apply.",
+                        Label=$"fit sled beneath {load.GetDisplayName()} (+{CargoSledSupport.SledWeight} lb)",
+                        Hint=CargoSledSupport.FitHint(actor, load),
                         Claims=new[]{load},Before=Before,After=After,Apply=tx=>
                         {
                             support=new SledLoadPart{Sled=sled};
@@ -175,9 +175,22 @@ namespace CavesOfOoo.Core
         internal static int Weight(Entity load)=>Paired(load,load?.GetPart<SledLoadPart>()?.Sled)?SledWeight:0;
         internal static bool Assists(Entity load)=>Paired(load,load?.GetPart<SledLoadPart>()?.Sled)
             && Sound(load.GetPart<SledLoadPart>().Sled);
+
+        internal static string FitHint(Entity actor, Entity load)
+        {
+            const string cost = "Fitting takes one action.";
+            if (load.GetPart<ContainerPart>()?.IsLocked == true || load.HasPart<GuestLockerPart>()) return cost;
+            int weight = DragRules.WeightOf(load);
+            int plain = DragSystem.PreviewSpeed(actor, weight, false);
+            int fitted = DragSystem.PreviewSpeed(actor, weight + SledWeight, true);
+            return $"Hauling Speed {plain} without the sled, {fitted} with it. {cost}";
+        }
+
         internal static bool CanFit(Entity actor,Entity sled,Entity load,Zone zone)
         {
-            if(!RouteWorkMenu.Visible(zone?.GetEntityCell(load)) || !WorldResourceActions.Nearby(actor,load,zone)
+            var cell = zone?.GetEntityCell(load);
+            if(!CellStatusReadout.IsDisclosedCell(zone, cell)
+                || !WorldResourceActions.DisclosedGroundOccupant(load, zone, cell) || !WorldResourceActions.Nearby(actor,load,zone)
                 || !PlainSled(sled) || !Sound(sled) || load==sled || actor==load
                 || load.ID==sled.ID || load.ID==actor.ID || sled.ID==actor.ID
                 || SecondExplorationActions.Special(load) || SecondExplorationActions.Special(sled)

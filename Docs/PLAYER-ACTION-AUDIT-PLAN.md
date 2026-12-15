@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At 72,7 in the field save from PuddleAmount20261215/field-walk-coffer, compare the stone coffer with the chest at 30,3. The chest has Open. The solid coffer describes a lid but only offers Haul. Check what the player can tell about storage, grip and strength on other heavy loads. A scorpion and a bandit interrupted the first move. Do not count it as successful displacement.
+At (5,7) in Overworld.9.16.0, a new fire east had no fuel. The dry brush northeast described easy ignition. Break destroyed it, leaving sand and the hearth still at 0/30. Compare gathering a handful for fuel with using the standing brush directly. Keep wet or burning brush, ordinary vegetation and actual timber distinct. See HaulRequirements20261215/brush-edge-camp and next-brush.md in the private run folder.
+
+## December 15 · Read the weight and grip before hauling
+
+A coffer's lid can be fixed shut even though the whole thing moves. The actual locker at Peat Works opened and moved, and C stopped offering an impossible throw. The pack and world agreed on the sled's benefit. Selecting the locker from its pile kept the combined weight visible. [Play evidence](Verification/MachineSystems/HaulRequirements20261215/README.md)
 
 ## December 15 · How much is left in a puddle?
 

@@ -75,6 +75,10 @@ namespace CavesOfOoo.Core
         /// you are Strength 8 or Strength 20 (80/18 ≈ 160/38).</remarks>
         public const int DRAG_PER_STRENGTH = 8;
 
+        // Invert both hauling gates. A grip requirement can exceed the weight minimum.
+        internal static int RequiredStrength(int weight, int grip) =>
+            System.Math.Max(grip, (int)(((long)weight + DRAG_PER_STRENGTH - 1) / DRAG_PER_STRENGTH));
+
         /// <summary>Max weight this actor can drag. 0 when it has no Strength
         /// stat — dragging is a deliberate physical act, so absence of
         /// strength means none of it, not the carry rule's "unlimited"
