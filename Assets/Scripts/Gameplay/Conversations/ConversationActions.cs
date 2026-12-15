@@ -904,39 +904,24 @@ namespace CavesOfOoo.Core
                 RentalSystem.TryRent(listener, speaker, stock);
             });
 
-            // ReturnRentals — collect every rental owed to the speaker
-            // (matched by RentalPart.LessorBlueprintName ==
-            // speaker.BlueprintName) and route each through
-            // RentalSystem.TryReturn. Walks BOTH carried and equipped
-            // items: the typical user case is "rented, equipped,
-            // fought, came back" so an equipped rental is the rule
-            // not the exception (cold-eye-2 Finding 1). TryReturn
-            // handles unequip-first internally, so the action just
-            // needs to enumerate.
-            //
-            // Snapshot the candidate list first because TryReturn
-            // mutates inv.Objects / inv.EquippedItems mid-loop.
-            Register("ReturnRentals", (speaker, listener, arg) =>
+            // Keep the selected quote across earlier refunds and their callbacks.
+            RegisterRequired("ReturnRentals", (speaker, listener, arg) =>
             {
-                if (speaker == null || listener == null) return;
-
-                if (listener.GetPart<InventoryPart>() == null) return;
-                var candidates = RentalSystem.FindLoansToReturn(listener, speaker);
-
-                int returnedCount = 0;
-                for (int i = 0; i < candidates.Count; i++)
+                if (speaker == null || listener?.GetPart<InventoryPart>() == null) return null;
+                var terms = RentalSystem.QuoteReturns(listener, speaker);
+                var speakerZone = speaker.SpatialZone; var listenerZone = listener.SpatialZone;
+                var counter = speakerZone?.GetEntityCell(speaker); var origin = listenerZone?.GetEntityCell(listener);
+                var result = RentalSystem.ReturnMany(listener, speaker, terms, () => speaker.SpatialZone == speakerZone
+                    && listener.SpatialZone == listenerZone && speakerZone?.GetEntityCell(speaker) == counter
+                    && listenerZone?.GetEntityCell(listener) == origin);
+                if (result.Changed > 0)
                 {
-                    var item = candidates[i];
-                    var rental = item.GetPart<RentalPart>();
-                    if (rental == null) continue;
-                    if (rental.LessorBlueprintName != speaker.BlueprintName) continue;
-
-                    if (RentalSystem.TryReturn(listener, speaker, item))
-                        returnedCount++;
+                    MessageLog.Add("Some loans changed during the return. Check the new quote for the rest.");
+                    return "rental-terms-changed";
                 }
-
-                if (returnedCount == 0)
+                else if (terms.Length == 0)
                     MessageLog.Add("You have no rentals to return here.");
+                return null;
             });
         }
 

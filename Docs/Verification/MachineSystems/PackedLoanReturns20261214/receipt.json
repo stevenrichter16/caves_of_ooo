@@ -1,0 +1,304 @@
+{
+  "native": {
+    "red": {
+      "total": 18,
+      "passed": 1,
+      "failed": 17,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "quote-red": {
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "final": {
+      "total": 312,
+      "passed": 312,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    }
+  },
+  "matched_starts_and_results": {
+    "bought-satchel": {
+      "tick": 28847,
+      "hp": "39/43",
+      "zone": "Overworld.10.10.0",
+      "position": [
+        54,
+        8
+      ],
+      "ink": 39,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "2703",
+        "rented": true
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    },
+    "sill-packed": {
+      "tick": 28847,
+      "hp": "39/43",
+      "zone": "Overworld.10.10.0",
+      "position": [
+        54,
+        8
+      ],
+      "ink": 39,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "52775",
+        "rented": true
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    },
+    "tally-counter": {
+      "tick": 29237,
+      "hp": "34/43",
+      "zone": "Overworld.10.14.0",
+      "position": [
+        11,
+        4
+      ],
+      "ink": 39,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "52775",
+        "rented": true
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    },
+    "ordinary-withdraw-withdrawn": {
+      "tick": 29237,
+      "hp": "34/43",
+      "zone": "Overworld.10.14.0",
+      "position": [
+        11,
+        4
+      ],
+      "ink": 39,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "2703",
+        "rented": true
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    },
+    "ordinary-withdraw-continued": {
+      "tick": 29247,
+      "hp": "30/43",
+      "zone": "Overworld.10.14.0",
+      "position": [
+        11,
+        4
+      ],
+      "ink": 42,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "95125",
+        "rented": false
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    },
+    "packed-direct-continued": {
+      "tick": 29247,
+      "hp": "22/43",
+      "zone": "Overworld.10.14.0",
+      "position": [
+        11,
+        4
+      ],
+      "ink": 42,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "95125",
+        "rented": false
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    },
+    "packed-talk-continued": {
+      "tick": 29237,
+      "hp": "34/43",
+      "zone": "Overworld.10.14.0",
+      "position": [
+        11,
+        4
+      ],
+      "ink": 42,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "95125",
+        "rented": false
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    },
+    "sill-counter": {
+      "tick": 29317,
+      "hp": "39/43",
+      "zone": "Overworld.10.10.0",
+      "position": [
+        9,
+        6
+      ],
+      "ink": 39,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "52775",
+        "rented": true
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    },
+    "old-sill-unpaid": {
+      "tick": 29317,
+      "hp": "39/43",
+      "zone": "Overworld.10.10.0",
+      "position": [
+        9,
+        6
+      ],
+      "ink": 39,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "52775",
+        "rented": true
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    },
+    "sill-talk-continued": {
+      "tick": 29317,
+      "hp": "39/43",
+      "zone": "Overworld.10.10.0",
+      "position": [
+        9,
+        6
+      ],
+      "ink": 42,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "52910",
+        "rented": false
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    },
+    "exact-tally-continued": {
+      "tick": 29237,
+      "hp": "34/43",
+      "zone": "Overworld.10.14.0",
+      "position": [
+        11,
+        4
+      ],
+      "ink": 42,
+      "drams": 620,
+      "sieve": {
+        "blueprint": "HandSieve",
+        "id": "95219",
+        "owner": "95125",
+        "rented": false
+      },
+      "satchel": {
+        "blueprint": "FieldSatchel",
+        "id": "52775",
+        "owner": "2703",
+        "rented": false
+      }
+    }
+  },
+  "current_traveler": {
+    "tick": 24337,
+    "hp": "11/43",
+    "carried_entries": 32,
+    "drams": 705,
+    "tempered": [
+      [
+        "2075",
+        "ShortSword",
+        1,
+        [
+          "Electrified",
+          "Poison",
+          "Wet"
+        ]
+      ]
+    ]
+  },
+  "original_files": {
+    "Quick.sav.gz": "bb40b4149c94d1b7bc9312fb2b50d70a0ae71dc403ead3c5dfbd81920b0ba929",
+    "Quick.sav.gz.bak": "d3d8a74b354747a0cfb166212146c70fcedf6bd644068c622c03550f25e4eb1d",
+    "Quick.json.bak": "07665fb2b74d144eac3f44409dda7452c88e9550306ceb21a846188068b140a9",
+    "Quick.json": "dde2de61081fb0254b787d2aa5e165d278f49c5bb58401b8f7dbf86fcb718686"
+  }
+}

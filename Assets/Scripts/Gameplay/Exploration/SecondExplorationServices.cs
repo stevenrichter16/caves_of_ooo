@@ -128,8 +128,11 @@ namespace CavesOfOoo.Core
 
         protected override void Choices(Entity actor, Zone zone, InventoryActionList a)
         {
+            var desk = ParentEntity;
             var loans = SecondExplorationActions.Owned(actor).Where(e => Loan(actor, e)).ToArray();
-            RouteWorkMenu.Rows(ParentEntity, actor, zone, a, loans.Select(item => QuoteReturn(actor, zone, item)), true, priority: 24);
+            var stored = RentalSystem.FindStoredReturns(actor, desk, zone);
+            RouteWorkMenu.Rows(desk, actor, zone, a, loans.Select(item => QuoteReturn(actor, zone, item))
+                .Concat(stored.Select(quote => quote.WorldChoice(() => ParentEntity == desk && Current(actor, zone)))), true, priority: 24);
             foreach (var item in loans)
             {
                 int price = TradeSystem.GetBuyPrice(item, TradeSystem.GetTradePerformance(actor), ParentEntity);

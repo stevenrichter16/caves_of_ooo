@@ -1,3 +1,5 @@
+**December 14 — Return a packed rental.** Ossik at Tally and Brinna at Sill each accepted the original sieve from a purchased satchel. The refund was 3 Ink at both desks and survived Continue. All 312 focused native checks passed. [Counter playtest](Verification/MachineSystems/PackedLoanReturns20261214/README.md)
+
 **December 14 — Eat one portion where it lies.** At Cinderhold, eating the ground ration kept the carried one. Eating from the pack kept the original ground ration. Both cost one turn and survived Continue. Cooked meat retained its prepared-meal bonus. All 468 focused checks passed. [Play evidence](Verification/MachineSystems/LooseFood20261214/README.md)
 
 **December 14 — Unstake a cord snare.** At the allotment a traveler recovered the paid coil in one action after Continue and walked across the cleared square. Stepping into the armed loop instead spent the cord and rooted the traveler. An older loop can be cleared. A full pack explains how to make room. 468 focused cases passed. [Play evidence](Verification/MachineSystems/UnstakeCordSnare20261214/README.md)

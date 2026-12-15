@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using CavesOfOoo.Core.Anatomy;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
@@ -120,6 +122,7 @@ namespace CavesOfOoo.Core
             var seen = new HashSet<Entity>();
             foreach (var item in inventory.Objects) AddLoan(item);
             foreach (var item in inventory.EquippedItems.Values) AddLoan(item);
+            foreach (var stored in FindStoredReturns(renter, lessor, renter.SpatialZone)) AddLoan(stored.Item);
             return result;
 
             void AddLoan(Entity item)
@@ -127,6 +130,82 @@ namespace CavesOfOoo.Core
                 if (item?.GetPart<RentalPart>() is RentalPart loan && loan.LessorBlueprintName == lessor.BlueprintName
                     && seen.Add(item)) result.Add(item);
             }
+        }
+
+        internal static IEnumerable<StoredRentalReturn> FindStoredReturns(Entity renter, Entity lessor, Zone zone)
+        {
+            var pack = renter?.GetPart<InventoryPart>()?.Objects;
+            if (zone == null || pack == null) yield break;
+            foreach (var holder in pack)
+            {
+                if (!CarriedStorage.TryBrowse(renter, holder, out var container)) continue;
+                foreach (var item in container.Contents)
+                    if (StoredRentalReturn.Find(renter, lessor, item, zone) is StoredRentalReturn quote)
+                        yield return quote;
+            }
+        }
+
+        internal readonly struct ReturnTerm
+        {
+            internal readonly Entity Item;
+            internal readonly int InkPaid, Weight;
+            private readonly RentalPart loan;
+            private readonly string itemId, holderId, blueprint, lessorBlueprint;
+            private readonly InventoryPart pack;
+            private readonly List<Entity> packItems, contents;
+            private readonly Dictionary<string, Entity> equipment;
+            private readonly PhysicsPart physics;
+            private readonly StackerPart stack;
+            private readonly Entity holder, equipped;
+            private readonly ContainerPart container;
+            private readonly BodyPart slot;
+            private readonly Zone ground;
+            private readonly int quantity;
+
+            internal ReturnTerm(Entity renter, Entity item)
+            {
+                Item = item; itemId = item.ID; blueprint = item.BlueprintName;
+                loan = item.GetPart<RentalPart>(); InkPaid = loan.InkPaid; lessorBlueprint = loan.LessorBlueprintName;
+                pack = renter.GetPart<InventoryPart>(); packItems = pack.Objects; equipment = pack.EquippedItems;
+                physics = item.GetPart<PhysicsPart>(); holder = physics?.InInventory; equipped = physics?.Equipped;
+                holderId = holder?.ID;
+                container = holder == renter ? null : holder?.GetPart<ContainerPart>(); contents = container?.Contents;
+                slot = pack.FindEquippedBodyPart(item); ground = item.SpatialZone;
+                stack = item.GetPart<StackerPart>(); quantity = stack?.StackCount ?? 1; Weight = InventoryPart.GetItemWeight(item);
+            }
+
+            internal bool Current(Entity renter, Entity lessor)
+            {
+                if (Item.ID != itemId || Item.BlueprintName != blueprint || Item.SpatialZone != ground
+                    || Item.GetPart<RentalPart>() != loan || loan.ParentEntity != Item || loan.InkPaid != InkPaid
+                    || loan.LessorBlueprintName != lessorBlueprint || lessor.BlueprintName != lessorBlueprint
+                    || renter.GetPart<InventoryPart>() != pack || pack.Objects != packItems || pack.EquippedItems != equipment
+                    || Item.GetPart<PhysicsPart>() != physics || physics?.InInventory != holder || holder?.ID != holderId
+                    || physics?.Equipped != equipped
+                    || Item.GetPart<StackerPart>() != stack || (stack?.StackCount ?? 1) != quantity
+                    || InventoryPart.GetItemWeight(Item) != Weight) return false;
+                if (holder != null && holder != renter)
+                    return holder.GetPart<ContainerPart>() == container && container?.Contents == contents
+                        && CarriedStorage.CanWithdraw(renter, holder, Item, renter.SpatialZone, out _);
+                return pack.FindEquippedBodyPart(Item) == slot && (pack.Objects.Contains(Item) || pack.EquippedItems.ContainsValue(Item));
+            }
+        }
+
+        internal static ReturnTerm[] QuoteReturns(Entity renter, Entity lessor) => FindLoansToReturn(renter, lessor)
+            .Select(item => new ReturnTerm(renter, item)).ToArray();
+
+        internal static (int Returned, int Changed) ReturnMany(Entity renter, Entity lessor, ReturnTerm[] terms,
+            Func<bool> counterCurrent = null)
+        {
+            int returned = 0, changed = 0;
+            foreach (var term in terms)
+            {
+                int wallet = GetInk(renter);
+                if (counterCurrent?.Invoke() == false || !term.Current(renter, lessor)
+                    || term.InkPaid < 0 || wallet < 0 || (long)wallet + GetRefund(term.InkPaid) > int.MaxValue) changed++;
+                else if (TryReturn(renter, lessor, term.Item)) returned++;
+            }
+            return (returned, changed);
         }
 
         // ── Rent / return ─────────────────────────────────────────────
@@ -242,6 +321,14 @@ namespace CavesOfOoo.Core
             if (rental.LessorBlueprintName != lessor.BlueprintName)
             {
                 MessageLog.Add($"That isn't {lessor.GetDisplayName()}'s to take back.");
+                return false;
+            }
+
+            if (rentalItem.GetPart<PhysicsPart>()?.InInventory is Entity holder && holder != renter)
+            {
+                var stored = StoredRentalReturn.Find(renter, lessor, rentalItem, renter.SpatialZone);
+                if (stored != null) return stored.Return();
+                MessageLog.Add($"You can't reach {rentalItem.GetDisplayName()} in your storage right now.");
                 return false;
             }
 

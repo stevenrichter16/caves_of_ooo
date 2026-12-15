@@ -11,6 +11,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Return a loan from a bag
+
+Pack an actual rented tool, visit a matching counter and compare the refund to withdrawing it first. Check which original item the local rack has after Continue. Include changed prices, moved bags, library shelves and an unrelated keeper. [Counter playtest](Verification/MachineSystems/PackedLoanReturns20261214/README.md)
+
 ## Eat reachable food with a full pack
 
 Stand over a ration or beside prepared food. Try using one portion from the world, then compare choosing food already in the pack. Verify which portion is left on return. Cover food with extra effects, ordinary liquids and a kitchen order that belongs to someone else. [Cinderhold and allotment comparisons](Verification/MachineSystems/LooseFood20261214/README.md)

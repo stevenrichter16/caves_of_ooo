@@ -16,6 +16,7 @@ namespace CavesOfOoo.Core
             internal string Text, Refusal;
             internal (Entity Item, RentalPart Loan, int InkPaid)[] Terms =
                 Array.Empty<(Entity, RentalPart, int)>();
+            internal RentalSystem.ReturnTerm[] Returns = Array.Empty<RentalSystem.ReturnTerm>();
         }
 
         private static readonly Dictionary<ChoiceData, (Entity Speaker, Entity Listener, ChoiceData Source, Quote Seen)>
@@ -50,6 +51,12 @@ namespace CavesOfOoo.Core
             => IsRegionalQuartermaster(speaker, listener, conversation) && SecondExplorationActions.Live(speaker)
                 && WorldResourceActions.Nearby(listener, speaker, speaker.SpatialZone);
 
+        private static bool AtQuotedCounter(Entity speaker, Entity listener, string conversation, ChoiceData choice)
+            => choice.Actions[0]?.Key == "ReturnRentals"
+                ? conversation == "Quartermaster_1" && speaker?.BlueprintName == "Quartermaster"
+                    && SecondExplorationActions.Live(speaker) && WorldResourceActions.Nearby(listener, speaker, speaker.SpatialZone)
+                : AtCounter(speaker, listener, conversation);
+
         internal static bool HasRackTool(Entity speaker, Entity listener, string blueprint)
         {
             if (!AtCounter(speaker, listener, speaker?.GetPart<ConversationPart>()?.ConversationID)) return false;
@@ -70,16 +77,19 @@ namespace CavesOfOoo.Core
 
         internal static ChoiceData PresentChoice(Entity speaker, Entity listener, string conversation, string node, ChoiceData source)
         {
-            if (!counterConversation || string.IsNullOrWhiteSpace(source.Text)) return source;
-            if (node == "Start" && source.Target == "ShoreTools"
+            if (string.IsNullOrWhiteSpace(source.Text)) return source;
+            if (counterConversation && node == "Start" && source.Target == "ShoreTools"
                 && (HasRackTool(speaker, listener, "HandSieve") || HasRackTool(speaker, listener, "Scraper")))
                 return new ChoiceData { Text = source.Text + " (Other tools available.)",
                     Target = source.Target, Actions = source.Actions, Predicates = source.Predicates };
             if (source.Actions?.Count != 1) return source;
             string action = source.Actions[0]?.Key;
-            if (!((node == "Wares" || node == "FieldTools" || node == "ShoreTools") && action == "RentItem" || node == "Return" && action == "ReturnRentals")) return source;
+            bool ordinaryReturn = node == "Return" && action == "ReturnRentals" && conversation == "Quartermaster_1"
+                && speaker?.BlueprintName == "Quartermaster" && speaker.SpatialZone != null;
+            bool regionalRent = counterConversation && (node == "Wares" || node == "FieldTools" || node == "ShoreTools") && action == "RentItem";
+            if (!ordinaryReturn && !regionalRent) return source;
 
-            var quote = AtCounter(speaker, listener, conversation) ? Read(speaker, listener, source)
+            var quote = AtQuotedCounter(speaker, listener, conversation, source) ? Read(speaker, listener, source)
                 : new Quote { Text = action == "RentItem" ? Label(source) + " | counter out of reach" : "Counter out of reach" };
             var choice = new ChoiceData { Text = quote.Text, Target = source.Target, Actions = source.Actions, Predicates = source.Predicates };
             offers.Add(choice, (speaker, listener, source, quote));
@@ -89,18 +99,19 @@ namespace CavesOfOoo.Core
         internal static bool CanSelect(ChoiceData choice, Entity speaker, Entity listener, string conversation)
         {
             if (!offers.TryGetValue(choice, out var offer)) return true;
-            if (speaker == offer.Speaker && listener == offer.Listener && AtCounter(speaker, listener, conversation))
+            bool atCounter = AtQuotedCounter(speaker, listener, conversation, offer.Source);
+            if (speaker == offer.Speaker && listener == offer.Listener && atCounter)
             {
                 var current = Read(speaker, listener, offer.Source);
                 if (current.Text == offer.Seen.Text && current.Refusal == offer.Seen.Refusal
-                    && current.Terms.SequenceEqual(offer.Seen.Terms))
+                    && current.Terms.SequenceEqual(offer.Seen.Terms) && current.Returns.SequenceEqual(offer.Seen.Returns))
                 {
                     if (current.Refusal == null) return true;
                     MessageLog.Add(current.Refusal);
                     return false;
                 }
             }
-            MessageLog.Add(AtCounter(speaker, listener, conversation) ? "The rental terms changed. Check the new quote."
+            MessageLog.Add(atCounter ? "The rental terms changed. Check the new quote."
                 : "Move next to the quartermaster to use the counter.");
             return false;
         }
@@ -136,17 +147,13 @@ namespace CavesOfOoo.Core
 
         private static Quote ReadReturns(Entity speaker, Entity listener, int wallet)
         {
-            var terms = RentalSystem.FindLoansToReturn(listener, speaker).Select(item =>
-            {
-                var loan = item.GetPart<RentalPart>();
-                return (Item: item, Loan: loan, InkPaid: loan.InkPaid);
-            }).ToArray();
+            var terms = RentalSystem.QuoteReturns(listener, speaker);
             if (terms.Length == 0)
                 return new Quote { Text = "No loans to return", Refusal = "You have no rentals to return here." };
 
             long refund = terms.Sum(term => (long)RentalSystem.GetRefund(term.InkPaid));
             if (wallet < 0 || refund + wallet > int.MaxValue || terms.Any(term => term.InkPaid < 0))
-                return new Quote { Text = "Refund unavailable", Refusal = "The ledger cannot settle that refund.", Terms = terms };
+                return new Quote { Text = "Refund unavailable", Refusal = "The ledger cannot settle that refund.", Returns = terms };
 
             var rack = speaker.GetPart<InventoryPart>();
             long room = rack == null ? -1 : rack.MaxWeight < 0 ? long.MaxValue : (long)rack.MaxWeight - rack.GetCarriedWeight();
@@ -154,21 +161,21 @@ namespace CavesOfOoo.Core
             long credit = 0;
             foreach (var term in terms)
             {
-                var weight = InventoryPart.GetItemWeight(term.Item);
+                var weight = term.Weight;
                 if (weight > room) continue;
                 room -= weight;
                 fits++;
                 credit += RentalSystem.GetRefund(term.InkPaid);
             }
             if (fits == 0)
-                return new Quote { Text = "No room on the rack", Refusal = "The rack can't accept those weapons right now.", Terms = terms };
+                return new Quote { Text = "No room on the rack", Refusal = "The rack can't accept those loans right now.", Returns = terms };
             if (fits < terms.Length)
-                return new Quote { Text = $"Return {fits} of {terms.Length} | est. +{credit} Ink", Terms = terms };
+                return new Quote { Text = $"Return {fits} of {terms.Length} | est. +{credit} Ink", Returns = terms };
 
             string label = terms.Length == 1 ? "Return 1 loan" : $"Return {terms.Length} loans";
             bool conditional = terms.Length > 1 || InventorySystem.IsEquipped(listener, terms[0].Item);
             string creditText = conditional ? $"up to +{refund} Ink" : $"+{refund} Ink";
-            return new Quote { Text = label + " | " + creditText, Terms = terms };
+            return new Quote { Text = label + " | " + creditText, Returns = terms };
         }
 
         private static bool CanFit(InventoryPart inventory, Entity item)

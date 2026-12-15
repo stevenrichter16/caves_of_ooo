@@ -1,3 +1,5 @@
+**Second pass — Return field tools along the journey.** Borrow a sieve in Tine, pack it for travel and return it at Tally or Sill. The traveler can choose a convenient counter without unpacking the bag. [Counter playtest](Verification/MachineSystems/PackedLoanReturns20261214/README.md)
+
 **Second pass — Food on a full-pack journey.** A traveler can stop for one loose portion without rearranging cargo. Cooked food still grants its earned preparation, and a wrapped field meal can stop bleeding where it is found. [Play evidence](Verification/MachineSystems/LooseFood20261214/README.md)
 
 **Second pass — Move a field trap.** One earned coil can cover a different approach tomorrow if the traveler returns before anything springs the loop. The same coil can go back to repairing a well line. Compare those choices with spending the coil by walking into the trap. [Play evidence](Verification/MachineSystems/UnstakeCordSnare20261214/README.md)

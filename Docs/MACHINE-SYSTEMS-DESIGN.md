@@ -1,3 +1,5 @@
+**Return the tool from the bag that holds it.** A matching counter can take a specific rental from accessible carried storage. The original deposit decides the refund and the receiving rack keeps the tool. A changed offer needs a fresh choice. [Counter playtest](Verification/MachineSystems/PackedLoanReturns20261214/README.md)
+
 **Use a loose portion in place.** Within reach of freely available food, travelers can choose between eating it, packing it or leaving it. Each edible family keeps its ordinary effects. Pack capacity matters when taking the item. Reserve and custody rules still decide whether it can be eaten. [Play evidence](Verification/MachineSystems/LooseFood20261214/README.md)
 
 **Recover materials from an intact device.** Newly staked cord loops hold the paid physical coil until the first creature springs them or a neighbor takes them down. Clearing a previously saved loop can make passage possible even when no recoverable material was recorded. [Play evidence](Verification/MachineSystems/UnstakeCordSnare20261214/README.md)
