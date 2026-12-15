@@ -1,3 +1,7 @@
+## December 15 · Grovelands compost rows
+
+C opens a single visible find or plant on a passive row directly. Inspect the row through Everything here. Search and harvest each spent one action, both stayed spent on Continue and the exact sprigs survived. Hidden occupants no longer enter the interaction picker. All 483 focused cases passed. Private Mac and isolated traveler copy. [Play evidence](Verification/MachineSystems/CompostRow20261215/README.md)
+
 ## December 15 · Fallen roof timber
 
 A pack or equipped hatchet can cut a loose beam for two timber. Both entries disclose the loss. Keep hauling for an intact move. Matched Grovelands walks, saved grip, cleared passage, camp fuel and an isolated traveler resave passed. All 628 focused tests passed. Private Mac only. [Play evidence](Verification/MachineSystems/BeamSalvage20261215/README.md)

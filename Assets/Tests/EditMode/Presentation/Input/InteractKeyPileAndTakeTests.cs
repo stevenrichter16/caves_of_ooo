@@ -331,7 +331,19 @@ namespace CavesOfOoo.Tests
             var actions = GetMenuActions(input.WorldActionMenuUI).ConvertAll(row => row.Command);
             Assert.That(actions.Contains("Chat"), Is.EqualTo(setup == "chair" || setup == "bed"));
             Assert.That(actions.Contains(WorldInteractionSystem.ViewPileCommand), Is.EqualTo(setup == "loose item"));
-            CollectionAssert.Contains(actions, WorldInteractionSystem.PickCellCommand);
+            if (setup == "hidden speaker")
+            {
+                // Only the chair is disclosed. A picker just for a hidden resident
+                // would give away the extra occupant and expose their name.
+                Assert.AreSame(furniture, input.WorldActionMenuUI.SelectedTarget);
+                Assert.False(input.WorldActionMenuUI.SelectedCellIsPile);
+                CollectionAssert.Contains(actions, "Disabled:occupied");
+                CollectionAssert.DoesNotContain(actions, WorldInteractionSystem.PickCellCommand);
+                var visible = WorldInteractionSystem.BuildTargetPickerActions(cell, player);
+                Assert.AreEqual(1, visible.Count);
+                Assert.AreEqual(WorldInteractionSystem.PickTargetCommandPrefix + furniture.ID, visible[0].Command);
+            }
+            else CollectionAssert.Contains(actions, WorldInteractionSystem.PickCellCommand);
         }
 
         [Test]

@@ -78,6 +78,120 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        static Entity PutOverRow(Scene s, string name)
+        {
+            var owner = s.Content.Factory.CreateEntity(name);
+            Assert.True(s.Zone.AddEntity(owner, 5, 4));
+            return owner;
+        }
+
+        static void OpenRow(Scene s) => typeof(InputHandler).GetMethod("OpenWorldActionMenu", Private)
+            .Invoke(s.Ui.Input, new object[] { 5, 4 });
+
+        [TestCase("MendleafPlant")] [TestCase("CompostCache")] [TestCase("HollowStump")]
+        [TestCase("Beehive")] [TestCase("BerryBush")] [TestCase("MushroomRing")] [TestCase("Saltbriar")]
+        [TestCase("GroveRedGrowth")] [TestCase("FrostLichenPatch")] [TestCase("StoneburrPatch")]
+        [TestCase("CinderholdFireMossPatch")]
+        public void OneVisibleFindOverCompostOpensDirectlyAndKeepsTheRow(string name)
+        {
+            using var s = new Scene();
+            var source = PutOverRow(s, name);
+            var row = PutOverRow(s, "CompostRow");
+            var start = s.Turns.TickCount;
+            Assert.True(WorldInteractionSystem.IsPileCell(s.Cell, s.Player));
+            OpenRow(s);
+            Assert.False(s.Menu.SelectedCellIsPile);
+            Assert.AreSame(source, s.Menu.SelectedTarget);
+            Assert.AreEqual(1, s.Actions.Count(a => a.Command == "Harvest"));
+            s.Choose(s.Actions.Single(a => a.Command == WorldInteractionSystem.PickCellCommand));
+            Assert.That(s.Actions.Select(a => a.Display), Does.Contain("compost row").And.Contain("grass"));
+            Assert.AreSame(s.Cell, s.Zone.GetEntityCell(row));
+            Assert.False(source.GetPart<HarvestablePart>().Harvested);
+            Assert.AreEqual(start, s.Turns.TickCount);
+        }
+
+        [TestCase("item")] [TestCase("creature")] [TestCase("two sources")] [TestCase("storage")]
+        [TestCase("solid")] [TestCase("portable")] [TestCase("spent")] [TestCase("another prop")]
+        public void ARealChoiceOverCompostStillOpensThePile(string other)
+        {
+            using var s = new Scene();
+            var row = PutOverRow(s, other == "another prop" ? "SurveyStake" : "CompostRow");
+            var source = PutOverRow(s, "MendleafPlant");
+            switch (other)
+            {
+                case "item": PutOverRow(s, "IronSpikeComponent"); break;
+                case "creature": PutOverRow(s, "SariSnake"); break;
+                case "two sources": PutOverRow(s, "CompostCache"); break;
+                case "storage": row.AddPart(new ContainerPart()); break;
+                case "solid": row.GetPart<PhysicsPart>().Solid = true; break;
+                case "portable": row.GetPart<PhysicsPart>().Takeable = true; break;
+                case "spent": source.GetPart<HarvestablePart>().Harvested = true; break;
+            }
+            OpenRow(s);
+            Assert.True(s.Menu.SelectedCellIsPile);
+            Assert.False(s.Actions.Any(a => a.Command == "Harvest"));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void AnUndisclosedFindCannotReplaceOrAdvertiseItselfOverTheRow(bool otherPlant)
+        {
+            using var s = new Scene();
+            var row = PutOverRow(s, "CompostRow");
+            var expected = otherPlant ? PutOverRow(s, "MendleafPlant") : row;
+            PutOverRow(s, "CompostCache").GetPart<RenderPart>().Visible = false;
+            OpenRow(s);
+            Assert.AreSame(expected, s.Menu.SelectedTarget);
+            Assert.False(s.Menu.SelectedCellIsPile);
+            Assert.AreEqual(otherPlant, s.Actions.Any(a => a.Command == "Harvest"));
+            s.Choose(s.Actions.Single(a => a.Command == WorldInteractionSystem.PickCellCommand));
+            Assert.False(s.Actions.Any(a => a.Display.Contains("compost find")));
+        }
+
+        [Test]
+        public void AnUnrevealedGlowmawCannotBeNamedOrSelectedThroughThePicker()
+        {
+            using var s = new Scene();
+            var flower = PutOverRow(s, "MendleafPlant");
+            var lurking = PutOverRow(s, "Glowmaw");
+            var render = lurking.GetPart<RenderPart>();
+            Assert.False(render.Visible);
+            Assert.AreSame(flower, WorldInteractionSystem.ResolveTarget(s.Cell, s.Player));
+            Assert.False(WorldInteractionSystem.IsPileCell(s.Cell, s.Player));
+            Assert.Null(WorldInteractionSystem.FindInCell(s.Cell, lurking.ID));
+            Assert.That(WorldInteractionSystem.DescribeCell(s.Cell, s.Zone), Does.Not.Contain(lurking.GetDisplayName()));
+            Assert.False(WorldInteractionSystem.BuildTargetPickerActions(s.Cell, s.Player)
+                .Any(a => a.Command == WorldInteractionSystem.PickTargetCommandPrefix + lurking.ID));
+            render.Visible = true;
+            Assert.True(WorldInteractionSystem.IsPileCell(s.Cell, s.Player));
+            Assert.AreSame(lurking, WorldInteractionSystem.FindInCell(s.Cell, lurking.ID));
+            Assert.That(WorldInteractionSystem.DescribeCell(s.Cell, s.Zone), Does.Contain(lurking.GetDisplayName()));
+        }
+
+        [TestCase(0)] [TestCase(100)]
+        public void SearchingOnceLeavesTheRowAndCannotRepeatAfterContinue(int chance)
+        {
+            using var s = new Scene();
+            var row = PutOverRow(s, "CompostRow");
+            var site = PutOverRow(s, "CompostCache");
+            site.GetPart<HarvestablePart>().YieldChance = chance;
+            int before = TradeSystem.GetDrams(s.Player);
+            OpenRow(s);
+            var search = s.Actions.Single(a => a.Command == "Harvest");
+            Assert.That(search.Display, Is.EqualTo("search the pockets"));
+            Assert.That(search.Hint, Does.Not.Contain("gold").And.Not.Contain("%"));
+            if (chance == 0) Assert.That(search.Hint, Does.Contain("may find nothing"));
+            s.Choose(search);
+            int after = TradeSystem.GetDrams(s.Player);
+            Assert.AreEqual(chance == 0, before == after);
+            Assert.IsNull(s.Zone.GetEntityCell(site));
+            Assert.AreSame(s.Cell, s.Zone.GetEntityCell(row));
+            var loaded = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("compost", "searched", s.Manager, s.Turns, s.Player));
+            Assert.AreEqual(after, TradeSystem.GetDrams(loaded.Player));
+            var cell = loaded.ZoneManager.ActiveZone.GetCell(5, 4);
+            Assert.IsNull(WorldInteractionSystem.FindInCell(cell, site.ID));
+            Assert.AreEqual(row.ID, WorldInteractionSystem.ResolveTarget(cell, loaded.Player).ID);
+        }
+
         static Entity PutStair(Scene s, string blueprint, bool underfoot)
         {
             var stair = s.Content.Factory.CreateEntity(blueprint);

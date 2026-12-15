@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-On the Grovelands compost row in BeamSalvage20261215/pocket-check-beside at (20,3), tick 3690, C shows a pile instead of the single useful plant or find on top. Everything here and then selecting the object exposes Harvest. Compare the ordinary row, actual loose goods and multiple targets. Preserve access to the row and avoid naming hidden rewards.
+Follow the two earned sprigs to basket 7132 at the Grovelands waysite. See CompostRow20261215/basket.log and basket-check-beside at (42,19), tick 3930. The light woven basket describes carrying things and opens with one honeycomb. The pack offers Put in, but the basket has no Take. Compare an ordinary loose basket and a locally assigned cache. Protect the exact contents, owner and total weight. Check carried storage and freight rules before changing eligibility.
+
+## December 15 · A find hidden by its compost row
+
+The first C menu now offers the lone plant or pocket search. A real pile still opens the list. One empty search and two sprigs persisted through Continue. All eleven comparable sources were exercised in native menus. Final focused checks passed 483/483. [Play evidence](Verification/MachineSystems/CompostRow20261215/README.md)
 
 ## December 15 · Cut a loose beam from C or a carried hatchet
 

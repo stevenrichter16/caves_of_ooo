@@ -1,3 +1,7 @@
+## December 15 · A field opportunity from either direction
+
+Two opposite choices on a Grovelands walk now name the action at first contact. One earned sprig stack survived Continue. A working still remains an optional next step. No new route or production gate. [Play evidence](Verification/MachineSystems/CompostRow20261215/README.md)
+
 ## December 15 · Route work and material recovery
 
 Cutting or hauling the beam both clear the same square. Decisions depend on what to keep, a movable barrier or two lengths of timber. The traveler walked into the gap after Continue and used a length at a fire in another branch. No route reward or machine gate changed. [Play evidence](Verification/MachineSystems/BeamSalvage20261215/README.md)

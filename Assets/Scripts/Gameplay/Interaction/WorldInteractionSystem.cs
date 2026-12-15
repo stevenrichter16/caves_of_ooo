@@ -32,7 +32,10 @@ namespace CavesOfOoo.Core
         /// anchor solely for persistence, never a player-facing world object.
         /// Unrendered ordinary owners retain their existing query behavior.</summary>
         public const string WorldMetadataTag = "WorldMetadata";
-        private static bool IsQueryable(Entity entity) => entity != null && !entity.HasTag(WorldMetadataTag);
+        // A hidden occupant must not turn a single visible object into a pile,
+        // expose its name in the picker, or remain selectable by an earlier ID.
+        private static bool IsQueryable(Entity entity) => entity != null && !entity.HasTag(WorldMetadataTag)
+            && entity.GetPart<RenderPart>()?.Visible != false;
         // =========================================================
         // Target resolution
         // =========================================================
@@ -238,6 +241,36 @@ namespace CavesOfOoo.Core
                 if (!IsTerrain(e)) count++;
             }
             return count >= 2;
+        }
+
+        /// <summary>Prefer a find over its passive compost bed. Keep the underlying
+        /// row in the picker. No menu providers run while choosing a subject.</summary>
+        internal static Entity CompostFind(Cell cell, Entity actor)
+        {
+            var zone = actor?.SpatialZone;
+            if (!CellStatusReadout.IsDisclosedCell(zone, cell)) return null;
+            Entity row = null, find = null;
+            foreach (var owner in cell.Occupants)
+            {
+                if (owner == actor || !IsQueryable(owner) || IsTerrain(owner)) continue;
+                if (!WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
+                    || !WorldResourceActions.Nearby(actor, owner, zone) || owner.HasTag("Creature")
+                    || SecondExplorationActions.Special(owner) || LocalPorterReservationPart.Blocks(owner)) return null;
+                if (owner.BlueprintName == "CompostRow")
+                {
+                    if (row != null || owner.GetPart<PhysicsPart>() is not { Solid: false, Takeable: false }
+                        || owner.Parts.Any(p => p?.ParentEntity != owner || p.GetType() != typeof(RenderPart)
+                            && p.GetType() != typeof(PhysicsPart) && p.GetType() != typeof(ExaminablePart))) return null;
+                    row = owner;
+                }
+                else
+                {
+                    if (find != null || owner.GetPart<PhysicsPart>()?.Takeable != false
+                        || owner.GetPart<HarvestablePart>()?.IsRowFind(actor, zone, cell) != true) return null;
+                    find = owner;
+                }
+            }
+            return row == null ? null : find;
         }
 
         /// <summary>When a resident and their seat share a cell, open the resident's

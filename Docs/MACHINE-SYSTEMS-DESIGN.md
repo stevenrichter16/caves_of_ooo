@@ -1,3 +1,7 @@
+## December 15 · A find above a compost row
+
+Present the sole disclosed action first over a passive row. A plant can advertise an ordinary yield. A pocket search cannot promise a reward. The underlying object stays accessible. No change to resource rolls, machine status or settlement behavior. [Play evidence](Verification/MachineSystems/CompostRow20261215/README.md)
+
 ## December 15 · A movable barrier is also timber
 
 A loose fallen beam has one physical fate. Haul and release to keep it, or cut it once for two timber. Release a grip and recover a fitted sled first. The ordinary harvest transaction supplies portable fuel and crafting stock. No new machine, free output or unattended work. [Play evidence](Verification/MachineSystems/BeamSalvage20261215/README.md)

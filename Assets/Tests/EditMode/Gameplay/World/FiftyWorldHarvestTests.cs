@@ -16,6 +16,36 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void OnlyTheTwoAuthoredSearchesHaveHiddenCoinYields()
+        {
+            CollectionAssert.AreEquivalent(new[] { "HollowStump", "CompostCache" }, Factory.Blueprints.Values
+                .Where(b => b.Parts.TryGetValue("Harvestable", out var fields)
+                    && fields.TryGetValue("YieldBlueprint", out var product) && product == HarvestablePart.CoinBlueprint)
+                .Select(b => b.Name));
+        }
+
+        [TestCase("HollowStump", "search the hollow stump")]
+        [TestCase("CompostCache", "search the pockets")]
+        public void DefaultSearchNamesThePlaceAndKeepsSavedWordingAndRewardsPrivate(string name, string label)
+        {
+            var owner = PartRoundTripHelper.RoundTripEntityWithFactory(Factory.CreateEntity(name), Factory);
+            Assert.True(Zone.AddEntity(owner, 11, 10));
+            var cell = Zone.GetCell(11,10);
+            cell.IsVisible = cell.Explored = true;
+            var h = owner.GetPart<HarvestablePart>();
+            string Caption() => CellMenu(11,10).Single(a => a.Command == "Harvest").Display;
+            Assert.AreEqual(label, Caption());
+            Assert.That(Examine(owner) + string.Join("", CellMenu(11,10).Select(a => a.Hint)),
+                Does.Not.Contain("coin").And.Not.Contain("dram").And.Not.Contain("%"));
+            Assert.False(h.Harvested);
+            h.ActionText = "look under the moss";
+            Assert.AreEqual(h.ActionText, Caption());
+            h.ActionText = "harvest";
+            h.YieldBlueprint = "WildBerries";
+            Assert.AreEqual("harvest", Caption());
+        }
+
+        [Test]
         public void VisibleForageIsAnExplicitContentChoice()
         {
             CollectionAssert.AreEquivalent(Forage, Factory.Blueprints.Values.Where(b => b.Tags.ContainsKey("VisibleForage")).Select(b => b.Name));

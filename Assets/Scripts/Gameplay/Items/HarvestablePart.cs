@@ -274,8 +274,25 @@ namespace CavesOfOoo.Core
 
         internal const string TimberSpillWarning = "Chopping destroys the container and spills its contents onto the ground.";
 
+        // Saved default verbs follow the same rule as newly generated sources.
+        // Search describes the visible place, never the hidden roll or its value.
+        private string SearchAction => ActionText == "harvest" && YieldBlueprint == CoinBlueprint
+            ? ParentEntity?.BlueprintName switch
+            {
+                "CompostCache" => "search the pockets",
+                "HollowStump" => "search the hollow stump",
+                _ => null
+            } : null;
+
+        internal bool IsRowFind(Entity actor, Zone zone, Cell cell)
+            => !Harvested && !RetainsFixedSource && GetType() == typeof(HarvestablePart)
+                && ParentEntity?.GetPart<HarvestablePart>() == this && !ParentEntity.HasPart<ContainerPart>()
+                && ParentEntity.Parts.Count(p => p is HarvestablePart) == 1
+                && (SearchAction != null || ForageHint(actor, zone, cell) != null);
+
         string ActionLabel()
         {
+            if (SearchAction is string search) return search;
             if (!NeedsHatchet || ActionText != "harvest") return ActionText;
             return YieldMin == YieldMax && YieldChance == 100 && YieldMin is > 0 and <= MaximumYieldCount
                 ? $"dismantle for timber ({YieldMin})" : "dismantle for timber";
@@ -352,6 +369,9 @@ namespace CavesOfOoo.Core
                         actions.AddDisabled("Harvest", label, "missing-hatchet", HatchetRequired, 'h', 20);
                     else if (NeedsHatchet && TimberWarning is string warning)
                         actions?.AddActionWithHint("Harvest", label, "Harvest", warning, 'h', 20, time: ActionTime.OneAction);
+                    else if (SearchAction != null)
+                        actions?.AddActionWithHint("Harvest", label, "Harvest", YieldChance < 100
+                            ? "Search once. You may find nothing." : "You can search here once.", 'h', 20, time: ActionTime.OneAction);
                     else if (ParentEntity?.HasTag("MineralVein") == true)
                         actions?.AddActionWithHint("Harvest", label, "Harvest",
                             GroveLaw.DigWarning(actor, zone, ParentEntity, zone?.GetEntityCell(ParentEntity)), 'h', 20);
@@ -533,6 +553,7 @@ namespace CavesOfOoo.Core
                 bool rollPassed = chance >= 100 || rng.Next(100) < chance;
                 int count = rollPassed ? (max > min ? rng.Next(min, max + 1) : min) : 0;
                 string sourceName = source.GetDisplayName();
+                string search = SearchAction;
                 // A coin is currency on every path that acquires one: ground pickup and
                 // container take both credit the purse and never pack it, because a coin
                 // is NoTrade and a packed one is dead weight. A harvested coin is credited
@@ -655,7 +676,9 @@ namespace CavesOfOoo.Core
                     GroveLaw.OnDig(actor, zone, source);
                     if (Diag.IsChannelEnabled("loot")) Diag.Record("loot", "Harvested", actor, source,
                         new { source = source.BlueprintName, yield = product, count = currency ? count : packed, dropped, rollPassed, credited = credit });
-                    MessageLog.Add(CollectionMessage(packed, dropped) ?? (credit > 0 ? $"You harvest {sourceName}: {count} gold ({credit} drams)."
+                    MessageLog.Add(CollectionMessage(packed, dropped) ?? (search != null
+                        ? (credit > 0 ? $"You {search}: {count} gold ({credit} drams)." : $"You {search} and find nothing.")
+                        : credit > 0 ? $"You harvest {sourceName}: {count} gold ({credit} drams)."
                         : dropped > 0
                         ? $"You harvest {sourceName}: {packed} x {yieldName} packed, {dropped} left on the ground."
                         : packed > 0 ? $"You harvest {sourceName}: {packed} x {yieldName}."
