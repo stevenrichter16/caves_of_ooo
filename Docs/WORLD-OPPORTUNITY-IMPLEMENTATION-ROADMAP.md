@@ -1,3 +1,7 @@
+## December 15 · A use for the water you carried back
+
+A returned tonic flask filled in Sodden can prevent further greatdew damage while the plant still holds the traveler. Underfoot and inventory actions share the actual charge and treatment. A wet target can still be corroding. Practical field interaction only, no new machine or route acceptance. [Play evidence](Verification/MachineSystems/DewRinse20261215/README.md)
+
 ## December 15, 2026 · Choosing a source in Sodden
 
 At a bank between two supplies the returned flask can collect either. Ground and pack agree on the water cost. Show the ground once and keep distinct effects in view. No new production rule. [Play evidence](Verification/MachineSystems/PeatWater20261215/README.md)

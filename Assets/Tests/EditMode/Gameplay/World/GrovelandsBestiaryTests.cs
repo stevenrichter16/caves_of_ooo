@@ -160,7 +160,7 @@ namespace CavesOfOoo.Tests
                 StringAssert.Contains(turns + " turns", text);
                 StringAssert.Contains("acid", text);
                 StringAssert.DoesNotContain("%", text);
-                if (full) StringAssert.Contains("Getting free", text);
+                if (full) Assert.That(text, Does.Contain("Getting free").And.Contain("Rinse acid").And.Contain("2 clean water"));
                 else
                 {
                     var menu = new List<string>();

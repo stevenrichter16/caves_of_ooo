@@ -55,6 +55,199 @@ namespace CavesOfOoo.Tests
             return holder;
         }
 
+        AcidicEffect Corrode(Entity recipient, float strength = .95f)
+        {
+            var acid = new AcidicEffect(strength);
+            Assert.True(recipient.ApplyEffect(acid));
+            return acid;
+        }
+
+        [Test]
+        public void DirectCorrosionUsesTheSelectedGlassOrSkinInEitherMenu(
+            [ValueSource(nameof(WaterHolders))] string blueprint, [Values(false, true)] bool fromSquare)
+        {
+            var water = Water(blueprint, 2);
+            var root = new RootedEffect(4);
+            Assert.True(Actor.ApplyEffect(root));
+            var acid = Corrode(Actor);
+            var material = Actor.GetPart<MaterialPart>();
+            int hp = Actor.GetStatValue("Hitpoints");
+            float fuel = material.Combustibility;
+            var hand = Actions(water).Single(a => a.Name == "RinseAcid");
+            var row = CellMenu(10, 10).Single(a => a.Name == "RinseAcid");
+            Assert.AreEqual(hand.Command, row.Command);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.That(hand.Hint, Does.Contain("corrosion").And.Contain("wet"));
+            Assert.AreEqual(2, Units(water));
+            Assert.AreSame(acid, Actor.GetEffect<AcidicEffect>());
+            Assert.True(fromSquare ? ChooseRow(row, 10, 10) : Act(water, hand.Command));
+            Assert.AreEqual(0, Units(water));
+            CollectionAssert.Contains(Pack.Objects, water);
+            Assert.False(Actor.HasEffect<AcidicEffect>());
+            Assert.AreSame(root, Actor.GetEffect<RootedEffect>());
+            Assert.AreEqual(1f, Actor.GetEffect<WetEffect>().Moisture);
+            Assert.AreEqual(hp, Actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual(fuel, material.Combustibility);
+            Assert.False(Act(water, hand.Command));
+        }
+
+        [TestCase("Greatdew")] [TestCase("WineLeafSundew")]
+        public void TwoCleanMeasuresRinseTheActualPlantEffectWithoutFreeingTheWalker(string blueprint)
+        {
+            var plant = Place(blueprint);
+            plant.GetPart<GreatdewSnarePart>().GrabChance = 100;
+            var a = Water("TonicFlask", 1);
+            var b = Skin(1);
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 1, 0));
+            Assert.True(Actor.HasEffect<AcidicEffect>());
+            var root = Actor.GetEffect<RootedEffect>();
+            Assert.NotNull(root);
+            var row = CellMenu(11, 10).Single(x => x.Name == "RinseAcid");
+            Assert.That(row.Hint, Does.Contain("1 water").And.Contain("corrosion"));
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.AreEqual(0, Units(a) + Units(b));
+            Assert.AreSame(root, Actor.GetEffect<RootedEffect>());
+            Assert.IsFalse(Actor.HasEffect<AcidicEffect>());
+            Assert.False(MovementSystem.TryMove(Actor, Zone, 1, 0));
+        }
+
+        [TestCase(null, 0)] [TestCase("acid", 1)] [TestCase("acid", 20)]
+        [TestCase("acid", 21)] [TestCase("acid", 60)] [TestCase("oil", 25)] [TestCase("bog-mire", 12)]
+        public void OneCompanionRinseDistinguishesLiquidFromCorrosion(string liquid, int units)
+        {
+            var other = Friend();
+            var water = Skin(3);
+            var coat = liquid == null ? null : new LiquidCoveredEffect(liquid, units);
+            if (coat != null) Assert.True(other.ApplyEffect(coat));
+            var poison = new PoisonedEffect();
+            Assert.True(other.ApplyEffect(poison));
+            Corrode(other, .2f);
+            Assert.False(CellMenu(10, 10).Any(a => a.Name == "RinseAcid"));
+            var row = CellMenu(11, 10).Single(a => a.Name == "RinseAcid");
+            StringAssert.Contains("corrosion", row.Hint);
+            if (liquid == "acid") StringAssert.Contains(Math.Min(20, units) + " of " + units, row.Hint);
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.AreEqual(1, Units(water));
+            Assert.False(other.HasEffect<AcidicEffect>());
+            Assert.AreSame(poison, other.GetEffect<PoisonedEffect>());
+            Assert.True(other.HasEffect<WetEffect>());
+            Assert.False(Actor.HasEffect<WetEffect>());
+            int expected = liquid == "acid" ? Math.Max(0, units - 20) : units;
+            Assert.AreSame(expected == 0 ? null : coat, other.GetEffect<LiquidCoveredEffect>());
+            if (expected > 0) Assert.AreEqual(expected, coat.Amount);
+            water.GetPart<WaterskinPart>().Charges = 3;
+            Assert.AreEqual(liquid == "acid" && units > 20, Offered(water));
+        }
+
+        [TestCase("before")] [TestCase("during")] [TestCase("veto")] [TestCase("moved")]
+        [TestCase("strength")] [TestCase("duration")] [TestCase("lost")] [TestCase("new liquid")]
+        [TestCase("new corrosion")] [TestCase("hidden")] [TestCase("hostile")]
+        public void AChangedExposureCannotSpendEitherShareOrRemoveUnrelatedEffects(string change)
+        {
+            var companion = Friend();
+            var a = Water("TonicFlask", 1); var b = Skin(1);
+            var old = change == "new corrosion" ? null : Corrode(companion);
+            var coating = change == "new liquid" ? null : Acid(companion, 21);
+            var root = new RootedEffect(4);
+            Assert.True(companion.ApplyEffect(root));
+            string command = Pick(a, companion);
+            if (change == "before") old.Corrosion = .35f;
+            if (change == "hidden") Zone.GetEntityCell(companion).IsVisible = false;
+            if (change == "hostile") companion.GetPart<BrainPart>().SetPersonallyHostile(Actor);
+            if (change == "veto") companion.AddPart(new Hook("BeforeApplyEffect", e => false));
+            Actor.AddPart(new Hook("AfterInventoryAction", e => {
+                if (change == "during") { companion.RemoveEffect<AcidicEffect>(); old = Corrode(companion); }
+                if (change == "lost") { companion.RemoveEffect<AcidicEffect>(); old = null; }
+                if (change == "new liquid") coating = Acid(companion);
+                if (change == "new corrosion") old = Corrode(companion);
+                if (change == "strength") old.Corrosion = .2f;
+                if (change == "duration") old.Duration = 2;
+                if (change == "moved") Zone.MoveEntity(companion, 10, 11);
+                return true;
+            }));
+            Assert.False(Act(a, command));
+            Assert.AreEqual(1, Units(a)); Assert.AreEqual(1, Units(b));
+            Assert.AreSame(old, companion.GetEffect<AcidicEffect>());
+            Assert.AreSame(coating, companion.GetEffect<LiquidCoveredEffect>());
+            if (coating != null) Assert.AreEqual(21, coating.Amount);
+            Assert.AreSame(root, companion.GetEffect<RootedEffect>());
+            Assert.False(companion.HasEffect<WetEffect>());
+        }
+
+        [TestCase("oil")] [TestCase("brine")] [TestCase("bog-mire")]
+        public void CorrosionNeverBorrowsAnIneligibleSecondMeasure(string kind)
+        {
+            Corrode(Actor);
+            var a = Skin(1); var b = Flask(2, kind);
+            var blocked = Actions(a).Single(row => row.Name == "RinseAcid");
+            Assert.True(blocked.IsDisabled);
+            Assert.False(Offered(b));
+            Assert.AreEqual(1, Units(a));
+            Assert.AreEqual(2, b.GetPart<LiquidVesselPart>().Volume);
+        }
+
+        [TestCase(0f)] [TestCase(-1f)] [TestCase(1.1f)] [TestCase(float.NaN)] [TestCase(float.PositiveInfinity)]
+        public void NoRinseOnInvalidDirectCorrosion(float strength)
+        {
+            Corrode(Actor).Corrosion = strength;
+            Assert.False(Offered(Skin(2)));
+        }
+
+        [Test]
+        public void NewCorrosionDuringCoatRemovalIsNotPartOfThePaidRinse()
+        {
+            var water = Skin(2);
+            var coat = Acid(Actor, 18);
+            Corrode(Actor);
+            AcidicEffect replacement = null;
+            Actor.AddPart(new Hook("EffectRemoved", e => {
+                if (e.GetParameter<Effect>("Effect") == coat)
+                {
+                    Actor.RemoveEffect<AcidicEffect>();
+                    replacement = Corrode(Actor);
+                }
+                return true;
+            }));
+            Assert.True(Act(water, Pick(water, Actor)));
+            Assert.AreEqual(0, Units(water));
+            Assert.False(Actor.HasEffect<LiquidCoveredEffect>());
+            Assert.NotNull(replacement);
+            Assert.AreSame(replacement, Actor.GetEffect<AcidicEffect>());
+            StringAssert.Contains("corrosion changed", MessageLog.GetLast());
+        }
+
+        [Test] public void AnEarlierCommittedObserverMovingTheCorrosionCannotGrantAuthorityOverItsNewOwner()
+        {
+            var other = Friend(); var acid = Corrode(Actor); var coat = Acid(Actor); var water = Skin(2);
+            var result = InventorySystem.ExecuteCommand(new ObserveCommitBeforeRinse(water, Pick(water, Actor), () => {
+                Actor.GetPart<StatusEffectsPart>().RemoveEffect(acid);
+                other.ApplyEffect(acid);
+            }), Actor, Zone);
+            Assert.True(result.Success);
+            Assert.AreEqual(0, Units(water));
+            Assert.AreSame(acid, other.GetEffect<AcidicEffect>());
+            Assert.AreSame(other, acid.Owner);
+            Assert.AreEqual(21, coat.Amount);
+            StringAssert.Contains("changed", MessageLog.GetLast());
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void RinseLeavesHeldAndWetButNoDirectCorrosionThroughSave(bool mixed)
+        {
+            var water = Flask(4); if (mixed) Acid(Actor, 21);
+            Corrode(Actor); Actor.ApplyEffect(new RootedEffect(4));
+            Assert.True(Act(water, Pick(water, Actor)));
+            using var stream = new MemoryStream();
+            var writer = new SaveWriter(stream); writer.WriteEntityReference(Actor); writer.WriteQueuedEntityBodies(); stream.Position = 0;
+            var reader = new SaveReader(stream, Factory); var loaded = reader.ReadEntityReference(); reader.ReadEntityBodies();
+            Assert.AreEqual(4, loaded.GetEffect<RootedEffect>().Duration);
+            Assert.AreEqual(1f, loaded.GetEffect<WetEffect>().Moisture);
+            Assert.AreEqual(mixed ? 1 : 0, loaded.GetEffect<LiquidCoveredEffect>()?.Amount ?? 0);
+            Assert.False(loaded.HasEffect<AcidicEffect>());
+            var saved = loaded.GetPart<InventoryPart>().Objects.Single(e => e.ID == water.ID).GetPart<LiquidVesselPart>();
+            Assert.AreEqual(2, saved.Volume); Assert.AreEqual("water", saved.LiquidId);
+        }
+
         [Test]
         public void SplitRinseUsesTheSameTwoExactMeasuresInEitherMenu(
             [ValueSource(nameof(WaterHolders))] string first, [ValueSource(nameof(WaterHolders))] string second)

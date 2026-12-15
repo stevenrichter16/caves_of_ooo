@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Use the earned full glass at ~/coo-verification/runs/PeatWater20261215/second-passed. The traveler is rooted and corroding in Sodden. Compare Rinse acid, Drench yourself and waiting. Direct corrosion and deposited liquid have different effects. Check the benefit for a real water cost, self and reachable companions, time, partial cases and combined conditions before extending the shared action.
+In the Spread, check a bee orchard or wild forage on an ordinary walk. Compare a berry bush with a beehive. Can you tell what will be taken and what stays behind, and use the harvest from the pack or the ground if there is no room? Check the real harvest and the nearest ineligible object before deciding what needs work.
+
+## Rinse acid while a greatdew is holding you
+
+Two water prevented the next four damage and left the traveler held, wet and injured. Drenching for one water did not stop corrosion. Both the flask and C worked. Continue kept the outcome. All 416 focused cases passed. [Play evidence](Verification/MachineSystems/DewRinse20261215/README.md)
 
 ## Choose between water and mire
 

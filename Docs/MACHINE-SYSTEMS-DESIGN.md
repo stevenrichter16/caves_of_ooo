@@ -1,3 +1,7 @@
+## December 15 · Clean water against corrosion
+
+Rinse acid serves an exposed traveler or visible adjacent companion. It costs two clean water and one action, stops direct corrosion and removes up to 20 liquid acid in the same wash. Preview the remaining risk. Leave other coatings, prior injuries and any plant hold intact. Wetness still conducts electricity. This is field care, with no change to machine acceptance. [Play evidence](Verification/MachineSystems/DewRinse20261215/README.md)
+
 ## December 15, 2026 · Ground information at a collection site
 
 The common Examine reader keeps one ground summary and adds the liquid effects and any applicable wicking advice. The same flask drew water or bog mire from neighboring squares, leaving separate source balances. This is a reader change only. All machine statuses remain unchanged. [Play evidence](Verification/MachineSystems/PeatWater20261215/README.md)

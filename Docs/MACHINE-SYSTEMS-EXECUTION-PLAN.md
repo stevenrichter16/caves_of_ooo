@@ -1,3 +1,7 @@
+## December 15 · Rinse while caught
+
+On the same earned greatdew catch, waiting and drenching left 31/40 HP. Rinsing from C or the pack cost two of four water, left 35/40 HP and kept the hold. Continue kept both costs and consequences. All 416 focused checks passed. Independent reviews and a private traveler-copy check are complete. Public Mac stays at 88e44dbb4. Next compare wild forage at a Spread waysite. [Play evidence](Verification/MachineSystems/DewRinse20261215/README.md)
+
 ## December 15, 2026 · One flask between two pools
 
 The peat bank and adjacent mire already offered correct choices. Examine now avoids repeating the ground summary. A drink followed by a one-measure top-up and the separate mire branch survived the relevant checks. All 152 focused cases passed. Private Mac and traveler copy. Current public package remains at 88e44dbb4. [Play evidence](Verification/MachineSystems/PeatWater20261215/README.md)

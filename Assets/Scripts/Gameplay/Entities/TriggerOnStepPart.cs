@@ -471,7 +471,9 @@ namespace CavesOfOoo.Core
                 return Corrosion > 0 ? "Stepping here can coat you in acid." : null;
             string hold = $"Stepping here can trap you for {HoldTurns} {(HoldTurns == 1 ? "turn" : "turns")}";
             if (!(Corrosion > 0)) return hold + ".";
-            return hold + " and coat you in acid." + (context.Full ? " Getting free doesn't wash the acid off." : "");
+            return hold + " and coat you in acid." + (context.Full
+                ? " Getting free doesn't wash the acid off. Choose Rinse acid with 2 clean water to stop corrosion."
+                : "");
         }
 
         public void AppendMenuStatus(DescribeContext context, System.Collections.Generic.List<string> lines)
