@@ -264,7 +264,7 @@ namespace CavesOfOoo.Core
             if (ParentEntity?.GetPart<MeleeTraumaProfilePart>()?.AllowIncidentalDismemberment == false)
                 baseLine += "\nIts ordinary melee attacks can wound and kill, but do not cause incidental limb loss. This does not protect against other hazards.";
 
-            var exploration = SpreadExplorationReadout.Describe(ParentEntity);
+            var exploration = SpreadExplorationReadout.DescribeResident(ParentEntity);
             if (!string.IsNullOrEmpty(exploration)) baseLine += "\n" + exploration;
 
             if (ItemExamineService.TryDescribeDetails(ParentEntity, out string itemDetails))

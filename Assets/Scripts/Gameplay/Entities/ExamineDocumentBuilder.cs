@@ -189,7 +189,7 @@ namespace CavesOfOoo.Core
                 Add(enhancements,enhancement.GetEffectDescription());
             Add(sections,"Enhancements",string.Join("\n",enhancements));
             Add(sections,"Directions",owner.GetPart<RegionalSignpostPart>()?.GetDirectionsText());
-            Add(sections,"Local observations",SpreadExplorationReadout.Describe(owner));
+            Add(sections,"Local observations",SpreadExplorationReadout.DescribeResident(owner));
 
             return Complete(owner,zone,cell,viewer,sections,facts);
         }

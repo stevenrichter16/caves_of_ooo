@@ -13,6 +13,12 @@ namespace CavesOfOoo.Core
     if(pool==null||pool.ParentEntity!=owner||physics.Takeable||pool.LiquidId!="water"||pool.Volume<0)return null;
     return pool.Volume==0?"The draw point is empty. The surrounding wet ground supplies no further drinks.":"The draw point holds "+pool.Volume+" drink"+(pool.Volume==1?"":"s")+" of water. Drawing it reduces that supply.";
    }
+   return DescribeResident(owner);
+  }
+  // LiquidPoolPart already presents the draw point with the viewer and contact checks.
+  public static string DescribeResident(Entity owner)
+  {
+   var zone=owner?.SpatialZone;
    if(!SpreadActorContext.Actor(owner,zone,out _))return null;
    var hunt=owner.GetPart<SpreadPredatorPart>()?.DescribeState();
    if(!string.IsNullOrEmpty(hunt))return hunt;

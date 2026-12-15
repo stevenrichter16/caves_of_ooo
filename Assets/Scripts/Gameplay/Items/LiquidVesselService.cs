@@ -451,44 +451,49 @@ namespace CavesOfOoo.Core
             ZoneTileStateSystem.ResolveAfterAbility(zone, actor);
         }
 
-        internal static string DescribeSeepingOil(DescribeContext context, LiquidPoolPart pool)
+        // A coating can steam away while the physical pool still holds liquid.
+        // Measure just this disclosed owner, even when ice or mixing prevents a draw.
+        internal static (string Supply, string Blocker) ReadPool(DescribeContext context, LiquidPoolPart pool)
         {
             var owner = context?.Owner;
             var zone = context?.Zone;
             var cell = context?.Cell;
-            if (context?.Viewer == null || pool.LiquidId != "oil" || owner?.GetPart<TileStateSourcePart>() is not { CoatingTurns: > 0 } film
-                || film.ParentEntity != owner || film.EffectiveCoating != pool.LiquidId
+            if (context?.Viewer == null || pool == null || !CellStatusReadout.IsDisclosedCell(zone, cell)
                 || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
-                || SpatialQuery.DistanceToCell(zone, context.Viewer, cell.X, cell.Y) > 1
-                || ValidSource(zone, context.Viewer, owner, pool, null, requireVolume: false) != null) return null;
+                || MorrowfastSceneRuntime.RiverPoolBelowDeck(cell, owner)
+                || SpatialQuery.DistanceToCell(zone, context.Viewer, cell.X, cell.Y) > 1) return default;
 
+            string issue = ValidSource(zone, context.Viewer, owner, pool, null, requireVolume: false);
+            if (issue != null && issue is not ("frozen-water" or "mixed-source")) return default;
+            string blocker = issue switch
+            {
+                "frozen-water" => "The liquid is frozen. Thaw it before filling.",
+                "mixed-source" => "This pool is mixed. Fill from an unmixed source.",
+                _ => null
+            };
+
+            if (owner.BlueprintName == "SpreadDrawPoint" && pool.LiquidId == "water")
+                return (SpreadExplorationReadout.Describe(owner), pool.Volume > 0 ? blocker : null);
+
+            bool seep = pool.LiquidId == "oil" && owner.GetPart<TileStateSourcePart>() is { CoatingTurns: > 0 } film
+                && film.ParentEntity == owner && film.EffectiveCoating == pool.LiquidId;
             if (pool.Volume == 0)
-                return zone.TileState.HasCoating(cell.X, cell.Y, pool.LiquidId)
-                    ? "No oil left to draw. Oil still coats the ground." : null;
-            string unit = pool.Volume == 1 ? "measure" : "measures";
-            return $"{pool.Volume} {unit} of oil to draw. Use it to refuel an unlit torch or feed a hearth.";
+                return (seep && zone.TileState.HasCoating(cell.X, cell.Y, pool.LiquidId)
+                    ? "No oil left to draw. Oil still coats the ground." : "This pool is empty.", null);
+
+            string amount = pool.Volume == 1 ? "1 measure" : $"{pool.Volume} measures";
+            if (seep && blocker == null)
+                return ($"{amount} of oil to draw. Use it to refuel an unlit torch or feed a hearth.", null);
+            string verb = pool.Volume == 1 ? "remains" : "remain";
+            return ($"{amount} of {LiquidName(pool.LiquidId)} {verb}.", blocker);
         }
 
-        internal static string DescribePoolFillBlocker(DescribeContext context, LiquidPoolPart pool)
+        internal static string DescribeContainerBlocker(DescribeContext context, LiquidPoolPart pool)
         {
             var actor = context.Viewer;
             var zone = context.Zone;
-            var source = context.Owner;
             var pack = actor?.GetPart<InventoryPart>();
-            if (pack == null || !WorldResourceActions.DisclosedGroundOccupant(source, zone, context.Cell)
-                || SpatialQuery.DistanceToCell(zone, actor, context.Cell.X, context.Cell.Y) > 1
-                || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return null;
-
-            string sourceIssue = ValidSource(zone, actor, source, pool, null, requireVolume: false);
-            if (pool?.Volume == 0 && (sourceIssue == null || sourceIssue is "frozen-water" or "mixed-source"))
-                return "This pool is empty.";
-            if (sourceIssue != null)
-                return sourceIssue switch
-                {
-                    "frozen-water" => "The liquid is frozen. Thaw it before filling.",
-                    "mixed-source" => "This pool is mixed. Fill from an unmixed source.",
-                    _ => null
-                };
+            if (pack == null || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return null;
             bool freshWater = pool.LiquidId == "water";
             bool full = false, otherLiquid = false, stacked = false;
             foreach (var vessel in pack.Objects)

@@ -1,3 +1,7 @@
+## December 15 · Count the liquid beneath the steam
+
+C and Examine now show the selected nearby pool's remaining liquid. At the workshop the same single measure could be reclaimed from hot ash through the pack or from grass through C. A separate four-measure brine pour and refill survived Continue. The focused rerun passed 1,094 cases. Private Mac and traveler-copy checks only. Public build stays at 88e44dbb4. [Play evidence](Verification/MachineSystems/PuddleAmount20261215/README.md)
+
 ## December 15 · Follow the rope to its own landing
 
 The cave pin at 51,7 has no matching landing. Its C menu, Examine and carried cord say so. An isolated paired comparison found a separate problem when the return pin was offset. Travel now follows the actual line or refuses. Both ways of tying it spent two lengths. Fresh Continue returned the traveler to the original pin. The real map pairs are unchanged. All 925 focused cases passed. Private Mac only. [Play evidence](Verification/MachineSystems/RopeAnchor20261215/README.md)

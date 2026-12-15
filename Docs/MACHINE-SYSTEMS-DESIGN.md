@@ -1,3 +1,7 @@
+## December 15 · Read the pool separately from the surface
+
+A visible pool reports its own finite amount even without a suitable flask. The C menu keeps vessel requirements separate. Examine and C distinguish the physical amount from frozen or mixed conditions. Steam can replace a surface coating without emptying the pool. Existing oil, well, draw point and tray units remain local to their sources. No machine or recipe requirements changed. [Play evidence](Verification/MachineSystems/PuddleAmount20261215/README.md)
+
 ## December 15 · Let the site decide whether a material can help
 
 An old pin with no paired landing calls for the stairs. A linked site checks landing access before asking for cord. The carried cord and the site share a two-unit payment. Both ends, their physical placement and their links must survive until payment commits. A rope uses its own endpoint. Ordinary stairs cannot borrow the line as a return. Marker-free relocation keeps its existing behavior. [Play evidence](Verification/MachineSystems/RopeAnchor20261215/README.md)

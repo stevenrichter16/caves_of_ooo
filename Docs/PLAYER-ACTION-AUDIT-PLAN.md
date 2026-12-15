@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-The hot ash and grass comparison in ~/coo-verification/runs/RopeAnchor20261215 showed a water puddle holding one measure even while steam covered the ash. The amount is buried in Fill a vessel. Check a direct quantity line on C and Examine for finite poured puddles, including after Continue. Use heat-water-after and grass-water-after. Compare a blocked or frozen source, a different liquid and a non-puddle. Retain existing recovery and steam rules.
+At 72,7 in the field save from PuddleAmount20261215/field-walk-coffer, compare the stone coffer with the chest at 30,3. The chest has Open. The solid coffer describes a lid but only offers Haul. Check what the player can tell about storage, grip and strength on other heavy loads. A scorpion and a bandit interrupted the first move. Do not count it as successful displacement.
+
+## December 15 · How much is left in a puddle?
+
+A single wet square can have both a physical supply and a short-lived surface. Look before opening Fill. Hot ash held one retrievable measure during steam. A separate brine puddle held four and stayed gone after the final draw and Continue. [Play evidence](Verification/MachineSystems/PuddleAmount20261215/README.md)
 
 ## December 15 · Tell an old pin from a usable crossing
 

@@ -1,3 +1,7 @@
+## December 15 · Decide whether a return trip for liquid is worthwhile
+
+Before collecting, read the nearby pool's remaining amount. The pack and C draw from the same stock. A visible film alone supplies no extra measures. Water under steam and brine on grass confirmed the distinction. No machine acceptance or route status changed. [Play evidence](Verification/MachineSystems/PuddleAmount20261215/README.md)
+
 ## December 15 · A reliable crossing needs a reliable return
 
 A traveler can check the anchor from a ledge or from carried cord. Rig a valid pair once and return on the same line. A nearer ordinary stair cannot pull the traveler away from the destination. This is a local crossing and grants no hauling or buyer privileges. [Play evidence](Verification/MachineSystems/RopeAnchor20261215/README.md)
