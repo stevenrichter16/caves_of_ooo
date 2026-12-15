@@ -1,3 +1,5 @@
+**December 15 — Damp lights.** At 27% the torch showed that moisture permitted lighting and the fire was too far away. Moving west and lighting took one turn each. Fresh Continue kept the lit torch at 41.7 fuel. All 583 focused cases are covered after a visibility fixture correction and targeted rerun. [Play evidence](Verification/MachineSystems/TorchReadiness20261215/README.md)
+
 **December 15 — Air out from the pack.** In a shower, both the carried torch and the west awning took one turn to go from 72% to 57%. Continue kept the same torch at 57% and later 27%. All 457 focused checks passed. [Play evidence](Verification/MachineSystems/AirOutFromPack20261215/README.md)
 
 **December 15 — Why Gather is blocked.** The pack explains disabled actions before Enter. Dropping a book let both scales fit. Continue kept four. The perch showed distinct fire and salt requirements. Empty trays explain how to gather later. All 667 focused checks passed. [Play evidence](Verification/MachineSystems/BlockedActionReasons20261215/README.md)

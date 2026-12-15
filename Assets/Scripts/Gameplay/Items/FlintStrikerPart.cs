@@ -31,7 +31,7 @@ namespace CavesOfOoo.Core
         public const int KnapStrikes = 10;
         const int BenchStrikes = 15;
         const string Service = "ServiceStriker", ColdWork = "cold-work";
-        const float WetLimit = 0.35f;
+        const float WetLimit = WetEffect.IgnitionLimit;
 
         static readonly (int x, int y, string label)[] Directions =
         {
@@ -65,7 +65,11 @@ namespace CavesOfOoo.Core
         {
             if (tx == null || !Usable(actor, ParentEntity)) return false;
             int before = Strikes; var owner = ParentEntity;
-            tx.Do(() => Strikes = before - 1, () => Strikes = before);
+            // A listener may independently spend or service this flint. Validate
+            // its original balance first, then collect just the quoted strike.
+            tx.BeforeCommit(() => owner.GetPart<FlintStrikerPart>() == this && ParentEntity == owner
+                && Strikes == before && WorldResourceActions.Carried(actor, owner, false) && Dry(owner));
+            tx.ApplyAtCommit(() => Strikes = before - 1, () => Strikes = before);
             tx.AfterCommit(() => { MessageLog.Add("You strike the flint."); Diag.Record("event", "StrikerLit", actor, owner, new { use, remaining = Strikes }); });
             return true;
         }

@@ -406,5 +406,87 @@ namespace CavesOfOoo.Tests
             var torch = DarkTorch(); Assert.False(Act(torch, "LightTorch")); var s = Striker(); Assert.True(Act(torch, "LightTorch"));
             Assert.AreEqual(1, Records("StrikerLit")); Assert.AreEqual(0, Records("StrikerSpark"), "lighting a torch is not a spark into a cell");
         }
+        [Test]
+        public void LightPreviewShowsTheLastStrikeAndRespectsTheSpentFlint()
+        {
+            var torch = DarkTorch();
+            var flint = Striker(1);
+            var row = Actions(torch).Single(a => a.Name == "Light");
+            Assert.That(row.Display + " " + row.Hint, Does.Contain("1 strike").And.Contain("1 left"));
+            Assert.AreEqual(1, Strikes(flint));
+            Assert.True(Act(torch, row.Command));
+            Assert.AreEqual(0, Strikes(flint));
+            Assert.True(Act(torch, "ExtinguishTorch"));
+            var spent = Actions(torch).Single(a => a.Name == "Light");
+            Assert.True(spent.IsDisabled);
+            Assert.That(spent.DisabledReason, Does.Contain("knap"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LightPreviewLateWetnessOnTheToolOrFlintCancelsLightingAndPreservesTheChange(bool wetFlint)
+        {
+            var torch = DarkTorch();
+            var flint = Striker(1);
+            var changed = wetFlint ? flint : torch;
+            var row = Actions(torch).Single(a => a.Name == "Light");
+            Actor.AddPart(new FiftyWorldEventProbe
+            {
+                Callback = e =>
+                {
+                    if (e.ID == "AfterInventoryAction") changed.ApplyEffect(new WetEffect(1));
+                }
+            });
+            Assert.False(Act(torch, row.Command));
+            Assert.False(torch.GetPart<LightSourcePart>().Enabled);
+            Assert.AreEqual(1, Strikes(flint));
+            Assert.True(changed.HasEffect<WetEffect>());
+        }
+
+        [Test]
+        public void LightPreviewChangedStrikeBalanceKeepsOnlyTheIndependentDebit()
+        {
+            var torch = DarkTorch();
+            var flint = Striker(3);
+            var row = Actions(torch).Single(a => a.Name == "Light");
+            Actor.AddPart(new FiftyWorldEventProbe
+            {
+                Callback = e =>
+                {
+                    if (e.ID == "AfterInventoryAction") flint.GetPart<FlintStrikerPart>().Strikes--;
+                }
+            });
+            Assert.False(Act(torch, row.Command));
+            Assert.AreEqual(2, Strikes(flint));
+            Assert.False(torch.GetPart<LightSourcePart>().Enabled);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LightPreviewCannotSubstituteAnotherStrikerForTheQuotedSource(bool freeFire)
+        {
+            var torch = DarkTorch();
+            var flint = Striker(2);
+            var spare = Striker(5);
+            var fire = freeFire ? Place("SpreadCookingCoals", 9, 10) : null;
+            Zone.GetCell(9, 10).IsVisible = Zone.GetCell(9, 10).Explored = true;
+            var row = Actions(torch).Single(a => a.Name == "Light");
+            Assert.False(row.IsDisabled);
+            Assert.That(row.Display, Does.Contain(freeFire ? "nearby fire" : "1 strike"));
+            Actor.AddPart(new FiftyWorldEventProbe
+            {
+                Callback = e =>
+                {
+                    if (e.ID != "BeforeInventoryAction") return;
+                    if (fire != null) Zone.RemoveEntity(fire);
+                    else flint.ApplyEffect(new WetEffect(1));
+                }
+            });
+            Assert.False(Act(torch, row.Command));
+            Assert.AreEqual(2, Strikes(flint));
+            Assert.AreEqual(5, Strikes(spare));
+            Assert.False(torch.GetPart<LightSourcePart>().Enabled);
+        }
+
     }
 }

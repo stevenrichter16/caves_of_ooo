@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At 27% the wet torch still says it douses flame. Check the actual threshold, preview, and nearby-fire requirement against lighting from both sides of the range limit. Compare with other wet items before changing a general effect description. Warm hearth drying is a separate command. Follow with a different kind of outdoor action.
+A hot fire in Cinderhold offers to dry a carried torch from 27% to 2%. The item has no matching option. Compare the two approaches from the same checkpoint. Then move to a different interaction with the ground or a planted object.
+
+## Lighting a damp tool
+
+The torch warns about a missing fire while saying 27% is dry enough. After one step west, lighting cost one action and fresh Continue kept the flame. Both portable lights and the independent shock threshold are covered. [Play evidence](Verification/MachineSystems/TorchReadiness20261215/README.md)
 
 ## Air out from a wet item
 

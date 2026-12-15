@@ -140,7 +140,7 @@ namespace CavesOfOoo.Tests
             coals.GetPart<FuelPart>().FuelMass = 10; coals.GetPart<ThermalPart>().Temperature = 500;
             Assert.IsEmpty(CellMenu(11, 10).Where(a => a.Name == "Light"), "unseen coals offer no advice about their flame");
             var cell = Zone.GetCell(11, 10); cell.IsVisible = cell.Explored = true;
-            var rows = CellMenu(11, 10).Where(a => a.Name == "Light").ToArray(); Assert.AreEqual(1, rows.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); Assert.AreSame(torch, rows[0].Via); Assert.AreEqual("LightTorch", rows[0].Command);
+            var rows = CellMenu(11, 10).Where(a => a.Name == "Light").ToArray(); Assert.AreEqual(1, rows.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); Assert.AreSame(torch, rows[0].Via); Assert.That(rows[0].Command, Does.StartWith("LightTorch|").And.Contain(coals.ID));
             Assert.IsEmpty(CellMenu(10, 11).Where(a => a.Name == "Light"), "a cell with no fire"); Assert.True(ChooseRow(rows[0], 11, 10), string.Join("|", MessageLog.GetRecent(3))); Assert.True(torch.GetPart<ThermalPart>().IsAflame);
             Assert.IsEmpty(CellMenu(11, 10).Where(a => a.Via == torch), "a torch already lit offers nothing at all at the fire (not even to put it out: that is about the torch, not the fire)");
         }

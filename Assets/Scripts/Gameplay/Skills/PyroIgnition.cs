@@ -36,7 +36,7 @@ namespace CavesOfOoo.Skills
     internal static class PyroIgnition
     {
         /// <summary>Mirrors ThermalPart.cs:117. Above this, water wins.</summary>
-        internal const float MoistureSuppressionThreshold = 0.35f;
+        internal const float MoistureSuppressionThreshold = WetEffect.IgnitionLimit;
 
         /// <summary>Moisture boiled off by a suppressed ignition.
         /// Mirrors ThermalPart.cs:120 — repeated fire eventually dries a

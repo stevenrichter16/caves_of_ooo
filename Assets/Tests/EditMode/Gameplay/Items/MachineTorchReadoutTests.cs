@@ -40,8 +40,8 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("extinguish " + name, WorldInteractionSystem.GatherActions(item, actor)
                 .Single(row => row.Command == "ExtinguishTorch").Display);
             light.Enabled = false;
-            Assert.AreEqual("light " + name + " at nearby fire", WorldInteractionSystem.GatherActions(item, actor)
-                .Single(row => row.Command == "LightTorch").Display);
+            Assert.That(WorldInteractionSystem.GatherActions(item, actor)
+                .Single(row => row.Name == "Light" && !row.IsDisabled).Display, Does.StartWith("light " + name + " with torch"));
         }
 
         [Test] public void ActualHeldTick_ShowsFuelAndTheControlledFlameHorizon()
@@ -204,5 +204,62 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Read(), saved.GetPart<ExaminablePart>().BuildExamineLine());
             StringAssert.Contains("Fuel: 49.7/50 per torch", saved.GetPart<ExaminablePart>().BuildExamineLine());
         }
+
+        [TestCase("Torch", .57f, true)]
+        [TestCase("Torch", .35f, false)]
+        [TestCase("Torch", .27f, false)]
+        [TestCase("WickrushCandle", .57f, true)]
+        [TestCase("WickrushCandle", .35f, false)]
+        [TestCase("WickrushCandle", .27f, false)]
+        public void LightPreviewMatchesBothPortableLights(string blueprint, float moisture, bool blocked)
+        {
+            var target = factory.CreateEntity(blueprint);
+            Assert.True(zone.AddEntity(target, 11, 10));
+            var fire = factory.CreateEntity("Campfire");
+            Assert.True(zone.AddEntity(fire, 9, 10));
+            foreach (var cell in new[] { zone.GetEntityCell(target), zone.GetEntityCell(fire) })
+                cell.IsVisible = cell.Explored = true;
+            target.GetPart<LightSourcePart>().Enabled = false;
+            target.GetPart<ThermalPart>().Temperature = 25f;
+            Assert.True(target.ApplyEffect(new WetEffect(moisture)));
+            var wet = target.GetEffect<WetEffect>();
+            wet.Moisture = moisture;
+            var row = WorldInteractionSystem.GatherActions(target, actor).Single(a => a.Name == "Light");
+            Assert.AreEqual(blocked, row.IsDisabled);
+            Assert.That(EffectDescriber.Describe(wet), Does.Contain(blocked ? "35%" : "Dry enough"));
+            if (blocked) Assert.That(row.DisabledReason, Does.Contain("35%"));
+            Assert.AreEqual(blocked, !InventorySystem.PerformAction(actor, target, "LightTorch", zone));
+            Assert.AreEqual(!blocked, target.GetPart<TorchLightPart>().ControlledFlameActive);
+        }
+
+        [TestCase(.01f, false, false)]
+        [TestCase(.20f, false, false)]
+        [TestCase(.2001f, true, false)]
+        [TestCase(.27f, true, false)]
+        [TestCase(.35f, true, false)]
+        [TestCase(.3501f, true, true)]
+        [TestCase(.57f, true, true)]
+        public void LightPreviewSeparatesHeatAndIncomingShockOnOrdinaryWetObjects(float moisture, bool shock, bool suppress)
+        {
+            var wet = new WetEffect(moisture);
+            var text = EffectDescriber.Describe(wet);
+            Assert.That(text, Does.Not.Contain("douses flame").And.Not.Contain("Dry enough"));
+            Assert.AreEqual(shock, text.ToLowerInvariant().Contains("shock"), text);
+            Assert.AreEqual(suppress, text.Contains("ignition"), text);
+        }
+
+        [TestCase("Torch")]
+        [TestCase("WickrushCandle")]
+        public void LightPreviewFromPackExplainsWhereToHoldAnUnlitItem(string blueprint)
+        {
+            var item = factory.CreateEntity(blueprint);
+            item.GetPart<LightSourcePart>().Enabled = false;
+            Assert.True(pack.AddObject(item));
+            var row = InventorySystem.GetActions(actor, item).Single(a => a.Name == "Light");
+            Assert.True(row.IsDisabled);
+            Assert.That(row.DisabledReason, Does.Contain("Hold").And.Contain("ground"));
+            Assert.False(InventorySystem.PerformAction(actor, item, "LightTorch", zone));
+        }
+
     }
 }

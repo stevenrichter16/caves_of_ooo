@@ -100,7 +100,7 @@ namespace CavesOfOoo.Core
                 .Concat(pack.Objects.Where(moss => moss != target && Usable(actor, moss, zone))).ToArray();
             if (sources.Length < (showSingle ? 1 : 2)) return;
 
-            bool Replaces(InventoryAction row) => row.Name == "RelightCookingFire" || row.Command == TorchLightPart.LightCommand
+            bool Replaces(InventoryAction row) => row.Name == "RelightCookingFire" || TorchLightPart.IsLightCommand(row.Command)
                 || row.Command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
             int insertAt = rows.FindIndex(Replaces);
             rows.RemoveAll(Replaces);
@@ -205,7 +205,6 @@ namespace CavesOfOoo.Core
             var source = candidates[0];
             var anchor = zone.GetEntityCell(source);
             var striker = source.GetPart<FlintStrikerPart>();
-            int remaining = (striker?.Strikes ?? 0) - 1;
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(target, actor, command) || !tx.TryClaim(source, actor, command)
                 || !IgnitionSources.Consume(actor, source, tx, "kindling")) return false;
 
@@ -213,8 +212,7 @@ namespace CavesOfOoo.Core
             tx.BeforeCommit(() => TorchDisclosed(target, zone) && EquipmentUtilityActions.ActorReady(actor, zone)
                 && state.Current(state.LightingTemperature, state.Torch != null)
                 && (striker != null
-                    ? source.GetPart<FlintStrikerPart>() == striker && striker.Strikes == remaining
-                        && WorldResourceActions.Carried(actor, source, false) && FlintStrikerPart.Dry(source)
+                    ? source.GetPart<FlintStrikerPart>() == striker // Spend validates custody and collects at settlement.
                     : anchor != null ? zone.GetEntityCell(source) == anchor
                         && WorldResourceActions.DisclosedGroundOccupant(source, zone, anchor) && IgnitionSources.Hot(source)
                         : FireStarting.UsableTorch(actor, source)));

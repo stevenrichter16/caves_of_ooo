@@ -128,7 +128,7 @@ namespace CavesOfOoo.Core
 
             // Check WetEffect suppression
             var wet = ParentEntity.GetEffect<WetEffect>();
-            if (wet != null && wet.Moisture > 0.35f)
+            if (wet?.SuppressesIgnition == true)
             {
                 // Wet suppresses ignition; evaporate some moisture instead
                 wet.Moisture -= 0.1f;

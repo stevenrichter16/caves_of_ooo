@@ -27,7 +27,7 @@ namespace CavesOfOoo.Tests
         [Test] public void OrdinaryEquip_SplitsOneTorchFromStack()
         {torch.GetPart<StackerPart>().StackCount=3;Assert.True(InventorySystem.Equip(actor,torch));Assert.AreEqual(2,torch.GetPart<StackerPart>().StackCount);var held=inventory.EquippedItems.Values.First();Assert.AreNotSame(torch,held);Assert.AreEqual(1,held.GetPart<StackerPart>().StackCount);Assert.NotNull(held.GetPart("TorchLight"));}
         [Test] public void HeldTorch_OffersExtinguish_ThenRelight()
-        {Hold();Assert.True(InventorySystem.GetActions(actor,torch).Any(a=>a.Command=="ExtinguishTorch"));Assert.True(Act("ExtinguishTorch"));Assert.True(InventorySystem.GetActions(actor,torch).Any(a=>a.Command=="LightTorch"));}
+        {Hold();Assert.True(InventorySystem.GetActions(actor,torch).Any(a=>a.Command=="ExtinguishTorch"));Assert.True(Act("ExtinguishTorch"));Assert.True(InventorySystem.GetActions(actor,torch).Single(a=>a.Name=="Light").IsDisabled);Fire();Assert.True(InventorySystem.GetActions(actor,torch).Any(a=>a.Name=="Light" && !a.IsDisabled && a.Time == ActionTime.OneAction));}
         [Test] public void Extinguish_ChangesCachedLightWithoutMovement_AndFlickerCannotRelight()
         {
             Hold();var map=new LightMap();map.Compute(zone);Assert.Greater(map.GetBrightness(10,10),0.1f);int version=zone.EntityVersion;
@@ -87,5 +87,35 @@ namespace CavesOfOoo.Tests
         [Test] public void OtherLights_RemainUntouched()
         {var sword=factory.CreateEntity("FlamingSword");Assert.Null(sword.GetPart("TorchLight"));Assert.False(InventorySystem.GetActions(actor,sword).Any(a=>a.Command=="ExtinguishTorch"));}
         public sealed class ThrowAfterPart:Part{public override string Name=>"TorchRollback";public override bool HandleEvent(GameEvent e){if(e.ID=="AfterInventoryAction")throw new InvalidOperationException("torch rollback");return true;}}
+
+        [TestCase("unseen")]
+        [TestCase("distant")]
+        [TestCase("cold")]
+        [TestCase("empty")]
+        [TestCase("frozen")]
+        public void LightPreviewGivesTheImmediateReasonAndCanRecover(string why)
+        {
+            Hold();
+            Assert.True(Act("ExtinguishTorch"));
+            var fire = Fire(why == "distant" ? 12 : 11);
+            var cell = zone.GetEntityCell(fire);
+            if (why == "unseen") cell.IsVisible = false;
+            if (why == "cold") fire.GetPart<ThermalPart>().Temperature = 25;
+            if (why == "empty") torch.GetPart<FuelPart>().FuelMass = 0;
+            if (why == "frozen") Assert.True(torch.ApplyEffect(new FrozenEffect()));
+            var row = InventorySystem.GetActions(actor, torch).Single(a => a.Name == "Light");
+            Assert.True(row.IsDisabled);
+            Assert.That(row.DisabledReason, Does.Contain(why == "empty" ? "fuel" : why == "frozen" ? "thaw" : "fire").IgnoreCase);
+            Assert.False(Act(row.Command));
+            Assert.False(torch.GetPart<LightSourcePart>().Enabled);
+            zone.RemoveEntity(fire);
+            Fire();
+            torch.GetPart<FuelPart>().FuelMass = 5;
+            if (why == "frozen") torch.RemoveEffect<FrozenEffect>();
+            var available = InventorySystem.GetActions(actor, torch).Single(a => a.Name == "Light");
+            Assert.False(available.IsDisabled);
+            Assert.True(Act(available.Command));
+        }
+
     }
 }

@@ -11,6 +11,11 @@ namespace CavesOfOoo.Core
 
         public float Moisture;
 
+        internal const float IgnitionLimit = .35f;
+        internal const float ShockLimit = .20f;
+        internal bool SuppressesIgnition => Moisture > IgnitionLimit;
+        internal bool AmplifiesShock => Moisture > ShockLimit;
+
         public WetEffect(float moisture = 1.0f)
         {
             Moisture = moisture > 1.0f ? 1.0f : moisture;

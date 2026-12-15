@@ -59,8 +59,22 @@ namespace CavesOfOoo.Core
                         ? "Hot steam - scalds creatures on or beside its source for 2 Heat damage per pulse (Heat resistance applies)."
                         : "Steam - cools and lightly wets neighboring objects as it fades.";
                 case WetEffect w:
-                    return "Soaked - " + (w.Moisture * 100f).ToString("0")
-                        + "% drenched (douses flame, conducts shock).";
+                {
+                    // A rounded reading must not put the item on the wrong side of a cutoff.
+                    string percent = (w.Moisture * 100f).ToString("0");
+                    if ((percent == "35" && w.SuppressesIgnition) || (percent == "20" && w.AmplifiesShock))
+                        percent = "over " + percent;
+                    string text = (w.SuppressesIgnition ? "Soaked" : "Damp") + " - " + percent + "% moisture.";
+                    if (w.Owner?.HasPart<TorchLightPart>() == true)
+                    {
+                        if (w.SuppressesIgnition) text += " Dry to 35% or less to light.";
+                        else if (w.Owner.HasEffect<FrozenEffect>()) text += " Thaw before lighting.";
+                        else if (w.Owner.GetPart<LightSourcePart>()?.Enabled != true) text += " Dry enough to light.";
+                    }
+                    else if (w.SuppressesIgnition) text += " Resists ignition from heat.";
+                    if (w.AmplifiesShock) text += " Stronger shocks.";
+                    return text;
+                }
                 case FrozenEffect fz:
                     return "Frozen over - " + (fz.Cold * 100f).ToString("0")
                         + "% iced; thaws in about " + fz.TurnsToThaw

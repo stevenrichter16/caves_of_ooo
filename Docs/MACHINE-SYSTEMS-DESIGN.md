@@ -1,3 +1,5 @@
+**Lighting a damp tool.** Torch and wickrush candle ignition stops above 35% moisture. Shock increases above 20%. Light names the current source or explains the obstacle. If the source changes, choose again before spending a strike. [Play evidence](Verification/MachineSystems/TorchReadiness20261215/README.md)
+
 **Choose the wet item or the surface.** The same Air out action checks dry footing, current weather and the selected adjacent shelf, standing awning or repaired guest-cloth. The number on the row shows how much moisture one turn removes. Other actions on a wet tool remain available when their own conditions hold. [Play evidence](Verification/MachineSystems/AirOutFromPack20261215/README.md)
 
 **Show the reason with the action.** For a disabled pack choice, the same refusal used at confirmation takes priority over the usual hint. This lets a traveler distinguish pack space from a missing fire or supplies. [Play evidence](Verification/MachineSystems/BlockedActionReasons20261215/README.md)

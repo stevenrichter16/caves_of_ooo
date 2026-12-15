@@ -44,7 +44,7 @@ namespace CavesOfOoo.Core
             // stays green (none add a coat); this clause only newly fires
             // for conductive NON-water coats (brine, …).
             var wet = target.GetEffect<WetEffect>();
-            bool moist = wet != null && wet.Moisture > 0.2f;
+            bool moist = wet?.AmplifiesShock == true;
 
             bool conductiveCoat = false;
             var coat = target.GetEffect<LiquidCoveredEffect>();

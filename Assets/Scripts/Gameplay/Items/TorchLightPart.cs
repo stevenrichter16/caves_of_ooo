@@ -12,6 +12,12 @@ namespace CavesOfOoo.Core
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<TorchLightPart>() == this
             && (PortableKindling.OwnsReceipt(ParentEntity, command) || PublicLampWicks.Owns(command));
         public const string LightCommand = "LightTorch", ExtinguishCommand = "ExtinguishTorch";
+        internal static bool IsLightCommand(string command) => command == LightCommand
+            || command?.StartsWith(LightCommand + "|", StringComparison.Ordinal) == true;
+        // Preserve the direct command for ordinary callers. A player who saw a
+        // free fire or a particular tool must never silently pay with another.
+        private string Quote(Entity source) => LightCommand + "|" + Uri.EscapeDataString(ParentEntity.ID)
+            + "|" + Uri.EscapeDataString(source.ID) + "|" + source.GetPart<FlintStrikerPart>()?.Strikes;
         public float LightTemperature = 450f;
 
         /// <summary>Read-only controlled tool flame, distinct from destructive
@@ -30,7 +36,7 @@ namespace CavesOfOoo.Core
         }
 
         private bool CanSustainFlame(FuelPart fuel, ThermalPart thermal) => UsableFuel(fuel)
-            && !ParentEntity.HasEffect<FrozenEffect>() && !(ParentEntity.GetEffect<WetEffect>()?.Moisture > 0.35f)
+            && !ParentEntity.HasEffect<FrozenEffect>() && ParentEntity.GetEffect<WetEffect>()?.SuppressesIgnition != true
             && !(thermal.Temperature < thermal.FlameTemperature);
 
         public override bool HandleEvent(GameEvent e)
@@ -47,15 +53,7 @@ namespace CavesOfOoo.Core
                 var actor = e.GetParameter<Entity>("Actor");
                 PortableKindling.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
                 PublicLampWicks.AddActions(actor, ParentEntity, e.GetParameter<InventoryActionList>("Actions"));
-                bool lit = ParentEntity.GetPart<LightSourcePart>()?.Enabled == true;
-                if (CanTend(actor, actor?.SpatialZone, extinguishing: lit))
-                {
-                    string name = InventoryPart.GetUnitDisplayName(ParentEntity);
-                    var row = e.GetParameter<InventoryActionList>("Actions")?.AddAction(lit ? "Extinguish" : "Light",
-                        lit ? "extinguish " + name : "light " + name + " at nearby fire", lit ? ExtinguishCommand : LightCommand, 'l', 15);
-                    // Lighting it is something done at a fire: the interact menu of each burning fire beside you offers it too. A held flame or a striker works anywhere and is not a place, so it tags nothing.
-                    if (row != null && !lit) foreach (var fire in IgnitionSources.GroundFiresBeside(actor, actor.SpatialZone, ParentEntity)) row.AtEntity(actor.SpatialZone, fire);
-                }
+                AddFlameAction(actor, e.GetParameter<InventoryActionList>("Actions"));
             }
             if (e.ID == "InventoryAction")
             {
@@ -73,7 +71,7 @@ namespace CavesOfOoo.Core
                     { e.Handled = true; return false; }
                     return true;
                 }
-                if (command == LightCommand || command == ExtinguishCommand)
+                if (IsLightCommand(command) || command == ExtinguishCommand)
                 {
                     if (TryAct(e.GetParameter<Entity>("Actor"), e.GetParameter<Zone>("Zone"), command,
                         e.GetParameter<InventoryTransaction>("InventoryTransaction")))
@@ -105,6 +103,57 @@ namespace CavesOfOoo.Core
             else thermal.Temperature = Math.Max(LightTemperature, thermal.FlameTemperature);
         }
 
+        private void AddFlameAction(Entity actor, InventoryActionList actions)
+        {
+            var zone = actor?.SpatialZone;
+            if (actions == null || zone == null) return;
+            bool lit = ParentEntity.GetPart<LightSourcePart>()?.Enabled == true;
+            if (!CanTend(actor, zone, true)) return;
+            string name = InventoryPart.GetUnitDisplayName(ParentEntity);
+            if (lit)
+            {
+                actions.AddAction("Extinguish", "extinguish " + name, ExtinguishCommand, 'l', 15);
+                return;
+            }
+
+            string label = "light " + name;
+            if (!CanReach(actor, zone))
+            {
+                actions.AddDisabled("Light", label, "hold_light", "Hold it or place it on the ground beside you to light it.", 'l', 15);
+                return;
+            }
+            var (code, reason) = LightingRefusal(actor, zone, out var source);
+            if (code == "no_fire" && actions.Actions.Exists(a => !a.IsDisabled
+                && (a.Name == "KindleFuel" || a.Name == "LightTorchAtWick"))) return;
+            if (source?.SpatialZone == zone) label += " at nearby fire";
+            else if (source != null) label += " with " + IgnitionSources.Label(source);
+            var row = reason == null ? actions.AddAction("Light", label, Quote(source), 'l', 15, time: ActionTime.OneAction)
+                : actions.AddDisabled("Light", label, code, reason, 'l', 15);
+            // Fire-side entry points belong only to a held target and a visible flame.
+            if (ParentEntity.SpatialZone == null)
+                foreach (var fire in IgnitionSources.GroundFiresBeside(actor, zone, ParentEntity))
+                    row.AtEntity(zone, fire);
+        }
+
+        private (string code, string reason) LightingRefusal(Entity actor, Zone zone, out Entity source)
+        {
+            source = null;
+            var fuel = ParentEntity.GetPart<FuelPart>();
+            var thermal = ParentEntity.GetPart<ThermalPart>();
+            if (thermal == null || fuel == null || ParentEntity.GetPart<LightSourcePart>() == null)
+                return ("invalid_torch", "This light cannot be used.");
+            if (!UsableFuel(fuel) || !Finite(LightTemperature) || LightTemperature < thermal.FlameTemperature)
+                return ("no_fuel", "No usable fuel. Refuel it before lighting.");
+            if (ParentEntity.HasEffect<FrozenEffect>()) return ("frozen", "Let it thaw before lighting.");
+            var wet = ParentEntity.GetEffect<WetEffect>();
+            if (wet != null && (!Finite(wet.Moisture) || wet.SuppressesIgnition))
+                return ("wet", "Too wet. Dry it to 35% moisture or less.");
+            source = FindFire(actor, zone);
+            if (source == null)
+                return ("no_fire", "Stand beside a burning fire or bring a lit torch or flint striker." + FlintStrikerPart.WornHint(actor));
+            return (null, null);
+        }
+
         private bool TryAct(Entity actor, Zone zone, string command, InventoryTransaction transaction)
         {
             if (actor == null || CombatSystem.IsDeathHandled(actor)
@@ -119,19 +168,15 @@ namespace CavesOfOoo.Core
             var thermal = ParentEntity.GetPart<ThermalPart>();
             if (light == null || thermal == null || fuel == null)
                 return Reject(actor, "invalid_torch", "That torch cannot be used.");
-            bool lighting = command == LightCommand;
+            bool lighting = IsLightCommand(command);
             if (light.Enabled == lighting) return Reject(actor, "already_set", lighting ? "The torch is already lit." : "The torch is already out.");
             Entity source = null;
             if (lighting)
             {
-                if (!UsableFuel(fuel) || !Finite(LightTemperature) || LightTemperature < thermal.FlameTemperature)
-                    return Reject(actor, "no_fuel", "That torch has no usable fuel.");
-                if (ParentEntity.HasEffect<FrozenEffect>())
-                    return Reject(actor, "frozen", "The torch must thaw before it can be lit.");
-                if (ParentEntity.GetEffect<WetEffect>()?.Moisture > 0.35f)
-                    return Reject(actor, "wet", "The torch is too wet to light.");
-                source = FindFire(actor, zone);
-                if (source == null) return Reject(actor, "no_fire", "Stand beside a burning fire to light the torch." + (FlintStrikerPart.WornHint(actor) ?? ""));
+                var (code, reason) = LightingRefusal(actor, zone, out source);
+                if (reason != null) return Reject(actor, code, reason);
+                if (command != LightCommand && command != Quote(source))
+                    return Reject(actor, "source_changed", "The fire source changed. Choose how to light it again.");
             }
             bool own = transaction == null;
             transaction ??= new InventoryTransaction();
@@ -159,6 +204,16 @@ namespace CavesOfOoo.Core
                 if (lighting) { light.Enabled = true; thermal.Temperature = LightTemperature; }
                 else Extinguish(actor);
                 if (extinguishing) transaction.BeforeCommit(() => CanTend(actor, zone, true));
+                else
+                {
+                    var target = ParentEntity;
+                    var cell = zone.GetEntityCell(target);
+                    var origin = zone.GetEntityCell(actor);
+                    transaction.BeforeCommit(() => ParentEntity == target && CanReach(actor, zone)
+                        && zone.GetEntityCell(target) == cell && zone.GetEntityCell(actor) == origin
+                        && target.GetPart<FuelPart>() == fuel && target.GetPart<ThermalPart>() == thermal
+                        && target.GetPart<LightSourcePart>() == light && ControlledFlameActive);
+                }
                 transaction.AfterCommit(() => { EquipmentChangeBus.NotifyChanged(actor); InvalidateLooseCell(); });
                 transaction.AfterCommit(() => Diag.Record("event", lighting ? "TorchLit" : "TorchExtinguished", actor, ParentEntity,
                     new { fuel = fuel.FuelMass }));

@@ -1,3 +1,5 @@
+**Second pass — Cinderhold.** A traveler with a damp light can stop drying once moisture permits ignition, step beside a visible flame or bring a portable source. The reader and Light distinguish moisture from access. No new weather penalty. [Play evidence](Verification/MachineSystems/TorchReadiness20261215/README.md)
+
 **Second pass — A wet torch in the rain.** Use nearby cover directly from the item, or browse the gear at the awning. Moving out of reach removes the choice. This expands access to existing surface work without adding a recipe or changing natural drying. [Play evidence](Verification/MachineSystems/AirOutFromPack20261215/README.md)
 
 **Second pass — What to try next.** At the carry limit the tray says to make room and promises the catch will stay put. The same preview explains the different requirements to cook or salt a perch. [Play evidence](Verification/MachineSystems/BlockedActionReasons20261215/README.md)
