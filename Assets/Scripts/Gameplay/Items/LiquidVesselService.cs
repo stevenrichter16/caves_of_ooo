@@ -430,7 +430,7 @@ namespace CavesOfOoo.Core
             transaction.AfterCommit(() => Diag.Record("liquid", "VesselPoured", actor, vessel,
                 new { destination = recipient?.ID, liquidId, amount, evaporated=cooling?.Used ?? 0, recoverable=residual, x, y }));
             transaction.AfterCommit(() => MessageLog.Add(cooling==null ? "You pour " + amount + " of " + LiquidName(liquidId) + " onto the ground."
-                : "You pour " + amount + " of " + LiquidName(liquidId) + "; " + cooling.Used + " evaporate, " + residual + " remain recoverable."));
+                : $"You pour {amount} of {LiquidName(liquidId)}. {cooling.Used} {(cooling.Used == 1 ? "evaporates" : "evaporate")}. {residual} recoverable."));
             if (own) transaction.Commit();
             return true;
         }

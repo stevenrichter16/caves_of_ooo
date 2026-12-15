@@ -1,3 +1,5 @@
+**Second pass — Leave camp with water to spare.** The traveler can keep unused water in the chosen vessel, leave a cool fire with fuel ready for a return journey, or spend a full flask and recover the surplus from the ground. Built campfires and installed portable hearths share the heat rule. [Fire and water](Verification/MachineSystems/WorldWater20261214/README.md)
+
 **Field equipment.** Check how a work tool helps before paying. Tally showed the scraper’s use, weight, price, refund and shortfall. [Rental checks](Verification/MachineSystems/RackInspection20261214/README.md)
 
 **Second pass — Village hospitality.** Use the same occupied, reserved and standing-place rules in the world menus and the actions they offer. [Village chairs and beds](Verification/MachineSystems/FurnitureAvailability20261214/README.md)

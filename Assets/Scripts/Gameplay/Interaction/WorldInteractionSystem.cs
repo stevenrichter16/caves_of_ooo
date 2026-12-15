@@ -384,7 +384,7 @@ namespace CavesOfOoo.Core
                     ToolGroups.Pour => group.Select(member => member.item).Distinct().Skip(1).Any(),
                     ToolGroups.SetDown or ToolGroups.Lay or ToolGroups.Plant or ToolGroups.Spread =>
                         group.Count(member => !member.row.IsDisabled) >= 2,
-                    ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish => group.Count() >= 2,
+                    ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish or ToolGroups.CoolFire => group.Count() >= 2,
                     _ => group.Count() >= ToolGroupAt
                 })
                 .ToDictionary(group => group.Key, group => group.ToList());
@@ -467,6 +467,9 @@ namespace CavesOfOoo.Core
             if (heading == ToolGroups.Condense)
                 return new InventoryAction("ToolGroup", $"{heading} ({members.Count}) >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose which vessel gets one water. Uses one shared vent catch." };
+            if (heading == ToolGroups.CoolFire)
+                return new InventoryAction("ToolGroup", "cool or put out fire >>", ToolGroupPrefix + heading, '\0', priority)
+                    { Hint = "Choose a vessel. Each choice shows how much it will use." };
             if (heading == ToolGroups.Extinguish)
                 return new InventoryAction("ToolGroup", "put out fire >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose what to use to put out the fire." };

@@ -1,4 +1,12 @@
-# Finite hearth cooling — proposed correction, November 22
+# Finite hearth cooling
+
+## December 14, 2026 · Built campfires and measured cooling
+
+The existing pour rule below also applies to fires built on an empty tile. A built fire already records its field origin. Public fires and fixtures handed over to a settlement stay outside this rule.
+
+**Put out** takes the smallest whole dose that immediately drops a lit fire below cooking heat. At 190 degrees, one measure cools to 150, still hot enough to cook. Two put it out. **Cool** spends only the selected vessel's smaller supply. Neither action creates a puddle. Ordinary ground pours still use the evaporation rule below, including its surplus. All three choices use the same heat event and keep the fuel. If the fixture itself is ablaze, fresh water offers the ordinary emergency Douse action instead of a second direct price. [Fire and water](Verification/MachineSystems/WorldWater20261214/README.md)
+
+## Original correction, November 22
 
 Status: bounded correction implemented; native175/175, three killed mutants,
 actual cooling/recovery/readers/movement/F5/fresh2760. Final independent source/artifact/gameplay-evidence review0P1/P2.

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Start away from town. When a prop catches fire, can a traveler pour water on it and tell how much will be used? Compare a burning cart, a campfire and a cold control. Check what cools, how much liquid remains in the vessel or on the ground, and what survives Continue. Check for an existing interaction before adding one. Then vary terrain, plants, material gathering and portable tools across biomes.
+Try a thirsty crop with a full flask and a waterskin. Compare the crop menu, the vessel in the pack and a deliberate ground pour. Is it clear which spends one measure, which floods the bed and which does nothing useful? Check prepared beds, wet and mature crops, and unplanted soil. Then move to a different everyday action away from town.
+
+## Leave a fire ready to relight
+
+A traveler could empty a flask over a built campfire and watch it keep burning. Compare one measure, a full pour and just enough to put it out. Check a portable hearth from the pack and a burning cart from the world. Lighting the coals for cooking and setting the whole field fire ablaze now have distinct warnings. [Fire and water](Verification/MachineSystems/WorldWater20261214/README.md)
 
 ## Inspect a rental before paying
 

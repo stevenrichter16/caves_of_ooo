@@ -71,7 +71,16 @@ namespace CavesOfOoo.Core
             {
                 row.InGroup(ToolGroups.Ignite);
                 row.WorldMenuItemAside = (target?.GetDisplayName() ?? "Ground") + " · 1 moss";
+                DescribeOpenFire(row, target, "1 fire-moss");
             }
+        }
+
+        internal static void DescribeOpenFire(InventoryAction row, Entity target, string cost)
+        {
+            if (target?.GetPart<CampfirePart>()?.FiniteCooking != true) return;
+            row.Display = $"set {target.GetDisplayName()} ablaze ({cost}, can spread)";
+            row.WorldMenuItemAside = "can spread";
+            row.Hint = $"Uses {cost}. This fire can spread and burn nearby plants. To cook, light the coals instead.";
         }
 
         internal static bool TryAct(Entity actor,Entity item,Zone zone,string command,InventoryTransaction tx)

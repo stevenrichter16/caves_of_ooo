@@ -1,3 +1,5 @@
+**Spend only what the fire needs.** The selected vessel shows what it can do at the current heat. Put out keeps the unused liquid and the fuel. Cool spends a smaller supply on partial cooling. A deliberate full pour can leave a recoverable puddle. An ordinary burning object still costs one water to douse. [Fire and water](Verification/MachineSystems/WorldWater20261214/README.md)
+
 **Inspect before borrowing.** A quartermaster previews the physical item, its weight, use, price and return value. Back is free. A changed item or offer requires another review. [Rental checks](Verification/MachineSystems/RackInspection20261214/README.md)
 
 **Shared village furniture.** Preview ownership, occupancy and where the traveler must stand when they choose a chair or bed. Recheck the same rules on use. Rest checks for nearby danger when the traveler actually tries to sleep. [Village chairs and beds](Verification/MachineSystems/FurnitureAvailability20261214/README.md)

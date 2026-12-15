@@ -83,7 +83,8 @@ namespace CavesOfOoo.Core
             string command = Prefix + E(zone.ZoneID) + "|" + at.X + "|" + at.Y + "|" + E(target.ID) + "|" + E(moss.ID) + "|" + Count(moss) + "|" + E(state.Key);
             string name = state.Torch != null ? InventoryPart.GetUnitDisplayName(target) : "coals";
             var row = actions.AddActionWithHint("KindleFuel", "light " + name + " (1 fire-moss)", command,
-                "Spends one dry fire-moss to start the existing fuel. Adds no fuel; a nearby flame or usable flint is preferred.", '\0', 18, false, ActionTime.OneAction);
+                state.Hearth != null ? "Lights the coals for cooking. Uses one dry fire-moss."
+                    : "Spends one dry fire-moss to start the existing fuel. Adds no fuel; a nearby flame or usable flint is preferred.", '\0', 18, false, ActionTime.OneAction);
             if (WorldResourceActions.Ground(target, zone)) row.AtEntity(zone, target);
         }
 
@@ -112,8 +113,14 @@ namespace CavesOfOoo.Core
                 string command = (moss ? ChosenMoss : ChosenFlame) + E(zone.ZoneID) + "|" + state.Origin.X + "|"
                     + state.Origin.Y + "|" + E(target.ID) + "|" + E(source.ID) + "|" + (moss ? Count(source).ToString(CultureInfo.InvariantCulture) : "-")
                     + "|" + E(state.Key);
-                rows.Insert(insertAt++, new InventoryAction("KindleWith", label, command, '\0', 18)
-                    { Time = ActionTime.OneAction, Group = ToolGroups.Ignite, IgnitionSource = source });
+                var row = new InventoryAction("KindleWith", label, command, '\0', 18)
+                    { Time = ActionTime.OneAction, Group = ToolGroups.Ignite, IgnitionSource = source };
+                if (state.Hearth != null)
+                {
+                    row.WorldMenuAside = "light coals";
+                    row.Hint = "Lights the coals for cooking. " + (moss ? "Uses one dry fire-moss." : IgnitionSources.Label(source) + ".");
+                }
+                rows.Insert(insertAt++, row);
             }
         }
 

@@ -5,17 +5,20 @@ namespace CavesOfOoo.Core
     internal static class DouseWorldActions
     {
         const string Prefix = "DouseWorld|";
-        internal static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
-        static bool Target(Entity actor, Entity target, Zone zone)
+        internal static bool IsCommand(string command) => HearthDousing.IsCommand(command) || command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
+        internal static bool Target(Entity actor, Entity target, Zone zone)
         {
             var heat = target?.GetPart<ThermalPart>(); var burn = target?.GetEffect<BurningEffect>();
             return WorldResourceActions.Nearby(actor, target, zone) && !target.HasTag("Creature") && !CombatSystem.IsDeathHandled(target)
+                && (target.GetPart<CampfirePart>()?.FiniteCooking != true
+                    || WorldResourceActions.DisclosedGroundOccupant(target, zone, zone.GetEntityCell(target)))
                 && !(target.GetPart<DestructiblePart>() is DestructiblePart structure && (structure.Gone || structure.HP <= 0))
                 && heat?.ParentEntity == target && WorldResourceActions.Finite(heat.Temperature) && WorldResourceActions.Finite(heat.FlameTemperature)
                 && burn != null && burn.Intensity > 0 && burn.Duration != 0;
         }
         internal static void AddActions(Entity actor, Entity vessel, Zone zone, InventoryActionList actions)
         {
+            HearthDousing.AddActions(actor, vessel, zone, actions);
             if (actions == null || !WorldResourceActions.ActorCurrent(actor, zone) || !WaterTransferActions.Vessel(actor, vessel, out int units, out _) || units == 0) return;
             foreach (var target in zone.GetReadOnlyEntities()) if (Target(actor, target, zone))
                 actions.AddActionWithHint("DouseWorld", "douse " + target.GetDisplayName() + " (1 water)", Prefix + Uri.EscapeDataString(target.ID),
@@ -24,6 +27,7 @@ namespace CavesOfOoo.Core
         }
         internal static bool TryAct(Entity actor, Entity vessel, Zone zone, string command, InventoryTransaction tx)
         {
+            if (HearthDousing.IsCommand(command)) return HearthDousing.TryAct(actor, vessel, zone, command, tx);
             if (!IsCommand(command)) return false; var fields = command.Split('|'); if (fields.Length != 2) return WorldResourceActions.Reject(actor, vessel, command, "malformed_selection");
             var target = WorldResourceActions.ExactGround(zone, fields[1]);
             if (!Target(actor, target, zone) || !WaterTransferActions.Vessel(actor, vessel, out int units, out _) || units == 0) return WorldResourceActions.Reject(actor, target, command, "invalid_douse_target_or_water");

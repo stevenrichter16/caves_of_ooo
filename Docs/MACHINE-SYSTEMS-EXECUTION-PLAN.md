@@ -1,4 +1,6 @@
-**December 14 — Rental preview.** Checked cancellation, shortfalls, one payment, a sold-out row and Continue at Tally. Next, prioritize actions outdoors without an NPC. Compare pouring water on ordinary burning objects with the existing hearth behavior. [Rental checks](Verification/MachineSystems/RackInspection20261214/README.md)
+**December 14 — Water on a built campfire.** A whole flask once made a puddle and left the fire lit. The traveler can now put it out with 8 of 12 measures in the matched trial and keep 9.5 fuel through Continue. Two uses of fire-moss on cold coals showed why cooking and spreading fire need distinct previews. Next, compare watering from the pack with watering a crop directly. [Fire and water](Verification/MachineSystems/WorldWater20261214/README.md)
+
+**December 14 — Rental preview.** Checked cancellation, shortfalls, one payment, a sold-out row and Continue at Tally. [Rental checks](Verification/MachineSystems/RackInspection20261214/README.md)
 
 **December 14 Mac — Water, provisions and village rest.** The signed universal [Mac app](</Users/steven/coo-builds/water-provisions-and-village-rest-20261214/Caves of Ooo.app>) uses source a4c82ab00. The previous field-provisions-and-rentals build remains available. [Build verification](Verification/MachineSystems/FurnitureAvailability20261214/mac-build.txt)
 

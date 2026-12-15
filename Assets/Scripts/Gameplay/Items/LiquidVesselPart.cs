@@ -13,7 +13,7 @@ namespace CavesOfOoo.Core
         public int Volume;
         public string LiquidId = "";
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<LiquidVesselPart>() == this
-            && (command == WaterVesselService.DrinkFlaskCommand || AcidRinseActions.IsCommand(command));
+            && (command == WaterVesselService.DrinkFlaskCommand || AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command));
 
         internal static bool HasCarriedOil(Entity actor, Entity flask, bool allowEmpty = false)
             => PreparationActions.Carried(actor, flask) && WorldResourceActions.Carried(actor, flask)
@@ -48,6 +48,8 @@ namespace CavesOfOoo.Core
             guide.How.Add("Press C, then point toward a nearby pool and choose Fill. At a well, choose Draw water into flask.");
             if (LiquidId == "water" && Volume > 0 && Volume <= Capacity)
                 guide.How.Add("Choose Drink water in your pack. If the flasks are stacked, choose Separate one first.");
+            if (Volume > 0 && FireDouse.Douses(LiquidId))
+                guide.How.Add("At your campfire, choose Put out to save the unused liquid.");
             guide.How.Add("Choose Pour or Pour one on your square or one beside you.");
             if (HasOilContents(ParentEntity, allowEmpty: false))
                 guide.How.Add("Use the flask to refuel an unlit torch in your pack. At a hearth, choose Feed coals.");

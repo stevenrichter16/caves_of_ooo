@@ -26,6 +26,268 @@ namespace CavesOfOoo.Tests
         [SetUp] public void SetupCooling() { Pack.MaxWeight = 400; PackableFixtureRegistry.ResetForTests(); }
         [TearDown] public void CleanupCooling() { PackableFixtureRegistry.ResetForTests(); }
 
+        InventoryAction Measured(Entity vessel) => Actions(vessel).Single(a => a.Name == "CoolFire");
+
+        Entity FieldFire(float temperature = 441.5f)
+        {
+            var h = Place("FieldCampfire");
+            Zone.GetCell(11, 10).IsVisible = Zone.GetCell(11, 10).Explored = true;
+            h.GetPart<ThermalPart>().Temperature = temperature;
+            h.GetPart<FuelPart>().FuelMass = 10;
+            h.GetPart<LightSourcePart>().Enabled = true;
+            return h;
+        }
+
+        [TestCase("LiquidFlask")] [TestCase("ClayFlask")] [TestCase("TonicFlask")]
+        [TestCase("GreybladderCup")] [TestCase("WritingInkVial")] [TestCase("Waterskin")]
+        public void LastUnitExtinguishesAWeakFireAndLeavesAnEmptyVessel(string blueprint)
+        {
+            var h = FieldFire(160);
+            var vessel = blueprint == "Waterskin" ? Skin(1) : Carry(blueprint);
+            var liquid = vessel.GetPart<LiquidVesselPart>();
+            if (liquid != null)
+            {
+                if (liquid.Volume > 0) Assert.False(Actions(vessel).Any(a => a.Name == "CoolFire"));
+                liquid.Volume = 1;
+                liquid.LiquidId = "water";
+            }
+            Assert.True(Act(vessel, Measured(vessel).Command));
+            Assert.True(Pack.Contains(vessel));
+            Assert.AreEqual(0, Units(vessel));
+            if (liquid != null) Assert.IsEmpty(liquid.LiquidId);
+            Assert.AreEqual(120, Temp(h));
+            Assert.Zero(PoolUnits());
+        }
+
+        [Test] public void GroupShowsWhichVesselCanPutItOutAndWhichCanOnlyCool()
+        {
+            var h = FieldFire();
+            var flask = Flask(12);
+            var skin = Skin(3);
+            var cell = Zone.GetCell(11,10);
+            var menu = WorldMenuLayout.Target(h, cell, Actor);
+            Assert.True(menu.Any(a => WorldInteractionSystem.ToolGroupHeading(a.Command) == ToolGroups.CoolFire));
+            var group = WorldMenuLayout.Children(cell, Actor, ToolGroups.CoolFire, h, false);
+            var enough = group.Single(a => a.Via == flask);
+            var partial = group.Single(a => a.Via == skin);
+            StringAssert.Contains("put out", enough.WorldMenuAside);
+            StringAssert.Contains("8 water", enough.WorldMenuAside);
+            StringAssert.Contains("cool", partial.WorldMenuAside);
+            StringAssert.Contains("3 water", partial.WorldMenuAside);
+            Assert.True(ChooseRow(enough, 11, 10));
+            Assert.AreEqual(4, Units(flask));
+            Assert.AreEqual(3, Units(skin));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void ControlledLightingAndSpreadingFireHaveDistinctPreviews(bool portable)
+        {
+            var h = portable ? Hearth(25) : FieldFire(25);
+            h.GetPart<PhysicsPart>().Takeable = false;
+            h.GetPart<LightSourcePart>().Enabled = false;
+            var moss = Carry("FireMoss");
+            var open = Actions(moss).SingleOrDefault(a => a.Command.StartsWith("MaterialField|Kindle|"));
+            if (portable) Assert.IsNull(open, "The portable hearth is metal. Only its fuel can burn.");
+            else
+            {
+                StringAssert.Contains("ablaze", open.Display);
+                StringAssert.Contains("spread", open.Hint);
+            }
+            var controlled = Actions(h).Single(a => a.Name == "KindleFuel");
+            StringAssert.Contains("coals", controlled.Display);
+            StringAssert.Contains("cooking", controlled.Hint);
+            var torch = Carry("Torch");
+            var cell = Zone.GetEntityCell(h);
+            var choices = WorldMenuLayout.Children(cell, Actor, ToolGroups.Ignite, h, false);
+            foreach (var item in new[] { moss, torch })
+            {
+                var fire = choices.SingleOrDefault(a => a.Via == item);
+                if (portable) Assert.IsNull(fire);
+                else
+                {
+                    Assert.AreEqual("can spread", fire.WorldMenuAside);
+                    StringAssert.Contains("spread", fire.Hint);
+                }
+                var safe = choices.Single(a => a.Command.StartsWith(item == moss ? "KindleWithMoss|" : "KindleFrom|"));
+                StringAssert.Contains("coals", safe.WorldMenuAside);
+                StringAssert.Contains("cooking", safe.Hint);
+            }
+        }
+
+        [Test] public void ASpreadingBlazeKeepsEmergencyDouseAndOrdinaryCoalsKeepMeasuredCooling()
+        {
+            var h = FieldFire();
+            var f = Flask(12);
+            var earlier = Measured(f).Command;
+            Assert.False(Actions(f).Any(a => a.Name == "DouseWorld"));
+            Assert.True(h.ApplyEffect(new BurningEffect(1)));
+            Assert.False(Act(f, earlier));
+            Assert.AreEqual(12, Units(f));
+            Assert.False(Actions(f).Any(a => a.Name == "CoolFire"));
+            var row = Actions(f).Single(a => a.Name == "DouseWorld");
+            Assert.True(Act(f, row.Command));
+            Assert.False(h.HasEffect<BurningEffect>());
+            Assert.True(h.HasEffect<WetEffect>());
+            Assert.AreEqual(11, Units(f));
+            Assert.AreEqual(25, Temp(h));
+            Assert.False(Act(f, row.Command));
+            Assert.AreEqual(11, Units(f));
+        }
+
+        [Test] public void HeatingAProtectedMetalHearthDoesNotGiveItASpreadingBlaze()
+        {
+            var hearth = Hearth();
+            var f = Flask(12);
+            Assert.False(hearth.ApplyEffect(new BurningEffect(1)));
+            Assert.False(Actions(f).Any(a => a.Name == "DouseWorld"));
+            Assert.True(Act(f, Measured(f).Command));
+            Assert.AreEqual(4, Units(f));
+        }
+
+        [Test] public void NoDoseForACampfireThatHasNotBeenLitOrAHandedOverHearth()
+        {
+            var fire = FieldFire(25);
+            var f = Flask(12);
+            Assert.False(Actions(f).Any(a => a.Name == "CoolFire"));
+            Zone.RemoveEntity(fire);
+            var other = Hearth(450, false);
+            Assert.False(Actions(f).Any(a => a.Name == "CoolFire"));
+            Assert.True(Act(f, PourRow(f).Command));
+            Assert.AreEqual(450, Temp(other));
+            Assert.AreEqual(12, PoolUnits());
+        }
+
+        [Test] public void SelectionIsBoundToVesselAndNoWaterReturnsAfterAForcedDrop()
+        {
+            var h = FieldFire();
+            var f = Flask(12);
+            var other = Carry("ClayFlask");
+            var part = other.GetPart<LiquidVesselPart>();
+            part.LiquidId = "water"; part.Volume = 12;
+            var command = Measured(f).Command;
+            Assert.False(Act(other, command));
+            Assert.AreEqual(12, Units(other));
+            int hp = Actor.GetStat("Hitpoints").Value;
+            Actor.AddPart(new CoolingProbePart { OnAfter = () => {
+                Actor.GetStat("Hitpoints").BaseValue--;
+                Pack.RemoveObject(f);
+                Zone.AddEntity(f, 10, 10);
+            } });
+            Assert.False(Act(f, command));
+            Assert.AreEqual(hp - 1, Actor.GetStat("Hitpoints").Value);
+            Assert.False(Pack.Contains(f));
+            Assert.AreSame(Zone.GetCell(10, 10), Zone.GetEntityCell(f));
+            Assert.AreEqual(12, Units(f));
+            Assert.AreEqual(441.5f, Temp(h));
+        }
+
+        [TestCase(150f, 1)] [TestCase(189.9f, 1)] [TestCase(190f, 2)]
+        [TestCase(270f, 4)] [TestCase(441.5f, 8)] [TestCase(450f, 8)]
+        public void PutOutUsesOnlyTheFirstDoseBelowCookingHeat(float start, int spent)
+        {
+            var h = Hearth(start);
+            var flask = Flask(12);
+            var row = Measured(flask);
+            StringAssert.Contains("put out", row.Display);
+            StringAssert.Contains($"{spent} water", row.Display);
+            StringAssert.Contains($"{12 - spent} left", row.Hint);
+            var world = CellMenu(11, 10).Single(a => a.Name == row.Name);
+            Assert.AreEqual(row.Command, world.Command);
+            Assert.AreSame(flask, world.Via);
+            Assert.True(ChooseRow(world, 11, 10));
+            Assert.AreEqual(12 - spent, Units(flask));
+            Assert.AreEqual(start - spent * 40, Temp(h), .01);
+            Assert.Less(Temp(h), CookingService.MinimumFiniteCookingTemperature);
+            Assert.False(h.GetPart<LightSourcePart>().Enabled);
+            Assert.AreEqual(10f, h.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(0, PoolUnits());
+            Assert.False(Act(flask, row.Command));
+        }
+
+        [TestCase("water")] [TestCase("bog-mire")] [TestCase("brine")]
+        public void FieldCampfireReceivesTheSameDoseFromThePackAndOnTheGround(string liquid)
+        {
+            var h = FieldFire();
+            var f = Flask(12, liquid);
+            Assert.True(Act(f, Measured(f).Command));
+            Assert.AreEqual(4, Units(f));
+            Assert.AreEqual(liquid, f.GetPart<LiquidVesselPart>().LiquidId);
+            Assert.AreEqual(121.5f, Temp(h), .01);
+            Assert.AreEqual(0, PoolUnits());
+            Assert.False(h.GetPart<LightSourcePart>().Enabled);
+            Assert.False(Actions(f).Any(a => a.Name == "CoolFire"));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void GroundPourActuallyCoolsPlayerBuiltFieldFire(bool single)
+        {
+            var h = FieldFire();
+            var f = Flask(12);
+            Assert.True(Act(f, PourRow(f, single).Command));
+            Assert.AreEqual(single ? 401.5f : 25f, Temp(h), .01);
+            Assert.AreEqual(single ? 11 : 0, Units(f));
+            Assert.AreEqual(single ? 0 : 1, PoolUnits());
+            Assert.AreEqual(single, h.GetPart<LightSourcePart>().Enabled);
+        }
+
+        [Test] public void SmallSkinAndSecondVesselBankThenExtinguishWithoutAFreeRefill()
+        {
+            var h = FieldFire(270);
+            var skin = Skin(3);
+            var f = Flask(2);
+            var first = Measured(skin);
+            StringAssert.Contains("cool", first.Display);
+            StringAssert.DoesNotContain("put out", first.Display);
+            StringAssert.Contains("4", first.Hint);
+            Assert.True(Act(skin, first.Command));
+            Assert.AreEqual(150, Temp(h));
+            Assert.True(h.GetPart<LightSourcePart>().Enabled);
+            Assert.AreEqual(0, Units(skin));
+            Assert.AreEqual(2, Units(f));
+            Assert.True(Act(f, Measured(f).Command));
+            Assert.AreEqual(1, Units(f));
+            Assert.False(h.GetPart<LightSourcePart>().Enabled);
+            Assert.AreEqual(0, PoolUnits());
+        }
+
+        [TestCase("acid")] [TestCase("oil")] [TestCase("pitch")] [TestCase("lava")]
+        public void NoCoolingOfferForIncompatibleContents(string liquid)
+        {
+            FieldFire();
+            Assert.False(Actions(Flask(12, liquid)).Any(a => a.Name == "CoolFire"));
+        }
+
+        [TestCase("hidden")] [TestCase("gone")] [TestCase("heat")] [TestCase("spent")]
+        [TestCase("foreign")] [TestCase("water")] [TestCase("move")] [TestCase("ambiguous")]
+        [TestCase("veto")] [TestCase("fuel")] [TestCase("changed after")]
+        public void AChangedOrVetoedChoiceCannotChargeOrRedirectCooling(string change)
+        {
+            var h = Hearth();
+            var f = Flask(12);
+            var row = Measured(f);
+            switch (change)
+            {
+                case "hidden": Zone.GetCell(11,10).IsVisible = false; break;
+                case "gone": Zone.RemoveEntity(h); Hearth(); break;
+                case "heat": h.GetPart<ThermalPart>().Temperature++; break;
+                case "spent": h.GetPart<FuelPart>().FuelMass = 0; break;
+                case "foreign": h.GetPart<InstallationMarkerPart>().Origin = "someone-else"; break;
+                case "water": f.GetPart<LiquidVesselPart>().Volume--; break;
+                case "move": Zone.MoveEntity(h, 10, 11); break;
+                case "ambiguous": FieldFire(); break;
+                case "veto": FailAfter(); break;
+                case "fuel": h.GetPart<FuelPart>().FuelMass--; break;
+                case "changed after": Actor.AddPart(new CoolingProbePart { OnAfter = () => h.GetPart<ThermalPart>().Temperature = 550 }); break;
+            }
+            if (change is "hidden" or "spent" or "foreign" or "ambiguous")
+                Assert.False(Actions(f).Any(a => a.Name == "CoolFire"));
+            var before = Temp(h);
+            Assert.False(Act(f, row.Command));
+            Assert.AreEqual(change == "water" ? 11 : 12, Units(f));
+            Assert.AreEqual(change == "changed after" ? 550 : before, Temp(h));
+            Assert.AreEqual(0, PoolUnits());
+        }
+
         [TestCase("water")][TestCase("bog-mire")][TestCase("brine")]
         public void OnePaidCoolingUnitIsNotRecoverable(string liquid)
         {

@@ -101,6 +101,7 @@ namespace CavesOfOoo.Core
                 row.InGroup(ToolGroups.Ignite);
                 row.WorldMenuItemAside = target.GetDisplayName() + " · 1 fuel";
                 row.Display += " (1 fuel, " + N(item.GetPart<FuelPart>().FuelMass) + " left)";
+                MaterialFieldActions.DescribeOpenFire(row, target, "1 torch fuel");
             }
             else if (verb == "FanGas") row.Hint = "Gas can change again as the turn advances.";
             else if (verb == "GroundCharge")

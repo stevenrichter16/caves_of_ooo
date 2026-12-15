@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
             || command == "FeedCookingFire" || command == "RelightCookingFire" || command == "PrepareFieldBed"
             || command != null && (command.StartsWith("PlantSeedAt|", StringComparison.Ordinal)
                 || command.StartsWith("TransferWater|", StringComparison.Ordinal) || command.StartsWith("PourOneLiquidVessel|", StringComparison.Ordinal)
-                || command.StartsWith("DouseWorld|", StringComparison.Ordinal) || command.StartsWith("DryGear|", StringComparison.Ordinal));
+                || DouseWorldActions.IsCommand(command) || command.StartsWith("DryGear|", StringComparison.Ordinal));
         internal static bool ActorCurrent(Entity actor, Zone zone)
         {
             if (actor == null || zone == null) return false;

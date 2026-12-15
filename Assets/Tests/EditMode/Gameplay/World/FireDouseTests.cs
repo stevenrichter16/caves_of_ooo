@@ -90,7 +90,13 @@ namespace CavesOfOoo.Tests
         [Test] public void ThePourRowSaysWhatItWouldDoToYourFire_AndNothingElsesRowsGainAHint()
         {
             var hearth = LitHearthEast(); var flask = Flask("water", 12);
+            var cell = Zone.GetEntityCell(hearth);
+            cell.IsVisible = cell.Explored = true;
             StringAssert.Contains("Puts out your hearth", Row(flask, "PourLiquid").Hint); StringAssert.Contains("Cools your hearth", Row(flask, "PourOneLiquid").Hint);
+            cell.IsVisible = false;
+            Assert.IsEmpty(Row(flask, "PourLiquid").Hint ?? "");
+            Assert.IsEmpty(Row(flask, "PourOneLiquid").Hint ?? "");
+            cell.IsVisible = true;
             var west = Actions(flask).First(a => a.Name == "PourLiquid" && a.Display.Contains(" west (")); Assert.IsEmpty(west.Hint ?? "", "a cell with no fire has no hint");
             var oil = Flask("oil", 12); Assert.IsEmpty(Actions(oil).FirstOrDefault(a => a.Name == "PourLiquid" && a.Display.Contains(" east ("))?.Hint ?? "", "oil would not douse, so its row (if the world offers one) is silent");
         }

@@ -206,7 +206,7 @@ namespace CavesOfOoo.Tests
         {
             var document = ExamineDocumentBuilder.BuildInventory(Skin(2, 3), Actor);
             string overview = Section(document, UseGuides.Heading).OverviewText;
-            foreach (string fact in new[] { "2/3 drinks", "Drink water", "fresh water", "Douse", "Rinse acid" })
+            foreach (string fact in new[] { "2/3 drinks", "Drink water", "fresh water", "Douse", "Put out", "Cool", "Rinse acid" })
                 StringAssert.Contains(fact, overview);
             StringAssert.DoesNotContain("conducts electricity", overview);
             Assert.That(Section(document, UseGuides.NotesHeading).DetailsOnly, Is.True);
