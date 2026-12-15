@@ -1,3 +1,5 @@
+**December 14 — Playable Mac build.** Field provisions and rentals includes loose food, cord snare recovery, returning packed rental tools and stowing a selected item. The signed universal Mac in ~/coo-builds/field-provisions-and-rentals-20261214 comes from 9498e7355. The village repairs build at 961c951ba is the rollback. [Build and save verification](Verification/MachineSystems/ItemFirstStow20261214/mac-build.txt)
+
 **December 14 — Stow a selected pack item.** In Sill the item-first and bag-first actions put the same key in the same satchel. At the Peat Works, choosing a wooden chest or camp box moved the original stack for free. A named pantry and its contents survived Continue. All 428 focused native tests passed. [Sill and Peat Works playtest](Verification/MachineSystems/ItemFirstStow20261214/README.md)
 
 **December 14 — Return a packed rental.** Ossik at Tally and Brinna at Sill each accepted the original sieve from a purchased satchel. The refund was 3 Ink at both desks and survived Continue. All 312 focused native checks passed. [Counter playtest](Verification/MachineSystems/PackedLoanReturns20261214/README.md)
