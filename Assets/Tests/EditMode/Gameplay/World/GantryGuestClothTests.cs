@@ -519,5 +519,25 @@ namespace CavesOfOoo.Tests
             Assert.True(Actor.HasEffect<BleedingEffect>());
             Assert.AreEqual(0, Clock.TickCount);
         }
+
+        [Test]
+        public void PackAirNeedsTheRepairedGuestClothInAShower()
+        {
+            var pole = EnterPlace();
+            SetShower(true);
+            var (striker, wet) = DampStriker();
+            InventoryAction[] PackAir() => Actions(striker)
+                .Where(row => row.Command.StartsWith("AirOutHere|", StringComparison.Ordinal)).ToArray();
+            Assert.IsEmpty(PackAir());
+            Carry("Cloak");
+            Carry("FieldHaftComponent");
+            Assert.True(ChoosePole(pole, PoleMenu(pole).Single(row => !row.IsDisabled && row.Command == Mend)));
+            var row = PackAir().Single();
+            Assert.That(row.Display, Does.Contain("guest-cloth").And.Contain("48% to 33%"));
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.True(Act(striker, row.Command));
+            Assert.AreEqual(.33f, wet.Moisture, .0001f);
+        }
+
     }
 }

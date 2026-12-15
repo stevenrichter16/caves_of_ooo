@@ -1,3 +1,5 @@
+**December 15 — Air out from the pack.** In a shower, both the carried torch and the west awning took one turn to go from 72% to 57%. Continue kept the same torch at 57% and later 27%. All 457 focused checks passed. [Play evidence](Verification/MachineSystems/AirOutFromPack20261215/README.md)
+
 **December 15 — Why Gather is blocked.** The pack explains disabled actions before Enter. Dropping a book let both scales fit. Continue kept four. The perch showed distinct fire and salt requirements. Empty trays explain how to gather later. All 667 focused checks passed. [Play evidence](Verification/MachineSystems/BlockedActionReasons20261215/README.md)
 
 **December 15 — A packed settling tray.** Two vent scales went into the original stack either beside the vent or three steps after lifting the tray. Continue kept all four and the vent stayed spent. All 517 focused checks passed. The full pack still required pressing an unavailable row for the reason. [Packed tray comparison](Verification/MachineSystems/PackedTray20261215/README.md)

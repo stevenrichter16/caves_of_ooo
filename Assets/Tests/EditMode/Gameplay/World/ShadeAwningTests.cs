@@ -229,5 +229,132 @@ namespace CavesOfOoo.Tests
             Assert.True(File.ReadAllText(Path.Combine(Application.dataPath, "Resources/Content/Data/Loot/LootTables.json")).Contains("\"CampAwning\""), "the Tinker stocks it");
             made.GetPart<ShadePart>().Radius = 2; var copy = PartRoundTripHelper.RoundTripEntityViaTokenGraph(made).GetPart<ShadePart>(); Assert.AreEqual(2, copy.Radius);
         }
+
+        InventoryAction[] PackAir(Entity item) => Actions(item)
+            .Where(row => row.Command.StartsWith("AirOutHere|", StringComparison.Ordinal)).ToArray();
+
+        [Test]
+        public void PackAirKeepsBothWetItemsAndTheAwningMenuIndependent()
+        {
+            WaitForWeather(true);
+            var awning = InstallAwning();
+            var first = WetTorch(out var torch);
+            var second = WetTorch(out var other);
+            var world = DryingRows(awning);
+            Assert.AreEqual(2, world.Length);
+            var row = PackAir(torch).Single();
+            var sibling = PackAir(other).Single();
+            Assert.That(row.Display, Does.Contain("awning east").And.Contain("72% to 57%"));
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.AreEqual(2, DryingRows(awning).Length);
+            Assert.True(Act(torch, row.Command));
+            Assert.AreEqual(.57f, first.Moisture, .0001f);
+            Assert.AreEqual(.72f, second.Moisture, .0001f);
+            Assert.True(Act(awning, world.Single(a => a.Command.Contains(Uri.EscapeDataString(other.ID))).Command));
+            Assert.AreEqual(.57f, second.Moisture, .0001f);
+            Assert.False(Act(other, sibling.Command));
+            Assert.AreSame(Actor, other.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [TestCase("moved")]
+        [TestCase("hidden")]
+        [TestCase("puddle")]
+        public void PackAirChecksTheSelectedAwningEvenAfterTheAction(string change)
+        {
+            WaitForWeather(true);
+            var awning = InstallAwning();
+            var wet = WetTorch(out var torch);
+            var row = PackAir(torch).Single();
+            Actor.AddPart(new FiftyWorldEventProbe
+            {
+                Callback = e =>
+                {
+                    if (e.ID != "AfterInventoryAction") return;
+                    if (change == "moved") awning.GetPart<PackableFixturePart>().PlacementSerial++;
+                    if (change == "hidden") awning.GetPart<RenderPart>().Visible = false;
+                    if (change == "puddle") wild.TileState.WriteCoating(AX, AY, "water", ZoneTileState.Permanent);
+                }
+            });
+            Assert.False(Act(torch, row.Command));
+            Assert.AreEqual(.72f, wet.Moisture, .0001f);
+        }
+
+        [Test]
+        public void PackAirIsAbsentInFairWeatherAtAnAwning()
+        {
+            WaitForWeather(false);
+            InstallAwning();
+            WetTorch(out var torch);
+            Assert.IsEmpty(PackAir(torch));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PackAirAndTheWetBellowsOwnMoveBothSurviveBrowsing(bool useBellows)
+        {
+            WaitForWeather(true);
+            var awning = InstallAwning();
+            var bellows = Carry("HandBellows");
+            var wet = new WetEffect(.5f);
+            Assert.True(bellows.ApplyEffect(wet));
+            wet.Moisture = .5f;
+            var gas = new Entity { ID = "test-mist" };
+            gas.Tags["Gas"] = "";
+            gas.AddPart(new RenderPart { Visible = true, DisplayName = "mist" });
+            gas.AddPart(new PhysicsPart { Takeable = false, Solid = false });
+            gas.AddPart(new GasPoolPart { Density = 30 });
+            Assert.True(wild.AddEntity(gas, AX - 1, AY));
+            foreach (var cell in new[] { wild.GetCell(AX - 1, AY), wild.GetCell(AX - 2, AY) })
+                cell.IsVisible = cell.Explored = true;
+
+            var rows = Actions(bellows);
+            var push = rows.Single(a => a.Command.StartsWith("PushGas|", StringComparison.Ordinal));
+            var dry = rows.Single(a => a.Command.StartsWith("AirOutHere|", StringComparison.Ordinal));
+            Assert.AreEqual(1, DryingRows(awning).Length);
+            var cloud = WorldInteractionSystem.GatherCellActions(gas, wild.GetEntityCell(gas), Actor);
+            Assert.AreEqual(1, cloud.Count(a => a.Command == push.Command));
+            Assert.True(Act(bellows, useBellows ? push.Command : dry.Command));
+            Assert.AreEqual(useBellows ? .5f : .35f, wet.Moisture, .0001f);
+            Assert.AreEqual(useBellows ? AX - 2 : AX - 1, wild.GetEntityCell(gas).X);
+        }
+
+        [Test]
+        public void PackAirDoesNotSubstituteAnotherNearbyAwning()
+        {
+            WaitForWeather(true);
+            var east = InstallAwning();
+            var west = Carry("CampAwning");
+            Assert.True(Act(west, SetDownRows(west).First(r => r.Display.StartsWith("set down west")).Command));
+            var cell = wild.GetEntityCell(west);
+            cell.IsVisible = cell.Explored = true;
+            var wet = WetTorch(out var torch);
+            var rows = PackAir(torch);
+            Assert.AreEqual(2, rows.Length);
+            east.GetPart<PackableFixturePart>().PlacementSerial++;
+            Assert.False(Act(torch, rows.Single(r => r.Display.Contains("east")).Command));
+            Assert.AreEqual(.72f, wet.Moisture, .0001f);
+            Assert.True(Act(torch, rows.Single(r => r.Display.Contains("west")).Command));
+            Assert.AreEqual(.57f, wet.Moisture, .0001f);
+        }
+
+        [TestCase("dry")]
+        [TestCase("stack")]
+        [TestCase("frozen")]
+        public void PackAirRequiresOneWetUnfrozenItem(string exception)
+        {
+            WaitForWeather(true);
+            var awning = InstallAwning();
+            var wet = WetTorch(out var torch);
+            if (exception == "dry") wet.Moisture = 0f;
+            if (exception == "frozen") Assert.True(torch.ApplyEffect(new FrozenEffect()));
+            if (exception == "stack")
+            {
+                if (!torch.HasPart<StackerPart>()) torch.AddPart(new StackerPart());
+                torch.GetPart<StackerPart>().StackCount = 2;
+            }
+            Assert.IsEmpty(PackAir(torch));
+            Assert.IsEmpty(DryingRows(awning));
+        }
+
     }
 }

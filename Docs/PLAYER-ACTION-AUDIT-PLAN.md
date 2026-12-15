@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-In a shower at an awning the wet torch has no Air out option, although the cloth offers it. Check the selected item against all eligible drying surfaces and changing weather.
+At 27% the wet torch still says it douses flame. Check the actual threshold, preview, and nearby-fire requirement against lighting from both sides of the range limit. Compare with other wet items before changing a general effect description. Warm hearth drying is a separate command. Follow with a different kind of outdoor action.
+
+## Air out from a wet item
+
+The carried torch and the standing awning both offered 72% to 57% in a shower. Two more turns reached 27% through Continue. Fixed shelves and repaired guest-cloth share the selected-item shortcut. [Play evidence](Verification/MachineSystems/AirOutFromPack20261215/README.md)
 
 ## Explain an unavailable item action
 

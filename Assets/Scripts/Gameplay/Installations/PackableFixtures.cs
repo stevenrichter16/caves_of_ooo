@@ -324,7 +324,7 @@ namespace CavesOfOoo.Core
                 RouteWorkMenu.Rows(ParentEntity, actor, zone, rows, DryingChoices(actor, zone), retain);
         }
 
-        private IEnumerable<RouteWorkMenu.Entry> DryingChoices(Entity actor, Zone zone)
+        internal IEnumerable<RouteWorkMenu.Entry> DryingChoices(Entity actor, Zone zone, Entity selected = null)
         {
             var owner = ParentEntity;
             var installation = owner.GetPart<InstallablePart>();
@@ -340,7 +340,7 @@ namespace CavesOfOoo.Core
                 && WorldResourceActions.Ground(owner, zone) && owner.GetPart<PhysicsPart>()?.Takeable == false
                 && FairWeatherDryingPart.DryFooting(zone.GetEntityCell(owner), zone);
             return FairWeatherDryingPart.ChoicesAt(owner, actor, zone, Ready, underCover: true,
-                coverName: "the awning", coveredPrefix: FairWeatherDryingPart.AwningPrefix);
+                coverName: "the awning", coveredPrefix: FairWeatherDryingPart.AwningPrefix, selected: selected);
         }
 
         public override bool HandleEvent(GameEvent e)

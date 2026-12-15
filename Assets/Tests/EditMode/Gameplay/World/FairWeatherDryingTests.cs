@@ -186,5 +186,61 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(Choices());
             Assert.AreEqual(.5f, wet.Moisture);
         }
+
+        InventoryAction[] PackAir() => InventorySystem.GetActions(actor, striker)
+            .Where(row => row.Command.StartsWith("AirOutHere|", StringComparison.Ordinal)).ToArray();
+
+        [Test]
+        public void PackAirSharesTheShelfQuoteAndClearsTheLastTrace()
+        {
+            var world = Choices().Single();
+            var row = PackAir().Single();
+            Assert.That(row.Display, Does.Contain("drying shelf").And.Contain("50% to 25%"));
+            Assert.AreEqual(world.Time, row.Time);
+            Assert.IsNull(row.TargetCells, "C should keep only the original shelf action.");
+            Assert.True(Act(striker, row.Command));
+            Assert.AreSame(wet, striker.GetEffect<WetEffect>());
+            Assert.AreEqual(.25f, wet.Moisture);
+            Assert.False(Act(shelf, world.Command));
+            Assert.False(Act(striker, row.Command));
+            Assert.True(Act(striker, PackAir().Single().Command));
+            Assert.IsNull(striker.GetEffect<WetEffect>());
+            Assert.IsEmpty(PackAir());
+        }
+
+        [TestCase("hidden")]
+        [TestCase("unseen")]
+        [TestCase("rain")]
+        [TestCase("changed")]
+        [TestCase("soaked floor")]
+        public void PackAirRequiresTheOriginalDisclosedDryShelfAndItem(string change)
+        {
+            var row = PackAir().Single();
+            var cell = zone.GetEntityCell(shelf);
+            if (change == "hidden") shelf.GetPart<RenderPart>().Visible = false;
+            if (change == "unseen") cell.IsVisible = false;
+            if (change == "soaked floor") zone.TileState.WriteCoating(cell.X, cell.Y, "water", ZoneTileState.Permanent);
+            if (change == "rain") clock.AdvanceClock(Enumerable.Range(1, RegionalWeather.CycleWindows)
+                .Select(n => n * RegionalWeather.WindowTicks)
+                .First(t => RegionalWeather.Current(zone, t, RegionalWeather.PolicyVersion).Raining));
+            if (change == "changed") wet.Moisture = .49f;
+            float now = wet.Moisture;
+            Assert.False(Act(striker, row.Command));
+            Assert.AreEqual(now, wet.Moisture);
+            if (change != "changed") Assert.IsEmpty(PackAir());
+        }
+
+        [Test]
+        public void PackAirRollsBackOnlyItsOwnDrying()
+        {
+            var row = PackAir().Single();
+            actor.AddPart(new FiftyWorldEventProbe
+            {
+                Callback = e => { if (e.ID == "AfterInventoryAction") wet.Moisture += .10f; }
+            });
+            Assert.False(Act(striker, row.Command));
+            Assert.AreEqual(.60f, wet.Moisture, .0001f);
+        }
+
     }
 }

@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
     /// Dispatches turn/combat events to each active effect.
     /// Auto-cleans expired effects at end of turn.
     /// </summary>
-    public class StatusEffectsPart : Part
+    public class StatusEffectsPart : Part, IInventoryActionReceiptOwner
     {
         public override string Name => "StatusEffects";
 
@@ -470,8 +470,25 @@ namespace CavesOfOoo.Core
             return null;
         }
 
+        public bool OwnsInventoryReceipt(string command)
+            => command?.StartsWith(FairWeatherDryingPart.PackPrefix, System.StringComparison.Ordinal) == true
+                && ParentEntity?.GetPart<StatusEffectsPart>() == this;
+
         public override bool HandleEvent(GameEvent e)
         {
+            if (e.ID == "GetInventoryActions" && GetEffect<WetEffect>() != null)
+            {
+                var actor = e.GetParameter<Entity>("Actor");
+                var zone = PreparationActions.ZoneFor(e, actor);
+                RouteWorkMenu.Rows(ParentEntity, actor, zone, e.GetParameter<InventoryActionList>("Actions"),
+                    FairWeatherDryingPart.FromPack(ParentEntity, actor, zone), true, packSource: this);
+            }
+            if (e.ID == "InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command"))
+                && RouteWorkMenu.Act(ParentEntity, e, packSource: this))
+            {
+                e.Handled = true;
+                return false;
+            }
             if (e.ID == "BeginTakeAction")
                 return HandleBeginTakeAction(e);
 

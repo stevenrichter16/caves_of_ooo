@@ -18,15 +18,17 @@ namespace CavesOfOoo.Core
             internal ActionTime Time = ActionTime.OneAction;
             internal Func<bool> Before,After; internal Func<InventoryTransaction,bool> Apply; internal Action Publish;
         }
-        static readonly ConditionalWeakTable<Entity,Dictionary<string,Entry>> Menus=new ConditionalWeakTable<Entity,Dictionary<string,Entry>>();
+        // A wet tool can have both its own cell actions and a pack-only drying menu.
+        // The producing Part keeps a separate set of quotes without replacing the tool's.
+        static readonly ConditionalWeakTable<object,Dictionary<string,Entry>> Menus=new ConditionalWeakTable<object,Dictionary<string,Entry>>();
         internal static bool Visible(Cell cell)=>cell!=null && cell.IsVisible && cell.Explored;
         internal static bool ActorReady(Entity actor,Zone zone)=>WorldResourceActions.ActorCurrent(actor,zone)
             && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked()!=true;
         internal static Func<bool> Identity(Entity e)
         {string id=e.ID,bp=e.BlueprintName;var parts=e.Parts.ToArray();return ()=>e.ID==id && e.BlueprintName==bp && e.Parts.SequenceEqual(parts) && parts.All(p=>p.ParentEntity==e);}
-        internal static void Rows(Entity owner,Entity actor,Zone zone,InventoryActionList rows,IEnumerable<Entry> entries,bool retain,int priority=19)
+        internal static void Rows(Entity owner,Entity actor,Zone zone,InventoryActionList rows,IEnumerable<Entry> entries,bool retain,int priority=19,Part packSource=null)
         {
-            if(rows==null)return;var cache=retain?Menus.GetValue(owner,_=>new Dictionary<string,Entry>()):null;
+            if(rows==null)return;var cache=retain?Menus.GetValue((object)packSource??owner,_=>new Dictionary<string,Entry>()):null;
             var old=cache?.Values.ToArray()??Array.Empty<Entry>();cache?.Clear();
             foreach(var next in entries)
             {
@@ -35,13 +37,14 @@ namespace CavesOfOoo.Core
                     && e.Label==next.Label && e.Hint==next.Hint && e.Time==next.Time && e.Claims.SequenceEqual(next.Claims) && e.Before())??next:next;
                 if(q.Command==null)q.Command=q.Key+"|"+Guid.NewGuid().ToString("N");
                 if(retain)cache[q.Command]=q;
-                rows.AddActionWithHint("RouteWork",q.Label,q.Command,q.Hint,'\0',priority,false,q.Time).AtCell(q.Cell.X,q.Cell.Y);
+                var row=rows.AddActionWithHint("RouteWork",q.Label,q.Command,q.Hint,'\0',priority,false,q.Time);
+                if(packSource==null)row.AtCell(q.Cell.X,q.Cell.Y);
             }
         }
-        internal static bool Act(Entity owner,GameEvent e)
+        internal static bool Act(Entity owner,GameEvent e,Part packSource=null)
         {
             string command=e.GetStringParameter("Command");
-            if(command==null || !Menus.TryGetValue(owner,out var rows) || !rows.TryGetValue(command,out var q))return false;
+            if(command==null || !Menus.TryGetValue((object)packSource??owner,out var rows) || !rows.TryGetValue(command,out var q))return false;
             rows.Remove(command);var actor=e.GetParameter<Entity>("Actor");var zone=PreparationActions.ZoneFor(e,actor);
             var tx=e.GetParameter<InventoryTransaction>("InventoryTransaction");
             if(tx==null || q.Actor!=actor || q.Zone!=zone || !q.Before() || !tx.TryClaimAction(actor)

@@ -1,3 +1,5 @@
+**Choose the wet item or the surface.** The same Air out action checks dry footing, current weather and the selected adjacent shelf, standing awning or repaired guest-cloth. The number on the row shows how much moisture one turn removes. Other actions on a wet tool remain available when their own conditions hold. [Play evidence](Verification/MachineSystems/AirOutFromPack20261215/README.md)
+
 **Show the reason with the action.** For a disabled pack choice, the same refusal used at confirmation takes priority over the usual hint. This lets a traveler distinguish pack space from a missing fire or supplies. [Play evidence](Verification/MachineSystems/BlockedActionReasons20261215/README.md)
 
 **Unloading a kit on the road.** A held catch belongs to the exact carried kit. Both trap and tray check that the traveler actually carries it. Take only the stored species or reagent that fits, without running the installation or drawing against the new location. [Packed tray comparison](Verification/MachineSystems/PackedTray20261215/README.md)

@@ -9,6 +9,7 @@ namespace CavesOfOoo.Core
         IDescribeUseRows, IInventoryActionReceiptOwner
     {
         const string Prefix = "DryInFairAir|";
+        internal const string PackPrefix = "AirOutHere|";
         internal const string ShelteredPrefix = "DryUnderGuestCloth|";
         internal const string AwningPrefix = "DryUnderAwning|";
         const float MaximumReduction = .25f;
@@ -59,11 +60,38 @@ namespace CavesOfOoo.Core
             guide.WhyNot = "stand beside the shelf in fair weather with an eligible wet item in your pack";
         }
 
-        IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone)
-            => ChoicesAt(ParentEntity, actor, zone, () => SurfaceReady(zone));
+        IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone, Entity selected = null)
+            => ChoicesAt(ParentEntity, actor, zone, () => SurfaceReady(zone), selected: selected);
+
+        // The surface still decides whether it works. Only ask for the selected item's quote,
+        // leaving both the surface's C menu and the item's other tool commands intact.
+        internal static IEnumerable<RouteWorkMenu.Entry> FromPack(Entity item, Entity actor, Zone zone)
+        {
+            // Full custody and stack checks run in ChoicesAt only when a surface is present.
+            if (actor == null || item?.GetPart<PhysicsPart>()?.InInventory != actor
+                || !RouteWorkMenu.ActorReady(actor, zone)) yield break;
+            var origin = zone.GetEntityCell(actor);
+            foreach (var (dx, dy) in CardinalSteps)
+            {
+                var cell = zone.GetCell(origin.X + dx, origin.Y + dy);
+                if (!RouteWorkMenu.Visible(cell)) continue;
+                foreach (var surface in cell.Objects)
+                {
+                    if (!WorldResourceActions.DisclosedGroundOccupant(surface, zone, cell)) continue;
+                    var choices = surface.GetPart<FairWeatherDryingPart>()?.Choices(actor, zone, item)
+                        ?? surface.GetPart<RestoredPlaceRestPart>()?.DryingChoices(actor, zone, item)
+                        ?? surface.GetPart<PackableFixturePart>()?.DryingChoices(actor, zone, item);
+                    if (choices == null) continue;
+                    foreach (var choice in choices) yield return choice;
+                }
+            }
+        }
+
+        static readonly (int dx, int dy)[] CardinalSteps = { (0, -1), (1, 0), (0, 1), (-1, 0) };
 
         internal static IEnumerable<RouteWorkMenu.Entry> ChoicesAt(Entity surface, Entity actor, Zone zone,
-            Func<bool> surfaceReady, bool underCover = false, string coverName = null, string coveredPrefix = null)
+            Func<bool> surfaceReady, bool underCover = false, string coverName = null, string coveredPrefix = null,
+            Entity selected = null)
         {
             var clock = TurnManager.Active;
             if (clock == null || !RouteWorkMenu.ActorReady(actor, zone)
@@ -83,7 +111,8 @@ namespace CavesOfOoo.Core
             bool Available() => TurnManager.Active == clock && WorldLocationContext.For(zone)?.ActiveZone == zone
                 && RouteWorkMenu.ActorReady(actor, zone) && actor.GetPart<InventoryPart>() == pack
                 && zone.GetEntityCell(actor) == origin && zone.GetEntityCell(surface) == work && sameSurface()
-                && RouteWorkMenu.Visible(work) && DryFooting(origin, zone) && (underCover || !origin.IsInterior)
+                && WorldResourceActions.DisclosedGroundOccupant(surface, zone, work)
+                && DryFooting(origin, zone) && (underCover || !origin.IsInterior)
                 && !origin.BlocksMovement(actor) && Math.Abs(origin.X - work.X) + Math.Abs(origin.Y - work.Y) == 1
                 && surfaceReady() && SameWeather();
             if (pack == null || !Available()) yield break;
@@ -91,7 +120,9 @@ namespace CavesOfOoo.Core
             float maximum = underCover ? ShelteredReduction : MaximumReduction;
             string prefix = underCover ? coveredPrefix ?? ShelteredPrefix : Prefix;
             string place = underCover ? "under " + (coverName ?? "the guest-cloth") : "on the drying shelf";
-            foreach (var item in pack.Objects)
+            string direction = selected == null ? null : SoundingRodPart.Bearing(work.X - origin.X, work.Y - origin.Y);
+            IEnumerable<Entity> candidates = selected == null ? pack.Objects : new[] { selected };
+            foreach (var item in candidates)
             {
                 if (!WorldResourceActions.Carried(actor, item)
                     || item.GetEffect<WetEffect>() is not WetEffect wet
@@ -111,9 +142,11 @@ namespace CavesOfOoo.Core
 
                 yield return new RouteWorkMenu.Entry
                 {
-                    Actor = actor, Zone = zone, Cell = work, Claims = new[] { item },
-                    Key = prefix + Uri.EscapeDataString(item.ID),
-                    Label = "air out " + item.GetDisplayName() + " (" + Math.Round(before * 100)
+                    Actor = actor, Zone = zone, Cell = work, Claims = new[] { selected == null ? item : surface },
+                    Key = selected == null ? prefix + Uri.EscapeDataString(item.ID)
+                        : PackPrefix + Uri.EscapeDataString(surface.ID),
+                    Label = "air out " + (selected == null ? item.GetDisplayName() : place + " " + direction)
+                        + " (" + Math.Round(before * 100)
                         + "% to " + Math.Round(after * 100) + "% moisture)",
                     Hint = (underCover ? "One action under cover." : "One action.") + " The item stays in your pack.",
                     Before = () => Current(before),

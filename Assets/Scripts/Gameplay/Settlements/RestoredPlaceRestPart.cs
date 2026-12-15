@@ -75,7 +75,7 @@ namespace CavesOfOoo.Core
         bool IsDryingReceipt(string command) => ParentEntity?.GetPart<RestoredPlaceRestPart>() == this
             && command?.StartsWith(FairWeatherDryingPart.ShelteredPrefix, StringComparison.Ordinal) == true;
 
-        IEnumerable<RouteWorkMenu.Entry> DryingChoices(Entity actor, Zone zone)
+        internal IEnumerable<RouteWorkMenu.Entry> DryingChoices(Entity actor, Zone zone, Entity selected = null)
         {
             var owner = ParentEntity;
             var site = WorkingSite(zone);
@@ -83,7 +83,7 @@ namespace CavesOfOoo.Core
             return FairWeatherDryingPart.ChoicesAt(owner, actor, zone,
                 () => site != null && WorkingSite(zone) == site
                     && render is { Visible: true } && render.ParentEntity == owner && owner.GetPart<RenderPart>() == render
-                    && FairWeatherDryingPart.DryFooting(zone.GetEntityCell(owner), zone), underCover: true);
+                    && FairWeatherDryingPart.DryFooting(zone.GetEntityCell(owner), zone), underCover: true, selected: selected);
         }
 
         public void AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
