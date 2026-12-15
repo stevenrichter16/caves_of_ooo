@@ -97,7 +97,7 @@ namespace CavesOfOoo.Tests
             var hearth = Standing("CampHearth", "east"); var box = Standing("CampBox", "north"); var rows = World(box);
             StringAssert.Contains("every kit of yours", rows.Single(a => a.Name == "PackUpCamp").Hint);
             StringAssert.Contains("goes out", World(hearth).Single(a => a.Name == "MoveFixture").Hint);
-            var still = Carry("CampStill"); Carry("CampBench"); StringAssert.Contains("every kit you carry", Actions(still).Single(a => a.Name == "MakeCamp").Hint);
+            var still = Carry("CampStill"); Carry("CampBench"); StringAssert.Contains("stay packed", Actions(still).Single(a => a.Name == "MakeCamp").Hint);
             Assert.IsEmpty(Actions(still).First(a => a.Name == "SetDownFixture").Hint, "a plain set-down needs no explanation");
         }
 
@@ -171,8 +171,7 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEquivalent(registered, MovableBlueprints);
         }
 
-        [TestCaseSource(nameof(MovableBlueprints))]
-        public void MovingAndPackingKeepTheExactKitAndItsStoredState(string blueprint)
+        void PrepareKitGround(string blueprint)
         {
             if (blueprint is "CampFishTrap" or "WovenFishTrap")
             {
@@ -189,6 +188,121 @@ namespace CavesOfOoo.Tests
                 Place("MirePool", AX + 2, AY + 1);
             }
 
+
+        }
+
+        void SeeCampGround()
+        {
+            for (int x = AX - 4; x <= AX + 4; x++)
+                for (int y = AY - 4; y <= AY + 4; y++)
+                    Zone.GetCell(x, y).IsVisible = Zone.GetCell(x, y).Explored = true;
+        }
+
+        [TestCaseSource(nameof(MovableBlueprints))]
+        public void CampPreviewCountsSpotsInsteadOfPromisingEveryKit(string blueprint)
+        {
+            SeeCampGround();
+            PrepareKitGround(blueprint);
+            if (blueprint == "CampSettlingTray") Place("AshBed", AX + 3, AY);
+            var kit = Carry(blueprint); var other = Carry(blueprint);
+            int spots = SetDownRows(kit).Count(a => !a.Display.Contains("no visible source"));
+            Assert.Greater(spots, 0, blueprint);
+            var row = Actions(kit).Single(a => a.Name == "MakeCamp");
+            StringAssert.Contains(spots + " ", row.Hint);
+            StringAssert.Contains("spot", row.Hint);
+            StringAssert.Contains("stay packed", row.Hint);
+            Assert.AreEqual(row.Hint, CellMenu(AX, AY).Single(a => a.Name == "MakeCamp").Hint);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.True(Act(kit, row.Command), blueprint);
+            Assert.AreEqual(2, Held().Count + Pack.Objects.Count(o => o == kit || o == other));
+        }
+
+        [Test] public void CampPreviewExplainsWhyTwoTraysNeedASourceButManualPlacementStillWorks()
+        {
+            SeeCampGround();
+            var a = Carry("CampSettlingTray"); var b = Carry("CampSettlingTray");
+            var row = CellMenu(AX, AY).Single(x => x.Name == "MakeCamp");
+            Assert.True(row.IsDisabled);
+            StringAssert.Contains("source", row.DisabledReason);
+            StringAssert.Contains("Set down", row.DisabledReason);
+            Assert.AreEqual(row.DisabledReason, Actions(b).Single(x => x.Name == "MakeCamp").DisabledReason);
+            Assert.False(ChooseRow(row, AX, AY));
+            Assert.True(Act(a, SetDownRow(a, "north")));
+            Assert.Contains(b, Pack.Objects);
+        }
+
+        [Test] public void CampPreviewDoesNotRevealHiddenSourcesOrForceASecondKitOntoBadGround()
+        {
+            SeeCampGround();
+            var a = Carry("CampSettlingTray"); var b = Carry("CampSettlingTray");
+            var edge = Zone.GetCell(AX + 3, AY);
+            edge.IsVisible = false;
+            string Preview() => Actions(a).Single(row => row.Name == "MakeCamp").Hint;
+            var before = Preview();
+            var manual = SetDownRows(a).Select(r => r.Display).ToArray();
+            Place("AcidPool", AX + 3, AY);
+            Assert.AreEqual(before, Preview());
+            CollectionAssert.AreEqual(manual, SetDownRows(a).Select(r => r.Display).ToArray());
+            edge.IsVisible = true;
+            // Loose timber occupies each end without heating the middle site like a lit torch.
+            Place("SalvagedTimber", AX + 1, AY + 1);
+            Place("SalvagedTimber", AX + 1, AY - 1);
+            Assert.AreEqual(1, SetDownRows(a).Count(r => r.Display.Contains("(near a source of ")));
+            var row = CellMenu(AX, AY).Single(x => x.Name == "MakeCamp");
+            StringAssert.Contains("1 spot", row.Hint);
+            Assert.True(ChooseRow(row, AX, AY));
+            Assert.AreEqual(1, Held().Count);
+            Assert.AreEqual(1, new[] {a,b}.Count(Pack.Contains));
+            StringAssert.Contains("settling tray", MessageLog.GetRecent(1).Single());
+        }
+
+        [TestCase("SteamVent")] [TestCase("AshBed")] [TestCase("FrostVent")] [TestCase("IceSheet")]
+        [TestCase("AcidPool")] [TestCase("MirePool")] [TestCase("BrinePool")]
+        public void CampPreviewCannotUseAHiddenSourceOnASightedTile(string blueprint)
+        {
+            SeeCampGround();
+            var a = Carry("CampSettlingTray"); var b = Carry("CampSettlingTray");
+            var source = Place(blueprint, AX + 3, AY);
+            var row = Actions(a).Single(x => x.Name == "MakeCamp");
+            Assert.False(row.IsDisabled);
+            source.GetPart<RenderPart>().Visible = false;
+            Assert.True(Actions(a).Single(x => x.Name == "MakeCamp").IsDisabled);
+            Assert.True(CellMenu(AX, AY).Single(x => x.Name == "MakeCamp").IsDisabled);
+            Assert.False(SetDownRows(a).Any(r => r.Display.Contains("near a source of ")));
+            Assert.False(Act(a, row.Command), "Even a command from before it disappeared must leave both packed");
+            Assert.Contains(a, Pack.Objects); Assert.Contains(b, Pack.Objects);
+        }
+
+        [Test] public void CampPreviewNamesOnlyTheVisibleSourceWithoutPromisingTheCatch()
+        {
+            SeeCampGround();
+            var a = Carry("CampSettlingTray"); Carry("CampSettlingTray");
+            var hidden = Place("AcidPool", AX + 3, AY - 1);
+            hidden.GetPart<RenderPart>().Visible = false;
+            Place("FrostVent", AX + 3, AY);
+            string East() => SetDownRows(a).Single(r => r.Display.StartsWith("set down east ")).Display;
+            Assert.AreEqual("set down east (near a source of cold)", East());
+            Zone.RemoveEntity(hidden);
+            Assert.AreEqual("set down east (near a source of cold)", East());
+        }
+
+        [Test] public void CampPreviewKeepsTheTrayPackedWhenTheOnlySourceLeaves()
+        {
+            SeeCampGround();
+            var a = Carry("CampSettlingTray"); var b = Carry("CampSettlingTray");
+            var source = Place("AcidPool", AX + 3, AY);
+            var row = Actions(a).Single(x => x.Name == "MakeCamp");
+            Assert.False(row.IsDisabled);
+            Zone.RemoveEntity(source);
+            Assert.False(Act(a, row.Command));
+            Assert.Contains(a, Pack.Objects); Assert.Contains(b, Pack.Objects);
+            StringAssert.Contains("source", MessageLog.GetRecent(1).Single());
+        }
+
+        [TestCaseSource(nameof(MovableBlueprints))]
+        public void MovingAndPackingKeepTheExactKitAndItsStoredState(string blueprint)
+        {
+            PrepareKitGround(blueprint);
             var fixture = Standing(blueprint, "east");
             var kit = fixture.GetPart<PackableFixturePart>();
             kit.CampName = "Pond camp";
@@ -416,7 +530,8 @@ namespace CavesOfOoo.Tests
             Zone.RemoveEntity(Actor); Assert.True(Zone.AddEntity(Actor, AX, AY + 6)); Assert.AreEqual(PlacementCheck.ZoneCap - 2, Held().Count);
             var hearth = Carry("CampHearth"); Carry("CampStill"); Carry("CampBench"); string command = Actions(hearth).Single(a => a.Name == "MakeCamp").Command;
             Assert.True(Act(hearth, command), string.Join("|", MessageLog.GetRecent(4))); Assert.AreEqual(PlacementCheck.ZoneCap, Held().Count, "the zone holds eight and no more");
-            Assert.AreEqual(1, Pack.Objects.Count(o => o.HasPart<PackableFixturePart>()), "the third kit stays in the pack"); StringAssert.Contains("could not be set down", string.Join("|", MessageLog.GetRecent(4)));
+            Assert.AreEqual(1, Pack.Objects.Count(o => o.HasPart<PackableFixturePart>()), "the third kit stays in the pack"); StringAssert.Contains("Still packed", string.Join("|", MessageLog.GetRecent(4)));
+            StringAssert.Contains("as many things standing here", MessageLog.GetRecent(1).Single());
         }
 
         [Test] public void MakeCampGivesBackEveryKitWhenALaterOneIsVetoedAfterEarlierOnesWereSetDown()

@@ -316,22 +316,29 @@ namespace CavesOfOoo.Tests
             wild.RemoveEntity(Actor); Assert.True(wild.AddEntity(Actor, SX - 3, SY)); CollectionAssert.Contains(SetDownRows(kit).Select(Dir).ToList(), "east", "counter: two cells from it is fine");
         }
 
-        [Test] public void TheSetDownRowsSayWhatTheTrayWouldCatchInEachCell_AndOtherKitsRowsAreUnchanged_Counter()
+        [Test] public void TheSetDownRowsNameANearbySource_AndOtherKitsRowsAreUnchanged_Counter()
         {
+            for (int x = AX - 3; x <= AX + 3; x++)
+                for (int y = AY - 3; y <= AY + 3; y++)
+                    wild.GetCell(x, y).IsVisible = wild.GetCell(x, y).Explored = true;
             Source("FrostVent"); var kit = Carry("CampSettlingTray"); var rows = SetDownRows(kit);
-            Assert.AreEqual("set down east (catches cold)", rows.Single(r => Dir(r) == "east").Display, "two cells from the vent: the cell says what it would settle");
-            StringAssert.EndsWith("(nothing to catch here)", rows.Single(r => Dir(r) == "west").Display, "four cells away it says there is nothing");
+            Assert.AreEqual("set down east (near a source of cold)", rows.Single(r => Dir(r) == "east").Display, "two cells from the visible vent");
+            StringAssert.EndsWith("(no visible source)", rows.Single(r => Dir(r) == "west").Display, "four cells away it says there is nothing");
             var awning = Carry("CampAwning"); Assert.AreEqual("set down east", SetDownRows(awning).Single(r => Dir(r) == "east").Display, "counter: another kit's rows carry no such hint");
         }
 
         [Test] public void MakeCampSetsTheTrayDownOnlyWhereASourceIsInReach_ElseItStaysInThePack()
         {
             var hearth = Carry("CampHearth"); var tray = Carry("CampSettlingTray"); var row = Actions(hearth).Single(a => a.Name == "MakeCamp"); Assert.True(Act(hearth, row.Command), string.Join("|", MessageLog.GetRecent(3)));
-            Assert.False(Pack.Objects.Contains(hearth), "the hearth went down"); Assert.True(Pack.Objects.Contains(tray), "with nothing to settle from, the tray stays in the pack"); StringAssert.Contains("could not be set down", string.Join(" ", MessageLog.GetRecent(3)));
+            Assert.False(Pack.Objects.Contains(hearth), "the hearth went down"); Assert.True(Pack.Objects.Contains(tray), "with nothing to settle from, the tray stays in the pack"); StringAssert.Contains("Still packed · settling tray", MessageLog.GetRecent(1).Single());
+            StringAssert.Contains("visible source", MessageLog.GetRecent(1).Single());
         }
 
         [Test] public void MakeCampSetsTheTrayDownWhenASourceIsInReach()
         {
+            for (int x = AX - 1; x <= SX; x++)
+                for (int y = AY - 1; y <= AY + 1; y++)
+                    wild.GetCell(x, y).IsVisible = wild.GetCell(x, y).Explored = true;
             Source("AshBed"); var hearth = Carry("CampHearth"); var tray = Carry("CampSettlingTray"); var row = Actions(hearth).Single(a => a.Name == "MakeCamp"); Assert.True(Act(hearth, row.Command), string.Join("|", MessageLog.GetRecent(3)));
             Assert.False(Pack.Objects.Contains(tray), "the tray went down"); var at = wild.GetEntityPosition(tray); Assert.AreEqual(2, Math.Max(Math.Abs(at.x - SX), Math.Abs(at.y - SY))); Assert.False(PackableFixturePart.IsInertKit(tray));
         }

@@ -1,3 +1,5 @@
+**December 15 — Make camp on a narrow bank.** C and pack showed one spot. One step north revealed three and allowed both trays in one action. The dry road explained the manual alternative. One tray and its packed spare survived Continue. All 844 focused cases passed, plus 283 overlapping cases after wording. Private Mac only. [Play evidence](Verification/MachineSystems/CampPlacement20261215/README.md)
+
 **December 15 — Plant on the bank.** Gladroot and emberwheat now respect the same standing pools as cultivated seeds. The same refusal through C and the pack cost nothing. The bank crop and two old pool crops survived separate loads. All 561 focused cases passed. Private Mac only. [Play evidence](Verification/MachineSystems/PoolPlanting20261215/README.md)
 
 **December 15 — Rinse from two water supplies.** A single full payment and two one-measure flasks through C or the pack each left five acid and 99% wetness. Transfer remained a separate two-action route. All 661 focused cases passed. [Play evidence](Verification/MachineSystems/SplitRinse20261215/README.md)

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Compare Make camp with two carried trays on the narrow bank and after moving to open ground. Does it tell the traveler what will stay packed and why?
+Change location and activity. At the Morrowfast allotment compare wet spoil after rain with dry spoil. Can a traveler tell whether to dry the packet, find a sieve or free pack space? Check the packet, the tool and the nearby heat or shelter options.
+
+## December 15 · A spot for each kit
+
+Two carried trays now give the player a reason to move before making camp. Both controls showed one possible site and three after a step north. Manual placement still worked without a visible source. [Play evidence](Verification/MachineSystems/CampPlacement20261215/README.md)
 
 ## December 15 · Plant on the bank
 

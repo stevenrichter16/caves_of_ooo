@@ -1,3 +1,5 @@
+**December 15 — Choose camp ground before committing.** Moving north one cell allowed two settling trays instead of one. A partial camp names what stayed packed. Placement counts do not promise production. [Play evidence](Verification/MachineSystems/CampPlacement20261215/README.md)
+
 **December 15 — Wet ground and planting.** One visible explanation directs the player to the bank, where ordinary planting still works without a hoe. Verified on an acid pool and adjoining grass. [Play evidence](Verification/MachineSystems/PoolPlanting20261215/README.md)
 
 **Outdoor work — two small water supplies.** The same finite cleanup can use a flask, a skin or two single measures. At the Workshop a transfer alone allowed 35 acid to dry. Rinsing removed 20 more. No health difference claimed. [Play evidence](Verification/MachineSystems/SplitRinse20261215/README.md)

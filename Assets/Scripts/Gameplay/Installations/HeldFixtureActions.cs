@@ -14,6 +14,7 @@ namespace CavesOfOoo.Core
     /// </summary>
     public static class HeldFixtureActions
     {
+        const string NoTraySite = "no-tray-site";
         const string SetDownPrefix = "SetDown|", TakeUpPrefix = "TakeUp|", HandOverPrefix = "HandOver|", MakeCampPrefix = "MakeCamp|", PackUpPrefix = "PackUp|", MovePrefix = "MoveFixture|", NameCampPrefix = "NameCamp|";
         /// <summary>How far from the actor a kit can be moved to (Chebyshev). The kit itself must still be beside the actor to be lifted.</summary>
         public const int MoveReach = 2;
@@ -63,6 +64,7 @@ namespace CavesOfOoo.Core
                 case PlacementCheck.FamilyOwned: return "Nothing can be set down in this place yet.";
                 case PlacementCheck.ColumnPending: return "Nothing can be set down underground yet.";
                 case PlacementCheck.UnsupportedZone: return "Nothing can be set down here.";
+                case NoTraySite: return "No open spot near a visible source. Move closer to a vent or use Set down to place a tray by hand.";
                 case PlacementCheck.Ground: return "The ground here will not hold it.";
                 case PlacementCheck.CellOccupied: return "Something is already there.";
                 case PlacementCheck.OpenNeighbours: return "It needs open ground on every side.";
@@ -231,32 +233,62 @@ namespace CavesOfOoo.Core
             var def = PackableFixtureRegistry.Get(part.Kind);
             if (def == null || def.Class != PackableFixtureDefinition.Carried) return;
             var origin = zone.GetEntityCell(actor); var batch = new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone);
-            int legal = 0; string firstReason = null;
+            int legal = 0, campSpots = 0; string firstReason = null;
+            bool tray = part.Kind == CampKinds.Tray;
+            bool fullView = true;
             foreach (var d in Directions)
             {
                 int x = origin.X + d.x, y = origin.Y + d.y;
+                if (!RouteWorkMenu.Visible(zone.GetCell(x, y))) fullView = false;
                 var result = batch.Evaluate(x, y, def.Spec, kit, requireVisibleIntake: true);
                 if (!result.Ok) { if (firstReason == null) firstReason = result.First; continue; }
                 legal++;
-                actions.AddAction("SetDownFixture", "set down " + d.label + Hint(part.Kind, zone, x, y), SetDownCommand(zone, origin, x, y, kit), '\0', 17, false, ActionTime.OneAction).AtCell(x, y).InGroup(ToolGroups.SetDown);
+                string hint;
+                if (tray)
+                {
+                    // A hidden source must not change the label, count or availability.
+                    if (VisibleTraySource(zone, x, y, out var element))
+                    { campSpots++; hint = " (near a source of " + element.Label + ")"; }
+                    else hint = " (no visible source)";
+                }
+                else { campSpots++; hint = Hint(part.Kind, zone, x, y); }
+                actions.AddAction("SetDownFixture", "set down " + d.label + hint, SetDownCommand(zone, origin, x, y, kit), '\0', 17, false, ActionTime.OneAction).AtCell(x, y).InGroup(ToolGroups.SetDown);
             }
             // Nothing legal here: say why in one disabled row instead of eight, or none.
             if (legal == 0) { actions.AddDisabled("SetDownFixture", "set down", firstReason ?? "unavailable", Reason(firstReason, def), '\0', 17); return; }
-            int kits = CarriedKits(actor).Count;
-            if (kits >= 2)
+            var kits = CarriedKits(actor);
+            if (kits.Count < 2) return;
+
+            // These are possible sites now, not a guarantee about later kits once the first is down.
+            bool sameKind = kits.All(k => k.GetPart<PackableFixturePart>().Kind == part.Kind);
+            string label = "make camp here (" + kits.Count + " kits)";
+            InventoryAction camp;
+            if (sameKind && tray && campSpots == 0)
+                camp = actions.AddDisabled("MakeCamp", label, NoTraySite, Reason(NoTraySite), '\0', 18);
+            else
             {
-                var camp = actions.AddActionWithHint("MakeCamp", "make camp here (" + kits + " kits)", MakeCampPrefix + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + N(origin.X) + "|" + N(origin.Y) + "|" + kit.ID,
-                    "Sets down every kit you carry at once: fire first, still beside it.", '\0', 18, false, ActionTime.OneAction);
-                // Every kit that can be set down offers it in the pack. The cell you stand in offers it once, whichever kit runs it (a shared row), so it cannot go missing because the first kit has nowhere to stand.
-                camp.AtCell(origin.X, origin.Y).Shared = true;
+                string guide = sameKind && fullView
+                    ? N(campSpots) + (campSpots == 1 ? " spot" : " spots") + (tray ? " near a source." : " nearby.")
+                    : "Set up the kits that fit." + (kits.Any(k => k.GetPart<PackableFixturePart>().Kind == CampKinds.Tray) ? " Trays need a visible source." : "");
+                camp = actions.AddActionWithHint("MakeCamp", label, MakeCampPrefix + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + N(origin.X) + "|" + N(origin.Y) + "|" + kit.ID,
+                    guide + " Spare kits stay packed. One turn.", '\0', 18, false, ActionTime.OneAction);
             }
+            camp.AtCell(origin.X, origin.Y).Shared = true;
+        }
+
+        // Manual placement is still allowed without a source. Automatic placement uses only
+        // sources the traveler could choose on sight, including when the menu has gone stale.
+        static bool VisibleTraySource(Zone zone, int x, int y, out ProofingElement element)
+        {
+            element = null;
+            var site = zone.GetCell(x, y);
+            return RouteWorkMenu.Visible(site) && ProofingSources.Find(zone, site, out element,
+                source => WorldResourceActions.DisclosedGroundOccupant(source, zone, zone.GetEntityCell(source))) != null;
         }
 
         /// <summary>Where the kit would stand relative to what you already keep: a still wants a fire within reach (its settling is coupled to one), a hearth is by a still, so a cell says so.</summary>
         static string Hint(string kind, Zone zone, int x, int y)
         {
-            // A tray's cell says what it would settle there, so the choice of cell is the choice of element.
-            if (kind == CampKinds.Tray) { ProofingSources.Find(zone, zone.GetCell(x, y), out var element); return element != null ? " (catches " + element.Label + ")" : " (nothing to catch here)"; }
             if (kind != CampKinds.Still && kind != CampKinds.Hearth) return "";
             bool hearth = false, fire = false, still = false;
             var owners = zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>();
@@ -529,33 +561,55 @@ namespace CavesOfOoo.Core
             if (f.Length != 5 || !Int(f[2], out int ox) || !Int(f[3], out int oy) || Uri.UnescapeDataString(f[1]) != zone.ZoneID || f[4] != trigger.ID || origin == null || origin.X != ox || origin.Y != oy)
                 return Reject(actor, trigger, command, "stale-selection");
             var kits = CarriedKits(actor); if (!kits.Contains(trigger) || kits.Count < 2) return Reject(actor, trigger, command, "stale-selection");
-            int hearthX = int.MinValue, hearthY = int.MinValue; int placed = 0; var names = new List<string>(); string firstRefusal = null;
+            int hearthX = int.MinValue, hearthY = int.MinValue; int placed = 0; var packed = new List<string>(); string firstRefusal = null;
             foreach (var near in HeldWithin(zone, origin, PackUpReach))
                 if (near.GetPart<PackableFixturePart>().Kind == CampKinds.Hearth) { var at = zone.GetEntityCell(near); hearthX = at.X; hearthY = at.Y; break; }
             foreach (var kit in kits)
             {
                 var part = kit.GetPart<PackableFixturePart>(); var def = PackableFixtureRegistry.Get(part.Kind); var batch = new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone);
                 int bx = int.MinValue, by = int.MinValue; bool preferred = false;
+                string limit = null;
+                bool missingSource = false;
                 foreach (var d in Directions)
                 {
                     int x = origin.X + d.x, y = origin.Y + d.y;
                     var verdict = batch.Evaluate(x, y, def.Spec, kit, requireVisibleIntake: true);
-                    if (!verdict.Ok) { firstRefusal ??= verdict.Reasons.FirstOrDefault(); continue; }
+                    if (!verdict.Ok)
+                    {
+                        firstRefusal ??= verdict.First;
+                        if (verdict.Reasons.Contains(PlacementCheck.CapZone)) limit = PlacementCheck.CapZone;
+                        else if (verdict.Reasons.Contains(PlacementCheck.CapWorld)) limit = PlacementCheck.CapWorld;
+                        continue;
+                    }
                     // A tray set down by "make camp" with nothing to settle from would only waste the kit: it stays in the pack unless a source is in reach of the cell.
-                    if (part.Kind == CampKinds.Tray && ProofingSources.Find(zone, zone.GetCell(x, y), out _) == null) continue;
+                    if (part.Kind == CampKinds.Tray && !VisibleTraySource(zone, x, y, out _))
+                    { missingSource = true; continue; }
                     bool known = hearthX != int.MinValue; int dist = known ? Math.Max(Math.Abs(x - hearthX), Math.Abs(y - hearthY)) : 0;
                     bool wants = part.Kind == CampKinds.Still ? !known || dist <= LiquidSettlingPart.FireReach : part.Kind == CampKinds.Box ? !known || dist >= 2 : true;
                     if (bx == int.MinValue || (wants && !preferred)) { bx = x; by = y; preferred = wants; }
                     if (wants) break;
                 }
-                if (bx == int.MinValue) continue;   // no legal cell for this kit: it stays in the pack
+                if (bx == int.MinValue)
+                {
+                    if (missingSource) firstRefusal = NoTraySite;
+                    string why = limit != null ? Reason(limit)
+                        : missingSource ? "No open spot near a visible source."
+                        : def.GroundClass == PlacementCheck.ShoreGround || def.GroundClass == PlacementCheck.IntakeGround
+                            ? Reason(PlacementCheck.ClassSpecific, def) : "Try more open ground.";
+                    packed.Add(kit.GetDisplayName() + ". " + why);
+                    continue;
+                }
                 if (!SetDown(actor, kit, part, zone, SetDownCommand(zone, origin, bx, by, kit), tx)) return false;
                 if (part.Kind == CampKinds.Hearth) { hearthX = bx; hearthY = by; }
-                placed++; names.Add(kit.GetDisplayName());
+                placed++;
             }
             if (placed == 0) return Reject(actor, trigger, command, firstRefusal ?? PlacementCheck.OpenNeighbours);
-            int total = placed, carried = kits.Count;
-            tx.AfterCommit(() => MessageLog.Add(total == carried ? "You make camp." : "You make camp; " + (carried - total) + " could not be set down here."));
+            tx.AfterCommit(() =>
+            {
+                MessageLog.Add("You make camp.");
+                foreach (var group in packed.GroupBy(line => line))
+                    MessageLog.Add("Still packed · " + (group.Count() > 1 ? N(group.Count()) + " × " : "") + group.Key);
+            });
             return true;
         }
 
