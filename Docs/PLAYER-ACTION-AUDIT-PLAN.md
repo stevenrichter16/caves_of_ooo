@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At Sumphold the older campfire offers cooking and rest with zero flame turns. Compare the visible rules with a built hearth and cold coals. Protect existing services. The next distinct comparison is the abandoned cart with a snapped axle versus a sound landing post. See ~/coo-verification/runs/FireCookRows20261215/next-design.md.
+Compare a snapped cart with an intact landing post. Check the loose leather before taking the wood and the cooking option while it burns.
+
+## December 15 · Cooking at zero flame turns
+
+C and Examine now explain why this particular campfire still cooks. The old hearth comparison needed a second load to separate a recipe book migration from the display check. [Play evidence](Verification/MachineSystems/CampfireService20261215/README.md)
 
 ## December 15 · Pick a food at the fire
 

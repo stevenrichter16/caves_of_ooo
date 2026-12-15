@@ -141,7 +141,15 @@ namespace CavesOfOoo.Core
         private static string EstimateFlameTurns(Entity owner, CampfirePart fire, FuelPart fuel, ThermalPart heat)
         {
             var estimate = PredictFlame(owner, fire, fuel, heat, fuel.FuelMass);
-            return estimate.turns.HasValue ? FormatFlameTurns(estimate.turns.Value) : estimate.fallback;
+            if (!estimate.turns.HasValue) return estimate.fallback;
+            string turns = FormatFlameTurns(estimate.turns.Value);
+            // At permanent cooking spots the flame timer is independent of
+            // cooking. Keep the timer honest without implying a relight cost.
+            if (estimate.turns == 0 && !fire.FiniteCooking && CookingService.HasCookingHeat(owner)
+                && owner.SpatialZone is { } zone && zone.GetEntityCell(owner) is { } cell
+                && IsDisclosedCell(zone, cell) && WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell))
+                return turns + " · Cooking needs no flame here.";
+            return turns;
         }
 
         // Compare feeding with leaving the same burning fire alone. Both choices

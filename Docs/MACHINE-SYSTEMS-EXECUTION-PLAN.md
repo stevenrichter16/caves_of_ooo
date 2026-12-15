@@ -1,3 +1,7 @@
+## December 15 · Cooking at zero flame turns
+
+At Sumphold the traveler cooked a hearthbulb in one turn from either C or the pack. Continue kept the roast and two raw perch on the C branch. The cold field fire and lit camp hearth kept their usual readouts. All 598 focused cases passed. Private Mac only. Next check the wrecked cart. [Play evidence](Verification/MachineSystems/CampfireService20261215/README.md)
+
 ## December 15 · Two perch and one hearthbulb
 
 The Sumphold campfire let the traveler select either food and showed the other directly after cooking. Fresh Continue kept all three cooked units. The same labels worked on a burning cart and an installed hearth. All 519 focused tests passed. Private Mac only. Check the separate zero-turn flame message at older campfires next. [Play evidence](Verification/MachineSystems/FireCookRows20261215/README.md)

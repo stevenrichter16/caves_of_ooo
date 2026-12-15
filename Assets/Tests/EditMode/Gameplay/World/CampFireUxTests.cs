@@ -200,6 +200,60 @@ namespace CavesOfOoo.Tests
 
         // ── fuel and turns, always ──
 
+        [TestCase(0f)]
+        [TestCase(200f)]
+        public void AColdPermanentCookingSpotExplainsTheOfferOnBothLinesOfSight(float amount)
+        {
+            var camp = Place("Campfire", 11, 10);
+            var cell = Zone.GetEntityCell(camp);
+            cell.IsVisible = cell.Explored = true;
+            camp.GetPart<FuelPart>().FuelMass = amount;
+            camp.GetPart<ThermalPart>().Temperature = 25f;
+            var expected = new[] { $"Fuel: {amount} / 200", "Flame remaining: 0 turns · Cooking needs no flame here." };
+            CollectionAssert.AreEqual(expected, WorldActionMenuUI.BuildStatusLinesFor(camp, cell, Zone, Actor));
+            CollectionAssert.AreEqual(expected, LookQueryService.BuildSnapshot(Actor, Zone, 11, 10).DetailLines.Where(IsFireLine));
+            CollectionAssert.AreEqual(expected, ExamineDocumentBuilder.BuildWorld(camp, Zone, cell, Actor)
+                .Sections.SelectMany(section => section.Text.Split('\n')).Where(line => line.Length > 0));
+            var food = Carry("LakePerch");
+            var choice = CellMenu(11, 10).Single(row => row.Name == "Cook");
+            Assert.AreSame(food, choice.Via);
+            Assert.True(ChooseRow(choice, 11, 10));
+            Assert.AreEqual(1, Count("RoastedLakePerch"));
+            Assert.AreEqual(amount, camp.GetPart<FuelPart>().FuelMass);
+        }
+
+        [TestCase("FieldCampfire")]
+        [TestCase("SpreadCookingCoals")]
+        [TestCase("CampHearth")]
+        public void ColdFiniteFiresDoNotPromiseCooking(string id)
+        {
+            var camp = id == "CampHearth" ? Hearth() : Place(id, 11, 10);
+            var cell = Zone.GetEntityCell(camp);
+            cell.IsVisible = cell.Explored = true;
+            camp.GetPart<ThermalPart>().Temperature = 25f;
+            Carry("LakePerch");
+            StringAssert.EndsWith("Flame remaining: 0 turns", CellStatusReadout.FuelLine(camp));
+            Assert.False(CellMenu(11, 10).Any(row => row.Name == "Cook"));
+        }
+
+        [Test] public void CookingNoticeFollowsTheVisibleSiteAndItsCapability()
+        {
+            var camp = Place("Campfire", 11, 10);
+            var cell = Zone.GetEntityCell(camp);
+            cell.IsVisible = cell.Explored = true;
+            camp.GetPart<ThermalPart>().Temperature = 25f;
+            var fire = camp.GetPart<CampfirePart>();
+            fire.FiniteCooking = true;
+            StringAssert.EndsWith("0 turns", CellStatusReadout.FuelLine(camp));
+            fire.FiniteCooking = false;
+            StringAssert.Contains("Cooking needs no flame here.", CellStatusReadout.FuelLine(camp));
+            cell.IsVisible = false;
+            StringAssert.EndsWith("0 turns", CellStatusReadout.FuelLine(camp));
+            cell.IsVisible = true;
+            Zone.RemoveEntity(camp);
+            StringAssert.EndsWith("0 turns", CellStatusReadout.FuelLine(camp));
+        }
+
         [Test] public void AnUnlitFireShowsFractionalFuelAndNoRemainingFlame()
         {
             Assert.AreEqual("Fuel: 1.75 / 30\nFlame remaining: 0 turns", CellStatusReadout.FuelLine(Hearth(1.75f)));

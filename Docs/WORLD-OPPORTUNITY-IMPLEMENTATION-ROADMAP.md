@@ -1,3 +1,7 @@
+## December 15 · Cooking at zero flame turns
+
+Show the traveler when cooking still works after a flame dies out. A field fire with finite heat makes no such offer. No change to fuel, rest or cooking costs. [Play evidence](Verification/MachineSystems/CampfireService20261215/README.md)
+
 ## December 15 · Choose supper before spending a stack
 
 A lone stack now shows exactly how many items would go on the fire. With two lake perch and one hearthbulb, a traveler can spot the smaller meal and save the fish for later. An overturned cart offers the same choice only while hot and burning. [Play evidence](Verification/MachineSystems/FireCookRows20261215/README.md)

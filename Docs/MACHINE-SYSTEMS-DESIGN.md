@@ -1,3 +1,7 @@
+## December 15 · Cooking at zero flame turns
+
+At a visible permanent cooking spot with zero flame turns, explain that cooking needs no flame there. Keep the two lines and use the same heat rules as the cooking action. Starting a fire and resting keep their own requirements. [Play evidence](Verification/MachineSystems/CampfireService20261215/README.md)
+
 ## December 15 · Show the stack at the fire
 
 One cooking choice shows its food and count directly. Several share a single cook >> row. Keep each choice tied to the actual food and fire, including marked stacks and different flames sharing one cell. The label cannot determine what gets consumed. [Play evidence](Verification/MachineSystems/FireCookRows20261215/README.md)
