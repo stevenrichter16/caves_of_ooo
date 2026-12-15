@@ -85,7 +85,7 @@ namespace CavesOfOoo.Tests
     }
     public class GameAuditPositivePaymentTests : PositivePaymentFixture
     {
-        [TestCase("floor", "not_plantable")] [TestCase("occupied", "already_planted")] [TestCase("barren", "source_changed")]
+        [TestCase("floor", "not_plantable")] [TestCase("occupied", "already_planted")] [TestCase("barren", "barren")]
         public void RefusedPlantingReportsFailureAndNeverFiresAfterAction(string condition, string reason)
         {
             if (condition == "floor") Place("Floor");
@@ -106,6 +106,9 @@ namespace CavesOfOoo.Tests
         [Test] public void ExplicitMenuActorCannotBorrowAnotherActorsCarriedSeed()
         {
             var other = Actor(); var seed = Item("CandyCarrotSeed"); Assert.IsTrue(other.GetPart<InventoryPart>().AddObject(seed));
+            Assert.True(Zone.AddEntity(other, 11, 10));
+            Assert.True(Zone.AddEntity(Item("Grass"), 11, 10));
+            Place("Grass");
             Assert.IsTrue(PlantRow(seed, other)); Assert.IsTrue(PlantRow(seed, null)); Assert.IsFalse(PlantRow(seed, Player));
             Assert.AreSame(other, seed.GetPart<PhysicsPart>().InInventory); Assert.IsFalse(Inventory.Objects.Contains(seed));
         }

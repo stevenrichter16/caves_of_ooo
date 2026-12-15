@@ -1,3 +1,5 @@
+**Second pass — Find the bed.** Start at the seed or at a prepared patch. Show the missing ground condition before spending, keep usable neighbors distinct and avoid refunding independent actions. [Play evidence](Verification/MachineSystems/SeedDirections20261215/README.md)
+
 **Second pass — Choose shelter or heat.** A wet item can show the direction and result for a nearby hearth alongside shelter in the rain. Neither requires dropping the equipment or refueling an already usable fire. [Play evidence](Verification/MachineSystems/DryByFire20261215/README.md)
 
 **Second pass — Cinderhold.** A traveler with a damp light can stop drying once moisture permits ignition, step beside a visible flame or bring a portable source. The reader and Light distinguish moisture from access. No new weather penalty. [Play evidence](Verification/MachineSystems/TorchReadiness20261215/README.md)

@@ -48,6 +48,7 @@ namespace CavesOfOoo.Tests
         {
             Zone.RemoveEntity(Actor); Zone = new Zone("Overworld.10.10.0"); SettlementRuntime.ActiveZone = Zone; Assert.True(Zone.AddEntity(Actor, 10, 10));
             var row = Place("RipeCropRow"); Assert.True(Act(row, "Harvest")); Assert.True(Act(row, "PrepareFieldBed"));
+            Zone.GetCell(11, 10).IsVisible = Zone.GetCell(11, 10).Explored = true;
             var seed = Seed(); Assert.True(Act(seed, Choice(seed, "PlantSeedAt|", a => a.Command.EndsWith("|11|10"))));
             var crop = Zone.GetCell(11, 10).Objects.Single(e => e.HasPart<CropPart>()); var water = Flask(3); var skin = Skin(0, 2);
             Assert.True(Act(water, "TransferWater|" + Id(skin))); Assert.True(Act(water, Pour(water, true)));

@@ -356,6 +356,7 @@ namespace CavesOfOoo.Tests
             zone.AddEntity(grass, 10, 11);
 
             var caster = MakeCaster(zone, 10, 10);
+            caster.AddPart(new PhysicsPart());
             caster.AddPart(new InventoryPart { MaxWeight = 150 });
             var rain = GrantRain(caster);
             var seed = _factory.CreateEntity("CandyCarrotSeed");

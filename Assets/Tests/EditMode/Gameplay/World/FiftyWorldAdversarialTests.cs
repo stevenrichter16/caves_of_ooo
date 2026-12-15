@@ -14,6 +14,73 @@ namespace CavesOfOoo.Tests
         { var owner = Place("PhysicalObject"); owner.AddPart(new ThermalPart { Temperature = 450, FlameTemperature = 300 }); owner.AddPart(new FuelPart { FuelMass = 10, MaxFuel = 10 }); owner.AddPart(new MaterialPart { MaterialTagsRaw = "Wood,Flammable" }); Assert.True(owner.ApplyEffect(new BurningEffect(1)), "The fixture must actually be burning."); return owner; }
         Entity Gear(float moisture = .25f)
         { var item = Factory.CreateEntity("PhysicalObject"); item.GetPart<PhysicsPart>().Takeable = true; Assert.True(Pack.AddObject(item)); item.ApplyEffect(new WetEffect(moisture)); return item; }
+        [TestCase("hidden")] [TestCase("removed")] [TestCase("replaced")]
+        [TestCase("occupied")] [TestCase("barren")] [TestCase("interrupted")]
+        public void PlantingBedPreviewLateInterruptionKeepsTheSeedAndOtherChanges(string change)
+        {
+            var bed = Bed();
+            var cell = Zone.GetEntityCell(bed);
+            cell.IsVisible = cell.Explored = true;
+            var seed = Seed();
+            var hp = Actor.GetStat("Hitpoints");
+            int before = hp.BaseValue;
+            var row = Actions(seed).Single(a => a.Name == "PlantAdjacent");
+            Entity independent = null;
+            Actor.AddPart(new FiftyWorldEventProbe { Callback = e =>
+            {
+                if (e.ID != "AfterInventoryAction") return;
+                hp.BaseValue--;
+                if (change == "hidden") cell.IsVisible = false;
+                if (change == "removed" || change == "replaced") Zone.RemoveEntity(bed);
+                if (change == "replaced") independent = Bed();
+                if (change == "occupied") independent = Place("EmberwheatCrop");
+                if (change == "barren") bed.SetTag("Barren");
+                if (change == "interrupted") throw new InvalidOperationException("unrelated interruption");
+            }});
+            Assert.False(Act(seed, row.Command));
+            Assert.True(Pack.Contains(seed));
+            Assert.AreEqual(1, Count("CandyCarrotSeed"));
+            Assert.False(cell.Objects.Any(o => o.BlueprintName == "CandyCarrotCrop"));
+            Assert.AreEqual(before - 1, hp.BaseValue);
+            if (change == "hidden") Assert.False(cell.IsVisible);
+            if (independent != null) Assert.Contains(independent, cell.Objects);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void PlantingBedPreviewIndependentDebitIsNeverRefunded(bool hide)
+        {
+            var cell = Zone.GetEntityCell(Bed());
+            cell.IsVisible = cell.Explored = true;
+            var seed = Seed();
+            seed.GetPart<StackerPart>().StackCount = 3;
+            string command = Choice(seed, "PlantSeedAt|");
+            bool paid = false;
+            Actor.AddPart(new FiftyWorldEventProbe { Callback = e =>
+            {
+                if (e.ID != "AfterInventoryAction") return;
+                paid = Pack.TryConsumeOne(seed);
+                if (hide) cell.IsVisible = false;
+            }});
+            Assert.False(Act(seed, command));
+            Assert.True(paid);
+            Assert.True(Pack.Contains(seed));
+            Assert.AreEqual(2, Count("CandyCarrotSeed"));
+            Assert.False(cell.Objects.Any(o => o.BlueprintName == "CandyCarrotCrop"));
+        }
+
+        [Test] public void PlantingBedPreviewRejectsLossOfSightDuringCropCreation()
+        {
+            var cell = Zone.GetEntityCell(Bed());
+            cell.IsVisible = cell.Explored = true;
+            var seed = Seed();
+            string command = Choice(seed, "PlantSeedAt|");
+            Hook("CandyCarrotCrop", _ => cell.IsVisible = false);
+            Assert.False(Act(seed, command));
+            Assert.False(cell.IsVisible);
+            Assert.True(Pack.Contains(seed));
+            Assert.False(cell.HasObjectWithPart<CropPart>());
+        }
+
         [Test] public void FiniteWellRollbackRestoresTheSupplyAndExactThirstEffect()
         {
             var seep = Place("GroveSeep"); var thirst = new ParchedEffect { Stacks = 3 }; Actor.ApplyEffect(thirst); FailAfter();
@@ -89,12 +156,14 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void SeedFactoryMovingTheActorCannotFinishTheOldAdjacentSelection()
         {
+            Zone.GetCell(11, 10).IsVisible = Zone.GetCell(11, 10).Explored = true;
             Bed(); var seed = Seed(); string command = Choice(seed, "PlantSeedAt|", a => a.Command.EndsWith("|11|10"));
             Hook("CandyCarrotCrop", _ => Zone.MoveEntity(Actor, 10, 11)); Assert.False(Act(seed, command));
             Assert.AreEqual((10, 11), Zone.GetEntityPosition(Actor)); Assert.AreEqual(1, Count("CandyCarrotSeed")); Assert.AreEqual(0, Count("CandyCarrotCrop"));
         }
         [Test] public void SeedFactoryRemovingTheBedDoesNotSpendTheSeed()
         {
+            Zone.GetCell(11, 10).IsVisible = Zone.GetCell(11, 10).Explored = true;
             var bed = Bed(); var seed = Seed(); string command = Choice(seed, "PlantSeedAt|", a => a.Command.EndsWith("|11|10"));
             Hook("CandyCarrotCrop", _ => Zone.RemoveEntity(bed)); Assert.False(Act(seed, command)); Assert.AreEqual(1, Count("CandyCarrotSeed")); Assert.AreEqual(0, Count("CandyCarrotCrop")); Assert.Null(Zone.GetEntityCell(bed));
         }

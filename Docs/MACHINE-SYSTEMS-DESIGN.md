@@ -1,3 +1,5 @@
+**Planting ground.** Ground, pack and payment share the terrain check. The action names the visible neighboring bed by direction and verifies its identity again at settlement. Two seeds retain ordinary ground planting. All forty accept a suitable prepared bed. [Play evidence](Verification/MachineSystems/SeedDirections20261215/README.md)
+
 **Dry gear by a nearby fire.** Directly carried wet gear can use a visible working hearth within reach. The existing heat and custody checks govern both entry points. Diagonal heat does not extend the reach of an awning. [Play evidence](Verification/MachineSystems/DryByFire20261215/README.md)
 
 **Lighting a damp tool.** Torch and wickrush candle ignition stops above 35% moisture. Shock increases above 20%. Light names the current source or explains the obstacle. If the source changes, choose again before spending a strike. [Play evidence](Verification/MachineSystems/TorchReadiness20261215/README.md)

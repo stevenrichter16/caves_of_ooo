@@ -151,7 +151,13 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("Examine", (string)Get(Actions()[action], "Command"));
             var commands = Actions().Cast<object>().Select(a => (string)Get(a, "Command")).ToArray();
             Assert.That(commands, Does.Contain("drop"));
-            if (item.HasPart<SeedPart>()) Assert.That(commands, Does.Contain("PlantSeed"));
+            if (item.HasPart<SeedPart>())
+            {
+                // The reader fixture has no terrain. Plant stays discoverable
+                // alongside Examine, with no executable action on empty void.
+                Assert.That(commands, Does.Contain("Disabled:not_plantable"));
+                Assert.That(commands, Does.Not.Contain("PlantSeed"));
+            }
             Call(inventoryUI, "ExecuteItemAction", action);
             string text = OpenQueuedAnnouncement();
             StringAssert.Contains(authoredDetail, text);

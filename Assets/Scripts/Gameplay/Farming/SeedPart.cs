@@ -15,7 +15,7 @@ namespace CavesOfOoo.Core
     /// consumes one seed (StackerPart-aware).
     /// See <c>Docs/CROPS-WATERING-GRIMOIRE.md §2.2</c>.
     /// </summary>
-    public class SeedPart : Part
+    public class SeedPart : Part, IInventoryActionReceiptOwner
     {
         public override string Name => "Seed";
         const string AdjacentPrefix = "PlantSeedAt|";
@@ -35,6 +35,11 @@ namespace CavesOfOoo.Core
         /// marker. Legacy seeds retain the ordinary Plantable-ground rule.</summary>
         public bool RequireCultivatedSoil;
 
+        // Planting records just the seed and the new crop. A refusal must
+        // not undo independent damage or other inventory changes.
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<SeedPart>() == this
+            && (command == "PlantSeed" || command?.StartsWith(AdjacentPrefix, StringComparison.Ordinal) == true);
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
@@ -48,23 +53,30 @@ namespace CavesOfOoo.Core
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 if (actions != null && IsCarried(e.GetParameter<Entity>("Actor")))
                 {
-                    // The plain plant costs no turn in the pack (only "plant prepared bed" does); the row says so, so the interact menu charges exactly what the pack does.
-                    var here = actions.AddActionWithHint("Plant", "plant here", "PlantSeed",
-                        "Plant one seed where you're standing.", 'p', 20, false, ActionTime.Free);
-                    var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone ?? SettlementRuntime.ActiveZone;
-                    if (WorldResourceActions.ActorCurrent(actor, zone))
+                    var actor = e.GetParameter<Entity>("Actor") ?? ParentEntity.GetPart<PhysicsPart>()?.InInventory;
+                    var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
+                    var standing = WorldResourceActions.ActorCurrent(actor, zone) ? zone.GetEntityCell(actor) : null;
+                    var (code, reason) = GroundRefusal(zone, standing, false);
+                    if (reason != null)
+                        actions.AddDisabled("Plant", "plant here", code, reason, 'p', 20);
+                    else
+                        actions.AddActionWithHint("Plant", "plant here", "PlantSeed",
+                            "Plant one seed where you're standing.", 'p', 20, false, ActionTime.Free)
+                            .AtCell(standing.X, standing.Y).InGroup(ToolGroups.Plant);
+
+                    // An adjacent bed is a different, one-turn action. The player
+                    // sees a direction while the command still targets that cell.
+                    if (standing == null) return true;
+                    for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
                     {
-                        // The cell you stand in offers it (from the interact menu) only where it could take: ground that is plantable, bare of crop, and tilled if this seed needs it.
-                        var standing = zone.GetEntityCell(actor); if (standing != null && CanPlantAt(zone, standing, false)) here.AtCell(standing.X, standing.Y).InGroup(ToolGroups.Plant);
-                        var origin = zone.GetEntityPosition(actor);
-                        for (int y = origin.y - 1; y <= origin.y + 1; y++) for (int x = origin.x - 1; x <= origin.x + 1; x++)
-                        {
-                            var bed = zone.GetCell(x, y);
-                            if ((x == origin.x && y == origin.y) || !CultivatedSoilPart.IsCultivated(zone, bed) || bed.HasObjectWithPart<CropPart>()) continue;
-                            actions.AddActionWithHint("PlantAdjacent", "plant prepared bed (" + x + "," + y + ")",
-                                AdjacentPrefix + Uri.EscapeDataString(zone.ZoneID) + "|" + x + "|" + y,
-                                "Plant one seed in this prepared bed.", '\0', 19).AtCell(x, y).InGroup(ToolGroups.Plant);
-                        }
+                        if (dx == 0 && dy == 0) continue;
+                        var bed = zone.GetCell(standing.X + dx, standing.Y + dy);
+                        if (!CanPlantAt(zone, bed, true)) continue;
+                        string bearing = SoundingRodPart.Bearing(dx, dy);
+                        actions.AddActionWithHint("PlantAdjacent", "plant in the bed to the " + bearing,
+                            AdjacentPrefix + Uri.EscapeDataString(zone.ZoneID) + "|" + bed.X + "|" + bed.Y,
+                            "Plant one seed in this prepared bed.", '\0', 19, false, ActionTime.OneAction)
+                            .AtCell(bed.X, bed.Y).InGroup(ToolGroups.Plant);
                     }
                 }
                 return true;
@@ -86,13 +98,33 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        /// <summary>Whether a seed of this kind could take in <paramref name="cell"/> as it stands: plantable terrain, no crop already growing, not barren, and tilled soil where this seed (or a prepared-bed row) needs it. The same gates <see cref="DoPlant"/> applies.</summary>
+        // Shared by the pack, the cell menu, guided planting and the final
+        // payment check. Never inspect an unseen neighbor to suggest a bed.
         internal bool CanPlantAt(Zone zone, Cell cell, bool preparedBedRow)
+            => GroundRefusal(zone, cell, preparedBedRow).reason == null;
+
+        private (string code, string reason) GroundRefusal(Zone zone, Cell cell, bool adjacent, Entity planted = null)
         {
-            if (zone == null || cell == null || cell.HasObjectWithPart<CropPart>() || BarrenGroundRules.IsBarren(cell)) return false;
+            if (zone == null || cell == null || cell.ParentZone != zone)
+                return ("no_cell", "There is no ground here to plant in.");
+            if (adjacent && !RouteWorkMenu.Visible(cell))
+                return ("out_of_sight", "Move where you can see that spot.");
+            if (BarrenGroundRules.IsBarren(cell))
+                return ("barren", "This ground is barren. Choose another spot.");
             bool plantable = false;
-            for (int i = 0; i < cell.Objects.Count && !plantable; i++) plantable = cell.Objects[i].HasTag("Terrain") && cell.Objects[i].HasTag("Plantable");
-            return plantable && (!(RequireCultivatedSoil || preparedBedRow) || CultivatedSoilPart.IsCultivated(zone, cell));
+            foreach (var ground in cell.Objects)
+                if (ground.HasTag("Terrain") && ground.HasTag("Plantable")) { plantable = true; break; }
+            if (!plantable) return ("not_plantable", "The ground here is too hard to plant in.");
+            foreach (var obj in cell.Objects)
+                if (obj != planted && obj.HasPart<CropPart>())
+                    return ("already_planted", "Something is already growing here.");
+            if ((RequireCultivatedSoil || adjacent) && CultivatedSoilPart.ExactBed(zone, cell) == null)
+            {
+                if (cell.HasObjectWithPart<LiquidPoolPart>())
+                    return ("flooded", "This spot is flooded. Choose a dry bed.");
+                return ("not_cultivated", "This seed needs tilled soil. Use a hoe or choose a prepared bed.");
+            }
+            return (null, null);
         }
 
         private bool DoPlant(Entity actor, GameEvent e)
@@ -136,40 +168,10 @@ namespace CavesOfOoo.Core
             }
 
             Cell cell = zone.GetCell(pos.x, pos.y);
-            if (cell == null)
+            var (code, reason) = GroundRefusal(zone, cell, adjacent);
+            if (reason != null)
             {
-                Reject(actor, "no_cell", "There is no ground here to plant in.");
-                return false;
-            }
-
-            // Gate: the cell's terrain must be Plantable (content-driven —
-            // the Plantable tag lives on terrain blueprints like Grass).
-            bool plantable = false;
-            for (int i = 0; i < cell.Objects.Count; i++)
-            {
-                var obj = cell.Objects[i];
-                if (obj.HasTag("Terrain") && obj.HasTag("Plantable"))
-                {
-                    plantable = true;
-                    break;
-                }
-            }
-            if (!plantable)
-            {
-                Reject(actor, "not_plantable", "The ground here is too hard to plant in.");
-                return false;
-            }
-
-            if ((RequireCultivatedSoil || adjacent) && !CultivatedSoilPart.IsCultivated(zone, cell))
-            {
-                Reject(actor, "not_cultivated", "This seed needs a prepared bed of tilled soil.");
-                return false;
-            }
-
-            // Gate: one crop per cell.
-            if (cell.HasObjectWithPart<CropPart>())
-            {
-                Reject(actor, "already_planted", "Something is already growing here.");
+                Reject(actor, code, reason);
                 return false;
             }
 
@@ -186,23 +188,26 @@ namespace CavesOfOoo.Core
             string seedId = seed?.ID, blueprint = CropBlueprint;
             bool requireSoil = RequireCultivatedSoil;
             int count = stack?.StackCount ?? 1;
-            bool Current()
+            bool needsBed = requireSoil || adjacent;
+            var bed = needsBed ? CultivatedSoilPart.ExactBed(zone, cell) : null;
+            bool SiteCurrent(Entity plantedCrop = null) =>
+                WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == actorCell
+                && actor.GetPart<InventoryPart>() == carrierInv && carrierInv.ParentEntity == actor
+                && RequireCultivatedSoil == requireSoil && CropBlueprint == blueprint
+                && GroundRefusal(zone, cell, adjacent, plantedCrop).reason == null
+                && (!needsBed || (ReferenceEquals(SettlementRuntime.ActiveZone, zone)
+                    && bed != null && CultivatedSoilPart.ExactBed(zone, cell) == bed));
+
+            bool Current(Entity plantedCrop = null)
             {
                 if (seed == null || seed.ID != seedId || seed.GetPart<SeedPart>() != this || ParentEntity != seed
-                    || CropBlueprint != blueprint || RequireCultivatedSoil != requireSoil
-                    || actor.GetPart<InventoryPart>() != carrierInv || carrierInv.ParentEntity != actor
+                    || !SiteCurrent(plantedCrop)
                     || !carrierInv.CanConsumeOne(seed) || seed.GetPart<StackerPart>() != stack
                     || (stack?.StackCount ?? 1) != count || seed.GetPart<PhysicsPart>() != seedPhysics
                     || seedPhysics == null || seedPhysics.ParentEntity != seed || seedPhysics.InInventory != actor
                     || seedPhysics.Equipped != null || seed.SpatialZone != null
-                    || actor.SpatialZone != zone || zone.GetEntityCell(actor) != actorCell
-                    || actorCell == null || !actorCell.Objects.Contains(actor) || SpatialQuery.DistanceToCell(zone, actor, cell.X, cell.Y) > 1 || CombatSystem.IsDeathHandled(actor)
-                    || (actor.GetStat("Hitpoints") is Stat hp && hp.Value <= 0)
-                    || cell.HasObjectWithPart<CropPart>() || BarrenGroundRules.IsBarren(cell)) return false;
-                if ((requireSoil || adjacent) && (!ReferenceEquals(SettlementRuntime.ActiveZone, zone) || !CultivatedSoilPart.IsCultivated(zone, cell))) return false;
-                foreach (var ground in cell.Objects)
-                    if (ground.HasTag("Terrain") && ground.HasTag("Plantable")) return true;
-                return false;
+                    || SpatialQuery.DistanceToCell(zone, actor, cell.X, cell.Y) > 1) return false;
+                return true;
             }
             if (!Current()) { Reject(actor, "source_changed", "The seed or planting place is no longer available."); return false; }
             var transaction = e.GetParameter<InventoryTransaction>("InventoryTransaction");
@@ -223,13 +228,11 @@ namespace CavesOfOoo.Core
                     || cropPhysics == null || cropPhysics.ParentEntity != crop || cropPhysics.Solid || cropPhysics.Takeable
                     || cropPhysics.InInventory != null || cropPhysics.Equipped != null)
                 { Reject(actor, "invalid_crop_or_source_changed", "The seed refuses to take root."); return false; }
-                var receipt = InventoryTransferSnapshot.Capture(carrierInv);
                 bool placed = false, restored = false;
                 Action restore = () =>
                 {
                     if (restored) return;
                     restored = true;
-                    receipt.Restore();
                     if (placed && crop.SpatialZone == zone) zone.RemoveEntity(crop);
                     ZoneRenderHooks.MarkCellDirty(pos.x, pos.y, "PlantRollback");
                 };
@@ -239,8 +242,20 @@ namespace CavesOfOoo.Core
                 placed = true;
                 if (!CropTime.Reconcile(planted, zone, WorldClock.CurrentTick))
                 { restore(); Reject(actor, "invalid_crop_clock", "The seed cannot take root here."); return false; }
-                if (!receipt.Apply(() => carrierInv.TryConsumeOne(seed)) || !receipt.ClaimChanges(transaction, actor, "PlantSeed"))
-                { restore(); Reject(actor, "payment_refused", "The seed is no longer available to plant."); return false; }
+                // An observer may change the bed or spend a different unit
+                // from this stack. Leave its changes intact on refusal by
+                // collecting only after the original seed and site still match.
+                transaction.BeforeCommit(() => Current(crop) && crop.SpatialZone == zone
+                    && zone.GetEntityCell(crop) == cell && cell.Objects.Contains(crop)
+                    && crop.GetPart<CropPart>() == planted && planted.ParentEntity == crop);
+                InventoryTransferSnapshot payment = null;
+                transaction.ApplyAtCommit(() =>
+                {
+                    if (!Current(crop)) throw new InvalidOperationException("The seed or planting place changed.");
+                    payment = InventoryTransferSnapshot.Capture(carrierInv);
+                    if (!payment.Apply(() => carrierInv.TryStageConsumeOne(seed, transaction)))
+                        throw new InvalidOperationException("The seed is no longer available to plant.");
+                }, () => payment?.Restore());
                 ZoneRenderHooks.MarkCellDirty(pos.x, pos.y, "CropPlanted");
                 transaction.AfterCommit(() =>
                 {

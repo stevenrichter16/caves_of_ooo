@@ -180,9 +180,10 @@ namespace CavesOfOoo.Tests
 
         [Test] public void APreparedBedOffersToPlantTheSeed_AndYourOwnBedToo_ButBareGroundDoesNot_Counter()
         {
+            Zone.GetCell(11, 10).IsVisible = Zone.GetCell(11, 10).Explored = true;
             Bed(11, 10); Bed(10, 10); Place("Grass", 12, 10); Assert.IsEmpty(Rows(11, 10, "PlantAdjacent"), "no seed carried"); var seed = Seed();
             var adjacent = Rows(11, 10, "PlantAdjacent"); Assert.AreEqual(1, adjacent.Length); Assert.AreSame(seed, adjacent[0].Via); Assert.AreEqual(ActionTime.OneAction, adjacent[0].Time);
-            Assert.AreEqual(Actions(seed).Single(a => a.Name == "PlantAdjacent" && a.Display.Contains("(11,10)")).Command, adjacent[0].Command, "the very command the pack row runs");
+            Assert.AreEqual(Actions(seed).Single(a => a.Name == "PlantAdjacent" && a.Display.EndsWith(" east")).Command, adjacent[0].Command, "the very command the pack row runs");
             var here = Rows(10, 10, "Plant"); Assert.AreEqual(1, here.Length, "the bed you stand on"); Assert.AreEqual("PlantSeed", here[0].Command);
             Assert.AreEqual(ActionTime.Free, here[0].Time, "the plain plant costs no turn in the pack, so none from the menu either"); Assert.AreEqual(ActionTime.Free, Actions(seed).Single(a => a.Name == "Plant").Time);
             Assert.IsEmpty(CellMenu(12, 10).Where(a => a.Name == "Plant" || a.Name == "PlantAdjacent"), "bare ground is not a prepared bed");
@@ -253,6 +254,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void ThreeSeedsAtAPreparedBedAreOnePlantRowThatOpensTheirList()
         {
+            Zone.GetCell(11, 10).IsVisible = Zone.GetCell(11, 10).Explored = true;
             Bed(11, 10); Carry("CandyCarrotSeed"); Carry("EmberwheatSeed"); Carry("KnotflaxSeed");
             var group = Groups(11, 10, ToolGroups.Plant); Assert.AreEqual(1, group.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); StringAssert.Contains("(3)", group[0].Display); Assert.AreEqual(3, Listed(11, 10, ToolGroups.Plant).Count(a => a.Name == "PlantAdjacent"));
         }

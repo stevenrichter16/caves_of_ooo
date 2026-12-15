@@ -145,13 +145,31 @@ namespace CavesOfOoo.Tests
         [TestCase("Dagger","equip_auto")] [TestCase("Dagger","drop")] [TestCase("Dagger","disassemble")] [TestCase("SteelBladeComponent","toggle_craftmark")] [TestCase("CandyCarrotSeed","PlantSeed")]
         public void StaleActionKeepsItsContextAndCannotConsumeAnotherItem(string bp,string command)
         {
+            if (command == "PlantSeed") Assert.True(Zone.AddEntity(Item("Grass"), 10, 10));
             var item=bp=="SteelBladeComponent"?Steel:Carry(bp,1);var popup=OpenAction(item,command,out int action);Assert.IsTrue(Inventory.RemoveObject(item));var remaining=Inventory.Objects.ToArray();
             Call("ExecuteItemAction",action);Assert.AreSame(popup,Get("_itemActionPopup"));Assert.AreEqual(action,Field(popup,"CursorIndex"));Assert.IsNotEmpty(Status);CollectionAssert.AreEqual(remaining,Inventory.Objects);
         }
         [TestCase(false)] [TestCase(true)] public void ActualSeedCommandFailureAndSuccessHaveTruthfulPopupOutcomes(bool plantable)
         {
-            Assert.IsTrue(Zone.AddEntity(Item(plantable?"Grass":"StoneFloor"),10,10));var seed=Carry("CandyCarrotSeed",2);var popup=OpenAction(seed,"PlantSeed",out int action);Call("ExecuteItemAction",action);
-            Assert.AreEqual(plantable?1:2,seed.GetPart<StackerPart>().StackCount);if(plantable){Assert.IsNull(Get("_itemActionPopup"));Assert.IsTrue(string.IsNullOrEmpty(Status));}else{Assert.AreSame(popup,Get("_itemActionPopup"));Assert.IsNotEmpty(Status);}
+            Assert.IsTrue(Zone.AddEntity(Item(plantable ? "Grass" : "StoneFloor"), 10, 10));
+            var seed = Carry("CandyCarrotSeed", 2);
+            var popup = OpenAction(seed, plantable ? "PlantSeed" : "Disabled:not_plantable", out int action);
+            Call("ExecuteItemAction", action);
+            Assert.AreEqual(plantable ? 1 : 2, seed.GetPart<StackerPart>().StackCount);
+            if (plantable)
+            {
+                Assert.IsNull(Get("_itemActionPopup"));
+                Assert.IsTrue(string.IsNullOrEmpty(Status));
+            }
+            else
+            {
+                Assert.AreSame(popup, Get("_itemActionPopup"));
+                Assert.AreEqual(action, Field(popup, "CursorIndex"));
+                var selected = ((IList)Field(popup, "Actions"))[action];
+                // Disabled rows keep their reason in the selected preview.
+                Assert.That(selected.GetType().GetProperty("Preview").GetValue(selected),
+                    Is.EqualTo("The ground here is too hard to plant in."));
+            }
         }
         [Test] public void IncompleteForgeShowsReasonAndCompletedKitClearsIt()
         {

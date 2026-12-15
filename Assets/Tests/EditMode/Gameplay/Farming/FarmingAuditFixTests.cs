@@ -188,10 +188,10 @@ namespace CavesOfOoo.Tests
 
             var actions = InventorySystem.GetActions(actor, seed);
 
-            bool hasPlant = false;
-            for (int i = 0; i < actions.Count; i++)
-                if (actions[i].Command == "PlantSeed") hasPlant = true;
-            Assert.IsTrue(hasPlant, "carried seeds keep the Plant action");
+            var row = actions.Find(a => a.Name == "Plant");
+            Assert.NotNull(row, "A carried seed still offers planting.");
+            Assert.True(row.IsDisabled, "The empty test cell has no plantable ground.");
+            StringAssert.Contains("hard", row.DisabledReason);
         }
 
         // ════════════════════════════════════════════════════════════

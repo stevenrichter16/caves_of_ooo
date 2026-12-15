@@ -1,3 +1,5 @@
+**December 15 — Plant from the pack.** At camp the held seed now explains unusable ground and names the bed east. Both controls spent one seed and one action and kept the same crop after Continue. Eight older test failures reproduced independently. The dry crop’s rain history still needs clarification. [Play evidence](Verification/MachineSystems/SeedDirections20261215/README.md)
+
 **December 15 — Dry gear from the pack.** A Cinderhold torch and the west campfire both offered 27% to 2%. Either action took one turn, with 42 torch fuel retained through fresh Continue. Bleeding varied. The focused run passed 751/752. A corrected wetness fixture and separate invalid-state check passed in a 82/82 overlapping rerun. [Play evidence](Verification/MachineSystems/DryByFire20261215/README.md)
 
 **December 15 — Damp lights.** At 27% the torch showed that moisture permitted lighting and the fire was too far away. Moving west and lighting took one turn each. Fresh Continue kept the lit torch at 41.7 fuel. All 583 focused cases are covered after a visibility fixture correction and targeted rerun. [Play evidence](Verification/MachineSystems/TorchReadiness20261215/README.md)

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the camp garden after the first harvest, C offers three seeds on a prepared bed to the east. The carried sumpsieve seed shows coordinates, and an active Plant here fails for lack of prepared soil. Check direction, refusal and actual settlement for ordinary and prepared-only seeds.
+At camp a dropped torch removes all seven trail note choices from silver sand. One step south restores them. Check whether a single refusal can explain the missing option without disclosing unseen obstacles. Then clarify dry soil after replanting in the same shower.
+
+## Choose a prepared bed from a seed
+
+The carried seed explains blocked ground before activation. Either control grew the exact same seedling one cell east. Native checks cover all 40 seeds and interruptions. [Play evidence](Verification/MachineSystems/SeedDirections20261215/README.md)
 
 ## Dry gear beside a hearth
 
