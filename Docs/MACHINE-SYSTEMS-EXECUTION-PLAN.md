@@ -1,3 +1,5 @@
+**December 15 • Fuel from the pack.** The Workshop traveler picked which timber stack to spend and which of two fires to feed. Older timber also paid from a camp box. At Sill both kinds of oil matched the C route. Fresh Continue, 836 focused passes and private Mac verification. No public replacement. [Play evidence](Verification/MachineSystems/PackFuel20261215/README.md)
+
 **December 15 • What a timber buys.** The steam vent and fire coexist. Adding ten fuel gave no extra time before cooling, then an estimated 20 extra turns after relighting. Packaged lamp oil again supplied 15 fuel while three liquid measures supplied three. All 656 final focused checks passed. Private Mac only. [Play evidence](Verification/MachineSystems/VentCamp20261215/README.md)
 
 **December 15 • Two vents, one catch.** South, southwest and the carried condenser each filled the marked flask in a matched trial. Continue kept the water and 3/4 shared supply. The final 563 focused checks passed. Private player only. [Play evidence](Verification/MachineSystems/VentDirection20261215/README.md)

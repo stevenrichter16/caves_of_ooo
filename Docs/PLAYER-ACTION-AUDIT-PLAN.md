@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Compare the selected timber, combustible reagent and liquid oil with C on a nearby fire. Preserve the selected stack even with two supplies and more than one fire.
+Test using a hollow log as a trail cache. At Sodden (47,4) compare opening the log at (48,4) with putting a carried item inside. Check existing access and capacity before changing anything. Reuse the earlier chop and spill proof.
+
+## Choose fuel and destination
+
+Timber, stable combustible ingredients and measured oil offer one action per usable fire. Two separate stacks and an older boxed stack paid correctly. Existing text and recipe permissions no longer make older wood ineligible. [Play evidence](Verification/MachineSystems/PackFuel20261215/README.md)
 
 ## Decide whether to feed a fire
 

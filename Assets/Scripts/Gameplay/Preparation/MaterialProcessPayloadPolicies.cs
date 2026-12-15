@@ -190,7 +190,7 @@ namespace CavesOfOoo.Core
     /// No outputs are created while validating this template.</summary>
     internal sealed class MaterialProcessTemplate
     {
-        readonly EntityFactory factory;readonly Blueprint blueprint;readonly string name;readonly bool requireCreationSafe, fixedHarvest;
+        readonly EntityFactory factory;readonly Blueprint blueprint;readonly string name;readonly bool requireCreationSafe, fixedHarvest, timberFuel;
         readonly Dictionary<string,string> tags,props;readonly Dictionary<string,int> ints;
         readonly Dictionary<string,(string Name,string Text,int Value,int Min,int Max,int Boost)> stats;
         static Dictionary<string,(string,string,int,int,int,int)> StatValues(Blueprint bp)=>bp.Stats.ToDictionary(p=>p.Key,p=>(p.Value.Name,p.Value.sValue,p.Value.Value,p.Value.Min,p.Value.Max,p.Value.Boost));
@@ -198,8 +198,9 @@ namespace CavesOfOoo.Core
         readonly Dictionary<string,Dictionary<string,string>> parameters;
         readonly Dictionary<string,(Type type,IMaterialProcessPartPolicy policy)> policies;
         MaterialProcessTemplate(EntityFactory factory,Blueprint blueprint,
-            Dictionary<string,(Type,IMaterialProcessPartPolicy)> policies,bool requireCreationSafe,bool fixedHarvest)
+            Dictionary<string,(Type,IMaterialProcessPartPolicy)> policies,bool requireCreationSafe,bool fixedHarvest,bool timberFuel)
         {
+            this.timberFuel=timberFuel;
             this.requireCreationSafe=requireCreationSafe;
             this.fixedHarvest=fixedHarvest;
             this.factory=factory;this.blueprint=blueprint;name=blueprint.Name;this.policies=policies;
@@ -208,6 +209,11 @@ namespace CavesOfOoo.Core
         }
         internal static MaterialProcessTemplate Capture(EntityFactory factory,string name,bool requireCreationSafe=false)
             => Capture(factory,name,requireCreationSafe,false);
+
+        // Old saves retain the old use text and list of recipes. Neither changes
+        // fuel value. Snapshot still pins their actual fields until payment commits.
+        internal static MaterialProcessTemplate CaptureTimberFuel(EntityFactory factory)
+            => Capture(factory, "SalvagedTimber", false, false, timberFuel: true);
 
         // A fixed harvest reveals existing mixed stock. Recipe outputs still
         // reject a SiftableStock Part and mixtures with nested packets.
@@ -221,7 +227,7 @@ namespace CavesOfOoo.Core
                 && values.TryGetValue(nameof(SiftableStockPart.Contents),out var contents)
                 && SiftableStockPart.DeclaredDefinition(factory,name,contents)!=null;
 
-        static MaterialProcessTemplate Capture(EntityFactory factory,string name,bool requireCreationSafe,bool fixedHarvest)
+        static MaterialProcessTemplate Capture(EntityFactory factory,string name,bool requireCreationSafe,bool fixedHarvest,bool timberFuel=false)
         {
             if(factory?.Blueprints==null || !factory.Blueprints.TryGetValue(name,out var bp) || bp?.Parts==null || bp.Name!=name || bp.Tags==null || bp.Props==null || bp.IntProps==null || bp.Stats==null || bp.Stats.Values.Any(v=>v==null))return null;
             if (name == SeedFramePart.Chaff && (!ValidChaff(factory, bp) || !requireCreationSafe)) return null;
@@ -244,7 +250,7 @@ namespace CavesOfOoo.Core
                     || requireCreationSafe && !AllowsCreation(factory,name,type,policy,row.Value,fixedHarvest))return null;
                 policies.Add(row.Key,(type,policy));
             }
-            return new MaterialProcessTemplate(factory,bp,policies,requireCreationSafe,fixedHarvest);
+            return new MaterialProcessTemplate(factory,bp,policies,requireCreationSafe,fixedHarvest,timberFuel);
         }
         static bool ValidChaff(EntityFactory factory, Blueprint blueprint)
         {
@@ -324,7 +330,9 @@ namespace CavesOfOoo.Core
             foreach(var row in parameters)
             {
                 var parts=owner.Parts.Where(p=>p.Name==row.Key).ToArray();var expected=policies[row.Key];
-                if(parts.Length!=1 || parts[0].GetType()!=expected.type || !expected.policy.MatchesTemplate(parts[0],row.Value))return false;
+                if(parts.Length!=1 || parts[0].GetType()!=expected.type)return false;
+                if(timberFuel && (expected.type==typeof(ExaminablePart) || expected.type==typeof(PreparationRecipePart)))continue;
+                if(!expected.policy.MatchesTemplate(parts[0],row.Value))return false;
             }
             return true;
         }

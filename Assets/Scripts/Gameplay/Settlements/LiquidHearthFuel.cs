@@ -15,19 +15,6 @@ namespace CavesOfOoo.Core
         internal static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true
             || IsStoredCommand(command);
 
-        static bool Ready(Entity actor, CampfirePart fire, Zone zone, out FuelPart fuel)
-        {
-            fuel = null;
-            var hearth = fire?.ParentEntity;
-            return RouteWorkMenu.ActorReady(actor, zone) && CampfireWorkActions.Source(actor, fire, zone)
-                && CampfireWorkActions.Fuel(fire, out fuel) && RouteWorkMenu.Visible(zone.GetEntityCell(hearth))
-                && !PackableFixturePart.IsInertKit(hearth) && !RepairablePart.BlocksFunction(hearth) && !hearth.HasEffect<BrokenEffect>()
-                && hearth.Parts.Count(part => part is CampfirePart) == 1 && hearth.Parts.Count(part => part is FuelPart) == 1
-                && hearth.Parts.Count(part => part is ThermalPart) == 1 && hearth.Parts.Count(part => part is PhysicsPart) == 1
-                && WorldResourceActions.Finite(fuel.BurnRate) && fuel.BurnRate > 0
-                && WorldResourceActions.ExactGround(zone, Uri.EscapeDataString(hearth.ID)) == hearth;
-        }
-
         static bool BoxBesideHearth(Entity box, Entity hearth, Zone zone)
         {
             var install = hearth.GetPart<InstallablePart>();
@@ -41,8 +28,9 @@ namespace CavesOfOoo.Core
                 && Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y)) <= 1;
         }
 
-        static IEnumerable<(Entity flask, MaterialProcessStock stock)> Sources(Entity actor, Entity hearth, Zone zone, InventoryPart pack)
+        static IEnumerable<(Entity flask, MaterialProcessStock stock)> Sources(Entity actor, Entity hearth, Zone zone, InventoryPart pack, Entity selected)
         {
+            if (selected != null) { yield return (selected, null); yield break; }
             foreach (var flask in pack.Objects)
                 yield return (flask, null);
             foreach (var box in InventorySystem.GetDepositContainers(actor, zone))
@@ -54,9 +42,9 @@ namespace CavesOfOoo.Core
             }
         }
 
-        internal static IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, CampfirePart fire, Zone zone)
+        internal static IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, CampfirePart fire, Zone zone, Entity selected = null, string destination = null)
         {
-            if (!Ready(actor, fire, zone, out var fuel) || actor.GetPart<InventoryPart>() is not InventoryPart pack) yield break;
+            if (!CampfireWorkActions.ReadyToFeed(actor, fire, zone, out var fuel) || actor.GetPart<InventoryPart>() is not InventoryPart pack) yield break;
             var hearth = fire.ParentEntity;
             var hearthCell = zone.GetEntityCell(hearth);
             var actorCell = zone.GetEntityCell(actor);
@@ -69,7 +57,7 @@ namespace CavesOfOoo.Core
             var sameHearth = RouteWorkMenu.Identity(hearth);
             var oil = LiquidRegistry.Get("oil");
 
-            foreach (var (flask, stock) in Sources(actor, hearth, zone, pack))
+            foreach (var (flask, stock) in Sources(actor, hearth, zone, pack, selected))
             {
                 bool SourceCurrent(bool allowEmpty) => stock == null
                     ? LiquidVesselPart.HasCarriedOil(actor, flask, allowEmpty) && !zone.GetReadOnlyEntities().Any(entity => entity.ID == flask.ID)
@@ -88,7 +76,7 @@ namespace CavesOfOoo.Core
                 string key = box == null ? Prefix + flaskId : StoredPrefix + Uri.EscapeDataString(box.ID) + "|" + flaskId;
 
                 bool Current(float expectedFuel, int expectedOil)
-                    => Ready(actor, fire, zone, out var currentFuel) && sameHearth() && sameFlask()
+                    => CampfireWorkActions.ReadyToFeed(actor, fire, zone, out var currentFuel) && sameHearth() && sameFlask()
                         && zone.GetEntityCell(actor) == actorCell && zone.GetEntityCell(hearth) == hearthCell
                         && actor.GetPart<InventoryPart>() == pack && currentFuel == fuel && fuel.MaxFuel == maximum
                         && fuel.FuelMass == expectedFuel && fuel.BurnRate == burnRate && heat.Temperature == temperature
@@ -99,7 +87,7 @@ namespace CavesOfOoo.Core
                 {
                     Actor = actor, Zone = zone, Cell = hearthCell, Claims = box == null ? new[] { flask } : new[] { box, flask },
                     Key = key,
-                    Label = (box == null ? "feed coals" : "feed oil from camp box at " + boxCell.X + "," + boxCell.Y)
+                    Label = (box == null ? destination ?? "feed coals" : "feed oil from camp box at " + boxCell.X + "," + boxCell.Y)
                         + " (" + spent + " oil, +" + spent + " fuel)",
                     Hint = "Uses " + spent + " of " + volume + " oil in " + InventoryPart.GetUnitDisplayName(flask)
                         + (box == null ? "." : ". The flask stays in the box.")

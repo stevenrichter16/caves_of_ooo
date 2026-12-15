@@ -314,6 +314,16 @@ namespace CavesOfOoo.Tests
             Assert.False(savedZone.GetReadOnlyEntities().Any(entity => entity.ID == flask.ID));
         }
 
+        [Test] public void PackHearthFuelAlsoAllowsOlderTimberInACampBox()
+        {
+            var (hearth, _, timber) = TimberAndHearth(5);
+            timber.GetPart<PreparationRecipePart>().RecipeIds = "shape_haft";
+            timber.GetPart<ExaminablePart>().Text = "Sound lengths sorted from a fallen frame.";
+            Assert.True(ChooseRow(StoredTimberRows().Single(), AX - 1, AY));
+            Assert.AreEqual(15f, hearth.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(2, timber.GetPart<StackerPart>().StackCount);
+        }
+
         [Test] public void FireTimePreviewIncludesBoxedFuel()
         {
             var (h, _, _) = TimberAndHearth(20);

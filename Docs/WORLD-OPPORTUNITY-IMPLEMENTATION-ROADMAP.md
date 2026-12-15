@@ -1,3 +1,5 @@
+**December 15 • Two stacks and two fires.** Switching the selected timber stack changed which one was spent while the eastern fire still gained ten fuel. A stored stack paid the camp hearth independently. [Play evidence](Verification/MachineSystems/PackFuel20261215/README.md)
+
 **Fuel choice in the field.** Extra fuel can matter now or after relighting. Distinguish that from wasted capacity. C on a new fire over steam still reaches the shared catch. [Play evidence](Verification/MachineSystems/VentCamp20261215/README.md)
 
 **Water from steam.** Two vents sharing a catch offer one pack choice per vessel. Distinct supplies remain selectable. A hidden or lost target cancels the original choice. [Play evidence](Verification/MachineSystems/VentDirection20261215/README.md)

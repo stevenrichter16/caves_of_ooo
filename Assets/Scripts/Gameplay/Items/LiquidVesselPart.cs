@@ -14,7 +14,7 @@ namespace CavesOfOoo.Core
         public string LiquidId = "";
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<LiquidVesselPart>() == this
             && (command == WaterVesselService.DrinkFlaskCommand || AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command)
-                || CropWateringService.IsPackCommand(command));
+                || CropWateringService.IsPackCommand(command) || CarriedFireFuel.IsCommand(command));
 
         internal static bool HasCarriedOil(Entity actor, Entity flask, bool allowEmpty = false)
             => PreparationActions.Carried(actor, flask) && WorldResourceActions.Carried(actor, flask)
@@ -69,6 +69,7 @@ namespace CavesOfOoo.Core
 
         public override bool HandleEvent(GameEvent e)
         {
+            if (LiquidId == "oil" && CarriedFireFuel.Handle(this, e)) return false;
             if (e.ID == "GetInventoryActions")
             {
                 var actor = e.GetParameter<Entity>("Actor");

@@ -17,8 +17,10 @@ namespace CavesOfOoo.Core
     /// names the properties in-fiction so the player can reason toward
     /// combos instead of brute-forcing them.
     /// </summary>
-    public class ReagentPart : Part, IDescribeUse
+    public class ReagentPart : Part, IDescribeUse, IInventoryActionReceiptOwner
     {
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<ReagentPart>() == this
+            && CarriedFireFuel.IsCommand(command);
         public override string Name => "Reagent";
 
         /// <summary>E.g. "heat:2, volatile:1". Potency defaults to 1 when omitted.</summary>
@@ -39,6 +41,7 @@ namespace CavesOfOoo.Core
         /// <summary>The reagent's own verb: press it into a flask as the proofing of the element it carries (<see cref="ProofingPressActions"/>).</summary>
         public override bool HandleEvent(GameEvent e)
         {
+            if (PropertiesRaw?.IndexOf(BrewProperties.Combustible, System.StringComparison.OrdinalIgnoreCase) >= 0 && CarriedFireFuel.Handle(this, e)) return false;
             if (e.ID == "GetInventoryActions")
             {
                 var actor = e.GetParameter<Entity>("Actor");

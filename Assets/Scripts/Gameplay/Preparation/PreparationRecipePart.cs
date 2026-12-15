@@ -3,8 +3,10 @@ using CavesOfOoo.Core.Inventory;
 namespace CavesOfOoo.Core
 {
     /// <summary>Only the explicitly authored material/recipe pairs are admitted.</summary>
-    public sealed class PreparationRecipePart : Part
+    public sealed class PreparationRecipePart : Part, IInventoryActionReceiptOwner
     {
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<PreparationRecipePart>() == this
+            && CarriedFireFuel.IsCommand(command);
         public override string Name => "PreparationRecipe";
         public string RecipeIds = "";
         internal static void RestoreFlaskRecipes(Entity item)
@@ -14,6 +16,7 @@ namespace CavesOfOoo.Core
         }
         public override bool HandleEvent(GameEvent e)
         {
+            if (ParentEntity?.BlueprintName == "SalvagedTimber" && CarriedFireFuel.Handle(this, e)) return false;
             if(!ParentEntity.HasPart<MaterialProcessInputPart>() && !MaterialProcessActions.Handle(ParentEntity,e,MaterialProcessRegistry.ForPreparation(ParentEntity)))return false;
             var actor = e.GetParameter<Entity>("Actor"); var zone = PreparationActions.ZoneFor(e, actor);
             if (e.ID == "GetInventoryActions")

@@ -78,9 +78,37 @@ namespace CavesOfOoo.Core
         internal static void DescribeUse(Entity item, UseGuide guide)
         {
             int tier = Tier(item?.GetPart<ReagentPart>()?.PropertiesRaw); if (tier == 0) return;
-            guide.How.Add("Stand beside a cooking fire, press C on the fire and choose Fuel fire. Select this ingredient.");
+            guide.How.Add("Select this ingredient near a cooking fire to feed it. Or press C on the fire and choose Fuel fire.");
             guide.Needs.Add("one dry, plain, stable reagent; its combustible property supplies " + tier * FuelPerTier + " fuel per item");
             guide.Limits.Add("Feeding adds no flame. The menu states the actual gain; surplus beyond the fire's capacity is lost. Use dry, untreated fuel. Volatile mixtures need another use.");
+        }
+
+        static (string command, string gainText, string hint) Quote(Zone zone, Cell at, CampfirePart fire, FuelPart fuel, Entity item, int tier)
+        {
+            float offered = tier * FuelPerTier, gain = Gain(fuel, tier);
+            if (gain <= 0) return default;
+            string command = Prefix + E(zone.ZoneID) + "|" + at.X + "|" + at.Y + "|" + E(fire.ParentEntity.ID) + "|" + E(item.ID)
+                + "|" + Count(item) + "|" + E(item.GetPart<ReagentPart>().PropertiesRaw) + "|" + E(Key(fire, fuel));
+            string hint = "Uses one ingredient. " + (offered > gain ? N(offered - gain) + " fuel lost." : "No fuel lost.")
+                + CampfireWorkActions.FeedEffect(fire, fuel, fuel.FuelMass + gain);
+            return (command, "+" + N(gain) + " fuel", hint);
+        }
+
+        internal static RouteWorkMenu.Entry PackChoice(Entity actor, CampfirePart fire, Zone zone, Entity item, string destination)
+        {
+            if (!Target(actor, fire, zone, out var fuel) || !Input(actor, item, zone, out int tier)) return null;
+            var at = zone.GetEntityCell(actor);
+            var quote = Quote(zone, at, fire, fuel, item, tier);
+            if (quote.command == null) return null;
+            return new RouteWorkMenu.Entry
+            {
+                Key = quote.command, Label = destination + " (1 item, " + quote.gainText + ")", Hint = quote.hint,
+                Before = () => Input(actor, item, zone, out int current) && current == tier
+                    && Quote(zone, at, fire, fuel, item, current).command == quote.command,
+                // TryAct registers its own exact post-payment and fuel checks on the same transaction.
+                Apply = tx => TryAct(actor, fire, zone, quote.command, tx),
+                After = () => true
+            };
         }
 
         internal static void AddActions(Entity actor, CampfirePart fire, Zone zone, InventoryActionList actions)
@@ -96,15 +124,12 @@ namespace CavesOfOoo.Core
                             "These coals need a dry, plain combustible ingredient. Volatile or treated mixtures are unsuitable.", '\0', 18);
                     continue;
                 }
-                float offered = tier * FuelPerTier, gain = Gain(fuel, tier); if (gain <= 0) continue;
-                string command = Prefix + E(zone.ZoneID) + "|" + at.X + "|" + at.Y + "|" + E(fire.ParentEntity.ID) + "|" + E(item.ID)
-                    + "|" + Count(item) + "|" + E(item.GetPart<ReagentPart>().PropertiesRaw) + "|" + E(Key(fire, fuel));
-                var row = actions.AddActionWithHint("FeedReagentFuel", "feed coals (1 " + InventoryPart.GetUnitDisplayName(item) + ", +" + N(gain) + " fuel)", command,
-                    "Uses one ingredient. " + (offered > gain ? N(offered - gain) + " fuel lost." : "No fuel lost.")
-                        + CampfireWorkActions.FeedEffect(fire, fuel, fuel.FuelMass + gain),
+                var quote = Quote(zone, at, fire, fuel, item, tier);
+                if (quote.command == null) continue;
+                var row = actions.AddActionWithHint("FeedReagentFuel", "feed coals (1 " + InventoryPart.GetUnitDisplayName(item) + ", " + quote.gainText + ")", quote.command, quote.hint,
                     '\0', 18, false, ActionTime.OneAction).AtEntity(zone, fire.ParentEntity);
                 row.WorldMenuInput = item;
-                row.WorldMenuItemAside = "+" + N(gain) + " fuel";
+                row.WorldMenuItemAside = quote.gainText;
             }
         }
         internal static bool TryAct(Entity actor, CampfirePart fire, Zone zone, string command, InventoryTransaction tx)

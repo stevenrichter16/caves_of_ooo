@@ -1,3 +1,5 @@
+**December 15 • A chosen fuel has a destination.** The selected item names each reachable visible fire and shares the fire’s payment and burn forecast. Old timber retains its original recipe list. Validate the same unit through the whole transaction. [Play evidence](Verification/MachineSystems/PackFuel20261215/README.md)
+
 **December 15 • Fire and reserve fuel.** Compare current and proposed fuel at the same temperature with the existing bounded clock. A recipe-only permission cannot disqualify a stable combustible ingredient. Preserve thermal state, partial loss and separate liquid custody. [Play evidence](Verification/MachineSystems/VentCamp20261215/README.md)
 
 **December 15 • Shared steam.** Group equivalent pack choices by actual supply and receiver. Keep direct actions on every visible face and name distinct supplies by their usable direction. [Play evidence](Verification/MachineSystems/VentDirection20261215/README.md)
