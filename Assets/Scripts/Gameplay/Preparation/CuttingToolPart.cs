@@ -28,6 +28,39 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        // Prefer an ordinary source over a container or a workshop. Give one
+        // example, even in a forest, and leave the actual choice to the C menu.
+        static string NearbyTimber(Entity actor, Zone zone)
+        {
+            var origin = zone?.GetEntityCell(actor);
+            if (origin == null) return null;
+            string example = null;
+            int best = int.MaxValue;
+            for (int y = origin.Y - 1; y <= origin.Y + 1; y++)
+            for (int x = origin.X - 1; x <= origin.X + 1; x++)
+            {
+                var cell = zone.GetCell(x, y);
+                if (cell?.IsVisible != true || !cell.Explored) continue;
+                foreach (var target in cell.Objects)
+                {
+                    if (target?.GetPart<HarvestablePart>() is not HarvestablePart stock
+                        || !WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)
+                        || stock.TimberActionFor(actor, zone) is not string label) continue;
+                    bool container = target.HasPart<ContainerPart>();
+                    int priority = FieldWorkRigRules.IsRig(target) ? 2 : container ? 1 : 0;
+                    if (priority >= best) continue;
+                    best = priority;
+                    string direction = (y < origin.Y ? "north" : y > origin.Y ? "south" : "")
+                        + (x < origin.X ? "west" : x > origin.X ? "east" : "");
+                    string where = cell == origin ? "underfoot" : "to the " + direction;
+                    example = $"Press C and select the {target.GetDisplayName()} {where}.\nChoose \"{label}\"."
+                        + (container ? "\n" + HarvestablePart.TimberSpillWarning : "");
+                    if (priority == 0) return example;
+                }
+            }
+            return example;
+        }
+
         /// <summary>Describe existing material-side work without gathering a
         /// material menu, replacing quote tokens or creating example entities.</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
@@ -43,17 +76,19 @@ namespace CavesOfOoo.Core
             const string keepTool = "Keep one sound tool carried or equipped. ";
             if (WoodStock)
             {
-                guide.How.Add(keepTool + "Stand beside a dry, exposed fallen branch and choose its cutting action.");
-                guide.Choices.Add("Choose Chop beside a dead tree or hollow log. Pallets, collapsed frames and field work rigs also have timber salvage actions.");
-                guide.Limits.Add("One action cuts one length of salvaged timber. The branch supplies one length and you keep the tool.");
-            }
-            if (!FlexibleStock)
-            {
-                guide.WhyNot = !UseGuides.CarriedBy(context.Viewer, owner) ? UseGuides.PickUpFirst
-                    : !MaterialCuttingWorkReceipt.Usable(context.Viewer, owner, context.Zone, woodStock: true)
-                        ? "this exact tool must be sound and usable as one item"
-                        : "choose the cutting action on a dry, exposed fallen branch";
-                return;
+                bool carried = UseGuides.CarriedBy(context.Viewer, owner);
+                bool ready = carried && MaterialCuttingWorkReceipt.Usable(context.Viewer, owner, context.Zone, woodStock: true);
+                string nearby = ready ? NearbyTimber(context.Viewer, context.Zone) : null;
+                guide.How.Add(nearby ?? "Press C toward a tree or hollow log and choose Chop for timber.");
+                (nearby == null ? guide.Choices : guide.Notes).Add("Cut living or dead trees, hollow logs or a dry, exposed fallen branch. "
+                    + "Pallets, fallen frames and field work rigs also yield timber.");
+                guide.Limits.Add("One action. The hatchet can stay in your pack.");
+                if (!FlexibleStock)
+                {
+                    if (!ready) guide.WhyNot = !carried ? UseGuides.PickUpFirst : "this exact tool must be sound and usable as one item";
+                    else if (nearby == null) guide.WhyNot = "stand beside wood you can cut";
+                    return;
+                }
             }
             guide.How.Add((WoodStock ? "" : keepTool) + "In your pack, choose the prepared material, then its cutting action.");
             guide.How.Add("Beside a natural pool of brine, acid or mire, choose Skim in the pool's interact menu. A sound blade can lift loose crust.");

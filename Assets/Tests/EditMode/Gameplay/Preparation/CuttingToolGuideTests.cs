@@ -75,6 +75,75 @@ namespace CavesOfOoo.Tests
             var knife = Carry("Dagger"); ForgePart.Factory = null;
             Assert.That(Guide(knife), Does.Not.Contain(" -> "));
         }
+        [TestCase("Tree")] [TestCase("DeadTree")] [TestCase("HollowLog")]
+        [TestCase("RepairTimberPile")] [TestCase("SoddenWorksSalvage")]
+        [TestCase("GleanersTimberPallet")] [TestCase("AbandonedFieldWorkRig")]
+        public void HatchetNamesTheNearbyStockAndItsActualCuttingAction(string source)
+        {
+            var tool = Carry("Hatchet");
+            var item = Place(source);
+            var cell = Zone.GetEntityCell(item);
+            cell.Explored = cell.IsVisible = true;
+            string action = Actions(item).Single(a => a.Command == "Harvest" && !a.IsDisabled).Display;
+            string text = Guide(tool);
+            Assert.That(text, Does.Contain("Press C").And.Contain(item.GetDisplayName()).And.Contain(action));
+            if (source == "HollowLog") Assert.That(text, Does.Contain("spill").IgnoreCase);
+            if (source == "AbandonedFieldWorkRig") Assert.That(text, Does.Contain("lose workshop"));
+            Assert.False(item.GetPart<HarvestablePart>().Harvested);
+            Assert.AreSame(cell, Zone.GetEntityCell(item));
+            Assert.AreEqual(0, PackCount("SalvagedTimber"));
+        }
+
+        [Test]
+        public void HollowLogWarnsAboutTheContainerBeforeChoppingWithoutNamingAnythingInside()
+        {
+            Carry("Hatchet");
+            var log = Place("HollowLog");
+            string hint = Actions(log).Single(a => a.Command == "Harvest").Hint;
+            Assert.That(hint, Does.Contain("destroy").IgnoreCase.And.Contain("spill").IgnoreCase.And.Contain("ground"));
+            Assert.That(Actions(Place("Tree", 10, 11)).Single(a => a.Command == "Harvest").Hint,
+                Does.Not.Contain("spill").IgnoreCase);
+        }
+
+        [TestCase("hidden")] [TestCase("unexplored")] [TestCase("far")] [TestCase("spent")]
+        [TestCase("burning")] [TestCase("broken tool")] [TestCase("stacked tool")] [TestCase("chest")]
+        [TestCase("invisible")] [TestCase("gone")] [TestCase("bad yield")]
+        public void HatchetDoesNotPromiseAnUnavailableTree(string reason)
+        {
+            var tool = Carry("Hatchet");
+            var item = Place(reason == "chest" ? "Chest" : "Tree", reason == "far" ? 12 : 11, 10);
+            var cell = Zone.GetEntityCell(item);
+            cell.IsVisible = reason != "hidden"; cell.Explored = reason != "unexplored";
+            switch (reason)
+            {
+                case "spent": item.GetPart<HarvestablePart>().Harvested = true; break;
+                case "invisible": item.GetPart<RenderPart>().Visible = false; break;
+                case "burning": Assert.True(item.ApplyEffect(new BurningEffect())); break;
+                case "broken tool": Assert.True(tool.ApplyEffect(new BrokenEffect())); break;
+                case "stacked tool":
+                    if (!tool.HasPart<StackerPart>()) tool.AddPart(new StackerPart());
+                    tool.GetPart<StackerPart>().StackCount = 2; break;
+                case "gone": item.GetPart<DestructiblePart>().HP = 0; break;
+                case "bad yield": item.GetPart<HarvestablePart>().YieldMax = 0; break;
+            }
+            var text = Guide(tool);
+            Assert.That(text, Does.Not.Contain("chop for timber (3)").And.Not.Contain("One action cuts one length"));
+        }
+
+        [Test]
+        public void OrdinaryWoodComesBeforeDismantlingAWorkshopOrSpillingAContainer()
+        {
+            var tool = Carry("Hatchet");
+            Place("HollowLog", 9, 9);
+            Place("AbandonedFieldWorkRig", 10, 9);
+            Place("Tree", 11, 11);
+            foreach (var cell in new[] { Zone.GetCell(9, 9), Zone.GetCell(10, 9), Zone.GetCell(11, 11) })
+                cell.Explored = cell.IsVisible = true;
+            var text = Guide(tool);
+            Assert.That(text, Does.Contain("southeast").And.Contain("chop for timber (3)")
+                .And.Not.Contain("lose workshop").And.Not.Contain("chop for timber (1)"));
+        }
+
         [Test] public void AWoodHatchetDescribesItsActualUseAndKeepsFlexibleStockSeparate()
         {
             string text = UseGuides.SectionText(Carry("Hatchet"), Zone, null, Actor);

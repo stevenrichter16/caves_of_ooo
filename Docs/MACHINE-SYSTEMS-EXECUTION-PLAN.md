@@ -1,3 +1,5 @@
+**December 14 — Timber within reach.** The hatchet pointed southeast to a tree worth three timber. One action added all three and Continue kept them. At a hollow log the traveler could read the spill warning before choosing to open it or cut it. All 382 focused checks passed on the private verification project. [Timber reader](Verification/MachineSystems/TimberReader20261214/README.md)
+
 **December 14 — Water a plant from the pack.** The selected flask and the crop menu spent the same single measure. After Continue the traveler harvested two more pads and a seed with one drink left. The current public Mac still predates this change. [Water from the pack](Verification/MachineSystems/WaterFromPack20261214/README.md)
 
 **December 14 — Water on a built campfire.** A whole flask once made a puddle and left the fire lit. The traveler can now put it out with 8 of 12 measures in the matched trial and keep 9.5 fuel through Continue. Two uses of fire-moss on cold coals showed why cooking and spreading fire need distinct previews. Next, compare watering from the pack with watering a crop directly. [Fire and water](Verification/MachineSystems/WorldWater20261214/README.md)

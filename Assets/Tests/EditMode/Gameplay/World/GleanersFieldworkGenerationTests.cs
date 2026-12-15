@@ -38,6 +38,7 @@ namespace CavesOfOoo.Tests
                 var pack = actor.GetPart<InventoryPart>();
                 Assert.True(pack.AddObject(hatchet));
                 var row = OpenBranchHarvestRows(zone, actor).Single();
+                Assert.That(UseGuides.SectionText(hatchet, zone, null, actor), Does.Contain(row.Display));
                 var before = BranchReader(branch, zone, actor);
                 Assert.That(before, Is.Not.Empty);
                 Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(row.Via ?? branch, row.Command), actor, zone).Success);
@@ -49,6 +50,7 @@ namespace CavesOfOoo.Tests
                 Assert.That(pack.Objects, Does.Contain(hatchet));
                 Assert.That(zone.GetEntityCell(branch), Is.SameAs(site));
                 Assert.True(branch.GetPart<HarvestablePart>().Harvested);
+                Assert.That(UseGuides.SectionText(hatchet, zone, null, actor), Does.Not.Contain(row.Display));
                 Assert.That(BranchReader(branch, zone, actor), Is.Not.EqualTo(before));
                 Assert.That(OpenBranchHarvestRows(zone, actor), Is.Empty);
                 Assert.False(InventorySystem.PerformAction(actor, branch, "Harvest", zone));
@@ -67,6 +69,9 @@ namespace CavesOfOoo.Tests
                 clock.AdvanceClock(BranchWeatherTick(zone, season, raining));
                 var pack = actor.GetPart<InventoryPart>();
                 if (tool != "none") Assert.True(pack.AddObject(content.Factory.CreateEntity(tool)));
+                if (tool == "Hatchet")
+                    Assert.That(UseGuides.SectionText(pack.Objects.Single(o => o.BlueprintName == tool), zone, null, actor),
+                        Does.Not.Contain("cut one salvaged timber"));
                 int tick = clock.TickCount;
                 Assert.That(OpenBranchHarvestRows(zone, actor), Is.Empty);
                 Assert.False(InventorySystem.PerformAction(actor, branch, "Harvest", zone));

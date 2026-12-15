@@ -77,7 +77,7 @@ namespace CavesOfOoo.Core
         int IDescribeState.Order => 38;
         string IDescribeState.DescribeState(DescribeContext context)
             => !NeedsHatchet || Harvested ? null : ParentEntity?.HasPart<ContainerPart>() == true
-                ? HatchetRequired + " Chopping spills the contents onto the ground."
+                ? HatchetRequired + " " + TimberSpillWarning
                 : HatchetRequired;
 
         internal static bool CanCreateYield(EntityFactory factory, string blueprint)
@@ -95,6 +95,26 @@ namespace CavesOfOoo.Core
         internal virtual Func<bool> CaptureFixedGathering(Entity actor, Zone zone, Cell cell) => null;
         internal virtual string AlternateFixedYield(string choice) => null;
 
+        internal const string TimberSpillWarning = "Chopping destroys the container and spills its contents onto the ground.";
+
+        string ActionLabel()
+        {
+            if (!NeedsHatchet || ActionText != "harvest") return ActionText;
+            return YieldMin == YieldMax && YieldChance == 100 && YieldMin is > 0 and <= MaximumYieldCount
+                ? $"dismantle for timber ({YieldMin})" : "dismantle for timber";
+        }
+
+        // A carried tool can point at this same world action. Reading it must
+        // not run the target's other menu providers, roll a yield or claim stock.
+        internal string TimberActionFor(Entity actor, Zone zone)
+        {
+            if (!NeedsHatchet || Harvested || YieldMin < 1 || YieldMax < YieldMin || YieldMax > MaximumYieldCount
+                || YieldChance is <= 0 or > 100 || !CanCreateYield(Factory, YieldBlueprint)
+                || ParentEntity?.GetPart<HarvestablePart>() != this || ParentEntity.Parts.Count(p => p is HarvestablePart) != 1
+                || Validate(actor, zone, null, out bool carried, out _, out _) != null || carried) return null;
+            return ActionLabel();
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
@@ -106,14 +126,13 @@ namespace CavesOfOoo.Core
                 if (!Harvested && canGather)
                 {
                     var actions = e.GetParameter<InventoryActionList>("Actions");
-                    string label = ActionText;
-                    if (NeedsHatchet && label == "harvest")
-                        label = YieldMin == YieldMax && YieldChance == 100 && YieldMin is > 0 and <= MaximumYieldCount
-                            ? $"dismantle for timber ({YieldMin})" : "dismantle for timber";
+                    string label = ActionLabel();
                     string blocker = TimberBlocker();
                     if (blocker != null) actions?.AddDisabled("Harvest", label, "timber-unavailable", blocker, 'h', 20);
                     else if (actions != null && NeedsHatchet && MaterialCuttingWorkReceipt.Resolve(actor, ParentEntity, zone, woodStock: true) == null)
                         actions.AddDisabled("Harvest", label, "missing-hatchet", HatchetRequired, 'h', 20);
+                    else if (NeedsHatchet && ParentEntity.HasPart<ContainerPart>())
+                        actions?.AddActionWithHint("Harvest", label, "Harvest", TimberSpillWarning, 'h', 20);
                     else actions?.AddAction("Harvest", label, "Harvest", 'h', 20);
                 }
                 return true;

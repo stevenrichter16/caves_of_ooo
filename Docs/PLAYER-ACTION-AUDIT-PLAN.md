@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At a Grovelands tree, C offered three timber. The carried hatchet instead directed the traveler to a dry fallen branch and described a single length. Compare the tool reader with the actual timber rows, including a hollow log, a spent branch and a site where dismantling would cost a working fixture.
+On a slick path, can the traveler tell before scattering grit where it will help, what it costs and what hazards remain? Compare a slippery film with dry ground, ice and a pool. Check the carried material and the ground action, then walk the treated tile. Reuse the earlier porter trial.
+
+## Timber beside the traveler
+
+The hatchet described a single dry branch beside a tree that supplied three lengths. Its guide now names a nearby source and repeats the actual cutting action. Both the hatchet and the hollow log's Chop row warn before the player loses a container and spills its contents. [Timber reader](Verification/MachineSystems/TimberReader20261214/README.md)
 
 ## Water a planted crop from the pack
 
