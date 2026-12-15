@@ -561,13 +561,14 @@ namespace CavesOfOoo.Core
             // AllowAction at its true default — actor can still attack
             // / cast / use abilities, just not change cells.
             //
-            // We DON'T re-log here because HandleBeginTakeAction already
-            // logged on the turn gate; a second "cannot act" per skipped-
-            // input key-press would spam the log.
+            // Full action blocks already log at BeginTakeAction. Roots
+            // pass that gate, so explain a refused step even after loading.
             for (int i = 0; i < _effects.Count; i++)
             {
                 if (!_effects[i].AllowMovement(ParentEntity))
                 {
+                    if (_effects[i] is RootedEffect root && ParentEntity.HasTag("Player"))
+                        root.ExplainHold();
                     e.Handled = true;
                     return false;
                 }

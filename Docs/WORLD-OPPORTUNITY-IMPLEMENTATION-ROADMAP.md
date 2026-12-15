@@ -1,3 +1,7 @@
+## December 15, 2026 · A choice on the approach
+
+The same entry warning applies at greatdew and wine-leaf sundew. Keep adjacent travel available, show the actual risk before entry and preserve the use of carried supplies while held. The learned detour in Sodden cost two ordinary steps. [Play evidence](Verification/MachineSystems/DewStep20261215/README.md)
+
 **December 15 • A field cache or a clear path.** The carried tool now offers visible timber choices, including a warning before sacrificing storage. In Sodden the paid spill survived Continue. In the Grovelands the tree gave three lengths and left walkable ground. [Play evidence](Verification/MachineSystems/SoddenReeds20261215/README.md)
 
 **December 15 • A place to leave a spare.** A traveler can cache a carried item in a visible hollow log from either side of the interaction. The same shortcut covers ordinary accessible storage. A cache does not become a freight or automatic supply point. [Play evidence](Verification/MachineSystems/LogCache20261215/README.md)

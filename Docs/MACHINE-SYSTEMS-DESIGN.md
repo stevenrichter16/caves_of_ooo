@@ -1,3 +1,7 @@
+## December 15, 2026 · Entering a hazardous plant
+
+The visible snare gives its own duration and acid warning. Movement refusal reports the current hold and usable alternatives without spending a turn. The effect and the plant can outlast one another. No machine status changed. [Play evidence](Verification/MachineSystems/DewStep20261215/README.md)
+
 **December 15 • Choose the source without losing the tool choice.** Ordinary timber, storage and a workshop share the harvest transaction. The pack keeps the exact cutter and names the source, direction, quantity and irreversible cost. Ordinary reeds and brush do not grant stock. [Play evidence](Verification/MachineSystems/SoddenReeds20261215/README.md)
 
 **December 15 • Using a found cache.** A deliberate pack deposit can target an accessible visible neighbor by direction, using the same physical reach as Open. Recheck access before revealing any repair problem and through commit. Keep automatic material draws, personal fittings and cargo permissions separate. [Play evidence](Verification/MachineSystems/LogCache20261215/README.md)

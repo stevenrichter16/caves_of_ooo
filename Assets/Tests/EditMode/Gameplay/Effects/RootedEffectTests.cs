@@ -21,6 +21,32 @@ namespace CavesOfOoo.Tests
             return e;
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Rooted_ExplainsRefusedStepsOnlyToThePlayerAndNeverSpendsTheHold(bool player)
+        {
+            var actor = MakeBodied();
+            if (player) actor.Tags["Player"] = "";
+            actor.ApplyEffect(new RootedEffect(1), null, null);
+            if (player) Assert.That(MessageLog.GetLast(), Does.Contain("1 turn.").And.Contain("wait"));
+            MessageLog.Clear(); // also works when the initial warning has scrolled off
+            void Step()
+            {
+                var move = GameEvent.New("BeforeMove");
+                move.SetParameter("Actor", (object)actor);
+                try { Assert.IsFalse(actor.FireEvent(move)); }
+                finally { move.Release(); }
+            }
+            Step();
+            Step();
+            Assert.AreEqual(player ? 1 : 0, MessageLog.GetRecent(5).Count);
+            Assert.AreEqual(1, actor.GetEffect<RootedEffect>().Duration);
+            actor.ApplyEffect(new RootedEffect(3), null, null);
+            Step();
+            Assert.AreEqual(4, actor.GetEffect<RootedEffect>().Duration);
+            if (player) Assert.That(MessageLog.GetLast(), Does.Contain("4 turns").And.Contain("item"));
+        }
+
         [Test]
         public void Rooted_AllowMovement_ReturnsFalse()
         {

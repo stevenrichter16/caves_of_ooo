@@ -1,3 +1,7 @@
+## December 15, 2026 · Greatdew on the way to the house
+
+At Sodden the two-step detour stayed at 40/40. The direct step caught the traveler. Refused steps spent no time, three waits and a drink used the four turns and acid persisted on leaving. All 307 focused cases passed. Private player and traveler-copy Continue verified. The public Mac still stops at 88e44dbb4. [Play evidence](Verification/MachineSystems/DewStep20261215/README.md)
+
 **December 15 • Cut from the tool.** The traveler could stow the tool in a hollow log but could only cut from C. Both routes now yield one timber and the same three items on the ground at 2170 through Continue. The Grovelands tree gave three and opened the way. Final 464/464 focused. Private player. [Play evidence](Verification/MachineSystems/SoddenReeds20261215/README.md)
 
 **December 15 • Store from the pack.** In Sodden, C and the selected haft each stored that exact haft in the hollow log east at 2140. Fresh Continue at 2160 kept the two original items and the haft. Only the haft came back at 2170. All 323 focused checks passed on both final runs. Private player only. [Play evidence](Verification/MachineSystems/LogCache20261215/README.md)

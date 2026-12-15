@@ -138,6 +138,110 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(3, snare.HoldTurns, "a quicker, hungrier hold than the greatdew");
         }
 
+        [TestCase("Greatdew", 4)]
+        [TestCase("WineLeafSundew", 3)]
+        public void VisibleDew_GivesTheChoiceBeforeSteppingAndSurvivesTheVisit(string name, int turns)
+        {
+            var zone = new Zone("Z");
+            var plant = _factory.CreateEntity(name);
+            var player = _factory.CreateEntity("Player");
+            zone.AddEntity(player, 10, 10);
+            zone.AddEntity(plant, 11, 10);
+            var cell = zone.GetCell(11, 10);
+            cell.Explored = cell.IsVisible = true;
+            var snare = plant.GetPart<GreatdewSnarePart>();
+            int before = snare.GrabChance;
+            foreach (bool full in new[] { false, true })
+            {
+                var lines = new List<string>();
+                StateReader.Collect(plant, full, zone, cell, player, lines, restrictQuickContext: true);
+                var text = string.Join(" ", lines);
+                StringAssert.Contains("Stepping here can", text);
+                StringAssert.Contains(turns + " turns", text);
+                StringAssert.Contains("acid", text);
+                StringAssert.DoesNotContain("%", text);
+                if (full) StringAssert.Contains("Getting free", text);
+                else
+                {
+                    var menu = new List<string>();
+                    StateReader.CollectMenuStatus(plant, zone, cell, player, menu);
+                    CollectionAssert.Contains(menu, text);
+                }
+            }
+            Assert.AreEqual(before, snare.GrabChance);
+            Assert.IsFalse(player.HasEffect<RootedEffect>());
+            Assert.IsFalse(player.HasEffect<AcidicEffect>());
+            Assert.IsTrue(MovementSystem.TryMove(player, zone, 0, 1));
+            Assert.IsFalse(player.HasEffect<RootedEffect>(), "beside the plant");
+            snare.GrabChance = 100;
+            Assert.IsTrue(MovementSystem.TryMove(player, zone, 1, -1));
+            Assert.AreEqual(turns, player.GetEffect<RootedEffect>().Duration);
+            Assert.IsTrue(player.HasEffect<AcidicEffect>());
+            Assert.AreSame(cell, zone.GetEntityCell(plant));
+            StringAssert.DoesNotContain("Stillness passes", string.Join(" ", MessageLog.GetRecent(12)));
+        }
+
+        [TestCase("Greatdew")]
+        [TestCase("WineLeafSundew")]
+        public void DewReader_UsesTheVisibleLivePlantAndActualPayload(string name)
+        {
+            var zone = new Zone("Z");
+            var plant = _factory.CreateEntity(name);
+            var player = _factory.CreateEntity("Player");
+            zone.AddEntity(player, 10, 10);
+            zone.AddEntity(plant, 11, 10);
+            var cell = zone.GetCell(11, 10);
+            cell.Explored = cell.IsVisible = true;
+            var snare = plant.GetPart<GreatdewSnarePart>();
+            string Read(Cell where)
+            {
+                var lines = new List<string>();
+                StateReader.Collect(plant, true, zone, where, player, lines);
+                return string.Join(" ", lines);
+            }
+            Assert.That(Read(cell), Does.Contain("acid"));
+            cell.IsVisible = false;
+            Assert.That(Read(cell), Does.Not.Contain("acid"));
+            var menu = new List<string>();
+            StateReader.CollectMenuStatus(plant, zone, cell, player, menu);
+            Assert.IsEmpty(menu);
+            cell.IsVisible = true;
+            snare.TriggerFaction = "Player";
+            Assert.That(Read(cell), Does.Not.Contain("acid"));
+            snare.TriggerFaction = null;
+            plant.GetPart<RenderPart>().Visible = false;
+            Assert.That(Read(cell), Does.Not.Contain("acid"));
+            plant.GetPart<RenderPart>().Visible = true;
+            var other = zone.GetCell(10, 10);
+            other.Explored = other.IsVisible = true;
+            Assert.That(Read(other), Does.Not.Contain("acid"));
+            snare.HoldTurns = 1;
+            snare.Corrosion = 0;
+            Assert.That(Read(cell), Does.Contain("1 turn").And.Not.Contain("1 turns").And.Not.Contain("acid"));
+            snare.GrabChance = 0;
+            Assert.That(Read(cell), Does.Not.Contain("Stepping"));
+            Assert.IsTrue(MovementSystem.TryMove(player, zone, 1, 0));
+            Assert.IsFalse(player.HasEffect<RootedEffect>());
+            Assert.IsFalse(player.HasEffect<AcidicEffect>());
+        }
+
+        [TestCase("PebbleSundewThreshold")]
+        [TestCase("ScarletSundewCrop")]
+        public void OtherSundews_DoNotInheritANameBasedWarning(string name)
+        {
+            var zone = new Zone("Z");
+            var plant = _factory.CreateEntity(name);
+            var player = _factory.CreateEntity("Player");
+            zone.AddEntity(player, 10, 10);
+            zone.AddEntity(plant, 11, 10);
+            var cell = zone.GetCell(11, 10);
+            cell.Explored = cell.IsVisible = true;
+            Assert.IsNull(plant.GetPart<GreatdewSnarePart>());
+            var lines = new List<string>();
+            StateReader.Collect(plant, true, zone, cell, player, lines);
+            Assert.That(string.Join(" ", lines), Does.Not.Contain("Stepping here can"));
+        }
+
         [Test]
         public void SteppingIntoTheSundew_GetsHeld()
         {

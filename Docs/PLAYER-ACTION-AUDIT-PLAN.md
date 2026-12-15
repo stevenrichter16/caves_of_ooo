@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-The same traveler walked to (58,16) beside the greatdew. Can they see the risk before stepping on it, and if held can they tell which actions will advance the hold? Compare the path around the plant and check the wine-leaf sundew too.
+Compare the real peat bog west of the house in Sodden with nearby mire. Is it clear what a traveler can take and use with an empty vessel, from either the ground or the pack? Check actual liquid identity and costs. Keep separate the question of whether a rinse can help corrosion from the plant.
+
+## Read the greatdew before crossing
+
+The visible plant now warns about stepping on it. A rejected step states the remaining hold and says that items and waiting still work. A healing tonic spent the last turn, returned its flask and left the acid. The path around cost no health. The four-turn greatdew and three-turn wine-leaf sundew share one rule. All 307 focused cases passed. [Play evidence](Verification/MachineSystems/DewStep20261215/README.md)
 
 ## Choose timber from the carried tool
 

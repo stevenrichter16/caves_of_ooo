@@ -437,7 +437,7 @@ namespace CavesOfOoo.Core
     /// every rune and trap above. ConsumeOnTrigger=false: a plant is
     /// not a mine; it holds, releases, and waits again.</para>
     /// </summary>
-    public class GreatdewSnarePart : TriggerOnStepPart
+    public class GreatdewSnarePart : TriggerOnStepPart, IDescribeQuickWorldState, IMenuStatus
     {
         /// <summary>Percent-in-100 chance a step is caught.</summary>
         public int GrabChance = 55;
@@ -445,7 +445,7 @@ namespace CavesOfOoo.Core
         /// <summary>Turns the hold lasts (RootedEffect duration).</summary>
         public int HoldTurns = 4;
 
-        /// <summary>AcidicEffect corrosion while held.</summary>
+        /// <summary>AcidicEffect corrosion on contact. Decays separately from the hold.</summary>
         public float Corrosion = 1.0f;
 
         public static System.Random TestRng;
@@ -454,6 +454,30 @@ namespace CavesOfOoo.Core
         public GreatdewSnarePart()
         {
             ConsumeOnTrigger = false;
+        }
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 10;
+
+        public string DescribeState(DescribeContext context)
+        {
+            if (context?.Viewer == null || context.Owner != ParentEntity || GrabChance <= 0
+                || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell)
+                || ParentEntity.GetPart<GreatdewSnarePart>() != this || TrapJammingPart.IsJammed(ParentEntity)
+                || (!string.IsNullOrEmpty(TriggerFaction) && TriggerFaction == FactionManager.GetFaction(context.Viewer)))
+                return null;
+
+            if (HoldTurns <= 0)
+                return Corrosion > 0 ? "Stepping here can coat you in acid." : null;
+            string hold = $"Stepping here can trap you for {HoldTurns} {(HoldTurns == 1 ? "turn" : "turns")}";
+            if (!(Corrosion > 0)) return hold + ".";
+            return hold + " and coat you in acid." + (context.Full ? " Getting free doesn't wash the acid off." : "");
+        }
+
+        public void AppendMenuStatus(DescribeContext context, System.Collections.Generic.List<string> lines)
+        {
+            string warning = DescribeState(context);
+            if (warning != null) lines.Add(warning);
         }
 
         protected override void OnTrigger(Entity actor, Zone zone)
@@ -471,7 +495,7 @@ namespace CavesOfOoo.Core
             // W3 re-review: v1 has no struggle-worsens mechanic (the hold
             // is a flat duration), so the plant must not TEACH one — the
             // Apatheia lesson ships when the mechanic does.
-            MessageLog.Add($"The {ParentEntity.GetDisplayName()} closes around {actor.GetDisplayName()}. Stillness passes.");
+            MessageLog.Add($"The {ParentEntity.GetDisplayName()} closes around {actor.GetDisplayName()}.");
             actor.ApplyEffect(new RootedEffect(HoldTurns), ParentEntity, zone);
             actor.ApplyEffect(new AcidicEffect(Corrosion), ParentEntity, zone);
             if (Diag.IsChannelEnabled("effect"))

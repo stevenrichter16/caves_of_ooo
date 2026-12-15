@@ -39,7 +39,15 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " is rooted in place!");
+            if (target.HasTag("Player")) ExplainHold();
+            else MessageLog.Add(target.GetDisplayName() + " is rooted in place!");
+        }
+
+        internal void ExplainHold()
+        {
+            string time = Duration > 0 ? $" for {Duration} {(Duration == 1 ? "turn" : "turns")}" : "";
+            string message = $"Rooted{time}. You can still use an item or wait.";
+            if (MessageLog.GetLast() != message) MessageLog.Add(message);
         }
 
         public override void OnRemove(Entity target)
