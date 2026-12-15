@@ -1,3 +1,7 @@
+## December 15 · A reliable crossing needs a reliable return
+
+A traveler can check the anchor from a ledge or from carried cord. Rig a valid pair once and return on the same line. A nearer ordinary stair cannot pull the traveler away from the destination. This is a local crossing and grants no hauling or buyer privileges. [Play evidence](Verification/MachineSystems/RopeAnchor20261215/README.md)
+
 ## December 15 · Choose what catches at a seep
 
 A traveler at a tar seep can collect finite oil, ignite the coating for smoke and embers, or set the seep itself alight. C and the carried item agree on payment for the chosen target. The separate brine approach offered no ignition. [Play evidence](Verification/MachineSystems/TarSeep20261215/README.md)

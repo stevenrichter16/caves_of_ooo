@@ -380,7 +380,10 @@ namespace CavesOfOoo.Core
 
             rows.Sort();
             foreach (var owner in cell.Occupants)
+            {
                 AddStairRow(rows.Actions, owner, cell, actor, pile: true);
+                RopeShortcutPart.AddLocalRow(rows.Actions, owner, cell, actor, pile: true);
+            }
             AppendUnderfootActions(rows.Actions, cell, actor);
             LocalShipmentReceiverPart.AppendWitnessActions(rows.Actions, cell, actor, null);
             AppendIgnitionActions(rows.Actions, cell, actor);
@@ -599,6 +602,7 @@ namespace CavesOfOoo.Core
         {
             var actions = GatherActions(target, actor, compactWorldChoices);
             AddStairRow(actions, target, cell, actor, pile: false);
+            RopeShortcutPart.AddLocalRow(actions, target, cell, actor, pile: false);
             if (CanBuildCampfire(actor, cell?.ParentZone, cell)) actions.Add(CampfireBuildingRow());
             if (FieldworkActions.TillableSoil(actor, cell?.ParentZone, cell) != null
                 && FieldworkActions.FindHoe(actor, cell.ParentZone) != null)

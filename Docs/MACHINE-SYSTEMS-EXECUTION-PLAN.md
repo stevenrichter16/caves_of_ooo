@@ -1,3 +1,7 @@
+## December 15 · Follow the rope to its own landing
+
+The cave pin at 51,7 has no matching landing. Its C menu, Examine and carried cord say so. An isolated paired comparison found a separate problem when the return pin was offset. Travel now follows the actual line or refuses. Both ways of tying it spent two lengths. Fresh Continue returned the traveler to the original pin. The real map pairs are unchanged. All 925 focused cases passed. Private Mac only. [Play evidence](Verification/MachineSystems/RopeAnchor20261215/README.md)
+
 ## December 15 · One price for a spark on the oil
 
 At the cave seep, the same flame now costs one fuel from C or the pack. Lighting the coating and lighting the seep remain separate. Drawing twelve oil by either route left 83. Fresh Continues retained each result. 570 focused passes, independent reviews and a private traveler-copy check. Public Mac stays at 88e44dbb4. [Play evidence](Verification/MachineSystems/TarSeep20261215/README.md)

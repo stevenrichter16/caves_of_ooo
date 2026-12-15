@@ -25,12 +25,13 @@ namespace CavesOfOoo.Core
 
         public static bool IsCommand(string command) => command != null
             && (command.StartsWith(GreasePrefix, StringComparison.Ordinal) || command.StartsWith(GritPrefix, StringComparison.Ordinal)
-                || CordSnareActions.IsCommand(command) || EmergencyDousingActions.IsCommand(command)
+                || RopeShortcutPart.IsCordCommand(command) || CordSnareActions.IsCommand(command) || EmergencyDousingActions.IsCommand(command)
                 || CompanionCareActions.IsCommand(command) || MaterialFieldActions.IsCommand(command)
                 || EquipmentUtilityActions.IsCommand(command) || BodyCoatingCleanupActions.IsCommand(command) || AcidRinseActions.IsCommand(command) || PortableKindling.IsCommand(command) || FishBladeActions.IsCommand(command));
 
         public static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions)
         {
+            RopeShortcutPart.AddCordRows(actor, item, zone, actions, Directions);
             CordSnareActions.AddActions(actor, item, zone, actions);
             EmergencyDousingActions.AddActions(actor, item, zone, actions);
             CompanionCareActions.AddActions(actor, item, zone, actions);
@@ -59,6 +60,7 @@ namespace CavesOfOoo.Core
         internal static bool TryAct(Entity actor, Entity item, Zone zone, string command, InventoryTransaction transaction)
         {
             if (PortableKindling.IsCommand(command)) return PortableKindling.TryAct(actor, item, zone, command, transaction);
+            if (RopeShortcutPart.IsCordCommand(command)) return RopeShortcutPart.RigFromCord(actor, item, zone, command, transaction);
             if (CordSnareActions.IsCommand(command)) return CordSnareActions.TryAct(actor, item, zone, command, transaction);
             if (EmergencyDousingActions.IsCommand(command)) return EmergencyDousingActions.TryAct(actor, item, zone, command, transaction);
             if (CompanionCareActions.IsCommand(command)) return CompanionCareActions.TryAct(actor, item, zone, command, transaction);

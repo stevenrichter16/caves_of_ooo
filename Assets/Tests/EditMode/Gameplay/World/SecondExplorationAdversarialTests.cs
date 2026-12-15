@@ -349,6 +349,7 @@ namespace CavesOfOoo.Tests
         [TestCase(false)] [TestCase(true)] public void ReciprocalRopeIsAtomicAcrossBothCachedGraphs(bool refusal)
         {
             ValidZone("Overworld.2.7.1");var other=new Zone("Overworld.2.7.2");var a=Place("RopeAnchor");var b=Factory.CreateEntity("RopeAnchor");Assert.True(other.AddEntity(b,11,10));
+            var landing = Zone.GetEntityCell(a); landing.IsVisible = landing.Explored = true;
             a.AddPart(new RopeShortcutPart{ZoneID=Zone.ZoneID,OtherZoneID=other.ZoneID,X=11,Y=10,OtherX=11,OtherY=10,Down=true});
             b.AddPart(new RopeShortcutPart{ZoneID=other.ZoneID,OtherZoneID=Zone.ZoneID,X=11,Y=10,OtherX=11,OtherY=10,Down=false});var manager=Manager(other);Carry("KnotflaxCord");Carry("KnotflaxCord");if(refusal)FailAfter();
             Assert.AreEqual(!refusal,Act(a,"RigRopeShortcut"));Assert.AreEqual(!refusal,a.HasPart<StairsDownPart>());Assert.AreEqual(!refusal,b.HasPart<StairsUpPart>());Assert.AreEqual(!refusal,a.HasTag("StairsDown"));Assert.AreEqual(!refusal,b.HasTag("StairsUp"));Assert.AreEqual(refusal?2:0,Count("KnotflaxCord"));

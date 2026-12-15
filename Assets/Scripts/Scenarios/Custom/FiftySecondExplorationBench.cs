@@ -51,6 +51,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 {
                     f.NewZone("Overworld.2.7.1");var lower=new Zone("Overworld.2.7.2");var a=f.Place("RopeAnchor");var b=f.Factory.CreateEntity("RopeAnchor");Require(lower.AddEntity(b,11,10),"lower anchor");
                     f.Place("StairsDown",40,10);Require(lower.AddEntity(f.Factory.CreateEntity("StairsUp"),40,10),"existing lower stairs");
+                    var landing = f.Zone.GetEntityCell(a); landing.IsVisible = landing.Explored = true;
                     a.AddPart(new RopeShortcutPart{ZoneID=f.Zone.ZoneID,OtherZoneID=lower.ZoneID,X=11,Y=10,OtherX=11,OtherY=10,Down=true});b.AddPart(new RopeShortcutPart{ZoneID=lower.ZoneID,OtherZoneID=f.Zone.ZoneID,X=11,Y=10,OtherX=11,OtherY=10,Down=false});var manager=f.Manager(lower);f.Carry("KnotflaxCord");f.Carry("KnotflaxCord");if(!f.Act(a,"RigRopeShortcut"))return false;
                     Require(f.Zone.MoveEntity(f.Actor,11,10),"stand on rope");var down=ZoneTransitionSystem.TransitionPlayerVertical(f.Actor,f.Zone,true,11,10,manager);if(!down.Success)return false;var up=ZoneTransitionSystem.TransitionPlayerVertical(f.Actor,lower,false,11,10,manager);
                     return up.Success&&up.NewZone==f.Zone&&up.NewPlayerX==11&&up.NewPlayerY==10&&manager.GetConnections(f.Zone.ZoneID).Count==2&&manager.GetConnections(lower.ZoneID).Count==2&&manager.GetConnections(f.Zone.ZoneID).Count(c=>c.SourceZoneID==f.Zone.ZoneID)==1&&manager.GetConnections(lower.ZoneID).Count(c=>c.SourceZoneID==lower.ZoneID)==1&&f.Count("KnotflaxCord")==0;

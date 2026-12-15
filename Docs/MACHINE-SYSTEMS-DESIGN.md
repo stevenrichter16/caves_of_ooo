@@ -1,3 +1,7 @@
+## December 15 · Let the site decide whether a material can help
+
+An old pin with no paired landing calls for the stairs. A linked site checks landing access before asking for cord. The carried cord and the site share a two-unit payment. Both ends, their physical placement and their links must survive until payment commits. A rope uses its own endpoint. Ordinary stairs cannot borrow the line as a return. Marker-free relocation keeps its existing behavior. [Play evidence](Verification/MachineSystems/RopeAnchor20261215/README.md)
+
 ## December 15 · Keep the layer and its source distinct
 
 The torch and Wickrush candle use the same visible surface check and exact one-fuel expense from the pack or the world. The quoted source, receiver and prepayment amount are checked again. A refused attempt refunds its own debit. A natural pool's drawable stock is distinct from its coating and its own thermal state. [Play evidence](Verification/MachineSystems/TarSeep20261215/README.md)

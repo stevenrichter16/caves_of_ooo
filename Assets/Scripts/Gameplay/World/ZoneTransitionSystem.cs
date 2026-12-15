@@ -395,6 +395,26 @@ namespace CavesOfOoo.Core
                 };
             }
 
+            // W6.7: a real stair with a removed return endpoint cannot
+            // silently become a one-way teleport through the fallback below.
+            // Marker-free relocation callers retain their existing fallback.
+            var departure = currentZone.GetCell(currentX, currentY);
+            RopeShortcutPart rope = null;
+            bool physicalStair = false, returnStair = false, climbOut = false;
+            if (departure != null)
+                foreach (var e in departure.Objects)
+                {
+                    if (goingDown ? e.HasPart<StairsDownPart>() : e.HasPart<StairsUpPart>()) physicalStair = true;
+                    if (e.GetPart<RopeShortcutPart>() is { Installed: true } end && end.Down == goingDown)
+                    {
+                        if (rope != null || end.ParentEntity != e || end.OtherZoneID != targetZoneID
+                            || WorldLocationContext.For(currentZone) != zoneManager || !end.Connected(currentZone))
+                            return new ZoneTransitionResult { Success = false, ErrorReason = "The rope no longer joins both landings." };
+                        rope = end;
+                    }
+                    if (!goingDown && CaveClimbOutStairsBuilder.IsClimbOut(e)) climbOut = true;
+                }
+
             Zone newZone = zoneManager.GetZone(targetZoneID);
             if (newZone == null)
             {
@@ -406,24 +426,24 @@ namespace CavesOfOoo.Core
                 };
             }
 
-            // W6.7: a real stair with a removed return endpoint cannot
-            // silently become a one-way teleport through the fallback below.
-            // Marker-free relocation callers retain their existing fallback.
-            var departure = currentZone.GetCell(currentX, currentY);
-            bool physicalStair = false, returnStair = false, climbOut = false;
-            if (departure != null)
-                foreach (var e in departure.Objects)
-                {
-                    if (goingDown ? e.HasPart<StairsDownPart>() : e.HasPart<StairsUpPart>()) physicalStair = true;
-                    if (!goingDown && CaveClimbOutStairsBuilder.IsClimbOut(e)) climbOut = true;
-                }
             // A cave climb-out may open the missing way down where the climber
             // arrives; every other stair keeps the W6.7 refusal below.
             bool openReturn = false;
-            if (physicalStair)
+            if (rope != null)
+            {
+                // A paid line has one destination. A blocked end must never divert
+                // the traveler to an unrelated stair or a nearby open square.
+                if (!rope.Connected(currentZone) || !CanArrive(newZone, player, rope.OtherX, rope.OtherY))
+                {
+                    RecordFootprintArrival(player, currentZone, newZone, rope.OtherX, rope.OtherY, false, "rope-landing-unavailable");
+                    return new ZoneTransitionResult { Success = false, ErrorReason = "The other rope landing is blocked." };
+                }
+            }
+            else if (physicalStair)
             {
                 foreach (var e in newZone.GetAllEntities())
-                    if (goingDown ? e.HasPart<StairsUpPart>() : e.HasPart<StairsDownPart>()) { returnStair = true; break; }
+                    if (!e.HasPart<RopeShortcutPart>() && (goingDown ? e.HasPart<StairsUpPart>() : e.HasPart<StairsDownPart>()))
+                    { returnStair = true; break; }
                 if (!returnStair && climbOut && zoneManager.Factory != null && zoneManager.Factory.Blueprints.ContainsKey("StairsDown"))
                     openReturn = true;
                 else if (!returnStair)
@@ -437,7 +457,8 @@ namespace CavesOfOoo.Core
             // Going down: look for StairsUp (the matching pair)
             // Going up: look for StairsDown (the matching pair)
             string searchTag = goingDown ? "StairsUp" : "StairsDown";
-            var (arriveX, arriveY) = openReturn ? (-1, -1) : FindStairsInZone(newZone, player, searchTag, currentX, currentY);
+            var (arriveX, arriveY) = rope != null ? (rope.OtherX, rope.OtherY)
+                : openReturn ? (-1, -1) : FindStairsInZone(newZone, player, searchTag, currentX, currentY, physicalStair);
 
             if (arriveX < 0)
             {
@@ -525,7 +546,7 @@ namespace CavesOfOoo.Core
         /// <summary>
         /// Find stairs with the given tag in a zone, preferring position closest to (nearX, nearY).
         /// </summary>
-        private static (int x, int y) FindStairsInZone(Zone zone, Entity actor, string stairsTag, int nearX, int nearY)
+        private static (int x, int y) FindStairsInZone(Zone zone, Entity actor, string stairsTag, int nearX, int nearY, bool ordinaryStair)
         {
             int bestX = -1, bestY = -1;
             int bestDist = int.MaxValue;
@@ -538,7 +559,7 @@ namespace CavesOfOoo.Core
                     if (!CanArrive(zone, actor, x, y)) continue;
                     for (int i = 0; i < cell.Objects.Count; i++)
                     {
-                        if (cell.Objects[i].HasTag(stairsTag))
+                        if (cell.Objects[i].HasTag(stairsTag) && (!ordinaryStair || !cell.Objects[i].HasPart<RopeShortcutPart>()))
                         {
                             int dist = Math.Abs(x - nearX) + Math.Abs(y - nearY);
                             if (dist < bestDist)

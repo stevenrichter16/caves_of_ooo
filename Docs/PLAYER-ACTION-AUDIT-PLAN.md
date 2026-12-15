@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the upper cave anchor near 51,7, compare the visible anchor with a carried knotflax cord. Both levels have been visited. The traveler has only one of the two cords. Check the missing quantity, the actual connection, where the second cord comes from and whether a safe refusal explains the next step. Avoid repeating the ordinary stair journey.
+The hot ash and grass comparison in ~/coo-verification/runs/RopeAnchor20261215 showed a water puddle holding one measure even while steam covered the ash. The amount is buried in Fill a vessel. Check a direct quantity line on C and Examine for finite poured puddles, including after Continue. Use heat-water-after and grass-water-after. Compare a blocked or frozen source, a different liquid and a non-puddle. Retain existing recovery and steam rules.
+
+## December 15 · Tell an old pin from a usable crossing
+
+The upper cave had no matching anchor below. More cord could not help. On a controlled paired ledge, C or a carried cord paid two lengths and the traveler climbed down and back through Continue. An offset landing exposed an incorrect detour to ordinary stairs, now fixed. [Play evidence](Verification/MachineSystems/RopeAnchor20261215/README.md)
 
 ## December 15 · One price for lighting the same ground
 
