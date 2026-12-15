@@ -1,3 +1,5 @@
+**December 15 — Rinse from two water supplies.** A single full payment and two one-measure flasks through C or the pack each left five acid and 99% wetness. Transfer remained a separate two-action route. All 661 focused cases passed. [Play evidence](Verification/MachineSystems/SplitRinse20261215/README.md)
+
 **December 15 — When to return to the lake.** At Tine the net and bank said “very soon” after Continue at 9450. One wait revealed rings and another cast. The same stack held two perch on fresh Continue at 9470. All 325 focused checks passed. [Play evidence](Verification/MachineSystems/ShoalReturn20261215/README.md)
 
 **December 15 — Clear a slick without looking under Spread.** C and the pack each spent one pith, kept the oil supply and let the traveler cross the cleared path after Continue. A brine patch offered cleanup, freezing, electrical discharge and fresh brine. All 392 final focused cases passed. Private player only. [Play evidence](Verification/MachineSystems/GroundFilmChoices20261215/README.md)

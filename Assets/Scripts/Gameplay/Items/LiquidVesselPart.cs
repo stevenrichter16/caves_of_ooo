@@ -54,7 +54,7 @@ namespace CavesOfOoo.Core
             guide.How.Add("Choose Pour or Pour one on your square or one beside you.");
             if (HasOilContents(ParentEntity, allowEmpty: false))
                 guide.How.Add("Use the flask to refuel an unlit torch in your pack. At a hearth, choose Feed coals.");
-            if (LiquidId == "water" && Volume >= AcidRinseActions.WaterCost && Volume <= Capacity)
+            if (LiquidId == "water" && Volume > 0 && Volume <= Capacity)
                 guide.How.Add(AcidRinseActions.UseSummary);
             string contents = ToolMenuState();
             guide.Limits.Add(contents == "empty" ? $"Empty. Holds {Capacity} units of one liquid." : $"Contents {contents}.");

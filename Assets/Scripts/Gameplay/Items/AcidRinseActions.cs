@@ -1,7 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Runtime.CompilerServices;
+using static CavesOfOoo.Core.WaterTransferActions;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Diagnostics;
 
@@ -13,13 +14,18 @@ namespace CavesOfOoo.Core
     {
         public const int WaterCost = 2, MaximumAmount = 20;
         const string Prefix = "RinseAcid|";
-        sealed class Token { internal readonly string Value = Guid.NewGuid().ToString("N"); }
-        static readonly ConditionalWeakTable<object, Token> Tokens = new ConditionalWeakTable<object, Token>();
-        static string Identity(object value) => Tokens.GetValue(value, _ => new Token()).Value;
         public static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
-        internal static string UseSummary => $"From the pack, choose Rinse acid for yourself or a visible companion beside you. It uses {WaterCost} clean water and leaves the target wet.";
-        public static string UseText => "Rinse acid from yourself or a visible companion beside you: " + WaterCost
-            + " clean water removes up to " + MaximumAmount + " acid coating and leaves the recipient wet. Other conditions remain; wetness conducts electricity.";
+        internal static string UseSummary => "Choose Rinse acid on the affected square or in your pack. Use 2 clean water from one vessel or 1 each from two.";
+        public static string UseText => "Rinse yourself or a visible companion beside you. Two clean water remove up to "
+            + MaximumAmount + " acid. Other conditions remain. The target gets wet, which conducts electricity.";
+
+        // Only the last measure in a vessel needs a partner. Never dip into a fuller one as a side effect.
+        static IEnumerable<(Entity Vessel, int Initial, int Capacity)> Singles(Entity actor, Zone zone)
+        {
+            foreach (var candidate in actor.GetPart<InventoryPart>().Objects)
+                if (Source(actor, candidate, zone, out int amount, out int capacity, out _) && amount == 1)
+                    yield return (candidate, amount, capacity);
+        }
 
         public static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions)
         {
@@ -27,17 +33,88 @@ namespace CavesOfOoo.Core
             var origin = zone.GetEntityCell(actor);
             foreach (var target in zone.GetReadOnlyEntities())
             {
-                if (!Recipient(actor, target, zone, out var coat)) continue;
+                if (!target.HasTag("Creature") || target.GetEffect<LiquidCoveredEffect>() == null
+                    || !Recipient(actor, target, zone, out var coat)) continue;
                 var cell = zone.GetEntityCell(target);
                 string command = Prefix + Escape(zone.ZoneID) + "|" + N(origin.X) + "|" + N(origin.Y) + "|" + Escape(item.ID)
                     + "|" + N(units) + "|" + N(cap) + "|" + (vessel is WaterskinPart ? "skin" : "flask")
                     + "|" + Escape(target.ID) + "|" + N(cell.X) + "|" + N(cell.Y) + "|" + N(coat.Amount)
                     + "|" + Identity(coat) + "|" + Context(actor, item, vessel, target, zone)
                     + "|" + Escape(item.BlueprintName);
-                actions.AddActionWithHint("RinseAcid", "rinse acid from " + (target == actor ? "yourself" : target.GetDisplayName())
-                    + " (" + WaterCost + " water; remove " + Math.Min(MaximumAmount, coat.Amount) + ")", command,
-                    UseText, '\0', 18, false, ActionTime.OneAction);
+                string title = "rinse acid from " + (target == actor ? "yourself" : target.GetDisplayName());
+                string effect = $"Remove {Math.Min(MaximumAmount, coat.Amount)} of {coat.Amount} acid. "
+                    + (target == actor ? "You" : "They") + " will get wet.";
+                void AtTarget(InventoryAction row)
+                {
+                    if (target == actor) row.AtCell(origin.X, origin.Y);
+                    else row.AtVisibleEntity(zone, target);
+                    row.InGroup("rinse acid");
+                }
+                if (units >= WaterCost)
+                {
+                    AtTarget(actions.AddActionWithHint("RinseAcid", title + " (2 water)", command,
+                        effect, priority: 30, time: ActionTime.OneAction));
+                    continue;
+                }
+
+                var singles = WaterTransferActions.NameVessels(Singles(actor, zone)).ToList();
+                if (singles.Count < 2)
+                {
+                    var blocked = actions.AddDisabled("RinseAcid", title, "more-clean-water",
+                        "You need 1 more clean water. Refill this vessel or use one holding 2.", priority: 18);
+                    // A fuller vessel already offers this action on the square.
+                    if (!actor.GetPart<InventoryPart>().Objects.Any(other =>
+                        Source(actor, other, zone, out int supply, out _, out _) && supply >= WaterCost))
+                        AtTarget(blocked);
+                    continue;
+                }
+
+                // Both flasks offer the same pair. Give it one name in either order so C shows it once.
+                int index = singles.FindIndex(entry => entry.Vessel == item);
+                if (index < 0) continue;
+                for (int i = 0; i < singles.Count; i++)
+                {
+                    if (i == index) continue;
+                    var other = singles[i];
+                    string pair = singles[Math.Min(i, index)].Name + " and " + singles[Math.Max(i, index)].Name;
+                    string choice = title + " (1 each)" + (singles.Count > 2 ? " " + pair : "");
+                    string split = command + "|" + Escape(other.Vessel.ID) + "|" + SecondQuote(other.Vessel, other.Capacity);
+                    var row = actions.AddActionWithHint("RinseAcid", choice, split,
+                        "Use 1 water from each vessel (" + pair + "). " + effect, priority: 30, time: ActionTime.OneAction);
+                    row.Shared = true;
+                    AtTarget(row);
+                }
             }
+        }
+
+        static Part Holder(Entity item) => (Part)item.GetPart<WaterskinPart>() ?? item.GetPart<LiquidVesselPart>();
+        static string SecondQuote(Entity item, int capacity) => Identity(item) + ":" + Identity(Holder(item))
+            + ":" + N(capacity) + ":" + Escape(item.BlueprintName);
+
+        // One debit per exact physical vessel. A veto must not undo someone else's refill or change of liquid.
+        static Func<bool> Debit(Entity actor, Entity item, int units, int cap, int cost, InventoryTransaction tx)
+        {
+            var vessel = Holder(item);
+            var physics = item.GetPart<PhysicsPart>();
+            var parts = item.Parts.ToArray();
+            string id = Escape(item.ID), blueprint = item.BlueprintName;
+            tx.Do(() => WaterTransferActions.SetUnits(item, units - cost), () => {
+                if (vessel.ParentEntity != item || !item.Parts.Contains(vessel) || Holder(item) != vessel)
+                { Diag.Record("event", "AcidRinseUndoVesselOwnerChanged", actor, item); return; }
+                if (vessel is WaterskinPart skin)
+                    skin.Charges = WaterQuantityUndo.Restore(skin.Charges, -cost, Math.Min(cap, Math.Max(0, skin.Capacity)));
+                else if (vessel is LiquidVesselPart flask && (flask.LiquidId == "water"
+                    || flask.Volume == 0 && string.IsNullOrEmpty(flask.LiquidId)))
+                {
+                    flask.Volume = WaterQuantityUndo.Restore(flask.Volume, -cost, Math.Min(cap, Math.Max(0, flask.Capacity)));
+                    if (flask.Volume > 0) flask.LiquidId = "water";
+                }
+                else Diag.Record("event", "AcidRinseUndoLiquidChanged", actor, item);
+            });
+            return () => WorldResourceActions.ExactCarried(actor, id) == item && item.GetPart<PhysicsPart>() == physics
+                && item.BlueprintName == blueprint && item.Parts.SequenceEqual(parts) && parts.All(p => p.ParentEntity == item)
+                && Holder(item) == vessel && WaterTransferActions.Vessel(actor, item, out int now, out int capacity)
+                && now == units - cost && capacity == cap;
         }
 
         internal static bool TryAct(Entity actor, Entity item, Zone zone, string command, InventoryTransaction tx)
@@ -45,7 +122,7 @@ namespace CavesOfOoo.Core
             if (!IsCommand(command) || tx == null || !Source(actor, item, zone, out int units, out int cap, out Part vessel))
                 return Reject(actor, item, "source-unavailable");
             var f = command.Split('|');
-            if (f.Length != 15 || !Number(f[2], out int ox) || !Number(f[3], out int oy)
+            if (f.Length != (units == 1 ? 17 : 15) || !Number(f[2], out int ox) || !Number(f[3], out int oy)
                 || !Number(f[5], out int quotedUnits) || !Number(f[6], out int quotedCap)
                 || !Number(f[9], out int x) || !Number(f[10], out int y) || !Number(f[11], out int amount))
                 return Reject(actor, item, "malformed-selection");
@@ -57,14 +134,27 @@ namespace CavesOfOoo.Core
                 || !Recipient(actor, target, zone, out var coat) || coat.Amount != amount || Identity(coat) != f[12]
                 || Context(actor, item, vessel, target, zone) != f[13] || WorldResourceActions.Decode(f[14]) != item.BlueprintName)
                 return Reject(actor, item, "stale-selection");
+            Entity second = null;
+            int secondCapacity = 0;
+            if (units == 1)
+            {
+                second = WorldResourceActions.ExactCarried(actor, f[15]);
+                if (second == null || second == item
+                    || !Source(actor, second, zone, out int supply, out secondCapacity, out _) || supply != 1
+                    || SecondQuote(second, secondCapacity) != f[16])
+                    return Reject(actor, item, "second-vessel-changed");
+            }
             if (!tx.TryClaimAction(actor) || !tx.TryClaim(actor, actor, command) || !tx.TryClaim(item, actor, command)
+                || second != null && !tx.TryClaim(second, actor, command)
                 || !tx.TryClaim(target, actor, command)) return Reject(actor, item, "in-progress");
 
-            var pack = actor.GetPart<InventoryPart>(); var physics = item.GetPart<PhysicsPart>(); var parts = item.Parts.ToArray();
+            var pack = actor.GetPart<InventoryPart>();
             var status = target.GetPart<StatusEffectsPart>(); string modifiers = coat.AppliedModsRaw, sourceActor = coat.SourceActorId;
             int duration = coat.Duration; var oldWet = target.GetEffect<WetEffect>(); WetEffect appliedWet = oldWet;
             float oldMoisture = oldWet?.Moisture ?? 0; int oldWetDuration = oldWet?.Duration ?? 0, appliedDuration = 0;
-            float addedMoisture = 0; bool stagedWet = false; var skin = vessel as WaterskinPart; var flask = vessel as LiquidVesselPart;
+            float addedMoisture = 0; bool stagedWet = false;
+            var firstPaid = Debit(actor, item, units, cap, second == null ? WaterCost : 1, tx);
+            var secondPaid = second == null ? null : Debit(actor, second, 1, secondCapacity, 1, tx);
             bool OwnsEffect(Effect effect) => effect?.Owner == target && status.ParentEntity == target
                 && target.GetPart<StatusEffectsPart>() == status && target.Parts.Count(p => p is StatusEffectsPart) == 1
                 && status.GetAllEffects().Count(e => ReferenceEquals(e, effect)) == 1;
@@ -72,28 +162,13 @@ namespace CavesOfOoo.Core
             {
                 return WorldResourceActions.ActorCurrent(actor, zone) && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
                     && zone.GetEntityCell(actor) == origin && actor.GetPart<InventoryPart>() == pack
-                    && WorldResourceActions.ExactCarried(actor, f[4]) == item && item.GetPart<PhysicsPart>() == physics
-                    && item.Parts.SequenceEqual(parts) && parts.All(p => p.ParentEntity == item)
-                    && WaterTransferActions.Vessel(actor, item, out int now, out int capacity) && now == units - WaterCost && capacity == cap
-                    && ((Part)item.GetPart<WaterskinPart>() ?? item.GetPart<LiquidVesselPart>()) == vessel
-                    && WorldResourceActions.Decode(f[14]) == item.BlueprintName
+                    && firstPaid() && (secondPaid == null || secondPaid())
                     && WorldResourceActions.ExactGround(zone, f[8]) == target && zone.GetEntityCell(target) == at
                     && Recipient(actor, target, zone, out var current) && current == coat && target.GetPart<StatusEffectsPart>() == status
                     && coat.Amount == amount && coat.Duration == duration && coat.AppliedModsRaw == modifiers && coat.SourceActorId == sourceActor
                     && (!requireWet || target.GetEffect<WetEffect>() == appliedWet && appliedWet.Owner == target
                         && appliedWet.Moisture == 1f && appliedWet.Duration == appliedDuration && appliedDuration != 0);
             }
-            tx.Do(() => WaterTransferActions.SetUnits(item, units - WaterCost), () => {
-                // Invert only our debit. Independent spills/injury/forced drops are not ours to undo.
-                if (vessel.ParentEntity != item || !item.Parts.Contains(vessel)
-                    || item.Parts.Count(p => p is WaterskinPart || p is LiquidVesselPart) != 1
-                    || ((Part)item.GetPart<WaterskinPart>() ?? item.GetPart<LiquidVesselPart>()) != vessel)
-                { Diag.Record("event", "AcidRinseUndoVesselOwnerChanged", actor, item); return; }
-                if (skin != null) skin.Charges = WaterQuantityUndo.Restore(skin.Charges, -WaterCost, Math.Min(cap, Math.Max(0, skin.Capacity)));
-                else if (flask.LiquidId == "water" || flask.Volume == 0 && string.IsNullOrEmpty(flask.LiquidId))
-                { flask.Volume = WaterQuantityUndo.Restore(flask.Volume, -WaterCost, Math.Min(cap, Math.Max(0, flask.Capacity))); if (flask.Volume > 0) flask.LiquidId = "water"; }
-                else Diag.Record("event", "AcidRinseUndoLiquidChanged", actor, item);
-            });
             if (!Current(false)) return Reject(actor, item, "payment-changed");
             var incoming = new WetEffect(1);
             tx.Do(null, () => {
@@ -117,7 +192,7 @@ namespace CavesOfOoo.Core
                             || oldWet != null && (oldWet.Moisture != oldMoisture || oldWet.Duration != oldWetDuration))
                             throw new InvalidOperationException("The rinse recipient changed before wetness was applied.");
                     },
-                    () => { stagedWet = true; if (oldWet != null) addedMoisture = Math.Max(0, oldWet.Moisture - oldMoisture); }))
+                    () => { stagedWet = true; if (oldWet != null) addedMoisture = Math.Max(0, oldWet.Moisture - oldMoisture); }, tx.AfterCommit))
                     return Reject(actor, item, "wetness-refused");
             }
             appliedWet = target.GetEffect<WetEffect>();
@@ -147,7 +222,7 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() => { if (cleaned) Diag.Record("event", "AcidRinsed", actor, target,
                 new { removed = Math.Min(MaximumAmount, amount), remaining = Math.Max(0, amount - MaximumAmount), water = WaterCost }); });
             tx.AfterCommit(() => { if (cleaned) MessageLog.Add("You rinse " + Math.Min(MaximumAmount, amount) + " acid from "
-                + (target == actor ? "yourself" : target.GetDisplayName()) + ". The recipient is wet; other conditions remain."); });
+                + (target == actor ? "yourself" : target.GetDisplayName()) + (target == actor ? ". You are wet." : ". They are wet.")); });
             return true;
         }
 
@@ -155,9 +230,10 @@ namespace CavesOfOoo.Core
         {
             units = cap = 0; vessel = null;
             if (!WorldResourceActions.ActorCurrent(actor, zone) || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
-                || !WaterTransferActions.Vessel(actor, item, out units, out cap) || units < WaterCost
+                || !WaterTransferActions.Vessel(actor, item, out units, out cap) || units == 0
                 || string.IsNullOrEmpty(item.ID) || WorldResourceActions.ExactCarried(actor, Escape(item.ID)) != item) return false;
-            vessel = (Part)item.GetPart<WaterskinPart>() ?? item.GetPart<LiquidVesselPart>(); return vessel != null;
+            vessel = Holder(item);
+            return vessel != null && item.Parts.Count(p => p is WaterskinPart || p is LiquidVesselPart) == 1;
         }
         static bool Recipient(Entity actor, Entity target, Zone zone, out LiquidCoveredEffect coat)
         {

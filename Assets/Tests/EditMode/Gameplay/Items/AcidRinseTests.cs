@@ -37,6 +37,153 @@ namespace CavesOfOoo.Tests
                 return inner.Execute(context, transaction);
             }
         }
+        static readonly string[] WaterHolders = {
+            "Waterskin", "DrawgourdShell", "SunbladderShell", "RaingourdCup",
+            "LiquidFlask", "WritingInkVial", "TonicFlask", "GreybladderCup"
+        };
+
+        Entity Water(string blueprint, int amount)
+        {
+            var holder = Carry(blueprint);
+            if (holder.GetPart<WaterskinPart>() is WaterskinPart skin) skin.Charges = amount;
+            else
+            {
+                var flask = holder.GetPart<LiquidVesselPart>();
+                flask.Volume = amount;
+                flask.LiquidId = amount == 0 ? "" : "water";
+            }
+            return holder;
+        }
+
+        [Test]
+        public void SplitRinseUsesTheSameTwoExactMeasuresInEitherMenu(
+            [ValueSource(nameof(WaterHolders))] string first, [ValueSource(nameof(WaterHolders))] string second)
+        {
+            var coat = Acid(Actor, 60);
+            var a = Water(first, 1); var b = Water(second, 1); var brine = Flask(4, "brine");
+            var left = Actions(a).Single(x => x.Name == "RinseAcid");
+            var right = Actions(b).Single(x => x.Name == "RinseAcid");
+            Assert.False(left.IsDisabled || right.IsDisabled);
+            StringAssert.Contains("1 each", left.Display);
+            StringAssert.Contains("20", left.Hint);
+            var row = CellMenu(10, 10).Single(x => x.Name == "RinseAcid");
+            Assert.AreEqual(row.Via == a ? left.Command : right.Command, row.Command);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.AreEqual(60, coat.Amount); Assert.AreEqual(1, Units(a)); Assert.AreEqual(1, Units(b));
+            Assert.True(ChooseRow(row, 10, 10));
+            Assert.AreEqual(0, Units(a)); Assert.AreEqual(0, Units(b)); Assert.AreEqual(4, Units(brine));
+            foreach (var holder in new[] { a, b })
+            {
+                Assert.Contains(holder, Pack.Objects);
+                if (holder.GetPart<LiquidVesselPart>() is LiquidVesselPart flask) Assert.AreEqual("", flask.LiquidId);
+            }
+            Assert.AreEqual(40, coat.Amount);
+            Assert.AreEqual(1f, Actor.GetEffect<WetEffect>().Moisture);
+            Assert.False(Act(row.Via, row.Command));
+        }
+
+        [TestCase(false, false)] [TestCase(true, false)] [TestCase(false, true)] [TestCase(true, true)]
+        public void RinseAnnouncesWetOnlyOnceTheWaterIsPaid(bool split, bool veto)
+        {
+            var target = Friend(); Acid(target, 17);
+            var source = Skin(split ? 1 : 2);
+            if (split) Flask(1);
+            var command = Pick(source, target);
+            if (veto) FailAfter();
+            AsciiFxBus.Clear();
+            try
+            {
+                Assert.AreEqual(!veto, Act(source, command));
+                var requests = AsciiFxBus.Drain();
+                try
+                {
+                    Assert.AreEqual(veto ? 0 : 1, requests.Count(r => r.Anchor == target
+                        && r.Type == AsciiFxRequestType.EventText && r.Text == "Wet"));
+                }
+                finally { foreach (var request in requests) AsciiFxBus.Release(request); }
+            }
+            finally { AsciiFxBus.Clear(); }
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void RinseOnlyAtTheVisibleCompanionsActualCell(bool split)
+        {
+            var friend = Friend(); Acid(friend, 18);
+            var first = Skin(split ? 1 : 2);
+            if (split) Flask(1);
+            Assert.False(CellMenu(10, 10).Any(a => a.Name == "RinseAcid"));
+            var row = CellMenu(11, 10).Single(a => a.Name == "RinseAcid");
+            Zone.GetCell(11, 10).IsVisible = false;
+            Assert.False(CellMenu(11, 10).Any(a => a.Name == "RinseAcid"));
+            Assert.False(Actions(first).Any(a => a.Name == "RinseAcid"));
+            Assert.False(ChooseRow(row, 11, 10));
+            Zone.GetCell(11, 10).IsVisible = true;
+            Assert.True(Act(first, Pick(first, friend)));
+            Assert.False(friend.HasEffect<LiquidCoveredEffect>());
+            Assert.True(friend.HasEffect<WetEffect>()); Assert.False(Actor.HasEffect<WetEffect>());
+        }
+
+        [TestCase("capacity")] [TestCase("volume")] [TestCase("liquid")] [TestCase("substitute")]
+        [TestCase("same")] [TestCase("wet veto")] [TestCase("late refill")] [TestCase("late brine")]
+        public void SplitRinseNeverPaysFromASpareOrLosesTheOtherShare(string change)
+        {
+            var coat = Acid(Actor);
+            var first = Skin(1); var second = Flask(1); string command = Pick(first, Actor);
+            var spare = Flask(1); var other = second.GetPart<LiquidVesselPart>();
+            if (change == "capacity") other.Capacity++;
+            if (change == "volume") other.Volume++;
+            if (change == "liquid") other.LiquidId = "brine";
+            if (change == "substitute") (second.ID, spare.ID) = (spare.ID, second.ID);
+            if (change == "same") command = command.Replace("|" + Id(second) + "|", "|" + Id(first) + "|");
+            if (change == "wet veto") Actor.AddPart(new Hook("BeforeApplyEffect", e => false));
+            if (change.StartsWith("late", StringComparison.Ordinal))
+                Actor.AddPart(new Hook("AfterInventoryAction", e => {
+                    other.Volume = 1; other.LiquidId = change == "late brine" ? "brine" : "water"; return true;
+                }));
+            Assert.False(Act(first, command));
+            Assert.AreEqual(1, Units(first)); Assert.AreEqual(1, Units(spare));
+            Assert.AreEqual(change == "late refill" || change == "volume" ? 2 : 1, Units(second));
+            Assert.AreEqual(change == "liquid" || change == "late brine" ? "brine" : "water", other.LiquidId);
+            Assert.AreEqual(21, coat.Amount); Assert.False(Actor.HasEffect<WetEffect>());
+        }
+
+        [Test] public void OneMeasureExplainsWhyRinsingIsBlockedAndNeverBorrowsFromAFullerVessel()
+        {
+            var a = Flask(1); Flask(1, "brine"); Skin(0);
+            Assert.False(Actions(a).Any(x => x.Name == "RinseAcid"));
+            Acid(Actor);
+            var shortfall = Actions(a).Single(x => x.Name == "RinseAcid");
+            Assert.True(shortfall.IsDisabled); StringAssert.Contains("1 more", shortfall.DisabledReason);
+            Assert.AreEqual(shortfall.DisabledReason, CellMenu(10, 10).Single(x => x.Name == "RinseAcid").DisabledReason);
+            var full = Skin(2);
+            Assert.False(Offered(a));
+            Assert.True(Act(full, Pick(full, Actor))); Assert.AreEqual(1, Units(a));
+        }
+
+        [Test] public void ExactSplitChoiceFromThreeSinglesKeepsTheUnselectedOne()
+        {
+            Acid(Actor); var selected = Flask(1); var leave = Skin(1); var use = Flask(1);
+            use.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Rain" });
+            var options = Actions(selected).Where(a => a.Name == "RinseAcid").ToArray();
+            Assert.AreEqual(2, options.Length);
+            var row = options.Single(a => a.Display.Contains("Rain"));
+            Assert.True(Act(selected, row.Command));
+            Assert.AreEqual(0, Units(selected)); Assert.AreEqual(0, Units(use)); Assert.AreEqual(1, Units(leave));
+        }
+
+        [Test] public void TransferDistinguishesThePartialReceiverFromEmptyAndMarkedOnes()
+        {
+            var source = Flask(1); var empty = Flask(0); var partial = Flask(1); var other = Flask(0);
+            var marked = Flask(0); marked.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Camp" });
+            var rows = Actions(source).Where(a => a.Name == "TransferWater").ToArray();
+            Assert.AreEqual(4, rows.Length); Assert.AreEqual(4, rows.Select(a => a.Display).Distinct().Count());
+            Assert.True(rows.Any(a => a.Display.Contains("Camp")));
+            var pick = rows.Single(a => a.Display.Contains("1/12") && a.Display.Contains("2/12"));
+            Assert.True(Act(source, pick.Command));
+            Assert.AreEqual(2, Units(partial)); Assert.AreEqual(0, Units(source));
+            Assert.AreEqual(0, Units(empty) + Units(other) + Units(marked));
+        }
+
         [TestCase(false, 1)] [TestCase(false, 20)] [TestCase(false, 21)]
         [TestCase(true, 1)] [TestCase(true, 20)] [TestCase(true, 21)]
         public void ExactAcidIsReducedForTwoWaterAndTargetBecomesWet(bool flask, int amount)

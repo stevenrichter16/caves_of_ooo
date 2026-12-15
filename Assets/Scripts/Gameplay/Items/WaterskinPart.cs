@@ -39,7 +39,7 @@ namespace CavesOfOoo.Core
             guide.How.Add("Choose Drink water from your pack to relieve parch.");
             guide.How.Add("Press C, then point toward fresh water and choose fill the waterskin.");
             guide.How.Add("Choose Douse on a burning object. At your campfire, choose Put out or Cool.");
-            if (Charges >= AcidRinseActions.WaterCost && Charges <= Capacity) guide.How.Add(AcidRinseActions.UseSummary);
+            if (Charges > 0 && Charges <= Capacity) guide.How.Add(AcidRinseActions.UseSummary);
             guide.Limits.Add(Capacity > 0 && Charges >= 0 && Charges <= Capacity ? $"Water {ToolMenuState()} drinks." : "Water level unavailable.");
             guide.Notes.Add("A well, cistern or fresh pool can refill it. One drink relieves one layer of parch. Dousing a burning object takes one water. A campfire shows how much it needs.");
             guide.Notes.Add(AcidRinseActions.UseText);

@@ -6,10 +6,34 @@ namespace CavesOfOoo.Tests
 {
     public sealed class FiftyWorldLiquidTests : FiftyWorldFixture
     {
+        [TestCase("source")] [TestCase("destination")] [TestCase("capacity")]
+        [TestCase("same id")] [TestCase("replacement part")] [TestCase("source swap")]
+        public void TransferNeverSpendsAChangedQuote(string change)
+        {
+            var from = Skin(1); var to = Flask(1);
+            string command = Choice(from, "TransferWater|");
+            if (change == "source") from.GetPart<WaterskinPart>().Charges++;
+            if (change == "destination") to.GetPart<LiquidVesselPart>().Volume++;
+            if (change == "capacity") to.GetPart<LiquidVesselPart>().Capacity++;
+            if (change == "same id")
+            {
+                string id = to.ID; Assert.True(Pack.RemoveObject(to)); to = Flask(1); to.ID = id;
+            }
+            if (change == "replacement part")
+            {
+                Assert.True(to.RemovePart(to.GetPart<LiquidVesselPart>()));
+                to.AddPart(new LiquidVesselPart { LiquidId = "water", Volume = 1, Capacity = 12 });
+            }
+            if (change == "source swap") from = Skin(1);
+            var before = (Units(from), Units(to));
+            Assert.False(Act(from, command));
+            Assert.AreEqual(before, (Units(from), Units(to)));
+        }
+
         [TestCase(false)] [TestCase(true)] public void CarriedWaterTransferConservesBothOwnersAndCapsDestination(bool fromFlask)
         {
             var from = fromFlask ? Flask() : Skin(3); var to = fromFlask ? Skin(0, 2) : Flask(0, capacity: 2);
-            string command = Choice(from, "TransferWater|", a => a.Command == "TransferWater|" + Id(to));
+            string command = Choice(from, "TransferWater|", a => a.Command.EndsWith("|" + Id(to), StringComparison.Ordinal));
             Assert.True(Act(from, command)); Assert.AreEqual(1, Units(from)); Assert.AreEqual(2, Units(to));
             var copy = PartRoundTripHelper.RoundTripEntityViaTokenGraph(Actor);
             Assert.AreEqual(3, copy.GetPart<InventoryPart>().Objects.Sum(Units));
@@ -17,7 +41,7 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void EmptyingAFlaskIntoAnotherVesselKeepsTheReusableOwner()
         {
-            var from = Flask(1); var to = Skin(); Assert.True(Act(from, Choice(from, "TransferWater|", a => a.Command == "TransferWater|" + Id(to))));
+            var from = Flask(1); var to = Skin(); Assert.True(Act(from, Choice(from, "TransferWater|", a => a.Command.EndsWith("|" + Id(to), StringComparison.Ordinal))));
             Assert.AreEqual(0, Units(from)); Assert.AreEqual("", from.GetPart<LiquidVesselPart>().LiquidId); Assert.Contains(from, Pack.Objects); Assert.AreEqual(1, Units(to));
         }
         [TestCase("acid")] [TestCase("foreign")] [TestCase("self")]

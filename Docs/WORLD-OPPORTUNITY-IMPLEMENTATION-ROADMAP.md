@@ -1,3 +1,5 @@
+**Outdoor work — two small water supplies.** The same finite cleanup can use a flask, a skin or two single measures. At the Workshop a transfer alone allowed 35 acid to dry. Rinsing removed 20 more. No health difference claimed. [Play evidence](Verification/MachineSystems/SplitRinse20261215/README.md)
+
 **Outdoor decisions — stay at the lake or move on.** The bank and carried net give the same remaining time, with a set trap as an alternative while fish remain. Both perch types covered in tests and ordinary perch in live play. [Play evidence](Verification/MachineSystems/ShoalReturn20261215/README.md)
 
 **Environmental actions — clear, freeze or electrify a film.** Brine on grass exposes the different costs and consequences of four actions. A separate ordinary oil trial verified removing a slick and crossing the cleared square after Continue. [Play evidence](Verification/MachineSystems/GroundFilmChoices20261215/README.md)

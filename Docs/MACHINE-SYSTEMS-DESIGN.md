@@ -1,3 +1,5 @@
+**Finite rinsing.** One vessel with two clean water or a named pair holding one each pays one action. Both sources, coating and target must still match. Only paid wetness announces itself. Transfer names its receiver and binds the previewed quantities. [Play evidence](Verification/MachineSystems/SplitRinse20261215/README.md)
+
 **Fishing time.** Estimate the return of fish rings from the last cast. Stock replenishment has its own clock. Quiet and thin water retain their own limits. Use the common world duration wording for the shore and temporary repairs. [Play evidence](Verification/MachineSystems/ShoalReturn20261215/README.md)
 
 **Ground work shares a target without sharing a verb.** Show removal, freezing and electrification directly. Group actual spreading choices and preview the liquid’s own traits. Compact camp menus distinguish the film to be removed. Physical and save rules unchanged. [Play evidence](Verification/MachineSystems/GroundFilmChoices20261215/README.md)

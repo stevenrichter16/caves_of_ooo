@@ -218,27 +218,11 @@ namespace CavesOfOoo.Core
 
         static IEnumerable<(Entity Vessel, int Initial, int Capacity, string Name, int Number)> WaterReceivers(Entity actor, InventoryPart pack)
         {
-            var candidates = new List<(Entity Vessel, int Initial, int Capacity, string Name)>();
+            var candidates = new List<(Entity Vessel, int Initial, int Capacity)>();
             foreach (var vessel in pack.Objects)
-            {
-                if (!CanReceiveWater(actor, vessel, out int initial, out int capacity) || initial >= capacity) continue;
-                string name = StorageLabels.WithMark(vessel, InventoryPart.GetUnitDisplayName(vessel));
-                candidates.Add((vessel, initial, capacity, name));
-            }
-
-            // The world menu collapses rows with identical titles. Preserve an exact choice for every receiver.
-            foreach (var sameTitle in candidates.GroupBy(candidate => (candidate.Name, candidate.Initial, candidate.Capacity)))
-            {
-                int number = 0;
-                bool repeated = sameTitle.Count() > 1;
-                foreach (var candidate in sameTitle)
-                {
-                    string name = repeated
-                        ? StorageLabels.WithMark(candidate.Vessel, InventoryPart.GetUnitDisplayName(candidate.Vessel) + " " + ++number)
-                        : candidate.Name;
-                    yield return (candidate.Vessel, candidate.Initial, candidate.Capacity, name, number);
-                }
-            }
+                if (CanReceiveWater(actor, vessel, out int initial, out int capacity) && initial < capacity)
+                    candidates.Add((vessel, initial, capacity));
+            return WaterTransferActions.NameVessels(candidates);
         }
 
         static bool CanReceiveWater(Entity actor, Entity vessel, out int units, out int capacity)

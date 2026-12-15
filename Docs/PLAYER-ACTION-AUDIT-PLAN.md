@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Compare rinsing a visible acid coat with two measures in one container versus one in each of two carried containers. Try both the water and the affected square. Check whether transferring already solves this and whether a player can tell. Keep water finite, preserve other effects and avoid disclosing hidden targets.
+Check underfoot planting on the active acid pool compared with the grass beside it. Two ordinary seeds actually made crops in that pool. Keep watered soil, prepared beds, existing crops and legitimate water fittings distinct.
+
+## Rinsing with the last water in two flasks
+
+C and the carried water can use the same pair. Explicit transfers distinguish the partial receiver from empty flasks. Both menus and fresh Continue verified. [Play evidence](Verification/MachineSystems/SplitRinse20261215/README.md)
 
 ## When to look for fish rings
 
