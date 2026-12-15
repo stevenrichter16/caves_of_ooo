@@ -1,3 +1,7 @@
+## December 15, 2026 · One flask between two pools
+
+The peat bank and adjacent mire already offered correct choices. Examine now avoids repeating the ground summary. A drink followed by a one-measure top-up and the separate mire branch survived the relevant checks. All 152 focused cases passed. Private Mac and traveler copy. Current public package remains at 88e44dbb4. [Play evidence](Verification/MachineSystems/PeatWater20261215/README.md)
+
 ## December 15, 2026 · Greatdew on the way to the house
 
 At Sodden the two-step detour stayed at 40/40. The direct step caught the traveler. Refused steps spent no time, three waits and a drink used the four turns and acid persisted on leaving. All 307 focused cases passed. Private player and traveler-copy Continue verified. The public Mac still stops at 88e44dbb4. [Play evidence](Verification/MachineSystems/DewStep20261215/README.md)

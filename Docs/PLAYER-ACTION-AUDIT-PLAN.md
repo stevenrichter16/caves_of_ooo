@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Compare the real peat bog west of the house in Sodden with nearby mire. Is it clear what a traveler can take and use with an empty vessel, from either the ground or the pack? Check actual liquid identity and costs. Keep separate the question of whether a rinse can help corrosion from the plant.
+Use the earned full glass at ~/coo-verification/runs/PeatWater20261215/second-passed. The traveler is rooted and corroding in Sodden. Compare Rinse acid, Drench yourself and waiting. Direct corrosion and deposited liquid have different effects. Check the benefit for a real water cost, self and reachable companions, time, partial cases and combined conditions before extending the shared action.
+
+## Choose between water and mire
+
+The pack already offered both supplies. Peat water went from 70 to 66 and then 65 after a sip and top-up. Mire remained separate. The shared surface reader no longer repeats the ground line and keeps the relevant warnings and wicking directions. All 152 focused cases passed. [Play evidence](Verification/MachineSystems/PeatWater20261215/README.md)
 
 ## Read the greatdew before crossing
 

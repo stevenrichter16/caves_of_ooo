@@ -1,3 +1,7 @@
+## December 15, 2026 · Choosing a source in Sodden
+
+At a bank between two supplies the returned flask can collect either. Ground and pack agree on the water cost. Show the ground once and keep distinct effects in view. No new production rule. [Play evidence](Verification/MachineSystems/PeatWater20261215/README.md)
+
 ## December 15, 2026 · A choice on the approach
 
 The same entry warning applies at greatdew and wine-leaf sundew. Keep adjacent travel available, show the actual risk before entry and preserve the use of carried supplies while held. The learned detour in Sodden cost two ordinary steps. [Play evidence](Verification/MachineSystems/DewStep20261215/README.md)

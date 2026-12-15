@@ -5091,7 +5091,8 @@ namespace CavesOfOoo.Rendering
                 if (document == null) { MessageLog.Add("That selection is no longer available to examine."); return; }
             }
 
-            string surface = InventoryDecisionDetails.Surface(CurrentZone, cell, PlayerEntity);
+            // Both the pile summary and the individual reader already include the ground line.
+            string surface = InventoryDecisionDetails.Surface(CurrentZone, cell, PlayerEntity, includeGroundSummary: false);
             if (!pile && CellStatusReadout.TryFireLines(target, out _, out _)) surface = null;
             if (!string.IsNullOrEmpty(surface)) text += "\n\nSurface details\n" + surface;
 

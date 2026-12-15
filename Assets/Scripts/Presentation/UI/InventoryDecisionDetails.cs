@@ -230,11 +230,14 @@ namespace CavesOfOoo.Rendering
             var effects = actor.GetPart<StatusEffectsPart>()?.GetAllEffects();
             return "Current effects\n\n" + (effects == null || effects.Count == 0 ? "No current effects." : string.Join("\n\n", effects.Where(e => e != null).Select(EffectDescriber.Describe)));
         }
-        public static string Surface(Zone zone, Cell cell, Entity viewer = null)
+        public static string Surface(Zone zone, Cell cell, Entity viewer = null, bool includeGroundSummary = true)
         {
             if (zone == null || cell == null || cell.ParentZone != zone || zone.GetCell(cell.X, cell.Y) != cell || !cell.IsVisible || !cell.Explored) return null;
             var state = zone.TileState.Get(cell.X, cell.Y); if (state == null) return null;
-            var lines = new List<string>(); string ground = CellStatusReadout.GroundLine(zone, cell); if (ground != null) lines.Add(ground);
+            var lines = new List<string>();
+            // Wicking still needs a disclosed ground state when the caller already printed it.
+            string ground = CellStatusReadout.GroundLine(zone, cell);
+            if (includeGroundSummary && ground != null) lines.Add(ground);
             var seen = new HashSet<string>();
             foreach (var layer in state.Coatings.Concat(state.Residues))
             {

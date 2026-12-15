@@ -81,6 +81,77 @@ namespace CavesOfOoo.Tests
             AssertNoWick(Surface(cell, Actor));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void WorldExamine_ExplainsOneOilFilmOnceAndKeepsTheWickChoice(bool pile)
+        {
+            var pith = Carry("PrismreedPith");
+            var target = Place("SalvagedTimber");
+            if (pile) Place("DriedMeat");
+            var cell = OilFilm(NearX);
+            int before = Clock.TickCount;
+            var text = Examine(target, cell, pile);
+            StringAssert.Contains("slip chance", text);
+            StringAssert.Contains("Wick this thin", text);
+            Assert.AreEqual(1, CountOf(text, "On the ground:"), text);
+            Assert.AreEqual(before, Clock.TickCount);
+            CollectionAssert.Contains(Pack.Objects, pith);
+            Assert.AreEqual(FilmTurns, Zone.TileState.CoatingTurns(NearX, GroundY, "oil"));
+            cell.IsVisible = false;
+            var hidden = Examine(target, cell, pile);
+            StringAssert.DoesNotContain("slip chance", hidden);
+            AssertNoWick(hidden);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void WorldExamine_KeepsOneGroundSummaryAndOnlyAdditionalFactsForEachLiquid(bool residue)
+        {
+            var item = Place("SalvagedTimber");
+            var cell = Zone.GetCell(NearX, GroundY);
+            cell.IsVisible = cell.Explored = true;
+            var definitions = UnityEngine.Resources.LoadAll<UnityEngine.TextAsset>("Content/Data/LiquidDefinitions");
+            int checkedCount = 0;
+            foreach (var source in definitions)
+            foreach (var def in UnityEngine.JsonUtility.FromJson<LiquidDefinitionCollection>(source.text).Liquids)
+            {
+                Zone.TileState.Clear(NearX, GroundY);
+                if (residue) Zone.TileState.WriteResidue(NearX, GroundY, def.Id, FilmTurns);
+                else Zone.TileState.WriteCoating(NearX, GroundY, def.Id, FilmTurns);
+                string summary = CellStatusReadout.GroundLine(Zone, cell);
+                Assert.IsNotEmpty(summary, def.Id);
+                string standalone = Surface(cell, Actor);
+                StringAssert.StartsWith(summary, standalone, def.Id);
+                string facts = standalone.Substring(summary.Length).Trim();
+                string text = Examine(item, cell, false);
+                Assert.AreEqual(1, CountOf(text, summary), def.Id + " " + text);
+                if (facts.Length == 0) StringAssert.DoesNotContain("Surface details", text, def.Id);
+                else StringAssert.Contains(facts, text, def.Id);
+                checkedCount++;
+            }
+            Assert.Greater(checkedCount, 0);
+            Assert.AreEqual(LiquidRegistry.Count, checkedCount);
+        }
+
+        static int CountOf(string text, string value)
+            => text.Split(new[] { value }, System.StringSplitOptions.None).Length - 1;
+
+        string Examine(Entity target, Cell cell, bool pile)
+        {
+            var host = new UnityEngine.GameObject("surface reader");
+            try
+            {
+                var input = host.AddComponent<InputHandler>();
+                input.PlayerEntity = Actor;
+                input.CurrentZone = Zone;
+                var read = typeof(InputHandler).GetMethod("OpenWorldExamineReader",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                read.Invoke(input, new object[] { target, cell, pile });
+                return MessageLog.GetLast();
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
+        }
+
         Cell OilFilm(int x)
         {
             Place("Grass", x, GroundY);

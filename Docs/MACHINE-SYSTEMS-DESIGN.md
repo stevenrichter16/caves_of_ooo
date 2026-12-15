@@ -1,3 +1,7 @@
+## December 15, 2026 · Ground information at a collection site
+
+The common Examine reader keeps one ground summary and adds the liquid effects and any applicable wicking advice. The same flask drew water or bog mire from neighboring squares, leaving separate source balances. This is a reader change only. All machine statuses remain unchanged. [Play evidence](Verification/MachineSystems/PeatWater20261215/README.md)
+
 ## December 15, 2026 · Entering a hazardous plant
 
 The visible snare gives its own duration and acid warning. Movement refusal reports the current hold and usable alternatives without spending a turn. The effect and the plant can outlast one another. No machine status changed. [Play evidence](Verification/MachineSystems/DewStep20261215/README.md)
