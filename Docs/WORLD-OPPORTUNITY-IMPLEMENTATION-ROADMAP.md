@@ -1,3 +1,5 @@
+**Local processing — choose among visible supplies.** A spent vent, fresh ash and independent multi-cell pools now have distinct pack choices without changing tray budgets, reach or daily renewal. [Play evidence](Verification/MachineSystems/ScraperChoice20261215/README.md)
+
 **Second pass — Save water or grow now.** A field reader distinguishes a useful shower from one the bed has already received. A single flask measure can still buy real growth. [Play evidence](Verification/MachineSystems/ReplantedRain20261215/README.md)
 
 **Second pass — Mark the way back.** The traveler can see when to clear the ground, move, or keep silver sand for slippery footing. The placed note reflects the author’s choice and makes no claim about the route ahead. [Play evidence](Verification/MachineSystems/SandTrail20261215/README.md)

@@ -1,3 +1,5 @@
+**December 15 — Choose a deposit with the scraper.** A spent vent no longer hides usable ash. Pack and C each took one grain at 2630. Two connected pools offered one choice apiece. Both payments survived Continue. All 516 focused cases passed. Private player only. [Play evidence](Verification/MachineSystems/ScraperChoice20261215/README.md)
+
 **December 15 — Rain on a replanted bed.** The reader now explains that the bed has already caught as much rain as it can for now. Waiting left growth paused. One measure started growth and Continue kept the empty flask. The 431 focused checks and an overlapping 155 on final wording passed. [Play evidence](Verification/MachineSystems/ReplantedRain20261215/README.md)
 
 **December 15 — Sand marks.** A loose torch explained the missing trail notes in the pack and underfoot. One step south, either control spent a single sand for the same north mark. Continue kept it and brushing gave no refund. All 325 focused tests passed. [Play evidence](Verification/MachineSystems/SandTrail20261215/README.md)

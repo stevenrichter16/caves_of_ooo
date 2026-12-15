@@ -13,7 +13,7 @@ namespace CavesOfOoo.Core
     /// the scraper is immediate and loud: every scrape rings through the stone (<see cref="Noise.Mark"/>), which is how eyeless sound-hunters find you. Because the frost vents and ice sheets are underground, it is also how
     /// a player carries cold out of the deep, where a camp kit cannot be set. Nothing is spent but the time and the noise; the catch is unsellable like every free reagent.
     /// <para>It is used where the source is: press C beside the vent, pool or ice and the source's own menu offers "scrape ..." (<see cref="AddCellRows"/>), run by the scraper in the pack, so the pack is never opened. The row names
-    /// the exact source it was drawn for. The pack menu likewise quotes the nearest visible, reachable source within two cells.</para>
+    /// the exact source it was drawn for. The pack offers the nearest visible, reachable face of each distinct deposit within two cells.</para>
     /// </summary>
     public sealed class ScraperPart : Part, IDescribeUse, IInventoryActionReceiptOwner
     {
@@ -124,10 +124,10 @@ namespace CavesOfOoo.Core
         /// <summary>How to use it, what it needs and what it costs, from the live constants (the owner, 2026-11-21); the "right now" line is built from <see cref="AddRow"/>'s own row.</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Carry it to a visible source. Open the source's C menu and choose Scrape.");
-            guide.Needs.Add("a steam vent, ash bed, frost vent, ice sheet, or a pool of brine, acid or mire within one step");
+            guide.How.Add("Choose a deposit from the scraper in your pack. Up close, choose Scrape in the source's C menu.");
+            guide.Needs.Add("a visible steam vent, ash bed, frost vent, ice sheet or pool of brine, acid or mire. Stay within one step for C or within " + ProofingSources.Reach + " cells for the pack");
             guide.Limits.Add("Each scrape takes one grain and makes noise that eyeless hunters can hear.");
-            guide.Notes.Add("The pack offers the nearest visible source within " + ProofingSources.Reach + " cells with a clear path.");
+            guide.Notes.Add("The pack lists each deposit within " + ProofingSources.Reach + " cells with a clear path. Connected patches that give the same material share one entry.");
             guide.Notes.Add("A source holds " + SourceStockPart.MinCapacity + " to " + SourceStockPart.MaxCapacity
                 + " grains and recovers one each day. A settling tray draws on the same supply. What you scrape cannot be sold.");
             var actor = context.Viewer; if (actor == null) return;
@@ -196,24 +196,72 @@ namespace CavesOfOoo.Core
 
         bool Usable(Entity actor, Zone zone) => CanAct(actor, zone) && WorldResourceActions.Carried(actor, ParentEntity, single: true);
 
-        /// <summary>The row's words for one source: what it would take and from what, and how much the source has left (read, never made: an untouched source's stock is not created by looking).</summary>
-        static string Label(Zone zone, Entity near, ProofingElement kind, out int left)
-        {
-            var holder = ProofingSources.StockHolder(zone, near, kind); var stock = holder.GetPart<SourceStockPart>();
-            left = stock != null ? stock.AvailableAt(WorldClock.CurrentTick) : SourceStockPart.CapacityFor(zone, holder);
-            return "scrape " + SettlingTrayPart.ReagentName(kind) + " from the " + near.GetDisplayName();
-        }
+        static string Label(Entity face, ProofingElement kind)
+            => "scrape " + SettlingTrayPart.ReagentName(kind) + " from the " + face.GetDisplayName();
+
+        // Looking at an untouched source must not create or advance stock.
+        static bool HasStock(Entity holder) => holder.GetPart<SourceStockPart>() is not { } stock
+            || stock.AvailableAt(WorldClock.CurrentTick) > 0;
 
         static string SpentReason(Entity near)
             => "The shared catch at the " + near.GetDisplayName() + " is spent for now. It gives a little more each day.";
 
+        static string Offset(Cell from, Cell to)
+        {
+            int x = to.X - from.X, y = to.Y - from.Y;
+            if (x == 0 && y == 0) return "here";
+            string vertical = y < 0 ? "N" : y > 0 ? "S" : "";
+            string horizontal = x < 0 ? "W" : x > 0 ? "E" : "";
+            int dx = Math.Abs(x), dy = Math.Abs(y);
+            if (dx != 0 && dy != 0 && dx != dy) return dy + vertical + " " + dx + horizontal;
+            int distance = Math.Max(dx, dy);
+            return (distance > 1 ? distance.ToString() : "") + vertical + horizontal;
+        }
+
         void AddRow(Entity actor, Zone zone, InventoryActionList actions)
         {
             if (actions == null || !Usable(actor, zone)) return;
-            var near = FindPackSource(zone, zone.GetEntityCell(actor), out var kind); if (near == null) return;
-            string label = Label(zone, near, kind, out int left);
-            if (left > 0) actions.AddActionWithHint("ScrapeSource", label, Quote(PackPrefix, zone, near), Hint, 's', 20, false, ActionTime.OneAction);
-            else actions.AddDisabled("ScrapeSource", label, "spent", SpentReason(near), 's', 20);
+            var origin = zone.GetEntityCell(actor);
+            if (origin == null) return;
+            var faces = new List<(Entity source, ProofingElement kind, int distance)>();
+            const int reach = ProofingSources.Reach;
+            for (int y = origin.Y - reach; y <= origin.Y + reach; ++y)
+                for (int x = origin.X - reach; x <= origin.X + reach; ++x)
+                {
+                    var cell = zone.GetCell(x, y);
+                    if (cell == null || !RouteWorkMenu.Visible(cell)) continue;
+                    foreach (var source in cell.Objects)
+                    {
+                        var kind = ProofingSources.ElementOf(source);
+                        if (kind != null && CanReachSource(zone, origin, source, reach))
+                            faces.Add((source, kind, Math.Max(Math.Abs(x - origin.X), Math.Abs(y - origin.Y))));
+                    }
+                }
+            if (faces.Count == 0) return;
+            faces.Sort((a, b) => a.distance != b.distance ? a.distance.CompareTo(b.distance)
+                : string.CompareOrdinal(a.source.ID, b.source.ID));
+            var covered = new HashSet<Entity>();
+            var deposits = new List<(Entity face, ProofingElement kind, bool ready)>();
+            foreach (var (face, kind, _) in faces)
+            {
+                if (covered.Contains(face)) continue;
+                var holder = ProofingSources.StockHolder(zone, face, kind, covered);
+                deposits.Add((face, kind, HasStock(holder)));
+            }
+
+            char key = 's';
+            foreach (var (face, kind, ready) in deposits)
+            {
+                string label = Label(face, kind);
+                if (deposits.Count > 1) label += " (" + Offset(origin, zone.GetEntityCell(face)) + ")";
+                if (!ready)
+                    actions.AddDisabled(Command, label, "spent", SpentReason(face), '\0', 19);
+                else
+                {
+                    actions.AddActionWithHint(Command, label, Quote(PackPrefix, zone, face), Hint, key, 20, false, ActionTime.OneAction);
+                    key = '\0';
+                }
+            }
         }
 
         /// <summary>
@@ -228,8 +276,8 @@ namespace CavesOfOoo.Core
             foreach (var e in cell.Objects.ToArray())
             {
                 var kind = ProofingSources.ElementOf(e); if (kind == null || !CanReachSource(zone, origin, e, 1)) continue;
-                string label = Label(zone, e, kind, out int left);
-                if (left > 0) actions.AddActionWithHint("ScrapeSource", label, Quote(CellPrefix, zone, e), Hint, '\0', 20, false, ActionTime.OneAction);
+                string label = Label(e, kind);
+                if (HasStock(ProofingSources.StockHolder(zone, e, kind))) actions.AddActionWithHint("ScrapeSource", label, Quote(CellPrefix, zone, e), Hint, '\0', 20, false, ActionTime.OneAction);
                 else actions.AddDisabled("ScrapeSource", label, "spent", SpentReason(e), '\0', 20);
             }
         }

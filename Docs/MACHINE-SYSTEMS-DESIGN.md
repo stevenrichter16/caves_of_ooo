@@ -1,3 +1,5 @@
+**One scraper choice per reachable supply.** The carried tool offers a visible face for each independent stock. Connected faces share an entry, with compass offsets when there is a choice. The command stays tied to that exact face. Trays retain nearest-source selection. [Play evidence](Verification/MachineSystems/ScraperChoice20261215/README.md)
+
 **Current rain on a bed.** Describe the bed’s allowance for this shower next to soil moisture. A previous crop may have used the allowance. Shelter and current weather take precedence over older observations. [Play evidence](Verification/MachineSystems/ReplantedRain20261215/README.md)
 
 **Marking a route.** A valid carried silver sand offers one explanation when seven trail notes share a blocked surface. Only disclosed items and marks get specific advice. Grit and marking retain their own costs. [Play evidence](Verification/MachineSystems/SandTrail20261215/README.md)

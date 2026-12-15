@@ -47,6 +47,11 @@ namespace CavesOfOoo.Core
         /// Multiple legacy holders elect the lowest (y, x, ID), never sum their budgets; the others remain dormant while connected. Lookup does not migrate or mutate saved state.
         /// </summary>
         public static Entity StockHolder(Zone zone, Entity source, ProofingElement element)
+            => StockHolder(zone, source, element, null);
+
+        // A picker visiting several faces of the same deposit only needs one flood fill.
+        // Members can extend beyond sight. Use this set for deduplication only.
+        internal static Entity StockHolder(Zone zone, Entity source, ProofingElement element, HashSet<Entity> members)
         {
             var start = zone?.GetEntityCell(source); if (start == null || element == null) return source;
             var seen = new HashSet<(int, int)> { (start.X, start.Y) }; var queue = new Queue<(int x, int y)>(); queue.Enqueue((start.X, start.Y));
@@ -59,6 +64,7 @@ namespace CavesOfOoo.Core
                 {
                     var e = cell.Objects[i]; var kind = KindOf(e, false);
                     if (kind == null || !string.Equals(kind.Id, element.Id, StringComparison.OrdinalIgnoreCase)) continue;
+                    members?.Add(e);
                     if (here == null || string.CompareOrdinal(e.ID, here.ID) < 0) here = e;
                     var stock = e.GetPart<SourceStockPart>();
                     if (stock != null && stock.ParentEntity == e

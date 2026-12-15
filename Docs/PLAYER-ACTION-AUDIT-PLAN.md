@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Change biome and action. Beside multiple visible deposits, can a carried scraper reach the same fresh source as C when its nearest source is spent? The pack currently resolves one source by distance and identity. Compare separate and shared stocks before changing anything. Reuse the Beating brine-rim evidence.
+Check ground cleanup when a carried material can add another layer. Compare an existing oil slick with brine on grass. Look for actions that the ground menu files under an opposite verb. Preserve ordinary spreading and verify which layer is removed.
+
+## Choose a reachable deposit from the scraper
+
+Two visible supplies now give two pack choices even when one is spent. C and the pack both took the ash. Continue kept the exact shared supply and output. All 516 focused checks passed. [Play evidence](Verification/MachineSystems/ScraperChoice20261215/README.md)
 
 ## Rain after replanting
 

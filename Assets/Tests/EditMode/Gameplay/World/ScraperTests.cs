@@ -48,6 +48,101 @@ namespace CavesOfOoo.Tests
             var scraper = Carry("Scraper"); Assert.IsEmpty(Rows(scraper)); Source("SteamVent", 13, 10); Assert.IsEmpty(Rows(scraper), "three cells away is out of reach"); Source("SteamVent", 12, 10); Assert.AreEqual(1, Rows(scraper).Length);
         }
 
+        [TestCase("SteamVent", "VentScale")] [TestCase("AshBed", "VentScale")]
+        [TestCase("FrostVent", "RimeFlake")] [TestCase("IceSheet", "RimeFlake")]
+        [TestCase("BrinePool", "BrineCrust")] [TestCase("AcidPool", "AcidCrust")] [TestCase("MirePool", "AcidCrust")]
+        public void ScraperChoiceSpentNeighbourCannotHideAnIndependentDeposit(string blueprint, string reagent)
+        {
+            var spent = Source("SteamVent", 11, 10);
+            var stock = SourceStockPart.For(Zone, spent, WorldClock.CurrentTick);
+            stock.Available = 0;
+            var available = Source(blueprint, 8, 10);
+            var scraper = Carry("Scraper");
+
+            var choices = Rows(scraper);
+            Assert.AreEqual(2, choices.Length);
+            var live = choices.Single(row => !row.IsDisabled);
+            var blocked = choices.Single(row => row.IsDisabled);
+            Assert.AreEqual("spent", blocked.DisabledCode);
+            Assert.AreEqual('s', live.Key);
+            Assert.AreEqual('\0', blocked.Key);
+            StringAssert.Contains("2W", live.Display);
+            StringAssert.Contains(Id(available), live.Command);
+            Assert.IsNull(Stock(available));
+            Assert.AreSame(spent, ProofingSources.Find(Zone, Zone.GetEntityCell(Actor), out _));
+            Assert.IsEmpty(ScrapeRows(Menu(available, 8, 10)), "C is still adjacent only.");
+            Assert.True(Act(scraper, live.Command));
+            Assert.AreEqual(1, Got(reagent));
+            Assert.AreEqual(0, stock.Available);
+            Assert.AreEqual(Stock(available).Capacity - 1, Stock(available).Available);
+            Assert.True(Heard());
+        }
+
+        [Test] public void ScraperChoiceTwoLiveSourcesPermitAnExplicitNonDefaultSelection()
+        {
+            var vent = Source("SteamVent", 11, 11);
+            var ash = Source("AshBed", 11, 9);
+            var scraper = Carry("Scraper");
+            var choices = Rows(scraper);
+            Assert.AreEqual(2, choices.Length);
+            Assert.AreEqual(1, choices.Count(row => row.Key == 's'));
+            var north = choices.Single(row => row.Display.Contains("NE"));
+            var south = choices.Single(row => row.Display.Contains("SE"));
+            StringAssert.Contains(Id(ash), north.Command);
+            StringAssert.Contains(Id(vent), south.Command);
+            Assert.True(Act(scraper, north.Command));
+            Assert.AreEqual(1, Got("VentScale"));
+            Assert.AreEqual(Stock(ash).Capacity - 1, Stock(ash).Available);
+            Assert.IsNull(Stock(vent));
+        }
+
+        [TestCase("AcidPool", "MirePool")] [TestCase("AshBed", "SteamVent")]
+        [TestCase("FrostVent", "IceSheet")] [TestCase("BrinePool", "BrinePool")]
+        public void ScraperChoiceOneSharedSupplyUsesOnlyItsNearestVisibleFace(string anchorType, string faceType)
+        {
+            var hidden = Source(anchorType, 12, 8);
+            Zone.GetEntityCell(hidden).IsVisible = false;
+            var farther = Source(faceType, 12, 9);
+            var face = Source(faceType, 11, 10);
+            var scraper = Carry("Scraper");
+            for (int read = 0; read < 2; ++read)
+            {
+                var row = Rows(scraper).Single();
+                StringAssert.Contains("ScrapePack|" + Id(face) + "|", row.Command);
+                StringAssert.Contains(face.GetDisplayName(), row.Display);
+                if (anchorType != faceType) StringAssert.DoesNotContain(hidden.GetDisplayName(), row.Display);
+                Assert.IsNull(Stock(hidden));
+                Assert.IsNull(Stock(farther));
+                Assert.IsNull(Stock(face));
+            }
+            Assert.True(Act(scraper, Rows(scraper).Single().Command));
+            var shared = Stock(hidden);
+            Assert.AreEqual(shared.Capacity - 1, shared.Available);
+            Assert.IsNull(Stock(face));
+            shared.Available = 0;
+            Assert.True(Rows(scraper).Single().IsDisabled);
+        }
+
+        [Test] public void ScraperChoiceDepletedSelectionNeverSwitchesToTheOtherLiveDeposit()
+        {
+            var first = Source("BrinePool", 9, 10);
+            var second = Source("BrinePool", 11, 10);
+            var scraper = Carry("Scraper");
+            var rows = Rows(scraper);
+            Assert.AreEqual(2, rows.Length);
+            Assert.AreNotEqual(rows[0].Display, rows[1].Display);
+            var chosen = rows.Single(row => row.Command.StartsWith("ScrapePack|" + Id(second) + "|"));
+            SourceStockPart.For(Zone, second, WorldClock.CurrentTick).Available = 0;
+            Assert.False(Act(scraper, chosen.Command));
+            Assert.False(Heard());
+            Assert.IsNull(Stock(first));
+            Assert.AreEqual(0, Got("BrineCrust"));
+            SourceStockPart.For(Zone, first, WorldClock.CurrentTick).Available = 0;
+            var spent = Rows(scraper);
+            Assert.AreEqual(2, spent.Length);
+            Assert.True(spent.All(row => row.IsDisabled && row.Key == '\0'));
+        }
+
         [TestCase("fog")]
         [TestCase("unexplored")]
         [TestCase("hidden-render")]
