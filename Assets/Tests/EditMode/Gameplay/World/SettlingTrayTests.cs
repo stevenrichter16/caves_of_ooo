@@ -616,6 +616,130 @@ namespace CavesOfOoo.Tests
             Pack.MaxWeight = Pack.GetCarriedWeight(); Assert.False(Act(tray, TakeRow(tray).Command)); Assert.AreEqual(2, Part(tray).Held, "a full pack takes nothing and changes nothing");
         }
 
+        InventoryAction PackedGather(Entity tray) => Actions(tray).SingleOrDefault(a => a.Name == "UnpackTray");
+
+        [TestCase("SteamVent", "VentScale", "heat")] [TestCase("AshBed", "VentScale", "heat")]
+        [TestCase("FrostVent", "RimeFlake", "cold")] [TestCase("IceSheet", "RimeFlake", "cold")]
+        [TestCase("BrinePool", "BrineCrust", "electric")] [TestCase("AcidPool", "AcidCrust", "acid")] [TestCase("MirePool", "AcidCrust", "acid")]
+        public void PackedTrayKeepsTheOriginalCatchThroughTravel(string blueprint, string reagent, string element)
+        {
+            var source = Source(blueprint);
+            var tray = SetTray();
+            var pan = Part(tray);
+            Assert.IsNull(PackedGather(tray));
+            Days(1.1);
+            Assert.True(Act(tray, World(tray).Single(a => a.Name == "TakeUpFixture").Command));
+            Assert.AreEqual((2, element), (pan.Held, pan.Element));
+            var stock = source.GetPart<SourceStockPart>();
+            var paid = (stock.Available, stock.LastTick, pan.LastTick, pan.Progress);
+            Assert.True(wild.MoveEntity(Actor, 10, 8));
+            var other = Source(element == "cold" ? "SteamVent" : "FrostVent", 10, 9, rich: false);
+            Days(3);
+            var offered = PackedGather(tray);
+            Assert.NotNull(offered);
+            Assert.AreEqual(ActionTime.OneAction, offered.Time);
+            Assert.That(offered.Display, Does.Contain("2").And.Contain(Factory.GetBlueprint(reagent).Parts["Render"]["DisplayName"]));
+            StringAssert.Contains("Gather", Guide(tray));
+            Assert.True(Act(tray, offered.Command));
+            Assert.AreEqual(2, Got(reagent));
+            Assert.Zero(Collected.Where(c => c != reagent).Sum(Got));
+            Assert.True(Pack.Objects.Single(o => o.BlueprintName == reagent).HasTag("NoTrade"));
+            Assert.AreEqual((0, ""), (pan.Held, pan.Element));
+            Assert.Contains(tray, Pack.Objects);
+            Assert.IsNull(PackedGather(tray));
+            Assert.False(Act(tray, offered.Command));
+            Assert.AreEqual(paid, (stock.Available, stock.LastTick, pan.LastTick, pan.Progress));
+            Assert.IsNull(other.GetPart<SourceStockPart>());
+        }
+
+        [TestCase("heat", "VentScale")] [TestCase("cold", "RimeFlake")]
+        [TestCase("acid", "AcidCrust")] [TestCase("electric", "BrineCrust")]
+        public void PackedTrayQuotesWhatFitsAndKeepsTheRest(string element, string reagent)
+        {
+            var kit = Carry("CampSettlingTray");
+            Assert.IsNull(PackedGather(kit));
+            var pan = Part(kit);
+            pan.Element = element;
+            pan.Held = 3;
+            var stack = Carry(reagent);
+            int weight = Pack.GetCarriedWeight();
+            var all = PackedGather(kit);
+            Assert.NotNull(all);
+            Pack.MaxWeight = weight;
+            Assert.True(PackedGather(kit).IsDisabled);
+            StringAssert.Contains("room", PackedGather(kit).DisabledReason);
+            Assert.False(Act(kit, all.Command));
+            Pack.MaxWeight += HandlingService.GetWeight(stack);
+            Assert.False(Act(kit, all.Command));
+            var one = PackedGather(kit);
+            StringAssert.Contains("1", one.Display);
+            Assert.True(Act(kit, one.Command));
+            Assert.AreEqual((2, element), (pan.Held, pan.Element));
+            Assert.AreEqual(2, stack.GetPart<StackerPart>().StackCount);
+            Pack.MaxWeight = -1;
+            Assert.False(Act(kit, one.Command));
+            Assert.True(Act(kit, PackedGather(kit).Command));
+            Assert.AreEqual((0, ""), (pan.Held, pan.Element));
+            Assert.AreEqual(4, Got(reagent));
+        }
+
+        [TestCase("drop")] [TestCase("installed")] [TestCase("duplicate")] [TestCase("unknown")]
+        [TestCase("missing")] [TestCase("overfull")] [TestCase("swap")] [TestCase("placement")]
+        public void PackedTrayRejectsStaleOrInvalidContents(string change)
+        {
+            var tray = Carry("CampSettlingTray");
+            var pan = Part(tray);
+            pan.Element = "heat";
+            pan.Held = 2;
+            var row = PackedGather(tray);
+            Assert.NotNull(row);
+            switch (change)
+            {
+                case "drop": Assert.True(Pack.RemoveObject(tray)); Assert.True(wild.AddEntity(tray, AX, AY)); break;
+                case "installed": tray.AddPart(new InstallationMarkerPart()); break;
+                case "duplicate": tray.AddPart(new SettlingTrayPart()); break;
+                case "unknown": pan.Element = "unknown"; break;
+                case "missing": pan.Element = ""; break;
+                case "overfull": pan.Held = 5; break;
+                case "swap": pan.Element = "cold"; break;
+                case "placement": tray.GetPart<PackableFixturePart>().PlacementSerial++; break;
+            }
+            if (change != "swap" && change != "placement") Assert.IsNull(PackedGather(tray));
+            Assert.False(Act(tray, row.Command));
+            Assert.Zero(Collected.Sum(Got));
+        }
+
+        [TestCase("veto")] [TestCase("amount")] [TestCase("element")] [TestCase("capacity")] [TestCase("progress")]
+        public void PackedTrayInterruptionPreservesOtherChanges(string change)
+        {
+            var tray = Carry("CampSettlingTray");
+            var pan = Part(tray);
+            pan.Element = "heat";
+            pan.Held = 2;
+            var stack = Carry("VentScale");
+            int hp = Actor.GetStatValue("Hitpoints");
+            var row = PackedGather(tray);
+            Assert.NotNull(row);
+            bool staged = false;
+            Actor.AddPart(new LateFixturePickupProbe { Fixture = tray, Allow = change != "veto", Observe = () =>
+            {
+                staged = pan.Held == 2 && Got("VentScale") == 3;
+                Actor.GetStat("Hitpoints").Penalty++;
+                if (change == "amount") pan.Held++;
+                if (change == "element") pan.Element = "cold";
+                if (change == "progress") pan.Progress++;
+                if (change == "capacity") Pack.MaxWeight = Pack.GetCarriedWeight() - 1;
+            }});
+            Assert.False(Act(tray, row.Command));
+            Assert.True(staged);
+            Assert.AreEqual(hp - 1, Actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual(change == "amount" ? 3 : 2, pan.Held);
+            Assert.AreEqual(change == "element" ? "cold" : "heat", pan.Element);
+            Assert.AreEqual(change == "progress" ? 1 : 0, pan.Progress);
+            Assert.AreEqual(1, Got("VentScale"));
+            Assert.Contains(stack, Pack.Objects);
+        }
+
         [Test] public void TakingTheTrayUpBringsItUpToDateFirst_ItKeepsWhatItHeldAndSettlesNoMoreUntilSetDownAgain()
         {
             var vent = Source(); var tray = SetTray(); Days(1.1); Assert.AreEqual(0, Part(tray).Held, "fixture: nothing has reconciled the tray yet");

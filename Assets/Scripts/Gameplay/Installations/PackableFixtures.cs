@@ -160,6 +160,23 @@ namespace CavesOfOoo.Core
             return owner.GetPart<InstallablePart>()?.State != InstallablePart.Installed;
         }
 
+        /// <summary>A traveler can remove goods already collected by a loose kit.
+        /// This never authorizes operating a station from the pack.</summary>
+        internal static bool CanUnload<T>(Entity actor, Zone zone, T contents) where T : Part
+        {
+            var owner = contents?.ParentEntity;
+            var kit = owner?.GetPart<PackableFixturePart>();
+            return kit != null && kit.ParentEntity == owner && kit.SetTick == -1
+                && owner.GetPart<T>() == contents && owner.Parts.Count(p => p is T) == 1
+                && owner.Parts.Count(p => p is PackableFixturePart) == 1 && owner.Parts.Count(p => p is PhysicsPart) == 1
+                && owner.Parts.OfType<InstallablePart>().All(p => p.State == InstallablePart.Loose)
+                && !owner.HasPart<InstallationMarkerPart>() && IsInertKit(owner)
+                && PackableFixtureRegistry.Get(kit.Kind)?.Blueprint == owner.BlueprintName
+                && WorldResourceActions.ActorCurrent(actor, zone) && !string.IsNullOrEmpty(actor.ID)
+                && WorldResourceActions.Carried(actor, owner) && actor.GetPart<InventoryPart>().Objects.Contains(owner)
+                && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true;
+        }
+
         public bool TryBlock(Entity station, Zone zone, out string code)
         { code = IsInertKit(station) ? "loose" : null; return code != null; }
         /// <summary>The turn tick of the set-down; -1 while carried.</summary>

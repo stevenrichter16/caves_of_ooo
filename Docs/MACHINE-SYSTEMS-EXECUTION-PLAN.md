@@ -1,3 +1,5 @@
+**December 15 — A packed settling tray.** Two vent scales went into the original stack either beside the vent or three steps after lifting the tray. Continue kept all four and the vent stayed spent. All 517 focused checks passed. The full pack still required pressing an unavailable row for the reason. [Packed tray comparison](Verification/MachineSystems/PackedTray20261215/README.md)
+
 **December 15 — Take a packed catch.** At the Stump, lifting the trap and taking its perch cost two turns. Taking the perch directly cost one and left the trap in place. Fresh Continue kept the loose perch and empty packed trap. Both paths left six fish in the pond. 352 focused checks passed. [Retrieving a packed catch](Verification/MachineSystems/CarriedCatch20261215/README.md)
 
 **December 15 — Water and fire clay.** The two sari-snakes at Morrowfast now have distinct directions. After either choice and Continue, only the selected snake showed Soaked. A rolled-back rescue no longer flashes Wet. All 865 focused cases passed. Private Mac only. [Choosing the right creature](Verification/MachineSystems/DrenchDirection20261215/README.md)

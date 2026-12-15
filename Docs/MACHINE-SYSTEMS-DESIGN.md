@@ -1,3 +1,5 @@
+**Unloading a kit on the road.** A held catch belongs to the exact carried kit. Both trap and tray check that the traveler actually carries it. Take only the stored species or reagent that fits, without running the installation or drawing against the new location. [Packed tray comparison](Verification/MachineSystems/PackedTray20261215/README.md)
+
 **Recover the catch after moving camp.** The packed trap can release only the fish recorded at pickup. Show the actual species and how many fit. A shore is required to catch more. Recheck the original catch before transferring it so an interruption cannot erase a separate change. [Retrieving a packed catch](Verification/MachineSystems/CarriedCatch20261215/README.md)
 
 **A visible target before paying.** Use the direction to an exposed, reachable part of the creature. Recheck the exact recipient and whether a rescue would now provoke it. A paid status should announce itself only when the action succeeds. [Choosing the right creature](Verification/MachineSystems/DrenchDirection20261215/README.md)

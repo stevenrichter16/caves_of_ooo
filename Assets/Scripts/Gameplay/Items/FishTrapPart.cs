@@ -274,19 +274,7 @@ namespace CavesOfOoo.Core
 
         // Pickup already charged the pond. Opening this kit is a transfer of
         // that recorded catch, independent of the water or clock at this site.
-        bool CarriedKit(Entity actor, Zone zone)
-        {
-            var trap = ParentEntity;
-            var kit = trap?.GetPart<PackableFixturePart>();
-            return kit != null && kit.ParentEntity == trap && kit.SetTick == -1
-                && trap.GetPart<FishTrapPart>() == this && trap.Parts.Count(p => p is FishTrapPart) == 1
-                && trap.Parts.Count(p => p is PackableFixturePart) == 1 && trap.Parts.Count(p => p is PhysicsPart) == 1
-                && trap.Parts.OfType<InstallablePart>().All(p => p.State == InstallablePart.Loose)
-                && !trap.HasPart<InstallationMarkerPart>() && PackableFixturePart.IsInertKit(trap)
-                && PackableFixtureRegistry.Get(kit.Kind)?.Blueprint == trap.BlueprintName
-                && WorldResourceActions.ActorCurrent(actor, zone) && WorldResourceActions.Carried(actor, trap)
-                && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true;
-        }
+        bool CarriedKit(Entity actor, Zone zone) => PackableFixturePart.CanUnload(actor, zone, this);
 
         string PackedChoice(Entity actor, Zone zone, out int count)
         {

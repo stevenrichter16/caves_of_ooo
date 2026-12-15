@@ -135,6 +135,8 @@ The post and the range only place objects and call creatures through the ordinar
 
 ## 8. Reassessment, and the settling tray (2026-11-20)
 
+**Taking a tray with you.** Choose Gather on a packed tray to move as much of its settled material as fits into the pack. Leave the rest in the tray. Only a placed tray collects more. [Packed tray comparison](Verification/MachineSystems/PackedTray20261215/README.md)
+
 **A deployed tray shows when it can be worked.**
 
 The open pan has a visible mark when a catch can be gathered. A separate

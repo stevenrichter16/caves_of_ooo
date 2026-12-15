@@ -10,13 +10,16 @@ namespace CavesOfOoo.Core
     /// element every <see cref="CatchTicks"/> and never more than <see cref="MaxHeld"/> at a time, drawing each from the source's own place-bound stock (<see cref="SourceStockPart"/>, shared by every tray at that
     /// source). It spends nothing and a spent source gives it nothing. One kit serves every element in the proofing table: it reads what the world declares, not names. A tray holding one element will not mix another
     /// into the same pan until it is emptied. Time is reconciled when it is read, emptied or taken up, never by a timer on a zone that is not loaded; reading it changes nothing.
-    /// <para>Carried it is a kit (no rows, no catching); the clock starts at the set-down. What it holds stays in it when it is taken up.</para>
+    /// <para>A carried tray stops collecting. Its recorded contents can be gathered without setting it down again.</para>
     /// </summary>
-    public sealed class SettlingTrayPart : Part, IDescribeState, IDescribeUse
+    public sealed class SettlingTrayPart : Part, IDescribeState, IDescribeUse, IInventoryActionReceiptOwner
     {
         public override string Name => "SettlingTray";
 
         public const string Command = "GatherTray";
+        const string UnpackPrefix = "UnpackTray|";
+        static bool IsUnpack(string command) => command?.StartsWith(UnpackPrefix, StringComparison.Ordinal) == true;
+        public bool OwnsInventoryReceipt(string command) => IsUnpack(command) && ParentEntity?.GetPart<SettlingTrayPart>() == this;
         public const int MaxHeld = 4, CatchTicks = WorldClock.DayLengthTicks / 2, SoonTicks = 120;
 
         /// <summary>The element id of what the pan holds (empty when it holds nothing), how many it holds, the tick it was last brought up to date (-1 never), and the part of a catch period already elapsed.</summary>
@@ -181,15 +184,16 @@ namespace CavesOfOoo.Core
             bool standing = !PackableFixturePart.IsInertKit(ParentEntity) && ParentEntity?.SpatialZone != null;
             if (!standing)
             {
+                if (Held > 0) guide.How.Add("Choose Gather in your pack to take what is in the tray.");
                 guide.How.Add($"Set it down within {ProofingSources.Reach} cells of a source. The Set down menu shows what it will catch.");
                 guide.Needs.Add("a steam vent, ash bed, frost vent, ice sheet, or pool of brine, acid or mire");
             }
-            guide.How.Add("When the tray is ready, press C, point toward it and choose Gather.");
+            else guide.How.Add("Press C, point toward the tray and choose Gather.");
             guide.Limits.Add($"It collects about one reagent every half day and holds up to {MaxHeld}.");
             guide.Notes.Add("Steam vents and ash beds give vent scale. Frost vents and ice sheets give rime flakes. Brine gives brine crust. Acid and mire give acid crust.");
             guide.Notes.Add($"A source holds {SourceStockPart.MinCapacity} to {SourceStockPart.MaxCapacity} grains and recovers one per day. Scraping and settling draw from the same supply.");
             guide.Notes.Add("A tray collects one kind of reagent at a time. Its catch cannot be sold.");
-            guide.WhyNot = "you are not beside it";
+            guide.WhyNot = standing ? "you are not beside it" : "set down the tray to collect more";
         }
 
         /// <summary>When the next catch is due, in the time of day the sidebar shows and never a tick count; empty when nothing more is coming (full pan or a spent source: the look already says that).</summary>
@@ -214,17 +218,50 @@ namespace CavesOfOoo.Core
                 return tx != null && StageCatch(e.GetParameter<Entity>("Actor"), zone, now, Project(zone, now), tx);
             }
             if (e.ID == "GetInventoryActions") { AddRows(e.GetParameter<Entity>("Actor"), e.GetParameter<Zone>("Zone") ?? e.GetParameter<Entity>("Actor")?.SpatialZone, e.GetParameter<InventoryActionList>("Actions")); return true; }
-            if (e.ID == "InventoryAction" && e.GetStringParameter("Command") == Command)
+            string command = e.ID == "InventoryAction" ? e.GetStringParameter("Command") : null;
+            if (command == Command || IsUnpack(command))
             {
                 var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
-                if (Take(actor, zone, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) { e.Handled = true; return false; }
+                if (Take(actor, zone, command, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) { e.Handled = true; return false; }
             }
             return true;
         }
 
+        // Pickup has already charged the source. A packed tray uses the saved material
+        // even after the traveler reaches a different kind of ground.
+        string PackedChoice(Entity actor, Zone zone, out int amount)
+        {
+            amount = 0;
+            if (Held <= 0 || Held > MaxHeld || !PackableFixturePart.CanUnload(actor, zone, this)) return null;
+            var kind = ProofingRegistry.ById(Element);
+            var factory = HarvestablePart.Factory;
+            if (factory == null || string.IsNullOrEmpty(kind?.Collects)) return null;
+            int unit = SiftableStockPart.Weight(factory, kind.Collects);
+            if (unit <= 0) return null;
+            var pack = actor.GetPart<InventoryPart>();
+            amount = pack.MaxWeight < 0 ? Held : Math.Min(Held, Math.Max(0, pack.MaxWeight - pack.GetCarriedWeight()) / unit);
+            var kit = ParentEntity.GetPart<PackableFixturePart>();
+            return $"{UnpackPrefix}{PreparationActions.Escaped(ParentEntity)}|{PreparationActions.Escaped(actor)}|"
+                + $"{kit.PlacementSerial},{LastTick},{Progress},{Held},{amount}|{Uri.EscapeDataString(Element)}|{Uri.EscapeDataString(kind.Collects)}";
+        }
+
         void AddRows(Entity actor, Zone zone, InventoryActionList actions)
         {
-            if (actions == null || actor == null || zone == null || !Standing(zone) || !WorldResourceActions.Nearby(actor, ParentEntity, zone)) return;
+            if (actions == null || actor == null || zone == null) return;
+            if (!Standing(zone))
+            {
+                string choice = PackedChoice(actor, zone, out int amount);
+                if (choice == null) return;
+                string label = "gather the " + ReagentName(ProofingRegistry.ById(Element));
+                if (amount == 0)
+                    actions.AddDisabled("UnpackTray", label, "no-room", "Make room in your pack. The material stays in the tray.", 'g', 20);
+                else
+                    actions.AddActionWithHint("UnpackTray", $"{label} ({amount})", choice,
+                        amount < Held ? $"Room for {amount} of {Held}. The rest stays in the tray." : "Take the material and keep the tray packed.",
+                        'g', 20, false, ActionTime.OneAction);
+                return;
+            }
+            if (!WorldResourceActions.Nearby(actor, ParentEntity, zone)) return;
             var p = Project(zone, WorldClock.CurrentTick);
             var kind = p.Held > 0 ? ProofingRegistry.ById(Element) ?? p.Kind : p.Kind;
             const string hint = "Move as much as fits into your pack. The rest stays in the tray.";
@@ -233,10 +270,22 @@ namespace CavesOfOoo.Core
             else actions.AddDisabled("GatherTray", "gather the reagent", "empty", p.StockLeft == 0 ? "The source is spent for now. It gives a little more each day." : "Nothing in it yet. It settles at most one every half day." + NextCatch(WorldClock.CurrentTick, p, " The next is "), 'g', 20);
         }
 
-        bool Take(Entity actor, Zone zone, InventoryTransaction tx)
+        bool Take(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
             var pack = actor?.GetPart<InventoryPart>();
-            if (actor == null || zone == null || pack == null || !Standing(zone) || !WorldResourceActions.Nearby(actor, ParentEntity, zone)) return Block(actor, "invalid-context", "You cannot reach the tray now.");
+            if (actor == null || zone == null || pack == null) return false;
+            bool packed = IsUnpack(command);
+            int quoted = 0;
+            var owner = ParentEntity;
+            var kit = owner?.GetPart<PackableFixturePart>();
+            var saved = (owner?.ID, actor.ID, kit?.PlacementSerial, Element, Held, LastTick, Progress);
+            bool Reachable() => ParentEntity == owner && actor.GetPart<InventoryPart>() == pack
+                && (packed ? PackableFixturePart.CanUnload(actor, zone, this) && owner.GetPart<PackableFixturePart>() == kit
+                    && (owner.ID, actor.ID, kit?.PlacementSerial, Element, Held, LastTick, Progress) == saved
+                    : Standing(zone) && WorldResourceActions.Nearby(actor, owner, zone));
+            if (!Reachable()) return Block(actor, "invalid-context", "You cannot reach the tray now.");
+            if (packed && (tx == null || PackedChoice(actor, zone, out quoted) != command || quoted == 0))
+                return Block(actor, "changed-catch", "The material or the room in your pack changed. Check the tray again.");
             int now = WorldClock.CurrentTick;
             var before = Project(zone, now); if (before.Held <= 0) return Block(actor, "empty", "There is nothing in the tray.");
             bool own = tx == null; tx ??= new InventoryTransaction();
@@ -247,31 +296,43 @@ namespace CavesOfOoo.Core
                 if (holder != null && !tx.TryClaim(holder, actor, Command)) return Block(actor, "in-progress", "The source is already being worked.");
                 var kind = ProofingRegistry.ById(Element) ?? before.Kind;
                 var reagent = kind == null ? null : HarvestablePart.Factory?.CreateEntity(kind.Collects);
-                if (reagent == null) return Block(actor, "no-reagent", "The tray holds nothing you can take.");
-                if (!Standing(zone) || actor.GetPart<InventoryPart>() != pack || !WorldResourceActions.Nearby(actor, ParentEntity, zone))
+                if (reagent == null || reagent.BlueprintName != kind.Collects) return Block(actor, "no-reagent", "The tray holds nothing you can take.");
+                if (!Reachable())
                     return Block(actor, "invalid-context", "You cannot reach the tray now.");
                 before = Project(zone, now);
                 if (before.Holder != holder || (ProofingRegistry.ById(Element) ?? before.Kind) != kind)
                     return Block(actor, "changed-source", "The catch changed before you could take it.");
                 int unit = Math.Max(1, HandlingService.GetWeight(reagent)), room = pack.MaxWeight < 0 ? int.MaxValue : Math.Max(0, (pack.MaxWeight - pack.GetCarriedWeight()) / unit);
                 int give = Math.Min(before.Held, Math.Min(room, reagent.GetPart<StackerPart>()?.MaxStack ?? 1));
+                if (packed && give != quoted) return Block(actor, "changed-catch", "The amount that fits changed. Check the tray again.");
                 if (give <= 0) return Block(actor, "no-room", "There is nothing in the tray you can carry.");
                 if (reagent.GetPart<StackerPart>() != null) reagent.GetPart<StackerPart>().StackCount = give;
                 var receipt = InventoryTransferSnapshot.Capture(pack, reagent);
                 tx.Do(null, receipt.Restore);
                 if (!receipt.Apply(() => pack.AddObject(reagent)) || !receipt.ClaimChanges(tx, actor, Command)) return Block(actor, "no-room", "You cannot carry it.");
                 var after = Project(zone, now);
-                if (!Standing(zone) || actor.GetPart<InventoryPart>() != pack || !WorldResourceActions.Nearby(actor, ParentEntity, zone)
-                    || after.Holder != holder || after.Held < give || (ProofingRegistry.ById(Element) ?? after.Kind) != kind)
+                if (!Reachable() || after.Holder != holder || after.Held < give || (ProofingRegistry.ById(Element) ?? after.Kind) != kind)
                     return Block(actor, "changed-source", "The catch changed before you could take it.");
-                if (!StageCatch(actor, zone, now, after, tx)) return false;
-                Held -= give;
-                if (Held == 0) Element = "";
-                var owner = ParentEntity; string label = ReagentName(kind);
+                if (packed)
+                {
+                    // Leave later listeners' independent changes intact if they veto this transfer.
+                    receipt.WatchChangedOwners(tx);
+                    tx.BeforeCommit(() => Reachable() && ProofingRegistry.ById(Element) == kind
+                        && (pack.MaxWeight < 0 || pack.GetCarriedWeight() <= pack.MaxWeight));
+                    tx.ApplyAtCommit(() => { Held -= give; if (Held == 0) Element = ""; },
+                        () => { Held = saved.Held; Element = saved.Element; });
+                }
+                else
+                {
+                    if (!StageCatch(actor, zone, now, after, tx)) return false;
+                    Held -= give;
+                    if (Held == 0) Element = "";
+                }
+                string label = ReagentName(kind);
                 tx.AfterCommit(() =>
                 {
-                    ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner), "Settling tray emptied");
-                    MessageLog.Add("You lift the pan and take " + give + " " + label + "." + (after.Held > give ? " " + (after.Held - give) + " stay in the tray: your pack is full." : ""));
+                    if (!packed) ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner), "Settling tray emptied");
+                    MessageLog.Add((packed ? "You take " : "You lift the pan and take ") + give + " " + label + "." + (after.Held > give ? " " + (after.Held - give) + " stay in the tray: your pack is full." : ""));
                     Diag.Record("furniture", "TrayGathered", actor, owner, new { taken = give, left = after.Held - give, element = kind.Id });
                 });
                 if (own) tx.Commit();

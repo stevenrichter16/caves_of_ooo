@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-If a traveler takes up a settling tray holding a paid deposit, can they gather the material from the pack? Compare gathering before pickup, full and partial loads, a different source after travel and a fresh Continue. Check each reagent the tray can actually collect. Then change the kind of outdoor action.
+At 554/554 lb, why does the packed tray say only “unavailable” until the traveler tries Gather? Check whether highlighting the action can explain the refusal first. Then compare the menu on a wet torch with the drying choices on an awning.
+
+## Gather from a packed settling tray
+
+Both at the vent and on the walk away, two vent scales joined the same existing stack. All seven source types and four materials use the saved element and share the trap's rule for access to carried kits. [Packed tray comparison](Verification/MachineSystems/PackedTray20261215/README.md)
 
 ## A packed fish trap
 
