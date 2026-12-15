@@ -1,3 +1,7 @@
+## December 15 · Price an offering before the player pays
+
+Shrines show the five-dram price and protection in C and Examine. Each payment adds its own Stoneskin layer. A refused blessing or interrupted command must keep the earlier layers and charge nothing. [Play evidence](Verification/MachineSystems/ShrineOffering20261215/README.md)
+
 ## December 15 · Break and harvest
 
 Show the loss on Break before the traveler acts. Wood sources warn about lost timber, public plants about the lost harvest and containers about a possible spill. No item names or damage rolls are needed for the warning. [Play evidence](Verification/MachineSystems/BreakPreview20261215/README.md)

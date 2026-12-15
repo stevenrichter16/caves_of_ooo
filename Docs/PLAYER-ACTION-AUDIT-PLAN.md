@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the river shrine a traveler with two drams saw Donate without a price. With 50 drams at another shrine, the same choice spent five at once. Check the price, effect, shortfall, repeat offerings and refusal before money changes hands. See ~/coo-verification/runs/BreakPreview20261215/offer.log.
+At the cold campfire east of (15,15), two burning torches in a single stack offered no way to light coals. Separate one restored both choices at the same tick. Compare C and the pack when a flame can be shared without changing either torch. Keep the fuel cost for setting something ablaze separate. See ~/coo-verification/runs/ShrineOffering20261215/followup-question.md.
+
+## December 15 · Read an offering first
+
+C and Examine now give the price and effect. With two drams the river shrine told the traveler to bring three more. A second offering at the other shrine added another layer, and both survived Continue. [Play evidence](Verification/MachineSystems/ShrineOffering20261215/README.md)
 
 ## December 15 · Check before breaking
 

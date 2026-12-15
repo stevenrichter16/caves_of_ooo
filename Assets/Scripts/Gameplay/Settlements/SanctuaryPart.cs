@@ -1,3 +1,6 @@
+using System.Linq;
+using CavesOfOoo.Core.Inventory;
+
 namespace CavesOfOoo.Core
 {
     /// <summary>
@@ -16,7 +19,7 @@ namespace CavesOfOoo.Core
     /// Intended wearers: Shrine blueprint (M3.3), plus future altar /
     /// hearth blueprints as settlement content grows.
     /// </summary>
-    public class SanctuaryPart : Part
+    public class SanctuaryPart : Part, IDescribeQuickWorldState, IInventoryActionReceiptOwner
     {
         public override string Name => "Sanctuary";
 
@@ -27,34 +30,89 @@ namespace CavesOfOoo.Core
         public const int BlessingReduction = 1;
         public const int BlessingDuration = 150;
 
-        // BIOME-OVERHAUL A4: shrines accept donations — 5 drams for a
-        // 150-turn minor stoneskin. The flee-waypoint marker contract
-        // above is untouched (AIFleeToShrinePart only checks for the
-        // part's presence).
+        private const string Command = "DonateAtShrine";
+        private static string Price => $"donate {DonationCost} drams";
+        private static string Benefit => $"Stoneskin reduces damage by {BlessingReduction} per hit for {BlessingDuration} turns.";
+
+        bool IInventoryActionReceiptOwner.OwnsInventoryReceipt(string command) => command == Command;
+        ReaderScope IDescribeState.Scope => ReaderScope.Both;
+        int IDescribeState.Order => 40;
+        string IDescribeState.DescribeState(DescribeContext context)
+            => context != null && context.Owner == ParentEntity
+                && CellStatusReadout.IsDisclosedCell(context.Zone, context.Cell)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell)
+                ? $"An offering costs {DonationCost} drams. {Benefit}" : null;
+
+        private static string Shortfall(Entity actor)
+        {
+            int missing = DonationCost - System.Math.Max(0, TradeSystem.GetDrams(actor));
+            return $"You need {missing} more " + (missing == 1 ? "dram." : "drams.");
+        }
+
+        private bool InReach(Entity actor, Zone zone) => ParentEntity?.GetPart<SanctuaryPart>() == this
+            && WorldResourceActions.Nearby(actor, ParentEntity, zone);
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
             {
                 var actions = e.GetParameter<InventoryActionList>("Actions");
-                actions?.AddAction("Donate", "donate", "DonateAtShrine", 'o', 20);
+                var viewer = e.GetParameter<Entity>("Actor");
+                var zone = viewer?.SpatialZone;
+                var cell = zone?.GetEntityCell(ParentEntity);
+                bool local = InReach(viewer, zone) && CellStatusReadout.IsDisclosedCell(zone, cell)
+                    && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
+                if (local && TradeSystem.GetDrams(viewer) < DonationCost)
+                    actions?.AddDisabled("Donate", Price, "offering-cost", Shortfall(viewer) + " " + Benefit, 'o', 20);
+                else
+                    actions?.AddActionWithHint("Donate", Price, Command,
+                        local && viewer.HasEffect<StoneskinEffect>() ? "Add another layer. " + Benefit : Benefit,
+                        'o', 20, time: ActionTime.Free);
                 return true;
             }
-            if (e.ID == "InventoryAction")
-            {
-                if (e.GetStringParameter("Command") != "DonateAtShrine") return true;
-                var actor = e.GetParameter<Entity>("Actor");
-                if (actor == null) return true;
+            if (e.ID != "InventoryAction" || e.GetStringParameter("Command") != Command) return true;
 
-                int drams = actor.GetIntProperty(TradeSystem.CURRENCY_PROP, 0);
-                if (drams < DonationCost)
+            var actor = e.GetParameter<Entity>("Actor");
+            if (actor == null) return true;
+            var transaction = e.GetParameter<InventoryTransaction>("InventoryTransaction");
+            bool paid = Offer(actor, e.GetParameter<Zone>("Zone") ?? actor.SpatialZone, transaction);
+            // Direct event callers expect a handled refusal. A command must
+            // instead fail so its enclosing inventory transaction rolls back.
+            e.Handled = paid || transaction == null;
+            return !e.Handled;
+        }
+
+        private bool Offer(Entity actor, Zone zone, InventoryTransaction transaction)
+        {
+            if (!InReach(actor, zone))
+            {
+                MessageLog.Add("Stand beside the shrine to make an offering.");
+                return false;
+            }
+            if (TradeSystem.GetDrams(actor) < DonationCost)
+            {
+                MessageLog.Add(Shortfall(actor));
+                return false;
+            }
+            bool own = transaction == null;
+            transaction ??= new InventoryTransaction();
+            try
+            {
+                if (!transaction.TryClaim(ParentEntity, actor, Command)) return false;
+                var blessing = new StoneskinEffect(BlessingReduction, BlessingDuration);
+                // Each donation adds a separate layer. Roll back only this one.
+                transaction.Do(null, () => actor.GetPart<StatusEffectsPart>()?.RemoveEffect(blessing));
+                if (!actor.ForceApplyEffect(blessing))
                 {
-                    MessageLog.Add($"The offering bowl expects {DonationCost} drams you don't have.");
+                    MessageLog.Add("The blessing failed. You keep your drams.");
+                    return false;
                 }
-                else
+                if (!Ledger.StageDebit(actor, DonationCost, "shrine-offering", transaction)) return false;
+                transaction.BeforeCommit(() => InReach(actor, zone)
+                    && actor.GetPart<StatusEffectsPart>()?.GetAllEffects().Contains(blessing) == true);
+                transaction.AfterCommit(() =>
                 {
-                    Ledger.TryDebit(actor, DonationCost, "shrine-offering", out _);
-                    actor.ForceApplyEffect(new StoneskinEffect(BlessingReduction, BlessingDuration));
-                    MessageLog.Add("You leave a small offering. A quiet blessing settles over you.");
+                    MessageLog.Add($"You offer {DonationCost} drams. {Benefit}");
                     if (CavesOfOoo.Diagnostics.Diag.IsChannelEnabled("furniture"))
                     {
                         CavesOfOoo.Diagnostics.Diag.Record(
@@ -62,11 +120,14 @@ namespace CavesOfOoo.Core
                             actor: actor,
                             payload: new { cost = DonationCost, duration = BlessingDuration });
                     }
-                }
-                e.Handled = true;
-                return false;
+                });
+                if (own) transaction.Commit();
+                return true;
             }
-            return true;
+            finally
+            {
+                if (own) transaction.Rollback();
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using CavesOfOoo.Core;
@@ -249,6 +250,121 @@ namespace CavesOfOoo.Tests
         }
 
         // ── 4. Shrine donation ───────────────────────────────────
+
+        static readonly string[] Sanctuaries = { "Shrine", "RiverShrine" };
+
+        [Test]
+        public void OfferingCoversEverySanctuaryAndLeavesOrdinaryLandmarksAlone()
+        {
+            CollectionAssert.AreEquivalent(Sanctuaries, _factory.Blueprints.Values
+                .Where(b => b.Parts.ContainsKey("Sanctuary")).Select(b => b.Name));
+            Assert.False(WorldInteractionSystem.GatherActions(_factory.CreateEntity("HitchingPost"), null)
+                .Any(a => a.Name == "Donate"));
+        }
+
+        [Test]
+        public void ShrineQuotesThePriceAndTheActualBenefitWithoutPaying(
+            [ValueSource(nameof(Sanctuaries))] string name, [Values(0, 2, 4, 5, 50)] int cash)
+        {
+            var zone = new Zone("offering");
+            var actor = MakePlayer(zone, 10, 10);
+            TradeSystem.SetDrams(actor, cash);
+            var shrine = _factory.CreateEntity(name);
+            Assert.True(zone.AddEntity(shrine, 11, 10));
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            var row = WorldMenuLayout.Target(shrine, cell, actor).Single(a => a.Name == "Donate");
+            Assert.That(row.Display, Does.Contain("5 drams"));
+            Assert.AreEqual(cash < 5, row.IsDisabled);
+            if (cash < 5)
+                Assert.That(row.DisabledReason, Does.Contain((5 - cash) + " more dram"));
+            else
+            {
+                Assert.AreEqual(("DonateAtShrine", 'o', 20, ActionTime.Free), (row.Command, row.Key, row.Priority, row.Time));
+                Assert.That(row.Hint, Does.Contain("Stoneskin").And.Contain("1").And.Contain("150 turns"));
+            }
+            var lines = new System.Collections.Generic.List<string>();
+            StateReader.Collect(shrine, true, zone, cell, actor, lines);
+            Assert.That(string.Join(" ", lines), Does.Contain("5 drams").And.Contain("150 turns"));
+            cell.IsVisible = false;
+            lines.Clear();
+            StateReader.Collect(shrine, true, zone, cell, actor, lines);
+            Assert.That(string.Join(" ", lines), Does.Not.Contain("more dram"));
+            Assert.False(WorldInteractionSystem.GatherActions(shrine, null).Any(a => a.DisabledReason?.Contains("more dram") == true));
+            Assert.AreEqual(cash, TradeSystem.GetDrams(actor));
+            Assert.False(actor.HasEffect<StoneskinEffect>());
+        }
+
+        [Test]
+        public void ShrineKeepsEachPaidBlessingAndRechecksThePurse([ValueSource(nameof(Sanctuaries))] string name)
+        {
+            var zone = new Zone("offering");
+            var actor = MakePlayer(zone, 10, 10);
+            TradeSystem.SetDrams(actor, 10);
+            var shrine = _factory.CreateEntity(name);
+            Assert.True(zone.AddEntity(shrine, 11, 10));
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            var first = WorldMenuLayout.Target(shrine, cell, actor).Single(a => a.Name == "Donate");
+            Assert.True(InventorySystem.PerformAction(actor, shrine, first.Command, zone));
+            var again = WorldMenuLayout.Target(shrine, cell, actor).Single(a => a.Name == "Donate");
+            Assert.That(again.Hint, Does.Contain("another"));
+            Assert.True(InventorySystem.PerformAction(actor, shrine, again.Command, zone));
+            Assert.False(InventorySystem.PerformAction(actor, shrine, first.Command, zone));
+            var paid = actor.GetPart<StatusEffectsPart>().GetAllEffects().OfType<StoneskinEffect>().ToArray();
+            Assert.AreEqual(2, paid.Length);
+            Assert.True(paid.All(effect => effect.Reduction == 1 && effect.Duration == 150));
+            Assert.AreEqual(0, TradeSystem.GetDrams(actor));
+        }
+
+        private sealed class RefuseBlessing : Part
+        {
+            public override bool HandleEvent(GameEvent e) => e.ID != "BeforeForceApplyEffect";
+        }
+
+        private sealed class InterruptOffering : Part
+        {
+            public bool SpendElsewhere;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "AfterInventoryAction") return true;
+                if (SpendElsewhere) TradeSystem.SetDrams(ParentEntity, 2);
+                else
+                {
+                    var effects = ParentEntity.GetPart<StatusEffectsPart>();
+                    effects.RemoveEffect(effects.GetAllEffects().OfType<StoneskinEffect>().Last());
+                }
+                return true;
+            }
+        }
+
+        [Test]
+        public void ShrineRefusalPreservesPurseAndEarlierBlessing([ValueSource(nameof(Sanctuaries))] string name,
+            [Values("moved", "veto", "after", "spent", "removed")] string cause)
+        {
+            var zone = new Zone("offering");
+            var actor = MakePlayer(zone, 10, 10);
+            TradeSystem.SetDrams(actor, 7);
+            var first = new StoneskinEffect(2, 9);
+            Assert.True(actor.ForceApplyEffect(first));
+            var shrine = _factory.CreateEntity(name);
+            Assert.True(zone.AddEntity(shrine, 11, 10));
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            var command = WorldMenuLayout.Target(shrine, cell, actor).Single(a => a.Name == "Donate").Command;
+            if (cause == "moved")
+            {
+                zone.RemoveEntity(shrine);
+                Assert.True(zone.AddEntity(shrine, 18, 10));
+            }
+            if (cause == "veto") actor.AddPart(new RefuseBlessing());
+            if (cause == "after") actor.AddPart(new FiftyWorldThrowAfterPart());
+            if (cause is "spent" or "removed") actor.AddPart(new InterruptOffering { SpendElsewhere = cause == "spent" });
+            bool success = InventorySystem.PerformAction(actor, shrine, command, zone);
+            Assert.AreEqual(cause == "spent" ? 2 : 7, TradeSystem.GetDrams(actor));
+            CollectionAssert.AreEqual(new[] { first }, actor.GetPart<StatusEffectsPart>().GetAllEffects());
+            Assert.False(success);
+        }
 
         [Test]
         public void Shrine_Donate_GrantsBlessingForDrams()

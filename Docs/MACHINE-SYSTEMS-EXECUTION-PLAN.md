@@ -1,3 +1,7 @@
+## December 15 · A river shrine with two drams in the purse
+
+The river shrine showed the three missing drams. A controlled five-dram purse paid once and kept Stoneskin on Continue. At the other shrine two ordinary offerings left 40 of 50 drams and two separate layers through Continue. Independent source and gameplay review, private Mac and isolated traveler checks. No public rebuild. [Play evidence](Verification/MachineSystems/ShrineOffering20261215/README.md)
+
 ## December 15 · Choose before the first strike
 
 In two visits to one Grovelands tree, chopping gave three timber in one action. Breaking took 19 actions and gave none. A crate released its exact item. Continue kept the results. All 580 focused tests passed. Independent reviews, private Mac, copied traveler and four production hashes checked. The next check is a river shrine that takes donations without quoting a price. [Play evidence](Verification/MachineSystems/BreakPreview20261215/README.md)

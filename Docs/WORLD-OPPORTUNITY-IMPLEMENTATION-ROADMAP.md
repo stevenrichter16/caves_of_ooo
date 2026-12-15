@@ -1,3 +1,7 @@
+## December 15 · Decide whether to spend the last five drams
+
+A traveler among the reeds can read the cost and duration of protection before leaving an offering. Repeated offerings explain the added layer. The player can carry on without spending a turn or any money. [Play evidence](Verification/MachineSystems/ShrineOffering20261215/README.md)
+
 ## December 15 · Understand what survives clearing a path
 
 Breaking clears an obstacle. The new hint warns which resources would be lost. A berry bush offered one to three berries through Harvest. The traveler chose it and kept three through Continue. The post by the trough could be walked around. [Play evidence](Verification/MachineSystems/BreakPreview20261215/README.md)
