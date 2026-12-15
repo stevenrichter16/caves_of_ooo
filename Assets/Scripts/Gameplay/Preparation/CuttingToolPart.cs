@@ -130,7 +130,7 @@ namespace CavesOfOoo.Core
             if (best.Target == null) return null;
             string where = best.Bearing == "underfoot" ? best.Bearing : "to the " + best.Bearing;
             return $"Press C and select the {best.Target.GetDisplayName()} {where}.\nChoose \"{best.Action}\"."
-                + (best.Target.HasPart<ContainerPart>() ? "\n" + HarvestablePart.TimberSpillWarning : "");
+                + (best.Stock.TimberWarning is string warning ? "\n" + warning : "");
         }
 
         IEnumerable<RouteWorkMenu.Entry> TimberChoices(Entity actor, Zone zone)
@@ -156,7 +156,7 @@ namespace CavesOfOoo.Core
                 {
                     Actor = actor, Zone = zone, Cell = cell, Key = TimberKey, Claims = new[] { target },
                     Label = $"{verb} {name} {bearing} ({count} timber)",
-                    Hint = storage != null ? HarvestablePart.TimberSpillWarning
+                    Hint = stock.TimberWarning is string warning ? warning
                         : workshop ? "You lose workshop access here. Dismantling cannot be undone."
                         : "One turn. Excess timber stays on the ground.",
                     Before = () => Current() && WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)

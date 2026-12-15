@@ -7,9 +7,9 @@ using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
 {
-    /// <summary>Synthetic lifecycle injection over shipped Harvest/haul APIs.
-    /// Uses an existing beam with the proposed finite yield, so RED does not
-    /// depend on publishing the new blueprint or fail first on missing content.</summary>
+    /// <summary>The pallet can be dismantled while gripped. Use its real
+    /// yield and grip rather than injecting a second harvest into a beam,
+    /// which must now be released before it can be cut.</summary>
     public sealed class ConnectedHarvestHaulRollbackTests
     {
         [TestCase(35, 7)] [TestCase(100, 7)]
@@ -21,8 +21,7 @@ namespace CavesOfOoo.Tests
                 try
                 {
                     var zone = new Zone("pallet-penalty"); var actor = scope.Factory.CreateEntity("Player");
-                    var source = scope.Factory.CreateEntity("FallenBeam");
-                    source.AddPart(new HarvestablePart { YieldBlueprint = "SalvagedTimber", YieldMin = 2, YieldMax = 2 });
+                    var source = scope.Factory.CreateEntity("GleanersTimberPallet");
                     Assert.True(zone.AddEntity(actor, 10, 10)); Assert.True(zone.AddEntity(source, 11, 10));
                     var inventory = actor.GetPart<InventoryPart>();
                     Assert.True(inventory.AddObject(scope.Factory.CreateEntity("Hatchet")));
@@ -63,8 +62,7 @@ namespace CavesOfOoo.Tests
                 try
                 {
                     var zone = new Zone("pallet-rollback"); var actor = scope.Factory.CreateEntity("Player");
-                    var pallet = scope.Factory.CreateEntity("FallenBeam");
-                    pallet.AddPart(new HarvestablePart { YieldBlueprint = "SalvagedTimber", YieldMin = 2, YieldMax = 2 });
+                    var pallet = scope.Factory.CreateEntity("GleanersTimberPallet");
                     Assert.True(zone.AddEntity(actor, 10, 10)); Assert.True(zone.AddEntity(pallet, 11, 10));
                     var inventory = actor.GetPart<InventoryPart>();
                     Assert.True(inventory.AddObject(scope.Factory.CreateEntity("Hatchet")));

@@ -36,7 +36,33 @@ namespace CavesOfOoo.Core
         internal bool IsTimberChop => GetType() == typeof(HarvestablePart) && !Harvested && NeedsHatchet;
         private const string HatchetRequired = "Salvaging timber requires a sound hatchet in your pack or hand.";
         private const string ChopSalvageSeen = "ChopSalvageDefinitionSeen";
-        private static bool HasChopDefinition(Entity owner) => owner?.BlueprintName is "Tree" or "DeadTree" or "HollowLog";
+        private static bool HasChopDefinition(Entity owner) => owner?.BlueprintName is "Tree" or "DeadTree" or "HollowLog" or "FallenBeam";
+        private bool IsBeam => ParentEntity?.BlueprintName == "FallenBeam";
+        private const string BeamWarning = "Cutting uses up the whole beam. Haul it to keep it intact.";
+        internal string TimberWarning => IsBeam ? BeamWarning : ParentEntity?.HasPart<ContainerPart>() == true ? TimberSpillWarning : null;
+
+        // A loose roof timber is a source, not every freight prop or structural member.
+        // A grip, reservation or sled can be temporary. Check those at use, not when
+        // restoring an older beam that can later be released.
+        private static bool LooseBeam(Entity owner) => owner?.BlueprintName == "FallenBeam"
+            && owner.GetPart<PhysicsPart>() is { Solid: true, Takeable: false, InInventory: null, Equipped: null } body
+            && body.ParentEntity == owner && owner.Parts.Count(p => p is PhysicsPart) == 1
+            && owner.GetPart<HandlingPart>() is { Carryable: false, Throwable: false, BulkClass: "Massive" } handling
+            && handling.ParentEntity == owner && owner.Parts.Count(p => p is HandlingPart) == 1
+            && !owner.HasTag("Creature") && !owner.HasTag("Wall") && !owner.HasTag("Terrain") && !owner.HasTag("Structural")
+            && !owner.HasPart<ContainerPart>() && !owner.HasPart<ContainerLoadPart>() && !owner.HasPart<InventoryPart>()
+            && !owner.HasPart<StackerPart>() && !owner.HasPart<GuestLockerPart>() && !owner.HasPart<SpatialFootprintPart>()
+            && !owner.HasPart<MultiCellPilotPropPart>() && !owner.HasPart<PackableFixturePart>()
+            && !owner.HasPart<InstallationMarkerPart>() && !owner.HasPart<RentalPart>();
+
+        private bool ReachableBeam(Entity actor, Zone zone)
+        {
+            var cell = zone?.GetEntityCell(ParentEntity);
+            return actor?.GetPart<InventoryPart>() != null && CellStatusReadout.IsDisclosedCell(zone, cell)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)
+                && WorldResourceActions.Nearby(actor, ParentEntity, zone);
+        }
+
 
         internal const string Kindling = "BrushKindling";
         private const string BrushSeen = "BrushGatheringSeen";
@@ -95,19 +121,21 @@ namespace CavesOfOoo.Core
             return null;
         }
 
-        private Func<bool> CaptureBrush(Entity actor, Zone zone, Cell cell)
+        private Func<bool> CaptureLooseSource(Entity actor, Zone zone, Cell cell, bool beam)
         {
             var source = ParentEntity;
             var id = source.ID;
             var origin = zone.GetEntityCell(actor);
             var pack = actor.GetPart<InventoryPart>();
             var physics = source.GetPart<PhysicsPart>();
+            var handling = beam ? source.GetPart<HandlingPart>() : null;
             // Harvest has already removed the source when the transaction commits.
-            return () => Harvested && source.ID == id && source.SpatialZone == null && PlainBrush(source)
+            return () => Harvested && source.ID == id && source.SpatialZone == null
                 && source.GetPart<PhysicsPart>() == physics && physics.ParentEntity == source
                 && zone.GetEntityCell(actor) == origin && actor.GetPart<InventoryPart>() == pack
                 && WorldResourceActions.ActorCurrent(actor, zone) && CellStatusReadout.IsDisclosedCell(zone, cell)
-                && BrushBlocker(zone, cell) == null;
+                && (beam ? IsBeam && source.GetPart<HandlingPart>() == handling && TimberBlocker() == null
+                         : PlainBrush(source) && BrushBlocker(zone, cell) == null);
         }
 
         public override void Initialize()
@@ -121,15 +149,12 @@ namespace CavesOfOoo.Core
             if (!HasChopDefinition(owner) || owner.IntProperties.ContainsKey(ChopSalvageSeen)
                 || owner.HasPart<HarvestablePart>()
                 || owner.GetPart<PhysicsPart>() is not { Solid: true, Takeable: false, InInventory: null, Equipped: null }
-                || owner.GetPart<MaterialPart>()?.MaterialID != "Wood"
-                || (owner.BlueprintName == "DeadTree" && !owner.HasTag("Terrain"))
-                || (owner.BlueprintName != "HollowLog" && (!owner.HasTag("Vegetation")
-                    || owner.GetPart<DestructiblePart>() is not { Gone: false, Indestructible: false, HP: > 0 }))
-                || (owner.BlueprintName == "HollowLog" && !owner.HasPart<ContainerPart>())
+                || (owner.BlueprintName == "FallenBeam" ? !LooseBeam(owner) : !IntactWoodSource(owner))
                 || factory?.Blueprints.TryGetValue(owner.BlueprintName, out var blueprint) != true
                 || !blueprint.Parts.TryGetValue("Harvestable", out var fields)
                 || !fields.TryGetValue(nameof(YieldBlueprint), out string product) || product != "SalvagedTimber"
                 || !fields.TryGetValue(nameof(YieldMin), out string minimum) || !int.TryParse(minimum, out int count)
+                || (owner.BlueprintName == "FallenBeam" && (count != 2 || !CanCreateYield(factory, product)))
                 || count < 1 || count > MaximumYieldCount || !fields.TryGetValue(nameof(YieldMax), out string maximum) || maximum != minimum
                 || !fields.TryGetValue(nameof(YieldChance), out string chance) || chance != "100"
                 || !fields.TryGetValue(nameof(ActionText), out string action) || string.IsNullOrWhiteSpace(action)) return;
@@ -137,8 +162,25 @@ namespace CavesOfOoo.Core
             owner.AddPart(new HarvestablePart { YieldBlueprint = product, YieldMin = count, YieldMax = count, ActionText = action });
         }
 
+        private static bool IntactWoodSource(Entity owner) => owner.GetPart<MaterialPart>()?.MaterialID == "Wood"
+            && (owner.BlueprintName != "DeadTree" || owner.HasTag("Terrain"))
+            && (owner.BlueprintName == "HollowLog" ? owner.HasPart<ContainerPart>()
+                : owner.HasTag("Vegetation") && owner.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 });
+
         private string TimberBlocker()
         {
+            if (IsBeam)
+            {
+                var beam = ParentEntity;
+                if (!LooseBeam(beam) || !NeedsHatchet || YieldMin != 2 || YieldMax != 2 || YieldChance != 100
+                    || GetType() != typeof(HarvestablePart) || beam.GetPart<HarvestablePart>() != this
+                    || beam.Parts.Count(p => p is HarvestablePart) != 1)
+                    return "Only a loose beam can be cut up.";
+                if (LocalPorterReservationPart.Blocks(beam)) return "This beam is reserved for a delivery.";
+                if (SecondExplorationActions.Special(beam)) return "This beam is set aside and cannot be cut up.";
+                if (beam.HasPart<DraggedPart>() || beam.HasPart<DragPart>()) return "Let go of the beam before cutting it.";
+                if (beam.HasPart<SledLoadPart>()) return "Recover the cargo sled before cutting the beam.";
+            }
             if (!NeedsHatchet) return null;
             if (ParentEntity?.GetPart<DestructiblePart>() is { } structure && (structure.Gone || structure.HP <= 0 || structure.Indestructible))
                 return "This source cannot be cut for timber.";
@@ -151,6 +193,7 @@ namespace CavesOfOoo.Core
         string IDescribeState.DescribeState(DescribeContext context)
         {
             if (Harvested) return null;
+            if (IsBeam) return TimberBlocker() ?? "A sound hatchet yields 2 salvaged timber. " + BeamWarning;
             if (NeedsHatchet) return ParentEntity?.HasPart<ContainerPart>() == true
                 ? HatchetRequired + " " + TimberSpillWarning : HatchetRequired;
             if (context == null || context.Owner != ParentEntity) return null;
@@ -293,6 +336,7 @@ namespace CavesOfOoo.Core
                 if (!Harvested && canGather)
                 {
                     var actions = e.GetParameter<InventoryActionList>("Actions");
+                    if (IsBeam && !ReachableBeam(actor, zone)) return true;
                     string label = ActionLabel();
                     string blocker = TimberBlocker();
                     if (IsBrush)
@@ -306,8 +350,8 @@ namespace CavesOfOoo.Core
                     else if (blocker != null) actions?.AddDisabled("Harvest", label, "timber-unavailable", blocker, 'h', 20);
                     else if (actions != null && NeedsHatchet && MaterialCuttingWorkReceipt.Resolve(actor, ParentEntity, zone, woodStock: true) == null)
                         actions.AddDisabled("Harvest", label, "missing-hatchet", HatchetRequired, 'h', 20);
-                    else if (NeedsHatchet && ParentEntity.HasPart<ContainerPart>())
-                        actions?.AddActionWithHint("Harvest", label, "Harvest", TimberSpillWarning, 'h', 20);
+                    else if (NeedsHatchet && TimberWarning is string warning)
+                        actions?.AddActionWithHint("Harvest", label, "Harvest", warning, 'h', 20, time: ActionTime.OneAction);
                     else if (ParentEntity?.HasTag("MineralVein") == true)
                         actions?.AddActionWithHint("Harvest", label, "Harvest",
                             GroveLaw.DigWarning(actor, zone, ParentEntity, zone?.GetEntityCell(ParentEntity)), 'h', 20);
@@ -335,7 +379,7 @@ namespace CavesOfOoo.Core
             carried = false; sourceCell = dropCell = null;
             if (FieldWorkRigRules.IsRig(ParentEntity) && !FieldWorkRigRules.Available(actor, ParentEntity, zone, true)) return "rig-unavailable";
             if (actor == null || ParentEntity == null) return "missing-context";
-            if (TimberBlocker() != null) return "timber-unavailable";
+            if (TimberBlocker() != null || IsBeam && !ReachableBeam(actor, zone)) return "timber-unavailable";
             if (IsBrush)
             {
                 var patch = zone?.GetEntityCell(ParentEntity);
@@ -392,7 +436,8 @@ namespace CavesOfOoo.Core
             var seasonalProof = (this as SeasonalHarvestPart)?.CaptureSeason(zone, sourceCell, seasonalYield?.Season);
             var rainSeam = this is RainSeamHarvestPart { PreparesWetClay: true } clay ? clay : null;
             bool brush = IsBrush;
-            var fixedProof = brush ? CaptureBrush(actor, zone, sourceCell) : CaptureFixedGathering(actor, zone, sourceCell);
+            bool beam = IsBeam;
+            var fixedProof = brush || beam ? CaptureLooseSource(actor, zone, sourceCell, beam) : CaptureFixedGathering(actor, zone, sourceCell);
             if (RetainsFixedSource && fixedProof == null) return Reject(actor, "fixed-source-unavailable");
             string declaredProduct = YieldBlueprint;
             int declaredMin = YieldMin, declaredMax = YieldMax, declaredChance = YieldChance;
@@ -405,10 +450,11 @@ namespace CavesOfOoo.Core
             var factory = Factory;
             if (factory == null || string.IsNullOrEmpty(product) || !factory.Blueprints.ContainsKey(product))
                 return Reject(actor, "missing-yield");
-            bool exactYield = brush || seasonalYield.HasValue || RetainsFixedSource && rainSeam == null;
+            bool exactYield = brush || beam || seasonalYield.HasValue || RetainsFixedSource && rainSeam == null;
             bool fixedStock = fixedProduct != null || RetainsFixedSource && exactYield && !seasonalYield.HasValue
                 && factory.Blueprints[product].Parts.ContainsKey("SiftableStock");
-            var outputTemplate = fixedStock ? MaterialProcessTemplate.CaptureFixedHarvest(factory, product)
+            var outputTemplate = beam ? MaterialProcessTemplate.CaptureTimberFuel(factory)
+                : fixedStock ? MaterialProcessTemplate.CaptureFixedHarvest(factory, product)
                 : exactYield ? MaterialProcessTemplate.Capture(factory, product, true) : null;
             if (!CanCreateYield(factory, product) || exactYield && outputTemplate == null)
                 return Reject(actor, "invalid-product");
@@ -439,7 +485,7 @@ namespace CavesOfOoo.Core
                 foreach (var item in droppedItems) zone?.RemoveEntity(item);
                 receipt?.Restore();
                 if (removedFromZone && source.SpatialZone == null && source.GetPart<DestructiblePart>()?.Gone != true
-                    && (!brush || source.GetPart<PhysicsPart>() is { InInventory: null, Equipped: null }))
+                    && (!(brush || beam) || source.GetPart<PhysicsPart>() is { InInventory: null, Equipped: null }))
                     zone.AddEntity(source, sourceCell.X, sourceCell.Y);
                 for (int i = detached - 1; i >= 0; i--)
                 {
@@ -529,7 +575,7 @@ namespace CavesOfOoo.Core
                     return Fail("source-changed");
 
                 receipt = inventory == null ? null : InventoryTransferSnapshot.Capture(inventory, products);
-                var fixedRecipients = fixedStock || brush ? new List<Entity>(products.Length) : null;
+                var fixedRecipients = fixedStock || brush || beam ? new List<Entity>(products.Length) : null;
                 int packed = 0;
                 bool Transfer()
                 {

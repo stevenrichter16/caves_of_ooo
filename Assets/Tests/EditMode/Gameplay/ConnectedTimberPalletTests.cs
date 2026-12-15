@@ -17,6 +17,7 @@ namespace CavesOfOoo.Tests
         EntityFactory oldFactory;
         Zone zone;
         Entity actor;
+        const string Beam = "FallenBeam";
         const string Pallet = "GleanersTimberPallet";
         const string Rig = "AbandonedFieldWorkRig";
         const string Product = "SalvagedTimber";
@@ -121,7 +122,7 @@ namespace CavesOfOoo.Tests
             var sources = Factory.Blueprints.Values.Where(b => b.Parts.Values.Any(fields =>
                 fields.TryGetValue("YieldBlueprint", out var yield) && yield == Product)).Select(b => b.Name);
             CollectionAssert.AreEquivalent(new[] { Pallet, Rig, "RepairTimberPile", "SoddenWorksSalvage",
-                "Tree", "DeadTree", "HollowLog", "GleanersDryBranch" }, sources);
+                "Tree", "DeadTree", "HollowLog", "GleanersDryBranch", Beam }, sources);
             var cutters = Factory.Blueprints.Values.Where(b => b.Parts.TryGetValue("CuttingTool", out var tool)
                 && tool.TryGetValue("WoodStock", out var wood) && string.Equals(wood, "true", StringComparison.OrdinalIgnoreCase))
                 .Select(b => b.Name);
@@ -161,6 +162,7 @@ namespace CavesOfOoo.Tests
             return target;
         }
 
+        [TestCase(Beam, 2)]
         [TestCase("Tree", 3)] [TestCase("DeadTree", 2)] [TestCase("HollowLog", 1)]
         [TestCase(Pallet, 2)] [TestCase(Rig, 2)] [TestCase("RepairTimberPile", 4)] [TestCase("SoddenWorksSalvage", 4)]
         public void ChosenWoodToolReachesTheSameTimberAsTheGround(string source, int count)
@@ -181,6 +183,99 @@ namespace CavesOfOoo.Tests
             Assert.Contains(tool, Inventory.Objects);
             Assert.False(InventorySystem.PerformAction(actor, tool, row.Command, zone));
             Assert.AreEqual(count, Packed + Ground);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void BeamKeepsItsHaulChoiceAndWarnsBeforeTheSingleCut(bool held)
+        {
+            var beam = InSight(Beam);
+            var cell = zone.GetEntityCell(beam);
+            InventoryAction Cut() => WorldInteractionSystem.GatherCellActions(beam, cell, actor).Single(a => a.Name == "Harvest");
+            Assert.That(Cut().DisabledReason, Does.Contain("hatchet"));
+            Assert.False(Harvest(beam));
+            Assert.True(WorldInteractionSystem.GatherActions(beam, actor).Any(a => a.Command == HandlingPart.HaulCommand));
+            var tool = Carry("Hatchet");
+            string command = TimberRows(tool).Single().Command;
+            Assert.That(TimberRows(tool).Single().Hint, Does.Contain("whole beam"));
+            Assert.That(Cut().Hint, Does.Contain("whole beam"));
+            Assert.That(Cut().Display, Does.Contain("2"));
+            Assert.AreEqual(ActionTime.OneAction, Cut().Time);
+            if (held)
+            {
+                Assert.AreEqual(DragVerdict.Ok, DragSystem.TryGrab(actor, beam, zone));
+                int speed = actor.GetStatValue("Speed");
+                Assert.That(Cut().DisabledReason, Does.Contain("Let go"));
+                Assert.False(InventorySystem.PerformAction(actor, tool, command, zone));
+                Assert.False(Harvest(beam));
+                Assert.AreSame(beam, DragSystem.GetDragged(actor));
+                Assert.AreEqual(speed, actor.GetStatValue("Speed"));
+                DragSystem.Release(actor);
+            }
+            Assert.True(Harvest(beam));
+            Assert.False(cell.BlocksMovement());
+            Assert.False(Harvest(beam));
+            Assert.AreEqual(2, Packed);
+        }
+
+        [TestCase("reservation")] [TestCase("owned")] [TestCase("storage")]
+        [TestCase("sled")] [TestCase("hidden")] [TestCase("yield")] [TestCase("wall")]
+        public void ChangedBeamCannotBeCutFromAnEarlierChoice(string change)
+        {
+            var tool = Carry("Hatchet");
+            var beam = InSight(Beam);
+            var cell = zone.GetEntityCell(beam);
+            var command = TimberRows(tool).Single().Command;
+            Entity sled = null;
+            switch (change)
+            {
+                case "reservation": beam.AddPart(new LocalPorterReservationPart()); break;
+                case "owned": beam.Tags["Owned"] = "1"; break;
+                case "storage": beam.AddPart(new ContainerPart()); break;
+                case "hidden": cell.IsVisible = false; cell.Explored = false; break;
+                case "yield": beam.GetPart<HarvestablePart>().YieldMax = 10; break;
+                case "wall": beam.Tags["Wall"] = "1"; break;
+                case "sled":
+                    sled = Carry("CargoSled");
+                    var fit = InventorySystem.GetActions(actor, sled).Single(a => a.Command.StartsWith("FitCargoSled|"));
+                    Assert.True(InventorySystem.PerformAction(actor, sled, fit.Command, zone));
+                    Assert.That(WorldInteractionSystem.GatherActions(beam, actor).Single(a => a.Name == "Harvest").DisabledReason,
+                        Does.Contain("cargo sled"));
+                    break;
+            }
+            Assert.IsEmpty(TimberRows(tool));
+            Assert.False(InventorySystem.PerformAction(actor, tool, command, zone));
+            Assert.False(Harvest(beam));
+            Assert.AreSame(cell, zone.GetEntityCell(beam));
+            if (sled != null) Assert.AreSame(sled, beam.GetPart<SledLoadPart>().Sled);
+            Assert.Zero(Packed + Ground);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void LateClaimKeepsTheOriginalBeamWithoutOutput(bool pack)
+        {
+            var tool = Carry("Hatchet");
+            var beam = InSight(Beam);
+            var command = TimberRows(tool).Single().Command;
+            actor.AddPart(new RouteWorkAfterProbe { Run = () => beam.AddPart(new LocalPorterReservationPart()) });
+            Assert.False(pack ? InventorySystem.PerformAction(actor, tool, command, zone) : Harvest(beam));
+            Assert.True(beam.HasPart<LocalPorterReservationPart>());
+            Assert.False(beam.GetPart<HarvestablePart>().Harvested);
+            Assert.AreSame(zone.GetCell(11,10), zone.GetEntityCell(beam));
+            Assert.Zero(Packed + Ground);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void OlderStorageAndExplicitlyRemovedSalvageStayUntouched(bool removed)
+        {
+            var beam = Factory.CreateEntity(Beam);
+            Assert.True(beam.IntProperties.ContainsKey("ChopSalvageDefinitionSeen"));
+            beam.RemovePart(beam.GetPart<HarvestablePart>());
+            if (!removed)
+            {
+                beam.IntProperties.Remove("ChopSalvageDefinitionSeen");
+                beam.AddPart(new ContainerPart());
+            }
+            Assert.False(PartRoundTripHelper.RoundTripEntityWithFactory(beam, Factory).HasPart<HarvestablePart>());
         }
 
         [TestCase(false)] [TestCase(true)]
@@ -286,6 +381,7 @@ namespace CavesOfOoo.Tests
             Assert.Zero(Packed + Ground);
         }
 
+        [TestCase(Beam, 2)]
         [TestCase("Tree", 3)] [TestCase("DeadTree", 2)] [TestCase("HollowLog", 1)]
         public void ExistingSceneryInSavesGainsTheChopAction(string blueprint, int yield)
         {
@@ -294,6 +390,7 @@ namespace CavesOfOoo.Tests
             oldSource.IntProperties.Remove("ChopSalvageDefinitionSeen");
             var loaded = PartRoundTripHelper.RoundTripEntityWithFactory(oldSource, Factory);
             Assert.True(zone.AddEntity(loaded, 11, 10));
+            zone.GetCell(11, 10).Explored = zone.GetCell(11, 10).IsVisible = true;
             Carry("Hatchet");
             Assert.True(Harvest(loaded));
             Assert.AreEqual(yield, Packed);
@@ -447,11 +544,11 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(speed, actor.GetStatValue("Speed"));
         }
 
-        [TestCase(Pallet, 2)] [TestCase("HollowLog", 1)]
+        [TestCase(Beam, 2)] [TestCase(Pallet, 2)] [TestCase("HollowLog", 1)]
         public void ChopAndExactGroundContentsPersistAcrossASessionReplacement(string blueprint, int timberCount)
         {
             Carry("Hatchet");
-            var source = Place(blueprint);
+            var source = InSight(blueprint);
             string id = source.ID;
             var container = source.GetPart<ContainerPart>();
             var cord = container == null ? null : Factory.CreateEntity("KnotflaxCord");

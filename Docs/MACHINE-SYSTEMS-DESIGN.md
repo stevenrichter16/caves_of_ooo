@@ -1,3 +1,7 @@
+## December 15 · A movable barrier is also timber
+
+A loose fallen beam has one physical fate. Haul and release to keep it, or cut it once for two timber. Release a grip and recover a fitted sled first. The ordinary harvest transaction supplies portable fuel and crafting stock. No new machine, free output or unattended work. [Play evidence](Verification/MachineSystems/BeamSalvage20261215/README.md)
+
 ## December 15 · Let the traveler carry a short fire’s worth of fuel
 
 C on clean, dry brush gathers one handful and leaves the underlying terrain. Its combustible property supplies up to five fuel through the same pack and hearth actions as other dry fuel. Ignition still needs a source. The patch can instead be left alone, broken or lit where it stands. Choose the handful to save timber for other work. [Play evidence](Verification/MachineSystems/BrushFuel20261215/README.md)

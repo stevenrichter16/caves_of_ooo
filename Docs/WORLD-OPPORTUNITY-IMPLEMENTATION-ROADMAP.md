@@ -1,3 +1,7 @@
+## December 15 · Route work and material recovery
+
+Cutting or hauling the beam both clear the same square. Decisions depend on what to keep, a movable barrier or two lengths of timber. The traveler walked into the gap after Continue and used a length at a fire in another branch. No route reward or machine gate changed. [Play evidence](Verification/MachineSystems/BeamSalvage20261215/README.md)
+
 ## December 15 · A short stop on the trail
 
 One dry patch can supply the fuel for supper. Two matched branches compared a handful with a piece of timber, then spent the same ignition item. The smaller fire lasted long enough to cook and expired when predicted. This adds an outdoor use of gathering, carrying and cooking. Machine acceptance and route guarantees are unchanged. [Play evidence](Verification/MachineSystems/BrushFuel20261215/README.md)

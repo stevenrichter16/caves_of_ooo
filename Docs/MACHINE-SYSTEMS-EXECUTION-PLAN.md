@@ -1,3 +1,7 @@
+## December 15 · Fallen roof timber
+
+A pack or equipped hatchet can cut a loose beam for two timber. Both entries disclose the loss. Keep hauling for an intact move. Matched Grovelands walks, saved grip, cleared passage, camp fuel and an isolated traveler resave passed. All 628 focused tests passed. Private Mac only. [Play evidence](Verification/MachineSystems/BeamSalvage20261215/README.md)
+
 ## December 15 · Cook over gathered brush
 
 A single patch now provides one small fuel item. At the same fire, brush left nine turns after ignition and timber showed nineteen. A supplied raw meal cooked in one action. A fresh Continue kept the food, the remaining heat and the spare timber. Both feeding menus and the last turn of the small fire were verified. The public Mac remains at the earlier field-and-fire build. [Play evidence](Verification/MachineSystems/BrushFuel20261215/README.md)
