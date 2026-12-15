@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Check underfoot planting on the active acid pool compared with the grass beside it. Two ordinary seeds actually made crops in that pool. Keep watered soil, prepared beds, existing crops and legitimate water fittings distinct.
+Compare Make camp with two carried trays on the narrow bank and after moving to open ground. Does it tell the traveler what will stay packed and why?
+
+## December 15 · Plant on the bank
+
+Two seeds could grow inside a full acid pool. All 40 now share the pool check. C and the seed point to the bank without spending a turn. Damp grass stays usable. [Play evidence](Verification/MachineSystems/PoolPlanting20261215/README.md)
 
 ## Rinsing with the last water in two flasks
 

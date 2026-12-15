@@ -1,3 +1,5 @@
+**December 15 — Soil access.** Ordinary seeds can still use damp grass without tilling. A pool blocks access for every seed at preview and commit. Existing crops stay put. No machine dependency changes. [Play evidence](Verification/MachineSystems/PoolPlanting20261215/README.md)
+
 **Finite rinsing.** One vessel with two clean water or a named pair holding one each pays one action. Both sources, coating and target must still match. Only paid wetness announces itself. Transfer names its receiver and binds the previewed quantities. [Play evidence](Verification/MachineSystems/SplitRinse20261215/README.md)
 
 **Fishing time.** Estimate the return of fish rings from the last cast. Stock replenishment has its own clock. Quiet and thin water retain their own limits. Use the common world duration wording for the shore and temporary repairs. [Play evidence](Verification/MachineSystems/ShoalReturn20261215/README.md)

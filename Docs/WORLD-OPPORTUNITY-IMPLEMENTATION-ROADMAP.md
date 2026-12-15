@@ -1,3 +1,5 @@
+**December 15 — Wet ground and planting.** One visible explanation directs the player to the bank, where ordinary planting still works without a hoe. Verified on an acid pool and adjoining grass. [Play evidence](Verification/MachineSystems/PoolPlanting20261215/README.md)
+
 **Outdoor work — two small water supplies.** The same finite cleanup can use a flask, a skin or two single measures. At the Workshop a transfer alone allowed 35 acid to dry. Rinsing removed 20 more. No health difference claimed. [Play evidence](Verification/MachineSystems/SplitRinse20261215/README.md)
 
 **Outdoor decisions — stay at the lake or move on.** The bank and carried net give the same remaining time, with a set trap as an alternative while fish remain. Both perch types covered in tests and ordinary perch in live play. [Play evidence](Verification/MachineSystems/ShoalReturn20261215/README.md)

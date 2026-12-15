@@ -11,7 +11,7 @@ namespace CavesOfOoo.Core
     /// shape — zero InventoryUI changes needed; unknown commands route
     /// through PerformInventoryActionCommand's default path). Planting
     /// spawns <see cref="CropBlueprint"/> into the actor's current cell
-    /// when the cell has Plantable terrain and no existing crop, then
+    /// when the cell has exposed Plantable terrain and no existing crop, then
     /// consumes one seed (StackerPart-aware).
     /// See <c>Docs/CROPS-WATERING-GRIMOIRE.md §2.2</c>.
     /// </summary>
@@ -58,7 +58,12 @@ namespace CavesOfOoo.Core
                     var standing = WorldResourceActions.ActorCurrent(actor, zone) ? zone.GetEntityCell(actor) : null;
                     var (code, reason) = GroundRefusal(zone, standing, false);
                     if (reason != null)
-                        actions.AddDisabled("Plant", "plant here", code, reason, 'p', 20);
+                    {
+                        var blocked = actions.AddDisabled("Plant", "plant here", code, reason, 'p', 20);
+                        // Standing liquid blocks the whole spot. Explain it once, even with many seed types.
+                        if (code == "flooded" && RouteWorkMenu.Visible(standing))
+                            blocked.AtCell(standing.X, standing.Y).Shared = true;
+                    }
                     else
                         actions.AddActionWithHint("Plant", "plant here", "PlantSeed",
                             "Plant one seed where you're standing.", 'p', 20, false, ActionTime.Free)
@@ -118,12 +123,11 @@ namespace CavesOfOoo.Core
             foreach (var obj in cell.Objects)
                 if (obj != planted && obj.HasPart<CropPart>())
                     return ("already_planted", "Something is already growing here.");
+            // Ordinary seeds skip tilling, but still need access to the soil. Moisture alone is fine.
+            if (cell.HasObjectWithPart<LiquidPoolPart>())
+                return ("flooded", "This spot is flooded. Plant on the bank.");
             if ((RequireCultivatedSoil || adjacent) && CultivatedSoilPart.ExactBed(zone, cell) == null)
-            {
-                if (cell.HasObjectWithPart<LiquidPoolPart>())
-                    return ("flooded", "This spot is flooded. Choose a dry bed.");
                 return ("not_cultivated", "This seed needs tilled soil. Use a hoe or choose a prepared bed.");
-            }
             return (null, null);
         }
 

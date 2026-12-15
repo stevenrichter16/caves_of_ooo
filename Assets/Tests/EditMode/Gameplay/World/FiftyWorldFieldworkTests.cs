@@ -1,3 +1,5 @@
+using System.IO;
+using UnityEngine;
 using System.Linq;
 using CavesOfOoo.Core;
 using NUnit.Framework;
@@ -10,6 +12,80 @@ namespace CavesOfOoo.Tests
             var cell = Zone.GetEntityCell(Bed(x, y));
             cell.IsVisible = cell.Explored = true;
             return cell;
+        }
+
+        [Test] public void StandingPoolBlocksAllSeedsWithOneSharedExplanation()
+        {
+            var cell = SeenBed(10, 10);
+            var pool = Place("AcidPool", 10, 10);
+            var seeds = Factory.Blueprints.Values.Where(bp => bp.Parts.ContainsKey("Seed")).Select(bp => bp.Name).ToArray();
+            Assert.AreEqual(40, seeds.Length);
+            foreach (string name in seeds)
+            {
+                var item = Carry(name);
+                var here = Actions(item).Single(r => r.Name == "Plant");
+                Assert.True(here.IsDisabled, name);
+                Assert.AreEqual("flooded", here.DisabledCode, name);
+                StringAssert.Contains("bank", here.DisabledReason, name);
+                Assert.False(Act(item, "PlantSeed"), name);
+                Assert.True(Pack.Contains(item), name);
+            }
+            Assert.False(cell.HasObjectWithPart<CropPart>());
+            var blocked = CellMenu(10, 10).Single(r => r.Name == "Plant");
+            Assert.True(blocked.IsDisabled);
+            Assert.False(ChooseRow(blocked, 10, 10));
+            Assert.Contains(pool, cell.Objects);
+            Assert.False(cell.HasObjectWithPart<CropPart>());
+        }
+
+        [TestCase("CandyCarrotSeed")] [TestCase("EmberwheatSeed")]
+        public void StandingPoolIsDifferentFromDampPlantableGround(string name)
+        {
+            var grass = Place("Grass", 10, 10);
+            var cell = Zone.GetEntityCell(grass);
+            cell.IsVisible = cell.Explored = true;
+            var seed = Carry(name);
+            var held = Actions(seed).Single(r => r.Name == "Plant");
+            Assert.False(held.IsDisabled);
+            var pool = Pool(1, "water", 10, 10);
+            var liquids = Directory.GetFiles(Path.Combine(Application.dataPath, "Resources/Content/Data/LiquidDefinitions"), "*.json")
+                .SelectMany(file => JsonUtility.FromJson<LiquidDefinitionCollection>(File.ReadAllText(file)).Liquids)
+                .Select(def => def.Id).Distinct().ToArray();
+            Assert.AreEqual(30, liquids.Length);
+            foreach (string id in liquids)
+            {
+                pool.GetPart<LiquidPoolPart>().LiquidId = id;
+                var row = Actions(seed).Single(r => r.Name == "Plant");
+                Assert.AreEqual("flooded", row.DisabledCode, id);
+                Assert.False(Act(seed, held.Command), id);
+                Assert.True(Pack.Contains(seed), id);
+            }
+            Zone.RemoveEntity(pool);
+            Zone.TileState.WriteCoating(10, 10, "water", 5);
+            Assert.True(Actor.ApplyEffect(new WetEffect(.5f)));
+            var clear = CellMenu(10, 10).Single(r => r.Name == "Plant");
+            Assert.AreEqual(ActionTime.Free, clear.Time);
+            Assert.True(ChooseRow(clear, 10, 10));
+            Assert.True(cell.HasObjectWithPart<CropPart>());
+            Assert.False(Pack.Contains(seed));
+        }
+
+        [TestCase("CandyCarrotSeed")] [TestCase("EmberwheatSeed")]
+        public void StandingPoolAppearingBeforeCommitKeepsTheSeedAndTheNewPool(string name)
+        {
+            var cell = Zone.GetEntityCell(Place("Grass", 10, 10));
+            cell.IsVisible = cell.Explored = true;
+            var seed = Carry(name);
+            Entity flooded = null;
+            Actor.AddPart(new FiftyWorldEventProbe { Callback = e =>
+            {
+                if (e.ID == "AfterInventoryAction") flooded = Pool(5, "water", 10, 10);
+            }});
+            Assert.False(Act(seed, "PlantSeed"));
+            Assert.NotNull(flooded);
+            Assert.Contains(flooded, cell.Objects);
+            Assert.True(Pack.Contains(seed));
+            Assert.False(cell.HasObjectWithPart<CropPart>());
         }
 
         [Test] public void PlantingBedPreviewAllSeedsMatchTheGroundTheyCanUse()
