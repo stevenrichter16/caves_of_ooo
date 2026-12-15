@@ -1,3 +1,7 @@
+## December 15 · Understand what survives clearing a path
+
+Breaking clears an obstacle. The new hint warns which resources would be lost. A berry bush offered one to three berries through Harvest. The traveler chose it and kept three through Continue. The post by the trough could be walked around. [Play evidence](Verification/MachineSystems/BreakPreview20261215/README.md)
+
 ## December 15 · Keep heat and collection accessible
 
 A nearby natural vent fed a tray on clear ground. The cold campfire kept its own fuel and ignition actions. Set Down, Move and Make Camp use the same rule for all carried kit types. The player can lift old overlapping trays. [Play evidence](Verification/MachineSystems/FixtureGround20261215/README.md)

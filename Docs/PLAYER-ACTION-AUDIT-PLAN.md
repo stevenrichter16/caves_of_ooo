@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-On the same healthy Grovelands tree, Break took one action and left 29/30 structure with no timber gained. Chop for timber took one action and gave three. Highlighting Break had no explanation. Check what a traveler should be told before damaging a harvest source. Compare ordinary breakables, objects with contents and objects that leave wreckage. See `~/coo-verification/runs/FixtureGround20261215/treecompare.log`.
+At the river shrine a traveler with two drams saw Donate without a price. With 50 drams at another shrine, the same choice spent five at once. Check the price, effect, shortfall, repeat offerings and refusal before money changes hands. See ~/coo-verification/runs/BreakPreview20261215/offer.log.
+
+## December 15 · Check before breaking
+
+C warns about lost timber or a harvest and possible spills. The field check covered a tree, a berry bush, a loaded crate and an ordinary post. Both paths through the tree stayed clear on return. [Play evidence](Verification/MachineSystems/BreakPreview20261215/README.md)
 
 ## December 15 · Set down the tray beside the fire
 

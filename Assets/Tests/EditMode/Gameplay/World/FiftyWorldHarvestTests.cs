@@ -8,6 +8,98 @@ namespace CavesOfOoo.Tests
         static readonly string[] Forage = { "BerryBush", "Beehive", "MushroomRing", "Saltbriar",
             "GroveRedGrowth", "MendleafPlant", "FrostLichenPatch", "StoneburrPatch", "CinderholdFireMossPatch" };
 
+        static readonly string[] BreakableSources = { "Tree", "DeadTree", "BerryBush", "DryBrush", "Saltbriar" };
+        static readonly string[] BreakableContainers = { "WellmeetGuestLocker", "CounterStoreChest",
+            "SoddenWorksLocker", "WoodenBarrel", "Chest", "BaseChest", "StillleafFileCabinet", "LockedChest",
+            "Crate", "GantryExchangeCounter", "QuillholdArchiveShelf", "CampBox" };
+
+        [Test]
+        public void BreakPreviewCoversTheInheritedSourceAndStorageFamilies()
+        {
+            var breakables = Factory.Blueprints.Values.Where(b => b.Parts.ContainsKey("Destructible")).ToArray();
+            CollectionAssert.AreEquivalent(BreakableSources,
+                breakables.Where(b => b.Parts.ContainsKey("Harvestable")).Select(b => b.Name));
+            CollectionAssert.AreEquivalent(BreakableContainers,
+                breakables.Where(b => b.Parts.ContainsKey("Container")).Select(b => b.Name));
+        }
+
+        [Test]
+        public void BreakExplainsTheLostHarvestBeforeSpendingATurn(
+            [ValueSource(nameof(BreakableSources))] string name, [Values] bool hatchet)
+        {
+            if (hatchet) Carry("Hatchet");
+            var source = PartRoundTripHelper.RoundTripEntityWithFactory(Factory.CreateEntity(name), Factory);
+            Assert.True(Zone.AddEntity(source, 11, 10));
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            var part = source.GetPart<DestructiblePart>();
+            var harvest = source.GetPart<HarvestablePart>();
+            int hp = part.HP, tick = Clock.TickCount;
+            string loss = name is "Tree" or "DeadTree" ? "no timber" : "harvest";
+            var row = Actions(source).Single(a => a.Command == DestructiblePart.BreakCommand);
+            Assert.AreEqual(("break", 'k', 5), (row.Display, row.Key, row.Priority));
+            Assert.That(row.Hint, Does.Contain("once per turn").And.Contain(loss));
+            var menu = WorldMenuLayout.Target(source, cell, Actor);
+            Assert.AreEqual(row.Hint, menu.Single(a => a.Command == DestructiblePart.BreakCommand).Hint);
+            Assert.True(menu.Any(a => a.Name == "Harvest"));
+            Assert.AreEqual(hp, part.HP);
+            Assert.AreEqual(tick, Clock.TickCount);
+            Assert.False(harvest.Harvested);
+            Assert.AreEqual(0, Count(harvest.YieldBlueprint));
+            Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Damage(source, hp + part.Hardness, Actor, Zone));
+            Assert.AreEqual(0, Count(harvest.YieldBlueprint));
+            Assert.IsNull(Zone.GetEntityCell(source));
+        }
+
+        [Test]
+        public void BreakNeverInspectsTheContentsToDescribeTheSpill([ValueSource(nameof(BreakableContainers))] string name)
+        {
+            var source = Place(name);
+            var contents = source.GetPart<ContainerPart>().Contents;
+            string Hint() => Actions(source).Single(a => a.Command == DestructiblePart.BreakCommand).Hint;
+            string empty = Hint();
+            var item = Factory.CreateEntity("WildBerries");
+            contents.Add(item);
+            Assert.That(empty, Does.Contain("once per turn").And.Contain("ground"));
+            Assert.AreEqual(empty, Hint());
+            Assert.Contains(item, contents);
+            Assert.IsNull(Zone.GetEntityCell(item));
+        }
+
+        [TestCase("HitchingPost")]
+        [TestCase("StoneWall")]
+        [TestCase("VineWall")]
+        public void OrdinaryBreakDoesNotPromiseRubbleOrHarvest(string name)
+        {
+            var target = Place(name);
+            var row = CellMenu(11, 10).Single(a => a.Command == DestructiblePart.BreakCommand);
+            Assert.That(row.Hint, Does.Contain("once per turn").And.Contain("several")
+                .And.Not.Contain("harvest").And.Not.Contain("rubble"));
+            target.GetPart<DestructiblePart>().Indestructible = true;
+            Assert.False(CellMenu(11, 10).Any(a => a.Command == DestructiblePart.BreakCommand));
+        }
+
+        [Test]
+        public void BreakDoesNotRevealAHiddenChangedOrSpentYield()
+        {
+            var source = Place("BerryBush");
+            var cell = Zone.GetCell(11, 10);
+            var h = source.GetPart<HarvestablePart>();
+            string Hint() => Actions(source).Single(a => a.Command == DestructiblePart.BreakCommand).Hint;
+            cell.IsVisible = cell.Explored = false;
+            string hidden = Hint();
+            Assert.That(hidden, Does.Contain("several").And.Not.Contain("harvest"));
+            cell.IsVisible = cell.Explored = true;
+            h.Harvested = true;
+            Assert.AreEqual(hidden, Hint());
+            h.Harvested = false;
+            h.YieldChance = 0;
+            Assert.AreEqual(hidden, Hint());
+            h.YieldChance = 100;
+            h.YieldBlueprint = HarvestablePart.CoinBlueprint;
+            Assert.AreEqual(hidden, Hint());
+        }
+
         string Examine(Entity source)
         {
             var lines = new System.Collections.Generic.List<string>();

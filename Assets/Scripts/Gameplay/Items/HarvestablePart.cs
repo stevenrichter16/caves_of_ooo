@@ -209,7 +209,26 @@ namespace CavesOfOoo.Core
 
         // Public harvest information comes from the authored source, including
         // for old saves. A changed or hidden product is never a discovery hint.
+        // Only warn about a visible alternative. A hidden search, depleted
+        // source or unknown product must not become discoverable through Break.
+        internal string BreakHint(Entity viewer)
+        {
+            var zone = viewer?.SpatialZone;
+            var cell = zone?.GetEntityCell(ParentEntity);
+            if (Harvested || YieldChance <= 0 || !CellStatusReadout.IsDisclosedCell(zone, cell)
+                || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)) return null;
+            if (IsTimberChop && TimberBlocker() == null)
+                return "Strike once per turn. Breaking it gives no timber.";
+            if (IsBrush ? ReachableBrush(viewer, zone, cell) : VisibleForageNoun(viewer, zone, cell) != null)
+                return "Strike once per turn. Breaking it ruins the harvest.";
+            return null;
+        }
+
         private string ForageHint(Entity viewer, Zone zone, Cell cell)
+            => VisibleForageNoun(viewer, zone, cell) is string noun
+                ? YieldHint($"Harvesting removes the {noun}") : null;
+
+        private string VisibleForageNoun(Entity viewer, Zone zone, Cell cell)
         {
             var owner = ParentEntity;
             if (string.IsNullOrEmpty(owner?.BlueprintName) || viewer == null || viewer.SpatialZone != zone
@@ -226,7 +245,7 @@ namespace CavesOfOoo.Core
                 || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
                 || !CanCreateYield(Factory, product)) return null;
 
-            return YieldHint($"Harvesting removes the {noun}");
+            return noun;
         }
 
         // Read the terms saved on these remains. Never recreate the creature,

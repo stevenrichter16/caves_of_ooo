@@ -1,3 +1,7 @@
+## December 15 · Choose before the first strike
+
+In two visits to one Grovelands tree, chopping gave three timber in one action. Breaking took 19 actions and gave none. A crate released its exact item. Continue kept the results. All 580 focused tests passed. Independent reviews, private Mac, copied traveler and four production hashes checked. The next check is a river shrine that takes donations without quoting a price. [Play evidence](Verification/MachineSystems/BreakPreview20261215/README.md)
+
 ## December 15 · A working tray beside a cold fire
 
 Both menus placed the same tray clear of the fire. The first Continue offered one vent scale. The second kept that scale, an empty tray and three of four vent charges. An older overlapping tray could be lifted. All 970 focused cases passed, covering all twelve kit types. Independent reviews, private Mac, traveler copy and four production hashes. No public rebuild. [Play evidence](Verification/MachineSystems/FixtureGround20261215/README.md)

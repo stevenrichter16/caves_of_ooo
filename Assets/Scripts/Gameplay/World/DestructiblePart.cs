@@ -76,6 +76,16 @@ namespace CavesOfOoo.Core
         /// <summary>The world-action command this Part's menu row fires.</summary>
         public const string BreakCommand = "Break";
 
+        private string BreakHint(Entity actor)
+        {
+            // Destruction spills containers even when locked. Never inspect the
+            // contents or roll a blow to predict how many turns it will take.
+            if (ParentEntity?.HasPart<ContainerPart>() == true)
+                return "Strike once per turn. If it breaks, anything inside falls to the ground.";
+            return ParentEntity?.GetPart<HarvestablePart>()?.BreakHint(actor)
+                ?? "Strike once per turn. It may take several hits to break.";
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions" && !Indestructible)
@@ -91,7 +101,7 @@ namespace CavesOfOoo.Core
                 // when opening it is an option. Above Examine (0), because
                 // it is at least an action.
                 e.GetParameter<InventoryActionList>("Actions")
-                    ?.AddAction("Break", "break", BreakCommand, 'k', 5);
+                    ?.AddActionWithHint("Break", "break", BreakCommand, BreakHint(e.GetParameter<Entity>("Actor")), 'k', 5);
             }
             return true;
         }

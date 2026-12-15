@@ -1,3 +1,7 @@
+## December 15 · Break and harvest
+
+Show the loss on Break before the traveler acts. Wood sources warn about lost timber, public plants about the lost harvest and containers about a possible spill. No item names or damage rolls are needed for the warning. [Play evidence](Verification/MachineSystems/BreakPreview20261215/README.md)
+
 ## December 15 · A clear spot for camp fittings
 
 A walkable fire or a laid device reserves its footprint when placing a kit, moving it or making camp. A tray in range of a natural vent still gathers scale on adjacent clear ground. Old overlaps can be taken up normally. [Play evidence](Verification/MachineSystems/FixtureGround20261215/README.md)
