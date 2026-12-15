@@ -1,0 +1,103 @@
+{
+  "red": {
+    "total": 16,
+    "passed": 5,
+    "failed": 11,
+    "skipped": 0
+  },
+  "focused": {
+    "total": 100,
+    "passed": 100,
+    "failed": 0,
+    "skipped": 0
+  },
+  "gameplay": {
+    "old-seat": [
+      "Overworld.15.7.0",
+      2500,
+      "40/40"
+    ],
+    "old-seat-again": [
+      "Overworld.15.7.0",
+      2520,
+      "40/40"
+    ],
+    "old-bed": [
+      "Overworld.15.7.0",
+      2660,
+      "40/40"
+    ],
+    "after-rest": [
+      "Overworld.15.7.0",
+      2720,
+      "40/40"
+    ],
+    "chair-in-sill-end": [
+      "Overworld.10.10.0",
+      28877,
+      "39/43"
+    ],
+    "free-bed-vault-beside": [
+      "Overworld.15.15.0",
+      3370,
+      "37/40"
+    ],
+    "bed-in-vault-end": [
+      "Overworld.15.15.0",
+      3370,
+      "37/40"
+    ],
+    "free-bed-vault-at": [
+      "Overworld.15.15.0",
+      3380,
+      "37/40"
+    ],
+    "vault-after-danger-check": [
+      "Overworld.15.15.0",
+      3380,
+      "37/40"
+    ],
+    "gantry-rest-at": [
+      "Overworld.7.8.0",
+      1400,
+      "40/40"
+    ],
+    "occupied-at-gantry-end": [
+      "Overworld.7.8.0",
+      1460,
+      "40/40"
+    ],
+    "desk-before-reading": [
+      "Overworld.10.14.0",
+      29237,
+      "37/43"
+    ],
+    "desk-after-reading": [
+      "Overworld.10.14.0",
+      29237,
+      "37/43"
+    ]
+  },
+  "original_sha256": {
+    "Quick.sav.gz": "bb40b4149c94d1b7bc9312fb2b50d70a0ae71dc403ead3c5dfbd81920b0ba929",
+    "Quick.sav.gz.bak": "d3d8a74b354747a0cfb166212146c70fcedf6bd644068c622c03550f25e4eb1d",
+    "Quick.json.bak": "07665fb2b74d144eac3f44409dda7452c88e9550306ceb21a846188068b140a9",
+    "Quick.json": "dde2de61081fb0254b787d2aa5e165d278f49c5bb58401b8f7dbf86fcb718686"
+  },
+  "copy_check": {
+    "turn": 24337,
+    "gear": [
+      [
+        "2075",
+        "ShortSword",
+        1,
+        [
+          "Electrified",
+          "Poison",
+          "Wet"
+        ]
+      ]
+    ],
+    "entries": 32
+  }
+}

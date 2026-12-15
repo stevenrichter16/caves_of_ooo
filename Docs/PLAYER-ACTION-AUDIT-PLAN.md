@@ -11,6 +11,14 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Inspect a rental before paying (open)
+
+At Tally, Ossik showed a dagger for 18 Ink with 9 back, a spear for 33 with 16 back, and a longsword for 72 with 36 back. The traveler had 39 Ink. F1 left exactly the same dialogue on screen. Opening and leaving the rack held the balance and time steady. Compare normal trade inspection with reviewing a specific loaner’s stats, weight, use and terms. Check a player who can afford the spear but has room only for the dagger. Preserve the exact selected item when confirming a loan. Three weapon and three work-tool offers share this dialogue. The two library loans use another entry point. See the pending run under `~/coo-verification/runs/FurnitureAvailability20261214/inspect-before-renting`.
+
+## Read a chair or bed before trying to use it
+
+Check reachable empty, occupied or reserved furniture, including standing from the exact chair after Continue and trying to sleep near an enemy. [Village chairs and beds](Verification/MachineSystems/FurnitureAvailability20261214/README.md)
+
 ## Drink from the chosen source and eat one stored portion
 
 Compare flask, waterskin and well against their actual costs, including the last sip. Compare eating from the traveler’s own pantry with withdrawing the stack. Check which original vessel or remaining portion returns after Continue. [Flask drinking](Verification/MachineSystems/DrinkFreshWater20261214/README.md) · [Eating from storage](Verification/MachineSystems/StoredProvisions20261214/README.md) · [Well choices](Verification/MachineSystems/SourceDrinkingLabels20261214/README.md)

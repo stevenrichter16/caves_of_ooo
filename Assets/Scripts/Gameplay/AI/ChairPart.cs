@@ -38,14 +38,8 @@ namespace CavesOfOoo.Core
         {
             if (e.ID == "GetInventoryActions")
             {
-                var actor = e.GetParameter<Entity>("Actor");
-                if (actor?.HasTag("Player") == true)
-                {
-                    bool seatedHere = actor.GetPart<StatusEffectsPart>()?.GetEffect<SittingEffect>()?.Furniture == ParentEntity;
-                    e.GetParameter<InventoryActionList>("Actions")?.AddAction(
-                        seatedHere ? "Stand" : "Sit", seatedHere ? "stand up" : "sit in chair",
-                        seatedHere ? PlayerSeatService.StandCommand : PlayerSeatService.SitCommand, 's', 10);
-                }
+                PlayerSeatService.AddActions(e.GetParameter<Entity>("Actor"), ParentEntity,
+                    e.GetParameter<Zone>("Zone"), e.GetParameter<InventoryActionList>("Actions"));
             }
             if (e.ID == "InventoryAction")
             {
@@ -70,12 +64,7 @@ namespace CavesOfOoo.Core
             var querier = e.GetParameter<Entity>("Querier");
             if (querier == null) return true;
 
-            // Owner filtering
-            if (!string.IsNullOrEmpty(Owner))
-            {
-                if (querier.ID != Owner && !querier.HasTag(Owner))
-                    return true;
-            }
+            if (!PlayerFurnitureUse.OwnerAllows(querier, Owner)) return true;
 
             // Require AllowIdleBehavior tag on querier
             if (!querier.HasTag("AllowIdleBehavior"))

@@ -1,3 +1,5 @@
+**Second pass — Village hospitality.** Use the same occupied, reserved and standing-place rules in the world menus and the actions they offer. [Village chairs and beds](Verification/MachineSystems/FurnitureAvailability20261214/README.md)
+
 **Second pass — Near ordinary provisions.** Water drawn at a Wellmeet well fits a returned tonic glass. At the Peat Works a traveler can eat one ration from a packed chest while its remaining food stays put. [Flask drinking](Verification/MachineSystems/DrinkFreshWater20261214/README.md) · [Eating from storage](Verification/MachineSystems/StoredProvisions20261214/README.md) · [Well choices](Verification/MachineSystems/SourceDrinkingLabels20261214/README.md)
 
 **Second pass — Separate provisions while traveling.** A traveler carrying a camp box and a packed chest can choose the pantry for a stack of food and keep the other box available for work supplies. Packing goods costs no turn and leaves total weight unchanged. [Sill and Peat Works playtest](Verification/MachineSystems/ItemFirstStow20261214/README.md)

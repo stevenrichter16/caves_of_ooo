@@ -104,7 +104,7 @@ namespace CavesOfOoo.Scenarios.Custom
             _startShortcut=true;_input.CameraFollow?.SnapToPlayer();ZoneRenderHooks.MarkFullDirty("DensityBedAuditStart");
             Check("labelled_single_start",Cell()==_approach&&Gear(actor)==starterGear&&TradeSystem.GetDrams(actor)==coins);yield return Capture("01-real-generated-bed");
             int tick=_input.TurnManager.TickCount,energy=_input.TurnManager.GetEnergy(actor);long serial=MessageLog.NextSerialValue;
-            yield return BedAction(PlayerBedService.RestCommand,false);
+            yield return BedAction(PlayerBedService.RestCommand,false,"not_on_bed");
             Check("adjacent_sleep_refused",_input.TurnManager.TickCount==tick&&_input.TurnManager.GetEnergy(actor)==energy&&MessageLog.GetRecentEntries(6).Any(e=>e.Serial>=serial&&e.Text.Contains("Step onto the bed"))&&!_bed.GetPart<BedPart>().Occupied);
             var at=_sourceZone.GetEntityCell(_bed);yield return Tap(Direction(at.X-Cell().X,at.Y-Cell().Y));_walks++;
             Check("native_walk_onto_bed",SpatialQuery.Distance(_sourceZone,actor,_bed)==0);yield return Capture("02-on-real-bed");
@@ -120,7 +120,7 @@ namespace CavesOfOoo.Scenarios.Custom
             // that ordinary generated beds currently receive owner assignments.
             Require(_sourceZone.GetReadOnlyEntities().Any(e=>e.ID==_ownerID&&e!=actor),"actual NPC remains the labelled authority identity");
             _bed.GetPart<BedPart>().Owner=_ownerID;_ownerFixture=true;tick=_input.TurnManager.TickCount;energy=_input.TurnManager.GetEnergy(actor);serial=MessageLog.NextSerialValue;
-            yield return BedAction(PlayerBedService.RestCommand,true);
+            yield return BedAction(PlayerBedService.RestCommand,true,"owned");
             Check("owner_fixture_native_refusal",OwnerRefused(tick,energy,serial));yield return Capture("05-labelled-owner-refusal");
             yield return ProveCheckpoint(starterGear,coins);
             Check("ordinary_finish",_input.PlayerEntity.GetStatValue("Hitpoints")==40&&!CombatSystem.IsDeathHandled(_input.PlayerEntity)&&!DevMode.Enabled&&!_input.PlayerEntity.HasEffect<WellRestedEffect>()&&TradeSystem.GetDrams(_input.PlayerEntity)==coins&&Gear(_input.PlayerEntity)==starterGear);
@@ -155,7 +155,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 if(zone!=_input.CurrentZone)Manager.UnloadZone(id);
             }
         }
-        private IEnumerator BedAction(string command,bool underfoot)
+        private IEnumerator BedAction(string command,bool underfoot,string expectedRefusal=null)
         {
             Require(State()=="Normal","bed action begins in normal input");var before=Cell();var bedCell=_input.CurrentZone.GetEntityCell(_bed);Require(bedCell!=null,"actual current bed");
             yield return Tap(Key.C);Require(State()=="AwaitingTalkDirection","native C asks direction");
@@ -171,11 +171,14 @@ namespace CavesOfOoo.Scenarios.Custom
             }
             Require(State()=="WorldActionMenuOpen"&&ReferenceEquals(_input.WorldActionMenuUI.SelectedTarget,_bed),"native exact bed target");
             if(underfoot&&!_audit.Contains("PASS underfoot_bed_selected"))Check("underfoot_bed_selected",selectedUnderfootRow&&SpatialQuery.Distance(_input.CurrentZone,_input.PlayerEntity,_bed)==0);
-            yield return MenuAction(command);yield return CloseToNormal();
+            string disabledName=command==PlayerBedService.NextBandCommand?"SleepNextBand":"Sleep";
+            yield return expectedRefusal==null?MenuAction(command):MenuAction(InventoryAction.DisabledCommandPrefix+expectedRefusal,disabledName);
+            yield return CloseToNormal();
         }
-        private IEnumerator MenuAction(string command)
+        private IEnumerator MenuAction(string command,string disabledName=null)
         {
-            var actions=(List<InventoryAction>)Field(_input.WorldActionMenuUI,"_actions");int index=actions.FindIndex(a=>a.Command==command);
+            var actions=(List<InventoryAction>)Field(_input.WorldActionMenuUI,"_actions");
+            int index=actions.FindIndex(a=>a.Command==command&&(disabledName==null?!a.IsDisabled:a.IsDisabled&&a.Name==disabledName));
             Require(index>=0,"actual native menu command "+command+"; available="+string.Join(",",actions.Select(a=>a.Command)));
             yield return Tap((Key)Enum.Parse(typeof(Key),MenuShortcutMap.Key(MenuShortcutMap.ForActions(actions)[index]).ToString()));
         }
@@ -203,7 +206,7 @@ namespace CavesOfOoo.Scenarios.Custom
             while(ReferenceEquals(actor,_input.PlayerEntity)){Require(Time.realtimeSinceStartupAsDouble-began<8,"F6 replaces player graph");yield return null;}
             _bed=_input.CurrentZone.GetReadOnlyEntities().Single(e=>e.ID==_bedID);
             Check("checkpoint_restores_owner_and_actor",!ReferenceEquals(bedBefore,_bed)&&_input.CurrentZone.ZoneID==_sourceZone.ZoneID&&_bed.GetPart<BedPart>().Owner==_ownerID&&!_bed.GetPart<BedPart>().Occupied&&Cell().X==x&&Cell().Y==y&&_input.TurnManager.TickCount==tick&&_input.TurnManager.GetEnergy(_input.PlayerEntity)==energy&&_input.PlayerEntity.GetStatValue("Hitpoints")==40&&Gear(_input.PlayerEntity)==gear&&TradeSystem.GetDrams(_input.PlayerEntity)==coins&&HashFile(path)==_checkpointHash);
-            serial=MessageLog.NextSerialValue;yield return BedAction(PlayerBedService.RestCommand,true);Check("loaded_owner_native_refusal",OwnerRefused(tick,energy,serial));
+            serial=MessageLog.NextSerialValue;yield return BedAction(PlayerBedService.RestCommand,true,"owned");Check("loaded_owner_native_refusal",OwnerRefused(tick,energy,serial));
         }
         private IEnumerator CloseToNormal()
         {

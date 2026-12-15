@@ -32,6 +32,7 @@ namespace CavesOfOoo.Tests
         {
             var factory=new EntityFactory();factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath,"Resources/Content/Blueprints/Objects.json")));
             var actual=factory.CreateEntity("Bed");Assert.NotNull(actual.GetPart<BedPart>());
+            Assert.True(zone.RemoveEntity(bed));Assert.True(zone.AddEntity(actual,10,10));
             var commands=WorldInteractionSystem.GatherActions(actual,actor).Select(a=>a.Command).ToArray();Assert.Contains("SleepOnBed",commands);Assert.Contains("SleepUntilNextBand",commands);
             Assert.IsFalse(WorldInteractionSystem.GatherActions(actual).Any(a=>a.Command.StartsWith("Sleep")));
         }

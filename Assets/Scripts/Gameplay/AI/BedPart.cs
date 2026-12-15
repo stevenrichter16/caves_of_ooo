@@ -52,11 +52,10 @@ namespace CavesOfOoo.Core
 
         public override bool HandleEvent(GameEvent e)
         {
-            if (e.ID == "GetInventoryActions" && e.GetParameter<Entity>("Actor")?.HasTag("Player") == true)
+            if (e.ID == "GetInventoryActions")
             {
-                var actions = e.GetParameter<InventoryActionList>("Actions");
-                actions?.AddAction("Sleep", "sleep in bed", PlayerBedService.RestCommand, 's', 10);
-                actions?.AddAction("SleepNextBand", "sleep until the next time of day", PlayerBedService.NextBandCommand, 'n', 9);
+                PlayerBedService.AddActions(e.GetParameter<Entity>("Actor"), ParentEntity,
+                    e.GetParameter<Zone>("Zone"), e.GetParameter<InventoryActionList>("Actions"));
             }
             if (e.ID == "InventoryAction")
             {
@@ -78,11 +77,7 @@ namespace CavesOfOoo.Core
             var querier = e.GetParameter<Entity>("Querier");
             if (querier == null) return true;
 
-            if (!string.IsNullOrEmpty(Owner))
-            {
-                if (querier.ID != Owner && !querier.HasTag(Owner))
-                    return true;
-            }
+            if (!PlayerFurnitureUse.OwnerAllows(querier, Owner)) return true;
 
             if (!querier.HasTag("AllowIdleBehavior"))
                 return true;

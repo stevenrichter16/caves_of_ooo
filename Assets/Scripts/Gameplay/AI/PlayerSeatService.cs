@@ -9,33 +9,48 @@ namespace CavesOfOoo.Core
     public static class PlayerSeatService
     {
         public const string SitCommand = "SitOnChair", StandCommand = "StandFromChair";
-        public static bool TryAct(Entity actor, Entity furniture, Zone zone, string command, InventoryTransaction transaction = null)
+        internal static void AddActions(Entity actor, Entity furniture, Zone zone, InventoryActionList actions)
+        {
+            if (actions == null || actor?.HasTag("Player") != true) return;
+            var seated = actor.GetEffect<SittingEffect>();
+            bool standing = seated?.Furniture == furniture;
+            var refusal = Refusal(actor, furniture, zone ?? actor.SpatialZone, furniture?.GetPart<ChairPart>(), seated, standing);
+            PlayerFurnitureUse.AddAction(actions, standing ? "Stand" : "Sit", standing ? "stand up" : "sit in chair",
+                standing ? StandCommand : SitCommand, 's', 10, refusal);
+        }
+
+        private static (string Code, string Message)? Refusal(Entity actor, Entity furniture, Zone zone,
+            ChairPart chair, SittingEffect seated, bool standing)
         {
             if (CombatSystem.IsDeathHandled(actor) || (actor?.GetStat("Hitpoints") is Stat hp && hp.Value <= 0))
-                return Reject(actor, furniture, "actor_dead", "You cannot sit while dead.");
-            var chair = furniture?.GetPart<ChairPart>();
-            var effects = actor?.GetPart<StatusEffectsPart>();
+                return ("actor_dead", "You cannot sit while dead.");
             if (actor?.HasTag("Player") != true || chair == null || zone == null
                 || zone.GetEntityCell(actor) == null || zone.GetEntityCell(furniture) == null)
-                return Reject(actor, furniture, "invalid_context", "That chair cannot be used right now.");
-            // ApplyEffect creates the container for a player's first status.
-            var seated = effects?.GetEffect<SittingEffect>();
+                return ("invalid_context", "That chair cannot be used right now.");
+            if (standing)
+                return seated?.Furniture == furniture && chair.Occupant == actor
+                    ? null : ("not_your_seat", "You are not sitting in that chair.");
+            if (!PlayerFurnitureUse.OwnerAllows(actor, chair.Owner))
+                return ("owned", "That chair is reserved for someone else.");
+            if (chair.Occupied || chair.Occupant != null || PlayerFurnitureUse.HasOtherCreature(actor, furniture, zone))
+                return ("occupied", "That chair is already in use.");
+            if (seated != null)
+                return ("already_sitting", "Stand up before using another chair.");
+            if (SpatialQuery.Distance(zone, actor, furniture) != 0)
+                return ("not_on_seat", "Step onto the chair's tile to sit.");
+            return null;
+        }
+
+        public static bool TryAct(Entity actor, Entity furniture, Zone zone, string command, InventoryTransaction transaction = null)
+        {
             bool standing = command == StandCommand;
             if (command != SitCommand && !standing) return false;
-            if (standing)
-            {
-                if (seated?.Furniture != furniture || chair.Occupant != actor)
-                    return Reject(actor, furniture, "not_your_seat", "You are not sitting in that chair.");
-            }
-            else
-            {
-                if (SpatialQuery.Distance(zone, actor, furniture) != 0)
-                    return Reject(actor, furniture, "not_on_seat", "Step onto the chair's tile to sit.");
-                if (!string.IsNullOrEmpty(chair.Owner) && chair.Owner != actor.ID && !actor.HasTag(chair.Owner))
-                    return Reject(actor, furniture, "owned", "That chair is reserved for someone else.");
-                if (chair.Occupied || chair.Occupant != null || seated != null)
-                    return Reject(actor, furniture, "occupied", "That seat is already in use, or you are already sitting.");
-            }
+            var chair = furniture?.GetPart<ChairPart>();
+            // ApplyEffect creates the container for a player's first status.
+            var effects = actor?.GetPart<StatusEffectsPart>();
+            var seated = effects?.GetEffect<SittingEffect>();
+            if (Refusal(actor, furniture, zone, chair, seated, standing) is { } refusal)
+                return Reject(actor, furniture, refusal.Code, refusal.Message);
             bool own = transaction == null;
             transaction ??= new InventoryTransaction();
             try
@@ -87,5 +102,28 @@ namespace CavesOfOoo.Core
         }
         private static bool Reject(Entity actor, Entity furniture, string reason, string message)
         { MessageLog.Add(message); Diag.Record("furniture", "PlayerSeatRejected", actor, furniture, new { reason }); return false; }
+    }
+
+    internal static class PlayerFurnitureUse
+    {
+        internal static bool OwnerAllows(Entity actor, string owner)
+            => string.IsNullOrEmpty(owner) || owner == actor.ID || actor.HasTag(owner);
+
+        internal static bool HasOtherCreature(Entity actor, Entity furniture, Zone zone)
+        {
+            foreach (var cell in zone.GetOccupiedCells(furniture))
+                foreach (var occupant in cell.Occupants)
+                    if (occupant != actor && occupant.HasTag("Creature")) return true;
+            return false;
+        }
+
+        internal static void AddAction(InventoryActionList actions, string name, string label, string command,
+            char key, int priority, (string Code, string Message)? refusal)
+        {
+            if (refusal is { } reason)
+                actions.AddDisabled(name, label, reason.Code, reason.Message, key, priority);
+            else
+                actions.AddAction(name, label, command, key, priority);
+        }
     }
 }

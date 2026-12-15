@@ -13,6 +13,49 @@ namespace CavesOfOoo.Core
         public const string RestCommand = "SleepOnBed";
         public const string NextBandCommand = "SleepUntilNextBand";
 
+        internal static void AddActions(Entity actor, Entity furniture, Zone zone, InventoryActionList actions)
+        {
+            if (actions == null || actor?.HasTag("Player") != true) return;
+            zone ??= actor.SpatialZone;
+            var bed = furniture?.GetPart<BedPart>();
+            var refusal = Refusal(actor, furniture, zone, bed);
+            PlayerFurnitureUse.AddAction(actions, "Sleep", "sleep in bed", RestCommand, 's', 10,
+                refusal ?? ClockRefusal(RestCommand));
+            PlayerFurnitureUse.AddAction(actions, "SleepNextBand", "sleep until the next time of day", NextBandCommand, 'n', 9,
+                refusal ?? ClockRefusal(NextBandCommand));
+        }
+
+        private static (string Code, string Message)? Refusal(Entity actor, Entity furniture, Zone zone, BedPart bed)
+        {
+            var health = actor?.GetStat("Hitpoints");
+            if (actor?.HasTag("Player") != true || bed == null || health == null
+                || zone?.GetEntityCell(actor) == null || zone.GetEntityCell(furniture) == null)
+                return ("invalid_context", "That bed cannot be used right now.");
+            if (CombatSystem.IsDeathHandled(actor) || health.Value <= 0)
+                return ("actor_dead", "You cannot sleep while dead.");
+            var physics = furniture.GetPart<PhysicsPart>();
+            if (physics == null || physics.Takeable || physics.InInventory != null || physics.Equipped != null)
+                return ("portable_bed", "That is not a bed placed for sleeping.");
+            if (!PlayerFurnitureUse.OwnerAllows(actor, bed.Owner))
+                return ("owned", "That bed is reserved for someone else.");
+            if (bed.Occupied || PlayerFurnitureUse.HasOtherCreature(actor, furniture, zone))
+                return ("occupied", "That bed is already in use.");
+            if (actor.HasEffect<SittingEffect>())
+                return ("already_sitting", "Stand up before using the bed.");
+            if (SpatialQuery.Distance(zone, actor, furniture) != 0)
+                return ("not_on_bed", "Step onto the bed's tile to sleep.");
+            return null;
+        }
+
+        private static (string Code, string Message)? ClockRefusal(string command)
+        {
+            var clock = TurnManager.Active;
+            int tick = clock?.TickCount ?? -1;
+            int advance = command == RestCommand ? RestSystem.RestClockTurns : RestSystem.NextBandAdvance(tick);
+            return tick < 0 || (long)tick + advance > int.MaxValue
+                ? ("invalid_clock", "You cannot settle down here right now.") : null;
+        }
+
         public static bool TryAct(Entity actor, Entity furniture, Zone zone, string command,
             InventoryTransaction transaction = null)
         {
@@ -20,31 +63,8 @@ namespace CavesOfOoo.Core
             if (transaction != null)
                 return Reject(actor, furniture, "outer_transaction", "Use that bed directly in the world.");
             var bed = furniture?.GetPart<BedPart>();
-            var physics = furniture?.GetPart<PhysicsPart>();
-            var health = actor?.GetStat("Hitpoints");
-            if (actor?.HasTag("Player") != true || bed == null || health == null
-                || zone?.GetEntityCell(actor) == null || zone.GetEntityCell(furniture) == null)
-                return Reject(actor, furniture, "invalid_context", "That bed cannot be used right now.");
-            if (CombatSystem.IsDeathHandled(actor) || health.Value <= 0)
-                return Reject(actor, furniture, "actor_dead", "You cannot sleep while dead.");
-            if (physics == null || physics.Takeable || physics.InInventory != null || physics.Equipped != null)
-                return Reject(actor, furniture, "portable_bed", "That is not a bed placed for sleeping.");
-            if (SpatialQuery.Distance(zone, actor, furniture) != 0)
-                return Reject(actor, furniture, "not_on_bed", "Step onto the bed's tile to sleep.");
-            if (!string.IsNullOrEmpty(bed.Owner) && bed.Owner != actor.ID && !actor.HasTag(bed.Owner))
-                return Reject(actor, furniture, "owned", "That bed is reserved for someone else.");
-            if (bed.Occupied || actor.HasEffect<SittingEffect>())
-                return Reject(actor, furniture, "occupied", "That bed is in use, or you must stand up first.");
-            foreach (var cell in zone.GetOccupiedCells(furniture))
-                foreach (var occupant in cell.Occupants)
-                    if (occupant != actor && occupant.HasTag("Creature"))
-                        return Reject(actor, furniture, "occupied", "Someone is already on that bed.");
-            var clock = TurnManager.Active;
-            int tick = clock?.TickCount ?? -1;
-            int advance = command == RestCommand ? RestSystem.RestClockTurns
-                : WorldClock.BandLengthTicks - Math.Max(0, tick) % WorldClock.BandLengthTicks;
-            if (clock == null || tick < 0 || (long)tick + advance > int.MaxValue)
-                return Reject(actor, furniture, "invalid_clock", "You cannot settle down here right now.");
+            if ((Refusal(actor, furniture, zone, bed) ?? ClockRefusal(command)) is { } refusal)
+                return Reject(actor, furniture, refusal.Code, refusal.Message);
 
             // Keep actor and furniture claims across all synchronous rest callbacks,
             // so another colocated bed cannot rest the same actor reentrantly.

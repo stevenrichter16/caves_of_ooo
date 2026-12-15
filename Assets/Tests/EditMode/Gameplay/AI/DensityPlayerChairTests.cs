@@ -35,7 +35,9 @@ namespace CavesOfOoo.Tests
                 Assert.True(zone.AddEntity(actor, 10, 10)); Assert.True(zone.AddEntity(chair, 11, 10));
                 var seat = chair.GetPart<ChairPart>(); Assert.NotNull(seat);
                 int hp = actor.GetStatValue("Hitpoints");
-                Assert.True(InventorySystem.GetActions(actor, chair).Any(a => a.Command == "SitOnChair"));
+                var adjacent = InventorySystem.GetActions(actor, chair).Single(a => a.Name == "Sit");
+                Assert.True(adjacent.IsDisabled);
+                Assert.AreEqual("not_on_seat", adjacent.DisabledCode);
                 Assert.False(Act("SitOnChair"), "Adjacent access must not teleport or claim the seat.");
                 Assert.IsNull(actor.GetPart<StatusEffectsPart>(), "Rejected eligibility must not eagerly add a status container.");
                 Assert.False(seat.Occupied); Assert.IsNull(seat.Occupant);
@@ -62,11 +64,18 @@ namespace CavesOfOoo.Tests
         [Test]public void BedInventoryTransaction_DoesNotGrantFreeInnHealing()
         {
             var bed=new Entity();bed.AddPart(new BedPart());bed.AddPart(new PhysicsPart());zone.AddEntity(bed,10,10);
-            Assert.True(InventorySystem.GetActions(actor,bed).Any(a=>a.Command=="SleepOnBed"));
-            actor.GetStat("Hitpoints").BaseValue=7;
-            Assert.False(InventorySystem.PerformAction(actor,bed,"SleepOnBed",zone));
-            Assert.AreEqual(7,actor.GetStatValue("Hitpoints"));Assert.False(actor.HasEffect<WellRestedEffect>());
-            Assert.False(bed.GetPart<BedPart>().Occupied);
+            var previousClock = TurnManager.Active;
+            try
+            {
+                var clock = new TurnManager();
+                Assert.True(InventorySystem.GetActions(actor,bed).Any(a=>a.Command=="SleepOnBed"));
+                actor.GetStat("Hitpoints").BaseValue=7;
+                Assert.False(InventorySystem.PerformAction(actor,bed,"SleepOnBed",zone));
+                Assert.AreEqual(7,actor.GetStatValue("Hitpoints"));Assert.False(actor.HasEffect<WellRestedEffect>());
+                Assert.False(bed.GetPart<BedPart>().Occupied);
+                Assert.AreEqual(0, clock.TickCount);
+            }
+            finally { typeof(TurnManager).GetProperty("Active").SetValue(null, previousClock); }
         }
         [Test]public void NonPlayer_CannotUsePlayerSeatCommand()
         {actor.Tags.Remove("Player");Assert.False(Act("SitOnChair"));Assert.False(chair.GetPart<ChairPart>().Occupied);}
