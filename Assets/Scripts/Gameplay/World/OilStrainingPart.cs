@@ -56,10 +56,26 @@ namespace CavesOfOoo.Core
             return Field("Physics","Weight","80")&&Field("Physics","Solid","true")&&Field("Physics","Takeable","false")
                 &&Field("Composition","MaterialsRaw","Wood")&&Field("Render","RenderString","=")&&Field("Render","ColorString","&y")&&Field("Render","RenderLayer","4");
         }
+        // Both creation and settlement validate the same lamp oil. Check the factory
+        // before construction so a replacement Part cannot run a creation callback.
+        // SaveSystem restores the ward-oil permission on older authored stock.
+        static readonly (string Key, Type Type)[] OilParts =
+        {
+            ("Render", typeof(RenderPart)), ("Physics", typeof(PhysicsPart)),
+            ("Examinable", typeof(ExaminablePart)), ("Stacker", typeof(StackerPart)),
+            ("Commerce", typeof(CommercePart)), ("Reagent", typeof(ReagentPart)),
+            ("TorchRefuel", typeof(TorchRefuelPart)), ("MaterialProcessInput", typeof(MaterialProcessInputPart))
+        };
         static bool OutputTemplate(EntityFactory factory)
         {
-            if(factory==null||!factory.Blueprints.TryGetValue("LampOil",out var bp)||bp==null
-                ||bp.Parts.Count!=7||new[]{"Render","Physics","Examinable","Stacker","Commerce","Reagent","TorchRefuel"}.Any(n=>!bp.Parts.ContainsKey(n)))return false;
+            if (factory == null || !factory.Blueprints.TryGetValue(MaterialProcessInputPart.WardOilSource, out var bp)
+                || bp?.Parts == null || bp.Parts.Count != OilParts.Length) return false;
+            foreach (var (key, expected) in OilParts)
+                if (!bp.Parts.TryGetValue(key, out var fields) || fields == null
+                    || !factory.TryGetRegisteredPartType(key, out var registered) || registered != expected) return false;
+            var use = bp.Parts["MaterialProcessInput"];
+            if (use.Count != 1 || !use.TryGetValue(nameof(MaterialProcessInputPart.ProcessIds), out var ids)
+                || ids != MaterialProcessInputPart.WardOilRecipeId) return false;
             bool Field(string part,string key,string value)=>bp.Parts[part].TryGetValue(key,out var actual)&&actual==value;
             bool Default(string part,string key,string value)=>!bp.Parts[part].ContainsKey(key)||Field(part,key,value);
             return Field("Physics","Weight","1")&&Field("Physics","Takeable","true")&&Default("Physics","Solid","false")
@@ -79,7 +95,10 @@ namespace CavesOfOoo.Core
         static bool Raw(Entity e)=>e?.BlueprintName=="FrogOil"&&Parts(e,"Render","Physics","Examinable","Commerce")
             &&!e.HasTag("Creature")&&!e.HasTag("Terrain")&&e.GetPart<RenderPart>().Visible&&e.GetPart<PhysicsPart>().Weight==1
             &&!e.GetPart<PhysicsPart>().Solid&&e.GetPart<CommercePart>().Value==8;
-        static bool Oil(Entity e)=>e?.BlueprintName=="LampOil"&&Parts(e,"Render","Physics","Examinable","Stacker","Commerce","Reagent","TorchRefuel")
+        static bool Oil(Entity e) => e?.BlueprintName == MaterialProcessInputPart.WardOilSource
+            && e.Parts.Count == OilParts.Length
+            && OilParts.All(entry => e.Parts.Any(part => part != null && part.ParentEntity == e && part.GetType() == entry.Type))
+            && e.GetPart<MaterialProcessInputPart>()?.ProcessIds == MaterialProcessInputPart.WardOilRecipeId
             &&e.HasTag("Item")&&!e.HasTag("Creature")&&!e.HasTag("Terrain")&&e.GetPart<RenderPart>().Visible&&e.GetPart<PhysicsPart>().Weight==1
             &&!e.GetPart<PhysicsPart>().Solid&&e.GetPart<CommercePart>().Value==6
             &&e.GetPart<StackerPart>().MaxStack==99&&e.GetPart<ReagentPart>().PropertiesRaw=="combustible:3, viscous:1";

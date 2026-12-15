@@ -180,6 +180,44 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ the shipped palettes ════════════════
 
+        [TestCase(1, false)] [TestCase(1, true)]
+        [TestCase(2, false)] [TestCase(2, true)]
+        public void FerrySlateDistinguishesTheOldCrossingFromWhatCanBeDoneToday(int variant, bool carried)
+        {
+            var landing = WaysiteCatalog.For(BiomeType.Sodden).Single(k => k.Id == "DuckboardLanding");
+            CollectionAssert.AreEquivalent(new[] { "WaysiteNoteFerrySlate1", "WaysiteNoteFerrySlate2" }, landing.Notes);
+            CollectionAssert.Contains(landing.Stamp.Legend.Values, "stock:WovenBasket:WaysiteFrogOilCache");
+            var slate = factory.CreateEntity("WaysiteNoteFerrySlate" + variant);
+            var reader = factory.CreateEntity("Player");
+            var zone = Open();
+            Assert.True(zone.AddEntity(reader, 10, 10));
+            if (carried) Assert.True(reader.GetPart<InventoryPart>().AddObject(slate));
+            else Assert.True(zone.AddEntity(slate, 11, 10));
+            var writing = slate.GetPart<ReadableDocumentPart>();
+            Assert.AreEqual("waysite-ferry-" + variant, writing.DocumentId);
+            MessageLog.Clear(); // Read our slate, independent of announcements queued by other fixtures.
+            Assert.True(writing.TryRead(reader, zone));
+            string text = MessageLog.ConsumeAnnouncement().ToLowerInvariant();
+            StringAssert.Contains("the ferry is gone", text);
+            StringAssert.DoesNotContain("and wait", text);
+            StringAssert.DoesNotContain("take the next one", text);
+            StringAssert.DoesNotContain("good on a burn", text);
+            StringAssert.Contains("frog oil", text);
+            if (variant == 1)
+            {
+                StringAssert.Contains("slick", text);
+                StringAssert.Contains("catches fire", text);
+            }
+            else
+            {
+                StringAssert.Contains("two gourds", text);
+                StringAssert.Contains("strainer", text);
+                StringAssert.Contains("one measure of lamp oil", text);
+            }
+            Assert.AreEqual(carried, reader.GetPart<InventoryPart>().Contains(slate));
+            Assert.AreEqual(!carried, zone.GetEntityCell(slate) != null);
+        }
+
         [Test] public void EveryShippedKindIsBuildableAndEveryNoteIsARealDocument()
         {
             CollectionAssert.IsEmpty(ReadableDocumentCatalog.Validate());

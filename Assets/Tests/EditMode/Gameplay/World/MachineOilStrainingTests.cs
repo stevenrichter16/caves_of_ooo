@@ -20,6 +20,71 @@ namespace CavesOfOoo.Tests
             Assert.True(Zone.AddEntity(e,11,10));Zone.GetCell(11,10).IsVisible=true;Zone.GetCell(11,10).Explored=true;return e;
         }
         string Cmd(Entity a,Entity b)=>Prefix+Id(a)+"|"+Id(b);
+        [TestCase(false)] [TestCase(true)]
+        public void StrainingIntoSavedOilKeepsItsTorchAndWardOilUses(bool legacy)
+        {
+            var old = Factory.CreateEntity("LampOil");
+            if (legacy) Assert.True(old.RemovePart(old.GetPart<MaterialProcessInputPart>()));
+            var stock = PartRoundTripHelper.RoundTripEntityViaTokenGraph(old, Factory);
+            Assert.AreEqual("make_ward_oil", stock.GetPart<MaterialProcessInputPart>()?.ProcessIds);
+            Assert.True(Pack.AddObject(stock));
+            var bench = Bench();
+            var first = Carry("FrogOil");
+            var second = Carry("FrogOil");
+            Assert.True(Act(bench, Cmd(first, second)));
+            Assert.AreSame(stock, Pack.Objects.Single(o => o.BlueprintName == "LampOil"));
+            Assert.AreEqual(2, stock.GetPart<StackerPart>().StackCount);
+            Assert.NotNull(stock.GetPart<TorchRefuelPart>());
+            Assert.AreEqual("make_ward_oil", stock.GetPart<MaterialProcessInputPart>().ProcessIds);
+            Assert.AreEqual(0, Count("FrogOil"));
+        }
+
+        [TestCase("MaterialProcessInput")] [TestCase("TorchRefuel")]
+        public void StrainerChecksRegisteredOutputTypesBeforeCreation(string key)
+        {
+            var bench = Bench();
+            var a = Carry("FrogOil");
+            var b = Carry("FrogOil");
+            bool invoked = false;
+            Factory.RegisterPartType<CreateProbe>(key);
+            CreateProbe.Callback = _ => invoked = true;
+            try
+            {
+                Assert.False(Act(bench, Cmd(a, b)));
+                Assert.False(invoked);
+                Assert.AreEqual(2, Count("FrogOil"));
+                Assert.AreEqual(0, Count("LampOil"));
+            }
+            finally { CreateProbe.Callback = null; }
+        }
+
+        [TestCase("template")] [TestCase("recipient")] [TestCase("late")]
+        public void StrainerRejectsChangedProcessPermissionWithoutPaying(string change)
+        {
+            var bench = Bench();
+            var a = Carry("FrogOil");
+            var b = Carry("FrogOil");
+            int initial = 0;
+            bool callback = false;
+            if (change == "template")
+                Factory.Blueprints["LampOil"].Parts["MaterialProcessInput"]["ProcessIds"] = "other";
+            if (change == "recipient")
+            {
+                Carry("LampOil").GetPart<MaterialProcessInputPart>().ProcessIds = "other";
+                initial = 1;
+            }
+            if (change == "late")
+                Actor.AddPart(new AfterProbe { Callback = () =>
+                {
+                    callback = true;
+                    Pack.Objects.Single(o => o.BlueprintName == "LampOil").GetPart<MaterialProcessInputPart>().ProcessIds = "other";
+                }});
+            Assert.False(Act(bench, Cmd(a,b)));
+            Assert.AreEqual(change == "late", callback);
+            Assert.AreEqual(initial, Count("LampOil"));
+            Assert.True(Pack.Objects.Contains(a) && Pack.Objects.Contains(b));
+        }
+
         [Test] public void ActualMenuQuotesTwoExactOwnersAndLeavesThirdForFieldUse()
         {
             var bench=Bench();var a=Carry("FrogOil");var b=Carry("FrogOil");var spare=Carry("FrogOil");int weight=Pack.GetCarriedWeight();

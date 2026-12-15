@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the ferry near PeatWater20261215/bank-draw, read the chalked slate through ordinary controls. Compare its directions with C and Examine at the actual post and boards. Check both slate variants before changing a promise. Keep local flavor without inventing a ferry service.
+In the caves, compare C on stairs from one step away and underfoot against the travel keys. A real walk to 40,12 at depth one found only Examine and unrelated actions. Keep route finding and the world map separate from acting on a visible stair.
+
+## December 15 · Read the landing, then try the oil
+
+Both ferry notes now describe a deserted crossing. One gourd spread from the pack or the reeds made the ground slippery. A second trip exposed a broken strainer. Restored two gourds to one lamp oil, used it away from the bench and checked both Continues. All four ground and carried readings and the focused 296 passed. [Play evidence](Verification/MachineSystems/FerrySlate20261215/README.md)
 
 ## Choose a source after dousing
 

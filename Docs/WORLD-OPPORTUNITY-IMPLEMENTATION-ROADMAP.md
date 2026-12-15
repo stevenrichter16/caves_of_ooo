@@ -1,3 +1,7 @@
+## December 15 · Check the destination of a clue
+
+Two Sodden slates describe what travelers can still do. One actual gourd slicked the reeds. A separate pair from an earned harvest went through Peat Works and fueled a torch. These were separate visits, with no new carrier or ferry service. [Play evidence](Verification/MachineSystems/FerrySlate20261215/README.md)
+
 ## December 15 · Carry a backup for the fire
 
 When the southern campfire burned out, the same eastern coals could still be relit from a striker or dry moss. The remaining fuel limits useful heat. [Play evidence](Verification/MachineSystems/SoakedCoals20261215/README.md)

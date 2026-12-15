@@ -1,3 +1,7 @@
+## December 15 · The Sodden landing and Peat Works
+
+Both slates distinguish the old ferry from present uses for frog oil. The current strainer again accepts two actual gourds and returns usable lamp oil. A prior success predated the added ward-oil use. Separate private walks verified slick reeds and a refill after Continue. Focused 296/296. Public Mac unchanged. [Play evidence](Verification/MachineSystems/FerrySlate20261215/README.md)
+
 ## December 15 · A choice after dousing
 
 The Spread fire kept its fuel and offered a nearby flame, a strike or one dry fire-moss. Waiting, Back and paid choices were compared at the same spot. Both paid results survived Continue. Private player and 725 focused passes. [Play evidence](Verification/MachineSystems/SoakedCoals20261215/README.md)

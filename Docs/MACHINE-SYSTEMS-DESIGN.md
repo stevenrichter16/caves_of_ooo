@@ -1,3 +1,7 @@
+## December 15 · Frog oil at the landing
+
+Raw oil changes footing directly. A pair can instead be strained for light. Validate the same authorized lamp-oil Parts and process before construction and when settling into old or new stock. This restores an existing transformation and grants no knowledge or new machine acceptance. [Play evidence](Verification/MachineSystems/FerrySlate20261215/README.md)
+
 ## December 15 · Relight the remaining cooking fuel
 
 Managed heat can start existing fuel while the surface is wet. A damp torch or wet fire-moss keeps its own ignition limit. The action preserves moisture for the ordinary heat tick. No recipe, machine status or save change. [Play evidence](Verification/MachineSystems/SoakedCoals20261215/README.md)
