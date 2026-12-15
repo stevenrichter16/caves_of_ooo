@@ -89,7 +89,7 @@ namespace CavesOfOoo.Core
                 text = overview + trapCapacity
                     + "\nGather a dry knotflax bundle or harvest ripe knotflax from a tilled bed."
                     + " To replace a well line, stand beside the damaged well and choose its repair action."
-                    + " Lay a snare on adjacent open ground. You and your companions can be caught. It holds the first creature that crosses it for two of its turns. The creature can still attack or cast. The spent cord cannot be recovered.";
+                    + " Lay a snare on adjacent open ground. Unstake it from beside the loop to recover the coil. You and your companions can be caught. It holds the first creature that crosses it for two of its turns. The creature can still attack or cast. The spent cord cannot be recovered.";
                 return true;
             }
             if (item.BlueprintName == "SalvagedTimber")

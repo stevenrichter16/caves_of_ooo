@@ -1,0 +1,198 @@
+{
+  "new-armed": {
+    "tick": 2100,
+    "at": [
+      65,
+      10
+    ],
+    "cords": [
+      [
+        "9282",
+        1
+      ]
+    ],
+    "loops": [
+      [
+        "9283",
+        [
+          66,
+          10
+        ],
+        "1e3946b1f503430a8b5696e4a5c92413"
+      ]
+    ],
+    "hp": "40/40",
+    "root": false
+  },
+  "armed-continued": {
+    "tick": 2100,
+    "at": [
+      65,
+      10
+    ],
+    "cords": [
+      [
+        "9282",
+        1
+      ]
+    ],
+    "loops": [
+      [
+        "9283",
+        [
+          66,
+          10
+        ],
+        "1e3946b1f503430a8b5696e4a5c92413"
+      ]
+    ],
+    "hp": "40/40",
+    "root": false
+  },
+  "lifted": {
+    "tick": 2110,
+    "at": [
+      65,
+      10
+    ],
+    "cords": [
+      [
+        "9282",
+        2
+      ]
+    ],
+    "loops": [],
+    "hp": "40/40",
+    "root": false
+  },
+  "walked-clear-continued": {
+    "tick": 2120,
+    "at": [
+      66,
+      10
+    ],
+    "cords": [
+      [
+        "9282",
+        2
+      ]
+    ],
+    "loops": [],
+    "hp": "40/40",
+    "root": false
+  },
+  "sprung-continued": {
+    "tick": 2110,
+    "at": [
+      66,
+      10
+    ],
+    "cords": [
+      [
+        "9282",
+        1
+      ]
+    ],
+    "loops": [],
+    "hp": "40/40",
+    "root": true
+  },
+  "cleared-old-continued": {
+    "tick": 2110,
+    "at": [
+      65,
+      10
+    ],
+    "cords": [
+      [
+        "9282",
+        1
+      ]
+    ],
+    "loops": [],
+    "hp": "40/40",
+    "root": false
+  },
+  "refused-full": {
+    "tick": 2100,
+    "at": [
+      65,
+      10
+    ],
+    "cords": [
+      [
+        "9282",
+        1
+      ]
+    ],
+    "loops": [
+      [
+        "9283",
+        [
+          66,
+          10
+        ],
+        "1e3946b1f503430a8b5696e4a5c92413"
+      ]
+    ],
+    "hp": "40/40",
+    "root": false
+  },
+  "fit-now": {
+    "tick": 2110,
+    "at": [
+      65,
+      10
+    ],
+    "cords": [
+      [
+        "9282",
+        2
+      ]
+    ],
+    "loops": [],
+    "hp": "40/40",
+    "root": false
+  },
+  "native": {
+    "red": {
+      "total": 25,
+      "passed": 18,
+      "failed": 7
+    },
+    "rollback-red": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "reviewed": {
+      "total": 468,
+      "passed": 468,
+      "failed": 0
+    }
+  },
+  "capacity_setup": "Only in the isolated capacity comparison, hard weight was changed from 150 to 26 lb. The earned traveler dropped one hearthbulb through the pack menu.",
+  "current_traveler": {
+    "tick": 24337,
+    "hp": "11/43",
+    "inventory_entries": 32,
+    "tempered": [
+      [
+        "2075",
+        "ShortSword",
+        1,
+        [
+          "Electrified",
+          "Poison",
+          "Wet"
+        ]
+      ]
+    ]
+  },
+  "normal_save_sha256": {
+    "Quick.sav.gz": "bb40b4149c94d1b7bc9312fb2b50d70a0ae71dc403ead3c5dfbd81920b0ba929",
+    "Quick.sav.gz.bak": "d3d8a74b354747a0cfb166212146c70fcedf6bd644068c622c03550f25e4eb1d",
+    "Quick.json.bak": "07665fb2b74d144eac3f44409dda7452c88e9550306ceb21a846188068b140a9",
+    "Quick.json": "dde2de61081fb0254b787d2aa5e165d278f49c5bb58401b8f7dbf86fcb718686"
+  }
+}

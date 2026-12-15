@@ -1,3 +1,5 @@
+**Recover materials from an intact device.** Newly staked cord loops hold the paid physical coil until the first creature springs them or a neighbor takes them down. Clearing a previously saved loop can make passage possible even when no recoverable material was recorded. [Play evidence](Verification/MachineSystems/UnstakeCordSnare20261214/README.md)
+
 **Put comparable costs together.** The first line on a coil of knotflax now pairs the uses that cost one coil. Fishing recipes remain separate because a net catches a fish now and a set trap can be revisited later. The reader respects the recipes each stack allows. [Cord at the allotment well](Verification/MachineSystems/ReadingKnotflaxCord20261214/README.md)
 
 **Let the traveler ask before making a claim.** Village elders can describe how a public service is working. Reporting a personal job and earning its reward still use the existing conversation with the person who hired the traveler. [Village repair conversations](Verification/MachineSystems/VillageRepairNews20261214/README.md)

@@ -47,22 +47,86 @@ namespace CavesOfOoo.Core
             if (!EmptyDestination(zone, origin, x, y)) return Reject(actor, item, command, "occupied-or-distant-ground");
             if (!transaction.TryClaim(actor, actor, command) || !transaction.TryClaim(item, actor, command))
                 return Reject(actor, item, command, "in-progress");
+
+            var inventory = actor.GetPart<InventoryPart>();
+            var pack = inventory.Objects;
+            var physics = item.GetPart<PhysicsPart>();
+            var stack = item.GetPart<StackerPart>();
+            var parts = item.Parts.ToArray();
+            string itemId = item.ID;
             var factory = HarvestablePart.Factory;
             var snare = factory.CreateEntity(Blueprint);
             var trigger = snare?.GetPart<CordSnarePart>();
             if (!Fresh(snare) || zone.GetReadOnlyEntities().Any(e => e.ID == snare.ID))
                 return Reject(actor, item, command, "invalid-snare");
             if (!transaction.TryClaim(snare, actor, command)) return Reject(actor, item, command, "in-progress");
-            var inventory = actor.GetPart<InventoryPart>();
-            var physics = item.GetPart<PhysicsPart>(); var parts = item.Parts.ToArray();
+
+            bool PackCurrent() => actor.GetPart<InventoryPart>() == inventory && inventory.Objects == pack;
+            bool CordCurrent() => item.ID == itemId && item.BlueprintName == "KnotflaxCord"
+                && item.GetPart<PhysicsPart>() == physics && item.GetPart<StackerPart>() == stack
+                && item.Parts.SequenceEqual(parts);
+            bool PlacementCurrent() => HarvestablePart.Factory == factory && PackCurrent()
+                && WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == origin
+                && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true;
+            if (!PlacementCurrent() || !CordCurrent() || Quantity(item) != count || Validate(actor, item, zone) != null)
+                return Reject(actor, item, command, "changed-before-payment");
+
+            // A singleton already is the paid coil. For a stack, keep one equivalent
+            // physical unit with its own identity, including any marking on that cord.
+            Entity paid = count == 1 ? item : item.CloneForStack();
+            if (count > 1)
+            {
+                if (paid.GetPart<StackerPart>() is not { } paidStack || paidStack.ParentEntity != paid
+                    || !stack.CanStackWith(paid) || !transaction.TryClaim(paid, actor, command))
+                    return Reject(actor, item, command, "unsafe-split");
+                paidStack.StackCount = 1;
+            }
+            var paidPhysics = paid.GetPart<PhysicsPart>();
+            var paidParts = paid.Parts.ToArray();
+            string paidId = paid.ID;
+            bool PaidDetached() => paid.ID == paidId && !string.IsNullOrEmpty(paidId) && paid.BlueprintName == "KnotflaxCord"
+                && paid.GetPart<PhysicsPart>() == paidPhysics && paidPhysics?.ParentEntity == paid
+                && paidPhysics.Takeable && paidPhysics.InInventory == null && paidPhysics.Equipped == null
+                && paid.SpatialZone == null && paid.Parts.SequenceEqual(paidParts) && Quantity(paid) == 1
+                && inventory.Objects?.Any(other => other?.ID == paidId) != true
+                && inventory.EquippedItems?.Values.Any(other => other?.ID == paidId) != true
+                && !zone.GetReadOnlyEntities().Any(other => other.ID == paidId);
+            bool SourcePaid() => CordCurrent() && PaidDetached() && (count == 1
+                || WorldResourceActions.Carried(actor, item, single: false) && Quantity(item) == count - 1);
+            bool CanReturnToRemainder() => count > 1 && CordCurrent()
+                && actor.GetPart<InventoryPart>()?.Objects != null
+                && WorldResourceActions.Carried(actor, item, single: false)
+                && stack.CanStackWith(paid) && CordSnareRecovery.SameSimpleCoil(item, paid);
+            if (!PlacementCurrent() || !CordCurrent() || Quantity(item) != count || Validate(actor, item, zone) != null
+                || count > 1 && !PaidDetached())
+                return Reject(actor, item, command, "changed-before-payment");
+
             var receipt = InventoryTransferSnapshot.Capture(inventory, item);
-            transaction.Do(null, receipt.Restore);
-            if (!receipt.Apply(() => inventory.TryConsumeOne(item)) || !receipt.ClaimChanges(transaction, actor, command)
-                || HarvestablePart.Factory != factory || !WorldResourceActions.ActorCurrent(actor, zone)
-                || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true || zone.GetEntityCell(actor) != origin
-                || actor.GetPart<InventoryPart>() != inventory || item.BlueprintName != "KnotflaxCord" || !item.Parts.SequenceEqual(parts)
-                || (count > 1 ? !WorldResourceActions.Carried(actor, item, single: false) || Quantity(item) != count - 1
-                    : inventory.Objects.Contains(item) || item.SpatialZone != null || physics.InInventory != null || physics.Equipped != null)
+            transaction.OwnItemActionRollback(item, command);
+            bool paidUnit = false;
+            transaction.Do(null, () =>
+            {
+                var currentPack = actor.GetPart<InventoryPart>();
+                bool fits = currentPack?.ParentEntity == actor && (currentPack.MaxWeight < 0
+                    || (long)currentPack.GetCarriedWeight() + InventoryPart.GetItemWeight(paid) <= currentPack.MaxWeight);
+                if (!paidUnit || fits && PackCurrent() && SourcePaid() && (count == 1 || CanReturnToRemainder()))
+                {
+                    receipt.Restore();
+                    return;
+                }
+                if (!PaidDetached()) return;
+                // An outside callback can consume the last unit of the remainder.
+                // Its detached object still says one, but only the paid coil survives.
+                if (fits && CanReturnToRemainder() && stack.StackCount < stack.MaxStack)
+                {
+                    stack.StackCount++;
+                    actor.GetPart<InventoryPart>().RefreshHandlingCarryPenalty();
+                    return;
+                }
+                ReturnExactCoil(actor, paid, zone, origin);
+            });
+            paidUnit = receipt.Apply(() => inventory.TryStageConsumeOne(item, transaction));
+            if (!paidUnit || !receipt.ClaimChanges(transaction, actor, command) || !PlacementCurrent() || !SourcePaid()
                 || !Fresh(snare) || !EmptyDestination(zone, origin, x, y))
                 return Reject(actor, item, command, "changed-during-payment");
             // The outer AfterInventoryAction hook can refuse this work. An
@@ -70,38 +134,86 @@ namespace CavesOfOoo.Core
             trigger.Spent = true;
             transaction.Do(null, () =>
             {
-                if (snare.SpatialZone == zone) zone.RemoveEntity(snare);
+                if (snare.SpatialZone is Zone current && current.GetEntityCell(snare) != null) current.RemoveEntity(snare);
             });
             if (!zone.AddEntity(snare, x, y)) return Reject(actor, item, command, "placement-refused");
+            var target = zone.GetCell(x, y);
+            var snarePhysics = snare.GetPart<PhysicsPart>();
+            string snareId = snare.ID;
+            transaction.BeforeCommit(() => PlacementCurrent() && SourcePaid() && snare.ID == snareId
+                && snare.GetPart<CordSnarePart>() == trigger && trigger.ParentEntity == snare && trigger.Spent
+                && trigger.PaidCord == null && snare.GetPart<PhysicsPart>() == snarePhysics && !snarePhysics.Takeable && !snarePhysics.Solid
+                && WorldResourceActions.Ground(snare, zone) && zone.GetEntityCell(snare) == target
+                && EmptyDestination(zone, origin, x, y, snare));
+            transaction.ApplyAtCommit(() =>
+            {
+                trigger.PaidCord = paid;
+                trigger.Spent = false;
+            }, () =>
+            {
+                trigger.PaidCord = null;
+                trigger.Spent = true;
+            });
             transaction.AfterCommit(() =>
             {
                 if (snare.SpatialZone != zone || snare.GetPart<CordSnarePart>() != trigger) return;
-                trigger.Spent = false;
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(snare), "CordSnareArmed");
                 Diag.Record("event", "CordSnareLaid", actor, snare, new { x, y, spent = 1, holdTurns = CordSnarePart.HoldTurns });
-                MessageLog.Add("You stake a cord loop across the ground. It will hold the first creature to cross, including you; the cord cannot be recovered.");
+                MessageLog.Add("You stake a cord loop across the ground. It can catch any creature, including you. Unstake it while intact to recover the cord.");
             });
             return true;
         }
+
+        private static void ReturnExactCoil(Entity actor, Entity paid, Zone originalZone, Cell origin)
+        {
+            var currentPack = actor.GetPart<InventoryPart>();
+            var liveZone = actor.SpatialZone;
+            if (liveZone != originalZone && liveZone?.GetReadOnlyEntities().Any(other => other.ID == paid.ID) == true) return;
+            if (currentPack?.ParentEntity == actor && currentPack.Objects != null && currentPack.EquippedItems != null)
+            {
+                if (currentPack.Objects.Any(other => other?.ID == paid.ID)
+                    || currentPack.EquippedItems.Values.Any(other => other?.ID == paid.ID)
+                    || currentPack.AddRetrievedObject(paid)) return;
+            }
+            if (WorldResourceActions.ActorCurrent(actor, liveZone)
+                && PlaceOnSafeGround(paid, liveZone, liveZone.GetEntityCell(actor))) return;
+            PlaceOnSafeGround(paid, originalZone, origin);
+        }
+
+        private static bool PlaceOnSafeGround(Entity paid, Zone zone, Cell center)
+        {
+            if (center == null || center.ParentZone != zone) return false;
+            if (center.IsPassable() && zone.AddEntity(paid, center.X, center.Y)) return true;
+            foreach (var direction in Directions)
+            {
+                var next = zone.GetCell(center.X + direction.x, center.Y + direction.y);
+                if (next?.IsPassable() == true && zone.AddEntity(paid, next.X, next.Y)) return true;
+            }
+            return false;
+        }
+
         static string Validate(Entity actor, Entity item, Zone zone)
         {
             if (item?.BlueprintName != "KnotflaxCord") return "unsupported-material";
             if (!WorldResourceActions.ActorCurrent(actor, zone) || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return "actor-unavailable";
             if (!WorldResourceActions.Carried(actor, item, single: false)) return "not-carried";
+            if (!actor.GetPart<InventoryPart>().CanConsumeOne(item) || LocalPorterReservationPart.Blocks(item)) return "cord-unavailable";
+            if (Quantity(item) > 1 && item.GetPart<StackerPart>()?.CanSplit() != true) return "unsafe-split";
             if (HarvestablePart.Factory?.Blueprints.ContainsKey(Blueprint) != true) return "missing-snare-definition";
             return null;
         }
-        static bool EmptyDestination(Zone zone, Cell origin, int x, int y)
+        static bool EmptyDestination(Zone zone, Cell origin, int x, int y, Entity stakedSnare = null)
         {
             if (origin == null || Math.Abs((long)x - origin.X) > 1 || Math.Abs((long)y - origin.Y) > 1 || x == origin.X && y == origin.Y) return false;
             var cell = zone.GetCell(x, y);
-            return cell != null && cell.IsPassable() && cell.Occupants.All(e => e != null && e.HasTag("Terrain") && !e.HasTag("Creature"));
+            return cell != null && cell.IsPassable() && cell.Occupants.All(e => e != null && (e == stakedSnare
+                || e.HasTag("Terrain") && !e.HasTag("Creature")));
         }
         static bool Fresh(Entity snare) => snare != null && snare.BlueprintName == Blueprint && !string.IsNullOrEmpty(snare.ID)
             && snare.SpatialZone == null && snare.GetPart<PhysicsPart>() is PhysicsPart physics && physics.ParentEntity == snare
             && !physics.Solid && !physics.Takeable && physics.InInventory == null && physics.Equipped == null
             && snare.GetPart<RenderPart>()?.Visible == true && snare.GetPart<CordSnarePart>() is CordSnarePart trigger
-            && trigger.ParentEntity == snare && !trigger.Spent && !snare.HasPart<HarvestablePart>()
+            && trigger.ParentEntity == snare && !trigger.Spent && trigger.PaidCord == null && !snare.HasPart<HarvestablePart>()
             && snare.Parts.All(p => p.ParentEntity == snare);
         static int Quantity(Entity item) => item.GetPart<StackerPart>()?.StackCount ?? 1;
         static bool Parse(string text, out int result) => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out result);

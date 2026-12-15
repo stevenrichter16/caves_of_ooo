@@ -1,3 +1,5 @@
+**Second pass — Move a field trap.** One earned coil can cover a different approach tomorrow if the traveler returns before anything springs the loop. The same coil can go back to repairing a well line. Compare those choices with spending the coil by walking into the trap. [Play evidence](Verification/MachineSystems/UnstakeCordSnare20261214/README.md)
+
 **Second pass — Choose what two coils are worth at the well.** The cord description keeps water, a snare and both fishing tools visible before the traveler spends anything. An earned two-coil stack lost exactly one when the traveler staked a loop. [Cord at the allotment well](Verification/MachineSystems/ReadingKnotflaxCord20261214/README.md)
 
 **Second pass — Hear how town repairs are holding up.** A newcomer and someone returning with the manual can ask the same question about a well, oven or watch lantern. The answer follows the condition saved for that town. [Village repair conversations](Verification/MachineSystems/VillageRepairNews20261214/README.md)

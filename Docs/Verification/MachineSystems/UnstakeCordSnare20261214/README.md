@@ -1,0 +1,13 @@
+# Take down an unused cord snare
+
+At the Morrowfast allotment, a traveler could spend one of two earned coils on a snare. Standing next to the intact loop brought up only Examine. The useful choice is whether to leave the loop armed or recover the cord for a well line, a different trap site, or later work.
+
+On a private Mac player the traveler laid the loop east of (65,10). Continue at turn 2100 restored the same loop and the actual coil it held. Choosing **Unstake snare** returned one coil at 2110. The two compatible coils were back in their original stack. The traveler stepped onto the cleared square at 2120 and retained both coils on Continue. In the comparison from exactly 2100, walking east caught the traveler, tore the loop and left one coil in the pack. Continue retained the root and the spent material.
+
+The prior released game had already saved another intact loop at the same location. **Clear snare (no cord returned)** removed it in one action, which persisted through Continue. That save had recorded no recoverable item. A separate private branch changed only the pack limit from 150 to 26 lb. The menu explained why the coil would not fit. Selecting the disabled action left the loop armed and time at 2100. Dropping a one-pound hearthbulb made room, then the same loop returned its coil.
+
+New loops retain the exact singleton or a separate unit from the paid stack. Unstaking is available to a traveler who can reach and see the loop. The loop itself has no maker lock. Labels, recipe access, weight, price and modifications survive recovery. Two coalescible coils can share a stack. A sprung loop retains no payout. The portable spring trap still recovers its loaded frame. Fishing gear retains its own packing and catch rules. Fixed spike, bear and fire traps and pressure plates retain their jamming rules.
+
+Seven initial checks reproduced the missing action. A separate failing check showed that a callback consuming the last free coil while placement failed could also lose the reserved coil. The corrected code passed 468 focused native cases, including both callback orders, mismatched stock, capacity, spent traps and save graph restoration. A fresh Continue and save on a copy of the current traveler retained turn 24337, 11/43 HP, 32 carried entries and three quench effects on sword 2075. The four original save files matched their starting SHA-256 values. The playtest used ordinary controls in a private Apple silicon player. The existing public package predates this change.
+
+[Recover a coil](unstake-a-loop.png) · [A full pack](full-pack.png) · [A loop from an older save](clear-an-older-loop.png) · [Recorded quantities and checks](receipt.json)

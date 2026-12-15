@@ -11,6 +11,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Take back an unused trap
+
+Try taking down a misplaced trap before anybody steps on it. Compare one paid coil, a stack, a loop laid on an older release, a full pack, a loaded spring trap, and an installed hazard. Return after Continue and try walking through the cleared square. [Allotment comparison](Verification/MachineSystems/UnstakeCordSnare20261214/README.md)
+
 ## Inspect a material before using it
 
 Compare the bill for immediate uses on the items the traveler really carries. Inspect a stack with permission to make both fishing tools, and a legacy or restricted stack with fewer permissions. Warnings that change the immediate decision belong on the first page. [Cord at the allotment well](Verification/MachineSystems/ReadingKnotflaxCord20261214/README.md)

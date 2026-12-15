@@ -1,3 +1,5 @@
+**December 14 — Unstake a cord snare.** At the allotment a traveler recovered the paid coil in one action after Continue and walked across the cleared square. Stepping into the armed loop instead spent the cord and rooted the traveler. An older loop can be cleared. A full pack explains how to make room. 468 focused cases passed. [Play evidence](Verification/MachineSystems/UnstakeCordSnare20261214/README.md)
+
 **December 14 — Playable Mac.** The signed universal build at 961c951ba includes the loose recipe books, repair manuals, pickup weights, village repair conversations and cord reader. The previous field-pickup Mac remains the rollback. [Build receipt](Verification/MachineSystems/ReadingKnotflaxCord20261214/mac-build.txt)
 
 **December 14 — Read the cost of cord work.** Two earned coils at the allotment well showed the one-coil water and snare options together. Laying the snare took one turn and one coil. Fresh Continue kept both the remaining cord and the staked loop. [Cord at the allotment well](Verification/MachineSystems/ReadingKnotflaxCord20261214/README.md)
