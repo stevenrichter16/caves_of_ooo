@@ -1,3 +1,5 @@
+**December 14 — Read the cost of cord work.** Two earned coils at the allotment well showed the one-coil water and snare options together. Laying the snare took one turn and one coil. Fresh Continue kept both the remaining cord and the staked loop. [Cord at the allotment well](Verification/MachineSystems/ReadingKnotflaxCord20261214/README.md)
+
 **December 14 — Ask about work already done.** At Sill the elder described the repaired well and oven and the warden-maintained watch lantern. Returning after Continue brought the same answer. Fouled water still led to the manual. [Village repair conversations](Verification/MachineSystems/VillageRepairNews20261214/README.md)
 
 **December 14 — Compare a whole stack with one piece.** At Cinderhold, F1 on loose or crated dried meat showed 23/22 lb for both and 21/22 lb for one. After taking one, Continue preserved both pieces and the last piece no longer fit. [Cinderhold pickup details](Verification/MachineSystems/WholeStackReadout20261214/README.md)

@@ -72,7 +72,7 @@ namespace CavesOfOoo.Core
             }
             if (item.BlueprintName == "KnotflaxCord")
             {
-                overview = "Replace a snapped well line with 1 coil to draw water.";
+                overview = "Use 1 coil to mend a snapped well line and draw water, or set a snare that can catch you.";
                 var preparation = PreparationActions.Carried(actor, item) ? item.GetPart<PreparationRecipePart>() : null;
                 string trapCapacity = "";
                 foreach (var recipe in PreparationRecipeService.Recipes)
@@ -86,11 +86,10 @@ namespace CavesOfOoo.Core
                         trapCapacity = " The woven trap holds two fish. A bought wicker weir holds four.";
                     }
                 }
-                overview += "\nOne coil sets a snare that can catch anyone, including you.";
                 text = overview + trapCapacity
                     + "\nGather a dry knotflax bundle or harvest ripe knotflax from a tilled bed."
                     + " To replace a well line, stand beside the damaged well and choose its repair action."
-                    + " Lay a snare on adjacent open ground. It holds the first creature that crosses it for two of its turns. The creature can still attack or cast. The spent cord cannot be recovered.";
+                    + " Lay a snare on adjacent open ground. You and your companions can be caught. It holds the first creature that crosses it for two of its turns. The creature can still attack or cast. The spent cord cannot be recovered.";
                 return true;
             }
             if (item.BlueprintName == "SalvagedTimber")

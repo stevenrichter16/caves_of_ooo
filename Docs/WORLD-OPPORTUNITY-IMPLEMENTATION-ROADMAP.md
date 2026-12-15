@@ -1,3 +1,5 @@
+**Second pass — Choose what two coils are worth at the well.** The cord description keeps water, a snare and both fishing tools visible before the traveler spends anything. An earned two-coil stack lost exactly one when the traveler staked a loop. [Cord at the allotment well](Verification/MachineSystems/ReadingKnotflaxCord20261214/README.md)
+
 **Second pass — Hear how town repairs are holding up.** A newcomer and someone returning with the manual can ask the same question about a well, oven or watch lantern. The answer follows the condition saved for that town. [Village repair conversations](Verification/MachineSystems/VillageRepairNews20261214/README.md)
 
 **Second pass — Judge a load before moving it.** A traveler collecting supplies can see exactly how much a partial pickup leaves them carrying. The same calculation covers loose material and public crate stock. [Cinderhold pickup details](Verification/MachineSystems/WholeStackReadout20261214/README.md)

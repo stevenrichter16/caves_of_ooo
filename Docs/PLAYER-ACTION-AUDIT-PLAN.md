@@ -11,6 +11,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Inspect a material before using it
+
+Compare the bill for immediate uses on the items the traveler really carries. Inspect a stack with permission to make both fishing tools, and a legacy or restricted stack with fewer permissions. Warnings that change the immediate decision belong on the first page. [Cord at the allotment well](Verification/MachineSystems/ReadingKnotflaxCord20261214/README.md)
+
 ## Ask about finished work
 
 Return to the person who gave the instructions. Compare their answer for temporary, lasting and maintained repairs with what the site actually does. Check a traveler who still holds the manual and one who gave it away. Asking about a public service should reveal its condition without spending supplies or completing a personal contract. [Village repair conversations](Verification/MachineSystems/VillageRepairNews20261214/README.md)

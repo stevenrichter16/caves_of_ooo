@@ -1,0 +1,14 @@
+{
+  "targeted": {
+    "total": 449,
+    "passed": 449,
+    "failed": 0,
+    "skipped": 0
+  },
+  "source": "/Users/steven/coo-verification/runs/ReadingKnotflaxCord20261214/../AllotmentCordChoice20261213/at-well",
+  "comparison": "Previously four first-page entries and no explicit companion note; reproduced in two native controls and an earned pack inspection.",
+  "play": "{'tick': 2090, 'pack': [('9282', 2)], 'snares': []} {'tick': 2100, 'pack': [('9282', 1)], 'snares': [('9283', [66, 10])]}",
+  "Continue": "Resaved with the same source id, quantity, snare id, square and tick.",
+  "save": "Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]",
+  "raw_receipts": "/Users/steven/coo-verification/runs/ReadingKnotflaxCord20261214"
+}
