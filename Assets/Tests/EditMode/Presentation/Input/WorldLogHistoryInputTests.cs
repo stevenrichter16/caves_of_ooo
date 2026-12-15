@@ -65,6 +65,26 @@ namespace CavesOfOoo.Tests
             return camera;
         }
         void Unchanged(int tick,int energy){Assert.AreEqual(tick,turns.TickCount);Assert.AreEqual(energy,turns.GetEnergy(actor));Assert.AreEqual((10,10),zone.GetEntityPosition(actor));}
+        [TestCase('\u00CD')] [TestCase('═')]
+        public void LedgerDrawsOnlyWholeStoredTurnDividersAsRules(char glyph)
+        {
+            string divider = new string(glyph, 40);
+            string[] ordinary = { new string(glyph, 39), new string(glyph, 41), "A" + divider, divider.Substring(1) + "x" };
+            MessageLog.Clear();
+            MessageLog.Add("First line\n" + divider + "\nThird line");
+            MessageLog.Add(divider);
+            foreach (string entry in ordinary) MessageLog.Add(entry);
+            var before = MessageLog.GetAllEntries();
+            var ui = Make("ledger history").AddComponent<WorldLogHistoryUI>();
+            typeof(WorldLogHistoryUI).GetField("UseLedgerView", Private).SetValue(ui, true);
+            ui.Open();
+            var labels = ui.GetComponentsInChildren<UnityEngine.UI.Text>(true).Select(t => t.text).ToList();
+            Assert.AreEqual(1, labels.Count(text => text == divider), "Only the divider inside prose stays text.");
+            foreach (string entry in ordinary) CollectionAssert.Contains(labels, entry);
+            Assert.AreEqual(2, ui.Model.VisibleLines.Count(l => l.Text == divider), "Retain both row positions.");
+            CollectionAssert.AreEqual(before, MessageLog.GetAllEntries());
+        }
+
         [Test] public void ActualCharacterMenuAppendsWorldLogAndNativeAOpensOlderHistoryWithoutCost()
         {
             int tick=turns.TickCount,energy=turns.GetEnergy(actor);Pad(new GamepadState().WithButton(GamepadButton.Start));Assert.AreEqual("ControllerMenu",State);

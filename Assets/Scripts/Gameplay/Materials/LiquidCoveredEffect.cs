@@ -147,10 +147,30 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // An inventory action can still be vetoed after the effect is installed.
+        // Only that particular coat is silent until its payment commits.
+        [System.NonSerialized] internal bool PendingPayment;
+
+        internal string LiquidName
+        {
+            get
+            {
+                string name = LiquidRegistry.IsInitialized ? LiquidRegistry.Get(LiquidId)?.DisplayName : null;
+                return string.IsNullOrWhiteSpace(name) ? "liquid" : name;
+            }
+        }
+
+        internal void ReportCoating(Entity target, bool removed = false)
+        {
+            if (PendingPayment || target == null) return;
+            string subject = target.HasTag("Player") ? "You are" : target.GetDisplayName() + " is";
+            string change = removed ? " no longer coated in " : " coated in ";
+            MessageLog.AddObserved(target, subject + change + LiquidName + ".");
+        }
+
         public override void OnApply(Entity target)
         {
-            if (target != null)
-                MessageLog.Add(target.GetDisplayName() + " is covered in " + DisplayName + ".");
+            ReportCoating(target);
             RefreshWaterCoupling(target);
             ApplyStatModifiers(target);
             ApplyLightSource(target);
@@ -167,8 +187,7 @@ namespace CavesOfOoo.Core
             // lifecycle (Coated → … → CoatExpired) without a grep.
             Diag.Record("liquid", "CoatExpired", target, null,
                 new { liquidId = LiquidId, cause = LastRemovalCause });
-            if (target != null)
-                MessageLog.Add("The " + DisplayName + " coating wears off " + target.GetDisplayName() + ".");
+            ReportCoating(target, removed: true);
         }
 
         /// <summary>

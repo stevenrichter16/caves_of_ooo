@@ -121,6 +121,30 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("honey",loaded.GetEffect<LiquidCoveredEffect>().LiquidId); loaded.GetPart<StatusEffectsPart>().RemoveEffect<LiquidCoveredEffect>();
             Assert.AreEqual(dv,loaded.GetStatValue("DV"));
         }
+        [Test] public void ARejectedDoseDoesNotMuteTheSameInstanceOnLaterIndependentUse()
+        {
+            var item = Carry("Honeycomb");
+            string command = Pick(item, "Coat", Actor, "honey", 10);
+            LiquidCoveredEffect intercepted = null;
+            Actor.AddPart(new Hook("AfterInventoryAction", () =>
+            {
+                intercepted = Actor.GetEffect<LiquidCoveredEffect>();
+                MessageLog.Add("Independent observation.");
+                throw new InvalidOperationException("Late refusal");
+            }));
+            MessageLog.Clear();
+            Assert.False(Act(item, command));
+            Unspent(item);
+            Assert.NotNull(intercepted);
+            Assert.Null(Actor.GetEffect<LiquidCoveredEffect>());
+            CollectionAssert.Contains(MessageLog.GetMessages(), "Independent observation.");
+            Assert.False(MessageLog.GetMessages().Any(s => s.Contains("honey")));
+            Assert.True(Actor.ApplyEffect(intercepted));
+            Assert.AreEqual("You are coated in honey.", MessageLog.GetLast());
+            Actor.GetPart<StatusEffectsPart>().RemoveEffect(intercepted);
+            Assert.AreEqual("You are no longer coated in honey.", MessageLog.GetLast());
+        }
+
         [Test] public void Adversarial_OldSavedMaterialsRetainTheirNewActionsWithoutANewPart()
         {
             Carry("LampOil"); var loaded=PartRoundTripHelper.RoundTripEntityViaTokenGraph(Actor); Zone.RemoveEntity(Actor); Actor=loaded; Assert.True(Zone.AddEntity(Actor,10,10));

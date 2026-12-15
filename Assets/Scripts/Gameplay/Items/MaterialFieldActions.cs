@@ -171,12 +171,16 @@ namespace CavesOfOoo.Core
                 // The normal effect veto belongs before payment commits. Exact
                 // lifecycle removal reverses its stat deltas on outer failure.
                 var originalEffects=target.GetPart<StatusEffectsPart>();
-                incoming=new LiquidCoveredEffect(liquid,liquid=="pitch"?PitchAmount:HoneyAmount);
+                incoming=new LiquidCoveredEffect(liquid,liquid=="pitch"?PitchAmount:HoneyAmount) { PendingPayment = true };
                 var staged=incoming;
                 tx.Do(null,()=>
                 {
-                    var status=target.GetPart<StatusEffectsPart>();status?.RemoveEffect(staged);
-                    if(originalEffects==null&&status?.EffectCount==0)target.RemovePart(status);
+                    try
+                    {
+                        var status=target.GetPart<StatusEffectsPart>();status?.RemoveEffect(staged);
+                        if(originalEffects==null&&status?.EffectCount==0)target.RemovePart(status);
+                    }
+                    finally { staged.PendingPayment = false; }
                 });
                 // A BeforeApplyEffect observer can independently add a coat.
                 // Recheck at the intrinsic mutation boundary so OnStack never
@@ -186,6 +190,14 @@ namespace CavesOfOoo.Core
                     ()=>coatInstalled=target.GetEffect<LiquidCoveredEffect>()==incoming)
                     ||target.GetEffect<LiquidCoveredEffect>()!=incoming||!current())
                     return Reject(actor,item,"coating-refused-or-changed");
+                tx.AfterCommit(() =>
+                {
+                    staged.PendingPayment = false;
+                    if (target.GetEffect<LiquidCoveredEffect>() != staged) return;
+                    if (!actor.HasTag("Player")) { staged.ReportCoating(target); return; }
+                    string recipient = target == actor ? "yourself" : target.GetDisplayName();
+                    MessageLog.AddObserved(target, $"You coat {recipient} in {staged.LiquidName}. Agility and dodge drop, and fire deals more damage.");
+                });
             }
             tx.BeforeCommit(()=>
             {
@@ -205,7 +217,7 @@ namespace CavesOfOoo.Core
             });
             tx.AfterCommit(()=>ZoneRenderHooks.MarkCellDirty(x,y,"MaterialField"));
             tx.AfterCommit(()=>Diag.Record("event","MaterialFieldUsed",actor,target??item,new{blueprint,verb,liquid,x,y,spent=1,provoked}));
-            tx.AfterCommit(()=>MessageLog.Add(Message(verb,liquid)));
+            if (verb != "Coat") tx.AfterCommit(()=>MessageLog.Add(Message(verb,liquid)));
             return true;
         }
 
@@ -334,8 +346,7 @@ namespace CavesOfOoo.Core
         static ZoneTileState.Layer Layer(Zone zone,int x,int y,string id)
         {var state=zone.TileState.Get(x,y);if(state!=null)foreach(var layer in state.Coatings)if(layer?.Id==id)return layer;return null;}
         static string Label(string verb)=>verb=="Kindle"?"kindle":verb=="Cool"?"apply cold pack to":verb=="Warm"?"warm frozen":verb=="Coat"?"smear sticky coating on":verb=="Freeze"?"freeze wet ground":"electrify ground";
-        static string Message(string verb,string liquid)=>verb=="Coat"?"You smear "+liquid+" onto the creature. Sticky coating spoils agility and dodge, and worsens fire damage."
-            :verb=="Cool"?"You press on the cold pack. Cooling can extinguish hot flames, but may freeze the recipient."
+        static string Message(string verb,string liquid)=>verb=="Cool"?"You press on the cold pack. Cooling can extinguish hot flames, but may freeze the recipient."
             :verb=="Warm"?"You press warm pulp against the ice. The warmth helps it thaw."
             :verb=="Kindle"?"You kindle the existing fuel. Fire can spread."
             :verb=="Freeze"?"The wet ground freezes. Ice can catch allies and trip anyone crossing it."

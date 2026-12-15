@@ -1,3 +1,7 @@
+## December 15 · Reading a field action
+
+The same comb offers food or coating. The recipient, cost and end of the effect are now distinguishable across a save. The world log preserves older turn boundaries. [Play evidence](Verification/MachineSystems/CoatingWords20261215/README.md)
+
 ## December 15 · Take it or leave it
 
 A traveler sees what a patch will yield before it disappears. A harvested comb can become food or a sticky coating. Existing public, finite harvests only. [Play evidence](Verification/MachineSystems/WildHarvest20261215/README.md)

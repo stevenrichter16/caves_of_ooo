@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Start with the confirmed honey message in ~/coo-verification/runs/WildHarvest20261215/comb-coat/state.txt. Use field-comb-taken to compare coating yourself against eating the same comb. Separate the liquid name from the adjective shown on a coated object. Then in the Beating, check a natural wall shelter or shade cistern during the Height. Compare the resting spot, the explicitly sheltered tile and open ground with the same head cover. Look for a visible way to tell where relief starts. Do not assume the wall itself blocks glare or repeat the earlier installed awning checks.
+Use the bareheaded arrival at the shade cistern in CoatingWords20261215/rim-walk-arrived. Compare both sides of the note against nearby exposed sand at Height. Check actual glare and the visible ground description. The separate eastern bedroll attempt ended in a hound encounter. Leave installed awnings alone.
+
+## Tell who got coated
+
+A paid smear now names the recipient and risk once. Refunded doses remain silent. All 30 liquid definitions keep their status labels and use the noun in sentences. The same harvest and its removal were read through F2 and Continue. [Play evidence](Verification/MachineSystems/CoatingWords20261215/README.md)
 
 ## Know what happens when you harvest wild food
 

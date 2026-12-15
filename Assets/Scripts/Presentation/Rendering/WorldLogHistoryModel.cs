@@ -30,6 +30,13 @@ namespace CavesOfOoo.Rendering
         bool opened;
         public WorldLogHistoryModel(int width=52,int pageRows=26){this.width=Clamp(width,8,72);rows=Clamp(pageRows,1,40);}
         public IReadOnlyList<WorldLogHistoryLine> VisibleLines=>visible;
+        internal bool IsTurnDivider(WorldLogHistoryLine line)
+        {
+            // A matching line within a longer message is still ordinary prose.
+            int index = line.EntryIndex - start;
+            return !line.IsHeader && index >= 0 && index < entries.Count
+                && line.Text == entries[index].Text && SidebarTextFormatter.IsStoredTurnDivider(line.Text);
+        }
         public int FirstEntryIndex=>start;
         public int EndEntryIndex=>end;
         public int TotalEntries=>total;

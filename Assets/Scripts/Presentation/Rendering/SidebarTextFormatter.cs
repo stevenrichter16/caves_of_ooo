@@ -274,7 +274,7 @@ namespace CavesOfOoo.Rendering
             return lines.GetRange(lines.Count - safeMaxLines, safeMaxLines);
         }
 
-        static bool IsStoredTurnDivider(string text)
+        internal static bool IsStoredTurnDivider(string text)
         {
             // TurnManager's exact legacy fence, including Unicode old-save form.
             // Similar-looking prose remains ordinary text; raw history is untouched.

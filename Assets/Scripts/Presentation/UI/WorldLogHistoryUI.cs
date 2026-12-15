@@ -121,6 +121,11 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < lineCount; i++)
             {
                 var line = lines[i];
+                if (model.IsTurnDivider(line))
+                {
+                    _ledgerView.Box(new Rect(inset + 12, bodyTop + i * lineHeight + lineHeight / 2, contentWidth - 24, 1), LBorder);
+                    continue;
+                }
                 int x = line.IsHeader ? inset : inset + 12;
                 _ledgerView.Label(new Rect(x, bodyTop + i * lineHeight, width - inset - x, lineHeight), line.Text,
                     line.IsHeader ? LGold : LInk, line.IsHeader ? 16 : 18, bold: line.IsHeader, fit: true);

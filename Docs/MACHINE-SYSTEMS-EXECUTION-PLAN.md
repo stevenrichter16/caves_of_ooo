@@ -1,3 +1,7 @@
+## December 15 · A single coating report
+
+One harvested comb pays once and identifies who is coated. Continue retained it and two waits cleared it. F2 draws the proper turn breaks. All 353 focused cases passed. Private player and isolated traveler copy only. Next compare the sheltered and open sand beside the Beating cistern. [Play evidence](Verification/MachineSystems/CoatingWords20261215/README.md)
+
 ## December 15 · What a wild harvest takes
 
 C, F1 and Examine show possible yield and source removal for nine visible forage sources. Walked to a berry bush and hive from an older controlled Workshop save, harvested, continued and spent the food. All 454 focused cases passed. Separate traveler copy and four original hashes checked. No public rebuild. [Play evidence](Verification/MachineSystems/WildHarvest20261215/README.md)

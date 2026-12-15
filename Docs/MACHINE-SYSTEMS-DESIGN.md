@@ -1,3 +1,7 @@
+## December 15 · Liquid contact
+
+Use adjectives for status labels and material names for contact. A reversible inventory operation reports the recipient only on commit. Later changes use current visibility. No change to material behavior or machine acceptance. [Play evidence](Verification/MachineSystems/CoatingWords20261215/README.md)
+
 ## December 15 · Public forage
 
 The visible source tells a traveler what gathering consumes and the possible output. Nine ordinary sources opt in. The saved range controls the preview. Unrevealed contents, specialized sites and actual random rolls remain separate. No machine status change. [Play evidence](Verification/MachineSystems/WildHarvest20261215/README.md)

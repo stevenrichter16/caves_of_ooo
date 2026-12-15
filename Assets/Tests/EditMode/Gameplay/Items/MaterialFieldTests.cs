@@ -286,6 +286,93 @@ namespace CavesOfOoo.Tests
             if (blocked == "renewing") { var source = Place("Grass"); source.AddPart(new TileStateSourcePart { Coating = "water", CoatingTurns = 3 }); }
             Assert.False(Offered(item, "Wick")); Assert.Contains(item, Pack.Objects);
         }
+        [Test]
+        public void EveryShippedCoatingUsesTheNounInSentencesAndKeepsItsStatusLabel()
+        {
+            var files = Directory.GetFiles(Path.Combine(Application.dataPath, "Resources/Content/Data/LiquidDefinitions"), "*.json");
+            var liquids = files.SelectMany(f => JsonUtility.FromJson<LiquidDefinitionCollection>(File.ReadAllText(f)).Liquids).ToList();
+            Assert.AreEqual(LiquidRegistry.Count, liquids.Count);
+            Assert.GreaterOrEqual(liquids.Count, 30);
+            foreach (var liquid in liquids)
+            {
+                var coat = new LiquidCoveredEffect(liquid.Id, 12);
+                Assert.AreEqual(liquid.Adjective, coat.DisplayName, liquid.Id);
+                MessageLog.Clear();
+                Assert.True(Actor.ApplyEffect(coat), liquid.Id);
+                CollectionAssert.Contains(MessageLog.GetMessages(), $"You are coated in {liquid.DisplayName}.", liquid.Id);
+                Actor.GetPart<StatusEffectsPart>().RemoveEffect(coat);
+                CollectionAssert.Contains(MessageLog.GetMessages(), $"You are no longer coated in {liquid.DisplayName}.", liquid.Id);
+            }
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void MissingLiquidNamesNeverRevealAnInternalId(bool uninitialized)
+        {
+            if (uninitialized) LiquidRegistry.ResetForTests();
+            var coat = new LiquidCoveredEffect("secret-source-id", 7);
+            Assert.True(Actor.ApplyEffect(coat));
+            Assert.AreEqual("liquid-covered", coat.DisplayName);
+            Assert.AreEqual("You are coated in liquid.", MessageLog.GetLast());
+            Actor.GetPart<StatusEffectsPart>().RemoveEffect(coat);
+            Assert.AreEqual("You are no longer coated in liquid.", MessageLog.GetLast());
+        }
+
+        [TestCase(true, true)] [TestCase(false, true)] [TestCase(true, false)]
+        public void CoatingChecksVisibilityAtEachChange(bool seen, bool rendered)
+        {
+            var target = Place("MarlbackScrabbler");
+            target.GetPart<RenderPart>().DisplayName = "Mira";
+            target.GetPart<RenderPart>().Visible = rendered;
+            Zone.GetEntityCell(target).IsVisible = seen;
+            var coat = new LiquidCoveredEffect("honey", 7);
+            MessageLog.Clear();
+            Assert.True(target.ApplyEffect(coat));
+            if (seen && rendered) Assert.AreEqual("Mira is coated in honey.", MessageLog.GetLast());
+            else Assert.AreEqual(0, MessageLog.Count);
+            MessageLog.Clear();
+            target.GetPart<RenderPart>().Visible = true;
+            Zone.GetEntityCell(target).IsVisible = !(seen && rendered);
+            target.GetPart<StatusEffectsPart>().RemoveEffect(coat);
+            if (seen && rendered) Assert.AreEqual(0, MessageLog.Count);
+            else Assert.AreEqual("Mira is no longer coated in honey.", MessageLog.GetLast());
+        }
+
+        [TestCase("PitchpodResin", "pitch", true)] [TestCase("Honeycomb", "honey", true)]
+        [TestCase("PitchpodResin", "pitch", false)] [TestCase("Honeycomb", "honey", false)]
+        public void StickySupplyNamesTheRecipientOnceAndStillReportsRemoval(string blueprint, string liquid, bool self)
+        {
+            var target = self ? Actor : Place("MarlbackScrabbler");
+            if (!self) target.GetPart<RenderPart>().DisplayName = "Mira";
+            var item = Carry(blueprint);
+            string command = Select(item, "Coat", target, liquid, self ? 10 : 11);
+            MessageLog.Clear();
+            Assert.True(Act(item, command));
+            var lines = MessageLog.GetMessages().Where(s => s.Contains(liquid) || s.Contains("creature")).ToList();
+            Assert.AreEqual(1, lines.Count, string.Join(" / ", lines));
+            StringAssert.StartsWith($"You coat {(self ? "yourself" : "Mira")} in {liquid}.", lines[0]);
+            StringAssert.Contains("dodge", lines[0]);
+            StringAssert.Contains("fire", lines[0]);
+            var coat = target.GetEffect<LiquidCoveredEffect>();
+            Assert.NotNull(coat);
+            target.GetPart<StatusEffectsPart>().RemoveEffect(coat);
+            Assert.AreEqual((self ? "You are" : "Mira is") + $" no longer coated in {liquid}.", MessageLog.GetLast());
+        }
+
+        [TestCase("PitchpodResin", "pitch")] [TestCase("Honeycomb", "honey")]
+        public void RefundedCoatingDoesNotAnnounceApplicationOrRemoval(string blueprint, string liquid)
+        {
+            var item = Carry(blueprint);
+            string command = Select(item, "Coat", Actor, liquid, 10);
+            FailAfter();
+            MessageLog.Clear();
+            MessageLog.Add("An earlier observation.");
+            Assert.False(Act(item, command));
+            Assert.Contains(item, Pack.Objects);
+            Assert.Null(Actor.GetEffect<LiquidCoveredEffect>());
+            CollectionAssert.Contains(MessageLog.GetMessages(), "An earlier observation.");
+            Assert.False(MessageLog.GetMessages().Any(s => s.Contains(liquid) || s.Contains("coat")), string.Join(" / ", MessageLog.GetMessages()));
+        }
+
         [TestCase("PitchpodResin", "pitch", 28, 4)] [TestCase("Honeycomb", "honey", 22, 2)]
         public void StickySuppliesApplyTheirRealTemporaryCombatPenaltiesAndProvokeOutsiders(string blueprint, string liquid, int amount, int drySteps)
         {
