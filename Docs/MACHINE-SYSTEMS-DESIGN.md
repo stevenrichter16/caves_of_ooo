@@ -1,3 +1,5 @@
+**Inspect before borrowing.** A quartermaster previews the physical item, its weight, use, price and return value. Back is free. A changed item or offer requires another review. [Rental checks](Verification/MachineSystems/RackInspection20261214/README.md)
+
 **Shared village furniture.** Preview ownership, occupancy and where the traveler must stand when they choose a chair or bed. Recheck the same rules on use. Rest checks for nearby danger when the traveler actually tries to sleep. [Village chairs and beds](Verification/MachineSystems/FurnitureAvailability20261214/README.md)
 
 **Use the water or food where the traveler already carries it.** One drink uses one measure of actual fresh water. One meal can be paid from a selected accessible carried container. The same food and water effects follow the paid portion. At the source, distinguish a drink from filling a vessel. [Flask drinking](Verification/MachineSystems/DrinkFreshWater20261214/README.md) · [Eating from storage](Verification/MachineSystems/StoredProvisions20261214/README.md) · [Well choices](Verification/MachineSystems/SourceDrinkingLabels20261214/README.md)

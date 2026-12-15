@@ -88,7 +88,7 @@ namespace CavesOfOoo.Rendering
             var lesson = GuidedLesson.Tracked(player);
             bool borrowingNet = lesson?.Id == GuidedLesson.Fish && GuidedLesson.NeedsFishingNet(player)
                 && GuidedLesson.IsFishingCounter(player, ConversationManager.Speaker);
-            foreach (var choice in ConversationManager.VisibleChoices)
+            foreach (var choice in DisplayedChoices)
             {
                 InferChoiceTag(choice, out string tag, out _);
                 tag = tag == "[Talk]" ? string.Empty : tag.Trim('[', ']');
@@ -475,10 +475,11 @@ namespace CavesOfOoo.Rendering
                 LedgerLabel(new Rect(LedgerInset, y, 285, LedgerFooterHeight), "↑ / ↓ or D-pad   Navigate", LMuted, 16);
             if (_revealing || VisibleChoiceCount > 0)
                 LedgerLabel(new Rect(328, y, 320, LedgerFooterHeight),
+                    OnOffer && !_revealing ? "Enter / A or F1   Inspect" :
                     _revealing ? "Enter / A   Finish text" : "Enter / A   Select response", LInk, 16, align: TextAnchor.MiddleCenter);
             if (ConversationManager.CurrentNode?.AllowEscape != false)
                 LedgerLabel(new Rect(LedgerWidth - LedgerInset - 230, y, 230, LedgerFooterHeight),
-                    "Esc / B   Close", LMuted, 16, align: TextAnchor.MiddleRight);
+                    _review != null ? "Esc / B   Back" : "Esc / B   Close", LMuted, 16, align: TextAnchor.MiddleRight);
         }
 
         private int GetLedgerChoiceRowAtScreen(Vector2 screen)

@@ -137,8 +137,22 @@ namespace CavesOfOoo.Core
                 return true; // The conversation remains active on its current node.
             }
 
-            // Navigate to target
-            string target = choice.Target;
+            return FollowTarget(choice.Target);
+        }
+
+        internal static bool ConfirmRental(QuartermasterRentalDialogue.Review review)
+        {
+            if (!QuartermasterRentalDialogue.Pay(review))
+            {
+                if (IsActive) RefreshVisibleChoices();
+                return false;
+            }
+            FollowTarget(review.Offer.Target);
+            return true;
+        }
+
+        private static bool FollowTarget(string target)
+        {
             if (string.IsNullOrEmpty(target))
             {
                 // Stay on current node

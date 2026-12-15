@@ -38,7 +38,7 @@ namespace CavesOfOoo.Rendering
         private int _choiceScrollOffset;
         private int _textPage;
         internal int VisibleChoiceCount => UseLedgerView ? _ledgerVisibleChoices
-            : Mathf.Min(ConversationManager.VisibleChoices.Count, POPUP_MAX_VISIBLE_CHOICES);
+            : Mathf.Min(DisplayedChoices.Count, POPUP_MAX_VISIBLE_CHOICES);
         // Keep an outer row on both sides of a full-height page for the font's ascenders and footer.
         private int TextPageCapacity => UseLedgerView ? LedgerTextCapacity
             : Mathf.Max(1, CenteredPopupLayout.GridHeight - VisibleChoiceCount - 6);
@@ -91,9 +91,18 @@ namespace CavesOfOoo.Rendering
         /// navigation, mouse/confirm and Open leave this None.</summary>
         public KeyCode ClosingActivationKey { get; private set; }
 
+        private QuartermasterRentalDialogue.Review _review;
+        private string _rackNotice;
+        private IReadOnlyList<ChoiceData> DisplayedChoices => _review?.Choices ?? ConversationManager.VisibleChoices;
+        private string DisplayedText => _review?.Text ?? (_rackNotice + ConversationManager.CurrentText);
+        private bool OnOffer => _review == null && _cursorIndex >= 0 && _cursorIndex < DisplayedChoices.Count
+            && QuartermasterRentalDialogue.IsOffer(DisplayedChoices[_cursorIndex]);
+
         public void Open()
         {
             if (!ConversationManager.IsActive) return;
+            _review = null;
+            _rackNotice = null;
             _isOpen = true;
             _cursorIndex = 0;
             _conversationEnded = false;
@@ -106,6 +115,8 @@ namespace CavesOfOoo.Rendering
 
         public void Close()
         {
+            _review = null;
+            _rackNotice = null;
             _isOpen = false;
             HideLedgerView();
             ClearPortrait();
@@ -173,7 +184,18 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            var choices = ConversationManager.VisibleChoices;
+            var choices = DisplayedChoices;
+
+            if (OnOffer && InputHelper.GetKeyDown(KeyCode.F1))
+            {
+                SelectChoice(_cursorIndex);
+                return;
+            }
+            if (_review != null && InputHelper.GetKeyDown(KeyCode.Escape))
+            {
+                FinishReview(false);
+                return;
+            }
 
             // Escape to close (if allowed)
             if (InputHelper.GetKeyDown(KeyCode.Escape))
@@ -278,6 +300,18 @@ namespace CavesOfOoo.Rendering
 
         private void SelectChoice(int index)
         {
+            _rackNotice = null;
+            if (_review != null)
+            {
+                FinishReview(index == 0 && _review.CanRent);
+                return;
+            }
+            _review = QuartermasterRentalDialogue.Inspect(index);
+            if (_review != null)
+            {
+                ShowImmediately(0);
+                return;
+            }
             bool continues = ConversationManager.SelectChoice(index);
             if (!continues)
             {
@@ -291,6 +325,25 @@ namespace CavesOfOoo.Rendering
             Render();
         }
 
+        private void FinishReview(bool pay)
+        {
+            var review = _review;
+            _review = null;
+            bool rented = pay && ConversationManager.ConfirmRental(review);
+            if (!ConversationManager.IsActive) { Close(); return; }
+            if (pay && !rented) _rackNotice = "The offer changed. No Ink spent. Check the rack again.\n";
+            ShowImmediately(rented ? 0 : review.Row);
+        }
+
+        private void ShowImmediately(int row)
+        {
+            _cursorIndex = Mathf.Clamp(row, 0, Mathf.Max(0, DisplayedChoices.Count - 1));
+            RebuildText();
+            _revealing = false;
+            _revealCount = _totalRevealChars;
+            Render();
+        }
+
         private void RebuildText()
         {
             _wrappedTextLines.Clear();
@@ -298,7 +351,7 @@ namespace CavesOfOoo.Rendering
             _choiceScrollOffset = 0;
             if (UseLedgerView)
             {
-                WrapLedgerSpeech(ConversationManager.CurrentText);
+                WrapLedgerSpeech(DisplayedText);
                 ResetReveal();
                 return;
             }
@@ -309,7 +362,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            string text = ConversationManager.CurrentText;
+            string text = DisplayedText;
 
             // ----- Compute desired popup width -----
             // Layout budget per row:
@@ -328,7 +381,7 @@ namespace CavesOfOoo.Rendering
             // Choice rows: border(1) + cursor(1) + hotkey(2) + space(1) + tag(up to 8) +
             //   space(1) + choiceText + padding(1) + border(1) = choiceText + tagLen + 9
             int longestChoiceRow = 0;
-            var choices = ConversationManager.VisibleChoices;
+            var choices = DisplayedChoices;
             for (int i = 0; i < choices.Count; i++)
             {
                 InferChoiceTag(choices[i], out string tag, out Color _);
@@ -380,7 +433,7 @@ namespace CavesOfOoo.Rendering
         private void ScrollLedgerChoices(int delta)
         {
             int visible = VisibleChoiceCount;
-            int lastOffset = ConversationManager.VisibleChoices.Count - visible;
+            int lastOffset = DisplayedChoices.Count - visible;
             int offset = Mathf.Clamp(_choiceScrollOffset + delta, 0, lastOffset);
             if (visible == 0 || offset == _choiceScrollOffset) return;
             _choiceScrollOffset = offset;
@@ -447,7 +500,7 @@ namespace CavesOfOoo.Rendering
 
         private void UpdateSelectionWindow()
         {
-            var choices = ConversationManager.VisibleChoices;
+            var choices = DisplayedChoices;
             int choiceCount = VisibleChoiceCount;
             _cursorIndex = Mathf.Clamp(_cursorIndex, 0, Mathf.Max(0, choices.Count - 1));
             _choiceScrollOffset = Mathf.Clamp(_choiceScrollOffset, 0, Mathf.Max(0, choices.Count - choiceCount));
@@ -496,7 +549,7 @@ namespace CavesOfOoo.Rendering
 
                 ComputePopupPosition();
 
-                var choices = ConversationManager.VisibleChoices;
+                var choices = DisplayedChoices;
                 int choiceCount = VisibleChoiceCount;
                 int textLines = VisibleTextLineCount;
 
@@ -745,6 +798,7 @@ namespace CavesOfOoo.Rendering
                 {
                     string key = choice.Actions[i].Key;
                     if (key == "StartAttack") { tag = "[Attack]"; color = QudColorParser.BrightRed; return; }
+                    if (key == "RentItem") { tag = "[Inspect]"; color = QudColorParser.BrightYellow; return; }
                     if (key == "StartTrade")  { tag = "[Trade]";  color = QudColorParser.BrightGreen; return; }
                     if (key == "GiveItem")    { tag = "[Give]";   color = QudColorParser.BrightYellow; return; }
                     if (key == "TakeItem" || key == "TakeItemWithTag") { tag = "[Take]"; color = QudColorParser.BrightYellow; return; }

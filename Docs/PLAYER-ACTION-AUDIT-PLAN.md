@@ -11,9 +11,13 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
-## Inspect a rental before paying (open)
+## Next checks outdoors
 
-At Tally, Ossik showed a dagger for 18 Ink with 9 back, a spear for 33 with 16 back, and a longsword for 72 with 36 back. The traveler had 39 Ink. F1 left exactly the same dialogue on screen. Opening and leaving the rack held the balance and time steady. Compare normal trade inspection with reviewing a specific loaner’s stats, weight, use and terms. Check a player who can afford the spear but has room only for the dagger. Preserve the exact selected item when confirming a loan. Three weapon and three work-tool offers share this dialogue. The two library loans use another entry point. See the pending run under `~/coo-verification/runs/FurnitureAvailability20261214/inspect-before-renting`.
+Start away from town. When a prop catches fire, can a traveler pour water on it and tell how much will be used? Compare a burning cart, a campfire and a cold control. Check what cools, how much liquid remains in the vessel or on the ground, and what survives Continue. Check for an existing interaction before adding one. Then vary terrain, plants, material gathering and portable tools across biomes.
+
+## Inspect a rental before paying
+
+Choose an offer or press F1. Confirm the price only after checking weight, use and refund. Back should keep the same row and all the traveler’s Ink. [Rental checks](Verification/MachineSystems/RackInspection20261214/README.md)
 
 ## Read a chair or bed before trying to use it
 

@@ -116,6 +116,88 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        // A review lasts for one displayed rack row. Never resolve a different copy at payment.
+        internal sealed class Review
+        {
+            internal int Row, Price;
+            internal Entity Speaker, Listener, Item;
+            internal Zone Zone;
+            internal ChoiceData Offer;
+            internal string Text;
+            internal readonly List<ChoiceData> Choices = new List<ChoiceData>();
+            internal bool CanRent;
+        }
+
+        internal static bool IsOffer(ChoiceData choice) =>
+            ConversationManager.CurrentConversation?.ID == "Quartermaster_1"
+            && choice?.Actions?.Count == 1 && choice.GetAction("RentItem") != null;
+
+        internal static Review Inspect(int row)
+        {
+            var choices = ConversationManager.VisibleChoices;
+            if (row < 0 || row >= choices.Count || !IsOffer(choices[row])) return null;
+            var speaker = ConversationManager.Speaker;
+            var listener = ConversationManager.Listener;
+            var offer = choices[row];
+            var review = new Review { Row = row, Speaker = speaker, Listener = listener,
+                Zone = speaker?.SpatialZone, Offer = offer, Text = "The counter is out of reach." };
+            review.Choices.Add(new ChoiceData { Text = "Back" });
+            if (speaker?.BlueprintName != "Quartermaster" || !SecondExplorationActions.Live(speaker)
+                || !WorldResourceActions.Nearby(listener, speaker, review.Zone)) return review;
+
+            var source = offers.TryGetValue(offer, out var original) ? original.Source : offer;
+            var quote = Read(speaker, listener, source);
+            if (quote.Terms.Length == 0)
+            {
+                review.Text = quote.Refusal;
+                return review;
+            }
+            var item = review.Item = quote.Terms[0].Item;
+            int price = review.Price = quote.Terms[0].InkPaid;
+            int wallet = RentalSystem.GetInk(listener);
+            int weight = InventoryPart.GetItemWeight(item);
+            var pack = listener.GetPart<InventoryPart>();
+            var lines = new List<string> { $"{item.GetDisplayName()}   ·   {weight} lb" };
+            if (item.HasPart<MeleeWeaponPart>())
+                lines[0] += HandlingService.GetGripType(item) == GripType.TwoHand ? "   ·   Two hands" : "   ·   One hand";
+            if (ItemExamineService.TryDescribeEquipmentSections(item, out var sections))
+                lines.AddRange(sections.Where(x => x.Heading != "Equip slots" && x.OverviewText.Length > 0)
+                    .Select(x => x.OverviewText));
+            if (RentalDeskPart.IsFieldToolLoan(item))
+            {
+                var guide = new UseGuide();
+                var context = new DescribeContext { Owner = item, Viewer = listener, Zone = review.Zone };
+                foreach (var use in item.Parts.OfType<IDescribeUse>()) use.DescribeUse(context, guide);
+                if (guide.How.Count > 0) lines.Add(guide.How[0]);
+            }
+            lines.Add($"Pay {price} Ink. Return it to a quartermaster for {RentalSystem.GetRefund(price)} Ink back.");
+            lines.Add($"You have {wallet} Ink.");
+            if (wallet < price) lines.Add($"You are {(long)price - wallet} Ink short.");
+            if (pack != null && !CanFit(pack, item))
+                lines.Add($"Free {(long)pack.GetCarriedWeight() + weight - pack.MaxWeight} lb in your pack.");
+            if (item.HasEffect<BrokenEffect>()) lines.Add("This copy needs repair.");
+            else if (item.HasEffect<FrozenEffect>()) lines.Add("This copy is frozen.");
+            else if (RepairablePart.BlocksFunction(item) || LocalPorterReservationPart.Blocks(item))
+                lines.Add("This copy is unavailable.");
+            else if (quote.Refusal == null)
+            {
+                review.CanRent = true;
+                review.Choices.Insert(0, new ChoiceData { Text = $"Rent for {price} Ink" });
+            }
+            review.Text = string.Join("\n", lines);
+            return review;
+        }
+
+        internal static bool Pay(Review seen)
+        {
+            if (seen == null || !seen.CanRent) return false;
+            var now = Inspect(seen.Row);
+            return now != null && now.CanRent && now.Offer == seen.Offer && now.Zone == seen.Zone
+                && now.Speaker == seen.Speaker && now.Listener == seen.Listener && now.Item == seen.Item
+                && now.Price == seen.Price && now.Text == seen.Text
+                && RentalSystem.TryRent(now.Listener, now.Speaker, now.Item);
+        }
+
         private static Quote Read(Entity speaker, Entity listener, ChoiceData source)
         {
             int wallet = RentalSystem.GetInk(listener);
