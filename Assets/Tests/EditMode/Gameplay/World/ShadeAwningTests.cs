@@ -233,6 +233,27 @@ namespace CavesOfOoo.Tests
         InventoryAction[] PackAir(Entity item) => Actions(item)
             .Where(row => row.Command.StartsWith("AirOutHere|", StringComparison.Ordinal)).ToArray();
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PackDryHeatAndAwningCanBeComparedAndChosenIndependently(bool byFire)
+        {
+            WaitForWeather(true);
+            InstallAwning();
+            var fire = Place("SpreadCookingCoals", AX - 1, AY);
+            var cell = wild.GetEntityCell(fire);
+            cell.IsVisible = cell.Explored = true;
+            var wet = WetTorch(out var torch);
+            var choices = PackAir(torch);
+            Assert.AreEqual(2, choices.Length);
+            var air = choices.Single(a => a.Display.Contains("awning east"));
+            var heat = choices.Single(a => a.Display.StartsWith("dry by ") && a.Display.Contains("west"));
+            Assert.That(air.Display, Does.Contain("72% to 57%"));
+            Assert.That(heat.Display, Does.Contain("72% to 47%"));
+            Assert.True(Act(torch, byFire ? heat.Command : air.Command));
+            Assert.AreEqual(byFire ? .47f : .57f, wet.Moisture, .0001f);
+            Assert.False(Act(torch, byFire ? air.Command : heat.Command), "Refresh the old moisture quote.");
+        }
+
         [Test]
         public void PackAirKeepsBothWetItemsAndTheAwningMenuIndependent()
         {

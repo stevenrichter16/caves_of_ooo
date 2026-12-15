@@ -133,7 +133,7 @@ namespace CavesOfOoo.Tests
             hearth.GetPart<ThermalPart>().Temperature = command == "DryGear" ? 450 : 25;
             Carry("SalvagedTimber"); Carry("SalvagedTimber"); Carry("SalvagedTimber");
             Carry("FlintStriker");
-            if (command == "DryGear") Carry("Dagger").ApplyEffect(new WetEffect { Moisture = 100 });
+            if (command == "DryGear") Carry("Dagger").ApplyEffect(new WetEffect(1f));
             return hearth;
         }
 

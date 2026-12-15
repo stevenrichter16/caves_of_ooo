@@ -45,8 +45,75 @@ namespace CavesOfOoo.Core
             => carried <= 0 || fuel.FuelMass >= fuel.MaxFuel ? 0 : Math.Min(carried, (int)Math.Ceiling((fuel.MaxFuel - fuel.FuelMass) / 10f - 1e-4f));
         static Entity Timber(Entity actor) => actor.GetPart<InventoryPart>()?.Objects.FirstOrDefault(e => e.BlueprintName == "SalvagedTimber" && WorldResourceActions.Carried(actor, e, false));
         static bool Gear(Entity actor, Entity gear) => WorldResourceActions.Carried(actor, gear) && gear.GetEffect<WetEffect>() is WetEffect wet
-            && WorldResourceActions.Finite(wet.Moisture) && wet.Moisture > 0 && !(gear.GetEffect<FrozenEffect>()?.Cold > 0);
+            && WorldResourceActions.Finite(wet.Moisture) && wet.Moisture > 0 && wet.Moisture <= 1 && wet.Duration != 0
+            && !(gear.GetEffect<FrozenEffect>()?.Cold > 0);
         static float DryingReduction(float moisture) => Math.Min(moisture, 0.25f);
+
+        static string DryLabel(string target, float before, float after)
+            => $"dry {target} ({Math.Round(before * 100)}% to {Math.Round(after * 100)}%)";
+
+        // Both ends of the interaction use the same gear, heat and receipt.
+        // Only the pack must discover a separate, visible object in the world.
+        internal static RouteWorkMenu.Entry DryingChoice(Entity actor, CampfirePart fire, Zone zone,
+            Entity gear, bool fromPack)
+        {
+            if (!WorkHeat(actor, fire, zone) || !Gear(actor, gear)) return null;
+            var hearth = fire.ParentEntity;
+            var cell = zone.GetEntityCell(hearth);
+            var origin = zone.GetEntityCell(actor);
+            var wet = gear.GetEffect<WetEffect>();
+            var effects = gear.GetPart<StatusEffectsPart>();
+            var sameGear = RouteWorkMenu.Identity(gear);
+            var sameFire = RouteWorkMenu.Identity(hearth);
+            var pack = actor.GetPart<InventoryPart>();
+            int duration = wet.Duration;
+            float before = wet.Moisture, removed = DryingReduction(before), after = before - removed;
+            bool disclosed = WorldResourceActions.DisclosedGroundOccupant(hearth, zone, cell);
+            bool Context() => sameGear() && sameFire() && fire.ParentEntity == hearth
+                && WorkHeat(actor, fire, zone) && zone.GetEntityCell(hearth) == cell && zone.GetEntityCell(actor) == origin
+                && (!(fromPack || disclosed) || WorldResourceActions.DisclosedGroundOccupant(hearth, zone, cell))
+                && actor.GetPart<InventoryPart>() == pack && WorldResourceActions.Carried(actor, gear)
+                && !(gear.GetEffect<FrozenEffect>()?.Cold > 0);
+            bool SameWet() => gear.GetEffect<WetEffect>() == wet && wet.Owner == gear && wet.Duration == duration;
+            string direction = origin == cell ? "here" : SoundingRodPart.Bearing(cell.X - origin.X, cell.Y - origin.Y);
+            return new RouteWorkMenu.Entry
+            {
+                Actor = actor, Zone = zone, Cell = cell, Claims = new[] { fromPack ? hearth : gear },
+                Key = fromPack ? FairWeatherDryingPart.PackPrefix + "heat|" + Uri.EscapeDataString(hearth.ID)
+                    : DryPrefix + Uri.EscapeDataString(gear.ID),
+                Label = DryLabel(fromPack ? "by " + hearth.GetDisplayName() + " " + direction
+                    : gear.GetDisplayName(), before, after),
+                Hint = "One action. The item stays in your pack.",
+                Before = () => Context() && SameWet() && wet.Moisture == before,
+                After = () => Context() && (after == 0 ? !gear.HasEffect<WetEffect>() : SameWet() && wet.Moisture == after),
+                Apply = tx =>
+                {
+                    string cause = wet.LastRemovalCause;
+                    int index = 0;
+                    while (index < effects.EffectCount && effects.GetAllEffects()[index] != wet) index++;
+                    tx.Do(null, () =>
+                    {
+                        if (gear.GetPart<StatusEffectsPart>() != effects || effects.ParentEntity != gear) return;
+                        var current = gear.GetEffect<WetEffect>();
+                        // A partial dry never removes an effect. Leave a later
+                        // replacement alone. A full dry can trigger fresh exposure
+                        // on removal, in which case the two amounts must merge.
+                        if (current == wet || (after == 0 && current != null))
+                            current.Moisture = Math.Min(1f, current.Moisture + removed);
+                        else if (after == 0)
+                        {
+                            wet.Moisture = before;
+                            effects.RestoreRemovedEffectForInventoryUndo(wet, index);
+                        }
+                        if (after == 0) wet.LastRemovalCause = cause;
+                    });
+                    wet.Moisture = after;
+                    return after != 0 || effects.RemoveEffect(wet);
+                },
+                Publish = () => MessageLog.Add("You dry " + gear.GetDisplayName() + " beside the heat.")
+            };
+        }
+
         /// <summary>
         /// "What can I do here?": one plain line of what the rows of this fire would offer the viewer right now (feed it, light it, dry wet gear), or null when it would offer nothing.
         /// It is a read of the same conditions the rows use, never a promise; the rows themselves are the authority.
@@ -80,7 +147,7 @@ namespace CavesOfOoo.Core
                 {
                     float before = gear.GetEffect<WetEffect>().Moisture;
                     float after = before - DryingReduction(before);
-                    var row = actions.AddAction("DryGear", $"dry {gear.GetDisplayName()} ({Math.Round(before * 100)}% to {Math.Round(after * 100)}%)",
+                    var row = actions.AddAction("DryGear", DryLabel(gear.GetDisplayName(), before, after),
                         DryPrefix + Uri.EscapeDataString(gear.ID), '\0', 17, time: ActionTime.OneAction);
                     row.WorldMenuInput = gear;
                     row.WorldMenuItemAside = $"{Math.Round(before * 100)}% → {Math.Round(after * 100)}% wet";
@@ -186,21 +253,12 @@ namespace CavesOfOoo.Core
                 {
                     var fields = command.Split('|'); if (fields.Length != 2) return WorldResourceActions.Reject(actor, owner, command, "malformed_selection");
                     var gear = WorldResourceActions.ExactCarried(actor, fields[1]);
-                    if (!Gear(actor, gear)) return WorldResourceActions.Reject(actor, gear, command, "heat_or_dryable_gear_unavailable");
-                    if (!tx.TryClaim(gear, actor, command)) return false;
-                    var wet = gear.GetEffect<WetEffect>(); var effects = gear.GetPart<StatusEffectsPart>(); float before = wet.Moisture;
-                    string cause = wet.LastRemovalCause; int index = 0;
-                    for (int i = 0; i < effects.EffectCount; i++) if (effects.GetAllEffects()[i] == wet) index = i;
-                    float removed = DryingReduction(before);
-                    tx.Do(null, () =>
-                    {
-                        var current = gear.GetEffect<WetEffect>();
-                        if (current != null) current.Moisture = Math.Min(1f, current.Moisture + removed);
-                        else { wet.Moisture = before; effects.RestoreRemovedEffectForInventoryUndo(wet, index); }
-                        wet.LastRemovalCause = cause;
-                    });
-                    wet.Moisture = before - removed; if (wet.Moisture == 0) effects.RemoveEffect(wet);
-                    tx.AfterCommit(() => MessageLog.Add("You dry " + gear.GetDisplayName() + " beside the heat."));
+                    var choice = DryingChoice(actor, fire, zone, gear, false);
+                    if (choice == null || !choice.Before())
+                        return WorldResourceActions.Reject(actor, gear, command, "heat_or_dryable_gear_unavailable");
+                    if (!tx.TryClaim(gear, actor, command) || !choice.Apply(tx) || !choice.After()) return false;
+                    tx.BeforeCommit(choice.After);
+                    tx.AfterCommit(choice.Publish);
                 }
                 else
                 {

@@ -71,13 +71,19 @@ namespace CavesOfOoo.Core
             if (actor == null || item?.GetPart<PhysicsPart>()?.InInventory != actor
                 || !RouteWorkMenu.ActorReady(actor, zone)) yield break;
             var origin = zone.GetEntityCell(actor);
-            foreach (var (dx, dy) in CardinalSteps)
+            foreach (var (dx, dy) in NearbySteps)
             {
                 var cell = zone.GetCell(origin.X + dx, origin.Y + dy);
                 if (!RouteWorkMenu.Visible(cell)) continue;
                 foreach (var surface in cell.Objects)
                 {
                     if (!WorldResourceActions.DisclosedGroundOccupant(surface, zone, cell)) continue;
+                    // A hearth can be reached diagonally or underfoot. Only
+                    // cardinal neighbors can serve as a drying shelf or cover.
+                    if (surface.GetPart<CampfirePart>() is CampfirePart fire
+                        && CampfireWorkActions.DryingChoice(actor, fire, zone, item, true) is { } heat)
+                        yield return heat;
+                    if (Math.Abs(dx) + Math.Abs(dy) != 1) continue;
                     var choices = surface.GetPart<FairWeatherDryingPart>()?.Choices(actor, zone, item)
                         ?? surface.GetPart<RestoredPlaceRestPart>()?.DryingChoices(actor, zone, item)
                         ?? surface.GetPart<PackableFixturePart>()?.DryingChoices(actor, zone, item);
@@ -87,7 +93,8 @@ namespace CavesOfOoo.Core
             }
         }
 
-        static readonly (int dx, int dy)[] CardinalSteps = { (0, -1), (1, 0), (0, 1), (-1, 0) };
+        static readonly (int dx, int dy)[] NearbySteps =
+            { (0, -1), (1, 0), (0, 1), (-1, 0), (1, -1), (1, 1), (-1, 1), (-1, -1), (0, 0) };
 
         internal static IEnumerable<RouteWorkMenu.Entry> ChoicesAt(Entity surface, Entity actor, Zone zone,
             Func<bool> surfaceReady, bool underCover = false, string coverName = null, string coveredPrefix = null,

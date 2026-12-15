@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-A hot fire in Cinderhold offers to dry a carried torch from 27% to 2%. The item has no matching option. Compare the two approaches from the same checkpoint. Then move to a different interaction with the ground or a planted object.
+At the camp garden after the first harvest, C offers three seeds on a prepared bed to the east. The carried sumpsieve seed shows coordinates, and an active Plant here fails for lack of prepared soil. Check direction, refusal and actual settlement for ordinary and prepared-only seeds.
+
+## Dry gear beside a hearth
+
+The nearby fire and the wet item share one guarded drying action. At Cinderhold the torch stayed in the pack and both branches reached 2% after one turn. The independent bleeding roll differed. [Play evidence](Verification/MachineSystems/DryByFire20261215/README.md)
 
 ## Lighting a damp tool
 

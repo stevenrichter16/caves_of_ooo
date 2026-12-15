@@ -1,3 +1,5 @@
+**Second pass — Choose shelter or heat.** A wet item can show the direction and result for a nearby hearth alongside shelter in the rain. Neither requires dropping the equipment or refueling an already usable fire. [Play evidence](Verification/MachineSystems/DryByFire20261215/README.md)
+
 **Second pass — Cinderhold.** A traveler with a damp light can stop drying once moisture permits ignition, step beside a visible flame or bring a portable source. The reader and Light distinguish moisture from access. No new weather penalty. [Play evidence](Verification/MachineSystems/TorchReadiness20261215/README.md)
 
 **Second pass — A wet torch in the rain.** Use nearby cover directly from the item, or browse the gear at the awning. Moving out of reach removes the choice. This expands access to existing surface work without adding a recipe or changing natural drying. [Play evidence](Verification/MachineSystems/AirOutFromPack20261215/README.md)
