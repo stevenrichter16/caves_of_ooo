@@ -155,8 +155,7 @@ namespace CavesOfOoo.Core
                 trigger.Kind = kind; trigger.Armed = false;   // unarmed until the action commits: an uncommitted trap must not spring
                 var receipt = InventoryTransferSnapshot.Capture(pack, kit); tx.Do(null, receipt.Restore);
                 if (!receipt.Apply(() => pack.RemoveObject(kit)) || !receipt.ClaimChanges(tx, actor, command)) return Block(actor, "payment-refused", "You could not let go of it.");
-                tx.Do(null, () => { if (device.SpatialZone == zone) zone.RemoveEntity(device); });
-                if (!zone.AddEntity(device, x, y)) return Block(actor, "placement-refused", "You cannot lay it there.");
+                if (!LayableDevicePart.TryPlace(tx, actor, zone, origin, x, y, device)) return Block(actor, "placement-refused", "You cannot lay it there.");
                 tx.AfterCommit(() =>
                 {
                     if (device.SpatialZone != zone) return;

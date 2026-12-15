@@ -418,6 +418,10 @@ namespace CavesOfOoo.Core
             part.SetTick = TurnManager.Active?.TickCount ?? 0;
             part.PlacementSerial = unchecked(priorSerial + 1);
 
+            // Set Down and Make Camp share this final check. A later relocation
+            // owns its new destination, just as it does for Move below.
+            if (kit.HasPart<CampfirePart>())
+                tx.BeforeCommit(() => zone.GetEntityCell(kit) != target || !PlacementCheck.HasGroundDevice(target, kit));
             if (loadingVerge)
                 tx.BeforeCommit(() => WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == origin
                     && actor.GetPart<InventoryPart>() == pack && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true

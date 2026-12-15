@@ -82,13 +82,33 @@ namespace CavesOfOoo.Core
             return made != null && made.Parts.TryGetValue("LaidDevice", out var p) && p.TryGetValue("ItemBlueprint", out var item) && !string.IsNullOrEmpty(item);
         }
 
-        /// <summary>A passable cell beside the actor holding nothing but ground: no creature, no solid thing, no other laid device.</summary>
-        internal static bool EmptyDestination(Zone zone, Cell origin, int x, int y)
+        internal static bool IsGroundDevice(Entity owner)
+            => owner.HasPart<LaidDevicePart>() || owner.HasPart<CordSnarePart>();
+
+        // Terrain also includes walkable installations. Being able to step on one
+        // doesn't make its footprint free for a second installation.
+        internal static bool EmptyDestination(Zone zone, Cell origin, int x, int y, Entity placed = null)
         {
             if (zone == null || origin == null || Math.Abs((long)x - origin.X) > 1 || Math.Abs((long)y - origin.Y) > 1 || (x == origin.X && y == origin.Y)) return false;
             var cell = zone.GetCell(x, y);
             if (cell == null || !cell.IsPassable()) return false;
-            foreach (var e in cell.Occupants) if (e == null || !e.HasTag("Terrain") || e.HasTag("Creature") || e.HasPart<LaidDevicePart>()) return false;
+            foreach (var e in cell.Occupants)
+            {
+                if (e == null) return false;
+                if (e == placed) continue;
+                if (!e.HasTag("Terrain") || e.HasTag("Creature") || e.HasPart<CampfirePart>() || IsGroundDevice(e)) return false;
+            }
+            return true;
+        }
+
+        internal static bool TryPlace(InventoryTransaction tx, Entity actor, Zone zone, Cell origin, int x, int y, Entity device)
+        {
+            tx.Do(null, () => device.SpatialZone?.RemoveEntity(device));
+            if (!zone.AddEntity(device, x, y)) return false;
+            // AfterInventoryAction listeners may have changed either square.
+            tx.BeforeCommit(() => WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == origin
+                && WorldResourceActions.Ground(device, zone) && zone.GetEntityCell(device) == zone.GetCell(x, y)
+                && EmptyDestination(zone, origin, x, y, device));
             return true;
         }
 
@@ -112,8 +132,7 @@ namespace CavesOfOoo.Core
                 var receipt = InventoryTransferSnapshot.Capture(pack, item);
                 tx.Do(null, receipt.Restore);
                 if (!receipt.Apply(() => pack.TryConsumeOne(item)) || !receipt.ClaimChanges(tx, actor, command)) return Reject(actor, command, "payment-refused");
-                tx.Do(null, () => { if (device.SpatialZone == zone) zone.RemoveEntity(device); });
-                if (!zone.AddEntity(device, x, y)) return Reject(actor, command, "placement-refused");
+                if (!TryPlace(tx, actor, zone, origin, x, y, device)) return Reject(actor, command, "placement-refused");
                 string label = Label, itemName = item.GetDisplayName(); string deviceBlueprint = Device;
                 tx.AfterCommit(() =>
                 {

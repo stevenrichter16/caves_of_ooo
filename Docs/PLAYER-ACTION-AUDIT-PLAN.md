@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-On plain grass a hush strip could be laid, stepped on and taken up underfoot. The same menu offered to lay a device on two campfires, one hot and one cold. A strip actually landed on the hot hearth. Check what should count as free ground for a hush strip, spring trap or cord snare. Preserve ordinary paths, legitimate terrain combinations and recovery from older saves. Baseline in `~/coo-verification/runs/PackCoals20261215/felt.log` and `overlap.log`.
+A settling tray could be set down on the cold eastern fire. The tray then displaced the fire from the main C menu. Compare a clear square near the heat, verify what other camp kits do, and keep older overlaps recoverable. See `~/coo-verification/runs/DeviceGround20261215/traytest.log`.
+
+## December 15 · A strip or a fire
+
+The pack and C agree on the clear squares. Taking up the strip frees a square for a fire. Everything here still reaches a strip under an old fire. At a separate roadside trough, C and the flask each added eight water in one action. Drinking directly left the flask and clock unchanged. [Play evidence](Verification/MachineSystems/DeviceGround20261215/README.md)
 
 ## December 15 · Use the fire starter already in hand
 

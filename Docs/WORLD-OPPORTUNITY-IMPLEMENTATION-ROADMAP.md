@@ -1,3 +1,7 @@
+## December 15 · Reuse a campsite square
+
+The same grass supports a hush strip or a fire. Retrieve the strip to put down a fire there. Layered paths and liquid films remain useful. The ground check applies to both the selected item and the selected place. [Play evidence](Verification/MachineSystems/DeviceGround20261215/README.md)
+
 ## December 15 · Keep the last moss for later
 
 A traveler with one fire-moss and a lit torch could save the moss, light the cooking coals in one turn and make a meal after returning. A deliberate choice of moss still spends the moss. C keeps the option of nearby heat. [Play evidence](Verification/MachineSystems/PackCoals20261215/README.md)

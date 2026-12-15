@@ -203,12 +203,7 @@ namespace CavesOfOoo.Core
             return null;
         }
         static bool EmptyDestination(Zone zone, Cell origin, int x, int y, Entity stakedSnare = null)
-        {
-            if (origin == null || Math.Abs((long)x - origin.X) > 1 || Math.Abs((long)y - origin.Y) > 1 || x == origin.X && y == origin.Y) return false;
-            var cell = zone.GetCell(x, y);
-            return cell != null && cell.IsPassable() && cell.Occupants.All(e => e != null && (e == stakedSnare
-                || e.HasTag("Terrain") && !e.HasTag("Creature")));
-        }
+            => LayableDevicePart.EmptyDestination(zone, origin, x, y, stakedSnare);
         static bool Fresh(Entity snare) => snare != null && snare.BlueprintName == Blueprint && !string.IsNullOrEmpty(snare.ID)
             && snare.SpatialZone == null && snare.GetPart<PhysicsPart>() is PhysicsPart physics && physics.ParentEntity == snare
             && !physics.Solid && !physics.Takeable && physics.InInventory == null && physics.Equipped == null

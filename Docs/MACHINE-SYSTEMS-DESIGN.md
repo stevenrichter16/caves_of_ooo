@@ -1,3 +1,7 @@
+## December 15 · One use of a patch of ground at a time
+
+A walkable hearth still occupies its square when cold. The pack and C exclude its footprint when laying a hush strip, a spring trap or a cord snare. A laid device also prevents building or setting down a fire there. Taking up a strip frees the ground. Existing overlaps remain recoverable. [Play evidence](Verification/MachineSystems/DeviceGround20261215/README.md)
+
 ## December 15 · Start with the fire starter
 
 A lit torch or wickrush candle, a dry striker and dry fire-moss can light a ready hearth directly from the item menu. Show the hearth and direction. Selecting the supply deliberately uses that exact supply, even if the traveler stands beside free heat. [Play evidence](Verification/MachineSystems/PackCoals20261215/README.md)

@@ -264,8 +264,16 @@ namespace CavesOfOoo.Core
             return terrain;
         }
 
+        internal static bool HasGroundDevice(Cell cell, Entity fixture)
+        {
+            foreach (var owner in cell.Occupants)
+                if (owner != null && owner != fixture && LayableDevicePart.IsGroundDevice(owner)) return true;
+            return false;
+        }
+
         static bool Occupied(Cell cell, Entity fixture)
         {
+            if (fixture?.HasPart<CampfirePart>() == true && HasGroundDevice(cell, fixture)) return true;
             for (int i = 0; i < cell.Objects.Count; i++)
             {
                 var e = cell.Objects[i];

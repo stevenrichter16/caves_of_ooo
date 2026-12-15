@@ -36,6 +36,47 @@ namespace CavesOfOoo.Tests
         Entity SetDown() { var h = Carry("CampHearth"); Assert.True(Act(h, SetDownRow(h)), string.Join("|", MessageLog.GetRecent(2))); return h; }
         string Tail(Entity f) => Uri.EscapeDataString(wildId) + "|" + f.ID;
 
+        [TestCase("HushStripLaid")] [TestCase("SpringTrapLaid")] [TestCase("KnotflaxSnare")]
+        public void SettingDownAHearthRechecksGroundReservedByAnInstalledDevice(string blueprint)
+        {
+            var kit = Carry("CampHearth");
+            var command = SetDownRow(kit);
+            var device = Factory.CreateEntity(blueprint);
+            Assert.True(wild.AddEntity(device, AX + 1, AY));
+            var check = PlacementCheck.Evaluate(manager, wild, AX + 1, AY, PackableFixtureRegistry.Get("camp-hearth").Spec, kit);
+            CollectionAssert.Contains(check.Reasons, PlacementCheck.CellOccupied);
+            Assert.False(Act(kit, command));
+            Assert.Contains(kit, Pack.Objects);
+            Assert.AreSame(wild.GetCell(AX + 1, AY), wild.GetEntityCell(device));
+            Assert.True(Act(kit, SetDownRow(kit, "west")));
+            Assert.AreSame(wild.GetCell(AX - 1, AY), wild.GetEntityCell(kit));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void ADeviceArrivingDuringSetDownLeavesItselfInPlaceAndReturnsTheKits(bool makeCamp)
+        {
+            var kit = Carry("CampHearth");
+            var box = makeCamp ? Carry("CampBox") : null;
+            string command = makeCamp ? Actions(kit).Single(a => a.Name == "MakeCamp").Command : SetDownRow(kit);
+            var strip = Factory.CreateEntity("HushStripLaid");
+            Cell target = null;
+            Actor.AddPart(new AfterFieldPlacement { OnPlaced = () =>
+            {
+                target = wild.GetEntityCell(kit);
+                if (target != null) wild.AddEntity(strip, target.X, target.Y);
+            } });
+            Assert.False(Act(kit, command));
+            Assert.NotNull(target);
+            Assert.AreSame(target, wild.GetEntityCell(strip));
+            foreach (var item in new[] { kit, box }.Where(e => e != null))
+            {
+                Assert.AreEqual(1, Pack.Objects.Count(e => e == item));
+                Assert.True(item.GetPart<PhysicsPart>().Takeable);
+                Assert.Null(wild.GetEntityCell(item));
+                Assert.False(InstallationMarkerPart.Retains(item));
+            }
+        }
+
         [Test] public void TheShippedKitValidatesAndIsASmallCarriedFireNotAContainer()
         {
             var def = PackableFixtureRegistry.Get("camp-hearth"); Assert.NotNull(def); Assert.False(def.Solid, "a fire is stepped around, not walled"); Assert.IsEmpty(PackableFixtureRegistry.Validate(Factory));

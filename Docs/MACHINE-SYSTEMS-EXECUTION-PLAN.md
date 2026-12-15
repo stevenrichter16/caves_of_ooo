@@ -1,3 +1,7 @@
+## December 15 · Clear ground beside campfires
+
+Both menus placed one strip on grass. Walking onto it and choosing Take up restored five. An older save recovered a strip beneath a live fire without removing the fire. Set Down and Make Camp also caught late arrivals in native tests. All 816 focused cases passed. Independent source and play reviews, private Mac, traveler copy and four original hashes. The public app is unchanged. [Play evidence](Verification/MachineSystems/DeviceGround20261215/README.md)
+
 ## December 15 · Cooking coals from the pack
 
 Pack lighting reused the selected hearth action. Private visits spent one moss, one strike or no extra torch fuel. Continue preserved the coals for one cooked meal and the walk back. All 1,629 focused checks passed. [Play evidence](Verification/MachineSystems/PackCoals20261215/README.md)

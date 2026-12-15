@@ -359,7 +359,7 @@ namespace CavesOfOoo.Core
             var here = zone.GetEntityCell(actor);
             if (here == cell || Math.Abs(here.X - cell.X) > 1 || Math.Abs(here.Y - cell.Y) > 1) return false;
             foreach (var owner in cell.Occupants)
-                if (!IsTerrain(owner) || owner.HasTag("Creature") || owner.HasPart<CampfirePart>()
+                if (!IsTerrain(owner) || owner.HasTag("Creature") || owner.HasPart<CampfirePart>() || LayableDevicePart.IsGroundDevice(owner)
                     || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>()
                     || owner.HasPart<StairsUpPart>() || owner.HasPart<StairsDownPart>()
                     || owner.HasPart<TriggerOnStepPart>() || owner.HasPart<CropPart>()

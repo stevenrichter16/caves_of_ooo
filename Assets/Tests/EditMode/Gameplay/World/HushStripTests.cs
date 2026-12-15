@@ -6,6 +6,125 @@ using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
 {
+    internal sealed class AfterFieldPlacement : Part
+    {
+        public System.Action OnPlaced;
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (e.ID == "AfterInventoryAction") OnPlaced();
+            return true;
+        }
+    }
+
+    public sealed class FieldDeviceGroundTests : FiftyWorldFixture
+    {
+        Cell East => Zone.GetCell(11, 10);
+        [SetUp] public void PrepareGround()
+        {
+            Place("Grass");
+            East.IsVisible = East.Explored = true;
+        }
+
+        Entity Supply(string kind)
+        {
+            if (kind == "HushStrip" || kind == "KnotflaxCord") return Carry(kind);
+            var kit = Carry("SpringTrap");
+            Carry(kind);
+            var load = Actions(kit).Single(a => a.Name == "LoadSpringTrap" && a.Command.EndsWith(kind));
+            Assert.True(Act(kit, load.Command));
+            return kit;
+        }
+
+        static bool IsPlacement(InventoryAction action)
+            => action.Name is "LayDevice" or "LaySpringTrap" or "LayCordSnare";
+        InventoryAction[] PackEast(Entity item) => Actions(item)
+            .Where(a => IsPlacement(a) && a.Display.Contains(" east")).ToArray();
+        bool CanBuild(Entity ground) => WorldMenuLayout.Target(ground, East, Actor)
+            .Any(a => a.Command == "BuildCampfire");
+
+        [Test, Combinatorial]
+        public void AFireOccupiesItsSquareInBothMenus(
+            [Values("FieldCampfire", "Campfire", "SpreadCookingCoals", "CampHearth")] string blueprint,
+            [Values(0, 1, 2)] int condition)
+        {
+            var items = new[] { Supply("HushStrip"), Supply("KnotflaxCord"), Supply("FrostLichen") };
+            var fire = Place(blueprint);
+            fire.GetPart<PhysicsPart>().Takeable = false;
+            fire.GetPart<FuelPart>().FuelMass = condition == 0 ? 0 : 10;
+            fire.GetPart<ThermalPart>().Temperature = condition == 2 ? 450 : 25;
+            CollectionAssert.IsEmpty(items.SelectMany(PackEast));
+            Assert.False(CellMenu(11, 10).Any(a => IsPlacement(a) || a.Display.Contains("lay a device")));
+            Assert.False(WorldInteractionSystem.BuildToolGroupActions(East, Actor, ToolGroups.Lay).Any(IsPlacement));
+        }
+
+        [Test, Combinatorial]
+        public void StaleOrInterruptedPlacementPreservesTheExactSupply(
+            [Values("HushStrip", "KnotflaxCord", "FrostLichen", "FireMoss", "SparkRoot")] string kind,
+            [Values(false, true)] bool late)
+        {
+            var item = Supply(kind);
+            var selection = PackEast(item).Single();
+            Entity fire = null;
+            if (late) Actor.AddPart(new AfterFieldPlacement { OnPlaced = () => fire = Place("FieldCampfire") });
+            else fire = Place("FieldCampfire");
+            Assert.False(Act(item, selection.Command));
+            Assert.NotNull(fire);
+            Assert.Contains(fire, East.Objects);
+            Assert.AreEqual(1, Pack.Objects.Count(e => e == item));
+            Assert.AreEqual(1, item.GetPart<StackerPart>()?.StackCount ?? 1);
+            if (item.GetPart<SpringTrapKitPart>() is { } kit) Assert.AreEqual(kind, kit.Loaded);
+            Assert.False(East.Objects.Any(e => e.HasPart<LaidDevicePart>() || e.HasPart<CordSnarePart>()));
+        }
+
+        [TestCase("HushStripLaid")] [TestCase("SpringTrapLaid")] [TestCase("KnotflaxSnare")]
+        public void InstalledDeviceReservesItsSquareEvenWithTheFireBuiltSecond(string blueprint)
+        {
+            var grass = East.Objects.First();
+            Assert.True(CanBuild(grass));
+            var existing = Place(blueprint);
+            Assert.False(CanBuild(existing));
+            Assert.False(CanBuild(grass));
+            foreach (var item in new[] { Supply("HushStrip"), Supply("KnotflaxCord"), Supply("FrostLichen") })
+                Assert.IsEmpty(PackEast(item));
+        }
+
+        [Test]
+        public void ExistingOverlapCanBeRecoveredWithoutMovingTheHearth()
+        {
+            var fire = Place("FieldCampfire");
+            var strip = Place("HushStripLaid");
+            Assert.True(Act(strip, Actions(strip).Single(a => a.Name == "TakeUpDevice").Command));
+            Assert.AreEqual(1, Pack.Objects.Count(e => e.BlueprintName == "HushStrip"));
+            Assert.AreSame(East, Zone.GetEntityCell(fire));
+            Assert.IsEmpty(PackEast(Pack.Objects.Single(e => e.BlueprintName == "HushStrip")));
+        }
+
+        [Test]
+        public void TheFarOccupiedCellOfAnOtherwisePassableHearthAlsoCounts()
+        {
+            var fire = Factory.CreateEntity("FieldCampfire");
+            fire.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;-1,0" });
+            Assert.True(Zone.AddEntity(fire, 12, 10));
+            Assert.True(East.Occupants.Any(e => e == fire));
+            foreach (var item in new[] { Supply("HushStrip"), Supply("KnotflaxCord"), Supply("SparkRoot") })
+                Assert.IsEmpty(PackEast(item));
+        }
+
+        [TestCase("HushStrip", "water")] [TestCase("KnotflaxCord", "oil")]
+        [TestCase("FireMoss", "oil")] [TestCase("FrostLichen", "water")] [TestCase("SparkRoot", "brine")]
+        public void OrdinaryLayeredGroundStillAcceptsTheDevice(string kind, string film)
+        {
+            Place("RoadStone");
+            Zone.TileState.WriteCoating(11, 10, film, 50);
+            var item = Supply(kind);
+            var row = PackEast(item).Single();
+            Assert.True(CellMenu(11, 10).Any(a => a.Command == row.Command && a.Via == item));
+            Assert.True(Act(item, row.Command));
+            Assert.True(Zone.TileState.HasCoating(11, 10, film));
+            Assert.AreEqual(1, East.Objects.Count(e => e.HasPart<LaidDevicePart>() || e.HasPart<CordSnarePart>()));
+        }
+    }
+
     /// <summary>
     /// Laid devices and the hush strip (Docs/MACHINE-INVENTED-USES.md 3t). A strip is felt laid flat: whoever steps onto its cell is not heard by a hunter that perceives by sound (the pale stalkers), but a blow, a cast and
     /// the next step off the strip still are. The laying and the taking up are generic (any item that names a device blueprint), atomic, and cost only the item, which comes back whole when the strip is taken up.
