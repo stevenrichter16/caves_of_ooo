@@ -8,6 +8,123 @@ namespace CavesOfOoo.Tests
 {
     public sealed class CombatSupplyDousingTests : FiftyWorldFixture
     {
+        [SetUp] public void SetupDousing()
+        {
+            MessageLog.Clear();
+            Diag.ResetAll();
+            for (int y = 9; y <= 11; y++)
+            for (int x = 9; x <= 11; x++)
+                Zone.GetCell(x, y).IsVisible = Zone.GetCell(x, y).Explored = true;
+        }
+
+        [Test]
+        public void ARescueCannotSilentlyBecomeAnUninvitedDrenching()
+        {
+            var target = Place("MarlbackScrabbler");
+            var fire = Burn(target);
+            var item = Skin(1);
+            string choice = Selection(item, target);
+            Assert.True(target.GetPart<StatusEffectsPart>().RemoveEffect(fire));
+            Assert.False(Act(item, choice));
+            Assert.AreEqual(1, Units(item));
+            Assert.False(target.HasEffect<WetEffect>());
+            Assert.False(target.GetPart<BrainPart>().IsPersonallyHostileTo(Actor));
+            Assert.That(Actions(item).Single(a => a.Command == Selection(item, target)).Display, Does.Contain("provokes"));
+        }
+
+        [TestCase("Waterskin")] [TestCase("DrawgourdShell")] [TestCase("SunbladderShell")] [TestCase("RaingourdCup")]
+        [TestCase("LiquidFlask")] [TestCase("TonicFlask")] [TestCase("ClayFlask")]
+        [TestCase("GreybladderCup")] [TestCase("WritingInkVial")] [TestCase("FireClay")]
+        public void SameNamedNeighborsCanBeToldApartBeforePaying(string name)
+        {
+            var other = Place("SariSnake", 10, 11);
+            var target = Place("SariSnake", 11, 11);
+            var item = Carry(name);
+            bool clay = name == "FireClay";
+            if (clay) { Amount(item, 2); Burn(other); Burn(target); }
+            else if (item.GetPart<WaterskinPart>() is WaterskinPart skin) skin.Charges = 1;
+            else
+            {
+                var liquid = item.GetPart<LiquidVesselPart>();
+                liquid.Volume = 1;
+                liquid.LiquidId = "water";
+            }
+
+            var choice = Selection(item, target, clay);
+            var alternate = Selection(item, other, clay);
+            var actions = Actions(item);
+            var text = actions.Single(a => a.Command == choice).Display;
+            Assert.That(text, Does.Contain("southeast").And.Contain(clay ? "1 clay" : "1 water"));
+            Assert.That(actions.Single(a => a.Command == alternate).Display, Does.Contain("south").And.Not.Contain("southeast"));
+            if (!clay)
+            {
+                Assert.That(text, Does.Contain("provokes"));
+                Assert.That(actions.Single(a => a.Command == Selection(item, Actor)).Display, Is.EqualTo("drench yourself (1 water)"));
+            }
+            Assert.True(Act(item, choice));
+            if (clay) Assert.AreEqual(1, item.GetPart<StackerPart>().StackCount);
+            else Assert.Zero(Units(item));
+            Assert.False(target.HasEffect<BurningEffect>());
+            Assert.AreEqual(!clay, target.HasEffect<WetEffect>());
+            Assert.AreEqual(clay, other.HasEffect<BurningEffect>());
+            Assert.False(other.HasEffect<WetEffect>());
+        }
+
+        [TestCase(0, -1, "north")] [TestCase(1, -1, "northeast")] [TestCase(1, 0, "east")]
+        [TestCase(1, 1, "southeast")] [TestCase(0, 1, "south")] [TestCase(-1, 1, "southwest")]
+        [TestCase(-1, 0, "west")] [TestCase(-1, -1, "northwest")]
+        public void WaterAndClayNameTheVisibleContact(int dx, int dy, string direction)
+        {
+            var target = Place("MarlbackScrabbler", 10 + dx, 10 + dy);
+            Burn(target);
+            foreach (var item in new[] { Skin(1), Carry("FireClay") })
+            {
+                string command = Selection(item, target, item.BlueprintName == "FireClay");
+                var text = Actions(item).Single(a => a.Command == command).Display;
+                Assert.That(text, Does.Contain(direction).And.Not.Contain("provokes"));
+            }
+        }
+
+        [TestCase("fog", true)] [TestCase("fog", false)]
+        [TestCase("render", true)] [TestCase("render", false)]
+        [TestCase("unexplored", true)] [TestCase("unexplored", false)]
+        public void AHiddenNeighborIsNeitherNamedNorTreatedByAnOldOffer(string change, bool clay)
+        {
+            var target = Place("MarlbackScrabbler");
+            var original = Burn(target);
+            var item = clay ? Carry("FireClay") : Skin(1);
+            string command = Selection(item, target, clay);
+            if (change == "render") target.GetPart<RenderPart>().Visible = false;
+            if (change == "fog") Zone.GetEntityCell(target).IsVisible = false;
+            if (change == "unexplored") Zone.GetEntityCell(target).Explored = false;
+            Assert.False(Offered(item, target, clay));
+            Assert.False(Act(item, command));
+            Assert.AreSame(original, target.GetEffect<BurningEffect>());
+            Assert.False(target.HasEffect<WetEffect>());
+            if (clay) CollectionAssert.Contains(Pack.Objects, item);
+            else Assert.AreEqual(1, Units(item));
+        }
+
+        [Test]
+        public void AVisibleReachableFootprintCellCanBeUsedWithoutRevealingTheHiddenAnchor()
+        {
+            var target = Factory.CreateEntity("MarlbackScrabbler");
+            target.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;-1,0;-1,1" });
+            Assert.True(Zone.AddEntity(target, 12, 9));
+            var water = Skin(1);
+            Zone.GetCell(11, 9).IsVisible = false;
+            string command = Selection(water, target);
+            Assert.That(Actions(water).Single(a => a.Command == command).Display, Does.Contain("east").And.Not.Contain("north"));
+            Zone.GetCell(11, 10).IsVisible = false;
+            Zone.GetCell(12, 9).IsVisible = Zone.GetCell(12, 9).Explored = true;
+            Assert.False(Offered(water, target));
+            Zone.GetCell(11, 9).IsVisible = true;
+            Assert.False(Act(water, command), "A different visible contact needs a new choice.");
+            Assert.AreEqual(1, Units(water));
+            Assert.True(Act(water, Selection(water, target)));
+            Assert.True(target.HasEffect<WetEffect>());
+        }
+
         string Selection(Entity item, Entity target, bool clay = false)
             => Choice(item, clay ? "SmotherFire|" : "DrenchCreature|", a => a.Command.Split('|')[4] == Id(target));
         bool Offered(Entity item, Entity target, bool clay = false)
@@ -17,8 +134,6 @@ namespace CavesOfOoo.Tests
         { var burn = new BurningEffect(1); Assert.True(target.ApplyEffect(burn)); return burn; }
         static void Amount(Entity item, int count)
         { if (!item.HasPart<StackerPart>()) item.AddPart(new StackerPart()); item.GetPart<StackerPart>().StackCount = count; }
-
-        [SetUp] public void SetupDousing() { MessageLog.Clear(); Diag.ResetAll(); }
 
         [TestCase(false)] [TestCase(true)]
         public void CarriedWaterDousesSelfAndKeepsTheEmptyVessel(bool flask)

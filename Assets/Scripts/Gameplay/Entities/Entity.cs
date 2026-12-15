@@ -356,7 +356,8 @@ namespace CavesOfOoo.Core
 
         // Inventory care keeps the same material/immunity facade while recording
         // the intrinsic effect mutation before independent lifecycle observers.
-        internal bool ApplyEffectWithReceipt(Effect effect, Entity source, Zone zone, Action beforeChange, Action afterChange)
+        internal bool ApplyEffectWithReceipt(Effect effect, Entity source, Zone zone, Action beforeChange, Action afterChange,
+            Action<Action> afterCommit = null)
         {
             SpellFxCapture.Target(zone, this);
             if (!ObjectStatusMatrix.PassesTheDoor(effect, this, source))
@@ -364,7 +365,7 @@ namespace CavesOfOoo.Core
                 SpellFxCapture.RecordEffect(zone, this, effect?.GetType().Name, applied: false);
                 return false;
             }
-            bool applied = EnsureStatusEffectsPart().ApplyEffectWithReceipt(effect, source, zone, beforeChange, afterChange);
+            bool applied = EnsureStatusEffectsPart().ApplyEffectWithReceipt(effect, source, zone, beforeChange, afterChange, afterCommit);
             SpellFxCapture.RecordEffect(zone, this, effect?.GetType().Name, applied);
             return applied;
         }

@@ -8,6 +8,11 @@ namespace CavesOfOoo.Tests
 {
     public sealed class CombatSupplyDousingAdversarialTests : FiftyWorldFixture
     {
+        [SetUp] public void RevealDousingTarget()
+        {
+            Zone.GetCell(11, 10).IsVisible = Zone.GetCell(11, 10).Explored = true;
+        }
+
         string Select(Entity item, Entity target, bool clay = false)
             => Choice(item, clay ? "SmotherFire|" : "DrenchCreature|", a => a.Command.Split('|')[4] == Id(target));
         static BurningEffect Burn(Entity entity)
@@ -154,6 +159,34 @@ namespace CavesOfOoo.Tests
             finally { ZoneRenderHooks.CellDirtyCallback = previous; }
         }
 
+        [TestCase(false, false)] [TestCase(true, false)]
+        [TestCase(false, true)] [TestCase(true, true)]
+        public void ARefreshOnlyAnnouncesAnExpiredStatusOnSuccess(bool expired, bool rollback)
+        {
+            var target = Place("MarlbackScrabbler");
+            var wet = new WetEffect(.25f);
+            Assert.True(target.ApplyEffect(wet, zone: Zone));
+            if (expired) wet.Duration = 0;
+            var water = Skin(2);
+            string command = Select(water, target);
+            if (rollback) FailAfter();
+            AsciiFxBus.Clear();
+            try
+            {
+                Assert.AreEqual(!rollback, Act(water, command));
+                Assert.AreSame(wet, target.GetEffect<WetEffect>());
+                Assert.AreEqual(rollback ? .25f : 1f, wet.Moisture);
+                var requests = AsciiFxBus.Drain();
+                try
+                {
+                    Assert.AreEqual(expired && !rollback ? 1 : 0, requests.Count(r => r.Anchor == target
+                        && r.Type == AsciiFxRequestType.EventText && r.Text == "Wet"));
+                }
+                finally { foreach (var request in requests) AsciiFxBus.Release(request); }
+            }
+            finally { AsciiFxBus.Clear(); }
+        }
+
         [TestCase(false, false)] [TestCase(false, true)]
         [TestCase(true, false)] [TestCase(true, true)]
         public void RollbackRestartsTheRestoredFireAura(bool clay, bool rollback)
@@ -175,10 +208,15 @@ namespace CavesOfOoo.Tests
                 var requests = AsciiFxBus.Drain();
                 try
                 {
+                    // Visible status words are a separate channel from the fire aura.
+                    var words = requests.Where(r => r.Anchor == target && r.Type == AsciiFxRequestType.EventText);
+                    CollectionAssert.AreEqual(!clay && !rollback ? new[] { "Wet" } : Array.Empty<string>(),
+                        words.Select(r => r.Text).ToArray());
                     CollectionAssert.AreEqual(rollback
                             ? new[] { AsciiFxRequestType.AuraStop, AsciiFxRequestType.AuraStart }
                             : new[] { AsciiFxRequestType.AuraStop },
-                        requests.Where(r => r.Anchor == target && r.Theme == AsciiFxTheme.Fire).Select(r => r.Type).ToArray());
+                        requests.Where(r => r.Anchor == target && r.Theme == AsciiFxTheme.Fire
+                            && r.Type != AsciiFxRequestType.EventText).Select(r => r.Type).ToArray());
                 }
                 finally { foreach (var request in requests) AsciiFxBus.Release(request); }
             }

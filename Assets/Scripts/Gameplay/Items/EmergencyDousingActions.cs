@@ -20,11 +20,12 @@ namespace CavesOfOoo.Core
             if (actions == null || ValidateSource(actor, item, zone, out bool clay, out int amount) != null) return;
             foreach (var target in zone.GetReadOnlyEntities())
             {
-                if (ValidateTarget(actor, target, zone, clay, true) != null) continue;
-                string command = BuildCommand(actor, target, zone, clay, amount);
+                if (ValidateTarget(actor, target, zone, clay, true) != null
+                    || !TryContact(actor, target, zone, out var contact)) continue;
+                string command = BuildCommand(actor, target, zone, clay, amount, contact);
                 bool provokes = !clay && Provokes(actor, target);
                 var row = actions.AddAction(clay ? "SmotherFire" : "DrenchCreature",
-                    (clay ? "smother flames on " : "drench ") + (target == actor ? "yourself" : target.GetDisplayName())
+                    (clay ? "smother flames on " : "drench ") + Recipient(actor, target, zone.GetEntityCell(actor), contact)
                     + (clay ? " (1 clay)" : " (1 water" + (provokes ? "; provokes" : "") + ")"), command, '\0', 18);
                 // A burning thing that is not a creature (a fire, a barrel) is the environment, offered on its own menu; a creature, yourself included, stays in the pack.
                 if (!target.HasTag("Creature"))
@@ -45,12 +46,40 @@ namespace CavesOfOoo.Core
             command = BuildCommand(actor, actor, zone, false, amount);
             return true;
         }
-        static string BuildCommand(Entity actor, Entity target, Zone zone, bool clay, int amount)
+
+        // Only the player's choice of another creature needs a visible contact.
+        // A large creature's anchor may be out of sight while a closer cell is in reach.
+        static bool TryContact(Entity actor, Entity target, Zone zone, out Cell contact)
+        {
+            contact = null;
+            if (target == actor || !actor.HasTag("Player") || !target.HasTag("Creature")) return true;
+            foreach (var cell in zone.GetOccupiedCells(target))
+            {
+                if (cell == null || SpatialQuery.DistanceToCell(zone, actor, cell.X, cell.Y) > 1
+                    || !WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)) continue;
+                contact = cell;
+                return true;
+            }
+            return false;
+        }
+
+        static string Recipient(Entity actor, Entity target, Cell origin, Cell contact)
+        {
+            if (target == actor) return "yourself";
+            if (contact == null) return target.GetDisplayName();
+            string direction = contact == origin ? "here" : SoundingRodPart.Bearing(contact.X - origin.X, contact.Y - origin.Y);
+            return target.GetDisplayName() + " " + direction;
+        }
+
+        static string BuildCommand(Entity actor, Entity target, Zone zone, bool clay, int amount, Cell contact = null)
         {
             var origin = zone.GetEntityCell(actor); var cell = zone.GetEntityCell(target);
-            return (clay ? ClayPrefix : WaterPrefix) + Uri.EscapeDataString(zone.ZoneID ?? "")
+            string command = (clay ? ClayPrefix : WaterPrefix) + Uri.EscapeDataString(zone.ZoneID ?? "")
                 + "|" + Number(origin.X) + "|" + Number(origin.Y) + "|" + Uri.EscapeDataString(target.ID)
                 + "|" + Number(cell.X) + "|" + Number(cell.Y) + "|" + Number(amount);
+            // A rescue must not become an unannounced provocation if the fire goes out.
+            return contact == null ? command : command + "|" + Number(contact.X) + "|" + Number(contact.Y)
+                + (!clay && Provokes(actor, target) ? "|provoke" : "|safe");
         }
 
         /// <summary>Join the outer inventory receipt. Failure preserves payment
@@ -61,15 +90,12 @@ namespace CavesOfOoo.Core
             string invalid = ValidateSource(actor, item, zone, out bool clay, out int amount);
             if (invalid != null || tx == null) return Reject(actor, item, invalid ?? "missing-transaction");
             string[] fields = command.Split('|');
-            if (fields.Length != 8 || fields[0] != (clay ? "SmotherFire" : "DrenchCreature")
-                || !Parse(fields[2], out int ox) || !Parse(fields[3], out int oy)
-                || !Parse(fields[5], out int x) || !Parse(fields[6], out int y) || !Parse(fields[7], out int selectedAmount))
-                return Reject(actor, item, "malformed-selection");
+            if (fields.Length != 8 && fields.Length != 11) return Reject(actor, item, "malformed-selection");
             var origin = zone.GetEntityCell(actor);
             var target = WorldResourceActions.ExactGround(zone, fields[4]);
             var targetCell = target == null ? null : zone.GetEntityCell(target);
-            if (WorldResourceActions.Decode(fields[1]) != zone.ZoneID || origin.X != ox || origin.Y != oy
-                || targetCell == null || targetCell.X != x || targetCell.Y != y || selectedAmount != amount)
+            if (targetCell == null || !TryContact(actor, target, zone, out var contact)
+                || command != BuildCommand(actor, target, zone, clay, amount, contact))
                 return Reject(actor, item, "stale-selection");
             invalid = ValidateTarget(actor, target, zone, clay, true);
             if (invalid != null) return Reject(actor, item, invalid);
@@ -97,6 +123,7 @@ namespace CavesOfOoo.Core
             Func<bool> unchanged = () => WorldResourceActions.ActorCurrent(actor, zone)
                 && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
                 && zone.GetEntityCell(actor) == origin && zone.GetEntityCell(target) == targetCell
+                && TryContact(actor, target, zone, out var currentContact) && currentContact == contact
                 && ValidateTarget(actor, target, zone, clay, false) == null
                 && actor.GetPart<InventoryPart>() == inventory && item.BlueprintName == blueprint && item.Parts.SequenceEqual(parts)
                 && (clay ? (amount > 1 ? WorldResourceActions.Carried(actor, item, false) && Quantity(item) == amount - 1
@@ -159,7 +186,8 @@ namespace CavesOfOoo.Core
                     // never removes an independently installed replacement Wet.
                     tx.Do(null, () => effects.RemoveAddedEffectForInventoryUndo(incoming));
                 }
-                if (!target.ApplyEffect(incoming, actor, zone)) return Reject(actor, item, "wetness-refused");
+                if (!target.ApplyEffectWithReceipt(incoming, actor, zone, null, null, tx.AfterCommit))
+                    return Reject(actor, item, "wetness-refused");
                 appliedWet = target.GetEffect<WetEffect>();
                 if (target.GetPart<StatusEffectsPart>() != effects || appliedWet != (wet ?? incoming)
                     || !WorldResourceActions.Finite(appliedWet.Moisture) || appliedWet.Moisture < 1f)
@@ -200,7 +228,8 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() => ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(target), clay ? "Smothered" : "Drenched"));
             tx.AfterCommit(() => Diag.Record("event", "EmergencyDousingUsed", actor, target,
                 new { blueprint, clay, extinguished = removedBurn, provoked = provokes, spent = 1 }));
-            tx.AfterCommit(() => MessageLog.AddObserved(actor, UseMessage(actor, target, clay)));
+            string message = UseMessage(actor, target, clay, origin, contact);
+            tx.AfterCommit(() => MessageLog.AddObserved(actor, message));
             return true;
         }
 
@@ -243,11 +272,15 @@ namespace CavesOfOoo.Core
         { float volatility = target.GetPart<MaterialPart>()?.Volatility ?? 0; return heat.FlameTemperature - (volatility > 0 ? volatility * 100 : 0); }
         static int Quantity(Entity item) => item.GetPart<StackerPart>()?.StackCount ?? 1;
         static string Number(int number) => number.ToString(CultureInfo.InvariantCulture);
-        static bool Parse(string text, out int number) => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out number);
-        static string UseMessage(Entity actor, Entity target, bool clay)
+        static string UseMessage(Entity actor, Entity target, bool clay, Cell origin, Cell contact)
         {
-            if (actor.HasTag("Player")) return clay ? "You smother the flames with fire clay. It leaves no protective coating."
-                : "You soak " + (target == actor ? "yourself" : target.GetDisplayName()) + " with one water. Wetness conducts electricity.";
+            if (actor.HasTag("Player"))
+            {
+                if (clay && contact == null) return "You smother the flames with fire clay. It leaves no protective coating.";
+                string who = Recipient(actor, target, origin, contact);
+                return clay ? "You smother the flames on " + who + " with fire clay. It leaves no protective coating."
+                    : "You soak " + who + " with one water. Wetness conducts electricity.";
+            }
             string recipient = target == actor ? "itself" : target.GetDisplayName();
             return actor.GetDisplayName() + (clay ? " smothers the flames on " + recipient + " with fire clay."
                 : " douses " + recipient + " with one water. Wetness conducts electricity.");

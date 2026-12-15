@@ -90,6 +90,7 @@ namespace CavesOfOoo.Tests
         {
             var prop = BurningProp(); var clay = Carry("FireClay"); var rows = Rows(11, 10, "SmotherFire"); Assert.AreEqual(1, rows.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display)));
             Assert.AreSame(clay, rows[0].Via); Assert.AreEqual(Actions(clay).Single(a => a.Name == "SmotherFire" && a.Command.Contains(Id(prop))).Command, rows[0].Command, "the very command the pack row runs");
+            Zone.GetCell(10, 11).IsVisible = Zone.GetCell(10, 11).Explored = true;
             var creature = Place("MarlbackScrabbler", 10, 11); var heat = creature.GetPart<ThermalPart>(); heat.FlameTemperature = 400; heat.HeatCapacity = 1.6f; Assert.True(creature.ApplyEffect(new BurningEffect(1))); heat.Temperature = 500;
             Assert.True(Actions(clay).Any(a => a.Name == "SmotherFire" && a.Command.Contains(Id(creature))), "fixture: the pack offers to smother the creature"); Assert.IsEmpty(Rows(10, 11, "SmotherFire"), "a creature is care, not work on the environment");
             Assert.True(ChooseRow(rows[0], 11, 10), string.Join("|", MessageLog.GetRecent(3))); Assert.False(prop.HasEffect<BurningEffect>());

@@ -10,6 +10,11 @@ namespace CavesOfOoo.Tests
 {
     public sealed class EmergencyDousingFinalCommitTests : FiftyWorldFixture
     {
+        [SetUp] public void RevealDousingTarget()
+        {
+            Zone.GetCell(11, 10).IsVisible = Zone.GetCell(11, 10).Explored = true;
+        }
+
         string Select(Entity item, Entity target)
             => Choice(item, "DrenchCreature|", action => action.Command.Split('|')[4] == Id(target));
         static BurningEffect Ignite(Entity target)
@@ -26,6 +31,23 @@ namespace CavesOfOoo.Tests
         void NoPaidReceipt()
             => Assert.False(DiagQuery.Apply(new DiagQuery.Filter { Category = "event", Kind = "EmergencyDousingUsed" }).Records.Any());
         void ResetReceipts() => Diag.ResetAll();
+
+        [Test]
+        public void LosingSightDuringTheActionRestoresTheWaterAndTheOriginalFlame()
+        {
+            var target = Place("MarlbackScrabbler");
+            var fire = Ignite(target);
+            var water = Skin(1);
+            string choice = Select(water, target);
+            After(() => Zone.GetEntityCell(target).IsVisible = false);
+            ResetReceipts();
+            Assert.False(Execute(water, choice));
+            Assert.AreEqual(1, Units(water));
+            Assert.AreSame(fire, target.GetEffect<BurningEffect>());
+            Assert.False(target.HasEffect<WetEffect>());
+            Assert.False(Zone.GetEntityCell(target).IsVisible);
+            NoPaidReceipt();
+        }
 
         [Test] public void SuccessfulAfterCallbackMovementRejectsTheOldSelectionButPreservesTheMove()
         {

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Two sari-snakes beside the traveler show identical Drench rows. Can a traveler tell which one will get wet before they spend water or provoke it? Check fire clay and rescue as well as water, visible contact on large creatures and no disclosure of hidden targets.
+On the Stump ledge the traveler took up a mended trap containing one fish. Can they retrieve that fish from the packed trap without returning to shore? Compare the mended and woven traps, capacity, actual mixed catches, the pond balance, stored progress and the related case of a lifted settling tray.
+
+## Two creatures with the same name
+
+Drench and Smother point to the visible contact. Choosing south or southeast and reloading showed only the chosen snake wet. Interrupting water use no longer flashes a false Wet notice. [Choosing the right creature](Verification/MachineSystems/DrenchDirection20261215/README.md)
 
 ## Rain from either menu
 

@@ -51,11 +51,12 @@ namespace CavesOfOoo.Core
 
         // Inventory receipts observe only intrinsic lifecycle changes, before
         // external lifecycle listeners. Finally captures partial work on throws.
-        internal bool ApplyEffectWithReceipt(Effect effect, Entity source, Zone zone, Action beforeChange, Action afterChange)
-            => ApplyEffectInternal(effect, source, zone, false, beforeChange, afterChange);
+        internal bool ApplyEffectWithReceipt(Effect effect, Entity source, Zone zone, Action beforeChange, Action afterChange,
+            Action<Action> afterCommit = null)
+            => ApplyEffectInternal(effect, source, zone, false, beforeChange, afterChange, afterCommit);
 
         private bool ApplyEffectInternal(Effect effect, Entity source, Zone zone, bool forced,
-            Action beforeChange = null, Action afterChange = null)
+            Action beforeChange = null, Action afterChange = null, Action<Action> afterCommit = null)
         {
             if (effect == null || ParentEntity == null)
                 return false;
@@ -113,7 +114,7 @@ namespace CavesOfOoo.Core
                                 actor: source,
                                 payload: new { effect = incomingType.Name, forced = forced });
                         }
-                        if (!alreadyActive) TryNotifyStatusOnset(existing, zone);
+                        if (!alreadyActive) NotifyStatusOnset(existing, zone, afterCommit);
                         return true; // stacking handled, don't add duplicate
                     }
                 }
@@ -193,7 +194,7 @@ namespace CavesOfOoo.Core
             }
 
             SendApplied(effect, source, zone, forced);
-            if (!alreadyActive) TryNotifyStatusOnset(effect, zone);
+            if (!alreadyActive) NotifyStatusOnset(effect, zone, afterCommit);
             return true;
         }
 
@@ -204,6 +205,17 @@ namespace CavesOfOoo.Core
                     && _effects[i].Owner == ParentEntity) return true;
             return false;
         }
+
+        // A paid action can still roll back after the effect takes hold. Only
+        // the floating word waits. Gameplay and lifecycle events stay immediate.
+        private void NotifyStatusOnset(Effect effect, Zone zone, Action<Action> afterCommit)
+        {
+            if (afterCommit == null) TryNotifyStatusOnset(effect, zone);
+            else afterCommit(DeferredStatusOnset(effect, zone));
+        }
+
+        private Action DeferredStatusOnset(Effect effect, Zone zone)
+            => () => TryNotifyStatusOnset(effect, zone);
 
         private void TryNotifyStatusOnset(Effect effect, Zone zone)
         {

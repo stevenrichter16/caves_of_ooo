@@ -1,3 +1,5 @@
+**Two neighbors at the allotment.** A flask can distinguish south from southeast when both targets have the same name. The chosen creature alone was soaked through Continue. Shared direction and visibility rules cover clay rescues too. [Choosing the right creature](Verification/MachineSystems/DrenchDirection20261215/README.md)
+
 **Morrowfast in the rain.** The visible frames share one finite supply. A traveler can fill a flask from the pack and leave the remaining water for another vessel or walk on. Verified at both frames and across Continue. [Catching rain](Verification/MachineSystems/CatchRain20261215/README.md)
 
 **Second pass — A reason to leave the ore.** A traveler deciding between the local vein and iron from elsewhere can see the Rot Choir cost before taking the first piece. A seam outside Choir ground carries no such charge. [Mining on Choir ground](Verification/MachineSystems/ChoirGround20261215/README.md)
