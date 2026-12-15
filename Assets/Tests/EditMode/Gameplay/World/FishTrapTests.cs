@@ -460,6 +460,146 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(8, other.GetPart<FishStockPart>().Available, "Do not merge, top up or rewrite another saved budget.");
         }
 
+        InventoryAction PackedFish(Entity kit) => Actions(kit).SingleOrDefault(a => a.Name == "UnpackTrapFish");
+
+        [TestCase("CampFishTrap")] [TestCase("WovenFishTrap")]
+        public void CarriedCatchComesOutInlandWithoutSpendingThePondAgain(string blueprint)
+        {
+            var kit = Carry(blueprint);
+            Assert.IsNull(PackedFish(kit));
+            Assert.True(Act(kit, SetDownRows(kit).First(r => Dir(r) == "east").Command));
+            Days(.75);
+            Assert.True(Act(kit, World(kit).Single(a => a.Name == "TakeUpFixture").Command));
+            var net = Part(kit);
+            var species = net.CaughtSpecies.Single();
+            Assert.True(FishPond.TryFind(wild, AX + 1, AY, out var anchor));
+            var stock = anchor.GetPart<FishStockPart>();
+            var paid = (stock.Available, stock.LastTick, net.LastTick, net.Progress);
+            Assert.True(wild.MoveEntity(Actor, 10, 8));
+            Days(3);
+            Assert.False(SetDownRows(kit).Any());
+            var row = PackedFish(kit);
+            Assert.NotNull(row);
+            Assert.That(row.Display, Does.Contain(FishSpecies.NameOf(species)));
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.That(Read(kit), Does.Not.Contain("Set the trap down to collect"));
+            Assert.True(Act(kit, row.Command));
+            Assert.AreEqual(1, Pack.Objects.Count(i => i.BlueprintName == species));
+            Assert.AreEqual(0, net.Held);
+            Assert.IsEmpty(net.CaughtSpecies);
+            Assert.AreEqual(paid, (stock.Available, stock.LastTick, net.LastTick, net.Progress));
+            Assert.Contains(kit, Pack.Objects);
+            Assert.IsNull(PackedFish(kit));
+            Assert.False(Act(kit, row.Command));
+        }
+
+        [TestCase("CampFishTrap", "LakePerch", "CutlassPerch")]
+        [TestCase("WovenFishTrap", "CutlassPerch", "LakePerch")]
+        public void PackedCatchFitsOneAtATimeAndKeepsTheOtherSpecies(string blueprint, string first, string last)
+        {
+            var kit = Carry(blueprint);
+            var net = Part(kit);
+            net.Held = 2;
+            net.CaughtSpecies.AddRange(new[] { first, last });
+            int weight = Pack.GetCarriedWeight();
+            var full = PackedFish(kit);
+            Assert.NotNull(full);
+            Pack.MaxWeight = weight;
+            Assert.False(Act(kit, full.Command));
+            Assert.True(PackedFish(kit).IsDisabled);
+            Assert.That(PackedFish(kit).DisabledReason, Does.Contain("room"));
+            Pack.MaxWeight++;
+            Assert.False(Act(kit, full.Command), "Do not silently change a quoted two-fish take to one.");
+            var partial = PackedFish(kit);
+            Assert.That(partial.Display, Does.Contain(FishSpecies.NameOf(first)));
+            Assert.True(Act(kit, partial.Command));
+            Assert.AreEqual(1, net.Held);
+            CollectionAssert.AreEqual(new[] { last }, net.CaughtSpecies);
+            Assert.True(Pack.Objects.Any(i => i.BlueprintName == first));
+            Assert.False(Pack.Objects.Any(i => i.BlueprintName == last));
+            Pack.MaxWeight++;
+            Assert.True(Act(kit, PackedFish(kit).Command));
+            Assert.True(Pack.Objects.Any(i => i.BlueprintName == last));
+            Assert.Zero(net.Held);
+        }
+
+        [TestCase("drop")] [TestCase("species")] [TestCase("duplicate")]
+        [TestCase("installed")] [TestCase("capacity")] [TestCase("replacement")]
+        public void PackedCatchRejectsAChangedOrImpossibleSource(string change)
+        {
+            var kit = Carry("WovenFishTrap");
+            var net = Part(kit);
+            net.Held = 1;
+            net.CaughtSpecies.Add(FishSpecies.Ordinary);
+            var row = PackedFish(kit);
+            Assert.NotNull(row);
+            switch (change)
+            {
+                case "drop": Assert.True(Pack.RemoveObject(kit)); Assert.True(wild.AddEntity(kit, AX, AY)); break;
+                case "species": net.CaughtSpecies[0] = "KnotflaxCord"; break;
+                case "duplicate": kit.AddPart(new FishTrapPart()); break;
+                case "installed": kit.AddPart(new InstallationMarkerPart()); break;
+                case "capacity": net.Held = 3; net.CaughtSpecies.AddRange(new[] { FishSpecies.Ordinary, FishSpecies.Ordinary }); break;
+                case "replacement": net.CaughtSpecies[0] = FishSpecies.Cutlass; break;
+            }
+            if (change != "replacement") Assert.IsNull(PackedFish(kit));
+            Assert.False(Act(kit, row.Command));
+            Assert.Zero(Perch());
+            Assert.False(Pack.Objects.Any(i => i.BlueprintName == FishSpecies.Cutlass));
+            Assert.Positive(net.Held);
+        }
+
+        [TestCase("append")] [TestCase("placement")] [TestCase("progress")]
+        public void IndependentChangesCancelUnpackingWithoutBeingRewound(string change)
+        {
+            var kit = Carry("CampFishTrap");
+            var net = Part(kit);
+            net.Held = 1;
+            net.CaughtSpecies.Add(FishSpecies.Ordinary);
+            var fixture = kit.GetPart<PackableFixturePart>();
+            int placement = fixture.PlacementSerial;
+            string command = PackedFish(kit).Command;
+            bool ran = false;
+            Actor.AddPart(new LateFixturePickupProbe { Fixture = kit, Allow = true, Observe = () =>
+            {
+                ran = true;
+                if (change == "append") { net.CaughtSpecies.Add(FishSpecies.Cutlass); net.Held++; }
+                if (change == "placement") fixture.PlacementSerial++;
+                if (change == "progress") net.Progress++;
+            }});
+            Assert.False(Act(kit, command));
+            Assert.True(ran);
+            Assert.Zero(Perch());
+            Assert.AreEqual(placement + (change == "placement" ? 1 : 0), fixture.PlacementSerial);
+            Assert.AreEqual(change == "progress" ? 1 : 0, net.Progress);
+            Assert.AreEqual(change == "append" ? 2 : 1, net.Held);
+            CollectionAssert.AreEqual(change == "append" ? new[] { FishSpecies.Ordinary, FishSpecies.Cutlass }
+                : new[] { FishSpecies.Ordinary }, net.CaughtSpecies);
+        }
+
+        [Test] public void LateInterruptionReturnsThePackedFishAndLeavesTheTravelerInjured()
+        {
+            var kit = Carry("WovenFishTrap");
+            var net = Part(kit);
+            net.Held = 1;
+            net.CaughtSpecies.Add(FishSpecies.Ordinary);
+            string command = PackedFish(kit)?.Command;
+            Assert.NotNull(command);
+            bool staged = false;
+            int hp = Actor.GetStatValue("Hitpoints");
+            Actor.AddPart(new LateFixturePickupProbe { Fixture = kit, Observe = () =>
+            {
+                staged = net.Held == 1 && Perch() == 1; // Original debit waits for commitment.
+                Actor.GetStat("Hitpoints").Penalty++;
+            }});
+            Assert.False(Act(kit, command));
+            Assert.True(staged);
+            Assert.AreEqual(hp - 1, Actor.GetStatValue("Hitpoints"));
+            Assert.Zero(Perch());
+            Assert.AreEqual(1, net.Held);
+            Assert.AreEqual(FishSpecies.Ordinary, net.CaughtSpecies.Single());
+        }
+
         [Test] public void ACarriedTrapIsAKitThatOffersNothingAndSaysWhatItIs_Counter()
         {
             var kit = Carry("CampFishTrap"); Assert.IsEmpty(Actions(kit).Where(a => a.Name == "TakeTrapFish")); StringAssert.Contains("set down", Guide(kit));
@@ -1069,11 +1209,13 @@ namespace CavesOfOoo.Tests
     {
         internal Entity Fixture;
         internal Action Observe;
+        internal bool Allow;
 
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID != "AfterInventoryAction" || e.GetParameter<Entity>("Item") != Fixture) return true;
             Observe();
+            if (Allow) return true;
             throw new InvalidOperationException("Interrupt the provisional fixture pickup.");
         }
 

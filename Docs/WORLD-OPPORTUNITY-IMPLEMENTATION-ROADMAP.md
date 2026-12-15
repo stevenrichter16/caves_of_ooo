@@ -1,3 +1,5 @@
+**Second pass — Supper on the way out of the Stump.** A traveler can lift a working trap and take its stored fish later. Staying by the water saves a turn and keeps the trap working. Both approaches preserve the same pond balance. [Retrieving a packed catch](Verification/MachineSystems/CarriedCatch20261215/README.md)
+
 **Two neighbors at the allotment.** A flask can distinguish south from southeast when both targets have the same name. The chosen creature alone was soaked through Continue. Shared direction and visibility rules cover clay rescues too. [Choosing the right creature](Verification/MachineSystems/DrenchDirection20261215/README.md)
 
 **Morrowfast in the rain.** The visible frames share one finite supply. A traveler can fill a flask from the pack and leave the remaining water for another vessel or walk on. Verified at both frames and across Continue. [Catching rain](Verification/MachineSystems/CatchRain20261215/README.md)

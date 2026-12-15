@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-On the Stump ledge the traveler took up a mended trap containing one fish. Can they retrieve that fish from the packed trap without returning to shore? Compare the mended and woven traps, capacity, actual mixed catches, the pond balance, stored progress and the related case of a lifted settling tray.
+If a traveler takes up a settling tray holding a paid deposit, can they gather the material from the pack? Compare gathering before pickup, full and partial loads, a different source after travel and a fresh Continue. Check each reagent the tray can actually collect. Then change the kind of outdoor action.
+
+## A packed fish trap
+
+The mended Stump trap still held one perch after pickup. The traveler can now take that fish from the pack even when Set down is unavailable. Taking the fish before packing still saves a turn if the trap is staying. Both trap forms and both species are covered. [Retrieving a packed catch](Verification/MachineSystems/CarriedCatch20261215/README.md)
 
 ## Two creatures with the same name
 

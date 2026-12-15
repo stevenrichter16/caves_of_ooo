@@ -1,3 +1,5 @@
+**December 15 — Take a packed catch.** At the Stump, lifting the trap and taking its perch cost two turns. Taking the perch directly cost one and left the trap in place. Fresh Continue kept the loose perch and empty packed trap. Both paths left six fish in the pond. 352 focused checks passed. [Retrieving a packed catch](Verification/MachineSystems/CarriedCatch20261215/README.md)
+
 **December 15 — Water and fire clay.** The two sari-snakes at Morrowfast now have distinct directions. After either choice and Continue, only the selected snake showed Soaked. A rolled-back rescue no longer flashes Wet. All 865 focused cases passed. Private Mac only. [Choosing the right creature](Verification/MachineSystems/DrenchDirection20261215/README.md)
 
 **December 15 — Rain from the pack.** Both controls filled one remaining space in the flask at Morrowfast. After Continue the second frame offered just two more. An empty writing vial collected three on another visit. 553 focused tests passed. Private Mac only. [Catching rain](Verification/MachineSystems/CatchRain20261215/README.md)
