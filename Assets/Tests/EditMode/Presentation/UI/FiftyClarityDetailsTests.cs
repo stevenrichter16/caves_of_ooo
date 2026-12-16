@@ -81,6 +81,129 @@ namespace CavesOfOoo.Tests
 
     }
 
+    public sealed class GroundFlaskChoiceTests : FiftyClarityFixture
+    {
+        [SetUp]
+        public void StockLiquids() => LiquidRegistry.InitializeFromJsonSources(
+            Resources.LoadAll<TextAsset>("Content/Data/LiquidDefinitions").Select(asset => asset.text));
+
+        Entity Glass(string contents, string mark = null, string blueprint = "LiquidFlask")
+        {
+            var item = factory.CreateEntity(blueprint);
+            var vessel = item.GetPart<LiquidVesselPart>();
+            vessel.LiquidId = contents;
+            vessel.Volume = contents == "" ? 0 : 1;
+            if (mark != null)
+                item.AddPart(new StorageLabelPart { Mode = (int)(mark.Length == 0 ? StorageLabelMode.ColorMark : StorageLabelMode.Text),
+                    Text = mark, ColorIndex = 4 });
+            return item;
+        }
+
+        string Pick(Entity item) => WorldInteractionSystem.BuildTargetPickerActions(zone.GetEntityCell(item), actor)
+            .Single(row => row.Command == WorldInteractionSystem.PickTargetCommandPrefix + item.ID).Display;
+
+        string Pickup(Entity owner, params Entity[] items)
+        {
+            var host = new GameObject("Check loose vessel names");
+            try
+            {
+                var ui = host.AddComponent<PickupUI>();
+                ui.PlayerEntity = actor;
+                ui.CurrentZone = zone;
+                typeof(PickupUI).GetField("UseLedgerView", Private).SetValue(ui, true);
+                ui.Open(items.ToList(), owner);
+                return string.Join("\n", ui.GetComponentsInChildren<UnityEngine.UI.Text>()
+                    .Where(label => label.isActiveAndEnabled).Select(label => label.text));
+            }
+            finally { Object.DestroyImmediate(host); }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PickUpNamesTheActualContentsAndBothMarks(bool stored)
+        {
+            var water = Glass("water", "Garden water");
+            var coat = Glass("heat-proofing", "");
+            var box = stored ? factory.CreateEntity("Crate") : null;
+            if (stored) Assert.True(zone.AddEntity(box, 11, 10));
+            foreach (var item in new[] { water, coat })
+                Assert.True(stored ? box.GetPart<ContainerPart>().AddItem(item) : zone.AddEntity(item, 10, 10));
+            string rows = Pickup(box, water, coat);
+            Assert.That(rows, Does.Contain("1/12 water").And.Contain("[Garden water]"));
+            Assert.That(rows, Does.Contain("1/12 heat-proofing").And.Contain("[Cyan mark]"));
+            if (stored)
+            {
+                box.GetPart<ContainerPart>().Locked = true;
+                Assert.That(Pickup(box, water, coat), Does.Not.Contain("Garden water").And.Not.Contain("1/12"));
+            }
+            else
+            {
+                zone.GetCell(10, 10).IsVisible = false;
+                Assert.That(Pickup(null, water, coat), Does.Not.Contain("Garden water").And.Not.Contain("1/12"));
+            }
+        }
+
+        [Test]
+        public void AllLiquidCarriersHaveTheSameDisclosedChoiceUnderfootAndAdjacent()
+        {
+            var vessels = factory.Blueprints.Where(pair => pair.Value.Parts.ContainsKey("LiquidVessel")
+                || pair.Value.Parts.ContainsKey("Waterskin")).Select(pair => pair.Key).ToArray();
+            Assert.GreaterOrEqual(vessels.Length, 6);
+            foreach (string blueprint in vessels)
+            {
+                var item = factory.CreateEntity(blueprint);
+                string state;
+                if (item.GetPart<WaterskinPart>() is { } skin)
+                {
+                    skin.Charges = 1;
+                    state = "1/" + skin.Capacity;
+                }
+                else
+                {
+                    var flask = item.GetPart<LiquidVesselPart>();
+                    flask.Volume = 1;
+                    flask.LiquidId = "water";
+                    state = "1/" + flask.Capacity + " water";
+                }
+                Assert.True(zone.AddEntity(item, 10, 10));
+                string name = item.GetDisplayName();
+                Assert.That(Pick(item), Does.Contain(name).And.Contain(state), blueprint);
+                Assert.That(Pickup(null, item), Does.Contain(state), blueprint);
+                Assert.AreEqual(name, item.GetDisplayName(), "The world choice must not rename the object.");
+                zone.RemoveEntity(item);
+                Assert.True(zone.AddEntity(item, 11, 10));
+                Assert.That(Pick(item), Does.Contain(state), blueprint);
+                Assert.That(WorldActionMenuUI.BuildTitleFor(zone.GetCell(11, 10), item), Does.Contain(state), blueprint);
+                Assert.That(Pickup(null, item), Does.Not.Contain(state), "The pickup list is now stale.");
+            }
+        }
+
+        [Test]
+        public void EmptyUnknownAndHiddenVesselsDoNotLeakNamesOrInventAContentsReading()
+        {
+            var flask = Glass("", "Spare");
+            var plain = Loose("flat stone");
+            Assert.True(zone.AddEntity(plain, 10, 10));
+            Assert.True(zone.AddEntity(flask, 10, 10));
+            Assert.AreEqual(plain.GetDisplayName(), Pick(plain));
+            Assert.That(Pick(flask), Does.Contain("empty").And.Contain("[Spare]"));
+            var vessel = flask.GetPart<LiquidVesselPart>();
+            vessel.LiquidId = "unknown-secret";
+            vessel.Volume = 1;
+            Assert.That(Pick(flask), Does.Contain("contents unavailable").And.Not.Contain("unknown-secret"));
+            vessel.LiquidId = "water";
+            vessel.Volume = vessel.Capacity + 1;
+            Assert.That(Pick(flask), Does.Contain("contents unavailable"));
+            zone.GetCell(10, 10).Explored = false;
+            Assert.AreEqual(flask.GetDisplayName(), Pick(flask));
+            zone.GetCell(10, 10).Explored = true;
+            flask.GetPart<RenderPart>().Visible = false;
+            Assert.False(WorldInteractionSystem.BuildTargetPickerActions(zone.GetCell(10, 10), actor)
+                .Any(row => row.Command == WorldInteractionSystem.PickTargetCommandPrefix + flask.ID));
+            Assert.That(Pickup(null, flask), Does.Not.Contain("Spare").And.Not.Contain("contents unavailable"));
+        }
+    }
+
     public sealed class FiftyClarityDetailsTests : FiftyClarityFixture
     {
         [Test] public void EquipmentComparisonShowsContributionTradeoffsForTheActualSwap()

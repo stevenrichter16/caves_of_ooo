@@ -1,3 +1,7 @@
+## December 15 · Choose a bottle from the ground
+
+Visible loose vessels now show the liquid, amount and personal mark in the pickup and world choices. The current storage picker uses the same wording for accessible contents. This is a description of the exact item and leaves stack and transfer rules alone. [Play evidence](Verification/MachineSystems/GroundFlasks20261215/README.md)
+
 ## December 15 · Choose a flask for heat-proofing
 
 When preparing a protective coat, the pack and Recipes now identify the destination by its mark or a number for identical choices. A mark helps the traveler keep a bottle free for water. It never changes what the bottle can hold. [Play evidence](Verification/MachineSystems/ProofingFlask20261215/README.md)

@@ -37,7 +37,17 @@ namespace CavesOfOoo.Tests
    var pool=source.GetPart<LiquidPoolPart>();int capacity=skin.GetPart<WaterskinPart>().Capacity;
    Assert.AreEqual("water",pool.LiquidId);Assert.AreEqual(capacity,pool.Volume);Assert.False(source.HasPart<TileStateSourcePart>());Assert.False(source.HasPart<WellPart>());
    Assert.True(InventorySystem.PerformAction(actor,skin,"FillWaterskin",z));Assert.AreEqual(capacity,skin.GetPart<WaterskinPart>().Charges);Assert.AreEqual(0,pool.Volume);Assert.NotNull(z.GetEntityCell(source));
-   StringAssert.Contains("empty",source.GetPart<ExaminablePart>().BuildExamineLine().ToLowerInvariant());
+   var cell=z.GetEntityCell(source);cell.Explored=cell.IsVisible=true;
+   var reader=source.GetPart<ExaminablePart>();
+   const string empty="The draw point is empty.";
+   StringAssert.Contains(empty,reader.BuildWorldExamineLine(z,cell,actor));
+   StringAssert.DoesNotContain(empty,reader.BuildExamineLine());
+   StringAssert.DoesNotContain(empty,reader.BuildWorldExamineLine(z,cell));
+   cell.IsVisible=false;
+   StringAssert.DoesNotContain(empty,reader.BuildWorldExamineLine(z,cell,actor));
+   cell.IsVisible=true;cell.Explored=false;
+   StringAssert.DoesNotContain(empty,reader.BuildWorldExamineLine(z,cell,actor));
+   cell.Explored=true;
    Assert.True(InventorySystem.PerformAction(actor,skin,"DrinkWaterskin",z));Assert.False(InventorySystem.PerformAction(actor,skin,"FillWaterskin",z));Assert.AreEqual(capacity-1,skin.GetPart<WaterskinPart>().Charges);
   }
   [Test]public void CoatingAloneDoesNotOfferADrinkAndCancelledDrawPreservesSource()
@@ -48,7 +58,12 @@ namespace CavesOfOoo.Tests
    int before=source.GetPart<LiquidPoolPart>().Volume;var tx=new InventoryTransaction();
    Assert.True(WaterVesselService.TryAct(actor,skin,z,"FillWaterskin",tx));tx.Rollback();
    Assert.AreEqual(before,source.GetPart<LiquidPoolPart>().Volume);Assert.AreEqual(0,skin.GetPart<WaterskinPart>().Charges);
-   StringAssert.DoesNotContain("empty",source.GetPart<ExaminablePart>().BuildExamineLine().ToLowerInvariant());
+   var cell=z.GetEntityCell(source);cell.Explored=cell.IsVisible=true;
+   var reader=source.GetPart<ExaminablePart>();
+   string restored=reader.BuildWorldExamineLine(z,cell,actor);
+   StringAssert.Contains("The draw point holds "+before+" drinks of water.",restored);
+   StringAssert.DoesNotContain("The draw point is empty.",restored);
+   StringAssert.DoesNotContain("The draw point holds",reader.BuildExamineLine());
   }
  }
 }

@@ -1,3 +1,7 @@
+## December 15 · Choose a bottle from the ground
+
+Two marked flasks with equal levels offered different choices. G and Everything here selected the same coat even though their rows were in reverse order. A new Continue left the water where it was dropped. The next field comparison is preserving a catch without a fire. [Play evidence](Verification/MachineSystems/GroundFlasks20261215/README.md)
+
 ## December 15 · Choose a flask for heat-proofing
 
 Near two vents, one ember-fruit went into the cyan flask. The condenser put water into the reserved flask. Applying the coat emptied only the cyan flask and Continue kept the protected cap. All 788 focused tests passed. Check loose flasks at a field stop next. [Play evidence](Verification/MachineSystems/ProofingFlask20261215/README.md)

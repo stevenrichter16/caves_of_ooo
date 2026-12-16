@@ -516,6 +516,14 @@ namespace CavesOfOoo.Rendering
             ScrollIntoView();
         }
 
+        private string ChoiceName(Entity item, bool includeStackCount)
+        {
+            bool disclosed = (_openedStorage == null || StorageAccessible()) && (_depositing
+                ? WorldResourceActions.Carried(PlayerEntity, item, single: false)
+                : InventoryDecisionDetails.CanInspectLoot(PlayerEntity, CurrentZone, item, _sourceContainer));
+            return disclosed ? StorageLabels.ChoiceName(item, includeStackCount) : item.GetDisplayName(includeStackCount: includeStackCount);
+        }
+
         private string StatusLine(out bool warning)
         {
             warning = false;
@@ -710,7 +718,7 @@ namespace CavesOfOoo.Rendering
                     InventoryItemIcons.Paint(Tilemap, new Vector3Int(_worldOriginX + 5, _worldTopY - rowY, 0), item);
 
                     // Item name + stack count
-                    string name = item.GetDisplayName();
+                    string name = ChoiceName(item, includeStackCount: true);
 
                     int maxNameLen = POPUP_W - 9;
                     if (name.Length > maxNameLen)
@@ -791,7 +799,7 @@ namespace CavesOfOoo.Rendering
                 Entity item = _items[row.ItemIndex];
                 int units = item.GetPart<StackerPart>()?.StackCount ?? 1;
                 char key = MenuShortcutMap.Positional(row.ShortcutIndex, closesWithG: true);
-                _ledgerView.Row(LedgerRowBounds(i), item.GetDisplayName(includeStackCount: false), index == _cursorIndex,
+                _ledgerView.Row(LedgerRowBounds(i), ChoiceName(item, includeStackCount: false), index == _cursorIndex,
                     key == '\0' ? null : key.ToString(), units > 1 ? "×" + units : null, icon: InventoryItemIcons.For(item));
             }
 

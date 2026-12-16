@@ -203,16 +203,21 @@ namespace CavesOfOoo.Core
                 ?? "You see nothing here.";
         }
 
-        internal static string DescribeEntity(Entity entity)
+        internal static string DescribeEntity(Entity entity, Cell cell = null)
         {
             if (!IsQueryable(entity) || entity.HasTag("Player")) return null;
-            return ObservationSentence(entity, inWorld: true);
+            return ObservationSentence(entity, inWorld: true, cell);
         }
 
+        private static string GroundChoiceName(Entity item, Cell cell)
+            => cell != null && item.GetPart<PhysicsPart>()?.Takeable == true
+                && WorldResourceActions.DisclosedGroundOccupant(item, cell.ParentZone, cell)
+                ? StorageLabels.ChoiceName(item) : item.GetDisplayName();
+
         // Only format the selected subject. The caller owns visibility, pile selection and state.
-        internal static string ObservationSentence(Entity entity, bool inWorld)
+        internal static string ObservationSentence(Entity entity, bool inWorld, Cell cell = null)
         {
-            string name = entity?.GetDisplayName() ?? "something";
+            string name = entity == null ? "something" : GroundChoiceName(entity, cell);
             string article = GetArticle(name, inWorld && IsTerrain(entity));
             return $"You see {article}{name}.";
         }
@@ -708,7 +713,7 @@ namespace CavesOfOoo.Core
                     if (IsTerrain(e) != terrainPass) continue;
 
                     rows.Add(new InventoryAction(
-                        "PickTarget", e.GetDisplayName(),
+                        "PickTarget", GroundChoiceName(e, cell),
                         PickTargetCommandPrefix + e.ID, '\0', 0));
                 }
             }

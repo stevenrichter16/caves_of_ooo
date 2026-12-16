@@ -59,20 +59,20 @@ namespace CavesOfOoo.Rendering
             if (item.HasPart<TinkerItemPart>() || item.HasPart<MeleeWeaponPart>()) lines.Add(Disassembly(actor, item));
             return string.Join("\n", lines.Where(s => !string.IsNullOrEmpty(s)));
         }
+        internal static bool CanInspectLoot(Entity actor, Zone zone, Entity item, Entity sourceContainer)
+        {
+            if (!ActorHere(actor, zone) || item == null) return false;
+            if (sourceContainer == null) return VisibleOwner(zone, item) && zone.GetEntityCell(actor) == zone.GetEntityCell(item);
+            var container = sourceContainer.GetPart<ContainerPart>(); var physics = item.GetPart<PhysicsPart>();
+            return Near(actor, zone, sourceContainer) && container?.ParentEntity == sourceContainer && !container.IsLocked
+                && container.AllowsCleanAccess && container.Contents.Contains(item) && physics?.ParentEntity == item
+                && physics.InInventory == sourceContainer && physics.Equipped == null && item.SpatialZone == null
+                && item.GetPart<RenderPart>() is { Visible: true } render && render.ParentEntity == item
+                && (item.GetPart<StackerPart>()?.StackCount ?? 1) > 0;
+        }
         public static string Loot(Entity actor, Zone zone, Entity item, Entity sourceContainer)
         {
-            if (!ActorHere(actor, zone) || item == null) return null;
-            if (sourceContainer == null)
-            {
-                if (!VisibleOwner(zone, item) || zone.GetEntityCell(actor) != zone.GetEntityCell(item)) return null;
-            }
-            else
-            {
-                var container = sourceContainer.GetPart<ContainerPart>(); var physics = item.GetPart<PhysicsPart>();
-                if (!Near(actor, zone, sourceContainer) || container == null || container.ParentEntity != sourceContainer || container.IsLocked
-                    || !container.Contents.Contains(item) || physics?.InInventory != sourceContainer || physics.Equipped != null
-                    || item.SpatialZone != null || item.GetPart<RenderPart>()?.Visible != true || (item.GetPart<StackerPart>()?.StackCount ?? 1) <= 0) return null;
-            }
+            if (!CanInspectLoot(actor, zone, item, sourceContainer)) return null;
             return BaseItem(item) + "\n\n" + Weight(item) + "\n" + HandlingFacts(actor, item, zone, sourceContainer);
         }
         public static string Handling(Entity actor, Entity item)

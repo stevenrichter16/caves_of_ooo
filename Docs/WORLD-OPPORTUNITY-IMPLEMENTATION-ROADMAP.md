@@ -1,3 +1,7 @@
+## December 15 · Choose a bottle from the ground
+
+A traveler can identify the water left at a supply stop and leave it for the return trip. Both nearby interaction and pickup use the existing public vessel reading. Unknown contents stay unknown. [Play evidence](Verification/MachineSystems/GroundFlasks20261215/README.md)
+
 ## December 15 · Choose a flask for heat-proofing
 
 The same numbered flasks and player marks work for protective coatings and water collection. Choosing the destination remains a practical way to prepare gear while saving room for another use. [Play evidence](Verification/MachineSystems/ProofingFlask20261215/README.md)

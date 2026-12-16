@@ -520,7 +520,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         public static string BuildTitleFor(Cell cell, Entity target, bool summarizeCell = false)
         {
-            string title = summarizeCell ? null : WorldInteractionSystem.DescribeEntity(target);
+            string title = summarizeCell ? null : WorldInteractionSystem.DescribeEntity(target, cell);
             if (title == null) return WorldInteractionSystem.DescribeCell(cell);
 
             string health = HealthReadout.Describe(target);

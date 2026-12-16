@@ -114,6 +114,26 @@ namespace CavesOfOoo.Core
             return string.IsNullOrEmpty(mark) ? name : name + " [" + mark + "]";
         }
 
+        // Only for a disclosed choice. Keep the fill before a long personal mark,
+        // and never run arbitrary item descriptions while drawing the list.
+        internal static string ChoiceName(Entity item, bool includeStackCount = true)
+        {
+            string name = item.GetDisplayName(includeStackCount: includeStackCount);
+            var flask = item.GetPart<LiquidVesselPart>();
+            var skin = item.GetPart<WaterskinPart>();
+            if (flask != null || skin != null)
+            {
+                string state = "contents unavailable";
+                if (item.Parts.Count(part => part is LiquidVesselPart || part is WaterskinPart) == 1)
+                {
+                    if (flask?.ParentEntity == item) state = flask.ToolMenuState();
+                    else if (skin?.ParentEntity == item) state = skin.ToolMenuState();
+                }
+                name += " (" + state + ")";
+            }
+            return WithMark(item, name);
+        }
+
         internal static string MarkText(Entity item)
         {
             var label = Read(item);

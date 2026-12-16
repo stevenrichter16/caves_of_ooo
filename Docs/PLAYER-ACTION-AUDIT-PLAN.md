@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At a field stop, put down a filled flask and an empty one. From the ground and the pack, can you tell which flask holds what and take just the one you want? Compare a text label, a color mark and plain glass before changing anything.
+On the road from Sumphold, compare fresh perch and preserving salt. Can the traveler see whether they can preserve a meal without finding a fire, which fish they would spend and what else the salt could do? Check the actual pack actions before changing anything.
+
+## December 15 · Choose a bottle from the ground
+
+A cyan bottle and Garden water both appeared as liquid flask. G and C now distinguish them by contents, fill and mark. Checked the five liquid vessel types and four water-only carriers. A stale draw-point assertion now exercises the visible world reader and checks that fog hides the supply. [Play evidence](Verification/MachineSystems/GroundFlasks20261215/README.md)
 
 ## December 15 · Choose a flask for heat-proofing
 
