@@ -84,7 +84,7 @@
           "Name": "Disarm",
           "Class": "Cudgel_Disarm",
           "Cost": 1,
-          "Description": "Active ability: smack an adjacent target's equipped weapon out of their hand. The weapon drops on their cell. 50-turn cooldown. Requires a Cudgel weapon equipped.",
+          "Description": "Knock one held melee weapon onto the target's tile. They can still use other weapons and natural attacks. Requires a cudgel-class weapon.",
           "Foreground": "y",
           "Detail": "Y"
         }

@@ -1,3 +1,7 @@
+## December 16 · What did Disarm knock loose?
+
+In Gleaners’ yard, a traveler could leave the opponent’s dropped dagger or spend a turn picking it up under attack. The skill now explains why taking one item away does not remove every threat. [Play record and limits](Verification/MachineSystems/CombatDisarm20261216/README.md).
+
 ## December 16 · Which hand attacks first?
 
 In Gleaners’ dispatch yard, the player can keep the hatchet in the main hand and add a dagger, or use Choose a slot to make the dagger lead. Both choices show the hand’s role before committing. Attacking in place still costs one action. The same rule covers a traveler carrying only a torch or buckler. [Play record and limits](Verification/MachineSystems/CombatHands20261216/README.md).

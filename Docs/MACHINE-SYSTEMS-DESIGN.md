@@ -1,3 +1,7 @@
+## December 16 · What did Disarm knock loose?
+
+Disarm removes one held melee weapon. Marlbacks’ digging claws remain available, as do other held weapons. The reader and log distinguish those cases without exposing the rest of a hidden inventory. Old stock claw names now match fresh ones while keeping the original identities. [Play record and limits](Verification/MachineSystems/CombatDisarm20261216/README.md).
+
 ## December 16 · Which hand attacks first?
 
 A hand can be empty and still make the main attack. Equipment now reads the same ordinary attack sequence as combat. Previewing a placement considers every claimed slot and every item it would displace. A supporting hand contributes no extra swing. A torch or buckler can leave the wearer’s natural attack available. Existing accuracy and skill rules still apply. [Play record and limits](Verification/MachineSystems/CombatHands20261216/README.md).

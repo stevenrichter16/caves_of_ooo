@@ -62,6 +62,65 @@ namespace CavesOfOoo.Tests
             return (atk, def, defWeapon, new Zone(), skill);
         }
 
+        [TestCase("MarlbackRake", "digging rake", "digging claw")]
+        [TestCase("MarlbackGuardRake", "hooked digging rake", "hooked digging claw")]
+        public void AClawReadsAsAnatomyOnNewAndSavedBodies(string recipe, string oldName, string label)
+        {
+            var body = MakeBodied().GetPart<Body>();
+            var hand = body.GetPartsByType("Hand")[0];
+            var claw = NaturalWeaponFactory.Create(recipe);
+            hand.DefaultBehaviorBlueprint = recipe;
+            hand._DefaultBehavior = claw;
+            hand.FirstSlotForDefaultBehavior = true;
+            var original = claw.GetDisplayName();
+            var render = claw.GetPart<RenderPart>();
+            render.DisplayName = oldName;
+            body.OnAfterLoad(null);
+            Assert.AreSame(claw, hand._DefaultBehavior);
+            Assert.AreEqual("NaturalWeapon_" + oldName, claw.BlueprintName);
+            Assert.AreEqual(label, claw.GetDisplayName());
+            Assert.AreEqual(label, original);
+            render.DisplayName = "a custom name";
+            body.OnAfterLoad(null);
+            Assert.AreEqual("a custom name", claw.GetDisplayName());
+            hand._DefaultBehavior = MakeWeapon(oldName, "Cutting");
+            body.OnAfterLoad(null);
+            Assert.AreEqual(oldName, hand._DefaultBehavior.GetDisplayName());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DisarmDescribesOneActualDropAndDoesNotPromiseSafety(bool second)
+        {
+            var (atk, def, item, zone, skill) = Fixture();
+            atk.Tags["Player"] = "";
+            atk.GetPart<RenderPart>().DisplayName = "you";
+            var hands = def.GetPart<Body>().GetPartsByType("Hand");
+            var claw = NaturalWeaponFactory.Create("MarlbackRake");
+            hands[0]._DefaultBehavior = claw;
+            hands[0].FirstSlotForDefaultBehavior = true;
+            var other = MakeWeapon("other", "Cutting Axe");
+            if (second)
+            {
+                Assert.True(def.GetPart<InventoryPart>().AddObject(other));
+                Assert.True(def.GetPart<InventoryPart>().EquipToBodyPart(other, hands[1]));
+            }
+            zone.AddEntity(atk, 5, 5);
+            zone.AddEntity(def, 6, 5);
+            var ctx = new SkillEventContext { Attacker = atk, Zone = zone, Rng = new Random(0) };
+            Assert.True(skill.OnCommand(ctx));
+            Assert.AreSame(zone.GetCell(6, 5), zone.GetEntityCell(item));
+            Assert.AreSame(claw, hands[0]._DefaultBehavior);
+            Assert.Null(zone.GetEntityCell(claw));
+            if (second) Assert.AreSame(other, hands[1].Equipped);
+            Assert.AreEqual("You knock the longsword to the ground.", MessageLog.GetLast());
+            if (!second)
+            {
+                Assert.False(skill.OnCommand(ctx));
+                StringAssert.Contains("natural attacks", MessageLog.GetLast().ToLowerInvariant());
+            }
+        }
+
         [Test]
         public void Disarm_Spec_ReturnsExpectedShape()
         {

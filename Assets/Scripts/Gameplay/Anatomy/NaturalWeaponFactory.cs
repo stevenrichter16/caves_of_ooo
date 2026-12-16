@@ -147,6 +147,30 @@ namespace CavesOfOoo.Core.Anatomy
             weapon.OnHitEffectsRaw = ViperVenom;
         }
 
+        // Retain the original natural entity IDs. A marlback's rake is its claw,
+        // not a tool another actor could disarm or pick up.
+        private static string NaturalName(string name) => name switch
+        {
+            "digging rake" => "digging claw",
+            "hooked digging rake" => "hooked digging claw",
+            _ => name
+        };
+
+        internal static void RestoreClawName(BodyPart part)
+        {
+            string oldName = part.DefaultBehaviorBlueprint switch
+            {
+                "MarlbackRake" => "digging rake",
+                "MarlbackGuardRake" => "hooked digging rake",
+                _ => null
+            };
+            var attack = part._DefaultBehavior;
+            if (oldName == null || attack == null || !attack.HasTag("Natural")
+                || attack.BlueprintName != "NaturalWeapon_" + oldName) return;
+            var render = attack.GetPart<RenderPart>();
+            if (render?.DisplayName == oldName) render.DisplayName = NaturalName(oldName);
+        }
+
         private static Entity CreateWeapon(string name, string damage, int penBonus, string color, string attributes, string onHitEffectsRaw = "", string emitGasOnHitRaw = "")
         {
             var entity = new Entity();
@@ -154,7 +178,7 @@ namespace CavesOfOoo.Core.Anatomy
             entity.SetTag("Natural");
             entity.AddPart(new RenderPart
             {
-                DisplayName = name,
+                DisplayName = NaturalName(name),
                 RenderString = ")",
                 ColorString = color
             });

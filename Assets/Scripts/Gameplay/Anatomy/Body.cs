@@ -100,6 +100,7 @@ namespace CavesOfOoo.Core
                     if (part._DefaultBehavior != null)
                         part.FirstSlotForDefaultBehavior = true;
                 }
+                NaturalWeaponFactory.RestoreClawName(part);
                 if (part.DefaultBehaviorBlueprint == "ViperBite"
                     && (ParentEntity?.BlueprintName == "Viper" || ParentEntity?.BlueprintName == "SpreadLatchcoil"))
                     NaturalWeaponFactory.UpgradeLegacyViperVenom(part._DefaultBehavior);

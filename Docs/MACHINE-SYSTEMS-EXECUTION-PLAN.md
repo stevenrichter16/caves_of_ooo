@@ -1,3 +1,7 @@
+## December 16 · What did Disarm knock loose?
+
+The scrabbler had a dagger and natural claws. Disarm dropped that dagger. Adjacent pickup merged it with the traveler’s own dagger. A supplied second weapon stayed put. 630 focused passes, one optional skip, three outcome reloads and isolated traveler copy. Private Mac only. Next check how skill interruption affects a dropped item’s ownership. [Play record and limits](Verification/MachineSystems/CombatDisarm20261216/README.md).
+
 ## December 16 · Which hand attacks first?
 
 Equipment now shows which hand leads, the chance for another swing and when a hand only supports an item. Checked all 47 hand items in both hands. Private Mac play at Gleaners’ compared eight attacks and a cancelled change. Nine fresh Continues and the isolated traveler copy matched. 970 focused passes, one optional generator skipped. Public build unchanged. Next compare Disarm with what the opponent can still use. [Play record and limits](Verification/MachineSystems/CombatHands20261216/README.md).

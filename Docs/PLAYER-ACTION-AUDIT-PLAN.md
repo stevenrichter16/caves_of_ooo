@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Try Disarm against a scrabbler holding two items. Check what drops, where it lands, what can still attack and whether the player can retrieve it after Continue. Compare a single held item and a creature with only natural attacks. Keep occupied escape attempts and water replacing mire as separate follow-ups.
+Check an interrupted item drop. If a target moves or the destination changes during an equipment event, verify custody, time, cooldown, the log and Continue. Separate ordinary pickup and recovery from an actual failed transfer. Keep occupied escapes and water replacing mire as separate follow-ups.
+
+## December 16 · What did Disarm knock loose?
+
+**Attempt.** Use Disarm after seeing a scrabbler attack with a dagger and a “digging rake.” **Before.** The rake sounded like a second item and the combat log said “You disarms.” **Change.** Identify both marlback claw types as claws and name the one actual drop. **Example.** The dagger dropped. Its former owner hit for 5 with a digging claw. After Continue the traveler picked the dagger up into an existing stack and lost 2 more HP. A supplied second item remained equipped. The fresh and saved readers agree. [Play record and limits](Verification/MachineSystems/CombatDisarm20261216/README.md).
 
 ## December 16 · Which hand attacks first?
 

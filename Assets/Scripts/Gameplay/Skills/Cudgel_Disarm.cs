@@ -48,9 +48,7 @@ namespace CavesOfOoo.Skills
 
         static Entity HeldWeapon(Entity target)
         {
-            // Find the target's first equipped melee weapon (preferring
-            // primary-hand). The Body.ForeachEquippedObject walk picks
-            // up every equipped item; we filter by MeleeWeaponPart.
+            // One held melee item in body order. Innate attacks stay attached.
             Entity weaponEntity = null;
             var body = target.GetPart<Body>();
             if (body != null)
@@ -94,7 +92,7 @@ namespace CavesOfOoo.Skills
             var weaponEntity = HeldWeapon(target);
             if (weaponEntity == null)
             {
-                MessageLog.Add(target.GetDisplayName() + " has no weapon to disarm.");
+                MessageLog.Add(target.GetDisplayName() + " has no weapon to disarm. Natural attacks cannot be disarmed.");
                 EmitSkillRejectedDiag(ctx, "target_unarmed");
                 return false;
             }
@@ -128,8 +126,9 @@ namespace CavesOfOoo.Skills
             disarmed.SetParameter("Weapon", (object)weaponEntity);
             target.FireEventAndRelease(disarmed);
 
-            MessageLog.Add(actor.GetDisplayName() + " disarms " + target.GetDisplayName()
-                + "! The " + weaponEntity.GetDisplayName() + " clatters to the ground.");
+            string subject = actor.HasTag("Player") ? "You knock" : actor.GetDisplayName() + " knocks";
+            string article = target.HasTag("Player") ? "your" : "the";
+            MessageLog.Add($"{subject} {article} {weaponEntity.GetDisplayName()} to the ground.");
         
             return true;
         }
