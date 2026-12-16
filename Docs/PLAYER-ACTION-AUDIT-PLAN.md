@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Rotate to defensive magic. At North Works, can the traveler tell what Ward Gleam will cleanse, what stays on the traveler or in the pack, and when casting is free? Compare worn and carried gear, a clean set and the same effect on the traveler. Check both ways of learning it and any equivalent power before widening the rule.
+Rotate to a companion during a ceasefire. When a traveler uses Calm on a pursuer to get away, what does an ally already in pursuit do next? Compare Follow and Stay, damage that did and did not take HP, a second enemy, ordinary withdrawal and a fresh Continue. Distinguish a promise about the calmed creature from any order actually given to a companion.
+
+## December 16 · Did Ward Gleam help?
+
+**Attempt.** Use Ward Gleam while corroding, with charred leather armor and a charred torch in the pack. **Before.** The armor silently recovered while the traveler lost 5 HP to acid. A corroding traveler with clean equipment saw “Nothing to cleanse.” **Change.** Report each mark actually cleared from equipped gear. Explain an empty cast and point to the existing two-water rinse for personal acid. Never name another wearer's private items. **Example.** The log names the leather armor. The spare torch stays charred and the traveler still needs a rinse. [Coverage, play and limits](Verification/MachineSystems/CombatGleam20261216/README.md).
 
 ## December 16 · Who is in the way?
 

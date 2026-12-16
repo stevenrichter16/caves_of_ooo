@@ -1,3 +1,7 @@
+## December 16 · Did Ward Gleam help?
+
+Treat equipment, pack contents and the wearer as distinct subjects. Clearing an equipped item's condition reports that change once. Personal acid guidance asks the existing rinse action what it can treat and how much water it costs. An explanation spends no water. [North Works example](Verification/MachineSystems/CombatGleam20261216/README.md).
+
 ## December 16 · Who is in the way?
 
 For an action that can move first and hit later, allow travel without a target. Only the visible first creature can be selected for a strike. Confirm a nonhostile contact before the first step. Check the same creature, position, relationship, equipment and skill again as the traveler moves. An interruption preserves the time already spent, including recovery on a temporarily lost skill. [Charging Strike examples](Verification/MachineSystems/CombatApproach20261216/README.md).

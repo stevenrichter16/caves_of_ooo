@@ -1,3 +1,7 @@
+## December 16 · Did Ward Gleam help?
+
+The standard and loan grimoires teach the same equipment cleanse as the Spellcraft tree. Its feedback now distinguishes personal treatment with finite water from removing a mark on gear. This does not change treatment strength or advance any machine or route gate. [Play evidence](Verification/MachineSystems/CombatGleam20261216/README.md).
+
 ## December 16 · Who is in the way?
 
 The rental yard now offers a choice before Charging Strike would hit a bystander. Cancel and ask for space, or approve that particular contact. At North Works an unseen creature can block the same movement without giving the player a free attack or a name. This changes player combat only. Route, machine and delivery acceptance remain as recorded. [Play evidence](Verification/MachineSystems/CombatApproach20261216/README.md).

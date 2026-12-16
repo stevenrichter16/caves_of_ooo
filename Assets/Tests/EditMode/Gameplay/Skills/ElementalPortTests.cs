@@ -388,6 +388,90 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void WardGleamExplainsWornGearAndPersonalAcidSeparately(bool worn, bool personal)
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            Learn<Spellcraft_WardGleam>(caster);
+            var inventory = new InventoryPart();
+            caster.AddPart(inventory);
+            var armor = _factory.CreateEntity("LeatherArmor");
+            var spare = _factory.CreateEntity("Torch");
+            float initial = armor.GetPart<MaterialPart>().Combustibility;
+            inventory.AddObject(armor);
+            inventory.AddObject(spare);
+            Assert.True(inventory.Equip(armor, "Body"));
+            if (worn) Assert.True(armor.ApplyEffect(new CharredEffect()));
+            if (personal) Assert.True(caster.ApplyEffect(new AcidicEffect()));
+            Assert.True(spare.ApplyEffect(new CharredEffect()));
+            MessageLog.Clear();
+
+            var (handled, _) = Cast(caster, zone, "CommandWardGleam");
+            var lines = MessageLog.GetMessages();
+            Assert.AreEqual(worn, handled);
+            Assert.AreEqual(worn ? Spellcraft_WardGleam.COOLDOWN : 0, Ability(caster, "CommandWardGleam").CooldownRemaining);
+            Assert.AreEqual(personal, caster.HasEffect<AcidicEffect>());
+            Assert.True(spare.HasEffect<CharredEffect>());
+            Assert.False(armor.HasEffect<CharredEffect>());
+            Assert.AreEqual(initial, armor.GetPart<MaterialPart>().Combustibility);
+            Assert.False(lines.Exists(line => line.Contains("torch")));
+            Assert.AreEqual(worn ? 1 : 0, lines.FindAll(line => line.Contains("leather armor") && line.Contains("charring")).Count);
+            Assert.AreEqual(!worn, lines.Exists(line => line.Contains("Nothing to cleanse on equipped gear")));
+            Assert.AreEqual(personal, lines.Exists(line => line.Contains("Rinse acid") && line.Contains(AcidRinseActions.WaterCost + " clean water")));
+        }
+
+        [TestCase("acid", false, true)]
+        [TestCase("oil", false, false)]
+        [TestCase("water", false, false)]
+        [TestCase("oil", true, true)]
+        [TestCase("acid", true, true)]
+        public void WardGleamCanPointToARinseWithoutChangingTheLiquid(string liquid, bool corrosion, bool rinse)
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            caster.AddPart(new InventoryPart());
+            Learn<Spellcraft_WardGleam>(caster);
+            var coat = new LiquidCoveredEffect(liquid, 21);
+            Assert.True(caster.ApplyEffect(coat));
+            if (corrosion) Assert.True(caster.ApplyEffect(new AcidicEffect()));
+            MessageLog.Clear();
+            Assert.False(Cast(caster, zone, "CommandWardGleam").Item1);
+            var lines = MessageLog.GetMessages();
+            Assert.AreEqual(rinse ? 1 : 0, lines.FindAll(line => line.Contains("Rinse acid")).Count);
+            Assert.False(lines.Exists(line => line.Contains("coated in acid") && liquid != "acid"));
+            Assert.AreSame(coat, caster.GetEffect<LiquidCoveredEffect>());
+            Assert.AreEqual(21, coat.Amount);
+            Assert.AreEqual(corrosion, caster.HasEffect<AcidicEffect>());
+            Assert.AreEqual(0, Ability(caster, "CommandWardGleam").CooldownRemaining);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WardGleamReportsEachRemovedMarkOnceWithoutNamingAnotherWearersGear(bool player)
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            if (!player) caster.Tags.Remove("Player");
+            Learn<Spellcraft_WardGleam>(caster);
+            var inventory = new InventoryPart();
+            caster.AddPart(inventory);
+            var tool = _factory.CreateEntity("Torch");
+            inventory.AddObject(tool);
+            Assert.True(inventory.Equip(tool, "Hand"));
+            Assert.True(tool.ApplyEffect(new AcidicEffect()));
+            Assert.True(tool.ApplyEffect(new CharredEffect()));
+            MessageLog.Clear();
+            Assert.True(Cast(caster, zone, "CommandWardGleam").Item1);
+            Assert.False(tool.HasEffect<AcidicEffect>() || tool.HasEffect<CharredEffect>());
+            var messages = MessageLog.GetMessages().FindAll(line => line.Contains("torch"));
+            Assert.AreEqual(player ? 2 : 0, messages.Count);
+            Assert.AreEqual(player ? 1 : 0, messages.FindAll(line => line.Contains("charring")).Count);
+        }
+
         [Test]
         public void WardGleam_CleansesEquipment_AndRefusesFreeWhenClean()
         {
@@ -423,6 +507,32 @@ namespace CavesOfOoo.Tests
         }
 
         // ── Grants: grimoires teach skills, the kit carries Calm ─────
+
+        [TestCase("WardGleamGrimoire")]
+        [TestCase("QuillholdLoanWardGleam")]
+        public void WardGleamFromEitherBookCleansEquippedGear(string blueprint)
+        {
+            var zone = new Zone("Z");
+            var reader = Caster(zone, 5, 5);
+            var inventory = new InventoryPart { MaxWeight = 150 };
+            reader.AddPart(inventory);
+            var book = _factory.CreateEntity(blueprint);
+            inventory.AddObject(book);
+            var read = GameEvent.New("InventoryAction");
+            read.SetParameter("Command", "ReadGrimoire");
+            read.SetParameter("Actor", (object)reader);
+            book.FireEvent(read);
+            read.Release();
+            Assert.True(reader.GetPart<SkillsPart>().HasSkill("Spellcraft_WardGleam"));
+            var gear = _factory.CreateEntity("LeatherArmor");
+            inventory.AddObject(gear);
+            Assert.True(inventory.Equip(gear, "Body"));
+            Assert.True(gear.ApplyEffect(new CharredEffect()));
+            MessageLog.Clear();
+            Assert.True(Cast(reader, zone, "CommandWardGleam").Item1);
+            Assert.False(gear.HasEffect<CharredEffect>());
+            Assert.AreEqual(1, MessageLog.GetMessages().FindAll(line => line.Contains("charring")).Count);
+        }
 
         [Test]
         public void QuenchGrimoire_TeachesTheSkillOnRead()

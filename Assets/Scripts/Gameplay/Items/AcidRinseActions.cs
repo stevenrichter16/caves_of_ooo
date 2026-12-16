@@ -295,6 +295,9 @@ namespace CavesOfOoo.Core
                 || !WorldResourceActions.Finite(wets[0].Moisture) || wets[0].Moisture < 0 || wets[0].Moisture > 1)) return false;
             return ReadExposure(target, out exposure);
         }
+        // A hint can explain the remedy without claiming enough water is in the pack.
+        internal static bool HasRinsableAcid(Entity target) => target != null && ReadExposure(target, out _);
+
         static bool ReadExposure(Entity target, out Exposure exposure)
         {
             exposure = default;

@@ -3,14 +3,8 @@ using CavesOfOoo.Core;
 namespace CavesOfOoo.Skills
 {
     /// <summary>
-    /// Ward Gleam — a cleansing gleam over your equipment. Port of
-    /// <c>WardGleamMutation</c>; taught by WardGleamGrimoire, buyable in
-    /// Spellcraft.
-    ///
-    /// <para>Verbatim: cooldown 15, self-only. Strips
-    /// <see cref="AcidicEffect"/> and <see cref="CharredEffect"/> from
-    /// every equipped item. "Nothing to cleanse." is a free refusal — no
-    /// cooldown, no turn — exactly the mutation's contract.</para>
+    /// Spellcraft and both Ward Gleam grimoires use this equipped-item cleanse.
+    /// The wearer and carried spares keep their effects. An empty cast is free.
     /// </summary>
     public class Spellcraft_WardGleam : SpellSkillPart
     {
@@ -45,29 +39,34 @@ namespace CavesOfOoo.Skills
             {
                 Entity item = equipped[i];
                 bool removedFromItem = false;
-                if (item.HasEffect<AcidicEffect>())
+                var statuses = item.GetPart<StatusEffectsPart>();
+                if (statuses == null) continue;
+                // Report at removal, before a reaction can reapply a mark.
+                // The shared receipt also keeps another wearer's gear private.
+                if (statuses.GetEffect<AcidicEffect>()?.RemoveWithReport(statuses,
+                    item.GetDisplayName() + " is no longer corroding.") == true)
                 {
-                    if (item.RemoveEffect<AcidicEffect>())
-                        SpellFxCapture.RecordOutcome(ctx.Zone, actor, "cleansing", "Acidic", 1);
+                    SpellFxCapture.RecordOutcome(ctx.Zone, actor, "cleansing", "Acidic", 1);
                     removedFromItem = true;
                 }
-                if (item.HasEffect<CharredEffect>())
+                if (statuses.GetEffect<CharredEffect>()?.RemoveWithReport(statuses,
+                    "Ward Gleam cleared charring from " + item.GetDisplayName() + ".") == true)
                 {
-                    if (item.RemoveEffect<CharredEffect>())
-                        SpellFxCapture.RecordOutcome(ctx.Zone, actor, "cleansing", "Charred", 1);
+                    SpellFxCapture.RecordOutcome(ctx.Zone, actor, "cleansing", "Charred", 1);
                     removedFromItem = true;
                 }
                 removedAny |= removedFromItem;
             }
 
-            if (!removedAny)
+            if (actor.HasTag("Player"))
             {
-                MessageLog.Add("Nothing to cleanse.");
-                EmitSkillRejectedDiag(ctx, "nothing_to_cleanse");
-                return false;
+                if (!removedAny) MessageLog.Add("Nothing to cleanse on equipped gear.");
+                if (AcidRinseActions.HasRinsableAcid(actor))
+                    MessageLog.Add("For yourself, choose Rinse acid with "
+                        + AcidRinseActions.WaterCost + " clean water.");
             }
-
-            return true;
+            if (!removedAny) EmitSkillRejectedDiag(ctx, "nothing_to_cleanse");
+            return removedAny;
         }
     }
 }

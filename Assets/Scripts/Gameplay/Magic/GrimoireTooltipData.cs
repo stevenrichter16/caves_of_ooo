@@ -175,8 +175,8 @@ namespace CavesOfOoo.Core
                 DisplayName = "Ward Gleam",
                 ColorCode   = "&M",
                 Flavor      = "A gleam that scours the ruin from your gear.",
-                Mechanics   = "Cleanses equipment \u2022 Self \u2022 CD 15",
-                Signature   = "Strips Acidic + Charred \u2022 free if nothing to cleanse"
+                Mechanics   = "Equipped gear only \u2022 CD 15",
+                Signature   = "Clears Acidic and Charred. Free if gear is clean."
             } },
             { "Spellcraft_Calm", new GrimoireTooltip {
                 DisplayName = "Calm",
