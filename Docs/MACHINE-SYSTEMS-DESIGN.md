@@ -1,3 +1,7 @@
+## December 16 · When water puts a fire out
+
+**Water can put out a fire while the material stays hot.** A water reaction can extinguish an active fire. It still produces steam. Higher intensity can leave a smaller active flame, and independent effects of heat such as cooking can continue. A spent flame cannot add damage, draw or refund fuel, spread heat or absorb an ignition that follows it. The rescue option uses the same surviving burn as the status reader. [Play evidence](Verification/MachineSystems/CombatQuench20261216/README.md)
+
 ## December 16 · Stay stops the chase
 
 **A waiting companion can defend in place.** Stay stops movement to join a fight and ends a chase or search already underway. A nearby hostile that actually hurts a waiting recruit can receive one ordinary response on that recruit’s turn. The recruit must still perceive and reach the same attacker. A missed opportunity expires even if the recruit was stunned or busy. The order promises no chase. It gives no immunity, extra turn or return to an anchor after displacement. [Play evidence](Verification/MachineSystems/CombatOrders20261216/README.md)

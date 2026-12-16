@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Step into water while burning. Compare a weak flame and a strong one with a dry wait and a carried dose. Does water put the fire out before the next pulse? Trace the negative intensity recorded in CombatDouse20261216/self-wade-save. Preserve steam and genuine new ignition. Check old saves and the ordinary rescue action separately. Also verify the player thaw message.
+Check the thaw message from CombatDouse20261216/pack-ground. Who can see the thaw, who recovered, and what can each actor do on the next input? Compare the player, a visible neighbor and someone out of sight. Then rotate to a different combat family.
+
+## December 16 · When water puts a fire out
+
+**Attempt.** Step into a puddle while burning, wait on dry ground or use a flask. **Before.** Water could leave a negative flame that damaged the traveler again. **Now.** When the fire reaches zero it ends, including on Continue from an old save. Stronger fires can survive and hot steam can still hurt a neighbor. **Example.** After two turns, wading saved one HP over waiting and kept all three measures. Drench yourself saved both HP and kept steam off Kesset at the cost of one water. The rescue menu appeared only for the scribe whose flame survived. Six Continue comparisons and 352 focused checks. Controlled ignition and private Mac. [Play evidence](Verification/MachineSystems/CombatQuench20261216/README.md)
 
 ## December 16 · Stay stops the chase
 

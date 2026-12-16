@@ -71,6 +71,7 @@ namespace CavesOfOoo.Core
         {
             if (!_initialized || entity == null)
                 return;
+            burning?.ExtinguishIfSpent(entity);
 
             var material = entity.GetPart<MaterialPart>();
             var thermal = entity.GetPart<ThermalPart>();
@@ -86,7 +87,8 @@ namespace CavesOfOoo.Core
                 // further reactions: the entity we were reasoning about no longer
                 // exists in the zone and subsequent reactions would operate on a
                 // dangling reference.
-                if (ApplyEffects(reaction.Effects, entity, zone, burning))
+                var activeFlame = burning?.Spent == true ? null : burning;
+                if (ApplyEffects(reaction.Effects, entity, zone, activeFlame))
                     return;
             }
         }
@@ -173,7 +175,9 @@ namespace CavesOfOoo.Core
                 case "Burning":
                     // Prefer the passed-in effect (authoritative when called from
                     // BurningEffect.OnTurnStart); fall back to a lookup.
-                    return burning != null || entity.HasEffect<BurningEffect>();
+                    // A different flame started by a callback gets its own
+                    // reaction pass. Other conditions (like heat) still apply.
+                    return burning != null ? !burning.Spent : entity.HasEffect<BurningEffect>();
                 case "Wet":
                     return entity.HasEffect<WetEffect>();
                 case "Frozen":
@@ -209,8 +213,13 @@ namespace CavesOfOoo.Core
                 {
                     case "ModifyBurnIntensity":
                         if (burning != null)
-                            burning.Intensity = System.Math.Min(
-                                burning.Intensity + fx.FloatValue, 5.0f);
+                        {
+                            burning.Intensity = System.Math.Clamp(
+                                burning.Intensity + fx.FloatValue, 0f, 5f);
+                            // Detach this flame before any steam callbacks.
+                            // Finish the reaction even when the flame is gone.
+                            if (burning.ExtinguishIfSpent(entity)) burning = null;
+                        }
                         break;
 
                     case "ModifyFuelConsumption":

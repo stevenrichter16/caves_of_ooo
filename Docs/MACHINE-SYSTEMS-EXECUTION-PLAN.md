@@ -1,3 +1,7 @@
+## December 16 · When water puts a fire out
+
+A water reaction now ends a fire at zero intensity. The same controlled start produced 38 HP after waiting twice, 39 after wading then waiting, and 40 after spending one flask measure then waiting. Steam in the wading case cost the scribe 2 HP. Stronger fire persisted. Six Continue comparisons, one older affected save, a separate copy of the traveler and 352 focused tests passed. Public Mac stays at d77ca9942. Next check thaw reports. [Play evidence](Verification/MachineSystems/CombatQuench20261216/README.md)
+
 ## December 16 · Stay stops the chase
 
 Fixed the existing Stay order. In private Mac play Kesset stopped mid-pursuit, held through Continue and followed again. After a real bite the same recruit could answer locally even across Continue, or let a retreating attacker go. An earlier controlled baseline kept chasing or died without replying. The final 586 focused checks passed. A copy of the traveler retained inventory and effects. The public Mac remains at d77ca9942. No whole-suite, Intel, unattended combat or trade-route claim. [Play evidence](Verification/MachineSystems/CombatOrders20261216/README.md)

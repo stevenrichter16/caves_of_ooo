@@ -1,3 +1,7 @@
+## December 16 · When water puts a fire out
+
+A puddle can make the difference between spending a carried measure and saving it. Finite fuel, real residual heat, fresh ignition and ordinary cooking retain separate rules. This is a world interaction and gives no new away-processing or route guarantee. [Play evidence](Verification/MachineSystems/CombatQuench20261216/README.md)
+
 ## December 16 · Stay stops the chase
 
 **Companions on a route.** A traveler can tell a recruit to stay during a chase and later ask them to follow. Only direct personal danger can prompt a close response while they wait. Party assistance, paid commitments and explicit step-aside requests retain their own rules. This grants no unattended site security, offscreen simulation or freight benefit. [Play evidence](Verification/MachineSystems/CombatOrders20261216/README.md)

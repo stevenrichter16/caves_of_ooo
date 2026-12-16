@@ -397,7 +397,10 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < effects.Count; i++)
             {
                 Effect effect = effects[i];
-                if (effect == null)
+                // Older water reactions could save a spent flame. Discard it
+                // before rebuilding auras or accepting a new ignition, without
+                // replaying removal events or changing any other saved effect.
+                if (effect == null || (effect is BurningEffect fire && fire.Spent))
                     continue;
 
                 effect.Owner = ParentEntity;

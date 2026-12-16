@@ -17,6 +17,18 @@ namespace CavesOfOoo.Core
         public override int GetEffectType() => TYPE_GENERAL | TYPE_NEGATIVE;
 
         public float Intensity;
+        internal bool Spent => Intensity <= 0f;
+
+        // Extinguishing isn't natural expiry. Remove only this instance, so
+        // a replacement ignition from a reaction callback keeps its own life.
+        internal bool ExtinguishIfSpent(Entity target)
+        {
+            if (!Spent) return false;
+            Intensity = 0f;
+            target?.GetPart<StatusEffectsPart>()?.RemoveEffect(this);
+            return true;
+        }
+
         public bool CompletedNaturally;
         public Entity IgnitionSource;
 
@@ -115,6 +127,7 @@ namespace CavesOfOoo.Core
 
         public override void OnTurnStart(Entity target, GameEvent context)
         {
+            if (ExtinguishIfSpent(target)) return;
             Zone zone = context?.GetParameter<Zone>("Zone");
 
             // 1. Consume fuel if available
@@ -183,6 +196,7 @@ namespace CavesOfOoo.Core
 
             // 4. Evaluate material reactions (data-driven bonuses)
             MaterialReactionResolver.EvaluateReactions(target, zone, this);
+            if (Spent) return;
 
             // 5. Emit heat to adjacent cells for spatial propagation.
             //

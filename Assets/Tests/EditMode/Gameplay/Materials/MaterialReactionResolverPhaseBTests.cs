@@ -129,6 +129,133 @@ namespace CavesOfOoo.Tests
         // water_plus_fire
         // ========================
 
+
+        [TestCase(0.65f, 0f)] [TestCase(1f, 0f)] [TestCase(2f, 1f)]
+        public void Quench_WaterEndsOnlyTheSpentFlameAndStillMakesSteam(float initial, float remaining)
+        {
+            LoadSingleReaction("water_plus_fire.json");
+            var e = MakeEntity(tags: "Organic", fuelMass: 0);
+            var burn = new BurningEffect(initial);
+            Assert.True(e.ApplyEffect(burn));
+            Assert.True(e.ApplyEffect(new WetEffect(.8f)));
+            var heat = e.GetPart<ThermalPart>().Temperature;
+            MaterialReactionResolver.EvaluateReactions(e, null, burn);
+            Assert.AreEqual(remaining, burn.Intensity, .001f);
+            Assert.AreEqual(remaining > 0, e.HasEffect<BurningEffect>());
+            Assert.True(e.HasEffect<SteamEffect>());
+            Assert.True(e.HasEffect<WetEffect>());
+            Assert.False(e.HasEffect<CharredEffect>());
+            Assert.AreEqual(heat, e.GetPart<ThermalPart>().Temperature);
+        }
+
+        [Test] public void Quench_OrganicHeatCannotReviveASpentFireInTheSameReactionPass()
+        {
+            MaterialReactionResolver.InitializeFromJsonSources(new[] {
+                ReadReaction("fire_plus_organic.json"), ReadReaction("water_plus_fire.json") });
+            var e = MakeEntity(tags: "Organic");
+            var burn = new BurningEffect(.65f);
+            Assert.True(e.ApplyEffect(burn));
+            Assert.True(e.ApplyEffect(new WetEffect(.32f)));
+            float fuel = e.GetPart<FuelPart>().FuelMass;
+            MaterialReactionResolver.EvaluateReactions(e, null, burn);
+            Assert.True(e.HasEffect<SteamEffect>());
+            Assert.False(e.HasEffect<BurningEffect>());
+            Assert.AreEqual(fuel, e.GetPart<FuelPart>().FuelMass);
+        }
+
+        [TestCase(-.35f)] [TestCase(0f)]
+        public void Quench_NoPulseOrRefundFromAnAlreadySpentFire(float spent)
+        {
+            LoadSingleReaction("water_plus_fire.json");
+            var e = MakeEntity(tags: "Organic");
+            var burn = new BurningEffect(.65f);
+            Assert.True(e.ApplyEffect(burn));
+            var fuel = e.GetPart<FuelPart>();
+            fuel.FuelMass = 50;
+            burn.Intensity = spent;
+            float heat = e.GetPart<ThermalPart>().Temperature;
+            burn.OnTurnStart(e, null);
+            Assert.AreEqual(100, e.GetStatValue("Hitpoints"));
+            Assert.AreEqual(50, fuel.FuelMass);
+            Assert.AreEqual(heat, e.GetPart<ThermalPart>().Temperature);
+            Assert.False(e.HasEffect<BurningEffect>());
+            Assert.False(e.HasEffect<CharredEffect>());
+        }
+
+        [TestCase(-.35f)] [TestCase(0f)] [TestCase(.15f)]
+        public void Quench_LegacyRestoreKeepsLiveFlamesAndOtherEffects(float intensity)
+        {
+            var e = MakeEntity(tags: "Organic", fuelMass: 0);
+            var burn = new BurningEffect(intensity) { Duration = 2 };
+            var wet = new WetEffect(.5f);
+            var effects = new StatusEffectsPart(); e.AddPart(effects);
+            effects.RestoreEffectsForLoad(new List<Effect> { burn, wet });
+            Assert.AreSame(wet, e.GetEffect<WetEffect>());
+            Assert.AreEqual(intensity > 0, e.HasEffect<BurningEffect>());
+            if (intensity > 0) { Assert.AreSame(burn, e.GetEffect<BurningEffect>()); return; }
+            effects.RemoveEffect(wet);
+            var fresh = new BurningEffect(1.5f, new Entity());
+            Assert.True(e.ApplyEffect(fresh));
+            Assert.AreSame(fresh, e.GetEffect<BurningEffect>());
+            Assert.AreEqual(5, fresh.Duration);
+            Assert.AreEqual(1.5f, fresh.Intensity);
+        }
+
+
+        [Test] public void Quench_HeatCanStillCookOnceTheFireIsOut()
+        {
+            MaterialReactionResolver.InitializeFromJsonSources(new[] {
+                ReadReaction("water_plus_fire.json"), ReadReaction("fire_plus_raw_meat.json") });
+            var factory = LoadRealFactory();
+            MaterialReactionResolver.Factory = factory;
+            var zone = new Zone("cook");
+            var meat = factory.CreateEntity("RawMeat");
+            Assert.True(zone.AddEntity(meat, 5, 5));
+            meat.GetPart<ThermalPart>().Temperature = 180;
+            Assert.True(meat.ApplyEffect(new WetEffect(.35f)));
+            meat.GetEffect<WetEffect>().Moisture = .35f;
+            var burn = new BurningEffect(.65f);
+            MaterialReactionResolver.EvaluateReactions(meat, zone, burn);
+            Assert.AreEqual(0f, burn.Intensity);
+            int cooked = 0;
+            foreach (var item in zone.GetCell(5, 5).Objects)
+                if (item.BlueprintName == "CookedMeat") cooked++;
+            Assert.AreEqual(1, cooked);
+            Assert.IsNull(zone.GetEntityCell(meat));
+        }
+
+        sealed class RelightAtSteam : Part
+        {
+            public override string Name => "RelightAtSteam";
+            public BurningEffect Fresh;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "EffectApplied" && e.GetParameter<Effect>("Effect") is SteamEffect)
+                {
+                    Fresh = new BurningEffect(1.5f, new Entity());
+                    ParentEntity.ApplyEffect(Fresh);
+                }
+                return true;
+            }
+        }
+
+        [Test] public void Quench_SteamCallbackCanIgniteAFreshFlameWithoutInheritingTheOldOne()
+        {
+            MaterialReactionResolver.InitializeFromJsonSources(new[] {
+                ReadReaction("water_plus_fire.json"), ReadReaction("fire_plus_organic.json") });
+            var e = MakeEntity(tags: "Organic", fuelMass: 0);
+            var hook = new RelightAtSteam(); e.AddPart(hook);
+            var burn = new BurningEffect(.65f);
+            Assert.True(e.ApplyEffect(burn));
+            Assert.True(e.ApplyEffect(new WetEffect(.32f)));
+            MaterialReactionResolver.EvaluateReactions(e, null, burn);
+            Assert.NotNull(hook.Fresh);
+            Assert.AreSame(hook.Fresh, e.GetEffect<BurningEffect>());
+            Assert.AreEqual(5, hook.Fresh.Duration);
+            Assert.AreEqual(1.5f, hook.Fresh.Intensity);
+            Assert.IsNull(burn.Owner);
+        }
+
         [Test]
         public void WaterPlusFire_WetBurningEntity_ReducesIntensity()
         {
