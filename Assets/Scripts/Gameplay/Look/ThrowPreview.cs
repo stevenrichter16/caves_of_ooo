@@ -45,6 +45,22 @@ namespace CavesOfOoo.Core
                 foreach (var p in Trace.VisibilityCells)
                     for (int dy = -1; dy <= 1; dy++)
                         for (int dx = -1; dx <= 1; dx++) CellHash(zone.GetCell(p.X + dx, p.Y + dy));
+                // An underfoot throw has no flight path. Its neighboring cells can still
+                // come into view, and a visible creature can change without taking a turn.
+                if (Trace.BurstCell != null && Trace.VisibilityCells.Count == 0)
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                            CellHash(zone.GetCell(Trace.BurstCell.X + dx, Trace.BurstCell.Y + dy));
+                foreach (var cell in Splash)
+                {
+                    if (!cell.IsVisible || !cell.Explored) continue;
+                    foreach (var owner in cell.Occupants)
+                        if (owner.GetPart<RenderPart>()?.Visible == true && ThrowPayloadResolver.IsLiveCreature(owner, zone))
+                        {
+                            signature = signature * 31 + owner.GetDisplayName().GetHashCode();
+                            signature = signature * 31 + (FactionManager.IsHostile(_actor, owner) ? 1 : 0);
+                        }
+                }
                 var aim = Trace.Intent;
                 CellHash(zone.GetCell(aim.X, aim.Y));
                 if (aim.Target?.HasTag("Creature") == true)
@@ -75,6 +91,48 @@ namespace CavesOfOoo.Core
             return line;
         }
 
+        // The first contact is already named, even if the burst lands on the near side of cover.
+        // Report visible neighbors in the initial area, never a prediction of successful effects.
+        private string DescribeSplash(Zone zone, Entity actor, bool focused)
+        {
+            string area = focused ? "Focused splash" : "Broad splash";
+            var neighbors = new List<(Entity owner, Cell cell)>();
+            foreach (var cell in Splash)
+            {
+                if (!cell.IsVisible || !cell.Explored) continue;
+                foreach (var owner in cell.Occupants)
+                {
+                    if (owner == Trace.HitEntity || !ThrowTrajectory.IsKnownOwner(cell, owner)
+                        || !ThrowPayloadResolver.IsLiveCreature(owner, zone)) continue;
+                    bool seen = false;
+                    foreach (var other in neighbors)
+                        if (other.owner == owner) { seen = true; break; }
+                    if (seen) continue;
+                    if (owner == actor) neighbors.Insert(0, (owner, cell));
+                    else neighbors.Add((owner, cell));
+                }
+            }
+            if (neighbors.Count == 0) return area + ".";
+
+            const int limit = 3;
+            var labels = new List<string>(limit + 1);
+            for (int i = 0; i < Math.Min(neighbors.Count, limit); i++)
+            {
+                var (owner, cell) = neighbors[i];
+                if (owner == actor) { labels.Add("you"); continue; }
+                string name = owner.GetDisplayName();
+                bool duplicate = name == Trace.HitEntity?.GetDisplayName();
+                foreach (var other in neighbors)
+                    if (other.owner != owner && other.owner.GetDisplayName() == name) { duplicate = true; break; }
+                if (duplicate) name += " [" + cell.X + "," + cell.Y + "]";
+                if (!FactionManager.IsHostile(actor, owner)) name += " (friendly/neutral)";
+                labels.Add(name);
+            }
+            if (neighbors.Count > limit) labels.Add((neighbors.Count - limit) + " more");
+            string who = labels.Count == 2 ? labels[0] + " and " + labels[1] : string.Join(", ", labels);
+            return area + (Trace.HitEntity == null ? " may reach " : " may also reach ") + who + ".";
+        }
+
         public Cell ConditionalPush { get; private set; }
         public static ThrowPreview Build(Zone zone,Entity actor,Entity item,ThrowIntent intent,int range,bool focused,bool driving,bool measured=false)
         {
@@ -95,14 +153,24 @@ namespace CavesOfOoo.Core
                 if (from != null && p.Trace.HitEntity != null && impact != null
                     && (impact.X != intent.X || impact.Y != intent.Y))
                     contact += " (" + SoundingRodPart.Bearing(impact.X - from.X, impact.Y - from.Y) + ")";
+                // The header already gives the selected body's full name. Preserve the
+                // actual owner's name and direction if the path hits someone else.
+                if (tonic && p.Trace.HitEntity != null)
+                {
+                    if (p.Trace.HitEntity == intent.Target && impact?.X == intent.X && impact.Y == intent.Y)
+                        contact = "on target";
+                    if (p.Trace.HitEntity.HasTag("Creature") && !FactionManager.IsHostile(actor, p.Trace.HitEntity))
+                        contact += " (friendly/neutral)";
+                }
                 string disposition=tonic?ThrowPayloadResolver.ImpactVerb(item):item?.GetPart<GasGrenadePart>()!=null?"detonates":"rests";
                 var rest=p.Trace.BurstCell;
                 p.Outcome=cost+". First contact: "+contact+"; "+disposition
                     +(rest==null?" (no safe floor)":" at ["+rest.X+","+rest.Y+"]")+".";
-                if(tonic)p.Outcome+=" "+(focused?"Focused":"Broad")+" initial landing area. "+ThrowPayloadResolver.DescribeGroundPolicy(item);
+                if (tonic && rest != null)
+                    p.Outcome += " " + p.DescribeSplash(zone, actor, focused) + " " + ThrowPayloadResolver.DescribeGroundPolicy(item, compact: true);
                 foreach(var splash in p.Splash)
                     if(!splash.IsVisible || !splash.Explored){p.Outcome+=" Unseen splash cells are uncertain.";break;}
-                if(p.Trace.HitEntity?.HasTag("Creature")==true && !FactionManager.IsHostile(actor,p.Trace.HitEntity))
+                if(!tonic && p.Trace.HitEntity?.HasTag("Creature")==true && !FactionManager.IsHostile(actor,p.Trace.HitEntity))
                     p.Outcome+=" Friendly/neutral contact: effects still apply.";
                 if(driving && p.Trace.HitEntity?.HasTag("Creature")==true)
                 {

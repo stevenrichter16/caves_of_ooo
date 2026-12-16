@@ -164,15 +164,43 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        static Entity AimTonic(Fixture f)
+        static Entity AimTonic(Fixture f, string blueprint = "HealingTonic")
         {
-            var tonic = CropSystem.Factory.CreateEntity("HealingTonic");
+            var tonic = CropSystem.Factory.CreateEntity(blueprint);
             f.Player.GetPart<InventoryPart>().AddObject(tonic);
             var origin = typeof(InputHandler).GetNestedType("ThrowOriginKind", BindingFlags.NonPublic);
             Assert.True((bool)Call(f.Input, "BeginThrowTargeting", tonic, Enum.Parse(origin, "Inventory"), 10, 10, true));
             Call(f.Input, "MoveThrowCursor", 1, 0);
             f.Frame();
             return tonic;
+        }
+
+        [TestCase("HealingTonic", "no ground residue")]
+        [TestCase("WaterTonic", "water")]
+        [TestCase("FrostTonic", "cold")]
+        public void LongMerchantNameStillLeavesRoomForBystandersAndCancel(string blueprint, string ground)
+        {
+            using (var f = new Fixture("Merchant"))
+            {
+                f.Target.GetPart<RenderPart>().DisplayName = "Parrit Westcloth, merchant";
+                AimTonic(f, blueprint);
+                var lines = SidebarTextFormatter.FormatFocus(f.Snapshot, 35, 11);
+                string visible = string.Join(" ", lines);
+                Assert.That(visible, Does.Contain("Parrit Westcloth").And.Contain("1 item / 1 action")
+                    .And.Contain("First contact").And.Contain("splash").And.Contain("you").And.Contain(ground));
+                Assert.That(visible, Does.Contain("friendly/neutral").And.Contain("Esc: cancel"), visible);
+                Call(f.Input, "MoveThrowCursor", 0, 1);
+                f.Frame();
+                // Diagonal ground aim catches the merchant first. Move underfoot to
+                // check this same person as a neighbor of a different first contact.
+                Assert.AreSame(f.Target, f.Cursor.ThrowPreview.Trace.HitEntity);
+                Assert.That(f.Cursor.ThrowPreview.Outcome, Does.Contain("Parrit Westcloth, merchant (east)"));
+                Call(f.Input, "MoveThrowCursor", -1, -1);
+                f.Frame();
+                Assert.AreNotSame(f.Target, f.Cursor.ThrowPreview.Trace.HitEntity);
+                Assert.That(f.Cursor.ThrowPreview.Outcome, Does.Contain("Parrit Westcloth, merchant (friendly/neutral)"),
+                    "A merchant beside the landing square also deserves a warning.");
+            }
         }
 
         [Test]

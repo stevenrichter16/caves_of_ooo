@@ -17,11 +17,20 @@ namespace CavesOfOoo.Core
                 ? "shatters" : "is spent";
 
         /// <summary>Item-only policy shared by Examine and the throw preview; no world queries.</summary>
-        public static string DescribeGroundPolicy(Entity item)
+        public static string DescribeGroundPolicy(Entity item, bool compact = false)
         {
             if (!HasTonicPayload(item)) return "";
             var policy = GroundPolicy.For(item);
             var lines = new List<string>(4);
+            if (compact)
+            {
+                if (policy.Exposure > 0)
+                    lines.Add($"Up to {policy.Exposure} contact units of {policy.Liquid} film ({FiniteLiquidFilmPart.LifetimeRounds} turns max).");
+                if (policy.Heat) lines.Add("+1 heat per tile.");
+                if (policy.Cold) lines.Add("+1 cold per tile.");
+                if (policy.Charge) lines.Add("+1 charge per tile.");
+                return lines.Count == 0 ? "Leaves no ground residue." : string.Join(" ", lines);
+            }
             if (policy.Exposure > 0)
                 lines.Add(policy.Exposure + " contact units of " + policy.Liquid
                     + " film total, lasting up to " + FiniteLiquidFilmPart.LifetimeRounds
@@ -31,7 +40,7 @@ namespace CavesOfOoo.Core
             if (policy.Charge) lines.Add("Adds 1 charge per splash cell for existing ground reactions.");
             if (policy.Heat || policy.Cold || policy.Charge)
                 lines.Add("These inputs do not create a lasting trap on bare ground.");
-            if (lines.Count == 0) return "Direct targets only; no ground residue.";
+            if (lines.Count == 0) return "Impact and splash leave no ground residue.";
             return string.Join(" ", lines);
         }
 
@@ -135,6 +144,8 @@ namespace CavesOfOoo.Core
             }
         }
         static bool Eligible(Entity owner, Entity actor) => owner.HasTag("Creature") || AbilityTargeting.IsElementalTarget(owner, actor);
+        internal static bool IsLiveCreature(Entity owner, Zone zone)
+            => owner?.HasTag("Creature") == true && Current(owner, zone);
         static bool Current(Entity owner, Zone zone) => owner != null && owner.SpatialZone == zone
             && zone.GetEntityCell(owner)?.Objects.Contains(owner) == true && !CombatSystem.IsDeathHandled(owner)
             && owner.GetStatValue("Hitpoints", 1) > 0 && owner.GetPart<DestructiblePart>()?.Gone != true;

@@ -1,3 +1,7 @@
+## December 16 · See who else a thrown treatment can reach
+
+Keep the selected creature and first contact distinct from visible neighbors who could be splashed. A ground throw behind cover can burst back at the thrower. Name that risk, including friendly or neutral creatures. Show each visible body once, distinguish repeated names by their known square and summarize the ground effect separately. No change to actual exposure, payment, movement or save data. [Play evidence](Verification/MachineSystems/CombatSightline20261216/README.md)
+
 ## December 16 · Tell natural recovery apart from treatment
 
 At Morrowfast a healing tonic promised HP and warned that bleeding could continue. On a successful end-of-turn recovery roll the log now says “You stop bleeding naturally.” The same rule gives “You shake off the stun.” Both use the actor and cause already available on removal. Ordinary expiry and an explicit cure retain their own wording. Treatment, defenses, time and save data are unchanged. [Play evidence](Verification/MachineSystems/RecoveryCause20261216/README.md)

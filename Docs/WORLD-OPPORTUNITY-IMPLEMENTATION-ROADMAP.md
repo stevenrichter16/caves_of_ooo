@@ -1,3 +1,7 @@
+## December 16 · See who else a thrown treatment can reach
+
+The shared throw preview now names possible splash recipients, including the traveler and non-hostile bystanders. First contact and ground effects remain separate. Choosing another landing square or cancelling stays free. Grenade dispersal and later terrain reactions keep their own rules. [Play evidence](Verification/MachineSystems/CombatSightline20261216/README.md)
+
 ## December 16 · Tell natural recovery apart from treatment
 
 Use an effect’s actual removal cause when a player could reasonably credit the last item used. The first two cases are bleeding and stun. A second run of the same ordinary drink still left bleeding active. No new recovery rule or machine dependency. [Play evidence](Verification/MachineSystems/RecoveryCause20261216/README.md)

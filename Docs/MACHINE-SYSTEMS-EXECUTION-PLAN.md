@@ -1,3 +1,7 @@
+## December 16 · See who else a thrown treatment can reach
+
+In private play at Morrowfast a healing tonic aimed southeast healed the other sari-snake by 10 and the traveler by 15. Near the shrine, the cursor now distinguishes Parrit intercepting the throw from Parrit standing beside the landing square. Trimming the ground summary restored the cancel hint for his long name. The ordinary treatment preview covers all 27 eligible stock items plus mixed brews. The two main branches survived fresh Continue. Private player only. [Play evidence](Verification/MachineSystems/CombatSightline20261216/README.md)
+
 ## December 16 · Tell natural recovery apart from treatment
 
 Private Mac, one earned Morrowfast encounter, two runs. Starting at 18/44 HP with bleeding and two tonics, one dose ended at 35/44 with natural recovery or at 28/44 still bleeding. Each fresh Continue retained the outcome, the remaining dose and the empty flask. Four expected failures before the edit, 289 focused passes after. Stun and other actors have native coverage only. The next play check is an intervening occupant or cover. [Play evidence](Verification/MachineSystems/RecoveryCause20261216/README.md)

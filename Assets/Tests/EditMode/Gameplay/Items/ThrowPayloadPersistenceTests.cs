@@ -246,6 +246,126 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(Zone.GetCell(30, 20), Zone.GetEntityCell(moved));
             Assert.AreEqual(40, moved.GetStatValue("Hitpoints")); Assert.Null(moved.GetEffect<ElectrifiedEffect>());
         }
+        void Reveal()
+        {
+            foreach (var cell in Zone.Cells) { cell.IsVisible = true; cell.Explored = true; }
+        }
+
+        [Test]
+        public void EveryShippedThrowableTreatmentPreviewsTheVisibleBystanderAndSelf()
+        {
+            Reveal();
+            var other = Creature(10, 11);
+            other.GetPart<RenderPart>().DisplayName = "witness";
+            var stock = Factory.Blueprints.Values.Where(b => b.Parts.ContainsKey("Tonic"))
+                .Select(b => Factory.CreateEntity(b.Name)).Where(ThrowPayloadResolver.HasTonicPayload).ToList();
+            Assert.That(stock.Select(e => e.BlueprintName), Does.Contain("HealingTonic").And.Contain("SumpsievePad")
+                .And.Contain("FireTonic").And.Contain("ScarletSundewDew"));
+            TestContext.WriteLine("Shipped throwable treatments (" + stock.Count + "): " +
+                string.Join(", ", stock.Select(e => e.BlueprintName).OrderBy(s => s)));
+            var brew = Factory.CreateEntity("BrewedTonic");
+            brew.AddPart(new BrewItemPart { EffectsRaw = "Wet:2;Burning:1", Form = "Throwable" });
+            stock.Add(brew);
+            foreach (var item in stock)
+            {
+                var aim = ThrowIntent.Ground(10, 10);
+                var broad = ThrowPreview.Build(Zone, Actor, item, aim, 8, false, false);
+                var focused = ThrowPreview.Build(Zone, Actor, item, aim, 8, true, false);
+                Assert.That(broad.Outcome, Does.Contain("Broad splash").And.Contain("you").And.Contain("witness")
+                    .And.Not.Contain("Direct targets only"), item.BlueprintName);
+                Assert.That(focused.Outcome, Does.Contain("Focused splash").And.Contain("you")
+                    .And.Not.Contain("witness"), item.BlueprintName);
+            }
+            Assert.AreEqual(0, Zone.TileState.WrittenCount);
+            Assert.Zero(Matter);
+        }
+
+        [Test]
+        public void SightOfTheSplashCanChangeWithoutMovingTheCursorOrTakingATurn()
+        {
+            Reveal();
+            var other = Creature(10, 11);
+            var render = other.GetPart<RenderPart>();
+            render.DisplayName = "private name";
+            var item = Factory.CreateEntity("HealingTonic");
+            ThrowPreview Read() => ThrowPreview.Build(Zone, Actor, item, ThrowIntent.Ground(10, 10), 8, false, false);
+            var seen = Read();
+            Assert.That(seen.Outcome, Does.Contain("private name"));
+            render.Visible = false;
+            Assert.False(seen.IsCurrent(Zone, Actor, 10, 10));
+            var hidden = Read();
+            Assert.That(hidden.Outcome, Does.Not.Contain("private name"));
+            render.Visible = true;
+            Assert.False(hidden.IsCurrent(Zone, Actor, 10, 10));
+            Zone.GetCell(10, 11).IsVisible = false;
+            Assert.That(Read().Outcome, Does.Not.Contain("private name").And.Contain("uncertain"));
+            Zone.RemoveEntity(other);
+            Zone.GetCell(10, 11).IsVisible = true;
+            Assert.AreEqual(hidden.Outcome, Read().Outcome, "An unrendered owner must not influence even a count.");
+        }
+
+        [Test]
+        public void OverflowCountsOnlyKnownCreaturesAndKeepsTheThrowerVisible()
+        {
+            Reveal();
+            var item = Factory.CreateEntity("HealingTonic");
+            ThrowPreview Read() => ThrowPreview.Build(Zone, Actor, item, ThrowIntent.Ground(10, 10), 8, false, false);
+            var a = Creature(10, 9, "a");
+            a.GetPart<RenderPart>().DisplayName = "first";
+            Creature(11, 10, "b");
+            Creature(11, 11, "c");
+            var visible = Read();
+            Assert.That(visible.Outcome, Does.Contain("you").And.Contain("first").And.Contain("1 more"));
+            var hidden = Creature(10, 11, "hidden");
+            hidden.GetPart<RenderPart>().Visible = false;
+            var same = Read();
+            Assert.AreEqual(visible.Outcome, same.Outcome);
+            a.GetPart<RenderPart>().DisplayName = "renamed";
+            Assert.False(same.IsCurrent(Zone, Actor, 10, 10));
+            Assert.That(Read().Outcome, Does.Contain("renamed").And.Not.Contain("first"));
+        }
+
+        [Test]
+        public void NeighborsUseKnownGeometryAndLargeBodiesAppearOnce()
+        {
+            Reveal();
+            var wide = Creature(15, 11, "wide");
+            wide.GetPart<RenderPart>().DisplayName = "long visitor";
+            wide.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;1,0" });
+            var corner = Creature(16, 9, "corner");
+            corner.GetPart<RenderPart>().DisplayName = "around corner";
+            var wall = Wall(15, 9);
+            wall.AddPart(new RenderPart { Visible = true });
+            Wall(16, 10).AddPart(new RenderPart { Visible = true });
+            var item = Factory.CreateEntity("HealingTonic");
+            ThrowPreview Read() => ThrowPreview.Build(Zone, Actor, item, ThrowIntent.Ground(15, 10), 8, false, false);
+            var preview = Read();
+            Assert.That(preview.Outcome, Does.Not.Contain("around corner"));
+            Assert.AreEqual(1, preview.Outcome.Split(new[] { "long visitor" }, StringSplitOptions.None).Length - 1);
+            wall.GetPart<RenderPart>().Visible = false;
+            Assert.False(preview.IsCurrent(Zone, Actor, 15, 10));
+            Assert.That(Read().Outcome, Does.Contain("around corner"), "Hidden cover cannot narrow a known footprint.");
+            Zone.GetCell(12, 10).IsVisible = false;
+            Assert.That(Read().Outcome, Does.Contain("uncertain").And.Not.Contain("long visitor"));
+            Zone.GetCell(12, 10).IsVisible = true;
+            Assert.That(ThrowPreview.Build(Zone, Actor, Factory.CreateEntity("SalvagedTimber"),
+                ThrowIntent.Ground(15, 10), 8, false, false).Outcome, Does.Not.Contain("long visitor"));
+        }
+
+        [Test]
+        public void ASeparateContactAndBystanderWithTheSameNameRemainDistinguishable()
+        {
+            Reveal();
+            var near = Creature(11, 10, "first");
+            var other = Creature(11, 11, "second");
+            near.GetPart<RenderPart>().DisplayName = other.GetPart<RenderPart>().DisplayName = "same snake";
+            var item = Factory.CreateEntity("HealingTonic");
+            var preview = ThrowPreview.Build(Zone, Actor, item, ThrowIntent.Ground(12, 10), 8, false, false);
+            Assert.AreSame(near, preview.Trace.HitEntity);
+            Assert.That(preview.Outcome, Does.Contain("First contact: same snake (east)").And.Contain("same snake [11,11]"));
+            Assert.That(preview.Outcome, Does.Contain("you").And.Not.Contain("Direct targets only"));
+        }
+
         [TestCase("WaterTonic", "9 contact units")]
         [TestCase("FrostTonic", "1 cold")]
         [TestCase("HealingTonic", "no ground residue")]
@@ -298,7 +418,7 @@ namespace CavesOfOoo.Tests
 
         [TestCase("WaterTonic", "9 contact units", "6 local turns")]
         [TestCase("ScarletSundewDew", "3 contact units", "too little to collect")]
-        [TestCase("HealingTonic", "Direct targets only", "no ground residue")]
+        [TestCase("HealingTonic", "splash", "no ground residue")]
         [TestCase("FireTonic", "1 heat", "existing ground reactions")]
         [TestCase("FrostTonic", "1 cold", "existing ground reactions")]
         [TestCase("LightningTonic", "1 charge", "existing ground reactions")]

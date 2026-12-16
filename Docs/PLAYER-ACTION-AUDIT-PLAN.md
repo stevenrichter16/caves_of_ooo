@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check what a traveler can see when another creature or cover interrupts the intended path. Compare selected square, predicted first contact and actual result with the same item. Include concealment, cancel, changing targets and a clear path. Reuse the Morrowfast selection proof.
+Rotate to ordinary hotbar actions and ability refusals. At Morrowfast compare cancelling, pointing into empty space and confirming a valid direction. Check the message, turn, cooldown, available resources and next input. Trace any mismatch across other skills and spells with the same dispatch path.
+
+## December 16 · See who else a thrown treatment can reach
+
+“Direct targets only” described a lack of residue even as a tonic reached three creatures. Now the player can see who else is exposed. Aiming at the soaked snake named the injured one and the traveler. Aiming at the shrine identified the adjacent merchant. Aiming past him showed him as first contact. Keyboard and simulated gamepad cancellation kept both tonics and tick 3610. The final native run passed 408 checks. See the receipt for exact committed throws, the layout limit and save checks. [Play evidence](Verification/MachineSystems/CombatSightline20261216/README.md)
 
 ## December 16 · Tell natural recovery apart from treatment
 
