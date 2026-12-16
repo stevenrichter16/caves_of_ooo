@@ -68,13 +68,17 @@ namespace CavesOfOoo.Rendering
                 || player.GetPart<ActivatedAbilitiesPart>()?.GetAbility(pending.ID) != pending)
                 return null;
             var skill = player.GetPart<SkillsPart>()?.GetSkill(pending.SourcePowerClass);
-            if (!(skill is IFirstContactSpell spell) || skill.ActivatedAbilityID != pending.ID)
-                return null;
+            if (skill == null || skill.ActivatedAbilityID != pending.ID
+                || (!(skill is IFirstContactSpell) && !(skill is IWholeLineSpell))) return null;
             var origin = zone.GetEntityCell(player);
             if (origin == null || !origin.IsVisible || !origin.Explored) return null;
             var spec = skill.DeclareActivatedAbility(player);
             if (spec == null || spec.Command != pending.Command) return null;
 
+            if (skill is IWholeLineSpell sweep)
+                return WholeLineFocus(player, origin, spec, sweep.LineAim);
+
+            var spell = (IFirstContactSpell)skill;
             var lines = new List<string>(10) { spell.FirstContactHint, "First visible in each line" };
             List<string> distant = null;
             foreach (var direction in Compass)
@@ -84,21 +88,101 @@ namespace CavesOfOoo.Rendering
                 var target = SkillLine.FirstVisibleContact(origin, player, direction.X, direction.Y,
                     Math.Max(Zone.Width, Zone.Height), out int distance, out bool blocked);
                 if (target == null && !blocked) continue;
-                const int rowWidth = 26;
                 if (distance > spec.Range)
                 {
                     if (target == null || !target.HasTag("Creature")) continue;
-                    const string suffix = " (too far)";
-                    (distant ??= new List<string>()).Add(HudHotbarPresentation.Fit(
-                        direction.Name + " " + distance + "  " + target.GetDisplayName(), rowWidth - suffix.Length) + suffix);
+                    (distant ??= new List<string>()).Add(SpellContactRow(direction.Name, distance, target, " (too far)"));
                     continue;
                 }
-                string name = target == null ? "blocked" : target.GetDisplayName();
-                lines.Add(HudHotbarPresentation.Fit(direction.Name + " " + distance + "  " + name, rowWidth));
+                lines.Add(SpellContactRow(direction.Name, distance, target));
             }
             if (distant != null) lines.AddRange(distant);
             if (lines.Count == 2) lines[1] = "No visible targets in line.";
             return new LookSnapshot(origin.X, origin.Y, skill.DisplayName + " - range " + spec.Range,
+                "", lines, null, origin);
+        }
+
+        // Keep the distance and the reason intact. A resident's profession
+        // is less useful here than their name when space is tight.
+        private static string SpellContactRow(string side, int distance, Entity target, string suffix = "")
+        {
+            const int width = 26;
+            string prefix = side + " " + distance + "  ";
+            string name = target == null ? "blocked" : target.GetDisplayName();
+            int room = width - prefix.Length - suffix.Length;
+            if (name.Length > room && target?.HasTag("Creature") == true)
+            {
+                int title = name.IndexOf(", ", StringComparison.Ordinal);
+                if (title > 0)
+                {
+                    name = name.Substring(0, title);
+                    int space = name.LastIndexOf(' ');
+                    if (name.Length > room && space > 0 && space + 1 < name.Length)
+                        name = name.Substring(0, space + 2) + ".";
+                }
+            }
+            return prefix + HudHotbarPresentation.Fit(name, room) + suffix;
+        }
+
+        private static LookSnapshot WholeLineFocus(Entity player, Cell origin,
+            ActivatedAbilitySpec spec, WholeLineAim aim)
+        {
+            var contacts = new List<(Entity Target, int Distance)>();
+            var rows = new List<(string Side, int Distance, Entity Target, string Barrier)>(8);
+            foreach (var direction in Compass)
+            {
+                SkillLine.VisibleContacts(origin, player, direction.X, direction.Y, spec.Range,
+                    contacts, out int distance, out bool blocked);
+                string side = direction.Name;
+                // Oilmark needs a square of open floor before applying oil to
+                // anything. Other spells can hit even a solid first contact.
+                if (blocked && distance == 1 && aim.Requirement == LineRequirement.OpenGround) contacts.Clear();
+                if (contacts.Count == 0 && blocked)
+                {
+                    string label = side + " " + distance + "  blocked";
+                    if (aim.Requirement != LineRequirement.Contact && distance > 1)
+                        label = side + "  " + (distance - 1) + " open tile" + (distance == 2 ? "" : "s") + " then stop";
+                    rows.Add((side, distance, null, label));
+                    continue;
+                }
+                foreach (var contact in contacts)
+                    rows.Add((side, contact.Distance, contact.Target, null));
+            }
+
+            // Eleven lines including the header. Reserve one row per direction,
+            // then use the space left over to name additional visible contacts.
+            var lines = new List<string>(10) { aim.Hint, "Visible targets by line" };
+            int extra = Math.Max(0, rows.Count - 8);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                int skipped = 0;
+                while (skipped < extra && i + skipped + 1 < rows.Count
+                    && rows[i + skipped + 1].Side == rows[i].Side) skipped++;
+                int show = i;
+                // A second person behind an enemy should not disappear into
+                // a count. Keep the distance of the person actually named.
+                if (skipped > 0)
+                    for (int j = i; j <= i + skipped; j++)
+                    {
+                        var target = rows[j].Target;
+                        if (target != null && target.HasTag("Creature") && !FactionManager.IsHostile(player, target))
+                        {
+                            show = j;
+                            break;
+                        }
+                    }
+                var row = rows[show];
+                string suffix = skipped == 0 ? "" : " +" + skipped + " more";
+                // A large body's contacting edge need not be its anchor.
+                if (aim.Pulls && row.Distance == 1 && row.Target?.HasTag("Creature") == true
+                    && !row.Target.HasPart<SpatialFootprintPart>())
+                    suffix = skipped == 0 ? " (no pull)" : " (no pull) +" + skipped;
+                lines.Add(row.Barrier ?? SpellContactRow(row.Side, row.Distance, row.Target, suffix));
+                i += skipped;
+                extra -= skipped;
+            }
+            if (rows.Count == 0) lines[1] = "No visible targets in line.";
+            return new LookSnapshot(origin.X, origin.Y, spec.DisplayName + " - range " + spec.Range,
                 "", lines, null, origin);
         }
 

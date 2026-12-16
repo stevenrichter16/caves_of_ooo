@@ -26,8 +26,10 @@ namespace CavesOfOoo.Skills
     /// belongs to whatever ignites it, which is the whole grammar this
     /// prototype is testing.</para>
     /// </summary>
-    public class Pyromancy_Oilmark : SpellSkillPart
+    public class Pyromancy_Oilmark : SpellSkillPart, IWholeLineSpell
     {
+        public WholeLineAim LineAim => new WholeLineAim("Open ground costs a turn.", LineRequirement.OpenGround);
+
         public override string Name => nameof(Pyromancy_Oilmark);
 
         public const int COOLDOWN = 18;

@@ -24,8 +24,10 @@ namespace CavesOfOoo.Skills
     /// everything in the line regardless of conductivity, and its job is
     /// to CREATE the conductors Overload needs.</para>
     /// </summary>
-    public class Galvanism_GroundSurge : SpellSkillPart
+    public class Galvanism_GroundSurge : SpellSkillPart, IWholeLineSpell
     {
+        public WholeLineAim LineAim => new WholeLineAim("Open ground costs a turn.", LineRequirement.ContactOrGround);
+
         public override string Name => nameof(Galvanism_GroundSurge);
 
         public const int COOLDOWN = 30;

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Before committing a line spell, can the player see who is in its path and whether a neighbor has room to move? Compare Undertow north and east in CombatLanding20261216/next-question.txt. Check the other full-line spells with their own rules for empty ground, blockers and hidden contacts.
+In Sill, compare using a dose yourself with treating the wounded scribe Kesset. Then check a companion or working porter. Can you tell whose health will change, by how much and what the treatment leaves behind? Check consent, cancellation, a changed recipient and Continue. See CombatLine20261216/next-question.txt and next-design.txt in the local run folder.
+
+## December 16 · See who is in a spell’s path
+
+Aiming Undertow showed the traveler’s own tile. Focus now distinguishes the adjacent snake that cannot move closer from one two steps away. Rail Spike showed both snakes in a row. On bare ground, Ground Surge and Oilmark warn of the turn cost. A crowded direction gives priority to a visible bystander and counts other visible contacts. Spells that stop at the first target keep their own rules. Long names on both displays drop a profession before cutting off a name. [Play evidence](Verification/MachineSystems/CombatLine20261216/README.md)
 
 ## December 16 · Tell which creature set off the trap
 

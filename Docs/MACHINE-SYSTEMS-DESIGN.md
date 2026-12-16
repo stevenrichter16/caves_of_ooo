@@ -1,3 +1,7 @@
+## December 16 · See who is in a spell’s path
+
+A player choosing a direction can see which visible creatures a spell may reach, including another person beyond the first. The same path rules now serve both the cast and its preview. Only Undertow, Rail Spike, Ground Surge and Oilmark use this full list. Contacts end at the first gap in sight. Hidden creatures, outcomes and reactions remain uncertain. This adds no turn, confirmation or save state. [Play evidence](Verification/MachineSystems/CombatLine20261216/README.md)
+
 ## December 16 · Tell which creature set off the trap
 
 A spring trap now reports the load and visible entrant from the tile that triggered it, before the ground reacts. A visible slip uses the same point of contact. Adjacent creatures with the same name get directions. Hidden feet, occupants and devices give away no names. All three loads and four slippery coatings retain their prior movement, reaction and cost rules. [Play evidence](Verification/MachineSystems/CombatLanding20261216/README.md)

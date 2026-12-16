@@ -1,3 +1,7 @@
+## December 16 · See who is in a spell’s path
+
+A pull beside water is useful when there is room for movement. The player can compare pulling a distant creature across the trap with stepping away to let it approach. The direction preview explains the adjacent exception without promising a landing. Existing terrain, movement and trap rules determine the result. [Play evidence](Verification/MachineSystems/CombatLine20261216/README.md)
+
 ## December 16 · Tell which creature set off the trap
 
 At the eastern shoulder beyond North Works a traveler can walk south and let a pursuer spring the trap, step onto it personally or draw an enemy over the water with Undertow. Immediate reports distinguish the square that triggered the trap from the square the victim occupies after sliding. These are existing approaches. The change makes their outcomes readable. [Play evidence](Verification/MachineSystems/CombatLanding20261216/README.md)

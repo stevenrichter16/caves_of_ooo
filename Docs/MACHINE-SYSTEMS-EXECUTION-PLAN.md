@@ -1,3 +1,7 @@
+## December 16 · See who is in a spell’s path
+
+North Works and Sill, private Mac. Undertow reached a neighboring snake but could only pull the farther one. Rail Spike showed both contacts before it hit them. Two other spells spent a turn on empty ground. Continue checks included an isolated traveler copy. The 1,638 gameplay checks and 419 later checks overlap. An older art catalog check still expects 49 spells while the game registers 51. The public app and the machine acceptance matrix are unchanged. [Play evidence](Verification/MachineSystems/CombatLine20261216/README.md)
+
 ## December 16 · Tell which creature set off the trap
 
 At the water east of North Works a step away let a pursuing snake trigger the trap. A controlled Undertow pull reached the same tile. Casting north moved nobody, and the other snake then triggered the trap on its own. Continue kept the victim, ice and spent device. CombatLanding20261216 records the private Apple silicon build, the overlapping runs of 555, 259 and 224 cases and the isolated save comparison. Whole-line spell feedback is next. [Play evidence](Verification/MachineSystems/CombatLanding20261216/README.md)

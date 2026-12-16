@@ -20,8 +20,10 @@ namespace CavesOfOoo.Skills
     /// power is strongest for a character who WANTS that, which makes it
     /// a build decision rather than a strictly better shove.</para>
     /// </summary>
-    public class Hydromancy_Undertow : SpellSkillPart
+    public class Hydromancy_Undertow : SpellSkillPart, IWholeLineSpell
     {
+        public WholeLineAim LineAim => new WholeLineAim("Soaks. Pulls 1 if clear.", pulls: true);
+
         public override string Name => nameof(Hydromancy_Undertow);
 
         public const int COOLDOWN = 25;

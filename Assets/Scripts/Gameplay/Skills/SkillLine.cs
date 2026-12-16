@@ -3,6 +3,31 @@ using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Skills
 {
+    /// <summary>Only spells that act on the entire elemental contact list.
+    /// A direction key alone does not tell us whether a spell stops, chains,
+    /// paints the ground or hits every intervening body.</summary>
+    public interface IWholeLineSpell
+    {
+        WholeLineAim LineAim { get; }
+    }
+
+    public enum LineRequirement { Contact, OpenGround, ContactOrGround }
+
+    public readonly struct WholeLineAim
+    {
+        public readonly string Hint;
+        public readonly LineRequirement Requirement;
+        public readonly bool Pulls;
+
+        public WholeLineAim(string hint, LineRequirement requirement = LineRequirement.Contact,
+            bool pulls = false)
+        {
+            Hint = hint;
+            Requirement = requirement;
+            Pulls = pulls;
+        }
+    }
+
     /// <summary>
     /// Shared line-walk for the actives that hit everything in a
     /// direction rather than chaining through conductors.
@@ -39,19 +64,8 @@ namespace CavesOfOoo.Skills
     /// </remarks>
     public static class SkillLine
     {
-        /// <summary>
-        /// Every Creature in the <paramref name="range"/> cells ahead of
-        /// (<paramref name="startX"/>, <paramref name="startY"/>) along
-        /// (<paramref name="dx"/>, <paramref name="dy"/>), nearest
-        /// first. The walk stops at a solid cell and at the zone edge;
-        /// <paramref name="actor"/> is never included.
-        /// </summary>
-        /// <summary>
-        /// PALIMPSEST P2 — the CELLS a line passes through, using the
-        /// identical stop rules as <see cref="Collect"/>: the zone edge,
-        /// a null cell, or stone. Abilities that write to the ground
-        /// need coordinates, not occupants.
-        /// </summary>
+        /// <summary>Only open ground before the first solid cell. In
+        /// contrast, Collect can hit a target on the solid boundary.</summary>
         public static List<Point> CollectCells(
             Zone zone, Entity actor, int startX, int startY,
             int dx, int dy, int range)
@@ -109,8 +123,19 @@ namespace CavesOfOoo.Skills
                 null, null, out blocked, out distance);
         }
 
+        // Caller reuses one buffer across the compass. Duplicates are per ray,
+        // not per frame. One large body may be in two different directions.
+        public static void VisibleContacts(Cell origin, Entity actor, int dx, int dy, int range,
+            List<(Entity Target, int Distance)> contacts, out int distance, out bool blocked)
+        {
+            contacts.Clear();
+            Trace(origin.ParentZone, actor, origin.X, origin.Y, dx, dy, range,
+                null, null, out blocked, out distance, contacts);
+        }
+
         private static Entity Trace(Zone zone, Entity actor, int x, int y, int dx, int dy, int range,
-            List<Entity> found, List<Point> visitedCells, out bool blockedByWall, out int distance)
+            List<Entity> found, List<Point> visitedCells, out bool blockedByWall, out int distance,
+            List<(Entity Target, int Distance)> visible = null)
         {
             blockedByWall = false;
             distance = 0;
@@ -143,8 +168,17 @@ namespace CavesOfOoo.Skills
                         bool matches = pass == 0 ? AbilityTargeting.IsCreatureTarget(e, actor)
                             : !e.HasTag("Creature") && AbilityTargeting.IsElementalTarget(e, actor);
                         if (!matches) continue;
-                        if (preview) return e;
-                        if (seen.Add(e)) found.Add(e);
+                        if (!preview)
+                        {
+                            if (seen.Add(e)) found.Add(e);
+                            continue;
+                        }
+                        if (visible == null) return e;
+                        // Short rays (3 to 6 squares). Avoid a new set for each
+                        // empty line every frame while choosing a direction.
+                        int index = 0;
+                        while (index < visible.Count && visible[index].Target != e) index++;
+                        if (index == visible.Count) visible.Add((e, step));
                     }
                 }
 

@@ -24,8 +24,10 @@ namespace CavesOfOoo.Skills
     /// the back-line target the power exists to reach, and the family
     /// already has two shoves.</para>
     /// </summary>
-    public class Galvanism_RailSpike : SpellSkillPart
+    public class Galvanism_RailSpike : SpellSkillPart, IWholeLineSpell
     {
+        public WholeLineAim LineAim => new WholeLineAim("May shock the last target.");
+
         public override string Name => nameof(Galvanism_RailSpike);
 
         public const int COOLDOWN = 45;
