@@ -125,11 +125,11 @@ namespace CavesOfOoo.Core
                 payload:new { chance,roll,guarded,parried,rank });
             if(parried || guarded)
             {
-                string defenderName=defender.GetDisplayName();
+                string defenderName=MessageLog.CombatName(defender,attacker,zone);
                 bool playerDefender=string.Equals(defenderName,"you",StringComparison.OrdinalIgnoreCase);
                 if(parried)
                 {
-                    string attackerName=attacker.GetDisplayName();
+                    string attackerName=MessageLog.CombatName(attacker,defender,zone);
                     string possessive=string.Equals(attackerName,"you",StringComparison.OrdinalIgnoreCase)?"your":attackerName+"'s";
                     MessageLog.Add(defenderName+(playerDefender?" parry ":" parries ")+possessive+" strike.");
                 }

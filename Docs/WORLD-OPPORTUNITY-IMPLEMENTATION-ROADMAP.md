@@ -1,3 +1,7 @@
+## December 16 · Tell neighboring attackers apart in a counterattack
+
+Visible names now distinguish the two actors during player melee, automatic replies, parries and physical throws. A committed projectile reports at the same HP change as a direct hit. Attacker selection, effects, odds and the single action cost stay intact. The coverage includes one forced miss per eligible creature type and separate sight, footprint and interruption cases. [Play evidence](Verification/MachineSystems/CombatReply20261216/README.md)
+
 ## December 16 · Inspect the pile under a nearby creature
 
 The same visible-source check covers every offered ground type and all eight neighboring directions. The exact pile stays attached to the menu until it closes. A lost or changed source gets no new detail or substitute transfer. These are transient interaction checks with no saved data changes. [Play evidence](Verification/MachineSystems/CombatPile20261216/README.md)

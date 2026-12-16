@@ -102,6 +102,52 @@ namespace CavesOfOoo.Core
                 && owner.GetPart<RenderPart>()?.Visible != false;
         }
 
+        // Give a direction only when the traveler could confuse two nearby creatures.
+        // Snapshot the name at contact, before a reply or a lethal hit removes the actor.
+        internal static string CombatName(Entity subject, Entity other, Zone zone)
+            => CombatName(subject, other, zone, out _);
+
+        internal static string CombatName(Entity subject, Entity other, Zone zone, out bool concealed)
+        {
+            concealed = false;
+            if (subject == null) return "something";
+            if (other?.HasTag("Player") != true || subject.HasTag("Player") || !subject.HasTag("Creature"))
+                return subject.GetDisplayName();
+
+            var origin = zone?.GetEntityCell(other);
+            if (origin == null) return subject.GetDisplayName();
+            Cell contact = null;
+            foreach (var cell in zone.GetOccupiedCells(subject))
+            {
+                if (!ThrowTrajectory.IsKnownOwner(cell, subject)) continue;
+                contact = cell;
+                if (Math.Abs(cell.X - origin.X) <= 1 && Math.Abs(cell.Y - origin.Y) <= 1) break;
+            }
+            if (contact == null)
+            {
+                concealed = true;
+                return "something";
+            }
+
+            string name = subject.GetDisplayName();
+            int dx = contact.X - origin.X, dy = contact.Y - origin.Y;
+            if (Math.Abs(dx) > 1 || Math.Abs(dy) > 1 || (dx == 0 && dy == 0)) return name;
+            for (int y = origin.Y - 1; y <= origin.Y + 1; y++)
+            for (int x = origin.X - 1; x <= origin.X + 1; x++)
+            {
+                var cell = zone.GetCell(x, y);
+                if (cell == null || !cell.IsVisible || !cell.Explored) continue;
+                foreach (var candidate in cell.Occupants)
+                {
+                    if (candidate == subject || candidate == other || !cell.ShowsOccupant(candidate)
+                        || !candidate.HasTag("Creature")) continue;
+                    if (string.Equals(candidate.GetDisplayName(), name, StringComparison.OrdinalIgnoreCase))
+                        return name + " (" + SoundingRodPart.Bearing(dx, dy) + ")";
+                }
+            }
+            return name;
+        }
+
         private static void AddRaw(string message)
         {
             Messages.Add(message);

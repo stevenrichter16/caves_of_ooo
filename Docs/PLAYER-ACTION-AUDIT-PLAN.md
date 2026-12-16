@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At Morrowfast, a thrown flask cost the southeast snake 1 HP. A separate automatic response killed the southern snake. Compare what a traveler can learn about the attacker and the response in a crowd versus a lone threat. Check the actual trigger, target, cost and aftermath before deciding whether anything needs to change. Use CombatPile20261216/next-question.txt in the local run folder.
+The traveler at Morrowfast has Shank and Flurry ready. South is injured. Southeast is Soaked. Does the player know whether either condition counts for Shank before committing to a direction? Reuse the three cancellation, activation and Continue checks in next-skill.log. Damage alone cannot establish the bonus. Check the existing effect flags, the actual bonus, cancellation, cost, recovery and target identity. Avoid disclosing hidden effects. See CombatReply20261216/next-question.txt in the local run folder.
+
+## December 16 · Tell neighboring attackers apart in a counterattack
+
+Two sari-snakes shared one name, so a player could easily mistake a reply for a second hit on the chosen target. The player struck southeast for five. The southern snake missed and Rejoinder killed it for four. The messages now distinguish the two. A lone attacker keeps the short name. A physical throw can no longer report a lethal hit after the death or lose its damage to a later heal. [Play evidence](Verification/MachineSystems/CombatReply20261216/README.md)
 
 ## December 16 · Inspect the pile under a nearby creature
 

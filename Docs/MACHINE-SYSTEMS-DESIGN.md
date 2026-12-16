@@ -1,3 +1,7 @@
+## December 16 · Tell neighboring attackers apart in a counterattack
+
+Use the actual participants when naming the two sides of a player exchange. Add a bearing only when another visible neighbor shares a name. Read occupied cells rather than revealing hidden anchors. A concealed opponent should not yield a name, body location or health reading. A launched physical throw reports its own damage when HP changes, before death or recovery can obscure the cause. [Play evidence](Verification/MachineSystems/CombatReply20261216/README.md)
+
 ## December 16 · Inspect the pile under a nearby creature
 
 Treat the exact open pile as the source of information and the action. When a visible item can be selected from an adjacent pile, show its current fill, marks and details there. A heavy item remains inspectable even when it cannot be lifted. Moving or concealing an item cannot move the open row to the new source. Self-directed pickup and ordinary container access keep their own rules. [Play evidence](Verification/MachineSystems/CombatPile20261216/README.md)

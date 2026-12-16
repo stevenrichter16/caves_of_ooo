@@ -147,18 +147,20 @@ namespace CavesOfOoo.Core.Inventory.Commands
             var target = trace.HitEntity;
             if (target == null)
             { MessageLog.Add($"{actor.GetDisplayName()} throws {unit.GetDisplayName()}."); return; }
+            string throwerName = MessageLog.CombatName(actor, target, zone);
+            string targetName = MessageLog.CombatName(target, actor, zone);
             if (!RollThrowAccuracy(actor,unit,target,_rng) && !ThrowingRules.RetryPhysicalAccuracy(launch,actor,_rng))
-            { MessageLog.Add($"{actor.GetDisplayName()} throws {unit.GetDisplayName()} at {target.GetDisplayName()}, but misses!"); return; }
+            { MessageLog.Add($"{throwerName} throws {unit.GetDisplayName()} at {targetName}, but misses!"); return; }
             int raw = GetThrownDamage(actor,unit,target,_rng,ThrowingRules.PenetrationBonusFor(launch,target));
             if (raw <= 0)
-            { MessageLog.Add($"{actor.GetDisplayName()}'s thrown {unit.GetDisplayName()} fails to penetrate {target.GetDisplayName()}'s armor."); return; }
+            { MessageLog.Add($"{throwerName}'s thrown {unit.GetDisplayName()} fails to penetrate {targetName}'s armor."); return; }
             var damage = new Damage(raw); damage.AddAttribute("Thrown");
             var weapon = unit.GetPart<MeleeWeaponPart>();
             if (!string.IsNullOrEmpty(weapon?.Attributes)) damage.AddAttributes(weapon.Attributes);
             int before = target.GetStatValue("Hitpoints",0);
-            CombatSystem.ApplyDamage(target,damage,actor,zone);
+            CombatSystem.ApplyThrownDamage(target,damage,actor,zone,
+                $"{throwerName} throws {unit.GetDisplayName()} at {targetName}");
             int after = target.GetStatValue("Hitpoints",0), actual = Math.Max(0,before-after);
-            MessageLog.Add($"{actor.GetDisplayName()} throws {unit.GetDisplayName()} at {target.GetDisplayName()} for {actual} damage!");
             if (after > 0)
             {
                 OnHitClassEffects.Apply(damage,actual,target,actor,zone,_rng);

@@ -294,13 +294,13 @@ namespace CavesOfOoo.Core
             // attack-chance roll (in PerformBodyPartAwareAttack) succeeds,
             // it swings at full accuracy, matching Qud's real mechanic.
 
-            string attackerName = attacker.GetDisplayName();
+            string attackerName = MessageLog.CombatName(attacker, defender, zone, out bool hiddenSource);
             // The explicit subject survives weapon/hand qualifiers and critical
             // adverbs; the generic log normalizer only sees immediate verbs.
             bool playerSubject = string.Equals(attackerName, "you", StringComparison.OrdinalIgnoreCase);
             string baseHitVerb = playerSubject ? "hit" : "hits";
-            string defenderName = defender.GetDisplayName();
-            string srcTag = attackSourceDesc != null ? $" {attackSourceDesc}" : "";
+            string defenderName = MessageLog.CombatName(defender, attacker, zone, out bool hiddenTarget);
+            string srcTag = !hiddenSource && attackSourceDesc != null ? $" {attackSourceDesc}" : "";
 
             // Hit roll: 1d20 + AgilityMod + HitBonus + SkillBonus vs DV
             // WSP3.2: Skill-driven hit modifier. Sums OnGetToHitModifier
@@ -382,7 +382,7 @@ namespace CavesOfOoo.Core
             if (defenderBody != null)
                 hitPart = SelectHitLocation(defenderBody, rng);
 
-            string partDesc = hitPart != null ? $" in the {hitPart.GetDisplayName()}" : "";
+            string partDesc = !hiddenTarget && hitPart != null ? $" in the {hitPart.GetDisplayName()}" : "";
 
             // Penetration — per-part AV when hit location is known.
             // The MaxBonus cap is now applied INSIDE RollPenetrations (Qud-parity).
@@ -522,7 +522,7 @@ namespace CavesOfOoo.Core
             //   → HP decrement (clamped to ≥ 0)
             //   → HandleDeath if HP <= 0 (which logs "X is killed by Y!").
             string hitVerb = naturalTwenty ? $"{CRITICAL_HIT_TAG}LY {baseHitVerb}" : baseHitVerb;
-            var hitText = new DirectHitText(attackerName, srcTag, hitVerb, defenderName, partDesc);
+            var hitText = new DirectHitText($"{attackerName}{srcTag} {hitVerb} {defenderName}{partDesc}", showHealth: !hiddenTarget);
             var committed = ApplyDamageCore(defender, damage, attacker, zone, audioAttempt, directHit: hitText);
             var result = new MeleeStrikeResult(MeleeStrikeOutcome.Hit, committed.ActualDamage, committed.Killed, provenance);
 
@@ -950,23 +950,32 @@ namespace CavesOfOoo.Core
 
         // Only the direct strike owns this text. A reaction may deal damage of
         // its own before the strike returns, even within the same strike scope.
+        // A launched object still gets its own impact even if the thrower dies in
+        // a callback. No ambient message is available to nested damage events.
+        internal static void ApplyThrownDamage(Entity target, Damage damage, Entity source, Zone zone, string contact)
+        {
+            var text = new DirectHitText(contact, showHealth: false, launched: true);
+            var committed = ApplyDamageCore(target, damage, source, zone, default, directHit: text);
+            if (committed.ActualDamage == 0) text.Report(0, 0);
+        }
+
         private readonly struct DirectHitText
         {
-            private readonly string _attacker, _hand, _verb, _defender, _location;
+            private readonly string _contact;
+            private readonly bool _showHealth;
+            public readonly bool Launched;
 
-            public DirectHitText(string attacker, string hand, string verb, string defender, string location)
+            public DirectHitText(string contact, bool showHealth, bool launched = false)
             {
-                _attacker = attacker;
-                _hand = hand;
-                _verb = verb;
-                _defender = defender;
-                _location = location;
+                _contact = contact;
+                _showHealth = showHealth;
+                Launched = launched;
             }
 
             public void Report(int amount, int remaining)
             {
-                string health = remaining > 0 ? $" ({remaining} HP remaining)" : "";
-                MessageLog.Add($"{_attacker}{_hand} {_verb} {_defender}{_location} for {amount} damage!{health}");
+                string health = _showHealth && remaining > 0 ? $" ({remaining} HP remaining)" : "";
+                MessageLog.Add($"{_contact} for {amount} damage!{health}");
             }
         }
 
@@ -1186,7 +1195,7 @@ namespace CavesOfOoo.Core
                 {
                     if (!directHit.HasValue)
                         periodicText.Report(committed.ActualDamage);
-                    else if (source != null && !IsDeathHandled(source) && source.GetStatValue("Hitpoints", 0) > 0)
+                    else if (directHit.Value.Launched || (source != null && !IsDeathHandled(source) && source.GetStatValue("Hitpoints", 0) > 0))
                         directHit.Value.Report(committed.ActualDamage, target.GetStatValue("Hitpoints", 0));
                 }
                 if (!committed.Killed && committed.ActualDamage > 0)
@@ -1470,8 +1479,8 @@ namespace CavesOfOoo.Core
                 // actual killer for credit and events even when only the cause is known.
                 bool nameSource = periodicCause == null || (killer != target && MessageLog.CanObserve(killer)
                     && killer.SpatialZone == target.SpatialZone && (zone == null || killer.SpatialZone == zone));
-                string killerName = nameSource ? killer?.GetDisplayName() ?? "something" : periodicCause;
-                MessageLog.Add($"{target.GetDisplayName()} is killed by {killerName}!");
+                string killerName = nameSource ? MessageLog.CombatName(killer, target, zone) : periodicCause;
+                MessageLog.Add($"{MessageLog.CombatName(target, killer, zone)} is killed by {killerName}!");
             }
 
             // Award XP: the player as killer, or as leader of the killer's party

@@ -36,6 +36,9 @@ namespace CavesOfOoo.Tests
             var weapon = new MeleeWeaponPart { BaseDamage = outcome == "zero" ? "1d1-1" : "1d1", PenBonus = 0 };
             attacker.AddPart(weapon);
             Assert.True(zone.AddEntity(attacker, 5, 5)); Assert.True(zone.AddEntity(defender, 6, 5));
+            // The exact named contact and health assertions require a visible target.
+            zone.GetCell(5,5).IsVisible = zone.GetCell(5,5).Explored = true;
+            zone.GetCell(6,5).IsVisible = zone.GetCell(6,5).Explored = true;
             string source = qualified ? "[left hand: dagger]" : null;
             string published = null; MessageLog.OnMessage = text => published = text;
             CombatSystem.PerformSingleAttack(attacker, defender, weapon, true, zone,

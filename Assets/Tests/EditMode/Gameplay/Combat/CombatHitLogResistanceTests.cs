@@ -184,6 +184,9 @@ namespace CavesOfOoo.Tests
                 };
             }
             zone.AddEntity(defender, 6, 5);
+            // These assertions describe a witnessed hit including the target's remaining HP.
+            zone.GetCell(5,5).IsVisible = zone.GetCell(5,5).Explored = true;
+            zone.GetCell(6,5).IsVisible = zone.GetCell(6,5).Explored = true;
 
             return (attacker, defender, zone);
         }

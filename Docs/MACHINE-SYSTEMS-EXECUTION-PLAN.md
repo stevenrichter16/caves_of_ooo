@@ -1,3 +1,7 @@
+## December 16 · Tell neighboring attackers apart in a counterattack
+
+CombatReply20261216 separates a directed southeast hit from the automatic response to a miss from the south. A clear throw cost its target one HP before death and one XP award. A wine-leaf sundew intercepted a different throw. Eight paid branches survived Continue. All 1,905 focused checks passed. Private Mac only. Next consider how players recognize which visible conditions count for a skill. [Play evidence](Verification/MachineSystems/CombatReply20261216/README.md)
+
 ## December 16 · Inspect the pile under a nearby creature
 
 CombatPile20261216 revisits the dropped flask from CombatQuickThrow20261216. Inspecting beside the snake costs no time. The retained source also covers whole-stack pickup and Take All across callbacks. 703 focused cases passed, including inspection of 384 visible takeable types. This is a private Mac verification. Next compare the automatic response to another attacker. [Play evidence](Verification/MachineSystems/CombatPile20261216/README.md)
