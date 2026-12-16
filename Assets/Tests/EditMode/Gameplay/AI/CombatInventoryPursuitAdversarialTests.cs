@@ -19,6 +19,158 @@ namespace CavesOfOoo.Tests
         void Turn(Entity actor)=>actor.FireEventAndRelease(GameEvent.New("TakeTurn"));
         void Screen(int x) { for(int y=0;y<Zone.Height;y++)f.Zone.TileState.WriteCloud(x,y,"smoke",20); }
 
+        void Disclose(Entity actor)
+        {
+            foreach (var cell in f.Zone.GetOccupiedCells(actor))
+                cell.Explored = cell.IsVisible = true;
+        }
+
+        static string[] Notices() => MessageLog.GetAllEntries().Select(m => m.Text)
+            .Where(t => t.Contains("loses sight") || t.Contains("sees ") || t.Contains("hear")).ToArray();
+
+        [TestCase("visible", true)]
+        [TestCase("hidden quarry", false)]
+        [TestCase("hidden pursuer", false)]
+        [TestCase("unexplored quarry", false)]
+        [TestCase("unexplored pursuer", false)]
+        [TestCase("concealed quarry", false)]
+        [TestCase("concealed pursuer", false)]
+        [TestCase("quarry edge", true)]
+        [TestCase("pursuer edge", true)]
+        public void PursuitNotice_RequiresAnObservedPartOfEachCreature(string view, bool witnessed)
+        {
+            var actor = f.Actor(skills: "");
+            var target = f.Actor(17, 10, skills: "");
+            target.GetPart<RenderPart>().DisplayName = "Copperstripe";
+            Entity subject = view.Contains("pursuer") ? actor : target;
+            if (view.Contains("edge"))
+            {
+                var origin = f.Zone.GetEntityCell(subject);
+                f.Zone.RemoveEntity(subject);
+                subject.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;0,1" });
+                Assert.True(f.Zone.AddEntity(subject, origin.X, origin.Y));
+            }
+            void Observe()
+            {
+                Disclose(actor);
+                Disclose(target);
+                var anchor = f.Zone.GetEntityCell(subject);
+                if (view.Contains("hidden") || view.Contains("edge")) anchor.IsVisible = false;
+                if (view.Contains("unexplored")) anchor.Explored = false;
+                if (view.Contains("concealed")) subject.GetPart<RenderPart>().Visible = false;
+            }
+
+            var goal = Hunt(actor, target);
+            goal.TakeAction();
+            Screen(14);
+            Observe();
+            MessageLog.Clear();
+            goal.TakeAction();
+            Assert.True(goal.Searching);
+            Assert.AreEqual(5, goal.SearchRemaining);
+            Assert.AreEqual(17, goal.LastSeenX);
+            string hunter = actor.GetDisplayName();
+            CollectionAssert.AreEqual(witnessed ? new[] { hunter + " loses sight of Copperstripe." }
+                : Array.Empty<string>(), Notices());
+            Observe();
+            goal.TakeAction();
+            Assert.AreEqual(4, goal.SearchRemaining);
+            Assert.AreEqual(witnessed ? 1 : 0, Notices().Length, "A continued search is silent.");
+
+            for (int y = 0; y < Zone.Height; y++) f.Zone.TileState.Clear(14, y);
+            Observe();
+            MessageLog.Clear();
+            goal.TakeAction();
+            Assert.False(goal.Searching);
+            Assert.AreEqual(KillGoal.MaximumSearchActions, goal.SearchRemaining);
+            CollectionAssert.AreEqual(witnessed ? new[] { hunter + " sees Copperstripe again." }
+                : Array.Empty<string>(), Notices());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PursuitNotice_PlayerCanTellWhetherCoverWorkedWithoutBeingPromisedASearch(bool withdraw)
+        {
+            var actor = f.Actor(skills: "");
+            var target = f.Target(16, 10);
+            var goal = Hunt(actor, target);
+            goal.TakeAction();
+            if (withdraw)
+            {
+                actor.GetPart<BrainPart>().FleeThreshold = .25f;
+                actor.GetStat("Hitpoints").BaseValue = 10;
+            }
+            Disclose(actor);
+            Screen(13);
+            MessageLog.Clear();
+            goal.TakeAction();
+            CollectionAssert.AreEqual(new[] { actor.GetDisplayName() + " loses sight of you." }, Notices());
+            Assert.AreEqual(withdraw, goal.Abandoned);
+            if (withdraw) return;
+            for (int y = 0; y < Zone.Height; y++) f.Zone.TileState.Clear(13, y);
+            Disclose(actor);
+            goal.TakeAction();
+            Assert.AreEqual(actor.GetDisplayName() + " sees you again.", Notices().Last());
+        }
+
+        [TestCase("PaleStalker")]
+        [TestCase("PaleMatriarch")]
+        public void PursuitNotice_SoundHuntersLoseAQuietTravelerAndHearANewStepThroughCover(string blueprint)
+        {
+            var actor = f.Factory.CreateEntity(blueprint);
+            Assert.True(f.Zone.AddEntity(actor, 10, 10));
+            var brain = actor.GetPart<BrainPart>();
+            brain.CurrentZone = f.Zone;
+            brain.Rng = new Random(901);
+            var target = f.Target(15, 10);
+            var goal = Hunt(actor, target);
+            Screen(13);
+            Noise.Mark(target);
+            goal.TakeAction();
+            Assert.True(goal.HasLastSeen);
+            Disclose(actor);
+            MessageLog.Clear();
+            target.IntProperties.Remove(Noise.Property);
+            goal.TakeAction();
+            Assert.True(goal.Searching);
+            Disclose(actor);
+            Noise.Mark(target);
+            goal.TakeAction();
+            Assert.False(goal.Searching);
+            var name = actor.GetDisplayName();
+            CollectionAssert.AreEqual(new[] { name + " can no longer hear you.", name + " hears you again." }, Notices());
+        }
+
+        sealed class EyesFirst : Part, IPerceptionBehavior
+        {
+            public override string Name => "EyesFirst";
+            public int Checks;
+            public bool TryPerceive(Entity other, Zone zone, out bool perceived)
+            {
+                Checks++;
+                perceived = false;
+                return false;
+            }
+        }
+
+        [Test] public void PursuitNotice_OnlyTheActiveSenseCountsAndReportingDoesNotSampleAgain()
+        {
+            var actor = f.Actor(skills: "");
+            var eyes = new EyesFirst();
+            actor.AddPart(eyes);
+            actor.AddPart(new HuntsBySoundPart());
+            var target = f.Target(16, 10);
+            var goal = Hunt(actor, target);
+            goal.TakeAction();
+            Disclose(actor);
+            Screen(14);
+            MessageLog.Clear();
+            int before = eyes.Checks;
+            goal.TakeAction();
+            Assert.AreEqual(before + 1, eyes.Checks);
+            CollectionAssert.AreEqual(new[] { actor.GetDisplayName() + " loses sight of you." }, Notices());
+        }
+
         [TestCase(0)][TestCase(-1)][TestCase(int.MinValue)]
         public void NonpositiveSavedBudgetCannotStartAnotherHiddenSearch(int budget)
         {
@@ -107,7 +259,7 @@ namespace CavesOfOoo.Tests
             try
             {
                 Diag.SetChannel("ai",true);var actor=f.Actor(skills:"");var target=f.Target(16,10);Hunt(actor,target);Turn(actor);
-                Screen(12);f.Zone.GetEntityCell(actor).IsVisible=actorVisible;MessageLog.Clear();Turn(actor);
+                Screen(12);f.Zone.GetEntityCell(actor).Explored=true;f.Zone.GetEntityCell(actor).IsVisible=actorVisible;MessageLog.Clear();Turn(actor);
                 Assert.AreEqual(1,DiagQuery.Apply(new DiagQuery.Filter{Category="ai",Kind="PursuitLostSight",Actor=actor.ID}).Records.Count);
                 Assert.AreEqual(actorVisible,MessageLog.GetAllEntries().Any(m=>m.Text.Contains("loses sight")));
                 for(int y=0;y<Zone.Height;y++)f.Zone.TileState.Clear(12,y);Turn(actor);

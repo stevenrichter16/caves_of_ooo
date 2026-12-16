@@ -1,3 +1,7 @@
+## December 16 · Who can you see in a chase?
+
+A pursuit message belongs to its onlooker. Only name a chase when the hunter and its target are both visible or are the player. One visible part of a large creature counts. Describe what the hunter noticed through sight or hearing. Its next action can still be a retreat or treatment. No change to targeting, time, memory, saved data or machine requirements. [Play evidence](Verification/MachineSystems/CombatPursuit20261216/README.md)
+
 ## December 16 · Where did the blow land?
 
 Report a physical location for a hit to a shared hand covering or one positioned foot. Only name existing hands and never infer a side or infer that the target owns gloves. The selected body part still decides protection and reactions. No equipment, combat balance, save or machine dependency changed. [Play evidence](Verification/MachineSystems/CombatContact20261216/README.md)

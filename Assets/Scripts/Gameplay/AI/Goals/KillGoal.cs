@@ -72,7 +72,7 @@ namespace CavesOfOoo.Core
                 bool reacquired = Searching;
                 HasLastSeen = true; LastSeenX = observed.X; LastSeenY = observed.Y;
                 SearchRemaining = MaximumSearchActions; Searching = false;
-                if (reacquired) Announce("PursuitReacquired", "sees " + Target.GetDisplayName() + " again.");
+                if (reacquired) Announce(reacquired: true);
             }
             else
             {
@@ -83,7 +83,7 @@ namespace CavesOfOoo.Core
                 if (!Searching)
                 {
                     Searching = true;
-                    Announce("PursuitLostSight", "loses sight of " + Target.GetDisplayName() + " and searches its last position.");
+                    Announce(reacquired: false);
                 }
                 SearchRemaining--;
             }
@@ -182,15 +182,33 @@ namespace CavesOfOoo.Core
             Think("search ended: " + reason);
         }
 
-        private void Announce(string kind, string text)
+        // The hunter and the traveler can perceive different things. A visible
+        // edge of a large creature counts even when its anchor is behind cover.
+        private bool Witnessed(Entity actor)
+        {
+            if (actor.HasTag("Player")) return true;
+            foreach (var cell in CurrentZone.GetOccupiedCells(actor))
+                if (ThrowTrajectory.IsKnownOwner(cell, actor)) return true;
+            return false;
+        }
+
+        private void Announce(bool reacquired)
         {
             if (Diag.IsChannelEnabled("ai"))
-                Diag.Record("ai", kind, ParentEntity, Target,
+                Diag.Record("ai", reacquired ? "PursuitReacquired" : "PursuitLostSight", ParentEntity, Target,
                     new { lastSeenX = LastSeenX, lastSeenY = LastSeenY, remaining = SearchRemaining });
+
+            // Report the transition only. Treatment or retreat can replace the
+            // search step, and sampling perception again could change the result.
+            bool hearing = CreatureBehaviors.PerceptionOf(ParentEntity) is HuntsBySoundPart;
+            string verb = hearing
+                ? (reacquired ? "hears" : "can no longer hear")
+                : (reacquired ? "sees" : "loses sight of");
+            string what = Target.HasTag("Player") ? "you" : Target.GetDisplayName();
+            string text = verb + " " + what + (reacquired ? " again." : ".");
             Think(text);
-            if (CurrentZone?.GetEntityCell(ParentEntity)?.IsVisible == true
-                && ParentEntity.GetPart<RenderPart>()?.Visible != false)
-                MessageLog.Add(ParentEntity.GetDisplayName() + " " + text);
+            if (Witnessed(ParentEntity) && Witnessed(Target))
+                MessageLog.Add(MessageLog.CombatName(ParentEntity, Target, CurrentZone) + " " + text);
         }
     }
 }

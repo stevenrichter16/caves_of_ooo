@@ -1,3 +1,7 @@
+## December 16 · Who can you see in a chase?
+
+The yard scrabbler lost the traveler at 487 and spotted them again at 497. It no longer named an unseen third party during a search or reacquisition. Visible participants still gave both cues. Five fresh Continue branches and 609 focused checks passed. A copied traveler resumed at 24337. A separate question remains about how long a step can be heard. [Play evidence](Verification/MachineSystems/CombatPursuit20261216/README.md)
+
 ## December 16 · Where did the blow land?
 
 A yard encounter and a private marsh comparison retained the same four first attacks, including an unchanged left hand and a single frog foot. The log now names hands even when no gloves are worn. All 612 focused tests and four branch reloads passed. The separate traveler copy continued at 24337. Older frog templates with humanoid bodies need separate review. [Play evidence](Verification/MachineSystems/CombatContact20261216/README.md)

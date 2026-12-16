@@ -1,3 +1,7 @@
+## December 16 · Who can you see in a chase?
+
+Keep an actor’s own perception separate from the information the player receives. A scrabbler searched the same remembered square with and without a visible message. Tests also covered pale stalker and matriarch hearing. No change to routing, shipments or the 45 acceptance gates. [Play evidence](Verification/MachineSystems/CombatPursuit20261216/README.md)
+
 ## December 16 · Where did the blow land?
 
 A shared clothing slot should describe the hands it protects in the combat log. The same distinction applies to individual animal feet. The audit exercised 137 authored bodies and four matched private encounters. The 45 requirements and machine delivery gates are unchanged. [Play evidence](Verification/MachineSystems/CombatContact20261216/README.md)

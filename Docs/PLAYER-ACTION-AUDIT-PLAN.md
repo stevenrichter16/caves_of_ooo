@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At the dispatch yard a scrabbler lost sight of the traveler and searched “its last position.” Check which last position the message describes and whether a visible pursuer can disclose a hidden stranger. See CombatContact20261216/next-question.txt and next-design.txt in the local run folder. Keep older frog templates and saved anatomy as a separate question.
+A step at 507 registered noise. A sound-hunting test creature kept searching its old square anyway. Compare a real pale stalker and matriarch after an ordinary step and a wait, at different points in the turn order. Check quiet footing, stale noise, changes of position and Continue before changing the rule. See CombatPursuit20261216/next-question.txt and next-design.txt. Keep older frog bodies a separate review. A separate hit at 517 still named concealed Copperstripe. See CombatPursuit20261216/fixed-regain-hidden-again/further.txt and address direct impact reporting independently.
+
+## December 16 · Who can you see in a chase?
+
+The log promised a search of “its last position” even when the creature could withdraw. It also named a hidden target. The log now says when a visible hunter loses or regains sight of you. A hunter using sound can instead report losing or hearing you. The scrabbler still moved from 64,16 to 65,16 after Continue while the unseen target moved elsewhere. Five reloads and 609 focused checks passed. [Play evidence](Verification/MachineSystems/CombatPursuit20261216/README.md)
 
 ## December 16 · Where did the blow land?
 
