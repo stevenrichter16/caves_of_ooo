@@ -67,6 +67,7 @@ namespace CavesOfOoo.Core
                 && ReferenceEquals(MatchingFollow(brain, leader), goal));
             transaction.AfterCommit(() =>
             {
+                if (stay) EndPursuit(follower);
                 // A timed-out follower may have no follow goal. Restoring one
                 // also gives a newly ordered stay its persistent idle owner.
                 if (MatchingFollow(brain, leader) == null)
@@ -83,6 +84,23 @@ namespace CavesOfOoo.Core
                 catch { transaction.Rollback(); return Reject(leader, follower, "order-changed-before-commit"); }
             }
             return true;
+        }
+
+        // Stay already makes every hunt finish. Retire it now so its target
+        // cannot block requests until the recruit's next scheduled turn.
+        internal static void EndPursuit(Entity follower)
+        {
+            if (!IsStaying(follower)) return;
+            var brain = follower.GetPart<BrainPart>();
+            bool windingUp = follower.GetPart<CommittedMeleePart>()?.IsWindingUp == true;
+            for (int i = brain.GoalCount - 1; i >= 0; i--)
+            {
+                if (!(brain.PeekGoalAt(i) is KillGoal hunt)) continue;
+                // A paid strike still needs the target. Leave its cleanup to
+                // the normal pop after recovery, even if Follow comes first.
+                if (windingUp) hunt.Abandoned = true;
+                else brain.RemoveGoal(hunt);
+            }
         }
 
         private static FollowLeaderGoal MatchingFollow(BrainPart brain, Entity leader)

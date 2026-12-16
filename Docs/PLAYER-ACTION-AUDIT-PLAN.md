@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-During a fight, can an injured recruit step aside when asked? Compare following and Stay, an open retreat and a hazardous one, the next companion turn and Continue. Check what the player is promised first.
+Can I tell where Glacial Wall will leave a gap before I spend my turn? Try a clear passage, an occupied center or flank, a pillar and a diagonal. Compare an ordinary retreat, cover, actual movement and melting through Continue.
+
+## December 16 · Step aside as soon as the chase ends
+
+**Attempt.** Stop Kesset’s chase and ask for a clear path. **Before.** The recruit agreed to stay but kept the target until the next turn, hiding the request and pack actions. **Fix.** Retire that pursuit on commit and on older saves with the same pending order. **Example.** At 2280 the bump points to Interact. Kesset moves at 2290 and the traveler crosses at 2300. Walking around instead keeps the chase active. **Coverage.** 759 checks, private keyboard, mouse and gamepad, four encounter reloads and one isolated traveler. One recruit and controlled comparisons. A paid attack still owns its turn. [Play record and limits](Verification/MachineSystems/CombatCompanionPassage20261216/README.md).
 
 ## December 16 · Can the glowmaw strike before it drops?
 

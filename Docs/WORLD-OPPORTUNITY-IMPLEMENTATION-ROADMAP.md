@@ -1,3 +1,7 @@
+## December 16 · Step aside as soon as the chase ends
+
+A traveler can walk around a pursuing recruit or ask them to stay, inspect supplies and ask for one clear step. The order and inspection are free. Moving aside and walking through each cost an action. Clear ground can still leave the recruit in reach of an attacker. [Play record and limits](Verification/MachineSystems/CombatCompanionPassage20261216/README.md).
+
 ## December 16 · Can the glowmaw strike before it drops?
 
 A solid divider now gives useful cover from a ceiling ambush. The same glowmaw can still reach a clear landing through a side opening. Looking across the cave reveals the floor without naming a concealed creature. [Play record and limits](Verification/MachineSystems/CombatAmbush20261216/README.md).

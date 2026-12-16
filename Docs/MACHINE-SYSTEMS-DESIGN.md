@@ -1,3 +1,7 @@
+## December 16 · Step aside as soon as the chase ends
+
+When a recruit commits to Stay, end the old pursuit before the next request. The same rule applies when loading an earlier save between the order and the next turn. Preserve a paid attack, unrelated duties and local defense. A request to clear a path still goes through the ordinary movement and terrain checks. No change to the machine roster or acceptance gates. [Play record and limits](Verification/MachineSystems/CombatCompanionPassage20261216/README.md).
+
 ## December 16 · Can the glowmaw strike before it drops?
 
 A creature lying in wait owns its turn through the same pending behavior check used for an airborne stoop. While the glowmaw waits, ordinary hunting cannot move it or start an attack. The ceiling path to a landing must be clear of walls and sealed corners. Leaving one real opening can still allow an ambush. [Play record and limits](Verification/MachineSystems/CombatAmbush20261216/README.md).

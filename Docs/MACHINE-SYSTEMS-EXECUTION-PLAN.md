@@ -1,3 +1,7 @@
+## December 16 · Step aside as soon as the chase ends
+
+Kesset now offers Step aside and pack access immediately after Stay, including an older save made before the recruit’s next turn. The private Mac comparison covered following, a detour, water blocking all landings and defense under attack. Four fresh encounter reloads, a separate traveler copy and 759 focused checks passed. The public Mac remains at fbe40f122. Next compare Glacial Wall’s promised cover with the actual gaps and duration. [Play record and limits](Verification/MachineSystems/CombatCompanionPassage20261216/README.md).
+
 ## December 16 · Can the glowmaw strike before it drops?
 
 A real glowmaw on the floor below the stairs now drops before attacking. The controlled sealed case kept 27 HP, while the open path and gap each left 16. The private Mac run included four fresh encounter reloads and an isolated traveler. Final focused run passed 471 checks with one opt-in skip. The public app remains at fbe40f122. [Play record and limits](Verification/MachineSystems/CombatAmbush20261216/README.md).

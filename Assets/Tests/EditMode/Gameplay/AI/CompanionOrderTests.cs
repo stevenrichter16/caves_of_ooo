@@ -358,6 +358,102 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(false)] [TestCase(true)]
+        public void StayReleasesCompanionRequestsBeforeAnotherTurnEvenDuringSearch(bool searching)
+        {
+            foreach (int x in new[] { 10, 11, 12 })
+                zone.GetCell(x, 10).IsVisible = zone.GetCell(x, 10).Explored = true;
+            Assert.True(Has(CompanionManagementActions.PackCommand));
+            Assert.True(Has(CompanionManagementActions.StepAsideCommand));
+            var brain = follower.GetPart<BrainPart>();
+            var enemy = Threat(15);
+            brain.Target = enemy;
+            brain.PushGoal(new KillGoal(enemy) { Searching = searching, HasLastSeen = true, SearchRemaining = 5 });
+            if (searching) brain.SightRadius = 1;
+            Assert.False(Has(CompanionManagementActions.PackCommand));
+            Assert.False(Has(CompanionManagementActions.StepAsideCommand));
+            Assert.True(InventorySystem.PerformAction(leader, follower, Stay, zone));
+            Assert.True(Has(CompanionManagementActions.PackCommand));
+            Assert.True(Has(CompanionManagementActions.StepAsideCommand));
+            Assert.Null(brain.Target);
+            Assert.AreEqual((11, 10), zone.GetEntityPosition(follower));
+            Assert.True(Command(Follow));
+            Assert.False(brain.HasGoal<KillGoal>(), "Changing back before the next turn must not revive the hunt.");
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void LoadBetweenOrderAndNextActionRetiresOnlyTheStoppedHunt(bool staying)
+        {
+            var brain = follower.GetPart<BrainPart>();
+            var enemy = Threat(15);
+            brain.Target = enemy;
+            brain.PushGoal(new KillGoal(enemy));
+            // An older save can still hold a pursuit that Stay ended before the next turn.
+            follower.GetEffect<RecruitedEffect>().StayHere = staying;
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(follower);
+            var restored = loaded.GetPart<BrainPart>();
+            Assert.AreEqual(staying, CompanionOrders.IsStaying(loaded));
+            Assert.AreEqual(!staying, restored.HasGoal<KillGoal>());
+            Assert.AreEqual(!staying, restored.Target != null);
+            Assert.AreSame(restored.PartyLeader, restored.FindGoal<FollowLeaderGoal>().Leader);
+        }
+
+        [Test]
+        public void FailedStayLeavesTheActivePursuitIntact()
+        {
+            var brain = follower.GetPart<BrainPart>();
+            var enemy = Threat(15);
+            var hunt = new KillGoal(enemy);
+            brain.Target = enemy;
+            brain.PushGoal(hunt);
+            leader.AddPart(new ThrowAfterAction());
+            Assert.False(InventorySystem.PerformAction(leader, follower, Stay, zone));
+            Assert.False(CompanionOrders.IsStaying(follower));
+            Assert.AreSame(hunt, brain.PeekGoal());
+            Assert.AreSame(enemy, brain.Target);
+            Assert.False(hunt.Finished());
+        }
+
+        [Test]
+        public void StayKeepsUnrelatedDutyAndDoesNotClearAnotherTarget()
+        {
+            var brain = follower.GetPart<BrainPart>();
+            var hunt = new KillGoal(Threat(15));
+            var duty = new WaitGoal(3);
+            brain.PushGoal(hunt);
+            brain.PushGoal(duty);
+            var other = Creature("other", 14, 10);
+            brain.Target = other;
+            Assert.True(Command(Stay));
+            Assert.AreSame(duty, brain.PeekGoal());
+            Assert.AreSame(other, brain.Target);
+            Assert.False(brain.HasGoal<KillGoal>());
+            Assert.False(Has(CompanionManagementActions.StepAsideCommand));
+        }
+
+        [Test]
+        public void StayCannotFreeACompanionInTheMiddleOfAnAlreadyPaidStrike()
+        {
+            var brain = follower.GetPart<BrainPart>();
+            var swing = new CommittedMeleePart();
+            follower.AddPart(swing);
+            var enemy = Threat();
+            brain.PushGoal(new KillGoal(enemy));
+            Assert.True(swing.TryBegin(enemy, zone));
+            Assert.True(Command(Stay));
+            Assert.True(swing.IsWindingUp);
+            Assert.AreSame(enemy, brain.Target);
+            Assert.False(Has(CompanionManagementActions.StepAsideCommand));
+            Assert.True(swing.AdvancePendingAction(zone, new Random(1)));
+            Assert.True(swing.IsRecovering);
+            follower.FireEventAndRelease(GameEvent.New("EndTurn"));
+            Turn();
+            follower.FireEventAndRelease(GameEvent.New("EndTurn"));
+            Assert.False(swing.IsRecovering);
+            Turn();
+            Assert.Null(brain.Target);
+        }
+
+        [TestCase(false)] [TestCase(true)]
         public void Order_StayEndsAnActivePursuitOrLastSeenSearch(bool hidden)
         {
             var brain = follower.GetPart<BrainPart>();

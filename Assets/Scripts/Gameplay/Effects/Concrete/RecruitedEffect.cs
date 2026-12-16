@@ -54,6 +54,13 @@ namespace CavesOfOoo.Core
         // or a later employer. Older saves have no pending response.
         public Entity PendingAttacker;
 
+        public override void FinalizeLoad(SaveReader reader)
+        {
+            // Older saves can sit between the order and the first AI turn.
+            if (StayHere && Owner?.GetEffect<RecruitedEffect>() == this)
+                CompanionOrders.EndPursuit(Owner);
+        }
+
         public override void OnTurnEnd(Entity target)
         {
             // A skipped turn (stun, truce, other duty) spends the opportunity
