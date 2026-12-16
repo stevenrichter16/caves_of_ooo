@@ -260,6 +260,82 @@ namespace CavesOfOoo.Tests
             finally { HarvestablePart.Factory = factory; }
         }
 
+        [TestCase("north")] [TestCase("east")] [TestCase("south")] [TestCase("west")]
+        [TestCase("exit")] [TestCase("water")] [TestCase("danger")]
+        public void UnderfootHasOneTrailChoiceAndEveryNoteSpendsOneSilverSand(string note)
+        {
+            var floor = Place("Rubble", 10, 10);
+            var sand = Carry("SilverSand");
+            sand.GetPart<StackerPart>().StackCount = 2;
+            var cell = Zone.GetCell(10, 10);
+            var top = WorldMenuLayout.Target(floor, cell, Actor);
+            Assert.False(top.Any(row => row.Command.StartsWith("MakeTrailMark|")));
+            var parent = top.Single(row => row.Display == "mark trail (1 silver sand) >>");
+            Assert.True(WorldInteractionSystem.IsToolGroupCommand(parent.Command));
+            Assert.That(parent.Hint, Does.Contain("note"));
+            Assert.True(top.Any(row => row.Command.StartsWith("ScatterGrit|")));
+            Assert.False(CellMenu(11, 10).Any(row => row.Command == parent.Command));
+            var heading = WorldInteractionSystem.ToolGroupHeading(parent.Command);
+            var children = WorldMenuLayout.Children(cell, Actor, heading, floor, false);
+            CollectionAssert.AreEquivalent(new[] { "north", "east", "south", "west", "water", "danger", "exit", "<< back" },
+                children.Select(row => row.Display));
+            Assert.That(children.Last().Command, Does.StartWith(WorldInteractionSystem.ToolGroupBackPrefix));
+            Assert.AreEqual(2, Count("SilverSand"));
+            Assert.AreEqual(7, Actions(sand).Count(row => row.Command.StartsWith("MakeTrailMark|") && row.Display.Contains("1 silver sand")));
+            var child = children.Single(row => row.Display == note);
+            Assert.AreSame(sand, child.Via);
+            Assert.AreEqual(ActionTime.OneAction, child.Time);
+            Assert.That(child.Hint, Does.Contain("1 silver sand"));
+            Assert.True(ChooseRow(child, 10, 10));
+            Assert.AreEqual(1, Count("SilverSand"));
+            Assert.AreEqual(note, cell.Objects.Single(o => o.HasPart<TrailMarkPart>()).GetPart<TrailMarkPart>().Note);
+            Assert.False(ChooseRow(child, 10, 10));
+            Assert.AreEqual(1, Count("SilverSand"));
+        }
+
+        [Test]
+        public void TrailSubmenuRechecksTheFloorAndKeepsTheBlockedExplanationAtTopLevel()
+        {
+            var floor = Place("Rubble", 10, 10);
+            var sand = Carry("SilverSand");
+            var cell = Zone.GetCell(10, 10);
+            var parent = CellMenu(10, 10).Single(row => row.Display == "mark trail (1 silver sand) >>");
+            var heading = WorldInteractionSystem.ToolGroupHeading(parent.Command);
+            var old = WorldMenuLayout.Children(cell, Actor, heading, floor, false).Single(row => row.Display == "exit");
+            Place("Torch", 10, 10);
+            Assert.False(ChooseRow(old, 10, 10));
+            Assert.False(WorldMenuLayout.Children(cell, Actor, heading, floor, false).Any(row => row.Command.StartsWith("MakeTrailMark|")));
+            var rows = CellMenu(10, 10);
+            Assert.False(rows.Any(row => row.Command == parent.Command));
+            Assert.That(rows.Single(row => row.DisabledCode == "trail_ground").DisabledReason, Does.Contain("clear"));
+            Assert.True(Pack.Objects.Contains(sand));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void MarkedSandKeepsTheChosenStackAndCannotPayForAPreviousTile(bool move)
+        {
+            var floor = Place("Rubble", 10, 10);
+            var keep = Carry("SilverSand");
+            keep.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 2, Text = "Keep" });
+            var use = Carry("SilverSand");
+            use.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 4, Text = "Trail" });
+            var parent = CellMenu(10, 10).Single(row => row.Display == "mark trail (1 silver sand) >>");
+            var children = WorldMenuLayout.Children(Zone.GetCell(10, 10), Actor,
+                WorldInteractionSystem.ToolGroupHeading(parent.Command), floor, false);
+            var exits = children.Where(row => row.Display.StartsWith("exit")).ToArray();
+            Assert.AreEqual(2, exits.Length);
+            var choice = exits.Single(row => row.Display.Contains("Trail"));
+            Assert.AreSame(use, choice.Via);
+            if (move)
+            {
+                Assert.True(Zone.RemoveEntity(Actor));
+                Assert.True(Zone.AddEntity(Actor, 11, 10));
+            }
+            Assert.AreEqual(!move, ChooseRow(choice, 10, 10));
+            Assert.AreEqual(move, Pack.Objects.Contains(use));
+            Assert.True(Pack.Objects.Contains(keep));
+        }
+
         [Test] public void TrailNotePreviewReplacesStaleQuotesAndRecoversEveryChoice()
         {
             Bed(10, 10, false);

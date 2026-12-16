@@ -1,3 +1,7 @@
+## December 15 · Seven notes, one trail menu
+
+On the upper cave landing, opening the list and backing out kept tick 9410. The ground and pack branches each paid one silver sand and left the same Exit note at 9420. Fresh Continue retained it. Brushing removed it without a refund. 615 focused tests passed, independent reviews and private traveler-copy Continue complete. Public Mac unchanged. [Play evidence](Verification/MachineSystems/TrailNoteMenu20261215/README.md)
+
 ## December 15 · Pack the catch without a fire
 
 The Stump and Sumphold showed different missing ingredients. A matched private comparison supplied the second fish, then both menus exchanged the same pair and salt for one 1 lb meal. Continue retained the meal, then its consumption and health. 586 focused passes, independent reviews and an isolated traveler copy. The public Mac remains at d6a71f6fe. [Play evidence](Verification/MachineSystems/PerchFieldSalt20261215/README.md)

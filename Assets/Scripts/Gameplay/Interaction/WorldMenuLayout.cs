@@ -181,7 +181,7 @@ namespace CavesOfOoo.Core
             foreach (var row in rows)
             {
                 var item = row.WorldMenuInput ?? row.IgnitionSource ?? row.Via;
-                if (item == null || row.Shared) continue;
+                if (item == null || row.Shared || !string.IsNullOrEmpty(row.WorldMenuChoice)) continue;
                 if (string.IsNullOrWhiteSpace(row.Hint)) row.Hint = row.Display;
                 string name = InventoryPart.GetUnitDisplayName(item);
                 row.Display = row.Group is ToolGroups.Condense or ToolGroups.Cook ? StorageLabels.WithMark(item, name) : name;

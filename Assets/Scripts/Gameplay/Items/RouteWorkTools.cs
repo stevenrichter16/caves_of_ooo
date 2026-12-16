@@ -15,6 +15,7 @@ namespace CavesOfOoo.Core
         {
             internal Entity Actor; internal Zone Zone; internal Cell Cell;
             internal Entity WorldTarget;
+            internal string Group, WorldChoice;
             internal Action Resolve;
             internal string Key,Label,Hint,Command; internal Entity[] Claims=Array.Empty<Entity>();
             internal ActionTime Time = ActionTime.OneAction;
@@ -40,6 +41,8 @@ namespace CavesOfOoo.Core
                 if(q.Command==null)q.Command=q.Key+"|"+Guid.NewGuid().ToString("N");
                 if(retain)cache[q.Command]=q;
                 var row=rows.AddActionWithHint("RouteWork",q.Label,q.Command,q.Hint,'\0',priority,false,q.Time);
+                if (q.Group != null) row.InGroup(q.Group);
+                row.WorldMenuChoice = q.WorldChoice;
                 if(q.WorldTarget!=null)row.AtVisibleEntity(zone,q.WorldTarget);
                 else if(packSource==null)row.AtCell(q.Cell.X,q.Cell.Y);
             }
@@ -258,7 +261,8 @@ namespace CavesOfOoo.Core
                     && !pack.Objects.Any(e=>e==mark || e?.ID==mark.ID) && !pack.EquippedItems.Values.Any(e=>e==mark || e?.ID==mark.ID)
                     && Floor(zone,origin,actor,mark);
                 yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=origin,Key="MakeTrailMark|"+note,Label="mark "+note+" here (1 silver sand)",
-                    Hint="Leaves your own navigation note. It verifies no exit, water or danger; brushing it away returns no sand.",Before=Before,After=After,Apply=tx=>
+                    Group = ToolGroups.TrailMark, WorldChoice = note,
+                    Hint="Spend 1 silver sand to leave your own note. Brushing it away returns no sand.",Before=Before,After=After,Apply=tx=>
                     {
                         mark=factory.CreateEntity("TrailMark");part=mark?.GetPart<TrailMarkPart>();outputPhysics=mark?.GetPart<PhysicsPart>();
                         sameMark=mark==null?null:RouteWorkMenu.Identity(mark);

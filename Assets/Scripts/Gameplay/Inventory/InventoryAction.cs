@@ -67,6 +67,8 @@ namespace CavesOfOoo.Core
         public IReadOnlyList<(string Label, InventoryAction Action)> WorldMenuOptions { get; internal set; }
         public string WorldMenuAside { get; internal set; }
         internal Entity WorldMenuInput;
+        // Some submenus select a result (for example, a trail direction), not a different carried item.
+        internal string WorldMenuChoice;
         internal string WorldMenuItemAside;
         internal Entity VisibleWorldTarget;
 
@@ -210,6 +212,7 @@ namespace CavesOfOoo.Core
     /// <summary>The headings producers put placement-style rows under, so rows from different parts that are the same kind of work (a hush strip, a spring trap and a cord snare are all "lay a device") group together.</summary>
     public static class ToolGroups
     {
+        public const string TrailMark = "mark trail";
         public const string Lay = "lay a device here", SetDown = "set down a kit here", Pour = "pour", Spread = "spread a material here",
             Fill = "fill a vessel", Condense = "condense water", Plant = "plant a seed here", Cook = "cook food here", Ignite = "ignite", Extinguish = "put out fire", CoolFire = "cool or put out fire";
     }

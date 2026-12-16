@@ -1,3 +1,7 @@
+## December 15 · Seven notes, one trail menu
+
+The underfoot menu groups seven personal trail notes by the message they will leave. Keep the one-measure cost visible, with direct Scatter access and a single refusal on blocked ground. A marked input still identifies its own stack. [Play evidence](Verification/MachineSystems/TrailNoteMenu20261215/README.md)
+
 ## December 15 · Pack the catch without a fire
 
 A carried pale-salt now offers the same one-action curing choice as a fresh catch. Show only real species pairings and the marks on the chosen goods. Keep one meal in exchange for two fresh perch and one salt. Leave roasting and eating a single fish available. [Play evidence](Verification/MachineSystems/PerchFieldSalt20261215/README.md)

@@ -568,6 +568,9 @@ namespace CavesOfOoo.Core
         static InventoryAction GroupRow(string heading, List<(InventoryAction row, Entity item)> members)
         {
             int priority = members.Max(member => member.row.Priority);
+            if (heading == ToolGroups.TrailMark)
+                return new InventoryAction("ToolGroup", "mark trail (1 silver sand) >>", ToolGroupPrefix + heading, '\0', priority)
+                    { Hint = "Leave a personal note here. Choose an arrow, exit, water or danger." };
             if (heading == ToolGroups.Cook)
                 return new InventoryAction("ToolGroup", "cook >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose what to cook." };
@@ -613,6 +616,11 @@ namespace CavesOfOoo.Core
             {
                 row.Via ??= item; row.Key = '\0';
                 if (row.Time == ActionTime.Unspecified && !row.IsDisabled) row.Time = ActionTime.OneAction;
+                if (!string.IsNullOrEmpty(row.WorldMenuChoice))
+                {
+                    row.Display = StorageLabels.WithMark(item, row.WorldMenuChoice);
+                    continue;
+                }
                 string name = ToolName(item);
                 if (!row.Shared && (row.Display == null || row.Display.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0)) row.Display = (row.Display ?? "") + " [" + name + "]";
             }

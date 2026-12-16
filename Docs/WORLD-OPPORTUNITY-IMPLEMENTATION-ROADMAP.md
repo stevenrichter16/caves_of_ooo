@@ -1,3 +1,7 @@
+## December 15 · Seven notes, one trail menu
+
+The cave rubble already read as terrain. No free resource was introduced. Its menu exposed seven ways to spend the same sand. One trail entry now keeps the other choices visible. An explicit result name can identify a choice even when every option uses the same item. [Play evidence](Verification/MachineSystems/TrailNoteMenu20261215/README.md)
+
 ## December 15 · Pack the catch without a fire
 
 Pale-salt can start the field recipe alongside its existing trade and infusion uses. A lake pair comes first where possible. Recheck exact ingredients through payment and reject a late reservation or freeze. The raw alternative left one more portion and the salt. [Play evidence](Verification/MachineSystems/PerchFieldSalt20261215/README.md)

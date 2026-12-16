@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the cave landing, compare the loose scatter underfoot with a real gatherable deposit. Check movement, C, Examine and G. Is a find distinguishable from the floor? Keep loose rubble separate from finite bank gravel unless the world actually supplies that material.
+At the outdoor camp, compare the same lit torch on the ground, in the pack and in hand. Check whether the player can predict when it gives light or spends fuel. Leave the verified ignition and drying rules alone.
+
+## December 15 · Seven notes, one trail menu
+
+The clear cave square dropped from ten actions to four. The pack keeps the full list of notes. Underfoot, open mark trail for all seven choices. A loose torch on the camp square kept a single disabled explanation and no cost on Back. [Play evidence](Verification/MachineSystems/TrailNoteMenu20261215/README.md)
 
 ## December 15 · Pack the catch without a fire
 
