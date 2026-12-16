@@ -90,5 +90,22 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual("empty", snapshot.Slots[i].ShortName);
             }
         }
+        [TestCase(AbilityTargetingMode.DirectionLine)]
+        [TestCase(AbilityTargetingMode.AdjacentCell)]
+        public void KeyboardDirectionCommitsImmediatelyIncludingUnboundAbilities(AbilityTargetingMode mode)
+        {
+            var player = new Entity();
+            var abilities = new ActivatedAbilitiesPart();
+            player.AddPart(abilities);
+            var id = abilities.AddAbility("Test", "CommandTest", "Skills", mode, 4);
+            var pending = abilities.GetAbility(id);
+            var normal = HotbarStateBuilder.Build(player, 0, null);
+            var aiming = HotbarStateBuilder.Build(player, 0, pending);
+            StringAssert.Contains("Cast now", aiming.HintText);
+            abilities.AssignAbilityToSlot(System.Guid.Empty, 0);
+            Assert.AreEqual(-1, abilities.GetSlotForAbility(id));
+            StringAssert.Contains("Cast now", HotbarStateBuilder.Build(player, 0, pending).HintText);
+            Assert.AreEqual(normal.HintText, HotbarStateBuilder.Build(player, 0, null).HintText);
+        }
     }
 }

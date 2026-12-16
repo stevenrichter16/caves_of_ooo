@@ -87,8 +87,8 @@ namespace CavesOfOoo.Core
             public Span(int x,int y,double enter,double exit,bool main=true){X=x;Y=y;Enter=enter;Exit=exit;Main=main;}
         }
 
-        public static bool IsKnownOwner(Cell cell,Entity entity) => cell!=null && cell.Explored && cell.IsVisible
-            && entity!=null && entity.GetPart<RenderPart>()?.Visible==true && cell.Occupants.Contains(entity);
+        public static bool IsKnownOwner(Cell cell, Entity entity) =>
+            cell?.ShowsOccupant(entity) == true && cell.Occupants.Contains(entity);
 
         public static ThrowIntent ResolveIntent(Zone zone,Entity actor,int x,int y,bool knownOnly=false)
         {

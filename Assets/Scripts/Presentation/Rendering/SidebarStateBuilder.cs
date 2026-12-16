@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using CavesOfOoo.Core;
+using CavesOfOoo.Skills;
 
 namespace CavesOfOoo.Rendering
 {
@@ -31,6 +32,54 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private static readonly List<SidebarLogEntry> _logEntryScratch =
             new List<SidebarLogEntry>(SidebarLogMessageLimit);
+
+        private static readonly (string Name, int X, int Y)[] Compass =
+        {
+            ("N", 0, -1), ("NE", 1, -1), ("E", 1, 0), ("SE", 1, 1),
+            ("S", 0, 1), ("SW", -1, 1), ("W", -1, 0), ("NW", -1, -1)
+        };
+
+        /// <summary>Read the current sight line, never a retained target. The
+        /// cast itself resolves against the world when a direction is committed.</summary>
+        public static LookSnapshot BuildSpellFocus(Entity player, Zone zone, ActivatedAbility pending)
+        {
+            if (pending == null || !pending.IsUsable || player == null || zone == null
+                || player.GetPart<ActivatedAbilitiesPart>()?.GetAbility(pending.ID) != pending)
+                return null;
+            var skill = player.GetPart<SkillsPart>()?.GetSkill(pending.SourcePowerClass);
+            if (!(skill is IFirstContactSpell spell) || skill.ActivatedAbilityID != pending.ID)
+                return null;
+            var origin = zone.GetEntityCell(player);
+            if (origin == null || !origin.IsVisible || !origin.Explored) return null;
+            var spec = skill.DeclareActivatedAbility(player);
+            if (spec == null || spec.Command != pending.Command) return null;
+
+            var lines = new List<string>(10) { spell.FirstContactHint, "First visible in each line" };
+            List<string> distant = null;
+            foreach (var direction in Compass)
+            {
+                // Follow sight only as far as the first disclosed contact or
+                // gap. Range still limits the cast, even when sight goes farther.
+                var target = SkillLine.FirstVisibleContact(origin, player, direction.X, direction.Y,
+                    Math.Max(Zone.Width, Zone.Height), out int distance, out bool blocked);
+                if (target == null && !blocked) continue;
+                const int rowWidth = 26;
+                if (distance > spec.Range)
+                {
+                    if (target == null || !target.HasTag("Creature")) continue;
+                    const string suffix = " (too far)";
+                    (distant ??= new List<string>()).Add(HudHotbarPresentation.Fit(
+                        direction.Name + " " + distance + "  " + target.GetDisplayName(), rowWidth - suffix.Length) + suffix);
+                    continue;
+                }
+                string name = target == null ? "blocked" : target.GetDisplayName();
+                lines.Add(HudHotbarPresentation.Fit(direction.Name + " " + distance + "  " + name, rowWidth));
+            }
+            if (distant != null) lines.AddRange(distant);
+            if (lines.Count == 2) lines[1] = "No visible targets in line.";
+            return new LookSnapshot(origin.X, origin.Y, skill.DisplayName + " - range " + spec.Range,
+                "", lines, null, origin);
+        }
 
         public static SidebarSnapshot Build(
             Entity player,

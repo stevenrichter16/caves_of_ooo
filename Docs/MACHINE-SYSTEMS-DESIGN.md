@@ -1,3 +1,7 @@
+## December 16 · See where a spell will reach
+
+At the mire camp, the traveler can wait one turn for the reedfrog to enter range or deliberately cast into open ground or mire. During eight first-contact spells, Focus shows range, the relevant cost or requirement and the first visible contact along each direction. Visible creatures beyond reach are marked too far. Cover and hidden occupants still affect the actual cast. No extra confirmation, new action, resource or machine dependency. [Play evidence](Verification/MachineSystems/CombatRange20261216/README.md)
+
 ## December 16 · Explain a fatal condition without announcing recovery
 
 At Morrowfast a bite left 1 HP and acid took the last point. The fatal hit can now identify one of seven recurring causes when the credited attacker cannot be named. Keep visible credit, XP and drops. Thirty effect exit messages distinguish death from a cure or expiration. A rinse still reports success and costs two water. No new state or machine dependencies. [Play evidence](Verification/MachineSystems/CombatDefeat20261216/README.md)

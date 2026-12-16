@@ -96,12 +96,24 @@ namespace CavesOfOoo.Core
         /// True for a Solid tag or a closed, opted-in archive barrier.
         /// Ordinary Physics-only furniture keeps its existing semantics.
         /// </summary>
-        public bool IsSolid()
+        public bool IsSolid() => IsSolid(visibleOnly: false);
+
+        // The caller has established occupancy. A visible footprint edge can
+        // be in sight even when the entity's anchor is around a corner.
+        internal bool ShowsOccupant(Entity entity) =>
+            IsVisible && Explored && entity?.GetPart<RenderPart>()?.Visible == true;
+
+        internal bool IsSolid(bool visibleOnly)
         {
-            if (MorrowfastSceneRuntime.BlockingOwner(this) != null) return true;
-            for (int i = 0; i < Occupants.Count; i++)
+            var owner = MorrowfastSceneRuntime.BlockingOwner(this);
+            if (owner != null && (!visibleOnly || ShowsOccupant(owner))) return true;
+            var occupants = Occupants;
+            for (int i = 0; i < occupants.Count; i++)
             {
-                if (Occupants[i].HasTag("Solid") || Occupants[i].GetPart<DoorPart>()?.IsClosed == true || Occupants[i].GetPart<SealedLibraryBarrierPart>()?.IsClosed == true)
+                var entity = occupants[i];
+                if (visibleOnly && !ShowsOccupant(entity)) continue;
+                if (entity.HasTag("Solid") || entity.GetPart<DoorPart>()?.IsClosed == true
+                    || entity.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true)
                     return true;
             }
             return false;

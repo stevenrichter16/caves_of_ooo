@@ -1,3 +1,7 @@
+## December 16 · See where a spell will reach
+
+Arc Bolt at the mire camp, using a private copy of the ongoing game. From (74,10), a southwest cast at six tiles dissipated. On a separate branch, waiting let the same frog close to five, where casting hit. A separate northwest cast reached mire. Free cancellation, cooldown refusal, retained inventory and fresh Continue checked. 1,356 focused passes. Independent source and play reviews. Private Mac only. Next, compare single equipment changes and prepared sets in a live encounter. [Play evidence](Verification/MachineSystems/CombatRange20261216/README.md)
+
 ## December 16 · Explain a fatal condition without announcing recovery
 
 The Morrowfast defeat log and recovery pass follows deb658985. A 6 HP checkpoint produced fatal acid hits of one and three. Simulated controller A and keyboard L both brought the traveler back. A rinse left nine water. Fresh Continue retained the two different results and the adjacent snake where present. The player’s own save was checked on a separate copy. All 1,426 focused cases passed. Both independent reviews completed. Private Mac only. Check ranged targeting next. [Play evidence](Verification/MachineSystems/CombatDefeat20261216/README.md)

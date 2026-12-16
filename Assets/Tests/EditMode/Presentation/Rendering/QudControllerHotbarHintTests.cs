@@ -48,8 +48,9 @@ namespace CavesOfOoo.Tests
             string expected = connected ? (pending ? TargetHint : NativeHint) : originalHint;
             AssertRenderedHint(renderer, text, expected);
             Assert.AreEqual(originalHint, snapshot.HintText, "Device hints must not mutate retained gameplay snapshots.");
-            if (connected) StringAssert.DoesNotContain("[Enter]", ReadHint(renderer));
+            if (connected || pending) StringAssert.DoesNotContain("[Enter]", ReadHint(renderer));
             else StringAssert.Contains("[Enter]", ReadHint(renderer));
+            if (pending && !connected) StringAssert.Contains("Cast now", ReadHint(renderer));
         }
 
         [Test]

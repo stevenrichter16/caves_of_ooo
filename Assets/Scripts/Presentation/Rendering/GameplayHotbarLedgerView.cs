@@ -55,7 +55,7 @@ namespace CavesOfOoo.Rendering
             if (layoutChanged || !ReferenceEquals(snapshot, _lastSnapshot))
             {
                 // The gameplay builder publishes an immutable, ordered ten-slot snapshot.
-                bool aiming = snapshot != null && snapshot.PendingSlot >= 0;
+                bool aiming = snapshot != null && snapshot.IsTargeting;
                 for (int i = 0; i < _cards.Length; i++)
                     DrawCard(_cards[i], snapshot != null && i < snapshot.Slots.Count ? snapshot.Slots[i] : default, i, aiming);
             }
@@ -199,10 +199,10 @@ namespace CavesOfOoo.Rendering
         {
             if (snapshot == null) return string.Empty;
             if (controller)
-                return snapshot.PendingSlot >= 0 ? "Left stick  Aim   ·   A / RT  Confirm   ·   B  Cancel"
+                return snapshot.IsTargeting ? "Left stick  Aim   ·   A / RT  Confirm   ·   B  Cancel"
                     : "D-pad ← / →  Cycle   ·   X  Cast";
             if (snapshot.HintText != KeyboardCastHint) return snapshot.HintText;
-            return snapshot.PendingSlot >= 0 ? "Direction keys  Aim   ·   Esc  Cancel" : "[ / ]  Cycle   ·   Enter  Cast";
+            return snapshot.IsTargeting ? "Direction keys  Cast now   ·   Esc  Cancel" : "[ / ]  Cycle   ·   Enter  Cast";
         }
 
         private static void SetFittedText(Text label, string text)

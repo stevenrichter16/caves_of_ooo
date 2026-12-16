@@ -3,6 +3,13 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Skills
 {
+    /// <summary>Opt in only when the first elemental contact stops the spell.
+    /// Piercing lines, ground effects and chains have different rules.</summary>
+    public interface IFirstContactSpell
+    {
+        string FirstContactHint { get; }
+    }
+
     /// <summary>
     /// Shared base for straight-line projectile spells — the skill-side
     /// port of <c>DirectionalProjectileMutationBase</c>
@@ -26,8 +33,9 @@ namespace CavesOfOoo.Skills
     /// <c>powerClass</c> replaces <c>mutationClass</c>.</item>
     /// </list>
     /// </summary>
-    public abstract class ProjectileSpellSkillBase : SpellSkillPart
+    public abstract class ProjectileSpellSkillBase : SpellSkillPart, IFirstContactSpell
     {
+        public string FirstContactHint => "Misses cost a turn.";
         protected abstract string CommandName { get; }
         protected abstract AsciiFxTheme FxTheme { get; }
         protected abstract int CooldownTurns { get; }
@@ -101,7 +109,8 @@ namespace CavesOfOoo.Skills
                     int actualDamage = SpellDamageHelpers.ApplySpellDamage(
                         target, damage, ElementAttribute, actor, ctx.Zone);
 
-                    MessageLog.Add(actor.GetDisplayName() + " " + ImpactVerb + " " +
+                    string subject = actor.HasTag("Player") ? "Your " + DisplayName : actor.GetDisplayName();
+                    MessageLog.Add(subject + " " + ImpactVerb + " " +
                         target.GetDisplayName() + " for " + actualDamage + " damage!");
 
                     if (Diag.IsChannelEnabled("damage"))

@@ -3,8 +3,9 @@ using CavesOfOoo.Core;
 namespace CavesOfOoo.Skills
 {
     /// <summary>Spend one real acidic primer for immediate damage; dry first bodies stop the attempt.</summary>
-    public sealed class Corrosion_CausticDraw : SpellSkillPart
+    public sealed class Corrosion_CausticDraw : SpellSkillPart, IFirstContactSpell
     {
+        public string FirstContactHint => "Needs a corroding target.";
         public override string Name=>nameof(Corrosion_CausticDraw);
         public override ActivatedAbilitySpec DeclareActivatedAbility(Entity actor)=>new ActivatedAbilitySpec
         {DisplayName="Caustic Draw",Command="CommandCausticDraw",Class="Corrosion",TargetingMode=AbilityTargetingMode.DirectionLine,Range=4,Cooldown=20};

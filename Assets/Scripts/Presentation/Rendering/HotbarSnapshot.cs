@@ -14,7 +14,8 @@ namespace CavesOfOoo.Rendering
             string hintText,
             IReadOnlyList<HotbarSlotSnapshot> slots,
             int selectedSlot,
-            int pendingSlot)
+            int pendingSlot,
+            bool unboundTargeting = false)
         {
             Title = title ?? string.Empty;
             SummaryText = summaryText ?? string.Empty;
@@ -22,6 +23,7 @@ namespace CavesOfOoo.Rendering
             Slots = slots ?? new List<HotbarSlotSnapshot>();
             SelectedSlot = selectedSlot;
             PendingSlot = pendingSlot;
+            IsTargeting = pendingSlot >= 0 || unboundTargeting;
         }
 
         public string Title { get; }
@@ -30,6 +32,7 @@ namespace CavesOfOoo.Rendering
         public IReadOnlyList<HotbarSlotSnapshot> Slots { get; }
         public int SelectedSlot { get; }
         public int PendingSlot { get; }
+        public bool IsTargeting { get; }
     }
 
     public readonly struct HotbarSlotSnapshot

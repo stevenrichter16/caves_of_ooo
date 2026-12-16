@@ -2423,10 +2423,7 @@ namespace CavesOfOoo.Rendering
 
             // Directional ability — enter targeting mode. Same as the
             // slot-based TryActivateAbility's directional path.
-            _pendingAbility = ability;
-            _inputState = InputState.AwaitingDirection;
-            SyncHotbarState();
-            MessageLog.Add(GetAbilityDisplayName(ability) + " - choose a direction.");
+            BeginDirectionalAbility(ability);
         }
 
         /// <summary>
@@ -4248,10 +4245,16 @@ namespace CavesOfOoo.Rendering
             if(ability.Command=="CommandVault"){BeginVaultTargeting(ability,playerCell);return;}
 
             // Enter targeting mode
+            BeginDirectionalAbility(ability);
+        }
+
+        private void BeginDirectionalAbility(ActivatedAbility ability)
+        {
             _pendingAbility = ability;
             _inputState = InputState.AwaitingDirection;
             SyncHotbarState();
-            MessageLog.Add(GetAbilityDisplayName(ability) + " - choose a direction.");
+            MessageLog.Add(GetAbilityDisplayName(ability) + (NativeGamepadInput.IsConnected
+                ? " - aim, then confirm." : " - press a direction to cast."));
         }
 
         /// <summary>

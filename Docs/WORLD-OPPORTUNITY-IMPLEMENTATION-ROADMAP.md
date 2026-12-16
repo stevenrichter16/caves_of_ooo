@@ -1,3 +1,7 @@
+## December 16 · See where a spell will reach
+
+The player can use the same cue to judge a creature, a nearer exposed object or an interactive pool. Learned powers keep their distinct requirements. An out-of-range creature is useful information even when the player chooses to spend a turn elsewhere. No change to the original 45 acceptance gates. [Play evidence](Verification/MachineSystems/CombatRange20261216/README.md)
+
 ## December 16 · Explain a fatal condition without announcing recovery
 
 The combat pass now separates fatal condition, credited attacker and ordinary recovery. A traveler choosing between waiting and rinsing can see whether corrosion ended the fight. No changes to the original 45 requirements or their acceptance status. [Play evidence](Verification/MachineSystems/CombatDefeat20261216/README.md)

@@ -92,7 +92,7 @@ namespace CavesOfOoo.Rendering
                 // Device guidance is presentation state, independent of the cached
                 // gameplay snapshot. Resolve it before comparing retained text.
                 if (snapshot != null && NativeGamepadInput.IsConnected)
-                    hint = snapshot.PendingSlot >= 0
+                    hint = snapshot.IsTargeting
                         ? "[LS] direction  [A/RT] confirm  [B] cancel"
                         : "[D-pad L/R] cycle  [X] cast";
                 IReadOnlyList<HotbarSlotSnapshot> slots = snapshot?.Slots;

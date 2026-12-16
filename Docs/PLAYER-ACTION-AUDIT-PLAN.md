@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Switch to ranged combat. In a real encounter, compare a clear shot with blocked or out-of-range aim and absent or incompatible ammunition. Do the preview, log, time spent, actual shot, recovery and Continue agree? Check ordinary cancellation and a changing target, then rotate to another combat family.
+Switch to equipment changes under pressure. At an earned encounter with a nearby hostile, do Equipment, the pack and saved loadouts agree about switching a worn item? Compare a canceled change and an actual swap. Check the enemy response, cost, displaced items, changed protections, temporary grants and Continue. Start with one small, confirmed mismatch. Keep the new spell evidence for later.
+
+## December 16 · See where a spell will reach
+
+**Attempt** Press 4 and aim Arc Bolt at a reedfrog. **Before** The hotbar called a direction key Aim, yet pressing it committed the cast even on empty ground. Focus described the traveler. **Fix** Clarify immediate keyboard use and retain separate controller confirmation and the Vault cursor. Eight spells preview visible contacts and their own requirements, including a creature just out of reach. Impact text identifies the player's spell. **Example** From the same cell the frog was too far southwest at six tiles and in reach at five. Same cooldown after a miss or a hit. No separate ammunition-consuming action found in shipped content. Other line shapes keep their own behavior. [Play evidence](Verification/MachineSystems/CombatRange20261216/README.md)
 
 ## December 16 · Explain a fatal condition without announcing recovery
 

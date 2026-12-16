@@ -19,8 +19,9 @@ namespace CavesOfOoo.Skills
     /// shape free and the family's geometry would stop meaning
     /// anything.</para>
     /// </summary>
-    public class Pyromancy_EmberSpit : SpellSkillPart
+    public class Pyromancy_EmberSpit : SpellSkillPart, IFirstContactSpell
     {
+        public string FirstContactHint => "No target, no turn spent.";
         public override string Name => nameof(Pyromancy_EmberSpit);
 
         /// <summary>Deliberately the cheapest in the tree — this is the

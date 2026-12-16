@@ -24,7 +24,8 @@ namespace CavesOfOoo.Rendering
             var abilities = player?.GetPart<ActivatedAbilitiesPart>();
             var slots = SlotScratch;
             string hint = pendingAbility?.Command == "CommandVault"
-                ? "Move cursor  [Enter] vault  [Esc] cancel" : "[] cycle  [Enter] cast";
+                ? "Move cursor  [Enter] vault  [Esc] cancel"
+                : pendingAbility != null ? "Direction keys  Cast now   [Esc] Cancel" : "[] cycle  [Enter] cast";
             int pendingSlot = pendingAbility != null && abilities != null
                 ? abilities.GetSlotForAbility(pendingAbility.ID)
                 : -1;
@@ -65,7 +66,10 @@ namespace CavesOfOoo.Rendering
                     ability?.Command == "CommandVault" ? 2 : ability?.Range ?? 0);
             }
 
+            bool unbound = pendingAbility != null && pendingSlot < 0;
+            string unboundText = unbound ? pendingAbility.DisplayName + " | AIM" : null;
             if (_cachedSnapshot != null && _cachedSnapshot.SelectedSlot == selectedSlot &&
+                (!unbound || _cachedSnapshot.SummaryText == unboundText) &&
                 _cachedSnapshot.PendingSlot == pendingSlot && _cachedSnapshot.HintText == hint)
             {
                 bool unchanged = true;
@@ -82,7 +86,7 @@ namespace CavesOfOoo.Rendering
             }
 
             int summarySlot = pendingSlot >= 0 ? pendingSlot : selectedSlot;
-            string summaryText = BuildSummaryText(slots, summarySlot);
+            string summaryText = unboundText ?? BuildSummaryText(slots, summarySlot);
 
             // A retained snapshot must not point at the next call's scratch data.
             // Wrap the copy to prevent callers from downcasting and mutating it.
@@ -92,7 +96,7 @@ namespace CavesOfOoo.Rendering
                 hint,
                 System.Array.AsReadOnly((HotbarSlotSnapshot[])slots.Clone()),
                 selectedSlot,
-                pendingSlot);
+                pendingSlot, unbound);
             return _cachedSnapshot;
         }
 

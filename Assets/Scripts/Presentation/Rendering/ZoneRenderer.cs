@@ -1818,7 +1818,8 @@ namespace CavesOfOoo.Rendering
                 // snapshot.ThoughtEntries being null/non-null. No separate
                 // tilemap or camera — same panel, different content.
                 SidebarSnapshot snapshot = SidebarStateBuilder.Build(
-                    PlayerEntity, CurrentZone, _currentLookSnapshot,
+                    PlayerEntity, CurrentZone, _currentLookSnapshot ??
+                        SidebarStateBuilder.BuildSpellFocus(PlayerEntity, CurrentZone, _pendingHotbarAbility),
                     showThoughts: ShowThoughtLog);
                 _sidebarRenderer?.Render(snapshot, sidebarCamera, SidebarWidthChars, flashActive, flashT, SidebarTextFormatter.FormatActionHint(_worldAffordance, NativeGamepadInput.IsConnected));
             }

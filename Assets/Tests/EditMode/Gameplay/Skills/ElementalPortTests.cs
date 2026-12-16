@@ -461,5 +461,209 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(player.GetPart<SkillsPart>().HasSkill("Spellcraft_Calm"));
             Assert.IsNotNull(Ability(player, "CommandCalm"));
         }
+        private static LookSnapshot Forecast(Entity caster, Zone zone, ActivatedAbility ability)
+        {
+            return CavesOfOoo.Rendering.SidebarStateBuilder.BuildSpellFocus(caster, zone, ability);
+        }
+
+        private static string ReadAim(Entity caster, Zone zone, ActivatedAbility ability)
+        {
+            var focus = Forecast(caster, zone, ability);
+            Assert.NotNull(focus);
+            return string.Join("\n", CavesOfOoo.Rendering.SidebarTextFormatter.FormatFocus(focus, 28, 11));
+        }
+
+        private static void Reveal(Zone zone)
+        {
+            for (int y = 0; y <= 20; y++)
+                for (int x = 0; x <= 20; x++)
+                    zone.GetCell(x, y).IsVisible = zone.GetCell(x, y).Explored = true;
+        }
+
+        [TestCase(typeof(Galvanism_ArcBolt), true)]
+        [TestCase(typeof(Hydromancy_Quench), true)]
+        [TestCase(typeof(Pyromancy_Kindle), true)]
+        [TestCase(typeof(Cryomancy_IceLance), true)]
+        [TestCase(typeof(Corrosion_AcidSpray), true)]
+        [TestCase(typeof(Spellcraft_Calm), true)]
+        [TestCase(typeof(Pyromancy_EmberSpit), false)]
+        [TestCase(typeof(Corrosion_CausticDraw), false)]
+        public void FirstContact_UsesActualRangeAndEmptyCastPolicy(System.Type type, bool pays)
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 10, 10);
+            var skill = (BaseSkillPart)System.Activator.CreateInstance(type);
+            Assert.True(caster.GetPart<SkillsPart>().AddSkill(skill));
+            var ability = caster.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID);
+            Reveal(zone);
+            int range = ability.Range;
+            var near = MarlbackScrabbler(zone, 10 + range, 10 + range);
+            near.AddPart(new RenderPart { DisplayName = "reedfrog" });
+            var far = MarlbackScrabbler(zone, 10, 10 - range - 1);
+            far.AddPart(new RenderPart { DisplayName = "distant" });
+            string text = ReadAim(caster, zone, ability);
+            StringAssert.Contains("SE " + range + "  reedfrog", text);
+            StringAssert.Contains("N " + (range + 1) + "  distant (too far)", text);
+            StringAssert.Contains(type == typeof(Corrosion_CausticDraw) ? "corroding" :
+                pays ? "Misses cost a turn" : "No target, no turn", text);
+            Assert.AreEqual(0, ability.CooldownRemaining);
+            Assert.True(Cast(caster, zone, ability.Command, 0, -1).handled == pays);
+            Assert.AreEqual(pays, ability.CooldownRemaining > 0);
+            if (pays) Assert.IsNull(Forecast(caster, zone, ability));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void FirstContact_UsesTheVisibleBodyEdgeEvenWhenTheAnchorIsInFog(bool creature)
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            var skill = Learn<Galvanism_ArcBolt>(caster);
+            var bolt = caster.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID);
+            Reveal(zone);
+            var far = MarlbackScrabbler(zone, 9, 5);
+            far.AddPart(new RenderPart { DisplayName = "visitor" });
+            var body = new Entity { ID = "wide" };
+            body.AddPart(new RenderPart { DisplayName = "wide body" });
+            body.AddPart(new PhysicsPart { Solid = true });
+            body.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;0,1" });
+            body.Tags["Solid"] = "";
+            if (creature) body.Tags["Creature"] = "";
+            Assert.True(zone.AddEntity(body, 7, 4));
+            zone.GetCell(7, 4).IsVisible = false;
+            Assert.True(ThrowTrajectory.IsKnownOwner(zone.GetCell(7, 5), body));
+            string text = ReadAim(caster, zone, bolt);
+            StringAssert.Contains(creature ? "E 2  wide body" : "E 2  blocked", text);
+            StringAssert.DoesNotContain("visitor", text);
+            zone.GetCell(7, 5).IsVisible = false;
+            zone.GetCell(7, 4).IsVisible = true;
+            string dark = ReadAim(caster, zone, bolt);
+            StringAssert.DoesNotContain("wide body", dark);
+            StringAssert.DoesNotContain("blocked", dark);
+            StringAssert.DoesNotContain("visitor", dark);
+        }
+
+        [Test]
+        public void FirstContact_RechecksMovingVisibleThingsWithoutLeakingHiddenOnes()
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            var skill = Learn<Galvanism_ArcBolt>(caster);
+            var abilities = caster.GetPart<ActivatedAbilitiesPart>();
+            var bolt = abilities.GetAbility(skill.ActivatedAbilityID);
+            Reveal(zone);
+            var back = MarlbackScrabbler(zone, 8, 5);
+            back.AddPart(new RenderPart { DisplayName = "reedfrog" });
+            string clear = ReadAim(caster, zone, bolt);
+            StringAssert.Contains("E 3  reedfrog", clear);
+            var blocker = ThermalProp(zone, 6, 5);
+            blocker.Tags["Solid"] = "";
+            var render = new RenderPart { DisplayName = "seep", Visible = false };
+            blocker.AddPart(render);
+            Assert.AreEqual(clear, ReadAim(caster, zone, bolt));
+            render.Visible = true;
+            string blocked = ReadAim(caster, zone, bolt);
+            StringAssert.Contains("E 1  seep", blocked);
+            StringAssert.DoesNotContain("reedfrog", blocked);
+            Assert.AreSame(blocker, SkillLine.Collect(zone, caster, 5, 5, 1, 0, 5)[0]);
+            var front = MarlbackScrabbler(zone, 6, 5);
+            front.AddPart(new RenderPart { DisplayName = "visitor" });
+            StringAssert.Contains("E 1  visitor", ReadAim(caster, zone, bolt));
+            Assert.AreSame(front, SkillLine.Collect(zone, caster, 5, 5, 1, 0, 5)[0]);
+            zone.RemoveEntity(front);
+            zone.RemoveEntity(blocker);
+            Assert.AreEqual(clear, ReadAim(caster, zone, bolt));
+            var gap = zone.GetCell(7, 5);
+            gap.IsVisible = false;
+            StringAssert.DoesNotContain("reedfrog", ReadAim(caster, zone, bolt));
+            gap.IsVisible = true;
+            gap.Explored = false;
+            StringAssert.DoesNotContain("reedfrog", ReadAim(caster, zone, bolt));
+            gap.Explored = true;
+            Assert.True(zone.MoveEntity(back, 5, 6));
+            StringAssert.Contains("S 1  reedfrog", ReadAim(caster, zone, bolt));
+            Assert.IsNull(Forecast(caster, new Zone("other"), bolt));
+            Assert.IsNull(Forecast(caster, zone, null));
+            abilities.RemoveAbility(bolt.ID);
+            Assert.IsNull(Forecast(caster, zone, bolt));
+        }
+
+        [Test]
+        public void FirstContact_DistanceNeverRevealsHiddenTargetsOrPromisesContactBeyondRange()
+        {
+            var z = new Zone("Z");
+            var caster = Caster(z, 10, 10);
+            var bolt = caster.GetPart<ActivatedAbilitiesPart>().GetAbility(Learn<Galvanism_ArcBolt>(caster).ActivatedAbilityID);
+            Reveal(z);
+            var frog = MarlbackScrabbler(z, 4, 16);
+            var render = new RenderPart { DisplayName = "reedfrog" };
+            frog.AddPart(render);
+            StringAssert.Contains("SW 6  reedfrog (too far)", ReadAim(caster, z, bolt));
+            render.Visible = false;
+            StringAssert.DoesNotContain("too far", ReadAim(caster, z, bolt));
+            render.Visible = true;
+            z.GetCell(4, 16).IsVisible = false;
+            StringAssert.DoesNotContain("reedfrog", ReadAim(caster, z, bolt));
+            z.GetCell(4, 16).IsVisible = true;
+            var obstacle = ThermalProp(z, 8, 12);
+            obstacle.AddPart(new RenderPart { DisplayName = "mire" });
+            string text = ReadAim(caster, z, bolt);
+            StringAssert.Contains("SW 2  mire", text);
+            StringAssert.DoesNotContain("reedfrog", text);
+            z.RemoveEntity(obstacle);
+            Assert.True(z.MoveEntity(frog, 5, 15));
+            text = ReadAim(caster, z, bolt);
+            StringAssert.Contains("SW 5  reedfrog", text);
+            StringAssert.DoesNotContain("too far", text);
+        }
+
+        [Test]
+        public void FirstContact_EightDirectionsFitWithoutHidingCostOrLaterTargets()
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            var skill = Learn<Galvanism_ArcBolt>(caster);
+            var bolt = caster.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID);
+            Reveal(zone);
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                    if (dx != 0 || dy != 0)
+                        MarlbackScrabbler(zone, 5 + dx, 5 + dy).AddPart(
+                            new RenderPart { DisplayName = "especially long creature name" });
+            var text = ReadAim(caster, zone, bolt);
+            StringAssert.Contains("Misses cost a turn", text);
+            foreach (var side in new[] { "N", "NE", "E", "SE", "S", "SW", "W", "NW" })
+                StringAssert.Contains("\n" + side + " 1  especially", text);
+            Assert.AreEqual(0, bolt.CooldownRemaining);
+        }
+
+        [Test]
+        public void FirstContact_DoesNotDescribeEveryLineAsAProjectile()
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            var grip = Learn<Cryomancy_RimeGrip>(caster);
+            var spike = Learn<Galvanism_RailSpike>(caster);
+            foreach (var skill in new BaseSkillPart[] { grip, spike })
+                Assert.IsNull(Forecast(caster, zone, caster.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID)));
+        }
+
+        [TestCase(typeof(Galvanism_ArcBolt))]
+        [TestCase(typeof(Hydromancy_Quench))]
+        [TestCase(typeof(Pyromancy_Kindle))]
+        [TestCase(typeof(Cryomancy_IceLance))]
+        [TestCase(typeof(Corrosion_AcidSpray))]
+        public void FirstContact_PlayerImpactNamesTheSpell(System.Type type)
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            var part = (BaseSkillPart)System.Activator.CreateInstance(type);
+            Assert.True(caster.GetPart<SkillsPart>().AddSkill(part));
+            var ability = caster.GetPart<ActivatedAbilitiesPart>().GetAbility(part.ActivatedAbilityID);
+            MarlbackScrabbler(zone, 6, 5, hp: 50).AddPart(new RenderPart { DisplayName = "reedfrog" });
+            Reveal(zone);
+            Assert.True(Cast(caster, zone, ability.Command, 1, 0).handled);
+            Assert.True(MessageLog.GetMessages().Exists(m => m.Contains(ability.DisplayName) && m.Contains("reedfrog") && m.Contains("damage")));
+        }
     }
 }

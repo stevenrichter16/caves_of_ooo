@@ -92,49 +92,66 @@ namespace CavesOfOoo.Skills
             Zone zone, Entity actor, int startX, int startY,
             int dx, int dy, int range, out bool blockedByWall, List<Point> visitedCells = null)
         {
-            blockedByWall = false;
             var found = new List<Entity>();
-            var seen = new HashSet<Entity>();
-            if (zone == null || range <= 0 || (dx == 0 && dy == 0)) return found;
+            Trace(zone, actor, startX, startY, dx, dy, range, found, visitedCells,
+                out blockedByWall, out _);
+            return found;
+        }
 
-            int x = startX, y = startY;
-            for (int step = 0; step < range; step++)
+        /// <summary>
+        /// Only what the caster can see. Invisible contacts neither appear nor
+        /// change the forecast. Do not record paths, roll, or touch effects.
+        /// </summary>
+        public static Entity FirstVisibleContact(Cell origin, Entity actor, int dx, int dy, int range,
+            out int distance, out bool blocked)
+        {
+            return Trace(origin.ParentZone, actor, origin.X, origin.Y, dx, dy, range,
+                null, null, out blocked, out distance);
+        }
+
+        private static Entity Trace(Zone zone, Entity actor, int x, int y, int dx, int dy, int range,
+            List<Entity> found, List<Point> visitedCells, out bool blockedByWall, out int distance)
+        {
+            blockedByWall = false;
+            distance = 0;
+            if (zone == null || range <= 0 || (dx == 0 && dy == 0)) return null;
+
+            bool preview = found == null;
+            var seen = preview ? null : new HashSet<Entity>();
+            for (int step = 1; step <= range; step++)
             {
                 x += dx; y += dy;
                 if (!zone.InBounds(x, y)) break;
-
                 var cell = zone.GetCell(x, y);
-                if (cell == null) break;
+                if (cell == null || (preview && (!cell.Explored || !cell.IsVisible))) break;
 
-                visitedCells?.Add(new Point(x, y));
-                SpellFxCapture.PathCell(zone, x, y);
-
-                // Creatures first WITHIN the cell, so a monster standing in
-                // a bush is what a single-target power like Ember Spit
-                // picks — you aim at the thing that can hit back.
-                for (int i = 0; i < cell.Occupants.Count; i++)
+                distance = step;
+                if (!preview)
                 {
-                    var e = cell.Occupants[i];
-                    if (AbilityTargeting.IsCreatureTarget(e, actor) && seen.Add(e)) found.Add(e);
-                }
-                for (int i = 0; i < cell.Occupants.Count; i++)
-                {
-                    var e = cell.Occupants[i];
-                    if (e != null && !e.Tags.ContainsKey("Creature")
-                        && AbilityTargeting.IsElementalTarget(e, actor) && seen.Add(e))
-                        found.Add(e);
+                    visitedCells?.Add(new Point(x, y));
+                    SpellFxCapture.PathCell(zone, x, y);
                 }
 
-                // Stone stops the line — but AFTER the cell's contents have
-                // been collected, not before. A tree carries the Solid tag,
-                // so the old order meant the walk broke out having never
-                // looked at it: a fire bolt aimed point-blank at a tree
-                // reported "line_blocked" and left the tree untouched.
-                // Now the tree is hit, and THEN the line stops on it.
-                if (cell.IsSolid()) { blockedByWall = true; break; }
+                // Nearest cell first, creatures before scenery WITHIN it.
+                var occupants = cell.Occupants;
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    for (int i = 0; i < occupants.Count; i++)
+                    {
+                        var e = occupants[i];
+                        if (e == null || (preview && !cell.ShowsOccupant(e))) continue;
+                        bool matches = pass == 0 ? AbilityTargeting.IsCreatureTarget(e, actor)
+                            : !e.HasTag("Creature") && AbilityTargeting.IsElementalTarget(e, actor);
+                        if (!matches) continue;
+                        if (preview) return e;
+                        if (seen.Add(e)) found.Add(e);
+                    }
+                }
+
+                // An eligible tree is hit before it stops the line.
+                if (cell.IsSolid(visibleOnly: preview)) { blockedByWall = true; break; }
             }
-
-            return found;
+            return null;
         }
     }
 }
