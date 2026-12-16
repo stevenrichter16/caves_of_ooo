@@ -150,38 +150,13 @@ namespace CavesOfOoo.Core
                 }
             }
 
-            // 2. Deal damage based on intensity tier. Use the typed-Damage
-            // overload with the "Fire" attribute so HeatResistance routes
-            // correctly (the int overload strips attributes — pre-fix bug
-            // where fire-immune creatures still burned). Mirrors the on-hit
-            // weapon path which already routes through ApplyResistances.
-            //
-            // Log the POST-resistance amount: ApplyDamage mutates
-            // fireDmg.Amount in place via ApplyResistances (CombatSystem.cs
-            // ~line 701), so reading fireDmg.Amount after the call gives
-            // the actually-applied damage. Logging the pre-resistance roll
-            // (the prior bug) misled players into thinking resistance
-            // wasn't firing — e.g., "takes 2 fire damage" appeared on a
-            // HR=50 target where the actual HP delta was 1.
+            // 2. Fire damages both living targets and combustible scenery.
             int rolledAmount = RollDamage();
             if (rolledAmount > 0)
             {
                 var fireDmg = new Damage(rolledAmount);
                 fireDmg.AddAttribute("Fire");
-                // RouteDamage rather than ApplyDamage: a burning hedgerow
-                // has structural HP, not a Hitpoints stat, and ApplyDamage
-                // early-outs on those. Before this, scenery could be set
-                // alight and then burn indefinitely without ever being
-                // consumed.
-                int landed = DestructionSystem.RouteDamage(target, fireDmg, IgnitionSource, zone, narrateStrike: false);
-                // Report the returned figure, not fireDmg.Amount. The
-                // creature path mutates Amount in place via ApplyResistances
-                // so reading it back was correct there — but the object path
-                // subtracts Hardness inside DestructionSystem and never
-                // touches the Damage object, so a stone wall would have been
-                // reported as taking the full pre-hardness roll. Same class
-                // of lying-message bug this block already exists to fix.
-                MessageLog.Add(target.GetDisplayName() + " takes " + landed + " fire damage.");
+                ApplyPeriodicDamage(target, fireDmg, IgnitionSource, zone, "fire", damagesStructures: true);
             }
 
             // 3. Emit heat to self, enough to actually stay alight.

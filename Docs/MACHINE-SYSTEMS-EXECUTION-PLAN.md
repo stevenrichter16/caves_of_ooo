@@ -1,3 +1,7 @@
+## December 16 · Report only the health each effect took
+
+Morrowfast, 3720. A snake with one HP left now reports one point of bleeding damage. It gave 21 XP once and stayed gone after Continue. In a separate branch a 2 HP acid overstatement was reproduced. The fresh player replay correctly reported the last one and three HP on different outcomes. L restored 6 HP and the prior encounter. 734 focused passes, verified traveler copy and four matching hashes. Private Mac only. [Play evidence](Verification/MachineSystems/CombatDamage20261216/README.md)
+
 ## December 16 · Know when to rinse away acid
 
 Morrowfast at tick 3700, same sundew and two snakes. Waiting kept 11 water and cost four HP to acid. Rinsing spent two and left the traveler soaked with 16/44 HP. Both retained two turns of restraint at 3710 on fresh Continue. Cancelling cost nothing. All 615 focused cases passed. Separate traveler copy checked, four protected hashes unchanged. Private Mac only. [Play evidence](Verification/MachineSystems/CombatAcid20261216/README.md)

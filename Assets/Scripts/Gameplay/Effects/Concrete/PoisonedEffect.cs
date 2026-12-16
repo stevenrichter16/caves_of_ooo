@@ -41,8 +41,7 @@ namespace CavesOfOoo.Core
             if (damage > 0)
             {
                 Zone zone = context?.GetParameter<Zone>("Zone");
-                CombatSystem.ApplyDamage(target, damage, DamageSource, zone);
-                MessageLog.Add(target.GetDisplayName() + " takes " + damage + " poison damage.");
+                ApplyPeriodicDamage(target, new Damage(damage), DamageSource, zone, "poison");
             }
         }
 

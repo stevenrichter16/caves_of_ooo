@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check combat log damage against HP actually lost when a periodic effect hits a protected, low-health or immune target. Start with one real encounter. Compare normal hits with mitigation, interrupted hits and overkill across the effects sharing that behavior. Preserve legitimate distinctions between rolled and actual damage, timing, source credit and visibility. Move to a fresh combat family after this check.
+Test defeat and recovery. At Morrowfast the player saw a lethal acid hit described as being killed by something. Can the player tell what ended the run without being told about a hidden attacker? Preserve actual credit, death and drops. Compare an ordinary visible source, an unidentified one, multiple effects and recovery with both keyboard and controller. Then rotate to a different combat family.
+
+## December 16 · Report only the health each effect took
+
+At one HP a bleeding snake reported losing two. The same error affected the traveler at two HP when corrosion reported four. Report each visible hit once for bleeding, poison, acid and fire. The four numeric effects have native checks for protection, veto, overkill and visibility. Tested bleeding and acid in play, including looking, waiting, death and loading. Other lifecycle messages are separate. [Play evidence](Verification/MachineSystems/CombatDamage20261216/README.md)
 
 ## December 16 · Know when to rinse away acid
 

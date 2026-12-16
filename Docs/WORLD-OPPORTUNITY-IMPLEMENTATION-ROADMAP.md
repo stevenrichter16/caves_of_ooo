@@ -1,3 +1,7 @@
+## December 16 · Report only the health each effect took
+
+Periodic damage messages use the amount lost to the hit itself. Burning scenery still uses its own hardness and structural health. No changes to production, rewards, progression or the 45 acceptance gates. [Play evidence](Verification/MachineSystems/CombatDamage20261216/README.md)
+
 ## December 16 · Know when to rinse away acid
 
 At the Morrowfast sundew a flask serves as an immediate defense. Focus explains that acid weakens and tells the player how much clean water a rinse costs. Item previews give the starting value. Existing movement, enemy, liquid and combat rules still determine the outcome. No change to the 45 acceptance gates. [Play evidence](Verification/MachineSystems/CombatAcid20261216/README.md)

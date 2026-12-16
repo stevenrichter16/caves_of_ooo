@@ -171,6 +171,28 @@ namespace CavesOfOoo.Core
         public virtual void OnRemove(Entity target) { }
 
         /// <summary>
+        /// Report just this tick. A roll can be reduced or vetoed, and comparing
+        /// HP around the whole call would include healing or damage from reactions.
+        /// </summary>
+        protected static void ApplyPeriodicDamage(Entity target, Damage damage, Entity source,
+            Zone zone, string kind, bool damagesStructures = false)
+        {
+            var structure = damagesStructures && !target.HasTag("Creature")
+                ? target.GetPart<DestructiblePart>() : null;
+            int health = structure?.HP ?? target.GetStat("Hitpoints")?.BaseValue ?? 0;
+            string subject = health > 0 && MessageLog.CanObserve(target) ? target.GetDisplayName() : null;
+
+            // Scenery still uses hardness, destruction and spill rules. Its
+            // structural HP can go negative, so cap only the displayed loss.
+            int lost = structure == null
+                ? CombatSystem.ApplyDamageAndGetAmount(target, damage, source, zone)
+                : System.Math.Min(health, DestructionSystem.RouteDamage(target, damage, source, zone, narrateStrike: false));
+
+            if (subject != null)
+                MessageLog.Add(subject + " takes " + lost + " " + kind + " damage.");
+        }
+
+        /// <summary>
         /// Called at the start of the entity's turn, before action.
         /// Use for periodic damage (poison, bleed, burn).
         /// </summary>

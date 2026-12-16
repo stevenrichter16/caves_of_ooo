@@ -1,3 +1,7 @@
+## December 16 · Report only the health each effect took
+
+When a periodic effect states how much damage it dealt, use the health removed by that individual hit. A reaction may add damage or restore health. Preserve the physical cause, timing, attribution and existing structural damage rules. Only report an observable target, including a visible victim removed during a lethal hit. [Play evidence](Verification/MachineSystems/CombatDamage20261216/README.md)
+
 ## December 16 · Know when to rinse away acid
 
 An item can describe its starting effect. A live coating can weaken, stack or meet protection before the next hit. Use one base strength calculation for the preview and the effect, and show the traveler the real water cost. Keep material and resistance values private. No damage, rinse, machine or save rules change. [Play evidence](Verification/MachineSystems/CombatAcid20261216/README.md)
