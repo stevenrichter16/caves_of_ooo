@@ -30,6 +30,41 @@ namespace CavesOfOoo.Tests
         // ====================================================================
 
         [Test]
+        public void Rescue_BurnReaderUsesRemainingTurnsAndDistinguishesNaturalExpiry()
+        {
+            var target = MakeCreature();
+            var fire = new BurningEffect(.65f);
+            Assert.True(target.ApplyEffect(fire));
+            Assert.AreEqual(2, fire.Duration);
+            var first = EffectDescriber.Describe(fire);
+            StringAssert.Contains("2 turns left", first);
+            StringAssert.Contains("char", first.ToLowerInvariant());
+            fire.Duration = 1;
+            fire.Intensity = 4;
+            StringAssert.Contains("1 turn left", EffectDescriber.Describe(fire));
+            Assert.AreEqual(1, fire.Duration);
+            fire.Duration = 0;
+            StringAssert.DoesNotContain("turns left", EffectDescriber.Describe(fire));
+        }
+
+        [Test]
+        public void Rescue_PreviewAndFuelFireDoNotPromiseAFixedDurationOrRequireDousing()
+        {
+            var fire = new BurningEffect(1);
+            string preview = EffectDescriber.Describe(fire);
+            StringAssert.Contains("Set ablaze", preview);
+            StringAssert.DoesNotContain("turns left", preview);
+            StringAssert.DoesNotContain("until doused", preview);
+            var target = MakeCreature();
+            target.AddPart(new FuelPart { FuelMass = 8, MaxFuel = 8 });
+            Assert.True(target.ApplyEffect(fire));
+            var current = EffectDescriber.Describe(fire);
+            StringAssert.Contains("fuel", current);
+            StringAssert.DoesNotContain("turns left", current);
+            StringAssert.DoesNotContain("until doused", current);
+        }
+
+        [Test]
         public void OnStack_ReignitedByDifferentSource_UpdatesIgnitionSourceToNewest()
         {
             var target = MakeCreature();

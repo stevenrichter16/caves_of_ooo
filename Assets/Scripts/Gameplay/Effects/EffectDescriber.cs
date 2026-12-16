@@ -46,8 +46,15 @@ namespace CavesOfOoo.Core
                     return "Poisoned - " + p.DamageDice + " damage a turn for "
                         + p.Duration + " turns.";
                 case BurningEffect b:
-                    return "Set ablaze - burning at intensity "
-                        + b.Intensity.ToString("0.#") + " until doused.";
+                    // Duration is assigned on the recipient. A preview has no
+                    // fuel or resistance to consult, and intensity can change.
+                    if (b.Owner == null) return "Set ablaze - fire intensity " + b.Intensity.ToString("0.#") + ".";
+                    if (b.Duration == 0) return "Set ablaze - fire ending.";
+                    if (b.Duration > 0)
+                        return "Burning - " + b.Duration + (b.Duration == 1 ? " turn" : " turns")
+                            + " left. May leave charring.";
+                    return b.Owner.HasPart<FuelPart>() ? "Set ablaze - burning through fuel."
+                        : "Set ablaze - burning.";
                 case AcidicEffect a:
                     // A preview starts at the constructed strength. On a live target the
                     // coating can fade before the next hit, and protection can change it.

@@ -649,8 +649,8 @@ namespace CavesOfOoo.Core
                 string name = ToolName(item);
                 if (!row.Shared && (row.Display == null || row.Display.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0)) row.Display = (row.Display ?? "") + " [" + name + "]";
                 // The personal mark is part of the choice before equivalent
-                // fills collapse, even when both vessels hold the same amount.
-                if (row.Group == ToolGroups.Fill)
+                // supplies collapse, even when both vessels hold the same amount.
+                if (row.Group is ToolGroups.Fill or ToolGroups.Extinguish)
                     row.Display = StorageLabels.WithMark(item, row.Display);
             }
             offered.Sort((a, b) =>

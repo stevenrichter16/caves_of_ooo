@@ -1,3 +1,7 @@
+## December 16 · Put out the fire on someone beside you
+
+The same water a traveler can drink, pour onto a tile or give to someone on fire now has a clear choice at the recipient. All nine authored water carriers use the existing payment. Fire clay offers another outcome without adding wetness. The Sill comparison is a combat interaction check. Machine and delivery acceptance stays unchanged. [Play evidence](Verification/MachineSystems/CombatDouse20261216/README.md)
+
 ## December 16 · What did you actually see at the yard?
 
 The same fight can be visible from only one side. An observer should decide whether to investigate from what was actually visible. Keep both the result and the explanation usable when the observer moves closer. [Play evidence](Verification/MachineSystems/CombatWitness20261216/README.md)

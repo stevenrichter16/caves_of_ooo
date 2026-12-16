@@ -17,6 +17,204 @@ namespace CavesOfOoo.Tests
                 Zone.GetCell(x, y).IsVisible = Zone.GetCell(x, y).Explored = true;
         }
 
+        static readonly string[] RescueCarriers =
+        {
+            "Waterskin", "DrawgourdShell", "SunbladderShell", "RaingourdCup", "LiquidFlask",
+            "TonicFlask", "ClayFlask", "GreybladderCup", "WritingInkVial"
+        };
+
+        [Test]
+        public void Rescue_SupplyColumnKeepsTheCostShortAndTheActualFillBesideEachName()
+        {
+            var target = Place("MarlbackScrabbler");
+            Burn(target);
+            var small = Flask(1);
+            var full = Flask(12);
+            var options = WorldMenuLayout.Children(Zone.GetCell(11, 10), Actor, "put out fire", target, false);
+            var pick = options.Single(a => a.Via == small);
+            StringAssert.Contains("1/12", pick.Display);
+            StringAssert.Contains("12/12", options.Single(a => a.Via == full).Display);
+            Assert.AreEqual("1 water · wet", pick.WorldMenuAside);
+            Assert.True(ChooseRow(pick, 11, 10));
+            Assert.Zero(Units(small));
+            Assert.AreEqual(12, Units(full));
+        }
+
+        [Test]
+        public void Rescue_TwoEqualMarkedFlasksSpendOnlyTheSelectedMeasure()
+        {
+            var target = Place("MarlbackScrabbler");
+            Burn(target);
+            Entity Marked(string label)
+            {
+                var item = Factory.CreateEntity("LiquidFlask");
+                var liquid = item.GetPart<LiquidVesselPart>();
+                liquid.Volume = 2;
+                liquid.LiquidId = "water";
+                item.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = label });
+                Assert.True(Pack.AddObject(item));
+                return item;
+            }
+            var reserve = Marked("Reserve");
+            var aid = Marked("Aid");
+            var choices = WorldMenuLayout.Children(Zone.GetCell(11, 10), Actor, "put out fire", target, false);
+            var row = choices.Single(a => a.Display.Contains("Aid"));
+            Assert.AreSame(aid, row.Via);
+            Assert.AreSame(reserve, choices.Single(a => a.Display.Contains("Reserve")).Via);
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.AreEqual(1, Units(aid));
+            Assert.AreEqual(2, Units(reserve));
+        }
+
+        [Test]
+        public void Rescue_OneTileWithTwoFiresNamesTheRecipientAndOnlyPutsOutThatFire()
+        {
+            var target = Place("MarlbackScrabbler");
+            Burn(target);
+            var prop = Place("PhysicalObject");
+            prop.AddPart(new ThermalPart { Temperature = 450, FlameTemperature = 300 });
+            prop.AddPart(new FuelPart { FuelMass = 20, MaxFuel = 20 });
+            prop.AddPart(new MaterialPart { MaterialTagsRaw = "Wood,Flammable" });
+            Burn(prop);
+            var clay = Carry("FireClay");
+            var choices = WorldMenuLayout.Children(Zone.GetCell(11, 10), Actor, "put out fire", target, false);
+            var rescue = choices.Single(a => a.Command == Selection(clay, target, true));
+            var other = choices.Single(a => a.Command == Selection(clay, prop, true));
+            StringAssert.Contains(target.GetDisplayName(), rescue.Display);
+            StringAssert.Contains(prop.GetDisplayName(), other.Display);
+            Assert.True(ChooseRow(rescue, 11, 10));
+            Assert.False(target.HasEffect<BurningEffect>());
+            Assert.True(prop.HasEffect<BurningEffect>());
+        }
+
+        [Test]
+        public void Rescue_CarrierCasesIncludeInheritedParts()
+        {
+            bool HoldsWater(CavesOfOoo.Data.Blueprint blueprint)
+            {
+                for (var b = blueprint; b != null; b = b.Parent)
+                    if (b.Parts.ContainsKey("Waterskin") || b.Parts.ContainsKey("LiquidVessel")) return true;
+                return false;
+            }
+            CollectionAssert.AreEquivalent(RescueCarriers, Factory.Blueprints.Values.Where(HoldsWater).Select(b => b.Name));
+        }
+
+        [TestCaseSource(nameof(RescueCarriers))]
+        public void Rescue_EachWaterSourceOffersThePaidPackCommandBesideTheFlame(string blueprint)
+        {
+            var target = Place("MarlbackScrabbler", 9, 9);
+            Burn(target);
+            var water = Carry(blueprint);
+            if (water.GetPart<WaterskinPart>() is WaterskinPart skin) skin.Charges = 1;
+            else
+            {
+                var vessel = water.GetPart<LiquidVesselPart>();
+                vessel.LiquidId = "water";
+                vessel.Volume = 1;
+            }
+            var row = CellMenu(9, 9).Single(a => a.Name == "DrenchCreature");
+            StringAssert.Contains("put out fire", row.Display);
+            StringAssert.Contains("1 water", row.Display);
+            StringAssert.Contains("wet", row.Hint.ToLowerInvariant());
+            StringAssert.Contains("electric", row.Hint.ToLowerInvariant());
+            Assert.AreSame(water, row.Via);
+            Assert.AreEqual(Selection(water, target), row.Command);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.AreEqual(1, Units(water));
+            Assert.True(ChooseRow(row, 9, 9));
+            Assert.Zero(Units(water));
+            CollectionAssert.Contains(Pack.Objects, water);
+            Assert.False(target.HasEffect<BurningEffect>());
+            Assert.True(target.HasEffect<WetEffect>());
+            Assert.False(target.GetPart<BrainPart>().IsPersonallyHostileTo(Actor));
+            Assert.False(ChooseRow(row, 9, 9));
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void Rescue_MultipleSuppliesExplainTheDifferenceAndOnlyConsumeTheChosenOne(bool chooseClay)
+        {
+            var target = Place("MarlbackScrabbler");
+            Burn(target);
+            var water = Skin(2);
+            var clay = Carry("FireClay");
+            Amount(clay, 2);
+            var group = CellMenu(11, 10).Single(row => row.Display == "put out fire >>");
+            var menu = WorldMenuLayout.Children(Zone.GetCell(11, 10), Actor, group.Command.Split('|')[1], target, false);
+            var wet = menu.Single(row => row.Via == water);
+            var dry = menu.Single(row => row.Via == clay);
+            Assert.AreEqual("waterskin", wet.Display);
+            Assert.AreEqual("fire clay", dry.Display);
+            StringAssert.Contains("1 water", wet.WorldMenuAside);
+            StringAssert.Contains("1 clay", dry.WorldMenuAside);
+            Assert.AreEqual(Selection(clay, target, true), dry.Command);
+            Assert.True(ChooseRow(chooseClay ? dry : wet, 11, 10));
+            Assert.AreEqual(chooseClay ? 2 : 1, Units(water));
+            Assert.AreEqual(chooseClay ? 1 : 2, clay.GetPart<StackerPart>().StackCount);
+            Assert.False(target.HasEffect<BurningEffect>());
+            Assert.AreEqual(!chooseClay, target.HasEffect<WetEffect>());
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void Rescue_FireGoneDoesNotTurnAidIntoAnUnwantedSoaking(bool companion)
+        {
+            var target = Place("MarlbackScrabbler");
+            if (companion) Assert.True(target.GetPart<BrainPart>().SetPartyLeader(Actor));
+            var flame = Burn(target);
+            var water = Skin(2);
+            string fromPack = Selection(water, target);
+            Assert.True(target.GetPart<StatusEffectsPart>().RemoveEffect(flame));
+            Assert.False(Act(water, fromPack));
+            Assert.AreEqual(2, Units(water));
+            Assert.False(target.HasEffect<WetEffect>());
+            Assert.False(CellMenu(11, 10).Any(a => a.Name == "DrenchCreature"));
+            Assert.True(Offered(water, target), "The deliberate pack action still exists.");
+        }
+
+        [Test]
+        public void Rescue_OnlyActiveExposedFlamesAndSuitableSuppliesReachTheMenu()
+        {
+            var target = Place("MarlbackScrabbler");
+            var fire = Burn(target);
+            var foreign = Flask(3, "brine");
+            Skin(0);
+            bool Offers(int x) => CellMenu(x, 10).Any(a => a.Name == "DrenchCreature" || a.Display == "put out fire >>");
+            Assert.False(Offers(11));
+            var flask = Flask(3);
+            Assert.True(Offers(11));
+            var row = CellMenu(11, 10).Single(a => a.Name == "DrenchCreature");
+            Zone.GetCell(11, 10).IsVisible = false;
+            Assert.False(Offers(11));
+            Assert.False(ChooseRow(row, 11, 10));
+            Zone.GetCell(11, 10).IsVisible = true;
+            fire.Intensity = 0;
+            Assert.False(Offers(11));
+            Burn(Actor);
+            Assert.False(Offers(10));
+            Assert.True(Offered(flask, Actor));
+            Assert.AreEqual(3, Units(flask));
+            Assert.AreEqual(3, Units(foreign));
+        }
+
+        [Test]
+        public void Rescue_SelectedFaceMustStillBeVisibleEvenIfAnotherIsInReach()
+        {
+            var target = Factory.CreateEntity("MarlbackScrabbler");
+            target.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;-1,0;-1,1" });
+            Assert.True(Zone.AddEntity(target, 12, 9));
+            Burn(target);
+            var water = Skin(2);
+            var east = CellMenu(11, 10).Single(a => a.Name == "DrenchCreature");
+            var northeast = CellMenu(11, 9).Single(a => a.Name == "DrenchCreature");
+            Assert.AreNotEqual(east.Command, northeast.Command);
+            Zone.GetCell(12, 9).IsVisible = Zone.GetCell(12, 9).Explored = true;
+            Assert.False(CellMenu(12, 9).Any(a => a.Name == "DrenchCreature"));
+            Zone.GetCell(11, 10).IsVisible = false;
+            Assert.False(ChooseRow(east, 11, 10));
+            Assert.AreEqual(2, Units(water));
+            Assert.True(ChooseRow(northeast, 11, 9));
+            Assert.AreEqual(1, Units(water));
+        }
+
         [Test]
         public void ARescueCannotSilentlyBecomeAnUninvitedDrenching()
         {

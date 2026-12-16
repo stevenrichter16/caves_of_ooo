@@ -1,3 +1,7 @@
+## December 16 · Put out the fire on someone beside you
+
+At Sill the scribe’s menu offered food, medicine and a ground pour while she burned. C now offers one direct rescue or a short supply list. The command binds the selected visible contact and refuses a spent or stale rescue. Controlled Mac play compared direct aid, a puddle, waiting and Conjure Rain. See the linked evidence for the native checks and fresh Continue comparisons. Current public Mac remains d77ca9942. [Play evidence](Verification/MachineSystems/CombatDouse20261216/README.md)
+
 ## December 16 · What did you actually see at the yard?
 
 At Gleaners’ dispatch yard, a visible scrabbler’s miss identified an invisible bystander and a hit revealed its HP. Direct combat notices now retain the visible attempt, omit unseen equipment, body changes and private health, and fall silent when neither participant is visible. Private Mac, focused tests and isolated Continue. These changes do not set the behavior of every special skill or effect. [Play evidence](Verification/MachineSystems/CombatWitness20261216/README.md)

@@ -1,3 +1,7 @@
+## December 16 · Put out the fire on someone beside you
+
+Use the same rescue from a creature’s interaction menu and from the pack. The visible body tile, individual recipient, supply and price travel together. Ground pouring still targets the tile. Dousing someone with one measure of water puts the flames out and leaves them wet. Fire clay preserves the water and adds no wetness. The live fire timer lets the traveler judge whether to intervene before charring. [Play evidence](Verification/MachineSystems/CombatDouse20261216/README.md)
+
 ## December 16 · What did you actually see at the yard?
 
 A bystander can see a creature make an attempt without learning what lies out of view. Use the traveler’s view of actual occupied cells for ordinary impacts, including a visible edge of a larger creature. Preserve a participant’s existing feedback, hidden opponents’ privacy and actual events independent of the notice. [Play evidence](Verification/MachineSystems/CombatWitness20261216/README.md)

@@ -184,13 +184,35 @@ namespace CavesOfOoo.Core
                 if (item == null || row.Shared || !string.IsNullOrEmpty(row.WorldMenuChoice)) continue;
                 if (string.IsNullOrWhiteSpace(row.Hint)) row.Hint = row.Display;
                 string name = InventoryPart.GetUnitDisplayName(item);
-                row.Display = row.Group is ToolGroups.Condense or ToolGroups.Cook or ToolGroups.Fill ? StorageLabels.WithMark(item, name) : name;
+                row.Display = row.Group is ToolGroups.Condense or ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish ? StorageLabels.WithMark(item, name) : name;
                 if (row.Group != ToolGroups.Ignite)
                     row.WorldMenuAside = row.WorldMenuItemAside ?? row.WorldMenuAside;
                 if (row.Group == ToolGroups.Fill)
                     row.WorldMenuAside ??= item.GetPart<WaterskinPart>()?.ToolMenuState()
                         ?? item.GetPart<LiquidVesselPart>()?.ToolMenuState();
                 items.Add((row, item));
+            }
+
+            // Names have room for the recipient and fill. Keep the narrow
+            // aside for the cost and whether the choice will leave them wet.
+            var fires = items.Where(choice => choice.row.Group == ToolGroups.Extinguish).ToList();
+            if (fires.Count > 1)
+            {
+                // Repeating an identical name adds no information. The
+                // usual tie numbering below still binds each distinct body.
+                bool several = fires.Select(choice => choice.row.VisibleWorldTarget?.GetDisplayName())
+                    .Distinct().Skip(1).Any();
+                foreach (var group in fires.GroupBy(choice => choice.row.Display))
+                {
+                    bool compare = group.Select(choice => choice.item).Distinct().Skip(1).Any();
+                    foreach (var (row, item) in group)
+                    {
+                        if (compare && item.Parts.OfType<IToolMenuState>().FirstOrDefault()?.ToolMenuState() is string fill)
+                            row.Display += " (" + fill + ")";
+                        if (several && row.VisibleWorldTarget != null)
+                            row.Display += " - " + row.VisibleWorldTarget.GetDisplayName();
+                    }
+                }
             }
 
             // Similar vessels, loaded traps and other same-named choices can

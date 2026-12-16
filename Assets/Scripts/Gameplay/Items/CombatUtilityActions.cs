@@ -29,11 +29,11 @@ namespace CavesOfOoo.Core
                 || CompanionCareActions.IsCommand(command) || MaterialFieldActions.IsCommand(command)
                 || EquipmentUtilityActions.IsCommand(command) || BodyCoatingCleanupActions.IsCommand(command) || AcidRinseActions.IsCommand(command) || PortableKindling.IsCommand(command) || FishBladeActions.IsCommand(command));
 
-        public static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions)
+        public static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions, Cell worldToolCell = null)
         {
             RopeShortcutPart.AddCordRows(actor, item, zone, actions, Directions);
             CordSnareActions.AddActions(actor, item, zone, actions);
-            EmergencyDousingActions.AddActions(actor, item, zone, actions);
+            EmergencyDousingActions.AddActions(actor, item, zone, actions, worldToolCell);
             CompanionCareActions.AddActions(actor, item, zone, actions);
             MaterialFieldActions.AddActions(actor, item, zone, actions);
             BodyCoatingCleanupActions.AddActions(actor, item, zone, actions);

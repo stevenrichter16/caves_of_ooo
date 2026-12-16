@@ -15,20 +15,33 @@ namespace CavesOfOoo.Core
         public static bool IsCommand(string command) => command != null
             && (command.StartsWith(WaterPrefix, StringComparison.Ordinal) || command.StartsWith(ClayPrefix, StringComparison.Ordinal));
 
-        public static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions)
+        public static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions, Cell worldToolCell = null)
         {
             if (actions == null || ValidateSource(actor, item, zone, out bool clay, out int amount) != null) return;
             foreach (var target in zone.GetReadOnlyEntities())
             {
+                bool creature = target.HasTag("Creature");
+                bool rescue = creature && worldToolCell != null;
+                // The pack still allows deliberate soaking. On a creature's own
+                // menu only offer a rescue, bound to the face the player chose.
+                if (rescue && (target == actor || !actor.HasTag("Player") || ActiveBurn(target) == null)) continue;
                 if (ValidateTarget(actor, target, zone, clay, true) != null
-                    || !TryContact(actor, target, zone, out var contact)) continue;
+                    || !TryContact(actor, target, zone, out var contact, worldToolCell)) continue;
                 string command = BuildCommand(actor, target, zone, clay, amount, contact);
                 bool provokes = !clay && Provokes(actor, target);
                 var row = actions.AddAction(clay ? "SmotherFire" : "DrenchCreature",
                     (clay ? "smother flames on " : "drench ") + Recipient(actor, target, zone.GetEntityCell(actor), contact)
                     + (clay ? " (1 clay)" : " (1 water" + (provokes ? "; provokes" : "") + ")"), command, '\0', 18);
-                // A burning thing that is not a creature (a fire, a barrel) is the environment, offered on its own menu; a creature, yourself included, stays in the pack.
-                if (!target.HasTag("Creature"))
+                if (rescue)
+                {
+                    row.Display = "put out fire on " + target.GetDisplayName() + (clay ? " (1 clay)" : " (1 water)");
+                    row.Hint = clay ? "One action. Fire clay smothers the flames without adding water."
+                        : "One action. Water puts out the flames but leaves the recipient wet and more vulnerable to electricity.";
+                    row.WorldMenuItemAside = clay ? "1 clay · no water" : "1 water · wet";
+                    row.VisibleWorldTarget = target;
+                    row.AtCell(contact.X, contact.Y).InGroup(ToolGroups.Extinguish);
+                }
+                else if (!creature)
                 {
                     row.Hint = "Uses one fire clay to smother the flames.";
                     row.AtVisibleEntity(zone, target).InGroup(ToolGroups.Extinguish);
@@ -49,13 +62,14 @@ namespace CavesOfOoo.Core
 
         // Only the player's choice of another creature needs a visible contact.
         // A large creature's anchor may be out of sight while a closer cell is in reach.
-        static bool TryContact(Entity actor, Entity target, Zone zone, out Cell contact)
+        static bool TryContact(Entity actor, Entity target, Zone zone, out Cell contact, Cell requested = null)
         {
             contact = null;
             if (target == actor || !actor.HasTag("Player") || !target.HasTag("Creature")) return true;
             foreach (var cell in zone.GetOccupiedCells(target))
             {
-                if (cell == null || SpatialQuery.DistanceToCell(zone, actor, cell.X, cell.Y) > 1
+                if (cell == null || (requested != null && requested != cell)
+                    || SpatialQuery.DistanceToCell(zone, actor, cell.X, cell.Y) > 1
                     || !WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)) continue;
                 contact = cell;
                 return true;
@@ -77,9 +91,9 @@ namespace CavesOfOoo.Core
             string command = (clay ? ClayPrefix : WaterPrefix) + Uri.EscapeDataString(zone.ZoneID ?? "")
                 + "|" + Number(origin.X) + "|" + Number(origin.Y) + "|" + Uri.EscapeDataString(target.ID)
                 + "|" + Number(cell.X) + "|" + Number(cell.Y) + "|" + Number(amount);
-            // A rescue must not become an unannounced provocation if the fire goes out.
+            // If the flames go out, even a friendly drench needs a fresh decision.
             return contact == null ? command : command + "|" + Number(contact.X) + "|" + Number(contact.Y)
-                + (!clay && Provokes(actor, target) ? "|provoke" : "|safe");
+                + (ActiveBurn(target) != null ? "|rescue" : !clay && Provokes(actor, target) ? "|provoke" : "|safe");
         }
 
         /// <summary>Join the outer inventory receipt. Failure preserves payment
@@ -94,7 +108,10 @@ namespace CavesOfOoo.Core
             var origin = zone.GetEntityCell(actor);
             var target = WorldResourceActions.ExactGround(zone, fields[4]);
             var targetCell = target == null ? null : zone.GetEntityCell(target);
-            if (targetCell == null || !TryContact(actor, target, zone, out var contact)
+            Cell selected = null;
+            if (fields.Length == 11 && (!int.TryParse(fields[8], out int x) || !int.TryParse(fields[9], out int y)
+                || (selected = zone.GetCell(x, y)) == null)) return Reject(actor, item, "malformed-selection");
+            if (targetCell == null || !TryContact(actor, target, zone, out var contact, selected)
                 || command != BuildCommand(actor, target, zone, clay, amount, contact))
                 return Reject(actor, item, "stale-selection");
             invalid = ValidateTarget(actor, target, zone, clay, true);
@@ -123,7 +140,7 @@ namespace CavesOfOoo.Core
             Func<bool> unchanged = () => WorldResourceActions.ActorCurrent(actor, zone)
                 && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
                 && zone.GetEntityCell(actor) == origin && zone.GetEntityCell(target) == targetCell
-                && TryContact(actor, target, zone, out var currentContact) && currentContact == contact
+                && TryContact(actor, target, zone, out var currentContact, contact) && currentContact == contact
                 && ValidateTarget(actor, target, zone, clay, false) == null
                 && actor.GetPart<InventoryPart>() == inventory && item.BlueprintName == blueprint && item.Parts.SequenceEqual(parts)
                 && (clay ? (amount > 1 ? WorldResourceActions.Carried(actor, item, false) && Quantity(item) == amount - 1

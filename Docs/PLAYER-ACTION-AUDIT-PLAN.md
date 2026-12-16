@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Try to help a burning companion beside a watered bed. Compare ordinary water, entering a wet tile, waiting and Conjure Rain. Read its crop-specific wording, then check actual ignition, wetness and cooling before changing any rule. Preserve sheltered actors and existing water costs.
+Give a recruited ally the Stay order before and during a visible pursuit. Check the order, the next step, danger to the recruit, cancellation, Follow and a fresh Continue. Determine whether the problem is the wording, the response or neither. Keep separate checks for staying, choosing to defend oneself and being moved by force. Keep the wading case for a separate interaction check. A negative fire intensity survived Continue and the next wait still caused damage. The ground trial also produced “You thaws.”
+
+## December 16 · Put out the fire on someone beside you
+
+**Attempt.** Press C toward a burning neighbor with a flask. The menu showed flames, a meal, medicine and a ground pour. Direct aid required finding the right item in the pack. **Change.** Put out fire uses the same exact command and supply as the pack. The selector names the cost and wetness. A rescue expires when the fire does. The shared reader shows remaining turns for timed burns. **Result.** In a controlled Sill fight Kesset kept 13 HP with either water or clay. A ground pour left a puddle and Kesset was charred at 11 HP. Casting rain watered the planted bed while Kesset continued to burn. Nine water carriers plus clay, private Mac play, free cancellation, exact contact and isolated Continue are covered below. Next up is companion behavior when a fight is already underway. [Play evidence](Verification/MachineSystems/CombatDouse20261216/README.md)
 
 ## December 16 · What did you actually see at the yard?
 
