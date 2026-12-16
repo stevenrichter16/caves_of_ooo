@@ -42,6 +42,7 @@ namespace CavesOfOoo.Core
                 reason = "actor-controlled";
             else if (target == null || target == actor || !target.HasTag("Creature") || !Alive(target) ||
                 target.SpatialZone != zone || !FactionManager.IsHostile(actor, target)) reason = "invalid-hostile";
+            else if (CompanionCombat.RespectsCalm(actor, target, zone)) reason = "peaceful-target";
             if (reason != null) return Reject(target, reason);
 
             var source = zone.GetEntityCell(actor);
@@ -78,6 +79,8 @@ namespace CavesOfOoo.Core
             if (invalid != null) { Cancel(invalid); return true; }
 
             var victim = Trace(zone, OriginX, OriginY, DirectionX, DirectionY, out bool blocked);
+            if (victim != null && CompanionCombat.RespectsCalm(ParentEntity, victim, zone))
+            { Cancel("peaceful-contact"); return true; }
             // Transition before combat: reactions may stun, displace, or kill us.
             Stage = AttackStage.Recovery; RecoveryFresh = true;
             Dirty(zone);
@@ -140,6 +143,7 @@ namespace CavesOfOoo.Core
                 if (cell == null) return false;
                 var victim = FirstImpact(cell, out bool blocked);
                 if (blocked) return false;
+                if (victim != null && CompanionCombat.RespectsCalm(ParentEntity, victim, zone)) return false;
                 if (x == cell.X && y == cell.Y) return true;
                 if (victim != null) return false;
             }
@@ -165,6 +169,7 @@ namespace CavesOfOoo.Core
             if (OriginalTarget == null || brain.Target != OriginalTarget || !Alive(OriginalTarget) ||
                 OriginalTarget.SpatialZone != zone || zone.GetEntityCell(OriginalTarget) == null ||
                 !FactionManager.IsHostile(actor, OriginalTarget)) return "lost-hostile-target";
+            if (CompanionCombat.RespectsCalm(actor, OriginalTarget, zone)) return "peaceful-target";
             if (checkActionBlock && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return "action-blocked";
             if (DirectionX < -1 || DirectionX > 1 || DirectionY < -1 || DirectionY > 1 ||
                 (DirectionX == 0 && DirectionY == 0)) return "invalid-direction";

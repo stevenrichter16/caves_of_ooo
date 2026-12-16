@@ -179,6 +179,7 @@ namespace CavesOfOoo.Core
             // limitation -- see the phase doc).
             if (leaderBrain.HasGoal<KillGoal>() && leaderBrain.Target != null
                 && CurrentZone.GetEntityCell(leaderBrain.Target) != null
+                && !CompanionCombat.RespectsCalm(ParentEntity, leaderBrain.Target, CurrentZone)
                 && AIHelpers.TryGetVisibleTargetCell(ParentEntity, leaderBrain.Target,
                     CurrentZone, ParentBrain.SightRadius, out _))
             {

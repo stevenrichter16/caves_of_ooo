@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Rotate to a companion during a ceasefire. When a traveler uses Calm on a pursuer to get away, what does an ally already in pursuit do next? Compare Follow and Stay, damage that did and did not take HP, a second enemy, ordinary withdrawal and a fresh Continue. Distinguish a promise about the calmed creature from any order actually given to a companion.
+Follow the Arc Bolt discrepancy at the same encounter. A snake lost 7 HP after a reported hit of 5. Separate the direct hit from a later electrical injury. Compare visible and unseen targets, protection, lethal order, lingering gas outside its cloud, and fungal stages. Avoid duplicate or misleading reports.
+
+## December 16 · Can we retreat together after Calm?
+
+**Attempt.** Cast Calm on a snake that just bit a recruit. **Before.** Kesset pursued it on Follow. On Stay, continuing bleeding prompted another attack that broke Calm. **Change.** A recruit who can see the affected creature holds back while the spell lasts. An unseen change cannot end a search. **Example.** Kesset stayed with 9 HP while the snake kept 14. A second snake still drew a reply. Cancelling left the hunt intact. [Play record and limits](Verification/MachineSystems/CombatPeace20261216/README.md).
 
 ## December 16 · Did Ward Gleam help?
 

@@ -1,3 +1,7 @@
+## December 16 · Can we retreat together after Calm?
+
+A traveler can now calm a pursuer and leave with a recruited companion without first ordering Stay. A different attacker still matters, and an independent bystander can break the peace. No new route, service or machine gate. [Play record and limits](Verification/MachineSystems/CombatPeace20261216/README.md).
+
 ## December 16 · Did Ward Gleam help?
 
 The standard and loan grimoires teach the same equipment cleanse as the Spellcraft tree. Its feedback now distinguishes personal treatment with finite water from removing a mark on gear. This does not change treatment strength or advance any machine or route gate. [Play evidence](Verification/MachineSystems/CombatGleam20261216/README.md).

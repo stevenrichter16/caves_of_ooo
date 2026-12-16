@@ -44,7 +44,7 @@
           "Name": "Calm",
           "Class": "Spellcraft_Calm",
           "Cost": 1,
-          "Description": "A pacifying pulse in a line, range 6: the struck creature lays down arms for up to 50 of their turns. Any actual HP damage breaks the peace, including environmental harm. No damage. Cooldown 20.",
+          "Description": "The first creature in line stops fighting for up to 50 of its turns. Recruits who see it hold back. Any HP loss breaks the peace, even from the environment. No damage. Range 6. Cooldown 20.",
           "Foreground": "M",
           "Detail": "B"
         }

@@ -224,6 +224,8 @@ namespace CavesOfOoo.Tests
             zone.AddEntity(caster, 5, 5);
             zone.AddEntity(target, 7, 5);
 
+            // Named feedback is for a witnessed contact.
+            zone.GetEntityCell(target).IsVisible = true;
             // Pre-pacify the target.
             var brain = target.GetPart<BrainPart>();
             brain.PushGoal(new NoFightGoal(duration: 100));

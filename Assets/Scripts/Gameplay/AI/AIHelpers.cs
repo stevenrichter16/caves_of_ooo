@@ -99,9 +99,11 @@ namespace CavesOfOoo.Core
 
         /// <summary>P5: line of sight, unless the observer perceives some other way (an
         /// eyeless hunter hears; <see cref="IPerceptionBehavior"/>).</summary>
-        static bool Senses(IPerceptionBehavior sense, Entity other, Zone zone, int sx, int sy, int ox, int oy)
+        static bool Senses(IPerceptionBehavior sense, Entity other, Zone zone, int sx, int sy, int ox, int oy,
+            bool requireSight = false)
         {
-            if (sense != null && sense.TryPerceive(other, zone, out bool perceived)) return perceived;
+            // A replacement sense can locate a body without revealing visual details.
+            if (sense != null && sense.TryPerceive(other, zone, out bool perceived)) return !requireSight && perceived;
             return HasLineOfSight(zone, sx, sy, ox, oy);
         }
 
@@ -112,6 +114,10 @@ namespace CavesOfOoo.Core
         /// an intervening cloud blocks sight, not adjacent contact or projectiles.
         /// </summary>
         public static bool TryGetVisibleTargetCell(Entity observer, Entity target, Zone zone, int radius, out Cell visibleCell)
+            => TryGetTargetCell(observer, target, zone, radius, out visibleCell, requireSight: false);
+
+        internal static bool TryGetTargetCell(Entity observer, Entity target, Zone zone, int radius,
+            out Cell visibleCell, bool requireSight)
         {
             visibleCell = null;
             if (observer == null || target == null || zone == null || radius < 0) return false;
@@ -125,7 +131,7 @@ namespace CavesOfOoo.Core
                     if (contact == null) continue;
                     int distance = ChebyshevDistance(eye.X, eye.Y, contact.X, contact.Y);
                     if (distance > radius || distance >= nearest
-                        || !Senses(sense, target, zone, eye.X, eye.Y, contact.X, contact.Y)) continue;
+                        || !Senses(sense, target, zone, eye.X, eye.Y, contact.X, contact.Y, requireSight)) continue;
                     nearest = distance; visibleCell = contact;
                 }
             }

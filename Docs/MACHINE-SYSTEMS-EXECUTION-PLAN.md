@@ -1,3 +1,7 @@
+## December 16 · Can we retreat together after Calm?
+
+Kesset held position through two bleeding ticks and followed west in the withdrawal comparison. A different snake still drew a reply. The temporary peace survived a miss and ended on real harm. All 1,125 focused checks passed. Eight encounter reloads, a separate traveler copy and four protected hashes matched. Private Mac only. Next account for the difference between the reported Arc Bolt and the actual HP loss. [Play record and limits](Verification/MachineSystems/CombatPeace20261216/README.md).
+
 ## December 16 · Did Ward Gleam help?
 
 In a controlled North Works fight, Ward Gleam cleared charring from equipped leather, preserved the spare torch and left the traveler vulnerable to acid. The skill and both grimoires now explain the equipment boundary. The spell reports each cleared mark once and points to the ordinary rinse for personal exposure. All 586 focused tests passed. See [the play record](Verification/MachineSystems/CombatGleam20261216/README.md) for controls and limitations. Private Mac only. Next compare Calm and companion orders during withdrawal.

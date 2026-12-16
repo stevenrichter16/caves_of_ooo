@@ -45,12 +45,37 @@ namespace CavesOfOoo.Core
             if (LiveActor(player, zone)) Rally(player, source, victim, zone);
         }
 
+        // Only the fragile spell is a truce. Dialogue, work and other
+        // non-fighting goals are not protection against an attack.
+        private static bool UnderCalm(Entity target)
+        {
+            var brain = target?.GetPart<BrainPart>();
+            if (brain == null) return false;
+            for (int i = brain.GoalCount - 1; i >= 0; --i)
+                if (brain.PeekGoalAt(i) is NoFightGoal peace && peace.BreakOnDamage && !peace.Finished())
+                    return true;
+            return false;
+        }
+
+        // Decide at the recruit's opportunity, including after Continue.
+        // An unseen quarry changing state must not end a last-seen search.
+        internal static bool RespectsCalm(Entity member, Entity target, Zone zone)
+        {
+            var brain = member?.GetPart<BrainPart>();
+            var player = brain?.PartyLeader;
+            return player?.HasTag("Player") == true && UnderCalm(target)
+                && CurrentRecruit(member, player, zone)
+                && target.GetPart<RenderPart>()?.Visible != false
+                && AIHelpers.TryGetTargetCell(member, target, zone, brain.SightRadius, out _, requireSight: true);
+        }
+
         private static bool CanDefendInPlace(Entity member, Entity source, Zone zone)
         {
             var brain = member.GetPart<BrainPart>();
             return !brain.InConversation && !brain.HasGoal<NoFightGoal>()
                 && !UnderTheClothEffect.Stands(member, source)
                 && SpatialQuery.Distance(zone, member, source) == 1
+                && !RespectsCalm(member, source, zone)
                 && Seen(member, source, zone, brain.SightRadius);
         }
 
@@ -73,6 +98,8 @@ namespace CavesOfOoo.Core
         private static void Rally(Entity player, Entity target, Entity witness, Zone zone)
         {
             var roster = player.GetPart<BrainPart>()?.PartyMembers;
+            // A miss or an old wound ticking is not a new fight. A real
+            // direct hit signals again after HP loss has broken the spell.
             if (roster == null || roster.Count == 0) return;
             // Local party size only; snapshot protects goal dispatch from later
             // lifecycle changes without a zone scan or recursive party relay.
@@ -81,12 +108,18 @@ namespace CavesOfOoo.Core
                 if (!CurrentRecruit(member, player, zone) || member == target || CompanionOrders.IsStaying(member)) continue;
                 var brain = member.GetPart<BrainPart>();
                 if (brain.InConversation || brain.HasGoal<NoFightGoal>()
-                    || !(brain.PeekGoal() is FollowLeaderGoal follow) || follow.ParentBrain != brain
-                    || follow.Leader != player || follow.Finished()
                     || FactionManager.IsHostile(member, player)
                     || FactionManager.IsHostile(player, member)) continue;
-                if (!Seen(member, target, zone, brain.SightRadius)
+                if (RespectsCalm(member, target, zone) || !Seen(member, target, zone, brain.SightRadius)
                     || !Seen(member, witness, zone, brain.SightRadius)) continue;
+                // A second attacker can act before the recruit's next turn.
+                // Retire only the visible, pacified hunt above this follow order.
+                if (brain.PeekGoal() is KillGoal hunt
+                    && brain.PeekGoalAt(brain.GoalCount - 2) is FollowLeaderGoal prior && prior.Leader == player
+                    && RespectsCalm(member, hunt.Target, zone))
+                    brain.RemoveGoal(hunt);
+                if (!(brain.PeekGoal() is FollowLeaderGoal follow) || follow.ParentBrain != brain
+                    || follow.Leader != player || follow.Finished()) continue;
                 brain.PushGoal(new KillGoal(target));
             }
         }

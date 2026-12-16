@@ -51,13 +51,13 @@ namespace CavesOfOoo.Skills
             if (brain.HasGoal<NoFightGoal>())
             {
                 SpellFxCapture.RecordEffect(zone, target, "Pacified", applied: false);
-                MessageLog.Add(target.GetDisplayName() + " is already at peace.");
+                MessageLog.AddObserved(target, target.GetDisplayName() + " is already at peace.");
                 return;
             }
 
             brain.PushGoal(new NoFightGoal(CALM_DURATION, wander: false) { BreakOnDamage = true });
             SpellFxCapture.RecordEffect(zone, target, "Pacified", applied: true);
-            MessageLog.Add(target.GetDisplayName() + " becomes peaceful.");
+            MessageLog.AddObserved(target, target.GetDisplayName() + " becomes peaceful.");
         }
     }
 }

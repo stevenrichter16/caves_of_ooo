@@ -543,7 +543,7 @@ namespace CavesOfOoo.Core
                 }
             }
             if (broken)
-                MessageLog.Add(ParentEntity.GetDisplayName() + "'s calm breaks under the pain.");
+                MessageLog.AddObserved(ParentEntity, ParentEntity.GetDisplayName() + "'s calm breaks under the pain.");
         }
 
         /// <summary>Clear all goals from the stack.</summary>

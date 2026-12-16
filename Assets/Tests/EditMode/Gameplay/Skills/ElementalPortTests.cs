@@ -194,6 +194,27 @@ namespace CavesOfOoo.Tests
 
         // ── Calm: pacify semantics, frozen duration, no damage ───────
 
+        [TestCase(false)] [TestCase(true)]
+        public void Calm_HiddenImpactRecastAndBreakingPeaceDoNotExposeTheTarget(bool hiddenBody)
+        {
+            var zone = new Zone("Z"); var caster = Caster(zone, 5, 5);
+            Learn<Spellcraft_Calm>(caster);
+            var target = MarlbackScrabbler(zone, 8, 5);
+            target.AddPart(new RenderPart { Visible = !hiddenBody, DisplayName = "secret scrabbler" });
+            zone.GetEntityCell(target).IsVisible = hiddenBody;
+            var brain = new BrainPart(); target.AddPart(brain);
+            for (int i = 0; i < 2; i++)
+            {
+                Ability(caster, "CommandCalm").CooldownRemaining = 0;
+                Assert.True(Cast(caster, zone, "CommandCalm", dx: 1, range: 6).Item1);
+                Assert.True(brain.HasGoal<NoFightGoal>());
+            }
+            brain.BreakDamageSensitivePeace();
+            Assert.False(brain.HasGoal<NoFightGoal>());
+            Assert.False(MessageLog.GetMessages().Exists(m => m.Contains("secret scrabbler")
+                || m.Contains("becomes peaceful") || m.Contains("already at peace") || m.Contains("calm breaks")));
+        }
+
         [Test]
         public void Calm_PacifiesWithoutDamage_AndDoesNotStack()
         {
@@ -201,6 +222,7 @@ namespace CavesOfOoo.Tests
             var caster = Caster(zone, 5, 5);
             Learn<Spellcraft_Calm>(caster);
             var target = MarlbackScrabbler(zone, 8, 5);
+            zone.GetEntityCell(target).IsVisible = true;
             var brain = new BrainPart();
             target.AddPart(brain);
 

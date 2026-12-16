@@ -1,3 +1,7 @@
+## December 16 · Can we retreat together after Calm?
+
+An automatic response depends on what a recruit can see now. A visible target under temporary Calm no longer draws pursuit or a reply from an old wound. Hearing still guides a search. Stay, Follow, recovery, ordinary dialogue, other combatants and the cost of real harm keep their existing rules. [Play record and limits](Verification/MachineSystems/CombatPeace20261216/README.md).
+
 ## December 16 · Did Ward Gleam help?
 
 Treat equipment, pack contents and the wearer as distinct subjects. Clearing an equipped item's condition reports that change once. Personal acid guidance asks the existing rinse action what it can treat and how much water it costs. An explanation spends no water. [North Works example](Verification/MachineSystems/CombatGleam20261216/README.md).

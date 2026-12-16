@@ -40,7 +40,8 @@ namespace CavesOfOoo.Core
             // another goal is on top. Do not search, reposition or chase on
             // resume. A strike already in progress has its own action owner.
             return Abandoned || Target == null || Target == ParentEntity
-                || (ParentBrain?.PartyLeader != null && CompanionOrders.IsStaying(ParentEntity))
+                || (ParentBrain?.PartyLeader != null && (CompanionOrders.IsStaying(ParentEntity)
+                    || CompanionCombat.RespectsCalm(ParentEntity, Target, CurrentZone)))
                 || UnderTheClothEffect.Stands(ParentEntity, Target)
                 || CurrentZone?.GetEntityCell(Target) == null
                 || Target.GetStatValue("Hitpoints", 1) <= 0 || CombatSystem.IsDeathHandled(Target);
