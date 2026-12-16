@@ -146,20 +146,34 @@ namespace CavesOfOoo.Core.Inventory.Commands
         {
             var target = trace.HitEntity;
             if (target == null)
-            { MessageLog.Add($"{actor.GetDisplayName()} throws {unit.GetDisplayName()}."); return; }
-            string throwerName = MessageLog.CombatName(actor, target, zone);
-            string targetName = MessageLog.CombatName(target, actor, zone);
+            {
+                if (!MessageLog.HiddenFromTraveler(actor, zone))
+                    MessageLog.Add($"{actor.GetDisplayName()} throws {unit.GetDisplayName()}.");
+                return;
+            }
+            var view = new MessageLog.CombatView(actor, target, zone);
+            string projectile = view.HiddenSource ? "an object" : unit.GetDisplayName();
+            if (view.WithholdResult && !view.HiddenSource)
+                MessageLog.Add($"{view.Source} throws {projectile} at something.");
             if (!RollThrowAccuracy(actor,unit,target,_rng) && !ThrowingRules.RetryPhysicalAccuracy(launch,actor,_rng))
-            { MessageLog.Add($"{throwerName} throws {unit.GetDisplayName()} at {targetName}, but misses!"); return; }
+            {
+                if (!view.WithholdResult) MessageLog.Add($"{view.Source} throws {projectile} at {view.Target}, but misses!");
+                return;
+            }
             int raw = GetThrownDamage(actor,unit,target,_rng,ThrowingRules.PenetrationBonusFor(launch,target));
             if (raw <= 0)
-            { MessageLog.Add($"{throwerName}'s thrown {unit.GetDisplayName()} fails to penetrate {targetName}'s armor."); return; }
+            {
+                if (!view.WithholdResult)
+                    MessageLog.Add(view.HiddenSource ? $"A thrown object fails to penetrate {view.Target}'s armor."
+                        : $"{view.Source}'s thrown {projectile} fails to penetrate {view.Target}'s armor.");
+                return;
+            }
             var damage = new Damage(raw); damage.AddAttribute("Thrown");
             var weapon = unit.GetPart<MeleeWeaponPart>();
             if (!string.IsNullOrEmpty(weapon?.Attributes)) damage.AddAttributes(weapon.Attributes);
             int before = target.GetStatValue("Hitpoints",0);
             CombatSystem.ApplyThrownDamage(target,damage,actor,zone,
-                $"{throwerName} throws {unit.GetDisplayName()} at {targetName}");
+                view.WithholdResult ? null : $"{view.Source} throws {projectile} at {view.Target}");
             int after = target.GetStatValue("Hitpoints",0), actual = Math.Max(0,before-after);
             if (after > 0)
             {

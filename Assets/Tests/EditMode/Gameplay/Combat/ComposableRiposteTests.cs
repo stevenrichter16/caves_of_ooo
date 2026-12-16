@@ -239,7 +239,67 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(duplicate,Log.Contains("adder (east)"));
         }
 
-        Entity Stone()
+        [TestCase(true)] [TestCase(false)]
+        public void Bystander_AConcealedParryKeepsItsOutcomePrivate(bool hidden)
+        {
+            var other = f.Actor(new LongBlades_Deflect(), x:11, y:11);
+            other.GetPart<RenderPart>().DisplayName = "Copperstripe";
+            other.GetPart<RenderPart>().Visible = !hidden;
+            var strike = CombatSystem.PerformSingleAttack(east, other, incoming, true, f.Zone, new ComposableRiposteTests.Rolls(0));
+            Assert.AreEqual(MeleeStrikeOutcome.FullParry, strike.Outcome);
+            Assert.AreEqual(!hidden, Log.Contains("Copperstripe"), Log);
+            Assert.AreEqual(!hidden, Log.Contains("parries"), Log);
+            if (hidden) StringAssert.Contains("attacks something", Log);
+        }
+
+        [Test] public void Bystander_EquipmentStillDropsWhenItsOwnerDiesUnseen()
+        {
+            var other = f.Actor(x:11, y:11);
+            var item = BladeDefense.FindLongBlade(other).ParentEntity;
+            other.GetPart<RenderPart>().DisplayName = "Copperstripe";
+            other.GetPart<RenderPart>().Visible = false;
+            other.GetStat("Hitpoints").BaseValue = 1;
+            incoming.PenBonus = 3;
+            CombatSystem.PerformSingleAttack(east, other, incoming, true, f.Zone, new ComposableRiposteTests.Rolls());
+            Assert.True(CombatSystem.IsDeathHandled(other));
+            Assert.AreSame(f.Zone.GetCell(11,11), f.Zone.GetEntityCell(item));
+            StringAssert.DoesNotContain("Copperstripe", Log);
+            StringAssert.DoesNotContain("falls to the ground", Log);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void Bystander_BodyChangesDoNotDiscloseAConcealedSurvivor(bool hidden)
+        {
+            var other = f.Actor(x:11, y:11);
+            other.GetPart<RenderPart>().DisplayName = "Copperstripe";
+            other.GetPart<RenderPart>().Visible = !hidden;
+            var body = other.GetPart<Body>();
+            var part = body.GetPartByType("Hand");
+            Assert.NotNull(part);
+            MessageLog.Clear();
+            Assert.True(body.Dismember(part, f.Zone, east));
+            Assert.AreEqual(!hidden, Log.Contains("Copperstripe"), Log);
+            Assert.AreEqual(!hidden, Log.Contains("severed"), Log);
+            MessageLog.Clear();
+            Assert.True(body.RegenerateLimb("Hand"));
+            Assert.AreEqual(!hidden, Log.Contains("regenerates"), Log);
+            Assert.AreEqual(!hidden, Log.Contains("Copperstripe"), Log);
+        }
+
+        [Test] public void Bystander_AHiddenThrowerDoesNotRevealItsLoadout()
+        {
+            var other = Neighbor(11, 11, "Copperstripe");
+            var stone = Stone(east);
+            east.GetPart<RenderPart>().Visible = false;
+            var result = InventorySystem.ExecuteCommand(new ThrowItemCommand(stone,11,11,new Random(42)), east, f.Zone);
+            Assert.True(result.Success, Log);
+            StringAssert.Contains("Copperstripe", Log);
+            StringAssert.DoesNotContain("adder", Log);
+            StringAssert.DoesNotContain("stone", Log);
+            Assert.AreSame(f.Zone.GetCell(11,11), f.Zone.GetEntityCell(stone));
+        }
+
+        Entity Stone(Entity owner = null)
         {
             var stone = MultiCellAbilityConsumerTests.Owner();
             stone.SetTag("Item");
@@ -247,7 +307,7 @@ namespace CavesOfOoo.Tests
             stone.GetPart<RenderPart>().DisplayName = "stone";
             stone.AddPart(new HandlingPart { GripType = GripType.OneHand, Throwable = true, Carryable = true });
             stone.AddPart(new MeleeWeaponPart { BaseDamage = "1d1+8", HitBonus = 100, PenBonus = 20 });
-            player.GetPart<InventoryPart>().AddObject(stone);
+            (owner ?? player).GetPart<InventoryPart>().AddObject(stone);
             return stone;
         }
 

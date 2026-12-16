@@ -311,7 +311,8 @@ namespace CavesOfOoo.Core
             // Log
             string partName = part.GetDisplayName();
             string entityName = ParentEntity?.GetDisplayName() ?? "something";
-            MessageLog.Add($"{entityName}'s {partName} is severed!");
+            if (!MessageLog.HiddenFromTraveler(ParentEntity, zone ?? ParentEntity?.SpatialZone))
+                MessageLog.Add($"{entityName}'s {partName} is severed!");
 
             // Check cascading loss
             CheckUnsupportedPartLoss();
@@ -386,7 +387,8 @@ namespace CavesOfOoo.Core
 
             string partName = target.Part.GetDisplayName();
             string entityName = ParentEntity?.GetDisplayName() ?? "something";
-            MessageLog.Add($"{entityName} regenerates {(target.Part.Plural ? "" : "a ")}{partName}!");
+            if (!MessageLog.HiddenFromTraveler(ParentEntity, ParentEntity?.SpatialZone))
+                MessageLog.Add($"{entityName} regenerates {(target.Part.Plural ? "" : "a ")}{partName}!");
 
             // Check if any dependent parts can recover
             CheckPartRecovery();
@@ -464,7 +466,8 @@ namespace CavesOfOoo.Core
 
                         string partName = part.GetDisplayName();
                         string entityName = ParentEntity?.GetDisplayName() ?? "something";
-                        MessageLog.Add($"{entityName} loses use of {(part.Plural ? "" : "the ")}{partName}!");
+                        if (!MessageLog.HiddenFromTraveler(ParentEntity, ParentEntity?.SpatialZone))
+                            MessageLog.Add($"{entityName} loses use of {(part.Plural ? "" : "the ")}{partName}!");
                     }
                 }
             }
@@ -502,7 +505,8 @@ namespace CavesOfOoo.Core
 
                         string partName = dp.Part.GetDisplayName();
                         string entityName = ParentEntity?.GetDisplayName() ?? "something";
-                        MessageLog.Add($"{entityName} regains use of {(dp.Part.Plural ? "" : "the ")}{partName}.");
+                        if (!MessageLog.HiddenFromTraveler(ParentEntity, ParentEntity?.SpatialZone))
+                            MessageLog.Add($"{entityName} regains use of {(dp.Part.Plural ? "" : "the ")}{partName}.");
                     }
                 }
             }
@@ -960,7 +964,8 @@ namespace CavesOfOoo.Core
                 EquipmentChangeBus.NotifyChanged(actor);
                 Diag.Record("event", "ForcedUnequipped", actor: actor, target: item,
                     payload: new { blueprintName = item.BlueprintName, destination = dropped ? "ground" : "inventory" });
-                if (dropped) MessageLog.Add($"{actor.GetDisplayName()}'s {item.GetDisplayName()} falls to the ground!");
+                if (dropped && !MessageLog.HiddenFromTraveler(actor, zone))
+                    MessageLog.Add($"{actor.GetDisplayName()}'s {item.GetDisplayName()} falls to the ground!");
 
                 // Match ordinary unequip ordering: actor observes settled ownership
                 // and stats first, then item enhancements remove their applied state.

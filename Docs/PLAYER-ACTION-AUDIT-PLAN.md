@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check an ordinary hit between two other creatures at Gleaners’ dispatch yard. The visible scrabbler still gave away Copperstripe’s name and health at tick 517. Compare both subjects visible, each hidden alone and neither in view. Follow the same rule through replies, physical throws and lethal drops. Keep damage, turn order and loot intact.
+Try to help a burning companion beside a watered bed. Compare ordinary water, entering a wet tile, waiting and Conjure Rain. Read its crop-specific wording, then check actual ignition, wetness and cooling before changing any rule. Preserve sheltered actors and existing water costs.
+
+## December 16 · What did you actually see at the yard?
+
+The scrabbler’s pursuit notices kept its quarry private, then a miss named Copperstripe and a hit revealed the hidden creature’s hand and nine remaining HP. The log now reports only the visible attempt against an unseen subject. A concealed attacker loses its identifying details. Both in view retain their normal detail. No direct contact notice appears when neither is seen. Matched visibility controls, body and equipment consequences, physical throws, defense, fresh Continue and viewer-free cases covered. Other bespoke effect messages stay separate. [Play evidence](Verification/MachineSystems/CombatWitness20261216/README.md)
 
 ## December 16 · Can you slip past a pale hunter?
 

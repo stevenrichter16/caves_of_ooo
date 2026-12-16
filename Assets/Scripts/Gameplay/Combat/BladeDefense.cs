@@ -107,6 +107,10 @@ namespace CavesOfOoo.Core
         }
         /// <returns>True only on full parry. Guard fallback belongs solely to this strike.</returns>
         public static bool TryParry(Entity defender,Entity attacker,Zone zone,Random rng,out bool guarded)
+            => TryParry(defender,attacker,zone,rng,out guarded,new MessageLog.CombatView(attacker,defender,zone));
+
+        internal static bool TryParry(Entity defender,Entity attacker,Zone zone,Random rng,out bool guarded,
+            MessageLog.CombatView view)
         {
             guarded=false;
             int rank=defender?.GetPart<SkillsPart>()?.GetRank(nameof(LongBlades_Deflect))??0;
@@ -123,13 +127,13 @@ namespace CavesOfOoo.Core
             int roll=rng.Next(100);bool parried=roll<chance;
             if(Diag.IsChannelEnabled("damage"))Diag.Record(category:"damage",kind:"BladeDefense",actor:defender,target:attacker,
                 payload:new { chance,roll,guarded,parried,rank });
-            if(parried || guarded)
+            if((parried || guarded) && !view.WithholdResult)
             {
-                string defenderName=MessageLog.CombatName(defender,attacker,zone);
+                string defenderName=view.Target;
                 bool playerDefender=string.Equals(defenderName,"you",StringComparison.OrdinalIgnoreCase);
                 if(parried)
                 {
-                    string attackerName=MessageLog.CombatName(attacker,defender,zone);
+                    string attackerName=view.Source;
                     string possessive=string.Equals(attackerName,"you",StringComparison.OrdinalIgnoreCase)?"your":attackerName+"'s";
                     MessageLog.Add(defenderName+(playerDefender?" parry ":" parries ")+possessive+" strike.");
                 }

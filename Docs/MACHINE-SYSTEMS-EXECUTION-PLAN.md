@@ -1,3 +1,7 @@
+## December 16 · What did you actually see at the yard?
+
+At Gleaners’ dispatch yard, a visible scrabbler’s miss identified an invisible bystander and a hit revealed its HP. Direct combat notices now retain the visible attempt, omit unseen equipment, body changes and private health, and fall silent when neither participant is visible. Private Mac, focused tests and isolated Continue. These changes do not set the behavior of every special skill or effect. [Play evidence](Verification/MachineSystems/CombatWitness20261216/README.md)
+
 ## December 16 · Can you slip past a pale hunter?
 
 At Gleaners’ dispatch yard both controlled pale hunters missed a regular step nine ticks later and caught it one tick later. Both now react at either offset. After Continue both heard a step off a hush strip. A faster traveler could instead leave a noisy square quietly before the hunter’s turn. 640 focused passes, one opt-in generator skipped, private Mac with isolated traveler-copy verification. An existing saved wait may finish once. The public build predates this fix. [Play evidence](Verification/MachineSystems/CombatHearing20261216/README.md)

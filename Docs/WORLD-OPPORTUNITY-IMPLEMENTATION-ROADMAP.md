@@ -1,3 +1,7 @@
+## December 16 · What did you actually see at the yard?
+
+The same fight can be visible from only one side. An observer should decide whether to investigate from what was actually visible. Keep both the result and the explanation usable when the observer moves closer. [Play evidence](Verification/MachineSystems/CombatWitness20261216/README.md)
+
 ## December 16 · Can you slip past a pale hunter?
 
 Test the first ordinary action after a quiet approach. Waiting gave no free location, the strip covered only its own tile and a saved noise did not follow the traveler onto it. A field tool’s usefulness should survive timing differences and a reload. [Play evidence](Verification/MachineSystems/CombatHearing20261216/README.md)

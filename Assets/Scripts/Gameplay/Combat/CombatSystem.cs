@@ -294,13 +294,16 @@ namespace CavesOfOoo.Core
             // attack-chance roll (in PerformBodyPartAwareAttack) succeeds,
             // it swings at full accuracy, matching Qud's real mechanic.
 
-            string attackerName = MessageLog.CombatName(attacker, defender, zone, out bool hiddenSource);
+            var view = new MessageLog.CombatView(attacker, defender, zone);
+            string attackerName = view.Source;
             // The explicit subject survives weapon/hand qualifiers and critical
             // adverbs; the generic log normalizer only sees immediate verbs.
             bool playerSubject = string.Equals(attackerName, "you", StringComparison.OrdinalIgnoreCase);
             string baseHitVerb = playerSubject ? "hit" : "hits";
-            string defenderName = MessageLog.CombatName(defender, attacker, zone, out bool hiddenTarget);
-            string srcTag = !hiddenSource && attackSourceDesc != null ? $" {attackSourceDesc}" : "";
+            string defenderName = view.Target;
+            string srcTag = !view.HiddenSource && attackSourceDesc != null ? $" {attackSourceDesc}" : "";
+            if (view.WithholdResult && !view.HiddenSource)
+                MessageLog.Add($"{attackerName}{srcTag} attacks something.");
 
             // Hit roll: 1d20 + AgilityMod + HitBonus + SkillBonus vs DV
             // WSP3.2: Skill-driven hit modifier. Sums OnGetToHitModifier
@@ -344,7 +347,7 @@ namespace CavesOfOoo.Core
 
             if (willMiss)
             {
-                MessageLog.Add($"{attackerName}{srcTag} {(playerSubject ? "miss" : "misses")} {defenderName}!");
+                if (!view.WithholdResult) MessageLog.Add($"{attackerName}{srcTag} {(playerSubject ? "miss" : "misses")} {defenderName}!");
 
                 // Miss indicator: brief gray dash at defender position
                 Cell defenderCell = zone.GetEntityCell(defender);
@@ -368,7 +371,7 @@ namespace CavesOfOoo.Core
                 return new MeleeStrikeResult(MeleeStrikeOutcome.NaturalMiss,provenance:provenance);
             }
 
-            bool parried=BladeDefense.TryParry(defender,attacker,zone,rng,out bool guarded);
+            bool parried=BladeDefense.TryParry(defender,attacker,zone,rng,out bool guarded,view);
             WorldAudioCombat.Defense(audioAttempt,parried,guarded);
             if(parried)
             {
@@ -382,7 +385,7 @@ namespace CavesOfOoo.Core
             if (defenderBody != null)
                 hitPart = SelectHitLocation(defenderBody, rng);
 
-            string partDesc = hiddenTarget ? "" : DescribeHitLocation(defenderBody, hitPart);
+            string partDesc = view.HiddenTarget ? "" : DescribeHitLocation(defenderBody, hitPart);
 
             // Penetration — per-part AV when hit location is known.
             // The MaxBonus cap is now applied INSIDE RollPenetrations (Qud-parity).
@@ -451,7 +454,7 @@ namespace CavesOfOoo.Core
 
             if (penetrations == 0)
             {
-                MessageLog.Add($"{attackerName}{srcTag} {baseHitVerb} {defenderName}{partDesc} but {(playerSubject ? "fail" : "fails")} to penetrate!");
+                if (!view.WithholdResult) MessageLog.Add($"{attackerName}{srcTag} {baseHitVerb} {defenderName}{partDesc} but {(playerSubject ? "fail" : "fails")} to penetrate!");
                 return new MeleeStrikeResult(MeleeStrikeOutcome.ArmorStopped,provenance:provenance);
             }
 
@@ -498,7 +501,7 @@ namespace CavesOfOoo.Core
 
             if (damage.Amount <= 0)
             {
-                MessageLog.Add($"{attackerName}{srcTag} {baseHitVerb} {defenderName}{partDesc} but {(playerSubject ? "deal" : "deals")} no damage!");
+                if (!view.WithholdResult) MessageLog.Add($"{attackerName}{srcTag} {baseHitVerb} {defenderName}{partDesc} but {(playerSubject ? "deal" : "deals")} no damage!");
                 return new MeleeStrikeResult(MeleeStrikeOutcome.Hit,provenance:provenance);
             }
 
@@ -522,7 +525,7 @@ namespace CavesOfOoo.Core
             //   → HP decrement (clamped to ≥ 0)
             //   → HandleDeath if HP <= 0 (which logs "X is killed by Y!").
             string hitVerb = naturalTwenty ? $"{CRITICAL_HIT_TAG}LY {baseHitVerb}" : baseHitVerb;
-            var hitText = new DirectHitText($"{attackerName}{srcTag} {hitVerb} {defenderName}{partDesc}", showHealth: !hiddenTarget);
+            var hitText = new DirectHitText(view.WithholdResult ? null : $"{attackerName}{srcTag} {hitVerb} {defenderName}{partDesc}", showHealth: !view.HiddenTarget);
             var committed = ApplyDamageCore(defender, damage, attacker, zone, audioAttempt, directHit: hitText);
             var result = new MeleeStrikeResult(MeleeStrikeOutcome.Hit, committed.ActualDamage, committed.Killed, provenance);
 
@@ -974,6 +977,7 @@ namespace CavesOfOoo.Core
 
             public void Report(int amount, int remaining)
             {
+                if (_contact == null) return;
                 string health = _showHealth && remaining > 0 ? $" ({remaining} HP remaining)" : "";
                 MessageLog.Add($"{_contact} for {amount} damage!{health}");
             }
@@ -1473,14 +1477,15 @@ namespace CavesOfOoo.Core
 
             KitchenBatchPart.BeforeOwnerInvalidated(target, zone);
 
-            if (announce)
+            var deathView = new MessageLog.CombatView(killer, target, zone);
+            if (announce && !deathView.WithholdResult)
             {
                 // A delayed hit can outlive or outdistance its source. Keep the
                 // actual killer for credit and events even when only the cause is known.
                 bool nameSource = periodicCause == null || (killer != target && MessageLog.CanObserve(killer)
                     && killer.SpatialZone == target.SpatialZone && (zone == null || killer.SpatialZone == zone));
-                string killerName = nameSource ? MessageLog.CombatName(killer, target, zone) : periodicCause;
-                MessageLog.Add($"{MessageLog.CombatName(target, killer, zone)} is killed by {killerName}!");
+                string killerName = nameSource ? deathView.Source : periodicCause;
+                MessageLog.Add($"{deathView.Target} is killed by {killerName}!");
             }
 
             // Award XP: the player as killer, or as leader of the killer's party

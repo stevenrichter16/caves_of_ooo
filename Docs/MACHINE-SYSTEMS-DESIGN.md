@@ -1,3 +1,7 @@
+## December 16 · What did you actually see at the yard?
+
+A bystander can see a creature make an attempt without learning what lies out of view. Use the traveler’s view of actual occupied cells for ordinary impacts, including a visible edge of a larger creature. Preserve a participant’s existing feedback, hidden opponents’ privacy and actual events independent of the notice. [Play evidence](Verification/MachineSystems/CombatWitness20261216/README.md)
+
 ## December 16 · Can you slip past a pale hunter?
 
 A nearby pale hunter can use the sound of a step at its next action. Each listener retains only sounds it could hear where they happened. Waiting makes no new sound. Felt hides the landing on it, and the next bare step is audible. A hunter can still search its last contact. No new detection or patrol rule applies to other creatures. [Play evidence](Verification/MachineSystems/CombatHearing20261216/README.md)

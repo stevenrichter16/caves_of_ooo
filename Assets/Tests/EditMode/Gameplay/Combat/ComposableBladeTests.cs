@@ -94,6 +94,12 @@ namespace CavesOfOoo.Tests
         [TestCase(false,false,false,"the watchman catches part of the strike on a measured guard.")]
         public void DefenseNarrationUsesPlayerVerbsAndPossessives(bool playerDefender,bool playerAttacker,bool parries,string expected)
         {
+            // This grammar test names both participants, so put both in view.
+            foreach (var actor in new[] { defender, attacker })
+            {
+                var cell = f.Zone.GetEntityCell(actor);
+                cell.IsVisible = cell.Explored = true;
+            }
             defender.GetPart<RenderPart>().DisplayName=playerDefender?"you":"the watchman";
             attacker.GetPart<RenderPart>().DisplayName=playerAttacker?"you":"the intruder";
             if(playerDefender)defender.SetTag("Player");
