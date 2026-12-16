@@ -1,3 +1,7 @@
+## December 16 · Can you slip past a pale hunter?
+
+A nearby pale hunter can use the sound of a step at its next action. Each listener retains only sounds it could hear where they happened. Waiting makes no new sound. Felt hides the landing on it, and the next bare step is audible. A hunter can still search its last contact. No new detection or patrol rule applies to other creatures. [Play evidence](Verification/MachineSystems/CombatHearing20261216/README.md)
+
 ## December 16 · Who can you see in a chase?
 
 A pursuit message belongs to its onlooker. Only name a chase when the hunter and its target are both visible or are the player. One visible part of a large creature counts. Describe what the hunter noticed through sight or hearing. Its next action can still be a retreat or treatment. No change to targeting, time, memory, saved data or machine requirements. [Play evidence](Verification/MachineSystems/CombatPursuit20261216/README.md)

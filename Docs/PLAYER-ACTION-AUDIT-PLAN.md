@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-A step at 507 registered noise. A sound-hunting test creature kept searching its old square anyway. Compare a real pale stalker and matriarch after an ordinary step and a wait, at different points in the turn order. Check quiet footing, stale noise, changes of position and Continue before changing the rule. See CombatPursuit20261216/next-question.txt and next-design.txt. Keep older frog bodies a separate review. A separate hit at 517 still named concealed Copperstripe. See CombatPursuit20261216/fixed-regain-hidden-again/further.txt and address direct impact reporting independently.
+Check an ordinary hit between two other creatures at Gleaners’ dispatch yard. The visible scrabbler still gave away Copperstripe’s name and health at tick 517. Compare both subjects visible, each hidden alone and neither in view. Follow the same rule through replies, physical throws and lethal drops. Keep damage, turn order and loot intact.
+
+## December 16 · Can you slip past a pale hunter?
+
+A bare step could be inaudible for no visible reason. The old one-tick lookup missed both pale hunters’ turns at 506. After the fix, both moved from (62,12) to (61,13) on hearing the northwest step at either offset. Waiting and landing on felt left both in place. Stepping off the felt after Continue brought both closer. The saved listener remembers only sounds heard in range, with no second use, future location or refresh from out of range. Controlled private Mac, keyboard, virtual controller, saved pursuit, pending sound, quiet landing and traveler-copy checks. Existing explicit waits, prior searches and ordinary vision retain their rules. [Play evidence](Verification/MachineSystems/CombatHearing20261216/README.md)
 
 ## December 16 · Who can you see in a chase?
 

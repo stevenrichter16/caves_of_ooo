@@ -1,3 +1,7 @@
+## December 16 · Can you slip past a pale hunter?
+
+Test the first ordinary action after a quiet approach. Waiting gave no free location, the strip covered only its own tile and a saved noise did not follow the traveler onto it. A field tool’s usefulness should survive timing differences and a reload. [Play evidence](Verification/MachineSystems/CombatHearing20261216/README.md)
+
 ## December 16 · Who can you see in a chase?
 
 Keep an actor’s own perception separate from the information the player receives. A scrabbler searched the same remembered square with and without a visible message. Tests also covered pale stalker and matriarch hearing. No change to routing, shipments or the 45 acceptance gates. [Play evidence](Verification/MachineSystems/CombatPursuit20261216/README.md)

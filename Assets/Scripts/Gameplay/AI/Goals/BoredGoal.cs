@@ -69,8 +69,7 @@ namespace CavesOfOoo.Core
 
                 // 1c. No hostile, no duty-bound handler wants this NPC:
                 // genuinely idle at rest. Stay seated.
-                ParentBrain.CurrentState = AIState.Idle;
-                PushChildGoal(new WaitGoal(1));
+                IdleInPlace();
                 return;
             }
 
@@ -184,8 +183,18 @@ namespace CavesOfOoo.Core
             }
             else
             {
-                PushChildGoal(new WaitGoal(1));
+                IdleInPlace();
             }
+        }
+
+        private void IdleInPlace()
+        {
+            ParentBrain.CurrentState = AIState.Idle;
+            // A new child acts immediately at age zero, then waits again next
+            // turn. Keep an idle listener ready for its next sound instead.
+            // Existing waits and deliberate orders keep their own duration.
+            if (!(CreatureBehaviors.PerceptionOf(ParentEntity) is HuntsBySoundPart))
+                PushChildGoal(new WaitGoal(1));
         }
 
         private IdleOffer ScanForIdleOffer()

@@ -262,6 +262,7 @@ namespace CavesOfOoo.Core
             if(entity.HasPart<SpatialFootprintPart>()) Spatial.Register(entity,anchor);
             ProjectPool(entity,anchor);
             EntityVersion++;
+            Noise.LeftCell(this, entity);
             ThrowingRules.OnEntityRelocated(entity);
             PublishFootprintDirty(oldCells,"FootprintChanged");
             PublishFootprintDirty(GetOccupiedCells(entity),"FootprintChanged");
@@ -293,6 +294,8 @@ namespace CavesOfOoo.Core
             if(a.HasPart<SpatialFootprintPart>()) Spatial.Register(a,bc);
             if(b.HasPart<SpatialFootprintPart>()) Spatial.Register(b,ac);
             EntityVersion+=2;
+            Noise.LeftCell(this, a);
+            Noise.LeftCell(this, b);
             ThrowingRules.OnEntityRelocated(a);ThrowingRules.OnEntityRelocated(b);
             ProjectPool(a,bc);ProjectPool(b,ac);
             PublishFootprintDirty(oldA,"FootprintSwapped");PublishFootprintDirty(oldB,"FootprintSwapped");
@@ -346,6 +349,8 @@ namespace CavesOfOoo.Core
             NotifyEntityPartsChanged(actor); NotifyEntityPartsChanged(load);
             destination.NotifyEntityPartsChanged(actor); destination.NotifyEntityPartsChanged(load);
             EntityVersion += 2; destination.EntityVersion += 2;
+            Noise.LeftCell(this, actor);
+            Noise.LeftCell(this, load);
             foreach (var owner in new[] { actor, load })
             {
                 var expected = owner == actor ? actorTarget : loadTarget;
@@ -498,6 +503,7 @@ namespace CavesOfOoo.Core
             }
 
             EntityVersion++;
+            if (!isFreshAdd && oldCell != cell) Noise.LeftCell(this, entity);
             if (isFreshAdd || oldCell != cell) ThrowingRules.OnEntityRelocated(entity);
             if(hasFootprint)
             {
@@ -529,6 +535,7 @@ namespace CavesOfOoo.Core
                 if (entity.SpatialZone == this) entity.SpatialZone = null;
                 UnindexEntityTags(entity);
                 EntityVersion++;
+                Noise.LeftCell(this, entity);
                 ThrowingRules.OnEntityRelocated(entity);
                 DragSystem.DetachRemovedEntity(entity);
                 if(hasFootprint)

@@ -471,6 +471,7 @@ namespace CavesOfOoo.Core
                     // These operations run once; no event handler is retried.
                     try
                     {
+                        if (ownerBoundary) actor.GetPart<HuntsBySoundPart>()?.EndOpportunity();
                         if(ownerBoundary && actor.GetPart<RiposteAllowancePart>() is RiposteAllowancePart allowance)allowance.Spent=false;
                         if (ownerBoundary && WaitingForInput) CivilianCourtesyPart.OnRequesterInputEnded(actor);
                         if (ownerBoundary) ThrowingRules.OnOwnerTurnEnded(actor, zone);

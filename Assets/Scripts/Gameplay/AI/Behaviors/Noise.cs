@@ -1,10 +1,8 @@
 namespace CavesOfOoo.Core
 {
     /// <summary>
-    /// P5 B5 — the smallest noise model: moving, striking or casting stamps the actor
-    /// with the current tick. An eyeless hunter (<see cref="HuntsBySoundPart"/>) perceives
-    /// what made noise within its window, and nothing that stood still. One int property
-    /// per actor; it saves with the entity.
+    /// Moving, striking or casting stamps the source and alerts the sound hunters
+    /// already within earshot. The ordinary AI still chooses whom to pursue.
     /// </summary>
     public static class Noise
     {
@@ -13,7 +11,33 @@ namespace CavesOfOoo.Core
         public static void Mark(Entity actor)
         {
             // Written directly: a step must not fire IntPropertyChanged through every part.
-            if (actor != null) actor.IntProperties[Property] = WorldClock.CurrentTick;
+            if (actor == null) return;
+            actor.IntProperties[Property] = WorldClock.CurrentTick;
+            var zone = actor.SpatialZone;
+            var turns = TurnManager.Active;
+            if (zone == null || turns == null) return;
+            var listeners = zone.GetReadOnlyEntitiesWithPart<HuntsBySoundPart>();
+            for (int i = 0; i < listeners.Count; i++)
+            {
+                var listener = listeners[i];
+                if (listener == actor || !(CreatureBehaviors.PerceptionOf(listener) is HuntsBySoundPart ears))
+                    continue;
+                var brain = listener.GetPart<BrainPart>();
+                if (brain != null && SpatialQuery.Distance(zone, listener, actor) <= brain.SightRadius
+                    && turns.IsRegistered(listener))
+                    ears.Hear(actor, turns.CurrentActor == listener);
+            }
+        }
+
+        // Called on a committed departure, before a new landing can make noise.
+        // Leaving silently and coming back must never revive an old contact.
+        internal static void LeftCell(Zone zone, Entity actor)
+        {
+            if (actor.SpatialZone != zone) actor.GetPart<HuntsBySoundPart>()?.ForgetAll();
+            if (!actor.IntProperties.ContainsKey(Property)) return;
+            var listeners = zone.GetReadOnlyEntitiesWithPart<HuntsBySoundPart>();
+            for (int i = 0; i < listeners.Count; i++)
+                listeners[i].GetPart<HuntsBySoundPart>()?.Forget(actor);
         }
 
         /// <summary>A step that landed on <paramref name="landed"/>: heard, unless the cell holds a <see cref="HushStripPart"/> (felt laid underfoot). Blows and casts still call <see cref="Mark"/> directly.</summary>
@@ -28,7 +52,8 @@ namespace CavesOfOoo.Core
         {
             if (actor == null) return false;
             int tick = actor.GetIntProperty(Property, int.MinValue);
-            return tick != int.MinValue && WorldClock.CurrentTick - tick <= window;
+            long age = (long)WorldClock.CurrentTick - tick;
+            return tick != int.MinValue && age >= 0 && age <= window;
         }
     }
 }

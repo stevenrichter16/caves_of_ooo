@@ -476,6 +476,9 @@ Part CavesOfOoo.Core.HouseDramaPart | reflected
   NpcId:System.String
   NpcRole:System.String
 Part CavesOfOoo.Core.HuntsBySoundPart | reflected
+  HeardSources:System.Collections.Generic.List`1[CavesOfOoo.Core.HeardSound]
+  HeardSources[].Source:CavesOfOoo.Core.Entity
+  HeardSources[].Tick:System.Int32
   Window:System.Int32
 Part CavesOfOoo.Core.HushStripPart | reflected
 Part CavesOfOoo.Core.InkVialPart | reflected

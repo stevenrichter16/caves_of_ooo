@@ -76,7 +76,7 @@ Every gate emits a diag record (`ai/*`).
 | **StoopPart** | A shadow marks your cell two turns before the hit. Step out and it misses; stay and take double damage. Canon: "a shadow crosses your tile two turns before the hit". | Sky-Sari |
 | **GrapplePart** + `GrappledEffect` | A hit can seize you. You cannot walk away, and each move is a Strength contest to break free. A drag-grappler hauls you toward water, where you take drowning damage; a constrictor squeezes instead. Ends when you break free, the grappler dies, or the two of you are separated. | Riverwarden (drag), Canopy Strangler (constrict) |
 | **PackHunterPart** | Pack-mates fan out to flank. A strike on a target that already has a pack-mate beside it gets +2 to hit, and the first sight brings the pack. | Brittle Hound, Pale Stalker |
-| **HuntsBySoundPart** | Eyeless. It perceives what moved, struck or cast within its hearing radius in the last turn, through darkness and around corners, and nothing that stood still. Stand still and it passes. | Pale Stalker (the dead-zone apex the catacomb Wardens hunt) |
+| **HuntsBySoundPart** | Eyeless. It can hear a nearby step through darkness and around corners on its next action. Waiting or landing on a hush strip gives it no new position. It can keep searching the last place it heard you. | Pale Stalker (the dead-zone apex the catacomb Wardens hunt) |
 | **ColonyPart** | Strike one and the whole colony within range turns on you, with a warning call. | Pricklebrow nests, Sima-Steward roosts |
 | `BloomedEffect` (existing) + **BloomOnCreatePart** | The host is driven: it walks for open ground and strikes whatever is beside it. At death it bursts, and the spores pass the Bloom on. | Bloomed hosts |
 | `CommittedMeleePart` (existing) | Telegraphed heavy swing: the wind-up shows, so step out of the line. | Ancient Guardian, Stone Golem, Vault Sentinel, Obsidian Brute |
@@ -236,11 +236,13 @@ Every kind is recorded in the `ai` channel, except manifestation, which uses
 ### B5 — pack and sound
 - **`PackHunterPart`:** +2 to hit when a pack-mate (same faction, same part)
   is beside the quarry; it circles to the far flank rather than queueing.
-- **`Noise`:** moving (every `MovementSystem` landing), swinging and casting
-  stamp the actor's tick.
-- **`HuntsBySoundPart`** (Pale Stalker) replaces line of sight in every AI
-  perception check (`AIHelpers` routes through `IPerceptionBehavior`). A
-  target that stands still is not perceived, even beside it.
+- **`Noise`** records the source and game tick of a sound for each nearby
+  listener. Stepping onto a hush strip is quiet. Stepping off onto bare
+  ground makes noise again. Leaving the square invalidates the old contact.
+- **`HuntsBySoundPart`** replaces sight for the Pale Stalker and Pale
+  Matriarch. Each gets its own next action to use a sound, with a ten-tick
+  limit for these creatures. A new idle pause leaves the next action free
+  to listen. Deliberate waits keep their duration.
 
 ### B6 — colonies
 - **`ColonyPart`:** striking one member makes every member of that blueprint
