@@ -124,6 +124,31 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        // Pointing and attacking must agree on the body in reach. Choosing a
+        // visible contact never decides whether the player may attack it.
+        internal Entity VisibleMeleeContact(Zone zone, Cell cell)
+        {
+            if (zone == null || cell?.IsVisible != true || !cell.Explored || cell.ParentZone != zone
+                || ParentEntity == null || ParentEntity.SpatialZone != zone) return null;
+            var blocker = FirstBlocker(cell, out bool authored);
+            if (blocker != null)
+                return !authored && IsVisibleMeleeContact(blocker, zone, cell) ? blocker : null;
+
+            // A creature can be in reach even if it doesn't block movement.
+            foreach (var other in cell.Occupants)
+                if (IsVisibleMeleeContact(other, zone, cell)) return other;
+            return null;
+        }
+
+        internal bool IsVisibleMeleeContact(Entity other, Zone zone, Cell cell)
+        {
+            return other != null && other != ParentEntity && other.HasTag("Creature")
+                && other.GetPart<LockPart>()?.IsLocked != true
+                && WorldResourceActions.DisclosedGroundOccupant(other, zone, cell)
+                && other.GetStatValue("Hitpoints", 0) > 0 && !CombatSystem.IsDeathHandled(other)
+                && SpatialQuery.Distance(zone, ParentEntity, other) == 1;
+        }
+
         // Same physical contact for walking and a stationary response.
         // Inspection alone must never open or unlock the obstruction.
         internal Entity FirstBlocker(Cell targetCell, out bool authored)

@@ -1,3 +1,7 @@
+## December 16 · See the creature under the controller cursor
+
+CombatAim20261216 shows the two live previews, release, a paid attack and the result after Continue. Kesset also appeared correctly and remained protected. The corrected renderer test and 845 other cases passed together. Another 67 comparison cases passed on the same runtime. Private Mac, simulated controller and an isolated copy of the traveler’s save. No public build. [Play evidence](Verification/MachineSystems/CombatAim20261216/README.md)
+
 ## December 16 · Choose which adjacent enemy to attack
 
 CombatDirection20261216 verified the original mismatch and the corrected first contact from the same Morrowfast encounter. South, southeast, a centered stick, keyboard, controller step, force and cancellation were compared. A separate Gleaners encounter kept Kesset safe. All 523 focused checks passed. Private Mac and isolated Continue only. The public app is unchanged. [Play evidence](Verification/MachineSystems/CombatDirection20261216/README.md)

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-When pointing between the two Morrowfast snakes, can I see the selected creature’s health and condition before I press LB? The box moved but Focus still showed the traveler. Compare pointing, releasing, empty and concealed tiles and deliberate Look. Keep spell and throw previews independent.
+At Morrowfast LT + RB offered two healing tonics in one stack and a liquid flask without saying what was in it. B returned freely at 3610. Compare choosing a carried item through the controller’s throw list with selecting it in the pack. Can you distinguish doses, cancel freely, then commit one actual throw and verify cost, contact, splash and what remains after Continue? Start from the same Morrowfast encounter. Rotate to a different encounter after this check.
+
+## December 16 · See the creature under the controller cursor
+
+The highlight used to move between snakes while Focus continued to describe the traveler. South now shows 4/14. Southeast shows 14/14 and Soaked. Releasing the stick returns to the traveler at no cost. The chosen southeast snake later showed 1/14, Soaked and bleeding after Continue. The visible warden at Gleaners also showed his health without becoming an ordinary attack target. [Play evidence](Verification/MachineSystems/CombatAim20261216/README.md)
 
 ## December 16 · Choose which adjacent enemy to attack
 

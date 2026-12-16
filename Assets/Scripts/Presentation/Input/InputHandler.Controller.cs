@@ -343,7 +343,9 @@ namespace CavesOfOoo.Rendering
             // A pointed attack commits to the highlighted tile, even in a crowd.
             if (NativeGamepadInput.TrySelectedDirection(out int dx, out int dy))
             {
-                if (!TryBumpAttack(PointedEnemyContact(dx, dy)))
+                var at = CurrentZone.GetEntityCell(PlayerEntity);
+                var cell = at == null ? null : CurrentZone.GetCell(at.X + dx, at.Y + dy);
+                if (!TryBumpAttack(PlayerEntity.GetPart<PhysicsPart>()?.VisibleMeleeContact(CurrentZone, cell)))
                     MessageLog.Add("No visible enemy there.");
                 return;
             }
@@ -355,23 +357,6 @@ namespace CavesOfOoo.Rendering
                     && CurrentZone.GetEntityCell(owner)?.IsVisible == true
                     && TryBumpAttack(owner)) return;
             MessageLog.Add("No hostile is within melee reach.");
-        }
-
-        private Entity PointedEnemyContact(int dx, int dy)
-        {
-            var at = CurrentZone.GetEntityCell(PlayerEntity);
-            var cell = at == null ? null : CurrentZone.GetCell(at.X + dx, at.Y + dy);
-            var physics = PlayerEntity.GetPart<PhysicsPart>();
-            if (physics == null || cell?.IsVisible != true || !cell.Explored) return null;
-
-            var blocker = physics.FirstBlocker(cell, out bool authored);
-            if (blocker != null)
-                return !authored && IsVisibleMeleeContact(blocker, cell) ? blocker : null;
-
-            // A creature can be in reach even if it doesn't block movement.
-            foreach (var other in cell.Occupants)
-                if (IsVisibleMeleeContact(other, cell)) return other;
-            return null;
         }
 
         private void ControllerForceAttack(int dx, int dy)
@@ -499,7 +484,8 @@ namespace CavesOfOoo.Rendering
                 var at = CurrentZone.GetEntityCell(PlayerEntity);
                 if (at != null && CurrentZone.InBounds(at.X + dx, at.Y + dy))
                 {
-                    _controllerDirectionCue.Activate(WorldCursorMode.InspectTarget, CurrentZone,
+                    var mode = _inputState == InputState.Normal ? WorldCursorMode.InspectTarget : WorldCursorMode.DirectionOnly;
+                    _controllerDirectionCue.Activate(mode, CurrentZone,
                         at.X + dx, at.Y + dy, at.X, at.Y, followMouse: false);
                     ZoneRenderer?.SetWorldCursorState(_controllerDirectionCue, PlayerEntity);
                     _controllerOwnsCue = true; return;

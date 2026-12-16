@@ -126,6 +126,10 @@ namespace CavesOfOoo.Tests
             int before = turns.TickCount;
             State(new GamepadState {leftStick = new Vector2(dx, -dy).normalized});
             Assert.AreEqual(before, turns.TickCount);
+            State(new GamepadState { leftStick = new Vector2(dx, -dy).normalized });
+            var cue = (WorldCursorState)typeof(InputHandler).GetField("_controllerDirectionCue",
+                BindingFlags.Instance | BindingFlags.NonPublic).GetValue(input);
+            Assert.AreSame(chosen, SidebarStateBuilder.BuildAdjacentFocus(player, zone, cue).PrimaryEntity);
             PressAttack(dx, dy);
             Assert.AreSame(chosen, probe.First);
             Assert.AreEqual(1, probe.Calls);
@@ -180,6 +184,12 @@ namespace CavesOfOoo.Tests
             big.GetPart<BrainPart>().SetPersonallyHostile(player, false);
             Assert.True(zone.AddEntity(big,12,10));
             zone.GetCell(12,10).IsVisible = false;
+            var cue = new WorldCursorState();
+            cue.Activate(WorldCursorMode.InspectTarget, zone, 11, 10, 10, 10);
+            var focus = SidebarStateBuilder.BuildAdjacentFocus(player, zone, cue);
+            Assert.AreSame(big, focus.PrimaryEntity);
+            Assert.AreSame(zone.GetCell(11,10), focus.Cell);
+            Assert.False(focus.Header.Contains("12,10"));
             PressAttack(1,0);
             Assert.AreSame(big, probe.First);
             Assert.AreEqual(1, probe.Calls);

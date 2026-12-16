@@ -39,6 +39,27 @@ namespace CavesOfOoo.Rendering
             ("S", 0, 1), ("SW", -1, 1), ("W", -1, 0), ("NW", -1, -1)
         };
 
+        // Resolve from the live board. A held stick is a direction, never a
+        // persistent reference to whoever occupied the cell on a prior frame.
+        public static LookSnapshot BuildAdjacentFocus(Entity player, Zone zone, WorldCursorState cursor)
+        {
+            if (cursor?.Active != true || cursor.Mode != WorldCursorMode.InspectTarget
+                || zone == null || cursor.Zone != zone || player == null) return null;
+            var origin = zone.GetEntityCell(player);
+            if (origin == null || origin.X != cursor.AnchorX || origin.Y != cursor.AnchorY) return null;
+            int dx = cursor.X - origin.X, dy = cursor.Y - origin.Y;
+            foreach (var direction in Compass)
+            {
+                if (direction.X != dx || direction.Y != dy) continue;
+                var cell = zone.GetCell(cursor.X, cursor.Y);
+                var contact = player.GetPart<PhysicsPart>()?.VisibleMeleeContact(zone, cell);
+                if (contact == null) return null;
+                return new LookSnapshot(cell.X, cell.Y, direction.Name + "  " + contact.GetDisplayName(),
+                    HealthReadout.CreatureCondition(contact), Array.Empty<string>(), contact, cell);
+            }
+            return null;
+        }
+
         /// <summary>Read the current sight line, never a retained target. The
         /// cast itself resolves against the world when a direction is committed.</summary>
         public static LookSnapshot BuildSpellFocus(Entity player, Zone zone, ActivatedAbility pending)

@@ -1,3 +1,7 @@
+## December 16 · See the creature under the controller cursor
+
+Before spending a turn, pointing should tell two similar creatures apart. Show the adjacent direction, name, actual health and short condition labels for the same visible body the controller can reach. This is information only. Hostility, permission and action cost still belong to the command. The details disappear when the stick returns to center. [Play evidence](Verification/MachineSystems/CombatAim20261216/README.md)
+
 ## December 16 · Choose which adjacent enemy to attack
 
 A direction held on the left stick selects a single adjacent tile. Ordinary LB may attack a visible enemy or a guard actively enforcing territory there. An obstructed, empty or invalid selection costs nothing. With the stick centered, LB keeps the existing nearest-enemy shortcut. Deliberate force stays separate. The held traveler and the controller now share the check for visible contact, including the visible edge of a larger creature. [Play evidence](Verification/MachineSystems/CombatDirection20261216/README.md)

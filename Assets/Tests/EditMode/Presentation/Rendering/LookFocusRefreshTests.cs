@@ -204,6 +204,73 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AdjacentCueUsesTheActualBodyAndUpdatesWithoutAdvancingTime()
+        {
+            using (var f = new Fixture("SariSnake"))
+            {
+                int tick = f.Turns.TickCount;
+                Call(f.Input, "ExitLookMode");
+                var other = CropSystem.Factory.CreateEntity("SariSnake");
+                Assert.True(f.Zone.AddEntity(other, 11, 11));
+                // Affliction onset names the creature in the persistent log.
+                // Give it the test name afterward so the cue alone can show it.
+                Assert.True(other.ApplyEffect(new WetEffect()));
+                other.GetPart<RenderPart>().DisplayName = "BEFORE";
+                f.Target.GetStat("Hitpoints").BaseValue = 4;
+                f.Cursor.Activate(WorldCursorMode.InspectTarget, f.Zone, 11, 10, 10, 10);
+                f.Renderer.SetWorldCursorState(f.Cursor, f.Player);
+                f.Frame();
+                Assert.True(ContainsText(f.Sidebar, "E  BEFORE"), "Identify the chosen neighbor by direction and name.");
+                Assert.True(ContainsText(f.Sidebar, HealthReadout.Describe(f.Target)));
+                Assert.False(ContainsText(f.Sidebar, "Soaked"));
+                f.Cursor.SetPosition(11, 11);
+                f.Frame();
+                Assert.True(ContainsText(f.Sidebar, "SE  BEFORE"));
+                Assert.True(ContainsText(f.Sidebar, HealthReadout.Describe(other)));
+                Assert.True(ContainsText(f.Sidebar, "Soaked"));
+                other.GetStat("Hitpoints").BaseValue--;
+                f.Frame();
+                Assert.True(ContainsText(f.Sidebar, HealthReadout.Describe(other)));
+                f.Renderer.ClearWorldCursor();
+                f.Frame();
+                Assert.False(ContainsText(f.Sidebar, "BEFORE"));
+                Assert.False(ContainsText(f.Sidebar, "Soaked"));
+                Assert.AreEqual(tick, f.Turns.TickCount);
+            }
+        }
+
+        [TestCase("hidden")] [TestCase("unexplored")] [TestCase("concealed")]
+        [TestCase("moved")] [TestCase("removed")] [TestCase("dead")]
+        [TestCase("old owner")] [TestCase("old origin")] [TestCase("wrong zone")]
+        [TestCase("other mode")] [TestCase("inactive")] [TestCase("displaced")]
+        public void PointingCannotRetainThePriorCreature(string loss)
+        {
+            using (var f = new Fixture("SariSnake"))
+            {
+                Call(f.Input, "ExitLookMode");
+                f.Cursor.Activate(WorldCursorMode.InspectTarget, f.Zone, 11, 10, 10, 10);
+                f.Renderer.SetWorldCursorState(f.Cursor, f.Player);
+                f.Frame();
+                Assert.True(ContainsText(f.Sidebar, "BEFORE"));
+                if (loss == "hidden") f.Cell.IsVisible = false;
+                if (loss == "unexplored") f.Cell.Explored = false;
+                if (loss == "concealed") f.Target.GetPart<RenderPart>().Visible = false;
+                if (loss == "moved") Assert.True(f.Zone.MoveEntity(f.Target, 11, 11));
+                if (loss == "removed") Assert.True(f.Zone.RemoveEntity(f.Target));
+                if (loss == "dead") f.Target.SetTag("_DeathHandled");
+                if (loss == "old owner") f.Renderer.SetWorldCursorState(f.Cursor, f.Target);
+                if (loss == "old origin") f.Cursor.Activate(WorldCursorMode.InspectTarget, f.Zone, 11, 10, 10, 11);
+                if (loss == "wrong zone") f.Cursor.Activate(WorldCursorMode.InspectTarget, new Zone("elsewhere"), 11, 10, 10, 10);
+                if (loss == "other mode") f.Cursor.Activate(WorldCursorMode.AbilityTarget, f.Zone, 11, 10, 10, 10);
+                if (loss == "inactive") f.Cursor.Deactivate();
+                if (loss == "displaced") Assert.True(f.Zone.MoveEntity(f.Player, 10, 11));
+                f.Frame();
+                Assert.False(ContainsText(f.Sidebar, "BEFORE"));
+                Assert.IsNull(f.Snapshot);
+            }
+        }
+
+        [Test]
         public void ThrowFocusFollowsTheSelectedCreatureAndCurrentConditionWithoutPaying()
         {
             using (var f = new Fixture("SariSnake"))

@@ -1819,7 +1819,11 @@ namespace CavesOfOoo.Rendering
                 // tilemap or camera — same panel, different content.
                 SidebarSnapshot snapshot = SidebarStateBuilder.Build(
                     PlayerEntity, CurrentZone, _currentLookSnapshot ??
-                        SidebarStateBuilder.BuildSpellFocus(PlayerEntity, CurrentZone, _pendingHotbarAbility),
+                        (_pendingHotbarAbility != null
+                            ? SidebarStateBuilder.BuildSpellFocus(PlayerEntity, CurrentZone, _pendingHotbarAbility)
+                            : ReferenceEquals(_cursorPlayer, PlayerEntity)
+                                ? SidebarStateBuilder.BuildAdjacentFocus(PlayerEntity, CurrentZone, _worldCursorState)
+                                : null),
                     showThoughts: ShowThoughtLog);
                 _sidebarRenderer?.Render(snapshot, sidebarCamera, SidebarWidthChars, flashActive, flashT, SidebarTextFormatter.FormatActionHint(_worldAffordance, NativeGamepadInput.IsConnected));
             }

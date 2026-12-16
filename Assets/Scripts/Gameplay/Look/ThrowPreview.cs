@@ -76,21 +76,6 @@ namespace CavesOfOoo.Core
             }
         }
 
-        private static string CreatureCondition(Entity target)
-        {
-            if (target?.HasTag("Creature") != true) return null;
-            string line = HealthReadout.Describe(target);
-            var effects = target.GetPart<StatusEffectsPart>()?.GetAllEffects();
-            for (int i = 0; i < (effects?.Count ?? 0); i++)
-            {
-                var label = EffectDescriber.ShortName(effects[i]);
-                if (string.IsNullOrEmpty(label)) continue;
-                if (i >= 2) return line + " +" + (effects.Count - i);
-                line += (line.Length == 0 ? "" : " | ") + label;
-            }
-            return line;
-        }
-
         // The first contact is already named, even if the burst lands on the near side of cover.
         // Report visible neighbors in the initial area, never a prediction of successful effects.
         private string DescribeSplash(Zone zone, Entity actor, bool focused)
@@ -187,7 +172,7 @@ namespace CavesOfOoo.Core
             p._actor = actor;
             p._zone = zone;
             p.AimLabel = aim;
-            p.Condition = CreatureCondition(intent.Target);
+            p.Condition = HealthReadout.CreatureCondition(intent.Target);
             if (from != null)
             {
                 int dx = intent.X - from.X, dy = intent.Y - from.Y;

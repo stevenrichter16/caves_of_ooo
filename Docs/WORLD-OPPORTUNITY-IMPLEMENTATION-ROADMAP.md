@@ -1,3 +1,7 @@
+## December 16 · See the creature under the controller cursor
+
+The shared physical contact check serves the first blocker when held, the normal controller attack and the adjacent preview. The latter two can also select a visible creature on passable ground. A short description of health and conditions is shared with thrown item aiming. These changes grant no new permission and change no machine acceptance. [Play evidence](Verification/MachineSystems/CombatAim20261216/README.md)
+
 ## December 16 · Choose which adjacent enemy to attack
 
 Keep choosing an adjacent opponent independent from walking, forcing an attack or using the nearest shortcut. Check the first contact before interpreting a later reaction. Coverage includes 135 creature variants under controlled hostility. No changes to machine or route acceptance. [Play evidence](Verification/MachineSystems/CombatDirection20261216/README.md)

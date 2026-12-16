@@ -47,6 +47,22 @@ namespace CavesOfOoo.Core
             return "HP " + structural.HP + "/" + structural.MaxHP;
         }
 
+        /// <summary>Compact HP and current conditions for an already disclosed target.</summary>
+        public static string CreatureCondition(Entity target)
+        {
+            if (target?.HasTag("Creature") != true) return null;
+            string line = Describe(target);
+            var effects = target.GetPart<StatusEffectsPart>()?.GetAllEffects();
+            for (int i = 0; i < (effects?.Count ?? 0); i++)
+            {
+                var label = EffectDescriber.ShortName(effects[i]);
+                if (string.IsNullOrEmpty(label)) continue;
+                if (i >= 2) return line + " +" + (effects.Count - i);
+                line += (line.Length == 0 ? "" : " | ") + label;
+            }
+            return line;
+        }
+
         /// <summary>True when <see cref="Describe"/> would return something.</summary>
         public static bool Has(Entity target) => Describe(target).Length > 0;
     }
