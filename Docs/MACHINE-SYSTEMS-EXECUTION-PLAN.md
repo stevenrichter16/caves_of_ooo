@@ -1,3 +1,7 @@
+## December 15 · Moving a young crop by direction
+
+In the Sodden, moving the young sumpsieve southeast after watering preserved the same crop through Continue. An alternative move to the south saved the last measure in the flask and caught the current shower. All 643 focused EditMode cases passed. Private Mac only. [Play evidence](Verification/MachineSystems/TransplantDirection20261215/README.md)
+
 ## December 15 · When a visible obstacle stops a step
 
 The Grovelands sinkhole lip and a Ginmere stalagmite now explain a refused step once. Both kept the traveler in place at the original tick and allowed the next clear step. A separate Continue replay at the rim confirmed the same result. All 514 focused EditMode tests passed, including 84 ordinary obstacles. Private Mac only. [Play evidence](Verification/MachineSystems/RimStep20261215/README.md)

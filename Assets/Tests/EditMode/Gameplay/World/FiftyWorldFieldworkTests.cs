@@ -97,6 +97,70 @@ namespace CavesOfOoo.Tests
             Assert.False(bed.HasObjectWithPart<CropPart>());
         }
 
+        [Test] public void TransplantNamesBothBedsFromTheTravelerAndMovesToTheChosenOne()
+        {
+            var crop = Crop(1, 7);
+            var from = Zone.GetEntityCell(crop);
+            from.Explored = from.IsVisible = true;
+            var south = SeenBed(10, 11);
+            var southeast = SeenBed(11, 11);
+            var rows = CellMenu(11, 10).Where(row => row.Command?.StartsWith("TransplantCrop|") == true).ToArray();
+            Assert.AreEqual(2, rows.Length);
+            Assert.AreEqual("move to the bed south of you", rows.Single(r => r.Command == "TransplantCrop|10|11").Display);
+            var choice = rows.Single(r => r.Command == "TransplantCrop|11|11");
+            Assert.AreEqual("move to the bed southeast of you", choice.Display);
+            StringAssert.Contains("growth", choice.Hint);
+            Assert.True(ChooseRow(choice, 11, 10));
+            Assert.AreSame(southeast, Zone.GetEntityCell(crop));
+            Assert.False(south.HasObjectWithPart<CropPart>());
+            Assert.AreEqual(1, crop.GetPart<CropPart>().GrowthStage);
+            Assert.AreEqual(7, crop.GetPart<CropPart>().MoistureTicks);
+        }
+
+        [Test] public void TransplantDistinguishesTheBedUnderfootFromAllEightNeighbors()
+        {
+            var crop = Crop(0, 5, 10, 10);
+            var from = Zone.GetEntityCell(crop);
+            from.Explored = from.IsVisible = true;
+            string[] bearings = { "northwest", "north", "northeast", "west", null, "east", "southwest", "south", "southeast" };
+            for (int i = 0; i < bearings.Length; i++)
+                if (i != 4) SeenBed(9 + i % 3, 9 + i / 3);
+            var rows = Actions(crop).Where(row => row.Command?.StartsWith("TransplantCrop|") == true).ToArray();
+            Assert.AreEqual(8, rows.Length);
+            for (int i = 0; i < bearings.Length; i++)
+                if (i != 4) Assert.AreEqual("move to the bed " + bearings[i] + " of you",
+                    rows.Single(row => row.Command == $"TransplantCrop|{9 + i % 3}|{9 + i / 3}").Display);
+            Assert.True(Act(crop, "TransplantCrop|11|10"));
+            var back = Actions(crop).Single(row => row.Command == "TransplantCrop|10|10");
+            Assert.AreEqual("move to the bed underfoot", back.Display);
+            Assert.True(Act(crop, back.Command));
+            Assert.AreSame(from, Zone.GetEntityCell(crop));
+        }
+
+        [Test] public void TransplantDirectionsApplyToEveryHarvestableYoungCropOnly()
+        {
+            SeenBed();
+            SeenBed(10, 11);
+            int eligible = 0;
+            foreach (var bp in Factory.Blueprints.Values.Where(bp => bp.Parts.ContainsKey("Crop")))
+            {
+                var owner = Place(bp.Name);
+                var crop = owner.GetPart<CropPart>();
+                if (crop.HarvestAtMaturity) eligible++;
+                for (int stage = 0; stage <= (crop.HarvestAtMaturity ? 2 : 1); stage++)
+                {
+                    crop.GrowthStage = stage;
+                    var move = Actions(owner).SingleOrDefault(row => row.Command == "TransplantCrop|10|11");
+                    if (crop.HarvestAtMaturity && stage < 2)
+                        Assert.AreEqual("move to the bed south of you", move?.Display, bp.Name);
+                    else Assert.IsNull(move, bp.Name);
+                }
+                Zone.RemoveEntity(owner);
+            }
+            Assert.GreaterOrEqual(eligible, 38);
+            TestContext.WriteLine("Harvestable crops checked: " + eligible);
+        }
+
         [TestCase(0)] [TestCase(1)]
         public void MovingAYoungCropChecksTheReceivingBedAndCanRescueAnOldOverlap(int stage)
         {

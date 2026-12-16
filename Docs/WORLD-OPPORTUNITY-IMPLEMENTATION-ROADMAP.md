@@ -1,3 +1,7 @@
+## December 15 · Moving a young crop by direction
+
+The rain allowance stays with the soil, while growth and moisture travel with the crop. In one shower the original plot stayed dry after a wait and an unspent southern plot provided nine more moist rounds after the move. This uses the existing weather rules. [Play evidence](Verification/MachineSystems/TransplantDirection20261215/README.md)
+
 ## December 15 · When a visible obstacle stops a step
 
 A traveler testing a ledge can distinguish an obstruction from a missed input and choose a different step. A visible obstacle gives no direction to another entrance. The change carries no new route, machine or terrain capability. [Play evidence](Verification/MachineSystems/RimStep20261215/README.md)

@@ -13,14 +13,19 @@ namespace CavesOfOoo.Core
                     actions.AddAction("CompostCrop" + item.ID, "compost: 1 sludge, -25% time (once)", "CompostCrop|" + PreparationActions.Escaped(item), '\0', 17);
             if (crop.GrowthStage == 2 && crop.SeedYieldCount > 0 && !string.IsNullOrEmpty(crop.SeedYieldBlueprint))
                 actions.AddAction("HarvestCropSeeds", "harvest: 3x seeds, no produce", "HarvestCropSeeds", '\0', 16);
-            if (crop.GrowthStage >= 0 && crop.GrowthStage < 2)
-                for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
-                {
-                    var destination = zone.GetCell(cell.X + dx, cell.Y + dy);
-                    if (CanTransplant(actor, crop, zone, destination)) actions.AddAction("TransplantCrop" + destination.X + "," + destination.Y,
-                        "move to bed (" + destination.X + ", " + destination.Y + "); keep growth",
-                        "TransplantCrop|" + destination.X + "|" + destination.Y, '\0', 15);
-                }
+            if (crop.GrowthStage < 0 || crop.GrowthStage >= 2) return;
+            var at = zone.GetEntityCell(actor);
+            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
+            {
+                var destination = zone.GetCell(cell.X + dx, cell.Y + dy);
+                if (!CanTransplant(actor, crop, zone, destination)) continue;
+                // Search around the crop, but describe the bed from the traveler, as planting does.
+                string where = destination == at ? "underfoot"
+                    : SoundingRodPart.Bearing(destination.X - at.X, destination.Y - at.Y) + " of you";
+                actions.AddActionWithHint("TransplantCrop" + destination.X + "," + destination.Y,
+                    "move to the bed " + where, "TransplantCrop|" + destination.X + "|" + destination.Y,
+                    "The crop keeps its growth and moisture when moved.", '\0', 15);
+            }
         }
         internal static bool Handle(GameEvent e, CropPart crop)
         {

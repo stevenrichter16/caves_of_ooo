@@ -1,3 +1,7 @@
+## December 15 · Moving a young crop by direction
+
+Young crops now name the receiving bed from the traveler’s position. Standing on a suitable bed gives an underfoot option. The menu keeps the exact plot and existing one-turn transfer. An active shower can reach a crop moved to a bed with an unused rain allowance. [Play evidence](Verification/MachineSystems/TransplantDirection20261215/README.md)
+
 ## December 15 · When a visible obstacle stops a step
 
 For an otherwise silent step into a visible solid object, tell the traveler what stopped them. Use the actual obstruction and suppress identical consecutive messages. Leave interaction, cost, special refusals and the locations of possible routes alone. [Play evidence](Verification/MachineSystems/RimStep20261215/README.md)

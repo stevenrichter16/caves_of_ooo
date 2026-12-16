@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-In the Sodden, when a young crop can move to either of two beds, can I choose the right one without looking up coordinates? Compare the C menu with planting from the pack. Check the direction from the traveler, underfoot, a refused move and the original crop on return.
+At the Sodden bank, can I tell which nearby source will fill the empty tonic flask from my pack or C? Reuse the recorded choice between water and mire. Compare the labels and exact draw from a pool edge, underfoot and beside a collecting tray. Check shared supplies and hidden contacts.
+
+## December 15 · Moving a young crop by direction
+
+The pack described a seed’s destination by direction, while C gave two coordinate pairs for moving the young plant. The C menu now describes both plots relative to you and explains what the plant keeps. Checked all eight bearings, a bed underfoot, both young stages of 38 crop types and two exceptions. [Play evidence](Verification/MachineSystems/TransplantDirection20261215/README.md)
 
 ## December 15 · When a visible obstacle stops a step
 
