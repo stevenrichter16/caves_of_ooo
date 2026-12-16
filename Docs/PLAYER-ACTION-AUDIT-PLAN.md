@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-A hit on a scrabbler twice landed “in the handwear.” Check what a traveler can actually see and how the game should describe a shared clothing slot. Compare other targetable parts, missing hands, armor and unseen equipment. The four ordinary bump attacks already named the acting hand. See CombatGear20261216/next-question.txt and next-design.txt in the local run folder.
+At the dispatch yard a scrabbler lost sight of the traveler and searched “its last position.” Check which last position the message describes and whether a visible pursuer can disclose a hidden stranger. See CombatContact20261216/next-question.txt and next-design.txt in the local run folder. Keep older frog templates and saved anatomy as a separate question.
+
+## December 16 · Where did the blow land?
+
+The log said a scrabbler with no gloves was hit “in the handwear.” It now says “on the hands.” A helmwood frog was hit “on the fore-right foot” instead of “in the fore-right feet.” Each lost 1 HP as before. A specific hit to the left hand kept its side and dealt 8. Keyboard and virtual controller comparisons, four reloads and 612 focused tests passed. [Play evidence](Verification/MachineSystems/CombatContact20261216/README.md)
 
 ## December 16 · How much time does changing gear take?
 

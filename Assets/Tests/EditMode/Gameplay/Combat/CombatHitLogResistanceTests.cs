@@ -2,6 +2,8 @@ using System;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Anatomy;
+using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Tests
 {
@@ -229,13 +231,14 @@ namespace CavesOfOoo.Tests
             public Zone Area;
             public int Calls;
             public int Remaining;
-            public bool Retaliate, Heal;
+            public bool Retaliate, Heal, ObserveOnly;
             public override bool HandleEvent(GameEvent e)
             {
                 if (e.ID != "DamageDealt") return true;
                 Calls++;
                 Remaining = Victim.GetStatValue("Hitpoints");
                 MessageLog.Add("A separate reaction follows.");
+                if (ObserveOnly) return true;
                 if (Heal) Victim.GetStat("Hitpoints").BaseValue = Victim.GetStat("Hitpoints").Max;
                 else CombatSystem.ApplyDamage(Retaliate ? ParentEntity : Victim, 999, null, Area);
                 return true;
@@ -327,6 +330,185 @@ namespace CavesOfOoo.Tests
             Assert.GreaterOrEqual(hit, 0, DumpLog());
             Assert.Less(hit, lines.FindIndex(m => m.Contains("wakes up")), DumpLog());
             Assert.False(target.HasEffect<AsleepByGasEffect>());
+        }
+
+        // Force just the location for this fixture. The hit, penetration and damage
+        // rolls still go through the ordinary melee pipeline.
+        private static (string line, int loss, int nextRoll) StrikeLocation(
+            BodyPart root, BodyPart contact, string outcome = "hit", bool playerTarget = false)
+        {
+            MessageLog.Clear();
+            var (actor, target, zone) = MakeAttackScenario("Cutting", null);
+            if (playerTarget) { actor.Tags.Remove("Player"); target.SetTag("Player"); }
+            var body = new Body();
+            target.AddPart(body);
+            body.SetBody(root);
+            foreach (var part in body.GetParts()) part.TargetWeight = part == contact ? 5 : 0;
+            if (outcome == "hidden") zone.GetEntityCell(target).IsVisible = false;
+            if (outcome == "zero") actor.GetPart<MeleeWeaponPart>().BaseDamage = "1d1-1";
+            if (outcome == "miss") target.GetPart<ArmorPart>().DV = 200;
+            var probe = new AfterDamage { Victim = target, Area = zone, ObserveOnly = true };
+            actor.AddPart(probe);
+            var random = new Random(42);
+            var hp = target.GetStatValue("Hitpoints");
+            CombatSystem.PerformMeleeAttack(actor, target, zone, random);
+            int loss = hp - target.GetStatValue("Hitpoints");
+            var messages = MessageLog.GetMessages();
+            int index = messages.FindIndex(x => x.Contains(" hit") || x.Contains(" miss"));
+            Assert.GreaterOrEqual(index, 0, DumpLog());
+            var line = messages[index];
+            if (outcome == "blocked") StringAssert.Contains("to penetrate", line);
+            else if (outcome == "miss") StringAssert.Contains(" miss", line);
+            else if (outcome == "zero") StringAssert.Contains("no damage", line);
+            else
+            {
+                Assert.Greater(loss, 0, line);
+                Assert.AreEqual(loss, ParseLoggedDamage(line), line);
+                Assert.Less(index, messages.IndexOf("A separate reaction follows."), DumpLog());
+            }
+            return (line, loss, random.Next());
+        }
+
+        [TestCase(2, "hit", false)]
+        [TestCase(2, "hit", true)]
+        [TestCase(1, "hit", false)]
+        [TestCase(0, "hit", false)]
+        [TestCase(2, "zero", false)]
+        [TestCase(2, "blocked", false)]
+        [TestCase(2, "gloved", false)]
+        [TestCase(2, "hidden", false)]
+        [TestCase(2, "miss", false)]
+        public void ContactLocation_SharedProtectionDescribesOnlyLiveAnatomy(int hands, string outcome, bool playerTarget)
+        {
+            var root = AnatomyFactory.CreateHumanoid();
+            var slot = root.GetPartByType("Handwear");
+            foreach (var hand in root.GetPartsByType("Hand").GetRange(hands, 2 - hands))
+                hand.ParentPart.RemovePart(hand);
+            if (outcome == "blocked" || outcome == "gloved")
+            {
+                var gloves = new Entity { ID = "gloves" };
+                gloves.AddPart(new ArmorPart { AV = outcome == "blocked" ? 200 : 1 });
+                gloves.AddPart(new RenderPart { DisplayName = "secret gloves" });
+                slot._Equipped = gloves;
+            }
+            var result = StrikeLocation(root, slot, outcome, playerTarget);
+            StringAssert.DoesNotContain("handwear", result.line);
+            StringAssert.DoesNotContain("gloves", result.line);
+            Assert.AreEqual("handwear", slot.GetDisplayName());
+            if (outcome == "hidden")
+            {
+                StringAssert.Contains("something", result.line);
+                StringAssert.DoesNotContain("HP remaining", result.line);
+            }
+            if (outcome == "hidden" || outcome == "miss" || hands == 0)
+                StringAssert.DoesNotContain("the hand", result.line);
+            else StringAssert.Contains(hands == 1 ? "on the hand " : "on the hands ", result.line);
+        }
+
+        [TestCase(Laterality.NONE, "feet")]
+        [TestCase(Laterality.ANY, "feet")]
+        [TestCase(Laterality.LEFT | Laterality.RIGHT | Laterality.HIND, "feet")]
+        [TestCase(Laterality.LEFT | Laterality.MID | Laterality.HIND, "feet")]
+        [TestCase(Laterality.FORE | Laterality.RIGHT, "webbed paw")]
+        [TestCase(Laterality.LEFT, "feet")]
+        public void ContactLocation_AmbiguousOrCustomPartsRetainTheirName(int side, string name)
+        {
+            var root = AnatomyFactory.CreateSimple();
+            var contact = AnatomyFactory.CreatePart("Feet", side);
+            contact.Name = name;
+            root.AddPart(contact);
+            var label = contact.GetDisplayName();
+            StringAssert.Contains("in the " + label + " ", StrikeLocation(root, contact).line);
+        }
+
+        [Test]
+        public void ContactLocation_WordingPreservesRollsAndCustomSlotNames()
+        {
+            var root = AnatomyFactory.CreateHumanoid();
+            var slot = root.GetPartByType("Handwear");
+            var bare = StrikeLocation(root, slot);
+            var second = AnatomyFactory.CreateHumanoid();
+            var custom = second.GetPartByType("Handwear");
+            custom.Name = "foreclaws";
+            var named = StrikeLocation(second, custom);
+            StringAssert.Contains("in the foreclaws", named.line);
+            Assert.AreEqual(bare.loss, named.loss);
+            Assert.AreEqual(bare.nextRoll, named.nextRoll);
+        }
+
+        [TestCase("humanoid")]
+        [TestCase("simple")]
+        [TestCase("bird")]
+        [TestCase("frog")]
+        [TestCase("quadruped")]
+        [TestCase("insect")]
+        public void ContactLocation_EveryTargetableLocationInEachBody(string form)
+        {
+            BodyPart Build() => form switch
+            {
+                "humanoid" => AnatomyFactory.CreateHumanoid(),
+                "simple" => AnatomyFactory.CreateSimple(),
+                "quadruped" => AnatomyFactory.CreateQuadruped(),
+                "insect" => AnatomyFactory.CreateInsectoid(),
+                _ => AnatomyFactory.CreateFrogOrBird(form == "bird")
+            };
+            var all = Build().GetParts();
+            int checkedParts = 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].Abstract || all[i].TargetWeight <= 0) continue;
+                var root = Build();
+                var part = root.GetParts()[i];
+                var label = part.GetDisplayName();
+                var result = StrikeLocation(root, part);
+                Assert.AreEqual(label, part.GetDisplayName());
+                if (part.Type == "Handwear") StringAssert.Contains("on the hands ", result.line);
+                else if (part.Type == "Feet" && form != "humanoid")
+                    StringAssert.Contains("on the " + Laterality.GetAdjective(part.GetLaterality()) + " foot ", result.line);
+                else StringAssert.Contains("in the " + label + " ", result.line);
+                checkedParts++;
+            }
+            Assert.Greater(checkedParts, 0);
+            TestContext.WriteLine(form + " locations checked = " + checkedParts);
+        }
+
+        [Test]
+        public void ContactLocation_AuthoredBodiesReportAnatomyWithoutDisclosingGear()
+        {
+            var factory = new EntityFactory();
+            factory.LoadBlueprints(System.IO.File.ReadAllText(System.IO.Path.Combine(
+                UnityEngine.Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
+            int actors = 0, pairs = 0, individualFeet = 0;
+            foreach (var blueprint in factory.Blueprints.Values)
+            {
+                if (!blueprint.Parts.ContainsKey("Body")) continue;
+                var body = factory.CreateEntity(blueprint.Name).GetPart<Body>();
+                var targets = body.GetParts().FindAll(p => !p.Abstract && p.TargetWeight > 0
+                    && (p.Type == "Handwear" || p.Type == "Feet"));
+                actors++;
+                foreach (var part in targets)
+                {
+                    var label = part.GetDisplayName();
+                    if (label == "handwear")
+                    {
+                        Assert.Greater(body.CountParts("Hand"), 0, blueprint.Name);
+                        string physical = body.CountParts("Hand") == 1 ? "hand" : "hands";
+                        StringAssert.Contains("on the " + physical + " ",
+                            StrikeLocation(body.GetBody(), part).line, blueprint.Name);
+                        pairs++;
+                    }
+                    else if (part.Name == "feet" && label.EndsWith(" feet", StringComparison.Ordinal))
+                    {
+                        var expected = label.Substring(0, label.Length - "feet".Length) + "foot";
+                        StringAssert.Contains("on the " + expected + " ",
+                            StrikeLocation(body.GetBody(), part).line, blueprint.Name);
+                        individualFeet++;
+                    }
+                }
+            }
+            Assert.Greater(pairs, 0);
+            Assert.Greater(individualFeet, 0);
+            TestContext.WriteLine($"Checked {actors} authored bodies, {pairs} shared slots, {individualFeet} single feet.");
         }
 
         private static string FindHitLine()

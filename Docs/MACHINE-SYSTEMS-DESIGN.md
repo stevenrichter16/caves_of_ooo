@@ -1,3 +1,7 @@
+## December 16 · Where did the blow land?
+
+Report a physical location for a hit to a shared hand covering or one positioned foot. Only name existing hands and never infer a side or infer that the target owns gloves. The selected body part still decides protection and reactions. No equipment, combat balance, save or machine dependency changed. [Play evidence](Verification/MachineSystems/CombatContact20261216/README.md)
+
 ## December 16 · How much time does changing gear take?
 
 Changing a single item by hand costs no turn. Say so at the action. A changed prepared outfit still takes a turn. If the equipment occupying a slot changes while the player is deciding, show the revised replacement and default to keeping the current item. Changing the second slot during an exchange cannot authorize another removal. [Play evidence](Verification/MachineSystems/CombatGear20261216/README.md)

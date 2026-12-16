@@ -1,3 +1,7 @@
+## December 16 · Where did the blow land?
+
+A yard encounter and a private marsh comparison retained the same four first attacks, including an unchanged left hand and a single frog foot. The log now names hands even when no gloves are worn. All 612 focused tests and four branch reloads passed. The separate traveler copy continued at 24337. Older frog templates with humanoid bodies need separate review. [Play evidence](Verification/MachineSystems/CombatContact20261216/README.md)
+
 ## December 16 · How much time does changing gear take?
 
 In the dispatch yard an ordinary swap kept the traveler at 40 HP at tick 497. Changing prepared outfits let the adjacent scrabbler act at 507, leaving 34 HP. All seven branches retained ownership, health and time on Continue. All 1,511 focused checks passed after correcting three older partial stack tests and adding a refusal check. Isolated Mac player, original save hashes matched. No timing or save format change. [Play evidence](Verification/MachineSystems/CombatGear20261216/README.md)

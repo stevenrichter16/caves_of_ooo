@@ -382,7 +382,7 @@ namespace CavesOfOoo.Core
             if (defenderBody != null)
                 hitPart = SelectHitLocation(defenderBody, rng);
 
-            string partDesc = !hiddenTarget && hitPart != null ? $" in the {hitPart.GetDisplayName()}" : "";
+            string partDesc = hiddenTarget ? "" : DescribeHitLocation(defenderBody, hitPart);
 
             // Penetration — per-part AV when hit location is known.
             // The MaxBonus cap is now applied INSIDE RollPenetrations (Qud-parity).
@@ -1712,13 +1712,35 @@ namespace CavesOfOoo.Core
         /// </summary>
         public const int DISMEMBER_BASE_CHANCE = 5;
 
+        // Keep the selected part for armor and reactions. The log describes the
+        // physical contact without inspecting the item occupying a shared slot.
+        private static string DescribeHitLocation(Body body, BodyPart part)
+        {
+            if (part == null) return "";
+            if (part.Type == "Handwear" && part.Name == "handwear")
+            {
+                int hands = body?.CountParts("Hand") ?? 0;
+                return hands == 0 ? "" : hands == 1 ? " on the hand" : " on the hands";
+            }
+            if (part.Type == "Feet" && part.Name == "feet")
+            {
+                int position = part.GetLaterality();
+                int side = position & (Laterality.LEFT | Laterality.RIGHT);
+                int row = position & (Laterality.FORE | Laterality.MID | Laterality.HIND);
+                if ((side == Laterality.LEFT || side == Laterality.RIGHT)
+                    && (row == Laterality.FORE || row == Laterality.MID || row == Laterality.HIND))
+                    return $" on the {Laterality.GetAdjective(position)} foot";
+            }
+            return $" in the {part.GetDisplayName()}";
+        }
+
+        private static readonly List<BodyPart> _selectHitLocationScratch = new List<BodyPart>(16);
+
         /// <summary>
         /// Select a random body part to be hit, weighted by TargetWeight.
         /// Excludes abstract parts and parts with TargetWeight &lt;= 0.
         /// Returns null if no valid targets (fallback to global AV).
         /// </summary>
-        private static readonly List<BodyPart> _selectHitLocationScratch = new List<BodyPart>(16);
-
         public static BodyPart SelectHitLocation(Body body, Random rng)
         {
             _selectHitLocationScratch.Clear();

@@ -1,3 +1,7 @@
+## December 16 · Where did the blow land?
+
+A shared clothing slot should describe the hands it protects in the combat log. The same distinction applies to individual animal feet. The audit exercised 137 authored bodies and four matched private encounters. The 45 requirements and machine delivery gates are unchanged. [Play evidence](Verification/MachineSystems/CombatContact20261216/README.md)
+
 ## December 16 · How much time does changing gear take?
 
 Use the actual turn cost where the player chooses equipment. The same ordinary swap is free from Pack or Equipment, and a changed outfit gives nearby creatures time to act. Review the actual occupied slots again before a replacement. No changes to machine acceptance or the 45 requirements. [Play evidence](Verification/MachineSystems/CombatGear20261216/README.md)
