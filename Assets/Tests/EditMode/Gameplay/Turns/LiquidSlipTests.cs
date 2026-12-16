@@ -123,6 +123,71 @@ namespace CavesOfOoo.Tests
         // 2-4. The mechanic + counter-checks
         // ════════════════════════════════════════════════════════════
 
+        [Test] public void LandingAfterAnUnseenStepStillReportsYourOwnSlipInSecondPerson()
+        {
+            var zone = new Zone("Z");
+            var mover = Creature(zone, 10, 10, "you");
+            mover.Tags["Player"] = "";
+            Ice(zone, 11, 10);
+            LiquidSlipSystem.TestRng = new LowRoll();
+            Assert.True(MovementSystem.ForceMoveTo(mover, zone, 11, 10));
+            CollectionAssert.Contains(MessageLog.GetMessages(), "You slip on the ice!");
+        }
+
+        sealed class LowRoll : System.Random
+        {
+            public override int Next(int maxValue) => 0;
+        }
+
+        [Test] public void EveryShippedSlipperyCoatingReportsOnlyTheVisibleFootAndKeepsItsSlide()
+        {
+            var liquids = Directory.GetFiles(Path.Combine(Application.dataPath, "Resources/Content/Data/LiquidDefinitions"), "*.json")
+                .SelectMany(path => JsonUtility.FromJson<LiquidDefinitionCollection>(File.ReadAllText(path)).Liquids)
+                .Select(row => row.Id).Distinct().Select(LiquidRegistry.Get)
+                .Where(def => def.Slippery && def.SlipChance > 0).ToArray();
+            Assert.IsNotEmpty(liquids);
+            LiquidSlipSystem.TestRng = new LowRoll();
+            foreach (var def in liquids)
+            foreach (bool visible in new[] { true, false })
+            {
+                var zone = new Zone("Z");
+                foreach (var cell in zone.Cells) cell.Explored = cell.IsVisible = true;
+                Creature(zone, 10, 10, "you").Tags["Player"] = "";
+                Creature(zone, 10, 9);
+                var mover = Creature(zone, 13, 10);
+                zone.RemoveEntity(mover);
+                mover.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;-1,0" });
+                Assert.True(zone.AddEntity(mover, 13, 10));
+                zone.TileState.WriteCoating(11, 10, def.Id, 4);
+                zone.GetCell(11, 10).IsVisible = visible;
+                MessageLog.Clear();
+                Assert.True(MovementSystem.ForceMoveTo(mover, zone, 12, 10));
+                Assert.AreEqual((13, 10), zone.GetEntityPosition(mover), def.Id);
+                CollectionAssert.AreEqual(visible ? new[] { "marlback (east) slips on the " + def.DisplayName + "!" } : new string[0],
+                    MessageLog.GetMessages().Where(s => s.Contains("slips on")).ToArray(), def.Id);
+            }
+        }
+
+        [TestCase(false, false, null)]
+        [TestCase(true, false, null)]
+        [TestCase(false, true, null)]
+        [TestCase(true, true, "marlback (east) slips on the ice!")]
+        public void LandingOnIceOnlyNamesAVisibleMoverAtItsContact(bool seen, bool shown, string expected)
+        {
+            AuthorLiquid("ice", true, 100);
+            var zone = new Zone("Z");
+            foreach (var c in zone.Cells) c.IsVisible = c.Explored = seen;
+            Creature(zone, 10, 10, "you").Tags["Player"] = "";
+            Creature(zone, 10, 9);
+            var mover = Creature(zone, 12, 10);
+            mover.GetPart<RenderPart>().Visible = shown;
+            Ice(zone, 11, 10);
+            Assert.True(MovementSystem.ForceMoveTo(mover, zone, 11, 10));
+            Assert.AreEqual(1, Recs("Slipped").Count);
+            CollectionAssert.AreEqual(expected == null ? new string[0] : new[] { expected },
+                MessageLog.GetMessages().Where(s => s.Contains("slips on")).ToArray());
+        }
+
         [Test]
         public void SteppingOntoIce_AtChance100_SlidesOneRandomCell()
         {
@@ -130,6 +195,7 @@ namespace CavesOfOoo.Tests
             var zone = new Zone("Z");
             var mover = Creature(zone, 10, 10);
             Ice(zone, 11, 10);
+            zone.GetCell(11, 10).IsVisible = zone.GetCell(11, 10).Explored = true;
 
             Assert.IsTrue(MovementSystem.TryMove(mover, zone, 1, 0), "the step itself succeeds");
 
@@ -234,6 +300,7 @@ namespace CavesOfOoo.Tests
             var zone = new Zone("Z");
             var mover = Creature(zone, 10, 10);
             Ice(zone, 11, 10);
+            zone.GetCell(11, 10).IsVisible = zone.GetCell(11, 10).Explored = true;
             // Box the ice cell in: walls on all 8 neighbours, INCLUDING
             // the origin (a wall sharing the mover's cell doesn't stop it
             // leaving — ForceMoveTo skips BeforeMove and only the

@@ -220,11 +220,19 @@ namespace CavesOfOoo.Core
         {
             if (!Armed || ParentEntity == null) return;
             var at = zone.GetEntityCell(ParentEntity); if (at == null) return;
-            if (SpringTrapKitPart.CartridgeFor(Kind) == "") return;
-            // Mark the cartridge spent before reactions can call back into it.
-            // Recovery must distinguish independent firing from its own removal.
+            string kind = Kind;
+            string load = SpringTrapKitPart.WordFor(kind);
+            if (load.Length == 0) return;
+            // Commit once before log observers or ground reactions can re-enter.
+            // Describe the trigger now. The ground determines the outcome.
             Armed = false;
-            switch (Kind)
+            if (WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, at))
+            {
+                string name = MessageLog.LandingName(actor, at);
+                MessageLog.Add(name == null ? $"The {load} trap springs." : $"The {load} trap springs under {name}.");
+            }
+            else if (actor?.HasTag("Player") == true) MessageLog.Add("A trap springs under you.");
+            switch (kind)
             {
                 case "heat": ZoneTileStateSystem.AddHeat(zone, at.X, at.Y, 1, actor, "SpringTrap"); break;
                 case "cold": ZoneTileStateSystem.AddCold(zone, at.X, at.Y, 1, actor, "SpringTrap"); break;
@@ -232,8 +240,7 @@ namespace CavesOfOoo.Core
                 default: return;
             }
             ZoneTileStateSystem.ResolveAfterAbility(zone, actor);
-            MessageLog.Add("A spring trap goes off under " + (actor?.GetDisplayName() ?? "something") + ".");
-            Diag.Record("furniture", "SpringTrapSprung", actor, ParentEntity, new { kind = Kind, x = at.X, y = at.Y });
+            Diag.Record("furniture", "SpringTrapSprung", actor, ParentEntity, new { kind, x = at.X, y = at.Y });
         }
 
         public override bool HandleEvent(GameEvent e)

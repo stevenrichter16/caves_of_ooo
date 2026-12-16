@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check forced movement onto a visible trap against a normal step and a safe alternative. Follow loss, displacement, spent state, repeat entry and Continue. See CombatReach20261216/next-question.txt. Keep the prior walking and frost evidence as setup only.
+Before committing a line spell, can the player see who is in its path and whether a neighbor has room to move? Compare Undertow north and east in CombatLanding20261216/next-question.txt. Check the other full-line spells with their own rules for empty ground, blockers and hidden contacts.
+
+## December 16 · Tell which creature set off the trap
+
+A snake could appear to freeze before a trap went off. The message now names the observed load and entrant before the effect. Walking south put the northeast snake on the trap. In a separate controlled branch an east pull caught the same snake. A north pull moved nobody, but a different snake then stepped onto the trap. Continue retained the spent trap and the ice. Names stay hidden for unseen contacts. Movement, splash behavior and damage rules are unchanged. [Play evidence](Verification/MachineSystems/CombatLanding20261216/README.md)
 
 ## December 16 · Confirm the first person in reach
 

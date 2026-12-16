@@ -67,12 +67,13 @@ namespace CavesOfOoo.Core
             if (!ReferenceEquals(zone.GetEntityCell(mover), landed)) return false;
 
             LiquidDefinition def = null;
+            Cell footing = null;
             // One decision for the whole physical body, including a far foot.
             // An unoccupied anchor/hole contributes no ground contact.
             foreach (var contact in zone.GetOccupiedCells(mover))
             {
                 def = FindSlipperyLiquid(zone, contact);
-                if (def != null) break;
+                if (def != null) { footing = contact; break; }
             }
             if (def == null) return false;                     // the overwhelmingly common early-out
 
@@ -94,7 +95,8 @@ namespace CavesOfOoo.Core
             }
             if (!slipped) return false;
 
-            MessageLog.Add(mover.GetDisplayName() + " slips on the " + def.DisplayName + "!");
+            string name = MessageLog.LandingName(mover, footing);
+            if (name != null) MessageLog.Add(name + " slips on the " + def.DisplayName + "!");
 
             // One random direction, one attempt — Qud's Move(GetRandomDirection(), Forced).
             // Illegal destination ⇒ the slip happened, nothing moved.

@@ -1,3 +1,7 @@
+## December 16 · Tell which creature set off the trap
+
+At the water east of North Works a step away let a pursuing snake trigger the trap. A controlled Undertow pull reached the same tile. Casting north moved nobody, and the other snake then triggered the trap on its own. Continue kept the victim, ice and spent device. CombatLanding20261216 records the private Apple silicon build, the overlapping runs of 555, 259 and 224 cases and the isolated save comparison. Whole-line spell feedback is next. [Play evidence](Verification/MachineSystems/CombatLanding20261216/README.md)
+
 ## December 16 · Confirm the first person in reach
 
 At Tally an unintended Lunge previously hit Darret and cost the traveler eleven HP in retaliation. Escape now leaves the traveler free to ask him aside. Deliberate use two squares away and a subsequent attack against an already hostile Darret followed their ordinary rules. CombatReach20261216 records 1,105 focused passes, private Mac play, Continue and an isolated traveler copy. Next compare landing on a trap by choice or through forced movement. [Play evidence](Verification/MachineSystems/CombatReach20261216/README.md)

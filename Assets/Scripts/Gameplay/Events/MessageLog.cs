@@ -129,6 +129,35 @@ namespace CavesOfOoo.Core
                 return "something";
             }
 
+            return DistinguishNeighbor(subject, other, zone, origin, contact);
+        }
+
+        // A landing can be at the edge of a large body, and a reaction may move
+        // the entrant again. Resolve the visible name at the actual contact now.
+        internal static string LandingName(Entity subject, Cell contact)
+        {
+            if (subject == null) return null;
+            if (subject.HasTag("Player")) return subject.GetDisplayName();
+            if (!ThrowTrajectory.IsKnownOwner(contact, subject)) return null;
+            var zone = contact.ParentZone;
+            if (zone != null && subject.HasTag("Creature"))
+            {
+                // The traveler need not be either participant in a ground reaction.
+                for (int y = contact.Y - 1; y <= contact.Y + 1; y++)
+                for (int x = contact.X - 1; x <= contact.X + 1; x++)
+                {
+                    var cell = zone.GetCell(x, y);
+                    if (cell == null) continue;
+                    foreach (var viewer in cell.Objects)
+                        if (viewer.HasTag("Player"))
+                            return DistinguishNeighbor(subject, viewer, zone, cell, contact);
+                }
+            }
+            return subject.GetDisplayName();
+        }
+
+        static string DistinguishNeighbor(Entity subject, Entity other, Zone zone, Cell origin, Cell contact)
+        {
             string name = subject.GetDisplayName();
             int dx = contact.X - origin.X, dy = contact.Y - origin.Y;
             if (Math.Abs(dx) > 1 || Math.Abs(dy) > 1 || (dx == 0 && dy == 0)) return name;

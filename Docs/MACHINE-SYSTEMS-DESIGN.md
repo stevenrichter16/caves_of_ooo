@@ -1,3 +1,7 @@
+## December 16 · Tell which creature set off the trap
+
+A spring trap now reports the load and visible entrant from the tile that triggered it, before the ground reacts. A visible slip uses the same point of contact. Adjacent creatures with the same name get directions. Hidden feet, occupants and devices give away no names. All three loads and four slippery coatings retain their prior movement, reaction and cost rules. [Play evidence](Verification/MachineSystems/CombatLanding20261216/README.md)
+
 ## December 16 · Confirm the first person in reach
 
 Lunge now checks the first person along the chosen direction before the traveler commits. It shares the direct attack question with ten adjacent skills. The game checks the same direction, contact, identity, visibility and relationship again before applying the skill. A new obstacle or intervening person stops the attempt for free. The confirmation discloses no hidden occupants. [Play evidence](Verification/MachineSystems/CombatReach20261216/README.md)
