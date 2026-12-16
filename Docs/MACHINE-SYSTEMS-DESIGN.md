@@ -1,3 +1,7 @@
+## December 16 · Tell natural recovery apart from treatment
+
+At Morrowfast a healing tonic promised HP and warned that bleeding could continue. On a successful end-of-turn recovery roll the log now says “You stop bleeding naturally.” The same rule gives “You shake off the stun.” Both use the actor and cause already available on removal. Ordinary expiry and an explicit cure retain their own wording. Treatment, defenses, time and save data are unchanged. [Play evidence](Verification/MachineSystems/RecoveryCause20261216/README.md)
+
 ## December 16 · Know what a dose will restore
 
 A medicine’s immediate health gain should be visible before use. Predict it from the selected dose, current HP and modifiers without consuming a roll. Explicit treatments retain their own effect hints. A healing dose can raise HP while bleeding continues and later actions still matter. [Play evidence](Verification/MachineSystems/CombatRecovery20261216/README.md)

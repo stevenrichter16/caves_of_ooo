@@ -175,6 +175,41 @@ namespace CavesOfOoo.Tests
         // Helpers
         // ====================================================================
 
+        [TestCase(false, false)] [TestCase(false, true)]
+        [TestCase(true, false)] [TestCase(true, true)]
+        public void RecoveryMessageNamesTheActorAndDistinguishesARecoveryRoll(bool player, bool stunned)
+        {
+            var actor = MakeEntity(toughness: 50);
+            if (player) actor.GetPart<RenderPart>().DisplayName = "You";
+            var statuses = actor.GetPart<StatusEffectsPart>();
+            int dodge = actor.GetStat("DV").Value;
+            Effect effect = stunned ? (Effect)new StunnedEffect(duration: 4, saveTarget: 1)
+                : new BleedingEffect(saveTarget: 1);
+            Assert.True(statuses.ApplyEffect(effect));
+            FireTurnEnd(actor);
+            Assert.AreEqual(Effect.CAUSE_SAVE_SUCCEEDED, effect.LastRemovalCause);
+            Assert.AreEqual(dodge, actor.GetStat("DV").Value);
+            string expected = stunned ? (player ? "You shake off the stun." : "fighter shakes off the stun.")
+                : (player ? "You stop bleeding naturally." : "fighter stops bleeding naturally.");
+            Assert.AreEqual(expected, MessageLog.GetLast());
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void ExplicitCureAndNaturalDurationKeepOrdinaryRemovalText(bool stunned)
+        {
+            var actor = MakeEntity();
+            var statuses = actor.GetPart<StatusEffectsPart>();
+            Effect effect = stunned ? (Effect)new StunnedEffect(duration: 2, saveTarget: 1)
+                : new BleedingEffect(saveTarget: 1);
+            Assert.True(statuses.ApplyEffect(effect));
+            Assert.True(statuses.RemoveEffect(effect));
+            Assert.AreEqual(Effect.CAUSE_EXTERNAL, effect.LastRemovalCause);
+            Assert.AreEqual(stunned ? "fighter is no longer stunned." : "fighter stops bleeding.", MessageLog.GetLast());
+            Assert.True(statuses.ApplyEffect(new StunnedEffect(duration: 1)));
+            FireTurnEnd(actor);
+            Assert.AreEqual("fighter is no longer stunned.", MessageLog.GetLast());
+        }
+
         private static Entity MakeEntity(int toughness = 14)
         {
             var e = new Entity { ID = "fighter" };

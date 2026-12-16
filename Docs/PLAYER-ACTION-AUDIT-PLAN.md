@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-First distinguish natural recovery from a dose. The successful Morrowfast recovery roll landed right after drinking, and the old log credited neither cause. Rotate to target selection around cover and bystanders. From a real sightline with a closer intervening occupant, compare the indicated target to the first actual contact. Check visibility, cancellation, consequences and item custody. Reuse prior preview and basic movement receipts. Do not replay those as new coverage.
+Check what a traveler can see when another creature or cover interrupts the intended path. Compare selected square, predicted first contact and actual result with the same item. Include concealment, cancel, changing targets and a clear path. Reuse the Morrowfast selection proof.
+
+## December 16 · Tell natural recovery apart from treatment
+
+After drinking, “You stop bleeding” could sound like a benefit of the tonic. Only a successful recovery roll now adds “naturally” for bleeding or says the actor shook off a stun. On one run the tonic healed 23, bleeding stopped naturally and a hit for 6 left 35/44. On the second, bleeding dealt another point and remained at 28/44. One dose and one turn each. Both held through Continue. Keyboard play covered the traveler’s bleeding. Native tests cover the other actor, stun, expiry and explicit removal. [Play evidence](Verification/MachineSystems/RecoveryCause20261216/README.md)
 
 ## December 16 · Know what a dose will restore
 

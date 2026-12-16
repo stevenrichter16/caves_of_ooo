@@ -67,7 +67,8 @@ namespace CavesOfOoo.Core
             var dv = target.GetStat("DV");
             if (dv != null)
                 dv.Penalty -= DV_PENALTY;
-            MessageLog.Add(target.GetDisplayName() + " is no longer stunned.");
+            MessageLog.Add(target.GetDisplayName() + (LastRemovalCause == CAUSE_SAVE_SUCCEEDED
+                ? " shakes off the stun." : " is no longer stunned."));
         }
 
         public override bool AllowAction(Entity target) => false;

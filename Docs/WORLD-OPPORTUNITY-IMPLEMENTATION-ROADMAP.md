@@ -1,3 +1,7 @@
+## December 16 · Tell natural recovery apart from treatment
+
+Use an effect’s actual removal cause when a player could reasonably credit the last item used. The first two cases are bleeding and stun. A second run of the same ordinary drink still left bleeding active. No new recovery rule or machine dependency. [Play evidence](Verification/MachineSystems/RecoveryCause20261216/README.md)
+
 ## December 16 · Know what a dose will restore
 
 Use an injured traveler’s actual missing HP to show the return from a dose. Preserve the choice between restoring health and treating a condition. A mixed brew points to its other effects. Keep storage access and prepared food rules independent. [Play evidence](Verification/MachineSystems/CombatRecovery20261216/README.md)
