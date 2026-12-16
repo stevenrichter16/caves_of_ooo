@@ -203,24 +203,25 @@ namespace CavesOfOoo.Tests
             actor.GetPart<ArmorPart>().DV = 5;
             actor.Statistics["AV"] = new Stat { Name = "AV", BaseValue = 99, Max = 100 };
             actor.Statistics["Custom"] = new Stat { Name = "Custom", BaseValue = 7 };
-            AssertInventoryDefense(actor);
+            AssertInventoryDefense(actor, "0", 0);
             var armor = Create("LeatherArmor");
             Assert.IsTrue(actor.GetPart<InventoryPart>().AddObject(armor));
             Assert.IsTrue(InventorySystem.Equip(actor, armor));
-            AssertInventoryDefense(actor);
+            AssertInventoryDefense(actor, "0-3", 3);
             Assert.IsTrue(Effects(actor).ApplyEffect(new HobbledEffect()));
-            AssertInventoryDefense(actor);
+            AssertInventoryDefense(actor, "0-3", 3);
             Assert.IsTrue(InventorySystem.UnequipItem(actor, armor));
-            AssertInventoryDefense(actor);
+            AssertInventoryDefense(actor, "0", 0);
         }
 
-        static void AssertInventoryDefense(Entity actor)
+        static void AssertInventoryDefense(Entity actor, string locationAV, int aggregateAV)
         {
             var stats = InventoryScreenData.Build(actor).PlayerStats;
             Assert.AreEqual(1, stats.Count(x => x.Name == "DV"));
             Assert.AreEqual(1, stats.Count(x => x.Name == "AV"));
             Assert.AreEqual(CombatSystem.GetDV(actor).ToString(), stats.Single(x => x.Name == "DV").Value);
-            Assert.AreEqual(CombatSystem.GetAV(actor).ToString(), stats.Single(x => x.Name == "AV").Value);
+            Assert.AreEqual(aggregateAV, CombatSystem.GetAV(actor), "Preserve fallback armor for attacks without a location.");
+            Assert.AreEqual(locationAV, stats.Single(x => x.Name == "AV").Value);
             Assert.AreEqual("7", stats.Single(x => x.Name == "Custom").Value);
         }
     }

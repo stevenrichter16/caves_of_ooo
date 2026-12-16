@@ -129,7 +129,9 @@ namespace CavesOfOoo.Rendering
             LLabel(new Rect(42, 145, 222, 25), "BODY & EQUIPMENT", LGold, 22);
             var stats = _state?.PlayerStats;
             string Value(string name) => stats?.FirstOrDefault(stat => stat.Name == name)?.Value ?? "-";
-            LLabel(new Rect(420, 146, 340, 24), $"HP {Value("Hitpoints")}   AV {Value("AV")}   DV {Value("DV")}", LMuted, 18);
+            string armorLabel = _equipSlots.Any(slot => slot.HitArmor.HasValue) ? "AV by location" : "AV";
+            string vitals = $"HP {Value("Hitpoints")}   DV {Value("DV")}   {armorLabel} {Value("AV")}";
+            LLabel(new Rect(418, 146, 342, 24), vitals, LMuted, Mathf.Min(18f, 682f / vitals.Length));
             LBox(new Rect(42, 176, 718, 1), LBorder);
 
             int maxRow = _anatomicalSlots.Count == 0 ? -1 : _anatomicalSlots.Max(cell => cell.y);
@@ -160,8 +162,17 @@ namespace CavesOfOoo.Rendering
                     : "";
                 bool hasSwing = swing.Length > 0;
                 float contentTop = card.center.y - (hasSwing ? 29 : 22);
-                LLabel(new Rect(card.x + 9, contentTop, card.width - 18, 18),
-                    SkillScreenText.Fit(slot.BodyPartName ?? slot.SlotName, 23, 1), selected ? LGold : LMuted, 18);
+                float nameWidth = card.width - 18;
+                if (slot.HitArmor is int av)
+                {
+                    string protection = "AV " + av;
+                    float width = protection.Length * 9 + 1;
+                    nameWidth -= width + 9;
+                    LLabel(new Rect(card.xMax - 9 - width, contentTop, width, 18), protection,
+                        av > 0 ? LGreen : LMuted, 18);
+                }
+                LLabel(new Rect(card.x + 9, contentTop, nameWidth, 18),
+                    SkillScreenText.Fit(slot.BodyPartName ?? slot.SlotName, (int)(nameWidth / 9), 1), selected ? LGold : LMuted, 18);
                 var text = DrawItemRowIcon(new Rect(card.x + 10, contentTop + (hasSwing ? 19 : 23), card.width - 20, 20), slot.EquippedItem);
                 LLabel(text, SkillScreenText.Fit(slot.EquippedItem?.GetDisplayName() ?? "Empty", (int)(text.width / 9), 1),
                     slot.EquippedItem == null ? LMuted : LInk, 18);

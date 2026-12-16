@@ -59,6 +59,8 @@ namespace CavesOfOoo.Core
             public int GridY;
             public string ShortLabel;
             public int BodyPartID;
+            // Null means this position is never rolled. Zero is a real, exposed location.
+            public int? HitArmor;
         }
 
         /// <summary>
@@ -158,6 +160,29 @@ namespace CavesOfOoo.Core
             return state;
         }
 
+        // The sidebar reads this every frame. Include real hit locations even when
+        // the corresponding equipment slot is hidden (for example, no gloves owned).
+        private static readonly List<BodyPart> ArmorParts = new List<BodyPart>(16);
+        public static string ArmorValueText(Entity actor)
+        {
+            var body = actor.GetPart<Body>();
+            if (body == null) return CombatSystem.GetAV(actor).ToString();
+
+            int low = int.MaxValue, high = int.MinValue;
+            ArmorParts.Clear();
+            body.GetParts(ArmorParts);
+            foreach (var part in ArmorParts)
+            {
+                if (!CombatSystem.IsHitLocation(part)) continue;
+                int av = CombatSystem.GetPartAV(actor, part);
+                low = Math.Min(low, av);
+                high = Math.Max(high, av);
+            }
+            ArmorParts.Clear();
+            if (low > high) return CombatSystem.GetAV(actor).ToString();
+            return low == high ? low.ToString() : $"{low}-{high}";
+        }
+
         private static readonly string[] StatPriority =
         {
             "Hitpoints",
@@ -212,7 +237,7 @@ namespace CavesOfOoo.Core
             {
                 Name = "AV",
                 Label = "AV",
-                Value = CombatSystem.GetAV(actor).ToString()
+                Value = ArmorValueText(actor)
             });
 
             result.Add(new StatDisplay
@@ -325,6 +350,7 @@ namespace CavesOfOoo.Core
                             ItemName = part._Equipped != null ? part._Equipped.GetDisplayName() : "(empty)",
                             DefaultBehavior = part._DefaultBehavior,
                             BodyPartID = part.ID,
+                            HitArmor = CombatSystem.IsHitLocation(part) ? CombatSystem.GetPartAV(actor, part) : (int?)null,
                             BodyPartLaterality = part.GetLaterality()
                         };
                         slots.Add(slot);

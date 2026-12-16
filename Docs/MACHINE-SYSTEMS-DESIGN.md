@@ -1,3 +1,7 @@
+## December 16 · Which hand does the buckler protect?
+
+For hits that pick a body part, use the same eligible locations and effective armor for the roll and the player’s Equipment screen. Natural armor and Shatter apply at each location. Only the hit location gets credit for its gear. Dodge applies across the body. A slot that cannot be struck makes no protection claim. [Play record and limits](Verification/MachineSystems/CombatProtection20261216/README.md).
+
 ## December 16 · Where did the dagger land?
 
 A drop belongs to the original contact. Equipment changes can move the owner, replace an item or give it to someone else. Keep that independent change. Restore the original binding only when the item is still available and has units left. Report success after placement. [Play record and limits](Verification/MachineSystems/CombatDrop20261216/README.md).

@@ -417,6 +417,81 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(false, 0)]
+        [TestCase(true, 1)]
+        public void ArmorByLocationShowsTheSelectedHandWithoutHidingSwingRoles(bool flat, int side)
+        {
+            using (var r = new Rig(flat))
+            {
+                var hands = r.Player.GetPart<Body>().GetPartsByType("Hand");
+                var item = r.Carry("Buckler");
+                Assert.True(InventorySystem.Equip(r.Player, item, hands[side]));
+                r.Open();
+                var canvas = RequireView(r);
+                var labels = VisibleLabels(r);
+                var line = labels.Single(t => t.Content.StartsWith("HP "));
+                StringAssert.Contains("DV " + CombatSystem.GetDV(r.Player), line.Content);
+                StringAssert.Contains("AV by location 0-1", line.Content);
+                AssertTextFits(line);
+                foreach (var part in r.Player.GetPart<Body>().GetParts())
+                {
+                    var name = labels.FirstOrDefault(t => t.Content == part.GetDisplayName());
+                    if (name == null) continue;
+                    var bounds = Bounds(canvas, name);
+                    var nearby = labels.Where(t => t.Content.StartsWith("AV ") && SameRow(canvas, t, name)
+                        && Bounds(canvas, t).xMin >= bounds.xMax
+                        && Bounds(canvas, t).xMin - bounds.xMax < 25).ToList();
+                    if (part.Abstract || part.TargetWeight <= 0) Assert.IsEmpty(nearby, name.Content);
+                    else
+                    {
+                        Assert.AreEqual(1, nearby.Count, name.Content);
+                        Assert.AreEqual(part == hands[side] ? "AV 1" : "AV 0", nearby[0].Content, name.Content);
+                        AssertTextFits(nearby[0]); AssertTextFits(name);
+                    }
+                }
+                Assert.AreEqual(1, labels.Count(t => t.Content == "AV 1"));
+                Assert.AreEqual(6, labels.Count(t => t.Content == "AV 0"));
+                StringAssert.Contains("FIST (MAIN SWING)", VisibleText(r));
+                StringAssert.Contains("FIST (15% TO SWING)", VisibleText(r));
+                Assert.That(SidebarStateBuilder.Build(r.Player, r.Zone, null).VitalLines,
+                    Does.Contain("AV 0-1 | DV " + CombatSystem.GetDV(r.Player)));
+                Call(r.Input, "OpenPlayerStatusReader");
+                StringAssert.Contains("AV: 0-1", (string)Get(r.Reader, "_message"));
+                StringAssert.Contains("AV varies by hit location.", (string)Get(r.Reader, "_message"));
+                Assert.AreSame(item, hands[side].Equipped);
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+            }
+        }
+
+        [TestCase(2)]
+        [TestCase(12)]
+        public void ArmorByLocationRefreshesNaturalArmorShatterAndRemoval(int naturalAV)
+        {
+            using (var r = new Rig())
+            {
+                var hide = r.Player.GetPart<ArmorPart>();
+                if (hide == null) { hide = new ArmorPart(); r.Player.AddPart(hide); }
+                hide.AV = naturalAV;
+                var cap = r.Carry("LeatherCap");
+                cap.GetPart<ArmorPart>().AV = 4;
+                Assert.True(InventorySystem.Equip(r.Player, cap));
+                r.Open(); RequireView(r);
+                StringAssert.Contains($"AV BY LOCATION {naturalAV}-{naturalAV + 4}", VisibleText(r));
+                Assert.True(VisibleLabels(r).Any(t => t.Content == $"AV {naturalAV + 4}"));
+                foreach (var text in VisibleLabels(r).Where(t => t.Content.StartsWith("HP ") || t.Content.StartsWith("AV ")))
+                    AssertTextFits(text);
+                Assert.True(r.Player.ApplyEffect(new ShatterArmorEffect()));
+                Call(r.UI, "Rebuild"); Call(r.UI, "Render"); RequireView(r);
+                StringAssert.Contains($"AV BY LOCATION {naturalAV - 2}-{naturalAV + 2}", VisibleText(r));
+                Assert.True(VisibleLabels(r).Any(t => t.Content == $"AV {naturalAV + 2}"));
+                Assert.True(InventorySystem.UnequipItem(r.Player, cap));
+                Call(r.UI, "Rebuild"); Call(r.UI, "Render"); RequireView(r);
+                Assert.That(VisibleLabels(r).Single(t => t.Content.StartsWith("HP ")).Content, Does.EndWith($"AV by location {naturalAV - 2}"));
+                Assert.False(VisibleLabels(r).Any(t => t.Content == $"AV {naturalAV + 2}"));
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+            }
+        }
+
         [TestCase(null)]
         [TestCase("Torch")]
         [TestCase("Buckler")]

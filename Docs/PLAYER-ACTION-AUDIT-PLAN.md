@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check the Equipment armor rating against a hit on a covered and an uncovered body part. Compare the displayed total, local protection and dodge before changing an item. Preserve combat balance.
+Can a glowmaw ambush the traveler through solid rock? Compare an open chamber, a sealed wall and a gap. Check what the light and Look reveal, where it lands, the first strike and Continue on both sides of the drop.
+
+## December 16 · Which hand does the buckler protect?
+
+**Attempt.** Move one buckler between hands before the scrabbler strikes. **Before.** F1 described local protection correctly. Equipment showed AV 1 in either hand, even though a torso hit met AV 0. **Change.** Show effective armor on each visible body part that can be hit. The Equipment header, sidebar and status give the range, with dodge separate. **Example.** An identical left-hand strike dealt 3 with the buckler on the left and 4 with it on the right. Another pair dealt 8 both ways. **Coverage.** Native checks covered 22 armor items in 25 valid placements, natural armor, Shatter and removal. Private play used one supplied buckler and controlled enemy rolls. Five outcomes and the separate traveler copy passed Continue. [Play record and limits](Verification/MachineSystems/CombatProtection20261216/README.md).
 
 ## December 16 · Where did the dagger land?
 

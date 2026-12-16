@@ -258,14 +258,13 @@ namespace CavesOfOoo.Core
             }
         }
 
-        private static bool Targetable(BodyPart part) => !part.Abstract && part.TargetWeight > 0;
 
         private static void AddWornArmorCoverage(Entity item, IEnumerable<BodyPart> parts, List<string> lines)
         {
             var armor = item.GetPart<ArmorPart>();
             if (armor == null || armor.AV == 0) return;
             foreach (var part in parts)
-                lines.Add("  " + part.GetDisplayName() + (Targetable(part)
+                lines.Add("  " + part.GetDisplayName() + (CombatSystem.IsHitLocation(part)
                     ? ": worn AV " + Signed(armor.AV) + " applies only when this part is struck."
                     : ": not a normal hit location; listed item AV does not protect other parts."));
         }
@@ -280,7 +279,7 @@ namespace CavesOfOoo.Core
                 long before = part._Equipped?.GetPart<ArmorPart>()?.AV ?? 0;
                 long after = plan.ClaimedParts.Contains(part) ? plan.Item.GetPart<ArmorPart>()?.AV ?? 0 : 0;
                 if (before == 0 && after == 0) continue;
-                if (!Targetable(part))
+                if (!CombatSystem.IsHitLocation(part))
                     lines.Add("  " + part.GetDisplayName() + ": not a normal hit location; listed item AV does not protect other parts.");
                 else
                     lines.Add("  " + part.GetDisplayName() + ": AV " + before + " -> " + after

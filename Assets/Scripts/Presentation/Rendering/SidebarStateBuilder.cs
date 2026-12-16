@@ -203,7 +203,7 @@ namespace CavesOfOoo.Rendering
             {
                 ComposeDualLine("HP", hasInventory ? ReadVitalStat(player, "Hitpoints", "HP", "0") : "0", "MP", hasInventory ? ReadVitalStat(player, "MP", "MP", "-") : "-"),
                 ComposeDualLine("LV", hasInventory ? ReadVitalStat(player, "Level", "LV", GetLevel(player).ToString()) : GetLevel(player).ToString(), "XP", GetXpLine(player)),
-                ComposeDualLine("AV", hasInventory ? CombatSystem.GetAV(player).ToString() : "0", "DV", hasInventory ? CombatSystem.GetDV(player).ToString() : "0"),
+                ComposeDualLine("AV", hasInventory ? InventoryScreenData.ArmorValueText(player) : "0", "DV", hasInventory ? CombatSystem.GetDV(player).ToString() : "0"),
                 ComposeDualLine(
                     "WT",
                     hasInventory ? inventory.GetCarriedWeight() + "/" + inventory.GetMaxCarryWeight() : "0/0",

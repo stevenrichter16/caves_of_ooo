@@ -72,6 +72,68 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ArmorByLocationUsesEveryCompatibleArmorPlacement()
+        {
+            int items = 0, placements = 0, outside = 0;
+            foreach (var pair in factory.Blueprints.Where(b => b.Value.Parts.ContainsKey("Equippable")))
+            {
+                var sample = factory.CreateEntity(pair.Key);
+                if (sample?.GetPart<ArmorPart>() == null) continue;
+                var slots = sample.GetPart<EquippablePart>().GetSlotArray();
+                var candidates = body.GetParts().Where(p => slots.Contains(p.Type) && !p.Abstract).ToList();
+                int checkedHere = 0;
+                foreach (var at in candidates)
+                {
+                    var who = factory.CreateEntity("Player");
+                    var parts = who.GetPart<Body>().GetParts();
+                    var target = parts.Single(p => p.Type == at.Type && p.GetDisplayName() == at.GetDisplayName());
+                    var item = factory.CreateEntity(pair.Key);
+                    Assert.True(who.GetPart<InventoryPart>().AddObject(item), pair.Key);
+                    var plan = new CavesOfOoo.Core.Inventory.Planning.EquipPlanner().Build(who, item, target);
+                    if (!plan.IsValid) continue;
+                    Assert.True(InventorySystem.Equip(who, item, target), pair.Key);
+                    var data = InventoryScreenData.Build(who);
+                    var values = parts.Where(p => !p.Abstract && p.TargetWeight > 0)
+                        .Select(p => CombatSystem.GetPartAV(who, p)).ToList();
+                    string expected = values.Min() == values.Max() ? values.Min().ToString() : $"{values.Min()}-{values.Max()}";
+                    Assert.AreEqual(expected, data.PlayerStats.Single(s => s.Name == "AV").Value, pair.Key);
+                    foreach (var slot in data.Equipment)
+                    {
+                        var part = parts.Single(p => p.ID == slot.BodyPartID);
+                        int? av = !part.Abstract && part.TargetWeight > 0 ? CombatSystem.GetPartAV(who, part) : (int?)null;
+                        Assert.AreEqual(av, slot.HitArmor, pair.Key + " " + slot.BodyPartName);
+                    }
+                    ++checkedHere;
+                    if (target.TargetWeight == 0) ++outside;
+                }
+                if (checkedHere > 0) ++items;
+                placements += checkedHere;
+            }
+            TestContext.WriteLine($"Checked {items} armor definitions across {placements} placements, {outside} outside hit locations.");
+            Assert.Positive(items);
+            Assert.Positive(outside);
+        }
+
+        [Test]
+        public void ArmorByLocationDoesNotLoseHiddenPartsOrInventArmorForLegacyBodies()
+        {
+            var shield = Carry("Buckler");
+            var left = body.GetPartsByType("Hand")[0];
+            Assert.True(InventorySystem.Equip(actor, shield, left));
+            var shared = body.GetPartByType("Handwear");
+            Assert.NotNull(shared);
+            foreach (var part in body.GetParts())
+                if (part != left && part != shared) part.TargetWeight = 0;
+            string Armor() => InventoryScreenData.Build(actor).PlayerStats.Single(s => s.Name == "AV").Value;
+            Assert.AreEqual("0-1", Armor(), "An unlisted handwear location can still be hit.");
+            shared.TargetWeight = 0;
+            Assert.AreEqual("1", Armor());
+            left.TargetWeight = 0;
+            Assert.AreEqual(CombatSystem.GetAV(actor).ToString(), Armor());
+            Assert.AreEqual(1, CombatSystem.GetAV(actor), "The fallback calculation must not change.");
+        }
+
+        [Test]
         public void EveryShippedHandPlacementPredictsTheActualNextAttackSet()
         {
             var planner = new CavesOfOoo.Core.Inventory.Planning.EquipPlanner();

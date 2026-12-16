@@ -21,6 +21,8 @@ namespace CavesOfOoo.Rendering
             var text = new System.Text.StringBuilder("Current statistics\n");
             foreach (var stat in stats)
                 text.Append('\n').Append(stat.Name ?? stat.Label).Append(": ").Append(stat.Value);
+            if (stats.Exists(s => s.Name == "AV" && s.Value.Contains("-")))
+                text.Append("\n\nAV varies by hit location. Open Equipment to see which parts are protected.");
             text.Append("\n\n").Append(InventoryDecisionDetails.Status(actor));
             string haul = InventoryDecisionDetails.Haul(PlayerEntity, CurrentZone);
             if (_inputState != InputState.InventoryOpen || PlayerEntity != actor || CurrentZone != zone

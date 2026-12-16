@@ -1816,6 +1816,9 @@ namespace CavesOfOoo.Core
             return $" in the {part.GetDisplayName()}";
         }
 
+        // Both hit rolls and equipment previews must ignore the same positions.
+        internal static bool IsHitLocation(BodyPart part) => !part.Abstract && part.TargetWeight > 0;
+
         private static readonly List<BodyPart> _selectHitLocationScratch = new List<BodyPart>(16);
 
         /// <summary>
@@ -1831,8 +1834,7 @@ namespace CavesOfOoo.Core
 
             for (int i = 0; i < parts.Count; i++)
             {
-                if (parts[i].Abstract) continue;
-                if (parts[i].TargetWeight <= 0) continue;
+                if (!IsHitLocation(parts[i])) continue;
                 totalWeight += parts[i].TargetWeight;
             }
 
@@ -1843,8 +1845,7 @@ namespace CavesOfOoo.Core
 
             for (int i = 0; i < parts.Count; i++)
             {
-                if (parts[i].Abstract) continue;
-                if (parts[i].TargetWeight <= 0) continue;
+                if (!IsHitLocation(parts[i])) continue;
                 cumulative += parts[i].TargetWeight;
                 if (roll < cumulative)
                     return parts[i];

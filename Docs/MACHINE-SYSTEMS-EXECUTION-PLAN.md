@@ -1,3 +1,7 @@
+## December 16 · Which hand does the buckler protect?
+
+The private Mac player showed the same buckler protecting the left hand or the right. Five matched fights preserved their rolls, damage and turn costs. Five outcomes and a separate traveler copy survived Continue. The focused run passed 1,238 tests with one explicit skip. The public Mac still ends at fbe40f122. [Play record and limits](Verification/MachineSystems/CombatProtection20261216/README.md).
+
 ## December 16 · Where did the dagger land?
 
 Controlled Gleaners interruptions now keep the target’s equipment or the existing ground transfer and spend no turn. The normal drop still costs a turn. Five outcome reloads and a separate traveler copy matched. Focused selection had 1,266 passes and 1 skipped. Four pre-existing split tests remain open in the wider selection. Only the private player used the test listener. [Play record and limits](Verification/MachineSystems/CombatDrop20261216/README.md).
