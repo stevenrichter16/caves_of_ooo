@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Switch to equipment changes under pressure. At an earned encounter with a nearby hostile, do Equipment, the pack and saved loadouts agree about switching a worn item? Compare a canceled change and an actual swap. Check the enemy response, cost, displaced items, changed protections, temporary grants and Continue. Start with one small, confirmed mismatch. Keep the new spell evidence for later.
+Check whether a sleeping creature that takes damage actually wakes when the log says it does. Use an encounter and compare a real loss of HP, a harmless hit, a continuing effect, waiting and a reload. Check immediate ability to act, the next turn, Look, the log, passive bonuses and other causes of incapacitation. Do not create extra turns or expose hidden actors.
+
+## December 16 · Show which outfit costs a turn
+
+**Attempt** At 9 HP beside a reedfrog, compare two saved outfits with Enter. **Before** Use prepared A and B hid both costs and names. The menu could apply a different set or spend a turn after a stale free preview. **Fix** Name both outfits, show 1 turn, already equipped, unavailable or not prepared, and give the reason before activation. Recheck the displayed choice on the command, card and shortcut paths. **Example** A restored leather armor and gave the frog a turn. B was already worn and free. Picking the original armor back up automatically wore it and made A free. The manual slot and pack actions kept their usual timing. Separate 1/2 and reload checks covered a temporary skill. [Play evidence](Verification/MachineSystems/CombatEquipment20261216/README.md)
 
 ## December 16 · See where a spell will reach
 

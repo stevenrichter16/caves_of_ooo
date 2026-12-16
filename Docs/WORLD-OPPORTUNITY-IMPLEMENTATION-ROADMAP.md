@@ -1,3 +1,7 @@
+## December 16 · Show which outfit costs a turn
+
+Reusing working clothes is optional. A player switching in the field can see whether to spend a turn, replace one item directly or retrieve something first. Save, preparation, turn and possession rules stay the same. No change to the 45 acceptance gates. [Play evidence](Verification/MachineSystems/CombatEquipment20261216/README.md)
+
 ## December 16 · See where a spell will reach
 
 The player can use the same cue to judge a creature, a nearer exposed object or an interactive pool. Learned powers keep their distinct requirements. An out-of-range creature is useful information even when the player chooses to spend a turn elsewhere. No change to the original 45 acceptance gates. [Play evidence](Verification/MachineSystems/CombatRange20261216/README.md)

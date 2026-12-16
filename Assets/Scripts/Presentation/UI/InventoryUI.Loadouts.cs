@@ -14,9 +14,43 @@ namespace CavesOfOoo.Rendering
         bool _loadoutNameEditing, _loadoutNameUntouched;
         string _loadoutName = "";
         const int LoadoutRows = 10;
+        readonly PreparedChoice[] _preparedCards = new PreparedChoice[2];
+
+        // The commands popup covers the cards. Keep the price and the exact
+        // outfit the player saw, even if the cards are repainted underneath it.
+        readonly struct PreparedChoice
+        {
+            readonly Entity _actor;
+            readonly string _id;
+            public readonly SavedEquipmentLoadout Saved;
+            public readonly int Slot;
+            public readonly string Reason;
+            public readonly bool Usable, Worn;
+
+            public PreparedChoice(Entity actor, int slot)
+            {
+                _actor = actor;
+                Slot = slot;
+                Saved = PlayerLoadoutService.GetPrepared(actor, slot);
+                _id = Saved?.ID;
+                Usable = PlayerLoadoutService.CanApplyPrepared(actor, slot, out Reason);
+                Worn = Usable && PlayerLoadoutService.MatchesCurrent(actor, Saved);
+            }
+
+            public string Letter => Slot == 0 ? "A" : "B";
+            public string Status => Saved == null ? "Not prepared" : !Usable ? "Unavailable"
+                : Worn ? "Already equipped, free" : "1 turn";
+            public string Hint => !Usable ? Reason
+                : !Worn && Saved.Items.Count == 0 ? "This removes all worn equipment." : null;
+
+            public bool StillMatches(PreparedChoice current) =>
+                _actor == current._actor && Slot == current.Slot && Saved == current.Saved && _id == current._id
+                && Usable == current.Usable && Worn == current.Worn;
+        }
 
         void ResetLoadoutView()
         {
+            Array.Clear(_preparedCards, 0, _preparedCards.Length);
             _loadoutKeeper = null;
             _selectedLoadoutID = null;
             _loadoutNameEditing = false;
@@ -74,15 +108,20 @@ namespace CavesOfOoo.Rendering
             { MoveLoadoutSelection(1); Render(); return; }
             if (InputHelper.GetKeyDown(KeyCode.Return)) { OpenLedgerCommands(); return; }
             if (InputHelper.GetKeyDown(KeyCode.S)) { BeginSaveLoadout(); return; }
-            if (InputHelper.GetKeyDown(KeyCode.Alpha1)) { UsePreparedLoadout(0, KeyCode.Alpha1); return; }
-            if (InputHelper.GetKeyDown(KeyCode.Alpha2)) { UsePreparedLoadout(1, KeyCode.Alpha2); return; }
+            if (InputHelper.GetKeyDown(KeyCode.Alpha1)) { UsePreparedLoadout(_preparedCards[0], KeyCode.Alpha1); return; }
+            if (InputHelper.GetKeyDown(KeyCode.Alpha2)) { UsePreparedLoadout(_preparedCards[1], KeyCode.Alpha2); return; }
         }
 
         void AddLoadoutCommands()
         {
             AddLedgerCommand("Save current equipment as a new loadout", BeginSaveLoadout);
-            AddLedgerCommand("Use prepared A", () => UsePreparedLoadout(0));
-            AddLedgerCommand("Use prepared B", () => UsePreparedLoadout(1));
+            for (int slot = 0; slot < _preparedCards.Length; slot++)
+            {
+                var choice = new PreparedChoice(PlayerEntity, slot);
+                string label = choice.Usable && !choice.Worn ? "Use " + choice.Letter : choice.Letter;
+                if (choice.Saved != null) label += " - " + SkillScreenText.Fit(choice.Saved.Name, 40, 1);
+                AddLedgerCommand(label + " (" + choice.Status + ")", () => UsePreparedLoadout(choice), hint: choice.Hint);
+            }
             if (SelectedLoadout() == null) return;
             AddLedgerCommand("Prepare selected as A (outfitter)", () => PrepareSelectedLoadout(0));
             AddLedgerCommand("Prepare selected as B (outfitter)", () => PrepareSelectedLoadout(1));
@@ -94,8 +133,8 @@ namespace CavesOfOoo.Rendering
             switch (action)
             {
                 case 0: BeginSaveLoadout(); break;
-                case 1: UsePreparedLoadout(0); break;
-                case 2: UsePreparedLoadout(1); break;
+                case 1:
+                case 2: UsePreparedLoadout(_preparedCards[action - 1]); break;
                 case 3: PrepareSelectedLoadout(0); break;
                 case 4: PrepareSelectedLoadout(1); break;
                 case 5: ConfirmDeleteLoadout(); break;
@@ -154,10 +193,17 @@ namespace CavesOfOoo.Rendering
             Render();
         }
 
-        void UsePreparedLoadout(int slot, KeyCode activationKey = KeyCode.None)
+        void UsePreparedLoadout(PreparedChoice shown, KeyCode activationKey = KeyCode.None)
         {
             ClearActionStatus();
-            var result = PlayerLoadoutService.ApplyPrepared(PlayerEntity, slot, CurrentZone);
+            var current = new PreparedChoice(PlayerEntity, shown.Slot);
+            if (!current.Usable || !shown.StillMatches(current))
+            {
+                ShowActionFailure(current.Usable ? "Your loadout changed. Check the updated choices." : current.Reason);
+                Rebuild(); Render();
+                return;
+            }
+            var result = PlayerLoadoutService.ApplyPrepared(PlayerEntity, shown.Slot, CurrentZone);
             if (!result.Success)
             { ShowActionFailure(result.ErrorMessage); Rebuild(); Render(); return; }
             if (result.ActionCommitted)
@@ -214,10 +260,10 @@ namespace CavesOfOoo.Rendering
             if (slot >= 0)
             {
                 text.Append("\n\nPrepared ").Append(slot == 0 ? "A" : "B").Append('.');
-                if (!PlayerLoadoutService.CanApplyPrepared(PlayerEntity, slot, out string reason))
-                    text.Append("\nCannot use now: ").Append(reason).Append("\nYour current equipment stays in place.");
-                else text.Append(PlayerLoadoutService.MatchesCurrent(PlayerEntity, selected)
-                    ? " Already equipped." : " Switching costs one turn.");
+                var choice = new PreparedChoice(PlayerEntity, slot);
+                if (!choice.Usable)
+                    text.Append("\nCannot use now: ").Append(choice.Reason).Append("\nYour current equipment stays in place.");
+                else text.Append(choice.Worn ? " Already equipped." : " Switching costs one turn.");
             }
             else text.Append("\n\nSaved only. An outfitter must prepare it before you can use it in the field.");
             text.Append("\n\nRequires the exact saved items in your pack or on your body.");
@@ -268,15 +314,12 @@ namespace CavesOfOoo.Rendering
             for (int slot = 0; slot < 2; slot++)
             {
                 float x = 454 + slot * 400;
-                var saved = PlayerLoadoutService.GetPrepared(PlayerEntity, slot);
-                string letter = slot == 0 ? "A" : "B";
-                string reason = null;
-                bool usable = saved != null && PlayerLoadoutService.CanApplyPrepared(PlayerEntity, slot, out reason);
-                LLabel(new Rect(x, 146, 378, 22), letter + "  " + SkillScreenText.Fit(saved?.Name ?? "Not prepared", 32, 1), LGold, 18);
-                if (!string.IsNullOrEmpty(reason))
-                    LLabel(new Rect(x, 169, 378, 18), SkillScreenText.Fit(reason, 42, 1), LMuted, 16);
-                string action = usable ? "Use " + letter + " (one turn if changed)" : letter + " unavailable";
-                LoadoutButton(new Rect(x, 189, 378, 46), action, slot + 1, usable);
+                var choice = _preparedCards[slot] = new PreparedChoice(PlayerEntity, slot);
+                LLabel(new Rect(x, 146, 378, 22), choice.Letter + "  " + SkillScreenText.Fit(choice.Saved?.Name ?? "Not prepared", 32, 1), LGold, 18);
+                if (choice.Saved != null && !string.IsNullOrEmpty(choice.Hint))
+                    LLabel(new Rect(x, 169, 378, 18), SkillScreenText.Fit(choice.Hint, 42, 1), LMuted, 16);
+                string action = choice.Usable && !choice.Worn ? "Use " + choice.Letter + " (" + choice.Status + ")" : choice.Status;
+                LoadoutButton(new Rect(x, 189, 378, 46), action, slot + 1, choice.Usable && !choice.Worn);
             }
             LFrame(new Rect(438, 268, 818, 274), LBorder, LPanel);
             LLabel(new Rect(454, 284, 786, 246), SkillScreenText.Fit(DescribeSelectedLoadout(), 85, 12), LInk, 18);

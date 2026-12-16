@@ -1,3 +1,7 @@
+## December 16 · Show which outfit costs a turn
+
+The Commands menu hid which outfit would give the nearby reedfrog a turn. It now identifies both outfits, timing and unavailable states. Changing the quote under an open command no longer silently changes a free choice into a paid one. At 9 HP near camp, pickup auto-equipped the missing armor. The new price was free. A separate two-outfit test removed and restored the duelist's knot grant through Continue. Private Mac and isolated traveler copy, independent source and gameplay reviews, 1,325 focused passes. [Play evidence](Verification/MachineSystems/CombatEquipment20261216/README.md)
+
 ## December 16 · See where a spell will reach
 
 Arc Bolt at the mire camp, using a private copy of the ongoing game. From (74,10), a southwest cast at six tiles dissipated. On a separate branch, waiting let the same frog close to five, where casting hit. A separate northwest cast reached mire. Free cancellation, cooldown refusal, retained inventory and fresh Continue checked. 1,356 focused passes. Independent source and play reviews. Private Mac only. Next, compare single equipment changes and prepared sets in a live encounter. [Play evidence](Verification/MachineSystems/CombatRange20261216/README.md)

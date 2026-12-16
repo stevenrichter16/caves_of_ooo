@@ -1,3 +1,7 @@
+## December 16 · Show which outfit costs a turn
+
+In the field, restoring an outfit that changes what the traveler wears costs one turn. Wearing the exact set already is free. The command rows and the two cards show the live outcome for each prepared slot, and a missing original stays missing even with a substitute in the pack. No new cost for wearing individual items, no new equipment or machine dependency. [Play evidence](Verification/MachineSystems/CombatEquipment20261216/README.md)
+
 ## December 16 · See where a spell will reach
 
 At the mire camp, the traveler can wait one turn for the reedfrog to enter range or deliberately cast into open ground or mire. During eight first-contact spells, Focus shows range, the relevant cost or requirement and the first visible contact along each direction. Visible creatures beyond reach are marked too far. Cover and hidden occupants still affect the actual cast. No extra confirmation, new action, resource or machine dependency. [Play evidence](Verification/MachineSystems/CombatRange20261216/README.md)
