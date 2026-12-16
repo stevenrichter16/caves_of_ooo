@@ -40,7 +40,7 @@ namespace CavesOfOoo.Core
         public override void OnApply(Entity target)
         {
             ShiftPenalties(target, +Stacks * PenaltyPerStack);
-            MessageLog.Add(target.GetDisplayName() + " is parched by the glare.");
+            ReportOnset(target, target.GetDisplayName() + " is parched by the glare.");
         }
 
         public override void OnRemove(Entity target)
@@ -56,7 +56,7 @@ namespace CavesOfOoo.Core
             {
                 Stacks++;
                 ShiftPenalties(Owner, +PenaltyPerStack);
-                MessageLog.Add(Owner.GetDisplayName() + " is parched deeper.");
+                ReportOnset(Owner, Owner.GetDisplayName() + " is parched deeper.");
             }
             // At the cap the incoming stack is absorbed silently — the sun
             // cannot make it worse, and a message every exposure interval

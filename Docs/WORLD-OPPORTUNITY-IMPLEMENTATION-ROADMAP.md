@@ -1,3 +1,7 @@
+## December 16 · No new condition announcements after death
+
+Keep the subject of a status message separate from the source of the hit. The same contact can end one fight, start a condition on a survivor and alarm a witness. Tested at Gleaners and on a 1 HP snake. No change to event dispatch, progression or the 45 requirements. [Play evidence](Verification/MachineSystems/CombatOnset20261216/README.md)
+
 ## December 16 · Read the hit before the death
 
 The evidence for a decision should survive another action or a reaction. While rooted beside an opponent with one HP left, the traveler could attack in place or wait for bleeding. Both outcomes now show the last loss before the death and reward. No change to turn costs, attack strength or the machine roster. [Play evidence](Verification/MachineSystems/CombatSequence20261216/README.md)

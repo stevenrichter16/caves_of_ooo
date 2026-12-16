@@ -145,7 +145,7 @@ namespace CavesOfOoo.Core
                 if (Cold > 1.0f) Cold = 1.0f;
             }
 
-            MessageLog.Add(target.GetDisplayName() + " is frozen!");
+            ReportOnset(target, target.GetDisplayName() + " is frozen!");
 
             // Cold defeats fire, symmetric to how fire defeats wet.
             if (target.HasEffect<BurningEffect>())

@@ -57,7 +57,7 @@ namespace CavesOfOoo.Core
         public override void OnApply(Entity target)
         {
             var grappler = FindGrappler(target);
-            MessageLog.Add((grappler?.GetDisplayName() ?? "Something") + (target.HasTag("Player") ? " seizes you!" : " seizes " + target.GetDisplayName() + "!"));
+            ReportOnset(target, (grappler?.GetDisplayName() ?? "Something") + (target.HasTag("Player") ? " seizes you!" : " seizes " + target.GetDisplayName() + "!"));
         }
 
         public override void OnRemove(Entity target)

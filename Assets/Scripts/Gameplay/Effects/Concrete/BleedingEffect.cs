@@ -29,7 +29,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " is bleeding!");
+            ReportOnset(target, target.GetDisplayName() + " is bleeding!");
         }
 
         public override void OnRemove(Entity target)

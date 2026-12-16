@@ -41,7 +41,7 @@ namespace CavesOfOoo.Core
             if (str != null) str.Bonus += STR_BONUS;
             var dv = target.GetStat("DV");
             if (dv != null) dv.Penalty += DV_PENALTY;
-            MessageLog.Add(target.GetDisplayName() + " enters a blood frenzy!");
+            ReportOnset(target, target.GetDisplayName() + " enters a blood frenzy!");
         }
 
         public override void OnRemove(Entity target)

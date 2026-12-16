@@ -29,7 +29,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " is coated in acid.");
+            ReportOnset(target, target.GetDisplayName() + " is coated in acid.");
         }
 
         public override void OnRemove(Entity target)

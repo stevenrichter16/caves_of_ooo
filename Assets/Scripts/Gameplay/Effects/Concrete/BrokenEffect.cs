@@ -32,7 +32,7 @@ namespace CavesOfOoo.Core
                 PenaltyApplied = true;
                 EquipmentChangeBus.NotifyChanged(target.GetPart<PhysicsPart>()?.Equipped);
             }
-            MessageLog.Add(target.GetDisplayName() + " is broken!");
+            ReportOnset(target, target.GetDisplayName() + " is broken!");
         }
 
         public override void OnRemove(Entity target)

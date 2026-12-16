@@ -36,7 +36,7 @@ namespace CavesOfOoo.Core
             var agi = target.GetStat("Agility");
             if (agi != null)
                 agi.Penalty += AGI_PENALTY;
-            MessageLog.Add(target.GetDisplayName() + " is confused!");
+            ReportOnset(target, target.GetDisplayName() + " is confused!");
         }
 
         public override void OnRemove(Entity target)

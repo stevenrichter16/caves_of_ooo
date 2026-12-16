@@ -59,7 +59,7 @@ namespace CavesOfOoo.Core
             var dv = target.GetStat("DV");
             if (dv != null)
                 dv.Penalty += DV_PENALTY;
-            MessageLog.Add(target.GetDisplayName() + " is stunned!");
+            ReportOnset(target, target.GetDisplayName() + " is stunned!");
         }
 
         public override void OnRemove(Entity target)

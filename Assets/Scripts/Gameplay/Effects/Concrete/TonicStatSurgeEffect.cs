@@ -17,7 +17,7 @@ namespace CavesOfOoo.Core
             var stat = target.GetStat(StatName);
             if (stat == null) return;
             stat.Boost += Amount; AppliedAmount = Amount;
-            MessageLog.Add(target.GetDisplayName() + " feels a surge of " + StatName + "!");
+            ReportOnset(target, target.GetDisplayName() + " feels a surge of " + StatName + "!");
         }
         public override void OnRemove(Entity target)
         {

@@ -16,7 +16,7 @@ namespace CavesOfOoo.Core
         public override void OnApply(Entity target)
         {
             if (target != null)
-                MessageLog.AddObserved(target, target.HasTag("Player") ? "You fall asleep." : target.GetDisplayName() + " falls asleep.");
+                ReportObservedOnset(target, target.HasTag("Player") ? "You fall asleep." : target.GetDisplayName() + " falls asleep.");
         }
 
         public override void OnRemove(Entity target)

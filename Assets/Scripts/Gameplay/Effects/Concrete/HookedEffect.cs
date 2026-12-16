@@ -45,7 +45,7 @@ namespace CavesOfOoo.Core
         public override void OnApply(Entity target)
         {
             if (target == null) return;
-            MessageLog.Add(target.GetDisplayName() + " is hooked!");
+            ReportOnset(target, target.GetDisplayName() + " is hooked!");
         }
 
         public override void OnRemove(Entity target)

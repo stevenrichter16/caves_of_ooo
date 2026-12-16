@@ -106,7 +106,7 @@ namespace CavesOfOoo.Core
             // existed at infection-time. Mirrors CoatedInPlasmaEffect's
             // already-correct ApplyStats/UnapplyStats pattern.
             PriorToughness = target.GetStat("Toughness")?.BaseValue ?? 0;
-            MessageLog.Add(target.GetDisplayName() + "'s skin itches strangely.");
+            ReportOnset(target, target.GetDisplayName() + "'s skin itches strangely.");
         }
 
         public override void OnRemove(Entity target)

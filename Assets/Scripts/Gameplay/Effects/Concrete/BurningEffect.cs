@@ -100,7 +100,7 @@ namespace CavesOfOoo.Core
                     thermal.Temperature = minTemp;
             }
 
-            MessageLog.AddObserved(target, target.GetDisplayName() + " catches fire!");
+            ReportObservedOnset(target, target.GetDisplayName() + " catches fire!");
         }
 
         public override void OnRemove(Entity target)

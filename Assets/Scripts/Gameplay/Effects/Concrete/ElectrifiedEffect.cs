@@ -34,7 +34,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " is electrified!");
+            ReportOnset(target, target.GetDisplayName() + " is electrified!");
 
             // Wet targets receive amplified charge (and the effect lingers
             // longer). LQ.5 generalization (additive OR): a conductive

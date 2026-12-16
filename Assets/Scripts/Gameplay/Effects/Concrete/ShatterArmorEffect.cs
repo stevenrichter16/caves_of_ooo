@@ -39,7 +39,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + "'s armor cracks!");
+            ReportOnset(target, target.GetDisplayName() + "'s armor cracks!");
         }
 
         public override void OnRemove(Entity target)
@@ -53,7 +53,7 @@ namespace CavesOfOoo.Core
             {
                 Duration += shatter.Duration;
                 StackCount += shatter.StackCount;
-                MessageLog.Add(Owner.GetDisplayName() + "'s armor cracks further!");
+                ReportOnset(Owner, Owner.GetDisplayName() + "'s armor cracks further!");
                 return true;
             }
             return false;

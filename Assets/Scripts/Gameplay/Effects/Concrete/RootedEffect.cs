@@ -42,16 +42,16 @@ namespace CavesOfOoo.Core
         {
             if (target.HasTag("Player"))
             {
-                if (target.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true) ExplainHold();
+                if (target.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true) ExplainHold(target);
             }
-            else MessageLog.Add(target.GetDisplayName() + " is rooted in place!");
+            else ReportOnset(target, target.GetDisplayName() + " is rooted in place!");
         }
 
-        internal void ExplainHold()
+        internal void ExplainHold(Entity target)
         {
             string time = Duration > 0 ? $" for {Duration} {(Duration == 1 ? "turn" : "turns")}" : "";
             string message = $"Rooted{time}. Failed steps are free. You can attack an adjacent foe, use an item or wait.";
-            if (MessageLog.GetLast() != message) MessageLog.Add(message);
+            if (MessageLog.GetLast() != message) ReportOnset(target, message);
         }
 
         public override void OnRemove(Entity target)

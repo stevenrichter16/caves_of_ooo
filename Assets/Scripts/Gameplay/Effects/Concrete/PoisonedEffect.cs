@@ -27,7 +27,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " is poisoned!");
+            ReportOnset(target, target.GetDisplayName() + " is poisoned!");
         }
 
         public override void OnRemove(Entity target)

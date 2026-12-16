@@ -82,7 +82,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + (target.HasTag("Player")
+            ReportOnset(target, target.GetDisplayName() + (target.HasTag("Player")
                 ? " is named guest. For three days, the cloth is over you."
                 : " is named guest. For three days, the cloth is over them."));
             StandDown(target);

@@ -14,7 +14,7 @@ namespace CavesOfOoo.Core
         
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + "'s skin thins to paper.");
+            ReportOnset(target, target.GetDisplayName() + "'s skin thins to paper.");
         }
 
         public override void OnRemove(Entity target)

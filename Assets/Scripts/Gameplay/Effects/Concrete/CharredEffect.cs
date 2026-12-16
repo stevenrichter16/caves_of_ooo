@@ -35,7 +35,7 @@ namespace CavesOfOoo.Core
                 HasStoredOriginal = true;
                 material.Combustibility *= 0.3f;
             }
-            MessageLog.Add(target.GetDisplayName() + " is charred.");
+            ReportOnset(target, target.GetDisplayName() + " is charred.");
         }
 
         public override void OnRemove(Entity target)

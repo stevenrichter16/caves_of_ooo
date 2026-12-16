@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check the marlback scrabbler’s new bleeding message after it died at Gleaners. Start from CombatSequence20261216/next-question.txt, witness/exchange.png and the preliminary 37-effect onsets.tsv list. Separate the owner’s condition from effects that legitimately reach other actors or ground. Preserve normal onset on survivors, gas, enhancements and all real post-hit events.
+Compare the controller’s deliberate one-turn wait with automatic waiting near a visible threat, then repeat in safety. Watch the first refusal, interruptions and cancellation. Keep hidden contacts hidden. Check for shared behavior in travel and exploration before changing anything.
+
+## December 16 · No new condition announcements after death
+
+**Before** A dead scrabbler dropped its hatchet, then the log announced bleeding. **Change** Suppress new status reports only for the subject whose death has already been handled. Keep the effects and messages about everyone else. **Example** A mortal hit on Perret still shook the dog. A surviving hit on Perret showed bleeding and the next point of damage. Tested 38 kinds of onset, repeat applications, a separate XP branch and saved history. Private Mac only. [Play evidence](Verification/MachineSystems/CombatOnset20261216/README.md)
 
 ## December 16 · Read the hit before the death
 

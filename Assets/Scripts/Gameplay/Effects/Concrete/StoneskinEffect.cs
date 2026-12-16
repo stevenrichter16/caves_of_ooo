@@ -33,7 +33,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + "'s skin hardens to stone.");
+            ReportOnset(target, target.GetDisplayName() + "'s skin hardens to stone.");
         }
 
         public override void OnRemove(Entity target)

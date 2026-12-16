@@ -1,3 +1,7 @@
+## December 16 · No new condition announcements after death
+
+CombatOnset20261216 closes the false bleed message seen after the Gleaners drop. A real killing blow added a new bleed to dead Perret without announcing it. The dog still reacted. Surviving Perret got the message and lost another HP. Continue preserved the exchange and a separate kill paid 21 XP once. 980 focused passes, private Mac, review and traveler copy. Next check automatic waiting under threat. [Play evidence](Verification/MachineSystems/CombatOnset20261216/README.md)
+
 ## December 16 · Read the hit before the death
 
 In the Gleaners fight Perret’s last hit and the scrabbler’s last hit previously followed their deaths. Comparing the same one-HP snake by attacking and by waiting exposed the same reversal in periodic damage. Both routes now report loss before death and award 21 XP once through Continue. 1,191 combined checks passed. Private Mac only. A separate post-death onset cue remains under investigation. [Play evidence](Verification/MachineSystems/CombatSequence20261216/README.md)

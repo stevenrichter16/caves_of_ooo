@@ -73,7 +73,7 @@ namespace CavesOfOoo.Core
             if (target == null) return;
             // Voice gate: terrain-grade, never funny — and R9d-backed:
             // the goal below actually walks the bearer there.
-            MessageLog.Add(target.GetDisplayName() + " turns toward the open ground.");
+            ReportOnset(target, target.GetDisplayName() + " turns toward the open ground.");
         }
 
         public override void OnTurnStart(Entity target)

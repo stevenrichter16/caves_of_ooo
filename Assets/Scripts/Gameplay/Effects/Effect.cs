@@ -170,6 +170,18 @@ namespace CavesOfOoo.Core
         /// </summary>
         public virtual void OnRemove(Entity target) { }
 
+        // A final hit can dispatch effects after defeat. Gate only the subject's
+        // new status text. Heat, coatings, nearby witnesses and drops still run.
+        protected static void ReportOnset(Entity target, string message)
+        {
+            if (!CombatSystem.IsDeathHandled(target)) MessageLog.Add(message);
+        }
+
+        protected static void ReportObservedOnset(Entity target, string message)
+        {
+            if (!CombatSystem.IsDeathHandled(target)) MessageLog.AddObserved(target, message);
+        }
+
         // Died dispatches the normal removal hooks to undo stats, light and other
         // state. Only the effect's exit message would falsely imply recovery.
         protected void ReportRemoval(string message)

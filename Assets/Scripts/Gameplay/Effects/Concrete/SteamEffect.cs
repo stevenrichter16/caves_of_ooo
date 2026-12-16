@@ -30,7 +30,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " is wreathed in steam.");
+            ReportOnset(target, target.GetDisplayName() + " is wreathed in steam.");
         }
 
         public override void OnRemove(Entity target)

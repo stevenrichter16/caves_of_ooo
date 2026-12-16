@@ -28,7 +28,7 @@ namespace CavesOfOoo.Core
             int before = str.Value;
             str.Penalty += StrPenalty;
             string durationText = Duration == DURATION_INDEFINITE ? "until removed" : $"for {Duration} turns";
-            MessageLog.Add($"{target.GetDisplayName()} is weakened: Strength {before} to {str.Value} {durationText}.");
+            ReportOnset(target, $"{target.GetDisplayName()} is weakened: Strength {before} to {str.Value} {durationText}.");
         }
 
         public override void OnRemove(Entity target)

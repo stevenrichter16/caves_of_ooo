@@ -216,6 +216,7 @@ namespace CavesOfOoo.Tests
             Assert.GreaterOrEqual(hit, 0, DumpLog());
             Assert.False(lines[hit].Contains("HP remaining"));
             Assert.Less(hit, lines.FindIndex(m => m.Contains("is killed by")), DumpLog());
+            Assert.False(lines.Exists(m => m.Contains("defender is bleeding!")), DumpLog());
         }
 
         sealed class AfterDamage : Part

@@ -82,7 +82,7 @@ namespace CavesOfOoo.Core
             // follow semantics: idles when close, doesn't pop).
             brain.PushFollowGoal(new FollowLeaderGoal { Leader = Recruiter });
 
-            MessageLog.Add(target.GetDisplayName() + " joins " + Recruiter.GetDisplayName() + "!");
+            ReportOnset(target, target.GetDisplayName() + " joins " + Recruiter.GetDisplayName() + "!");
         }
 
         public override void OnRemove(Entity target)

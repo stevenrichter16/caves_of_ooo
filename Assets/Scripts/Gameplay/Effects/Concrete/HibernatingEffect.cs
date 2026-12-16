@@ -85,7 +85,7 @@ namespace CavesOfOoo.Core
             if (heatStat != null) heatStat.BaseValue = RESISTANCE_BUFF;
             if (coldStat != null) coldStat.BaseValue = RESISTANCE_BUFF;
 
-            MessageLog.Add(target.GetDisplayName() + " enters hibernation.");
+            ReportOnset(target, target.GetDisplayName() + " enters hibernation.");
         }
 
         public override void OnRemove(Entity target)

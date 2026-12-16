@@ -28,7 +28,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " kindles a gentle hearth aura.");
+            ReportOnset(target, target.GetDisplayName() + " kindles a gentle hearth aura.");
         }
 
         public override void OnTurnStart(Entity target, GameEvent context)

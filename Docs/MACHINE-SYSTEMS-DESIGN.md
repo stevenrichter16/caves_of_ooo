@@ -1,3 +1,7 @@
+## December 16 · No new condition announcements after death
+
+An injury cue should help the traveler decide whether to wait out a living opponent. Once the subject has died, an effect from the killing hit can still run, but it should no longer announce a new injury to that subject. The dog can still react and a thrown cloud can still affect a survivor. No machine acceptance changes. [Play evidence](Verification/MachineSystems/CombatOnset20261216/README.md)
+
 ## December 16 · Read the hit before the death
 
 A combat report should describe the exact loss before the reactions it causes. Show the clamped loss at the moment the health changes. Use the same timing for visible bleeding, poison, fire and acid, with each report bound only to its own call. A reaction can heal, finish the victim or kill the source. It cannot change the amount already reported. [Play evidence](Verification/MachineSystems/CombatSequence20261216/README.md)

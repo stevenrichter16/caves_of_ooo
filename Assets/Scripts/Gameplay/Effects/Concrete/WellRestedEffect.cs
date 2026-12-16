@@ -25,7 +25,7 @@ namespace CavesOfOoo.Core
             var speed = target.GetStat("Speed");
             if (speed != null)
                 speed.Boost += SPEED_BONUS;
-            MessageLog.Add(target.GetDisplayName() + " feels well rested.");
+            ReportOnset(target, target.GetDisplayName() + " feels well rested.");
         }
 
         public override void OnRemove(Entity target)

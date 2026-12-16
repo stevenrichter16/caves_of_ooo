@@ -575,7 +575,7 @@ namespace CavesOfOoo.Core
                 if (!_effects[i].AllowMovement(ParentEntity))
                 {
                     if (_effects[i] is RootedEffect root && ParentEntity.HasTag("Player") && !IsActionBlocked())
-                        root.ExplainHold();
+                        root.ExplainHold(ParentEntity);
                     e.Handled = true;
                     return false;
                 }

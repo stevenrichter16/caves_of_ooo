@@ -35,7 +35,7 @@ namespace CavesOfOoo.Core
             var dv = target.GetStat("DV");
             if (dv != null)
                 dv.Penalty += DV_PENALTY;
-            MessageLog.Add(target.GetDisplayName() + " is hobbled!");
+            ReportOnset(target, target.GetDisplayName() + " is hobbled!");
         }
 
         public override void OnRemove(Entity target)

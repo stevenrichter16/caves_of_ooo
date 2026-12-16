@@ -210,6 +210,133 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("fighter is no longer stunned.", MessageLog.GetLast());
         }
 
+        private static System.Collections.Generic.IEnumerable<TestCaseData> OnsetMessages()
+        {
+            // Include the observed-only and indirect reports as well as the
+            // ordinary status lines. A quiet survivor fails the positive control.
+            foreach (var factory in new Func<Effect>[]
+            {
+                () => new AcidicEffect(), () => new AsleepByGasEffect(),
+                () => new BerserkEffect(), () => new BleedingEffect(),
+                () => new BloomedEffect(), () => new BrokenEffect(),
+                () => new BurningEffect(), () => new CharredEffect(),
+                () => new CoatedInPlasmaEffect(), () => new ConfusedEffect(),
+                () => new ElectrifiedEffect(), () => new FrozenEffect(),
+                () => new FungalInfectionEffect(), () => new GrappledEffect(),
+                () => new HearthAuraEffect(), () => new HibernatingEffect(),
+                () => new HobbledEffect(), () => new HookedEffect(),
+                () => new LiquidCoveredEffect("oil", 10), () => new PaperSkinEffect(),
+                () => new ParalyzedEffect(), () => new ParchedEffect(),
+                () => new PoisonedByGasEffect(), () => new PoisonedEffect(),
+                () => new RecruitedEffect(MakeEntity()), () => new RootedEffect(),
+                () => new ScaldingVeilEffect(), () => new ShatterArmorEffect(),
+                () => new SmolderingEffect(), () => new SteamEffect(),
+                () => new StoneskinEffect(), () => new StunnedEffect(),
+                () => new TonicStatSurgeEffect("Strength", 1), () => new UnderTheClothEffect(),
+                () => new WeakenedEffect(), () => new WellRestedEffect(),
+                () => new WetEffect(), () => new WitnessedEffect(),
+            })
+                yield return new TestCaseData(factory).SetName("AfterDeathOnset_" + factory().ClassName);
+        }
+
+        [TestCaseSource(nameof(OnsetMessages))]
+        public void AFinalHitDoesNotAnnounceANewConditionOnItsDeadOwner(Func<Effect> factory)
+        {
+            foreach (bool dead in new[] { false, true })
+            {
+                var target = MakeEntity();
+                target.SetTag("Player");
+                target.Statistics["Strength"] = new Stat { Name = "Strength", Owner = target, BaseValue = 14 };
+                target.AddPart(new BrainPart());
+                if (dead)
+                {
+                    CombatSystem.HandleDeath(target, null, null);
+                    Assert.True(CombatSystem.IsDeathHandled(target));
+                    // A modifier or late callback is not a resurrection.
+                    target.GetStat("Hitpoints").Bonus = 4;
+                }
+                var effect = factory();
+                effect.Owner = target;
+                MessageLog.Clear();
+                effect.OnApply(target);
+                int liveReports = effect is ElectrifiedEffect ? 2 : 1; // Contact also stuns this creature.
+                Assert.AreEqual(dead ? 0 : liveReports, MessageLog.Count,
+                    (dead ? "defeated" : "living") + " subject: " + MessageLog.GetLast());
+            }
+        }
+
+        [Test]
+        public void ALastHitDoesNotSilenceWitnessesOrGroundItemsOrSkipEffectWork()
+        {
+            var zone = new Zone("Gleaners");
+            var fallen = MakeEntity();
+            var witness = MakeEntity();
+            witness.ID = "dog";
+            witness.GetPart<RenderPart>().DisplayName = "dog";
+            witness.AddPart(new BrainPart { CurrentZone = zone });
+            var item = new Entity { ID = "crate" };
+            item.AddPart(new RenderPart { DisplayName = "crate" });
+            item.AddPart(new PhysicsPart());
+            Assert.True(zone.AddEntity(fallen, 8, 8));
+            Assert.True(zone.AddEntity(witness, 7, 8));
+            Assert.True(zone.AddEntity(item, 8, 8));
+            zone.GetCell(8, 8).IsVisible = zone.GetCell(7, 8).IsVisible = true;
+            CombatSystem.HandleDeath(fallen, null, zone);
+            MessageLog.Clear();
+            int prior = fallen.GetStat("DV").Penalty;
+            new HobbledEffect().OnApply(fallen);
+            Assert.AreNotEqual(prior, fallen.GetStat("DV").Penalty);
+            new RootedEffect().OnApply(fallen);
+            new WitnessedEffect().OnApply(witness);
+            new BrokenEffect().OnApply(item);
+            new BurningEffect().OnApply(item);
+            CollectionAssert.AreEqual(new[] { "dog looks shaken.", "crate is broken!", "crate catches fire!" },
+                MessageLog.GetMessages());
+        }
+
+        [Test]
+        public void ObservedOnsetsStayQuietWhenHiddenOrReportedAfterDeath()
+        {
+            var zone = new Zone("Bank");
+            var target = MakeEntity();
+            Assert.True(zone.AddEntity(target, 5, 5));
+            var cell = zone.GetCell(5, 5);
+            var coat = new LiquidCoveredEffect("oil", 2);
+            MessageLog.Clear();
+            cell.IsVisible = false;
+            coat.OnApply(target);
+            new WetEffect().OnApply(target);
+            new AsleepByGasEffect().OnApply(target);
+            new BurningEffect().OnApply(target);
+            Assert.Zero(MessageLog.Count);
+            cell.IsVisible = true;
+            coat.OnApply(target);
+            Assert.AreEqual(1, MessageLog.Count);
+            target.SetTag("Player");
+            CombatSystem.HandleDeath(target, null, zone);
+            MessageLog.Clear();
+            coat.OnApply(target);
+            Assert.Zero(MessageLog.Count);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void RepeatedOnsetsStillStackAndOnlyReportOnLiveOwners(bool parched)
+        {
+            foreach (bool dead in new[] { false, true })
+            {
+                var actor = MakeEntity();
+                if (dead) CombatSystem.HandleDeath(actor, null, null);
+                Effect NewEffect() => parched ? (Effect)new ParchedEffect() : new ShatterArmorEffect();
+                var current = NewEffect();
+                current.Owner = actor;
+                MessageLog.Clear();
+                Assert.True(current.OnStack(NewEffect()));
+                Assert.AreEqual(dead ? 0 : 1, MessageLog.Count);
+                if (parched) Assert.AreEqual(2, ((ParchedEffect)current).Stacks);
+                else Assert.AreEqual(2, ((ShatterArmorEffect)current).StackCount);
+            }
+        }
+
         private static System.Collections.Generic.IEnumerable<TestCaseData> ExitMessages()
         {
             // Both branches call the same removal hook, including its stat and item cleanup.

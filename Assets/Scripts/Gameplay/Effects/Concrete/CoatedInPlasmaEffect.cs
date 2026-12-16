@@ -68,7 +68,7 @@ namespace CavesOfOoo.Core
             target.RemoveEffect<LiquidCoveredEffect>();
 
             ApplyStats(target);
-            MessageLog.Add(target.GetDisplayName() + " is coated in searing plasma.");
+            ReportOnset(target, target.GetDisplayName() + " is coated in searing plasma.");
         }
 
         public override void OnRemove(Entity target)

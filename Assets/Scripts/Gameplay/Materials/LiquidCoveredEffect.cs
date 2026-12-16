@@ -167,7 +167,7 @@ namespace CavesOfOoo.Core
             string change = removed ? " no longer coated in " : " coated in ";
             string message = subject + change + LiquidName + ".";
             if (removed) ReportObservedRemoval(target, message);
-            else MessageLog.AddObserved(target, message);
+            else ReportObservedOnset(target, message);
         }
 
         public override void OnApply(Entity target)

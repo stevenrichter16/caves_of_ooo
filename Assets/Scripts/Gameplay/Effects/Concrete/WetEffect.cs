@@ -33,7 +33,7 @@ namespace CavesOfOoo.Core
                 if (Moisture > 1.0f)
                     Moisture = 1.0f;
             }
-            MessageLog.AddObserved(target, target.GetDisplayName() + " is drenched.");
+            ReportObservedOnset(target, target.GetDisplayName() + " is drenched.");
         }
 
         public override void OnRemove(Entity target)

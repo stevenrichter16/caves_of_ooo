@@ -76,7 +76,7 @@ namespace CavesOfOoo.Core
             // said "X looks shaken" at the moment of application.
             _pushedGoal = new WanderDurationGoal(Duration, thought: "shaken");
             brain.PushGoal(_pushedGoal);
-            MessageLog.Add(target.GetDisplayName() + " looks shaken.");
+            ReportOnset(target, target.GetDisplayName() + " looks shaken.");
         }
 
         public override void OnRemove(Entity target)

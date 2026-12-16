@@ -15,7 +15,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " smolders.");
+            ReportOnset(target, target.GetDisplayName() + " smolders.");
         }
 
         public override void OnRemove(Entity target)
