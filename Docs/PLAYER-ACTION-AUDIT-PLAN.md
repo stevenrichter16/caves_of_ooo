@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At the North Works trap, distinguish the paid step and first lost action from the next input while still frozen. Compare waiting with a clear step, uninterrupted and after Continue. Count actual action starts, blocks and ends, energy and enemy rounds. Preserve legitimate costs. Then rotate to another combat family.
+At Morrowfast, wait between two attackers. Can the traveler distinguish a miss from a parry, tell who was hurt by a passive elemental reply and see what survived? Compare no passive, one, then two in opposite order. Check real resistance, a lethal first response, ordinary Rejoinder and hidden fights.
+
+## December 16 · One opportunity while frozen
+
+**Attempt.** Wait or step while frozen beside two snakes. **Before.** The scheduler treated a waiting prompt as an already started turn. It charged an extra End before the actual blocked action. **Fix.** Resume the pending start, let statuses react, then pay only if blocked. A new legal turn gets its own start. A direction never repeats on recovery. **Example.** At speed 100 the first press after the trap now takes 3840 to 3850 instead of 3860, one turn each for both snakes. **Checks.** Keyboard, keypad, controller inputs, independent reviews, 930 focused cases, old and new saves, isolated traveler. **Limit.** The final thaw replay suspended only the snakes' turns. No public package or full regression. [Play evidence](Verification/MachineSystems/CombatLock20261216/README.md)
 
 ## December 16 · What will Evasive Roll clear?
 

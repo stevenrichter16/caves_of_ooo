@@ -84,6 +84,39 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool WaitingForInput { get; private set; }
 
+        // A sustained action block yields before BeginTakeAction. That is different
+        // from an open turn that acquired a status during a paid action.
+        private bool _waitingBeforeBlockedBegin;
+
+        internal bool TryResumeBlockedInput(Entity actor)
+        {
+            if (!_waitingBeforeBlockedBegin || !WaitingForInput || actor == null
+                || CurrentActor != actor || !IsRegistered(actor) || GetEnergy(actor) < ActionThreshold)
+                return false;
+
+            _waitingBeforeBlockedBegin = false;
+            WaitingForInput = false;
+            return true;
+        }
+
+        // Older saves have no separate phase bit. Only a settled action block at
+        // an input boundary can represent this yield. Entity bodies and hooks must
+        // be restored before querying effects or tags.
+        internal void ReconcileLoadedInput()
+        {
+            _waitingBeforeBlockedBegin = false;
+            if (!WaitingForInput || CurrentActor == null || !CurrentActor.HasTag("Player")
+                || !IsRegistered(CurrentActor) || GetEnergy(CurrentActor) < ActionThreshold) return;
+            var effects = CurrentActor.GetPart<StatusEffectsPart>()?.GetAllEffects();
+            if (effects == null) return;
+            foreach (var effect in effects)
+                if (!effect.JustApplied && !effect.AllowAction(CurrentActor))
+                {
+                    _waitingBeforeBlockedBegin = true;
+                    return;
+                }
+        }
+
         /// <summary>
         /// BETA AUDIT 🔴 recovery hatch — if an exception escapes the
         /// turn pipeline mid-processing, WaitingForInput is stuck
@@ -94,6 +127,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public void ForceYieldToPlayer()
         {
+            _waitingBeforeBlockedBegin = false;
             WaitingForInput = true;
         }
 
@@ -241,33 +275,20 @@ namespace CavesOfOoo.Core
         /// Call this in the game loop. Returns the entity that needs input
         /// (typically the player), or null if all NPC turns were processed.
         /// </summary>
-        public Entity ProcessUntilPlayerTurn()
+        public Entity ProcessUntilPlayerTurn() => ProcessUntilInput(out _);
+
+        // Damage at Begin can wake the player before a veto. Let the input
+        // boundary know whether a blocked player turn actually ended.
+        internal Entity ProcessUntilInput(out bool spentBlockedTurn)
         {
+            spentBlockedTurn = false;
             using (PerformanceMarkers.Turns.ProcessUntilPlayerTurn.Auto())
             {
-                // Status-effect spin-prevention. If the player gets blocked
-                // by BeginTakeAction (frozen / stunned / paralyzed), we must
-                // NOT keep cycling back to them in the same Unity frame —
-                // the old behavior ground through every skipped player turn
-                // in the loop until their effect thawed, collapsing the
-                // entire freeze duration into zero real-world-play time.
-                //
-                // Instead, on the FIRST player-block this call:
-                //   1. Fire their EndTurn (so the effect ticks / thaws).
-                //   2. Set `playerAlreadyBlocked` so the next time
-                //      FindNextActor would pick the player, we return
-                //      immediately without blocking them again.
-                //   3. `continue` — let the loop keep running so OTHER
-                //      ready actors (NPCs) get their turns this round.
-                //      This is the bit my earlier attempt (f1aaabc) got
-                //      wrong: it returned on the first player-block,
-                //      robbing NPCs of their turns when the player was
-                //      picked first by insertion-order.
-                //
-                // Net effect: one keypress-while-frozen ⇒ one player
-                // "skipped turn" (one thaw tick) + a full round of NPC
-                // turns + one yield back to the input loop.
+                // Consume at most one ongoing status block per input. Let other
+                // ready actors act, and start the next legal turn normally on
+                // recovery. An arbitrary part veto still gets the old spin guard.
                 bool playerAlreadyBlocked = false;
+                bool checkRecovery = false;
 
                 while (true)
                 {
@@ -296,18 +317,19 @@ namespace CavesOfOoo.Core
                     if (actor.HasTag("Player"))
                         SettlementRuntime.ReconcileActiveStructurePatches(actorZone, this);
 
-                    // Second player-pick this call: we already did one
-                    // blocked turn on them. Yield to the game loop so the
-                    // frame renders and the user sees NPC movement. The
-                    // next EndTurnAndProcess (from the next keypress) will
-                    // re-enter and advance another round.
                     if (playerAlreadyBlocked && actor.HasTag("Player"))
                     {
-                        CurrentActor = actor;
-                        WaitingForInput = true;
-                        return actor;
+                        bool locked = actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true;
+                        if (locked || !checkRecovery)
+                        {
+                            _waitingBeforeBlockedBegin = locked;
+                            CurrentActor = actor;
+                            WaitingForInput = true;
+                            return actor;
+                        }
                     }
 
+                    _waitingBeforeBlockedBegin = false;
                     CurrentActor = actor;
                     _turnStartMessageCount = MessageLog.Count;
 
@@ -361,9 +383,14 @@ namespace CavesOfOoo.Core
                         if (Diag.IsChannelEnabled(beginChannel))
                             Diag.Record(beginChannel, "ActionBlocked", actor: actor,
                                 payload: new { phase = "BeginTakeAction" });
-                        EndTurn(actor, actorZone);
                         if (actor.HasTag("Player"))
+                        {
+                            checkRecovery = !playerAlreadyBlocked
+                                && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true;
                             playerAlreadyBlocked = true;
+                            spentBlockedTurn = true;
+                        }
+                        EndTurn(actor, actorZone);
                         continue;
                     }
 
@@ -480,6 +507,7 @@ namespace CavesOfOoo.Core
                     {
                         SpendEnergy(actor, ownerBoundary ? _walkingSurcharge : 0);
                         _walkingSurcharge = 0;
+                        _waitingBeforeBlockedBegin = false;
                         CurrentActor = null;
                         WaitingForInput = false;
                     }
@@ -669,6 +697,7 @@ namespace CavesOfOoo.Core
             List<SavedTurnEntry> entries)
         {
             TickCount = tickCount;
+            _waitingBeforeBlockedBegin = false;
             WaitingForInput = waitingForInput;
             CurrentActor = currentActor;
             _walkingSurcharge = 0;

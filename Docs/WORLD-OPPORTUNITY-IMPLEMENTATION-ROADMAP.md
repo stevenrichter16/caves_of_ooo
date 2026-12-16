@@ -1,3 +1,7 @@
+## December 16 · One opportunity while frozen
+
+Count the turn the player actually lost. The earlier freeze preview meant little when one more press aged the condition twice. Apply the same rule to waits and steps under all six full action blocks. Keep real paid actions distinct from the opportunity they lead into. [Play evidence](Verification/MachineSystems/CombatLock20261216/README.md)
+
 ## December 16 · What will Evasive Roll clear?
 
 One action can clear corrosion while acid liquid remains, or clear hobbling while the traveler stays rooted. Show the effect that changes and keep any remaining obstacle visible. Tests retain the physical acid layer and the ordinary grip. Rinsing and breaking free still have distinct jobs. [Play evidence](Verification/MachineSystems/CombatRoll20261216/README.md)

@@ -466,6 +466,7 @@ namespace CavesOfOoo.Core
             // Scene migrations may AddEntity and project a liquid pool. The
             // post-hook snapshot, including deliberately erased coatings, wins.
             tileSnapshot?.Apply();
+            state.TurnManager?.ReconcileLoadedInput();
             return state;
         }
 

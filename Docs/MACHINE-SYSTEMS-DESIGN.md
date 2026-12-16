@@ -1,3 +1,7 @@
+## December 16 · One opportunity while frozen
+
+**Time follows actual opportunities.** A step onto a trap is a paid move. Being frozen can cost the next action. After that, each Wait or attempted step resumes one pending opportunity. Poison can wake a sleeper at the start of that opportunity without aging the ground. This changes no machine dependency or acceptance gate. [Play evidence](Verification/MachineSystems/CombatLock20261216/README.md)
+
 ## December 16 · What will Evasive Roll clear?
 
 **Show the condition the action can actually clear.** When bleeding, poisoned and hobbled, the traveler needs to know which problem will remain before spending the long cooldown. Selected hotbar, Abilities and details use the same current choice as execution. Resolve a fresh choice at activation. Only that effect’s ordinary exit text yields to the action’s own report. Preserve subsequent hits, separate liquid layers and physical holds. [Play evidence](Verification/MachineSystems/CombatRoll20261216/README.md)

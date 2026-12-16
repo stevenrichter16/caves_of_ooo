@@ -86,7 +86,7 @@ namespace CavesOfOoo.Rendering
             { _controllerRepeatBlocked = true; MessageLog.Add("Movement stopped by danger. Release RT before taking another step."); return true; }
             int before = PlayerEntity.GetStatValue("Hitpoints");
             if (NativeGamepadInput.TryMoveDirection(out int dx, out int dy)) ExecuteMovementStep(dx, dy);
-            else EndTurnAndProcess();
+            else WaitOneTurn();
             if (PlayerEntity.GetStatValue("Hitpoints") < before) _controllerRepeatBlocked = true;
             _lastMoveTime = Time.time;
             return true;
@@ -256,7 +256,7 @@ namespace CavesOfOoo.Rendering
             string hint = reason == ControllerTravel.BlockReason.None ? "stops for danger"
                 : reason == ControllerTravel.BlockReason.EnemyInSight ? "Blocked - enemy in sight" : "Blocked - unsafe here";
             OpenControllerMenu("Wait", new List<(string, Action)> {
-                ("Wait one turn", EndTurnAndProcess),
+                ("Wait one turn", WaitOneTurn),
                 ($"Wait 10 turns ({hint})", () => BeginControllerTravel(ControllerTravelMode.Wait, 10, 0)),
                 ($"Wait 100 turns ({hint})", () => BeginControllerTravel(ControllerTravelMode.Wait, 100, 0)),
                 ("Rest / recover at a bed or campfire", ControllerRest)
@@ -474,7 +474,7 @@ namespace CavesOfOoo.Rendering
             { CancelControllerTravel(TravelWarning(reason, _controllerTravel)); return; }
             if (_controllerTravelBudget-- <= 0)
             { CancelControllerTravel(_controllerTravel == ControllerTravelMode.Wait ? "You finish waiting." : "You stop."); return; }
-            if (_controllerTravel == ControllerTravelMode.Wait) { EndTurnAndProcess(); return; }
+            if (_controllerTravel == ControllerTravelMode.Wait) { WaitOneTurn(); return; }
             int dx = 0, dy = 0;
             bool next = _controllerTravel == ControllerTravelMode.Edge
                 ? ControllerTravel.TryStepTowardEdge(CurrentZone, PlayerEntity, _controllerTravelX, _controllerTravelY, out dx, out dy)

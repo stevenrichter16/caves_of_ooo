@@ -718,7 +718,7 @@ namespace CavesOfOoo.Rendering
                     && (InputHelper.GetKey(KeyCode.Period) || InputHelper.GetKey(KeyCode.Keypad5))
                     && Time.time - _lastWaitTime >= WaitHoldDelay)
                 {
-                    EndTurnAndProcess();
+                    WaitOneTurn();
                     _lastWaitTime = Time.time;
                     _lastMoveTime = Time.time;
                     return;
@@ -1078,6 +1078,9 @@ namespace CavesOfOoo.Rendering
         private void ExecuteMovementStep(int dx, int dy)
         {
                 if (_rigCrossing) return;
+                // A blocked step spends the pending opportunity. Never replay
+                // the direction (or a bump attack) on the first free turn.
+                if (ResumeBlockedOpportunity()) return;
                 var oldCell = CurrentZone.GetEntityCell(PlayerEntity);
                 int oldX = oldCell?.X ?? -1;
                 int oldY = oldCell?.Y ?? -1;
@@ -1354,11 +1357,25 @@ namespace CavesOfOoo.Rendering
             Debug.Log($"[Zone] Transitioned to {result.NewZone.ZoneID}");
         }
 
+        private bool ResumeBlockedOpportunity()
+        {
+            if (_throwDebtActor != null || TurnManager?.TryResumeBlockedInput(PlayerEntity) != true)
+                return false;
+            EndTurnAndProcessChecked(resumeBlocked: true);
+            return true;
+        }
+
+        private void WaitOneTurn()
+        {
+            if (!ResumeBlockedOpportunity()) EndTurnAndProcess();
+        }
+
         private void EndTurnAndProcess() { EndTurnAndProcessChecked(); }
 
         // A multi-round action must stop after a failed phase, even though the
         // ordinary input path recovers and yields. Never retry a paid observer.
-        private bool EndTurnAndProcessChecked(Entity actionActor = null, Zone actionZone = null, TurnManager actionTurns = null)
+        private bool EndTurnAndProcessChecked(Entity actionActor = null, Zone actionZone = null, TurnManager actionTurns = null,
+            bool resumeBlocked = false)
         {
             bool healthy = true;
             var paidActor=actionActor??_throwDebtActor??PlayerEntity;
@@ -1372,7 +1389,9 @@ namespace CavesOfOoo.Rendering
             // already produced an irreversible world outcome.
             try
             {
-                paidTurns.EndTurn(paidActor, paidZone);
+                // Resume at Begin. The scheduler owns the one matching End
+                // if the action is vetoed. Committed actions always pay here.
+                if (!resumeBlocked) paidTurns.EndTurn(paidActor, paidZone);
             }
             catch (System.Exception ex)
             {
@@ -1382,7 +1401,12 @@ namespace CavesOfOoo.Rendering
             }
             try
             {
-                paidTurns?.ProcessUntilPlayerTurn();
+                if (resumeBlocked)
+                {
+                    paidTurns.ProcessUntilInput(out bool spentBlockedTurn);
+                    if (!spentBlockedTurn) return healthy;
+                }
+                else paidTurns?.ProcessUntilPlayerTurn();
             }
             catch (System.Exception ex)
             {

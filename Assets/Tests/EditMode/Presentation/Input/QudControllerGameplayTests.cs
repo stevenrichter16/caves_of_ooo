@@ -338,6 +338,28 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("Enemy in sight. Wait one turn at a time.", MessageLog.GetLast());
         }
 
+        [TestCase("step")] [TestCase("stationary")] [TestCase("menu")] [TestCase("cancel")]
+        public void LockStep_ControllerConsumesOnlyOneBlockedOpportunity(string action)
+        {
+            player.AddPart(new StatusEffectsPart());
+            var paralysis = new ParalyzedEffect(5);
+            Assert.True(player.ApplyEffect(paralysis, player, zone));
+            Invoke("EndTurnAndProcess");
+            int tick = turns.TickCount;
+            Assert.AreEqual(4, paralysis.Duration);
+            if (action == "step" || action == "stationary")
+                State(new GamepadState { rightTrigger = 1, leftStick = action == "step" ? Vector2.right : Vector2.zero });
+            else
+            {
+                SelectWait(0);
+                Assert.AreEqual(tick, turns.TickCount);
+                State(new GamepadState().WithButton(action == "menu" ? GamepadButton.South : GamepadButton.East));
+            }
+            Assert.AreEqual(tick + (action == "cancel" ? 0 : 10), turns.TickCount);
+            Assert.AreEqual(action == "cancel" ? 4 : 3, paralysis.Duration);
+            Assert.AreEqual((10,10), zone.GetEntityPosition(player));
+        }
+
         [TestCase(true)] [TestCase(false)]
         public void SingleWaitUnderThreatIsStillDeliberate(bool confirm)
         {

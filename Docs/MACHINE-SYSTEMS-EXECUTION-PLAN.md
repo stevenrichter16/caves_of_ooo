@@ -1,3 +1,7 @@
+## December 16 · One opportunity while frozen
+
+One pending frozen opportunity now gets one start and one end. The North Works replay kept the paid move and first freeze. Wait, step and their controller equivalents let each snake act once instead of twice. Checked both an old frozen save and fresh Continue. Next, rotate to the four elemental responses on a miss. Private Mac only. [Play evidence](Verification/MachineSystems/CombatLock20261216/README.md)
+
 ## December 16 · What will Evasive Roll clear?
 
 Evasive Roll names one condition and explains a free refusal. Checked the hotbar and Abilities in the two-snake encounter. A fresh hit reopened the wound in one branch. Stun, corrosion, roots and a clean refusal had separate controls. Native checks covered 21 negative effect types. 616 passed and one optional reference generator skipped. Six Continue comparisons and the separate traveler copy matched. Private Mac only. Check the next input after an encounter-applied freeze. [Play evidence](Verification/MachineSystems/CombatRoll20261216/README.md)
