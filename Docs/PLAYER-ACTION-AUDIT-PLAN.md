@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Follow the Arc Bolt discrepancy at the same encounter. A snake lost 7 HP after a reported hit of 5. Separate the direct hit from a later electrical injury. Compare visible and unseen targets, protection, lethal order, lingering gas outside its cloud, and fungal stages. Avoid duplicate or misleading reports.
+Try to get out of a grapple. Compare an actual squeeze, failed and successful escape attempts, moving the grappler out of reach and disabling it. Check turns spent, visible identities, health changes and a fresh Continue. Compare a holding creature that does not squeeze. Keep contact with a cloud and damage from liquid coatings separate.
+
+## December 16 · Where did the other two HP go?
+
+**Attempt.** Check how much damage the snake took after Arc Bolt. **Before.** The log reported a 5-point hit, but the snake lost 7 HP. **Change.** Report the separate electrical injury on its own turn. Apply the same rule to lingering gas and active fungal infection. **Example.** Stun explains the lost action. The separate shock explains the remaining 2 HP. [Play record and limits](Verification/MachineSystems/CombatAftershock20261216/README.md).
 
 ## December 16 · Can we retreat together after Calm?
 

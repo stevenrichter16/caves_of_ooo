@@ -1,3 +1,7 @@
+## December 16 · Where did the other two HP go?
+
+The earlier 5-point Arc Bolt did not explain all 7 HP lost by a snake. A separate 2-point shock can now be read when it lands. Lingering gas poisoning and fungal infection use the same rule. All 1,158 focused checks passed, plus three private Continue comparisons and a separate traveler-copy check. No public build. Next check escape and contact during a grapple. [Play record and limits](Verification/MachineSystems/CombatAftershock20261216/README.md).
+
 ## December 16 · Can we retreat together after Calm?
 
 Kesset held position through two bleeding ticks and followed west in the withdrawal comparison. A different snake still drew a reply. The temporary peace survived a miss and ended on real harm. All 1,125 focused checks passed. Eight encounter reloads, a separate traveler copy and four protected hashes matched. Private Mac only. Next account for the difference between the reported Arc Bolt and the actual HP loss. [Play record and limits](Verification/MachineSystems/CombatPeace20261216/README.md).

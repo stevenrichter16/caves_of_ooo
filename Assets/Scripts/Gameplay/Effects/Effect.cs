@@ -217,7 +217,7 @@ namespace CavesOfOoo.Core
         /// HP around the whole call would include healing or damage from reactions.
         /// </summary>
         protected static void ApplyPeriodicDamage(Entity target, Damage damage, Entity source,
-            Zone zone, string kind, bool damagesStructures = false)
+            Zone zone, string kind, bool damagesStructures = false, bool reportZero = true)
         {
             var structure = damagesStructures && !target.HasTag("Creature")
                 ? target.GetPart<DestructiblePart>() : null;
@@ -230,7 +230,7 @@ namespace CavesOfOoo.Core
                 string cause = kind == "acid" ? "acid corrosion" : kind == "bleed" ? "blood loss" : kind;
                 int lost = CombatSystem.ApplyDamageAndGetAmount(target, damage, source, zone, cause, text);
                 // A fully resisted or cancelled tick never committed a loss.
-                if (lost == 0) text.Report(0);
+                if (lost == 0 && reportZero) text.Report(0);
                 return;
             }
 

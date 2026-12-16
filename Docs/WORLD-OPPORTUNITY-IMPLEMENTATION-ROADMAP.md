@@ -1,3 +1,7 @@
+## December 16 · Where did the other two HP go?
+
+When deciding whether to wait, retreat or treat a condition, the traveler can now see what a shock, lingering gas dose or active infection actually cost. The cause and timing of each injury remain distinct from natural recovery, a missed action or a change in symptoms. [Play record and limits](Verification/MachineSystems/CombatAftershock20261216/README.md).
+
 ## December 16 · Can we retreat together after Calm?
 
 A traveler can now calm a pursuer and leave with a recruited companion without first ordering Stay. A different attacker still matters, and an independent bystander can break the peace. No new route, service or machine gate. [Play record and limits](Verification/MachineSystems/CombatPeace20261216/README.md).

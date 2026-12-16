@@ -34,7 +34,7 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            ReportOnset(target, target.GetDisplayName() + " is electrified!");
+            ReportObservedOnset(target, target.GetDisplayName() + " is electrified!");
 
             // Wet targets receive amplified charge (and the effect lingers
             // longer). LQ.5 generalization (additive OR): a conductive
@@ -109,16 +109,12 @@ namespace CavesOfOoo.Core
             // when we wire StatusTonicPart / OnHitEffectFactory to thread
             // the original source.
             Zone zone = context?.GetParameter<Zone>("Zone");
-            // damage is already a typed Damage with the "Lightning"
-            // attribute set above (line 65) — uses the typed overload of
-            // ApplyDamage which fires ApplyResistances. Pre-WSP7.4 this
-            // was already correct (just verified during the WSP7.4 audit).
-            CombatSystem.ApplyDamageAndGetAmount(target, damage, null, zone, periodicCause: "electric shock");
+            ApplyPeriodicDamage(target, damage, null, zone, "electric shock", reportZero: false);
         }
 
         public override void OnRemove(Entity target)
         {
-            ReportRemoval(target.GetDisplayName() + " is no longer electrified.");
+            ReportObservedRemoval(target, target.GetDisplayName() + " is no longer electrified.");
         }
 
         public override void OnTurnEnd(Entity target, GameEvent context)

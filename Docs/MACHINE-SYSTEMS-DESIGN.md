@@ -1,3 +1,7 @@
+## December 16 · Where did the other two HP go?
+
+Report a direct impact separately from a later injury. Electric shock, lingering gas poisoning and fungal infection now use the same committed HP loss as other recurring conditions. Preserve the gate that prevents a second lingering dose inside a matching gas cloud. Only an observable subject can be named. [Play record and limits](Verification/MachineSystems/CombatAftershock20261216/README.md).
+
 ## December 16 · Can we retreat together after Calm?
 
 An automatic response depends on what a recruit can see now. A visible target under temporary Calm no longer draws pursuit or a reply from an old wound. Hearing still guides a search. Stay, Follow, recovery, ordinary dialogue, other combatants and the cost of real harm keep their existing rules. [Play record and limits](Verification/MachineSystems/CombatPeace20261216/README.md).

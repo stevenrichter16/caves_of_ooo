@@ -106,7 +106,7 @@ namespace CavesOfOoo.Core
             // existed at infection-time. Mirrors CoatedInPlasmaEffect's
             // already-correct ApplyStats/UnapplyStats pattern.
             PriorToughness = target.GetStat("Toughness")?.BaseValue ?? 0;
-            ReportOnset(target, target.GetDisplayName() + "'s skin itches strangely.");
+            ReportObservedOnset(target, target.GetDisplayName() + "'s skin itches strangely.");
         }
 
         public override void OnRemove(Entity target)
@@ -117,7 +117,7 @@ namespace CavesOfOoo.Core
             if (PriorToughness < 0) return;
             var tough = target.GetStat("Toughness");
             if (tough != null) tough.BaseValue = PriorToughness;
-            ReportRemoval(target.GetDisplayName() + " is cured of the fungal infection.");
+            ReportObservedRemoval(target, target.GetDisplayName() + " is cured of the fungal infection.");
         }
 
         public override void OnTurnStart(Entity target, GameEvent context)
@@ -141,7 +141,7 @@ namespace CavesOfOoo.Core
                 var d = new Damage(dmg);
                 d.AddAttribute("Fungal");
                 var zone = context?.GetParameter<Zone>("Zone") ?? SettlementRuntime.ActiveZone;
-                CombatSystem.ApplyDamageAndGetAmount(target, d, null, zone, periodicCause: "fungal infection");
+                ApplyPeriodicDamage(target, d, null, zone, "fungal infection", reportZero: false);
             }
 
             // G.8d.3 — contagion: at Blooming+ stages, the host
@@ -260,7 +260,8 @@ namespace CavesOfOoo.Core
 
         private static void EmitStageTransitionMessage(Entity target, InfectionStage stage)
         {
-            string name = target?.GetDisplayName() ?? "creature";
+            if (!MessageLog.CanObserve(target)) return;
+            string name = target.GetDisplayName();
             switch (stage)
             {
                 case InfectionStage.Symptomatic:
