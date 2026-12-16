@@ -277,7 +277,7 @@ namespace CavesOfOoo.Tests
                 StringAssert.Contains("Fuel: 12.5/50 per torch", text);
                 Assert.AreEqual(1, text.Split(new[] { "Fuel:" }, StringSplitOptions.None).Length - 1);
                 StringAssert.Contains("Controlled flame: Lit", text);
-                StringAssert.Contains("unequip into your pack", text);
+                StringAssert.Contains("put it in your pack", text);
                 Assert.AreEqual(12.5f, item.GetPart<FuelPart>().FuelMass);
                 Assert.AreEqual(tick, turns.TickCount); Assert.AreEqual(energy, turns.GetEnergy(player));
             }

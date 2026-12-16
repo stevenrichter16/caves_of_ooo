@@ -50,7 +50,7 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("Fuel: 49.7/50 per torch", Read());
             StringAssert.Contains("Controlled flame: Lit", Read());
             StringAssert.Contains("Flame remaining: about 166 turns", Read());
-            StringAssert.Contains("extinguish", Read()); StringAssert.Contains("unequip", Read());
+            StringAssert.Contains("extinguish", Read()); StringAssert.Contains("put it in your pack", Read());
             StringAssert.Contains("25 fuel", Read());
         }
         [Test] public void OrdinaryExtinguish_UpdatesReaderWithoutConsumingFuel()
@@ -65,9 +65,84 @@ namespace CavesOfOoo.Tests
             torch.GetPart<StackerPart>().StackCount = 4; Tick();
             StringAssert.Contains("Fuel: 50/50 per torch", Read());
             StringAssert.Contains("Flame remaining: about 167 turns when held or set down", Read());
-            StringAssert.Contains("stowed torches retain their state", Read());
+            StringAssert.Contains("gives no light and uses no fuel per turn", Read());
             StringAssert.DoesNotContain("200", Read());
         }
+        [TestCase("Torch")]
+        [TestCase("WickrushCandle")]
+        public void LightAndFuelFollowTheSameItemOutOfAndBackIntoThePack(string blueprint)
+        {
+            Assert.True(pack.RemoveObject(torch));
+            var item = factory.CreateEntity(blueprint);
+            item.GetPart<LightSourcePart>().Enabled = true;
+            item.GetPart<ThermalPart>().Temperature = 450f;
+            Assert.True(pack.AddObject(item));
+            var fuel = item.GetPart<FuelPart>();
+            float start = fuel.FuelMass;
+            zone.AmbientLevel = 0;
+            var map = new LightMap();
+            void CheckLight(bool lit)
+            {
+                map.Compute(zone);
+                Assert.AreEqual(lit, map.GetBrightness(10, 10) > map.AmbientLevel);
+            }
+            CheckLight(false); Tick();
+            Assert.AreEqual(start, fuel.FuelMass);
+            Assert.True(pack.Equip(item, "Hand"));
+            CheckLight(true); Tick();
+            Assert.AreEqual(start - fuel.BurnRate, fuel.FuelMass, .0001f);
+            Assert.True(pack.Unequip("Hand"));
+            CheckLight(false); Tick();
+            Assert.AreEqual(start - fuel.BurnRate, fuel.FuelMass, .0001f);
+            Assert.True(pack.RemoveObject(item));
+            Assert.True(zone.AddEntity(item, 10, 10));
+            CheckLight(true); MaterialSimSystem.TickMaterialEntities(zone);
+            Assert.AreEqual(start - 2 * fuel.BurnRate, fuel.FuelMass, .0001f);
+        }
+
+        [TestCase("Torch")]
+        [TestCase("WickrushCandle")]
+        public void LitToolsExplainLightSeparatelyFromIgnitionInBothReaders(string blueprint)
+        {
+            Assert.True(pack.RemoveObject(torch));
+            var item = factory.CreateEntity(blueprint);
+            item.GetPart<LightSourcePart>().Enabled = true;
+            item.GetPart<ThermalPart>().Temperature = 450f;
+            Assert.True(pack.AddObject(item));
+            Assert.True(ItemExamineService.TryDescribeEquipmentSections(item, out var sections));
+            var section = sections.Single(s => s.Heading == "Flame and fuel");
+            StringAssert.Contains("no light", section.OverviewText);
+            StringAssert.Contains("hand or pack", section.OverviewText);
+            StringAssert.Contains("gives no light and uses no fuel per turn", section.Text);
+            Assert.True(pack.RemoveObject(item));
+            Assert.True(zone.AddEntity(item, 10, 10));
+            var world = item.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, zone.GetCell(10, 10), actor);
+            StringAssert.Contains("gives light and burns fuel", world);
+            StringAssert.Contains("Hold it or set it down to relight", world);
+            if (blueprint == "WickrushCandle") StringAssert.DoesNotContain("torch", world.ToLowerInvariant());
+        }
+
+        [TestCase("PeatlanternCup")] [TestCase("ChoirwickBranch")]
+        [TestCase("CloudwickTuft")] [TestCase("LampveinFan")]
+        public void PassiveHandLightsDoNotInheritFlameAdvice(string blueprint)
+        {
+            var item = factory.CreateEntity(blueprint);
+            Assert.True(item.HasPart<LightSourcePart>() && !item.HasPart<TorchLightPart>());
+            Assert.False(ItemExamineService.TryDescribeEquipmentSections(item, out var sections)
+                && sections.Any(s => s.Heading == "Flame and fuel"));
+        }
+
+        [Test] public void OutOrBurningLightDoesNotPromiseAStoredFlame()
+        {
+            var light = torch.GetPart<LightSourcePart>();
+            light.Enabled = false;
+            StringAssert.DoesNotContain("gives light and burns fuel", Read());
+            light.Enabled = true;
+            Assert.True(torch.ApplyEffect(new BurningEffect(1, null, new System.Random(1))));
+            StringAssert.DoesNotContain("uses no fuel per turn", Read());
+            StringAssert.Contains("Set ablaze - burning", Read());
+        }
+
         [Test] public void LooseWorldReader_UsesSameLiveFuel()
         {
             pack.RemoveObject(torch); zone.AddEntity(torch, 11, 10); MaterialSimSystem.TickMaterialEntities(zone);
@@ -116,7 +191,7 @@ namespace CavesOfOoo.Tests
                 CollectionAssert.AreEqual(expected, quick.Split('\n').Where(IsFuelOrFlame));
                 var document = ExamineDocumentBuilder.BuildWorld(item, zone, cell, actor);
                 CollectionAssert.AreEqual(expected, document.Sections.SelectMany(section => section.Text.Split('\n')).Where(IsFuelOrFlame));
-                StringAssert.Contains("unequip into your pack", quick);
+                StringAssert.Contains("put it in your pack", quick);
                 Assert.AreEqual(0.25f, item.GetPart<FuelPart>().FuelMass);
             }
         }
@@ -152,10 +227,10 @@ namespace CavesOfOoo.Tests
         }
         [TestCase("Fuel")] [TestCase("Thermal")] [TestCase("LightSource")]
         public void MissingRequiredPart_DoesNotInventReading(string name)
-        { torch.RemovePart(torch.GetPart(name)); StringAssert.Contains("Torch reading unavailable", Read()); }
+        { torch.RemovePart(torch.GetPart(name)); StringAssert.Contains("Light reading unavailable", Read()); }
         [TestCase("Fuel")] [TestCase("Thermal")] [TestCase("LightSource")] [TestCase("TorchLight")]
         public void ForeignPart_DoesNotBorrowState(string name)
-        { torch.GetPart(name).ParentEntity = new Entity(); StringAssert.Contains("Torch reading unavailable", Read()); }
+        { torch.GetPart(name).ParentEntity = new Entity(); StringAssert.Contains("Light reading unavailable", Read()); }
         [TestCase("negative")] [TestCase("overfull")] [TestCase("nan")] [TestCase("infinite")]
         [TestCase("capacity")] [TestCase("rate")] [TestCase("temperature")] [TestCase("flame")]
         public void MalformedState_ReportsUnavailableWithoutRepair(string fault)
@@ -167,7 +242,15 @@ namespace CavesOfOoo.Tests
                 case "capacity": fuel.MaxFuel = 0; break; case "rate": fuel.BurnRate = float.NaN; break;
                 case "temperature": heat.Temperature = float.NaN; break; case "flame": heat.FlameTemperature = float.PositiveInfinity; break;
             }
-            StringAssert.Contains("Torch reading unavailable", Read());
+            StringAssert.Contains("Light reading unavailable", Read());
+        }
+        [Test] public void MissingCandleFuelDoesNotCallItATorch()
+        {
+            var candle = factory.CreateEntity("WickrushCandle");
+            candle.RemovePart(candle.GetPart<FuelPart>());
+            string line = candle.GetPart<ExaminablePart>().BuildExamineLine();
+            StringAssert.Contains("Light reading unavailable", line);
+            StringAssert.DoesNotContain("torch", line.ToLowerInvariant());
         }
         [Test] public void OtherFuelOwners_DoNotGainTorchInstructions()
         {
@@ -176,7 +259,7 @@ namespace CavesOfOoo.Tests
             // Since 63f11fb9d every fuel-bearing thing states its fuel (Fuel: n left, about t turns once you light it), so the line itself is expected; what a non-torch must never gain is the
             // torch's own reading and instructions.
             StringAssert.Contains("Fuel:", line, "every fuel owner says how much it has");
-            StringAssert.DoesNotContain("lamp oil", line); StringAssert.DoesNotContain("Controlled flame", line); StringAssert.DoesNotContain("Torch reading", line);
+            StringAssert.DoesNotContain("lamp oil", line); StringAssert.DoesNotContain("Controlled flame", line); StringAssert.DoesNotContain("Light reading", line);
         }
         [Test] public void ControlledOut_PreservesSeparateDestructiveFireAffliction()
         {

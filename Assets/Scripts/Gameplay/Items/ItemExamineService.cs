@@ -71,19 +71,34 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private static void DescribeTorch(Entity item, List<string> lines)
+        private static AnnouncementSection DescribeTorch(Entity item)
         {
-            if (!CellStatusReadout.TryTorchLines(item, out string fuel, out string flame, out string state)) return;
+            if (!CellStatusReadout.TryTorchLines(item, out string fuel, out string flame, out string state,
+                out string litDuration)) return null;
+            const string heading = "Flame and fuel";
+            string reading = fuel + "\n" + flame;
             if (state == null)
-            {
-                lines.Add(fuel + "\n" + flame + "\nTorch reading unavailable; its flame or fuel state is invalid.");
-                return;
-            }
+                return new AnnouncementSection(heading, reading + "\nLight reading unavailable.", AnnouncementTone.Normal, reading);
 
-            lines.Add(fuel + "\n" + flame + "\n" + state + ".");
-            lines.Add("Lit held or loose torches use fuel; stowed torches retain their state.");
-            lines.Add("To refuel: extinguish, unequip into your pack, then use lamp oil or an oil-filled flask."
-                + " One measure or liquid oil unit adds up to 25 fuel, capped at capacity. Relight beside a burning fire.");
+            reading += "\n" + state + ".";
+            // A destructive fire can still consume fuel. Only describe the regular
+            // per-turn cost of a healthy tool flame, independent of paid ignition.
+            if (item.GetEffect<BurningEffect>() is { Duration: not 0 } fire && fire.Owner == item)
+                return new AnnouncementSection(heading, reading);
+
+            string use = "", overview = fuel + "\n" + state + ".";
+            if (item.GetPart<TorchLightPart>().ControlledFlameActive)
+            {
+                const string packed = "In your pack it gives no light and uses no fuel per turn.";
+                use = "\nHeld or set down, it gives light and burns fuel.\n" + packed;
+                overview = fuel + "\nLit · " + (litDuration ?? "duration unavailable")
+                    + "\nPacked · no light or fuel use per turn.";
+            }
+            overview += "\nIgnite from hand or pack when lit and dry.";
+            string refill = "\nTo refuel, extinguish it if lit and put it in your pack. Use lamp oil or an oil-filled flask"
+                + $" to add up to {TorchRefuelPart.FuelPerMeasure} fuel per measure."
+                + "\nHold it or set it down to relight it beside a fire.";
+            return new AnnouncementSection(heading, reading + use + refill, AnnouncementTone.Normal, overview);
         }
 
         /// <summary>Live equipment contributions, including a body's untagged natural weapon.
@@ -106,12 +121,8 @@ namespace CavesOfOoo.Core
             if (item == null) return false;
             var result = new List<AnnouncementSection>();
             var lines = new List<string>();
-            if (item.HasTag("Item")) DescribeTorch(item, lines);
-            if (lines.Count > 0)
-                result.Add(new AnnouncementSection("Flame and fuel", string.Join("\n", lines),
-                    AnnouncementTone.Normal, lines[0] + (lines.Count > 1
-                        ? "\nWhen lit and dry, ignites from your hand or pack."
-                        : "")));
+            if (item.HasTag("Item") && DescribeTorch(item) is AnnouncementSection flame)
+                result.Add(flame);
 
             var weapon = item.GetPart<MeleeWeaponPart>();
             if (weapon != null)

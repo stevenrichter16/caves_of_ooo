@@ -93,8 +93,13 @@ namespace CavesOfOoo.Core
         }
 
         internal static bool TryTorchLines(Entity owner, out string fuelLine, out string flameLine, out string state)
+            => TryTorchLines(owner, out fuelLine, out flameLine, out state, out _);
+
+        // Gear has room for only a short duration, without the full placement hint.
+        internal static bool TryTorchLines(Entity owner, out string fuelLine, out string flameLine, out string state,
+            out string litDuration)
         {
-            fuelLine = flameLine = state = null;
+            fuelLine = flameLine = state = litDuration = null;
             var torch = owner?.GetPart<TorchLightPart>();
             if (torch == null) return false;
 
@@ -133,8 +138,11 @@ namespace CavesOfOoo.Core
             // The last positive amount is spent on one final fuel tick.
             double turns = Math.Ceiling(fuel.FuelMass / (double)fuel.BurnRate);
             if (turns <= int.MaxValue)
-                flameLine = "Flame remaining: " + FormatFlameTurns((int)turns)
+            {
+                litDuration = FormatFlameTurns((int)turns);
+                flameLine = "Flame remaining: " + litDuration
                     + (owner.GetPart<PhysicsPart>()?.InInventory != null ? " when held or set down" : "");
+            }
             return true;
         }
 

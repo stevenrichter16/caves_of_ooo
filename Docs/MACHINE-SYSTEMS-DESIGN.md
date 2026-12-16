@@ -1,3 +1,7 @@
+## December 15 · Where a portable light shines
+
+A lit torch or wickrush candle shines and uses fuel when held or set down. Packing it pauses that cost and its light. Equipment keeps the distinct ignition hint visible. Examine gives the refill and relighting steps. Passive lights and destructive fires keep their own rules. [Play evidence](Verification/MachineSystems/PackedLight20261215/README.md)
+
 ## December 15 · Seven notes, one trail menu
 
 The underfoot menu groups seven personal trail notes by the message they will leave. Keep the one-measure cost visible, with direct Scatter access and a single refusal on blocked ground. A marked input still identifies its own stack. [Play evidence](Verification/MachineSystems/TrailNoteMenu20261215/README.md)

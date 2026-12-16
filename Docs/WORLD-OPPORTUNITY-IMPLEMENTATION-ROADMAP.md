@@ -1,3 +1,7 @@
+## December 15 · Where a portable light shines
+
+A hand can be worth more than a moving light. Leaving the torch on the ground lets the traveler work with both hands. Packing it instead saves fuel. The compact detail keeps the ignition choice visible beside that tradeoff. [Play evidence](Verification/MachineSystems/PackedLight20261215/README.md)
+
 ## December 15 · Seven notes, one trail menu
 
 The cave rubble already read as terrain. No free resource was introduced. Its menu exposed seven ways to spend the same sand. One trail entry now keeps the other choices visible. An explicit result name can identify a choice even when every option uses the same item. [Play evidence](Verification/MachineSystems/TrailNoteMenu20261215/README.md)

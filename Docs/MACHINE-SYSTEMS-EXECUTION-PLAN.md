@@ -1,3 +1,7 @@
+## December 15 · Where a portable light shines
+
+The garden traveler left one torch in the pack, held it or set it down. One matched turn kept 21.4 fuel in the pack and left 21.1 in the other two cases. Continue kept the lit packed torch. All 575 focused checks passed with graphics enabled. Independent reviews and isolated traveler-copy Continue complete. Public Mac unchanged. [Play evidence](Verification/MachineSystems/PackedLight20261215/README.md)
+
 ## December 15 · Seven notes, one trail menu
 
 On the upper cave landing, opening the list and backing out kept tick 9410. The ground and pack branches each paid one silver sand and left the same Exit note at 9420. Fresh Continue retained it. Brushing removed it without a refund. 615 focused tests passed, independent reviews and private traveler-copy Continue complete. Public Mac unchanged. [Play evidence](Verification/MachineSystems/TrailNoteMenu20261215/README.md)

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the outdoor camp, compare the same lit torch on the ground, in the pack and in hand. Check whether the player can predict when it gives light or spends fuel. Leave the verified ignition and drying rules alone.
+By fresh water, compare the name of a harvested water carrier with the choices in the pack and at the source. Check whether the traveler can tell which carrier will fill and which one actually changed.
+
+## December 15 · Where a portable light shines
+
+The phrase about retaining state left it unclear whether a packed torch lit the camp. The same torch now explains the difference before pickup and in the pack. The light map and final visible Equipment lines were checked for both torch and wickrush candle. [Play evidence](Verification/MachineSystems/PackedLight20261215/README.md)
 
 ## December 15 · Seven notes, one trail menu
 

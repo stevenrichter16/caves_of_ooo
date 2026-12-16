@@ -532,6 +532,8 @@ namespace CavesOfOoo.Tests
                 string torchText = PanelText();
                 StringAssert.Contains("FLAME AND FUEL", torchText);
                 StringAssert.Contains("50/50", torchText);
+                StringAssert.Contains("about 167 turns", torchText);
+                StringAssert.Contains("no light", torchText);
                 StringAssert.Contains("hand or pack", torchText);
                 StringAssert.DoesNotContain("Cold resistance +50", torchText);
                 var full = r.UI.SelectedDecisionPresentation(out _, includeAllDetails: true);
@@ -540,6 +542,32 @@ namespace CavesOfOoo.Tests
                 Assert.That(full.Sections.Any(section => section.Heading == "Equipment comparison"));
                 Assert.That(new[] { sword, cloak, torch }.All(item => r.Pack.Contains(item)));
                 Assert.False(r.UI.ConsumePendingEverydayTurn());
+            }
+        }
+
+        [TestCase("Torch", "50/50", "167 turns")]
+        [TestCase("WickrushCandle", "24/24", "48 turns")]
+        public void LitPortableLightsFitTheEquipmentPanel(string blueprint, string amount, string duration)
+        {
+            using (var r = new Rig(false))
+            {
+                // Candles have no stack counter. Use the actual shipped item unchanged.
+                var item = r.Factory.CreateEntity(blueprint);
+                Assert.True(r.Pack.AddObject(item));
+                item.GetPart<LightSourcePart>().Enabled = true;
+                item.GetPart<ThermalPart>().Temperature = 450f;
+                r.Open();
+                Set(r.UI, "_equipmentGearFocus", true);
+                Set(r.UI, "_equipmentGearItem", item);
+                Call(r.UI, "Render");
+                RequireView(r);
+                var labels = VisibleLabels(r);
+                string visible = string.Join("\n", labels.Select(label => label.Content));
+                StringAssert.Contains(amount, visible);
+                StringAssert.Contains(duration, visible);
+                StringAssert.Contains("no light", visible);
+                StringAssert.Contains("hand or pack", visible);
+                AssertTextFits(labels.Single(label => label.Content.Contains(amount)));
             }
         }
 
