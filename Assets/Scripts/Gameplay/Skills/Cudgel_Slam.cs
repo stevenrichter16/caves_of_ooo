@@ -32,8 +32,9 @@ namespace CavesOfOoo.Skills
     /// <c>min(MAX_STUN_DURATION, max(1, cellsPushed + wallHits))</c>
     /// turns. Cooldown <see cref="COOLDOWN"/> turns.</para>
     /// </summary>
-    public class Cudgel_Slam : BaseSkillPart
+    public class Cudgel_Slam : AdjacentWeaponSkill
     {
+        protected override string WeaponAttribute => "Cudgel";
         public override string Name => nameof(Cudgel_Slam);
 
         public const int COOLDOWN = 50;
@@ -61,7 +62,7 @@ namespace CavesOfOoo.Skills
             var actor = ctx.Attacker;
 
             // Require a Cudgel-class weapon equipped (mirrors Conk).
-            var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Cudgel");
+            var weapon = EquippedWeapon(actor);
             if (weapon == null)
             {
                 MessageLog.Add(actor.GetDisplayName() + " needs a cudgel-class weapon to slam.");

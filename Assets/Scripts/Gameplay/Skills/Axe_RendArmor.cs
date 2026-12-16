@@ -25,8 +25,9 @@ namespace CavesOfOoo.Skills
     /// <para>Classification: <b>CoO-original Extension</b> per CLAUDE.md
     /// §4.2 — composes the existing ShatterArmorEffect's stacking model.</para>
     /// </summary>
-    public class Axe_RendArmor : BaseSkillPart
+    public class Axe_RendArmor : AdjacentWeaponSkill
     {
+        protected override string WeaponAttribute => "Axe";
         public override string Name => nameof(Axe_RendArmor);
 
         public const int COOLDOWN = 30;
@@ -51,7 +52,7 @@ namespace CavesOfOoo.Skills
             if (ctx == null || ctx.Attacker == null || ctx.Rng == null) return false;
             var actor = ctx.Attacker;
 
-            var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Axe");
+            var weapon = EquippedWeapon(actor);
             if (weapon == null)
             {
                 MessageLog.Add(actor.GetDisplayName() + " needs an axe equipped to rend armor.");

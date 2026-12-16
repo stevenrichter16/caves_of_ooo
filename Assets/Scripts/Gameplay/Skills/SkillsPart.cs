@@ -277,6 +277,24 @@ namespace CavesOfOoo.Skills
             return true;
         }
 
+        // Input previews and execution must agree on the first registered owner,
+        // including equipment grants and skills restored from older saves.
+        internal BaseSkillPart FindCommandSkill(string command, out ActivatedAbility ability)
+        {
+            ability = null;
+            var abilities = ParentEntity?.GetPart<ActivatedAbilitiesPart>();
+            if (abilities == null || string.IsNullOrEmpty(command)) return null;
+            foreach (var skill in SkillList)
+            {
+                if (skill == null || skill.ActivatedAbilityID == Guid.Empty) continue;
+                var entry = abilities.GetAbility(skill.ActivatedAbilityID);
+                if (entry == null || entry.Command != command) continue;
+                ability = entry;
+                return skill;
+            }
+            return null;
+        }
+
         /// <summary>
         /// WSP3.5 — Route an activated-ability command (e.g. "CommandConk")
         /// to the owning skill's <see cref="BaseSkillPart.OnCommand"/>
@@ -319,13 +337,9 @@ namespace CavesOfOoo.Skills
             var abilities = ParentEntity.GetPart<ActivatedAbilitiesPart>();
             if (abilities == null) return false;
 
-            for (int i = 0; i < SkillList.Count; i++)
+            var skill = FindCommandSkill(command, out var ability);
+            if (skill != null)
             {
-                var skill = SkillList[i];
-                if (skill == null || skill.ActivatedAbilityID == System.Guid.Empty) continue;
-                var ability = abilities.GetAbility(skill.ActivatedAbilityID);
-                if (ability == null || ability.Command != command) continue;
-
                 // Cooldown gate. Returning false here lets callers know
                 // the command was recognized but blocked — UI can show a
                 // "still cooling down" message instead of "unknown command".
@@ -509,6 +523,13 @@ namespace CavesOfOoo.Skills
             Cell sourceCell = e.GetParameter<Cell>("SourceCell");
             Cell targetCell = e.GetParameter<Cell>("TargetCell");
             int range = e.GetIntParameter("Range");
+
+            var intent = e.GetParameter<AdjacentAttackIntent>("AdjacentAttackIntent");
+            if (intent != null && !intent.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell))
+            {
+                MessageLog.Add("The situation changed. Choose your target again.");
+                return false; // Stop propagation without marking the action paid.
+            }
 
             // Route to the skill-command dispatcher. True = the cast
             // actually happened (cooldown applied inside). False covers

@@ -1,3 +1,7 @@
+## December 16 · Confirm an adjacent skill before hurting a bystander
+
+Changing the use of a tile need not change a relationship. A player beside a farmer can reconsider a targeted skill and resume trade. An earlier event listener cannot redirect the attack to a new occupant. This input check leaves NPC decisions, secondary contacts and faction policy intact. [Play evidence](Verification/MachineSystems/CombatCourtesy20261216/README.md)
+
 ## December 16 · What counts for Shank and Flurry
 
 Skill and ability details use the same authored text. The common range reader distinguishes one cell from several. The comparison covers the linked effects and the separate timing of reading and acting. [Play evidence](Verification/MachineSystems/CombatSkillTerms20261216/README.md)

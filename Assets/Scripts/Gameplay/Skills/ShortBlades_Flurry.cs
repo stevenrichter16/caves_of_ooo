@@ -31,8 +31,9 @@ namespace CavesOfOoo.Skills
     /// no per-target N-strike active. The mechanic uses CoO's existing
     /// PerformSingleAttack contract directly.</para>
     /// </summary>
-    public class ShortBlades_Flurry : BaseSkillPart
+    public class ShortBlades_Flurry : AdjacentWeaponSkill
     {
+        protected override string WeaponAttribute => "Piercing";
         public override string Name => nameof(ShortBlades_Flurry);
 
         public const int COOLDOWN = 35;
@@ -60,7 +61,7 @@ namespace CavesOfOoo.Skills
 
             // Require a Piercing-class weapon equipped (mirrors Shank's
             // gate — Flurry is Shank's high-damage cousin).
-            var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Piercing");
+            var weapon = EquippedWeapon(actor);
             if (weapon == null)
             {
                 MessageLog.Add(actor.GetDisplayName() + " needs a piercing-class weapon to flurry.");

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-When a non-hostile person stands beside you during a fight, does aiming an ability at their square give you the same chance to notice and reconsider as an ordinary action? Compare a visible neutral resident, a companion and a hostile using the same contact rules. Test cancellation, time and consequences. See CombatSkillTerms20261216/next-question.txt in the local run folder.
+At Tally a southwest Lunge immediately struck Darret and drew an 11 HP reply. Check direct reach attacks against the real first contact, a blocked line and a hidden square. Preserve free cancellation, immediate hostile attacks and skill costs. Use CombatCourtesy20261216/next-question.txt.
+
+## December 16 · Confirm an adjacent skill before hurting a bystander
+
+A direction after Flurry used to kill the farmer without asking. The new prompt names the person and skill. At Sill, Escape left Dovrin at 20/20 and the clock at 2490. After Continue the traveler opened Trade again. Accepting cost one turn. A hostile snake took the original action immediately. The check also covered a second traveler, a controller, hidden targets and changes during dispatch. Reach and area effects remain separate. [Play evidence](Verification/MachineSystems/CombatCourtesy20261216/README.md)
 
 ## December 16 · What counts for Shank and Flurry
 

@@ -23,8 +23,9 @@ namespace CavesOfOoo.Skills
     /// (<c>Docs/SKILL-ACTIVES-BRAINSTORM.md §Cudgel_Disarm</c>): "the
     /// only ability that mutates an enemy's equipment binding."</para>
     /// </summary>
-    public class Cudgel_Disarm : BaseSkillPart
+    public class Cudgel_Disarm : AdjacentWeaponSkill
     {
+        protected override string WeaponAttribute => "Cudgel";
         public override string Name => nameof(Cudgel_Disarm);
 
         public const int COOLDOWN = 50;
@@ -42,12 +43,34 @@ namespace CavesOfOoo.Skills
             };
         }
 
+        public override bool CanAttemptAttack(Entity actor, Entity target) =>
+            base.CanAttemptAttack(actor, target) && HeldWeapon(target) is Entity item && !item.HasPart<SpatialFootprintPart>();
+
+        static Entity HeldWeapon(Entity target)
+        {
+            // Find the target's first equipped melee weapon (preferring
+            // primary-hand). The Body.ForeachEquippedObject walk picks
+            // up every equipped item; we filter by MeleeWeaponPart.
+            Entity weaponEntity = null;
+            var body = target.GetPart<Body>();
+            if (body != null)
+            {
+                body.ForeachEquippedObject((item, bp) =>
+                {
+                    if (weaponEntity != null || item == null) return;
+                    if (item.GetPart<MeleeWeaponPart>() != null)
+                        weaponEntity = item;
+                });
+            }
+            return weaponEntity;
+        }
+
         public override bool OnCommand(SkillEventContext ctx)
         {
             if (ctx == null || ctx.Attacker == null) return false;
             var actor = ctx.Attacker;
 
-            var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Cudgel");
+            var weapon = EquippedWeapon(actor);
             if (weapon == null)
             {
                 MessageLog.Add(actor.GetDisplayName() + " needs a cudgel-class weapon to disarm.");
@@ -68,20 +91,7 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
-            // Find the target's first equipped melee weapon (preferring
-            // primary-hand). The Body.ForeachEquippedObject walk picks
-            // up every equipped item; we filter by MeleeWeaponPart.
-            Entity weaponEntity = null;
-            var body = target.GetPart<Body>();
-            if (body != null)
-            {
-                body.ForeachEquippedObject((item, bp) =>
-                {
-                    if (weaponEntity != null || item == null) return;
-                    if (item.GetPart<MeleeWeaponPart>() != null)
-                        weaponEntity = item;
-                });
-            }
+            var weaponEntity = HeldWeapon(target);
             if (weaponEntity == null)
             {
                 MessageLog.Add(target.GetDisplayName() + " has no weapon to disarm.");

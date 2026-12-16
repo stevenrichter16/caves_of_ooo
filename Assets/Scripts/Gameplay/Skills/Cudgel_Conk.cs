@@ -18,8 +18,9 @@ namespace CavesOfOoo.Skills
     /// turns even on a natural miss, but never through a full parry (the conk is the targeted-
     /// strike effect). Cooldown <see cref="COOLDOWN"/> turns.</para>
     /// </summary>
-    public class Cudgel_Conk : BaseSkillPart
+    public class Cudgel_Conk : AdjacentWeaponSkill
     {
+        protected override string WeaponAttribute => "Cudgel";
         public override string Name => nameof(Cudgel_Conk);
 
         public const int COOLDOWN = 10;
@@ -50,7 +51,7 @@ namespace CavesOfOoo.Skills
             var actor = ctx.Attacker;
 
             // Require a Cudgel-class weapon equipped.
-            var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Cudgel");
+            var weapon = EquippedWeapon(actor);
             if (weapon == null)
             {
                 MessageLog.Add(actor.GetDisplayName() + " needs a cudgel-class weapon to conk.");

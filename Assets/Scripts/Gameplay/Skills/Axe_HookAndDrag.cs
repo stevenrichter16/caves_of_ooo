@@ -27,8 +27,9 @@ namespace CavesOfOoo.Skills
     /// <see cref="HookedEffect"/> is applied to the target with this
     /// actor as the Hooker. Cooldown <see cref="COOLDOWN"/> turns.</para>
     /// </summary>
-    public class Axe_HookAndDrag : BaseSkillPart
+    public class Axe_HookAndDrag : AdjacentWeaponSkill
     {
+        protected override string WeaponAttribute => "Axe";
         public override string Name => nameof(Axe_HookAndDrag);
 
         public const int COOLDOWN = 50;
@@ -55,7 +56,7 @@ namespace CavesOfOoo.Skills
             var actor = ctx.Attacker;
 
             // Require an Axe-class weapon equipped.
-            var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Axe");
+            var weapon = EquippedWeapon(actor);
             if (weapon == null)
             {
                 MessageLog.Add(actor.GetDisplayName() + " needs an axe equipped to hook.");

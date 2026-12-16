@@ -2,6 +2,65 @@ using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Skills
 {
+    /// A direct attack on the creature returned by FindAdjacentSkillTarget.
+    /// Check requirements without dispatching an event, spending a resource or rolling.
+    /// Other uses of adjacent cells (movement, help, area effects) are separate.
+    public interface IAdjacentAttackSkill
+    {
+        bool CanAttemptAttack(Entity actor, Entity target);
+    }
+
+    public abstract class AdjacentWeaponSkill : BaseSkillPart, IAdjacentAttackSkill
+    {
+        protected abstract string WeaponAttribute { get; }
+        protected MeleeWeaponPart EquippedWeapon(Entity actor) =>
+            SkillCombatHelpers.FindEquippedWeaponOfClass(actor, WeaponAttribute);
+
+        public virtual bool CanAttemptAttack(Entity actor, Entity target) => EquippedWeapon(actor) != null;
+    }
+
+    // Transient player input only. Nothing about targeting is written to a save.
+    // Check again inside the command event because earlier Parts may change the
+    // occupant, grant equipment or change relationships during dispatch.
+    internal sealed class AdjacentAttackIntent
+    {
+        public readonly Entity Actor, Target;
+        public readonly Zone Zone;
+        public readonly Cell Source, Contact;
+        public readonly ActivatedAbility Ability;
+        public readonly string Command;
+        readonly IAdjacentAttackSkill skill;
+        readonly bool hostile, ready;
+        public bool NeedsConfirmation => !hostile && ready;
+
+        public AdjacentAttackIntent(Entity actor, Zone zone, Cell source, Cell contact, Entity target,
+            ActivatedAbility ability, IAdjacentAttackSkill attack)
+        {
+            Actor = actor;
+            Zone = zone;
+            Source = source;
+            Contact = contact;
+            Target = target;
+            Ability = ability;
+            Command = ability.Command;
+            skill = attack;
+            hostile = FactionManager.IsHostile(actor, target);
+            ready = attack.CanAttemptAttack(actor, target);
+        }
+
+        public bool IsCurrent(Entity actor, Zone zone, string command, Cell source, Cell contact)
+        {
+            if (actor != Actor || zone != Zone || command != Command || Source != source || Contact != contact
+                || zone.GetEntityCell(actor) != source || Ability.Command != Command || !Ability.IsUsable
+                || Ability.TargetingMode != AbilityTargetingMode.AdjacentCell) return false;
+            var skills = actor.GetPart<SkillsPart>();
+            return skills != null && ReferenceEquals(skills.FindCommandSkill(Command, out var entry), skill)
+                && entry == Ability && WorldResourceActions.DisclosedGroundOccupant(Target, zone, contact)
+                && SkillCombatHelpers.FindAdjacentSkillTarget(actor, zone, contact, out _) == Target
+                && hostile == FactionManager.IsHostile(actor, Target) && ready == skill.CanAttemptAttack(actor, Target);
+        }
+    }
+
     /// <summary>
     /// WSP3.3 — Shared helper utilities for skill combat-event handlers.
     /// Each helper is a single-responsibility static method that multiple

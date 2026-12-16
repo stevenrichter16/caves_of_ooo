@@ -5,6 +5,7 @@ using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
+using CavesOfOoo.Skills;
 using UnityEngine;
 
 namespace CavesOfOoo.Rendering
@@ -4356,12 +4357,76 @@ namespace CavesOfOoo.Rendering
             _lastMoveTime = Time.time;
         }
 
+        private AdjacentAttackIntent _skillAttack;
+
+        private void CancelDirectionalAttack(string message)
+        {
+            _pendingAbility = null;
+            _inputState = InputState.Normal;
+            MessageLog.Add(message);
+            SyncHotbarState();
+        }
+
         private void ResolveAbilityCommand(ActivatedAbility ability, Cell sourceCell, int dx, int dy, Cell targetCell)
         {
-            if (ability == null || sourceCell == null || CurrentZone == null)
-                return;
+            if (ability == null || sourceCell == null || CurrentZone == null) return;
+            AdjacentAttackIntent intent = null;
+            var skills = PlayerEntity?.GetPart<SkillsPart>();
+            if (skills != null && skills.FindCommandSkill(ability.Command, out var registered) is IAdjacentAttackSkill attack)
+            {
+                if (registered != ability || !ability.IsUsable || ability.TargetingMode != AbilityTargetingMode.AdjacentCell
+                    || CurrentZone.GetEntityCell(PlayerEntity) != sourceCell || targetCell == null)
+                {
+                    CancelDirectionalAttack("Choose the skill and direction again.");
+                    return;
+                }
+                var target = SkillCombatHelpers.FindAdjacentSkillTarget(PlayerEntity, CurrentZone, targetCell, out _);
+                if (!WorldResourceActions.DisclosedGroundOccupant(target, CurrentZone, targetCell))
+                {
+                    CancelDirectionalAttack("No visible target there.");
+                    return;
+                }
+                // Let the original skill explain a missing requirement for free.
+                intent = new AdjacentAttackIntent(PlayerEntity, CurrentZone, sourceCell, targetCell, target, ability, attack);
+                if (intent.NeedsConfirmation)
+                {
+                    _skillAttack = intent;
+                    OpenAttackConfirmation(target);
+                    return;
+                }
+            }
+            DispatchAbilityCommand(ability, sourceCell, dx, dy, targetCell, intent);
+        }
 
+        private void ResolveSkillAttackConfirmation(bool confirmed, Entity expected)
+        {
+            var request = _skillAttack;
+            _skillAttack = null;
+            ExitCenteredPopupOverlayViewToGameplay();
+            if (!confirmed)
+            {
+                CancelDirectionalAttack("You decide against it.");
+                return;
+            }
+
+            if (expected != request.Target || _pendingAbility != request.Ability
+                || !request.IsCurrent(PlayerEntity, CurrentZone, request.Command, request.Source, request.Contact))
+            {
+                CancelDirectionalAttack("The situation changed. Choose your target again.");
+                return;
+            }
+
+            // Never fall through to the dialogue attack. The original command
+            // owns equipment checks, provocation, effects, time and cooldown.
+            DispatchAbilityCommand(request.Ability, request.Source, request.Contact.X - request.Source.X,
+                request.Contact.Y - request.Source.Y, request.Contact, request);
+        }
+
+        private void DispatchAbilityCommand(ActivatedAbility ability, Cell sourceCell, int dx, int dy, Cell targetCell,
+            AdjacentAttackIntent intent)
+        {
             var cmd = GameEvent.New(ability.Command);
+            if (intent != null) cmd.SetParameter("AdjacentAttackIntent", (object)intent);
             cmd.SetParameter("Zone", (object)CurrentZone);
             cmd.SetParameter("RNG", (object)_combatRng);
             cmd.SetParameter("SourceCell", (object)sourceCell);
@@ -4915,6 +4980,11 @@ namespace CavesOfOoo.Rendering
             var target = _pendingAttackTarget;
             _pendingAttackTarget = null;
 
+            if (_skillAttack != null)
+            {
+                ResolveSkillAttackConfirmation(confirmed, target);
+                return;
+            }
             if(_vaultAttackConfirmation){ResolveVaultAttackConfirmation(confirmed,target);return;}
 
             if (confirmed)
@@ -4929,6 +4999,12 @@ namespace CavesOfOoo.Rendering
             ExitCenteredPopupOverlayViewToGameplay();
         }
 
+        private string AttackQuestion(Entity target)
+        {
+            string name = target != null ? target.GetDisplayName() : "this creature";
+            return _skillAttack == null ? $"Attack {name}?" : $"Use {GetAbilityDisplayName(_skillAttack.Ability)} on {name}?";
+        }
+
         private void RenderAttackConfirmation(Entity target)
         {
             if (UseAuxiliaryLedger) { RenderLedgerAttackConfirmation(target); return; }
@@ -4936,8 +5012,7 @@ namespace CavesOfOoo.Rendering
             var tilemap = DialogueUI.Tilemap;
             var bgTilemap = DialogueUI.BgTilemap;
 
-            string name = target != null ? target.GetDisplayName() : "this creature";
-            string prompt = "Really attack " + name + (NativeGamepadInput.IsConnected ? "? (A yes / B no)" : "? (y/n)");
+            string prompt = AttackQuestion(target) + (NativeGamepadInput.IsConnected ? " (A yes / B no)" : " (y/n)");
 
             _confirmW = prompt.Length + 4;
             _confirmH = 3;

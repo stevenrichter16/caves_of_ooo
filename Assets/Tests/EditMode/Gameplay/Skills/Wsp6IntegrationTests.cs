@@ -885,8 +885,9 @@ namespace CavesOfOoo.Tests
         // SLAM → STUN → BLOCKED-ACTION chain (gameplay impact end-to-end)
         // ════════════════════════════════════════════════════════════════
 
-        [Test]
-        public void SlamStunsTarget_ThenStunBlocksActionOnRealBeginTakeAction()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void SlamStunsTarget_ThenStunBlocksActionOnRealBeginTakeAction(bool visible)
         {
             // The full gameplay loop: actor slams target → target Stunned →
             // target's next BeginTakeAction is blocked by the Stun's
@@ -905,6 +906,12 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(defender.GetPart<StatusEffectsPart>().HasEffect<StunnedEffect>(),
                 "Pre-condition: Slam applied Stunned.");
 
+            // Observe the actual landing square. The stun still blocks an unseen
+            // NPC, but only visible subjects should disclose the skipped action.
+            zone.GetEntityCell(defender).IsVisible = visible;
+            defender.GetPart<RenderPart>().Visible = true;
+            MessageLog.Clear();
+
             // Now fire BeginTakeAction on the defender — the StatusEffectsPart's
             // AllowAction loop should report blocked. Returns false from
             // FireEventAndRelease (the event is "Handled" — turn skipped).
@@ -917,12 +924,10 @@ namespace CavesOfOoo.Tests
                 "If true, the Stunned effect's AllowAction()=false isn't being honored " +
                 "by the real turn-flow event — meaning Slam's Stun does nothing in-game.");
 
-            // Sanity: the message-log carries the "cannot act" line.
-            bool foundCannotAct = false;
+            int reports = 0;
             foreach (var msg in MessageLog.GetRecent(20))
-                if (msg.Contains("cannot act")) foundCannotAct = true;
-            Assert.IsTrue(foundCannotAct,
-                "Expected a 'cannot act' message in the log when Stunned blocks the turn.");
+                if (msg.Contains("stunned and cannot act")) reports++;
+            Assert.AreEqual(visible ? 1 : 0, reports);
         }
 
         // ════════════════════════════════════════════════════════════════

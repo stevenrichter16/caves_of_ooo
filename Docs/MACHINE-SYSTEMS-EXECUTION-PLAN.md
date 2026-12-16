@@ -1,3 +1,7 @@
+## December 16 · Confirm an adjacent skill before hurting a bystander
+
+CombatCourtesy20261216 records a Flurry that killed a Sill farmer after a seed sale. After the change the traveler declined, continued and traded with him. At Tally a cancelled Follow Through left the peaceful route open. The hostile Morrowfast control was immediate. All 1,019 focused cases passed. Lunge uses a separate line and remains open. [Play evidence](Verification/MachineSystems/CombatCourtesy20261216/README.md)
+
 ## December 16 · What counts for Shank and Flurry
 
 CombatSkillTerms20261216 follows the Morrowfast comparison in CombatReply20261216. Shank and Flurry now explain the difference between missing HP, a negative effect and a repeated attempt. Review used a private Mac, actual skill choices and Continue. No change to combat rules or saved data. [Play evidence](Verification/MachineSystems/CombatSkillTerms20261216/README.md)

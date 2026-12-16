@@ -42,8 +42,7 @@ namespace CavesOfOoo.Rendering
             _attackLedger ??= LedgerModalView.Create(transform, "AttackConfirmationLedger");
             _attackLedger.Begin(WorldActionMenuUI.PopupCamera, 624, 231);
             _attackLedger.Card("Confirm attack", NativeGamepadInput.IsConnected ? "A Attack    B Cancel" : "Y Attack    N or Esc Cancel");
-            string name = target != null ? target.GetDisplayName() : "this creature";
-            _attackLedger.Label(new Rect(24, 74, 576, 47), $"Attack {name}?", LInk, 22, fit: true);
+            _attackLedger.Label(new Rect(24, 74, 576, 47), AttackQuestion(target), LInk, 22, fit: true);
             _attackLedger.Row(CancelAttackRow, "Cancel", false, NativeGamepadInput.IsConnected ? "B" : "N");
             _attackLedger.Row(ConfirmAttackRow, "Attack", false, NativeGamepadInput.IsConnected ? "A" : "Y");
             _attackLedger.End();

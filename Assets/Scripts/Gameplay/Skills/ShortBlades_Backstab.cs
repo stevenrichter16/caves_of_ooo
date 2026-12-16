@@ -30,8 +30,9 @@ namespace CavesOfOoo.Skills
     /// <para>Classification: <b>CoO-original Extension</b> per CLAUDE.md
     /// §4.2.</para>
     /// </summary>
-    public class ShortBlades_Backstab : BaseSkillPart
+    public class ShortBlades_Backstab : AdjacentWeaponSkill
     {
+        protected override string WeaponAttribute => "Piercing";
         public override string Name => nameof(ShortBlades_Backstab);
 
         public const int COOLDOWN = 20;
@@ -67,7 +68,7 @@ namespace CavesOfOoo.Skills
             if (ctx == null || ctx.Attacker == null || ctx.Rng == null) return false;
             var actor = ctx.Attacker;
 
-            var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Piercing");
+            var weapon = EquippedWeapon(actor);
             if (weapon == null)
             {
                 MessageLog.Add(actor.GetDisplayName() + " needs a piercing-class weapon to backstab.");

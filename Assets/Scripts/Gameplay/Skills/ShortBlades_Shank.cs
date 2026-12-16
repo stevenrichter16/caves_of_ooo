@@ -35,8 +35,9 @@ namespace CavesOfOoo.Skills
     /// (instead of Qud's `Combat.MeleeAttackWithWeapon` per-call
     /// pen-bonus parameter) to thread the temporary buff cleanly.</para>
     /// </summary>
-    public class ShortBlades_Shank : BaseSkillPart
+    public class ShortBlades_Shank : AdjacentWeaponSkill
     {
+        protected override string WeaponAttribute => "Piercing";
         public override string Name => nameof(ShortBlades_Shank);
 
         public const int COOLDOWN = 10;
@@ -81,7 +82,7 @@ namespace CavesOfOoo.Skills
             var actor = ctx.Attacker;
 
             // Require a Piercing-class weapon equipped.
-            var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Piercing");
+            var weapon = EquippedWeapon(actor);
             if (weapon == null)
             {
                 MessageLog.Add(actor.GetDisplayName() + " needs a piercing-class weapon to shank.");

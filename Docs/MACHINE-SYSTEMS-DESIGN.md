@@ -1,3 +1,7 @@
+## December 16 · Confirm an adjacent skill before hurting a bystander
+
+Ten direct adjacent skills use the same visible contact when asking for consent and when acting. A non-hostile target gets a named question. Enemies retain one-direction attacks. Hidden contacts and empty squares give the same free refusal. Help, recruitment, movement and area effects keep their own rules. [Play evidence](Verification/MachineSystems/CombatCourtesy20261216/README.md)
+
 ## December 16 · What counts for Shank and Flurry
 
 Before committing a direction the player can read which visible conditions matter. Bleeding counts once for Shank. Missing HP and Soaked alone do not count. Flurry attempts up to three strikes against the chosen target. Repeated bleeding may strengthen one effect. Use the same descriptions before and after learning. Keep the range and cooldown in the shared reader. [Play evidence](Verification/MachineSystems/CombatSkillTerms20261216/README.md)
