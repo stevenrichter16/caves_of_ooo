@@ -1,3 +1,7 @@
+## December 16 · Can a grip come back after a shove?
+
+A close encounter now gives terrain a visible role. An open square behind the holder lets a shove break its grip. A blocked shove leaves it holding on. A traveler without a spell can try Strength once per tick or fight in place. Both Riverwardens use the same rules for contact and the route to water. [Play record and limits](Verification/MachineSystems/CombatGrip20261216/README.md).
+
 ## December 16 · Where did the other two HP go?
 
 When deciding whether to wait, retreat or treat a condition, the traveler can now see what a shock, lingering gas dose or active infection actually cost. The cause and timing of each injury remain distinct from natural recovery, a missed action or a change in symptoms. [Play record and limits](Verification/MachineSystems/CombatAftershock20261216/README.md).

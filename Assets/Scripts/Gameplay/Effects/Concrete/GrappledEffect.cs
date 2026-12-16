@@ -9,8 +9,8 @@ namespace CavesOfOoo.Core
     /// Strength contest against the grappler, one roll per tick (repeating the key in the
     /// same tick does not re-roll). Winning frees the bearer and the move goes ahead.
     ///
-    /// <para>The grip ends when the grappler dies, leaves, or is no longer adjacent
-    /// (checked each turn start). A constrictor's grip also squeezes for
+    /// <para>The grip ends when the grappler dies, loses the ability to act, or loses
+    /// contact. A constrictor's grip also squeezes for
     /// <see cref="SqueezeDamage"/> at the start of each of the bearer's turns. The
     /// grappler is recorded by ID (a reference would write its body into the save).</para>
     ///
@@ -47,28 +47,61 @@ namespace CavesOfOoo.Core
             return null;
         }
 
-        bool Holds(Entity bearer, out Entity grappler)
+        // A haul advances two bodies in order. Only this pair may temporarily
+        // separate between those moves. No transient movement state is saved.
+        [NonSerialized] internal bool Hauling;
+
+        internal static bool CanHold(Entity holder, Entity bearer)
+            => holder?.SpatialZone != null && holder.SpatialZone == bearer?.SpatialZone
+                && holder.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(holder)
+                && holder.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true;
+
+        bool Holds(Entity bearer, Entity holder)
+            => CanHold(holder, bearer) && (Hauling || SpatialQuery.Distance(bearer.SpatialZone, bearer, holder) == 1);
+
+        internal void CheckContact(Entity bearer, Entity holder)
         {
-            grappler = FindGrappler(bearer);
-            return grappler != null && grappler.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(grappler)
-                && SpatialQuery.Distance(bearer.SpatialZone, bearer, grappler) == 1;
+            if (!Broken && !Holds(bearer, holder)) Release(bearer);
+        }
+
+        internal void Release(Entity bearer, bool duringMoveCheck = false, bool escaped = false)
+        {
+            if (Broken) return;
+            Broken = true;
+            Duration = 0;
+            if (!CombatSystem.IsDeathHandled(bearer))
+            {
+                if (escaped)
+                    MessageLog.AddObserved(bearer, bearer.HasTag("Player") ? "You tear free of the grip." : bearer.GetDisplayName() + " tears free.");
+                else ReportFreedom(bearer);
+            }
+            // BeforeMove is iterating this list. The ordinary end-turn sweep
+            // handles that path. Elsewhere remove the stale status immediately.
+            if (!duringMoveCheck) bearer.GetPart<StatusEffectsPart>()?.RemoveEffect(this);
         }
 
         public override void OnApply(Entity target)
         {
-            var grappler = FindGrappler(target);
-            ReportOnset(target, (grappler?.GetDisplayName() ?? "Something") + (target.HasTag("Player") ? " seizes you!" : " seizes " + target.GetDisplayName() + "!"));
+            var holder = FindGrappler(target);
+            string who = MessageLog.CanObserve(holder) ? MessageLog.CombatName(holder, target, target.SpatialZone) : "Something";
+            ReportObservedOnset(target, who + (target.HasTag("Player") ? " seizes you!" : " seizes " + target.GetDisplayName() + "!"));
         }
 
-        public override void OnRemove(Entity target)
-            => ReportRemoval(target.HasTag("Player") ? "You are free of the grip." : target.GetDisplayName() + " is free of the grip.");
+        void ReportFreedom(Entity target)
+            => ReportObservedRemoval(target, target.HasTag("Player") ? "You are free of the grip." : target.GetDisplayName() + " is free of the grip.");
 
-        public override bool HoldsInPlace(Entity target) => !Broken && Holds(target, out _);
+        public override void OnRemove(Entity target)
+        {
+            if (!Broken) ReportFreedom(target);
+        }
+
+        public override bool HoldsInPlace(Entity target) => !Broken && Holds(target, FindGrappler(target));
 
         public override bool AllowMovement(Entity target)
         {
             if (Broken) return true;
-            if (!Holds(target, out var grappler)) { Broken = true; Duration = 0; return true; }
+            var grappler = FindGrappler(target);
+            if (!Holds(target, grappler)) { Release(target, duringMoveCheck: true); return true; }
             int tick = WorldClock.CurrentTick;
             if (LastAttemptTick == tick) return false;
             LastAttemptTick = tick;
@@ -77,24 +110,28 @@ namespace CavesOfOoo.Core
             if (mine > theirs)
             {
                 Record("GrappleBroken", target, grappler, mine, theirs);
-                Broken = true; Duration = 0;
-                MessageLog.Add(target.HasTag("Player") ? "You tear free of " + grappler.GetDisplayName() + "'s grip." : target.GetDisplayName() + " tears free.");
+                Release(target, duringMoveCheck: true, escaped: true);
                 return true;
             }
             Record("GrippedFast", target, grappler, mine, theirs);
-            MessageLog.Add(target.HasTag("Player") ? "You strain against " + grappler.GetDisplayName() + "'s grip." : target.GetDisplayName() + " strains against the grip.");
+            MessageLog.AddObserved(target, target.HasTag("Player")
+                ? "You're still held. You can attack now or try moving next turn."
+                : target.GetDisplayName() + " strains against the grip.");
             return false;
         }
 
         public override void OnTurnStart(Entity target)
         {
             if (Broken) return;
-            if (!Holds(target, out var grappler)) { Broken = true; Duration = 0; return; }
-            if (SqueezeDamage <= 0) return;
+            var grappler = FindGrappler(target);
+            CheckContact(target, grappler);
+            if (Broken || SqueezeDamage <= 0) return;
             Record("Squeezed", target, grappler, SqueezeDamage, 0);
-            MessageLog.Add(grappler.GetDisplayName() + (target.HasTag("Player") ? " squeezes you." : " squeezes " + target.GetDisplayName() + "."));
-            CombatSystem.ApplyDamage(target, SqueezeDamage, grappler, target.SpatialZone);
+            ApplyPeriodicDamage(target, new Damage(SqueezeDamage), grappler, target.SpatialZone, "constriction");
         }
+
+        internal void Drown(Entity target, Entity holder, int amount)
+            => ApplyPeriodicDamage(target, new Damage(amount), holder, target.SpatialZone, "drowning");
 
         public override bool OnStack(Effect incoming) => true; // one grip at a time; the first holds
 

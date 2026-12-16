@@ -525,6 +525,8 @@ namespace CavesOfOoo.Core
 
             if (e.ID == "AfterMove")
             {
+                var hold = GetEffect<GrappledEffect>();
+                hold?.CheckContact(ParentEntity, hold.FindGrappler(ParentEntity));
                 PlayerSeatService.AfterMovement(ParentEntity);
                 EquipmentBraceEffect.CancelOnMovement(ParentEntity);
                 return true;
@@ -614,6 +616,8 @@ namespace CavesOfOoo.Core
                 {
                     string subject = ParentEntity.HasTag("Player") ? "You are " : ParentEntity.GetDisplayName() + " is ";
                     MessageLog.AddObserved(ParentEntity, subject + _effects[i].DisplayName + " and cannot act!");
+                    // A one-turn disable may expire before the victim acts.
+                    ParentEntity.GetPart<GrapplePart>()?.ReleaseHolds();
                     e.Handled = true;
                     return false;
                 }

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Try to get out of a grapple. Compare an actual squeeze, failed and successful escape attempts, moving the grappler out of reach and disabling it. Check turns spent, visible identities, health changes and a fresh Continue. Compare a holding creature that does not squeeze. Keep contact with a cloud and damage from liquid coatings separate.
+Check injury and healing from liquid coatings. Compare a harmful coating with the same liquid on the ground, natural recovery, a resisted dose and a non-damaging coating. Use the six shipped signed per-turn definitions and a fresh Continue. Keep contact with a gas cloud separate.
+
+## December 16 · Can a grip come back after a shove?
+
+**Attempt.** Escape a canopy strangler at 11 HP. **Before.** A stunned holder could still squeeze, and a creature shoved away could walk back and restore the old hold. **Change.** Release the grip when contact breaks or the holder cannot act. Show actual squeeze and drowning losses. A failed Strength check explains what can still be done. **Example.** Jet Blast with space behind the creature freed the traveler. A wall kept the creature in place and the same grip cost another 4 HP. [Play record and limits](Verification/MachineSystems/CombatGrip20261216/README.md).
 
 ## December 16 · Where did the other two HP go?
 

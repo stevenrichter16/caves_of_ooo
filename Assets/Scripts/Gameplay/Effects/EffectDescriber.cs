@@ -133,8 +133,10 @@ namespace CavesOfOoo.Core
                 case RootedEffect rt:
                     return "Rooted" + ForTurns(rt.Duration) + " - cannot walk."
                         + (rt.Owner?.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true ? "" : " Can attack in place.");
-                case GrappledEffect:
-                    return "Held - moving tests Strength once per turn. Adjacent attacks do not use that attempt.";
+                case GrappledEffect grip:
+                    return "Held - try to move once per turn to test Strength. You can still attack."
+                        + (grip.SqueezeDamage > 0 ? " The grip deals damage each turn." : "")
+                        + " Break the grip by separating or disabling the holder.";
                 case HobbledEffect hb:
                     return "Hobbled - -3 DV (easier to hit)" + ForTurns(hb.Duration) + ".";
                 case WeakenedEffect wk:

@@ -1,3 +1,7 @@
+## December 16 · Can a grip come back after a shove?
+
+A successful separation or a full disable ends the grip. The holder cannot reclaim it just by walking back. Two-body hauls recheck the second destination after the first landing. The final focused run had 1,223 passes and one optional generator skipped. Private Mac only. Next compare harmful and restorative liquid coatings. [Play record and limits](Verification/MachineSystems/CombatGrip20261216/README.md).
+
 ## December 16 · Where did the other two HP go?
 
 The earlier 5-point Arc Bolt did not explain all 7 HP lost by a snake. A separate 2-point shock can now be read when it lands. Lingering gas poisoning and fungal infection use the same rule. All 1,158 focused checks passed, plus three private Continue comparisons and a separate traveler-copy check. No public build. Next check escape and contact during a grapple. [Play record and limits](Verification/MachineSystems/CombatAftershock20261216/README.md).
