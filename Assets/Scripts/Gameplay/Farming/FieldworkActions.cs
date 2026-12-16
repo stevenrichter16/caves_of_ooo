@@ -7,6 +7,19 @@ namespace CavesOfOoo.Core
         internal const string TillCommand = "TillSoil";
         internal const int TillReach = 1;
 
+        // A standing fixture occupies the soil even when you can walk through it.
+        // A dropped kit (including a packed hearth) is just a loose item.
+        internal static bool CoversSoil(Entity owner) =>
+            owner.GetPart<InstallablePart>()?.State == InstallablePart.Installed
+            || (PlacementCheck.ReservesGround(owner) && owner.GetPart<PhysicsPart>()?.Takeable == false);
+
+        internal static bool SoilCovered(Cell cell)
+        {
+            foreach (var owner in cell.Occupants)
+                if (CoversSoil(owner)) return true;
+            return false;
+        }
+
         internal static bool CanUseHoe(Entity actor, Entity tool, Zone zone) =>
             WorldResourceActions.ActorCurrent(actor, zone)
             && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true

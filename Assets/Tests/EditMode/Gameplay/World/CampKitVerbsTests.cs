@@ -220,16 +220,23 @@ namespace CavesOfOoo.Tests
 
         [TestCaseSource(nameof(MovableBlueprints))]
         public void ANewFireAfterSetDownLeavesTheOriginalKitPacked(string blueprint)
+            => AssertLateOccupantKeepsKitPacked(blueprint, "FieldCampfire");
+
+        [TestCaseSource(nameof(MovableBlueprints))]
+        public void ANewCropAfterSetDownLeavesTheOriginalKitPacked(string blueprint)
+            => AssertLateOccupantKeepsKitPacked(blueprint, "CandyCarrotCrop");
+
+        void AssertLateOccupantKeepsKitPacked(string blueprint, string occupant)
         {
             SeeCampGround();
             PrepareKitGround(blueprint);
             var kit = Carry(blueprint);
             var command = SetDownRow(kit, "east");
-            Entity fire = null;
-            Actor.AddPart(new AfterFieldPlacement { OnPlaced = () => fire = Place("FieldCampfire", AX + 1, AY) });
+            Entity incoming = null;
+            Actor.AddPart(new AfterFieldPlacement { OnPlaced = () => incoming = Place(occupant, AX + 1, AY) });
             Assert.False(Act(kit, command));
-            Assert.NotNull(fire);
-            Assert.AreSame(Zone.GetCell(AX + 1, AY), Zone.GetEntityCell(fire));
+            Assert.NotNull(incoming);
+            Assert.AreSame(Zone.GetCell(AX + 1, AY), Zone.GetEntityCell(incoming));
             Assert.AreEqual(1, Pack.Objects.Count(e => e == kit));
             Assert.Null(Zone.GetEntityCell(kit));
             Assert.False(InstallationMarkerPart.Retains(kit));

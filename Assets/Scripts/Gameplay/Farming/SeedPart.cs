@@ -60,8 +60,8 @@ namespace CavesOfOoo.Core
                     if (reason != null)
                     {
                         var blocked = actions.AddDisabled("Plant", "plant here", code, reason, 'p', 20);
-                        // Standing liquid blocks the whole spot. Explain it once, even with many seed types.
-                        if (code == "flooded" && RouteWorkMenu.Visible(standing))
+                        // Explain a blocked spot once, even with many seed types.
+                        if ((code == "flooded" || code == "covered") && RouteWorkMenu.Visible(standing))
                             blocked.AtCell(standing.X, standing.Y).Shared = true;
                     }
                     else
@@ -126,6 +126,8 @@ namespace CavesOfOoo.Core
             // Ordinary seeds skip tilling, but still need access to the soil. Moisture alone is fine.
             if (cell.HasObjectWithPart<LiquidPoolPart>())
                 return ("flooded", "This spot is flooded. Plant on the bank.");
+            if (FieldworkActions.SoilCovered(cell))
+                return ("covered", "The soil is covered. Choose an open spot to plant.");
             if ((RequireCultivatedSoil || adjacent) && CultivatedSoilPart.ExactBed(zone, cell) == null)
                 return ("not_cultivated", "This seed needs tilled soil. Use a hoe or choose a prepared bed.");
             return (null, null);

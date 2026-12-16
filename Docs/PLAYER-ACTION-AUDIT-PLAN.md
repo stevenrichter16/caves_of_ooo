@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the camp garden, try using the cleared bed for camp space after harvest. Compare the same empty spot before tilling and after harvest, then an occupied bed. Can you put down a portable kit, take it back and sow again? Check how C and the kit explain any refusal. Preserve existing crops, reserve ownership and the bed’s rain history. Start with CampGarden20261213/first-cut and the earlier seed-direction evidence.
+In the Grovelands, try walking into the sinkhole rim and inspect the same spot. Compare a cave stalagmite and a clear step. Can the traveler tell why a step failed without revealing an unseen route or filling the log?
+
+## December 15 · Sharing a garden bed with camp gear
+
+The C menu and packed seed both allowed planting beneath an installed camp still. Transplanting could also put a crop there. The bed now identifies visible cover and the seed offers the other open bed. Lifting the still makes room for planting again without resetting the rain window. [Play evidence](Verification/MachineSystems/GardenCamp20261215/README.md)
 
 ## December 15 · Examining a cloud over mire
 

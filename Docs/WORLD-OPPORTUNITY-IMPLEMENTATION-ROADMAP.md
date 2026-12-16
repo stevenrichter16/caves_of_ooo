@@ -1,3 +1,7 @@
+## December 15 · Sharing a garden bed with camp gear
+
+Let a traveler change the purpose of the same patch of ground without buying or preparing another bed. Recheck both action orders before spending the seed or installing a kit. Other locations and machines keep their own rules. [Play evidence](Verification/MachineSystems/GardenCamp20261215/README.md)
+
 ## December 15 · Examining a cloud over mire
 
 Compare a free inspection and a wait with the existing fan and bellows. Contact risk remains visible as the cloud changes. No new simulation or machine capability is claimed. [Play evidence](Verification/MachineSystems/CloudContact20261215/README.md)

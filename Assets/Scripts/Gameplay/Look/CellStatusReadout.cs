@@ -346,7 +346,7 @@ namespace CavesOfOoo.Core
             // never legitimately differ from them (adversarial review S1),
             // so the signature no longer offers a way to desync.
             var state = zone.TileState.Get(cell.X, cell.Y);
-            bool preparedBed = HasDisclosedPreparedBed(zone, cell);
+            string plantingBed = DisclosedPlantingBed(zone, cell);
             bool deck = MorrowfastSceneRuntime.BridgeAnchorDisclosed(cell)
                 && MorrowfastSceneRuntime.BridgeDeckAt(cell)?.GetPart<RenderPart>()?.Visible == true;
             workshopVerge = CinderholdLoadingVerge.IsMarked(cell);
@@ -357,12 +357,12 @@ namespace CavesOfOoo.Core
             string fishActivity = includeFishActivity ? FishPond.DescribeVisibleActivity(zone, cell, WorldClock.CurrentTick) : null;
             if (state == null)
             {
-                if (!deck && !preparedBed && loadingVerge == null && fishActivity == null && poisonGas == null) return null;
+                if (!deck && plantingBed == null && loadingVerge == null && fishActivity == null && poisonGas == null) return null;
                 var visible = new List<string>();
                 if (deck) visible.Add("bridge deck");
                 if (loadingVerge != null) visible.Add(loadingVerge);
                 if (poisonGas != null) visible.Add(poisonGas);
-                if (preparedBed) visible.Add("prepared planting bed");
+                if (plantingBed != null) visible.Add(plantingBed);
                 if (fishActivity != null) visible.Add(fishActivity);
                 return visible;
             }
@@ -397,7 +397,7 @@ namespace CavesOfOoo.Core
                 parts.Add(TileStateCatalog.DisplayName(state.Cloud) + " cloud"
                     + FormatTurns(state.CloudTurns, withCounts)
                     + (state.Cloud == "veil-mist" && state.CloudTurns > 0 ? " (blocks sight)" : ""));
-            if (preparedBed) parts.Add("prepared planting bed");
+            if (plantingBed != null) parts.Add(plantingBed);
             if (fishActivity != null) parts.Add(fishActivity);
             return parts;
         }
@@ -416,9 +416,9 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        private static bool HasDisclosedPreparedBed(Zone zone, Cell cell)
+        private static string DisclosedPlantingBed(Zone zone, Cell cell)
         {
-            if (!CultivatedSoilPart.IsCultivated(zone, cell)) return false;
+            if (!CultivatedSoilPart.IsCultivated(zone, cell)) return null;
 
             bool disclosedSoil = false;
             foreach (var owner in cell.Objects)
@@ -430,7 +430,7 @@ namespace CavesOfOoo.Core
                 // A visible live crop already supplies its own growth readout.
                 // Hidden or foreign parts must not disclose an unseen occupant.
                 if (crop != null && crop.ParentEntity == owner && CropTime.IsCurrentOwner(crop, zone)
-                    && zone.GetEntityCell(owner) == cell) return false;
+                    && zone.GetEntityCell(owner) == cell) return null;
 
                 var soil = owner.GetPart<CultivatedSoilPart>();
                 var physics = owner.GetPart<PhysicsPart>();
@@ -442,7 +442,11 @@ namespace CavesOfOoo.Core
                     && physics != null && physics.ParentEntity == owner && !physics.Solid && !physics.Takeable
                     && physics.InInventory == null && physics.Equipped == null) disclosedSoil = true;
             }
-            return disclosedSoil;
+            if (!disclosedSoil) return null;
+            foreach (var owner in cell.Occupants)
+                if (FieldworkActions.CoversSoil(owner) && WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell))
+                    return "planting bed covered by " + owner.GetDisplayName();
+            return "prepared planting bed";
         }
 
         /// <summary>"ice (4 turns, slippery)" / "ice (slippery)" / "oil".

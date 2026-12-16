@@ -66,7 +66,8 @@ namespace CavesOfOoo.Core
         {
             if (!Current(actor, crop, zone) || crop.GrowthStage < 0 || crop.GrowthStage >= 2 || destination == null || destination.ParentZone != zone
                 || !destination.IsVisible || !destination.Explored || !CultivatedSoilPart.IsCultivated(zone, destination)
-                || destination.HasObjectWithPart<CropPart>() || !destination.IsPassable()) return false;
+                || destination.HasObjectWithPart<CropPart>() || !destination.IsPassable()
+                || FieldworkActions.SoilCovered(destination)) return false;
             var from = zone.GetEntityCell(crop.ParentEntity); var at = zone.GetEntityCell(actor);
             return destination != from && Math.Abs(destination.X - at.X) <= 1 && Math.Abs(destination.Y - at.Y) <= 1
                 && Math.Abs(destination.X - from.X) <= 1 && Math.Abs(destination.Y - from.Y) <= 1
@@ -88,6 +89,9 @@ namespace CavesOfOoo.Core
             tx.Do(null, restore);
             if (!zone.RemoveEntity(owner)) return PreparationActions.Reject(actor, owner, command, "source_changed"); moved = true;
             if (!zone.AddEntity(owner, destination.X, destination.Y)) { restore(); return PreparationActions.Reject(actor, owner, command, "destination_changed"); }
+            // Only the receiving bed must be clear. Older saves can have a
+            // young crop under a fixture, and it must still be possible to move it out.
+            tx.BeforeCommit(() => zone.GetEntityCell(owner) != destination || !FieldworkActions.SoilCovered(destination));
             tx.AfterCommit(() => { ZoneRenderHooks.MarkCellDirty(from, "CropTransplanted"); ZoneRenderHooks.MarkCellDirty(destination, "CropTransplanted"); });
             PreparationActions.Complete(tx, actor, owner, command, "You transplant the young crop with its growth and moisture intact."); return true;
         }

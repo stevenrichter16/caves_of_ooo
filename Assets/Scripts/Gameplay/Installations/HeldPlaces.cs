@@ -271,8 +271,10 @@ namespace CavesOfOoo.Core
 
         internal static bool GroundReserved(Cell cell, Entity fixture)
         {
+            // Set down and Make camp recheck this after observers run. A crop
+            // that took root during placement still owns its patch of ground.
             foreach (var owner in cell.Occupants)
-                if (owner != null && owner != fixture && ReservesGround(owner)) return true;
+                if (owner != null && owner != fixture && (ReservesGround(owner) || owner.HasPart<CropPart>())) return true;
             return false;
         }
 

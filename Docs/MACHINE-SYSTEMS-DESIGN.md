@@ -1,3 +1,7 @@
+## December 15 · Sharing a garden bed with camp gear
+
+A clear bed can hold either a camp kit or a crop. Installing gear leaves the soil and its rain history in place. Its visible name explains what covers the bed. Once it is clear, the traveler can sow seed or move an existing young crop there. A dropped kit is still a loose item. [Play evidence](Verification/MachineSystems/GardenCamp20261215/README.md)
+
 ## December 15 · Examining a cloud over mire
 
 A traveler deciding whether to wait, detour or move the gas can inspect its present density. Contact risks come from the actual effects attached to that cloud. Existing filter advice stays visible. Poisonous air and the surface below occupy separate lines. Waiting may increase the amount, and even a thin cloud may be harmful. [Play evidence](Verification/MachineSystems/CloudContact20261215/README.md)

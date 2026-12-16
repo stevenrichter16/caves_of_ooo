@@ -14,6 +14,132 @@ namespace CavesOfOoo.Tests
             return cell;
         }
 
+        Entity StandFixture(string name, int x, int y)
+        {
+            var fixture = Place(name, x, y);
+            var installation = fixture.GetPart<InstallablePart>();
+            if (installation == null) fixture.AddPart(installation = new InstallablePart());
+            installation.State = InstallablePart.Installed;
+            fixture.GetPart<PhysicsPart>().Takeable = false;
+            return fixture;
+        }
+
+        [Test] public void CoveredSoilRefusesEverySeedUnderfootWithOneReason()
+        {
+            var cell = SeenBed(10, 10);
+            var fixture = StandFixture("CampTrough", 10, 10);
+            var seeds = Factory.Blueprints.Values.Where(bp => bp.Parts.ContainsKey("Seed")).ToArray();
+            Assert.AreEqual(40, seeds.Length);
+            foreach (var bp in seeds)
+            {
+                var item = Carry(bp.Name);
+                var here = Actions(item).Single(r => r.Name == "Plant");
+                Assert.AreEqual("covered", here.DisabledCode, bp.Name);
+                StringAssert.Contains("open", here.DisabledReason, bp.Name);
+                Assert.False(Act(item, "PlantSeed"), bp.Name);
+                Assert.True(Pack.Contains(item), bp.Name);
+            }
+            Assert.True(CellMenu(10, 10).Single(row => row.Name == "Plant").IsDisabled);
+            Assert.Contains(fixture, cell.Objects);
+            Assert.False(cell.HasObjectWithPart<CropPart>());
+        }
+
+        [Test] public void CoveredSoilDistinguishesAllStandingKitsFromLooseGear()
+        {
+            var bed = SeenBed();
+            var seed = Seed();
+            var command = Actions(seed).Single(a => a.Name == "PlantAdjacent").Command;
+            var kits = Factory.Blueprints.Values.Where(bp => bp.Parts.ContainsKey("PackableFixture")).ToArray();
+            Assert.AreEqual(12, kits.Length);
+            foreach (var bp in kits)
+            {
+                var loose = Place(bp.Name);
+                Assert.AreEqual(command, Actions(seed).Single(a => a.Name == "PlantAdjacent").Command, bp.Name);
+                Zone.RemoveEntity(loose);
+                var standing = StandFixture(bp.Name, 11, 10);
+                Assert.False(Actions(seed).Any(a => a.Name == "PlantAdjacent"), bp.Name);
+                Assert.False(Act(seed, command), bp.Name);
+                Assert.True(Pack.Contains(seed), bp.Name);
+                Assert.False(bed.HasObjectWithPart<CropPart>(), bp.Name);
+                Zone.RemoveEntity(standing);
+            }
+            Assert.True(Act(seed, command));
+        }
+
+        [TestCase("Campfire")] [TestCase("FieldCampfire")] [TestCase("SpreadCookingCoals")]
+        [TestCase("HushStripLaid")] [TestCase("SpringTrapLaid")] [TestCase("KnotflaxSnare")]
+        public void CoveredSoilIncludesGroundReservedByFireOrLaidDevices(string name)
+        {
+            var grass = Place("Grass", 10, 10);
+            var seed = Carry("EmberwheatSeed");
+            var cover = Place(name, 10, 10);
+            Assert.False(Act(seed, "PlantSeed"), name);
+            Assert.True(Pack.Contains(seed));
+            Zone.RemoveEntity(cover);
+            Assert.True(Act(seed, "PlantSeed"));
+            Assert.True(Zone.GetEntityCell(grass).HasObjectWithPart<CropPart>());
+        }
+
+        [Test] public void CoveredSoilStillChecksAfterPlantingObserversRun()
+        {
+            var bed = SeenBed();
+            var seed = Seed();
+            var command = Actions(seed).Single(a => a.Name == "PlantAdjacent").Command;
+            Entity incoming = null;
+            Actor.AddPart(new FiftyWorldEventProbe { Callback = e =>
+            {
+                if (e.ID == "AfterInventoryAction") incoming = StandFixture("CampStill", 11, 10);
+            }});
+            Assert.False(Act(seed, command));
+            Assert.NotNull(incoming);
+            Assert.Contains(incoming, bed.Objects);
+            Assert.True(Pack.Contains(seed));
+            Assert.False(bed.HasObjectWithPart<CropPart>());
+        }
+
+        [TestCase(0)] [TestCase(1)]
+        public void MovingAYoungCropChecksTheReceivingBedAndCanRescueAnOldOverlap(int stage)
+        {
+            var crop = Crop(stage, 7);
+            var from = Zone.GetEntityCell(crop);
+            from.Explored = from.IsVisible = true;
+            var to = SeenBed(10, 11);
+            const string move = "TransplantCrop|10|11";
+            Assert.True(Actions(crop).Any(row => row.Command == move));
+            foreach (var bp in Factory.Blueprints.Values.Where(bp => bp.Parts.ContainsKey("PackableFixture")))
+            {
+                var kit = StandFixture(bp.Name, 10, 11);
+                Assert.False(Actions(crop).Any(row => row.Command == move), bp.Name);
+                Assert.False(Act(crop, move), bp.Name);
+                Assert.AreSame(from, Zone.GetEntityCell(crop));
+                Zone.RemoveEntity(kit);
+            }
+            var old = StandFixture("CampStill", 11, 10);
+            Assert.True(Act(crop, move));
+            Assert.AreSame(to, Zone.GetEntityCell(crop));
+            Assert.AreSame(from, Zone.GetEntityCell(old));
+            Assert.AreEqual(7, crop.GetPart<CropPart>().MoistureTicks);
+        }
+
+        [Test] public void LateCoverRestoresTheTransplantedCropToItsOriginalBed()
+        {
+            var crop = Crop(1, 7);
+            var from = Zone.GetEntityCell(crop);
+            from.Explored = from.IsVisible = true;
+            var to = SeenBed(10, 11);
+            Entity incoming = null;
+            Actor.AddPart(new FiftyWorldEventProbe { Callback = e =>
+            {
+                if (e.ID == "AfterInventoryAction") incoming = Place("FieldCampfire", 10, 11);
+            }});
+            Assert.False(Act(crop, "TransplantCrop|10|11"));
+            Assert.NotNull(incoming);
+            Assert.AreSame(to, Zone.GetEntityCell(incoming));
+            Assert.AreSame(from, Zone.GetEntityCell(crop));
+            Assert.False(to.HasObjectWithPart<CropPart>());
+            Assert.AreEqual(7, crop.GetPart<CropPart>().MoistureTicks);
+        }
+
         [Test] public void StandingPoolBlocksAllSeedsWithOneSharedExplanation()
         {
             var cell = SeenBed(10, 10);

@@ -68,6 +68,44 @@ namespace CavesOfOoo.Tests
             CollectionAssert.Contains(kit.GetPart<ContainerPart>().Contents, item); Assert.AreEqual(1, wild.GetReadOnlyEntities().Count(e => e.ID == id));
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void APreparedBedCanHostAKitOrACropInEitherOrder(bool handOver)
+        {
+            var cell = wild.GetCell(AX + 1, AY);
+            cell.IsVisible = cell.Explored = true;
+            var soil = new CultivatedSoilPart { LastNaturalRainWindow = 37 };
+            var grass = cell.Objects.Single();
+            grass.AddPart(soil);
+            var seed = Carry("SumpsieveSeed");
+            var sow = Actions(seed).Single(a => a.Name == "PlantAdjacent").Command;
+            var kit = SetDown();
+            if (handOver) Assert.True(Hand(kit));
+
+            StringAssert.Contains("bed covered", CellStatusReadout.GroundSummary(wild, cell));
+            kit.GetPart<RenderPart>().Visible = false;
+            Assert.AreEqual("prepared planting bed", CellStatusReadout.GroundSummary(wild, cell));
+            kit.GetPart<RenderPart>().Visible = true;
+            Assert.False(CellMenu(cell.X, cell.Y).Any(a => a.Name == "PlantAdjacent"));
+            Assert.False(Act(seed, sow));
+            Assert.True(Pack.Contains(seed));
+            Assert.AreEqual(!handOver, Take(kit));
+            Assert.AreSame(soil, grass.GetPart<CultivatedSoilPart>());
+            Assert.AreEqual(37, soil.LastNaturalRainWindow);
+            if (handOver)
+            {
+                Assert.Contains(kit, cell.Objects);
+                Assert.False(HeldFixtureActions.IsPlayerHeld(kit));
+                return;
+            }
+            Assert.AreEqual("prepared planting bed", CellStatusReadout.GroundSummary(wild, cell));
+            string setDown = SetDownRow(kit);
+            Assert.True(Act(seed, sow));
+            Assert.False(Act(kit, setDown));
+            Assert.True(Pack.Contains(kit));
+            Assert.True(cell.HasObjectWithPart<CropPart>());
+            Assert.AreEqual(37, soil.LastNaturalRainWindow);
+        }
+
         [Test] public void SetDownFlipsFlagsTagAndAttachesTheMarkerAndInstallableState()
         {
             var kit = SetDown(); var p = kit.GetPart<PhysicsPart>();

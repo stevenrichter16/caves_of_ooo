@@ -1,3 +1,7 @@
+## December 15 · Sharing a garden bed with camp gear
+
+The Sodden still and sumpsieve shared the same ground in sequence. The spare bed remained available. Tests covered 40 seeds, 12 portable kits and six other ground reservations, including conflicts in both directions during the action. A live attempt to move a young crop exposed another way onto covered ground. Choosing a destination now uses the same check. All 1,113 focused EditMode cases passed. Private player only. [Play evidence](Verification/MachineSystems/GardenCamp20261215/README.md)
+
 ## December 15 · Examining a cloud over mire
 
 An older Brine Camp cloud gained one free Examine action. Density 60 became 59 after one wait and persisted through Continue. Two other saves from the same starting point showed 59 and 117 correctly. All 567 focused native checks passed. Private Mac only. [Play evidence](Verification/MachineSystems/CloudContact20261215/README.md)
