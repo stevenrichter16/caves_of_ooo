@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-The traveler at Morrowfast has Shank and Flurry ready. South is injured. Southeast is Soaked. Does the player know whether either condition counts for Shank before committing to a direction? Reuse the three cancellation, activation and Continue checks in next-skill.log. Damage alone cannot establish the bonus. Check the existing effect flags, the actual bonus, cancellation, cost, recovery and target identity. Avoid disclosing hidden effects. See CombatReply20261216/next-question.txt in the local run folder.
+When a non-hostile person stands beside you during a fight, does aiming an ability at their square give you the same chance to notice and reconsider as an ordinary action? Compare a visible neutral resident, a companion and a hostile using the same contact rules. Test cancellation, time and consequences. See CombatSkillTerms20261216/next-question.txt in the local run folder.
+
+## December 16 · What counts for Shank and Flurry
+
+Flurry promised effects stacking three times. In play the first two attempts missed. A second bleed can strengthen the original one. Shank now makes clear that losing HP or getting soaked does not grant a bonus. The shared description is available in Details before choosing a direction. [Play evidence](Verification/MachineSystems/CombatSkillTerms20261216/README.md)
 
 ## December 16 · Tell neighboring attackers apart in a counterattack
 

@@ -40,6 +40,51 @@ namespace CavesOfOoo.Tests
         [SetUp] public void SetUp() => AbilityClarityTestSupport.Reset();
         [TearDown] public void TearDown() { SkillRegistry.ResetForTests(); ResonanceSystem.ResetForTests(); MessageLog.Clear(); }
 
+        [TestCase(true)] [TestCase(false)]
+        public void AdjacentStrikeDescriptionsMatchAttemptsAndConditionsBeforeAndAfterLearning(bool shank)
+        {
+            var actor = AbilityClarityTestSupport.Actor();
+            BaseSkillPart power = shank ? (BaseSkillPart)new ShortBlades_Shank() : new ShortBlades_Flurry();
+            string unlearned = AbilityClarityTestSupport.Skill(actor, power.Name);
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(power));
+            var skill = actor.GetPart<ActivatedAbilitiesPart>().GetAbility(power.ActivatedAbilityID);
+            string learned = AbilityClarityTestSupport.Ability(actor,skill.ID);
+            foreach (string text in new[] { unlearned, learned })
+            {
+                StringAssert.Contains("Piercing",text);
+                StringAssert.Contains("Range: 1 cell.",text);
+                StringAssert.Contains(skill.MaxCooldown + " turns",text);
+                if (shank)
+                {
+                    StringAssert.Contains("+" + ShortBlades_Shank.PEN_PER_NEG_EFFECT + " penetration",text);
+                    StringAssert.Contains("Bleeding counts",text);
+                    StringAssert.Contains("Missing HP and Soaked do not",text);
+                }
+                else
+                {
+                    StringAssert.Contains("up to " + ShortBlades_Flurry.FLURRY_STRIKE_COUNT,text);
+                    StringAssert.Contains("Each strike can miss",text);
+                    StringAssert.DoesNotContain("stack 3 times",text);
+                }
+            }
+            Assert.Zero(skill.CooldownRemaining);
+        }
+
+        [Test]
+        public void InjuryWetnessAndRenewedBleedingGiveTheAdvertisedCount()
+        {
+            var target = AbilityClarityTestSupport.Actor();
+            target.GetStat("Hitpoints").BaseValue = 10;
+            Assert.Zero(ShortBlades_Shank.CountNegativeEffects(target));
+            target.ApplyEffect(new WetEffect());
+            Assert.NotNull(target.GetEffect<WetEffect>());
+            Assert.Zero(ShortBlades_Shank.CountNegativeEffects(target));
+            target.ApplyEffect(new BleedingEffect());
+            Assert.AreEqual(1,ShortBlades_Shank.CountNegativeEffects(target));
+            target.ApplyEffect(new BleedingEffect(18));
+            Assert.AreEqual(1,ShortBlades_Shank.CountNegativeEffects(target));
+        }
+
         [Test] public void UnownedPowerShowsWholeDescriptionActualRangeAndCooldownWithoutLearning()
         {
             var actor = AbilityClarityTestSupport.Actor();
@@ -48,7 +93,7 @@ namespace CavesOfOoo.Tests
             int parts = actor.Parts.Count;
             string text = AbilityClarityTestSupport.Skill(actor, power.Class);
             StringAssert.Contains(prose, text);
-            StringAssert.Contains("Range: 6", text); StringAssert.Contains("Cooldown: 30", text);
+            StringAssert.Contains("Range: 6 cells.", text); StringAssert.Contains("Cooldown: 30", text);
             StringAssert.Contains("1 ink", text); StringAssert.Contains("2 marks", text);
             StringAssert.Contains("companion", text.ToLowerInvariant());
             StringAssert.Contains("Rites", text);

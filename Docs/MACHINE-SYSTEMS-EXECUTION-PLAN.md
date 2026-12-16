@@ -1,3 +1,7 @@
+## December 16 · What counts for Shank and Flurry
+
+CombatSkillTerms20261216 follows the Morrowfast comparison in CombatReply20261216. Shank and Flurry now explain the difference between missing HP, a negative effect and a repeated attempt. Review used a private Mac, actual skill choices and Continue. No change to combat rules or saved data. [Play evidence](Verification/MachineSystems/CombatSkillTerms20261216/README.md)
+
 ## December 16 · Tell neighboring attackers apart in a counterattack
 
 CombatReply20261216 separates a directed southeast hit from the automatic response to a miss from the south. A clear throw cost its target one HP before death and one XP award. A wine-leaf sundew intercepted a different throw. Eight paid branches survived Continue. All 1,905 focused checks passed. Private Mac only. Next consider how players recognize which visible conditions count for a skill. [Play evidence](Verification/MachineSystems/CombatReply20261216/README.md)

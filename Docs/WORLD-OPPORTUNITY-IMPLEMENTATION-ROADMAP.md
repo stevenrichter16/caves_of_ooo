@@ -1,3 +1,7 @@
+## December 16 · What counts for Shank and Flurry
+
+Skill and ability details use the same authored text. The common range reader distinguishes one cell from several. The comparison covers the linked effects and the separate timing of reading and acting. [Play evidence](Verification/MachineSystems/CombatSkillTerms20261216/README.md)
+
 ## December 16 · Tell neighboring attackers apart in a counterattack
 
 Visible names now distinguish the two actors during player melee, automatic replies, parries and physical throws. A committed projectile reports at the same HP change as a direct hit. Attacker selection, effects, odds and the single action cost stay intact. The coverage includes one forced miss per eligible creature type and separate sight, footprint and interruption cases. [Play evidence](Verification/MachineSystems/CombatReply20261216/README.md)

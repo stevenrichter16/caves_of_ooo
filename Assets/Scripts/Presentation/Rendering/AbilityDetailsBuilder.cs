@@ -127,7 +127,7 @@ namespace CavesOfOoo.Rendering
         static void AppendActivation(StringBuilder text, Entity actor, BaseSkillPart skill, ActivatedAbilitySpec spec)
         {
             if (spec == null) { text.Append("\n\nPassive - no activation or cooldown."); return; }
-            text.Append("\n\nRange: ").Append(spec.Range).Append(" cells.\nTargeting: ");
+            text.Append("\n\nRange: ").Append(spec.Range).Append(spec.Range == 1 ? " cell." : " cells.").Append("\nTargeting: ");
             if (skill is ConsumingRiteSkillBase rite)
             {
                 switch (rite.Shape)

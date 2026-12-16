@@ -1,3 +1,7 @@
+## December 16 · What counts for Shank and Flurry
+
+Before committing a direction the player can read which visible conditions matter. Bleeding counts once for Shank. Missing HP and Soaked alone do not count. Flurry attempts up to three strikes against the chosen target. Repeated bleeding may strengthen one effect. Use the same descriptions before and after learning. Keep the range and cooldown in the shared reader. [Play evidence](Verification/MachineSystems/CombatSkillTerms20261216/README.md)
+
 ## December 16 · Tell neighboring attackers apart in a counterattack
 
 Use the actual participants when naming the two sides of a player exchange. Add a bearing only when another visible neighbor shares a name. Read occupied cells rather than revealing hidden anchors. A concealed opponent should not yield a name, body location or health reading. A launched physical throw reports its own damage when HP changes, before death or recovery can obscure the cause. [Play evidence](Verification/MachineSystems/CombatReply20261216/README.md)
