@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-In Ginmere, Skim appears from the bank but disappears if you stand in the very same mire. Check the other crust and rime sources and the dedicated scraper before deciding whether a step back is necessary.
+On an ordinary walk, what does the player learn by examining or bumping into a solid stalagmite? Compare with a loose rock and a real mineral deposit. Physical obstruction alone does not imply harvestable ore.
+
+## December 15 · Gathering at your feet
+
+A traveler wading into mire lost Skim even though the same tool could reach the deposit from shore. The same exact-distance restriction affected shaving rime. Added underfoot coverage for natural mire, acid, brine, ice sheets and frost vents, plus refusals for hidden and moved sources. [Play evidence](Verification/MachineSystems/UnderfootGather20261215/README.md)
 
 ## December 15 · First contact with Ginmere mire
 

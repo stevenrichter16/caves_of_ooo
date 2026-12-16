@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
     /// stock (<see cref="SourceStockPart"/>, the supply every settling tray at that source draws on), so a scraper and a tray at one source share one finite supply and neither adds to it. Where the tray waits and is quiet,
     /// the scraper is immediate and loud: every scrape rings through the stone (<see cref="Noise.Mark"/>), which is how eyeless sound-hunters find you. Because the frost vents and ice sheets are underground, it is also how
     /// a player carries cold out of the deep, where a camp kit cannot be set. Nothing is spent but the time and the noise; the catch is unsellable like every free reagent.
-    /// <para>It is used where the source is: press C beside the vent, pool or ice and the source's own menu offers "scrape ..." (<see cref="AddCellRows"/>), run by the scraper in the pack, so the pack is never opened. The row names
+    /// <para>It is used where the source is: press C on or beside the vent, pool or ice and the source's own menu offers "scrape ..." (<see cref="AddCellRows"/>), run by the scraper in the pack, so the pack is never opened. The row names
     /// the exact source it was drawn for. The pack offers the nearest visible, reachable face of each distinct deposit within two cells.</para>
     /// </summary>
     public sealed class ScraperPart : Part, IDescribeUse, IInventoryActionReceiptOwner
@@ -42,11 +42,12 @@ namespace CavesOfOoo.Core
             var actions = e.GetParameter<InventoryActionList>("Actions");
             if (actions == null || !RouteWorkMenu.Visible(cell) || !CanAct(actor, zone)
                 || !MaterialCuttingWorkReceipt.Usable(actor, tool, zone)) return;
+            var origin = zone.GetEntityCell(actor);
             foreach (var source in cell.Objects)
             {
                 var rime = RimeElement(source);
                 bool shave = rime != null;
-                if (shave ? !BesideRime(actor, zone, source) : !BesidePool(actor, zone, source)) continue;
+                if (!CanReachSource(zone, origin, source, 1)) continue;
                 var kind = rime ?? PoolElement(source);
                 if (kind == null) continue;
                 var holder = ProofingSources.StockHolder(zone, source, kind);
@@ -109,13 +110,6 @@ namespace CavesOfOoo.Core
                 && source.GetPart<RenderPart>() is { Visible: true }
                 && source.Parts.Count(part => part is LiquidPoolPart) == 1 ? kind : null;
         }
-
-        static bool BesidePool(Entity actor, Zone zone, Entity source)
-            => WorldResourceActions.Ground(source, zone) && RouteWorkMenu.Visible(zone.GetEntityCell(source))
-                && SpatialQuery.Distance(zone, actor, source) == 1;
-
-        static bool BesideRime(Entity actor, Zone zone, Entity source) => SpatialQuery.Distance(zone, actor, source) == 1
-            && CanReachSource(zone, zone.GetEntityCell(actor), source, 1);
 
         const string Hint = "Takes one grain at once from the place's own supply, the one a settling tray at the same place draws on. It rings through the stone: eyeless hunters will hear it.";
 
@@ -304,12 +298,7 @@ namespace CavesOfOoo.Core
             if (near == null || kind == null) return Block(tool, actor, "no-source",
                 sourceId == null ? "There is nothing here to scrape." : "There is nothing there to scrape.");
             bool ReachCurrent() => (selectedCell == null || zone.GetEntityCell(near) == selectedCell)
-                && (work switch
-                {
-                    SourceWork.Skim => BesidePool(actor, zone, near),
-                    SourceWork.Shave => BesideRime(actor, zone, near),
-                    _ => CanReachSource(zone, origin, near, reach)
-                });
+                && CanReachSource(zone, origin, near, reach);
             if (!ReachCurrent()) return Block(tool, actor, "out-of-reach", "That source is no longer within reach.");
 
             var blade = usesBlade ? MaterialCuttingWorkReceipt.ForTool(actor, near, tool, zone) : null;

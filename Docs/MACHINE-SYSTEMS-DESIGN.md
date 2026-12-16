@@ -1,3 +1,7 @@
+## December 15 · Gathering at your feet
+
+Skimming and shaving now use the same reach check as scraping in C. The player can stand on the visible source or one cell away. The bank remains safer. The scraper retains longer reach from the pack and its ability to work on hot deposits. No expansion of machine acceptance. [Play evidence](Verification/MachineSystems/UnderfootGather20261215/README.md)
+
 ## December 15 · First contact with Ginmere mire
 
 Stepping in bog mire gives the traveler the coating shown on the bank. A physical pool covers its cell while it is there. Terrain can separately renew a removed surface layer. The tests now distinguish mire and brine from fresh water across four regions. No gameplay or machine status changed. [Play evidence](Verification/MachineSystems/GinmereMire20261215/README.md)

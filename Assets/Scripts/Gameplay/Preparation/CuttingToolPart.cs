@@ -202,8 +202,8 @@ namespace CavesOfOoo.Core
                 }
             }
             guide.How.Add((WoodStock ? "" : keepTool) + "In your pack, choose the prepared material, then its cutting action.");
-            guide.How.Add("Beside a natural pool of brine, acid or mire, choose Skim in the pool's interact menu. A sound blade can lift loose crust.");
-            guide.How.Add("Beside a visible frost vent or ice sheet, choose Shave to take one rime flake for cold-proofing.");
+            guide.How.Add("Use C on natural brine, acid or mire to skim loose crust. You can stand beside the pool or in it.");
+            guide.How.Add("Use C on a frost vent or ice sheet underfoot or beside you. Choose Shave for one rime flake.");
             guide.Needs.Add("compatible prepared stock and the exact extra inputs shown in the material's preview");
             guide.Limits.Add("Each preparation spends its materials and one action; the tool is kept. The material preview states the output and discarded trimming. Flexible workshop stock and purchased components remain useful alternatives.");
             var factory = ForgePart.Factory;

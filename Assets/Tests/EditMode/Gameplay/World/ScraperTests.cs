@@ -407,6 +407,58 @@ namespace CavesOfOoo.Tests
         InventoryAction[] ShaveRows(int x = 11, int y = 10) => CellMenu(x, y)
             .Where(row => row.Name == "ShaveRime").ToArray();
 
+        [TestCase("MirePool", "AcidCrust", false)]
+        [TestCase("AcidPool", "AcidCrust", true)]
+        [TestCase("BrinePool", "BrineCrust", false)]
+        [TestCase("IceSheet", "RimeFlake", true)]
+        [TestCase("FrostVent", "RimeFlake", false)]
+        public void WorkTheExactVisibleSourceUnderfoot(string blueprint, string reagent, bool equipped)
+        {
+            var source = Source(blueprint, 10, 10);
+            var other = Source("SteamVent", 11, 10);
+            var pool = source.GetPart<LiquidPoolPart>();
+            var volume = pool?.Volume;
+            var tool = Carry("Dagger");
+            if (equipped) Assert.True(InventorySystem.Equip(Actor, tool));
+            string work = pool == null ? "ShaveRime" : "SkimSource";
+            var options = CellMenu(10, 10).Where(row => row.Name == work).ToList();
+            Assert.AreEqual(1, options.Count, blueprint);
+            var row = options.Single();
+            Assert.AreSame(tool, row.Via);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.IsNull(Stock(source));
+            Assert.True(ChooseRow(row, 10, 10));
+            Assert.AreEqual(1, Got(reagent));
+            Assert.AreEqual(Stock(source).Capacity - 1, Stock(source).Available);
+            Assert.IsNull(Stock(other));
+            Assert.AreEqual(volume, pool?.Volume);
+            Assert.AreEqual(equipped, InventorySystem.IsEquipped(Actor, tool));
+            Assert.True(Heard());
+        }
+
+        [TestCase("MirePool", "SkimSource")]
+        [TestCase("IceSheet", "ShaveRime")]
+        public void AHiddenOrMovedSourceUnderfootCannotBeWorked(string blueprint, string work)
+        {
+            var source = Source(blueprint, 10, 10);
+            Carry("Dagger");
+            var row = CellMenu(10, 10).Single(action => action.Name == work);
+            var cell = Zone.GetCell(10, 10);
+            cell.IsVisible = false;
+            Assert.False(CellMenu(10, 10).Any(action => action.Name == work));
+            Assert.False(ChooseRow(row, 10, 10));
+            Reveal(cell);
+            source.GetPart<RenderPart>().Visible = false;
+            Assert.False(CellMenu(10, 10).Any(action => action.Name == work));
+            Assert.False(ChooseRow(row, 10, 10));
+            source.GetPart<RenderPart>().Visible = true;
+            Reveal(Zone.GetCell(11, 10));
+            Assert.True(Zone.MoveEntity(source, 11, 10));
+            Assert.False(ChooseRow(row, 10, 10));
+            Assert.IsNull(Stock(source));
+            Assert.False(Heard());
+        }
+
         [TestCase("FrostVent", "Dagger", false)]
         [TestCase("IceSheet", "ShortSword", true)]
         public void AFieldBladeTakesOneRimeFromTheSameFiniteStockAsAScraper(string blueprint, string tool, bool equipped)

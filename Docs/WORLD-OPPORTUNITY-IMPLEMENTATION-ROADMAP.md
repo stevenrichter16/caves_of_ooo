@@ -1,3 +1,7 @@
+## December 15 · Gathering at your feet
+
+One-step field work uses a common reach check at selection and again at commitment. Physical access to an exposed surface includes the tile the traveler occupies. Gathering takes a turn, makes noise and shares the source with other tools. Paid collection and site security remain separate. [Play evidence](Verification/MachineSystems/UnderfootGather20261215/README.md)
+
 ## December 15 · First contact with Ginmere mire
 
 Local work depends on the actual liquid at the traveler's feet. The generation tests now verify mire, brine and spray water by identity. This verification change adds no new gathering rule or machine acceptance. [Play evidence](Verification/MachineSystems/GinmereMire20261215/README.md)

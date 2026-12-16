@@ -51,7 +51,7 @@ namespace CavesOfOoo.Core
                 + "Cold-proofed clothing can shorten the freeze." : null;
             if (RouteWorkMenu.Visible(cell) && ScraperPart.RimeElement(owner) != null)
             {
-                const string cue = "From one step away, a sound blade can shave a rime flake for cold-proofing.";
+                const string cue = "A sound blade can shave a rime flake for cold-proofing here or from one step away.";
                 cold = cold == null ? cue : cold + " " + cue;
             }
             if (cold == null) return still;

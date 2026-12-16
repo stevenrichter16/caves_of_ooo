@@ -1,3 +1,7 @@
+## December 15 · Gathering at your feet
+
+At Ginmere, C underfoot offers the same loose crust as C from the bank. The paid action still draws from the exact finite source and leaves the liquid in place. All 239 focused checks passed. Private Mac play and saved outcomes are in the receipt. [Play evidence](Verification/MachineSystems/UnderfootGather20261215/README.md)
+
 ## December 15 · First contact with Ginmere mire
 
 A dry step left 40 HP. Entering mire left 39 and a persistent coat. Continue kept the injury and the coat. Fixed nine checks of the real liquids across Ginmere, the Sodden, the Beating and the Stump. All 302 focused EditMode checks passed, including all nine previously failing cases. The unrelated shoulder and store cases remain open. [Play evidence](Verification/MachineSystems/GinmereMire20261215/README.md)
