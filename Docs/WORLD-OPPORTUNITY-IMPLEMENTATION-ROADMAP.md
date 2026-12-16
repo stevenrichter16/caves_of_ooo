@@ -1,3 +1,7 @@
+## December 15 · Reading the sounding rod in a cave
+
+The sounding rod now supports comparing previously heard bearings in place. The existing log and the reader share the same saved words. The action does not survey again, identify a destination or establish a new survey machine. [Play evidence](Verification/MachineSystems/RodNotebook20261215/README.md)
+
 ## December 15 · Lighting a wickrush candle
 
 Wickrush already yields a portable candle. Its ignition and extinguishing messages now follow that candle, even with a lit torch in the pack. The same rule covers borrowing a flame at a lamp. No change to crafting, fuel rates or machine status. [Play evidence](Verification/MachineSystems/CandleAtCamp20261215/README.md)

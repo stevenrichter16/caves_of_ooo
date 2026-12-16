@@ -148,6 +148,60 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEqual(snapshot, part.Log, "reading adds nothing"); Assert.AreEqual(tick, part.LastTick); Assert.AreEqual(items, Pack.Objects.Count);
         }
 
+        [TestCase(1)]
+        [TestCase(SoundingRodPart.LogSize)]
+        public void ReadingTheNotebookOpensAllStoredBearingsWithoutSoundingAgain(int count)
+        {
+            var part = rod.GetPart<SoundingRodPart>();
+            for (int i = 0; i < count; i++)
+                part.Log.Add(i + "|map (5,5) depth 3, at (" + i + ",12)|Open ground lies north, close.");
+            var snapshot = part.Log.ToArray();
+            int tick = WorldClock.CurrentTick;
+            Assert.True(Act(rod, LogRow()));
+            Assert.True(MessageLog.HasPendingAnnouncement, "The pack covers ordinary messages.");
+            var take = typeof(MessageLog).GetMethod("ConsumeAnnouncementWithPresentation",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            object[] args = { null, null };
+            take.Invoke(null, args);
+            var reader = (AnnouncementDocument)args[1];
+            Assert.NotNull(reader);
+            Assert.AreEqual(count, reader.Sections.Count);
+            for (int i = 0; i < count; i++)
+            {
+                StringAssert.Contains("map (5,5) depth 3, at (" + i + ",12)", reader.Sections[i].Heading);
+                Assert.AreEqual("Open ground lies north, close.", reader.Sections[i].Text);
+            }
+            Assert.False(MessageLog.HasPendingAnnouncement);
+            CollectionAssert.AreEqual(snapshot, part.Log);
+            Assert.AreEqual(tick, WorldClock.CurrentTick);
+            Assert.False(Actor.IntProperties.ContainsKey(Noise.Property));
+            Assert.AreEqual(-1, part.LastTick);
+        }
+
+        [Test]
+        public void AnUnreadableEntryCannotOpenAnEmptyNotebook()
+        {
+            var part = rod.GetPart<SoundingRodPart>();
+            part.Log.Add("not a recorded bearing");
+            Assert.False(Act(rod, LogRow()));
+            Assert.False(MessageLog.HasPendingAnnouncement);
+            StringAssert.Contains("no legible soundings", Said());
+            Assert.AreEqual(1, part.Log.Count);
+        }
+
+        [Test]
+        public void FailedNotebookReadPublishesNeitherABearingNorAPopup()
+        {
+            var part = rod.GetPart<SoundingRodPart>();
+            part.Log.Add("0|map (5,5) depth 3, at (40,12)|Open ground lies south, close.");
+            string command = LogRow();
+            FailAfter();
+            Assert.False(Act(rod, command));
+            Assert.False(MessageLog.HasPendingAnnouncement);
+            StringAssert.DoesNotContain("Open ground lies south", Said());
+            Assert.AreEqual(1, part.Log.Count);
+        }
+
         [Test] public void ARolledBackSoundingLeavesTheLogAsItWas_AndAnOlderRodWithoutALogLoadsEmpty()
         {
             Hollow(50, 10, 56, 14); Assert.True(Act(rod, SoundRow())); var part = rod.GetPart<SoundingRodPart>(); var before = new List<string>(part.Log); string command = SoundRow(); FailAfter();

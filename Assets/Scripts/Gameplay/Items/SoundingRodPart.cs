@@ -219,7 +219,7 @@ namespace CavesOfOoo.Core
             }
             if (e.ID == "InventoryAction" && e.GetStringParameter("Command") == LogVerb)
             {
-                if (ReadLog(e.GetParameter<Entity>("Actor"))) { e.Handled = true; return false; }
+                if (ReadLog(e.GetParameter<Entity>("Actor"), e.GetParameter<InventoryTransaction>("InventoryTransaction"))) { e.Handled = true; return false; }
             }
             return true;
         }
@@ -268,17 +268,40 @@ namespace CavesOfOoo.Core
             finally { if (own) tx.Rollback(); }
         }
 
-        /// <summary>Prints the log to the message log, oldest first. Read-only.</summary>
-        bool ReadLog(Entity actor)
+        // Use the recorded bearings only. Reopening the notebook must never sound the cave.
+        bool ReadLog(Entity actor, InventoryTransaction transaction)
         {
             if (!Carried(actor)) return Block(actor, "not-carried", "You are not holding the rod.");
-            if (Log.Count == 0) return Block(actor, "empty", "You have not sounded anything with this rod yet.");
-            MessageLog.Add("The rod's survey log, oldest first:");
-            foreach (var entry in Log)
+            if (Log == null || Log.Count == 0) return Block(actor, "empty", "You have not sounded anything with this rod yet.");
+
+            var item = ParentEntity;
+            var saved = Log.ToArray();
+            var sections = new List<AnnouncementSection>(saved.Length);
+            foreach (var entry in saved)
             {
-                var bits = entry.Split(new[] { '|' }, 3);
-                if (bits.Length != 3 || !int.TryParse(bits[0], out int tick)) continue;
-                MessageLog.Add("- " + Ago(Math.Max(0, WorldClock.CurrentTick - tick)) + ", " + bits[1] + ": " + bits[2]);
+                var bits = entry?.Split(new[] { '|' }, 3);
+                if (bits == null || bits.Length != 3 || !int.TryParse(bits[0], out int tick)
+                    || string.IsNullOrWhiteSpace(bits[1]) || string.IsNullOrWhiteSpace(bits[2])) continue;
+                string when = Ago(Math.Max(0, WorldClock.CurrentTick - tick));
+                sections.Add(new AnnouncementSection(when + ", " + bits[1], bits[2]));
+            }
+            if (sections.Count == 0) return Block(actor, "unreadable", "The rod has no legible soundings.");
+
+            void Publish()
+            {
+                // Preserve the separate history entries for players who revisit them in the message log.
+                MessageLog.AddPresentedAnnouncement("The rod's survey log, oldest first:",
+                    new AnnouncementDocument("Survey log", "OLDEST FIRST", sections));
+                foreach (var section in sections) MessageLog.Add("- " + section.Heading + ": " + section.Text);
+            }
+
+            if (transaction == null) Publish();
+            else
+            {
+                if (!transaction.TryClaim(item, actor, LogVerb)) return false;
+                transaction.BeforeCommit(() => ParentEntity == item && item.GetPart<SoundingRodPart>() == this
+                    && Carried(actor) && Log != null && Log.SequenceEqual(saved));
+                transaction.AfterCommit(Publish);
             }
             return true;
         }

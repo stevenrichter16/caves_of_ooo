@@ -1,3 +1,7 @@
+## December 15 · Reading the sounding rod in a cave
+
+A traveler can compare reports from two stretches of cave without ringing the rod again. Read the survey log opens a paged copy of what that rod recorded. Coordinates refer to where the traveler stood. A new strike still costs time and makes noise. [Play evidence](Verification/MachineSystems/RodNotebook20261215/README.md)
+
 ## December 15 · Lighting a wickrush candle
 
 A candle grown from wickrush and a torch share a way of catching fire. Keep the chosen light’s own name and mark in the offer and in the result. A lamp, a campfire or a pinch of fire-moss can start the flame. The light still burns its own fuel. [Play evidence](Verification/MachineSystems/CandleAtCamp20261215/README.md)

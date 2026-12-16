@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-In a cave, can you reread several older soundings from the rod without waking anything or spending another turn? Check whether a full log is readable and survives Continue. Reuse the earlier single-reading and hearing proof.
+If you return to a visible communal pricklebrow nest, does Examine distinguish an untouched nest from one already disturbed? Compare stepping around it, disturbing it and returning after Continue. Preserve the risk from living creatures. Do not reveal hidden occupants.
+
+## December 15 · Reading the sounding rod in a cave
+
+Choosing Read the survey log used to leave the readings behind the open pack. The existing reader now shows all eight in order over two pages in the cave check. Back restores the same rod. A failed read leaves no stray bearings in history. [Play evidence](Verification/MachineSystems/RodNotebook20261215/README.md)
 
 ## December 15 · Lighting a wickrush candle
 

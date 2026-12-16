@@ -1,3 +1,7 @@
+## December 15 · Reading the sounding rod in a cave
+
+On depth five, seven strikes through C and one from the pack filled the rod. Reading now displays all eight saved entries above the pack and returns to the same item. Paging cost no time or noise, including after Continue and a step west. All 432 focused checks passed. Separate traveler copy verified. No public Mac replacement or full regression. [Play evidence](Verification/MachineSystems/RodNotebook20261215/README.md)
+
 ## December 15 · Lighting a wickrush candle
 
 At a Grovelands camp, the traveler chose between the campfire and the last fire-moss. Lighting and putting out the candle now name it correctly while the separate torch stays lit. Fresh Continue kept 47 turns of light. 725 focused checks passed. The public Mac and wider regression remain outstanding for this change. [Play evidence](Verification/MachineSystems/CandleAtCamp20261215/README.md)
