@@ -1,3 +1,7 @@
+## December 16 · Read the hit before the death
+
+The evidence for a decision should survive another action or a reaction. While rooted beside an opponent with one HP left, the traveler could attack in place or wait for bleeding. Both outcomes now show the last loss before the death and reward. No change to turn costs, attack strength or the machine roster. [Play evidence](Verification/MachineSystems/CombatSequence20261216/README.md)
+
 ## December 16 · When someone blocks your retreat
 
 A route can have a temporary obstruction even when the ground is passable. A player attempting a step now sees who is in the way and whether there is a supported request to move. This adds no porter pathfinding, forced movement or new machine dependency. [Play evidence](Verification/MachineSystems/CombatPassage20261216/README.md)

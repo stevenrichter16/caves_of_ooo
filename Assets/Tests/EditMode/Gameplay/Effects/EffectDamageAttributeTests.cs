@@ -599,6 +599,14 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, witness.Deaths);
             Assert.IsNull(witness.Killer);
             Assert.AreEqual(1, MessageLog.GetMessages().FindAll(m => m.Contains("killed by " + cause + "!")).Count);
+            if (kind == "bleed" || kind == "acid" || kind == "poison" || kind == "fire")
+            {
+                ExpectTick(kind, 1);
+                var lines = MessageLog.GetMessages();
+                int hit = lines.FindIndex(m => m.EndsWith(" 1 " + kind + " damage.", StringComparison.Ordinal));
+                Assert.GreaterOrEqual(hit, 0);
+                Assert.Less(hit, lines.FindIndex(m => m.Contains("killed by ")), string.Join("\n", lines));
+            }
             Assert.False(MessageLog.GetMessages().Exists(m => m.Contains("can move again") || m.Contains("killed by something")));
         }
 

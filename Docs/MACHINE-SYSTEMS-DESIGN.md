@@ -1,3 +1,7 @@
+## December 16 · Read the hit before the death
+
+A combat report should describe the exact loss before the reactions it causes. Show the clamped loss at the moment the health changes. Use the same timing for visible bleeding, poison, fire and acid, with each report bound only to its own call. A reaction can heal, finish the victim or kill the source. It cannot change the amount already reported. [Play evidence](Verification/MachineSystems/CombatSequence20261216/README.md)
+
 ## December 16 · When someone blocks your retreat
 
 If a visible, living person blocks an otherwise silent step, name the person in the way. Suggest Interact only when the player can already ask that resident or companion to step aside. A request has its own cost and can still fail if circumstances change. Existing specific refusals take priority. [Play evidence](Verification/MachineSystems/CombatPassage20261216/README.md)

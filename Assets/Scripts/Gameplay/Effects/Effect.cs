@@ -194,15 +194,19 @@ namespace CavesOfOoo.Core
             int health = structure?.HP ?? target.GetStat("Hitpoints")?.BaseValue ?? 0;
             string subject = health > 0 && MessageLog.CanObserve(target) ? target.GetDisplayName() : null;
 
+            var text = new CombatSystem.PeriodicDamageText(subject, kind);
+            if (structure == null)
+            {
+                string cause = kind == "acid" ? "acid corrosion" : kind == "bleed" ? "blood loss" : kind;
+                int lost = CombatSystem.ApplyDamageAndGetAmount(target, damage, source, zone, cause, text);
+                // A fully resisted or cancelled tick never committed a loss.
+                if (lost == 0) text.Report(0);
+                return;
+            }
+
             // Scenery still uses hardness, destruction and spill rules. Its
             // structural HP can go negative, so cap only the displayed loss.
-            int lost = structure == null
-                ? CombatSystem.ApplyDamageAndGetAmount(target, damage, source, zone,
-                    periodicCause: kind == "acid" ? "acid corrosion" : kind == "bleed" ? "blood loss" : kind)
-                : System.Math.Min(health, DestructionSystem.RouteDamage(target, damage, source, zone, narrateStrike: false));
-
-            if (subject != null)
-                MessageLog.Add(subject + " takes " + lost + " " + kind + " damage.");
+            text.Report(System.Math.Min(health, DestructionSystem.RouteDamage(target, damage, source, zone, narrateStrike: false)));
         }
 
         /// <summary>

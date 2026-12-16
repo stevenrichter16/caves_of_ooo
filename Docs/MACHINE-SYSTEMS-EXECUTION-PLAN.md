@@ -1,3 +1,7 @@
+## December 16 · Read the hit before the death
+
+In the Gleaners fight Perret’s last hit and the scrabbler’s last hit previously followed their deaths. Comparing the same one-HP snake by attacking and by waiting exposed the same reversal in periodic damage. Both routes now report loss before death and award 21 XP once through Continue. 1,191 combined checks passed. Private Mac only. A separate post-death onset cue remains under investigation. [Play evidence](Verification/MachineSystems/CombatSequence20261216/README.md)
+
 ## December 16 · When someone blocks your retreat
 
 At Gleaners the warden remained in the way at tick 70 and a fresh Continue let the traveler retreat. At the Tally, asking the quartermaster to move opened a gap that lasted through Continue. The hostile control still took a turn. Native checks passed 534/534 including a sweep of 117 eligible bodies. Private Mac only. Original save hashes and independent reviews checked. [Play evidence](Verification/MachineSystems/CombatPassage20261216/README.md)

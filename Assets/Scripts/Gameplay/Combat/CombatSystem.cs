@@ -521,17 +521,14 @@ namespace CavesOfOoo.Core
             //   → TakeDamage event (more in-flight mutations possible)
             //   → HP decrement (clamped to ≥ 0)
             //   → HandleDeath if HP <= 0 (which logs "X is killed by Y!").
-            var committed = ApplyDamageCore(defender, damage, attacker, zone, audioAttempt);
+            string hitVerb = naturalTwenty ? $"{CRITICAL_HIT_TAG}LY {baseHitVerb}" : baseHitVerb;
+            var hitText = new DirectHitText(attackerName, srcTag, hitVerb, defenderName, partDesc);
+            var committed = ApplyDamageCore(defender, damage, attacker, zone, audioAttempt, directHit: hitText);
             var result = new MeleeStrikeResult(MeleeStrikeOutcome.Hit, committed.ActualDamage, committed.Killed, provenance);
 
-            // W3 re-review: the defender's TakeDamage dispatch (which
-            // runs INSIDE that call, before the decrement) can kill the
-            // attacker — CausticSkin's reflect, ScaldingVeil's steam.
-            // The blow itself already landed, by the announce-then-
-            // decrement contract; but a dead attacker gets no hit line,
-            // no hit-stop, and no on-hit dispatchers — HandleDeath has
-            // already logged its death, dropped its gear, and removed it
-            // from the zone. The dead do not narrate their swings.
+            // A reflection before HP loss suppresses the direct report. A later
+            // reaction can kill the source after the report. Neither can leave
+            // a dead attacker performing more actions.
             if (attacker != null && (IsDeathHandled(attacker) || attacker.GetStatValue("Hitpoints", 0) <= 0))
                 return result;
 
@@ -539,15 +536,8 @@ namespace CavesOfOoo.Core
             int actualDamage = committed.ActualDamage;
             CompanionCombat.AfterPlayerDirectDamage(attacker, defender, zone, actualDamage);
 
-            // Tier 2.1: nat-20 hits include the CRITICAL_HIT_TAG so the player
-            // sees the crit happen, not just the silent "Critical" attribute on
-            // Damage. Note: on lethal blows the kill announcement (from
-            // HandleDeath inside ApplyDamage) precedes this hit line, so the
-            // order reads "X is killed by Y!" then "Y hits X for N damage!".
-            // The hit line still uses post-resistance actualDamage so the
-            // number is honest.
-            string hitVerb = naturalTwenty ? $"{CRITICAL_HIT_TAG}LY {baseHitVerb}" : baseHitVerb;
-            MessageLog.Add($"{attackerName}{srcTag} {hitVerb} {defenderName}{partDesc} for {actualDamage} damage!{(hpAfter > 0 ? $" ({hpAfter} HP remaining)" : "")}");
+            // A veto or full mitigation can return before any HP change.
+            if (actualDamage == 0) hitText.Report(0, hpAfter);
 
             // Pass 4 §4A: hit-stop on big moments. Brief Time.timeScale=0
             // freeze + camera-shake combo so kills and crits feel weighty.
@@ -936,11 +926,53 @@ namespace CavesOfOoo.Core
         // A cause is presentation-only and belongs to this hit. A reaction can
         // commit a different death before the original call returns.
         internal static int ApplyDamageAndGetAmount(Entity target, Damage damage, Entity source, Zone zone,
-            string periodicCause = null)
-            => ApplyDamageCore(target, damage, source, zone, default, periodicCause).ActualDamage;
+            string periodicCause = null, PeriodicDamageText periodicText = default)
+            => ApplyDamageCore(target, damage, source, zone, default, periodicCause, periodicText: periodicText).ActualDamage;
+
+        // The subject was visible when the tick began. Damage may remove the
+        // subject, and its original source need no longer be present or alive.
+        internal readonly struct PeriodicDamageText
+        {
+            private readonly string _subject, _kind;
+
+            public PeriodicDamageText(string subject, string kind)
+            {
+                _subject = subject;
+                _kind = kind;
+            }
+
+            public void Report(int amount)
+            {
+                if (_subject != null)
+                    MessageLog.Add(_subject + " takes " + amount + " " + _kind + " damage.");
+            }
+        }
+
+        // Only the direct strike owns this text. A reaction may deal damage of
+        // its own before the strike returns, even within the same strike scope.
+        private readonly struct DirectHitText
+        {
+            private readonly string _attacker, _hand, _verb, _defender, _location;
+
+            public DirectHitText(string attacker, string hand, string verb, string defender, string location)
+            {
+                _attacker = attacker;
+                _hand = hand;
+                _verb = verb;
+                _defender = defender;
+                _location = location;
+            }
+
+            public void Report(int amount, int remaining)
+            {
+                string health = remaining > 0 ? $" ({remaining} HP remaining)" : "";
+                MessageLog.Add($"{_attacker}{_hand} {_verb} {_defender}{_location} for {amount} damage!{health}");
+            }
+        }
 
         private static (int ActualDamage, bool Killed) ApplyDamageCore(Entity target, Damage damage, Entity source,
-            Zone zone, WorldAudioCombatAttempt audioAttempt, string periodicCause = null)
+            Zone zone, WorldAudioCombatAttempt audioAttempt, string periodicCause = null,
+            DirectHitText? directHit = null, PeriodicDamageText periodicText = default)
         {
             using (PerformanceMarkers.Combat.ApplyDamage.Auto())
             {
@@ -1148,6 +1180,15 @@ namespace CavesOfOoo.Core
                 int audioHpBeforeCommit = hpStat.BaseValue;
                 hpStat.BaseValue = Math.Max(hpStat.Min, hpStat.BaseValue - amount);
                 var committed = (ActualDamage: Math.Max(0, audioHpBeforeCommit - hpStat.BaseValue), Killed: hpStat.BaseValue <= 0);
+                // Report the clamped loss before waking, reactions, death or drops
+                // can change the story. A pre-commit reflection may have killed the source.
+                if (committed.ActualDamage > 0)
+                {
+                    if (!directHit.HasValue)
+                        periodicText.Report(committed.ActualDamage);
+                    else if (source != null && !IsDeathHandled(source) && source.GetStatValue("Hitpoints", 0) > 0)
+                        directHit.Value.Report(committed.ActualDamage, target.GetStatValue("Hitpoints", 0));
+                }
                 if (!committed.Killed && committed.ActualDamage > 0)
                     sleepBeforeHit?.WakeAfterDamage(target);
                 WorldAudioCombat.Impact(audioAttempt, committed.ActualDamage);

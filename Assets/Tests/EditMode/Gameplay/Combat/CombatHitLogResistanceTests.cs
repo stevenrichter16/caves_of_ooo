@@ -188,6 +188,143 @@ namespace CavesOfOoo.Tests
             return (attacker, defender, zone);
         }
 
+        [TestCase("traveler")]
+        [TestCase("resident")]
+        [TestCase("companion")]
+        [TestCase("target-player")]
+        public void FinalHitPrecedesTheDefeatItCausedAndUsesOnlyHpActuallyLost(string role)
+        {
+            var (source, target, zone) = MakeAttackScenario("Cutting Fire", 50);
+            if (role != "traveler") source.Tags.Remove("Player");
+            if (role == "target-player") target.SetTag("Player");
+            if (role == "companion")
+            {
+                var leader = MakeFighter("leader", 10, 10);
+                leader.SetTag("Player");
+                zone.AddEntity(leader, 4, 5);
+                source.AddPart(new BrainPart { CurrentZone = zone, PartyLeader = leader });
+            }
+            target.GetStat("Hitpoints").BaseValue = 2;
+            CombatSystem.PerformMeleeAttack(source, target, zone, new Random(42));
+
+            var lines = MessageLog.GetMessages();
+            Assert.True(CombatSystem.IsDeathHandled(target), DumpLog());
+            Assert.AreEqual(0, target.GetStatValue("Hitpoints"));
+            Assert.AreEqual(1, lines.FindAll(m => DamageRegex.IsMatch(m)).Count, DumpLog());
+            Assert.AreEqual(1, lines.FindAll(m => m.Contains("is killed by")).Count, DumpLog());
+            int hit = lines.FindIndex(m => m.Contains("for 2 damage!"));
+            Assert.GreaterOrEqual(hit, 0, DumpLog());
+            Assert.False(lines[hit].Contains("HP remaining"));
+            Assert.Less(hit, lines.FindIndex(m => m.Contains("is killed by")), DumpLog());
+        }
+
+        sealed class AfterDamage : Part
+        {
+            public override string Name => "AfterDamageLogProbe";
+            public Entity Victim;
+            public Zone Area;
+            public int Calls;
+            public int Remaining;
+            public bool Retaliate, Heal;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "DamageDealt") return true;
+                Calls++;
+                Remaining = Victim.GetStatValue("Hitpoints");
+                MessageLog.Add("A separate reaction follows.");
+                if (Heal) Victim.GetStat("Hitpoints").BaseValue = Victim.GetStat("Hitpoints").Max;
+                else CombatSystem.ApplyDamage(Retaliate ? ParentEntity : Victim, 999, null, Area);
+                return true;
+            }
+        }
+
+        [Test]
+        public void NonfatalHitKeepsItsOwnAmountAndRemainingHpWhenAReactionFinishesTheTarget()
+        {
+            var (source, target, zone) = MakeAttackScenario("Cutting Fire", 50);
+            int initial = target.GetStatValue("Hitpoints");
+            var reaction = new AfterDamage { Victim = target, Area = zone };
+            source.AddPart(reaction);
+            CombatSystem.PerformMeleeAttack(source, target, zone, new Random(42));
+
+            Assert.AreEqual(1, reaction.Calls);
+            Assert.That(reaction.Remaining, Is.InRange(1, initial - 1));
+            var lines = MessageLog.GetMessages();
+            int hit = lines.FindIndex(m => DamageRegex.IsMatch(m));
+            int follow = lines.IndexOf("A separate reaction follows.");
+            Assert.GreaterOrEqual(hit, 0, DumpLog());
+            Assert.Less(hit, follow, DumpLog());
+            Assert.AreEqual(initial - reaction.Remaining, ParseLoggedDamage(lines[hit]));
+            Assert.AreEqual(reaction.Remaining, ParseLoggedHpRemaining(lines[hit]));
+            Assert.Less(follow, lines.FindIndex(m => m.Contains("is killed by")), DumpLog());
+            Assert.AreEqual(1, lines.FindAll(m => DamageRegex.IsMatch(m)).Count, DumpLog());
+            Assert.AreEqual(1, lines.FindAll(m => m.Contains("is killed by")).Count, DumpLog());
+        }
+
+        [Test]
+        public void AnUnrelatedLossOfHpNeverBorrowsADirectHitMessage()
+        {
+            var (source, target, zone) = MakeAttackScenario("Cutting", null);
+            CombatSystem.ApplyDamage(target, 999, source, zone);
+            var lines = MessageLog.GetMessages();
+            Assert.False(lines.Exists(m => DamageRegex.IsMatch(m)), DumpLog());
+            Assert.AreEqual(1, lines.FindAll(m => m.Contains("is killed by")).Count, DumpLog());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ACommittedHitRemainsTrueWhenTheReactionHealsTheTargetOrKillsTheSource(bool killSource)
+        {
+            var (source, target, zone) = MakeAttackScenario("Cutting Fire", 50);
+            int initial = target.GetStatValue("Hitpoints");
+            var reaction = new AfterDamage { Victim = target, Area = zone, Retaliate = killSource, Heal = !killSource };
+            source.AddPart(reaction);
+            CombatSystem.PerformMeleeAttack(source, target, zone, new Random(42));
+
+            Assert.AreEqual(1, reaction.Calls);
+            Assert.AreEqual(killSource, CombatSystem.IsDeathHandled(source));
+            Assert.AreEqual(killSource ? reaction.Remaining : initial, target.GetStatValue("Hitpoints"));
+            var lines = MessageLog.GetMessages();
+            int hit = lines.FindIndex(m => DamageRegex.IsMatch(m));
+            Assert.GreaterOrEqual(hit, 0, DumpLog());
+            Assert.Less(hit, lines.IndexOf("A separate reaction follows."), DumpLog());
+            Assert.AreEqual(initial - reaction.Remaining, ParseLoggedDamage(lines[hit]));
+            Assert.AreEqual(reaction.Remaining, ParseLoggedHpRemaining(lines[hit]));
+            Assert.AreEqual(1, lines.FindAll(m => DamageRegex.IsMatch(m)).Count, DumpLog());
+        }
+
+        [Test]
+        public void VetoedHitRetainsItsSingleZeroAndDoesNotTriggerAFollowUp()
+        {
+            var (source, target, zone) = MakeAttackScenario("Cutting Fire", 50);
+            int initial = target.GetStatValue("Hitpoints");
+            target.AddPart(new BeforeTakeDamageVetoProbe());
+            var reaction = new AfterDamage { Victim = target, Area = zone };
+            source.AddPart(reaction);
+            CombatSystem.PerformMeleeAttack(source, target, zone, new Random(42));
+
+            Assert.Zero(reaction.Calls);
+            Assert.AreEqual(initial, target.GetStatValue("Hitpoints"));
+            Assert.AreEqual(1, MessageLog.GetMessages().FindAll(m => DamageRegex.IsMatch(m)).Count, DumpLog());
+            Assert.AreEqual(0, ParseLoggedDamage(FindHitLine()), DumpLog());
+        }
+
+        [Test]
+        public void TheHitThatWakesASleeperComesBeforeTheWakeMessage()
+        {
+            var (source, target, zone) = MakeAttackScenario("Cutting", null);
+            target.AddPart(new StatusEffectsPart());
+            zone.GetEntityCell(target).IsVisible = true;
+            Assert.True(target.ApplyEffect(new AsleepByGasEffect(3), source, zone));
+            MessageLog.Clear();
+            CombatSystem.PerformMeleeAttack(source, target, zone, new Random(42));
+            var lines = MessageLog.GetMessages();
+            int hit = lines.FindIndex(m => DamageRegex.IsMatch(m));
+            Assert.GreaterOrEqual(hit, 0, DumpLog());
+            Assert.Less(hit, lines.FindIndex(m => m.Contains("wakes up")), DumpLog());
+            Assert.False(target.HasEffect<AsleepByGasEffect>());
+        }
+
         private static string FindHitLine()
         {
             foreach (var msg in MessageLog.GetRecent(20))

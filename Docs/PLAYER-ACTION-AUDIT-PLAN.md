@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Follow the last hit in a crowded fight. In Gleaners the death and even the dropped item appeared before the line explaining the final damage. Compare CombatPassage20261216/next-witness with a survivor and the existing periodic death rules. Preserve the actual health loss, event timing, experience, private information and separate reactions.
+Check the marlback scrabbler’s new bleeding message after it died at Gleaners. Start from CombatSequence20261216/next-question.txt, witness/exchange.png and the preliminary 37-effect onsets.tsv list. Separate the owner’s condition from effects that legitimately reach other actors or ground. Preserve normal onset on survivors, gas, enhancements and all real post-hit events.
+
+## December 16 · Read the hit before the death
+
+Two witnessed deaths and a dropped item appeared before the hits that caused them. A later heal could even appear as the hit’s remaining HP. The direct report now uses the exact loss and HP before follow-up effects. Bleed, poison, fire and acid use the same order for living bodies. A matched attack and wait against a sari-snake each paid once, from 405 to 426 XP through Continue. No change to scenery, the three cause-only conditions or saved history. Tests include veto, reflection, waking, independent reactions and visibility. [Play evidence](Verification/MachineSystems/CombatSequence20261216/README.md)
 
 ## December 16 · When someone blocks your retreat
 
