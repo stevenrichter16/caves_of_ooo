@@ -48,6 +48,35 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void HoldReportsAvailableActionsAndWhichAttemptIsFree()
+        {
+            var actor = MakeBodied(); actor.Tags["Player"] = "";
+            var root = new RootedEffect(2);
+            actor.ApplyEffect(root, null, null);
+            Assert.That(MessageLog.GetLast(), Does.Contain("2 turns").And.Contain("adjacent foe").And.Contain("free"));
+            Assert.That(EffectDescriber.Describe(root), Does.Contain("attack").And.Contain("2 turns"));
+        }
+
+        [Test]
+        public void CombinedIncapacitationDoesNotAdvertiseAResponse()
+        {
+            var actor = MakeBodied(); actor.Tags["Player"] = "";
+            actor.ApplyEffect(new StunnedEffect(2), null, null);
+            var root = new RootedEffect(1);
+            actor.ApplyEffect(root, null, null);
+            Assert.That(EffectDescriber.Describe(root), Does.Contain("1 turn -").And.Not.Contain("attack"));
+            Assert.That(MessageLog.GetLast(), Does.Not.Contain("adjacent foe"));
+            Assert.That(EffectDescriber.Describe(new GrappledEffect()), Does.Contain("Strength").And.Contain("once"));
+        }
+
+        [TestCase("you catches in the cord loop.", "You catch in the cord loop.")]
+        [TestCase("you catches fire!", "You catch fire!")]
+        [TestCase("You breaks through the cord loop.", "You break through the cord loop.")]
+        [TestCase("Ressa catches fire!", "Ressa catches fire!")]
+        public void HoldAndFireMessagesAgreeWithTheSubject(string before, string after)
+            => Assert.AreEqual(after, PlayerMessageGrammar.Normalize(before));
+
+        [Test]
         public void Rooted_AllowMovement_ReturnsFalse()
         {
             var rooted = new RootedEffect();

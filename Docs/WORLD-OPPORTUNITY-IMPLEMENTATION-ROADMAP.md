@@ -1,3 +1,7 @@
+## December 16 · Fight in place when held
+
+An input can have two meanings. While trapped, the player can still respond to an adjacent enemy without leaving the tile. Test the intended action independently of walking. Visible footprint contact, doors, neutral actors and full action blocks stay separate. This combat change adds no routes, machines or project requirements. [Play evidence](Verification/MachineSystems/CombatRetreat20261216/README.md)
+
 ## December 16 · Keep a refused ability’s reason in view
 
 A free action can still be confusing if the last message contradicts the first. Share refusal handling across active skills and powers, and keep the control needed to fix an empty slot in the log. No route, machine or public package changes. Continue the combat rotation before returning to the 45. [Play evidence](Verification/MachineSystems/CombatRefusal20261216/README.md)

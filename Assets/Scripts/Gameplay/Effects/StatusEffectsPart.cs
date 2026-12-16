@@ -355,6 +355,13 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        internal bool CanActWhileHeld()
+        {
+            for (int i = 0; i < _effects.Count; i++)
+                if (_effects[i].HoldsInPlace(ParentEntity)) return !IsActionBlocked();
+            return false;
+        }
+
         public T GetEffect<T>() where T : Effect
         {
             for (int i = 0; i < _effects.Count; i++)
@@ -567,7 +574,7 @@ namespace CavesOfOoo.Core
             {
                 if (!_effects[i].AllowMovement(ParentEntity))
                 {
-                    if (_effects[i] is RootedEffect root && ParentEntity.HasTag("Player"))
+                    if (_effects[i] is RootedEffect root && ParentEntity.HasTag("Player") && !IsActionBlocked())
                         root.ExplainHold();
                     e.Handled = true;
                     return false;

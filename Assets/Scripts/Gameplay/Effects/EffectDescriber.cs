@@ -121,7 +121,10 @@ namespace CavesOfOoo.Core
                 case ConfusedEffect cf:
                     return "Confused - staggers unpredictably" + ForTurns(cf.Duration) + ".";
                 case RootedEffect rt:
-                    return "Rooted - held in place" + ForTurns(rt.Duration) + ".";
+                    return "Rooted" + ForTurns(rt.Duration) + " - cannot walk."
+                        + (rt.Owner?.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true ? "" : " Can attack in place.");
+                case GrappledEffect:
+                    return "Held - moving tests Strength once per turn. Adjacent attacks do not use that attempt.";
                 case HobbledEffect hb:
                     return "Hobbled - -3 DV (easier to hit)" + ForTurns(hb.Duration) + ".";
                 case WeakenedEffect wk:
@@ -158,7 +161,7 @@ namespace CavesOfOoo.Core
         /// <summary>" for N turns" when finite; empty for indefinite.</summary>
         private static string ForTurns(int duration)
         {
-            return duration > 0 ? " for " + duration + " turns" : "";
+            return duration > 0 ? " for " + duration + (duration == 1 ? " turn" : " turns") : "";
         }
 
         /// <summary>"PoisonedEffect" -> "Poisoned" for unknown effect types.</summary>

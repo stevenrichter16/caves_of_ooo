@@ -1,3 +1,7 @@
+## December 16 · Fight in place when held
+
+At the Morrowfast sundew, open ground, the southern wall and cancelling stayed at tick 3700. Keyboard north and simulated controller northeast each struck the chosen snake while stationary. Waiting gave the snakes a turn. Each paid branch kept its own outcome at 3710 and two turns of restraint after Continue. A cord loop released after two paid waits. 913 focused passes and 149 overlapping follow-up checks. Private Mac only. [Play evidence](Verification/MachineSystems/CombatRetreat20261216/README.md)
+
 ## December 16 · Keep a refused ability’s reason in view
 
 Shank and Flurry retained the specific empty-direction message. Assigning Flurry to 3 through M worked again on fresh Continue at tick 3610. In a matched branch a successful use took one turn and kept a 34-turn cooldown after Continue. Seven expected failures before the change, 312 focused passes afterward. Private Mac only. Copy of the traveler’s save verified independently. The public package and separate overnight shift remain unchanged. [Play evidence](Verification/MachineSystems/CombatRefusal20261216/README.md)

@@ -124,15 +124,13 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private bool CheckCellBeforeMove(GameEvent e, Cell targetCell)
+        // Same physical contact for walking and a stationary response.
+        // Inspection alone must never open or unlock the obstruction.
+        internal Entity FirstBlocker(Cell targetCell, out bool authored)
         {
-            var authoredBlocker = MorrowfastSceneRuntime.BlockingOwner(targetCell, ParentEntity);
-            if (authoredBlocker != null)
-            {
-                e.SetParameter("Blocked", true);
-                e.SetParameter("BlockedBy", (object)authoredBlocker);
-                return false;
-            }
+            var owner = MorrowfastSceneRuntime.BlockingOwner(targetCell, ParentEntity);
+            authored = owner != null;
+            if (authored) return owner;
 
             for (int i = 0; i < targetCell.Occupants.Count; i++)
             {
@@ -144,45 +142,33 @@ namespace CavesOfOoo.Core
                                || other.HasTag("Solid")
                                || other.GetPart<DoorPart>()?.IsClosed == true
                                || other.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true;
-                if (!isSolid) continue;
-
-                // LK.3: bump-to-unlock. If the Solid blocker carries a
-                // LockPart, fire AttemptUnlock on it before vetoing.
-                // The LockPart consults the actor's inventory; on a
-                // successful match it flips IsLocked=false. We then
-                // also drop the blocker's Solid (so the next move can
-                // walk through), but keep the move blocked THIS turn —
-                // unlocking is the action; walking through is the
-                // next turn's action. This matches roguelike convention
-                // and keeps a single bump from skipping past the door.
-                var lockPart = other.GetPart<LockPart>();
-                if (lockPart != null && lockPart.IsLocked)
-                {
-                    var actor = e.GetParameter<Entity>("Actor");
-                    var attempt = GameEvent.New("AttemptUnlock");
-                    attempt.SetParameter("Actor", (object)actor);
-                    other.FireEventAndRelease(attempt);
-                    // Whether unlocked or not, this turn's move is
-                    // blocked (lockPart already updated IsLocked + logged).
-                    if (!lockPart.IsLocked)
-                    {
-                        // Successful unlock — drop Solid so future
-                        // bumps walk through. Still block THIS turn
-                        // so the player explicitly steps in next.
-                        if (otherPhysics != null) otherPhysics.Solid = false;
-                        e.SetParameter("ActionPerformed", true);
-                        ZoneRenderHooks.MarkFullDirty("Door.Unlocked");
-                    }
-                    e.SetParameter("Blocked", true);
-                    e.SetParameter("BlockedBy", (object)other);
-                    return false;
-                }
-
-                e.SetParameter("Blocked", true);
-                e.SetParameter("BlockedBy", (object)other);
-                return false;
+                if (isSolid) return other;
             }
-            return true;
+            return null;
+        }
+
+        private bool CheckCellBeforeMove(GameEvent e, Cell targetCell)
+        {
+            var other = FirstBlocker(targetCell, out bool authored);
+            if (other == null) return true;
+
+            // An unlock uses the turn and leaves movement for the next step.
+            if (!authored && other.GetPart<LockPart>() is LockPart lockPart && lockPart.IsLocked)
+            {
+                var otherPhysics = other.GetPart<PhysicsPart>();
+                var attempt = GameEvent.New("AttemptUnlock");
+                attempt.SetParameter("Actor", (object)e.GetParameter<Entity>("Actor"));
+                other.FireEventAndRelease(attempt);
+                if (!lockPart.IsLocked)
+                {
+                    if (otherPhysics != null) otherPhysics.Solid = false;
+                    e.SetParameter("ActionPerformed", true);
+                    ZoneRenderHooks.MarkFullDirty("Door.Unlocked");
+                }
+            }
+            e.SetParameter("Blocked", true);
+            e.SetParameter("BlockedBy", (object)other);
+            return false;
         }
     }
 }

@@ -63,6 +63,8 @@ namespace CavesOfOoo.Core
         public override void OnRemove(Entity target)
             => MessageLog.Add(target.HasTag("Player") ? "You are free of the grip." : target.GetDisplayName() + " is free of the grip.");
 
+        public override bool HoldsInPlace(Entity target) => !Broken && Holds(target, out _);
+
         public override bool AllowMovement(Entity target)
         {
             if (Broken) return true;

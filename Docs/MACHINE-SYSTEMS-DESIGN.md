@@ -1,3 +1,7 @@
+## December 16 · Fight in place when held
+
+A movement restraint can stop walking while leaving other actions available. Resolve an adjacent response against the first visible hostile blocking the chosen direction before a walking check can reject it or roll to escape. Full incapacitation still wins. Doors, obstacles, neutral creatures and undisclosed contact retain their own rules. No change to machine or site permissions. [Play evidence](Verification/MachineSystems/CombatRetreat20261216/README.md)
+
 ## December 16 · Keep a refused ability’s reason in view
 
 At Morrowfast an empty direction already prompted a precise response from the skill. The input handler then described an unrelated failed rite. Preserve the handler’s explanation. Supply a named fallback only when a rejected command said nothing. An empty numbered slot now explains how to assign it. No changes to turn or cooldown rules, machine dependencies or save data. [Play evidence](Verification/MachineSystems/CombatRefusal20261216/README.md)

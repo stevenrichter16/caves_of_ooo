@@ -15,7 +15,7 @@ namespace CavesOfOoo.Core
             { "dies", "die" }, { "heals", "heal" }, { "takes", "take" }, { "feels", "feel" },
             { "resists", "resist" }, { "recovers", "recover" }, { "collapses", "collapse" },
             { "shakes", "shake" }, { "stumbles", "stumble" }, { "moves", "move" },
-            { "stops", "stop" }, { "smolders", "smolder" },
+            { "stops", "stop" }, { "smolders", "smolder" }, { "catches", "catch" }, { "breaks", "break" },
             { "drinks", "drink" }, { "eats", "eat" }, { "applies", "apply" }, { "brews", "brew" }, { "crafts", "craft" },
             { "disassembles", "disassemble" }, { "finishes", "finish" }, { "separates", "separate" },
             { "plants", "plant" }, { "springs", "spring" }, { "steps", "step" }, { "brushes", "brush" },

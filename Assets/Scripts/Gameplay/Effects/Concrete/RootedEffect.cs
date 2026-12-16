@@ -35,18 +35,22 @@ namespace CavesOfOoo.Core
         /// Rooted. AllowAction is left at the default (true) so the
         /// rooted entity can still attack adjacent foes / cast spells
         /// / activate abilities.</summary>
+        public override bool HoldsInPlace(Entity target) => true;
         public override bool AllowMovement(Entity target) => false;
 
         public override void OnApply(Entity target)
         {
-            if (target.HasTag("Player")) ExplainHold();
+            if (target.HasTag("Player"))
+            {
+                if (target.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true) ExplainHold();
+            }
             else MessageLog.Add(target.GetDisplayName() + " is rooted in place!");
         }
 
         internal void ExplainHold()
         {
             string time = Duration > 0 ? $" for {Duration} {(Duration == 1 ? "turn" : "turns")}" : "";
-            string message = $"Rooted{time}. You can still use an item or wait.";
+            string message = $"Rooted{time}. Failed steps are free. You can attack an adjacent foe, use an item or wait.";
             if (MessageLog.GetLast() != message) MessageLog.Add(message);
         }
 

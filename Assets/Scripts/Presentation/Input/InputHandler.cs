@@ -1027,6 +1027,42 @@ namespace CavesOfOoo.Rendering
             }
         }
 
+        // A held player cannot walk into a foe. Resolve a visible, stationary
+        // bump before BeforeMove can veto the step or roll to escape a grip.
+        private Entity HeldContact(Cell origin, int dx, int dy)
+        {
+            if (origin == null || Math.Max(Math.Abs(dx), Math.Abs(dy)) != 1
+                || PlayerEntity.GetPart<StatusEffectsPart>()?.CanActWhileHeld() != true
+                || !WorldResourceActions.ActorCurrent(PlayerEntity, CurrentZone)) return null;
+
+            var physics = PlayerEntity.GetPart<PhysicsPart>();
+            foreach (var cell in CurrentZone.GetOccupiedCells(PlayerEntity, origin.X + dx, origin.Y + dy))
+            {
+                if (cell == null) return null;
+                var other = physics.FirstBlocker(cell, out bool authored);
+                if (other == null) continue;
+                // Never search behind a wall or choose a different nearby opponent.
+                if (authored || !other.HasTag("Creature") || other.GetPart<LockPart>()?.IsLocked == true
+                    || !WorldResourceActions.DisclosedGroundOccupant(other, CurrentZone, cell)
+                    || other.GetStatValue("Hitpoints", 0) <= 0 || CombatSystem.IsDeathHandled(other)
+                    || SpatialQuery.Distance(CurrentZone, PlayerEntity, other) != 1) return null;
+                return other;
+            }
+            return null;
+        }
+
+        private bool TryBumpAttack(Entity other)
+        {
+            if (other == null || !other.HasTag("Creature")) return false;
+            // Current enforcement permits self-defense without permanent hostility.
+            if (!FactionManager.IsHostile(PlayerEntity, other)
+                && other.GetPart<SpreadTerritoryPart>()?.IsEnforcingAgainst(PlayerEntity, CurrentZone) != true)
+                return false;
+            CombatSystem.PerformMeleeAttack(PlayerEntity, other, CurrentZone, _combatRng);
+            EndTurnAndProcess();
+            return true;
+        }
+
         // Shared by keyboard movement and the controller's explicit RT step.
         // Keeps bump combat, paid door actions, breakables and status thawing identical.
         private void ExecuteMovementStep(int dx, int dy)
@@ -1035,6 +1071,8 @@ namespace CavesOfOoo.Rendering
                 var oldCell = CurrentZone.GetEntityCell(PlayerEntity);
                 int oldX = oldCell?.X ?? -1;
                 int oldY = oldCell?.Y ?? -1;
+
+                if (TryBumpAttack(HeldContact(oldCell, dx, dy))) return;
 
                 int beforeStep = MessageLog.NextSerialValue;
                 var move = MovementSystem.TryMoveDetailed(PlayerEntity, CurrentZone, dx, dy);
@@ -1061,16 +1099,7 @@ namespace CavesOfOoo.Rendering
                     EndTurnAndProcess();
                     return;
                 }
-                else if (blockedBy != null && blockedBy.HasTag("Creature")
-                    && (FactionManager.IsHostile(PlayerEntity, blockedBy)
-                        || blockedBy.GetPart<SpreadTerritoryPart>()?.IsEnforcingAgainst(PlayerEntity, CurrentZone) == true))
-                {
-                    // Current territorial enforcement permits self-defense even
-                    // when entry created no permanent faction/personal hostility.
-                    CombatSystem.PerformMeleeAttack(PlayerEntity, blockedBy, CurrentZone, _combatRng);
-                    EndTurnAndProcess();
-                    return;
-                }
+                else if (TryBumpAttack(blockedBy)) return;
                 else if (DestructionSystem.IsBreakable(blockedBy))
                 {
                     // A blocked travel step must not dismantle the camp the

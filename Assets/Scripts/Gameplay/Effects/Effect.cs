@@ -229,6 +229,10 @@ namespace CavesOfOoo.Core
         /// </summary>
         public virtual bool AllowAction(Entity target) => true;
 
+        /// <summary>Read-only movement restraint. Use this to distinguish an
+        /// action in place from a walk, without rolling an escape attempt.</summary>
+        public virtual bool HoldsInPlace(Entity target) => false;
+
         /// <summary>
         /// Return false to prevent the entity from moving (separate from
         /// <see cref="AllowAction"/>, so a "rooted" effect can keep the

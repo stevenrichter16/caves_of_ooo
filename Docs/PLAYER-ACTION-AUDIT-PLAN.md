@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Test trying to retreat when movement is impaired. Compare an ordinary step, a blocked destination, a genuine impairment and waiting in a live encounter. Observe which action costs time, what the enemy can do, what the player learns and what persists on Continue. Reuse the Morrowfast movement baseline.
+Check whether Focus tells a traveler caught by the Morrowfast sundew what the next acid tick will do. It showed five per turn, but the next paid turn did four. Compare waiting with rinsing and check protected or resistant targets without changing the simulation. Reuse CombatRetreat20261216/dew1-end and the prior rinse evidence.
+
+## December 16 · Fight in place when held
+
+A sundew blocked the step before an adjacent hostile could be recognized. Two nearby snakes were visible and Flurry worked, but the basic attack did nothing. Root and grapple now permit stationary contact without an escape roll. Replayed both directions, a wait, a cancelled ability, failed retreat and Continue. A separate cord loop confirmed release and ordinary movement. Full action blocks, grips and a visible or hidden edge of a multi-cell actor were checked natively. [Play evidence](Verification/MachineSystems/CombatRetreat20261216/README.md)
 
 ## December 16 · Keep a refused ability’s reason in view
 
