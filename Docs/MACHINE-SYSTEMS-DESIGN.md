@@ -1,3 +1,7 @@
+## December 16 · Choose which adjacent enemy to attack
+
+A direction held on the left stick selects a single adjacent tile. Ordinary LB may attack a visible enemy or a guard actively enforcing territory there. An obstructed, empty or invalid selection costs nothing. With the stick centered, LB keeps the existing nearest-enemy shortcut. Deliberate force stays separate. The held traveler and the controller now share the check for visible contact, including the visible edge of a larger creature. [Play evidence](Verification/MachineSystems/CombatDirection20261216/README.md)
+
 ## December 16 · Stop safely and choose one deliberate turn
 
 A player at Gleaners can stay to watch the next exchange, even when waiting through ten would be dangerous. Use the same travel checks for long waits, exploration and movement. Explain a visible threat without identifying an unseen hazard. Recheck at commitment and each step. The press used to stop should never also spend a turn. No machine acceptance changes. [Play evidence](Verification/MachineSystems/CombatWaiting20261216/README.md)

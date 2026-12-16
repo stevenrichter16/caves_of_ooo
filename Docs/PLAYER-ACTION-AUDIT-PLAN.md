@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At Morrowfast the controller’s ordinary attack with the stick southeast hit the injured south snake instead of the soaked southeast snake. Compare the intended direction, cursor, actual first hit and retaliation from the earned save. Keep undirected nearest, forced attacks and directional steps distinct. Check neutral, hidden, large, stale and absent targets. Start with CombatWaiting20261216/next-question.txt, next.log and next-diagonal/contact.txt.
+When pointing between the two Morrowfast snakes, can I see the selected creature’s health and condition before I press LB? The box moved but Focus still showed the traveler. Compare pointing, releasing, empty and concealed tiles and deliberate Look. Keep spell and throw previews independent.
+
+## December 16 · Choose which adjacent enemy to attack
+
+At Morrowfast the red box marked the soaked southeast snake but LB killed its injured neighbor to the south. LB now follows a held direction. From the same save the southeast snake lost 6 HP while the south snake stayed at 4. Both values and wetness survived Continue. Pointing north into empty space, cancelling force and pointing at Kesset all cost zero turns. The controls page explains how to choose a target or use the centered shortcut. [Play evidence](Verification/MachineSystems/CombatDirection20261216/README.md)
 
 ## December 16 · Stop safely and choose one deliberate turn
 

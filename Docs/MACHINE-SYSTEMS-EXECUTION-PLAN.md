@@ -1,3 +1,7 @@
+## December 16 · Choose which adjacent enemy to attack
+
+CombatDirection20261216 verified the original mismatch and the corrected first contact from the same Morrowfast encounter. South, southeast, a centered stick, keyboard, controller step, force and cancellation were compared. A separate Gleaners encounter kept Kesset safe. All 523 focused checks passed. Private Mac and isolated Continue only. The public app is unchanged. [Play evidence](Verification/MachineSystems/CombatDirection20261216/README.md)
+
 ## December 16 · Stop safely and choose one deliberate turn
 
 CombatWaiting20261216 covers both long waits, deliberate one-turn waiting, exploration, destinations, changing health and cancellation. A stop press also fired a second command in the first private replay. Consume that press and its repeats. See the private Mac, saved state and focused test evidence below. The public package is unchanged. [Play evidence](Verification/MachineSystems/CombatWaiting20261216/README.md)

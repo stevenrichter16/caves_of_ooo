@@ -1053,13 +1053,18 @@ namespace CavesOfOoo.Rendering
                 var other = physics.FirstBlocker(cell, out bool authored);
                 if (other == null) continue;
                 // Never search behind a wall or choose a different nearby opponent.
-                if (authored || !other.HasTag("Creature") || other.GetPart<LockPart>()?.IsLocked == true
-                    || !WorldResourceActions.DisclosedGroundOccupant(other, CurrentZone, cell)
-                    || other.GetStatValue("Hitpoints", 0) <= 0 || CombatSystem.IsDeathHandled(other)
-                    || SpatialQuery.Distance(CurrentZone, PlayerEntity, other) != 1) return null;
-                return other;
+                return !authored && IsVisibleMeleeContact(other, cell) ? other : null;
             }
             return null;
+        }
+
+        private bool IsVisibleMeleeContact(Entity other, Cell cell)
+        {
+            return other != null && other != PlayerEntity && other.HasTag("Creature")
+                && other.GetPart<LockPart>()?.IsLocked != true
+                && WorldResourceActions.DisclosedGroundOccupant(other, CurrentZone, cell)
+                && other.GetStatValue("Hitpoints", 0) > 0 && !CombatSystem.IsDeathHandled(other)
+                && SpatialQuery.Distance(CurrentZone, PlayerEntity, other) == 1;
         }
 
         private bool TryBumpAttack(Entity other)

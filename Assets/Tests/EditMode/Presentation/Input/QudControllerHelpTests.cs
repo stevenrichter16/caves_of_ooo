@@ -13,6 +13,9 @@ namespace CavesOfOoo.Tests
         {
             string text = ControlsReference.BuildReaderText();
             StringAssert.Contains("Left stick: select a direction", text);
+            StringAssert.Contains("LB: attack the indicated adjacent enemy", text);
+            StringAssert.Contains("center the stick for the nearest enemy", text);
+            StringAssert.Contains("LT + LB: force attack", text);
             StringAssert.Contains("RT: step", text);
             StringAssert.Contains("neutral stick waits one turn", text);
             StringAssert.Contains("D-pad left/right: select ability", text);

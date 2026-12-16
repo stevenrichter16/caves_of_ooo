@@ -1,3 +1,7 @@
+## December 16 · Choose which adjacent enemy to attack
+
+Keep choosing an adjacent opponent independent from walking, forcing an attack or using the nearest shortcut. Check the first contact before interpreting a later reaction. Coverage includes 135 creature variants under controlled hostility. No changes to machine or route acceptance. [Play evidence](Verification/MachineSystems/CombatDirection20261216/README.md)
+
 ## December 16 · Stop safely and choose one deliberate turn
 
 Reuse the current safety check for automatic local movement, destinations and both long waits. A saved route, freight contract and paid rest have their own terms. They do not inherit this controller UI. No change to the 45 project requirements. [Play evidence](Verification/MachineSystems/CombatWaiting20261216/README.md)

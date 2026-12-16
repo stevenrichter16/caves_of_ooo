@@ -54,7 +54,8 @@ namespace CavesOfOoo.Rendering
             lines.Add("A: use the indicated cell, or a contextual action underfoot/nearby. LT + A: nearby interaction picker, or use the indicated cell.");
             lines.Add("B: recover at a nearby bed/campfire when injured; full health does nothing. LT + B: wait 1/10/100 turns, stopping for danger. Waiting does not heal.");
             lines.Add("D-pad left/right: select ability. X: use selected ability. LT + X: all abilities. LT + D-pad up/down: one page of ten slots; no other hotbar pages.");
-            lines.Add("LB: attack nearest adjacent hostile. LT + LB: force attack in a chosen direction. LT + RB: pick a carried item to throw.");
+            lines.Add("LB: attack the indicated adjacent enemy, or center the stick for the nearest enemy in reach.");
+            lines.Add("LT + LB: force attack in a chosen direction. LT + RB: pick a carried item to throw.");
             lines.Add("Y: walk toward a local edge. LT + Y: safe local exploration. Left stick click: visible known points of interest. Travel stops for danger/input, stays in this zone and does not auto-loot.");
             lines.Add("Right stick: look. D-pad up/down: stairs/world map. LT + D-pad left/right: zoom in/out. LT + RT: highlight visible points of interest.");
             lines.Add("Menu: character (inventory, attributes, skills, abilities, quests, factions, route journal, controls). View: pause (save/load, graphics, quit). LT + Menu: controls.");

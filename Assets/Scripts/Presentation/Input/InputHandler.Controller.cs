@@ -340,19 +340,40 @@ namespace CavesOfOoo.Rendering
         }
         private void ControllerAttackNearest()
         {
-            Entity target = null;
+            // A pointed attack commits to the highlighted tile, even in a crowd.
+            if (NativeGamepadInput.TrySelectedDirection(out int dx, out int dy))
+            {
+                if (!TryBumpAttack(PointedEnemyContact(dx, dy)))
+                    MessageLog.Add("No visible enemy there.");
+                return;
+            }
+
             foreach (var owner in CurrentZone.GetAllEntities())
                 if (owner != PlayerEntity && owner.HasTag("Creature") && owner.GetStatValue("Hitpoints", 0) > 0
-                    && owner.GetPart<RenderPart>()?.Visible == true
+                    && !CombatSystem.IsDeathHandled(owner) && owner.GetPart<RenderPart>()?.Visible == true
                     && SpatialQuery.Distance(CurrentZone, PlayerEntity, owner) == 1
                     && CurrentZone.GetEntityCell(owner)?.IsVisible == true
-                    && (FactionManager.IsHostile(PlayerEntity, owner)
-                        || owner.GetPart<SpreadTerritoryPart>()?.IsEnforcingAgainst(PlayerEntity, CurrentZone) == true))
-                { target = owner; break; }
-            if (target == null) { MessageLog.Add("No hostile is within melee reach."); return; }
-            CombatSystem.PerformMeleeAttack(PlayerEntity, target, CurrentZone, _combatRng);
-            EndTurnAndProcess();
+                    && TryBumpAttack(owner)) return;
+            MessageLog.Add("No hostile is within melee reach.");
         }
+
+        private Entity PointedEnemyContact(int dx, int dy)
+        {
+            var at = CurrentZone.GetEntityCell(PlayerEntity);
+            var cell = at == null ? null : CurrentZone.GetCell(at.X + dx, at.Y + dy);
+            var physics = PlayerEntity.GetPart<PhysicsPart>();
+            if (physics == null || cell?.IsVisible != true || !cell.Explored) return null;
+
+            var blocker = physics.FirstBlocker(cell, out bool authored);
+            if (blocker != null)
+                return !authored && IsVisibleMeleeContact(blocker, cell) ? blocker : null;
+
+            // A creature can be in reach even if it doesn't block movement.
+            foreach (var other in cell.Occupants)
+                if (IsVisibleMeleeContact(other, cell)) return other;
+            return null;
+        }
+
         private void ControllerForceAttack(int dx, int dy)
         {
             var at = CurrentZone.GetEntityCell(PlayerEntity); if (at == null) return;
