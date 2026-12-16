@@ -191,6 +191,8 @@ namespace CavesOfOoo.Core
             Add(sections,"Directions",owner.GetPart<RegionalSignpostPart>()?.GetDirectionsText());
             Add(sections,"Local observations",SpreadExplorationReadout.DescribeResident(owner));
 
+            if (inWorld && sections.Count == 0)
+                Add(sections, "Current state", examine?.BareObstacle(zone, cell, viewer));
             return Complete(owner,zone,cell,viewer,sections,facts);
         }
 

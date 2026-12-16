@@ -1,3 +1,7 @@
+## December 15 · What blocked the step?
+
+When an otherwise blank object blocks ordinary walking, a short line in the world reader explains why the traveler stops. Only the visible object’s own solidity counts. This changes information available for choosing a path. No travel rules or machine dependencies changed. [Play evidence](Verification/MachineSystems/CaveObstacle20261215/README.md)
+
 ## December 15 · Gathering at your feet
 
 Skimming and shaving now use the same reach check as scraping in C. The player can stand on the visible source or one cell away. The bank remains safer. The scraper retains longer reach from the pack and its ability to work on hot deposits. No expansion of machine acceptance. [Play evidence](Verification/MachineSystems/UnderfootGather20261215/README.md)

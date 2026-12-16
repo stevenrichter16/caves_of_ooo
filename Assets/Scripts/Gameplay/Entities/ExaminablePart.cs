@@ -198,6 +198,20 @@ namespace CavesOfOoo.Core
         public string BuildExamineLine() => BuildDescription(false, null,
             intent: CombatIntentReadout.ActorLine(ParentEntity, ParentEntity?.SpatialZone));
 
+        // An otherwise empty world reading may explain this visible object's own
+        // obstruction. A different occupant of the same cell might be hidden.
+        internal string BareObstacle(Zone zone, Cell cell, Entity viewer)
+        {
+            var owner = ParentEntity;
+            if (!WorldResourceActions.Ground(viewer, zone) || owner == viewer
+                || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
+                || owner.GetPart<ExaminablePart>() != this || !string.IsNullOrWhiteSpace(Text)
+                || owner.GetPart<PhysicsPart>() is not { Takeable: false } body || body.ParentEntity != owner
+                || owner.HasTag("Creature") || owner.HasPart<BrainPart>() || owner.HasPart<DestructiblePart>()
+                || owner.HasPart<DoorPart>() || owner.HasPart<SealedLibraryBarrierPart>()) return null;
+            return body.Solid || owner.HasTag("Solid") ? "Blocks movement on foot." : null;
+        }
+
         /// <summary>World reader snapshot: immediate effects and visible ground precede long flavor.</summary>
         public string BuildWorldExamineLine(Zone zone, Cell cell, Entity viewer = null)
         {
@@ -213,6 +227,7 @@ namespace CavesOfOoo.Core
             string intent = null, string threat = null, Zone zone = null, Cell cell = null, Entity viewer = null)
         {
             string baseLine = WorldInteractionSystem.ObservationSentence(ParentEntity, inWorld);
+            int observationLength = baseLine.Length;
             if (RepairInstructions is string instructions)
                 baseLine += "\n\n" + RepairInstructionsHeading.ToUpperInvariant() + "\n" + instructions;
             bool disclosed = inWorld && WorldResourceActions.Ground(viewer, zone)
@@ -294,6 +309,8 @@ namespace CavesOfOoo.Core
             }
 
             if (!inWorld) baseLine += DescribeAfflictions();
+            else if (baseLine.Length == observationLength && BareObstacle(zone, cell, viewer) is string obstacle)
+                baseLine += "\n" + obstacle;
             return baseLine;
         }
 

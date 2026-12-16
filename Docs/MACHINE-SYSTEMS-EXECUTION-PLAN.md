@@ -1,3 +1,7 @@
+## December 15 · What blocked the step?
+
+In Ginmere the same westward bump stopped at (44,17) on tick 2760. After Continue, two steps around the spire reached its north side at 2780. The sandstone wall still described its structure and the option to break it. Private Mac only. All 384 focused checks passed. [Play evidence](Verification/MachineSystems/CaveObstacle20261215/README.md)
+
 ## December 15 · Gathering at your feet
 
 At Ginmere, C underfoot offers the same loose crust as C from the bank. The paid action still draws from the exact finite source and leaves the liquid in place. All 239 focused checks passed. Private Mac play and saved outcomes are in the receipt. [Play evidence](Verification/MachineSystems/UnderfootGather20261215/README.md)

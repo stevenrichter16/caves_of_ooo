@@ -1,3 +1,7 @@
+## December 15 · What blocked the step?
+
+Plain fixed obstacles can now explain their own effect on foot travel. The sentence makes no promise about alternate routes, tools or special movement. Route pricing, hauling and machine acceptance remain unchanged. [Play evidence](Verification/MachineSystems/CaveObstacle20261215/README.md)
+
 ## December 15 · Gathering at your feet
 
 One-step field work uses a common reach check at selection and again at commitment. Physical access to an exposed surface includes the tile the traveler occupies. Gathering takes a turn, makes noise and shares the source with other tools. Paid collection and site security remain separate. [Play evidence](Verification/MachineSystems/UnderfootGather20261215/README.md)

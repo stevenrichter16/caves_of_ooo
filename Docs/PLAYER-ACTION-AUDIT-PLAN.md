@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-On an ordinary walk, what does the player learn by examining or bumping into a solid stalagmite? Compare with a loose rock and a real mineral deposit. Physical obstruction alone does not imply harvestable ore.
+On a different outdoor route, open a wild storage cache, take the last item, close it and return after Continue. Can a traveler recognize one they emptied without learning the contents of an unopened neighbor? Check existing knowledge and visibility rules before adding any new state.
+
+## December 15 · What blocked the step?
+
+A visible stalagmite gave only Type Object despite blocking the step. The world reader now uses the obstacle’s current solidity when no other prose is available. An unseen neighbor cannot supply that fact. Examining, backing out and bumping the same obstacle cost no turns in this walk. [Play evidence](Verification/MachineSystems/CaveObstacle20261215/README.md)
 
 ## December 15 · Gathering at your feet
 

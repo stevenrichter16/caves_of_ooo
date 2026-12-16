@@ -60,6 +60,86 @@ namespace CavesOfOoo.Tests
             var actor=new Entity();actor.AddPart(new InventoryPart());
             actor.GetPart<InventoryPart>().Objects.Add(owner);owner.GetPart<PhysicsPart>().InInventory=actor;return actor;
         }
+        const string Obstruction = "Blocks movement on foot.";
+
+        static Entity Observer(Zone zone)
+        {
+            var viewer = new Entity { ID = "walker" };
+            viewer.AddPart(new PhysicsPart());
+            Assert.True(zone.AddEntity(viewer, 9, 10));
+            return viewer;
+        }
+
+        static void CheckObstruction(Entity target, Zone zone, Entity viewer, bool blocked)
+        {
+            var cell = zone.GetCell(10, 10);
+            var document = ExamineDocumentBuilder.BuildWorld(target, zone, cell, viewer);
+            string quick = target.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, cell, viewer);
+            Assert.AreEqual(blocked, document?.ToPlainText().Contains(Obstruction) == true, "Examine");
+            Assert.AreEqual(blocked, quick.Contains(Obstruction), "Quick world reading");
+        }
+
+        [TestCase("Stalagmite"), TestCase("HollowStump"), TestCase("BrokenCapacitor")]
+        [TestCase("CompassStoneNorth"), TestCase("CompassStoneEast")]
+        [TestCase("CompassStoneSouth"), TestCase("CompassStoneWest")]
+        public void ABlankObstacleExplainsTheBlockedStepWithoutChangingSavedText(string blueprint)
+        {
+            var target = factory.CreateEntity(blueprint);
+            var zone = Place(target);
+            var viewer = Observer(zone);
+            var examine = target.GetPart<ExaminablePart>();
+            string before = examine.Text;
+            Assert.True(zone.GetCell(10, 10).BlocksMovement());
+            CheckObstruction(target, zone, viewer, true);
+            Assert.AreEqual(before, examine.Text);
+            examine.Text = "A pale stripe runs down one side.";
+            CheckObstruction(target, zone, viewer, false);
+            StringAssert.Contains(examine.Text, ExamineDocumentBuilder.BuildWorld(target, zone, zone.GetCell(10, 10), viewer).ToPlainText());
+        }
+
+        [TestCase("tag"), TestCase("physics")]
+        public void OnlyTheVisibleObstacleCanExplainItsOwnBlockedStep(string kind)
+        {
+            var target = new Entity { ID = "spur" };
+            target.AddPart(new RenderPart { DisplayName = "stone", Visible = true });
+            target.AddPart(new PhysicsPart());
+            target.AddPart(new ExaminablePart());
+            var zone = Place(target);
+            var viewer = Observer(zone);
+            var other = factory.CreateEntity("Stalagmite");
+            other.GetPart<RenderPart>().Visible = false;
+            Assert.True(zone.AddEntity(other, 10, 10));
+            CheckObstruction(target, zone, viewer, false);
+            var physical = target.GetPart<PhysicsPart>();
+            if (kind == "tag") target.SetTag("Solid");
+            else physical.Solid = true;
+            CheckObstruction(target, zone, viewer, true);
+            zone.GetCell(10, 10).IsVisible = false;
+            CheckObstruction(target, zone, viewer, false);
+            zone.GetCell(10, 10).IsVisible = true;
+            target.GetPart<RenderPart>().Visible = false;
+            CheckObstruction(target, zone, viewer, false);
+            target.GetPart<RenderPart>().Visible = true;
+            physical.Solid = false;
+            target.Tags.Remove("Solid");
+            CheckObstruction(target, zone, viewer, false);
+            physical.Solid = true;
+            physical.Takeable = true;
+            CheckObstruction(target, zone, viewer, false);
+            physical.Takeable = false;
+            target.AddPart(new DoorPart { IsOpen = true });
+            CheckObstruction(target, zone, viewer, false);
+        }
+
+        [TestCase("SandstoneWall"), TestCase("Rock"), TestCase("OreCache"), TestCase("Rubble")]
+        [TestCase("IceWall"), TestCase("Wall"), TestCase("CinderholdOilRecoveryTray")]
+        public void OtherSceneryKeepsItsOwnReadings(string blueprint)
+        {
+            var target = factory.CreateEntity(blueprint);
+            var zone = Place(target);
+            CheckObstruction(target, zone, Observer(zone), false);
+        }
+
         [Test] public void RealSubjectHasSnapshotMetadataAndExplicitComposition()
         {
             var item=Plain();item.AddPart(new MaterialPart { MaterialID="Iron" });
