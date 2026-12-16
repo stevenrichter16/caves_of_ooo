@@ -1,3 +1,7 @@
+## December 15 · Choose a flask for heat-proofing
+
+Near two vents, one ember-fruit went into the cyan flask. The condenser put water into the reserved flask. Applying the coat emptied only the cyan flask and Continue kept the protected cap. All 788 focused tests passed. Check loose flasks at a field stop next. [Play evidence](Verification/MachineSystems/ProofingFlask20261215/README.md)
+
 ## December 15 · Leave the book by the fire
 
 At the drover’s camp, a book stayed put through rest and Continue. Picking it up removed the shortcut and left the direct rest menu. A cold field fire opened its fuel choices. All 1,078 focused checks passed. Verify the choice of proofing flask next. [Play evidence](Verification/MachineSystems/UnderfootFire20261215/README.md)

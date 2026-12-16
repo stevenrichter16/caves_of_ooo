@@ -1,3 +1,7 @@
+## December 15 · Choose a flask for heat-proofing
+
+The same numbered flasks and player marks work for protective coatings and water collection. Choosing the destination remains a practical way to prepare gear while saving room for another use. [Play evidence](Verification/MachineSystems/ProofingFlask20261215/README.md)
+
 ## December 15 · Leave the book by the fire
 
 The player can leave supplies at a camp and still reach the fire in one selection. The shortcut uses the same target as Everything here. A loose hearth kit or scattered cooking coals still have their own actions. [Play evidence](Verification/MachineSystems/UnderfootFire20261215/README.md)

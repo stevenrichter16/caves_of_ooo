@@ -50,16 +50,17 @@ namespace CavesOfOoo.Core
             if (actions == null || actor == null || reagent == null || !WorldResourceActions.Carried(actor, reagent, single: false) || !WorldResourceActions.ActorCurrent(actor, zone)) return;
             var elements = ProofingRegistry.ElementsOf(reagent); if (elements.Count == 0) return;
             var pack = actor.GetPart<InventoryPart>(); if (pack == null) return;
+            string ingredient = InventoryPart.GetUnitDisplayName(reagent);
             foreach (var element in elements)
             {
                 int units = ProofingRegistry.Units(reagent, element); if (units <= 0) continue;
                 var liquid = LiquidRegistry.IsInitialized ? LiquidRegistry.Get(element.Liquid) : null; if (liquid == null) continue;
-                var candidates = new List<(Entity flask, LiquidVesselPart vessel)>(); int shortOfRoom = 0, roomLeft = 0;
+                var candidates = new List<(Entity Vessel, int Initial, int Capacity)>(); int shortOfRoom = 0, roomLeft = 0;
                 foreach (var item in pack.Objects)
                 {
                     var vessel = CompatibleFlask(actor, item, element); if (vessel == null) continue;
                     if (vessel.Capacity - vessel.Volume < units) { shortOfRoom++; roomLeft = Math.Max(roomLeft, vessel.Capacity - vessel.Volume); continue; }
-                    candidates.Add((item, vessel));
+                    candidates.Add((item, vessel.Volume, vessel.Capacity));
                 }
                 string label = "press into a flask (" + liquid.DisplayName + ", " + CoatsText(units) + ")";
                 string[] highlights = { "+" + ProofingRules.CoatAmount + " " + element.Label.ToLowerInvariant() + " resist (coat)" };
@@ -76,16 +77,31 @@ namespace CavesOfOoo.Core
                             purpose: purpose, recipeId: "proofing:" + element.Id);
                     continue;
                 }
-                candidates.Sort((a, b) => b.vessel.Volume.CompareTo(a.vessel.Volume));
                 string seenNote = SeenNote(zone, actor, element);   // one scan of the zone per element, not one per flask row
-                for (int i = 0; i < candidates.Count; i++)
+                // Keep pack order for equal fills so numbered twins match the water and condenser menus.
+                var receivers = WaterTransferActions.NameVessels(candidates.OrderByDescending(v => v.Initial)).ToArray();
+                var marks = receivers.Select(v => StorageLabels.MarkText(v.Vessel)).ToArray();
+                var repeatedMarks = new HashSet<string>(marks.Where(s => !string.IsNullOrEmpty(s))
+                    .GroupBy(s => s).Where(g => g.Count() > 1).Select(g => g.Key));
+                for (int i = 0; i < receivers.Length; i++)
                 {
-                    var (flask, vessel) = candidates[i];
-                    actions.AddActionWithHint("PressProofing", "press into " + flask.GetDisplayName() + " (" + liquid.DisplayName + ", " + CoatsText(units) + "; " + vessel.Volume + "→" + (vessel.Volume + units) + "/" + vessel.Capacity + ")",
-                        Prefix + element.Id + "|" + Uri.EscapeDataString(flask.ID),
-                        "Spends one " + reagent.GetDisplayName() + ". Each coat later proofs one garment against " + element.Label + ": +" + ProofingRules.CoatAmount + " " + element.Label + " resistance for " + ProofingRules.CoatTurns + " worn turns, and it blunts " + element.Status + ". No fire or workbench needed." + seenNote,
+                    var receiver = receivers[i];
+                    string level = receiver.Initial + "→" + (receiver.Initial + units) + "/" + receiver.Capacity;
+                    var row = actions.AddActionWithHint("PressProofing", "press into " + receiver.Name + " (" + liquid.DisplayName + ", " + CoatsText(units) + "; " + level + ")",
+                        Prefix + element.Id + "|" + Uri.EscapeDataString(receiver.Vessel.ID),
+                        "Spends one " + ingredient + ". Each coat later proofs one garment against " + element.Label + ": +" + ProofingRules.CoatAmount + " " + element.Label + " resistance for " + ProofingRules.CoatTurns + " worn turns, and it blunts " + element.Status + ". No fire or workbench needed." + seenNote,
                         '\0', 15, time: ActionTime.OneAction).AsRecipe(PackRecipeCategory.AlchemySupplies, liquid.DisplayName,
                             highlights: highlights, purpose: purpose, recipeId: "proofing:" + element.Id);
+                    if (receivers.Length == 1) continue;
+                    // Recipes list several ingredients together. Keep the short label up front
+                    // and distinguish repeated marks even when their fill levels differ.
+                    string mark = marks[i];
+                    string destination = string.IsNullOrEmpty(mark) || repeatedMarks.Contains(mark)
+                        ? StorageLabels.WithMark(receiver.Vessel, InventoryPart.GetUnitDisplayName(receiver.Vessel))
+                        : "[" + mark + "]";
+                    if (receiver.Initial > 0) destination = receiver.Initial + "/" + receiver.Capacity + " " + destination;
+                    if (receiver.Number > 0) destination = "#" + receiver.Number + " " + destination;
+                    row.WithRecipeVariant(ingredient + " > " + destination);
                 }
             }
         }
@@ -104,14 +120,16 @@ namespace CavesOfOoo.Core
             try
             {
                 if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(reagent, actor, command) || !tx.TryClaim(flask, actor, command)) return Reject(actor, reagent, "in-progress");
-                int volumeBefore = vessel.Volume; string liquidBefore = vessel.LiquidId; string reagentName = reagent.GetDisplayName();
+                int volumeBefore = vessel.Volume; string liquidBefore = vessel.LiquidId;
+                string reagentName = InventoryPart.GetUnitDisplayName(reagent);
+                string destination = StorageLabels.WithMark(flask, InventoryPart.GetUnitDisplayName(flask));
                 var receipt = InventoryTransferSnapshot.Capture(pack);
                 tx.Do(null, receipt.Restore);
                 if (!receipt.Apply(() => pack.TryConsumeOne(reagent)) || !receipt.ClaimChanges(tx, actor, command)) return Reject(actor, reagent, "payment-refused");
                 tx.Do(() => { vessel.Volume = volumeBefore + units; vessel.LiquidId = element.Liquid; }, () => { vessel.Volume = volumeBefore; vessel.LiquidId = liquidBefore; });
                 tx.AfterCommit(() =>
                 {
-                    MessageLog.Add("You press the " + reagentName + " into the flask: " + CoatsText(units) + " of " + liquid.DisplayName + ".");
+                    MessageLog.Add("You press one " + reagentName + " into the " + destination + " for " + CoatsText(units) + " of " + liquid.DisplayName + ".");
                     Diag.Record("liquid", "ProofingPressed", actor, flask, new { element = element.Id, units, flaskVolume = volumeBefore + units, reagent = reagentName });
                 });
                 if (own) tx.Commit();

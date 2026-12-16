@@ -131,7 +131,13 @@ namespace CavesOfOoo.Rendering
             {
                 const string separator = " - ";
                 int available = columns - separator.Length - variant.Length;
-                return (available > 1 ? Truncate(row.Text, available) + separator + variant : Truncate(variant, columns), "");
+                if (row.RecipeAction.Name != "PressProofing" || available >= row.Text.Length)
+                    return (available > 1 ? Truncate(row.Text, available) + separator + variant : Truncate(variant, columns), "");
+                // Even the narrow list needs the element in "Heat-proofing" when a long
+                // flask label competes with the title. Full instructions stay in Details.
+                int split = row.Text.IndexOf('-');
+                string title = split > 0 ? row.Text.Substring(0, split) : Truncate(row.Text, Math.Max(6, available));
+                return (Truncate(title + separator + variant, columns), "");
             }
             var highlights = row.RecipeAction?.RecipeHighlights;
             if (highlights == null || highlights.Count == 0)

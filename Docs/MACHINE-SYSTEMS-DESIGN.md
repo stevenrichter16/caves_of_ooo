@@ -1,3 +1,7 @@
+## December 15 · Choose a flask for heat-proofing
+
+When preparing a protective coat, the pack and Recipes now identify the destination by its mark or a number for identical choices. A mark helps the traveler keep a bottle free for water. It never changes what the bottle can hold. [Play evidence](Verification/MachineSystems/ProofingFlask20261215/README.md)
+
 ## December 15 · Leave the book by the fire
 
 A visible rest fire beneath a crop or loose item gets the same underfoot shortcut as a bedroll. Open the fire’s own menu by identity so a cold hearth can still show fuel options. Leave the crop, item and full list in place. [Play evidence](Verification/MachineSystems/UnderfootFire20261215/README.md)

@@ -554,6 +554,42 @@ namespace CavesOfOoo.Tests
             });
         }
 
+        [TestCase(430, 9)]
+        [TestCase(32, 1)]
+        public void ProofingListKeepsTheElementSourceAndDestinationReadable(int width, int glyph)
+        {
+            WithStockLiquids(() =>
+            {
+                Give(Player, "EmberFruit");
+                Give(Player, "FireMoss");
+                Give(Player, "GlimmerBrine");
+                var garden = GiveFlask(1);
+                var labeled = GiveFlask(1);
+                garden.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 3, Text = "Garden water" });
+                labeled.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 4, Text = "Long expedition supplies" });
+                OpenRecipes();
+                var rows = (IList)Get("_craftRows");
+                var format = typeof(InventoryUI).GetMethod("PackRecipeListLabels", BindingFlags.NonPublic | BindingFlags.Static);
+                var visible = new List<string>();
+                foreach (var row in rows)
+                {
+                    if (Field(row, "RecipeAction") is not InventoryAction action || action.Name != "PressProofing" || action.IsDisabled) continue;
+                    var labels = ((string Name, string Highlights))format.Invoke(null, new[] { row, width, glyph, glyph });
+                    string name = labels.Name;
+                    Assert.That(name.Length, Is.LessThanOrEqualTo(width / glyph), name);
+                    StringAssert.StartsWith(action.RecipeTitle.Split('-')[0].ToLowerInvariant(), name.ToLowerInvariant());
+                    var source = (Entity)Field(row, "Item");
+                    StringAssert.Contains(source.GetPart<RenderPart>().DisplayName, name);
+                    if (action.Command.EndsWith("|" + Uri.EscapeDataString(garden.ID), StringComparison.Ordinal))
+                        StringAssert.Contains(glyph == 9 ? "Garden water" : "Garden", name);
+                    else StringAssert.Contains("Long", name);
+                    visible.Add(name);
+                }
+                Assert.AreEqual(8, visible.Count);
+                Assert.AreEqual(visible.Count, visible.Distinct().Count(), string.Join(" / ", visible));
+            });
+        }
+
         [Test]
         public void RecipeRefreshKeepsTheExactProofingFlaskWhenItsVolumeChanges()
         {

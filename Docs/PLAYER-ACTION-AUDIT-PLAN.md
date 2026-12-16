@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Beside the steam vents, try preparing heat-proofing with several empty flasks. Can you tell which one you reserved for water? Check the same marked flask in the condenser and in the reagent menu.
+At a field stop, put down a filled flask and an empty one. From the ground and the pack, can you tell which flask holds what and take just the one you want? Compare a text label, a color mark and plain glass before changing anything.
+
+## December 15 · Choose a flask for heat-proofing
+
+The pack offered ten identical choices for an ember-fruit. Each now names its flask. Recipes also distinguishes the source ingredient and keeps the element visible. Verified the alternate flask, a canceled choice, a subsequent water collection and the coat on a worn cap. [Play evidence](Verification/MachineSystems/ProofingFlask20261215/README.md)
 
 ## December 15 · Leave the book by the fire
 
