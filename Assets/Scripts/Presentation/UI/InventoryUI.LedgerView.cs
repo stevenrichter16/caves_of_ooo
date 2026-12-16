@@ -479,9 +479,14 @@ namespace CavesOfOoo.Rendering
                 ? "D-pad: tools and pages   A: actions   X: commands   Y: next panel   B: back"
                 : "Up/Down: tools   Left/Right: details pages   Enter: actions   Tab: next panel   Esc: close";
             else if (_panel == PANEL_CRAFTING && pad) hint = "D-pad: browse   A: craft   X: commands and subtabs   B: back   Y: next panel   LT+RT: details";
-            else if (_panel == PANEL_EQUIPMENT) hint = pad
-                ? "D-pad: slots and gear   A: choose   Y: next tab   LT+RT: details   B: close"
-                : "Arrows: browse   Space: switch pane   F: filter gear   Enter: choose   E: unequip   F1: details   Tab: next";
+            else if (_panel == PANEL_EQUIPMENT)
+            {
+                bool worn = CurrentEquipmentSlot?.EquippedItem != null;
+                hint = pad
+                    ? "D-pad: browse   A: choose   X: commands   Y: next tab   LT+RT: details   B: close"
+                    : "Arrows: browse   Space: pane   F: filter   Enter: choose   "
+                        + (worn ? $"E: unequip ({GearTime})   " : "") + "F1: details   Tab: next";
+            }
             else if (pad) hint = "D-pad: browse  A: select  X: commands  B: back  Y: mode  LB/RB: mode  LT+RT: details";
             else if (_panel == PANEL_CRAFTING) hint = _craftingMode == CraftingMode.Recipes
                 ? "Arrows: browse   Enter: make   F/B/P: subtab   Tab: next panel   F1: details   Esc: close"

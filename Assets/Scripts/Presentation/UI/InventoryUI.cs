@@ -269,10 +269,7 @@ namespace CavesOfOoo.Rendering
             public List<InventorySystem.Displacement> Displacements;
             public bool CursorOnYes; // true = Yes selected, false = No selected
             public EquipPlan EquipmentPlacement;
-
-            // Which popup to close after confirming (tracks origin)
-            public bool FromEquipPopup;
-            public bool FromItemAction;
+            public bool PlacementChanged;
         }
 
         private class ItemActionPopupState
@@ -1187,23 +1184,6 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            // Check for displacements and show confirmation if needed
-            var displacements = InventorySystem.PreviewDisplacements(PlayerEntity, item, targetBodyPart);
-            if (displacements.Count > 0)
-            {
-                _displaceConfirm = new DisplaceConfirmState
-                {
-                    ItemToEquip = item,
-                    TargetPart = targetBodyPart,
-                    Displacements = displacements,
-                    CursorOnYes = true,
-                    FromEquipPopup = true,
-                    FromItemAction = false
-                };
-                Render();
-                return;
-            }
-
             if (TryEquipViaCommand(item, targetBodyPart)) _equipPopup = null;
             Rebuild();
             Render();
@@ -1273,29 +1253,6 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        private void ConfirmDisplacement()
-        {
-            if (_displaceConfirm.EquipmentPlacement != null)
-            {
-                ConfirmManualEquipmentPlacement();
-                return;
-            }
-            var item = _displaceConfirm.ItemToEquip;
-            var target = _displaceConfirm.TargetPart;
-            bool fromEquipPopup = _displaceConfirm.FromEquipPopup;
-
-            if (TryEquipViaCommand(item, target))
-            {
-                _displaceConfirm = null;
-                if (fromEquipPopup) _equipPopup = null;
-                else _itemActionPopup = null;
-            }
-
-            Rebuild();
-            ClampCursor();
-            Render();
-        }
-
         private int GetDisplaceConfirmButtonAtMouse()
         {
             var grid = MouseToGrid();
@@ -1352,12 +1309,12 @@ namespace CavesOfOoo.Rendering
 
             if (itemDisplay.IsEquipped)
             {
-                actions.Add(new ItemAction { Label = "Unequip", Command = "unequip" });
+                actions.Add(new ItemAction { Label = "Unequip - " + GearTime, Command = "unequip" });
             }
             else if (equippable != null)
             {
-                actions.Add(new ItemAction { Label = "Equip (auto)", Command = "equip_auto" });
-                actions.Add(new ItemAction { Label = "Equip (manual)", Command = "equip_manual" });
+                actions.Add(new ItemAction { Label = "Equip (auto) - " + GearTime, Command = "equip_auto" });
+                actions.Add(new ItemAction { Label = "Equip (manual) - " + GearTime, Command = "equip_manual" });
             }
 
             // Add item-specific actions from the event system.
@@ -1586,17 +1543,6 @@ namespace CavesOfOoo.Rendering
                     if (_itemActionPopup.AutomaticPlacement != null)
                     {
                         ConfirmAutomaticEquipmentPlacement();
-                        return;
-                    }
-                    var displacements = InventorySystem.PreviewDisplacements(PlayerEntity, item);
-                    if (displacements.Count > 0)
-                    {
-                        _displaceConfirm = new DisplaceConfirmState
-                        {
-                            ItemToEquip = item, TargetPart = null, Displacements = displacements,
-                            CursorOnYes = true, FromEquipPopup = false, FromItemAction = true
-                        };
-                        Render();
                         return;
                     }
                     completed = TryEquipViaCommand(item);
@@ -1834,7 +1780,15 @@ namespace CavesOfOoo.Rendering
         /// Command-first equip seam.
         /// </summary>
         private bool TryEquipViaCommand(Entity item, BodyPart targetBodyPart = null)
-            => TryEquipWithPlacement(item, targetBodyPart, null);
+        {
+            // Legacy inventories use named slots and have no anatomical plan.
+            if (PlayerEntity?.GetPart<Body>() == null)
+                return TryEquipWithPlacement(item, targetBodyPart, null);
+            var plan = EquipmentPlanner.Build(PlayerEntity, item, targetBodyPart);
+            if (!plan.IsValid || plan.Displacements.Count == 0) return TryCommitEquipmentPlacement(plan);
+            ShowReplacement(plan);
+            return false;
+        }
 
         private bool TryEquipWithPlacement(Entity item, BodyPart targetBodyPart, Func<Entity, bool> validatePreparedChoice)
         {
@@ -2116,23 +2070,6 @@ namespace CavesOfOoo.Rendering
             if (_itemActionPopup.AutomaticPlacement != null)
             {
                 ChooseManualEquipmentPlacement(item, part);
-                return;
-            }
-
-            // Check for displacements and show confirmation if needed
-            var displacements = InventorySystem.PreviewDisplacements(PlayerEntity, item, part);
-            if (displacements.Count > 0)
-            {
-                _displaceConfirm = new DisplaceConfirmState
-                {
-                    ItemToEquip = item,
-                    TargetPart = part,
-                    Displacements = displacements,
-                    CursorOnYes = true,
-                    FromEquipPopup = false,
-                    FromItemAction = true
-                };
-                Render();
                 return;
             }
 

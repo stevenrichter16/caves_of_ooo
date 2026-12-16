@@ -1,3 +1,7 @@
+## December 16 · How much time does changing gear take?
+
+Changing a single item by hand costs no turn. Say so at the action. A changed prepared outfit still takes a turn. If the equipment occupying a slot changes while the player is deciding, show the revised replacement and default to keeping the current item. Changing the second slot during an exchange cannot authorize another removal. [Play evidence](Verification/MachineSystems/CombatGear20261216/README.md)
+
 ## December 16 · What will one dose do for them?
 
 Show the immediate gain on the person receiving first aid. One potion may cover a small wound completely. For a larger wound a meal can save the last potion. Compute both ends of the range on copies of the recipient’s health using the same limits as the real dose. Show the turn cost, returned vessel and continuing bleeding where applicable. Preserve each patient’s eligibility and the distinct rules for a meal left in a cache. [Play evidence](Verification/MachineSystems/CombatAid20261216/README.md)

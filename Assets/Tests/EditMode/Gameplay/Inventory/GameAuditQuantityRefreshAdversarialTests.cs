@@ -82,7 +82,9 @@ namespace CavesOfOoo.Tests
             var otherActor = sameOwner ? _actor : Item("Player", 1, 0);
             if (!sameOwner) otherActor.GetStat("Speed").Penalty = 7;
             var b = Item("PaleSalt"); Assert.IsTrue(otherActor.GetPart<InventoryPart>().AddObject(b));
-            a.GetPart<StackerPart>().MaxStack = partial ? 3 : 99;
+            // Insert separately first. A processing material's stack limit is part
+            // of its identity, so a partial merge needs two matching limits.
+            a.GetPart<StackerPart>().MaxStack = b.GetPart<StackerPart>().MaxStack = partial ? 3 : 99;
             Diag.ResetAll(); Diag.SetChannel("event", true);
             Assert.IsTrue(a.GetPart<StackerPart>().CanStackWith(b)); Assert.AreEqual(partial ? 1 : 3, a.GetPart<StackerPart>().MergeFrom(b));
             var records = DiagQuery.Apply(new DiagQuery.Filter { Kind = "CarryPenaltyRefreshed" }).Records;
@@ -157,10 +159,37 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(hasSpeed ? 1 : 0, DiagQuery.Count(new DiagQuery.Filter { Kind = "CarryPenaltyRefreshed" }).Count);
             if (hasSpeed) Penalty(15);
         }
+        [Test]
+        public void MismatchedMaterialLimitsRefuseWithoutChangingEitherCarrier()
+        {
+            var destination = Give(count: 2);
+            destination.GetPart<StackerPart>().MaxStack = 3;
+            var other = Item("Player", 1, 0);
+            other.GetStat("Speed").Penalty = 7;
+            var source = Item("PaleSalt");
+            source.GetPart<StackerPart>().MaxStack = 99;
+            var otherInventory = other.GetPart<InventoryPart>();
+            Assert.IsTrue(otherInventory.AddObject(source));
+            Penalty(15);
+            Assert.AreEqual(19, other.GetStat("Speed").Penalty);
+
+            var stack = destination.GetPart<StackerPart>();
+            Assert.IsFalse(stack.CanStackWith(source));
+            Assert.AreEqual(0, stack.MergeFrom(source));
+            Assert.AreEqual(2, Quantity(destination));
+            Assert.AreEqual(3, Quantity(source));
+            Assert.IsTrue(Inv.Contains(destination) && !Inv.Contains(source));
+            Assert.IsTrue(otherInventory.Contains(source) && !otherInventory.Contains(destination));
+            Assert.AreEqual(_actor, destination.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(other, source.GetPart<PhysicsPart>().InInventory);
+            Penalty(15);
+            Assert.AreEqual(19, other.GetStat("Speed").Penalty);
+        }
+
         [TestCase(false)] [TestCase(true)] public void UnownedDestinationRefreshesCarriedSourceOnly(bool partial)
         {
             var source = Give(); var destination = Item("PaleSalt", 2);
-            destination.GetPart<StackerPart>().MaxStack = partial ? 3 : 99;
+            destination.GetPart<StackerPart>().MaxStack = source.GetPart<StackerPart>().MaxStack = partial ? 3 : 99;
             Assert.IsNull(destination.GetPart<PhysicsPart>().InInventory);
             Assert.IsTrue(destination.GetPart<StackerPart>().CanStackWith(source));
             Assert.AreEqual(partial ? 1 : 3, destination.GetPart<StackerPart>().MergeFrom(source));

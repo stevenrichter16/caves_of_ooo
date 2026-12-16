@@ -12,6 +12,7 @@ namespace CavesOfOoo.Rendering
     public partial class InventoryUI
     {
         private static readonly EquipPlanner EquipmentPlanner = new EquipPlanner();
+        private const string GearTime = "No turn";
         private const int VisibleBodyRows = 7;
         private const int VisibleGearRows = 14;
         private const int GearListTop = 182;
@@ -347,22 +348,28 @@ namespace CavesOfOoo.Rendering
         {
             var plan = EquipmentPlanner.Build(PlayerEntity, item, part);
             if (!plan.IsValid) SetActionFailure(plan.FailureReason);
-            else if (plan.Displacements.Count > 0) ShowManualReplacement(plan);
+            else if (plan.Displacements.Count > 0) ShowReplacement(plan);
             else if (TryCommitEquipmentPlacement(plan)) { FinishEquipmentPlacement(); return; }
             Render();
         }
 
-        private void ConfirmManualEquipmentPlacement()
+        private void ConfirmDisplacement()
         {
             var shown = _displaceConfirm.EquipmentPlacement;
             if (TryCommitEquipmentPlacement(shown)) { FinishEquipmentPlacement(); return; }
             var current = EquipmentPlanner.Build(PlayerEntity, shown.Item, shown.TargetBodyPart);
-            if (current.IsValid && current.Displacements.Count > 0) ShowManualReplacement(current);
+            // A veto with the original occupants intact keeps the exact confirmation for retry.
+            if (SamePlacement(shown, current)) { Render(); return; }
+            Rebuild();
+            // The original slot picker still names the former occupant. On cancel,
+            // return to the refreshed body instead of offering to remove that item.
+            _equipPopup = null;
+            if (current.IsValid && current.Displacements.Count > 0) ShowReplacement(current, changed: true);
             else _displaceConfirm = null;
             Render();
         }
 
-        private void ShowManualReplacement(EquipPlan plan)
+        private void ShowReplacement(EquipPlan plan, bool changed = false)
         {
             _displaceConfirm = new DisplaceConfirmState
             {
@@ -370,30 +377,34 @@ namespace CavesOfOoo.Rendering
                 TargetPart = plan.TargetBodyPart,
                 Displacements = plan.Displacements.Select(move => new InventorySystem.Displacement
                     { BodyPart = move.BodyPart, Item = move.Item }).ToList(),
-                CursorOnYes = true,
-                FromItemAction = true,
+                CursorOnYes = !changed,
+                PlacementChanged = changed,
                 EquipmentPlacement = plan
             };
         }
 
+        // The prepared unit can be split from a stack. Its slots and the items it
+        // would put away must still be the ones the player saw.
+        private static bool SamePlacement(EquipPlan shown, EquipPlan plan) =>
+            plan.IsValid && shown.IsValid && plan.ClaimedParts.SequenceEqual(shown.ClaimedParts)
+            && plan.Displacements.SequenceEqual(shown.Displacements);
+
         private bool TryCommitEquipmentPlacement(EquipPlan shown)
         {
-            bool Matches(EquipPlan plan) => plan.IsValid && shown.IsValid
-                && plan.ClaimedParts.SequenceEqual(shown.ClaimedParts)
-                && plan.Displacements.SequenceEqual(shown.Displacements);
             var current = EquipmentPlanner.Build(PlayerEntity, shown.Item, shown.TargetBodyPart);
-            if (!Matches(current))
+            if (!SamePlacement(shown, current))
             {
                 SetActionFailure(current.IsValid ? "Equipment changed. Review the new placement." : current.FailureReason);
                 return false;
             }
             return TryEquipWithPlacement(shown.Item, shown.TargetBodyPart,
-                prepared => Matches(EquipmentPlanner.Build(PlayerEntity, prepared, shown.TargetBodyPart)));
+                prepared => SamePlacement(shown, EquipmentPlanner.Build(PlayerEntity, prepared, shown.TargetBodyPart)));
         }
 
         private void FinishEquipmentPlacement()
         {
             _displaceConfirm = null;
+            _equipPopup = null;
             _itemActionPopup = null;
             Rebuild();
             ClampCursor();

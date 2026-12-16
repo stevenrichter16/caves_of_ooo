@@ -1,3 +1,7 @@
+## December 16 · How much time does changing gear take?
+
+Use the actual turn cost where the player chooses equipment. The same ordinary swap is free from Pack or Equipment, and a changed outfit gives nearby creatures time to act. Review the actual occupied slots again before a replacement. No changes to machine acceptance or the 45 requirements. [Play evidence](Verification/MachineSystems/CombatGear20261216/README.md)
+
 ## December 16 · What will one dose do for them?
 
 Helping a wounded worker during a pickup now shows how much each carried item can restore. The porter keeps the same physical load and job. The meal option can preserve a tonic for the road. One treatment takes a turn. The payment still depends on delivering the cargo. [Play evidence](Verification/MachineSystems/CombatAid20261216/README.md)

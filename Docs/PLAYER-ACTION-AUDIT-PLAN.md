@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-In the dispatch yard with a hostile scrabbler next to you, can you tell whether taking off one worn item will give it time to act? Compare the Equipment tab, other ordinary ways to change gear, a prepared outfit and cancellation. Check the clock, actual item and enemy separately. See CombatAid20261216/next-question.txt and next-design.txt in the local run folder.
+A hit on a scrabbler twice landed “in the handwear.” Check what a traveler can actually see and how the game should describe a shared clothing slot. Compare other targetable parts, missing hands, armor and unseen equipment. The four ordinary bump attacks already named the acting hand. See CombatGear20261216/next-question.txt and next-design.txt in the local run folder.
+
+## December 16 · How much time does changing gear take?
+
+Ordinary changes gave no timing cue, empty slots offered removal and a prompt could replace an item the player had never approved. Pack, Equipment and controller commands now show “No turn” for ordinary changes. A changed replacement defaults to Keep current. Beside the scrabbler, switching an item by hand left the traveler at 40 HP. Using a different prepared outfit cost a turn and the scrabbler dealt 6. Seven save branches retained the correct items and health. An ordinary attack with both items in the pack correctly named the traveler’s fist. [Play evidence](Verification/MachineSystems/CombatGear20261216/README.md)
 
 ## December 16 · What will one dose do for them?
 

@@ -1,3 +1,7 @@
+## December 16 · How much time does changing gear take?
+
+In the dispatch yard an ordinary swap kept the traveler at 40 HP at tick 497. Changing prepared outfits let the adjacent scrabbler act at 507, leaving 34 HP. All seven branches retained ownership, health and time on Continue. All 1,511 focused checks passed after correcting three older partial stack tests and adding a refusal check. Isolated Mac player, original save hashes matched. No timing or save format change. [Play evidence](Verification/MachineSystems/CombatGear20261216/README.md)
+
 ## December 16 · What will one dose do for them?
 
 In Sill, Kesset’s offer showed seven HP. One turn later she was at 20/20. At Cinderhold a working porter could take a meal or a tonic while carrying Brinna’s three fire-moss. Both trips reached the buyer after Continue and left one payment ready. Focused EditMode checks passed 1,644/1,644. A private Mac player and an isolated traveler copy were used. The public package and full regression remain separate. [Play evidence](Verification/MachineSystems/CombatAid20261216/README.md)

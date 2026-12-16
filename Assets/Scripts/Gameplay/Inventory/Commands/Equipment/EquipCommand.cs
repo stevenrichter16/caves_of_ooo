@@ -291,16 +291,28 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (claimedParts.Count == 0)
                 return false;
 
-            var unequipped = new HashSet<Entity>();
-            for (int i = 0; i < claimedParts.Count; i++)
+            if (plan.Displacements.Count > 0)
             {
-                var existing = claimedParts[i]._Equipped;
-                if (existing == null || !unequipped.Add(existing))
-                    continue;
+                // Preserve slot order. Removing one item can change a later slot,
+                // so callbacks must never authorize a new occupant's removal.
+                var approved = new Entity[claimedParts.Count];
+                for (int i = 0; i < claimedParts.Count; i++)
+                    approved[i] = claimedParts[i]._Equipped;
+                var unequipped = new HashSet<Entity>();
+                for (int i = 0; i < approved.Length; i++)
+                {
+                    var existing = approved[i];
+                    if (existing == null || !unequipped.Add(existing)) continue;
+                    if (claimedParts[i]._Equipped != existing) return false;
+                    if (!new UnequipCommand(existing).Execute(context, transaction).Success)
+                        return false;
+                }
 
-                var unequipResult = new UnequipCommand(existing).Execute(context, transaction);
-                if (!unequipResult.Success)
-                    return false;
+                var body = actor.GetPart<Body>();
+                if (body == null || body != plan.Body) return false;
+                var live = body.GetParts();
+                foreach (var slot in claimedParts)
+                    if (slot._Equipped != null || !live.Contains(slot)) return false;
             }
 
             if (claimedParts.Count == 1)

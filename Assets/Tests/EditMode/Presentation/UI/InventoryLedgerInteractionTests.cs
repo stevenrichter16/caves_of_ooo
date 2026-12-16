@@ -773,6 +773,223 @@ namespace CavesOfOoo.Tests
             Assert.True(r.Pack.Contains(item));
         }
 
+        static bool GearModalHas(Rig r, string text)
+        {
+            var modal = (Rect)Get(r.UI, "_ledgerModalBounds");
+            return r.Labels().Any(label => modal.Contains(r.BoundsOf(label).center)
+                && label.Content.Contains(text));
+        }
+
+        static void OpenGearReplacement(Rig r, Entity candidate, BodyPart hand, string path)
+        {
+            if (path == "slot")
+            {
+                var slots = (List<InventoryScreenData.EquipmentSlot>)Get(r.UI, "_equipSlots");
+                var slot = slots.Single(s => s.EquippedItem == hand._Equipped);
+                Call(r.UI, "OpenEquipPopup", slot);
+                var popup = Get(r.UI, "_equipPopup");
+                var items = (List<Entity>)Get(popup, "Items");
+                int index = items.IndexOf(candidate);
+                Assert.That(index, Is.GreaterThanOrEqualTo(0));
+                r.ActivatePainted(r.FindHit("PopupRow", index + 1));
+            }
+            else if (path == "manual") OpenManualDisplacement(r, candidate, hand);
+            else
+            {
+                Assert.True(r.UI.ReopenItemActionPopupFor(candidate));
+                r.ActivatePainted(r.FindHit("PopupRow", ActionIndex(r, "equip_auto")));
+            }
+            Assert.NotNull(Get(r.UI, "_displaceConfirm"));
+        }
+
+        [TestCase("slot")]
+        [TestCase("manual")]
+        [TestCase("auto")]
+        public void GearTiming_ChangedOccupantRequiresFreshConsent(string path)
+        {
+            using var r = new Rig();
+            var hands = r.Player.GetPart<Body>().GetEquippableSlots("Hand");
+            var old = r.Carry("Dagger", "old gear");
+            var other = r.Carry("Buckler", "other hand");
+            var now = r.Carry("Dagger", "new gear");
+            var candidate = r.Carry("Greatsword");
+            Assert.True(r.Pack.EquipToBodyPart(old, hands[0]));
+            Assert.True(r.Pack.EquipToBodyPart(other, hands[1]));
+            r.Open();
+            OpenGearReplacement(r, candidate, hands[0], path);
+            string hand = hands[0].GetDisplayName() + ": ";
+            Assert.True(GearModalHas(r, hand + "old gear"));
+
+            Assert.True(r.Pack.UnequipFromBodyPart(hands[0]));
+            Assert.True(r.Pack.EquipToBodyPart(now, hands[0]));
+            r.ActivatePainted(r.FindHit("DisplaceYes", 0));
+            Assert.AreSame(now, hands[0]._Equipped, "The new occupant was never approved.");
+            Assert.AreSame(other, hands[1]._Equipped);
+            Assert.True(r.Pack.Contains(candidate));
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+            Assert.True(GearModalHas(r, "EQUIPMENT CHANGED"));
+            Assert.False((bool)Get(Get(r.UI, "_displaceConfirm"), "CursorOnYes"));
+            Assert.True(GearModalHas(r, hand + "new gear"));
+            Assert.False(GearModalHas(r, hand + "old gear"));
+            StringAssert.Contains(hand + "new gear", r.UI.SelectedDecisionDetails());
+            Assert.True(GearModalHas(r, "No turn"));
+            r.ActivatePainted(r.FindHit("DisplaceYes", 0));
+            Assert.True(hands.All(h => h._Equipped == candidate));
+            Assert.True(r.Pack.Contains(now) && r.Pack.Contains(other) && r.Pack.Contains(old));
+            Assert.IsNull(Get(r.UI, "_displaceConfirm"));
+            Assert.IsNull(Get(r.UI, "_itemActionPopup"));
+            Assert.IsNull(Get(r.UI, "_equipPopup"));
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+        }
+
+        [TestCase(1280, 800)]
+        [TestCase(960, 540)]
+        public void GearTiming_EquipmentAndPackExplainOrdinaryChanges(int width, int height)
+        {
+            using var r = new Rig(width, height);
+            var hands = r.Player.GetPart<Body>().GetEquippableSlots("Hand");
+            var old = r.Carry("Dagger");
+            var candidate = r.Carry("Buckler");
+            Assert.True(r.Pack.EquipToBodyPart(old, hands[0]));
+            r.Open();
+            var slots = (List<InventoryScreenData.EquipmentSlot>)Get(r.UI, "_equipSlots");
+            int index = slots.FindIndex(s => s.EquippedItem == old);
+            typeof(InventoryUI).GetField("_equipCursorIndex", Members).SetValue(r.UI, index);
+            Call(r.UI, "Render");
+            Assert.True(r.Labels().Any(l => l.Content.Contains("unequip") && l.Content.Contains("No turn")));
+            Call(r.UI, "OpenEquipPopup", slots[index]);
+            Assert.True(GearModalHas(r, "No turn"));
+            r.ActivatePainted(r.FindHit("Cancel", 0));
+            var rows = (List<(string heading, Entity item, bool fits)>)Get(r.UI, "_equipmentGear");
+            r.ActivatePainted(r.FindHit("EquipmentGear", rows.FindIndex(row => row.item == candidate)));
+            Assert.True(GearModalHas(r, "No turn"));
+            StringAssert.Contains("No turn", r.UI.SelectedDecisionDetails());
+            r.ActivatePainted(r.FindHit("PopupRow", ActionIndex(r, "equip_manual")));
+            Assert.True(GearModalHas(r, "No turn"));
+            r.UI.Close(); r.Open(); r.Tab(1);
+            Assert.True(r.UI.ReopenItemActionPopupFor(candidate));
+            Assert.True(GearModalHas(r, "Equip (auto) - No turn"));
+            Assert.True(GearModalHas(r, "Equip (manual) - No turn"));
+            r.UI.Close(); r.Open(); r.Tab(1);
+            Assert.True(r.UI.ReopenItemActionPopupFor(old));
+            Assert.True(GearModalHas(r, "Unequip - No turn"));
+            Assert.AreSame(old, hands[0]._Equipped);
+            Assert.True(r.Pack.Contains(candidate));
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+        }
+
+        [Test]
+        public void GearTiming_EmptySlotHasNoUnequipCommand()
+        {
+            using var r = new Rig();
+            r.Open();
+            Assert.False(r.Labels().Any(l => l.Content.Contains("E: unequip")));
+            Call(r.UI, "OpenLedgerCommands");
+            Assert.False(GearModalHas(r, "Unequip"));
+        }
+
+        sealed class OccupantChange : Part
+        {
+            public BodyPart Changed;
+            public Entity Incoming;
+            public string Event;
+            public int Changes;
+            public override string Name => nameof(OccupantChange);
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != Event || Changes != 0) return true;
+                ++Changes;
+                var pack = ParentEntity.GetPart<InventoryPart>();
+                Assert.True(pack.UnequipFromBodyPart(Changed));
+                Assert.True(pack.EquipToBodyPart(Incoming, Changed));
+                return true;
+            }
+        }
+
+        [TestCase("BeforeEquip")]
+        [TestCase("BeforeUnequip")]
+        [TestCase("AfterUnequip")]
+        public void GearTiming_ChangingTheSecondSlotDuringTheSwapDoesNotApproveItsNewOccupant(string when)
+        {
+            using var r = new Rig();
+            var hands = r.Player.GetPart<Body>().GetEquippableSlots("Hand");
+            var first = r.Carry("Dagger", "first");
+            var second = r.Carry("Dagger", "second");
+            var incoming = r.Carry("Dagger", "unexpected");
+            var candidate = r.Carry("Greatsword");
+            Assert.True(r.Pack.EquipToBodyPart(first, hands[0]));
+            Assert.True(r.Pack.EquipToBodyPart(second, hands[1]));
+            r.Open();
+            OpenGearReplacement(r, candidate, hands[0], "manual");
+            var probe = new OccupantChange { Event = when, Changed = hands[1], Incoming = incoming };
+            r.Player.AddPart(probe);
+            r.ActivatePainted(r.FindHit("DisplaceYes", 0));
+            Assert.That(probe.Changes, Is.EqualTo(1));
+            Assert.AreSame(incoming, hands[1]._Equipped);
+            Assert.AreSame(first, hands[0]._Equipped);
+            Assert.True(r.Pack.Contains(candidate) && r.Pack.Contains(second));
+            Assert.True(GearModalHas(r, "unexpected"));
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+        }
+
+        [Test]
+        public void GearTiming_PreparingOneUnitFromAStackKeepsTheApprovedReplacement()
+        {
+            using var r = new Rig();
+            var hand = r.Player.GetPart<Body>().GetEquippableSlots("Hand")[0];
+            var old = r.Carry("Buckler");
+            var stack = r.Carry("Dagger");
+            stack.GetPart<StackerPart>().MaxStack = 3;
+            stack.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(r.Pack.EquipToBodyPart(old, hand));
+            r.Open();
+            OpenGearReplacement(r, stack, hand, "manual");
+            r.ActivatePainted(r.FindHit("DisplaceYes", 0));
+            Assert.AreNotSame(stack, hand._Equipped);
+            Assert.AreEqual("Dagger", hand._Equipped?.BlueprintName);
+            Assert.AreEqual(1, stack.GetPart<StackerPart>().StackCount);
+            Assert.True(r.Pack.Contains(old) && r.Pack.Contains(stack));
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+        }
+
+        [Test]
+        public void GearTiming_LegacySlotCanStillEquipWithoutAnAnatomy()
+        {
+            using var r = new Rig();
+            r.Player.RemovePart(r.Player.GetPart<Body>());
+            var item = r.Carry("Cloak");
+            r.Open(); r.Tab(1);
+            Assert.True(r.UI.ReopenItemActionPopupFor(item));
+            r.ActivatePainted(r.FindHit("PopupRow", ActionIndex(r, "equip_auto")));
+            Assert.True(InventorySystem.IsEquipped(r.Player, item));
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+        }
+
+        [Test]
+        public void GearTiming_AllCarriedEquippablesQuoteTheirOrdinaryPackCommands()
+        {
+            using var r = new Rig();
+            int count = 0;
+            foreach (var bp in r.Factory.Blueprints.Values.Where(b => b.Parts.ContainsKey("Equippable")
+                && b.Parts.ContainsKey("Physics")).ToArray())
+            {
+                var item = r.Factory.CreateEntity(bp.Name);
+                if (!item.GetPart<PhysicsPart>().Takeable) continue;
+                Assert.True(r.Pack.AddObject(item), bp.Name);
+                r.Open(); r.Tab(1);
+                Assert.True(r.UI.ReopenItemActionPopupFor(item), bp.Name);
+                var actions = (IList)Get(Get(r.UI, "_itemActionPopup"), "Actions");
+                foreach (string command in new[] { "equip_auto", "equip_manual" })
+                    StringAssert.Contains("No turn", (string)Get(actions[ActionIndex(r, command)], "Label"), bp.Name);
+                Assert.False(r.UI.ConsumePendingEverydayTurn(), bp.Name);
+                r.UI.Close();
+                r.Pack.RemoveObject(item);
+                count++;
+            }
+            TestContext.WriteLine("Carried equippable templates checked: " + count);
+            Assert.That(count, Is.GreaterThan(20));
+        }
+
         static int ActionIndex(Rig r, string command)
         {
             var actions = (IList)Get(Get(r.UI, "_itemActionPopup"), "Actions");

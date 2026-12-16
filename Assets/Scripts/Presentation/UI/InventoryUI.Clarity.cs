@@ -83,7 +83,7 @@ namespace CavesOfOoo.Rendering
                         || !pending.Displacements.Any(saved => ReferenceEquals(saved.Item, item)
                             && ReferenceEquals(saved.BodyPart, part))) return null;
                 }
-                return "Equip " + candidate.GetDisplayName() + "?\n\nWill unequip:\n"
+                return "Equip " + candidate.GetDisplayName() + "?  " + GearTime + "\n\nWill unequip:\n"
                     + string.Join("\n", current.Select(displacement => displacement.BodyPart.GetDisplayName()
                         + ": " + displacement.Item.GetDisplayName()))
                     + "\n\nChoose Replace to confirm, or Keep current to cancel.";
@@ -110,7 +110,7 @@ namespace CavesOfOoo.Rendering
                 if (_itemActionPopup.AutomaticPlacement is { IsValid: true } placement && !_itemActionPopup.InBodyPartPicker)
                 {
                     string slots = string.Join(", ", placement.ClaimedParts.Select(part => part.GetDisplayName()));
-                    return item.GetDisplayName() + "\n\nAutomatic placement\nEquip to " + slots + "\n\n"
+                    return item.GetDisplayName() + "\n\nAutomatic placement - " + GearTime + "\nEquip to " + slots + "\n\n"
                         + (placement.Displacements.Count == 0 ? "No equipment will be removed."
                             : "Will unequip:\n" + string.Join("\n", placement.Displacements.Select(entry =>
                                 entry.BodyPart.GetDisplayName() + ": " + entry.Item.GetDisplayName())));

@@ -133,11 +133,13 @@ namespace CavesOfOoo.Rendering
                     AddLedgerCommand("Place selected gear", ActivateEquipmentGear);
                 AddLedgerCommand("Choose equipment", () =>
                 { if (_equipSlots != null && _equipCursorIndex >= 0 && _equipCursorIndex < _equipSlots.Count) OpenEquipPopup(_equipSlots[_equipCursorIndex]); });
-                AddLedgerCommand("Unequip selected", () =>
-                {
-                    UnequipEquipmentSlot(CurrentEquipmentSlot);
-                    Rebuild(); Render();
-                });
+                var selectedSlot = CurrentEquipmentSlot;
+                if (selectedSlot?.EquippedItem != null)
+                    AddLedgerCommand($"Unequip {selectedSlot.BodyPartName} - {GearTime}", () =>
+                    {
+                        UnequipEquipmentSlot(selectedSlot);
+                        Rebuild(); Render();
+                    });
             }
             else AddLedgerCommand("Item actions", () => ActivatePackRow(_cursorIndex, browseContents: false));
             if (_panel != PANEL_TOOLS && (_panel != PANEL_ABILITIES || GetAbilitiesPart()?.GetAbilityBySlot(_abilitiesCursorSlot) != null))
@@ -211,7 +213,8 @@ namespace CavesOfOoo.Rendering
             }
             else if (_displaceConfirm != null)
             {
-                title = "REPLACE EQUIPMENT?"; owner = _displaceConfirm.ItemToEquip.GetDisplayName();
+                title = _displaceConfirm.PlacementChanged ? "EQUIPMENT CHANGED" : "REPLACE EQUIPMENT?";
+                owner = _displaceConfirm.ItemToEquip.GetDisplayName();
                 LLabel(new Rect(x + 24, y + 134, width - 48, 24), "Will unequip:", LMuted);
                 int line = 0;
                 foreach (var displacement in _displaceConfirm.Displacements)
@@ -266,7 +269,11 @@ namespace CavesOfOoo.Rendering
                 count = _grimoirePicker.Grimoires.Count; cursor = _grimoirePicker.CursorIndex;
                 label = i => _grimoirePicker.Grimoires[i].DisplayName;
             }
-            LLabel(new Rect(x + 24, y + 22, width - 48, 30), title, LGold, 26);
+            bool gearChoice = !_ledgerCommandsOpen && (_displaceConfirm != null
+                || _equipPopup?.TotalRows > 0 || _itemActionPopup?.InBodyPartPicker == true && count > 0
+                || equipmentPlacement && _itemActionPopup.AutomaticPlacement.IsValid);
+            LLabel(new Rect(x + 24, y + 22, width - (gearChoice ? 160 : 48), 30), title, LGold, 26);
+            if (gearChoice) LLabel(new Rect(x + width - 120, y + 24, 96, 24), GearTime, LInk, 20);
             if (groupScope.Length > 0)
             {
                 LLabel(new Rect(x + 24, y + 64, width - 48, 24), SkillScreenText.Fit(groupScope, 81, 1), LGold, 18);
