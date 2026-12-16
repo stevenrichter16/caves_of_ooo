@@ -425,16 +425,35 @@ namespace CavesOfOoo.Core
             return rows.Actions;
         }
 
-        /// <summary>Expose explicitly marked underfoot terrain and existing-save beds without
+        /// <summary>Expose underfoot terrain, beds and installed rest fires without
         /// replacing the actor or loot target. Only the actor's occupied cell
         /// qualifies. Picker execution re-resolves the entity by its ID.</summary>
         public static void AppendUnderfootActions(List<InventoryAction> rows, Cell cell, Entity actor, Entity target = null)
         {
             if (rows == null || cell == null || actor == null || !cell.Occupants.Contains(actor)) return;
             foreach (var e in cell.Occupants)
-                if (IsQueryable(e) && e != target && (e.HasTag("UnderfootInteractable") || e.HasPart<BedPart>()) && !string.IsNullOrEmpty(e.ID))
-                    rows.Add(new InventoryAction("Underfoot", e.GetDisplayName() + " underfoot",
-                        PickTargetCommandPrefix + e.ID, '\0', 0));
+            {
+                if (e == target || e == actor || !IsQueryable(e) || string.IsNullOrEmpty(e.ID)) continue;
+                bool restFire = IsUnderfootRestFire(e, cell, actor);
+                if (!restFire && !e.HasTag("UnderfootInteractable") && !e.HasPart<BedPart>()) continue;
+                var pick = new InventoryAction("Underfoot", e.GetDisplayName() + " underfoot",
+                    PickTargetCommandPrefix + e.ID, '\0', 0);
+                rows.Add(restFire ? pick.AtVisibleEntity(cell.ParentZone, e) : pick);
+            }
+        }
+
+        // A cold hearth still needs to be reachable for fuel. Its own menu decides
+        // whether it is ready for rest, just as when selected from Everything here.
+        private static bool IsUnderfootRestFire(Entity owner, Cell cell, Entity actor)
+        {
+            var fire = owner.GetPart<CampfirePart>();
+            if (fire == null || fire.ParentEntity != owner || owner.HasTag("Creature")
+                || owner.GetPart<PhysicsPart>()?.Takeable != false || PackableFixturePart.IsInertKit(owner)) return false;
+            var zone = cell.ParentZone;
+            return CellStatusReadout.IsDisclosedCell(zone, cell) && zone.GetEntityCell(actor) == cell
+                && WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
+                && (fire.AllowRest || (owner.HasPart<HearthRestPart>()
+                    && CampfireWorkActions.Source(actor, fire, zone) && CampfireWorkActions.Fuel(fire, out _)));
         }
 
         /// <summary>Adds the "light it" row for a cell beside the actor where a spark would catch (an oil slick), run by the torch or flint striker the actor carries, so lighting never

@@ -1,3 +1,7 @@
+## December 15 · Leave the book by the fire
+
+At the drover’s camp, a book stayed put through rest and Continue. Picking it up removed the shortcut and left the direct rest menu. A cold field fire opened its fuel choices. All 1,078 focused checks passed. Verify the choice of proofing flask next. [Play evidence](Verification/MachineSystems/UnderfootFire20261215/README.md)
+
 ## December 15 · How long will I sleep?
 
 A drover’s bedroll and Sumphold’s permanent fire both offered a short rest and a named wait. Ten ticks before Height the wait was faster. Continue at Height and Dusk kept the clock, healing and next destination. All 703 focused checks passed on the targeted pass. Check planting beneath a bedroll next. [Play evidence](Verification/MachineSystems/RestTiming20261215/README.md)

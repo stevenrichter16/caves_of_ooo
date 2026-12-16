@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Check whether Plant a seed here at the drover’s bedroll agrees with the soil the traveler can actually reach. Compare grass, a loose item and a fixture from the same checkpoint. Preserve existing crops and avoid broad item exclusions.
+Beside the steam vents, try preparing heat-proofing with several empty flasks. Can you tell which one you reserved for water? Check the same marked flask in the condenser and in the reagent menu.
+
+## December 15 · Leave the book by the fire
+
+C then period on a grimoire used to hide Rest under Everything here. Campfire underfoot opens the exact same fire and leaves Take and Read first. A gladroot crop can stay in place too. The unlit field fire still asks for fuel. Tested cold field and permanent fires in play, installed portable hearths in native tests. [Play evidence](Verification/MachineSystems/UnderfootFire20261215/README.md)
 
 ## December 15 · How long will I sleep?
 

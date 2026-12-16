@@ -1,3 +1,7 @@
+## December 15 · Leave the book by the fire
+
+A visible rest fire beneath a crop or loose item gets the same underfoot shortcut as a bedroll. Open the fire’s own menu by identity so a cold hearth can still show fuel options. Leave the crop, item and full list in place. [Play evidence](Verification/MachineSystems/UnderfootFire20261215/README.md)
+
 ## December 15 · How long will I sleep?
 
 Name the next period of light in local terms and show how long each rest takes. The next change can come sooner than the fixed rest. Finite hearths keep the sleeping cost in the hint so fuel and healing stay readable. Quoting time makes no prediction about nearby danger. [Play evidence](Verification/MachineSystems/RestTiming20261215/README.md)

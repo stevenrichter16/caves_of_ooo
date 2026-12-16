@@ -165,6 +165,93 @@ namespace CavesOfOoo.Tests
             }, Actions(input).Select(row => row.Command).ToArray());
         }
 
+        [TestCase("Campfire", "StoneburrPatch")]
+        [TestCase("Campfire", "SalvagedTimber")]
+        [TestCase("FieldCampfire", "CandyCarrotCrop")]
+        [TestCase("CampHearth", "SalvagedTimber")]
+        public void CoveredRestFireOpensByIdWithoutTakingOrSpending(string kind, string cover)
+        {
+            var fire = Put(kind);
+            if (kind == "CampHearth")
+            {
+                fire.GetPart<PhysicsPart>().Takeable = false;
+                var install = fire.GetPart<InstallablePart>();
+                if (install == null) fire.AddPart(install = new InstallablePart());
+                install.State = InstallablePart.Installed;
+            }
+            if (fire.GetPart<FuelPart>() is { } fuel) fuel.FuelMass = 0;
+            var item = Put(cover);
+            // Exercise both the single owner menu and a real pile.
+            if (kind != "Campfire") Put("StoneburrPatch");
+            var input = Input();
+            int tick = input.TurnManager.TickCount, energy = input.TurnManager.GetEnergy(Player);
+            string pick = WorldInteractionSystem.PickTargetCommandPrefix + fire.ID;
+            Open(input);
+            if (kind == "Campfire") Assert.AreSame(item, input.WorldActionMenuUI.SelectedTarget);
+            else Assert.True(input.WorldActionMenuUI.SelectedCellIsPile);
+            Assert.That(Actions(input).Any(row => row.Command == WorldInteractionSystem.PickCellCommand));
+            Assert.That(Actions(input).SingleOrDefault(row => row.Command == pick)?.Display,
+                Is.EqualTo(fire.GetDisplayName() + " underfoot"));
+            Select(input, pick);
+            Assert.AreSame(fire, input.WorldActionMenuUI.SelectedTarget);
+            Assert.False(Actions(input).Any(row => row.Command == pick));
+            Assert.True(Actions(input).Any(row => row.Name == (kind == "Campfire" ? "Rest" : "HearthRest")));
+            Assert.AreSame(Zone.GetEntityCell(Player), Zone.GetEntityCell(item));
+            Assert.AreEqual(tick, input.TurnManager.TickCount);
+            Assert.AreEqual(energy, input.TurnManager.GetEnergy(Player));
+        }
+
+        [TestCase("SpreadCookingCoals")]
+        [TestCase("CampHearth")]
+        [TestCase("OverturnedCart")]
+        [TestCase("Torch")]
+        public void CookingHeatAndLooseEquipmentDoNotPromiseARestSpot(string kind)
+        {
+            var other = Put(kind);
+            var cell = Zone.GetEntityCell(Player);
+            Assert.False(WorldInteractionSystem.BuildPileSummaryActions(cell, Player)
+                .Any(row => row.Command == WorldInteractionSystem.PickTargetCommandPrefix + other.ID));
+        }
+
+        [TestCase("adjacent")]
+        [TestCase("hidden")]
+        [TestCase("unexplored")]
+        [TestCase("metadata")]
+        [TestCase("carried")]
+        [TestCase("invisible")]
+        public void OnlyTheVisibleFireAtYourFeetGetsAShortcut(string condition)
+        {
+            var fire = Put("Campfire", condition == "adjacent" ? 11 : 10);
+            var cell = Zone.GetEntityCell(fire);
+            if (condition == "hidden") fire.GetPart<RenderPart>().Visible = false;
+            if (condition == "unexplored") cell.Explored = false;
+            if (condition == "metadata") fire.SetTag(WorldInteractionSystem.WorldMetadataTag);
+            if (condition == "carried") fire.GetPart<PhysicsPart>().InInventory = Player;
+            if (condition == "invisible") cell.IsVisible = false;
+            Assert.False(WorldInteractionSystem.BuildPileSummaryActions(cell, Player)
+                .Any(row => row.Command == WorldInteractionSystem.PickTargetCommandPrefix + fire.ID));
+        }
+
+        [TestCase("removed")]
+        [TestCase("hidden")]
+        [TestCase("obscured")]
+        public void AnOldFireShortcutCannotOpenAnotherFireOrRevealOneThatDisappeared(string change)
+        {
+            var fire = Put("Campfire");
+            var other = Put("Campfire");
+            Put("SalvagedTimber");
+            var input = Input();
+            Open(input);
+            string pick = WorldInteractionSystem.PickTargetCommandPrefix + fire.ID;
+            Assert.AreEqual(1, Actions(input).Count(row => row.Command == WorldInteractionSystem.PickTargetCommandPrefix + other.ID));
+            if (change == "removed") Zone.RemoveEntity(fire);
+            if (change == "hidden") fire.GetPart<RenderPart>().Visible = false;
+            if (change == "obscured") Zone.GetEntityCell(fire).IsVisible = false;
+            Select(input, pick);
+            Assert.AreNotSame(fire, input.WorldActionMenuUI.SelectedTarget);
+            Assert.AreNotSame(other, input.WorldActionMenuUI.SelectedTarget);
+        }
+
         [Test]
         public void UnderfootTerrainRemainsSelectableWithoutAnActorOnlyPickerRow()
         {

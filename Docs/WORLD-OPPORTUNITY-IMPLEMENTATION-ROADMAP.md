@@ -1,3 +1,7 @@
+## December 15 · Leave the book by the fire
+
+The player can leave supplies at a camp and still reach the fire in one selection. The shortcut uses the same target as Everything here. A loose hearth kit or scattered cooking coals still have their own actions. [Play evidence](Verification/MachineSystems/UnderfootFire20261215/README.md)
+
 ## December 15 · How long will I sleep?
 
 Rest uses the existing clock and local light names. The same choice now makes sense when waiting for a few moments of daylight, planning a longer trip or budgeting fuel. No clock, healing or access changes. [Play evidence](Verification/MachineSystems/RestTiming20261215/README.md)
