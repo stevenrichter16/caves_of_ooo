@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Movement comparison complete. Check recovery under pressure from the same Morrowfast position, then compare an unrelated effect and rotate to another combat family. Ask whether a player can distinguish restoring HP from stopping blood loss before spending anything.
+First distinguish natural recovery from a dose. The successful Morrowfast recovery roll landed right after drinking, and the old log credited neither cause. Rotate to target selection around cover and bystanders. From a real sightline with a closer intervening occupant, compare the indicated target to the first actual contact. Check visibility, cancellation, consequences and item custody. Reuse prior preview and basic movement receipts. Do not replay those as new coverage.
+
+## December 16 · Know what a dose will restore
+
+Drink and Apply used to give no healing amount on the action itself. At 18/44 HP a healing tonic now offers 8–26 HP immediately and warns that it won't stop bleeding. A knitmoss pad and a sumpsieve pad in the same satchel show why healing and curing poison are different decisions. The hints leave the action and delivery rules alone. [Play evidence](Verification/MachineSystems/CombatRecovery20261216/README.md)
 
 ## December 16 · Choose one tile for a ground pour
 

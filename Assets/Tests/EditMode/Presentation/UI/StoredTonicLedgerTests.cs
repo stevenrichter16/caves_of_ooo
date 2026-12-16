@@ -8,6 +8,66 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class InventoryLedgerInteractionTests
     {
+        [Test] public void SelfHealingForecastFlagsOtherEffectsOfMixedBrews()
+        {
+            using var r = new Rig();
+            var item = r.Factory.CreateEntity("BrewedTonic");
+            item.GetPart<TonicPart>().Healing = "3d4";
+            item.AddPart(new BrewItemPart { EffectsRaw = "Burning:2" });
+            Assert.True(r.Pack.AddObject(item));
+            var hp = r.Player.GetStat("Hitpoints"); hp.Max = 44; hp.BaseValue = 18;
+            var row = InventorySystem.GetActions(r.Player, item).Single(a=>a.Command == "ApplyTonic");
+            Assert.AreEqual("Restores 3-12 HP now. Examine for other effects.", row.Hint);
+            Assert.AreEqual(18,hp.Value);
+        }
+
+        [TestCase("HealingTonic","FieldSatchel",26,0,true,"Restores 8-26 HP now. Won't stop bleeding.")]
+        [TestCase("KnitmossPad","CampBox",26,0,true,"Restores 2-8 HP now. Won't stop bleeding.")]
+        [TestCase("HealingTonic","BaseChest",3,0,false,"Restores 3 HP now.")]
+        [TestCase("KnitmossPad","FieldSatchel",0,0,true,"HP is full. Won't stop bleeding.")]
+        [TestCase("HealingTonic","CampBox",26,3,false,"Restores 8-23 HP now.")]
+        [TestCase("KnitmossPad","BaseChest",6,-2,false,"Restores 2-6 HP now.")]
+        public void SelfHealingForecastMatchesPackAndStoredDose(string blueprint, string container, int gap, int bonus, bool bleeding, string hint)
+        {
+            using var r = new Rig();
+            var loose = r.Factory.CreateEntity(blueprint);
+            var stored = r.Factory.CreateEntity(blueprint);
+            var bag = r.Factory.CreateEntity(container);
+            Assert.True(bag.GetPart<ContainerPart>().AddItem(stored));
+            Assert.True(r.Pack.AddObject(bag));
+            Assert.True(r.Pack.AddObject(loose));
+            var hp = r.Player.GetStat("Hitpoints"); hp.Max = 44; hp.BaseValue = 44-gap; hp.Bonus = bonus;
+            if (bleeding) Assert.True(r.Player.ApplyEffect(new BleedingEffect(), null, r.UI.CurrentZone));
+            int before = hp.Value;
+            var ordinary = InventorySystem.GetActions(r.Player, loose).Single(a => a.Command == "ApplyTonic");
+            Assert.AreEqual(hint, ordinary.Hint);
+            r.Open(); r.Tab(1);
+            r.ActivatePainted(r.FindHit("Item", r.InventoryRow(bag)));
+            r.ActivatePainted(r.FindHit("Item", r.InventoryRow(stored)));
+            Assert.True(r.Labels().Any(row => row.Content == hint), "The same amount and limits should be visible before using a stored dose.");
+            Call(r.UI, "CancelLedgerPopup");
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+            Assert.AreEqual(before,hp.Value); Assert.AreEqual(bleeding,r.Player.GetEffect<BleedingEffect>() != null);
+            Assert.True(r.Pack.Contains(loose)); Assert.True(bag.GetPart<ContainerPart>().Contents.Contains(stored));
+        }
+
+        [TestCase("4d6+4",false,"Restores 8-26 HP now. Won't stop bleeding.")]
+        [TestCase("3d2+1",false,"Restores 4-7 HP now. Won't stop bleeding.")]
+        [TestCase("4d6+4",true,"Stops bleeding.")]
+        [TestCase("nonsense",false,null)]
+        public void SelfHealingForecastUsesActualDoseAndPreservesCureHint(string dice, bool treatsBleeding, string expected)
+        {
+            using var r = new Rig();
+            var item = r.Factory.CreateEntity("HealingTonic");
+            Assert.True(r.Pack.AddObject(item));
+            Assert.True(r.Player.ApplyEffect(new BleedingEffect(), null, r.UI.CurrentZone));
+            var hp = r.Player.GetStat("Hitpoints"); hp.Max = 44; hp.BaseValue = 18;
+            item.GetPart<TonicPart>().Healing = dice;
+            if (treatsBleeding) item.AddPart(new CureTonicPart { CureEffect=nameof(BleedingEffect) });
+            var offer = InventorySystem.GetActions(r.Player, item).Single(a => a.Command == "ApplyTonic");
+            Assert.AreEqual(expected ?? "", offer.Hint ?? "");
+        }
+
         [TestCase("HealingTonic", "FieldSatchel", "Drink", 2, false)]
         [TestCase("HealingTonic", "FieldSatchel", "Drink", 1, false)]
         [TestCase("HealingTonic", "FieldSatchel", "Drink", 2, true)]
@@ -257,6 +317,7 @@ namespace CavesOfOoo.Tests
             Assert.False(r.Pack.Objects.Any(o => o.BlueprintName == "TonicFlask" || o.BlueprintName == "LiquidFlask"));
         }
 
+        [TestCase("BrewedTonic", "mending brew")]
         [TestCase("KnitmossPad", "prepared food")]
         [TestCase("KnitmossPad", "unrecognized effect")]
         [TestCase("ClaspbeanPulp", "unknown target")]
@@ -273,6 +334,11 @@ namespace CavesOfOoo.Tests
             if (kind == "two cures") item.AddPart(new CureTonicPart { CureEffect = "All" });
             if (kind == "missing target") item.GetPart<CureTonicPart>().CureEffect = "";
             if (kind == "mixed healing") tonic.Healing = "1d4";
+            if (kind == "mending brew")
+            {
+                tonic.Healing = "3d4";
+                item.AddPart(new BrewItemPart { EffectsRaw = "Burning:2" });
+            }
             if (kind == "prepared food") tonic.PreparedFood = true;
             if (kind == "unrecognized effect") tonic.Effect = "Other";
             var vessel = r.Factory.CreateEntity("FieldSatchel");
@@ -285,7 +351,8 @@ namespace CavesOfOoo.Tests
             var labels = ((IList)Get(r.UI, "_ledgerCommands")).Cast<object>()
                 .Select(row => (string)Get(row, "Label")).ToArray();
             CollectionAssert.Contains(labels, "Take to pack");
-            Assert.False(labels.Any(label => label.StartsWith("Apply ", StringComparison.Ordinal)));
+            Assert.False(labels.Any(label => label.StartsWith("Apply ", StringComparison.Ordinal)
+                || label.StartsWith("Drink ", StringComparison.Ordinal)));
             Assert.False(r.UI.ConsumePendingEverydayTurn());
         }
 

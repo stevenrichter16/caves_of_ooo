@@ -1,3 +1,7 @@
+## December 16 · Know what a dose will restore
+
+A medicine’s immediate health gain should be visible before use. Predict it from the selected dose, current HP and modifiers without consuming a roll. Explicit treatments retain their own effect hints. A healing dose can raise HP while bleeding continues and later actions still matter. [Play evidence](Verification/MachineSystems/CombatRecovery20261216/README.md)
+
 ## December 16 · Choose one tile for a ground pour
 
 One carried vessel offers a single Pour >> action. Aim at the ground underfoot or on any of eight neighboring tiles. Start with one unit, switch to all when available, and retain the chosen tile’s exact quantity, source and hazard warning. Keep Drench yourself separate for direct contact. A targeted C action already has a square. No second picker there. [Play evidence](Verification/MachineSystems/PourCursor20261215/README.md)

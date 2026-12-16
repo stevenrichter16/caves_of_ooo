@@ -22,7 +22,7 @@ namespace CavesOfOoo.Core
         readonly CureTonicPart cure;
         readonly string cureEffect;
         readonly (string healing, string effect, string message, bool drink, string shell, bool noTrade) payload;
-        internal string Hint => cure?.UseHint;
+        internal string Hint => serving == null ? tonic?.SelfUseHint(actor) : null;
         readonly string itemId, vesselId;
         readonly int units;
         readonly IFoodServing serving;

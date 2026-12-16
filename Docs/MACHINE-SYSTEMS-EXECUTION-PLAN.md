@@ -1,3 +1,7 @@
+## December 16 · Know what a dose will restore
+
+Self-use in the loose pack and in carried storage now projects the same immediate gain. Bleeding and poison comparisons use separate local play branches. No revised item powers, cure rules, treatment cost or serialized data. [Play evidence](Verification/MachineSystems/CombatRecovery20261216/README.md)
+
 ## December 16 · Choose one tile for a ground pour
 
 Pack pouring now shares the placement cursor. Five vessel types and 30 liquid definitions covered by native checks. Earned bank play compared one unit southeast, one underfoot, one directly on the traveler and all four west. All four outcomes survived Continue. The Morrowfast movement comparison also found no extra cost for a blocked step. [Play evidence](Verification/MachineSystems/PourCursor20261215/README.md)

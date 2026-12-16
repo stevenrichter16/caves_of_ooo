@@ -144,9 +144,9 @@ namespace CavesOfOoo.Core
                     if (IsPreparedFood)
                         actions.AddAction("Eat", "eat", ApplyCommand, 'e', 20);
                     else if (Drink)
-                        actions.AddActionWithHint("Drink", "drink", ApplyCommand, ParentEntity.GetPart<CureTonicPart>()?.UseHint, 'd', 20);
+                        actions.AddActionWithHint("Drink", "drink", ApplyCommand, SelfUseHint(actor), 'd', 20);
                     else
-                        actions.AddActionWithHint("Apply", "apply", ApplyCommand, ParentEntity.GetPart<CureTonicPart>()?.UseHint, 'a', 20);
+                        actions.AddActionWithHint("Apply", "apply", ApplyCommand, SelfUseHint(actor), 'a', 20);
                 }
                 else if (IsPreparedFood) GroundFoodEating.AddChoice(actor, this, actions);
                 return true;
@@ -269,6 +269,35 @@ namespace CavesOfOoo.Core
                 payload: new { item = ParentEntity.ID, consumed, healing = Healing, statBoost = StatBoost, fromGround = origin == ConsumptionOrigin.Ground, fromStorage = origin == ConsumptionOrigin.CarriedStorage });
         }
 
+        // A use preview is the immediate gain on this actor, before anyone
+        // else acts. Apply the same cap and stat modifiers to disposable copies.
+        internal string SelfUseHint(Entity actor)
+        {
+            var cure = ParentEntity?.GetPart<CureTonicPart>();
+            if (cure != null) return cure.UseHint;
+            if (IsPreparedFood || string.IsNullOrEmpty(Healing)
+                || actor?.GetStat("Hitpoints") is not Stat hp
+                || !DiceRoller.TryGetHealingRange(Healing, out int low, out int high)) return null;
+
+            int min = RestoreHealth(new Stat(hp), low);
+            int max = RestoreHealth(new Stat(hp), high);
+            string amount = min == max ? max.ToString() : $"{min}-{max}";
+            string hint = max > 0 ? $"Restores {amount} HP now."
+                : hp.Value >= hp.Max ? "HP is full." : "No HP gain.";
+            if (actor.GetEffect<BleedingEffect>() != null) hint += " Won't stop bleeding.";
+            if (ParentEntity?.GetPart<BrewItemPart>()?.GetEffects().Count > 0
+                || ParentEntity?.HasPart<StatusTonicPart>() == true || !string.IsNullOrEmpty(StatBoost))
+                hint += " Examine for other effects.";
+            return hint;
+        }
+
+        static int RestoreHealth(Stat hp, int amount)
+        {
+            int before = hp.Value;
+            hp.BaseValue = Math.Min(hp.BaseValue + amount, hp.Max);
+            return hp.Value - before;
+        }
+
         private void ApplyHealing(Entity target, Random rng)
         {
             if (string.IsNullOrEmpty(Healing))
@@ -282,9 +311,7 @@ namespace CavesOfOoo.Core
             if (hp == null)
                 return;
 
-            int before = hp.Value;
-            hp.BaseValue = Math.Min(hp.BaseValue + healed, hp.Max);
-            int actual = hp.Value - before;
+            int actual = RestoreHealth(hp, healed);
             if (actual > 0)
                 MessageLog.Add($"{target.GetDisplayName()} heals {actual} HP.");
         }

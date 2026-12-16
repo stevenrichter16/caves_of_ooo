@@ -1,3 +1,7 @@
+## December 16 · Know what a dose will restore
+
+Use an injured traveler’s actual missing HP to show the return from a dose. Preserve the choice between restoring health and treating a condition. A mixed brew points to its other effects. Keep storage access and prepared food rules independent. [Play evidence](Verification/MachineSystems/CombatRecovery20261216/README.md)
+
 ## December 16 · Choose one tile for a ground pour
 
 Ground delivery, direct treatment and giving liquid to a fixture have different results. Keep the original physical commands and distinguish the destinations on screen. Underfoot water can both leave a puddle and wet an occupant. The check covers local contact and persistence, with no new machine or route acceptance. [Play evidence](Verification/MachineSystems/PourCursor20261215/README.md)
