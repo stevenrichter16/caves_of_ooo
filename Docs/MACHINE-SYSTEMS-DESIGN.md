@@ -1,3 +1,7 @@
+## December 16 · Return to the chosen throwable
+
+Quick throws use the same contents, marks and counts as other carried choices. Back returns one level to the same item, even if its position changed. Another Back returns to play. If that choice has left the pack or can no longer be thrown, stop without substituting another source. A filled flask still lands intact. A thrown healing tonic still shatters. [Play evidence](Verification/MachineSystems/CombatQuickThrow20261216/README.md)
+
 ## December 16 · See the creature under the controller cursor
 
 Before spending a turn, pointing should tell two similar creatures apart. Show the adjacent direction, name, actual health and short condition labels for the same visible body the controller can reach. This is information only. Hostility, permission and action cost still belong to the command. The details disappear when the stick returns to center. [Play evidence](Verification/MachineSystems/CombatAim20261216/README.md)

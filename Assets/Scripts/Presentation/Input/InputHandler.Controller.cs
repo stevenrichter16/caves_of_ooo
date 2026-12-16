@@ -171,7 +171,7 @@ namespace CavesOfOoo.Rendering
             else ControllerForceAttack(dx, dy);
         }
 
-        private void OpenControllerMenu(string title, List<(string label, Action action)> options, bool showControllerHint = true)
+        private void OpenControllerMenu(string title, List<(string label, Action action)> options, bool showControllerHint = true, int selectedRow = 0)
         {
             if (WorldActionMenuUI == null) { MessageLog.Add(title); return; }
             _controllerMenuActions.Clear();
@@ -185,6 +185,7 @@ namespace CavesOfOoo.Rendering
             _inputState = InputState.ControllerMenu;
             EnterCenteredPopupOverlayView();
             WorldActionMenuUI.Open(PlayerEntity, PlayerEntity, CurrentZone.GetEntityCell(PlayerEntity), rows, CurrentZone, title: title);
+            if (selectedRow > 0 && selectedRow < rows.Count) WorldActionMenuUI.RestoreHighlight(rows[selectedRow]);
             if (showControllerHint) MessageLog.Add(title + " — A select, B back.");
         }
         private void HandleControllerMenu()
@@ -321,23 +322,48 @@ namespace CavesOfOoo.Rendering
                 || owner.HasPart<CampfirePart>() || (!WorldInteractionSystem.IsTerrain(owner)
                     && (owner.HasPart<ExaminablePart>() || owner.GetPart<PhysicsPart>()?.Takeable == true)));
 
-        private void OpenControllerThrow()
+        private void OpenControllerThrow() => ShowControllerThrowChoices(null);
+
+        private bool CanQuickThrow(Entity item, out string refusal)
         {
+            if (!WorldResourceActions.Carried(PlayerEntity, item, single: false))
+            {
+                refusal = "That item is no longer in your pack. Choose another item.";
+                return false;
+            }
+            if (LocalPorterReservationPart.Blocks(item))
+            {
+                refusal = "That box is reserved for a delivery.";
+                return false;
+            }
+            return HandlingService.CanThrow(PlayerEntity, item, out refusal);
+        }
+
+        private void ShowControllerThrowChoices(Entity previous)
+        {
+            if (previous != null && !CanQuickThrow(previous, out string refusal))
+            {
+                MessageLog.Add(refusal);
+                return;
+            }
             var choices = new List<(string, Action)>();
+            int selectedRow = 0;
             var inventory = PlayerEntity.GetPart<InventoryPart>();
             if (inventory != null) foreach (var item in inventory.Objects)
             {
-                if (!HandlingService.CanThrow(PlayerEntity, item, out _)) continue;
+                if (!HandlingService.IsThrowable(item) || !CanQuickThrow(item, out _)) continue;
+                if (ReferenceEquals(item, previous)) selectedRow = choices.Count;
                 Entity selected = item;
-                choices.Add(("Throw " + item.GetDisplayName(), () => {
-                    if (PlayerEntity.GetPart<InventoryPart>()?.Objects.Contains(selected) != true) return;
+                choices.Add(("Throw " + StorageLabels.ChoiceName(item), () => {
+                    if (!CanQuickThrow(selected, out string reason)) { MessageLog.Add(reason); return; }
                     var at = CurrentZone.GetEntityPosition(PlayerEntity);
-                    BeginThrowTargeting(selected, ThrowOriginKind.Inventory, at.x, at.y, true);
+                    BeginThrowTargeting(selected, ThrowOriginKind.ControllerQuick, at.x, at.y, true);
                 }));
             }
             if (choices.Count == 0) { MessageLog.Add("You aren't carrying anything you can throw."); return; }
-            OpenControllerMenu("Throw an item", choices);
+            OpenControllerMenu("Throw an item", choices, selectedRow: selectedRow);
         }
+
         private void ControllerAttackNearest()
         {
             // A pointed attack commits to the highlighted tile, even in a crowd.

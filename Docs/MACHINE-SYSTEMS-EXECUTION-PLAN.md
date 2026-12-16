@@ -1,3 +1,7 @@
+## December 16 · Return to the chosen throwable
+
+The private Mac replay in CombatQuickThrow20261216 distinguishes choosing a flask from selecting it in inventory. The first returns to the quick list and the second to inventory. A full-length label and the contents fit alongside the targeting controls. The original flask was recovered from beneath a snake after Continue. The matched tonic branch reached three bodies. All 342 focused checks passed. The diagonal pickup information issue remains separate. [Play evidence](Verification/MachineSystems/CombatQuickThrow20261216/README.md)
+
 ## December 16 · See the creature under the controller cursor
 
 CombatAim20261216 shows the two live previews, release, a paid attack and the result after Continue. Kesset also appeared correctly and remained protected. The corrected renderer test and 845 other cases passed together. Another 67 comparison cases passed on the same runtime. Private Mac, simulated controller and an isolated copy of the traveler’s save. No public build. [Play evidence](Verification/MachineSystems/CombatAim20261216/README.md)

@@ -202,7 +202,8 @@ namespace CavesOfOoo.Rendering
         {
             Inventory,
             LookWorld,
-            Skill
+            Skill,
+            ControllerQuick
         }
 
         private enum ThrowPopupKind
@@ -216,6 +217,7 @@ namespace CavesOfOoo.Rendering
         {
             public Entity Item;
             public ThrowOriginKind Origin;
+            public string PreviewItemName;
             public int SourceTileX;
             public int SourceTileY;
             public ThrowMode Mode;
@@ -2765,7 +2767,7 @@ namespace CavesOfOoo.Rendering
             ZoneRenderer?.ClearLookSnapshot();
             RefreshThrowPreview(true);
             ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
-            MessageLog.Add($"Throw {item.GetDisplayName()} - choose a target (range {maxRange}).");
+            MessageLog.Add($"Throw {ThrowChoiceName(item)} - choose a target (range {maxRange}).");
             return true;
         }
 
@@ -2889,6 +2891,15 @@ namespace CavesOfOoo.Rendering
             if (_pendingThrowTarget == null)
                 return;
             if(_throwConfirmNeedsRelease && ThrowConfirmHeld())return;
+            // A quick choice belongs to the pack. The command also supports
+            // ground throws, but a moved item needs a fresh choice there.
+            if (_pendingThrowTarget.Origin == ThrowOriginKind.ControllerQuick &&
+                !CanQuickThrow(_pendingThrowTarget.Item, out string refusal))
+            {
+                ExitThrowTargetingToNormal();
+                MessageLog.Add(refusal);
+                return;
+            }
             if(IsMeasuredFollowup && !RefreshMeasuredFollowup())return;
 
             if(_pendingThrowTarget.Mode==ThrowMode.Measured)
@@ -2942,6 +2953,12 @@ namespace CavesOfOoo.Rendering
             ExitThrowTargetingToNormal();
 
             if(cancelled.Origin==ThrowOriginKind.Skill){SyncHotbarState();return;}
+
+            if (cancelled.Origin == ThrowOriginKind.ControllerQuick)
+            {
+                ShowControllerThrowChoices(cancelled.Item);
+                return;
+            }
 
             if (cancelled.Origin == ThrowOriginKind.Inventory)
             {

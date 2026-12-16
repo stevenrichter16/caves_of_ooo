@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Reflection;
 using CavesOfOoo.Core;
@@ -31,6 +32,175 @@ namespace CavesOfOoo.Tests
             var kind=typeof(InputHandler).GetNestedType("ThrowOriginKind",BindingFlags.NonPublic);
             Assert.True((bool)Call("BeginThrowTargeting",item,Enum.Parse(kind,"Inventory"),10,10,true));
         }
+        InventoryPart QuickPack()
+        {
+            input.WorldActionMenuUI = go.AddComponent<WorldActionMenuUI>();
+            var pack = actor.GetPart<InventoryPart>();
+            foreach (var held in pack.Objects.ToArray()) pack.RemoveObject(held);
+            return pack;
+        }
+
+        Entity CarryFlask(InventoryPart pack, int amount)
+        {
+            var flask = Factory.CreateEntity("LiquidFlask");
+            var liquid = flask.GetPart<LiquidVesselPart>();
+            liquid.LiquidId = "water";
+            liquid.Volume = amount;
+            pack.AddObject(flask);
+            Assert.True(HandlingService.CanThrow(actor, flask, out string reason), reason);
+            return flask;
+        }
+
+        string InputMode => typeof(InputHandler).GetField("_inputState", Flags).GetValue(input).ToString();
+        Action QuickChoice(int index) =>
+            ((System.Collections.Generic.List<Action>)typeof(InputHandler).GetField("_controllerMenuActions", Flags).GetValue(input))[index];
+
+        [Test] public void QuickThrowBackRestoresTheSelectedFlaskThenPlayWithoutSpending()
+        {
+            var scope = new InputTestFixture();
+            scope.Setup();
+            try
+            {
+                var pad = InputSystem.AddDevice<Gamepad>();
+                pad.MakeCurrent();
+                var pack = QuickPack();
+                var first = CarryFlask(pack, 2);
+                var second = CarryFlask(pack, 11);
+                int tick = turns.TickCount;
+                void State(GamepadState value)
+                {
+                    InputSystem.QueueStateEvent(pad, value);
+                    InputSystem.Update();
+                    typeof(InputHandler).GetField("_lastMoveTime", Flags).SetValue(input, -999f);
+                    Call("Update");
+                }
+                void Press(GamepadButton button)
+                {
+                    State(new GamepadState().WithButton(button));
+                    State(default);
+                }
+                State(default);
+                State(new GamepadState { leftTrigger = 1 });
+                State(new GamepadState { leftTrigger = 1 }.WithButton(GamepadButton.RightShoulder));
+                State(default);
+                Assert.AreEqual("ControllerMenu", InputMode);
+                Press(GamepadButton.DpadDown);
+                Press(GamepadButton.South);
+                Assert.AreEqual("ThrowTargeting", InputMode);
+                Press(GamepadButton.East);
+                Assert.AreEqual("ControllerMenu", InputMode);
+                Assert.AreEqual("Throw " + second.GetDisplayName() + " (" + second.GetPart<LiquidVesselPart>().ToolMenuState() + ")", input.WorldActionMenuUI.HighlightedAction.Display);
+                Press(GamepadButton.East);
+                Assert.AreEqual("Normal", InputMode);
+                Assert.AreEqual(tick, turns.TickCount);
+                CollectionAssert.AreEqual(new[] {first,second}, pack.Objects);
+                Assert.AreEqual(11, second.GetPart<LiquidVesselPart>().Volume);
+            }
+            finally { scope.TearDown(); }
+        }
+
+        [Test] public void QuickThrowRebuildFindsTheSameObjectAfterReorderAndContentChange()
+        {
+            var pack = QuickPack();
+            var first = CarryFlask(pack, 2);
+            var second = CarryFlask(pack, 11);
+            Call("OpenControllerThrow");
+            var select = QuickChoice(1);
+            Call("CloseControllerMenu");
+            select();
+            pack.RemoveObject(first);
+            pack.AddObject(first);
+            second.GetPart<LiquidVesselPart>().Volume = 8;
+            Call("CancelThrowTargeting");
+            Assert.AreEqual("ControllerMenu", InputMode);
+            Assert.AreEqual("Throw " + second.GetDisplayName() + " (" + second.GetPart<LiquidVesselPart>().ToolMenuState() + ")", input.WorldActionMenuUI.HighlightedAction.Display);
+            StringAssert.Contains("8/12", input.WorldActionMenuUI.HighlightedAction.Display);
+        }
+
+        [Test] public void ThrowFocusRefreshesTheCarriedContentsWithoutATurnOrCursorMove()
+        {
+            var flask = CarryFlask(QuickPack(), 11);
+            var kind = typeof(InputHandler).GetNestedType("ThrowOriginKind", BindingFlags.NonPublic);
+            Assert.True((bool)Call("BeginThrowTargeting", flask, Enum.Parse(kind,"Inventory"), 10,10,true));
+            StringAssert.Contains("11/12 water", string.Join(" ", Cursor.ThrowFocus.DetailLines));
+            flask.GetPart<LiquidVesselPart>().Volume = 9;
+            Call("RefreshThrowPreview", false);
+            StringAssert.Contains("9/12 water", string.Join(" ", Cursor.ThrowFocus.DetailLines));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void MovingQuickSourceToFloorNeverSubstitutesTheGroundItemOrTheOtherRow(bool afterSelection)
+        {
+            var pack = QuickPack();
+            var flask = CarryFlask(pack, 11);
+            var other = CarryFlask(pack, 2);
+            int tick = turns.TickCount;
+            Call("OpenControllerThrow");
+            var select = QuickChoice(0);
+            Call("CloseControllerMenu");
+            if (afterSelection) select();
+            pack.RemoveObject(flask);
+            zone.AddEntity(flask, 10,10);
+            if (afterSelection)
+            {
+                Cursor.SetPosition(13,10);
+                Call("RefreshThrowPreview", true);
+                Call("ConfirmThrowTarget");
+            }
+            else select();
+            Assert.AreEqual("Normal", InputMode);
+            Assert.AreEqual(tick, turns.TickCount);
+            Assert.IsFalse(Cursor.Active);
+            Assert.AreEqual((10,10), zone.GetEntityPosition(flask));
+            Assert.AreSame(other, pack.Objects.Single());
+        }
+
+        [Test] public void QuickThrowDistinguishesLabelsAndStopsWhenTheChosenItemBecomesReserved()
+        {
+            var pack = QuickPack();
+            var flask = CarryFlask(pack, 3);
+            flask.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "For the journey" });
+            int tick = turns.TickCount;
+            Call("OpenControllerThrow");
+            StringAssert.Contains("3/12 water) [For the journey]", input.WorldActionMenuUI.HighlightedAction.Display);
+            var select = QuickChoice(0);
+            Call("CloseControllerMenu");
+            flask.AddPart(new LocalPorterReservationPart());
+            select();
+            Assert.AreEqual("Normal", InputMode);
+            Call("OpenControllerThrow");
+            Assert.AreEqual("Normal", InputMode);
+            Assert.AreEqual(tick, turns.TickCount);
+            Assert.AreSame(flask, pack.Objects.Single());
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void QuickThrowNamesAllEligibleCarriedBlueprintsWithTheSameLabelsAsOtherPickers(bool strong)
+        {
+            if (strong) actor.GetStat("Strength").BaseValue = 200;
+            var pack = QuickPack();
+            int checkedItems = 0;
+            foreach (var bp in Factory.Blueprints.Values.Where(b => b.Parts.ContainsKey("Handling") && b.Parts.ContainsKey("Physics")).ToArray())
+            {
+                var held = Factory.CreateEntity(bp.Name);
+                if (!HandlingService.CanThrow(actor, held, out _)) continue;
+                pack.AddObject(held);
+                if (held.GetPart<PhysicsPart>().InInventory == actor && held.GetPart<PhysicsPart>().Takeable)
+                {
+                    Call("OpenControllerThrow");
+                    Assert.AreEqual("ControllerMenu", InputMode, bp.Name);
+                    var contents = held.GetPart<LiquidVesselPart>()?.ToolMenuState() ?? held.GetPart<WaterskinPart>()?.ToolMenuState();
+                    var expected = "Throw " + held.GetDisplayName() + (contents == null ? "" : " (" + contents + ")");
+                    Assert.AreEqual(expected, input.WorldActionMenuUI.HighlightedAction.Display, bp.Name);
+                    Call("CloseControllerMenu");
+                    checkedItems++;
+                }
+                pack.RemoveObject(held);
+            }
+            TestContext.WriteLine($"Checked {checkedItems} throwable blueprints at Strength {actor.GetStatValue("Strength", 0)}.");
+            Assert.Greater(checkedItems, 1);
+        }
+
         [Test] public void PreviewUsesKnownTraceAndExplainsBodyVersusGroundWithoutMutating()
         {
             var floor=Factory.CreateEntity("Dagger");zone.AddEntity(floor,12,10);int tick=turns.TickCount;

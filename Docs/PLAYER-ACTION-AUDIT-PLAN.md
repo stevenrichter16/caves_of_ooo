@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At Morrowfast LT + RB offered two healing tonics in one stack and a liquid flask without saying what was in it. B returned freely at 3610. Compare choosing a carried item through the controller’s throw list with selecting it in the pack. Can you distinguish doses, cancel freely, then commit one actual throw and verify cost, contact, splash and what remains after Continue? Start from the same Morrowfast encounter. Rotate to a different encounter after this check.
+A thrown flask beneath a visible snake can be recovered diagonally. The pickup list hides its fill and F1 Info did nothing. Recheck the exact offered pile across neighboring cells, other items, underfoot and restricted sources. Protect undisclosed objects and avoid spending a turn on inspection. See CombatQuickThrow20261216/next-try.log in the local run folder.
+
+## December 16 · Return to the chosen throwable
+
+At Morrowfast, B from aim opened the pack after LT + RB. It now highlights the same flask in the quick list and the next B returns to play at 3610. Aimed throws and the list distinguish personal labels and actual fill. Choosing again starts underfoot. The physical flask landed intact at 3620 and returned to the pack at 3630. From the same start one healing tonic reached three bodies. Target and cost checks include an item moved to the floor during aim, refreshed contents and 101 eligible blueprints at each of two strengths. The separate pickup Info gap is next. [Play evidence](Verification/MachineSystems/CombatQuickThrow20261216/README.md)
 
 ## December 16 · See the creature under the controller cursor
 

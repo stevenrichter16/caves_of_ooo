@@ -1,3 +1,7 @@
+## December 16 · Return to the chosen throwable
+
+Keep action origin separate from the cursor’s starting position. Test the same physical object through each entry and exit, then check a stack that breaks on impact. This changes no vendor, freight, fitting, save or action-cost rule. [Play evidence](Verification/MachineSystems/CombatQuickThrow20261216/README.md)
+
 ## December 16 · See the creature under the controller cursor
 
 The shared physical contact check serves the first blocker when held, the normal controller attack and the adjacent preview. The latter two can also select a visible creature on passable ground. A short description of health and conditions is shared with thrown item aiming. These changes grant no new permission and change no machine acceptance. [Play evidence](Verification/MachineSystems/CombatAim20261216/README.md)

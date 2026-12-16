@@ -87,7 +87,7 @@ namespace CavesOfOoo.Rendering
                 else if(!ThrowingRules.IsPhysical(item) || !HandlingService.CanThrow(PlayerEntity,item,out _)
                     || (item.GetPart<StackerPart>()?.StackCount??1)<=0
                     || request.Kind==ThrowSelectionKind.Driving && HandlingService.GetWeight(item)<8)return;
-                popup.Options.Add(new ThrowPopupOption{Item=item,Label=item.GetDisplayName()
+                popup.Options.Add(new ThrowPopupOption{Item=item,Label=ThrowChoiceName(item)
                     +(world==null?(item.GetPart<PhysicsPart>()?.Equipped==PlayerEntity?" (equipped)":""):$" [{world.X},{world.Y}]")});
             }
             if(request.Kind!=ThrowSelectionKind.Recovery)
@@ -136,15 +136,25 @@ namespace CavesOfOoo.Rendering
             {MessageLog.Add("Focused Splash needs its skill and a tonic payload.");return;}
             _pendingThrowTarget.Focused=!_pendingThrowTarget.Focused;RefreshThrowPreview(true);
         }
+        private string ThrowChoiceName(Entity item)
+        {
+            var physical = item.GetPart<PhysicsPart>();
+            return PlayerEntity != null && (physical?.InInventory == PlayerEntity || physical?.Equipped == PlayerEntity)
+                ? StorageLabels.ChoiceName(item) : item.GetDisplayName();
+        }
+
         void RefreshThrowPreview(bool force=false)
         {
             if(_pendingThrowTarget==null || CurrentZone==null || !_worldCursorState.Active || _worldCursorState.Mode!=WorldCursorMode.ThrowTarget)return;
             if(IsMeasuredFollowup && !RefreshMeasuredFollowup())return;
             int tick = TurnManager?.TickCount ?? 0;
-            if (!force && _throwPreviewVersion == CurrentZone.EntityVersion && _throwPreviewTick == tick
+            var state = _pendingThrowTarget;
+            // Contents, stack size and personal labels can change without a map edit.
+            string itemName = ThrowChoiceName(state.Item);
+            if (!force && state.PreviewItemName == itemName && _throwPreviewVersion == CurrentZone.EntityVersion && _throwPreviewTick == tick
                 && _worldCursorState.ThrowPreview?.IsCurrent(CurrentZone, PlayerEntity, _worldCursorState.X, _worldCursorState.Y) == true)
                 return;
-            var state=_pendingThrowTarget;
+            state.PreviewItemName = itemName;
             if(!IsMeasuredFollowup)
                 state.Intent=state.GroundAim?ThrowIntent.Ground(_worldCursorState.X,_worldCursorState.Y)
                     :ThrowTrajectory.ResolveIntent(CurrentZone,PlayerEntity,_worldCursorState.X,_worldCursorState.Y,true);
@@ -157,7 +167,7 @@ namespace CavesOfOoo.Rendering
             var cell = CurrentZone.GetCell(intent.X, intent.Y);
             string heading = IsMeasuredFollowup ? "Ready: " : state.Mode == ThrowMode.Measured ? "Prepare: "
                 : state.Mode == ThrowMode.Driving ? "Driving: " : "Throw: ";
-            heading += state.Item.GetDisplayName();
+            heading += itemName;
             var details = new List<string>();
             if (!string.IsNullOrEmpty(preview.Condition)) details.Add(preview.Condition);
             details.Add(heading);
