@@ -1,3 +1,7 @@
+## December 15 · Returning to a pricklebrow nest
+
+Movement and the nest reader now share one physical fact. A returning traveler can recognize a disturbed hollow without learning which animals are nearby. This adds local route information and leaves hauling, security and machine acceptance unchanged. [Play evidence](Verification/MachineSystems/NestReturn20261215/README.md)
+
 ## December 15 · Reading the sounding rod in a cave
 
 The sounding rod now supports comparing previously heard bearings in place. The existing log and the reader share the same saved words. The action does not survey again, identify a destination or establish a new survey machine. [Play evidence](Verification/MachineSystems/RodNotebook20261215/README.md)

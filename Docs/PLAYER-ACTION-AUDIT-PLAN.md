@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-If you return to a visible communal pricklebrow nest, does Examine distinguish an untouched nest from one already disturbed? Compare stepping around it, disturbing it and returning after Continue. Preserve the risk from living creatures. Do not reveal hidden occupants.
+At the edge of Ginmere’s mire, what touches a traveler on the first step? Compare a dry step, a mire step and Continue. Check the corresponding Sodden mire and Beating brine tests with real liquid definitions before changing mechanics.
+
+## December 15 · Returning to a pricklebrow nest
+
+C and Examine used to predict another encounter after the group emerged. Both now distinguish undisturbed litter from a prior disturbance. Separate walks verified skirting, stepping, returning and reading an older save. The focus checks cover hidden nests, exempt viewers, custom descriptions and unsuccessful activation. [Play evidence](Verification/MachineSystems/NestReturn20261215/README.md)
 
 ## December 15 · Reading the sounding rod in a cave
 

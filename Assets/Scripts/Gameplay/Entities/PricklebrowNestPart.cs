@@ -7,13 +7,35 @@ namespace CavesOfOoo.Core
 {
     /// <summary>CoO-original communal nest defense. Persistent one-shot
     /// activation, preflighted before mutation; all sixteen join real turns.</summary>
-    public sealed class PricklebrowNestPart : TriggerOnStepPart
+    public sealed class PricklebrowNestPart : TriggerOnStepPart, IDescribeQuickWorldState, IMenuStatus
     {
         public override string Name => "PricklebrowNest";
         public static EntityFactory Factory;
         public bool Triggered;
         public const int DefenderCount = 16;
         public PricklebrowNestPart() { ConsumeOnTrigger = false; TriggerFaction = "Beasts"; }
+
+        // Past disturbance is saved on the hollow. It says nothing about where any gecko is now.
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 10;
+
+        public string DescribeState(DescribeContext context)
+        {
+            if (context?.Viewer == null || context.Owner != ParentEntity
+                || !WorldResourceActions.Ground(context.Viewer, context.Zone)
+                || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell)
+                || ParentEntity.GetPart<PricklebrowNestPart>() != this) return null;
+            if (Triggered) return "Nest already disturbed. Stepping here won't rouse another group.";
+            if (!string.IsNullOrEmpty(TriggerFaction) && TriggerFaction == FactionManager.GetFaction(context.Viewer))
+                return "The litter around the nest is undisturbed.";
+            return "Nest undisturbed. Stepping here may rouse the pricklebrows.";
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            string state = DescribeState(context);
+            if (state != null) lines.Add(state);
+        }
 
         protected override void OnTrigger(Entity actor, Zone zone)
         {

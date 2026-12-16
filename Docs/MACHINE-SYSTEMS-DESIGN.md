@@ -1,3 +1,7 @@
+## December 15 · Returning to a pricklebrow nest
+
+A traveler choosing a path across a visible communal nest can check the litter in C or Examine. A committed disturbance means that hollow cannot call a second group. Animals already out can still hurt the traveler. The cue uses the existing saved flag and discloses no nearby creatures. Machine dependencies and acceptance stay unchanged. [Play evidence](Verification/MachineSystems/NestReturn20261215/README.md)
+
 ## December 15 · Reading the sounding rod in a cave
 
 A traveler can compare reports from two stretches of cave without ringing the rod again. Read the survey log opens a paged copy of what that rod recorded. Coordinates refer to where the traveler stood. A new strike still costs time and makes noise. [Play evidence](Verification/MachineSystems/RodNotebook20261215/README.md)

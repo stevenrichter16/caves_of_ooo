@@ -134,6 +134,101 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((10, 10), zone.GetEntityPosition(animal));
         }
 
+        const string OldNestDescription = "Sixteen pale eggs share a hollow under the leaf litter. Blue-black brows watch from the surrounding cracks. A foot in that hollow would have many answers.";
+
+        static void CheckNestReaders(Zone zone, Entity nest, Entity viewer, bool disturbed)
+        {
+            var cell = zone.GetEntityCell(nest);
+            var status = new System.Collections.Generic.List<string>();
+            StateReader.CollectMenuStatus(nest, zone, cell, viewer, status);
+            var quick = nest.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, cell, viewer);
+            var full = ExamineDocumentBuilder.BuildWorld(nest, zone, cell, viewer).ToPlainText();
+            foreach (string text in new[] { string.Join(" ", status), quick, full })
+            {
+                StringAssert.Contains(disturbed ? "already disturbed" : "may rouse", text);
+                StringAssert.DoesNotContain(disturbed ? "may rouse" : "already disturbed", text);
+                StringAssert.DoesNotContain("A foot in that hollow", text);
+                StringAssert.DoesNotContain("brows watch", text);
+                StringAssert.DoesNotContain("safe", text);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void NestReadersFollowOnlyTheCommittedDisturbance(bool legacy)
+        {
+            var zone = new Zone(); new TurnManager();
+            var nest = Nest(zone, 10, 10); var actor = Actor(); actor.ID = "nest-visitor"; zone.AddEntity(actor, 9, 10);
+            var cell = zone.GetEntityCell(nest); cell.Explored = cell.IsVisible = true;
+            var examine = nest.GetPart<ExaminablePart>();
+            if (legacy) examine.Text = OldNestDescription;
+            string original = examine.Text;
+            CheckNestReaders(zone, nest, actor, false);
+            Assert.False(nest.GetPart<PricklebrowNestPart>().Triggered);
+            Assert.True(MovementSystem.TryMove(actor, zone, 1, 0));
+            CheckNestReaders(zone, nest, actor, true);
+            Assert.AreEqual(original, examine.Text);
+            var copy = PartRoundTripHelper.RoundTripEntityViaTokenGraph(nest);
+            zone.RemoveEntity(nest); Assert.True(zone.AddEntity(copy, 10, 10));
+            CheckNestReaders(zone, copy, actor, true);
+            Assert.AreEqual(original, copy.GetPart<ExaminablePart>().Text);
+            Assert.AreEqual(16, zone.GetAllEntities().Count(e => e.BlueprintName == "PrickleBrowGecko"));
+        }
+
+        [Test]
+        public void AFailedNestActivationStillWarnsBeforeTheNextStep()
+        {
+            var zone = new Zone(); new TurnManager();
+            var nest = Nest(zone, 10, 10); var actor = Actor(); actor.ID = "nest-visitor"; zone.AddEntity(actor, 9, 10);
+            var cell = zone.GetEntityCell(nest); cell.Explored = cell.IsVisible = true;
+            for (int x = 5; x <= 15; x++) for (int y = 5; y <= 15; y++) zone.GenReservedCells.Add((x, y));
+            Assert.True(MovementSystem.TryMove(actor, zone, 1, 0));
+            Assert.False(nest.GetPart<PricklebrowNestPart>().Triggered);
+            CheckNestReaders(zone, nest, actor, false);
+            Assert.False(zone.GetAllEntities().Any(e => e.BlueprintName == "PrickleBrowGecko"));
+        }
+
+        [TestCase("unseen"), TestCase("unexplored"), TestCase("invisible"), TestCase("wrong-cell"),
+         TestCase("no-viewer"), TestCase("absent-viewer")]
+        public void HiddenNestStateStaysPrivate(string reason)
+        {
+            var zone = new Zone(); var nest = Nest(zone, 10, 10); var actor = Actor(); actor.ID = "nest-visitor";
+            nest.GetPart<PricklebrowNestPart>().Triggered = true;
+            if (reason != "absent-viewer") zone.AddEntity(actor, 9, 10);
+            var cell = zone.GetCell(reason == "wrong-cell" ? 11 : 10, 10);
+            cell.Explored = reason != "unexplored"; cell.IsVisible = reason != "unseen";
+            if (reason == "invisible") nest.GetPart<RenderPart>().Visible = false;
+            if (reason == "no-viewer") actor = null;
+            var lines = new System.Collections.Generic.List<string>();
+            StateReader.CollectMenuStatus(nest, zone, cell, actor, lines);
+            StateReader.Collect(nest, true, zone, cell, actor, lines);
+            StateReader.Collect(nest, false, zone, cell, actor, lines);
+            Assert.IsEmpty(lines);
+        }
+
+        [Test]
+        public void TheNestsOwnFaunaSeeTheLitterWithoutAFalseWarning()
+        {
+            var zone = new Zone(); var nest = Nest(zone, 10, 10);
+            var gecko = _factory.CreateEntity("PrickleBrowGecko");
+            Assert.True(zone.AddEntity(gecko, 9, 10));
+            var cell = zone.GetEntityCell(nest); cell.Explored = cell.IsVisible = true;
+            var lines = new System.Collections.Generic.List<string>();
+            StateReader.CollectMenuStatus(nest, zone, cell, gecko, lines);
+            StringAssert.Contains("undisturbed", lines.Single());
+            StringAssert.DoesNotContain("may rouse", lines.Single());
+        }
+
+        [Test]
+        public void CustomNestFlavorIsPreserved()
+        {
+            var nest = Nest(new Zone(), 10, 10);
+            var examine = nest.GetPart<ExaminablePart>();
+            examine.Text = "A band of red stone rings the hollow.";
+            nest.GetPart<PricklebrowNestPart>().Triggered = true;
+            Assert.AreEqual(examine.Text, examine.GetDescriptionText());
+        }
+
         [Test]
         public void DisturbingNestReleasesSixteenDistinctScheduledDefenders_OnlyOnce()
         {

@@ -78,6 +78,11 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            // Older nests saved a prediction that stayed on screen even after the defenders emerged.
+            if (owner?.BlueprintName == "PricklebrowNest" && owner.GetPart<ExaminablePart>() == this
+                && owner.GetPart<PricklebrowNestPart>()?.ParentEntity == owner
+                && Text == "Sixteen pale eggs share a hollow under the leaf litter. Blue-black brows watch from the surrounding cracks. A foot in that hollow would have many answers.")
+                return "Sixteen pale eggs share a hollow under the leaf litter. Narrow cracks run through the rock around it.";
             if (owner?.BlueprintName == "Cistern" && owner.GetPart<WellPart>()?.ParentEntity == owner
                 && owner.GetPart<ExaminablePart>() == this
                 && Text == "A stone-capped cistern sunk below the sand, filled by what little rain the Beating gets. Under the cover the water is dark and very cold, and there is not much of it.")
