@@ -1,3 +1,7 @@
+## December 16 · Know when to rinse away acid
+
+An item can describe its starting effect. A live coating can weaken, stack or meet protection before the next hit. Use one base strength calculation for the preview and the effect, and show the traveler the real water cost. Keep material and resistance values private. No damage, rinse, machine or save rules change. [Play evidence](Verification/MachineSystems/CombatAcid20261216/README.md)
+
 ## December 16 · Fight in place when held
 
 A movement restraint can stop walking while leaving other actions available. Resolve an adjacent response against the first visible hostile blocking the chosen direction before a walking check can reject it or roll to escape. Full incapacitation still wins. Doors, obstacles, neutral creatures and undisclosed contact retain their own rules. No change to machine or site permissions. [Play evidence](Verification/MachineSystems/CombatRetreat20261216/README.md)

@@ -49,11 +49,14 @@ namespace CavesOfOoo.Core
                     return "Set ablaze - burning at intensity "
                         + b.Intensity.ToString("0.#") + " until doused.";
                 case AcidicEffect a:
-                {
-                    int perTurn = 1 + (int)System.Math.Floor(a.Corrosion * 4f);
-                    return "Corroding acid - " + perTurn
-                        + " damage a turn while the coating lasts.";
-                }
+                    // A preview starts at the constructed strength. On a live target the
+                    // coating can fade before the next hit, and protection can change it.
+                    if (a.Owner == null)
+                        return "Acid starts at " + a.BaseDamage + " base damage to organic targets and weakens each turn.";
+                    const string warning = "Acid harms organic tissue and weakens each turn.";
+                    return a.Owner.HasTag("Player") && a.Owner.HasTag("Creature")
+                        ? warning + " Rinse with " + AcidRinseActions.WaterCost + " clean water."
+                        : warning;
                 case ElectrifiedEffect el:
                     return "Electrified - charge " + el.Charge.ToString("0.#")
                         + " for " + el.Duration + " turns.";

@@ -121,14 +121,16 @@ namespace CavesOfOoo.Tests.Gameplay.Items
         {
             // The whole point of constructing through the factory: a
             // magnitude-3 acid tonic actually applies Corrosion 1.0 (designed
-            // clamp) → 5 damage a turn (1 + floor(1.0*4)). The popup must
+            // clamp) → 5 base damage initially (1 + floor(1.0*4)). The popup must
             // state the real 5, and must NOT claim a "3".
             var item = MakeItem("acid flask",
                 new TonicPart(),
                 new StatusTonicPart { EffectName = "Acidic", EffectMagnitude = 3f });
 
             Assert.IsTrue(TonicExamineService.TryDescribe(item, out string text));
-            StringAssert.Contains("5 damage", text, "damage derived from the CLAMPED corrosion");
+            StringAssert.Contains("starts at 5 base damage", text, "damage derived from the CLAMPED corrosion");
+            StringAssert.Contains("organic", text);
+            StringAssert.Contains("weakens", text);
         }
 
         [Test]

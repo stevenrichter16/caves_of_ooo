@@ -1,7 +1,7 @@
 namespace CavesOfOoo.Core
 {
     /// <summary>
-    /// Acidic: corrodes organic material over time. Deals flat damage each turn
+    /// Acidic: corrodes organic material over time. Deals diminishing damage each turn
     /// and degrades MaterialPart.Combustibility so wet/soaked organics lose their
     /// ability to burn — a neat cross-reaction with Quench.
     /// </summary>
@@ -15,8 +15,11 @@ namespace CavesOfOoo.Core
         // effect-type bitmask convention.
         public override int GetEffectType() => TYPE_GENERAL | TYPE_NEGATIVE;
 
-        /// <summary>0..1. Higher values deal more damage per turn and decay slower.</summary>
+        /// <summary>0..1. Stronger coatings do more damage and take longer to fade.</summary>
         public float Corrosion;
+
+        // Before resistance. This is the strength now, not a forecast of the next tick.
+        internal int BaseDamage => 1 + (int)System.Math.Floor(Corrosion * 4f);
 
         public AcidicEffect(float corrosion = 1.0f)
         {
@@ -53,7 +56,7 @@ namespace CavesOfOoo.Core
             // acidDmg.Amount after the call gives the actually-applied
             // damage. Same fix as BurningEffect — pre-resistance logging
             // misled players about whether resistance was firing.
-            int rolledAmount = 1 + (int)System.Math.Floor(Corrosion * 4f);
+            int rolledAmount = BaseDamage;
             if (rolledAmount > 0 && target.GetStatValue("Hitpoints", 0) > 0)
             {
                 Zone zone = context?.GetParameter<Zone>("Zone");

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check whether Focus tells a traveler caught by the Morrowfast sundew what the next acid tick will do. It showed five per turn, but the next paid turn did four. Compare waiting with rinsing and check protected or resistant targets without changing the simulation. Reuse CombatRetreat20261216/dew1-end and the prior rinse evidence.
+Check combat log damage against HP actually lost when a periodic effect hits a protected, low-health or immune target. Start with one real encounter. Compare normal hits with mitigation, interrupted hits and overkill across the effects sharing that behavior. Preserve legitimate distinctions between rolled and actual damage, timing, source credit and visibility. Move to a fresh combat family after this check.
+
+## December 16 · Know when to rinse away acid
+
+Focus advertised five damage every turn when an ordinary next hit did four. Separate starting base damage from a live coating that can fade or meet new protection. Applied the distinction to the shared effect reader, including single and mixed item previews. The traveler sees the real two-water rinse cost. No rinse suggestion on hostile targets. Compared waiting, cancelling and rinsing from the same earned checkpoint. Both paid outcomes survived Continue. Equipment and resistance variations were native checks. [Play evidence](Verification/MachineSystems/CombatAcid20261216/README.md)
 
 ## December 16 · Fight in place when held
 

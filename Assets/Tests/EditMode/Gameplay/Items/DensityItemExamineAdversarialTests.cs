@@ -128,7 +128,7 @@ namespace CavesOfOoo.Tests
             // property of the freeze itself. The spec's duration argument (777) is still
             // never shown, which is what this test guards.
             StringAssert.Contains("100% iced; thaws in about 10 turns", text);
-            StringAssert.Contains("5 damage a turn", text);
+            StringAssert.Contains("starts at 5 base damage", text);
             StringAssert.DoesNotContain("777", text);
             StringAssert.DoesNotContain("888", text);
             StringAssert.DoesNotContain("7 damage a turn", text);

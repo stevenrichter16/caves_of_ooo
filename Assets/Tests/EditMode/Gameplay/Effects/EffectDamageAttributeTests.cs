@@ -298,6 +298,95 @@ namespace CavesOfOoo.Tests
         }
 
 
+        [TestCase(0.05f, 1)]
+        [TestCase(0.24f, 1)]
+        [TestCase(0.25f, 2)]
+        [TestCase(0.5f, 3)]
+        [TestCase(0.75f, 4)]
+        [TestCase(0.95f, 4)]
+        [TestCase(1.5f, 5)]
+        public void AcidPreview_LabelsStartingDamageAndMatchesUnprotectedFirstTick(float strength, int damage)
+        {
+            var acid = new AcidicEffect(strength);
+            string line = EffectDescriber.Describe(acid);
+            StringAssert.Contains("starts at " + damage + " base damage", line);
+            StringAssert.Contains("organic", line);
+            StringAssert.Contains("weakens", line);
+            StringAssert.DoesNotContain("damage a turn", line);
+            var target = MakeOrganicCreature();
+            target.ApplyEffect(acid);
+            acid.OnTurnStart(target, MakeTickContext());
+            Assert.AreEqual(100 - damage, target.GetStatValue("Hitpoints"));
+        }
+
+        [TestCase(0, false, 4)]
+        [TestCase(50, false, 2)]
+        [TestCase(100, false, 0)]
+        [TestCase(-50, false, 6)]
+        [TestCase(0, true, 5)]
+        public void LiveAcid_ShowsRinseCostWithoutPromisingHpLoss(int resistance, bool fresh, int loss)
+        {
+            var target = MakeOrganicCreature();
+            target.Tags["Player"] = "";
+            var acid = new AcidicEffect();
+            Assert.True(target.ApplyEffect(acid));
+            // Here protection changes after exposure. Initial resistance also
+            // affects whether a coating takes hold, tested separately below.
+            SetAcidResistance(target, resistance);
+            acid.JustApplied = fresh;
+            string line = EffectDescriber.Describe(acid);
+            StringAssert.Contains("weakens", line);
+            StringAssert.Contains("Rinse with " + AcidRinseActions.WaterCost + " clean water", line);
+            StringAssert.DoesNotContain("5 damage", line);
+            StringAssert.DoesNotContain("starts at", line);
+            Assert.AreEqual(fresh, acid.JustApplied);
+            Assert.AreEqual(1f, acid.Corrosion);
+            Assert.AreEqual(100, target.GetStatValue("Hitpoints"));
+            target.FireEvent(GameEvent.New("EndTurn"));
+            acid.OnTurnStart(target, MakeTickContext());
+            Assert.AreEqual(100 - loss, target.GetStatValue("Hitpoints"));
+        }
+
+        [Test]
+        public void AcidReader_DoesNotIdentifyOrganicTargetsOrDiscloseHiddenProtection()
+        {
+            var plain = MakeOrganicCreature();
+            var immune = MakeOrganicCreature();
+            var stone = MakeCreature();
+            stone.AddPart(new MaterialPart { MaterialID = "Stone" });
+            foreach (var target in new[] { plain, immune, stone })
+                Assert.True(target.ApplyEffect(new AcidicEffect()));
+            SetAcidResistance(immune, 100);
+            string text = EffectDescriber.Describe(plain.GetEffect<AcidicEffect>());
+            StringAssert.Contains("organic", text);
+            StringAssert.DoesNotContain("Rinse", text);
+            Assert.AreEqual(text, EffectDescriber.Describe(immune.GetEffect<AcidicEffect>()));
+            Assert.AreEqual(text, EffectDescriber.Describe(stone.GetEffect<AcidicEffect>()));
+            stone.GetEffect<AcidicEffect>().OnTurnStart(stone, MakeTickContext());
+            Assert.AreEqual(100, stone.GetStatValue("Hitpoints"));
+        }
+
+        [Test]
+        public void AcidReader_ExistingResistanceCanWeakenOrPreventTheCoating()
+        {
+            var resistant = MakeOrganicCreature(acidResistance: 50);
+            resistant.Tags["Player"] = "";
+            Assert.True(resistant.ApplyEffect(new AcidicEffect()));
+            var live = resistant.GetEffect<AcidicEffect>();
+            Assert.AreEqual(0.5f, live.Corrosion);
+            StringAssert.Contains("Rinse with 2 clean water", EffectDescriber.Describe(live));
+            Assert.AreEqual(0.5f, live.Corrosion);
+            var immune = MakeOrganicCreature(acidResistance: 100);
+            Assert.False(immune.ApplyEffect(new AcidicEffect()));
+            Assert.IsNull(immune.GetEffect<AcidicEffect>());
+        }
+
+        private static void SetAcidResistance(Entity target, int amount)
+        {
+            target.Statistics["AcidResistance"] = new Stat
+                { Owner = target, Name = "AcidResistance", BaseValue = amount, Min = -100, Max = 200 };
+        }
+
         private static Entity MakeCreature(
             int hp = 100,
             int heatResistance = 0,
@@ -315,8 +404,7 @@ namespace CavesOfOoo.Tests
                 e.Statistics["HeatResistance"] = new Stat
                     { Owner = e, Name = "HeatResistance", BaseValue = heatResistance, Min = -100, Max = 200 };
             if (acidResistance != 0)
-                e.Statistics["AcidResistance"] = new Stat
-                    { Owner = e, Name = "AcidResistance", BaseValue = acidResistance, Min = -100, Max = 200 };
+                SetAcidResistance(e, acidResistance);
             if (coldResistance != 0)
                 e.Statistics["ColdResistance"] = new Stat
                     { Owner = e, Name = "ColdResistance", BaseValue = coldResistance, Min = -100, Max = 200 };

@@ -1,3 +1,7 @@
+## December 16 · Know when to rinse away acid
+
+Morrowfast at tick 3700, same sundew and two snakes. Waiting kept 11 water and cost four HP to acid. Rinsing spent two and left the traveler soaked with 16/44 HP. Both retained two turns of restraint at 3710 on fresh Continue. Cancelling cost nothing. All 615 focused cases passed. Separate traveler copy checked, four protected hashes unchanged. Private Mac only. [Play evidence](Verification/MachineSystems/CombatAcid20261216/README.md)
+
 ## December 16 · Fight in place when held
 
 At the Morrowfast sundew, open ground, the southern wall and cancelling stayed at tick 3700. Keyboard north and simulated controller northeast each struck the chosen snake while stationary. Waiting gave the snakes a turn. Each paid branch kept its own outcome at 3710 and two turns of restraint after Continue. A cord loop released after two paid waits. 913 focused passes and 149 overlapping follow-up checks. Private Mac only. [Play evidence](Verification/MachineSystems/CombatRetreat20261216/README.md)

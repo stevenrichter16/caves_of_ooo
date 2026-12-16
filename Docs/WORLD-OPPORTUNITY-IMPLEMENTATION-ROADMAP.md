@@ -1,3 +1,7 @@
+## December 16 · Know when to rinse away acid
+
+At the Morrowfast sundew a flask serves as an immediate defense. Focus explains that acid weakens and tells the player how much clean water a rinse costs. Item previews give the starting value. Existing movement, enemy, liquid and combat rules still determine the outcome. No change to the 45 acceptance gates. [Play evidence](Verification/MachineSystems/CombatAcid20261216/README.md)
+
 ## December 16 · Fight in place when held
 
 An input can have two meanings. While trapped, the player can still respond to an adjacent enemy without leaving the tile. Test the intended action independently of walking. Visible footprint contact, doors, neutral actors and full action blocks stay separate. This combat change adds no routes, machines or project requirements. [Play evidence](Verification/MachineSystems/CombatRetreat20261216/README.md)

@@ -72,10 +72,10 @@ namespace CavesOfOoo.Tests
         [TestCase("IceSword", "30%", "Frozen over", "Ice")]
         [TestCase("CryoLance", "30%", "Frozen over", "Ice")]
         [TestCase("EmberSpear", "30%", "Set ablaze", "Fire")]
-        [TestCase("AcidicDagger", "30%", "5 damage a turn", "Acid")]
+        [TestCase("AcidicDagger", "30%", "starts at 5 base damage", "Acid")]
         [TestCase("VenomDagger", "50%", "1d4 damage a turn for 6 turns", "Poison")]
         [TestCase("ThunderHammer", "30%", "Electrified", "Lightning")]
-        [TestCase("DissolutionMaul", "40%", "5 damage a turn", "Acid")]
+        [TestCase("DissolutionMaul", "40%", "starts at 5 base damage", "Acid")]
         public void ElementalWeaponDescribesConstructedEffectsAndAttributes(string name, string chance,
             string detail, string attribute)
         {
