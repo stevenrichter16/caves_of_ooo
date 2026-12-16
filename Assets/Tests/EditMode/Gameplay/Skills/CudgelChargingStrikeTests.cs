@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Anatomy;
@@ -65,6 +66,150 @@ namespace CavesOfOoo.Tests
             w.Tags["Solid"] = ""; w.Tags["Wall"] = "";
             w.AddPart(new RenderPart { DisplayName = "wall" });
             return w;
+        }
+
+        sealed class Entry : Part
+        {
+            public Action React;
+            public override string Name=>"ChargeEntry";
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID=="AfterMove") React();
+                return true;
+            }
+        }
+
+        // Count actual rolls, so a missed strike cannot masquerade as an interruption.
+        sealed class RollProbe : Random
+        {
+            public int Rolls;
+            public RollProbe() : base(42) { }
+            public override int Next(int minValue,int maxValue) { Rolls++;return base.Next(minValue,maxValue); }
+            public override int Next(int maxValue) { Rolls++;return base.Next(maxValue); }
+        }
+
+        [TestCase("cold")] [TestCase("stun")] [TestCase("sleep")] [TestCase("paralysis")]
+        [TestCase("hibernate")] [TestCase("lacquer")] [TestCase("slip")] [TestCase("root")]
+        [TestCase("already")] [TestCase("clear")] [TestCase("rooted adjacent")] [TestCase("last step")]
+        public void ChargeLanding_OnlyFinishIfTheActorCanStillAct(string kind)
+        {
+            using var liquids=kind=="lacquer"?new ShippedLiquidScope():null;
+            var (actor,zone,skill)=Fixture();
+            actor.Tags["Player"]="";
+            var victim=MakeBodied("goal",100);
+            bool adjacent=kind=="already" || kind=="rooted adjacent";
+            zone.AddEntity(actor,5,5);
+            zone.AddEntity(victim,adjacent?6:kind=="last step"?8:7,5);
+            var contact=zone.GetEntityCell(victim);
+            contact.Explored=contact.IsVisible=true;
+            if (kind=="already") actor.ApplyEffect(new FrozenEffect(),actor,zone);
+            if (kind=="rooted adjacent") actor.ApplyEffect(new RootedEffect(),actor,zone);
+            actor.AddPart(new Entry { React=()=>{
+                if (kind=="last step" && zone.GetEntityPosition(actor).x==6) return;
+                Effect effect=null;
+                switch(kind)
+                {
+                    case "cold": case "last step": effect=new FrozenEffect();break;
+                    case "stun": effect=new StunnedEffect();break;
+                    case "sleep": effect=new AsleepByGasEffect();break;
+                    case "paralysis": effect=new ParalyzedEffect();break;
+                    case "hibernate": effect=new HibernatingEffect();break;
+                    case "lacquer": effect=new LiquidCoveredEffect("held-breath-lacquer",30);break;
+                    case "root": effect=new RootedEffect();break;
+                    case "slip": zone.MoveEntity(actor,6,6);break;
+                }
+                if (effect!=null) actor.ApplyEffect(effect,actor,zone);
+            }});
+            bool hits=kind=="root" || kind=="rooted adjacent" || kind=="clear";
+            var rng=new RollProbe();
+            var previous=EntityVisualHooks.AttackCallback;
+            int cues=0;
+            try
+            {
+                EntityVisualHooks.AttackCallback=(a,b,z)=>{if (a==actor && b==victim) cues++;};
+                bool paid=actor.GetPart<SkillsPart>().TryRouteSkillCommand("CommandChargingStrike",zone,rng,1,0);
+                Assert.AreEqual(kind!="already",paid);
+                Assert.AreEqual(paid?30:0,actor.GetPart<ActivatedAbilitiesPart>().AbilityList.Find(x=>x.Command=="CommandChargingStrike").CooldownRemaining);
+                Assert.AreEqual(adjacent?(5,5):kind=="last step"?(7,5):kind=="slip"?(6,6):(6,5),zone.GetEntityPosition(actor));
+                if(!hits && kind!="slip") Assert.True(actor.GetPart<StatusEffectsPart>().IsActionBlocked());
+                Assert.AreEqual(hits,rng.Rolls>0,"Check even a missed attack.");
+                Assert.AreEqual(hits,victim.GetStatValue("Hitpoints")<100);
+                Assert.AreEqual(hits?1:0,cues);
+                if (!hits && paid) StringAssert.Contains("charge stops",MessageLog.GetLast());
+            }
+            finally { EntityVisualHooks.AttackCallback=previous; }
+        }
+
+        [Test]
+        public void ChargeLanding_AllShippedCudgelCarriersStopAfterFreezing()
+        {
+            using var scope=new HaulingContentScope();
+            int count=0;
+            foreach (var bp in scope.Factory.Blueprints.Values.ToArray())
+            {
+                if (!bp.Parts.ContainsKey("MeleeWeapon")) continue;
+                var item=scope.Factory.CreateEntity(bp.Name);
+                var part=item?.GetPart<MeleeWeaponPart>();
+                if (part?.Attributes?.Contains("Cudgel") != true) continue;
+                count++;
+                var actor=MakeBodied("runner");
+                var target=MakeBodied("target",100);
+                var zone=new Zone();
+                zone.AddEntity(actor,5,5);zone.AddEntity(target,7,5);
+                actor.GetPart<InventoryPart>().EquipToBodyPart(item,actor.GetPart<Body>().GetParts().Find(p=>p.Type=="Hand"));
+                actor.AddPart(new Entry { React=()=>actor.ApplyEffect(new FrozenEffect(),actor,zone) });
+                var rng=new RollProbe();
+                Assert.True(new Cudgel_ChargingStrike().OnCommand(new SkillEventContext {
+                    Attacker=actor,Zone=zone,DirectionX=1,Rng=rng
+                }),bp.Name);
+                Assert.True(actor.HasEffect<FrozenEffect>(),bp.Name);
+                Assert.AreEqual((6,5),zone.GetEntityPosition(actor),bp.Name);
+                Assert.AreEqual(100,target.GetStatValue("Hitpoints"),bp.Name);
+                Assert.Zero(rng.Rolls,bp.Name);
+            }
+            Assert.GreaterOrEqual(count,8);
+            TestContext.WriteLine("Eligible equipment checked: "+count);
+        }
+
+        [Test]
+        public void ChargeLanding_RootKeepsItsRemedyAndCostsNothingAtRange()
+        {
+            var (actor,zone,skill)=Fixture();
+            actor.Tags["Player"]="";
+            zone.AddEntity(actor,5,5);
+            zone.AddEntity(MakeBodied("far target"),7,5);
+            actor.ApplyEffect(new RootedEffect(),actor,zone);
+            MessageLog.Clear();
+            Assert.False(actor.GetPart<SkillsPart>().TryRouteSkillCommand("CommandChargingStrike",zone,new Random(42),1,0));
+            Assert.AreEqual((5,5),zone.GetEntityPosition(actor));
+            Assert.Zero(actor.GetPart<ActivatedAbilitiesPart>().AbilityList.Find(x=>x.Command=="CommandChargingStrike").CooldownRemaining);
+            StringAssert.Contains("Rooted",MessageLog.GetLast());
+            StringAssert.Contains("free",MessageLog.GetLast());
+        }
+
+        sealed class StopMomentum : Part
+        {
+            public int Attempts;
+            public override string Name=>"StopMomentum";
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID=="BeforeTakeDamage" && ++Attempts==2) return false;
+                return true;
+            }
+        }
+
+        [Test]
+        public void ChargeLanding_DoNotClaimVetoedMomentumDamage()
+        {
+            var (actor,zone,skill)=Fixture();
+            actor.Tags["Player"]="";
+            var victim=MakeBodied("target",100);
+            var block=new StopMomentum();victim.AddPart(block);
+            zone.AddEntity(actor,5,5);zone.AddEntity(victim,6,5);
+            Assert.True(actor.GetPart<SkillsPart>().TryRouteSkillCommand("CommandChargingStrike",zone,new Random(42),1,0));
+            Assert.AreEqual(2,block.Attempts);
+            Assert.Less(victim.GetStatValue("Hitpoints"),100);
+            StringAssert.DoesNotContain("charge adds",string.Join(" ",MessageLog.GetMessages()));
         }
 
         [Test]

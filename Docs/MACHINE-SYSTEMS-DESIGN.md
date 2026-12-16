@@ -1,3 +1,7 @@
+## December 16 · When a charge hits a frost trap
+
+Check permission to act again between moving and striking. A full lock or change of position ends a committed charge. A root that only prevents another step still permits a nearby strike. A visible contact can signal one attack. Report only bonus damage that actually got through. [Play evidence](Verification/MachineSystems/CombatCharge20261216/README.md)
+
 ## December 16 · Vault, from aim to landing
 
 A visible square can hold something the traveler cannot see. Vault now shows only observed targets and obstacles. Physical occupancy still decides whether the leap is legal. An accepted target cannot silently become somebody else. On landing, use the existing ability to act, the actual position and the original contact to decide whether a strike can follow. A hold that only stops movement still allows a stationary hit. [Play evidence](Verification/MachineSystems/CombatVault20261216/README.md)

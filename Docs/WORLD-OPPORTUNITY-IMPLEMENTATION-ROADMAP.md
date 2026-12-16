@@ -1,3 +1,7 @@
+## December 16 · When a charge hits a frost trap
+
+Terrain can interrupt movement without undoing what already happened. Charging Strike now honors the same full-action rule as Vault. The eligibility check still follows the equipped item's capability. No machine or trade route gate changed. [Play evidence](Verification/MachineSystems/CombatCharge20261216/README.md)
+
 ## December 16 · Vault, from aim to landing
 
 A physical arrival is a commitment. A follow-up still depends on who is present and able to act after the terrain reacts. Vault now uses that rule for its attack and accuracy bonus. The preview can only anticipate what the traveler sees. This does not advance any machine acceptance gate. [Play evidence](Verification/MachineSystems/CombatVault20261216/README.md)

@@ -1,3 +1,7 @@
+## December 16 · When a charge hits a frost trap
+
+North Works reproduced a charge dealing 9 plus 4 after freezing. Charging Strike now stops after a disabling step and keeps the move paid. Native coverage reached eight eligible item definitions. All 515 focused checks passed. Five fresh outcome reloads and a separate traveler copy matched. No public package, full regression or bystander-consent claim. [Play evidence](Verification/MachineSystems/CombatCharge20261216/README.md)
+
 ## December 16 · Vault, from aim to landing
 
 In an isolated North Works encounter the traveler learned Vault with earned points. Clearing the pool left a pursuing snake to spring the frost trap. Landing on it froze the traveler instead. The player no longer strikes through a full lock or gains an opening after slipping away. Hidden occupants no longer cause a red outline or a named attack question. All 810 focused tests passed. Five outcome saves and a separate traveler copy matched on Continue. No public package or change to the normal slot. [Play evidence](Verification/MachineSystems/CombatVault20261216/README.md)

@@ -63,10 +63,18 @@ namespace CavesOfOoo.Skills
             if (ctx == null || ctx.Attacker == null || ctx.Rng == null) return false;
             var actor = ctx.Attacker;
 
+            if (actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true)
+            {
+                EmitSkillRejectedDiag(ctx, "action_blocked");
+                if (actor.HasTag("Player")) MessageLog.Add("You cannot charge while unable to act.");
+                return false;
+            }
+
             var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Cudgel");
             if (weapon == null)
             {
-                MessageLog.Add(actor.GetDisplayName() + " needs a cudgel-class weapon to charge.");
+                MessageLog.Add(actor.HasTag("Player") ? "Equip a cudgel-class weapon to use Charging Strike."
+                    : actor.GetDisplayName() + " needs a cudgel-class weapon to charge.");
                 EmitSkillRejectedDiag(ctx, "no_weapon");
                 return false;
             }
@@ -93,7 +101,9 @@ namespace CavesOfOoo.Skills
             int x = actorPos.x;
             int y = actorPos.y;
             Entity hitTarget = null;
+            Cell contact = null;
             bool moved = false;
+            long beforeMove = MessageLog.Revision;
             for (int step = 0; step < CHARGE_DISTANCE; step++)
             {
                 int nx = x + dx, ny = y + dy;
@@ -103,7 +113,7 @@ namespace CavesOfOoo.Skills
 
                 // Creature in path? Stop one short, set as target.
                 var creature = MultiCellAbilityQueries.CreatureAtPlacement(ctx.Zone, actor, nx, ny);
-                if (creature != null) { hitTarget = creature; break; }
+                if (creature != null) { hitTarget = creature; contact = cell; break; }
 
                 if (cell.IsSolid()) break; // wall — actor stops here
 
@@ -113,15 +123,27 @@ namespace CavesOfOoo.Skills
                 // origin. The committed move still costs this action.
                 moved = true;
                 x = nx; y = ny;
-                // A trap, portal or slip can end the original charge trajectory.
+                // Recheck now. A creature on the next tile is considered before the
+                // next BeforeMove. A full lock cancels that swing, a root alone does not.
+                if (!SkillCombatHelpers.IsPlacedSkillOwner(actor, ctx.Zone)) return true;
                 if (ctx.Zone.GetEntityPosition(actor) != (nx, ny)
-                    || actor.GetStatValue("Hitpoints", 1) <= 0) break;
+                    || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true)
+                {
+                    if (actor.HasTag("Player")) MessageLog.Add("Your charge stops before you can strike.");
+                    return true;
+                }
             }
 
             if (hitTarget == null)
             {
-                MessageLog.Add(actor.GetDisplayName() + " charges into empty space.");
                 if (!moved) EmitSkillRejectedDiag(ctx, "no_target");
+                // Movement vetoes (for example, Rooted) can already say why.
+                if (actor.HasTag("Player"))
+                {
+                    if (moved) MessageLog.Add("You finish the charge without a strike.");
+                    else if (MessageLog.Revision == beforeMove) MessageLog.Add("You cannot charge that way.");
+                }
+                else if (moved) MessageLog.Add(actor.GetDisplayName() + " finishes charging.");
                 return moved;
             }
 
@@ -131,7 +153,8 @@ namespace CavesOfOoo.Skills
                 attacker: actor, defender: hitTarget,
                 weapon: weapon, isPrimary: true,
                 zone: ctx.Zone, rng: ctx.Rng,
-                attackSourceDesc: "(ChargingStrike)");
+                attackSourceDesc: "(Charging Strike)",
+                emitAttackVisual: actor.HasTag("Player") && contact.ShowsOccupant(hitTarget));
 
             if (hitTarget.GetStatValue("Hitpoints") > 0 && actor.GetStatValue("Hitpoints")>0 && actor.SpatialZone==ctx.Zone)
             {
@@ -144,9 +167,11 @@ namespace CavesOfOoo.Skills
                     // ApplyDamage(int) overload, which skipped it entirely (the
                     // momentum bonus is a second hit-sized chunk of damage and
                     // deserves its own on-hit proc roll, same as the base swing).
-                    SkillCombatHelpers.DealGuaranteedHitDamage(
+                    int applied = SkillCombatHelpers.DealGuaranteedHitDamage(
                         actor, hitTarget, weapon, bonus, ctx.Zone, ctx.Rng, strike.Provenance);
-                    MessageLog.Add(actor.GetDisplayName() + "'s charge adds +" + bonus + " momentum damage!");
+                    if (applied > 0)
+                        MessageLog.Add((actor.HasTag("Player") ? "Your" : actor.GetDisplayName() + "'s")
+                            + " charge adds +" + applied + " momentum damage!");
                 }
             }
         

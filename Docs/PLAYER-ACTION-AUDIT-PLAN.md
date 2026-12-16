@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At North Works, check Charging Strike on the same frost trap. When movement is interrupted, is a later contact hit anyway? Compare a clear charge, a movement-only hold, an adjacent opponent and a bystander. Check the actual equipped capability and save a paid landing. Then rotate to a different combat family.
+Check lethal bonus damage ordering first. The north charge showed the killing 4 momentum damage after 42 XP. Compare Backstab and the two other callers of the same damage helper, then check bystander consent and hidden contacts during a charge. Compare the original contact with one that changes or becomes hidden. A charge can move before meeting anyone. Compare with Vault, then rotate to a different combat family.
+
+## December 16 · When a charge hits a frost trap
+
+**Attempt.** Charge across a frost trap with a snake just beyond it. **Before.** The traveler could freeze and still attack. Slipping away could claim the space was empty. A resisted bonus could appear as damage. **Change.** Check the actual position and ability to act after each step. Keep the existing hold explanation, cue a visible strike and report applied momentum damage. **Example.** A northward strike still worked, while the eastward trap stopped the attack. **Evidence.** All 515 focused checks passed. Five fresh outcome reloads and a separate traveler copy matched. Earned skill purchase, supplied equipment and controlled target placement in a private Mac player. The north log still places the lethal momentum line after XP. Check other bonus hits and then consent along the route. [Play evidence](Verification/MachineSystems/CombatCharge20261216/README.md)
 
 ## December 16 · Vault, from aim to landing
 
