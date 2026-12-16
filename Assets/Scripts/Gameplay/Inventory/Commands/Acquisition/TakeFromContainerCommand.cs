@@ -259,6 +259,9 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (delivery != null || storageVessel || _cargo != null || repair != null)
                 transaction.AfterCommit(Announce);
             else Announce();
+            var visitZone = context.Zone ?? context.Actor.SpatialZone;
+            var visitCell = visitZone?.GetEntityCell(_container);
+            transaction.AfterCommit(() => containerPart.ObserveStorage(context.Actor, visitZone, visitCell));
             LocalGatheringClaims.RecordTake(gathering, transaction);
             ConnectedSpreadProgress.RecordTransfer(progress, transaction);
             return InventoryCommandResult.Ok();

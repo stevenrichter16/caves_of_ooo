@@ -358,6 +358,7 @@ namespace CavesOfOoo.Core
                 if (!Current()) return Failed("The transfer would change the combined carried weight or storage capacity.");
                 transaction.BeforeCommit(Current);
                 transaction.AfterCommit(pack.RefreshHandlingCarryPenalty);
+                transaction.AfterCommit(() => container.ObserveCarriedStorage(actor));
                 return InventoryCommandResult.Ok();
             }
 

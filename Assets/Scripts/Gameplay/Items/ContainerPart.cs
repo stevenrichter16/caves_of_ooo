@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
     /// Containers are interactable world objects — the player opens them from adjacent cells.
     /// Declares "Open"/"Loot" inventory action when interacted with.
     /// </summary>
-    public class ContainerPart : Part, IInventoryActionReceiptOwner
+    public class ContainerPart : Part, IInventoryActionReceiptOwner, IDescribeQuickWorldState, IMenuStatus
     {
         public override string Name => "Container";
 
@@ -50,6 +50,53 @@ namespace CavesOfOoo.Core
 
         internal bool OffersStorageView => ParentEntity != null && !ParentEntity.HasTag("Corpse")
             && !ParentEntity.HasPart<ContainedLiquidSourcePart>();
+
+        // Personal history belongs to the traveler, not to the basket's stack identity.
+        // Never consult live contents in a reader. Someone else may have come by since.
+        private string EmptyVisitKey => "Storage.LastEmpty." + ParentEntity.ID;
+
+        internal void ObserveStorage(Entity actor, Zone zone, Cell cell)
+        {
+            if (actor?.HasTag("Player") != true || !OffersStorageView || Contents == null
+                || IsLocked || !AllowsCleanAccess || !InStorageReach(actor, zone, cell)
+                || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)) return;
+            RememberVisit(actor);
+        }
+
+        internal void ObserveCarriedStorage(Entity actor)
+        {
+            if (actor?.HasTag("Player") == true && CarriedStorage.TryBrowse(actor, ParentEntity, out var current)
+                && current == this) RememberVisit(actor);
+        }
+
+        private void RememberVisit(Entity actor)
+        {
+            if (Contents.Count == 0) actor.Properties[EmptyVisitKey] = "";
+            else actor.Properties.Remove(EmptyVisitKey);
+        }
+
+        internal void ForgetEmptyVisit(Entity actor)
+        {
+            if (actor?.HasTag("Player") == true && !string.IsNullOrEmpty(ParentEntity?.ID))
+                actor.Properties.Remove(EmptyVisitKey);
+        }
+
+        ReaderScope IDescribeState.Scope => ReaderScope.Both;
+        int IDescribeState.Order => 10;
+        public string DescribeState(DescribeContext context)
+        {
+            if (context?.Viewer == null || context.Owner != ParentEntity || !OffersStorageView
+                || ParentEntity.GetPart<ContainerPart>() != this
+                || !WorldResourceActions.Ground(context.Viewer, context.Zone)
+                || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell))
+                return null;
+            return context.Viewer.Properties.ContainsKey(EmptyVisitKey) ? "Empty when you last checked." : null;
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            if (DescribeState(context) is string report) lines.Add(report);
+        }
 
         internal bool InStorageReach(Entity actor, Zone zone, Cell openedAt) => openedAt != null
             && ParentEntity?.GetPart<ContainerPart>() == this && zone?.GetEntityCell(ParentEntity) == openedAt

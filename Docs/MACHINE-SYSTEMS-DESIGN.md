@@ -1,3 +1,7 @@
+## December 15 · Returning to an emptied cache
+
+Store a personal memory of an empty inspection against the exact container. Opening a full one or leaving an item there replaces that memory. The C menu and Examine can refer to the last visit without inspecting unseen stock. The same observation works for baskets and chests. Access, item grouping, cargo and machinery keep their existing rules. [Play evidence](Verification/MachineSystems/EmptyCache20261215/README.md)
+
 ## December 15 · What blocked the step?
 
 When an otherwise blank object blocks ordinary walking, a short line in the world reader explains why the traveler stops. Only the visible object’s own solidity counts. This changes information available for choosing a path. No travel rules or machine dependencies changed. [Play evidence](Verification/MachineSystems/CaveObstacle20261215/README.md)

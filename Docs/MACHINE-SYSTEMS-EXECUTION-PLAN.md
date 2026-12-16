@@ -1,3 +1,7 @@
+## December 15 · Returning to an emptied cache
+
+Took glacier salt from a Grovelands basket and confirmed it merged into the existing stack. After two steps and Continue the empty observation remained. Putting a hatchet away removed it, and a second Continue retained the hatchet. All 1,359 focused checks passed. Private Mac only. [Play evidence](Verification/MachineSystems/EmptyCache20261215/README.md)
+
 ## December 15 · What blocked the step?
 
 In Ginmere the same westward bump stopped at (44,17) on tick 2760. After Continue, two steps around the spire reached its north side at 2780. The sandstone wall still described its structure and the option to break it. Private Mac only. All 384 focused checks passed. [Play evidence](Verification/MachineSystems/CaveObstacle20261215/README.md)

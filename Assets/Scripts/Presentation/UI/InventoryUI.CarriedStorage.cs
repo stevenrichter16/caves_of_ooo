@@ -28,7 +28,11 @@ namespace CavesOfOoo.Rendering
             }
 
             ClearActionStatus();
-            if (expanded) _expandedStorage[vessel] = container;
+            if (expanded)
+            {
+                _expandedStorage[vessel] = container;
+                container.ObserveCarriedStorage(PlayerEntity);
+            }
             else _expandedStorage.Remove(vessel);
             _itemActionPopup = null;
             _ledgerCommandsOpen = false;

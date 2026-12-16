@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-On a different outdoor route, open a wild storage cache, take the last item, close it and return after Continue. Can a traveler recognize one they emptied without learning the contents of an unopened neighbor? Check existing knowledge and visibility rules before adding any new state.
+In Ginmere at (55,19), tick 2690, Shift-comma led the traveler directly onto a visible nest and roused 16 pricklebrows despite a simple bypass. See EmptyCache20261215/stairs-west.log and NestReturn20261215/bank-around-past. Compare safe stair routing, deliberate steps, harmless and hidden triggers, and changes during the walk.
+
+## December 15 · Returning to an emptied cache
+
+In the Grovelands, opening an emptied basket went directly to Store from pack. The contents tab now identifies an empty basket. C and Examine also recall an actual empty visit. Opening, then backing out of the full basket costs nothing and leaves no empty marker. A second basket kept its contents and no observation. Checked the 41 authored storage types and a carried view after a refill. [Play evidence](Verification/MachineSystems/EmptyCache20261215/README.md)
 
 ## December 15 · What blocked the step?
 

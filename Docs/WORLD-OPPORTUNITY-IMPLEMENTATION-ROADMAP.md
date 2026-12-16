@@ -1,3 +1,7 @@
+## December 15 · Returning to an emptied cache
+
+When a traveler returns to a cache, distinguish what they saw from what someone might have placed there since. Opening, taking and storing update the traveler's memory. No new route, delivery or machine acceptance claim. [Play evidence](Verification/MachineSystems/EmptyCache20261215/README.md)
+
 ## December 15 · What blocked the step?
 
 Plain fixed obstacles can now explain their own effect on foot travel. The sentence makes no promise about alternate routes, tools or special movement. Route pricing, hauling and machine acceptance remain unchanged. [Play evidence](Verification/MachineSystems/CaveObstacle20261215/README.md)

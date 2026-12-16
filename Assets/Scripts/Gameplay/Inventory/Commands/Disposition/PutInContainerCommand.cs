@@ -196,6 +196,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (!destination.ClaimChanges(transaction, context.Actor, Name))
                 return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "A destination stack is already being transferred.");
             if (_packAccess != null || _cargo != null || repair != null) destination.WatchChangedOwners(transaction);
+            transaction.AfterCommit(() => containerPart.ForgetEmptyVisit(context.Actor));
             if (_packAccess != null || delivery != null || _cargo != null || repair != null) transaction.AfterCommit(Announce);
             else Announce();
             return InventoryCommandResult.Ok();

@@ -186,6 +186,8 @@ namespace CavesOfOoo.Rendering
             _storedSuccessfully = false;
             if (_depositing) RefreshStorageItems();
             else RefreshRowsAfterTransfer();
+            if (storage != null && items == storage.Contents)
+                storage.ObserveStorage(PlayerEntity, CurrentZone, _openedStorageCell);
             if (UseLedgerView) _lastLedgerPointer = ReadLedgerPointer(out _);
             Render();
         }
@@ -780,7 +782,8 @@ namespace CavesOfOoo.Rendering
             _ledgerView.Card(title, footer);
             if (_openedStorage != null)
             {
-                RenderStorageTab(ContentsTab, "←  Contents", !_depositing);
+                bool empty = StorageAccessible() && _openedStorage.Contents.Count == 0;
+                RenderStorageTab(ContentsTab, empty ? "←  Contents (empty)" : "←  Contents", !_depositing);
                 RenderStorageTab(DepositTab, "→  Store from pack", _depositing);
             }
             if (count == 0)
