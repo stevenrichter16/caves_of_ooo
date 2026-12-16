@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CavesOfOoo.Core.Anatomy;
+using CavesOfOoo.Core.Inventory.Planning;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
@@ -673,52 +674,71 @@ namespace CavesOfOoo.Core
 
         private static List<WeaponSlot> GatherMeleeWeapons(Entity attacker, Body body)
         {
-            var result = _gatherWeaponsScratch;
-            result.Clear();
+            _gatherWeaponsScratch.Clear();
             _gatherWeaponsBodyPartsScratch.Clear();
-            var parts = body.GetParts(_gatherWeaponsBodyPartsScratch);
+            CollectHandAttacks(body.GetParts(_gatherWeaponsBodyPartsScratch), _gatherWeaponsScratch, null);
+            return _gatherWeaponsScratch;
+        }
 
-            // Find weapons in Hand body parts.
-            // Equipped weapons take priority; fall back to DefaultBehavior (natural weapons).
+        // Preview owns its lists. An equipment reader invoked by an attack must not
+        // clear or reorder the attack in progress. No rolls, events or temporary equips.
+        internal static List<WeaponSlot> PreviewHandAttacks(Entity actor, EquipPlan placement = null)
+        {
+            var result = new List<WeaponSlot>(2);
+            var body = actor?.GetPart<Body>();
+            if (body == null || (placement != null && (!placement.IsValid || placement.Body != body)))
+                return result;
+            CollectHandAttacks(body.GetParts(), result, placement);
+            return result;
+        }
+
+        // Reactions may resume an attached natural attack on a non-hand part.
+        // Only the ordinary hand sequence below restricts its slots to hands.
+        internal static MeleeWeaponPart CurrentNaturalAttack(BodyPart part)
+        {
+            var attack = SlotAttack(part, part.Equipped, part.FirstSlotForEquipped);
+            return attack?.ParentEntity == part._DefaultBehavior ? attack : null;
+        }
+
+        private static MeleeWeaponPart SlotAttack(BodyPart part, Entity equipped, bool first)
+        {
+            if (equipped != null && !first) return null;
+            // Holding a light or shield preserves the natural attack. A supporting
+            // slot of a shared item cannot contribute a second weapon or a fist.
+            return equipped?.GetPart<MeleeWeaponPart>()
+                ?? (part.FirstSlotForDefaultBehavior ? part._DefaultBehavior?.GetPart<MeleeWeaponPart>() : null);
+        }
+
+        private static void CollectHandAttacks(List<BodyPart> parts, List<WeaponSlot> result, EquipPlan placement)
+        {
             for (int i = 0; i < parts.Count; i++)
             {
                 var part = parts[i];
                 if (part.Type != "Hand") continue;
-
-                // Check equipped weapon first
-                if (part._Equipped != null)
+                var item = part.Equipped;
+                bool first = part.FirstSlotForEquipped;
+                if (placement != null)
                 {
-                    // A hand supporting the same multi-slot item is occupied;
-                    // it cannot also supply its natural offhand attack.
-                    if (!part.FirstSlotForEquipped) continue;
-
-                    var wpn = part._Equipped.GetPart<MeleeWeaponPart>();
-                    if (wpn != null)
+                    // EquipToBodyParts keeps the first claimed slot, even when
+                    // a player starts with the right hand. A displaced item
+                    // vacates every slot that held it, including its supports.
+                    int claim = placement.ClaimedParts.IndexOf(part);
+                    if (claim >= 0)
                     {
-                        result.Add(new WeaponSlot
-                        {
-                            Weapon = wpn,
-                            BodyPart = part,
-                            IsPrimary = part.Primary || part.DefaultPrimary
-                        });
-                        continue;
+                        item = placement.Item;
+                        first = claim == 0;
                     }
+                    else foreach (var displaced in placement.Displacements)
+                        if (displaced.BodyPart == part) { item = null; break; }
                 }
-
-                // Fall back to default behavior (natural weapon)
-                if (part._DefaultBehavior != null && part.FirstSlotForDefaultBehavior)
+                var attack = SlotAttack(part, item, first);
+                if (attack == null) continue;
+                result.Add(new WeaponSlot
                 {
-                    var wpn = part._DefaultBehavior.GetPart<MeleeWeaponPart>();
-                    if (wpn != null)
-                    {
-                        result.Add(new WeaponSlot
-                        {
-                            Weapon = wpn,
-                            BodyPart = part,
-                            IsPrimary = part.Primary || part.DefaultPrimary
-                        });
-                    }
-                }
+                    Weapon = attack,
+                    BodyPart = part,
+                    IsPrimary = part.Primary || part.DefaultPrimary
+                });
             }
 
             // Sort: primary first
@@ -739,8 +759,6 @@ namespace CavesOfOoo.Core
                 forcedPrimary.IsPrimary = true;
                 result[0] = forcedPrimary;
             }
-
-            return result;
         }
 
         /// <summary>
@@ -1978,7 +1996,7 @@ namespace CavesOfOoo.Core
         /// to avoid a heap allocation per weapon slot on every melee attack --
         /// short-lived, value-copied data with no identity semantics needed.
         /// </summary>
-        private struct WeaponSlot
+        internal struct WeaponSlot
         {
             public MeleeWeaponPart Weapon;
             public BodyPart BodyPart;

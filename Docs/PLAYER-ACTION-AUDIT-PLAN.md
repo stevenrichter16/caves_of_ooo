@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Try fighting empty-handed. Compare two empty hands, a torch or shield and one free hand, and ordinary held gear. Check what actually made contact, what the log says, time spent, a refused attack and Continue. Protect natural attacks on other creatures. Revisit occupied escape attempts separately.
+Try Disarm against a scrabbler holding two items. Check what drops, where it lands, what can still attack and whether the player can retrieve it after Continue. Compare a single held item and a creature with only natural attacks. Keep occupied escape attempts and water replacing mire as separate follow-ups.
+
+## December 16 · Which hand attacks first?
+
+**Attempt.** Remove a hatchet and fight with the remaining dagger. **Before.** Equipment said the left hand was empty. The next attack started with that fist, while the right dagger had a 15% chance to swing. **Change.** Show the actual roles on both hands and before automatic placement, manual selection and replacement. **Example.** Choosing the left hand put the dagger first for 6 damage. The other fist added 1. An empty controller target and cancelling replacement both spent no time. The same rule covered all 47 hand items in both positions. The torch, buckler and shared greatsword were supplied controls. Nine fresh Continues matched. Existing swing odds remain unchanged. [Play record and limits](Verification/MachineSystems/CombatHands20261216/README.md).
 
 ## December 16 · Why am I still losing HP on dry ground?
 

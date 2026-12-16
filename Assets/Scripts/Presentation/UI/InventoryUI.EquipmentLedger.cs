@@ -88,11 +88,43 @@ namespace CavesOfOoo.Rendering
             _equipmentGearItem = selected < 0 ? null : _equipmentGear[selected].item;
         }
 
+        // These labels describe the chance of making a swing in ordinary melee.
+        // A swing can still miss. Skills and reactions have their own selection.
+        private string HandSwingLabel(int partId, IReadOnlyList<CombatSystem.WeaponSlot> attacks, bool supporting)
+        {
+            if (supporting) return "Support only";
+            foreach (var slot in attacks)
+            {
+                if (slot.BodyPart.ID != partId) continue;
+                string role = slot.IsPrimary ? "Main swing"
+                    : Math.Min(100, CombatSystem.GetOffHandAttackChancePercent(PlayerEntity)) + "% to swing";
+                if (slot.Weapon.ParentEntity != slot.BodyPart._DefaultBehavior) return role;
+                return slot.Weapon.ParentEntity.GetDisplayName() + " (" + role.ToLowerInvariant() + ")";
+            }
+            return "";
+        }
+
+        private string HandDestination(EquipPlan plan, string fallback)
+        {
+            if (plan?.IsValid != true || plan.ClaimedParts.Count == 0 || plan.ClaimedParts[0].Type != "Hand")
+                return fallback;
+            string role = HandSwingLabel(plan.ClaimedParts[0].ID,
+                CombatSystem.PreviewHandAttacks(PlayerEntity, plan), false);
+            return role.Length == 0 ? fallback : fallback + " - " + role;
+        }
+
+        private string ManualDestination(BodyPart part, Entity item)
+        {
+            string name = part.GetDisplayName();
+            return part.Type == "Hand" ? HandDestination(EquipmentPlanner.Build(PlayerEntity, item, part), name) : name;
+        }
+
         private void RenderAnatomicalEquipment()
         {
             _anatomicalSlots = EquipmentBodyLayout.Build(_equipSlots);
             RefreshEquipmentGear();
             var active = CurrentEquipmentSlot;
+            var attacks = CombatSystem.PreviewHandAttacks(PlayerEntity);
             LFrame(BodyBounds, _equipmentGearFocus ? LBorder : LGold, LPanel);
             LLabel(new Rect(42, 145, 222, 25), "BODY & EQUIPMENT", LGold, 22);
             var stats = _state?.PlayerStats;
@@ -122,12 +154,20 @@ namespace CavesOfOoo.Rendering
                 if (point.x != 1)
                     LBox(new Rect(point.x == 0 ? card.xMax : card.x - 10, card.center.y, 10, 1), LBorder);
                 LFrame(card, selected ? LGold : candidateFits ? LGreen : LBorder, selected ? LSelected : LBackground);
-                float contentTop = card.center.y - 22;
+                string swing = slot.SlotName == "Hand" && slot.BodyPartID > 0
+                    ? HandSwingLabel(slot.BodyPartID, attacks,
+                        slot.EquippedItem != null && RealEquipmentPart(slot)?.FirstSlotForEquipped == false)
+                    : "";
+                bool hasSwing = swing.Length > 0;
+                float contentTop = card.center.y - (hasSwing ? 29 : 22);
                 LLabel(new Rect(card.x + 9, contentTop, card.width - 18, 18),
                     SkillScreenText.Fit(slot.BodyPartName ?? slot.SlotName, 23, 1), selected ? LGold : LMuted, 18);
-                var text = DrawItemRowIcon(new Rect(card.x + 10, contentTop + 23, card.width - 20, 20), slot.EquippedItem);
+                var text = DrawItemRowIcon(new Rect(card.x + 10, contentTop + (hasSwing ? 19 : 23), card.width - 20, 20), slot.EquippedItem);
                 LLabel(text, SkillScreenText.Fit(slot.EquippedItem?.GetDisplayName() ?? "Empty", (int)(text.width / 9), 1),
                     slot.EquippedItem == null ? LMuted : LInk, 18);
+                if (hasSwing)
+                    LLabel(new Rect(card.x + 10, contentTop + 40, card.width - 20, 18),
+                        SkillScreenText.Fit(swing, 26, 1), LMuted, 16);
                 LHit(card, LedgerHitKind.Equipment, i);
             }
             RenderAvailableGear();

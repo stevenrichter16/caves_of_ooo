@@ -162,27 +162,8 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static Entity PrimaryHandWeapon(Entity actor)
         {
-            var body = actor?.GetPart<Body>();
-            if (body == null) return null;
-
-            Entity firstAny = null;
-            var hands = body.GetPartsByType("Hand");
-            for (int i = 0; i < hands.Count; i++)
-            {
-                var part = hands[i];
-                Entity weapon = null;
-                if (part._Equipped != null && part.FirstSlotForEquipped
-                    && part._Equipped.GetPart<MeleeWeaponPart>() != null)
-                    weapon = part._Equipped;
-                else if (part._DefaultBehavior != null && part.FirstSlotForDefaultBehavior
-                    && part._DefaultBehavior.GetPart<MeleeWeaponPart>() != null)
-                    weapon = part._DefaultBehavior;
-
-                if (weapon == null) continue;
-                if (part.Primary || part.DefaultPrimary) return weapon;
-                if (firstAny == null) firstAny = weapon;
-            }
-            return firstAny;
+            var attacks = CombatSystem.PreviewHandAttacks(actor);
+            return attacks.Count > 0 ? attacks[0].Weapon.ParentEntity : null;
         }
 
         private static void SetStat(Entity e, string name, int value)

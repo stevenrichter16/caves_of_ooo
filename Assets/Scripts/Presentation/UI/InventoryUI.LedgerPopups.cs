@@ -215,6 +215,9 @@ namespace CavesOfOoo.Rendering
             {
                 title = _displaceConfirm.PlacementChanged ? "EQUIPMENT CHANGED" : "REPLACE EQUIPMENT?";
                 owner = _displaceConfirm.ItemToEquip.GetDisplayName();
+                var placement = _displaceConfirm.EquipmentPlacement;
+                if (placement?.ClaimedParts.Count > 0 && placement.ClaimedParts[0].Type == "Hand")
+                    owner += "  /  " + HandDestination(placement, placement.ClaimedParts[0].GetDisplayName());
                 LLabel(new Rect(x + 24, y + 134, width - 48, 24), "Will unequip:", LMuted);
                 int line = 0;
                 foreach (var displacement in _displaceConfirm.Displacements)
@@ -243,7 +246,9 @@ namespace CavesOfOoo.Rendering
                 if (_itemActionPopup.InBodyPartPicker)
                 {
                     title = "EQUIP TO BODY PART"; count = _itemActionPopup.BodyParts?.Count ?? 0; cursor = _itemActionPopup.BodyPartCursor;
-                    label = i => _itemActionPopup.BodyParts[i].GetDisplayName();
+                    var destinations = _itemActionPopup.BodyParts?.Select(part =>
+                        ManualDestination(part, _itemActionPopup.Item)).ToArray();
+                    label = i => destinations[i];
                 }
                 else
                 {
@@ -371,7 +376,7 @@ namespace CavesOfOoo.Rendering
             }
 
             string slots = string.Join(", ", plan.ClaimedParts.Select(part => part.GetDisplayName()));
-            LLabel(new Rect(header.x, y + 258, header.width, 24), SkillScreenText.Fit("Equip to " + slots, 72, 1), LInk);
+            LLabel(new Rect(header.x, y + 258, header.width, 24), SkillScreenText.Fit("Equip to " + HandDestination(plan, slots), 72, 1), LInk);
             LLabel(new Rect(header.x, y + 289, header.width, 22), plan.Displacements.Count == 0 ? "No equipment will be removed." : "Will unequip:", LMuted, 18);
             for (int i = 0; i < Math.Min(6, plan.Displacements.Count); i++)
             {

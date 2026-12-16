@@ -1,3 +1,7 @@
+## December 16 · Which hand attacks first?
+
+Equipment now shows which hand leads, the chance for another swing and when a hand only supports an item. Checked all 47 hand items in both hands. Private Mac play at Gleaners’ compared eight attacks and a cancelled change. Nine fresh Continues and the isolated traveler copy matched. 970 focused passes, one optional generator skipped. Public build unchanged. Next compare Disarm with what the opponent can still use. [Play record and limits](Verification/MachineSystems/CombatHands20261216/README.md).
+
 ## December 16 · Why am I still losing HP on dry ground?
 
 All six harmful or restorative liquid coatings now report visible HP changes. Checked all 30 liquid definitions, including 24 without a signed health tick. 910 focused passes, one optional generator skipped. Private Mac only. Next compare ordinary empty-hand and offhand attacks. [Play record and limits](Verification/MachineSystems/CombatCoating20261216/README.md).

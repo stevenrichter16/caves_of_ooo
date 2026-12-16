@@ -185,15 +185,9 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        // Mirrors only the current natural-hand admission in GatherMeleeWeapons.
-        // A supporting hand of a two-slot item cannot supply a natural attack.
         private static Entity ActiveNaturalAttack(BodyPart part)
         {
-            if (part.Type != "Hand" || !part.FirstSlotForDefaultBehavior
-                || part._DefaultBehavior?.GetPart<MeleeWeaponPart>() == null) return null;
-            if (part._Equipped != null && (!part.FirstSlotForEquipped
-                || part._Equipped.GetPart<MeleeWeaponPart>() != null)) return null;
-            return part._DefaultBehavior;
+            return part.Type == "Hand" ? CombatSystem.CurrentNaturalAttack(part)?.ParentEntity : null;
         }
 
         private static void AddChoice(string label, EquipPlan plan, HashSet<string> choices,

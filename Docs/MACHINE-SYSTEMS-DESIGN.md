@@ -1,3 +1,7 @@
+## December 16 · Which hand attacks first?
+
+A hand can be empty and still make the main attack. Equipment now reads the same ordinary attack sequence as combat. Previewing a placement considers every claimed slot and every item it would displace. A supporting hand contributes no extra swing. A torch or buckler can leave the wearer’s natural attack available. Existing accuracy and skill rules still apply. [Play record and limits](Verification/MachineSystems/CombatHands20261216/README.md).
+
 ## December 16 · Why am I still losing HP on dry ground?
 
 Liquid contact and a coating on a creature have different lifetimes. A harmful coating reports its own HP loss after resistance, keeping finite spill credit. Restorative coatings report only the visible gain. Neither a resisted dose nor healing at full health inserts a false change. [Play record and limits](Verification/MachineSystems/CombatCoating20261216/README.md).
