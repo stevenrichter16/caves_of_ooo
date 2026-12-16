@@ -134,12 +134,32 @@ namespace CavesOfOoo.Skills
             if (ctx.Zone.GetEntityCell(target) == null || target.GetStatValue("Hitpoints", 1) <= 0)
                 return true;
 
+            // Describe the push before either impact can remove a participant.
+            // A creature, terrain or the zone edge can all stop the push.
+            var view = new MessageLog.CombatView(actor, target, ctx.Zone);
+            if (!view.HiddenTarget && !view.HiddenSource)
+            {
+                string verb = actor.HasTag("Player") ? "You slam " : view.Source + " slams ";
+                string obstacle = "an obstacle";
+                if (collisionOwner != null && collisionOwner.HasTag("Creature"))
+                {
+                    var other = new MessageLog.CombatView(actor, collisionOwner, ctx.Zone);
+                    if (!other.HiddenTarget)
+                        obstacle = other.Target == view.Target ? "another " + other.Target : other.Target;
+                }
+                string result = wallHits > 0 ? " into " + obstacle
+                    : cellsPushed > 0 ? " back " + cellsPushed + (cellsPushed == 1 ? " cell" : " cells")
+                    : " in place";
+                MessageLog.Add(verb + view.Target + result + "!");
+            }
+
             // The obstruction suffers one physical impact, not a second melee swing or recursive launch.
             if (collisionOwner != null && collisionOwner.SpatialZone == ctx.Zone && !string.IsNullOrEmpty(weapon.BaseDamage))
             {
                 var impact = new Damage(DiceRoller.Roll(weapon.BaseDamage, ctx.Rng));
                 impact.AddAttribute("Bludgeoning");
-                DestructionSystem.RouteDamage(collisionOwner, impact, actor, ctx.Zone);
+                var loss = CombatSystem.DamageLossText.ForSkill(actor, collisionOwner, ctx.Zone, "collision");
+                DestructionSystem.RouteDamage(collisionOwner, impact, actor, ctx.Zone, narrateStrike: true, lossText: loss);
             }
 
             // Bonus damage per wall hit, rolled from weapon BaseDamage.
@@ -160,7 +180,7 @@ namespace CavesOfOoo.Skills
                     // the raw ApplyDamage(int) overload, which skipped it
                     // entirely.
                     SkillCombatHelpers.DealGuaranteedHitDamage(
-                        actor, target, weapon, dmgRoll, ctx.Zone, ctx.Rng);
+                        actor, target, weapon, dmgRoll, ctx.Zone, ctx.Rng, impact: "impact");
                 }
             }
 
@@ -172,16 +192,6 @@ namespace CavesOfOoo.Skills
                 System.Math.Min(MAX_STUN_DURATION, cellsPushed + wallHits));
             target.ApplyEffect(new StunnedEffect(stunDuration), actor, ctx.Zone);
 
-            // Visible message — players need to see the slam happened,
-            // and the wall-hit count is what drives the bonus damage so
-            // surfacing it makes the mechanic legible.
-            string msg = actor.GetDisplayName() + " slams " + target.GetDisplayName();
-            if (wallHits >= 1) msg += " into a wall (×" + wallHits + ")";
-            else if (cellsPushed >= 1) msg += " back " + cellsPushed + " cell" + (cellsPushed == 1 ? "" : "s");
-            else msg += " (immobile)";
-            msg += "!";
-            MessageLog.Add(msg);
-        
             return true;
         }
 

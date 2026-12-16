@@ -312,7 +312,8 @@ namespace CavesOfOoo.Skills
         /// vetoed or fully resisted).</returns>
         public static int DealGuaranteedHitDamage(
             Entity attacker, Entity target, MeleeWeaponPart weapon,
-            int rawDamage, Zone zone, System.Random rng, MeleeStrikeProvenance parent = default)
+            int rawDamage, Zone zone, System.Random rng, MeleeStrikeProvenance parent = default,
+            string impact = null)
         {
             if (target == null || rawDamage <= 0) return 0;
 
@@ -324,8 +325,11 @@ namespace CavesOfOoo.Skills
             if (weapon != null && !string.IsNullOrEmpty(weapon.Attributes))
                 damage.AddAttributes(weapon.Attributes);
 
+            // Report only this loss at commit. Keep the existing net delta for
+            // the skill and equipment callbacks after all reactions return.
+            var text = CombatSystem.DamageLossText.ForSkill(attacker, target, zone, impact);
             int hpBefore = target.GetStatValue("Hitpoints", 0);
-            CombatSystem.ApplyDamage(target, damage, attacker, zone);
+            CombatSystem.ApplyDamageAndGetAmount(target, damage, attacker, zone, lossText: text);
             int hpAfter = target.GetStatValue("Hitpoints", 0);
             int actualDamage = System.Math.Max(0, hpBefore - hpAfter);
             CompanionCombat.AfterPlayerDirectDamage(attacker, target, zone, actualDamage);

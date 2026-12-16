@@ -151,8 +151,7 @@ namespace CavesOfOoo.Skills
                 if (bonus >= 1)
                 {
                     SkillCombatHelpers.DealGuaranteedHitDamage(
-                        actor, target, weapon, bonus, ctx.Zone, ctx.Rng, strike.Provenance);
-                    MessageLog.Add(actor.GetDisplayName() + " strikes from a flank! +" + bonus + " damage.");
+                        actor, target, weapon, bonus, ctx.Zone, ctx.Rng, strike.Provenance, impact: "extra Backstab");
                 }
             }
         

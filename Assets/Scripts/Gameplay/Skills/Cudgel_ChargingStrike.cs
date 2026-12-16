@@ -167,11 +167,8 @@ namespace CavesOfOoo.Skills
                     // ApplyDamage(int) overload, which skipped it entirely (the
                     // momentum bonus is a second hit-sized chunk of damage and
                     // deserves its own on-hit proc roll, same as the base swing).
-                    int applied = SkillCombatHelpers.DealGuaranteedHitDamage(
-                        actor, hitTarget, weapon, bonus, ctx.Zone, ctx.Rng, strike.Provenance);
-                    if (applied > 0)
-                        MessageLog.Add((actor.HasTag("Player") ? "Your" : actor.GetDisplayName() + "'s")
-                            + " charge adds +" + applied + " momentum damage!");
+                    SkillCombatHelpers.DealGuaranteedHitDamage(
+                        actor, hitTarget, weapon, bonus, ctx.Zone, ctx.Rng, strike.Provenance, impact: "momentum");
                 }
             }
         

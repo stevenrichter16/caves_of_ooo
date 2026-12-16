@@ -205,7 +205,8 @@ namespace CavesOfOoo.Core
         public static int RouteDamage(Entity target, Damage damage, Entity source, Zone zone)
             => RouteDamage(target, damage, source, zone, narrateStrike: true);
 
-        internal static int RouteDamage(Entity target, Damage damage, Entity source, Zone zone, bool narrateStrike)
+        internal static int RouteDamage(Entity target, Damage damage, Entity source, Zone zone, bool narrateStrike,
+            CombatSystem.DamageLossText lossText = default)
         {
             if (target == null || damage == null || damage.Amount <= 0) return 0;
 
@@ -241,7 +242,7 @@ namespace CavesOfOoo.Core
             }
 
             int hpBefore = target.GetStatValue("Hitpoints", 0);
-            CombatSystem.ApplyDamage(target, damage, source, zone);
+            CombatSystem.ApplyDamageAndGetAmount(target, damage, source, zone, lossText: lossText);
             return System.Math.Max(0, hpBefore - target.GetStatValue("Hitpoints", 0));
         }
 

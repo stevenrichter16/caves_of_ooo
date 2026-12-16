@@ -1,3 +1,7 @@
+## December 16 · What took the last few HP?
+
+Show each separate loss of HP at the instant it happens. A skill or item can cause two hits, another reaction, healing or no loss at all. The report belongs to that one hit and what the traveler could see. Keep reaction rules and item effects separate from presentation. [Play evidence](Verification/MachineSystems/CombatBonus20261216/README.md)
+
 ## December 16 · When a charge hits a frost trap
 
 Check permission to act again between moving and striking. A full lock or change of position ends a committed charge. A root that only prevents another step still permits a nearby strike. A visible contact can signal one attack. Report only bonus damage that actually got through. [Play evidence](Verification/MachineSystems/CombatCharge20261216/README.md)

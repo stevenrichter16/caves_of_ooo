@@ -224,7 +224,7 @@ namespace CavesOfOoo.Core
             int health = structure?.HP ?? target.GetStat("Hitpoints")?.BaseValue ?? 0;
             string subject = health > 0 && MessageLog.CanObserve(target) ? target.GetDisplayName() : null;
 
-            var text = new CombatSystem.PeriodicDamageText(subject, kind);
+            var text = new CombatSystem.DamageLossText(subject, kind);
             if (structure == null)
             {
                 string cause = kind == "acid" ? "acid corrosion" : kind == "bleed" ? "blood loss" : kind;

@@ -81,8 +81,8 @@ namespace CavesOfOoo.Tests
             var defender = MakeTaggedCreature(tag, hp);
             Assert.IsTrue(zone.AddEntity(attacker, 5, 5));
             Assert.IsTrue(zone.AddEntity(defender, 6, 5));
-            zone.GetCell(5, 5).IsVisible = true;
-            zone.GetCell(6, 5).IsVisible = true;
+            zone.GetCell(5, 5).IsVisible = zone.GetCell(5, 5).Explored = true;
+            zone.GetCell(6, 5).IsVisible = zone.GetCell(6, 5).Explored = true;
             var weapon = MakeCuttingWeapon();
             var enhancement = (EnhancementTagBonusBase)System.Activator.CreateInstance(enhancementType);
             enhancement.ApplyTier(2);
@@ -124,15 +124,17 @@ namespace CavesOfOoo.Tests
         {
             var scene = FeedbackScene(enhancementType, tag, hp: 1);
             int deaths = 0;
+            string[] atDeath = null;
             scene.defender.AddPart(new BonusFeedbackProbe
             {
-                OnEvent = e => { if (e.ID == "Died") deaths++; return true; }
+                OnEvent = e => { if (e.ID == "Died") { deaths++; atDeath = BonusMessages(); } return true; }
             });
             DispatchFeedbackHit(scene);
             Assert.AreEqual(0, scene.defender.GetStatValue("Hitpoints"));
             Assert.AreEqual(1, deaths);
             Assert.IsNull(scene.zone.GetEntityCell(scene.defender), "Death removes the formerly visible target.");
             CollectionAssert.AreEqual(new[] { label + " adds 1 extra damage." }, BonusMessages());
+            CollectionAssert.AreEqual(BonusMessages(), atDeath, "Report the last HP before death.");
         }
 
         [TestCase("reduce", 19, 2)]
@@ -166,10 +168,35 @@ namespace CavesOfOoo.Tests
             });
             DispatchFeedbackHit(scene);
             Assert.AreEqual(expectedHp, scene.defender.GetStatValue("Hitpoints"));
+            // The line belongs to the hit, before the separate +2 healing reaction.
+            int hpAtImpact = callback == "independent healing" ? expectedHp - 2 : expectedHp;
             CollectionAssert.AreEqual(new[]
             {
-                $"Pale-Salt-edged adds {expectedBonus} extra damage ({expectedHp} HP remaining)."
+                $"Pale-Salt-edged adds {expectedBonus} extra damage ({hpAtImpact} HP remaining)."
             }, BonusMessages());
+        }
+
+        [TestCase(typeof(EnhancementPaleSalt), "Undead", false)]
+        [TestCase(typeof(EnhancementPaleSalt), "Undead", true)]
+        [TestCase(typeof(EnhancementChoirIron), "Fungal", false)]
+        [TestCase(typeof(EnhancementChoirIron), "Fungal", true)]
+        public void BonusNeedsARecognizableContact(System.Type type, string tag, bool edge)
+        {
+            var scene = FeedbackScene(type, tag);
+            var anchor = scene.zone.GetCell(6, 5);
+            anchor.Explored = false;
+            if (edge)
+            {
+                anchor.IsVisible = false;
+                scene.zone.RemoveEntity(scene.defender);
+                scene.defender.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;0,1" });
+                Assert.True(scene.zone.AddEntity(scene.defender, 6, 5));
+                var cell = scene.zone.GetCell(6, 6);
+                cell.IsVisible = cell.Explored = true;
+            }
+            DispatchFeedbackHit(scene);
+            Assert.AreEqual(20, scene.defender.GetStatValue("Hitpoints"));
+            Assert.AreEqual(edge ? 1 : 0, BonusMessages().Length);
         }
 
         [TestCase("zero primary")]

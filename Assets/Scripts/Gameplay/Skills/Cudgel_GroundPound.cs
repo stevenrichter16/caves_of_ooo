@@ -87,6 +87,9 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
+            if (MessageLog.CanObserve(actor))
+                MessageLog.Add(actor.HasTag("Player") ? "You pound the ground!" : actor.GetDisplayName() + " pounds the ground!");
+
             // Damage roll per target (independent rolls keep the per-
             // hit RNG variance honest — a low-roll target still gets
             // stunned + knocked back, which is the real value).
@@ -106,7 +109,7 @@ namespace CavesOfOoo.Skills
                 // through the on-hit dispatch chain instead of the raw
                 // ApplyDamage(int) overload, which skipped it entirely.
                 SkillCombatHelpers.DealGuaranteedHitDamage(
-                    actor, target, weapon, dmg, ctx.Zone, ctx.Rng);
+                    actor, target, weapon, dmg, ctx.Zone, ctx.Rng, impact: "Ground Pound");
 
                 // Stun + knockback (only if defender survived).
                 if (target.GetStatValue("Hitpoints") > 0)
@@ -125,8 +128,6 @@ namespace CavesOfOoo.Skills
                 }
             }
 
-            MessageLog.Add(actor.GetDisplayName() + " pounds the ground!");
-        
             return true;
         }
 

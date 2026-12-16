@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check lethal bonus damage ordering first. The north charge showed the killing 4 momentum damage after 42 XP. Compare Backstab and the two other callers of the same damage helper, then check bystander consent and hidden contacts during a charge. Compare the original contact with one that changes or becomes hidden. A charge can move before meeting anyone. Compare with Vault, then rotate to a different combat family.
+Check Charging Strike on a route through a visible bystander and into a concealed or changed contact. Preserve open-ground travel, explicit confirmation, free refusal before a step and the turn cost of movement already made. Compare the ordinary step or asking someone to move aside, then rotate to another family.
+
+## December 16 · What took the last few HP?
+
+**Attempt.** Work out which hit finished a sari-snake. **Before.** Bonus damage could appear after rewards, exceed the remaining HP, or count an independent reaction. A second creature stopping Slam was called a wall. **Change.** Report actual HP lost before reactions, death and XP. Check visibility for each subject. **Example.** Backstab dealt 8, then only the last 6, then the snake died and awarded 42 XP. Ground Pound showed separate losses of 3 and 2 before the two stuns. **Evidence.** All 1,012 focused tests passed, including 36 skill and item combinations. Six encounter reloads and a separate traveler copy matched. Tested with earned skills and controlled positions. The two item bonuses were covered by native tests. Same-name Slam victims can still be hard to tell apart. [Play evidence](Verification/MachineSystems/CombatBonus20261216/README.md)
 
 ## December 16 · When a charge hits a frost trap
 

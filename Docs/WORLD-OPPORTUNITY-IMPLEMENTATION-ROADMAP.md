@@ -1,3 +1,7 @@
+## December 16 · What took the last few HP?
+
+A visible impact has a common reporting rule for skill and item damage. Material bonuses now recognize the visible edge of a creature and stay quiet for an undisclosed target. No machine, pickup, vendor or delivery status changed. [Play evidence](Verification/MachineSystems/CombatBonus20261216/README.md)
+
 ## December 16 · When a charge hits a frost trap
 
 Terrain can interrupt movement without undoing what already happened. Charging Strike now honors the same full-action rule as Vault. The eligibility check still follows the equipped item's capability. No machine or trade route gate changed. [Play evidence](Verification/MachineSystems/CombatCharge20261216/README.md)

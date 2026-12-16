@@ -1,3 +1,7 @@
+## December 16 · What took the last few HP?
+
+North Works showed a 12-point Backstab bonus after the target had only 2 HP left and XP had already appeared. Charging Strike, Backstab, Slam, Ground Pound and both material bonuses now report at the HP change. All 1,012 focused tests passed, including 36 skill and item combinations. Six encounter reloads and a separate traveler copy matched. Private Mac only. The original save files matched their recorded hashes. The next trial concerns bystanders and hidden contacts along a charge. [Play evidence](Verification/MachineSystems/CombatBonus20261216/README.md)
+
 ## December 16 · When a charge hits a frost trap
 
 North Works reproduced a charge dealing 9 plus 4 after freezing. Charging Strike now stops after a disabling step and keeps the move paid. Native coverage reached eight eligible item definitions. All 515 focused checks passed. Five fresh outcome reloads and a separate traveler copy matched. No public package, full regression or bystander-consent claim. [Play evidence](Verification/MachineSystems/CombatCharge20261216/README.md)

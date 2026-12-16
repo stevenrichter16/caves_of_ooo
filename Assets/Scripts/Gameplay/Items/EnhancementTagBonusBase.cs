@@ -80,15 +80,13 @@ namespace CavesOfOoo.Core
 
             // Capture visibility while the defender still occupies its cell.
             bool showBonus = attacker?.HasTag("Player") == true && defender.HasTag("Creature")
-                && zone?.GetEntityCell(defender)?.IsVisible == true
-                && zone.GetEntityCell(attacker) != null && defender.GetPart<RenderPart>()?.Visible != false;
-            int applied = CombatSystem.ApplyDamageAndGetAmount(defender, new Damage(BonusDamage), attacker, zone);
-            if (showBonus && applied > 0)
-            {
-                int remaining = defender.GetStatValue("Hitpoints");
-                string health = remaining > 0 ? $" ({remaining} HP remaining)" : "";
-                MessageLog.Add($"{GetDisplayName()} adds {applied} extra damage{health}.");
-            }
+                && zone?.GetEntityCell(attacker) != null && zone.GetEntityCell(defender) != null
+                && !new MessageLog.CombatView(attacker, defender, zone).HiddenTarget;
+            var text = showBonus
+                ? new CombatSystem.DamageLossText(GetDisplayName(), null, enhancement: true)
+                : default;
+            int applied = CombatSystem.ApplyDamageAndGetAmount(
+                defender, new Damage(BonusDamage), attacker, zone, lossText: text);
 
             if (Diag.IsChannelEnabled(ItemEnhancing.DIAG_CATEGORY))
             {

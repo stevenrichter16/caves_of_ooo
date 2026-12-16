@@ -16,7 +16,7 @@ namespace CavesOfOoo.Tests
     {
         [SetUp] public void Setup() { MessageLog.Clear(); SkillRegistry.ResetForTests(); Diag.ResetAll(); }
 
-        private static Entity MakeBodied(string name = "c", int hp = 50)
+        internal static Entity MakeBodied(string name = "c", int hp = 50)
         {
             var e = new Entity { ID = name, BlueprintName = name };
             e.Tags["Creature"] = "";
@@ -38,7 +38,7 @@ namespace CavesOfOoo.Tests
             return e;
         }
 
-        private static Entity MakeWeapon(string attrs = "Bludgeoning Cudgel")
+        internal static Entity MakeWeapon(string attrs = "Bludgeoning Cudgel")
         {
             var e = new Entity { ID = "mace", BlueprintName = "mace" };
             e.Tags["Item"] = "";
@@ -209,7 +209,7 @@ namespace CavesOfOoo.Tests
             Assert.True(actor.GetPart<SkillsPart>().TryRouteSkillCommand("CommandChargingStrike",zone,new Random(42),1,0));
             Assert.AreEqual(2,block.Attempts);
             Assert.Less(victim.GetStatValue("Hitpoints"),100);
-            StringAssert.DoesNotContain("charge adds",string.Join(" ",MessageLog.GetMessages()));
+            StringAssert.DoesNotContain("momentum",string.Join(" ",MessageLog.GetMessages()));
         }
 
         [Test]

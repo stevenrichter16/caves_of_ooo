@@ -929,25 +929,44 @@ namespace CavesOfOoo.Core
         // A cause is presentation-only and belongs to this hit. A reaction can
         // commit a different death before the original call returns.
         internal static int ApplyDamageAndGetAmount(Entity target, Damage damage, Entity source, Zone zone,
-            string periodicCause = null, PeriodicDamageText periodicText = default)
-            => ApplyDamageCore(target, damage, source, zone, default, periodicCause, periodicText: periodicText).ActualDamage;
+            string periodicCause = null, DamageLossText lossText = default)
+            => ApplyDamageCore(target, damage, source, zone, default, periodicCause, lossText: lossText).ActualDamage;
 
-        // The subject was visible when the tick began. Damage may remove the
-        // subject, and its original source need no longer be present or alive.
-        internal readonly struct PeriodicDamageText
+        // A visible subject can disappear during this hit. Keep the description
+        // local to this HP change so nested damage and healing cannot inherit it.
+        internal readonly struct DamageLossText
         {
             private readonly string _subject, _kind;
 
-            public PeriodicDamageText(string subject, string kind)
+            private readonly bool _enhancement;
+
+            public DamageLossText(string subject, string kind, bool enhancement = false)
             {
                 _subject = subject;
                 _kind = kind;
+                _enhancement = enhancement;
             }
 
-            public void Report(int amount)
+            public static DamageLossText ForSkill(Entity attacker, Entity target, Zone zone, string kind)
             {
-                if (_subject != null)
-                    MessageLog.Add(_subject + " takes " + amount + " " + _kind + " damage.");
+                if (string.IsNullOrEmpty(kind)) return default;
+                var view = new MessageLog.CombatView(attacker, target, zone);
+                if (view.HiddenTarget) return default;
+                return new DamageLossText(view.Target, view.HiddenSource ? null : kind);
+            }
+
+            public void Report(int amount, Entity target = null)
+            {
+                if (_subject == null) return;
+                if (_enhancement)
+                {
+                    int remaining = target?.GetStatValue("Hitpoints", 0) ?? 0;
+                    string health = remaining > 0 ? $" ({remaining} HP remaining)" : "";
+                    MessageLog.Add($"{_subject} adds {amount} extra damage{health}.");
+                    return;
+                }
+                string kind = _kind == null ? "" : " " + _kind;
+                MessageLog.Add($"{_subject} takes {amount}{kind} damage.");
             }
         }
 
@@ -1023,7 +1042,7 @@ namespace CavesOfOoo.Core
 
         private static (int ActualDamage, bool Killed) ApplyDamageCore(Entity target, Damage damage, Entity source,
             Zone zone, WorldAudioCombatAttempt audioAttempt, string periodicCause = null,
-            DirectHitText? directHit = null, PeriodicDamageText periodicText = default)
+            DirectHitText? directHit = null, DamageLossText lossText = default)
         {
             using (PerformanceMarkers.Combat.ApplyDamage.Auto())
             {
@@ -1236,7 +1255,7 @@ namespace CavesOfOoo.Core
                 if (committed.ActualDamage > 0)
                 {
                     if (!directHit.HasValue)
-                        periodicText.Report(committed.ActualDamage);
+                        lossText.Report(committed.ActualDamage, target);
                     else if (directHit.Value.Launched || (source != null && !IsDeathHandled(source) && source.GetStatValue("Hitpoints", 0) > 0))
                         directHit.Value.Report(committed.ActualDamage, target.GetStatValue("Hitpoints", 0));
                 }
