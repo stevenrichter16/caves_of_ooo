@@ -1,3 +1,7 @@
+## December 15 · First contact with Ginmere mire
+
+Stepping in bog mire gives the traveler the coating shown on the bank. A physical pool covers its cell while it is there. Terrain can separately renew a removed surface layer. The tests now distinguish mire and brine from fresh water across four regions. No gameplay or machine status changed. [Play evidence](Verification/MachineSystems/GinmereMire20261215/README.md)
+
 ## December 15 · Returning to a pricklebrow nest
 
 A traveler choosing a path across a visible communal nest can check the litter in C or Examine. A committed disturbance means that hollow cannot call a second group. Animals already out can still hurt the traveler. The cue uses the existing saved flag and discloses no nearby creatures. Machine dependencies and acceptance stay unchanged. [Play evidence](Verification/MachineSystems/NestReturn20261215/README.md)

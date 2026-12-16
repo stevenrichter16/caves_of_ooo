@@ -1,3 +1,7 @@
+## December 15 · First contact with Ginmere mire
+
+Local work depends on the actual liquid at the traveler's feet. The generation tests now verify mire, brine and spray water by identity. This verification change adds no new gathering rule or machine acceptance. [Play evidence](Verification/MachineSystems/GinmereMire20261215/README.md)
+
 ## December 15 · Returning to a pricklebrow nest
 
 Movement and the nest reader now share one physical fact. A returning traveler can recognize a disturbed hollow without learning which animals are nearby. This adds local route information and leaves hauling, security and machine acceptance unchanged. [Play evidence](Verification/MachineSystems/NestReturn20261215/README.md)

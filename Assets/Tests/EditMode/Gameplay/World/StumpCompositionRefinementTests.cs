@@ -82,6 +82,7 @@ namespace CavesOfOoo.Tests
         [TestCase("Overworld.2.3.0", Formation.RimForest, "TankBrocchinia")]
         public void RefinedWaterUsesPoolOwnershipWhileDrinkingCupsStayDry(string id, Formation form, string blueprint)
         {
+            using var liquids = new ShippedLiquidScope();
             var zone = Build(id, 64, form, out _);
             var scenery = zone.GetAllEntities().Where(e => e.BlueprintName == blueprint).ToArray();
             Assert.IsNotEmpty(scenery, "The test must exercise actual generated scenery.");
@@ -115,7 +116,8 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(zone.TileState.HasCoating(0,0,"water"),"Brine control needs its own dry cell.");
             Assert.IsTrue(zone.AddEntity(source, 0, 0));
             ZoneTileStateSystem.SeedTerrainSources(zone);
-            Assert.AreEqual(4, zone.TileState.CoatingTurns(0, 0, "water"), "Real native water must still seed normally.");
+            Assert.AreEqual(ZoneTileState.Permanent, zone.TileState.CoatingTurns(0, 0, "brine"));
+            Assert.IsFalse(zone.TileState.HasCoating(0, 0, "water"));
             Assert.AreEqual(nativeWaterCells+1, zone.TileState.WrittenCount);
             zone.RemoveEntity(source);
             for (int turn = 0; turn < 6; turn++)
@@ -124,7 +126,8 @@ namespace CavesOfOoo.Tests
                 zone.TileState.Tick();
             }
             Assert.AreEqual(nativeWaterCells, zone.TileState.WrittenCount, "The removed brine source expires without erasing surviving spray water.");
-            Assert.IsFalse(zone.TileState.HasCoating(0,0,"water"));
+            Assert.IsFalse(zone.TileState.HasCoating(0, 0, "water"));
+            Assert.IsFalse(zone.TileState.HasCoating(0, 0, "brine"));
             Assert.AreEqual(nativeWater,zone.TileState.ToSaveString());
             foreach (var owner in scenery) Assert.NotNull(zone.GetEntityCell(owner), "The scenery control survives source removal.");
         }

@@ -14,17 +14,10 @@ namespace CavesOfOoo.Tests
         [TestCase(false)] [TestCase(true)]
         public void Adversarial_RemovedNativeWaterDriesWhileSurvivingWaterRenewsItsLease(bool destroy)
         {
+            using var liquids = new ShippedLiquidScope();
             var factory=GrovelandsCompositionTests.Factory();var zone=new Zone("Overworld.2.7.2");
             Assert.IsTrue(new GinmereCompositionBuilder(64).BuildZone(zone,factory,new Random(1)));
-            var pools=zone.GetAllEntities().Where(e=>e.BlueprintName=="MirePool").Take(2).ToArray();
-            var removed=zone.GetEntityCell(pools[0]);var survivor=zone.GetEntityCell(pools[1]);
-            Assert.AreEqual(4,zone.TileState.CoatingTurns(removed.X,removed.Y,"water"),"The player should encounter water on the first action, not only after a terrain tick.");
-            if(destroy)Assert.AreEqual(DestroyVerdict.Destroyed,DestructionSystem.Damage(pools[0],1000,null,zone));
-            else zone.RemoveEntity(pools[0]);
-            for(int turn=0;turn<6;turn++){ZoneTileStateSystem.SeedTerrainSources(zone);zone.TileState.Tick();}
-            Assert.IsFalse(zone.TileState.HasCoating(removed.X,removed.Y,"water"));
-            Assert.AreEqual(3,zone.TileState.CoatingTurns(survivor.X,survivor.Y,"water"));
-            Assert.IsNull(zone.GetEntityCell(pools[0]));Assert.NotNull(zone.GetEntityCell(pools[1]));
+            liquids.CheckPoolLifetime(zone, "MirePool", "bog-mire", destroy);
         }
         [TestCase(1)] [TestCase(2)]
         public void Adversarial_DirectLowerLevelLoadRetainsNativeReturnRoute(int depth)

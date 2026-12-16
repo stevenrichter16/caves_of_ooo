@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the edge of Ginmere’s mire, what touches a traveler on the first step? Compare a dry step, a mire step and Continue. Check the corresponding Sodden mire and Beating brine tests with real liquid definitions before changing mechanics.
+In Ginmere, Skim appears from the bank but disappears if you stand in the very same mire. Check the other crust and rime sources and the dedicated scraper before deciding whether a step back is necessary.
+
+## December 15 · First contact with Ginmere mire
+
+Two Ginmere results changed with test order. Checking the same move in play showed that the first step worked. The corrected tests load the shipped definitions, preserve neighboring sources, distinguish permanent coverage from the shorter renewal and reject an extra fresh-water layer. [Play evidence](Verification/MachineSystems/GinmereMire20261215/README.md)
 
 ## December 15 · Returning to a pricklebrow nest
 

@@ -149,22 +149,9 @@ namespace CavesOfOoo.Tests
         // while the identical neighboring surviving pool renews its lease.
         [Test] public void Adversarial_RemovedPoolDriesWhileSurvivingPoolKeepsItsNativeLease()
         {
+            using var liquids = new ShippedLiquidScope();
             var zone = Build(Formation.BrineLens, 64);
-            var pools = zone.GetAllEntities().Where(e => e.BlueprintName == "BrinePool").Take(2).ToArray();
-            Assert.AreEqual(2, pools.Length);
-            var removed = zone.GetEntityCell(pools[0]); var survivor = zone.GetEntityCell(pools[1]);
-            Assert.AreEqual(4, zone.TileState.CoatingTurns(removed.X, removed.Y, "water"));
-            Assert.AreEqual(4, zone.TileState.CoatingTurns(survivor.X, survivor.Y, "water"));
-            zone.RemoveEntity(pools[0]);
-            for (int turn = 0; turn < 6; turn++)
-            {
-                ZoneTileStateSystem.SeedTerrainSources(zone);
-                zone.TileState.Tick();
-            }
-            Assert.IsNull(zone.GetEntityCell(pools[0]));
-            Assert.IsFalse(zone.TileState.HasCoating(removed.X, removed.Y, "water"));
-            Assert.IsTrue(zone.TileState.HasCoating(survivor.X, survivor.Y, "water"));
-            Assert.AreEqual(3, zone.TileState.CoatingTurns(survivor.X, survivor.Y, "water"));
+            liquids.CheckPoolLifetime(zone, "BrinePool", "brine", destroy: false);
         }
 
         // H6: changing the caller's RNG history changes a supposedly
@@ -528,6 +515,7 @@ namespace CavesOfOoo.Tests
         // repeat at the preview address plus three natural BrineLens addresses.
         [Test] public void Adversarial_ApproachesSkirtThreeIntactNativeBrineBasins()
         {
+            using var liquids = new ShippedLiquidScope();
             var ids=new List<string>{BeatingCompositionTests.Id};
             for(int y=0;y<WorldMap.Height&&ids.Count<4;y++)for(int x=0;x<WorldMap.Width&&ids.Count<4;x++)
             {
@@ -548,7 +536,8 @@ namespace CavesOfOoo.Tests
                     if(native==null)continue;
                     pools[x,y]=true;
                     Assert.AreEqual("brine",native.GetPart<LiquidPoolPart>().LiquidId);
-                    Assert.AreEqual(4,zone.TileState.CoatingTurns(x,y,"water"),"Composition must seed the native renewable pool lease, not permanent water.");
+                    Assert.AreEqual(ZoneTileState.Permanent, zone.TileState.CoatingTurns(x, y, "brine"));
+                    Assert.IsFalse(zone.TileState.HasCoating(x, y, "water"));
                     Assert.IsFalse(builder.Plan.IsApproach(x,y),"Dry routes must skirt native basin cells.");
                 }
                 var seen=new bool[Zone.Width,Zone.Height];var areas=new List<int>();var queue=new Queue<(int x,int y)>();

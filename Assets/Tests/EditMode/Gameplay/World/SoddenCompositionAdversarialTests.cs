@@ -141,23 +141,9 @@ namespace CavesOfOoo.Tests
         [TestCase(false)] [TestCase(true)]
         public void Adversarial_RemovedPoolDriesWhileSurvivingPoolKeepsItsNativeLease(bool destroy)
         {
+            using var liquids = new ShippedLiquidScope();
             var zone = Build(Formation.OpenMire, 64);
-            var pools = zone.GetAllEntities().Where(e => e.BlueprintName == "MirePool").Take(2).ToArray();
-            Assert.AreEqual(2, pools.Length);
-            var removed = zone.GetEntityCell(pools[0]); var survivor = zone.GetEntityCell(pools[1]);
-            Assert.AreEqual(4, zone.TileState.CoatingTurns(removed.X, removed.Y, "water"));
-            Assert.AreEqual(4, zone.TileState.CoatingTurns(survivor.X, survivor.Y, "water"));
-            if (destroy) Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Damage(pools[0], 1000, null, zone));
-            else zone.RemoveEntity(pools[0]);
-            for (int turn = 0; turn < 6; turn++)
-            {
-                ZoneTileStateSystem.SeedTerrainSources(zone);
-                zone.TileState.Tick();
-            }
-            Assert.IsNull(zone.GetEntityCell(pools[0]));
-            Assert.IsFalse(zone.TileState.HasCoating(removed.X, removed.Y, "water"));
-            Assert.IsTrue(zone.TileState.HasCoating(survivor.X, survivor.Y, "water"));
-            Assert.AreEqual(3, zone.TileState.CoatingTurns(survivor.X, survivor.Y, "water"));
+            liquids.CheckPoolLifetime(zone, "MirePool", "bog-mire", destroy);
         }
 
         // H6: changing the caller's RNG history changes a supposedly

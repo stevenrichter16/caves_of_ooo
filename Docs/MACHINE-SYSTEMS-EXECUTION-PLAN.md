@@ -1,3 +1,7 @@
+## December 15 · First contact with Ginmere mire
+
+A dry step left 40 HP. Entering mire left 39 and a persistent coat. Continue kept the injury and the coat. Fixed nine checks of the real liquids across Ginmere, the Sodden, the Beating and the Stump. All 302 focused EditMode checks passed, including all nine previously failing cases. The unrelated shoulder and store cases remain open. [Play evidence](Verification/MachineSystems/GinmereMire20261215/README.md)
+
 ## December 15 · Returning to a pricklebrow nest
 
 In Ginmere, a diagonal walk left the nest undisturbed. Walking onto it woke 16 pricklebrows. Continue kept those same 16. Stepping off and back cost 10 HP in this run and called no more. Older disturbed saves also show the new wording. All 572 focused checks passed. The wider run repeated six baseline failures. Private Mac only. [Play evidence](Verification/MachineSystems/NestReturn20261215/README.md)
