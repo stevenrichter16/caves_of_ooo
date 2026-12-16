@@ -199,8 +199,11 @@ namespace CavesOfOoo.Core
             if (ComponentId == "guest-stool-south") actions.AddAction("MoveSupperStool", "make room for supper", MorrowfastQuests.MoveStoolCommand, 'm', 20);
             if (ComponentId == "guest-bed-west" || ComponentId == "guest-bed-east")
             {
-                actions.AddAction("RestGuest", "rest in the guest bed (free)", MorrowfastQuests.RestCommand, 's', 20);
-                actions.AddAction("RestGuestNextBand", "rest until the next time of day (free)", MorrowfastQuests.RestNextBandCommand, 'n', 19);
+                var zone = e.GetParameter<Zone>("Zone") ?? ParentEntity?.SpatialZone;
+                actions.AddAction("RestGuest", RestSystem.RestLabel("rest in the guest bed", zone, free: true),
+                    MorrowfastQuests.RestCommand, 's', 20);
+                actions.AddAction("RestGuestNextBand", RestSystem.RestLabel("rest", zone, nextBand: true, free: true),
+                    MorrowfastQuests.RestNextBandCommand, 'n', 19);
             }
             return true;
         }

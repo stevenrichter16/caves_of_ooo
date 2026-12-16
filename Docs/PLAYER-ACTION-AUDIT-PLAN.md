@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Compare rest durations at a drover’s bedroll and the nearby fire. Check how early the next change of light arrives, the underground names and field hearth fuel costs.
+Check whether Plant a seed here at the drover’s bedroll agrees with the soil the traveler can actually reach. Compare grass, a loose item and a fixture from the same checkpoint. Preserve existing crops and avoid broad item exclusions.
+
+## December 15 · How long will I sleep?
+
+Between a fire and a bedroll the same four hours remained until Height. The bedroll told the traveler to step onto it first. Just before Height the named wait took ten ticks versus sixty for an ordinary sleep. [Play evidence](Verification/MachineSystems/RestTiming20261215/README.md)
 
 ## December 15 · Two timber from the wreck
 

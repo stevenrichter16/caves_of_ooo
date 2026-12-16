@@ -1,3 +1,7 @@
+## December 15 · How long will I sleep?
+
+A drover’s bedroll and Sumphold’s permanent fire both offered a short rest and a named wait. Ten ticks before Height the wait was faster. Continue at Height and Dusk kept the clock, healing and next destination. All 703 focused checks passed on the targeted pass. Check planting beneath a bedroll next. [Play evidence](Verification/MachineSystems/RestTiming20261215/README.md)
+
 ## December 15 · Two timber from the wreck
 
 The same starting cart yielded two timber directly or one leather and two timber after a separate cut. Fresh Continue kept both products and the traveler entered the cleared square. Tested an older cart, active fire, surviving doused wreck and the landing post. All 1,277 focused checks passed. Private supply and branch limits are in the receipt. Next check waking time. [Play evidence](Verification/MachineSystems/CartTimber20261215/README.md)

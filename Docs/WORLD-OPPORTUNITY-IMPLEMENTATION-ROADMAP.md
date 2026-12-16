@@ -1,3 +1,7 @@
+## December 15 · How long will I sleep?
+
+Rest uses the existing clock and local light names. The same choice now makes sense when waiting for a few moments of daylight, planning a longer trip or budgeting fuel. No clock, healing or access changes. [Play evidence](Verification/MachineSystems/RestTiming20261215/README.md)
+
 ## December 15 · Two timber from the wreck
 
 The existing harvesting and cutting actions now work on a fallen cart. Taking the wood clears the path. Saving the strap first costs another turn. A burning cart can cook a meal, and a surviving doused cart can later yield wood. [Play evidence](Verification/MachineSystems/CartTimber20261215/README.md)

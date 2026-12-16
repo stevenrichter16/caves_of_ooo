@@ -19,9 +19,10 @@ namespace CavesOfOoo.Core
             zone ??= actor.SpatialZone;
             var bed = furniture?.GetPart<BedPart>();
             var refusal = Refusal(actor, furniture, zone, bed);
-            PlayerFurnitureUse.AddAction(actions, "Sleep", "sleep in bed", RestCommand, 's', 10,
+            PlayerFurnitureUse.AddAction(actions, "Sleep", RestSystem.RestLabel("sleep", zone), RestCommand, 's', 10,
                 refusal ?? ClockRefusal(RestCommand));
-            PlayerFurnitureUse.AddAction(actions, "SleepNextBand", "sleep until the next time of day", NextBandCommand, 'n', 9,
+            PlayerFurnitureUse.AddAction(actions, "SleepNextBand", RestSystem.RestLabel("sleep", zone, nextBand: true),
+                NextBandCommand, 'n', 9,
                 refusal ?? ClockRefusal(NextBandCommand));
         }
 

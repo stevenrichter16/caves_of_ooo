@@ -155,7 +155,7 @@ namespace CavesOfOoo.Core
             {
                 int advance = RestSystem.NextBandAdvance(clock.TickCount);
                 // The row names the time of day you wake in, as the sidebar names it, instead of "the next time of day".
-                string wake = WorldClock.BandName(WorldClock.GetBand(clock.TickCount + advance), WorldMap.GetDepth(zone?.ZoneID));
+                string wake = RestSystem.WakeName(zone, clock.TickCount, advance) ?? "the next time of day";
                 AddRow(actions, actor, fire, fuel, "HearthRestBand", "rest until " + wake, BandCommand, 's', 19, advance);
             }
         }
@@ -167,9 +167,10 @@ namespace CavesOfOoo.Core
             // What it will do, before you choose it: the HP it restores, and the fuel it burns (and that the fire will be out in the morning).
             var hp = actor?.GetStat("Hitpoints"); int heals = hp == null ? 0 : Math.Max(0, hp.Max - hp.Value);
             string preview = (heals > 0 ? "heals " + heals + ", " : "") + "the fire burns about " + night.Fuel + " fuel" + (night.BurnsOut ? ", then goes out" : "");
+            string duration = WorldClock.DescribeDuration(ticks);
             string hint = command == BandCommand
-                ? "Sleeps to the next time of day. You heal; the fire burns what it can and may go out."
-                : "Sleep beside the fire for a night. You heal and bleeding stops; the fire burns fuel while you sleep.";
+                ? $"Rest until the next time of day ({duration}). You heal. The fire uses fuel and may go out."
+                : $"Rest for {duration}. You heal and bleeding stops. The fire uses fuel.";
             actions.AddActionWithHint(name, label + " (" + preview + ")", command, hint, key, priority, false, ActionTime.Free);
         }
 

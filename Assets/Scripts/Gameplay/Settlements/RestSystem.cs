@@ -58,6 +58,22 @@ namespace CavesOfOoo.Core
         /// <summary>Ticks from now to the next 300-tick boundary, a full band when already on one. The single formula behind "rest until the next time of day".</summary>
         internal static int NextBandAdvance(int tick) => WorldClock.BandLengthTicks - Math.Max(0, tick) % WorldClock.BandLengthTicks;
 
+        // A change of light can come sooner than a normal rest. Quote the
+        // same interval the command will use, in the local clock's vocabulary.
+        internal static string WakeName(Zone zone, int tick, int advance) =>
+            tick < 0 || advance <= 0 || tick > int.MaxValue - advance ? null
+            : WorldClock.BandName(WorldClock.GetBand(tick + advance), WorldMap.GetDepth(zone?.ZoneID));
+
+        internal static string RestLabel(string verb, Zone zone, bool nextBand = false, bool free = false)
+        {
+            int tick = TurnManager.Active?.TickCount ?? -1;
+            int advance = nextBand ? NextBandAdvance(tick) : RestClockTurns;
+            string wake = WakeName(zone, tick, advance);
+            string action = nextBand ? verb + " until " + (wake ?? "the next time of day") : verb;
+            if (wake == null) return free ? action + " (free)" : action;
+            return action + " (" + (free ? "free, " : "") + WorldClock.DescribeDuration(advance) + ")";
+        }
+
         private static bool TryRestFor(Entity actor, Zone zone, string site, int clockAdvance, out string blockReason, InventoryTransaction transaction)
         {
             blockReason = null;

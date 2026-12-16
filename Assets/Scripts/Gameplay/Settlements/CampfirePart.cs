@@ -85,8 +85,9 @@ namespace CavesOfOoo.Core
                 PortableKindling.AddActions(queryingActor, ParentEntity, queryingZone, e.GetParameter<InventoryActionList>("Actions"));
                 if (!AllowRest || !WorldResourceActions.Nearby(queryingActor, ParentEntity, queryingZone)) return true;
                 var actions = e.GetParameter<InventoryActionList>("Actions");
-                actions?.AddAction("Rest", "rest", "RestAtCampfire", 'r', 20);
-                actions?.AddAction("RestNextBand", "rest until the next time of day", "RestUntilNextBand", 's', 19);
+                actions?.AddAction("Rest", RestSystem.RestLabel("rest", queryingZone), "RestAtCampfire", 'r', 20);
+                actions?.AddAction("RestNextBand", RestSystem.RestLabel("rest", queryingZone, nextBand: true),
+                    "RestUntilNextBand", 's', 19);
                 return true;
             }
             if (e.ID == "InventoryAction")

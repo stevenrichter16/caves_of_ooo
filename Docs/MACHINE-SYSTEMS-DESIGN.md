@@ -1,3 +1,7 @@
+## December 15 · How long will I sleep?
+
+Name the next period of light in local terms and show how long each rest takes. The next change can come sooner than the fixed rest. Finite hearths keep the sleeping cost in the hint so fuel and healing stay readable. Quoting time makes no prediction about nearby danger. [Play evidence](Verification/MachineSystems/RestTiming20261215/README.md)
+
 ## December 15 · Two timber from the wreck
 
 A snapped, abandoned wooden cart qualifies for the same two timber as a loose beam. The carried hatchet and the cart each warn that the cart will go. If a leather strap still hangs from the shaft, a separate cut can save it first. No automatic leather, working posts or active flames. [Play evidence](Verification/MachineSystems/CartTimber20261215/README.md)
