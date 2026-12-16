@@ -46,7 +46,7 @@ namespace CavesOfOoo.Core
                 PenaltyApplied = false;
                 EquipmentChangeBus.NotifyChanged(target.GetPart<PhysicsPart>()?.Equipped);
             }
-            MessageLog.Add(target.GetDisplayName() + " is repaired.");
+            ReportRemoval(target.GetDisplayName() + " is repaired.");
         }
 
         public override bool OnStack(Effect incoming)

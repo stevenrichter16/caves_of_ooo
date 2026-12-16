@@ -46,7 +46,7 @@ namespace CavesOfOoo.Core
         public override void OnRemove(Entity target)
         {
             ShiftPenalties(target, -Stacks * PenaltyPerStack);
-            MessageLog.Add(target.GetDisplayName() + " is no longer parched.");
+            ReportRemoval(target.GetDisplayName() + " is no longer parched.");
         }
 
         public override bool OnStack(Effect incoming)

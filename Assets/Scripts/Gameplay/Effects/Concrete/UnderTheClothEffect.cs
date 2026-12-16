@@ -114,19 +114,19 @@ namespace CavesOfOoo.Core
         {
             if (Withdrawn)
             {
-                MessageLog.Add("The cloth over " + target.GetDisplayName() + " is withdrawn by its host.");
+                ReportRemoval("The cloth over " + target.GetDisplayName() + " is withdrawn by its host.");
                 if (Diag.IsChannelEnabled("effect"))
                     Diag.Record("effect", "OathWithdrawn", actor: target, payload: new { host = HostId });
             }
             else if (Broken)
             {
-                MessageLog.Add("The cloth is withdrawn. Every tent will know.");
+                ReportRemoval("The cloth is withdrawn. Every tent will know.");
                 if (Diag.IsChannelEnabled("effect"))
                     Diag.Record("effect", "OathBroken", actor: target);
             }
             else
             {
-                MessageLog.Add("The third day ends. The world resumes.");
+                ReportRemoval("The third day ends. The world resumes.");
                 if (Diag.IsChannelEnabled("effect"))
                     Diag.Record("effect", "OathExpired", actor: target);
             }

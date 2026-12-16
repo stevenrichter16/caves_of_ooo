@@ -74,7 +74,7 @@ namespace CavesOfOoo.Core
         public override void OnRemove(Entity target)
         {
             UnapplyStats(target);
-            MessageLog.Add(target.GetDisplayName() + " sheds the plasma coat.");
+            ReportRemoval(target.GetDisplayName() + " sheds the plasma coat.");
         }
 
         public override bool OnStack(Effect incoming)

@@ -44,7 +44,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + "'s armor knits back together.");
+            ReportRemoval(target.GetDisplayName() + "'s armor knits back together.");
         }
 
         public override bool OnStack(Effect incoming)

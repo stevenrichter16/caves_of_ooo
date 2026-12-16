@@ -43,7 +43,7 @@ namespace CavesOfOoo.Core
             var dv = target.GetStat("DV");
             if (dv != null)
                 dv.Penalty -= DV_PENALTY;
-            MessageLog.Add(target.GetDisplayName() + " recovers from being hobbled.");
+            ReportRemoval(target.GetDisplayName() + " recovers from being hobbled.");
         }
 
         public override bool OnStack(Effect incoming)

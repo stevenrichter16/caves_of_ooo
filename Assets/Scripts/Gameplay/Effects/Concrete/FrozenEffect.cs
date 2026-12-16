@@ -170,7 +170,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " thaws.");
+            ReportRemoval(target.GetDisplayName() + " thaws.");
         }
 
         public override void OnTurnEnd(Entity target)

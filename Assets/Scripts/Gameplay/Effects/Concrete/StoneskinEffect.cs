@@ -38,7 +38,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + "'s stoneskin fades.");
+            ReportRemoval(target.GetDisplayName() + "'s stoneskin fades.");
         }
 
         public override void OnBeforeTakeDamage(Entity target, GameEvent e)

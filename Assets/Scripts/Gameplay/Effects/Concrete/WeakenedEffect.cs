@@ -36,7 +36,7 @@ namespace CavesOfOoo.Core
             var str = target.GetStat("Strength");
             if (str == null) return;
             str.Penalty -= StrPenalty;
-            MessageLog.Add($"{target.GetDisplayName()} recovers from weakness: Strength {str.Value}.");
+            ReportRemoval($"{target.GetDisplayName()} recovers from weakness: Strength {str.Value}.");
         }
 
         public override bool OnStack(Effect incoming)

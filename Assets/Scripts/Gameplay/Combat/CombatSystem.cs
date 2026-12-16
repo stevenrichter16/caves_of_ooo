@@ -933,10 +933,14 @@ namespace CavesOfOoo.Core
         public static void ApplyDamage(Entity target, Damage damage, Entity source, Zone zone)
             => ApplyDamageCore(target, damage, source, zone, default);
 
-        internal static int ApplyDamageAndGetAmount(Entity target, Damage damage, Entity source, Zone zone)
-            => ApplyDamageCore(target, damage, source, zone, default).ActualDamage;
+        // A cause is presentation-only and belongs to this hit. A reaction can
+        // commit a different death before the original call returns.
+        internal static int ApplyDamageAndGetAmount(Entity target, Damage damage, Entity source, Zone zone,
+            string periodicCause = null)
+            => ApplyDamageCore(target, damage, source, zone, default, periodicCause).ActualDamage;
 
-        private static (int ActualDamage, bool Killed) ApplyDamageCore(Entity target, Damage damage, Entity source, Zone zone, WorldAudioCombatAttempt audioAttempt)
+        private static (int ActualDamage, bool Killed) ApplyDamageCore(Entity target, Damage damage, Entity source,
+            Zone zone, WorldAudioCombatAttempt audioAttempt, string periodicCause = null)
         {
             using (PerformanceMarkers.Combat.ApplyDamage.Auto())
             {
@@ -1237,7 +1241,9 @@ namespace CavesOfOoo.Core
 
                 if (hpStat.BaseValue <= 0)
                 {
-                    HandleDeath(target, source, zone);
+                    HandleDeath(target, source, zone,
+                        announce: periodicCause == null || MessageLog.CanObserve(target),
+                        periodicCause: periodicCause);
                 }
                 else if (zone != null)
                 {
@@ -1402,7 +1408,8 @@ namespace CavesOfOoo.Core
         public static void HandleDeath(Entity target, Entity killer, Zone zone)
             => HandleDeath(target, killer, zone, announce: true);
 
-        internal static void HandleDeath(Entity target, Entity killer, Zone zone, bool announce)
+        internal static void HandleDeath(Entity target, Entity killer, Zone zone, bool announce,
+            string periodicCause = null)
         {
             if (DebugInvincibility.Blocks(target, "death", killer)) return;
             if (IsDeathHandled(target)) return;
@@ -1413,9 +1420,15 @@ namespace CavesOfOoo.Core
 
             KitchenBatchPart.BeforeOwnerInvalidated(target, zone);
 
-            string targetName = target.GetDisplayName();
-            string killerName = killer?.GetDisplayName() ?? "something";
-            if (announce) MessageLog.Add($"{targetName} is killed by {killerName}!");
+            if (announce)
+            {
+                // A delayed hit can outlive or outdistance its source. Keep the
+                // actual killer for credit and events even when only the cause is known.
+                bool nameSource = periodicCause == null || (killer != target && MessageLog.CanObserve(killer)
+                    && killer.SpatialZone == target.SpatialZone && (zone == null || killer.SpatialZone == zone));
+                string killerName = nameSource ? killer?.GetDisplayName() ?? "something" : periodicCause;
+                MessageLog.Add($"{target.GetDisplayName()} is killed by {killerName}!");
+            }
 
             // Award XP: the player as killer, or as leader of the killer's party
             // (Qud parity — a companion's kill pays its leader). AwardKillXP decides.

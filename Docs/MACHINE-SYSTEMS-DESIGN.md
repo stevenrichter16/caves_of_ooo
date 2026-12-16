@@ -1,3 +1,7 @@
+## December 16 · Explain a fatal condition without announcing recovery
+
+At Morrowfast a bite left 1 HP and acid took the last point. The fatal hit can now identify one of seven recurring causes when the credited attacker cannot be named. Keep visible credit, XP and drops. Thirty effect exit messages distinguish death from a cure or expiration. A rinse still reports success and costs two water. No new state or machine dependencies. [Play evidence](Verification/MachineSystems/CombatDefeat20261216/README.md)
+
 ## December 16 · Report only the health each effect took
 
 When a periodic effect states how much damage it dealt, use the health removed by that individual hit. A reaction may add damage or restore health. Preserve the physical cause, timing, attribution and existing structural damage rules. Only report an observable target, including a visible victim removed during a lethal hit. [Play evidence](Verification/MachineSystems/CombatDamage20261216/README.md)

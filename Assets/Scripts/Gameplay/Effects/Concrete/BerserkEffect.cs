@@ -50,7 +50,7 @@ namespace CavesOfOoo.Core
             if (str != null) str.Bonus -= STR_BONUS;
             var dv = target.GetStat("DV");
             if (dv != null) dv.Penalty -= DV_PENALTY;
-            MessageLog.Add(target.GetDisplayName() + " calms from the frenzy.");
+            ReportRemoval(target.GetDisplayName() + " calms from the frenzy.");
         }
 
         public override bool OnStack(Effect incoming)

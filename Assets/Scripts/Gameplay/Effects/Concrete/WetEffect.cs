@@ -38,7 +38,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.AddObserved(target, target.GetDisplayName() + " has dried off.");
+            ReportObservedRemoval(target, target.GetDisplayName() + " has dried off.");
             var zone = target.SpatialZone;
             var render = target.GetPart<RenderPart>();
             if (Owner != target || zone != SettlementRuntime.ActiveZone || !StationReadiness.CurrentZone(zone)

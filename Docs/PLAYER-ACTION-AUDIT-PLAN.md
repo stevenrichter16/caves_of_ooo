@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Test defeat and recovery. At Morrowfast the player saw a lethal acid hit described as being killed by something. Can the player tell what ended the run without being told about a hidden attacker? Preserve actual credit, death and drops. Compare an ordinary visible source, an unidentified one, multiple effects and recovery with both keyboard and controller. Then rotate to a different combat family.
+Switch to ranged combat. In a real encounter, compare a clear shot with blocked or out-of-range aim and absent or incompatible ammunition. Do the preview, log, time spent, actual shot, recovery and Continue agree? Check ordinary cancellation and a changing target, then rotate to another combat family.
+
+## December 16 · Explain a fatal condition without announcing recovery
+
+**Attempt** Wait while rooted, injured and corroding, then reload and use the flask. **Before** The log said something killed you, then said you could move. A dying snake also appeared to recover. **Fix** Report the immediate cause for seven recurring effects if a visible killer cannot be named. Skip the 30 affected exit messages when death removed the condition. **Example** A bite left one HP and acid took it. After loading and rinsing, the traveler was still rooted and vulnerable to bleeding. Both reload controls and two separate Continue outcomes checked. Direct unknown damage keeps the old fallback. Full regression and physical controller testing remain open. [Play evidence](Verification/MachineSystems/CombatDefeat20261216/README.md)
 
 ## December 16 · Report only the health each effect took
 

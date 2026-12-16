@@ -47,7 +47,7 @@ namespace CavesOfOoo.Core
         public override void OnRemove(Entity target)
         {
             if (target != null)
-                MessageLog.Add(target.GetDisplayName() + " recovers from the gas-poisoning.");
+                ReportRemoval(target.GetDisplayName() + " recovers from the gas-poisoning.");
         }
 
         public override void OnTurnStart(Entity target, GameEvent context)
@@ -68,7 +68,7 @@ namespace CavesOfOoo.Core
 
             var dmg = new Damage(DamagePerTurn);
             dmg.AddAttribute("Poison");
-            CombatSystem.ApplyDamage(target, dmg, DamageSource, zone);
+            CombatSystem.ApplyDamageAndGetAmount(target, dmg, DamageSource, zone, periodicCause: "poison gas");
             if (Diag.IsChannelEnabled("gas"))
                 Diag.Record("gas", "PoisonTick", DamageSource, target,
                     new { damage = DamagePerTurn, gasTypeKey = GasTypeKey });

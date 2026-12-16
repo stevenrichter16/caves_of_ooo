@@ -105,7 +105,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.AddObserved(target, target.GetDisplayName() + " is no longer burning.");
+            ReportObservedRemoval(target, target.GetDisplayName() + " is no longer burning.");
             if (CompletedNaturally && Duration == 0 && LastRemovalCause == CAUSE_DURATION_EXPIRED
                 && target.GetPart<FuelPart>() == null && target.GetStatValue("Hitpoints", 1) > 0
                 && !CombatSystem.IsDeathHandled(target) && !target.HasEffect<CharredEffect>()

@@ -19,7 +19,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + "'s skin thickens.");
+            ReportRemoval(target.GetDisplayName() + "'s skin thickens.");
         }
 
         public override void OnBeforeTakeDamage(Entity target, GameEvent e)

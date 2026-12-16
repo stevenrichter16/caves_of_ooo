@@ -170,6 +170,18 @@ namespace CavesOfOoo.Core
         /// </summary>
         public virtual void OnRemove(Entity target) { }
 
+        // Died dispatches the normal removal hooks to undo stats, light and other
+        // state. Only the effect's exit message would falsely imply recovery.
+        protected void ReportRemoval(string message)
+        {
+            if (LastRemovalCause != CAUSE_OWNER_DIED) MessageLog.Add(message);
+        }
+
+        protected void ReportObservedRemoval(Entity target, string message)
+        {
+            if (LastRemovalCause != CAUSE_OWNER_DIED) MessageLog.AddObserved(target, message);
+        }
+
         /// <summary>
         /// Report just this tick. A roll can be reduced or vetoed, and comparing
         /// HP around the whole call would include healing or damage from reactions.
@@ -185,7 +197,8 @@ namespace CavesOfOoo.Core
             // Scenery still uses hardness, destruction and spill rules. Its
             // structural HP can go negative, so cap only the displayed loss.
             int lost = structure == null
-                ? CombatSystem.ApplyDamageAndGetAmount(target, damage, source, zone)
+                ? CombatSystem.ApplyDamageAndGetAmount(target, damage, source, zone,
+                    periodicCause: kind == "acid" ? "acid corrosion" : kind == "bleed" ? "blood loss" : kind)
                 : System.Math.Min(health, DestructionSystem.RouteDamage(target, damage, source, zone, narrateStrike: false));
 
             if (subject != null)

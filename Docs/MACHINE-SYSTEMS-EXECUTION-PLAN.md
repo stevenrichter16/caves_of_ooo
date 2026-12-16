@@ -1,3 +1,7 @@
+## December 16 · Explain a fatal condition without announcing recovery
+
+The Morrowfast defeat log and recovery pass follows deb658985. A 6 HP checkpoint produced fatal acid hits of one and three. Simulated controller A and keyboard L both brought the traveler back. A rinse left nine water. Fresh Continue retained the two different results and the adjacent snake where present. The player’s own save was checked on a separate copy. All 1,426 focused cases passed. Both independent reviews completed. Private Mac only. Check ranged targeting next. [Play evidence](Verification/MachineSystems/CombatDefeat20261216/README.md)
+
 ## December 16 · Report only the health each effect took
 
 Morrowfast, 3720. A snake with one HP left now reports one point of bleeding damage. It gave 21 XP once and stayed gone after Continue. In a separate branch a 2 HP acid overstatement was reproduced. The fresh player replay correctly reported the last one and three HP on different outcomes. L restored 6 HP and the prior encounter. 734 focused passes, verified traveler copy and four matching hashes. Private Mac only. [Play evidence](Verification/MachineSystems/CombatDamage20261216/README.md)

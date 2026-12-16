@@ -113,12 +113,12 @@ namespace CavesOfOoo.Core
             // attribute set above (line 65) — uses the typed overload of
             // ApplyDamage which fires ApplyResistances. Pre-WSP7.4 this
             // was already correct (just verified during the WSP7.4 audit).
-            CombatSystem.ApplyDamage(target, damage, source: null, zone);
+            CombatSystem.ApplyDamageAndGetAmount(target, damage, null, zone, periodicCause: "electric shock");
         }
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " is no longer electrified.");
+            ReportRemoval(target.GetDisplayName() + " is no longer electrified.");
         }
 
         public override void OnTurnEnd(Entity target, GameEvent context)

@@ -165,7 +165,9 @@ namespace CavesOfOoo.Core
             if (PendingPayment || target == null) return;
             string subject = target.HasTag("Player") ? "You are" : target.GetDisplayName() + " is";
             string change = removed ? " no longer coated in " : " coated in ";
-            MessageLog.AddObserved(target, subject + change + LiquidName + ".");
+            string message = subject + change + LiquidName + ".";
+            if (removed) ReportObservedRemoval(target, message);
+            else MessageLog.AddObserved(target, message);
         }
 
         public override void OnApply(Entity target)

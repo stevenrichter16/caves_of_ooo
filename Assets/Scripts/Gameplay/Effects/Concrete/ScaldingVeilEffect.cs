@@ -43,7 +43,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + "'s veil of steam thins away.");
+            ReportRemoval(target.GetDisplayName() + "'s veil of steam thins away.");
         }
 
         public override void OnTakeDamage(Entity target, GameEvent e)

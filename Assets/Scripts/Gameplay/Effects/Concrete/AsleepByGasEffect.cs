@@ -36,7 +36,7 @@ namespace CavesOfOoo.Core
         public override void OnRemove(Entity target)
         {
             if (target != null)
-                MessageLog.Add(target.GetDisplayName() + " wakes up.");
+                ReportRemoval(target.GetDisplayName() + " wakes up.");
         }
 
         /// <summary>Wake-on-damage — canonical sleep behavior. Any

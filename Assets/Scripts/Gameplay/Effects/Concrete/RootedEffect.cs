@@ -56,7 +56,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " can move again.");
+            ReportRemoval(target.GetDisplayName() + " can move again.");
         }
 
         public override bool OnStack(Effect incoming)

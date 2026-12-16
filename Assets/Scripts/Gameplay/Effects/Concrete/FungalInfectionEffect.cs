@@ -117,7 +117,7 @@ namespace CavesOfOoo.Core
             if (PriorToughness < 0) return;
             var tough = target.GetStat("Toughness");
             if (tough != null) tough.BaseValue = PriorToughness;
-            MessageLog.Add(target.GetDisplayName() + " is cured of the fungal infection.");
+            ReportRemoval(target.GetDisplayName() + " is cured of the fungal infection.");
         }
 
         public override void OnTurnStart(Entity target, GameEvent context)
@@ -141,7 +141,7 @@ namespace CavesOfOoo.Core
                 var d = new Damage(dmg);
                 d.AddAttribute("Fungal");
                 var zone = context?.GetParameter<Zone>("Zone") ?? SettlementRuntime.ActiveZone;
-                CombatSystem.ApplyDamage(target, d, source: null, zone: zone);
+                CombatSystem.ApplyDamageAndGetAmount(target, d, null, zone, periodicCause: "fungal infection");
             }
 
             // G.8d.3 — contagion: at Blooming+ stages, the host

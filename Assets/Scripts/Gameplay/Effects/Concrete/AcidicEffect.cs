@@ -34,7 +34,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " is no longer corroding.");
+            ReportRemoval(target.GetDisplayName() + " is no longer corroding.");
         }
 
         public override void OnTurnStart(Entity target, GameEvent context)

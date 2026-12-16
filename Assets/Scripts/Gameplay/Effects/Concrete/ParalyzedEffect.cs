@@ -30,7 +30,7 @@ namespace CavesOfOoo.Core
             var dv = target.GetStat("DV");
             if (dv != null)
                 dv.Penalty -= DV_PENALTY;
-            MessageLog.Add(target.GetDisplayName() + " is no longer paralyzed.");
+            ReportRemoval(target.GetDisplayName() + " is no longer paralyzed.");
         }
 
         public override bool AllowAction(Entity target) => false;

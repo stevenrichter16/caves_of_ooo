@@ -33,7 +33,7 @@ namespace CavesOfOoo.Core
             var speed = target.GetStat("Speed");
             if (speed != null)
                 speed.Boost -= SPEED_BONUS;
-            MessageLog.Add(target.GetDisplayName() + "'s good night of sleep wears off.");
+            ReportRemoval(target.GetDisplayName() + "'s good night of sleep wears off.");
         }
 
         public override bool OnStack(Effect incoming)

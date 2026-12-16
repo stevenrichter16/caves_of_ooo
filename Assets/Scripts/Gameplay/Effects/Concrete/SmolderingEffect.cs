@@ -20,7 +20,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " stops smoldering.");
+            ReportRemoval(target.GetDisplayName() + " stops smoldering.");
         }
 
         public override void OnTurnStart(Entity target, GameEvent context)

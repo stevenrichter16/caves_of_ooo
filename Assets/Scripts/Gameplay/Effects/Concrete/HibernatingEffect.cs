@@ -105,7 +105,7 @@ namespace CavesOfOoo.Core
                 if (coldStat != null) coldStat.BaseValue = PriorColdResistance;
             }
 
-            MessageLog.Add(target.GetDisplayName() + " stirs from hibernation.");
+            ReportRemoval(target.GetDisplayName() + " stirs from hibernation.");
         }
 
         public override void OnTurnStart(Entity target, GameEvent context)

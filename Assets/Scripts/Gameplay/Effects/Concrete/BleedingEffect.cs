@@ -34,7 +34,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + (LastRemovalCause == CAUSE_SAVE_SUCCEEDED
+            ReportRemoval(target.GetDisplayName() + (LastRemovalCause == CAUSE_SAVE_SUCCEEDED
                 ? " stops bleeding naturally." : " stops bleeding."));
         }
 

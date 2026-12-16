@@ -32,7 +32,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            MessageLog.Add(target.GetDisplayName() + " is no longer poisoned.");
+            ReportRemoval(target.GetDisplayName() + " is no longer poisoned.");
         }
 
         public override void OnTurnStart(Entity target, GameEvent context)

@@ -1,3 +1,7 @@
+## December 16 · Explain a fatal condition without announcing recovery
+
+The combat pass now separates fatal condition, credited attacker and ordinary recovery. A traveler choosing between waiting and rinsing can see whether corrosion ended the fight. No changes to the original 45 requirements or their acceptance status. [Play evidence](Verification/MachineSystems/CombatDefeat20261216/README.md)
+
 ## December 16 · Report only the health each effect took
 
 Periodic damage messages use the amount lost to the hit itself. Burning scenery still uses its own hardness and structural health. No changes to production, rewards, progression or the 45 acceptance gates. [Play evidence](Verification/MachineSystems/CombatDamage20261216/README.md)
