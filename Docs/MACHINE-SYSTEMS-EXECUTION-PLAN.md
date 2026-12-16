@@ -1,3 +1,7 @@
+## December 15 · Lighting a wickrush candle
+
+At a Grovelands camp, the traveler chose between the campfire and the last fire-moss. Lighting and putting out the candle now name it correctly while the separate torch stays lit. Fresh Continue kept 47 turns of light. 725 focused checks passed. The public Mac and wider regression remain outstanding for this change. [Play evidence](Verification/MachineSystems/CandleAtCamp20261215/README.md)
+
 ## December 15 · Casting between two ponds
 
 Cast net choices now give a direction in the pack when several ponds are reachable. At a controlled bank beside Tine’s lake, two southern casts from the pack and C matched. Choosing north instead left southern stock untouched. Continue retained the fish and the separate return times. All 553 focused checks passed. Traveler copy verified. Public Mac unchanged. [Play evidence](Verification/MachineSystems/NetBank20261215/README.md)

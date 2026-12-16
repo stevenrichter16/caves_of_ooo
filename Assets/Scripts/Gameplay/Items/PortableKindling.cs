@@ -75,7 +75,7 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() =>
             {
                 state.Torch.NotifyKindling(actor);
-                MessageLog.Add("You light the torch from the lamp.");
+                MessageLog.Add($"You light the {TorchLightPart.LightName(target)} from the lamp.");
                 Diag.Record("event", "TorchLit", actor, target, new { source = wick.ID, fuel = state.Fuel.FuelMass });
             });
             return true;
@@ -87,7 +87,7 @@ namespace CavesOfOoo.Core
             var moss = Select(actor, target, zone); if (moss == null) return;
             var at = zone.GetEntityCell(actor);
             string command = Prefix + E(zone.ZoneID) + "|" + at.X + "|" + at.Y + "|" + E(target.ID) + "|" + E(moss.ID) + "|" + Count(moss) + "|" + E(state.Key);
-            string name = state.Torch != null ? InventoryPart.GetUnitDisplayName(target) : "coals";
+            string name = state.Torch != null ? TorchLightPart.LightName(target) : "coals";
             var row = actions.AddActionWithHint("KindleFuel", "light " + name + " (1 fire-moss)", command,
                 state.Hearth != null ? "Lights the coals for cooking. Uses one dry fire-moss."
                     : "Spends one dry fire-moss to start the existing fuel. Adds no fuel; a nearby flame or usable flint is preferred.", '\0', 18, false, ActionTime.OneAction);
@@ -111,11 +111,12 @@ namespace CavesOfOoo.Core
             int insertAt = rows.FindIndex(Replaces);
             rows.RemoveAll(Replaces);
             if (insertAt < 0) insertAt = rows.Count;
+            string targetName = state.Torch != null ? TorchLightPart.LightName(target) : target.GetDisplayName();
             foreach (var source in sources)
             {
                 bool moss = source.BlueprintName == "FireMoss";
                 string label = "use " + (moss ? source.GetDisplayName() + " (spends 1)" : IgnitionSources.Label(source))
-                    + " on the " + target.GetDisplayName();
+                    + " on the " + targetName;
                 string command = (moss ? ChosenMoss : ChosenFlame) + E(zone.ZoneID) + "|" + state.Origin.X + "|"
                     + state.Origin.Y + "|" + E(target.ID) + "|" + E(source.ID) + "|" + (moss ? Count(source).ToString(CultureInfo.InvariantCulture) : FlameCount(source))
                     + "|" + E(state.Key);
@@ -257,7 +258,8 @@ namespace CavesOfOoo.Core
             {
                 if (state.Torch != null) state.Torch.NotifyKindling(actor);
                 else { target.GetPart<HearthGlowPart>()?.SyncLight(); ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(target), "KindlingLit"); }
-                MessageLog.Add("You spend one fire-moss to light the " + (state.Torch != null ? "torch" : "coals") + ". Its own fuel keeps it burning.");
+                string name = state.Torch != null ? TorchLightPart.LightName(target) : "coals";
+                MessageLog.Add($"You spend one fire-moss to light the {name}. Its own fuel keeps it burning.");
                 Diag.Record("event", "KindlingLit", actor, target, new { source = moss.ID, remaining = count - 1 });
             });
             return true;
@@ -294,7 +296,7 @@ namespace CavesOfOoo.Core
                     ZoneRenderHooks.MarkCellDirty(state.TargetCell, "KindlingLit");
                 }
                 string sourceName = InventoryPart.GetUnitDisplayName(source);
-                MessageLog.Add(state.Torch != null ? "You light the " + target.GetDisplayName() + " with " + source.GetDisplayName() + "."
+                MessageLog.Add(state.Torch != null ? $"You light the {TorchLightPart.LightName(target)} with {source.GetDisplayName()}."
                     : anchor != null ? $"You light the coals from the nearby {sourceName}."
                     : striker != null ? $"You light the coals with the {sourceName}. {striker.Strikes} " + (striker.Strikes == 1 ? "strike" : "strikes") + " left."
                     : $"You light the coals from your {sourceName}.");

@@ -12,6 +12,9 @@ namespace CavesOfOoo.Core
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<TorchLightPart>() == this
             && (PortableKindling.OwnsReceipt(ParentEntity, command) || PublicLampWicks.Owns(command));
         public const string LightCommand = "LightTorch", ExtinguishCommand = "ExtinguishTorch";
+        internal static string LightName(Entity target)
+            => StorageLabels.WithMark(target, InventoryPart.GetUnitDisplayName(target));
+
         internal static bool IsLightCommand(string command) => command == LightCommand
             || command?.StartsWith(LightCommand + "|", StringComparison.Ordinal) == true;
         // Preserve the direct command for ordinary callers. A player who saw a
@@ -103,7 +106,7 @@ namespace CavesOfOoo.Core
             if (actions == null || zone == null) return;
             bool lit = ParentEntity.GetPart<LightSourcePart>()?.Enabled == true;
             if (!CanTend(actor, zone, true)) return;
-            string name = InventoryPart.GetUnitDisplayName(ParentEntity);
+            string name = LightName(ParentEntity);
             if (lit)
             {
                 actions.AddAction("Extinguish", "extinguish " + name, ExtinguishCommand, 'l', 15);
@@ -152,18 +155,18 @@ namespace CavesOfOoo.Core
         {
             if (actor == null || CombatSystem.IsDeathHandled(actor)
                 || (actor.GetStat("Hitpoints") is Stat hp && hp.Value <= 0))
-                return Reject(actor, "actor_dead", "You cannot use a torch right now.");
+                return Reject(actor, "actor_dead", "You cannot use this light right now.");
             bool extinguishing = command == ExtinguishCommand;
             if (!CanTend(actor, zone, extinguishing)) return Reject(actor, "not_accessible", extinguishing
-                ? "Choose one lit torch in your pack, in your hand, or on the ground beside you."
-                : "Hold one torch or stand beside it to light it.");
+                ? "Choose one lit item in your pack, in your hand or on the ground beside you."
+                : "Hold it or stand beside it to light it.");
             var light = ParentEntity.GetPart<LightSourcePart>();
             var fuel = ParentEntity.GetPart<FuelPart>();
             var thermal = ParentEntity.GetPart<ThermalPart>();
             if (light == null || thermal == null || fuel == null)
-                return Reject(actor, "invalid_torch", "That torch cannot be used.");
+                return Reject(actor, "invalid_torch", "This light cannot be used.");
             bool lighting = IsLightCommand(command);
-            if (light.Enabled == lighting) return Reject(actor, "already_set", lighting ? "The torch is already lit." : "The torch is already out.");
+            if (light.Enabled == lighting) return Reject(actor, "already_set", lighting ? "It is already lit." : "It is already out.");
             Entity source = null;
             if (lighting)
             {
@@ -178,8 +181,8 @@ namespace CavesOfOoo.Core
             {
                 if (!transaction.TryClaim(actor, actor, command) || !transaction.TryClaim(ParentEntity, actor, command)
                     || (source != null && !transaction.TryClaim(source, actor, command)))
-                    return Reject(actor, "in_progress", "That torch is already being used.");
-                if (source != null && !IgnitionSources.Consume(actor, source, transaction, "torch")) return Reject(actor, "no_fire", "Stand beside a burning fire to light the torch.");
+                    return Reject(actor, "in_progress", "This light is already in use.");
+                if (source != null && !IgnitionSources.Consume(actor, source, transaction, "torch")) return Reject(actor, "no_fire", "Stand beside a burning fire to light it.");
                 bool wasEnabled = light.Enabled;
                 float oldTemperature = thermal.Temperature;
                 var effects = ParentEntity.GetPart<StatusEffectsPart>();
@@ -211,7 +214,8 @@ namespace CavesOfOoo.Core
                 transaction.AfterCommit(() => { EquipmentChangeBus.NotifyChanged(actor); InvalidateLooseCell(); });
                 transaction.AfterCommit(() => Diag.Record("event", lighting ? "TorchLit" : "TorchExtinguished", actor, ParentEntity,
                     new { fuel = fuel.FuelMass }));
-                transaction.AfterCommit(() => MessageLog.Add(lighting ? "You light the torch." : "You extinguish the torch."));
+                string name = LightName(ParentEntity);
+                transaction.AfterCommit(() => MessageLog.Add(lighting ? $"You light the {name}." : $"You extinguish the {name}."));
                 if (own) transaction.Commit();
                 return true;
             }

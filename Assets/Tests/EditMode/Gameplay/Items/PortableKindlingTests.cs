@@ -361,6 +361,53 @@ namespace CavesOfOoo.Tests
             var t = Torch(); Moss(2); if (source == "flame") Place("Campfire", 9, 10); else Carry("FlintStriker");
             Assert.False(Actions(t).Any(a => a.Command.StartsWith(Prefix))); Assert.True(Act(t, "LightTorch")); Assert.AreEqual(2, PackCount("FireMoss"));
         }
+        [Test]
+        public void TheReceiptNamesTheLightThatActuallyChanged(
+            [Values("Torch", "WickrushCandle")] string blueprint,
+            [Values("flame", "flint", "moss")] string source)
+        {
+            var target = blueprint == "Torch" ? Torch() : Place(blueprint);
+            string name = blueprint == "Torch" ? "torch" : "wickrush candle";
+            var fuel = target.GetPart<FuelPart>();
+            float before = fuel.FuelMass;
+            Moss(2);
+            if (source == "flame") Place("Campfire", 9, 10);
+            if (source == "flint") Carry("FlintStriker");
+            var light = Actions(target).Single(a => a.Name == (source == "moss" ? "KindleFuel" : "Light") && !a.IsDisabled);
+            StringAssert.Contains(name, light.Display);
+            MessageLog.Clear();
+            Assert.True(Act(target, light.Command));
+            Assert.True(target.GetPart<TorchLightPart>().ControlledFlameActive);
+            Assert.AreEqual(source == "moss" ? 1 : 2, PackCount("FireMoss"));
+            Assert.AreEqual(before, fuel.FuelMass);
+            string result = source == "moss" ? "You spend one fire-moss to light the " : "You light the ";
+            Assert.That(MessageLog.GetRecent(4).Any(text => text.StartsWith(result + name + ".")), string.Join(" / ", MessageLog.GetRecent(4)));
+            Assert.True(Act(target, "ExtinguishTorch"));
+            CollectionAssert.Contains(MessageLog.GetRecent(3), $"You extinguish the {name}.");
+            Assert.False(target.GetPart<LightSourcePart>().Enabled);
+            Assert.AreEqual(before, fuel.FuelMass);
+        }
+
+        [Test]
+        public void AColdCandleKeepsItsMarkAndCannotAnnounceAnUnpaidFlame()
+        {
+            var candle = Place("WickrushCandle");
+            candle.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Garden" });
+            var moss = Moss(1);
+            var offered = Actions(candle).Single(a => a.Name == "KindleFuel");
+            StringAssert.Contains("wickrush candle [Garden]", offered.Display);
+            Assert.True(Pack.RemoveObject(moss));
+            MessageLog.Clear();
+            Assert.False(Act(candle, offered.Command));
+            Assert.False(candle.GetPart<LightSourcePart>().Enabled);
+            Assert.False(MessageLog.GetRecent(6).Any(m => m.StartsWith("You spend one fire-moss")));
+            Moss(1);
+            Assert.True(Act(candle, Quote(candle)));
+            Assert.True(MessageLog.GetRecent(3).Any(m => m.Contains("wickrush candle [Garden]")));
+            Assert.True(Act(candle, "ExtinguishTorch"));
+            CollectionAssert.Contains(MessageLog.GetRecent(3), "You extinguish the wickrush candle [Garden].");
+        }
+
         [Test] public void WornFlintDoesNotHideMossFallback()
         { var t = Torch(); Carry("FlintStriker").GetPart<FlintStrikerPart>().Strikes = 0; Moss(); Assert.True(Act(t, Quote(t))); }
         [Test] public void UnquotedLegacyCommandsCannotSpendMoss()

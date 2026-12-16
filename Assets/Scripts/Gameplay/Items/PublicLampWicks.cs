@@ -37,8 +37,9 @@ namespace CavesOfOoo.Core
                             + "|" + Uri.EscapeDataString(lamp.ID);
                         bool hasOwnMenu = lamp.HasPart<PlaceConditionLightPart>();
                         string name = hasOwnMenu ? lamp.GetDisplayName() : "desk lamp";
-                        var row = actions.AddActionWithHint("LightTorchAtWick", "light torch from the " + name, command,
-                            "Your torch uses its own fuel.", '\0', 25, false, ActionTime.OneAction);
+                        string light = TorchLightPart.LightName(torch);
+                        var row = actions.AddActionWithHint("LightTorchAtWick", $"light {light} from the {name}", command,
+                            "The lamp stays lit. The item uses its own fuel.", '\0', 25, false, ActionTime.OneAction);
                         if (!hasOwnMenu) row.AtEntity(zone, lamp);
                     }
                 }

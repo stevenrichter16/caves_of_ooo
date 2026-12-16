@@ -2118,6 +2118,40 @@ namespace CavesOfOoo.Tests
             Assert.False(UseSlipWick(zone, lamp, row).Success);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ASlipWickNamesTheCandleFromBothEnds(bool loose)
+        {
+            var (manager, zone, lamp) = ApproachSlipEastLamp();
+            manager.SettlementManager.SetCondition(SlipZone, SlipLamps, true);
+            var candle = factory.CreateEntity("WickrushCandle");
+            if (loose)
+            {
+                var at = zone.GetEntityCell(player);
+                Assert.True(zone.AddEntity(candle, at.X, at.Y));
+            }
+            else
+            {
+                Assert.True(player.GetPart<InventoryPart>().AddObject(candle));
+                Assert.True(InventorySystem.Equip(player, candle));
+            }
+            float fuel = candle.GetPart<FuelPart>().FuelMass;
+            var lampRow = QuoteSlipWick(zone, lamp);
+            var itemRow = InventorySystem.GetActions(player, candle).Single(r => r.Name == LightTorchAtWick
+                && r.Command.EndsWith("|" + Uri.EscapeDataString(lamp.ID), StringComparison.Ordinal));
+            foreach (var row in new[] { lampRow, itemRow })
+            {
+                StringAssert.Contains("wickrush candle", row.Display);
+                StringAssert.DoesNotContain("torch", row.Hint);
+            }
+            if (loose) Assert.True(UseSlipWick(zone, lamp, lampRow).Success);
+            else Assert.True(InventorySystem.PerformAction(player, candle, itemRow.Command, zone));
+            Assert.True(candle.GetPart<TorchLightPart>().ControlledFlameActive);
+            Assert.AreEqual(fuel, candle.GetPart<FuelPart>().FuelMass);
+            Assert.True(lamp.GetPart<LightSourcePart>().Enabled);
+            CollectionAssert.Contains(MessageLog.GetRecent(5), "You light the wickrush candle from the lamp.");
+        }
+
         [Test]
         public void ASlipWickNeedsTheVisibleLampAndAReadyTorch()
         {

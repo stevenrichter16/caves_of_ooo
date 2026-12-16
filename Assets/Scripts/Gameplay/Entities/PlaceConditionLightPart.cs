@@ -105,10 +105,10 @@ namespace CavesOfOoo.Core
                 var torchCell = zone.GetEntityCell(torch);
                 string location = torchCell != null ? $"at ({torchCell.X}, {torchCell.Y})"
                     : $"in {pack?.FindEquippedBodyPart(torch)?.GetDisplayName() ?? "hand"}";
-                string label = $"light torch {location} from the lamp ({torch.GetPart<FuelPart>().FuelMass:0.#} fuel)";
+                string label = $"light {TorchLightPart.LightName(torch)} {location} from the lamp ({torch.GetPart<FuelPart>().FuelMass:0.#} fuel)";
                 if (!labels.Add(label)) continue;
                 actions.AddActionWithHint("LightTorchAtWick", label, command,
-                    "One action. Your torch burns its own fuel. The lamp keeps burning.", '\0', 25, false, ActionTime.OneAction);
+                    "One action. The lamp stays lit. The item uses its own fuel.", '\0', 25, false, ActionTime.OneAction);
             }
         }
 

@@ -1,3 +1,7 @@
+## December 15 · Lighting a wickrush candle
+
+Wickrush already yields a portable candle. Its ignition and extinguishing messages now follow that candle, even with a lit torch in the pack. The same rule covers borrowing a flame at a lamp. No change to crafting, fuel rates or machine status. [Play evidence](Verification/MachineSystems/CandleAtCamp20261215/README.md)
+
 ## December 15 · Casting between two ponds
 
 Catching the same fish can leave a different pond ready for a second cast. The carried net identifies the bank before the traveler spends a turn. The same stock still supports traps. No new catch, replenishment rule or machine acceptance. [Play evidence](Verification/MachineSystems/NetBank20261215/README.md)

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At an outdoor camp, light a wickrush candle with a second light nearby. Can the traveler tell which light caught and which one went out from the confirmation? Compare ignition sources and the ordinary torch. Preserve the cost and fuel of each.
+In a cave, can you reread several older soundings from the rod without waking anything or spending another turn? Check whether a full log is readable and survives Continue. Reuse the earlier single-reading and hearing proof.
+
+## December 15 · Lighting a wickrush candle
+
+C offered the right candle but named a torch after spending fire-moss or putting the candle out. Both shipped lights now use their own name and mark in menus and results. Covered flame, flint, moss, both sides of the lamp interaction and backing out without spending anything. [Play evidence](Verification/MachineSystems/CandleAtCamp20261215/README.md)
 
 ## December 15 · Casting between two ponds
 

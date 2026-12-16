@@ -1,3 +1,7 @@
+## December 15 · Lighting a wickrush candle
+
+A candle grown from wickrush and a torch share a way of catching fire. Keep the chosen light’s own name and mark in the offer and in the result. A lamp, a campfire or a pinch of fire-moss can start the flame. The light still burns its own fuel. [Play evidence](Verification/MachineSystems/CandleAtCamp20261215/README.md)
+
 ## December 15 · Casting between two ponds
 
 Two ponds may offer the same fish. Only the pack needs to tell the traveler which shoal each cast will disturb. Use a visible adjoining water tile for direction and preserve the pond’s shared supply and the existing C and lesson labels. [Play evidence](Verification/MachineSystems/NetBank20261215/README.md)
