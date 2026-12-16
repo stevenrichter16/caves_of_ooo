@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-A thrown flask beneath a visible snake can be recovered diagonally. The pickup list hides its fill and F1 Info did nothing. Recheck the exact offered pile across neighboring cells, other items, underfoot and restricted sources. Protect undisclosed objects and avoid spending a turn on inspection. See CombatQuickThrow20261216/next-try.log in the local run folder.
+At Morrowfast, a thrown flask cost the southeast snake 1 HP. A separate automatic response killed the southern snake. Compare what a traveler can learn about the attacker and the response in a crowd versus a lone threat. Check the actual trigger, target, cost and aftermath before deciding whether anything needs to change. Use CombatPile20261216/next-question.txt in the local run folder.
+
+## December 16 · Inspect the pile under a nearby creature
+
+After a throw, C and southeast let you take a visible flask beneath a snake. The row showed no fill and pressing F1 did nothing unless you were standing on that tile. The list and Info now recognize the exact offered pile and still reject out-of-reach, hidden and moved sources. The 11/12 flask can be left in place or recovered in one action. The current count excludes explicitly invisible neighbors. [Play evidence](Verification/MachineSystems/CombatPile20261216/README.md)
 
 ## December 16 · Return to the chosen throwable
 

@@ -2097,13 +2097,15 @@ namespace CavesOfOoo.Rendering
             _inputState = InputState.ContainerPickerOpen;
         }
 
-        private void OpenPickup(List<Entity> items)
+        private void OpenPickup(List<Entity> items) => OpenPickupAt(items, CurrentZone?.GetEntityCell(PlayerEntity));
+
+        private void OpenPickupAt(List<Entity> items, Cell origin)
         {
             if (PickupUI == null) return;
             EnterCenteredPopupOverlayView();
             PickupUI.PlayerEntity = PlayerEntity;
             PickupUI.CurrentZone = CurrentZone;
-            PickupUI.Open(items);
+            PickupUI.OpenGroundPile(items, origin);
             _inputState = InputState.PickupOpen;
         }
 
@@ -3494,7 +3496,7 @@ namespace CavesOfOoo.Rendering
                     _inputState = _worldActionMenuReturnState;
                     return;
                 }
-                OpenPickup(pileItems);
+                OpenPickupAt(pileItems, cell);
                 // OpenPickup transitions to PickupOpen and enters the
                 // overlay camera itself; ClosePickup ends the turn if
                 // anything was actually taken.

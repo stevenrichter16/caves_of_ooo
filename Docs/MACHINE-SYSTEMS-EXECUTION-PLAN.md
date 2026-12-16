@@ -1,3 +1,7 @@
+## December 16 · Inspect the pile under a nearby creature
+
+CombatPile20261216 revisits the dropped flask from CombatQuickThrow20261216. Inspecting beside the snake costs no time. The retained source also covers whole-stack pickup and Take All across callbacks. 703 focused cases passed, including inspection of 384 visible takeable types. This is a private Mac verification. Next compare the automatic response to another attacker. [Play evidence](Verification/MachineSystems/CombatPile20261216/README.md)
+
 ## December 16 · Return to the chosen throwable
 
 The private Mac replay in CombatQuickThrow20261216 distinguishes choosing a flask from selecting it in inventory. The first returns to the quick list and the second to inventory. A full-length label and the contents fit alongside the targeting controls. The original flask was recovered from beneath a snake after Continue. The matched tonic branch reached three bodies. All 342 focused checks passed. The diagonal pickup information issue remains separate. [Play evidence](Verification/MachineSystems/CombatQuickThrow20261216/README.md)

@@ -169,7 +169,7 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < cell.Objects.Count; i++)
             {
                 var obj = cell.Objects[i];
-                if (obj == null || obj == excludeActor) continue;
+                if (obj == null || obj == excludeActor || obj.GetPart<RenderPart>()?.Visible == false) continue;
                 var physics = obj.GetPart<PhysicsPart>();
                 if (physics != null && physics.Takeable)
                     result.Add(obj);

@@ -1,3 +1,7 @@
+## December 16 · Inspect the pile under a nearby creature
+
+The same visible-source check covers every offered ground type and all eight neighboring directions. The exact pile stays attached to the menu until it closes. A lost or changed source gets no new detail or substitute transfer. These are transient interaction checks with no saved data changes. [Play evidence](Verification/MachineSystems/CombatPile20261216/README.md)
+
 ## December 16 · Return to the chosen throwable
 
 Keep action origin separate from the cursor’s starting position. Test the same physical object through each entry and exit, then check a stack that breaks on impact. This changes no vendor, freight, fitting, save or action-cost rule. [Play evidence](Verification/MachineSystems/CombatQuickThrow20261216/README.md)

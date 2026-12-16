@@ -58,6 +58,12 @@ namespace CavesOfOoo.Rendering
         private Entity _sourceContainer;
         private ContainerPart _openedStorage;
         private Cell _openedStorageCell;
+        private Cell _openedPileCell;
+        private Entity _pileViewer;
+
+        private bool PileRowCurrent(Entity item) => _openedPileCell == null ||
+            (_pileViewer == PlayerEntity && InventoryDecisionDetails.CanInspectLoot(
+                PlayerEntity, CurrentZone, item, null, _openedPileCell));
         private bool _depositing;
         private readonly List<(string Heading, int ItemIndex, int ShortcutIndex)> _storageRows = new();
 
@@ -97,7 +103,7 @@ namespace CavesOfOoo.Rendering
             if (_depositing || !_isOpen || _cursorIndex < 0 || _cursorIndex >= RowCount
                 || _openedStorage != null && !StorageAccessible()) return false;
             int index = RowAt(_cursorIndex).ItemIndex;
-            return index >= 0 && index < _items.Count
+            return index >= 0 && index < _items.Count && PileRowCurrent(_items[index])
                 && TakeOneCommand.CanOffer(PlayerEntity, CurrentZone, _items[index], _sourceContainer);
         }
 
@@ -134,8 +140,9 @@ namespace CavesOfOoo.Rendering
             int itemIndex = RowAt(_cursorIndex).ItemIndex;
             if (itemIndex < 0) return null;
             var item = _items[itemIndex];
+            if (!PileRowCurrent(item)) return null;
             string details = _depositing ? InventoryDecisionDetails.Container(PlayerEntity, CurrentZone, _sourceContainer, item)
-                : InventoryDecisionDetails.Loot(PlayerEntity, CurrentZone, item, _sourceContainer);
+                : InventoryDecisionDetails.LootFromSource(PlayerEntity, CurrentZone, item, _sourceContainer, _openedPileCell);
             return string.IsNullOrEmpty(details) ? null : details
                 + (string.IsNullOrEmpty(_statusMessage) ? "" : "\n\n" + (_depositing ? "" : "Last take result: ") + _statusMessage);
         }
@@ -167,7 +174,11 @@ namespace CavesOfOoo.Rendering
         /// via TakeFromContainerCommand instead of from the ground. The passed
         /// item list should typically be <c>container.GetPart&lt;ContainerPart&gt;().Contents</c>.
         /// </summary>
-        public void Open(List<Entity> items, Entity sourceContainer)
+        public void Open(List<Entity> items, Entity sourceContainer) => OpenList(items, sourceContainer, null);
+
+        internal void OpenGroundPile(List<Entity> items, Cell origin) => OpenList(items, null, origin);
+
+        private void OpenList(List<Entity> items, Entity sourceContainer, Cell origin)
         {
             var container = sourceContainer?.GetPart<ContainerPart>();
             var storage = container?.OffersStorageView == true ? container : null;
@@ -175,6 +186,8 @@ namespace CavesOfOoo.Rendering
             _isOpen = true;
             _items = new List<Entity>(items);
             _sourceContainer = sourceContainer;
+            _openedPileCell = origin;
+            _pileViewer = origin == null ? null : PlayerEntity;
             _openedStorage = storage;
             _openedStorageCell = storage != null ? CurrentZone?.GetEntityCell(sourceContainer) : null;
             _depositing = storage != null && storage.Contents.Count == 0 && StorageAccessible();
@@ -201,6 +214,8 @@ namespace CavesOfOoo.Rendering
             _sourceContainer = null;
             _openedStorage = null;
             _openedStorageCell = null;
+            _openedPileCell = null;
+            _pileViewer = null;
             _depositing = false;
             _storageRows.Clear();
         }
@@ -520,6 +535,8 @@ namespace CavesOfOoo.Rendering
 
         private string ChoiceName(Entity item, bool includeStackCount)
         {
+            if (_openedPileCell != null)
+                return PileRowCurrent(item) ? StorageLabels.ChoiceName(item, includeStackCount) : "Unavailable";
             bool disclosed = (_openedStorage == null || StorageAccessible()) && (_depositing
                 ? WorldResourceActions.Carried(PlayerEntity, item, single: false)
                 : InventoryDecisionDetails.CanInspectLoot(PlayerEntity, CurrentZone, item, _sourceContainer));
@@ -529,6 +546,12 @@ namespace CavesOfOoo.Rendering
         private string StatusLine(out bool warning)
         {
             warning = false;
+            if (_openedPileCell != null && _cursorIndex >= 0 && _cursorIndex < RowCount &&
+                !PileRowCurrent(_items[RowAt(_cursorIndex).ItemIndex]))
+            {
+                warning = true;
+                return "This item is no longer available here.";
+            }
             if (!string.IsNullOrEmpty(_statusMessage))
             {
                 warning = !_storedSuccessfully;
@@ -591,6 +614,11 @@ namespace CavesOfOoo.Rendering
             if (item == null)
                 return false;
 
+            if (!PileRowCurrent(item))
+            {
+                errorMessage = "This item is no longer available here.";
+                return false;
+            }
             InventoryCommandResult result;
             if (_sourceContainer != null)
             {
@@ -602,7 +630,7 @@ namespace CavesOfOoo.Rendering
             else
             {
                 result = InventorySystem.ExecuteCommand(
-                    new PickupCommand(item),
+                    new PickupCommand(item, _openedPileCell),
                     PlayerEntity,
                     CurrentZone);
             }
@@ -717,7 +745,8 @@ namespace CavesOfOoo.Rendering
                             selected ? QudColorParser.White : QudColorParser.Gray);
                     }
 
-                    InventoryItemIcons.Paint(Tilemap, new Vector3Int(_worldOriginX + 5, _worldTopY - rowY, 0), item);
+                    if (PileRowCurrent(item))
+                        InventoryItemIcons.Paint(Tilemap, new Vector3Int(_worldOriginX + 5, _worldTopY - rowY, 0), item);
 
                     // Item name + stack count
                     string name = ChoiceName(item, includeStackCount: true);
@@ -800,10 +829,11 @@ namespace CavesOfOoo.Rendering
                     continue;
                 }
                 Entity item = _items[row.ItemIndex];
-                int units = item.GetPart<StackerPart>()?.StackCount ?? 1;
+                bool available = PileRowCurrent(item);
+                int units = available ? item.GetPart<StackerPart>()?.StackCount ?? 1 : 0;
                 char key = MenuShortcutMap.Positional(row.ShortcutIndex, closesWithG: true);
                 _ledgerView.Row(LedgerRowBounds(i), ChoiceName(item, includeStackCount: false), index == _cursorIndex,
-                    key == '\0' ? null : key.ToString(), units > 1 ? "×" + units : null, icon: InventoryItemIcons.For(item));
+                    key == '\0' ? null : key.ToString(), units > 1 ? "×" + units : null, icon: available ? InventoryItemIcons.For(item) : null);
             }
 
             if (counterHeight > 0)

@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -96,6 +97,146 @@ namespace CavesOfOoo.Tests
             Close(); Assert.AreEqual("Normal", State); Assert.False(input.InventoryUI.IsOpen);
             Assert.False(input.ZoneRenderer.Paused, "Returning to Normal must let the current world render again.");
         }
+        Entity OpenFieldPile(int dx, int dy, string blueprint = "LiquidFlask")
+        {
+            var item = factory.CreateEntity(blueprint);
+            item.GetPart<RenderPart>().DisplayName = "PILE_SAMPLE";
+            var cell = zone.GetCell(10 + dx, 10 + dy);
+            cell.Explored = cell.IsVisible = true;
+            zone.AddEntity(item, cell.X, cell.Y);
+            Call("ExecuteWorldActionSelection", new InventoryAction("ViewPile", "take item (1)",
+                WorldInteractionSystem.ViewPileCommand), item, cell, true);
+            Assert.AreEqual("PickupOpen", State);
+            return item;
+        }
+
+        string PileName(Entity item) => (string)typeof(PickupUI).GetMethod("ChoiceName", Private)
+            .Invoke(input.PickupUI, new object[] {item, true});
+
+        [TestCase(-1,-1)] [TestCase(0,-1)] [TestCase(1,-1)]
+        [TestCase(-1,0)]  [TestCase(0,0)]  [TestCase(1,0)]
+        [TestCase(-1,1)]  [TestCase(0,1)]  [TestCase(1,1)]
+        public void OfferedPileShowsCurrentContentsAndFreeInfoAtAllNinePositions(int dx, int dy)
+        {
+            int tick = turns.TickCount, energy = turns.GetEnergy(actor);
+            var item = OpenFieldPile(dx, dy);
+            item.GetPart<PhysicsPart>().Weight = 10000;
+            StringAssert.Contains("empty", PileName(item));
+            if (dx != 0 || dy != 0) Assert.IsNull(InventoryDecisionDetails.Loot(actor, zone, item, null));
+            Call("OpenPickupDetailsReader");
+            Assert.AreEqual("AnnouncementOpen", State);
+            StringAssert.Contains("PILE_SAMPLE", Read());
+            Close();
+            Assert.AreEqual("PickupOpen", State);
+            Assert.AreEqual(tick, turns.TickCount);
+            Assert.AreEqual(energy, turns.GetEnergy(actor));
+            Assert.AreSame(zone.GetCell(10+dx,10+dy), zone.GetEntityCell(item));
+            Assert.False(input.PickupUI.PickedUpAny);
+        }
+
+        [TestCase("other neighbor")] [TestCase("underfoot")] [TestCase("unexplored")]
+        [TestCase("fog")] [TestCase("concealed")] [TestCase("lost reach")]
+        [TestCase("other actor")] [TestCase("no longer takeable")] [TestCase("removed")]
+        public void StalePileNeverFollowsOrDisclosesItsFormerItem(string change)
+        {
+            var item = OpenFieldPile(1,1);
+            var cell = zone.GetCell(11,11);
+            if (change == "other neighbor" || change == "underfoot")
+            {
+                zone.GetCell(11,10).Explored = zone.GetCell(11,10).IsVisible = true;
+                zone.RemoveEntity(item);
+                zone.AddEntity(item,change=="underfoot"?10:11,10);
+                zone.AddEntity(factory.CreateEntity("LiquidFlask"),11,11);
+            }
+            else if (change == "unexplored") cell.Explored = false;
+            else if (change == "fog") cell.IsVisible = false;
+            else if (change == "concealed") item.GetPart<RenderPart>().Visible = false;
+            else if (change == "lost reach") { zone.RemoveEntity(actor); zone.AddEntity(actor, 8,8); }
+            else if (change == "no longer takeable") item.GetPart<PhysicsPart>().Takeable = false;
+            else if (change == "other actor")
+            {
+                var other = factory.CreateEntity("Player"); zone.AddEntity(other, 11,10);
+                input.PickupUI.PlayerEntity = other;
+            }
+            else zone.RemoveEntity(item);
+            Assert.IsNull(input.PickupUI.SelectedDecisionDetails());
+            StringAssert.DoesNotContain("PILE_SAMPLE", PileName(item));
+            Call("OpenPickupDetailsReader");
+            Assert.AreEqual("PickupOpen", State);
+            Assert.False(input.PickupUI.PickedUpAny);
+        }
+
+        [Test] public void EveryVisibleTakeableKindInAnOfferedAdjacentPileCanBeInspected()
+        {
+            int count = 0;
+            var cell = zone.GetCell(11,10);
+            cell.IsVisible = cell.Explored = true;
+            foreach (var bp in factory.Blueprints.Values.ToArray())
+            {
+                if (!bp.Parts.ContainsKey("Physics") || !bp.Parts.ContainsKey("Render")) continue;
+                var item = factory.CreateEntity(bp.Name);
+                if (item?.GetPart<PhysicsPart>()?.Takeable != true || item.GetPart<RenderPart>()?.Visible != true
+                    || (item.GetPart<StackerPart>()?.StackCount ?? 1) <= 0) continue;
+                zone.AddEntity(item,11,10);
+                try
+                {
+                    Call("ExecuteWorldActionSelection", new InventoryAction("ViewPile", "take item (1)",
+                        WorldInteractionSystem.ViewPileCommand), item, cell, true);
+                    Assert.That(input.PickupUI.SelectedDecisionDetails(), Is.Not.Null.And.Not.Empty, bp.Name);
+                    count++;
+                    input.PickupUI.Close();
+                }
+                finally { zone.RemoveEntity(item); }
+            }
+            TestContext.WriteLine($"Checked {count} visible takeable blueprints.");
+            Assert.Greater(count, 100);
+        }
+
+        sealed class ChangePile : Part
+        {
+            public string Event;
+            public Action Change;
+            public bool Fired;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (!Fired && e.ID == Event) { Fired = true; Change(); }
+                return true;
+            }
+        }
+
+        [TestCase(false,false)] [TestCase(true,false)] [TestCase(false,true)] [TestCase(true,true)]
+        public void WholePileTakeRechecksTheOfferedCellAfterPickupHooks(bool all, bool conceal)
+        {
+            var item = OpenFieldPile(1,1);
+            var change = new ChangePile {
+                Event = conceal ? "BeforeBeingPickedUp" : "BeforePickup",
+                Change = () => {
+                    if (conceal) item.GetPart<RenderPart>().Visible = false;
+                    else { zone.RemoveEntity(item); zone.AddEntity(item, 10,10); }
+                }
+            };
+            (conceal ? item : actor).AddPart(change);
+            typeof(PickupUI).GetMethod(all ? "TakeAll" : "PickupItem", Private)
+                .Invoke(input.PickupUI, all ? null : new object[] { 0 });
+            Assert.True(change.Fired);
+            Assert.False(input.PickupUI.PickedUpAny);
+            Assert.False(actor.GetPart<InventoryPart>().Contains(item));
+            Assert.IsNull(input.PickupUI.SelectedDecisionDetails());
+        }
+
+        [Test] public void HiddenNeighborDoesNotCountAsAnotherPickupChoice()
+        {
+            var sample = OpenFieldPile(1,1);
+            var hidden = factory.CreateEntity("LiquidFlask");
+            zone.AddEntity(hidden,11,11);
+            hidden.GetPart<RenderPart>().Visible = false;
+            var cell = zone.GetCell(11,11);
+            CollectionAssert.AreEqual(new[] {sample},InventorySystem.GetTakeableItemsInCell(cell,actor));
+            var row = WorldInteractionSystem.BuildPileSummaryActions(cell,actor)
+                .Single(a => a.Command == WorldInteractionSystem.ViewPileCommand);
+            Assert.AreEqual("take item (1)", row.Display);
+        }
+
         [Test] public void MissingOrForeignSelectedLootCannotOpenAReader()
         {
             var item = factory.CreateEntity("Dagger"); zone.AddEntity(item, 10, 10);

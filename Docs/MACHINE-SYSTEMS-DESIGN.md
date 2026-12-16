@@ -1,3 +1,7 @@
+## December 16 · Inspect the pile under a nearby creature
+
+Treat the exact open pile as the source of information and the action. When a visible item can be selected from an adjacent pile, show its current fill, marks and details there. A heavy item remains inspectable even when it cannot be lifted. Moving or concealing an item cannot move the open row to the new source. Self-directed pickup and ordinary container access keep their own rules. [Play evidence](Verification/MachineSystems/CombatPile20261216/README.md)
+
 ## December 16 · Return to the chosen throwable
 
 Quick throws use the same contents, marks and counts as other carried choices. Back returns one level to the same item, even if its position changed. Another Back returns to play. If that choice has left the pack or can no longer be thrown, stop without substituting another source. A filled flask still lands intact. A thrown healing tonic still shatters. [Play evidence](Verification/MachineSystems/CombatQuickThrow20261216/README.md)

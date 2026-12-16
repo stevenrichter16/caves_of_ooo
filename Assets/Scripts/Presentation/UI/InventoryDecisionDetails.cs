@@ -59,10 +59,18 @@ namespace CavesOfOoo.Rendering
             if (item.HasPart<TinkerItemPart>() || item.HasPart<MeleeWeaponPart>()) lines.Add(Disassembly(actor, item));
             return string.Join("\n", lines.Where(s => !string.IsNullOrEmpty(s)));
         }
-        internal static bool CanInspectLoot(Entity actor, Zone zone, Entity item, Entity sourceContainer)
+        internal static bool CanInspectLoot(Entity actor, Zone zone, Entity item, Entity sourceContainer, Cell offeredCell = null)
         {
             if (!ActorHere(actor, zone) || item == null) return false;
-            if (sourceContainer == null) return VisibleOwner(zone, item) && zone.GetEntityCell(actor) == zone.GetEntityCell(item);
+            if (sourceContainer == null)
+            {
+                // Only an explicitly opened pile grants a view of a neighbor.
+                // Movement to another reachable cell invalidates the original row.
+                if (offeredCell != null)
+                    return item != actor && zone.GetEntityCell(item) == offeredCell && Near(actor, zone, item)
+                        && item.GetPart<PhysicsPart>().Takeable;
+                return VisibleOwner(zone, item) && zone.GetEntityCell(actor) == zone.GetEntityCell(item);
+            }
             var container = sourceContainer.GetPart<ContainerPart>(); var physics = item.GetPart<PhysicsPart>();
             return Near(actor, zone, sourceContainer) && container?.ParentEntity == sourceContainer && !container.IsLocked
                 && container.AllowsCleanAccess && container.Contents.Contains(item) && physics?.ParentEntity == item
@@ -72,7 +80,11 @@ namespace CavesOfOoo.Rendering
         }
         public static string Loot(Entity actor, Zone zone, Entity item, Entity sourceContainer)
         {
-            if (!CanInspectLoot(actor, zone, item, sourceContainer)) return null;
+            return LootFromSource(actor, zone, item, sourceContainer, null);
+        }
+        internal static string LootFromSource(Entity actor, Zone zone, Entity item, Entity sourceContainer, Cell offeredCell)
+        {
+            if (!CanInspectLoot(actor, zone, item, sourceContainer, offeredCell)) return null;
             return BaseItem(item) + "\n\n" + Weight(item) + "\n" + HandlingFacts(actor, item, zone, sourceContainer);
         }
         public static string Handling(Entity actor, Entity item)
