@@ -124,11 +124,17 @@ namespace CavesOfOoo.Tests
                 r.Open(); r.Tab(1); var row=CountedRows(r).Single(); var chosen=CountedDisplay(row);
                 Call(r.UI,"OpenItemActionPopup",chosen); var popup=Get(r.UI,"_itemActionPopup");
                 var actions=((IEnumerable)Get(popup,"Actions")).Cast<object>().ToArray();
-                int pour=Array.FindIndex(actions,x=>((string)Get(x,"Command")).StartsWith("PourOneLiquidVessel|")&&((string)Get(x,"Command")).EndsWith("|11|10"));
-                Assert.GreaterOrEqual(pour,0); Call(r.UI,"ExecuteItemAction",pour);
+                int pour = Array.FindIndex(actions, x => (string)Get(x,"Command") == "pour_target");
+                Assert.GreaterOrEqual(pour, 0); Call(r.UI,"ExecuteItemAction",pour);
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+                var request = Call(r.UI, "ConsumePendingPour");
+                Assert.AreSame(chosen.Item, Get(request, "Item"));
+                var quote = (InventoryAction)Call(request, "QuoteAt", 11, 10, false);
+                Assert.True(InventorySystem.ExecuteCommand(
+                    new Core.Inventory.Commands.PerformInventoryActionCommand(chosen.Item, quote.Command), r.Player, r.UI.CurrentZone).Success);
                 Assert.AreEqual(1,chosen.Item.GetPart<LiquidVesselPart>().Volume);
                 Assert.True(items.Where(e=>e!=chosen.Item).All(e=>e.GetPart<LiquidVesselPart>().Volume==2));
-                Assert.True(r.UI.ConsumePendingEverydayTurn()); Assert.False(r.UI.ConsumePendingEverydayTurn());
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
                 r.Open(); r.Tab(1); var groups=CountedRows(r); Assert.AreEqual(2,groups.Length);
                 CollectionAssert.AreEquivalent(new long[]{1,2},groups.Select(CountedUnits).ToArray());
                 AssertSelectedItemIsPainted(r,chosen.Item);

@@ -4237,6 +4237,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private void HandleAwaitingDirection()
         {
+            if (_pour != null) { HandlePourTargeting(); return; }
             if (_hoe != null) { HandleHoeTargeting(); return; }
             if(IsMoveTargeting){HandleMoveTargeting();return;}
             if(_pendingAbility?.Command=="CommandVault"){HandleVaultTargeting();return;}
@@ -4432,6 +4433,13 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            if (InventoryUI.ConsumePendingPour() is { } pour)
+            {
+                CloseInventory();
+                BeginPourTargeting(pour);
+                return;
+            }
+
             if (InventoryUI.ConsumePendingHoe() is { } hoe)
             {
                 CloseInventory();
@@ -4524,7 +4532,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private bool GetDirectionKeyDown(out int dx, out int dy)
         {
-            bool cursor = _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting || IsVaultTargeting || IsMoveTargeting || IsHoeTargeting;
+            bool cursor = _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting || IsVaultTargeting || IsMoveTargeting || IsHoeTargeting || IsPourTargeting;
             if (cursor && NativeGamepadInput.TryDirection(true, out dx, out dy)) return true;
             if (!cursor && NativeGamepadInput.GetKeyDown(KeyCode.Return)
                 && NativeGamepadInput.TrySelectedDirection(out dx, out dy)) return true;

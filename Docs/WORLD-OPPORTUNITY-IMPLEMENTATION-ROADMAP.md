@@ -1,3 +1,7 @@
+## December 16 · Choose one tile for a ground pour
+
+Ground delivery, direct treatment and giving liquid to a fixture have different results. Keep the original physical commands and distinguish the destinations on screen. Underfoot water can both leave a puddle and wet an occupant. The check covers local contact and persistence, with no new machine or route acceptance. [Play evidence](Verification/MachineSystems/PourCursor20261215/README.md)
+
 ## December 15 · Which sari-snake is selected?
 
 Combat now uses the same visible information for inspecting a creature and aiming a carried item. Selecting a body, pointing at ground and first contact are separate observations. This is a presentation fix with no new effects or changes to the 45 milestones. [Play evidence](Verification/MachineSystems/CombatTarget20261215/README.md)

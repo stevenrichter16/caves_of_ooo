@@ -51,7 +51,7 @@ namespace CavesOfOoo.Core
                 guide.How.Add("Choose Drink water in your pack. If the flasks are stacked, choose Separate one first.");
             if (Volume > 0 && FireDouse.Douses(LiquidId))
                 guide.How.Add("At your campfire, choose Put out to save the unused liquid.");
-            guide.How.Add("Choose Pour or Pour one on your square or one beside you.");
+            guide.How.Add("Choose Pour, then aim at the ground under you or beside you. Pour one unit or switch to all.");
             if (HasOilContents(ParentEntity, allowEmpty: false))
                 guide.How.Add("Use the flask to refuel an unlit torch in your pack. At a hearth, choose Feed coals.");
             if (LiquidId == "water" && Volume > 0 && Volume <= Capacity)

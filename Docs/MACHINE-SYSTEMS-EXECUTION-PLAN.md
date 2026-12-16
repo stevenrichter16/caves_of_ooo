@@ -1,3 +1,7 @@
+## December 16 · Choose one tile for a ground pour
+
+Pack pouring now shares the placement cursor. Five vessel types and 30 liquid definitions covered by native checks. Earned bank play compared one unit southeast, one underfoot, one directly on the traveler and all four west. All four outcomes survived Continue. The Morrowfast movement comparison also found no extra cost for a blocked step. [Play evidence](Verification/MachineSystems/PourCursor20261215/README.md)
+
 ## December 15 · Which sari-snake is selected?
 
 First combat check. Morrowfast’s two sari-snakes exposed a sidebar that reverted to the traveler during aim. The chosen creature now keeps its own bearing, HP and effects. The ground preview identified a different contact. Cancel and fresh Continue kept both tonics. The other wetness branch reversed the label. Private Mac only. Rotate to movement, then recovery. [Play evidence](Verification/MachineSystems/CombatTarget20261215/README.md)

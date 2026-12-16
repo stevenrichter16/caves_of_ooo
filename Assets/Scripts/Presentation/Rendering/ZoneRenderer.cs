@@ -2015,6 +2015,20 @@ namespace CavesOfOoo.Rendering
             // top object here or retain an ordinary Look snapshot across modes.
             if (_worldCursorState.Mode != WorldCursorMode.Look)
             {
+                if (_worldCursorState.Mode == WorldCursorMode.PlaceTarget)
+                {
+                    var place = _worldCursorState.PlaceFocus;
+                    // A blind picker can show controls without a cell or target.
+                    // Drop a previously visible quote immediately on sight loss.
+                    if (place != null && cell != null && place.X == x && place.Y == y
+                        && (cell.IsVisible && cell.Explored ? ReferenceEquals(place.Cell, cell)
+                            : place.Cell == null && place.PrimaryEntity == null))
+                    {
+                        if (!ReferenceEquals(_currentLookSnapshot, place)) SetLookSnapshot(place);
+                    }
+                    else if (_currentLookSnapshot != null) ClearLookSnapshot();
+                    return;
+                }
                 var focus = _worldCursorState.ThrowFocus;
                 if (_worldCursorState.Mode == WorldCursorMode.ThrowTarget && focus != null
                     && cell != null && ReferenceEquals(focus.Cell, cell) && focus.X == x && focus.Y == y

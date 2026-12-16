@@ -177,7 +177,7 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("2/3 drinks", Line(lines, "Cost and limits"));
             StringAssert.Contains("fresh water", Line(lines, "How to use"));
             var flask = Flask(5, "oil", 12); var f = Guide(flask, true);
-            StringAssert.Contains("Pour or Pour one", Line(f, "How to use"));
+            StringAssert.Contains("Choose Pour, then aim", Line(f, "How to use"));
             StringAssert.Contains("5/12", Line(f, "Cost and limits"));
         }
 
@@ -191,7 +191,7 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains(contents, overview);
             StringAssert.Contains("Fill", overview);
             StringAssert.Contains("Draw water into flask", overview);
-            StringAssert.Contains("Pour or Pour one", overview);
+            StringAssert.Contains("Choose Pour, then aim", overview);
             Assert.That(overview.Contains("unlit torch"), Is.EqualTo(fuels));
             Assert.That(overview.Contains("Feed coals"), Is.EqualTo(fuels));
             Assert.That(overview.Contains("Rinse acid"), Is.EqualTo(rinses));

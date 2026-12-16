@@ -1,3 +1,7 @@
+## December 16 · Choose one tile for a ground pour
+
+One carried vessel offers a single Pour >> action. Aim at the ground underfoot or on any of eight neighboring tiles. Start with one unit, switch to all when available, and retain the chosen tile’s exact quantity, source and hazard warning. Keep Drench yourself separate for direct contact. A targeted C action already has a square. No second picker there. [Play evidence](Verification/MachineSystems/PourCursor20261215/README.md)
+
 ## December 15 · Which sari-snake is selected?
 
 Aiming a carried item keeps the intended body or ground distinct from the first visible contact. Reuse the same short health and wetness terms as inspection. A visible collision before fog can be known. Neither a hidden occupant nor the previous Look selection can supply a condition. [Play evidence](Verification/MachineSystems/CombatTarget20261215/README.md)

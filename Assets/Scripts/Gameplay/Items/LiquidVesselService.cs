@@ -25,6 +25,16 @@ namespace CavesOfOoo.Core
             && (WellFlaskFilling.IsCommand(command) || command.StartsWith(FillPrefix, StringComparison.Ordinal)
                 || command.StartsWith(PourPrefix, StringComparison.Ordinal) || command.StartsWith(OnePrefix, StringComparison.Ordinal));
 
+        // Pack targeting keeps the existing per-cell quotes. A similarly named
+        // action from a different Part must not be swallowed by the picker.
+        public static bool IsGroundPour(InventoryAction action, bool one) =>
+            action?.Name == (one ? "PourOneLiquid" : "PourLiquid")
+            && action.Command?.StartsWith(one ? OnePrefix : PourPrefix, StringComparison.Ordinal) == true
+            && action.TargetCells?.Count == 1;
+
+        public static bool CanAimPour(Entity actor, Entity item, Zone zone) =>
+            Validate(actor, item, zone, out var part) == null && part.Volume > 0;
+
         // Only quoted cooling commands opt out of the executor's blanket item/stat
         // snapshot. This receipt transfers quantity, never custody or actor stats.
         internal static bool OwnsCoolingReceipt(Entity vessel, string command) => vessel?.GetPart<LiquidVesselPart>()?.ParentEntity == vessel && vessel!=null

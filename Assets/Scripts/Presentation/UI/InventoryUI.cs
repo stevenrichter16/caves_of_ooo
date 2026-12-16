@@ -108,6 +108,7 @@ namespace CavesOfOoo.Rendering
         // Grimoire picker popup (abilities panel)
         private GrimoirePickerState _grimoirePicker;
         private PendingThrowRequest _pendingThrowRequest;
+        PendingPourRequest _pendingPour;
         private Entity _pendingHoe;
 
         // Action outcomes belong to the current menu/selection, not the message log.
@@ -294,6 +295,49 @@ namespace CavesOfOoo.Rendering
             public Entity Item;
         }
 
+        // Own the exact quotes displayed when the player opened this particular
+        // flask, including any quantity-dependent cooling and footing warnings.
+        internal sealed class PendingPourRequest
+        {
+            internal readonly Entity Actor, Item;
+            internal readonly Zone Zone;
+            internal readonly Cell Origin;
+            internal readonly string Liquid;
+            internal readonly int Volume;
+            readonly LiquidVesselPart _contents;
+            readonly List<InventoryAction> _quotes = new List<InventoryAction>();
+
+            internal PendingPourRequest(Entity actor, Entity item, Zone zone)
+            {
+                Actor = actor; Item = item; Zone = zone; Origin = zone.GetEntityCell(actor);
+                _contents = item.GetPart<LiquidVesselPart>();
+                Liquid = _contents.LiquidId; Volume = _contents.Volume;
+            }
+
+            internal bool Current(Entity actor, Zone zone) =>
+                actor == Actor && zone == Zone && Zone.GetEntityCell(Actor) == Origin
+                && Item.GetPart<LiquidVesselPart>() == _contents
+                && _contents.Volume == Volume && _contents.LiquidId == Liquid
+                && LiquidVesselService.CanAimPour(actor, Item, zone);
+
+            internal void Add(InventoryAction action) => _quotes.Add(action);
+
+            internal InventoryAction QuoteAt(int x, int y, bool all)
+            {
+                foreach (var action in _quotes)
+                    if (action.ActsOnCell(x,y) && LiquidVesselService.IsGroundPour(action, !all))
+                        return action;
+                return null;
+            }
+        }
+
+        internal PendingPourRequest ConsumePendingPour()
+        {
+            var request = _pendingPour;
+            _pendingPour = null;
+            return request;
+        }
+
         private class ModTargetPopupState
         {
             public TinkerRecipe Recipe;
@@ -310,6 +354,7 @@ namespace CavesOfOoo.Rendering
             public string Label;
             public string Command;
             public Entity Container;
+            public PendingPourRequest Pour;
             public PutInContainerCommand DepositQuote;
             public ContainerPart StorageContainer;
             public Action Stow;
@@ -377,6 +422,7 @@ namespace CavesOfOoo.Rendering
             _itemActionPopup = null;
             _modTargetPopup = null;
             _grimoirePicker = null;
+            _pendingPour = null;
             _pendingThrowRequest = null;
             _pendingHoe = null;
             _storageLabelEdit = null;
@@ -1326,6 +1372,7 @@ namespace CavesOfOoo.Rendering
             // InventoryAction event and bubbles up as a user-visible warning.
             if (itemDisplay.Actions != null)
             {
+                PendingPourRequest pour = null;
                 for (int i = 0; i < itemDisplay.Actions.Count; i++)
                 {
                     var a = itemDisplay.Actions[i];
@@ -1333,6 +1380,18 @@ namespace CavesOfOoo.Rendering
                     if (a.Command == "OpenContainer" && storageView) continue;
                     if ((materialGuidance || tonicGuidance || equipmentGuidance)
                         && a.Command == "Examine") continue;
+                    if ((LiquidVesselService.IsGroundPour(a, true) || LiquidVesselService.IsGroundPour(a, false))
+                        && item.HasPart<LiquidVesselPart>() && CurrentZone != null)
+                    {
+                        if (pour == null)
+                        {
+                            pour = new PendingPourRequest(PlayerEntity, item, CurrentZone);
+                            actions.Add(new ItemAction { Label = "Pour >>", Command = "pour_target", Pour = pour,
+                                Hint = "Choose the ground under you or one tile away. Starts with one unit." });
+                        }
+                        pour.Add(a);
+                        continue;
+                    }
                     actions.Add(ItemAction.FromInventoryAction(a, item));
                 }
             }
@@ -1665,6 +1724,10 @@ namespace CavesOfOoo.Rendering
                         payload: new { blueprint = item.BlueprintName });
                     _itemActionPopup = null;
                     Render();
+                    return;
+                case "pour_target":
+                    _pendingPour = action.Pour;
+                    Close();
                     return;
                 case HoePart.AimCommand:
                     _pendingHoe = item;

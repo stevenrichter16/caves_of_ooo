@@ -17,7 +17,12 @@ namespace CavesOfOoo.Core
         public bool FollowMouse { get; private set; }
         /// <summary>For <see cref="WorldCursorMode.PlaceTarget"/>: whether the thing being placed fits in the cursor's cell. Set by the picker each time the cursor moves; the renderer only reads it.</summary>
         public bool PlaceValid { get; private set; }
-        public void SetPlaceValid(bool valid) { PlaceValid = valid; }
+        public LookSnapshot PlaceFocus { get; private set; }
+        public void SetPlaceValid(bool valid, LookSnapshot focus = null)
+        {
+            PlaceValid = valid;
+            PlaceFocus = focus;
+        }
         public bool ThrowGroundAim { get; private set; }
         public bool ThrowFocused { get; private set; }
         public ThrowPreview ThrowPreview { get; private set; }
@@ -42,7 +47,7 @@ namespace CavesOfOoo.Core
         {
             Active = true;
             SetThrowPreview(false, false, null);
-            PlaceValid = false;
+            SetPlaceValid(false);
             Mode = mode;
             Zone = zone;
             X = x;
@@ -56,6 +61,7 @@ namespace CavesOfOoo.Core
 
         public void Deactivate()
         {
+            SetPlaceValid(false);
             Active = false;
             SetThrowPreview(false, false, null);
             Zone = null;

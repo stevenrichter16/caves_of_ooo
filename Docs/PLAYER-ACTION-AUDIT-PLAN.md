@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Movement and recovery. Reuse the earned Morrowfast turn with two nearby creatures and bleeding. Compare an open retreat, a blocked step and waiting from the same start. Check what the log, position, turn and condition say. Then compare recovery with an unrelated effect present. Leave the separate waterskin experiment parked.
+Movement comparison complete. Check recovery under pressure from the same Morrowfast position, then compare an unrelated effect and rotate to another combat family. Ask whether a player can distinguish restoring HP from stopping blood loss before spending anything.
+
+## December 16 · Choose one tile for a ground pour
+
+One four-unit tonic flask listed sixteen ground pours. The pack now offers Pour >> and one tile cursor. Drench yourself stays separate. A southeast pour left one unit, pouring on the traveler’s square also wet them, and drenching created no puddle. At Morrowfast the west well stopped movement without a turn, retreat and waiting each spent one. No movement change was needed. [Play evidence](Verification/MachineSystems/PourCursor20261215/README.md)
 
 ## December 15 · Which sari-snake is selected?
 
