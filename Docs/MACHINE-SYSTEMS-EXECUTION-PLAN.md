@@ -1,3 +1,7 @@
+## December 16 · When someone blocks your retreat
+
+At Gleaners the warden remained in the way at tick 70 and a fresh Continue let the traveler retreat. At the Tally, asking the quartermaster to move opened a gap that lasted through Continue. The hostile control still took a turn. Native checks passed 534/534 including a sweep of 117 eligible bodies. Private Mac only. Original save hashes and independent reviews checked. [Play evidence](Verification/MachineSystems/CombatPassage20261216/README.md)
+
 ## December 16 · The southern dispatch yard and its movable beam
 
 The three previously failing southern store tests traced to an actual placement refusal. The earlier beam change made every otherwise suitable yard reject its own service entrance. Seeds 64 and 1729 again admit the yard. Seed 1 retains its original refusal. No forced placement or repair of already generated zones. 1,348 distinct focused passes across two overlapping runs including the previous 751, matched private Mac journeys, two independent reviews and isolated traveler Continue. Public Mac unchanged. [Play evidence](Verification/MachineSystems/CombatYard20261216/README.md)

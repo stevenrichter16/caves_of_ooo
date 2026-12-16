@@ -1189,7 +1189,8 @@ namespace CavesOfOoo.Rendering
                     {
                         // Preserve a more specific refusal and keep held movement
                         // from filling the log with the same line.
-                        string reason = WorldInteractionSystem.BlockedStepMessage(blockedBy, CurrentZone, CurrentZone.GetCell(oldX + dx, oldY + dy));
+                        string reason = WorldInteractionSystem.BlockedStepMessage(
+                            blockedBy, CurrentZone, CurrentZone.GetCell(oldX + dx, oldY + dy), PlayerEntity);
                         if (reason != null && reason != MessageLog.GetLast()) MessageLog.Add(reason);
                     }
                 }

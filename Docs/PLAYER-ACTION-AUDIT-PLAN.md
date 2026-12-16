@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At Gleaners, a step into visible Kesset Rillpost during a fight silently kept the player at (39,18), tick 70. Check this free refusal across input paths, real allies, bystanders, enforcing residents and invisible occupants. Never promise help when no step-aside action exists. Compare normal hostile contact. Reuse CombatYard20261216/next-adjacent and next-block.
+Follow the last hit in a crowded fight. In Gleaners the death and even the dropped item appeared before the line explaining the final damage. Compare CombatPassage20261216/next-witness with a survivor and the existing periodic death rules. Preserve the actual health loss, event timing, experience, private information and separate reactions.
+
+## December 16 · When someone blocks your retreat
+
+At Gleaners a south step into Kesset previously left the fight unchanged without a word. Keyboard and virtual controller now name the visible warden without offering a favor he cannot do. The same check at the Tally pointed to Darret’s real request. It cost one turn to ask and another to walk through after Continue. Attack and enforcement rules stay intact. Tests cover 117 eligible blueprints, blocked allies, changes in safe space and visibility at the actual contact cell. [Play evidence](Verification/MachineSystems/CombatPassage20261216/README.md)
 
 ## December 16 · The southern dispatch yard and its movable beam
 

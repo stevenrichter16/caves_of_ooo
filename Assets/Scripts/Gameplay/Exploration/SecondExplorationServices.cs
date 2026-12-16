@@ -415,13 +415,19 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        protected override void Choices(Entity actor, Zone zone, InventoryActionList actions)
+        bool CanOfferStep(Zone zone)
         {
             var resident = ParentEntity;
-            var cell = zone.GetEntityCell(resident);
-            if (actions == null || !WorldResourceActions.DisclosedGroundOccupant(resident, zone, cell)
-                || resident.HasPart<SpatialFootprintPart>() || DragSystem.IsDragging(resident)) return;
-            if (CompanionManagementActions.AsideCell(actor, resident, zone) == null)
+            return WorldResourceActions.DisclosedGroundOccupant(resident, zone, zone.GetEntityCell(resident))
+                && !resident.HasPart<SpatialFootprintPart>() && !DragSystem.IsDragging(resident);
+        }
+
+        internal bool AcceptsRequest(Entity actor, Zone zone) => Current(actor, zone) && CanOfferStep(zone);
+
+        protected override void Choices(Entity actor, Zone zone, InventoryActionList actions)
+        {
+            if (actions == null || !CanOfferStep(zone)) return;
+            if (CompanionManagementActions.AsideCell(actor, ParentEntity, zone) == null)
                 actions.AddDisabled(Step, "ask to step aside", "step-aside-no-space", NoSpace, priority: 24);
             else Offer(actions, "ask to step aside", Step);
         }

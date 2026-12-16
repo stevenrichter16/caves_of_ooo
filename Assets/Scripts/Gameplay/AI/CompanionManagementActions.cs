@@ -117,6 +117,13 @@ namespace CavesOfOoo.Core
             if (!Current()) return false;
             tx.BeforeCommit(() => Current()); string text = string.Join("\n", lines); tx.AfterCommit(() => MessageLog.AddAnnouncement(text)); return true;
         }
+        // A bump can point to a real request without querying unrelated menu actions
+        // or firing movement and status callbacks. Execution still rechecks the request.
+        internal static bool CanAskToStepAside(Entity actor, Entity occupant, Zone zone)
+            => (Eligible(actor, occupant, zone)
+                || occupant?.GetPart<CivilianCourtesyPart>()?.AcceptsRequest(actor, zone) == true)
+                && AsideCell(actor, occupant, zone) != null;
+
         static bool Eligible(Entity actor, Entity follower, Zone zone, bool adjacent = true)
         {
             var effect = follower?.GetEffect<RecruitedEffect>(); var brain = follower?.GetPart<BrainPart>();

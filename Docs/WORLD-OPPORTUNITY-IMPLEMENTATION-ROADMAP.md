@@ -1,3 +1,7 @@
+## December 16 · When someone blocks your retreat
+
+A route can have a temporary obstruction even when the ground is passable. A player attempting a step now sees who is in the way and whether there is a supported request to move. This adds no porter pathfinding, forced movement or new machine dependency. [Play evidence](Verification/MachineSystems/CombatPassage20261216/README.md)
+
 ## December 16 · The southern dispatch yard and its movable beam
 
 A site can reuse a portable skill without prescribing it. The same opening now supports the slower intact haul or a single cut that yields two timber. Both leave the same cache and the other entrance in place. The change restores a missing encounter and leaves all 45 statuses as recorded. [Play evidence](Verification/MachineSystems/CombatYard20261216/README.md)

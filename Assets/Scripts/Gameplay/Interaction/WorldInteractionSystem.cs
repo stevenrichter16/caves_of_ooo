@@ -211,14 +211,24 @@ namespace CavesOfOoo.Core
 
         // Use the movement result, not the top sprite. An unseen blocker must
         // never borrow the visibility or name of something else on the square.
-        internal static string BlockedStepMessage(Entity owner, Zone zone, Cell cell)
+        internal static string BlockedStepMessage(Entity owner, Zone zone, Cell cell, Entity actor)
         {
-            if (!IsQueryable(owner) || owner.HasTag("Creature") || owner.HasPart<DoorPart>()
+            if (!IsQueryable(owner) || owner.HasPart<DoorPart>()
                 || owner.HasPart<LockPart>() || owner.HasPart<SealedLibraryBarrierPart>()
                 || (!owner.HasTag("Solid") && owner.GetPart<PhysicsPart>()?.Solid != true)
                 || !CellStatusReadout.IsDisclosedCell(zone, cell)
                 || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
                 || string.IsNullOrWhiteSpace(owner.GetPart<RenderPart>()?.DisplayName)) return null;
+            if (owner.HasTag("Creature"))
+            {
+                if (owner == actor || owner.HasTag("Player") || owner.GetStatValue("Hitpoints", 0) <= 0
+                    || CombatSystem.IsDeathHandled(owner)) return null;
+                string who = owner.GetDisplayName();
+                if (string.IsNullOrWhiteSpace(who)) return null;
+                string reason = "You can't get past " + GetArticle(who, terrain: true) + who + ".";
+                return CompanionManagementActions.CanAskToStepAside(actor, owner, zone)
+                    ? reason + " Use Interact to ask them to step aside." : reason;
+            }
             string name = GroundChoiceName(owner, cell);
             return "You can't walk through " + GetArticle(name, terrain: true) + name + ".";
         }

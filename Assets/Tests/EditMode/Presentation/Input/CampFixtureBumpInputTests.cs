@@ -7,6 +7,168 @@ using UnityEngine.InputSystem;
 
 namespace CavesOfOoo.Tests
 {
+    public sealed class VisibleCreatureStepTests : LookKeyFixture
+    {
+        const string Blocked = "You can't get past Lio.";
+        const string Ask = " Use Interact to ask them to step aside.";
+
+        Entity Blocker(int x = 11, int y = 10, bool wide = false)
+        {
+            var owner = Item("Creature");
+            owner.SetTag("Faction", "Villagers");
+            owner.GetPart<PhysicsPart>().Solid = true;
+            owner.GetPart<RenderPart>().DisplayName = "Lio";
+            owner.GetPart<BrainPart>().CurrentZone = Zone;
+            if (wide) owner.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;1,0" });
+            var cell = Zone.GetCell(x, y);
+            cell.Explored = cell.IsVisible = true;
+            Assert.True(Zone.AddEntity(owner, x, y));
+            Assert.False(FactionManager.IsHostile(Player, owner));
+            return owner;
+        }
+
+        [TestCase(Key.D, 10)] [TestCase(Key.RightArrow, 10)] [TestCase(Key.Numpad3, 11)]
+        public void VisibleBystanderNamesTheActualBlockerOnceAndLeavesTheTurnFree(Key key, int y)
+        {
+            var input = Input();
+            var owner = Blocker(11, y);
+            var top = Item("Grass");
+            top.GetPart<RenderPart>().RenderLayer = 100;
+            Assert.True(Zone.AddEntity(top, 11, y));
+            var probe = new MenuProbe();
+            owner.AddPart(probe);
+            int tick = input.TurnManager.TickCount, energy = input.TurnManager.GetEnergy(Player);
+            int hp = owner.GetStatValue("Hitpoints");
+            MessageLog.Clear();
+            Press(key, () => Tick(input));
+            Press(key, () => Tick(input));
+            CollectionAssert.AreEqual(new[] { Blocked }, MessageLog.GetMessages());
+            Assert.Zero(probe.Queries, "A blocked step must not open or enumerate an NPC's actions.");
+            Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
+            Assert.AreEqual((11, y), Zone.GetEntityPosition(owner));
+            Assert.AreEqual(hp, owner.GetStatValue("Hitpoints"));
+            Assert.AreEqual(tick, input.TurnManager.TickCount);
+            Assert.AreEqual(energy, input.TurnManager.GetEnergy(Player));
+            Press(Key.W, () => Tick(input));
+            Assert.AreEqual((10, 9), Zone.GetEntityPosition(Player));
+        }
+
+        sealed class MenuProbe : Part
+        {
+            public override string Name => "StepMenuProbe";
+            public int Queries;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "GetInventoryActions") Queries++;
+                return true;
+            }
+        }
+
+        [TestCase("fog")] [TestCase("unexplored")] [TestCase("invisible")]
+        [TestCase("dead")] [TestCase("metadata")] [TestCase("unnamed")]
+        public void AFreeRefusalDoesNotIdentifyAnUndisclosedOrInvalidActor(string why)
+        {
+            var input = Input();
+            var owner = Blocker();
+            var cell = Zone.GetEntityCell(owner);
+            if (why == "fog") cell.IsVisible = false;
+            if (why == "unexplored") cell.Explored = false;
+            if (why == "invisible") owner.GetPart<RenderPart>().Visible = false;
+            if (why == "dead") owner.GetStat("Hitpoints").BaseValue = 0;
+            if (why == "metadata") owner.SetTag(WorldInteractionSystem.WorldMetadataTag);
+            if (why == "unnamed") owner.GetPart<RenderPart>().DisplayName = " ";
+            MessageLog.Clear();
+            Press(Key.D, () => Tick(input));
+            Assert.False(MessageLog.GetMessages().Any(m => m.Contains("Lio") || m.Contains("get past") || m.Contains("step aside")));
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void AVisibleFootprintCannotRevealAHiddenContactCell(bool visible)
+        {
+            var input = Input();
+            var owner = Blocker(8, 10, wide: true);
+            var edge = Zone.GetCell(9, 10);
+            edge.Explored = true;
+            edge.IsVisible = visible;
+            Assert.Contains(owner, edge.Occupants.ToList());
+            MessageLog.Clear();
+            Press(Key.A, () => Tick(input));
+            Assert.AreEqual(visible, MessageLog.GetMessages().Contains(Blocked));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void HintTracksAnActualRequestAcrossChangesOfSpaceAndEligibility(bool recruited)
+        {
+            var input = Input();
+            var owner = Blocker();
+            if (recruited)
+            {
+                if (!Player.HasPart<BrainPart>()) Player.AddPart(new BrainPart { CurrentZone = Zone });
+                if (!owner.HasPart<InventoryPart>()) owner.AddPart(new InventoryPart());
+                if (!owner.HasPart<StatusEffectsPart>()) owner.AddPart(new StatusEffectsPart());
+                Assert.True(owner.ApplyEffect(new RecruitedEffect(Player), Player, Zone));
+            }
+            else owner.AddPart(new CivilianCourtesyPart());
+            string command = recruited ? CompanionManagementActions.StepAsideCommand : "StepAside";
+            int tick = input.TurnManager.TickCount;
+            for (int x = 10; x <= 12; x++)
+                for (int y = 9; y <= 11; y++)
+                    if ((x, y) != (10, 10) && (x, y) != (11, 10)) Zone.GetCell(x, y).IsVisible = false;
+            var exit = Zone.GetCell(12, 10);
+            void Check(bool available)
+            {
+                Assert.AreEqual(available, WorldInteractionSystem.GatherActions(owner, Player)
+                    .Any(a => a.Command == command && string.IsNullOrEmpty(a.DisabledReason)));
+                MessageLog.Clear();
+                Press(Key.D, () => Tick(input));
+                Assert.AreEqual(Blocked + (available ? Ask : ""), MessageLog.GetLast());
+                Assert.AreEqual((11, 10), Zone.GetEntityPosition(owner));
+                Assert.AreEqual(tick, input.TurnManager.TickCount);
+            }
+            Check(false);
+            exit.Explored = exit.IsVisible = true;
+            Check(true);
+            var water = new Entity();
+            water.AddPart(new LiquidPoolPart { LiquidId = "water", Volume = 100 });
+            Assert.True(Zone.AddEntity(water, 12, 10));
+            Check(false);
+            Assert.True(Zone.RemoveEntity(water));
+            Check(true);
+            owner.GetPart<BrainPart>().Target = Item("Creature");
+            Check(false);
+        }
+
+        [Test]
+        public void EveryVisibleSolidNonhostileWithALivingBodyCanExplainARefusedStep()
+        {
+            var input = Input();
+            var cell = Zone.GetCell(11, 10);
+            cell.Explored = cell.IsVisible = true;
+            int tested = 0;
+            foreach (var bp in Factory.Blueprints.Values.ToArray())
+            {
+                if (!bp.Tags.ContainsKey("Creature") || !bp.Parts.ContainsKey("Physics") || !bp.Parts.ContainsKey("Render")) continue;
+                var actor = Item(bp.Name);
+                var art = actor.GetPart<RenderPart>();
+                if (art?.Visible != true || string.IsNullOrWhiteSpace(art.DisplayName)
+                    || actor.HasTag("Player") || actor.HasTag(WorldInteractionSystem.WorldMetadataTag)
+                    || actor.GetStatValue("Hitpoints", 0) <= 0 || actor.HasPart<DoorPart>() || actor.HasPart<LockPart>()
+                    || actor.HasPart<SealedLibraryBarrierPart>() || DestructionSystem.IsBreakable(actor)
+                    || (!actor.HasTag("Solid") && actor.GetPart<PhysicsPart>()?.Solid != true)
+                    || FactionManager.IsHostile(Player, actor)) continue;
+                Assert.True(Zone.AddEntity(actor, 11, 10), bp.Name);
+                MessageLog.Clear();
+                Press(Key.D, () => Tick(input));
+                StringAssert.Contains(actor.GetDisplayName(), MessageLog.GetLast() ?? "", bp.Name);
+                Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player), bp.Name);
+                Assert.True(Zone.RemoveEntity(actor));
+                tested++;
+            }
+            Assert.Greater(tested, 0);
+            TestContext.WriteLine("Visible nonhostile body variants checked: " + tested);
+        }
+    }
+
     public sealed class VisibleObstacleStepTests : LookKeyFixture
     {
         Entity East(string blueprint)
