@@ -61,9 +61,11 @@ namespace CavesOfOoo.Core
             return (long)available * 3 <= stock.Capacity ? "Only a few fish are rising. A set trap can still catch them." : null;
         }
 
-        internal void AddCastRows(Entity actor, Zone zone, InventoryActionList rows)
+        internal void AddCastRows(Entity actor, Zone zone, InventoryActionList rows, bool fromPack = false)
         {
-            foreach (var (anchor, shore) in Schools(actor, zone))
+            var schools = Schools(actor, zone).ToList();
+            var bank = fromPack && schools.Count > 1 ? zone.GetEntityCell(actor) : null;
+            foreach (var (anchor, shore) in schools)
             {
                 string species = FishSpecies.ForPond(zone, anchor);
                 string reason = Unavailable(anchor.GetPart<FishStockPart>(), WorldClock.CurrentTick);
@@ -71,7 +73,16 @@ namespace CavesOfOoo.Core
                 int weight = HarvestablePart.Factory == null ? -1 : SiftableStockPart.Weight(HarvestablePart.Factory, species);
                 if (reason == null && (weight <= 0 || pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + weight > pack.MaxWeight))
                     reason = weight <= 0 ? "You cannot land this fish." : "Make room in your pack for one fish.";
-                string title = "cast net for " + FishSpecies.NameOf(species);
+                // Only the pack needs a bearing. The stock holder may be out of
+                // sight. Prefer a visible straight cast over a diagonal one.
+                string direction = "";
+                if (bank != null)
+                {
+                    var edge = shore.OrderBy(c => c.X != bank.X && c.Y != bank.Y)
+                        .ThenBy(c => c.Y).ThenBy(c => c.X).First();
+                    direction = " " + SoundingRodPart.Bearing(edge.X - bank.X, edge.Y - bank.Y);
+                }
+                string title = $"cast net{direction} for {FishSpecies.NameOf(species)}";
                 var row = reason == null
                     ? rows.AddActionWithHint(Name, title, Command(anchor, zone), "Land one fish now. The rest of the shoal will stay deep for a day.", time: ActionTime.OneAction)
                     : rows.AddDisabled(Name, title, "cannot-cast", reason);
@@ -88,7 +99,7 @@ namespace CavesOfOoo.Core
             {
                 var rows = e.GetParameter<InventoryActionList>("Actions");
                 if (rows == null) return true;
-                AddCastRows(actor, zone, rows);
+                AddCastRows(actor, zone, rows, fromPack: e.GetParameter<Cell>("WorldToolCell") == null);
                 return true;
             }
             string command = e.GetStringParameter("Command");

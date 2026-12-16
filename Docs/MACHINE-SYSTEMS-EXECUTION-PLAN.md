@@ -1,3 +1,7 @@
+## December 15 · Casting between two ponds
+
+Cast net choices now give a direction in the pack when several ponds are reachable. At a controlled bank beside Tine’s lake, two southern casts from the pack and C matched. Choosing north instead left southern stock untouched. Continue retained the fish and the separate return times. All 553 focused checks passed. Traveler copy verified. Public Mac unchanged. [Play evidence](Verification/MachineSystems/NetBank20261215/README.md)
+
 ## December 15 · Choose the right water carrier
 
 The C menu now binds each water carrier fill to its visible source. A concealed source can neither advertise its remaining stock nor pay a stale selection. The private Mac game showed the two different destinations, pack and C agreement, cost-free cancellation and Continue. All 799 focused checks passed. Independent reviews and traveler-copy checks complete. Public Mac unchanged. [Play evidence](Verification/MachineSystems/WaterCarrierNames20261215/README.md)

@@ -1,3 +1,7 @@
+## December 15 · Casting between two ponds
+
+Two ponds may offer the same fish. Only the pack needs to tell the traveler which shoal each cast will disturb. Use a visible adjoining water tile for direction and preserve the pond’s shared supply and the existing C and lesson labels. [Play evidence](Verification/MachineSystems/NetBank20261215/README.md)
+
 ## December 15 · Choose the right water carrier
 
 The last measure in a puddle can finish a sunbladder shell or start filling a raingourd cup. The picker shows personal marks and current amounts. Water carriers preview the result and the remainder in a visible pool. Actual debits and vessel capacities follow the existing rules. [Play evidence](Verification/MachineSystems/WaterCarrierNames20261215/README.md)

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Try a cast net from a bank between two separate ponds with the same kind of fish. Can the traveler tell which pond each pack choice uses? Compare C on the water, one continuous pond and a quiet shoal. Only use shore positions the traveler can see.
+At an outdoor camp, light a wickrush candle with a second light nearby. Can the traveler tell which light caught and which one went out from the confirmation? Compare ignition sources and the ordinary torch. Preserve the cost and fuel of each.
+
+## December 15 · Casting between two ponds
+
+Two identical lake-perch actions in the pack now distinguish north from south. Separate basin and shoreline tests cover both species, single and multiple banks, resting shoals and unavailable water. Pointing with C still takes one choice. [Play evidence](Verification/MachineSystems/NetBank20261215/README.md)
 
 ## December 15 · Choose the right water carrier
 

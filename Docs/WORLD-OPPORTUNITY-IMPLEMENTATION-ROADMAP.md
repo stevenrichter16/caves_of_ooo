@@ -1,3 +1,7 @@
+## December 15 · Casting between two ponds
+
+Catching the same fish can leave a different pond ready for a second cast. The carried net identifies the bank before the traveler spends a turn. The same stock still supports traps. No new catch, replenishment rule or machine acceptance. [Play evidence](Verification/MachineSystems/NetBank20261215/README.md)
+
 ## December 15 · Choose the right water carrier
 
 Growing a water carrier gives the traveler another choice at a scarce source. A shell with one drink needs only one more to fill it. The seven-way puddle menu shows that before committing and the receipt names the chosen container. No changes to production, prices or machine acceptance. [Play evidence](Verification/MachineSystems/WaterCarrierNames20261215/README.md)

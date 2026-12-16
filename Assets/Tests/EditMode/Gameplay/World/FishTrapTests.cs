@@ -85,6 +85,106 @@ namespace CavesOfOoo.Tests
             Assert.Contains(cord, Pack.Objects);
         }
 
+        // Two separate 12-cell basins. Each offers three visible contacts.
+        // Pick a pair with the desired species from the normal site assignments.
+        (Entity north, Entity south, Cell bank) BetweenShoals(string above, string below)
+        {
+            var north = Place("SprayPool", 33, 1);
+            var south = Place("SprayPool", 33, 6);
+            for (int y = 1; y + 8 < Zone.Height; y++)
+            for (int x = 34; x + 2 < Zone.Width; x++)
+            {
+                Assert.True(wild.MoveEntity(north, x, y));
+                Assert.True(wild.MoveEntity(south, x, y + 5));
+                if (FishSpecies.ForPond(wild, north) != above || FishSpecies.ForPond(wild, south) != below) continue;
+                foreach (int top in new[] { y, y + 5 })
+                    for (int i = 1; i < 12; i++) Place("SprayPool", x + i % 3, top + i / 3);
+                Assert.True(wild.MoveEntity(Actor, x + 1, y + 4));
+                foreach (int edge in new[] { y + 3, y + 5 })
+                    for (int dx = 0; dx < 3; dx++)
+                    {
+                        var cell = wild.GetCell(x + dx, edge);
+                        cell.IsVisible = cell.Explored = true;
+                    }
+                return (north, south, wild.GetEntityCell(Actor));
+            }
+            throw new AssertionException("No matching pair of fishing sites");
+        }
+
+        [TestCase(FishSpecies.Ordinary, FishSpecies.Ordinary)]
+        [TestCase(FishSpecies.Cutlass, FishSpecies.Cutlass)]
+        [TestCase(FishSpecies.Ordinary, FishSpecies.Cutlass)]
+        public void NetNamesBothBanksButPointingAtTheWaterKeepsOneLocalCast(string above, string below)
+        {
+            var (north, south, bank) = BetweenShoals(above, below);
+            var net = Carry("KnotflaxCastNet");
+            var rows = Actions(net).Where(a => a.Name == "CastNet").ToArray();
+            Assert.AreEqual(2, rows.Length);
+            foreach (var (dy, direction, species) in new[] { (-1, "north", above), (1, "south", below) })
+            {
+                var shown = $"cast net {direction} for {FishSpecies.NameOf(species)}";
+                CollectionAssert.Contains(rows.Select(r => r.Display), shown);
+                var specific = rows.Single(r => r.Display == shown);
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    var direct = CellMenu(bank.X + dx, bank.Y + dy).Single(a => a.Name == "CastNet");
+                    StringAssert.StartsWith("cast net for " + FishSpecies.NameOf(species), direct.Display);
+                    Assert.AreEqual(specific.Command, direct.Command);
+                }
+            }
+            Assert.IsNull(north.GetPart<FishStockPart>());
+            Assert.IsNull(south.GetPart<FishStockPart>());
+            Assert.True(Act(net, rows.Single(a => a.Display.Contains("south")).Command));
+            Assert.IsNull(north.GetPart<FishStockPart>());
+            var stock = south.GetPart<FishStockPart>();
+            Assert.AreEqual(stock.Capacity - 1, stock.Available);
+            Assert.AreEqual(1, Pack.Objects.Count(o => o.BlueprintName == below));
+            var after = Actions(net).Where(a => a.Name == "CastNet").ToArray();
+            Assert.False(after.Single(a => a.Display.Contains("north")).IsDisabled);
+            StringAssert.Contains("deep", after.Single(a => a.Display.Contains("south")).DisabledReason);
+        }
+
+        [TestCase("unseen")] [TestCase("hidden")] [TestCase("ice")] [TestCase("dry")]
+        public void TheNetUsesOnlyRevealedFishableEdgesAndSkipsDirectionsForOnePond(string reason)
+        {
+            var (north, south, bank) = BetweenShoals(FishSpecies.Ordinary, FishSpecies.Ordinary);
+            var net = Carry("KnotflaxCastNet");
+            void Exclude(int dx)
+            {
+                var cell = wild.GetCell(bank.X + dx, bank.Y + 1);
+                var pool = FishPond.PoolAt(wild, cell.X, cell.Y);
+                if (reason == "unseen") cell.IsVisible = false;
+                if (reason == "hidden") pool.GetPart<RenderPart>().Visible = false;
+                if (reason == "ice") wild.TileState.WriteCoating(cell.X, cell.Y, "ice", 100);
+                if (reason == "dry") pool.GetPart<LiquidPoolPart>().Volume = 0;
+            }
+            Exclude(0);
+            Exclude(-1);
+            var diagonal = CellMenu(bank.X + 1, bank.Y + 1).Single(a => a.Name == "CastNet");
+            var offered = Actions(net).Single(a => a.Command == diagonal.Command);
+            StringAssert.Contains("southeast", offered.Display);
+            Exclude(1);
+            Assert.AreEqual("cast net for lake perch", Actions(net).Single(a => a.Name == "CastNet").Display);
+            Assert.False(Act(net, offered.Command));
+            Assert.IsNull(south.GetPart<FishStockPart>());
+            Assert.IsNull(north.GetPart<FishStockPart>());
+        }
+
+        [Test]
+        public void AQuietPondKeepsItsOwnDirectionBesideARisingShoal()
+        {
+            var (north, south, _) = BetweenShoals(FishSpecies.Ordinary, FishSpecies.Ordinary);
+            var net = Carry("KnotflaxCastNet");
+            var stock = FishStockPart.For(wild, north, WorldClock.CurrentTick);
+            stock.Available = 0;
+            var rows = Actions(net).Where(a => a.Name == "CastNet").ToArray();
+            StringAssert.Contains("north", rows.Single(r => r.IsDisabled).Display);
+            StringAssert.Contains("quiet", rows.Single(r => r.IsDisabled).DisabledReason);
+            StringAssert.Contains("south", rows.Single(r => !r.IsDisabled).Display);
+            Assert.Zero(stock.Available);
+            Assert.IsNull(south.GetPart<FishStockPart>());
+        }
+
         [TestCase(FishSpecies.Ordinary)] [TestCase(FishSpecies.Cutlass)]
         public void ShoalReturnUsesTheOriginalNetCastOnBothMenusAndIgnoresLaterStockDraws(string species)
         {
