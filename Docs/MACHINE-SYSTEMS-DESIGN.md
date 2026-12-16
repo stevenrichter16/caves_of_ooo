@@ -1,3 +1,7 @@
+## December 15 · When a visible obstacle stops a step
+
+For an otherwise silent step into a visible solid object, tell the traveler what stopped them. Use the actual obstruction and suppress identical consecutive messages. Leave interaction, cost, special refusals and the locations of possible routes alone. [Play evidence](Verification/MachineSystems/RimStep20261215/README.md)
+
 ## December 15 · Sharing a garden bed with camp gear
 
 A clear bed can hold either a camp kit or a crop. Installing gear leaves the soil and its rain history in place. Its visible name explains what covers the bed. Once it is clear, the traveler can sow seed or move an existing young crop there. A dropped kit is still a loose item. [Play evidence](Verification/MachineSystems/GardenCamp20261215/README.md)

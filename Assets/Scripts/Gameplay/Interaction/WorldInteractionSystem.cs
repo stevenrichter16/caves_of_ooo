@@ -209,6 +209,20 @@ namespace CavesOfOoo.Core
             return ObservationSentence(entity, inWorld: true, cell);
         }
 
+        // Use the movement result, not the top sprite. An unseen blocker must
+        // never borrow the visibility or name of something else on the square.
+        internal static string BlockedStepMessage(Entity owner, Zone zone, Cell cell)
+        {
+            if (!IsQueryable(owner) || owner.HasTag("Creature") || owner.HasPart<DoorPart>()
+                || owner.HasPart<LockPart>() || owner.HasPart<SealedLibraryBarrierPart>()
+                || (!owner.HasTag("Solid") && owner.GetPart<PhysicsPart>()?.Solid != true)
+                || !CellStatusReadout.IsDisclosedCell(zone, cell)
+                || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
+                || string.IsNullOrWhiteSpace(owner.GetPart<RenderPart>()?.DisplayName)) return null;
+            string name = GroundChoiceName(owner, cell);
+            return "You can't walk through " + GetArticle(name, terrain: true) + name + ".";
+        }
+
         private static string GroundChoiceName(Entity item, Cell cell)
             => cell != null && item.GetPart<PhysicsPart>()?.Takeable == true
                 && WorldResourceActions.DisclosedGroundOccupant(item, cell.ParentZone, cell)

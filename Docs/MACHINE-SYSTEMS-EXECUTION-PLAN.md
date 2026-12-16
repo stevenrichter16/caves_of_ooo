@@ -1,3 +1,7 @@
+## December 15 · When a visible obstacle stops a step
+
+The Grovelands sinkhole lip and a Ginmere stalagmite now explain a refused step once. Both kept the traveler in place at the original tick and allowed the next clear step. A separate Continue replay at the rim confirmed the same result. All 514 focused EditMode tests passed, including 84 ordinary obstacles. Private Mac only. [Play evidence](Verification/MachineSystems/RimStep20261215/README.md)
+
 ## December 15 · Sharing a garden bed with camp gear
 
 The Sodden still and sumpsieve shared the same ground in sequence. The spare bed remained available. Tests covered 40 seeds, 12 portable kits and six other ground reservations, including conflicts in both directions during the action. A live attempt to move a young crop exposed another way onto covered ground. Choosing a destination now uses the same check. All 1,113 focused EditMode cases passed. Private player only. [Play evidence](Verification/MachineSystems/GardenCamp20261215/README.md)

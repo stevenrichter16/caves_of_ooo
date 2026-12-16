@@ -1,3 +1,7 @@
+## December 15 · When a visible obstacle stops a step
+
+A traveler testing a ledge can distinguish an obstruction from a missed input and choose a different step. A visible obstacle gives no direction to another entrance. The change carries no new route, machine or terrain capability. [Play evidence](Verification/MachineSystems/RimStep20261215/README.md)
+
 ## December 15 · Sharing a garden bed with camp gear
 
 Let a traveler change the purpose of the same patch of ground without buying or preparing another bed. Recheck both action orders before spending the seed or installing a kit. Other locations and machines keep their own rules. [Play evidence](Verification/MachineSystems/GardenCamp20261215/README.md)

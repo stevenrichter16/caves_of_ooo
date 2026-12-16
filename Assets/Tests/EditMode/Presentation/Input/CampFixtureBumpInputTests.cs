@@ -7,6 +7,85 @@ using UnityEngine.InputSystem;
 
 namespace CavesOfOoo.Tests
 {
+    public sealed class VisibleObstacleStepTests : LookKeyFixture
+    {
+        Entity East(string blueprint)
+        {
+            var owner = Item(blueprint);
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            Assert.True(Zone.AddEntity(owner, cell.X, cell.Y), blueprint);
+            return owner;
+        }
+
+        [TestCase("SinkholeLip", "sinkhole lip")]
+        [TestCase("Stalagmite", "stalagmite")]
+        public void ARefusedStepNamesTheActualBlockerOnceAndKeepsTheTurn(string blueprint, string name)
+        {
+            var input = Input();
+            East("Grass").GetPart<RenderPart>().RenderLayer = 100;
+            East(blueprint);
+            MessageLog.Clear();
+            int tick = input.TurnManager.TickCount, energy = input.TurnManager.GetEnergy(Player);
+            Press(Key.D, () => Tick(input));
+            string reason = "You can't walk through the " + name + ".";
+            Assert.AreEqual(reason, MessageLog.GetLast());
+            AssertHeld(Key.D);
+            Tick(input);
+            Press(Key.D, () => Tick(input));
+            Assert.AreEqual(1, MessageLog.GetMessages().Count(message => message == reason));
+            Assert.AreEqual((10,10), Zone.GetEntityPosition(Player));
+            Assert.AreEqual(tick, input.TurnManager.TickCount);
+            Assert.AreEqual(energy, input.TurnManager.GetEnergy(Player));
+            Press(Key.S, () => Tick(input));
+            Assert.AreEqual((10,11), Zone.GetEntityPosition(Player));
+        }
+
+        [TestCase("dark")] [TestCase("unexplored")] [TestCase("invisible")]
+        [TestCase("metadata")] [TestCase("creature")] [TestCase("lock")]
+        public void ARefusedStepNeverNamesAnUndisclosedOrSpecialBlocker(string why)
+        {
+            var input = Input();
+            var owner = East("Stalagmite");
+            var cell = Zone.GetEntityCell(owner);
+            if (why == "dark") cell.IsVisible = false;
+            if (why == "unexplored") cell.Explored = false;
+            if (why == "invisible") owner.GetPart<RenderPart>().Visible = false;
+            if (why == "metadata") owner.SetTag(WorldInteractionSystem.WorldMetadataTag);
+            if (why == "creature") owner.SetTag("Creature");
+            if (why == "lock") owner.AddPart(new LockPart { IsLocked = true });
+            MessageLog.Clear();
+            Press(Key.D, () => Tick(input));
+            Assert.False(MessageLog.GetMessages().Any(s => s.Contains("can't walk through")));
+        }
+
+        [Test] public void OrdinaryFixedObstaclesUseTheirVisibleNameAcrossBlueprints()
+        {
+            var input = Input();
+            int tested = 0;
+            foreach (var bp in Factory.Blueprints.Values)
+            {
+                if (bp.Tags.ContainsKey("Creature") || !bp.Parts.TryGetValue("Physics", out var physics)
+                    || !(bp.Tags.ContainsKey("Solid") || physics.TryGetValue("Solid", out string solid) && solid == "true")
+                    || bp.Parts.ContainsKey("Lock") || bp.Parts.ContainsKey("Door") || bp.Parts.ContainsKey("SealedLibraryBarrier")
+                    || bp.Tags.ContainsKey(WorldInteractionSystem.WorldMetadataTag)) continue;
+                var owner = Item(bp.Name);
+                if (DestructionSystem.IsBreakable(owner) || owner.GetPart<RenderPart>() is not { Visible: true }) continue;
+                var cell = Zone.GetCell(11, 10);
+                cell.Explored = cell.IsVisible = true;
+                Assert.True(Zone.AddEntity(owner, 11, 10), bp.Name);
+                MessageLog.Clear();
+                Press(Key.D, () => Tick(input));
+                StringAssert.Contains(owner.GetDisplayName(), MessageLog.GetLast(), bp.Name);
+                Assert.AreEqual((10,10), Zone.GetEntityPosition(Player), bp.Name);
+                Zone.RemoveEntity(owner);
+                tested++;
+            }
+            Assert.Greater(tested, 0);
+            TestContext.WriteLine("Visible fixed obstacles checked: " + tested);
+        }
+    }
+
     public sealed class CampFixtureBumpInputTests : LookKeyFixture
     {
         Entity Box(int x=11,int y=10,bool playerHeld=true)

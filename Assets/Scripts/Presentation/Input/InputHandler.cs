@@ -1036,6 +1036,7 @@ namespace CavesOfOoo.Rendering
                 int oldX = oldCell?.X ?? -1;
                 int oldY = oldCell?.Y ?? -1;
 
+                int beforeStep = MessageLog.NextSerialValue;
                 var move = MovementSystem.TryMoveDetailed(PlayerEntity, CurrentZone, dx, dy);
                 var blockedBy = move.BlockedBy;
 
@@ -1154,6 +1155,13 @@ namespace CavesOfOoo.Rendering
                     if (sep != null && sep.IsActionBlocked())
                     {
                         EndTurnAndProcess();
+                    }
+                    else if (blockedBy != null && MessageLog.NextSerialValue == beforeStep)
+                    {
+                        // Preserve a more specific refusal and keep held movement
+                        // from filling the log with the same line.
+                        string reason = WorldInteractionSystem.BlockedStepMessage(blockedBy, CurrentZone, CurrentZone.GetCell(oldX + dx, oldY + dy));
+                        if (reason != null && reason != MessageLog.GetLast()) MessageLog.Add(reason);
                     }
                 }
 

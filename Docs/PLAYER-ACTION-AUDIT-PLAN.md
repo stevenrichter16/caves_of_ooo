@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-In the Grovelands, try walking into the sinkhole rim and inspect the same spot. Compare a cave stalagmite and a clear step. Can the traveler tell why a step failed without revealing an unseen route or filling the log?
+In the Sodden, when a young crop can move to either of two beds, can I choose the right one without looking up coordinates? Compare the C menu with planting from the pack. Check the direction from the traveler, underfoot, a refused move and the original crop on return.
+
+## December 15 · When a visible obstacle stops a step
+
+The rim description evoked the place. The stalagmite already said it blocked movement. Both were silent when the player actually tried to move. The step now identifies the visible obstacle, with one message across two tries. A successful sidestep still cost ten ticks. [Play evidence](Verification/MachineSystems/RimStep20261215/README.md)
 
 ## December 15 · Sharing a garden bed with camp gear
 
