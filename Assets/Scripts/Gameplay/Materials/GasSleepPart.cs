@@ -25,8 +25,9 @@ namespace CavesOfOoo.Core
             if (intake < 0) return false;
 
             int duration = BaseGas.Level * DURATION_PER_LEVEL;
-            target.GetPart<StatusEffectsPart>()?.RemoveEffect<AsleepByGasEffect>();
-            target.ApplyEffect(new AsleepByGasEffect(duration: duration), BaseGas.Creator, zone);
+            // Refresh through the normal veto and stack rules. Breathing again
+            // does not wake a sleeper or cancel a longer Still Heart effect.
+            if (!target.ApplyEffect(new AsleepByGasEffect(duration), BaseGas.Creator, zone)) return false;
 
             if (Diagnostics.Diag.IsChannelEnabled("gas"))
                 Diagnostics.Diag.Record("gas", "Applied", BaseGas.Creator, target,

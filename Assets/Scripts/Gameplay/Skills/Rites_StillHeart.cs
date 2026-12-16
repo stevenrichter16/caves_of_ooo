@@ -31,7 +31,8 @@ namespace CavesOfOoo.Skills
         protected override string CastMessage(Entity caster, List<Entity> targets, int marks)
         {
             return marks > 0
-                ? caster.GetDisplayName() + " stills a heart — it will not wake until struck."
+                ? (caster.HasTag("Player") ? "You still a heart." : caster.GetDisplayName() + " stills a heart.")
+                    + " Damage can wake the sleeper early."
                 : caster.GetDisplayName() + "'s rite finds a heart already beating too fast to still.";
         }
     }

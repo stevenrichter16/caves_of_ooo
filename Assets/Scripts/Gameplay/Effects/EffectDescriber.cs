@@ -106,8 +106,8 @@ namespace CavesOfOoo.Core
                     return "Choking - " + pg.DamagePerTurn + " damage a turn from "
                         + pg.GasTypeKey.ToLowerInvariant() + " gas" + ForTurns(pg.Duration) + ".";
                 case AsleepByGasEffect asleep:
-                    return "Asleep - helpless until damaged or it wears off"
-                        + ForTurns(asleep.Duration) + ".";
+                    return "Asleep" + ForTurns(asleep.Duration)
+                        + ". Losing HP wakes the sleeper. More sleep vapor can renew the effect.";
                 case FungalInfectionEffect fi:
                     return "Fungal infection - spreading (" + fi.TurnsInfected + " turns in).";
                 case SmolderingEffect sm:

@@ -1121,6 +1121,7 @@ namespace CavesOfOoo.Core
                 // (Listeners read damage.Amount via the Damage object directly,
                 // not via event parameters, so the event itself can be released
                 // immediately after firing.)
+                var sleepBeforeHit = target.GetEffect<AsleepByGasEffect>();
                 var takeDamage = GameEvent.New("TakeDamage");
                 takeDamage.SetParameter("Target", (object)target);
                 takeDamage.SetParameter("Source", (object)source);
@@ -1147,6 +1148,8 @@ namespace CavesOfOoo.Core
                 int audioHpBeforeCommit = hpStat.BaseValue;
                 hpStat.BaseValue = Math.Max(hpStat.Min, hpStat.BaseValue - amount);
                 var committed = (ActualDamage: Math.Max(0, audioHpBeforeCommit - hpStat.BaseValue), Killed: hpStat.BaseValue <= 0);
+                if (!committed.Killed && committed.ActualDamage > 0)
+                    sleepBeforeHit?.WakeAfterDamage(target);
                 WorldAudioCombat.Impact(audioAttempt, committed.ActualDamage);
                 if (hpStat.BaseValue < hpBefore)
                 {

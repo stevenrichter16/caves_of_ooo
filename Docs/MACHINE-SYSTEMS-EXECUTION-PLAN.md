@@ -1,3 +1,7 @@
+## December 16 · Wake on actual harm and keep renewed sleep quiet
+
+Private Mac combat check. At the sundew, acid took 4 HP and woke the traveler while two turns of restraint remained. New exposure, waiting, Look, combat and isolated Continue were checked. The focused run passed 748 of 751 tests. All three failures reproduced on the original files at the southern store. Investigate them separately. No change to the public Mac. [Play evidence](Verification/MachineSystems/CombatConditions20261216/README.md)
+
 ## December 16 · Show which outfit costs a turn
 
 The Commands menu hid which outfit would give the nearby reedfrog a turn. It now identifies both outfits, timing and unavailable states. Changing the quote under an open command no longer silently changes a free choice into a paid one. At 9 HP near camp, pickup auto-equipped the missing armor. The new price was free. A separate two-outfit test removed and restored the duelist's knot grant through Continue. Private Mac and isolated traveler copy, independent source and gameplay reviews, 1,325 focused passes. [Play evidence](Verification/MachineSystems/CombatEquipment20261216/README.md)

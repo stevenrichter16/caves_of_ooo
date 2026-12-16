@@ -42,7 +42,8 @@ namespace CavesOfOoo.Tests
         [Test] public void ARealDamagingWakeEndsSleepEvenBeforeCollectionSweep()
         {
             var owner=Animal();var effect=new AsleepByGasEffect(5);Assert.True(owner.ApplyEffect(effect));Observe();
-            var e=GameEvent.New("TakeDamage");e.SetParameter("Damage",new Damage(1));effect.OnTakeDamage(owner,e);e.Release();Assert.AreEqual(0,effect.Duration);Start();
+            CombatSystem.ApplyDamage(owner,new Damage(1),null,Zone);
+            Assert.AreEqual(19,owner.GetStatValue("Hitpoints"));Assert.AreEqual(0,effect.Duration);Start();
         }
     }
 }

@@ -599,14 +599,7 @@ namespace CavesOfOoo.Core
             // semantic: damage-tick effects always tick at start of turn,
             // and the action-block check only governs whether the entity
             // can take a willed action (move/attack).
-            //
-            // Reverse iteration so an effect removing itself or another
-            // effect during OnTurnStart doesn't skip iterations.
-            for (int i = _effects.Count - 1; i >= 0; i--)
-            {
-                if (i < _effects.Count)
-                    _effects[i].OnTurnStart(ParentEntity, e);
-            }
+            TickEffects(e, atEnd: false);
 
             // After damage ticks, check if any effect blocks the action
             // (stun, freeze, paralysis). If so, log the skipped-turn
@@ -616,9 +609,8 @@ namespace CavesOfOoo.Core
             {
                 if (!_effects[i].AllowAction(ParentEntity))
                 {
-                    string name = ParentEntity.GetDisplayName();
-                    string effectName = _effects[i].DisplayName;
-                    MessageLog.Add(name + " is " + effectName + " and cannot act!");
+                    string subject = ParentEntity.HasTag("Player") ? "You are " : ParentEntity.GetDisplayName() + " is ";
+                    MessageLog.AddObserved(ParentEntity, subject + _effects[i].DisplayName + " and cannot act!");
                     e.Handled = true;
                     return false;
                 }
@@ -627,34 +619,50 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private void HandleEndTurn(GameEvent e)
+        // Waking can remove sleep, the damaging effect itself and other
+        // statuses through removal callbacks. Visit each starting effect at
+        // most once, newest first. A new arrival waits until the next pass.
+        private void TickEffects(GameEvent e, bool atEnd)
         {
-            // Tick each effect — but skip any effect that was JustApplied
-            // during this same owner-turn cycle. Without this skip, an
-            // effect added mid-action (e.g., StunnedEffect(1) from a
-            // BearTrap step) would tick its OnTurnEnd in the very EndTurn
-            // that wraps the move, decrementing Duration 1 → 0 and being
-            // cleaned up before the next turn even starts. The flag is
-            // single-shot: cleared on the first tick attempt so the
-            // second EndTurn ticks normally.
-            for (int i = _effects.Count - 1; i >= 0; i--)
+            if (_effects.Count == 0) return;
+            if (_effects.Count == 1)
             {
-                if (i < _effects.Count)
+                Tick(_effects[0], e, atEnd);
+                return;
+            }
+
+            var pending = UnityEngine.Pool.ListPool<Effect>.Get();
+            try
+            {
+                pending.AddRange(_effects);
+                for (int i = pending.Count - 1; i >= 0; i--)
                 {
-                    var effect = _effects[i];
-                    if (effect.JustApplied)
-                    {
-                        effect.JustApplied = false;
-                        continue;
-                    }
-                    effect.OnTurnEnd(ParentEntity, e);
+                    var effect = pending[i];
+                    // Usual case is the same slot. Recheck membership after
+                    // a shift, including when an earlier callback cleared it.
+                    if ((i < _effects.Count && _effects[i] == effect) || _effects.Contains(effect))
+                        Tick(effect, e, atEnd);
                 }
             }
+            finally { UnityEngine.Pool.ListPool<Effect>.Release(pending); }
+        }
+
+        private void Tick(Effect effect, GameEvent e, bool atEnd)
+        {
+            if (!atEnd) effect.OnTurnStart(ParentEntity, e);
+            // Do not spend a turn of an effect applied during this same action.
+            else if (effect.JustApplied) effect.JustApplied = false;
+            else effect.OnTurnEnd(ParentEntity, e);
+        }
+
+        private void HandleEndTurn(GameEvent e)
+        {
+            TickEffects(e, atEnd: true);
 
             // Clean up expired effects
             for (int i = _effects.Count - 1; i >= 0; i--)
             {
-                if (_effects[i].Duration == 0)
+                if (i < _effects.Count && _effects[i].Duration == 0)
                     RemoveEffectAt(i);
             }
         }

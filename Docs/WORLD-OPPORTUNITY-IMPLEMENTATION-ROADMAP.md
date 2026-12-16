@@ -1,3 +1,7 @@
+## December 16 · Wake on actual harm and keep renewed sleep quiet
+
+An effect ending can trigger other changes. Resolve sleep from actual HP loss, keep unrelated restrictions and process each existing turn effect at most once per phase. Keep the live encounter and the map generation tests separate. No additional machine or route gate is claimed. [Play evidence](Verification/MachineSystems/CombatConditions20261216/README.md)
+
 ## December 16 · Show which outfit costs a turn
 
 Reusing working clothes is optional. A player switching in the field can see whether to spend a turn, replace one item directly or retrieve something first. Save, preparation, turn and possession rules stay the same. No change to the 45 acceptance gates. [Play evidence](Verification/MachineSystems/CombatEquipment20261216/README.md)

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check whether a sleeping creature that takes damage actually wakes when the log says it does. Use an encounter and compare a real loss of HP, a harmless hit, a continuing effect, waiting and a reload. Check immediate ability to act, the next turn, Look, the log, passive bonuses and other causes of incapacitation. Do not create extra turns or expose hidden actors.
+Investigate three pre-existing TrapJammingContentTests failures at Overworld.11.11.0, seeds 64 and 1729. Baseline and checked receipts in ~/coo-verification/runs/CombatConditions20261216. Compare real entrances and live generation with TrappersDispatchYardTests. Prove whether this is drift in seeds, setup or a real missing encounter before touching gameplay. No forced changes to intentional variation or weakened assertions. Then rotate to a different combat family.
+
+## December 16 · Wake on actual harm and keep renewed sleep quiet
+
+**Attempt** Decide whether a sleeping creature can act after renewed exposure, waiting or taking damage. **Before** Another breath announced both recovery and onset. Absorbed damage could start recovery, and even a genuinely woken actor could still lose an action. **Change** Vapor renews the existing sleep. Only a survivor’s real HP loss breaks it early through damage. Look names the timer and renewal, hidden creatures no longer announce skipped actions, and nested removals cannot repeat a tick. **Example** The traveler woke from 4 acid damage at 12 HP, still held by the sundew. Private Mac with controlled sleep, isolated reloads, 36 sleep checks passed. Of 751 wider checks 748 passed. Three pre-existing store generation failures remain. [Play evidence](Verification/MachineSystems/CombatConditions20261216/README.md)
 
 ## December 16 · Show which outfit costs a turn
 

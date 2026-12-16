@@ -1,3 +1,7 @@
+## December 16 · Wake on actual harm and keep renewed sleep quiet
+
+A sleeper who survives a hit that takes HP wakes immediately. Absorbed hits, rejected breaths and a shorter exposure cannot cancel sleep. More vapor can refresh it without implying a turn to act. Look and the log describe sleep consistently for vapor and Still Heart. An independent restraint still prevents walking. This is a shared status correction. Machine acceptance and travel rules are unchanged. [Play evidence](Verification/MachineSystems/CombatConditions20261216/README.md)
+
 ## December 16 · Show which outfit costs a turn
 
 In the field, restoring an outfit that changes what the traveler wears costs one turn. Wearing the exact set already is free. The command rows and the two cards show the live outcome for each prepared slot, and a missing original stays missing even with a substitute in the pack. No new cost for wearing individual items, no new equipment or machine dependency. [Play evidence](Verification/MachineSystems/CombatEquipment20261216/README.md)

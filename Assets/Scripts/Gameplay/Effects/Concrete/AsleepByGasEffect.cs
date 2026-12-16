@@ -1,19 +1,9 @@
 namespace CavesOfOoo.Core
 {
-    /// <summary>
-    /// G.8c — gas-induced sleep effect. Distinct from
-    /// <see cref="HibernatingEffect"/> (which is a self-buff: heals +
-    /// max resistances) — this is a debuff applied by inhaling sleep
-    /// gas. Blocks action, wakes on damage, refreshes Duration on
-    /// re-application.
-    ///
-    /// <para>Mirrors Qud's <c>XRL.World.Effects.Asleep</c> pattern
-    /// from <c>GasSleep</c> but adapted to CoO's event vocabulary.</para>
-    /// </summary>
+    /// <summary>Shared by sleep vapor and Still Heart. Hibernation has separate rules.</summary>
     public class AsleepByGasEffect : Effect
     {
-        public override string DisplayName => "gas-asleep";
-
+        public override string DisplayName => "asleep";
         public override int GetEffectType() => TYPE_GENERAL | TYPE_NEGATIVE;
 
         public AsleepByGasEffect(int duration = 5)
@@ -21,51 +11,40 @@ namespace CavesOfOoo.Core
             Duration = duration;
         }
 
-        /// <summary>Sleeping creatures cannot act. Same contract as
-        /// <see cref="StunnedEffect"/> and <see cref="HibernatingEffect"/>
-        /// (both also return false). Pin: the action-block IS the
-        /// effect's point.</summary>
-        public override bool AllowAction(Entity target) => false;
+        public override bool AllowAction(Entity target) => Duration == 0;
 
         public override void OnApply(Entity target)
         {
             if (target != null)
-                MessageLog.Add(target.GetDisplayName() + " falls asleep from the gas.");
+                MessageLog.AddObserved(target, target.HasTag("Player") ? "You fall asleep." : target.GetDisplayName() + " falls asleep.");
         }
 
         public override void OnRemove(Entity target)
         {
             if (target != null)
-                ReportRemoval(target.GetDisplayName() + " wakes up.");
+                ReportObservedRemoval(target, target.HasTag("Player") ? "You wake up." : target.GetDisplayName() + " wakes up.");
         }
 
-        /// <summary>Wake-on-damage — canonical sleep behavior. Any
-        /// non-zero damage drops Duration to 0; the next
-        /// <see cref="StatusEffectsPart"/> EndTurn sweep removes the
-        /// effect. Zero-damage (fully resisted) hits do NOT wake — pin
-        /// via the Counter test.</summary>
-        public override void OnTakeDamage(Entity target, GameEvent e)
+        // TakeDamage listeners can still absorb the hit. Only break the sleep
+        // that was present before the hit, after the survivor actually lost HP.
+        internal void WakeAfterDamage(Entity target)
         {
-            if (target == null || e == null) return;
-            var damage = e.GetParameter<Damage>("Damage");
-            if (damage == null || damage.Amount <= 0) return;
-            if (Duration > 0)
-            {
-                Duration = 0;
-                MessageLog.Add(target.GetDisplayName() + " is jolted awake!");
-            }
+            if (Duration == 0 || Owner != target || target.GetEffect<AsleepByGasEffect>() != this) return;
+            Duration = 0;
+            target.GetPart<StatusEffectsPart>().RemoveEffect(this);
         }
 
-        /// <summary>Refresh-on-reapply: take the larger Duration.
-        /// Mirrors <see cref="PoisonedByGasEffect.OnStack"/> shape.</summary>
         public override bool OnStack(Effect incoming)
         {
-            if (incoming is AsleepByGasEffect other)
+            if (!(incoming is AsleepByGasEffect other)) return false;
+            if (Duration != DURATION_INDEFINITE && (other.Duration == DURATION_INDEFINITE || other.Duration >= Duration))
             {
-                if (other.Duration > Duration) Duration = other.Duration;
-                return true;
+                Duration = other.Duration;
+                // A renewed dose on the sleeper's turn gets its full time,
+                // just like a fresh one. A weaker breath buys no extra turn.
+                JustApplied = Owner != null && TurnManager.Active?.CurrentActor == Owner;
             }
-            return false;
+            return true;
         }
     }
 }
