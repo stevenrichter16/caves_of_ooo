@@ -1,3 +1,7 @@
+## December 16 · The southern dispatch yard and its movable beam
+
+The three previously failing southern store tests traced to an actual placement refusal. The earlier beam change made every otherwise suitable yard reject its own service entrance. Seeds 64 and 1729 again admit the yard. Seed 1 retains its original refusal. No forced placement or repair of already generated zones. 1,348 distinct focused passes across two overlapping runs including the previous 751, matched private Mac journeys, two independent reviews and isolated traveler Continue. Public Mac unchanged. [Play evidence](Verification/MachineSystems/CombatYard20261216/README.md)
+
 ## December 16 · Wake on actual harm and keep renewed sleep quiet
 
 Private Mac combat check. At the sundew, acid took 4 HP and woke the traveler while two turns of restraint remained. New exposure, waiting, Look, combat and isolated Continue were checked. The focused run passed 748 of 751 tests. All three failures reproduced on the original files at the southern store. Investigate them separately. No change to the public Mac. [Play evidence](Verification/MachineSystems/CombatConditions20261216/README.md)

@@ -76,6 +76,14 @@ namespace CavesOfOoo.Core
             && !owner.HasPart<MultiCellPilotPropPart>() && !owner.HasPart<PackableFixturePart>()
             && !owner.HasPart<InstallationMarkerPart>() && !owner.HasPart<RentalPart>();
 
+        // Generation and cutting must agree about the physical source and its yield.
+        // Temporary claims, reach and carried tools are checked at the time of use.
+        internal static bool HasStandardLooseTimberYield(Entity owner) => LooseTimberSource(owner)
+            && owner.GetPart<HarvestablePart>() is HarvestablePart stock
+            && stock.ParentEntity == owner && stock.GetType() == typeof(HarvestablePart)
+            && stock.NeedsHatchet && stock.YieldMin == 2 && stock.YieldMax == 2 && stock.YieldChance == 100
+            && owner.Parts.Count(p => p is HarvestablePart) == 1;
+
         private bool ReachableTimber(Entity actor, Zone zone)
         {
             var cell = zone?.GetEntityCell(ParentEntity);
@@ -195,9 +203,7 @@ namespace CavesOfOoo.Core
             {
                 var source = ParentEntity;
                 string noun = source.BlueprintName == "FallenBeam" ? "beam" : "cart";
-                if (!LooseTimberSource(source) || !NeedsHatchet || YieldMin != 2 || YieldMax != 2 || YieldChance != 100
-                    || GetType() != typeof(HarvestablePart) || source.GetPart<HarvestablePart>() != this
-                    || source.Parts.Count(p => p is HarvestablePart) != 1)
+                if (source.GetPart<HarvestablePart>() != this || !HasStandardLooseTimberYield(source))
                     return $"This {noun} cannot be cut up.";
                 if (LocalPorterReservationPart.Blocks(source)) return $"This {noun} is reserved for a delivery.";
                 if (SecondExplorationActions.Special(source)) return $"This {noun} is set aside and cannot be cut up.";

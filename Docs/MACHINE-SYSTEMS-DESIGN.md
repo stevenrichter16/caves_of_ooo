@@ -1,3 +1,7 @@
+## December 16 · The southern dispatch yard and its movable beam
+
+A useful addition to a common object must not erase a place that uses it. Dispatch yards now require the same intact, two-timber beam that ordinary salvage recognizes. Placement still checks the physical obstacle, its position, the original stock and the escape lane. The live action checks tools and temporary claims. A person without a hatchet can still haul the beam. The clue about the other entrance is conditional so it cannot report changes from out of sight. No machine acceptance or dependency changed. [Play evidence](Verification/MachineSystems/CombatYard20261216/README.md)
+
 ## December 16 · Wake on actual harm and keep renewed sleep quiet
 
 A sleeper who survives a hit that takes HP wakes immediately. Absorbed hits, rejected breaths and a shorter exposure cannot cancel sleep. More vapor can refresh it without implying a turn to act. Look and the log describe sleep consistently for vapor and Still Heart. An independent restraint still prevents walking. This is a shared status correction. Machine acceptance and travel rules are unchanged. [Play evidence](Verification/MachineSystems/CombatConditions20261216/README.md)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using NUnit.Framework;
 
@@ -175,6 +176,53 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test]
+        public void CuttingTheYardBeamOpensOnlyTheServiceEntranceAndKeepsTheSameStock()
+        {
+            using (var f = new Fixture(1))
+            {
+                Assert.True(f.Place());
+                var beam = f.Role("haul-bypass");
+                var trap = f.Role("trap");
+                var cache = f.Cache;
+                var contents = cache.GetPart<ContainerPart>().Contents.ToArray();
+                Assert.IsNotEmpty(contents);
+                var b = f.Zone.GetEntityPosition(beam);
+                var c = f.Zone.GetEntityPosition(cache);
+                var cell = f.Zone.GetEntityCell(beam);
+                cell.Explored = cell.IsVisible = true;
+                var actor = f.Factory.CreateEntity("Player");
+                Assert.True(f.Zone.AddEntity(actor, b.x + Math.Sign(b.x - c.x), b.y + Math.Sign(b.y - c.y)));
+                var pack = actor.GetPart<InventoryPart>();
+                bool Cut() => InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(beam, "Harvest"), actor, f.Zone).Success;
+                int Timber() => pack.Objects.Concat(f.Zone.GetReadOnlyEntities()).Where(e => e.BlueprintName == "SalvagedTimber")
+                    .Sum(e => e.GetPart<StackerPart>()?.StackCount ?? 1);
+                var prior = HarvestablePart.Factory;
+                try
+                {
+                    HarvestablePart.Factory = f.Factory;
+                    int initial = Timber();
+                    Assert.False(Cut());
+                    Assert.AreSame(cell, f.Zone.GetEntityCell(beam));
+                    Assert.False(CanTouch(Reach(f.Zone, (40, 12)), c));
+                    var tool = f.Factory.CreateEntity("Hatchet");
+                    Assert.True(pack.AddObject(tool));
+                    Assert.True(Cut());
+                    Assert.IsNull(f.Zone.GetEntityCell(beam));
+                    Assert.False(Cut());
+                    Assert.Contains(tool, pack.Objects);
+                    Assert.AreEqual(initial + 2, Timber());
+                    Assert.True(CanTouch(Reach(f.Zone, (40, 12), diagonals: false), c));
+                    Assert.AreSame(trap, f.Role("trap"));
+                    Assert.False(TrapJammingPart.IsJammed(trap));
+                    StringAssert.Contains("If a fallen beam blocks the service opening", trap.GetPart<ExaminablePart>().BuildExamineLine());
+                    Assert.AreSame(cache, f.Cache);
+                    CollectionAssert.AreEqual(contents, cache.GetPart<ContainerPart>().Contents);
+                }
+                finally { HarvestablePart.Factory = prior; }
+            }
+        }
+
         [TestCase(7, false)]
         [TestCase(8, true)]
         public void ActualBeamHaulUsesStrengthAndSpeedAndLeavesAPassableReleasedEntrance(int strength, bool allowed)
@@ -189,7 +237,11 @@ namespace CavesOfOoo.Tests
                 var aside = (x: pull.x - d.y, y: pull.y + d.x);
                 var actor = Hauler(f.Zone, grab, strength);
                 Assert.AreEqual(60, DragRules.WeightOf(beam));
-                Assert.Null(beam.GetPart<HarvestablePart>()); Assert.Null(beam.GetPart<DestructiblePart>());
+                var stock = beam.Parts.OfType<HarvestablePart>().Single();
+                Assert.AreSame(beam, stock.ParentEntity);
+                Assert.AreEqual(("SalvagedTimber", 2, 2, 100, false),
+                    (stock.YieldBlueprint, stock.YieldMin, stock.YieldMax, stock.YieldChance, stock.Harvested));
+                Assert.Null(beam.GetPart<DestructiblePart>());
                 Assert.AreEqual(allowed ? DragVerdict.Ok : DragVerdict.TooHeavy, DragSystem.TryGrab(actor, beam, f.Zone));
                 if (allowed)
                 {
@@ -202,6 +254,11 @@ namespace CavesOfOoo.Tests
                     DragSystem.Release(actor);
                     Assert.AreEqual(100, actor.GetStatValue("Speed"));
                     Assert.False(DragSystem.IsBeingDragged(beam));
+                    string parked = beam.GetPart<ExaminablePart>().BuildExamineLine();
+                    StringAssert.DoesNotContain("blocks the", parked);
+                    StringAssert.Contains("service opening", parked);
+                    StringAssert.Contains("If a fallen beam blocks the service opening",
+                        f.Role("trap").GetPart<ExaminablePart>().BuildExamineLine());
                     Assert.True(CanTouch(Reach(f.Zone, aside, diagonals: false), c), "The two-step haul leaves a cardinal walk-around route.");
                     foreach (var step in new[] { (grab.x - d.y, grab.y + d.x), grab, b, (b.x - d.x, b.y - d.y), (b.x - 2 * d.x, b.y - 2 * d.y) })
                         Assert.True(MovementSystem.TryMoveTo(actor, f.Zone, step.Item1, step.Item2), "The real actor must walk the cleared lane.");
@@ -235,10 +292,19 @@ namespace CavesOfOoo.Tests
                 StringAssert.Contains("one action spends the wedge", reader);
 
                 string trapText = trap.GetPart<ExaminablePart>().Text.ToLowerInvariant();
-                string beam = f.Role("haul-bypass").GetPart<ExaminablePart>().Text.ToLowerInvariant();
-                StringAssert.Contains("beam blocks the service opening", trapText);
+                var source = f.Role("haul-bypass");
+                var opening = f.Zone.GetEntityCell(source);
+                opening.Explored = opening.IsVisible = true;
+                Assert.True(opening.BlocksMovement());
+                var details = ExamineDocumentBuilder.BuildWorld(source, f.Zone, opening);
+                Assert.True(ExamineDocumentBuilder.IsCurrentSubject(details));
+                string beam = details.ToPlainText().ToLowerInvariant();
+                StringAssert.Contains("if a fallen beam blocks the service opening", trapText);
                 StringAssert.DoesNotContain("open gap leads around", trapText);
                 StringAssert.Contains("haul", beam); StringAssert.Contains("opening", beam);
+                StringAssert.Contains("hatchet yields 2 salvaged timber", beam);
+                Assert.AreEqual(1, beam.Split(new[] { "hatchet" }, StringSplitOptions.None).Length - 1);
+                StringAssert.Contains("step aside", beam);
             }
         }
 
@@ -280,6 +346,12 @@ namespace CavesOfOoo.Tests
         [TestCase("lift-strength")]
         [TestCase("carryable")]
         [TestCase("harvestable")]
+        [TestCase("missing-yield")]
+        [TestCase("wrong-yield")]
+        [TestCase("count")]
+        [TestCase("spent")]
+        [TestCase("chance")]
+        [TestCase("throwable")]
         [TestCase("destructible")]
         [TestCase("authority")]
         public void MalformedOrRevokedBeamFactoryCannotReplaceTheOriginalSourceGraph(string fault)
@@ -298,6 +370,13 @@ namespace CavesOfOoo.Tests
                     if (fault == "lift-strength") e.GetPart<HandlingPart>().MinLiftStrength = 9;
                     if (fault == "carryable") e.GetPart<HandlingPart>().Carryable = true;
                     if (fault == "harvestable") e.AddPart(new HarvestablePart());
+                    var timber = e.GetPart<HarvestablePart>();
+                    if (fault == "missing-yield") e.RemovePart(timber);
+                    if (fault == "wrong-yield") timber.YieldBlueprint = "Hatchet";
+                    if (fault == "count") timber.YieldMin = 1;
+                    if (fault == "spent") timber.Harvested = true;
+                    if (fault == "chance") timber.YieldChance = 99;
+                    if (fault == "throwable") e.GetPart<HandlingPart>().Throwable = true;
                     if (fault == "destructible") e.AddPart(new DestructiblePart());
                     if (fault == "authority") allowed = false;
                 };
@@ -313,6 +392,7 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("beam-spent")]
         [TestCase("beam-weight")]
         [TestCase("beam-rooted")]
         [TestCase("wall-collision")]
@@ -338,6 +418,7 @@ namespace CavesOfOoo.Tests
                     {
                         Assert.NotNull(priorBeam);
                         if (fault == "beam-weight") priorBeam.GetPart<HandlingPart>().Weight = 600;
+                        else if (fault == "beam-spent") priorBeam.GetPart<HarvestablePart>().Harvested = true;
                         else priorBeam.RemovePart(priorBeam.GetPart<HandlingPart>());
                     }
                     changed = true;

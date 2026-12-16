@@ -106,14 +106,16 @@ namespace CavesOfOoo.Tests
             var manager = OverworldZoneManager.CreateDetached(scope.Factory, 64, true);
             var zone = manager.GetZone(id);
             var trap = zone.GetReadOnlyEntities().Single(e => e.GetProperty(SpreadExplorationWorksites.RoleKey) == "trap");
+            var beam = zone.GetReadOnlyEntities().Single(e => e.GetProperty(SpreadExplorationWorksites.RoleKey) == "haul-bypass");
+            Assert.True(zone.GetEntityCell(beam).BlocksMovement());
             string armed = trap.GetPart<ExaminablePart>().BuildExamineLine();
-            StringAssert.Contains("A fallen beam blocks the service opening", armed);
+            StringAssert.Contains("If a fallen beam blocks the service opening", armed);
             StringAssert.DoesNotContain("An open gap leads around", armed);
             StringAssert.Contains("While armed, anything stepping", armed);
             trap.GetPart<TrapJammingPart>().Jammed = true; // Controlled readout state; ordinary payment has separate coverage.
             string jammed = trap.GetPart<ExaminablePart>().BuildExamineLine();
             StringAssert.Contains("jammed permanently", jammed);
-            StringAssert.Contains("A fallen beam blocks the service opening", jammed);
+            StringAssert.Contains("If a fallen beam blocks the service opening", jammed);
             StringAssert.DoesNotContain("An open gap leads around", jammed);
             StringAssert.Contains("While armed, anything stepping", jammed);
             StringAssert.DoesNotContain("Anything stepping on the teeth", jammed);

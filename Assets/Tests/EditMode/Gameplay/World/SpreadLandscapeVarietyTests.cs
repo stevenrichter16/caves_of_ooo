@@ -56,8 +56,32 @@ namespace CavesOfOoo.Tests
                 Assert.True(trees.All(e=>e.GetPart<PhysicsPart>().Solid));
                 string cue=id==North?"croft":id==East?"drift":"hollow";
                 Assert.True(z.GetReadOnlyEntities().Any(e=>e.GetPart<ExaminablePart>()?.Text.Contains(cue)==true));
-                Assert.False(z.GetReadOnlyEntities().Any(e=>e.HasPart<HarvestablePart>()||e.HasPart<FieldHarvestPart>()||e.HasTag("Creature")),"Terrain does not mint food or actors; later existing builders own those budgets.");
-                var snapshot=z.GetReadOnlyEntities().ToArray();Assert.False(b.BuildZone(z,scope.Factory,new Random(99)));CollectionAssert.AreEqual(snapshot,z.GetReadOnlyEntities());
+                // The landscape uses ordinary trees. It adds no other harvest stock or actors.
+                var snapshot = z.GetReadOnlyEntities().ToArray();
+                var stock = trees.ToDictionary(tree => tree, tree => tree.GetPart<HarvestablePart>());
+                void CheckStock()
+                {
+                    foreach (var owner in snapshot)
+                    {
+                        Assert.False(owner.HasPart<FieldHarvestPart>() || owner.HasTag("Creature"), owner.BlueprintName);
+                        var yields = owner.Parts.OfType<HarvestablePart>().ToArray();
+                        if (!stock.TryGetValue(owner, out var timber))
+                        {
+                            Assert.IsEmpty(yields, owner.BlueprintName);
+                            continue;
+                        }
+                        Assert.AreEqual(1, yields.Length);
+                        Assert.AreSame(timber, yields[0]);
+                        Assert.AreEqual(typeof(HarvestablePart), timber.GetType());
+                        Assert.AreSame(owner, timber.ParentEntity);
+                        Assert.AreEqual(("SalvagedTimber", 3, 3, 100, false),
+                            (timber.YieldBlueprint, timber.YieldMin, timber.YieldMax, timber.YieldChance, timber.Harvested));
+                    }
+                }
+                CheckStock();
+                Assert.False(b.BuildZone(z, scope.Factory, new Random(99)));
+                CollectionAssert.AreEqual(snapshot, z.GetReadOnlyEntities());
+                CheckStock();
             }
         }
         [TestCase(East,0f)][TestCase(East,1f)][TestCase(South,0f)][TestCase(South,1f)]

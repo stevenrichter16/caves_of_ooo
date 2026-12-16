@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Investigate three pre-existing TrapJammingContentTests failures at Overworld.11.11.0, seeds 64 and 1729. Baseline and checked receipts in ~/coo-verification/runs/CombatConditions20261216. Compare real entrances and live generation with TrappersDispatchYardTests. Prove whether this is drift in seeds, setup or a real missing encounter before touching gameplay. No forced changes to intentional variation or weakened assertions. Then rotate to a different combat family.
+At Gleaners, a step into visible Kesset Rillpost during a fight silently kept the player at (39,18), tick 70. Check this free refusal across input paths, real allies, bystanders, enforcing residents and invisible occupants. Never promise help when no step-aside action exists. Compare normal hostile contact. Reuse CombatYard20261216/next-adjacent and next-block.
+
+## December 16 · The southern dispatch yard and its movable beam
+
+Going south from Gleaners could lead to plain ground even when the map had enough room for a dispatch yard. Salvaging beams had made a required beam fail its placement check. From the same southern edge, the fixed map admitted both entrances. The traveler found a dropped hatchet, then either cut the beam into two timber or moved it intact. A moved beam still claimed to block the entrance during the first playtest. The final directions stay accurate after it moves. 1,348 distinct passes across overlapping runs and fresh Continue on both paths. Previously visited ground stays as saved. [Play evidence](Verification/MachineSystems/CombatYard20261216/README.md)
 
 ## December 16 · Wake on actual harm and keep renewed sleep quiet
 

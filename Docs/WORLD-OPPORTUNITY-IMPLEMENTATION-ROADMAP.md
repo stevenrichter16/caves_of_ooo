@@ -1,3 +1,7 @@
+## December 16 · The southern dispatch yard and its movable beam
+
+A site can reuse a portable skill without prescribing it. The same opening now supports the slower intact haul or a single cut that yields two timber. Both leave the same cache and the other entrance in place. The change restores a missing encounter and leaves all 45 statuses as recorded. [Play evidence](Verification/MachineSystems/CombatYard20261216/README.md)
+
 ## December 16 · Wake on actual harm and keep renewed sleep quiet
 
 An effect ending can trigger other changes. Resolve sleep from actual HP loss, keep unrelated restrictions and process each existing turn effect at most once per phase. Keep the live encounter and the map generation tests separate. No additional machine or route gate is claimed. [Play evidence](Verification/MachineSystems/CombatConditions20261216/README.md)
