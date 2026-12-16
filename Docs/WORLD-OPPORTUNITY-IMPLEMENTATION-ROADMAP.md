@@ -1,3 +1,7 @@
+## December 16 · Confirm the first person in reach
+
+The same decision applies at arm’s length and across a gap. The player can decline a direct skill and still negotiate passage with the person in its path. At Tally, asking Darret to move took one turn. Cancelling Lunge took none. Area effects, charging movement and indirect contacts retain independent rules. [Play evidence](Verification/MachineSystems/CombatReach20261216/README.md)
+
 ## December 16 · Confirm an adjacent skill before hurting a bystander
 
 Changing the use of a tile need not change a relationship. A player beside a farmer can reconsider a targeted skill and resume trade. An earlier event listener cannot redirect the attack to a new occupant. This input check leaves NPC decisions, secondary contacts and faction policy intact. [Play evidence](Verification/MachineSystems/CombatCourtesy20261216/README.md)

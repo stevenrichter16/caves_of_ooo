@@ -22,7 +22,7 @@ namespace CavesOfOoo.Skills
     /// "the only ability that locks a target's MOVEMENT but not their
     /// actions."</para>
     /// </summary>
-    public class Cryomancy_Frostbind : SpellSkillPart, IAdjacentAttackSkill
+    public class Cryomancy_Frostbind : SpellSkillPart, IDirectedAttackSkill
     {
         public bool CanAttemptAttack(Entity actor, Entity target) => true;
 

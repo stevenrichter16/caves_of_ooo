@@ -39,12 +39,18 @@ namespace CavesOfOoo.Skills
     /// (<see cref="LUNGE_RANGE"/> = 2 cells, 10T cooldown) is CoO encounter tuning,
     /// not Qud's specific values.</para>
     /// </summary>
-    public class LongBlades_Lunge : BaseSkillPart
+    public class LongBlades_Lunge : BaseSkillPart, IReachAttackSkill
     {
         public override string Name => nameof(LongBlades_Lunge);
 
         public const int COOLDOWN = 10;
         public const int LUNGE_RANGE = 2;
+
+        public int MeleeReach => LUNGE_RANGE;
+        static MeleeWeaponPart EquippedWeapon(Entity actor) => SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "LongBlades");
+        public bool CanAttemptAttack(Entity actor, Entity target) => EquippedWeapon(actor) != null;
+        public string MissingRequirement(Entity actor) => EquippedWeapon(actor) == null ? MissingWeapon(actor) : null;
+        static string MissingWeapon(Entity actor) => actor.GetDisplayName() + " needs a long-blade-class weapon to lunge.";
 
         public override ActivatedAbilitySpec DeclareActivatedAbility(Entity actor)
         {
@@ -72,10 +78,10 @@ namespace CavesOfOoo.Skills
             // catches the "Cutting LongBlades" composite attribute that
             // every long-blade-class weapon carries per the WSP-attribute
             // backfill.
-            var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "LongBlades");
+            var weapon = EquippedWeapon(actor);
             if (weapon == null)
             {
-                MessageLog.Add(actor.GetDisplayName() + " needs a long-blade-class weapon to lunge.");
+                MessageLog.Add(MissingWeapon(actor));
                 EmitSkillRejectedDiag(ctx, "no_weapon");
                 return false;
             }
@@ -112,12 +118,8 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
-            // Line-trace LUNGE_RANGE cells in the chosen direction.
-            // TraceFirstImpact stops on the first creature, targetable
-            // object, or solid cell — exactly the semantics Lunge wants
-            // (you can't lunge THROUGH a wall to hit the marlback behind
-            // it). The trace already ignores the caster, so we don't
-            // self-hit if we're somehow in our own line.
+            // Use the same first contact as the player preview, including
+            // occupied footprint cells, loose gear and movement blockers.
             var trace = LineTargeting.TraceMeleeReach(
                 ctx.Zone, actor, actorPos.x, actorPos.y, dx, dy, LUNGE_RANGE);
 

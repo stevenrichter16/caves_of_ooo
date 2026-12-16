@@ -1,3 +1,7 @@
+## December 16 · Confirm the first person in reach
+
+At Tally an unintended Lunge previously hit Darret and cost the traveler eleven HP in retaliation. Escape now leaves the traveler free to ask him aside. Deliberate use two squares away and a subsequent attack against an already hostile Darret followed their ordinary rules. CombatReach20261216 records 1,105 focused passes, private Mac play, Continue and an isolated traveler copy. Next compare landing on a trap by choice or through forced movement. [Play evidence](Verification/MachineSystems/CombatReach20261216/README.md)
+
 ## December 16 · Confirm an adjacent skill before hurting a bystander
 
 CombatCourtesy20261216 records a Flurry that killed a Sill farmer after a seed sale. After the change the traveler declined, continued and traded with him. At Tally a cancelled Follow Through left the peaceful route open. The hostile Morrowfast control was immediate. All 1,019 focused cases passed. Lunge uses a separate line and remains open. [Play evidence](Verification/MachineSystems/CombatCourtesy20261216/README.md)

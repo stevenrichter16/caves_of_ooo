@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At Tally a southwest Lunge immediately struck Darret and drew an 11 HP reply. Check direct reach attacks against the real first contact, a blocked line and a hidden square. Preserve free cancellation, immediate hostile attacks and skill costs. Use CombatCourtesy20261216/next-question.txt.
+Check forced movement onto a visible trap against a normal step and a safe alternative. Follow loss, displacement, spent state, repeat entry and Continue. See CombatReach20261216/next-question.txt. Keep the prior walking and frost evidence as setup only.
+
+## December 16 · Confirm the first person in reach
+
+Lunge used to strike a friendly first contact without warning. It now names that person before committing at either distance. Escape preserved 40/40 HP, Darret’s 30/30 HP, a ready skill and tick 5520. After Continue the traveler asked him aside. In a separate two-square trial accepting cost a turn and left Darret at 24/30 after bleeding. When he was already hostile, Lunge acted immediately. Native checks include hidden and intervening people in a line, changed contacts and all eight directions. Private keyboard and simulated controller play used Darret alone in the line. [Play evidence](Verification/MachineSystems/CombatReach20261216/README.md)
 
 ## December 16 · Confirm an adjacent skill before hurting a bystander
 

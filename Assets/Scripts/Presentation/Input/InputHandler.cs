@@ -4357,7 +4357,7 @@ namespace CavesOfOoo.Rendering
             _lastMoveTime = Time.time;
         }
 
-        private AdjacentAttackIntent _skillAttack;
+        private DirectedAttackIntent _skillAttack;
 
         private void CancelDirectionalAttack(string message)
         {
@@ -4370,28 +4370,26 @@ namespace CavesOfOoo.Rendering
         private void ResolveAbilityCommand(ActivatedAbility ability, Cell sourceCell, int dx, int dy, Cell targetCell)
         {
             if (ability == null || sourceCell == null || CurrentZone == null) return;
-            AdjacentAttackIntent intent = null;
+            DirectedAttackIntent intent = null;
             var skills = PlayerEntity?.GetPart<SkillsPart>();
-            if (skills != null && skills.FindCommandSkill(ability.Command, out var registered) is IAdjacentAttackSkill attack)
+            if (skills != null && skills.FindCommandSkill(ability.Command, out var registered) is IDirectedAttackSkill attack)
             {
-                if (registered != ability || !ability.IsUsable || ability.TargetingMode != AbilityTargetingMode.AdjacentCell
-                    || CurrentZone.GetEntityCell(PlayerEntity) != sourceCell || targetCell == null)
+                if (registered != ability)
                 {
                     CancelDirectionalAttack("Choose the skill and direction again.");
                     return;
                 }
-                var target = SkillCombatHelpers.FindAdjacentSkillTarget(PlayerEntity, CurrentZone, targetCell, out _);
-                if (!WorldResourceActions.DisclosedGroundOccupant(target, CurrentZone, targetCell))
+                intent = DirectedAttackIntent.Choose(PlayerEntity, CurrentZone, sourceCell, targetCell, dx, dy,
+                    ability, attack, out var reason);
+                if (intent == null)
                 {
-                    CancelDirectionalAttack("No visible target there.");
+                    CancelDirectionalAttack(reason);
                     return;
                 }
-                // Let the original skill explain a missing requirement for free.
-                intent = new AdjacentAttackIntent(PlayerEntity, CurrentZone, sourceCell, targetCell, target, ability, attack);
                 if (intent.NeedsConfirmation)
                 {
                     _skillAttack = intent;
-                    OpenAttackConfirmation(target);
+                    OpenAttackConfirmation(intent.Target);
                     return;
                 }
             }
@@ -4410,7 +4408,7 @@ namespace CavesOfOoo.Rendering
             }
 
             if (expected != request.Target || _pendingAbility != request.Ability
-                || !request.IsCurrent(PlayerEntity, CurrentZone, request.Command, request.Source, request.Contact))
+                || !request.IsCurrent(PlayerEntity, CurrentZone, request.Command, request.Source, request.Selection, request.DX, request.DY))
             {
                 CancelDirectionalAttack("The situation changed. Choose your target again.");
                 return;
@@ -4418,15 +4416,14 @@ namespace CavesOfOoo.Rendering
 
             // Never fall through to the dialogue attack. The original command
             // owns equipment checks, provocation, effects, time and cooldown.
-            DispatchAbilityCommand(request.Ability, request.Source, request.Contact.X - request.Source.X,
-                request.Contact.Y - request.Source.Y, request.Contact, request);
+            DispatchAbilityCommand(request.Ability, request.Source, request.DX, request.DY, request.Selection, request);
         }
 
         private void DispatchAbilityCommand(ActivatedAbility ability, Cell sourceCell, int dx, int dy, Cell targetCell,
-            AdjacentAttackIntent intent)
+            DirectedAttackIntent intent)
         {
             var cmd = GameEvent.New(ability.Command);
-            if (intent != null) cmd.SetParameter("AdjacentAttackIntent", (object)intent);
+            if (intent != null) cmd.SetParameter("DirectedAttackIntent", (object)intent);
             cmd.SetParameter("Zone", (object)CurrentZone);
             cmd.SetParameter("RNG", (object)_combatRng);
             cmd.SetParameter("SourceCell", (object)sourceCell);

@@ -524,8 +524,8 @@ namespace CavesOfOoo.Skills
             Cell targetCell = e.GetParameter<Cell>("TargetCell");
             int range = e.GetIntParameter("Range");
 
-            var intent = e.GetParameter<AdjacentAttackIntent>("AdjacentAttackIntent");
-            if (intent != null && !intent.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell))
+            var intent = e.GetParameter<DirectedAttackIntent>("DirectedAttackIntent");
+            if (intent != null && !intent.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell, dx, dy))
             {
                 MessageLog.Add("The situation changed. Choose your target again.");
                 return false; // Stop propagation without marking the action paid.

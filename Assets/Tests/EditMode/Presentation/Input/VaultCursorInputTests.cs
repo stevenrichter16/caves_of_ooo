@@ -245,6 +245,157 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(100,replacement.GetStatValue("Hitpoints"));
         }
 
+        void Reach(int dx, int dy, int distance, bool enemy = false, bool equipped = true)
+        {
+            if (equipped) Equip(actor,"Cutting LongBlades");
+            var skill = new LongBlades_Lunge();
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(skill));
+            ability = actor.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID);
+            if (enemy) other.GetPart<BrainPart>().SetPersonallyHostile(actor,false);
+            if (distance > 0)
+            {
+                var cell = zone.GetCell(10 + dx*distance,10 + dy*distance);
+                cell.IsVisible = cell.Explored = true;
+                if (cell != East) Assert.True(zone.MoveEntity(other,cell.X,cell.Y));
+            }
+            else zone.RemoveEntity(other);
+            Call("TryActivateAbility",0);
+            Assert.AreEqual("AwaitingDirection",Mode);
+            Call("ResolveAbilityCommand",ability,zone.GetEntityCell(actor),dx,dy,null);
+        }
+
+        [TestCase(1,0,1)] [TestCase(1,0,2)] [TestCase(1,1,2)] [TestCase(-1,1,2)]
+        [TestCase(0,1,2)] [TestCase(0,-1,2)] [TestCase(-1,0,2)] [TestCase(-1,-1,2)] [TestCase(1,-1,2)]
+        public void ReachUsesTheFirstPersonAndKeepsTheUnitDirection(int dx, int dy, int distance)
+        {
+            var first = zone.GetCell(10+dx,10+dy);
+            first.IsVisible = first.Explored = true;
+            var competing = AbilityClarityTestSupport.Actor("opponent");
+            competing.Tags.Remove("Player");
+            competing.AddPart(new BrainPart());
+            competing.GetPart<BrainPart>().SetPersonallyHostile(actor,false);
+            if (distance == 1) zone.AddEntity(competing,12,10);
+            Reach(dx,dy,distance);
+            Unspent("AwaitingAttackConfirm");
+            Assert.AreSame(other,typeof(InputHandler).GetField("_pendingAttackTarget", Flags).GetValue(input));
+            Call("ResolveAttackConfirmation",true);
+            Assert.AreEqual("Normal",Mode);
+            Assert.AreEqual(tick+10,turns.TickCount);
+            Assert.AreEqual(9,ability.CooldownRemaining);
+            Assert.AreEqual(100,competing.GetStatValue("Hitpoints"));
+            Assert.AreEqual((10,10),zone.GetEntityPosition(actor));
+        }
+
+        [TestCase("cancel")] [TestCase("interpose")] [TestCase("wall")] [TestCase("hide")]
+        [TestCase("closer")] [TestCase("redirect")] [TestCase("during dispatch")]
+        public void ReachCannotTransferConsentAlongTheLine(string change)
+        {
+            var newcomer = AbilityClarityTestSupport.Actor("another traveler");
+            newcomer.Tags.Remove("Player");
+            Reach(1,0,2);
+            Unspent("AwaitingAttackConfirm");
+            if (change == "interpose") zone.AddEntity(newcomer,11,10);
+            if (change == "closer") zone.MoveEntity(other,11,10);
+            if (change == "wall") Obstacle(true);
+            if (change == "hide") zone.GetCell(12,10).IsVisible = false;
+            if (change == "redirect" || change == "during dispatch")
+            {
+                var probe = new ReachProbe { Shift = e => {
+                    if (change == "redirect") e.SetParameter("DirectionX",-1);
+                    else zone.AddEntity(newcomer,11,10);
+                }};
+                actor.AddPart(probe); actor.Parts.Remove(probe); actor.Parts.Insert(0,probe);
+            }
+            Call("ResolveAttackConfirmation",change != "cancel");
+            Unspent();
+            Assert.AreEqual(100,newcomer.GetStatValue("Hitpoints"));
+            if (change != "cancel") StringAssert.Contains("changed",MessageLog.GetLast());
+        }
+
+        sealed class ReachProbe : Part
+        {
+            public override string Name => "ReachProbe";
+            public Action<GameEvent> Shift;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "CommandLunge") Shift(e);
+                return true;
+            }
+        }
+
+        void Obstacle(bool solid)
+        {
+            var item = new Entity { ID = "between" };
+            item.AddPart(new PhysicsPart { Solid = solid });
+            item.AddPart(new RenderPart { Visible = true, DisplayName = "crate" });
+            zone.AddEntity(item,11,10);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void ReachStillCrossesLooseGearAndStopsAtFurniture(bool solid)
+        {
+            Obstacle(solid);
+            Reach(1,0,2,enemy:true);
+            Assert.AreEqual("Normal",Mode);
+            Assert.AreEqual(tick+(solid ? 0 : 10),turns.TickCount);
+            Assert.AreEqual(solid ? 0 : 9,ability.CooldownRemaining);
+            if (solid) StringAssert.Contains("blocked",MessageLog.GetLast());
+        }
+
+        [TestCase("empty")] [TestCase("hidden")] [TestCase("out of reach")]
+        public void ReachDoesNotRevealWhoIsBeyondSightOrReach(string kind)
+        {
+            if (kind=="hidden") other.GetPart<RenderPart>().Visible = false;
+            Reach(1,0,kind=="empty" ? 0 : kind=="hidden" ? 2 : 3);
+            Unspent();
+            Assert.AreEqual("No visible target within 2 cells.",MessageLog.GetLast());
+        }
+
+        [TestCase("dark")] [TestCase("concealed")] [TestCase("concealed blocker")]
+        public void ReachCannotLookPastAnUndisclosedFirstCell(string kind)
+        {
+            if (kind == "dark") East.IsVisible = false;
+            else
+            {
+                var hidden = AbilityClarityTestSupport.Actor("unknown");
+                hidden.Tags.Remove("Player");
+                if (kind == "concealed blocker")
+                {
+                    hidden.Tags.Remove("Creature");
+                    hidden.GetPart<PhysicsPart>().Solid = true;
+                }
+                hidden.GetPart<RenderPart>().Visible = false;
+                zone.AddEntity(hidden,11,10);
+            }
+            Reach(1,0,2);
+            Unspent();
+            Assert.AreEqual("No visible target within 2 cells.",MessageLog.GetLast());
+        }
+
+        [Test] public void ReachCanSelectADisclosedEdgeWithHiddenAnchor()
+        {
+            zone.RemoveEntity(other);
+            other.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;-1,0" });
+            Assert.True(zone.AddEntity(other,13,10));
+            zone.GetCell(13,10).IsVisible = false;
+            zone.GetCell(12,10).IsVisible = zone.GetCell(12,10).Explored = true;
+            Equip(actor,"LongBlades");
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(new LongBlades_Lunge()));
+            ability = actor.GetPart<ActivatedAbilitiesPart>().GetAbilityBySlot(0);
+            Call("TryActivateAbility",0);
+            Call("ResolveAbilityCommand",ability,zone.GetEntityCell(actor),1,0,null);
+            Unspent("AwaitingAttackConfirm");
+            Call("ResolveAttackConfirmation",false);
+            Unspent();
+        }
+
+        [Test] public void ReachKeepsMissingEquipmentRefusal()
+        {
+            Reach(1,0,2,equipped:false);
+            Unspent();
+            StringAssert.Contains("needs a long-blade",MessageLog.GetLast());
+        }
+
         sealed class BeforeSkill : Part
         {
             public override string Name => "BeforeSkill";

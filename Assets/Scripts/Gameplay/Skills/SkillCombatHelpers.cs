@@ -2,15 +2,21 @@ using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Skills
 {
-    /// A direct attack on the creature returned by FindAdjacentSkillTarget.
+    /// A direct attack on one specific creature, either adjacent or first in reach.
     /// Check requirements without dispatching an event, spending a resource or rolling.
     /// Other uses of adjacent cells (movement, help, area effects) are separate.
-    public interface IAdjacentAttackSkill
+    public interface IDirectedAttackSkill
     {
         bool CanAttemptAttack(Entity actor, Entity target);
     }
 
-    public abstract class AdjacentWeaponSkill : BaseSkillPart, IAdjacentAttackSkill
+    public interface IReachAttackSkill : IDirectedAttackSkill
+    {
+        int MeleeReach { get; }
+        string MissingRequirement(Entity actor);
+    }
+
+    public abstract class AdjacentWeaponSkill : BaseSkillPart, IDirectedAttackSkill
     {
         protected abstract string WeaponAttribute { get; }
         protected MeleeWeaponPart EquippedWeapon(Entity actor) =>
@@ -22,23 +28,29 @@ namespace CavesOfOoo.Skills
     // Transient player input only. Nothing about targeting is written to a save.
     // Check again inside the command event because earlier Parts may change the
     // occupant, grant equipment or change relationships during dispatch.
-    internal sealed class AdjacentAttackIntent
+    internal sealed class DirectedAttackIntent
     {
         public readonly Entity Actor, Target;
         public readonly Zone Zone;
-        public readonly Cell Source, Contact;
+        // A line action has no selected cell. Keep its direction distinct from
+        // the impact square, which may be two or more unit steps away.
+        public readonly Cell Source, Selection, Contact;
+        public readonly int DX, DY;
         public readonly ActivatedAbility Ability;
         public readonly string Command;
-        readonly IAdjacentAttackSkill skill;
+        readonly IDirectedAttackSkill skill;
         readonly bool hostile, ready;
         public bool NeedsConfirmation => !hostile && ready;
 
-        public AdjacentAttackIntent(Entity actor, Zone zone, Cell source, Cell contact, Entity target,
-            ActivatedAbility ability, IAdjacentAttackSkill attack)
+        private DirectedAttackIntent(Entity actor, Zone zone, Cell source, Cell selection, int dx, int dy, Cell contact, Entity target,
+            ActivatedAbility ability, IDirectedAttackSkill attack)
         {
             Actor = actor;
             Zone = zone;
             Source = source;
+            Selection = selection;
+            DX = dx;
+            DY = dy;
             Contact = contact;
             Target = target;
             Ability = ability;
@@ -48,16 +60,66 @@ namespace CavesOfOoo.Skills
             ready = attack.CanAttemptAttack(actor, target);
         }
 
-        public bool IsCurrent(Entity actor, Zone zone, string command, Cell source, Cell contact)
+        public static DirectedAttackIntent Choose(Entity actor, Zone zone, Cell source, Cell selection, int dx, int dy,
+            ActivatedAbility ability, IDirectedAttackSkill skill, out string reason)
         {
-            if (actor != Actor || zone != Zone || command != Command || Source != source || Contact != contact
-                || zone.GetEntityCell(actor) != source || Ability.Command != Command || !Ability.IsUsable
-                || Ability.TargetingMode != AbilityTargetingMode.AdjacentCell) return false;
+            reason = "Choose the skill and direction again.";
+            if (zone.GetEntityCell(actor) != source || !ability.IsUsable
+                || dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx == 0 && dy == 0)) return null;
+            Cell contact;
+            Entity target;
+            if (skill is IReachAttackSkill line)
+            {
+                if (ability.TargetingMode != AbilityTargetingMode.DirectionLine || selection != null) return null;
+                reason = line.MissingRequirement(actor);
+                if (reason != null) return null;
+
+                var trace = LineTargeting.TraceMeleeReach(zone, actor, source.X, source.Y, dx, dy, line.MeleeReach);
+                contact = trace.ImpactCell;
+                target = trace.HitEntity;
+                reason = $"No visible target within {line.MeleeReach} cells.";
+                foreach (var point in trace.Path)
+                {
+                    var cell = zone.GetCell(point.X,point.Y);
+                    if (!cell.IsVisible || !cell.Explored) return null;
+                }
+                if (trace.BlockedBySolid)
+                {
+                    foreach (var item in contact.Occupants)
+                        if (WorldResourceActions.DisclosedGroundOccupant(item, zone, contact)
+                            && (item.HasTag("Solid") || item.GetPart<PhysicsPart>()?.Solid == true
+                                || item.GetPart<DoorPart>()?.IsClosed == true || item.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true))
+                        {
+                            reason = "The way is blocked.";
+                            break;
+                        }
+                    return null;
+                }
+            }
+            else
+            {
+                if (ability.TargetingMode != AbilityTargetingMode.AdjacentCell
+                    || selection == null || zone.GetCell(source.X + dx, source.Y + dy) != selection) return null;
+                target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, zone, selection, out contact);
+                reason = "No visible target there.";
+            }
+            if (!WorldResourceActions.DisclosedGroundOccupant(target, zone, contact)
+                || !SkillCombatHelpers.IsPlacedSkillOwner(actor, zone)
+                || !SkillCombatHelpers.IsPlacedSkillOwner(target, zone)) return null;
+            reason = null;
+            return new DirectedAttackIntent(actor, zone, source, selection, dx, dy, contact, target, ability, skill);
+        }
+
+        public bool IsCurrent(Entity actor, Zone zone, string command, Cell source, Cell selection, int dx, int dy)
+        {
+            if (actor != Actor || zone != Zone || command != Command || Source != source || Selection != selection
+                || dx != DX || dy != DY || Ability.Command != Command) return false;
             var skills = actor.GetPart<SkillsPart>();
-            return skills != null && ReferenceEquals(skills.FindCommandSkill(Command, out var entry), skill)
-                && entry == Ability && WorldResourceActions.DisclosedGroundOccupant(Target, zone, contact)
-                && SkillCombatHelpers.FindAdjacentSkillTarget(actor, zone, contact, out _) == Target
-                && hostile == FactionManager.IsHostile(actor, Target) && ready == skill.CanAttemptAttack(actor, Target);
+            if (skills == null || !ReferenceEquals(skills.FindCommandSkill(Command, out var entry), skill)
+                || entry != Ability) return false;
+            var now = Choose(actor, zone, source, selection, dx, dy, Ability, skill, out _);
+            return now != null && now.Contact == Contact && now.Target == Target
+                && now.hostile == hostile && now.ready == ready;
         }
     }
 
@@ -123,7 +185,7 @@ namespace CavesOfOoo.Skills
             return null;
         }
 
-        private static bool IsPlacedSkillOwner(Entity entity, Zone zone)
+        internal static bool IsPlacedSkillOwner(Entity entity, Zone zone)
         {
             if (entity == null || zone == null || entity.SpatialZone != zone
                 || zone.GetEntityCell(entity) == null || entity.GetStatValue("Hitpoints", 1) <= 0

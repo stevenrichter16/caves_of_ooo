@@ -1,3 +1,7 @@
+## December 16 · Confirm the first person in reach
+
+Lunge now checks the first person along the chosen direction before the traveler commits. It shares the direct attack question with ten adjacent skills. The game checks the same direction, contact, identity, visibility and relationship again before applying the skill. A new obstacle or intervening person stops the attempt for free. The confirmation discloses no hidden occupants. [Play evidence](Verification/MachineSystems/CombatReach20261216/README.md)
+
 ## December 16 · Confirm an adjacent skill before hurting a bystander
 
 Ten direct adjacent skills use the same visible contact when asking for consent and when acting. A non-hostile target gets a named question. Enemies retain one-direction attacks. Hidden contacts and empty squares give the same free refusal. Help, recruitment, movement and area effects keep their own rules. [Play evidence](Verification/MachineSystems/CombatCourtesy20261216/README.md)
