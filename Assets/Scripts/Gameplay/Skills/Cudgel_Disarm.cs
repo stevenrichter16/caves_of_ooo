@@ -1,5 +1,6 @@
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 
 namespace CavesOfOoo.Skills
 {
@@ -14,10 +15,8 @@ namespace CavesOfOoo.Skills
     /// <para><b>Mechanic:</b> requires a Cudgel-class weapon equipped.
     /// Finds an adjacent creature, looks up their first equipped
     /// melee weapon (via <see cref="Body.ForeachEquippedObject"/>,
-    /// the canonical "what's worn?" walk). Unequips via
-    /// <see cref="InventorySystem.UnequipItem"/>, removes from the
-    /// target's inventory, and adds to the zone at the target's
-    /// cell so it's visible + retrievable on the ground.</para>
+    /// the canonical "what's worn?" walk). Detachment and ground
+    /// placement use one inventory transaction at the original contact.</para>
     ///
     /// <para>Per the WSP8.2 brainstorm
     /// (<c>Docs/SKILL-ACTIVES-BRAINSTORM.md §Cudgel_Disarm</c>): "the
@@ -81,7 +80,7 @@ namespace CavesOfOoo.Skills
             if (actorPos.x < 0) { EmitSkillRejectedDiag(ctx, "actor_not_in_zone"); return false; }
 
             // Honor the chosen cell; an empty choice never disarms a bystander.
-            var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out _);
+            var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out var contact);
             if (target == null)
             {
                 MessageLog.Add(actor.GetDisplayName() + " has nothing to disarm.");
@@ -106,21 +105,17 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
-            // Unequip + drop on target's cell. UnequipItem returns to
-            // inventory; we then RemoveObject + zone.AddEntity to
-            // surface the item on the ground.
-            if (!InventorySystem.UnequipItem(target, weaponEntity))
+            var zone = ctx.Zone;
+            var origin = zone.GetEntityCell(actor);
+            bool ContactHolds() => zone.GetEntityCell(actor) == origin && EquippedWeapon(actor) == weapon
+                && SkillCombatHelpers.FindAdjacentSkillTarget(actor, zone, contact, out _) == target
+                && !weaponEntity.HasPart<SpatialFootprintPart>();
+            if (!InventorySystem.ExecuteCommand(new DropCommand(weaponEntity, ContactHolds), target, zone).Success)
             {
-                EmitSkillRejectedDiag(ctx, "unequip_failed");
-                MessageLog.Add("The disarm fails.");
+                EmitSkillRejectedDiag(ctx, "drop_interrupted");
+                MessageLog.Add("The disarm was interrupted.");
                 return false;
             }
-            var targetInventory = target.GetPart<InventoryPart>();
-            if (targetInventory != null) targetInventory.RemoveObject(weaponEntity);
-
-            var targetPos = ctx.Zone.GetEntityPosition(target);
-            if (targetPos.x >= 0)
-                ctx.Zone.AddEntity(weaponEntity, targetPos.x, targetPos.y);
 
             var disarmed = GameEvent.New("WeaponDisarmed");
             disarmed.SetParameter("Weapon", (object)weaponEntity);

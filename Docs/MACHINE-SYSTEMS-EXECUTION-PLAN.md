@@ -1,3 +1,7 @@
+## December 16 · Where did the dagger land?
+
+Controlled Gleaners interruptions now keep the target’s equipment or the existing ground transfer and spend no turn. The normal drop still costs a turn. Five outcome reloads and a separate traveler copy matched. Focused selection had 1,266 passes and 1 skipped. Four pre-existing split tests remain open in the wider selection. Only the private player used the test listener. [Play record and limits](Verification/MachineSystems/CombatDrop20261216/README.md).
+
 ## December 16 · What did Disarm knock loose?
 
 The scrabbler had a dagger and natural claws. Disarm dropped that dagger. Adjacent pickup merged it with the traveler’s own dagger. A supplied second weapon stayed put. 630 focused passes, one optional skip, three outcome reloads and isolated traveler copy. Private Mac only. Next check how skill interruption affects a dropped item’s ownership. [Play record and limits](Verification/MachineSystems/CombatDisarm20261216/README.md).

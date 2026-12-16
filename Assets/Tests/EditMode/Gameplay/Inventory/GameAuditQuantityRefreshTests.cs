@@ -159,7 +159,8 @@ namespace CavesOfOoo.Tests
                 b = Item("PaleSalt"); b.GetPart<StackerPart>().StackCount = 3; Configure(b, 4);
                 Assert.IsTrue(ownerB.GetPart<InventoryPart>().AddObject(b));
             }
-            a.GetPart<StackerPart>().MaxStack = partial ? 3 : 99;
+            // Keep both limits compatible once the two lots are separate.
+            a.GetPart<StackerPart>().MaxStack = b.GetPart<StackerPart>().MaxStack = partial ? 3 : 99;
             Assert.IsTrue(a.GetPart<StackerPart>().CanStackWith(b));
             Assert.AreEqual(partial ? 1 : 3, a.GetPart<StackerPart>().MergeFrom(b));
             Assert.AreEqual(partial ? 3 : 5, a.GetPart<StackerPart>().StackCount);

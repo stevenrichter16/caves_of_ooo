@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check an interrupted item drop. If a target moves or the destination changes during an equipment event, verify custody, time, cooldown, the log and Continue. Separate ordinary pickup and recovery from an actual failed transfer. Keep occupied escapes and water replacing mire as separate follow-ups.
+Check the Equipment armor rating against a hit on a covered and an uncovered body part. Compare the displayed total, local protection and dodge before changing an item. Preserve combat balance.
+
+## December 16 · Where did the dagger land?
+
+**Attempt.** Disarm the adjacent scrabbler, then recover its dagger. **Before.** A reaction could move the target or the item. The action still announced a drop and spent a turn. **Change.** Ordinary and forced drops check the original position, item and owner. Only a real disarm starts the cooldown. **Example.** In the controlled test, the dagger redirected underfoot stayed there through Continue. G picked it up. A normal drop required reaching into the adjacent square. Both left exactly two daggers in the pack. **Coverage.** All 37 eligible melee definitions had native success and interruption checks. Private keyboard play used a supplied reaction, five outcome reloads and a separate traveler copy. No ordinary creature with that reaction was found. [Play record and limits](Verification/MachineSystems/CombatDrop20261216/README.md).
 
 ## December 16 · What did Disarm knock loose?
 

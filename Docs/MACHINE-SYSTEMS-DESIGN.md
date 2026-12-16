@@ -1,3 +1,7 @@
+## December 16 · Where did the dagger land?
+
+A drop belongs to the original contact. Equipment changes can move the owner, replace an item or give it to someone else. Keep that independent change. Restore the original binding only when the item is still available and has units left. Report success after placement. [Play record and limits](Verification/MachineSystems/CombatDrop20261216/README.md).
+
 ## December 16 · What did Disarm knock loose?
 
 Disarm removes one held melee weapon. Marlbacks’ digging claws remain available, as do other held weapons. The reader and log distinguish those cases without exposing the rest of a hidden inventory. Old stock claw names now match fresh ones while keeping the original identities. [Play record and limits](Verification/MachineSystems/CombatDisarm20261216/README.md).

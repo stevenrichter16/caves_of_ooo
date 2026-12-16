@@ -75,7 +75,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             var beforeUnequip = GameEvent.New("BeforeUnequip");
             beforeUnequip.SetParameter("Actor", (object)actor);
             beforeUnequip.SetParameter("Item", (object)_item);
-            if (!actor.FireEventAndRelease(beforeUnequip))
+            if (!actor.FireEventAndRelease(beforeUnequip) || !StillBound(context, _item, rollbackState))
             {
                 return InventoryCommandResult.Fail(
                     InventoryCommandErrorCode.ExecutionFailed,
@@ -173,7 +173,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             var beforeUnequip = GameEvent.New("BeforeUnequip");
             beforeUnequip.SetParameter("Actor", (object)actor);
             beforeUnequip.SetParameter("Item", (object)item);
-            if (!actor.FireEventAndRelease(beforeUnequip)) return false;
+            if (!actor.FireEventAndRelease(beforeUnequip) || !StillBound(context, item, rollbackState)) return false;
             string originalBonuses = equippable?.AppliedEquipBonuses ?? equippable?.EquipBonuses ?? "";
             string originalSkillBonuses = equippable?.AppliedEquipSkillBonuses ?? "";
 
@@ -236,6 +236,22 @@ namespace CavesOfOoo.Core.Inventory.Commands
             return new EquippedStateSnapshot(bodyParts, legacySlot);
         }
 
+        // A BeforeUnequip listener may have moved this item, replaced the body,
+        // or filled the old slot. Never detach the new occupant or strip its bonuses.
+        private static bool StillBound(InventoryContext context, Entity item, EquippedStateSnapshot expected)
+        {
+            if (context.Actor.GetPart<InventoryPart>() != context.Inventory
+                || context.Actor.GetPart<Body>() != context.Body || item.SpatialZone != null
+                || item.GetPart<StackerPart>()?.StackCount <= 0)
+                return false;
+            var current = CaptureEquippedState(context, item);
+            if (current.LegacySlot != expected.LegacySlot || current.BodyParts.Count != expected.BodyParts.Count)
+                return false;
+            for (int i = 0; i < expected.BodyParts.Count; i++)
+                if (current.BodyParts[i] != expected.BodyParts[i]) return false;
+            return true;
+        }
+
         internal static bool TryForceUnequip(
             InventoryContext context,
             Entity item,
@@ -273,10 +289,13 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return false;
 
             // A later gameplay event can take custody before the outer command
-            // rolls back. Never put an independently placed item back on the body.
+            // rolls back. A unit merged into another stack also has no body
+            // to restore, even though both of its ownership pointers are null.
             var physics = item.GetPart<PhysicsPart>();
-            if (item.SpatialZone != null || physics?.InInventory != null && physics.InInventory != context.Actor
-                || physics?.Equipped != null && physics.Equipped != context.Actor) return false;
+            if (item.SpatialZone != null || item.GetPart<StackerPart>()?.StackCount <= 0
+                || physics?.InInventory != null && physics.InInventory != context.Actor
+                || physics?.Equipped != null && physics.Equipped != context.Actor
+                || InventorySystem.IsEquipped(context.Actor, item)) return false;
 
             var inventory = context.Inventory;
 
@@ -323,7 +342,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
         {
             var inventory = context.Actor?.GetPart<InventoryPart>();
             var physics = item?.GetPart<PhysicsPart>();
-            if (physics?.ParentEntity != item || item.SpatialZone != null
+            if (physics?.ParentEntity != item || item.SpatialZone != null || item.GetPart<StackerPart>()?.StackCount <= 0
                 || physics.Equipped != null || physics.InInventory != null && physics.InInventory != context.Actor) return;
             if (inventory?.ParentEntity == context.Actor)
             {

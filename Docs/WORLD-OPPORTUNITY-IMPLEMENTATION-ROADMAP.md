@@ -1,3 +1,7 @@
+## December 16 · Where did the dagger land?
+
+After a real drop, the traveler can risk another turn to collect the single item. When a test reaction moved it underfoot, G collected it there after Continue. Both pickup paths merged into the existing stack. No machine or route gate changed. [Play record and limits](Verification/MachineSystems/CombatDrop20261216/README.md).
+
 ## December 16 · What did Disarm knock loose?
 
 In Gleaners’ yard, a traveler could leave the opponent’s dropped dagger or spend a turn picking it up under attack. The skill now explains why taking one item away does not remove every threat. [Play record and limits](Verification/MachineSystems/CombatDisarm20261216/README.md).

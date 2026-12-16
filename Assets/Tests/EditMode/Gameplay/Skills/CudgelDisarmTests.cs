@@ -1,3 +1,5 @@
+using System.Linq;
+using CavesOfOoo.Data;
 using System;
 using NUnit.Framework;
 using CavesOfOoo.Core;
@@ -60,6 +62,191 @@ namespace CavesOfOoo.Tests
             def.GetPart<InventoryPart>().EquipToBodyPart(defWeapon, defHand);
 
             return (atk, def, defWeapon, new Zone(), skill);
+        }
+
+        private sealed class DropReaction : Part
+        {
+            public override string Name => "DropReaction";
+            public string At = "AfterUnequip";
+            public Action Act;
+            public int Announced, Voluntary;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "WeaponDisarmed") Announced++;
+                if (e.ID == "BeforeDrop" || e.ID == "AfterDrop") Voluntary++;
+                if (e.ID == At) { var one = Act; Act = null; one?.Invoke(); }
+                return true;
+            }
+        }
+
+        [TestCase("move")]
+        [TestCase("leave")]
+        [TestCase("actor moves")]
+        [TestCase("redirect")]
+        [TestCase("change owner")]
+        [TestCase("blocked ground")]
+        [TestCase("replace")]
+        [TestCase("change hands")]
+        public void InterruptedContactPreservesIndependentChanges(string cause)
+        {
+            var (atk, def, item, zone, skill) = Fixture();
+            zone.AddEntity(atk, 5, 5); zone.AddEntity(def, 6, 5);
+            var inv = def.GetPart<InventoryPart>();
+            var hands = def.GetPart<Body>().GetPartsByType("Hand");
+            var replacement = MakeWeapon("replacement", "Cutting");
+            var reaction = new DropReaction { At = cause == "replace" ? "BeforeUnequip" : "AfterUnequip" };
+            def.AddPart(reaction);
+            reaction.Act = () =>
+            {
+                switch (cause)
+                {
+                    case "move": zone.MoveEntity(def, 7, 5); break;
+                    case "leave": zone.RemoveEntity(def); break;
+                    case "actor moves": zone.MoveEntity(atk, 4, 5); break;
+                    case "redirect": inv.RemoveObject(item); zone.AddEntity(item, 5, 5); break;
+                    case "change owner": inv.RemoveObject(item); atk.GetPart<InventoryPart>().AddObject(item); break;
+                    case "blocked ground": item.SetTag("Vegetation"); def.SetTag("Barren"); break;
+                    case "replace":
+                        inv.UnequipFromBodyPart(hands[0]);
+                        inv.EquipToBodyPart(replacement, hands[0]);
+                        break;
+                    case "change hands": inv.EquipToBodyPart(item, hands[1]); break;
+                }
+            };
+            var ctx = new SkillEventContext { Attacker = atk, Zone = zone, Rng = new Random(0) };
+            Assert.False(skill.OnCommand(ctx), cause);
+            Assert.IsNull(reaction.Act);
+            Assert.Zero(reaction.Announced);
+            Assert.Zero(reaction.Voluntary);
+            StringAssert.Contains("interrupted", MessageLog.GetLast().ToLowerInvariant());
+            Assert.False(MessageLog.GetMessages().Any(s => s.Contains("unequips ") || s.Contains("to the ground")));
+            Assert.AreSame(zone.GetCell(cause == "actor moves" ? 4 : 5, 5), zone.GetEntityCell(atk));
+            Assert.AreSame(cause == "leave" ? null : zone.GetCell(cause == "move" ? 7 : 6, 5), zone.GetEntityCell(def));
+            Assert.AreSame(cause == "redirect" ? zone.GetCell(5, 5) : null, zone.GetEntityCell(item));
+            bool detached = cause == "redirect" || cause == "change owner";
+            Assert.AreSame(cause == "replace" ? replacement : detached || cause == "change hands" ? null : item, hands[0].Equipped);
+            Assert.AreSame(cause == "change hands" ? item : null, hands[1].Equipped);
+            Assert.AreEqual(cause == "replace", inv.Objects.Contains(item));
+            Assert.AreEqual(cause == "change owner", atk.GetPart<InventoryPart>().Objects.Contains(item));
+            Assert.AreSame(cause == "change owner" ? atk : cause == "replace" ? def : null, item.GetPart<PhysicsPart>().InInventory);
+            Assert.AreSame(detached || cause == "replace" ? null : def, item.GetPart<PhysicsPart>().Equipped);
+        }
+
+        [TestCase("BeforeUnequip")]
+        [TestCase("AfterUnequip")]
+        [TestCase("BeforeDrop")]
+        public void OrdinaryEquippedDropDoesNotFollowAnInterruptedOwner(string at)
+        {
+            var (_, def, item, zone, _) = Fixture();
+            zone.AddEntity(def, 6, 5);
+            var reaction = new DropReaction { At = at, Act = () => zone.MoveEntity(def, 7, 5) };
+            def.AddPart(reaction);
+            Assert.False(InventorySystem.Drop(def, item, zone));
+            Assert.AreSame(zone.GetCell(7, 5), zone.GetEntityCell(def));
+            Assert.IsNull(zone.GetEntityCell(item));
+            Assert.True(InventorySystem.IsEquipped(def, item));
+            Assert.False(MessageLog.GetMessages().Any(s => s.Contains("unequips ") || s.Contains("drops ")));
+        }
+
+        [Test]
+        public void AllHeldMeleeTypesKeepTheirExactSlotsOrDropOnce()
+        {
+            var factory = new EntityFactory();
+            factory.LoadBlueprints(System.IO.File.ReadAllText(System.IO.Path.Combine(UnityEngine.Application.dataPath,
+                "Resources/Content/Blueprints/Objects.json")));
+            int eligible = 0;
+            foreach (var pair in factory.Blueprints.Where(p => p.Value.Parts.ContainsKey("Equippable")))
+            {
+                var item = factory.CreateEntity(pair.Key);
+                if (item?.GetPart<MeleeWeaponPart>() == null || item.HasPart<SpatialFootprintPart>()
+                    || item.GetPart<EquippablePart>()?.GetSlotArray().Any(s => s.Trim() == "Hand") != true) continue;
+                eligible++;
+                var (atk, _, _, zone, skill) = Fixture();
+                var def = factory.CreateEntity("Player");
+                var inv = def.GetPart<InventoryPart>();
+                Assert.True(inv.AddObject(item), pair.Key);
+                Assert.True(InventorySystem.Equip(def, item), pair.Key);
+                var parts = def.GetPart<Body>().GetParts();
+                var exact = parts.Where(p => p.Equipped == item).ToList();
+                Assert.IsNotEmpty(exact);
+                zone.AddEntity(atk, 5, 5); zone.AddEntity(def, 6, 5);
+                var reaction = new DropReaction { Act = () => zone.MoveEntity(def, 7, 5) };
+                def.AddPart(reaction);
+                var context = new SkillEventContext { Attacker = atk, Zone = zone, Rng = new Random(0) };
+                Assert.False(skill.OnCommand(context), pair.Key);
+                CollectionAssert.AreEqual(exact, parts.Where(p => p.Equipped == item).ToList(), pair.Key);
+                Assert.False(inv.Objects.Contains(item), pair.Key);
+                Assert.IsNull(zone.GetEntityCell(item));
+                Assert.Zero(reaction.Announced);
+                Assert.True(zone.MoveEntity(def, 6, 5));
+                Assert.True(skill.OnCommand(context), pair.Key);
+                Assert.AreSame(zone.GetCell(6, 5), zone.GetEntityCell(item));
+                Assert.False(inv.Contains(item), pair.Key);
+                Assert.False(parts.Any(p => p.Equipped == item), pair.Key);
+                Assert.AreEqual(1, reaction.Announced);
+                Assert.Zero(reaction.Voluntary);
+            }
+            TestContext.WriteLine($"Checked {eligible} held melee definitions, interrupted and stationary.");
+            Assert.Positive(eligible);
+        }
+
+        [Test]
+        public void RedirectIntoMatchingStackDoesNotRestoreASpentIdentity()
+        {
+            var (atk, def, item, zone, skill) = Fixture();
+            zone.AddEntity(atk, 5, 5); zone.AddEntity(def, 6, 5);
+            var twin = MakeWeapon("longsword", "Cutting LongBlades");
+            item.AddPart(new StackerPart());
+            twin.AddPart(new StackerPart());
+            var dest = atk.GetPart<InventoryPart>();
+            var source = def.GetPart<InventoryPart>();
+            Assert.True(dest.AddObject(twin));
+            def.AddPart(new DropReaction { Act = () =>
+            {
+                source.RemoveObject(item);
+                dest.AddObject(item);
+            }});
+            Assert.False(skill.OnCommand(new SkillEventContext { Attacker = atk, Zone = zone }));
+            Assert.AreEqual(2, twin.GetPart<StackerPart>().StackCount);
+            Assert.Zero(item.GetPart<StackerPart>().StackCount);
+            Assert.False(source.Contains(item));
+            Assert.False(dest.Contains(item));
+            Assert.IsNull(zone.GetEntityCell(item));
+            Assert.IsNull(item.GetPart<PhysicsPart>().Equipped);
+        }
+
+        [Test]
+        public void InterruptedDispatchRestoresBonusesThenOrdinaryDropFiresOnce()
+        {
+            var (atk, def, item, zone, _) = Fixture();
+            zone.AddEntity(atk, 5, 5); zone.AddEntity(def, 6, 5);
+            Assert.True(InventorySystem.UnequipItem(def, item));
+            def.Statistics["Strength"] = new Stat { Owner = def, Name = "Strength", BaseValue = 10, Min = 0, Max = 30 };
+            item.GetPart<EquippablePart>().EquipBonuses = "Strength:2";
+            Assert.True(InventorySystem.Equip(def, item));
+            Assert.AreEqual(12, def.GetStatValue("Strength"));
+            var reaction = new DropReaction { Act = () => zone.MoveEntity(def, 7, 5) };
+            def.AddPart(reaction);
+            MessageLog.Clear();
+            var cmd = GameEvent.New("CommandDisarm");
+            cmd.SetParameter("Zone", (object)zone);
+            cmd.SetParameter("SourceCell", (object)zone.GetCell(5, 5));
+            cmd.SetParameter("TargetCell", (object)zone.GetCell(6, 5));
+            cmd.SetParameter("DirectionX", 1);
+            cmd.SetParameter("DirectionY", 0);
+            atk.FireEventAndRelease(cmd);
+            Assert.AreSame(zone.GetCell(7, 5), zone.GetEntityCell(def));
+            Assert.AreEqual(12, def.GetStatValue("Strength"));
+            Assert.True(InventorySystem.IsEquipped(def, item));
+            Assert.Zero(reaction.Voluntary);
+            Assert.Zero(reaction.Announced);
+            Assert.True(InventorySystem.Drop(def, item, zone));
+            Assert.AreEqual(10, def.GetStatValue("Strength"));
+            Assert.AreSame(zone.GetCell(7, 5), zone.GetEntityCell(item));
+            Assert.AreEqual(2, reaction.Voluntary);
+            Assert.Zero(reaction.Announced);
+            Assert.AreEqual(1, MessageLog.GetMessages().Count(x => x.Contains(" drops ")));
+            Assert.False(MessageLog.GetMessages().Any(x => x.Contains(" unequips ")));
         }
 
         [TestCase("MarlbackRake", "digging rake", "digging claw")]
