@@ -739,6 +739,33 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AidPreview_DetailsExplainWhyTheSelectedDoseCannotBeUsedForFree()
+        {
+            using var s = new Scene();
+            var patient = s.Content.Factory.CreateEntity("Scribe");
+            patient.AddPart(new CivilianAidPart());
+            patient.GetStat("Hitpoints").BaseValue = 1;
+            Assert.True(s.Zone.AddEntity(patient, s.Cell.X, s.Cell.Y));
+            var tonic = s.Content.Factory.CreateEntity("HealingTonic");
+            tonic.GetPart<TonicPart>().EmptyVesselBlueprint = "Dagger";
+            Assert.True(s.Player.GetPart<InventoryPart>().AddObject(tonic));
+            var announcement = s.Ui.Root.AddComponent<AnnouncementUI>();
+            s.Ui.Input.AnnouncementUI = announcement;
+            s.Open(patient);
+            var choice = s.Actions.Single(row => row.DisabledCode == "care-container");
+            s.Menu.RestoreHighlight(choice);
+
+            int tick = s.Turns.TickCount;
+            typeof(InputHandler).GetMethod("OpenWorldActionDetailsReader", Private).Invoke(s.Ui.Input, null);
+
+            Assert.True(announcement.IsOpen);
+            StringAssert.Contains("another remedy", string.Join(" ", announcement.VisibleLines));
+            Assert.That(s.Turns.TickCount, Is.EqualTo(tick));
+            Assert.That(patient.GetStatValue("Hitpoints"), Is.EqualTo(1));
+            Assert.That(s.Player.GetPart<InventoryPart>().Objects, Does.Contain(tonic));
+        }
+
+        [Test]
         public void PumpDetailsShowTheSelectedOutletQuoteAndReturnToThatChoiceForFree()
         {
             using var s = new Scene(loadLiquids: true);

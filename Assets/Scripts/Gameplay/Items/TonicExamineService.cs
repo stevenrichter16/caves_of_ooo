@@ -138,7 +138,7 @@ namespace CavesOfOoo.Core
         }
 
         // Read the recipe's recorded vessel without creating an item during Examine.
-        private static bool ReadBottle(TonicPart tonic, out string name)
+        internal static bool ReadBottle(TonicPart tonic, out string name)
         {
             name = null;
             if (tonic?.Drink != true) return false;

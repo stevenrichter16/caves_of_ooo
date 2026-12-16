@@ -1,3 +1,7 @@
+## December 16 · What will one dose do for them?
+
+Show the immediate gain on the person receiving first aid. One potion may cover a small wound completely. For a larger wound a meal can save the last potion. Compute both ends of the range on copies of the recipient’s health using the same limits as the real dose. Show the turn cost, returned vessel and continuing bleeding where applicable. Preserve each patient’s eligibility and the distinct rules for a meal left in a cache. [Play evidence](Verification/MachineSystems/CombatAid20261216/README.md)
+
 ## December 16 · See who is in a spell’s path
 
 A player choosing a direction can see which visible creatures a spell may reach, including another person beyond the first. The same path rules now serve both the cast and its preview. Only Undertow, Rail Spike, Ground Surge and Oilmark use this full list. Contacts end at the first gap in sight. Hidden creatures, outcomes and reactions remain uncertain. This adds no turn, confirmation or save state. [Play evidence](Verification/MachineSystems/CombatLine20261216/README.md)

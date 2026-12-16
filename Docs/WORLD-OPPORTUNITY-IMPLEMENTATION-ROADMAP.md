@@ -1,3 +1,7 @@
+## December 16 · What will one dose do for them?
+
+Helping a wounded worker during a pickup now shows how much each carried item can restore. The porter keeps the same physical load and job. The meal option can preserve a tonic for the road. One treatment takes a turn. The payment still depends on delivering the cargo. [Play evidence](Verification/MachineSystems/CombatAid20261216/README.md)
+
 ## December 16 · See who is in a spell’s path
 
 A pull beside water is useful when there is room for movement. The player can compare pulling a distant creature across the trap with stepping away to let it approach. The direction preview explains the adjacent exception without promising a landing. Existing terrain, movement and trap rules determine the result. [Play evidence](Verification/MachineSystems/CombatLine20261216/README.md)

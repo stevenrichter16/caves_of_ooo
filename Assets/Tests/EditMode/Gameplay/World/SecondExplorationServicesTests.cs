@@ -740,6 +740,46 @@ namespace CavesOfOoo.Tests
                 return true;
             }
         }
+        [TestCase(7, 0, "heal 7 HP now")]
+        [TestCase(19, 0, "heal 8 to 19 HP now")]
+        [TestCase(6, 3, "heal 6 HP now")]
+        public void AidPreview_ThePatientsHealthLimitsTheQuote(int missingBase, int penalty, string expected)
+        {
+            var patient = Provider("CivilianAidPart");
+            var hp = patient.GetStat("Hitpoints");
+            hp.Max = 30;
+            hp.BaseValue = hp.Max - missingBase;
+            hp.Penalty = penalty;
+            var tonic = Carry("HealingTonic");
+            string command = Selected(patient, "TreatPatient|", tonic);
+            var offer = Actions(patient).Single(row => row.Command == command);
+            Assert.That(offer.Display, Does.Contain(expected));
+            Assert.That(offer.Hint, Does.Contain("empty tonic flask").And.Contain("1 turn"));
+            Assert.That(hp.Value, Is.EqualTo(30 - missingBase - penalty));
+            Assert.That(Pack.Objects, Has.Member(tonic));
+            Assert.False(Pack.Objects.Any(i => i.BlueprintName == "TonicFlask"));
+            hp.BaseValue = hp.Max - 1;
+            Assert.That(Actions(patient).Single(row => row.Command == command).Display, Does.Contain("heal 1 HP now"));
+            hp.BaseValue = hp.Max;
+            Assert.False(Act(patient, command));
+            Assert.That(Pack.Objects, Has.Member(tonic));
+        }
+
+        [Test]
+        public void AidPreview_AtFullHealthOnlyTheCureApplies()
+        {
+            var patient = Provider("CivilianAidPart");
+            var hp = patient.GetStat("Hitpoints");
+            hp.BaseValue = hp.Max;
+            Assert.True(patient.ApplyEffect(new PoisonedEffect()));
+            Carry("HealingTonic");
+            var antidote = Carry("Antidote");
+            var offer = Actions(patient).Single(a => a.Command.StartsWith("TreatPatient|"));
+            Assert.That(offer.Hint, Does.Contain("poison").And.Contain("empty tonic flask"));
+            Assert.That(offer.Display, Does.Not.Contain("HP now"));
+            Assert.That(offer.Command, Does.EndWith("|" + Id(antidote)));
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void OwnHealingTonicTreatsOnlyInjuredWillingPatient(bool healthy)
         {
@@ -777,6 +817,9 @@ namespace CavesOfOoo.Tests
             Assert.That(dose.GetPart<TonicPart>().PreparedFood, Is.EqualTo(form == "Food"));
             int before = hp.Value, donorHealth = Actor.GetStatValue("Hitpoints");
 
+            var quoted = Actions(patient).Single(row => row.Command == Selected(patient, "TreatPatient|", dose));
+            Assert.That(quoted.Display, Does.Contain($"heal {dice} to {dice * 4} HP now"));
+            Assert.That(quoted.Hint.Contains("empty clay flask"), Is.EqualTo(form != "Food"));
             Assert.That(Act(patient, Selected(patient, "TreatPatient|", dose)), Is.True);
             Assert.That(hp.Value - before, Is.InRange(dice, dice * 4));
             Assert.That(Pack.Objects, Has.No.Member(dose));
@@ -828,6 +871,12 @@ namespace CavesOfOoo.Tests
             Assert.That(Pack.Objects, Has.No.Member(bottle));
             var command = treatPatient ? Selected(recipient, "TreatPatient|", dose) : Choice(dose, "ApplyTonic");
             var target = treatPatient ? recipient : dose;
+            if (treatPatient)
+            {
+                var preview = Actions(recipient).Single(row => row.Command == command);
+                Assert.That(preview.Hint, Does.Contain("empty writing ink vial").And.Not.Contain("flask"));
+                Assert.That(ink.Volume, Is.EqualTo(25));
+            }
 
             Assert.True(Act(target, command));
             Assert.That(hp.Value - before, Is.InRange(2, 8));

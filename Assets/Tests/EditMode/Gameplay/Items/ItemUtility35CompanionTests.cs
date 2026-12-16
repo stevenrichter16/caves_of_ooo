@@ -43,6 +43,121 @@ namespace CavesOfOoo.Tests
 
     public sealed class ItemUtility35CompanionTests : ItemUtility35CompanionFixture
     {
+        [TestCase("ClayFlask", "clay flask")]
+        [TestCase("TonicFlask", "tonic flask")]
+        [TestCase("GreybladderCup", "greybladder cup")]
+        [TestCase("LiquidFlask", "liquid flask")]
+        [TestCase("WritingInkVial", "writing ink vial")]
+        public void AidPreview_TheNamedEmptyIsTheOneTheHelperActuallyGets(string blueprint, string name)
+        {
+            var patient = Companion();
+            var hp = patient.GetStat("Hitpoints");
+            hp.BaseValue = hp.Max - 4;
+            var tonic = Carry("HealingTonic");
+            tonic.GetPart<TonicPart>().EmptyVesselBlueprint = blueprint;
+            var choice = Actions(tonic).Single(CareAction);
+            Assert.That(choice.Hint, Does.Contain("empty " + name));
+            Assert.That(CompanionCareActions.DescribeSelection(Actor, tonic, Zone, choice.Command),
+                Does.Contain("empty " + name));
+            Assert.False(Pack.Objects.Any(i => i.BlueprintName == blueprint));
+            Assert.True(Act(tonic, choice.Command));
+            Assert.That(hp.Value, Is.EqualTo(hp.Max));
+            Assert.That(Pack.Objects.Single(i => i.BlueprintName == blueprint).GetPart<LiquidVesselPart>().Volume, Is.Zero);
+        }
+
+        [Test]
+        public void AidPreview_InvalidBottleDoesNotPromiseAPaymentOrAHeal()
+        {
+            var patient = Companion();
+            patient.GetStat("Hitpoints").BaseValue = 1;
+            var tonic = Carry("HealingTonic");
+            string command = SelectCare(tonic, patient);
+            tonic.GetPart<TonicPart>().EmptyVesselBlueprint = "Dagger";
+            var refusal = Actions(tonic).Single(c => c.DisabledCode == "care-container");
+            Assert.That(refusal.Display, Does.Not.Contain("HP now"));
+            Assert.That(refusal.DisabledReason, Does.Contain("another remedy"));
+            Assert.Null(CompanionCareActions.DescribeSelection(Actor, tonic, Zone, command));
+            Assert.False(Act(tonic, command));
+            Assert.That(patient.GetStatValue("Hitpoints"), Is.EqualTo(1));
+            Assert.That(Pack.Objects, Has.Member(tonic));
+        }
+
+        [TestCase("Starapple", 2, 8)]
+        [TestCase("CandyCarrot", 1, 4)]
+        [TestCase("Emberwheat", 2, 8)]
+        [TestCase("Mushroom", 1, 4)]
+        [TestCase("DriedMeat", 3, 12)]
+        [TestCase("WildBerries", 1, 3)]
+        [TestCase("Honeycomb", 1, 6)]
+        [TestCase("SaltbriarSprig", 1, 2)]
+        [TestCase("Hearthbulb", 1, 4)]
+        [TestCase("LakePerch", 2, 8)]
+        [TestCase("RoastedLakePerch", 4, 10)]
+        [TestCase("CutlassPerch", 2, 8)]
+        [TestCase("RoastedCutlassPerch", 4, 10)]
+        [TestCase("SaltCuredPerch", 4, 13)]
+        [TestCase("CookedMeat", 3, 12, "Toughness")]
+        [TestCase("ToastedEmberwheat", 3, 12, "replaces")]
+        [TestCase("RoastedMushroom", 3, 12, "replaces")]
+        [TestCase("RoastedHearthbulb", 2, 8, "replaces")]
+        [TestCase("RoastedStarapple", 3, 12, "replaces")]
+        [TestCase("FieldMeal", 3, 12, "one bleed")]
+        [TestCase("HealingTonic", 8, 28, "empty tonic flask")]
+        [TestCase("KnitmossPad", 2, 8)]
+        public void AidPreview_EverySharedHealUsesTheRecipientsCap(string name, int low, int high, string extra = null)
+        {
+            var target = Companion();
+            var hp = target.GetStat("Hitpoints");
+            hp.Max = 40;
+            hp.BaseValue = 1;
+            Assert.True(target.ApplyEffect(new BleedingEffect()));
+            var supply = Carry(name);
+            var choice = Actions(supply).Single(CareAction);
+            Assert.That(choice.Display, Does.Contain($"heal {low} to {high} HP now"), name);
+            if (extra != null) Assert.That(choice.Hint, Does.Contain(extra));
+            Assert.That(choice.Hint.Contains("empty tonic flask"), Is.EqualTo(name == "HealingTonic"));
+            Assert.That(choice.Hint.Contains("Won't stop bleeding"), Is.EqualTo(name != "FieldMeal"));
+            hp.BaseValue = 39;
+            string details = CompanionCareActions.DescribeSelection(Actor, supply, Zone, choice.Command);
+            Assert.That(details, Does.Contain("heal 1 HP now").And.Contain("39 / 40"));
+            if (extra != null) Assert.That(details, Does.Contain(extra));
+            Assert.That(hp.Value, Is.EqualTo(39));
+            Assert.That(Pack.Objects, Has.Member(supply));
+            Assert.That(Act(supply, choice.Command), Is.True);
+            Assert.That(hp.Value, Is.EqualTo(40));
+            Assert.That(target.GetEffect<BleedingEffect>() != null, Is.EqualTo(name != "FieldMeal"));
+        }
+
+        [Test]
+        public void AidPreview_TwoDifferentPatientsAndAnOutdatedSelection()
+        {
+            var near = Companion();
+            var far = Companion(9, 10);
+            near.GetStat("Hitpoints").BaseValue = near.GetStat("Hitpoints").Max - 2;
+            far.GetStat("Hitpoints").BaseValue = far.GetStat("Hitpoints").Max - 5;
+            var medicine = Carry("HealingTonic");
+            string first = SelectCare(medicine, near), second = SelectCare(medicine, far);
+            var choices = Actions(medicine);
+            Assert.That(choices.Single(c => c.Command == first).Display, Does.Contain("heal 2 HP now"));
+            Assert.That(choices.Single(c => c.Command == second).Display, Does.Contain("heal 5 HP now"));
+            Assert.True(Zone.MoveEntity(near, 13, 10));
+            Assert.Null(CompanionCareActions.DescribeSelection(Actor, medicine, Zone, first));
+            Assert.False(Act(medicine, first));
+            Assert.That(Pack.Objects, Has.Member(medicine));
+        }
+
+        [Test]
+        public void AidPreview_FullHealthPreparationAndFieldMealKeepTheirOtherUses()
+        {
+            var target = Companion();
+            Assert.True(target.ApplyEffect(new BleedingEffect()));
+            var meal = Actions(Carry("FieldMeal")).Single(CareAction);
+            var food = Actions(Carry("RoastedMushroom")).Single(CareAction);
+            Assert.That(meal.Display + meal.Hint, Does.Contain("one bleed").And.Not.Contain("heal 3"));
+            Assert.That(food.Display + food.Hint, Does.Contain("replaces").And.Not.Contain("heal 3"));
+            Assert.False(Actions(Carry("HealingTonic")).Any(CareAction));
+        }
+
         [TestCase("HealingTonic")] [TestCase("Antidote")] [TestCase("BurnSalve")] [TestCase("Panacea")]
         [TestCase("KnotflaxBandage")] [TestCase("SoddenFieldDressing")] [TestCase("SumpsievePad")]
         [TestCase("ClaspbeanPulp")] [TestCase("MargincressRibbon")] [TestCase("AbsentmintLeaf")]
@@ -52,6 +167,10 @@ namespace CavesOfOoo.Tests
             var target = Companion(); var effect = Need(target, blueprint); var item = Carry(blueprint);
             bool bottled = blueprint is "HealingTonic" or "Panacea" or "Antidote";
             if (bottled) item.GetPart<TonicPart>().EmptyVesselBlueprint = "ClayFlask";
+            var preview = Actions(item).Single(CareAction);
+            Assert.That(preview.Hint.Contains("empty clay flask"), Is.EqualTo(bottled));
+            Assert.That(preview.Hint, Does.Contain("1 turn"));
+            if (effect != null) Assert.That(preview.Display, Does.Not.Contain("HP now"));
             int helperHp = Actor.GetStatValue("Hitpoints"), before = target.GetStatValue("Hitpoints");
             Assert.True(Act(item, SelectCare(item, target)));
             Assert.False(Pack.Objects.Contains(item)); Assert.AreEqual(helperHp, Actor.GetStatValue("Hitpoints"));

@@ -6,6 +6,29 @@ using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
 {
+    // Preview the same change to BaseValue that a dose or a shared meal
+    // actually makes. Penalties can leave HP missing even at the base cap.
+    internal static class HealthRestoration
+    {
+        internal static int Apply(Stat hp, int amount)
+        {
+            if (amount <= 0) return 0;
+            int before = hp.Value;
+            hp.BaseValue = (int)Math.Min(hp.Max, (long)hp.BaseValue + amount);
+            return hp.Value - before;
+        }
+
+        internal static bool TryRange(Stat hp, string roll, out int low, out int high)
+        {
+            low = high = 0;
+            if (hp == null || string.IsNullOrEmpty(roll)
+                || !DiceRoller.TryGetHealingRange(roll, out int min, out int max)) return false;
+            low = Apply(new Stat(hp), min);
+            high = Apply(new Stat(hp), max);
+            return true;
+        }
+    }
+
     /// <summary>
     /// Consumable tonic/potion item. Mirrors Qud's Tonic part.
     /// Declares an "Apply" inventory action. When applied, fires ApplyTonic event
@@ -275,12 +298,9 @@ namespace CavesOfOoo.Core
         {
             var cure = ParentEntity?.GetPart<CureTonicPart>();
             if (cure != null) return cure.UseHint;
-            if (IsPreparedFood || string.IsNullOrEmpty(Healing)
-                || actor?.GetStat("Hitpoints") is not Stat hp
-                || !DiceRoller.TryGetHealingRange(Healing, out int low, out int high)) return null;
+            if (IsPreparedFood || actor?.GetStat("Hitpoints") is not Stat hp
+                || !HealthRestoration.TryRange(hp, Healing, out int min, out int max)) return null;
 
-            int min = RestoreHealth(new Stat(hp), low);
-            int max = RestoreHealth(new Stat(hp), high);
             string amount = min == max ? max.ToString() : $"{min}-{max}";
             string hint = max > 0 ? $"Restores {amount} HP now."
                 : hp.Value >= hp.Max ? "HP is full." : "No HP gain.";
@@ -289,13 +309,6 @@ namespace CavesOfOoo.Core
                 || ParentEntity?.HasPart<StatusTonicPart>() == true || !string.IsNullOrEmpty(StatBoost))
                 hint += " Examine for other effects.";
             return hint;
-        }
-
-        static int RestoreHealth(Stat hp, int amount)
-        {
-            int before = hp.Value;
-            hp.BaseValue = Math.Min(hp.BaseValue + amount, hp.Max);
-            return hp.Value - before;
         }
 
         private void ApplyHealing(Entity target, Random rng)
@@ -311,7 +324,7 @@ namespace CavesOfOoo.Core
             if (hp == null)
                 return;
 
-            int actual = RestoreHealth(hp, healed);
+            int actual = HealthRestoration.Apply(hp, healed);
             if (actual > 0)
                 MessageLog.Add($"{target.GetDisplayName()} heals {actual} HP.");
         }

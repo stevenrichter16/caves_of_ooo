@@ -5179,8 +5179,11 @@ namespace CavesOfOoo.Rendering
             { MessageLog.Add("That selection is no longer available to inspect."); RestoreWorldActionReader(context); return; }
             var part = described.GetPart<ExaminablePart>();
             string action = fresh.Display ?? fresh.Name ?? "";
-            if ((DirectLiquidPumpPart.IsStrokeCommand(fresh.Command) || fresh.Group == ToolGroups.Condense
-                || fresh.Command == TakeOneWorldCommand)
+            if (fresh.IsDisabled && !string.IsNullOrWhiteSpace(fresh.DisabledReason))
+                action += "\n" + fresh.DisabledReason;
+            else if ((DirectLiquidPumpPart.IsStrokeCommand(fresh.Command) || fresh.Group == ToolGroups.Condense
+                || fresh.Command == TakeOneWorldCommand || CivilianAidPart.IsTreatment(fresh.Command)
+                || CompanionCareActions.IsCommand(fresh.Command))
                 && !string.IsNullOrWhiteSpace(fresh.Hint))
                 action += "\n" + fresh.Hint;
             string text = "Selected action (reading only):\n" + action + "\n\n"

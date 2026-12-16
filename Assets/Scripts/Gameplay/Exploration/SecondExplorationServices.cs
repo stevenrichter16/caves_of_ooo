@@ -470,6 +470,7 @@ namespace CavesOfOoo.Core
     public sealed class CivilianAidPart : SecondExplorationServicePart, IDescribeState, IInventoryActionReceiptOwner
     {
         const string Treat = "TreatPatient";
+        public static bool IsTreatment(string command) => command?.StartsWith(Treat + "|", StringComparison.Ordinal) == true;
         const int ThreatRange = 3;
         public override string Name => "CivilianAid";
         protected override string[] Verbs => new[] { Treat };
@@ -547,7 +548,21 @@ namespace CavesOfOoo.Core
             var pack = actor.GetPart<InventoryPart>();
             if (pack == null) return;
             foreach (var item in pack.Objects.Where(e => SecondExplorationActions.Carried(actor, e) && Needed(e) && pack.CanConsumeOne(e)))
-                Offer(a, "treat with " + InventoryPart.GetUnitDisplayName(item) + " (1)", SecondExplorationActions.Choice(Treat, item));
+            {
+                string command = SecondExplorationActions.Choice(Treat, item);
+                bool dressing = item.BlueprintName == "SoddenFieldDressing";
+                var dose = dressing ? null : item.GetPart<TonicPart>();
+                string display = "treat with " + InventoryPart.GetUnitDisplayName(item) + " (1)";
+                string other = dressing ? "Treats ordinary poison and bleeding." : null;
+                if (!FirstAidPreview.TryHint(ParentEntity, dose, other, out string hint))
+                {
+                    a?.AddDisabled(command, display, "care-container", hint, priority: 24);
+                    continue;
+                }
+                string gain = FirstAidPreview.Gain(ParentEntity, dose?.Healing);
+                if (gain != null) display += " - " + gain;
+                a?.AddActionWithHint(command, display, command, hint, priority: 24);
+            }
         }
         protected override bool Apply(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {

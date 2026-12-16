@@ -1,3 +1,7 @@
+## December 16 · What will one dose do for them?
+
+In Sill, Kesset’s offer showed seven HP. One turn later she was at 20/20. At Cinderhold a working porter could take a meal or a tonic while carrying Brinna’s three fire-moss. Both trips reached the buyer after Continue and left one payment ready. Focused EditMode checks passed 1,644/1,644. A private Mac player and an isolated traveler copy were used. The public package and full regression remain separate. [Play evidence](Verification/MachineSystems/CombatAid20261216/README.md)
+
 ## December 16 · See who is in a spell’s path
 
 North Works and Sill, private Mac. Undertow reached a neighboring snake but could only pull the farther one. Rail Spike showed both contacts before it hit them. Two other spells spent a turn on empty ground. Continue checks included an isolated traveler copy. The 1,638 gameplay checks and 419 later checks overlap. An older art catalog check still expects 49 spells while the game registers 51. The public app and the machine acceptance matrix are unchanged. [Play evidence](Verification/MachineSystems/CombatLine20261216/README.md)

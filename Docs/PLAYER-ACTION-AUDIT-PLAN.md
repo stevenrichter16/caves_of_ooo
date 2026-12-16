@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-In Sill, compare using a dose yourself with treating the wounded scribe Kesset. Then check a companion or working porter. Can you tell whose health will change, by how much and what the treatment leaves behind? Check consent, cancellation, a changed recipient and Continue. See CombatLine20261216/next-question.txt and next-design.txt in the local run folder.
+In the dispatch yard with a hostile scrabbler next to you, can you tell whether taking off one worn item will give it time to act? Compare the Equipment tab, other ordinary ways to change gear, a prepared outfit and cancellation. Check the clock, actual item and enemy separately. See CombatAid20261216/next-question.txt and next-design.txt in the local run folder.
+
+## December 16 · What will one dose do for them?
+
+Sill’s healing offer omitted the gain and the porter’s showed a dice roll. C and Details now show what this patient can recover. At 13/20 HP, Kesset could recover exactly seven HP. At 9/28, Brinna’s porter could regain 4 to 13 HP from a salt-cured perch or 8 to 19 from a tonic. The pack showed the same tonic quote. Escape was free, the bottle came back after treatment and both results persisted through Continue. [Play evidence](Verification/MachineSystems/CombatAid20261216/README.md)
 
 ## December 16 · See who is in a spell’s path
 

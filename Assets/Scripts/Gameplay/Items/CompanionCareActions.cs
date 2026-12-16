@@ -14,6 +14,43 @@ namespace CavesOfOoo.Core
         bool AcceptsCareFrom(Entity actor, Zone zone);
     }
 
+    // The person receiving care determines the amount. A future cache
+    // serving has no recipient yet and keeps the uncapped serving range.
+    internal static class FirstAidPreview
+    {
+        internal static string Gain(Entity patient, string roll)
+        {
+            if (!HealthRestoration.TryRange(patient.GetStat("Hitpoints"), roll, out int low, out int high)
+                || high <= 0) return null;
+            return low == high ? $"heal {high} HP now" : $"heal {low} to {high} HP now";
+        }
+
+        internal const string NoContainer = "This dose can't return its container. Choose another remedy.";
+
+        internal static bool TryHint(Entity patient, TonicPart dose, string other, out string hint)
+        {
+            var cure = dose?.ParentEntity?.GetPart<CureTonicPart>();
+            hint = "1 turn.";
+            if (!string.IsNullOrEmpty(other)) hint += " " + other;
+            if (cure?.UseHint != null)
+                hint += " " + (cure.CureEffect == nameof(BurningEffect)
+                    ? "Extinguishes burning and cools the patient." : cure.UseHint);
+            if (dose is { Drink: true, IsPreparedFood: false })
+            {
+                if (!TonicExamineService.ReadBottle(dose, out string name) || name == null)
+                {
+                    hint = NoContainer;
+                    return false;
+                }
+                hint += $" You keep the empty {name}.";
+            }
+            if (!string.IsNullOrEmpty(dose?.Healing) && patient.GetEffect<BleedingEffect>() != null
+                && cure?.CureEffect != nameof(BleedingEffect) && cure?.CureEffect != "All")
+                hint += " Won't stop bleeding.";
+            return true;
+        }
+    }
+
     /// <summary>Paid, adjacent care using the existing payloads of supported
     /// carried remedies and meals. Party consent, usefulness and exact selection
     /// are rechecked through the final inventory commit.</summary>
@@ -33,8 +70,15 @@ namespace CavesOfOoo.Core
                 var at = zone.GetEntityCell(target);
                 string command = (payload.Meal ? Share : Treat) + Escape(zone.ZoneID) + "|" + origin.X + "|" + origin.Y
                     + "|" + Escape(target.ID) + "|" + at.X + "|" + at.Y + "|" + Quantity(item) + "|" + Escape(payload.Signature);
-                actions.AddAction(payload.Meal ? "ShareMeal" : "TreatCompanion",
-                    DescribeAction(target, payload), command, '\0', 18)
+                var choice = DescribeAction(item, target, payload);
+                string name = payload.Meal ? "ShareMeal" : "TreatCompanion";
+                if (!choice.Available)
+                {
+                    actions.AddDisabled(name, choice.Display, "care-container", choice.Hint, priority: 18)
+                        .AtVisibleEntity(zone, target);
+                    continue;
+                }
+                actions.AddActionWithHint(name, choice.Display, command, choice.Hint, '\0', 18)
                     .AtVisibleEntity(zone, target).InGroup(payload.Meal ? "share a meal" : "give first aid");
             }
         }
@@ -44,13 +88,33 @@ namespace CavesOfOoo.Core
             if (!IsCommand(command) || !Source(actor, item, zone, out var payload)
                 || SelectionFailure(actor, item, zone, command, payload, out var target, out _) != null) return null;
             var hp = target.GetStat("Hitpoints");
-            return item.GetDisplayName() + "\n\n" + DescribeAction(target, payload)
+            var choice = DescribeAction(item, target, payload);
+            if (!choice.Available) return null;
+            return item.GetDisplayName() + "\n\n" + choice.Display + "\n" + choice.Hint
                 + "\nRecipient HP: " + hp.Value + " / " + hp.Max + "."
                 + (payload.Kind == "HealingMeal" ? "\nExisting meal preparation and other effects stay in place." : "");
         }
 
-        static string DescribeAction(Entity target, Payload payload)
-            => (payload.Meal ? "share with " : "treat ") + target.GetDisplayName() + " (1 item; " + payload.Description + ")";
+        static (string Display, string Hint, bool Available) DescribeAction(Entity item, Entity target, Payload payload)
+        {
+            var gain = FirstAidPreview.Gain(target, payload.Healing);
+            string detail = payload.Kind switch
+            {
+                "Food" => payload.Description + ".",
+                "FieldMeal" => "Stops one bleed.",
+                _ => null
+            };
+            // Meal and dressing actions must ignore any unrelated tonic on the same item.
+            var dose = payload.Kind == "Tonic" ? item.GetPart<TonicPart>() : null;
+            string verb = payload.Meal ? "share with " : "treat ";
+            string action = verb + target.GetDisplayName();
+            if (!FirstAidPreview.TryHint(target, dose, detail, out string hint))
+                return (action, hint, false);
+            if (payload.Meal && payload.Kind != "FieldMeal" && target.GetEffect<BleedingEffect>() != null)
+                hint += " Won't stop bleeding.";
+            string result = gain ?? (payload.Kind == "FieldMeal" ? "stop one bleed" : payload.Description);
+            return ($"{action} (1 item, {result})", hint, true);
+        }
 
         static Payload HealingMeal(string roll)
         {
@@ -113,10 +177,10 @@ namespace CavesOfOoo.Core
             bool benefited = false; int healed = 0, cured = 0;
             if (!string.IsNullOrEmpty(payload.Healing))
             {
-                var hp = target.GetStat("Hitpoints"); int before = hp.Value;
-                TrackMutation(target, null, tx, () => hp.BaseValue = (int)Math.Min((long)hp.Max,
-                    (long)hp.BaseValue + Math.Max(0, DiceRoller.Roll(payload.Healing, new Random()))));
-                healed = hp.Value - before; benefited |= healed > 0;
+                var hp = target.GetStat("Hitpoints");
+                TrackMutation(target, null, tx, () =>
+                    healed = HealthRestoration.Apply(hp, DiceRoller.Roll(payload.Healing, new Random())));
+                benefited |= healed > 0;
             }
             var status = target.GetPart<StatusEffectsPart>();
             var cures = status?.GetAllEffects().Where(e => Matches(e, payload)).ToArray() ?? Array.Empty<Effect>();

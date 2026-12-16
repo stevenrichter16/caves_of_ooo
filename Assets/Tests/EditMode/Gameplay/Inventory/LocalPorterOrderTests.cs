@@ -26,6 +26,9 @@ namespace CavesOfOoo.Tests
             var offered = Offer();
             Assert.NotNull(offered);
             Assert.That(CellMenu(at.X, at.Y).Any(row => row.Via == remedy && row.Command == offered.Command), Is.True);
+            var atPatient = CellMenu(at.X, at.Y).Single(row => row.Via == remedy && row.Command == offered.Command);
+            Assert.That(atPatient.Display, Does.Contain("heal 8 to " + Math.Min(28, worker.GetStat("Hitpoints").Max - 1) + " HP now"));
+            Assert.That(atPatient.Hint, Does.Contain("empty tonic flask"));
             at.IsVisible = false;
             Assert.IsNull(Offer());
             at.IsVisible = true;
