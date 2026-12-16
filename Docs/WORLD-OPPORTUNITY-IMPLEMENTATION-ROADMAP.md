@@ -1,3 +1,7 @@
+## December 16 · What answered the miss?
+
+Show the result of each response while the attacker is still present. A second reply can be useful against a survivor even when the first one did no damage. Preserve independent resistance, normal costs and the order the player learned the skills. [Play evidence](Verification/MachineSystems/CombatRetort20261216/README.md)
+
 ## December 16 · One opportunity while frozen
 
 Count the turn the player actually lost. The earlier freeze preview meant little when one more press aged the condition twice. Apply the same rule to waits and steps under all six full action blocks. Keep real paid actions distinct from the opportunity they lead into. [Play evidence](Verification/MachineSystems/CombatLock20261216/README.md)

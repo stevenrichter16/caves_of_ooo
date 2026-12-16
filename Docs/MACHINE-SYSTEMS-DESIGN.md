@@ -1,3 +1,7 @@
+## December 16 · What answered the miss?
+
+**Stop at the last real response.** A miss can set off several abilities. A defeated attacker cannot receive another response. Report the health each reaction actually took before the next one changes the scene. An observer still needs sight of the participants. No machine dependency changes. [Play evidence](Verification/MachineSystems/CombatRetort20261216/README.md)
+
 ## December 16 · One opportunity while frozen
 
 **Time follows actual opportunities.** A step onto a trap is a paid move. Being frozen can cost the next action. After that, each Wait or attempted step resumes one pending opportunity. Poison can wake a sleeper at the start of that opportunity without aging the ground. This changes no machine dependency or acceptance gate. [Play evidence](Verification/MachineSystems/CombatLock20261216/README.md)

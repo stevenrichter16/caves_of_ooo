@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At Morrowfast, wait between two attackers. Can the traveler distinguish a miss from a parry, tell who was hurt by a passive elemental reply and see what survived? Compare no passive, one, then two in opposite order. Check real resistance, a lethal first response, ordinary Rejoinder and hidden fights.
+At North Works, compare Vault over and onto a known trap. Check the yellow landing, red target, movement, cancellation and recovery. On a visible tile with an unseen creature, can the cursor accidentally disclose an occupant? Verify it in play before making changes.
+
+## December 16 · What answered the miss?
+
+**Attempt.** Spend four earned skill points, then wait beside two sari-snakes. **Before.** Rejoinder killed one, awarded 21 XP and both fire and frost still claimed hits. A fully resisted response looked successful. **Fix.** Fire, cold, shock and acid now stop against a defeated participant. Each visible response identifies the contact and actual health loss before death. **Example.** A snake with four HP lost three to fire and one to frost. Its neighbor resisted fire in a controlled comparison and lost three to cold. **Checks.** 708 focused passes, seven fresh Continue comparisons and an isolated traveler copy. No public build or full regression. [Play evidence](Verification/MachineSystems/CombatRetort20261216/README.md)
 
 ## December 16 · One opportunity while frozen
 

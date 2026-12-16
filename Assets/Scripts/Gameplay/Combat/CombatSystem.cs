@@ -962,6 +962,44 @@ namespace CavesOfOoo.Core
             if (committed.ActualDamage == 0) text.Report(0, 0);
         }
 
+        // Each learned retort responds independently to a miss. An earlier
+        // response (including Rejoinder) may already have ended the exchange.
+        internal static void ApplyElementalRetort(CavesOfOoo.Skills.SkillEventContext ctx,
+            CavesOfOoo.Skills.BaseSkillPart skill, string element, int amount)
+        {
+            var source = ctx?.Defender;
+            var target = ctx?.Attacker;
+            if (source == null || target == null || IsDeathHandled(source) || IsDeathHandled(target)
+                || source.GetStatValue("Hitpoints", 0) <= 0 || target.GetStatValue("Hitpoints", 0) <= 0)
+                return;
+
+            // Take the same snapshot as a normal strike, before lethal damage
+            // removes the target or a reaction changes what the traveler sees.
+            var view = new MessageLog.CombatView(source, target, ctx.Zone);
+            string subject = null;
+            if (!view.HiddenTarget)
+            {
+                if (view.HiddenSource) subject = "Something";
+                else
+                {
+                    string owner = source.HasTag("Player") ? "Your" : view.Source + "'s";
+                    subject = owner + " " + skill.DisplayName;
+                }
+            }
+
+            var damage = new Damage(amount);
+            damage.AddAttribute(element);
+            using (var capture = new SpellFxCapture(skill.Name, ctx.Zone, source, blocking: false))
+            {
+                string contact = subject == null ? null : $"{subject} hits {view.Target}";
+                var text = new DirectHitText(contact, showHealth: false, launched: true);
+                var result = ApplyDamageCore(target, damage, source, ctx.Zone, default, directHit: text);
+                if (result.ActualDamage == 0 && subject != null && !IsDeathHandled(target))
+                    MessageLog.Add($"{subject} deals no damage to {view.Target}.");
+                capture.Commit();
+            }
+        }
+
         private readonly struct DirectHitText
         {
             private readonly string _contact;

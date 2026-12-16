@@ -1,3 +1,7 @@
+## December 16 · What answered the miss?
+
+At Morrowfast, the traveler bought Scorch and Frost Retort on the existing save. Rejoinder killed the south snake, but both other skills used to claim hits afterward. All four elements now share the same checks for living participants, observed contact and actual loss. 708 focused passes, seven fresh Continue comparisons and an isolated traveler copy. Private Mac only. Next, check Vault targeting and landing. [Play evidence](Verification/MachineSystems/CombatRetort20261216/README.md)
+
 ## December 16 · One opportunity while frozen
 
 One pending frozen opportunity now gets one start and one end. The North Works replay kept the paid move and first freeze. Wait, step and their controller equivalents let each snake act once instead of twice. Checked both an old frozen save and fresh Continue. Next, rotate to the four elemental responses on a miss. Private Mac only. [Play evidence](Verification/MachineSystems/CombatLock20261216/README.md)

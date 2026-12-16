@@ -19,18 +19,6 @@ namespace CavesOfOoo.Skills
         public const int RETORT_DAMAGE = 3;
 
         public override void OnDefenderAfterAttackMissed(SkillEventContext ctx)
-        {
-            if (ctx == null || ctx.Attacker == null || ctx.Defender == null) return;
-
-            var dmg = new Damage(RETORT_DAMAGE);
-            dmg.AddAttribute("Electric");
-            using (var capture = new SpellFxCapture(Name, ctx.Zone, ctx.Defender, blocking: false))
-            {
-                CombatSystem.ApplyDamage(ctx.Attacker, dmg, ctx.Defender, ctx.Zone);
-                capture.Commit();
-            }
-            MessageLog.Add(ctx.Defender.GetDisplayName() + "'s static jumps to " +
-                           ctx.Attacker.GetDisplayName() + "!");
-        }
+            => CombatSystem.ApplyElementalRetort(ctx, this, "Electric", RETORT_DAMAGE);
     }
 }
