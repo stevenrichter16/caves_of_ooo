@@ -1,3 +1,7 @@
+## December 15 · Two timber from the wreck
+
+A snapped, abandoned wooden cart qualifies for the same two timber as a loose beam. The carried hatchet and the cart each warn that the cart will go. If a leather strap still hangs from the shaft, a separate cut can save it first. No automatic leather, working posts or active flames. [Play evidence](Verification/MachineSystems/CartTimber20261215/README.md)
+
 ## December 15 · Cooking at zero flame turns
 
 At a visible permanent cooking spot with zero flame turns, explain that cooking needs no flame there. Keep the two lines and use the same heat rules as the cooking action. Starting a fire and resting keep their own requirements. [Play evidence](Verification/MachineSystems/CampfireService20261215/README.md)

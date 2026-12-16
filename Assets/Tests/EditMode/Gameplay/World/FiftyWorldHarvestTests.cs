@@ -8,7 +8,7 @@ namespace CavesOfOoo.Tests
         static readonly string[] Forage = { "BerryBush", "Beehive", "MushroomRing", "Saltbriar",
             "GroveRedGrowth", "MendleafPlant", "FrostLichenPatch", "StoneburrPatch", "CinderholdFireMossPatch" };
 
-        static readonly string[] BreakableSources = { "Tree", "DeadTree", "BerryBush", "DryBrush", "Saltbriar" };
+        static readonly string[] BreakableSources = { "Tree", "DeadTree", "OverturnedCart", "BerryBush", "DryBrush", "Saltbriar" };
         static readonly string[] BreakableContainers = { "WellmeetGuestLocker", "CounterStoreChest",
             "SoddenWorksLocker", "WoodenBarrel", "Chest", "BaseChest", "StillleafFileCabinet", "LockedChest",
             "Crate", "GantryExchangeCounter", "QuillholdArchiveShelf", "CampBox" };
@@ -35,7 +35,7 @@ namespace CavesOfOoo.Tests
             var part = source.GetPart<DestructiblePart>();
             var harvest = source.GetPart<HarvestablePart>();
             int hp = part.HP, tick = Clock.TickCount;
-            string loss = name is "Tree" or "DeadTree" ? "no timber" : "harvest";
+            string loss = name is "Tree" or "DeadTree" or "OverturnedCart" ? "no timber" : "harvest";
             var row = Actions(source).Single(a => a.Command == DestructiblePart.BreakCommand);
             Assert.AreEqual(("break", 'k', 5), (row.Display, row.Key, row.Priority));
             Assert.That(row.Hint, Does.Contain("once per turn").And.Contain(loss));

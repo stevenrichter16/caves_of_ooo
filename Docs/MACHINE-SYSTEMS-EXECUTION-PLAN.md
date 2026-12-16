@@ -1,3 +1,7 @@
+## December 15 · Two timber from the wreck
+
+The same starting cart yielded two timber directly or one leather and two timber after a separate cut. Fresh Continue kept both products and the traveler entered the cleared square. Tested an older cart, active fire, surviving doused wreck and the landing post. All 1,277 focused checks passed. Private supply and branch limits are in the receipt. Next check waking time. [Play evidence](Verification/MachineSystems/CartTimber20261215/README.md)
+
 ## December 15 · Cooking at zero flame turns
 
 At Sumphold the traveler cooked a hearthbulb in one turn from either C or the pack. Continue kept the roast and two raw perch on the C branch. The cold field fire and lit camp hearth kept their usual readouts. All 598 focused cases passed. Private Mac only. Next check the wrecked cart. [Play evidence](Verification/MachineSystems/CampfireService20261215/README.md)

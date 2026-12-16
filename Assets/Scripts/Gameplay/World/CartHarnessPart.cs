@@ -44,8 +44,10 @@ namespace CavesOfOoo.Core
 
         bool Unburned() => !Charred && !ParentEntity.HasEffect<BurningEffect>() && !ParentEntity.HasEffect<CharredEffect>();
 
+        internal bool HasLooseStrap(Zone zone) => Current(zone) && !Cut && Unburned();
+
         internal (string Glyph, string Color) Appearance(Zone zone)
-            => Current(zone) && !Cut && Unburned() ? ("h", "&W") : default;
+            => HasLooseStrap(zone) ? ("h", "&W") : default;
 
         public string DescribeState(DescribeContext context)
         {
@@ -91,7 +93,7 @@ namespace CavesOfOoo.Core
 
         IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone)
         {
-            if (!Current(zone) || Cut || !Unburned() || !RouteWorkMenu.ActorReady(actor, zone) || TurnManager.Active == null) yield break;
+            if (!HasLooseStrap(zone) || !RouteWorkMenu.ActorReady(actor, zone) || TurnManager.Active == null) yield break;
             var cart = ParentEntity;
             var origin = zone.GetEntityCell(actor);
             var cell = zone.GetEntityCell(cart);

@@ -92,6 +92,34 @@ namespace CavesOfOoo.Tests
             Assert.Null(ReloadHarness(manager, cart, out _));
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void TakingTheWoodUsesTheCartAndOnlyAnEarlierCutKeepsTheLeather(bool trim)
+        {
+            EnterCartSite();
+            var cart = Cart;
+            var axe = Carry("Hatchet");
+            Carry("Dagger");
+            InventoryAction Chop() => CellMenu(CartX, CartY).Single(a => a.Name == "Harvest");
+            InventoryAction FromPack() => InventorySystem.GetActions(Actor, axe)
+                .Single(a => a.Command.StartsWith("CutTimber|") && a.Display.Contains("overturned cart"));
+            var strap = CutRows().Single();
+            Assert.That(Chop().Hint, Does.Contain("whole cart").And.Contain("strap"));
+            Assert.That(FromPack().Hint, Does.Contain("strap"));
+            if (trim)
+            {
+                Assert.True(ChooseRow(strap, CartX, CartY));
+                Assert.That(Chop().Hint, Does.Not.Contain("strap"));
+                Assert.That(FromPack().Hint, Does.Not.Contain("strap"));
+            }
+            var chop = Chop();
+            Assert.True(ChooseRow(chop, CartX, CartY));
+            Assert.Null(Zone.GetEntityCell(cart));
+            Assert.False(ChooseRow(chop, CartX, CartY));
+            Assert.False(ChooseRow(strap, CartX, CartY));
+            Assert.AreEqual(trim ? 1 : 0, PackedOffcuts);
+            Assert.AreEqual(2, CountPacked(Actor, "SalvagedTimber"));
+        }
+
         [Test]
         public void OnlySoundFlexibleCuttingToolsOfferTheRow()
         {
@@ -198,6 +226,7 @@ namespace CavesOfOoo.Tests
             var cart = Cart;
             var harness = cart.GetPart<CartHarnessPart>();
             Carry("Dagger");
+            Carry("Hatchet");
             var raw = Carry("LakePerch");
             var skin = Skin(1);
             var quoted = CutRows().Single();
@@ -208,6 +237,7 @@ namespace CavesOfOoo.Tests
             Assert.True(harness.Charred);
             Assert.That(CutRows(), Is.Empty);
 
+            Assert.That(CellMenu(CartX, CartY).Single(a => a.Name == "Harvest").DisabledReason, Does.Contain("burning"));
             var cook = CellMenu(CartX, CartY).Single(row => row.Command?.StartsWith("CookAt|", StringComparison.Ordinal) == true);
             Assert.That(cook.Via, Is.SameAs(raw));
             Assert.True(ChooseRow(cook, CartX, CartY));
@@ -225,6 +255,9 @@ namespace CavesOfOoo.Tests
             Assert.That(CutRows(), Is.Empty);
             Assert.That(Count(Offcut), Is.Zero);
 
+            var chop = CellMenu(CartX, CartY).Single(a => a.Name == "Harvest");
+            Assert.False(chop.IsDisabled);
+            Assert.That(chop.Hint, Does.Not.Contain("strap"));
             var restored = ReloadHarness(manager, cart, out _);
             Assert.True(restored.Charred);
             Assert.False(restored.Cut);

@@ -18,6 +18,7 @@ namespace CavesOfOoo.Tests
         Zone zone;
         Entity actor;
         const string Beam = "FallenBeam";
+        const string Cart = "OverturnedCart";
         const string Pallet = "GleanersTimberPallet";
         const string Rig = "AbandonedFieldWorkRig";
         const string Product = "SalvagedTimber";
@@ -122,7 +123,7 @@ namespace CavesOfOoo.Tests
             var sources = Factory.Blueprints.Values.Where(b => b.Parts.Values.Any(fields =>
                 fields.TryGetValue("YieldBlueprint", out var yield) && yield == Product)).Select(b => b.Name);
             CollectionAssert.AreEquivalent(new[] { Pallet, Rig, "RepairTimberPile", "SoddenWorksSalvage",
-                "Tree", "DeadTree", "HollowLog", "GleanersDryBranch", Beam }, sources);
+                "Tree", "DeadTree", "HollowLog", "GleanersDryBranch", Beam, Cart }, sources);
             var cutters = Factory.Blueprints.Values.Where(b => b.Parts.TryGetValue("CuttingTool", out var tool)
                 && tool.TryGetValue("WoodStock", out var wood) && string.Equals(wood, "true", StringComparison.OrdinalIgnoreCase))
                 .Select(b => b.Name);
@@ -162,7 +163,7 @@ namespace CavesOfOoo.Tests
             return target;
         }
 
-        [TestCase(Beam, 2)]
+        [TestCase(Beam, 2)] [TestCase(Cart, 2)]
         [TestCase("Tree", 3)] [TestCase("DeadTree", 2)] [TestCase("HollowLog", 1)]
         [TestCase(Pallet, 2)] [TestCase(Rig, 2)] [TestCase("RepairTimberPile", 4)] [TestCase("SoddenWorksSalvage", 4)]
         public void ChosenWoodToolReachesTheSameTimberAsTheGround(string source, int count)
@@ -217,6 +218,49 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, Packed);
         }
 
+        [TestCase(null)] [TestCase("Dagger")] [TestCase("Hatchet")]
+        public void CartRequiresASoundHatchet(string name)
+        {
+            var cart = InSight(Cart);
+            if (name != null)
+            {
+                var item = Carry(name);
+                if (name == "Hatchet") Assert.True(item.ApplyEffect(new BrokenEffect()));
+            }
+            var row = WorldInteractionSystem.GatherActions(cart, actor).Single(a => a.Name == "Harvest");
+            Assert.True(row.IsDisabled);
+            Assert.That(row.DisabledReason, Does.Contain("hatchet"));
+            Assert.False(Harvest(cart));
+            Assert.Zero(Packed + Ground);
+        }
+
+        [TestCase("owned")] [TestCase("hidden")] [TestCase("storage")] [TestCase("yield")]
+        [TestCase("burning")] [TestCase("broken")] [TestCase("dead")] [TestCase("material")]
+        public void CartRechecksTheTargetAndToolOnBothPaths(string change)
+        {
+            var tool = Carry("Hatchet");
+            var cart = InSight(Cart);
+            var cell = zone.GetEntityCell(cart);
+            var row = TimberRows(tool).Single();
+            Assert.That(row.Hint, Does.Contain("whole cart").And.Not.Contain("strap"));
+            switch (change)
+            {
+                case "owned": cart.Tags["Owned"] = "1"; break;
+                case "hidden": cell.IsVisible = false; cell.Explored = false; break;
+                case "storage": cart.AddPart(new ContainerPart()); break;
+                case "yield": cart.GetPart<HarvestablePart>().YieldMin = 1; break;
+                case "burning": Assert.True(cart.ApplyEffect(new BurningEffect(1f, actor), actor, zone)); break;
+                case "broken": Assert.True(tool.ApplyEffect(new BrokenEffect())); break;
+                case "dead": cart.GetPart<DestructiblePart>().HP = 0; break;
+                case "material": cart.GetPart<MaterialPart>().MaterialID = "Stone"; break;
+            }
+            Assert.IsEmpty(TimberRows(tool));
+            Assert.False(InventorySystem.PerformAction(actor, tool, row.Command, zone));
+            Assert.False(Harvest(cart));
+            Assert.AreSame(cell, zone.GetEntityCell(cart));
+            Assert.Zero(Packed + Ground);
+        }
+
         [TestCase("reservation")] [TestCase("owned")] [TestCase("storage")]
         [TestCase("sled")] [TestCase("hidden")] [TestCase("yield")] [TestCase("wall")]
         public void ChangedBeamCannotBeCutFromAnEarlierChoice(string change)
@@ -250,32 +294,32 @@ namespace CavesOfOoo.Tests
             Assert.Zero(Packed + Ground);
         }
 
-        [TestCase(false)] [TestCase(true)]
-        public void LateClaimKeepsTheOriginalBeamWithoutOutput(bool pack)
+        [Test]
+        public void LateClaimKeepsTheOriginalSourceWithoutOutput([Values(Beam, Cart)] string source, [Values] bool pack)
         {
             var tool = Carry("Hatchet");
-            var beam = InSight(Beam);
+            var stock = InSight(source);
             var command = TimberRows(tool).Single().Command;
-            actor.AddPart(new RouteWorkAfterProbe { Run = () => beam.AddPart(new LocalPorterReservationPart()) });
-            Assert.False(pack ? InventorySystem.PerformAction(actor, tool, command, zone) : Harvest(beam));
-            Assert.True(beam.HasPart<LocalPorterReservationPart>());
-            Assert.False(beam.GetPart<HarvestablePart>().Harvested);
-            Assert.AreSame(zone.GetCell(11,10), zone.GetEntityCell(beam));
+            actor.AddPart(new RouteWorkAfterProbe { Run = () => stock.AddPart(new LocalPorterReservationPart()) });
+            Assert.False(pack ? InventorySystem.PerformAction(actor, tool, command, zone) : Harvest(stock));
+            Assert.True(stock.HasPart<LocalPorterReservationPart>());
+            Assert.False(stock.GetPart<HarvestablePart>().Harvested);
+            Assert.AreSame(zone.GetCell(11,10), zone.GetEntityCell(stock));
             Assert.Zero(Packed + Ground);
         }
 
-        [TestCase(false)] [TestCase(true)]
-        public void OlderStorageAndExplicitlyRemovedSalvageStayUntouched(bool removed)
+        [Test]
+        public void OlderStorageAndExplicitlyRemovedSalvageStayUntouched([Values(Beam, Cart)] string source, [Values] bool removed)
         {
-            var beam = Factory.CreateEntity(Beam);
-            Assert.True(beam.IntProperties.ContainsKey("ChopSalvageDefinitionSeen"));
-            beam.RemovePart(beam.GetPart<HarvestablePart>());
+            var stock = Factory.CreateEntity(source);
+            Assert.True(stock.IntProperties.ContainsKey("ChopSalvageDefinitionSeen"));
+            stock.RemovePart(stock.GetPart<HarvestablePart>());
             if (!removed)
             {
-                beam.IntProperties.Remove("ChopSalvageDefinitionSeen");
-                beam.AddPart(new ContainerPart());
+                stock.IntProperties.Remove("ChopSalvageDefinitionSeen");
+                stock.AddPart(new ContainerPart());
             }
-            Assert.False(PartRoundTripHelper.RoundTripEntityWithFactory(beam, Factory).HasPart<HarvestablePart>());
+            Assert.False(PartRoundTripHelper.RoundTripEntityWithFactory(stock, Factory).HasPart<HarvestablePart>());
         }
 
         [TestCase(false)] [TestCase(true)]
@@ -303,6 +347,7 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(actor, tool.GetPart<PhysicsPart>().Equipped);
         }
 
+        [TestCase("BoatHookPost")] [TestCase("HitchingPost")]
         [TestCase("Reeds")] [TestCase("DryBrush")] [TestCase("Bush")] [TestCase("Grass")] [TestCase("WoodenBarrel")]
         public void ChosenWoodToolDoesNotTurnOrdinaryPlantsOrPropsIntoTimber(string source)
         {
@@ -381,7 +426,7 @@ namespace CavesOfOoo.Tests
             Assert.Zero(Packed + Ground);
         }
 
-        [TestCase(Beam, 2)]
+        [TestCase(Beam, 2)] [TestCase(Cart, 2)]
         [TestCase("Tree", 3)] [TestCase("DeadTree", 2)] [TestCase("HollowLog", 1)]
         public void ExistingSceneryInSavesGainsTheChopAction(string blueprint, int yield)
         {
@@ -505,23 +550,23 @@ namespace CavesOfOoo.Tests
             Assert.False(WorldInteractionSystem.GatherActions(pallet, actor).Any(a => a.Command == "Harvest"));
         }
 
-        [TestCase(0)] [TestCase(1)] [TestCase(2)]
-        public void EveryTimberUnitIsPackedOrLeftAtTheConsumedPalletCell(int freeWeight)
+        [Test]
+        public void EveryTimberUnitIsPackedOrLeftAtTheConsumedSourceCell([Values(Pallet, Cart)] string source, [Values(0, 1, 2)] int freeWeight)
         {
             Carry("Hatchet");
-            var pallet = Place();
+            var stock = InSight(source);
             var unrelated = Factory.CreateEntity("Bone"); Assert.True(zone.AddEntity(unrelated, 11, 10));
             int initial = Packed;
             Inventory.MaxWeight = Inventory.GetCarriedWeight() + freeWeight;
-            Assert.True(Harvest(pallet));
+            Assert.True(Harvest(stock));
             Assert.AreEqual(initial + freeWeight, Packed); Assert.AreEqual(2 - freeWeight, Ground);
             Assert.AreEqual(2, Packed - initial + Ground);
-            Assert.Null(zone.GetEntityCell(pallet));
+            Assert.Null(zone.GetEntityCell(stock));
             Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(unrelated));
             Assert.That(zone.GetCell(11, 10).Objects, Does.Contain(unrelated));
             foreach (var timber in zone.GetReadOnlyEntities().Where(e => e.BlueprintName == Product))
                 Assert.AreEqual((11, 10), zone.GetEntityPosition(timber));
-            Assert.False(Harvest(pallet)); Assert.AreEqual(2, Packed - initial + Ground);
+            Assert.False(Harvest(stock)); Assert.AreEqual(2, Packed - initial + Ground);
         }
 
         [TestCase(false)] [TestCase(true)]
@@ -544,7 +589,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(speed, actor.GetStatValue("Speed"));
         }
 
-        [TestCase(Beam, 2)] [TestCase(Pallet, 2)] [TestCase("HollowLog", 1)]
+        [TestCase(Beam, 2)] [TestCase(Cart, 2)] [TestCase(Pallet, 2)] [TestCase("HollowLog", 1)]
         public void ChopAndExactGroundContentsPersistAcrossASessionReplacement(string blueprint, int timberCount)
         {
             Carry("Hatchet");

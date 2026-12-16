@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-Compare a snapped cart with an intact landing post. Check the loose leather before taking the wood and the cooking option while it burns.
+Compare rest durations at a drover’s bedroll and the nearby fire. Check how early the next change of light arrives, the underground names and field hearth fuel costs.
+
+## December 15 · Two timber from the wreck
+
+The intact post is fixed to the ferry landing. The loose wreck is fair timber. Both C and the packed hatchet disclose the loose strap before the cart is consumed. A direct cut left no remnant. No leather was added to pre-harness saves. [Play evidence](Verification/MachineSystems/CartTimber20261215/README.md)
 
 ## December 15 · Cooking at zero flame turns
 

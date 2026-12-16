@@ -1,3 +1,7 @@
+## December 15 · Two timber from the wreck
+
+The existing harvesting and cutting actions now work on a fallen cart. Taking the wood clears the path. Saving the strap first costs another turn. A burning cart can cook a meal, and a surviving doused cart can later yield wood. [Play evidence](Verification/MachineSystems/CartTimber20261215/README.md)
+
 ## December 15 · Cooking at zero flame turns
 
 Show the traveler when cooking still works after a flame dies out. A field fire with finite heat makes no such offer. No change to fuel, rest or cooking costs. [Play evidence](Verification/MachineSystems/CampfireService20261215/README.md)
