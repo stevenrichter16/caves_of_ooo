@@ -8,8 +8,8 @@ namespace CavesOfOoo.Core
     /// path, condensed to one method that:
     /// <list type="number">
     ///   <item>Looks up the <see cref="GasDefinition"/> in the registry</item>
-    ///   <item>Builds an <see cref="Entity"/> with the standard 3 Parts
-    ///         (RenderPart, PhysicsPart{Solid=false}, GasPoolPart)</item>
+    ///   <item>Builds an <see cref="Entity"/> with the standard cloud parts
+    ///         (RenderPart, PhysicsPart{Solid=false}, GasPoolPart, ExaminablePart)</item>
     ///   <item>Copies the def's tuning onto the GasPoolPart
     ///         (Density / Level / Seeping / Stable / GasType / Color / Creator)</item>
     ///   <item>Places the entity in the zone at (x, y) via
@@ -135,6 +135,7 @@ namespace CavesOfOoo.Core
                 Creator = creator,
             };
             entity.AddPart(pool);
+            entity.AddPart(new ExaminablePart());
 
             // G.5 — attach the behavior Part keyed by def.BehaviorKind.
             // Empty string = visual-only gas (no per-creature effect),

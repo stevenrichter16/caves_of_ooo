@@ -1,3 +1,7 @@
+## December 15 · Examining a cloud over mire
+
+Compare a free inspection and a wait with the existing fan and bellows. Contact risk remains visible as the cloud changes. No new simulation or machine capability is claimed. [Play evidence](Verification/MachineSystems/CloudContact20261215/README.md)
+
 ## December 15 · Walking around a visible hazard on the way to the stairs
 
 Automatic stair travel now tests the same faction exemptions as actual contact and takes account of visible spent state. An interrupted traveler can recheck the nest and decide whether to proceed. This changes neither porter planning nor the acceptance status of any machine. [Play evidence](Verification/MachineSystems/StairDetour20261215/README.md)

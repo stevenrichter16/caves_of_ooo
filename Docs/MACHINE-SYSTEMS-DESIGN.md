@@ -1,3 +1,7 @@
+## December 15 · Examining a cloud over mire
+
+A traveler deciding whether to wait, detour or move the gas can inspect its present density. Contact risks come from the actual effects attached to that cloud. Existing filter advice stays visible. Poisonous air and the surface below occupy separate lines. Waiting may increase the amount, and even a thin cloud may be harmful. [Play evidence](Verification/MachineSystems/CloudContact20261215/README.md)
+
 ## December 15 · Walking around a visible hazard on the way to the stairs
 
 An automatic walk should respect the danger that Examine warns about. A visible, active step trigger can force a detour or a free stop before contact. Harmless greetings and visible spent nests remain passable. Stair travel checks the whole body and the destination as well as the next step. Manual movement remains available. [Play evidence](Verification/MachineSystems/StairDetour20261215/README.md)

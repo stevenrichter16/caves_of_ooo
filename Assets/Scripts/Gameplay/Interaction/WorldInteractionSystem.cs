@@ -218,6 +218,7 @@ namespace CavesOfOoo.Core
         internal static string ObservationSentence(Entity entity, bool inWorld, Cell cell = null)
         {
             string name = entity == null ? "something" : GroundChoiceName(entity, cell);
+            if (inWorld && entity?.HasPart<GasPoolPart>() == true) return $"You see a cloud of {name}.";
             string article = GetArticle(name, inWorld && IsTerrain(entity));
             return $"You see {article}{name}.";
         }

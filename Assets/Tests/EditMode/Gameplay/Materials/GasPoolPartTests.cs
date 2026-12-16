@@ -33,6 +33,95 @@ namespace CavesOfOoo.Tests
             return def;
         }
 
+        [TestCase("marsh-gas", "poison")]
+        [TestCase("poison-vapor", "poison")]
+        [TestCase("bloom-spores", "Bloom")]
+        [TestCase("fungal-spores", "infection")]
+        [TestCase("sleep-vapor", "sleep")]
+        [TestCase("confusion-vapor", "confuse")]
+        [TestCase("cryo-mist", "freeze")]
+        [TestCase("stun-vapor", "stun")]
+        [TestCase("plasma-gas", "resistance")]
+        public void CloudShowsCurrentDensityAndContactRiskWithoutPredictingClearing(string id, string risk)
+        {
+            LoadFromFile(id);
+            var zone = new Zone("GasRead");
+            var viewer = ControllerTravelTests.Actor(zone);
+            var gas = GasFactory.SpawnGas(zone, 6, 5, id, density: 60);
+            var cell = zone.GetCell(6, 5);
+            cell.Explored = cell.IsVisible = true;
+            var pool = gas.GetPart<GasPoolPart>();
+            string Menu()
+            {
+                var rows = new System.Collections.Generic.List<string>();
+                StateReader.CollectMenuStatus(gas, zone, cell, viewer, rows);
+                return string.Join(" ", rows);
+            }
+            Assert.AreEqual(1, WorldInteractionSystem.GatherActions(gas, viewer).FindAll(row => row.Command == "Examine").Count);
+            StringAssert.Contains("Density 60", Menu());
+            var document = ExamineDocumentBuilder.BuildWorld(gas, zone, cell, viewer);
+            StringAssert.Contains("Density 60", document.ToPlainText());
+            StringAssert.Contains(risk, document.ToPlainText());
+            Assert.AreEqual(60, pool.Density);
+            Assert.AreEqual(20, viewer.GetStatValue("Hitpoints"));
+
+            pool.Density = 1;
+            StringAssert.Contains("Density 1", Menu());
+            StringAssert.Contains(risk, ExamineDocumentBuilder.BuildWorld(gas, zone, cell, viewer).ToPlainText());
+            pool.Density = 117;
+            StringAssert.Contains("Density 117", Menu());
+            cell.IsVisible = false;
+            Assert.IsEmpty(Menu());
+            Assert.IsNull(ExamineDocumentBuilder.BuildWorld(gas, zone, cell, viewer));
+            cell.IsVisible = true;
+            gas.GetPart<RenderPart>().Visible = false;
+            Assert.IsEmpty(Menu());
+            gas.GetPart<RenderPart>().Visible = true;
+            pool.Density = 0;
+            Assert.IsEmpty(Menu());
+        }
+
+        [TestCase("marsh-gas", "marsh gas")]
+        [TestCase("poison-vapor", "poison vapor")]
+        [TestCase("fungal-spores", "fungal spores")]
+        public void CloudNameAndAirWarningAreDistinctFromTheGround(string id, string displayName)
+        {
+            LoadFromFile(id);
+            var zone = new Zone("GasRead");
+            var viewer = ControllerTravelTests.Actor(zone);
+            var gas = GasFactory.SpawnGas(zone, 6, 5, id);
+            var cell = zone.GetCell(6, 5);
+            cell.Explored = cell.IsVisible = true;
+            var text = ExamineDocumentBuilder.BuildWorld(gas, zone, cell, viewer).ToPlainText();
+            StringAssert.DoesNotContain("On the ground: poison gas", text);
+            if (gas.HasPart<GasPoisonPart>()) StringAssert.Contains("Air: poison gas (wear a filter)", text);
+            Assert.AreEqual($"You see a cloud of {displayName}.", WorldInteractionSystem.DescribeCell(cell));
+        }
+
+        [Test]
+        public void LegacyCloudRegainsExamineOnceWithoutInventingAPayload()
+        {
+            LoadFromFile("marsh-gas");
+            var zone = new Zone("GasRead");
+            var viewer = ControllerTravelTests.Actor(zone);
+            var gas = GasFactory.SpawnGas(zone, 6, 5, "marsh-gas", density: 45);
+            var cell = zone.GetCell(6, 5);
+            cell.Explored = cell.IsVisible = true;
+            if (gas.GetPart<ExaminablePart>() is { } old) gas.RemovePart(old);
+            gas.RemovePart(gas.GetPart<GasPoisonPart>());
+            var pool = gas.GetPart<GasPoolPart>();
+            pool.OnAfterLoad(null);
+            var restored = gas.GetPart<ExaminablePart>();
+            Assert.NotNull(restored);
+            pool.OnAfterLoad(null);
+            Assert.AreSame(restored, gas.GetPart<ExaminablePart>());
+            Assert.AreEqual(1, WorldInteractionSystem.GatherActions(gas, viewer).FindAll(row => row.Command == "Examine").Count);
+            var text = ExamineDocumentBuilder.BuildWorld(gas, zone, cell, viewer).ToPlainText();
+            StringAssert.Contains("Density 45", text);
+            StringAssert.DoesNotContain("poison", text);
+            Assert.AreEqual(45, pool.Density);
+        }
+
         // ════════════════ Registry shape ════════════════
 
         [Test]

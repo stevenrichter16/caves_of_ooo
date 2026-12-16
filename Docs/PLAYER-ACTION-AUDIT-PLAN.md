@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-In Brine Camp, can a traveler examining the visible marsh gas tell what walking into it will do and whether waiting helped? Compare C and Examine before and after one ordinary wait. Reuse the prior fan and bellows evidence. Avoid promises about the exact time a changing cloud will disperse.
+At the camp garden, try using the cleared bed for camp space after harvest. Compare the same empty spot before tilling and after harvest, then an occupied bed. Can you put down a portable kit, take it back and sow again? Check how C and the kit explain any refusal. Preserve existing crops, reserve ownership and the bed’s rain history. Start with CampGarden20261213/first-cut and the earlier seed-direction evidence.
+
+## December 15 · Examining a cloud over mire
+
+The Brine Camp menu listed a disabled bellows action and lacked Examine for the cloud. The selected cloud now shows density in C and the contact risk in Examine. Tested all nine shipped gas definitions, a cloud without an active payload, hidden owners and existing saves. On returning, Everything here still separated the cloud, the mire and the grass. [Play evidence](Verification/MachineSystems/CloudContact20261215/README.md)
 
 ## December 15 · Walking around a visible hazard on the way to the stairs
 

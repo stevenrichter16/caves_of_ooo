@@ -1,3 +1,7 @@
+## December 15 · Examining a cloud over mire
+
+An older Brine Camp cloud gained one free Examine action. Density 60 became 59 after one wait and persisted through Continue. Two other saves from the same starting point showed 59 and 117 correctly. All 567 focused native checks passed. Private Mac only. [Play evidence](Verification/MachineSystems/CloudContact20261215/README.md)
+
 ## December 15 · Walking around a visible hazard on the way to the stairs
 
 The Ginmere shortcut used to wake 16 defenders on its first step. From the same save it now reaches the floor above at 2850 with full health. Stopping at 2710, continuing the save and asking again reached the same landing. Deliberate movement still woke 16. The focused run passed 533 of 536 with three unchanged store failures. Private Mac only. [Play evidence](Verification/MachineSystems/StairDetour20261215/README.md)

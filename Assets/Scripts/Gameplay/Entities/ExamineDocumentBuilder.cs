@@ -121,7 +121,11 @@ namespace CavesOfOoo.Core
             var effects=owner.GetPart<StatusEffectsPart>()?.GetAllEffects();
             if(effects!=null)for(int i=0;i<effects.Count;i++)
                 if(effects[i]!=null&&effects[i].Owner==owner&&effects[i].Duration!=0)Add(state,EffectDescriber.Describe(effects[i]));
-            if(inWorld)Add(state,CellStatusReadout.GroundLine(zone,cell));
+            if (inWorld)
+            {
+                Add(state, CellStatusReadout.PoisonGasLine(zone, cell));
+                Add(state, CellStatusReadout.GroundLine(zone, cell, includeFishActivity: true, includePoisonGas: false));
+            }
             // Keep the current coverage result in view and the individual approaches in Details.
             var site = inWorld ? owner.GetPart<FieldSitePart>() : null;
             string approachDetails = null;
