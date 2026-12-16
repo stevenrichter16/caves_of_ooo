@@ -1,3 +1,7 @@
+## December 16 · Can the glowmaw strike before it drops?
+
+A real glowmaw on the floor below the stairs now drops before attacking. The controlled sealed case kept 27 HP, while the open path and gap each left 16. The private Mac run included four fresh encounter reloads and an isolated traveler. Final focused run passed 471 checks with one opt-in skip. The public app remains at fbe40f122. [Play record and limits](Verification/MachineSystems/CombatAmbush20261216/README.md).
+
 ## December 16 · Which hand does the buckler protect?
 
 The private Mac player showed the same buckler protecting the left hand or the right. Five matched fights preserved their rolls, damage and turn costs. Five outcomes and a separate traveler copy survived Continue. The focused run passed 1,238 tests with one explicit skip. The public Mac still ends at fbe40f122. [Play record and limits](Verification/MachineSystems/CombatProtection20261216/README.md).

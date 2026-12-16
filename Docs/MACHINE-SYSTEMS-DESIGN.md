@@ -1,3 +1,7 @@
+## December 16 · Can the glowmaw strike before it drops?
+
+A creature lying in wait owns its turn through the same pending behavior check used for an airborne stoop. While the glowmaw waits, ordinary hunting cannot move it or start an attack. The ceiling path to a landing must be clear of walls and sealed corners. Leaving one real opening can still allow an ambush. [Play record and limits](Verification/MachineSystems/CombatAmbush20261216/README.md).
+
 ## December 16 · Which hand does the buckler protect?
 
 For hits that pick a body part, use the same eligible locations and effective armor for the roll and the player’s Equipment screen. Natural armor and Shatter apply at each location. Only the hit location gets credit for its gear. Dodge applies across the body. A slot that cannot be struck makes no protection claim. [Play record and limits](Verification/MachineSystems/CombatProtection20261216/README.md).

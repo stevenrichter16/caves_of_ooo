@@ -1,3 +1,7 @@
+## December 16 · Can the glowmaw strike before it drops?
+
+A solid divider now gives useful cover from a ceiling ambush. The same glowmaw can still reach a clear landing through a side opening. Looking across the cave reveals the floor without naming a concealed creature. [Play record and limits](Verification/MachineSystems/CombatAmbush20261216/README.md).
+
 ## December 16 · Which hand does the buckler protect?
 
 In Gleaners’ yard a traveler deciding where to wear a buckler can see the exposed hand and torso while comparing gear. A covered hand took 3 damage in one matched exchange and the exposed hand took 4. Another pair dealt 8 either way. Armor affects the chance of penetration. [Play record and limits](Verification/MachineSystems/CombatProtection20261216/README.md).

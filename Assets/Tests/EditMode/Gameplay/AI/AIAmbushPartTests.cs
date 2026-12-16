@@ -72,6 +72,148 @@ namespace CavesOfOoo.Tests
         // Part behavior tests
         // ========================
 
+        private sealed class CountAmbushes : Part
+        {
+            public int Attempts, Hidden;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "BeforeMeleeAttack") return true;
+                Attempts++;
+                if (!ParentEntity.GetPart<RenderPart>().Visible ||
+                    !ParentEntity.GetPart<GlowmawAmbushPart>().HasDropped) Hidden++;
+                return false; // A veto still uses the surprise.
+            }
+        }
+
+        [TestCase(false, 1)]
+        [TestCase(true, 1)]
+        [TestCase(false, 2)]
+        [TestCase(true, 2)]
+        [TestCase(false, 3)]
+        [TestCase(true, 3)]
+        public void Glowmaw_OwnsTurnUntilRevealed_EvenWithAnActiveTarget(bool ambushFirst, int distance)
+        {
+            var zone = new Zone("TestZone");
+            var player = _factory.CreateEntity("Player");
+            var beast = _factory.CreateEntity("Glowmaw");
+            var brain = beast.GetPart<BrainPart>();
+            var ambush = beast.GetPart<GlowmawAmbushPart>();
+            beast.Parts.Remove(ambush);
+            beast.Parts.Insert(beast.Parts.IndexOf(brain) + (ambushFirst ? 0 : 1), ambush);
+            var count = new CountAmbushes();
+            beast.AddPart(count);
+            Assert.True(zone.AddEntity(player, 10, 10 + distance));
+            Assert.True(zone.AddEntity(beast, 10, 10));
+            brain.CurrentZone = zone;
+            brain.Rng = new System.Random(43);
+            brain.Target = player;
+            brain.SetPersonallyHostile(player);
+
+            beast.FireEvent("TakeTurn");
+            bool close = distance <= ambush.TriggerRadius;
+            Assert.AreEqual(0, count.Hidden, "An ordinary attack must never precede the reveal.");
+            Assert.AreEqual(close ? 1 : 0, count.Attempts);
+            Assert.AreEqual(close, ambush.HasDropped);
+            Assert.AreEqual(close, beast.GetPart<RenderPart>().Visible);
+            Assert.AreEqual(!close, beast.HasPart<LightSourcePart>());
+            if (!close) Assert.AreSame(zone.GetCell(10, 10), zone.GetEntityCell(beast));
+            else
+            {
+                Assert.AreSame(player, brain.Target);
+                Assert.False(CreatureBehaviors.AdvancePending(beast, zone, brain.Rng), "Return control to ordinary AI.");
+                Assert.AreEqual(1, count.Attempts);
+            }
+        }
+
+        [TestCase(-1)]
+        [TestCase(9)]
+        [TestCase(10)]
+        public void Glowmaw_OnlyLandsThroughAnOpening(int opening)
+        {
+            var zone = new Zone("TestZone");
+            var player = _factory.CreateEntity("Player");
+            var beast = _factory.CreateEntity("Glowmaw");
+            var brain = beast.GetPart<BrainPart>();
+            var ambush = beast.GetPart<GlowmawAmbushPart>();
+            var count = new CountAmbushes();
+            beast.AddPart(count);
+            Assert.True(zone.AddEntity(player, 10, 12));
+            Assert.True(zone.AddEntity(beast, 10, 10));
+            brain.CurrentZone = zone;
+            brain.Rng = new System.Random(43);
+            for (int x = 7; x <= 13; x++)
+                if (x != opening) Assert.True(zone.AddEntity(_factory.CreateEntity("SandstoneWall"), x, 11));
+
+            beast.FireEvent("TakeTurn");
+            Assert.AreEqual(opening >= 0, ambush.HasDropped);
+            Assert.AreEqual(opening >= 0, beast.GetPart<RenderPart>().Visible);
+            Assert.AreEqual(opening < 0, beast.HasPart<LightSourcePart>());
+            Assert.AreEqual(0, count.Hidden);
+            Assert.AreEqual(opening < 0 ? 0 : 1, count.Attempts);
+            Assert.AreSame(opening < 0 ? zone.GetCell(10, 10) : zone.GetCell(opening, 11), zone.GetEntityCell(beast));
+        }
+
+        [TestCase("calm")]
+        [TestCase("conversation")]
+        [TestCase("occupied")]
+        [TestCase("corner")]
+        public void Glowmaw_WaitsForARealOpportunity(string reason)
+        {
+            var zone = new Zone("TestZone");
+            var player = _factory.CreateEntity("Player");
+            var beast = _factory.CreateEntity("Glowmaw");
+            var brain = beast.GetPart<BrainPart>();
+            var ambush = beast.GetPart<GlowmawAmbushPart>();
+            var count = new CountAmbushes();
+            beast.AddPart(count);
+            Assert.True(zone.AddEntity(player, 10, 12));
+            Assert.True(zone.AddEntity(beast, 10, 10));
+            brain.CurrentZone = zone;
+            brain.Rng = new System.Random(43);
+            Entity stop = null;
+            if (reason == "calm") brain.PushGoal(new NoFightGoal(1));
+            if (reason == "conversation") brain.InConversation = true;
+            if (reason == "occupied" || reason == "corner")
+            {
+                for (int x = 7; x <= 13; x++)
+                {
+                    if (x == 9) continue;
+                    Assert.True(zone.AddEntity(_factory.CreateEntity("SandstoneWall"), x, 11));
+                }
+                // No other valid place to land beside the player. The creature may
+                // still pass above a bystander when an actual landing is available.
+                for (int x = 9; x <= 11; x++)
+                {
+                    if (x != 10) Assert.True(zone.AddEntity(_factory.CreateEntity("SandstoneWall"), x, 12));
+                    Assert.True(zone.AddEntity(_factory.CreateEntity("SandstoneWall"), x, 13));
+                }
+                if (reason == "occupied")
+                {
+                    stop = new Entity { BlueprintName = "NonSolidBystander" };
+                    stop.Tags["Creature"] = "";
+                    Assert.True(zone.AddEntity(stop, 9, 11));
+                }
+                else
+                {
+                    stop = _factory.CreateEntity("SandstoneWall");
+                    Assert.True(zone.AddEntity(stop, 9, 10));
+                }
+            }
+
+            beast.FireEvent("TakeTurn");
+            Assert.False(ambush.HasDropped, reason);
+            Assert.AreEqual(0, count.Attempts);
+            Assert.False(beast.GetPart<RenderPart>().Visible);
+            Assert.True(beast.HasPart<LightSourcePart>());
+            Assert.AreSame(zone.GetCell(10, 10), zone.GetEntityCell(beast));
+            if (stop != null) zone.RemoveEntity(stop);
+            brain.InConversation = false;
+            beast.FireEvent("TakeTurn");
+            Assert.True(ambush.HasDropped, "The original opportunity can open on a later turn.");
+            Assert.AreEqual(1, count.Attempts);
+            Assert.AreEqual(0, count.Hidden);
+        }
+
         [Test]
         public void AIAmbush_PushesDormantGoal_AtConstructionTime()
         {

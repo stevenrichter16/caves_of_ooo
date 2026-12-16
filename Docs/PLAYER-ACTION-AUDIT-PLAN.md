@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Can a glowmaw ambush the traveler through solid rock? Compare an open chamber, a sealed wall and a gap. Check what the light and Look reveal, where it lands, the first strike and Continue on both sides of the drop.
+During a fight, can an injured recruit step aside when asked? Compare following and Stay, an open retreat and a hazardous one, the next companion turn and Continue. Check what the player is promised first.
+
+## December 16 · Can the glowmaw strike before it drops?
+
+**Attempt.** Look toward the sandstone floor, then take the last step north. **Before.** A hidden attack drew Rejoinder and a bleeding message gave away the glowmaw before it dropped and attacked again. A sealed wall also let it land behind the traveler. **Fix.** Give the ambush the entire turn, wait for a reachable free landing and reveal before attacking. **Example.** A controlled wall left the traveler at 27 HP. Removing one block gave the creature a landing and its ordinary attack left 16 HP. **Coverage.** Real cave walk and three terrain comparisons, both Part orders, active peace, conversation, occupied and pinched landings. Four encounter reloads and a separate traveler copy. [Play record and limits](Verification/MachineSystems/CombatAmbush20261216/README.md).
 
 ## December 16 · Which hand does the buckler protect?
 
