@@ -72,10 +72,11 @@ namespace CavesOfOoo.Rendering
 
         /// <summary>True when <see cref="CooldownRemaining"/> &lt;= 0.</summary>
         public readonly bool IsUsable;
+        public readonly string ReadyHint;
 
         public AbilityManagerRow(System.Guid abilityID, string displayName,
             string sourceClass, char hotkey, int slotIndex,
-            int cooldownRemaining, int maxCooldown, bool isUsable)
+            int cooldownRemaining, int maxCooldown, bool isUsable, string readyHint = null)
         {
             AbilityID = abilityID;
             DisplayName = displayName ?? "";
@@ -85,6 +86,7 @@ namespace CavesOfOoo.Rendering
             CooldownRemaining = cooldownRemaining;
             MaxCooldown = maxCooldown;
             IsUsable = isUsable;
+            ReadyHint = readyHint;
         }
     }
 }

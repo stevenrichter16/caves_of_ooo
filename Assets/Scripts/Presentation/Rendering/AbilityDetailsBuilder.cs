@@ -52,6 +52,8 @@ namespace CavesOfOoo.Rendering
                 }
             }
             AppendBladeState(text,actor,className);
+            string condition = ConditionToClear(actor, className);
+            if (condition != null) text.Append("\n\n").Append(ClearHint(condition));
             text.Append("\n\n").Append(description);
             AppendActivation(text, actor, skill, spec);
             text.Append("\n\nLearning: ").Append(owned && eligibility.OldRank>=eligibility.MaxRank ? "Already learned." : PurchaseState(actor, eligibility));
@@ -66,6 +68,16 @@ namespace CavesOfOoo.Rendering
             }
             return text.ToString();
         }
+
+        // Null keeps the normal targeting hint. An empty name means the
+        // player knows this cleanse, but there is nothing it can clear.
+        internal static string ConditionToClear(Entity actor, string className) =>
+            className == nameof(Acrobatics_EvasiveRoll) && actor?.HasTag("Player") == true
+                ? Acrobatics_EvasiveRoll.ConditionToClear(actor) : null;
+
+        internal static string ClearHint(string condition) => condition.Length == 0
+            ? "Nothing to clear. No turn or cooldown spent."
+            : "Would clear " + condition + ".";
 
         public static string PurchaseWarning(Entity actor,string className)
         {
@@ -127,6 +139,11 @@ namespace CavesOfOoo.Rendering
         static void AppendActivation(StringBuilder text, Entity actor, BaseSkillPart skill, ActivatedAbilitySpec spec)
         {
             if (spec == null) { text.Append("\n\nPassive - no activation or cooldown."); return; }
+            if (skill is Acrobatics_EvasiveRoll)
+            {
+                text.Append("\n\nCooldown: ").Append(spec.Cooldown).Append(" turns after successful use.");
+                return;
+            }
             text.Append("\n\nRange: ").Append(spec.Range).Append(spec.Range == 1 ? " cell." : " cells.").Append("\nTargeting: ");
             if (skill is ConsumingRiteSkillBase rite)
             {

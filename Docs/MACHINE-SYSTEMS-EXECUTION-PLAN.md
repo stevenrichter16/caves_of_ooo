@@ -1,3 +1,7 @@
+## December 16 · What will Evasive Roll clear?
+
+Evasive Roll names one condition and explains a free refusal. Checked the hotbar and Abilities in the two-snake encounter. A fresh hit reopened the wound in one branch. Stun, corrosion, roots and a clean refusal had separate controls. Native checks covered 21 negative effect types. 616 passed and one optional reference generator skipped. Six Continue comparisons and the separate traveler copy matched. Private Mac only. Check the next input after an encounter-applied freeze. [Play evidence](Verification/MachineSystems/CombatRoll20261216/README.md)
+
 ## December 16 · Who just thawed?
 
 Player and neighbor reports now respect perspective across the six effect families that can prevent acting. Checked the first legal step and a separate active paralysis, sight versus no sight, heat and hibernation. The 612 focused checks and six Continue comparisons passed. Later wandering by the free scribe varied. The clock needs a separate check with a naturally acquired condition. The public Mac remains d77ca9942. Next compare Evasive Roll with several conditions. [Play evidence](Verification/MachineSystems/CombatThaw20261216/README.md)

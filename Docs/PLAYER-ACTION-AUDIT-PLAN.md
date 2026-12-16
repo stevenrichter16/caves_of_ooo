@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Try Evasive Roll with two urgent conditions under pressure from the snakes at (59,9). Can you tell before using it which condition the roll removes? Compare a single lower-priority effect and a clean refusal. Preserve turn costs, priority and ordinary alternatives. Follow the separate blocked-input timing question with an encounter-applied lock.
+At the North Works trap, distinguish the paid step and first lost action from the next input while still frozen. Compare waiting with a clear step, uninterrupted and after Continue. Count actual action starts, blocks and ends, energy and enemy rounds. Preserve legitimate costs. Then rotate to another combat family.
+
+## December 16 · What will Evasive Roll clear?
+
+**Attempt.** Decide whether to spend Evasive Roll with more than one harmful condition. **Before.** A partial priority list, no live choice and redundant messages left the result unclear after another bite. **Change.** Show the current choice in the selected hotbar, Abilities and details. Name the removed condition once before any new hit. Refusals leave the turn and cooldown alone. **Example.** At (59,9) bleeding cleared. A southeast snake hit and the traveler bled again. In another branch the traveler stayed free of bleeding. At (37,9) hobbling cleared while roots stayed. Six private Continue comparisons, separate save copy and independent review. 616 focused passes, one optional skip. Supplied skill and extra conditions. No balance change. [Play evidence](Verification/MachineSystems/CombatRoll20261216/README.md)
 
 ## December 16 · Who just thawed?
 

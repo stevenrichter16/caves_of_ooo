@@ -1,3 +1,7 @@
+## December 16 · What will Evasive Roll clear?
+
+One action can clear corrosion while acid liquid remains, or clear hobbling while the traveler stays rooted. Show the effect that changes and keep any remaining obstacle visible. Tests retain the physical acid layer and the ordinary grip. Rinsing and breaking free still have distinct jobs. [Play evidence](Verification/MachineSystems/CombatRoll20261216/README.md)
+
 ## December 16 · Who just thawed?
 
 An observed recovery is useful evidence when deciding whether to approach a neighbor. Losing sight removes the report while simulation continues. A carried item can report its own change with verified direct custody. Storage contents and distant reports remain separate. [Play evidence](Verification/MachineSystems/CombatThaw20261216/README.md)

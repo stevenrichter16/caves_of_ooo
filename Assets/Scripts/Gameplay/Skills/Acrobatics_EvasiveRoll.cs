@@ -13,7 +13,7 @@ namespace CavesOfOoo.Skills
     /// <para><b>Mechanic:</b> SelfCentered, no targeting. Iterates
     /// the actor's <see cref="StatusEffectsPart"/> effects, picks the
     /// highest-priority negative effect, removes it. If no negative
-    /// effects: rejection (no_target).</para>
+    /// effects: free refusal.</para>
     ///
     /// <para>Per the WSP8.2 brainstorm
     /// (<c>Docs/SKILL-ACTIVES-BRAINSTORM.md §Acrobatics_EvasiveRoll</c>):
@@ -38,54 +38,84 @@ namespace CavesOfOoo.Skills
             };
         }
 
+        private static readonly System.Type[] Priority =
+        {
+            typeof(StunnedEffect), typeof(FrozenEffect), typeof(ParalyzedEffect),
+            typeof(BleedingEffect), typeof(PoisonedEffect), typeof(BurningEffect),
+            typeof(ConfusedEffect), typeof(HobbledEffect), typeof(RootedEffect),
+        };
+
+        // Keep the original exact-type priority, then the first other negative
+        // effect in application order. A preview never reserves an effect.
+        private static Effect NextEffect(StatusEffectsPart statuses)
+        {
+            var effects = statuses?.GetAllEffects();
+            if (effects == null) return null;
+            Effect best = null;
+            int rank = Priority.Length + 1;
+            for (int i = 0; i < effects.Count; i++)
+            {
+                var effect = effects[i];
+                int index = System.Array.IndexOf(Priority, effect.GetType());
+                if (index < 0)
+                {
+                    if (!effect.IsOfType(Effect.TYPE_NEGATIVE)) continue;
+                    index = Priority.Length;
+                }
+                if (index >= rank) continue;
+                best = effect;
+                rank = index;
+                if (rank == 0) break;
+            }
+            return best;
+        }
+
+        // These names complete both "Would clear ..." and "Evasive Roll cleared ...".
+        private static string Condition(Effect effect)
+        {
+            switch (effect)
+            {
+                case null: return "";
+                case StunnedEffect _: return "the stun";
+                case FrozenEffect _: return "freezing";
+                case ParalyzedEffect _: return "paralysis";
+                case PoisonedEffect _: return "poison";
+                case PoisonedByGasEffect _: return "gas poisoning";
+                case ConfusedEffect _: return "confusion";
+                case HobbledEffect _: return "hobbling";
+                case RootedEffect _: return "roots";
+                case AcidicEffect _: return "corrosion";
+                case AsleepByGasEffect _: return "gas-induced sleep";
+                case BrokenEffect _: return "the broken condition";
+                case CharredEffect _: return "charring";
+                case CoatedInPlasmaEffect _: return "the plasma coating";
+                case ElectrifiedEffect _: return "the electrical charge";
+                case HookedEffect _: return "the hook";
+                case ParchedEffect _: return "thirst";
+                case WitnessedEffect _: return "the shaken condition";
+                default: return effect.DisplayName;
+            }
+        }
+
+        public static string ConditionToClear(Entity actor) =>
+            Condition(NextEffect(actor?.GetPart<StatusEffectsPart>()));
+
         public override bool OnCommand(SkillEventContext ctx)
         {
-            if (ctx == null || ctx.Attacker == null) return false;
+            if (ctx?.Attacker == null) return false;
             var actor = ctx.Attacker;
-            var sep = actor.GetPart<StatusEffectsPart>();
-            if (sep == null)
-            {
-                EmitSkillRejectedDiag(ctx, "no_status_part");
-                return false;
-            }
+            var statuses = actor.GetPart<StatusEffectsPart>();
+            var effect = NextEffect(statuses);
+            string condition = Condition(effect);
+            if (effect != null && effect.RemoveWithReport(statuses, actor.HasTag("Player")
+                ? "Evasive Roll cleared " + condition + "."
+                : actor.GetDisplayName() + " rolls free of " + condition + ".")) return true;
 
-            // Priority order: action-blockers first (highest impact to
-            // remove), then per-turn-damage effects, then rest.
-            // Iterate the priority types one by one — first match wins.
-            var prioritized = new System.Type[]
-            {
-                typeof(StunnedEffect),
-                typeof(FrozenEffect),
-                typeof(ParalyzedEffect),
-                typeof(BleedingEffect),
-                typeof(PoisonedEffect),
-                typeof(BurningEffect),
-                typeof(ConfusedEffect),
-                typeof(HobbledEffect),
-                typeof(RootedEffect),
-            };
-            for (int i = 0; i < prioritized.Length; i++)
-            {
-                if (sep.RemoveEffect(prioritized[i]))
-                {
-                    MessageLog.Add(actor.GetDisplayName() + " rolls free of "
-                        + prioritized[i].Name.Replace("Effect", "").ToLower() + "!");
-                    return true; // cleansed something — a real cast
-                }
-            }
-
-            // No prioritized type — fall back to any TYPE_NEGATIVE effect.
-            bool removed = sep.RemoveEffect(eff => eff.IsOfType(Effect.TYPE_NEGATIVE));
-            if (!removed)
-            {
-                MessageLog.Add(actor.GetDisplayName() + " has nothing to roll free of.");
-                EmitSkillRejectedDiag(ctx, "no_negative_effect");
-                return false;
-            }
-
-            MessageLog.Add(actor.GetDisplayName() + " rolls free of a negative effect!");
-        
-            return true;
+            MessageLog.AddObserved(actor, actor.HasTag("Player")
+                ? "You have nothing to roll free of."
+                : actor.GetDisplayName() + " has nothing to roll free of.");
+            EmitSkillRejectedDiag(ctx, statuses == null ? "no_status_part" : "no_negative_effect");
+            return false;
         }
     }
 }

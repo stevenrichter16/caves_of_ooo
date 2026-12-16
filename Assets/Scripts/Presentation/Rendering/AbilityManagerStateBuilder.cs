@@ -55,6 +55,8 @@ namespace CavesOfOoo.Rendering
                 int slot = abilities.GetSlotForAbility(ability.ID);
                 char hotkey = SlotToHotkey(slot);
 
+                string condition = ability.IsUsable
+                    ? AbilityDetailsBuilder.ConditionToClear(actor, ability.SourcePowerClass) : null;
                 rows.Add(new AbilityManagerRow(
                     abilityID: ability.ID,
                     displayName: ability.DisplayName,
@@ -63,7 +65,8 @@ namespace CavesOfOoo.Rendering
                     slotIndex: slot,
                     cooldownRemaining: ability.CooldownRemaining,
                     maxCooldown: ability.MaxCooldown,
-                    isUsable: ability.IsUsable));
+                    isUsable: ability.IsUsable,
+                    readyHint: condition == null ? null : AbilityDetailsBuilder.ClearHint(condition)));
             }
 
             // Stable sort: by SourceClass first, then DisplayName.
@@ -129,6 +132,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         public static string BuildRowDescription(AbilityManagerRow row)
         {
+            if (row.IsUsable && row.ReadyHint != null) return row.ReadyHint;
             bool bound = row.SlotIndex >= 0;
             if (bound && row.IsUsable)
                 return "Bound to [" + row.Hotkey + "] - ready to use.";

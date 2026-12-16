@@ -63,7 +63,9 @@ namespace CavesOfOoo.Rendering
                     ability?.IsUsable ?? false,
                     HudHotbarPresentation.IconFor(ability?.SourcePowerClass),
                     ability?.Command == "CommandVault" ? AbilityTargetingMode.CursorCell : ability?.TargetingMode ?? AbilityTargetingMode.AdjacentCell,
-                    ability?.Command == "CommandVault" ? 2 : ability?.Range ?? 0);
+                    ability?.Command == "CommandVault" ? 2 : ability?.Range ?? 0,
+                    slot == selectedSlot && ability?.IsUsable == true
+                        ? AbilityDetailsBuilder.ConditionToClear(player, ability.SourcePowerClass) : null);
             }
 
             bool unbound = pendingAbility != null && pendingSlot < 0;
@@ -108,6 +110,7 @@ namespace CavesOfOoo.Rendering
                 left.Glyph == right.Glyph && left.CooldownRemaining == right.CooldownRemaining &&
                 left.Occupied == right.Occupied && left.Selected == right.Selected &&
                 left.Pending == right.Pending && left.Usable == right.Usable &&
+                left.ConditionToClear == right.ConditionToClear &&
                 left.Icon == right.Icon && left.TargetingMode == right.TargetingMode && left.Range == right.Range;
         }
 
@@ -131,7 +134,8 @@ namespace CavesOfOoo.Rendering
 
             string prefix = "[" + slot.Hotkey + "] " + slot.DisplayName;
             return prefix + " | " + HudHotbarPresentation.StateLabel(slot)
-                + " | " + HudHotbarPresentation.TargetLabel(slot);
+                + " | " + (slot.ConditionToClear == null ? HudHotbarPresentation.TargetLabel(slot)
+                    : AbilityDetailsBuilder.ClearHint(slot.ConditionToClear));
         }
 
         private static string BuildShortName(string displayName)

@@ -29,6 +29,81 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void RollChoice_ExactPriorityThenFirstRemainingNegativeIncludingGas()
+        {
+            var actor = MakeBodied();
+            actor.Tags["Player"] = "";
+            var effects = actor.GetPart<StatusEffectsPart>();
+            var order = new Effect[] { new StunnedEffect(), new FrozenEffect(), new ParalyzedEffect(),
+                new BleedingEffect(), new PoisonedEffect(), new BurningEffect(), new ConfusedEffect(),
+                new HobbledEffect(), new RootedEffect() };
+            var gas = new PoisonedByGasEffect();
+            var acid = new AcidicEffect();
+            var list = new System.Collections.Generic.List<Effect> { new WetEffect(), gas, acid };
+            for (int i = order.Length - 1; i >= 0; --i) list.Add(order[i]);
+            effects.RestoreEffectsForLoad(list);
+            var roll = new Acrobatics_EvasiveRoll();
+            var ctx = new SkillEventContext { Attacker = actor, Defender = actor, Rng = new Random(0) };
+            foreach (var effect in order)
+            {
+                int count = effects.GetAllEffects().Count;
+                Assert.True(roll.OnCommand(ctx));
+                Assert.AreEqual(count - 1, effects.GetAllEffects().Count);
+                CollectionAssert.DoesNotContain(effects.GetAllEffects(), effect);
+            }
+            Assert.True(roll.OnCommand(ctx));
+            StringAssert.Contains("Evasive Roll cleared gas poisoning.", MessageLog.GetLast());
+            Assert.AreSame(acid, effects.GetAllEffects()[1]);
+            Assert.True(roll.OnCommand(ctx));
+            Assert.False(roll.OnCommand(ctx));
+            Assert.AreEqual("You have nothing to roll free of.", MessageLog.GetLast());
+            Assert.True(effects.HasEffect<WetEffect>());
+        }
+
+        [Test]
+        public void RollChoice_AllNegativeTypesReportWhatWasRemoved()
+        {
+            var actor = MakeBodied();
+            actor.Tags["Player"] = "";
+            var effects = actor.GetPart<StatusEffectsPart>();
+            var roll = new Acrobatics_EvasiveRoll();
+            var ctx = new SkillEventContext { Attacker = actor, Defender = actor, Rng = new Random(0) };
+            foreach (var effect in new Effect[] { new AcidicEffect(), new AsleepByGasEffect(),
+                new BleedingEffect(), new BrokenEffect(), new BurningEffect(), new CharredEffect(),
+                new CoatedInPlasmaEffect(), new ConfusedEffect(), new ElectrifiedEffect(),
+                new FrozenEffect(), new FungalInfectionEffect(), new HobbledEffect(), new HookedEffect(),
+                new ParalyzedEffect(), new ParchedEffect(), new PoisonedByGasEffect(), new PoisonedEffect(),
+                new RootedEffect(), new ShatterArmorEffect(), new StunnedEffect(), new WitnessedEffect() })
+            {
+                Assert.True(effect.IsOfType(Effect.TYPE_NEGATIVE), effect.DisplayName);
+                effects.RestoreEffectsForLoad(new System.Collections.Generic.List<Effect> { effect });
+                MessageLog.Clear();
+                Assert.True(roll.OnCommand(ctx), effect.DisplayName);
+                Assert.Zero(effects.GetAllEffects().Count);
+                Assert.AreEqual(1, MessageLog.Count, effect.DisplayName);
+                StringAssert.StartsWith("Evasive Roll cleared ", MessageLog.GetLast(), effect.DisplayName);
+                StringAssert.DoesNotContain("negative effect", MessageLog.GetLast());
+            }
+        }
+
+        [Test]
+        public void RollChoice_NoStatusPartExplainsTheRefusalAndHiddenActorsStayPrivate()
+        {
+            var actor = new Entity { ID = "you" };
+            actor.Tags["Player"] = "";
+            var roll = new Acrobatics_EvasiveRoll();
+            var ctx = new SkillEventContext { Attacker = actor };
+            Assert.False(roll.OnCommand(ctx));
+            Assert.AreEqual("You have nothing to roll free of.", MessageLog.GetLast());
+            MessageLog.Clear();
+            var other = MakeBodied();
+            other.GetPart<StatusEffectsPart>().RestoreEffectsForLoad(
+                new System.Collections.Generic.List<Effect> { new BleedingEffect() });
+            Assert.True(roll.OnCommand(new SkillEventContext { Attacker = other }));
+            Assert.IsNull(MessageLog.GetLast());
+        }
+
+        [Test]
         public void EvasiveRoll_Spec_ReturnsExpectedShape()
         {
             var spec = new Acrobatics_EvasiveRoll().DeclareActivatedAbility(null);

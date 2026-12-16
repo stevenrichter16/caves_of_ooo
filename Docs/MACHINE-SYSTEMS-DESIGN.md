@@ -1,3 +1,7 @@
+## December 16 · What will Evasive Roll clear?
+
+**Show the condition the action can actually clear.** When bleeding, poisoned and hobbled, the traveler needs to know which problem will remain before spending the long cooldown. Selected hotbar, Abilities and details use the same current choice as execution. Resolve a fresh choice at activation. Only that effect’s ordinary exit text yields to the action’s own report. Preserve subsequent hits, separate liquid layers and physical holds. [Play evidence](Verification/MachineSystems/CombatRoll20261216/README.md)
+
 ## December 16 · Who just thawed?
 
 **Report the change that happened.** A traveler may thaw while paralyzed. Name the condition that ended and leave the rest visible. Show local events for a visible body, including a large creature whose visible edge extends past a corner. Retain feedback for a traveler’s own directly held gear. Suppress private inventory and unseen events. Use the same observer rule when an effect starts and when it ends, checking current visibility each time. [Play evidence](Verification/MachineSystems/CombatThaw20261216/README.md)

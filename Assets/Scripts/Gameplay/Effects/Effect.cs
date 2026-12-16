@@ -182,16 +182,34 @@ namespace CavesOfOoo.Core
             if (!CombatSystem.IsDeathHandled(target)) MessageLog.AddObserved(target, message);
         }
 
+        // An action may supply a more precise receipt in place of the effect's
+        // usual exit text. Only this instance is quiet during its own cleanup.
+        // Report before EffectRemoved listeners can reapply the condition.
+        [System.NonSerialized] private bool _actionReportsRemoval;
+
+        internal bool RemoveWithReport(StatusEffectsPart statuses, string message)
+        {
+            var subject = Owner;
+            if (subject == null || statuses?.ParentEntity != subject) return false;
+            return statuses.RemoveEffectWithReceipt(this,
+                () => _actionReportsRemoval = true,
+                () =>
+                {
+                    _actionReportsRemoval = false;
+                    MessageLog.AddObserved(subject, message);
+                });
+        }
+
         // Died dispatches the normal removal hooks to undo stats, light and other
         // state. Only the effect's exit message would falsely imply recovery.
         protected void ReportRemoval(string message)
         {
-            if (LastRemovalCause != CAUSE_OWNER_DIED) MessageLog.Add(message);
+            if (!_actionReportsRemoval && LastRemovalCause != CAUSE_OWNER_DIED) MessageLog.Add(message);
         }
 
         protected void ReportObservedRemoval(Entity target, string message)
         {
-            if (LastRemovalCause != CAUSE_OWNER_DIED) MessageLog.AddObserved(target, message);
+            if (!_actionReportsRemoval && LastRemovalCause != CAUSE_OWNER_DIED) MessageLog.AddObserved(target, message);
         }
 
         /// <summary>

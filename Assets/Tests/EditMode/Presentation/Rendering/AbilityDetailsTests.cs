@@ -40,6 +40,77 @@ namespace CavesOfOoo.Tests
         [SetUp] public void SetUp() => AbilityClarityTestSupport.Reset();
         [TearDown] public void TearDown() { SkillRegistry.ResetForTests(); ResonanceSystem.ResetForTests(); MessageLog.Clear(); }
 
+        [Test]
+        public void RollChoice_SkillDetailsAndBothReadyReadersTrackTheCurrentWound()
+        {
+            var actor = AbilityClarityTestSupport.Actor("you");
+            var power = new Acrobatics_EvasiveRoll();
+            var effects = actor.GetPart<StatusEffectsPart>();
+            actor.ApplyEffect(new AcidicEffect());
+            actor.ApplyEffect(new PoisonedEffect());
+            actor.ApplyEffect(new BleedingEffect());
+            StringAssert.Contains("Would clear bleeding.", AbilityClarityTestSupport.Skill(actor, power.Name));
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(power));
+            var abilities = actor.GetPart<ActivatedAbilitiesPart>();
+            abilities.AssignAbilityToSlot(power.ActivatedAbilityID, 2);
+            var ability = abilities.GetAbility(power.ActivatedAbilityID);
+            string Manager() => AbilityManagerStateBuilder.BuildRowDescription(AbilityManagerStateBuilder.Build(actor).Rows.Single());
+            HotbarSnapshot Bar() => HotbarStateBuilder.Build(actor, 2, null);
+
+            var before = Bar();
+            StringAssert.Contains("Would clear bleeding.", before.SummaryText);
+            StringAssert.Contains("Would clear bleeding.", Manager());
+            Assert.AreSame(before, Bar());
+            string detail = AbilityClarityTestSupport.Ability(actor, ability.ID);
+            StringAssert.Contains("Would clear bleeding.", detail);
+            StringAssert.Contains("without moving", detail);
+            StringAssert.Contains("60 turns", detail);
+            StringAssert.DoesNotContain("0 cells", detail);
+            Assert.AreEqual(3, effects.GetAllEffects().Count);
+            Assert.Zero(ability.CooldownRemaining);
+            effects.RemoveEffect(typeof(BleedingEffect));
+            StringAssert.Contains("Would clear poison.", Bar().SummaryText);
+            StringAssert.Contains("Would clear poison.", Manager());
+            StringAssert.Contains("Would clear bleeding.", before.SummaryText);
+            ability.CooldownRemaining = 59;
+            StringAssert.DoesNotContain("Would clear", Manager());
+            StringAssert.DoesNotContain("Would clear", Bar().SummaryText);
+            StringAssert.Contains("59 remaining", AbilityClarityTestSupport.Ability(actor, ability.ID));
+        }
+
+        [Test]
+        public void RollChoice_ClearsCorrosionButLeavesLiquidAcidToRinse()
+        {
+            var actor = AbilityClarityTestSupport.Actor("you");
+            var roll = new Acrobatics_EvasiveRoll();
+            var coat = new LiquidCoveredEffect("acid", 21);
+            Assert.True(actor.ApplyEffect(coat));
+            Assert.True(actor.ApplyEffect(new AcidicEffect()));
+            StringAssert.Contains("Would clear corrosion.", AbilityClarityTestSupport.Skill(actor, roll.Name));
+            MessageLog.Clear();
+            Assert.True(roll.OnCommand(new SkillEventContext { Attacker = actor }));
+            Assert.AreEqual("Evasive Roll cleared corrosion.", MessageLog.GetLast());
+            Assert.AreSame(coat, actor.GetEffect<LiquidCoveredEffect>());
+            Assert.AreEqual(21, coat.Amount);
+            StringAssert.Contains("Nothing to clear", AbilityClarityTestSupport.Skill(actor, roll.Name));
+        }
+
+        [Test]
+        public void RollChoice_OrdinaryGripAndWetnessDoNotPromiseAnEscape()
+        {
+            var actor = AbilityClarityTestSupport.Actor();
+            var power = new Acrobatics_EvasiveRoll();
+            actor.GetPart<StatusEffectsPart>().RestoreEffectsForLoad(
+                new System.Collections.Generic.List<Effect> { new WetEffect(), new GrappledEffect() });
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(power));
+            actor.GetPart<ActivatedAbilitiesPart>().AssignAbilityToSlot(power.ActivatedAbilityID, 2);
+            StringAssert.Contains("Nothing to clear. No turn or cooldown spent.", AbilityClarityTestSupport.Ability(actor, power.ActivatedAbilityID));
+            StringAssert.Contains("Nothing to clear", HotbarStateBuilder.Build(actor, 2, null).SummaryText);
+            actor.Tags.Remove("Player");
+            actor.ApplyEffect(new BleedingEffect());
+            StringAssert.DoesNotContain("Would clear", AbilityClarityTestSupport.Skill(actor, power.Name));
+        }
+
         [TestCase(true)] [TestCase(false)]
         public void AdjacentStrikeDescriptionsMatchAttemptsAndConditionsBeforeAndAfterLearning(bool shank)
         {

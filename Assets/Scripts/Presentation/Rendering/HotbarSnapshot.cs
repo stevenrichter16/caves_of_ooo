@@ -52,7 +52,8 @@ namespace CavesOfOoo.Rendering
             bool usable,
             SkillHudIcon icon = SkillHudIcon.Fallback,
             AbilityTargetingMode targetingMode = AbilityTargetingMode.AdjacentCell,
-            int range = 1)
+            int range = 1,
+            string conditionToClear = null)
         {
             SlotIndex = slotIndex;
             Hotkey = hotkey;
@@ -69,6 +70,7 @@ namespace CavesOfOoo.Rendering
             Icon = icon;
             TargetingMode = targetingMode;
             Range = range;
+            ConditionToClear = conditionToClear;
         }
 
         public int SlotIndex { get; }
@@ -86,5 +88,6 @@ namespace CavesOfOoo.Rendering
         public SkillHudIcon Icon { get; }
         public AbilityTargetingMode TargetingMode { get; }
         public int Range { get; }
+        public string ConditionToClear { get; }
     }
 }
