@@ -9,6 +9,7 @@ namespace CavesOfOoo.Rendering
     {
         private enum ControllerTravelMode { None, Edge, Explore, Point, Wait }
         private ControllerTravelMode _controllerTravel;
+        private bool _travelStopHeld;
         private Zone _controllerTravelZone;
         private Entity _controllerTravelActor;
         private int _controllerTravelHp, _controllerTravelBudget, _controllerTravelX, _controllerTravelY;
@@ -39,6 +40,7 @@ namespace CavesOfOoo.Rendering
             if (_controllerSessionActor == PlayerEntity && _controllerSessionZone == CurrentZone
                 && _controllerSessionTurns == TurnManager) return;
             NativeGamepadInput.QuarantineHeldControls();
+            _travelStopHeld = false;
             CancelControllerTravel(null);
             _controllerSessionActor = PlayerEntity; _controllerSessionZone = CurrentZone;
             _controllerSessionTurns = TurnManager; _controllerRepeatBlocked = false;
@@ -249,10 +251,13 @@ namespace CavesOfOoo.Rendering
 
         private void OpenControllerWaitMenu()
         {
+            var reason = ControllerTravel.CheckStart(CurrentZone, PlayerEntity);
+            string hint = reason == ControllerTravel.BlockReason.None ? "stops for danger"
+                : reason == ControllerTravel.BlockReason.EnemyInSight ? "Blocked - enemy in sight" : "Blocked - unsafe here";
             OpenControllerMenu("Wait", new List<(string, Action)> {
                 ("Wait one turn", EndTurnAndProcess),
-                ("Wait 10 turns (stops for danger)", () => BeginControllerTravel(ControllerTravelMode.Wait, 10, 0)),
-                ("Wait 100 turns (stops for danger)", () => BeginControllerTravel(ControllerTravelMode.Wait, 100, 0)),
+                ($"Wait 10 turns ({hint})", () => BeginControllerTravel(ControllerTravelMode.Wait, 10, 0)),
+                ($"Wait 100 turns ({hint})", () => BeginControllerTravel(ControllerTravelMode.Wait, 100, 0)),
                 ("Rest / recover at a bed or campfire", ControllerRest)
             });
         }
@@ -365,7 +370,12 @@ namespace CavesOfOoo.Rendering
         private void OpenControllerPoints()
         {
             var choices = new List<(string, Action)>(); var seen = new HashSet<Entity>();
-            var reachable = ControllerTravel.BuildReachable(CurrentZone, PlayerEntity);
+            var reachable = ControllerTravel.BuildReachable(CurrentZone, PlayerEntity, out var reason);
+            if (reason != ControllerTravel.BlockReason.None)
+            {
+                MessageLog.Add(TravelWarning(reason, ControllerTravelMode.Point));
+                return;
+            }
             for (int y = 0; y < Zone.Height; y++) for (int x = 0; x < Zone.Width; x++)
             {
                 var cell = CurrentZone.GetCell(x, y);
@@ -395,9 +405,16 @@ namespace CavesOfOoo.Rendering
             }
             return best != int.MaxValue;
         }
+        private static string TravelWarning(ControllerTravel.BlockReason reason, ControllerTravelMode mode)
+        {
+            string why = reason == ControllerTravel.BlockReason.EnemyInSight ? "Enemy in sight." : "Unsafe here.";
+            return why + (mode == ControllerTravelMode.Wait ? " Wait one turn at a time." : " Move one step at a time.");
+        }
+
         private void BeginControllerTravel(ControllerTravelMode mode, int x, int y)
         {
-            if (ControllerTravel.HasDanger(CurrentZone, PlayerEntity)) { MessageLog.Add("Not safe to travel or wait automatically here."); return; }
+            var reason = ControllerTravel.CheckStart(CurrentZone, PlayerEntity);
+            if (reason != ControllerTravel.BlockReason.None) { MessageLog.Add(TravelWarning(reason, mode)); return; }
             CancelStairTravel(null);
             _controllerTravel = mode; _controllerTravelZone = CurrentZone; _controllerTravelActor = PlayerEntity;
             _controllerTravelHp = PlayerEntity.GetStatValue("Hitpoints");
@@ -414,11 +431,17 @@ namespace CavesOfOoo.Rendering
         private void StepControllerTravel()
         {
             if (_controllerTravel == ControllerTravelMode.None) return;
-            if (_controllerTravelZone != CurrentZone || _controllerTravelActor != PlayerEntity
-                || PlayerEntity.GetStatValue("Hitpoints") < _controllerTravelHp
-                || ControllerTravel.HasDanger(CurrentZone, PlayerEntity))
+            if (_controllerTravelZone != CurrentZone || _controllerTravelActor != PlayerEntity)
             { CancelControllerTravel("You stop — conditions changed."); return; }
-            if (_controllerTravelBudget-- <= 0) { CancelControllerTravel("You stop."); return; }
+            // Recovery on an earlier turn must not hide a later loss.
+            int hp = PlayerEntity.GetStatValue("Hitpoints");
+            if (hp < _controllerTravelHp) { CancelControllerTravel("You stop after losing health."); return; }
+            _controllerTravelHp = hp;
+            var reason = ControllerTravel.CheckStart(CurrentZone, PlayerEntity);
+            if (reason != ControllerTravel.BlockReason.None)
+            { CancelControllerTravel(TravelWarning(reason, _controllerTravel)); return; }
+            if (_controllerTravelBudget-- <= 0)
+            { CancelControllerTravel(_controllerTravel == ControllerTravelMode.Wait ? "You finish waiting." : "You stop."); return; }
             if (_controllerTravel == ControllerTravelMode.Wait) { EndTurnAndProcess(); return; }
             int dx = 0, dy = 0;
             bool next = _controllerTravel == ControllerTravelMode.Edge

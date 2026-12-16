@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Compare the controller’s deliberate one-turn wait with automatic waiting near a visible threat, then repeat in safety. Watch the first refusal, interruptions and cancellation. Keep hidden contacts hidden. Check for shared behavior in travel and exploration before changing anything.
+At Morrowfast the controller’s ordinary attack with the stick southeast hit the injured south snake instead of the soaked southeast snake. Compare the intended direction, cursor, actual first hit and retaliation from the earned save. Keep undirected nearest, forced attacks and directional steps distinct. Check neutral, hidden, large, stale and absent targets. Start with CombatWaiting20261216/next-question.txt, next.log and next-diagonal/contact.txt.
+
+## December 16 · Stop safely and choose one deliberate turn
+
+**Before** The long waits looked available during a fight. Asking for destinations could look like a map with nowhere to go. Stopping in safety could also spend a step or invoke rest. **Change** Preview the reason, check it again on use and keep cancellation separate from the next deliberate command. Compare health with the previous step so earlier recovery cannot hide a later drop. **Example** The scrabbler blocked both long waits for free. A single turn still gave it an opportunity to act. At a quiet spot, B stopped the wait without trying to rest. [Play evidence](Verification/MachineSystems/CombatWaiting20261216/README.md)
 
 ## December 16 · No new condition announcements after death
 

@@ -1,3 +1,7 @@
+## December 16 · Stop safely and choose one deliberate turn
+
+Reuse the current safety check for automatic local movement, destinations and both long waits. A saved route, freight contract and paid rest have their own terms. They do not inherit this controller UI. No change to the 45 project requirements. [Play evidence](Verification/MachineSystems/CombatWaiting20261216/README.md)
+
 ## December 16 · No new condition announcements after death
 
 Keep the subject of a status message separate from the source of the hit. The same contact can end one fight, start a condition on a survivor and alarm a witness. Tested at Gleaners and on a 1 HP snake. No change to event dispatch, progression or the 45 requirements. [Play evidence](Verification/MachineSystems/CombatOnset20261216/README.md)

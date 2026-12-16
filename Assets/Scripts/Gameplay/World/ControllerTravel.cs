@@ -16,6 +16,9 @@ namespace CavesOfOoo.Core
         private static readonly int[] DirectionOrder = { 0, 1, -1, 2, -2, 3, -3, 4 };
         private enum Goal { Point, Edge, Frontier, Reachability }
 
+        // Only a rendered hostile in view earns a specific explanation.
+        public enum BlockReason { None, Unsafe, EnemyInSight }
+
         /// <summary>
         /// Detached results for one synchronous POI-menu construction. CanReach
         /// never reads the live world. Discard after any actor, world or visibility
@@ -40,8 +43,12 @@ namespace CavesOfOoo.Core
         /// gameplay actions. Never retain the map as authority for later movement.
         /// </summary>
         public static ReachabilityMap BuildReachable(Zone zone, Entity actor)
+            => BuildReachable(zone, actor, out _);
+
+        public static ReachabilityMap BuildReachable(Zone zone, Entity actor, out BlockReason reason)
         {
-            if (!Ready(zone, actor, out var start)) return EmptyReachability;
+            reason = CheckStart(zone, actor, out var start);
+            if (reason != BlockReason.None) return EmptyReachability;
             return new Search(zone, actor, start, 1, 0).BuildReachable();
         }
 
@@ -56,7 +63,7 @@ namespace CavesOfOoo.Core
         {
             stepX = stepY = 0;
             if (dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx == 0 && dy == 0)
-                || !Ready(zone, actor, out var start) || AtEdge(zone, actor, start.X, start.Y, dx, dy))
+                || CheckStart(zone, actor, out var start) != BlockReason.None || AtEdge(zone, actor, start.X, start.Y, dx, dy))
                 return false;
             return new Search(zone, actor, start, dx, dy).Run(Goal.Edge, 0, 0, out stepX, out stepY);
         }
@@ -69,7 +76,7 @@ namespace CavesOfOoo.Core
         public static bool TryStepTowardFrontier(Zone zone, Entity actor, out int stepX, out int stepY)
         {
             stepX = stepY = 0;
-            if (!Ready(zone, actor, out var start) || IsFrontier(zone, actor, start.X, start.Y)) return false;
+            if (CheckStart(zone, actor, out var start) != BlockReason.None || IsFrontier(zone, actor, start.X, start.Y)) return false;
             return new Search(zone, actor, start, 1, 0).Run(Goal.Frontier, 0, 0, out stepX, out stepY);
         }
 
@@ -82,7 +89,7 @@ namespace CavesOfOoo.Core
             out int stepX, out int stepY)
         {
             stepX = stepY = 0;
-            if (!Ready(zone, actor, out var start) || !Known(zone.GetCell(x, y))
+            if (CheckStart(zone, actor, out var start) != BlockReason.None || !Known(zone.GetCell(x, y))
                 || (start.X == x && start.Y == y)) return false;
             return new Search(zone, actor, start, Math.Sign(x - start.X), Math.Sign(y - start.Y))
                 .Run(Goal.Point, x, y, out stepX, out stepY);
@@ -94,19 +101,23 @@ namespace CavesOfOoo.Core
         /// themselves through this query. The shared steam contact safety query
         /// can conservatively reject unseen adjacent hot steam without revealing it.
         /// </summary>
-        public static bool HasDanger(Zone zone, Entity actor) => !Ready(zone, actor, out _);
+        public static bool HasDanger(Zone zone, Entity actor) => CheckStart(zone, actor) != BlockReason.None;
 
-        private static bool Ready(Zone zone, Entity actor, out Cell start)
+        public static BlockReason CheckStart(Zone zone, Entity actor) => CheckStart(zone, actor, out _);
+
+        private static BlockReason CheckStart(Zone zone, Entity actor, out Cell start)
         {
             start = null;
             if (zone == null || actor == null || WorldMap.IsWorldMapZoneID(zone.ZoneID)
                 || actor.SpatialZone != zone || CombatSystem.IsDeathHandled(actor)
-                || actor.GetStatValue("Hitpoints", 1) <= 0) return false;
+                || actor.GetStatValue("Hitpoints", 1) <= 0) return BlockReason.Unsafe;
             var physics = actor.GetPart<PhysicsPart>();
-            if (physics?.InInventory != null || physics?.Equipped != null) return false;
-            if (actor.HasPart<SpatialFootprintPart>() && !zone.IsFootprintCurrent(actor)) return false;
+            if (physics?.InInventory != null || physics?.Equipped != null) return BlockReason.Unsafe;
+            if (actor.HasPart<SpatialFootprintPart>() && !zone.IsFootprintCurrent(actor)) return BlockReason.Unsafe;
             start = zone.GetEntityCell(actor);
-            if (start == null || !SafePlacement(zone, actor, start.X, start.Y)) return false;
+            if (start == null) return BlockReason.Unsafe;
+            // An unseen hazard must not change the cue for an enemy already in view.
+            bool unsafeHere = !SafePlacement(zone, actor, start.X, start.Y);
 
             // Scan visible cells rather than hidden entity metadata. Occupants
             // includes a wide enemy's visible feet even when its anchor is hidden.
@@ -122,10 +133,12 @@ namespace CavesOfOoo.Core
                             || other.GetPart<RenderPart>()?.Visible == false) continue;
                         var brain = other.GetPart<BrainPart>();
                         if (brain?.Passive == true && !brain.IsPersonallyHostileTo(actor)) continue;
-                        if (FactionManager.IsHostile(other, actor)) return false;
+                        if (!FactionManager.IsHostile(other, actor)) continue;
+                        if (other.HasPart<RenderPart>()) return BlockReason.EnemyInSight;
+                        unsafeHere = true;
                     }
                 }
-            return true;
+            return unsafeHere ? BlockReason.Unsafe : BlockReason.None;
         }
 
         private static bool Known(Cell cell) => cell != null && (cell.IsVisible || cell.Explored);

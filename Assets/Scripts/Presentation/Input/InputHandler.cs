@@ -539,11 +539,22 @@ namespace CavesOfOoo.Rendering
                     _worldActionKeyToRelease = KeyCode.None;
                 }
 
+            if (_travelStopHeld)
+            {
+                if (TravelRepeatKeyHeld()) return;
+                _travelStopHeld = false;
+            }
             if (_controllerTravel != ControllerTravelMode.None &&
                 (NativeGamepadInput.AnyPressed || UnityEngine.Input.anyKeyDown
                  || UnityEngine.InputSystem.Keyboard.current?.anyKey.wasPressedThisFrame == true
                  || !NativeGamepadInput.IsConnected))
+            {
+                // "Any input stops" consumes this press, including its held repeats.
                 CancelControllerTravel("You stop.");
+                NativeGamepadInput.QuarantineHeldControls();
+                _travelStopHeld = TravelRepeatKeyHeld();
+                return;
+            }
 
             if (_inputState == InputState.LogHistoryOpen) { HandleLogHistoryInput(); return; }
             if (_inputState == InputState.ControllerMenu) { HandleControllerMenu(); return; }
@@ -4605,8 +4616,14 @@ namespace CavesOfOoo.Rendering
         /// Uses GetKey (held) for movement auto-repeat.
         /// </summary>
         private bool GetMoveInput(out int dx, out int dy)
+            => NativeGamepadInput.TryMoveDirection(out dx, out dy) || GetKeyboardMoveInput(out dx, out dy);
+
+        private static bool TravelRepeatKeyHeld()
+            => InputHelper.GetKeyboardKey(KeyCode.Period) || InputHelper.GetKeyboardKey(KeyCode.Keypad5)
+                || GetKeyboardMoveInput(out _, out _);
+
+        private static bool GetKeyboardMoveInput(out int dx, out int dy)
         {
-            if (NativeGamepadInput.TryMoveDirection(out dx, out dy)) return true;
             dx = 0;
             dy = 0;
 

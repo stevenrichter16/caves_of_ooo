@@ -168,6 +168,33 @@ namespace CavesOfOoo.Tests
             zone.RemoveEntity(trap); WalkTo(zone, actor, 12, 5);
         }
 
+        [Test] public void AVisibleThreatKeepsTheSameCueBesideAnUnseenHazard()
+        {
+            var zone = KnownZone(); var actor = Actor(zone);
+            var enemy = Threat(zone, actor, 9, 5);
+            Assert.AreEqual(ControllerTravel.BlockReason.EnemyInSight, ControllerTravel.CheckStart(zone, actor));
+            var hidden = Place(zone, 5, 6, new ThermalPart { Temperature = 150, FlameTemperature = 400 });
+            var effects = new StatusEffectsPart();
+            hidden.AddPart(effects);
+            effects.RestoreEffectsForLoad(new System.Collections.Generic.List<Effect> { new SteamEffect() });
+            Assert.False(zone.GetCell(5, 6).IsVisible);
+            var map = ControllerTravel.BuildReachable(zone, actor, out var reason);
+            Assert.AreEqual(ControllerTravel.BlockReason.EnemyInSight, reason);
+            Assert.False(map.CanReach(5, 5));
+            zone.RemoveEntity(enemy);
+            Assert.AreEqual(ControllerTravel.BlockReason.Unsafe, ControllerTravel.CheckStart(zone, actor));
+        }
+
+        [Test] public void UnrenderedBlockerDoesNotGetNamedAsAVisibleEnemy()
+        {
+            var zone = KnownZone(); var actor = Actor(zone);
+            var enemy = Place(zone, 9, 5, new BrainPart(), "Creature");
+            enemy.GetPart<BrainPart>().PersonalEnemies.Add(actor);
+            Know(zone, 9, 5, true);
+            Assert.AreEqual(ControllerTravel.BlockReason.Unsafe, ControllerTravel.CheckStart(zone, actor));
+            Assert.True(ControllerTravel.HasDanger(zone, actor));
+        }
+
         [Test]
         public void VisibleLivingThreatStopsAllThreePlanningModes()
         {

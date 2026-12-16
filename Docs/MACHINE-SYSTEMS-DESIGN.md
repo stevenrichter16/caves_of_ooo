@@ -1,3 +1,7 @@
+## December 16 · Stop safely and choose one deliberate turn
+
+A player at Gleaners can stay to watch the next exchange, even when waiting through ten would be dangerous. Use the same travel checks for long waits, exploration and movement. Explain a visible threat without identifying an unseen hazard. Recheck at commitment and each step. The press used to stop should never also spend a turn. No machine acceptance changes. [Play evidence](Verification/MachineSystems/CombatWaiting20261216/README.md)
+
 ## December 16 · No new condition announcements after death
 
 An injury cue should help the traveler decide whether to wait out a living opponent. Once the subject has died, an effect from the killing hit can still run, but it should no longer announce a new injury to that subject. The dog can still react and a thrown cloud can still affect a survivor. No machine acceptance changes. [Play evidence](Verification/MachineSystems/CombatOnset20261216/README.md)

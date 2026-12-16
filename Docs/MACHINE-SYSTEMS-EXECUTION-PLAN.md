@@ -1,3 +1,7 @@
+## December 16 · Stop safely and choose one deliberate turn
+
+CombatWaiting20261216 covers both long waits, deliberate one-turn waiting, exploration, destinations, changing health and cancellation. A stop press also fired a second command in the first private replay. Consume that press and its repeats. See the private Mac, saved state and focused test evidence below. The public package is unchanged. [Play evidence](Verification/MachineSystems/CombatWaiting20261216/README.md)
+
 ## December 16 · No new condition announcements after death
 
 CombatOnset20261216 closes the false bleed message seen after the Gleaners drop. A real killing blow added a new bleed to dead Perret without announcing it. The dog still reacted. Surviving Perret got the message and lost another HP. Continue preserved the exchange and a separate kill paid 21 XP once. 980 focused passes, private Mac, review and traveler copy. Next check automatic waiting under threat. [Play evidence](Verification/MachineSystems/CombatOnset20261216/README.md)
