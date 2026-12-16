@@ -1,3 +1,7 @@
+## December 16 · Where will Glacial Wall leave a gap?
+
+Glacial Wall now previews all eight directions, explains a blocked cast and counts sections. A failed Continue comparison exposed stale sight through new walls. Zone wall changes now refresh distant visibility without waiting for a player step. Private Mac only. The original traveler’s four save hashes matched. The three older spell showcase and catalog failures reproduced at a57ce379d. Check confusion next. [Play record, screenshots and limits](Verification/MachineSystems/CombatGlacialWall20261216/README.md).
+
 ## December 16 · Step aside as soon as the chase ends
 
 Kesset now offers Step aside and pack access immediately after Stay, including an older save made before the recruit’s next turn. The private Mac comparison covered following, a detour, water blocking all landings and defense under attack. Four fresh encounter reloads, a separate traveler copy and 759 focused checks passed. The public Mac remains at fbe40f122. Next compare Glacial Wall’s promised cover with the actual gaps and duration. [Play record and limits](Verification/MachineSystems/CombatCompanionPassage20261216/README.md).

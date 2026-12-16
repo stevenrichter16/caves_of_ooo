@@ -162,6 +162,7 @@ namespace CavesOfOoo.Rendering
         /// visibility changes.
         /// </summary>
         private bool _fullDirty = true;
+        private int _renderedWallLayoutVersion;
         private bool _nativeGeometryFullDirty = true;
 
         /// <summary>
@@ -1088,6 +1089,14 @@ namespace CavesOfOoo.Rendering
                     _nativeGeometryFullDirty = true;
                 }
 
+                // A new wall or an opened gap changes sight well beyond
+                // the dirty cells. Coalesce the whole turn into one pass,
+                // before deciding whether the cursor needs a fresh Look.
+                if (CurrentZone != null && PlayerEntity != null
+                    && CurrentZone.WallLayoutVersion != _renderedWallLayoutVersion
+                    && CurrentZone.GetEntityCell(PlayerEntity) != null)
+                    MarkDirty("Wall.Layout");
+
                 if (!_fullDirty) RefreshFishMarks(fullRedraw: false);
                 RefreshLoadingVergeMark();
 
@@ -1191,6 +1200,7 @@ namespace CavesOfOoo.Rendering
                     {
                         using (PerformanceMarkers.Zone.ComputeFov.Auto())
                             FieldOfView.Compute(CurrentZone, playerCell.X, playerCell.Y, FovRadius);
+                        _renderedWallLayoutVersion = CurrentZone.WallLayoutVersion;
                     }
                 }
 

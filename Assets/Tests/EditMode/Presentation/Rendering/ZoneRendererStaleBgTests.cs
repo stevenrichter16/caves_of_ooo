@@ -111,6 +111,70 @@ namespace CavesOfOoo.Tests
             SetPrivateField(_renderer, "_fullDirty", false);
         }
 
+        private Zone StationaryView(out Cell behind)
+        {
+            var zone = MakeExploredZone();
+            var player = new Entity { ID = "observer" };
+            player.AddPart(new RenderPart { DisplayName = "observer", RenderString = "@" });
+            zone.AddEntity(player, 10, 10);
+            _renderer.PlayerEntity = player;
+            _renderer.SetZone(zone);
+            InvokeNonPublic(_renderer, "LateUpdate");
+            behind = zone.GetCell(14, 10);
+            Assert.True(behind.IsVisible);
+            return zone;
+        }
+
+        [TestCase("add")]
+        [TestCase("move")]
+        [TestCase("remove")]
+        [TestCase("swap")]
+        [TestCase("reshape")]
+        public void StationaryView_SeesWallLayoutChangesInTheNextFrame(string operation)
+        {
+            var zone = StationaryView(out var behind);
+            var wall = MakeBgEntity("");
+            wall.Tags["Wall"] = "";
+            if (operation == "reshape") wall.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;0,1" });
+            Assert.True(zone.AddEntity(wall, 12, operation == "reshape" ? 9 : 10));
+            if (operation != "add")
+            {
+                RenderZoneAndSettle();
+                Assert.False(behind.IsVisible);
+                if (operation == "move") Assert.True(zone.MoveEntity(wall, 12, 8));
+                if (operation == "remove") Assert.True(zone.RemoveEntity(wall));
+                if (operation == "reshape") Assert.True(zone.TryChangeFootprint(wall, "0,0;0,-1"));
+                if (operation == "swap")
+                {
+                    var body = new Entity { ID = "other" };
+                    zone.AddEntity(body, 12, 8);
+                    Assert.True(zone.TrySwapEntities(wall, body));
+                }
+            }
+            _renderer.MarkCellDirty(12, 10, "local repaint");
+            InvokeNonPublic(_renderer, "LateUpdate");
+            Assert.AreEqual(operation != "add", behind.IsVisible);
+            Assert.True(behind.Explored);
+        }
+
+        [Test]
+        public void StationaryView_OrdinaryMovementAndOtherZonesNeedNoNewSightPass()
+        {
+            var zone = StationaryView(out var behind);
+            var body = MakeBgEntity("");
+            body.AddPart(new PhysicsPart { Solid = true });
+            zone.AddEntity(body, 11, 12);
+            Assert.True(zone.MoveEntity(body, 11, 11));
+            var other = new Zone("away");
+            var wall = MakeBgEntity("");
+            wall.Tags["Wall"] = "";
+            other.AddEntity(wall, 12, 10);
+            behind.IsVisible = false; // A full FOV pass would set this probe true again.
+            _renderer.MarkCellDirty(11, 11, "local move");
+            InvokeNonPublic(_renderer, "LateUpdate");
+            Assert.False(behind.IsVisible);
+        }
+
         private static Vector3Int TilePos(int x, int y)
             => new Vector3Int(x, Zone.Height - 1 - y, 0);
 

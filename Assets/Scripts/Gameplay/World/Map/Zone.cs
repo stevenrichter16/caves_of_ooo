@@ -270,7 +270,7 @@ namespace CavesOfOoo.Core
             _spatial?.Unregister(entity);
             if(entity.HasPart<SpatialFootprintPart>()) Spatial.Register(entity,anchor);
             ProjectPool(entity,anchor);
-            EntityVersion++;
+            RecordSpatialChange(entity);
             Noise.LeftCell(this, entity);
             ThrowingRules.OnEntityRelocated(entity);
             PublishFootprintDirty(oldCells,"FootprintChanged");
@@ -302,7 +302,8 @@ namespace CavesOfOoo.Core
             _entityCells[a]=bc;_entityCells[b]=ac;
             if(a.HasPart<SpatialFootprintPart>()) Spatial.Register(a,bc);
             if(b.HasPart<SpatialFootprintPart>()) Spatial.Register(b,ac);
-            EntityVersion+=2;
+            RecordSpatialChange(a);
+            RecordSpatialChange(b);
             Noise.LeftCell(this, a);
             Noise.LeftCell(this, b);
             ThrowingRules.OnEntityRelocated(a);ThrowingRules.OnEntityRelocated(b);
@@ -357,7 +358,10 @@ namespace CavesOfOoo.Core
             _entityOrderSnapshot = null; destination._entityOrderSnapshot = null;
             NotifyEntityPartsChanged(actor); NotifyEntityPartsChanged(load);
             destination.NotifyEntityPartsChanged(actor); destination.NotifyEntityPartsChanged(load);
-            EntityVersion += 2; destination.EntityVersion += 2;
+            RecordSpatialChange(actor);
+            RecordSpatialChange(load);
+            destination.RecordSpatialChange(actor);
+            destination.RecordSpatialChange(load);
             Noise.LeftCell(this, actor);
             Noise.LeftCell(this, load);
             foreach (var owner in new[] { actor, load })
@@ -511,7 +515,7 @@ namespace CavesOfOoo.Core
                 NotifyEntityPartsChanged(entity);
             }
 
-            EntityVersion++;
+            RecordSpatialChange(entity, oldCell != cell);
             if (!isFreshAdd && oldCell != cell) Noise.LeftCell(this, entity);
             if (isFreshAdd || oldCell != cell) ThrowingRules.OnEntityRelocated(entity);
             if(hasFootprint)
@@ -543,7 +547,7 @@ namespace CavesOfOoo.Core
                 NotifyEntityPartsChanged(entity);
                 if (entity.SpatialZone == this) entity.SpatialZone = null;
                 UnindexEntityTags(entity);
-                EntityVersion++;
+                RecordSpatialChange(entity);
                 Noise.LeftCell(this, entity);
                 ThrowingRules.OnEntityRelocated(entity);
                 DragSystem.DetachRemovedEntity(entity);
@@ -775,6 +779,17 @@ namespace CavesOfOoo.Core
         /// Used by LightMap to skip recomputation when nothing changed.
         /// </summary>
         public int EntityVersion { get; private set; }
+
+        // Transient and local to this zone. Moving an ordinary body needs
+        // only a cell repaint. Moving a wall can hide distant cells too.
+        internal int WallLayoutVersion { get; private set; }
+
+        private void RecordSpatialChange(Entity entity, bool changed = true)
+        {
+            EntityVersion++;
+            if (changed && entity.HasTag("Wall"))
+                unchecked { WallLayoutVersion++; }
+        }
 
         /// <summary>Runtime light-cache epoch for stationary ordinary-door state.
         /// EntityVersion still describes only membership and movement. A loaded

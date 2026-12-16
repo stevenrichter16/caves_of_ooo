@@ -1,3 +1,7 @@
+## December 16 · Where will Glacial Wall leave a gap?
+
+A caster sees the three places ice could form in each direction. Read left and right facing the cast. A creature keeps its space. Stone on the approach stops the cast, while stone on the side clips one end. Aim uses visible body cells and resolution checks the live board again. When a wall enters, leaves, moves or changes shape, refresh sight for the stationary traveler on the next world frame. Ordinary actor movement still uses local painting. [Play record, screenshots and limits](Verification/MachineSystems/CombatGlacialWall20261216/README.md).
+
 ## December 16 · Step aside as soon as the chase ends
 
 When a recruit commits to Stay, end the old pursuit before the next request. The same rule applies when loading an earlier save between the order and the next turn. Preserve a paid attack, unrelated duties and local defense. A request to clear a path still goes through the ordinary movement and terrain checks. No change to the machine roster or acceptance gates. [Play record and limits](Verification/MachineSystems/CombatCompanionPassage20261216/README.md).

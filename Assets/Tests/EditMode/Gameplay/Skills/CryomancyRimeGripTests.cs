@@ -289,6 +289,184 @@ namespace CavesOfOoo.Tests
             return f;
         }
 
+        private static (Entity caster, Cryomancy_GlacialWall skill, ActivatedAbility ability) WallCaster(
+            Zone zone, int x = 8, int y = 8)
+        {
+            Cryomancy_GlacialWall.Factory = RealFactory();
+            var caster = MakeBodied("traveler");
+            caster.Tags["Player"] = "";
+            zone.AddEntity(caster, x, y);
+            for (int i = 0; i < 13; i++)
+                for (int j = 0; j < 13; j++)
+                    zone.GetCell(i, j).IsVisible = zone.GetCell(i, j).Explored = true;
+            var skill = Fix<Cryomancy_GlacialWall>(caster);
+            return (caster, skill, caster.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID));
+        }
+
+        private static string WallAim(Zone zone, Entity caster, ActivatedAbility ability)
+        {
+            var focus = Rendering.SidebarStateBuilder.BuildSpellFocus(caster, zone, ability);
+            Assert.NotNull(focus);
+            var lines = Rendering.SidebarTextFormatter.FormatFocus(focus, 28, 11);
+            StringAssert.Contains("Glacial Wall", lines[0]);
+            StringAssert.Contains("2 ahead", lines[0]);
+            StringAssert.Contains("Right", lines[1]);
+            string text = string.Join("\n", lines);
+            StringAssert.Contains("\nNW ", text);
+            return System.Text.RegularExpressions.Regex.Replace(text, " +", " ");
+        }
+
+        [TestCase("N", 0, -1, 7, 6)]
+        [TestCase("NE", 1, -1, 9, 5)]
+        [TestCase("E", 1, 0, 10, 7)]
+        [TestCase("SE", 1, 1, 11, 9)]
+        [TestCase("S", 0, 1, 9, 10)]
+        [TestCase("SW", -1, 1, 7, 11)]
+        [TestCase("W", -1, 0, 6, 9)]
+        [TestCase("NW", -1, -1, 5, 7)]
+        public void GlacialWall_AimNamesLeftGapRelativeToFacing(string compass, int dx, int dy, int x, int y)
+        {
+            var zone = new Zone();
+            var (caster, skill, ability) = WallCaster(zone);
+            var snake = MakeBodied("snake");
+            snake.AddPart(new PhysicsPart { Solid = true });
+            zone.AddEntity(snake, x, y);
+            StringAssert.Contains("\n" + compass + " gap ice ice", WallAim(zone, caster, ability));
+            Assert.Zero(ability.CooldownRemaining);
+            int cx = 8 + dx * 2, cy = 8 + dy * 2;
+            Assert.False(zone.GetCell(cx, cy).IsSolid());
+            skill.OnCommand(Ctx(caster, zone, dx, dy));
+            Assert.False(zone.GetCell(x, y).IsSolid());
+            Assert.True(zone.GetCell(cx, cy).IsSolid());
+            Assert.True(zone.GetCell(2 * cx - x, 2 * cy - y).IsSolid());
+            StringAssert.Contains("2 sections", string.Join(" ", MessageLog.GetRecent(4)));
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        public void GlacialWall_StoneBlocksTheApproachEvenWithFreeFlanks(int distance)
+        {
+            var zone = new Zone();
+            var (caster, skill, ability) = WallCaster(zone);
+            MakeWall(zone, 8 + distance, 8);
+            StringAssert.Contains("\nE Path blocked", WallAim(zone, caster, ability));
+            skill.OnCommand(Ctx(caster, zone, 1, 0));
+            Assert.False(zone.GetCell(10, 7).IsSolid());
+            Assert.False(zone.GetCell(10, 9).IsSolid());
+            Assert.Zero(ability.CooldownRemaining);
+            StringAssert.Contains("clear path", string.Join(" ", MessageLog.GetRecent(4)));
+        }
+
+        [Test]
+        public void GlacialWall_AimUsesVisibleFootprintAndRechecksTheRemainingSlot()
+        {
+            var zone = new Zone();
+            var (caster, skill, ability) = WallCaster(zone);
+            var body = MakeBodied("wide");
+            body.AddPart(new PhysicsPart { Solid = true });
+            body.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;0,1" });
+            Assert.True(zone.AddEntity(body, 10, 7));
+            zone.GetCell(10, 7).IsVisible = false;
+            StringAssert.Contains("\nE ? gap ice", WallAim(zone, caster, ability));
+            zone.GetCell(10, 7).IsVisible = true;
+            MakeWall(zone, 10, 9);
+            StringAssert.Contains("\nE No room", WallAim(zone, caster, ability));
+            skill.OnCommand(Ctx(caster, zone, 1, 0));
+            Assert.False(zone.GetCell(10, 8).IsSolid());
+            Assert.Zero(ability.CooldownRemaining);
+            StringAssert.Contains("No space", string.Join(" ", MessageLog.GetRecent(4)));
+        }
+
+        [Test]
+        public void GlacialWall_HiddenBodiesAndBarriersStayPrivateButStillBlockRealIce()
+        {
+            var zone = new Zone();
+            var (caster, skill, ability) = WallCaster(zone);
+            string empty = WallAim(zone, caster, ability);
+            var hidden = MakeBodied("secret");
+            hidden.GetPart<RenderPart>().Visible = false;
+            zone.AddEntity(hidden, 10, 8);
+            MakeWall(zone, 10, 7).GetPart<RenderPart>().Visible = false;
+            Assert.AreEqual(empty, WallAim(zone, caster, ability));
+            zone.GetCell(9, 8).Explored = false;
+            StringAssert.Contains("\nE Out of sight", WallAim(zone, caster, ability));
+            skill.OnCommand(Ctx(caster, zone, 1, 0));
+            Assert.False(zone.GetCell(10, 8).IsSolid());
+            Assert.True(zone.GetCell(10, 9).IsSolid());
+            var log = string.Join(" ", MessageLog.GetRecent(4));
+            StringAssert.Contains("1 section", log);
+            StringAssert.DoesNotContain("secret", log);
+        }
+
+        [Test]
+        public void GlacialWall_NearBodyDoesNotBlockCastAndPillarOnlyClipsOneEnd()
+        {
+            var zone = new Zone();
+            var (caster, skill, ability) = WallCaster(zone);
+            zone.AddEntity(MakeBodied("near"), 9, 8);
+            MakeWall(zone, 10, 9);
+            StringAssert.Contains("\nE ice ice solid", WallAim(zone, caster, ability));
+            zone.AddEntity(MakeBodied("late"), 10, 8);
+            skill.OnCommand(Ctx(caster, zone, 1, 0));
+            Assert.True(zone.GetCell(10, 7).IsSolid());
+            Assert.False(zone.GetCell(10, 8).IsSolid());
+            StringAssert.Contains("1 section", string.Join(" ", MessageLog.GetRecent(4)));
+        }
+
+        [TestCase("stone", false)]
+        [TestCase("full", false)]
+        [TestCase("middle gap", true)]
+        [TestCase("clear", true)]
+        public void GlacialWall_OnlyCommittedIceWaitsForEffectsAndPaysOnce(string layout, bool paid)
+        {
+            SpellCastFixture.Reset();
+            try
+            {
+                Cryomancy_GlacialWall.Factory = RealFactory();
+                var f = new SpellCastFixture();
+                var skill = f.Learn<Cryomancy_GlacialWall>();
+                var ability = f.Actor.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID);
+                if (layout == "stone") MakeWall(f.Zone, 7, 5);
+                if (layout == "full" || layout == "middle gap") f.Creature("middle", 7, 5);
+                if (layout == "full") { MakeWall(f.Zone, 7, 4); MakeWall(f.Zone, 7, 6); }
+
+                int tick = f.Turns.TickCount;
+                var cmd = GameEvent.New(ability.Command);
+                try
+                {
+                    cmd.SetParameter("Zone", (object)f.Zone);
+                    cmd.SetParameter("SourceCell", (object)f.Zone.GetEntityCell(f.Actor));
+                    cmd.SetParameter("TargetCell", (object)f.Zone.GetCell(6, 5));
+                    cmd.SetParameter("RNG", (object)new Random(11));
+                    cmd.SetParameter("DirectionX", 1);
+                    cmd.SetParameter("DirectionY", 0);
+                    f.Actor.FireEvent(cmd);
+                    Assert.AreEqual(paid, cmd.Handled);
+                    Assert.AreEqual(paid, cmd.GetParameter<bool>("BlocksTurnAdvance"));
+                }
+                finally { cmd.Release(); }
+                Assert.AreEqual(tick, f.Turns.TickCount);
+                Assert.AreEqual(paid ? Cryomancy_GlacialWall.COOLDOWN : 0, ability.CooldownRemaining);
+                if (!paid) return;
+                f.Advance();
+                Assert.AreEqual(tick + 10, f.Turns.TickCount);
+                Assert.AreEqual(Cryomancy_GlacialWall.COOLDOWN - 1, ability.CooldownRemaining);
+            }
+            finally { ResonanceSystem.ResetForTests(); SpellCastFixture.RestoreRuntime(); }
+        }
+
+        [Test]
+        public void GlacialWall_EdgeAndUnavailableAbilityDoNotPromiseIce()
+        {
+            var zone = new Zone();
+            var (caster, _, ability) = WallCaster(zone, 1, 0);
+            string aim = WallAim(zone, caster, ability);
+            StringAssert.Contains("\nE edge ice ice", aim);
+            StringAssert.Contains("\nW Off map", aim);
+            ability.CooldownRemaining = 1;
+            Assert.IsNull(Rendering.SidebarStateBuilder.BuildSpellFocus(caster, zone, ability));
+        }
+
         [Test]
         public void GlacialWall_RaisesSolidIceAcrossTheLine()
         {

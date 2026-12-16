@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Can I tell where Glacial Wall will leave a gap before I spend my turn? Try a clear passage, an occupied center or flank, a pillar and a diagonal. Compare an ordinary retreat, cover, actual movement and melting through Continue.
+Will a confused traveler follow my next step? Can I slip past a confused enemy? Compare what the condition reader says with actual control, defense and special behavior. Test repeat exposure, recovery or relief, then Continue. Keep the older spell showcase failures separate.
+
+## December 16 · Where will Glacial Wall leave a gap?
+
+**Attempt.** Decide whether a wall buys time to retreat. **Before.** Focus showed grass. Two separated sections read as a continuous width. A center pillar failed without a reason. The traveler could still see snakes behind a new wall until moving or reloading. **Change.** Aim forecasts three places per direction using sight alone. Casting checks the actual line. A zone change to wall positions also refreshes the view beyond them. **Example.** In the center gap a snake ran onto an armed trap. Behind a full wall it vanished from view and came around the south end. **Coverage.** Keyboard, mouse hotbar, controller direction, occupied and clipped slots, diagonal, cancellation, alternate retreat, meltwater, isolated Continue and an existing traveler copy. Synchronous callbacks before the next frame and live edits to wall tags are separate questions. [Play record, screenshots and limits](Verification/MachineSystems/CombatGlacialWall20261216/README.md).
 
 ## December 16 · Step aside as soon as the chase ends
 

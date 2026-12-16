@@ -27,6 +27,47 @@ namespace CavesOfOoo.Skills
 
         public const int COOLDOWN = 40;
         public const int WALL_LENGTH = 3;
+        public const int DISTANCE = 2;
+
+        internal enum Placement { Ice, Gap, Solid, Edge, Unknown }
+
+        // A creature leaves a gap but does not stop the approach. Stone in
+        // the middle stops the spell, stone off to one side only clips it.
+        private static Placement Terrain(Cell cell, bool observedOnly)
+        {
+            if (cell == null) return Placement.Edge;
+            if (observedOnly && (!cell.IsVisible || !cell.Explored)) return Placement.Unknown;
+            return cell.IsSolid(observedOnly) ? Placement.Solid : Placement.Ice;
+        }
+
+        internal static Placement Approach(Cell origin, int dx, int dy, bool observedOnly)
+        {
+            for (int step = 1; step <= DISTANCE; step++)
+            {
+                var cell = origin.ParentZone.GetCell(origin.X + dx * step, origin.Y + dy * step);
+                var terrain = Terrain(cell, observedOnly);
+                if (terrain != Placement.Ice) return terrain;
+            }
+            return Placement.Ice;
+        }
+
+        // Negative offsets are to the caster's left, including diagonals.
+        // Aiming sees disclosed body cells only. Casting reads live occupancy.
+        internal static Placement Slot(Cell origin, int dx, int dy, int offset, bool observedOnly, out Cell cell)
+        {
+            cell = origin.ParentZone.GetCell(origin.X + dx * DISTANCE - dy * offset,
+                origin.Y + dy * DISTANCE + dx * offset);
+            var terrain = Terrain(cell, observedOnly);
+            if (terrain != Placement.Ice) return terrain;
+            var occupants = cell.Occupants;
+            for (int i = 0; i < occupants.Count; i++)
+            {
+                var body = occupants[i];
+                if (body != null && (!observedOnly || cell.ShowsOccupant(body)) && body.HasTag("Creature"))
+                    return Placement.Gap;
+            }
+            return Placement.Ice;
+        }
 
         /// <summary>Blueprint raised in each free cell. Carries a
         /// LifespanPart so it melts without anyone driving it.</summary>
@@ -44,7 +85,7 @@ namespace CavesOfOoo.Skills
                 Command = "CommandGlacialWall",
                 Class = "Skills",
                 TargetingMode = AbilityTargetingMode.DirectionLine,
-                Range = 2,
+                Range = DISTANCE,
                 Cooldown = COOLDOWN,
             };
         }
@@ -67,59 +108,45 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
-            var actorPos = ctx.Zone.GetEntityPosition(actor);
-            if (actorPos.x < 0) { EmitSkillRejectedDiag(ctx, "actor_not_in_zone"); return false; }
+            var origin = ctx.Zone.GetEntityCell(actor);
+            if (origin == null) { EmitSkillRejectedDiag(ctx, "actor_not_in_zone"); return false; }
 
             dx = System.Math.Sign(dx); dy = System.Math.Sign(dy);
-            for (int step = 1; step <= 2; step++)
+            if (Approach(origin, dx, dy, observedOnly: false) != Placement.Ice)
             {
-                var approach = ctx.Zone.GetCell(actorPos.x + dx * step, actorPos.y + dy * step);
-                if (approach == null || approach.IsSolid())
-                { EmitSkillRejectedDiag(ctx, "approach_blocked"); return false; }
+                EmitSkillRejectedDiag(ctx, "approach_blocked");
+                if (actor.HasTag("Player"))
+                    MessageLog.Add("Glacial Wall needs a clear path two spaces ahead. Try another direction. No turn spent.");
+                return false;
             }
             int raised = 0, skipped = 0;
-            int anchorX = actorPos.x + dx * 2, anchorY = actorPos.y + dy * 2;
-            for (int offset = -1; offset <= 1; offset++)
+            for (int offset = -WALL_LENGTH / 2; offset <= WALL_LENGTH / 2; offset++)
             {
-                int x = anchorX - dy * offset, y = anchorY + dx * offset;
-                var cell = ctx.Zone.GetCell(x, y);
-                if (cell == null) { skipped++; continue; }
-
-                // Already stone: nothing to add, and the wall continues
-                // past it rather than stopping — an ice wall butting
-                // against a pillar is still a useful wall.
-                if (cell.IsSolid()) { skipped++; continue; }
-
-                // Never bury a creature.
-                bool occupied = false;
-                for (int i = 0; i < cell.Occupants.Count; i++)
-                {
-                    var e = cell.Occupants[i];
-                    if (e == null) continue;
-                    if (e.Tags.ContainsKey("Creature")) { occupied = true; break; }
-                }
-                if (occupied) { skipped++; continue; }
+                if (Slot(origin, dx, dy, offset, observedOnly: false, out var cell) != Placement.Ice)
+                { skipped++; continue; }
 
                 Entity ice;
                 try { ice = Factory.CreateEntity(IceBlueprint); }
                 catch (System.Exception) { continue; }
                 if (ice == null) continue;
 
-                if (!ctx.Zone.AddEntity(ice, x, y)) continue;
-                SpellFxCapture.AffectCell(ctx.Zone, x, y);
+                if (!ctx.Zone.AddEntity(ice, cell.X, cell.Y)) continue;
+                SpellFxCapture.AffectCell(ctx.Zone, cell.X, cell.Y);
                 raised++;
             }
 
             if (raised == 0)
             {
                 EmitSkillRejectedDiag(ctx, skipped > 0 ? "line_obstructed" : "no_room");
-                MessageLog.Add(actor.GetDisplayName() + "'s glacial wall finds no ground to take.");
+                MessageLog.Add(actor.HasTag("Player")
+                    ? "No space for Glacial Wall. Try another direction. No turn spent."
+                    : actor.GetDisplayName() + "'s glacial wall finds no ground to take.");
                 return false;
             }
 
-            MessageLog.Add(actor.GetDisplayName() + " raises a wall of ice, "
-                + raised + " pace" + (raised == 1 ? "" : "s") + " wide!");
-        
+            string action = actor.HasTag("Player") ? "You raise " : actor.GetDisplayName() + " raises ";
+            MessageLog.Add(action + raised + (raised == 1 ? " section of ice." : " sections of ice."));
+
             return true;
         }
     }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using CavesOfOoo.Core;
 using CavesOfOoo.Skills;
+using WallPlacement = CavesOfOoo.Skills.Cryomancy_GlacialWall.Placement;
 
 namespace CavesOfOoo.Rendering
 {
@@ -69,12 +70,15 @@ namespace CavesOfOoo.Rendering
                 return null;
             var skill = player.GetPart<SkillsPart>()?.GetSkill(pending.SourcePowerClass);
             if (skill == null || skill.ActivatedAbilityID != pending.ID
-                || (!(skill is IFirstContactSpell) && !(skill is IWholeLineSpell))) return null;
+                || (!(skill is IFirstContactSpell) && !(skill is IWholeLineSpell)
+                    && !(skill is Cryomancy_GlacialWall))) return null;
             var origin = zone.GetEntityCell(player);
             if (origin == null || !origin.IsVisible || !origin.Explored) return null;
             var spec = skill.DeclareActivatedAbility(player);
             if (spec == null || spec.Command != pending.Command) return null;
 
+            if (skill is Cryomancy_GlacialWall)
+                return WallFocus(origin, spec);
             if (skill is IWholeLineSpell sweep)
                 return WholeLineFocus(player, origin, spec, sweep.LineAim);
 
@@ -100,6 +104,42 @@ namespace CavesOfOoo.Rendering
             if (lines.Count == 2) lines[1] = "No visible targets in line.";
             return new LookSnapshot(origin.X, origin.Y, skill.DisplayName + " - range " + spec.Range,
                 "", lines, null, origin);
+        }
+
+        private static LookSnapshot WallFocus(Cell origin, ActivatedAbilitySpec spec)
+        {
+            var lines = new List<string>(10) { "Face  Left   Mid    Right" };
+            foreach (var direction in Compass)
+            {
+                var (name, dx, dy) = direction;
+                string prefix = name.PadRight(6);
+                var path = Cryomancy_GlacialWall.Approach(origin, dx, dy, observedOnly: true);
+                if (path != WallPlacement.Ice)
+                {
+                    lines.Add(prefix + (path == WallPlacement.Unknown ? "Out of sight" :
+                        path == WallPlacement.Edge ? "Off map" : "Path blocked"));
+                    continue;
+                }
+
+                var left = Cryomancy_GlacialWall.Slot(origin, dx, dy, -1, true, out _);
+                var mid = Cryomancy_GlacialWall.Slot(origin, dx, dy, 0, true, out _);
+                var right = Cryomancy_GlacialWall.Slot(origin, dx, dy, 1, true, out _);
+                lines.Add(prefix + (Closed(left) && Closed(mid) && Closed(right)
+                    ? "No room" : Mark(left).PadRight(7) + Mark(mid).PadRight(7) + Mark(right)));
+            }
+            lines.Add("As seen. ? = out of sight");
+            return new LookSnapshot(origin.X, origin.Y, spec.DisplayName + " - " + spec.Range + " ahead",
+                "", lines, null, origin);
+
+            static bool Closed(WallPlacement slot) => slot != WallPlacement.Ice && slot != WallPlacement.Unknown;
+            static string Mark(WallPlacement slot) => slot switch
+            {
+                WallPlacement.Ice => "ice",
+                WallPlacement.Gap => "gap",
+                WallPlacement.Solid => "solid",
+                WallPlacement.Edge => "edge",
+                _ => "?"
+            };
         }
 
         // Keep the distance and the reason intact. A resident's profession
