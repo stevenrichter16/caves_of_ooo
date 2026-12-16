@@ -1,3 +1,7 @@
+## December 15 · Pack the catch without a fire
+
+A carried pale-salt now offers the same one-action curing choice as a fresh catch. Show only real species pairings and the marks on the chosen goods. Keep one meal in exchange for two fresh perch and one salt. Leave roasting and eating a single fish available. [Play evidence](Verification/MachineSystems/PerchFieldSalt20261215/README.md)
+
 ## December 15 · Choose a bottle from the ground
 
 Visible loose vessels now show the liquid, amount and personal mark in the pickup and world choices. The current storage picker uses the same wording for accessible contents. This is a description of the exact item and leaves stack and transfer rules alone. [Play evidence](Verification/MachineSystems/GroundFlasks20261215/README.md)

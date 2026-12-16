@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-On the road from Sumphold, compare fresh perch and preserving salt. Can the traveler see whether they can preserve a meal without finding a fire, which fish they would spend and what else the salt could do? Check the actual pack actions before changing anything.
+At the cave landing, compare the loose scatter underfoot with a real gatherable deposit. Check movement, C, Examine and G. Is a find distinguishable from the floor? Keep loose rubble separate from finite bank gravel unless the world actually supplies that material.
+
+## December 15 · Pack the catch without a fire
+
+Selecting the salt after taking a Stump catch used to offer no way to cure fish. Either ingredient now previews the payment or identifies the shortage. Both paths took one action at the Morrowfast approach. Carrying the meal saved 2 lb. Eating one raw fish was quicker for immediate recovery. [Play evidence](Verification/MachineSystems/PerchFieldSalt20261215/README.md)
 
 ## December 15 · Choose a bottle from the ground
 

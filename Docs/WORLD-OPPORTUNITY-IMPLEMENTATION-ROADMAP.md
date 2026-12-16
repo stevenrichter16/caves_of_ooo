@@ -1,3 +1,7 @@
+## December 15 · Pack the catch without a fire
+
+Pale-salt can start the field recipe alongside its existing trade and infusion uses. A lake pair comes first where possible. Recheck exact ingredients through payment and reject a late reservation or freeze. The raw alternative left one more portion and the salt. [Play evidence](Verification/MachineSystems/PerchFieldSalt20261215/README.md)
+
 ## December 15 · Choose a bottle from the ground
 
 A traveler can identify the water left at a supply stop and leave it for the return trip. Both nearby interaction and pickup use the existing public vessel reading. Unknown contents stay unknown. [Play evidence](Verification/MachineSystems/GroundFlasks20261215/README.md)

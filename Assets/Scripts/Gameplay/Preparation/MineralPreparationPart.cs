@@ -3,9 +3,13 @@ using System.Collections.Generic;
 using CavesOfOoo.Core.Inventory;
 namespace CavesOfOoo.Core
 {
-    public sealed class MineralPreparationPart : Part, IDescribeUse, IDescribeUseRows
+    public sealed class MineralPreparationPart : Part, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
     {
         public override string Name => "MineralPreparation";
+
+        public bool OwnsInventoryReceipt(string command)
+            => ParentEntity?.BlueprintName == SaltCuring.Salt && ParentEntity.GetPart<MineralPreparationPart>() == this
+                && SaltCuring.IsSaltCommand(command);
 
         public override void OnAfterLoad(SaveReader reader)
         {
@@ -22,8 +26,10 @@ namespace CavesOfOoo.Core
             var modification = Modification(ParentEntity?.BlueprintName);
             if (modification == null) return;
 
+            if (ParentEntity.BlueprintName == SaltCuring.Salt)
+                guide.How.Add("Use 1 pale-salt from your pack to cure 2 fresh perch without a fire. Lake and cutlass perch both work.");
             guide.How.Add("At a usable forge, open this mineral's inventory actions and choose an item to infuse.");
-            guide.Needs.Add("a compatible unequipped item with a free enhancement slot");
+            guide.Needs.Add("for infusion, a compatible unequipped item with a free enhancement slot");
             guide.Limits.Add("Infusion spends one unit of the mineral and fills one enhancement slot.");
             var effect = modification.DescribeEnhancement();
             if (!string.IsNullOrWhiteSpace(effect)) guide.Limits.Add(effect + ".");
@@ -39,6 +45,7 @@ namespace CavesOfOoo.Core
 
         public void AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
         {
+            SaltCuring.AddFromSalt(actor, ParentEntity, MaterialReactionResolver.Factory, rows);
             if (ForgePart.IsNearForge(actor, zone))
                 AddInfusionRows(actor, ParentEntity, Modification(ParentEntity?.BlueprintName), true, rows);
         }
@@ -49,11 +56,19 @@ namespace CavesOfOoo.Core
             var modification = Modification(mineral.BlueprintName); string enhancement = "Enhancement" + mineral.BlueprintName;
             if (e.ID == "GetInventoryActions")
             {
-                AddInfusionRows(actor, mineral, modification, ForgePart.IsNearForge(actor, zone),
-                    e.GetParameter<InventoryActionList>("Actions"));
+                var rows = e.GetParameter<InventoryActionList>("Actions");
+                SaltCuring.AddFromSalt(actor, mineral, MaterialReactionResolver.Factory, rows);
+                AddInfusionRows(actor, mineral, modification, ForgePart.IsNearForge(actor, zone), rows);
                 return true;
             }
             string command = e.GetStringParameter("Command");
+            if (e.ID == "InventoryAction" && OwnsInventoryReceipt(command))
+            {
+                if (!SaltCuring.TryCure(actor, mineral, zone, MaterialReactionResolver.Factory, command,
+                    e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
+                e.Handled = true;
+                return false;
+            }
             if (e.ID != "InventoryAction" || command == null || !command.StartsWith("InfuseMineral|", StringComparison.Ordinal)) return true;
             if (e.GetParameter<bool>("PreparationAttempted")) return true; e.SetParameter("PreparationAttempted", true);
             var item = WorldResourceActions.ExactCarried(actor, command.Substring(14)); var tx = e.GetParameter<InventoryTransaction>("InventoryTransaction");
