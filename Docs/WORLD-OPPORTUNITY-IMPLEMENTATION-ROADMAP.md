@@ -1,3 +1,7 @@
+## December 15 · Which sari-snake is selected?
+
+Combat now uses the same visible information for inspecting a creature and aiming a carried item. Selecting a body, pointing at ground and first contact are separate observations. This is a presentation fix with no new effects or changes to the 45 milestones. [Play evidence](Verification/MachineSystems/CombatTarget20261215/README.md)
+
 ## December 15 · Filling a flask at the peat bank
 
 One visible edge is enough to identify a reachable supply. Multiple edges of one pool share stock. The selected contact sets the direction shown through C. The exact supply and liquid still control payment. This is a field interaction and changes no machine acceptance gate. [Play evidence](Verification/MachineSystems/FlaskBank20261215/README.md)

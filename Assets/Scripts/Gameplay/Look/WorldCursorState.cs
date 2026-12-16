@@ -21,8 +21,14 @@ namespace CavesOfOoo.Core
         public bool ThrowGroundAim { get; private set; }
         public bool ThrowFocused { get; private set; }
         public ThrowPreview ThrowPreview { get; private set; }
-        public void SetThrowPreview(bool ground,bool focused,ThrowPreview preview)
-        { ThrowGroundAim=ground;ThrowFocused=focused;ThrowPreview=preview; }
+        public LookSnapshot ThrowFocus { get; private set; }
+        public void SetThrowPreview(bool ground, bool focused, ThrowPreview preview, LookSnapshot focus = null)
+        {
+            ThrowGroundAim = ground;
+            ThrowFocused = focused;
+            ThrowPreview = preview;
+            ThrowFocus = preview == null ? null : focus;
+        }
 
         public void Activate(
             WorldCursorMode mode,
@@ -35,7 +41,8 @@ namespace CavesOfOoo.Core
             bool followMouse = true)
         {
             Active = true;
-            ThrowGroundAim=false;ThrowFocused=false;ThrowPreview=null;PlaceValid=false;
+            SetThrowPreview(false, false, null);
+            PlaceValid = false;
             Mode = mode;
             Zone = zone;
             X = x;
@@ -50,7 +57,7 @@ namespace CavesOfOoo.Core
         public void Deactivate()
         {
             Active = false;
-            ThrowGroundAim=false;ThrowFocused=false;ThrowPreview=null;
+            SetThrowPreview(false, false, null);
             Zone = null;
             X = 0;
             Y = 0;

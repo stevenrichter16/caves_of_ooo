@@ -11,9 +11,13 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
-## Next checks outdoors
+## Next combat checks
 
-Check a waterskin beside several fresh pools. Can the pack choose the same supply as C and leave the others alone? Compare named sources, hidden or dry banks, one pool with several edges and a lone source.
+Movement and recovery. Reuse the earned Morrowfast turn with two nearby creatures and bleeding. Compare an open retreat, a blocked step and waiting from the same start. Check what the log, position, turn and condition say. Then compare recovery with an unrelated effect present. Leave the separate waterskin experiment parked.
+
+## December 15 · Which sari-snake is selected?
+
+Aiming a healing tonic at either sari-snake used to show the traveler’s bleeding and 18/44 HP. Focus now distinguished the southern snake at 4/14 from the soaked one southeast at 14/14. Ground aim on that southeast square predicted contact south. Cancel returned to both tonics at tick 3610. The alternate save put Soaked on the other snake. No throw was committed in play. [Play evidence](Verification/MachineSystems/CombatTarget20261215/README.md)
 
 ## December 15 · Filling a flask at the peat bank
 

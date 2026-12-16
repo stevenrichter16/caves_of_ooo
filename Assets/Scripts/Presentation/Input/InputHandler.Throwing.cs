@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
         Entity _throwDebtActor,_throwSelectionActor;
         Zone _throwSelectionZone,_throwDebtZone;
         TurnManager _throwDebtTurns;
-        int _throwPreviewVersion=-1,_throwPreviewDoor=-1,_throwPreviewTick=-1,_throwPreviewVisibility;
+        int _throwPreviewVersion=-1, _throwPreviewTick=-1;
         Rect _throwControlsRect;
         GUIStyle _throwControlStyle, _throwLegendStyle;
         bool _throwConfirmNeedsRelease;
@@ -136,48 +136,43 @@ namespace CavesOfOoo.Rendering
             {MessageLog.Add("Focused Splash needs its skill and a tonic payload.");return;}
             _pendingThrowTarget.Focused=!_pendingThrowTarget.Focused;RefreshThrowPreview(true);
         }
-        int ThrowVisibilitySignature()
-        {
-            unchecked
-            {
-                int signature=17;
-                void CellHash(Cell cell)
-                {
-                    if(cell==null)return;
-                    signature=signature*31+(cell.IsVisible?1:0)+(cell.Explored?2:0);
-                    if(!cell.IsVisible || !cell.Explored)return;
-                    for(int i=0;i<cell.Occupants.Count;i++)signature=signature*31+(cell.Occupants[i].GetPart<RenderPart>()?.Visible==true?1:0);
-                }
-                var preview=_worldCursorState.ThrowPreview;
-                if(preview!=null)foreach(var p in preview.Trace.VisibilityCells)
-                    for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)CellHash(CurrentZone.GetCell(p.X+dx,p.Y+dy));
-                CellHash(CurrentZone.GetCell(_worldCursorState.X,_worldCursorState.Y));
-                return signature;
-            }
-        }
         void RefreshThrowPreview(bool force=false)
         {
             if(_pendingThrowTarget==null || CurrentZone==null || !_worldCursorState.Active || _worldCursorState.Mode!=WorldCursorMode.ThrowTarget)return;
             if(IsMeasuredFollowup && !RefreshMeasuredFollowup())return;
-            int visibility=ThrowVisibilitySignature(),tick=TurnManager?.TickCount??0;
-            if(!force && _throwPreviewVersion==CurrentZone.EntityVersion && _throwPreviewDoor==CurrentZone.DoorOcclusionVersion
-                && _throwPreviewTick==tick && _throwPreviewVisibility==visibility)return;
+            int tick = TurnManager?.TickCount ?? 0;
+            if (!force && _throwPreviewVersion == CurrentZone.EntityVersion && _throwPreviewTick == tick
+                && _worldCursorState.ThrowPreview?.IsCurrent(CurrentZone, PlayerEntity, _worldCursorState.X, _worldCursorState.Y) == true)
+                return;
             var state=_pendingThrowTarget;
             if(!IsMeasuredFollowup)
                 state.Intent=state.GroundAim?ThrowIntent.Ground(_worldCursorState.X,_worldCursorState.Y)
                     :ThrowTrajectory.ResolveIntent(CurrentZone,PlayerEntity,_worldCursorState.X,_worldCursorState.Y,true);
             var preview=ThrowPreview.Build(CurrentZone,PlayerEntity,state.Item,state.Intent,_worldCursorState.MaxRange??0,state.Focused,state.Mode==ThrowMode.Driving,state.Mode==ThrowMode.Measured);
-            _worldCursorState.SetThrowPreview(state.GroundAim,state.Focused,preview);
-            _throwPreviewVersion=CurrentZone.EntityVersion;_throwPreviewDoor=CurrentZone.DoorOcclusionVersion;_throwPreviewTick=tick;
-            _throwPreviewVisibility=ThrowVisibilitySignature();
-            string heading=IsMeasuredFollowup?"Ready: "+state.Item.GetDisplayName():state.Mode==ThrowMode.Measured?"Prepare: "+state.Item.GetDisplayName():state.Mode==ThrowMode.Driving?"Driving: "+state.Item.GetDisplayName():"Throw: "+state.Item.GetDisplayName();
-            string description=preview.Description+(state.Mode==ThrowMode.Measured || IsMeasuredFollowup?$" Prepared throw: +{ThrowingRules.MeasuredPenetrationBonus} penetration and cap against the selected target.":"");
-            var details=new List<string>{description,"Cyan: known route / initial splash.","Yellow: item rest / spill. Red: first contact.","Magenta: conditional push.","Tab / Y: body or ground. F / LB: splash.","Enter / A: confirm. Esc / B: cancel."};
-            if(IsMeasuredFollowup)
-                details=new List<string>{ThrowActionHint(NativeGamepadInput.IsConnected),"Item and target retained. Cancel to choose another target.",description};
-            ZoneRenderer?.SetLookSnapshot(new LookSnapshot(state.Intent.X,state.Intent.Y,heading,
-                IsMeasuredFollowup || state.Mode==ThrowMode.Measured?ThrowPhaseText():state.Intent.Kind==ThrowAimKind.Entity?"Body aim":"Ground aim",details,
-                state.Intent.Target,CurrentZone.GetCell(state.Intent.X,state.Intent.Y)));
+            _throwPreviewVersion = CurrentZone.EntityVersion;
+            _throwPreviewTick = tick;
+            // Use the disclosed intent from the preview. The aiming cell can hold
+            // several objects, and the first contact can be somewhere else.
+            var intent = preview.Trace.Intent;
+            var cell = CurrentZone.GetCell(intent.X, intent.Y);
+            string heading = IsMeasuredFollowup ? "Ready: " : state.Mode == ThrowMode.Measured ? "Prepare: "
+                : state.Mode == ThrowMode.Driving ? "Driving: " : "Throw: ";
+            heading += state.Item.GetDisplayName();
+            var details = new List<string>();
+            if (!string.IsNullOrEmpty(preview.Condition)) details.Add(preview.Condition);
+            details.Add(heading);
+            if (IsMeasuredFollowup) details.Add("Item and target retained. Cancel to choose another target.");
+            details.Add(preview.Outcome);
+            if (state.Mode == ThrowMode.Measured || IsMeasuredFollowup)
+                details.Add($"Prepared throw: +{ThrowingRules.MeasuredPenetrationBonus} penetration and cap against the selected target.");
+            // The overlay carries the color key. Leave a complete cancel hint
+            // in Focus instead of clipping a second copy on short sidebars.
+            details.Add(NativeGamepadInput.IsConnected ? "A / RT: confirm | B: cancel" : "Enter: confirm | Esc: cancel");
+            var focus = new LookSnapshot(intent.X, intent.Y, preview.AimLabel,
+                IsMeasuredFollowup || state.Mode == ThrowMode.Measured ? ThrowPhaseText() : heading,
+                details, intent.Target, cell);
+            _worldCursorState.SetThrowPreview(state.GroundAim, state.Focused, preview, focus);
+            ZoneRenderer?.SetLookSnapshot(focus);
             ZoneRenderer?.SetWorldCursorState(_worldCursorState,PlayerEntity);
         }
 

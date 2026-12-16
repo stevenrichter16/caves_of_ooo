@@ -10,6 +10,9 @@ namespace CavesOfOoo.Core
     /// </summary>
     public static class EffectDescriber
     {
+        public static string ShortName(Effect effect) => effect is WetEffect wet
+            ? (wet.SuppressesIgnition ? "Soaked" : "Damp") : effect?.DisplayName;
+
         public static string Describe(Effect effect)
         {
             switch (effect)
@@ -64,7 +67,7 @@ namespace CavesOfOoo.Core
                     string percent = (w.Moisture * 100f).ToString("0");
                     if ((percent == "35" && w.SuppressesIgnition) || (percent == "20" && w.AmplifiesShock))
                         percent = "over " + percent;
-                    string text = (w.SuppressesIgnition ? "Soaked" : "Damp") + " - " + percent + "% moisture.";
+                    string text = ShortName(w) + " - " + percent + "% moisture.";
                     if (w.Owner?.HasPart<TorchLightPart>() == true)
                     {
                         if (w.SuppressesIgnition) text += " Dry to 35% or less to light.";

@@ -1,3 +1,7 @@
+## December 15 · Which sari-snake is selected?
+
+Aiming a carried item keeps the intended body or ground distinct from the first visible contact. Reuse the same short health and wetness terms as inspection. A visible collision before fog can be known. Neither a hidden occupant nor the previous Look selection can supply a condition. [Play evidence](Verification/MachineSystems/CombatTarget20261215/README.md)
+
 ## December 15 · Filling a flask at the peat bank
 
 A flask shows the liquid and the direction of a reachable, visible edge. C uses the edge you pointed at. The pack offers one choice per supply. Trays identify themselves and preview the amount left. A player with one empty glass can decide what to bring along before spending anything. [Play evidence](Verification/MachineSystems/FlaskBank20261215/README.md)

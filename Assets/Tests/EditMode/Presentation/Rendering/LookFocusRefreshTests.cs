@@ -164,6 +164,115 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        static Entity AimTonic(Fixture f)
+        {
+            var tonic = CropSystem.Factory.CreateEntity("HealingTonic");
+            f.Player.GetPart<InventoryPart>().AddObject(tonic);
+            var origin = typeof(InputHandler).GetNestedType("ThrowOriginKind", BindingFlags.NonPublic);
+            Assert.True((bool)Call(f.Input, "BeginThrowTargeting", tonic, Enum.Parse(origin, "Inventory"), 10, 10, true));
+            Call(f.Input, "MoveThrowCursor", 1, 0);
+            f.Frame();
+            return tonic;
+        }
+
+        [Test]
+        public void ThrowFocusFollowsTheSelectedCreatureAndCurrentConditionWithoutPaying()
+        {
+            using (var f = new Fixture("SariSnake"))
+            {
+                var other = CropSystem.Factory.CreateEntity("SariSnake");
+                other.GetPart<RenderPart>().DisplayName = "BEFORE";
+                Assert.True(f.Zone.AddEntity(other, 11, 11));
+                Assert.True(other.ApplyEffect(new WetEffect()));
+                f.Frame();
+                int tick = f.Turns.TickCount;
+                var tonic = AimTonic(f);
+                Assert.NotNull(f.Snapshot, "The first world paint must preserve the actual targeting preview.");
+                Assert.AreSame(f.Target, f.Snapshot.PrimaryEntity);
+                Assert.True(ContainsText(f.Sidebar, "east"));
+                Assert.True(ContainsText(f.Sidebar, HealthReadout.Describe(f.Target)));
+                Assert.False(ContainsText(f.Sidebar, "Soaked"));
+                Call(f.Input, "MoveThrowCursor", 0, 1);
+                f.Frame(); f.Frame();
+                Assert.AreSame(other, f.Snapshot.PrimaryEntity);
+                Assert.True(ContainsText(f.Sidebar, "southeast"));
+                Assert.True(ContainsText(f.Sidebar, "Soaked"));
+                Assert.That(f.Snapshot.DetailLines.Last(), Does.Contain("cancel"));
+                Assert.False(f.Snapshot.DetailLines.Any(line => line.Contains("Cyan:")),
+                    "The full color key belongs to the throw controls, not a second truncated sidebar legend.");
+                Assert.That(string.Join(" ", f.Snapshot.DetailLines), Does.Contain("1 item / 1 action").And.Contain("First contact"));
+                other.GetEffect<WetEffect>().Moisture = .2f;
+                other.GetStat("Hitpoints").BaseValue--;
+                Call(f.Input, "RefreshThrowPreview", false); f.Frame();
+                Assert.True(ContainsText(f.Sidebar, "Damp"));
+                Assert.True(ContainsText(f.Sidebar, HealthReadout.Describe(other)));
+                Assert.True(other.RemoveEffect<WetEffect>());
+                Call(f.Input, "RefreshThrowPreview", false); f.Frame();
+                Assert.AreSame(other, f.Snapshot.PrimaryEntity);
+                Assert.False(ContainsText(f.Sidebar, "Damp"));
+                Call(f.Input, "ToggleThrowAim"); f.Frame();
+                Assert.IsNull(f.Snapshot.PrimaryEntity);
+                Assert.True(ContainsText(f.Sidebar, "Ground"));
+                Assert.AreEqual(tick, f.Turns.TickCount);
+                Assert.Contains(tonic, f.Player.GetPart<InventoryPart>().Objects);
+            }
+        }
+
+        [Test]
+        public void StationaryThrowKeepsTheSidebarCacheAndLeavingDropsThePreview()
+        {
+            using (var f = new Fixture("SariSnake"))
+            {
+                AimTonic(f);
+                var sidebar = Get(f.Renderer, "_sidebarRenderer");
+                var focus = f.Snapshot;
+                Assert.NotNull(focus);
+                Assert.False((bool)Get(sidebar, "_needsRedraw"));
+                Call(f.Renderer, "RefreshLookSnapshotAfterWorldPaint", false);
+                Assert.False((bool)Get(sidebar, "_needsRedraw"));
+                Assert.AreSame(focus, f.Snapshot);
+                f.Cursor.Deactivate();
+                Assert.IsNull(f.Cursor.ThrowFocus);
+                f.Frame();
+                Assert.IsNull(f.Snapshot);
+            }
+        }
+
+        [TestCase("visibility")] [TestCase("render")] [TestCase("owner")] [TestCase("cursor")]
+        public void ThrowFocusCannotOutliveItsDisclosedOwnerOrCursor(string loss)
+        {
+            using (var f = new Fixture("SariSnake"))
+            {
+                f.Target.GetPart<RenderPart>().DisplayName = "HUSH";
+                AimTonic(f);
+                Assert.True(ContainsText(f.Sidebar, "HUSH"));
+                if (loss == "visibility") f.Cell.IsVisible = false;
+                if (loss == "render") f.Target.GetPart<RenderPart>().Visible = false;
+                if (loss == "owner") f.Zone.RemoveEntity(f.Target);
+                if (loss == "cursor") f.Cursor.Activate(WorldCursorMode.ThrowTarget, f.Zone, 11, 10, 10, 10);
+                f.Frame();
+                Assert.False(ContainsText(f.Sidebar, "HUSH"));
+                Assert.IsNull(f.Snapshot);
+            }
+        }
+
+        [Test]
+        public void UnseenGroundRetainsUncertaintyWithoutLookingUpTheHiddenOccupant()
+        {
+            using (var f = new Fixture("SariSnake"))
+            {
+                f.Target.GetPart<RenderPart>().DisplayName = "HUSH";
+                AimTonic(f);
+                f.Cell.IsVisible = false;
+                Call(f.Input, "RefreshThrowPreview", false); f.Frame();
+                Assert.NotNull(f.Snapshot);
+                Assert.IsNull(f.Snapshot.PrimaryEntity);
+                Assert.True(ContainsText(f.Sidebar, "uncertain"));
+                Assert.False(ContainsText(f.Sidebar, "HUSH"));
+                Assert.False(ContainsText(f.Sidebar, HealthReadout.Describe(f.Target)));
+            }
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void InactiveOrOtherModeCursorCannotKeepLookFocus(bool otherMode)
         {

@@ -2002,8 +2002,7 @@ namespace CavesOfOoo.Rendering
             if (_worldCursorState == null)
                 return;
 
-            if (!_worldCursorState.Active || _worldCursorState.Mode != WorldCursorMode.Look
-                || CurrentZone == null || !ReferenceEquals(_worldCursorState.Zone, CurrentZone)
+            if (!_worldCursorState.Active || CurrentZone == null || !ReferenceEquals(_worldCursorState.Zone, CurrentZone)
                 || PlayerEntity == null || !ReferenceEquals(_cursorPlayer, PlayerEntity))
             {
                 if (_currentLookSnapshot != null) ClearLookSnapshot();
@@ -2012,6 +2011,21 @@ namespace CavesOfOoo.Rendering
 
             int x = _worldCursorState.X, y = _worldCursorState.Y;
             Cell cell = CurrentZone.GetCell(x, y);
+            // Throwing owns a different, already filtered view. Never inspect the
+            // top object here or retain an ordinary Look snapshot across modes.
+            if (_worldCursorState.Mode != WorldCursorMode.Look)
+            {
+                var focus = _worldCursorState.ThrowFocus;
+                if (_worldCursorState.Mode == WorldCursorMode.ThrowTarget && focus != null
+                    && cell != null && ReferenceEquals(focus.Cell, cell) && focus.X == x && focus.Y == y
+                    && _worldCursorState.ThrowPreview?.IsCurrent(CurrentZone, PlayerEntity, x, y) == true)
+                {
+                    if (!ReferenceEquals(_currentLookSnapshot, focus)) SetLookSnapshot(focus);
+                }
+                else if (_currentLookSnapshot != null) ClearLookSnapshot();
+                return;
+            }
+
             // LookQueryService reads live contents; never call it through stale FOV
             // or a replaced cell/zone merely because the previous snapshot was visible.
             if (cell == null || !ReferenceEquals(cell.ParentZone, CurrentZone)

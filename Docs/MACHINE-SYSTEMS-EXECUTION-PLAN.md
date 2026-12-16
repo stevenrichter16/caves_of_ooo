@@ -1,3 +1,7 @@
+## December 15 · Which sari-snake is selected?
+
+First combat check. Morrowfast’s two sari-snakes exposed a sidebar that reverted to the traveler during aim. The chosen creature now keeps its own bearing, HP and effects. The ground preview identified a different contact. Cancel and fresh Continue kept both tonics. The other wetness branch reversed the label. Private Mac only. Rotate to movement, then recovery. [Play evidence](Verification/MachineSystems/CombatTarget20261215/README.md)
+
 ## December 15 · Filling a flask at the peat bank
 
 At the Sodden bank the same tonic flask could take four water west from the pack or four bog mire northwest through C. Fresh Continue preserved both alternatives separately. A drink and a one-measure top-up left 65 water. All 890 focused cases passed. Independent reviews and isolated traveler Continue complete. Private player only. [Play evidence](Verification/MachineSystems/FlaskBank20261215/README.md)
