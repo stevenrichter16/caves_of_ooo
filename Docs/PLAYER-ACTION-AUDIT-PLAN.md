@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Give a recruited ally the Stay order before and during a visible pursuit. Check the order, the next step, danger to the recruit, cancellation, Follow and a fresh Continue. Determine whether the problem is the wording, the response or neither. Keep separate checks for staying, choosing to defend oneself and being moved by force. Keep the wading case for a separate interaction check. A negative fire intensity survived Continue and the next wait still caused damage. The ground trial also produced “You thaws.”
+Step into water while burning. Compare a weak flame and a strong one with a dry wait and a carried dose. Does water put the fire out before the next pulse? Trace the negative intensity recorded in CombatDouse20261216/self-wade-save. Preserve steam and genuine new ignition. Check old saves and the ordinary rescue action separately. Also verify the player thaw message.
+
+## December 16 · Stay stops the chase
+
+**Attempt.** Recruit Kesset and ask the scribe to stay while a sari-snake is in sight. **Before.** A recruit who had started a pursuit walked two more tiles after agreeing to stay. A waiting recruit could be bitten to death without trying to respond. **Now.** Stay stops pursuit and search. Personal harm from a visible hostile in contact allows one ordinary defensive action on the recruit’s next turn. The attacker must still be there. The recruit never earns a free turn or a guaranteed hit. **Example.** Stay kept Kesset at (38,9) through two waits. Canceling let the same chase continue to (39,9). Another branch saved just after a bite. On Continue Kesset responded on the spot, but did nothing when the attacker was moved away. Tested early Stay by mouse, mid-chase Stay by keyboard, controller cancel and Follow, blocked turns, party changes, wide contact and older saves. Cross-zone defense was tested with an active local turn, with no claim of unloaded-zone processing. [Play evidence](Verification/MachineSystems/CombatOrders20261216/README.md)
 
 ## December 16 · Put out the fire on someone beside you
 

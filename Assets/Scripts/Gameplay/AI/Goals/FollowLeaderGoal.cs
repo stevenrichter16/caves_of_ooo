@@ -143,6 +143,13 @@ namespace CavesOfOoo.Core
             if (CompanionOrders.IsStaying(ParentEntity))
             {
                 Age = 0;
+                var order = ParentEntity.GetEffect<RecruitedEffect>();
+                if (order.Recruiter == Leader && order.PendingAttacker != null)
+                {
+                    var attacker = order.PendingAttacker;
+                    order.PendingAttacker = null;
+                    CompanionCombat.DefendInPlace(ParentEntity, attacker, CurrentZone, Rng);
+                }
                 return;
             }
 

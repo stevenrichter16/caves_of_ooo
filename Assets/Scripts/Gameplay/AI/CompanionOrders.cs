@@ -6,7 +6,8 @@ namespace CavesOfOoo.Core
     /// <summary>Saved travel orders for an exact recruited companion. Orders
     /// use the ordinary world-action surface and cost no world turn, like its
     /// other conversational commands. Existing unrelated active goals are not
-    /// cancelled; stay prevents following, new party assistance and transit.</summary>
+    /// cancelled. Stay ends pursuit and prevents following, party assistance
+    /// and transit. A recruit can still defend against a close attacker.</summary>
     public static class CompanionOrders
     {
         public const string StayCommand = "CompanionStay";
@@ -70,7 +71,9 @@ namespace CavesOfOoo.Core
                 // also gives a newly ordered stay its persistent idle owner.
                 if (MatchingFollow(brain, leader) == null)
                     brain.PushFollowGoal(new FollowLeaderGoal(leader));
-                MessageLog.Add(follower.GetDisplayName() + (stay ? " will stay here." : " will follow you."));
+                effect.PendingAttacker = null;
+                MessageLog.Add(follower.GetDisplayName() + (stay
+                    ? " will stay here and fight back without giving chase." : " will follow you."));
                 if (Diag.IsChannelEnabled("ai")) Diag.Record("ai", "CompanionOrderChanged", leader, follower,
                     payload: new { order = stay ? "stay" : "follow" });
             });

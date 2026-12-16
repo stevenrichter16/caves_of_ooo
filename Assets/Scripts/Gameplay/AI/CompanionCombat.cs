@@ -3,10 +3,9 @@ using System.Collections.Generic;
 namespace CavesOfOoo.Core
 {
     /// <summary>
-    /// Bounded player-party combat signals. They select an existing KillGoal;
-    /// they never execute an attack, pay energy, or retain a second target cache.
-    /// Only current recruits actively following this player can join. Their
-    /// ordinary goal owns observed pursuit, save state and eventual follow resume.
+    /// Party combat signals never grant an immediate attack. Following recruits
+    /// can join a fight. Waiting recruits can answer personal harm in place on
+    /// their own turn, without a pursuit goal.
     /// </summary>
     public static class CompanionCombat
     {
@@ -36,10 +35,39 @@ namespace CavesOfOoo.Core
                 || BrainPart.ArePartyAligned(victim, source)
                 || (!FactionManager.IsHostile(source, victim) && !FactionManager.IsHostile(victim, source))) return;
             var player = victim.HasTag("Player") ? victim : victim.GetEffect<RecruitedEffect>()?.Recruiter;
-            if (player?.HasTag("Player") != true || !LiveActor(player, zone)) return;
+            if (player?.HasTag("Player") != true) return;
             if (victim != player && !CurrentRecruit(victim, player, zone)) return;
             if (BrainPart.ArePartyAligned(player, source)) return;
-            Rally(player, source, victim, zone);
+            // Defending oneself requires local contact. Calling the party
+            // to help still requires the player in this zone.
+            if (victim != player && CompanionOrders.IsStaying(victim) && CanDefendInPlace(victim, source, zone))
+                victim.GetEffect<RecruitedEffect>().PendingAttacker = source;
+            if (LiveActor(player, zone)) Rally(player, source, victim, zone);
+        }
+
+        private static bool CanDefendInPlace(Entity member, Entity source, Zone zone)
+        {
+            var brain = member.GetPart<BrainPart>();
+            return !brain.InConversation && !brain.HasGoal<NoFightGoal>()
+                && !UnderTheClothEffect.Stands(member, source)
+                && SpatialQuery.Distance(zone, member, source) == 1
+                && Seen(member, source, zone, brain.SightRadius);
+        }
+
+        // Called only by the waiting follow goal, once on the recruit's turn.
+        // Resolve the same body again, never a replacement in the old cell.
+        internal static void DefendInPlace(Entity member, Entity source, Zone zone, System.Random rng)
+        {
+            var player = member.GetPart<BrainPart>()?.PartyLeader;
+            if (player == null || !CurrentRecruit(member, player, zone) || !LiveActor(source, zone)
+                || BrainPart.ArePartyAligned(member, source) || BrainPart.ArePartyAligned(player, source)
+                || (!FactionManager.IsHostile(source, member) && !FactionManager.IsHostile(member, source))
+                || !CanDefendInPlace(member, source, zone)
+                || member.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return;
+
+            var commitment = member.GetPart<CommittedMeleePart>();
+            if (commitment != null) commitment.TryBegin(source, zone);
+            else CombatSystem.PerformMeleeAttack(member, source, zone, rng);
         }
 
         private static void Rally(Entity player, Entity target, Entity witness, Zone zone)

@@ -50,6 +50,18 @@ namespace CavesOfOoo.Core
         /// The order belongs to this recruitment and disappears on dismissal.</summary>
         public bool StayHere;
 
+        // One adjacent threat belongs to this recruitment, never to a cell
+        // or a later employer. Older saves have no pending response.
+        public Entity PendingAttacker;
+
+        public override void OnTurnEnd(Entity target)
+        {
+            // A skipped turn (stun, truce, other duty) spends the opportunity
+            // too. It may never reach the follow goal's TakeAction.
+            PendingAttacker = null;
+            base.OnTurnEnd(target);
+        }
+
         public RecruitedEffect() { Duration = DURATION_INDEFINITE; }
 
         public RecruitedEffect(Entity recruiter) : this()

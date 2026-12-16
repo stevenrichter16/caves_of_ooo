@@ -1,3 +1,7 @@
+## December 16 · Stay stops the chase
+
+**Companions on a route.** A traveler can tell a recruit to stay during a chase and later ask them to follow. Only direct personal danger can prompt a close response while they wait. Party assistance, paid commitments and explicit step-aside requests retain their own rules. This grants no unattended site security, offscreen simulation or freight benefit. [Play evidence](Verification/MachineSystems/CombatOrders20261216/README.md)
+
 ## December 16 · Put out the fire on someone beside you
 
 The same water a traveler can drink, pour onto a tile or give to someone on fire now has a clear choice at the recipient. All nine authored water carriers use the existing payment. Fire clay offers another outcome without adding wetness. The Sill comparison is a combat interaction check. Machine and delivery acceptance stays unchanged. [Play evidence](Verification/MachineSystems/CombatDouse20261216/README.md)

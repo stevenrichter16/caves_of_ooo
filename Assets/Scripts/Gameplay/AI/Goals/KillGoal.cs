@@ -36,7 +36,11 @@ namespace CavesOfOoo.Core
         {
             // H1: a hunt already under way ends when the cloth falls between
             // hunter and quarry (the pursuers wait; a guest puts its fight down).
+            // A saved Stay order can arrive after this hunt began, even while
+            // another goal is on top. Do not search, reposition or chase on
+            // resume. A strike already in progress has its own action owner.
             return Abandoned || Target == null || Target == ParentEntity
+                || (ParentBrain?.PartyLeader != null && CompanionOrders.IsStaying(ParentEntity))
                 || UnderTheClothEffect.Stands(ParentEntity, Target)
                 || CurrentZone?.GetEntityCell(Target) == null
                 || Target.GetStatValue("Hitpoints", 1) <= 0 || CombatSystem.IsDeathHandled(Target);

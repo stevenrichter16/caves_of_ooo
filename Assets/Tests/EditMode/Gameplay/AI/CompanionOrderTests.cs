@@ -163,5 +163,215 @@ namespace CavesOfOoo.Tests
             Assert.False(follower.GetPart<BrainPart>().HasGoal<KillGoal>());
             Assert.True(Has(Follow));
         }
+
+        sealed class CountSwings : Part
+        {
+            public override string Name => "StaySwingCounter";
+            public int Attempts;
+            public Entity Last;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "BeforeMeleeAttack") return true;
+                Attempts++;
+                Last = e.GetParameter<Entity>("Defender");
+                return false; // Count ordinary attempts, independent of rolls.
+            }
+        }
+
+        Entity Threat(int x = 12, int y = 10)
+        {
+            var enemy = Creature("raider", x, y);
+            enemy.SetTag("Faction", "OutlandRaiders");
+            return enemy;
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void Order_StayEndsAnActivePursuitOrLastSeenSearch(bool hidden)
+        {
+            var brain = follower.GetPart<BrainPart>();
+            var enemy = Threat(15);
+            brain.Target = enemy;
+            brain.PushGoal(new KillGoal(enemy) { HasLastSeen = true, LastSeenX = 15, LastSeenY = 10, SearchRemaining = 5 });
+            if (hidden) brain.SightRadius = 1;
+            Assert.True(Command(Stay));
+            Turn();
+            Assert.AreEqual((11, 10), zone.GetEntityPosition(follower));
+            Assert.IsInstanceOf<FollowLeaderGoal>(brain.PeekGoal());
+            Assert.Null(brain.Target);
+            Assert.True(Command(Follow));
+            Assert.True(zone.MoveEntity(leader, 6, 10));
+            Turn();
+            Assert.AreEqual((10, 10), zone.GetEntityPosition(follower));
+        }
+
+        [TestCase(12, 10)] [TestCase(12, 11)] [TestCase(11, 9)] [TestCase(10, 11)]
+        public void Order_AHitAllowsOneScheduledDefenseAgainstTheAttackerOnly(int x, int y)
+        {
+            var probe = new CountSwings(); follower.AddPart(probe);
+            var enemy = Threat(x, y);
+            Creature("bystander", 11, 11);
+            Assert.True(Command(Stay));
+            Turn();
+            CombatSystem.ApplyDamage(follower, 1, enemy, zone);
+            Assert.AreEqual(0, probe.Attempts);
+            Turn();
+            Assert.AreEqual(1, probe.Attempts);
+            Assert.AreSame(enemy, probe.Last);
+            Turn();
+            Assert.AreEqual(1, probe.Attempts);
+            Assert.AreEqual((11, 10), zone.GetEntityPosition(follower));
+            Assert.True(Has(Follow));
+        }
+
+        [TestCase("left")] [TestCase("hidden")] [TestCase("died")] [TestCase("ally")]
+        [TestCase("peace")] [TestCase("changed-order")] [TestCase("out-of-reach-at-hit")]
+        [TestCase("unseen-at-hit")] [TestCase("other-victim")] [TestCase("gone")]
+        public void Order_NoStaleRetaliationOrSubstituteTarget(string change)
+        {
+            var probe = new CountSwings(); follower.AddPart(probe);
+            var enemy = Threat(change == "out-of-reach-at-hit" ? 15 : 12);
+            Assert.True(Command(Stay));
+            if (change == "unseen-at-hit") enemy.GetPart<RenderPart>().Visible = false;
+            CombatSystem.ApplyDamage(change == "other-victim" ? leader : follower, 1, enemy, zone);
+            switch (change)
+            {
+                case "left": Assert.True(zone.MoveEntity(enemy, 15, 10)); Threat(); break;
+                case "hidden": enemy.GetPart<RenderPart>().Visible = false; break;
+                case "died": enemy.GetStat("Hitpoints").BaseValue = 0; break;
+                case "ally": enemy.GetPart<BrainPart>().SetPartyLeader(leader); break;
+                case "peace": follower.GetPart<BrainPart>().PushGoal(new NoFightGoal()); break;
+                case "changed-order": Assert.True(Command(Follow)); Assert.True(Command(Stay)); break;
+                case "out-of-reach-at-hit": Assert.True(zone.MoveEntity(enemy, 12, 10)); break;
+                case "unseen-at-hit": enemy.GetPart<RenderPart>().Visible = true; break;
+                case "gone": zone.RemoveEntity(enemy); break;
+            }
+            Turn();
+            if (change == "hidden") enemy.GetPart<RenderPart>().Visible = true;
+            Turn();
+            Assert.Zero(probe.Attempts);
+            Assert.AreEqual((11, 10), zone.GetEntityPosition(follower));
+        }
+
+        [Test] public void Order_AnAdjacentPartOfAWideAttackerCounts()
+        {
+            var probe = new CountSwings(); follower.AddPart(probe);
+            var enemy = Threat(13);
+            zone.RemoveEntity(enemy);
+            enemy.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;-1,0" });
+            Assert.True(zone.AddEntity(enemy, 13, 10));
+            Assert.True(Command(Stay));
+            CombatSystem.ApplyDamage(follower, 1, enemy, zone);
+            Turn();
+            Assert.AreSame(enemy, probe.Last);
+            Assert.AreEqual((11, 10), zone.GetEntityPosition(follower));
+        }
+
+        [Test] public void Order_AFailedStayCannotEraseAnOngoingFight()
+        {
+            var brain = follower.GetPart<BrainPart>();
+            var chase = new KillGoal(Threat(14));
+            brain.PushGoal(chase);
+            leader.AddPart(new ThrowAfterAction());
+            Assert.False(InventorySystem.PerformAction(leader, follower, Stay, zone));
+            Assert.AreSame(chase, brain.PeekGoal());
+            Turn();
+            Assert.AreEqual(12, zone.GetEntityPosition(follower).x);
+        }
+
+        [Test] public void Order_TheSameAttackerSurvivesSaveUntilTheNextAction()
+        {
+            Assert.True(Command(Stay));
+            CombatSystem.ApplyDamage(follower, 1, Threat(), zone);
+            follower = PartRoundTripHelper.RoundTripEntityViaTokenGraph(follower);
+            var brain = follower.GetPart<BrainPart>();
+            var follow = brain.FindGoal<FollowLeaderGoal>();
+            leader = follow.Leader;
+            var attacker = follower.GetEffect<RecruitedEffect>().PendingAttacker;
+            Assert.NotNull(attacker);
+            Assert.AreEqual("raider", attacker.ID);
+            zone = new Zone("loaded-defense");
+            foreach (var e in new[] { leader, follower, attacker }) e.GetPart<BrainPart>().CurrentZone = zone;
+            Assert.True(zone.AddEntity(leader, 10, 10));
+            Assert.True(zone.AddEntity(follower, 11, 10));
+            Assert.True(zone.AddEntity(attacker, 12, 10));
+            var probe = new CountSwings(); follower.AddPart(probe);
+            Turn();
+            Assert.AreSame(attacker, probe.Last);
+            Assert.Null(follower.GetEffect<RecruitedEffect>().PendingAttacker);
+            Assert.True(Has(Follow));
+        }
+
+        [Test] public void Order_HoldingDoesNotGiveAnInstantAttackToARecruitWithAWindup()
+        {
+            var probe = new CountSwings(); follower.AddPart(probe);
+            var weapon = new CommittedMeleePart();
+            follower.AddPart(weapon);
+            Assert.True(Command(Stay));
+            var enemy = Threat();
+            CombatSystem.ApplyDamage(follower, 1, enemy, zone);
+            Turn();
+            Assert.Zero(probe.Attempts);
+            Assert.True(weapon.IsWindingUp);
+            Assert.AreSame(enemy, weapon.OriginalTarget);
+        }
+
+        [Test] public void Order_AnInterveningDutySpendsTheOpportunityToDefend()
+        {
+            var probe = new CountSwings(); follower.AddPart(probe);
+            Assert.True(Command(Stay));
+            CombatSystem.ApplyDamage(follower, 1, Threat(), zone);
+            follower.GetPart<BrainPart>().PushGoal(new WaitGoal(2));
+            for (int i = 0; i < 5; i++)
+            {
+                Turn();
+                follower.FireEventAndRelease(GameEvent.New("EndTurn"));
+            }
+            Assert.Zero(probe.Attempts);
+            Assert.True(Has(Follow));
+        }
+
+        [Test] public void Order_LeavingTheZoneDoesNotDisableLocalDefense()
+        {
+            var probe = new CountSwings(); follower.AddPart(probe);
+            Assert.True(Command(Stay));
+            var destination = new Zone("elsewhere");
+            Assert.True(zone.TryTransferEntityTo(leader, destination, 3, 3));
+            leader.GetPart<BrainPart>().CurrentZone = destination;
+            ZoneTransitionSystem.TransitPartyMembers(leader, zone, destination, 3, 3);
+            var enemy = Threat();
+            CombatSystem.ApplyDamage(follower, 1, enemy, zone);
+            Turn();
+            Assert.AreSame(enemy, probe.Last);
+            Assert.AreEqual((11, 10), zone.GetEntityPosition(follower));
+        }
+
+        [Test] public void Order_AHitAtTheEndOfALongTaskIsStillFresh()
+        {
+            var probe = new CountSwings(); follower.AddPart(probe);
+            Assert.True(Command(Stay));
+            follower.GetPart<BrainPart>().PushGoal(new WaitGoal(3));
+            for (int i = 0; i < 3; i++)
+            {
+                Turn();
+                follower.FireEventAndRelease(GameEvent.New("EndTurn"));
+            }
+            var enemy = Threat();
+            CombatSystem.ApplyDamage(follower, 1, enemy, zone);
+            Turn();
+            Assert.AreSame(enemy, probe.Last);
+        }
+
+        [Test] public void Order_AStunnedTurnSpendsTheOpportunityToDefend()
+        {
+            var probe = new CountSwings(); follower.AddPart(probe);
+            Assert.True(Command(Stay));
+            CombatSystem.ApplyDamage(follower, 1, Threat(), zone);
+            Assert.True(follower.ApplyEffect(new StunnedEffect(1), null, zone));
+            Assert.False(follower.FireEventAndRelease(GameEvent.New("BeginTakeAction")));
+            follower.FireEventAndRelease(GameEvent.New("EndTurn"));
+            Assert.False(follower.HasEffect<StunnedEffect>());
+            Turn();
+            Assert.Zero(probe.Attempts);
+        }
     }
 }

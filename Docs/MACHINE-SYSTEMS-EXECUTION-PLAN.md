@@ -1,3 +1,7 @@
+## December 16 · Stay stops the chase
+
+Fixed the existing Stay order. In private Mac play Kesset stopped mid-pursuit, held through Continue and followed again. After a real bite the same recruit could answer locally even across Continue, or let a retreating attacker go. An earlier controlled baseline kept chasing or died without replying. The final 586 focused checks passed. A copy of the traveler retained inventory and effects. The public Mac remains at d77ca9942. No whole-suite, Intel, unattended combat or trade-route claim. [Play evidence](Verification/MachineSystems/CombatOrders20261216/README.md)
+
 ## December 16 · Put out the fire on someone beside you
 
 At Sill the scribe’s menu offered food, medicine and a ground pour while she burned. C now offers one direct rescue or a short supply list. The command binds the selected visible contact and refuses a spent or stale rescue. Controlled Mac play compared direct aid, a puddle, waiting and Conjure Rain. See the linked evidence for the native checks and fresh Continue comparisons. Current public Mac remains d77ca9942. [Play evidence](Verification/MachineSystems/CombatDouse20261216/README.md)

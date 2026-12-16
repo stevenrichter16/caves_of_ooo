@@ -1,3 +1,7 @@
+## December 16 · Stay stops the chase
+
+**A waiting companion can defend in place.** Stay stops movement to join a fight and ends a chase or search already underway. A nearby hostile that actually hurts a waiting recruit can receive one ordinary response on that recruit’s turn. The recruit must still perceive and reach the same attacker. A missed opportunity expires even if the recruit was stunned or busy. The order promises no chase. It gives no immunity, extra turn or return to an anchor after displacement. [Play evidence](Verification/MachineSystems/CombatOrders20261216/README.md)
+
 ## December 16 · Put out the fire on someone beside you
 
 Use the same rescue from a creature’s interaction menu and from the pack. The visible body tile, individual recipient, supply and price travel together. Ground pouring still targets the tile. Dousing someone with one measure of water puts the flames out and leaves them wet. Fire clay preserves the water and adds no wetness. The live fire timer lets the traveler judge whether to intervene before charring. [Play evidence](Verification/MachineSystems/CombatDouse20261216/README.md)
