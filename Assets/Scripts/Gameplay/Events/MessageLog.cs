@@ -97,9 +97,23 @@ namespace CavesOfOoo.Core
             if (owner == null) return false;
             if (owner.HasTag("Player")) return true;
             var zone = owner.SpatialZone;
-            var cell = zone?.GetEntityCell(owner);
-            return cell?.ParentZone == zone && cell?.IsVisible == true && cell.Objects.Contains(owner)
-                && owner.GetPart<RenderPart>()?.Visible != false;
+            if (zone == null)
+            {
+                // A carried object has no cell. Validate both ends of the direct
+                // link so a dropped item or someone else's pack stays private.
+                var physics = owner.GetPart<PhysicsPart>();
+                var carrier = physics?.InInventory ?? physics?.Equipped;
+                if (carrier?.HasTag("Player") != true || owner.HasTag("Creature")) return false;
+                if (physics.InInventory != null)
+                    return physics.Equipped == null && carrier.GetPart<InventoryPart>()?.Objects.Contains(owner) == true;
+                return InventorySystem.IsEquipped(carrier, owner);
+            }
+
+            var cell = zone.GetEntityCell(owner);
+            if (cell == null || cell.ParentZone != zone || !cell.Objects.Contains(owner)
+                || owner.GetPart<RenderPart>()?.Visible == false) return false;
+            // A large body can extend into view while its anchor is hidden.
+            return cell.IsVisible || (owner.HasPart<SpatialFootprintPart>() && VisibleContact(owner, zone));
         }
 
         // An NPC's ability to locate its opponent says nothing about what the

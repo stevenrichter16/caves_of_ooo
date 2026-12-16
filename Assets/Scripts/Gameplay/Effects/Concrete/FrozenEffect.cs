@@ -145,7 +145,7 @@ namespace CavesOfOoo.Core
                 if (Cold > 1.0f) Cold = 1.0f;
             }
 
-            ReportOnset(target, target.GetDisplayName() + " is frozen!");
+            ReportObservedOnset(target, target.GetDisplayName() + " is frozen!");
 
             // Cold defeats fire, symmetric to how fire defeats wet.
             if (target.HasEffect<BurningEffect>())
@@ -170,7 +170,7 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            ReportRemoval(target.GetDisplayName() + " thaws.");
+            ReportObservedRemoval(target, target.GetDisplayName() + " thaws.");
         }
 
         public override void OnTurnEnd(Entity target)

@@ -85,7 +85,7 @@ namespace CavesOfOoo.Core
             if (heatStat != null) heatStat.BaseValue = RESISTANCE_BUFF;
             if (coldStat != null) coldStat.BaseValue = RESISTANCE_BUFF;
 
-            ReportOnset(target, target.GetDisplayName() + " enters hibernation.");
+            ReportObservedOnset(target, target.GetDisplayName() + " enters hibernation.");
         }
 
         public override void OnRemove(Entity target)
@@ -105,7 +105,7 @@ namespace CavesOfOoo.Core
                 if (coldStat != null) coldStat.BaseValue = PriorColdResistance;
             }
 
-            ReportRemoval(target.GetDisplayName() + " stirs from hibernation.");
+            ReportObservedRemoval(target, target.GetDisplayName() + " stirs from hibernation.");
         }
 
         public override void OnTurnStart(Entity target, GameEvent context)

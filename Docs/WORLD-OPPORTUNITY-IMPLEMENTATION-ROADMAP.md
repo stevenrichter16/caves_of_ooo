@@ -1,3 +1,7 @@
+## December 16 · Who just thawed?
+
+An observed recovery is useful evidence when deciding whether to approach a neighbor. Losing sight removes the report while simulation continues. A carried item can report its own change with verified direct custody. Storage contents and distant reports remain separate. [Play evidence](Verification/MachineSystems/CombatThaw20261216/README.md)
+
 ## December 16 · When water puts a fire out
 
 A puddle can make the difference between spending a carried measure and saving it. Finite fuel, real residual heat, fresh ignition and ordinary cooking retain separate rules. This is a world interaction and gives no new away-processing or route guarantee. [Play evidence](Verification/MachineSystems/CombatQuench20261216/README.md)

@@ -22,7 +22,7 @@ namespace CavesOfOoo.Core
             var dv = target.GetStat("DV");
             if (dv != null)
                 dv.Penalty += DV_PENALTY;
-            ReportOnset(target, target.GetDisplayName() + " is paralyzed!");
+            ReportObservedOnset(target, target.GetDisplayName() + " is paralyzed!");
         }
 
         public override void OnRemove(Entity target)
@@ -30,7 +30,7 @@ namespace CavesOfOoo.Core
             var dv = target.GetStat("DV");
             if (dv != null)
                 dv.Penalty -= DV_PENALTY;
-            ReportRemoval(target.GetDisplayName() + " is no longer paralyzed.");
+            ReportObservedRemoval(target, target.GetDisplayName() + " is no longer paralyzed.");
         }
 
         public override bool AllowAction(Entity target) => false;

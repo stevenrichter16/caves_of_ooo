@@ -175,12 +175,122 @@ namespace CavesOfOoo.Tests
         // Helpers
         // ====================================================================
 
+        private static Zone PlaceWitnessed(Entity actor, bool visible = true)
+        {
+            var zone = new Zone("Sill");
+            Assert.True(zone.AddEntity(actor, 10, 8));
+            var cell = zone.GetCell(10, 8);
+            cell.Explored = true;
+            cell.IsVisible = visible;
+            return zone;
+        }
+
+        private static Effect TurnLock(string kind)
+        {
+            switch (kind)
+            {
+                case "ice": return new FrozenEffect(.08f);
+                case "stun": return new StunnedEffect(1);
+                case "paralysis": return new ParalyzedEffect(1);
+                case "hibernation": return new HibernatingEffect(1);
+                case "sleep": return new AsleepByGasEffect(1);
+                case "coat": return new LiquidCoveredEffect("held-breath-lacquer", 2);
+                default: throw new ArgumentException(kind);
+            }
+        }
+
+        [TestCase("ice", "You are frozen!", "You thaw.")]
+        [TestCase("stun", "You are stunned!", "You are no longer stunned.")]
+        [TestCase("paralysis", "You are paralyzed!", "You are no longer paralyzed.")]
+        [TestCase("hibernation", "You enter hibernation.", "You stir from hibernation.")]
+        [TestCase("sleep", "You fall asleep.", "You wake up.")]
+        [TestCase("coat", "You are coated in held-breath lacquer.", "You are no longer coated in held-breath lacquer.")]
+        public void ThawNotice_TurnLocksFollowTheSubjectAtEachEvent(string kind, string start, string end)
+        {
+            try
+            {
+                if (kind == "coat")
+                    LiquidRegistry.Initialize(System.IO.File.ReadAllText(System.IO.Path.Combine(UnityEngine.Application.dataPath,
+                        "Resources/Content/Data/LiquidDefinitions/held-breath-lacquer.json")));
+                foreach (string view in new[] { "player", "seen", "hidden", "invisible", "revealed", "left", "edge" })
+                {
+                    var actor = MakeEntity();
+                    if (view == "player") { actor.SetTag("Player"); actor.GetPart<RenderPart>().DisplayName = "you"; }
+                    if (view == "edge") actor.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;1,0" });
+                    if (view == "invisible") actor.GetPart<RenderPart>().Visible = false;
+                    var zone = PlaceWitnessed(actor, view != "hidden" && view != "revealed" && view != "edge");
+                    if (view == "edge") zone.GetCell(11, 8).IsVisible = zone.GetCell(11, 8).Explored = true;
+                    var effects = actor.GetPart<StatusEffectsPart>();
+                    var effect = TurnLock(kind);
+                    int prior = actor.GetStat("DV").Penalty;
+                    MessageLog.Clear();
+                    Assert.True(effects.ApplyEffect(effect), view);
+                    Assert.True(effects.IsActionBlocked(), view);
+                    Assert.AreEqual(view == "hidden" || view == "invisible" || view == "revealed" ? 0 : 1, MessageLog.Count, view);
+                    if (view == "player") Assert.AreEqual(start, MessageLog.GetLast());
+                    if (view == "left" || view == "revealed") zone.GetCell(10, 8).IsVisible = view == "revealed";
+                    MessageLog.Clear();
+                    Assert.True(effects.RemoveEffect(effect), view);
+                    Assert.False(effects.IsActionBlocked(), view);
+                    Assert.AreEqual(prior, actor.GetStat("DV").Penalty, view);
+                    Assert.AreEqual(view == "hidden" || view == "invisible" || view == "left" ? 0 : 1, MessageLog.Count, view);
+                    if (view == "player") Assert.AreEqual(end, MessageLog.GetLast());
+                    if (kind == "ice" && view == "seen") Assert.AreEqual("fighter thaws.", MessageLog.GetLast());
+                }
+            }
+            finally { if (kind == "coat") LiquidRegistry.ResetForTests(); }
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void ThawNotice_NaturalAndActiveThawDoNotReleaseASecondLock(bool byHeat)
+        {
+            var actor = MakeEntity();
+            actor.SetTag("Player");
+            actor.GetPart<RenderPart>().DisplayName = "you";
+            var effects = actor.GetPart<StatusEffectsPart>();
+            var ice = new FrozenEffect(.05f);
+            Assert.True(effects.ApplyEffect(new ParalyzedEffect(3)));
+            Assert.True(effects.ApplyEffect(ice));
+            MessageLog.Clear();
+            if (byHeat) ice.Thaw(.2f, "heat"); else FireTurnEnd(actor);
+            Assert.False(effects.HasEffect<FrozenEffect>());
+            Assert.True(effects.IsActionBlocked());
+            CollectionAssert.AreEqual(new[] { "You thaw." }, MessageLog.GetMessages());
+        }
+
+        [TestCase(true, true)] [TestCase(true, false)] [TestCase(false, true)] [TestCase(false, false)]
+        public void ThawNotice_OnlyYourOwnCarriedOrWornObjectsReport(bool player, bool worn)
+        {
+            var actor = MakeEntity();
+            if (player) actor.SetTag("Player");
+            PlaceWitnessed(actor);
+            var inv = new InventoryPart();
+            actor.AddPart(inv);
+            var item = new Entity { ID = "pack-flask" };
+            item.AddPart(new RenderPart { DisplayName = "flask" });
+            var physics = new PhysicsPart();
+            item.AddPart(physics);
+            if (worn) { inv.EquippedItems["Back"] = item; physics.Equipped = actor; }
+            else { inv.Objects.Add(item); physics.InInventory = actor; }
+            MessageLog.Clear();
+            var ice = new FrozenEffect();
+            ice.OnApply(item);
+            ice.OnRemove(item);
+            Assert.AreEqual(player ? 2 : 0, MessageLog.Count);
+            inv.EquippedItems.Clear();
+            inv.Objects.Clear();
+            MessageLog.Clear();
+            ice.OnRemove(item);
+            Assert.Zero(MessageLog.Count, "Stale custody must not expose an item.");
+        }
+
         [TestCase(false, false)] [TestCase(false, true)]
         [TestCase(true, false)] [TestCase(true, true)]
         public void RecoveryMessageNamesTheActorAndDistinguishesARecoveryRoll(bool player, bool stunned)
         {
             var actor = MakeEntity(toughness: 50);
-            if (player) actor.GetPart<RenderPart>().DisplayName = "You";
+            if (player) { actor.SetTag("Player"); actor.GetPart<RenderPart>().DisplayName = "You"; }
+            else PlaceWitnessed(actor);
             var statuses = actor.GetPart<StatusEffectsPart>();
             int dodge = actor.GetStat("DV").Value;
             Effect effect = stunned ? (Effect)new StunnedEffect(duration: 4, saveTarget: 1)
@@ -198,6 +308,7 @@ namespace CavesOfOoo.Tests
         public void ExplicitCureAndNaturalDurationKeepOrdinaryRemovalText(bool stunned)
         {
             var actor = MakeEntity();
+            PlaceWitnessed(actor);
             var statuses = actor.GetPart<StatusEffectsPart>();
             Effect effect = stunned ? (Effect)new StunnedEffect(duration: 2, saveTarget: 1)
                 : new BleedingEffect(saveTarget: 1);

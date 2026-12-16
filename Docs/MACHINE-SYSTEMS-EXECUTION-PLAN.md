@@ -1,3 +1,7 @@
+## December 16 · Who just thawed?
+
+Player and neighbor reports now respect perspective across the six effect families that can prevent acting. Checked the first legal step and a separate active paralysis, sight versus no sight, heat and hibernation. The 612 focused checks and six Continue comparisons passed. Later wandering by the free scribe varied. The clock needs a separate check with a naturally acquired condition. The public Mac remains d77ca9942. Next compare Evasive Roll with several conditions. [Play evidence](Verification/MachineSystems/CombatThaw20261216/README.md)
+
 ## December 16 · When water puts a fire out
 
 A water reaction now ends a fire at zero intensity. The same controlled start produced 38 HP after waiting twice, 39 after wading then waiting, and 40 after spending one flask measure then waiting. Steam in the wading case cost the scribe 2 HP. Stronger fire persisted. Six Continue comparisons, one older affected save, a separate copy of the traveler and 352 focused tests passed. Public Mac stays at d77ca9942. Next check thaw reports. [Play evidence](Verification/MachineSystems/CombatQuench20261216/README.md)

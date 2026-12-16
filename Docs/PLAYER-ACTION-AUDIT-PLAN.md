@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check the thaw message from CombatDouse20261216/pack-ground. Who can see the thaw, who recovered, and what can each actor do on the next input? Compare the player, a visible neighbor and someone out of sight. Then rotate to a different combat family.
+Try Evasive Roll with two urgent conditions under pressure from the snakes at (59,9). Can you tell before using it which condition the roll removes? Compare a single lower-priority effect and a clean refusal. Preserve turn costs, priority and ordinary alternatives. Follow the separate blocked-input timing question with an encounter-applied lock.
+
+## December 16 · Who just thawed?
+
+**Attempt.** Move after thawing or watch the adjacent scribe thaw. **Before.** “You thaws.” and unobserved condition reports, including stun and paralysis. Observing just one end of a large body could also hide a visible recovery. **Change.** Check current sight and direct custody and identify only the condition that ended. **Example.** Kesset thawed visibly at (37,8) and silently at (62,9). The traveler thawed while still paralyzed. A later fresh step worked. Six Continue comparisons, 612 focused checks and a separate traveler copy. Controlled conditions. Free bystander wandering differed after reloading. Timing follow-up remains open. [Play evidence](Verification/MachineSystems/CombatThaw20261216/README.md)
 
 ## December 16 · When water puts a fire out
 

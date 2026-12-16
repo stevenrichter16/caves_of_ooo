@@ -1,3 +1,7 @@
+## December 16 · Who just thawed?
+
+**Report the change that happened.** A traveler may thaw while paralyzed. Name the condition that ended and leave the rest visible. Show local events for a visible body, including a large creature whose visible edge extends past a corner. Retain feedback for a traveler’s own directly held gear. Suppress private inventory and unseen events. Use the same observer rule when an effect starts and when it ends, checking current visibility each time. [Play evidence](Verification/MachineSystems/CombatThaw20261216/README.md)
+
 ## December 16 · When water puts a fire out
 
 **Water can put out a fire while the material stays hot.** A water reaction can extinguish an active fire. It still produces steam. Higher intensity can leave a smaller active flame, and independent effects of heat such as cooking can continue. A spent flame cannot add damage, draw or refund fuel, spread heat or absorb an ignition that follows it. The rescue option uses the same surviving burn as the status reader. [Play evidence](Verification/MachineSystems/CombatQuench20261216/README.md)
