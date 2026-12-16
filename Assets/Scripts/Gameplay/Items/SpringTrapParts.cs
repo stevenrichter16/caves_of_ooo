@@ -212,6 +212,8 @@ namespace CavesOfOoo.Core
         /// <summary>False until the action that laid it commits, so a refused or interrupted laying cannot spring on anyone. Saved (a saved trap is armed).</summary>
         public bool Armed = true;
 
+        internal override bool TravelRisk => Armed && SpringTrapKitPart.CartridgeFor(Kind).Length != 0;
+
         public SpringTrapPart() { ConsumeOnTrigger = true; }
 
         protected override void OnTrigger(Entity actor, Zone zone)

@@ -42,6 +42,27 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool ConsumeOnTrigger = true;
 
+        // An automatic walk can avoid a dangerous contact without firing it.
+        // Greetings and already spent devices can opt out.
+        internal virtual bool TravelRisk => true;
+
+        private bool ExemptsFaction(Entity actor)
+            => !string.IsNullOrEmpty(TriggerFaction) && TriggerFaction == FactionManager.GetFaction(actor);
+
+        internal static bool PosesRisk(Entity owner, Entity actor, Cell cell, bool avoidUnknown)
+        {
+            if (owner == actor || !owner.HasPart<TriggerOnStepPart>()) return false;
+            bool disclosed = WorldResourceActions.DisclosedGroundOccupant(owner, cell.ParentZone, cell);
+            if (!disclosed && !avoidUnknown) return false;
+            if (TrapJammingPart.IsJammed(owner)) return false;
+            // Controller travel remains conservative on remembered ground.
+            // Only inspect changing states (e.g. an already disturbed nest) in sight.
+            foreach (var part in owner.Parts)
+                if (part is TriggerOnStepPart trigger && !trigger.ExemptsFaction(actor)
+                    && (!disclosed || trigger.TravelRisk)) return true;
+            return false;
+        }
+
         /// <summary>
         /// Subclass payload. Called once when a non-self, non-faction-mate
         /// entity steps onto this trigger's cell. <paramref name="zone"/> is
@@ -68,12 +89,7 @@ namespace CavesOfOoo.Core
             // because mines/runes are dumb traps: they don't care about
             // feeling-graph transitive relationships, just "was this laid by
             // my faction".
-            if (!string.IsNullOrEmpty(TriggerFaction))
-            {
-                var actorFaction = FactionManager.GetFaction(actor);
-                if (actorFaction == TriggerFaction)
-                    return true;
-            }
+            if (ExemptsFaction(actor)) return true;
 
             var cell = e.GetParameter<Cell>("Cell");
             var zone = cell?.ParentZone;
@@ -450,6 +466,8 @@ namespace CavesOfOoo.Core
 
         public static System.Random TestRng;
         private static readonly System.Random _defaultRng = new System.Random();
+
+        internal override bool TravelRisk => GrabChance > 0 && (HoldTurns > 0 || Corrosion > 0);
 
         public GreatdewSnarePart()
         {

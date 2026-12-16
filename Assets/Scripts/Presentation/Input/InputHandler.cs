@@ -1413,6 +1413,15 @@ namespace CavesOfOoo.Rendering
             if (!string.IsNullOrEmpty(why)) MessageLog.Add(why);
         }
 
+        private bool TryStairStep(int dx, int dy)
+        {
+            // A hazard can come into view after the route was planned.
+            var from = CurrentZone.GetEntityCell(PlayerEntity);
+            return from != null
+                && !StairTravel.HasVisibleStepRisk(CurrentZone, PlayerEntity, from.X + dx, from.Y + dy)
+                && MovementSystem.TryMove(PlayerEntity, CurrentZone, dx, dy);
+        }
+
         /// <summary>One step of an in-progress walk to the stairs.
         /// Returns true while travel is still running.</summary>
         private bool StepStairTravel()
@@ -1434,23 +1443,17 @@ namespace CavesOfOoo.Rendering
             }
 
             var (dx, dy) = _stairPath[_stairStep++];
-            if (!MovementSystem.TryMove(PlayerEntity, CurrentZone, dx, dy))
+            if (!TryStairStep(dx, dy))
             {
-                // H11 — the plan ignored creatures (they usually move),
-                // but some never do (encased elders). Re-plan around
-                // whatever is actually standing there; cancel only when
-                // there is genuinely no way through.
-                var target = StairTravel.FindTarget(CurrentZone, PlayerEntity, _stairGoingDown);
-                var detour = target.HasValue
-                    ? StairTravel.PathTo(CurrentZone, PlayerEntity,
-                        target.Value.x, target.Value.y, ignoreCreatures: false)
-                    : null;
+                // Re-plan around both newly visible hazards and stationary creatures.
+                StairTravel.Plan(CurrentZone, PlayerEntity, _stairGoingDown, false,
+                    out var detour, out bool danger);
                 if (detour == null || detour.Count == 0)
-                { CancelStairTravel("Something is in the way."); return false; }
+                { CancelStairTravel(danger ? StairTravel.DangerMessage : "Something is in the way."); return false; }
                 _stairPath = detour;
                 _stairStep = 0;
                 var (rx, ry) = _stairPath[_stairStep++];
-                if (!MovementSystem.TryMove(PlayerEntity, CurrentZone, rx, ry))
+                if (!TryStairStep(rx, ry))
                 { CancelStairTravel("Something is in the way."); return false; }
             }
             EndTurnAndProcess();
@@ -1489,27 +1492,28 @@ namespace CavesOfOoo.Rendering
                 // through to the world map / the honest refusal.
                 if (_stairPath == null)
                 {
-                    var target = StairTravel.FindTarget(CurrentZone, PlayerEntity, goingDown);
-                    if (target.HasValue)
+                    StairTravel.Plan(CurrentZone, PlayerEntity, goingDown, true,
+                        out var steps, out bool danger);
+                    if (danger)
                     {
-                        var steps = StairTravel.PathTo(CurrentZone, PlayerEntity,
-                            target.Value.x, target.Value.y);
-                        if (steps != null && steps.Count > 0)
+                        MessageLog.Add(StairTravel.DangerMessage);
+                        return;
+                    }
+                    if (steps != null && steps.Count > 0)
+                    {
+                        if (StairTravel.ShouldInterrupt(CurrentZone, PlayerEntity))
                         {
-                            if (StairTravel.ShouldInterrupt(CurrentZone, PlayerEntity))
-                            {
-                                MessageLog.Add("Not with company this close.");
-                                return;
-                            }
-                            _stairPath = steps;
-                            _stairStep = 0;
-                            _stairGoingDown = goingDown;
-                            MessageLog.Add(goingDown
-                                ? "You make for the stairs down."
-                                : "You make for the stairs up.");
-                            StepStairTravel();
+                            MessageLog.Add("Not with company this close.");
                             return;
                         }
+                        _stairPath = steps;
+                        _stairStep = 0;
+                        _stairGoingDown = goingDown;
+                        MessageLog.Add(goingDown
+                            ? "You make for the stairs down."
+                            : "You make for the stairs up.");
+                        StepStairTravel();
+                        return;
                     }
                 }
 

@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-In Ginmere at (55,19), tick 2690, Shift-comma led the traveler directly onto a visible nest and roused 16 pricklebrows despite a simple bypass. See EmptyCache20261215/stairs-west.log and NestReturn20261215/bank-around-past. Compare safe stair routing, deliberate steps, harmless and hidden triggers, and changes during the walk.
+In Brine Camp, can a traveler examining the visible marsh gas tell what walking into it will do and whether waiting helped? Compare C and Examine before and after one ordinary wait. Reuse the prior fan and bellows evidence. Avoid promises about the exact time a changing cloud will disperse.
+
+## December 15 · Walking around a visible hazard on the way to the stairs
+
+Shift-comma stepped straight into a warned Ginmere nest. It now walks past without adding a step. Continue, returning downstairs and a separate manual crossing confirmed the difference. Checked every step-trigger family, harmless markers, wide bodies, hidden owners, a blocked landing and a second staircase. An unseen change to a nest no longer alters the controller decision. [Play evidence](Verification/MachineSystems/StairDetour20261215/README.md)
 
 ## December 15 · Returning to an emptied cache
 

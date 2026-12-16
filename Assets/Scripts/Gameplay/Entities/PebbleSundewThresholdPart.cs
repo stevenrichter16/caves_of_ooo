@@ -23,6 +23,7 @@ namespace CavesOfOoo.Core
     public sealed class PebbleSundewThresholdPart : TriggerOnStepPart
     {
         public override string Name => "PebbleSundewThreshold";
+        internal override bool TravelRisk => false;
 
         public PebbleSundewThresholdPart()
         {

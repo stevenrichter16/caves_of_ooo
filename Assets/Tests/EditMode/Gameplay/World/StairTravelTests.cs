@@ -326,5 +326,85 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((20, 10), (x, y), "and still arrives");
         }
 
+        [TestCase("threshold")]
+        [TestCase("marker")]
+        [TestCase("spent")]
+        [TestCase("unarmed")]
+        public void HarmlessStepsRemainOpenForBothKindsOfTravel(string kind)
+        {
+            var zone = ControllerTravelTests.Corridor();
+            var actor = ControllerTravelTests.Actor(zone);
+            TriggerOnStepPart step = kind switch
+            {
+                "threshold" => new PebbleSundewThresholdPart(),
+                "marker" => new CavesOfOoo.Storylets.QuestMarkerTriggerPart(),
+                "spent" => new PricklebrowNestPart { Triggered = true },
+                _ => new SpringTrapPart { Armed = false }
+            };
+            ControllerTravelTests.Know(zone, 6, 5, visible: true);
+            var owner = ControllerTravelTests.Place(zone, 6, 5, step);
+            owner.AddPart(new PhysicsPart());
+            owner.AddPart(new RenderPart { Visible = true });
+            Assert.True(ControllerTravel.TryStepTowardPoint(zone, actor, 8, 5, out _, out _));
+            Assert.AreEqual((1, 0), StairTravel.PathTo(zone, actor, 8, 5)[0]);
+        }
+
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        public void ControllerDoesNotReadSpentStateThroughFogOrInvisibleOwners(bool visible, bool rendered)
+        {
+            var zone = ControllerTravelTests.Corridor();
+            var actor = ControllerTravelTests.Actor(zone);
+            ControllerTravelTests.Know(zone, 6, 5, visible);
+            var nest = new PricklebrowNestPart();
+            var owner = ControllerTravelTests.Place(zone, 6, 5, nest);
+            owner.AddPart(new PhysicsPart());
+            owner.AddPart(new RenderPart { Visible = rendered });
+            Assert.False(ControllerTravel.TryStepTowardPoint(zone, actor, 8, 5, out _, out _));
+            nest.Triggered = true;
+            Assert.False(ControllerTravel.TryStepTowardPoint(zone, actor, 8, 5, out _, out _));
+            zone.GetCell(6, 5).IsVisible = owner.GetPart<RenderPart>().Visible = true;
+            Assert.True(ControllerTravel.TryStepTowardPoint(zone, actor, 8, 5, out _, out _));
+        }
+
+        [Test]
+        public void PreferReachableStairsWhenTheNearerLandingIsHazardous()
+        {
+            var zone = Floored();
+            var actor = Walker(zone, 10, 10);
+            Stairs(zone, 11, 10, down: true);
+            Stairs(zone, 15, 10, down: true);
+            var owner = new Entity { ID = "nest" };
+            var nest = new PricklebrowNestPart();
+            owner.AddPart(new PhysicsPart());
+            owner.AddPart(new RenderPart { Visible = true });
+            owner.AddPart(nest);
+            Assert.True(zone.AddEntity(owner, 11, 10));
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            Assert.AreEqual((15, 10), StairTravel.FindTarget(zone, actor, true));
+            Assert.False(nest.Triggered);
+            nest.Triggered = true;
+            Assert.AreEqual((11, 10), StairTravel.FindTarget(zone, actor, true));
+        }
+
+        [Test]
+        public void AVisibleDangerAtTheFarFootAlsoMatters()
+        {
+            var zone = Floored();
+            var actor = Walker(zone, 10, 10);
+            Assert.True(zone.RemoveEntity(actor));
+            actor.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;0,1" });
+            Assert.True(zone.AddEntity(actor, 10, 10));
+            var owner = new Entity { ID = "foot" };
+            owner.AddPart(new PhysicsPart());
+            owner.AddPart(new RenderPart { Visible = true });
+            owner.AddPart(new SpikeTrapTriggerPart());
+            Assert.True(zone.AddEntity(owner, 11, 11));
+            var cell = zone.GetCell(11, 11);
+            cell.IsVisible = cell.Explored = true;
+            Assert.AreNotEqual((1, 0), StairTravel.PathTo(zone, actor, 14, 10)[0]);
+            Assert.AreEqual(30, actor.GetStatValue("Hitpoints"));
+        }
     }
 }

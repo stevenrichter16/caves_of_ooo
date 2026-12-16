@@ -14,12 +14,17 @@ namespace CavesOfOoo.Core
     /// </summary>
     public static class StairTravel
     {
-        /// <summary>Nearest reachable staircase of the requested kind, or
-        /// null when there is none to walk to — in which case the caller
-        /// keeps its old behaviour (world-map ascent, or the honest
-        /// "no stairs here").</summary>
+        internal const string DangerMessage = "The way to the stairs crosses a visible hazard. Choose your next step.";
+
+        /// <summary>Nearest staircase reachable without crossing a visible step hazard.</summary>
         public static (int x, int y)? FindTarget(Zone zone, Entity actor, bool goingDown)
+            => Plan(zone, actor, goingDown, true, out _, out _);
+
+        internal static (int x, int y)? Plan(Zone zone, Entity actor, bool goingDown,
+            bool ignoreCreatures, out List<(int dx, int dy)> steps, out bool blockedByDanger)
         {
+            steps = null;
+            blockedByDanger = false;
             if (zone == null || actor == null) return null;
             var from = zone.GetEntityPosition(actor);
             if (from.x < 0) return null;
@@ -38,9 +43,18 @@ namespace CavesOfOoo.Core
                 int dist = System.Math.Max(System.Math.Abs(p.x - from.x),
                                            System.Math.Abs(p.y - from.y));
                 if (dist >= bestDist) continue;
-                // Nearest by walking distance, not as the crow flies:
-                // an unreachable staircase is not a target at all.
-                if (dist > 0 && PathTo(zone, actor, p.x, p.y) == null) continue;
+                var path = PathTo(zone, actor, p.x, p.y, ignoreCreatures);
+                if (path == null)
+                {
+                    // Distinguish an unsafe route from missing or unreachable stairs.
+                    // Only the latter may fall through to world-map travel.
+                    if (!best.HasValue && !blockedByDanger)
+                        blockedByDanger = FindPath.Search(zone, from.x, from.y, p.x, p.y,
+                            ignoreCreatures: ignoreCreatures, actor: actor).Usable;
+                    continue;
+                }
+                blockedByDanger = false;
+                steps = path;
                 bestDist = dist;
                 best = (p.x, p.y);
             }
@@ -67,9 +81,21 @@ namespace CavesOfOoo.Core
             var from = zone.GetEntityPosition(actor);
             if (from.x < 0) return null;
             var path = FindPath.Search(zone, from.x, from.y, x, y,
-                ignoreCreatures: ignoreCreatures, actor: actor);
+                ignoreCreatures: ignoreCreatures, actor: actor,
+                canEnter: (px, py) => !HasVisibleStepRisk(zone, actor, px, py));
             if (!path.Usable) return null;
             return path.Steps;
+        }
+
+        internal static bool HasVisibleStepRisk(Zone zone, Entity actor, int x, int y)
+        {
+            foreach (var cell in zone.GetOccupiedCells(actor, x, y))
+            {
+                if (cell == null || !cell.IsVisible || !cell.Explored) continue;
+                foreach (var owner in cell.Occupants)
+                    if (TriggerOnStepPart.PosesRisk(owner, actor, cell, avoidUnknown: false)) return true;
+            }
+            return false;
         }
 
         /// <summary>Stop walking. Travel that continues while something

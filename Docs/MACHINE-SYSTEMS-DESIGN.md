@@ -1,3 +1,7 @@
+## December 15 · Walking around a visible hazard on the way to the stairs
+
+An automatic walk should respect the danger that Examine warns about. A visible, active step trigger can force a detour or a free stop before contact. Harmless greetings and visible spent nests remain passable. Stair travel checks the whole body and the destination as well as the next step. Manual movement remains available. [Play evidence](Verification/MachineSystems/StairDetour20261215/README.md)
+
 ## December 15 · Returning to an emptied cache
 
 Store a personal memory of an empty inspection against the exact container. Opening a full one or leaving an item there replaces that memory. The C menu and Examine can refer to the last visit without inspecting unseen stock. The same observation works for baskets and chests. Access, item grouping, cargo and machinery keep their existing rules. [Play evidence](Verification/MachineSystems/EmptyCache20261215/README.md)

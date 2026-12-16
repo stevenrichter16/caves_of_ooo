@@ -146,7 +146,7 @@ namespace CavesOfOoo.Core
                 {
                     if (other == null) continue;
                     if (other != actor && other.HasTag("Creature")) return false;
-                    if (other != actor && TriggersOn(other, actor)) return false;
+                    if (TriggerOnStepPart.PosesRisk(other, actor, cell, avoidUnknown: true)) return false;
                 }
                 // Actual fire emits heat to its perimeter. Known neighboring fire
                 // is unsafe too; raw tile energy alone is not invented damage.
@@ -171,16 +171,6 @@ namespace CavesOfOoo.Core
                 for (int i = 0; i < effects.Count; i++)
                     if (effects[i] is BurningEffect fire && fire.Owner == owner
                         && (fire.Duration > 0 || fire.Duration == Effect.DURATION_INDEFINITE)) return true;
-            return false;
-        }
-
-        private static bool TriggersOn(Entity owner, Entity actor)
-        {
-            if (!owner.HasPart<TriggerOnStepPart>() || TrapJammingPart.IsJammed(owner)) return false;
-            string faction = FactionManager.GetFaction(actor);
-            foreach (var part in owner.Parts)
-                if (part is TriggerOnStepPart trigger &&
-                    (string.IsNullOrEmpty(trigger.TriggerFaction) || trigger.TriggerFaction != faction)) return true;
             return false;
         }
 

@@ -1156,5 +1156,89 @@ namespace CavesOfOoo.Tests
                 Assert.IsFalse(s.Actions.Any(a => a.Name == "LayDevice"), "five cells away: out of reach, so no row");
             }
         }
+
+        [TestCase("PricklebrowNest")]
+        [TestCase("WineLeafSundew")]
+        [TestCase("Greatdew")]
+        [TestCase("SpikeTrap")]
+        [TestCase("FireTrap")]
+        [TestCase("PressurePlate")]
+        [TestCase("BearTrap")]
+        [TestCase("RuneOfFlame")]
+        [TestCase("RuneOfFrost")]
+        [TestCase("RuneOfPoison")]
+        [TestCase("TripWire")]
+        [TestCase("SpringTrapLaid")]
+        public void StairsAvoidOnlyADisclosedActiveStepHazard(string blueprint)
+        {
+            using var s = new Scene();
+            var owner = blueprint == "TripWire" ? s.Content.Factory.CreateEntity("Grass") : s.Content.Factory.CreateEntity(blueprint);
+            Assert.NotNull(owner, blueprint);
+            if (blueprint == "TripWire") owner.AddPart(new TripWireTriggerPart());
+            var trigger = owner.GetPart<TriggerOnStepPart>();
+            Assert.NotNull(trigger, blueprint);
+            trigger.TriggerFaction = null;
+            if (trigger is SpringTrapPart spring) spring.Kind = "cold";
+            Assert.True(s.Zone.AddEntity(owner, 5, 4));
+            var render = owner.GetPart<RenderPart>();
+            render.Visible = true;
+
+            void Expect(bool avoids)
+            {
+                var steps = StairTravel.PathTo(s.Zone, s.Player, 7, 4);
+                Assert.NotNull(steps);
+                Assert.AreEqual(avoids, steps[0] != (1, 0), blueprint);
+                Assert.AreSame(s.Cell, s.Zone.GetEntityCell(owner));
+                Assert.AreEqual(17, s.Turns.TickCount);
+            }
+
+            Expect(true);
+            s.Cell.IsVisible = false;
+            Expect(false);
+            s.Cell.IsVisible = true;
+            render.Visible = false;
+            Expect(false);
+            render.Visible = true;
+            trigger.TriggerFaction = "Villagers";
+            Expect(true);
+            trigger.TriggerFaction = "Player";
+            Expect(false);
+            trigger.TriggerFaction = null;
+            Expect(true);
+            if (trigger is PricklebrowNestPart nest) { Assert.False(nest.Triggered); nest.Triggered = true; Expect(false); }
+            if (trigger is GreatdewSnarePart snare) { snare.GrabChance = 0; Expect(false); }
+            if (trigger is SpringTrapPart armed) { armed.Armed = false; Expect(false); }
+            if (owner.GetPart<TrapJammingPart>() is { } jam) { jam.Jammed = true; Expect(false); }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ANewlyDisclosedNestForcesAReplanOrAFreeStop(bool onlyRoute)
+        {
+            using var s = new Scene();
+            int x = onlyRoute ? 5 : 7;
+            Assert.True(s.Zone.AddEntity(s.Content.Factory.CreateEntity("StairsDown"), x, 4));
+            var path = StairTravel.PathTo(s.Zone, s.Player, x, 4);
+            Assert.AreEqual((1, 0), path[0]);
+            var input = s.Ui.Input;
+            typeof(InputHandler).GetField("_stairPath", Private).SetValue(input, path);
+            typeof(InputHandler).GetField("_stairGoingDown", Private).SetValue(input, true);
+            var owner = s.Content.Factory.CreateEntity("PricklebrowNest");
+            Assert.True(s.Zone.AddEntity(owner, 5, 4));
+            int time = s.Turns.TickCount;
+            typeof(InputHandler).GetMethod("StepStairTravel", Private).Invoke(input, null);
+            Assert.AreNotSame(s.Cell, s.Zone.GetEntityCell(s.Player));
+            Assert.False(owner.GetPart<PricklebrowNestPart>().Triggered);
+            if (onlyRoute)
+            {
+                Assert.AreEqual(time, s.Turns.TickCount);
+                Assert.IsNull(typeof(InputHandler).GetField("_stairPath", Private).GetValue(input));
+                typeof(InputHandler).GetMethod("TryUseStairs", Private).Invoke(input, new object[] { true });
+                Assert.AreEqual(time, s.Turns.TickCount);
+                Assert.AreSame(s.Zone, input.CurrentZone);
+                Assert.AreSame(s.Zone.GetCell(4, 4), s.Zone.GetEntityCell(s.Player));
+            }
+            else Assert.Greater(s.Turns.TickCount, time);
+        }
     }
 }

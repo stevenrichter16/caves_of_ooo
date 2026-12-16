@@ -1,3 +1,7 @@
+## December 15 · Walking around a visible hazard on the way to the stairs
+
+The Ginmere shortcut used to wake 16 defenders on its first step. From the same save it now reaches the floor above at 2850 with full health. Stopping at 2710, continuing the save and asking again reached the same landing. Deliberate movement still woke 16. The focused run passed 533 of 536 with three unchanged store failures. Private Mac only. [Play evidence](Verification/MachineSystems/StairDetour20261215/README.md)
+
 ## December 15 · Returning to an emptied cache
 
 Took glacier salt from a Grovelands basket and confirmed it merged into the existing stack. After two steps and Continue the empty observation remained. Putting a hatchet away removed it, and a second Continue retained the hatchet. All 1,359 focused checks passed. Private Mac only. [Play evidence](Verification/MachineSystems/EmptyCache20261215/README.md)

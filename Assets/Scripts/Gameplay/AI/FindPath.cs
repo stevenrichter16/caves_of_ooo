@@ -59,9 +59,10 @@ namespace CavesOfOoo.Core
         /// supported actor resistances and permits a sole hazardous route.
         /// null (default) preserves searches without hazard weighting.</param>
         /// <param name="avoidHazards">Reject steps with any actor-specific hazard weight, for optional actions.</param>
+        /// <param name="canEnter">Optional read-only filter on candidate anchors, including the destination.</param>
         public static FindPath Search(Zone zone, int startX, int startY, int goalX, int goalY,
             int maxNodes = 2000, bool ignoreCreatures = false, Entity actor = null, Entity contactTarget = null,
-            bool avoidHazards = false, Func<Cell, bool> canContact = null)
+            bool avoidHazards = false, Func<Cell, bool> canContact = null, Func<int, int, bool> canEnter = null)
         {
             var result = new FindPath { Usable = false, Steps = new List<(int, int)>() };
 
@@ -173,6 +174,8 @@ namespace CavesOfOoo.Core
                         else if ((adjX == null || adjX.IsSolid()) && (adjY == null || adjY.IsSolid()))
                             continue; // Can't squeeze diagonally between two walls
                     }
+
+                    if (canEnter != null && !canEnter(nx, ny)) continue;
 
                     // Ordinary movement may use a hazardous route at a cost.
                     // Optional trips can restrict this same search to safer steps.

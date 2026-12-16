@@ -1,3 +1,7 @@
+## December 15 · Walking around a visible hazard on the way to the stairs
+
+Automatic stair travel now tests the same faction exemptions as actual contact and takes account of visible spent state. An interrupted traveler can recheck the nest and decide whether to proceed. This changes neither porter planning nor the acceptance status of any machine. [Play evidence](Verification/MachineSystems/StairDetour20261215/README.md)
+
 ## December 15 · Returning to an emptied cache
 
 When a traveler returns to a cache, distinguish what they saw from what someone might have placed there since. Opening, taking and storing update the traveler's memory. No new route, delivery or machine acceptance claim. [Play evidence](Verification/MachineSystems/EmptyCache20261215/README.md)

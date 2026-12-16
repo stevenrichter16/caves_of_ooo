@@ -21,6 +21,7 @@ namespace CavesOfOoo.Storylets
     public class QuestMarkerTriggerPart : TriggerOnStepPart
     {
         public override string Name => "QuestMarkerTrigger";
+        internal override bool TravelRisk => false;
 
         /// <summary>The narrative fact key to set when the player arrives.</summary>
         public string Fact;

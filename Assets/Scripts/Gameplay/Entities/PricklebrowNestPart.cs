@@ -10,6 +10,7 @@ namespace CavesOfOoo.Core
     public sealed class PricklebrowNestPart : TriggerOnStepPart, IDescribeQuickWorldState, IMenuStatus
     {
         public override string Name => "PricklebrowNest";
+        internal override bool TravelRisk => !Triggered;
         public static EntityFactory Factory;
         public bool Triggered;
         public const int DefenderCount = 16;
