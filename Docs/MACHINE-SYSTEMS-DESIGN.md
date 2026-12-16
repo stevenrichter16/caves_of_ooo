@@ -1,3 +1,7 @@
+## December 16 · Vault, from aim to landing
+
+A visible square can hold something the traveler cannot see. Vault now shows only observed targets and obstacles. Physical occupancy still decides whether the leap is legal. An accepted target cannot silently become somebody else. On landing, use the existing ability to act, the actual position and the original contact to decide whether a strike can follow. A hold that only stops movement still allows a stationary hit. [Play evidence](Verification/MachineSystems/CombatVault20261216/README.md)
+
 ## December 16 · What answered the miss?
 
 **Stop at the last real response.** A miss can set off several abilities. A defeated attacker cannot receive another response. Report the health each reaction actually took before the next one changes the scene. An observer still needs sight of the participants. No machine dependency changes. [Play evidence](Verification/MachineSystems/CombatRetort20261216/README.md)

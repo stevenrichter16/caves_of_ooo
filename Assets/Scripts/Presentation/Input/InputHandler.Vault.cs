@@ -6,7 +6,7 @@ namespace CavesOfOoo.Rendering
 {
     public partial class InputHandler
     {
-        Entity _vaultCursorActor; Zone _vaultCursorZone; Cell _vaultConfirmedCell;
+        Entity _vaultCursorActor; Zone _vaultCursorZone; VaultIntent _vaultChoice;
         bool _vaultAttackConfirmation;
         bool IsVaultTargeting=>_pendingAbility?.Command=="CommandVault"&&_worldCursorState.Active&&_worldCursorState.Mode==WorldCursorMode.AbilityTarget;
         void BeginVaultTargeting(ActivatedAbility ability,Cell source)
@@ -20,7 +20,7 @@ namespace CavesOfOoo.Rendering
         void ExitVaultTargeting()
         {
             _worldCursorState.Deactivate();ZoneRenderer?.ClearWorldCursor();_pendingAbility=null;
-            _vaultCursorActor=null;_vaultCursorZone=null;_vaultConfirmedCell=null;_vaultAttackConfirmation=false;
+            _vaultCursorActor=null;_vaultCursorZone=null;_vaultChoice=null;_vaultAttackConfirmation=false;
             _inputState=InputState.Normal;SyncHotbarState();
         }
         void HandleVaultTargeting()
@@ -39,12 +39,26 @@ namespace CavesOfOoo.Rendering
             if(PlayerEntity!=_vaultCursorActor||CurrentZone!=_vaultCursorZone||_pendingAbility?.IsUsable!=true)
             {ExitVaultTargeting();return;}
             var selected=CurrentZone.GetCell(_worldCursorState.X,_worldCursorState.Y);
-            if(selected?.IsVisible!=true||!VaultTargeting.TryPlan(PlayerEntity,CurrentZone,selected.X,selected.Y,out _,out var target,out _))
-            {MessageLog.Add("No clear Vault landing at that visible target (range 2).");return;}
-            _vaultConfirmedCell=selected;
-            if(target!=null&&!FactionManager.IsHostile(PlayerEntity,target))
-            {_vaultAttackConfirmation=true;OpenAttackConfirmation(target);return;}
-            CompleteVaultTarget(target);
+            var source = CurrentZone.GetEntityCell(PlayerEntity);
+            if (source == null || source.X != _worldCursorState.AnchorX || source.Y != _worldCursorState.AnchorY)
+            {
+                MessageLog.Add("Your position changed. Choose a new landing.");
+                ExitVaultTargeting();
+                return;
+            }
+            _vaultChoice = VaultIntent.Choose(PlayerEntity, CurrentZone, _pendingAbility, selected);
+            if (_vaultChoice == null)
+            {
+                MessageLog.Add("No clear Vault landing there. Choose another visible tile within 2 cells.");
+                return;
+            }
+            if (_vaultChoice.NeedsConfirmation)
+            {
+                _vaultAttackConfirmation = true;
+                OpenAttackConfirmation(_vaultChoice.Target);
+                return;
+            }
+            CompleteVaultTarget(_vaultChoice.Target);
         }
         void ResolveVaultAttackConfirmation(bool confirmed,Entity expected)
         {
@@ -54,13 +68,17 @@ namespace CavesOfOoo.Rendering
         }
         void CompleteVaultTarget(Entity expected)
         {
-            var selected=_vaultConfirmedCell;var ability=_pendingAbility;
-            if(PlayerEntity!=_vaultCursorActor||CurrentZone!=_vaultCursorZone||ability?.IsUsable!=true||selected?.IsVisible!=true
-                ||!VaultTargeting.TryPlan(PlayerEntity,CurrentZone,selected.X,selected.Y,out _,out var target,out _)||target!=expected)
-            {MessageLog.Add("The Vault target or landing changed.");ExitVaultTargeting();return;}
-            var source=CurrentZone.GetEntityCell(PlayerEntity);
+            var choice = _vaultChoice;
+            if (choice == null || _pendingAbility != choice.Ability || expected != choice.Target
+                || !choice.IsCurrent(PlayerEntity, CurrentZone, _pendingAbility.Command, choice.Source, choice.Selection))
+            {
+                MessageLog.Add("The Vault target or landing changed.");
+                ExitVaultTargeting();
+                return;
+            }
             ExitVaultTargeting();
-            ResolveAbilityCommand(ability,source,Math.Sign(selected.X-source.X),Math.Sign(selected.Y-source.Y),selected);
+            DispatchAbilityCommand(choice.Ability, choice.Source, Math.Sign(choice.Selection.X - choice.Source.X),
+                Math.Sign(choice.Selection.Y - choice.Source.Y), choice.Selection, null, choice);
         }
     }
 }

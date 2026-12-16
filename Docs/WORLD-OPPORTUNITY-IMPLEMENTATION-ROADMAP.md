@@ -1,3 +1,7 @@
+## December 16 · Vault, from aim to landing
+
+A physical arrival is a commitment. A follow-up still depends on who is present and able to act after the terrain reacts. Vault now uses that rule for its attack and accuracy bonus. The preview can only anticipate what the traveler sees. This does not advance any machine acceptance gate. [Play evidence](Verification/MachineSystems/CombatVault20261216/README.md)
+
 ## December 16 · What answered the miss?
 
 Show the result of each response while the attacker is still present. A second reply can be useful against a survivor even when the first one did no damage. Preserve independent resistance, normal costs and the order the player learned the skills. [Play evidence](Verification/MachineSystems/CombatRetort20261216/README.md)

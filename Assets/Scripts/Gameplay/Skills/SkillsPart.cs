@@ -525,7 +525,9 @@ namespace CavesOfOoo.Skills
             int range = e.GetIntParameter("Range");
 
             var intent = e.GetParameter<DirectedAttackIntent>("DirectedAttackIntent");
-            if (intent != null && !intent.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell, dx, dy))
+            var vault = e.GetParameter<VaultIntent>("VaultIntent");
+            if ((intent != null && !intent.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell, dx, dy))
+                || (vault != null && !vault.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell)))
             {
                 MessageLog.Add("The situation changed. Choose your target again.");
                 return false; // Stop propagation without marking the action paid.

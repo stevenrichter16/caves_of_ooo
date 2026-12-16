@@ -168,12 +168,15 @@ namespace CavesOfOoo.Core
 
         /// <summary>Specific closed-archive collision, used by movement paths
         /// that intentionally bypass ordinary obstacles. No allocations.</summary>
-        public bool HasClosedArchiveBarrier()
+        public bool HasClosedArchiveBarrier() => HasClosedArchiveBarrier(false);
+
+        internal bool HasClosedArchiveBarrier(bool observedOnly)
         {
             using (ArchiveBarrierMarker.Auto())
             {
                 for (int i = 0; i < Occupants.Count; i++)
-                    if (Occupants[i]?.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true) return true;
+                    if ((!observedOnly || ShowsOccupant(Occupants[i]))
+                        && Occupants[i]?.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true) return true;
                 return false;
             }
         }

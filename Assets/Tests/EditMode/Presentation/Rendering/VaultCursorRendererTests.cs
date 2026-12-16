@@ -7,6 +7,31 @@ namespace CavesOfOoo.Tests
     public sealed class VaultCursorRendererTests
     {
         [TestCase(false)] [TestCase(true)]
+        public void VaultObservation_StationaryCursorOnlyKnowsDisclosedOccupants(bool shortLanding)
+        {
+            using var content=new HaulingContentScope();
+            var go=new GameObject("vault observed");
+            try
+            {
+                var z=new Zone();var p=content.Factory.CreateEntity("Player");z.AddEntity(p,10,10);
+                for(int x=10;x<=12;x++)z.GetCell(x,10).Explored=z.GetCell(x,10).IsVisible=true;
+                if(shortLanding)z.AddEntity(content.Factory.CreateEntity("MarlbackScrabbler"),12,10);
+                var r=new WorldCursorRenderer(go.transform,null,0);r.SetZone(z);
+                var s=new WorldCursorState();s.Activate(WorldCursorMode.AbilityTarget,z,12,10,10,10,2);
+                r.SetCursor(s,p);var color=r.CurrentColor;var landing=r.LandingCell;
+                var npc=content.Factory.CreateEntity("MarlbackScrabbler");
+                var render=npc.GetPart<RenderPart>();render.Visible=false;
+                z.AddEntity(npc,shortLanding?11:12,10);r.SetCursor(s,p);
+                Assert.AreEqual(color,r.CurrentColor);Assert.AreEqual(landing,r.LandingCell);
+                render.Visible=true;r.SetCursor(s,p);
+                Assert.AreEqual(shortLanding?QudColorParser.Gray:QudColorParser.BrightRed,r.CurrentColor);
+                render.Visible=false;r.SetCursor(s,p);
+                Assert.AreEqual(color,r.CurrentColor);Assert.AreEqual(landing,r.LandingCell);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [TestCase(false)] [TestCase(true)]
         public void PreviewSeparatesRedCreatureTargetFromYellowLanding(bool creature)
         {
             using(var c=new HaulingContentScope())
@@ -14,7 +39,7 @@ namespace CavesOfOoo.Tests
                 var go=new GameObject("vault preview");
                 try
                 {
-                    var z=new Zone();var p=c.Factory.CreateEntity("Player");z.AddEntity(p,10,10);z.GetCell(12,10).IsVisible=true;
+                    var z=new Zone();var p=c.Factory.CreateEntity("Player");z.AddEntity(p,10,10);z.GetCell(12,10).Explored=z.GetCell(12,10).IsVisible=true;
                     if(creature)z.AddEntity(c.Factory.CreateEntity("MarlbackScrabbler"),12,10);
                     var r=new WorldCursorRenderer(go.transform,null,0);r.SetZone(z);
                     var s=new WorldCursorState();s.Activate(WorldCursorMode.AbilityTarget,z,12,10,10,10,2);r.SetCursor(s,p);

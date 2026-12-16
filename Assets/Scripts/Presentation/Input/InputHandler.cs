@@ -4444,9 +4444,10 @@ namespace CavesOfOoo.Rendering
         }
 
         private void DispatchAbilityCommand(ActivatedAbility ability, Cell sourceCell, int dx, int dy, Cell targetCell,
-            DirectedAttackIntent intent)
+            DirectedAttackIntent intent, VaultIntent vault = null)
         {
             var cmd = GameEvent.New(ability.Command);
+            if (vault != null) cmd.SetParameter("VaultIntent", (object)vault);
             if (intent != null) cmd.SetParameter("DirectedAttackIntent", (object)intent);
             cmd.SetParameter("Zone", (object)CurrentZone);
             cmd.SetParameter("RNG", (object)_combatRng);

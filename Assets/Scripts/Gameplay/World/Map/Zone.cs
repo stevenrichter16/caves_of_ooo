@@ -210,6 +210,14 @@ namespace CavesOfOoo.Core
         /// <summary>Checks the complete candidate body without mutation; ignores itself.
         /// ignoreCreatures is used by path searches that deliberately omit actors.</summary>
         public bool CanPlaceFootprint(Entity entity, int x, int y, bool ignoreCreatures = false, Entity ignoring = null, bool allowOperableDoors = false)
+            => CanPlaceFootprintCore(entity, x, y, ignoreCreatures, ignoring, allowOperableDoors, false);
+
+        // Only a preview may ignore an undisclosed obstacle. Movement always uses full collision.
+        internal bool CanPlaceFootprintForView(Entity entity, int x, int y, bool observedOnly)
+            => CanPlaceFootprintCore(entity, x, y, false, null, false, observedOnly);
+
+        private bool CanPlaceFootprintCore(Entity entity, int x, int y, bool ignoreCreatures,
+            Entity ignoring, bool allowOperableDoors, bool observedOnly)
         {
             if (entity == null || !InBounds(x,y)) return false;
             var cells = GetOccupiedCells(entity, x, y);
@@ -219,10 +227,11 @@ namespace CavesOfOoo.Core
                 if (cell == null) return false;
                 if (BarrenGroundRules.IsVegetation(entity) && (BarrenGroundRules.IsBarren(cell) || entity.HasTag("Barren"))) return false;
                 var authored = MorrowfastSceneRuntime.BlockingOwner(cell, entity);
-                if (authored != null && authored != ignoring) return false;
+                if (authored != null && authored != ignoring && (!observedOnly || cell.ShowsOccupant(authored))) return false;
                 foreach (var other in cell.Occupants)
                 {
                     if (other == null || other == entity || other == ignoring || (ignoreCreatures && other.HasTag("Creature"))) continue;
+                    if (observedOnly && !cell.ShowsOccupant(other)) continue;
                     if (other.HasTag("Solid") || other.GetPart<PhysicsPart>()?.Solid == true
                         || other.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true) return false;
                     var door = other.GetPart<DoorPart>();

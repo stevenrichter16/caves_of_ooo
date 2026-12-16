@@ -17,7 +17,7 @@ namespace CavesOfOoo.Rendering
         private readonly LineRenderer[] _throwAreas=new LineRenderer[11];
         private ThrowPreview _drawnThrowPreview;
         public Vector2Int LandingCell { get; private set; } = new Vector2Int(-1,-1);
-        int _vaultVersion=-1,_vaultTick=-1;Entity _vaultActor;bool _vaultVisible;
+        Entity _vaultActor;
         private Zone _currentZone;
 
         public bool IsVisible => _lineRenderer != null && _lineRenderer.enabled;
@@ -100,16 +100,18 @@ namespace CavesOfOoo.Rendering
             if(state.Mode==WorldCursorMode.AbilityTarget)
             {
                 _lineRenderer.widthMultiplier = 0.12f;
-                int tick=TurnManager.Active?.TickCount??0;
-                if(_vaultActor==player&&CurrentCell.x==state.X&&CurrentCell.y==state.Y&&_vaultVersion==_currentZone.EntityVersion
-                    &&_vaultTick==tick&&_vaultVisible==cell.IsVisible)return;
-                _vaultActor=player;_vaultVersion=_currentZone.EntityVersion;_vaultTick=tick;_vaultVisible=cell.IsVisible;
-                CurrentCell=new Vector2Int(state.X,state.Y);
-                Cell landing=null;Entity target=null;string reason=null;
-                bool valid=cell.IsVisible&&VaultTargeting.TryPlan(player,_currentZone,state.X,state.Y,out landing,out target,out reason);
-                CurrentColor=valid?(target==null?QudColorParser.BrightYellow:QudColorParser.BrightRed):QudColorParser.Gray;
+                // Visibility can change without a turn or a zone version change. Recheck the
+                // small footprint and only redraw when the displayed result has changed.
+                bool valid = VaultTargeting.TryPreview(player, _currentZone, state.X, state.Y, out var landing, out var target);
+                var color = valid ? (target == null ? QudColorParser.BrightYellow : QudColorParser.BrightRed) : QudColorParser.Gray;
+                var destination = valid ? new Vector2Int(landing.X, landing.Y) : new Vector2Int(-1, -1);
+                if (_vaultActor == player && CurrentCell.x == state.X && CurrentCell.y == state.Y
+                    && CurrentColor == color && LandingCell == destination) return;
+                _vaultActor = player;
+                CurrentCell = new Vector2Int(state.X, state.Y);
+                CurrentColor = color;
+                LandingCell = destination;
                 DrawOutline(_lineRenderer,state.X,state.Y,CurrentColor);
-                LandingCell=valid?new Vector2Int(landing.X,landing.Y):new Vector2Int(-1,-1);
                 _landingRenderer.enabled=valid&&target!=null;
                 if(_landingRenderer.enabled)DrawOutline(_landingRenderer,landing.X,landing.Y,QudColorParser.BrightYellow);
                 return;
@@ -156,7 +158,7 @@ namespace CavesOfOoo.Rendering
         public void Clear()
         {
             HideThrowPreview();
-            _vaultActor=null;_vaultVersion=-1;LandingCell=new Vector2Int(-1,-1);
+            _vaultActor=null;LandingCell=new Vector2Int(-1,-1);
             if(_landingRenderer!=null)_landingRenderer.enabled=false;
             CurrentCell = new Vector2Int(-1, -1);
             CurrentColor = QudColorParser.Gray;

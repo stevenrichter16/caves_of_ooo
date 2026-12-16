@@ -17,7 +17,7 @@ namespace CavesOfOoo.Tests
         [SetUp] public void Setup()
         {
             AbilityClarityTestSupport.Reset();actor=AbilityClarityTestSupport.Actor();zone=new Zone();zone.AddEntity(actor,10,10);
-            for(int y=8;y<=12;y++)for(int x=8;x<=12;x++)zone.GetCell(x,y).IsVisible=true;
+            for(int y=8;y<=12;y++)for(int x=8;x<=12;x++)zone.GetCell(x,y).Explored=zone.GetCell(x,y).IsVisible=true;
             actor.GetPart<SkillsPart>().AddSkill(new Acrobatics_Vault());ability=actor.GetPart<ActivatedAbilitiesPart>().AbilityList.Find(a=>a.Command=="CommandVault");
             turns=new TurnManager();turns.AddEntity(actor);turns.ProcessUntilPlayerTurn();
             go=new GameObject("vault input fixture");input=go.AddComponent<InputHandler>();input.PlayerEntity=actor;input.CurrentZone=zone;input.TurnManager=turns;
@@ -102,6 +102,51 @@ namespace CavesOfOoo.Tests
                 Assert.True(cue.Active, "Counter: outside Vault the normal direction cue still works.");
             }
             finally { NativeGamepadInput.SetContext(GamepadInputContext.Menu); devices.TearDown(); }
+        }
+
+        sealed class ChangeOnDispatch : Part
+        {
+            public override string Name=>"VaultChangeOnDispatch";
+            public Action Change;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if(e.ID=="CommandVault") Change();
+                return true;
+            }
+        }
+
+        [TestCase("hidden")] [TestCase("lost sight")] [TestCase("changed on dispatch")]
+        [TestCase("new bystander")] [TestCase("empty on dispatch")] [TestCase("new origin")]
+        public void VaultObservation_NeverTransferAnAttackOrRevealAConcealedOccupant(string kind)
+        {
+            var npc=AbilityClarityTestSupport.Actor("unseen witness");
+            npc.Tags.Remove("Player");
+            if(kind!="new bystander")zone.AddEntity(npc,12,10);
+            if(kind=="hidden")npc.GetPart<RenderPart>().Visible=false;
+            var before=new ChangeOnDispatch { Change=()=>{
+                if(kind=="changed on dispatch") npc.GetPart<RenderPart>().Visible=false;
+                if(kind=="new bystander") zone.AddEntity(npc,12,10);
+                if(kind=="empty on dispatch") zone.RemoveEntity(npc);
+            }};
+            actor.AddPart(before);actor.Parts.Remove(before);actor.Parts.Insert(0,before);
+            int tick=turns.TickCount;
+            Call("TryActivateAbility",0);Cursor.SetPosition(12,10);Call("ConfirmVaultTarget");
+            if(kind=="hidden")
+            {
+                Assert.AreEqual("AwaitingDirection",typeof(InputHandler).GetField("_inputState",Flags).GetValue(input).ToString());
+                StringAssert.DoesNotContain("unseen witness",MessageLog.GetLast());
+                Assert.True(Cursor.Active);
+            }
+            else if(kind!="new bystander")
+            {
+                Assert.AreEqual("AwaitingAttackConfirm",typeof(InputHandler).GetField("_inputState",Flags).GetValue(input).ToString());
+                if(kind=="lost sight")npc.GetPart<RenderPart>().Visible=false;
+                if(kind=="new origin")zone.MoveEntity(actor,10,11);
+                Call("ResolveAttackConfirmation",true);
+            }
+            Assert.AreEqual(tick,turns.TickCount);
+            Assert.Zero(ability.CooldownRemaining);
+            Assert.AreEqual(kind=="new origin"?(10,11):(10,10),zone.GetEntityPosition(actor));
         }
 
         [Test] public void UnseenTargetCannotRevealOrAttack()

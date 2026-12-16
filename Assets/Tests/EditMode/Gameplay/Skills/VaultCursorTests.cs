@@ -14,6 +14,8 @@ namespace CavesOfOoo.Tests
             content=new HaulingContentScope();content.Seed(64);zone=new Zone();
             player=content.Factory.CreateEntity("Player");zone.AddEntity(player,10,10);
             player.GetStat("Agility").BaseValue=100;
+            for (int x=8;x<=12;x++) for (int y=8;y<=12;y++)
+                zone.GetCell(x,y).Explored=zone.GetCell(x,y).IsVisible=true;
         }
         [TearDown] public void Cleanup(){content.Dispose();}
         bool Cast(int x,int y)=>new Acrobatics_Vault().OnCommand(new SkillEventContext{Attacker=player,Zone=zone,TargetCell=zone.GetCell(x,y),Rng=new Random(64)});
@@ -45,6 +47,102 @@ namespace CavesOfOoo.Tests
             public override string Name=>"VaultLandingProbe";public Action Run;
             public override bool HandleEvent(GameEvent e){if(e.ID=="AfterMove")Run();return true;}
         }
+        [TestCase("frozen")] [TestCase("stun")] [TestCase("paralysis")]
+        [TestCase("sleep")] [TestCase("hibernation")] [TestCase("lacquer")]
+        [TestCase("root")] [TestCase("slip")] [TestCase("vanish")]
+        public void VaultObservation_LandingCanInterruptTheStrike(string change)
+        {
+            using var liquids=change=="lacquer"?new ShippedLiquidScope():null;
+            var enemy=content.Factory.CreateEntity("MarlbackScrabbler");
+            zone.AddEntity(enemy,12,10);
+            int hp=enemy.GetStatValue("Hitpoints");
+            player.AddPart(new LandingProbe { Run=()=>{
+                Effect effect=null;
+                switch(change)
+                {
+                    case "frozen": effect=new FrozenEffect(); break;
+                    case "stun": effect=new StunnedEffect(); break;
+                    case "paralysis": effect=new ParalyzedEffect(); break;
+                    case "sleep": effect=new AsleepByGasEffect(); break;
+                    case "hibernation": effect=new HibernatingEffect(); break;
+                    case "lacquer": effect=new LiquidCoveredEffect("held-breath-lacquer",30); break;
+                    case "root": effect=new RootedEffect(); break;
+                    case "slip": zone.MoveEntity(player,11,11); break;
+                    case "vanish": enemy.GetPart<RenderPart>().Visible=false; break;
+                }
+                if(effect!=null) player.ApplyEffect(effect,player,zone);
+            }});
+            Assert.True(Cast(12,10),"The leap already happened.");
+            Assert.AreEqual(change=="slip"?(11,11):(11,10),zone.GetEntityPosition(player));
+            if(change=="root") Assert.Less(enemy.GetStatValue("Hitpoints"),hp);
+            else
+            {
+                if(change!="slip"&&change!="vanish")
+                    Assert.True(player.GetPart<StatusEffectsPart>().IsActionBlocked(),"Fixture must actually prevent action.");
+                Assert.AreEqual(hp,enemy.GetStatValue("Hitpoints"),"An interrupted leap cannot finish its strike.");
+                if(change!="vanish") Assert.False(player.HasEffect<VaultPoiseEffect>());
+            }
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void VaultObservation_PoiseRequiresAClearLanding(bool slip)
+        {
+            player.AddPart(new LandingProbe { Run=()=>{
+                if(slip) zone.MoveEntity(player,10,10);
+                else player.ApplyEffect(new FrozenEffect(),player,zone);
+            }});
+            Assert.True(Cast(11,10));
+            Assert.False(player.HasEffect<VaultPoiseEffect>());
+            StringAssert.DoesNotContain("chosen landing",MessageLog.GetLast());
+        }
+
+        [TestCase(11, true)] [TestCase(12, true)] [TestCase(11, false)] [TestCase(12, false)]
+        public void VaultObservation_PreexistingLockDoesNotSpendTheSkill(int x, bool frozen)
+        {
+            var enemy=content.Factory.CreateEntity("MarlbackScrabbler");
+            zone.AddEntity(enemy,x,10);
+            int hp=enemy.GetStatValue("Hitpoints");
+            if (frozen) player.ApplyEffect(new FrozenEffect(),player,zone);
+            else player.ApplyEffect(new RootedEffect(),player,zone);
+            bool canStrike=!frozen && x==11;
+            Assert.AreEqual(canStrike,Cast(x,10));
+            Assert.AreEqual((10,10),zone.GetEntityPosition(player));
+            Assert.AreEqual(canStrike,enemy.GetStatValue("Hitpoints")<hp);
+            Assert.False(player.HasEffect<VaultPoiseEffect>());
+        }
+
+        [TestCase("frozen")] [TestCase("slip")] [TestCase("death")] [TestCase("clean")]
+        public void VaultObservation_DirectionOnlyUsesTheSameLandingRule(string kind)
+        {
+            player.AddPart(new LandingProbe { Run=()=>{
+                if (kind=="frozen") player.ApplyEffect(new FrozenEffect(),player,zone);
+                else if (kind=="slip") zone.MoveEntity(player,11,11);
+                else if (kind=="death") player.GetStat("Hitpoints").BaseValue=0;
+            }});
+            MessageLog.Clear();
+            Assert.True(new Acrobatics_Vault().OnCommand(new SkillEventContext {
+                Attacker=player,Zone=zone,DirectionX=1,DirectionY=0,Rng=new Random(64)
+            }));
+            Assert.AreEqual(kind=="clean",player.HasEffect<VaultPoiseEffect>());
+            if (kind!="clean") StringAssert.DoesNotContain("attacking opening",MessageLog.GetLast()??"");
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void VaultObservation_HiddenObstacleDoesNotChangePreviewButStillBlocks(bool crossing)
+        {
+            var wall=content.Factory.CreateEntity("StoneWall");
+            if (crossing) wall.AddPart(new SealedLibraryBarrierPart());
+            zone.AddEntity(wall,crossing?11:12,10);
+            wall.GetPart<RenderPart>().Visible=false;
+            Assert.True(VaultTargeting.TryPreview(player,zone,12,10,out var landing,out var target));
+            Assert.Null(target);
+            Assert.AreSame(zone.GetCell(12,10),landing);
+            Assert.False(Cast(12,10));
+            Assert.AreEqual((10,10),zone.GetEntityPosition(player));
+            wall.GetPart<RenderPart>().Visible=true;
+            Assert.False(VaultTargeting.TryPreview(player,zone,12,10,out _,out _));
+        }
+
         [TestCase("death")] [TestCase("displace")] [TestCase("target-moved")]
         public void LandingCallbacksCannotCauseStaleRemoteAttacks(string change)
         {

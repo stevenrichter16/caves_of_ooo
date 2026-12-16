@@ -1,3 +1,7 @@
+## December 16 · Vault, from aim to landing
+
+In an isolated North Works encounter the traveler learned Vault with earned points. Clearing the pool left a pursuing snake to spring the frost trap. Landing on it froze the traveler instead. The player no longer strikes through a full lock or gains an opening after slipping away. Hidden occupants no longer cause a red outline or a named attack question. All 810 focused tests passed. Five outcome saves and a separate traveler copy matched on Continue. No public package or change to the normal slot. [Play evidence](Verification/MachineSystems/CombatVault20261216/README.md)
+
 ## December 16 · What answered the miss?
 
 At Morrowfast, the traveler bought Scorch and Frost Retort on the existing save. Rejoinder killed the south snake, but both other skills used to claim hits afterward. All four elements now share the same checks for living participants, observed contact and actual loss. 708 focused passes, seven fresh Continue comparisons and an isolated traveler copy. Private Mac only. Next, check Vault targeting and landing. [Play evidence](Verification/MachineSystems/CombatRetort20261216/README.md)

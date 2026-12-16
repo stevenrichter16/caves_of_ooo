@@ -87,13 +87,14 @@ namespace CavesOfOoo.Skills
             return -1;
         }
 
-        internal static Entity CreatureAtPlacement(Zone zone, Entity actor, int x, int y)
+        internal static Entity CreatureAtPlacement(Zone zone, Entity actor, int x, int y, bool observedOnly = false)
         {
             foreach (var cell in zone.GetOccupiedCells(actor, x, y))
             {
                 if (cell == null) continue;
                 foreach (var entity in cell.Occupants)
-                    if (AbilityTargeting.IsCreatureTarget(entity, actor)) return entity;
+                    if ((!observedOnly || cell.ShowsOccupant(entity))
+                        && AbilityTargeting.IsCreatureTarget(entity, actor)) return entity;
             }
             return null;
         }

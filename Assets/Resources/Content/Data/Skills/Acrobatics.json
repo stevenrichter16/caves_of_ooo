@@ -44,7 +44,7 @@
           "Cost": 1,
           "Attribute": "Agility",
           "Minimum": "15",
-          "Description": "Choose a visible tile within 2 cells. Leap to an empty tile, or land one cell short of a creature and make one melee strike. Red outlines the attack target; yellow outlines your landing. The landing must be clear. Gain +2 accuracy for one adjacent melee roll, spent even on a miss; unused poise lasts 2 turns. Landing hazards still apply. Cooldown 15.",
+          "Description": "Leap up to 2 cells. Yellow marks your landing. Aim at a visible creature in red to land one cell short and strike. Landing hazards still apply. If you slip away or cannot act, you lose the strike and bonus. Otherwise gain +2 accuracy on your next adjacent melee roll, hit or miss, for up to 2 turns. Cooldown 15.",
           "Foreground": "g",
           "Detail": "G"
         }

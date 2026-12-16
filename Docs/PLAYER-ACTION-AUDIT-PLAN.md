@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At North Works, compare Vault over and onto a known trap. Check the yellow landing, red target, movement, cancellation and recovery. On a visible tile with an unseen creature, can the cursor accidentally disclose an occupant? Verify it in play before making changes.
+At North Works, check Charging Strike on the same frost trap. When movement is interrupted, is a later contact hit anyway? Compare a clear charge, a movement-only hold, an adjacent opponent and a bystander. Check the actual equipped capability and save a paid landing. Then rotate to a different combat family.
+
+## December 16 · Vault, from aim to landing
+
+**Attempt.** Aim Vault at a snake beyond an armed spring trap. **Before.** A hidden snake got a red outline and a frozen traveler could hit it. Slipping back could award poise and claim a clean landing. **Change.** Hide undisclosed contacts, recheck the selected creature through confirmation and dispatch, and grant the opening only after a successful landing. **Example.** Jumping over the trap let a pursuer trigger it. Targeting across it put the traveler on the trap and interrupted the strike. A direct adjacent strike still worked. **Evidence.** All 810 focused tests passed. Five outcome saves and a separate traveler copy matched on Continue. Keyboard and virtual controller in a private Mac player. Concealment was controlled. Mouse, physical controller and full regression remain open. [Play evidence](Verification/MachineSystems/CombatVault20261216/README.md)
 
 ## December 16 · What answered the miss?
 
