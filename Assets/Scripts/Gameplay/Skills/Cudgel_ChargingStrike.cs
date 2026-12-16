@@ -36,13 +36,17 @@ namespace CavesOfOoo.Skills
     /// so it gets its own on-hit proc roll too -- same fix already applied
     /// to <see cref="Cudgel_Slam"/> / <see cref="Cudgel_GroundPound"/>.</para>
     /// </summary>
-    public class Cudgel_ChargingStrike : BaseSkillPart
+    public class Cudgel_ChargingStrike : BaseSkillPart, IApproachAttackSkill
     {
         public override string Name => nameof(Cudgel_ChargingStrike);
 
         public const int COOLDOWN = 30;
         public const int CHARGE_DISTANCE = 3;
         public const int CHARGE_DAMAGE_BONUS_PERCENT = 50;
+
+        public int ApproachDistance => CHARGE_DISTANCE;
+        public MeleeWeaponPart ApproachWeapon(Entity actor) => SkillCombatHelpers.FindEquippedWeaponOfClass(actor,"Cudgel");
+        public bool CanAttemptAttack(Entity actor, Entity target) => ApproachWeapon(actor) != null;
 
         public override ActivatedAbilitySpec DeclareActivatedAbility(Entity actor)
         {
@@ -70,7 +74,7 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
-            var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Cudgel");
+            var weapon = ApproachWeapon(actor);
             if (weapon == null)
             {
                 MessageLog.Add(actor.HasTag("Player") ? "Equip a cudgel-class weapon to use Charging Strike."
@@ -112,8 +116,18 @@ namespace CavesOfOoo.Skills
                 if (cell == null) break;
 
                 // Creature in path? Stop one short, set as target.
-                var creature = MultiCellAbilityQueries.CreatureAtPlacement(ctx.Zone, actor, nx, ny);
-                if (creature != null) { hitTarget = creature; contact = cell; break; }
+                var creature = MultiCellAbilityQueries.CreatureAtPlacement(ctx.Zone, actor, nx, ny, out var edge);
+                if (creature != null)
+                {
+                    // The real first contact can differ from what was visible.
+                    // In that case stop just as for an obstruction, without naming it.
+                    if (ctx.AttackIntent == null || ctx.AttackIntent.AllowsContact(creature,edge))
+                    {
+                        hitTarget = creature;
+                        contact = edge;
+                    }
+                    break;
+                }
 
                 if (cell.IsSolid()) break; // wall — actor stops here
 
@@ -127,7 +141,8 @@ namespace CavesOfOoo.Skills
                 // next BeforeMove. A full lock cancels that swing, a root alone does not.
                 if (!SkillCombatHelpers.IsPlacedSkillOwner(actor, ctx.Zone)) return true;
                 if (ctx.Zone.GetEntityPosition(actor) != (nx, ny)
-                    || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true)
+                    || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
+                    || ctx.AttackIntent?.CanContinueApproach(cell,CHARGE_DISTANCE-step-1) == false)
                 {
                     if (actor.HasTag("Player")) MessageLog.Add("Your charge stops before you can strike.");
                     return true;

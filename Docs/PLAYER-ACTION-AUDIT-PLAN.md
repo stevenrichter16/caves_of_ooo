@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check Charging Strike on a route through a visible bystander and into a concealed or changed contact. Preserve open-ground travel, explicit confirmation, free refusal before a step and the turn cost of movement already made. Compare the ordinary step or asking someone to move aside, then rotate to another family.
+Rotate to defensive magic. At North Works, can the traveler tell what Ward Gleam will cleanse, what stays on the traveler or in the pack, and when casting is free? Compare worn and carried gear, a clean set and the same effect on the traveler. Check both ways of learning it and any equivalent power before widening the rule.
+
+## December 16 · Who is in the way?
+
+**Attempt.** Charge west in the rental yard. **Before.** The traveler hit Darret without warning. At North Works the same input killed an unseen sari-snake and gave 42 XP. **Fix.** Ask before moving toward a visible friend or bystander. Never transfer that approval to a different creature. Keep an unoccupied path useful for travel. A hidden body can stop the traveler without being struck or named. **Example.** Cancel at no cost and ask Darret to step aside, or accept the attack. A real step still costs the turn and starts recovery even if a temporary grant ends during movement. The skill book explains the choice before purchase. [Coverage, play and limits](Verification/MachineSystems/CombatApproach20261216/README.md).
 
 ## December 16 · What took the last few HP?
 

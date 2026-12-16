@@ -331,6 +331,10 @@ namespace CavesOfOoo.Skills
             System.Random rng, int directionX, int directionY,
             Cell sourceCell, Cell targetCell, int range,
             out bool blocksTurnAdvance)
+            => RouteSkillCommand(command,zone,rng,directionX,directionY,sourceCell,targetCell,range,null,out blocksTurnAdvance);
+
+        private bool RouteSkillCommand(string command, Zone zone, System.Random rng, int directionX, int directionY,
+            Cell sourceCell, Cell targetCell, int range, DirectedAttackIntent intent, out bool blocksTurnAdvance)
         {
             blocksTurnAdvance = false;
             if (string.IsNullOrEmpty(command) || ParentEntity == null) return false;
@@ -370,6 +374,7 @@ namespace CavesOfOoo.Skills
                     Zone = zone, Rng = rng ?? new System.Random(),
                     DirectionX = directionX, DirectionY = directionY,
                     SourceCell = sourceCell, TargetCell = targetCell,
+                    AttackIntent = intent,
                     Range = range,
                 };
                 bool consumed = skill.OnCommand(ctx);
@@ -392,7 +397,7 @@ namespace CavesOfOoo.Skills
                 // OnCommand could zero it out was false — this line
                 // used to overwrite whatever OnCommand set.
                 if (consumed)
-                    ability.CooldownRemaining = ability.MaxCooldown;
+                    CommitSkillCooldown(abilities,skill,command,ability);
 
                 return consumed;
             }
@@ -405,6 +410,30 @@ namespace CavesOfOoo.Skills
             EmitCommandRejectedDiag(command, skill: null,
                 reason: "no_match", cooldownRemaining: 0);
             return false;
+        }
+
+        // Entry effects can end an equipment grant while OnCommand is still
+        // running. RemoveSkill then saved the pre-action value. Pay only on
+        // success, wherever this actor now holds that same ability.
+        private void CommitSkillCooldown(ActivatedAbilitiesPart abilities, BaseSkillPart skill,
+            string command, ActivatedAbility original)
+        {
+            original.CooldownRemaining = original.MaxCooldown;
+            if (abilities.GetAbility(original.ID) == original || skill is ThrowingSkillPart
+                || original.MaxCooldown <= 0) return;
+
+            var type = skill.GetType();
+            var current = SkillList.Find(candidate => candidate?.GetType() == type);
+            if (current != null)
+            {
+                var replacement = abilities.GetAbility(current.ActivatedAbilityID);
+                if (replacement != null && replacement.Command == command)
+                    replacement.CooldownRemaining = Math.Max(replacement.CooldownRemaining,original.MaxCooldown);
+                return;
+            }
+
+            var detached = DetachedSkills.Find(s => s.SkillClass == type.Name && s.AbilityID == original.ID);
+            if (detached != null) detached.Cooldown = Math.Max(detached.Cooldown,original.MaxCooldown);
         }
 
         // ── Diag plumbing for skill activation (added post-bug-fix) ──────
@@ -526,7 +555,7 @@ namespace CavesOfOoo.Skills
 
             var intent = e.GetParameter<DirectedAttackIntent>("DirectedAttackIntent");
             var vault = e.GetParameter<VaultIntent>("VaultIntent");
-            if ((intent != null && !intent.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell, dx, dy))
+            if ((intent != null && (intent.NeedsConfirmation || !intent.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell, dx, dy)))
                 || (vault != null && !vault.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell)))
             {
                 MessageLog.Add("The situation changed. Choose your target again.");
@@ -540,8 +569,8 @@ namespace CavesOfOoo.Skills
             // refused (no target / no ink / …). InputHandler keeps the
             // reason, supplies a fallback for silent commands and does
             // not end the turn.
-            if (TryRouteSkillCommand(e.ID, zone, rng, dx, dy,
-                    sourceCell, targetCell, range, out bool blocksTurnAdvance))
+            if (RouteSkillCommand(e.ID, zone, rng, dx, dy,
+                    sourceCell, targetCell, range, intent, out bool blocksTurnAdvance))
             {
                 e.Handled = true;
                 // M0 S3 — FX/turn interlock. Same parameter, same

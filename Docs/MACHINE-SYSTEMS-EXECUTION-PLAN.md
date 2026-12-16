@@ -1,3 +1,7 @@
+## December 16 · Who is in the way?
+
+Charging Strike now asks before moving toward a visible nonhostile creature. Canceling was free, and the ordinary request to step aside worked. A hidden or replaced contact received no attack. A skill removed during a paid step kept its cooldown through Continue and restoration. The wider rerun passed 1,302 focused checks with one opt-in writer skipped. All eight carriers, seven encounter reloads, two simulated skill interruptions with reloads and a separate traveler copy are covered in [the play record](Verification/MachineSystems/CombatApproach20261216/README.md). Private Mac only. The public build remains d77ca9942. Next check Ward Gleam against equipped gear, carried spares and the traveler.
+
 ## December 16 · What took the last few HP?
 
 North Works showed a 12-point Backstab bonus after the target had only 2 HP left and XP had already appeared. Charging Strike, Backstab, Slam, Ground Pound and both material bonuses now report at the HP change. All 1,012 focused tests passed, including 36 skill and item combinations. Six encounter reloads and a separate traveler copy matched. Private Mac only. The original save files matched their recorded hashes. The next trial concerns bystanders and hidden contacts along a charge. [Play evidence](Verification/MachineSystems/CombatBonus20261216/README.md)

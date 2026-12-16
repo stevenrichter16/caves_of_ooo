@@ -100,6 +100,8 @@ namespace CavesOfOoo.Skills
         /// command. Self-centered powers (novas, auras) radiate from
         /// here.</summary>
         public Cell SourceCell;
+        // Transient input only, retained through movement reactions during this command.
+        internal DirectedAttackIntent AttackIntent;
 
         /// <summary>The player-chosen cell for
         /// <see cref="AbilityTargetingMode.AdjacentCell"/> powers; null

@@ -1,3 +1,7 @@
+## December 16 · Who is in the way?
+
+The rental yard now offers a choice before Charging Strike would hit a bystander. Cancel and ask for space, or approve that particular contact. At North Works an unseen creature can block the same movement without giving the player a free attack or a name. This changes player combat only. Route, machine and delivery acceptance remain as recorded. [Play evidence](Verification/MachineSystems/CombatApproach20261216/README.md).
+
 ## December 16 · What took the last few HP?
 
 A visible impact has a common reporting rule for skill and item damage. Material bonuses now recognize the visible edge of a creature and stay quiet for an undisclosed target. No machine, pickup, vendor or delivery status changed. [Play evidence](Verification/MachineSystems/CombatBonus20261216/README.md)

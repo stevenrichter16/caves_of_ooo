@@ -111,6 +111,22 @@ namespace CavesOfOoo.Tests
             StringAssert.DoesNotContain("Would clear", AbilityClarityTestSupport.Skill(actor, power.Name));
         }
 
+        [Test] public void ChargingStrikeDescribesTheVisibleContactAndConfirmationBeforeAndAfterLearning()
+        {
+            var actor = AbilityClarityTestSupport.Actor();
+            var skill = new Cudgel_ChargingStrike();
+            string before = AbilityClarityTestSupport.Skill(actor,skill.Name);
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(skill));
+            foreach (string text in new[] { before, AbilityClarityTestSupport.Ability(actor,skill.ActivatedAbilityID) })
+            {
+                StringAssert.Contains("up to " + Cudgel_ChargingStrike.CHARGE_DISTANCE + " cells",text);
+                StringAssert.Contains("first creature",text);
+                StringAssert.Contains("see",text);
+                StringAssert.Contains("confirm",text.ToLowerInvariant());
+                StringAssert.Contains(Cudgel_ChargingStrike.CHARGE_DAMAGE_BONUS_PERCENT + "%",text);
+            }
+        }
+
         [TestCase(true)] [TestCase(false)]
         public void AdjacentStrikeDescriptionsMatchAttemptsAndConditionsBeforeAndAfterLearning(bool shank)
         {

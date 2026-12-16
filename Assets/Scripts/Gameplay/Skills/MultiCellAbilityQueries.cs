@@ -88,13 +88,47 @@ namespace CavesOfOoo.Skills
         }
 
         internal static Entity CreatureAtPlacement(Zone zone, Entity actor, int x, int y, bool observedOnly = false)
+            => CreatureAtPlacement(zone, actor, x, y, out _, observedOnly);
+
+        internal static Entity CreatureAtPlacement(Zone zone, Entity actor, int x, int y, out Cell contact, bool observedOnly = false)
         {
+            contact = null;
             foreach (var cell in zone.GetOccupiedCells(actor, x, y))
             {
                 if (cell == null) continue;
                 foreach (var entity in cell.Occupants)
                     if ((!observedOnly || cell.ShowsOccupant(entity))
-                        && AbilityTargeting.IsCreatureTarget(entity, actor)) return entity;
+                        && AbilityTargeting.IsCreatureTarget(entity, actor))
+                    {
+                        contact = cell;
+                        return entity;
+                    }
+            }
+            return null;
+        }
+
+        // Only inspect what the traveler can see. An empty plan permits
+        // movement. The actual move still checks every physical occupant.
+        internal static Entity VisibleApproach(Zone zone, Entity actor, Cell start,
+            int dx, int dy, int steps, out Cell contact)
+        {
+            contact = null;
+            for (int step = 1; step <= steps; ++step)
+            {
+                int x = start.X + dx * step, y = start.Y + dy * step;
+                if (!zone.InBounds(x,y)) break;
+                var body = CreatureAtPlacement(zone,actor,x,y,out var edge,observedOnly:true);
+                if (body != null)
+                {
+                    if (!WorldResourceActions.DisclosedGroundOccupant(body,zone,edge)
+                        || !SkillCombatHelpers.IsPlacedSkillOwner(body,zone)) break;
+                    contact = edge;
+                    return body;
+                }
+                if (actor.GetPart<StatusEffectsPart>()?.CanActWhileHeld() == true) break;
+                foreach (var cell in zone.GetOccupiedCells(actor,x,y))
+                    if (cell == null || !cell.IsVisible || !cell.Explored) return null;
+                if (!zone.CanPlaceFootprintForView(actor,x,y,observedOnly:true)) break;
             }
             return null;
         }

@@ -4440,6 +4440,7 @@ namespace CavesOfOoo.Rendering
 
             // Never fall through to the dialogue attack. The original command
             // owns equipment checks, provocation, effects, time and cooldown.
+            request.Confirm();
             DispatchAbilityCommand(request.Ability, request.Source, request.DX, request.DY, request.Selection, request);
         }
 

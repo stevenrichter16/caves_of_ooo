@@ -1,3 +1,7 @@
+## December 16 · Who is in the way?
+
+For an action that can move first and hit later, allow travel without a target. Only the visible first creature can be selected for a strike. Confirm a nonhostile contact before the first step. Check the same creature, position, relationship, equipment and skill again as the traveler moves. An interruption preserves the time already spent, including recovery on a temporarily lost skill. [Charging Strike examples](Verification/MachineSystems/CombatApproach20261216/README.md).
+
 ## December 16 · What took the last few HP?
 
 Show each separate loss of HP at the instant it happens. A skill or item can cause two hits, another reaction, healing or no loss at all. The report belongs to that one hit and what the traveler could see. Keep reaction rules and item effects separate from presentation. [Play evidence](Verification/MachineSystems/CombatBonus20261216/README.md)

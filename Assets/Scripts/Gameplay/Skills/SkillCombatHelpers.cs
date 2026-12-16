@@ -16,6 +16,13 @@ namespace CavesOfOoo.Skills
         string MissingRequirement(Entity actor);
     }
 
+    // A line of travel can be useful even when nobody is in it.
+    public interface IApproachAttackSkill : IDirectedAttackSkill
+    {
+        int ApproachDistance { get; }
+        MeleeWeaponPart ApproachWeapon(Entity actor);
+    }
+
     public abstract class AdjacentWeaponSkill : BaseSkillPart, IDirectedAttackSkill
     {
         protected abstract string WeaponAttribute { get; }
@@ -40,7 +47,11 @@ namespace CavesOfOoo.Skills
         public readonly string Command;
         readonly IDirectedAttackSkill skill;
         readonly bool hostile, ready;
-        public bool NeedsConfirmation => !hostile && ready;
+        readonly MeleeWeaponPart approachWeapon;
+        readonly Cell targetAnchor;
+        bool confirmed;
+        public bool NeedsConfirmation => Target != null && !hostile && ready && !confirmed;
+        internal void Confirm() => confirmed = true;
 
         private DirectedAttackIntent(Entity actor, Zone zone, Cell source, Cell selection, int dx, int dy, Cell contact, Entity target,
             ActivatedAbility ability, IDirectedAttackSkill attack)
@@ -56,8 +67,13 @@ namespace CavesOfOoo.Skills
             Ability = ability;
             Command = ability.Command;
             skill = attack;
-            hostile = FactionManager.IsHostile(actor, target);
-            ready = attack.CanAttemptAttack(actor, target);
+            hostile = target != null && FactionManager.IsHostile(actor, target);
+            ready = target != null && attack.CanAttemptAttack(actor, target);
+            if (attack is IApproachAttackSkill approach)
+            {
+                approachWeapon = approach.ApproachWeapon(actor);
+                targetAnchor = target == null ? null : zone.GetEntityCell(target);
+            }
         }
 
         public static DirectedAttackIntent Choose(Entity actor, Zone zone, Cell source, Cell selection, int dx, int dy,
@@ -68,6 +84,19 @@ namespace CavesOfOoo.Skills
                 || dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx == 0 && dy == 0)) return null;
             Cell contact;
             Entity target;
+            if (skill is IApproachAttackSkill approach)
+            {
+                if (ability.TargetingMode != AbilityTargetingMode.DirectionLine || selection != null
+                    || !SkillCombatHelpers.IsPlacedSkillOwner(actor,zone)) return null;
+                // Let the skill itself explain an equipment or incapacitation
+                // refusal. Do not name a bystander during an impossible action.
+                target = null;
+                contact = null;
+                if (approach.ApproachWeapon(actor) != null && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true)
+                    target = MultiCellAbilityQueries.VisibleApproach(zone,actor,source,dx,dy,approach.ApproachDistance,out contact);
+                reason = null;
+                return new DirectedAttackIntent(actor,zone,source,null,dx,dy,contact,target,ability,skill);
+            }
             if (skill is IReachAttackSkill line)
             {
                 if (ability.TargetingMode != AbilityTargetingMode.DirectionLine || selection != null) return null;
@@ -114,13 +143,34 @@ namespace CavesOfOoo.Skills
         {
             if (actor != Actor || zone != Zone || command != Command || Source != source || Selection != selection
                 || dx != DX || dy != DY || Ability.Command != Command) return false;
-            var skills = actor.GetPart<SkillsPart>();
-            if (skills == null || !ReferenceEquals(skills.FindCommandSkill(Command, out var entry), skill)
-                || entry != Ability) return false;
+            if (!StillOwnsCommand()) return false;
             var now = Choose(actor, zone, source, selection, dx, dy, Ability, skill, out _);
             return now != null && now.Contact == Contact && now.Target == Target
+                && now.targetAnchor == targetAnchor && now.approachWeapon == approachWeapon
                 && now.hostile == hostile && now.ready == ready;
         }
+
+        bool StillOwnsCommand()
+        {
+            var skills = Actor.GetPart<SkillsPart>();
+            return skills != null && ReferenceEquals(skills.FindCommandSkill(Command, out var entry), skill)
+                && entry == Ability && Ability.Command == Command && Ability.IsUsable;
+        }
+
+        // An entry event may move a bystander, change allegiance or remove
+        // equipment. No consent transfers to a new contact during the move.
+        internal bool CanContinueApproach(Cell current, int remaining)
+        {
+            if (skill is not IApproachAttackSkill approach || NeedsConfirmation || !StillOwnsCommand()
+                || approach.ApproachWeapon(Actor) != approachWeapon || Zone.GetEntityCell(Actor) != current) return false;
+            if (Target == null) return true; // An empty path grants no strike.
+            var next = MultiCellAbilityQueries.VisibleApproach(Zone,Actor,current,DX,DY,remaining,out var edge);
+            return next == Target && edge == Contact && Zone.GetEntityCell(Target) == targetAnchor
+                && FactionManager.IsHostile(Actor,Target) == hostile && skill.CanAttemptAttack(Actor,Target);
+        }
+
+        internal bool AllowsContact(Entity encountered, Cell edge) =>
+            !NeedsConfirmation && ready && Target == encountered && Contact == edge;
     }
 
     /// <summary>
