@@ -936,15 +936,16 @@ namespace CavesOfOoo.Core
         // local to this HP change so nested damage and healing cannot inherit it.
         internal readonly struct DamageLossText
         {
-            private readonly string _subject, _kind;
+            private readonly string _subject, _kind, _from;
 
             private readonly bool _enhancement;
 
-            public DamageLossText(string subject, string kind, bool enhancement = false)
+            public DamageLossText(string subject, string kind, bool enhancement = false, string from = null)
             {
                 _subject = subject;
                 _kind = kind;
                 _enhancement = enhancement;
+                _from = from;
             }
 
             public static DamageLossText ForSkill(Entity attacker, Entity target, Zone zone, string kind)
@@ -966,7 +967,8 @@ namespace CavesOfOoo.Core
                     return;
                 }
                 string kind = _kind == null ? "" : " " + _kind;
-                MessageLog.Add($"{_subject} takes {amount}{kind} damage.");
+                string origin = _from == null ? "" : " from " + _from;
+                MessageLog.Add($"{_subject} takes {amount}{kind} damage{origin}.");
             }
         }
 

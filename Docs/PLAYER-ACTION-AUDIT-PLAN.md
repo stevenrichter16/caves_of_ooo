@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check injury and healing from liquid coatings. Compare a harmful coating with the same liquid on the ground, natural recovery, a resisted dose and a non-damaging coating. Use the six shipped signed per-turn definitions and a fresh Continue. Keep contact with a gas cloud separate.
+Try fighting empty-handed. Compare two empty hands, a torch or shield and one free hand, and ordinary held gear. Check what actually made contact, what the log says, time spent, a refused attack and Continue. Protect natural attacks on other creatures. Revisit occupied escape attempts separately.
+
+## December 16 · Why am I still losing HP on dry ground?
+
+**Attempt.** Step out of mire and wait on the bank. **Before.** The log stopped at first contact even though HP kept dropping. A lethal coating could also identify an unseen source. **Change.** Report each visible loss or gain from the active coating and protect hidden identities. **Example.** After leaving the mire, Continue restored 37 HP and the remaining coating. The next two ticks showed 1 damage each. The injury stopped when the coating dried. [Play record and limits](Verification/MachineSystems/CombatCoating20261216/README.md).
 
 ## December 16 · Can a grip come back after a shove?
 

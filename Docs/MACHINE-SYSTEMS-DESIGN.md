@@ -1,3 +1,7 @@
+## December 16 · Why am I still losing HP on dry ground?
+
+Liquid contact and a coating on a creature have different lifetimes. A harmful coating reports its own HP loss after resistance, keeping finite spill credit. Restorative coatings report only the visible gain. Neither a resisted dose nor healing at full health inserts a false change. [Play record and limits](Verification/MachineSystems/CombatCoating20261216/README.md).
+
 ## December 16 · Can a grip come back after a shove?
 
 Holding someone requires continued contact and the ability to act. Rooting the holder leaves its grip intact. A paired haul checks both landings and preserves the first move if the second becomes impossible. This keeps the same rule for ordinary movement, forced movement and the two Riverwardens. [Play record and limits](Verification/MachineSystems/CombatGrip20261216/README.md).

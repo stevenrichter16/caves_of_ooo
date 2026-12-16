@@ -1,3 +1,7 @@
+## December 16 · Why am I still losing HP on dry ground?
+
+Sodden gives a traveler a practical comparison. Stepping back onto the bank ends contact with a pool. Bog mire already on the traveler can still hurt them. The log now identifies that cause through drying and Continue. Adjacent ordinary water left the same traveler at 40 HP. [Play record and limits](Verification/MachineSystems/CombatCoating20261216/README.md).
+
 ## December 16 · Can a grip come back after a shove?
 
 A close encounter now gives terrain a visible role. An open square behind the holder lets a shove break its grip. A blocked shove leaves it holding on. A traveler without a spell can try Strength once per tick or fight in place. Both Riverwardens use the same rules for contact and the route to water. [Play record and limits](Verification/MachineSystems/CombatGrip20261216/README.md).

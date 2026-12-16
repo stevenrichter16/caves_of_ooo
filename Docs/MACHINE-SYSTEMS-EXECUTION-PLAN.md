@@ -1,3 +1,7 @@
+## December 16 · Why am I still losing HP on dry ground?
+
+All six harmful or restorative liquid coatings now report visible HP changes. Checked all 30 liquid definitions, including 24 without a signed health tick. 910 focused passes, one optional generator skipped. Private Mac only. Next compare ordinary empty-hand and offhand attacks. [Play record and limits](Verification/MachineSystems/CombatCoating20261216/README.md).
+
 ## December 16 · Can a grip come back after a shove?
 
 A successful separation or a full disable ends the grip. The holder cannot reclaim it just by walking back. Two-body hauls recheck the second destination after the first landing. The final focused run had 1,223 passes and one optional generator skipped. Private Mac only. Next compare harmful and restorative liquid coatings. [Play record and limits](Verification/MachineSystems/CombatGrip20261216/README.md).

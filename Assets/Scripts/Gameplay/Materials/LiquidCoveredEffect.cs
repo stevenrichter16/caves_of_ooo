@@ -303,7 +303,8 @@ namespace CavesOfOoo.Core
                 if (!string.IsNullOrEmpty(def.PerTurnDamage.Type))
                     dmg.AddAttribute(def.PerTurnDamage.Type);
                 var zone = context?.GetParameter<Zone>("Zone");
-                CombatSystem.ApplyDamage(target, dmg, FiniteLiquidFilmPart.ResolveSource(zone, SourceActorId), zone);
+                var source = FiniteLiquidFilmPart.ResolveSource(zone, SourceActorId);
+                ApplyPeriodicDamage(target, dmg, source, zone, kind: null, reportZero: false, coating: LiquidName);
                 return;
             }
 
@@ -316,10 +317,14 @@ namespace CavesOfOoo.Core
             int heal = -amt;
             var hp = target.GetStat("Hitpoints");
             if (hp == null) return;
+            int visibleBefore = hp.Value;
             int before = hp.BaseValue;
             int after = System.Math.Min(before + heal, hp.Max);
             int gained = after - before;
             hp.BaseValue = after;
+            int recovered = hp.Value - visibleBefore;
+            if (recovered > 0 && MessageLog.CanObserve(target))
+                MessageLog.Add($"{target.GetDisplayName()} recovers {recovered} HP from {LiquidName}.");
             Diag.Record("liquid", "HealTick", actor: target, target: null,
                 payload: new { liquidId = LiquidId, requested = heal, gained,
                                hpBefore = before, hpAfter = after });
