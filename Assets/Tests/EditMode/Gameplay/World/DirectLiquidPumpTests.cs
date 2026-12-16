@@ -505,7 +505,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(ActionTime.OneAction, fill.Time);
             Assert.AreEqual(ToolGroups.Fill, fill.Group);
             CollectionAssert.AreEqual(new[] { (53, 2) }, fill.TargetCells);
-            Assert.True(fill.Display.StartsWith("fill with bog mire (53,2)"));
+            StringAssert.StartsWith("fill with bog mire (east)", fill.Display);
             string hint = $"Draw {12 - flaskVolume} bog mire. {flaskVolume} left in the source.";
             Assert.AreEqual(hint, fill.Hint);
             Assert.AreEqual(hint, Actions(flask).Single(a => a.Command == command).Hint);

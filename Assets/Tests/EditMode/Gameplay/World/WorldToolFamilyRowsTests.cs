@@ -53,6 +53,10 @@ namespace CavesOfOoo.Tests
             var tray = Tray(); Assert.IsEmpty(Rows(11, 10, "FillLiquid"), "no vessel carried"); var flask = Flask(0, "water", 12);
             var rows = Rows(11, 10, "FillLiquid"); Assert.AreEqual(1, rows.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); Assert.AreSame(flask, rows[0].Via);
             Assert.AreEqual("FillLiquidVessel|" + Id(tray) + "|oil", rows[0].Command, "the very command the pack row runs"); StringAssert.Contains("tray", rows[0].Display); Assert.IsEmpty(Rows(12, 10, "FillLiquid"));
+            var packed = Actions(flask).Single(a => a.Command == rows[0].Command);
+            Assert.AreEqual("fill with oil from tray (east)", packed.Display);
+            StringAssert.StartsWith(packed.Display, rows[0].Display);
+            Assert.AreEqual("Draw 12 oil. 0 left in the tray.", rows[0].Hint);
             Assert.True(ChooseRow(rows[0], 11, 10), string.Join("|", MessageLog.GetRecent(3))); Assert.AreEqual(12, Units(flask));
         }
 

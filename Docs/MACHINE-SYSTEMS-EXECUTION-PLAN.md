@@ -1,3 +1,7 @@
+## December 15 · Filling a flask at the peat bank
+
+At the Sodden bank the same tonic flask could take four water west from the pack or four bog mire northwest through C. Fresh Continue preserved both alternatives separately. A drink and a one-measure top-up left 65 water. All 890 focused cases passed. Independent reviews and isolated traveler Continue complete. Private player only. [Play evidence](Verification/MachineSystems/FlaskBank20261215/README.md)
+
 ## December 15 · Moving a young crop by direction
 
 In the Sodden, moving the young sumpsieve southeast after watering preserved the same crop through Continue. An alternative move to the south saved the last measure in the flask and caught the current shower. All 643 focused EditMode cases passed. Private Mac only. [Play evidence](Verification/MachineSystems/TransplantDirection20261215/README.md)

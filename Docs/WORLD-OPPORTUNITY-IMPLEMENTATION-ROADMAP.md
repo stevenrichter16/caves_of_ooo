@@ -1,3 +1,7 @@
+## December 15 · Filling a flask at the peat bank
+
+One visible edge is enough to identify a reachable supply. Multiple edges of one pool share stock. The selected contact sets the direction shown through C. The exact supply and liquid still control payment. This is a field interaction and changes no machine acceptance gate. [Play evidence](Verification/MachineSystems/FlaskBank20261215/README.md)
+
 ## December 15 · Moving a young crop by direction
 
 The rain allowance stays with the soil, while growth and moisture travel with the crop. In one shower the original plot stayed dry after a wait and an unspent southern plot provided nine more moist rounds after the move. This uses the existing weather rules. [Play evidence](Verification/MachineSystems/TransplantDirection20261215/README.md)

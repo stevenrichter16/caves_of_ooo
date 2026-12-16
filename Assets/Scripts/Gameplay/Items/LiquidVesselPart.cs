@@ -85,7 +85,7 @@ namespace CavesOfOoo.Core
                 DouseWorldActions.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
                 ProofingCoatActions.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
                 LiquidVesselService.AddActions(actor, ParentEntity, actor?.SpatialZone,
-                    e.GetParameter<InventoryActionList>("Actions"));
+                    e.GetParameter<InventoryActionList>("Actions"), e.GetParameter<Cell>("WorldToolCell"));
                 return true;
             }
             if (e.ID != "InventoryAction") return true;

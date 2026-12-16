@@ -1,3 +1,7 @@
+## December 15 · Filling a flask at the peat bank
+
+A flask shows the liquid and the direction of a reachable, visible edge. C uses the edge you pointed at. The pack offers one choice per supply. Trays identify themselves and preview the amount left. A player with one empty glass can decide what to bring along before spending anything. [Play evidence](Verification/MachineSystems/FlaskBank20261215/README.md)
+
 ## December 15 · Moving a young crop by direction
 
 Young crops now name the receiving bed from the traveler’s position. Standing on a suitable bed gives an underfoot option. The menu keeps the exact plot and existing one-turn transfer. An active shower can reach a crop moved to a bed with an unused rain allowance. [Play evidence](Verification/MachineSystems/TransplantDirection20261215/README.md)

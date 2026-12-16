@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-At the Sodden bank, can I tell which nearby source will fill the empty tonic flask from my pack or C? Reuse the recorded choice between water and mire. Compare the labels and exact draw from a pool edge, underfoot and beside a collecting tray. Check shared supplies and hidden contacts.
+Check a waterskin beside several fresh pools. Can the pack choose the same supply as C and leave the others alone? Compare named sources, hidden or dry banks, one pool with several edges and a lone source.
+
+## December 15 · Filling a flask at the peat bank
+
+The flask showed coordinates for both nearby liquids. Both entry points now name the direction and preview what will remain. Five measured vessels covered across registered liquids. Tray, shared edge, hidden contact and same-liquid neighbors covered in native tests. Sheet 104. [Play evidence](Verification/MachineSystems/FlaskBank20261215/README.md)
 
 ## December 15 · Moving a young crop by direction
 

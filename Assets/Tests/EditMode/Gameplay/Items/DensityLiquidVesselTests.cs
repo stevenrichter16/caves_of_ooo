@@ -325,12 +325,60 @@ namespace CavesOfOoo.Tests
    zone.GetCell(12, 10).IsVisible = false;
    AssertAmount(pool, "7 measures of oil remain.", edge);
    var packRow = InventorySystem.GetActions(actor, flask).Single(a => a.Name == "FillLiquid");
-   StringAssert.Contains("(11,10)", packRow.Display);
+   Assert.AreEqual("fill with oil (east)", packRow.Display);
    var worldRow = WorldInteractionSystem.GatherCellActions(pool, edge, actor).Single(a => a.Name == "FillLiquid");
    Assert.AreEqual(packRow.Command, worldRow.Command);
    Assert.True(Act(flask, worldRow.Command));
    Assert.That(Get<int>(flask, "Volume"), Is.EqualTo(7));
    Assert.That(pool.GetPart<LiquidPoolPart>().Volume, Is.Zero);
+  }
+
+  [Test] public void OneWideSourceUsesTheChosenVisibleEdgeWithoutMultiplyingItsStock()
+  {
+   var flask = Flask(capacity:4);
+   var shared = Pool("water", 9, 8, 10);
+   Assert.True(zone.RemoveEntity(shared));
+   shared.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;1,0;1,-1" });
+   Assert.True(zone.AddEntity(shared, 8, 10));
+   zone.GetCell(8, 10).IsVisible = false;
+   var west = zone.GetCell(9, 10);
+   var northwest = zone.GetCell(9, 9);
+   west.IsVisible = west.Explored = northwest.IsVisible = northwest.Explored = true;
+   var separate = Pool("water", 7, 11, 10);
+   var choices = InventorySystem.GetActions(actor, flask).Where(a => a.Name == "FillLiquid").ToArray();
+   Assert.AreEqual(2, choices.Length);
+   var row = choices.Single(a => a.Command == Fill(flask, shared));
+   CollectionAssert.AreEquivalent(new[] { (9,10), (9,9) }, row.TargetCells);
+   Assert.That(row.Display, Is.EqualTo("fill with water (west)").Or.EqualTo("fill with water (northwest)"));
+   Assert.AreEqual("fill with water (east)", choices.Single(a => a.Command != row.Command).Display);
+   foreach (var (edge, direction) in new[] { (west, "west"), (northwest, "northwest") })
+   {
+    var option = WorldInteractionSystem.GatherCellActions(shared, edge, actor).Single(a => a.Name == "FillLiquid");
+    StringAssert.StartsWith("fill with water (" + direction + ")", option.Display);
+    Assert.AreEqual(row.Command, option.Command);
+    Assert.AreEqual("Draw 4 water. 5 left in the source.", option.Hint);
+   }
+   west.IsVisible = false;
+   Assert.AreEqual("fill with water (northwest)", InventorySystem.GetActions(actor, flask).Single(a => a.Command == row.Command).Display);
+   Assert.False(WorldInteractionSystem.GatherCellActions(shared, west, actor).Any(a => a.Name == "FillLiquid"));
+   Assert.True(Act(flask, row.Command));
+   Assert.AreEqual(5, shared.GetPart<LiquidPoolPart>().Volume);
+   Assert.AreEqual(7, separate.GetPart<LiquidPoolPart>().Volume);
+  }
+
+  [Test] public void EachNeighborAndUnderfootHaveDistinctLiquidChoices()
+  {
+   var flask = Flask();
+   string[] places = { "northwest", "north", "northeast", "west", "underfoot", "east", "southwest", "south", "southeast" };
+   for (int i = 0; i < places.Length; i++)
+   {
+    var pool = Pool("water", 6, 9 + i % 3, 9 + i / 3);
+    var command = Fill(flask, pool);
+    Assert.AreEqual("fill with water (" + places[i] + ")", InventorySystem.GetActions(actor, flask).Single(a => a.Command == command).Display);
+    StringAssert.StartsWith("fill with water (" + places[i] + ")", WorldInteractionSystem.GatherCellActions(pool, zone.GetEntityCell(pool), actor)
+     .Single(a => a.Command == command).Display);
+   }
+   Assert.AreEqual(9, InventorySystem.GetActions(actor, flask).Count(a => a.Name == "FillLiquid"));
   }
 
   static IEnumerable<TestCaseData> MeasuredVesselCases() => MeasuredVessels
@@ -374,6 +422,8 @@ namespace CavesOfOoo.Tests
     Assert.That(fill, Is.Not.Null, caseName);
     Assert.That(fill.Via, Is.SameAs(vessel), caseName);
     Assert.That(fill.Command, Is.EqualTo(Fill(vessel, source)), caseName);
+    StringAssert.Contains("(east)", fill.Display, caseName);
+    StringAssert.EndsWith("(east)", InventorySystem.GetActions(actor, vessel).Single(a => a.Command == fill.Command).Display, caseName);
     Assert.True(Act(fill.Via, fill.Command), caseName);
     Assert.That(contents.Volume, Is.EqualTo(capacity), caseName);
     Assert.That(contents.LiquidId, Is.EqualTo(liquid.Id), caseName);
