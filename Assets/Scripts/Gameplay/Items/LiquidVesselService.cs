@@ -247,7 +247,7 @@ namespace CavesOfOoo.Core
             transaction.AfterCommit(() => Diag.Record("liquid", "VesselFilled", actor, vessel,
                 new { source = source.ID, liquidId, amount, remaining = oldPool - amount }));
             if (announceCarriedFill)
-                transaction.AfterCommit(() => MessageLog.Add("You fill the flask with " + LiquidName(liquidId) + ". (" + (before + amount) + "/" + capacity + ")"));
+                transaction.AfterCommit(() => MessageLog.Add(WaterVesselService.FillMessage(vessel, amount, LiquidName(liquidId), before + amount, capacity)));
             return true;
         }
 
@@ -276,7 +276,7 @@ namespace CavesOfOoo.Core
             {
                 ZoneRenderHooks.MarkCellDirty(sourceCell, "LiquidVessel.ContainedSourceChanged");
                 Diag.Record("liquid", "ContainedSourceDrawn", actor, vessel, new { source = sourceId, liquidId = expectedLiquid, amount, remaining = oldSource - amount });
-                MessageLog.Add("You draw " + amount + " " + LiquidName(expectedLiquid) + " into the flask. (" + (before + amount) + "/" + capacity + ")");
+                MessageLog.Add(WaterVesselService.FillMessage(vessel, amount, LiquidName(expectedLiquid), before + amount, capacity));
             });
             if (own) tx.Commit();
             return true;

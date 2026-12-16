@@ -1,3 +1,7 @@
+## December 15 · Choose the right water carrier
+
+Growing a water carrier gives the traveler another choice at a scarce source. A shell with one drink needs only one more to fill it. The seven-way puddle menu shows that before committing and the receipt names the chosen container. No changes to production, prices or machine acceptance. [Play evidence](Verification/MachineSystems/WaterCarrierNames20261215/README.md)
+
 ## December 15 · Where a portable light shines
 
 A hand can be worth more than a moving light. Leaving the torch on the ground lets the traveler work with both hands. Packing it instead saves fuel. The compact detail keeps the ignition choice visible beside that tradeoff. [Play evidence](Verification/MachineSystems/PackedLight20261215/README.md)

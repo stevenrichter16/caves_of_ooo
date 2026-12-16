@@ -802,6 +802,30 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AFillPreviewCannotTakeWaterFromASourceThatDisappearedUnderVisibleGround()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var pool = s.Content.Factory.CreateEntity("PouredLiquidPool");
+            var water = pool.GetPart<LiquidPoolPart>();
+            water.LiquidId = "water";
+            water.Volume = 1;
+            Assert.True(s.Zone.AddEntity(pool, 5, 4));
+            var shell = s.Content.Factory.CreateEntity("SunbladderShell");
+            var skin = shell.GetPart<WaterskinPart>();
+            skin.Charges = 0;
+            Assert.True(s.Player.GetPart<InventoryPart>().AddObject(shell));
+            s.Open(s.Grass);
+            var action = s.Actions.Single(row => row.Name == "FillWater");
+            int tick = s.Turns.TickCount, energy = s.Turns.GetEnergy(s.Player);
+            pool.GetPart<RenderPart>().Visible = false;
+            s.Choose(action);
+            Assert.AreEqual(1, water.Volume);
+            Assert.Zero(skin.Charges);
+            Assert.AreEqual(tick, s.Turns.TickCount);
+            Assert.AreEqual(energy, s.Turns.GetEnergy(s.Player));
+        }
+
+        [Test]
         public void AWaterSourceGroupsTheFlaskAndWaterskinAndFillsOnlyTheSelectedVessel()
         {
             using var s = new Scene(loadLiquids: true);

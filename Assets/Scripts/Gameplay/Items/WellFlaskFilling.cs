@@ -102,7 +102,7 @@ namespace CavesOfOoo.Core
                     if(source.ID==sourceId&&zone.GetEntityCell(source)==sourceCell&&source.GetPart<WellPart>()==well&&source.GetPart<LiquidPoolPart>()==pool)
                         ZoneRenderHooks.MarkCellDirty(sourceCell,"WellFlask.SourceChanged");
                     Diag.Record("liquid","WellFlaskFilled",actor,vessel,new{source=sourceId,amount,remaining=after});
-                    MessageLog.Add("You draw "+amount+" water into the flask. ("+(before+amount)+"/"+capacity+")");
+                    MessageLog.Add(WaterVesselService.FillMessage(vessel, amount, "water", before + amount, capacity));
                 });
                 if(own)tx.Commit();return true;
             }

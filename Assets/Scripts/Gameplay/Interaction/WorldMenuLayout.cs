@@ -184,9 +184,12 @@ namespace CavesOfOoo.Core
                 if (item == null || row.Shared || !string.IsNullOrEmpty(row.WorldMenuChoice)) continue;
                 if (string.IsNullOrWhiteSpace(row.Hint)) row.Hint = row.Display;
                 string name = InventoryPart.GetUnitDisplayName(item);
-                row.Display = row.Group is ToolGroups.Condense or ToolGroups.Cook ? StorageLabels.WithMark(item, name) : name;
+                row.Display = row.Group is ToolGroups.Condense or ToolGroups.Cook or ToolGroups.Fill ? StorageLabels.WithMark(item, name) : name;
                 if (row.Group != ToolGroups.Ignite)
                     row.WorldMenuAside = row.WorldMenuItemAside ?? row.WorldMenuAside;
+                if (row.Group == ToolGroups.Fill)
+                    row.WorldMenuAside ??= item.GetPart<WaterskinPart>()?.ToolMenuState()
+                        ?? item.GetPart<LiquidVesselPart>()?.ToolMenuState();
                 items.Add((row, item));
             }
 

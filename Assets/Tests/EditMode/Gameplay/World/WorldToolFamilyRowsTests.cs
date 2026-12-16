@@ -25,9 +25,9 @@ namespace CavesOfOoo.Tests
 
         // ── liquid vessels ──
 
-        Entity VisibleWaterPool(int volume)
+        Entity VisibleWaterPool(int volume, int x = 11, int y = 10)
         {
-            var pool = Pool(volume, "water", 11, 10);
+            var pool = Pool(volume, "water", x, y);
             var cell = Zone.GetEntityCell(pool);
             cell.Explored = cell.IsVisible = true;
             return pool;
@@ -132,16 +132,109 @@ namespace CavesOfOoo.Tests
 
         // ── the waterskin's fill, from the source you chose ──
 
+        [TestCase("hidden")]
+        [TestCase("unseen")]
+        [TestCase("forgotten")]
+        public void AHiddenSourceCannotAdvertiseItsNameOrQuantityThroughVisibleGround(string state)
+        {
+            var shell = Carry("SunbladderShell");
+            shell.GetPart<WaterskinPart>().Charges = 0;
+            Place("Grass", 11, 10);
+            var source = VisibleWaterPool(7);
+            var cell = Zone.GetEntityCell(source);
+            Assert.AreEqual(1, Rows(11, 10, "FillWater").Length);
+            if (state == "hidden") source.GetPart<RenderPart>().Visible = false;
+            if (state == "unseen") cell.IsVisible = false;
+            if (state == "forgotten") cell.Explored = false;
+            Assert.IsEmpty(Rows(11, 10, "FillWater"));
+            Assert.AreEqual(7, source.GetPart<LiquidPoolPart>().Volume);
+            Assert.AreEqual(0, Units(shell));
+        }
+
+        [TestCase("Waterskin", "waterskin", 3)]
+        [TestCase("DrawgourdShell", "drawgourd shell", 3)]
+        [TestCase("SunbladderShell", "sunbladder shell", 2)]
+        [TestCase("RaingourdCup", "raingourd cup", 4)]
+        public void FillingOneCarrierNamesItAndAccountsForTheLastMeasure(string blueprint, string name, int capacity)
+        {
+            var vessel = Carry(blueprint);
+            var skin = vessel.GetPart<WaterskinPart>();
+            Assert.AreEqual(capacity, skin.Capacity);
+            skin.Charges = 0;
+            StringAssert.Contains(name, Actions(vessel).Single(a => a.Name == "DrinkWater").DisabledReason);
+            var source = VisibleWaterPool(1);
+            var row = Rows(11, 10, "FillWater").Single();
+            StringAssert.Contains("fill the " + name, row.Display);
+            StringAssert.Contains($"1/{capacity}", row.Hint);
+            StringAssert.Contains("0 left", row.Hint);
+            Assert.AreSame(vessel, row.Via);
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.AreEqual(1, skin.Charges);
+            Assert.AreEqual(0, source.GetPart<LiquidPoolPart>().Volume);
+            Assert.That(MessageLog.GetRecent(5).Any(m => m.Contains(name) && m.Contains($"1/{capacity}")));
+            skin.Charges = capacity;
+            StringAssert.Contains(name, Actions(vessel).Single(a => a.Name == "FillWater").DisabledReason);
+        }
+
+        [TestCase("Waterskin")] [TestCase("DrawgourdShell")]
+        [TestCase("SunbladderShell")] [TestCase("RaingourdCup")]
+        [TestCase("LiquidFlask")] [TestCase("ClayFlask")] [TestCase("TonicFlask")]
+        [TestCase("WritingInkVial")] [TestCase("GreybladderCup")]
+        public void FillPickerKeepsSeparateMarksOnEqualVessels(string blueprint)
+        {
+            var source = VisibleWaterPool(1);
+            Entity Marked(string mark)
+            {
+                var item = Factory.CreateEntity(blueprint);
+                item.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = mark });
+                if (item.GetPart<LiquidVesselPart>() is { } flask)
+                {
+                    flask.Volume = 0;
+                    flask.LiquidId = "";
+                }
+                Assert.True(Pack.AddObject(item));
+                return item;
+            }
+            var keep = Marked("Kitchen");
+            var use = Marked("Trail");
+            int before = Units(keep);
+            Assert.AreEqual(before, Units(use));
+            Assert.AreEqual(1, Groups(11, 10, ToolGroups.Fill).Length);
+            var choices = WorldMenuLayout.Children(Zone.GetEntityCell(source), Actor, ToolGroups.Fill, source, false);
+            StringAssert.Contains("Kitchen", choices.Single(a => a.Via == keep).Display);
+            var row = choices.Single(a => a.Via == use);
+            StringAssert.Contains("Trail", row.Display);
+            Assert.IsNotEmpty(row.WorldMenuAside);
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.AreEqual(before, Units(keep));
+            Assert.AreEqual(before + 1, Units(use));
+            Assert.True(MessageLog.GetRecent(5).Any(m => m.Contains("Trail") && m.Contains("+1 water")));
+        }
+
+        [Test] public void MixedFillShowsTheCurrentLevelOfEachDistinctCarrier()
+        {
+            var source = VisibleWaterPool(1);
+            var shell = Carry("SunbladderShell");
+            var cup = Carry("RaingourdCup");
+            var flask = Flask(0);
+            var rows = WorldMenuLayout.Children(Zone.GetEntityCell(source), Actor, ToolGroups.Fill, source, false);
+            Assert.AreEqual("1/2", rows.Single(a => a.Via == shell).WorldMenuAside);
+            Assert.AreEqual("0/4", rows.Single(a => a.Via == cup).WorldMenuAside);
+            Assert.AreEqual("empty", rows.Single(a => a.Via == flask).WorldMenuAside);
+            Assert.AreEqual(1, Units(shell));
+            Assert.AreEqual(1, PoolUnits(11, 10));
+        }
+
         [Test] public void APoolOfWaterOffersToFillTheSkinFromIt_NamingThatSource_AndFillsIt()
         {
-            var skin = Skin(0); var pool = Pool(5, "water", 11, 10); var rows = Rows(11, 10, "FillWater"); Assert.AreEqual(1, rows.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display)));
+            var skin = Skin(0); var pool = VisibleWaterPool(5); var rows = Rows(11, 10, "FillWater"); Assert.AreEqual(1, rows.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display)));
             Assert.AreSame(skin, rows[0].Via); Assert.AreEqual("FillWaterskin|" + Id(pool), rows[0].Command); Assert.AreEqual(ActionTime.OneAction, rows[0].Time); StringAssert.Contains("fill the waterskin", rows[0].Display);
             Assert.True(ChooseRow(rows[0], 11, 10), string.Join("|", MessageLog.GetRecent(3))); Assert.AreEqual(3, Units(skin)); Assert.AreEqual(2, PoolUnits(11, 10));
         }
 
         [Test] public void TheFillTakesFromTheSourceYouChose_NotTheFirstBesideYou()
         {
-            var skin = Skin(0); Pool(5, "water", 11, 10); Pool(5, "water", 10, 11);
+            var skin = Skin(0); VisibleWaterPool(5); VisibleWaterPool(5, 10, 11);
             foreach (var (x, y, other) in new[] { (11, 10, (10, 11)), (10, 11, (11, 10)) })
             {
                 skin.GetPart<WaterskinPart>().Charges = 0; PoolUnitsReset(); var row = Rows(x, y, "FillWater").Single();
@@ -152,14 +245,14 @@ namespace CavesOfOoo.Tests
 
         [Test] public void NoFillRowForAFullSkin_ABrinePool_OrWaterTwoCellsOff_Counter()
         {
-            var skin = Skin(3); Pool(5, "water", 11, 10); Assert.IsEmpty(Rows(11, 10, "FillWater"), "the skin is full");
+            var skin = Skin(3); VisibleWaterPool(5); Assert.IsEmpty(Rows(11, 10, "FillWater"), "the skin is full");
             skin.GetPart<WaterskinPart>().Charges = 0; Assert.AreEqual(1, Rows(11, 10, "FillWater").Length, "fixture: offered once there is room");
-            Pool(5, "brine", 10, 11); Assert.IsEmpty(Rows(10, 11, "FillWater"), "brine is not fresh water"); Pool(5, "water", 12, 10); Assert.IsEmpty(Rows(12, 10, "FillWater"), "two cells off");
+            VisibleWaterPool(5, 10, 11).GetPart<LiquidPoolPart>().LiquidId = "brine"; Assert.IsEmpty(Rows(10, 11, "FillWater"), "brine is not fresh water"); VisibleWaterPool(5, 12, 10); Assert.IsEmpty(Rows(12, 10, "FillWater"), "two cells off");
         }
 
         [Test] public void AFillRowGoneStaleIsRefusedAndChangesNothing_AndAMalformedFillIsRefused()
         {
-            var skin = Skin(0); var pool = Pool(5, "water", 11, 10); var row = Rows(11, 10, "FillWater").Single();
+            var skin = Skin(0); var pool = VisibleWaterPool(5); var row = Rows(11, 10, "FillWater").Single();
             Zone.RemoveEntity(Actor); Assert.True(Zone.AddEntity(Actor, 18, 10)); Assert.False(ChooseRow(row, 11, 10), "you have walked away since the menu was drawn"); Assert.AreEqual(0, Units(skin)); Assert.AreEqual(5, PoolUnits(11, 10));
             Zone.RemoveEntity(Actor); Assert.True(Zone.AddEntity(Actor, 10, 10)); Zone.RemoveEntity(pool); Assert.False(ChooseRow(row, 11, 10), "the water is gone"); Assert.AreEqual(0, Units(skin));
             Assert.False(Act(skin, "FillWaterskin|")); Assert.False(Act(skin, "FillWaterskin|%zz")); Assert.False(Act(skin, "FillWaterskin|" + Id(Actor))); Assert.AreEqual(0, Units(skin));
@@ -167,7 +260,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void AStunnedPlayerIsOfferedNoFillRow_Counter()
         {
-            Skin(0); Pool(5, "water", 11, 10); Assert.AreEqual(1, Rows(11, 10, "FillWater").Length, "fixture: offered while able");
+            Skin(0); VisibleWaterPool(5); Assert.AreEqual(1, Rows(11, 10, "FillWater").Length, "fixture: offered while able");
             Assert.True(Actor.ApplyEffect(new StunnedEffect(duration: 5)), "fixture: the stun lands"); Assert.True(Actor.GetPart<StatusEffectsPart>().IsActionBlocked(), "fixture: stunned"); Assert.IsEmpty(Rows(11, 10, "FillWater"));
         }
 

@@ -1,3 +1,7 @@
+## December 15 · Choose the right water carrier
+
+The last measure in a puddle can finish a sunbladder shell or start filling a raingourd cup. The picker shows personal marks and current amounts. Water carriers preview the result and the remainder in a visible pool. Actual debits and vessel capacities follow the existing rules. [Play evidence](Verification/MachineSystems/WaterCarrierNames20261215/README.md)
+
 ## December 15 · Where a portable light shines
 
 A lit torch or wickrush candle shines and uses fuel when held or set down. Packing it pauses that cost and its light. Equipment keeps the distinct ignition hint visible. Examine gives the refill and relighting steps. Passive lights and destructive fires keep their own rules. [Play evidence](Verification/MachineSystems/PackedLight20261215/README.md)

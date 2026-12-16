@@ -14,6 +14,18 @@ namespace CavesOfOoo.Core
         public const string FillSourcePrefix = "FillWaterskin|";
         public const string DrinkFlaskCommand = "DrinkFlaskWater";
 
+        internal static string CarrierName(Entity vessel)
+            => StorageLabels.WithMark(vessel, InventoryPart.GetUnitDisplayName(vessel));
+
+        internal static string FillMessage(Entity vessel, int amount, string liquid, int level, int capacity)
+            => $"You fill the {CarrierName(vessel)}. (+{amount} {liquid}, {level}/{capacity})";
+
+        // A pool takes precedence over a well on the same object. A spring or
+        // ordinary unlimited well can supply the space left in this carrier.
+        static int DrawAmount(int room, LiquidPoolPart pool, WellPart well)
+            => pool != null ? Math.Min(room, pool.Volume)
+                : well != null && well.Stock > 0 ? Math.Min(room, well.Stock) : room;
+
         /// <summary>Whether a command is one this service runs: drinking, the plain fill, or the fill that names a source.</summary>
         public static bool IsWaterCommand(string command) => command == "FillWaterskin" || command == "DrinkWaterskin" || command != null && command.StartsWith(FillSourcePrefix, System.StringComparison.Ordinal);
 
@@ -27,10 +39,18 @@ namespace CavesOfOoo.Core
             if (actions == null || cell == null || skin == null || !WorldResourceActions.ActorCurrent(actor, zone) || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || !WorldResourceActions.Carried(actor, vessel) || skin.Capacity <= 0 || skin.Charges < 0 || skin.Charges >= skin.Capacity) return;
             foreach (var source in cell.Objects.ToArray())
-                if (IsFreshSource(actor, zone, source))
-                    actions.AddActionWithHint("FillWater", "fill the waterskin from the " + source.GetDisplayName() + " (" + skin.Charges + "/" + skin.Capacity + ")", FillSourcePrefix + Uri.EscapeDataString(source.ID),
-                        "Fills the waterskin from this water, up to what it holds and what the water has.", '\0', 19, false, ActionTime.OneAction)
-                        .InGroup(ToolGroups.Fill);
+            {
+                if (!WorldResourceActions.DisclosedGroundOccupant(source, zone, cell)
+                    || !IsFreshSource(actor, zone, source)) continue;
+                var pool = source.GetPart<LiquidPoolPart>();
+                int amount = DrawAmount(skin.Capacity - skin.Charges, pool, source.GetPart<WellPart>());
+                string name = InventoryPart.GetUnitDisplayName(vessel);
+                string hint = $"Draw {amount} water into the {name} ({skin.Charges + amount}/{skin.Capacity}).";
+                if (pool != null) hint += $" {pool.Volume - amount} left in the source.";
+                actions.AddActionWithHint("FillWater", $"fill the {name} from the {source.GetDisplayName()} ({skin.ToolMenuState()})",
+                    FillSourcePrefix + Uri.EscapeDataString(source.ID), hint, '\0', 19, false, ActionTime.OneAction)
+                    .InGroup(ToolGroups.Fill).AtVisibleEntity(zone, source);
+            }
         }
 
         internal static bool RecipientCurrent(Entity actor, Entity vessel, Zone zone, out WaterskinPart skin)
@@ -46,26 +66,26 @@ namespace CavesOfOoo.Core
             if (command == DrinkFlaskCommand) return TryDrinkFlask(actor, vessel, zone, transaction);
             if (!IsWaterCommand(command)) return false;
             if (!RecipientCurrent(actor, vessel, zone, out var skin))
-                return Reject(actor, vessel, command, "invalid_participant", "You cannot use that waterskin in its current state.");
+                return Reject(actor, vessel, command, "invalid_participant", "You cannot use that water carrier in its current state.");
             var participants = BindParticipants(actor, vessel, zone);
             int before = skin.Charges, capacity = skin.Capacity;
             bool own = transaction == null; transaction ??= new InventoryTransaction();
             try
             {
                 if (!transaction.TryClaim(actor, actor, command) || !transaction.TryClaim(vessel, actor, command))
-                    return Reject(actor, vessel, command, "in_progress", "That waterskin is already in use.");
+                    return Reject(actor, vessel, command, "in_progress", $"The {CarrierName(vessel)} is already in use.");
                 Func<int, bool> recipient = expected => RecipientCurrent(actor, vessel, zone, out var current) && current == skin
                     && participants() && skin.Capacity == capacity && skin.Charges == expected;
                 if (command != "DrinkWaterskin")
                 {
-                    if (before == capacity) return Reject(actor, vessel, command, "full", "The waterskin is already full.");
+                    if (before == capacity) return Reject(actor, vessel, command, "full", $"The {CarrierName(vessel)} is already full.");
                     Entity source = command == "FillWaterskin" ? FindSource(actor, zone) : NamedSource(actor, zone, command.Substring(FillSourcePrefix.Length));
                     if (source == null) return Reject(actor, vessel, command, "no_fresh_water", "Stand beside a well, cistern, or pool of fresh water to fill it.");
                     if (!transaction.TryClaim(source, actor, command)) return Reject(actor, vessel, command, "source_in_use", "That water is already being drawn.");
                     var pool = source.GetPart<LiquidPoolPart>(); var well = source.GetPart<WellPart>(); var spring = source.GetPart<TileStateSourcePart>();
                     var sourcePhysics = source.GetPart<PhysicsPart>(); var sourceCell = zone.GetEntityCell(source); string sourceId = source.ID;
                     int volume = pool?.Volume ?? 0, stock = well?.Stock ?? -1;
-                    int amount = pool != null ? Math.Min(capacity - before, volume) : well != null && stock > 0 ? Math.Min(capacity - before, stock) : capacity - before;
+                    int amount = DrawAmount(capacity - before, pool, well);
                     transaction.Do(null, () =>
                     {
                         skin.Charges = WaterQuantityUndo.Restore(skin.Charges, amount, skin.Capacity);
@@ -84,15 +104,15 @@ namespace CavesOfOoo.Core
                     transaction.AfterCommit(() => audio?.Publish());
                     transaction.AfterCommit(() => LiquidVesselService.PublishCommittedPoolDraw(zone, source, pool, sourceCell));
                     transaction.AfterCommit(() => Diag.Record("event", "WaterskinFilled", actor, vessel, new { source = source.BlueprintName, amount, remaining = before + amount }));
-                    transaction.AfterCommit(() => MessageLog.Add("You fill the waterskin. (" + (before + amount) + "/" + capacity + " drinks)"));
+                    transaction.AfterCommit(() => MessageLog.Add(FillMessage(vessel, amount, "water", before + amount, capacity)));
                 }
                 else
                 {
-                    if (before == 0) return Reject(actor, vessel, command, "empty", "The waterskin is empty.");
+                    if (before == 0) return Reject(actor, vessel, command, "empty", $"The {CarrierName(vessel)} is empty.");
                     transaction.Do(null, () => skin.Charges = WaterQuantityUndo.Restore(skin.Charges, -1, skin.Capacity));
                     skin.Charges--;
                     if (!StageDrink(actor, vessel, zone, transaction, () => recipient(before - 1), "WaterskinDrunk",
-                        before - 1, "You drink water. (" + (before - 1) + "/" + capacity + " drinks remain)")) return false;
+                        before - 1, $"You drink from the {CarrierName(vessel)}. ({before - 1}/{capacity} left)")) return false;
                 }
                 if (own) transaction.Commit(); return true;
             }

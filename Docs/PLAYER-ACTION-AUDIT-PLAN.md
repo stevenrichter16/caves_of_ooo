@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next checks outdoors
 
-By fresh water, compare the name of a harvested water carrier with the choices in the pack and at the source. Check whether the traveler can tell which carrier will fill and which one actually changed.
+Try a cast net from a bank between two separate ponds with the same kind of fish. Can the traveler tell which pond each pack choice uses? Compare C on the water, one continuous pond and a quiet shoal. Only use shore positions the traveler can see.
+
+## December 15 · Choose the right water carrier
+
+Filling a half-full shell used to credit an empty waterskin. Corrected the names and levels, kept differently marked vessels separate for all nine kinds and covered hidden or stale sources. In play the same final measure went into the shell or the cup according to the selection. [Play evidence](Verification/MachineSystems/WaterCarrierNames20261215/README.md)
 
 ## December 15 · Where a portable light shines
 

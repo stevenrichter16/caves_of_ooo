@@ -25,9 +25,10 @@ namespace CavesOfOoo.Core
             WaterTransferActions.AddActions(actor, ParentEntity, zone, rows); DouseWorldActions.AddActions(actor, ParentEntity, zone, rows);
             CropWateringService.AddPackActions(actor, ParentEntity, zone, rows);
             bool canCatchRain = RainCollectorPart.AddPackActions(actor, ParentEntity, zone, rows);
+            string name = WaterVesselService.CarrierName(ParentEntity);
             string drink = "drink water (" + Charges + "/" + Capacity + ")";
-            if (Charges > 0) rows.AddAction("DrinkWater", drink, "DrinkWaterskin", 'd', 20); else rows.AddDisabled("DrinkWater", drink, "empty", "The waterskin is empty.", 'd', 20);
-            if (Charges >= Capacity) rows.AddDisabled("FillWater", "fill from nearby fresh water", "full", "The waterskin is full.", 'f', 19);
+            if (Charges > 0) rows.AddAction("DrinkWater", drink, "DrinkWaterskin", 'd', 20); else rows.AddDisabled("DrinkWater", drink, "empty", $"The {name} is empty.", 'd', 20);
+            if (Charges >= Capacity) rows.AddDisabled("FillWater", "fill from nearby fresh water", "full", $"The {name} is full.", 'f', 19);
             else if (WaterVesselService.FreshSourceBeside(actor, zone) == null) rows.AddDisabled("FillWater", "fill from nearby fresh water", "no-water",
                 canCatchRain ? "Choose Catch to collect rain from the nearby frame." : "There is no fresh water beside you.", 'f', 19);
             else rows.AddAction("FillWater", "fill from nearby fresh water", "FillWaterskin", 'f', 19);
@@ -37,7 +38,7 @@ namespace CavesOfOoo.Core
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
             guide.How.Add("Choose Drink water from your pack to relieve parch.");
-            guide.How.Add("Press C, then point toward fresh water and choose fill the waterskin.");
+            guide.How.Add($"Press C toward fresh water to fill the {InventoryPart.GetUnitDisplayName(ParentEntity)}.");
             guide.How.Add("Choose Douse on a burning object. At your campfire, choose Put out or Cool.");
             if (Charges > 0 && Charges <= Capacity) guide.How.Add(AcidRinseActions.UseSummary);
             guide.Limits.Add(Capacity > 0 && Charges >= 0 && Charges <= Capacity ? $"Water {ToolMenuState()} drinks." : "Water level unavailable.");

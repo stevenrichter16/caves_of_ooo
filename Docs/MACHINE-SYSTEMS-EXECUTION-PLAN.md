@@ -1,3 +1,7 @@
+## December 15 · Choose the right water carrier
+
+The C menu now binds each water carrier fill to its visible source. A concealed source can neither advertise its remaining stock nor pay a stale selection. The private Mac game showed the two different destinations, pack and C agreement, cost-free cancellation and Continue. All 799 focused checks passed. Independent reviews and traveler-copy checks complete. Public Mac unchanged. [Play evidence](Verification/MachineSystems/WaterCarrierNames20261215/README.md)
+
 ## December 15 · Where a portable light shines
 
 The garden traveler left one torch in the pack, held it or set it down. One matched turn kept 21.4 fuel in the pack and left 21.1 in the other two cases. Continue kept the lit packed torch. All 575 focused checks passed with graphics enabled. Independent reviews and isolated traveler-copy Continue complete. Public Mac unchanged. [Play evidence](Verification/MachineSystems/PackedLight20261215/README.md)
