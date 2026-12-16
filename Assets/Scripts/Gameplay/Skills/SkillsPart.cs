@@ -400,9 +400,7 @@ namespace CavesOfOoo.Skills
         // emitted records. The dispatch-bug fix added HandleEvent
         // routing; without these instrumentation calls, a future bug in
         // the activation pipeline would again be invisible to diag_query
-        // (the symptom — "rite fails to resolve" — would surface in
-        // MessageLog, but the cause would require code grep + execute_code
-        // poking, which is what this commit is fixing the workflow for).
+        // even if the player saw the fallback in MessageLog.
 
         private void EmitCommandRoutedDiag(string command, BaseSkillPart skill)
         {
@@ -453,7 +451,7 @@ namespace CavesOfOoo.Skills
         /// <para><b>Symptom of the missing override:</b> player presses
         /// the keybind for Slam / Conk / Berserk / Shank / HookAndDrag,
         /// gets the "choose a direction" prompt, presses a direction —
-        /// and sees "The rite fails to resolve." in the log. The
+        /// and saw only the generic failure message in the log. The
         /// <c>cmd.Handled</c> flag stayed false because no Part
         /// answered the GameEvent — mutations only handle THEIR own
         /// command names; skills had no GameEvent listener at all.</para>
@@ -516,9 +514,9 @@ namespace CavesOfOoo.Skills
             // actually happened (cooldown applied inside). False covers
             // three distinct cases that all correctly leave the event
             // unhandled: not our command, cooldown-blocked, or the skill
-            // refused (no target / no ink / …) — the InputHandler then
-            // prints the generic failure line and does NOT end the turn,
-            // matching what the mutation path always did.
+            // refused (no target / no ink / …). InputHandler keeps the
+            // reason, supplies a fallback for silent commands and does
+            // not end the turn.
             if (TryRouteSkillCommand(e.ID, zone, rng, dx, dy,
                     sourceCell, targetCell, range, out bool blocksTurnAdvance))
             {

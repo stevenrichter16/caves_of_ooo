@@ -54,7 +54,7 @@ namespace CavesOfOoo.Tests
         {
             var player = new Entity(); var part = new ActivatedAbilitiesPart(); player.AddPart(part); part.AddAbility("Real", "Real", "Skill");
             var snapshot = HotbarStateBuilder.Build(player, selected, null);
-            StringAssert.Contains("No rite bound", snapshot.SummaryText);
+            StringAssert.Contains("No ability assigned", snapshot.SummaryText);
             Assert.IsFalse(snapshot.Slots.Any(s => s.Selected));
         }
 

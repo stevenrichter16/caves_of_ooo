@@ -1,3 +1,7 @@
+## December 16 · Keep a refused ability’s reason in view
+
+A free action can still be confusing if the last message contradicts the first. Share refusal handling across active skills and powers, and keep the control needed to fix an empty slot in the log. No route, machine or public package changes. Continue the combat rotation before returning to the 45. [Play evidence](Verification/MachineSystems/CombatRefusal20261216/README.md)
+
 ## December 16 · See who else a thrown treatment can reach
 
 The shared throw preview now names possible splash recipients, including the traveler and non-hostile bystanders. First contact and ground effects remain separate. Choosing another landing square or cancelling stays free. Grenade dispersal and later terrain reactions keep their own rules. [Play evidence](Verification/MachineSystems/CombatSightline20261216/README.md)

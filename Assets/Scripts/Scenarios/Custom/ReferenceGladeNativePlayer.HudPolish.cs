@@ -78,7 +78,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 Require(abilities.GetAbilityBySlot(9) == null, "original tenth slot remains empty");
                 for (int i = 0; i < 34; i++) yield return Tap(Key.Digit0);
                 Check("hud_empty_attempts_extend_real_history_free", MessageLog.Count == oldCount + 34 && ControllerCost(before, 0)
-                    && MessageLog.GetRecentEntries(34).All(e => e.Text.Contains("No rite bound")));
+                    && MessageLog.GetRecentEntries(34).All(e => e.Text.Contains("Slot [0] is empty")));
 
                 int surgeSlot = occupied.Single(i => abilities.GetAbilityBySlot(i).SourcePowerClass == "Galvanism_GroundSurge");
                 for (int i = 0; i < 10 && _input.CaptureHotbarSelection() != surgeSlot; i++)

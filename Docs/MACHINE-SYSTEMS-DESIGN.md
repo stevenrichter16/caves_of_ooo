@@ -1,3 +1,7 @@
+## December 16 · Keep a refused ability’s reason in view
+
+At Morrowfast an empty direction already prompted a precise response from the skill. The input handler then described an unrelated failed rite. Preserve the handler’s explanation. Supply a named fallback only when a rejected command said nothing. An empty numbered slot now explains how to assign it. No changes to turn or cooldown rules, machine dependencies or save data. [Play evidence](Verification/MachineSystems/CombatRefusal20261216/README.md)
+
 ## December 16 · See who else a thrown treatment can reach
 
 Keep the selected creature and first contact distinct from visible neighbors who could be splashed. A ground throw behind cover can burst back at the thrower. Name that risk, including friendly or neutral creatures. Show each visible body once, distinguish repeated names by their known square and summarize the ground effect separately. No change to actual exposure, payment, movement or save data. [Play evidence](Verification/MachineSystems/CombatSightline20261216/README.md)

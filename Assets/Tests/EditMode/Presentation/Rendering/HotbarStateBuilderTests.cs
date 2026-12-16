@@ -83,7 +83,7 @@ namespace CavesOfOoo.Tests
 
             HotbarSnapshot snapshot = HotbarStateBuilder.Build(player, -1, null);
 
-            Assert.That(snapshot.SummaryText, Does.Contain("No rite bound"));
+            Assert.That(snapshot.SummaryText, Does.Contain("No ability assigned"));
             for (int i = 0; i < snapshot.Slots.Count; i++)
             {
                 Assert.IsFalse(snapshot.Slots[i].Occupied);

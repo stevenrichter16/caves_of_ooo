@@ -119,11 +119,11 @@ namespace CavesOfOoo.Rendering
         private static string BuildSummaryText(IReadOnlyList<HotbarSlotSnapshot> slots, int summarySlot)
         {
             if (summarySlot < 0 || summarySlot >= slots.Count)
-                return "No rite bound. Use the Abilities tab to assign one.";
+                return "No ability assigned. Use Abilities to set a slot.";
 
             HotbarSlotSnapshot slot = slots[summarySlot];
             if (!slot.Occupied)
-                return "No rite bound. Use the Abilities tab to assign one.";
+                return "No ability assigned. Use Abilities to set a slot.";
 
             string prefix = "[" + slot.Hotkey + "] " + slot.DisplayName;
             return prefix + " | " + HudHotbarPresentation.StateLabel(slot)

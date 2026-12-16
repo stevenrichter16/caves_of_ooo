@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Rotate to ordinary hotbar actions and ability refusals. At Morrowfast compare cancelling, pointing into empty space and confirming a valid direction. Check the message, turn, cooldown, available resources and next input. Trace any mismatch across other skills and spells with the same dispatch path.
+Test trying to retreat when movement is impaired. Compare an ordinary step, a blocked destination, a genuine impairment and waiting in a live encounter. Observe which action costs time, what the enemy can do, what the player learns and what persists on Continue. Reuse the Morrowfast movement baseline.
+
+## December 16 · Keep a refused ability’s reason in view
+
+An empty square produced both a specific refusal and “The rite fails to resolve.” Keep the reason from the command. For an empty hotbar slot, show how to fill it. In Morrowfast cancelling and choosing empty ground both left 18/44 HP, the two snakes and tick 3610 intact. A valid retry reached 3620 and put Flurry on cooldown. Keyboard play verified the hint and saved assignment. Pointer attempts and silent refusals were tested natively. [Play evidence](Verification/MachineSystems/CombatRefusal20261216/README.md)
 
 ## December 16 · See who else a thrown treatment can reach
 

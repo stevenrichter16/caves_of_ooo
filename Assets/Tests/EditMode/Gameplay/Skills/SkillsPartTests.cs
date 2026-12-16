@@ -580,10 +580,8 @@ namespace CavesOfOoo.Tests
         {
             // When the ability is on cooldown, TryRouteSkillCommand
             // returns false. SkillsPart.HandleEvent leaves Handled=false
-            // so the event propagates (no other Part will claim it,
-            // and the InputHandler's "The rite fails to resolve."
-            // surfaces as the failure message — at least informative,
-            // even if the cooldown gate was already checked upstream).
+            // so the event propagates. InputHandler normally explains
+            // the cooldown before dispatching the command.
             var entity = new Entity { ID = "actor" };
             entity.AddPart(new RenderPart { DisplayName = "actor" });
             entity.AddPart(new ActivatedAbilitiesPart());

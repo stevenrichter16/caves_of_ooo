@@ -1,3 +1,7 @@
+## December 16 · Keep a refused ability’s reason in view
+
+Shank and Flurry retained the specific empty-direction message. Assigning Flurry to 3 through M worked again on fresh Continue at tick 3610. In a matched branch a successful use took one turn and kept a 34-turn cooldown after Continue. Seven expected failures before the change, 312 focused passes afterward. Private Mac only. Copy of the traveler’s save verified independently. The public package and separate overnight shift remain unchanged. [Play evidence](Verification/MachineSystems/CombatRefusal20261216/README.md)
+
 ## December 16 · See who else a thrown treatment can reach
 
 In private play at Morrowfast a healing tonic aimed southeast healed the other sari-snake by 10 and the traveler by 15. Near the shrine, the cursor now distinguishes Parrit intercepting the throw from Parrit standing beside the landing square. Trimming the ground summary restored the cancel hint for his long name. The ordinary treatment preview covers all 27 eligible stock items plus mixed brews. The two main branches survived fresh Continue. Private player only. [Play evidence](Verification/MachineSystems/CombatSightline20261216/README.md)

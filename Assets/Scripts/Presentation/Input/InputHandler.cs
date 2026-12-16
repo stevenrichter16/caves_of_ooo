@@ -4187,16 +4187,10 @@ namespace CavesOfOoo.Rendering
         private void TryActivateAbility(int slot)
         {
             var abilities = PlayerEntity.GetPart<ActivatedAbilitiesPart>();
-            if (abilities == null)
-            {
-                MessageLog.Add("You know no rites.");
-                return;
-            }
-
-            var ability = abilities.GetAbilityBySlot(slot);
+            var ability = abilities?.GetAbilityBySlot(slot);
             if (ability == null)
             {
-                MessageLog.Add("No rite bound to [" + HotbarStateBuilder.SlotToHotkey(slot) + "].");
+                MessageLog.Add(EmptyHotbarHint(slot));
                 return;
             }
 
@@ -4319,6 +4313,9 @@ namespace CavesOfOoo.Rendering
             if ((ability.TargetingMode == AbilityTargetingMode.AdjacentCell || ability.TargetingMode == AbilityTargetingMode.CursorCell || ability.Command=="CommandVault") && targetCell != null)
                 cmd.SetParameter("TargetCell", (object)targetCell);
 
+            // A command can explain a refusal without spending the turn.
+            // Compare revisions because a repeat can print the same reason.
+            long logRevision = MessageLog.Revision;
             PlayerEntity.FireEvent(cmd);
 
             // Capture all post-fire reads before releasing the rented event.
@@ -4330,7 +4327,8 @@ namespace CavesOfOoo.Rendering
 
             if (!handled)
             {
-                MessageLog.Add("The rite fails to resolve.");
+                if (MessageLog.Revision == logRevision)
+                    MessageLog.Add(GetAbilityDisplayName(ability) + " didn't activate. No turn spent.");
                 _lastMoveTime = Time.time;
                 SyncHotbarState();
                 return;
@@ -5283,12 +5281,30 @@ namespace CavesOfOoo.Rendering
                 CameraFollow.RestoreGameView();
         }
 
+        private string EmptyHotbarHint(int slot = -1)
+        {
+            var abilities = PlayerEntity?.GetPart<ActivatedAbilitiesPart>();
+            if (abilities == null || abilities.AbilityByGuid.Count == 0)
+                return "You haven't learned any active abilities yet.";
+
+            // A specific slot comes from a number key or a click, even if a pad is connected.
+            if (slot >= 0)
+            {
+                char key = HotbarStateBuilder.SlotToHotkey(slot);
+                return $"Slot [{key}] is empty. Open Abilities with M, choose one and press {key}.";
+            }
+
+            return NativeGamepadInput.IsConnected
+                ? "No ability assigned. Open Abilities, choose one and press Y."
+                : "No ability assigned. Open Abilities with M, choose one and press a number key.";
+        }
+
         private void ActivateSelectedHotbarSlot()
         {
             EnsureHotbarSelectionValid();
             if (_selectedHotbarSlot < 0)
             {
-                MessageLog.Add("No rite bound.");
+                MessageLog.Add(EmptyHotbarHint());
                 return;
             }
 
@@ -5301,7 +5317,7 @@ namespace CavesOfOoo.Rendering
             int nextSlot = FindNextOccupiedHotbarSlot(abilities, _selectedHotbarSlot, direction);
             if (nextSlot < 0)
             {
-                MessageLog.Add("No rite bound.");
+                MessageLog.Add(EmptyHotbarHint());
                 return;
             }
 
@@ -5374,7 +5390,7 @@ namespace CavesOfOoo.Rendering
         private static string GetAbilityDisplayName(ActivatedAbility ability)
         {
             if (ability == null)
-                return "That rite";
+                return "That ability";
 
             GrimoireTooltip tooltip = GrimoireTooltipData.GetOrDefault(ability.SourcePowerClass);
             return !string.IsNullOrEmpty(tooltip.DisplayName)

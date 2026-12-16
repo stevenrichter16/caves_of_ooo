@@ -84,7 +84,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 _hudProfilePhase = "messages";
                 for (int i = 0; i < 40; i++) yield return Tap(i % 2 == 0 ? Key.Digit9 : Key.Digit0);
                 Check("hud_profile_real_history_created", MessageLog.Count == oldCount + 40
-                    && MessageLog.GetRecentEntries(40).All(e => e.Text.Contains("No rite bound")));
+                    && MessageLog.GetRecentEntries(40).All(e => e.Text.Contains("Slot [9] is empty") || e.Text.Contains("Slot [0] is empty")));
                 _hudProfilePhase = "scroll_older";
                 for (int i = 0; i < 12; i++) yield return Tap(Key.Equals);
                 int older = _input.ZoneRenderer.SidebarLogScrollOffsetRows;
