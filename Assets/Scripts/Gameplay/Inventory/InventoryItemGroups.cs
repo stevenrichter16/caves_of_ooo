@@ -61,7 +61,7 @@ namespace CavesOfOoo.Core
         static readonly Dictionary<Type, FieldInfo[]> MerchantFields = new[]
         {
             typeof(ReagentPart), typeof(LightSourceFlickerPart), typeof(CookablePart), typeof(CampfirePart),
-            typeof(HearthGlowPart), typeof(HearthRestPart), typeof(PackableFixturePart), typeof(GasGrenadePart)
+            typeof(HearthGlowPart), typeof(HearthRestPart), typeof(PackableFixturePart), typeof(GasGrenadePart), typeof(ShelterPlanPart)
         }.ToDictionary(t => t, t => t.GetFields(BindingFlags.Public | BindingFlags.Instance)
             .OrderBy(f => f.Name, StringComparer.Ordinal).ToArray());
         // The rod's notebook is the only audited nonempty list payload.

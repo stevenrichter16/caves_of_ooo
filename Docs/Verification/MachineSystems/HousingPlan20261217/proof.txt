@@ -1,0 +1,270 @@
+red  54 passed, 11 failed, 0 skipped. 4.0603279 seconds  SHA256 61d85b81c6b70026afabd01f3dfd1a18c46086bbe316b505a0b8fb6e46a1d1ad
+green  65 passed, 0 failed, 0 skipped. 4.1590828 seconds  SHA256 ef5df4eaaa35ab8f0b26957e13dcac9c1e36dac36a92966cb69e659e93dc1050
+focus  1042 passed, 0 failed, 0 skipped. 47.8441695 seconds  SHA256 48519d3f9de7a425ec8f953dc1b73177019a8d82688e7a2637cf91ec8273e700
+clearer-red  65 passed, 3 failed, 0 skipped. 3.7246938 seconds  SHA256 3c02c2505a415f1e2ae872e9e4bac7cdf915b06aa9caf759572335ae1c0ccb40
+clearer-green  68 passed, 0 failed, 0 skipped. 3.9546303 seconds  SHA256 9cbdf67a5e27ea718e44fd5172f9ff2a16824cb786b5f4b441562083ad732a72
+focus2  1045 passed, 0 failed, 0 skipped. 46.0717713 seconds  SHA256 21521b1f90d0170a4515fc0287e87699a56df6f2ed8bd75fc3cbba55a52d348d
+Passed HousingPlanAlreadyCarryingAllPieces
+Passed HousingPlanCountOnlyRemainingPiecesWhenBringingFurniture(0,13)
+Passed HousingPlanCountOnlyRemainingPiecesWhenBringingFurniture(1,12)
+Passed HousingPlanCountOnlyRemainingPiecesWhenBringingFurniture(10,3)
+Passed HousingPlanCountOnlyRemainingPiecesWhenBringingFurniture(11,2)
+Passed HousingPlanCountOnlyRemainingPiecesWhenBringingFurniture(12,2)
+Passed HousingPlanDistinguishesThinShadeFromAnIntactCanopy
+Passed HousingPlanOneSheetForSaleAndNoFreeMaterials
+Passed HousingPlanPackListDoesNotClaimSiteProgress
+Passed HousingPlanPreviewIncludesStrengthEvenWithoutAHardLimit
+Passed HousingPlanRejectDamagedConsignment("value")
+Passed HousingPlanRejectDamagedConsignment("weight")
+Passed HousingPlanRejectDamagedConsignment("payload")
+Passed HousingPlanShopPreviewCountsTheBuyerAndOnlyLooseParts
+
+Private player • Field clearing to Sill, before the plan
+zone=Overworld.12.9.0 at=46,13 tick=4670 hp=28 drams=2
+zone=WorldMap at=42,12 tick=4680 hp=28 drams=2
+zone=WorldMap at=41,12 tick=4700 hp=28 drams=2
+zone=Overworld.10.10.0 at=39,11 tick=4730 hp=28 drams=2
+rep 2 D;rep 1 Numpad9;rep 11 D;rep 3 Numpad3;rep 7 D;rep 1 Numpad3;rep 1 Numpad1;rep 1 A
+zone=Overworld.10.10.0 at=62,15 tick=5000 hp=28 drams=2
+tap C;tap A;wait 0.3
+zone=Overworld.10.10.0 at=62,15 tick=5000 hp=28 drams=2
+zone=Overworld.10.10.0 at=61,19 tick=5060 hp=28 drams=2
+zone=Overworld.10.10.0 at=55,20 tick=5120 hp=28 drams=2
+zone=Overworld.10.10.0 at=49,14 tick=5180 hp=28 drams=2
+zone=Overworld.10.10.0 at=44,10 tick=5230 hp=28 drams=2
+zone=Overworld.10.10.0 at=42,7 tick=5260 hp=28 drams=2
+zone=Overworld.10.10.0 at=43,6 tick=5270 hp=28 drams=2
+zone=Overworld.10.10.0 at=44,6 tick=5280 hp=28 drams=2
+zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=2
+tap C;tap Numpad9;wait 0.3
+zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=2
+
+Provisioner before, buy side
+Trade
+Yevven Reedfall, provisioner
+Receipts   [R]
+Compose deal   [D]
+Trade performance 42%
+Specials change after a game day. Staples return periodically.
+Buy from merchant
+321 drams
+Item
+Qty
+Drams
+waterskin
+×1
+19
+dried meat
+×3
+48
+starapple
+×3
+34
+raw meat
+×1
+7
+torch
+×2
+14
+lamp oil
+×3
+41
+gladroot seed
+×1
+7
+field satchel
+×1
+19
+liquid flask
+×1
+19
+liquid flask
+×1
+19
+tonic flask
+×1
+7
+waterskin
+×1
+19
+torch
+×1
+7
+raw meat
+Special stock
+×1
+7
+emberwheat seed
+Special stock
+×1
+12
+
+Retest from unchanged pre-trade shop save
+final zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=2 log: Game saved. log: Game saved.
+Yevven Reedfall, provisioner ['Drams', 'waterskin', '×1', '19', 'dried meat', '×3', '48', 'starapple', '×3', '34', 'raw meat', '×1', '7', 'torch', '×2', '14', 'lamp oil', '×3', '41', 'gladroot seed', '×1', '7', 'field satchel', '×1', '19', 'liquid flask', '×1', '19', 'liquid flask', '×1', '19', 'tonic flask', '×1', '7', 'waterskin', '×1', '19', 'torch', '×1', '7', 'trail hut plan', '×1']
+final zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=2 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+final zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=2 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+Field notes
+[Enter] Close   [Esc] Back
+NOTICE
+trail hut plan
+Plan only. Read it in your pack for the 4 by 4
+layouts.
+41 lb empty. Excludes parts already placed.
+Timber wall panels   4 of 11
+Hinged timber door   0 of 1
+Camp box   0 of 1
+Shade awning   0 of 1
+Missing from pack  37 lb
+Buy the entire stack: 1 unit.
+1 unit. Weight per unit: 0. Total weight: 0.
+Price: 5 drams.
+Drams now: 2. Need 3 more drams.
+You cannot afford this item (2 drams on hand).
+Pack weight if funded: 65.
+Current quote only; the trade rechecks price, stock
+and permission.
+Close
+Back
+final zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=2 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+final zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=2 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+final zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=6 log: Interact — choose a direction, or . for underfoot. log: You sell emberwheat sheaf for 4 drams.
+final zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=1 log: You sell emberwheat sheaf for 4 drams. log: You buy trail hut plan for 5 drams.
+final zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=1 log: You sell emberwheat sheaf for 4 drams. log: You buy trail hut plan for 5 drams.
+final zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=1 log: You buy trail hut plan for 5 drams. log: Game saved.
+final zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=1 log: Game saved. log: trail hut plan
+reading trail hut plan
+[Left] prev [Right] next [Enter] next  [Esc] back
+EXAMINE
+CURRENT STATE
+41 lb empty. Excludes parts already placed.
+Timber wall panels   4 of 11
+Hinged timber door   0 of 1
+Camp box   0 of 1
+Shade awning   0 of 1
+Missing from pack  37 lb
+HOW TO USE
+Stand inside a clear 4 by 4 square. Use C to set
+the back row, sides, front and door. Keep the
+doorway clear.
+# wall   D door   B box   A awning   o floor
+Door north        Door east
+#  D  #  #          #  #  #  #
+#  o  A  #          #  o  o  D
+#  o  B  #          #  B  A  #
+#  #  #  #          #  #  #  #
+‹  Previous
+Next page  ›
+1 / 2
+Continue
+Back
+final-return zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=1 log: You sell emberwheat sheaf for 4 drams. log: You buy trail hut plan for 5 drams.
+final-return zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=1 log: You sell emberwheat sheaf for 4 drams. log: You buy trail hut plan for 5 drams.
+final-return zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=1 log: You buy trail hut plan for 5 drams. log: trail hut plan
+trail hut plan
+[Left] prev [Right] next [Enter] next  [Esc] back
+EXAMINE
+CURRENT STATE
+41 lb empty. Excludes parts already placed.
+Timber wall panels   4 of 11
+Hinged timber door   0 of 1
+Camp box   0 of 1
+Shade awning   0 of 1
+Missing from pack  37 lb
+HOW TO USE
+Stand inside a clear 4 by 4 square. Use C to set
+the back row, sides, front and door. Keep the
+doorway clear.
+# wall   D door   B box   A awning   o floor
+Door north        Door east
+#  D  #  #          #  #  #  #
+#  o  A  #          #  o  o  D
+#  o  B  #          #  B  A  #
+#  #  #  #          #  #  #  #
+‹  Previous
+Next page  ›
+1 / 2
+Continue
+Back
+final-return zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=1 log: You buy trail hut plan for 5 drams. log: trail hut plan
+shop {'actor': [2, [], ['15393'], ['17615', '17616', '17617', '17618']], 'merchant': [321, [], [], []]}
+final-purchase {'actor': [1, ['17652'], [], ['17615', '17616', '17617', '17618']], 'merchant': [322, [], ['15393'], []]}
+final-return-again {'actor': [1, ['17652'], [], ['17615', '17616', '17617', '17618']], 'merchant': [322, [], ['15393'], []]}
+
+final/proof-price
+[Enter] Buy     [Tab] Switch side     [D] Compose deal     [Esc] Close
+Buy item
+Examine   [F1]
+trail hut plan
+5 drams
+Short by 3 drams.
+You cannot afford this item (2 drams on hand).
+No, cancel   [N / Esc]
+Payment unavailable
+
+final/offer
+Examine   [F1]
+[Enter] Sell     [Tab] Switch side     [D] Compose deal     [Esc] Close
+Sell item
+Examine   [F1]
+emberwheat sheaf
+4 drams
+After trade   ·   6 drams   ·   64 lb carried
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+
+final/proof-funded
+Examine   [F1]
+[Enter] Buy     [Tab] Switch side     [D] Compose deal     [Esc] Close
+Buy item
+Examine   [F1]
+trail hut plan
+5 drams
+After trade   ·   1 dram   ·   64 lb carried
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+
+final/menu
+A-
+A+
+ITEM ACTIONS
+trail hut plan
+a) read plan
+b) Label item
+c) Drop
+Esc  Back
+Arrows: browse   Enter: select
+
+Craft with the same stack in two turns
+zone=Overworld.10.10.0 at=45,6 tick=5310 hp=28 drams=1
+log: You prepare 4 salvaged timber: camp box.
+log: You prepare 1 salvaged timber: timber wall panel.
+[('17615', 'TimberWallPanel'), ('17616', 'TimberWallPanel'), ('17617', 'TimberWallPanel'), ('17618', 'TimberWallPanel'), ('17652', 'TrailHutPlan'), ('17655', 'CampBox'), ('17656', 'TimberWallPanel')]
+trail hut plan
+[Left] prev [Right] next [Enter] next  [Esc] back
+EXAMINE
+CURRENT STATE
+41 lb empty. Excludes parts already placed.
+Timber wall panels   5 of 11
+Hinged timber door   0 of 1
+Camp box   1 of 1
+Shade awning   0 of 1
+Missing from pack  24 lb
+HOW TO USE
+Stand inside a clear 4 by 4 square. Use C to set
+the back row, sides, front and door. Keep the
+doorway clear.
+# wall   D door   B box   A awning   o floor
+Door north        Door east
+#  D  #  #          #  #  #  #
+#  o  A  #          #  o  o  D
+#  o  B  #          #  B  A  #
+#  #  #  #          #  #  #  #
+‹  Previous
+Next page  ›
+1 / 2
+Continue
+Back
+
+Independent traveler copy
+Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]

@@ -1,3 +1,7 @@
+## December 17 · The trail hut plan
+
+A provisioner in Sill sold one reusable drawing for five drams after an ordinary sheaf sale. Continue, make a box and a panel with five timber, then Continue again. Missing pack weight fell from 37 to 24 lb. Next test an editable order for real pieces. Offer a replacement without requiring another plan. Preserve nonstacking physical identities. [Sill purchase and drawings](Verification/MachineSystems/HousingPlan20261217/README.md).
+
 ## December 17 · Room beside storage
 
 The small hut works on grass in both tested orientations. The player halted at seven panels, continued building, closed the door, set the box down before the cloth, saved, returned, walked out and back, and took one perch. Keep the straight rear wall in one continuous pass. Establish a useful plan and a choice of real materials before enabling kit sales. Neither sale nor automated layout is delivered here. [Trial hut](Verification/MachineSystems/HousingTrail20261217/README.md).

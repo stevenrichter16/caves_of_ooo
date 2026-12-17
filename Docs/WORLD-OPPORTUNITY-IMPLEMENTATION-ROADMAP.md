@@ -1,3 +1,7 @@
+## December 17 · The trail hut plan
+
+One reusable drawing sold and read on an existing world. The pack list responded to two real recipes, and the same drawing survived Continue. Supplying loose parts remains a separate choice. Pending work includes real kit sales, progress at a particular site, a second layout and visiting workers. [Sill purchase and drawings](Verification/MachineSystems/HousingPlan20261217/README.md).
+
 ## December 17 · Room beside storage
 
 Compact storage and working space can coexist in a four-by-four hut in either order. Eleven panels, one door, a camp box and a shade awning are sufficient on a clear patch. Two orientations passed manual placement. Still to prove are the purchase, local materials, plan tools, more layouts, worker access and actual jobs. [Trial hut](Verification/MachineSystems/HousingTrail20261217/README.md).

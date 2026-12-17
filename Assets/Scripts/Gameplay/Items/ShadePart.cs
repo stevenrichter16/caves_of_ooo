@@ -69,7 +69,7 @@ namespace CavesOfOoo.Core
             return hasBoundary || CanopyLine(zone, fitting) != null ? "Open sky above you." : null;
         }
 
-        private bool IntactCanopy()
+        internal bool IntactCanopy()
             => !ParentEntity.HasEffect<BrokenEffect>() && !RepairablePart.BlocksFunction(ParentEntity)
                 && ParentEntity.GetPart<DestructiblePart>() is not { Gone: true } and not { HP: <= 0 };
 

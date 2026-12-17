@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · The trail hut plan
+
+I should be able to check what a hut would take before paying. Previously a player could place parts but had no measured drawing to buy. A provisioner now offers a plan. F1 showed the price and missing load. Reading it after making two pieces updated the count. A torn awning gave shade only. The pack count excludes installed pieces and does not estimate unfinished site work. [Sill purchase and drawings](Verification/MachineSystems/HousingPlan20261217/README.md).
+
 ## December 17 · Room beside storage
 
 I should be able to pitch shade beside a loaded box without hauling the box away first. Before, placing the cloth first worked and reversing the order did not. With the same pieces and a visible working side the two orders now work. Native countercases include a second obstruction, no visible approach, locked or reserved storage, changing custody, heat and an occupied target. North and east doors both allowed a return trip and a one-fish withdrawal. [Trial hut](Verification/MachineSystems/HousingTrail20261217/README.md).

@@ -43,10 +43,10 @@ namespace CavesOfOoo.Core
                 "Copy-room lamps supplied: drying joins the next consignment.",
                 "Copy-room supply included: an extra drying book in each new consignment.", condition: "Quillhold.DesksLit"));
         static readonly Profile Provisioner = new Profile("ProvisionerStock",
-            new[] { "LiquidFlask", "TonicFlask", "Waterskin", "DriedMeat", "Starapple", "Torch", "CandyCarrotSeed", "LampOil", "FieldSatchel" },
+            new[] { "LiquidFlask", "TonicFlask", "Waterskin", "DriedMeat", "Starapple", "Torch", "CandyCarrotSeed", "LampOil", "FieldSatchel", "TrailHutPlan" },
             // One tonic flask, not two: a liquid vessel does not stack, and a staple line is
             // filled as a single stack, so a floor of two threw and voided the whole shelf.
-            new[] { 1, 1, 1, 2, 1, 1, 1, 3, 1 },
+            new[] { 1, 1, 1, 2, 1, 1, 1, 3, 1, 1 },
             new[] { "Mushroom", "RawMeat", "EmberwheatSeed", "WaterTonic", "CampHearth", "PoisonGasGrenade" });
         static readonly string[] WeaponChoices = { "SplitHaftTokenTrinket", "Mace", "Hatchet", "LongSword", "Battleaxe", "Warhammer",
             "SteelBladeComponent", "SerratedEdgeComponent", "StunGasGrenade" };
@@ -297,6 +297,10 @@ namespace CavesOfOoo.Core
                     && item.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 1 }
                     && item.GetPart<CommercePart>()?.Value == 12
                     && item.HasTag("Mineral") && item.HasTag("TradeSalt");
+            if (item.BlueprintName == "TrailHutPlan")
+                return item.GetPart<ShelterPlanPart>() != null && item.HasTag("Item") && item.HasPart<ExaminablePart>()
+                    && !item.HasPart<StackerPart>() && item.GetPart<CommercePart>()?.Value == 2
+                    && item.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 0 };
             if (item.BlueprintName == "FieldSatchel")
                 return InventoryItemGroups.IsEmptyMerchantSatchel(item)
                     && item.GetPart<PhysicsPart>()?.GetType() == typeof(PhysicsPart) && item.GetPart<PhysicsPart>().Weight == 1

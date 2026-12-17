@@ -1,3 +1,7 @@
+## December 17 · The trail hut plan
+
+A plan describes relative pieces and has no rights over a site. The first plan derives counts from its layout, reads existing fixture definitions and weights, and shows only loose pack pieces. Its sale uses the standard finite provisioner shelf. The drawing and installed state remain independent. No new machine requirement, save format, worker permission or security rule. [Sill purchase and drawings](Verification/MachineSystems/HousingPlan20261217/README.md).
+
 ## December 17 · Room beside storage
 
 The order of placing a walkable bench or awning and a solid box or chest should not decide whether they fit together. The new placement case requires visible, installed player storage, no competing obstruction, usable access and a visible approach. Storage still blocks movement and detours. The work square remains walkable. No change to contracts, custody, time, machine dependencies or saved data. [Trial hut](Verification/MachineSystems/HousingTrail20261217/README.md).

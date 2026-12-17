@@ -189,6 +189,9 @@ namespace CavesOfOoo.Rendering
             BarterDeal deal = null)
         {
             if (actor == null || trader == null || !Owned(buying ? trader : actor, item)) return null;
+            string description = item.GetPart<ShelterPlanPart>() is { } plan
+                ? item.GetDisplayName() + "\nPlan only. Read it in your pack for the 4 by 4 layouts.\n\n" + plan.PackingList(actor)
+                : BaseItem(item);
             double perf = TradeSystem.GetTradePerformance(actor);
             if (markedCount.HasValue)
             {
@@ -198,7 +201,7 @@ namespace CavesOfOoo.Rendering
                 int unitPrice = deal.QuoteLine(item, buying, 1);
                 int count = markedCount.Value;
                 int total = deal.QuoteLine(item, buying, count);
-                return BaseItem(item) + "\n\n" + (buying ? "Take from merchant" : "Give from your pack")
+                return description + "\n\n" + (buying ? "Take from merchant" : "Give from your pack")
                     + "\nIn offer: " + count + " of " + BarterDeal.Units(item) + ".\n"
                     + Weight(item) + "\nFor one: " + unitPrice + tender + ".\nMarked line: " + total + tender + "."
                     + "\nReview the balance of the whole offer before confirming.";
@@ -222,7 +225,7 @@ namespace CavesOfOoo.Rendering
             var pack = actor.GetPart<InventoryPart>();
             long weight = (pack?.GetCarriedWeight() ?? 0L) + (buying ? 1L : -1L) * InventoryPart.GetItemWeight(item) / available * selected;
             string quantity = selected == available ? "the entire stack: " + Units(item) : selected + " of " + available;
-            return BaseItem(item) + "\n\n" + (buying ? "Buy " : "Sell ") + quantity + ".\n"
+            return description + "\n\n" + (buying ? "Buy " : "Sell ") + quantity + ".\n"
                 + Weight(item) + "\nPrice: " + price + " drams.\nDrams now: " + purse + ". " + funds + "\n"
                 + (price <= limit.Budget ? "Pack weight after: " : "Pack weight if funded: ") + weight + "."
                 + (pack != null && pack.GetMaxCarryWeight() >= 0 && weight > pack.GetMaxCarryWeight() ? "\nThis leaves you overburdened." : "")

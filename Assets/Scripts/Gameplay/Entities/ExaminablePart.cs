@@ -165,7 +165,9 @@ namespace CavesOfOoo.Core
                 // actions (Chat at 10, Open at 30) rank above it so the menu's
                 // default-selection still favors the meaningful interaction.
                 // Hotkey 'x' to avoid colliding with 'o' (Open) / 'c' (Chat).
-                actions?.AddAction("Examine", RepairInstructions != null ? "read repair instructions" : "examine", "Examine", 'x', 0);
+                bool plan = ParentEntity?.HasPart<ShelterPlanPart>() == true;
+                string label = RepairInstructions != null ? "read repair instructions" : plan ? "read plan" : "examine";
+                actions?.AddAction("Examine", label, "Examine", 'x', plan ? 10 : 0);
                 return true;
             }
 
