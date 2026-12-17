@@ -27,6 +27,41 @@ namespace CavesOfOoo.Core
             internal Line(Entity item, int count, PieceLot lot) { Item = item; Count = count; Lot = lot; }
         }
 
+        // Capture both halves of the receipt when it opens. A kit can be
+        // settled with another item, so the payment goods matter just as
+        // much as the pieces being bought. This never survives the prompt.
+        internal sealed class Review
+        {
+            private readonly TenderKind tender;
+            private readonly string load;
+            private readonly List<(Entity item, string id, bool buying, int count, int units,
+                int price, string name, string state, bool broken, int? hp, bool? locked, int? contents)> entries = new();
+
+            internal Review(BarterDeal deal)
+            {
+                tender = deal.Tender;
+                load = deal.PackPreview(out _);
+                void Note(Line line, bool buying)
+                {
+                    var item = line.Item;
+                    var box = item.GetPart<ContainerPart>();
+                    entries.Add((item, item.ID, buying, line.Count, Units(item),
+                        deal.QuoteLine(item, buying, line.Count), StorageLabels.ChoiceName(item, false),
+                        MerchantStockService.Key(buying ? deal.Trader : deal.Player, item),
+                        item.HasEffect<BrokenEffect>(), item.GetPart<DestructiblePart>()?.HP, box?.Locked, box?.Contents?.Count));
+                }
+                foreach (var line in deal.Gives) Note(line, false);
+                foreach (var line in deal.Takes) Note(line, true);
+            }
+
+            internal bool Matches(BarterDeal deal)
+            {
+                if (tender != Core.Tender.For(deal.Trader)) return false;
+                var current = new Review(deal);
+                return load == current.load && entries.SequenceEqual(current.entries);
+            }
+        }
+
         internal static string PanelName(Entity item)
         {
             string name = StorageLabels.ChoiceName(item, includeStackCount: false);
@@ -55,7 +90,7 @@ namespace CavesOfOoo.Core
                 var pack = owner.GetPart<InventoryPart>();
                 return members.Exists(m => m.item == item && m.id == item.ID)
                     && pack != null && pack.Objects.Count(i => i?.ID == item.ID) == 1
-                    && MerchantStockService.PanelKey(owner, item) == key;
+                    && MerchantStockService.OrderPieceKey(owner, item) == key;
             }
             internal bool OfferedBy(Entity trader, Entity player, Entity item)
             {
@@ -351,6 +386,9 @@ namespace CavesOfOoo.Core
     public static class Barter
     {
         public static bool TryDeal(BarterDeal deal, out string failureReason)
+            => TryReviewedDeal(deal, null, out failureReason);
+
+        internal static bool TryReviewedDeal(BarterDeal deal, BarterDeal.Review review, out string failureReason)
         {
             failureReason = null;
             if (deal?.Player == null || deal.Trader == null) return Refuse(deal, "missing_participant", "The deal is missing a participant.", out failureReason);
@@ -363,7 +401,7 @@ namespace CavesOfOoo.Core
             if (deal.Tender == TenderKind.None) return Refuse(deal, "no_shop", Explain("no_shop"), out failureReason);
             if (deal.IsEmpty) return Refuse(deal, "empty", Explain("empty"), out failureReason);
 
-            var command = new DealCommand(deal);
+            var command = new DealCommand(deal, review);
             var result = InventorySystem.ExecuteCommand(command, deal.Player);
             if (!result.Success) return Refuse(deal, command.Reason ?? "transfer_failed", result.ErrorMessage, out failureReason);
             bool shortage = PlaceDemandPart.Credit(deal.Trader, command.Supply);
@@ -432,7 +470,8 @@ namespace CavesOfOoo.Core
             internal List<(string Blueprint, int Units)> Supply;
             internal string GivenNames = "", TakenNames = "", Reason;
             public string Name => "Barter";
-            internal DealCommand(BarterDeal deal) { _deal = deal; }
+            private readonly BarterDeal.Review _review;
+            internal DealCommand(BarterDeal deal, BarterDeal.Review review) { _deal = deal; _review = review; }
             public InventoryValidationResult Validate(InventoryContext context) => InventoryValidationResult.Valid();
 
             public InventoryCommandResult Execute(InventoryContext context, InventoryTransaction transaction)
@@ -459,6 +498,8 @@ namespace CavesOfOoo.Core
                     if (check != null) return check;
                     take += TradeSystem.GetBuyPrice(line.Item, perf, trader, line.Count);
                 }
+                if (_review != null && !_review.Matches(_deal))
+                    return Fail("offer_changed", "The goods, price or load changed. Review the offer again.");
                 // A later CanBeTraded callback can have changed an earlier piece.
                 foreach (var line in _deal.Gives.Concat(_deal.Takes))
                     if (line.Lot != null && !line.Lot.OfferedBy(trader, player, line.Item))

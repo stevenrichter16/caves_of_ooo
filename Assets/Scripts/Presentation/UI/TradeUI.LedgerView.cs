@@ -157,7 +157,8 @@ namespace CavesOfOoo.Rendering
                 RenderTradeList(0, _leftRows, _leftScroll, _leftCursor);
                 RenderTradeList(1, _rightRows, _rightScroll, _rightCursor);
                 RenderTradeSelection();
-                if (_confirmActive) RenderTradeConfirmation();
+                if (_order != null) RenderPartsOrder();
+                else if (_confirmActive) RenderTradeConfirmation();
                 for (int i = _tradeImageCount; i < _tradeImages.Count; i++) _tradeImages[i].gameObject.SetActive(false);
                 for (int i = _tradeLabelCount; i < _tradeLabels.Count; i++) _tradeLabels[i].gameObject.SetActive(false);
             }
@@ -228,6 +229,8 @@ namespace CavesOfOoo.Rendering
                     $"{scroll + 1}–{Mathf.Min(rows.Count, scroll + VisibleRows)} of {rows.Count}   ·   Scroll or PgUp / PgDn", LMuted, 14);
         }
 
+        private const int PartsStart = 256, PartsEnd = 400, MinusStart = 402, MinusEnd = 438;
+
         private void RenderTradeRow(TradeRow row, bool buying, bool selected, float x, float y, int index)
         {
             if (selected)
@@ -240,18 +243,23 @@ namespace CavesOfOoo.Rendering
             var icon = InventoryItemIcons.For(row.Item);
             if (icon != null) TradeBox(new Rect(x + 14, y + 3, 18, 18), Color.white, icon);
             float nameX = x + (icon != null ? 41 : 14);
-            float nameRight = x + (row.Special ? 308 : 405);
+            bool parts = CanStartOrder(row.Item);
+            float nameRight = x + (parts ? PartsStart - 5 : row.Special ? 308 : 401);
             TradeText(new Rect(nameX, y, nameRight - nameX, TradeRowHeight), row.Name, LInk, 18,
                 selected ? FontStyle.Bold : FontStyle.Normal);
-            if (row.Special)
+            if (parts)
+                TradeButton(new Rect(x + PartsStart, y, PartsEnd - PartsStart, TradeRowHeight), "Order parts", false);
+            else if (row.Special)
                 TradeText(new Rect(x + 312, y, 100, TradeRowHeight), "Special stock", LGold, 14);
             int units = row.Units;
             int marked = _deal == null ? 0 : MarkedCount(row, buying);
             string count = _deal == null ? "×" + units : marked + " / " + units;
-            TradeText(new Rect(x + 411, y, 82, TradeRowHeight), count, marked > 0 ? LGreen : LMuted,
+            if (marked > 0)
+                TradeButton(new Rect(x + MinusStart, y, MinusEnd - MinusStart, TradeRowHeight), "−", false);
+            TradeText(new Rect(x + (marked > 0 ? MinusEnd : 407), y, marked > 0 ? 66 : 86, TradeRowHeight), count, marked > 0 ? LGreen : LMuted,
                 16, FontStyle.Normal, TextAnchor.MiddleRight);
             string value = (RowPrice(row, buying, marked)).ToString();
-            TradeText(new Rect(x + 496, y, 96, TradeRowHeight), value, LInk, 17, FontStyle.Normal, TextAnchor.MiddleRight);
+            TradeText(new Rect(x + 506, y, 86, TradeRowHeight), value, LInk, 17, FontStyle.Normal, TextAnchor.MiddleRight);
         }
 
         private void RenderTradeSelection()
@@ -260,7 +268,7 @@ namespace CavesOfOoo.Rendering
             TradeFrame(new Rect(24, 648, 1232, 85), LBorder, LPanel);
             if (row.Item != null)
             {
-                TradeText(new Rect(38, 653, 1000, 29), row.Name, LInk, 21, FontStyle.Bold);
+                TradeText(new Rect(38, 653, 805, 29), row.Name, LInk, 21, FontStyle.Bold);
                 bool buying = _panel == 0;
                 int units = row.Units;
                 int marked = _deal == null ? 0 : MarkedCount(row, buying);
@@ -272,13 +280,15 @@ namespace CavesOfOoo.Rendering
                 if (_deal == null && row.Lot != null && units > 1) quote += " each · Enter to choose quantity";
                 if (_deal != null) quote += marked == 0 ? " for one" : " for the marked goods";
                 string load = marked > 0 && row.Lot != null ? $"{(long)row.Weight * marked} lb marked" : $"{row.TotalWeight} lb total";
-                TradeText(new Rect(38, 683, 1000, 23), $"{quantity}   ·   {load}   ·   {quote}", LMuted, 17);
+                TradeText(new Rect(38, 683, 805, 23), $"{quantity}   ·   {load}   ·   {quote}", LMuted, 17);
                 if (_deal == null)
                 {
                     string previous = MarketReceipts.LastPrice(PlayerEntity, row.Name, buying);
                     if (previous != null)
                         TradeText(new Rect(38, 707, 1180, 23), "Last trade   " + previous, LGold, 17);
                 }
+                if (CanOrderParts) TradeButton(OrderPartsButton, "Order parts   [P / X]", true);
+                else if (_deal != null && !_deal.IsEmpty) TradeButton(OrderPartsButton, "Offer   [O / X]", false);
                 TradeButton(TradeExamineButton, "Examine   [F1]", false);
             }
             if (_deal != null)
@@ -296,29 +306,35 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(24, 766, 1232, 28), controls, LMuted, 17);
         }
 
-        private void RenderDealGoods(string side, IReadOnlyList<BarterDeal.Line> lines, float y, bool twoRows = false)
+        private const int ReceiptSize = 6;
+        private int _receiptPages = 1;
+        private Rect _previousReceipt, _nextReceipt;
+
+        private static int ReceiptRows(int count) => (Mathf.Min(ReceiptSize, count) + 1) / 2;
+
+        private void RenderDealGoods(string side, IReadOnlyList<BarterDeal.Line> lines, float y)
         {
-            if (lines.Count == 0) return;
+            int start = _receiptPage * ReceiptSize;
+            if (start >= lines.Count) return;
             TradeText(new Rect(275, y, 96, 32), side, LMuted, 17, FontStyle.Bold);
-            int shown = lines.Count > 3 && !twoRows ? 2 : lines.Count;
-            int columns = twoRows ? 2 : Mathf.Min(3, lines.Count);
-            float width = 637f / columns;
-            for (int i = 0; i < shown; i++)
+            float width = lines.Count - start == 1 ? 637 : 318;
+            for (int i = 0; i < ReceiptSize && start + i < lines.Count; i++)
             {
-                var line = lines[i];
+                var line = lines[start + i];
                 string name = line.Item.BlueprintName == "TimberWallPanel" ? BarterDeal.PanelName(line.Item)
                     : StorageLabels.ChoiceName(line.Item, includeStackCount: false);
-                TradeText(new Rect(372 + i % columns * width, y + i / columns * 31, width - 8, 32), $"{line.Count} × {name}", LInk, 17);
+                TradeText(new Rect(372 + i % 2 * width, y + i / 2 * 31, width - 8, 32), $"{line.Count} × {name}", LInk, 17);
             }
-            if (shown < lines.Count)
-                TradeText(new Rect(372 + shown * width, y, width - 8, 32), $"+{lines.Count - shown} more lines", LMuted, 17);
         }
 
         private void RenderTradeConfirmation()
         {
             TradeBox(new Rect(0, 0, CanvasWidth, CanvasHeight), new Color(0, 0, 0, .78f));
             var received = _confirmDeal ? _deal.Summary(true) : null;
-            float rise = received?.Count == 4 ? 31 : 0;
+            var given = _confirmDeal ? _deal.Summary(false) : null;
+            int getRows = ReceiptRows(received?.Count ?? 0);
+            int giveRows = ReceiptRows(given?.Count ?? 0);
+            float rise = Mathf.Max(0, getRows + giveRows - 2) * 31;
             float edge = _confirmDeal ? 250 : 326;
             TradeFrame(new Rect(edge, 252 - rise, CanvasWidth - 2 * edge, 309 + rise), LGold, LPanel);
             bool buying = _confirmPanel == 0;
@@ -331,8 +347,18 @@ namespace CavesOfOoo.Rendering
             bool funded = true;
             if (_confirmDeal)
             {
-                RenderDealGoods("You get", received, 326 - rise, twoRows: received.Count == 4);
-                RenderDealGoods("You give", _deal.Summary(false), _deal.Takes.Count == 0 ? 326 : 361);
+                _receiptPages = Mathf.Max(1, (Mathf.Max(received.Count, given.Count) + ReceiptSize - 1) / ReceiptSize);
+                if (_receiptPages > 1)
+                {
+                    _previousReceipt = new Rect(666, 270 - rise, 122, 38);
+                    _nextReceipt = new Rect(882, 270 - rise, 122, 38);
+                    TradeButton(_previousReceipt, "Prev [PgUp]", false);
+                    TradeText(new Rect(788, 270 - rise, 94, 38), $"{_receiptPage + 1} / {_receiptPages}", LInk, 18, alignment: TextAnchor.MiddleCenter);
+                    TradeButton(_nextReceipt, "Next [PgDn]", false);
+                }
+                RenderDealGoods("You get", received, 326 - rise);
+                int onPage = Mathf.Max(0, received.Count - _receiptPage * ReceiptSize);
+                RenderDealGoods("You give", given, 326 - rise + ReceiptRows(onPage) * 31 + (onPage > 0 ? 4 : 0));
                 TradeText(new Rect(275, 399, 730, 48), DealSummary(out _), LGold, 20, FontStyle.Bold, wrap: true);
                 TradeText(new Rect(275, 451, 730, 35), load, loadStatus == BarterDeal.LoadStatus.Fits ? LMuted : LRed, 19, FontStyle.Bold);
             }

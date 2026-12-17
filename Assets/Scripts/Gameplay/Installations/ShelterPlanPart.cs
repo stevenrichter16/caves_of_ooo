@@ -30,6 +30,39 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        // The counter and the drawing count the same loose pieces. Describe
+        // exceptions without looking inside a box or visiting any camp.
+        internal readonly struct Requirement
+        {
+            internal readonly string Blueprint, Label, Note;
+            internal readonly int Needed, Packed;
+            internal int Missing => System.Math.Max(0, Needed - Packed);
+
+            internal Requirement(string blueprint, string label, int needed, int packed, string note)
+            { Blueprint = blueprint; Label = label; Needed = needed; Packed = packed; Note = note; }
+        }
+
+        internal static IEnumerable<Requirement> Requirements(Entity viewer)
+        {
+            var pack = viewer.GetPart<InventoryPart>();
+            foreach (var (mark, kind, label) in Materials)
+            {
+                var def = PackableFixtureRegistry.Get(kind);
+                var pieces = pack.Objects.Where(item => def != null && Packed(viewer, item, def)).ToList();
+                string note = "";
+                if (pieces.Count > 0)
+                {
+                    if (kind == CampKinds.Awning && !pieces.Any(a => a.GetPart<ShadePart>()?.IntactCanopy() == true))
+                        note = "shade only";
+                    else if (kind == CampKinds.Box && pieces.All(i => i.GetPart<ContainerPart>()?.Contents?.Count > 0))
+                        note = "loaded";
+                    else if (pieces.Any(i => i.GetPart<DestructiblePart>() is {} wood && wood.HP < wood.MaxHP))
+                        note = "damaged";
+                }
+                yield return new Requirement(def?.Blueprint, label, Hut.Sum(row => row.Count(c => c == mark)), pieces.Count, note);
+            }
+        }
+
         // Never create sample items, disturb the ID sequence, or open a container to quote a plan.
         public string PackingList(Entity viewer)
         {
@@ -38,21 +71,15 @@ namespace CavesOfOoo.Core
             if (pack == null || factory == null) return "Use the drawing with your pack to check the parts.";
             var lines = new List<string>();
             long load = 0, missing = 0;
-            foreach (var (mark, kind, label) in Materials)
+            foreach (var part in Requirements(viewer))
             {
-                var def = PackableFixtureRegistry.Get(kind);
-                if (def == null || !factory.Blueprints.TryGetValue(def.Blueprint, out var bp)
+                if (part.Blueprint == null || !factory.Blueprints.TryGetValue(part.Blueprint, out var bp)
                     || !bp.Parts.TryGetValue("Physics", out var physics)
                     || !physics.TryGetValue("Weight", out var shell) || !int.TryParse(shell, out int weight) || weight < 1)
                     return "The parts list is incomplete.";
-                int needed = Hut.Sum(row => row.Count(c => c == mark));
-                var packed = pack.Objects.Where(item => Packed(viewer, item, def)).ToList();
-                int have = packed.Count;
-                bool shadeOnly = kind == CampKinds.Awning && have > 0
-                    && !packed.Any(a => a.GetPart<ShadePart>()?.IntactCanopy() == true);
-                load += (long)weight * needed;
-                missing += (long)weight * System.Math.Max(0, needed - have);
-                lines.Add($"{label}   {have} of {needed}" + (shadeOnly ? "   (shade only)" : ""));
+                load += (long)weight * part.Needed;
+                missing += (long)weight * part.Missing;
+                lines.Add($"{part.Label}   {part.Packed} of {part.Needed}" + (part.Note == "" ? "" : $"   ({part.Note})"));
             }
             lines.Insert(0, $"{load} lb empty. Excludes parts already placed.");
             if (missing == 0) lines.Add("All parts in your pack.");

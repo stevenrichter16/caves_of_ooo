@@ -152,6 +152,266 @@ namespace CavesOfOoo.Tests
             return (player, trader, ui, parts);
         }
 
+        static Entity FirstGood(Entity holder, string bp)
+            => holder.GetPart<InventoryPart>().Objects.First(i => i.BlueprintName == bp);
+
+        (Entity buyer, Entity shop, Entity drawing, TradeUI ui) HutCounter(bool own = false, int carried = 4, int stocked = 11)
+        {
+            var (buyer, shop, ui, _) = BoardShelf(stocked);
+            var drawing = Give(own ? buyer : shop, "TrailHutPlan");
+            for (int i = 0; i < carried; i++) Give(buyer, "TimberWallPanel");
+            ui.Open(shop);
+            Select(ui, own ? 1 : 0, own ? 0 : 4);
+            Command(ui, "Render");
+            return (buyer, shop, drawing, ui);
+        }
+
+        static void KitPreview(TradeUI ui)
+        {
+            Assert.That(ScreenText(ui), Does.Contain("Order parts"));
+            Assert.True(ui.DealKey(KeyCode.P));
+            Assert.That(ScreenText(ui), Does.Contain("Missing from pack").And.Contain("Drawing sold separately"));
+        }
+
+        [TestCase(true, false)] [TestCase(false, false)] [TestCase(false, true)] [TestCase(true, true)]
+        public void HousingKitPreviewEitherPlanThenEditAndPayForPhysicalGoodsOnly(bool own, bool all)
+        {
+            var (buyer, shop, drawing, ui) = HutCounter(own);
+            var pack = buyer.GetPart<InventoryPart>(); var shelf = shop.GetPart<InventoryPart>();
+            var start = pack.Objects.ToArray(); var stock = shelf.Objects.ToArray();
+            KitPreview(ui);
+            Assert.That(ScreenText(ui), Does.Contain("37 lb").And.Contain("41 lb after"));
+            Assert.IsNull(ui.Deal);
+            Assert.IsNull(ui.SelectedDecisionDetails());
+            if (all) { ui.DealKey(KeyCode.RightArrow); Assert.That(ScreenText(ui), Does.Contain("45 lb after")); }
+            ui.DealKey(KeyCode.Return);
+            CollectionAssert.AreEqual(start, pack.Objects); CollectionAssert.AreEqual(stock, shelf.Objects);
+            Assert.IsTrue(ui.IsDealMode);
+            int qty = all ? 11 : 7;
+            Assert.AreEqual(qty + 3, ui.Deal.Takes.Count);
+            Assert.AreEqual(0, ui.Deal.Gives.Count);
+            Assert.AreEqual(0, ui.Deal.Taking(drawing));
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain($"{qty} of 11"));
+            var order = ui.Deal.Takes.Select(k => k.Item).ToArray();
+            CollectionAssert.AreEquivalent(stock.Where(i => i.BlueprintName == "TimberWallPanel").Take(qty)
+                .Concat(stock.Where(i => i.BlueprintName != "TimberWallPanel" && i != drawing)), order);
+            int cost = order.Sum(i => TradeSystem.GetBuyPrice(i, TradeSystem.GetTradePerformance(buyer), shop));
+            Assert.AreEqual(cost, ui.Deal.DramsFromPlayer);
+            ui.DealKey(KeyCode.O);
+            Assert.That(ScreenText(ui), Does.Contain("Yes, confirm"));
+            ui.ConfirmPendingDeal();
+            CollectionAssert.AreEquivalent(start.Concat(order), pack.Objects);
+            CollectionAssert.AreEquivalent(stock.Except(order), shelf.Objects);
+            Assert.AreEqual(1000 - cost, TradeSystem.GetDrams(buyer));
+            Assert.AreEqual(100 + cost, TradeSystem.GetDrams(shop));
+            Assert.AreSame(own ? buyer : shop, drawing.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [Test] public void HousingKitPreviewIsOptionalAndDoesNotReplaceAnExistingOffer()
+        {
+            var (buyer, shop, drawing, ui) = HutCounter();
+            KitPreview(ui); ui.DealKey(KeyCode.Escape);
+            Assert.True(ui.IsOpen); Assert.IsNull(ui.Deal);
+            Command(ui, "ShowConfirmation");
+            Assert.That(ScreenText(ui), Does.Contain("Buy item").And.Contain("trail hut plan"));
+            Command(ui, "CancelConfirmation");
+            ui.DealKey(KeyCode.D); ui.DealKey(KeyCode.Return);
+            var original = ui.Deal;
+            ui.DealKey(KeyCode.P);
+            Assert.That(ui.StatusMessage, Does.Contain("offer"));
+            Assert.AreSame(original, ui.Deal); Assert.AreSame(drawing, ui.Deal.Takes.Single().Item);
+            Assert.AreEqual(1000, TradeSystem.GetDrams(buyer));
+        }
+
+        [Test] public void HousingKitCanLeaveTheBoxAndClothAndBuyExactlyNinePounds()
+        {
+            var (buyer, shop, drawing, ui) = HutCounter();
+            var pack = buyer.GetPart<InventoryPart>(); pack.MaxWeight = 13;
+            KitPreview(ui);
+            Assert.That(ScreenText(ui), Does.Contain("28 lb over"));
+            ui.DealKey(KeyCode.Return); ui.DealKey(KeyCode.O);
+            Assert.That(ScreenText(ui), Does.Contain("Edit offer"));
+            ui.ConfirmPendingDeal();
+            foreach (int part in new[] { 3, 2 }) { Select(ui, 0, part); ui.DealKey(KeyCode.LeftArrow); }
+            Assert.AreEqual(8, ui.Deal.Takes.Count);
+            ui.DealKey(KeyCode.O); ui.ConfirmPendingDeal();
+            Assert.AreEqual(13, pack.GetCarriedWeight());
+            Assert.AreEqual(11, pack.Objects.Count(x => x.BlueprintName == "TimberWallPanel"));
+            Assert.AreSame(shop, drawing.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [Test] public void HousingKitCountsRealLoosePartsAndDisclosesExceptions()
+        {
+            var (buyer, shop, drawing, ui) = HutCounter();
+            Give(buyer, "HingedTimberDoor").AddPart(new LocalPorterReservationPart());
+            var shade = Give(buyer, "CampAwning");
+            Assert.True(shade.ApplyEffect(new BrokenEffect()));
+            var box = Give(buyer, "CampBox");
+            Assert.True(box.GetPart<ContainerPart>().AddItem(factory.CreateEntity("Dagger")));
+            KitPreview(ui);
+            Assert.That(ScreenText(ui), Does.Contain("shade only").And.Contain("loaded").And.Not.Contain("dagger"));
+            ui.DealKey(KeyCode.Return);
+            Assert.AreEqual(8, ui.Deal.Takes.Count);
+            Assert.AreEqual(1, ui.Deal.Taking(FirstGood(shop, "HingedTimberDoor")));
+            Assert.AreEqual(0, ui.Deal.Taking(FirstGood(shop, "CampBox")));
+        }
+
+        [Test] public void HousingKitAllCarriedStartsEmptyAndFullSetRemainsOptional()
+        {
+            var (buyer, shop, drawing, ui) = HutCounter(carried: 11);
+            foreach (var bp in new[] { "HingedTimberDoor", "CampBox", "CampAwning" }) Give(buyer, bp);
+            KitPreview(ui);
+            Assert.That(ScreenText(ui), Does.Contain("All parts in your pack"));
+            ui.DealKey(KeyCode.Return); Assert.IsNull(ui.Deal);
+            ui.DealKey(KeyCode.RightArrow); ui.DealKey(KeyCode.Return);
+            Assert.AreEqual(14, ui.Deal.Takes.Count);
+        }
+
+        [Test] public void HousingKitShowsShortStockBeforeSelectingOnlyWhatIsAvailable()
+        {
+            var (buyer, shop, drawing, ui) = HutCounter(stocked: 5);
+            TradeSystem.SetDrams(buyer, 2);
+            var wall = FirstGood(shop, "TimberWallPanel");
+            wall.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Old" });
+            FirstGood(shop, "CampBox").GetPart<ContainerPart>().Locked = true;
+            FirstGood(shop, "HingedTimberDoor").GetPart<DestructiblePart>().HP--;
+            FirstGood(shop, "CampAwning").ApplyEffect(new BrokenEffect());
+            ui.Open(shop); Select(ui, 0, 5); Command(ui, "Render");
+            KitPreview(ui);
+            Assert.That(ScreenText(ui), Does.Contain("Partial order").And.Contain("short").And.Contain("4 lb"));
+            ui.DealKey(KeyCode.Return);
+            Assert.AreEqual(4, ui.Deal.Takes.Count);
+            Assert.False(ui.Deal.Takes.Any(k => k.Item == wall));
+            ui.DealKey(KeyCode.O); ui.ConfirmPendingDeal();
+            Assert.AreEqual(2, TradeSystem.GetDrams(buyer));
+            Assert.AreEqual(4, ui.Deal.Takes.Count);
+        }
+
+        [TestCase("CampBox", "Camp box")]
+        [TestCase("HingedTimberDoor", "Hinged timber door")]
+        [TestCase("CampAwning", "Shade awning")]
+        public void HousingKitCountsEveryEligibleSingletonAndMarksOnlyTheOneShown(string bp, string label)
+        {
+            var (buyer, shop, _, ui) = HutCounter();
+            var chosen = FirstGood(shop, bp);
+            var spare = Give(shop, bp);
+            var reserved = Give(shop, bp);
+            reserved.AddPart(new LocalPorterReservationPart());
+            ui.Open(shop); Select(ui, 0, 4); Command(ui, "Render");
+            KitPreview(ui);
+            Assert.That(ScreenText(ui), Does.Contain(label + "\n1\n0\n2\n1\n"));
+            ui.DealKey(KeyCode.Return);
+            Assert.AreEqual(1, ui.Deal.Taking(chosen));
+            Assert.AreEqual(0, ui.Deal.Taking(spare));
+            Assert.AreEqual(0, ui.Deal.Taking(reserved));
+            ui.DealKey(KeyCode.O);
+            shop.GetPart<InventoryPart>().RemoveObject(chosen);
+            ui.ConfirmPendingDeal();
+            Assert.AreEqual(1000, TradeSystem.GetDrams(buyer));
+            Assert.AreSame(shop, spare.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [TestCase("plan")] [TestCase("pack")] [TestCase("door")] [TestCase("price")] [TestCase("reserve")]
+        public void HousingKitAChangedPreviewNeverSilentlyCreatesADifferentOrder(string change)
+        {
+            var (buyer, shop, drawing, ui) = HutCounter();
+            KitPreview(ui);
+            if (change == "plan") shop.GetPart<InventoryPart>().RemoveObject(drawing);
+            if (change == "pack") Give(buyer, "CampBox");
+            if (change == "door") FirstGood(shop, "HingedTimberDoor").ID += "new";
+            if (change == "price") FirstGood(shop, "CampBox").GetPart<CommercePart>().Value++;
+            if (change == "reserve") FirstGood(shop, "CampAwning").AddPart(new LocalPorterReservationPart());
+            ui.DealKey(KeyCode.Return);
+            Assert.IsNull(ui.Deal); Assert.That(ui.StatusMessage, Is.Not.Empty);
+            Assert.AreEqual(1000, TradeSystem.GetDrams(buyer));
+        }
+
+        [TestCase("price")] [TestCase("id")] [TestCase("access")] [TestCase("withdrawn")]
+        [TestCase("quantity")] [TestCase("damaged")] [TestCase("substitution")]
+        public void HousingKitConfirmingCannotAlterTheOtherSideOfTheDeal(string change)
+        {
+            var (buyer, shop, _, ui) = HutCounter();
+            var payment = Give(buyer, "CampBench");
+            var second = Give(buyer, "CampBench");
+            var salt = Give(buyer, "PaleSalt", 3);
+            KitPreview(ui); ui.DealKey(KeyCode.Return);
+            Assert.True(ui.Deal.SetGive(payment, 1));
+            Assert.True(ui.Deal.SetGive(salt, 1));
+            ui.DealKey(KeyCode.O);
+            Assert.That(ScreenText(ui), Does.Contain("Yes, confirm"));
+            if (change == "price") payment.GetPart<CommercePart>().Value = 1;
+            if (change == "id") payment.ID += "-changed";
+            if (change == "access") payment.SetTag("NoTrade");
+            if (change == "withdrawn") ui.Deal.SetGive(payment, 0);
+            if (change == "quantity") ui.Deal.SetGive(salt, 2);
+            if (change == "damaged") payment.ApplyEffect(new BrokenEffect());
+            if (change == "substitution") { ui.Deal.SetGive(payment, 0); ui.Deal.SetGive(second, 1); }
+            var before = shop.GetPart<InventoryPart>().Objects.ToArray();
+            ui.ConfirmPendingDeal();
+            Assert.AreEqual(1000, TradeSystem.GetDrams(buyer));
+            Assert.AreEqual(100, TradeSystem.GetDrams(shop));
+            CollectionAssert.AreEqual(before, shop.GetPart<InventoryPart>().Objects);
+            Assert.AreEqual(3, BarterDeal.Units(salt));
+            Assert.That(ui.StatusMessage, Is.Not.Empty);
+        }
+
+        [Test] public void HousingKitReviewListsExtraGoodsOnBothSides()
+        {
+            var (buyer, shop, _, ui) = HutCounter();
+            KitPreview(ui); ui.DealKey(KeyCode.Return);
+            Assert.True(ui.Deal.SetTake(Give(shop, "HealingTonic"), 1));
+            foreach (string item in new[] { "CampBench", "PaleSalt", "Dagger", "Torch", "ShatteredRimeGrimoire" })
+                Assert.True(ui.Deal.SetGive(Give(buyer, item), 1));
+            ui.DealKey(KeyCode.O);
+            string text = ScreenText(ui);
+            Assert.That(text, Does.Contain("Yes, confirm").And.Not.Contain("more lines"));
+            foreach (var name in new[] { "healing tonic", "dagger", "torch", "camp bench", "camp box" })
+                Assert.That(text, Does.Contain("1 × " + name).IgnoreCase);
+        }
+
+        [Test] public void HousingKitReviewCanPageThroughBothLongListsBeforeConfirmation()
+        {
+            var (buyer, shop, _, ui) = HutCounter();
+            KitPreview(ui); ui.DealKey(KeyCode.Return);
+            TradeSystem.SetDrams(buyer, 10000);
+            for (int i = 0; i < 7; i++) Assert.True(ui.Deal.SetTake(Give(shop, "HingedTimberDoor"), 1));
+            Assert.True(ui.Deal.SetTake(Give(shop, "HealingTonic"), 1));
+            ui.DealKey(KeyCode.O);
+            Assert.That(ScreenText(ui), Does.Contain("1 / 2").And.Not.Contain("1 × healing tonic"));
+            Assert.True(ui.DealKey(KeyCode.PageDown));
+            Assert.That(ScreenText(ui), Does.Contain("2 / 2").And.Contain("1 × healing tonic"));
+            Assert.True(ui.DealKey(KeyCode.PageUp));
+            Assert.That(ScreenText(ui), Does.Contain("1 / 2").And.Contain("1 × camp box"));
+            Assert.AreEqual(10000, TradeSystem.GetDrams(buyer));
+        }
+
+        [TestCase("box filled")] [TestCase("lock")] [TestCase("reserve")] [TestCase("access")]
+        [TestCase("tear")] [TestCase("door")] [TestCase("price")] [TestCase("id")] [TestCase("replace")]
+        public void HousingKitAChangedFixtureInvalidatesPayment(string change)
+        {
+            var (buyer, shop, drawing, ui) = HutCounter();
+            KitPreview(ui); ui.DealKey(KeyCode.Return); ui.DealKey(KeyCode.O);
+            var box = FirstGood(shop, "CampBox");
+            var shade = FirstGood(shop, "CampAwning");
+            var door = FirstGood(shop, "HingedTimberDoor");
+            if (change == "box filled") box.GetPart<ContainerPart>().Contents.Add(factory.CreateEntity("Dagger"));
+            if (change == "lock") box.GetPart<ContainerPart>().Locked = true;
+            if (change == "reserve") door.AddPart(new LocalPorterReservationPart());
+            if (change == "access") door.SetTag("NoTrade");
+            if (change == "tear") shade.ApplyEffect(new BrokenEffect());
+            if (change == "door") door.GetPart<DestructiblePart>().HP--;
+            if (change == "price") box.GetPart<CommercePart>().Value++;
+            if (change == "id") door.ID += "-changed";
+            if (change == "replace") { shop.GetPart<InventoryPart>().RemoveObject(door); Give(shop, "HingedTimberDoor"); }
+            var before = shop.GetPart<InventoryPart>().Objects.ToArray();
+            ui.ConfirmPendingDeal();
+            Assert.AreEqual(1000, TradeSystem.GetDrams(buyer));
+            Assert.AreEqual(100, TradeSystem.GetDrams(shop));
+            CollectionAssert.AreEqual(before, shop.GetPart<InventoryPart>().Objects);
+            Assert.AreEqual(4, buyer.GetPart<InventoryPart>().Objects.Count);
+            Assert.That(ui.StatusMessage, Is.Not.Empty);
+        }
+
         [TestCase(1)] [TestCase(7)] [TestCase(11)]
         public void HousingOrderCashBuysCountedPiecesAndRoundsEachPrice(int count)
         {
@@ -383,7 +643,8 @@ namespace CavesOfOoo.Tests
             ui.Open(trader); ui.DealKey(KeyCode.D);
             foreach (var part in items) Assert.True(ui.Deal.SetGive(part, 1));
             ui.DealKey(KeyCode.O);
-            Assert.That(ScreenText(ui), Does.Contain("1 × camp box [Pantry]").And.Contain("+2 more lines"));
+            Assert.That(ScreenText(ui), Does.Contain("1 × camp box [Pantry]").And.Contain("1 × hinged timber door")
+                .And.Contain("1 × dagger").And.Contain("1 × torch"));
         }
 
         [Test] public void TheMerchantNeedsSpaceBeforeTheTravelersPurchaseLeavesTheShelf()

@@ -33,14 +33,18 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        internal static bool IsFree(Entity item, InventoryTransaction payment = null) => item.HasTag("Item")
+        internal static bool IsFree(Entity item, InventoryTransaction payment = null)
+            => !item.HasPart<ContainerPart>() && IsUnclaimed(item, payment);
+
+        // Does not certify the contents or condition of a vessel.
+        internal static bool IsUnclaimed(Entity item, InventoryTransaction payment = null) => item.HasTag("Item")
             && !item.HasTag("Creature") && !item.HasTag("Terrain") && !item.HasTag("Corpse")
             && !item.HasTag("Owned") && !item.HasTag("NoTake") && !item.HasTag("Quest") && !item.HasTag("QuestItem")
             && !item.HasTag("RegionalSituationCargo") && !item.HasPart<RegionalCargoPart>() && !ConcernItems.IsConsignment(item)
             && !item.HasPart<QuestStarter>() && !item.HasPart<CompleteObjectiveOnTaken>()
             && !item.Properties.ContainsKey("Owner") && !item.Properties.ContainsKey("OwnerID")
             && !item.Properties.ContainsKey("QuestID")
-            && !item.HasPart<ContainerPart>() && !item.HasPart<InventoryPart>() && !item.HasPart<SpatialFootprintPart>()
+            && !item.HasPart<InventoryPart>() && !item.HasPart<SpatialFootprintPart>()
             && !item.HasPart<DraggedPart>() && item.GetPart<DestructiblePart>()?.Gone != true
             && !LocalPorterReservationPart.Blocks(item)
             && (!MaterialProcessService.IsProtected(item) || payment != null && MaterialProcessService.OwnsConsumption(item, payment))

@@ -11,10 +11,14 @@ These are playable milestones to prove. The existing camp and freight systems su
 | One movable timber wall | Make, place, walk around, test sight and a projectile, take up, drop and place again. Save and return after both placing and taking up. | [Verified in the clearing on December 17](../Verification/MachineSystems/HousingPanel20261216/README.md) |
 | Door and shelter | Fit a usable door, prevent a blocked close, keep an exit. Compare a free-standing 5 by 5 room to the same room against rock. Replace a wall without losing the bench. | Both workshops worked in private play. The corner repair needed a second panel lifted. Visible single openings and closed boundaries have local feedback. |
 | Cover and a home | Show the actual gap and covered tiles. Compare the same room with the door open and with the awning down. Revisit two named homes after travel. | Local cover and an actual dive verified in private play. Two named sites verified across a zone edge and fresh Continue. The first had an enclosed workshop, the second a box by the water. |
-| Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | One layout built by hand in two orientations. The drawing and every part sell separately. Custom quantities and a full hand-picked order worked in private play. Preset kits, drafting and saved custom layouts are open. |
+| Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | One layout built by hand in two orientations. The drawing and every part sell separately. The trail hut now has editable missing-part and full-set orders. A second design, placement aids, drafting and saved custom layouts remain open. |
 | A working stop | Test pickup outside and inside a permitted doorway. An injured worker uses one offered supply. A healthy one passes. A genuine overnight stay earns a return service once. | Planned |
 | A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | Planned |
 | Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
+
+## December 17 · Order parts from a drawing
+
+At a provisioner, choose **Order parts** on a trail hut plan in either column. Enter on the drawing still buys or sells the paper. **Missing from pack** counts loose pieces you carry. It cannot see what you built elsewhere. **Full set** asks for another hut. Compare new stock, cost and load. Choose **Edit order** to change quantities or offer goods. Click the minus beside a marked row or press Left to leave off a piece. Review the offer before paying. A partial order leaves the gaps shown in the preview. [Trade screens and save checks](../Verification/MachineSystems/HousingKitOffer20261217/README.md).
 
 ## December 17 · Buying the missing walls
 

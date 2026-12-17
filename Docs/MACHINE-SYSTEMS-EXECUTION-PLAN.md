@@ -1,3 +1,7 @@
+## December 17 · Order parts from a drawing
+
+The plan on either side of trade can now prepare a physical order. In Sill, four carried panels left 320 drams and 37 lb to buy. Keeping the box and awning off the order brought it down to 70 and 9 lb. A full set and a partial restock were separate choices. Five purchases kept both parties’ items and money after fresh Continue. No new public app. Next compare the trail hut to a smaller working shelter at a real rock wall. Keep the exact stock, quote and open-floor checks. Drafting, in-world placement guidance, visitor access and commissioned work remain open. [Trade screens and save checks](Verification/MachineSystems/HousingKitOffer20261217/README.md).
+
 ## December 17 · Buying the missing walls
 
 A provisioner now offers up to one trail hut’s worth of fresh panels from normal stock. In Sill, seven and a door filled 9 lb for 70 drams. The full set of physical parts cost 348 and weighed 41 lb. Both trials used controlled funds. A separate sale of four seeds plus two starting drams paid for one panel. On returning to camp, the old and purchased pieces worked together. Next compare an editable list of missing parts with assembling the order line by line. Keep the earlier single-item route. [Orders and return to camp](Verification/MachineSystems/HousingPanelsOrder20261217/README.md).

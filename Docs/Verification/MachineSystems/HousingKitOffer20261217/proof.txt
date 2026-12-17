@@ -1,0 +1,552 @@
+Unity EditMode focusCounts {'total': '1189', 'passed': '1189', 'failed': '0', 'skipped': '0', 'inconclusive': '0', 'duration': '49.8595924'}
+Selected XML SHA256 d6491a289fdc00158a5af84670306fdb8953f2386932f68697123c6e588f4edf
+red 138 passed 23 failed
+reviewRed 162 passed 8 failed
+countRed 170 passed 3 failed
+35 new cases passed
+  HousingKitAChangedFixtureInvalidatesPayment("access")
+  HousingKitAChangedFixtureInvalidatesPayment("box filled")
+  HousingKitAChangedFixtureInvalidatesPayment("door")
+  HousingKitAChangedFixtureInvalidatesPayment("id")
+  HousingKitAChangedFixtureInvalidatesPayment("lock")
+  HousingKitAChangedFixtureInvalidatesPayment("price")
+  HousingKitAChangedFixtureInvalidatesPayment("replace")
+  HousingKitAChangedFixtureInvalidatesPayment("reserve")
+  HousingKitAChangedFixtureInvalidatesPayment("tear")
+  HousingKitAChangedPreviewNeverSilentlyCreatesADifferentOrder("door")
+  HousingKitAChangedPreviewNeverSilentlyCreatesADifferentOrder("pack")
+  HousingKitAChangedPreviewNeverSilentlyCreatesADifferentOrder("plan")
+  HousingKitAChangedPreviewNeverSilentlyCreatesADifferentOrder("price")
+  HousingKitAChangedPreviewNeverSilentlyCreatesADifferentOrder("reserve")
+  HousingKitAllCarriedStartsEmptyAndFullSetRemainsOptional
+  HousingKitCanLeaveTheBoxAndClothAndBuyExactlyNinePounds
+  HousingKitConfirmingCannotAlterTheOtherSideOfTheDeal("access")
+  HousingKitConfirmingCannotAlterTheOtherSideOfTheDeal("damaged")
+  HousingKitConfirmingCannotAlterTheOtherSideOfTheDeal("id")
+  HousingKitConfirmingCannotAlterTheOtherSideOfTheDeal("price")
+  HousingKitConfirmingCannotAlterTheOtherSideOfTheDeal("quantity")
+  HousingKitConfirmingCannotAlterTheOtherSideOfTheDeal("substitution")
+  HousingKitConfirmingCannotAlterTheOtherSideOfTheDeal("withdrawn")
+  HousingKitCountsEveryEligibleSingletonAndMarksOnlyTheOneShown("CampAwning","Shade awning")
+  HousingKitCountsEveryEligibleSingletonAndMarksOnlyTheOneShown("CampBox","Camp box")
+  HousingKitCountsEveryEligibleSingletonAndMarksOnlyTheOneShown("HingedTimberDoor","Hinged timber door")
+  HousingKitCountsRealLoosePartsAndDisclosesExceptions
+  HousingKitPreviewEitherPlanThenEditAndPayForPhysicalGoodsOnly(False,False)
+  HousingKitPreviewEitherPlanThenEditAndPayForPhysicalGoodsOnly(False,True)
+  HousingKitPreviewEitherPlanThenEditAndPayForPhysicalGoodsOnly(True,False)
+  HousingKitPreviewEitherPlanThenEditAndPayForPhysicalGoodsOnly(True,True)
+  HousingKitPreviewIsOptionalAndDoesNotReplaceAnExistingOffer
+  HousingKitReviewCanPageThroughBothLongListsBeforeConfirmation
+  HousingKitReviewListsExtraGoodsOnBothSides
+  HousingKitShowsShortStockBeforeSelectingOnlyWhatIsAvailable
+
+SWAP
+From ../HousingPlan20261217/shop
+No new budget or limit supplied
+  proof-missing
+    trail hut plan
+    Drawing sold separately. Pack counts loose parts. Shop counts new parts.
+    ←   Missing from pack
+    Full set   →
+    PART
+    PLAN
+    PACK
+    SHOP
+    ORDER
+    DRAMS
+    Timber wall panels
+    11
+    4
+    11
+    7
+    49
+    Hinged timber door
+    1
+    0
+    1
+    1
+    21
+    Camp box
+    1
+    0
+    1
+    1
+    91
+    Shade awning
+    1
+    0
+    1
+    1
+    159
+    320 drams   ·   318 drams short
+    +37 lb   ·   102 lb after
+    Edit quantities or offer your own goods before paying.
+    Back   [Esc]
+    Edit order   [Enter]
+  proof-swap
+    Offer this deal
+    You get
+    7 × timber wall panel
+    1 × hinged timber door
+    You give
+    1 × watering grimoire
+    1 × emberwheat sheaf
+    1 × camp bench
+    Give 70   Take 70   Even.
+    Pack after trade   49 lb
+    No, cancel   [N / Esc]
+    Yes, confirm   [Y]
+player 2 drams 21 direct stacks and individual pieces
+    TimberWallPanel 17615 17616 17617 17618 17658 17659 17660 17661 17662 17663 17664
+    HingedTimberDoor 17653
+    SalvagedTimber 17603 x5
+seller 321 drams 25 direct stacks and individual pieces
+    TimberWallPanel 17665 17666 17667 17668
+    TrailHutPlan 17652
+    CampAwning 17654
+    CampBox 17655
+    CampBench 17600
+    Emberwheat 15393
+    WateringGrimoire 2700
+Fresh Continue matched all direct item IDs, kinds, quantities, both balances and panel locations. No shared item IDs.
+
+FRAME
+From ../HousingPlan20261217/shop
+money 2 -> 500, weight 65, limit 150 -> 74
+  proof-over
+    trail hut plan
+    Drawing sold separately. Pack counts loose parts. Shop counts new parts.
+    ←   Missing from pack
+    Full set   →
+    PART
+    PLAN
+    PACK
+    SHOP
+    ORDER
+    DRAMS
+    Timber wall panels
+    11
+    4
+    11
+    7
+    49
+    Hinged timber door
+    1
+    0
+    1
+    1
+    21
+    Camp box
+    1
+    0
+    1
+    1
+    91
+    Shade awning
+    1
+    0
+    1
+    1
+    159
+    320 drams
+    +37 lb   ·   102 lb after   ·   28 lb over
+    Edit quantities or offer your own goods before paying.
+    Back   [Esc]
+    Edit order   [Enter]
+  too-heavy
+    This load won't fit
+    You get
+    7 × timber wall panel
+    1 × hinged timber door
+    1 × camp box
+    1 × shade awning
+    Give 0   Take 320   You pay 320 drams.
+    Pack after trade   102 lb   ·   28 lb over the pack limit.
+    Edit offer   [Enter / Esc]
+  box-off
+    camp box
+    0 / 1 in offer   ·   12 lb total   ·   91 drams for one
+    Offer   [O / X]
+    Examine   [F1]
+    Give 0   Take 229   You pay 229 drams.
+    Pack after trade   90 lb   ·   16 lb over the pack limit.
+  proof-frame
+    shade awning
+    0 / 1 in offer   ·   16 lb total   ·   159 drams for one
+    Offer   [O / X]
+    Examine   [F1]
+    Give 0   Take 70   You pay 70 drams.
+    Pack after trade   74 lb
+  bill
+    Offer this deal
+    You get
+    7 × timber wall panel
+    1 × hinged timber door
+    Give 0   Take 70   You pay 70 drams.
+    Pack after trade   74 lb
+    No, cancel   [N / Esc]
+    Yes, confirm   [Y]
+player 430 drams 24 direct stacks and individual pieces
+    TimberWallPanel 17615 17616 17617 17618 17658 17659 17660 17661 17662 17663 17664
+    HingedTimberDoor 17653
+    CampBench 17600
+    Emberwheat 15393
+    WateringGrimoire 2700
+    SalvagedTimber 17603 x5
+seller 391 drams 22 direct stacks and individual pieces
+    TimberWallPanel 17665 17666 17667 17668
+    TrailHutPlan 17652
+    CampAwning 17654
+    CampBox 17655
+Fresh Continue matched all direct item IDs, kinds, quantities, both balances and panel locations. No shared item IDs.
+
+WHOLE
+From ../HousingPlan20261217/shop
+money 2 -> 500, weight 65, limit 150 -> 106
+  proof-whole
+    trail hut plan
+    Drawing sold separately. Pack counts loose parts. Shop counts new parts.
+    ←   Missing from pack
+    Full set   →
+    PART
+    PLAN
+    PACK
+    SHOP
+    ORDER
+    DRAMS
+    Timber wall panels
+    11
+    4
+    11
+    11
+    77
+    Hinged timber door
+    1
+    0
+    1
+    1
+    21
+    Camp box
+    1
+    0
+    1
+    1
+    91
+    Shade awning
+    1
+    0
+    1
+    1
+    159
+    348 drams
+    +41 lb   ·   106 lb after
+    Edit quantities or offer your own goods before paying.
+    Back   [Esc]
+    Edit order   [Enter]
+  full-review
+    Offer this deal
+    You get
+    11 × timber wall panel
+    1 × hinged timber door
+    1 × camp box
+    1 × shade awning
+    Give 0   Take 348   You pay 348 drams.
+    Pack after trade   106 lb
+    No, cancel   [N / Esc]
+    Yes, confirm   [Y]
+player 152 drams 30 direct stacks and individual pieces
+    TimberWallPanel 17615 17616 17617 17618 17658 17659 17660 17661 17662 17663 17664 17665 17666 17667 17668
+    CampAwning 17654
+    HingedTimberDoor 17653
+    CampBox 17655
+    CampBench 17600
+    Emberwheat 15393
+    WateringGrimoire 2700
+    SalvagedTimber 17603 x5
+seller 669 drams 16 direct stacks and individual pieces
+    TrailHutPlan 17652
+Fresh Continue matched all direct item IDs, kinds, quantities, both balances and panel locations. No shared item IDs.
+
+OWN
+From ../HousingPlan20261217/shop
+money 2 -> 500, weight 65, limit 150 -> 102
+  sheet
+    Buy item
+    Examine   [F1]
+    trail hut plan
+    5 drams
+    After trade   ·   495 drams   ·   65 lb carried
+    No, cancel   [N / Esc]
+    Yes, confirm   [Y]
+  mine
+    ×1
+    1
+    trail hut plan
+    1 item   ·   0 lb total   ·   1 dram
+    Order parts   [P / X]
+    Examine   [F1]
+  owned
+    trail hut plan
+    Drawing sold separately. Pack counts loose parts. Shop counts new parts.
+    ←   Missing from pack
+    Full set   →
+    PART
+    PLAN
+    PACK
+    SHOP
+    ORDER
+    DRAMS
+    Timber wall panels
+    11
+    4
+    11
+    7
+    49
+    Hinged timber door
+    1
+    0
+    1
+    1
+    21
+    Camp box
+    1
+    0
+    1
+    1
+    91
+    Shade awning
+    1
+    0
+    1
+    1
+    159
+    320 drams
+    +37 lb   ·   102 lb after
+    Edit quantities or offer your own goods before paying.
+    Back   [Esc]
+    Edit order   [Enter]
+  owned-bill
+    Offer this deal
+    You get
+    7 × timber wall panel
+    1 × hinged timber door
+    1 × camp box
+    1 × shade awning
+    Give 0   Take 320   You pay 320 drams.
+    Pack after trade   102 lb
+    No, cancel   [N / Esc]
+    Yes, confirm   [Y]
+player 175 drams 27 direct stacks and individual pieces
+    TimberWallPanel 17615 17616 17617 17618 17658 17659 17660 17661 17662 17663 17664
+    TrailHutPlan 17652
+    CampAwning 17654
+    HingedTimberDoor 17653
+    CampBox 17655
+    CampBench 17600
+    Emberwheat 15393
+    WateringGrimoire 2700
+    SalvagedTimber 17603 x5
+seller 646 drams 19 direct stacks and individual pieces
+    TimberWallPanel 17665 17666 17667 17668
+Fresh Continue matched all direct item IDs, kinds, quantities, both balances and panel locations. No shared item IDs.
+
+PART
+From ../HousingPanelsOrder20261217/match-exact-continued
+money 430 -> 430, weight 74, limit 74 -> 106
+  remaining
+    trail hut plan
+    Drawing sold separately. Pack counts loose parts. Shop counts new parts.
+    ←   Missing from pack
+    Full set   →
+    PART
+    PLAN
+    PACK
+    SHOP
+    ORDER
+    DRAMS
+    Timber wall panels
+    11
+    11
+    4
+    0
+    0
+    Hinged timber door
+    1
+    1
+    0
+    0
+    0
+    Camp box
+    1
+    0
+    1
+    1
+    91
+    Shade awning
+    1
+    0
+    1
+    1
+    159
+    250 drams
+    +28 lb   ·   102 lb after
+    Edit quantities or offer your own goods before paying.
+    Back   [Esc]
+    Edit order   [Enter]
+  proof-part
+    trail hut plan
+    Drawing sold separately. Pack counts loose parts. Shop counts new parts.
+    ←   Missing from pack
+    Full set   →
+    PART
+    PLAN
+    PACK
+    SHOP
+    ORDER
+    DRAMS
+    Timber wall panels
+    11
+    11
+    4
+    4
+    28
+    Hinged timber door
+    1
+    1
+    0
+    0
+    0
+    Camp box
+    1
+    0
+    1
+    1
+    91
+    Shade awning
+    1
+    0
+    1
+    1
+    159
+    278 drams
+    +32 lb   ·   106 lb after
+    Partial order. The shop is short of the parts marked in red.
+    Back   [Esc]
+    Edit partial order   [Enter]
+  partial-pay
+    Offer this deal
+    You get
+    4 × timber wall panel
+    1 × camp box
+    1 × shade awning
+    Give 0   Take 278   You pay 278 drams.
+    Pack after trade   106 lb
+    No, cancel   [N / Esc]
+    Yes, confirm   [Y]
+player 152 drams 30 direct stacks and individual pieces
+    TimberWallPanel 17615 17616 17617 17618 17658 17659 17660 17661 17662 17663 17664 17665 17666 17667 17668
+    CampAwning 17654
+    HingedTimberDoor 17653
+    CampBox 17655
+    CampBench 17600
+    Emberwheat 15393
+    WateringGrimoire 2700
+    SalvagedTimber 17603 x5
+seller 669 drams 16 direct stacks and individual pieces
+    TrailHutPlan 17652
+Fresh Continue matched all direct item IDs, kinds, quantities, both balances and panel locations. No shared item IDs.
+
+CRAFT AND RESELL
+kept
+    trail hut plan
+    Drawing sold separately. Pack counts loose parts. Shop counts new parts.
+    ←   Missing from pack
+    Full set   →
+    PART
+    PLAN
+    PACK
+    SHOP
+    ORDER
+    DRAMS
+    Timber wall panels
+    11
+    4
+    11
+    7
+    49
+    Hinged timber door
+    1
+    0
+    1
+    1
+    21
+    Camp box
+    1
+    1
+    1
+    0
+    0
+    Shade awning
+    1
+    0
+    1
+    1
+    159
+    229 drams   ·   228 drams short
+    +25 lb   ·   97 lb after
+    Edit quantities or offer your own goods before paying.
+    Back   [Esc]
+    Edit order   [Enter]
+proof-double
+    trail hut plan
+    Drawing sold separately. Pack counts loose parts. Shop counts new parts.
+    ←   Missing from pack
+    Full set   →
+    PART
+    PLAN
+    PACK
+    SHOP
+    ORDER
+    DRAMS
+    Timber wall panels
+    11
+    4
+    11
+    7
+    49
+    Hinged timber door
+    1
+    0
+    1
+    1
+    21
+    Camp box
+    1
+    0
+    2
+    1
+    91
+    Shade awning
+    1
+    0
+    1
+    1
+    159
+    320 drams   ·   302 drams short
+    +37 lb   ·   97 lb after
+    Edit quantities or offer your own goods before paying.
+    Back   [Esc]
+    Edit order   [Enter]
+two-panels
+    Offer this deal
+    You get
+    2 × timber wall panel
+    Give 0   Take 14   You pay 14 drams.
+    Pack after trade   62 lb
+    No, cancel   [N / Esc]
+    Yes, confirm   [Y]
+player 4 {'17603': ('SalvagedTimber', 1), '17615': ('TimberWallPanel', 1), '17616': ('TimberWallPanel', 1), '17617': ('TimberWallPanel', 1), '17618': ('TimberWallPanel', 1), '17652': ('TrailHutPlan', 1), '17658': ('TimberWallPanel', 1), '17659': ('TimberWallPanel', 1)}
+seller 319 {'17655': ('CampBox', 1), '17660': ('TimberWallPanel', 1), '17661': ('TimberWallPanel', 1), '17662': ('TimberWallPanel', 1), '17663': ('TimberWallPanel', 1), '17664': ('TimberWallPanel', 1), '17665': ('TimberWallPanel', 1), '17666': ('TimberWallPanel', 1), '17667': ('TimberWallPanel', 1), '17668': ('TimberWallPanel', 1), '17669': ('CampBox', 1)}
+Fresh Continue retained both boxes on the shelf. Drawing and six panels stayed with the player.
+Separate traveler-copy Continue and resave matched turn, location, HP, drams, direct pack IDs and counts, equipment and recorded temper fields.
+Four original save hashes matched before and after.

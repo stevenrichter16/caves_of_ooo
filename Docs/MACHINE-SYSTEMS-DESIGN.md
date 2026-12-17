@@ -1,3 +1,7 @@
+## December 17 · Order parts from a drawing
+
+A drawing supplies requirements and suggested quantities. Ordinary stock, shared eligibility checks, the editable offer and the transaction own every item and price. Buying never creates an installed building, transfers a drawing by default or reads a distant site. Keep the player’s substitutions explicit. A room’s function still comes from its pieces. This advances housing only. No change to the twelve machine dependencies or their acceptance. [Trade screens and save checks](Verification/MachineSystems/HousingKitOffer20261217/README.md).
+
 ## December 17 · Buying the missing walls
 
 The shop groups equivalent new panels for counting and keeps separate objects for commerce, placement and recovery. The quantity commits to the exact pieces in the order. Marked, used, damaged and reserved pieces cannot fill the fresh supply quota. Normal staples and a full rotation of specials take precedence. No new machine, automatic construction or porter access. [Orders and return to camp](Verification/MachineSystems/HousingPanelsOrder20261217/README.md).

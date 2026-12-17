@@ -154,7 +154,7 @@ namespace CavesOfOoo.Core
 
         // A projection fingerprint grants only consignment withdrawal permission.
         // It never grants stacking, crafting or generic item serialization permission.
-        static string Key(Entity owner, Entity item)
+        internal static string Key(Entity owner, Entity item)
         {
             if (item == null || item.HasTag("NoTrade") || item.GetPart<CommercePart>()?.Value <= 0
                 || item.GetPart<CommercePart>() == null || item.GetStatValue("Hitpoints", 1) <= 0) return null;
@@ -323,6 +323,20 @@ namespace CavesOfOoo.Core
             => item?.BlueprintName == "TimberWallPanel" && !string.IsNullOrEmpty(item.ID)
                 && ValidFreshPayload(item) && LooseStock.IsFree(item) && !IsSpecial(owner, item)
                 ? Key(owner, item) : null;
+
+        // The drawing may select only new, individually tradable fixtures.
+        // A box needs separate shell and custody checks. Ordinary loose
+        // stock excludes containers altogether.
+        internal static string OrderPieceKey(Entity owner, Entity item)
+        {
+            if (item?.BlueprintName == "TimberWallPanel") return PanelKey(owner, item);
+            if (item?.BlueprintName is not ("HingedTimberDoor" or "CampBox" or "CampAwning")
+                || string.IsNullOrEmpty(item.ID) || !ValidFreshPayload(item) || IsSpecial(owner, item)
+                || (item.BlueprintName == "CampBox" ? !LooseStock.IsUnclaimed(item) : !LooseStock.IsFree(item))
+                || item.BlueprintName == "CampAwning" && !item.GetPart<ShadePart>().IntactCanopy())
+                return null;
+            return Key(owner, item);
+        }
 
         // Fresh supply must retain the catalogue's intended use/content. A
         // post-creation callback must not redefine the baseline sample itself.

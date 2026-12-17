@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
 
         public string SelectedDecisionDetails()
         {
-            if (!_isOpen || _confirmActive && _confirmDeal) return null;
+            if (!_isOpen || _order != null || _confirmActive && _confirmDeal) return null;
             var row = _confirmActive ? _confirmRow : SelectedRow();
             if (row.Item == null) return null;
             bool buying = (_confirmActive ? _confirmPanel : _panel) == 0;
@@ -96,17 +96,22 @@ namespace CavesOfOoo.Rendering
             public int Price;
             public int Weight;
             public bool Special;
-            public BarterDeal.PieceLot Lot;
+            public BarterDeal.PieceLot Stock;
+            public BarterDeal.PieceLot Lot => Item?.BlueprintName == "TimberWallPanel" ? Stock : null;
             public int Units => Lot?.Count ?? BarterDeal.Units(Item);
             public int TotalWeight => Lot == null ? Weight : Weight * Units;
         }
 
         private System.IDisposable _stockView;
+        private BarterDeal.Review _review;
+        private int _receiptPage;
 
         public void Open(Entity trader)
         {
             if (PlayerEntity == null || trader == null) return;
             MerchantStockService.ForgetOffer(_deal);
+            _order = null;
+            _review = null;
             _stockView?.Dispose();
             PlaceConsequences.OpenCounter(PlayerEntity, trader, CurrentZone);
             MerchantStockService.Reconcile(trader, trader.SpatialZone, TurnManager.Active?.TickCount ?? 0);
@@ -132,6 +137,8 @@ namespace CavesOfOoo.Rendering
         {
             MerchantStockService.ForgetOffer(_deal);
             _deal = null;
+            _order = null;
+            _review = null;
             _stockView?.Dispose(); _stockView = null;
             _isOpen = false;
             _examineRequested = false;
@@ -163,7 +170,7 @@ namespace CavesOfOoo.Rendering
             if (changed)
             {
                 _confirmActive = _confirmDeal = false;
-                _statusMessage = "The selected panels changed. Choose the panels again.";
+                _statusMessage = "The panels or fittings changed. Check the remaining offer before paying.";
             }
 
             ClampCursor(ref _leftCursor, ref _leftScroll, _leftRows.Count);
@@ -173,6 +180,7 @@ namespace CavesOfOoo.Rendering
         private bool BuildRows(List<TradeRow> rows, IReadOnlyList<Entity> stock, bool buying)
         {
             var lots = new Dictionary<string, BarterDeal.PieceLot>();
+            var pieces = new List<BarterDeal.PieceLot>();
             for (int i = 0; i < stock.Count; i++)
             {
                 var item = stock[i];
@@ -180,20 +188,23 @@ namespace CavesOfOoo.Rendering
                     || !TradeSystem.AllowsTraderItem(_trader, item, fromTrader: false))) continue;
                 int price = buying ? TradeSystem.GetBuyPrice(item, _performance, _trader)
                     : TradeSystem.GetSellPrice(item, _performance, _trader);
-                string key = MerchantStockService.PanelKey(buying ? _trader : PlayerEntity, item);
+                string key = buying ? MerchantStockService.OrderPieceKey(_trader, item)
+                    : MerchantStockService.PanelKey(PlayerEntity, item);
                 // A limited local premium has to be priced in offer order.
-                bool group = key != null && price > 0 && (buying || PlaceDemandPart.PremiumUnits(_trader, item, 1) == 0);
+                bool pinned = key != null && price > 0 && (buying || PlaceDemandPart.PremiumUnits(_trader, item, 1) == 0);
+                bool group = pinned && item.BlueprintName == "TimberWallPanel";
                 if (group && lots.TryGetValue(key, out var lot)) { lot.Add(item); continue; }
                 var row = BuildRow(item, price, buying && MerchantStockService.IsSpecial(_trader, item));
-                if (group)
+                if (pinned)
                 {
-                    row.Lot = new BarterDeal.PieceLot(key, price, buying);
-                    row.Lot.Add(item);
-                    lots.Add(key, row.Lot);
+                    row.Stock = new BarterDeal.PieceLot(key, price, buying);
+                    row.Stock.Add(item);
+                    pieces.Add(row.Stock);
+                    if (group) lots.Add(key, row.Stock);
                 }
                 rows.Add(row);
             }
-            return _deal?.DropChangedLots(lots.Values, buying) == true;
+            return _deal?.DropChangedLots(pieces, buying) == true;
         }
 
         private static TradeRow BuildRow(Entity item, int price, bool special = false)
@@ -242,6 +253,15 @@ namespace CavesOfOoo.Rendering
         {
             if (!_isOpen) return;
 
+            if (_order != null)
+            {
+                if (InputHelper.GetKeyDown(KeyCode.Escape)) DealKey(KeyCode.Escape);
+                else if (InputHelper.GetKeyDown(KeyCode.LeftArrow)) DealKey(KeyCode.LeftArrow);
+                else if (InputHelper.GetKeyDown(KeyCode.RightArrow)) DealKey(KeyCode.RightArrow);
+                else if (InputHelper.GetKeyDown(KeyCode.Return)) DealKey(KeyCode.Return);
+                else HandleTradePointer();
+                return;
+            }
             if (_confirmActive)
             {
                 HandleConfirmInput();
@@ -254,6 +274,17 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            bool west = NativeGamepadInput.GetKeyDown(KeyCode.I);
+            if (CanOrderParts && (InputHelper.GetKeyDown(KeyCode.P) || west))
+            {
+                DealKey(KeyCode.P);
+                return;
+            }
+            if (west && _deal != null && !_deal.IsEmpty)
+            {
+                DealKey(KeyCode.O);
+                return;
+            }
             if (InputHelper.GetKeyDown(KeyCode.R))
             {
                 OpenReceipts?.Invoke();
@@ -297,7 +328,16 @@ namespace CavesOfOoo.Rendering
         /// meant anything here.</summary>
         public bool DealKey(KeyCode key)
         {
-            if (!_isOpen || _confirmActive) return false;
+            if (!_isOpen) return false;
+            if (_confirmActive)
+            {
+                if (!_confirmDeal || (key != KeyCode.PageUp && key != KeyCode.PageDown)) return false;
+                _receiptPage = Mathf.Clamp(_receiptPage + (key == KeyCode.PageDown ? 1 : -1), 0, _receiptPages - 1);
+                Render();
+                return true;
+            }
+            if (_order != null) return OrderKey(key);
+            if (key == KeyCode.P) return PreviewParts();
             if (key == KeyCode.D)
             {
                 if (_tender != TenderKind.Drams) return false;
@@ -318,7 +358,12 @@ namespace CavesOfOoo.Rendering
                 case KeyCode.O:
                     string refusal = _deal.Refusal();
                     if (refusal != null) _statusMessage = Barter.Explain(refusal);
-                    else { _confirmActive = true; _confirmDeal = true; _confirmChoice = 0; }
+                    else
+                    {
+                        _review = new BarterDeal.Review(_deal);
+                        _receiptPage = _confirmChoice = 0;
+                        _confirmActive = _confirmDeal = true;
+                    }
                     break;
                 default: return false;
             }
@@ -336,7 +381,7 @@ namespace CavesOfOoo.Rendering
             int now = MarkedCount(row, _panel == 0);
             int units = row.Units;
             int next = toggleAll ? (now < units ? units : 0) : now + delta;
-            bool changed = row.Lot != null ? _deal.SetPieces(row.Lot, next)
+            bool changed = row.Stock != null ? _deal.SetPieces(row.Stock, next)
                 : _panel == 0 ? _deal.SetTake(item, next) : _deal.SetGive(item, next);
             if (!changed && next > now) _statusMessage = $"You can't trade {item.GetDisplayName()}.";
         }
@@ -417,6 +462,8 @@ namespace CavesOfOoo.Rendering
                 CancelConfirmation();
                 return;
             }
+            if (_confirmDeal && InputHelper.GetKeyDown(KeyCode.PageUp)) { DealKey(KeyCode.PageUp); return; }
+            if (_confirmDeal && InputHelper.GetKeyDown(KeyCode.PageDown)) { DealKey(KeyCode.PageDown); return; }
             if (InputHelper.GetKeyDown(KeyCode.Y)) { ConfirmTrade(); return; }
             if (CanChooseTradeAmount && InputHelper.GetKeyDown(KeyCode.M)) { SelectAffordableAmount(); return; }
             if (CanChooseTradeAmount && InputHelper.TryAdjustQuantity(_confirmStockCount, ref _confirmCount, ref _quantityTyped))
@@ -536,7 +583,8 @@ namespace CavesOfOoo.Rendering
         private void ExecuteDeal()
         {
             if (_deal == null) return;
-            bool ok = Barter.TryDeal(_deal, out string reason);
+            bool ok = Barter.TryReviewedDeal(_deal, _review, out string reason);
+            _review = null;
             _statusMessage = ok ? null : reason;
             if (ok) _deal = new BarterDeal(PlayerEntity, _trader);
             Rebuild();
@@ -559,10 +607,17 @@ namespace CavesOfOoo.Rendering
             if (!TryTradePoint(position, out var point)) return;
 
             bool click = mouse != null ? mouse.leftButton.wasPressedThisFrame : Input.GetMouseButtonDown(0);
+            if (_order != null)
+            {
+                if (click) OrderClick(point);
+                return;
+            }
             if (click && RequestExamineAt(point)) return;
             if (_confirmActive)
             {
-                if (click && TradeConfirmButton.Contains(point)) ConfirmTrade();
+                if (click && _confirmDeal && _receiptPages > 1 && _previousReceipt.Contains(point)) DealKey(KeyCode.PageUp);
+                else if (click && _confirmDeal && _receiptPages > 1 && _nextReceipt.Contains(point)) DealKey(KeyCode.PageDown);
+                else if (click && TradeConfirmButton.Contains(point)) ConfirmTrade();
                 else if (click && TradeCancelButton.Contains(point)) CancelConfirmation();
                 else if (click && CanChooseTradeAmount)
                 {
@@ -575,6 +630,12 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            if (click && OrderPartsButton.Contains(point))
+            {
+                if (CanOrderParts) DealKey(KeyCode.P);
+                else if (_deal != null && !_deal.IsEmpty) DealKey(KeyCode.O);
+                return;
+            }
             if (click && TradeReceiptsButton.Contains(point))
             {
                 OpenReceipts?.Invoke();
@@ -604,8 +665,12 @@ namespace CavesOfOoo.Rendering
             if (click || panel != _panel || index != (panel == 0 ? _leftCursor : _rightCursor))
             {
                 _panel = panel;
+                float x = point.x - TradeList(panel).x;
                 SetCursor(index);
                 if (!click) Render();
+                else if (CanOrderParts && x >= PartsStart && x < PartsEnd) DealKey(KeyCode.P);
+                else if (_deal != null && x >= MinusStart && x < MinusEnd && MarkedCount(rows[index], panel == 0) > 0)
+                    DealKey(KeyCode.LeftArrow);
                 else if (_deal != null) DealKey(KeyCode.Return);
                 else ShowConfirmation();
             }

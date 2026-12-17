@@ -1,3 +1,7 @@
+## December 17 · Order parts from a drawing
+
+The same physical parts can be brought along, bought individually or ordered from a drawing. The traveler can save cash and weight by deferring the box and awning, keep four panels as spares by buying a full set, or offer personal goods. The workbench itself was the most valuable item in the even exchange. This makes giving it up a consequential choice for a future workshop. No porter access or machine production follows from a purchase. [Trade screens and save checks](Verification/MachineSystems/HousingKitOffer20261217/README.md).
+
 ## December 17 · Buying the missing walls
 
 The trail hut parts can come from different trips. At Sill the player kept four earlier panels, bought the other seven and a door, then took them back to camp. Buying an assembled list and saving custom layouts remain open. This work adds no new freight permissions. [Orders and return to camp](Verification/MachineSystems/HousingPanelsOrder20261217/README.md).
