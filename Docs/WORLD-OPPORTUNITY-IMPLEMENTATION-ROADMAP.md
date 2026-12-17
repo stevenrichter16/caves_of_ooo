@@ -1,3 +1,13 @@
+## December 17 · To do · Craftable mire boat
+
+- [ ] **Build a mire boat and cross a pool.** A player or NPC aboard should reach the opposite bank without getting soaked or hurt by the mire beneath the hull. Leave wading available. A swimmer alongside the boat still makes contact.
+- [ ] **Make it craftable in the first release.** Use the normal recipe discovery, ingredient counts and crafting actions. Start by trying salvaged timber, a binding and a suitable sealant. Check regional availability and alternatives before setting costs. Preview weight, carrying capacity, any workstation needed and where the hull will go. Cancel or block an invalid launch without losing materials or duplicating the boat.
+- [ ] **Design shared vehicle Parts first.** Compose support for a terrain or liquid, propulsion, places for occupants, load limits and cargo access. One physical hull owns the trip. Board, steer, disembark and recover it through common actions available to both player and NPC controllers. A future raft or land vehicle should be able to replace the support and propulsion rules without rewriting travel, rider state or inventory.
+- [ ] **Protect by actual contact.** Trace MovementSystem.FireCellEnteredEvents, LiquidPoolPart and the separate terrain coating from TileStateSourcePart. Use one contact decision for entry and ongoing exposure. The hull touches the mire and shields its occupants. Do not suppress unrelated events, cure existing conditions, grant general immunity or consume pool liquid for a protected passenger.
+- [ ] **Prove the crossing in play.** Craft, launch, board, cross and land. Compare with wading through the same mire. Have an NPC plan a trip with a real available boat, then take the boat away and check that the NPC waits or finds another route. Check a full hull, blocked landing, a save midway, Continue, custody of cargo and recovery from shore. The same physical boat must remain at the bank where it was left.
+
+Queued for vehicle work after the active graphics pass. These are proposed checks and design decisions. No boat or recipe has shipped yet.
+
 ## December 17 · Supper or first aid
 
 When the same ordinary poison reached the cutter at the rig it ended before pickup. At the threshold it lasted long enough for one dressing to help. A healthy buyer, a recovered buyer and one with low HP alone all kept the stock intact. [Comparison and instructions](Verification/MachineSystems/HousingDressing20261217/README.md).
