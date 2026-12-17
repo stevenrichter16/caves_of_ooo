@@ -43,3 +43,25 @@ The initial native run had 22 missing-action failures and one passing control, t
 The view reads up to 25 layout squares and the outside step. It never reserves anything, reads a box inventory on the ground, installs fixtures or saves a plan instance. The separate traveler copy resumed and resaved at tick 24337 with HP 11/43, 32 sampled inventory identities and the three effects on sword 2075 retained. All four protected source hashes matched. Private build only. Full regression, public Mac, custom drafting, automated route checks, guest access and commissions remain separate.
 
 The next improvement should help when the materials are sufficient but the order of placement fails. Explain the visible detour rule at a refusal before suggesting any panel to lift. Only recommend an exact change if it can be verified without consulting concealed occupants.
+
+## Finishing the last wall
+
+Which part of the job has to stay open? From the same resumed gap at 5620, tried leaving the door out, lifting two pieces early, and moving one panel directly. The priority was a usable exit with the same materials. These are further ordinary-control trials of the runtime above.
+
+At 35,14 the last wall square lay immediately east. With the south door installed and open, C offered a bench. With the door still packed, C offered a bench and a door. Neither list offered a wall. **Build with panels** from the pack showed the passage warning. Across these trials, leaving out the door alone did not solve the problem.
+
+| Corner still in place | Same target after lifting the panel immediately south of the traveler |
+| --- | --- |
+| ![Moving the southeast corner north is refused in red](move-blocked.png) | ![With room beside the door, the move now shows green](move-open.png) |
+
+Use C toward the southeast corner, then **Manage fitting → Move**. The red target refused confirmation without spending a turn. Cancel, take up the panel directly south, then try moving the corner north again. The green move kept the corner panel's identity, 17659, and took one turn. Place a panel in the empty corner. Fill the square beside the door last. Those four actions closed the gap from 5740 to 5780. The doorway stayed open until the bench and box were in.
+
+| Sequence from the same gap at 5620 | Last tick | Turns to the same closed workshop |
+| --- | ---: | ---: |
+| Door first, test several approaches, take up two panels, replace by hand | 5910 | 29 |
+| Lift two panels early, finish the east side, replace both, fit the door | 5860 | 24 |
+| Door first, lift one panel, move the corner, fill both remaining squares | 5840 | 22 |
+
+The difference includes walking, door timing and approach attempts. It is specific to these sequences. A separate Continue and resave kept each of the last two layouts. Both showed 18 in place, the same object identities, positions by kind and carried items as the first completed trial. Individual panels traded positions. No new carry limit, recipe or movement exception was used. Independent review checked the comparison.
+
+The current C list can still hide a refused wall when the bench fits. Give a short explanation when a **visible** gap would lose its way around. A failed placement alone does not establish the visible cause. A reservation, concealed hazard or protected landing may also refuse a wall. An exact panel suggestion needs independent visible evidence that it helps. One usable kit should stay directly selectable.

@@ -16,6 +16,20 @@ These are playable milestones to prove. The existing camp and freight systems su
 | A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | The player can separate supplies and finished work. Worker permission, buyer use and paid jobs remain open. |
 | Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
 
+## Finishing a gap beside an entrance
+
+If a wall will not go down, keep a visible path around it. Try lifting a nearby panel. Use **C → Manage fitting → Move** on the corner and move it into the gap. Fit the corner again, then finish beside the open doorway. Opening the door by itself may not help. [See the same red and green target](../Verification/MachineSystems/HousingSite20261217/README.md#finishing-the-last-wall).
+
+## Proposed next drawing tool
+
+**Could I take this workshop to another clearing without trying to remember where every piece went?** Try the camp bench already in the room. Let the player set down the actual pieces first. Compare a bench action to trace the built room with buying another standard drawing or counting parts by hand. Keep free placement and the plain paper useful on their own.
+
+- Start with a personal, usable adjacent bench and a carried sheet. Preview a local outline over a known layout, shift it to the corners and show exactly which visible personal pieces would be recorded. Keep the original drawing available. A first experiment could use the reverse of that sheet. Cancel and inspection cost nothing. Make any replacement of an earlier sketch explicit.
+- Show which side is the entrance, the bench’s working square and where the traveler could stand to reach the box. Try swapping the bench and box with the normal Move action and tracing again. A service route or porter permission would need separate verification. Unseen cells must stay unknown. Recheck actor, station, pieces and sheet at confirmation. Do not consult sealed contents or silently omit a piece the player expects to reproduce.
+- Save a bounded, versioned grid of relative piece types and directions. Do not serialize world coordinates, entity IDs, cargo, personal labels of furniture, ownership, appointments, jobs or payments into the drawing. Treat stone as a requirement to find a face at the destination or use replacement panels. Never generate rock, contents or stock. A plan held at a merchant must not change the merchant’s catalogue.
+- Keep original paper and custom sketch separate in the reader and orders. Check the current assumptions in ShelterPlanPart, ShelterSite, TradeUI.ShelterOrder, InventoryItemGroups and MerchantStockService before introducing mutable paper. Reading a custom layout must not describe a stock north-facing entrance by mistake. Verify transfer, grouping, sale, buyback, missing paper, malformed drawings, live edits and old saves.
+- First useful proof would be a recognizable change that survives Continue. Repeat a player-arranged workroom in a second clearing by hand. Check that its packed order changes, the original loaded box stays home, the second box starts with its own contents and the bench is usable. If it feels like buying the same drawing again, prioritize physical changes that alter the work or exit.
+
 ## December 17 · Try plan here
 
 In your pack, select the drawing and choose **Try plan here**. Shift the outline with arrows or the D-pad. Rotate with Enter or A. Look at the outside step and compare **Here**, **Pack** and **Need**. For a new room, keep the doorway clear while putting up the walls. When changing a finished corner, work toward an open doorway so there is still a way around the next panel. Check each actual placement with C. [Site trial and screenshots](../Verification/MachineSystems/HousingSite20261217/README.md).

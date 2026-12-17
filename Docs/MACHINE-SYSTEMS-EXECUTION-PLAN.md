@@ -1,3 +1,7 @@
+## December 17 · Same room in three orders
+
+Using 6d7187c57, completed the same south workshop from 5620 in 22 turns by moving the corner after a single lift, 24 lifting two pieces early and 29 including exploratory approaches. Fresh Continues kept the parts. Leaving the door out alone failed. See [matched trials](Verification/MachineSystems/HousingSite20261217/README.md#finishing-the-last-wall) and the [drafting proposal](DesignLab/HOUSING-DELIVERY.md#proposed-next-drawing-tool). No new runtime in this follow-up.
+
 ## December 17 · Try plan here
 
 Private play in the clearing found ten panels already in place for north and east, nine for south. Moved the panel at the south doorway, resumed and completed the workshop with the same eight remaining parts. Rechecked all 18 installed pieces, walked out and back, and compared saved identities. 1,817 focused passes. Next, explain visible placement refusals, then support drafting from physical pieces. Custom plans and guest access remain open. [Site trial and screenshots](Verification/MachineSystems/HousingSite20261217/README.md).
