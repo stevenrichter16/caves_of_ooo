@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
         // response for this pass, never an entity or a remembered light.
-        private enum Source : byte { Unknown, None, Tree, Reeds, Lamp }
+        private enum Source : byte { Unknown, None, Tree, Reeds, Lamp, Bank }
         private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
 
         internal const int DuskSteps = 20;
@@ -108,7 +108,13 @@ namespace CavesOfOoo.Rendering
                         if (Frame(front, travel, out int board) && board < 16)
                             front = At(PeatWorksPalette.Planks + board);
                         break;
-                    case "PeatBank": front = At(PeatWorksPalette.Bank + (x & 7)); break;
+                    case "PeatBank":
+                        // Round the exposed ends of a cut without disclosing a
+                        // continuation behind fog or another foreground owner.
+                        int ends = (SourceAt(zone,x-1,y).kind == Source.Bank ? 0 : 1)
+                                 | (SourceAt(zone,x+1,y).kind == Source.Bank ? 0 : 2);
+                        front = At(PeatWorksPalette.Bank + ends * 8 + (x & 7));
+                        break;
                     case "DeadTree": front = At(Snag(x,y) + 4); break;
                     case "Player": front = At(PeatWorksPalette.Traveler); break;
                     case "MawToad": front = At(PeatWorksPalette.Toad); break;
@@ -175,6 +181,8 @@ namespace CavesOfOoo.Rendering
             {
                 if (owner.BlueprintName == "DeadTree" && Native(zone,x,y,owner))
                     return entry = (Source.Tree, 1f);
+                if (owner.BlueprintName == "PeatBank" && Native(zone,x,y,owner))
+                    return entry = (Source.Bank, 0f);
                 if (Evening && owner.BlueprintName == "Reeds" && Native(zone,x,y,owner))
                     return entry = (Source.Reeds, 1f);
                 if (Evening && WarmLamp(zone,owner,out float strength))

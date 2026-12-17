@@ -9,6 +9,25 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [Test] public void PeatWorksExposedBankEndsOnlyJoinVisibleNeighbors()
+        {
+            zone = Attach(SoddenDistrictPlan.WorksZoneID);
+            Add("PeatBank");
+            using var paint = new Paint(world,zone);
+            paint.Step();
+            var end = paint.At(X,Y);
+            Assert.True(PeatArt(end));
+            Add("PeatBank",X+1,Y);
+            paint.Dirty(X+1,Y);
+            paint.Step();
+            Assert.AreNotSame(end,paint.At(X,Y));
+            zone.GetCell(X+1,Y).IsVisible=false;
+            paint.Dirty(X+1,Y);
+            paint.Step();
+            Assert.AreSame(end,paint.At(X,Y));
+            Assert.True(zone.GetCell(X,Y).BlocksMovement());
+        }
+
         [Test] public void PeatWorksFullPaintReleasesOwnersAndMatchesTheNextDirtyCell()
         {
             zone = Attach(SoddenDistrictPlan.WorksZoneID);

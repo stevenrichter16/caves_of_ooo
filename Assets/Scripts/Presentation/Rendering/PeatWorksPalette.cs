@@ -9,8 +9,8 @@ namespace CavesOfOoo.Rendering
     // palettes on one reusable page. No game RNG or per-cell textures.
     internal sealed class PeatWorksPalette : IDisposable
     {
-        internal const int Meadow = 0, Paving = 32, Wall = 36, Bank = 40, Rush = 48,
-            TreeCount = 6, Snag = 52, Planks = Snag + TreeCount * 6, Mire = Planks + 16, WaterPatterns = 12, Spent = Mire + WaterPatterns * 16;
+        internal const int Meadow = 0, Paving = 32, Wall = 36, Bank = 40, Rush = Bank + 4 * 8,
+            TreeCount = 6, Snag = Rush + 4, Planks = Snag + TreeCount * 6, Mire = Planks + 16, WaterPatterns = 12, Spent = Mire + WaterPatterns * 16;
         private const int Ripple = Spent + 16, W = 16, H = 24, Columns = 32;
         internal const int Footing = Ripple + WaterPatterns * 3, Glimmer = Footing + 1, Lamp = Glimmer + 9;
         internal const int LitFooting = Lamp + 9;
@@ -150,7 +150,8 @@ namespace CavesOfOoo.Rendering
                     Start(Wall+i,i); Masonry(true);
                     Start(Rush+i,i); Reeds(i);
                 }
-                for (int i=0;i<8;i++) { Start(Bank+i,i); Peat(i); }
+                for (int ends=0;ends<4;ends++)
+                for (int i=0;i<8;i++) { Start(Bank+ends*8+i,i); Peat(i,ends); }
                 PeatWorksFigures.Draw(pixels,Width,page + Traveler,0,0);
                 PeatWorksFigures.Draw(pixels,Width,page + Toad,1,0);
                 PeatWorksFigures.Draw(pixels,Width,page + Snake,2,0);
@@ -317,7 +318,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            private void Peat(int v)
+            private void Peat(int v,int ends)
             {
                 Rect(0,0,W,H,soil[1]);
                 for(int x=0;x<W;x++)
@@ -353,6 +354,24 @@ namespace CavesOfOoo.Rendering
                 }
                 Span(3+N(7),14,3,soil[4]);
                 Span(N(9),20,3,soil[3]);
+                // Mounds taper down to the water where a bank turns. Keep the
+                // original strata through the middle of a continuous face.
+                if ((ends&1)!=0) Shoulder(0,1);
+                if ((ends&2)!=0) Shoulder(W-1,-1);
+            }
+
+            private void Shoulder(int edge,int inward)
+            {
+                for (int i=0;i<7;i++)
+                {
+                    int x=edge+inward*i;
+                    int height=5+(7-i)*(7-i)/4+N(2);
+                    Rect(x,0,1,height,g[3]);
+                    Rect(x,height-1,1,3+N(4),g[1]);
+                    Rect(x,height-2,1,2,g[5]);
+                    if (N(3)==0) Dot(x,height-3,g[6]);
+                    if (i<3) Rect(x,H-3+i,1,3-i,soil[0]);
+                }
             }
 
             // One continuous curve spans twelve bank cells. The coordinates
@@ -396,9 +415,9 @@ namespace CavesOfOoo.Rendering
                     bool north = n && (!s || y<12) && v <= u+2;
                     if (north) edge++;
                     int distance=Math.Min(u-side,v-edge);
-                    if (u<8 && v<10)
+                    if (u<8 && v<11)
                     {
-                        int dx=8-u, dy=10-v;
+                        int dx=8-u, dy=11-v;
                         distance=Math.Min(distance,6-(int)Math.Sqrt(dx*dx+dy*dy));
                     }
                     if (distance>3) continue;

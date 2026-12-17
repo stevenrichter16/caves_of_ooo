@@ -20,6 +20,71 @@ namespace CavesOfOoo.Tests
         }
         internal static readonly string[] Sites={"Overworld.15.7.0","Overworld.16.7.0","Overworld.17.7.0"};
 
+        [Test] public void PeatWorksCutsVaryWithinTheSameYardLayout()
+        {
+            var shapes = new HashSet<string>();
+            for (int seed = 0; seed < 100; seed += 5)
+            {
+                var plan = SoddenDistrictPlan.Create(SoddenDistrictPlan.WorksZoneID, seed);
+                var bits = new System.Text.StringBuilder();
+                for (int x=0; x<Zone.Width; x++)
+                for (int y=0; y<Zone.Height; y++) bits.Append(plan.IsWet(x,y) ? '1' : '0');
+                shapes.Add(bits.ToString());
+            }
+            Assert.Greater(shapes.Count, 12);
+        }
+
+        [Test] public void PeatWorksCutsHaveTwoShapedShoresAndKeepTheirDryApproaches()
+        {
+            foreach (int seed in Enumerable.Range(0,256).Concat(new[]{-1,int.MinValue,int.MaxValue}))
+            {
+                var plan = SoddenDistrictPlan.Create(SoddenDistrictPlan.WorksZoneID, seed, true, true);
+                int total=0, landings=0;
+                for (int x=0; x<Zone.Width; x++)
+                for (int y=0; y<Zone.Height; y++)
+                {
+                    if (plan.ObjectAt(x,y)=="PeatBank")
+                        Assert.True(plan.IsWet(x,y+1), $"Detached bank at {x},{y} in seed {seed}");
+                    if (!plan.IsWet(x,y)) continue;
+                    total++;
+                    Assert.True(plan.IsReserved(x,y) && !plan.IsApproach(x,y) && !plan.IsInterior(x,y));
+                    Assert.True(y>=3 && y<=22 && x!=40 && y!=12 && plan.GroundAt(x,y)=="Grass");
+                    if (plan.ObjectAt(x,y-1)=="Duckboard") landings++;
+                }
+                Assert.That(total,Is.InRange(200,267),$"Mire budget in seed {seed}");
+                Assert.Positive(landings,"A cut should reach the boardwalk");
+                for (int y=0; y<Zone.Height; y++) Assert.True(plan.IsApproach(40,y));
+                for (int x=34; x<=59; x++) Assert.AreEqual("Duckboard",plan.ObjectAt(x,16));
+                CheckCut(2,77,2,11);
+                CheckCut(2,39,13,22);
+                CheckCut(41,77,13,22);
+
+                void CheckCut(int left,int right,int top,int bottom)
+                {
+                    var near = new HashSet<int>();
+                    var far = new HashSet<int>();
+                    int lastTop = -1, lastBottom = -1, lastX = -1;
+                    for (int x=left; x<=right; x++)
+                    {
+                        int first=top;
+                        while (first<=bottom && !plan.IsWet(x,first)) first++;
+                        if (first>bottom) continue;
+                        int end=bottom;
+                        while (!plan.IsWet(x,end)) end--;
+                        for (int y=first; y<=end; y++) Assert.True(plan.IsWet(x,y));
+                        if (lastX>=0)
+                            Assert.True(x==lastX+1 && first<=lastBottom && end>=lastTop,
+                                $"Detached mire at {x},{first} in seed {seed}");
+                        near.Add(first);
+                        far.Add(end);
+                        lastTop=first; lastBottom=end; lastX=x;
+                    }
+                    Assert.GreaterOrEqual(near.Count,3);
+                    Assert.GreaterOrEqual(far.Count,3);
+                }
+            }
+        }
+
         private const string LegacyCrossingNotice = "The dressing shelter is west; the abandoned works are east. A scarlet-banded frog rests beside the direct mire crossing; striking its caustic skin can poison you. Raised boards turn north around the cut; the southern bank also stays dry. Both detours are longer. Heating mire can release poisonous marsh gas. Leather boots are armor, not protection from the mire.";
         private const string LegacyCrossingPost = "A short dry crossing is watched from this post. Four drams buy one local passage. The longer dry boardwalks and the wet crossing remain open.";
 
