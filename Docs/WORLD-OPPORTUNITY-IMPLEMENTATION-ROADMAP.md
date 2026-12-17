@@ -1,3 +1,7 @@
+## December 16 · Supper from the camp box
+
+Nearby supplies now cover one serving from a personal camp box. The same action works at either end, including at a full pack. Continuing the game preserved the raw remainder and, after a second cook, the combined meal stack. Next check the nearby water supply. Cooking and water access share a player expectation but have different payment rules. [Play record and five screenshots](Verification/MachineSystems/CampChestCooking20261216/README.md).
+
 ## December 16 · Which sari-snake took the hit?
 
 At North Works two sari-snakes can occupy the same bearing and move before the next input. The log distinguishes who lost health in the collision. Next, compare cooking from the pack with using an owned camp chest. [Play record and screenshots](Verification/MachineSystems/CombatCrowd20261216/README.md).

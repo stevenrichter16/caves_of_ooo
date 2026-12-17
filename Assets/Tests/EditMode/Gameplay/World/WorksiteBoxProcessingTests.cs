@@ -31,6 +31,365 @@ namespace CavesOfOoo.Tests
             var item=Factory.CreateEntity(blueprint);Assert.NotNull(item);item.GetPart<StackerPart>().StackCount=count;
             Assert.True(box.GetPart<ContainerPart>().AddItem(item));return item;
         }
+        private InventoryAction[] Meals(int x = 9, int y = 10)
+            => WorldMenuLayout.Children(Zone.GetCell(x, y), Actor, ToolGroups.Cook, null, false)
+                .Where(row => row.Group == ToolGroups.Cook).ToArray();
+
+        [TestCase("Starapple", "RoastedStarapple")]
+        [TestCase("Emberwheat", "ToastedEmberwheat")]
+        [TestCase("Mushroom", "RoastedMushroom")]
+        [TestCase("RawMeat", "CookedMeat")]
+        [TestCase("LakePerch", "RoastedLakePerch")]
+        [TestCase("CutlassPerch", "RoastedCutlassPerch")]
+        [TestCase("Hearthbulb", "RoastedHearthbulb")]
+        public void StoredMealReturnsOneUnitToItsBoxWithNoPackRoom(string source, string cooked)
+        {
+            var box = Box();
+            var food = Stock(box, source, 2);
+            Place("Campfire", 9);
+            var contents = box.GetPart<ContainerPart>().Contents;
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            var row = CellMenu(9, 10).Single(a => a.Group == ToolGroups.Cook);
+            Assert.That(row.Display, Does.Contain("cook").And.Contain("east"));
+            Assert.That(row.Hint, Does.Contain("1 of 2").And.Contain("box"));
+            Assert.AreSame(box, row.Via);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.AreEqual(row.Command, CellMenu(9, 10).Single(a => a.Group == ToolGroups.Cook).Command);
+            Assert.True(ChooseRow(row, 9, 10));
+            Assert.AreEqual(2, contents.Count);
+            Assert.AreSame(food, contents[0]);
+            Assert.AreEqual(1, food.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(cooked, contents[1].BlueprintName);
+            Assert.AreSame(box, contents[1].GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(1, contents[1].GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(Pack.MaxWeight, Pack.GetCarriedWeight());
+            Assert.Zero(Count(cooked));
+            Assert.False(Act(box, row.Command));
+        }
+
+        [TestCase("Campfire")]
+        [TestCase("CampHearth")]
+        [TestCase("FieldCampfire")]
+        [TestCase("SpreadCookingCoals")]
+        [TestCase("OverturnedCart")]
+        [TestCase("Oven")]
+        public void StoredMealUsesTheSelectedLiveHeatFromEitherSide(string station)
+        {
+            var box = Box();
+            Stock(box, "LakePerch");
+            var fire = Place(station, 9);
+            if (station == "OverturnedCart")
+                Assert.True(fire.ApplyEffect(new BurningEffect(1f, Actor), Actor, Zone));
+            else if (station == "Oven")
+            {
+                Zone.ZoneID = SettlementSiteDefinitions.StartingVillageZoneId;
+                var world = OverworldZoneManager.CreateDetached(Factory, 64, true);
+                world.SetActiveZone(Zone);
+                SettlementRuntime.ActiveZone = Zone;
+                var (x, y, _) = WorldMap.FromZoneID(Zone.ZoneID);
+                var siteId = SettlementSiteDefinitions.VillageOvenSiteId;
+                world.SettlementManager.GetOrCreateSettlement(Zone.ZoneID, world.WorldMap.GetPOI(x, y))
+                    .GetSite(siteId).Stage = RepairStage.StableRepair;
+                fire.Properties["SettlementId"] = Zone.ZoneID;
+                fire.Properties["SettlementSiteId"] = siteId;
+                fire.AddPart(new OvenSitePart { SettlementId = Zone.ZoneID, SiteId = siteId });
+            }
+            else if (fire.GetPart<CampfirePart>().FiniteCooking)
+            {
+                fire.GetPart<ThermalPart>().Temperature = 250;
+                fire.GetPart<FuelPart>().FuelMass = 2;
+            }
+            Assert.Contains(fire, CookingService.StationsBeside(Actor, Zone));
+            var atBox = CellMenu(11, 10).Single(row => row.Group == ToolGroups.Cook);
+            Assert.That(atBox.Hint, Does.Contain("west"));
+            Assert.That(CellMenu(9, 10).Single(row => row.Group == ToolGroups.Cook).Via, Is.SameAs(box));
+            Assert.True(ChooseRow(atBox, 11, 10));
+            Assert.AreEqual("RoastedLakePerch", box.GetPart<ContainerPart>().Contents.Single().BlueprintName);
+        }
+
+        [Test]
+        public void StoredMealSeparatesTwoBoxesFromMatchingPackFoodAndHonorsMarks()
+        {
+            var box = Box();
+            var north = Box();
+            Assert.True(Zone.MoveEntity(north, 10, 9));
+            var eastFish = Stock(box, "LakePerch", 2);
+            var northFish = Stock(north, "LakePerch", 2);
+            box.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Pantry" });
+            northFish.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Tomorrow" });
+            var carried = Carry("LakePerch");
+            Place("Campfire", 9);
+            Assert.AreEqual(1, CellMenu(9, 10).Count(row => row.Display == "cook >>"));
+            var rows = Meals();
+            Assert.AreEqual(3, rows.Length);
+            string Words(InventoryAction a) => a.Display + " " + a.WorldMenuAside + " " + a.Hint;
+            Assert.That(Words(rows.Single(a => a.Via == carried)), Does.Contain("pack").IgnoreCase);
+            Assert.That(Words(rows.Single(a => a.Via == north)), Does.Contain("Tomorrow").And.Contain("north"));
+            var east = rows.Single(a => a.Via == box);
+            Assert.That(Words(east), Does.Contain("Pantry").And.Contain("east"));
+            Assert.True(ChooseRow(east, 9, 10));
+            Assert.AreEqual(2, northFish.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(1, eastFish.GetPart<StackerPart>().StackCount);
+            Assert.Contains(carried, Pack.Objects);
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        public void StoredMealCountsOnlyTheSlotFreedByTheLastUnit(int count)
+        {
+            var box = Box();
+            var container = box.GetPart<ContainerPart>();
+            var raw = Stock(box, "LakePerch", count);
+            container.MaxItems = 1;
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            Place("Campfire", 9);
+            var row = CellMenu(9, 10).Single(r => r.Group == ToolGroups.Cook);
+            Assert.AreEqual(count > 1, row.IsDisabled);
+            if (count > 1)
+            {
+                Assert.That(row.DisabledReason, Does.Contain("room"));
+                Assert.AreSame(raw, container.Contents.Single());
+                Assert.AreEqual(2, raw.GetPart<StackerPart>().StackCount);
+                return;
+            }
+            Assert.True(ChooseRow(row, 9, 10));
+            Assert.AreEqual("RoastedLakePerch", container.Contents.Single().BlueprintName);
+        }
+
+        [TestCase("lock")]
+        [TestCase("move")]
+        [TestCase("hidden")]
+        [TestCase("reserved")]
+        [TestCase("handed over")]
+        [TestCase("duplicate")]
+        [TestCase("heat")]
+        [TestCase("recipe")]
+        [TestCase("count")]
+        [TestCase("full")]
+        public void StoredMealCannotSpendAStaleSelectionOrSwitchFires(string change)
+        {
+            var box = Box();
+            var raw = Stock(box, "LakePerch", 2);
+            var fire = Place("CampHearth", 9);
+            fire.GetPart<ThermalPart>().Temperature = 250;
+            fire.GetPart<FuelPart>().FuelMass = 2;
+            Place("Campfire", 10, 11);
+            var row = CellMenu(9, 10).Single(r => r.Group == ToolGroups.Cook);
+            var storage = box.GetPart<ContainerPart>();
+            switch (change)
+            {
+                case "lock": storage.Locked = true; break;
+                case "move": Assert.True(Zone.MoveEntity(box, 14, 10)); break;
+                case "hidden": Zone.GetEntityCell(box).IsVisible = false; break;
+                case "reserved": raw.AddPart(new LocalPorterReservationPart()); break;
+                case "handed over": box.GetPart<InstallationMarkerPart>().Origin = "Town"; break;
+                case "duplicate": Place("CampBox", 14, 11).GetPart<ContainerPart>().Contents.Add(raw); break;
+                case "heat": fire.GetPart<FuelPart>().FuelMass = 0; break;
+                case "recipe": raw.GetPart<CookablePart>().Into = "CookedMeat"; break;
+                case "count": raw.GetPart<StackerPart>().StackCount = 3; break;
+                case "full": storage.MaxItems = 1; break;
+            }
+            Assert.False(ChooseRow(row, 9, 10));
+            Assert.AreSame(raw, storage.Contents.Single());
+            Assert.AreEqual(change == "count" ? 3 : 2, raw.GetPart<StackerPart>().StackCount);
+            if (change != "count" && change != "recipe" && change != "full")
+                Assert.False(CellMenu(9, 10).Any(a => a.Group == ToolGroups.Cook));
+        }
+
+        [TestCase(1, false)]
+        [TestCase(2, false)]
+        [TestCase(1, true)]
+        [TestCase(2, true)]
+        public void StoredMealRollsBackOnlyItsOwnChanges(int count, bool loseHeat)
+        {
+            var box = Box();
+            var raw = Stock(box, "LakePerch", count);
+            var fire = Place("FieldCampfire", 9);
+            fire.GetPart<ThermalPart>().Temperature = 250;
+            fire.GetPart<FuelPart>().FuelMass = 2;
+            var action = CellMenu(9, 10).Single(a => a.Group == ToolGroups.Cook);
+            if (loseHeat) Actor.AddPart(new After { Callback = () => fire.GetPart<FuelPart>().FuelMass = 0 });
+            else FailAfter();
+            Assert.False(ChooseRow(action, 9, 10));
+            Assert.AreSame(raw, box.GetPart<ContainerPart>().Contents.Single());
+            Assert.AreEqual(count, raw.GetPart<StackerPart>().StackCount);
+            Assert.AreSame(box, raw.GetPart<PhysicsPart>().InInventory);
+            if (loseHeat) Assert.Zero(fire.GetPart<FuelPart>().FuelMass);
+        }
+
+        [Test]
+        public void StoredMealFromChestIsVisibleWithOtherToolsAndNamesEachHeatSource()
+        {
+            var box = Box();
+            Stock(box, "LakePerch", 2);
+            Flask();
+            Place("Campfire", 9);
+            var north = Place("Campfire", 10, 9);
+            var cell = Zone.GetEntityCell(box);
+            var top = WorldMenuLayout.Target(box, cell, Actor);
+            Assert.That(top.Any(a => a.Display == "cook >>"), Is.True, string.Join(", ", top.Select(a => a.Display)));
+            var rows = Meals(11);
+            Assert.AreEqual(2, rows.Length);
+            Assert.That(rows.Any(a => a.Display.Contains("west")));
+            var choice = rows.Single(a => a.Display.Contains("north"));
+            Zone.RemoveEntity(north);
+            Assert.False(ChooseRow(choice, 11, 10));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single().GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            var single = WorldMenuLayout.Target(box, cell, Actor).Single(a => a.Group == ToolGroups.Cook);
+            Assert.True(ChooseRow(single, 11, 10));
+        }
+
+        [TestCase(1, false)]
+        [TestCase(2, false)]
+        [TestCase(1, true)]
+        [TestCase(2, true)]
+        public void StoredMealIndependentMoveRetractsOnlyTheCookedUnit(int count, bool occupied)
+        {
+            var box = Box();
+            var other = Place("CampBox", 10, 11);
+            var target = other.GetPart<ContainerPart>();
+            var priorServing = occupied ? Stock(other, "RoastedLakePerch", 2) : null;
+            var raw = Stock(box, "LakePerch", count);
+            Place("Campfire", 9);
+            var storage = box.GetPart<ContainerPart>();
+            var choice = CellMenu(9, 10).Single(row => row.Group == ToolGroups.Cook);
+            bool moved = false;
+            Actor.AddPart(new After { Callback = () =>
+            {
+                var cooked = storage.Contents.Single(item => item.BlueprintName == "RoastedLakePerch");
+                moved = storage.RemoveItem(cooked) && target.AddItem(cooked);
+            }});
+            Assert.False(ChooseRow(choice, 9, 10));
+            Assert.True(moved);
+            if (occupied)
+            {
+                Assert.AreSame(priorServing, target.Contents.Single());
+                Assert.AreEqual(2, priorServing.GetPart<StackerPart>().StackCount);
+            }
+            else Assert.IsEmpty(target.Contents);
+            Assert.AreSame(raw, storage.Contents.Single());
+            Assert.AreEqual(count, raw.GetPart<StackerPart>().StackCount);
+        }
+
+        [Test]
+        public void StoredMealRejectsReplacementMarkAndLeavesUnchosenFoodUntouched()
+        {
+            var box = Box();
+            var raw = Stock(box, "LakePerch", 2);
+            var carried = Carry("LakePerch");
+            Place("Campfire", 9);
+            var old = Meals().Single(r => r.Via == box);
+            raw.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Market" });
+            Assert.False(ChooseRow(old, 9, 10));
+            var packRow = Meals().Single(r => r.Via == carried);
+            Assert.True(ChooseRow(packRow, 9, 10));
+            Assert.AreEqual(1, Count("RoastedLakePerch"));
+            Assert.AreSame(raw, box.GetPart<ContainerPart>().Contents.Single());
+            Assert.AreEqual(2, raw.GetPart<StackerPart>().StackCount);
+        }
+
+        [TestCase("Starapple", "RoastedStarapple")]
+        [TestCase("Emberwheat", "ToastedEmberwheat")]
+        [TestCase("Mushroom", "RoastedMushroom")]
+        [TestCase("RawMeat", "CookedMeat")]
+        [TestCase("LakePerch", "RoastedLakePerch")]
+        [TestCase("CutlassPerch", "RoastedCutlassPerch")]
+        [TestCase("Hearthbulb", "RoastedHearthbulb")]
+        public void StoredMealFillsMatchingFoodEvenInAFullBox(string source, string result)
+        {
+            var box = Box();
+            var storage = box.GetPart<ContainerPart>();
+            var food = Stock(box, source, 3);
+            var previous = Stock(box, result, 2);
+            Place("Campfire", 9);
+            storage.MaxItems = 2;
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            var row = CellMenu(9, 10).Single(a => a.Group == ToolGroups.Cook);
+            Assert.False(row.IsDisabled);
+            Assert.True(ChooseRow(row, 9, 10));
+            Assert.AreEqual(2, storage.Contents.Count);
+            Assert.AreEqual(3, previous.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(2, food.GetPart<StackerPart>().StackCount);
+            Assert.True(ChooseRow(CellMenu(11, 10).Single(a => a.Group == ToolGroups.Cook), 11, 10));
+            Assert.AreEqual(4, previous.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(1, food.GetPart<StackerPart>().StackCount);
+        }
+
+        [Test]
+        public void StoredMealRollbackKeepsOtherServingsAndNeverMergesLabeledFood()
+        {
+            var box = Box();
+            var storage = box.GetPart<ContainerPart>();
+            var raw = Stock(box, "LakePerch", 2);
+            var previous = Stock(box, "RoastedLakePerch", 2);
+            Place("Campfire", 9);
+            bool sawMerge = false;
+            Actor.AddPart(new After { Callback = () =>
+            {
+                var stack = previous.GetPart<StackerPart>();
+                sawMerge = stack.StackCount == 3;
+                stack.StackCount++;
+                storage.Locked = true;
+            }});
+            Assert.False(ChooseRow(CellMenu(9, 10).Single(a => a.Group == ToolGroups.Cook), 9, 10));
+            Assert.True(sawMerge);
+            Assert.AreEqual(3, previous.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(2, raw.GetPart<StackerPart>().StackCount);
+            storage.Locked = false;
+            storage.MaxItems = 2;
+            previous.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Mine" });
+            Assert.True(CellMenu(9, 10).Single(a => a.Group == ToolGroups.Cook).IsDisabled);
+        }
+
+        [TestCase("loan")]
+        [TestCase("cargo")]
+        [TestCase("harvest")]
+        [TestCase("owner")]
+        [TestCase("pack basket")]
+        [TestCase("box loan")]
+        public void StoredMealDoesNotOfferOrSpendPrivateOrUncertainFood(string claim)
+        {
+            var box = Box();
+            var raw = Stock(box, "LakePerch", 2);
+            Place("Campfire", 9);
+            var before = CellMenu(9, 10).Single(a => a.Group == ToolGroups.Cook);
+            switch (claim)
+            {
+                case "loan": raw.AddPart(new RentalPart()); break;
+                case "cargo": raw.Properties[CavesOfOoo.Concerns.ConcernItems.CargoProperty] = "consignment"; break;
+                case "harvest": raw.AddPart(new ReserveYieldPart()); break;
+                case "owner": raw.Properties["OwnerID"] = "someone"; break;
+                case "pack basket":
+                    var other = Carry("CampBox");
+                    other.GetPart<ContainerPart>().Contents.Add(raw);
+                    break;
+                case "box loan": box.AddPart(new RentalPart()); break;
+            }
+            Assert.False(CellMenu(9, 10).Any(a => a.Group == ToolGroups.Cook));
+            Assert.False(ChooseRow(before, 9, 10));
+            Assert.AreSame(raw, box.GetPart<ContainerPart>().Contents.Single());
+            Assert.AreEqual(2, raw.GetPart<StackerPart>().StackCount);
+        }
+
+        [Test]
+        public void StoredMealSkipsTheReservedStackBeforeAMatchingOne()
+        {
+            var box = Box();
+            var storage = box.GetPart<ContainerPart>();
+            Stock(box, "LakePerch", 2);
+            var first = Stock(box, "RoastedLakePerch", 3);
+            first.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Other" });
+            var next = Stock(box, "RoastedLakePerch", 2);
+            first.RemovePart(first.GetPart<StorageLabelPart>());
+            first.AddPart(new LocalPorterReservationPart());
+            storage.MaxItems = storage.Contents.Count;
+            Place("Campfire", 9);
+            Assert.True(ChooseRow(CellMenu(9, 10).Single(a => a.Group == ToolGroups.Cook), 9, 10));
+            Assert.AreEqual(3, first.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(3, next.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(3, storage.Contents.Count);
+        }
+
         private static bool IsBoxScreeningRow(InventoryAction row) => !row.IsDisabled
             && row.Command?.StartsWith(Prefix, StringComparison.Ordinal) == true
             && row.Display?.IndexOf("screen", StringComparison.OrdinalIgnoreCase) >= 0;

@@ -1,3 +1,7 @@
+## December 16 · Supper from the camp box
+
+A traveler within reach of both an installed personal camp box and live cooking heat can cook one directly stored serving and leave it there. The pack keeps its own stack choice. An existing compatible stack can receive a serving even in a full box. The final raw unit can give up its slot. The menu names the source, heat, amount, turn cost and destination. Access to the box and the actual stock must still hold on payment and return. [Play record and five screenshots](Verification/MachineSystems/CampChestCooking20261216/README.md).
+
 ## December 16 · Which sari-snake took the hit?
 
 An observed collision between identically named creatures now gives each loss a role. Both must be visible together at contact and each loss must still be visible when reported. No actor IDs or guessed positions. [Play record and screenshots](Verification/MachineSystems/CombatCrowd20261216/README.md).

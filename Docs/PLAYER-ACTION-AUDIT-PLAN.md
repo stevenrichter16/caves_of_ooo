@@ -11,9 +11,13 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
-## Next checks at camp
+## Nearby supplies
 
-Use nearby supplies without first moving them into the pack. Try one action at a time. Cook from an owned chest, fill from a stored vessel, return an output to storage, then locate a missing ingredient. Preview exactly what will move and where. Check partial stacks, full packs, permissions, cancellation and Continue. Combat is parked.
+Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
+
+## December 16 · Supper from the camp box
+
+At the same hearth, putting two lake perch in the west box removed both from Cook. With 20/20 lb carried, taking one out first was impossible. The player can now choose the west box at the fire or start from the box, cook one fish and leave the serving there. Escape spent nothing. A raw and roasted fish survived Continue. Cooking again returned a single stack of two roasted fish that also survived Continue. Carried food stays separately selectable. The repeat exposed a second issue worth checking in future actions. A result should fit in a compatible stack even when there are no empty slots. [Play record and five screenshots](Verification/MachineSystems/CampChestCooking20261216/README.md).
 
 ## December 16 · Which sari-snake took the hit?
 

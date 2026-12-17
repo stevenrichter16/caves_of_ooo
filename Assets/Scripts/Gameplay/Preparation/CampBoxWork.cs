@@ -208,6 +208,12 @@ namespace CavesOfOoo.Core
                 return true;
             }
             string command=e.GetStringParameter("Command");
+            if (StoredCooking.IsCommand(command))
+            {
+                if (!StoredCooking.Execute(box, actor, zone, command, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
+                e.Handled = true;
+                return false;
+            }
             if(!IsCommand(command) || !Menus.TryGetValue(box,out var current) || !current.Quotes.TryGetValue(command.Substring(Prefix.Length),out var selected))return true;
             current.Quotes.Remove(command.Substring(Prefix.Length));
             if(selected.Plan.Actor!=actor || selected.Plan.Zone!=zone || selected.Plan.Stock?.Box!=box

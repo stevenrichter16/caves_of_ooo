@@ -1,3 +1,7 @@
+## December 16 · Supper from the camp box
+
+Verified cooking a stored serving from the fire and the box, including repeated cooking, rollback, mixed sources and fresh Continue. Private Mac, 886 focused passes, one skipped generator. The traveler's original four save files matched. Next, use the saved water-carried and water-box comparison in `~/coo-verification/runs/CampChestCooking20261216/next-water.md`. The same two flasks could transfer 12 water only while carried. The special One/All changes remain outside this work. Combat stays parked. [Play record and five screenshots](Verification/MachineSystems/CampChestCooking20261216/README.md).
+
 ## December 16 · Which sari-snake took the hit?
 
 The user switched the scheduled audit to using nearby supplies. Start at a camp chest, fire and workbench. Combat is parked after the same-name collision fix. Five isolated reloads, a traveler copy and 407 focused passes with one skip. Private Mac only. [Play record and screenshots](Verification/MachineSystems/CombatCrowd20261216/README.md).

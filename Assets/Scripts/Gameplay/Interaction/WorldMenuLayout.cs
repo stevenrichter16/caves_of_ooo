@@ -62,7 +62,11 @@ namespace CavesOfOoo.Core
             }
 
             var result = new List<InventoryAction>();
-            if (box) result.AddRange(rows.Where(row => row.Command == "OpenContainer" || row is { Name: "Open", IsDisabled: true }));
+            if (box)
+            {
+                result.AddRange(rows.Where(row => row.Command == "OpenContainer" || row is { Name: "Open", IsDisabled: true }));
+                result.AddRange(rows.Where(IsBoxCooking));
+            }
             if (still)
             {
                 AddGroup(Process, "Settle mire, bake fire clay, or distil brine.");
@@ -162,10 +166,26 @@ namespace CavesOfOoo.Core
         private static void DescribeCookingChoices(Cell cell, List<InventoryAction> rows)
         {
             var foods = rows.Where(row => row.Group == ToolGroups.Cook && row.Via != null);
-            bool severalFires = foods.Select(row => row.Command).Distinct().Skip(1).Any();
+            bool mixed = foods.Any(StoredCooking.UsesBox);
+            bool severalFires = foods.Where(row => !StoredCooking.UsesBox(row))
+                .Select(row => row.Command).Distinct().Skip(1).Any();
             foreach (var row in foods)
             {
+                if (StoredCooking.UsesBox(row))
+                {
+                    int available = WorldInteractionSystem.CookCount(row.WorldMenuInput);
+                    row.WorldMenuAside = available == 1 ? "x1" : $"1 of {available}";
+                    continue;
+                }
                 row.WorldMenuItemAside = $"x{WorldInteractionSystem.CookCount(row.Via)}";
+                if (mixed)
+                {
+                    row.WorldMenuItemAside += " · pack";
+                    int count = WorldInteractionSystem.CookCount(row.Via);
+                    var recipe = row.Via.GetPart<CookablePart>();
+                    string result = MaterialProcessActions.Label(MaterialReactionResolver.Factory, recipe?.Into);
+                    row.Hint = $"Cook {count} from your pack. Keep {count} {result} in your pack. One turn.";
+                }
                 if (!severalFires) continue;
                 // Burning scenery targets a cell. Match only the already
                 // offered command rather than guessing from the top object.
@@ -185,7 +205,9 @@ namespace CavesOfOoo.Core
                 if (string.IsNullOrWhiteSpace(row.Hint)) row.Hint = row.Display;
                 string name = InventoryPart.GetUnitDisplayName(item);
                 row.Display = row.Group is ToolGroups.Condense or ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish ? StorageLabels.WithMark(item, name) : name;
-                if (row.Group != ToolGroups.Ignite)
+                if (StoredCooking.UsesBox(row))
+                    row.Display += " · " + row.WorldMenuItemAside;
+                else if (row.Group != ToolGroups.Ignite)
                     row.WorldMenuAside = row.WorldMenuItemAside ?? row.WorldMenuAside;
                 if (row.Group == ToolGroups.Fill)
                     row.WorldMenuAside ??= item.GetPart<WaterskinPart>()?.ToolMenuState()
@@ -242,8 +264,12 @@ namespace CavesOfOoo.Core
             return ManageFitting;
         }
 
+        private static bool IsBoxCooking(InventoryAction row) => StoredCooking.UsesBox(row)
+            || row.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Cook;
+
         private static string Section(InventoryAction row, string management)
         {
+            if (management == ManageBox && IsBoxCooking(row)) return null;
             if (row.Via != null || WorldInteractionSystem.IsToolGroupCommand(row.Command)) return Carried;
             if (row.Name is "TakeUpFixture" or "MoveFixture" or "HandOverFixture" or "NameCamp")
                 return management;

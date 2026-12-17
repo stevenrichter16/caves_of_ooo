@@ -51,16 +51,26 @@ namespace CavesOfOoo.Core.Inventory
             receipt=paid;return paid.Current();
         }
         internal static bool TryPlace(MaterialProcessStock storage, Entity actor, Entity product, Zone zone,
-            InventoryTransaction tx, string command, out InventoryUnitOutputReceipt receipt)
+            InventoryTransaction tx, string command, out InventoryUnitOutputReceipt receipt, Entity mergeInto = null)
         {
             receipt = null;
             if (!storage.Current() || !tx.TryClaim(product, actor, command)
                 || MaterialProcessStock.ListedInGroundedContainer(zone, product)) return false;
+            // Existing processes keep separate, exact outputs. A caller may
+            // explicitly select a compatible recipient in the destination box.
+            var target = mergeInto?.GetPart<StackerPart>();
+            int before = target?.StackCount ?? 0;
+            if (mergeInto != null && (target == null || target.ParentEntity != mergeInto
+                || !storage.Contains(mergeInto) || !tx.TryClaim(mergeInto, actor, command)
+                || MaterialProcessStock.ListedInGroundedContainer(zone, mergeInto, storage.Box)
+                || LocalPorterReservationPart.Blocks(mergeInto) || before >= target.MaxStack
+                || product.GetPart<StackerPart>()?.StackCount != 1)) return false;
             var immediate = InventoryTransferSnapshot.Capture(storage.Container, product);
             InventoryUnitOutputReceipt placed = null;
             tx.Do(null, () => { if (placed == null) immediate.Restore(); else placed.Undo(); });
-            if (!immediate.Apply(() => storage.Container.AddExactItem(product))) return false;
-            placed = new InventoryUnitOutputReceipt(null, actor, product, 1, storage);
+            if (!immediate.Apply(() => target == null ? storage.Container.AddExactItem(product)
+                : target.MergeFrom(product) == 1 && product.GetPart<StackerPart>().StackCount == 0)) return false;
+            placed = new InventoryUnitOutputReceipt(null, actor, mergeInto ?? product, before + 1, storage);
             receipt = placed;
             return immediate.ClaimChanges(tx, actor, command) && placed.Current();
         }

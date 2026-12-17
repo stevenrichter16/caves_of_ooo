@@ -523,7 +523,7 @@ namespace CavesOfOoo.Core
             foreach (var (row, item) in offered)
             {
                 if (!string.IsNullOrEmpty(row.Group) && crowded.TryGetValue(row.Group, out var members)) { if (opened.Add(row.Group)) rows.Add(GroupRow(row.Group, members)); continue; }
-                if (row.Group == ToolGroups.Cook)
+                if (row.Group == ToolGroups.Cook && !StoredCooking.UsesBox(row))
                     row.Display = StorageLabels.WithMark(item, $"cook [{InventoryPart.GetUnitDisplayName(item)} x{CookCount(item)}]");
                 rows.Add(row);
             }
@@ -636,10 +636,12 @@ namespace CavesOfOoo.Core
                 foreach (var row in list.Actions)
                     if (row != null && !row.FireOnActor && row.IsWorldTargetAvailable(zone, cell)) offered.Add((row, item));
             }
+            StoredCooking.Offer(cell, actor, zone, offered);
             if (offered.Count == 0) return null;
             foreach (var (row, item) in offered)
             {
                 row.Via ??= item; row.Key = '\0';
+                if (StoredCooking.UsesBox(row)) continue;
                 if (row.Time == ActionTime.Unspecified && !row.IsDisabled) row.Time = ActionTime.OneAction;
                 if (!string.IsNullOrEmpty(row.WorldMenuChoice))
                 {
