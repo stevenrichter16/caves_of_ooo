@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
         static int? BankBody(Zone zone,int x,int y,Entity owner)
         {
             if (owner?.BlueprintName is not ("CopperPipe" or "BrinePool" or "PeatBog")
-                || zone.ZoneID==SumpholdCompositionPlan.ZoneID) return null;
+                || zone.ZoneID==SumpholdCompositionPlan.ZoneID || IsCopse(zone.ZoneID)) return null;
             bool salt=owner.BlueprintName=="BrinePool";
             if (salt ? !FlatPixelKitchenBrineCatalog.HasBrineBody(owner)
                      : !FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner)) return null;

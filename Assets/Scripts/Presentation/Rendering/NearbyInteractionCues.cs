@@ -6,8 +6,8 @@ using Object = UnityEngine.Object;
 
 namespace CavesOfOoo.Rendering
 {
-    /// <summary>Two small highlights at the foot of each nearby C target.
-    /// They identify things worth inspecting, never grant reach or promise a
+    /// <summary>A quiet rim around nearby actors, containers and gear.
+    /// Identifies things worth inspecting, without promising a
     /// specific action. The brighter action brackets already cover one target.</summary>
     public sealed class NearbyInteractionCues : IDisposable
     {
@@ -16,37 +16,39 @@ namespace CavesOfOoo.Rendering
         readonly Transform parent;
         readonly int layer;
         readonly SpriteRenderer[] slots=new SpriteRenderer[Width*Width];
-        readonly Vector2Int[] positions=new Vector2Int[Width*Width];
+        readonly EnvironmentSpriteRenderer scenery;
+        readonly AnimatedEntityRenderer motion;
+        readonly bool[] flipped=new bool[Width*Width];
+        static readonly int Box=Shader.PropertyToID("_Box"), Flip=Shader.PropertyToID("_Flip");
+        Material outline;
+        MaterialPropertyBlock properties;
         Texture2D pixels;
         Sprite mark;
         Material shared;
         public int Count {get; private set;}
 
-        public NearbyInteractionCues(Transform parent,Tilemap tilemap,int layer)
+        public NearbyInteractionCues(Transform parent,Tilemap tilemap,int layer,
+            EnvironmentSpriteRenderer scenery=null,AnimatedEntityRenderer motion=null)
         {
             this.parent=parent;
             this.layer=layer;
             map=tilemap;
+            this.scenery=scenery;
+            this.motion=motion;
         }
 
         // The same visible target as C, including the object beneath the player.
-        // Bare terrain has Examine and generic cell commands too. Do not ring
-        // every tile just because you could pour, camp, or till there.
-        static bool HasTarget(Zone zone,Cell cell,Entity player)
+        static bool HasTarget(Zone zone,Cell cell,Entity player,out Entity owner)
         {
+            owner=null;
             if (cell==null || !cell.IsVisible || !cell.Explored || cell.ParentZone!=zone) return false;
-            var owner=WorldInteractionSystem.ResolveTarget(cell,player);
+            owner=WorldInteractionSystem.ResolveTarget(cell,player);
             if (owner==null || !FlatPixelFallbackCatalog.CurrentOwner(zone,cell,owner,out _)) return false;
-            if (!owner.HasTag("Terrain") || owner.HasTag("Creature") || owner.HasTag("Wall")
-                || owner.GetPart<PhysicsPart>() is { Takeable:true } or { Solid:true }) return true;
-            // A functional surface, e.g. a cultivated patch of ordinary grass,
-            // still counts. Scenery painted into the ground has no world owner.
-            if (owner.HasPart<CultivatedSoilPart>() || owner.HasPart<CropPart>() || owner.HasPart<HarvestablePart>()
-                || owner.HasPart<FieldHarvestPart>() || owner.HasPart<LiquidPoolPart>() || owner.HasPart<ContainerPart>()
-                || owner.HasPart<TriggerOnStepPart>() || owner.HasPart<DestructiblePart>()) return true;
-            return owner.BlueprintName is not ("Floor" or "Grass" or "Sand" or "RoadStone" or "StoneFloor"
-                or "SandstoneFloor" or "LimestoneFloor" or "ShaleFloor" or "SlateFloor" or "QuartziteFloor"
-                or "ObsidianFloor" or "SealedLibraryFloor" or "OverwritGround");
+            // Match the equipment pane and physical storage parts. A creature
+            // need not speak or disclose its allegiance to count.
+            return !owner.HasTag("Player") && (owner.HasTag("Creature") || owner.HasPart<BrainPart>()
+                || owner.HasPart<ContainerPart>() || owner.HasPart<LiquidVesselPart>()
+                || owner.HasPart<EquippablePart>());
         }
 
         public void Refresh(Entity player,Zone zone,Cell alreadyMarked)
@@ -61,52 +63,79 @@ namespace CavesOfOoo.Rendering
             for(int x=origin.X-Radius;x<=origin.X+Radius;x++)
             {
                 var cell=zone.GetCell(x,y);
-                if (cell==alreadyMarked || !HasTarget(zone,cell,player)) continue;
-                Place(next++,x,y);
+                if (cell==alreadyMarked || !HasTarget(zone,cell,player,out var owner)) continue;
+                Place(next++,zone,cell,owner);
             }
             Trim(next);
         }
 
-        void CreateMark()
+        void CreateMaterials()
         {
-            pixels=new Texture2D(16,24,TextureFormat.RGBA32,false)
-                { name="Interaction footlights",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave };
-            var colors=new Color32[16*24];
-            void Pair(int x,int y,Color32 colour) => colors[y*16+x]=colors[y*16+15-x]=colour;
-            var shadow=new Color32(9,22,26,179);
-            var tip=new Color32(205,255,232,186);
-            var tail=new Color32(156,238,211,108);
-            for (int x=1;x<=5;x++) Pair(x,0,shadow);
-            Pair(0,2,shadow);Pair(0,3,shadow);Pair(1,1,shadow);Pair(1,2,tip);Pair(1,3,tip);Pair(1,4,tail);
-            Pair(2,1,tip);Pair(3,1,tip);Pair(4,1,tail);
+            var edge=Resources.Load<Shader>("NearbyOutline");
+            if (edge && edge.isSupported)
+            {
+                outline=new Material(edge){name="Nearby rim",hideFlags=HideFlags.DontSave};
+                properties=new MaterialPropertyBlock();
+            }
+
+            // An item under the player has no visible silhouette. Draw one
+            // continuous ellipse behind the player, never a pair of toe marks.
+            pixels=new Texture2D(18,24,TextureFormat.RGBA32,false)
+                { name="Interaction footing",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave };
+            var colors=new Color32[18*24];
+            for(int x=0;x<18;x++)
+            for(int y=0;y<8;y++)
+            {
+                float u=(x-8.5f)/8f,v=(y-3.5f)/3f;
+                float d=u*u+v*v;
+                if(d>=.68f && d<1.31f) colors[x+y*18]=new Color32(167,247,215,143);
+                else if(d>=.46f && d<1.6f) colors[x+y*18]=new Color32(6,22,26,83);
+            }
             pixels.SetPixels32(colors);pixels.Apply(false,true);
-            mark=Sprite.Create(pixels,new Rect(0,0,16,24),new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
+            mark=Sprite.Create(pixels,new Rect(0,0,18,24),new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
             mark.name="Nearby interaction";mark.hideFlags=HideFlags.DontSave;
             var shader=Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? Shader.Find("Sprites/Default");
             if (shader) shared=new Material(shader){name="Nearby interaction",hideFlags=HideFlags.DontSave};
         }
 
-        void Place(int index,int x,int y)
+        void Place(int index,Zone zone,Cell cell,Entity owner)
         {
-            var point=new Vector2Int(x,y);
             var cue=slots[index];
             if (!cue)
             {
-                if (!mark) CreateMark();
+                if (!mark) CreateMaterials();
                 var go=new GameObject("Nearby interaction"){layer=layer,hideFlags=HideFlags.DontSave};
                 go.transform.SetParent(parent,false);
                 cue=slots[index]=go.AddComponent<SpriteRenderer>();
-                cue.sortingOrder=7;
-                if (shared) cue.sharedMaterial=shared;
-                cue.sprite=mark;
             }
-            else if (cue.enabled && positions[index]==point) return;
-            positions[index]=point;
-            var tile=new Vector3Int(x,Zone.Height-1-y,0);
+            var tile=new Vector3Int(cell.X,Zone.Height-1-cell.Y,0);
             var centre=map ? (map.CellToWorld(tile)+map.CellToWorld(tile+new Vector3Int(1,1,0)))*.5f
-                : new Vector3(tile.x+.5f,tile.y+.75f);
+                : new Vector3(tile.x+.5f,tile.y*1.5f+.75f);
+            var actor=motion ? motion.NearbyBody(zone,owner) : null;
+            var sprite=actor ? actor.sprite : scenery && cell.GetTopVisibleObject()==owner
+                ? scenery.NearbySprite(zone,cell,owner) : null;
+            bool rim=outline && sprite && sprite.pixelsPerUnit==16 && !sprite.packed;
+            bool flip=actor && actor.flipX;
+            var display=rim ? sprite : mark;
+            if (cue.sprite!=display || flipped[index]!=flip)
+            {
+                cue.sprite=display;
+                cue.sharedMaterial=rim ? outline : shared;
+                cue.sortingOrder=rim ? 7 : 2;
+                flipped[index]=flip;
+                if (rim)
+                {
+                    var rect=sprite.rect;
+                    properties.SetVector(Box,new Vector4(rect.x,rect.y,rect.width,rect.height));
+                    properties.SetVector(Flip,new Vector4(flip?-1:1,1,0,0));
+                }
+                cue.SetPropertyBlock(rim ? properties : null);
+            }
+            var pose=rim && actor ? actor.transform : null;
+            if (pose) centre=pose.position;
             centre.z=-.44f;
-            cue.transform.position=centre;
+            cue.transform.SetPositionAndRotation(centre,pose ? pose.rotation : Quaternion.identity);
+            cue.transform.localScale=pose ? pose.localScale : Vector3.one;
             cue.enabled=true;
         }
 
@@ -125,7 +154,7 @@ namespace CavesOfOoo.Rendering
         {
             Clear();
             foreach (var cue in slots) if (cue) Release(cue.gameObject);
-            Release(mark);Release(pixels);Release(shared);
+            Release(mark);Release(pixels);Release(shared);Release(outline);
         }
     }
 }

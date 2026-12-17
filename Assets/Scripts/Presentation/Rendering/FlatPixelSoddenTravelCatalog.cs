@@ -200,7 +200,7 @@ namespace CavesOfOoo.Rendering
                     // Audited ordinary fixtures retain their actual grass beneath
                     // independent live hazard marks. Sites stay separate.
                     if (IsSupportedZone(zone) && (FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner)
-                        || owner.BlueprintName=="BrinePool" && PeatWorksRelief.Supports(zone)
+                        || owner.BlueprintName=="BrinePool" && PeatWorksRelief.Supports(zone) && !PeatWorksRelief.IsCopse(zone.ZoneID)
                             && FlatPixelKitchenBrineCatalog.HasBrineBody(owner)
                             && (FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state)
                                 || owner.GetPart<LiquidPoolPart>().Volume==0 && (state==null || state.Coatings.Count==0))))
@@ -285,7 +285,22 @@ namespace CavesOfOoo.Rendering
         {
             pool = null; floor = null;
             if (acid == null || fenGround == null || !IsSupportedZone(zone)
-                || !ReadyCell(zone, x, y, out var cell) || !IsSoleAcid(zone.TileState.Get(x, y))) return false;
+                || !ReadyCell(zone, x, y, out var cell) || !AcidSurface(zone,cell,out pool,out floor)) return false;
+            return selector.TryResolve(zone, x, y, out var selected)
+                && !selected.Remembered && AcidVisibleUnder(zone,cell,pool,selected.Owner);
+        }
+
+        // The relief pass already knows the district. Use the exact same
+        // physical checks for a visible acid neighbor as for its own tile.
+        internal static bool AcidVisibleUnder(Zone zone, Cell cell, Entity pool, Entity selected)
+            => ReferenceEquals(selected,pool)
+                || BoardCover(selected) && Placed(zone,cell,selected) && VisiblePhysicalOwner(selected);
+
+        internal static bool AcidSurface(Zone zone,Cell cell,out Entity pool,out Entity floor)
+        {
+            pool = null; floor = null;
+            if (cell == null || cell.ParentZone != zone || !cell.Explored || !cell.IsVisible
+                || !IsSoleAcid(zone.TileState.Get(cell.X, cell.Y))) return false;
             foreach (var owner in cell.Occupants)
             {
                 if (!Placed(zone, cell, owner) || !VisiblePhysicalOwner(owner)) continue;
@@ -295,9 +310,7 @@ namespace CavesOfOoo.Rendering
                 { if (floor != null || !OrdinaryFloor(owner, true) || HasForeignMeaning(owner, false)) return false; floor = owner; }
                 else if (!BoardCover(owner)) return false;
             }
-            return pool != null && floor != null && selector.TryResolve(zone, x, y, out var selected)
-                && !selected.Remembered && (ReferenceEquals(selected.Owner, pool)
-                    || BoardCover(selected.Owner) && Placed(zone, cell, selected.Owner) && VisiblePhysicalOwner(selected.Owner));
+            return pool != null && floor != null;
         }
         internal static bool IsSoleAcid(ZoneTileState.TileState state)
             => state != null && state.Coatings.Count == 1 && state.Coatings[0].Id == "acid"

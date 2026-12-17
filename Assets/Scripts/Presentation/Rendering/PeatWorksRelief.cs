@@ -51,6 +51,7 @@ namespace CavesOfOoo.Rendering
         {
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
+            copse=IsCopse(zone.ZoneID);
             if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
             {
                 wornLanes = null;
@@ -58,7 +59,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut) wornLanes = null;
+            else if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || copse) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -144,7 +145,9 @@ namespace CavesOfOoo.Rendering
             var variant = Pattern(x, y);
             var surface = SeenTerrain.Unknown;
             bool grass = false;
-            if (flat.LocalGround && Frame(ground, fen, out int substrate))
+            bool flood = copse && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water
+                && ForestWater(zone,x,y,ref ground);
+            if (!flood && flat.LocalGround && Frame(ground, fen, out int substrate))
             {
                 if (substrate < 4)
                 {
@@ -197,7 +200,11 @@ namespace CavesOfOoo.Rendering
             }
             else if (JoinedBank(zone,x,y,flat.Owner) is int bank)
                 front=At(bank);
-            else if (front && zone.ZoneID==OilCut && CutSubject(zone,flat.Owner) is int field)
+            else if (front && copse && HasBeam(flat.Owner))
+                front=At(PeatWorksPalette.Beam);
+            else if (front && copse && flat.NativeForeground && CopseFrog(flat.Owner) is int frog)
+                front=At(frog);
+            else if (front && (zone.ZoneID==OilCut || copse && !FlatPixelSoddenFrogsCatalog.HasKnownRole(flat.Owner)) && CutSubject(zone,flat.Owner) is int field)
                 front=At(field);
             else if (flat.NativeForeground && front)
             {
@@ -225,7 +232,9 @@ namespace CavesOfOoo.Rendering
                         surface = SeenTerrain.PeatBank;
                         front = At(PeatWorksPalette.BankFrame(zone.ZoneID,x,y));
                         break;
-                    case "DeadTree": front = At(Snag(x,y) + PeatWorksPalette.Root); break;
+                    case "DeadTree":
+                        front = At(copse ? Wood(x,y)+4 : Snag(x,y)+PeatWorksPalette.Root);
+                        break;
                     case "Player": front = At(PeatWorksPalette.Traveler); break;
                     case "MawToad": front = At(PeatWorksPalette.Toad); break;
                     case "SariSnake": front = At(PeatWorksPalette.Snake); break;
@@ -239,6 +248,12 @@ namespace CavesOfOoo.Rendering
                         break;
                 }
             }
+            if (copse && flat.RepresentedAcid)
+            {
+                if (flat.Owner?.BlueprintName=="AcidPool") front=At(AcidFrame(zone,x,y));
+                else if (Frame(detail,acidPond,out _))
+                    detail=At(AcidFrame(zone,x,y));
+            }
             if (Frame(detail, travel, out int covered) && covered < 16)
             {
                 surface = SeenTerrain.Duckboard;
@@ -247,14 +262,14 @@ namespace CavesOfOoo.Rendering
             Fog?.Observe(x,y,surface);
             if (!detail && surface == SeenTerrain.StoneFloor && IsActor(flat))
                 detail = At(PeatWorksPalette.Footing);
-            if (detail || !grass || flat.Owner?.BlueprintName == "DeadTree") return;
+            if (detail || (!grass && !flood) || flat.Owner?.BlueprintName == "DeadTree") return;
 
-            // Only the middle of the bottom row is a solid trunk. The other
-            // eight slices stay on the decoration layer behind occupants.
+            // Only the lower middle slice is solid. The copse trees are
+            // one row shorter so their crowns fit between the next trunks.
             bool actor = IsActor(flat);
             float opacity = 1;
             int nearest = int.MaxValue, glow = -1;
-            for (int row = -1; row <= 2; row++)
+            for (int row = -1; row <= (copse ? 1 : 2); row++)
             for (int dx = -1; dx <= 1; dx++)
             {
                 int tx = x + dx, ty = y + row;
@@ -275,7 +290,7 @@ namespace CavesOfOoo.Rendering
                 }
                 if (row >= 0 && source.kind == Source.Tree)
                 {
-                    detail = At(Snag(tx,ty) + (2-row)*3 + (1-dx));
+                    detail = At((copse ? Wood(tx,ty)+(1-row)*3 : Snag(tx,ty)+(2-row)*3) + (1-dx));
                     if (front != null || actor) detailColor.a = .28f;
                     return;
                 }
@@ -398,7 +413,9 @@ namespace CavesOfOoo.Rendering
             if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && QuayProp(zone,owner) is int fixture)
                 return At(fixture).sprite;
             if (JoinedBank(zone,x,y,owner) is int bank) return At(bank).sprite;
-            if (zone.ZoneID==OilCut && CutSubject(zone,owner) is int field) return At(field).sprite;
+            bool woods=IsCopse(zone.ZoneID);
+            if (woods && CopsePortrait(zone,owner,x,y) is int portrait) return At(portrait).sprite;
+            if ((zone.ZoneID==OilCut || woods) && CutSubject(zone,owner) is int field) return At(field).sprite;
             if (ShelterFurniture(zone,owner,x,y) is int furniture) return At(furniture).sprite;
             return null;
         }

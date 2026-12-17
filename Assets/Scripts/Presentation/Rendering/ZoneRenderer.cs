@@ -529,7 +529,8 @@ namespace CavesOfOoo.Rendering
 
             _worldCursorRenderer = new WorldCursorRenderer(gridParent, _tilemap, GameplayRenderLayers.WorldLayer);
             _worldAffordanceRenderer = new WorldAffordanceRenderer(gridParent, _tilemap, GameplayRenderLayers.WorldLayer);
-            _nearbyCues = new NearbyInteractionCues(gridParent, _tilemap, GameplayRenderLayers.WorldLayer);
+            _nearbyCues = new NearbyInteractionCues(gridParent, _tilemap, GameplayRenderLayers.WorldLayer,
+                _envSpriteRenderer, _entityVisualRenderer);
             _combatIntentRenderer = new CombatIntentRenderer(gridParent, _tilemap, GameplayRenderLayers.WorldLayer);
             _sidebarRenderer = new GameplaySidebarRenderer(_sidebarTilemap, _sidebarBgTilemap, _sidebarGridTransform, MessageReferenceZoom);
             _hotbarRenderer = new GameplayHotbarRenderer(_hotbarTilemap, _hotbarBgTilemap, Application.isPlaying ? transform : null);
@@ -1135,6 +1136,11 @@ namespace CavesOfOoo.Rendering
                         }
                         else
                         {
+                            // A widespread change can redraw hundreds of wet cells.
+                            // Avoid a second catalog search for the same submissions.
+                            // For small changes leave the full scratch page untouched.
+                            using var worksPass = _dirtyCells.Count >= 32 && _envSpriteRenderer != null && FlatPixelModeActive
+                                ? _envSpriteRenderer.ShareWorksPaint(CurrentZone) : default;
                             RenderDirtyCells();
                             // Pass 13 + ROUND 4: the sprite pass runs on the
                             // incremental path too, but now receives the

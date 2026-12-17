@@ -315,8 +315,9 @@ namespace CavesOfOoo.Rendering
         private PeatWorksFog _activeFog;
         internal void HidePeatFog() => _peatWorks?.Fog?.Hide();
 
-        // Only the synchronous main + environment full paint shares resolutions.
-        // Dirty neighbors and standalone submissions must resolve independently.
+        // Share only the cells just submitted by the main pass, until the
+        // synchronous environment pass ends. Expanded neighbors still resolve
+        // independently, even when their old receipt described an empty cell.
         private FlatPixelGreyboxCell[] _worksPaint;
         private Zone _collectWorks;
         internal readonly struct WorksPaintScope : IDisposable
@@ -349,13 +350,24 @@ namespace CavesOfOoo.Rendering
                 var receipt = _flatPaintReceipts[index];
                 flat = _worksPaint[index];
                 var cell = zone.GetCell(x,y);
-                if (receipt.Zone == zone && receipt.Cell == cell && flat.Remembered == !cell.IsVisible
+                if ((flat.ForegroundTile || flat.GroundTile) && receipt.Zone == zone && receipt.Cell == cell
+                    && flat.Remembered == !cell.IsVisible
                     && receipt.Owner == flat.Owner && (flat.Owner == null ||
                         (receipt.Render != null && receipt.Render.Visible && receipt.Owner.SpatialZone == zone
                          && cell.GetTopVisibleObject() == flat.Owner))) return true;
             }
             return _flatPixelGreybox.TryResolvePresentation(zone,x,y,out flat);
         }
+        // Use only the displayed foreground. Ground, fog, and secondary
+        // decorations cannot stand in for an obscured item or a moving actor.
+        internal Sprite NearbySprite(Zone zone,Cell cell,Entity owner)
+        {
+            if (!_overlayTilemap || !FlatPixelGreyboxEnabled || !RenderingEnabled) return null;
+            var receipt=_flatPaintReceipts[cell.Y*Zone.Width+cell.X];
+            if (receipt.Zone!=zone || receipt.Cell!=cell || receipt.Owner!=owner) return null;
+            return _overlayTilemap.GetSprite(new Vector3Int(cell.X,Zone.Height-1-cell.Y,0));
+        }
+
         private Tilemap _flatGroundDecorationTilemap;
         private ZoneRenderer _flatStateOwner;
         private Action<int, int, string> _flatStateDirty;

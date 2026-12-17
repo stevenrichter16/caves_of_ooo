@@ -7,18 +7,43 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
-        [TestCase("Crate")]
         [TestCase("CopperPipe")]
         [TestCase("PeatBog")]
         [TestCase("MirePool")]
+        [TestCase("AcidPool")]
         [TestCase("Greatdew")]
-        [TestCase("PeatCutter")]
-        [TestCase("Sack")]
         [TestCase("RawMeat")]
         [TestCase("VillageDoor")]
         [TestCase("Reeds")]
         [TestCase("BrinePool")]
         [TestCase("DeadTree")]
+        [TestCase("Campfire")]
+        [TestCase("FireMoss")]
+        [TestCase("Duckboard")]
+        public void NearbyCueLeavesSceneryHazardsAndOrdinaryItemsUnmarked(string bp)
+        {
+            var player=Add("Player");
+            var item=Add(bp,X+1,Y);
+            using var cues=new NearbyInteractionCues(null,null,0);
+            cues.Refresh(player,zone,null);
+            Assert.Zero(cues.Count,bp);
+            Assert.AreSame(item,WorldInteractionSystem.ResolveTarget(zone.GetEntityCell(item),player));
+        }
+
+        [TestCase("Crate")]
+        [TestCase("Sack")]
+        [TestCase("HollowLog")]
+        [TestCase("LiquidFlask")]
+        [TestCase("PeatCutter")]
+        [TestCase("PetDog")]
+        [TestCase("MawToad")]
+        [TestCase("Viper")]
+        [TestCase("ChoirTendril")]
+        [TestCase("ShortSword")]
+        [TestCase("Buckler")]
+        [TestCase("LeatherArmor")]
+        [TestCase("Torch")]
+        [TestCase("RainwardBeadTrinket")]
         public void NearbyCueTracksEveryDirectionAtTwoStepsAndClearsOnExit(string bp)
         {
             var player=Add("Player");
@@ -51,8 +76,8 @@ namespace CavesOfOoo.Tests
             using var cues=new NearbyInteractionCues(null,null,0);
             cues.Refresh(player,zone,null);
             Assert.Zero(cues.Count);
-            Add("RawMeat");Add("FireMoss");
-            var box=Add("Crate",X+1,Y+1);var door=Add("DeadTree",X-2,Y+1);
+            Add("ShortSword");Add("Buckler");
+            var box=Add("Crate",X+1,Y+1);var frog=Add("Bandfrog",X-2,Y+1);
             var cell=zone.GetEntityCell(box);
             var tick=WorldClock.CurrentTick;
             cues.Refresh(player,zone,null);
@@ -64,7 +89,7 @@ namespace CavesOfOoo.Tests
             box.GetPart<RenderPart>().Visible=false;
             cues.Refresh(player,zone,null);Assert.AreEqual(2,cues.Count);
             box.GetPart<RenderPart>().Visible=true;
-            cell.IsVisible=false;zone.GetEntityCell(door).Explored=false;
+            cell.IsVisible=false;zone.GetEntityCell(frog).Explored=false;
             cues.Refresh(player,zone,null);Assert.AreEqual(1,cues.Count);
             cell.IsVisible=true;
             box.SetTag(WorldInteractionSystem.WorldMetadataTag);
@@ -74,6 +99,32 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(tick,WorldClock.CurrentTick);
         }
 
+        [Test] public void NearbyCueBorrowsActualBodyAndReleasesItAfterPickup()
+        {
+            var root=new GameObject("Outline fixture");
+            try
+            {
+                var player=Add("Player");Add("Grass",X+1,Y);
+                var crate=Add("Crate",X+1,Y);
+                using var paint=new Paint(world,zone);paint.Step();
+                var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+                using var cues=new NearbyInteractionCues(root.transform,null,0,env);
+                cues.Refresh(player,zone,null);
+                var cue=root.GetComponentInChildren<SpriteRenderer>();
+                Assert.AreSame(paint.At(X+1,Y).sprite,cue.sprite);
+                Assert.AreEqual("Hidden/CavesOfOoo/NearbyOutline",cue.sharedMaterial.shader.name);
+                Assert.True(zone.RemoveEntity(crate));
+                var blade=Add("ShortSword");
+                paint.Dirty(X+1,Y);paint.Dirty(X,Y);paint.Step();
+                cues.Refresh(player,zone,null);
+                Assert.AreEqual(1,cues.Count);
+                Assert.AreEqual("Nearby interaction",cue.sprite.name,"No false outline on the player");
+                Assert.True(zone.RemoveEntity(blade));
+                cues.Refresh(player,zone,null);Assert.False(cue.enabled);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         [Test] public void NearbyCueHandlesAFullPatchAndDropsExpiredSlotsWithoutColliders()
         {
             var root=new GameObject("Proximity fixture");
@@ -81,7 +132,7 @@ namespace CavesOfOoo.Tests
             {
                 var player=Add("Player");
                 var things=new Entity[25];
-                for(int i=0;i<25;i++) things[i]=Add("RawMeat",X-2+i%5,Y-2+i/5);
+                for(int i=0;i<25;i++) things[i]=Add("Dagger",X-2+i%5,Y-2+i/5);
                 using(var cues=new NearbyInteractionCues(root.transform,null,0))
                 {
                     cues.Refresh(player,zone,null);
@@ -94,7 +145,7 @@ namespace CavesOfOoo.Tests
                     cues.Refresh(player,zone,null);
                     Assert.Zero(cues.Count);
                     foreach(var mark in marks) Assert.False(mark.enabled);
-                    var replacement=Add("RawMeat",X-1,Y);
+                    var replacement=Add("Dagger",X-1,Y);
                     cues.Refresh(player,zone,null);
                     Assert.AreEqual(1,cues.Count);
                     Assert.AreEqual(25,root.transform.childCount,"Reuse the existing pool");

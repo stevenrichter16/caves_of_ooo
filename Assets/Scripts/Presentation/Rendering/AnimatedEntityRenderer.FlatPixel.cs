@@ -17,6 +17,17 @@ namespace CavesOfOoo.Rendering
         private readonly HashSet<int> _flatRepaintCells = new HashSet<int>();
         private readonly List<Entity> _flatResumeOwners = new List<Entity>();
 
+        // Borrow the displayed pose, including attack/hurt offsets. Never
+        // construct a view or restart its animation for an interaction cue.
+        internal SpriteRenderer NearbyBody(Zone zone,Entity owner)
+        {
+            if (!_flatPixelMode || !_presentationVisible || !isActiveAndEnabled || _zone!=zone
+                || !_views.TryGetValue(owner,out var view) || !view.Flat || view.Dying
+                || !view.Body || !view.Body.enabled || !view.Body.gameObject.activeInHierarchy
+                || view.Body.color.a<=0) return null;
+            return view.Body;
+        }
+
         // A stationary resident needs only its cell. While walking, a cue
         // must travel with the drawn body rather than jump to its destination.
         internal bool TryGetWalkingAnchor(Zone zone, Entity owner, out Vector3 feet)
