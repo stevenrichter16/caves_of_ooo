@@ -1,3 +1,7 @@
+## December 17 · What is overhead?
+
+An awning protected the nine floor squares of a small rock-backed workshop. Moving it east exposed the western row. A traveler could also block a marked dive with that kind of cloth in the open. No roof flag, upkeep or shelter requirement was added. Named sites and worker visits remain open. [Cover and a marked dive](Verification/MachineSystems/HousingCover20261217/README.md).
+
 ## December 17 · Check the walls from inside
 
 The traveler can notice the opening in a wall, walk through and check the same workshop on return. Use the actual placed boundary and the viewer’s position. Unseen edges cannot certify enclosure. A door and a roof serve separate purposes. [Boundary check](Verification/MachineSystems/HousingBoundary20261217/README.md).

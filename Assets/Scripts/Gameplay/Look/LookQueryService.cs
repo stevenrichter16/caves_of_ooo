@@ -91,6 +91,17 @@ namespace CavesOfOoo.Core
                 if (fuelDetail != null) details.Add(fuelDetail);
             }
 
+            // Keep attacks, afflictions, the two fire timings and hazards
+            // ahead of shelter in the small Look display. Preserve ordinary
+            // detail order when there is no visible canopy at this square.
+            string ground = CellStatusReadout.GroundLine(zone, cell, includeFishActivity);
+            string canopy = compactFire ? null : ShadePart.CanopyLine(zone, cell);
+            if (canopy != null)
+            {
+                if (!string.IsNullOrEmpty(ground)) details.Add(ground);
+                details.Add(canopy);
+            }
+
             string contents = BuildContentsLine(visibleObjects);
             if (!string.IsNullOrEmpty(contents))
                 details.Add(contents);
@@ -99,8 +110,7 @@ namespace CavesOfOoo.Core
             if (!string.IsNullOrEmpty(flags))
                 details.Add(flags);
 
-            string ground = CellStatusReadout.GroundLine(zone, cell, includeFishActivity);
-            if (!string.IsNullOrEmpty(ground))
+            if (canopy == null && !string.IsNullOrEmpty(ground))
                 details.Add(ground);
 
             // Phase 10 — AI goal-stack + last-thought inspector fields. Populated

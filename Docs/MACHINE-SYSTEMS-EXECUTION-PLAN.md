@@ -1,3 +1,7 @@
+## December 17 · What is overhead?
+
+The Sill workroom, exposed threshold, moved cloth and recovered kit were checked in private play. A supplied sky-sari marked a traveler in an open yard. From the same mark, two waits ended in a lethal hit. One turn pitching the awning and one wait left all 28 HP. The traveler copy survived Continue and a resave. No public package change. Next, make it easier to place several panels without losing track of which one will be used. Corner guidance, travel, two named homes and the rest of housing remain open. [Cover and a marked dive](Verification/MachineSystems/HousingCover20261217/README.md).
+
 ## December 17 · Check the walls from inside
 
 The local wall readout uses live sight and positions after loading. The first pass missed the closed door because it looked at the furniture solid flag. The reader now uses the same door state as movement. Next compare a covered bench to a courtyard and a closed room. Keep the corner-placement explanation, build targeting and two named travel destinations on the list. [Boundary check](Verification/MachineSystems/HousingBoundary20261217/README.md).

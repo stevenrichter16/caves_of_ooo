@@ -179,6 +179,7 @@ namespace CavesOfOoo.Tests
         [Test]
         public void ShadeIsLocalAndDoesNotHideAnExistingHazard()
         {
+            using var liquids = new ShippedLiquidScope();
             var zone = new Zone("Overworld.17.13.0");
             var player = Traveller(zone);
             var shelter = zone.GetCell(11, 10);
@@ -190,7 +191,7 @@ namespace CavesOfOoo.Tests
             CollectionAssert.Contains(LookQueryService.BuildSnapshot(player, zone, 11, 10).DetailLines, ShadeAdvice);
             zone.TileState.WriteCoating(11, 10, "oil", 5);
             string line = CellStatusReadout.GroundLine(zone, shelter);
-            StringAssert.Contains("oil (5 turns)", line);
+            StringAssert.Contains("oil (5 turns, slippery)", line);
             StringAssert.EndsWith("\n" + ShadeAdvice, line);
             StringAssert.Contains("oil", CellStatusReadout.GroundSummary(zone, shelter));
             Assert.AreEqual(5, zone.TileState.CoatingTurns(11, 10, "oil"));

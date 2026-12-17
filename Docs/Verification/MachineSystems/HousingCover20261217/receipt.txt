@@ -1,0 +1,94 @@
+red passed / failed / skipped 4 7 0 SHA256 3961c2979f845dc81bdc15b5f54e46c1ce2fba045d2814ebc72d13dcd239dd10
+green passed / failed / skipped 11 0 0 SHA256 fd89a8b0d8a8c174c954b013dd4fcdb4854798a67e46ec23700ed54d880e9328
+review passed / failed / skipped 15 2 0 SHA256 8130e537fdcd1ba4c4b2b9396c15aa5c6f53a79c9b44b2354f90f44845a5646c
+release1 passed / failed / skipped 1413 2 0 SHA256 c2e90358c8fa97db8b18cba1e258b8ac99c45802e25cfd6742e5a9db9a1e4f03
+baseline passed / failed / skipped 2 0 0 SHA256 23ee5ec2c397f747f63a82103eeb85bfacfe39100c37059a9b6092fe33aa87d3
+focus2 passed / failed / skipped 1415 0 0 SHA256 d6eeb7b61eb065c938dd67bc7570d50f031ccbc26f309dddf9925e64faceaafd
+cold passed / failed / skipped 0 3 0 SHA256 ca5678df4c580f5594621fc67d2b3106d15b574b2b1c22da4dd0140347e6ccbd
+scoped passed / failed / skipped 3 0 0 SHA256 e39ba57a37bf4ea7813e3a60d784a982cc09dc5e6989c12cc951cd5d2108e2e9
+focus3 passed / failed / skipped 1416 0 0 SHA256 7d9d03403271868f4c89851ca130903c932f5838511c1cd94398b864a9a978f9
+Elapsed seconds 74.5042206
+Passed HousingCoverACommittedDiveChecksTheSameFootprintAgain("pitch")
+Passed HousingCoverACommittedDiveChecksTheSameFootprintAgain("break")
+Passed HousingCoverACommittedDiveChecksTheSameFootprintAgain("pack")
+Passed HousingCoverActualFootprintFollowsShadeRange(0)
+Passed HousingCoverActualFootprintFollowsShadeRange(1)
+Passed HousingCoverActualFootprintFollowsShadeRange(2)
+Passed HousingCoverBrokenShadeOverlapsIntactShadeAndRealRoofs
+Passed HousingCoverFireAndGasKeepTheirPriority
+Passed HousingCoverHiddenSecondCanopyNeverChangesTheVisibleClothReport
+Passed HousingCoverLookRespectsTheTargetAndTheSource("target")
+Passed HousingCoverLookRespectsTheTargetAndTheSource("unseen cloth")
+Passed HousingCoverLookRespectsTheTargetAndTheSource("undisclosed cloth")
+Passed HousingCoverLookRespectsTheTargetAndTheSource("loose")
+Passed HousingCoverReachAcrossAWallIsIndependentOfTheLookReadout
+Passed HousingCoverStepOutOntoAnOpenThreshold
+Passed HousingCoverViewerAtTheEdgeCanInspectTheSameBench(True)
+Passed HousingCoverViewerAtTheEdgeCanInspectTheSameBench(False)
+Passed HousingCoverWallsDoNotSupplyARoof
+Private GameBootstrap capture excerpts. Repeated samples with the same relevant state omitted.
+
+stone
+4630 pos=45,13 hp=28 shaded=False overhead=False roomcover=--------- rock=5 outside=False covered=False
+4640 pos=45,12 hp=28 shaded=False overhead=False roomcover=--------- rock=5 outside=False covered=False
+4650 pos=45,12 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=False covered=False
+4660 pos=45,13 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=False covered=False
+
+loaded
+4660 pos=45,13 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=False covered=False
+4670 pos=45,12 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=False covered=False
+4680 pos=45,12 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+4690 pos=45,11 hp=28 shaded=False overhead=False roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+4700 pos=45,10 hp=28 shaded=False overhead=False roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+4720 pos=45,12 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+4730 pos=45,13 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+4740 pos=45,13 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+box=17597 at=44,13 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1
+4750 pos=45,13 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+box=17597 at=44,13 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17602-FireClayx1
+
+relocate
+4750 pos=45,13 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+4760 pos=45,12 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+4770 pos=45,12 hp=28 shaded=True overhead=True roomcover=-YY-YY-YY awning=17625@46,13 standingCloth=True serialCloth=2 torn=False rock=5 outside=True covered=False
+4780 pos=45,12 hp=28 shaded=False overhead=False roomcover=--------- rock=5 outside=True covered=False
+4790 pos=45,13 hp=28 shaded=False overhead=False roomcover=--------- rock=5 outside=True covered=False
+
+intact
+4790 pos=45,13 hp=28 shaded=False overhead=False roomcover=--------- rock=5 outside=True covered=False
+Packed once each 17625-CampAwning and 17626-SteamCondenser
+
+edge
+4660 pos=45,13 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=False covered=False
+4670 pos=45,12 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=False covered=False
+4680 pos=45,12 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+4690 pos=45,11 hp=28 shaded=False overhead=False roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+4700 pos=45,12 hp=28 shaded=True overhead=True roomcover=YYYYYYYYY awning=17625@45,13 standingCloth=True serialCloth=1 torn=False rock=5 outside=True covered=False
+
+frayed
+4660 pos=45,13 hp=28 shaded=True overhead=False roomcover=--------- awning=17625@45,13 standingCloth=True serialCloth=1 torn=True rock=5 outside=False covered=False
+
+lastopen
+4460 pos=45,13 hp=28 shaded=False overhead=False roomcover=--------- bird=17621@45,9 quarry=2699 mark=45,13 remaining=2 shadow=True cooldown=0 rock=0 outside=True covered=False
+4470 pos=45,13 hp=28 shaded=False overhead=False roomcover=--------- bird=17621@45,9 quarry=2699 mark=45,13 remaining=1 shadow=True cooldown=0 rock=0 outside=True covered=False
+log: A shadow crosses you. Move off this spot and stay clear until the dive ends.
+log: sky-sari drops out of the sky onto you!
+log: sky-sari hits you in the body for 28 damage!
+log: You are killed by sky-sari!
+
+lastcover
+4460 pos=45,13 hp=28 shaded=False overhead=False roomcover=--------- bird=17621@45,9 quarry=2699 mark=45,13 remaining=2 shadow=True cooldown=0 rock=0 outside=True covered=False
+4470 pos=45,13 hp=28 shaded=True overhead=True roomcover=---YYYYYY awning=17620@45,14 standingCloth=True serialCloth=1 torn=False bird=17621@45,9 quarry=2699 mark=45,13 remaining=1 shadow=False cooldown=0 rock=0 outside=True covered=False
+4480 pos=45,13 hp=28 shaded=True overhead=True roomcover=---YYYYYY awning=17620@45,14 standingCloth=True serialCloth=1 torn=False bird=17621@45,9 quarry= mark=-1,-1 remaining=0 shadow=False cooldown=4 rock=0 outside=True covered=False
+log: A shadow crosses you. Move off this spot and stay clear until the dive ends.
+log: You set shade awning down.
+log: The dive breaks off at the cover.
+stone/bare-menu Walls enclose this space. Open sky above you.
+stone/under-menu Walls enclose this space. Overhead cover blocks dives where you stand.
+edge/atdoor-menu Open sky above you.
+edge/atdoor-exam Open sky above you.
+edge/inside-menu Open doorway to the north. Overhead cover blocks dives where you stand.
+frayed/frayed-menu Walls enclose this space. Shade only. Dives can still reach you.
+relocate/removed-menu Open doorway to the north. Open sky above you.
+edge focus=[45,12] grass | Cover blocks dives here. | Contents: grass
+Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]

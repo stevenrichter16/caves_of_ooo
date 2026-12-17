@@ -28,7 +28,7 @@ namespace CavesOfOoo.Core
             => cell != null && zone != null && cell.ParentZone == zone
                 && (cell.IsInterior || Covers(zone, cell, overhead: true));
 
-        private static bool Covers(Zone zone, Cell cell, bool overhead)
+        private static bool Covers(Zone zone, Cell cell, bool overhead, bool disclosedOnly = false)
         {
             if (zone == null || cell == null) return false;
             for (int dx = -MaxRadius; dx <= MaxRadius; dx++)
@@ -40,10 +40,33 @@ namespace CavesOfOoo.Core
                     {
                         var shade = at.Objects[i]?.GetPart<ShadePart>();
                         if (shade == null || shade.ParentEntity != at.Objects[i] || !shade.Shading || Math.Min(shade.Radius, MaxRadius) < reach) continue;
+                        if (disclosedOnly && !WorldResourceActions.DisclosedGroundOccupant(shade.ParentEntity, zone, at)) continue;
                         if (!overhead || shade.IntactCanopy()) return true;
                     }
                 }
             return false;
+        }
+
+        // Look describes the square under the cursor. An unseen canopy can
+        // still deflect a dive, but cannot be discovered by scanning the map.
+        internal static string CanopyLine(Zone zone, Cell cell)
+        {
+            if (!RouteWorkMenu.Visible(cell) || cell.ParentZone != zone
+                || !Covers(zone, cell, overhead: false, disclosedOnly: true)) return null;
+            if (cell.IsInterior || Covers(zone, cell, overhead: true, disclosedOnly: true))
+                return "Cover blocks dives here.";
+            // Describe the visible cloth only. An unseen overlapping
+            // provider must not change this line or its presence.
+            return "This cloth gives shade only.";
+        }
+
+        // At a fitting, report what the traveler experiences where they are,
+        // not what protects the bench. Never name the source or an attacker.
+        internal static string WhereStanding(Zone zone, Cell here, Cell fitting, bool hasBoundary)
+        {
+            if (CoversFromAbove(zone, here)) return "Overhead cover blocks dives where you stand.";
+            if (Covers(zone, here)) return "Shade only. Dives can still reach you.";
+            return hasBoundary || CanopyLine(zone, fitting) != null ? "Open sky above you." : null;
         }
 
         private bool IntactCanopy()

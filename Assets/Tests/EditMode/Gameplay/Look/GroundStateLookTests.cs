@@ -159,6 +159,7 @@ namespace CavesOfOoo.Tests
         [Test]
         public void ManyLayers_AllJoinedOnOneLine()
         {
+            using var liquids = new ShippedLiquidScope();
             // Coatings coexist by design (water + oil on one tile), and
             // residues/energy stack alongside — the line must name ALL
             // of it, not just the glyph-priority winner.
@@ -175,7 +176,7 @@ namespace CavesOfOoo.Tests
             string line = GroundLine(snapshot);
             Assert.IsNotNull(line);
             StringAssert.Contains("water (5 turns)", line);
-            StringAssert.Contains("oil (8 turns)", line);
+            StringAssert.Contains("oil (8 turns, slippery)", line);
             StringAssert.Contains("embers (3 turns)", line);
             StringAssert.Contains("charged", line);
         }

@@ -1,3 +1,7 @@
+## December 17 · What is overhead?
+
+A bench can work while the sky is open. Read the visible walls, local shade and actual overhead cover independently. Look needs a visible source before identifying a canopy at a distance. The close reading uses the same local cover test as the dive. Neither reading certifies site security or a route. Machine requirements and status stay unchanged. [Cover and a marked dive](Verification/MachineSystems/HousingCover20261217/README.md).
+
 ## December 17 · Check the walls from inside
 
 A nearby fitting reports the boundary around the viewer. A missing panel or open door is reported only when closing that visible square would bound the observed floor. Corners matter. Chests and people cannot complete the wall. No saved home rating, roof, visitor rights, route approval or change to machine dependencies. [Boundary check](Verification/MachineSystems/HousingBoundary20261217/README.md).

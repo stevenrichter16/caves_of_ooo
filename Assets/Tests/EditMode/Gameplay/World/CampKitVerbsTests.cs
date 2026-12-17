@@ -39,6 +39,192 @@ namespace CavesOfOoo.Tests
         void Light(Entity hearth) { hearth.GetPart<FuelPart>().FuelMass = 10; hearth.GetPart<ThermalPart>().Temperature = 450; }
         List<Entity> Held() => Zone.GetReadOnlyEntities().Where(HeldFixtureActions.IsPlayerHeld).ToList();
 
+        const string Above = "Overhead cover blocks dives where you stand.";
+        const string Sky = "Open sky above you.";
+        const string Thin = "Shade only. Dives can still reach you.";
+        const string CoveredTile = "Cover blocks dives here.";
+        const string ThinTile = "This cloth gives shade only.";
+
+        string LookOverhead(int x, int y) =>
+            string.Join("\n", LookQueryService.BuildSnapshot(Actor, Zone, AX + x, AY + y).DetailLines);
+
+        [TestCase(true)] [TestCase(false)]
+        public void HousingCoverViewerAtTheEdgeCanInspectTheSameBench(bool menu)
+        {
+            RevealPanelSite();
+            var bench = Standing("CampBench", "east");
+            StringAssert.DoesNotContain(Sky, HousingLine(bench, menu));
+            StringAssert.DoesNotContain(Above, HousingLine(bench, menu));
+            var shade = Standing("CampAwning", "south");
+            StringAssert.Contains(Above, HousingLine(bench, menu));
+            StringAssert.Contains(Above, HousingLine(shade, menu));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, -1));
+            StringAssert.Contains(Sky, HousingLine(bench, menu));
+            StringAssert.DoesNotContain(Above, HousingLine(bench, menu));
+            StringAssert.Contains(CoveredTile, LookOverhead(1, 0));
+            StringAssert.DoesNotContain(CoveredTile, LookOverhead(0, -1));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, 1));
+            Assert.True(Act(shade, World(shade).Single(a => a.Name == "TakeUpFixture").Command));
+            StringAssert.DoesNotContain(Above, HousingLine(bench, menu));
+            StringAssert.DoesNotContain(CoveredTile, LookOverhead(0, 0));
+            Assert.True(Pack.Contains(shade));
+        }
+
+        [TestCase(0)] [TestCase(1)] [TestCase(2)]
+        public void HousingCoverActualFootprintFollowsShadeRange(int radius)
+        {
+            RevealPanelSite();
+            var shade = Standing("CampAwning", "south");
+            shade.GetPart<ShadePart>().Radius = radius;
+            for (int dx = -3; dx <= 3; ++dx)
+            for (int dy = -3; dy <= 3; ++dy)
+            {
+                bool expected = Math.Max(Math.Abs(dx), Math.Abs(dy)) <= radius;
+                var cell = Zone.GetCell(AX + dx, AY + dy + 1);
+                Assert.AreEqual(expected, ShadePart.CoversFromAbove(Zone, cell));
+                Assert.AreEqual(expected, LookOverhead(dx, dy + 1).Contains(CoveredTile), $"{dx},{dy}");
+                Assert.False(cell.IsInterior);
+            }
+        }
+
+        [Test] public void HousingCoverBrokenShadeOverlapsIntactShadeAndRealRoofs()
+        {
+            RevealPanelSite();
+            var first = Standing("CampAwning", "south");
+            Assert.True(first.ApplyEffect(new BrokenEffect()));
+            var here = Zone.GetEntityCell(Actor);
+            Assert.True(ShadePart.Covers(Zone, here));
+            Assert.False(ShadePart.CoversFromAbove(Zone, here));
+            StringAssert.Contains(Thin, HousingLine(first));
+            StringAssert.Contains(ThinTile, LookOverhead(0, 0));
+            var second = Standing("CampAwning", "north");
+            StringAssert.Contains(Above, HousingLine(first, true));
+            StringAssert.Contains(CoveredTile, LookOverhead(0, 0));
+            StringAssert.DoesNotContain(ThinTile, LookOverhead(0, 0));
+            Assert.True(Act(second, World(second).Single(a => a.Name == "TakeUpFixture").Command));
+            StringAssert.Contains(Thin, HousingLine(first, true));
+            here.IsInterior = true;
+            StringAssert.Contains(Above, HousingLine(first));
+            StringAssert.DoesNotContain(ThinTile, LookOverhead(0, 0));
+        }
+
+        [TestCase("target")] [TestCase("unseen cloth")] [TestCase("undisclosed cloth")] [TestCase("loose")]
+        public void HousingCoverLookRespectsTheTargetAndTheSource(string fault)
+        {
+            RevealPanelSite();
+            var cloth = fault == "loose" ? Place("CampAwning", AX, AY + 1) : Standing("CampAwning", "south");
+            if (fault == "target") Zone.GetCell(AX + 1, AY + 1).IsVisible = false;
+            if (fault == "unseen cloth") Zone.GetEntityCell(cloth).IsVisible = false;
+            if (fault == "undisclosed cloth") cloth.GetPart<RenderPart>().Visible = false;
+            Assert.AreEqual(fault != "loose", ShadePart.CoversFromAbove(Zone, Zone.GetCell(AX + 1, AY + 1)));
+            StringAssert.DoesNotContain(CoveredTile, LookOverhead(1, 1));
+            StringAssert.DoesNotContain(ThinTile, LookOverhead(1, 1));
+        }
+
+        [Test] public void HousingCoverWallsDoNotSupplyARoof()
+        {
+            RevealPanelSite();
+            var bench = Standing("CampBench", "south");
+            for (int x = -2; x <= 2; ++x)
+            for (int y = -2; y <= 2; ++y)
+                if (Math.Max(Math.Abs(x), Math.Abs(y)) == 2) Place("StoneWall", AX + x, AY + y);
+            FieldOfView.Compute(Zone, AX, AY, 8);
+            StringAssert.Contains(EnclosedRoom, HousingLine(bench));
+            StringAssert.Contains(Sky, HousingLine(bench));
+            Assert.False(ShadePart.CoversFromAbove(Zone, Zone.GetEntityCell(Actor)));
+            var cloth = Standing("CampAwning", "north");
+            StringAssert.Contains(Above, HousingLine(bench, true));
+            StringAssert.Contains(EnclosedRoom, HousingLine(bench, true));
+            Assert.False(Zone.GetEntityCell(Actor).IsInterior);
+            Assert.True(Act(cloth, World(cloth).Single(a => a.Name == "TakeUpFixture").Command));
+            StringAssert.Contains(Sky, HousingLine(bench, true));
+        }
+
+        [Test] public void HousingCoverHiddenSecondCanopyNeverChangesTheVisibleClothReport()
+        {
+            RevealPanelSite();
+            var torn = Standing("CampAwning", "south");
+            Assert.True(torn.ApplyEffect(new BrokenEffect()));
+            string before = LookOverhead(1, 0);
+            StringAssert.Contains(ThinTile, before);
+            var second = Standing("CampAwning", "north");
+            Zone.GetEntityCell(second).IsVisible = false;
+            Assert.True(ShadePart.CoversFromAbove(Zone, Zone.GetCell(AX + 1, AY)));
+            Assert.AreEqual(before, LookOverhead(1, 0));
+            // Physical protection at your feet is observable without naming the other object.
+            StringAssert.Contains(Above, HousingLine(torn));
+        }
+
+        [Test] public void HousingCoverFireAndGasKeepTheirPriority()
+        {
+            RevealPanelSite();
+            Standing("CampAwning", "south");
+            var fire = Place("Campfire", AX + 1, AY + 1);
+            Light(fire);
+            var detail = LookQueryService.BuildSnapshot(Actor, Zone, AX + 1, AY + 1).DetailLines;
+            StringAssert.StartsWith("Fuel:", detail[0]);
+            StringAssert.StartsWith("Flame remaining:", detail[1]);
+            var gas = new Entity { ID = "test-cloud", BlueprintName = "readout-test-cloud" };
+            gas.SetTag("Gas");
+            gas.AddPart(new RenderPart { DisplayName = "cloud", RenderString = "°", ColorString = "&g" });
+            gas.AddPart(new PhysicsPart { Solid = false, Takeable = false });
+            gas.AddPart(new GasPoolPart { GasId = "poison", Density = 6 });
+            gas.AddPart(new GasPoisonPart());
+            Assert.True(Zone.AddEntity(gas, AX - 1, AY + 1));
+            var warning = LookQueryService.BuildSnapshot(Actor, Zone, AX - 1, AY + 1).DetailLines;
+            Assert.True(warning.Take(2).Any(line => line.Contains("poison gas")));
+        }
+
+        [Test] public void HousingCoverReachAcrossAWallIsIndependentOfTheLookReadout()
+        {
+            RevealPanelSite();
+            var shade = Standing("CampAwning", "south");
+            shade.GetPart<ShadePart>().Radius = 2;
+            Place("StoneWall", AX, AY + 2);
+            Assert.True(ShadePart.CoversFromAbove(Zone, Zone.GetCell(AX, AY + 3)));
+            Assert.True(ShadePart.Covers(Zone, Zone.GetCell(AX, AY + 3)));
+            FieldOfView.Compute(Zone, AX, AY, 8);
+            Assert.False(Zone.GetCell(AX, AY + 3).IsVisible);
+            StringAssert.DoesNotContain(CoveredTile, LookOverhead(0, 3));
+        }
+
+        [TestCase("pitch")] [TestCase("break")] [TestCase("pack")]
+        public void HousingCoverACommittedDiveChecksTheSameFootprintAgain(string response)
+        {
+            RevealPanelSite();
+            var bird = Place("SkySari", AX + 5, AY);
+            var dive = bird.GetPart<StoopPart>();
+            var random = new System.Random(21);
+            Assert.True(dive.TryAct(Actor, Zone, random, true));
+            int hp = Actor.GetStatValue("Hitpoints");
+            var shade = Standing("CampAwning", "south");
+            Assert.False(dive.Shadows(Zone, AX, AY));
+            if (response == "pack") Assert.True(Act(shade, World(shade).Single(a => a.Name == "TakeUpFixture").Command));
+            if (response == "break") Assert.True(shade.ApplyEffect(new BrokenEffect()));
+            Assert.AreEqual(response != "pitch", dive.Shadows(Zone, AX, AY));
+            for (int turn = 0; turn < 6 && dive.IsAloft; turn++) dive.AdvancePending(Zone, random);
+            Assert.False(dive.IsAloft);
+            Assert.AreEqual(response == "pitch", Zone.GetEntityCell(bird).X == AX + 5);
+            if (response == "pitch") Assert.AreEqual(hp, Actor.GetStatValue("Hitpoints"));
+        }
+
+        [Test] public void HousingCoverStepOutOntoAnOpenThreshold()
+        {
+            RevealPanelSite();
+            var door = Standing("HingedTimberDoor", "north");
+            var cloth = Standing("CampAwning", "south");
+            StringAssert.Contains(Above, HousingLine(door, true));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, -1));
+            NoRoomClaim(HousingLine(door));
+            StringAssert.Contains(Sky, HousingLine(door, true));
+            StringAssert.Contains(Sky, HousingLine(door));
+            Assert.False(ShadePart.CoversFromAbove(Zone, Zone.GetEntityCell(Actor)));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, 1));
+            StringAssert.Contains(Above, HousingLine(door));
+            Assert.True(Act(cloth, World(cloth).Single(a => a.Name == "TakeUpFixture").Command));
+            StringAssert.DoesNotContain(Above, HousingLine(door));
+        }
+
         const string EnclosedRoom = "Walls enclose this space.";
         const string GapNorthwest = "Gap in the wall to the northwest.";
         const string NorthOpen = "Open doorway to the north.";

@@ -49,6 +49,21 @@ namespace CavesOfOoo.Core
                 || Math.Max(Math.Abs(here.X - there.X), Math.Abs(here.Y - there.Y)) > 1
                 || !WorldResourceActions.DisclosedGroundOccupant(fitting, zone, there)) return null;
 
+            string walls = Walls(zone, here);
+            bool threshold = false;
+            foreach (var e in here.Occupants)
+                if (PackableFixturePart.IsDoorway(e) && e.GetPart<DoorPart>() is DoorPart door
+                    && !door.IsClosed && WorldResourceActions.DisclosedGroundOccupant(e, zone, here))
+                {
+                    threshold = true;
+                    break;
+                }
+            string sky = ShadePart.WhereStanding(zone, here, there, walls != null || threshold);
+            return walls == null ? sky : walls + " " + sky;
+        }
+
+        static string Walls(Zone zone, Cell here)
+        {
             var edges = new Dictionary<Cell, Edge>();
             Edge Read(Cell cell)
             {
