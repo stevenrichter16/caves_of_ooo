@@ -28,8 +28,7 @@ namespace CavesOfOoo.Core
         /// <summary>Structural hit points. Reaching 0 destroys the object.</summary>
         public int HP = 10;
 
-        /// <summary>Starting/maximum HP, for damage-proportion checks and
-        /// for a future "cracked" visual state.</summary>
+        /// <summary>Starting/maximum HP, also used for visible damage stages.</summary>
         public int MaxHP = 10;
 
         /// <summary>
@@ -82,8 +81,12 @@ namespace CavesOfOoo.Core
             // contents or roll a blow to predict how many turns it will take.
             if (ParentEntity?.HasPart<ContainerPart>() == true)
                 return "Strike once per turn. If it breaks, anything inside falls to the ground.";
-            return ParentEntity?.GetPart<HarvestablePart>()?.BreakHint(actor)
-                ?? "Strike once per turn. It may take several hits to break.";
+            var warning = ParentEntity?.GetPart<HarvestablePart>()?.BreakHint(actor);
+            if (warning != null) return warning;
+            if (ParentEntity?.HasTag("Wall") == true && ParentEntity.GetPart<PhysicsPart>()?.Solid == true
+                && !ParentEntity.HasPart<DoorPart>() && !HeldFixtureActions.IsPlayerHeld(ParentEntity))
+                return "Walk into the wall to strike it. Each hit takes one turn.";
+            return "Strike once per turn. It may take several hits to break.";
         }
 
         public override bool HandleEvent(GameEvent e)

@@ -248,6 +248,134 @@ namespace CavesOfOoo.Tests
         }
     }
 
+    public sealed class WallStepInputTests : LookKeyFixture
+    {
+        Entity Place(string kind, int dx, int dy)
+        {
+            var wall = Item(kind);
+            var cell = Zone.GetCell(10 + dx, 10 + dy);
+            cell.Explored = cell.IsVisible = true;
+            Assert.True(Zone.AddEntity(wall, cell.X, cell.Y));
+            return wall;
+        }
+
+        [TestCase("Wall", Key.D, 1, 0)]
+        [TestCase("Wall", Key.LeftArrow, -1, 0)]
+        [TestCase("SandstoneWall", Key.UpArrow, 0, -1)]
+        [TestCase("SandstoneWall", Key.S, 0, 1)]
+        [TestCase("Wall", Key.Y, -1, -1)]
+        [TestCase("SandstoneWall", Key.U, 1, -1)]
+        [TestCase("Wall", Key.B, -1, 1)]
+        [TestCase("SandstoneWall", Key.N, 1, 1)]
+        public void StepStrikesOnceAndOnlyTheNextStepEntersTheGap(string kind, Key key, int dx, int dy)
+        {
+            var input = Input();
+            var wall = Place(kind, dx, dy);
+            var hp = wall.GetPart<DestructiblePart>();
+            hp.Hardness = 100;
+            hp.HP = 2;
+            int start = input.TurnManager.TickCount;
+            var saved = DestructionSystem.EntityFactoryRef;
+            try
+            {
+                DestructionSystem.EntityFactoryRef = Factory;
+                Press(key, () => Tick(input));
+                Assert.AreEqual(1, hp.HP);
+                Assert.AreEqual("Normal", Mode(input));
+                Assert.AreEqual((10,10), Zone.GetEntityPosition(Player));
+                int cost = input.TurnManager.TickCount - start;
+                Assert.Greater(cost, 0);
+                var first = string.Join("|", MessageLog.GetRecent(3));
+                Press(key, () => Tick(input));
+                Assert.True(hp.Gone);
+                Assert.AreEqual((10,10), Zone.GetEntityPosition(Player));
+                Assert.AreEqual(start + 2 * cost, input.TurnManager.TickCount);
+                Assert.AreEqual(1, Zone.GetCell(10 + dx, 10 + dy).Objects.Count(o => o.BlueprintName == "Rubble"));
+                Press(key, () => Tick(input));
+                Assert.AreEqual((10 + dx, 10 + dy), Zone.GetEntityPosition(Player));
+                Assert.AreEqual("Normal", Mode(input));
+                StringAssert.Contains($"1/{hp.MaxHP} HP", first);
+            }
+            finally { DestructionSystem.EntityFactoryRef = saved; }
+        }
+
+        [Test]
+        public void EveryOrdinarySolidWallUsesTheSameStepAndReportsVisibleProgress()
+        {
+            var input = Input();
+            var checkedWalls = new System.Collections.Generic.List<string>();
+            foreach (var bp in Factory.Blueprints.Values)
+            {
+                if (!bp.Tags.ContainsKey("Wall") || !bp.Parts.ContainsKey("Destructible")
+                    || bp.Parts.ContainsKey("Door") || bp.Parts.ContainsKey("SealedLibraryBarrier")) continue;
+                var wall = Item(bp.Name);
+                if (!DestructionSystem.IsBreakable(wall) || wall.GetPart<PhysicsPart>()?.Solid != true
+                    || wall.GetPart<RenderPart>()?.Visible != true || HeldFixtureActions.IsPlayerHeld(wall)) continue;
+                var cell = Zone.GetCell(11,10);
+                cell.Explored = cell.IsVisible = true;
+                Assert.True(Zone.AddEntity(wall, 11, 10), bp.Name);
+                var hp = wall.GetPart<DestructiblePart>();
+                int before = hp.HP;
+                MessageLog.Clear();
+                Press(Key.D, () => Tick(input));
+                Assert.Less(hp.HP, before, bp.Name);
+                Assert.AreEqual("Normal", Mode(input), bp.Name);
+                Assert.AreEqual((10,10), Zone.GetEntityPosition(Player), bp.Name);
+                if (!hp.Gone)
+                {
+                    StringAssert.Contains($"{hp.HP}/{hp.MaxHP} HP", string.Join("|", MessageLog.GetMessages()), bp.Name);
+                    Assert.True(Zone.RemoveEntity(wall));
+                }
+                checkedWalls.Add(bp.Name);
+            }
+            CollectionAssert.IsSubsetOf(new[] { "SandstoneWall", "Wall", "VineWall", "IceWall", "GantryTimberWall" }, checkedWalls);
+            TestContext.WriteLine(string.Join(", ", checkedWalls));
+        }
+
+        [Test]
+        public void BreakExplainsMovementOnlyForBlockingWalls()
+        {
+            var wall = Place("Wall", 1, 0);
+            string Hint()
+            {
+                var rows = new InventoryActionList();
+                var ev = GameEvent.New("GetInventoryActions");
+                ev.SetParameter("Actor", Player);
+                ev.SetParameter("Zone", Zone);
+                ev.SetParameter("Actions", rows);
+                wall.FireEventAndRelease(ev);
+                return rows.Actions.Single(a => a.Command == DestructiblePart.BreakCommand).Hint;
+            }
+            StringAssert.Contains("Walk into the wall", Hint());
+            wall.GetPart<PhysicsPart>().Solid = false;
+            StringAssert.DoesNotContain("Walk into the wall", Hint());
+        }
+
+        [Test]
+        public void WalkingCannotBreakProtectedWallsOrLetTravelMineForYou()
+        {
+            var input = Input();
+            var hp = Place("Wall", 1, 0).GetPart<DestructiblePart>();
+            int before = hp.HP, tick = input.TurnManager.TickCount;
+            Assert.False(MovementSystem.TryMove(Player, Zone, 1, 0));
+            Assert.AreEqual(before, hp.HP);
+            hp.Indestructible = true;
+            Press(Key.D, () => Tick(input));
+            Assert.AreEqual(before, hp.HP);
+            Assert.AreEqual(tick, input.TurnManager.TickCount);
+            Assert.AreEqual((10,10), Zone.GetEntityPosition(Player));
+        }
+
+        [Test]
+        public void UnseenWallHealthStaysOutOfTheLog()
+        {
+            var wall = Place("Wall", 1, 0);
+            Zone.GetCell(11,10).IsVisible = false;
+            DestructionSystem.Damage(wall, 1, Player, Zone);
+            StringAssert.DoesNotContain(" HP", string.Join("|", MessageLog.GetRecent(3)));
+        }
+    }
+
     public sealed class CampFixtureBumpInputTests : LookKeyFixture
     {
         Entity Box(int x=11,int y=10,bool playerHeld=true)

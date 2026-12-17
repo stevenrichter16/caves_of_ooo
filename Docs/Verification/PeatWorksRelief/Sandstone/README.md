@@ -35,3 +35,13 @@ Each row follows the same wall over successive blows in the Mac player. The HP l
 - The final focused run had 313 passes, zero failures and one skip. The broader run on the same code had 1,435 passes, zero failures, three inconclusive results and one skip. These runs overlap. The allocation counter missed a known allocation, so it could not validate those checks.
 - Unity 6000.3.4f1 built the isolated Mac player with four warnings and zero errors. On an Apple M5 with 32 GB, the 11 full environment redraws averaged 5.48 ms (peak 6.10), down from 15.32 ms (peak 17.29) on the same walk. Incremental updates rose from 55 averaging 0.039 ms to 78 averaging 0.326 ms (peak 0.766). These are short samples of environment drawing alone. They do not measure the full frame or GPU.
 - In the private test the traveler descended another floor via 40,12. Three connected walls there retained 22, 15 and 3 HP across a round trip upstairs. Authored locations, other regions and other kinds of wall retain their art. Dark remembered terrain still has abrupt edges in a few places. The normal save and installed player were left alone.
+
+## Breaking walls by walking into them
+
+![Four frames taken using only eastward steps](Walking.png)
+
+The direct movement command already struck blocking, destructible walls through the same action as Break. Its message used to say only that the player struck the wall. The [log](StepLog.png) now gives remaining HP after each visible hit. The optional [Break description](StepHint.png) explains the shortcut. This changes no damage values or movement rules and requires no new saved state.
+
+- On a fresh private load at 64,16, alternating D and Right Arrow took the 40 HP masonry wall to 39, 20, 1 and then rubble with no menu. The final blow left the player at 64,16. The next step moved onto 65,16. From start to crossing was 410 ticks, comprising 40 blows at one damage each with this loadout and a step.
+- On the next floor, A, S and N hit three different sandstone faces west, south and southeast. Each ended at 28/30 HP in this run. Only then did the player open the menu on the untouched eastern face to read the hint. The earlier log lines in the screenshot came from the saved checkpoint.
+- Eight input tests reproduced the missing progress text on the previous player code. The final focused run passed all 161 checks. These include normal input in eight directions, every qualifying solid wall in the catalog (16 types), refusal on protected walls, hidden HP, travel, doors, camp fixtures, structural damage and the shallow cave artwork. The Mac build had zero errors and four warnings. The live movement checks used keyboard input. Physical controller hardware was not tested.

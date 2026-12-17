@@ -101,15 +101,24 @@ namespace CavesOfOoo.Core
             {
                 // A stationary strike can change the visible condition of a
                 // wall without changing blocking, visibility or occupancy.
-                if (target.HasTag("Wall"))
-                    ZoneRenderHooks.MarkCellDirty(zone?.GetEntityCell(target), "Wall damage");
+                var wallCell = target.HasTag("Wall") ? zone?.GetEntityCell(target) : null;
+                if (wallCell != null)
+                    ZoneRenderHooks.MarkCellDirty(wallCell, "Wall damage");
 
                 // Only narrate a deliberate blow. This method is also the
                 // per-turn damage path for a burning hedgerow, where
                 // "You strike the hedgerow." every turn is both untrue and
                 // noise — BurningEffect logs its own line for that.
                 if (narrateStrike && source != null && source.HasTag("Player"))
-                    MessageLog.Add($"You strike {target.GetDisplayName()}.");
+                {
+                    // The chip can deepen over several blows before the next
+                    // drawing change. Give the same feedback for a step or Break.
+                    bool showHP = wallCell != null && CellStatusReadout.IsDisclosedCell(zone, wallCell)
+                        && WorldResourceActions.DisclosedGroundOccupant(target, zone, wallCell);
+                    MessageLog.Add(showHP
+                        ? $"You strike the {target.GetDisplayName()}. {part.HP}/{part.MaxHP} HP left."
+                        : $"You strike {target.GetDisplayName()}.");
+                }
                 return DestroyVerdict.Damaged;
             }
 
