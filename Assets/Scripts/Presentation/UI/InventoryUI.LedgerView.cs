@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
             ClearPicks, CraftCommit, ClearAbility, PopupRow, DisplaceYes, DisplaceNo,
             Cancel, Details, Close, LoadoutRow, LoadoutAction, PackTextScale, PackGrouping, PackCategory, PackSort, PackBrowse,
             StorageLabelField, StorageLabelDecrease, StorageLabelIncrease, ItemActions,
-            ToolRow, ToolActions, ToolRecipes, ToolWork, ToolDetailsPage, EquipmentGear, EquipmentGearFilter
+            ToolRow, ToolActions, ToolRecipes, ToolWork, ToolDetailsPage, EquipmentGear, EquipmentGearFilter, ShelterControl
         }
         static readonly string[] LedgerTabNames = { "Equipment", "Inventory", "Tinkering", "Abilities", "Crafting", "Loadouts", "Tools" };
         static readonly string[] CompactLedgerTabNames = { "Gear", "Pack", "Mods", "Slots", "Craft", "Kits", "Tools" };

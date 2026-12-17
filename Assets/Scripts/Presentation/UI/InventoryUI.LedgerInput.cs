@@ -38,7 +38,7 @@ namespace CavesOfOoo.Rendering
             bool wheelHere = LedgerHasPopup ? _ledgerModalBounds.Contains(point)
                 : _panel == PANEL_EQUIPMENT ? BodyBounds.Contains(point) || GearBounds.Contains(point)
                 : !DensePack || _denseLayout != null && _denseLayout.ListBounds.Contains(point);
-            if (inside && wheelHere && Mathf.Abs(wheel) > .01f)
+            if (_site == null && inside && wheelHere && Mathf.Abs(wheel) > .01f)
             {
                 if (_panel == PANEL_EQUIPMENT && !LedgerHasPopup) _equipmentGearFocus = GearBounds.Contains(point);
                 MoveLedgerSelection(wheel > 0 ? -1 : 1); Render(); return true;
@@ -106,6 +106,7 @@ namespace CavesOfOoo.Rendering
             SelectLedgerHit(hit);
             switch (hit.Kind)
             {
+                case LedgerHitKind.ShelterControl: SiteControl(hit.Index); return;
                 case LedgerHitKind.StorageLabelField: ActivateStorageLabelField(); return;
                 case LedgerHitKind.StorageLabelDecrease: ChangeStorageLabelField(-1); return;
                 case LedgerHitKind.StorageLabelIncrease: ChangeStorageLabelField(1); return;
@@ -179,6 +180,7 @@ namespace CavesOfOoo.Rendering
 
         private void CancelLedgerPopup()
         {
+            if (_site != null) { SiteControl(5); return; }
             if (StorageLabelEditorOpen) _storageLabelEdit = null;
             else if (_loadoutNameEditing) _loadoutNameEditing = false;
             else if (_ledgerCommandsOpen) CancelLedgerCommands();

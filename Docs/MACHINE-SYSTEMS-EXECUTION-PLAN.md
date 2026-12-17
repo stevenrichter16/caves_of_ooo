@@ -1,3 +1,7 @@
+## December 17 · Try plan here
+
+Private play in the clearing found ten panels already in place for north and east, nine for south. Moved the panel at the south doorway, resumed and completed the workshop with the same eight remaining parts. Rechecked all 18 installed pieces, walked out and back, and compared saved identities. 1,817 focused passes. Next, explain visible placement refusals, then support drafting from physical pieces. Custom plans and guest access remain open. [Site trial and screenshots](Verification/MachineSystems/HousingSite20261217/README.md).
+
 ## December 17 · The workroom plan
 
 The ten-with-plan checkpoint at (34,13) now has two verified continuations, north-again and east-again. Both spent the same five remaining panels, door, box and bench. A local preview should keep the footprint fixed as the player changes orientation and show what visibly fits without confusing it with fresh-kit shopping. [Matched entrance trials](Verification/MachineSystems/HousingBenchPlan20261217/README.md#choosing-the-entrance-after-ten-panels).

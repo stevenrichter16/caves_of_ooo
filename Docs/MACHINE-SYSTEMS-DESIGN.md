@@ -1,3 +1,7 @@
+## December 17 · Try plan here
+
+The two drawings now use the same local rotation for reading and comparing the site. Only the chosen footprint and its outside step are inspected. Visible stone can offset wall demand without becoming owned stock. A temporary hazard keeps an installed part in the count. The plan authorizes no placement, path or visitor access. Shop orders and the ordinary pack list remain independent. [Site trial and screenshots](Verification/MachineSystems/HousingSite20261217/README.md).
+
 ## December 17 · The workroom plan
 
 The west supply box and south bench could be laid out as a north box and west bench by choosing the east entrance during construction. Both preserved the ten earlier walls and clear access through the new doorway. The test used ordinary placement and changed no permissions. [Matched entrance trials](Verification/MachineSystems/HousingBenchPlan20261217/README.md#choosing-the-entrance-after-ten-panels).

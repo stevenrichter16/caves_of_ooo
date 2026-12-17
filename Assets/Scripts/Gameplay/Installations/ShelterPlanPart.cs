@@ -20,6 +20,17 @@ namespace CavesOfOoo.Core
             _ => null
         };
 
+        internal int Size => Layout?.Length ?? 0;
+
+        // Invert a clockwise turn in local coordinates. The footprint stays
+        // fixed even for the even-sized hut, which has no single centre tile.
+        internal char At(int x, int y, int turns)
+        {
+            var layout = Layout;
+            for (int i = 0; i < turns; i++) (x, y) = (y, layout.Length - 1 - x);
+            return layout[y][x];
+        }
+
         internal bool Known => Layout != null;
         public string Dimensions => Known ? $"{Layout.Length} by {Layout.Length}" : "unknown";
         internal static int WallCount => Hut.Sum(row => row.Count(c => c == '#'));
@@ -46,12 +57,13 @@ namespace CavesOfOoo.Core
         // exceptions without looking inside a box or visiting any camp.
         internal readonly struct Requirement
         {
+            internal readonly char Mark;
             internal readonly string Blueprint, Label, Note;
             internal readonly int Needed, Packed;
             internal int Missing => System.Math.Max(0, Needed - Packed);
 
-            internal Requirement(string blueprint, string label, int needed, int packed, string note)
-            { Blueprint = blueprint; Label = label; Needed = needed; Packed = packed; Note = note; }
+            internal Requirement(char mark, string blueprint, string label, int needed, int packed, string note)
+            { Mark = mark; Blueprint = blueprint; Label = label; Needed = needed; Packed = packed; Note = note; }
         }
 
         internal IEnumerable<Requirement> Requirements(Entity viewer)
@@ -75,7 +87,7 @@ namespace CavesOfOoo.Core
                     else if (pieces.Any(i => i.GetPart<DestructiblePart>() is {} wood && wood.HP < wood.MaxHP))
                         note = "damaged";
                 }
-                yield return new Requirement(def?.Blueprint, label, needed, pieces.Count, note);
+                yield return new Requirement(mark, def?.Blueprint, label, needed, pieces.Count, note);
             }
         }
 
@@ -123,7 +135,7 @@ namespace CavesOfOoo.Core
             for (int y = 0; y < layout.Length; y++)
             {
                 string Row(bool east) => string.Join("  ", Enumerable.Range(0, layout.Length)
-                    .Select(x => east ? layout[layout.Length - 1 - x][y] : layout[y][x]));
+                    .Select(x => At(x, y, east ? 1 : 0)));
                 guide.How.Add("\n" + Row(false) + "          " + Row(true));
             }
             guide.How.Add($"\nStand inside a {Dimensions} square. Press C.");

@@ -379,6 +379,7 @@ namespace CavesOfOoo.Rendering
 
         public void Open()
         {
+            _site = null;
             if (PlayerEntity == null) return;
             _pendingEverydayTurn = false;
             _pendingHealingSelection = null;
@@ -433,6 +434,7 @@ namespace CavesOfOoo.Rendering
 
         public void Close()
         {
+            _site = null;
             _storageLabelEdit = null;
             _expandedStorage.Clear();
             ResetLoadoutView();
@@ -532,6 +534,7 @@ namespace CavesOfOoo.Rendering
 
             // Retained geometry exclusively owns pointer input in every mode/modal.
             if (HandleLedgerPointer()) return true;
+            if (_site != null) { HandleSiteInput(); return true; }
             if (HandleLedgerCommandsInput()) return true;
             if (NativeGamepadInput.GetKeyDown(KeyCode.I) && !LedgerHasPopup)
             { OpenLedgerCommands(); return true; }
@@ -1403,6 +1406,9 @@ namespace CavesOfOoo.Rendering
             if (HandlingService.CanThrow(PlayerEntity, item, out _))
                 actions.Add(new ItemAction { Label = "Throw", Command = "throw" });
 
+            if (ShelterSite.CanTry(PlayerEntity, CurrentZone, item))
+                actions.Add(new ItemAction { Label = "Try plan here", Command = "try_plan" });
+
             // Crafting seam (M3-L3): toggle the set-aside-for-crafting mark
             // the stations read via CraftingMarkPart.CollectMarked.
             if (new ToggleCraftMarkCommand(item).Validate(new InventoryContext(PlayerEntity, CurrentZone)).IsValid)
@@ -1565,6 +1571,12 @@ namespace CavesOfOoo.Rendering
             bool completed;
             switch (action.Command)
             {
+                case "try_plan":
+                    if (!ShelterSite.CanTry(PlayerEntity, CurrentZone, item)) { CloseStaleSite(); return; }
+                    _itemActionPopup.CursorIndex = index;
+                    _site = new ShelterSite(PlayerEntity, CurrentZone, item);
+                    Render();
+                    return;
                 case "craft_with":
                     BeginCraftWith(item);
                     return;

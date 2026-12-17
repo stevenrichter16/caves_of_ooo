@@ -1,3 +1,7 @@
+## December 17 · Try plan here
+
+A traveler can now try a hut or workshop at the site. Changing the entrance revealed a reusable panel at the proposed door. Recovered it by hand, finished the same room and walked out the new way. This is a materials and visibility check. Route permission, automatic placement and custom drawings are separate work. [Site trial and screenshots](Verification/MachineSystems/HousingSite20261217/README.md).
+
 ## December 17 · The workroom plan
 
 Both workroom orientations were finished from the same ten-panel checkpoint. Each used the same eight remaining physical pieces. Site previews, drawing edits and automatic rotation remain open. [Matched entrance trials](Verification/MachineSystems/HousingBenchPlan20261217/README.md#choosing-the-entrance-after-ten-panels).

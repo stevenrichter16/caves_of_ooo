@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Try plan here
+
+Do I have to buy ten more walls when ten are standing here already? A fresh order still quotes a new kit. **Try plan here** on either drawing now checks visible matches, pack pieces and the step outside. At the same starting tick, north and east fit all ten. South left one panel in the doorway. Taking it up supplied the missing panel. The workshop was completed with no new purchase. The last corner required a detour and two temporary lifts. [Site trial and screenshots](Verification/MachineSystems/HousingSite20261217/README.md).
+
 ## December 17 · The workroom plan
 
 Can I change my mind about the entrance halfway through this build? Both north and east worked from the same ten-panel Continue. Neither doorway was filled yet. C and Examine named each open doorway correctly on return. The shopping list still showed ten panels missing for a fresh kit. On-site progress remains a separate question. [Matched entrance trials](Verification/MachineSystems/HousingBenchPlan20261217/README.md#choosing-the-entrance-after-ten-panels).

@@ -188,6 +188,7 @@ namespace CavesOfOoo.Rendering
                 _ledgerPaintScale = Mathf.Min(1, _denseLayout.Width / 1280, _denseLayout.Height / 800);
                 _ledgerPaintOffset = new Vector2((_denseLayout.Width - 1280 * _ledgerPaintScale) / 2, (_denseLayout.Height - 800 * _ledgerPaintScale) / 2);
             }
+            if (_site != null) { RenderSite(); return; }
             bool equipmentPlacement = !_ledgerCommandsOpen && _itemActionPopup?.AutomaticPlacement != null;
             const float x = 250, width = 780, height = 556;
             float y = equipmentPlacement ? (800 - height) / 2 : 142;

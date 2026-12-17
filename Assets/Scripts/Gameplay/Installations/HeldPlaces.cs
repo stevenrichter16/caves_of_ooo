@@ -304,7 +304,7 @@ namespace CavesOfOoo.Core
                 var e = cell.Objects[i];
                 if (e == self || !IsTerrain(e)) continue;
                 terrain = true;
-                if (Array.IndexOf(RouteGround, e.BlueprintName) >= 0 || e.HasTag("Solid") || e.GetPart<PhysicsPart>()?.Solid == true) return false;
+                if (RouteSurface(e) || e.HasTag("Solid") || e.GetPart<PhysicsPart>()?.Solid == true) return false;
             }
             return terrain;
         }
@@ -338,6 +338,13 @@ namespace CavesOfOoo.Core
         internal static bool CompactKind(string kind) => kind is CampKinds.Box or CampKinds.Chest or CampKinds.Bench or CampKinds.Awning;
         static bool Compact(Entity item) => CompactKind(item?.GetPart<PackableFixturePart>()?.Kind);
 
+        internal static bool RouteSurface(Entity owner) => Array.IndexOf(RouteGround, owner.BlueprintName) >= 0;
+
+        internal static bool IsStoneWall(Entity owner)
+            => owner.HasTag("Wall") && owner.HasTag("Solid") && !owner.HasTag("Creature")
+                && owner.GetPart<MaterialPart>()?.MaterialID == "Stone" && owner.GetPart<DestructiblePart>()?.Gone != true
+                && owner.GetPart<PhysicsPart>() is { Solid: true, Takeable: false };
+
         // A wall is useful as backing only when the builder can see the
         // whole face. A crate or a single boulder does not qualify.
         static bool StoneBacking(Zone zone, Cell cell)
@@ -352,14 +359,12 @@ namespace CavesOfOoo.Core
                     || owner.HasPart<InstallationMarkerPart>() || owner.HasPart<SpatialFootprintPart>()
                     || owner.HasPart<LockPart>() || owner.HasPart<DoorPart>() || owner.HasPart<SealedLibraryBarrierPart>()
                     || owner.HasPart<ContainerPart>() || ReservesGround(owner) || owner.HasPart<CropPart>()
-                    || Array.IndexOf(RouteGround, owner.BlueprintName) >= 0) return false;
+                    || RouteSurface(owner)) return false;
                 if (DoorPart.IsBareGround(owner)) continue;
                 // Rock can be hot enough to cook on well before its ignition threshold.
                 if (owner.GetPart<ThermalPart>() is ThermalPart heat
                     && !(heat.Temperature < CookingService.MinimumFiniteCookingTemperature)) return false;
-                if (found || !owner.HasTag("Wall") || !owner.HasTag("Solid") || owner.HasTag("Creature")
-                    || owner.GetPart<MaterialPart>()?.MaterialID != "Stone" || owner.GetPart<DestructiblePart>()?.Gone == true
-                    || owner.GetPart<PhysicsPart>() is not { Solid: true, Takeable: false }
+                if (found || !IsStoneWall(owner)
                     || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)) return false;
                 found = true;
             }
