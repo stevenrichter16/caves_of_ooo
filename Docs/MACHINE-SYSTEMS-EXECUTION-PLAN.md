@@ -1,3 +1,7 @@
+## December 16 · Ingredients in carried storage
+
+Craft with now covers accessible contents in four carried storage types. A preview cannot spend pack substitutes. The player decides whether to move the stack and review the selected recipe. Keep ground storage and in-place payment separate. See [the camp box playtest](Verification/MachineSystems/StoredCraftWith20261216/README.md).
+
 ## December 16 · Craft with an ingredient
 
 [Craft with](Verification/MachineSystems/CraftWith20261216/README.md) builds on nearby-stock hints 4083da85b. The item menu opens a filtered view without writing knowledge. Keep separate the selected unit, other quoted ingredients, and any directions to use a supply box. See linked receipt for controls, private Mac, isolated save checks and remaining boundaries. Public Mac and unrelated cooking work unchanged.

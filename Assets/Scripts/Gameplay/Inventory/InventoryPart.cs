@@ -91,9 +91,10 @@ namespace CavesOfOoo.Core
 
         // The carried-storage transaction already owns this weight. It checks
         // the exact final load after the normal pack merge.
-        internal bool AddStorageWithdrawal(Entity item) => AddObjectCore(item, true, out _);
+        internal bool AddStorageWithdrawal(Entity item, bool keepTogether, out Entity recipient)
+            => AddObjectCore(item, true, out recipient, wholeStackOnly: keepTogether);
 
-        private bool AddObjectCore(Entity item, bool deferCapacity, out Entity recipient, bool merge = true)
+        private bool AddObjectCore(Entity item, bool deferCapacity, out Entity recipient, bool merge = true, bool wholeStackOnly = false)
         {
             recipient = null;
             if (item == null) return false;
@@ -115,6 +116,9 @@ namespace CavesOfOoo.Core
                     var existingStacker = Objects[i].GetPart<StackerPart>();
                     if (existingStacker != null && !MerchantStockService.ProtectsMerge(ParentEntity, Objects[i], item)
                         && (!deferCapacity || existingStacker.StackCount > 0)
+                        // Do not split an explicitly chosen crafting input into
+                        // a full stack and an unusable remainder.
+                        && (!wholeStackOnly || (long)existingStacker.StackCount + itemStacker.StackCount <= existingStacker.MaxStack)
                         && existingStacker.CanStackWith(item))
                     {
                         existingStacker.MergeFrom(item);

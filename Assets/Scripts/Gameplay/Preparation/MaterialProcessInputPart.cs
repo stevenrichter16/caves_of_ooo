@@ -116,7 +116,7 @@ namespace CavesOfOoo.Core
             string work = definition.WorkKind switch
             {
                 "ForgeCold" => AnvilPointWorkReceipt.Supports(definition)
-                    ? "Use a ready forge, or an anvil and a sound hammer." : "Use a ready forge.",
+                    ? "Use a ready forge, or an anvil and a sound hammer." : "Stand beside a working forge or an installed camp bench.",
                 "HandCutting" => "Carry a usable cutting tool.",
                 "Screening" => "Carry a sound hand sieve.",
                 SeedFramePart.WorkKind => "Use a sound hand sieve or an intact public seed frame.",

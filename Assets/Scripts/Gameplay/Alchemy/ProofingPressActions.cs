@@ -19,10 +19,13 @@ namespace CavesOfOoo.Core
 
         /// <summary>A carried single flask with compatible contents and enough room for the requested coats.</summary>
         internal static LiquidVesselPart CompatibleFlask(Entity actor, Entity item, ProofingElement element, int units = 0)
+            => WorldResourceActions.Carried(actor, item) ? FlaskForRecipe(item, element, units) : null;
+
+        internal static LiquidVesselPart FlaskForRecipe(Entity item, ProofingElement element, int units)
         {
             var vessel = item?.GetPart<LiquidVesselPart>(); var stack = item?.GetPart<StackerPart>();
             if (vessel == null || vessel.ParentEntity != item || item.HasPart<WaterskinPart>() || item.HasTag("Creature") || item.HasTag("Terrain")) return null;
-            if (!WorldResourceActions.Carried(actor, item) || (stack != null && stack.StackCount != 1)) return null;
+            if (stack != null && stack.StackCount != 1) return null;
             if (vessel.Capacity <= 0 || vessel.Volume < 0 || vessel.Volume > vessel.Capacity) return null;
             if (vessel.Volume == 0 ? !string.IsNullOrEmpty(vessel.LiquidId) : vessel.LiquidId != element.Liquid) return null;
             return vessel.Capacity - vessel.Volume >= units ? vessel : null;

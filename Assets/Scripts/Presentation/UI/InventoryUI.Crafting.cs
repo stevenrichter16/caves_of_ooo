@@ -356,7 +356,7 @@ namespace CavesOfOoo.Rendering
 
         private void SwitchCraftingMode(CraftingMode mode)
         {
-            _craftWithItem = null;
+            ClearIngredientFocus();
             ClearActionStatus();
             _craftingMode = mode;
             _craftCursorIndex = 0;
@@ -584,7 +584,7 @@ namespace CavesOfOoo.Rendering
                     row = line.Length == 0 ? row + 1 : DrawWrapped(x, row, CRAFT_RESULT_W,
                         CRAFT_LIST_END_Y - row, line, QudColorParser.Gray);
                 }
-                if (PackRecipeReady) DrawText(x, CRAFT_LIST_END_Y, "[Enter] " + PackRecipeCommitLabel, QudColorParser.BrightYellow);
+                if (PackRecipeReady || _storedCraft != null) DrawText(x, CRAFT_LIST_END_Y, "[Enter] " + PackRecipeCommitLabel, QudColorParser.BrightYellow);
                 return;
             }
 

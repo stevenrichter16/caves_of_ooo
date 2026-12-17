@@ -19,7 +19,7 @@ namespace CavesOfOoo.Core
                 && factory?.Blueprints.TryGetValue(fish.BlueprintName, out var bp) == true
                 && bp.Tags.TryGetValue("CuresTo", out string product) && product == Product;
 
-        private static bool FreeToCure(Entity item)
+        internal static bool FreeToCure(Entity item)
             => !LocalPorterReservationPart.Blocks(item) && !item.HasEffect<FrozenEffect>();
 
         private static bool Available(Entity actor, Entity item)

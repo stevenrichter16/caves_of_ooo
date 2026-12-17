@@ -166,7 +166,17 @@ namespace CavesOfOoo.Core
             && still.ParentEntity.GetPart<LiquidSettlingPart>() == still && still.DistillationStanding
             && WorldResourceActions.Ground(still.ParentEntity, zone) && WorldResourceActions.Nearby(actor, still.ParentEntity, zone);
         static bool Vessel(Entity actor, Entity item) => WorldResourceActions.Carried(actor, item, true)
-            && item.ID != actor.ID
+            && item.ID != actor.ID && SuitableVessel(item);
+
+        // Preview the use of a stored flask without granting a payment path.
+        internal static bool FitsRecipe(Entity item, bool keepCrust)
+        {
+            if (!SuitableVessel(item)) return false;
+            var vessel = item.GetPart<LiquidVesselPart>();
+            return BrineMeasures(vessel) > 0 || EmptyReceiver(vessel, keepCrust ? CrustWater : Water);
+        }
+
+        static bool SuitableVessel(Entity item) => item != null && (item.GetPart<StackerPart>()?.StackCount ?? 1) == 1
             && item.Parts.Count(p => p is LiquidVesselPart) == 1 && item.GetPart<LiquidVesselPart>()?.ParentEntity == item
             && item.GetPart<LiquidVesselPart>().Capacity > 0 && !item.HasTag("Creature") && !item.HasTag("Terrain");
         static int BrineMeasures(LiquidVesselPart part) => part.LiquidId == "brine" && part.Volume > 0 && part.Volume <= part.Capacity ? part.Volume : 0;

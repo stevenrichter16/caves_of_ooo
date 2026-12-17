@@ -133,11 +133,14 @@ namespace CavesOfOoo.Core
             }
         }
 
-        internal static bool AcceptsForRecipe(Entity actor, Entity item, string mineral) =>
-            Modification(mineral) is { } modification && Compatible(actor, item, modification, "Enhancement" + mineral);
+        internal static bool FitsRecipe(Entity item, string mineral) =>
+            Modification(mineral) is { } modification && Fits(item, modification, "Enhancement" + mineral);
 
         static bool Compatible(Entity actor, Entity item, MineralInfusionTinkerModification modification, string enhancement) =>
-            PreparationActions.Carried(actor, item) && (item.GetPart<StackerPart>()?.StackCount ?? 1) == 1
+            PreparationActions.Carried(actor, item) && Fits(item, modification, enhancement);
+
+        static bool Fits(Entity item, MineralInfusionTinkerModification modification, string enhancement) =>
+            (item.GetPart<StackerPart>()?.StackCount ?? 1) == 1
             && item.GetPart(enhancement) == null && modification.CanApply(item, out _);
         static MineralInfusionTinkerModification Modification(string name) => name switch
         { "PaleSalt" => new PaleSaltTinkerModification(), "ChoirIron" => new ChoirIronTinkerModification(), "GlowQuartz" => new GlowQuartzTinkerModification(), _ => null };

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Core;
 using UnityEngine;
 using static CavesOfOoo.Rendering.LedgerPalette;
@@ -142,12 +143,52 @@ namespace CavesOfOoo.Rendering
                 long credit = CarriedStorage.CoinValue(item);
                 AddLedgerCommand(credit > 0 ? $"Collect {credit} drams" : "Take to pack",
                     () => UseStoredItemAction(actor, zone, row, label: false));
+                if (credit == 0 && AllowedCraftMaterial(item) && IngredientRecipes(item).Any())
+                {
+                    var preview = new StoredIngredient(actor, zone, row);
+                    if (preview.Current(this))
+                        AddLedgerCommand("Craft with", () => BeginCraftWith(item, preview), item,
+                            "Browse recipes without moving anything.");
+                }
             }
             if (StorageLabels.CanEdit(actor, item))
                 AddLedgerCommand("Label item", () => UseStoredItemAction(actor, zone, row, label: true));
             AddLedgerCommand("Back to pack", () => { });
             _ledgerCommandsOpen = true;
             Render();
+        }
+
+        // Browsing a stored ingredient grants no right to spend another
+        // stack. A separate, explicit Take returns the real pack recipient.
+        sealed class StoredIngredient
+        {
+            readonly DisplayRow row;
+            readonly Entity actor;
+            readonly Zone zone;
+            readonly string input, holder;
+            internal Entity Item => row.Item.Item;
+            internal Entity Vessel => row.StorageOwner;
+            internal int Count => row.Item.StackCount;
+            internal string Description => input + " in " + holder;
+
+            internal StoredIngredient(Entity actor, Zone zone, DisplayRow row)
+            {
+                this.row = row;
+                this.actor = actor;
+                this.zone = zone;
+                input = StorageLabels.ChoiceName(Item);
+                holder = StorageLabels.ChoiceName(Vessel);
+            }
+
+            internal bool Current(InventoryUI ui)
+                => actor == ui.PlayerEntity && zone == ui.CurrentZone && ui.CurrentStorageChild(row)
+                && (Item.GetPart<StackerPart>()?.StackCount ?? 1) == Count
+                && AllowedCraftMaterial(Item) && !Vessel.HasTag("Owned") && !Vessel.HasTag("NoTake")
+                && !Vessel.Properties.ContainsKey("Owner") && !Vessel.Properties.ContainsKey("OwnerID")
+                && !Vessel.HasPart<RentalPart>() && !Vessel.HasTag("Rentable")
+                && !LocalPorterReservationPart.Blocks(Vessel) && !MaterialProcessService.IsProtected(Vessel)
+                && CarriedStorage.CanWithdraw(actor, Vessel, Item, zone, out _)
+                && input == StorageLabels.ChoiceName(Item) && holder == StorageLabels.ChoiceName(Vessel);
         }
 
         void UseStoredConsumable(Entity actor, Zone zone, DisplayRow row, CarriedConsumableUse use)

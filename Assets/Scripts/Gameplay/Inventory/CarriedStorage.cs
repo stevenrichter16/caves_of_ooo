@@ -188,10 +188,15 @@ namespace CavesOfOoo.Core
             => CanMove(actor, vessel, item, zone, false, out failure);
 
         public static bool TryDeposit(Entity actor, Entity vessel, Entity item, Zone zone, out string failure)
-            => Move(actor, vessel, item, zone, true, out failure);
+            => Move(actor, vessel, item, zone, true, out _, out failure);
 
         public static bool TryWithdraw(Entity actor, Entity vessel, Entity item, Zone zone, out string failure)
-            => Move(actor, vessel, item, zone, false, out failure);
+            => Move(actor, vessel, item, zone, false, out _, out failure);
+
+        // A withdrawal can finish in an existing stack. Only report a recipient after commit.
+        internal static bool TryWithdrawForCraft(Entity actor, Entity vessel, Entity item, Zone zone,
+            out Entity recipient, out string failure)
+            => Move(actor, vessel, item, zone, false, out recipient, out failure, keepTogether: true);
 
         public static long CoinValue(Entity item) => item?.BlueprintName == "GoldCoin"
             ? (long)(item.GetPart<StackerPart>()?.StackCount ?? 1) * TakeFromContainerCommand.DramsPerCoin : 0;
@@ -279,9 +284,12 @@ namespace CavesOfOoo.Core
             return room >= stack.StackCount;
         }
 
-        static bool Move(Entity actor, Entity vessel, Entity item, Zone zone, bool depositing, out string failure)
+        static bool Move(Entity actor, Entity vessel, Entity item, Zone zone, bool depositing,
+            out Entity recipient, out string failure, bool keepTogether = false)
         {
-            var result = InventorySystem.ExecuteCommand(new StorageTransfer(vessel, item, depositing), actor, zone);
+            var command = new StorageTransfer(vessel, item, depositing, keepTogether);
+            var result = InventorySystem.ExecuteCommand(command, actor, zone);
+            recipient = result.Success ? command.Recipient : null;
             failure = result.Success ? null : result.ErrorMessage;
             return result.Success;
         }
@@ -290,13 +298,15 @@ namespace CavesOfOoo.Core
         {
             readonly Entity vessel;
             readonly Entity item;
-            readonly bool depositing;
+            readonly bool depositing, keepTogether;
+            internal Entity Recipient;
 
-            public StorageTransfer(Entity vessel, Entity item, bool depositing)
+            public StorageTransfer(Entity vessel, Entity item, bool depositing, bool keepTogether)
             {
                 this.vessel = vessel;
                 this.item = item;
                 this.depositing = depositing;
+                this.keepTogether = keepTogether;
             }
 
             public string Name => depositing ? "StowCarriedItem" : "RetrieveCarriedItem";
@@ -345,7 +355,7 @@ namespace CavesOfOoo.Core
                 else
                 {
                     transaction.Do(null, destination.Restore);
-                    if (!destination.Apply(() => depositing ? container.AddItem(item) : pack.AddStorageWithdrawal(item))
+                    if (!destination.Apply(() => depositing ? container.AddItem(item) : pack.AddStorageWithdrawal(item, keepTogether, out Recipient))
                         || !destination.ClaimChanges(transaction, actor, Name))
                         return Failed("The destination could not accept this item.");
                 }

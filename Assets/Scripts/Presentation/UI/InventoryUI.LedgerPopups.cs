@@ -101,7 +101,7 @@ namespace CavesOfOoo.Rendering
             else if (_panel == PANEL_CRAFTING)
             {
                 bool recipes = _craftingMode == CraftingMode.Recipes;
-                if (recipes) AddLedgerCommand("Make selected recipe", () => ExecuteCraft(false));
+                if (recipes) AddLedgerCommand(_craftWithItem != null ? PackRecipeCommitLabel : "Make selected recipe", () => ExecuteCraft(false));
                 else
                 {
                     AddLedgerCommand("Pick / unpick ingredient", ToggleCraftPickUnderCursor);

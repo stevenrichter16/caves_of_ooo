@@ -382,7 +382,7 @@ namespace CavesOfOoo.Rendering
             _pendingEverydayTurn = false;
             _pendingHealingSelection = null;
             _pendingPackRecipeTurn = false;
-            _craftWithItem = null;
+            ClearIngredientFocus();
             _openRecipeSections.Clear();
             _dropAmountItem = null;
             _closingActivationKey = KeyCode.None;
@@ -2602,7 +2602,7 @@ namespace CavesOfOoo.Rendering
             if (!_isOpen) return;
             if (_craftWithItem != null && _panel != PANEL_CRAFTING)
             {
-                _craftWithItem = null;
+                ClearIngredientFocus();
                 BuildCraftingRows();
             }
             using (PerformanceMarkers.Ui.InventoryRender.Auto())

@@ -478,7 +478,9 @@ namespace CavesOfOoo.Rendering
             else if (_panel == PANEL_TOOLS) hint = pad
                 ? "D-pad: tools and pages   A: actions   X: commands   Y: next panel   B: back"
                 : "Up/Down: tools   Left/Right: details pages   Enter: actions   Tab: next panel   Esc: close";
-            else if (_panel == PANEL_CRAFTING && pad) hint = "D-pad: browse   A: craft   X: commands and subtabs   B: back   Y: next panel   LT+RT: details";
+            else if (_panel == PANEL_CRAFTING && pad) hint = _storedCraft != null
+                ? "D-pad: browse   A: take and review   B: back   LT+RT: details"
+                : "D-pad: browse   A: craft   X: commands and subtabs   B: back   Y: next panel   LT+RT: details";
             else if (_panel == PANEL_EQUIPMENT)
             {
                 bool worn = CurrentEquipmentSlot?.EquippedItem != null;
@@ -489,7 +491,7 @@ namespace CavesOfOoo.Rendering
             }
             else if (pad) hint = "D-pad: browse  A: select  X: commands  B: back  Y: mode  LB/RB: mode  LT+RT: details";
             else if (_panel == PANEL_CRAFTING) hint = _craftingMode == CraftingMode.Recipes
-                ? "Arrows: browse   Enter: " + (PackRecipeAtBox ? "directions" : "select")
+                ? "Arrows: browse   Enter: " + (_storedCraft != null ? "take and review" : PackRecipeAtBox ? "directions" : "select")
                     + "   F/B/P: subtab   Tab: next panel   F1: details   Esc: " + (_craftWithItem == null ? "close" : "back")
                 : "Space: pick   Enter: craft   F/B/P: subtab   C: clear   Tab: next panel   F1: details   Esc: close";
             else if (_panel == PANEL_LOADOUTS) hint = "Arrows: browse   Enter: actions   S: save   1/2: use A/B   Tab: next   F1: details   Esc: close";

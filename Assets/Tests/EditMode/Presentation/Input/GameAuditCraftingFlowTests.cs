@@ -1104,6 +1104,192 @@ namespace CavesOfOoo.Tests
             finally { MaterialReactionResolver.Factory = oldMaterialFactory; }
         }
 
+        [TestCase("LakePerch")]
+        [TestCase("CutlassPerch")]
+        [TestCase("PaleSalt")]
+        [TestCase("ShortSword")]
+        [TestCase("empty flask")]
+        [TestCase("brine")]
+        [TestCase("FireClay")]
+        [TestCase("IronSpikeComponent")]
+        public void StoredCraftWithMatchesIngredientDiscoveryInThePack(string kind)
+        {
+            var holder = Item("FieldSatchel");
+            Assert.True(Inventory.AddObject(holder));
+            var input = kind == "empty flask" ? GiveFlask(1) : kind == "brine" ? GiveFlask(1, 12, 4, "brine")
+                : kind == "IronSpikeComponent" ? Iron : Item(kind);
+            if (!Inventory.Contains(input)) Assert.True(Inventory.AddObject(input));
+            string[] Possibilities() => ((IEnumerable<InventoryAction>)Call("IngredientRecipes", input)).Select(a => a.RecipeId).ToArray();
+            var expected = Possibilities();
+            Assert.IsNotEmpty(expected, "Check a real ingredient.");
+            Assert.True(CarriedStorage.TryDeposit(Player, holder, input, Zone, out var error), error);
+            CollectionAssert.AreEquivalent(expected, Possibilities());
+            int option = StoredCraftOption(holder, input);
+            Assert.GreaterOrEqual(option, 0);
+            Call("ExecuteLedgerCommand", option);
+            var actions = ((IList)Get("_craftRows")).Cast<object>().Select(r => Field(r, "RecipeAction") as InventoryAction)
+                .Where(a => a != null).ToList();
+            CollectionAssert.AreEquivalent(expected.Distinct(), actions.Select(a => a.RecipeId));
+            Assert.True(actions.All(a => a.IsDisabled));
+            Assert.True(holder.GetPart<ContainerPart>().Contents.Contains(input));
+        }
+
+        [Test]
+        public void StoredCraftWithKeepsTwoTimberTogetherWhenTheOtherStackHasOnlyOneSpace()
+        {
+            var prior = SeedPart.Factory;
+            try
+            {
+                SeedPart.Factory = Factory;
+                var (vessel, wood) = PrepareStoredWood("FieldSatchel");
+                var max = wood.GetPart<StackerPart>().MaxStack;
+                var spare = Carry("SalvagedTimber", max - 1);
+                Call("ExecuteLedgerCommand", StoredCraftOption(vessel, wood));
+                CraftFocused("make_wooden_hoe");
+                Assert.AreSame(wood, Get("_craftWithItem"));
+                Assert.AreEqual(2, wood.GetPart<StackerPart>().StackCount);
+                Assert.AreEqual(max - 1, spare.GetPart<StackerPart>().StackCount);
+                Call("ExecutePackRecipe", KeyCode.Return);
+                Assert.True(UI.ConsumePendingEverydayTurn());
+                Assert.AreEqual(max - 1, spare.GetPart<StackerPart>().StackCount);
+                Assert.False(Inventory.Contains(wood));
+            }
+            finally { SeedPart.Factory = prior; }
+        }
+
+        int StoredCraftOption(Entity vessel, Entity input)
+        {
+            Set("_panel", 1);
+            Call("Rebuild");
+            Call("SetStorageExpanded", vessel, vessel.GetPart<ContainerPart>(), true);
+            var rows = ((IList)Get("_rows")).Cast<object>().ToList();
+            int index = rows.FindIndex(r => Field(r, "StorageOwner") == vessel && Field(Field(r, "Item"), "Item") == input);
+            Assert.GreaterOrEqual(index, 0, "Find the item inside its holder.");
+            Set("_cursorIndex", index);
+            Call("OpenStoredItemActions", rows[index]);
+            return ((IList)Get("_ledgerCommands")).Cast<object>().ToList().FindIndex(c => (string)Field(c, "Label") == "Craft with");
+        }
+
+        (Entity vessel, Entity wood) PrepareStoredWood(string holder)
+        {
+            var vessel = Item(holder);
+            Assert.True(Inventory.AddObject(vessel));
+            var wood = Carry("SalvagedTimber", 2);
+            Assert.True(CarriedStorage.TryDeposit(Player, vessel, wood, Zone, out var error), error);
+            return (vessel, wood);
+        }
+
+        [TestCase("FieldSatchel")]
+        [TestCase("BaseChest")]
+        [TestCase("CampBox")]
+        [TestCase("WovenBasket")]
+        public void StoredCraftWithPreviewsBeforeTakingThenUsesTheMergedStack(string holder)
+        {
+            var prior = SeedPart.Factory;
+            try
+            {
+                SeedPart.Factory = Factory;
+                Player.AddPart(new RecipeKnowledgePart());
+                var (vessel, wood) = PrepareStoredWood(holder);
+                var packWood = Carry("SalvagedTimber", 1);
+                int pounds = Inventory.MaxWeight = Inventory.GetCarriedWeight();
+                var option = StoredCraftOption(vessel, wood);
+                Assert.GreaterOrEqual(option, 0, "Stored ingredients should also offer Craft with.");
+                Call("ExecuteLedgerCommand", option);
+                var actions = ((IList)Get("_craftRows")).Cast<object>().Select(r => Field(r, "RecipeAction") as InventoryAction)
+                    .Where(a => a != null).ToList();
+                Assert.True(actions.Any(a => a.RecipeId == "shape_haft"));
+                Assert.True(actions.All(a => a.IsDisabled), "A pack lookalike is not payment.");
+                Assert.True(vessel.GetPart<ContainerPart>().Contents.Contains(wood));
+                Call("ReturnFromCraftWith");
+                Assert.True(vessel.GetPart<ContainerPart>().Contents.Contains(wood));
+                Assert.False(UI.ConsumePendingEverydayTurn());
+                Call("ExecuteLedgerCommand", StoredCraftOption(vessel, wood));
+                CraftFocused("shape_haft");
+                Assert.AreSame(packWood, Get("_craftWithItem"));
+                Assert.True(Inventory.Contains(packWood));
+                Assert.AreEqual(3, packWood.GetPart<StackerPart>().StackCount);
+                Assert.True(vessel.GetPart<ContainerPart>().Contents.Count == 0);
+                Assert.AreEqual(pounds, Inventory.GetCarriedWeight());
+                Assert.False(Inventory.Objects.Any(x => x.BlueprintName == "FieldHaftComponent"));
+                Assert.False(UI.ConsumePendingEverydayTurn());
+                Assert.False(Player.GetPart<RecipeKnowledgePart>().Knows("shape_haft"));
+                Call("ExecutePackRecipe", KeyCode.Return);
+                Assert.True(UI.ConsumePendingEverydayTurn());
+                Assert.AreEqual(2, packWood.GetPart<StackerPart>().StackCount);
+                Assert.AreEqual(1, Inventory.Objects.Count(x => x.BlueprintName == "FieldHaftComponent"));
+            }
+            finally { SeedPart.Factory = prior; }
+        }
+
+        [TestCase("claim")]
+        [TestCase("count")]
+        [TestCase("lock")]
+        [TestCase("vessel")]
+        [TestCase("label")]
+        [TestCase("reserved")]
+        [TestCase("other holder")]
+        public void StoredCraftWithNeverWithdrawsChangedOrProtectedStock(string changed)
+        {
+            var (vessel, wood) = PrepareStoredWood("FieldSatchel");
+            var option = StoredCraftOption(vessel, wood);
+            Assert.GreaterOrEqual(option, 0);
+            Call("ExecuteLedgerCommand", option);
+            var storage = vessel.GetPart<ContainerPart>();
+            if (changed == "claim") wood.SetTag("Owned");
+            if (changed == "count") wood.GetPart<StackerPart>().StackCount--;
+            if (changed == "lock") storage.Locked = true;
+            if (changed == "vessel") vessel.SetTag("Owned");
+            if (changed == "label") wood.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 1, Text = "Repairs" });
+            if (changed == "reserved") vessel.AddPart(new LocalPorterReservationPart());
+            if (changed == "other holder")
+            {
+                var other = Item("FieldSatchel");
+                Assert.True(Inventory.AddObject(other));
+                Assert.True(CarriedStorage.TryWithdraw(Player, vessel, wood, Zone, out _));
+                Assert.True(CarriedStorage.TryDeposit(Player, other, wood, Zone, out _));
+                storage = other.GetPart<ContainerPart>();
+            }
+            CraftFocused("shape_haft");
+            Assert.True(storage.Contents.Contains(wood));
+            Assert.False(Inventory.Contains(wood));
+            Assert.False(UI.ConsumePendingEverydayTurn());
+        }
+
+        [Test]
+        public void StoredCraftWithSecondaryInputReopensTheSameRecipeAndKeepsLabels()
+        {
+            foreach (var cell in Zone.Cells) cell.Explored = cell.IsVisible = true;
+            var vessel = Item("FieldSatchel");
+            Assert.True(Inventory.AddObject(vessel));
+            var clay = Carry("FireClay", 1);
+            vessel.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 1, Text = "Workshop" });
+            Assert.True(CarriedStorage.TryDeposit(Player, vessel, clay, Zone, out _));
+            var spare = Carry("FireClay", 1);
+            spare.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 2, Text = "Keep" });
+            int option = StoredCraftOption(vessel, clay);
+            Assert.GreaterOrEqual(option, 0);
+            Call("ExecuteLedgerCommand", option);
+            StringAssert.Contains("Workshop", (string)Call("SelectedPackRecipeDetails"));
+            CraftFocused("make_steam_condenser");
+            Assert.AreSame(clay, Get("_craftWithItem"));
+            Assert.False(UI.ConsumePendingEverydayTurn());
+            Call("ExecutePackRecipe", KeyCode.Return);
+            Assert.True(UI.ConsumePendingEverydayTurn());
+            Assert.True(Inventory.Contains(spare));
+            Assert.False(Inventory.Contains(clay));
+            Assert.AreEqual("Keep", spare.GetPart<StorageLabelPart>().Text);
+            Assert.AreEqual(1, Inventory.Objects.Count(x => x.BlueprintName == "SteamCondenser"));
+        }
+
+        [Test]
+        public void StoredCraftWithDoesNotOfferClaimedOrBorrowedMaterials()
+        {
+            var (vessel, wood) = PrepareStoredWood("FieldSatchel");
+            wood.AddPart(new RentalPart());
+            Assert.AreEqual(-1, StoredCraftOption(vessel, wood));
+        }
+
         int CraftWithOption(Entity input)
         {
             Set("_panel", 1);
@@ -1328,6 +1514,8 @@ namespace CavesOfOoo.Tests
                 var actions = FocusIngredient(item);
                 Assert.That(actions.Any(a => a.RecipeId == id), Is.True, id + " / " + blueprint);
                 Assert.That(actions.Where(a => a.RecipeId == id).All(a => a.IsDisabled), Is.True);
+                foreach (var option in actions.Where(a => a.RecipeId == id))
+                    StringAssert.Contains("camp bench", option.RecipeInstructions, id + " / " + blueprint);
             }
         }
 

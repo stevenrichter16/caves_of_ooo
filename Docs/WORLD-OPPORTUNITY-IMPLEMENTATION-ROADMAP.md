@@ -1,3 +1,7 @@
+## December 16 · Ingredients in carried storage
+
+Travelers can explore work from supplies inside a carried container and decide which stack to unpack. The storage transfer and the work remain separate. This adds no station access or unlock. See [the camp box playtest](Verification/MachineSystems/StoredCraftWith20261216/README.md).
+
 ## December 16 · Craft with an ingredient
 
 Give the player a way to discover work from a material already in hand. Fire clay leads to flasks, a nozzle, a hand pump and a condenser. Timber leads to portable hand work, shelter supplies and bench tools. Use the recipe provider's requirements and include secondary inputs. Avoid a separate unlock or a change to machine acceptance. See [the player comparison](Verification/MachineSystems/CraftWith20261216/README.md).

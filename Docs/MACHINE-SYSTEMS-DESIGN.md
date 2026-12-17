@@ -1,3 +1,7 @@
+## December 16 · Ingredients in carried storage
+
+A recipe can describe what an ingredient is good for separately from whether it can be spent here. For carried storage, preview a specific holder and stack. Recheck before moving it, keep the selected quantity together and follow the actual recipient of any merge. Use normal payment at Make. See [the camp box playtest](Verification/MachineSystems/StoredCraftWith20261216/README.md).
+
 ## December 16 · Craft with an ingredient
 
 Ingredient discovery is a view over existing recipe actions and definitions. Any recipe may have a second input or receiver. Keep that identity through confirmation. Offered stock in a different box is an alternative. It cannot pay for this selection. Forge, still, anvil and frame work needs a working neighboring station. The actor's own cell does not count. Direct hand work keeps its existing costs. See [Craft with](Verification/MachineSystems/CraftWith20261216/README.md).

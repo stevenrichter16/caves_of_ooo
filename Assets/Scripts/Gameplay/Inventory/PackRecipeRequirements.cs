@@ -151,6 +151,12 @@ namespace CavesOfOoo.Core
             switch (family)
             {
                 case "cure" when id == SaltCuring.Recipe:
+                    if (_probe != null)
+                    {
+                        _matches = SaltCuring.FreeToCure(_probe)
+                            && (_probe.BlueprintName == SaltCuring.Salt || SaltCuring.Accepts(_factory, _probe));
+                        break;
+                    }
                     Match("Fresh perch (either species)", item => SaltCuring.AvailableFish(_factory, _actor, item), 2);
                     Match(Name(SaltCuring.Salt), item => SaltCuring.AvailableSalt(_actor, item));
                     break;
@@ -183,7 +189,8 @@ namespace CavesOfOoo.Core
                 case "infuse":
                     Tools.Add("Working forge nearby");
                     Item(key);
-                    Match("Compatible equipment", item => MineralPreparationPart.AcceptsForRecipe(_actor, item, key));
+                    Match("Compatible equipment", item => (_probe != null || PreparationActions.Carried(_actor, item))
+                        && MineralPreparationPart.FitsRecipe(item, key));
                     break;
                 case "LoadSpringTrap":
                     Match("Empty spring trap", item => item.GetPart<SpringTrapKitPart>() is { Loaded: "" });
@@ -333,7 +340,7 @@ namespace CavesOfOoo.Core
             int needed = _source == null ? 1 : Math.Max(1, ProofingRegistry.Units(_source, element));
             if (_probe != null)
             {
-                _matches |= ProofingPressActions.CompatibleFlask(_actor, _probe, element, needed) != null;
+                _matches |= ProofingPressActions.FlaskForRecipe(_probe, element, needed) != null;
                 return;
             }
             Add("Compatible flask with room", 1, _pack?.Objects.Count(item =>
@@ -362,8 +369,7 @@ namespace CavesOfOoo.Core
             bool clay = id == "bake-clay";
             if (_probe != null)
             {
-                _matches = brine ? BrineDistillation.BrineMeasures(_actor, _probe) > 0
-                        || BrineDistillation.CanReceive(_actor, _probe, id == "distill-crust")
+                _matches = brine ? BrineDistillation.FitsRecipe(_probe, id == "distill-crust")
                     : _probe.GetPart<LiquidVesselPart>() is { Volume: > 0 } vessel && vessel.LiquidId == LiquidSettlingPart.Feed;
                 return;
             }

@@ -148,7 +148,7 @@ namespace CavesOfOoo.Rendering
                     }
                     if (row.IsSelectable)
                         LSecondaryText(new Rect(578, bounds.y + 6, 114, 20),
-                            readyNow ? "Available" : IngredientPickerFor(row).HasValue ? "Choose" : atBox ? "At box" : "Unavailable", readyNow ? LGreen : atBox ? LGold : LMuted, 18);
+                            _storedCraft != null ? "Preview" : readyNow ? "Available" : IngredientPickerFor(row).HasValue ? "Choose" : atBox ? "At box" : "Unavailable", readyNow ? LGreen : atBox ? LGold : LMuted, 18);
                     if (row.RecipeWeight is int weight)
                         LSecondaryText(new Rect(486, bounds.y + 7, 82, 20), weight + " lb", LMuted, 16);
                 }
@@ -182,7 +182,7 @@ namespace CavesOfOoo.Rendering
                 LSecondaryText(new Rect(748, 188, 488, 48), SelectedPackRecipe.Text, LInk, 24);
                 DrawPackRecipeRequirements();
                 LSecondaryButton(new Rect(748, 658, 488, 32), PackRecipeCommitLabel.ToUpperInvariant(),
-                    LedgerHitKind.CraftCommit, 0, false, PackRecipeReady || PackRecipeAtBox || IngredientPicker.HasValue);
+                    LedgerHitKind.CraftCommit, 0, false, _storedCraft != null || PackRecipeReady || PackRecipeAtBox || IngredientPicker.HasValue);
                 return;
             }
 
@@ -220,6 +220,12 @@ namespace CavesOfOoo.Rendering
             const int left = 748, right = 1236, bottom = 645;
             var requirements = SelectedPackRecipeRequirements();
             float y = 243;
+            if (_storedCraft != null)
+            {
+                LLabel(new Rect(left, y, right - left, 20), "STORED INGREDIENT", LGold, 18);
+                LSecondaryText(new Rect(left, y + 22, right - left, 40), _storedCraft.Description, LInk, 17);
+                y += 69;
+            }
             if (requirements.Tools.Count > 0)
             {
                 LLabel(new Rect(left, y, right - left, 20), "TOOLS & STATIONS", LGold, 18);
@@ -248,7 +254,7 @@ namespace CavesOfOoo.Rendering
                 }
                 y += 10;
             }
-            if (requirements.Nearby.Count > 0)
+            if (requirements.Nearby.Count > 0 && y + 127 <= bottom)
             {
                 var hint = requirements.Nearby[0];
                 int other = requirements.Nearby.Count - 1;
