@@ -600,7 +600,7 @@ namespace CavesOfOoo.Core
             // Set Down and Make Camp share this final check. A later relocation
             // owns its new destination, just as it does for Move below.
             tx.BeforeCommit(() => zone.GetEntityCell(kit) != target || !PlacementCheck.GroundReserved(target, kit));
-            if (check.UsesStoneBacking)
+            if (check.RequiresApproach || currentPlacement.RequiresApproach)
                 tx.BeforeCommit(() => zone.GetEntityCell(kit) == target && zone.GetEntityCell(actor) == origin
                     && IsPlayerHeld(kit) && new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone, kit)
                         .Evaluate(x, y, def.Spec, kit).Ok);

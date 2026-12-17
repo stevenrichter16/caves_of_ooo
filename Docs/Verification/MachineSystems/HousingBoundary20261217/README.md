@@ -1,6 +1,6 @@
 # Where can someone still get in?
 
-**Sill · December 17 · private GameBootstrap player on an Apple M5 Mac**
+**Overworld.12.9.0 · December 17 · private GameBootstrap player on an Apple M5 Mac**
 
 Closing the door darkened the ground to the north. In the [previous workshop test](../HousingRoom20261217/README.md) the traveler still walked out diagonally. The first useful question was where the opening was.
 

@@ -1,4 +1,4 @@
-# A hinged door at the Sill workshop
+# A hinged door at the field workshop
 
 December 17, 2026 · Private GameBootstrap player on Apple M5
 

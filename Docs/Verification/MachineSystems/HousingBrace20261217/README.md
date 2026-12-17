@@ -6,7 +6,7 @@ Now the [bump hint](approach.png) names the brace. Press **C** toward the door. 
 
 ## Matched private play
 
-Used the prior controlled Sill save with door 17609 and field haft 17608. Same position, stock and time. Verified by independent source and recorded play review.
+Used the prior controlled field save with door 17609 and field haft 17608. Same position, stock and time. Verified by independent source and recorded play review.
 
 - At 4360 a bump gave the new instruction without advancing the turn. Removing the haft by keyboard at 4370 left the door closed and put the haft in the pack. Opening at 4380 let the traveler cross and close it from outside by 4410.
 - A separate Continue kept both the closed door and the recovered haft. Opening and walking south returned the traveler to the workshop. Closed it again at 4450.

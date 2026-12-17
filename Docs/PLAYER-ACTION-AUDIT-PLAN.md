@@ -15,17 +15,21 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Room beside storage
+
+I should be able to pitch shade beside a loaded box without hauling the box away first. Before, placing the cloth first worked and reversing the order did not. With the same pieces and a visible working side the two orders now work. Native countercases include a second obstruction, no visible approach, locked or reserved storage, changing custody, heat and an occupied target. North and east doors both allowed a return trip and a one-fish withdrawal. [Trial hut](Verification/MachineSystems/HousingTrail20261217/README.md).
+
 ## December 17 · Which camp has supplies?
 
-Workshop was listed before Home, but the box counts appeared in the reverse order. The old summary even skipped empty boxes. Map and arrival now show Workshop with two and Home with four. After Take one, the first count fell to one. The second stayed four. Check the named and unnamed cases and two marked boxes in one room. Names still belong to the existing set of fittings. A later piece can lose the site name when the originals go. [Two stops in Sill](Verification/MachineSystems/HousingVisits20261217/README.md).
+Workshop was listed before Home, but the box counts appeared in the reverse order. The old summary even skipped empty boxes. Map and arrival now show Workshop with two and Home with four. After Take one, the first count fell to one. The second stayed four. Check the named and unnamed cases and two marked boxes in one room. Names still belong to the existing set of fittings. A later piece can lose the site name when the originals go. [Two stops in the clearing](Verification/MachineSystems/HousingVisits20261217/README.md).
 
 ## December 17 · Refit a corner
 
-I took out a corner and could not tell how to put it back. Build now suggests a specific panel to lift and, for a straight gap, a door to try. Red no longer says to confirm placement. In Sill the two refusals spent nothing. Lifting one piece, fitting two, opening and closing cost five turns. Opening before lifting also worked. C still works. Other shapes may give only the usual warning. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).
+I took out a corner and could not tell how to put it back. Build now suggests a specific panel to lift and, for a straight gap, a door to try. Red no longer says to confirm placement. In the clearing the two refusals spent nothing. Lifting one piece, fitting two, opening and closing cost five turns. Opening before lifting also worked. C still works. Other shapes may give only the usual warning. [Corner repair](Verification/MachineSystems/HousingRefit20261217/README.md).
 
 ## December 17 · Build with panels
 
-Building a corner meant choosing one direction from the pack and reopening it or using C again for the next panel. Build with panels keeps the cursor active. In Sill, northwest, north and west cost three turns and exactly three pieces. A held controller button placed one piece. Clicking occupied ground spent nothing. Recovered panels kept their identities. C remains available. A blocked corner still needs a visible way around it. The fieldwork check now compares the full registered fixture set with the blueprints and checks loose and standing versions, including both new structures. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).
+Building a corner meant choosing one direction from the pack and reopening it or using C again for the next panel. Build with panels keeps the cursor active. In the clearing, northwest, north and west cost three turns and exactly three pieces. A held controller button placed one piece. Clicking occupied ground spent nothing. Recovered panels kept their identities. C remains available. A blocked corner still needs a visible way around it. The fieldwork check now compares the full registered fixture set with the blueprints and checks loose and standing versions, including both new structures. [Three panels in the clearing](Verification/MachineSystems/HousingBuild20261217/README.md).
 
 ## December 17 · What is overhead?
 
@@ -49,11 +53,11 @@ A full pack used to leave me choosing between a gap and a wall I could not carry
 
 ## December 17 · A movable wall at the workshop
 
-Salvaged timber offered no portable wall. Craft with now makes one from a single sound timber. On the same site, an empty flask reached the chosen square with the wall carried and fell at the traveler’s feet with it standing. A dropped panel could be walked over, retrieved and set down again. A lit hearth restricted the first placement. Taking it up exposed a usable square. A single panel leaves a way around it. Doors and rooms remain open. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).
+Salvaged timber offered no portable wall. Craft with now makes one from a single sound timber. On the same site, an empty flask reached the chosen square with the wall carried and fell at the traveler’s feet with it standing. A dropped panel could be walked over, retrieved and set down again. A lit hearth restricted the first placement. Taking it up exposed a usable square. A single panel leaves a way around it. Doors and rooms remain open. [Playtest in the clearing](Verification/MachineSystems/HousingPanel20261216/README.md).
 
 ## December 16 · Work from an open camp box
 
-At full capacity, taking the second piece of fire clay failed even though the adjacent bench and the same box could pay for a tool. Left or a click on Craft with now offers the matching work from that exact item. A blocked pack and Back cost nothing. The selected clay became a stored condenser in one turn. The original clay remained. A second branch made a carried nozzle. Both survived Continue. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
+At full capacity, taking the second piece of fire clay failed even though the adjacent bench and the same box could pay for a tool. Left or a click on Craft with now offers the matching work from that exact item. A blocked pack and Back cost nothing. The selected clay became a stored condenser in one turn. The original clay remained. A second branch made a carried nozzle. Both survived Continue. See [both bench results](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
 
 ## December 16 · Ingredients in carried storage
 

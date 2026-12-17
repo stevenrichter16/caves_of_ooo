@@ -8,7 +8,7 @@ Select a whole timber wall panel and choose **Build with panels**. The count inc
 
 ## A repair where order matters
 
-In this Sill workshop, the traveler could walk out through the missing northwest corner. The direct replacement would have cut off a visible way around the wall. Lifting the adjoining north piece made space for the corner. With the door closed the final piece still failed. That attempt kept the panel and cost no turn. C at the same square agreed. Opening the adjacent door exposed a path, and the piece fit.
+In this field workshop, the traveler could walk out through the missing northwest corner. The direct replacement would have cut off a visible way around the wall. Lifting the adjoining north piece made space for the corner. With the door closed the final piece still failed. That attempt kept the panel and cost no turn. C at the same square agreed. Opening the adjacent door exposed a path, and the piece fit.
 
 | Last panel with door closed | Same location with door open | Both pieces back in place |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ The first driver expected the second placement to succeed at tick 4910. The refu
 
 ## Scope and checks
 
-* The private Sill copy came from the [workshop comparison](../HousingRoom20261217/README.md). It had supplied kits and two relocated snakes. GameBootstrap used scripted keyboard, virtual controller and mouse events. The run compared the same initial 15 panels with three controls. These were controlled layouts.
+* The private test copy came from the [workshop comparison](../HousingRoom20261217/README.md). It had supplied kits and two relocated snakes. GameBootstrap used scripted keyboard, virtual controller and mouse events. The run compared the same initial 15 panels with three controls. These were controlled layouts.
 * The first selected piece went northwest. The keyboard run placed three pieces in three turns. Confirming underfoot, canceling and confirming on a filled square spent nothing. Continue retained the same three pieces. The north panel stopped movement, came back up and went down with ID 17605 and its own installation count advanced to two. The recovered panel and spares could build together.
 * Holding the controller confirmation for 0.7 seconds placed one piece per press. The first mouse run failed even with a valid east square. Using one mouse source for both position and clicks fixed it. A repeated click east cost nothing. The southeast click placed the second piece. The cursor shows the name in the visible header because the focus display omits the summary.
 * The placement list pins physical pieces in the pack. It compares their state, including labels, and disregards prior installation count only for equivalence. Every order uses the original set-down transaction. Damage to a panel, a changed label, changed custody, unavailable stock or displacement can invalidate the run. The player still confirms every piece. After a turn, net HP loss or a visible adjacent hostile stops the cursor. A distant miss or damage fully healed in the same turn may leave it active. Tests cover interruptions and identity edge cases. No live combat is claimed for this cursor.

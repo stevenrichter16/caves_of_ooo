@@ -4,29 +4,33 @@ Active assignment · December 16, 2026
 
 On the way back from a clay bank I stop by a rock face, put up a windbreak and set down my box. Next time I bring a door. Eventually a merchant sends a worker to pick up orders here. My bedroom can stay locked.
 
-These are playable milestones to prove. The existing camp and freight systems supply parts of the experience. The first wall works in a private playtest. Complete housing, worker visits and jobs still need proof.
+These are playable milestones to prove. The existing camp and freight systems supply parts of the experience. The private building trials used a clearing in Overworld.12.9.0. The earlier reports incorrectly named this site Sill. In that save, the village is in Overworld.10.10.0. Complete housing, worker visits and jobs still need proof.
 
 | Milestone | Proof before calling it complete | State |
 | --- | --- | --- |
-| One movable timber wall | Make, place, walk around, test sight and a projectile, take up, drop and place again. Save and return after both placing and taking up. | [Verified in Sill on December 17](../Verification/MachineSystems/HousingPanel20261216/README.md) |
+| One movable timber wall | Make, place, walk around, test sight and a projectile, take up, drop and place again. Save and return after both placing and taking up. | [Verified in the clearing on December 17](../Verification/MachineSystems/HousingPanel20261216/README.md) |
 | Door and shelter | Fit a usable door, prevent a blocked close, keep an exit. Compare a free-standing 5 by 5 room to the same room against rock. Replace a wall without losing the bench. | Both workshops worked in private play. The corner repair needed a second panel lifted. Visible single openings and closed boundaries have local feedback. |
 | Cover and a home | Show the actual gap and covered tiles. Compare the same room with the door open and with the awning down. Revisit two named homes after travel. | Local cover and an actual dive verified in private play. Two named sites verified across a zone edge and fresh Continue. The first had an enclosed workshop, the second a box by the water. |
-| Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | Planned |
+| Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | Trial hut assembled by hand in two orientations. Kit commerce and saved plans remain open. |
 | A working stop | Test pickup outside and inside a permitted doorway. An injured worker uses one offered supply. A healthy one passes. A genuine overnight stay earns a return service once. | Planned |
 | A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | Planned |
 | Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
 
+## December 17 · Room beside storage
+
+A four-by-four trail hut leaves four squares inside. Put the box across from the door and the awning next to the box. Leave one clear step inside the door. The bench and awning can each go beside your standing box or chest when there is a visible working side. Check the preview if a square turns red. [Trial hut](../Verification/MachineSystems/HousingTrail20261217/README.md).
+
 ## December 17 · Which camp has supplies?
 
-Use C on a camp box, then Manage box and Name this camp. Repeat to cycle names. The world map and arrival notes put each count beside its site. For two boxes at home, put a text label or color mark on each in your pack before setting them down. The name belongs to fittings that were present when you named the place. Picking up the last named piece can leave an unnamed site. [Two stops in Sill](../Verification/MachineSystems/HousingVisits20261217/README.md).
+Use C on a camp box, then Manage box and Name this camp. Repeat to cycle names. The world map and arrival notes put each count beside its site. For two boxes at home, put a text label or color mark on each in your pack before setting them down. The name belongs to fittings that were present when you named the place. Picking up the last named piece can leave an unnamed site. [Two stops in the clearing](../Verification/MachineSystems/HousingVisits20261217/README.md).
 
 ## December 17 · Refit a corner
 
-When a red corner suggests taking up the north panel, use C to take up that panel. Fit the corner first. If the straight gap then suggests a door, open it and check the preview again. Green means the next panel fits. [Sill repair](../Verification/MachineSystems/HousingRefit20261217/README.md).
+When a red corner suggests taking up the north panel, use C to take up that panel. Fit the corner first. If the straight gap then suggests a door, open it and check the preview again. Green means the next panel fits. [Corner repair](../Verification/MachineSystems/HousingRefit20261217/README.md).
 
 ## December 17 · Build with panels
 
-Choose **Build with panels** on a whole wall panel in the pack. Aim beside you. Green means you can place the panel. Red gives the reason. Confirm once per piece, then aim again or press Escape. The cursor stays on the last square. The count covers matching panels in your pack and drops after each success. C still works for a single panel. [Three panels in Sill](../Verification/MachineSystems/HousingBuild20261217/README.md).
+Choose **Build with panels** on a whole wall panel in the pack. Aim beside you. Green means you can place the panel. Red gives the reason. Confirm once per piece, then aim again or press Escape. The cursor stays on the last square. The count covers matching panels in your pack and drops after each success. C still works for a single panel. [Three panels in the clearing](../Verification/MachineSystems/HousingBuild20261217/README.md).
 
 ## December 17 · What is overhead?
 
@@ -38,7 +42,7 @@ Use C or Examine beside your installed fitting to check the walls from where you
 
 ## December 17 · A workshop against stone
 
-The same 5 by 5 Sill workshop used ten panels against rock or fifteen on grass. The north door opened, the same box fed the same bench and the condenser survived Continue. A walker squeezed out through one missing corner. Replacing it worked after lifting the next panel first. A dark edge remains unknown. [Workshop comparison](../Verification/MachineSystems/HousingRoom20261217/README.md).
+The same 5 by 5 field workshop used ten panels against rock or fifteen on grass. The north door opened, the same box fed the same bench and the condenser survived Continue. A walker squeezed out through one missing corner. Replacing it worked after lifting the next panel first. A dark edge remains unknown. [Workshop comparison](../Verification/MachineSystems/HousingRoom20261217/README.md).
 
 ## December 17 · A door between rocks
 
@@ -52,7 +56,7 @@ For the first door, compare a free gap, moving a panel, and opening a door witho
 
 ## December 16 baseline
 
-- At [Sill](../Verification/MachineSystems/PlacedCraftWith20261216/README.md), 8e0c608ef let the traveler make a tool from the box. During that turn the snake on the eastern hearth hit for 6. A useful comparison starts *before* the approach, with the hearth out of the way. Do not place a wall on an actor or an occupied hearth. Compare paths and legal attacks. A particular damage roll proves little.
+- At [the field workshop](../Verification/MachineSystems/PlacedCraftWith20261216/README.md), 8e0c608ef let the traveler make a tool from the box. During that turn the snake on the eastern hearth hit for 6. A useful comparison starts *before* the approach, with the hearth out of the way. Do not place a wall on an actor or an occupied hearth. Compare paths and legal attacks. A particular damage roll proves little.
 - In a second private branch at tick 4300 I supplied six salvaged timber, opened Craft with and browsed both ends of the list. The box, chest, hoe, haft and guard frame appeared. No wall panel appeared. These were existing stock and recipes with controlled timber, without an authored shelter.
 - A native trial on wild grass separated the controls. Loose timber blocked none of the three cell queries. A camp box blocked movement and left the cell non-wall. Stone wall blocked all three. Three new tests failed at the missing panel definition as expected. They cover retrieving the same piece and building beside the bench in both orders, then packing camp without removing a wall. The draft and XML live under the local verification run HousingPanel20261216. The trials ran in an isolated clone. This was the baseline before implementation.
 - Source review found that merely counting open neighbors misses a stranded work square. Test a narrow passage against rock before and after placing the second panel. Confirm the player can leave and return, the loaded porter can reach a permitted square, and neither can reach through a closed corner. Repeat after Continue. If the last exit would close, preview the refusal and leave the panel and turn intact.

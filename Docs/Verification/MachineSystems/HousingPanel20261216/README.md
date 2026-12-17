@@ -1,6 +1,6 @@
 # A movable timber wall beside a working bench
 
-December 17 · Sill · Private Apple M5 player
+December 17 · Overworld.12.9.0 · Private Apple M5 player
 
 Can I spend one piece of timber to put something between me and the clearing, finish a tool, then carry the wall on? Before this change, Craft with showed a chest and a camp box. Neither offered a way to block sight. An open camp lets me see the whole approach. This panel costs two actions to make and stand, cuts my own view as well, and leaves a way around it. A traveler can take it along. A builder can pack the camp while leaving the walls up.
 
@@ -12,7 +12,7 @@ Can I spend one piece of timber to put something between me and the clearing, fi
 
 ## What happened in play
 
-The comparison starts from the isolated Sill workshop at tick 4300. The bench stood south of the traveler and the box west. The test supplied six timber. Before the first action the test moved the two snakes on the north approach and eastern hearth to clear grass at (69,3) and (69,4). They remained live. Prior hits and lost-sight messages belong to the setup. No panel, item output or transaction was scripted.
+The comparison starts from the isolated field workshop at tick 4300. The bench stood south of the traveler and the box west. The test supplied six timber. Before the first action the test moved the two snakes on the north approach and eastern hearth to clear grass at (69,3) and (69,4). They remained live. Prior hits and lost-sight messages belong to the setup. No panel, item output or transaction was scripted.
 
 | Observation | Consequence |
 | --- | --- |

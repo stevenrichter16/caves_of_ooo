@@ -4,7 +4,7 @@ C and Examine at your nearby fitting describe your square. Look describes the sq
 
 ## Why carry the cloth?
 
-In a controlled Sill yard the same saved traveler had 28 HP and two actions before a sky-sari landed. An awning was in the pack. The sky-sari and cloth were supplied. Ordinary AI chose the traveler and committed the dive. Both branches began from the same saved mark, then used ordinary controls.
+In a controlled test yard the same saved traveler had 28 HP and two actions before a sky-sari landed. An awning was in the pack. The sky-sari and cloth were supplied. Ordinary AI chose the traveler and committed the dive. Both branches began from the same saved mark, then used ordinary controls.
 
 | Two waits | Set the awning one square south, then wait |
 | --- | --- |

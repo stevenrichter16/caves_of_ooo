@@ -1,4 +1,4 @@
-# Five fewer panels at Sill
+# Five fewer panels against rock
 
 **December 17 · private GameBootstrap player · Apple M5 Mac**
 
@@ -8,7 +8,7 @@ Use a straight run of three visible stone wall cells, build in front of the midd
 
 ## Same walk, different back wall
 
-The same Sill save supplied a clearing, a camp bench, a loaded camp box, a panel and preexisting supplies. Two snakes had been moved out of the way. For both branches a private harness supplied fourteen more panels and a door. One branch also received five ordinary StoneWall cells across the south edge. The bright hash marks below show those fixture rocks. This comparison measures placement and walking costs. Finding a naturally suitable site, harvesting and transport would change the total cost.
+The same field save supplied a clearing, a camp bench, a loaded camp box, a panel and preexisting supplies. Two snakes had been moved out of the way. For both branches a private harness supplied fourteen more panels and a door. One branch also received five ordinary StoneWall cells across the south edge. The bright hash marks below show those fixture rocks. This comparison measures placement and walking costs. Finding a naturally suitable site, harvesting and transport would change the total cost.
 
 Using keyboard inputs, pick up the box and bench, walk to 45,13, then use C and Set down around the perimeter. Leave the north opening until last. Install the door, fit the bench to the south, close the door and return to center. Each branch starts there at tick 4390. The 3 by 3 floor stays the same size.
 

@@ -1,14 +1,18 @@
+## December 17 · Room beside storage
+
+Compact storage and working space can coexist in a four-by-four hut in either order. Eleven panels, one door, a camp box and a shade awning are sufficient on a clear patch. Two orientations passed manual placement. Still to prove are the purchase, local materials, plan tools, more layouts, worker access and actual jobs. [Trial hut](Verification/MachineSystems/HousingTrail20261217/README.md).
+
 ## December 17 · Which camp has supplies?
 
-At the north exit of Sill the traveler could choose between two named stops by reading the real stocks from one area away. Taking one seed changed only Workshop. Taking up that stop moved the remaining seed with the box and removed the stop from the next map note. The walk home still led to the same enclosed room. [Two stops in Sill](Verification/MachineSystems/HousingVisits20261217/README.md).
+At the north edge of the clearing the traveler could choose between two named stops by reading the real stocks from one area away. Taking one seed changed only Workshop. Taking up that stop moved the remaining seed with the box and removed the stop from the next map note. The walk home still led to the same enclosed room. [Two stops in the clearing](Verification/MachineSystems/HousingVisits20261217/README.md).
 
 ## December 17 · Refit a corner
 
-A removable panel can make room to fit a corner. A door beside the remaining gap can reveal a way around it. These are local options. Only the normal placement check can approve the next piece. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).
+A removable panel can make room to fit a corner. A door beside the remaining gap can reveal a way around it. These are local options. Only the normal placement check can approve the next piece. [Corner repair](Verification/MachineSystems/HousingRefit20261217/README.md).
 
 ## December 17 · Build with panels
 
-The first shelter corner can be built from inside using three actual boards in three turns. Repositioning the cursor, an occupied square and cancellation cost nothing. The same parts were still there after Continue. A recovered piece and an unused one can serve in the same run. The cursor never substitutes a door or an unselected label. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).
+The first shelter corner can be built from inside using three actual boards in three turns. Repositioning the cursor, an occupied square and cancellation cost nothing. The same parts were still there after Continue. A recovered piece and an unused one can serve in the same run. The cursor never substitutes a door or an unselected label. [Three panels in the clearing](Verification/MachineSystems/HousingBuild20261217/README.md).
 
 ## December 17 · What is overhead?
 
@@ -20,7 +24,7 @@ The traveler can notice the opening in a wall, walk through and check the same w
 
 ## December 17 · A workshop against stone
 
-The player can save timber by using a suitable natural wall. Matched Sill workshops left the same bench, box and output. Opening a door and walking through a missing corner are distinct approaches. A shut door alone cannot certify a room, let alone a loaded route. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).
+The player can save timber by using a suitable natural wall. Matched field workshops left the same bench, box and output. Opening a door and walking through a missing corner are distinct approaches. A shut door alone cannot certify a room, let alone a loaded route. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).
 
 ## December 17 · Recover the door brace directly
 
@@ -32,11 +36,11 @@ I can close the workshop behind me with a full pack, brace the door with a carri
 
 ## December 17 · A movable wall at the workshop
 
-A portable wall now changes what is reachable and visible beside a workshop. The traveler could work from the adjacent box and leave a tool there. A porter still needs a legal path, authorization for specific supplies and a return route. This construction step changes no machine acceptance or freight terms. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).
+A portable wall now changes what is reachable and visible beside a workshop. The traveler could work from the adjacent box and leave a tool there. A porter still needs a legal path, authorization for specific supplies and a return route. This construction step changes no machine acceptance or freight terms. [Playtest in the clearing](Verification/MachineSystems/HousingPanel20261216/README.md).
 
 ## December 16 · Work from an open camp box
 
-The traveler can discover bench work by selecting a particular ingredient in a placed camp box. This supports workshops with full packs. Direct work here remains limited to eligible bench tools. A porter using the same materials needs a separate permission and delivery test. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
+The traveler can discover bench work by selecting a particular ingredient in a placed camp box. This supports workshops with full packs. Direct work here remains limited to eligible bench tools. A porter using the same materials needs a separate permission and delivery test. See [both bench results](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
 
 ## December 16 · Ingredients in carried storage
 

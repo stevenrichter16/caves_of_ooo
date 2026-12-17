@@ -1,14 +1,18 @@
+## December 17 · Room beside storage
+
+The order of placing a walkable bench or awning and a solid box or chest should not decide whether they fit together. The new placement case requires visible, installed player storage, no competing obstruction, usable access and a visible approach. Storage still blocks movement and detours. The work square remains walkable. No change to contracts, custody, time, machine dependencies or saved data. [Trial hut](Verification/MachineSystems/HousingTrail20261217/README.md).
+
 ## December 17 · Which camp has supplies?
 
-Map and arrival notes share the same per-site report. Each uses the existing held fittings. Counts reflect units in each box. Same-name sites get distinct local positions. Structure panels stay out of the grouping. A reserved lot is still subject to the normal rules at pickup. The report grants no access, changes no stock and starts no remote work. [Two stops in Sill](Verification/MachineSystems/HousingVisits20261217/README.md).
+Map and arrival notes share the same per-site report. Each uses the existing held fittings. Counts reflect units in each box. Same-name sites get distinct local positions. Structure panels stay out of the grouping. A reserved lot is still subject to the normal rules at pickup. The report grants no access, changes no stock and starts no remote work. [Two stops in the clearing](Verification/MachineSystems/HousingVisits20261217/README.md).
 
 ## December 17 · Refit a corner
 
-The builder can suggest lifting a neighboring panel or opening a door. It uses visible installed pieces, actual carry capacity and the normal door permission. It never speculates about a path behind the door. The physical placement check, save format and machine dependencies stay the same. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).
+The builder can suggest lifting a neighboring panel or opening a door. It uses visible installed pieces, actual carry capacity and the normal door permission. It never speculates about a path behind the door. The physical placement check, save format and machine dependencies stay the same. [Corner repair](Verification/MachineSystems/HousingRefit20261217/README.md).
 
 ## December 17 · Build with panels
 
-Repeated construction uses the direct placement rules and command for each physical piece. The builder pins the selected panel first, then matching pieces already in the pack. Installation history stays on each. A change in custody, damage or labeling interrupts the run. Choosing the next square costs nothing. No new stock ledger, building resource, recipe or machine dependency. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).
+Repeated construction uses the direct placement rules and command for each physical piece. The builder pins the selected panel first, then matching pieces already in the pack. Installation history stays on each. A change in custody, damage or labeling interrupts the run. Choosing the next square costs nothing. No new stock ledger, building resource, recipe or machine dependency. [Three panels in the clearing](Verification/MachineSystems/HousingBuild20261217/README.md).
 
 ## December 17 · What is overhead?
 
@@ -32,11 +36,11 @@ The portable door gains the ordinary door behavior only while installed. Its fra
 
 ## December 17 · A movable wall at the workshop
 
-Use a separate budget for physical building pieces. They retain individual ownership, movement and recovery, and stay out of automatic camp setup and packing. A single panel affects movement, sight and thrown objects. It conveys no room, roof, security or work permission. Count a usable approach before placing it and do not use out-of-sight detours as proof. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).
+Use a separate budget for physical building pieces. They retain individual ownership, movement and recovery, and stay out of automatic camp setup and packing. A single panel affects movement, sight and thrown objects. It conveys no room, roof, security or work permission. Count a usable approach before placing it and do not use out-of-sight detours as proof. [Playtest in the clearing](Verification/MachineSystems/HousingPanel20261216/README.md).
 
 ## December 16 · Work from an open camp box
 
-Keep a work offer tied to the selected stack, including when the item is a secondary input. Preview through the common catalog and reuse the existing bench payment and destination checks. A stored work offer carries no permission for a guest, no authority over other boxes and no extra turn after a pending transfer. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
+Keep a work offer tied to the selected stack, including when the item is a secondary input. Preview through the common catalog and reuse the existing bench payment and destination checks. A stored work offer carries no permission for a guest, no authority over other boxes and no extra turn after a pending transfer. See [both bench results](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
 
 ## December 16 · Ingredients in carried storage
 

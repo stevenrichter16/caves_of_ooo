@@ -1,0 +1,150 @@
+red  passed, failed, skipped  4 12 0  SHA256 4f4397e3d044b57700eaef152112f09ae7c82e792d6a93d98d00305c1b575c14
+green  passed, failed, skipped  16 0 0  SHA256 e9c35774425797123048a6e05bd6cd92cfd94d0df486f8ac4a3575bf9759bbd6
+focus  passed, failed, skipped  1325 0 0  SHA256 667e6ede6aee69c65433ade147da96ca61810b192765f9d7b5ade974d07cfd23
+latered  passed, failed, skipped  16 4 0  SHA256 90d53261531b1822305026afff08807ae249171d201672fb7577efca8362cd67
+lategreen  passed, failed, skipped  20 0 0  SHA256 eba3d095678fc64baaca6fbf464d52ae68ed1b0d8e58dd7022e379da2ebe96c6
+focus2  passed, failed, skipped  1329 0 0  SHA256 46f280a0282afb27e5e3ed8bc89d9461b1f77db313ba4a5fe8ea9196c76f3b92
+guardred  passed, failed, skipped  20 1 0  SHA256 4327ab4d4504df7b197a6215726505cab8ddf741e14be441595237420d81813e
+guardgreen  passed, failed, skipped  21 0 0  SHA256 7cd151ce2d68e8d9a57b285983071595a4cd0462f0330118467526c0de0417ef
+focus3  passed, failed, skipped  1330 0 0  SHA256 3ae03b7d29ffdece7adb1668343483f26681646a2b71a2f18892f53e9aa902ae
+Elapsed seconds 80.0579599
+Passed HousingTrailDoesNotMakeAllKitsFitAroundABox("CampBox")
+Passed HousingTrailDoesNotMakeAllKitsFitAroundABox("BaseChest")
+Passed HousingTrailDoesNotMakeAllKitsFitAroundABox("CampHearth")
+Passed HousingTrailDoesNotMakeAllKitsFitAroundABox("CampTrough")
+Passed HousingTrailRecheckAccessAtCommit("reserved")
+Passed HousingTrailRecheckAccessAtCommit("locked")
+Passed HousingTrailRecheckAccessAtCommit("handed over")
+Passed HousingTrailRecheckAccessAtCommit("no approach")
+Passed HousingTrailRecheckAccessAtCommit("new neighbor")
+Passed HousingTrailWithdrawsAnOldOfferWhenTheWorkAreaChanges("dark")
+Passed HousingTrailWithdrawsAnOldOfferWhenTheWorkAreaChanges("reserved")
+Passed HousingTrailWithdrawsAnOldOfferWhenTheWorkAreaChanges("changed hands")
+Passed HousingTrailWithdrawsAnOldOfferWhenTheWorkAreaChanges("locked")
+Passed HousingTrailWithdrawsAnOldOfferWhenTheWorkAreaChanges("hot")
+Passed HousingTrailWithdrawsAnOldOfferWhenTheWorkAreaChanges("second obstacle")
+Passed HousingTrailWithdrawsAnOldOfferWhenTheWorkAreaChanges("blind approaches")
+Passed HousingTrailWithdrawsAnOldOfferWhenTheWorkAreaChanges("occupied")
+Passed HousingTrailWorkBesideLoadedStorageInEitherOrder("CampAwning","CampBox")
+Passed HousingTrailWorkBesideLoadedStorageInEitherOrder("CampAwning","BaseChest")
+Passed HousingTrailWorkBesideLoadedStorageInEitherOrder("CampBench","CampBox")
+Passed HousingTrailWorkBesideLoadedStorageInEitherOrder("CampBench","BaseChest")
+
+First attempt. Box down, next C menu at (46,13). The only kit is a panel.
+You see the grass.
+Enter Select    Esc Back    F1 Details
+x
+examine
+a
+build unlit campfire
+b
+set down east [timber wall panel]
+
+Earlier, shade first
+before zone=Overworld.12.9.0 at=45,13 tick=4390 hp=28 drams=2
+ log: You take up camp box. log: Interact — choose a direction, or . for underfoot. log: You take up camp bench.
+place-44-12 4400 (45, 13) 1 ['rock=0']
+place-44-13 4410 (45, 13) 2 ['rock=0']
+place-44-14 4430 (45, 14) 3 ['rock=0']
+place-44-15 4440 (45, 14) 4 ['rock=0']
+place-45-12 4460 (45, 13) 5 ['rock=0']
+place-46-12 4480 (46, 13) 6 ['rock=0']
+place-47-12 4490 (46, 13) 7 ['rock=0']
+place-45-15 4510 (45, 14) 8 ['rock=0']
+place-46-15 4530 (46, 14) 9 ['rock=0']
+place-47-15 4540 (46, 14) 10 ['rock=0']
+place-47-14 4550 (46, 14) 11 ['rock=0']
+door 4570 (46, 13) 11 ['door=17619@47,13', 'closed=False', 'rock=0']
+cloth 4590 (46, 13) 11 ['door=17619@47,13', 'closed=True', 'rock=0']
+box 4600 (46, 13) 11 ['at=45,14', 'door=17619@47,13', 'closed=True', 'rock=0']
+interior menu ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+interior exam ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+again zone=Overworld.12.9.0 at=46,13 tick=4600 hp=28 drams=2
+ log: You set camp box down. log: Interact — choose a direction, or . for underfoot. log: Examined camp box.
+stowed menu ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+stowed exam ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+path zone=Overworld.12.9.0 at=48,13 tick=4630 hp=28 drams=2
+ log: You open the camp box. It contains 5 item(s). log: Interact — choose a direction, or . for underfoot. log: You open the door.
+done zone=Overworld.12.9.0 at=46,13 tick=4660 hp=28 drams=2
+ log: You open the door. log: Interact — choose a direction, or . for underfoot. log: You close the door.
+before zone=Overworld.12.9.0 at=45,13 tick=4390 hp=28 drams=2
+ log: You take up camp box. log: Interact — choose a direction, or . for underfoot. log: You take up camp bench.
+place-44-15 4410 (45, 14) 1 ['rock=0']
+place-45-15 4420 (45, 14) 2 ['rock=0']
+place-46-15 4440 (46, 14) 3 ['rock=0']
+place-47-15 4450 (46, 14) 4 ['rock=0']
+place-44-14 4470 (45, 14) 5 ['rock=0']
+place-44-13 4490 (45, 13) 6 ['rock=0']
+place-44-12 4500 (45, 13) 7 ['rock=0']
+place-47-14 4520 (46, 14) 8 ['rock=0']
+place-47-13 4540 (46, 13) 9 ['rock=0']
+place-47-12 4550 (46, 13) 10 ['rock=0']
+place-46-12 4560 (46, 13) 11 ['rock=0']
+door 4580 (45, 13) 11 ['door=17619@45,12', 'closed=False', 'rock=0']
+cloth 4600 (45, 13) 11 ['door=17619@45,12', 'closed=True', 'rock=0']
+box 4610 (45, 13) 11 ['at=46,14', 'door=17619@45,12', 'closed=True', 'rock=0']
+interior menu ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+interior exam ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+again zone=Overworld.12.9.0 at=45,13 tick=4610 hp=28 drams=2
+ log: You set camp box down. log: Interact — choose a direction, or . for underfoot. log: Examined camp box.
+stowed menu ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+stowed exam ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+path zone=Overworld.12.9.0 at=45,11 tick=4640 hp=28 drams=2
+ log: You open the camp box. It contains 5 item(s). log: Interact — choose a direction, or . for underfoot. log: You open the door.
+done zone=Overworld.12.9.0 at=45,13 tick=4670 hp=28 drams=2
+ log: You open the door. log: Interact — choose a direction, or . for underfoot. log: You close the door.
+
+Final, resume at seven panels, box first
+returning zone=Overworld.12.9.0 at=45,13 tick=4500 hp=28 drams=2
+ log: You set timber wall panel down. log: Interact — choose a direction, or . for underfoot. log: You set timber wall panel down.
+place-47-14 4520 (46, 14) 8 ['rock=0']
+place-47-13 4540 (46, 13) 9 ['rock=0']
+place-47-12 4550 (46, 13) 10 ['rock=0']
+place-46-12 4560 (46, 13) 11 ['rock=0']
+door 4580 (45, 13) 11 ['door=17619@45,12', 'closed=False', 'rock=0']
+boxfirst 4600 (45, 13) 11 ['at=46,14', 'door=17619@45,12', 'closed=True', 'rock=0']
+LIMIT 4600 pos=45,13 weight=80/80 pack=2700-WateringGrimoire
+awning 4610 (45, 13) 11 ['at=46,14', 'door=17619@45,12', 'closed=True', 'rock=0']
+interior menu ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+interior exam ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+load zone=Overworld.12.9.0 at=45,13 tick=4610 hp=28 drams=2
+ log: You set shade awning down. log: Interact — choose a direction, or . for underfoot. log: Examined camp box.
+path zone=Overworld.12.9.0 at=45,11 tick=4640 hp=28 drams=2
+ log: Examined camp box. log: Interact — choose a direction, or . for underfoot. log: You open the door.
+food zone=Overworld.12.9.0 at=45,13 tick=4680 hp=28 drams=2
+ log: Interact — choose a direction, or . for underfoot. log: You open the camp box. It contains 5 item(s). log: You take one lake perch from the camp box.
+shelter menu ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+shelter exam ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+last zone=Overworld.12.9.0 at=45,13 tick=4680 hp=28 drams=2
+ log: You take one lake perch from the camp box. log: Interact — choose a direction, or . for underfoot. log: Examined camp box.
+returning zone=Overworld.12.9.0 at=46,13 tick=4490 hp=28 drams=2
+ log: You set timber wall panel down. log: Interact — choose a direction, or . for underfoot. log: You set timber wall panel down.
+place-45-15 4510 (45, 14) 8 ['rock=0']
+place-46-15 4530 (46, 14) 9 ['rock=0']
+place-47-15 4540 (46, 14) 10 ['rock=0']
+place-47-14 4550 (46, 14) 11 ['rock=0']
+door 4570 (46, 13) 11 ['door=17619@47,13', 'closed=False', 'rock=0']
+boxfirst 4590 (46, 13) 11 ['at=45,14', 'door=17619@47,13', 'closed=True', 'rock=0']
+awning 4600 (46, 13) 11 ['at=45,14', 'door=17619@47,13', 'closed=True', 'rock=0']
+interior menu ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+interior exam ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+load zone=Overworld.12.9.0 at=46,13 tick=4600 hp=28 drams=2
+ log: You set shade awning down. log: Interact — choose a direction, or . for underfoot. log: Examined camp box.
+path zone=Overworld.12.9.0 at=48,13 tick=4630 hp=28 drams=2
+ log: Examined camp box. log: Interact — choose a direction, or . for underfoot. log: You open the door.
+food zone=Overworld.12.9.0 at=46,13 tick=4670 hp=28 drams=2
+ log: Interact — choose a direction, or . for underfoot. log: You open the camp box. It contains 5 item(s). log: You take one lake perch from the camp box.
+shelter menu ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+shelter exam ['Walls enclose this space. Overhead cover blocks dives where you stand.']
+last zone=Overworld.12.9.0 at=46,13 tick=4670 hp=28 drams=2
+ log: You take one lake perch from the camp box. log: Interact — choose a direction, or . for underfoot. log: Examined camp box.
+clean 4610 pos=45,13 weight=64/150 box=17597 at=46,14 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@45,12 closed=True panel=17604@44,15 panel=17605@45,15 panel=17606@46,15 panel=17607@47,15 panel=17608@44,14 panel=17609@44,13 panel=17610@44,12 panel=17611@47,14 panel=17612@47,13 panel=17613@47,12 panel=17614@46,12 overhead=True awning=17620@46,13
+east 4600 pos=46,13 weight=64/150 box=17597 at=45,14 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@47,13 closed=True panel=17604@44,12 panel=17605@44,13 panel=17606@44,14 panel=17607@44,15 panel=17608@45,12 panel=17609@46,12 panel=17610@47,12 panel=17611@45,15 panel=17612@46,15 panel=17613@47,15 panel=17614@47,14 overhead=True awning=17620@46,14
+northfinal 4610 pos=45,13 weight=64/80 box=17597 at=46,14 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@45,12 closed=True panel=17610@44,12 panel=17609@44,13 panel=17608@44,14 panel=17604@44,15 panel=17605@45,15 panel=17606@46,15 panel=17607@47,15 panel=17611@47,14 panel=17612@47,13 panel=17613@47,12 panel=17614@46,12 overhead=True awning=17620@46,13
+eastfinal 4600 pos=46,13 weight=64/150 box=17597 at=45,14 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@47,13 closed=True panel=17604@44,12 panel=17605@44,13 panel=17606@44,14 panel=17607@44,15 panel=17608@45,12 panel=17609@46,12 panel=17610@47,12 panel=17611@45,15 panel=17612@46,15 panel=17613@47,15 panel=17614@47,14 overhead=True awning=17620@46,14
+northfinalback 4680 pos=45,13 weight=65/80 box=17597 at=46,14 holds=17598-LakePerchx1,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@45,12 closed=True panel=17610@44,12 panel=17609@44,13 panel=17608@44,14 panel=17604@44,15 panel=17605@45,15 panel=17614@46,12 panel=17606@46,15 panel=17613@47,12 panel=17612@47,13 panel=17611@47,14 panel=17607@47,15 overhead=True awning=17620@46,13
+eastfinalback 4670 pos=46,13 weight=65/150 box=17597 at=45,14 holds=17598-LakePerchx1,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@47,13 closed=True panel=17604@44,12 panel=17605@44,13 panel=17606@44,14 panel=17607@44,15 panel=17608@45,12 panel=17611@45,15 panel=17609@46,12 panel=17612@46,15 panel=17610@47,12 panel=17614@47,14 panel=17613@47,15 overhead=True awning=17620@46,14
+northfinallast 4680 pos=45,13 weight=65/80 box=17597 at=46,14 holds=17598-LakePerchx1,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@45,12 closed=True panel=17610@44,12 panel=17609@44,13 panel=17608@44,14 panel=17604@44,15 panel=17605@45,15 panel=17614@46,12 panel=17606@46,15 panel=17613@47,12 panel=17612@47,13 panel=17611@47,14 panel=17607@47,15 overhead=True awning=17620@46,13
+eastfinallast 4670 pos=46,13 weight=65/150 box=17597 at=45,14 holds=17598-LakePerchx1,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@47,13 closed=True panel=17604@44,12 panel=17605@44,13 panel=17606@44,14 panel=17607@44,15 panel=17608@45,12 panel=17611@45,15 panel=17609@46,12 panel=17612@46,15 panel=17610@47,12 panel=17614@47,14 panel=17613@47,15 overhead=True awning=17620@46,14
+
+Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]

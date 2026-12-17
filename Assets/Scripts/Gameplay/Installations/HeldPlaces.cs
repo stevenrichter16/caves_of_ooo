@@ -86,7 +86,7 @@ namespace CavesOfOoo.Core
     {
         public readonly List<string> Reasons = new List<string>(2);
         internal Entity PumpIntakeSource;
-        internal bool UsesStoneBacking;
+        internal bool RequiresApproach;
         /// <summary>True when the protection-capability check ran. It is dormant until protection tags exist, and a preview must never claim it checked when it did not.</summary>
         public bool ProtectedNearChecked;
         public bool Ok => Reasons.Count == 0;
@@ -194,7 +194,7 @@ namespace CavesOfOoo.Core
                         }
                         else if (result.Ok && !KeepsAccess(zone, cell, fixture)) result.Reasons.Add(Passage);
                     }
-                    else if (!NeighboursOpen(zone, x, y, spec.Solid, fixture, spec.GroundClass == ShoreGround, null, out result.UsesStoneBacking))
+                    else if (!NeighboursOpen(zone, x, y, spec.Solid, fixture, spec.GroundClass == ShoreGround, null, out result.RequiresApproach))
                         result.Reasons.Add(OpenNeighbours);
                 }
                 // 5. edge margin
@@ -426,11 +426,33 @@ namespace CavesOfOoo.Core
             return AxisFree(zone, cell, 0, self) || AxisFree(zone, cell, 1, self);
         }
 
-        static bool NeighboursOpen(Zone zone, int x, int y, bool solid, Entity self, bool shore, Cell intakeSource, out bool byStone)
+        // A walkable fitting may share an edge with usable storage. Do not make
+        // the box itself passable to movement, door checks or detour searches.
+        static bool BesideStorage(Zone zone, Cell neighbor, Entity work)
+        {
+            if (work?.GetPart<PackableFixturePart>() is not { } kit
+                || kit.Kind is not (CampKinds.Awning or CampKinds.Bench)
+                || PackableFixtureRegistry.Get(kit.Kind)?.Blueprint != work.BlueprintName
+                || !RouteWorkMenu.Visible(neighbor)) return false;
+            foreach (var e in neighbor.Occupants)
+            {
+                if (e == work || e?.GetPart<PackableFixturePart>() is not { } part
+                    || part.Kind is not (CampKinds.Box or CampKinds.Chest)
+                    || PackableFixtureRegistry.Get(part.Kind)?.Blueprint != e.BlueprintName) continue;
+                return HeldFixtureActions.IsPlayerHeld(e)
+                    && WorldResourceActions.DisclosedGroundOccupant(e, zone, neighbor)
+                    && e.GetPart<ContainerPart>() is { IsLocked: false }
+                    && !LocalPorterReservationPart.Blocks(e)
+                    && !BlocksWithoutCreatures(neighbor, e);
+            }
+            return false;
+        }
+
+        static bool NeighboursOpen(Zone zone, int x, int y, bool solid, Entity self, bool shore, Cell intakeSource, out bool requiresApproach)
         {
             bool compact = Compact(self);
-            bool byPanel = false;
-            byStone = false;
+            bool byPanel = false, byStone = false;
+            requiresApproach = false;
             for (int dx = -1; dx <= 1; dx++)
                 for (int dy = -1; dy <= 1; dy++)
                 {
@@ -446,13 +468,16 @@ namespace CavesOfOoo.Core
                     if (Hazard(zone, n, self)) return false;
                     if (BlocksWithoutCreatures(n, self, compact))
                     {
-                        if (!compact || !AlongStoneFace(zone, x, y, dx, dy)) return false;
-                        byStone = true;
+                        if (!solid && BesideStorage(zone, n, self)) requiresApproach = true;
+                        else if (compact && AlongStoneFace(zone, x, y, dx, dy)) byStone = true;
+                        else return false;
                     }
                     if (compact && solid && n.Occupants.Any(PackableFixturePart.IsStructure)) byPanel = true;
                 }
             var target = zone.GetCell(x, y);
-            if (byStone)
+            // Recheck both kinds of backing after action observers run.
+            requiresApproach |= byStone;
+            if (requiresApproach)
             {
                 if (target.IsInterior || !RouteWorkMenu.Visible(target) || !Cardinal.Any(d =>
                     Approach(zone, x + d.dx, y + d.dy, self, target, walkableKit: !solid))) return false;

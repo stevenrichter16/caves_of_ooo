@@ -1,6 +1,6 @@
 # Which camp has supplies?
 
-In a private Sill playtest, Home was a workshop with a bench and a box. Workshop was the name given to a second box on a dry bank, ten rows north. The traveler could walk between them.
+In a private field playtest, Home was a workshop with a bench and a box. Workshop was the name given to a second box on a dry bank, ten rows north. The traveler could walk between them.
 
 The map listed the camps by position, then the box counts by item ID. In this example the two lists were in opposite orders. Empty boxes dropped out of the second list altogether. Now each count stays with its place. When several fittings share a room, marks identify the boxes. A name shared by two camps gets a local coordinate to distinguish them.
 

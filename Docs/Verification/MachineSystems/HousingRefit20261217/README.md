@@ -1,6 +1,6 @@
 # Putting a corner back
 
-The traveler was standing inside a workshop in Sill. They had removed a corner panel to get out to the yard. A warning to leave a way around the wall gave little help with getting it back in place.
+The traveler was standing inside a workshop in the clearing. They had removed a corner panel to get out to the yard. A warning to leave a way around the wall gave little help with getting it back in place.
 
 | Northwest corner | North after fitting the corner | North after opening the door |
 | --- | --- | --- |
@@ -19,4 +19,4 @@ In a second run from the same gap the traveler opened the door first, lifted nor
 
 Independent review caught two risks. A dropped panel might be mistaken for a wall. A hidden object could change the door hint if the builder checked whether the door could be lifted. The final preview requires installed pieces and checks normal opening permission. A disclosed obstruction suppresses the door tip. Loose, unseen, foreign, overweight, locked, spiked and braced cases are in the [test and play record](proof.txt). The controller offered B on red, A and B on green. A held press placed one panel. Red no longer instructs a player to confirm. Independent source and replay review found no remaining blocker.
 
-The isolated Apple M5 player used a previous Sill setup with supplied stock and two snakes moved away. This was a construction exercise. No claim about defense, a roof, hostile play or other hardware. A separate copy of the existing traveler continued and resaved with matching progress, carried stacks, equipment and tempering. The four protected originals matched. No new public app or full regression.
+The isolated Apple M5 player used a previous field setup with supplied stock and two snakes moved away. This was a construction exercise. No claim about defense, a roof, hostile play or other hardware. A separate copy of the existing traveler continued and resaved with matching progress, carried stacks, equipment and tempering. The four protected originals matched. No new public app or full regression.

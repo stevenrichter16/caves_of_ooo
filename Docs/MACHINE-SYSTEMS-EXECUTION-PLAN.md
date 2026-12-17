@@ -1,18 +1,22 @@
+## December 17 · Room beside storage
+
+The small hut works on grass in both tested orientations. The player halted at seven panels, continued building, closed the door, set the box down before the cloth, saved, returned, walked out and back, and took one perch. Keep the straight rear wall in one continuous pass. Establish a useful plan and a choice of real materials before enabling kit sales. Neither sale nor automated layout is delivered here. [Trial hut](Verification/MachineSystems/HousingTrail20261217/README.md).
+
 ## December 17 · Which camp has supplies?
 
-The traveler made a second box from four timber, named a separate stop, walked north out of Sill, read the map and walked home. A partial withdrawal, a reload, packing up the second stop, carrying its contents back and labeling the two boxes worked. The nine-panel connection was checked in native tests. Next prove the small trail hut and rotated layouts with real pieces before selling one. Kit commerce and new worker services remain open. [Two stops in Sill](Verification/MachineSystems/HousingVisits20261217/README.md).
+The traveler made a second box from four timber, named a separate stop, walked north from the clearing, read the map and walked home. A partial withdrawal, a reload, packing up the second stop, carrying its contents back and labeling the two boxes worked. The nine-panel connection was checked in native tests. Next prove the small trail hut and rotated layouts with real pieces before selling one. Kit commerce and new worker services remain open. [Two stops in the clearing](Verification/MachineSystems/HousingVisits20261217/README.md).
 
 ## December 17 · Refit a corner
 
-Two refusals in one Sill repair now give different advice. After the corner and the last straight panel, Continue kept the room enclosed. The visible detour rule still applies. Next check the supplies reported for two named camps in one area. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).
+Two refusals while refitting the same corner now give different advice. After the corner and the last straight panel, Continue kept the room enclosed. The visible detour rule still applies. Next check the supplies reported for two named camps in one area. [Corner repair](Verification/MachineSystems/HousingRefit20261217/README.md).
 
 ## December 17 · Build with panels
 
-Repeated wall placement starts from the selected pack panel. The player built a corner, saved, returned, bumped the wall, lifted a piece and replaced it. Confirming twice on the same square did not use a second panel. The first mouse run failed with legacy pointer state. Matching the pack’s pointer source fixed the east and southeast clicks. Revisit the northwest corner refusal separately. Travel between two named sites, kits, visits and paid processing remain open. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).
+Repeated wall placement starts from the selected pack panel. The player built a corner, saved, returned, bumped the wall, lifted a piece and replaced it. Confirming twice on the same square did not use a second panel. The first mouse run failed with legacy pointer state. Matching the pack’s pointer source fixed the east and southeast clicks. Revisit the northwest corner refusal separately. Travel between two named sites, kits, visits and paid processing remain open. [Three panels in the clearing](Verification/MachineSystems/HousingBuild20261217/README.md).
 
 ## December 17 · What is overhead?
 
-The Sill workroom, exposed threshold, moved cloth and recovered kit were checked in private play. A supplied sky-sari marked a traveler in an open yard. From the same mark, two waits ended in a lethal hit. One turn pitching the awning and one wait left all 28 HP. The traveler copy survived Continue and a resave. No public package change. Next, make it easier to place several panels without losing track of which one will be used. Corner guidance, travel, two named homes and the rest of housing remain open. [Cover and a marked dive](Verification/MachineSystems/HousingCover20261217/README.md).
+The field workroom, exposed threshold, moved cloth and recovered kit were checked in private play. A supplied sky-sari marked a traveler in an open yard. From the same mark, two waits ended in a lethal hit. One turn pitching the awning and one wait left all 28 HP. The traveler copy survived Continue and a resave. No public package change. Next, make it easier to place several panels without losing track of which one will be used. Corner guidance, travel, two named homes and the rest of housing remain open. [Cover and a marked dive](Verification/MachineSystems/HousingCover20261217/README.md).
 
 ## December 17 · Check the walls from inside
 
@@ -20,7 +24,7 @@ The local wall readout uses live sight and positions after loading. The first pa
 
 ## December 17 · A workshop against stone
 
-At Sill a bench, box and working north door fit both perimeters. Stone saved five panels and nine building and walking turns. The traveler made a condenser and walked through a missing corner. Opening the door alone did not make that corner replaceable. The player had to lift the adjoining panel, replace the corner and restore its neighbor. Next show the gap without disclosing hidden terrain. Keep the actual detour check. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).
+In the clearing a bench, box and working north door fit both perimeters. Stone saved five panels and nine building and walking turns. The traveler made a condenser and walked through a missing corner. Opening the door alone did not make that corner replaceable. The player had to lift the adjoining panel, replace the corner and restore its neighbor. Next show the gap without disclosing hidden terrain. Keep the actual detour check. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).
 
 ## December 17 · Recover the door brace directly
 
@@ -32,11 +36,11 @@ A working door now fits a rock gap. The next friction is removing a brace from t
 
 ## December 17 · A movable wall at the workshop
 
-One timber now makes a movable wall. It kept a straight throw out and left a working bench and camp box usable. Two fresh loads retained the panel standing and carried. The traveler copy matched. The private Mac run had 1,338 focused passes and one skipped generator. Next prove an operable doorway against rock. The public Mac is unchanged. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).
+One timber now makes a movable wall. It kept a straight throw out and left a working bench and camp box usable. Two fresh loads retained the panel standing and carried. The traveler copy matched. The private Mac run had 1,338 focused passes and one skipped generator. Next prove an operable doorway against rock. The public Mac is unchanged. [Playtest in the clearing](Verification/MachineSystems/HousingPanel20261216/README.md).
 
 ## December 16 · Work from an open camp box
 
-Craft with from the opened camp box now reaches the existing eight bench jobs. The selected clay, stored condenser, carried nozzle and one-turn cost were checked in a private Mac player. 1,156 focused passes. No public rebuild. The next assignment is physical housing, starting with a movable wall that preserves access to this work spot. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
+Craft with from the opened camp box now reaches the existing eight bench jobs. The selected clay, stored condenser, carried nozzle and one-turn cost were checked in a private Mac player. 1,156 focused passes. No public rebuild. The next assignment is physical housing, starting with a movable wall that preserves access to this work spot. See [both bench results](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
 
 ## December 16 · Ingredients in carried storage
 

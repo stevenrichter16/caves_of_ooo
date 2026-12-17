@@ -1,6 +1,6 @@
 # Craft with supplies in a placed camp box
 
-December 16 · Sill · Private Mac player
+December 16 · Overworld.12.9.0 · Private Mac player
 
 Could someone with a full pack see what fire clay makes, pick one of two separate pieces and actually use it where it sits? The earlier box menu offered two jobs. Opening the box lost that clue and the traveler could not take the clay at capacity. Keeping only that shortcut would suit a returning player who knows what to make. Automatically taking materials would fail at the weight limit.
 
