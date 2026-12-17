@@ -1,3 +1,7 @@
+## December 16 · Work from an open camp box
+
+The traveler can discover bench work by selecting a particular ingredient in a placed camp box. This supports workshops with full packs. Direct work here remains limited to eligible bench tools. A porter using the same materials needs a separate permission and delivery test. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
+
 ## December 16 · Ingredients in carried storage
 
 Travelers can explore work from supplies inside a carried container and decide which stack to unpack. The storage transfer and the work remain separate. This adds no station access or unlock. See [the camp box playtest](Verification/MachineSystems/StoredCraftWith20261216/README.md).

@@ -41,8 +41,7 @@ namespace CavesOfOoo.Rendering
             && item.GetPart<ReserveYieldPart>()?.Released != false && !CraftingMarkPart.IsMarked(item);
 
         private IEnumerable<InventoryAction> IngredientRecipes(Entity item) =>
-            PackRecipeCatalog.Build(EntityFactory).Actions.Where(reference =>
-                PackRecipeRequirements.UsesIngredient(EntityFactory, PlayerEntity, reference, item));
+            PackRecipeRequirements.ForIngredient(EntityFactory, PlayerEntity, item);
 
         private void BeginCraftWith(Entity item, StoredIngredient stored = null)
         {

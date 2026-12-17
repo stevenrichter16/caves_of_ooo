@@ -156,6 +156,111 @@ namespace CavesOfOoo.Core
         internal static bool IsCommand(string command)=>command?.StartsWith(Prefix,StringComparison.Ordinal)==true;
         static string Label(CavesOfOoo.Data.EntityFactory factory,string blueprint)
             =>factory.Blueprints[blueprint].Parts.TryGetValue("Render",out var p) && p.TryGetValue("DisplayName",out var name)?name:blueprint;
+        // Both entry points offer the same destinations, capacity checks and costs.
+        static InventoryAction ToolChoice(MaterialProcessPlan plan, Func<bool, string> register)
+        {
+            var factory = plan.Factory;
+            var definition = plan.Definition;
+            string name = definition.ActionText;
+            string ingredients = definition.InputCount + " " + Label(factory, definition.SourceBlueprint)
+                + string.Concat(definition.AdditionalInputBlueprints.Select((bp, i) => " + " + definition.AdditionalInputCounts[i] + " " + Label(factory, bp)));
+            string supplies = $"One turn. Use {ingredients} from the {plan.StockName}. ";
+            var choices = new InventoryActionList();
+            InventoryAction Option(bool store)
+            {
+                int weight = plan.StoredToolWeight;
+                if (!plan.RoomForTool(store))
+                    return choices.AddDisabled("box-work", name, store ? "box-tool-full" : "tool-pack-full",
+                        !plan.RoomForTool(!store) ? $"Free {weight} lb in your pack or one slot in the {plan.StockName}."
+                        : store ? $"Make one free slot in the {plan.StockName} or choose Pack."
+                            : $"The tool weighs {weight} lb. Free space in your pack or choose Camp box.", '\0', 19);
+                var token = register(store);
+                if (token == null) return null;
+                string destination = store ? $"Leave the finished tool in the {plan.StockName}."
+                    : $"Put the tool in your pack (+{weight} lb).";
+                return choices.AddActionWithHint("box-work", name, Prefix + token,
+                    supplies + destination, '\0', 19, false, ActionTime.OneAction);
+            }
+            var pack = Option(false);
+            var leave = Option(true);
+            if (pack == null || leave == null) return null;
+            // Keep Pack first when possible. A full pack still gets
+            // an explicit, visible destination before confirmation.
+            var options = new[] { ("Pack", pack), ("Camp box", leave) };
+            if (pack.IsDisabled && !leave.IsDisabled) Array.Reverse(options);
+            return options[0].Item2.WithWorldMenuOptions(name, options);
+        }
+
+        // A recipe opened on a particular stack must keep its own quotes. The
+        // ordinary box menu can have a simultaneous quote for another stack.
+        internal sealed class Ingredient
+        {
+            readonly MaterialProcessStock stock;
+            readonly Entity actor, item;
+            readonly Zone zone;
+            readonly int count;
+            readonly string label, boxName;
+            readonly Dictionary<string, MaterialProcessService.Quote> quotes = new();
+
+            internal Ingredient(MaterialProcessStock stock, Entity actor, Zone zone, Entity item)
+            {
+                this.stock = stock;
+                this.actor = actor;
+                this.zone = zone;
+                this.item = item;
+                count = item.GetPart<StackerPart>()?.StackCount ?? 1;
+                label = StorageLabels.ChoiceName(item, false);
+                boxName = stock.DisplayName;
+            }
+
+            internal bool Current(Entity selected, Entity viewer, Zone scene)
+                => viewer == actor && scene == zone && selected == item && !MaterialProcessService.IsProtected(stock.Box)
+                    && stock.ToolBoxAccessible() && stock.Contains(item) && stock.Available(item)
+                    && count == (item.GetPart<StackerPart>()?.StackCount ?? 1)
+                    && label == StorageLabels.ChoiceName(item, false) && boxName == stock.DisplayName;
+
+            internal InventoryAction Offer(string recipe)
+            {
+                var factory = ForgePart.Factory;
+                var def = MaterialProcessRegistry.Get(recipe);
+                if (factory == null || def == null || !MaterialProcessPlan.SingleStoredTool(factory, def)) return null;
+                foreach (var source in stock.Container.Contents)
+                {
+                    if (source.BlueprintName != def.SourceBlueprint
+                        || item.BlueprintName == def.SourceBlueprint && source != item) continue;
+                    var plan = MaterialProcessPlan.TryCreateFromStock(actor, source, recipe, zone, factory, stock, item);
+                    if (plan == null || !plan.ToolStockAccessible()
+                        || source != item && !plan.ExtraInputs.Any(i => i.Takes.Any(t => t.Owner == item))) continue;
+                    return ToolChoice(plan, store =>
+                    {
+                        var quote = MaterialProcessService.TryQuote(plan, storeTool: store);
+                        if (quote == null) return null;
+                        string token = Guid.NewGuid().ToString("N");
+                        quotes.Add(token, quote);
+                        return token;
+                    });
+                }
+                return null;
+            }
+
+            internal bool Make(InventoryAction action)
+            {
+                if (action == null || action.IsDisabled || !IsCommand(action.Command) || !Current(item, actor, zone)) return false;
+                string token = action.Command.Substring(Prefix.Length);
+                if (!quotes.TryGetValue(token, out var quote) || !quote.Current() || !quote.Plan.ToolStockAccessible()) return false;
+                quotes.Clear();
+                // Hand the exact offer to the normal one-use inventory command.
+                var menu = Menus.GetValue(stock.Box, _ => new Menu());
+                menu.Quotes.Add(token, quote);
+                try
+                {
+                    var command = new Inventory.Commands.PerformInventoryActionCommand(stock.Box, action.Command);
+                    return InventorySystem.ExecuteCommand(command, actor, zone).Success;
+                }
+                finally { menu.Quotes.Remove(token); }
+            }
+        }
+
         internal static bool Handle(Entity box,GameEvent e)
         {
             if(e.ID!="GetInventoryActions" && e.ID!="InventoryAction")return true;
@@ -178,46 +283,13 @@ namespace CavesOfOoo.Core
                         if (plan == null) continue;
                         if (plan.StoredToolWeight >= 0)
                         {
-                            if (plan.ToolStockAccessible()) AddToolChoice(plan);
+                            if (plan.ToolStockAccessible() && e.GetParameter<InventoryActionList>("Actions") is {} actions
+                                && ToolChoice(plan, store => Token(plan, false, store)) is {} choice)
+                                actions.Actions.Add(choice);
                             continue;
                         }
                         AddChoice(plan, false);
                         if (plan.CanKeepGritInStock()) AddChoice(plan, true);
-                    }
-
-                    void AddToolChoice(MaterialProcessPlan plan)
-                    {
-                        var actions = e.GetParameter<InventoryActionList>("Actions");
-                        if (actions == null) return;
-                        var definition = plan.Definition;
-                        string name = definition.ActionText;
-                        string ingredients = definition.InputCount + " " + Label(factory, definition.SourceBlueprint)
-                            + string.Concat(definition.AdditionalInputBlueprints.Select((bp, i) => " + " + definition.AdditionalInputCounts[i] + " " + Label(factory, bp)));
-                        string supplies = $"One turn. Use {ingredients} from the {plan.StockName}. ";
-                        var choices = new InventoryActionList();
-                        InventoryAction Option(bool store)
-                        {
-                            int weight = plan.StoredToolWeight;
-                            if (!plan.RoomForTool(store))
-                                return choices.AddDisabled("box-work", name, store ? "box-tool-full" : "tool-pack-full",
-                                    !plan.RoomForTool(!store) ? $"Free {weight} lb in your pack or one slot in the {plan.StockName}."
-                                    : store ? $"Make one free slot in the {plan.StockName} or choose Pack."
-                                        : $"The tool weighs {weight} lb. Free space in your pack or choose Camp box.", '\0', 19);
-                            var token = Token(plan, false, store);
-                            if (token == null) return null;
-                            string destination = store ? $"Leave the finished tool in the {plan.StockName}."
-                                : $"Put the tool in your pack (+{weight} lb).";
-                            return choices.AddActionWithHint("box-work", name, Prefix + token,
-                                supplies + destination, '\0', 19, false, ActionTime.OneAction);
-                        }
-                        var pack = Option(false);
-                        var leave = Option(true);
-                        if (pack == null || leave == null) return;
-                        // Keep Pack first when possible. A full pack still gets
-                        // an explicit, visible destination before confirmation.
-                        var options = new[] { ("Pack", pack), ("Camp box", leave) };
-                        if (pack.IsDisabled && !leave.IsDisabled) Array.Reverse(options);
-                        actions.Actions.Add(options[0].Item2.WithWorldMenuOptions(name, options));
                     }
 
                     string Token(MaterialProcessPlan plan, bool keepGrit, bool storeTool)

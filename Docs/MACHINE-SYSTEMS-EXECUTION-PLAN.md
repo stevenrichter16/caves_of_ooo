@@ -1,3 +1,7 @@
+## December 16 · Work from an open camp box
+
+Craft with from the opened camp box now reaches the existing eight bench jobs. The selected clay, stored condenser, carried nozzle and one-turn cost were checked in a private Mac player. 1,156 focused passes. No public rebuild. The next assignment is physical housing, starting with a movable wall that preserves access to this work spot. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
+
 ## December 16 · Ingredients in carried storage
 
 Craft with now covers accessible contents in four carried storage types. A preview cannot spend pack substitutes. The player decides whether to move the stack and review the selected recipe. Keep ground storage and in-place payment separate. See [the camp box playtest](Verification/MachineSystems/StoredCraftWith20261216/README.md).

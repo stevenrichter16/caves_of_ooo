@@ -23,6 +23,9 @@ namespace CavesOfOoo.Core
 
         // Read the very same input predicates as the requirements pane. In
         // discovery mode no stock is pooled, no quote is opened and no recipe is learned.
+        internal static IEnumerable<InventoryAction> ForIngredient(EntityFactory factory, Entity actor, Entity item)
+            => PackRecipeCatalog.Build(factory).Actions.Where(row => UsesIngredient(factory, actor, row, item));
+
         internal static bool UsesIngredient(EntityFactory factory, Entity actor, InventoryAction action, Entity item)
         {
             if (item == null || action?.RecipeId == null) return false;

@@ -110,9 +110,9 @@ namespace CavesOfOoo.Core
 
         private static string RecipeRequirements(CavesOfOoo.Data.EntityFactory factory, MaterialProcessDefinition definition)
         {
-            string source = definition.InputCount + " × " + Label(factory, definition.SourceBlueprint);
+            string source = definition.InputCount + " " + Label(factory, definition.SourceBlueprint);
             var supplies = definition.AdditionalInputBlueprints.Select((bp, i) =>
-                definition.AdditionalInputCounts[i] + " × " + Label(factory, bp));
+                definition.AdditionalInputCounts[i] + " " + Label(factory, bp));
             string work = definition.WorkKind switch
             {
                 "ForgeCold" => AnvilPointWorkReceipt.Supports(definition)

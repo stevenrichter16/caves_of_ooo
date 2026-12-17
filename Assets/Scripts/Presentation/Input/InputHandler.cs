@@ -2153,9 +2153,7 @@ namespace CavesOfOoo.Rendering
 
         private void ClosePickup()
         {
-            bool pickedUpAny = PickupUI != null && PickupUI.PickedUpAny;
-
-            if (pickedUpAny)
+            if (PickupUI != null && PickupUI.TurnPending)
                 EndTurnAndProcess();
 
             _inputState = InputState.Normal;

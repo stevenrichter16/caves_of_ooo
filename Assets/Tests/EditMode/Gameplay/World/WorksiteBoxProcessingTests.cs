@@ -31,6 +31,196 @@ namespace CavesOfOoo.Tests
             var item=Factory.CreateEntity(blueprint);Assert.NotNull(item);item.GetPart<StackerPart>().StackCount=count;
             Assert.True(box.GetPart<ContainerPart>().AddItem(item));return item;
         }
+        // Drive the opened holder's actual selection. Keep the tests independent
+        // of alphabetical grouping and any particular row number.
+        CavesOfOoo.Rendering.PickupUI picker;
+        [TearDown] public void CloseBoxPicker()
+        {
+            if (picker != null) UnityEngine.Object.DestroyImmediate(picker.gameObject);
+        }
+
+        const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        object InvokePicker(string name, params object[] args)
+        {
+            var method = picker.GetType().GetMethod(name, Private);
+            Assert.NotNull(method, "Missing opened box action " + name);
+            return method.Invoke(picker, args);
+        }
+        object PickerField(string name) => picker.GetType().GetField(name, Private).GetValue(picker);
+        bool Pending => (bool)picker.GetType().GetProperty("TurnPending", Private).GetValue(picker);
+
+        void OpenOn(Entity box, Entity item)
+        {
+            if (picker == null) picker = new GameObject("Camp box test").AddComponent<CavesOfOoo.Rendering.PickupUI>();
+            picker.PlayerEntity = Actor;
+            picker.CurrentZone = Zone;
+            var contents = box.GetPart<ContainerPart>().Contents;
+            picker.Open(contents, box);
+            var rows = (System.Collections.Generic.List<(string,int,int)>)PickerField("_storageRows");
+            Assert.True(contents.Contains(item), "Select a physical stack, not a merged-away donor.");
+            int selected = rows.FindIndex(row => row.Item2 == contents.IndexOf(item));
+            Assert.GreaterOrEqual(selected, 0);
+            InvokePicker("HighlightRow", selected);
+            InvokePicker("Render");
+        }
+
+        void PickProduct(string id)
+        {
+            var recipes = (System.Collections.Generic.List<InventoryAction>)PickerField("_boxRecipes");
+            int index = recipes.FindIndex(recipe => recipe.RecipeId == id);
+            Assert.GreaterOrEqual(index, 0, id);
+            InvokePicker("SelectBoxRecipe", index);
+        }
+
+        void CommitProduct() => InvokePicker("ConfirmBoxRecipe", KeyCode.Return);
+        Entity InstallBench()
+        {
+            var bench = Place("CampBench", 10, 11);
+            bench.AddPart(new InstallablePart { Mode = InstallablePart.Portable, State = InstallablePart.Installed });
+            return bench;
+        }
+
+        [TestCase("make_hand_pump")] [TestCase("make_hand_sieve")] [TestCase("make_cargo_sled")]
+        [TestCase("make_hand_bellows")] [TestCase("make_field_haft_bellows")]
+        [TestCase("make_hearth_nozzle")] [TestCase("make_discharge_rod")] [TestCase("make_steam_condenser")]
+        public void PlacedCraftWithEveryInputLeadsToTheSamePhysicalJob(string id)
+        {
+            var box = Box();
+            InstallBench();
+            var definition = MaterialProcessRegistry.Get(id);
+            var contents = box.GetPart<ContainerPart>().Contents;
+            Stock(box, definition.SourceBlueprint, definition.InputCount);
+            for (int i = 0; i < definition.AdditionalInputCounts.Count; i++)
+            {
+                var extra = Factory.CreateEntity(definition.AdditionalInputBlueprints[i]);
+                if (extra.GetPart<StackerPart>() is { } stack) stack.StackCount = definition.AdditionalInputCounts[i];
+                Assert.True(box.GetPart<ContainerPart>().AddItem(extra));
+            }
+            var before = contents.ToArray();
+            int weight = Pack.MaxWeight = Pack.GetCarriedWeight();
+            foreach (var item in before)
+            {
+                OpenOn(box, item);
+                int selected = (int)PickerField("_cursorIndex");
+                Assert.True((bool)InvokePicker("OpenBoxRecipes"), id + " / " + item.BlueprintName);
+                PickProduct(id);
+                StringAssert.Contains("Leave the finished tool", picker.SelectedDecisionDetails());
+                InvokePicker("ChangeBoxDestination", 1);
+                CommitProduct();
+                Assert.False(Pending);
+                Assert.True(picker.IsOpen);
+                CollectionAssert.AreEqual(before, contents);
+                InvokePicker("BackFromBoxRecipes");
+                Assert.AreEqual(selected, PickerField("_cursorIndex"));
+                Assert.False(Pending);
+            }
+            Assert.True((bool)InvokePicker("OpenBoxRecipes"));
+            PickProduct(id);
+            CommitProduct();
+            Assert.True(Pending);
+            Assert.False(picker.IsOpen);
+            Assert.AreEqual(definition.OutputBlueprints.Single(), contents.Single().BlueprintName);
+            Assert.AreEqual(weight, Pack.GetCarriedWeight());
+            CommitProduct();
+            Assert.AreEqual(1, contents.Count);
+        }
+
+        [TestCase("make_steam_condenser", false)]
+        [TestCase("make_steam_condenser", true)]
+        [TestCase("make_hearth_nozzle", true)]
+        public void PlacedCraftWithSpendsTheSelectedClayEvenInAPool(string id, bool store)
+        {
+            var box = Box();
+            InstallBench();
+            Stock(box, "IronSpikeComponent");
+            // As in the loaded Sill box, keep three distinct physical units.
+            // AddItem would merge these fixtures before we opened the menu.
+            var clay = Enumerable.Range(0, 3).Select(i => Factory.CreateEntity("FireClay")).OrderBy(i => i.ID, StringComparer.Ordinal).ToArray();
+            foreach (var unit in clay)
+            {
+                box.GetPart<ContainerPart>().Contents.Add(unit);
+                unit.GetPart<PhysicsPart>().InInventory = box;
+                unit.GetPart<StackerPart>().StackCount = 1;
+            }
+            var keep = Carry("FireClay");
+            // Reopening an existing ordinary quote must not redirect this one.
+            var definition = MaterialProcessRegistry.Get(id);
+            Assert.NotNull(ToolRow(box, definition.ActionText));
+            var contents = box.GetPart<ContainerPart>().Contents;
+            OpenOn(box, clay[2]);
+            Assert.True((bool)InvokePicker("OpenBoxRecipes"));
+            PickProduct(id);
+            if (store) InvokePicker("ChangeBoxDestination", 1);
+            CommitProduct();
+            Assert.False(picker.IsOpen);
+            Assert.True(Pending);
+            Assert.True(Pack.Contains(keep));
+            Assert.False(contents.Contains(clay[2]));
+            Assert.AreEqual(id == "make_hearth_nozzle" ? 1 : 2, contents.Count(e => e.BlueprintName == "FireClay"));
+            Assert.AreEqual(store ? 1 : 0, contents.Count(e => e.BlueprintName == definition.OutputBlueprints.Single()));
+            Assert.AreEqual(store ? 0 : 1, Pack.Objects.Count(e => e.BlueprintName == definition.OutputBlueprints.Single()));
+        }
+
+        [TestCase("locked")] [TestCase("unseen")] [TestCase("far")] [TestCase("loan")]
+        [TestCase("claimed")] [TestCase("box reserved")] [TestCase("late count")]
+        [TestCase("changed label")] [TestCase("moved bench")] [TestCase("pending pickup")]
+        [TestCase("item hidden")] [TestCase("different viewer")] [TestCase("different zone")]
+        [TestCase("late pack limit")] [TestCase("other clay")] [TestCase("lost spike")]
+        public void PlacedCraftWithRefusesAChangedQuote(string change)
+        {
+            var box = Box();
+            var bench = InstallBench();
+            var spike = Stock(box, "IronSpikeComponent");
+            var clay = Stock(box, "FireClay", 2);
+            var c = box.GetPart<ContainerPart>();
+            OpenOn(box, clay);
+            Assert.True((bool)InvokePicker("OpenBoxRecipes"));
+            PickProduct("make_steam_condenser");
+            switch (change)
+            {
+                case "locked": c.Locked = true; break;
+                case "unseen": Zone.GetEntityCell(box).IsVisible = false; break;
+                case "far": Zone.MoveEntity(box, 13, 10); break;
+                case "loan": clay.AddPart(new RentalPart()); break;
+                case "claimed": clay.SetTag("Owned"); break;
+                case "item hidden": clay.GetPart<RenderPart>().Visible = false; break;
+                case "different viewer": picker.PlayerEntity = Factory.CreateEntity("Dagger"); break;
+                case "different zone": picker.CurrentZone = null; break;
+                case "box reserved": box.AddPart(new LocalPorterReservationPart()); break;
+                case "late count": clay.GetPart<StackerPart>().StackCount = 1; break;
+                case "changed label": box.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Mine", ColorIndex = 1 }); break;
+                case "moved bench": Zone.MoveEntity(bench, 14, 10); break;
+                case "pending pickup": picker.GetType().GetField("_pickedUpAny", Private).SetValue(picker, true); break;
+                case "late pack limit": Pack.MaxWeight = Pack.GetCarriedWeight(); break;
+                case "other clay": c.RemoveItem(clay); Stock(box, "FireClay", 2); break;
+                case "lost spike": c.RemoveItem(spike); Stock(box, "IronSpikeComponent"); break;
+            }
+            var before = c.Contents.Select(e => (e, e.GetPart<StackerPart>().StackCount)).ToArray();
+            CommitProduct();
+            Assert.AreEqual(change == "pending pickup", Pending);
+            Assert.False(Pack.Objects.Any(e => e.BlueprintName == "SteamCondenser"));
+            CollectionAssert.AreEqual(before, c.Contents.Select(e => (e, e.GetPart<StackerPart>().StackCount)).ToArray());
+        }
+
+        [Test]
+        public void PlacedCraftWithMissingStationLeavesAPreviewAndNoPayment()
+        {
+            var box = Box();
+            var clay = Stock(box, "FireClay");
+            Stock(box, "IronSpikeComponent");
+            OpenOn(box, clay);
+            Assert.True((bool)InvokePicker("OpenBoxRecipes"));
+            foreach (string id in new[] { "make_steam_condenser", "make_hearth_nozzle", "make_tonic_flask" })
+            {
+                PickProduct(id);
+                StringAssert.Contains(id == "make_tonic_flask" ? "forge" : "bench", picker.SelectedDecisionDetails().ToLowerInvariant());
+                CommitProduct();
+                Assert.True(picker.IsOpen);
+                Assert.False(Pending);
+            }
+            Assert.AreEqual(2, box.GetPart<ContainerPart>().Contents.Count);
+        }
+
         private (System.Collections.Generic.List<(string Place, string Contents, string Advice, bool CanWork)> Nearby,
             System.Collections.Generic.List<(string Name, int Have, int Need)> Ingredients) Hint(string id = "make_steam_condenser", Entity source = null)
         {

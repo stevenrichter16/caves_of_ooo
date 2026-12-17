@@ -1,3 +1,7 @@
+## December 16 · Work from an open camp box
+
+Keep a work offer tied to the selected stack, including when the item is a secondary input. Preview through the common catalog and reuse the existing bench payment and destination checks. A stored work offer carries no permission for a guest, no authority over other boxes and no extra turn after a pending transfer. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).
+
 ## December 16 · Ingredients in carried storage
 
 A recipe can describe what an ingredient is good for separately from whether it can be spent here. For carried storage, preview a specific holder and stack. Recheck before moving it, keep the selected quantity together and follow the actual recipient of any merge. Use normal payment at Make. See [the camp box playtest](Verification/MachineSystems/StoredCraftWith20261216/README.md).

@@ -17,7 +17,7 @@ namespace CavesOfOoo.Rendering
     /// Multiple items: this popup appears over the game world, allowing individual selection.
     /// The game world remains visible around the popup.
     /// </summary>
-    public class PickupUI : MonoBehaviour
+    public partial class PickupUI : MonoBehaviour
     {
         public Tilemap Tilemap;
         public Tilemap BgTilemap;
@@ -136,6 +136,7 @@ namespace CavesOfOoo.Rendering
         public bool PickedUpAny => _pickedUpAny;
         public string SelectedDecisionDetails()
         {
+            if (_boxRecipes != null) return BoxRecipeDetails();
             if (!_isOpen || _cursorIndex < 0 || _cursorIndex >= RowCount) return null;
             int itemIndex = RowAt(_cursorIndex).ItemIndex;
             if (itemIndex < 0) return null;
@@ -193,7 +194,8 @@ namespace CavesOfOoo.Rendering
             _depositing = storage != null && storage.Contents.Count == 0 && StorageAccessible();
             _cursorIndex = 0;
             _scrollOffset = 0;
-            _pickedUpAny = false;
+            _pickedUpAny = _craftedAtBox = false;
+            ClearBoxRecipes();
             ClosingActivationKey = KeyCode.None;
             _statusMessage = null;
             _storedSuccessfully = false;
@@ -209,6 +211,7 @@ namespace CavesOfOoo.Rendering
         {
             HideForDecisionReader();
             _isOpen = false;
+            ClearBoxRecipes();
             _items.Clear();
             _selectedRead = null;
             _sourceContainer = null;
@@ -229,6 +232,8 @@ namespace CavesOfOoo.Rendering
         {
             if (!_isOpen) return;
             ClosingActivationKey = KeyCode.None;
+
+            if (_boxRecipes != null) { HandleBoxRecipes(); return; }
 
             // Close on Escape or G
             if (InputHelper.GetKeyDown(KeyCode.Escape) || InputHelper.GetKeyDown(KeyCode.G))
@@ -255,6 +260,11 @@ namespace CavesOfOoo.Rendering
 
             if (_openedStorage != null)
             {
+                if (UseLedgerView && _showCraftWith && InputHelper.GetKeyDown(KeyCode.LeftArrow))
+                {
+                    OpenBoxRecipes();
+                    return;
+                }
                 if (InputHelper.GetKeyDown(KeyCode.LeftArrow)) { ShowStorageSide(depositing: false); return; }
                 if (InputHelper.GetKeyDown(KeyCode.RightArrow)) { ShowStorageSide(depositing: true); return; }
             }
@@ -266,6 +276,7 @@ namespace CavesOfOoo.Rendering
                 Vector2 pointer = ReadLedgerPointer(out clicked);
                 if (clicked && _openedStorage != null && _ledgerView != null && _ledgerView.TryPoint(pointer, out var point))
                 {
+                    if (_showCraftWith && CraftWithButton.Contains(point)) { OpenBoxRecipes(); return; }
                     if (ContentsTab.Contains(point)) { ShowStorageSide(depositing: false); return; }
                     if (DepositTab.Contains(point)) { ShowStorageSide(depositing: true); return; }
                 }
@@ -682,7 +693,8 @@ namespace CavesOfOoo.Rendering
             ClearBgRegion();
             if (UseLedgerView)
             {
-                RenderLedger();
+                if (_boxRecipes != null) RenderBoxRecipes();
+                else RenderLedger();
                 return;
             }
 
@@ -812,7 +824,9 @@ namespace CavesOfOoo.Rendering
             if (_openedStorage != null)
             {
                 bool empty = StorageAccessible() && _openedStorage.Contents.Count == 0;
-                RenderStorageTab(ContentsTab, empty ? "←  Contents (empty)" : "←  Contents", !_depositing);
+                _showCraftWith = CanShowCraftWith();
+                string contents = empty ? "←  Contents (empty)" : _depositing ? "←  Contents" : "Contents";
+                RenderStorageTab(ContentsTab, contents, !_depositing);
                 RenderStorageTab(DepositTab, "→  Store from pack", _depositing);
             }
             if (count == 0)
@@ -832,7 +846,13 @@ namespace CavesOfOoo.Rendering
                 bool available = PileRowCurrent(item);
                 int units = available ? item.GetPart<StackerPart>()?.StackCount ?? 1 : 0;
                 char key = MenuShortcutMap.Positional(row.ShortcutIndex, closesWithG: true);
-                _ledgerView.Row(LedgerRowBounds(i), ChoiceName(item, includeStackCount: false), index == _cursorIndex,
+                var bounds = LedgerRowBounds(i);
+                if (_showCraftWith && index == _cursorIndex)
+                {
+                    bounds.width -= CraftWithButton.width + 4;
+                    RenderStorageTab(CraftWithButton, "←  Craft with", true);
+                }
+                _ledgerView.Row(bounds, ChoiceName(item, includeStackCount: false), index == _cursorIndex,
                     key == '\0' ? null : key.ToString(), units > 1 ? "×" + units : null, icon: available ? InventoryItemIcons.For(item) : null);
             }
 

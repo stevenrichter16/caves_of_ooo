@@ -64,8 +64,8 @@ namespace CavesOfOoo.Core
             => Create(actor, source, id, zone, factory, null, preferred: selected);
         internal static MaterialProcessPlan TryCreateShelteredWinnow(Entity actor, Entity source, string id, Zone zone, EntityFactory factory)
             => Create(actor, source, id, zone, factory, null, shelteredWinnow: true);
-        internal static MaterialProcessPlan TryCreateFromStock(Entity actor,Entity source,string id,Zone zone,EntityFactory factory,MaterialProcessStock stock)
-            => stock==null?null:Create(actor,source,id,zone,factory,stock);
+        internal static MaterialProcessPlan TryCreateFromStock(Entity actor,Entity source,string id,Zone zone,EntityFactory factory,MaterialProcessStock stock, Entity preferred=null)
+            => stock==null?null:Create(actor,source,id,zone,factory,stock,preferred:preferred);
         internal static MaterialProcessPlan TryCreateScreening(Entity actor,Entity source,Zone zone,EntityFactory factory,
             SiftableStockPart provider, MaterialProcessStock stock = null)
             => provider?.ParentEntity!=source || source?.GetPart<SiftableStockPart>()!=provider?null:
@@ -265,19 +265,20 @@ namespace CavesOfOoo.Core
                 var chosen=choices.OrderBy(e=>e.Owner.ID,StringComparer.Ordinal).First();
                 return new MaterialProcessIngredient(new[]{new Take(chosen.Owner,units,chosen.State)},template,stock);
             }
-            return Pool(actor,source,tool,blueprint,units,template,stock);
+            return Pool(actor,source,tool,blueprint,units,template,stock,preferred);
         }
         /// <summary>
         /// Pools only where no single stack was sufficient: carried, non-equipped, plain template-exact stacks of the one blueprint that all merge with the first by the
         /// ordinary stack rule (so no state is laundered), smallest stack first then ID ordinal, spending whole small stacks before touching a larger one.
         /// </summary>
-        static MaterialProcessIngredient Pool(Entity actor,Entity source,Entity tool,string blueprint,int units,MaterialProcessTemplate template,MaterialProcessStock stock=null)
+        static MaterialProcessIngredient Pool(Entity actor,Entity source,Entity tool,string blueprint,int units,MaterialProcessTemplate template,MaterialProcessStock stock, Entity preferred)
         {
             bool allowClayStamp=blueprint=="FireClay";
             var siblings=(stock?.Container.Contents??actor.GetPart<InventoryPart>().Objects).Where(e=>e?.BlueprintName==blueprint && e!=source && e!=tool && e!=actor
                 && !string.IsNullOrEmpty(e.ID) && Count(e)>=1 && (stock==null?PreparationActions.Carried(actor,e):stock.Contains(e)) && !MaterialProcessService.IsProtected(e))
                 .Select(e=>new {Owner=e,State=template.Snapshot(e,true,allowClayStamp),Plain=template.Snapshot(e,allowClayStamp:allowClayStamp)!=null}).Where(e=>e.State!=null && e.Plain)
-                .OrderBy(e=>Count(e.Owner)).ThenBy(e=>e.Owner.ID,StringComparer.Ordinal).ToArray();
+                // An explicit choice goes first. Keep the usual order for the rest.
+                .OrderByDescending(e=>e.Owner==preferred).ThenBy(e=>Count(e.Owner)).ThenBy(e=>e.Owner.ID,StringComparer.Ordinal).ToArray();
             if(siblings.Length<2 || siblings.Sum(e=>Count(e.Owner))<units)return null;
             var anchor=siblings[0].Owner;
             if(siblings.Skip(1).Any(e=>!anchor.GetPart<StackerPart>().CanStackWith(e.Owner)))return null;
