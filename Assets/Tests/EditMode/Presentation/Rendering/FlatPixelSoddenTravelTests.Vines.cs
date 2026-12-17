@@ -115,6 +115,40 @@ namespace CavesOfOoo.Tests
             else Assert.IsFalse(PeatArt(paint.At(X,Y)));
         }
 
+        [TestCase(true)] [TestCase(false)]
+        public void VineRunBraidsMeetAtEveryJoin(bool horizontal)
+        {
+            zone=Attach(OrdinaryAddress(Formation.ReedMaze));
+            int dx=horizontal ? 1 : 0, dy=1-dx;
+            for(int k=0;k<9;k++)
+            {
+                Add("Grass",X+k*dx,Y+k*dy);
+                Add("VineWall",X+k*dx,Y+k*dy);
+            }
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var sheet=Read(Read(env,"_peatWorks"),"atlas");
+            var pixels=(UnityEngine.Color32[])Read(sheet,"endpoints");
+            var seen=new System.Collections.Generic.HashSet<int>();
+            int Pixel(int frame,int x,int y) => ((frame/32)*24+23-y)*512+frame%32*16+x;
+            int prior=MarshFrame(paint.At(X,Y));
+            for(int k=1;k<9;k++)
+            {
+                int frame=MarshFrame(paint.At(X+k*dx,Y+k*dy));
+                if(k<8) seen.Add(frame);
+                for(int p=0;p<(horizontal?24:16);p++)
+                {
+                    int last=Pixel(prior,horizontal?15:p,horizontal?p:23);
+                    int next=Pixel(frame,horizontal?0:p,horizontal?p:0);
+                    Assert.AreEqual(pixels[last],pixels[next],"seam "+k+" pixel "+p);
+                    Assert.AreEqual(pixels[last+pixels.Length/2],pixels[next+pixels.Length/2],"dusk");
+                }
+                prior=frame;
+            }
+            Assert.GreaterOrEqual(seen.Count,4,"Stop repeating a single fence panel.");
+        }
+
         [Test] public void VineWeaveUsesDisclosedNeighborsAndLeavesActorsAlone()
         {
             zone=Attach(OrdinaryAddress(Formation.ReedMaze));

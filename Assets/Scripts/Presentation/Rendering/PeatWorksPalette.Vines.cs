@@ -28,14 +28,20 @@ namespace CavesOfOoo.Rendering
             if (wall==null) return null;
             int mask=(VinesAt(zone,x,y-1)?1:0) | (VinesAt(zone,x+1,y)?2:0)
                 | (VinesAt(zone,x,y+1)?4:0) | (VinesAt(zone,x-1,y)?8:0);
-            return PeatWorksPalette.Hurdle+mask+16*WallArt.DamageStage(wall);
+            return PeatWorksPalette.VineSlot(mask,WallArt.DamageStage(wall),(x+3*y)&3);
         }
     }
 
     internal sealed partial class PeatWorksPalette
     {
         internal const int Hurdle=CopseEnd;
-        private const int VineEnd=Hurdle+6*16;
+        const int Tendrils=Hurdle+6*16, VineEnd=Tendrils+6;
+
+        // Three extra bends per straight run. A nick, fork or cut end
+        // always has its own silhouette. No new sprites during movement.
+        internal static int VineSlot(int mask,int stage,int bend)
+            => stage==0 && bend!=0 && (mask==5 || mask==10)
+                ? Tendrils+(mask==5?0:3)+bend-1 : Hurdle+stage*16+mask;
 
         private sealed partial class Painter
         {
@@ -44,101 +50,157 @@ namespace CavesOfOoo.Rendering
                 for(int stage=0;stage<6;stage++)
                 for(int mask=0;mask<16;mask++)
                 {
-                    Start(Hurdle+stage*16+mask,mask);
-                    Wattle(mask,stage);
+                    int bends=stage==0 && (mask==5 || mask==10) ? 4 : 1;
+                    for(int b=0;b<bends;b++)
+                    {
+                        Start(VineSlot(mask,stage,b),mask+29*b);
+                        Wattle(mask,stage,b);
+                    }
                 }
             }
 
-            // A leafy ridge above a darker plaited face. Breaks open from
-            // the crown down, leaving the sill visible until the last hit.
-            void Wattle(int mask,int stage)
+            // Both ends of each strand arrive at the same cross section.
+            // Weave the bark, lichen and lit leaves between these sections.
+            void Wattle(int mask,int stage,int bend)
             {
-                bool n=(mask&1)!=0,e=(mask&2)!=0,s=(mask&4)!=0,w=(mask&8)!=0;
-                int left=w?0:1,right=e?16:15;
-                if (n || s)
+                bool north=(mask&1)!=0,east=(mask&2)!=0,south=(mask&4)!=0,west=(mask&8)!=0;
+                bool upright=north || south;
+                bool cross=east || west || !upright;
+
+                if(upright)
                 {
-                    int y=n?0:9;
-                    Rect(2,y,12,(s?24:18)-y,Ink);
-                    Rect(3,y,10,(s?24:18)-y,wood[1]);
-                    for(int j=y;j<(s?24:18);j+=4)
+                    int start=north?0:cross?10:4, end=south?23:cross?16:20;
+                    for(int y=start;y<=end;y++)
                     {
-                        Stroke(3,j+2,11,j,g[2],2);
-                        Stroke(5,j,7,j+3,wood[3],2);
-                        Dot(10,j+1,g[5]);
-                    }
-                }
-                for(int x=left;x<right;x++)
-                {
-                    int ridge=5+((x+1)%7==0?1:0);
-                    int dist=System.Math.Abs(8-x);
-                    int split=stage*3-dist*2+(x%3);
-                    int top=stage>0 && split>0 ? System.Math.Min(19,ridge+split) : ridge;
-                    if (!s) Span(x,22,1,Ink,134);
-                    // Cut through both the face and any vertical backing.
-                    if (n && top>ridge)
-                        for(int y=0;y<top;y++) Dot(x,y,0,0);
-                    for(int y=top;y<=21;y++)
-                    {
-                        int c=Ink;
-                        if (y>top && y<21)
+                        int depth=System.Math.Min(y,23-y);
+                        int shift=depth<2?0:(bend==1 || bend==2?-1:1)*(depth>=6?2:1);
+                        int wave=depth/3;
+                        int knot=y<12 ? wave : -wave;
+                        if(bend==2 || bend==3) knot=-knot;
+                        // Growing along the wall. No horizontal rails or
+                        // underside shadows across the middle of a run.
+                        for(int i=-6;i<=5;i++)
                         {
-                            int wave=x<3 || x>12 ? 0 : x<6 || x>9 ? 1 : 2;
-                            int weave=(y+wave)%5;
-                            c=weave==0?wood[1]:weave==1?wood[4]:weave==2?wood[3]:wood[2];
-                            if(y<10) c=y==top+1 ? g[6] : g[2];
-                            if(y>=10 && y+wave==12) c=g[4];
-                            if(y+wave==13) c=g[0];
-                            else if (y==top+1) c=wood[6];
-                            if (y>=19) c=wood[1];
+                            int color=i==-6 || i==5 ? Ink : i==-5 || i>=3 ? g[0] : g[2];
+                            if(i==knot-1) color=g[5];
+                            if(i==knot) color=g[3];
+                            if(i==-knot+1) color=wood[4];
+                            if(i==-knot+2) color=wood[1];
+                            if(i==-6 || i==5) color=Ink;
+                            Dot(8+shift+i,y,color);
                         }
-                        Dot(x,y,c);
+                    }
+                    if(!cross)
+                    {
+                        if(!north) { Span(3,4,10,Ink);Span(4,5,7,wood[4]); }
+                        if(!south) { Span(3,20,10,Ink);Span(4,19,8,wood[1]); }
                     }
                 }
-                // Uprights mark the solid sides. Twists of vine bind the rails.
-                for(int p=2;p<=12;p+=10)
+
+                if(cross)
                 {
-                    if(p==12 && e && stage<3) continue;
-                    int top=p==2 ? 4 : 6;
-                    if(stage>=4) top+=p==2?3:5;
-                    Rect(p-1,top,4,22-top,Ink);
-                    Rect(p,top+1,2,20-top,wood[2]);
-                    Stroke(p,top+1,p,18,wood[4]);
-                    Span(p,top+1,2,wood[6]);
-                    for(int y=top+4;y<20;y+=6)
+                    int left=west?0:upright?7:1,right=east?15:upright?8:14;
+                    for(int x=left;x<=right;x++)
                     {
-                        Stroke(p-1,y+2,p+2,y,g[0]);
-                        Stroke(p-1,y+1,p+2,y-1,g[5]);
-                        Dot(p,y,g[7]);
+                        int d=System.Math.Min(x,15-x);
+                        int rise=(bend==1 || bend==3 ? 1:-1)*(d/3);
+                        int sway=bend<2 ? d/3 : -(d/3);
+                        int top=5+rise, foot=20+(bend==0 || bend==3 ? d/5 : -d/5);
+                        if(!south) Dot(x,foot+1,Ink,122);
+                        for(int y=top;y<=foot;y++)
+                        {
+                            int c=wood[1];
+                            if(y==foot || y==top) c=Ink;
+                            else if(y<=top+4) c=y==top+1 ? g[6] : y==top+2 ? g[4] : g[2];
+                            else if(y==10+sway) c=g[0];
+                            else if(y==11+sway) c=wood[4];
+                            else if(y==12+sway) c=wood[2];
+                            else if(y==15-sway) c=g[4];
+                            else if(y==16-sway) c=g[1];
+                            else if(y==18+sway/2) c=wood[3];
+                            Dot(x,y,c);
+                        }
+                    }
+                    // Uprights belong only to exposed ends. Inside a run,
+                    // let the bark and live strands continue unbroken.
+                    if(!upright)
+                    {
+                        if(!west) Stump(2);
+                        if(!east) Stump(12);
+                    }
+                    if(east && west)
+                    {
+                        int x=3+bend*2;
+                        Stroke(x+3,8,x,16,g[0],2);
+                        Stroke(x+3,7,x,15,g[4]);
+                        Stroke(x,15,x-1,18,g[2]);
+                        Dot(x+2,10,g[6]);
                     }
                 }
-                if(stage<=3)
+
+                // Carry the stems from a turn into the leafy ridge and
+                // leave irregular tufts along both sides of long runs.
+                if(upright)
                 {
-                    Stroke(0,7,4,3,g[0],2);Stroke(0,6,3,3,g[5],2);Dot(2,4,g[7]);
-                    Stroke(10,7,13,3,g[0],2);Stroke(11,6,14,3,g[4],2);Span(13,3,2,g[6]);
-                    if(e)
+                    if(north && cross)
                     {
-                        Stroke(14,7,11,14,g[0],2);
-                        Stroke(14,6,11,13,g[5]);
-                        Span(13,10,3,g[4]);Dot(15,9,g[6]);
-                        Stroke(11,14,9,13,g[3]);Dot(11,12,g[6]);
+                        Stroke(7,2,east?12:3,9,g[0],3);
+                        Stroke(7,2,east?12:3,9,g[5],2);
                     }
-                    if(stage==0)
+                    if(south && cross)
                     {
-                        Stroke(5,5,4,2,g[0],2);Span(5,4,2,g[6]);Span(4,2,2,g[5]);
-                        Span(6,6,4,g[4]);Span(8,7,2,g[7]);
+                        Stroke(6,21,west?1:12,13,g[0],3);
+                        Stroke(7,21,west?2:13,13,wood[4]);
+                        Stroke(8,21,west?3:14,13,g[3]);
                     }
-                    else
-                    {
-                        Stroke(5,7,6,4,wood[2]);Dot(6,4,wood[6]);
-                        Stroke(9,6+stage*2,10,5+stage*2,wood[5]);
-                    }
+                    Leaf(6+bend,6+bend*2,-1);
+                    Leaf(9,17-bend,1);
+                    if(bend!=1) Leaf(6,18,-1);
                 }
-                // One loose cut end, then two. Keep the center clear of chips.
-                if(stage>=2)
+                if(cross)
                 {
-                    Stroke(4,9+stage,6,7+stage,wood[2]);
-                    Dot(6,stage+7,wood[6]);
-                    Stroke(10,13+stage,8,15+stage,wood[4]);
+                    Leaf(4+bend*2,6+(bend&1),1);
+                    Leaf(10-bend,9,-1);
+                    if(bend!=2) Leaf(9,13+bend,1);
+                    if(bend==1) Leaf(7,16,-1);
+                }
+
+                // Keep the last attached root across the gap. Cutting a
+                // vertical stem exposes its sides instead of a row of boxes.
+                if(stage>0)
+                {
+                    for(int x=2;x<=13;x++)
+                    {
+                        int d=System.Math.Abs(x-8);
+                        int notch=stage*3-2*d+x%3;
+                        if(notch<=0) continue;
+                        int y=System.Math.Min(19,5+notch);
+                        for(int k=1;k<y;k++) Dot(x,k,0,0);
+                        Dot(x,y,Ink);Dot(x,y+1,wood[stage>=4?3:5]);
+                    }
+                    if(stage<4)
+                    {
+                        Stroke(5,6+stage*2,6,3+stage*2,wood[3]);
+                        Dot(6,3+stage*2,wood[6]);
+                    }
+                    if(stage>=2) Stroke(10,13+stage,8,15+stage,wood[4]);
+                }
+
+                void Stump(int x)
+                {
+                    int y=stage<4?5:10;
+                    Rect(x-1,y,4,22-y,Ink);
+                    Rect(x,y+1,2,20-y,wood[2]);
+                    Stroke(x,y+1,x,18,wood[4]);
+                    Span(x,y+1,2,wood[6]);
+                    Stroke(x-1,16,x+2,13,g[4]);
+                }
+                void Leaf(int x,int y,int dir)
+                {
+                    Stroke(x,y+1,x+dir*3,y-2,g[0],2);
+                    Stroke(x,y,x+dir*3,y-3,g[4],2);
+                    Stroke(x+dir,y-2,x+dir*3,y-3,g[6]);
+                    Dot(x+dir*3,y-4,g[7]);
                 }
             }
         }
