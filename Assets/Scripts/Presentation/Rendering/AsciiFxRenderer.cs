@@ -502,6 +502,9 @@ namespace CavesOfOoo.Rendering
             return MovingBodyOverlapsCell?.Invoke(_currentZone, x, y, except) == true;
         }
 
+        internal bool HasReadoutAt(Zone zone,int x,int y)
+            => ReferenceEquals(zone,_currentZone) && EventTextCovers(x,y);
+
         private bool EventTextCovers(int x, int y)
         {
             for (int i = 0; i < _eventTexts.Count; i++)

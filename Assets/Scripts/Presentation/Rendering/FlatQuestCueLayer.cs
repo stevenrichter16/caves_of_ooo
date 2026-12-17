@@ -8,72 +8,124 @@ using UnityEngine.Tilemaps;
 namespace CavesOfOoo.Rendering
 {
     /// <summary>
-    /// Flat 16x24 quest cues: a small original marker one pixel above the head of any
-    /// visible creature that has something to ask ("!", QuestCueState.Available) or whose
-    /// work the player is doing ("...", Active). The same <see cref="QuestCueStateQuery"/>
-    /// drives the 3D presenters' cues, so quest beacons, regional requests and place
-    /// concerns are all marked, however the creature's body is drawn (static resident
-    /// sprite or animated actor). Pooled sprites; re-evaluated every
-    /// <see cref="CadenceFrames"/> frames, because concern predicates parse their arguments.
-    /// Art and its editable source: ArtSource/Live16x24/quest-cue.
+    /// Evaluate offers on a cadence. Recheck the visible body and fit the pin
+    /// around the current scene every frame, after movement and combat text.
     /// </summary>
+    [DefaultExecutionOrder(150)]
     public sealed class FlatQuestCueLayer : MonoBehaviour
     {
         public const int CadenceFrames = 15;
-        public const int SortingOrder = 7; // above actor bodies (6)
-        const float GapUnits = 1f / 16f, BodyHeightUnits = 1.5f;
+        public const int SortingOrder = 7;
+        const float Pixel = 1f/16f, BodyHeightUnits = 24*Pixel;
 
         readonly List<SpriteRenderer> pool = new List<SpriteRenderer>();
+        readonly List<(Entity owner, Sprite pin)> offers = new List<(Entity, Sprite)>();
         Tilemap world;
         Func<Zone> zoneSource;
         Func<bool> activeSource;
-        Sprite available, active;
+        AnimatedEntityRenderer actors;
+        AsciiFxRenderer effects;
+        Zone observed;
+        Entity player;
+        Sprite available, active, smallOffer, smallActive;
+        Texture2D sheet;
         Material material;
-        int frame;
-        int shown;
+        int frame, shown;
 
         public int ShownCount => shown;
 
-        public void Init(Tilemap worldTilemap, Func<Zone> zone, Func<bool> isActive)
+        public void Init(Tilemap worldTilemap, Func<Zone> zone, Func<bool> isActive,
+            AnimatedEntityRenderer motion = null, AsciiFxRenderer readouts = null)
         {
             world = worldTilemap; zoneSource = zone; activeSource = isActive;
-            available = Resources.Load<Sprite>("Sprites/Actors/quest_cue_available");
-            active = Resources.Load<Sprite>("Sprites/Actors/quest_cue_active");
+            actors = motion; effects = readouts;
+            BuildPins();
             var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? Shader.Find("Sprites/Default");
             if (shader != null) material = new Material(shader) { name = "Flat quest cues (Runtime)", hideFlags = HideFlags.DontSave };
         }
 
         void LateUpdate() => Sync(false);
 
-        /// <summary>Re-evaluate now (<paramref name="force"/>) or on the cadence.</summary>
+        void OnDisable() => Clear();
+
+        void Clear()
+        {
+            observed = null; player = null;
+            offers.Clear();
+            HideFrom(0);
+        }
+
         public void Sync(bool force)
         {
-            if (!force && ++frame < CadenceFrames) return;
-            frame = 0;
             var zone = zoneSource?.Invoke();
-            bool on = zone != null && (activeSource?.Invoke() ?? false) && available != null && active != null;
-            shown = 0;
-            if (on)
+            if (zone == null || activeSource?.Invoke() != true || !FlatPixelFallbackCatalog.IsCurrentGraph(zone))
             {
-                Entity player = null;
-                foreach (var e in zone.GetReadOnlyEntities()) if (e != null && e.HasTag("Player")) { player = e; break; }
+                Clear();
+                return;
+            }
+
+            if (force || observed != zone || ++frame >= CadenceFrames)
+            {
+                frame = 0;
+                observed = zone;
+                offers.Clear();
+                player = null;
+                foreach (var e in zone.GetReadOnlyEntities())
+                    if (e != null && e.HasTag("Player")) { player = e; break; }
+
                 if (player != null)
                     foreach (var e in zone.GetReadOnlyEntities())
                     {
-                        if (e == null || ReferenceEquals(e, player) || !e.HasTag("Creature")) continue;
-                        var cell = zone.GetEntityCell(e);
-                        if (cell == null || !cell.IsVisible) continue;
+                        if (e == null || e == player || !e.HasTag("Creature") || Body(zone,e) == null) continue;
                         var state = QuestCueStateQuery.Evaluate(e, zone, player);
-                        if (state == QuestCueState.None) continue;
-                        Place(shown++, state == QuestCueState.Available ? available : active, cell.X, cell.Y);
+                        if (state != QuestCueState.None)
+                            offers.Add((e,state == QuestCueState.Available ? available : active));
                     }
             }
-            for (int i = shown; i < pool.Count; i++) if (pool[i].enabled) pool[i].enabled = false;
+
+            int count = 0;
+            if (player != null && player.SpatialZone == zone && player.HasTag("Player"))
+                foreach (var (owner,pin) in offers)
+                {
+                    var cell = Body(zone,owner);
+                    if (cell != null) Place(count++,pin,zone,cell,owner);
+                }
+            HideFrom(count);
         }
 
-        void Place(int index, Sprite sprite, int x, int zoneY)
+        void HideFrom(int count)
         {
-            while (pool.Count <= index)
+            for (int i = count; i < shown; i++) pool[i].enabled = false;
+            shown = count;
+        }
+
+        static Cell Body(Zone zone, Entity owner)
+        {
+            var c = zone.GetEntityCell(owner);
+            if (c == null || !c.IsVisible || !c.Explored || !owner.HasTag("Creature")
+                || !FlatPixelFallbackCatalog.CurrentOwner(zone,c,owner,out _)
+                || c.GetTopVisibleObject() != owner || CombatSystem.IsDeathHandled(owner)
+                || (owner.GetStat("Hitpoints") != null && owner.GetStatValue("Hitpoints") <= 0)) return null;
+            return c;
+        }
+
+        bool Free(Zone zone, int x, int y, Entity owner)
+        {
+            var c = zone.GetCell(x,y);
+            // Unknown space is always unavailable. Never inspect or reveal
+            // the contents of a hidden neighbor through a change of position.
+            if (c == null || !c.IsVisible || !c.Explored || effects?.HasReadoutAt(zone,x,y) == true)
+                return false;
+            var top = c.GetTopVisibleObject();
+            if (top != null && (!top.HasTag("Terrain") || top.HasTag("Wall")
+                || top.GetPart<RenderPart>().RenderLayer > 1)) return false;
+            return !PeatWorksRelief.CoversLandmark(zone,x,y)
+                && (!actors || !actors.HasDisclosedMovingBodyAt(zone,x,y,owner));
+        }
+
+        void Place(int index, Sprite pin, Zone zone, Cell cell, Entity owner)
+        {
+            if (pool.Count <= index)
             {
                 var go = new GameObject("QuestCue") { hideFlags = HideFlags.DontSave };
                 go.transform.SetParent(transform, false);
@@ -84,36 +136,90 @@ namespace CavesOfOoo.Rendering
                 pool.Add(r);
             }
             var cue = pool[index];
-            if (!ReferenceEquals(cue.sprite, sprite)) cue.sprite = sprite;
-            cue.transform.position = Anchor(x, zoneY) + new Vector3(0f, CellHeight(x, zoneY) + sprite.bounds.extents.y + GapUnits, 0f);
+            int x = cell.X, y = cell.Y;
+            var at = new Vector3Int(x,Zone.Height - 1 - y,0);
+            var feet = new Vector3(x+.5f,at.y,0);
+            float height = BodyHeightUnits;
+            if (world)
+            {
+                var origin = world.CellToWorld(at);
+                feet = (world.CellToWorld(at+Vector3Int.right)+origin)*.5f;
+                height = (world.CellToWorld(at+Vector3Int.up)-origin).y;
+            }
+            Vector3 anchor = default;
+            bool walking = actors && actors.TryGetWalkingAnchor(zone,owner,out anchor);
+            if (!walking) anchor = feet;
+            if (!walking && Free(zone,x,y-1,owner))
+                anchor.y += height+pin.bounds.extents.y+Pixel;
+            else
+            {
+                // Borrow only the near half of a free neighbor. In a crowd,
+                // use a smaller badge against the brim, clear of the face.
+                if (!walking && Free(zone,x+1,y,owner)) anchor.x += 10*Pixel;
+                else if (!walking && Free(zone,x-1,y,owner)) anchor.x -= 10*Pixel;
+                else
+                {
+                    pin = pin==available ? smallOffer : smallActive;
+                    anchor.x += .5f-pin.bounds.extents.x;
+                }
+                anchor.y += height-pin.bounds.extents.y-Pixel;
+            }
+            if (cue.sprite != pin) cue.sprite = pin;
+            anchor.z = -y*.001f-.5f;
+            cue.transform.position = anchor;
             if (!cue.enabled) cue.enabled = true;
         }
 
-        // A 16x24 body fills its cell, so its head is the cell's top edge.
-        float CellHeight(int x, int zoneY)
+        // One small point-filtered sheet. A pointed gold exclamation marks
+        // an offer, a shorter blue speech bubble marks unfinished work.
+        void BuildPins()
         {
-            if (world == null) return BodyHeightUnits;
-            var cell = new Vector3Int(x, Zone.Height - 1 - zoneY, 0);
-            return (world.CellToWorld(cell + Vector3Int.up) - world.CellToWorld(cell)).y;
+            sheet = new Texture2D(32,11,TextureFormat.RGBA32,false) {
+                name="Field quest pins", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                hideFlags=HideFlags.HideAndDontSave };
+            sheet.SetPixels32(new Color32[32*11]);
+            available = Pin("quest_cue_available",0,new[]{
+                ".######.", "#gggggg#", "#gywwyg#", "#gywwyg#", "#gywwyg#", "#gyyyyg#",
+                "#gywwyg#", ".#gggg#.", "..#gg#..", "...##..." });
+            active = Pin("quest_cue_active",8,new[]{
+                ".#######.", "#aaaaaaa#", "#attttta#", "#awtwtwa#",
+                "#attttta#", ".#aaa###.", "..#a#....", "...#....." });
+            smallOffer = Pin("quest_cue_available_tight",17,new[]{
+                ".###.", "#gwg#", "#gwg#", "#gwg#", "#gyg#", "#gwg#", ".#g#.", "..#.." });
+            smallActive = Pin("quest_cue_active_tight",22,new[]{
+                ".#####.", "#aaaaa#", "#twtwt#", "#aaaaa#", ".#a###.", "..#...." });
+            sheet.Apply(false,true);
         }
 
-        // Bottom-centre of the cell, the same projection actor feet use (AnimatedEntityRenderer.CellAnchor).
-        Vector3 Anchor(int x, int zoneY)
+        Sprite Pin(string label,int left,string[] rows)
         {
-            int tileY = Zone.Height - 1 - zoneY;
-            if (world == null) return new Vector3(x + 0.5f, tileY, -zoneY * 0.001f - 0.5f);
-            var cell = new Vector3Int(x, tileY, 0);
-            Vector3 origin = world.CellToWorld(cell);
-            Vector3 anchor = origin + (world.CellToWorld(cell + Vector3Int.right) - origin) * 0.5f;
-            anchor.z = -zoneY * 0.001f - 0.5f;
-            return anchor;
+            int width=rows[0].Length;
+            for (int y=0;y<rows.Length;y++)
+            for (int x=0;x<width;x++)
+            {
+                if (rows[y][x]=='.') continue;
+                Color32 c=rows[y][x] switch {
+                    'g'=>new Color32(235,165,45,255), 'y'=>new Color32(57,28,42,255),
+                    'w'=>new Color32(255,252,206,255), 'a'=>new Color32(102,221,201,255),
+                    't'=>new Color32(20,63,80,255), _=>new Color32(25,16,31,255) };
+                sheet.SetPixel(left+x,rows.Length-1-y,c);
+            }
+            var pin=Sprite.Create(sheet,new Rect(left,0,width,rows.Length),new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
+            pin.name=label;
+            pin.hideFlags=HideFlags.HideAndDontSave;
+            return pin;
         }
 
         void OnDestroy()
         {
             foreach (var r in pool) if (r != null) DestroyImmediate(r.gameObject);
             pool.Clear();
-            if (material != null) DestroyImmediate(material);
+            if (available) DestroyImmediate(available);
+            if (active) DestroyImmediate(active);
+            if (smallOffer) DestroyImmediate(smallOffer);
+            if (smallActive) DestroyImmediate(smallActive);
+            if (sheet) DestroyImmediate(sheet);
+            if (material) DestroyImmediate(material);
         }
     }
 }

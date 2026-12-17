@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
         internal static bool Supports(Zone zone)
         {
             if (zone?.ZoneID != SumpholdCompositionPlan.ZoneID)
-                return SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID)
+                return (SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID) || zone?.ZoneID == OilCut)
                     && FlatPixelSoddenTravelCatalog.IsSupportedZone(zone);
             if (!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return false;
             var map=WorldLocationContext.For(zone).WorldMap;

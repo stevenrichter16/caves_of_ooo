@@ -32,7 +32,13 @@ namespace CavesOfOoo.Rendering
         public bool TryResolve(Entity owner, out Tile tile)
         {
             tile = null;
-            if (disposed || body == null || !HasKnownRole(owner) || !owner.HasTag("Vegetation")
+            if (disposed || body == null || !HasNativeForm(owner)) return false;
+            tile = body; return true;
+        }
+
+        internal static bool HasNativeForm(Entity owner)
+        {
+            if (!HasKnownRole(owner) || !owner.HasTag("Vegetation")
                 || owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
                 || owner.HasTag("Corpse") || owner.HasTag("Terrain") || owner.HasTag("Wall")
                 || owner.HasTag("Solid") || owner.GetStat("Hitpoints") != null || ForeignMeaning(owner)) return false;
@@ -53,7 +59,7 @@ namespace CavesOfOoo.Rendering
                 || !SingleCell(owner) || !OptionalOwned<StatusEffectsPart>(owner)) return false;
             if (owner.HasPart<StackerPart>())
             { var stack = Owned<StackerPart>(owner); if (stack == null || stack.StackCount <= 0) return false; }
-            tile = body; return true;
+            return true;
         }
         static bool ForeignMeaning(Entity owner)
             => owner.HasPart<BrainPart>() || owner.HasPart<Body>() || owner.HasPart<TraderPart>()

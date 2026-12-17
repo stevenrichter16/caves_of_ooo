@@ -58,7 +58,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID) wornLanes = null;
+            else if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -195,6 +195,8 @@ namespace CavesOfOoo.Rendering
                         front = At(PeatWorksPalette.FieldCase+offset);
                 }
             }
+            else if (front && zone.ZoneID==OilCut && CutSubject(zone,flat.Owner) is int field)
+                front=At(field);
             else if (flat.NativeForeground && front)
             {
                 switch (flat.Owner?.BlueprintName)
@@ -363,6 +365,29 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
+        // Follow the public source location, never the presence or contents of a shipment.
+        internal static readonly string OilCut = RegionalSituations.Find("sumphold-oil").SourceZoneId;
+
+        private static int? CutSubject(Zone zone,Entity owner)
+        {
+            if (owner?.GetPart<PhysicsPart>() is not { InInventory:null, Equipped:null } body
+                || body.ParentEntity!=owner || owner.HasTag("Item") || owner.HasTag("Corpse")) return null;
+            // A sealed sack has no container and is portable. Neither fact changes
+            // its shape. Only inspect its disclosed body, never its cargo or tags.
+            if (owner.BlueprintName=="Sack" && PlainForm(owner,"u") && !owner.HasTag("Creature")
+                && owner.GetPart<DestructiblePart>() is not { Gone:true }) return PeatWorksPalette.Bag;
+            if (body.Takeable) return null;
+            return owner.BlueprintName switch
+            {
+                "Reedfrog" when PlainForm(owner,"f") && owner.HasTag("Creature") => PeatWorksPalette.ReedFrog,
+                "Viper" when PlainForm(owner,"~") && owner.HasTag("Creature") => PeatWorksPalette.Adder,
+                "Greatdew" when FlatPixelGreatdewCatalog.HasNativeForm(owner) => PeatWorksPalette.Dew,
+                "HollowLog" when PlainForm(owner,"=") && owner.HasPart<ContainerPart>() => PeatWorksPalette.Log,
+                "Crate" or "WoodenBarrel" => QuayProp(zone,owner),
+                _ => null
+            };
+        }
+
         internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y)
         {
             if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
@@ -370,6 +395,7 @@ namespace CavesOfOoo.Rendering
             if (body!=0) return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
             if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && QuayProp(zone,owner) is int fixture)
                 return At(fixture).sprite;
+            if (zone.ZoneID==OilCut && CutSubject(zone,owner) is int field) return At(field).sprite;
             if (ShelterFurniture(zone,owner,x,y) is int furniture) return At(furniture).sprite;
             return null;
         }

@@ -17,6 +17,20 @@ namespace CavesOfOoo.Rendering
         private readonly HashSet<int> _flatRepaintCells = new HashSet<int>();
         private readonly List<Entity> _flatResumeOwners = new List<Entity>();
 
+        // A stationary resident needs only its cell. While walking, a cue
+        // must travel with the drawn body rather than jump to its destination.
+        internal bool TryGetWalkingAnchor(Zone zone, Entity owner, out Vector3 feet)
+        {
+            feet=default;
+            if (!_flatPixelMode || !_presentationVisible || !isActiveAndEnabled
+                || zone!=_zone || !_views.TryGetValue(owner,out var view)
+                || !view.Flat || !view.IsMoving || !ValidFlatView(view)
+                || !view.Body || !view.Body.enabled || !view.Body.gameObject.activeInHierarchy)
+                return false;
+            feet=view.RootTransform.position;
+            return true;
+        }
+
         /// <summary>Read-only supplement to logical readout occupancy. An exact
         /// current native walking body can still cover a departed cell. Check
         /// actual visible bounds, including partial overlap, without admitting

@@ -138,6 +138,10 @@ namespace CavesOfOoo.Tests
         [TestCase(1)] [TestCase(64)] [TestCase(1729)]
         public void NativeOwnersExposeFiniteWorkStockAndAnInhabitedPreparationStop(int seed)
         {
+            // A blueprint factory alone can leave the fallback water coating.
+            // With the game's liquids loaded, bog-mire keeps its own identity.
+            using var liquids = new ShippedLiquidScope();
+            Assert.AreEqual("water", LiquidRegistry.Get("bog-mire")?.GroundReactionFamily);
             var factory=Factory();
             foreach(string id in Sites)
             {
@@ -145,8 +149,13 @@ namespace CavesOfOoo.Tests
                 Assert.IsTrue(builder.BuildZone(zone,factory,new Random(5)),id);Assert.IsTrue(builder.ValidateFinal(zone));
                 Assert.AreEqual(Zone.Width*Zone.Height,zone.GetAllEntities().Count(e=>e.HasTag("Terrain")&&(e.BlueprintName=="Grass"||e.BlueprintName=="StoneFloor")));
                 foreach(var e in zone.GetAllEntities().Where(e=>e.BlueprintName=="MirePool"))
-                {Assert.AreEqual("bog-mire",e.GetPart<LiquidPoolPart>().LiquidId);Assert.IsNotNull(e.GetPart<TileStateSourcePart>());
-                    var wetCell=zone.GetEntityCell(e);Assert.IsTrue(zone.TileState.HasCoating(wetCell.X,wetCell.Y,"water"));}
+                {
+                    Assert.AreEqual("bog-mire",e.GetPart<LiquidPoolPart>().LiquidId);
+                    Assert.IsNotNull(e.GetPart<TileStateSourcePart>());
+                    var wetCell=zone.GetEntityCell(e);
+                    Assert.True(zone.TileState.HasCoating(wetCell.X,wetCell.Y,"bog-mire"));
+                    Assert.False(zone.TileState.HasCoating(wetCell.X,wetCell.Y,"water"));
+                }
                 Assert.AreEqual(1,zone.GetAllEntities().Count(e=>e.BlueprintName=="SoddenRouteNotice"));
                 if(id==SoddenDistrictPlan.StopZoneID)
                 {

@@ -186,7 +186,7 @@ namespace CavesOfOoo.Rendering
             if (TryAcidOwner(zone, x, y, out _, out var acidFloor))
             { floor = acidFloor; tile = fenGround[FenGroundVariantAt(zone, x, y)]; return true; }
             var state = zone.TileState.Get(x, y);
-            bool fixture = false;
+            bool fixture = false, dew = false;
             // Owner-local cultivation is checked below with disclosed owned parts.
             // The gameplay helper ignores Render visibility and would leak hidden owners.
             Entity grassOwner = null, stoneOwner = null;
@@ -201,6 +201,13 @@ namespace CavesOfOoo.Rendering
                     // independent live hazard marks. Sites stay separate.
                     if (IsSupportedZone(zone) && FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner))
                     { if (fixture) return false; fixture = true; }
+                    else if (zone.ZoneID==PeatWorksRelief.OilCut && FlatPixelGreatdewCatalog.HasNativeForm(owner))
+                    {
+                        // The plant is a trigger above the soil. Keep real grass
+                        // beneath it without overriding liquid, gas or other traps.
+                        if (dew) return false;
+                        dew = true;
+                    }
                     else if (!(IsSupportedZone(zone) && FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(owner))
                         && CompetingGround(owner, state, x, y)) return false;
                 }
@@ -215,6 +222,7 @@ namespace CavesOfOoo.Rendering
                     stoneOwner = owner;
                 }
             }
+            if (dew && (fixture || grassOwner == null || stoneOwner != null)) return false;
             if (state != null && !state.IsEmpty && !fixture) return false;
             if (fixture && (grassOwner == null || stoneOwner != null)) return false;
             if (stoneOwner != null)

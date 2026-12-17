@@ -829,6 +829,136 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        static void WithKeeper(Action<Fixture,Entity,FlatQuestCueLayer> verify)
+        {
+            var prior=(CavesOfOoo.Storylets.StoryletPart.Current,NarrativeStatePart.Current,CavesOfOoo.Storylets.StoryletPart.LocalPlayer);
+            try
+            {
+                CavesOfOoo.Storylets.StoryletRegistry.Reset();CavesOfOoo.Concerns.ConcernRegistry.LoadAll();
+                CavesOfOoo.Storylets.StoryletPart.Current=new CavesOfOoo.Storylets.StoryletPart();
+                NarrativeStatePart.Current=new NarrativeStatePart();
+                using var f=new Fixture(sill:true);
+                CavesOfOoo.Storylets.StoryletPart.LocalPlayer=f.Actor;
+                var owner=Actor("cue-keeper","WellKeeper");
+                Assert.True(f.Zone.AddEntity(owner,10,9));
+                var layer=(FlatQuestCueLayer)typeof(ZoneRenderer).GetField("_questCueLayer",I).GetValue(f.Renderer);
+                Assert.AreEqual(1,Cues(f).Length);
+                verify(f,owner,layer);
+            }
+            finally
+            {
+                CavesOfOoo.Storylets.StoryletPart.Current=prior.Item1;
+                NarrativeStatePart.Current=prior.Item2;
+                CavesOfOoo.Storylets.StoryletPart.LocalPlayer=prior.Item3;
+                CavesOfOoo.Storylets.StoryletRegistry.Reset();CavesOfOoo.Concerns.ConcernRegistry.Reset();
+            }
+        }
+
+        [TestCase("Crate")][TestCase("Dagger")][TestCase("Chair")][TestCase("StoneWall")][TestCase("Villager")]
+        public void QuestCue_LeavesTheObjectAboveReadableThenReturns(string bp)
+            => WithKeeper((f,owner,layer)=>
+            {
+                var cue=Cues(f).Single();var head=f.CellBounds(10,9).max.y;
+                var original=cue.transform.position;
+                Assert.Greater(cue.bounds.min.y,head);
+                var obj=f.AddActual(bp,10,8);
+                layer.Sync(false);
+                Assert.AreEqual(1,layer.ShownCount);
+                Assert.LessOrEqual(cue.bounds.max.y,head+.001f);
+                Assert.Less(Math.Abs(cue.transform.position.x-original.x),.85f);
+                Assert.True(f.Zone.RemoveEntity(obj));
+                layer.Sync(false);
+                Assert.AreEqual(original,cue.transform.position);
+            });
+
+        [TestCase("paused")][TestCase("hidden")][TestCase("removed")][TestCase("covered")]
+        [TestCase("invisible")][TestCase("dead")][TestCase("unexplored")]
+        public void QuestCue_InvalidOwnersClearBeforeNextQuery(string why)
+            => WithKeeper((f,owner,layer)=>
+            {
+                var cue=Cues(f).Single();
+                switch(why)
+                {
+                    case "paused":f.Renderer.Paused=true;break;
+                    case "hidden":f.Zone.GetCell(10,9).IsVisible=false;break;
+                    case "unexplored":f.Zone.GetCell(10,9).Explored=false;break;
+                    case "removed":Assert.True(f.Zone.RemoveEntity(owner));break;
+                    case "covered":f.AddActual("Chair",10,9).GetPart<RenderPart>().RenderLayer=31;break;
+                    case "invisible":owner.GetPart<RenderPart>().Visible=false;break;
+                    case "dead":owner.GetStat("Hitpoints").BaseValue=0;break;
+                }
+                layer.Sync(false);
+                Assert.False(cue.enabled,why);
+                Assert.Zero(layer.ShownCount);
+                Assert.IsEmpty(Cues(f));
+            });
+
+        [Test] public void QuestCue_NeverConsultsTheUnseenNeighborAndKeepsOwnerOnMove()
+            => WithKeeper((f,owner,layer)=>
+            {
+                var cue=Cues(f).Single();
+                f.Zone.GetCell(10,8).IsVisible=false;
+                layer.Sync(false);
+                var hidden=cue.transform.position;
+                Assert.LessOrEqual(cue.bounds.max.y,f.CellBounds(10,9).max.y+.001f);
+                f.AddActual("Crate",10,8);
+                Assert.AreEqual(hidden,Cues(f).Single().transform.position);
+                Assert.True(f.Zone.MoveEntity(owner,12,9));
+                layer.Sync(false);
+                Assert.AreEqual(f.CellBounds(12,9).center.x,cue.transform.position.x,.001f);
+                Assert.Greater(cue.bounds.min.y,f.CellBounds(12,9).max.y);
+            });
+
+        [Test] public void QuestCue_WaitsForTheWalkingBodyToClearTheCellAbove()
+            => WithKeeper((f,owner,layer)=>
+            {
+                var pin=Cues(f).Single();var home=pin.transform.position;
+                Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,-1));
+                f.Frame();f.Tick(.12f);
+                Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+                f.Frame();f.Tick(.12f);layer.Sync(false);
+                var side=pin.transform.position;
+                Assert.Less(side.y,home.y);
+                Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+                f.Frame();f.Tick(.02f);layer.Sync(false);
+                Assert.True(f.Actors.HasDisclosedMovingBodyAt(f.Zone,10,8,owner));
+                Assert.AreEqual(side,pin.transform.position);
+                f.Tick(.12f);layer.Sync(false);
+                Assert.AreEqual(home,pin.transform.position);
+            });
+
+        [Test] public void QuestCue_YieldsToIncomingReadoutWithoutChangingTheDamage()
+            => WithKeeper((f,owner,layer)=>
+            {
+                var cue=Cues(f).Single();var original=cue.transform.position;
+                AsciiFxBus.EmitFloatingNumber(f.Zone,owner,7,"&R");
+                f.ReadoutFrame();layer.Sync(false);
+                Assert.AreEqual(new Vector2Int(10,8),f.GlyphPositions('7').Single());
+                Assert.LessOrEqual(cue.bounds.max.y,f.CellBounds(10,9).max.y+.001f);
+                f.ClearReadouts();layer.Sync(false);
+                Assert.AreEqual(original,cue.transform.position);
+            });
+
+        [TestCase(false)][TestCase(true)]
+        public void QuestCue_StaysOnMapAtTheNorthEdgeWithBothShouldersBlocked(bool active)
+            => WithKeeper((f,owner,layer)=>
+            {
+                if(active)Assert.IsNull(CavesOfOoo.Concerns.ConcernConversation.Accept(owner,f.Actor,"sill.well"));
+                for(int x=9;x<=11;x++)
+                {
+                    var c=f.Zone.GetCell(x,0);
+                    c.Explored=c.IsVisible=true;
+                    if(x!=10)f.AddActual("Crate",x,0);
+                }
+                Assert.True(f.Zone.MoveEntity(owner,10,0));
+                var cue=Cues(f).Single();var bounds=f.CellBounds(10,0);
+                StringAssert.Contains(active?"active":"available",cue.sprite.name);
+                Assert.LessOrEqual(cue.bounds.max.y,bounds.max.y+.001f);
+                Assert.LessOrEqual(cue.bounds.max.x,bounds.max.x+.001f);
+                Assert.GreaterOrEqual(cue.bounds.min.x,bounds.min.x-.001f);
+                Assert.Greater(cue.bounds.min.y,bounds.center.y);
+            });
+
         static Entity DamageReadoutOwner(Fixture f, int hp, string id = "tween-readout-victim")
         {
             var victim = Actor(id, "MarlbackScrabbler");

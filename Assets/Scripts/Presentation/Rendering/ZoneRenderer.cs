@@ -432,7 +432,9 @@ namespace CavesOfOoo.Rendering
                 questCueObj.transform.SetParent(gridParent, false);
                 GameplayRenderLayers.SetLayerRecursive(questCueObj, GameplayRenderLayers.WorldLayer);
                 _questCueLayer = questCueObj.AddComponent<FlatQuestCueLayer>();
-                _questCueLayer.Init(_tilemap, () => CurrentZone, () => !Paused && FlatPixelModeActive);
+                _questCueLayer.Init(_tilemap, () => CurrentZone, () => !Paused && FlatPixelModeActive
+                    && (_envSpriteRenderer == null || _envSpriteRenderer.RenderingEnabled),
+                    _entityVisualRenderer, _asciiFxRenderer);
                 // P5: the Sky-Sari's shadow on the ground, under actor bodies.
                 var threatCueObj = new GameObject("FlatThreatCueLayer");
                 threatCueObj.transform.SetParent(gridParent, false);
