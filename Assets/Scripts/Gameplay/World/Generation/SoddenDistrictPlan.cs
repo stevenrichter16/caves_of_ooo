@@ -31,7 +31,7 @@ namespace CavesOfOoo.Core
             ZoneID=id;variation=(int)(unchecked((uint)seed)%5u);
             Title=id==StopZoneID?"the dressing shelter":id==CrossingZoneID?"the cutbank crossing":"the abandoned peat works";
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)ground[x,y]="Grass";
-            if(id==StopZoneID)Shelter();else if(id==CrossingZoneID)Crossing();else { Works(seed); if(includeFieldWorkRig)Put(FieldWorkRigRules.Blueprint,56,5,"field-work-rig"); if(includeOilStrainer)Put(OilStrainingPart.Blueprint,59,5,"oil-strainer"); }
+            if(id==StopZoneID)Shelter();else if(id==CrossingZoneID)Crossing();else { Works(); if(includeFieldWorkRig)Put(FieldWorkRigRules.Blueprint,56,5,"field-work-rig"); if(includeOilStrainer)Put(OilStrainingPart.Blueprint,59,5,"oil-strainer"); }
             // Adjacent chunks accept the actual arrival coordinate. Whole dry
             // edges and their inner shoulders preserve every existing transfer.
             for(int x=0;x<Zone.Width;x++){Lane(x,0,x,1);Lane(x,23,x,24);}
@@ -67,31 +67,13 @@ namespace CavesOfOoo.Core
             Put("SoddenRouteNotice",18,11,"notice");Put("Bandfrog",40,13,"frog");
             ReedColonies((7+variation,8),(12+variation,8),(18,14),(62,4),(62,13),(69-variation,14),(75-variation,18));
         }
-        void Works(int seed)
+        void Works()
         {
-            // Vary the eroded ends and the old cut faces independently of the
-            // district's five shed layouts. Never advance the population RNG.
-            var cuts = new Random(seed ^ 0x50454154);
-            int west = 7 + variation, east = 66 - variation;
-            // A dry tongue between two flooded diggings, opposite the shed.
-            int hollow = west + cuts.Next(4,6);
-            int bend = cuts.Next(23,26);
-            int lip = cuts.Next(3,5);
-            Cut(3, 5, (west,6,7), (west+2,4,8), (west+3,4,8),
-                (hollow,3,8), (hollow+2,3,8), (19,5,7), (21,6,7),
-                (bend,6,9), (bend+2,lip,9), (cuts.Next(29,32),lip,7),
-                (33,5,7), (35,6,7));
-            // Terminate the west sump under the broken shed. Keep the dry
-            // passage at x=40 and let the east inlet lap against the boards.
-            int dock = cuts.Next(34,36);
-            Cut(18, 19, (30,21,22), (31,21,22), (33,18,22),
-                (dock,17,21), (dock+2,17,20), (39,19,20));
-            int reach = cuts.Next(43,46);
-            int spit = cuts.Next(55,58);
-            Cut(18, 19, (41,19,20), (reach,18,22), (47,17,22),
-                (cuts.Next(49,51),17,21), (52,18,19), (53,18,19),
-                (spit,19,22), (spit+1,19,22), (59,18,20),
-                (east-2,18,21), (east,19,20));
+            // Staggered long cuts and a broken, stone-sided equipment shed form
+            // a recognisable work yard rather than another residential court.
+            Pool(7+variation,5,35,8);Pool(17,18,66-variation,21);
+            for(int x=7+variation;x<=35;x++)Put("PeatBank",x,4);
+            for(int x=17;x<=66-variation;x++)Put("PeatBank",x,17);
             Room(43,3,67,10,54,10,true);Room(11,14,31,20,20,14,true);
             Lane(0,12,79,12);Lane(40,0,40,24);Lane(54,10,54,12);Lane(20,12,20,14);
             Board(34,12,34,16);Board(34,16,59,16);Board(54,11,60,11);
@@ -99,29 +81,7 @@ namespace CavesOfOoo.Core
             Put("SoddenWorksSalvage",27,16,"salvage");Put("MawToad",68,20,"toad");
             Put("DeadTree",70,17);Put("DeadTree",75,18);Put("DeadTree",72,22);
             Put("DeadTree",44,2);Put("DeadTree",69,9);
-            ReedColonies((west-2,5),(west+2,9),(20,8),(31,9),(61,14),(52,20),(east+1,18));
-        }
-
-        // Interpolate the two banks separately. Each section is a wet
-        // north/south span, so a cove is usable ground and a narrow channel
-        // still consists of ordinary, drainable mire. Cut faces end at gaps.
-        void Cut(int firstRaisedRow, int lastRaisedRow, params (int x,int north,int south)[] sections)
-        {
-            for (int i=1; i<sections.Length; i++)
-            {
-                var a = sections[i-1];
-                var b = sections[i];
-                int width = b.x - a.x;
-                for (int x = i==1 ? a.x : a.x+1; x<=b.x; x++)
-                {
-                    int Blend(int from,int to) =>
-                        (from*(b.x-x) + to*(x-a.x) + width/2) / width;
-                    int north = Blend(a.north,b.north);
-                    int south = Blend(a.south,b.south);
-                    if (north>=firstRaisedRow && north<=lastRaisedRow) Put("PeatBank",x,north-1);
-                    for (int y=north; y<=south; y++) Put("MirePool",x,y);
-                }
-            }
+            ReedColonies((5+variation,5),(9+variation,9),(20,9),(31,9),(61,14),(67-variation,18));
         }
         void Room(int x0,int y0,int x1,int y1,int doorX,int doorY,bool damaged)
         {

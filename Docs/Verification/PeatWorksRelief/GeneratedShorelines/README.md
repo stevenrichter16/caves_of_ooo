@@ -1,5 +1,9 @@
 # Generated shorelines at the Peat Works
 
+> **Historical experiment.** The selected design is the [second pass](../SecondPass/README.md) with rectangular peat cuts. The **Before** column shows the restored layout. Previously visited areas retain their saved terrain.
+>
+> Replaying the same approach in the restored Unity Mac player produced identical screenshots at arrival, the dry crossing, the north pool and the east arm. The traveler reached the maw-toad at tick 3350 and fought for two turns. The test save at tick 3370 contained 251 mire cells and 59 bank cells. All 105 focused generation and rendering tests passed, including new checks for the shape of the cuts and the dry crossing in all five variations. The inlet described below was specific to the experiment.
+
 These are unedited 1440 × 900 Unity Mac player captures of Overworld.17.7.0. The baseline is eb5e164d1. Both runs used Continue from a copy of the same version 8 playtest save in world 2, one zone south at (42,12), tick 2230. The area had yet to generate. The driver queued keyboard input through the game's input system. No map, visibility, clock or creature state was injected.
 
 | View | Before | After | Position |
