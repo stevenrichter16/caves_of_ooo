@@ -1503,7 +1503,7 @@ namespace CavesOfOoo.Rendering
                     ? new Color(0.82f, 0.85f, 0.73f)                      // grit
                     : new Color(0.60f, 0.60f, 0.60f);                    // unnamed residue
             }
-            else if (HasLayer(state.Coatings, "oil"))
+            else if (HasLayer(state.Coatings, "oil") && pool != "oil")
             {
                 glyph = '~'; color = new Color(0.35f, 0.25f, 0.45f);     // oil
             }
@@ -1532,7 +1532,7 @@ namespace CavesOfOoo.Rendering
             }
             else if (state.Cold > 0)
             {
-                if (FlatPixelModeActive && FlatPixelFrostVentCatalog.HasFloor(CurrentZone, x, y))
+                if (FlatPixelModeActive && FlatPixelFrostVentCatalog.SupportsCold(CurrentZone))
                 {
                     if (_frostVentMarks == null) _frostVentMarks = new FlatPixelFrostVentCatalog(null);
                     if (_frostVentMarks.TryCold(CurrentZone, x, y, out var rime))

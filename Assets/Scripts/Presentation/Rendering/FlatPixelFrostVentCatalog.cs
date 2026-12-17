@@ -55,7 +55,8 @@ namespace CavesOfOoo.Rendering
         {
             tile = null;
             var mark = UsesCathedralPalette(zone) ? cathedralCold : cold;
-            if (disposed || mark == null || !HasFloor(zone, x, y) || (zone.TileState.Get(x, y)?.Cold ?? 0) <= 0) return false;
+            if (disposed || mark == null || (zone?.TileState.Get(x,y)?.Cold ?? 0)<=0
+                || !HasFloor(zone,x,y,allowCaveCold:true)) return false;
             tile = mark; return true;
         }
         // This only selects a palette; every rendered path still requires HasFloor authority.
@@ -67,10 +68,18 @@ namespace CavesOfOoo.Rendering
                 || !selector.TryResolve(zone, x, y, out var selected) || selected.Remembered) return false;
             return ReferenceEquals(selected.Owner, owner) || Cover(selected.Owner) && Visible(selected.Owner) && Placed(zone, x, y, selected.Owner);
         }
-        internal static bool HasFloor(Zone zone, int x, int y)
+        static bool LocalSite(Zone zone) => FlatPixelSiteAdmission.IsGinmereDescent(zone)
+            || FlatPixelSiteAdmission.IsCathedralDescent(zone);
+
+        internal static bool SupportsCold(Zone zone) => LocalSite(zone)
+            || SandstoneRelief.BedFor(zone)!=SandstoneRelief.Sheet.None;
+
+        internal static bool HasFloor(Zone zone, int x, int y, bool allowCaveCold=false)
         {
-            if (!FlatPixelSiteAdmission.IsGinmereDescent(zone)
-                && !FlatPixelSiteAdmission.IsCathedralDescent(zone)) return false;
+            // The shallow floor catalog calls this for every tile. Only the
+            // cold overlay is allowed to look beyond the two authored sites.
+            bool cave=allowCaveCold && SandstoneRelief.BedFor(zone)!=SandstoneRelief.Sheet.None;
+            if (!cave && !LocalSite(zone)) return false;
             var cell = zone.GetCell(x, y);
             if (cell == null || cell.ParentZone != zone || !cell.Explored || !cell.IsVisible) return false;
             var state = zone.TileState.Get(x, y);
@@ -80,13 +89,16 @@ namespace CavesOfOoo.Rendering
             foreach (var e in cell.Occupants)
             {
                 if (!Visible(e) || !Placed(zone, x, y, e)) continue;
-                if (e.BlueprintName == "SandstoneFloor")
-                { if (floor != null || !FlatPixelShallowCavesCatalog.OrdinaryFloor(e)) return false; floor = e; }
+                if (e.BlueprintName=="SandstoneFloor" || cave && e.BlueprintName is "LimestoneFloor" or "ShaleFloor" or "Rubble")
+                {
+                    if (floor!=null || !SandstoneRelief.CaveSubstrate(e)) return false;
+                    floor=e;
+                }
                 else if (e.BlueprintName == "FrostVent")
                 { if (vent != null || !Eligible(e)) return false; vent = e; }
                 else if (!Cover(e)) return false;
             }
-            return floor != null;
+            return floor != null || cave && vent != null;
         }
         internal static bool Eligible(Entity e)
         {

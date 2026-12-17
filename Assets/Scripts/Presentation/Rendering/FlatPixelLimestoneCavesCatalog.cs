@@ -167,13 +167,16 @@ namespace CavesOfOoo.Rendering
         bool Selected(Zone zone, int x, int y, Entity owner)
             => owner != null && selector.TryResolve(zone, x, y, out var picked)
                 && !picked.Remembered && ReferenceEquals(picked.Owner, owner);
-        static bool OrdinaryFloor(Entity owner)
+        internal static bool OrdinaryFloor(Entity owner)
         {
             if (!PlainOwner(owner) || ForeignMeaning(owner) || !Terrain(owner) || !NoMaterialState(owner)) return false;
             var render = Owned<RenderPart>(owner);
             return Render(render, ".", "&w", 0) && render.GlyphVariants == "...,.'`"
                 && string.IsNullOrEmpty(render.BackgroundColor);
         }
+        internal static bool OrdinaryRubble(Entity owner)
+            => owner?.BlueprintName=="Rubble" && OrdinaryForeground(owner);
+
         static bool OrdinaryForeground(Entity owner)
         {
             if (!PlainOwner(owner) || ForeignMeaning(owner)) return false;

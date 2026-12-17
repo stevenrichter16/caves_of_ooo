@@ -217,8 +217,7 @@ namespace CavesOfOoo.Rendering
             asset = null;
             if (_flatMotionCatalog != null && _flatMotionCatalog.TryGetAsset(owner, out asset))
             {
-                if (owner.HasTag("Player") && (PeatWorksRelief.Supports(_zone) || FlatPixelShallowCavesCatalog.UnderSodden(_zone)
-                    || FlatPixelLimestoneCavesCatalog.UnderSodden(_zone)))
+                if (owner.HasTag("Player") && (PeatWorksRelief.Supports(_zone) || SandstoneRelief.BedFor(_zone)!=SandstoneRelief.Sheet.None))
                 {
                     _peatFigures ??= new PeatWorksFigures();
                     asset = _peatFigures.Traveler;

@@ -20,6 +20,7 @@ namespace CavesOfOoo.Rendering
             {
                 Liquid.Brine => new Wash(0x122e42,0x185971,0x34a9ac,0xc0fff1,0xffe3b8),
                 Liquid.Water => new Wash(0x162c4b,0x25587a,0x4789b8,0xa6d5ec,0xba7851),
+                Liquid.Tar => new Wash(0x0b0d1b,0x21172e,0x734478,0x9be8db,0xb48bba),
                 Liquid.Acid => new Wash(0x263430,0x56692e,0xa7bf39,0xedfc82,0xccc35d),
                 Liquid.Mire => new Wash(0x202320,0x3d4329,0x69703c,0xbdac61,0x95663c),
                 Liquid.Bath => new Wash(0x284468,0x357d9b,0x62bbc1,0xd5ffef,0xbeb5a5),
@@ -28,11 +29,10 @@ namespace CavesOfOoo.Rendering
 
             void DrawPools()
             {
-                for(slot=BasinStart;slot<Trace;slot++)
+                for(slot=0;slot<Trace;slot++)
                 {
-                    int n=slot-BasinStart;
-                    int band=n/(Masks*Faces);
-                    BasinFace((Liquid)(band/Levels),band%Levels,(n/Masks)%Faces,n%Masks);
+                    int band=slot/(Masks*Faces);
+                    BasinFace((Liquid)(band/Levels),band%Levels,(slot/Masks)%Faces,slot%Masks);
                 }
                 for(slot=Trace;slot<=Dry;slot++)
                     BasinFace((Liquid)(slot-Trace),Levels,0,0);
@@ -41,7 +41,7 @@ namespace CavesOfOoo.Rendering
             void BasinFace(Liquid kind,int depth,int v,int mask)
             {
                 var wash=Colors(kind);
-                bool salt=kind==Liquid.Brine;
+                bool salt=kind==Liquid.Brine, tar=kind==Liquid.Tar;
                 bool top=(mask&North)==0, bottom=(mask&South)==0;
                 bool left=(mask&West)==0, right=(mask&East)==0;
                 bool channel=!left && !right;
@@ -57,6 +57,7 @@ namespace CavesOfOoo.Rendering
                     int edge=left && x<4 ? 4-x : right && x>11 ? x-11 : 0;
                     int n=Salt(x/3,grain+5)%3;
                     int cap=top ? 1+(n==0?1:0)+edge/2 : -10;
+                    if(tar && top) cap+=(left?1:0)+edge/2;
                     int start=top ? cap+4+drop : -1;
                     int end=bottom ? H-3-(Salt((x+1)/4,grain)%3==1?1:0)-edge/2-depth : H+1;
                     for(int y=0;y<H;y++)
@@ -66,13 +67,14 @@ namespace CavesOfOoo.Rendering
                         int grit=Salt(x+grain*W,y);
                         Color32 col;
                         if(y<cap || y>end+1 || side<0)
-                            col=grit%6==1?Clay:C(0x663c32);
+                            col=tar ? (grit%6==1?C(0x464e64):C(0x303951)) : grit%6==1?Clay:C(0x663c32);
                         else if(y==cap || y==end+1 || side==0)
-                            col=grit%11==0 ? wash.Rim : grit%3==0 ? Sun : Rust;
+                            col=grit%11==0 ? wash.Rim : tar ? (grit%3==0 ? C(0xa07c81) : C(0x675171))
+                                : grit%3==0 ? Sun : Rust;
                         else if(y<start)
                         {
                             int dy=y-cap;
-                            col=dy==1 ? (n==0?Clay:Rust) : dy==2 || (depth>0 && dy==4) ?
+                            col=tar ? (dy==1 ? C(0x44334a) : wash.Dark) : dy==1 ? (n==0?Clay:Rust) : dy==2 || (depth>0 && dy==4) ?
                                 (grit%4==0?Clay:C(0x523038)) : dy>=5 && grit%5==0?C(0x434353):Deep;
                         }
                         else if(drained)
@@ -104,7 +106,30 @@ namespace CavesOfOoo.Rendering
                 // Different reflections also distinguish the liquids in low light.
                 int h=top ? 9+drop : 5;
                 int a=4+v*3;
-                if(kind==Liquid.Acid)
+                if(tar)
+                {
+                    // One offset eddy at the inlet. Carry the reflection
+                    // across the join instead of repeating identical rings.
+                    if(left)
+                    {
+                        Run(4,h,5,wash.Edge); Run(5,h,3,C(0xd28c88));
+                        Run(2,h+1,2,wash.Edge); Dot(3,h+1,wash.Spark);
+                        Run(8,h+2,3,C(0x565181)); Dot(9,h+1,wash.Edge);
+                        Run(4,h+3,5,C(0x477489)); Run(5,h+3,2,wash.Spark);
+                    }
+                    if(!right)
+                    {
+                        Run(12,h,4,C(0x4d7391));Run(14,h+1,2,wash.Edge);
+                    }
+                    if(!left)
+                    {
+                        Run(0,h,4,C(0x4d7391)); Run(0,h+1,6,wash.Edge);
+                        Run(3,h,2,wash.Spark); Run(5,h-1,3,C(0xcb835e));
+                        Run(9,h-2,3,wash.Edge); Dot(10,h-3,wash.Spark);
+                    }
+                    if(depth<2) { Run(a,h+5,4,wash.Edge); Dot(a+2,h+5,C(0xe0986b)); }
+                }
+                else if(kind==Liquid.Acid)
                 {
                     Run(a,h,2,wash.Spark);Dot(a-1,h+1,wash.Edge);Dot(a+2,h+1,wash.Edge);
                     Run(a,h+2,2,wash.Dark); Dot(a+4,h+3,wash.Spark);Dot(a+5,h+1,wash.Edge);

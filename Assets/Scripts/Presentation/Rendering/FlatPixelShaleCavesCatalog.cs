@@ -100,6 +100,14 @@ namespace CavesOfOoo.Rendering
             return map.GetPOI(address.X, address.Y) == null
                 && !LairStacks.HasSavedColumn(manager, address.SurfaceID);
         }
+        internal static bool UnderSodden(Zone zone)
+            => IsSupportedZone(zone) && addresses.TryGetValue(zone.ZoneID, out var address)
+                && WorldLocationContext.For(zone).WorldMap.GetBiome(address.X,address.Y)==BiomeType.Sodden
+                && !FlatPixelShaleParityStudy.IsActive(zone,true);
+
+        internal static bool DisclosedRock(Entity owner)
+            => owner?.BlueprintName=="ShaleWall" && OrdinaryForeground(owner);
+
         public bool TryResolveGround(Zone zone, int x, int y, out Tile tile, out Entity floor)
         {
             tile = null; floor = null;
@@ -251,7 +259,7 @@ namespace CavesOfOoo.Rendering
         bool Selected(Zone zone, int x, int y, Entity owner)
             => owner != null && selector.TryResolve(zone, x, y, out var picked)
                 && !picked.Remembered && ReferenceEquals(picked.Owner, owner);
-        static bool OrdinaryFloor(Entity owner)
+        internal static bool OrdinaryFloor(Entity owner)
         {
             if (!PlainOwner(owner) || ForeignMeaning(owner) || !Terrain(owner) || !NoMaterialState(owner)) return false;
             var render = Owned<RenderPart>(owner);

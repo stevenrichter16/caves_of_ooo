@@ -35,19 +35,16 @@ namespace CavesOfOoo.Rendering
                 Run(center-r+1,y+1,2*r-1,C(0x211828,85));
             }
 
-            internal void Draw(bool limestone)
+            internal void Draw(Sheet sheet)
             {
+                if(sheet==Sheet.Pools) { DrawPools(); return; }
+                bool limestone=sheet==Sheet.Limestone, shale=sheet==Sheet.Shale;
                 for(slot=Floor;slot<Beds;slot++)
-                    if(limestone) Chalk(slot%12*W,slot/12*H); else Silt(slot%12*W,slot/12*H);
-                for(slot=Beds;slot<Piles;slot++)
-                {
-                    int bank=(slot-Beds)%WallFrames;
-                    int mask=bank%Masks, variant=(bank/Masks)%Faces,damage=bank/(Masks*Faces);
-                    if(limestone) FlutedFace(mask,variant+(slot>=Mason?2:0));
-                    else if(slot<Mason) Cliff(mask,variant);
-                    else Blocks(mask,variant);
-                    if(damage>0) Crack(variant,damage);
-                }
+                    if(shale) ShaleFloor(slot%12*W,slot/12*H);
+                    else if(limestone) Chalk(slot%12*W,slot/12*H); else Silt(slot%12*W,slot/12*H);
+                DrawCourse(Beds,sheet);
+                DrawCourse(Mason,sheet);
+                if(limestone) DrawCourse(ExtraFaces,sheet);
                 for(slot=Piles;slot<Needle;slot++) Scatter(slot-Piles);
                 for(slot=Needle;slot<Up;slot++)
                     if(limestone) Flowstone(slot-Needle); else Spire(slot-Needle);
@@ -57,14 +54,30 @@ namespace CavesOfOoo.Rendering
                 PeatWorksFigures.Draw(pixels,Width,Traveler,0,0);
                 for(slot=Shadow;slot<MemoryRock;slot++) Shade(slot-Shadow);
                 slot=Box;Strongbox();
+                for(slot=Vent;slot<Stalker;slot++) FrostMouth(slot-Vent);
+                slot=Stalker;PaleStalker();
                 slot=Cache;
                 if(limestone) { OrePocket(); return; }
                 Ore();
+                if(shale) return;
                 for(slot=MemoryRock;slot<=MemoryFloor;slot++)
                     for(int y=0;y<H;y++)
                         Run(0,y,W,slot==MemoryFloor ? C(0x221d27)
                             : y<5 ? C(0x443340) : y==5 ? C(0x50393e) : y>20 ? C(0x181721) : C(0x362937));
-                DrawPools();
+            }
+
+            void DrawCourse(int start,Sheet sheet)
+            {
+                for(int i=0;i<WallFrames;i++)
+                {
+                    slot=start+i;
+                    int mask=i%Masks, variant=(i/Masks)%Faces, damage=i/(Masks*Faces);
+                    if(start==Mason) Blocks(mask,variant);
+                    else if(sheet==Sheet.Limestone) FlutedFace(mask,variant+(start==ExtraFaces?2:0));
+                    else if(sheet==Sheet.Shale) ShaleFace(mask,variant);
+                    else Cliff(mask,variant);
+                    if(damage>0) Crack(variant,damage);
+                }
             }
 
             void Silt(int ox,int oy)

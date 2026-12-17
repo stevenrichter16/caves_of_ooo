@@ -6,9 +6,9 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class SandstoneRelief
     {
-        enum Liquid { Brine, Water, Acid, Mire, Bath, Memory, Count }
+        enum Liquid { Brine, Water, Acid, Mire, Bath, Memory, Tar, Count }
         const int Levels=3, WetFrames=(int)Liquid.Count*Levels*Faces*Masks;
-        const int Trace=BasinStart+WetFrames, Dry=Trace+(int)Liquid.Count, BasinCount=Dry+1-BasinStart;
+        const int Trace=WetFrames, Dry=Trace+(int)Liquid.Count, BasinCount=Dry+1;
 
         internal readonly struct Basin
         {
@@ -27,6 +27,14 @@ namespace CavesOfOoo.Rendering
         static bool Above(Entity e) => e.HasTag("Creature") || e.HasTag("Player")
             || e.BlueprintName=="CrackedGlowQuartz" || e.GetPart<PhysicsPart>()?.Takeable==true;
 
+        internal static bool OrdinaryFloor(Entity owner) => owner.BlueprintName switch
+        {
+            "SandstoneFloor" => FlatPixelShallowCavesCatalog.OrdinaryFloor(owner),
+            "LimestoneFloor" => FlatPixelLimestoneCavesCatalog.OrdinaryFloor(owner),
+            "ShaleFloor" => FlatPixelShaleCavesCatalog.OrdinaryFloor(owner),
+            _ => false
+        };
+
         // Only join open, visible pools. The liquid stays on the ground when
         // something steps across it. Neither the floor nor a wall can be a pool.
         static LiquidPoolPart Surface(Zone zone,int x,int y,out Liquid kind)
@@ -39,9 +47,9 @@ namespace CavesOfOoo.Rendering
             foreach(var owner in cell.Occupants)
             {
                 if(!FlatPixelFallbackCatalog.CurrentOwner(zone,cell,owner,out var r)) continue;
-                if(owner.BlueprintName=="SandstoneFloor")
+                if(owner.BlueprintName is "SandstoneFloor" or "LimestoneFloor" or "ShaleFloor")
                 {
-                    if(floor || !FlatPixelShallowCavesCatalog.OrdinaryFloor(owner)) return null;
+                    if(floor || !OrdinaryFloor(owner)) return null;
                     floor=true;
                     continue;
                 }
@@ -72,6 +80,8 @@ namespace CavesOfOoo.Rendering
                 kind=(owner.BlueprintName,part.LiquidId,m.MaterialID) switch
                 {
                     ("WaterPuddle","water","Water") => Liquid.Water,
+                    ("TarSeep","oil","Tar") when r.ColorString=="&K" && r.RenderLayer==1
+                        && owner.GetPart<TileStateSourcePart>()?.EffectiveCoating=="oil" => Liquid.Tar,
                     ("AcidPool","acid","Acid") => Liquid.Acid,
                     ("MirePool","bog-mire","Peat") when owner.GetPart<TileStateSourcePart>()?.EffectiveCoating=="bog-mire" => Liquid.Mire,
                     ("ConvalescencePool","convalessence","Water") => Liquid.Bath,
@@ -86,6 +96,8 @@ namespace CavesOfOoo.Rendering
             {
                 Liquid.Brine => FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state) || (bare && pool.Volume==0),
                 Liquid.Mire => FlatPixelSoddenTravelCatalog.IsSoleLiveMire(state) || (bare && pool.Volume==0),
+                Liquid.Tar => (bare && pool.Volume==0) || (state?.Coatings.Count==1 && state.Coatings[0].Id=="oil"
+                    && state.Coatings[0].Turns>0 && string.IsNullOrEmpty(state.Coatings[0].ProjectionOwnerId)),
                 Liquid.Acid => bare || FlatPixelSoddenTravelCatalog.IsSoleAcid(state),
                 _ => bare || (state.Coatings.Count==1 && state.Coatings[0].Id==pool.LiquidId
                     && state.Coatings[0].Turns==ZoneTileState.Permanent && string.IsNullOrEmpty(state.Coatings[0].ProjectionOwnerId))
@@ -101,7 +113,7 @@ namespace CavesOfOoo.Rendering
             basin=default;
             if(flat.Remembered || flat.Owner==null || zone.GetCell(x,y).Occupants.Count<2
                 || !(flat.Owner.HasPart<LiquidPoolPart>() || Above(flat.Owner))
-                || !FlatPixelShallowCavesCatalog.UnderSodden(zone)) return false;
+                || BedFor(zone)==Sheet.None) return false;
             var pool=Surface(zone,x,y,out var kind);
             if(pool==null || zone.GetCell(x,y).GetTopVisibleObject()!=flat.Owner) return false;
             int index;
@@ -114,9 +126,9 @@ namespace CavesOfOoo.Rendering
             {
                 int mask=(Joins(zone,x-1,y,kind)?West:0) | (Joins(zone,x+1,y,kind)?East:0)
                     | (Joins(zone,x,y-1,kind)?North:0) | (Joins(zone,x,y+1,kind)?South:0);
-                int brim=kind switch { Liquid.Brine=>90, Liquid.Water=>120, Liquid.Bath=>80, _=>60 };
+                int brim=kind switch { Liquid.Brine=>90, Liquid.Tar=>95, Liquid.Water=>120, Liquid.Bath=>80, _=>60 };
                 int depth=pool.Volume>=brim ? 0 : pool.Volume<=12 ? 2 : 1;
-                index=BasinStart+(((int)kind*Levels+depth)*Faces+Salt(x,y)%Faces)*Masks+mask;
+                index=(((int)kind*Levels+depth)*Faces+Salt(x,y)%Faces)*Masks+mask;
             }
             basin=new Basin(index,pool,flat.Owner);
             return true;
@@ -132,7 +144,7 @@ namespace CavesOfOoo.Rendering
                 preserveRenderColorCue:flat.PreserveRenderColorCue,representedAcid:basin.Id=="acid",
                 preserveAuthoredNativeColor:flat.PreserveAuthoredNativeColor);
 
-        internal Tile Portrait(Zone zone,int x,int y,in FlatPixelGreyboxCell flat)
-            => TryBasin(zone,x,y,flat,out var basin) && basin.Exposed ? Frame(basin.Index) : Body(zone,x,y,flat);
+        internal Tile BasinPortrait(Zone zone,int x,int y,in FlatPixelGreyboxCell flat)
+            => TryBasin(zone,x,y,flat,out var basin) && basin.Exposed ? Frame(basin.Index) : null;
     }
 }
