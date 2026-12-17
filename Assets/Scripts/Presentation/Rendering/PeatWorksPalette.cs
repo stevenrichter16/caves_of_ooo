@@ -79,6 +79,14 @@ namespace CavesOfOoo.Rendering
             return sprites[slot] = sprite;
         }
 
+        // Only static material indices are recorded. Use the immutable daylight
+        // plate, even at night. There are no ripples or active lights in memory.
+        internal Color32 MemoryPixel(int frame, int x, int y)
+        {
+            var color = endpoints[(frame / Columns * H + y) * Width + frame % Columns * W + x];
+            return color.a == 255 ? color : endpoints[y * Width + x];
+        }
+
         internal Tile Get(int index)
         {
             int slot = page + index;

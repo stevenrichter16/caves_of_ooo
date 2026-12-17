@@ -91,6 +91,7 @@ namespace CavesOfOoo.Rendering
             if (active) _flatProjection?.Apply(true, Paused);
             else { _flatProjection?.Dispose(); _flatProjection = null; }
             if (_envSpriteRenderer != null) _envSpriteRenderer.FlatPixelGreyboxEnabled = active;
+            if (Paused || !active) _envSpriteRenderer?.HidePeatFog();
             _entityVisualRenderer?.SetFlatPixelMode(active);
             _entityVisualRenderer?.SetPresentationVisible(!Paused
                 && (_envSpriteRenderer == null || _envSpriteRenderer.RenderingEnabled));

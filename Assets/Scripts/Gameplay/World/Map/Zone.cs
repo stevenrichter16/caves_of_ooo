@@ -16,6 +16,9 @@ namespace CavesOfOoo.Core
 
         public string ZoneID;
 
+        // Optional last observation for the map. Never used for movement or line of sight.
+        internal SeenTerrain[] LastSeenTerrain;
+
         /// <summary>
         /// Biome-based ambient color tint applied by the lighting system.
         /// Subtle shift: cave=cool blue, desert=warm amber, etc.

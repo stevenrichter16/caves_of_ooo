@@ -312,6 +312,8 @@ namespace CavesOfOoo.Rendering
         public bool FlatPixelGreyboxEnabled { get; set; }
         private FlatPixelGreyboxCatalog _flatPixelGreybox;
         private PeatWorksRelief _peatWorks;
+        private PeatWorksFog _activeFog;
+        internal void HidePeatFog() => _peatWorks?.Fog?.Hide();
 
         // Only the synchronous main + environment full paint shares resolutions.
         // Dirty neighbors and standalone submissions must resolve independently.
@@ -1112,6 +1114,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         public void NotifyMainTilemapCleared()
         {
+            HidePeatFog();
             _staticAfflictionBodies.Clear();
             ClearFlatPaintReceipts();
             _flatPixelGreybox?.ClearObservedOwners();
@@ -1143,8 +1146,16 @@ namespace CavesOfOoo.Rendering
             using var _ = s_PostRenderMarker.Auto();
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Perf.Frames++;
-            if (_peatWorks != null && zone?.ZoneID == SoddenDistrictPlan.WorksZoneID)
+            _activeFog = null;
+            if (RenderingEnabled && FlatPixelGreyboxEnabled && zone?.ZoneID == SoddenDistrictPlan.WorksZoneID
+                && FlatPixelFallbackCatalog.IsCurrentGraph(zone) && FlatPixelSoddenTravelCatalog.IsSupportedZone(zone))
+            {
+                _peatWorks ??= new PeatWorksRelief();
                 _peatWorks.BeginPass(dirtyKeys == null);
+                _peatWorks.BeginFog(zone,_overlayTilemap.transform.parent);
+                _activeFog = _peatWorks.Fog;
+            }
+            else HidePeatFog();
 
             if (!RenderingEnabled || zone == null || dirtyKeys == null)
             {
@@ -1159,6 +1170,7 @@ namespace CavesOfOoo.Rendering
                         for (int y = 0; y < height; y++)
                             ResolveCell(zone, x, height - 1 - y, new Vector3Int(x, y, 0));
                 }
+                _activeFog?.Present(zone);
                 Perf.Accumulate(t0);
                 return;
             }
@@ -1191,6 +1203,7 @@ namespace CavesOfOoo.Rendering
                 ReleaseBgClaimAt(pos);
                 ResolveCell(zone, zx, zy, pos);
             }
+            _activeFog?.Present(zone,_incrScratch);
             Perf.Accumulate(t0);
         }
 
@@ -1207,6 +1220,7 @@ namespace CavesOfOoo.Rendering
             var cell = zone.GetCell(x, zoneY);
             if (cell == null || !cell.Explored)
             {
+                _activeFog?.Observe(x,zoneY,SeenTerrain.Unknown);
                 if (FlatPixelGreyboxEnabled) ClaimMainCellWithoutOverlay(pos);
                 return;
             }
@@ -1219,11 +1233,10 @@ namespace CavesOfOoo.Rendering
                     // remembered terrain, hazard marks and actor animation stay upstream.
                     Tile ground = flat.GroundTile, front = flat.ForegroundTile, detail = flat.GroundDecorationTile;
                     Color canopyTint = Color.white;
-                    if (!flat.Remembered && zone.ZoneID == SoddenDistrictPlan.WorksZoneID
-                        && FlatPixelSoddenTravelCatalog.IsSupportedZone(zone))
+                    if (_activeFog != null)
                     {
-                        _peatWorks ??= new PeatWorksRelief();
-                        _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
+                        if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
+                        else _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
                     }
                     bool actorAccepted = flat.NativeForeground && !flat.Remembered
                         && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
@@ -1253,6 +1266,7 @@ namespace CavesOfOoo.Rendering
                 }
                 // Rejected flat ownership must never fall through into an old
                 // sprite/model or a claim restored from the former cell owner.
+                if (cell.IsVisible) _activeFog?.Observe(x,zoneY,SeenTerrain.Unknown);
                 ClaimMainCellWithoutOverlay(pos);
                 _bgTilemap?.SetTile(pos, null);
                 return;
@@ -1551,6 +1565,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         public void ReleaseAllClaims()
         {
+            HidePeatFog();
             ClearFlatPaintReceipts();
             _flatPixelGreybox?.ClearObservedOwners();
             if (!IsInitialized) return;

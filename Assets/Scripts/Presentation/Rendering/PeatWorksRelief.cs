@@ -6,7 +6,7 @@ using UnityEngine.Tilemaps;
 namespace CavesOfOoo.Rendering
 {
     // Paint only after the flat catalog has selected the real, visible material.
-    // The gameplay cell, portrait and remembered glyph never use these substitutions.
+    // Only the disclosed ground material can be recalled on the map.
     internal sealed class PeatWorksRelief : IDisposable
     {
         private readonly Texture2D fen = Resources.Load<Texture2D>(FlatPixelSoddenTravelCatalog.GroundResourcePath);
@@ -45,7 +45,13 @@ namespace CavesOfOoo.Rendering
             Step = step;
             atlas.SetLight(step);
         }
-        public void Dispose() => atlas.Dispose();
+        internal PeatWorksFog Fog { get; private set; }
+        internal void BeginFog(Zone zone, Transform grid)
+        {
+            Fog ??= new PeatWorksFog(grid,atlas);
+            Fog.Begin(zone);
+        }
+        public void Dispose() { Fog?.Dispose(); atlas.Dispose(); }
 
         // Keep the disclosed board and pool connection masks, including board
         // overlays below an occupant and the distinction between drained and full.
@@ -61,17 +67,21 @@ namespace CavesOfOoo.Rendering
         private Tile Water(int index, int x, int y)
         {
             if (index >= 20) return At(PeatWorksPalette.Spent + index - 20);
+            return At(PoolFrame(index - 4, x, y));
+        }
+
+        internal static int PoolFrame(int mask, int x, int y)
+        {
             // Follow the long axis across tile boundaries. Interior water keeps
             // its scattered ripples, independent of the contour of the bank.
-            int mask = index - 4;
             int phase = (mask & 5) != 5 ? x : (mask & 10) != 10 ? y : Pattern(x, y);
-            return At(PeatWorksPalette.Mire + (phase % PeatWorksPalette.WaterPatterns) * 16 + mask);
+            return PeatWorksPalette.Mire + (phase % PeatWorksPalette.WaterPatterns) * 16 + mask;
         }
 
         private static int Snag(int x, int y)
             => PeatWorksPalette.Snag + (Pattern(x,y) % PeatWorksPalette.TreeCount) * 6;
 
-        private static int Pattern(int x, int y)
+        internal static int Pattern(int x, int y)
         {
             uint v = unchecked((uint)(x * 982451653 ^ y * 961748927));
             v = unchecked((v ^ (v >> 16)) * 0x7feb352du);
@@ -83,18 +93,27 @@ namespace CavesOfOoo.Rendering
         {
             detailColor = Color.white;
             var variant = Pattern(x, y);
+            var surface = SeenTerrain.Unknown;
             bool grass = false;
             if (flat.LocalGround && Frame(ground, fen, out int substrate))
             {
                 if (substrate < 4)
                 {
                     grass = true;
+                    surface = SeenTerrain.Grass;
                     ground = At(PeatWorksPalette.Meadow + variant);
                 }
-                else if (flat.RepresentedMire) ground = Water(substrate, x, y);
+                else if (flat.RepresentedMire)
+                {
+                    surface = SeenTerrain.Mire;
+                    ground = Water(substrate, x, y);
+                }
             }
             else if (flat.LocalGround && Frame(ground, floor, out _))
+            {
+                surface = SeenTerrain.StoneFloor;
                 ground = At(PeatWorksPalette.Paving + (variant & 3));
+            }
 
             if (flat.NativeForeground && front)
             {
@@ -102,27 +121,40 @@ namespace CavesOfOoo.Rendering
                 {
                     case "MirePool":
                         if (flat.RepresentedMire && Frame(front, fen, out int water) && water >= 4)
+                        {
+                            surface = SeenTerrain.Mire;
                             front = Water(water, x, y);
+                        }
                         break;
                     case "Duckboard":
                         if (Frame(front, travel, out int board) && board < 16)
+                        {
+                            surface = SeenTerrain.Duckboard;
                             front = At(PeatWorksPalette.Planks + board);
+                        }
                         break;
-                    case "PeatBank": front = At(PeatWorksPalette.Bank + (x & 7)); break;
+                    case "PeatBank":
+                        surface = SeenTerrain.PeatBank;
+                        front = At(PeatWorksPalette.Bank + (x & 7));
+                        break;
                     case "DeadTree": front = At(Snag(x,y) + 4); break;
                     case "Player": front = At(PeatWorksPalette.Traveler); break;
                     case "MawToad": front = At(PeatWorksPalette.Toad); break;
                     case "SariSnake": front = At(PeatWorksPalette.Snake); break;
                     case "Reeds": front = At(PeatWorksPalette.Rush + (variant & 3)); break;
-                    case "StoneWall": front = At(PeatWorksPalette.Wall + (variant & 3)); break;
+                    case "StoneWall":
+                        surface = SeenTerrain.StoneWall;
+                        front = At(PeatWorksPalette.Wall + (variant & 3));
+                        break;
                 }
             }
-            if (detail)
+            if (Frame(detail, travel, out int covered) && covered < 16)
             {
-                if (Frame(detail, travel, out int board) && board < 16) detail = At(PeatWorksPalette.Planks + board);
-                return;
+                surface = SeenTerrain.Duckboard;
+                detail = At(PeatWorksPalette.Planks + covered);
             }
-            if (!grass || flat.Owner?.BlueprintName == "DeadTree") return;
+            Fog?.Observe(x,y,surface);
+            if (detail || !grass || flat.Owner?.BlueprintName == "DeadTree") return;
 
             // Tree art spans three columns and two rows. Each slice is on the
             // decoration layer, inside the renderer's one-cell invalidation ring.
