@@ -1,3 +1,7 @@
+## December 17 · A workshop against stone
+
+At Sill a bench, box and working north door fit both perimeters. Stone saved five panels and nine building and walking turns. The traveler made a condenser and walked through a missing corner. Opening the door alone did not make that corner replaceable. The player had to lift the adjoining panel, replace the corner and restore its neighbor. Next show the gap without disclosing hidden terrain. Keep the actual detour check. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).
+
 ## December 17 · Recover the door brace directly
 
 The braced-door hint and shortcut passed matched private play. A separate native test placed all eleven parts against rock but refused the bench. Compare a working stone face with the successful freestanding layout next. [Controls and evidence](Verification/MachineSystems/HousingBrace20261217/README.md).

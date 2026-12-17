@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · A workshop against stone
+
+A working bench fit against timber and failed against a continuous stone wall. Compact equipment now accepts a suitable stone face. In a narrow shed, building the bench before or after the through door also works. Compared stock, working sides, blocked approaches, disappearing support, exits, two Continue cycles and an actual recipe. Lifting a neighboring panel still matters for repairing a hard-to-see corner. A visible explanation remains open. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).
+
 ## December 17 · Recover the door brace directly
 
 Walking into a braced door suggested moving it, which was impossible. The bump now names the brace and the first C menu offers removal if there is room. The recovered haft stayed in the pack through Continue. [Controls and evidence](Verification/MachineSystems/HousingBrace20261217/README.md).

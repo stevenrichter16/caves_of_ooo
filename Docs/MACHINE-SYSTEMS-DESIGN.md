@@ -1,3 +1,7 @@
+## December 17 · A workshop against stone
+
+A straight face of three visible solid stone walls can back the bench, awning, camp box or chest. Preserve the working side and recheck after placement callbacks. Open aligned home thresholds can serve a walkable kit. Solid storage still needs a visible detour and clear landings. This changes layout choices for existing equipment. Machine acceptance, overhead cover, security and worker permissions are unchanged. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).
+
 ## December 17 · Recover the door brace directly
 
 The pile menu reuses the exact lodged object’s command. Removing a brace recovers the physical component and leaves opening as a separate choice. [Controls and evidence](Verification/MachineSystems/HousingBrace20261217/README.md).

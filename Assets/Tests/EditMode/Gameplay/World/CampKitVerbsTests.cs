@@ -39,6 +39,212 @@ namespace CavesOfOoo.Tests
         void Light(Entity hearth) { hearth.GetPart<FuelPart>().FuelMass = 10; hearth.GetPart<ThermalPart>().Temperature = 450; }
         List<Entity> Held() => Zone.GetReadOnlyEntities().Where(HeldFixtureActions.IsPlayerHeld).ToList();
 
+        [TestCase(false)] [TestCase(true)]
+        public void HousingRoomBuildingFromInsideLeavesTheSameUsefulWorkshop(bool rock)
+        {
+            void Look()
+            {
+                var here = Zone.GetEntityCell(Actor);
+                FieldOfView.Compute(Zone, here.X, here.Y, 8);
+            }
+            void Go(int x, int y)
+            {
+                var here = Zone.GetEntityCell(Actor);
+                while (here.X != AX + x || here.Y != AY + y)
+                {
+                    int dx = Math.Sign(AX + x - here.X), dy = Math.Sign(AY + y - here.Y);
+                    Assert.True(MovementSystem.TryMove(Actor, Zone, dx, dy), $"Step to {x},{y}");
+                    here = Zone.GetEntityCell(Actor);
+                    Look();
+                }
+            }
+            Entity Fit(string blueprint, int x, int y, string dir)
+            {
+                Go(x, y);
+                Look();
+                var kit = Carry(blueprint);
+                var row = SetDownRows(kit).FirstOrDefault(a => a.Display == "set down " + dir || a.Display.StartsWith("set down " + dir + " (", StringComparison.Ordinal));
+                Assert.NotNull(row, $"From {x},{y} fitting {blueprint} {dir}. Standing {Held().Count}");
+                Assert.True(Act(kit, row.Command));
+                Look();
+                return kit;
+            }
+
+            if (rock) for (int x = -2; x <= 2; ++x) Place("StoneWall", AX + x, AY + 2);
+            else
+            {
+                Fit("TimberWallPanel", -1, 1, "southwest");
+                for (int x = -1; x <= 1; ++x) Fit("TimberWallPanel", x, 1, "south");
+                Fit("TimberWallPanel", 1, 1, "southeast");
+            }
+            foreach (int side in new[] { -1, 1 })
+            {
+                for (int y = 1; y >= -1; --y) Fit("TimberWallPanel", side, y, side < 0 ? "west" : "east");
+                Fit("TimberWallPanel", side, -1, side < 0 ? "northwest" : "northeast");
+                Fit("TimberWallPanel", side, -1, "north");
+            }
+            var door = Fit("HingedTimberDoor", 0, -1, "north");
+            Assert.AreEqual(rock ? 11 : 16, Held().Count);
+            var bench = Fit("CampBench", 0, 0, "south");
+            Go(0, -1);
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            Assert.False(MovementSystem.TryMove(Actor, Zone, 0, -1));
+            Assert.True(Act(door, DoorPart.OpenCommand));
+            Go(0, -3);
+            Assert.True(Held().Contains(bench));
+        }
+
+        [TestCase("CampBench", "SandstoneWall")]
+        [TestCase("CampBench", "StoneWall")]
+        [TestCase("CampAwning", "StoneWall")]
+        [TestCase("BaseChest", "SandstoneWall")]
+        [TestCase("CampBox", "StoneWall")]
+        public void HousingRoomARealFaceSupportsCompactKitsInAnUnfinishedYard(string blueprint, string rock)
+        {
+            for (int dx = -1; dx <= 1; ++dx) Place(rock, AX + dx, AY + 2);
+            FieldOfView.Compute(Zone, AX, AY, 8);
+            var piece = Standing(blueprint, "south");
+            Assert.AreSame(piece, Held().Single());
+            Assert.False(Zone.GetCell(AX, AY + 1).IsInterior);
+            Assert.True(Act(piece, World(piece).Single(a => a.Name == "TakeUpFixture").Command));
+            Assert.True(Pack.Contains(piece));
+        }
+
+        [TestCase("lone")] [TestCase("gap")] [TestCase("wood")] [TestCase("hidden")]
+        [TestCase("owned")] [TestCase("hot")] [TestCase("occupied")] [TestCase("crate")]
+        [TestCase("door")] [TestCase("dark")] [TestCase("reserved")] [TestCase("inside")]
+        [TestCase("interior floor")] [TestCase("no side")] [TestCase("machine")] [TestCase("road")]
+        public void HousingRoomNoStoneShortcutThroughAnObstruction(string fault)
+        {
+            RevealPanelSite();
+            var kit = Carry(fault == "machine" ? "CampStill" : "CampBench");
+            Place("StoneWall", AX, AY + 2);
+            if (fault != "lone") Place("StoneWall", AX - 1, AY + 2);
+            if (fault != "lone" && fault != "gap")
+            {
+                var side = Place("SandstoneWall", AX + 1, AY + 2);
+                var cell = Zone.GetEntityCell(side);
+                switch (fault)
+                {
+                    case "wood": side.GetPart<MaterialPart>().MaterialID = "Wood"; break;
+                    case "hidden": side.GetPart<RenderPart>().Visible = false; break;
+                    case "owned": side.SetTag("Owned"); break;
+                    case "hot": side.GetPart<ThermalPart>().Temperature = 1000; break;
+                    case "occupied": Place("SalvagedTimber", AX, AY + 1); break;
+                    case "crate": Place("CampBox", AX, AY + 2); break;
+                    case "door": Place("VillageDoor", AX, AY + 3); break;
+                    case "dark": cell.IsVisible = false; break;
+                    case "reserved": side.AddPart(new LocalPorterReservationPart()); break;
+                    case "inside": cell.IsInterior = true; break;
+                    case "road": Place("RoadStone", AX, AY + 1); break;
+                    case "interior floor": Zone.GetCell(AX, AY + 1).IsInterior = true; break;
+                    case "no side":
+                        for (int dy = 0; dy < 2; dy++)
+                            for (int dx = -1; dx <= 1; dx++)
+                                if (dy == 0 || dx != 0) Place("StoneWall", AX + dx, AY + dy);
+                        break;
+                }
+            }
+            Assert.False(SetDownRows(kit).Any(a => a.Display == "set down south"));
+            Assert.True(Pack.Contains(kit));
+        }
+
+        [Test] public void HousingRoomAQuotedBenchRechecksSupportBeforePlacement()
+        {
+            RevealPanelSite();
+            var kit = Carry("CampBench");
+            Place("StoneWall", AX - 1, AY + 2);
+            Place("StoneWall", AX, AY + 2);
+            var edge = Place("StoneWall", AX + 1, AY + 2);
+            var place = SetDownRow(kit, "south");
+            Zone.RemoveEntity(edge);
+            Assert.False(Act(kit, place));
+            Assert.True(Pack.Contains(kit));
+            Assert.IsEmpty(Held());
+        }
+
+        [Test] public void HousingRoomMissingCornerCheckWithOrdinaryMovement()
+        {
+            Place("StoneWall", AX - 1, AY);
+            Place("StoneWall", AX, AY - 1);
+            Assert.True(MovementSystem.TryMove(Actor, Zone, -1, -1));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 1, 1));
+            Place("StoneWall", AX - 1, AY - 1);
+            Assert.False(MovementSystem.TryMove(Actor, Zone, -1, -1));
+        }
+
+        [TestCase("CampBench")] [TestCase("CampAwning")] [TestCase("CampBox")] [TestCase("BaseChest")]
+        public void HousingRoomLossOfTheBackingAtCommitKeepsTheKit(string kind)
+        {
+            RevealPanelSite();
+            var kit = Carry(kind);
+            for (int x = -1; x <= 0; x++) Place("StoneWall", AX + x, AY + 2);
+            var edge = Place("StoneWall", AX + 1, AY + 2);
+            var place = SetDownRow(kit, "south");
+            Actor.AddPart(new AfterFieldPlacement { OnPlaced = () => Zone.RemoveEntity(edge) });
+            Assert.False(Act(kit, place));
+            Assert.True(Pack.Contains(kit));
+            Assert.IsEmpty(Held());
+            Assert.IsNull(Zone.GetEntityCell(edge));
+        }
+
+        [TestCase(true, false)] [TestCase(false, false)]
+        [TestCase(true, true)] [TestCase(false, true)]
+        public void HousingRoomWalkableBenchAndDoorWorkInEitherOrder(bool benchFirst, bool narrow)
+        {
+            RevealPanelSite();
+            if (narrow)
+            {
+                Standing("TimberWallPanel", "southwest");
+                Standing("TimberWallPanel", "southeast");
+            }
+            for (int x = -1; x <= 1; x++) Place("StoneWall", AX + x, AY + 2);
+            if (benchFirst) Standing("CampBench", "south");
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, -1));
+            var door = Standing("HingedTimberDoor", "south");
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, 1));
+            if (!benchFirst) Standing("CampBench", "south");
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, 1));
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            Assert.True(Act(door, DoorPart.OpenCommand));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, -1));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void HousingRoomNoWorkThroughAClosedOrCrosswiseDoor(bool closed)
+        {
+            RevealPanelSite();
+            Standing("TimberWallPanel", "southwest");
+            Standing("TimberWallPanel", "southeast");
+            for (int x = -1; x <= 1; x++) Place("StoneWall", AX + x, AY + 2);
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, -1));
+            var door = Standing("HingedTimberDoor", "south");
+            var bench = Carry("CampBench");
+            PlacementResult Check() => PlacementCheck.Evaluate(manager, Zone, AX, AY + 1,
+                PackableFixtureRegistry.Get(CampKinds.Bench).Spec, bench);
+            Assert.True(Check().Ok);
+            if (closed) Assert.True(Act(door, DoorPart.CloseCommand));
+            else door.GetPart<DoorPart>().QuarterTurns = 1;
+            Assert.AreEqual(PlacementCheck.OpenNeighbours, Check().First);
+        }
+
+        [TestCase("BaseChest")] [TestCase("CampBox")]
+        public void HousingRoomStorageNeverIgnoresAnUnrelatedDiagonalOrLanding(string kind)
+        {
+            RevealPanelSite();
+            for (int x = -1; x <= 1; x++) Place("StoneWall", AX + x, AY + 2);
+            var kit = Carry(kind);
+            var other = Place("StoneWall", AX + 1, AY);
+            Assert.False(SetDownRows(kit).Any(a => a.Display == "set down south"));
+            Zone.RemoveEntity(other);
+            var command = SetDownRow(kit, "south");
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, -1));
+            Standing("HingedTimberDoor", "south");
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, 1));
+            Assert.False(Act(kit, command));
+            Assert.False(SetDownRows(kit).Any(a => a.Display == "set down south"));
+        }
+
         // Same approach, with and without a walk-through threshold.
         [TestCase(true, "IronSpikeComponent")] [TestCase(true, "FieldHaftComponent")]
         [TestCase(false, "IronSpikeComponent")] [TestCase(false, "FieldHaftComponent")]

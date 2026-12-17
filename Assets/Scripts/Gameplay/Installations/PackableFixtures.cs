@@ -263,13 +263,21 @@ namespace CavesOfOoo.Core
                 guide.How.Add(installed ? "Stand beside the door and press C to open or close it. Clear the doorway before moving it."
                     : "Set it down on clear ground with a path through both sides. It starts open.");
                 guide.Limits.Add("A closed door blocks movement and sight. Remove any brace before taking it up.");
-                return;
             }
-            if (def.Structure)
+            else if (def.Structure)
             {
                 guide.How.Add(installed ? "Stand beside the wall and use Move or Take up. Pack up camp leaves it standing."
                     : "Use Set down on clear ground beside you. Dropping it leaves it loose.");
                 guide.Limits.Add("Blocks movement and sight when standing. Leave a way around it.");
+            }
+            if (def.Structure)
+            {
+                if (installed) guide.Notes.Add("Use C beside it, then Manage fitting to move it or take it up.");
+                else
+                {
+                    guide.Notes.Add("Placement needs visible, safe ground away from roads, wells, stairs and village doors.");
+                    guide.Notes.Add($"Walls and doors share a limit of {PlacementCheck.PanelZoneCap} in one area and {PlacementCheck.PanelWorldCap} in the world.");
+                }
                 return;
             }
             if (SupportsShelteredDrying)
@@ -329,6 +337,9 @@ namespace CavesOfOoo.Core
                 return "open ground right beside water it can fish, such as a cascade basin. Keep the other sides clear. " + location;
             string ground = def.GroundClass == PlacementCheck.BareGround ? "bare ground with nothing growing on it" : "an empty spot on open ground";
             string sides = def.Solid ? "all eight surrounding cells" : "the four cells beside it";
+            if (PlacementCheck.CompactKind(def.Kind))
+                return ground + ". Check " + sides + " for obstacles. You can build against your panels or three visible stone walls in a row. Leave a working side open. "
+                    + location + ". Your own doors can be closer. Leave the entrance clear";
             return ground + " with " + sides + " clear of solids and hazards. " + location;
         }
 

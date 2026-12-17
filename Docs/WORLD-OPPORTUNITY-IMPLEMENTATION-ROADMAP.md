@@ -1,3 +1,7 @@
+## December 17 · A workshop against stone
+
+The player can save timber by using a suitable natural wall. Matched Sill workshops left the same bench, box and output. Opening a door and walking through a missing corner are distinct approaches. A shut door alone cannot certify a room, let alone a loaded route. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).
+
 ## December 17 · Recover the door brace directly
 
 A visible field haft or iron spike can be removed from the first menu at a braced door. Recovery alone keeps the entrance closed. No visitor access is implied. [Controls and evidence](Verification/MachineSystems/HousingBrace20261217/README.md).

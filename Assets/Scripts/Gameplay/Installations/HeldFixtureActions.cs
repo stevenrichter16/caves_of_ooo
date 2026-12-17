@@ -41,6 +41,8 @@ namespace CavesOfOoo.Core
         /// <summary>Ground-class refusals for kits that work beside a particular source.</summary>
         public static string Reason(string code, PackableFixtureDefinition kit)
         {
+            if (code == PlacementCheck.OpenNeighbours && PlacementCheck.CompactKind(kit?.Kind))
+                return "Leave a clear working side. A timber panel or three visible stone walls in a row can form the back.";
             if (code == PlacementCheck.ClassSpecific && kit?.GroundClass == PlacementCheck.ShoreGround)
                 return "It needs open ground right beside water it can fish: a wide pool of falling water, such as a cascade basin.";
             if (kit?.GroundClass == PlacementCheck.IntakeGround && code is PlacementCheck.ClassSpecific or PlacementCheck.OpenNeighbours)
@@ -463,6 +465,10 @@ namespace CavesOfOoo.Core
             // Set Down and Make Camp share this final check. A later relocation
             // owns its new destination, just as it does for Move below.
             tx.BeforeCommit(() => zone.GetEntityCell(kit) != target || !PlacementCheck.GroundReserved(target, kit));
+            if (check.UsesStoneBacking)
+                tx.BeforeCommit(() => zone.GetEntityCell(kit) == target && zone.GetEntityCell(actor) == origin
+                    && IsPlayerHeld(kit) && new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone, kit)
+                        .Evaluate(x, y, def.Spec, kit).Ok);
             if (def.Structure)
                 tx.BeforeCommit(() => zone.GetEntityCell(kit) == target
                     && (def.Doorway ? kit.GetPart<DoorPart>() == fitted && fitted.IsClosed == closed && !physics.Solid

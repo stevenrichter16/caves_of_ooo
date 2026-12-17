@@ -1,0 +1,25 @@
+Focused 972 972 0 0
+HousingRoom cases 37
+rock 24 turns from center to closed room with bench, matched Continue
+After first load 4630 pos=45,13 weight=63/150 10 standing 5 spare holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17624@45,11 closed=True bench=17600@45,14 rock=5
+Out 4670 pos=45,10 weight=63/150 10 standing 5 spare holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17624@45,11 closed=False bench=17600@45,14 rock=5
+Back with box 4710 pos=45,13 weight=43/150 10 standing 5 spare box=17597 at=44,13 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17624@45,11 closed=False bench=17600@45,14 rock=5
+Made 4720 pos=45,13 weight=45/150 10 standing 5 spare 17625-SteamCondenserx1 box=17597 at=44,13 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17602-FireClayx1 door=17624@45,11 closed=False bench=17600@45,14 rock=5
+Next load 4720 pos=45,13 weight=45/150 10 standing 5 spare 17625-SteamCondenserx1 box=17597 at=44,13 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17602-FireClayx1 door=17624@45,11 closed=False bench=17600@45,14 rock=5
+wood 33 turns from center to closed room with bench, matched Continue
+After first load 4720 pos=45,13 weight=58/150 15 standing 0 spare holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@45,11 closed=True bench=17600@45,14 rock=0
+Out 4760 pos=45,10 weight=58/150 15 standing 0 spare holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@45,11 closed=False bench=17600@45,14 rock=0
+Back with box 4800 pos=45,13 weight=38/150 15 standing 0 spare box=17597 at=44,13 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17619@45,11 closed=False bench=17600@45,14 rock=0
+Made 4810 pos=45,13 weight=40/150 15 standing 0 spare 17620-SteamCondenserx1 box=17597 at=44,13 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17602-FireClayx1 door=17619@45,11 closed=False bench=17600@45,14 rock=0
+Next load 5000 pos=45,13 weight=40/150 15 standing 0 spare 17620-SteamCondenserx1 box=17597 at=44,13 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17602-FireClayx1 door=17619@45,11 closed=False bench=17600@45,14 rock=0
+Corner 4850 pos=44,12 weight=41/150 14 panels closed=True [('17613@44,11', 'serial=1')]
+Corner 4860 pos=43,11 weight=41/150 14 panels closed=True [('17613@44,11', 'serial=1')]
+Corner 4870 pos=42,10 weight=41/150 14 panels closed=True [('17613@44,11', 'serial=1')]
+Corner 4890 pos=44,12 weight=41/150 14 panels closed=True [('17613@44,11', 'serial=1')]
+Corner 4970 pos=44,12 weight=42/150 13 panels closed=False []
+Corner 4980 pos=44,12 weight=41/150 14 panels closed=False [('17612@43,11', 'serial=2')]
+Corner 4990 pos=44,12 weight=40/150 15 panels closed=False [('17613@44,11', 'serial=2'), ('17612@43,11', 'serial=2')]
+doorfirst closed 4470 pos=45,14 weight=71/150 2 standing 13 spare holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17624@45,13 closed=True bench=17600@45,14 rock=5
+doorfirst out 4500 pos=45,12 weight=71/150 2 standing 13 spare holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17624@45,13 closed=False bench=17600@45,14 rock=5
+benchfirst closed 4470 pos=45,14 weight=71/150 2 standing 13 spare holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17624@45,13 closed=True bench=17600@45,14 rock=5
+benchfirst out 4500 pos=45,12 weight=71/150 2 standing 13 spare holds=17598-LakePerchx2,9873-LiquidFlaskx1,17601-IronSpikeComponentx1,15341-FireClayx1,17602-FireClayx1 door=17624@45,13 closed=False bench=17600@45,14 rock=5

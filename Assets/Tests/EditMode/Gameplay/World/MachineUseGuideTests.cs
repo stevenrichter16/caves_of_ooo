@@ -220,8 +220,14 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("set down", Line(carried, "How to use")); StringAssert.Contains("make camp here", Line(carried, UseGuides.NotesHeading));
             string needs = Line(carried, UseGuides.NotesHeading); StringAssert.Contains("open ground", needs); StringAssert.Contains(PlacementCheck.DoorStairReach + " cells from doors, stairs and wells", needs); StringAssert.Contains(PlacementCheck.EdgeCells + " cells from the area edge", needs);
             StringAssert.Contains("in the Spread, the Sodden, the Beating or the Stump", needs, "the country the placement rule admits, from its own list");
-            StringAssert.Contains("all eight surrounding cells", needs, "a solid kit needs all eight sides clear");
-            StringAssert.Contains("the four cells beside it", Line(Guide(Carry("CampBench"), true), UseGuides.NotesHeading), "a bench needs its four sides");
+            StringAssert.Contains("all eight surrounding cells", needs, "solid storage checks all eight neighbors");
+            string benchNeeds = Line(Guide(Carry("CampBench"), true), UseGuides.NotesHeading);
+            StringAssert.Contains("the four cells beside it", benchNeeds);
+            foreach (string guide in new[] { needs, benchNeeds })
+            {
+                StringAssert.Contains("three visible stone walls in a row", guide);
+                StringAssert.Contains("working side open", guide);
+            }
             StringAssert.Contains(PlacementCheck.ZoneCap + " standing in one area", needs); StringAssert.Contains(PlacementCheck.WorldCap + " in the world", needs);
             Assert.That(Line(carried, "Right now"), Does.StartWith("Right now you cannot: set down ("), "this world has no ground a kit can stand on, and the line says so with the placement rule's own reason");
 

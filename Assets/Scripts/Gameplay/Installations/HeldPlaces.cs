@@ -86,6 +86,7 @@ namespace CavesOfOoo.Core
     {
         public readonly List<string> Reasons = new List<string>(2);
         internal Entity PumpIntakeSource;
+        internal bool UsesStoneBacking;
         /// <summary>True when the protection-capability check ran. It is dormant until protection tags exist, and a preview must never claim it checked when it did not.</summary>
         public bool ProtectedNearChecked;
         public bool Ok => Reasons.Count == 0;
@@ -193,7 +194,7 @@ namespace CavesOfOoo.Core
                         }
                         else if (result.Ok && !KeepsAccess(zone, cell, fixture)) result.Reasons.Add(Passage);
                     }
-                    else if (!NeighboursOpen(zone, x, y, spec.Solid, fixture, spec.GroundClass == ShoreGround, null))
+                    else if (!NeighboursOpen(zone, x, y, spec.Solid, fixture, spec.GroundClass == ShoreGround, null, out result.UsesStoneBacking))
                         result.Reasons.Add(OpenNeighbours);
                 }
                 // 5. edge margin
@@ -238,7 +239,7 @@ namespace CavesOfOoo.Core
             result.PumpIntakeSource = source;
             if (!GroundIsOpen(zone, bank, fixture)) result.Reasons.Add(Ground);
             if (Occupied(bank, fixture)) result.Reasons.Add(CellOccupied);
-            if (!NeighboursOpen(zone, bank.X, bank.Y, false, fixture, false, source == null ? null : zone.GetEntityCell(source)))
+            if (!NeighboursOpen(zone, bank.X, bank.Y, false, fixture, false, source == null ? null : zone.GetEntityCell(source), out _))
                 result.Reasons.Add(OpenNeighbours);
             if (source == null) result.Reasons.Add(ClassSpecific);
             return result;
@@ -334,8 +335,46 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        static bool Compact(Entity item) => item?.GetPart<PackableFixturePart>()?.Kind
-            is CampKinds.Box or CampKinds.Chest or CampKinds.Bench or CampKinds.Awning;
+        internal static bool CompactKind(string kind) => kind is CampKinds.Box or CampKinds.Chest or CampKinds.Bench or CampKinds.Awning;
+        static bool Compact(Entity item) => CompactKind(item?.GetPart<PackableFixturePart>()?.Kind);
+
+        // A wall is useful as backing only when the builder can see the
+        // whole face. A crate or a single boulder does not qualify.
+        static bool StoneBacking(Zone zone, Cell cell)
+        {
+            if (!RouteWorkMenu.Visible(cell) || cell.IsInterior || Hazard(zone, cell)
+                || MorrowfastSceneRuntime.BlockingOwner(cell) != null) return false;
+            bool found = false;
+            foreach (var owner in cell.Occupants)
+            {
+                if (LocalPorterReservationPart.Blocks(owner) || owner.HasTag("Owned") || owner.HasTag("Quest")
+                    || owner.Properties.ContainsKey("Owner") || owner.Properties.ContainsKey("OwnerID")
+                    || owner.HasPart<InstallationMarkerPart>() || owner.HasPart<SpatialFootprintPart>()
+                    || owner.HasPart<LockPart>() || owner.HasPart<DoorPart>() || owner.HasPart<SealedLibraryBarrierPart>()
+                    || owner.HasPart<ContainerPart>() || ReservesGround(owner) || owner.HasPart<CropPart>()
+                    || Array.IndexOf(RouteGround, owner.BlueprintName) >= 0) return false;
+                if (DoorPart.IsBareGround(owner)) continue;
+                // Rock can be hot enough to cook on well before its ignition threshold.
+                if (owner.GetPart<ThermalPart>() is ThermalPart heat
+                    && !(heat.Temperature < CookingService.MinimumFiniteCookingTemperature)) return false;
+                if (found || !owner.HasTag("Wall") || !owner.HasTag("Solid") || owner.HasTag("Creature")
+                    || owner.GetPart<MaterialPart>()?.MaterialID != "Stone" || owner.GetPart<DestructiblePart>()?.Gone == true
+                    || owner.GetPart<PhysicsPart>() is not { Solid: true, Takeable: false }
+                    || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)) return false;
+                found = true;
+            }
+            return found;
+        }
+
+        static bool AlongStoneFace(Zone zone, int x, int y, int dx, int dy)
+        {
+            // A solid chest checks all eight neighbours. A diagonal is
+            // covered only by a run across one of its two adjoining sides.
+            bool Run(int a, int b) => StoneBacking(zone, zone.GetCell(x + a, y + b))
+                && StoneBacking(zone, zone.GetCell(x + a - b, y + b + a))
+                && StoneBacking(zone, zone.GetCell(x + a + b, y + b - a));
+            return dx != 0 && Run(dx, 0) || dy != 0 && Run(0, dy);
+        }
 
         static bool HomeDoor(Entity item) => PackableFixturePart.IsDoorway(item) && IsHeld(item)
             && item.GetPart<DoorPart>() is { } door && string.IsNullOrEmpty(door.OwnerId)
@@ -343,11 +382,14 @@ namespace CavesOfOoo.Core
 
         // Fitting an open frame keeps the threshold traversable. A wall would
         // remove the square entirely, so its detour test is inappropriate here.
-        static bool Approach(Zone zone, int x, int y, Entity self, Cell excluded)
+        static bool Approach(Zone zone, int x, int y, Entity self, Cell excluded, bool walkableKit = false)
         {
             var cell = zone.GetCell(x, y);
             return cell != excluded && RouteWorkMenu.Visible(cell) && !BlocksWithoutCreatures(cell, self)
-                && !cell.Occupants.Any(o => o != self && o.HasPart<DoorPart>())
+                // You can work from an open home threshold onto a walkable
+                // landing. Never use it to justify a box or a second door.
+                && !cell.Occupants.Any(o => o != self && o.GetPart<DoorPart>() is DoorPart door
+                    && !(walkableKit && !door.IsClosed && UsesLanding(o, x - excluded.X, y - excluded.Y)))
                 && !Hazard(zone, cell, self, groundPreview: true);
         }
 
@@ -384,10 +426,11 @@ namespace CavesOfOoo.Core
             return AxisFree(zone, cell, 0, self) || AxisFree(zone, cell, 1, self);
         }
 
-        static bool NeighboursOpen(Zone zone, int x, int y, bool solid, Entity self, bool shore, Cell intakeSource)
+        static bool NeighboursOpen(Zone zone, int x, int y, bool solid, Entity self, bool shore, Cell intakeSource, out bool byStone)
         {
             bool compact = Compact(self);
             bool byPanel = false;
+            byStone = false;
             for (int dx = -1; dx <= 1; dx++)
                 for (int dy = -1; dy <= 1; dy++)
                 {
@@ -400,10 +443,21 @@ namespace CavesOfOoo.Core
                     // A shore kit stands beside fresh water on purpose: a drawable pool cell next to it is the point, not a hazard.
                     if (shore && FishPond.PoolAt(zone, nx, ny) != null) continue;
                     if (n == intakeSource) continue;
-                    if (BlocksWithoutCreatures(n, self, compact) || Hazard(zone, n, self)) return false;
+                    if (Hazard(zone, n, self)) return false;
+                    if (BlocksWithoutCreatures(n, self, compact))
+                    {
+                        if (!compact || !AlongStoneFace(zone, x, y, dx, dy)) return false;
+                        byStone = true;
+                    }
                     if (compact && solid && n.Occupants.Any(PackableFixturePart.IsStructure)) byPanel = true;
                 }
-            return !byPanel || KeepsAccess(zone, zone.GetCell(x, y), self);
+            var target = zone.GetCell(x, y);
+            if (byStone)
+            {
+                if (target.IsInterior || !RouteWorkMenu.Visible(target) || !Cardinal.Any(d =>
+                    Approach(zone, x + d.dx, y + d.dy, self, target, walkableKit: !solid))) return false;
+            }
+            return !solid || !(byPanel || byStone) || KeepsAccess(zone, target, self);
         }
 
         // Removing a traversable square must not split the paths that used it.
