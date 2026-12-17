@@ -6,7 +6,7 @@ namespace CavesOfOoo.Rendering
     {
         // Paint at game resolution from the upper left. The floor crosses cell
         // seams. The darker foundation is shared by stone, timber and quartz.
-        sealed class Painter
+        sealed partial class Painter
         {
             readonly Color32[] pixels;
             int slot;
@@ -58,6 +58,7 @@ namespace CavesOfOoo.Rendering
                     for(int y=0;y<H;y++)
                         Run(0,y,W,slot==MemoryFloor ? C(0x221d27)
                             : y<5 ? C(0x443340) : y==5 ? C(0x50393e) : y>20 ? C(0x181721) : C(0x362937));
+                DrawPools();
             }
 
             void Silt(int ox,int oy)

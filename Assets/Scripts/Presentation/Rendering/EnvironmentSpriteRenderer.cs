@@ -359,7 +359,22 @@ namespace CavesOfOoo.Rendering
                         (receipt.Render != null && receipt.Render.Visible && receipt.Owner.SpatialZone == zone
                          && cell.GetTopVisibleObject() == flat.Owner))) return true;
             }
-            return _flatPixelGreybox.TryResolvePresentation(zone,x,y,out flat);
+            return ResolveMaterial(zone,x,y,out flat,out _);
+        }
+
+        // The ground painter and the tile-state marks must agree about which
+        // liquid is already visible, including when a creature is above it.
+        private bool ResolveMaterial(Zone zone,int x,int y,out FlatPixelGreyboxCell flat,out string pool)
+        {
+            pool=null;
+            if (!_flatPixelGreybox.TryResolvePresentation(zone,x,y,out flat)) return false;
+            if (SandstoneRelief.TryBasin(zone,x,y,flat,out var basin))
+            {
+                _sandstone ??= new SandstoneRelief();
+                flat=_sandstone.WithBasin(flat,basin);
+                pool=basin.Id;
+            }
+            return true;
         }
         // Use only the displayed foreground. Ground, fog, and secondary
         // decorations cannot stand in for an obscured item or a moving actor.
@@ -392,14 +407,16 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        internal bool TryResolveFlatPresentation(ZoneRenderer owner, Zone zone, int x, int y, out FlatPixelGreyboxCell result)
+        internal bool TryResolveFlatPresentation(ZoneRenderer owner, Zone zone, int x, int y,
+            out FlatPixelGreyboxCell result, out string pool)
         {
             result = default;
+            pool = null;
             if (owner == null || !owner.OwnsEnvironmentRenderer(this) || owner.CurrentZone != zone
                 || !RenderingEnabled || !FlatPixelGreyboxEnabled) return false;
             if (_flatStateOwner != owner) { _flatStateOwner = owner; _flatStateDirty = owner.MarkCellDirty; }
             if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
-            return _flatPixelGreybox.TryResolvePresentation(zone, x, y, out result);
+            return ResolveMaterial(zone, x, y, out result, out pool);
         }
 
         internal void RecordFlatPaint(Zone zone, int x, int y, in FlatPixelGreyboxCell result, Color tint, Color nativeColorCue)
@@ -767,7 +784,7 @@ namespace CavesOfOoo.Rendering
             if (_peatWorks!=null && (sprite=_peatWorks.ResidentPortrait(zone,subject,x,y))!=null) return true;
             if (_sandstone!=null && subject!=null && FlatPixelShallowCavesCatalog.UnderSodden(zone)
                 && _flatPixelGreybox.TryResolvePresentation(zone,x,y,out var cave) && !cave.Remembered
-                && cave.Owner==subject && _sandstone.Body(zone,x,y,cave) is Tile body)
+                && cave.Owner==subject && _sandstone.Portrait(zone,x,y,cave) is Tile body)
             {
                 sprite=body.sprite;
                 return true;

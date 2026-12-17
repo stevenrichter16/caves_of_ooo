@@ -32,7 +32,7 @@ namespace CavesOfOoo.Rendering
         // validated owner and this exact Render-event result when claiming it.
         private void RenderFlatCellCore(int x, int y, Vector3Int position, Cell cell)
         {
-            if (!_envSpriteRenderer.TryResolveFlatPresentation(this, CurrentZone, x, y, out var flat))
+            if (!_envSpriteRenderer.TryResolveFlatPresentation(this, CurrentZone, x, y, out var flat, out var pool))
             {
                 _envSpriteRenderer.ClearFlatPaintReceipt(x, y);
                 _tilemap.SetTile(position, null);
@@ -49,14 +49,13 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            // Only the selected, visible basin represents its own single layer.
-            // Mixed coatings, a body standing over the pool and charge still
-            // use the independent tile-state readout.
+            // A visible basin represents only its own single layer. Other
+            // coatings and charge still use the independent tile-state readout.
             bool bank = PeatWorksRelief.ShowsBankLiquid(CurrentZone, x, y, flat);
             PaintTileStateMarkWithAcid(x, y, position, cell,
                 (flat.LocalGround && flat.GroundKind == FlatPixelGreyboxGround.Water) || (bank && flat.Owner.BlueprintName == "PeatBog"),
                 flat.RepresentedBrine || (bank && flat.Owner.BlueprintName == "BrinePool"),
-                flat.RepresentedMire, flat.RepresentedMucilage, flat.RepresentedAcid);
+                flat.RepresentedMire, flat.RepresentedMucilage, flat.RepresentedAcid, pool);
             Color nativeColorCue = Color.white;
             var tint = !flat.Remembered && flat.Owner != null
                 ? ResolveRenderColor(flat.Owner, flat.Owner.GetPart<RenderPart>(), x, y, out nativeColorCue, flat.PreserveAuthoredNativeColor)

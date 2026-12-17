@@ -1431,10 +1431,11 @@ namespace CavesOfOoo.Rendering
         private void PaintTileStateMark(int x, int y, Vector3Int tilePos, Cell cell)
         {
             FlatPixelGreyboxCell flat = default;
-            bool resolved = FlatPixelModeActive && _envSpriteRenderer.TryResolveFlatPresentation(this, CurrentZone, x, y, out flat);
+            string pool = null;
+            bool resolved = FlatPixelModeActive && _envSpriteRenderer.TryResolveFlatPresentation(this, CurrentZone, x, y, out flat, out pool);
             PaintTileStateMarkWithAcid(x, y, tilePos, cell,
                 resolved && flat.LocalGround && flat.GroundKind == FlatPixelGreyboxGround.Water,
-                resolved && flat.RepresentedBrine, resolved && flat.RepresentedMire, resolved && flat.RepresentedMucilage, resolved && flat.RepresentedAcid);
+                resolved && flat.RepresentedBrine, resolved && flat.RepresentedMire, resolved && flat.RepresentedMucilage, resolved && flat.RepresentedAcid, pool);
         }
 
         private void PaintTileStateMarkCore(int x, int y, Vector3Int tilePos, Cell cell, bool flatWaterRepresented)
@@ -1456,7 +1457,7 @@ namespace CavesOfOoo.Rendering
 
         private void PaintTileStateMarkWithAcid(int x, int y, Vector3Int tilePos, Cell cell,
             bool flatWaterRepresented, bool flatBrineRepresented, bool flatMireRepresented,
-            bool flatMucilageRepresented, bool flatAcidRepresented)
+            bool flatMucilageRepresented, bool flatAcidRepresented, string pool = null)
         {
             if (_tileStateTilemap == null) return;
 
@@ -1509,6 +1510,7 @@ namespace CavesOfOoo.Rendering
                 glyph = '~'; color = new Color(0.35f, 0.25f, 0.45f);     // oil
             }
             else if (state.Coatings.Count > 0 && !IsAuthoredRiverWater(x, y, cell, state)
+                && !(pool != null && state.Coatings.Count == 1 && state.Coatings[0].Id == pool && state.Coatings[0].Turns > 0)
                 && !IsFlatPixelWaterRepresented(state, flatWaterRepresented)
                 && !(flatBrineRepresented && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state))
                 && !(flatMireRepresented && FlatPixelSoddenTravelCatalog.IsSoleLiveMire(state))

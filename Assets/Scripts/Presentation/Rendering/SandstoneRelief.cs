@@ -15,7 +15,7 @@ namespace CavesOfOoo.Rendering
         const int Floor=0, Beds=144, Mason=Beds+WallFrames, Piles=Mason+WallFrames,
             Needle=Piles+8, Up=Needle+3, Down=Up+1, Quartz=Down+1, Traveler=Quartz+2,
             Shadow=Traveler+1, MemoryRock=Shadow+Masks, MemoryFloor=MemoryRock+1,
-            Box=MemoryFloor+1, Cache=Box+1, Count=Cache+1;
+            Box=MemoryFloor+1, Cache=Box+1, BasinStart=Cache+1, Count=BasinStart+BasinCount;
         const int West=1,East=2,North=4,South=8;
         readonly Texture2D atlas;
         readonly Tile[] frames=new Tile[Count];
@@ -41,7 +41,7 @@ namespace CavesOfOoo.Rendering
             var t=ScriptableObject.CreateInstance<Tile>();
             t.sprite=Sprite.Create(atlas,new Rect(index%Columns*W,index/Columns*H,W,H),
                 new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
-            t.name=t.sprite.name="Underbank "+index;
+            t.name=t.sprite.name=(index>=BasinStart ? "Underbank pool " : "Underbank ")+index;
             t.hideFlags=t.sprite.hideFlags=HideFlags.HideAndDontSave;
             t.colliderType=Tile.ColliderType.None;
             t.flags=TileFlags.None;
@@ -134,9 +134,13 @@ namespace CavesOfOoo.Rendering
             {
                 // The fallback has already limited memory to known terrain.
                 // No condition, neighbors, light, minerals or contents.
-                if(!front) return;
                 switch(flat.Owner?.BlueprintName)
                 {
+                    // Explored gaps have no static owner. Give them the same
+                    // muted canvas without inspecting any unseen occupants.
+                    case null:
+                        if(front) return;
+                        ground=Frame(MemoryFloor);break;
                     case "SandstoneWall": case "Wall":
                         ground=Frame(MemoryRock);break;
                     case "SandstoneFloor": case "Rubble":
