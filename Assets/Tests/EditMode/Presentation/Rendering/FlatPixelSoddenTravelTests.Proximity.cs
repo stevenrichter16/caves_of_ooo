@@ -25,7 +25,7 @@ namespace CavesOfOoo.Tests
             var player=Add("Player");
             var item=Add(bp,X+1,Y);
             using var cues=new NearbyInteractionCues(null,null,0);
-            cues.Refresh(player,zone,null);
+            cues.Refresh(player,zone);
             Assert.Zero(cues.Count,bp);
             Assert.AreSame(item,WorldInteractionSystem.ResolveTarget(zone.GetEntityCell(item),player));
         }
@@ -52,20 +52,20 @@ namespace CavesOfOoo.Tests
             {
                 if (Mathf.Max(Mathf.Abs(dx),Mathf.Abs(dy))!=2) continue;
                 var item=Add(bp,X+dx,Y+dy);
-                cues.Refresh(player,zone,null);
+                cues.Refresh(player,zone);
                 Assert.AreEqual(1,cues.Count,bp);
                 Assert.True(zone.RemoveEntity(item));
-                cues.Refresh(player,zone,null);
+                cues.Refresh(player,zone);
                 Assert.AreEqual(0,cues.Count);
             }
             Add(bp,X+3,Y);
-            cues.Refresh(player,zone,null);
+            cues.Refresh(player,zone);
             Assert.Zero(cues.Count);
             Assert.True(zone.MoveEntity(player,X+1,Y));
-            cues.Refresh(player,zone,null);
+            cues.Refresh(player,zone);
             Assert.AreEqual(1,cues.Count);
             Assert.True(zone.MoveEntity(player,X,Y));
-            cues.Refresh(player,zone,null);
+            cues.Refresh(player,zone);
             Assert.Zero(cues.Count);
         }
 
@@ -74,28 +74,24 @@ namespace CavesOfOoo.Tests
             var player=Add("Player");
             Add("Grass",X+1,Y);Add("StoneFloor",X+2,Y);Add("Floor",X-1,Y);Add("RoadStone",X-2,Y);
             using var cues=new NearbyInteractionCues(null,null,0);
-            cues.Refresh(player,zone,null);
+            cues.Refresh(player,zone);
             Assert.Zero(cues.Count);
             Add("ShortSword");Add("Buckler");
             var box=Add("Crate",X+1,Y+1);var frog=Add("Bandfrog",X-2,Y+1);
             var cell=zone.GetEntityCell(box);
             var tick=WorldClock.CurrentTick;
-            cues.Refresh(player,zone,null);
-            Assert.AreEqual(3,cues.Count);
-            cues.Refresh(player,zone,cell);
-            Assert.AreEqual(2,cues.Count,"The existing action brackets already mark the box.");
-            cues.Refresh(player,zone,null);
+            cues.Refresh(player,zone);
             Assert.AreEqual(3,cues.Count);
             box.GetPart<RenderPart>().Visible=false;
-            cues.Refresh(player,zone,null);Assert.AreEqual(2,cues.Count);
+            cues.Refresh(player,zone);Assert.AreEqual(2,cues.Count);
             box.GetPart<RenderPart>().Visible=true;
             cell.IsVisible=false;zone.GetEntityCell(frog).Explored=false;
-            cues.Refresh(player,zone,null);Assert.AreEqual(1,cues.Count);
+            cues.Refresh(player,zone);Assert.AreEqual(1,cues.Count);
             cell.IsVisible=true;
             box.SetTag(WorldInteractionSystem.WorldMetadataTag);
-            cues.Refresh(player,zone,null);Assert.AreEqual(1,cues.Count);
+            cues.Refresh(player,zone);Assert.AreEqual(1,cues.Count);
             cues.Clear();Assert.Zero(cues.Count);
-            cues.Refresh(player,null,null);Assert.Zero(cues.Count);
+            cues.Refresh(player,null);Assert.Zero(cues.Count);
             Assert.AreEqual(tick,WorldClock.CurrentTick);
         }
 
@@ -109,18 +105,18 @@ namespace CavesOfOoo.Tests
                 using var paint=new Paint(world,zone);paint.Step();
                 var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
                 using var cues=new NearbyInteractionCues(root.transform,null,0,env);
-                cues.Refresh(player,zone,null);
+                cues.Refresh(player,zone);
                 var cue=root.GetComponentInChildren<SpriteRenderer>();
                 Assert.AreSame(paint.At(X+1,Y).sprite,cue.sprite);
                 Assert.AreEqual("Hidden/CavesOfOoo/NearbyOutline",cue.sharedMaterial.shader.name);
                 Assert.True(zone.RemoveEntity(crate));
                 var blade=Add("ShortSword");
                 paint.Dirty(X+1,Y);paint.Dirty(X,Y);paint.Step();
-                cues.Refresh(player,zone,null);
+                cues.Refresh(player,zone);
                 Assert.AreEqual(1,cues.Count);
                 Assert.AreEqual("Nearby interaction",cue.sprite.name,"No false outline on the player");
                 Assert.True(zone.RemoveEntity(blade));
-                cues.Refresh(player,zone,null);Assert.False(cue.enabled);
+                cues.Refresh(player,zone);Assert.False(cue.enabled);
             }
             finally { Object.DestroyImmediate(root); }
         }
@@ -135,26 +131,26 @@ namespace CavesOfOoo.Tests
                 for(int i=0;i<25;i++) things[i]=Add("Dagger",X-2+i%5,Y-2+i/5);
                 using(var cues=new NearbyInteractionCues(root.transform,null,0))
                 {
-                    cues.Refresh(player,zone,null);
+                    cues.Refresh(player,zone);
                     Assert.AreEqual(25,cues.Count);
                     var marks=root.GetComponentsInChildren<SpriteRenderer>();
                     Assert.AreEqual(25,marks.Length);
                     Assert.IsNull(root.GetComponentInChildren<Collider2D>());
                     Assert.IsNull(root.GetComponentInChildren<Collider>());
                     foreach(var item in things) Assert.True(zone.RemoveEntity(item));
-                    cues.Refresh(player,zone,null);
+                    cues.Refresh(player,zone);
                     Assert.Zero(cues.Count);
                     foreach(var mark in marks) Assert.False(mark.enabled);
                     var replacement=Add("Dagger",X-1,Y);
-                    cues.Refresh(player,zone,null);
+                    cues.Refresh(player,zone);
                     Assert.AreEqual(1,cues.Count);
                     Assert.AreEqual(25,root.transform.childCount,"Reuse the existing pool");
                     replacement.GetPart<PhysicsPart>().InInventory=player;
-                    cues.Refresh(player,zone,null);Assert.Zero(cues.Count);
+                    cues.Refresh(player,zone);Assert.Zero(cues.Count);
                     replacement.GetPart<PhysicsPart>().InInventory=null;
-                    cues.Refresh(player,zone,null);Assert.AreEqual(1,cues.Count);
+                    cues.Refresh(player,zone);Assert.AreEqual(1,cues.Count);
                     Assert.True(zone.RemoveEntity(player));
-                    cues.Refresh(player,zone,null);Assert.Zero(cues.Count);
+                    cues.Refresh(player,zone);Assert.Zero(cues.Count);
                 }
                 Assert.Zero(root.transform.childCount);
             }

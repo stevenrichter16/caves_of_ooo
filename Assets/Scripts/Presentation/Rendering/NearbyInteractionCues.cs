@@ -8,7 +8,7 @@ namespace CavesOfOoo.Rendering
 {
     /// <summary>A quiet rim around nearby actors, containers and gear.
     /// Identifies things worth inspecting, without promising a
-    /// specific action. The brighter action brackets already cover one target.</summary>
+    /// specific action.</summary>
     public sealed class NearbyInteractionCues : IDisposable
     {
         const int Radius=2, Width=Radius*2+1;
@@ -51,7 +51,7 @@ namespace CavesOfOoo.Rendering
                 || owner.HasPart<EquippablePart>());
         }
 
-        public void Refresh(Entity player,Zone zone,Cell alreadyMarked)
+        public void Refresh(Entity player,Zone zone)
         {
             if (player==null || !player.HasTag("Player") || !FlatPixelFallbackCatalog.IsCurrentGraph(zone)
                 || zone.GetEntityCell(player) is not { } origin
@@ -63,7 +63,7 @@ namespace CavesOfOoo.Rendering
             for(int x=origin.X-Radius;x<=origin.X+Radius;x++)
             {
                 var cell=zone.GetCell(x,y);
-                if (cell==alreadyMarked || !HasTarget(zone,cell,player,out var owner)) continue;
+                if (!HasTarget(zone,cell,player,out var owner)) continue;
                 Place(next++,zone,cell,owner);
             }
             Trim(next);
@@ -134,9 +134,13 @@ namespace CavesOfOoo.Rendering
             var pose=rim && actor ? actor.transform : null;
             if (pose) centre=pose.position;
             centre.z=-.44f;
-            cue.transform.SetPositionAndRotation(centre,pose ? pose.rotation : Quaternion.identity);
-            cue.transform.localScale=pose ? pose.localScale : Vector3.one;
-            cue.enabled=true;
+            var rotation=pose ? pose.rotation : Quaternion.identity;
+            var scale=pose ? pose.localScale : Vector3.one;
+            var view=cue.transform;
+            if (!view.position.Equals(centre) || !view.rotation.Equals(rotation))
+                view.SetPositionAndRotation(centre,rotation);
+            if (!view.localScale.Equals(scale)) view.localScale=scale;
+            if (!cue.enabled) cue.enabled=true;
         }
 
         void Trim(int next)

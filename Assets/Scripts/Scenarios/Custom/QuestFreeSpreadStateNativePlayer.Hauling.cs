@@ -223,20 +223,18 @@ namespace CavesOfOoo.Scenarios.Custom
             var facing=load.GetPart<RenderPart>().VisualFacing;var standing=At;var loadCell=Zone.GetEntityCell(load);var grip=Player.GetPart<DragPart>();var held=load.GetPart<DraggedPart>();
             string player=PlayerSignature(),facts=HaulFacts(load);
             var actual=_input.QueryWorldAffordance(Zone,Player);var cached=(WorldAffordance?)Field(_input.ZoneRenderer,"_worldAffordance");
-            var draw=(WorldAffordanceRenderer)Field(_input.ZoneRenderer,"_worldAffordanceRenderer");
             string[] sidebar=HaulSidebarRows();
             bool selectedLoad=actual.HasValue&&ReferenceEquals(actual.Value.Target,load);
-            bool submitted=draw!=null&&(actual.HasValue
+            bool submitted=actual.HasValue
                 ?cached.HasValue&&ReferenceEquals(cached.Value.Target,actual.Value.Target)&&ReferenceEquals(cached.Value.Cell,actual.Value.Cell)
-                    &&cached.Value.Command==actual.Value.Command&&cached.Value.Hint==actual.Value.Hint&&draw.IsVisible
-                    &&draw.CurrentCell==new Vector2Int(actual.Value.Cell.X,actual.Value.Cell.Y)
-                :!cached.HasValue&&!draw.IsVisible);
+                    &&cached.Value.Command==actual.Value.Command&&cached.Value.Hint==actual.Value.Hint
+                :!cached.HasValue;
             bool hintSubmitted=!actual.HasValue||sidebar.Any(line=>line.Contains(actual.Value.Hint));
             _observations.Add(new{phase="normal-hauling-cue",label,state=State,load=load.ID,expectedCommand,selectedLoad,
                 target=actual?.Target?.ID,blueprint=actual?.Target?.BlueprintName,command=actual?.Command,hint=actual?.Hint,
                 cell=actual.HasValue?HaulXY(actual.Value.Cell):null,cachedTarget=cached?.Target?.ID,cachedCommand=cached?.Command,
-                markerVisible=draw?.IsVisible,markerCell=draw==null?null:new[]{draw.CurrentCell.x,draw.CurrentCell.y},submitted,hintSubmitted,sidebarRows=sidebar,
-                boundary="Actual Normal-state selection and submitted sidebar glyphs/corner state. Another normal-priority owner is permitted and reported; no focused query, Look rectangle or forced selection. Pixels and human readability require image review."});
+                submitted,hintSubmitted,sidebarRows=sidebar,
+                boundary="Actual Normal-state selection and submitted sidebar glyphs. Another normal-priority owner is permitted and reported; no focused query, Look rectangle or forced selection. Pixels and human readability require image review."});
             yield return Capture(label);
             Check(label+"_current_normal_cue_and_free_capture",submitted&&hintSubmitted&&(!selectedLoad||actual.Value.Command==expectedCommand)
                 &&State=="Normal"&&At==standing&&Tick==tick&&Energy==energy&&WorldClock.CurrentTick==world&&PlayerSignature()==player

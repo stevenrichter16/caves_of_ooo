@@ -38,8 +38,8 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return Focus(row);yield return null;
             Check("focused_actual_harvest_cue",Cue(row,"Harvest",true));yield return Capture("01-generated-ripe-field-cue-and-hint");
             yield return Tap(Key.Enter);Require(State=="WorldActionMenuOpen","actual focused action menu");yield return SelectCurrentOwner(row);yield return null;
-            var renderer=(WorldAffordanceRenderer)Field(_input.ZoneRenderer,"_worldAffordanceRenderer");
-            Check("menu_hides_world_cue_and_opening_is_free",!renderer.IsVisible&&!_input.QueryWorldAffordance(Zone,Player).HasValue&&PlayerSignature()==playerBefore&&SourceRows(new[]{row},Zone)==sourceBefore&&Tick==tick&&Energy==energy);
+            var menuHint=(WorldAffordance?)Field(_input.ZoneRenderer,"_worldAffordance");
+            Check("menu_hides_world_cue_and_opening_is_free",!menuHint.HasValue&&!_input.QueryWorldAffordance(Zone,Player).HasValue&&PlayerSignature()==playerBefore&&SourceRows(new[]{row},Zone)==sourceBefore&&Tick==tick&&Energy==energy);
             yield return Capture("02-actual-harvest-menu-cue-hidden");
             int units=CarriedUnits(harvest.YieldBlueprint),yieldCount=harvest.YieldCount,speed=Player.GetStatValue("Speed",100);string yieldBlueprint=harvest.YieldBlueprint;
             yield return MenuAction("Harvest");yield return CloseNormal();_paidInputs++;
@@ -58,12 +58,12 @@ namespace CavesOfOoo.Scenarios.Custom
         {
             Require(State=="Normal","normal cue without Look rectangle");yield return null;
             int tick=Tick,energy=Energy;var standing=At;string player=PlayerSignature();var current=_input.QueryWorldAffordance(Zone,Player);
-            var cached=(WorldAffordance?)Field(_input.ZoneRenderer,"_worldAffordance");var draw=(WorldAffordanceRenderer)Field(_input.ZoneRenderer,"_worldAffordanceRenderer");
+            var cached=(WorldAffordance?)Field(_input.ZoneRenderer,"_worldAffordance");
             string source=current.HasValue?SourceRows(new[]{current.Value.Target},Zone):null;
             bool submitted=current.HasValue?cached.HasValue&&current.Value.Target==cached.Value.Target&&current.Value.Command==cached.Value.Command
-                &&draw!=null&&draw.IsVisible&&draw.CurrentCell==new Vector2Int(current.Value.Cell.X,current.Value.Cell.Y):!cached.HasValue&&draw!=null&&!draw.IsVisible;
+                &&current.Value.Cell==cached.Value.Cell&&current.Value.Hint==cached.Value.Hint:!cached.HasValue;
             _observations.Add(new{phase=label,state=State,owner=current?.Target?.ID,blueprint=current?.Target?.BlueprintName,command=current?.Command,hint=current?.Hint,cell=current.HasValue?new[]{current.Value.Cell.X,current.Value.Cell.Y}:null,
-                submitted,boundary="Actual Normal-state nearby choice, which may differ from the field chosen for the later focused action. No Look rectangle; screenshot must establish subtle corner visibility."});
+                submitted,boundary="Actual Normal-state nearby choice, which may differ from the field chosen for the later focused action. Check the sidebar hint in the screenshot."});
             yield return Capture(label);
             Check(label+"_free_current_normal_cue",(!requireCue||current.HasValue)&&submitted&&State=="Normal"&&At==standing&&Tick==tick&&Energy==energy&&PlayerSignature()==player
                 &&(!current.HasValue||SourceRows(new[]{current.Value.Target},Zone)==source));
@@ -84,9 +84,9 @@ namespace CavesOfOoo.Scenarios.Custom
         }
         bool Cue(Entity target,string command,bool focused)
         {
-            var actual=_input.QueryWorldAffordance(Zone,Player);var cached=(WorldAffordance?)Field(_input.ZoneRenderer,"_worldAffordance");var draw=(WorldAffordanceRenderer)Field(_input.ZoneRenderer,"_worldAffordanceRenderer");var at=Zone.GetEntityCell(target);
-            _observations.Add(new{phase="actual-cue-state",owner=target.ID,currentTarget=actual?.Target?.ID,currentCommand=actual?.Command,hint=actual?.Hint,cachedTarget=cached?.Target?.ID,cachedCommand=cached?.Command,visible=draw?.IsVisible,cell=draw==null?null:new[]{draw.CurrentCell.x,draw.CurrentCell.y},boundary="Current native query, cached submitted cue and owned line state; visible pixels still require screenshot review."});
-            return actual.HasValue&&actual.Value.Target==target&&actual.Value.Command==command&&(!focused||actual.Value.Hint=="Enter: menu / harvest")&&cached.HasValue&&cached.Value.Target==target&&cached.Value.Command==command&&draw!=null&&draw.IsVisible&&draw.CurrentCell==new Vector2Int(at.X,at.Y);
+            var actual=_input.QueryWorldAffordance(Zone,Player);var cached=(WorldAffordance?)Field(_input.ZoneRenderer,"_worldAffordance");var at=Zone.GetEntityCell(target);
+            _observations.Add(new{phase="actual-cue-state",owner=target.ID,currentTarget=actual?.Target?.ID,currentCommand=actual?.Command,hint=actual?.Hint,cachedTarget=cached?.Target?.ID,cachedCommand=cached?.Command,cell=cached.HasValue?new[]{cached.Value.Cell.X,cached.Value.Cell.Y}:null,boundary="Current native query and submitted sidebar hint. Visible pixels require screenshot review."});
+            return actual.HasValue&&actual.Value.Target==target&&actual.Value.Command==command&&(!focused||actual.Value.Hint=="Enter: menu / harvest")&&cached.HasValue&&cached.Value.Target==target&&cached.Value.Command==command&&cached.Value.Cell==at&&cached.Value.Hint==actual.Value.Hint;
         }
 
         Entity _collectorObserved;Coroutine _collectorFrames;bool _pickupFrame,_depositFrame;string _collectorObserverError;
