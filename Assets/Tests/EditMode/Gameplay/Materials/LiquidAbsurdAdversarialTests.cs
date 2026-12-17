@@ -323,15 +323,8 @@ namespace CavesOfOoo.Tests
         [Test]
         public void Adversarial_Stacking_RewindCoat_MergedToNonRewindCoat_StaleSnapshotIgnored()
         {
-            // Apply felling-counter (HpRewindOnTurnEnd = true). OnTurnStart
-            // sets RewindSnapshotHp = current HP. Then merge a larger
-            // water coat (different LiquidId; no HpRewindOnTurnEnd). The
-            // merge code keeps the SAME LiquidCoveredEffect instance
-            // (just swaps LiquidId + adds Amount), so the stale snapshot
-            // value is preserved. On OnTurnEnd, the rewind early-out
-            // checks `def.HpRewindOnTurnEnd` — water doesn't declare it,
-            // so the stale snapshot is correctly ignored. Pin: damage
-            // taken under water coat is NOT undone.
+            // A new merge clears the outgoing snapshot. Old saves can still
+            // contain a water coat with stale resin HP, which must stay inert.
             var c = Creature(hpMax: 400);
             var coat = new LiquidCoveredEffect("felling-counter-resin", 30);
             c.ApplyEffect(coat); // snapshot = 400
@@ -342,12 +335,14 @@ namespace CavesOfOoo.Tests
             // The same instance is now the dominant coat.
             var merged = c.GetPart<StatusEffectsPart>().GetEffect<LiquidCoveredEffect>();
             Assert.AreEqual("water", merged.LiquidId, "id swapped to water (larger amount)");
-            Assert.AreEqual(400, merged.RewindSnapshotHp, "snapshot field STAYS (merge doesn't reset)");
+            Assert.AreSame(coat, merged);
+            Assert.AreEqual(-1, merged.RewindSnapshotHp);
+            merged.RewindSnapshotHp = 400; // Legacy record before the transition fix.
 
             // Wound, then OnTurnEnd — rewind must NOT fire (water has no flag).
             c.GetStat("Hitpoints").BaseValue = 200;
             merged.OnTurnEnd(c);
-            Assert.AreEqual(200 - (merged.Amount > 0 ? 0 : 0), c.GetStatValue("Hitpoints"),
+            Assert.AreEqual(200, c.GetStatValue("Hitpoints"),
                 "water coat after merge: rewind early-outs on def.HpRewindOnTurnEnd=false; damage stays");
             // Note: the dry-down for water will tick coat.Amount but not HP.
         }

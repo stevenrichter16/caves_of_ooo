@@ -26,6 +26,13 @@ namespace CavesOfOoo.Core
         /// <summary>Saved switch state. Existing permanent lights default on.</summary>
         public bool Enabled = true;
 
+        public override void Remove()
+        {
+            // A second light can take this one's place before the coat
+            // changes. Relinquish ownership immediately, including for saves.
+            ParentEntity?.GetEffect<LiquidCoveredEffect>()?.LightDetached(this);
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             return true;

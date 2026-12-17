@@ -194,6 +194,131 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        private static void AllLiquids()
+        {
+            string[] paths = Directory.GetFiles(Path.Combine(UnityEngine.Application.dataPath, DefDir), "*.json");
+            LiquidRegistry.InitializeFromJsonSources(System.Array.ConvertAll(paths, File.ReadAllText));
+        }
+
+        [TestCase(9, false)]
+        [TestCase(10, false)]
+        [TestCase(11, true)]
+        public void FreshWaterReportsTheActualSurface(int added, bool replaced)
+        {
+            AllLiquids();
+            var c = MakeCreature();
+            c.SetTag("Player");
+            var old = new LiquidCoveredEffect("bog-mire", 10);
+            Assert.True(c.ApplyEffect(old));
+            MessageLog.Clear();
+            Assert.True(c.ApplyEffect(new LiquidCoveredEffect("water", added)));
+            Assert.AreSame(old, c.GetEffect<LiquidCoveredEffect>());
+            Assert.AreEqual(replaced ? "water" : "bog-mire", old.LiquidId);
+            Assert.AreEqual(10 + added, old.Amount);
+            Assert.AreEqual(replaced, c.HasEffect<WetEffect>());
+            StringAssert.Contains(replaced ? "Water replaces the bog mire coating on you." : "Too little water. You are still coated in bog mire.", string.Join(" ", MessageLog.GetRecent(8)));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OnlyObservedChangesAreAnnouncedAcrossShippedLiquids(bool visible)
+        {
+            AllLiquids();
+            foreach (var path in Directory.GetFiles(Path.Combine(UnityEngine.Application.dataPath, DefDir), "*.json"))
+            foreach (var def in UnityEngine.JsonUtility.FromJson<LiquidDefinitionCollection>(File.ReadAllText(path)).Liquids)
+            {
+                Assert.NotNull(LiquidRegistry.Get(def.Id), def.Id);
+                var zone = new Zone("bank");
+                var c = MakeCreature();
+                zone.AddEntity(c, 2, 2);
+                zone.GetCell(2, 2).IsVisible = visible;
+                var first = def.Id == "bog-mire" ? "honey" : "bog-mire";
+                Assert.True(c.ApplyEffect(new LiquidCoveredEffect(first, 4), null, zone), def.Id);
+                MessageLog.Clear();
+                Assert.True(c.ApplyEffect(new LiquidCoveredEffect(def.Id, 6), null, zone), def.Id);
+                var coat = c.GetEffect<LiquidCoveredEffect>();
+                Assert.AreEqual(def.Id, coat.LiquidId);
+                Assert.AreEqual(10, coat.Amount);
+                if (visible) StringAssert.Contains(def.DisplayName.ToLowerInvariant() + " replaces the ",
+                    string.Join(" ", MessageLog.GetRecent(10)).ToLowerInvariant(), def.Id);
+                Assert.AreEqual(visible ? 1 : 0, MessageLog.GetRecent(10).FindAll(l => l.Contains(" replaces the ")).Count, def.Id);
+                Assert.True(c.ApplyEffect(new LiquidCoveredEffect(def.Id, 18), null, zone));
+                Assert.AreEqual(28, coat.Amount);
+                Assert.AreEqual(visible ? 1 : 0, MessageLog.GetRecent(10).FindAll(l => l.Contains(" replaces the ")).Count, def.Id);
+            }
+        }
+
+        [TestCase("early", 4)]
+        [TestCase("early", 6)]
+        [TestCase("late", 4)]
+        [TestCase("late", 6)]
+        [TestCase("original", 0)]
+        public void OnlyRemoveTheLightThatCameWithIchorAfterContinue(string when, int radius)
+        {
+            AllLiquids();
+            var c = MakeCreature();
+            Assert.True(c.ApplyEffect(new LiquidCoveredEffect("lantern-beetle-ichor", 5)));
+            void Replace(Entity wearer)
+            {
+                Assert.True(wearer.RemovePart(wearer.GetPart<LightSourcePart>()));
+                Assert.False(wearer.GetEffect<LiquidCoveredEffect>().AddedLightSource);
+                wearer.AddPart(new LightSourcePart { Radius = radius, LightColor = "&Y" });
+            }
+            if (when == "early") Replace(c);
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(c);
+            if (when == "late") Replace(loaded);
+            Assert.True(loaded.ApplyEffect(new LiquidCoveredEffect("water", 20)));
+            Assert.AreEqual(radius, loaded.GetPart<LightSourcePart>()?.Radius ?? 0);
+        }
+
+        [TestCase("none")]
+        [TestCase("existing")]
+        [TestCase("replacement")]
+        public void IchorLightBelongsOnlyToTheDominantCoating(string mode)
+        {
+            AllLiquids();
+            var c = MakeCreature();
+            var own = new LightSourcePart { Radius = 4 };
+            if (mode == "existing") c.AddPart(own);
+            Assert.True(c.ApplyEffect(new LiquidCoveredEffect("honey", 3)));
+            Assert.True(c.ApplyEffect(new LiquidCoveredEffect("lantern-beetle-ichor", 8)));
+            var coat = c.GetEffect<LiquidCoveredEffect>();
+            Assert.AreEqual(mode != "existing", coat.AddedLightSource);
+            var light = c.GetPart<LightSourcePart>();
+            Assert.NotNull(light);
+            if (mode == "replacement")
+            {
+                c.RemovePart(light);
+                c.AddPart(own);
+            }
+            Assert.True(c.ApplyEffect(new LiquidCoveredEffect("water", 20)));
+            Assert.False(coat.AddedLightSource);
+            Assert.AreSame(mode == "none" ? null : own, c.GetPart<LightSourcePart>());
+        }
+
+        [Test]
+        public void ResinUsesHealthAtReplacementAndForgetsItWhenDisplaced()
+        {
+            AllLiquids();
+            var c = MakeCreature();
+            var hp = c.GetStat("Hitpoints");
+            Assert.True(c.ApplyEffect(new LiquidCoveredEffect("honey", 3)));
+            hp.BaseValue = 350;
+            Assert.True(c.ApplyEffect(new LiquidCoveredEffect("felling-counter-resin", 25)));
+            var coat = c.GetEffect<LiquidCoveredEffect>();
+            Assert.AreEqual(350, coat.RewindSnapshotHp);
+            hp.BaseValue = 336;
+            coat.OnTurnEnd(c);
+            Assert.AreEqual(350, hp.BaseValue);
+            Assert.True(c.ApplyEffect(new LiquidCoveredEffect("bog-mire", 60)));
+            Assert.AreEqual(-1, coat.RewindSnapshotHp);
+            hp.BaseValue = 312;
+            Assert.True(c.ApplyEffect(new LiquidCoveredEffect("felling-counter-resin", 100)));
+            Assert.AreEqual(312, coat.RewindSnapshotHp);
+            coat.OnTurnEnd(c);
+            Assert.AreEqual(312, hp.BaseValue);
+        }
+
         [Test]
         public void ShippedCoatingCoverageIncludesEveryChangingLiquid()
         {

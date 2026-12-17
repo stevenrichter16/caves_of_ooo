@@ -1,3 +1,7 @@
+## December 16 · Did the water wash the mire off?
+
+A larger dose replaces the previous coating. A tie or smaller dose leaves it active. Visible contacts now name the liquid that remains. Stat changes, light and resin’s remembered health follow the active liquid. Only the coating’s own light can be removed. Total mixed volume and the spent rescue guard keep their existing rules. [Play record and screenshots](Verification/MachineSystems/CombatRinse20261216/README.md).
+
 ## December 16 · The guest’s gift at maximum standing
 
 A completed deed and a change in standing are separate results. Keep the gift and report only the faction points actually credited or lost. Tier changes get their own line. [Play record and screenshots](Verification/MachineSystems/CombatStanding20261216/README.md).

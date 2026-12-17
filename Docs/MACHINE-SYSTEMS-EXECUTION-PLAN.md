@@ -1,3 +1,7 @@
+## December 16 · Did the water wash the mire off?
+
+Compared walking onto the bank with stepping into water, then checked thicker mire, ichor and resin under controlled conditions. Four exact Continue comparisons and a traveler copy on a private Apple M5 Mac build. 442 focused passes with one optional skip. Public build unchanged. [Play record and screenshots](Verification/MachineSystems/CombatRinse20261216/README.md).
+
 ## December 16 · The guest’s gift at maximum standing
 
 Replayed the defended guest at the cap, near the limits, crossing tiers and at all limits. Continue and another wait retained the one gift. Private Mac, traveler copy and 351 focused passes with one opt-in skip. Public build unchanged. [Play record and screenshots](Verification/MachineSystems/CombatStanding20261216/README.md).

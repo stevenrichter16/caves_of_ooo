@@ -1,3 +1,7 @@
+## December 16 · Did the water wash the mire off?
+
+At the peat bank the traveler can head for dry ground or wade through nearby water. With 23 mire, walking onto the bank cost one more HP. Water kept the traveler at 38. With a thicker coating, the same step left the mire active. The log makes that distinction with existing local resources. [Play record and screenshots](Verification/MachineSystems/CombatRinse20261216/README.md).
+
 ## December 16 · The guest’s gift at maximum standing
 
 A host defending a guest south of the First Tent still receives 40 drams at maximum standing. A pursuer who fled alive kept the claim open. Each involved faction can move independently. [Play record and screenshots](Verification/MachineSystems/CombatStanding20261216/README.md).

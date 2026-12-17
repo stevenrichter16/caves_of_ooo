@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check whether a traveler can tell when water replaces damaging mire. Compare a smaller splash, a light source and an old resin effect.
+Distinguish the two visible sari-snakes when a collision names the same species twice. Use the prior Slam encounter and check the timing of each log line.
+
+## December 16 · Did the water wash the mire off?
+
+**Attempt.** Walk out of damaging mire into water. **Before.** The traveler could tell they were wet, but could not tell which coating remained. A change could also leave a glow or the wrong remembered HP. **Change.** Identify the remaining liquid and switch its effects together. **Example.** Water saved one HP compared with the bank. More mire kept hurting through the same step. **Coverage.** Ordinary and controlled walks, four reloads, all 30 liquid definitions, hidden subjects, replacement lights, old snapshots and independent review. **Next.** Distinguish identical creatures in a collision. [Play record and screenshots](Verification/MachineSystems/CombatRinse20261216/README.md).
 
 ## December 16 · The guest’s gift at maximum standing
 

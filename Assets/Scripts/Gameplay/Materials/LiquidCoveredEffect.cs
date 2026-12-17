@@ -86,6 +86,9 @@ namespace CavesOfOoo.Core
         /// reflection save round-trip (mirrors AppliedModsRaw).
         /// </summary>
         public bool AddedLightSource;
+        // A different light can replace ours during play. Earlier saves carry
+        // the ownership flag but do not retain a reference to the attached Part.
+        [System.NonSerialized] private LightSourcePart _coatLight;
 
         /// <summary>
         /// LB.5 one-shot guard: true once the coat has consumed itself
@@ -206,22 +209,39 @@ namespace CavesOfOoo.Core
             {
                 if (string.IsNullOrEmpty(SourceActorId)
                     || !string.Equals(SourceActorId, other.SourceActorId, System.StringComparison.Ordinal)) SourceActorId = "";
-                bool idChanges = other.LiquidId != LiquidId && other.Amount > Amount;
+                bool different = other.LiquidId != LiquidId;
+                bool idChanges = different && other.Amount > Amount;
+                bool report = different && other.Amount > 0 && !PendingPayment && !other.PendingPayment
+                    && MessageLog.CanObserve(Owner);
+                string prior = report ? LiquidName : null;
                 if (idChanges)
                 {
-                    // The dominant liquid is changing. Reverse the
-                    // OUTGOING liquid's stat deltas BEFORE the id swap
-                    // (ReverseStatModifiers reads AppliedModsRaw, not the
-                    // def, so it's exact regardless of registry state),
-                    // then apply the INCOMING liquid's deltas after.
-                    // Without this, a brine→pitch merge would leak
-                    // brine's +HeatRes forever.
+                    // Swap only liquid-specific modifiers. The coat itself,
+                    // accumulated amount and spent death anchor stay intact.
+                    RemoveLightSource(Owner);
                     ReverseStatModifiers(Owner);
+                    RewindSnapshotHp = -1;
                     LiquidId = other.LiquidId;
                 }
                 Amount += other.Amount;
                 if (idChanges)
+                {
                     ApplyStatModifiers(Owner);
+                    ApplyLightSource(Owner);
+                    SnapshotHpForRewind(Owner);
+                }
+                if (report)
+                {
+                    string incomingName = other.LiquidName;
+                    bool player = Owner.HasTag("Player");
+                    string who = player ? "you" : Owner.GetDisplayName();
+                    string message = idChanges
+                        ? char.ToUpperInvariant(incomingName[0]) + incomingName.Substring(1)
+                            + " replaces the " + prior + " coating on " + who + "."
+                        : "Too little " + incomingName + ". " + (player ? "You are" : who + " is")
+                            + " still coated in " + prior + ".";
+                    ReportObservedOnset(Owner, message);
+                }
                 RefreshWaterCoupling(Owner);
                 return true;
             }
@@ -697,11 +717,12 @@ namespace CavesOfOoo.Core
             var def = LiquidRegistry.Get(LiquidId);
             if (def == null || def.LightRadius <= 0) return;
             if (target.GetPart<LightSourcePart>() != null) return; // respect held lantern
-            target.AddPart(new LightSourcePart
+            _coatLight = new LightSourcePart
             {
                 Radius = def.LightRadius,
                 LightColor = string.IsNullOrEmpty(def.LightColor) ? "&Y" : def.LightColor,
-            });
+            };
+            target.AddPart(_coatLight);
             AddedLightSource = true;
             Diag.Record("liquid", "LightApplied", target, null,
                 new { liquidId = LiquidId, radius = def.LightRadius,
@@ -713,16 +734,29 @@ namespace CavesOfOoo.Core
         /// Only strips the LightSourcePart if we added it (AddedLightSource
         /// flag). Round-tripped via save reflection (the flag is public).
         /// </summary>
+        internal void LightDetached(LightSourcePart light)
+        {
+            if (!AddedLightSource || (_coatLight != null && !ReferenceEquals(light, _coatLight))) return;
+            AddedLightSource = false;
+            _coatLight = null;
+        }
+
         private void RemoveLightSource(Entity target)
         {
             if (target == null || !AddedLightSource) return;
-            var light = target.GetPart<LightSourcePart>();
-            if (light != null)
+            var light = _coatLight ?? target.GetPart<LightSourcePart>();
+            // Existing saves have only the ownership flag. Leave a conflicting
+            // light alone if its properties no longer match the liquid.
+            var def = _coatLight == null && LiquidRegistry.IsInitialized ? LiquidRegistry.Get(LiquidId) : null;
+            if (light != null && light.ParentEntity == target && (_coatLight != null
+                || (def != null && def.LightRadius == light.Radius
+                    && light.LightColor == (string.IsNullOrEmpty(def.LightColor) ? "&Y" : def.LightColor))))
             {
                 target.RemovePart(light);
                 Diag.Record("liquid", "LightRemoved", target, null,
                     new { liquidId = LiquidId });
             }
+            _coatLight = null;
             AddedLightSource = false;
         }
 
