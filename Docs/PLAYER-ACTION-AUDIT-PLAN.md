@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · A movable wall at the workshop
+
+Salvaged timber offered no portable wall. Craft with now makes one from a single sound timber. On the same site, an empty flask reached the chosen square with the wall carried and fell at the traveler’s feet with it standing. A dropped panel could be walked over, retrieved and set down again. A lit hearth restricted the first placement. Taking it up exposed a usable square. A single panel leaves a way around it. Doors and rooms remain open. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).
+
 ## December 16 · Work from an open camp box
 
 At full capacity, taking the second piece of fire clay failed even though the adjacent bench and the same box could pay for a tool. Left or a click on Craft with now offers the matching work from that exact item. A blocked pack and Back cost nothing. The selected clay became a stored condenser in one turn. The original clay remained. A second branch made a carried nozzle. Both survived Continue. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).

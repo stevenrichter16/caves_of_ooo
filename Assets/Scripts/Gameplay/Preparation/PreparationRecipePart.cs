@@ -105,6 +105,7 @@ namespace CavesOfOoo.Core
         internal const string CampBoxRecipe = "make_camp_box";
         internal const string FieldSatchelRecipe = "make_field_satchel";
         internal const string WoodenChestRecipe = "make_wooden_chest";
+        internal const string PanelRecipe = "make_timber_wall";
         internal const string WoodenHoeRecipe = "make_wooden_hoe";
         internal const string CastNetRecipe = "weave_cast_net";
         internal const string WovenTrapRecipe = "weave_fish_trap";
@@ -124,6 +125,7 @@ namespace CavesOfOoo.Core
             new Recipe(CampBoxRecipe, "SalvagedTimber", CampBoxBlueprint, 4, false, "make camp box · 4 timber", PackRecipeCategory.Storage),
             new Recipe(FieldSatchelRecipe, "KnotflaxCord", "FieldSatchel", 2, false, "weave field satchel · 2 knotflax cord", PackRecipeCategory.Storage),
             new Recipe(WoodenChestRecipe, "SalvagedTimber", "BaseChest", 6, false, "make wooden chest · 6 timber", PackRecipeCategory.Storage),
+            new Recipe(PanelRecipe, "SalvagedTimber", "TimberWallPanel", 1, false, "make timber wall panel · 1 timber", PackRecipeCategory.FieldSupplies),
             new Recipe(WoodenHoeRecipe, "SalvagedTimber", "WoodenHoe", 2, false, "make wooden hoe · 2 timber", PackRecipeCategory.ToolsAndGear),
             new Recipe(CastNetRecipe, "KnotflaxCord", "KnotflaxCastNet", 2, false, "weave cast net · 2 knotflax cord", PackRecipeCategory.ToolsAndGear),
             new Recipe(WovenTrapRecipe, "KnotflaxCord", "WovenFishTrap", 3, false, "weave fish trap · 3 knotflax cord", PackRecipeCategory.FieldSupplies),
@@ -206,6 +208,11 @@ namespace CavesOfOoo.Core
                     "make_tonic_flask" or "make_clay_flask" => BrewingService.EmptyVessel(product),
                     CastNetRecipe => product.GetPart<CastNetPart>()?.ParentEntity == product
                         && product.GetPart<StackerPart>() is { StackCount: 1 },
+                    PanelRecipe => PackableFixturePart.IsStructure(product)
+                        && product.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 1 }
+                        && product.GetPart<DestructiblePart>() is { Gone: false, HP: > 0 }
+                        && !product.HasTag("Solid") && !product.HasTag("Wall")
+                        && !product.HasPart<InstallationMarkerPart>() && !product.HasPart<StackerPart>(),
                     WoodenHoeRecipe => product.HasPart<HoePart>(),
                     GuardRecipe => product.GetPart<FieldSiteDefensePart>() is { Authored: true, Strength: FieldSiteCoverage.RequiredStrength, Site: null }
                         && product.GetPart<PackableFixturePart>()?.Kind == CampKinds.Guard && !product.HasPart<StackerPart>(),
@@ -238,7 +245,7 @@ namespace CavesOfOoo.Core
             return prepared;
         }
 
-        internal static bool UsesSoundTimber(string id) => id is GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe or WoodenHoeRecipe;
+        internal static bool UsesSoundTimber(string id) => id is PanelRecipe or GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe or WoodenHoeRecipe;
 
         private static bool EmptyCarriedStorage(Entity product) => CarriedStorage.IsEligible(product)
             && product.GetPart<ContainerPart>() is { MaxItems: > 0, Contents: { Count: 0 } };

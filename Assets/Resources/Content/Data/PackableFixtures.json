@@ -35,6 +35,15 @@
       "Voice": ""
     },
     {
+      "Kind": "timber-wall",
+      "Class": "Carried",
+      "Blueprint": "TimberWallPanel",
+      "Solid": true,
+      "Structure": true,
+      "GroundClass": "OpenGround",
+      "Rounds": 1
+    },
+    {
       "Kind": "camp-bench",
       "Class": "Carried",
       "Blueprint": "CampBench",

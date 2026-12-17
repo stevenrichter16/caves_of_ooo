@@ -1,3 +1,7 @@
+## December 17 · A movable wall at the workshop
+
+Use a separate budget for physical building pieces. They retain individual ownership, movement and recovery, and stay out of automatic camp setup and packing. A single panel affects movement, sight and thrown objects. It conveys no room, roof, security or work permission. Count a usable approach before placing it and do not use out-of-sight detours as proof. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).
+
 ## December 16 · Work from an open camp box
 
 Keep a work offer tied to the selected stack, including when the item is a secondary input. Preview through the common catalog and reuse the existing bench payment and destination checks. A stored work offer carries no permission for a guest, no authority over other boxes and no extra turn after a pending transfer. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).

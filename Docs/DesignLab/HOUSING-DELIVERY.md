@@ -4,11 +4,11 @@ Active assignment · December 16, 2026
 
 On the way back from a clay bank I stop by a rock face, put up a windbreak and set down my box. Next time I bring a door. Eventually a merchant sends a worker to pick up orders here. My bedroom can stay locked.
 
-These are playable milestones to prove. The existing camp and freight systems supply parts of the experience. None of the new buildings, jobs or benefits below has passed its playtest yet.
+These are playable milestones to prove. The existing camp and freight systems supply parts of the experience. The first wall works in a private playtest. Complete housing, worker visits and jobs still need proof.
 
 | Milestone | Proof before calling it complete | State |
 | --- | --- | --- |
-| One movable timber wall | Make, place, walk around, test sight and a projectile, take up, drop and place again. Save and return after both placing and taking up. | Baseline and first failing tests recorded |
+| One movable timber wall | Make, place, walk around, test sight and a projectile, take up, drop and place again. Save and return after both placing and taking up. | [Verified in Sill on December 17](../Verification/MachineSystems/HousingPanel20261216/README.md) |
 | Door and shelter | Fit a usable door, prevent a blocked close, keep an exit. Compare a free-standing 5 by 5 room to the same room against rock. Replace a wall without losing the bench. | Planned |
 | Cover and a home | Show the actual gap and covered tiles. Compare the same room with the door open and with the awning down. Revisit two named homes after travel. | Planned |
 | Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | Planned |
@@ -16,11 +16,17 @@ These are playable milestones to prove. The existing camp and freight systems su
 | A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | Planned |
 | Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
 
-## What we know on December 16
+## December 17 · A reason to leave a gap
+
+The timber panel blocked both the view and the throw. A four-step walk still reached its far side. The traveler could then return, work from the box, move the panel, and walk straight through the old position. A closed wall can interrupt the builder’s own view and route. Leave a gap until it can work as a door. Loose items can be struck like other objects on the ground. Only a standing panel creates a solid boundary.
+
+For the first door, compare a free gap, moving a panel, and opening a door without lifting it into a full pack. Try two timber and a knotflax cord. Use a real door in its frame. Keep its threshold clear, refuse to close on a traveler or their cargo and keep the way out usable in both build orders. Ordinary doors, village protection, locks and braces must keep working. Do not require a smith for the first shelter.
+
+## December 16 baseline
 
 - At [Sill](../Verification/MachineSystems/PlacedCraftWith20261216/README.md), 8e0c608ef let the traveler make a tool from the box. During that turn the snake on the eastern hearth hit for 6. A useful comparison starts *before* the approach, with the hearth out of the way. Do not place a wall on an actor or an occupied hearth. Compare paths and legal attacks. A particular damage roll proves little.
 - In a second private branch at tick 4300 I supplied six salvaged timber, opened Craft with and browsed both ends of the list. The box, chest, hoe, haft and guard frame appeared. No wall panel appeared. These were existing stock and recipes with controlled timber, without an authored shelter.
-- A native trial on wild grass separated the controls. Loose timber blocked none of the three cell queries. A camp box blocked movement and left the cell non-wall. Stone wall blocked all three. Three new tests failed at the missing panel definition as expected. They cover retrieving the same piece and building beside the bench in both orders, then packing camp without removing a wall. The draft and XML live under the local verification run HousingPanel20261216. The trials ran in an isolated clone. No new wall is in the game yet.
+- A native trial on wild grass separated the controls. Loose timber blocked none of the three cell queries. A camp box blocked movement and left the cell non-wall. Stone wall blocked all three. Three new tests failed at the missing panel definition as expected. They cover retrieving the same piece and building beside the bench in both orders, then packing camp without removing a wall. The draft and XML live under the local verification run HousingPanel20261216. The trials ran in an isolated clone. This was the baseline before implementation.
 - Source review found that merely counting open neighbors misses a stranded work square. Test a narrow passage against rock before and after placing the second panel. Confirm the player can leave and return, the loaded porter can reach a permitted square, and neither can reach through a closed corner. Repeat after Continue. If the last exit would close, preview the refusal and leave the panel and turn intact.
 
 ## First construction decision

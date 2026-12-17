@@ -109,6 +109,8 @@ namespace CavesOfOoo.Core
         public const int EdgeCells = 3, DoorStairReach = 2;
         /// <summary>Provisional caps (design section 5.4): profile before raising.</summary>
         public const int ZoneCap = 8, WorldCap = 32;
+        public const int PanelZoneCap = 48, PanelWorldCap = 192;
+        public const string Passage = "keep-passage", PanelLimit = "panel-limit", OutOfSight = "out-of-sight";
 
         public static PlacementResult Evaluate(OverworldZoneManager manager, Zone zone, int x, int y, PlacementSpec spec,
             Entity fixture = null, bool requireVisibleIntake = false)
@@ -120,15 +122,37 @@ namespace CavesOfOoo.Core
         public sealed class PlacementBatch
         {
             readonly Zone zone; readonly string zoneCode; readonly int zoneCount; readonly int worldCount;
+            readonly OverworldZoneManager world;
+            int? localPanels, totalPanels;
+            int panelZones;
+            bool AtPanelLimit(Entity panel)
+            {
+                localPanels ??= CountPanels(zone);
+                if (!totalPanels.HasValue)
+                {
+                    totalPanels = 0;
+                    if (world != null)
+                        foreach (var other in world.CachedZones.Values)
+                        {
+                            int count = CountPanels(other);
+                            totalPanels += count;
+                            if (count > 0) panelZones++;
+                        }
+                }
+                int occupied = zone.GetEntityCell(panel) != null && IsHeld(panel) ? 1 : 0;
+                return localPanels.Value - occupied >= PanelZoneCap || totalPanels.Value - occupied >= PanelWorldCap
+                    || localPanels.Value == 0 && panelZones >= WorldCap;
+            }
             public PlacementBatch(OverworldZoneManager manager, Zone zone) : this(manager, zone, null) { }
 
             // Commit validation counts existing fixtures without counting the one just staged twice.
             internal PlacementBatch(OverworldZoneManager manager, Zone zone, Entity stagedFixture)
             {
                 this.zone = zone;
+                world = manager;
                 if (zone == null) return;
                 zoneCode = HeldPlaceZones.RefusalCode(HeldPlaceZones.Classify(manager, zone.ZoneID));
-                bool staged = stagedFixture != null && zone.GetEntityCell(stagedFixture) != null && IsHeld(stagedFixture);
+                bool staged = stagedFixture != null && zone.GetEntityCell(stagedFixture) != null && IsHeld(stagedFixture) && !PackableFixturePart.IsStructure(stagedFixture);
                 zoneCount = CountInZone(zone) - (staged ? 1 : 0);
                 worldCount = manager != null ? CountInWorld(manager) - (staged
                     && manager.CachedZones.TryGetValue(zone.ZoneID, out var cached) && cached == zone ? 1 : 0) : 0;
@@ -141,6 +165,8 @@ namespace CavesOfOoo.Core
 
                 var cell = zone.GetCell(x, y);
                 bool intake = spec.GroundClass == IntakeGround;
+                bool panel = PackableFixturePart.IsStructure(fixture);
+                if (panel && !RouteWorkMenu.Visible(cell)) { result.Reasons.Add(OutOfSight); return result; }
                 if (intake)
                 {
                     result = CheckPumpIntakeBank(zone, cell, fixture, requireVisibleIntake);
@@ -158,7 +184,12 @@ namespace CavesOfOoo.Core
                     // 2–4. Open, empty ground with clear neighbours.
                     if (!GroundIsOpen(zone, cell, fixture)) result.Reasons.Add(Ground);
                     if (Occupied(cell, fixture)) result.Reasons.Add(CellOccupied);
-                    if (!NeighboursOpen(zone, x, y, spec.Solid, fixture, spec.GroundClass == ShoreGround, null)) result.Reasons.Add(OpenNeighbours);
+                    if (panel)
+                    {
+                        if (result.Ok && !KeepsAccess(zone, cell, fixture)) result.Reasons.Add(Passage);
+                    }
+                    else if (!NeighboursOpen(zone, x, y, spec.Solid, fixture, spec.GroundClass == ShoreGround, null))
+                        result.Reasons.Add(OpenNeighbours);
                 }
                 // 5. edge margin
                 if (x < EdgeCells || y < EdgeCells || x > Zone.Width - 1 - EdgeCells || y > Zone.Height - 1 - EdgeCells) result.Reasons.Add(EdgeMargin);
@@ -166,8 +197,15 @@ namespace CavesOfOoo.Core
                 if (NearStairsDoorsWell(zone, x, y)) result.Reasons.Add(StairsDoors);
                 // 7. protected-near is dormant: no protection capability exists at HEAD, so it is neither checked nor claimed (ProtectedNearChecked stays false)
                 // 8. caps, counted by scan over saved entities
-                if (zoneCount >= ZoneCap) result.Reasons.Add(CapZone);
-                if (worldCount >= WorldCap) result.Reasons.Add(CapWorld);
+                if (panel)
+                {
+                    if (AtPanelLimit(fixture)) result.Reasons.Add(PanelLimit);
+                }
+                else
+                {
+                    if (zoneCount >= ZoneCap) result.Reasons.Add(CapZone);
+                    if (worldCount >= WorldCap) result.Reasons.Add(CapWorld);
+                }
                 // 9. fixture state
                 if (fixture != null && !StateOk(fixture)) result.Reasons.Add(State);
                 // 10. class specific (fail closed on an unknown class)
@@ -234,13 +272,14 @@ namespace CavesOfOoo.Core
         /// The structure-only form of <see cref="Cell.BlocksMovement"/>: a creature standing beside the spot (the person setting it down, a passer-by) is
         /// transient and never plugs an opening, so it is ignored; walls, solid furniture, closed doors and archive barriers still block.
         /// </summary>
-        static bool BlocksWithoutCreatures(Cell cell, Entity self = null)
+        static bool BlocksWithoutCreatures(Cell cell, Entity self = null, bool besideWall = false)
         {
             if (MorrowfastSceneRuntime.BlockingOwner(cell) != null) return true;
             for (int i = 0; i < cell.Occupants.Count; i++)
             {
                 var o = cell.Occupants[i];
                 if (o == null || o == self || o.HasTag("Creature")) continue;
+                if (besideWall && PackableFixturePart.IsStructure(o) && IsHeld(o)) continue;
                 if (o.HasTag("Solid")) return true;
                 var physics = o.GetPart<PhysicsPart>();
                 if (physics != null && physics.Solid) return true;
@@ -292,6 +331,8 @@ namespace CavesOfOoo.Core
 
         static bool NeighboursOpen(Zone zone, int x, int y, bool solid, Entity self, bool shore, Cell intakeSource)
         {
+            bool compact = self?.GetPart<PackableFixturePart>()?.Kind is CampKinds.Box or CampKinds.Chest or CampKinds.Bench or CampKinds.Awning;
+            bool byPanel = false;
             for (int dx = -1; dx <= 1; dx++)
                 for (int dy = -1; dy <= 1; dy++)
                 {
@@ -304,9 +345,65 @@ namespace CavesOfOoo.Core
                     // A shore kit stands beside fresh water on purpose: a drawable pool cell next to it is the point, not a hazard.
                     if (shore && FishPond.PoolAt(zone, nx, ny) != null) continue;
                     if (n == intakeSource) continue;
-                    if (BlocksWithoutCreatures(n, self) || Hazard(zone, n, self)) return false;
+                    if (BlocksWithoutCreatures(n, self, compact) || Hazard(zone, n, self)) return false;
+                    if (compact && solid && n.Occupants.Any(PackableFixturePart.IsStructure)) byPanel = true;
                 }
-            return true;
+            return !byPanel || KeepsAccess(zone, zone.GetCell(x, y), self);
+        }
+
+        // Removing a traversable square must not split the paths that used it.
+        // Treat the moved object as absent at its old site. Bound the search to
+        // this work area and fail conservatively if the detour would leave it.
+        static bool KeepsAccess(Zone zone, Cell target, Entity fixture)
+        {
+            const int radius = 8;
+            // Use only a visible detour. A concealed floor trigger elsewhere
+            // must not be discoverable by browsing the set-down directions.
+            // The actual footprint and adjacent safety checks stay physical.
+            bool Open(Cell cell) => RouteWorkMenu.Visible(cell) && cell != target
+                && !BlocksWithoutCreatures(cell, fixture) && !Hazard(zone, cell, fixture, groundPreview: true);
+            var neighbours = new HashSet<Cell>();
+            // A diagonal pocket can be a reachable exit too. Preserve each
+            // approach, but require a walk around rather than a corner squeeze.
+            for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                if (dx == 0 && dy == 0) continue;
+                var cell = zone.GetCell(target.X + dx, target.Y + dy);
+                if (cell == null || Hazard(zone, cell, fixture)) return false;
+                // Leave a visible way to a blind corner without routing through it.
+                if (!RouteWorkMenu.Visible(cell)
+                    && !Cardinal.Any(d => Open(zone.GetCell(cell.X + d.dx, cell.Y + d.dy)))) return false;
+                foreach (var other in cell.Occupants)
+                {
+                    if (other == fixture) continue;
+                    if (LocalPorterReservationPart.Blocks(other)) return false;
+                    if (other.HasPart<PackableFixturePart>() && other.GetPart<InstallablePart>()?.IsLoose == false
+                        && !PackableFixturePart.IsStructure(other)
+                        && !Cardinal.Any(d => Open(zone.GetCell(cell.X + d.dx, cell.Y + d.dy)))) return false;
+                }
+                if (Open(cell)) neighbours.Add(cell);
+            }
+            if (neighbours.Count == 0) return false;
+            var queue = new Queue<Cell>();
+            var visited = new HashSet<Cell>();
+            var start = neighbours.First();
+            visited.Add(start);
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                var cell = queue.Dequeue();
+                neighbours.Remove(cell);
+                if (neighbours.Count == 0) return true;
+                foreach (var (dx, dy) in Cardinal)
+                {
+                    int x = cell.X + dx, y = cell.Y + dy;
+                    if (Math.Abs(x - target.X) > radius || Math.Abs(y - target.Y) > radius) continue;
+                    var next = zone.GetCell(x, y);
+                    if (next != null && visited.Add(next) && Open(next)) queue.Enqueue(next);
+                }
+            }
+            return false;
         }
 
         internal static Entity FindPumpIntakeSource(Zone zone, Cell bank)
@@ -403,12 +500,15 @@ namespace CavesOfOoo.Core
             return marker != null && (marker.Origin == "Player" || marker.Origin == "Relocated");
         }
 
+        static int CountPanels(Zone zone)
+            => zone.GetReadOnlyEntitiesWithPart<InstallationMarkerPart>().Count(e => IsHeld(e) && PackableFixturePart.IsStructure(e));
+
         /// <summary>Standing fixtures the player holds in one zone (a marker with a Player or Relocated origin), counted by scan.</summary>
         public static int CountInZone(Zone zone)
         {
             if (zone == null) return 0;
             int n = 0; var owners = zone.GetReadOnlyEntitiesWithPart<InstallationMarkerPart>();
-            for (int i = 0; i < owners.Count; i++) if (IsHeld(owners[i])) n++;
+            for (int i = 0; i < owners.Count; i++) if (IsHeld(owners[i]) && !PackableFixturePart.IsStructure(owners[i])) n++;
             return n;
         }
 

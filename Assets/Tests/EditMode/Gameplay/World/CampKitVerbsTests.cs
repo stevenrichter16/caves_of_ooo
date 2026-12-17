@@ -39,6 +39,235 @@ namespace CavesOfOoo.Tests
         void Light(Entity hearth) { hearth.GetPart<FuelPart>().FuelMass = 10; hearth.GetPart<ThermalPart>().Temperature = 450; }
         List<Entity> Held() => Zone.GetReadOnlyEntities().Where(HeldFixtureActions.IsPlayerHeld).ToList();
 
+        // Matched wild surface, same movement and occlusion queries as actual play.
+        [Test] public void HousingPanelControlLooseTimberAndExistingSolidFixtureAreDifferent()
+        {
+            var timber = Place("SalvagedTimber", AX + 1, AY);
+            var east = Zone.GetEntityCell(timber);
+            Assert.False(east.BlocksMovement());
+            Assert.False(east.IsSolid());
+            Assert.False(east.IsWall());
+            Zone.RemoveEntity(timber);
+            var box = Standing("CampBox", "east");
+            Assert.True(east.BlocksMovement());
+            Assert.False(east.IsWall(), "A storage box is not opaque masonry.");
+            Assert.AreEqual(1, PlacementCheck.CountInZone(Zone));
+            Assert.True(Act(box, World(box).Single(a => a.Name == "TakeUpFixture").Command));
+            Assert.False(east.BlocksMovement());
+        }
+
+        [Test] public void HousingPanelControlExistingStoneWallBlocksAllThreeQueries()
+        {
+            var stone = Place("StoneWall", AX + 1, AY);
+            var cell = Zone.GetEntityCell(stone);
+            Assert.True(cell.BlocksMovement());
+            Assert.True(cell.IsSolid());
+            Assert.True(cell.IsWall());
+        }
+
+        [Test] public void HousingPanelLooseStandingAndRecoveredAreOneObject()
+        {
+            Assert.True(Factory.Blueprints.ContainsKey("TimberWallPanel"), "Need a carried, installable wall panel.");
+            RevealPanelSite();
+            var panel = Carry("TimberWallPanel");
+            Assert.False(panel.HasTag("Solid") || panel.HasTag("Wall") || panel.GetPart<PhysicsPart>().Solid);
+            var east = Zone.GetCell(AX + 1, AY);
+            string command = SetDownRow(panel, "east");
+            Assert.True(Act(panel, command));
+            Assert.AreSame(east, Zone.GetEntityCell(panel));
+            Assert.False(Pack.Contains(panel));
+            Assert.True(east.BlocksMovement() && east.IsSolid() && east.IsWall());
+            Assert.False(Act(panel, command));
+            Assert.True(Act(panel, World(panel).Single(a => a.Name == "TakeUpFixture").Command));
+            Assert.True(Pack.Contains(panel));
+            Assert.False(east.BlocksMovement() || east.IsSolid() || east.IsWall());
+            Assert.False(panel.HasTag("Solid") || panel.HasTag("Wall") || panel.GetPart<PhysicsPart>().Solid);
+            Assert.False(Zone.GetReadOnlyEntities().Contains(panel));
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void HousingPanelBesideBenchWorksEitherWayAndStaysUpDuringPackUp(bool benchFirst)
+        {
+            Assert.True(Factory.Blueprints.ContainsKey("TimberWallPanel"), "Need a carried, installable wall panel.");
+            RevealPanelSite();
+            var box = Standing("CampBox", "west");
+            if (benchFirst) Standing("CampBench", "south");
+            var panel = Standing("TimberWallPanel", "southeast");
+            if (!benchFirst) Standing("CampBench", "south");
+            Assert.AreEqual(2, PlacementCheck.CountInZone(Zone), "Walls must not spend the ordinary fixture allowance.");
+            Assert.True(Act(box, World(box).Single(a => a.Name == "PackUpCamp").Command));
+            Assert.True(Pack.Contains(box));
+            Assert.True(Pack.Objects.Any(e => e.BlueprintName == "CampBench"));
+            Assert.True(Zone.GetCell(AX + 1, AY + 1).IsWall());
+            Assert.False(Pack.Contains(panel));
+        }
+
+        [Test] public void HousingPanelFromOldTimberStopsARealTraceThenMovesIntact()
+        {
+            RevealPanelSite();
+            var wood = Carry("SalvagedTimber");
+            wood.GetPart<StackerPart>().StackCount = 3;
+            wood.GetPart<PreparationRecipePart>().RecipeIds = "shape_haft";
+            var recipe = Actions(wood).Single(a => a.Command == "PrepareRecipe|make_timber_wall");
+            int weight = Pack.MaxWeight = Pack.GetCarriedWeight();
+            Assert.True(Act(wood, recipe.Command));
+            Assert.AreEqual(2, wood.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(weight, Pack.GetCarriedWeight());
+            var wall = Pack.Objects.Single(e => e.BlueprintName == "TimberWallPanel");
+            bool See() => AIHelpers.HasLineOfSight(Zone, AX, AY, AX + 3, AY);
+            LineTraceResult Shot() => LineTargeting.TraceFirstImpact(Zone, Actor, AX, AY, 1, 0, 3);
+            Assert.True(See());
+            Assert.False(Shot().BlockedBySolid);
+            Assert.True(Act(wall, SetDownRow(wall, "east")));
+            Assert.False(See());
+            Assert.True(Shot().BlockedBySolid);
+            Assert.AreSame(Zone.GetCell(AX + 1, AY), Shot().ImpactCell);
+            Assert.False(World(wall).Any(a => a.Name == "HandOverFixture"));
+            var step = HeldFixtureActions.MoveCommand(Zone, wall, AX, AY - 1);
+            Assert.True(Act(wall, step));
+            Assert.True(See());
+            Assert.False(Shot().BlockedBySolid);
+            Assert.True(Zone.GetCell(AX, AY - 1).IsWall());
+            Assert.True(Act(wall, World(wall).Single(a => a.Name == "TakeUpFixture").Command));
+            Assert.AreSame(wall, Pack.Objects.Single(e => e.BlueprintName == "TimberWallPanel"));
+        }
+
+        [TestCase("CampBox", false)] [TestCase("CampBox", true)]
+        [TestCase("BaseChest", false)] [TestCase("BaseChest", true)]
+        public void HousingPanelStorageOnEitherSideOfBuildOrder(string storage, bool wallFirst)
+        {
+            RevealPanelSite();
+            if (wallFirst) Standing("TimberWallPanel", "north");
+            Standing(storage, "northeast");
+            if (!wallFirst) Standing("TimberWallPanel", "north");
+            Assert.True(Zone.GetCell(AX, AY - 1).IsWall());
+            Assert.AreEqual(1, PlacementCheck.CountInZone(Zone));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void HousingPanelLastServiceSideStaysOpenAfterHandover(bool handOver)
+        {
+            RevealPanelSite();
+            var box = Standing("CampBox", "east");
+            if (handOver) Assert.True(Act(box, World(box).Single(a => a.Name == "HandOverFixture").Command));
+            Place("StoneWall", AX + 1, AY - 1);
+            Place("StoneWall", AX + 1, AY + 1);
+            Place("StoneWall", AX + 2, AY);
+            var wall = Carry("TimberWallPanel");
+            Assert.True(Zone.MoveEntity(Actor, AX - 1, AY));
+            var spec = PackableFixtureRegistry.Get(CampKinds.Wall).Spec;
+            var result = PlacementCheck.Evaluate(manager, Zone, AX, AY, spec, wall);
+            Assert.That(result.Reasons, Does.Contain(PlacementCheck.Passage));
+            Assert.True(Pack.Contains(wall));
+        }
+
+        [TestCase("exit")] [TestCase("pickup")] [TestCase("hidden")]
+        [TestCase("occupant")] [TestCase("crop")] [TestCase("full")]
+        public void HousingPanelRechecksBeforeSpending(string obstruction)
+        {
+            RevealPanelSite();
+            var wall = Carry("TimberWallPanel");
+            var east = Zone.GetCell(AX + 1, AY);
+            if (obstruction == "pickup") Standing("CampBox", "northeast");
+            string command = SetDownRow(wall, "east");
+            switch (obstruction)
+            {
+                case "exit":
+                    for (int dy = -9; dy <= 9; dy++) if (dy != 0) Place("StoneWall", AX + 1, AY + dy);
+                    break;
+                case "pickup":
+                    Held().Single().AddPart(new LocalPorterReservationPart());
+                    break;
+                case "hidden": east.IsVisible = false; break;
+                case "occupant": Place("SalvagedTimber", AX + 1, AY); break;
+                case "crop": Place("Grass", AX + 1, AY).AddPart(new CropPart()); break;
+                case "full":
+                    Assert.True(Act(wall, command));
+                    Pack.MaxWeight = Pack.GetCarriedWeight();
+                    Assert.False(Act(wall, World(wall).Single(a => a.Name == "TakeUpFixture").Command));
+                    Assert.True(east.IsWall());
+                    Assert.False(Pack.Contains(wall));
+                    return;
+            }
+            Assert.False(Act(wall, command));
+            Assert.True(Pack.Contains(wall));
+            Assert.False(east.IsWall());
+            Assert.False(wall.HasTag("Solid"));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void HousingPanelCannotScoutTheOnlyDetour(bool beyondSight)
+        {
+            RevealPanelSite();
+            var wall = Carry("TimberWallPanel");
+            for (int dy = -9; dy <= 9; dy++)
+                if (dy != 0 && dy != 3) Place("StoneWall", AX + 1, AY + dy);
+            var gap = Zone.GetCell(AX + 1, AY + 3);
+            bool Offered() => SetDownRows(wall).Any(row => row.Display == "set down east");
+            Assert.True(Offered());
+            gap.IsVisible = !beyondSight;
+            bool before = Offered();
+            var trap = Place("SpringTrapLaid", gap.X, gap.Y);
+            Assert.True(trap.HasPart<TriggerOnStepPart>());
+            trap.GetPart<RenderPart>().Visible = false;
+            Assert.AreEqual(before, Offered(), "The menu must not reveal a hidden trigger on the detour.");
+            Assert.AreEqual(!beyondSight, before, "Do not depend on unseen ground for an exit.");
+            gap.IsVisible = true;
+            trap.GetPart<RenderPart>().Visible = true;
+            Assert.False(Offered(), "Visible danger cannot be the only way around.");
+        }
+
+        [Test] public void HousingPanelAllowanceDoesNotSpendOrRaiseTheCampLimit()
+        {
+            RevealPanelSite();
+            for (int i = 0; i < PlacementCheck.ZoneCap; i++)
+            {
+                var ordinary = Place("CampBox", 1 + i, 3);
+                ordinary.AddPart(new InstallationMarkerPart { Origin = "Player", InstallationId = "player:" + ordinary.ID });
+            }
+            Assert.AreEqual(8, PlacementCheck.CountInZone(Zone));
+            var wall = Standing("TimberWallPanel", "north");
+            Assert.AreEqual(8, PlacementCheck.CountInZone(Zone));
+            Assert.IsEmpty(SetDownRows(Carry("CampBench")));
+            for (int i = 1; i < PlacementCheck.PanelZoneCap; i++)
+            {
+                var other = Place("TimberWallPanel", i, 5);
+                other.AddPart(new InstallationMarkerPart { Origin = "Player", InstallationId = "player:" + other.ID });
+            }
+            Assert.IsEmpty(SetDownRows(Carry("TimberWallPanel")));
+            Assert.True(Act(wall, HeldFixtureActions.MoveCommand(Zone, wall, AX + 1, AY)));
+            Assert.AreEqual(8, PlacementCheck.CountInZone(Zone));
+        }
+
+        [Test] public void HousingPanelManagementOffersOnlyActionsItCanPerform()
+        {
+            RevealPanelSite();
+            var wall = Standing("TimberWallPanel", "north");
+            var bench = Standing("CampBench", "south");
+            string Hint(Entity item) => WorldMenuLayout.Target(item, Zone.GetEntityCell(item), Actor)
+                .Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == WorldMenuLayout.ManageFitting).Hint;
+            Assert.AreEqual("Take it up or move it.", Hint(wall));
+            StringAssert.Contains("hand it over", Hint(bench));
+        }
+
+        [Test] public void HousingPanelDoesNotJoinAutomaticCampSetup()
+        {
+            RevealPanelSite();
+            var panel = Carry("TimberWallPanel");
+            var box = Carry("CampBox");
+            Assert.False(Actions(box).Any(a => a.Name == "MakeCamp"));
+            Carry("CampBench");
+            Assert.False(Actions(panel).Any(a => a.Name == "MakeCamp"));
+            Assert.True(Act(box, Actions(box).Single(a => a.Name == "MakeCamp").Command));
+            Assert.True(Pack.Contains(panel));
+            Assert.False(panel.HasTag("Wall"));
+        }
+
+        void RevealPanelSite()
+        {
+            foreach (var c in Zone.Cells) c.IsVisible = c.Explored = true;
+        }
+
         // ── placement hints ──
 
         [Test] public void AStillSaysWhenACellIsByYourHearthOrYourFire()
@@ -157,11 +386,14 @@ namespace CavesOfOoo.Tests
         bool Fits(Entity fixture, int x, int y) => HeldFixtureActions.CanMoveTo(Actor, fixture, wild, x, y, out _);
         string Why(Entity fixture, int x, int y) { HeldFixtureActions.CanMoveTo(Actor, fixture, wild, x, y, out string code); return code; }
 
-        private static readonly string[] MovableBlueprints =
+        private static readonly string[] CampBlueprints =
         {
             "BaseChest", "CampBox", "CampHearth", "CampBench", "CampTrough", "CampFishTrap",
             "WovenFishTrap", "CampSettlingTray", "CampAwning", "CampGuard", "CampPumpIntake", "CampStill"
         };
+
+        private static readonly string[] MovableBlueprints =
+            CampBlueprints.Concat(new[] { "TimberWallPanel" }).ToArray();
 
         [Test]
         public void EveryCarriedFixtureHasAMoveTest()
@@ -173,6 +405,7 @@ namespace CavesOfOoo.Tests
 
         void PrepareKitGround(string blueprint)
         {
+            if (blueprint == "TimberWallPanel") RevealPanelSite();
             if (blueprint is "CampFishTrap" or "WovenFishTrap")
             {
                 for (int x = AX + 2; x <= AX + 4; x++)
@@ -254,7 +487,7 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(Zone.GetCell(AX + 1, AY), Zone.GetEntityCell(fire));
         }
 
-        [TestCaseSource(nameof(MovableBlueprints))]
+        [TestCaseSource(nameof(CampBlueprints))]
         public void CampPreviewCountsSpotsInsteadOfPromisingEveryKit(string blueprint)
         {
             SeeCampGround();
@@ -386,8 +619,19 @@ namespace CavesOfOoo.Tests
             if (fish != null) Assert.That(fixture.GetPart<FishTrapPart>().Held, Is.EqualTo(2));
 
             var bench = Standing("CampBench", "west");
-            var packUp = World(bench).Single(row => row.Name == "PackUpCamp");
-            Assert.True(Act(bench, packUp.Command), string.Join(" | ", MessageLog.GetRecent(4)));
+            if (blueprint == "TimberWallPanel")
+            {
+                Assert.False(World(bench).Any(row => row.Name == "PackUpCamp"));
+                Assert.True(Act(bench, World(bench).Single(a => a.Name == "TakeUpFixture").Command));
+                Assert.False(Pack.Contains(fixture));
+                Assert.True(Zone.GetCell(AX + 1, AY + 1).IsWall());
+                Assert.True(Act(fixture, World(fixture).Single(a => a.Name == "TakeUpFixture").Command));
+            }
+            else
+            {
+                var packUp = World(bench).Single(row => row.Name == "PackUpCamp");
+                Assert.True(Act(bench, packUp.Command), string.Join(" | ", MessageLog.GetRecent(4)));
+            }
             CollectionAssert.Contains(Pack.Objects, fixture);
             CollectionAssert.Contains(Pack.Objects, bench);
             Assert.IsNull(Zone.GetEntityCell(fixture));

@@ -371,6 +371,18 @@ namespace CavesOfOoo.Rendering
         // The caller supplies the existing conservative static-memory selection.
         // Never invoke live prop state resolution here: hidden HP, temperature,
         // solidity, status, tile state and neighbors must not alter remembered art.
+        // Reuse the existing planks illustration without assigning a town
+        // identity or requiring the wall to have the town prop's other Parts.
+        internal bool TryPanel(Zone zone, Entity owner, out Tile tile)
+        {
+            tile = null;
+            if (disposed || owner?.SpatialZone != zone || !PackableFixturePart.IsStructure(owner)
+                || owner.GetPart<RenderPart>()?.Visible != true || !owner.HasTag("Wall")
+                || !Props.TryGet(GantryTimberBlueprint, "", out var row)) return false;
+            tile = PropTile(row, VariantAt(zone, owner, row.Variants));
+            return tile != null;
+        }
+
         internal bool TryResolveRememberedGantryWall(Zone zone, int x, int y,
             in FlatPixelGreyboxCell selected, out Tile tile)
         {

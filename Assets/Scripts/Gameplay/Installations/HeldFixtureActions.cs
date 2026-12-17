@@ -67,6 +67,9 @@ namespace CavesOfOoo.Core
                 case NoTraySite: return "No open spot near a visible source. Move closer to a vent or use Set down to place a tray by hand.";
                 case PlacementCheck.Ground: return "The ground here will not hold it.";
                 case PlacementCheck.CellOccupied: return "That spot is occupied. Choose clear ground nearby.";
+                case PlacementCheck.Passage: return "Leave a way around the wall and space to use nearby equipment.";
+                case PlacementCheck.PanelLimit: return "Take up another wall panel before placing more here.";
+                case PlacementCheck.OutOfSight: return "Choose a visible square beside you.";
                 case PlacementCheck.OpenNeighbours: return "It needs open ground on every side.";
                 case PlacementCheck.EdgeMargin: return "It is too near the edge of this ground.";
                 case PlacementCheck.StairsDoors: return "It is too near a door, a stair or a well.";
@@ -116,6 +119,11 @@ namespace CavesOfOoo.Core
                         : "This fitting would put you over your carry limit.", '\0', 22);
             else
                 actions.AddAction("TakeUpFixture", "take up", TakeUpPrefix + tail, '\0', 22, false, ActionTime.OneAction);
+            if (PackableFixturePart.IsStructure(fixture))
+            {
+                AddMoveRows(actor, fixture, zone, part, cell, actions);
+                return;
+            }
             // The label states the consequence plainly, since there is no confirmation step: the hold ends, the object stays, and it can no longer be taken up.
             if (reserved)
                 actions.AddDisabled("HandOverFixture", "hand over", PickupReserved, Reason(PickupReserved), '\0', 3);
@@ -132,7 +140,7 @@ namespace CavesOfOoo.Core
                         "The fittings and their contents would put you over your carry limit. Take up what you can separately.", '\0', 21);
                 else
                 {
-                    string hint = $"Takes up every kit of yours within {PackUpReach} cells. One action. All or none.";
+                    string hint = $"Takes up every kit of yours within {PackUpReach} cells. Walls stay up. One action. All or none.";
                     if (camp.Any(kit => kit.GetPart<HearthGlowPart>()?.Burning() == true)) hint += " Puts out fires.";
                     if (camp.Any(FieldSiteAssignments.HasAssignmentToDetach)) hint += " Clears guard assignments.";
                     actions.AddActionWithHint("PackUpCamp", label, PackUpPrefix + tail, hint, '\0', 21, false, ActionTime.OneAction);
@@ -153,7 +161,7 @@ namespace CavesOfOoo.Core
             {
                 var e = owners[i]; var at = zone.GetEntityCell(e);
                 if (at == null || !IsPlayerHeld(e) || Math.Max(Math.Abs(at.X - origin.X), Math.Abs(at.Y - origin.Y)) > reach) continue;
-                var def = PackableFixtureRegistry.Get(e.GetPart<PackableFixturePart>().Kind); if (def == null || def.Class != PackableFixtureDefinition.Carried) continue;
+                var def = PackableFixtureRegistry.Get(e.GetPart<PackableFixturePart>().Kind); if (def == null || def.Structure || def.Class != PackableFixtureDefinition.Carried) continue;
                 found.Add(e);
             }
             found.Sort((a, b) => string.CompareOrdinal(a.ID, b.ID)); return found;
@@ -256,6 +264,7 @@ namespace CavesOfOoo.Core
             }
             // Nothing legal here: say why in one disabled row instead of eight, or none.
             if (legal == 0) { actions.AddDisabled("SetDownFixture", "set down", firstReason ?? "unavailable", Reason(firstReason, def), '\0', 17); return; }
+            if (def.Structure) return;
             var kits = CarriedKits(actor);
             if (kits.Count < 2) return;
 
@@ -311,7 +320,7 @@ namespace CavesOfOoo.Core
             foreach (var e in pack.Objects)
             {
                 var p = e?.GetPart<PackableFixturePart>(); if (p == null) continue;
-                var def = PackableFixtureRegistry.Get(p.Kind); if (def == null || def.Class != PackableFixtureDefinition.Carried) continue;
+                var def = PackableFixtureRegistry.Get(p.Kind); if (def == null || def.Structure || def.Class != PackableFixtureDefinition.Carried) continue;
                 var installable = e.GetPart<InstallablePart>(); if (installable != null && !installable.IsLoose) continue;
                 if ((e.GetPart<StackerPart>()?.StackCount ?? 1) != 1) continue;
                 kits.Add(e);
@@ -392,6 +401,13 @@ namespace CavesOfOoo.Core
                 if (hadOwned) kit.SetTag(OwnedTag, ownedValue); else kit.Tags.Remove(OwnedTag);
             });
             physics.Takeable = false; physics.Solid = def.Solid; kit.SetTag(OwnedTag, "true");
+            if (def.Structure)
+            {
+                if (kit.HasTag("Solid") || kit.HasTag("Wall")) return Reject(actor, kit, command, PlacementCheck.State);
+                tx.Do(() => { kit.SetTag("Solid"); kit.SetTag("Wall"); },
+                    () => { kit.Tags.Remove("Wall"); kit.Tags.Remove("Solid"); });
+                tx.AfterCommit(() => RefreshBoundary(zone));
+            }
 
             if (!zone.AddEntity(kit, x, y)) return Reject(actor, kit, command, "placement-refused");
             tx.Do(null, () => { if (kit.SpatialZone == zone) zone.RemoveEntity(kit); });
@@ -421,6 +437,11 @@ namespace CavesOfOoo.Core
             // Set Down and Make Camp share this final check. A later relocation
             // owns its new destination, just as it does for Move below.
             tx.BeforeCommit(() => zone.GetEntityCell(kit) != target || !PlacementCheck.GroundReserved(target, kit));
+            if (def.Structure)
+                tx.BeforeCommit(() => zone.GetEntityCell(kit) == target && kit.HasTag("Solid") && kit.HasTag("Wall")
+                    && IsPlayerHeld(kit) && zone.GetEntityCell(actor) == origin
+                    && new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone, kit)
+                        .Evaluate(x, y, def.Spec, kit).Ok);
             if (loadingVerge)
                 tx.BeforeCommit(() => WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == origin
                     && actor.GetPart<InventoryPart>() == pack && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
@@ -453,6 +474,12 @@ namespace CavesOfOoo.Core
                 MessageLog.Add("You set " + kit.GetDisplayName() + " down.");
             });
             return true;
+        }
+
+        static void RefreshBoundary(Zone zone)
+        {
+            zone.MarkDoorOcclusionChanged();
+            ZoneRenderHooks.MarkFullDirty("Housing.Boundary");
         }
 
         static bool TakeUp(Entity actor, Entity fixture, PackableFixturePart part, Zone zone, string command, InventoryTransaction tx, int reach = 1)
@@ -498,6 +525,14 @@ namespace CavesOfOoo.Core
                     fixture.AddPart(new InstallationMarkerPart { InstallationId = markerId, Origin = markerOrigin, RetainZone = markerRetain, Revision = markerRevision });
             });
             physics.Takeable = true; physics.Solid = false; fixture.Tags.Remove(OwnedTag);
+            if (def.Structure)
+            {
+                if (!fixture.HasTag("Solid") || !fixture.HasTag("Wall")) return Reject(actor, fixture, command, PlacementCheck.State);
+                string solid = fixture.GetTag("Solid"), wall = fixture.GetTag("Wall");
+                tx.Do(() => { fixture.Tags.Remove("Solid"); fixture.Tags.Remove("Wall"); },
+                    () => { fixture.SetTag("Solid", solid); fixture.SetTag("Wall", wall); });
+                tx.AfterCommit(() => RefreshBoundary(zone));
+            }
             // Taken up, the kit leaves its camp, so it leaves the camp's name behind (a move puts it back).
             string campName = part.CampName ?? ""; tx.Do(() => part.CampName = "", () => part.CampName = campName);
             installable.State = InstallablePart.Loose; part.SetTick = -1; fixture.RemovePart(marker);
@@ -520,6 +555,7 @@ namespace CavesOfOoo.Core
 
         static bool HandOver(Entity actor, Entity fixture, PackableFixturePart part, Zone zone, string command, InventoryTransaction tx)
         {
+            if (PackableFixturePart.IsStructure(fixture)) return Reject(actor, fixture, command, "stale-selection");
             string[] f = command.Split('|');
             if (zone == null || !WorldResourceActions.ActorCurrent(actor, zone)) return Reject(actor, fixture, command, "actor-unavailable");
             var cell = zone.GetEntityCell(fixture); var origin = zone.GetEntityCell(actor);
@@ -624,6 +660,7 @@ namespace CavesOfOoo.Core
             var origin = zone.GetEntityCell(actor); var cell = zone.GetEntityCell(trigger);
             if (f.Length != 3 || Uri.UnescapeDataString(f[1]) != zone.ZoneID || f[2] != trigger.ID || origin == null || cell == null || !IsPlayerHeld(trigger)
                 || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1) return Reject(actor, trigger, command, "stale-selection");
+            if (PackableFixturePart.IsStructure(trigger)) return Reject(actor, trigger, command, "stale-selection");
             var camp = HeldWithin(zone, origin, PackUpReach); if (camp.Count < 2) return Reject(actor, trigger, command, "stale-selection");
             if (camp.Any(IsReservedCampBox)) return Reject(actor, trigger, command, PickupReserved);
             var pack = actor.GetPart<InventoryPart>();

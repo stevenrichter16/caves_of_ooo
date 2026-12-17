@@ -1,3 +1,7 @@
+## December 17 · A movable wall at the workshop
+
+One timber now makes a movable wall. It kept a straight throw out and left a working bench and camp box usable. Two fresh loads retained the panel standing and carried. The traveler copy matched. The private Mac run had 1,338 focused passes and one skipped generator. Next prove an operable doorway against rock. The public Mac is unchanged. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).
+
 ## December 16 · Work from an open camp box
 
 Craft with from the opened camp box now reaches the existing eight bench jobs. The selected clay, stored condenser, carried nozzle and one-turn cost were checked in a private Mac player. 1,156 focused passes. No public rebuild. The next assignment is physical housing, starting with a movable wall that preserves access to this work spot. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).

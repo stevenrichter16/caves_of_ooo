@@ -1440,6 +1440,9 @@ namespace CavesOfOoo.Rendering
                 ? WildFaunaArt() : null;
             Tile wildArt = null;
             bool wildNative = wild != null && wild.TryResolve(zone, owner, out wildArt);
+            if (!fallback.Remembered && cell.IsVisible && owner?.HasTag("Wall") == true
+                && PackableFixturePart.IsStructure(owner) && WildFaunaArt() is { } panels)
+                wildNative = panels.TryPanel(zone, owner, out wildArt);
             if (wildNative) art = wildArt;
             Tile grovelandsArt = null;
             bool grovelandsNative = grovelands != null && grovelands.TryResolveForeground(zone, x, y, owner, out grovelandsArt);

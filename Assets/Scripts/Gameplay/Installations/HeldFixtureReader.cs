@@ -20,6 +20,10 @@ namespace CavesOfOoo.Core
             var installable = fixture.GetPart<InstallablePart>();
             bool standing = fixture.SpatialZone != null;
             if (def == null) return "You cannot tell how this was meant to be moved. It can be left where it is.";
+            if (def.Structure)
+                return installable?.State == InstallablePart.Installed
+                    ? "Standing wall. Blocks movement and sight. Pack up camp leaves it here."
+                    : "Loose wall panel. Set it down to block movement and sight.";
             if (!standing) return "Can be set down on open ground. Once set down it stays where you put it, with whatever is in it, until you take it up again.";
             if (installable?.State == InstallablePart.Installed && fixture.GetPart<InstallationMarkerPart>()?.Origin == HeldFixtureActions.PlayerOrigin)
                 return "You set this down. You can take it up or hand it over.";
@@ -83,6 +87,7 @@ namespace CavesOfOoo.Core
             var owners = zone.GetReadOnlyEntitiesWithPart<InstallationMarkerPart>();
             for (int i = 0; i < owners.Count; i++)
             {
+                if (PackableFixturePart.IsStructure(owners[i])) continue;
                 var marker = owners[i].GetPart<InstallationMarkerPart>();
                 if (marker == null || (marker.Origin != "Player" && marker.Origin != "Relocated")) continue;
                 var cell = zone.GetEntityCell(owners[i]); if (cell == null) continue;

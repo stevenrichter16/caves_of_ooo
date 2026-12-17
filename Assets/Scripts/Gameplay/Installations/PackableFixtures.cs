@@ -11,7 +11,7 @@ namespace CavesOfOoo.Core
     [Serializable] internal sealed class PackableFixtureRow
     {
         public string Kind, Class, Blueprint, GroundClass, Voice;
-        public bool Solid, ShelteredDrying;
+        public bool Solid, ShelteredDrying, Structure;
         public int Rounds;
         public string[] Protects, Manifest;
     }
@@ -28,6 +28,7 @@ namespace CavesOfOoo.Core
         public string Class { get; }
         public string Blueprint { get; }
         public bool Solid { get; }
+        public bool Structure { get; }
         public bool ShelteredDrying { get; }
         public string GroundClass { get; }
         public int Rounds { get; }
@@ -41,7 +42,7 @@ namespace CavesOfOoo.Core
 
         internal PackableFixtureDefinition(PackableFixtureRow row)
         {
-            Kind = row.Kind; Class = row.Class; Blueprint = row.Blueprint; Solid = row.Solid; GroundClass = string.IsNullOrEmpty(row.GroundClass) ? PlacementCheck.OpenGround : row.GroundClass;
+            Kind = row.Kind; Class = row.Class; Blueprint = row.Blueprint; Solid = row.Solid; Structure = row.Structure; GroundClass = string.IsNullOrEmpty(row.GroundClass) ? PlacementCheck.OpenGround : row.GroundClass;
             ShelteredDrying = row.ShelteredDrying;
             Rounds = row.Rounds > 0 ? row.Rounds : 1; Voice = row.Voice ?? "";
             Protects = (row.Protects ?? new string[0]).ToList().AsReadOnly(); Manifest = (row.Manifest ?? new string[0]).ToList().AsReadOnly();
@@ -123,6 +124,7 @@ namespace CavesOfOoo.Core
     {
         public const string Hearth = "camp-hearth", Still = "camp-still", Bench = "camp-bench", Box = "camp-box", FishTrap = "camp-fishtrap", Awning = "camp-awning", Tray = "camp-tray";
         public const string Guard = "camp-guard";
+        public const string Wall = "timber-wall";
         public const string PumpIntake = "camp-pump-intake";
         public const string WovenFishTrap = "camp-woven-fishtrap";
         public const string Trough = "camp-trough";
@@ -135,6 +137,13 @@ namespace CavesOfOoo.Core
     /// </summary>
     public sealed class PackableFixturePart : Part, IDescribeQuickWorldState, IMenuStatus, IStationReadinessGuard, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
     {
+        // Physical structure is a capability of a fixture definition. A loose
+        // panel never inherits the blocking tags of the standing structure.
+        internal static bool IsStructure(Entity item)
+            => item?.GetPart<PackableFixturePart>() is { } part
+                && PackableFixtureRegistry.Get(part.Kind) is { Structure: true } def
+                && def.Blueprint == item.BlueprintName;
+
         public string Kind = "";
 
         private bool SupportsGuardAssignment => Kind is CampKinds.Box or CampKinds.PumpIntake;
@@ -240,6 +249,13 @@ namespace CavesOfOoo.Core
             var installable = ParentEntity?.GetPart<InstallablePart>();
             bool installed = installable != null && installable.State == InstallablePart.Installed;
             bool pumpIntake = Kind == CampKinds.PumpIntake;
+            if (def.Structure)
+            {
+                guide.How.Add(installed ? "Stand beside the wall and use Move or Take up. Pack up camp leaves it standing."
+                    : "Use Set down on clear ground beside you. Dropping it leaves it loose.");
+                guide.Limits.Add("Blocks movement and sight when standing. Leave a way around it.");
+                return;
+            }
             if (SupportsShelteredDrying)
             {
                 guide.How.Add("During a shower, stand on dry ground directly beside the set-down awning. Choose Air out for a damp item in your pack.");

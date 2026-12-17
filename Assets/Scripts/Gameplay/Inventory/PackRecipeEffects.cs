@@ -98,6 +98,7 @@ namespace CavesOfOoo.Core
                 "BaseChest" => "Set it down to store up to 24 stacks of supplies at your base.",
                 "TonicFlask" => "Carry up to four units of liquid or use it to bottle one dose of a brew.",
                 "ClayFlask" => "Carry up to twelve units of liquid or use it to bottle one dose of a brew.",
+                "TimberWallPanel" => "Set it down to block movement and sight. Take it up to carry it again.",
                 "CampGuard" => "Set it near camp equipment to protect the site.",
                 "CampPumpIntake" => "Brace a hand pump beside mire to move liquid to a nearby outlet.",
                 "KnotflaxBandage" => "Apply it to a bleeding wound.",

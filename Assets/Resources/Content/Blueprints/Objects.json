@@ -63167,6 +63167,47 @@
       ]
     },
     {
+      "Name": "TimberWallPanel",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        { "Name": "Render", "Params": [
+          { "Key": "DisplayName", "Value": "timber wall panel" },
+          { "Key": "RenderString", "Value": "#" },
+          { "Key": "ColorString", "Value": "&y" },
+          { "Key": "RenderLayer", "Value": "5" }
+        ] },
+        { "Name": "Physics", "Params": [
+          { "Key": "Takeable", "Value": "true" },
+          { "Key": "Solid", "Value": "false" },
+          { "Key": "Weight", "Value": "1" }
+        ] },
+        { "Name": "Examinable", "Params": [
+          { "Key": "Description", "Value": "Split boards pegged to two short feet. The pegs pull free with a twist." }
+        ] },
+        { "Name": "PackableFixture", "Params": [
+          { "Key": "Kind", "Value": "timber-wall" }
+        ] },
+        { "Name": "Material", "Params": [
+          { "Key": "MaterialID", "Value": "Wood" },
+          { "Key": "Combustibility", "Value": "0.7" },
+          { "Key": "MaterialTagsRaw", "Value": "Organic,Combustible" }
+        ] },
+        { "Name": "Thermal", "Params": [
+          { "Key": "FlameTemperature", "Value": "400" },
+          { "Key": "HeatCapacity", "Value": "1.5" }
+        ] },
+        { "Name": "Destructible", "Params": [
+          { "Key": "HP", "Value": "12" },
+          { "Key": "MaxHP", "Value": "12" }
+        ] }
+      ],
+      "Stats": [],
+      "Tags": [
+        { "Key": "Item", "Value": "true" },
+        { "Key": "Tier", "Value": "1" }
+      ]
+    },
+    {
       "Name": "CampGuard",
       "Inherits": "PhysicalObject",
       "Parts": [

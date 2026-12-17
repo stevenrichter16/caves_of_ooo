@@ -1,3 +1,7 @@
+## December 17 · A movable wall at the workshop
+
+A portable wall now changes what is reachable and visible beside a workshop. The traveler could work from the adjacent box and leave a tool there. A porter still needs a legal path, authorization for specific supplies and a return route. This construction step changes no machine acceptance or freight terms. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).
+
 ## December 16 · Work from an open camp box
 
 The traveler can discover bench work by selecting a particular ingredient in a placed camp box. This supports workshops with full packs. Direct work here remains limited to eligible bench tools. A porter using the same materials needs a separate permission and delivery test. See [the two Sill outcomes](Verification/MachineSystems/PlacedCraftWith20261216/README.md).

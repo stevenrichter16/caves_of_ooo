@@ -298,8 +298,12 @@ namespace CavesOfOoo.Core
             bool InSection(InventoryAction row) => Section(row, management) == heading;
             int first = rows.FindIndex(InSection);
             if (first < 0 || rows.Count(row => InSection(row) && (countDisabled || !row.IsDisabled)) < 2) return;
+            // A movable structure offers no handover or camp naming. Keep the
+            // hint tied to the same actions that will appear in the submenu.
+            bool moveOnly = heading == ManageFitting
+                && !rows.Any(row => InSection(row) && row.Name is "HandOverFixture" or "NameCamp");
             rows.RemoveAll(InSection);
-            rows.Insert(first, Group(heading, GroupHint(heading)));
+            rows.Insert(first, Group(heading, moveOnly ? "Take it up or move it." : GroupHint(heading)));
         }
 
         private static List<InventoryAction> BenchGroupMembers(List<InventoryAction> rows, string heading)
