@@ -17,6 +17,8 @@ Start from what is visible, within reach and permitted. Try one action at a time
 
 ## December 17 · The workroom plan
 
+Can I change my mind about the entrance halfway through this build? Both north and east worked from the same ten-panel Continue. Neither doorway was filled yet. C and Examine named each open doorway correctly on return. The shopping list still showed ten panels missing for a fresh kit. On-site progress remains a separate question. [Matched entrance trials](Verification/MachineSystems/HousingBenchPlan20261217/README.md#choosing-the-entrance-after-ten-panels).
+
 Can I bring my own bench or buy one with the other workshop parts? The original drawing described only a trail hut. A second drawing now orders just the parts the player lacks. Sill asked 189 drams with the bench and four panels in hand, 461 with four panels alone. A full new set was four panels short. The first reading split the drawing at the bench. Both complete layouts now come before the building advice. Existing shelter, paper-free purchases and outdoor work remain practical. [Workroom plan and play evidence](Verification/MachineSystems/HousingBenchPlan20261217/README.md).
 
 ## December 17 · Workshop output

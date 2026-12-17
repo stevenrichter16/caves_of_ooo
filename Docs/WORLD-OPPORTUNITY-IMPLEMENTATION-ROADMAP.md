@@ -1,5 +1,7 @@
 ## December 17 · The workroom plan
 
+Both workroom orientations were finished from the same ten-panel checkpoint. Each used the same eight remaining physical pieces. Site previews, drawing edits and automatic rotation remain open. [Matched entrance trials](Verification/MachineSystems/HousingBenchPlan20261217/README.md#choosing-the-entrance-after-ten-panels).
+
 A second drawing now links real bench supply to workshop construction and processing. The 5 by 5 workroom leaves room for a second box. A 4 by 4 trail hut with a bench still made the same condenser. Old and new pieces worked together after a mid-build Continue. Drafting, adapted site guidance, permitted worker visits and commissions remain open. [Workroom plan and play evidence](Verification/MachineSystems/HousingBenchPlan20261217/README.md).
 
 ## December 17 · Workshop output

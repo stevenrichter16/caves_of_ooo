@@ -1,5 +1,7 @@
 ## December 17 · The workroom plan
 
+The ten-with-plan checkpoint at (34,13) now has two verified continuations, north-again and east-again. Both spent the same five remaining panels, door, box and bench. A local preview should keep the footprint fixed as the player changes orientation and show what visibly fits without confusing it with fresh-kit shopping. [Matched entrance trials](Verification/MachineSystems/HousingBenchPlan20261217/README.md#choosing-the-entrance-after-ten-panels).
+
 Private Sill trial on an existing world with controlled money and carry limit. Bought a physical bench, door, box and eleven panels. Used four earlier panels to finish a north workroom beside the previous east hut. Resumed after ten new panels. Returned through both doors, moved a spike and clay, made a condenser from the new box, reloaded and walked back out with the tool. A separate branch put the traveler’s existing bench in the trail hut and made the same tool with fewer steps. Next, compare a plan against a chosen site without treating the pack count as installed progress. Keep public packaging for a coherent milestone. [Workroom plan and play evidence](Verification/MachineSystems/HousingBenchPlan20261217/README.md).
 
 ## December 17 · Workshop output

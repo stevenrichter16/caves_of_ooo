@@ -18,6 +18,8 @@ These are playable milestones to prove. The existing camp and freight systems su
 
 ## December 17 · The workroom plan
 
+To keep both entrances possible on the 5 by 5 plan, build the back and west sides first, leaving the middle of the north and east sides open. After ten panels I could still finish either way with the remaining five. No installed wall had to move. [Matched entrance trials](../Verification/MachineSystems/HousingBenchPlan20261217/README.md#choosing-the-entrance-after-ten-panels).
+
 Ask a provisioner about the **workroom plan**. Choose **Order parts** on the shop’s drawing or your own. Bring four wall panels if you want to finish with one standard delivery. A new 5 by 5 workshop takes 15 panels, a door, a box and a bench, 51 lb empty. A 22 lb bench only arrives if the provisioner has room after the usual supplies. You can also bring yours or try a tinker. Buy the drawing separately to read it in your pack.
 
 For a north door, keep a clear path down the middle. Put the box west of center and the bench one step south of center. You can leave an extra box beside the door for finished tools. Check for overhead cover separately. If you already have a trail hut, try using the remaining square for a bench before spending anything on a new room. [Workroom plan and play evidence](../Verification/MachineSystems/HousingBenchPlan20261217/README.md).

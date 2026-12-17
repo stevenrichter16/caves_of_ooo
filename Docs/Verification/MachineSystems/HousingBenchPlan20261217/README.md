@@ -40,7 +40,7 @@ The first in-game reading buried two rows of the sketch on the next page. Both p
 
 ## Scope and evidence
 
-Real GameBootstrap with keyboard, virtual controller and pointer in the isolated Apple M5 player. Previous controlled supplies include the older bench, wall panels, old hut and material lot. The counter provided the new items. No time skipping, injected purchase results or added room bonuses. The new workroom was built by hand in the north orientation. The east workroom is a drawing. This does not establish automatic construction, site-aware guidance, worker access, commissioned orders or a public release.
+Real GameBootstrap with keyboard, virtual controller and pointer in the isolated Apple M5 player. Previous controlled supplies include the older bench, wall panels, old hut and material lot. The counter provided the new items. No time skipping, injected purchase results or added room bonuses. Both printed workroom orientations were built by hand. The second comparison below used the final private build. This does not establish automatic construction, site-aware guidance, worker access, commissioned orders or a public release.
 
 The initial focused run failed 19 new cases. Three failures on the next run were attempts to read the seller's paper through the player inventory reader. The corrected tests use the appropriate owner. The first grid order checks failed on both drawings. Native countercases include cramped merchants across rotations, altered stock, reserved, used, marked and broken benches, loss of the forge capability, a changed drawing, exact saved identities after restocking, cancellation and both sides of trade. Independent review caught an assertion that would also match the total weight. The revised check requires the exact missing weight and zero eligible benches.
 
@@ -49,5 +49,22 @@ The final focused Editor run passed all 1,787 cases in 86.7 seconds, including 2
 ## Next decision in the clearing
 
 At (35,13) Look showed a bush at (37,14). One step west put grass in that position relative to the player. With a drawing in hand I placed the rear and west walls, then stood at (34,13). Look showed both western corners and the empty north entrance. The drawing correctly said five panels packed and ten pounds missing for a fresh kit. I already had all the parts for this particular site. This is a reason to distinguish a local check from the shopping list.
+
+### Choosing the entrance after ten panels
+
+From the same **ten-with-plan** Continue at tick 5590, I could still face either the older hut to the east or the clear space north of the room. Neither doorway cell had a wall yet. I kept the footprint fixed, with the traveler at (34,13), and finished the room differently in two separate saves.
+
+| Entrance | Door | Bench | Box | Closed and back at center | Step just outside |
+| --- | --- | --- | --- | --- | --- |
+| North | 34,11 | 34,14 | 33,13 | 5750 | 34,10 |
+| East | 36,13 | 33,13 | 34,12 | 5760 | 37,13 |
+
+Both used exactly five more panels, the door, the carried bench and the box. The east sequence took one extra action with my placement order. The player can decide on an entrance partway through this build. The game does not rotate installed objects. In each case I saved, used fresh Continue, opened the door, stepped fully outside, came back and checked the direction from the center. C and Examine named the correct open doorway, then reported enclosure after closing it.
+
+![The alternate east entrance with the box on the north wall and bench to the west](east.png)
+
+The saved results at ticks 5850 and 5860 kept all ten original panel identities and positions, all pieces of the older hut, and the same drawing in the pack. The eight pieces that left the pack were exactly those added to the footprint in each branch. Independent review checked the two play logs and screenshots, the common starting point and the comparison. The private evidence includes sites-run.txt, east.txt, north.txt, compared.txt, north-again and east-again. All four protected save hashes matched after the trials.
+
+### Site guidance still to build
 
 Try a non-spending site preview next. Compare against the exact footprint, keep the footprint in place when rotating an even-sized hut and distinguish visible matches, obstructions and unobserved cells. Check the approach outside the proposed doorway. Nearby buildings must never inflate progress. A clear drawing cannot certify placement, security or worker access. The saved ten-panel comparison is available in the private run as ten-with-plan.

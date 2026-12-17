@@ -1,5 +1,7 @@
 ## December 17 · The workroom plan
 
+The west supply box and south bench could be laid out as a north box and west bench by choosing the east entrance during construction. Both preserved the ten earlier walls and clear access through the new doorway. The test used ordinary placement and changed no permissions. [Matched entrance trials](Verification/MachineSystems/HousingBenchPlan20261217/README.md#choosing-the-entrance-after-ten-panels).
+
 Each shelter drawing supplies its own relative layout. Its parts list, pack weight, two entrance orientations and editable order agree. Quote new, available fixtures only. A provisioner may carry one extra bench after ordinary stock, the heaviest rotating pair and the hut panels fit. A field room grants no crafting access on its own. The carried bench and the purchased one both worked with the same box recipe. Workshop construction and porter permission remain separate. [Workroom plan and play evidence](Verification/MachineSystems/HousingBenchPlan20261217/README.md).
 
 ## December 17 · Workshop output
