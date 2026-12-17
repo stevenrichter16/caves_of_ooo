@@ -1,4 +1,5 @@
 using System;
+using CavesOfOoo.Core;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -96,6 +97,129 @@ namespace CavesOfOoo.Rendering
             "...######...##.."
         };
 
+        // Distinct outlines first. The watcher's swept cap, the keeper's
+        // knotted linen and the merchant's pack remain visible at walking zoom.
+        private static readonly string[] Watcher =
+        {
+            "..###...........",
+            ".#roo#######....",
+            "#ro##bgffggb#...",
+            ".##.#gnvvvng#...",
+            "...#bgmvvvnn#...",
+            "..#bgfffyyyyg##.",
+            "..#enb#########.",
+            "..#en#kkhkhk#...",
+            "...#n#kkhkhk#...",
+            "..#brroggbeb#...",
+            ".#orrroooorr#...",
+            "#rr#nrrrrrnvm#..",
+            ".##gvmmvgbnvv#..",
+            "..#gfnnvbgnne#..",
+            "..#nvvnbbg#eg#..",
+            "..#bgge#yge#b#..",
+            "..#kbh#bbbg##...",
+            "..#nbrrogrrb#...",
+            ".#bnnvn#nnbb#...",
+            ".####b#.#bb##...",
+            "...#eb#.#be#....",
+            "...#kk#.#kkb#...",
+            "...####.#####...",
+            "................"
+        };
+        private static readonly string[] Keeper =
+        {
+            "....######......",
+            "..##iwwwwi##....",
+            ".#wiwiillwwi#...",
+            ".#liiwiwwwwll#..",
+            "..#taccciaatt#..",
+            ".#a#ll#####ll#..",
+            ".#w#bshshshb#...",
+            ".#i#bskhskhb#...",
+            "#il#besssssb#...",
+            ".#t#beesheb#....",
+            ".#a#taaiwwac#...",
+            ".##acccaiiac#...",
+            ".#wi#caaca#iw#..",
+            ".#il#waaaaw#i#..",
+            "..#s#taaaat#s#..",
+            "..#h#eiwwig#e#..",
+            "...#ageiibta#...",
+            "..#tccattaca#...",
+            "..#taiwwwwia#...",
+            ".#ttttaaaattt#..",
+            "..##eb###be##...",
+            "...#bb#.#bbe#...",
+            "...####.#####...",
+            "................"
+        };
+        private static readonly string[] Wayfarer =
+        {
+            ".....######.....",
+            "....#aiccca#....",
+            "...#attcctta#...",
+            ".###eyyyyyge#...",
+            "#fff#eg#######..",
+            "#gey#kkkhkhk#...",
+            "#bbg#kekhkhk#...",
+            "#geg#bessseb#...",
+            "#bbg#belili#....",
+            "#geb#ggiliig#...",
+            "#beg#pggggpp#...",
+            "#feb#uvppegup#..",
+            "#geg#uvpppgup#..",
+            "#ge#gvuepp#gg#..",
+            "#bb#hppgpp#bh#..",
+            ".###bgggbge##...",
+            "..#u#bbg#bug#...",
+            "..#upgggpppu#...",
+            ".#uuvpuuppuu#...",
+            ".###eb###be##...",
+            "...#bk#.#kb#....",
+            "...#eb#.#bbe#...",
+            "...####.#####...",
+            "................"
+        };
+
+        internal const int Watch = 3, Dress = 4, Trade = 5;
+
+        // Let gameplay parts and custom names change without replacing the
+        // body. A changed glyph or explicit visual is a different appearance.
+        internal static int LocalBody(Zone zone, Entity owner)
+        {
+            int body = owner?.BlueprintName switch
+            {
+                "SoddenPassageGuard" => Watch,
+                "PeatCutter" => Dress,
+                "Merchant" when !string.IsNullOrEmpty(owner.GetProperty(WorldTravellers.OriginProperty)) => Trade,
+                _ => 0
+            };
+            if (body == 0 || !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID)
+                || !owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
+                || owner.SpatialZone != zone
+                || owner.GetPart<RenderPart>() is not { Visible:true, RenderString:"@" } render
+                || render.ParentEntity != owner || !string.IsNullOrEmpty(render.VisualID)
+                || !string.IsNullOrEmpty(render.VisualVariant) || !string.IsNullOrEmpty(render.GlyphVariants)
+                || owner.GetPart<PhysicsPart>() is not { Takeable:false, InInventory:null, Equipped:null } physics
+                || physics.ParentEntity!=owner) return 0;
+            return body;
+        }
+
+        private static readonly string[] WideStep =
+        {
+            "..#eb#....#be#..",
+            ".#bk#......#kb#.",
+            ".#eb#......#bb#.",
+            ".####......####."
+        };
+        private static readonly string[] CloseStep =
+        {
+            ".....#eb#be#....",
+            ".....#kb#b#.....",
+            ".....#ebb#......",
+            ".....#####......"
+        };
+
         private static Color32 Ink(char symbol)
         {
             int color = symbol switch
@@ -103,7 +227,11 @@ namespace CavesOfOoo.Rendering
                 '#' => 0x10111d, 'k' => 0x221829, 'b' => 0x55302a,
                 'e' => 0x95522d, 'g' => 0xd78a30, 'y' => 0xffca48,
                 'f' => 0xffedac, 'o' => 0xf05d2f, 'r' => 0xb22f2c,
-                'd' => 0x702038, _ => 0
+                'd' => 0x702038, 'n' => 0x293344, 'v' => 0x53637a,
+                'm' => 0xabbcc4, 's' => 0xc87e53, 'h' => 0xffca88,
+                'w' => 0xffefc8, 'i' => 0xd4c6a1, 'l' => 0x8e8781,
+                't' => 0x12454e, 'a' => 0x138476, 'c' => 0x5cd3ac,
+                'p' => 0x995784, 'u' => 0x482d53, _ => 0
             };
             return new Color32((byte)(color>>16),(byte)(color>>8),(byte)color,255);
         }
@@ -116,10 +244,10 @@ namespace CavesOfOoo.Rendering
                 if ((uint)x<16 && (uint)y<24 && c!='.')
                     pixels[(bottom+23-y)*width+left+x]=Ink(c);
             }
-            var rows=body==1 ? Maw : body==2 ? Bands : Hood;
+            var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer, _=>Hood };
             for(int row=0;row<rows.Length;row++)
             {
-                int y=row+(body==0?0:23-rows.Length);
+                int y=row+(body==1 || body==2 ? 23-rows.Length : 0);
                 var line=rows[row];
                 int dx=0;
                 if(body==0)
@@ -133,7 +261,25 @@ namespace CavesOfOoo.Rendering
                     if(pose==3) dx=row<12?1:row>=18?-1:0;
                     if(pose==4 && row<15) { dx=-1; y+=2; }
                 }
+                if (body>=Watch)
+                {
+                    if ((pose==1 || pose==2) && row>=19 && row<23)
+                        line=(pose==1 ? WideStep : CloseStep)[row-19];
+                    if (pose==2 && row<19) y++;
+                    if (pose==3) dx=row<13?1:row>=19?-1:0;
+                    if (pose==4 && row<15) { dx=-1; y+=2; }
+                }
                 for(int x=0;x<line.Length;x++) Dot(x+dx,y,line[x]);
+            }
+            if (body>=Watch && pose==3)
+            {
+                for (int x=9;x<16;x++)
+                {
+                    Dot(x,11,'#'); Dot(x,14,'#');
+                    Dot(x,12,x>=13?'h':body==Dress?'w':body==Trade?'p':'m');
+                    Dot(x,13,x>=13?'e':'n');
+                }
+                Dot(14,11,'s'); Dot(15,13,'b');
             }
             if(body==0 && pose==3)
             {
@@ -144,41 +290,56 @@ namespace CavesOfOoo.Rendering
                 Dot(13,11,'y');Dot(14,11,'f');Dot(15,11,'f');
                 Dot(1,8,'r');Dot(2,9,'o');Dot(3,9,'o');
             }
-            if(body==0 && pose==4)
+            if((body==0 || body>=Watch) && pose==4)
             {
                 Dot(10,3,'o');Dot(12,5,'f');Dot(14,4,'r');
             }
         }
 
         private readonly Texture2D sheet;
-        private readonly Sprite[] poses = new Sprite[5];
-        internal EntityVisualAsset Traveler { get; }
+        private const int PoseCount=5;
+        private readonly Sprite[] poses = new Sprite[PoseCount*4];
+        private readonly EntityVisualAsset[] assets = new EntityVisualAsset[4];
+        internal EntityVisualAsset Traveler => assets[0];
+        internal EntityVisualAsset LocalAsset(int body) => assets[body-Watch+1];
+
         internal PeatWorksFigures()
         {
-            var pixels=new Color32[80*24];
-            for(int pose=0;pose<poses.Length;pose++) Draw(pixels,80,pose,0,pose);
-            sheet=new Texture2D(80,24,TextureFormat.RGBA32,false)
+            const int width=16*PoseCount;
+            var pixels=new Color32[width*24*assets.Length];
+            for (int i=0;i<poses.Length;i++)
+                Draw(pixels,width,i,i<PoseCount ? 0 : Watch-1+i/PoseCount,i%PoseCount);
+            sheet=new Texture2D(width,24*assets.Length,TextureFormat.RGBA32,false)
             {
                 name="Peat Works traveler", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             sheet.SetPixels32(pixels);
             sheet.Apply(false,true);
-            for(int i=0;i<poses.Length;i++)
+            Build(0,"Player");
+            Build(1,"SoddenPassageGuard");
+            Build(2,"PeatCutter");
+            Build(3,"Merchant");
+        }
+
+        private void Build(int row,string name)
+        {
+            int start=row*PoseCount;
+            for(int i=0;i<PoseCount;i++)
             {
-                var sprite=Sprite.Create(sheet,new Rect(16*i,0,16,24),new Vector2(.5f,0),
+                var sprite=Sprite.Create(sheet,new Rect(16*i,24*row,16,24),new Vector2(.5f,0),
                     16,0,SpriteMeshType.FullRect);
                 sprite.hideFlags=HideFlags.HideAndDontSave;
-                sprite.name="Peat Works traveler " + i;
-                poses[i]=sprite;
+                sprite.name=(row==0?"Peat Works traveler ":name+" ")+i;
+                poses[start+i]=sprite;
             }
-            Traveler=new EntityVisualAsset(new EntityVisualDefinition
+            assets[row]=new EntityVisualAsset(new EntityVisualDefinition
             {
-                ID="peatworks.motion.Player", Blueprints=new[]{"Player"},
+                ID="peatworks.motion."+name, Blueprints=new[]{name},
                 FrameWidth=16, FrameHeight=24, PixelsPerUnit=16, PivotX=.5f, PivotY=0,
                 IdleFrames=1, WalkFrames=2, AttackFrames=2, HurtFrames=2, CastFrames=0,
                 MoveDuration=.10f, AttackDuration=.16f, HurtDuration=.14f
-            },poses[0],poses[1],poses[2],poses[3],poses[4]);
+            },poses[start],poses[start+1],poses[start+2],poses[start+3],poses[start+4]);
         }
 
         public void Dispose()

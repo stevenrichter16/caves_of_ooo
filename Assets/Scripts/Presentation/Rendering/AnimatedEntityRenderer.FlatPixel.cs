@@ -200,6 +200,13 @@ namespace CavesOfOoo.Rendering
                 }
                 return true;
             }
+            int body=PeatWorksFigures.LocalBody(_zone,owner);
+            if (body!=0 && FlatPixelSoddenTravelCatalog.IsSupportedZone(_zone))
+            {
+                _peatFigures ??= new PeatWorksFigures();
+                asset=_peatFigures.LocalAsset(body);
+                return true;
+            }
             return _flatPatchbearerMotionCatalog != null && _flatPatchbearerMotionCatalog.TryGetAsset(_zone, owner, out asset);
         }
 

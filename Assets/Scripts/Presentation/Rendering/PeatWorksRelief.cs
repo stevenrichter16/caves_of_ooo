@@ -159,9 +159,12 @@ namespace CavesOfOoo.Rendering
                 ground = At(PeatWorksPalette.PavingFrame(zone.ZoneID,x,y));
             }
 
+            int resident=front ? PeatWorksFigures.LocalBody(zone,flat.Owner) : 0;
+            if (resident!=0)
+                front=At(PeatWorksPalette.Residents+resident-PeatWorksFigures.Watch);
             // The two bolted fixtures can still arrive as glyphs. Respect the
             // renderer's selected body and any explicit change of appearance.
-            if (front && wornLanes != null && flat.Owner is { } landmark && Landmark(landmark,zone) is int marker)
+            else if (front && wornLanes != null && flat.Owner is { } landmark && Landmark(landmark,zone) is int marker)
                 front = At(marker);
             else if (front && flat.Owner is { } item && (item.BlueprintName == "AbandonedFieldWorkRig"
                 || item.BlueprintName == "PeatWorksStillCase"))
@@ -332,6 +335,30 @@ namespace CavesOfOoo.Rendering
 
         // Only decorate the immediate ground. No simulated light, revealed cells
         // or extra sight range. The last equal layer wins just as in the catalog.
+        internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y)
+        {
+            var body=PeatWorksFigures.LocalBody(zone,owner);
+            if (body==0 || !FlatPixelFallbackCatalog.IsCurrentGraph(zone)
+                || !FlatPixelSoddenTravelCatalog.IsSupportedZone(zone)
+                || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
+            return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
+        }
+
+        internal static bool CoversLandmark(Zone zone,int x,int y)
+        {
+            if (zone.ZoneID!=SoddenDistrictPlan.CrossingZoneID && zone.ZoneID!=SoddenDistrictPlan.StopZoneID)
+                return false;
+            var cell=zone.GetCell(x,y);
+            if (cell==null || !cell.IsVisible || !cell.Explored) return false;
+            var owner=VisibleSource(zone,x,y);
+            if (owner!=null && Landmark(owner,zone)!=null) return true;
+            if (y+1>=Zone.Height) return false;
+            var below=VisibleSource(zone,x,y+1);
+            if (below!=null && Landmark(below,zone) is PeatWorksPalette.Post or PeatWorksPalette.Notice) return true;
+            var left=x>0 ? VisibleSource(zone,x-1,y+1) : null;
+            return left!=null && Landmark(left,zone)==PeatWorksPalette.Post;
+        }
+
         private static Entity VisibleSource(Zone zone, int x, int y)
         {
             var cell = zone.GetCell(x, y);

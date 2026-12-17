@@ -110,6 +110,15 @@ namespace CavesOfOoo.Rendering
             { (char)126, "00000A15000000" }
         };
 
+        // Share the glyph patterns with field readouts without creating
+        // or sampling the HUD texture. Rows are five bits, top to bottom.
+        internal static int RowBits(char c,int row)
+        {
+            if (!Rows.TryGetValue(c,out var bits)) bits=Rows['?'];
+            static int Hex(char d) => d<='9' ? d-'0' : d-'A'+10;
+            return Hex(bits[row*2])*16+Hex(bits[row*2+1]);
+        }
+
         public static Tile GetTile(char c)
         {
             c = Cp437.Map(c);
@@ -130,10 +139,9 @@ namespace CavesOfOoo.Rendering
             for (int c = 32; c <= 126; c++)
             {
                 int index = c - 32, x = index % Columns * CellWidth, y = index / Columns * CellHeight;
-                string bits = Rows[(char)c];
                 for (int row = 0; row < 7; row++)
                 {
-                    int mask = System.Convert.ToInt32(bits.Substring(row * 2, 2), 16);
+                    int mask = RowBits((char)c,row);
                     for (int column = 0; column < 5; column++)
                         if ((mask & (1 << (4 - column))) != 0) atlas.SetPixel(x + column, y + 8 - row, Color.white);
                 }

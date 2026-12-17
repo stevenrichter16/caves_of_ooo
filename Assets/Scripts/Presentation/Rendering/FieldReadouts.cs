@@ -1,0 +1,151 @@
+using System;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+using Object = UnityEngine.Object;
+
+namespace CavesOfOoo.Rendering
+{
+    // One bounded sheet for the visible combat queue. Each strip is a single
+    // tile so a number, word or phrase never loses individual letters.
+    internal sealed class FieldReadouts : IDisposable
+    {
+        private const int Height=24;
+        private const int Width=((AsciiFxBus.MaxEventTextLength*6+6+15)/16)*16;
+        private readonly Texture2D sheet;
+        private readonly Tile[] tiles;
+        private readonly Color32[] pixels = new Color32[Width*Height];
+        private readonly (string value,string color,bool number,int pointer,bool above)[] keys;
+        private bool dirty;
+
+        internal FieldReadouts(int capacity)
+        {
+            tiles=new Tile[capacity];
+            keys=new (string,string,bool,int,bool)[capacity];
+            sheet=new Texture2D(Width,capacity*Height,TextureFormat.RGBA32,false)
+            {
+                name="Field readouts",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,
+                hideFlags=HideFlags.HideAndDontSave
+            };
+        }
+
+        // Damage uses hand-set 7x11 numerals. Stretching the smaller HUD
+        // digits made the stems alternate between one and two pixels.
+        private static readonly byte[,] Digits =
+        {
+            { 0x1c,0x3e,0x63,0x63,0x63,0x63,0x63,0x63,0x63,0x3e,0x1c },
+            { 0x0c,0x1c,0x3c,0x0c,0x0c,0x0c,0x0c,0x0c,0x0c,0x3f,0x3f },
+            { 0x3e,0x7f,0x63,0x03,0x07,0x0e,0x1c,0x38,0x70,0x7f,0x7f },
+            { 0x3e,0x7f,0x63,0x03,0x0e,0x0e,0x03,0x03,0x63,0x7f,0x3e },
+            { 0x06,0x0e,0x1e,0x36,0x66,0x66,0x7f,0x7f,0x06,0x06,0x06 },
+            { 0x7f,0x7f,0x60,0x60,0x7e,0x3f,0x03,0x03,0x63,0x7f,0x3e },
+            { 0x1e,0x3e,0x60,0x60,0x7e,0x7f,0x63,0x63,0x63,0x7f,0x3e },
+            { 0x7f,0x7f,0x03,0x06,0x06,0x0c,0x0c,0x18,0x18,0x30,0x30 },
+            { 0x3e,0x7f,0x63,0x63,0x3e,0x3e,0x63,0x63,0x63,0x7f,0x3e },
+            { 0x3e,0x7f,0x63,0x63,0x63,0x7f,0x3f,0x03,0x03,0x3e,0x3c }
+        };
+
+        private static int Advance(char c) => c=='i' || c=='l' || c==' ' ? 4 : 6;
+        private static int InkWidth(string value,bool number)
+        {
+            if (number) return value.Length*8-1;
+            int width=-1;
+            foreach(char c in value) width+=Advance(c);
+            return width;
+        }
+        // Reserve the actual ink and padding, rounded out to whole cells on
+        // either side of the centre. One digit fits in its owner's column.
+        internal static int Span(string value,bool number)
+            => 1+2*((InkWidth(value,number)+4+15)/32);
+
+        internal void Draw(Tilemap map,int index,int x,int y,int recipientX,bool above,
+            string value,string color,bool number)
+        {
+            if (!tiles[index])
+            {
+                var sprite=Sprite.Create(sheet,new Rect(0,Height*index,Width,Height),
+                    new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
+                sprite.name="Combat label"; sprite.hideFlags=HideFlags.HideAndDontSave;
+                var tile=ScriptableObject.CreateInstance<Tile>();
+                tile.sprite=sprite; tile.colliderType=Tile.ColliderType.None;
+                tile.hideFlags=HideFlags.HideAndDontSave;
+                tiles[index]=tile;
+            }
+            int pointer=(recipientX-x)*16;
+            var key=(value,color,number,pointer,above);
+            if (keys[index]!=key)
+            {
+                keys[index]=key;
+                tiles[index].name=value;
+                Paint(value,color,number,pointer,above);
+                sheet.SetPixels32(0,Height*index,Width,Height,pixels);
+                dirty=true;
+            }
+            var pos=new Vector3Int(x,Zone.Height-1-y,0);
+            map.SetTile(pos,tiles[index]);
+            map.SetTileFlags(pos,TileFlags.None);
+            map.SetTransformMatrix(pos,Matrix4x4.identity);
+            map.SetColor(pos,Color.white);
+        }
+
+        internal void Flush()
+        {
+            if (!dirty) return;
+            sheet.Apply(false,false);
+            dirty=false;
+        }
+
+        private void Paint(string value,string color,bool number,int pointer,bool above)
+        {
+            Array.Clear(pixels,0,pixels.Length);
+            Color32 baseColor=QudColorParser.Parse(color);
+            Color32 edge=Color.Lerp(baseColor,Color.white,.24f);
+            Color32 ink=Color.Lerp(baseColor,Color.white,number ? .69f : .56f);
+            var dark=new Color32(16,16,26,245);
+            int width=InkWidth(value,number), height=number?11:7;
+            int start=(Width-width)/2, bottom=(Height-height)/2;
+            int left=start-2, right=start+width+1;
+            // A dark keyline works over pale boardwalks and bright effects.
+            for(int y=bottom-2;y<=bottom+height+1;y++)
+            for(int x=left;x<=right;x++)
+            {
+                bool rim=y==bottom-2 || y==bottom+height+1;
+                if (rim && (x==left || x==right)) continue;
+                pixels[y*Width+x]=rim && (y<bottom)==above ? edge : dark;
+            }
+            int tip=Math.Clamp(Width/2+pointer,left+2,right-2);
+            int pointY=above?bottom-3:bottom+height+2;
+            for(int dx=-1;dx<=1;dx++) pixels[pointY*Width+tip+dx]=edge;
+            pixels[(pointY+(above?-1:1))*Width+tip]=edge;
+            for(int i=0;i<value.Length;i++)
+            {
+                int advance=number ? 8 : Advance(value[i]);
+                for (int y=0;y<height;y++)
+                {
+                    int mask=number ? Digits[value[i]-'0',y] : HudPixelFont.RowBits(value[i],y);
+                    int offset=(bottom+height-1-y)*Width+start;
+                    int bit=number ? 64 : advance==4 ? 8 : 16;
+                    for (int x=0;x<advance-1;x++)
+                        if ((mask & (bit>>x))!=0) pixels[offset+x]=ink;
+                }
+                start+=advance;
+            }
+        }
+
+        public void Dispose()
+        {
+            foreach(var tile in tiles)
+            {
+                if (!tile) continue;
+                Release(tile.sprite);
+                Release(tile);
+            }
+            Release(sheet);
+        }
+        private static void Release(Object obj)
+        {
+            if (Application.isPlaying) Object.Destroy(obj);
+            else Object.DestroyImmediate(obj);
+        }
+    }
+}

@@ -481,17 +481,22 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [Test] public void MovingRecipientsOwnBodyIsExcludedOnlyFromTheAttributionCorridor()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MovingRecipientsOwnBodyIsExcludedOnlyFromTheAttributionCorridor(bool compact)
         {
             using (var f = new Fixture())
             {
                 f.ClearReadouts();
+                f.Readouts.CompactReadouts=compact;
                 Assert.True(MovementSystem.TryMove(f.Actor, f.Zone, 0, 1));
                 Assert.True(OverlapsReadoutCell(f, 8, 9));
                 AsciiFxBus.EmitEventText(f.Zone, f.Actor, "Guard", "&C");
                 f.ReadoutFrame();
 
-                CollectionAssert.AreEqual(new[] { new Vector2Int(6, 7) }, f.GlyphPositions('G'),
+                // A compact label submits one centred tile. The full font
+                // submits five separate letters starting two cells to the left.
+                CollectionAssert.AreEqual(new[] { compact ? new Vector2Int(8,8) : new Vector2Int(6,7) }, f.GlyphPositions('G'),
                     "The row must not paint over its own body, but the next lane may cross that exact recipient in its corridor.");
                 Assert.AreEqual(1, f.Readouts.ActiveEventTextCount);
                 Assert.AreEqual(20, f.Actor.GetStatValue("Hitpoints"));
@@ -926,7 +931,14 @@ namespace CavesOfOoo.Tests
                 var positions=new List<Vector2Int>();
                 var gameplay=CP437TilesetGenerator.GetTile(glyph);var ui=CP437TilesetGenerator.GetUiTile(glyph);
                 for(int y=0;y<CavesOfOoo.Core.Zone.Height;y++)for(int x=0;x<CavesOfOoo.Core.Zone.Width;x++)
-                {var tile=FxTiles.GetTile(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));if(tile==gameplay||tile==ui)positions.Add(new Vector2Int(x,y));}
+                {
+                    var tile=FxTiles.GetTile(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));
+                    bool label=Readouts.CompactReadouts && tile is Tile panel && panel.sprite!=null
+                        && panel.sprite.texture.name=="Field readouts"
+                        && panel.name==(glyph=='G' ? "Guard" : glyph.ToString());
+                    if(label || (!Readouts.CompactReadouts && (tile==gameplay || tile==ui)))
+                        positions.Add(new Vector2Int(x,y));
+                }
                 return positions;
             }
             public void Tick(float dt)=>Call(Actors,"AdvancePresentation",dt);

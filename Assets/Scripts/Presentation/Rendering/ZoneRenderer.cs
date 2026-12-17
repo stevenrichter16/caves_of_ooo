@@ -608,6 +608,7 @@ namespace CavesOfOoo.Rendering
             _eastSteamArt?.Dispose(); _eastSteamArt = null;
             _frostVentMarks?.Dispose(); _frostVentMarks = null;
             _worldFxCoordinator?.Dispose();
+            if (_asciiFxRenderer!=null) _asciiFxRenderer.CompactReadouts=false;
             DestroyOwnedMaterial(ref _sidebarUiMaterial);
             DestroyOwnedMaterial(ref _hotbarUiMaterial);
             DestroyOwnedMaterial(ref _popupOverlayUiMaterial);

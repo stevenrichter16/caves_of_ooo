@@ -11,7 +11,8 @@ namespace CavesOfOoo.Rendering
             Pennant=Post+1, Dressing=Pennant+2;
         internal const int Cot = Dressing+2, Seat = Cot+1;
         private const int Steps = Seat+1, Inlay = Steps+TrackVariants, Weave = Inlay+5*4;
-        private const int DistrictEnd = Weave+5*3;
+        internal const int Residents = Weave+5*3;
+        private const int DistrictEnd = Residents+3;
 
         internal static int Turf(string id,int x,int y)
             => id==SoddenDistrictPlan.WorksZoneID ? GrassFrame(x,y)
@@ -119,6 +120,8 @@ namespace CavesOfOoo.Rendering
                 }
                 Start(Inlay,4,5,4); Inset(true);
                 Start(Weave,5,5,3); Inset(false);
+                for (int i=0;i<3;i++)
+                    PeatWorksFigures.Draw(pixels,Width,page+Residents+i,PeatWorksFigures.Watch+i,0);
             }
 
             // Low, wind-combed swathes. Broad hollows carry more vegetation.

@@ -749,6 +749,7 @@ namespace CavesOfOoo.Rendering
             sprite = null; tint = Color.white;
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled) return false;
             if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
+            if (_peatWorks!=null && (sprite=_peatWorks.ResidentPortrait(zone,subject,x,y))!=null) return true;
             return _flatPixelGreybox.TryGetPresentationSubjectSprite(zone, subject, x, y, out sprite, out tint);
         }
 
@@ -1239,9 +1240,10 @@ namespace CavesOfOoo.Rendering
                         if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
                         else _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
                     }
-                    bool actorAccepted = flat.NativeForeground && !flat.Remembered
-                        && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
+                    bool actorAccepted = !flat.Remembered && front != null
+                        && (flat.NativeForeground && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
                             || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner))
+                            || _activeFog != null && PeatWorksFigures.LocalBody(zone,flat.Owner)!=0)
                         && _flatActorObserver?.Invoke(zone, flat.Owner, x, zoneY) == true;
                     if (!actorAccepted && front != null)
                     {

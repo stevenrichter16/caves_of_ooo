@@ -54,6 +54,27 @@ namespace CavesOfOoo.Rendering
         /// Explicit particles and floating readouts retain their normal size.</summary>
         public bool CompactAuras { get; set; }
 
+        // Only the flat, square-pixel world uses these panels. The legacy
+        // and projected views retain their own font and cell layout.
+        private FieldReadouts panels;
+        private bool compactReadouts;
+        public bool CompactReadouts
+        {
+            get => compactReadouts;
+            set
+            {
+                if (value==compactReadouts) return;
+                compactReadouts=value;
+                if (!value) { panels?.Dispose(); panels=null; }
+                for (int i=0;i<_eventTexts.Count;i++)
+                {
+                    var label=_eventTexts[i];
+                    label.Lane=-1;
+                    _eventTexts[i]=label;
+                }
+            }
+        }
+
         /// <summary>Optional read-only native presentation occupancy. Logical
         /// owners and disclosure remain authoritative; this only supplements
         /// their cells while a visible body is moving between them. The exact
@@ -287,10 +308,16 @@ namespace CavesOfOoo.Rendering
             bool numeric = request.Type == AsciiFxRequestType.FloatingNumber;
             if (_eventTexts.Count >= MaxEventTexts || string.IsNullOrWhiteSpace(request.Text)
                 || request.Text.Length > AsciiFxBus.MaxEventTextLength || !(request.Lifetime > 0f) || float.IsInfinity(request.Lifetime)
-                || numeric && (request.Number <= 0 || !int.TryParse(request.Text,
+                || numeric && (request.Number <= 0 || request.Text.Length>10 || !int.TryParse(request.Text,
                     System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture,
                     out int parsed) || parsed != request.Number)) return;
-            if (!numeric)
+            if (numeric)
+            {
+                // The compact number face has ten digits. TryParse alone also
+                // accepts trailing nulls, which cannot index the digit sheet.
+                foreach (char c in request.Text) if (c<'0' || c>'9') return;
+            }
+            else
                 for (int i = 0; i < _eventTexts.Count; i++)
                 {
                     var active = _eventTexts[i];
@@ -369,15 +396,32 @@ namespace CavesOfOoo.Rendering
         private void UpdateEventTextPosition(ref EventTextFxInstance text)
         {
             var cell = text.Anchor == null ? text.OriginCell : _currentZone.GetEntityCell(text.Anchor) ?? text.OriginCell;
-            text.StartX = Math.Max(0, Math.Min(Zone.Width - text.Text.Length, cell.X - (text.Text.Length - 1) / 2));
+            text.Width = CompactReadouts ? FieldReadouts.Span(text.Text,text.Numeric) : text.Text.Length;
+            text.StartX = Math.Clamp(cell.X - (text.Width - 1) / 2,0,Zone.Width-text.Width);
+            if (CompactReadouts)
+            {
+                text.BaseY=cell.Y;
+                text.RecipientX=cell.X;
+                text.Below=cell.Y>0 && PeatWorksRelief.CoversLandmark(_currentZone,cell.X,cell.Y-1);
+                return;
+            }
             // All messages follow the same owner but retain their original visibility gate.
             // A spare row per lane prevents differently aged words rising into one another.
             int minimumRow = EventTextLaneStride * (EventTextLanes - 1) + 1;
             text.BaseY = Math.Max(minimumRow, Math.Min(Zone.Height - 1, cell.Y - 1));
         }
 
-        private static int EventTextRow(EventTextFxInstance text)
-            => text.BaseY - text.Lane * EventTextLaneStride - (text.Remaining <= text.Duration * .5f ? 1 : 0);
+        private int EventTextRow(EventTextFxInstance text)
+        {
+            // Reserve stable rows nearest the body first. At the top edge
+            // try below the recipient before giving up on the entire word.
+            if (CompactReadouts)
+            {
+                if (text.Below) return text.BaseY+1+text.Lane;
+                return text.BaseY+(text.Lane<EventTextLanes ? -1-text.Lane : 1+text.Lane-EventTextLanes);
+            }
+            return text.BaseY - text.Lane * EventTextLaneStride - (text.Remaining <= text.Duration * .5f ? 1 : 0);
+        }
 
         /// <summary>One bounded chronological reservation pass for words and
         /// complete numbers. Existing lanes survive while valid; neither digits
@@ -398,7 +442,7 @@ namespace CavesOfOoo.Rendering
                 int previousLane = text.Lane;
                 bool placed = previousLane >= 0 && CanPlaceEventText(text, previousLane, i);
                 if (!placed)
-                    for (int lane = 0; lane < EventTextLanes; lane++)
+                    for (int lane = 0; lane < (CompactReadouts ? EventTextLanes*2 : EventTextLanes); lane++)
                         if (CanPlaceEventText(text, lane, i))
                         { text.Lane = lane; placed = true; break; }
                 if (!placed)
@@ -415,28 +459,33 @@ namespace CavesOfOoo.Rendering
 
         private bool CanPlaceEventText(EventTextFxInstance text, int lane, int precedingCount)
         {
+            // Only the actual map edge can open extra slots below a
+            // recipient. Never switch sides to evade an intervening body.
+            if (CompactReadouts && lane>=EventTextLanes && (text.Below || text.BaseY>=EventTextLanes))
+                return false;
             text.Lane = lane;
             int row = EventTextRow(text);
             if (row < 0 || row >= Zone.Height) return false;
             // A complete label must not erase a disclosed one-cell actor body.
             // Only inspect its bounded candidate span, after the cell's fog
             // gate; hidden actors must not influence otherwise identical layout.
-            for (int x = text.StartX; x < text.StartX + text.Text.Length; x++)
-                if (HasDisclosedActorAt(x, row, null)) return false;
+            for (int x = text.StartX; x < text.StartX + text.Width; x++)
+                if (HasDisclosedActorAt(x,row,null)
+                    || CompactReadouts && PeatWorksRelief.CoversLandmark(_currentZone,x,row)) return false;
             // A clear row can still imply the wrong recipient if another actor
             // lies between it and the owner. Check the whole glyph span, in
             // either direction (top-edge lanes can sit below their owner).
             var recipient = text.Anchor == null ? text.OriginCell : _currentZone.GetEntityCell(text.Anchor) ?? text.OriginCell;
             for (int y = Math.Min(row, recipient.Y) + 1; y < Math.Max(row, recipient.Y); y++)
-                for (int x = text.StartX; x < text.StartX + text.Text.Length; x++)
+                for (int x = text.StartX; x < text.StartX + text.Width; x++)
                     if (HasDisclosedActorAt(x, y, text.Anchor)) return false;
             for (int i = 0; i < precedingCount; i++)
             {
                 var prior = _eventTexts[i];
                 if (!prior.Placed || prior.DelayRemaining > 0f) continue;
                 if (text.Anchor != null && ReferenceEquals(text.Anchor, prior.Anchor) && lane == prior.Lane) return false;
-                if (row == EventTextRow(prior) && text.StartX <= prior.StartX + prior.Text.Length
-                    && prior.StartX <= text.StartX + text.Text.Length) return false;
+                if (row == EventTextRow(prior) && text.StartX <= prior.StartX + prior.Width
+                    && prior.StartX <= text.StartX + text.Width) return false;
             }
             return true;
         }
@@ -459,7 +508,7 @@ namespace CavesOfOoo.Rendering
             {
                 var text = _eventTexts[i];
                 if (text.Placed && text.DelayRemaining <= 0f && y == EventTextRow(text)
-                    && x >= text.StartX && x < text.StartX + text.Text.Length) return true;
+                    && x >= text.StartX && x < text.StartX + text.Width) return true;
             }
             return false;
         }
@@ -471,9 +520,17 @@ namespace CavesOfOoo.Rendering
                 var text = _eventTexts[i];
                 if (!text.Placed || text.DelayRemaining > 0f) continue;
                 int row = EventTextRow(text);
+                if (CompactReadouts)
+                {
+                    panels ??= new FieldReadouts(MaxEventTexts);
+                    panels.Draw(_tilemap,i,text.StartX+text.Width/2,row,text.RecipientX,
+                        row<text.BaseY,text.Text,text.Color,text.Numeric);
+                    continue;
+                }
                 for (int j = 0; j < text.Text.Length; j++)
                     RenderGlyphAt(text.StartX + j, row, text.Text[j], text.Color, isReadout: true);
             }
+            panels?.Flush();
         }
 
 
@@ -1346,9 +1403,9 @@ namespace CavesOfOoo.Rendering
             public Entity Anchor;
             public Cell OriginCell;
             public string Text, Color;
-            public int OriginX, OriginY, StartX, BaseY, Lane, Number;
+            public int OriginX, OriginY, StartX, BaseY, Lane, Number, Width, RecipientX;
             public float Duration, Remaining, DelayRemaining;
-            public bool Numeric, AllowOriginOnly, Placed;
+            public bool Numeric, AllowOriginOnly, Placed, Below;
         }
 
         private class AuraEmitterInstance
