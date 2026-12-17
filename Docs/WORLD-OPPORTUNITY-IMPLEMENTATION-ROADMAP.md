@@ -1,3 +1,7 @@
+## December 16 · Who is safe under the cloth?
+
+At the southern edge of the First Tent, a pursuer turned from the guest to the host while a snake in the same position attacked the guest. The arrival notice and Look now support that decision. One resolved pursuit paid 40 drams once, including across Continue. The separate salt-carrier job and all 45 acceptance states are unchanged. [Play record and screenshots](Verification/MachineSystems/CombatGuest20261216/README.md).
+
 ## December 16 · The salt-carrier is here when you agree to help
 
 A sworn host can resolve The Clan at the Poles without leaving the First Tent or paying the clan. The protected carrier persisted through reward collection. A second, unrelated wayfarer claimed protection through an ordinary crossing into Beating ground. Use that encounter to test pursuit. Existing machine dependencies and acceptance gates remain unchanged. [Play record and screenshots](Verification/MachineSystems/CombatTruce20261216/README.md).

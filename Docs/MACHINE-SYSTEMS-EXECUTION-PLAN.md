@@ -1,3 +1,7 @@
+## December 16 · Who is safe under the cloth?
+
+Private Mac proof south of the First Tent. A real claim retained three pursuers and its expiry across a return. With one remaining pursuer in a controlled comparison the traveler defended the guest and kept one 40-dram payment after Continue. Empty legacy records kept peace and paid nothing. 688 focused passes and one opt-in skip. The public Mac remains at fbe40f122. The sky-sari shadow under the host is the next combat check. [Play record and screenshots](Verification/MachineSystems/CombatGuest20261216/README.md).
+
 ## December 16 · The salt-carrier is here when you agree to help
 
 The First Tent guest appears on acceptance and on Continue for earlier work with no placement yet. The job waits for a real oath. Checked cancellation, refusal, a successful retry, the 2,200 XP reward, reloads and an isolated traveler copy. Corrected the existing visibility setup for a thirst test after reproducing it on 0a49c6d1f. Final checks passed 550 with one generator skipped. Private Mac only. Public package remains fbe40f122. [Play record and screenshots](Verification/MachineSystems/CombatTruce20261216/README.md).

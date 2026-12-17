@@ -82,9 +82,9 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            ReportOnset(target, target.GetDisplayName() + (target.HasTag("Player")
-                ? " is named guest. For three days, the cloth is over you."
-                : " is named guest. For three days, the cloth is over them."));
+            ReportObservedOnset(target, target.HasTag("Player")
+                ? "You are a guest for three days. People must spare you. Beasts can attack. Striking a person breaks the oath."
+                : target.GetDisplayName() + " has guest-right for three days.");
             StandDown(target);
             if (Diag.IsChannelEnabled("effect"))
                 Diag.Record("effect", "OathClaimed", actor: target,
@@ -114,19 +114,19 @@ namespace CavesOfOoo.Core
         {
             if (Withdrawn)
             {
-                ReportRemoval("The cloth over " + target.GetDisplayName() + " is withdrawn by its host.");
+                ReportObservedRemoval(target, "The cloth over " + target.GetDisplayName() + " is withdrawn by its host.");
                 if (Diag.IsChannelEnabled("effect"))
                     Diag.Record("effect", "OathWithdrawn", actor: target, payload: new { host = HostId });
             }
             else if (Broken)
             {
-                ReportRemoval("The cloth is withdrawn. Every tent will know.");
+                ReportObservedRemoval(target, "The cloth is withdrawn. Every tent will know.");
                 if (Diag.IsChannelEnabled("effect"))
                     Diag.Record("effect", "OathBroken", actor: target);
             }
             else
             {
-                ReportRemoval("The third day ends. The world resumes.");
+                ReportObservedRemoval(target, "Guest-right ends for " + target.GetDisplayName() + ".");
                 if (Diag.IsChannelEnabled("effect"))
                     Diag.Record("effect", "OathExpired", actor: target);
             }
@@ -138,7 +138,7 @@ namespace CavesOfOoo.Core
         {
             if (!(incoming is UnderTheClothEffect fresh)) return false;
             ExpiryTick = fresh.ExpiryTick;
-            MessageLog.Add("The cloth is offered again. Three days, from now.");
+            MessageLog.AddObserved(Owner, "The cloth is offered again. Three days, from now.");
             return true;
         }
 

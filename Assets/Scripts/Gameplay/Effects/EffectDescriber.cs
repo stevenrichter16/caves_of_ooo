@@ -165,9 +165,13 @@ namespace CavesOfOoo.Core
                     return "Parched x" + pa.Stacks + " - -" + pa.Stacks
                         + " Strength and Agility until watered.";
                 case UnderTheClothEffect oath:
-                    return "Under the cloth - guest-right holds"
-                        + " (" + System.Math.Max(0, oath.ExpiryTick - WorldClock.CurrentTick)
-                        + " ticks remain).";
+                    int left = System.Math.Max(0, oath.ExpiryTick - WorldClock.CurrentTick);
+                    string time = left == 0 ? "Guest-right is ending." : left == 1 ? "1 tick left." : left + " ticks left.";
+                    if (oath.Owner?.HasTag("Player") == true)
+                        return "You are a guest. People spare you. Beasts can attack. Striking a person breaks the oath. " + time;
+                    if (!string.IsNullOrEmpty(oath.HostId) && oath.HostId == Storylets.StoryletPart.LocalPlayer?.ID)
+                        return "Your guest. People spare them. Beasts can attack. Hitting them breaks your oath. " + time;
+                    return "Guest-right. People spare this guest. Beasts can attack. " + time;
 
                 case null:
                     return "Nothing.";

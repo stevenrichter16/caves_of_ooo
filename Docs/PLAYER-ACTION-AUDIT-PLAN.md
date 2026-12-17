@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-South of the First Tent a hunted wayfarer actually claimed the traveler’s cloth. Follow that exact incident. Who stops pursuing, who remains dangerous and what can the player tell from Look? Compare waiting, leaving and Continue. See the CombatTruce20261216 real-claim checkpoint.
+In the same incident a shadow crosses the traveler. Compare waiting, moving away and stepping back onto the shadow after Continue. The marked ground is hard to see under the player. Check Look and the immediate warning, without identifying hidden quarry or birds. Keep a later check for a refused target in Rend Armor.
+
+## December 16 · Who is safe under the cloth?
+
+**Attempt.** Decide whether to protect a hunted wayfarer, move away or wait. **Before.** Look said only that guest-right held. A missing party could pay 40 drams for a rescue. **Change.** Arrival and inspection explain who is protected, dangerous beasts and oathbreaking. Visible expiry identifies the guest. New claims need a pursuing party. Empty saved rosters keep their oath without paying. Payment needs a living host, time remaining and successful credit. **Example.** A pursuer switched to the traveler while a snake attacked the guest. One controlled defense paid 40 once and showed the amount. **Coverage.** Real claim, leave and return, pursuit order, expiry, isolated reloads and traveler copy, 688 passes and an opt-in skip. Standing was already capped. Check reputation notices at the cap separately. [Play record and screenshots](Verification/MachineSystems/CombatGuest20261216/README.md).
 
 ## December 16 · The salt-carrier is here when you agree to help
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using CavesOfOoo.Diagnostics;
 
@@ -55,7 +56,7 @@ namespace CavesOfOoo.Core
             var guestBrain = guest.GetPart<BrainPart>(); if (guestBrain != null) guestBrain.CurrentZone = zone;
 
             int pursuers = WorldMapAuthoring.TierAt(x, y) >= 3 ? 3 : 2;
-            var claimant = new ClothClaimantPart();
+            var party = new List<Entity>(pursuers);
             for (int i = 0; i < pursuers; i++)
             {
                 if (!FindCell(zone, at.X, at.Y, 6 + i, 9, out int px, out int py)) break;
@@ -66,12 +67,21 @@ namespace CavesOfOoo.Core
                 if (!zone.AddEntity(p, px, py)) continue;
                 var brain = p.GetPart<BrainPart>();
                 if (brain != null) { brain.CurrentZone = zone; brain.PersonalEnemies.Add(guest); }
-                claimant.Pursuers = claimant.Pursuers == null ? p.ID : claimant.Pursuers + "," + p.ID;
+                party.Add(p);
             }
-            guest.AddPart(claimant);
-            // A host cannot refuse: the cloth goes on before the player can act.
-            guest.ApplyEffect(new UnderTheClothEffect(player, sworn: true), player, null);
-            MessageLog.AddAnnouncement("A hunted wayfarer reaches you and takes the hem of your cloth. \"Guest-right. I claim it.\"");
+            // Keep the roll spent. An incomplete party must leave no stranded
+            // wayfarer, pursuers, reward, or claim against the lifetime limit.
+            if (party.Count == 0 || !guest.ApplyEffect(new UnderTheClothEffect(player, sworn: true), player, zone)
+                || guest.GetEffect<UnderTheClothEffect>()?.HostId != player.ID)
+            {
+                foreach (var pursuer in party) zone.RemoveEntity(pursuer);
+                zone.RemoveEntity(guest);
+                Record(player, zone, party.Count == 0 ? "no-pursuers" : "cloth-refused");
+                return false;
+            }
+            guest.AddPart(new ClothClaimantPart { Pursuers = string.Join(",", party.ConvertAll(p => p.ID)) });
+            MessageLog.AddAnnouncement("A hunted wayfarer takes your hem. \"Guest-right. I claim it.\" "
+                + "For three days, people must spare the wayfarer. This promise protects the guest alone. Beasts can attack either of you.");
             player.IntProperties[CountKey] = count + 1;
             Record(player, zone, "claimed", id);
             return true;

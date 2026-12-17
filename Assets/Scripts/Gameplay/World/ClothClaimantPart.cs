@@ -34,19 +34,26 @@ namespace CavesOfOoo.Core
             var zone = guest?.SpatialZone;
             if (Honored || zone == null || guest.GetStatValue("Hitpoints") <= 0 || CombatSystem.IsDeathHandled(guest)) return false;
             var cloth = guest.GetEffect<UnderTheClothEffect>();
-            if (cloth == null || !cloth.HostSworn) return false;
+            if (cloth == null || !cloth.HostSworn || cloth.ExpiryTick <= WorldClock.CurrentTick) return false;
+            // Older saves can contain a guest with no pursuit. Keep the promise
+            // to the guest, but never turn missing pursuers into a rescue.
+            if (string.IsNullOrWhiteSpace(Pursuers)) return false;
+            var ids = Pursuers.Split(',');
+            foreach (string id in ids)
+                if (id.Length == 0 || id != id.Trim()) return false;
             Entity host = null;
             foreach (var e in zone.GetReadOnlyEntities())
-                if (e.ID == cloth.HostId && e.HasTag("Player")) { host = e; break; }
-            if (host == null || !TentRightOath.IsSworn()) return false;
-            if (!string.IsNullOrEmpty(Pursuers))
-                foreach (var e in zone.GetReadOnlyEntities())
-                    if (("," + Pursuers + ",").Contains("," + e.ID + ",")
-                        && e.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(e)) return false;
+            {
+                if (System.Array.IndexOf(ids, e.ID) >= 0
+                    && e.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(e)) return false;
+                if (e.ID == cloth.HostId && e.HasTag("Player")) host = e;
+            }
+            if (host == null || host.GetStatValue("Hitpoints") <= 0 || CombatSystem.IsDeathHandled(host)
+                || !TentRightOath.IsSworn()) return false;
+            if (!Ledger.TryCredit(host, Gift, "guest-gift", out _)) return false;
             Honored = true;
-            Ledger.TryCredit(host, Gift, "guest-gift", out _);
             PlayerReputation.Modify(TentRightOath.Faction, HonorRep);
-            MessageLog.AddAnnouncement(guest.GetDisplayName() + " says, \"You stood between. Take this; it is all I carry that is mine. Ask me my road on the third day, and I will tell you.\"");
+            MessageLog.AddAnnouncement("Your guest gives you " + Gift + " drams. \"You stood between. This is all I carry that is mine.\"");
             if (Diag.IsChannelEnabled("effect"))
                 Diag.Record("effect", "ClaimHonored", actor: host, target: guest, payload: new { gift = Gift, rep = HonorRep });
             return true;

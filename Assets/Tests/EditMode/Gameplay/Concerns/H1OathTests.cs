@@ -195,6 +195,8 @@ namespace CavesOfOoo.Tests
             var host = Put("TentRightHost", 9, 10); Like("TentRight"); Swear(host);
             var guest = Put("Villager", 11, 10);
             var other = Put("Villager", 20, 15);
+            zone.GetEntityCell(guest).IsVisible = true;
+            zone.GetEntityCell(other).IsVisible = false;
             Assert.True(Extend(guest));
             other.ApplyEffect(new UnderTheClothEffect(player, sworn: true), player, null);
             int before = PlayerReputation.Get("TentRight");
@@ -206,6 +208,7 @@ namespace CavesOfOoo.Tests
             Assert.False(guest.HasEffect<UnderTheClothEffect>());
             Assert.False(other.HasEffect<UnderTheClothEffect>(), "every guest of this host is set loose");
             StringAssert.Contains("withdrawn by its host", string.Join("\n", MessageLog.GetRecent(20)));
+            Assert.AreEqual(1, MessageLog.GetRecent(20).Count(m => m.Contains("withdrawn by its host")));
         }
 
         [Test] public void StrikingSomeoneElsesGuestOrAStrangerIsNoBreakOfYourOwnOath()
@@ -255,6 +258,111 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ the claim ════════════════
 
+        [Test] public void ClothReaderDistinguishesTheHostTheGuestAndSomeoneElsesOath()
+        {
+            var previous = Storylets.StoryletPart.LocalPlayer;
+            try
+            {
+                Storylets.StoryletPart.LocalPlayer = player;
+                var guest = Put("Villager", 11, 10);
+                var cloth = new UnderTheClothEffect(player, sworn: true) { ExpiryTick = WorldClock.CurrentTick + 31 };
+                Assert.True(guest.ApplyEffect(cloth, player, null));
+                string line = EffectDescriber.Describe(cloth);
+                StringAssert.Contains("Your guest", line);
+                StringAssert.Contains("People", line);
+                StringAssert.Contains("Beasts", line);
+                StringAssert.Contains("breaks", line);
+                StringAssert.Contains("31 ticks", line);
+                cloth.ExpiryTick = WorldClock.CurrentTick + 1;
+                StringAssert.Contains("1 tick left", EffectDescriber.Describe(cloth));
+                cloth.ExpiryTick--;
+                StringAssert.Contains("ending", EffectDescriber.Describe(cloth));
+                cloth.ExpiryTick += 20;
+                cloth.HostId = "another-host";
+                StringAssert.DoesNotContain("Your guest", EffectDescriber.Describe(cloth));
+                cloth.HostId = null;
+                StringAssert.DoesNotContain("Your guest", EffectDescriber.Describe(cloth));
+                var host = Put("TentRightHost", 9, 10);
+                Assert.True(player.ApplyEffect(new UnderTheClothEffect(host), host, null));
+                line = EffectDescriber.Describe(player.GetEffect<UnderTheClothEffect>());
+                StringAssert.Contains("You are a guest", line);
+                StringAssert.Contains("Beasts", line);
+                StringAssert.Contains("a person breaks", line);
+            }
+            finally { Storylets.StoryletPart.LocalPlayer = previous; }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OnlyWitnessedGuestRightReportsWhoLostProtection(bool seen)
+        {
+            var guest = Put("Villager", 11, 10);
+            zone.GetEntityCell(guest).IsVisible = seen;
+            MessageLog.Clear();
+            var cloth = new UnderTheClothEffect(player, sworn: true);
+            Assert.True(guest.ApplyEffect(cloth, player, null));
+            Assert.AreEqual(seen, string.Join(" ", MessageLog.GetRecent(10)).Contains(guest.GetDisplayName()));
+            MessageLog.Clear();
+            cloth.ExpiryTick = WorldClock.CurrentTick;
+            guest.RemoveEffect(typeof(UnderTheClothEffect));
+            string result = string.Join(" ", MessageLog.GetRecent(10));
+            if (seen) StringAssert.Contains("Guest-right ends for " + guest.GetDisplayName(), result);
+            else Assert.IsEmpty(result);
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase(" , , ")]
+        [TestCase("gone,,departed")]
+        [TestCase(" p0 ")]
+        public void AnEmptyOrBrokenPursuitCannotPayForARescue(string roster)
+        {
+            var host = Put("TentRightHost", 9, 10); Like("TentRight"); Swear(host);
+            var guest = Put("Villager", 11, 10);
+            var part = new ClothClaimantPart { Pursuers = roster }; guest.AddPart(part);
+            Assert.True(guest.ApplyEffect(new UnderTheClothEffect(player, sworn: true), player, null));
+            var pursuer = Put("DesertBandit", 16, 10); pursuer.ID = "p0";
+            int drams = TradeSystem.GetDrams(player), rep = PlayerReputation.Get("TentRight");
+            Assert.False(part.TryHonor());
+            Assert.False(part.Honored);
+            Assert.AreEqual(drams, TradeSystem.GetDrams(player));
+            Assert.AreEqual(rep, PlayerReputation.Get("TentRight"));
+            Assert.True(UnderTheClothEffect.Protects(pursuer, guest));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ADefenceNeedsALivingHostAndTimeLeftOnTheOath(bool expired)
+        {
+            var host = Put("TentRightHost", 9, 10); Like("TentRight"); Swear(host);
+            var guest = Put("Villager", 11, 10);
+            var part = new ClothClaimantPart { Pursuers = "departed" }; guest.AddPart(part);
+            var cloth = new UnderTheClothEffect(player, sworn: true);
+            Assert.True(guest.ApplyEffect(cloth, player, null));
+            if (expired) cloth.ExpiryTick = WorldClock.CurrentTick;
+            else player.GetStat("Hitpoints").BaseValue = 0;
+            Assert.False(part.TryHonor());
+            Assert.False(part.Honored);
+        }
+
+        [Test] public void ARefusedGiftStaysUnpaidUntilTheHostHasRoom()
+        {
+            var host = Put("TentRightHost", 9, 10); Like("TentRight"); Swear(host);
+            var guest = Put("Villager", 11, 10);
+            var part = new ClothClaimantPart { Pursuers = "departed" }; guest.AddPart(part);
+            Assert.True(guest.ApplyEffect(new UnderTheClothEffect(player, sworn: true), player, null));
+            int rep = PlayerReputation.Get("TentRight");
+            TradeSystem.SetDrams(player, int.MaxValue);
+            Assert.False(part.TryHonor());
+            Assert.False(part.Honored);
+            Assert.AreEqual(rep, PlayerReputation.Get("TentRight"));
+            TradeSystem.SetDrams(player, int.MaxValue - ClothClaimantPart.Gift);
+            Assert.True(part.TryHonor());
+            Assert.AreEqual(int.MaxValue, TradeSystem.GetDrams(player));
+            Assert.AreEqual(rep + ClothClaimantPart.HonorRep, PlayerReputation.Get("TentRight"));
+            Assert.False(part.TryHonor());
+        }
+
         [Test] public void DefendingAClaimantIsHonouredOnceAndOnlyWhenThePursuitIsOver()
         {
             var host = Put("TentRightHost", 9, 10); Like("TentRight"); Swear(host);
@@ -272,6 +380,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(rep + ClothClaimantPart.HonorRep, PlayerReputation.Get("TentRight"));
             Assert.False(part.TryHonor(), "honoured once");
             Assert.AreEqual(drams + ClothClaimantPart.Gift, TradeSystem.GetDrams(player));
+            Assert.AreEqual(1, MessageLog.GetRecent(20).Count(m => m.Contains(ClothClaimantPart.Gift + " drams")));
         }
 
         [Test] public void AClaimantWhoseClothWasWithdrawnHonoursNothing()
@@ -325,6 +434,27 @@ namespace CavesOfOoo.Tests
             for (int x = 0; x < WorldMap.Width; x++) for (int y = 0; y < WorldMap.Height; y++)
                 if (WorldMapAuthoring.BiomeAt(x, y) == BiomeType.Beating && WorldMapAuthoring.TierAt(x, y) <= 3
                     && manager.WorldMap.GetPOI(x, y) == null) yield return (x, y);
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void TightGroundNeedsOneRealPursuerAndSpendsOnlyOneRoll(int spaces)
+        {
+            // Reuse the actual wayfarer's arrival zone, reserving the approach ring.
+            manager = OverworldZoneManager.CreateDetached(scope.Factory, 65);
+            SwearPlayer();
+            Attach(new Zone(WorldMap.ToZoneID(5, 18, 0)));
+            for (int dx = -9; dx <= 9; dx++)
+                for (int dy = -9; dy <= 9; dy++)
+                    if (System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dy)) >= 6
+                        && !(spaces == 1 && dx == 6 && dy == 0))
+                        zone.GenReservedCells.Add((40 + dx, 12 + dy));
+            Assert.AreEqual(spaces == 1, ClothClaims.OnZoneEntered(player, zone));
+            Assert.AreEqual(spaces, player.GetIntProperty("ClothClaimCount"));
+            Assert.AreEqual(spaces, zone.GetReadOnlyEntities().Count(e => e.HasPart<ClothClaimantPart>()));
+            Assert.AreEqual(2 * spaces, zone.GetReadOnlyEntities().Count(e => e.ID?.StartsWith("clothclaim:") == true));
+            zone.GenReservedCells.Clear();
+            Assert.False(ClothClaims.OnZoneEntered(player, zone), "clearing the site cannot reroll the same arrival");
         }
 
         [Test] public void ASwornHostOnOpenBeatingGroundIsClaimedAndCannotRefuse()
