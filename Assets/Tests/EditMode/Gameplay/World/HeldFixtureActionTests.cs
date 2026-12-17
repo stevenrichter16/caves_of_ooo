@@ -540,7 +540,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheShippedFileLoadsAndShipsExactlyTheShippedKits()
         {
-            PackableFixtureRegistry.ResetForTests(); CollectionAssert.AreEquivalent(new[] { "camp-box", "camp-hearth", "camp-bench", "camp-still", "camp-trough", "camp-fishtrap", CampKinds.WovenFishTrap, "camp-awning", "camp-tray", "camp-guard", CampKinds.PumpIntake, CampKinds.Chest, CampKinds.Wall }, PackableFixtureRegistry.All.Select(d => d.Kind).ToArray(), "each shipped kit is deliberate; a new one needs its own slice and review");
+            PackableFixtureRegistry.ResetForTests(); CollectionAssert.AreEquivalent(new[] { "camp-box", "camp-hearth", "camp-bench", "camp-still", "camp-trough", "camp-fishtrap", CampKinds.WovenFishTrap, "camp-awning", "camp-tray", "camp-guard", CampKinds.PumpIntake, CampKinds.Chest, CampKinds.Wall, CampKinds.Door }, PackableFixtureRegistry.All.Select(d => d.Kind).ToArray(), "each shipped kit is deliberate; a new one needs its own slice and review");
             Assert.Null(PackableFixtureRegistry.Get("not-a-kit")); Assert.Null(PackableFixtureRegistry.Get(null));
         }
     }

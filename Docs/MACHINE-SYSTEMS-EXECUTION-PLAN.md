@@ -1,3 +1,7 @@
+## December 17 · A hinged workshop door
+
+A working door now fits a rock gap. The next friction is removing a brace from the first menu and getting an accurate bump hint. Then build the same small room against rock and in open country using ordinary sight. The complete shelter gate stays open. [Private play and limits](Verification/MachineSystems/HousingDoor20261217/README.md).
+
 ## December 17 · A movable wall at the workshop
 
 One timber now makes a movable wall. It kept a straight throw out and left a working bench and camp box usable. Two fresh loads retained the panel standing and carried. The traveler copy matched. The private Mac run had 1,338 focused passes and one skipped generator. Next prove an operable doorway against rock. The public Mac is unchanged. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).

@@ -1,3 +1,7 @@
+## December 17 · A hinged workshop door
+
+The portable door gains the ordinary door behavior only while installed. Its frame uses the structural budget. Both landings stay clear. An open door no longer intercepts a straight shot, including a village door. Closing grants no roof, security or worker permission. [Private play and limits](Verification/MachineSystems/HousingDoor20261217/README.md).
+
 ## December 17 · A movable wall at the workshop
 
 Use a separate budget for physical building pieces. They retain individual ownership, movement and recovery, and stay out of automatic camp setup and packing. A single panel affects movement, sight and thrown objects. It conveys no room, roof, security or work permission. Count a usable approach before placing it and do not use out-of-sight detours as proof. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).

@@ -186,6 +186,8 @@ namespace CavesOfOoo.Core
                 // Authored multi-cell scenery has one destructible owner at
                 // every occupied surface. Ordinary terrain retains its
                 // established geometry-only projectile behavior.
+                // The frame is still an entity when open. Only the closed leaf intercepts a shot.
+                if (entity.GetPart<DoorPart>() is { IsClosed: false }) continue;
                 if (entity.HasTag("Wall") || entity.HasTag("Terrain"))
                 {
                     if (entity.HasPart<SpatialFootprintPart>()

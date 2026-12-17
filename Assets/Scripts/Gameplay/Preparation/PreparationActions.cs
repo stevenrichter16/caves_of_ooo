@@ -53,13 +53,18 @@ namespace CavesOfOoo.Core
         // Create every output before touching payment. The receipt records actual merge recipients,
         // and the outer action transaction also owns rollback after a downstream observer throws.
         internal static bool Transform(Entity actor, Entity input, Zone zone, EntityFactory factory, InventoryTransaction tx,
-            string command, int units, string[] outputs, Func<bool> stillValid, Func<Entity, int, bool> validOutput, string message)
+            string command, int units, string[] outputs, Func<bool> stillValid, Func<Entity, int, bool> validOutput, string message, Entity partner = null)
         {
             if (factory == null || units < 1 || outputs == null || outputs.Length < 1 || outputs.Length > 8
                 || !stillValid() || !Begin(actor, input, zone, tx, command)) return Reject(actor, input, command, "invalid_recipe_or_source");
             var pack = actor.GetPart<InventoryPart>(); var stack = input.GetPart<StackerPart>(); var physics = input.GetPart<PhysicsPart>();
             int count = stack?.StackCount ?? 1; string id = input.ID, blueprint = input.BlueprintName;
             var anchor = zone.GetEntityCell(actor);
+            var partnerStack = partner?.GetPart<StackerPart>();
+            int partnerCount = partnerStack?.StackCount ?? 1;
+            string partnerId = partner?.ID;
+            if (partner != null && (partner == input || partnerId == id || !pack.CanConsumeOne(partner)
+                || !Begin(actor, partner, zone, tx, command))) return Reject(actor, input, command, "invalid_partner");
             if (count < units) return Reject(actor, input, command, "not_enough_material");
             var products = new Entity[outputs.Length]; var ids = new HashSet<string>(StringComparer.Ordinal);
             for (int i = 0; i < outputs.Length; i++)
@@ -69,7 +74,10 @@ namespace CavesOfOoo.Core
             }
             if (!CurrentActor(actor, zone) || zone.GetEntityCell(actor) != anchor || !Carried(actor, input)
                 || input.ID != id || input.BlueprintName != blueprint || input.GetPart<StackerPart>() != stack
-                || input.GetPart<PhysicsPart>() != physics || (stack?.StackCount ?? 1) != count || !stillValid())
+                || input.GetPart<PhysicsPart>() != physics || (stack?.StackCount ?? 1) != count
+                || partner != null && (!Carried(actor, partner) || !pack.CanConsumeOne(partner) || partner.ID != partnerId
+                    || partner.GetPart<StackerPart>() != partnerStack || (partnerStack?.StackCount ?? 1) != partnerCount)
+                || !stillValid())
                 return Reject(actor, input, command, "source_changed");
             for (int i = 0; i < products.Length; i++)
             {
@@ -86,6 +94,7 @@ namespace CavesOfOoo.Core
             if (!receipt.Apply(() =>
             {
                 for (int i = 0; i < units; i++) if (!pack.TryConsumeOne(input)) return false;
+                if (partner != null && !pack.TryConsumeOne(partner)) return false;
                 foreach (var product in products) if (!pack.AddCraftedUnit(product, out _)) return false;
                 return pack.GetCarriedWeight() <= ceiling;
             }) || !receipt.ClaimChanges(tx, actor, command))

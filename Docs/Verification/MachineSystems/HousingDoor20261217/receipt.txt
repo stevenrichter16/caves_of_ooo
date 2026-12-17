@@ -1,0 +1,36 @@
+Private workshop. Door 17609, panel 17604, haft 17608, box 17597. Pack limits are controlled.
+Each line is one distinct observed state. Tags P, B, T mean pack, box, threshold.
+first
+4320 pos=40,12 weight=42/150 P=17603-SalvagedTimberx5,17604-TimberWallPanelx1,17607-KnotflaxCordx2,17608-FieldHaftComponentx1 B= sightNorth=True impact=40,9 visibleBeyond=True
+4330 pos=40,12 weight=41/150 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1,17609-HingedTimberDoorx1 B= sightNorth=True impact=40,9 visibleBeyond=True
+4340 pos=40,12 weight=39/150 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1 door=17609@40,11 closed=False axis=0 serial=1 sightNorth=True impact=40,9 visibleBeyond=True
+4350 pos=40,12 weight=39/150 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1 door=17609@40,11 closed=True axis=0 serial=1 sightNorth=False impact=40,11 visibleBeyond=False
+4360 pos=40,12 weight=38/150 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1 B= T=17609-HingedTimberDoorx1,17608-FieldHaftComponentx1 door=17609@40,11 closed=True axis=0 serial=1 sightNorth=False impact=40,11 visibleBeyond=False
+afterbrace
+4360 pos=40,12 weight=38/150 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1 B= T=17609-HingedTimberDoorx1,17608-FieldHaftComponentx1 door=17609@40,11 closed=True axis=0 serial=1 sightNorth=False impact=40,11 visibleBeyond=False
+4370 pos=40,12 weight=39/150 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1 door=17609@40,11 closed=True axis=0 serial=1 sightNorth=False impact=40,11 visibleBeyond=False
+4370 pos=40,12 weight=39/39 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1 door=17609@40,11 closed=True axis=0 serial=1 sightNorth=False impact=40,11 visibleBeyond=False
+4380 pos=40,12 weight=39/39 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1 door=17609@40,11 closed=False axis=0 serial=1 sightNorth=True impact=40,9 visibleBeyond=True
+4390 pos=40,11 weight=39/39 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1,2699-Playerx1 door=17609@40,11 closed=False axis=0 serial=1
+4400 pos=40,10 weight=39/39 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1 door=17609@40,11 closed=False axis=0 serial=1
+4410 pos=40,10 weight=39/39 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 T=17609-HingedTimberDoorx1 door=17609@40,11 closed=True axis=0 serial=1
+home
+4410 pos=40,10 weight=39/39 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 T=17609-HingedTimberDoorx1 door=17609@40,11 closed=True axis=0 serial=1
+4420 pos=40,10 weight=39/39 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1 door=17609@40,11 closed=False axis=0 serial=1
+4430 pos=40,11 weight=39/39 P=17603-SalvagedTimberx3,17604-TimberWallPanelx1,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1,2699-Playerx1 door=17609@40,11 closed=False axis=0 serial=1
+4430 pos=40,11 weight=38/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1,17604-TimberWallPanelx1,2699-Playerx1 door=17609@40,11 closed=False axis=0 serial=1 serial=0
+4440 pos=40,12 weight=38/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1,17604-TimberWallPanelx1 door=17609@40,11 closed=False axis=0 serial=1 serial=0 sightNorth=True impact=40,11 visibleBeyond=True
+recover
+4440 pos=40,12 weight=38/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B= T=17609-HingedTimberDoorx1,17604-TimberWallPanelx1 door=17609@40,11 closed=False axis=0 serial=1 serial=0 sightNorth=True impact=40,11 visibleBeyond=True
+4450 pos=40,12 weight=39/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17608-FieldHaftComponentx1,17604-TimberWallPanelx1 B= T=17609-HingedTimberDoorx1 door=17609@40,11 closed=False axis=0 serial=1 sightNorth=True impact=40,9 visibleBeyond=True
+4450 pos=40,12 weight=38/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17608-FieldHaftComponentx1 B=17604-TimberWallPanelx1 T=17609-HingedTimberDoorx1 door=17609@40,11 closed=False axis=0 serial=1 sightNorth=True impact=40,9 visibleBeyond=True
+4450 pos=40,12 weight=37/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1 B=17604-TimberWallPanelx1,17608-FieldHaftComponentx1 T=17609-HingedTimberDoorx1 door=17609@40,11 closed=False axis=0 serial=1 sightNorth=True impact=40,9 visibleBeyond=True
+4460 pos=40,12 weight=39/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17609-HingedTimberDoorx1 B=17604-TimberWallPanelx1,17608-FieldHaftComponentx1 sightNorth=True impact=40,9 visibleBeyond=True
+again
+4460 pos=40,12 weight=39/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17609-HingedTimberDoorx1 B=17604-TimberWallPanelx1,17608-FieldHaftComponentx1 sightNorth=True impact=40,9 visibleBeyond=True
+4470 pos=40,11 weight=39/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17609-HingedTimberDoorx1 B=17604-TimberWallPanelx1,17608-FieldHaftComponentx1
+4480 pos=40,10 weight=39/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17609-HingedTimberDoorx1 B=17604-TimberWallPanelx1,17608-FieldHaftComponentx1
+4490 pos=40,11 weight=39/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17609-HingedTimberDoorx1 B=17604-TimberWallPanelx1,17608-FieldHaftComponentx1
+4500 pos=40,12 weight=39/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1,17609-HingedTimberDoorx1 B=17604-TimberWallPanelx1,17608-FieldHaftComponentx1 sightNorth=True impact=40,9 visibleBeyond=True
+4510 pos=40,12 weight=37/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1 B=17604-TimberWallPanelx1,17608-FieldHaftComponentx1 T=17609-HingedTimberDoorx1 door=17609@40,11 closed=False axis=0 serial=2 sightNorth=True impact=40,9 visibleBeyond=True
+4520 pos=40,12 weight=37/39 P=17603-SalvagedTimberx3,17607-KnotflaxCordx1 B=17604-TimberWallPanelx1,17608-FieldHaftComponentx1 T=17609-HingedTimberDoorx1 door=17609@40,11 closed=True axis=0 serial=2 sightNorth=False impact=40,11 visibleBeyond=False

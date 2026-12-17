@@ -39,6 +39,235 @@ namespace CavesOfOoo.Tests
         void Light(Entity hearth) { hearth.GetPart<FuelPart>().FuelMass = 10; hearth.GetPart<ThermalPart>().Temperature = 450; }
         List<Entity> Held() => Zone.GetReadOnlyEntities().Where(HeldFixtureActions.IsPlayerHeld).ToList();
 
+        // Same approach, with and without a walk-through threshold.
+        [Test] public void HousingDoorControlAFreeGapIsUsableButNotAPlaceForAWall()
+        {
+            RevealPanelSite();
+            for (int dy = -9; dy <= 9; dy++)
+                if (dy != 0) Place("StoneWall", AX + 1, AY + dy);
+            var gap = Zone.GetCell(AX + 1, AY);
+            Assert.False(gap.BlocksMovement() || gap.IsSolid() || gap.IsWall());
+            var panel = Carry("TimberWallPanel");
+            Assert.False(SetDownRows(panel).Any(a => a.Display == "set down east"));
+            Assert.True(Pack.Contains(panel));
+        }
+
+        [Test] public void HousingDoorControlOrdinaryDoorStaysProtected()
+        {
+            RevealPanelSite();
+            var door = Place("VillageDoor", AX + 1, AY);
+            var gap = Zone.GetEntityCell(door);
+            var part = door.GetPart<DoorPart>();
+            Assert.False(gap.BlocksMovement());
+            var load = Place("SalvagedTimber", gap.X, gap.Y);
+            Assert.False(part.TrySetOpen(Actor, Zone, false));
+            Assert.False(gap.BlocksMovement());
+            Zone.RemoveEntity(load);
+            Assert.True(part.TrySetOpen(Actor, Zone, false));
+            Assert.True(gap.BlocksMovement() && gap.IsSolid() && gap.IsWall());
+            Assert.True(part.TrySetOpen(Actor, Zone, true));
+            Assert.False(SetDownRows(Carry("TimberWallPanel")).Any(a => a.Display == "set down northeast"));
+        }
+
+        [Test] public void HousingDoorCanReplaceAGapWithoutClosingTheLastExit()
+        {
+            RevealPanelSite();
+            for (int dy = -9; dy <= 9; dy++)
+                if (dy != 0) Place("StoneWall", AX + 1, AY + dy);
+            Assert.True(Factory.Blueprints.ContainsKey("HingedTimberDoor"), "Need a real hinged door.");
+            var door = Standing("HingedTimberDoor", "east");
+            var gap = Zone.GetEntityCell(door);
+            Assert.False(gap.BlocksMovement() || gap.IsSolid() || gap.IsWall());
+            Assert.False(door.HasTag("Solid") || door.HasTag("Wall") || door.GetPart<PhysicsPart>().Solid);
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            Assert.True(gap.BlocksMovement() && gap.IsSolid() && gap.IsWall());
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            Assert.True(Act(door, DoorPart.OpenCommand));
+            Assert.False(gap.BlocksMovement() || gap.IsSolid() || gap.IsWall());
+            var load = Place("SalvagedTimber", gap.X, gap.Y);
+            Assert.False(Act(door, DoorPart.CloseCommand));
+            Assert.False(gap.BlocksMovement());
+            Zone.RemoveEntity(load);
+            Assert.True(Zone.MoveEntity(Actor, gap.X, gap.Y));
+            Assert.False(Act(door, DoorPart.CloseCommand));
+            Assert.True(Zone.MoveEntity(Actor, gap.X + 1, gap.Y));
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            Assert.True(Act(door, DoorPart.OpenCommand));
+            Pack.MaxWeight = 400;
+            Assert.True(Act(door, World(door).Single(a => a.Name == "TakeUpFixture").Command));
+            Assert.True(Pack.Contains(door));
+            Assert.False(World(door).Any(a => a.Command == DoorPart.OpenCommand || a.Command == DoorPart.CloseCommand));
+            Assert.False(gap.BlocksMovement() || gap.IsSolid() || gap.IsWall());
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void HousingDoorAndWallFitInEitherOrder(bool doorFirst)
+        {
+            RevealPanelSite();
+            Assert.True(Factory.Blueprints.ContainsKey("HingedTimberDoor"), "Need a real hinged door.");
+            Entity door = doorFirst ? Standing("HingedTimberDoor", "east") : null;
+            var wall = Standing("TimberWallPanel", "northeast");
+            if (!doorFirst) door = Standing("HingedTimberDoor", "east");
+            Assert.True(Zone.GetEntityCell(wall).IsWall());
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            Assert.True(Zone.GetEntityCell(door).IsWall());
+            Assert.True(Act(door, DoorPart.OpenCommand));
+            Assert.True(Zone.GetEntityCell(wall).IsWall());
+            Assert.False(Zone.GetEntityCell(door).IsWall());
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void HousingDoorOpenThresholdDoesNotCatchAStraightShot(bool home)
+        {
+            RevealPanelSite();
+            var door = home ? Standing("HingedTimberDoor", "east") : Place("VillageDoor", AX + 1, AY);
+            var far = Zone.GetCell(AX + 3, AY);
+            LineTraceResult Trace() => LineTargeting.TraceFirstImpact(Zone, Actor, AX, AY, 1, 0, 3);
+            Assert.AreSame(far, Trace().ImpactCell);
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            Assert.AreSame(Zone.GetEntityCell(door), Trace().ImpactCell);
+            Assert.False(AIHelpers.HasLineOfSight(Zone, AX, AY, AX + 3, AY));
+            Assert.True(Act(door, DoorPart.OpenCommand));
+            Assert.AreSame(far, Trace().ImpactCell);
+            Assert.True(AIHelpers.HasLineOfSight(Zone, AX, AY, AX + 3, AY));
+        }
+
+        [TestCase("FieldHaftComponent")] [TestCase("IronSpikeComponent")]
+        public void HousingDoorCannotBeTakenOrMovedOffABrace(string blueprint)
+        {
+            RevealPanelSite();
+            var door = Standing("HingedTimberDoor", "east");
+            var take = World(door).Single(x => x.Name == "TakeUpFixture").Command;
+            var move = HeldFixtureActions.MoveCommand(Zone, door, AX, AY - 1);
+            var wedge = Carry(blueprint);
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            Assert.True(Act(wedge, Choice(wedge, "BraceDoor|")));
+            Assert.False(Act(door, DoorPart.OpenCommand));
+            Assert.False(Act(door, take));
+            Assert.False(Act(door, move));
+            Assert.False(HeldFixtureActions.CanMoveTo(Actor, door, Zone, AX, AY - 1, out _));
+            Assert.AreSame(Zone.GetEntityCell(door), Zone.GetEntityCell(wedge));
+            Assert.True(Act(wedge, Choice(wedge, "RemoveDoorBrace|")));
+            Assert.True(Act(door, take));
+            Assert.True(Pack.Contains(door) && Pack.Contains(wedge));
+            Assert.False(door.HasPart<DoorPart>());
+        }
+
+        [Test] public void HousingDoorMovingAClosedDoorKeepsItClosed()
+        {
+            RevealPanelSite();
+            var door = Standing("HingedTimberDoor", "east");
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            Assert.True(Act(door, HeldFixtureActions.MoveCommand(Zone, door, AX, AY - 1)));
+            Assert.True(door.GetPart<DoorPart>().IsClosed);
+            Assert.True(Zone.GetCell(AX, AY - 1).BlocksMovement());
+            Assert.False(Zone.GetCell(AX + 1, AY).BlocksMovement());
+        }
+
+        [Test] public void HousingDoorClosedMoveRollsBackOnLateOccupant()
+        {
+            RevealPanelSite();
+            var door = Standing("HingedTimberDoor", "east");
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            var old = door.GetPart<DoorPart>();
+            Actor.AddPart(new AfterFieldPlacement { OnPlaced = () => Place("SalvagedTimber", AX, AY - 1) });
+            Assert.False(Act(door, HeldFixtureActions.MoveCommand(Zone, door, AX, AY - 1)));
+            Assert.AreSame(Zone.GetCell(AX + 1, AY), Zone.GetEntityCell(door));
+            Assert.AreSame(old, door.GetPart<DoorPart>());
+            Assert.True(old.IsClosed);
+            Assert.AreEqual("+", door.GetPart<RenderPart>().RenderString);
+            Assert.False(Pack.Contains(door));
+        }
+
+        [TestCase("TimberWallPanel")] [TestCase("HingedTimberDoor")] [TestCase("CampBox")]
+        public void HousingDoorFittingBesideItMustLeaveTheFittedPassage(string blueprint)
+        {
+            RevealPanelSite();
+            var door = Standing("HingedTimberDoor", "east");
+            Assert.True(Zone.MoveEntity(Actor, AX + 1, AY + 1));
+            var next = Carry(blueprint);
+            Assert.False(SetDownRows(next).Any(a => a.Display == "set down northeast"), "Do not block the approach.");
+            Assert.False(SetDownRows(next).Any(a => a.Display == "set down northwest"), "Do not block the other approach.");
+            Assert.False(door.GetPart<DoorPart>().IsClosed);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void HousingDoorExactMaterialsAndLateFailure(bool fail)
+        {
+            RevealPanelSite();
+            var wood = Carry("SalvagedTimber");
+            wood.GetPart<StackerPart>().StackCount = 2;
+            var cord = Carry("KnotflaxCord");
+            var row = Actions(wood).Single(a => a.RecipeId == "make_timber_door");
+            if (fail) FailAfter();
+            Assert.AreEqual(!fail, Act(wood, row.Command));
+            Assert.AreEqual(fail, Pack.Contains(wood));
+            Assert.AreEqual(fail, Pack.Contains(cord));
+            Assert.AreEqual(fail ? 2 : 0, Count("SalvagedTimber"));
+            Assert.AreEqual(fail ? 1 : 0, Count("KnotflaxCord"));
+            Assert.AreEqual(fail ? 0 : 1, Count("HingedTimberDoor"));
+        }
+
+        [Test] public void HousingDoorCraftWithBothIngredientsPaysOnce()
+        {
+            RevealPanelSite();
+            var wood = Carry("SalvagedTimber");
+            wood.GetPart<StackerPart>().StackCount = 3;
+            wood.GetPart<PreparationRecipePart>().RecipeIds = "shape_haft";
+            var cord = Carry("KnotflaxCord");
+            cord.GetPart<StackerPart>().StackCount = 2;
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic;
+            const System.Reflection.BindingFlags typeFlags = hidden | System.Reflection.BindingFlags.Static;
+            const System.Reflection.BindingFlags instance = hidden | System.Reflection.BindingFlags.Instance;
+            var sheet = typeof(Entity).Assembly.GetType("CavesOfOoo.Core.PackRecipeRequirements", true);
+            foreach (var item in new[] { wood, cord })
+            {
+                var offers = (IEnumerable<InventoryAction>)sheet.GetMethod("ForIngredient", typeFlags)
+                    .Invoke(null, new object[] { Factory, Actor, item });
+                Assert.True(offers.Any(a => a.RecipeId == "make_timber_door"), item.BlueprintName);
+            }
+            var row = Actions(wood).Single(a => a.RecipeId == "make_timber_door");
+            Assert.AreSame(cord, typeof(InventoryAction).GetProperty("RecipePartner", instance).GetValue(row));
+            var cost = sheet.GetMethod("Read", typeFlags).Invoke(null, new object[] { Factory, Actor, row, wood });
+            var ingredients = (List<(string Name, int Have, int Need)>)sheet.GetField("Ingredients", instance).GetValue(cost);
+            Assert.AreEqual(2, ingredients.Count);
+            Assert.AreEqual((3, 2), (ingredients[0].Have, ingredients[0].Need));
+            Assert.AreEqual((2, 1), (ingredients[1].Have, ingredients[1].Need));
+            Assert.True(Act(wood, row.Command));
+            Assert.AreEqual(1, wood.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(1, cord.GetPart<StackerPart>().StackCount);
+            Assert.False(Act(wood, row.Command));
+            var door = Pack.Objects.Single(i => i.BlueprintName == "HingedTimberDoor");
+            Assert.True(Act(door, SetDownRow(door, "north")));
+        }
+
+        [TestCase("missing")] [TestCase("borrowed")] [TestCase("reserved")] [TestCase("burned")]
+        public void HousingDoorCannotSubstituteOrSpendProtectedStock(string fault)
+        {
+            RevealPanelSite();
+            var wood = Carry("SalvagedTimber");
+            wood.GetPart<StackerPart>().StackCount = 2;
+            var cord = Carry("KnotflaxCord");
+            var command = Choice(wood, "PrepareRecipe|make_timber_door");
+            switch (fault)
+            {
+                case "missing": Assert.True(Pack.RemoveObject(cord)); Carry("KnotflaxCord"); break;
+                case "borrowed": cord.SetTag("Owned"); break;
+                case "reserved": wood.AddPart(new LocalPorterReservationPart()); break;
+                case "burned":
+                    if (!cord.HasPart<ThermalPart>()) cord.AddPart(new ThermalPart());
+                    var heat = cord.GetPart<ThermalPart>();
+                    heat.Temperature = heat.FlameTemperature;
+                    Assert.True(heat.IsAflame);
+                    break;
+            }
+            Assert.False(Act(wood, command));
+            Assert.AreEqual(2, wood.GetPart<StackerPart>().StackCount);
+            Assert.True(Pack.Objects.Any(i => i.BlueprintName == "KnotflaxCord"));
+            Assert.False(Pack.Objects.Any(i => i.BlueprintName == "HingedTimberDoor"));
+        }
+
         // Matched wild surface, same movement and occlusion queries as actual play.
         [Test] public void HousingPanelControlLooseTimberAndExistingSolidFixtureAreDifferent()
         {
@@ -393,7 +622,7 @@ namespace CavesOfOoo.Tests
         };
 
         private static readonly string[] MovableBlueprints =
-            CampBlueprints.Concat(new[] { "TimberWallPanel" }).ToArray();
+            CampBlueprints.Concat(new[] { "TimberWallPanel", "HingedTimberDoor" }).ToArray();
 
         [Test]
         public void EveryCarriedFixtureHasAMoveTest()
@@ -405,7 +634,7 @@ namespace CavesOfOoo.Tests
 
         void PrepareKitGround(string blueprint)
         {
-            if (blueprint == "TimberWallPanel") RevealPanelSite();
+            if (blueprint is "TimberWallPanel" or "HingedTimberDoor") RevealPanelSite();
             if (blueprint is "CampFishTrap" or "WovenFishTrap")
             {
                 for (int x = AX + 2; x <= AX + 4; x++)
@@ -619,12 +848,12 @@ namespace CavesOfOoo.Tests
             if (fish != null) Assert.That(fixture.GetPart<FishTrapPart>().Held, Is.EqualTo(2));
 
             var bench = Standing("CampBench", "west");
-            if (blueprint == "TimberWallPanel")
+            if (blueprint is "TimberWallPanel" or "HingedTimberDoor")
             {
                 Assert.False(World(bench).Any(row => row.Name == "PackUpCamp"));
                 Assert.True(Act(bench, World(bench).Single(a => a.Name == "TakeUpFixture").Command));
                 Assert.False(Pack.Contains(fixture));
-                Assert.True(Zone.GetCell(AX + 1, AY + 1).IsWall());
+                Assert.AreEqual(blueprint == "TimberWallPanel", Zone.GetCell(AX + 1, AY + 1).IsWall());
                 Assert.True(Act(fixture, World(fixture).Single(a => a.Name == "TakeUpFixture").Command));
             }
             else

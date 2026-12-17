@@ -16,7 +16,8 @@ namespace CavesOfOoo.Core
 
             foreach (var recipe in PreparationRecipeService.Recipes)
             {
-                string requirements = $"Uses {recipe.Units} × {Label(recipe.Input)}."
+                string requirements = $"Uses {recipe.Units} × {Label(recipe.Input)}"
+                    + (recipe.Partner == null ? "" : " and 1 × " + Label(recipe.Partner)) + "."
                     + (recipe.Still ? " Work beside a working alchemy still." : recipe.Forge ? " Fire it at a working forge." : "");
                 AddProduct(rows, factory, recipe.Id, recipe.Category, recipe.Output, requirements);
             }

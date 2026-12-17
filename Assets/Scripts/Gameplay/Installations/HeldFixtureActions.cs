@@ -54,10 +54,19 @@ namespace CavesOfOoo.Core
             return Reason(code);
         }
 
+        const string DoorBusy = "occupied-doorway";
+        static bool ObstructedDoor(Entity fixture, Zone zone, Cell cell)
+            => PackableFixturePart.IsDoorway(fixture) && (cell == null
+                || fixture.GetPart<DoorPart>() is not DoorPart door || !string.IsNullOrEmpty(door.OwnerId)
+                || fixture.HasPart<LockPart>() || DoorBraceActions.Blocked(fixture, zone)
+                || cell.Occupants.Any(e => e != fixture && !DoorPart.IsBareGround(e)));
+
         public static string Reason(string code)
         {
             switch (code)
             {
+                case PlacementCheck.DoorAccess: return "Leave a clear way through both sides of the door.";
+                case DoorBusy: return "Clear the doorway and remove any brace first.";
                 case PlacementCheck.PoiZone: return "Nothing can be set down in a place like this.";
                 case PlacementCheck.ProtectedGround: return "Nothing can be set down on this ground.";
                 case PlacementCheck.Biome: return "Nothing can be set down in this country.";
@@ -109,6 +118,12 @@ namespace CavesOfOoo.Core
             var cell = zone.GetEntityCell(fixture); var origin = zone.GetEntityCell(actor);
             if (origin == null || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1) return;
             string tail = Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID;
+            if (ObstructedDoor(fixture, zone, cell))
+            {
+                actions.AddDisabled("TakeUpFixture", "take up", DoorBusy, Reason(DoorBusy), '\0', 22);
+                actions.AddDisabled("MoveFixture", "move", DoorBusy, Reason(DoorBusy), 'm', 2);
+                return;
+            }
             bool reserved = IsReservedCampBox(fixture);
             if (reserved)
                 actions.AddDisabled("TakeUpFixture", "take up", PickupReserved, Reason(PickupReserved), '\0', 22);
@@ -140,7 +155,7 @@ namespace CavesOfOoo.Core
                         "The fittings and their contents would put you over your carry limit. Take up what you can separately.", '\0', 21);
                 else
                 {
-                    string hint = $"Takes up every kit of yours within {PackUpReach} cells. Walls stay up. One action. All or none.";
+                    string hint = $"Takes up every kit of yours within {PackUpReach} cells. Walls and doors stay up. One action. All or none.";
                     if (camp.Any(kit => kit.GetPart<HearthGlowPart>()?.Burning() == true)) hint += " Puts out fires.";
                     if (camp.Any(FieldSiteAssignments.HasAssignmentToDetach)) hint += " Clears guard assignments.";
                     actions.AddActionWithHint("PackUpCamp", label, PackUpPrefix + tail, hint, '\0', 21, false, ActionTime.OneAction);
@@ -196,6 +211,7 @@ namespace CavesOfOoo.Core
             var origin = actor == null || zone == null ? null : zone.GetEntityCell(actor); var cell = fixture == null || zone == null ? null : zone.GetEntityCell(fixture);
             if (def == null || def.Class != PackableFixtureDefinition.Carried || zone == null || !WorldResourceActions.ActorCurrent(actor, zone) || origin == null || cell == null
                 || fixture.SpatialZone != zone || !IsPlayerHeld(fixture) || Math.Abs((long)cell.X - origin.X) > 1 || Math.Abs((long)cell.Y - origin.Y) > 1) { code = "stale-selection"; return false; }
+            if (ObstructedDoor(fixture, zone, cell)) { code = DoorBusy; return false; }
             if (IsReservedCampBox(fixture)) { code = PickupReserved; return false; }
             if (!zone.InBounds(x, y) || Math.Abs((long)x - origin.X) > MoveReach || Math.Abs((long)y - origin.Y) > MoveReach) { code = "out-of-reach"; return false; }
             if (x == cell.X && y == cell.Y) { code = "same-cell"; return false; }
@@ -354,7 +370,7 @@ namespace CavesOfOoo.Core
             return HandOver(actor, fixture, part, zone, command, tx);
         }
 
-        static bool SetDown(Entity actor, Entity kit, PackableFixturePart part, Zone zone, string command, InventoryTransaction tx, int reach = 1)
+        static bool SetDown(Entity actor, Entity kit, PackableFixturePart part, Zone zone, string command, InventoryTransaction tx, int reach = 1, bool closed = false)
         {
             string[] f = command.Split('|');
             if (zone == null || !WorldResourceActions.ActorCurrent(actor, zone) || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return Reject(actor, kit, command, "actor-unavailable");
@@ -401,11 +417,21 @@ namespace CavesOfOoo.Core
                 if (hadOwned) kit.SetTag(OwnedTag, ownedValue); else kit.Tags.Remove(OwnedTag);
             });
             physics.Takeable = false; physics.Solid = def.Solid; kit.SetTag(OwnedTag, "true");
+            DoorPart fitted = null;
             if (def.Structure)
             {
                 if (kit.HasTag("Solid") || kit.HasTag("Wall")) return Reject(actor, kit, command, PlacementCheck.State);
-                tx.Do(() => { kit.SetTag("Solid"); kit.SetTag("Wall"); },
-                    () => { kit.Tags.Remove("Wall"); kit.Tags.Remove("Solid"); });
+                if (def.Doorway)
+                {
+                    if (def.Solid || kit.HasPart<DoorPart>() || kit.HasPart<LockPart>() || kit.GetPart<RenderPart>() is not RenderPart render)
+                        return Reject(actor, kit, command, PlacementCheck.State);
+                    string looseGlyph = render.RenderString;
+                    fitted = new DoorPart { IsOpen = !closed, QuarterTurns = PlacementCheck.DoorAxis(zone, target, kit, origin) };
+                    tx.Do(() => kit.AddPart(fitted), () => { kit.RemovePart(fitted); render.RenderString = looseGlyph; });
+                }
+                else
+                    tx.Do(() => { kit.SetTag("Solid"); kit.SetTag("Wall"); },
+                        () => { kit.Tags.Remove("Wall"); kit.Tags.Remove("Solid"); });
                 tx.AfterCommit(() => RefreshBoundary(zone));
             }
 
@@ -438,7 +464,10 @@ namespace CavesOfOoo.Core
             // owns its new destination, just as it does for Move below.
             tx.BeforeCommit(() => zone.GetEntityCell(kit) != target || !PlacementCheck.GroundReserved(target, kit));
             if (def.Structure)
-                tx.BeforeCommit(() => zone.GetEntityCell(kit) == target && kit.HasTag("Solid") && kit.HasTag("Wall")
+                tx.BeforeCommit(() => zone.GetEntityCell(kit) == target
+                    && (def.Doorway ? kit.GetPart<DoorPart>() == fitted && fitted.IsClosed == closed && !physics.Solid
+                            && !kit.HasTag("Wall") && !kit.HasTag("Solid") && !ObstructedDoor(kit, zone, target)
+                        : kit.HasTag("Solid") && kit.HasTag("Wall"))
                     && IsPlayerHeld(kit) && zone.GetEntityCell(actor) == origin
                     && new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone, kit)
                         .Evaluate(x, y, def.Spec, kit).Ok);
@@ -500,6 +529,7 @@ namespace CavesOfOoo.Core
                 || fixture.GetPart<PackableFixturePart>() != part || !IsPlayerHeld(fixture))
                 return Reject(actor, fixture, command, "stale-selection");
             if (IsReservedCampBox(fixture)) return Reject(actor, fixture, command, PickupReserved);
+            if (ObstructedDoor(fixture, zone, cell)) return Reject(actor, fixture, command, DoorBusy);
             WatchCampBoxReservation(fixture, tx);
             if (CarriedStorage.UsesCarriedContents(fixture) && !CanLift(actor, fixture))
                 return Reject(actor, fixture, command, "overweight-load");
@@ -527,10 +557,22 @@ namespace CavesOfOoo.Core
             physics.Takeable = true; physics.Solid = false; fixture.Tags.Remove(OwnedTag);
             if (def.Structure)
             {
-                if (!fixture.HasTag("Solid") || !fixture.HasTag("Wall")) return Reject(actor, fixture, command, PlacementCheck.State);
-                string solid = fixture.GetTag("Solid"), wall = fixture.GetTag("Wall");
-                tx.Do(() => { fixture.Tags.Remove("Solid"); fixture.Tags.Remove("Wall"); },
-                    () => { fixture.SetTag("Solid", solid); fixture.SetTag("Wall", wall); });
+                if (def.Doorway)
+                {
+                    var door = fixture.GetPart<DoorPart>();
+                    var render = fixture.GetPart<RenderPart>();
+                    if (door == null || render == null) return Reject(actor, fixture, command, PlacementCheck.State);
+                    string oldGlyph = render.RenderString;
+                    tx.Do(() => { fixture.RemovePart(door); render.RenderString = "]"; },
+                        () => { fixture.AddPart(door); render.RenderString = oldGlyph; });
+                }
+                else
+                {
+                    if (!fixture.HasTag("Solid") || !fixture.HasTag("Wall")) return Reject(actor, fixture, command, PlacementCheck.State);
+                    string solid = fixture.GetTag("Solid"), wall = fixture.GetTag("Wall");
+                    tx.Do(() => { fixture.Tags.Remove("Solid"); fixture.Tags.Remove("Wall"); },
+                        () => { fixture.SetTag("Solid", solid); fixture.SetTag("Wall", wall); });
+                }
                 tx.AfterCommit(() => RefreshBoundary(zone));
             }
             // Taken up, the kit leaves its camp, so it leaves the camp's name behind (a move puts it back).
@@ -683,9 +725,10 @@ namespace CavesOfOoo.Core
             var origin = zone.GetEntityCell(actor); var cell = zone.GetEntityCell(fixture);
             if (f.Length != 5 || !Int(f[3], out int x) || !Int(f[4], out int y) || Uri.UnescapeDataString(f[1]) != zone.ZoneID || f[2] != fixture.ID || origin == null || cell == null || !IsPlayerHeld(fixture)
                 || Math.Abs((long)x - origin.X) > MoveReach || Math.Abs((long)y - origin.Y) > MoveReach || (x == cell.X && y == cell.Y)) return Reject(actor, fixture, command, "stale-selection");
+            bool closed = fixture.GetPart<DoorPart>()?.IsClosed == true;
             string name = part.CampName ?? "";
             if (!TakeUp(actor, fixture, part, zone, TakeUpPrefix + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID, tx)) return false;
-            if (!SetDown(actor, fixture, part, zone, SetDownCommand(zone, origin, x, y, fixture), tx, MoveReach)) return false;
+            if (!SetDown(actor, fixture, part, zone, SetDownCommand(zone, origin, x, y, fixture), tx, MoveReach, closed)) return false;
             // A moved kit is still part of its camp: the name that taking it up cleared comes back with it.
             tx.Do(() => part.CampName = name, () => part.CampName = "");
 

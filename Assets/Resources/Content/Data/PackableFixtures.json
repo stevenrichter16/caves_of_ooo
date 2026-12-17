@@ -35,6 +35,16 @@
       "Voice": ""
     },
     {
+      "Kind": "timber-door",
+      "Class": "Carried",
+      "Blueprint": "HingedTimberDoor",
+      "Solid": false,
+      "Structure": true,
+      "Doorway": true,
+      "GroundClass": "OpenGround",
+      "Rounds": 1
+    },
+    {
       "Kind": "timber-wall",
       "Class": "Carried",
       "Blueprint": "TimberWallPanel",

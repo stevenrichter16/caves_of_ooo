@@ -9,12 +9,16 @@ These are playable milestones to prove. The existing camp and freight systems su
 | Milestone | Proof before calling it complete | State |
 | --- | --- | --- |
 | One movable timber wall | Make, place, walk around, test sight and a projectile, take up, drop and place again. Save and return after both placing and taking up. | [Verified in Sill on December 17](../Verification/MachineSystems/HousingPanel20261216/README.md) |
-| Door and shelter | Fit a usable door, prevent a blocked close, keep an exit. Compare a free-standing 5 by 5 room to the same room against rock. Replace a wall without losing the bench. | Planned |
+| Door and shelter | Fit a usable door, prevent a blocked close, keep an exit. Compare a free-standing 5 by 5 room to the same room against rock. Replace a wall without losing the bench. | Door verified in isolation. Full room comparison open. |
 | Cover and a home | Show the actual gap and covered tiles. Compare the same room with the door open and with the awning down. Revisit two named homes after travel. | Planned |
 | Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | Planned |
 | A working stop | Test pickup outside and inside a permitted doorway. An injured worker uses one offered supply. A healthy one passes. A genuine overnight stay earns a return service once. | Planned |
 | A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | Planned |
 | Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
+
+## December 17 · A door between rocks
+
+[The same door](../Verification/MachineSystems/HousingDoor20261217/README.md) opened at a full hard carry limit, kept the view blocked when closed and came back out as the original 2 lb item. It uses two salvaged timber and one knotflax cord. A bare gap saves the opening turn. A panel is cheaper if I rarely pass through. Keep a landing on each side. A brace needs an obvious removal action in the first menu. Next compare building inside a 5 by 5 perimeter with a north door and the same useful floor backed by five rock cells. Test normal sight and an omitted corner. A usable way out, a closed boundary and overhead cover are separate observations.
 
 ## December 17 · A reason to leave a gap
 

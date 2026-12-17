@@ -137,7 +137,11 @@ namespace CavesOfOoo.Core
                 if (preparation.Forge) Tools.Add("Working forge nearby");
                 Selected(preparation.Input, preparation.Units, item =>
                     item.GetPart<PreparationRecipePart>()?.Allows(preparation) == true
-                    && (!PreparationRecipeService.UsesSoundTimber(id) || PreparationRecipeService.SoundTimberReady(item)));
+                    && (!PreparationRecipeService.UsesSoundTimber(id) || PreparationRecipeService.SoundTimberReady(item))
+                    && (preparation.Partner == null || PreparationRecipeService.AssemblyStock(item)));
+                if (preparation.Partner != null)
+                    Match(Name(preparation.Partner), item => item.BlueprintName == preparation.Partner
+                        && PreparationRecipeService.AssemblyStock(item) && (action.RecipePartner == null || item == action.RecipePartner));
                 return;
             }
 

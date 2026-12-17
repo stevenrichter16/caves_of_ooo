@@ -110,6 +110,7 @@ namespace CavesOfOoo.Core
         /// <summary>Provisional caps (design section 5.4): profile before raising.</summary>
         public const int ZoneCap = 8, WorldCap = 32;
         public const int PanelZoneCap = 48, PanelWorldCap = 192;
+        public const string DoorAccess = "door-access";
         public const string Passage = "keep-passage", PanelLimit = "panel-limit", OutOfSight = "out-of-sight";
 
         public static PlacementResult Evaluate(OverworldZoneManager manager, Zone zone, int x, int y, PlacementSpec spec,
@@ -186,7 +187,11 @@ namespace CavesOfOoo.Core
                     if (Occupied(cell, fixture)) result.Reasons.Add(CellOccupied);
                     if (panel)
                     {
-                        if (result.Ok && !KeepsAccess(zone, cell, fixture)) result.Reasons.Add(Passage);
+                        if (result.Ok && PackableFixturePart.IsDoorway(fixture))
+                        {
+                            if (!FitsDoor(zone, cell, fixture)) result.Reasons.Add(DoorAccess);
+                        }
+                        else if (result.Ok && !KeepsAccess(zone, cell, fixture)) result.Reasons.Add(Passage);
                     }
                     else if (!NeighboursOpen(zone, x, y, spec.Solid, fixture, spec.GroundClass == ShoreGround, null))
                         result.Reasons.Add(OpenNeighbours);
@@ -194,7 +199,7 @@ namespace CavesOfOoo.Core
                 // 5. edge margin
                 if (x < EdgeCells || y < EdgeCells || x > Zone.Width - 1 - EdgeCells || y > Zone.Height - 1 - EdgeCells) result.Reasons.Add(EdgeMargin);
                 // 6. stairs, doors, wells
-                if (NearStairsDoorsWell(zone, x, y)) result.Reasons.Add(StairsDoors);
+                if (NearStairsDoorsWell(zone, x, y, panel || Compact(fixture))) result.Reasons.Add(StairsDoors);
                 // 7. protected-near is dormant: no protection capability exists at HEAD, so it is neither checked nor claimed (ProtectedNearChecked stays false)
                 // 8. caps, counted by scan over saved entities
                 if (panel)
@@ -329,9 +334,59 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        static bool Compact(Entity item) => item?.GetPart<PackableFixturePart>()?.Kind
+            is CampKinds.Box or CampKinds.Chest or CampKinds.Bench or CampKinds.Awning;
+
+        static bool HomeDoor(Entity item) => PackableFixturePart.IsDoorway(item) && IsHeld(item)
+            && item.GetPart<DoorPart>() is { } door && string.IsNullOrEmpty(door.OwnerId)
+            && !item.HasPart<LockPart>() && !item.HasPart<MorrowfastDoorPart>() && !item.HasPart<SealedLibraryBarrierPart>();
+
+        // Fitting an open frame keeps the threshold traversable. A wall would
+        // remove the square entirely, so its detour test is inappropriate here.
+        static bool Approach(Zone zone, int x, int y, Entity self, Cell excluded)
+        {
+            var cell = zone.GetCell(x, y);
+            return cell != excluded && RouteWorkMenu.Visible(cell) && !BlocksWithoutCreatures(cell, self)
+                && !cell.Occupants.Any(o => o != self && o.HasPart<DoorPart>())
+                && !Hazard(zone, cell, self, groundPreview: true);
+        }
+
+        static bool AxisFree(Zone zone, Cell cell, int axis, Entity self, Cell excluded = null)
+        {
+            int dx = axis & 1, dy = 1 - dx;
+            return Approach(zone, cell.X + dx, cell.Y + dy, self, excluded)
+                && Approach(zone, cell.X - dx, cell.Y - dy, self, excluded);
+        }
+
+        internal static int DoorAxis(Zone zone, Cell cell, Entity self, Cell from)
+        {
+            int preferred = from.Y == cell.Y ? 1 : 0;
+            return AxisFree(zone, cell, preferred, self) ? preferred : 1 - preferred;
+        }
+
+        // A second threshold can close independently. It cannot serve as the
+        // required landing on either side of the first. Check both directions.
+        static bool UsesLanding(Entity door, int dx, int dy)
+            => HomeDoor(door) && (door.GetPart<DoorPart>().QuarterTurns % 2 == 0 ? dx == 0 : dy == 0);
+
+        static bool FitsDoor(Zone zone, Cell cell, Entity self)
+        {
+            if (cell.Occupants.Any(e => e != self && !DoorPart.IsBareGround(e))) return false;
+            for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                if (dx == 0 && dy == 0) continue;
+                var neighbour = zone.GetCell(cell.X + dx, cell.Y + dy);
+                if (Hazard(zone, neighbour, self) || neighbour.Occupants.Any(o => o != self
+                    && (LocalPorterReservationPart.Blocks(o) || UsesLanding(o, dx, dy))))
+                    return false;
+            }
+            return AxisFree(zone, cell, 0, self) || AxisFree(zone, cell, 1, self);
+        }
+
         static bool NeighboursOpen(Zone zone, int x, int y, bool solid, Entity self, bool shore, Cell intakeSource)
         {
-            bool compact = self?.GetPart<PackableFixturePart>()?.Kind is CampKinds.Box or CampKinds.Chest or CampKinds.Bench or CampKinds.Awning;
+            bool compact = Compact(self);
             bool byPanel = false;
             for (int dx = -1; dx <= 1; dx++)
                 for (int dy = -1; dy <= 1; dy++)
@@ -378,6 +433,7 @@ namespace CavesOfOoo.Core
                 {
                     if (other == fixture) continue;
                     if (LocalPorterReservationPart.Blocks(other)) return false;
+                    if (UsesLanding(other, dx, dy)) return false;
                     if (other.HasPart<PackableFixturePart>() && other.GetPart<InstallablePart>()?.IsLoose == false
                         && !PackableFixturePart.IsStructure(other)
                         && !Cardinal.Any(d => Open(zone.GetCell(cell.X + d.dx, cell.Y + d.dy)))) return false;
@@ -455,7 +511,7 @@ namespace CavesOfOoo.Core
                         && !other.HasPart<ContainedLiquidSourcePart>() && !other.HasPart<WellPart>()));
         }
 
-        static bool NearStairsDoorsWell(Zone zone, int x, int y)
+        static bool NearStairsDoorsWell(Zone zone, int x, int y, bool allowHomeDoor)
         {
             for (int dx = -DoorStairReach; dx <= DoorStairReach; dx++)
                 for (int dy = -DoorStairReach; dy <= DoorStairReach; dy++)
@@ -466,7 +522,8 @@ namespace CavesOfOoo.Core
                     for (int i = 0; i < objects.Count; i++)
                     {
                         var e = objects[i];
-                        if (e.HasPart<DoorPart>() || e.HasPart<StairsUpPart>() || e.HasPart<StairsDownPart>() || e.HasPart<WellPart>()) return true;
+                        if (e.HasPart<StairsUpPart>() || e.HasPart<StairsDownPart>() || e.HasPart<WellPart>()
+                            || e.HasPart<DoorPart>() && !(allowHomeDoor && HomeDoor(e))) return true;
                     }
                 }
             return false;

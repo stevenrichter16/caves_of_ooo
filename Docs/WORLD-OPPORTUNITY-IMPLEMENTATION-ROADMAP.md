@@ -1,3 +1,7 @@
+## December 17 · A hinged workshop door
+
+I can close the workshop behind me with a full pack, brace the door with a carried haft and recover the same piece. Reopening is a separate turn. Verify enclosure and usable work space before testing guest access. [Private play and limits](Verification/MachineSystems/HousingDoor20261217/README.md).
+
 ## December 17 · A movable wall at the workshop
 
 A portable wall now changes what is reachable and visible beside a workshop. The traveler could work from the adjacent box and leave a tool there. A porter still needs a legal path, authorization for specific supplies and a return route. This construction step changes no machine acceptance or freight terms. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).

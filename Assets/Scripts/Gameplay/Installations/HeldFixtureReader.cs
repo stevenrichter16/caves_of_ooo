@@ -20,6 +20,10 @@ namespace CavesOfOoo.Core
             var installable = fixture.GetPart<InstallablePart>();
             bool standing = fixture.SpatialZone != null;
             if (def == null) return "You cannot tell how this was meant to be moved. It can be left where it is.";
+            if (def.Doorway)
+                return fixture.GetPart<DoorPart>() is DoorPart door
+                    ? (door.IsClosed ? "Closed. Blocks movement and sight." : "Open. Keep the doorway clear to close it.")
+                    : "Loose door. Set it down to fit the frame.";
             if (def.Structure)
                 return installable?.State == InstallablePart.Installed
                     ? "Standing wall. Blocks movement and sight. Pack up camp leaves it here."

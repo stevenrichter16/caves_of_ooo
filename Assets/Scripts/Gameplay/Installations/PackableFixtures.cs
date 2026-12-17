@@ -11,7 +11,7 @@ namespace CavesOfOoo.Core
     [Serializable] internal sealed class PackableFixtureRow
     {
         public string Kind, Class, Blueprint, GroundClass, Voice;
-        public bool Solid, ShelteredDrying, Structure;
+        public bool Solid, ShelteredDrying, Structure, Doorway;
         public int Rounds;
         public string[] Protects, Manifest;
     }
@@ -29,6 +29,7 @@ namespace CavesOfOoo.Core
         public string Blueprint { get; }
         public bool Solid { get; }
         public bool Structure { get; }
+        public bool Doorway { get; }
         public bool ShelteredDrying { get; }
         public string GroundClass { get; }
         public int Rounds { get; }
@@ -42,7 +43,7 @@ namespace CavesOfOoo.Core
 
         internal PackableFixtureDefinition(PackableFixtureRow row)
         {
-            Kind = row.Kind; Class = row.Class; Blueprint = row.Blueprint; Solid = row.Solid; Structure = row.Structure; GroundClass = string.IsNullOrEmpty(row.GroundClass) ? PlacementCheck.OpenGround : row.GroundClass;
+            Kind = row.Kind; Class = row.Class; Blueprint = row.Blueprint; Solid = row.Solid; Structure = row.Structure; Doorway = row.Doorway; GroundClass = string.IsNullOrEmpty(row.GroundClass) ? PlacementCheck.OpenGround : row.GroundClass;
             ShelteredDrying = row.ShelteredDrying;
             Rounds = row.Rounds > 0 ? row.Rounds : 1; Voice = row.Voice ?? "";
             Protects = (row.Protects ?? new string[0]).ToList().AsReadOnly(); Manifest = (row.Manifest ?? new string[0]).ToList().AsReadOnly();
@@ -109,6 +110,10 @@ namespace CavesOfOoo.Core
                 var physics = probe?.GetPart<PhysicsPart>();
                 if (def.Class == PackableFixtureDefinition.Carried && (physics == null || !physics.Takeable)) errors.Add("P08 " + def.Kind + ": a Carried kit's blueprint must be Takeable");
                 if (def.Class == PackableFixtureDefinition.Hauled && physics != null && physics.Takeable) errors.Add("P09 " + def.Kind + ": a Hauled fixture's blueprint must not be Takeable");
+                if (def.Doorway && (!def.Structure || def.Solid || def.Class != PackableFixtureDefinition.Carried
+                    || probe?.GetPart<PhysicsPart>() is not { Takeable: true, Solid: false }
+                    || probe.HasPart<DoorPart>() || probe.HasTag("Wall") || probe.HasTag("Solid")))
+                    errors.Add("P11 " + def.Kind + ": a doorway requires a loose, nonblocking structural kit");
                 if (def.Class == PackableFixtureDefinition.Carried && def.Solid && probe?.GetPart<PhysicsPart>() == null) errors.Add("P10 " + def.Kind + ": a solid fixture needs a PhysicsPart");
                 if (def.Class == PackableFixtureDefinition.Carried && probe != null && probe.HasPart<ContainerPart>() && !probe.HasPart<ContainerLoadPart>())
                     errors.Add("P13 " + def.Kind + ": a container kit without ContainerLoad would launder its contents' weight");
@@ -125,6 +130,7 @@ namespace CavesOfOoo.Core
         public const string Hearth = "camp-hearth", Still = "camp-still", Bench = "camp-bench", Box = "camp-box", FishTrap = "camp-fishtrap", Awning = "camp-awning", Tray = "camp-tray";
         public const string Guard = "camp-guard";
         public const string Wall = "timber-wall";
+        public const string Door = "timber-door";
         public const string PumpIntake = "camp-pump-intake";
         public const string WovenFishTrap = "camp-woven-fishtrap";
         public const string Trough = "camp-trough";
@@ -143,6 +149,9 @@ namespace CavesOfOoo.Core
             => item?.GetPart<PackableFixturePart>() is { } part
                 && PackableFixtureRegistry.Get(part.Kind) is { Structure: true } def
                 && def.Blueprint == item.BlueprintName;
+
+        internal static bool IsDoorway(Entity item) => IsStructure(item)
+            && PackableFixtureRegistry.Get(item.GetPart<PackableFixturePart>().Kind).Doorway;
 
         public string Kind = "";
 
@@ -249,6 +258,13 @@ namespace CavesOfOoo.Core
             var installable = ParentEntity?.GetPart<InstallablePart>();
             bool installed = installable != null && installable.State == InstallablePart.Installed;
             bool pumpIntake = Kind == CampKinds.PumpIntake;
+            if (def.Doorway)
+            {
+                guide.How.Add(installed ? "Stand beside the door and press C to open or close it. Clear the doorway before moving it."
+                    : "Set it down on clear ground with a path through both sides. It starts open.");
+                guide.Limits.Add("A closed door blocks movement and sight. Remove any brace before taking it up.");
+                return;
+            }
             if (def.Structure)
             {
                 guide.How.Add(installed ? "Stand beside the wall and use Move or Take up. Pack up camp leaves it standing."

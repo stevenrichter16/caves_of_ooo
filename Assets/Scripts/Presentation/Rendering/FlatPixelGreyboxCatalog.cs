@@ -1444,6 +1444,13 @@ namespace CavesOfOoo.Rendering
                 && PackableFixturePart.IsStructure(owner) && WildFaunaArt() is { } panels)
                 wildNative = panels.TryPanel(zone, owner, out wildArt);
             if (wildNative) art = wildArt;
+            if (!fallback.Remembered && cell.IsVisible && owner?.GetPart<DoorPart>() is DoorPart hinge
+                && owner.SpatialZone == zone && owner.GetPart<RenderPart>()?.Visible == true
+                && PackableFixturePart.IsDoorway(owner) && EnvelopeArt()?.HomeDoorTile(hinge) is Tile homeDoor)
+            {
+                art = homeDoor;
+                wildNative = true;
+            }
             Tile grovelandsArt = null;
             bool grovelandsNative = grovelands != null && grovelands.TryResolveForeground(zone, x, y, owner, out grovelandsArt);
             if (grovelandsNative) art = grovelandsArt;
@@ -2009,6 +2016,11 @@ namespace CavesOfOoo.Rendering
         private FlatPixelSillEnvelopeCatalog SillEnvelopeArtFor(Zone zone)
         {
             if (!FlatPixelSillEnvelopeCatalog.IsSupportedZone(zone)) return null;
+            return EnvelopeArt();
+        }
+
+        private FlatPixelSillEnvelopeCatalog EnvelopeArt()
+        {
             if (_sillEnvelopeArt == null && _loadOptionalResources)
             {
                 if (_glyphFallback == null) _glyphFallback = new FlatPixelFallbackCatalog();

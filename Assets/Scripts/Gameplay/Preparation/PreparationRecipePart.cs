@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CavesOfOoo.Core.Inventory;
 namespace CavesOfOoo.Core
 {
@@ -33,14 +34,14 @@ namespace CavesOfOoo.Core
             e.Handled = true; return false;
         }
         /// <summary>
-        /// Every authored preparation recipe, as (id, material, units, product), and the
+        /// Every authored preparation recipe, as (id, material, units, product, optional partner), and the
         /// resale note for one of them. Public only so the shipped content can be audited
         /// from a test: a recipe may destroy resale worth, but the row has to say so.
         /// </summary>
-        public static System.Collections.Generic.IEnumerable<(string Id, string Material, int Units, string Product)> AuthoredRecipes()
+        public static System.Collections.Generic.IEnumerable<(string Id, string Material, int Units, string Product, string Partner)> AuthoredRecipes()
         {
             foreach (var recipe in PreparationRecipeService.Recipes)
-                yield return (recipe.Id, recipe.Input, recipe.Units, recipe.Output);
+                yield return (recipe.Id, recipe.Input, recipe.Units, recipe.Output, recipe.Partner);
         }
 
         /// <summary>The product's base worth as the recipe list reads it: from the blueprint, building nothing.</summary>
@@ -88,9 +89,36 @@ namespace CavesOfOoo.Core
                 && !PreparationRecipeService.StorageFits(actor, ParentEntity, recipe))
                 row = actions.AddDisabled(recipe.Id, recipe.Text, "over-capacity",
                     "Make room for the finished container.", '\0', 18);
+            else if (recipe.Partner != null)
+            {
+                var partners = actor.GetPart<InventoryPart>().Objects.Where(item => item?.BlueprintName == recipe.Partner
+                    && PreparationRecipeService.UsableStock(actor, item)).ToList();
+                if (!PreparationRecipeService.UsableStock(actor, ParentEntity))
+                    row = actions.AddDisabled(recipe.Id, recipe.Text, "reserved", "Use unclaimed materials from your pack.", '\0', 18);
+                else if (partners.Count == 0)
+                    row = actions.AddDisabled(recipe.Id, recipe.Text, "missing-partner",
+                        "Carry 1 usable " + MaterialProcessActions.Label(SeedPart.Factory, recipe.Partner) + ".", '\0', 18);
+                else
+                {
+                    var output = PackRecipeEffects.FromBlueprint(SeedPart.Factory, recipe.Output);
+                    foreach (var partner in partners)
+                    {
+                        string name = StorageLabels.ChoiceName(partner, includeStackCount: false);
+                        var choice = actions.AddAction(recipe.Id, recipe.Text, "PrepareRecipe|" + recipe.Id + "|"
+                            + PreparationActions.Escaped(partner), '\0', 18).WithRecipePartner(partner);
+                        if (partners.Count > 1) choice.WithRecipeVariant(name);
+                        choice.AsRecipe(recipe.Category, MaterialProcessActions.Label(SeedPart.Factory, recipe.Output),
+                            effects: output.Details, highlights: output.Highlights, purpose: output.Purpose,
+                            instructions: $"Use {recipe.Units} × {StorageLabels.ChoiceName(ParentEntity, false)} and 1 × {name} from your pack. The result goes in your pack. 1 turn."
+                                + PreparationRecipeService.ResaleNote(recipe, SeedPart.Factory, ParentEntity, partner));
+                    }
+                    return;
+                }
+            }
             else
                 row = actions.AddAction(recipe.Id, recipe.Text, "PrepareRecipe|" + recipe.Id, '\0', 18);
-            string instructions = "Uses " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(ParentEntity) + "."
+            string instructions = "Uses " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(ParentEntity)
+                + (recipe.Partner == null ? "" : " and 1 " + MaterialProcessActions.Label(SeedPart.Factory, recipe.Partner)) + "."
                 + (recipe.Still ? " Work beside an alchemy still." : recipe.Forge ? " Fire it at a working forge." : "")
                 + PreparationRecipeService.ResaleNote(recipe, SeedPart.Factory, ParentEntity);
             var preview = PackRecipeEffects.FromBlueprint(SeedPart.Factory, recipe.Output);
@@ -105,6 +133,7 @@ namespace CavesOfOoo.Core
         internal const string CampBoxRecipe = "make_camp_box";
         internal const string FieldSatchelRecipe = "make_field_satchel";
         internal const string WoodenChestRecipe = "make_wooden_chest";
+        internal const string DoorRecipe = "make_timber_door";
         internal const string PanelRecipe = "make_timber_wall";
         internal const string WoodenHoeRecipe = "make_wooden_hoe";
         internal const string CastNetRecipe = "weave_cast_net";
@@ -113,10 +142,10 @@ namespace CavesOfOoo.Core
 
         internal sealed class Recipe
         {
-            internal readonly string Id, Input, Output, Text; internal readonly int Units; internal readonly bool Still, Forge;
+            internal readonly string Id, Input, Output, Text, Partner; internal readonly int Units; internal readonly bool Still, Forge;
             internal readonly PackRecipeCategory Category;
-            internal Recipe(string id, string input, string output, int units, bool still, string text, PackRecipeCategory category, bool forge = false)
-            { Id = id; Input = input; Output = output; Units = units; Still = still; Text = text; Category = category; Forge = forge; }
+            internal Recipe(string id, string input, string output, int units, bool still, string text, PackRecipeCategory category, bool forge = false, string partner = null)
+            { Id = id; Input = input; Output = output; Units = units; Still = still; Text = text; Category = category; Forge = forge; Partner = partner; }
         }
         internal static readonly Recipe[] Recipes = {
             new Recipe("shape_haft", "SalvagedTimber", "FieldHaftComponent", 1, false, "shape haft: 1 timber, STR cap 1", PackRecipeCategory.WeaponParts),
@@ -125,6 +154,8 @@ namespace CavesOfOoo.Core
             new Recipe(CampBoxRecipe, "SalvagedTimber", CampBoxBlueprint, 4, false, "make camp box · 4 timber", PackRecipeCategory.Storage),
             new Recipe(FieldSatchelRecipe, "KnotflaxCord", "FieldSatchel", 2, false, "weave field satchel · 2 knotflax cord", PackRecipeCategory.Storage),
             new Recipe(WoodenChestRecipe, "SalvagedTimber", "BaseChest", 6, false, "make wooden chest · 6 timber", PackRecipeCategory.Storage),
+            new Recipe(DoorRecipe, "SalvagedTimber", "HingedTimberDoor", 2, false, "make hinged timber door · 2 timber + 1 knotflax cord",
+                PackRecipeCategory.FieldSupplies, partner: "KnotflaxCord"),
             new Recipe(PanelRecipe, "SalvagedTimber", "TimberWallPanel", 1, false, "make timber wall panel · 1 timber", PackRecipeCategory.FieldSupplies),
             new Recipe(WoodenHoeRecipe, "SalvagedTimber", "WoodenHoe", 2, false, "make wooden hoe · 2 timber", PackRecipeCategory.ToolsAndGear),
             new Recipe(CastNetRecipe, "KnotflaxCord", "KnotflaxCastNet", 2, false, "weave cast net · 2 knotflax cord", PackRecipeCategory.ToolsAndGear),
@@ -144,11 +175,13 @@ namespace CavesOfOoo.Core
         /// the player should not have to discover that after spending the material.
         /// Worths, not counter prices: a counter pays a fraction of either.
         /// </summary>
-        internal static string ResaleNote(Recipe recipe, CavesOfOoo.Data.EntityFactory factory, Entity input)
+        internal static string ResaleNote(Recipe recipe, CavesOfOoo.Data.EntityFactory factory, Entity input, Entity partner = null)
         {
             if (recipe == null || factory == null || input == null
                 || input.BlueprintName != recipe.Input || recipe.Units <= 0) return "";
             int material = (input.GetPart<CommercePart>()?.Value ?? 0) * recipe.Units;
+            if (recipe.Partner != null)
+                material += partner?.GetPart<CommercePart>()?.Value ?? BlueprintWorth(factory, recipe.Partner);
             if (!factory.Blueprints.ContainsKey(recipe.Output)) return "";
             int product = BlueprintWorth(factory, recipe.Output);
             if (product == 0)
@@ -190,16 +223,26 @@ namespace CavesOfOoo.Core
 
         internal static bool TryPrepare(Entity actor, PreparationRecipePart part, string id, Zone zone, InventoryTransaction tx)
         {
+            string command = "PrepareRecipe|" + id;
+            var fields = id.Split('|');
+            id = fields[0];
             Recipe recipe = null; foreach (var row in Recipes) if (row.Id == id) { recipe = row; break; }
-            string command = "PrepareRecipe|" + id; var input = part.ParentEntity; var factory = SeedPart.Factory; string authored = part.RecipeIds;
+            var input = part.ParentEntity; var factory = SeedPart.Factory; string authored = part.RecipeIds;
             bool soundTimber = UsesSoundTimber(id);
-            if (recipe == null || !part.Allows(recipe) || recipe.Still && !AlchemyStillPart.IsNearStill(actor, zone)
+            if (recipe == null || fields.Length != (recipe.Partner == null ? 1 : 2) || !part.Allows(recipe) || recipe.Still && !AlchemyStillPart.IsNearStill(actor, zone)
                 || recipe.Forge && !ForgePart.IsNearForge(actor, zone)
                 || soundTimber && !SoundTimberReady(input)
                 || recipe.Category == PackRecipeCategory.Storage && !StorageFits(actor, input, recipe))
                 return PreparationActions.Reject(actor, input, command, "recipe_or_station");
+            var pack = actor?.GetPart<InventoryPart>();
+            var partner = recipe.Partner == null ? null : pack?.Objects.FirstOrDefault(item => item?.BlueprintName == recipe.Partner
+                && !string.IsNullOrEmpty(item.ID) && PreparationActions.Escaped(item) == fields[1]);
+            bool InputsReady() => recipe.Partner == null || partner != null && zone != null
+                && partner.BlueprintName == recipe.Partner && UsableStock(actor, input) && UsableStock(actor, partner)
+                && !LooseStock.ListedInGroundedInventory(zone, partner, actor) && !LooseStock.ListedInGroundedInventory(zone, input, actor)
+                && pack.Objects.Count(i => i?.ID == partner.ID) == 1 && pack.Objects.Count(i => i?.ID == input.ID) == 1;
             bool prepared = PreparationActions.Transform(actor, input, zone, factory, tx, command, recipe.Units, new[] { recipe.Output },
-                () => SeedPart.Factory == factory && part.RecipeIds == authored && part.Allows(recipe) && (!recipe.Still || AlchemyStillPart.IsNearStill(actor, zone))
+                () => InputsReady() && SeedPart.Factory == factory && part.RecipeIds == authored && part.Allows(recipe) && (!recipe.Still || AlchemyStillPart.IsNearStill(actor, zone))
                     && (!recipe.Forge || ForgePart.IsNearForge(actor, zone)) && (!soundTimber || SoundTimberReady(input)),
                 (product, _) => recipe.Id switch
                 {
@@ -208,8 +251,9 @@ namespace CavesOfOoo.Core
                     "make_tonic_flask" or "make_clay_flask" => BrewingService.EmptyVessel(product),
                     CastNetRecipe => product.GetPart<CastNetPart>()?.ParentEntity == product
                         && product.GetPart<StackerPart>() is { StackCount: 1 },
-                    PanelRecipe => PackableFixturePart.IsStructure(product)
-                        && product.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 1 }
+                    PanelRecipe or DoorRecipe => PackableFixturePart.IsStructure(product)
+                        && PackableFixturePart.IsDoorway(product) == (id == DoorRecipe) && !product.HasPart<DoorPart>()
+                        && product.GetPart<PhysicsPart>() is { Takeable: true, Solid: false } physics && physics.Weight == recipe.Units
                         && product.GetPart<DestructiblePart>() is { Gone: false, HP: > 0 }
                         && !product.HasTag("Solid") && !product.HasTag("Wall")
                         && !product.HasPart<InstallationMarkerPart>() && !product.HasPart<StackerPart>(),
@@ -239,13 +283,14 @@ namespace CavesOfOoo.Core
                     _ => product.HasPart<WeaponComponentPart>()
                 },
                 // Says what was made. It said only "You prepare 4 salvaged timber." (seen in play, 2026-12-12).
-                "You prepare " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(input) + MadeNote(factory, recipe.Output) + ".");
+                "You prepare " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(input) + (partner == null ? "" : " and 1 " + InventoryPart.GetUnitDisplayName(partner))
+                    + MadeNote(factory, recipe.Output) + ".", partner);
             if (prepared && id == WoodenHoeRecipe && GuidedLesson.KnowsHoe(actor))
                 tx.AfterCommit(() => GuidedLesson.Accomplish(actor, GuidedLesson.Workbench));
             return prepared;
         }
 
-        internal static bool UsesSoundTimber(string id) => id is PanelRecipe or GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe or WoodenHoeRecipe;
+        internal static bool UsesSoundTimber(string id) => id is DoorRecipe or PanelRecipe or GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe or WoodenHoeRecipe;
 
         private static bool EmptyCarriedStorage(Entity product) => CarriedStorage.IsEligible(product)
             && product.GetPart<ContainerPart>() is { MaxItems: > 0, Contents: { Count: 0 } };
@@ -259,6 +304,14 @@ namespace CavesOfOoo.Core
             long spent = (long)HandlingService.GetWeight(material) * recipe.Units;
             return weight > 0 && CarriedStorage.FitsCombinedLoad(pack, weight, removedWeight: spent);
         }
+
+        internal static bool AssemblyStock(Entity item) => item != null && LooseStock.IsFree(item)
+            && !item.HasPart<RentalPart>() && !item.HasTag("Rentable") && !CraftingMarkPart.IsMarked(item)
+            && item.GetPart<ReserveYieldPart>() is not { Released: false } && SoundTimberReady(item);
+
+        internal static bool UsableStock(Entity actor, Entity item) => AssemblyStock(item)
+            && !string.IsNullOrEmpty(item.ID) && PreparationActions.Carried(actor, item)
+            && actor.GetPart<InventoryPart>().CanConsumeOne(item);
 
         internal static bool SoundTimberReady(Entity input) => !input.HasEffect<BrokenEffect>()
             && !input.HasEffect<CharredEffect>() && !input.HasEffect<BurningEffect>()

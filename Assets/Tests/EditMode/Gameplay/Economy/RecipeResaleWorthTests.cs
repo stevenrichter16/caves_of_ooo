@@ -27,7 +27,7 @@ namespace CavesOfOoo.Tests
                 int inUnit = Worth(recipe.Material), outWorth = Worth(recipe.Product);
                 Assert.GreaterOrEqual(inUnit, 0, $"{recipe.Id}: the material blueprint {recipe.Material} must exist");
                 Assert.GreaterOrEqual(outWorth, 0, $"{recipe.Id}: the product blueprint {recipe.Product} must exist");
-                int material = inUnit * recipe.Units, delta = outWorth - material;
+                int material = inUnit * recipe.Units + (recipe.Partner == null ? 0 : Worth(recipe.Partner)), delta = outWorth - material;
                 if (outWorth == 0) unsellable++; else if (delta < 0) losses++; else if (delta > 0) gains++; else flat++;
                 TestContext.WriteLine($"{recipe.Id,-22} {recipe.Material,-16} {recipe.Units,2} {material,4}"
                     + $" {recipe.Product,-24} {outWorth,4} {delta,6}");
@@ -48,7 +48,7 @@ namespace CavesOfOoo.Tests
                 var stacker = stack.GetPart<StackerPart>();
                 if (stacker != null) stacker.StackCount = recipe.Units;
                 string note = PreparationRecipePart.ResaleNoteFor(recipe.Id, Factory, stack);
-                int material = Worth(recipe.Material) * recipe.Units, product = Worth(recipe.Product);
+                int material = Worth(recipe.Material) * recipe.Units + (recipe.Partner == null ? 0 : Worth(recipe.Partner)), product = Worth(recipe.Product);
                 TestContext.WriteLine($"{recipe.Id,-22} {material,3} -> {product,3}  \"{note.Trim()}\"");
                 string stock = material == 1 ? "1 dram of material becomes" : material + " drams of material become";
                 if (product == 0 && material > 0) Assert.That(note, Does.Contain("No counter buys this one"));

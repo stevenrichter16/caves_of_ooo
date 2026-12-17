@@ -107,6 +107,10 @@ namespace CavesOfOoo.Rendering
             return groundTile != null || foregroundTile != null;
         }
 
+        internal Tile HomeDoorTile(DoorPart door)
+            => !disposed && envelope != null && door != null
+                ? envelope[16 + (door.QuarterTurns & 1) * 2 + (door.IsClosed ? 0 : 1)] : null;
+
         public bool TryResolveForeground(Zone zone, int x, int y, Entity owner, out Tile tile)
         {
             tile = null;

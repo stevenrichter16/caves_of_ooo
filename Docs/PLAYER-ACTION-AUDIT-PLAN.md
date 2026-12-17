@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · A hinged workshop door
+
+A full pack used to leave me choosing between a gap and a wall I could not carry away. Two salvaged timber and one knotflax cord now make a hinged door. I crossed both ways at 39/39, recovered my brace and moved the same door back into my pack after making space. The brace still takes a trip through Everything here. [Private play and limits](Verification/MachineSystems/HousingDoor20261217/README.md).
+
 ## December 17 · A movable wall at the workshop
 
 Salvaged timber offered no portable wall. Craft with now makes one from a single sound timber. On the same site, an empty flask reached the chosen square with the wall carried and fell at the traveler’s feet with it standing. A dropped panel could be walked over, retrieved and set down again. A lit hearth restricted the first placement. Taking it up exposed a usable square. A single panel leaves a way around it. Doors and rooms remain open. [Sill playtest](Verification/MachineSystems/HousingPanel20261216/README.md).
