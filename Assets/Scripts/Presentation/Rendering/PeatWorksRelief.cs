@@ -51,7 +51,8 @@ namespace CavesOfOoo.Rendering
         {
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
-            copse=IsCopse(zone.ZoneID);
+            marsh=IsMarsh(zone.ZoneID);
+            copse=marsh && IsCopse(zone.ZoneID);
             if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
             {
                 wornLanes = null;
@@ -59,7 +60,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || copse) wornLanes = null;
+            else if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -200,13 +201,13 @@ namespace CavesOfOoo.Rendering
             }
             else if (JoinedBank(zone,x,y,flat.Owner) is int bank)
                 front=At(bank);
-            else if (front && copse && FerryBody(flat.Owner) is int prop)
+            else if (front && marsh && FerryBody(flat.Owner) is int prop)
                 front=At(prop);
-            else if (front && copse && HasBeam(flat.Owner))
+            else if (front && marsh && HasBeam(flat.Owner))
                 front=At(PeatWorksPalette.Beam);
-            else if (front && copse && flat.NativeForeground && CopseFrog(flat.Owner) is int frog)
+            else if (front && marsh && flat.NativeForeground && CopseFrog(flat.Owner) is int frog)
                 front=At(frog);
-            else if (front && (zone.ZoneID==OilCut || copse && !FlatPixelSoddenFrogsCatalog.HasKnownRole(flat.Owner)) && CutSubject(zone,flat.Owner) is int field)
+            else if (front && (zone.ZoneID==OilCut || marsh && !FlatPixelSoddenFrogsCatalog.HasKnownRole(flat.Owner)) && CutSubject(zone,flat.Owner) is int field)
                 front=At(field);
             else if (flat.NativeForeground && front)
             {
@@ -250,7 +251,7 @@ namespace CavesOfOoo.Rendering
                         break;
                 }
             }
-            if (copse && flat.RepresentedAcid)
+            if (marsh && flat.RepresentedAcid)
             {
                 if (flat.Owner?.BlueprintName=="AcidPool") front=At(AcidFrame(zone,x,y));
                 else if (Frame(detail,acidPond,out _))
@@ -368,7 +369,7 @@ namespace CavesOfOoo.Rendering
                     return entry = (Source.Tree, 1f);
                 if (owner.BlueprintName == "Reeds" && Native(zone,x,y,owner))
                     return entry = (Source.Reeds, 1f);
-                if (copse && owner.BlueprintName is "Campfire" or "BoatHookPost")
+                if (marsh && owner.BlueprintName is "Campfire" or "BoatHookPost")
                 {
                     var shape=FerryBody(owner);
                     if (shape==PeatWorksPalette.LandingPost) return entry=(Source.Mooring,1f);
@@ -444,9 +445,9 @@ namespace CavesOfOoo.Rendering
             if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && QuayProp(zone,owner) is int fixture)
                 return At(fixture).sprite;
             if (JoinedBank(zone,x,y,owner) is int bank) return At(bank).sprite;
-            bool woods=IsCopse(zone.ZoneID);
-            if (woods && CopsePortrait(zone,owner,x,y) is int portrait) return At(portrait).sprite;
-            if ((zone.ZoneID==OilCut || woods) && CutSubject(zone,owner) is int field) return At(field).sprite;
+            bool wild=IsMarsh(zone.ZoneID);
+            if (wild && MarshPortrait(zone,owner,x,y) is int portrait) return At(portrait).sprite;
+            if ((zone.ZoneID==OilCut || wild) && CutSubject(zone,owner) is int field) return At(field).sprite;
             if (ShelterFurniture(zone,owner,x,y) is int furniture) return At(furniture).sprite;
             return null;
         }

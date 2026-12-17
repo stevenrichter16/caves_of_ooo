@@ -6,7 +6,14 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksRelief
     {
-        bool copse;
+        bool copse,marsh;
+
+        // These are open peat and reed banks. Raised causeways have a separate
+        // board atlas. The travel catalog still owns zone and lair admission.
+        static bool IsMarsh(string id)
+            => id!=OilCut && SoddenCompositionPlan.IsWildernessZone(id) && !SoddenDistrictPlan.IsSupportedZone(id)
+                && FormationSelector.For(BiomeType.Sodden,id) is Formation.DrownedCopse or Formation.ReedMaze
+                    or Formation.OpenMire or Formation.PeatCuts or Formation.BogFace;
         readonly Texture2D acidPond=Resources.Load<Texture2D>("Sprites/Environment/acid_pond");
 
         // This only identifies a formation. Supports still checks the real
@@ -100,11 +107,12 @@ namespace CavesOfOoo.Rendering
             };
         }
 
-        static int? CopsePortrait(Zone zone,Entity owner,int x,int y)
+        static int? MarshPortrait(Zone zone,Entity owner,int x,int y)
         {
             if (FerryBody(owner) is int prop) return prop;
             if (HasBeam(owner)) return PeatWorksPalette.Beam;
-            if (owner.BlueprintName=="DeadTree" && Native(zone,x,y,owner)) return Wood(x,y)+4;
+            if (owner.BlueprintName=="DeadTree" && Native(zone,x,y,owner))
+                return IsCopse(zone.ZoneID) ? Wood(x,y)+4 : Snag(x,y)+PeatWorksPalette.Root;
             if (owner.BlueprintName=="AcidPool" && AcidAt(zone,x,y)) return AcidFrame(zone,x,y);
             return CopseFrog(owner);
         }

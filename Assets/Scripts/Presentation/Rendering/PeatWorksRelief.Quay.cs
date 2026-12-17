@@ -10,8 +10,8 @@ namespace CavesOfOoo.Rendering
         internal static bool Supports(Zone zone)
         {
             if (zone?.ZoneID != SumpholdCompositionPlan.ZoneID)
-                return (SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID) || zone?.ZoneID == OilCut || IsCopse(zone?.ZoneID))
-                    && FlatPixelSoddenTravelCatalog.IsSupportedZone(zone);
+                return FlatPixelSoddenTravelCatalog.IsSupportedZone(zone)
+                    && (SoddenDistrictPlan.IsSupportedZone(zone.ZoneID) || zone.ZoneID==OilCut || IsMarsh(zone.ZoneID));
             if (!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return false;
             var map=WorldLocationContext.For(zone).WorldMap;
             return map.GetBiome(15,6)==BiomeType.Spread && AreaCompositionScope.IsSumpholdSite(map.GetPOI(15,6));

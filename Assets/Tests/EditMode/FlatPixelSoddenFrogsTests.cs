@@ -51,6 +51,30 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(new Rect(0,0,16,h),tile.sprite.rect);Assert.AreEqual(new Vector2(8,h/2f),tile.sprite.pivot);Assert.AreEqual(16,tile.sprite.pixelsPerUnit);
             Assert.AreEqual(new Vector2(1,h/16f),(Vector2)tile.sprite.bounds.size);Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);Assert.AreEqual(TileFlags.None,tile.flags);
         }
+        // The catalog still supplies the native species. The open mire paints
+        // a regional frame on top, shared with Examine, including at twilight.
+        Tile Submitted(Paint paint,string name)
+        {
+            var tile=paint.At(X,Y);
+            if(zone.ZoneID!="Overworld.18.8.0"){Native(tile,name);return tile;}
+            Assert.NotNull(tile);var sprite=tile.sprite;Assert.NotNull(sprite);
+            Assert.AreEqual("Peat Works relief",sprite.texture.name);
+            var palette=typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.PeatWorksPalette");
+            int Index(string key)=>(int)palette.GetField(key,S).GetRawConstantValue();
+            var rect=sprite.rect;
+            int slot=(int)rect.y/24*(sprite.texture.width/16)+(int)rect.x/16;
+            Assert.AreEqual(Index(name=="Reedfrog"?"ReedFrog":name=="Bandfrog"?"Banded":"Gin"),slot%Index("Count"),name);
+            Assert.AreEqual(new Vector2(16,24),rect.size);Assert.AreEqual(new Vector2(8,12),sprite.pivot);
+            Assert.AreEqual(16,sprite.pixelsPerUnit);Assert.AreEqual(new Vector2(1,1.5f),(Vector2)sprite.bounds.size);
+            Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);Assert.AreEqual(TileFlags.None,tile.flags);
+            return tile;
+        }
+        static void SamePortrait(Tile tile,ExaminePortrait portrait)
+        {
+            var t=tile.sprite.texture;var r=tile.sprite.rect;
+            Assert.AreSame(t,portrait.Texture);Assert.False(portrait.IsModel);
+            Assert.AreEqual(new Rect(r.x/t.width,r.y/t.height,r.width/t.width,r.height/t.height),portrait.Uv);
+        }
         Tile NativeOwner(Entity e,Texture2D texture=null)
         {var c=zone.GetEntityCell(e);Assert.NotNull(c);var v=View(c.X,c.Y);Assert.AreSame(e,v.Owner);Assert.True(v.NativeForeground);Native(v.ForegroundTile,e.BlueprintName,texture);return v.ForegroundTile;}
         static Type ArtType(){var t=typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.FlatPixelSoddenFrogsCatalog");Assert.NotNull(t,"Missing Sodden frogs adapter");return t;}
@@ -80,8 +104,8 @@ namespace CavesOfOoo.Tests
                 zone=Attach(id);var e=Add(name);var viewer=Add("Player",X-1,Y);NativeOwner(e);
                 using(var paint=new Paint(world,zone))using(var portraits=Portraits())
                 {
-                    paint.Step();Native(paint.At(X,Y),name);Assert.AreEqual(Color.white,paint.Tint(X,Y));Assert.AreEqual(Matrix4x4.identity,paint.Transform(X,Y));
-                    var p=portraits.GetPortrait(Document(e,viewer),paint.Renderer);Assert.AreSame(Resource(name),p.Texture);Assert.False(p.IsModel);Assert.AreEqual(new Rect(0,0,1,1),p.Uv);
+                    paint.Step();var frame=Submitted(paint,name);Assert.AreEqual(Color.white,paint.Tint(X,Y));Assert.AreEqual(Matrix4x4.identity,paint.Transform(X,Y));
+                    SamePortrait(frame,portraits.GetPortrait(Document(e,viewer),paint.Renderer));
                 }
             }
         }
@@ -98,7 +122,7 @@ namespace CavesOfOoo.Tests
                 var stock=inv.Objects.ToArray();int goals=brain.GoalCount;var probe=new Probe();e.AddPart(probe);
                 using(var paint=new Paint(world,zone))using(var portraits=Portraits())
                 {
-                    paint.Step();int renders=probe.Renders;for(int i=0;i<3;i++){Assert.AreSame(body,NativeOwner(e));Assert.AreSame(Resource(name),portraits.GetPortrait(Document(e,player),paint.Renderer).Texture);}
+                    paint.Step();int renders=probe.Renders;for(int i=0;i<3;i++){Assert.AreSame(body,NativeOwner(e));SamePortrait(Submitted(paint,name),portraits.GetPortrait(Document(e,player),paint.Renderer));}
                     Assert.AreEqual(renders,probe.Renders);Assert.Zero(probe.ServiceQueries);Assert.AreEqual(goals,brain.GoalCount);CollectionAssert.AreEqual(stock,inv.Objects);Assert.AreSame(e,sword.GetPart<PhysicsPart>().Equipped);
                 }
             }
@@ -169,12 +193,12 @@ namespace CavesOfOoo.Tests
         {
             foreach(var name in Names)
             {
-                zone=Attach("Overworld.18.8.0");var e=Add(name);var body=NativeOwner(e);var effects=new StatusEffectsPart();e.AddPart(effects);var probe=new Probe();e.AddPart(probe);
+                zone=Attach("Overworld.18.8.0");var e=Add(name);NativeOwner(e);var effects=new StatusEffectsPart();e.AddPart(effects);var probe=new Probe();e.AddPart(probe);
                 using(var paint=new Paint(world,zone))using(var portraits=Portraits())
                 {
-                    paint.Step();var wet=new WetEffect();Assert.True(effects.ForceApplyEffect(wet,null,zone));Assert.AreEqual("&B",effects.GetRenderColorOverride());int before=probe.Renders;
+                    paint.Step();var body=Submitted(paint,name);var wet=new WetEffect();Assert.True(effects.ForceApplyEffect(wet,null,zone));Assert.AreEqual("&B",effects.GetRenderColorOverride());int before=probe.Renders;
                     paint.Dirty(X,Y);paint.Step();Assert.AreSame(body,paint.At(X,Y));Assert.AreEqual(QudColorParser.Parse("&B"),paint.Tint(X,Y));Assert.AreEqual(before+1,probe.Renders);
-                    Assert.AreSame(Resource(name),portraits.GetPortrait(Document(e),paint.Renderer).Texture);NativeOwner(e);paint.Dirty(X+1,Y);paint.Step();Assert.AreEqual(before+1,probe.Renders);
+                    SamePortrait(body,portraits.GetPortrait(Document(e),paint.Renderer));NativeOwner(e);paint.Dirty(X+1,Y);paint.Step();Assert.AreEqual(before+1,probe.Renders);
                     Assert.True(effects.RemoveEffect(wet));paint.Dirty(X,Y);paint.Step();Assert.AreSame(body,paint.At(X,Y));Assert.AreEqual(Color.white,paint.Tint(X,Y));
                 }
             }
@@ -198,11 +222,12 @@ namespace CavesOfOoo.Tests
                 zone=Attach("Overworld.18.8.0");var e=Add(name);var footprint=new SpatialFootprintPart{CellsRaw="0,0"};e.AddPart(footprint);var body=NativeOwner(e);
                 using(var paint=new Paint(world,zone))using(var portraits=Portraits())
                 {
-                    paint.Step();var doc=Document(e);Assert.AreSame(Resource(name),portraits.GetPortrait(doc,paint.Renderer).Texture);
+                    paint.Step();var doc=Document(e);var frame=Submitted(paint,name);SamePortrait(frame,portraits.GetPortrait(doc,paint.Renderer));
                     Assert.True(zone.TryChangeFootprint(e,"0,0;1,0"));footprint.CellsRaw="0,0";
-                    Assert.False(View().NativeForeground);Assert.AreNotSame(Resource(name),portraits.GetPortrait(doc,paint.Renderer).Texture);
+                    Assert.False(View().NativeForeground);var stale=portraits.GetPortrait(doc,paint.Renderer);
+                    Assert.AreNotSame(Resource(name),stale.Texture);Assert.AreNotSame(frame.sprite.texture,stale.Texture);
                     using(var art=Construct(Resource("Reedfrog"),Resource("Bandfrog"),Resource("GinFrog")))Assert.False(Resolve(art)(e,out _));
-                    Assert.True(zone.TryChangeFootprint(e,"0,0"));Assert.AreSame(body,NativeOwner(e));Assert.AreSame(Resource(name),portraits.GetPortrait(doc,paint.Renderer).Texture);
+                    Assert.True(zone.TryChangeFootprint(e,"0,0"));Assert.AreSame(body,NativeOwner(e));SamePortrait(frame,portraits.GetPortrait(doc,paint.Renderer));
                 }
             }
         }
@@ -212,18 +237,18 @@ namespace CavesOfOoo.Tests
             var e=Add(name);var spawner=e.GetPart<CorpsePart>();Assert.NotNull(spawner);Assert.AreEqual(100,spawner.CorpseChance);Assert.AreEqual("CreatureCorpse",spawner.CorpseBlueprint);spawner.TestRng=new System.Random(65);
             using(var paint=new Paint(world,zone))using(var portraits=Portraits())
             {
-                paint.Step();var body=paint.At(X,Y);Native(body,name);var doc=Document(e);int hp=e.GetStat("Hitpoints").BaseValue;
+                paint.Step();NativeOwner(e);var body=Submitted(paint,name);var doc=Document(e);int hp=e.GetStat("Hitpoints").BaseValue;
                 Assert.AreEqual(Color.white,paint.Tint(X,Y));var probe=new Probe();e.AddPart(probe);
                 CombatSystem.ApplyDamage(e,1,null,zone);Assert.AreEqual(hp-1,e.GetStat("Hitpoints").BaseValue);
                 for(int frame=0;frame<3;frame++)
                 {
-                    int before=probe.Renders;NativeOwner(e);Assert.AreSame(Resource(name),portraits.GetPortrait(doc,paint.Renderer).Texture);Assert.AreEqual(before,probe.Renders);
+                    int before=probe.Renders;NativeOwner(e);SamePortrait(body,portraits.GetPortrait(doc,paint.Renderer));Assert.AreEqual(before,probe.Renders);
                     paint.Dirty(X,Y);paint.Step();Assert.AreSame(body,paint.At(X,Y));Assert.AreEqual(QudColorParser.Parse("&R"),paint.Tint(X,Y),name+" damage frame "+frame);Assert.AreEqual(before+1,probe.Renders);
                     paint.Dirty(X+1,Y);paint.Step();Assert.AreEqual(before+1,probe.Renders,"Neighbor reclaim must not consume another flash.");
                 }
                 paint.Dirty(X,Y);paint.Step();Assert.AreSame(body,paint.At(X,Y));Assert.AreEqual(Color.white,paint.Tint(X,Y));
                 CombatSystem.ApplyDamage(e,e.GetStat("Hitpoints").BaseValue,null,zone);paint.Step();Assert.IsNull(zone.GetEntityCell(e));var corpse=spawner.CreatedCorpse;Assert.NotNull(corpse);Assert.AreEqual("CreatureCorpse",corpse.BlueprintName);Assert.AreEqual(name,corpse.GetProperty("SourceBlueprint"));
-                Assert.False(ExamineDocumentBuilder.IsCurrentSubject(doc));Assert.IsNull(portraits.GetPortrait(doc,paint.Renderer).Texture);Assert.AreNotSame(Resource(name),paint.At(X,Y)?.sprite?.texture);
+                Assert.False(ExamineDocumentBuilder.IsCurrentSubject(doc));Assert.IsNull(portraits.GetPortrait(doc,paint.Renderer).Texture);Assert.AreNotSame(body,paint.At(X,Y));Assert.AreNotSame(Resource(name),paint.At(X,Y)?.sprite?.texture);
                 using(var a=Construct(Resource("Reedfrog"),Resource("Bandfrog"),Resource("GinFrog")))Assert.False(Resolve(a)(corpse,out _));
             }
         }
@@ -259,7 +284,7 @@ namespace CavesOfOoo.Tests
             int hp=frog.GetStatValue("Hitpoints"),attackerHP=attacker.GetStatValue("Hitpoints");
             using(var paint=new Paint(world,zone))using(var portraits=Portraits())
             {
-                paint.Step();int renders=probe.Renders;for(int i=0;i<3;i++){Assert.AreSame(body,NativeOwner(frog));Assert.AreSame(Resource("Bandfrog"),portraits.GetPortrait(Document(frog),paint.Renderer).Texture);}
+                paint.Step();int renders=probe.Renders;for(int i=0;i<3;i++){Assert.AreSame(body,NativeOwner(frog));SamePortrait(Submitted(paint,"Bandfrog"),portraits.GetPortrait(Document(frog),paint.Renderer));}
                 Assert.AreEqual(renders,probe.Renders);Assert.Zero(probe.ServiceQueries);Assert.AreEqual(hp,frog.GetStatValue("Hitpoints"));Assert.AreEqual(attackerHP,attacker.GetStatValue("Hitpoints"));
                 CombatSystem.ApplyDamage(frog,new Damage(1),attacker,zone);Assert.AreEqual(hp-1,frog.GetStatValue("Hitpoints"));Assert.AreEqual(attackerHP-2,attacker.GetStatValue("Hitpoints"));Assert.AreSame(body,NativeOwner(frog));
                 Assert.True(zone.MoveEntity(attacker,X-3,Y));CombatSystem.ApplyDamage(frog,new Damage(1),attacker,zone);
