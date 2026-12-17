@@ -1,3 +1,7 @@
+## December 17 · Refit a corner
+
+Two refusals in one Sill repair now give different advice. After the corner and the last straight panel, Continue kept the room enclosed. The visible detour rule still applies. Next check the supplies reported for two named camps in one area. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).
+
 ## December 17 · Build with panels
 
 Repeated wall placement starts from the selected pack panel. The player built a corner, saved, returned, bumped the wall, lifted a piece and replaced it. Confirming twice on the same square did not use a second panel. The first mouse run failed with legacy pointer state. Matching the pack’s pointer source fixed the east and southeast clicks. Revisit the northwest corner refusal separately. Travel between two named sites, kits, visits and paid processing remain open. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).

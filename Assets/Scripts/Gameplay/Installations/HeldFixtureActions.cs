@@ -299,6 +299,46 @@ namespace CavesOfOoo.Core
                 return true;
             }
 
+            // Only suggest a next attempt. Neither a lift nor an open door proves a detour.
+            string RefitHint(Cell target)
+            {
+                Entity At(int x, int y)
+                {
+                    var cell = zone.GetCell(origin.X + x, origin.Y + y);
+                    if (!RouteWorkMenu.Visible(cell)) return null;
+                    foreach (var e in cell.Occupants)
+                        if (PackableFixturePart.IsStructure(e) && e.GetPart<InstallablePart>()?.State == InstallablePart.Installed
+                            && WorldResourceActions.DisclosedGroundOccupant(e, zone, cell))
+                            return e;
+                    return null;
+                }
+                bool Panel(Entity e) => e != null && !PackableFixturePart.IsDoorway(e);
+                bool Removable(Entity e) => IsPlayerHeld(e) && CanLift(actor, e);
+                int dx = target.X - origin.X, dy = target.Y - origin.Y;
+                if (dx != 0 && dy != 0)
+                {
+                    var vertical = At(0, dy);
+                    var horizontal = At(dx, 0);
+                    if (!Panel(vertical) || !Panel(horizontal)) return null;
+                    string side = Removable(vertical) ? SoundingRodPart.Bearing(0, dy)
+                        : Removable(horizontal) ? SoundingRodPart.Bearing(dx, 0) : null;
+                    return side == null ? null : $"Try taking up the {side} panel. Fit the corner first.";
+                }
+
+                // A straight gap flanked by a panel and a closed door within reach.
+                var a = At(dx - dy, dy + dx);
+                var b = At(dx + dy, dy - dx);
+                var door = Panel(a) ? b : Panel(b) ? a : null;
+                if (!PackableFixturePart.IsDoorway(door) || !IsPlayerHeld(door)
+                    || door.GetPart<DoorPart>() is not { IsClosed: true } hinge || !hinge.CanOperate(actor, zone)) return null;
+                var at = zone.GetEntityCell(door);
+                // A visible obstruction is a poor suggestion. Hidden cargo must not change a preview.
+                if (at.Occupants.Any(e => e != door && !DoorPart.IsBareGround(e)
+                    && WorldResourceActions.DisclosedGroundOccupant(e, zone, at))) return null;
+                string bearing = SoundingRodPart.Bearing(at.X - origin.X, at.Y - origin.Y);
+                return $"Try opening the {bearing} door to see a way around.";
+            }
+
             public string Quote(Cell cell, out string reason)
             {
                 reason = "Choose a visible square beside you.";
@@ -306,7 +346,12 @@ namespace CavesOfOoo.Core
                     || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1 || !Current(actor, zone)) return null;
                 var def = PackableFixtureRegistry.Get(Piece.GetPart<PackableFixturePart>().Kind);
                 var result = PlacementCheck.Evaluate(WorldLocationContext.For(zone), zone, cell.X, cell.Y, def.Spec, Piece, requireVisibleIntake: true);
-                if (!result.Ok) { reason = Reason(result.First, def); return null; }
+                if (!result.Ok)
+                {
+                    reason = result.First == PlacementCheck.Passage ? RefitHint(cell) : null;
+                    reason ??= Reason(result.First, def);
+                    return null;
+                }
                 reason = null;
                 return SetDownCommand(zone, origin, cell.X, cell.Y, Piece);
             }

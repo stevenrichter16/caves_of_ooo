@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Refit a corner
+
+I took out a corner and could not tell how to put it back. Build now suggests a specific panel to lift and, for a straight gap, a door to try. Red no longer says to confirm placement. In Sill the two refusals spent nothing. Lifting one piece, fitting two, opening and closing cost five turns. Opening before lifting also worked. C still works. Other shapes may give only the usual warning. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).
+
 ## December 17 · Build with panels
 
 Building a corner meant choosing one direction from the pack and reopening it or using C again for the next panel. Build with panels keeps the cursor active. In Sill, northwest, north and west cost three turns and exactly three pieces. A held controller button placed one piece. Clicking occupied ground spent nothing. Recovered panels kept their identities. C remains available. A blocked corner still needs a visible way around it. The fieldwork check now compares the full registered fixture set with the blueprints and checks loose and standing versions, including both new structures. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).

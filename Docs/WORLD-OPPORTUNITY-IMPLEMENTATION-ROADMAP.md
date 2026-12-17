@@ -1,3 +1,7 @@
+## December 17 · Refit a corner
+
+A removable panel can make room to fit a corner. A door beside the remaining gap can reveal a way around it. These are local options. Only the normal placement check can approve the next piece. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).
+
 ## December 17 · Build with panels
 
 The first shelter corner can be built from inside using three actual boards in three turns. Repositioning the cursor, an occupied square and cancellation cost nothing. The same parts were still there after Continue. A recovered piece and an unused one can serve in the same run. The cursor never substitutes a door or an unselected label. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).

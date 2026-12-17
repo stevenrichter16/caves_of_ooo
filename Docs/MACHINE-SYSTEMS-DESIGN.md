@@ -1,3 +1,7 @@
+## December 17 · Refit a corner
+
+The builder can suggest lifting a neighboring panel or opening a door. It uses visible installed pieces, actual carry capacity and the normal door permission. It never speculates about a path behind the door. The physical placement check, save format and machine dependencies stay the same. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).
+
 ## December 17 · Build with panels
 
 Repeated construction uses the direct placement rules and command for each physical piece. The builder pins the selected panel first, then matching pieces already in the pack. Installation history stays on each. A change in custody, damage or labeling interrupts the run. Choosing the next square costs nothing. No new stock ledger, building resource, recipe or machine dependency. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).

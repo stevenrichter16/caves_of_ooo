@@ -1,0 +1,58 @@
+red2  passed, failed, skipped  14 3 0  SHA256 33a1d33db0407dca31ce97c9f49e5b7f297289efde4e2b93a4a42d62fb4461a5
+green  passed, failed, skipped  17 0 0  SHA256 f8d169d47ebb57a23ed3967415587b178a04f2c1879cd7f5ac496bf018b9db36
+reviewred  passed, failed, skipped  18 3 0  SHA256 9837d0da7f20d0223d076951557d1c7d8e4a72feacf94b1c8f01e1e5da1a37d3
+verify  passed, failed, skipped  21 0 0  SHA256 36fa1ca69483547b6c39594af492208da96a110a1fe6fad0e2d7a52f77e955a3
+focus2  passed, failed, skipped  1102 0 0  SHA256 1b249231646a6dbcedf0a1162042f5cfa81630bed2d1d3c13b2af0f49d317a1d
+Elapsed seconds 68.0191694
+Passed HousingRefitCornerNamesOnlyAPanelYouCanTakeUp("north")
+Passed HousingRefitCornerNamesOnlyAPanelYouCanTakeUp("west")
+Passed HousingRefitCornerNamesOnlyAPanelYouCanTakeUp("full")
+Passed HousingRefitCornerNamesOnlyAPanelYouCanTakeUp("dark")
+Passed HousingRefitCornerNamesOnlyAPanelYouCanTakeUp("both foreign")
+Passed HousingRefitCornerNamesOnlyAPanelYouCanTakeUp("occupied")
+Passed HousingRefitCornerNamesOnlyAPanelYouCanTakeUp("loose")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("ready")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("dark")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("unknown")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("handed over")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("spiked")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("braced")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("locked")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("busy")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("absent")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("off axis")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("open")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("hidden cargo")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("loose")
+Passed HousingRefitOnlyOffersAnAdjacentUsableDoorBesideTheLastPanel("other owner")
+
+matched
+aim 4890 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | Try taking up the north panel. Fit the corner first. | Esc to finish
+refuse 4890 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | Try taking up the north panel. Fit the corner first. | Esc to finish
+corner 4900 2 input=AwaitingDirection placement=timber wall panel Build wall 2 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+corner-repair 4910 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Esc to finish
+together 4910 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | Try opening the northeast door to see a way around. | Esc to finish
+stop 4910 1 input=Normal
+openway 4920 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+fit 4930 0 input=Normal
+enclosed exam ['Walls enclose this space. Open sky above you.']
+after exam ['Walls enclose this space. Open sky above you.']
+
+openfirst
+firstaim 4910 2 input=AwaitingDirection placement=timber wall panel Build wall 2 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+putone 4920 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Esc to finish
+secondaim 4920 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+puttwo 4930 0 input=Normal
+enclosed exam ['Walls enclose this space. Open sky above you.']
+after exam ['Walls enclose this space. Open sky above you.']
+
+pad
+start 4390 15 input=AwaitingDirection placement=timber wall panel Build wall 15 in pack | 1 turn each | Choose a visible square beside you. | B to finish
+north 4400 14 input=AwaitingDirection placement=timber wall panel Build wall 14 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | B to finish
+aim 4400 14 input=AwaitingDirection placement=timber wall panel Build wall 14 in pack | 1 turn each | Place one panel here. | A to place | B to finish
+cancel 4400 14 input=Normal
+
+checked
+Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]
+return-final 4940 pos=44,12 we door=17619@45,11, panel=17612@43,11, panel=17611@43,12, panel=17610@43,13, panel=17609@43,14, panel=17604@43,15, panel=17613@44,11, panel=17605@44,15, panel=17606@45,15, panel=17618@46,11, panel=17607@46,15, panel=17617@47,11, panel=17616@47,12, panel=17615@47,13, panel=17614@47,14, panel=17608@47,15, bench=17600@45,14
+joint 4940 pos=44,12 we door=17619@45,11, panel=17612@43,11, panel=17611@43,12, panel=17610@43,13, panel=17609@43,14, panel=17604@43,15, panel=17613@44,11, panel=17605@44,15, panel=17606@45,15, panel=17618@46,11, panel=17607@46,15, panel=17617@47,11, panel=17616@47,12, panel=17615@47,13, panel=17614@47,14, panel=17608@47,15, bench=17600@45,14

@@ -170,7 +170,9 @@ namespace CavesOfOoo.Rendering
             {
                 _panels.Left + " in pack | 1 turn each",
                 reason ?? "Place one panel here.",
-                NativeGamepadInput.IsConnected ? "A to place | B to finish" : "Enter to place | Esc to finish"
+                NativeGamepadInput.IsConnected
+                    ? (command == null ? "B to finish" : "A to place | B to finish")
+                    : (command == null ? "Esc to finish" : "Enter to place | Esc to finish")
             };
             var focus = new LookSnapshot(cursor.X, cursor.Y, _panels.Name, "Build wall", lines, null,
                 cell is { IsVisible: true, Explored: true } ? cell : null);
