@@ -1113,6 +1113,16 @@ namespace CavesOfOoo.Rendering
                     return;
                 }
                 else if (TryBumpAttack(blockedBy)) return;
+                else if (blockedBy?.HasPart<DoorPart>() == true
+                    && WorldInteractionSystem.VisibleDoorBrace(blockedBy, PlayerEntity, CurrentZone.GetEntityCell(blockedBy)) is Entity brace)
+                {
+                    string name = DoorBraceActions.BraceName(brace);
+                    var pack = PlayerEntity.GetPart<InventoryPart>();
+                    bool full = pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + HandlingService.GetWeight(brace) > pack.MaxWeight;
+                    MessageLog.Add(full ? $"The door is braced. Make room for the {name}, then use C to remove it."
+                        : $"The door is braced. Use C to remove the {name}.");
+                    return;
+                }
                 else if (DestructionSystem.IsBreakable(blockedBy))
                 {
                     // A blocked travel step must not dismantle the camp the

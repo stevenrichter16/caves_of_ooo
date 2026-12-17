@@ -18,7 +18,7 @@ These are playable milestones to prove. The existing camp and freight systems su
 
 ## December 17 · A door between rocks
 
-[The same door](../Verification/MachineSystems/HousingDoor20261217/README.md) opened at a full hard carry limit, kept the view blocked when closed and came back out as the original 2 lb item. It uses two salvaged timber and one knotflax cord. A bare gap saves the opening turn. A panel is cheaper if I rarely pass through. Keep a landing on each side. A brace needs an obvious removal action in the first menu. Next compare building inside a 5 by 5 perimeter with a north door and the same useful floor backed by five rock cells. Test normal sight and an omitted corner. A usable way out, a closed boundary and overhead cover are separate observations.
+[The same door](../Verification/MachineSystems/HousingDoor20261217/README.md) opened at a full hard carry limit, kept the view blocked when closed and came back out as the original 2 lb item. It uses two salvaged timber and one knotflax cord. A bare gap saves the opening turn. A panel is cheaper if I rarely pass through. Keep a landing on each side. The [first menu now offers brace removal](../Verification/MachineSystems/HousingBrace20261217/README.md) if the pack has room. Next compare building inside a 5 by 5 perimeter with a north door and the same useful floor backed by five rock cells. Test normal sight and an omitted corner. A usable way out, a closed boundary and overhead cover are separate observations.
 
 ## December 17 · A reason to leave a gap
 

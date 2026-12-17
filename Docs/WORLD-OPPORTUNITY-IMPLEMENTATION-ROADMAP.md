@@ -1,3 +1,7 @@
+## December 17 · Recover the door brace directly
+
+A visible field haft or iron spike can be removed from the first menu at a braced door. Recovery alone keeps the entrance closed. No visitor access is implied. [Controls and evidence](Verification/MachineSystems/HousingBrace20261217/README.md).
+
 ## December 17 · A hinged workshop door
 
 I can close the workshop behind me with a full pack, brace the door with a carried haft and recover the same piece. Reopening is a separate turn. Verify enclosure and usable work space before testing guest access. [Private play and limits](Verification/MachineSystems/HousingDoor20261217/README.md).

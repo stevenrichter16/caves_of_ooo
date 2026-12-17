@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Recover the door brace directly
+
+Walking into a braced door suggested moving it, which was impossible. The bump now names the brace and the first C menu offers removal if there is room. The recovered haft stayed in the pack through Continue. [Controls and evidence](Verification/MachineSystems/HousingBrace20261217/README.md).
+
 ## December 17 · A hinged workshop door
 
 A full pack used to leave me choosing between a gap and a wall I could not carry away. Two salvaged timber and one knotflax cord now make a hinged door. I crossed both ways at 39/39, recovered my brace and moved the same door back into my pack after making space. The brace still takes a trip through Everything here. [Private play and limits](Verification/MachineSystems/HousingDoor20261217/README.md).

@@ -1,3 +1,7 @@
+## December 17 · Recover the door brace directly
+
+The braced-door hint and shortcut passed matched private play. A separate native test placed all eleven parts against rock but refused the bench. Compare a working stone face with the successful freestanding layout next. [Controls and evidence](Verification/MachineSystems/HousingBrace20261217/README.md).
+
 ## December 17 · A hinged workshop door
 
 A working door now fits a rock gap. The next friction is removing a brace from the first menu and getting an accurate bump hint. Then build the same small room against rock and in open country using ordinary sight. The complete shelter gate stays open. [Private play and limits](Verification/MachineSystems/HousingDoor20261217/README.md).

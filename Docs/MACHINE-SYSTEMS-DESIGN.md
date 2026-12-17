@@ -1,3 +1,7 @@
+## December 17 · Recover the door brace directly
+
+The pile menu reuses the exact lodged object’s command. Removing a brace recovers the physical component and leaves opening as a separate choice. [Controls and evidence](Verification/MachineSystems/HousingBrace20261217/README.md).
+
 ## December 17 · A hinged workshop door
 
 The portable door gains the ordinary door behavior only while installed. Its frame uses the structural budget. Both landings stay clear. An open door no longer intercepts a straight shot, including a village door. Closing grants no roof, security or worker permission. [Private play and limits](Verification/MachineSystems/HousingDoor20261217/README.md).

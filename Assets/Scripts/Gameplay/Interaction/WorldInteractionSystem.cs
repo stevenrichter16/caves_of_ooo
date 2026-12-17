@@ -430,6 +430,20 @@ namespace CavesOfOoo.Core
             var rows = new InventoryActionList();
             if (cell == null) return rows.Actions;
 
+            // A lodged brace makes the door a pile. Present the same one-turn
+            // action as selecting that exact object under Everything here.
+            foreach (var door in cell.Occupants)
+            {
+                var brace = VisibleDoorBrace(door, actor, cell);
+                if (brace == null) continue;
+                var removal = GatherActions(brace, actor).FirstOrDefault(a =>
+                    a.Command?.StartsWith("RemoveDoorBrace|", StringComparison.Ordinal) == true);
+                if (removal == null) continue;
+                removal.Via = brace;
+                removal.AtVisibleEntity(cell.ParentZone, brace);
+                rows.Actions.Add(removal);
+            }
+
             int takeable = InventorySystem.GetTakeableItemsInCell(cell, actor).Count;
             if (takeable > 0)
             {
@@ -453,6 +467,16 @@ namespace CavesOfOoo.Core
             AppendToolActions(rows.Actions, cell, actor);
             if (groupIgnition) GroupIgnitionRows(rows.Actions);
             return rows.Actions;
+        }
+
+        internal static Entity VisibleDoorBrace(Entity door, Entity actor, Cell cell)
+        {
+            var zone = cell?.ParentZone;
+            if (zone == null || actor == null || door?.HasPart<DoorPart>() != true
+                || !WorldResourceActions.DisclosedGroundOccupant(door, zone, cell)
+                || !WorldResourceActions.Nearby(actor, door, zone)) return null;
+            var brace = DoorBraceActions.InstalledBrace(door, zone);
+            return brace != null && WorldResourceActions.DisclosedGroundOccupant(brace, zone, cell) ? brace : null;
         }
 
         /// <summary>Expose underfoot terrain, beds and installed rest fires without

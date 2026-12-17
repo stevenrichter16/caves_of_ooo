@@ -40,6 +40,45 @@ namespace CavesOfOoo.Tests
         List<Entity> Held() => Zone.GetReadOnlyEntities().Where(HeldFixtureActions.IsPlayerHeld).ToList();
 
         // Same approach, with and without a walk-through threshold.
+        [TestCase(true, "IronSpikeComponent")] [TestCase(true, "FieldHaftComponent")]
+        [TestCase(false, "IronSpikeComponent")] [TestCase(false, "FieldHaftComponent")]
+        public void HousingBraceFirstMenuRecoversOnlyAVisibleNearbyBrace(bool home, string blueprint)
+        {
+            RevealPanelSite();
+            var door = home ? Standing("HingedTimberDoor", "east") : Place("VillageDoor", AX + 1, AY);
+            if (!door.GetPart<DoorPart>().IsClosed) Assert.True(Act(door, DoorPart.CloseCommand));
+            var wedge = Carry(blueprint);
+            Assert.True(Act(wedge, Choice(wedge, "BraceDoor|")));
+            var cell = Zone.GetEntityCell(door);
+            InventoryAction[] Offered() => WorldInteractionSystem.BuildPileSummaryActions(cell, Actor)
+                .Where(a => a.Command?.StartsWith("RemoveDoorBrace|", StringComparison.Ordinal) == true).ToArray();
+            var entry = Offered().SingleOrDefault();
+            Assert.NotNull(entry, "Remove the brace directly from the first menu.");
+            Assert.AreSame(wedge, entry.Via);
+            cell.IsVisible = false;
+            Assert.IsEmpty(Offered());
+            cell.IsVisible = true;
+            wedge.GetPart<RenderPart>().Visible = false;
+            Assert.IsEmpty(Offered());
+            wedge.GetPart<RenderPart>().Visible = true;
+            door.GetPart<RenderPart>().Visible = false;
+            Assert.IsEmpty(Offered());
+            door.GetPart<RenderPart>().Visible = true;
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            Assert.IsEmpty(Offered());
+            Assert.False(ChooseRow(entry, AX + 1, AY));
+            Pack.MaxWeight = 400;
+            Assert.True(MovementSystem.TryMove(Actor, Zone, -1, 0));
+            Assert.IsEmpty(Offered());
+            Assert.False(ChooseRow(entry, AX + 1, AY));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 1, 0));
+            Assert.True(ChooseRow(Offered().Single(), AX + 1, AY));
+            Assert.True(Pack.Contains(wedge));
+            Assert.True(door.GetPart<DoorPart>().IsClosed);
+            Assert.IsEmpty(Offered());
+            Assert.True(Act(door, DoorPart.OpenCommand));
+        }
+
         [Test] public void HousingDoorControlAFreeGapIsUsableButNotAPlaceForAWall()
         {
             RevealPanelSite();
