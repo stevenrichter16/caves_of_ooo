@@ -7,15 +7,19 @@ namespace CavesOfOoo.Rendering
 {
     // Draw dawn and night once in logical pixels. The clock blends their
     // palettes on one reusable page. No game RNG or per-cell textures.
-    internal sealed class PeatWorksPalette : IDisposable
+    internal sealed partial class PeatWorksPalette : IDisposable
     {
-        internal const int Meadow = 0, Paving = 32, Wall = 36, Bank = 40, Rush = 48,
-            TreeCount = 6, Snag = 52, Planks = Snag + TreeCount * 6, Mire = Planks + 16, WaterPatterns = 12, Spent = Mire + WaterPatterns * 16;
+        internal const int MeadowCount = 211, FloorCount = 103, WallPatterns = 8, RushCount = 16;
+        internal const int Meadow = 0, Paving = Meadow + MeadowCount, Wall = Paving + FloorCount,
+            Shade = Wall + WallPatterns * 16, Bank = Shade + 16, Rush = Bank + 8,
+            TreeCount = 6, Snag = Rush + RushCount, Planks = Snag + TreeCount * 6,
+            Mire = Planks + 16, WaterPatterns = 12, Spent = Mire + WaterPatterns * 16;
         private const int Ripple = Spent + 16, W = 16, H = 24, Columns = 32;
         internal const int Footing = Ripple + WaterPatterns * 3, Glimmer = Footing + 1, Lamp = Glimmer + 9;
         internal const int LitFooting = Lamp + 9;
         internal const int Traveler = LitFooting + 1, Toad = Traveler + 1, Snake = Toad + 1;
-        private const int Count = ((Snake + 1 + Columns - 1) / Columns) * Columns;
+        internal const int Rig = Snake + 1, FieldCase = Rig + 2, Locker = FieldCase + 2, Strainer = Locker + 1;
+        private const int Count = ((Strainer + 1 + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -124,7 +128,7 @@ namespace CavesOfOoo.Rendering
             else Object.DestroyImmediate(obj);
         }
 
-        private sealed class Painter
+        private sealed partial class Painter
         {
             private readonly Color32[] pixels;
             private readonly bool dusk;
@@ -151,17 +155,29 @@ namespace CavesOfOoo.Rendering
 
             internal void Draw()
             {
-                for (int i=0;i<32;i++) { Start(Meadow+i,i); Grass(i); }
-                for (int i=0;i<4;i++)
+                for (int i=0;i<MeadowCount;i++) { Start(Meadow+i,i); Grass(i); }
+                for (int i=0;i<FloorCount;i++) { Start(Paving+i,i); Flagstones(i); }
+                for (int mask=0;mask<16;mask++)
                 {
-                    Start(Paving+i,i); Masonry(false);
-                    Start(Wall+i,i); Masonry(true);
-                    Start(Rush+i,i); Reeds(i);
+                    Start(Shade+mask,mask);
+                    CastShade(mask);
+                    for (int v=0;v<WallPatterns;v++)
+                    {
+                        Start(Wall + v*16 + mask,v);
+                        Masonry(mask,v);
+                    }
                 }
+                for (int i=0;i<RushCount;i++) { Start(Rush+i,i); Reeds(i); }
                 for (int i=0;i<8;i++) { Start(Bank+i,i); Peat(i); }
                 PeatWorksFigures.Draw(pixels,Width,page + Traveler,0,0);
                 PeatWorksFigures.Draw(pixels,Width,page + Toad,1,0);
                 PeatWorksFigures.Draw(pixels,Width,page + Snake,2,0);
+                Start(Rig,0); Workshop(false);
+                Start(Rig+1,0); Workshop(true);
+                Start(FieldCase,0); Cabinet(true,false);
+                Start(FieldCase+1,0); Cabinet(true,true);
+                Start(Locker,0); Cabinet(false,true);
+                Start(Strainer,0); StrainingBench();
                 for (int i=0;i<TreeCount*6;i++)
                 {
                     Start(Snag+i,i/6);
@@ -254,75 +270,6 @@ namespace CavesOfOoo.Rendering
                 int steps = Math.Max(1,Math.Max(Math.Abs(u-x),Math.Abs(v-y)));
                 for (int j=0;j<=steps;j++)
                     Span(x+(u-x)*j/steps,y+(v-y)*j/steps,width,rgb);
-            }
-
-            private void Grass(int variant)
-            {
-                Rect(0,0,16,24,g[3]);
-                // Low-contrast islands break the stamp without outlining each cell.
-                for(int n=0;n<4;n++)
-                {
-                    int x=N(19)-4, y=N(24), w=2+N(8);
-                    Span(x,y,w,g[4]);Span(x+2,y-1,w-2,g[4]);
-                    Span(x-2,y+1,w,g[4]);Span(x+1,y+2,w/2,g[4]);
-                }
-                for(int i=0;i<6;i++)
-                {
-                    int x=N(16),y=N(24);
-                    Span(x,y,1+N(3),g[N(3)==0?2:4]);Dot(x+1,y-1,g[5]);
-                }
-                if(variant%3!=0)return;
-                int cx=4+N(8),cy=6+N(16);
-                if (variant==6 || variant==15 || variant==30)
-                {
-                    // A low fan where the turf is torn. No tall stem or loot glint.
-                    for(int j=0;j<6;j++)
-                    {
-                        int u=cx-6+N(13),v=cy-1-N(6);
-                        Stroke(cx,cy,u,v,g[2],2);Stroke(cx,cy-1,u,v-1,g[5]);
-                        Dot(u,v-1,g[6]);
-                    }
-                    return;
-                }
-                Span(cx-3,cy,7,g[2]);
-                for(int k=-2;k<=2;k++)
-                {
-                    int height=1+N(4),end=cx+k*2;
-                    Stroke(cx+k,cy,end,cy-height,g[2]);
-                    Dot(end,cy-height-1,g[6]);
-                }
-                if(variant==9 || variant==24)
-                {
-                    for(int j=0;j<3;j++) {
-                        int x=cx-3+j*3,y=cy-3-N(4);
-                        Stroke(x,cy-1,x,y,g[5]);
-                        Span(x-1,y,2,dusk?0xa1b78b:0xffe59c);
-                        Dot(x,y-1,dusk?0xe0c594:0xfff0c9);
-                    }
-                }
-            }
-
-            private void Masonry(bool wall)
-            {
-                Rect(0,0,W,H,stone[wall?0:1]);
-                for(int y=0;y<24;y+=6)
-                for(int x=y%12==0?0:-4;x<16;x+=8)
-                {
-                    int tone=wall ? (y<7?3:1+N(2)) : 2;
-                    Rect(x,y,7,5,stone[tone]);
-                    Span(x,y,7,stone[tone+1]);
-                    Span(x+1,y+1,2+N(4),stone[tone+1]);
-                    Dot(x+N(7),y+4,stone[1]);
-                    if(wall)Span(x,y+5,8,stone[0]);
-                }
-                if(!wall)return;
-                Span(0,6,16,Ink);
-                for(int j=0;j<8;j++)
-                {
-                    int u=N(16),v=N(4);
-                    Span(u,v,N(5)+1,g[1]);Span(u,v-1,3,g[4]);
-                    if(j%2==0)Span(u,v-2,2,g[6]);
-                }
             }
 
             private void Peat(int v)
@@ -480,32 +427,6 @@ namespace CavesOfOoo.Rendering
                 Rect(post,3,4,7,Ink);
                 Rect(post+1,3,2,6,wood[3]); Span(post,3,4,wood[6]);
                 Span(post,6,4,0x59b597);Span(post+1,7,3,0x236359);
-            }
-
-            private void Reeds(int variant)
-            {
-                Span(1,22,14,Ink,115); Span(4,23,10,Ink,85);
-                for(int j=0;j<8;j++)
-                {
-                    int x=3+N(10),tip=x+(x<8?-1:1)*(1+N(3)),y=6+N(13);
-                    Stroke(x,21,tip,y,g[1],2);
-                    Stroke(x,20,tip,y,g[5]);
-                    Stroke(tip,y,tip,y+2,g[7]);
-                }
-                for(int k=0;k<3;k++)
-                {
-                    int x=3+4*k+N(2),y=4+N(7);
-                    Stroke(x+1,21,x,y,g[1],2);Stroke(x,20,x,y,g[6]);
-                    Rect(x-1,y-3,3,5,soil[1]);Rect(x-1,y-3,2,4,soil[5]);
-                    Rect(x-1,y-3,1,3,wood[6]);
-                    if(!dusk || k!=variant%3)continue;
-                    for(int t=-4;t<=4;t++)for(int u=-4;u<=4;u++)
-                    {
-                        int d=t*t+u*u;
-                        if(d<=16) Dot(x+t,y-2+u,0x48d8b6,(byte)(8+(16-d)*6));
-                    }
-                    Rect(x-1,y-3,2,3,0x79f1cc);Dot(x,y-3,0xe8ffdd);
-                }
             }
 
             private void Limb(int x,int y,int tx,int ty,int width)

@@ -81,7 +81,19 @@ namespace CavesOfOoo.Rendering
         private void PaintFlatWallShadow(Zone zone, int x, int y, Vector3Int pos, in FlatPixelGreyboxCell flat)
         {
             if (_flatGroundShadowTilemap == null || _flatGroundShadowMaterial == null
-                || flat.Remembered || !flat.NativeForeground) return;
+                || flat.Remembered) return;
+            // This mask belongs to its receiving cell. The normal claim cleanup
+            // clears it when a neighboring wall falls or leaves sight.
+            if (_activeFog != null && _flatWallShadowEnabled && _peatWorks.CastShade(zone,x,y,flat) is Tile shade)
+            {
+                _flatGroundShadowTilemap.SetTile(pos, shade);
+                _flatGroundShadowTilemap.SetTileFlags(pos, TileFlags.None);
+                _flatGroundShadowTilemap.SetColor(pos, Color.white);
+                _flatGroundShadowTilemap.SetTransformMatrix(pos, Matrix4x4.identity);
+                Perf.TilemapWrites += 4;
+                return;
+            }
+            if (!flat.NativeForeground) return;
             if (flat.Owner?.BlueprintName == "Tree")
             {
                 if (!_flatTreeContactShadowEnabled || _flatTreeContactTile == null

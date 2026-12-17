@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
         // response for this pass, never an entity or a remembered light.
-        private enum Source : byte { Unknown, None, Tree, Reeds, Lamp }
+        private enum Source : byte { Unknown, None, Tree, Reeds, Lamp, Wall }
         private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
 
         internal const int DuskSteps = 20;
@@ -88,6 +88,22 @@ namespace CavesOfOoo.Rendering
             return (int)((v ^ (v >> 15)) & 31);
         }
 
+        // Use the same NESW order as the last-seen terrain. Live joins and
+        // cast shadows can only come from visible, disclosed masonry.
+        private int Walls(Zone zone, int x, int y)
+            => (SourceAt(zone,x,y-1).kind == Source.Wall ? 1 : 0)
+             | (SourceAt(zone,x+1,y).kind == Source.Wall ? 2 : 0)
+             | (SourceAt(zone,x,y+1).kind == Source.Wall ? 4 : 0)
+             | (SourceAt(zone,x-1,y).kind == Source.Wall ? 8 : 0);
+
+        internal Tile CastShade(Zone zone, int x, int y, in FlatPixelGreyboxCell flat)
+        {
+            if (!flat.LocalGround || flat.RepresentedMire || flat.Kind == FlatPixelGreyboxKind.Wall
+                || !(Frame(flat.GroundTile,floor,out _) || Frame(flat.GroundTile,fen,out int i) && i < 4)) return null;
+            int mask = Walls(zone,x,y);
+            return mask == 0 ? null : At(PeatWorksPalette.Shade + mask);
+        }
+
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
             ref Tile front, ref Tile detail, out Color detailColor)
         {
@@ -101,7 +117,7 @@ namespace CavesOfOoo.Rendering
                 {
                     grass = true;
                     surface = SeenTerrain.Grass;
-                    ground = At(PeatWorksPalette.Meadow + variant);
+                    ground = At(PeatWorksPalette.GrassFrame(x,y));
                 }
                 else if (flat.RepresentedMire)
                 {
@@ -112,10 +128,29 @@ namespace CavesOfOoo.Rendering
             else if (flat.LocalGround && Frame(ground, floor, out _))
             {
                 surface = SeenTerrain.StoneFloor;
-                ground = At(PeatWorksPalette.Paving + (variant & 3));
+                ground = At(PeatWorksPalette.FloorFrame(x,y));
             }
 
-            if (flat.NativeForeground && front)
+            // The two bolted fixtures can still arrive as glyphs. Respect the
+            // renderer's selected body and any explicit change of appearance.
+            if (front && flat.Owner is { } item && (item.BlueprintName == "AbandonedFieldWorkRig"
+                || item.BlueprintName == "PeatWorksStillCase"))
+            {
+                var render = item.GetPart<RenderPart>();
+                var repair = item.GetPart<RepairablePart>();
+                if (render != null && repair != null && item.GetPart<PhysicsPart>() is { Solid:true, Takeable:false }
+                    && string.IsNullOrEmpty(render.GlyphVariants))
+                {
+                    int offset = repair.Repaired ? 1 : 0;
+                    if (item.BlueprintName == "AbandonedFieldWorkRig" && render.RenderString == "n"
+                        && render.ColorString == "&y" && item.GetPart<HarvestablePart>() is { Harvested:false })
+                        front = At(PeatWorksPalette.Rig+offset);
+                    if (item.BlueprintName == "PeatWorksStillCase" && render.RenderString == "="
+                        && render.ColorString == "&c" && item.HasPart<ContainerPart>())
+                        front = At(PeatWorksPalette.FieldCase+offset);
+                }
+            }
+            else if (flat.NativeForeground && front)
             {
                 switch (flat.Owner?.BlueprintName)
                 {
@@ -141,10 +176,12 @@ namespace CavesOfOoo.Rendering
                     case "Player": front = At(PeatWorksPalette.Traveler); break;
                     case "MawToad": front = At(PeatWorksPalette.Toad); break;
                     case "SariSnake": front = At(PeatWorksPalette.Snake); break;
-                    case "Reeds": front = At(PeatWorksPalette.Rush + (variant & 3)); break;
+                    case "SoddenWorksLocker": front = At(PeatWorksPalette.Locker); break;
+                    case OilStrainingPart.Blueprint: front = At(PeatWorksPalette.Strainer); break;
+                    case "Reeds": front = At(PeatWorksPalette.Rush + variant % PeatWorksPalette.RushCount); break;
                     case "StoneWall":
                         surface = SeenTerrain.StoneWall;
-                        front = At(PeatWorksPalette.Wall + (variant & 3));
+                        front = At(PeatWorksPalette.WallFrame(x,y,Walls(zone,x,y)));
                         break;
                 }
             }
@@ -154,6 +191,8 @@ namespace CavesOfOoo.Rendering
                 detail = At(PeatWorksPalette.Planks + covered);
             }
             Fog?.Observe(x,y,surface);
+            if (!detail && surface == SeenTerrain.StoneFloor && IsActor(flat))
+                detail = At(PeatWorksPalette.Footing);
             if (detail || !grass || flat.Owner?.BlueprintName == "DeadTree") return;
 
             // Tree art spans three columns and two rows. Each slice is on the
@@ -205,6 +244,8 @@ namespace CavesOfOoo.Rendering
             var owner = VisibleSource(zone,x,y);
             if (owner != null)
             {
+                if (owner.BlueprintName == "StoneWall" && Native(zone,x,y,owner))
+                    return entry = (Source.Wall, 1f);
                 if (owner.BlueprintName == "DeadTree" && Native(zone,x,y,owner))
                     return entry = (Source.Tree, 1f);
                 if (Evening && owner.BlueprintName == "Reeds" && Native(zone,x,y,owner))

@@ -101,15 +101,14 @@ namespace CavesOfOoo.Rendering
 
         private int Frame(SeenTerrain surface,int x,int y)
         {
-            int variant = PeatWorksRelief.Pattern(x,y);
             switch (surface)
             {
                 case SeenTerrain.Duckboard: return PeatWorksPalette.Planks + Connections(x,y,surface);
                 case SeenTerrain.Mire: return PeatWorksRelief.PoolFrame(Connections(x,y,surface),x,y);
-                case SeenTerrain.Grass: return PeatWorksPalette.Meadow + variant;
+                case SeenTerrain.Grass: return PeatWorksPalette.GrassFrame(x,y);
                 case SeenTerrain.PeatBank: return PeatWorksPalette.Bank + (x & 7);
-                case SeenTerrain.StoneFloor: return PeatWorksPalette.Paving + (variant & 3);
-                case SeenTerrain.StoneWall: return PeatWorksPalette.Wall + (variant & 3);
+                case SeenTerrain.StoneFloor: return PeatWorksPalette.FloorFrame(x,y);
+                case SeenTerrain.StoneWall: return PeatWorksPalette.WallFrame(x,y,Connections(x,y,surface));
                 default: return -1;
             }
         }

@@ -395,7 +395,7 @@ namespace CavesOfOoo.Rendering
             { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(), Tint = tint, NativeColorCue = nativeColorCue };
         }
 
-        private Color FlatForegroundTint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat)
+        private Color FlatForegroundTint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, bool replacedGlyph)
         {
             if (flat.NativeForeground && !flat.PreserveRenderColorCue)
                 return ZoneRenderer.FixedLampTint(zone, flat, flat.ForegroundColor);
@@ -403,9 +403,10 @@ namespace CavesOfOoo.Rendering
             var render = flat.Owner?.GetPart<RenderPart>();
             if (!flat.Remembered && receipt.Zone == zone && receipt.Cell == zone.GetCell(x, y)
                 && receipt.Owner == flat.Owner && receipt.Render == render && flat.Owner != null)
-                return flat.NativeForeground ? ZoneRenderer.FixedLampTint(zone, flat, receipt.NativeColorCue) : receipt.Tint;
+                return flat.NativeForeground || replacedGlyph ? ZoneRenderer.FixedLampTint(zone, flat, receipt.NativeColorCue) : receipt.Tint;
             // A neighbor reclaim has no authority to dispatch another Render
             // event. Without its matching receipt, retain the neutral body.
+            if (replacedGlyph) return Color.white;
             if (flat.NativeForeground) return flat.ForegroundColor;
             return FlatLight(zone, flat.ForegroundColor, x, y);
         }
@@ -1244,7 +1245,8 @@ namespace CavesOfOoo.Rendering
                         && _flatActorObserver?.Invoke(zone, flat.Owner, x, zoneY) == true;
                     if (!actorAccepted && front != null)
                     {
-                        ClaimCell(pos, front, FlatForegroundTint(zone, x, zoneY, flat));
+                        bool replacedGlyph = !flat.NativeForeground && front != flat.ForegroundTile;
+                        ClaimCell(pos, front, FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph));
                         if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, front);
                     }
                     else ClaimMainCellWithoutOverlay(pos);
