@@ -1,3 +1,7 @@
+## December 17 · Which camp has supplies?
+
+Map and arrival notes share the same per-site report. Each uses the existing held fittings. Counts reflect units in each box. Same-name sites get distinct local positions. Structure panels stay out of the grouping. A reserved lot is still subject to the normal rules at pickup. The report grants no access, changes no stock and starts no remote work. [Two stops in Sill](Verification/MachineSystems/HousingVisits20261217/README.md).
+
 ## December 17 · Refit a corner
 
 The builder can suggest lifting a neighboring panel or opening a door. It uses visible installed pieces, actual carry capacity and the normal door permission. It never speculates about a path behind the door. The physical placement check, save format and machine dependencies stay the same. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).

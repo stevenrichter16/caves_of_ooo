@@ -116,3 +116,7 @@ Sixteen small conveniences (and the follow-ups: one "move" picker row, a lit fir
 ### Independent review (2026-11-19)
 
 A fresh reader checked the day's work against the code and found three confirmed defects, all fixed with RED tests first in `CampKitReviewTests`: a kit that was dropped, or taken up and then dropped, was still a working forge or still (the kit rule only existed on the set-down path, and the still's presence-only rule ignored guards); a hearth's light did not reach the light map when it toggled; and a burning hearth that was taken up stayed lit for ever. It also showed the registry-wide carried-kit pin was weaker than claimed (names only, carried only); it now compares commands, the rows on the items around the kit, and the dropped state, and a mutation of the kit rule fails it. Several doc sentences were stale and are corrected above.
+
+## December 17 · Which camp has supplies?
+
+The map and arrival note use one report for each area. Where several camps need separate quantities, each name carries its own counts. An unnamed neighbor or a repeated name includes an anchor cell. When marked boxes share a room their counts or empty state stay next to their marks. The current eight-cell grouping still follows chains of installed fittings. Wall panels and doors are excluded. Reapply the camp name after changing fittings if needed. [Two stops in Sill](Verification/MachineSystems/HousingVisits20261217/README.md).

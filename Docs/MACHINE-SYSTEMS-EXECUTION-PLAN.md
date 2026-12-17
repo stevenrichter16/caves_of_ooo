@@ -1,3 +1,7 @@
+## December 17 · Which camp has supplies?
+
+The traveler made a second box from four timber, named a separate stop, walked north out of Sill, read the map and walked home. A partial withdrawal, a reload, packing up the second stop, carrying its contents back and labeling the two boxes worked. The nine-panel connection was checked in native tests. Next prove the small trail hut and rotated layouts with real pieces before selling one. Kit commerce and new worker services remain open. [Two stops in Sill](Verification/MachineSystems/HousingVisits20261217/README.md).
+
 ## December 17 · Refit a corner
 
 Two refusals in one Sill repair now give different advice. After the corner and the last straight panel, Continue kept the room enclosed. The visible detour rule still applies. Next check the supplies reported for two named camps in one area. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).

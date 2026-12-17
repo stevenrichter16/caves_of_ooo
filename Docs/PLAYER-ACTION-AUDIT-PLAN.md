@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Which camp has supplies?
+
+Workshop was listed before Home, but the box counts appeared in the reverse order. The old summary even skipped empty boxes. Map and arrival now show Workshop with two and Home with four. After Take one, the first count fell to one. The second stayed four. Check the named and unnamed cases and two marked boxes in one room. Names still belong to the existing set of fittings. A later piece can lose the site name when the originals go. [Two stops in Sill](Verification/MachineSystems/HousingVisits20261217/README.md).
+
 ## December 17 · Refit a corner
 
 I took out a corner and could not tell how to put it back. Build now suggests a specific panel to lift and, for a straight gap, a door to try. Red no longer says to confirm placement. In Sill the two refusals spent nothing. Lifting one piece, fitting two, opening and closing cost five turns. Opening before lifting also worked. C still works. Other shapes may give only the usual warning. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).

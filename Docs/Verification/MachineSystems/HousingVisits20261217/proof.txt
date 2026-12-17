@@ -1,0 +1,78 @@
+red2  passed, failed, skipped  3 5 0  SHA256 d44f695a2bf97b701889064457cc42124f3faf1c8ca5f1382a2d8dde9ff1e75b
+checked  passed, failed, skipped  9 0 0  SHA256 671d99f5394718dbe7644bd2523e24ea3392004a49647fcfd4f87f9c45dbc12f
+focus  passed, failed, skipped  1307 0 0  SHA256 945d81aa7f6c94891af9a7b776b8bdcc830b7641ae4e3d825d69912c98238189
+labelred  passed, failed, skipped  9 2 0  SHA256 7b6527df6c84a2e3ff2095cb9f5a37a4bcf5d3a0b027688de393658f2b84cd04
+labelgreen  passed, failed, skipped  11 0 0  SHA256 666e2f2d9edf0c607c9aabaca4dc3f5b4ace8bf9a3fdee3d7db335cd239402bf
+focus2  passed, failed, skipped  1309 0 0  SHA256 9052c254a9cdcd2cdacee544dcf6e58ffb64d6e88e3d967eb96bf2cd2a043b80
+Elapsed seconds 83.3890126
+Passed HousingVisitsAContinuousWallDoesNotPoolSupplies("two names")
+Passed HousingVisitsAContinuousWallDoesNotPoolSupplies("same name")
+Passed HousingVisitsAContinuousWallDoesNotPoolSupplies("one unnamed")
+Passed HousingVisitsAContinuousWallDoesNotPoolSupplies("empty")
+Passed HousingVisitsAContinuousWallDoesNotPoolSupplies("foreign")
+Passed HousingVisitsAContinuousWallDoesNotPoolSupplies("withdraw")
+Passed HousingVisitsAContinuousWallDoesNotPoolSupplies("lift")
+Passed HousingVisitsMarksAndHeatRemainWithTheirOwnSite
+Passed HousingVisitsTheLastNamedFittingLeavesTheLaterBoxAndWallsAlone
+Passed HousingVisitsTwoMarkedBoxesInOneRoomStayIdentifiable(True)
+Passed HousingVisitsTwoMarkedBoxesInOneRoomStayIdentifiable(False)
+
+Before the fix I used C > manage box > name this camp in the enclosed workshop. I chose Home. In the pack I made another box from 4 of the 5 salvaged timber. I opened the NE door and stepped through it. Closed it from outside. Went northwest to the strip of dry ground near the north edge. Used C to install the second box at (39,3). Named the second place Workshop (cycled through 6 names at no turn cost). Opened that box and stored my two emberwheat seeds. Saved at 5070, (38,3). Shift+, brought up Workshop first then Home, but counts 4 then 2. Shift+. gave the same mismatch. See visit/beforearrival.png. This is the baseline. Use the identical stocked save on the final build.
+Before past log: You keep Workshop (camp box), Home (camp bench, camp box): 1 south of here. As you left it: box holds 4, box holds 2. Sari country.
+Before past log: You keep here: Workshop (camp box), Home (camp bench, camp box). As you left it: box holds 4, box holds 2.
+Before oldlabels log: You keep Home (camp bench, camp box [pantry], camp box [seeds]): this place. As you left it: box holds 4. Sari country.
+
+Final private replay
+atbox zone=Overworld.12.9.0 at=38,3 tick=5070 hp=28 drams=2
+log: Interact — choose a direction, or . for underfoot. log: The camp box is empty. log: You put emberwheat seed (x2) in the camp box.
+edge zone=Overworld.12.9.0 at=38,0 tick=5100 hp=28 drams=2
+log: Interact — choose a direction, or . for underfoot. log: The camp box is empty. log: You put emberwheat seed (x2) in the camp box.
+cross zone=Overworld.12.8.0 at=38,24 tick=5110 hp=28 drams=2
+log: You put emberwheat seed (x2) in the camp box. log: The air here says sari, sari, and does not finish the word. log: Autosaved.
+away zone=WorldMap at=42,11 tick=5120 hp=28 drams=2
+log: Game saved. log: You keep Workshop (box holds 2), Home (box holds 4, camp bench): 1 south of here. Sari country. log: Autosaved.
+descend zone=Overworld.12.8.0 at=38,24 tick=5130 hp=28 drams=2
+log: You keep Workshop (box holds 2), Home (box holds 4, camp bench): 1 south of here. Sari country. log: Autosaved. log: Autosaved.
+arrival zone=Overworld.12.9.0 at=38,0 tick=5140 hp=28 drams=2
+log: Autosaved. log: You keep here: Workshop (box holds 2), Home (box holds 4, camp bench). log: Autosaved.
+walkback zone=Overworld.12.9.0 at=38,3 tick=5170 hp=28 drams=2
+log: Autosaved. log: You keep here: Workshop (box holds 2), Home (box holds 4, camp bench). log: Autosaved.
+partial zone=Overworld.12.9.0 at=38,3 tick=5180 hp=28 drams=2
+log: Interact — choose a direction, or . for underfoot. log: You open the camp box. It contains 1 item(s). log: You take one emberwheat seed from the camp box.
+returned zone=Overworld.12.9.0 at=38,3 tick=5180 hp=28 drams=2
+log: Interact — choose a direction, or . for underfoot. log: You open the camp box. It contains 1 item(s). log: You take one emberwheat seed from the camp box.
+one-after-load zone=WorldMap at=42,12 tick=5190 hp=28 drams=2
+log: You take one emberwheat seed from the camp box. log: You keep Workshop (box holds 1), Home (box holds 4, camp bench): this place. Sari country. log: Autosaved.
+descend zone=Overworld.12.9.0 at=38,3 tick=5200 hp=28 drams=2
+log: Autosaved. log: You keep here: Workshop (box holds 1), Home (box holds 4, camp bench). log: Autosaved.
+homeonly zone=WorldMap at=42,12 tick=5220 hp=28 drams=2
+log: You take up camp box. log: You keep Home (camp bench, camp box): this place. As you left it: box holds 4. Sari country. log: Autosaved.
+unlisted zone=Overworld.12.9.0 at=38,3 tick=5230 hp=28 drams=2
+log: Autosaved. log: You keep here: Home (camp bench, camp box). As you left it: box holds 4. log: Autosaved.
+inside zone=Overworld.12.9.0 at=45,13 tick=5350 hp=28 drams=2
+log: You open the door. log: Interact — choose a direction, or . for underfoot. log: You close the door.
+homebox menu ['Walls enclose this space. Open sky above you.']
+homebox exam ['Walls enclose this space. Open sky above you.']
+revisit zone=Overworld.12.9.0 at=45,13 tick=5350 hp=28 drams=2
+log: You close the door. log: Interact — choose a direction, or . for underfoot. log: Examined camp box.
+homebox menu ['Walls enclose this space. Open sky above you.']
+homebox exam ['Walls enclose this space. Open sky above you.']
+load zone=Overworld.12.9.0 at=45,13 tick=5400 hp=28 drams=2
+log: You take up camp box. log: Interact — choose a direction, or . for underfoot. log: You set camp box down.
+labels zone=WorldMap at=42,12 tick=5410 hp=28 drams=2
+log: You set camp box down. log: You keep Home (box holds 1 [seeds], box holds 4 [pantry], camp bench): this place. Sari country. log: Autosaved.
+readback zone=Overworld.12.9.0 at=45,13 tick=5420 hp=28 drams=2
+log: Autosaved. log: You keep here: Home (box holds 1 [seeds], box holds 4 [pantry], camp bench). log: Autosaved.
+load zone=Overworld.12.9.0 at=45,13 tick=5430 hp=28 drams=2
+log: Interact — choose a direction, or . for underfoot. log: You open the camp box. It contains 1 item(s). log: You take emberwheat seed from the camp box.
+labels zone=WorldMap at=42,12 tick=5440 hp=28 drams=2
+log: You take emberwheat seed from the camp box. log: You keep Home (box holds 4 [pantry], camp bench, empty box [seeds]): this place. Sari country. log: Autosaved.
+readback zone=Overworld.12.9.0 at=45,13 tick=5450 hp=28 drams=2
+log: Autosaved. log: You keep here: Home (box holds 4 [pantry], camp bench, empty box [seeds]). log: Autosaved.
+two 5180 pos=38,3 box=17621 holds=2702-EmberwheatSeedx1 door=17619@45,11 closed=True bench=17600@45,14
+one 5350 pos=45,13 carried=17621 holds=2702-EmberwheatSeedx1 box=17597 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17602-FireClayx1 door=17619@45,11 closed=True bench=17600@45,14
+repack 5350 pos=45,13 carried=17621 holds=2702-EmberwheatSeedx1 box=17597 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17602-FireClayx1 door=17619@45,11 closed=True bench=17600@45,14
+pair 5420 pos=45,13 box=17597 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17602-FireClayx1 box=17621 holds=2702-EmberwheatSeedx1 door=17619@45,11 closed=True bench=17600@45,14
+empty 5450 pos=45,13 box=17597 holds=17598-LakePerchx2,9873-LiquidFlaskx1,17602-FireClayx1 box=17621 holds= door=17619@45,11 closed=True bench=17600@45,14
+
+Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]

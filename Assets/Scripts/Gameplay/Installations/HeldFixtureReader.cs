@@ -277,31 +277,40 @@ namespace CavesOfOoo.Core
             var parts = new List<string>(); if (fixtures == null) return "";
             var list = new List<Entity>(fixtures); list.RemoveAll(e => e == null); list.Sort((a, b) => string.CompareOrdinal(a.ID, b.ID));
             foreach (var e in list)
-            {
-                string kind = e.GetPart<PackableFixturePart>()?.Kind;
-                if (kind == CampKinds.Hearth && e.GetPart<FuelPart>() is FuelPart fuel && e.GetPart<ThermalPart>() is ThermalPart heat)
-                {
-                    bool lit = heat.Temperature >= CookingService.MinimumFiniteCookingTemperature && fuel.FuelMass > 0;
-                    int amount = (int)Math.Floor(fuel.FuelMass);
-                    if (lit) parts.Add("hearth lit, " + amount + " fuel");
-                    else if (amount > 0) parts.Add("hearth cold, " + amount + " fuel");
-                }
-                else if (kind is CampKinds.FishTrap or CampKinds.WovenFishTrap && e.GetPart<FishTrapPart>() is FishTrapPart trap)
-                {
-                    // Nothing reconciles a zone you are not in, so the note projects the trap to now (read-only): what you would find.
-                    int fish = trap.HeldNow(e.SpatialZone, WorldClock.CurrentTick); if (fish > 0) parts.Add("fish trap holds " + fish + " by now");
-                }
-                else if (kind == CampKinds.Tray && e.GetPart<SettlingTrayPart>() is SettlingTrayPart tray)
-                {
-                    int caught = tray.HeldNow(e.SpatialZone, WorldClock.CurrentTick); if (caught > 0) parts.Add("settling tray holds " + caught + " by now");
-                }
-                else if (kind is CampKinds.Box or CampKinds.Chest && e.GetPart<ContainerPart>() is ContainerPart box)
-                {
-                    int things = 0; foreach (var item in box.Contents) things += item.GetPart<StackerPart>()?.StackCount ?? 1;
-                    if (things > 0) parts.Add((kind == CampKinds.Chest ? "chest holds " : "box holds ") + things);
-                }
-            }
+                if (Detail(e, showEmpty: false) is string detail) parts.Add(detail);
             return parts.Count == 0 ? "" : " As you left it: " + string.Join(", ", parts) + ".";
+        }
+
+        static string Detail(Entity e, bool showEmpty)
+        {
+            string kind = e.GetPart<PackableFixturePart>()?.Kind;
+            if (kind == CampKinds.Hearth && e.GetPart<FuelPart>() is FuelPart fuel && e.GetPart<ThermalPart>() is ThermalPart heat)
+            {
+                bool lit = heat.Temperature >= CookingService.MinimumFiniteCookingTemperature && fuel.FuelMass > 0;
+                int amount = (int)Math.Floor(fuel.FuelMass);
+                if (lit) return "hearth lit, " + amount + " fuel";
+                if (amount > 0) return "hearth cold, " + amount + " fuel";
+            }
+            // Project the existing catch without collecting it or advancing an unloaded zone.
+            else if (kind is CampKinds.FishTrap or CampKinds.WovenFishTrap && e.GetPart<FishTrapPart>() is FishTrapPart trap)
+            {
+                int fish = trap.HeldNow(e.SpatialZone, WorldClock.CurrentTick);
+                if (fish > 0) return "fish trap holds " + fish + " by now";
+            }
+            else if (kind == CampKinds.Tray && e.GetPart<SettlingTrayPart>() is SettlingTrayPart tray)
+            {
+                int caught = tray.HeldNow(e.SpatialZone, WorldClock.CurrentTick);
+                if (caught > 0) return "settling tray holds " + caught + " by now";
+            }
+            else if (kind is CampKinds.Box or CampKinds.Chest && e.GetPart<ContainerPart>() is ContainerPart box)
+            {
+                long things = 0;
+                foreach (var item in box.Contents) things += item.GetPart<StackerPart>()?.StackCount ?? 1;
+                string vessel = kind == CampKinds.Chest ? "chest" : "box";
+                if (things > 0) return vessel + " holds " + things;
+                if (showEmpty) return "empty " + vessel;
+            }
+            return null;
         }
 
         /// <summary>
@@ -311,23 +320,59 @@ namespace CavesOfOoo.Core
         public static string ArrivalNote(Zone zone)
         {
             if (zone == null) return null;
-            var unnamed = new SortedDictionary<string, int>(StringComparer.Ordinal); var named = new List<string>(); var all = new List<Entity>();
-            foreach (var place in ClustersIn(zone.ZoneID, zone))
-            {
-                all.AddRange(place.Fixtures); string label = place.Name;
-                if (label == "") { foreach (var e in place.Fixtures) { string name = e.GetDisplayName(); unnamed[name] = unnamed.TryGetValue(name, out int n) ? n + 1 : 1; } continue; }
-                named.Add(label + " (" + Things(place.Fixtures) + ")");
-            }
-            if (unnamed.Count == 0 && named.Count == 0) return null;
-            var parts = new List<string>(named); foreach (var pair in unnamed) parts.Add(pair.Value == 1 ? pair.Key : pair.Key + " (x" + pair.Value + ")");
-            return "You keep here: " + string.Join(", ", parts) + "." + Status(all);
+            var sites = ClustersIn(zone.ZoneID, zone);
+            if (sites.Count == 0) return null;
+            var report = Report(sites);
+            return "You keep here: " + report.things + "." + report.status;
         }
 
-        static string Things(IEnumerable<Entity> fixtures)
+        // A single camp can use a short list and a single status line. For several camps
+        // a separate list of quantities is ambiguous, especially if one box is empty.
+        static (string things, string status) Report(List<HeldPlace> sites)
+        {
+            if (sites.Count == 1)
+            {
+                var only = sites[0];
+                // Labels distinguish otherwise identical boxes or hearths in a single room, too.
+                bool inline = only.Fixtures.Count > 1 && only.Fixtures.Exists(e => !string.IsNullOrEmpty(StorageLabels.MarkText(e)));
+                var things = Things(only.Fixtures, inline);
+                return (only.Name == "" ? things : only.Name + " (" + things + ")", inline ? "" : Status(only.Fixtures));
+            }
+
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            var repeated = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var site in sites)
+                if (!names.Add(site.Name)) repeated.Add(site.Name);
+            if (names.Count == 1 && names.Contains(""))
+            {
+                var fixtures = new List<Entity>();
+                foreach (var site in sites) fixtures.AddRange(site.Fixtures);
+                if (Status(fixtures) == "") return (Things(fixtures), "");
+            }
+
+            var groups = new List<string>();
+            foreach (var site in sites)
+            {
+                string label = site.Name;
+                if (label == "" || repeated.Contains(label))
+                    label = $"{(label == "" ? "Camp" : label)} ({site.X},{site.Y})";
+                groups.Add(label + " (" + Things(site.Fixtures, inline: true) + ")");
+            }
+            return (string.Join(", ", groups), "");
+        }
+
+        static string Things(IEnumerable<Entity> fixtures, bool inline = false)
         {
             var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
-            foreach (var e in fixtures) { string name = e.GetDisplayName(); counts[name] = counts.TryGetValue(name, out int n) ? n + 1 : 1; }
-            var parts = new List<string>(); foreach (var pair in counts) parts.Add(pair.Value == 1 ? pair.Key : pair.Key + " (x" + pair.Value + ")");
+            foreach (var e in fixtures)
+            {
+                string name = inline ? Detail(e, showEmpty: true) ?? e.GetDisplayName() : e.GetDisplayName();
+                name = StorageLabels.WithMark(e, name);
+                counts[name] = counts.TryGetValue(name, out int n) ? n + 1 : 1;
+            }
+            var parts = new List<string>();
+            foreach (var pair in counts)
+                parts.Add(pair.Value == 1 ? pair.Key : pair.Key + " (x" + pair.Value + ")");
             return string.Join(", ", parts);
         }
 
@@ -346,21 +391,14 @@ namespace CavesOfOoo.Core
         public static List<string> MapNotes(OverworldZoneManager manager, int fromX, int fromY, int maxLines = 4)
         {
             var lines = new List<string>(); if (manager == null || maxLines < 1) return lines;
-            var byZone = new Dictionary<string, (int dx, int dy, int z, SortedDictionary<string, int> names)>(StringComparer.Ordinal);
-            var namedBy = new Dictionary<string, List<string>>(StringComparer.Ordinal); var fixturesBy = new Dictionary<string, List<Entity>>(StringComparer.Ordinal);
+            var byZone = new Dictionary<string, (int dx, int dy, int z, List<HeldPlace> sites)>(StringComparer.Ordinal);
             foreach (var place in Enumerate(manager))
             {
-                var (x, y, z) = WorldMap.FromZoneID(place.ZoneId); if (x < 0 || y < 0 || z < 0) continue;
-                if (!byZone.TryGetValue(place.ZoneId, out var entry)) entry = (x - fromX, y - fromY, z, new SortedDictionary<string, int>(StringComparer.Ordinal));
-                if (!fixturesBy.TryGetValue(place.ZoneId, out var all)) fixturesBy[place.ZoneId] = all = new List<Entity>();
-                all.AddRange(place.Fixtures); string label = place.Name;
-                if (label != "")
-                {
-                    if (!namedBy.TryGetValue(place.ZoneId, out var list)) namedBy[place.ZoneId] = list = new List<string>();
-                    list.Add(label + " (" + Things(place.Fixtures) + ")");
-                }
-                else foreach (var fixture in place.Fixtures) { string name = fixture.GetDisplayName(); entry.names[name] = entry.names.TryGetValue(name, out int n) ? n + 1 : 1; }
-                byZone[place.ZoneId] = entry;
+                var (x, y, z) = WorldMap.FromZoneID(place.ZoneId);
+                if (x < 0 || y < 0 || z < 0) continue;
+                if (!byZone.TryGetValue(place.ZoneId, out var entry))
+                    byZone[place.ZoneId] = entry = (x - fromX, y - fromY, z, new List<HeldPlace>());
+                entry.sites.Add(place);
             }
             if (byZone.Count == 0) return lines;
             var order = new List<string>(byZone.Keys);
@@ -371,11 +409,10 @@ namespace CavesOfOoo.Core
             });
             for (int i = 0; i < order.Count && i < maxLines; i++)
             {
-                var entry = byZone[order[i]]; var things = new List<string>();
-                if (namedBy.TryGetValue(order[i], out var camps)) things.AddRange(camps);
-                foreach (var pair in entry.names) things.Add(pair.Value == 1 ? pair.Key : pair.Key + " (x" + pair.Value + ")");
-                lines.Add("You keep " + string.Join(", ", things) + ": " + Offset(entry.dx, entry.dy) + (entry.z != 0 ? ", below ground." : ".")
-                    + Status(fixturesBy[order[i]]) + Hunted(order[i]));
+                var entry = byZone[order[i]];
+                var report = Report(entry.sites);
+                lines.Add("You keep " + report.things + ": " + Offset(entry.dx, entry.dy) + (entry.z != 0 ? ", below ground." : ".")
+                    + report.status + Hunted(order[i]));
             }
             int rest = order.Count - maxLines;
             if (rest > 0) lines.Add("You keep things in " + rest + " more " + (rest == 1 ? "place." : "places."));

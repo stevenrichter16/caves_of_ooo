@@ -1,3 +1,7 @@
+## December 17 · Which camp has supplies?
+
+At the north exit of Sill the traveler could choose between two named stops by reading the real stocks from one area away. Taking one seed changed only Workshop. Taking up that stop moved the remaining seed with the box and removed the stop from the next map note. The walk home still led to the same enclosed room. [Two stops in Sill](Verification/MachineSystems/HousingVisits20261217/README.md).
+
 ## December 17 · Refit a corner
 
 A removable panel can make room to fit a corner. A door beside the remaining gap can reveal a way around it. These are local options. Only the normal placement check can approve the next piece. [Sill repair](Verification/MachineSystems/HousingRefit20261217/README.md).
