@@ -61,12 +61,15 @@ namespace CavesOfOoo.Core
             if(stack!=null && (stack.StackCount<1 || stack.StackCount>stack.MaxStack))return false;
             return !ListedOutsideBox(item);
         }
-        internal bool HasStoredOutput(Entity item)
+        internal bool HasStoredOutput(Entity item) => ListedOnce(item, Box);
+        internal bool CanReattachRefund(Entity item, InventoryTransaction tx)
+            => ListedOnce(item, null) && Available(item, tx);
+        bool ListedOnce(Entity item, Entity expectedHolder)
             => Box.GetPart<ContainerPart>() == Container && Container.ParentEntity == Box
                 && Container.Contents.Count(entry => entry == item) == 1
                 && Container.Contents.Count(entry => entry?.ID == item.ID) == 1
                 && item.SpatialZone == null && item.GetPart<PhysicsPart>() is PhysicsPart physics
-                && physics.ParentEntity == item && physics.InInventory == Box && physics.Equipped == null
+                && physics.ParentEntity == item && physics.InInventory == expectedHolder && physics.Equipped == null
                 && !ListedOutsideBox(item);
         // Ordinary loose supplies share the same exclusions whether a meal
         // consumes an item or a refill only takes some of its contents.
@@ -166,8 +169,63 @@ namespace CavesOfOoo.Core
                     foreach (var plan in plans)
                     {
                         if (plan == null) continue;
+                        if (plan.StoredToolWeight >= 0)
+                        {
+                            if (plan.ToolStockAccessible()) AddToolChoice(plan);
+                            continue;
+                        }
                         AddChoice(plan, false);
                         if (plan.CanKeepGritInStock()) AddChoice(plan, true);
+                    }
+
+                    void AddToolChoice(MaterialProcessPlan plan)
+                    {
+                        var actions = e.GetParameter<InventoryActionList>("Actions");
+                        if (actions == null) return;
+                        var definition = plan.Definition;
+                        string name = definition.ActionText;
+                        string ingredients = definition.InputCount + " " + Label(factory, definition.SourceBlueprint)
+                            + string.Concat(definition.AdditionalInputBlueprints.Select((bp, i) => " + " + definition.AdditionalInputCounts[i] + " " + Label(factory, bp)));
+                        string supplies = $"One turn. Use {ingredients} from the {plan.StockName}. ";
+                        var choices = new InventoryActionList();
+                        InventoryAction Option(bool store)
+                        {
+                            int weight = plan.StoredToolWeight;
+                            if (!plan.RoomForTool(store))
+                                return choices.AddDisabled("box-work", name, store ? "box-tool-full" : "tool-pack-full",
+                                    !plan.RoomForTool(!store) ? $"Free {weight} lb in your pack or one slot in the {plan.StockName}."
+                                    : store ? $"Make one free slot in the {plan.StockName} or choose Pack."
+                                        : $"The tool weighs {weight} lb. Free space in your pack or choose Camp box.", '\0', 19);
+                            var token = Token(plan, false, store);
+                            if (token == null) return null;
+                            string destination = store ? $"Leave the finished tool in the {plan.StockName}."
+                                : $"Put the tool in your pack (+{weight} lb).";
+                            return choices.AddActionWithHint("box-work", name, Prefix + token,
+                                supplies + destination, '\0', 19, false, ActionTime.OneAction);
+                        }
+                        var pack = Option(false);
+                        var leave = Option(true);
+                        if (pack == null || leave == null) return;
+                        // Keep Pack first when possible. A full pack still gets
+                        // an explicit, visible destination before confirmation.
+                        var options = new[] { ("Pack", pack), ("Camp box", leave) };
+                        if (pack.IsDisabled && !leave.IsDisabled) Array.Reverse(options);
+                        actions.Actions.Add(options[0].Item2.WithWorldMenuOptions(name, options));
+                    }
+
+                    string Token(MaterialProcessPlan plan, bool keepGrit, bool storeTool)
+                    {
+                        // Reopening Details retains a live choice, never a different destination.
+                        var retained = menu.Quotes.FirstOrDefault(p => p.Value.Plan.Actor == actor && p.Value.Plan.Zone == zone
+                            && p.Value.Plan.Stock?.Box == box && p.Value.Plan.Source == input
+                            && p.Value.KeepGritInStock == keepGrit && p.Value.StoreTool == storeTool
+                            && p.Value.Plan.SameDefinition(plan) && p.Value.Current()
+                            && (plan.StoredToolWeight < 0 || p.Value.Plan.ToolStockAccessible()));
+                        var quote = retained.Value ?? MaterialProcessService.TryQuote(plan, keepGritInStock: keepGrit, storeTool: storeTool);
+                        if (quote == null) return null;
+                        string token = retained.Key ?? Guid.NewGuid().ToString("N");
+                        offered[token] = quote;
+                        return token;
                     }
 
                     void AddChoice(MaterialProcessPlan plan, bool keepGrit)
@@ -185,16 +243,8 @@ namespace CavesOfOoo.Core
                                 $"Make room for {weight} lb of screened material.", '\0', 19);
                             return;
                         }
-                        // F1 regathers these rows. Reuse a token only while
-                        // its source, definition and access still agree.
-                        var retained = menu.Quotes.FirstOrDefault(p => p.Value.Plan.Actor == actor && p.Value.Plan.Zone == zone
-                            && p.Value.Plan.Stock?.Box == box && p.Value.Plan.Source == input
-                            && p.Value.KeepGritInStock == keepGrit
-                            && p.Value.Plan.SameDefinition(plan) && p.Value.Current());
-                        var quote = retained.Value ?? MaterialProcessService.TryQuote(plan, keepGritInStock: keepGrit);
-                        if (quote == null) return;
-                        string token = retained.Key ?? Guid.NewGuid().ToString("N");
-                        offered[token] = quote;
+                        string token = Token(plan, keepGrit, false);
+                        if (token == null) return;
                         string outputs = MaterialProcessActions.Outputs(factory, definition);
                         if (screening)
                         {

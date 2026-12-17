@@ -1,3 +1,7 @@
+## December 16 · Where should the bench leave the tool?
+
+A traveler leaving Sill can carry a tool immediately. Someone preparing for a return visit can leave it in the box beside the bench without a round trip through the pack. Both ways spend the same inputs and one turn. This works for seven tools across eight cold-work recipes. Other outputs and remote storage remain separate. [Play record and screenshots](Verification/MachineSystems/BenchBoxTools20261216/README.md)
+
 ## December 16 · Water from the camp box
 
 Personal camp storage now supports leaving a water reserve while taking only what fits in a carried vessel. The same two vessels transfer directly when both are carried. The next comparison asks where tools made from stored supplies can end up. Regional collection and remote storage are separate. [Play record and five screenshots](Verification/MachineSystems/CampBoxWater20261216/README.md).

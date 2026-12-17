@@ -1,3 +1,7 @@
+## December 16 · Where should the bench leave the tool?
+
+Choose where a single finished tool goes before paying for it. Eight cold-work recipes now offer the pack and the same personal camp box that holds their ingredients. The cost and destination stay visible. Whole stacks spent can free a slot. Recheck the exact inputs, station, permissions, weight and space before delivery. Keep multiple outputs, stack merging and mixed sources separate. [Play record and screenshots](Verification/MachineSystems/BenchBoxTools20261216/README.md)
+
 ## December 16 · Water from the camp box
 
 A carried water-compatible vessel can draw from a visible vessel in the traveler’s adjacent installed camp box. The same selection is offered at the box and in the pack. Transfer only the available water that fits, show both resulting levels, and keep the two vessels in place. Shared supply checks protect private and reserved stock. No new save fields or machine acceptance. [Play record and five screenshots](Verification/MachineSystems/CampBoxWater20261216/README.md).

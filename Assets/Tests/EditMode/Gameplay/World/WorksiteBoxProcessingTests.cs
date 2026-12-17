@@ -31,6 +31,168 @@ namespace CavesOfOoo.Tests
             var item=Factory.CreateEntity(blueprint);Assert.NotNull(item);item.GetPart<StackerPart>().StackCount=count;
             Assert.True(box.GetPart<ContainerPart>().AddItem(item));return item;
         }
+        private InventoryAction ToolRow(Entity box, string name = "make steam condenser")
+            => WorldMenuLayout.Target(box, Zone.GetEntityCell(box), Actor).Single(a => a.Display == name && a.WorldMenuOptions != null);
+
+        [TestCase("make_hand_pump")] [TestCase("make_hand_sieve")] [TestCase("make_cargo_sled")]
+        [TestCase("make_hand_bellows")] [TestCase("make_field_haft_bellows")]
+        [TestCase("make_hearth_nozzle")] [TestCase("make_discharge_rod")] [TestCase("make_steam_condenser")]
+        public void StoredToolUsesExactBoxEvenWithNoPackRoom(string id)
+        {
+            var definition = MaterialProcessRegistry.Get(id);
+            var box = Box();
+            Place("TinkersForge", 10, 11);
+            var container = box.GetPart<ContainerPart>();
+            Stock(box, definition.SourceBlueprint, definition.InputCount);
+            for (int i = 0; i < definition.AdditionalInputCounts.Count; i++)
+            {
+                var extra = Factory.CreateEntity(definition.AdditionalInputBlueprints[i]);
+                if (extra.GetPart<StackerPart>() is { } stack) stack.StackCount = definition.AdditionalInputCounts[i];
+                Assert.True(container.AddItem(extra));
+            }
+            container.MaxItems = container.Contents.Count;
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            var pack = Pack.Objects.ToArray();
+            var options = ToolRow(box, definition.ActionText).WorldMenuOptions;
+            Assert.AreEqual(2, options.Count);
+            var carry = options.Single(o => o.Label == "Pack").Action;
+            Assert.True(carry.IsDisabled);
+            Assert.That(carry.DisabledReason, Does.Contain("lb"));
+            var leave = options.Single(o => o.Label == "Camp box").Action;
+            Assert.That(leave.Hint, Does.Contain("iron spike").And.Contain("box").And.Contain("turn"));
+            Assert.AreEqual(ActionTime.OneAction, leave.Time);
+            Assert.AreEqual(leave.Command, ToolRow(box, definition.ActionText).WorldMenuOptions.Single(o => o.Label == "Camp box").Action.Command);
+            Assert.True(ChooseRow(leave, 11, 10));
+            CollectionAssert.AreEqual(pack, Pack.Objects);
+            var tool = container.Contents.Single();
+            Assert.AreEqual(definition.OutputBlueprints.Single(), tool.BlueprintName);
+            Assert.AreSame(box, tool.GetPart<PhysicsPart>().InInventory);
+            Assert.False(Act(box, leave.Command));
+        }
+
+        [TestCase(1, 2, true)] [TestCase(2, 1, true)] [TestCase(2, 2, false)]
+        public void CountSlotsActuallyFreedByBothStoredIngredients(int iron, int clay, bool room)
+        {
+            var box = Box(); Place("TinkersForge", 10, 11);
+            var spike = Stock(box, "IronSpikeComponent", iron);
+            var raw = Stock(box, "FireClay", clay);
+            var container = box.GetPart<ContainerPart>();
+            container.MaxItems = 2;
+            Pack.MaxWeight = Pack.GetCarriedWeight() + 2;
+            var options = ToolRow(box).WorldMenuOptions;
+            var store = options.Single(o => o.Label == "Camp box").Action;
+            var carry = options.Single(o => o.Label == "Pack").Action;
+            Assert.AreEqual(!room, store.IsDisabled);
+            Assert.False(carry.IsDisabled);
+            Assert.That(carry.Hint, Does.Contain("2 lb"));
+            Assert.True(ChooseRow(room ? store : carry, 11, 10));
+            Assert.AreEqual(room ? 0 : 1, Count("SteamCondenser"));
+            Assert.AreEqual(room ? 1 : 0, container.Contents.Count(o => o.BlueprintName == "SteamCondenser"));
+            Assert.AreEqual(iron > 1, container.Contents.Contains(spike));
+            Assert.AreEqual(clay > 1, container.Contents.Contains(raw));
+            Assert.AreEqual(2, container.Contents.Count);
+        }
+
+        [TestCase("late lock")] [TestCase("late veto")] [TestCase("lost station")] [TestCase("renamed")]
+        [TestCase("borrowed")] [TestCase("reserved")] [TestCase("shifted")] [TestCase("full")]
+        public void StoredToolStaleOrInterruptedNeverLosesTheInputs(string change)
+        {
+            var box = Box(); var station = Place("TinkersForge", 10, 11);
+            var spike = Stock(box, "IronSpikeComponent", 2);
+            var clay = Stock(box, "FireClay", 2);
+            var container = box.GetPart<ContainerPart>();
+            var row = ToolRow(box).WorldMenuOptions.Single(o => o.Label == "Camp box").Action;
+            switch (change)
+            {
+                case "late lock": Actor.AddPart(new After { Callback = () => container.Locked = true }); break;
+                case "late veto": FailAfter(); break;
+                case "lost station": Zone.RemoveEntity(station); break;
+                case "renamed": box.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Market" }); break;
+                case "borrowed": clay.AddPart(new RentalPart()); break;
+                case "reserved": box.AddPart(new LocalPorterReservationPart()); break;
+                case "shifted": Zone.MoveEntity(box, 9, 10); break;
+                case "full": container.MaxItems = container.Contents.Count; break;
+            }
+            Assert.False(Act(box, row.Command));
+            Assert.Zero(Count("SteamCondenser"));
+            CollectionAssert.AreEquivalent(new[] { spike, clay }, container.Contents);
+            Assert.AreEqual(2, spike.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(2, clay.GetPart<StackerPart>().StackCount);
+        }
+
+        [TestCase("capacity")] [TestCase("spike")] [TestCase("clay")] [TestCase("both full")]
+        public void StoredToolRechecksLiveCapacityAndEveryConsumedInput(string change)
+        {
+            var box = Box();
+            var stock = box.GetPart<ContainerPart>();
+            Place("TinkersForge", 10, 11);
+            int count = change == "both full" ? 2 : 1;
+            var spike = Stock(box, "IronSpikeComponent", count);
+            var clay = Stock(box, "FireClay", count);
+            stock.MaxItems = 2;
+            Pack.MaxWeight = Pack.GetCarriedWeight() + (change == "both full" ? 0 : 2);
+            var options = ToolRow(box).WorldMenuOptions;
+            if (change == "both full")
+            {
+                Assert.True(options.All(o => o.Action.IsDisabled && o.Action.DisabledReason.Contains("2 lb")
+                    && o.Action.DisabledReason.Contains("slot")));
+                return;
+            }
+            var chosen = options.Single(o => o.Label == (change == "capacity" ? "Pack" : "Camp box")).Action;
+            Actor.AddPart(new After { Callback = () =>
+            {
+                if (change == "capacity") Pack.MaxWeight--;
+                else stock.Contents.Add(change == "clay" ? clay : spike);
+            } });
+            Assert.False(Act(box, chosen.Command));
+            Assert.Zero(Count("SteamCondenser"));
+            CollectionAssert.AreEquivalent(new[] { spike, clay }, stock.Contents);
+            Assert.AreEqual(1, stock.Contents.Count(o => o == clay));
+            Assert.AreEqual(1, stock.Contents.Count(o => o == spike));
+            Assert.AreSame(box, spike.GetPart<PhysicsPart>().InInventory);
+            Assert.AreSame(box, clay.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void ToolSettlementFailureReturnsBothStacksAndLeavesNoLooseDuplicate(bool move)
+        {
+            var box = Box();
+            var stock = box.GetPart<ContainerPart>();
+            var another = Place("CampBox", 9, 10).GetPart<ContainerPart>();
+            Place("TinkersForge", 10, 11);
+            var spike = Stock(box, "IronSpikeComponent");
+            var clay = Stock(box, "FireClay", 2);
+            var choice = ToolRow(box, "make hearth nozzle").WorldMenuOptions.Single(o => o.Label == "Camp box").Action;
+            var transaction = new InventoryTransaction();
+            try
+            {
+                Assert.True(new CavesOfOoo.Core.Inventory.Commands.PerformInventoryActionCommand(box, choice.Command)
+                    .Execute(new InventoryContext(Actor, Zone), transaction).Success);
+                Assert.IsEmpty(stock.Contents);
+                var apply = typeof(InventoryTransaction).GetMethod("ApplyAtCommit",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Action interrupt = () =>
+                {
+                    var product = stock.Contents.Single();
+                    Assert.AreEqual("HearthNozzle", product.BlueprintName);
+                    if (move)
+                    {
+                        Assert.True(stock.RemoveItem(product));
+                        Assert.True(another.AddItem(product));
+                    }
+                    throw new InvalidOperationException("Later settlement failed.");
+                };
+                apply.Invoke(transaction, new object[] { interrupt, null });
+                var failure = Assert.Throws<InvalidOperationException>(() => transaction.Commit());
+                Assert.AreEqual("Later settlement failed.", failure.Message);
+            }
+            finally { transaction.Rollback(); }
+            Assert.IsEmpty(another.Contents);
+            CollectionAssert.AreEquivalent(new[] { spike, clay }, stock.Contents);
+            Assert.AreEqual(2, clay.GetPart<StackerPart>().StackCount);
+            Assert.Zero(Count("HearthNozzle"));
+        }
+
         private InventoryAction[] Meals(int x = 9, int y = 10)
             => WorldMenuLayout.Children(Zone.GetCell(x, y), Actor, ToolGroups.Cook, null, false)
                 .Where(row => row.Group == ToolGroups.Cook).ToArray();

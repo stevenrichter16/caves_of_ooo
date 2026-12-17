@@ -42,7 +42,18 @@ namespace CavesOfOoo.Core
                 if(stack!=null && (stack.StackCount<1 || stack.StackCount>stack.MaxStack)){Refused(actor,item,"changed_count_bounds");return;}
                 // A forced listener may already have placed the removed identity
                 // back in the list without updating Physics. Never insert it twice.
-                if(list.Any(e=>e==item || e?.ID==id)){Refused(actor,item,"input_already_listed");return;}
+                if (list.Any(e => e == item || e?.ID == id))
+                {
+                    if (container != null && holder.GetPart<ContainerPart>() == container
+                        && MaterialProcessStock.Resolve(actor, holder, zone) is { } stock
+                        && ReferenceEquals(stock.Container.Contents, list) && stock.CanReattachRefund(item, tx))
+                    {
+                        physics.InInventory = holder;
+                        if (clayPaymentCurrent != null) origin.Restore(item);
+                    }
+                    else Refused(actor, item, "input_already_listed");
+                    return;
+                }
                 bool same=pack!=null?holder.GetPart<InventoryPart>()==pack && pack.ParentEntity==holder && ReferenceEquals(pack.Objects,list)
                     :holder.GetPart<ContainerPart>()==container && container.ParentEntity==holder && ReferenceEquals(container.Contents,list);
                 bool died=CombatSystem.IsDeathHandled(holder) || holder.GetStat("Hitpoints")!=null && holder.GetStatValue("Hitpoints")<=0;

@@ -46,6 +46,13 @@ namespace CavesOfOoo.Core
             count=stack?.StackCount??1; maximumStack=stack?.MaxStack??1; weight=physics.Weight;
             sourceParts=source.Parts.ToArray(); stationParts=station.Parts.ToArray();
             actorCell=zone.GetEntityCell(actor); stationCell=zone.GetEntityCell(station);
+            if (stock != null && definition.WorkKind == "ForgeCold" && definition.OutputBlueprints.Count == 1
+                && definition.OutputCounts[0] == 1 && factory.Blueprints.TryGetValue(definition.OutputBlueprints[0], out var output)
+                && !output.Parts.ContainsKey("Stacker"))
+            {
+                StoredToolWeight = SiftableStockPart.Weight(factory, definition.OutputBlueprints[0]);
+                StockName = StorageLabels.WithMark(stock.Box, InventoryPart.GetUnitDisplayName(stock.Box));
+            }
         }
         public static MaterialProcessPlan TryCreate(Entity actor, Entity source, string id, Zone zone, EntityFactory factory)
             => Create(actor,source,id,zone,factory,null);
@@ -167,6 +174,25 @@ namespace CavesOfOoo.Core
             => Stock==null?PreparationActions.Begin(Actor,input,Zone,tx,command):Stock.Begin(input,tx,command);
         internal bool IndividuallyPaidClay(Entity input)
             => Stock==null && input!=Source && input.BlueprintName=="FireClay" && input.HasPart<ConnectedClayOriginPart>();
+        // A single finished tool occupies one slot. Compute space after
+        // payment, including every completely spent secondary stack.
+        internal int StoredToolWeight { get; } = -1;
+        internal string StockName { get; }
+        internal bool RoomForTool(bool inBox)
+        {
+            if (!inBox) return pack.MaxWeight < 0 || (long)pack.GetCarriedWeight() + StoredToolWeight <= pack.MaxWeight;
+            int freed = (count == Definition.InputCount ? 1 : 0)
+                + ExtraInputs.Sum(i => i.Takes.Count(t => t.OriginalCount == t.Units));
+            return Stock.Container.MaxItems < 0 || Stock.Container.Contents.Count - freed < Stock.Container.MaxItems;
+        }
+
+        internal bool ToolStockAccessible(CavesOfOoo.Core.Inventory.InventoryTransaction tx = null)
+            => Stock.Current() && StockName == StorageLabels.WithMark(Stock.Box, InventoryPart.GetUnitDisplayName(Stock.Box))
+                && WorldResourceActions.DisclosedGroundOccupant(Stock.Box, Zone, Zone.GetEntityCell(Stock.Box))
+                && !Stock.Box.HasPart<RentalPart>() && !Stock.Box.HasTag("Rentable")
+                && !LocalPorterReservationPart.Blocks(Stock.Box) && Stock.Available(Source, tx)
+                && ExtraInputs.All(i => i.Takes.All(t => Stock.Available(t.Owner, tx)));
+
         internal int StoredScreeningWeight => Stock != null && sizeStock != null
             ? SiftableStockPart.Weight(Factory, Definition.SourceBlueprint) : 0;
         internal int StoredScreeningPackWeight(bool keepGrit)
@@ -262,6 +288,7 @@ namespace CavesOfOoo.Core
             {
                 if(!t.State.MatchesAfterPayment(t.Units) || Count(t.Owner)!=Math.Max(1,t.OriginalCount-t.Units))return false;
                 if(t.OriginalCount>t.Units){if(!Available(actor,t.Owner))return false;continue;}
+                if (stock != null && !stock.ExcludesPaidItem(t.Owner)) return false;
                 var p=t.Owner.GetPart<PhysicsPart>();
                 if(!(t.Owner.SpatialZone==null && p.InInventory==null && p.Equipped==null && !actor.GetPart<InventoryPart>().Objects.Contains(t.Owner)))return false;
             }

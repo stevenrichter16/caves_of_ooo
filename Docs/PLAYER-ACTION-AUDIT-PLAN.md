@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 16 · Where should the bench leave the tool?
+
+At Sill, try to make a steam condenser for camp with a full pack. The old action offered a clipped line and failed because every tool went to the pack. Now use C on your own box near the bench, then Left or Right to choose Pack or Camp box. One spike and one fire clay made one stored condenser in a turn at 19/19 lb. Back kept both inputs. Continue kept the tool and remaining clay. With room, the same stock worked for either destination. Check nearby missing ingredients in Recipes next. [Play record and screenshots](Verification/MachineSystems/BenchBoxTools20261216/README.md)
+
 ## December 16 · Water from the camp box
 
 At Sill a full pack made taking a water flask from the west box impossible. Putting the donor into storage had removed the transfer action. Choose Fill at the box or the carried receiver to move just the water in one turn. With 10/12 already carried the game took two units, left 10/12 in the box and kept both through Continue. All 81 water-compatible vessel pairings passed native checks. The original carried transfer remains available. Keep selection explicit and report the chosen vessel’s remainder when several share one box. Other liquids remain separate. [Play record and five screenshots](Verification/MachineSystems/CampBoxWater20261216/README.md).

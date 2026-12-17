@@ -1,3 +1,7 @@
+## December 16 · Where should the bench leave the tool?
+
+Sill private Mac play verified a stored condenser through Continue and a choice between carrying and storing it at normal capacity. All 25 new cases passed within 974 focused passes. One opt-in generator skipped. Traveler-copy Continue checked. No public rebuild. Next compare the recipe sheet with actual reachable ingredients, including the two separate clay lots before combining any counts. [Play record and screenshots](Verification/MachineSystems/BenchBoxTools20261216/README.md)
+
 ## December 16 · Water from the camp box
 
 Verified stored water at Sill from both menus, including a full pack, a two-unit top-up, cancellation, two fresh reloads and a separate traveler copy. Private Mac only. 1,254 focused passes and one skipped generator. Original save hashes matched. Next follow the camp bench output experiments in ~/coo-verification/runs/CampBoxWater20261216. Keep the unrelated cooking quantity edits separate. [Play record and five screenshots](Verification/MachineSystems/CampBoxWater20261216/README.md).
