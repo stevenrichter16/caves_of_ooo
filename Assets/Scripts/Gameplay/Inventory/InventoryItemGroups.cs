@@ -197,7 +197,7 @@ namespace CavesOfOoo.Core
                     : PackedToolFields.TryGetValue(type, out extraFields)
                         && (packedTray || (type == typeof(PackableFixturePart) || type == typeof(InstallablePart)
                             ? panel : type != typeof(SettlingTrayPart)));
-                if ((panel || merchantExtras && item.BlueprintName is "HingedTimberDoor" or "CampBox")
+                if ((panel || merchantExtras && item.BlueprintName is "HingedTimberDoor" or "CampBox" or "TimberWallPanel")
                     && type == typeof(DestructiblePart)) { extra = true; extraFields = FixtureCondition; }
                 if (merchantExtras && item.BlueprintName == "CampAwning" && type == typeof(ShadePart))
                 { extra = true; extraFields = ShadeFields; }

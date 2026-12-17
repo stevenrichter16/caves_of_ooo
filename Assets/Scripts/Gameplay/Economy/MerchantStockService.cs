@@ -42,6 +42,9 @@ namespace CavesOfOoo.Core
                 "Supply the copy-room lamps to add drying books to future consignments.",
                 "Copy-room lamps supplied: drying joins the next consignment.",
                 "Copy-room supply included: an extra drying book in each new consignment.", condition: "Quillhold.DesksLit"));
+        // Heaviest rotating pair is a hearth and a grenade. The inventory
+        // test measures every adjacent pair from the real catalogue.
+        const int ProvisionerSpecialPounds = 16;
         static readonly Profile Provisioner = new Profile("ProvisionerStock",
             new[] { "LiquidFlask", "TonicFlask", "Waterskin", "DriedMeat", "Starapple", "Torch", "CandyCarrotSeed", "LampOil", "FieldSatchel", "TrailHutPlan",
                 "HingedTimberDoor", "CampAwning", "CampBox" },
@@ -288,6 +291,20 @@ namespace CavesOfOoo.Core
                 if (item?.BlueprintName == blueprint && key != null && Key(merchant, item) == key) count += BarterDeal.Units(item);
             return count;
         }
+        static IEnumerable<Entity> RetiringSpecials(Entity merchant, Profile profile, MerchantStockPart state)
+        {
+            if (state == null) yield break;
+            for (int n = 0; n < state.Specials.Count; n++)
+            {
+                var item = state.Specials[n];
+                // A promoted staple must stay on the shelf. Removing it would
+                // erase the very floor counted during replenishment.
+                if (!profile.Staples.Contains(item.BlueprintName) && !string.IsNullOrEmpty(state.SpecialKeys[n])
+                    && BarterDeal.Units(item) == 1 && Key(merchant, item) == state.SpecialKeys[n])
+                    yield return item;
+            }
+        }
+
         static bool FreshFixture(Entity item, string kind, int pounds, int value)
             => item.GetPart<PackableFixturePart>() is { SetTick: -1, PlacementSerial: 0, CampName: "" } kit
                 && kit.Kind == kind && item.HasTag("Item") && item.HasPart<ExaminablePart>()
@@ -299,6 +316,13 @@ namespace CavesOfOoo.Core
             => item.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false } wood
                 && wood.MaxHP == hp && wood.HP == hp && wood.Hardness == hardness
                 && item.GetPart<MaterialPart>()?.MaterialID == "Wood" && item.GetPart<ThermalPart>()?.Temperature == 25;
+
+        // Only standardized new pieces can share a counter row. A used wall
+        // has a history even when it would work just as well for building.
+        internal static string PanelKey(Entity owner, Entity item)
+            => item?.BlueprintName == "TimberWallPanel" && !string.IsNullOrEmpty(item.ID)
+                && ValidFreshPayload(item) && LooseStock.IsFree(item) && !IsSpecial(owner, item)
+                ? Key(owner, item) : null;
 
         // Fresh supply must retain the catalogue's intended use/content. A
         // post-creation callback must not redefine the baseline sample itself.
@@ -314,6 +338,8 @@ namespace CavesOfOoo.Core
                 return item.GetPart<ShelterPlanPart>() != null && item.HasTag("Item") && item.HasPart<ExaminablePart>()
                     && !item.HasPart<StackerPart>() && item.GetPart<CommercePart>()?.Value == 2
                     && item.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 0 };
+            if (item.BlueprintName == "TimberWallPanel")
+                return FreshFixture(item, CampKinds.Wall, 1, 3) && SoundWood(item, 12, 0);
             if (item.BlueprintName == "HingedTimberDoor")
                 return FreshFixture(item, CampKinds.Door, 2, 9) && SoundWood(item, 12, 0);
             if (item.BlueprintName == "CampAwning")
@@ -542,6 +568,36 @@ namespace CavesOfOoo.Core
                         products.Add(item); newSpecials.Add(item); newKeys.Add(key);
                         productKeys.Add(item, key); productCounts.Add(item, 1); productIds.Add(item, item.ID);
                     }
+                // A wall is never a stack. Fill spare space after ordinary goods,
+                // with at most one hut's worth of distinct new pieces on hand.
+                var panels = new List<Entity>();
+                string panelKey = null;
+                int heldPanels = 0;
+                int CountPanels() => pack.Objects.Count(i => PanelKey(merchant, i) == panelKey);
+                if (staplesDue && profile == Provisioner)
+                {
+                    int target = ShelterPlanPart.WallCount;
+                    long room = pack.MaxWeight < 0 ? target : (long)pack.MaxWeight - pack.GetCarriedWeight()
+                        + RetiringSpecials(merchant, profile, state).Sum(i => (long)InventoryPart.GetItemWeight(i))
+                        - products.Take(products.Count - newSpecials.Count).Sum(i => (long)InventoryPart.GetItemWeight(i))
+                        - ProvisionerSpecialPounds;
+                    if (room > 0)
+                    {
+                        var example = create("TimberWallPanel");
+                        panelKey = PanelKey(staging, example);
+                        if (panelKey == null) return false;
+                        heldPanels = CountPanels();
+                        int requested = (int)Math.Min(target - heldPanels, room);
+                        for (int n = 0; n < requested; n++)
+                        {
+                            var piece = n == 0 ? example : create(example.BlueprintName);
+                            if (PanelKey(staging, piece) != panelKey) return false;
+                            panels.Add(piece);
+                            productKeys.Add(piece, panelKey); productCounts.Add(piece, 1); productIds.Add(piece, piece.ID);
+                        }
+                        products.InsertRange(products.Count - newSpecials.Count, panels);
+                    }
+                }
                 // Factory callbacks may have changed independent state. Preserve that
                 // work and refuse this update before touching any shelf or timestamp.
                 if (!Valid(merchant, zone, profile) || TraderRestockSystem.Factory != factory
@@ -551,20 +607,10 @@ namespace CavesOfOoo.Core
                     || workshopInput != null && (workshopInput.ID != inputId || Key(merchant, workshopInput) != inputKey || BarterDeal.Units(workshopInput) != inputUnits)
                     || specialDue && ProjectBonus(profile, zone, tick) != bonus
                     || staplesDue && Enumerable.Range(0, profile.Staples.Length).Any(n => UsableUnits(merchant, profile.Staples[n], stapleKeys[n]) != heldUnits[n])
+                    || panelKey != null && CountPanels() != heldPanels
                     || products.Any(i => i.ID != productIds[i] || BarterDeal.Units(i) != productCounts[i] || Key(staging, i) != productKeys[i])
                     || expected != null && !expected.Matches(state)) return false;
-                var retire = new List<Entity>();
-                if (specialDue && state != null)
-                    for (int n = 0; n < state.Specials.Count; n++)
-                    {
-                        var item = state.Specials[n];
-                        // A catalogue migration can promote an old special to a
-                        // staple. Keep that exact good as ordinary stock when
-                        // replacing membership; withdrawing it would erase the
-                        // floor counted above and repeatedly roll back the lot.
-                        if (!profile.Staples.Contains(item.BlueprintName) && !string.IsNullOrEmpty(state.SpecialKeys[n]) && BarterDeal.Units(item) == 1
-                            && Key(merchant, item) == state.SpecialKeys[n]) retire.Add(item);
-                    }
+                var retire = specialDue ? RetiringSpecials(merchant, profile, state).ToList() : new List<Entity>();
                 foreach (var item in retire.Concat(products))
                     if (!transaction.TryClaim(item, merchant, "MerchantConsignment")) return false;
                 if (workshopInput != null && !transaction.TryClaim(workshopInput, merchant, "MerchantConsignment")) return false;
@@ -601,6 +647,8 @@ namespace CavesOfOoo.Core
                         ? !pack.Objects.Contains(workshopInput) && workshopInput.GetPart<PhysicsPart>()?.InInventory == null
                         : Key(merchant, workshopInput) == inputKey && BarterDeal.Units(workshopInput) == inputUnits - 1))
                     && (!specialDue || ProjectBonus(profile, zone, tick) == bonus)
+                    && (panelKey == null || CountPanels() == heldPanels + panels.Count
+                        && panels.All(i => i.ID == productIds[i] && PanelKey(merchant, i) == panelKey))
                     && newSpecials.All(i => pack.Objects.Contains(i) && i.ID == productIds[i] && BarterDeal.Units(i) == productCounts[i]
                         && productKeys[i] != null && Key(merchant, i) == productKeys[i])
                     && (!staplesDue || Enumerable.Range(0, profile.Staples.Length).All(n =>

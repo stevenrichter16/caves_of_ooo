@@ -1,3 +1,7 @@
+## December 17 · Buying the missing walls
+
+The shop groups equivalent new panels for counting and keeps separate objects for commerce, placement and recovery. The quantity commits to the exact pieces in the order. Marked, used, damaged and reserved pieces cannot fill the fresh supply quota. Normal staples and a full rotation of specials take precedence. No new machine, automatic construction or porter access. [Orders and return to camp](Verification/MachineSystems/HousingPanelsOrder20261217/README.md).
+
 ## December 17 · Buying shelter parts separately
 
 Ordinary provisioner stock supplies three loose fittings. An empty camp box is eligible for the same finite shelf check as an empty field satchel. A filled, altered or previously installed box never substitutes for a fresh one. The deal quotes marked units, outgoing goods and resulting weight. Actual transfers still enforce access and capacity. The sale gives no claim on a site, household inventory or a service. [Two orders at Sill](Verification/MachineSystems/HousingOrders20261217/README.md).

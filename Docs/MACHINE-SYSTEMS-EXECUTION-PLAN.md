@@ -1,3 +1,7 @@
+## December 17 · Buying the missing walls
+
+A provisioner now offers up to one trail hut’s worth of fresh panels from normal stock. In Sill, seven and a door filled 9 lb for 70 drams. The full set of physical parts cost 348 and weighed 41 lb. Both trials used controlled funds. A separate sale of four seeds plus two starting drams paid for one panel. On returning to camp, the old and purchased pieces worked together. Next compare an editable list of missing parts with assembling the order line by line. Keep the earlier single-item route. [Orders and return to camp](Verification/MachineSystems/HousingPanelsOrder20261217/README.md).
+
 ## December 17 · Buying shelter parts separately
 
 Two controlled orders at the same counter retained the exact parts and payment across Continue. The older recovered door also kept its identity when it gained the missing price. Next prove a useful order for several individual panels without a page of identical rows. Try seven panels and a door with 9 lb free, then all 41 lb of the trail hut. Keep the plan optional. [Two orders at Sill](Verification/MachineSystems/HousingOrders20261217/README.md).

@@ -63274,6 +63274,9 @@
         { "Name": "Destructible", "Params": [
           { "Key": "HP", "Value": "12" },
           { "Key": "MaxHP", "Value": "12" }
+        ] },
+        { "Name": "Commerce", "Params": [
+          { "Key": "Value", "Value": "3" }
         ] }
       ],
       "Stats": [],

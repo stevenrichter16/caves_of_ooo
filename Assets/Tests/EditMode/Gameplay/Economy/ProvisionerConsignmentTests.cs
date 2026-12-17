@@ -154,6 +154,113 @@ namespace CavesOfOoo.Tests
             Assert.False(TradeSystem.CanBeTraded(box, Actor, e, "Buy"));
         }
 
+        const string Panel = "TimberWallPanel";
+
+        [Test] public void HousingOrderStocksRealPanelsAndRefillsOnlyTheSevenSold()
+        {
+            var e = Keeper(); Start(e);
+            var all = TradeSystem.GetTraderStock(e).Where(i => i.BlueprintName == Panel).ToArray();
+            Assert.AreEqual(11, all.Length);
+            Assert.AreEqual(11, all.Select(i => i.ID).Distinct().Count());
+            Assert.True(all.All(i => !i.HasPart<StackerPart>() && InventoryPart.GetItemWeight(i) == 1));
+            Assert.AreEqual(TradeSystem.GetItemValue(Factory.CreateEntity("SalvagedTimber")), TradeSystem.GetItemValue(all[0]));
+            foreach (var piece in all.Take(7)) Assert.True(TradeSystem.BuyFromTrader(Actor, e, piece));
+            Assert.AreEqual(4, Units(e, Panel));
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 310));
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 311));
+            Assert.AreEqual(11, Units(e, Panel));
+            var replenished = TradeSystem.GetTraderStock(e).Where(i => i.BlueprintName == Panel).ToList();
+            CollectionAssert.IsSubsetOf(all.Skip(7), replenished);
+            CollectionAssert.IsSubsetOf(all.Take(7), Pack.Objects);
+            Assert.AreEqual(18, replenished.Concat(all.Take(7)).Select(i => i.ID).Distinct().Count());
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 612));
+            Assert.AreEqual(11, Units(e, Panel));
+        }
+
+        [TestCase(0)] [TestCase(3)] [TestCase(11)]
+        public void HousingOrderBoardsYieldToOrdinaryStaplesAndSpecials(int room)
+        {
+            var reference = Keeper(); var original = Start(reference);
+            int otherWeight = reference.GetPart<InventoryPart>().GetCarriedWeight() - Units(reference, Panel)
+                - original.Specials.Sum(item => InventoryPart.GetItemWeight(item));
+            var weights = Choices.Select(bp => InventoryPart.GetItemWeight(Factory.CreateEntity(bp))).ToArray();
+            otherWeight += Enumerable.Range(0, weights.Length).Max(i => weights[i] + weights[(i + 1) % weights.Length]);
+            Assert.True(Zone.RemoveEntity(reference));
+            var e = Keeper();
+            e.GetPart<InventoryPart>().MaxWeight = otherWeight + room;
+            var state = Start(e);
+            Assert.AreEqual(room, Units(e, Panel));
+            Assert.AreEqual(1, Units(e, Door));
+            Assert.AreEqual(1, Units(e, Drawing));
+            Assert.AreEqual(1, Units(e, Box));
+            Assert.AreEqual(1, Units(e, Awning));
+            Assert.AreEqual(1, Units(e, "TonicFlask"));
+            for (int day = 1; day <= Choices.Length; day++)
+            {
+                Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks * day));
+                Assert.AreEqual(day, state.Generation);
+                Assert.AreEqual(room, Units(e, Panel));
+                Assert.AreEqual(2, state.Specials.Count);
+            }
+        }
+
+        [TestCase("altered")] [TestCase("label")] [TestCase("recovered")] [TestCase("reserved")]
+        public void HousingOrderNeverCountsAnotherTravelersPanelAsFresh(string state)
+        {
+            var e = Keeper(); Start(e);
+            var original = e.GetPart<InventoryPart>().Objects.First(i => i.BlueprintName == Panel);
+            if (state == "altered") original.GetPart<DestructiblePart>().HP--;
+            if (state == "label") original.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Spare" });
+            if (state == "recovered") original.GetPart<PackableFixturePart>().PlacementSerial++;
+            if (state == "reserved") original.AddPart(new LocalPorterReservationPart());
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 311));
+            Assert.AreEqual(12, Units(e, Panel));
+            Assert.Contains(original, e.GetPart<InventoryPart>().Objects);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void HousingOrderOldAndNewPlainPanelsShareOneOrderAndOneBuildRun(bool shelf)
+        {
+            var e = shelf ? Keeper() : Actor;
+            var pack = e.GetPart<InventoryPart>();
+            for (int i = 0; i < 4; i++)
+            {
+                var old = Factory.CreateEntity(Panel);
+                old.RemovePart(old.GetPart<CommercePart>());
+                using var stream = new MemoryStream();
+                var writer = new SaveWriter(stream); writer.WriteEntityReference(old); writer.WriteQueuedEntityBodies();
+                stream.Position = 0;
+                var reader = new SaveReader(stream, Factory);
+                var copy = reader.ReadEntityReference(); reader.ReadEntityBodies();
+                Assert.AreEqual(old.ID, copy.ID);
+                Assert.True(pack.AddObject(copy));
+            }
+            if (shelf) Start(e);
+            else for (int i = 0; i < 7; i++) Assert.True(pack.AddObject(Factory.CreateEntity(Panel)));
+            var panels = pack.Objects.Where(i => i.BlueprintName == Panel).ToArray();
+            Assert.AreEqual(11, panels.Length);
+            if (!shelf)
+            {
+                var run = new HeldFixtureActions.PanelRun(Actor, panels[6]);
+                Assert.AreSame(panels[6], run.Piece);
+                Assert.AreEqual(11, run.Left);
+            }
+        }
+
+        [Test] public void HousingOrderOldPanelsGainTheWoodValueWithoutBecomingANewStack()
+        {
+            var item = Factory.CreateEntity(Panel);
+            if (item.GetPart<CommercePart>() is {} price) item.RemovePart(price);
+            item.GetPart<PackableFixturePart>().PlacementSerial = 4;
+            using var stream = new MemoryStream();
+            var writer = new SaveWriter(stream); writer.WriteEntityReference(item); writer.WriteQueuedEntityBodies();
+            stream.Position = 0;
+            var reader = new SaveReader(stream, Factory); var copy = reader.ReadEntityReference(); reader.ReadEntityBodies();
+            Assert.AreEqual(item.ID, copy.ID);
+            Assert.AreEqual(4, copy.GetPart<PackableFixturePart>().PlacementSerial);
+            Assert.AreEqual(3, TradeSystem.GetItemValue(copy)); Assert.False(copy.HasPart<StackerPart>());
+        }
+
         Entity BuyDrawing(Entity e)
         {
             Start(e);

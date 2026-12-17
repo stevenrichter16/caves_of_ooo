@@ -25,7 +25,10 @@ namespace CavesOfOoo.Rendering
             var row = _confirmActive ? _confirmRow : SelectedRow();
             if (row.Item == null) return null;
             bool buying = (_confirmActive ? _confirmPanel : _panel) == 0;
-            int? count = _deal == null ? null : MarkedCount(row.Item, buying);
+            int? count = _deal == null ? null : MarkedCount(row, buying);
+            if (row.Lot != null)
+                return InventoryDecisionDetails.Pieces(PlayerEntity, _trader, row.Lot, count,
+                    _confirmActive ? _confirmCount : 1);
             return InventoryDecisionDetails.Trade(PlayerEntity, _trader, row.Item, buying, count,
                 selectedCount: _confirmActive ? _confirmCount : null, deal: _deal);
         }
@@ -55,7 +58,7 @@ namespace CavesOfOoo.Rendering
 
         // EC6c: the deal being composed (null in the per-item shop) and what the trader accepts.
         private BarterDeal _deal;
-        private bool _editOfferOnly;
+        private bool _editOfferOnly, _pieceLoadBlocked;
         private TenderKind _tender;
         private bool _confirmDeal;
         public bool IsDealMode => _isOpen && _deal != null;
@@ -84,7 +87,7 @@ namespace CavesOfOoo.Rendering
         private int _confirmStockCount, _quantityTyped;
         private int _confirmChoice;  // 0 = Yes, 1 = No
         private bool CanChooseTradeAmount => _confirmActive && !_confirmDeal
-            && _confirmStockCount > 1 && _confirmRow.Item?.GetPart<StackerPart>()?.CanSplit() == true;
+            && _confirmStockCount > 1 && (_confirmRow.Lot != null || _confirmRow.Item?.GetPart<StackerPart>()?.CanSplit() == true);
 
         private struct TradeRow
         {
@@ -93,6 +96,9 @@ namespace CavesOfOoo.Rendering
             public int Price;
             public int Weight;
             public bool Special;
+            public BarterDeal.PieceLot Lot;
+            public int Units => Lot?.Count ?? BarterDeal.Units(Item);
+            public int TotalWeight => Lot == null ? Weight : Weight * Units;
         }
 
         private System.IDisposable _stockView;
@@ -151,31 +157,43 @@ namespace CavesOfOoo.Rendering
             _rightRows.Clear();
             _performance = TradeSystem.GetTradePerformance(PlayerEntity);
 
-            // Left panel: trader stock (buy prices)
-            var stock = TradeSystem.GetTraderStock(_trader);
-            for (int i = 0; i < stock.Count; i++)
+            bool changed = BuildRows(_leftRows, TradeSystem.GetTraderStock(_trader), buying: true);
+            if (PlayerEntity.GetPart<InventoryPart>() is {} pack)
+                changed |= BuildRows(_rightRows, pack.Objects, buying: false);
+            if (changed)
             {
-                int price = TradeSystem.GetBuyPrice(stock[i], _performance, _trader);
-                _leftRows.Add(BuildRow(stock[i], price, MerchantStockService.IsSpecial(_trader, stock[i])));
-            }
-
-            // Right panel: player sellable items
-            var playerInv = PlayerEntity.GetPart<InventoryPart>();
-            if (playerInv != null)
-            {
-                for (int i = 0; i < playerInv.Objects.Count; i++)
-                {
-                    var item = playerInv.Objects[i];
-                    if (item.GetPart<CommercePart>() != null && TradeSystem.AllowsTraderItem(_trader, item, fromTrader: false))
-                    {
-                        int price = TradeSystem.GetSellPrice(item, _performance, _trader);
-                        _rightRows.Add(BuildRow(item, price));
-                    }
-                }
+                _confirmActive = _confirmDeal = false;
+                _statusMessage = "The selected panels changed. Choose the panels again.";
             }
 
             ClampCursor(ref _leftCursor, ref _leftScroll, _leftRows.Count);
             ClampCursor(ref _rightCursor, ref _rightScroll, _rightRows.Count);
+        }
+
+        private bool BuildRows(List<TradeRow> rows, IReadOnlyList<Entity> stock, bool buying)
+        {
+            var lots = new Dictionary<string, BarterDeal.PieceLot>();
+            for (int i = 0; i < stock.Count; i++)
+            {
+                var item = stock[i];
+                if (!buying && (item.GetPart<CommercePart>() == null
+                    || !TradeSystem.AllowsTraderItem(_trader, item, fromTrader: false))) continue;
+                int price = buying ? TradeSystem.GetBuyPrice(item, _performance, _trader)
+                    : TradeSystem.GetSellPrice(item, _performance, _trader);
+                string key = MerchantStockService.PanelKey(buying ? _trader : PlayerEntity, item);
+                // A limited local premium has to be priced in offer order.
+                bool group = key != null && price > 0 && (buying || PlaceDemandPart.PremiumUnits(_trader, item, 1) == 0);
+                if (group && lots.TryGetValue(key, out var lot)) { lot.Add(item); continue; }
+                var row = BuildRow(item, price, buying && MerchantStockService.IsSpecial(_trader, item));
+                if (group)
+                {
+                    row.Lot = new BarterDeal.PieceLot(key, price, buying);
+                    row.Lot.Add(item);
+                    lots.Add(key, row.Lot);
+                }
+                rows.Add(row);
+            }
+            return _deal?.DropChangedLots(lots.Values, buying) == true;
         }
 
         private static TradeRow BuildRow(Entity item, int price, bool special = false)
@@ -183,7 +201,8 @@ namespace CavesOfOoo.Rendering
             return new TradeRow
             {
                 Item = item,
-                Name = item.GetDisplayName(includeStackCount: false),
+                Name = item.BlueprintName == "TimberWallPanel" ? BarterDeal.PanelName(item)
+                    : item.GetDisplayName(includeStackCount: false),
                 Price = price,
                 Weight = InventoryPart.GetItemWeight(item),
                 Special = special
@@ -197,7 +216,16 @@ namespace CavesOfOoo.Rendering
             return cursor >= 0 && cursor < rows.Count ? rows[cursor] : default;
         }
 
-        private int MarkedCount(Entity item, bool buying) => buying ? _deal.Taking(item) : _deal.Giving(item);
+        private int MarkedCount(TradeRow row, bool buying)
+            => row.Lot != null ? _deal.Marked(row.Lot) : buying ? _deal.Taking(row.Item) : _deal.Giving(row.Item);
+
+        private int RowPrice(TradeRow row, bool buying, int marked)
+            => _deal == null ? row.Price : row.Lot?.Price(Mathf.Max(1, marked))
+                ?? _deal.QuoteLine(row.Item, buying, Mathf.Max(1, marked));
+
+        private (int Budget, int Units, bool ReceiverLimited) CashLimit()
+            => _confirmRow.Lot?.CashLimit(PlayerEntity, _trader)
+                ?? TradeSystem.GetCashLimit(PlayerEntity, _trader, _confirmRow.Item, _confirmPanel == 0);
 
         private void ClampCursor(ref int cursor, ref int scroll, int count)
         {
@@ -303,11 +331,13 @@ namespace CavesOfOoo.Rendering
             var rows = _panel == 0 ? _leftRows : _rightRows;
             int cursor = _panel == 0 ? _leftCursor : _rightCursor;
             if (rows.Count == 0 || cursor < 0 || cursor >= rows.Count) return;
-            var item = rows[cursor].Item;
-            int now = _panel == 0 ? _deal.Taking(item) : _deal.Giving(item);
-            int units = BarterDeal.Units(item);
+            var row = rows[cursor];
+            var item = row.Item;
+            int now = MarkedCount(row, _panel == 0);
+            int units = row.Units;
             int next = toggleAll ? (now < units ? units : 0) : now + delta;
-            bool changed = _panel == 0 ? _deal.SetTake(item, next) : _deal.SetGive(item, next);
+            bool changed = row.Lot != null ? _deal.SetPieces(row.Lot, next)
+                : _panel == 0 ? _deal.SetTake(item, next) : _deal.SetGive(item, next);
             if (!changed && next > now) _statusMessage = $"You can't trade {item.GetDisplayName()}.";
         }
 
@@ -346,7 +376,7 @@ namespace CavesOfOoo.Rendering
             _confirmRow = SelectedRow();
             if (_confirmRow.Item == null) return;
             _statusMessage = null;
-            _confirmStockCount = _confirmCount = BarterDeal.Units(_confirmRow.Item);
+            _confirmStockCount = _confirmCount = _confirmRow.Units;
             _confirmActive = true;
             _confirmDeal = false;
             _confirmPanel = _panel;
@@ -360,7 +390,7 @@ namespace CavesOfOoo.Rendering
         {
             _statusMessage = null;
             _confirmCount = Mathf.Clamp(amount, 1, _confirmStockCount);
-            _confirmRow.Price = CashPrice(_confirmRow.Item, _confirmPanel == 0, _confirmCount);
+            _confirmRow.Price = _confirmRow.Lot?.Price(_confirmCount) ?? CashPrice(_confirmRow.Item, _confirmPanel == 0, _confirmCount);
         }
 
         private int CashPrice(Entity item, bool buying, int count)
@@ -373,7 +403,7 @@ namespace CavesOfOoo.Rendering
         private void SelectAffordableAmount()
         {
             if (!CanChooseTradeAmount) return;
-            int max = TradeSystem.GetCashLimit(PlayerEntity, _trader, _confirmRow.Item, _confirmPanel == 0).Units;
+            int max = CashLimit().Units;
             if (max <= 0 || max >= _confirmStockCount) return;
             _quantityTyped = -1;
             SetTradeAmount(max);
@@ -414,6 +444,19 @@ namespace CavesOfOoo.Rendering
             HandleTradePointer();
         }
 
+        // A direct count purchase has no composed offer. Keep its quantity
+        // controls live even if the requested lot exceeds a hard pack limit.
+        private string PieceLoadBlocker()
+        {
+            if (_confirmRow.Lot == null) return null;
+            bool buying = _confirmPanel == 0;
+            var pack = (buying ? PlayerEntity : _trader).GetPart<InventoryPart>();
+            if (pack == null || pack.MaxWeight < 0) return null;
+            long excess = pack.GetCarriedWeight() + (long)_confirmRow.Weight * _confirmCount - pack.MaxWeight;
+            if (excess <= 0) return null;
+            return buying ? $"{excess} lb over your pack limit." : $"{excess} lb over the trader's limit.";
+        }
+
         private void ConfirmTrade()
         {
             if (!_confirmActive) return;
@@ -430,7 +473,7 @@ namespace CavesOfOoo.Rendering
             var row = _confirmRow;
             if (row.Item == null) { CancelConfirmation(); return; }
             bool buying = _confirmPanel == 0;
-            int price = CashPrice(row.Item, buying, _confirmCount);
+            int price = row.Lot?.Price(_confirmCount) ?? CashPrice(row.Item, buying, _confirmCount);
             if (Tender.For(_trader) != TenderKind.Drams)
             {
                 Open(_trader);
@@ -439,7 +482,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             var owner = buying ? _trader : PlayerEntity;
-            if (price != row.Price || BarterDeal.Units(row.Item) != _confirmStockCount
+            if (price != row.Price || row.Units != _confirmStockCount
                 || owner.GetPart<InventoryPart>()?.Contains(row.Item) != true
                 || _confirmCount < _confirmStockCount && !CanChooseTradeAmount)
             {
@@ -451,18 +494,20 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             // A failed funding check never changes the quantity or commits a smaller sale.
-            if (price > TradeSystem.GetCashLimit(PlayerEntity, _trader, row.Item, buying).Budget)
+            if (price > CashLimit().Budget || _pieceLoadBlocked || PieceLoadBlocker() != null)
             {
                 Render();
                 return;
             }
             string reason;
             bool ok;
-            if (_confirmCount < _confirmStockCount)
+            if (row.Lot != null || _confirmCount < _confirmStockCount)
             {
                 var deal = new BarterDeal(PlayerEntity, _trader);
-                bool selected = buying ? deal.SetTake(row.Item, _confirmCount) : deal.SetGive(row.Item, _confirmCount);
-                reason = buying ? "That stack cannot be bought." : "That stack cannot be sold.";
+                bool selected = row.Lot != null ? deal.SetPieces(row.Lot, _confirmCount)
+                    : buying ? deal.SetTake(row.Item, _confirmCount) : deal.SetGive(row.Item, _confirmCount);
+                reason = row.Lot != null ? "The selected pieces changed. Review the order again."
+                    : buying ? "That stack cannot be bought." : "That stack cannot be sold.";
                 ok = selected && Barter.TryDeal(deal, out reason);
                 MerchantStockService.ForgetOffer(deal);
             }

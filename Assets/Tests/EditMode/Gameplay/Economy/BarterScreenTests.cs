@@ -138,6 +138,221 @@ namespace CavesOfOoo.Tests
             Assert.True(ui.DealKey(KeyCode.D)); Assert.False(ui.IsDealMode);
         }
 
+        static void Command(TradeUI ui, string method, params object[] args)
+            => typeof(TradeUI).GetMethod(method, Private).Invoke(ui, args);
+
+        (Entity player, Entity seller, TradeUI ui, Entity[] parts) BoardShelf(int count = 11)
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            TradeSystem.SetDrams(player, 1000);
+            player.GetStat("Ego").BaseValue = 12;
+            var parts = Enumerable.Range(0, count).Select(_ => Give(trader, "TimberWallPanel")).ToArray();
+            Give(trader, "HingedTimberDoor"); Give(trader, "CampAwning"); Give(trader, "CampBox");
+            ui.Open(trader);
+            return (player, trader, ui, parts);
+        }
+
+        [TestCase(1)] [TestCase(7)] [TestCase(11)]
+        public void HousingOrderCashBuysCountedPiecesAndRoundsEachPrice(int count)
+        {
+            var (player, seller, ui, parts) = BoardShelf();
+            string text = ScreenText(ui);
+            Assert.That(text, Does.Contain("×11"));
+            int each = TradeSystem.GetBuyPrice(parts[0], TradeSystem.GetTradePerformance(player), seller);
+            Assert.Greater(each, 0);
+            TradeSystem.SetDrams(player, each * count);
+            Command(ui, "ShowConfirmation");
+            Assert.That(ScreenText(ui), Does.Contain("Buy 1 / 11"));
+            if (count < 11) Command(ui, "SelectAffordableAmount");
+            else { Command(ui, "SetTradeAmount", count); Command(ui, "Render"); }
+            Assert.That(ScreenText(ui), Does.Contain($"Buy {count} / 11").And.Contain($"{each * count} drams"));
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain($"{count} of 11").And.Contain($"{each * count} drams"));
+            Command(ui, "ConfirmTrade");
+            Assert.AreEqual(0, TradeSystem.GetDrams(player));
+            CollectionAssert.AreEquivalent(parts.Take(count), player.GetPart<InventoryPart>().Objects);
+            foreach (var piece in parts.Skip(count)) Assert.AreSame(seller, piece.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [TestCase(7, 9)] [TestCase(11, 41)]
+        public void HousingOrderSameDealBuysTheGapOrAllFourTypes(int count, int pounds)
+        {
+            var (player, seller, ui, parts) = BoardShelf();
+            var pack = player.GetPart<InventoryPart>();
+            pack.MaxWeight = pounds;
+            ui.DealKey(KeyCode.D);
+            if (count == 11) ui.DealKey(KeyCode.A);
+            else for (int i = 0; i < count; i++) ui.DealKey(KeyCode.Return);
+            Assert.That(ScreenText(ui), Does.Contain($"{count} / 11 in offer").And.Contain($"{count} lb marked"));
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain($"{count} of 11"));
+            for (int i = 1; i <= (count == 7 ? 1 : 3); i++) { Select(ui, 0, i); ui.DealKey(KeyCode.Return); }
+            Assert.AreEqual(count + (count == 7 ? 1 : 3), ui.Deal.Takes.Count);
+            int cost = ui.Deal.DramsFromPlayer;
+            ui.DealKey(KeyCode.O);
+            Assert.That(ScreenText(ui), Does.Contain($"{count} × timber wall panel").And.Contain("hinged timber door")
+                .And.Contain($"Pack after trade   {pounds} lb"));
+            if (count == 11) Assert.That(ScreenText(ui), Does.Contain("shade awning").And.Contain("camp box"));
+            ui.ConfirmPendingDeal();
+            Assert.AreEqual(pounds, pack.GetCarriedWeight());
+            Assert.AreEqual(1000 - cost, TradeSystem.GetDrams(player));
+            CollectionAssert.IsSubsetOf(parts.Take(count), pack.Objects);
+            Assert.True(parts.Skip(count).All(i => i.GetPart<PhysicsPart>().InInventory == seller));
+        }
+
+        [TestCase(false, "substitute")] [TestCase(true, "substitute")] [TestCase(true, "repriced")]
+        [TestCase(true, "damage")] [TestCase(true, "mark")] [TestCase(false, "reserved")] [TestCase(true, "id")]
+        public void HousingOrderCannotSubstituteOrSilentlyChangeAnOfferedPiece(bool compose, string change)
+        {
+            var (player, seller, ui, parts) = BoardShelf();
+            var shelf = seller.GetPart<InventoryPart>();
+            if (compose) { ui.DealKey(KeyCode.D); ui.DealKey(KeyCode.A); ui.DealKey(KeyCode.O); }
+            else { Command(ui, "ShowConfirmation"); Command(ui, "SetTradeAmount", 7); }
+            var seventh = parts[6];
+            if (change == "mark") seventh.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Mine" });
+            if (change == "damage") seventh.GetPart<DestructiblePart>().HP--;
+            if (change == "reserved") seventh.AddPart(new LocalPorterReservationPart());
+            if (change == "repriced" && seventh.GetPart<CommercePart>() is {} price) price.Value++;
+            if (change == "id") seventh.ID = "different";
+            if (change == "substitute") { Assert.True(shelf.RemoveObject(seventh)); Give(seller, "TimberWallPanel"); }
+            var before = shelf.Objects.ToArray();
+            Command(ui, "ConfirmTrade");
+            Assert.AreEqual(1000, TradeSystem.GetDrams(player));
+            CollectionAssert.AreEqual(before, shelf.Objects);
+            Assert.IsEmpty(player.GetPart<InventoryPart>().Objects);
+            Assert.That(ui.StatusMessage, Is.Not.Empty);
+        }
+
+        [TestCase("missing")] [TestCase("reordered")] [TestCase("changed")] [TestCase("replaced")]
+        public void HousingOrderRedrawRemovesOnlyChangedPiecesAndRequiresReview(string change)
+        {
+            var (player, seller, ui, parts) = BoardShelf();
+            ui.DealKey(KeyCode.D);
+            Select(ui, 0, 1); ui.DealKey(KeyCode.Return);
+            var door = ui.Deal.Takes.Single().Item;
+            Select(ui, 0, 0);
+            for (int i = 0; i < 7; i++) ui.DealKey(KeyCode.Return);
+            ui.DealKey(KeyCode.O);
+            var pack = seller.GetPart<InventoryPart>();
+            if (change == "changed") parts[6].ID += "-different";
+            else if (change == "reordered") pack.Objects.Reverse();
+            else
+            {
+                Assert.True(pack.RemoveObject(parts[6]));
+                if (change == "replaced") Give(seller, "TimberWallPanel");
+            }
+            ui.RestoreAfterDecisionReader();
+            ui.ConfirmPendingDeal();
+            Assert.AreEqual(1000, TradeSystem.GetDrams(player));
+            Assert.AreSame(door, ui.Deal.Takes.Single().Item);
+            Assert.That(ui.StatusMessage, Does.Contain("panels"));
+            ui.DealKey(KeyCode.O); ui.ConfirmPendingDeal();
+            CollectionAssert.AreEqual(new[] { door }, player.GetPart<InventoryPart>().Objects);
+        }
+
+        [Test] public void HousingOrderReadingPreservesExactSelectionWhenAnUnselectedPieceLeaves()
+        {
+            var (player, seller, ui, parts) = BoardShelf();
+            ui.DealKey(KeyCode.D);
+            for (int i = 0; i < 7; i++) ui.DealKey(KeyCode.Return);
+            Assert.True(seller.GetPart<InventoryPart>().RemoveObject(parts[9]));
+            ui.RestoreAfterDecisionReader();
+            ui.DealKey(KeyCode.LeftArrow);
+            ui.DealKey(KeyCode.O); ui.ConfirmPendingDeal();
+            CollectionAssert.AreEquivalent(parts.Take(6), player.GetPart<InventoryPart>().Objects);
+        }
+
+        [TestCase("cash")] [TestCase("offer")] [TestCase("reserved")] [TestCase("changed")]
+        public void HousingOrderReturnOnlyTwoPlainSparesAndProtectTheRest(string method)
+        {
+            var (player, seller, ui, parts) = BoardShelf();
+            var spares = Enumerable.Range(0, 4).Select(_ => Give(player, "TimberWallPanel")).ToArray();
+            spares[1].AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Loft" });
+            int each = TradeSystem.GetSellPrice(spares[0], TradeSystem.GetTradePerformance(player), seller);
+            TradeSystem.SetDrams(seller, 2 * each);
+            ui.Open(seller);
+            Select(ui, 1, 0);
+            if (method == "cash" || method == "reserved")
+            {
+                Command(ui, "ShowConfirmation"); Command(ui, "SelectAffordableAmount");
+                Assert.That(ui.SelectedDecisionDetails(), Does.Contain("Sell 2 of 3 from your pack"));
+                if (method == "reserved") spares[2].AddPart(new LocalPorterReservationPart());
+                Command(ui, "ConfirmTrade");
+            }
+            else
+            {
+                ui.DealKey(KeyCode.D); ui.DealKey(KeyCode.A); ui.DealKey(KeyCode.LeftArrow);
+                ui.DealKey(KeyCode.O);
+                Assert.That(ScreenText(ui), Does.Contain("2 × timber wall panel"));
+                if (method == "changed") spares[2].GetPart<DestructiblePart>().HP--;
+                ui.ConfirmPendingDeal();
+            }
+            bool sold = method == "cash" || method == "offer";
+            Assert.AreEqual(sold ? 1000 + 2 * each : 1000, TradeSystem.GetDrams(player));
+            Assert.AreEqual(sold ? 0 : 2 * each, TradeSystem.GetDrams(seller));
+            for (int i = 0; i < spares.Length; i++)
+                Assert.AreSame(sold && i % 2 == 0 ? seller : player, spares[i].GetPart<PhysicsPart>().InInventory);
+            Assert.True(parts.All(p => p.GetPart<PhysicsPart>().InInventory == seller));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void HousingOrderSwapTwoPlainLotsOnlyWhenTheSellerCanTakeTheOfferFirst(bool full)
+        {
+            var (player, seller, ui, parts) = BoardShelf();
+            var outgoing = Enumerable.Range(0, 3).Select(_ => Give(player, "TimberWallPanel")).ToArray();
+            var shelf = seller.GetPart<InventoryPart>();
+            shelf.MaxWeight = shelf.GetCarriedWeight() + (full ? 1 : 2);
+            ui.Open(seller);
+            ui.DealKey(KeyCode.D);
+            for (int panel = 0; panel <= 1; panel++)
+            {
+                Select(ui, panel, 0);
+                ui.DealKey(KeyCode.Return); ui.DealKey(KeyCode.Return);
+            }
+            int net = ui.Deal.DramsFromPlayer;
+            Assert.Greater(net, 0);
+            ui.DealKey(KeyCode.O);
+            if (full) Assert.That(ScreenText(ui), Does.Contain("Trader can't carry the offer."));
+            ui.ConfirmPendingDeal();
+            Assert.AreEqual(full ? 1000 : 1000 - net, TradeSystem.GetDrams(player));
+            var expected = full ? outgoing : parts.Take(2).Append(outgoing[2]).ToArray();
+            CollectionAssert.AreEquivalent(expected, player.GetPart<InventoryPart>().Objects);
+            foreach (var item in parts.Concat(outgoing))
+                Assert.AreEqual(!expected.Contains(item), shelf.Contains(item));
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void HousingOrderCashShowsTheActualLoadThatCannotFitAndAllowsOneLess(bool buying)
+        {
+            var (player, seller, ui, parts) = BoardShelf();
+            for (int i = 0; i < 3; i++) Give(player, "TimberWallPanel");
+            var receiver = (buying ? player : seller).GetPart<InventoryPart>();
+            int initial = receiver.GetCarriedWeight();
+            receiver.MaxWeight = initial + 2;
+            ui.Open(seller); Select(ui, buying ? 0 : 1, 0);
+            Command(ui, "ShowConfirmation"); Command(ui, "SetTradeAmount", 3); Command(ui, "Render");
+            Assert.That(ScreenText(ui), Does.Contain("1 lb over").And.Not.Contain("Yes, confirm"));
+            Command(ui, "ConfirmTrade");
+            Assert.AreEqual(1000, TradeSystem.GetDrams(player));
+            Command(ui, "SetTradeAmount", 2); Command(ui, "Render"); Command(ui, "ConfirmTrade");
+            Assert.AreEqual(initial + 2, receiver.GetCarriedWeight());
+        }
+
+        [Test] public void HousingOrderFreshPiecesStaySeparateFromDamagedAndReinstalledOnes()
+        {
+            var (player, seller, ui, parts) = BoardShelf(5);
+            parts[1].GetPart<DestructiblePart>().HP--;
+            parts[2].GetPart<PackableFixturePart>().PlacementSerial++;
+            parts[3].AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Spare" });
+            ui.Open(seller);
+            Assert.That(ScreenText(ui), Does.Contain("×2").And.Contain("Spare")
+                .And.Contain("11/12 HP").And.Contain("used"));
+            ui.DealKey(KeyCode.D); ui.DealKey(KeyCode.A);
+            CollectionAssert.AreEquivalent(new[] { parts[0], parts[4] }, ui.Deal.Takes.Select(l => l.Item));
+            ui.DealKey(KeyCode.LeftArrow);
+            Assert.AreSame(parts[0], ui.Deal.Takes.Single().Item);
+            ui.DealKey(KeyCode.LeftArrow);
+            Assert.True(ui.Deal.IsEmpty);
+        }
+
         [Test] public void TheOfferShowsTheActualShelterOrderAndPoundsToRemoveBeforePayment()
         {
             var (_, player, trader, ui) = Screen(Spread);

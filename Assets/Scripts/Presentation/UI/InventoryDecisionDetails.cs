@@ -185,6 +185,23 @@ namespace CavesOfOoo.Rendering
                 : payer + " can afford " + limit.Units + " of " + stock + " (" + amount + " on hand).";
         }
 
+        internal static string Pieces(Entity actor, Entity trader, BarterDeal.PieceLot lot, int? marked, int count)
+        {
+            var item = lot.At(0);
+            if (!Owned(lot.Buying ? trader : actor, item)) return null;
+            int chosen = marked ?? count;
+            string unit = Tender.For(trader) == TenderKind.Barter ? " value" : " drams";
+            string action = marked.HasValue ? "In offer" : lot.Buying ? "Buy" : "Sell";
+            string source = lot.Buying ? "the merchant" : "your pack";
+            string text = BaseItem(item) + $"\n\n{action} {chosen} of {lot.Count} from {source}."
+                + $"\n{lot.UnitPrice}{unit} each. Total {lot.Price(chosen)}{unit}."
+                + $"\n{chosen * InventoryPart.GetItemWeight(item)} lb. Each piece can be placed separately.";
+            if (marked.HasValue) return text + "\nReview your full offer before paying.";
+            var limit = lot.CashLimit(actor, trader);
+            if (limit.Units < lot.Count) text += "\n" + CashLimitText(lot.Buying, lot.Count, limit);
+            return text;
+        }
+
         public static string Trade(Entity actor, Entity trader, Entity item, bool buying, int? markedCount = null, int? selectedCount = null,
             BarterDeal deal = null)
         {

@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Buying the missing walls
+
+I had four walls and 9 lb free. The counter offered a door but no panels. I can now order seven individual walls and that door, or sell a couple of unused spares. The shop shows the requested weight. One extra pound let me edit without payment. A trip back to camp found an older save could offer only four of eleven for building. The panel price now loads in the same order on old and new pieces. A changed selection drops the affected group and leaves the rest to review. [Orders and return to camp](Verification/MachineSystems/HousingPanelsOrder20261217/README.md).
+
 ## December 17 · Buying shelter parts separately
 
 I wanted to buy only what I lacked. The provisioner had a drawing but no reliable door, cloth or camp box. The ordinary deal showed 271 drams before admitting the load was too heavy after confirmation. The seller now carries those pieces individually. The revised offer named the pieces, showed the extra 12 lb and let me drop just the box from the deal. The two remaining pieces cost 180 drams. Full packs, order of transfer, marked units, personalized boxes and legacy doors have focused checks. [Two orders at Sill](Verification/MachineSystems/HousingOrders20261217/README.md).

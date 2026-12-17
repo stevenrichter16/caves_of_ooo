@@ -245,12 +245,12 @@ namespace CavesOfOoo.Rendering
                 selected ? FontStyle.Bold : FontStyle.Normal);
             if (row.Special)
                 TradeText(new Rect(x + 312, y, 100, TradeRowHeight), "Special stock", LGold, 14);
-            int units = BarterDeal.Units(row.Item);
-            int marked = _deal == null ? 0 : MarkedCount(row.Item, buying);
+            int units = row.Units;
+            int marked = _deal == null ? 0 : MarkedCount(row, buying);
             string count = _deal == null ? "×" + units : marked + " / " + units;
             TradeText(new Rect(x + 411, y, 82, TradeRowHeight), count, marked > 0 ? LGreen : LMuted,
                 16, FontStyle.Normal, TextAnchor.MiddleRight);
-            string value = (_deal == null ? row.Price : _deal.QuoteLine(row.Item, buying, Mathf.Max(1, marked))).ToString();
+            string value = (RowPrice(row, buying, marked)).ToString();
             TradeText(new Rect(x + 496, y, 96, TradeRowHeight), value, LInk, 17, FontStyle.Normal, TextAnchor.MiddleRight);
         }
 
@@ -262,14 +262,17 @@ namespace CavesOfOoo.Rendering
             {
                 TradeText(new Rect(38, 653, 1000, 29), row.Name, LInk, 21, FontStyle.Bold);
                 bool buying = _panel == 0;
-                int units = BarterDeal.Units(row.Item);
-                int marked = _deal == null ? 0 : MarkedCount(row.Item, buying);
-                string quantity = _deal == null ? (units == 1 ? "1 item" : units + " items · whole stack")
+                int units = row.Units;
+                int marked = _deal == null ? 0 : MarkedCount(row, buying);
+                string quantity = _deal == null && row.Lot != null ? $"{units} available"
+                    : _deal == null ? (units == 1 ? "1 item" : units + " items · whole stack")
                     : marked + " / " + units + " in offer";
-                int value = _deal == null ? row.Price : _deal.QuoteLine(row.Item, buying, Mathf.Max(1, marked));
+                int value = RowPrice(row, buying, marked);
                 string quote = _tender == TenderKind.Drams ? Drams(value) : value + " value";
+                if (_deal == null && row.Lot != null && units > 1) quote += " each · Enter to choose quantity";
                 if (_deal != null) quote += marked == 0 ? " for one" : " for the marked goods";
-                TradeText(new Rect(38, 683, 1000, 23), $"{quantity}   ·   {row.Weight} lb total   ·   {quote}", LMuted, 17);
+                string load = marked > 0 && row.Lot != null ? $"{(long)row.Weight * marked} lb marked" : $"{row.TotalWeight} lb total";
+                TradeText(new Rect(38, 683, 1000, 23), $"{quantity}   ·   {load}   ·   {quote}", LMuted, 17);
                 if (_deal == null)
                 {
                     string previous = MarketReceipts.LastPrice(PlayerEntity, row.Name, buying);
@@ -293,18 +296,19 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(24, 766, 1232, 28), controls, LMuted, 17);
         }
 
-        private void RenderDealGoods(string side, IReadOnlyList<BarterDeal.Line> lines, float y)
+        private void RenderDealGoods(string side, IReadOnlyList<BarterDeal.Line> lines, float y, bool twoRows = false)
         {
             if (lines.Count == 0) return;
             TradeText(new Rect(275, y, 96, 32), side, LMuted, 17, FontStyle.Bold);
-            int shown = lines.Count > 3 ? 2 : lines.Count;
-            int columns = Mathf.Min(3, lines.Count);
+            int shown = lines.Count > 3 && !twoRows ? 2 : lines.Count;
+            int columns = twoRows ? 2 : Mathf.Min(3, lines.Count);
             float width = 637f / columns;
             for (int i = 0; i < shown; i++)
             {
                 var line = lines[i];
-                string name = StorageLabels.ChoiceName(line.Item, includeStackCount: false);
-                TradeText(new Rect(372 + i * width, y, width - 8, 32), $"{line.Count} × {name}", LInk, 17);
+                string name = line.Item.BlueprintName == "TimberWallPanel" ? BarterDeal.PanelName(line.Item)
+                    : StorageLabels.ChoiceName(line.Item, includeStackCount: false);
+                TradeText(new Rect(372 + i % columns * width, y + i / columns * 31, width - 8, 32), $"{line.Count} × {name}", LInk, 17);
             }
             if (shown < lines.Count)
                 TradeText(new Rect(372 + shown * width, y, width - 8, 32), $"+{lines.Count - shown} more lines", LMuted, 17);
@@ -313,20 +317,22 @@ namespace CavesOfOoo.Rendering
         private void RenderTradeConfirmation()
         {
             TradeBox(new Rect(0, 0, CanvasWidth, CanvasHeight), new Color(0, 0, 0, .78f));
+            var received = _confirmDeal ? _deal.Summary(true) : null;
+            float rise = received?.Count == 4 ? 31 : 0;
             float edge = _confirmDeal ? 250 : 326;
-            TradeFrame(new Rect(edge, 252, CanvasWidth - 2 * edge, 309), LGold, LPanel);
+            TradeFrame(new Rect(edge, 252 - rise, CanvasWidth - 2 * edge, 309 + rise), LGold, LPanel);
             bool buying = _confirmPanel == 0;
             var loadStatus = BarterDeal.LoadStatus.Fits;
             string load = _confirmDeal ? _deal.PackPreview(out loadStatus) : "";
             _editOfferOnly = loadStatus == BarterDeal.LoadStatus.Blocked;
             string title = _editOfferOnly ? "This load won't fit" : _confirmDeal ? "Offer this deal" : buying ? "Buy item" : "Sell item";
-            TradeText(new Rect(edge + 24, 270, 580, 40), title, LGold, 31, FontStyle.Bold);
-            TradeBox(new Rect(edge + 24, 317, CanvasWidth - 2 * edge - 48, 1), LBorder);
+            TradeText(new Rect(edge + 24, 270 - rise, 580, 40), title, LGold, 31, FontStyle.Bold);
+            TradeBox(new Rect(edge + 24, 317 - rise, CanvasWidth - 2 * edge - 48, 1), LBorder);
             bool funded = true;
             if (_confirmDeal)
             {
-                RenderDealGoods("You get", _deal.Takes, 326);
-                RenderDealGoods("You give", _deal.Gives, _deal.Takes.Count == 0 ? 326 : 361);
+                RenderDealGoods("You get", received, 326 - rise, twoRows: received.Count == 4);
+                RenderDealGoods("You give", _deal.Summary(false), _deal.Takes.Count == 0 ? 326 : 361);
                 TradeText(new Rect(275, 399, 730, 48), DealSummary(out _), LGold, 20, FontStyle.Bold, wrap: true);
                 TradeText(new Rect(275, 451, 730, 35), load, loadStatus == BarterDeal.LoadStatus.Fits ? LMuted : LRed, 19, FontStyle.Bold);
             }
@@ -345,12 +351,14 @@ namespace CavesOfOoo.Rendering
                     TradeButton(TradeAmountAll, "All [A]", false);
                 }
                 long after = (long)TradeSystem.GetDrams(PlayerEntity) + (buying ? -_confirmRow.Price : _confirmRow.Price);
-                long tradedWeight = (long)_confirmRow.Weight / Mathf.Max(1, _confirmStockCount) * _confirmCount;
+                long tradedWeight = (long)_confirmRow.TotalWeight / Mathf.Max(1, _confirmStockCount) * _confirmCount;
                 long weight = (PlayerEntity.GetPart<InventoryPart>()?.GetCarriedWeight() ?? 0L)
                     + (buying ? 1L : -1L) * tradedWeight;
-                var limit = TradeSystem.GetCashLimit(PlayerEntity, _trader, _confirmRow.Item, buying);
-                funded = _confirmRow.Price <= limit.Budget;
-                string summary = funded
+                var limit = CashLimit();
+                string blocked = PieceLoadBlocker();
+                _pieceLoadBlocked = blocked != null;
+                funded = !_pieceLoadBlocked && _confirmRow.Price <= limit.Budget;
+                string summary = _pieceLoadBlocked ? blocked : funded
                     ? $"After trade   ·   {Drams(after)}   ·   {weight} lb carried"
                     : limit.ReceiverLimited ? $"This payment exceeds purse space by {Drams(_confirmRow.Price - limit.Budget)}."
                     : $"Short by {Drams(_confirmRow.Price - limit.Budget)}.";
@@ -369,7 +377,7 @@ namespace CavesOfOoo.Rendering
             }
             TradeButton(TradeCancelButton, "No, cancel   [N / Esc]", _confirmChoice == 1);
             if (funded) TradeButton(TradeConfirmButton, "Yes, confirm   [Y]", _confirmChoice == 0);
-            else TradeText(TradeConfirmButton, "Payment unavailable", LMuted, 17, alignment: TextAnchor.MiddleCenter);
+            else TradeText(TradeConfirmButton, _pieceLoadBlocked ? "Load too heavy" : "Payment unavailable", LMuted, 17, alignment: TextAnchor.MiddleCenter);
         }
 
         private void TradeButton(Rect bounds, string caption, bool selected)

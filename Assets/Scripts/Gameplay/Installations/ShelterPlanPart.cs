@@ -12,6 +12,7 @@ namespace CavesOfOoo.Core
 
         // North is up. Rotate the same footprint for the second entrance.
         static readonly string[] Hut = { "#D##", "#oA#", "#oB#", "####" };
+        internal static int WallCount => Hut.Sum(row => row.Count(c => c == '#'));
         static readonly (char mark, string kind, string label)[] Materials =
         {
             ('#', CampKinds.Wall, "Timber wall panels"), ('D', CampKinds.Door, "Hinged timber door"),

@@ -1,0 +1,278 @@
+Private GameBootstrap player in Sill, 42% trade performance
+Day 5. Four older panels in the pack at tick 5290. Traveler and seller began with 2 and 321 drams.
+Four runs from the same earlier private save. Only the two controlled orders have capacity and cash overrides.
+
+match-one/poor
+Buy item
+Examine   [F1]
+timber wall panel
+Buy 1 / 11 · 7 drams
+−
++
+All [A]
+Short by 5 drams.
+You cannot afford this lot (2 drams on hand).
+No, cancel   [N / Esc]
+Payment unavailable
+
+match-one/proof-budget
+Buy item
+Examine   [F1]
+timber wall panel
+Buy 1 / 11 · 7 drams
+−
++
+All [A]
+After trade   ·   0 drams   ·   66 lb carried
+You can afford 1 of 11 (7 drams on hand).
+Max 1 [M]
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+Virtual click   Yes, confirm   [Y] (400.00, 179.50)
+
+match-exact/proof-over
+money 2 -> 500, weight 65, limit 150 -> 74
+This load won't fit
+You get
+1 × hinged timber door
+8 × timber wall panel
+Give 0   Take 77   You pay 77 drams.
+Pack after trade   75 lb   ·   1 lb over the pack limit.
+Edit offer   [Enter / Esc]
+
+match-exact/proof-marked
+timber wall panel
+7 / 11 in offer   ·   7 lb marked   ·   49 drams for the marked goods
+Examine   [F1]
+Give 0   Take 70   You pay 70 drams.
+Pack after trade   74 lb
+[Enter / →] Add one     [←] Remove one     [A] All     [S] Add salt     [O] Offer     [Tab] Switch side     [Esc] Close
+
+match-exact/proof-gap
+Offer this deal
+You get
+1 × hinged timber door
+7 × timber wall panel
+Give 0   Take 70   You pay 70 drams.
+Pack after trade   74 lb
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+
+match-barter/proof-mixed
+Offer this deal
+You get
+1 × hinged timber door
+7 × timber wall panel
+You give
+1 × watering grimoire
+1 × emberwheat sheaf
+1 × camp bench
+Give 70   Take 70   Even.
+Pack after trade   49 lb
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+
+match-all/proof-all
+put 17615 on ground 45,6
+put 17616 on ground 45,6
+put 17617 on ground 45,6
+put 17618 on ground 45,6
+money 2 -> 500, weight 61, limit 150 -> 102
+Offer this deal
+You get
+1 × hinged timber door
+1 × shade awning
+1 × camp box
+11 × timber wall panel
+Give 0   Take 348   You pay 348 drams.
+Pack after trade   102 lb
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+
+spare/spares
+Sell item
+Examine   [F1]
+timber wall panel
+Sell 2 / 11 · 2 drams
+−
++
+All [A]
+After trade   ·   154 drams   ·   100 lb carried
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+
+Custody after saving and after a separate Continue and save
+Compared every direct item ID, blueprint, count and both balances. Named subset shown. CandyCarrotSeed displays as gladroot seed.
+
+exact fresh save matches all direct goods and money True
+player 430 drams
+TimberWallPanel 17615 17616 17617 17618 17658 17659 17660 17661 17662 17663 17664
+HingedTimberDoor 17653
+CampAwning -
+CampBox -
+TrailHutPlan -
+CandyCarrotSeed 2701 x4
+WateringGrimoire 2700
+Emberwheat 15393
+CampBench 17600
+seller 391 drams
+TimberWallPanel 17665 17666 17667 17668
+HingedTimberDoor -
+CampAwning 17654
+CampBox 17655
+TrailHutPlan 17652
+CandyCarrotSeed 9885
+WateringGrimoire -
+Emberwheat -
+CampBench -
+Ground panels in Sill {}
+all fresh save matches all direct goods and money True
+player 152 drams
+TimberWallPanel 17658 17659 17660 17661 17662 17663 17664 17665 17666 17667 17668
+HingedTimberDoor 17653
+CampAwning 17654
+CampBox 17655
+TrailHutPlan -
+CandyCarrotSeed 2701 x4
+WateringGrimoire 2700
+Emberwheat 15393
+CampBench 17600
+seller 669 drams
+TimberWallPanel -
+HingedTimberDoor -
+CampAwning -
+CampBox -
+TrailHutPlan 17652
+CandyCarrotSeed 9885
+WateringGrimoire -
+Emberwheat -
+CampBench -
+Ground panels in Sill {'17615': (45, 6), '17616': (45, 6), '17617': (45, 6), '17618': (45, 6)}
+one fresh save matches all direct goods and money True
+player 0 drams
+TimberWallPanel 17615 17616 17617 17618 17658
+HingedTimberDoor -
+CampAwning -
+CampBox -
+TrailHutPlan -
+CandyCarrotSeed -
+WateringGrimoire 2700
+Emberwheat 15393
+CampBench 17600
+seller 323 drams
+TimberWallPanel 17659 17660 17661 17662 17663 17664 17665 17666 17667 17668
+HingedTimberDoor 17653
+CampAwning 17654
+CampBox 17655
+TrailHutPlan 17652
+CandyCarrotSeed 9885 x5
+WateringGrimoire -
+Emberwheat -
+CampBench -
+Ground panels in Sill {}
+barter fresh save matches all direct goods and money True
+player 2 drams
+TimberWallPanel 17615 17616 17617 17618 17658 17659 17660 17661 17662 17663 17664
+HingedTimberDoor 17653
+CampAwning -
+CampBox -
+TrailHutPlan -
+CandyCarrotSeed 2701 x4
+WateringGrimoire -
+Emberwheat -
+CampBench -
+seller 321 drams
+TimberWallPanel 17665 17666 17667 17668
+HingedTimberDoor -
+CampAwning 17654
+CampBox 17655
+TrailHutPlan 17652
+CandyCarrotSeed 9885
+WateringGrimoire 2700
+Emberwheat 15393
+CampBench 17600
+Ground panels in Sill {}
+sale fresh save matches all direct goods and money True
+player 154 drams
+TimberWallPanel 17660 17661 17662 17663 17664 17665 17666 17667 17668
+HingedTimberDoor 17653
+CampAwning 17654
+CampBox 17655
+TrailHutPlan -
+CandyCarrotSeed 2701 x4
+WateringGrimoire 2700
+Emberwheat 15393
+CampBench 17600
+seller 667 drams
+TimberWallPanel 17658 17659
+HingedTimberDoor -
+CampAwning -
+CampBox -
+TrailHutPlan 17652
+CandyCarrotSeed 9885
+WateringGrimoire -
+Emberwheat -
+CampBench -
+Ground panels in Sill {'17615': (45, 6), '17616': (45, 6), '17617': (45, 6), '17618': (45, 6)}
+
+Field placement in Overworld.12.9.0
+old-field/panel-options   a) build with panels (4)
+building/proof-eleven   a) build with panels (11)
+building zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=430 log: You buy hinged timber door, 7 × timber wall panel for 70 drams. log: Interact — choose a direction, or . for underfoot.
+building zone=WorldMap at=40,13 tick=5300 hp=28 drams=430 log: You keep camp box, shade awning: 2 east, 1 north of here. As you left it: box holds 5. Sari country. log: Autosaved.
+building zone=Overworld.12.9.0 at=40,12 tick=5350 hp=28 drams=430 log: You keep here: camp box, shade awning. As you left it: box holds 5. log: Autosaved.
+building zone=Overworld.12.9.0 at=40,12 tick=5350 hp=28 drams=430 log: You keep here: camp box, shade awning. As you left it: box holds 5. log: Autosaved.
+building zone=Overworld.12.9.0 at=40,12 tick=5360 hp=28 drams=430 log: Autosaved. log: You set timber wall panel down.
+['placement=timber wall panel Build wall 10 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Esc to finish']
+building zone=Overworld.12.9.0 at=40,12 tick=5370 hp=28 drams=430 log: You set timber wall panel down. log: You set timber wall panel down.
+Original comparison counted the pre-existing hut. Rechecked that save with its 11 old panels included.
+match-exact-continued 5290 {'17615': 'pack', '17616': 'pack', '17617': 'pack', '17618': 'pack', '17658': 'pack', '17659': 'pack', '17660': 'pack', '17661': 'pack', '17662': 'pack', '17663': 'pack', '17664': 'pack'}
+building-built 5370 {'17664': (39, 11), '17615': (40, 11), '17604': (44, 12), '17605': (44, 13), '17606': (44, 14), '17607': (44, 15), '17608': (45, 12), '17611': (45, 15), '17609': (46, 12), '17612': (46, 15), '17610': (47, 12), '17614': (47, 14), '17613': (47, 15), '17616': 'pack', '17617': 'pack', '17618': 'pack', '17658': 'pack', '17659': 'pack', '17660': 'pack', '17661': 'pack', '17662': 'pack', '17663': 'pack'}
+Placed 17664 17615
+building-return zone=Overworld.12.9.0 at=40,12 tick=5370 hp=28 drams=430 log: You set timber wall panel down. log: You set timber wall panel down.
+Menu ['Manage fitting', 'Enter Select    Esc Back    F1 Details', 'a', 'take up', 'm', 'move', 'b', '<< back']
+building-return zone=Overworld.12.9.0 at=40,12 tick=5380 hp=28 drams=430 log: Interact — choose a direction, or . for underfoot. log: You take up timber wall panel.
+building-raised 5380 {'17615': (40, 11), '17604': (44, 12), '17605': (44, 13), '17606': (44, 14), '17607': (44, 15), '17608': (45, 12), '17611': (45, 15), '17609': (46, 12), '17612': (46, 15), '17610': (47, 12), '17614': (47, 14), '17613': (47, 15), '17616': 'pack', '17617': 'pack', '17618': 'pack', '17658': 'pack', '17659': 'pack', '17660': 'pack', '17661': 'pack', '17662': 'pack', '17663': 'pack', '17664': 'pack'}
+building-last zone=Overworld.12.9.0 at=40,12 tick=5380 hp=28 drams=430 log: Interact — choose a direction, or . for underfoot. log: You take up timber wall panel.
+building-again 5380 {'17615': (40, 11), '17604': (44, 12), '17605': (44, 13), '17606': (44, 14), '17607': (44, 15), '17608': (45, 12), '17611': (45, 15), '17609': (46, 12), '17612': (46, 15), '17610': (47, 12), '17614': (47, 14), '17613': (47, 15), '17616': 'pack', '17617': 'pack', '17618': 'pack', '17658': 'pack', '17659': 'pack', '17660': 'pack', '17661': 'pack', '17662': 'pack', '17663': 'pack', '17664': 'pack'}
+OK recovered
+
+Separate traveler-copy comparison
+Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]
+Verified the 4 saved production files against the original SHA-256 record.
+
+Unity 6000.3.4f1 EditMode on Apple M5
+red    total 123, passed 102, failed 21, skipped 0, duration 4.4536818
+reviewred    total 128, passed 120, failed 8, skipped 0, duration 5.145439
+resalered    total 132, passed 128, failed 4, skipped 0, duration 4.856941
+review2red    total 136, passed 133, failed 3, skipped 0, duration 4.9275627
+stockred    total 94, passed 92, failed 2, skipped 0, duration 5.2453671
+focusmatched    total 1154, passed 1154, failed 0, skipped 0, duration 52.2461757
+  HousingOrder cases   37
+  BarterDealTests    22 passed
+  BarterScreenTests    44 passed
+  MerchantStapleLineTests    3 passed
+  ProvisionerConsignmentTests    91 passed
+  TradeLedgerPresentationTests    17 passed
+COO_BUILD_RESULT: Succeeded errors=0 warnings=4 seconds=16.518 size=366775383
+
+Returned two, then bought those exact pieces back on a later Continue
+Examine   [F1]
+timber wall panel
+Sell 2 / 11 · 2 drams
+−
++
+All [A]
+After trade   ·   154 drams   ·   100 lb carried
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+Examine   [F1]
+timber wall panel
+Buy 2 / 2 · 14 drams
+−
++
+All [A]
+After trade   ·   140 drams   ·   102 lb carried
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+After repurchase and another Continue the merchant and traveler hold the original goods by ID. Balances 140 681

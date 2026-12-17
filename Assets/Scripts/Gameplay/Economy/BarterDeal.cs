@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Diagnostics;
 
@@ -21,7 +22,111 @@ namespace CavesOfOoo.Core
         public readonly struct Line
         {
             public readonly Entity Item; public readonly int Count;
-            public Line(Entity item, int count) { Item = item; Count = count; }
+            internal readonly PieceLot Lot;
+            public Line(Entity item, int count) : this(item, count, null) { }
+            internal Line(Entity item, int count, PieceLot lot) { Item = item; Count = count; Lot = lot; }
+        }
+
+        internal static string PanelName(Entity item)
+        {
+            string name = StorageLabels.ChoiceName(item, includeStackCount: false);
+            if (item.GetPart<PackableFixturePart>() is { PlacementSerial: > 0 }) name += " · used";
+            if (item.GetPart<DestructiblePart>() is {} wood && wood.HP < wood.MaxHP)
+                name += $" · {wood.HP}/{wood.MaxHP} HP";
+            return name;
+        }
+
+        // One counter row can refer to several whole objects. It never grants
+        // StackCount, splitting, or permission to replace a selected member.
+        internal sealed class PieceLot
+        {
+            readonly string key;
+            readonly List<(Entity item, string id)> members = new List<(Entity, string)>();
+            internal readonly bool Buying;
+            internal readonly int UnitPrice;
+            internal int Count => members.Count;
+            internal Entity At(int n) => members[n].item;
+            internal int Price(int n) => Clamp((long)UnitPrice * n);
+            internal PieceLot(string key, int price, bool buying) { this.key = key; UnitPrice = price; Buying = buying; }
+            internal void Add(Entity item) => members.Add((item, item.ID));
+            internal bool Contains(Entity item) => members.Exists(m => m.item == item);
+            internal bool Matches(Entity owner, Entity item)
+            {
+                var pack = owner.GetPart<InventoryPart>();
+                return members.Exists(m => m.item == item && m.id == item.ID)
+                    && pack != null && pack.Objects.Count(i => i?.ID == item.ID) == 1
+                    && MerchantStockService.PanelKey(owner, item) == key;
+            }
+            internal bool OfferedBy(Entity trader, Entity player, Entity item)
+            {
+                if (!Matches(Buying ? trader : player, item)) return false;
+                double performance = TradeSystem.GetTradePerformance(player);
+                return Buying ? TradeSystem.GetBuyPrice(item, performance, trader) == UnitPrice
+                    : PlaceDemandPart.PremiumUnits(trader, item, 1) == 0
+                        && TradeSystem.GetSellPrice(item, performance, trader) == UnitPrice;
+            }
+
+            internal (int Budget, int Units, bool ReceiverLimited) CashLimit(Entity player, Entity trader)
+            {
+                var limit = TradeSystem.GetCashLimit(player, trader, At(0), Buying);
+                return (limit.Budget, Math.Min(Count, limit.Budget / UnitPrice), limit.ReceiverLimited);
+            }
+        }
+
+        internal int Marked(PieceLot lot) => (lot.Buying ? takes : gives).Count(line => lot.Contains(line.Item));
+
+        // A redraw can change which physical pieces a counter row represents.
+        // Preserve the other rows, but never rebind a marked prefix by count.
+        internal bool DropChangedLots(IEnumerable<PieceLot> shelf, bool buying)
+        {
+            var lines = buying ? takes : gives;
+            var stale = new HashSet<PieceLot>();
+            foreach (var group in lines.Where(line => line.Lot != null).GroupBy(line => line.Lot))
+            {
+                var selected = group.Select(line => line.Item).ToArray();
+                var current = shelf.FirstOrDefault(lot => lot.Contains(selected[0]));
+                if (current == null || current.Count < selected.Length
+                    || selected.Where((item, i) => current.At(i) != item || !group.Key.OfferedBy(Trader, Player, item)).Any())
+                    stale.Add(group.Key);
+            }
+            if (stale.Count == 0) return false;
+            lines.RemoveAll(line => stale.Contains(line.Lot));
+            MerchantStockService.TrackOffer(this);
+            return true;
+        }
+
+        // Keep the original IDs even when the counter has been redrawn. The
+        // transfer still claims, checks, and moves every physical member.
+        internal bool SetPieces(PieceLot lot, int count)
+        {
+            if (Tender == TenderKind.None || count < 0 || count > lot.Count || Marked(lot) == count) return false;
+            var lines = lot.Buying ? takes : gives;
+            int index = lines.FindIndex(line => lot.Contains(line.Item));
+            for (int i = 0; i < count; i++)
+            {
+                var item = lot.At(i);
+                if (!lot.OfferedBy(Trader, Player, item) || !TradeSystem.CanBeTraded(item, Player, Trader, lot.Buying ? "Buy" : "Sell")) return false;
+            }
+            lines.RemoveAll(line => lot.Contains(line.Item));
+            if (index < 0) index = lines.Count;
+            for (int i = 0; i < count; i++) lines.Insert(index + i, new Line(lot.At(i), 1, lot));
+            MerchantStockService.TrackOffer(this);
+            return true;
+        }
+
+        // Display and receipts only. Settlement checks each physical transfer.
+        internal IReadOnlyList<Line> Summary(bool buying)
+        {
+            var lines = buying ? takes : gives;
+            if (!lines.Exists(line => line.Lot != null)) return lines;
+            var result = new List<Line>();
+            foreach (var line in lines)
+            {
+                if (line.Lot == null) result.Add(line);
+                else if (!result.Exists(prior => prior.Lot == line.Lot))
+                    result.Add(new Line(line.Item, lines.Count(other => other.Lot == line.Lot), line.Lot));
+            }
+            return result;
         }
 
         public Entity Player { get; }
@@ -354,6 +459,10 @@ namespace CavesOfOoo.Core
                     if (check != null) return check;
                     take += TradeSystem.GetBuyPrice(line.Item, perf, trader, line.Count);
                 }
+                // A later CanBeTraded callback can have changed an earlier piece.
+                foreach (var line in _deal.Gives.Concat(_deal.Takes))
+                    if (line.Lot != null && !line.Lot.OfferedBy(trader, player, line.Item))
+                        return Fail("lot_changed", "The selected pieces changed. Review the order again.");
                 GiveValue = (int)Math.Min(int.MaxValue, give); TakeValue = (int)Math.Min(int.MaxValue, take);
                 long net = take - give; // positive: the player owes the difference
                 if (Tender == TenderKind.Barter)
@@ -371,15 +480,18 @@ namespace CavesOfOoo.Core
 
                 // A single line settled entirely in drams has an observed price,
                 // including partial-stack sales from the ordinary trading screen.
-                if (Tender == TenderKind.Drams && _deal.Gives.Count + _deal.Takes.Count == 1)
+                var given = _deal.Summary(false);
+                var taken = _deal.Summary(true);
+                if (Tender == TenderKind.Drams && given.Count + taken.Count == 1)
                 {
-                    var line = _deal.Gives.Count == 1 ? _deal.Gives[0] : _deal.Takes[0];
+                    var line = given.Count == 1 ? given[0] : taken[0];
                     CashItemName = line.Item.GetDisplayName(includeStackCount: false);
                     CashUnits = line.Count;
                 }
 
                 // Gives first, so what leaves the pack frees its weight for what arrives.
-                var given = new List<string>(); var taken = new List<string>();
+                GivenNames = string.Join(", ", given.Select(LineName));
+                TakenNames = string.Join(", ", taken.Select(LineName));
                 foreach (var line in _deal.Gives)
                 {
                     int premium = PlaceDemandPart.PremiumUnits(trader, line.Item, line.Count, PremiumUnits);
@@ -389,12 +501,12 @@ namespace CavesOfOoo.Core
                         Supply.Add((line.Item.BlueprintName, premium));
                         PremiumUnits += premium;
                     }
-                    var moved = Move(transaction, player, line, pack, shelf, "The trader cannot carry that much weight.", given, premium);
+                    var moved = Move(transaction, player, line, pack, shelf, "The trader cannot carry that much weight.", premium);
                     if (moved != null) return moved;
                 }
                 foreach (var line in _deal.Takes)
                 {
-                    var moved = Move(transaction, player, line, shelf, pack, "You cannot carry that much weight.", taken);
+                    var moved = Move(transaction, player, line, shelf, pack, "You cannot carry that much weight.");
                     if (moved != null) return moved;
                 }
                 if (Tender == TenderKind.Drams && net != 0)
@@ -402,7 +514,6 @@ namespace CavesOfOoo.Core
                     if (net > 0) { transaction.DeferCurrencyTransfer(player, trader, (int)net); DramsPaid = (int)net; }
                     else { transaction.DeferCurrencyTransfer(trader, player, (int)-net); DramsReceived = (int)-net; }
                 }
-                GivenNames = string.Join(", ", given); TakenNames = string.Join(", ", taken);
                 return InventoryCommandResult.Ok();
             }
 
@@ -417,11 +528,15 @@ namespace CavesOfOoo.Core
                 return null;
             }
 
+            static string LineName(BarterDeal.Line line)
+                => line.Count == 1 && line.Item.BlueprintName == "TimberWallPanel" ? BarterDeal.PanelName(line.Item)
+                    : line.Count > 1 && line.Lot != null ? $"{line.Count} × {line.Item.GetDisplayName(false)}"
+                    : line.Count > 1 || line.Item.GetPart<StackerPart>() != null && line.Count != BarterDeal.Units(line.Item)
+                        ? line.Count + " " + InventoryPart.GetUnitDisplayName(line.Item) : line.Item.GetDisplayName();
+
             InventoryCommandResult Move(InventoryTransaction transaction, Entity player, BarterDeal.Line line, InventoryPart from, InventoryPart to,
-                string tooHeavy, List<string> names, int setAside = 0)
+                string tooHeavy, int setAside = 0)
             {
-                string name = line.Count > 1 || line.Item.GetPart<StackerPart>() != null && line.Count != BarterDeal.Units(line.Item)
-                    ? line.Count + " " + InventoryPart.GetUnitDisplayName(line.Item) : line.Item.GetDisplayName();   // "4 salvaged timber", not "4 salvaged timber (x6)"
                 Entity moving = line.Item;
                 MerchantStockService.ReleaseForTransfer(from.ParentEntity, moving, transaction);
                 var source = InventoryTransferSnapshot.Capture(from);
@@ -444,7 +559,7 @@ namespace CavesOfOoo.Core
                     return Fail("in_transfer", "A destination stack is already being transferred.");
                 if (!PlaceDemandPart.SetAsideDelivery(to.ParentEntity, setAside, destination, transaction))
                     return Fail("set_aside_refused", "The buyer could not set aside the delivered goods.");
-                names.Add(name);
+                if (line.Lot != null) transaction.BeforeCommit(() => !from.Objects.Contains(moving) && line.Lot.Matches(to.ParentEntity, moving));
                 return null;
             }
 

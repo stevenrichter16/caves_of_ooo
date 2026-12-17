@@ -1,3 +1,7 @@
+## December 17 · Buying the missing walls
+
+The trail hut parts can come from different trips. At Sill the player kept four earlier panels, bought the other seven and a door, then took them back to camp. Buying an assembled list and saving custom layouts remain open. This work adds no new freight permissions. [Orders and return to camp](Verification/MachineSystems/HousingPanelsOrder20261217/README.md).
+
 ## December 17 · Buying shelter parts separately
 
 A field builder can pay for an actual door and awning, supply their own box and keep their recovered walls. Sill trials used test money and matched stock. A complete kit, another design, visitor rights and paid room work remain open. [Two orders at Sill](Verification/MachineSystems/HousingOrders20261217/README.md).

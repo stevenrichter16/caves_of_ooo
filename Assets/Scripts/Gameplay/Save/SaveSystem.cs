@@ -1057,17 +1057,23 @@ namespace CavesOfOoo.Core
             HarvestablePart.RestoreChopSalvage(entity, reader.Factory);
             HarvestablePart.RestoreBrushGathering(entity, reader.Factory);
             CarriedStorage.RestoreBasket(entity, reader.Factory);
-            RestoreDoorPrice(entity, reader.Factory);
+            RestoreStructurePrice(entity, reader.Factory);
             PreparationRecipePart.RestoreFlaskRecipes(entity);
             RestoreWardOilRecipeParts(entity, reader.Factory);
         }
 
-        // Saved bodies replace blueprint parts. Keep the door and its actual
-        // condition, adding just the catalogue value absent from early doors.
-        private static void RestoreDoorPrice(Entity entity, EntityFactory factory)
+        // Saved bodies replace blueprint parts. Keep each piece and its actual
+        // condition, adding just the catalogue value absent from early walls and doors.
+        private static void RestoreStructurePrice(Entity entity, EntityFactory factory)
         {
-            if (entity.BlueprintName != "HingedTimberDoor" || entity.HasPart<CommercePart>()
-                || entity.GetPart<PackableFixturePart>()?.Kind != CampKinds.Door
+            string kind = entity.BlueprintName switch
+            {
+                "HingedTimberDoor" => CampKinds.Door,
+                "TimberWallPanel" => CampKinds.Wall,
+                _ => null
+            };
+            if (kind == null || entity.HasPart<CommercePart>()
+                || entity.GetPart<PackableFixturePart>()?.Kind != kind
                 || !entity.HasTag("Item") || entity.HasTag("Creature") || entity.HasTag("Terrain")
                 || !entity.HasPart<DestructiblePart>() || factory?.Blueprints == null
                 || !factory.Blueprints.TryGetValue(entity.BlueprintName, out var blueprint) || blueprint?.Parts == null

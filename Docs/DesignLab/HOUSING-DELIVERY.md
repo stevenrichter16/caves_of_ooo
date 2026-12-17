@@ -11,10 +11,14 @@ These are playable milestones to prove. The existing camp and freight systems su
 | One movable timber wall | Make, place, walk around, test sight and a projectile, take up, drop and place again. Save and return after both placing and taking up. | [Verified in the clearing on December 17](../Verification/MachineSystems/HousingPanel20261216/README.md) |
 | Door and shelter | Fit a usable door, prevent a blocked close, keep an exit. Compare a free-standing 5 by 5 room to the same room against rock. Replace a wall without losing the bench. | Both workshops worked in private play. The corner repair needed a second panel lifted. Visible single openings and closed boundaries have local feedback. |
 | Cover and a home | Show the actual gap and covered tiles. Compare the same room with the door open and with the awning down. Revisit two named homes after travel. | Local cover and an actual dive verified in private play. Two named sites verified across a zone edge and fresh Continue. The first had an enclosed workshop, the second a box by the water. |
-| Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | One layout built by hand in two orientations. The plan, door, awning and box sell separately. Ordering the walls, complete kits, drafting and saved custom layouts are open. |
+| Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | One layout built by hand in two orientations. The drawing and every part sell separately. Custom quantities and a full hand-picked order worked in private play. Preset kits, drafting and saved custom layouts are open. |
 | A working stop | Test pickup outside and inside a permitted doorway. An injured worker uses one offered supply. A healthy one passes. A genuine overnight stay earns a return service once. | Planned |
 | A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | Planned |
 | Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
+
+## December 17 · Buying the missing walls
+
+At Sill, choose **timber wall panel** to buy one or set a quantity. To add a door, use **Compose deal**. Mark the door, select the panels, press A for all and Left to remove extras. Press O to see the price and weight before paying. The four panels I brought plus seven from the shop made one eleven-panel building selection. A single timber still makes a panel. [Orders and return to camp](../Verification/MachineSystems/HousingPanelsOrder20261217/README.md).
 
 ## December 17 · Buying shelter parts separately
 
