@@ -49,9 +49,14 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            // Only the selected, visible basin represents its own single layer.
+            // Mixed coatings, a body standing over the pool and charge still
+            // use the independent tile-state readout.
+            bool bank = PeatWorksRelief.ShowsBankLiquid(CurrentZone, x, y, flat);
             PaintTileStateMarkWithAcid(x, y, position, cell,
-                flat.LocalGround && flat.GroundKind == FlatPixelGreyboxGround.Water,
-                flat.RepresentedBrine, flat.RepresentedMire, flat.RepresentedMucilage, flat.RepresentedAcid);
+                (flat.LocalGround && flat.GroundKind == FlatPixelGreyboxGround.Water) || (bank && flat.Owner.BlueprintName == "PeatBog"),
+                flat.RepresentedBrine || (bank && flat.Owner.BlueprintName == "BrinePool"),
+                flat.RepresentedMire, flat.RepresentedMucilage, flat.RepresentedAcid);
             Color nativeColorCue = Color.white;
             var tint = !flat.Remembered && flat.Owner != null
                 ? ResolveRenderColor(flat.Owner, flat.Owner.GetPart<RenderPart>(), x, y, out nativeColorCue, flat.PreserveAuthoredNativeColor)

@@ -195,6 +195,8 @@ namespace CavesOfOoo.Rendering
                         front = At(PeatWorksPalette.FieldCase+offset);
                 }
             }
+            else if (JoinedBank(zone,x,y,flat.Owner) is int bank)
+                front=At(bank);
             else if (front && zone.ZoneID==OilCut && CutSubject(zone,flat.Owner) is int field)
                 front=At(field);
             else if (flat.NativeForeground && front)
@@ -395,6 +397,7 @@ namespace CavesOfOoo.Rendering
             if (body!=0) return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
             if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && QuayProp(zone,owner) is int fixture)
                 return At(fixture).sprite;
+            if (JoinedBank(zone,x,y,owner) is int bank) return At(bank).sprite;
             if (zone.ZoneID==OilCut && CutSubject(zone,owner) is int field) return At(field).sprite;
             if (ShelterFurniture(zone,owner,x,y) is int furniture) return At(furniture).sprite;
             return null;

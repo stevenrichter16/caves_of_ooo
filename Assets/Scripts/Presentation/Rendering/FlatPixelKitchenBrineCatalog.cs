@@ -67,6 +67,9 @@ namespace CavesOfOoo.Rendering
         }
 
         static bool Eligible(Entity owner)
+            => HasBrineBody(owner) && owner.GetPart<LiquidPoolPart>().Volume>0;
+
+        internal static bool HasBrineBody(Entity owner)
         {
             if (owner?.BlueprintName != "BrinePool" || !owner.HasTag("Terrain")
                 || owner.HasTag("Creature") || owner.HasTag("Item") || owner.HasTag("Player")) return false;
@@ -76,7 +79,7 @@ namespace CavesOfOoo.Rendering
                 || !string.IsNullOrEmpty(render.VisualID) || !string.IsNullOrEmpty(render.VisualVariant)
                 || !string.IsNullOrEmpty(render.GlyphVariants) || physics == null || physics.Solid || physics.Takeable
                 || physics.InInventory != null || physics.Equipped != null
-                || pool == null || pool.LiquidId != "brine" || pool.Volume <= 0
+                || pool == null || pool.LiquidId != "brine" || pool.Volume < 0
                 || Owned<MaterialPart>(owner)?.MaterialID != "Brine"
                 || Owned<TileStateSourcePart>(owner)?.EffectiveCoating != "brine"
                 || thermal == null || !float.IsFinite(thermal.Temperature) || !float.IsFinite(thermal.FreezeTemperature)

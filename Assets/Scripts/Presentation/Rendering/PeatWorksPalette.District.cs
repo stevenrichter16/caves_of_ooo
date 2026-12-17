@@ -12,7 +12,7 @@ namespace CavesOfOoo.Rendering
         internal const int Cot = Dressing+2, Seat = Cot+1;
         private const int Steps = Seat+1, Inlay = Steps+TrackVariants, Weave = Inlay+5*4;
         internal const int Residents = Weave+5*3;
-        private const int DistrictEnd = EastEnd;
+        private const int DistrictEnd = BankEnd;
 
         internal static int Turf(string id,int x,int y)
             => id==SoddenDistrictPlan.WorksZoneID ? GrassFrame(x,y)
@@ -134,6 +134,7 @@ namespace CavesOfOoo.Rendering
                 Start(Weave,5,5,3); Inset(false);
                 DrawQuay();
                 DrawEast();
+                DrawBank();
                 for (int i=0;i<PeatWorksFigures.ResidentCount;i++)
                     PeatWorksFigures.Draw(pixels,Width,page+Residents+i,PeatWorksFigures.Watch+i,0);
             }

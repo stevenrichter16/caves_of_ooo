@@ -1,0 +1,52 @@
+using CavesOfOoo.Core;
+
+namespace CavesOfOoo.Rendering
+{
+    internal sealed partial class PeatWorksRelief
+    {
+        // The salt water and the peat's black water must not replace the
+        // fallback signal for a mixture, ice, or a different pool material.
+        static int? BankBody(Zone zone,int x,int y,Entity owner)
+        {
+            if (owner?.BlueprintName is not ("CopperPipe" or "BrinePool" or "PeatBog")
+                || zone.ZoneID==SumpholdCompositionPlan.ZoneID) return null;
+            bool salt=owner.BlueprintName=="BrinePool";
+            if (salt ? !FlatPixelKitchenBrineCatalog.HasBrineBody(owner)
+                     : !FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner)) return null;
+            if (owner.BlueprintName=="CopperPipe") return PeatWorksPalette.Elbow;
+            var state=zone.TileState.Get(x,y);
+            int volume=owner.GetPart<LiquidPoolPart>().Volume;
+            if (volume<0) return null;
+            if (state==null || state.Coatings.Count==0)
+            {
+                if (volume>0) return null;
+            }
+            else if (salt ? !FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state)
+                          : state.Coatings.Count!=1 || state.Coatings[0].Id!="water" || state.Coatings[0].Turns<=0)
+                return null;
+
+            // A last flaskful, then exposed mud. Only the visible pool supply
+            // controls the waterline. A lingering surface coating is separate.
+            int band=volume==0 ? (state?.Coatings.Count>0 ? 3 : 0) : volume<=12 ? 1 : 2;
+            return (salt ? PeatWorksPalette.Salt : PeatWorksPalette.Bog)+16*band;
+        }
+
+        internal static bool ShowsBankLiquid(Zone zone,int x,int y,in FlatPixelGreyboxCell flat)
+            => !flat.Remembered && (flat.Owner?.BlueprintName is "BrinePool" or "PeatBog")
+                && Supports(zone)
+                && BankBody(zone,x,y,flat.Owner).HasValue && ReferenceEquals(VisibleSource(zone,x,y),flat.Owner);
+
+        static int? JoinedBank(Zone zone,int x,int y,Entity owner)
+        {
+            if (BankBody(zone,x,y,owner) is not int first || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
+            // Two touching pools can have independent supplies. A dry half
+            // needs its own shoreline, even with a wet neighbor.
+            bool Joins(int u,int v)
+            {
+                var neighbor=VisibleSource(zone,u,v);
+                return neighbor?.BlueprintName==owner.BlueprintName && BankBody(zone,u,v,neighbor)==first;
+            }
+            return first+(Joins(x,y-1)?1:0)+(Joins(x+1,y)?2:0)+(Joins(x,y+1)?4:0)+(Joins(x-1,y)?8:0);
+        }
+    }
+}

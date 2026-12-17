@@ -135,6 +135,7 @@ namespace CavesOfOoo.Rendering
         private AmbientMotesRenderer _ambientMotesRenderer;     // Round 5
         private WorldCursorRenderer _worldCursorRenderer;
         private WorldAffordanceRenderer _worldAffordanceRenderer;
+        private NearbyInteractionCues _nearbyCues;
         private CombatIntentRenderer _combatIntentRenderer;
         private InputHandler _affordanceInput;
         private WorldAffordance? _worldAffordance;
@@ -528,6 +529,7 @@ namespace CavesOfOoo.Rendering
 
             _worldCursorRenderer = new WorldCursorRenderer(gridParent, _tilemap, GameplayRenderLayers.WorldLayer);
             _worldAffordanceRenderer = new WorldAffordanceRenderer(gridParent, _tilemap, GameplayRenderLayers.WorldLayer);
+            _nearbyCues = new NearbyInteractionCues(gridParent, _tilemap, GameplayRenderLayers.WorldLayer);
             _combatIntentRenderer = new CombatIntentRenderer(gridParent, _tilemap, GameplayRenderLayers.WorldLayer);
             _sidebarRenderer = new GameplaySidebarRenderer(_sidebarTilemap, _sidebarBgTilemap, _sidebarGridTransform, MessageReferenceZoom);
             _hotbarRenderer = new GameplayHotbarRenderer(_hotbarTilemap, _hotbarBgTilemap, Application.isPlaying ? transform : null);
@@ -598,6 +600,7 @@ namespace CavesOfOoo.Rendering
         private void OnDestroy()
         {
             _hotbarRenderer?.DisposeLedgerView();
+            _nearbyCues?.Dispose(); _nearbyCues = null;
             _worldAffordanceRenderer?.Dispose(); _worldAffordanceRenderer = null; _affordanceInput = null;
             _combatIntentRenderer?.Dispose(); _combatIntentRenderer = null;
             _fellingScenePresenter?.Unbind();
@@ -1987,12 +1990,16 @@ namespace CavesOfOoo.Rendering
         public void ClearAffordanceInput(InputHandler input)
         { if (_affordanceInput == input) { _affordanceInput = null; ClearWorldAffordance(); } }
         private void ClearWorldAffordance()
-        { _worldAffordance = null; _worldAffordanceRenderer?.Clear(); _combatIntentRenderer?.Clear(); }
+        { _worldAffordance = null; _worldAffordanceRenderer?.Clear(); _nearbyCues?.Clear(); _combatIntentRenderer?.Clear(); }
         private void RefreshWorldAffordance()
         {
             _worldAffordance = _affordanceInput != null && _affordanceInput.ZoneRenderer == this
                 ? _affordanceInput.QueryWorldAffordance(CurrentZone, PlayerEntity) : null;
             _worldAffordanceRenderer?.Refresh(PlayerEntity, CurrentZone, _worldAffordance);
+            if (FlatPixelModeActive && _affordanceInput != null && _affordanceInput.ZoneRenderer == this
+                && _affordanceInput.WorldActionMenuUI != null && _affordanceInput.CanShowCombatIntent(CurrentZone,PlayerEntity))
+                _nearbyCues?.Refresh(PlayerEntity,CurrentZone,_worldAffordanceRenderer?.IsVisible == true ? _worldAffordance?.Cell : null);
+            else _nearbyCues?.Clear();
         }
 
         private void RefreshCombatIntent()

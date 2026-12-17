@@ -199,7 +199,11 @@ namespace CavesOfOoo.Rendering
                 {
                     // Audited ordinary fixtures retain their actual grass beneath
                     // independent live hazard marks. Sites stay separate.
-                    if (IsSupportedZone(zone) && FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner))
+                    if (IsSupportedZone(zone) && (FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner)
+                        || owner.BlueprintName=="BrinePool" && PeatWorksRelief.Supports(zone)
+                            && FlatPixelKitchenBrineCatalog.HasBrineBody(owner)
+                            && (FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state)
+                                || owner.GetPart<LiquidPoolPart>().Volume==0 && (state==null || state.Coatings.Count==0))))
                     { if (fixture) return false; fixture = true; }
                     else if (zone.ZoneID==PeatWorksRelief.OilCut && FlatPixelGreatdewCatalog.HasNativeForm(owner))
                     {
