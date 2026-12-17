@@ -143,23 +143,11 @@ namespace CavesOfOoo.Rendering
             bool built=FlatPixelShallowCavesCatalog.Masonry(owner);
             if(!built && (!flat.NativeForeground || !Natural(owner))) return null;
             var stone=owner.GetPart<DestructiblePart>();
-            int damage=DamageStage(stone);
+            int damage=WallArt.DamageStage(stone);
             int mask=Mask(zone,x,y,owner.BlueprintName);
             // Keep the same profile through each strike. Limestone has four.
             int start=built ? Mason : sheet==Sheet.Limestone && (n&2)!=0 ? ExtraFaces : Beds;
             return Frame(start+mask+Masks*(Faces*damage+n%Faces));
-        }
-
-        // Read the live fraction without rounding half-hit-points up. The first
-        // strike always shows, even if it skips several stages in one blow.
-        static int DamageStage(DestructiblePart wall)
-        {
-            long hp=wall.HP, max=wall.MaxHP;
-            if(hp==max) return 0;
-            if(hp*10<=max) return 5;
-            if(hp*4<=max) return 4;
-            if(hp*2<=max) return 3;
-            return hp*4<=max*3 ? 2 : 1;
         }
 
         internal void Paint(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,

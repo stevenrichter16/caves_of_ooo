@@ -1194,7 +1194,7 @@ namespace CavesOfOoo.Rendering
                 // full clear those memories are STALE and must be
                 // dropped, not restored over the fresh repaint.
                 if (_envSpriteRenderer != null)
-                    _envSpriteRenderer.NotifyMainTilemapCleared();
+                    _envSpriteRenderer.PrepareWorldRepaint(FlatPixelModeActive && !Paused ? CurrentZone : null);
                 PerformanceDiagnostics.RecordTilemapClear();
                 if (_bgTilemap != null)
                 {

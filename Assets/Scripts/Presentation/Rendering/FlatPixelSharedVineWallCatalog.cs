@@ -96,7 +96,7 @@ namespace CavesOfOoo.Rendering
                 || !selector.TryResolve(zone, x, y, out var selected) || selected.Remembered || !Eligible(selected.Owner)) return false;
             owner = selected.Owner; return true;
         }
-        static bool Eligible(Entity owner)
+        internal static bool Eligible(Entity owner)
         {
             if (!HasKnownRole(owner) || !owner.HasTag("Wall") || !owner.HasTag("Solid") || !owner.HasTag("Vegetation")
                 || owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item") || ForeignMeaning(owner)) return false;

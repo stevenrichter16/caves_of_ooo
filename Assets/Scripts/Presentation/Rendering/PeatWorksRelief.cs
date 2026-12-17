@@ -176,7 +176,16 @@ namespace CavesOfOoo.Rendering
             }
 
             int resident=front ? PeatWorksFigures.LocalBody(zone,flat.Owner) : 0;
-            if (resident!=0)
+            // A screen of ordinary reeds may share a cell with a solid wall.
+            // Only cover foliage. Actors, loot and special appearances keep priority.
+            bool woven=false;
+            if (front && flat.NativeForeground && flat.Owner?.BlueprintName is "VineWall" or "Reeds"
+                && VineFrame(zone,x,y,flat.Owner) is int vines)
+            {
+                front=At(vines);
+                woven=true;
+            }
+            else if (resident!=0)
                 front=At(PeatWorksPalette.Residents+resident-PeatWorksFigures.Watch);
             // The two bolted fixtures can still arrive as glyphs. Respect the
             // renderer's selected body and any explicit change of appearance.
@@ -263,6 +272,7 @@ namespace CavesOfOoo.Rendering
                 detail = Plank(zone,x,y,covered);
             }
             Fog?.Observe(x,y,surface);
+            if (woven) return;
             if (!detail && surface == SeenTerrain.StoneFloor && IsActor(flat))
                 detail = At(PeatWorksPalette.Footing);
             if (detail || (!grass && !flood) || flat.Owner?.BlueprintName == "DeadTree") return;
@@ -442,6 +452,8 @@ namespace CavesOfOoo.Rendering
             if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
             var body=PeatWorksFigures.LocalBody(zone,owner);
             if (body!=0) return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
+            if (owner.BlueprintName=="VineWall" && zone.ZoneID!=SumpholdCompositionPlan.ZoneID
+                && VineFrame(zone,x,y,owner) is int wall) return At(wall).sprite;
             if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && QuayProp(zone,owner) is int fixture)
                 return At(fixture).sprite;
             if (JoinedBank(zone,x,y,owner) is int bank) return At(bank).sprite;

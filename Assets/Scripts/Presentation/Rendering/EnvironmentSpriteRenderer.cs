@@ -389,6 +389,7 @@ namespace CavesOfOoo.Rendering
         }
 
         private Tilemap _flatGroundDecorationTilemap;
+        private bool _reuseSurfaceLayers;
         private ZoneRenderer _flatStateOwner;
         private Action<int, int, string> _flatStateDirty;
         private struct FlatPaintReceipt
@@ -1172,16 +1173,23 @@ namespace CavesOfOoo.Rendering
         /// terrain over that new owner; drop the overlay claims instead.
         /// The caller must also clear the background canvas.
         /// </summary>
-        public void NotifyMainTilemapCleared()
+        public void NotifyMainTilemapCleared() => PrepareWorldRepaint(null);
+
+        // Only the immediately following, exhaustive paint of the same map can
+        // reuse these two privately owned layers. Menus and transitions still
+        // clear them. Always renew visibility, claims, lighting and actor hooks.
+        internal void PrepareWorldRepaint(Zone next)
         {
+            _reuseSurfaceLayers = next != null && RenderingEnabled && FlatPixelGreyboxEnabled
+                && SurfaceReliefActive && _activeFog.Tracks(next) && PeatWorksRelief.Supports(next);
             HidePeatFog();
             _staticAfflictionBodies.Clear();
             ClearFlatPaintReceipts();
             _flatPixelGreybox?.ClearObservedOwners();
-            _flatGroundDecorationTilemap?.ClearAllTiles();
+            if (!_reuseSurfaceLayers) _flatGroundDecorationTilemap?.ClearAllTiles();
             _flatGroundShadowTilemap?.ClearAllTiles();
             if (!IsInitialized) return;
-            if (_claims.Count > 0) _overlayTilemap.ClearAllTiles();
+            if (!_reuseSurfaceLayers && _claims.Count > 0) _overlayTilemap.ClearAllTiles();
             _claims.Clear();
             _bgClaims.Clear(); // bg was cleared with the rest
         }
@@ -1237,6 +1245,7 @@ namespace CavesOfOoo.Rendering
                         for (int y = 0; y < height; y++)
                             ResolveCell(zone, x, height - 1 - y, new Vector3Int(x, y, 0));
                 }
+                _reuseSurfaceLayers = false;
                 _activeFog?.Present(zone);
                 Perf.Accumulate(t0);
                 return;
@@ -1288,6 +1297,7 @@ namespace CavesOfOoo.Rendering
             if (cell == null || !cell.Explored)
             {
                 _activeFog?.Observe(x,zoneY,SeenTerrain.Unknown);
+                if (_reuseSurfaceLayers) RemoveOldDecoration(pos);
                 if (FlatPixelGreyboxEnabled) ClaimMainCellWithoutOverlay(pos);
                 return;
             }
@@ -1335,17 +1345,16 @@ namespace CavesOfOoo.Rendering
                     PaintFlatWallShadow(zone, x, zoneY, pos, flat, front);
                     if (detail != null && _flatGroundDecorationTilemap != null)
                     {
-                        _flatGroundDecorationTilemap.SetTile(pos, detail);
-                        _flatGroundDecorationTilemap.SetTileFlags(pos, TileFlags.None);
-                        _flatGroundDecorationTilemap.SetColor(pos, canopyTint);
+                        PaintSurfaceLayer(_flatGroundDecorationTilemap, pos, detail, canopyTint);
                         if (flat.GroundDecorationTile != null) _flatPixelGreybox.ObservePaintedReserveBed(zone, x, zoneY);
-                        Perf.TilemapWrites += 3;
                     }
+                    else if (_reuseSurfaceLayers) RemoveOldDecoration(pos);
                     return;
                 }
                 // Rejected flat ownership must never fall through into an old
                 // sprite/model or a claim restored from the former cell owner.
                 if (cell.IsVisible) _activeFog?.Observe(x,zoneY,SeenTerrain.Unknown);
+                if (_reuseSurfaceLayers) RemoveOldDecoration(pos);
                 ClaimMainCellWithoutOverlay(pos);
                 _bgTilemap?.SetTile(pos, null);
                 return;
@@ -1473,14 +1482,14 @@ namespace CavesOfOoo.Rendering
         public static class Perf
         {
             public static long Frames, FullPasses, IncrementalPasses;
-            public static long CellsResolved, ClaimsMade, TilemapWrites;
+            public static long CellsResolved, ClaimsMade, TilemapWrites, ReusedSurfaceTiles;
             public static long TotalTicks, MaxTicks;
             public static long FogCells, FogUploads, FogTicks, FogUploadTicks;
 
             public static void Reset()
             {
                 Frames = FullPasses = IncrementalPasses = 0;
-                CellsResolved = ClaimsMade = TilemapWrites = 0;
+                CellsResolved = ClaimsMade = TilemapWrites = ReusedSurfaceTiles = 0;
                 TotalTicks = MaxTicks = 0;
                 FogCells = FogUploads = FogTicks = FogUploadTicks = 0;
             }
@@ -1501,6 +1510,7 @@ namespace CavesOfOoo.Rendering
                     + " cells/frame=" + (CellsResolved / f)
                     + " claims/frame=" + (ClaimsMade / f)
                     + " writes/frame=" + (TilemapWrites / f)
+                    + " reused=" + ReusedSurfaceTiles
                     + " avgMs=" + (TotalTicks * toMs / f).ToString("F2")
                     + " maxMs=" + (MaxTicks * toMs).ToString("F2");
             }
@@ -1607,14 +1617,19 @@ namespace CavesOfOoo.Rendering
             _bgClaims.Remove(pos);
         }
 
+        private void RemoveOldDecoration(Vector3Int pos)
+        {
+            if (_flatGroundDecorationTilemap != null && _flatGroundDecorationTilemap.HasTile(pos))
+            {
+                _flatGroundDecorationTilemap.SetTile(pos, null);
+                Perf.TilemapWrites++;
+            }
+        }
+
         private void RestoreMainClaim(in Claim claim)
         {
             ClearFlatWallShadow(claim.Pos);
-            if (_flatGroundDecorationTilemap != null && _flatGroundDecorationTilemap.HasTile(claim.Pos))
-            {
-                _flatGroundDecorationTilemap.SetTile(claim.Pos, null);
-                Perf.TilemapWrites++;
-            }
+            RemoveOldDecoration(claim.Pos);
             _overlayTilemap.SetTile(claim.Pos, null);
             Perf.TilemapWrites++;
             if (_mainTilemap.GetTile(claim.Pos) != null) return;
@@ -1667,13 +1682,33 @@ namespace CavesOfOoo.Rendering
             }
             // else: re-claim without release (defensive) — keep the
             // ORIGINAL displaced snapshot; the main cell is null.
-            Perf.TilemapWrites += 4;
-            _overlayTilemap.SetTile(pos, target);
-            // Guard against LockColor'd tiles from any future source —
-            // without None flags the SetColor below silently no-ops.
-            _overlayTilemap.SetTileFlags(pos, TileFlags.None);
-            _overlayTilemap.SetColor(pos, color);
-            _mainTilemap.SetTile(pos, null);
+            PaintSurfaceLayer(_overlayTilemap, pos, target, color);
+            if (!_reuseSurfaceLayers || _mainTilemap.HasTile(pos))
+            {
+                _mainTilemap.SetTile(pos, null);
+                Perf.TilemapWrites++;
+            }
+        }
+
+        private void PaintSurfaceLayer(Tilemap layer, Vector3Int pos, Tile tile, Color tint)
+        {
+            // Compare the submitted tile, never the currently animated sprite.
+            // Keeping the tile also preserves the phase of a water ripple.
+            if (_reuseSurfaceLayers && layer.GetTile(pos) == tile)
+            {
+                if (layer.GetColor(pos) == tint)
+                {
+                    Perf.ReusedSurfaceTiles++;
+                    return;
+                }
+                layer.SetColor(pos, tint);
+                Perf.TilemapWrites++;
+                return;
+            }
+            layer.SetTile(pos, tile);
+            layer.SetTileFlags(pos, TileFlags.None);
+            layer.SetColor(pos, tint);
+            Perf.TilemapWrites += 3;
         }
 
         private void ClaimMainCellWithoutOverlay(Vector3Int pos)

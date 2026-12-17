@@ -144,12 +144,29 @@ namespace CavesOfOoo.Tests
                 Resources.Load<Texture2D>("Sprites/Live16x24/opening-cellar"), injectedSelector });
             Write(world, "_soddenTravelArt", injectedAdapter);
         }
-        // Test the original travel sheet on the seed-65 causeway. The three
-        // district sites now replace these same tiles after catalog selection.
+        // The seed-65 causeway keeps the original catalog's connection and
+        // stock rules. Check both that sheet and the final regional frame.
         void UseOrdinaryTravelAtlas() => zone = Attach(OrdinaryAddress(Formation.Causeway));
 
-        static void BoardTile(Tile tile, int mask)
-        { NativeTile(tile, Atlas); Assert.AreEqual(new Rect(mask * 16, 0, 16, 24), tile.sprite.rect); }
+        void BoardTile(Tile tile,int mask,int x=X,int y=Y)
+        {
+            var view=View(x,y);
+            var sheet=view.Owner?.BlueprintName=="Duckboard" ? view.ForegroundTile : view.GroundDecorationTile;
+            NativeTile(sheet,Atlas);
+            Assert.AreEqual(new Rect(mask*16,0,16,24),sheet.sprite.rect);
+            Assert.AreEqual(MarshIndex("Deck")+16*(x%MarshIndex("DeckVariants"))+mask,MarshFrame(tile));
+        }
+
+        void CausewayPool(Tile tile,bool depleted,int x=X)
+        {
+            var view=View(x,Y);
+            var sheet=view.Owner?.BlueprintName=="MirePool" ? view.ForegroundTile : view.GroundTile;
+            int mask=MireFrame(sheet,depleted)-(depleted?20:4);
+            int slot=MarshFrame(tile);
+            int start=MarshIndex(depleted?"Spent":"Mire");
+            Assert.That(slot,Is.InRange(start,start+(depleted?1:MarshIndex("WaterPatterns"))*16-1));
+            Assert.AreEqual(mask,(slot-start)%16);
+        }
 
         int MireFrame(Tile tile, bool depleted)
         {
@@ -520,20 +537,23 @@ namespace CavesOfOoo.Tests
             string state = zone.TileState.ToSaveString(); int version = zone.EntityVersion;
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); NativeTile(paint.At(X, Y), atlas);
-                Assert.AreSame(baseline.GroundTile, paint.GroundAt(X, Y));
+                paint.Step(); NativeTile(View().ForegroundTile,atlas);
+                Assert.True(PeatArt(paint.At(X,Y)));
+                var turf=paint.GroundAt(X,Y);Assert.True(PeatArt(turf));
+                Assert.AreSame(baseline.GroundTile,View().GroundTile);
                 long full = EnvironmentSpriteRenderer.Perf.FullPasses;
                 Assert.AreEqual(state, zone.TileState.ToSaveString()); Assert.AreEqual(version, zone.EntityVersion);
                 long cells = EnvironmentSpriteRenderer.Perf.CellsResolved; paint.Step();
                 Assert.AreEqual(cells, EnvironmentSpriteRenderer.Perf.CellsResolved);
                 Assert.True(zone.RemoveEntity(grass)); paint.Dirty(X, Y); paint.Step();
                 Assert.AreSame(overlay, View().Owner); Assert.False(View().LocalGround);
-                var absent = paint.GroundAt(X, Y);
+                var absent = paint.GroundAt(X, Y); Assert.AreNotSame(turf,absent);
                 Assert.True(absent == null || absent.sprite.texture != Resources.Load<Texture2D>(CurrentGroundAtlas),
                     "An approved overlay cannot invent a Grass owner beneath itself.");
                 var replacement = Add("Grass"); paint.Dirty(X, Y); paint.Step();
                 Assert.AreSame(zone.GetCell(X, Y), zone.GetEntityCell(replacement));
-                Assert.AreSame(baseline.GroundTile, paint.GroundAt(X, Y));
+                Assert.AreSame(baseline.GroundTile,View().GroundTile);
+                Assert.AreSame(turf,paint.GroundAt(X,Y));
                 Assert.AreEqual(full, EnvironmentSpriteRenderer.Perf.FullPasses);
             }
         }
@@ -691,12 +711,12 @@ namespace CavesOfOoo.Tests
             Add("Duckboard", X - 1); var center = Add("Duckboard"); Add("Duckboard", X + 1);
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); BoardTile(paint.At(X - 1, Y), 2); BoardTile(paint.At(X, Y), 10); BoardTile(paint.At(X + 1, Y), 8);
+                paint.Step(); BoardTile(paint.At(X - 1, Y), 2, X - 1); BoardTile(paint.At(X, Y), 10); BoardTile(paint.At(X + 1, Y), 8, X + 1);
                 long full = EnvironmentSpriteRenderer.Perf.FullPasses;
                 Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Damage(center, 999, null, zone));
                 Assert.IsNull(zone.GetEntityCell(center)); Assert.False(paint.FullDirty); paint.Step();
-                BoardTile(paint.At(X - 1, Y), 0); BoardTile(paint.At(X + 1, Y), 0);
-                var gap = paint.At(X, Y); Assert.True(gap == null || gap.sprite.texture != Resources.Load<Texture2D>(Atlas));
+                BoardTile(paint.At(X - 1, Y), 0, X - 1); BoardTile(paint.At(X + 1, Y), 0, X + 1);
+                var gap = paint.At(X, Y);Assert.False(PeatArt(gap)); Assert.True(gap == null || gap.sprite.texture != Resources.Load<Texture2D>(Atlas));
                 Assert.False(zone.GetCell(X, Y).BlocksMovement()); Assert.AreEqual(full, EnvironmentSpriteRenderer.Perf.FullPasses);
                 long cells = EnvironmentSpriteRenderer.Perf.CellsResolved; paint.Step(); Assert.AreEqual(cells, EnvironmentSpriteRenderer.Perf.CellsResolved);
             }
@@ -714,7 +734,7 @@ namespace CavesOfOoo.Tests
                 paint.Dirty(X + 1, Y); paint.Step(); BoardTile(paint.At(X, Y), 2);
                 Assert.True(zone.RemoveEntity(cover)); paint.Dirty(X + 1, Y); paint.Step(); BoardTile(paint.At(X, Y), 2);
                 zone.GetCell(X, Y).IsVisible = false; paint.Dirty(X, Y); paint.Step();
-                var hidden = paint.At(X, Y); Assert.True(hidden == null || hidden.sprite.texture != Resources.Load<Texture2D>(Atlas));
+                var hidden = paint.At(X, Y);Assert.False(PeatArt(hidden)); Assert.True(hidden == null || hidden.sprite.texture != Resources.Load<Texture2D>(Atlas));
                 Assert.AreEqual(full, EnvironmentSpriteRenderer.Perf.FullPasses);
             }
         }
@@ -724,9 +744,9 @@ namespace CavesOfOoo.Tests
             var mire = Add("MirePool");
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); MireFrame(paint.At(X, Y), false); var filled = paint.At(X, Y);
+                paint.Step(); CausewayPool(paint.At(X, Y), false); var filled = paint.At(X, Y);
                 mire.GetPart<LiquidPoolPart>().Volume = 0; paint.Dirty(X, Y); string before = zone.TileState.ToSaveString(); paint.Step();
-                MireFrame(paint.At(X, Y), true); Assert.AreNotSame(filled, paint.At(X, Y));
+                CausewayPool(paint.At(X, Y), true); Assert.AreNotSame(filled, paint.At(X, Y));
                 Assert.AreEqual(before, zone.TileState.ToSaveString()); Assert.True(zone.TileState.HasCoating(X, Y, "bog-mire"));
                 long cells = EnvironmentSpriteRenderer.Perf.CellsResolved; paint.Step(); Assert.AreEqual(cells, EnvironmentSpriteRenderer.Perf.CellsResolved);
             }
@@ -748,8 +768,8 @@ namespace CavesOfOoo.Tests
             string state = zone.TileState.ToSaveString();
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); NativeTile(paint.At(X, Y), CurrentMireAtlas);
-                MireFrame(paint.At(X, Y), stock == 0);
+                paint.Step();
+                CausewayPool(paint.At(X, Y), stock == 0);
                 if (expected == '\0') Assert.IsNull(paint.Mark);
                 else Assert.AreSame(CP437TilesetGenerator.GetTile(expected), paint.Mark);
                 Assert.AreEqual(state, zone.TileState.ToSaveString()); Assert.True(zone.TileState.HasCoating(X, Y, "bog-mire"));
@@ -765,16 +785,16 @@ namespace CavesOfOoo.Tests
             var mire = Add("MirePool");
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); NativeTile(paint.At(X, Y), CurrentMireAtlas); Assert.IsNull(paint.Mark);
+                paint.Step(); CausewayPool(paint.At(X,Y),false); Assert.IsNull(paint.Mark);
                 long full = EnvironmentSpriteRenderer.Perf.FullPasses;
                 var actor = Add("Player"); actor.GetPart<RenderPart>().RenderLayer = 100;
                 paint.Dirty(X, Y); paint.Step(); Assert.AreSame(actor, View().Owner);
-                NativeTile(paint.GroundAt(X,Y),CurrentMireAtlas); Assert.IsNull(paint.Mark);
+                CausewayPool(paint.GroundAt(X,Y),false); Assert.IsNull(paint.Mark);
                 Assert.True(View().RepresentedMire);
                 Assert.True(world.TryGetPresentationSubjectSprite(zone,mire,X,Y,out var sprite,out _));
                 Assert.AreSame(Resources.Load<Texture2D>(CurrentMireAtlas),sprite.texture);
                 Assert.True(zone.MoveEntity(actor, X - 1, Y)); paint.Dirty(X, Y); paint.Step();
-                NativeTile(paint.At(X, Y), CurrentMireAtlas); Assert.IsNull(paint.Mark);
+                CausewayPool(paint.At(X,Y),false); Assert.IsNull(paint.Mark);
                 Assert.AreEqual(full, EnvironmentSpriteRenderer.Perf.FullPasses);
                 Assert.True(zone.TileState.HasCoating(X, Y, "bog-mire"));
             }
@@ -1044,12 +1064,12 @@ namespace CavesOfOoo.Tests
             Assert.True(world.TryResolveFallback(zone, x + 1, y, out var removedView)); var removed = removedView.Owner;
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); NativeTile(paint.At(x, y), Atlas);
-                int before = (int)paint.At(x, y).sprite.rect.x / 16; Assert.AreNotEqual(0, before & 2);
+                paint.Step();
+                int before=(int)View(x,y).ForegroundTile.sprite.rect.x/16;BoardTile(paint.At(x,y),before,x,y); Assert.AreNotEqual(0, before & 2);
                 long full = EnvironmentSpriteRenderer.Perf.FullPasses;
                 Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Damage(removed, 999, null, zone));
                 Assert.IsNull(zone.GetEntityCell(removed)); Assert.False(paint.FullDirty); paint.Step();
-                NativeTile(paint.At(x, y), Atlas); int after = (int)paint.At(x, y).sprite.rect.x / 16;
+                int after=(int)View(x,y).ForegroundTile.sprite.rect.x/16;BoardTile(paint.At(x,y),after,x,y);
                 Assert.AreEqual(before & ~2, after); Assert.AreEqual(full, EnvironmentSpriteRenderer.Perf.FullPasses);
                 long resolved = EnvironmentSpriteRenderer.Perf.CellsResolved; paint.Step();
                 Assert.AreEqual(resolved, EnvironmentSpriteRenderer.Perf.CellsResolved);
@@ -1130,7 +1150,7 @@ namespace CavesOfOoo.Tests
             zone.TileState.AddHeat(X,Y,25);string state=zone.TileState.ToSaveString();
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();NativeTile(paint.DecorationAt(X,Y),Atlas);var ground=paint.GroundAt(X,Y);var mark=paint.Mark;var tint=paint.MarkTint;
+                paint.Step();BoardTile(paint.DecorationAt(X,Y),0);var ground=paint.GroundAt(X,Y);var mark=paint.Mark;var tint=paint.MarkTint;
                 Assert.NotNull(ground, "Wet ground must actually be submitted."); Assert.NotNull(mark, "Heat mark must actually be submitted.");
                 Assert.AreSame(cover,View().Owner);Assert.AreEqual(state,zone.TileState.ToSaveString());
                 Assert.True(zone.RemoveEntity(cover));paint.Dirty(X,Y);paint.Step();Assert.IsNull(paint.DecorationAt(X,Y));
@@ -1143,14 +1163,14 @@ namespace CavesOfOoo.Tests
             var board=Add("Duckboard");Add("Duckboard",X+1);var cover=Add("Player");cover.GetPart<RenderPart>().RenderLayer=100;
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();NativeTile(paint.DecorationAt(X,Y),Atlas);BoardTile(paint.At(X+1,Y),8);
+                paint.Step();BoardTile(paint.DecorationAt(X,Y),2);BoardTile(paint.At(X+1,Y),8,X+1);
                 long full=EnvironmentSpriteRenderer.Perf.FullPasses;
                 Assert.True(zone.RemoveEntity(cover));Assert.True(zone.AddEntity(cover,X+1,Y));paint.Dirty(X,Y);paint.Dirty(X+1,Y);paint.Step();
-                Assert.IsNull(paint.DecorationAt(X,Y));BoardTile(paint.At(X,Y),2);NativeTile(paint.DecorationAt(X+1,Y),Atlas);
+                Assert.IsNull(paint.DecorationAt(X,Y));BoardTile(paint.At(X,Y),2);BoardTile(paint.DecorationAt(X+1,Y),8,X+1);
                 Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
                 var decorated=paint.DecorationAt(X+1,Y);paint.Renderer.MarkDirty();paint.Step();Assert.AreSame(decorated,paint.DecorationAt(X+1,Y));
                 Assert.AreEqual(DestroyVerdict.Destroyed,DestructionSystem.Damage(board,999,null,zone));paint.Step();Assert.IsNull(paint.DecorationAt(X,Y));
-                Assert.AreEqual(0,paint.DecorationAt(X+1,Y).sprite.rect.x);
+                BoardTile(paint.DecorationAt(X+1,Y),0,X+1);
             }
         }
 
@@ -1200,7 +1220,7 @@ namespace CavesOfOoo.Tests
             Add("MirePool",seed:false).GetPart<RenderPart>().Visible=false;
             zone.TileState.AddHeat(X,Y,25);string state=zone.TileState.ToSaveString();
             using(var paint=new Paint(world,zone))
-            {paint.Step();NativeTile(paint.GroundAt(X,Y),FenAtlas);Assert.True(View().RepresentedMire);
+            {paint.Step();CausewayPool(paint.GroundAt(X,Y),false);Assert.True(View().RepresentedMire);
              Assert.NotNull(paint.Mark);Assert.AreNotSame(CP437TilesetGenerator.GetTile('~'),paint.Mark);var mark=paint.Mark;var tint=paint.MarkTint;
              Assert.True(zone.RemoveEntity(cover));paint.Dirty(X,Y);paint.Step();Assert.AreSame(mark,paint.Mark);Assert.AreEqual(tint,paint.MarkTint);
              Assert.AreEqual(state,zone.TileState.ToSaveString());}
@@ -1221,12 +1241,12 @@ namespace CavesOfOoo.Tests
             var first=Add("MirePool");var second=Add("MirePool",X+1);var actor=Add("Player");actor.GetPart<RenderPart>().RenderLayer=100;
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();NativeTile(paint.GroundAt(X,Y),FenAtlas);Assert.IsNull(paint.Mark);
+                paint.Step();CausewayPool(paint.GroundAt(X,Y),false);Assert.IsNull(paint.Mark);
                 long full=EnvironmentSpriteRenderer.Perf.FullPasses;
                 first.GetPart<LiquidPoolPart>().Volume=0;paint.Dirty(X,Y);paint.Step();
-                Assert.AreEqual((20+2)*16,paint.GroundAt(X,Y).sprite.rect.x);
+                CausewayPool(paint.GroundAt(X,Y),true);Assert.AreEqual(MarshIndex("Spent")+2,MarshFrame(paint.GroundAt(X,Y)));
                 Assert.True(zone.MoveEntity(actor,X+1,Y));paint.Dirty(X,Y);paint.Dirty(X+1,Y);paint.Step();
-                NativeTile(paint.At(X,Y),FenAtlas);NativeTile(paint.GroundAt(X+1,Y),FenAtlas);Assert.IsNull(paint.MarkAt(X+1,Y));
+                CausewayPool(paint.At(X,Y),true);CausewayPool(paint.GroundAt(X+1,Y),false,X+1);Assert.IsNull(paint.MarkAt(X+1,Y));
                 Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
                 var ground=paint.GroundAt(X+1,Y);paint.Renderer.MarkDirty();paint.Step();Assert.AreSame(ground,paint.GroundAt(X+1,Y));
                 if(world.TryGetPresentationSubjectSprite(zone,first,X+1,Y,out var movedSprite,out _))

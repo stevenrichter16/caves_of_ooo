@@ -8,12 +8,12 @@ namespace CavesOfOoo.Rendering
     {
         bool copse,marsh;
 
-        // These are open peat and reed banks. Raised causeways have a separate
-        // board atlas. The travel catalog still owns zone and lair admission.
+        // All ordinary surfaces share water, grass, people and fog. The
+        // travel catalog still owns actual zone and lair admission.
         static bool IsMarsh(string id)
             => id!=OilCut && SoddenCompositionPlan.IsWildernessZone(id) && !SoddenDistrictPlan.IsSupportedZone(id)
                 && FormationSelector.For(BiomeType.Sodden,id) is Formation.DrownedCopse or Formation.ReedMaze
-                    or Formation.OpenMire or Formation.PeatCuts or Formation.BogFace;
+                    or Formation.OpenMire or Formation.PeatCuts or Formation.BogFace or Formation.Causeway;
         readonly Texture2D acidPond=Resources.Load<Texture2D>("Sprites/Environment/acid_pond");
 
         // This only identifies a formation. Supports still checks the real

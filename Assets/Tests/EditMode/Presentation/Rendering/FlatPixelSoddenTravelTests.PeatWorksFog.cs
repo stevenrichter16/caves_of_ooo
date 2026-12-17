@@ -175,7 +175,7 @@ namespace CavesOfOoo.Tests
             paint.Step();
             Assert.True(sheet.enabled);
             CollectionAssert.AreNotEqual(first,FogCell(paint));
-            UseOrdinaryTravelAtlas();
+            zone=Attach("Overworld.10.10.0"); // Leave both regional fog renderers.
             paint.Renderer.SetZone(zone);
             paint.Step();
             Assert.False(sheet.enabled);

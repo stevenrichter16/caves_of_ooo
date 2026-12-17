@@ -46,9 +46,12 @@ namespace CavesOfOoo.Rendering
             MakeBillows();
         }
 
+        internal bool Tracks(Zone zone)
+            => surfaces!=null && ReferenceEquals(surfaces,zone?.LastSeenTerrain);
+
         internal void Begin(Zone zone)
         {
-            if (surfaces != null && ReferenceEquals(surfaces,zone.LastSeenTerrain)) return;
+            if (Tracks(zone)) return;
             district = zone.ZoneID;
             legacy = zone.LastSeenTerrain == null;
             firstPass = true;

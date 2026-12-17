@@ -92,7 +92,7 @@ namespace CavesOfOoo.Tests
             paint.Renderer.SetZone(zone); paint.Step();
             Assert.False(peat.enabled);
             Assert.True(cave.enabled);
-            UseOrdinaryTravelAtlas();
+            zone=Attach("Overworld.10.10.0"); // Leave both regional fog renderers.
             paint.Renderer.SetZone(zone); paint.Step();
             Assert.False(peat.enabled || cave.enabled);
         }

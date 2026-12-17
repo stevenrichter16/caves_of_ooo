@@ -183,13 +183,13 @@ namespace CavesOfOoo.Tests
             Assert.False(PeatArt(paint.At(X,Y)));
         }
 
-        [Test] public void PeatWorksLeavesTheWildernessAlone()
+        [Test] public void CausewayUsesARegionalDeckOverItsOwnGrass()
         {
             UseOrdinaryTravelAtlas();
             Add("Grass");Add("Duckboard");
             using var paint = new Paint(world,zone);
             paint.Step();BoardTile(paint.At(X,Y),0);
-            Assert.False(PeatArt(paint.GroundAt(X,Y)));
+            Assert.True(PeatArt(paint.GroundAt(X,Y)));
         }
     }
 }

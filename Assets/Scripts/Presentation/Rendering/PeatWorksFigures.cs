@@ -241,14 +241,45 @@ namespace CavesOfOoo.Rendering
         };
 
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
-        internal const int ResidentCount = LocalBraid-Watch+1;
+        private const int Herbalist=LocalBraid+1;
+        internal const int ResidentCount = Herbalist-Watch+1;
+
+        // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
+        private static readonly string[] Gatherer =
+        {
+            ".......##.......",
+            "......#if#......",
+            "....##iggig#....",
+            "...#igyigegi#...",
+            "..#gggeeggeb##..",
+            ".#iiiggggggge##.",
+            "##bbkkkkkkkkbb#.",
+            "..#akssshshk#...",
+            "..#tksksgskk#...",
+            ".#ct#mmshhm#....",
+            ".#aa#iwimml#.#..",
+            "#taat#imml#a#c#.",
+            "#tcaat#ll#tt#t#.",
+            "#tattatbbta#ct#.",
+            ".#tnatgbgtt#a#..",
+            ".#ntkggebb#ta#..",
+            ".#ttg#eeeb#ts#..",
+            ".#agtt#bb#tt#...",
+            ".#ttnnnttttn#...",
+            "..##bb####b##...",
+            "...#ek#..#ek#...",
+            "..#geb#..#beg#..",
+            "..####...#####..",
+            "................"
+        };
 
         // Let gameplay parts and custom names change without replacing the
         // body. A changed glyph or explicit visual is a different appearance.
         internal static int LocalBody(Zone zone, Entity owner)
         {
             bool quay = zone?.ZoneID==SumpholdCompositionPlan.ZoneID;
-            if ((!quay && !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID))
+            bool herbs=owner?.BlueprintName=="JungleHermit" && !quay && PeatWorksRelief.Supports(zone);
+            if ((!quay && !herbs && !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID))
                 || owner==null || !owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
                 || owner.SpatialZone != zone
                 || owner.GetPart<RenderPart>() is not { Visible:true } render
@@ -258,6 +289,7 @@ namespace CavesOfOoo.Rendering
                 || physics.ParentEntity!=owner) return 0;
             if (render.RenderString=="@")
             {
+                if (herbs) return render.ColorString=="&G" && render.RenderLayer==10 ? Herbalist : 0;
                 if (owner.BlueprintName=="SoddenPassageGuard" && !quay) return Watch;
                 if (owner.BlueprintName=="PeatCutter") return quay ? Dig : Dress;
                 if (owner.BlueprintName=="Merchant" && !string.IsNullOrEmpty(owner.GetProperty(WorldTravellers.OriginProperty)))
@@ -306,7 +338,7 @@ namespace CavesOfOoo.Rendering
                     pixels[(bottom+23-y)*width+left+x]=Ink(c);
             }
             var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer,
-                Dig=>Cutter, Shop=>Shopkeeper, _=>HouseholdRows(body) };
+                Dig=>Cutter, Shop=>Shopkeeper, Herbalist=>Gatherer, _=>HouseholdRows(body) };
             for(int row=0;row<rows.Length;row++)
             {
                 int y=row+(body==1 || body==2 ? 23-rows.Length : 0);
@@ -388,6 +420,7 @@ namespace CavesOfOoo.Rendering
             Build(4,"PeatCutter");
             Build(5,"Merchant");
             BuildHouseholds();
+            Build(Herbalist-Watch+1,"JungleHermit");
         }
 
         private void Build(int row,string name)

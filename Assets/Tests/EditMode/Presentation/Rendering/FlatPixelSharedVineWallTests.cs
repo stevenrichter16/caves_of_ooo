@@ -246,17 +246,25 @@ namespace CavesOfOoo.Tests
             world.Dispose();world=new FlatPixelGreyboxCatalog((Texture2D)null);Fallback();
         }
 
-        [Test] public void RealDestructionClearsGapAndCapsSubmittedNeighborsThroughIncrementalPainter()
+        [TestCase(Home)] [TestCase("Overworld.12.12.0")]
+        public void RealDestructionClearsGapAndCapsSubmittedNeighborsThroughIncrementalPainter(string id)
         {
+            zone=Attach(id);
+            void Submitted(Tile tile,int mask)
+            {
+                if(id!=Home) Frame(tile,mask);
+                else Assert.AreEqual(FlatPixelSoddenTravelTests.MarshIndex("Hurdle")+mask,
+                    FlatPixelSoddenTravelTests.MarshFrame(tile));
+            }
             Add(x:X-1);var center=Add();Add(x:X+1);Native(10);
             using(var paint=new Paint(world,zone))
             {
-                Frame(paint.At(X-1,Y),2);Frame(paint.At(X,Y),10);Frame(paint.At(X+1,Y),8);
+                Submitted(paint.At(X-1,Y),2);Submitted(paint.At(X,Y),10);Submitted(paint.At(X+1,Y),8);
                 long full=EnvironmentSpriteRenderer.Perf.FullPasses;
                 Assert.AreEqual(DestroyVerdict.Destroyed,DestructionSystem.Damage(center,999,null,zone));
                 Assert.True(center.GetPart<DestructiblePart>().Gone);Assert.IsNull(zone.GetEntityCell(center));
-                Assert.False(paint.FullDirty);paint.Step();Frame(paint.At(X-1,Y),0);Frame(paint.At(X+1,Y),0);
-                var gap=paint.At(X,Y);Assert.True(gap==null||gap.sprite.texture!=atlas,"Real rubble is allowed; stale intact vine is not.");
+                Assert.False(paint.FullDirty);paint.Step();Submitted(paint.At(X-1,Y),0);Submitted(paint.At(X+1,Y),0);
+                var gap=paint.At(X,Y);Assert.True(gap==null||(gap.sprite.texture!=atlas && gap.sprite.texture.name!="Peat Works relief"),"Real rubble is allowed; stale intact vine is not.");
                 Assert.False(zone.GetCell(X,Y).BlocksMovement());Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
                 long cells=EnvironmentSpriteRenderer.Perf.CellsResolved;paint.Step();Assert.AreEqual(cells,EnvironmentSpriteRenderer.Perf.CellsResolved);
             }
