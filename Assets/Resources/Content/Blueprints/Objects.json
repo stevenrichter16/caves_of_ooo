@@ -30662,6 +30662,37 @@
       "Tags": [{ "Key": "Item", "Value": "" }]
     },
     {
+      "Name": "WorkroomPlan",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            { "Key": "DisplayName", "Value": "workroom plan" },
+            { "Key": "RenderString", "Value": "?" },
+            { "Key": "ColorString", "Value": "&Y" },
+            { "Key": "RenderLayer", "Value": "5" }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            { "Key": "Takeable", "Value": "true" },
+            { "Key": "Weight", "Value": "0" }
+          ]
+        },
+        { "Name": "Commerce", "Params": [{ "Key": "Value", "Value": "2" }] },
+        { "Name": "ShelterPlan", "Params": [] },
+        {
+          "Name": "Examinable",
+          "Params": [
+            { "Key": "Description", "Value": "A 5 by 5 workshop. Read the plan to check the parts. You can build without it." }
+          ]
+        }
+      ],
+      "Tags": [{ "Key": "Item", "Value": "" }]
+    },
+    {
       "Name": "GodRecipeBook",
       "Inherits": "Item",
       "Parts": [

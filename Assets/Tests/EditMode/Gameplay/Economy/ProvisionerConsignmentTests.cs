@@ -154,6 +154,139 @@ namespace CavesOfOoo.Tests
             Assert.False(TradeSystem.CanBeTraded(box, Actor, e, "Buy"));
         }
 
+        const string Workroom = "WorkroomPlan", Bench = "CampBench";
+
+        [TestCase(false)] [TestCase(true)]
+        public void WorkroomAndTrailHutHaveIndependentBillsAndBothKeepTheirDrawings(bool equipped)
+        {
+            var merchant = Keeper();
+            Start(merchant);
+            Assert.AreEqual(1, Units(merchant, Workroom));
+            Assert.AreEqual(1, Units(merchant, Drawing));
+            Assert.AreEqual(1, Units(merchant, Bench));
+            var drawing = TradeSystem.GetTraderStock(merchant).Single(i => i.BlueprintName == Workroom);
+            var bench = TradeSystem.GetTraderStock(merchant).Single(i => i.BlueprintName == Bench);
+            Assert.AreEqual(ItemCategory.Documents, ItemCategory.GetCategory(drawing));
+            Assert.AreEqual(0, InventoryPart.GetItemWeight(drawing));
+            if (equipped)
+            {
+                Assert.True(TradeSystem.BuyFromTrader(Actor, merchant, bench));
+                Assert.AreSame(Actor, bench.GetPart<PhysicsPart>().InInventory);
+                Assert.NotNull(bench.GetPart<ForgePart>());
+                Assert.AreEqual(22, InventoryPart.GetItemWeight(bench));
+            }
+            var preview = CavesOfOoo.Rendering.InventoryDecisionDetails.Trade(Actor, merchant, drawing, true);
+            StringAssert.Contains("5 by 5", preview);
+            StringAssert.Contains("51 lb", preview);
+            Assert.True(TradeSystem.BuyFromTrader(Actor, merchant, drawing));
+            var contents = Pack.Objects.ToArray();
+            var text = ReadPlan(drawing);
+            StringAssert.Contains("0 of 15", text);
+            StringAssert.Contains("Camp bench", text);
+            StringAssert.Contains("Missing from pack  " + (equipped ? "29 lb" : "51 lb"), text);
+            StringAssert.Contains("Door north", text);
+            StringAssert.Contains("Door east", text);
+            StringAssert.DoesNotContain("awning", text);
+            var hut = CavesOfOoo.Rendering.InventoryDecisionDetails.Trade(Actor, merchant,
+                TradeSystem.GetTraderStock(merchant).Single(i => i.BlueprintName == Drawing), true);
+            StringAssert.Contains("0 of 11", hut);
+            StringAssert.Contains("41 lb", hut);
+            StringAssert.DoesNotContain("Camp bench", hut);
+            CollectionAssert.AreEqual(contents, Pack.Objects);
+            Start(merchant, 10 + WorldClock.DayLengthTicks);
+            Assert.AreEqual(1, Units(merchant, Workroom));
+            Assert.AreEqual(1, Units(merchant, Bench));
+            Assert.AreEqual(1, Units(Actor, Workroom));
+            Assert.AreEqual(equipped ? 1 : 0, Units(Actor, Bench));
+        }
+
+        [Test]
+        public void SavedWorkshopStockKeepsTheExactPlanAndBenchOnTheNextDelivery()
+        {
+            var shop = Keeper(); Start(shop);
+            string Id(Entity e, string blueprint) => TradeSystem.GetTraderStock(e).Single(i => i.BlueprintName == blueprint).ID;
+            string planId = Id(shop, Workroom), benchId = Id(shop, Bench);
+            using var stream = new MemoryStream();
+            var writer = new SaveWriter(stream);
+            writer.WriteEntityReference(shop);
+            writer.WriteQueuedEntityBodies();
+            stream.Position = 0;
+            var reader = new SaveReader(stream, Factory);
+            var copy = reader.ReadEntityReference();
+            reader.ReadEntityBodies();
+            Assert.True(Zone.RemoveEntity(shop));
+            Assert.True(Zone.AddEntity(copy, 11, 10));
+            Start(copy, 10 + WorldClock.DayLengthTicks);
+            Assert.AreEqual(planId, Id(copy, Workroom));
+            Assert.AreEqual(benchId, Id(copy, Bench));
+            Assert.AreEqual(1, Units(copy, Bench));
+            Assert.AreEqual(1, Units(copy, Workroom));
+        }
+
+        [TestCase(11, 0)] [TestCase(32, 0)] [TestCase(33, 1)]
+        public void WorkroomBenchYieldsToHutMaterialsAndTheHeaviestRotation(int spare, int expected)
+        {
+            var reference = Keeper();
+            var first = Start(reference);
+            var pack = reference.GetPart<InventoryPart>();
+            int essentials = pack.Objects.Where(i => i.BlueprintName != Panel && i.BlueprintName != Bench
+                && !first.Specials.Contains(i)).Sum(i => InventoryPart.GetItemWeight(i));
+            Assert.True(Zone.RemoveEntity(reference));
+            var shop = Keeper();
+            shop.GetPart<InventoryPart>().MaxWeight = essentials + 16 + spare;
+            Start(shop);
+            Assert.AreEqual(expected, Units(shop, Bench));
+            Assert.AreEqual(1, Units(shop, Workroom));
+            Assert.AreEqual(11, Units(shop, Panel));
+            for (int n = 1; n <= Choices.Length; n++)
+            {
+                Start(shop, 10 + n * WorldClock.DayLengthTicks);
+                Assert.AreEqual(11, Units(shop, Panel));
+                Assert.AreEqual(expected, Units(shop, Bench));
+                Assert.AreEqual(1, Units(shop, Door));
+                Assert.AreEqual(1, Units(shop, Box));
+                Assert.AreEqual(1, Units(shop, Awning));
+            }
+        }
+
+        [TestCase("forge")] [TestCase("value")] [TestCase("kind")] [TestCase("weight")]
+        public void AlteredNewBenchCannotBecomeTheStockStandard(string fault)
+        {
+            var shop = Keeper();
+            var before = shop.GetPart<InventoryPart>().Objects.ToArray();
+            Probe(Bench, item =>
+            {
+                if (fault == "forge") item.RemovePart(item.GetPart<ForgePart>());
+                if (fault == "value") item.GetPart<CommercePart>().Value = 1;
+                if (fault == "kind") item.GetPart<PackableFixturePart>().Kind = CampKinds.Box;
+                if (fault == "weight") item.GetPart<PhysicsPart>().Weight = 1;
+            });
+            Assert.False(MerchantStockService.Reconcile(shop, Zone, 10));
+            CollectionAssert.AreEqual(before, shop.GetPart<InventoryPart>().Objects);
+            Assert.IsNull(shop.GetPart<MerchantStockPart>());
+        }
+
+        [TestCase("broken")] [TestCase("reserved")] [TestCase("forge")]
+        public void WorkroomRequiresAUsableBenchAndKeepsUsedStockSeparate(string issue)
+        {
+            var shop = Keeper(); Start(shop);
+            var drawing = TradeSystem.GetTraderStock(shop).Single(i => i.BlueprintName == Workroom);
+            Assert.True(TradeSystem.BuyFromTrader(Actor, shop, drawing));
+            var carried = Carry(Bench);
+            StringAssert.Contains("Missing from pack  29 lb", ReadPlan(drawing));
+            if (issue == "reserved") carried.AddPart(new LocalPorterReservationPart());
+            if (issue == "broken") Assert.True(carried.ApplyEffect(new BrokenEffect()));
+            if (issue == "forge") carried.RemovePart(carried.GetPart<ForgePart>());
+            var bill = ReadPlan(drawing);
+            StringAssert.Contains("Camp bench   0 of 1", bill);
+            StringAssert.Contains("Missing from pack  51 lb", bill);
+            var used = TradeSystem.GetTraderStock(shop).Single(i => i.BlueprintName == Bench);
+            used.GetPart<PackableFixturePart>().PlacementSerial = 1;
+            Start(shop, 10 + WorldClock.DayLengthTicks);
+            Assert.AreEqual(2, Units(shop, Bench));
+            Assert.Contains(used, shop.GetPart<InventoryPart>().Objects);
+        }
+
         const string Panel = "TimberWallPanel";
 
         [Test] public void HousingOrderStocksRealPanelsAndRefillsOnlyTheSevenSold()
@@ -181,7 +314,7 @@ namespace CavesOfOoo.Tests
         public void HousingOrderBoardsYieldToOrdinaryStaplesAndSpecials(int room)
         {
             var reference = Keeper(); var original = Start(reference);
-            int otherWeight = reference.GetPart<InventoryPart>().GetCarriedWeight() - Units(reference, Panel)
+            int otherWeight = reference.GetPart<InventoryPart>().GetCarriedWeight() - Units(reference, Panel) - 22 * Units(reference, Bench)
                 - original.Specials.Sum(item => InventoryPart.GetItemWeight(item));
             var weights = Choices.Select(bp => InventoryPart.GetItemWeight(Factory.CreateEntity(bp))).ToArray();
             otherWeight += Enumerable.Range(0, weights.Length).Max(i => weights[i] + weights[(i + 1) % weights.Length]);
@@ -277,6 +410,23 @@ namespace CavesOfOoo.Tests
 
         string ReadPlan(Entity plan)
             => string.Join("\n", ExamineDocumentBuilder.BuildInventory(plan, Actor).Sections.Select(x => x.Text));
+
+
+        [TestCase("TrailHutPlan", "#D## #oA# #oB# ####", "#### #ooD #BA# ####")]
+        [TestCase("WorkroomPlan", "##D## #ooo# #Boo# #oWo# #####", "##### #oBo# #WooD #ooo# #####")]
+        public void BothDoorsAndAllRowsPrecedeTheBuildingAdvice(string plan, string north, string east)
+        {
+            var text = ReadPlan(Carry(plan));
+            var rows = text.Split('\n');
+            int begin = Array.FindIndex(rows, line => line.Contains("Door north") && line.Contains("Door east"));
+            Assert.That(begin, Is.Positive);
+            StringAssert.Contains("# wall", rows[begin - 1]);
+            string[] left = north.Split(' '), right = east.Split(' ');
+            for (int y = 0; y < left.Length; y++)
+                Assert.AreEqual(left[y] + right[y], rows[begin + 1 + y].Replace(" ", "").Trim());
+            Assert.That(rows[begin + left.Length + 1].Trim(), Does.EndWith("Press C."));
+            Assert.That(rows[begin + left.Length + 2].Trim(), Does.Contain("back row").And.EndWith("doorway clear."));
+        }
 
         [Test] public void HousingPlanOneSheetForSaleAndNoFreeMaterials()
         {

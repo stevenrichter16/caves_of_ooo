@@ -12,11 +12,22 @@ namespace CavesOfOoo.Core
 
         // North is up. Rotate the same footprint for the second entrance.
         static readonly string[] Hut = { "#D##", "#oA#", "#oB#", "####" };
+        static readonly string[] Workroom = { "##D##", "#ooo#", "#Boo#", "#oWo#", "#####" };
+        string[] Layout => ParentEntity?.BlueprintName switch
+        {
+            "TrailHutPlan" => Hut,
+            "WorkroomPlan" => Workroom,
+            _ => null
+        };
+
+        internal bool Known => Layout != null;
+        public string Dimensions => Known ? $"{Layout.Length} by {Layout.Length}" : "unknown";
         internal static int WallCount => Hut.Sum(row => row.Count(c => c == '#'));
         static readonly (char mark, string kind, string label)[] Materials =
         {
             ('#', CampKinds.Wall, "Timber wall panels"), ('D', CampKinds.Door, "Hinged timber door"),
-            ('B', CampKinds.Box, "Camp box"), ('A', CampKinds.Awning, "Shade awning")
+            ('B', CampKinds.Box, "Camp box"), ('A', CampKinds.Awning, "Shade awning"),
+            ('W', CampKinds.Bench, "Camp bench")
         };
 
         static bool Packed(Entity owner, Entity item, PackableFixtureDefinition def)
@@ -27,7 +38,8 @@ namespace CavesOfOoo.Core
                 || kit.SetTick != -1 || item.GetPart<InstallablePart>()?.IsLoose == false
                 || LocalPorterReservationPart.Blocks(item) || (item.GetPart<StackerPart>()?.StackCount ?? 1) != 1)
                 return false;
-            return true;
+            return def.Kind != CampKinds.Bench
+                || (item.HasPart<ForgePart>() && !item.HasEffect<BrokenEffect>() && LooseStock.IsFree(item));
         }
 
         // The counter and the drawing count the same loose pieces. Describe
@@ -42,11 +54,15 @@ namespace CavesOfOoo.Core
             { Blueprint = blueprint; Label = label; Needed = needed; Packed = packed; Note = note; }
         }
 
-        internal static IEnumerable<Requirement> Requirements(Entity viewer)
+        internal IEnumerable<Requirement> Requirements(Entity viewer)
         {
+            var layout = Layout;
+            if (layout == null) yield break;
             var pack = viewer.GetPart<InventoryPart>();
             foreach (var (mark, kind, label) in Materials)
             {
+                int needed = layout.Sum(row => row.Count(c => c == mark));
+                if (needed == 0) continue;
                 var def = PackableFixtureRegistry.Get(kind);
                 var pieces = pack.Objects.Where(item => def != null && Packed(viewer, item, def)).ToList();
                 string note = "";
@@ -59,13 +75,14 @@ namespace CavesOfOoo.Core
                     else if (pieces.Any(i => i.GetPart<DestructiblePart>() is {} wood && wood.HP < wood.MaxHP))
                         note = "damaged";
                 }
-                yield return new Requirement(def?.Blueprint, label, Hut.Sum(row => row.Count(c => c == mark)), pieces.Count, note);
+                yield return new Requirement(def?.Blueprint, label, needed, pieces.Count, note);
             }
         }
 
         // Never create sample items, disturb the ID sequence, or open a container to quote a plan.
         public string PackingList(Entity viewer)
         {
+            if (!Known) return "The parts list is incomplete.";
             var pack = viewer?.GetPart<InventoryPart>();
             var factory = WorldLocationContext.For(viewer?.SpatialZone)?.Factory ?? HarvestablePart.Factory;
             if (pack == null || factory == null) return "Use the drawing with your pack to check the parts.";
@@ -97,16 +114,22 @@ namespace CavesOfOoo.Core
 
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Stand inside a clear 4 by 4 square. Use C to set the back row, sides, front and door.");
-            guide.How.Add("Keep the doorway clear.");
-            guide.How.Add("\n# wall   D door   B box   A awning   o floor");
-            guide.How.Add("\nDoor north        Door east");
-            for (int y = 0; y < Hut.Length; y++)
+            var layout = Layout;
+            if (layout == null) return;
+            // Keep both complete footprints on the first page, before the instructions.
+            string fitting = layout == Workroom ? "W bench" : "A awning";
+            guide.How.Add($"# wall   D door   B box   {fitting}   o floor");
+            guide.How.Add("\nDoor north          Door east");
+            for (int y = 0; y < layout.Length; y++)
             {
-                string Row(bool east) => string.Join("  ", Enumerable.Range(0, Hut.Length)
-                    .Select(x => east ? Hut[Hut.Length - 1 - x][y] : Hut[y][x]));
+                string Row(bool east) => string.Join("  ", Enumerable.Range(0, layout.Length)
+                    .Select(x => east ? layout[layout.Length - 1 - x][y] : layout[y][x]));
                 guide.How.Add("\n" + Row(false) + "          " + Row(true));
             }
+            guide.How.Add($"\nStand inside a {Dimensions} square. Press C.");
+            guide.How.Add("\nSet the back row first. Keep the doorway clear.");
+            if (layout == Workroom)
+                guide.How.Add("\nAn extra box beside the door can hold finished tools.");
         }
     }
 }

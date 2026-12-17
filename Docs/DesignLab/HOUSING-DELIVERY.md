@@ -11,10 +11,16 @@ These are playable milestones to prove. The existing camp and freight systems su
 | One movable timber wall | Make, place, walk around, test sight and a projectile, take up, drop and place again. Save and return after both placing and taking up. | [Verified in the clearing on December 17](../Verification/MachineSystems/HousingPanel20261216/README.md) |
 | Door and shelter | Fit a usable door, prevent a blocked close, keep an exit. Compare a free-standing 5 by 5 room to the same room against rock. Replace a wall without losing the bench. | Both workshops worked in private play. The corner repair needed a second panel lifted. Visible single openings and closed boundaries have local feedback. |
 | Cover and a home | Show the actual gap and covered tiles. Compare the same room with the door open and with the awning down. Revisit two named homes after travel. | Local cover and an actual dive verified in private play. Two named sites verified across a zone edge and fresh Continue. The first had an enclosed workshop, the second a box by the water. |
-| Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | One layout built by hand in two orientations. The drawing and every part sell separately. The trail hut now has editable missing-part and full-set orders. A second design, placement aids, drafting and saved custom layouts remain open. |
+| Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | Both drawings and their parts are for sale. The trail hut and workroom were built by hand and revisited. Placement aids, drafting and saved custom layouts remain open. |
 | A working stop | Test pickup outside and inside a permitted doorway. An injured worker uses one offered supply. A healthy one passes. A genuine overnight stay earns a return service once. | Planned |
 | A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | The player can separate supplies and finished work. Worker permission, buyer use and paid jobs remain open. |
 | Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
+
+## December 17 · The workroom plan
+
+Ask a provisioner about the **workroom plan**. Choose **Order parts** on the shop’s drawing or your own. Bring four wall panels if you want to finish with one standard delivery. A new 5 by 5 workshop takes 15 panels, a door, a box and a bench, 51 lb empty. A 22 lb bench only arrives if the provisioner has room after the usual supplies. You can also bring yours or try a tinker. Buy the drawing separately to read it in your pack.
+
+For a north door, keep a clear path down the middle. Put the box west of center and the bench one step south of center. You can leave an extra box beside the door for finished tools. Check for overhead cover separately. If you already have a trail hut, try using the remaining square for a bench before spending anything on a new room. [Workroom plan and play evidence](../Verification/MachineSystems/HousingBenchPlan20261217/README.md).
 
 ## December 17 · Workshop output
 

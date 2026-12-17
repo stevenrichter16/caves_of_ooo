@@ -166,6 +166,68 @@ namespace CavesOfOoo.Tests
             return (buyer, shop, drawing, ui);
         }
 
+        [TestCase(false, false)] [TestCase(true, false)] [TestCase(true, true)] [TestCase(false, true)]
+        public void WorkroomOrderUsesTheSelectedDrawingAndOnlyMissingPhysicalParts(bool own, bool bringBench)
+        {
+            var (buyer, shop, ui, panels) = BoardShelf();
+            var drawing = Give(own ? buyer : shop, "WorkroomPlan");
+            Give(shop, "TrailHutPlan");
+            var bench = Give(shop, "CampBench");
+            for (int n = 0; n < 4; n++) Give(buyer, "TimberWallPanel");
+            if (bringBench) Give(buyer, "CampBench");
+            ui.Open(shop);
+            Select(ui, own ? 1 : 0, own ? 0 : 4);
+            Command(ui, "Render");
+            KitPreview(ui);
+            Assert.That(ScreenText(ui), Does.Contain("Camp bench").And.Not.Contain("Shade awning"));
+            Assert.That(ScreenText(ui), Does.Contain(bringBench ? "+25 lb" : "+47 lb").And.Not.Contain("Partial order"));
+            ui.DealKey(KeyCode.RightArrow);
+            Assert.That(ScreenText(ui), Does.Contain("Partial order").And.Contain("4 more").And.Contain("+47 lb"));
+            ui.DealKey(KeyCode.LeftArrow);
+            ui.DealKey(KeyCode.Return);
+            Assert.True(ui.IsDealMode);
+            Assert.AreEqual(0, ui.Deal.Taking(drawing));
+            Assert.AreEqual(0, ui.Deal.Taking(FirstGood(shop, "CampAwning")));
+            Assert.AreEqual(bringBench ? 0 : 1, ui.Deal.Taking(bench));
+            Assert.True(panels.All(p => ui.Deal.Taking(p) == 1));
+            int cost = ui.Deal.DramsFromPlayer;
+            ui.DealKey(KeyCode.O);
+            ui.ConfirmPendingDeal();
+            Assert.AreEqual(1000 - cost, TradeSystem.GetDrams(buyer));
+            Assert.AreSame(own ? buyer : shop, drawing.GetPart<PhysicsPart>().InInventory);
+            Assert.AreSame(bringBench ? shop : buyer, bench.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(1, buyer.GetPart<InventoryPart>().Objects.Count(i => i.BlueprintName == "CampBench"));
+            Assert.AreEqual(15, buyer.GetPart<InventoryPart>().Objects.Count(i => i.BlueprintName == "TimberWallPanel"));
+        }
+
+        [TestCase("used")] [TestCase("marked")] [TestCase("reserved")] [TestCase("forge")] [TestCase("moved")]
+        [TestCase("broken")] [TestCase("drawing")]
+        public void WorkroomOfferNeverSubstitutesADifferentBench(string change)
+        {
+            var (buyer, shop, ui, panels) = BoardShelf();
+            var sheet = Give(shop, "WorkroomPlan");
+            var first = Give(shop, "CampBench");
+            var other = Give(shop, "CampBench");
+            ui.Open(shop); Select(ui, 0, 4); Command(ui, "Render");
+            KitPreview(ui);
+            if (change == "drawing")
+            {
+                sheet.RemovePart(sheet.GetPart<ShelterPlanPart>());
+                sheet.AddPart(new ShelterPlanPart());
+            }
+            if (change == "broken") Assert.True(first.ApplyEffect(new BrokenEffect()));
+            if (change == "used") first.GetPart<PackableFixturePart>().PlacementSerial++;
+            if (change == "marked") first.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "home" });
+            if (change == "reserved") first.AddPart(new LocalPorterReservationPart());
+            if (change == "forge") first.RemovePart(first.GetPart<ForgePart>());
+            if (change == "moved") shop.GetPart<InventoryPart>().RemoveObject(first);
+            ui.DealKey(KeyCode.Return);
+            Assert.True(ui.Deal == null || ui.Deal.IsEmpty);
+            Assert.True(panels.All(p => p.GetPart<PhysicsPart>().InInventory == shop));
+            Assert.AreSame(shop, other.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(1000, TradeSystem.GetDrams(buyer));
+        }
+
         static void KitPreview(TradeUI ui)
         {
             Assert.That(ScreenText(ui), Does.Contain("Order parts"));

@@ -115,6 +115,8 @@ namespace CavesOfOoo.Core
         // merge/split/crafting permission and accepts no payload subclass.
         internal static string CaptureMerchantIdentity(Entity actor, InventoryScreenData.ItemDisplay display) => CaptureIdentity(actor, display, true);
 
+        static readonly FieldInfo[] BenchFields = typeof(ForgePart)
+            .GetFields(BindingFlags.Public | BindingFlags.Instance).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
         static readonly FieldInfo[] ShadeFields = typeof(ShadePart)
             .GetFields(BindingFlags.Public | BindingFlags.Instance).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
         static readonly FieldInfo[] FixtureCondition = typeof(DestructiblePart)
@@ -201,6 +203,8 @@ namespace CavesOfOoo.Core
                     && type == typeof(DestructiblePart)) { extra = true; extraFields = FixtureCondition; }
                 if (merchantExtras && item.BlueprintName == "CampAwning" && type == typeof(ShadePart))
                 { extra = true; extraFields = ShadeFields; }
+                if (merchantExtras && item.BlueprintName == "CampBench" && type == typeof(ForgePart))
+                { extra = true; extraFields = BenchFields; }
                 if ((!Known.Contains(type) && !mask && !vial && !document && !rod && !container && !load && !extra) || !types.Add(type)) return null;
                 if (panel && type == typeof(InstallablePart)) continue; // verified loose above
                 Add(key, type.FullName);

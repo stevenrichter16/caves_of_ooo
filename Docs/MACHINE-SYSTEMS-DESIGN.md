@@ -1,3 +1,7 @@
+## December 17 · The workroom plan
+
+Each shelter drawing supplies its own relative layout. Its parts list, pack weight, two entrance orientations and editable order agree. Quote new, available fixtures only. A provisioner may carry one extra bench after ordinary stock, the heaviest rotating pair and the hut panels fit. A field room grants no crafting access on its own. The carried bench and the purchased one both worked with the same box recipe. Workshop construction and porter permission remain separate. [Workroom plan and play evidence](Verification/MachineSystems/HousingBenchPlan20261217/README.md).
+
 ## December 17 · Workshop output
 
 A bench or working forge can now draw one recipe from a single accessible owned camp box and send its one tool to the pack, the same box or another eligible camp box in reach. Each quote names the chosen receiver. A different receiver has to have its own slot and retain permission through settlement. The same work is possible outdoors. Future commissioned work still requires separate worker rights and buyer terms. No machine acceptance status changes. [Workroom comparison and play evidence](Verification/MachineSystems/HousingWorkroom20261217/README.md).

@@ -1,3 +1,7 @@
+## December 17 · The workroom plan
+
+A second drawing now links real bench supply to workshop construction and processing. The 5 by 5 workroom leaves room for a second box. A 4 by 4 trail hut with a bench still made the same condenser. Old and new pieces worked together after a mid-build Continue. Drafting, adapted site guidance, permitted worker visits and commissions remain open. [Workroom plan and play evidence](Verification/MachineSystems/HousingBenchPlan20261217/README.md).
+
 ## December 17 · Workshop output
 
 A workshop can keep working stock and outgoing tools separate. A player built a second box from four timber, made a steam condenser from the first and left through the door with it after return. A full-pack trial left it in the second box instead. This tests where goods go before a pickup. It does not authorize collection or qualify a courier route. [Workroom comparison and play evidence](Verification/MachineSystems/HousingWorkroom20261217/README.md).

@@ -1,3 +1,7 @@
+## December 17 · The workroom plan
+
+Private Sill trial on an existing world with controlled money and carry limit. Bought a physical bench, door, box and eleven panels. Used four earlier panels to finish a north workroom beside the previous east hut. Resumed after ten new panels. Returned through both doors, moved a spike and clay, made a condenser from the new box, reloaded and walked back out with the tool. A separate branch put the traveler’s existing bench in the trail hut and made the same tool with fewer steps. Next, compare a plan against a chosen site without treating the pack count as installed progress. Keep public packaging for a coherent milestone. [Workroom plan and play evidence](Verification/MachineSystems/HousingBenchPlan20261217/README.md).
+
 ## December 17 · Workshop output
 
 The player can now send finished tools from one placed camp box to another in reach. A two-box workshop and an open yard both worked with the pack and source full. The door box kept the exact tool through Continue. Another traveler trial took the condenser out through the north door. The sky-sari interrupted site trials in the Stump. Keep natural stone optional. Next verify ordinary bench supply and a route to the handoff before offering a second drawing. No guest authorization, automated work, second plan or public build here. [Workroom comparison and play evidence](Verification/MachineSystems/HousingWorkroom20261217/README.md).

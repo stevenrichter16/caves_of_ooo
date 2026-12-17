@@ -45,12 +45,13 @@ namespace CavesOfOoo.Core
         // Heaviest rotating pair is a hearth and a grenade. The inventory
         // test measures every adjacent pair from the real catalogue.
         const int ProvisionerSpecialPounds = 16;
+        const int CampBenchPounds = 22;
         static readonly Profile Provisioner = new Profile("ProvisionerStock",
-            new[] { "LiquidFlask", "TonicFlask", "Waterskin", "DriedMeat", "Starapple", "Torch", "CandyCarrotSeed", "LampOil", "FieldSatchel", "TrailHutPlan",
+            new[] { "LiquidFlask", "TonicFlask", "Waterskin", "DriedMeat", "Starapple", "Torch", "CandyCarrotSeed", "LampOil", "FieldSatchel", "TrailHutPlan", "WorkroomPlan",
                 "HingedTimberDoor", "CampAwning", "CampBox" },
             // One tonic flask, not two: a liquid vessel does not stack, and a staple line is
             // filled as a single stack, so a floor of two threw and voided the whole shelf.
-            new[] { 1, 1, 1, 2, 1, 1, 1, 3, 1, 1, 1, 1, 1 },
+            new[] { 1, 1, 1, 2, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1 },
             new[] { "Mushroom", "RawMeat", "EmberwheatSeed", "WaterTonic", "CampHearth", "PoisonGasGrenade" });
         static readonly string[] WeaponChoices = { "SplitHaftTokenTrinket", "Mace", "Hatchet", "LongSword", "Battleaxe", "Warhammer",
             "SteelBladeComponent", "SerratedEdgeComponent", "StunGasGrenade" };
@@ -330,7 +331,7 @@ namespace CavesOfOoo.Core
         internal static string OrderPieceKey(Entity owner, Entity item)
         {
             if (item?.BlueprintName == "TimberWallPanel") return PanelKey(owner, item);
-            if (item?.BlueprintName is not ("HingedTimberDoor" or "CampBox" or "CampAwning")
+            if (item?.BlueprintName is not ("HingedTimberDoor" or "CampBox" or "CampAwning" or "CampBench")
                 || string.IsNullOrEmpty(item.ID) || !ValidFreshPayload(item) || IsSpecial(owner, item)
                 || (item.BlueprintName == "CampBox" ? !LooseStock.IsUnclaimed(item) : !LooseStock.IsFree(item))
                 || item.BlueprintName == "CampAwning" && !item.GetPart<ShadePart>().IntactCanopy())
@@ -348,7 +349,7 @@ namespace CavesOfOoo.Core
                     && item.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 1 }
                     && item.GetPart<CommercePart>()?.Value == 12
                     && item.HasTag("Mineral") && item.HasTag("TradeSalt");
-            if (item.BlueprintName == "TrailHutPlan")
+            if (item.BlueprintName is "TrailHutPlan" or "WorkroomPlan")
                 return item.GetPart<ShelterPlanPart>() != null && item.HasTag("Item") && item.HasPart<ExaminablePart>()
                     && !item.HasPart<StackerPart>() && item.GetPart<CommercePart>()?.Value == 2
                     && item.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 0 };
@@ -356,6 +357,9 @@ namespace CavesOfOoo.Core
                 return FreshFixture(item, CampKinds.Wall, 1, 3) && SoundWood(item, 12, 0);
             if (item.BlueprintName == "HingedTimberDoor")
                 return FreshFixture(item, CampKinds.Door, 2, 9) && SoundWood(item, 12, 0);
+            if (item.BlueprintName == "CampBench")
+                return FreshFixture(item, CampKinds.Bench, CampBenchPounds, 120) && item.GetPart<ForgePart>()?.GetType() == typeof(ForgePart)
+                    && !item.HasEffect<BrokenEffect>();
             if (item.BlueprintName == "CampAwning")
                 return FreshFixture(item, CampKinds.Awning, 16, 70) && item.GetPart<ShadePart>()?.Radius == 1;
             if (item.BlueprintName == "CampBox")
@@ -586,12 +590,15 @@ namespace CavesOfOoo.Core
                 // with at most one hut's worth of distinct new pieces on hand.
                 var panels = new List<Entity>();
                 string panelKey = null;
-                int heldPanels = 0;
+                Entity suppliedBench = null;
+                string benchKey = null;
+                int heldPanels = 0, heldBenches = 0;
+                int CountBenches() => pack.Objects.Count(i => i.BlueprintName == "CampBench" && OrderPieceKey(merchant, i) == benchKey);
                 int CountPanels() => pack.Objects.Count(i => PanelKey(merchant, i) == panelKey);
                 if (staplesDue && profile == Provisioner)
                 {
                     int target = ShelterPlanPart.WallCount;
-                    long room = pack.MaxWeight < 0 ? target : (long)pack.MaxWeight - pack.GetCarriedWeight()
+                    long room = pack.MaxWeight < 0 ? long.MaxValue : (long)pack.MaxWeight - pack.GetCarriedWeight()
                         + RetiringSpecials(merchant, profile, state).Sum(i => (long)InventoryPart.GetItemWeight(i))
                         - products.Take(products.Count - newSpecials.Count).Sum(i => (long)InventoryPart.GetItemWeight(i))
                         - ProvisionerSpecialPounds;
@@ -610,6 +617,22 @@ namespace CavesOfOoo.Core
                             productKeys.Add(piece, panelKey); productCounts.Add(piece, 1); productIds.Add(piece, piece.ID);
                         }
                         products.InsertRange(products.Count - newSpecials.Count, panels);
+
+                        // A workshop is optional. Never displace hut panels, staples or
+                        // the heaviest rotating pair to make space for a bench.
+                        if (room - panels.Count >= CampBenchPounds)
+                        {
+                            var bench = create("CampBench");
+                            benchKey = OrderPieceKey(staging, bench);
+                            if (benchKey == null) return false;
+                            heldBenches = CountBenches();
+                            if (heldBenches == 0)
+                            {
+                                suppliedBench = bench;
+                                products.Insert(products.Count - newSpecials.Count, bench);
+                                productKeys.Add(bench, benchKey); productCounts.Add(bench, 1); productIds.Add(bench, bench.ID);
+                            }
+                        }
                     }
                 }
                 // Factory callbacks may have changed independent state. Preserve that
@@ -622,6 +645,7 @@ namespace CavesOfOoo.Core
                     || specialDue && ProjectBonus(profile, zone, tick) != bonus
                     || staplesDue && Enumerable.Range(0, profile.Staples.Length).Any(n => UsableUnits(merchant, profile.Staples[n], stapleKeys[n]) != heldUnits[n])
                     || panelKey != null && CountPanels() != heldPanels
+                    || benchKey != null && CountBenches() != heldBenches
                     || products.Any(i => i.ID != productIds[i] || BarterDeal.Units(i) != productCounts[i] || Key(staging, i) != productKeys[i])
                     || expected != null && !expected.Matches(state)) return false;
                 var retire = specialDue ? RetiringSpecials(merchant, profile, state).ToList() : new List<Entity>();
@@ -661,6 +685,9 @@ namespace CavesOfOoo.Core
                         ? !pack.Objects.Contains(workshopInput) && workshopInput.GetPart<PhysicsPart>()?.InInventory == null
                         : Key(merchant, workshopInput) == inputKey && BarterDeal.Units(workshopInput) == inputUnits - 1))
                     && (!specialDue || ProjectBonus(profile, zone, tick) == bonus)
+                    && (benchKey == null || CountBenches() == heldBenches + (suppliedBench == null ? 0 : 1))
+                    && (suppliedBench == null || suppliedBench.ID == productIds[suppliedBench]
+                        && OrderPieceKey(merchant, suppliedBench) == benchKey)
                     && (panelKey == null || CountPanels() == heldPanels + panels.Count
                         && panels.All(i => i.ID == productIds[i] && PanelKey(merchant, i) == panelKey))
                     && newSpecials.All(i => pack.Objects.Contains(i) && i.ID == productIds[i] && BarterDeal.Units(i) == productCounts[i]

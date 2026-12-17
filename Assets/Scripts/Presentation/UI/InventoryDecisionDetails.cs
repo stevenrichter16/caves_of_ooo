@@ -207,7 +207,7 @@ namespace CavesOfOoo.Rendering
         {
             if (actor == null || trader == null || !Owned(buying ? trader : actor, item)) return null;
             string description = item.GetPart<ShelterPlanPart>() is { } plan
-                ? item.GetDisplayName() + "\nPlan only. Read it in your pack for the 4 by 4 layouts.\n\n" + plan.PackingList(actor)
+                ? item.GetDisplayName() + "\nPlan only. Read it in your pack for the " + plan.Dimensions + " layouts.\n\n" + plan.PackingList(actor)
                 : BaseItem(item);
             double perf = TradeSystem.GetTradePerformance(actor);
             if (markedCount.HasValue)

@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · The workroom plan
+
+Can I bring my own bench or buy one with the other workshop parts? The original drawing described only a trail hut. A second drawing now orders just the parts the player lacks. Sill asked 189 drams with the bench and four panels in hand, 461 with four panels alone. A full new set was four panels short. The first reading split the drawing at the bench. Both complete layouts now come before the building advice. Existing shelter, paper-free purchases and outdoor work remain practical. [Workroom plan and play evidence](Verification/MachineSystems/HousingBenchPlan20261217/README.md).
+
 ## December 17 · Workshop output
 
 With a full pack, can I leave a finished tool by the door without mixing it into the ingredients? Previously Pack and the original box were the only choices. Now both the C menu and Craft with offer eligible other camp boxes in reach. The slower mouse trip also exposed a silent switch back to Pack. The first click on a choice row now holds it while crossing other rows. Confirm commits the exact destination. A marked box keeps its name when opened. Tested full and available packs, a still-full source, separate clay stacks, refusal, pointer, controller, keyboard, an open yard and a fresh Continue. [Workroom comparison and play evidence](Verification/MachineSystems/HousingWorkroom20261217/README.md).
