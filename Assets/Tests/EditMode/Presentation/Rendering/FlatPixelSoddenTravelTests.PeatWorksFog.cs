@@ -105,9 +105,12 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreNotEqual(together,FogCell(paint));
         }
 
-        [Test] public void PeatFogSaveRecallsASeenWalkwayEvenAfterHiddenRemoval()
+        [TestCase(SoddenDistrictPlan.WorksZoneID)]
+        [TestCase(Crossing)]
+        [TestCase(SoddenDistrictPlan.StopZoneID)]
+        public void PeatFogSaveRecallsASeenWalkwayEvenAfterHiddenRemoval(string district)
         {
-            PeatHome();
+            zone = Attach(district);
             Add("Grass");
             var board = Add("Duckboard");
             Color[] before;
@@ -124,7 +127,7 @@ namespace CavesOfOoo.Tests
             state.Save(new SaveWriter(stream));
             stream.Position = 0;
             var loaded = GameSessionState.Load(new SaveReader(stream,content.Factory));
-            zone = loaded.ZoneManager.CachedZones[SoddenDistrictPlan.WorksZoneID];
+            zone = loaded.ZoneManager.CachedZones[district];
             world = new FlatPixelGreyboxCatalog();
             using var again = new Paint(world,zone);
             again.Step();
@@ -166,6 +169,12 @@ namespace CavesOfOoo.Tests
             var first = FogCell(paint);
             var sheet = Mist(paint);
             zone = Attach(Crossing);
+            zone.GetCell(X,Y).IsVisible = false;
+            paint.Renderer.SetZone(zone);
+            paint.Step();
+            Assert.True(sheet.enabled);
+            CollectionAssert.AreNotEqual(first,FogCell(paint));
+            UseOrdinaryTravelAtlas();
             paint.Renderer.SetZone(zone);
             paint.Step();
             Assert.False(sheet.enabled);

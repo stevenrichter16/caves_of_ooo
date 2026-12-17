@@ -192,7 +192,7 @@ namespace CavesOfOoo.Rendering
             asset = null;
             if (_flatMotionCatalog != null && _flatMotionCatalog.TryGetAsset(owner, out asset))
             {
-                if (owner.HasTag("Player") && _zone?.ZoneID == SoddenDistrictPlan.WorksZoneID
+                if (owner.HasTag("Player") && SoddenDistrictPlan.IsSupportedZone(_zone?.ZoneID)
                     && FlatPixelSoddenTravelCatalog.IsSupportedZone(_zone))
                 {
                     _peatFigures ??= new PeatWorksFigures();

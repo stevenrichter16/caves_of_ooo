@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
         // response for this pass, never an entity or a remembered light.
-        private enum Source : byte { Unknown, None, Tree, Reeds, Lamp, Wall }
+        private enum Source : byte { Unknown, None, Tree, Reeds, Lamp, Wall, Post, Notice }
         private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
 
         internal const int DuskSteps = 20;
@@ -46,8 +46,14 @@ namespace CavesOfOoo.Rendering
             atlas.SetLight(step);
         }
         internal PeatWorksFog Fog { get; private set; }
+        private SoddenDistrictPlan wornLanes;
         internal void BeginFog(Zone zone, Transform grid)
         {
+            // The plan supplies the old traffic pattern only. Never restore an
+            // object, material or current state from a construction plan.
+            if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID) wornLanes = null;
+            else if (wornLanes?.ZoneID != zone.ZoneID)
+                wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
             Fog.Begin(zone);
         }
@@ -64,6 +70,14 @@ namespace CavesOfOoo.Rendering
         }
 
         private Tile At(int index) => atlas.Get(index);
+        // The outer two cells are kept free on every map edge for transfer.
+        // Run the worn surface through them only where a real lane meets an edge.
+        private bool Lane(int x, int y)
+            => wornLanes.IsApproach(Math.Clamp(x,2,Zone.Width-3),Math.Clamp(y,2,Zone.Height-3));
+
+        private Tile Plank(Zone zone,int x,int y,int mask)
+            => At(PeatWorksPalette.BoardFrame(zone.ZoneID,x,y,mask));
+
         private Tile Water(int index, int x, int y)
         {
             if (index >= 20) return At(PeatWorksPalette.Spent + index - 20);
@@ -124,7 +138,14 @@ namespace CavesOfOoo.Rendering
                 {
                     grass = true;
                     surface = SeenTerrain.Grass;
-                    ground = At(PeatWorksPalette.GrassFrame(x,y));
+                    if (wornLanes != null && Lane(x,y))
+                    {
+                        surface = SeenTerrain.Track;
+                        int mask = (Lane(x,y-1)?1:0) | (Lane(x+1,y)?2:0)
+                            | (Lane(x,y+1)?4:0) | (Lane(x-1,y)?8:0);
+                        ground = At(PeatWorksPalette.TrackFrame(zone.ZoneID,x,y,mask));
+                    }
+                    else ground = At(PeatWorksPalette.Turf(zone.ZoneID,x,y));
                 }
                 else if (flat.RepresentedMire)
                 {
@@ -135,12 +156,14 @@ namespace CavesOfOoo.Rendering
             else if (flat.LocalGround && Frame(ground, floor, out _))
             {
                 surface = SeenTerrain.StoneFloor;
-                ground = At(PeatWorksPalette.FloorFrame(x,y));
+                ground = At(PeatWorksPalette.PavingFrame(zone.ZoneID,x,y));
             }
 
             // The two bolted fixtures can still arrive as glyphs. Respect the
             // renderer's selected body and any explicit change of appearance.
-            if (front && flat.Owner is { } item && (item.BlueprintName == "AbandonedFieldWorkRig"
+            if (front && wornLanes != null && flat.Owner is { } landmark && Landmark(landmark,zone) is int marker)
+                front = At(marker);
+            else if (front && flat.Owner is { } item && (item.BlueprintName == "AbandonedFieldWorkRig"
                 || item.BlueprintName == "PeatWorksStillCase"))
             {
                 var render = item.GetPart<RenderPart>();
@@ -161,6 +184,8 @@ namespace CavesOfOoo.Rendering
             {
                 switch (flat.Owner?.BlueprintName)
                 {
+                    case "Bed" when zone.ZoneID==SoddenDistrictPlan.StopZoneID: front=At(PeatWorksPalette.Cot); break;
+                    case "Chair" when zone.ZoneID==SoddenDistrictPlan.StopZoneID: front=At(PeatWorksPalette.Seat); break;
                     case "MirePool":
                         if (flat.RepresentedMire && Frame(front, fen, out int water) && water >= 4)
                         {
@@ -172,12 +197,12 @@ namespace CavesOfOoo.Rendering
                         if (Frame(front, travel, out int board) && board < 16)
                         {
                             surface = SeenTerrain.Duckboard;
-                            front = At(PeatWorksPalette.Planks + board);
+                            front = Plank(zone,x,y,board);
                         }
                         break;
                     case "PeatBank":
                         surface = SeenTerrain.PeatBank;
-                        front = At(PeatWorksPalette.Bank + (x & 7));
+                        front = At(PeatWorksPalette.BankFrame(zone.ZoneID,x,y));
                         break;
                     case "DeadTree": front = At(Snag(x,y) + PeatWorksPalette.Root); break;
                     case "Player": front = At(PeatWorksPalette.Traveler); break;
@@ -188,14 +213,15 @@ namespace CavesOfOoo.Rendering
                     case "Reeds": front = At(PeatWorksPalette.Rush + variant % PeatWorksPalette.RushCount); break;
                     case "StoneWall":
                         surface = SeenTerrain.StoneWall;
-                        front = At(PeatWorksPalette.WallFrame(x,y,Walls(zone,x,y)));
+                        int walls = Walls(zone,x,y);
+                        front = At(PeatWorksPalette.WallFace(zone.ZoneID,x,y,walls));
                         break;
                 }
             }
             if (Frame(detail, travel, out int covered) && covered < 16)
             {
                 surface = SeenTerrain.Duckboard;
-                detail = At(PeatWorksPalette.Planks + covered);
+                detail = Plank(zone,x,y,covered);
             }
             Fog?.Observe(x,y,surface);
             if (!detail && surface == SeenTerrain.StoneFloor && IsActor(flat))
@@ -213,6 +239,19 @@ namespace CavesOfOoo.Rendering
                 int tx = x + dx, ty = y + row;
                 var source = SourceAt(zone, tx, ty);
                 if (source.kind == Source.None) continue;
+                if (row==1 && !front && !actor && surface==SeenTerrain.Grass)
+                {
+                    if (source.kind==Source.Post && dx<=0)
+                    {
+                        detail=At(PeatWorksPalette.Pennant-dx);
+                        return;
+                    }
+                    if (source.kind==Source.Notice && dx==0)
+                    {
+                        detail=At(PeatWorksPalette.NoticeTop);
+                        return;
+                    }
+                }
                 if (row >= 0 && source.kind == Source.Tree)
                 {
                     detail = At(Snag(tx,ty) + (2-row)*3 + (1-dx));
@@ -244,6 +283,27 @@ namespace CavesOfOoo.Rendering
             => flat.Kind == FlatPixelGreyboxKind.Player || flat.Kind == FlatPixelGreyboxKind.Actor
                 || flat.Owner != null && (flat.Owner.HasTag("Player") || flat.Owner.HasPart<BrainPart>());
 
+        private static int? Landmark(Entity owner,Zone zone)
+        {
+            switch (owner.BlueprintName)
+            {
+                case "SoddenDressingBench":
+                    if (SoddenDistrictRecipes.ResolveModel(zone,owner)!=null)
+                        return PeatWorksPalette.Dressing+(owner.GetPart<RepairablePart>().Repaired?1:0);
+                    break;
+                case "SoddenRouteNotice":
+                    if (SoddenDistrictRecipes.ResolveModel(zone,owner)!=null) return PeatWorksPalette.Notice;
+                    break;
+                case "SoddenPassagePost":
+                    if (owner.GetPart<RenderPart>() is { RenderString:"I", ColorString:"&y", RenderLayer:1 } render
+                        && string.IsNullOrEmpty(render.GlyphVariants) && owner.HasPart<ExaminablePart>()
+                        && owner.GetPart<PhysicsPart>() is { Solid:true, Takeable:false })
+                        return PeatWorksPalette.Post;
+                    break;
+            }
+            return null;
+        }
+
         private (Source kind, float strength) SourceAt(Zone zone, int x, int y)
         {
             if ((uint)x >= Zone.Width || (uint)y >= Zone.Height) return (Source.None, 0f);
@@ -258,6 +318,9 @@ namespace CavesOfOoo.Rendering
                     return entry = (Source.Tree, 1f);
                 if (owner.BlueprintName == "Reeds" && Native(zone,x,y,owner))
                     return entry = (Source.Reeds, 1f);
+                if (wornLanes!=null && (owner.BlueprintName=="SoddenRouteNotice" || owner.BlueprintName=="SoddenPassagePost")
+                    && Landmark(owner,zone) is int icon)
+                    return entry = (icon==PeatWorksPalette.Post ? Source.Post : Source.Notice, 1f);
                 if (Evening && WarmLamp(zone,owner,out float strength))
                     return entry = (Source.Lamp, strength);
             }

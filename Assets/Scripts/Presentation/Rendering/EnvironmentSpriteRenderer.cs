@@ -328,7 +328,7 @@ namespace CavesOfOoo.Rendering
 
         internal WorksPaintScope ShareWorksPaint(Zone zone)
         {
-            if (!RenderingEnabled || !FlatPixelGreyboxEnabled || zone?.ZoneID != SoddenDistrictPlan.WorksZoneID
+            if (!RenderingEnabled || !FlatPixelGreyboxEnabled || !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID)
                 || !FlatPixelSoddenTravelCatalog.IsSupportedZone(zone)) return default;
             _worksPaint ??= new FlatPixelGreyboxCell[Zone.Width * Zone.Height];
             _collectWorks = zone;
@@ -444,7 +444,7 @@ namespace CavesOfOoo.Rendering
                 _flatStateOwner = owner;
                 _flatStateDirty = owner.MarkCellDirty;
             }
-            if (_peatWorks != null && zone?.ZoneID == SoddenDistrictPlan.WorksZoneID
+            if (_peatWorks != null && SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID)
                 && _peatWorks.Step != PeatWorksRelief.LightStep(WorldClock.CurrentTick))
             {
                 owner.MarkDirty("PeatWorks.Light");
@@ -1148,7 +1148,7 @@ namespace CavesOfOoo.Rendering
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Perf.Frames++;
             _activeFog = null;
-            if (RenderingEnabled && FlatPixelGreyboxEnabled && zone?.ZoneID == SoddenDistrictPlan.WorksZoneID
+            if (RenderingEnabled && FlatPixelGreyboxEnabled && SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID)
                 && FlatPixelFallbackCatalog.IsCurrentGraph(zone) && FlatPixelSoddenTravelCatalog.IsSupportedZone(zone))
             {
                 _peatWorks ??= new PeatWorksRelief();
@@ -1176,7 +1176,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            // The Peat Works also paints the crown two rows north of its
+            // The Sodden district also paints the crown two rows north of its
             // trunk. Include that row even when the tree has just gone.
             int north = _activeFog != null ? -2 : -1;
             Perf.IncrementalPasses++;

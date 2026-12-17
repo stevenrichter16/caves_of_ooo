@@ -144,6 +144,10 @@ namespace CavesOfOoo.Tests
                 Resources.Load<Texture2D>("Sprites/Live16x24/opening-cellar"), injectedSelector });
             Write(world, "_soddenTravelArt", injectedAdapter);
         }
+        // Test the original travel sheet on the seed-65 causeway. The three
+        // district sites now replace these same tiles after catalog selection.
+        void UseOrdinaryTravelAtlas() => zone = Attach(OrdinaryAddress(Formation.Causeway));
+
         static void BoardTile(Tile tile, int mask)
         { NativeTile(tile, Atlas); Assert.AreEqual(new Rect(mask * 16, 0, 16, 24), tile.sprite.rect); }
 
@@ -507,6 +511,7 @@ namespace CavesOfOoo.Tests
         [TestCase("Reeds")] [TestCase("DeadTree")] [TestCase("Duckboard")]
         public void SubmittedExactDryOverlayRetainsOnlyItsActualOrdinaryGrass(string blueprint)
         {
+            UseOrdinaryTravelAtlas();
             var grass = Add("Grass"); var baseline = View(); NativeTile(baseline.GroundTile, CurrentGroundAtlas);
             var overlay = Add(blueprint);
             string atlas = blueprint == "Reeds" ? "Sprites/Live16x24/opening-base" : Atlas;
@@ -681,6 +686,7 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void SubmittedBoardDestructionCapsNeighborsWithoutAFullRedraw()
         {
+            UseOrdinaryTravelAtlas();
             for (int x = X - 1; x <= X + 1; x++) Add("Grass", x, Y);
             Add("Duckboard", X - 1); var center = Add("Duckboard"); Add("Duckboard", X + 1);
             using (var paint = new Paint(world, zone))
@@ -697,6 +703,7 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void SubmittedNeighborDisclosureAndCoverChangesRepaintTheCurrentBoard()
         {
+            UseOrdinaryTravelAtlas();
             Add("Duckboard"); Add("Duckboard", X + 1);
             using (var paint = new Paint(world, zone))
             {
@@ -713,6 +720,7 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void SubmittedMireDepletionRemainsWetAndUnchangedStateDoesNotRepaint()
         {
+            UseOrdinaryTravelAtlas();
             var mire = Add("MirePool");
             using (var paint = new Paint(world, zone))
             {
@@ -730,6 +738,7 @@ namespace CavesOfOoo.Tests
         [TestCase(60, "embers", '"')] [TestCase(60, "veil-mist", '\'')]
         public void SubmittedMireRelinquishesOnlyItsOwnWave(int stock, string hazard, char expected)
         {
+            UseOrdinaryTravelAtlas();
             var mire = Add("MirePool"); mire.GetPart<LiquidPoolPart>().Volume = stock;
             if (hazard == "charge") zone.TileState.AddCharge(X, Y, 1);
             if (hazard == "heat") zone.TileState.AddHeat(X, Y, 1);
@@ -752,6 +761,7 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void SubmittedMireCoverUncoverPreservesNativeSurface()
         {
+            UseOrdinaryTravelAtlas();
             var mire = Add("MirePool");
             using (var paint = new Paint(world, zone))
             {
@@ -1108,6 +1118,7 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void CoveredBoardWetGroundAndHeatMarksRemainIndependent()
         {
+            UseOrdinaryTravelAtlas();
             Add("Grass");Add("Duckboard");var cover=Add("Player");cover.GetPart<RenderPart>().RenderLayer=100;
             zone.TileState.WriteCoating(X,Y,"water",ZoneTileState.Permanent);
             zone.TileState.AddHeat(X,Y,25);string state=zone.TileState.ToSaveString();
@@ -1122,6 +1133,7 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void CoveredBoardSubmittedMoveRemovalAndFullDirtyAgree()
         {
+            UseOrdinaryTravelAtlas();
             var board=Add("Duckboard");Add("Duckboard",X+1);var cover=Add("Player");cover.GetPart<RenderPart>().RenderLayer=100;
             using(var paint=new Paint(world,zone))
             {
@@ -1177,6 +1189,7 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void CoveredMireHiddenCompetitorAndHeatStayIndependent()
         {
+            UseOrdinaryTravelAtlas();
             var pool=Add("MirePool");var cover=Add("RawMeat");cover.GetPart<RenderPart>().RenderLayer=100;
             Add("MirePool",seed:false).GetPart<RenderPart>().Visible=false;
             zone.TileState.AddHeat(X,Y,25);string state=zone.TileState.ToSaveString();
@@ -1198,6 +1211,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void CoveredMireSubmittedMoveDepleteAndRemovalAgreeWithFullPaint()
         {
+            UseOrdinaryTravelAtlas();
             var first=Add("MirePool");var second=Add("MirePool",X+1);var actor=Add("Player");actor.GetPart<RenderPart>().RenderLayer=100;
             using(var paint=new Paint(world,zone))
             {

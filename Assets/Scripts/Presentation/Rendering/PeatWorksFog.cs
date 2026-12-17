@@ -19,6 +19,7 @@ namespace CavesOfOoo.Rendering
         private readonly Color32[] pixels = new Color32[Width * Height];
         private readonly byte[] billows = new byte[Width * Height];
         private SeenTerrain[] surfaces;
+        private string district;
         private readonly int[] drawn = new int[Zone.Width * Zone.Height];
         private readonly PeatWorksPalette atlas;
         private bool changed, firstPass, legacy;
@@ -45,6 +46,7 @@ namespace CavesOfOoo.Rendering
         internal void Begin(Zone zone)
         {
             if (surfaces != null && ReferenceEquals(surfaces,zone.LastSeenTerrain)) return;
+            district = zone.ZoneID;
             legacy = zone.LastSeenTerrain == null;
             firstPass = true;
             surfaces = zone.LastSeenTerrain ??= new SeenTerrain[Zone.Width * Zone.Height];
@@ -103,12 +105,13 @@ namespace CavesOfOoo.Rendering
         {
             switch (surface)
             {
-                case SeenTerrain.Duckboard: return PeatWorksPalette.Planks + Connections(x,y,surface);
+                case SeenTerrain.Duckboard: return PeatWorksPalette.BoardFrame(district,x,y,Connections(x,y,surface));
                 case SeenTerrain.Mire: return PeatWorksRelief.PoolFrame(Connections(x,y,surface),x,y);
-                case SeenTerrain.Grass: return PeatWorksPalette.GrassFrame(x,y);
-                case SeenTerrain.PeatBank: return PeatWorksPalette.Bank + (x & 7);
-                case SeenTerrain.StoneFloor: return PeatWorksPalette.FloorFrame(x,y);
-                case SeenTerrain.StoneWall: return PeatWorksPalette.WallFrame(x,y,Connections(x,y,surface));
+                case SeenTerrain.Grass: return PeatWorksPalette.Turf(district,x,y);
+                case SeenTerrain.Track: return PeatWorksPalette.TrackFrame(district,x,y,Connections(x,y,surface));
+                case SeenTerrain.PeatBank: return PeatWorksPalette.BankFrame(district,x,y);
+                case SeenTerrain.StoneFloor: return PeatWorksPalette.PavingFrame(district,x,y);
+                case SeenTerrain.StoneWall: return PeatWorksPalette.WallFace(district,x,y,Connections(x,y,surface));
                 default: return -1;
             }
         }

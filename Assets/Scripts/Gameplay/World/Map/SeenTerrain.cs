@@ -7,29 +7,41 @@ namespace CavesOfOoo.Core
     internal enum SeenTerrain : byte
     {
         Unknown = 0, Grass = 1, StoneFloor = 2, StoneWall = 3, PeatBank = 4,
-        Duckboard = 5, Mire = 6
+        Duckboard = 5, Mire = 6, Track = 7
     }
 
-    // One optional entry for the Peat Works in the existing world dictionary.
+    // One optional entry per visited district site in the existing world dictionary.
     // No live object lookup, entity identities, hazards, quantities or light.
     internal static class PeatWorksMap
     {
-        private const string Key = "PeatWorks.SeenTerrain.v1";
         private const int Size = Zone.Width * Zone.Height;
+        private static readonly (string id, string key)[] Sites = {
+            (SoddenDistrictPlan.WorksZoneID, "PeatWorks.SeenTerrain.v1"),
+            (SoddenDistrictPlan.CrossingZoneID, "Cutbank.SeenTerrain.v1"),
+            (SoddenDistrictPlan.StopZoneID, "DressingShelter.SeenTerrain.v1")
+        };
 
-        private static Zone Works(OverworldZoneManager manager)
-            => manager?.CachedZones != null
-                && manager.CachedZones.TryGetValue(SoddenDistrictPlan.WorksZoneID,out var zone)
-                && zone?.ZoneID == SoddenDistrictPlan.WorksZoneID ? zone : null;
+        private static Zone Cached(OverworldZoneManager manager, string id)
+            => manager?.CachedZones != null && manager.CachedZones.TryGetValue(id,out var zone)
+                && zone?.ZoneID == id ? zone : null;
 
         internal static Entity BindForSave(OverworldZoneManager manager, Entity world)
         {
-            var zone = Works(manager);
-            if (zone?.LastSeenTerrain == null)
+            foreach (var site in Sites)
             {
-                world?.Properties.Remove(Key);
-                return world;
+                var zone = Cached(manager,site.id);
+                if (zone?.LastSeenTerrain == null)
+                {
+                    world?.Properties.Remove(site.key);
+                    continue;
+                }
+                world = Store(zone,world,site.key);
             }
+            return world;
+        }
+
+        private static Entity Store(Zone zone, Entity world, string key)
+        {
             var bytes = new byte[Size];
             for (int i=0; i<Size; i++)
                 if (zone.GetCell(i % Zone.Width,i / Zone.Width).Explored)
@@ -40,14 +52,18 @@ namespace CavesOfOoo.Core
                 world = new Entity { BlueprintName = "World", ID = Guid.NewGuid().ToString("N") };
                 world.SetTag("WorldEntity");
             }
-            world.Properties[Key] = Convert.ToBase64String(bytes);
+            world.Properties[key] = Convert.ToBase64String(bytes);
             return world;
         }
 
         internal static void Restore(OverworldZoneManager manager, Entity world)
         {
-            var zone = Works(manager);
-            var encoded = world?.GetProperty(Key);
+            foreach (var site in Sites)
+                Decode(Cached(manager,site.id),world?.GetProperty(site.key));
+        }
+
+        private static void Decode(Zone zone, string encoded)
+        {
             if (zone == null || encoded == null || encoded.Length != (Size+2)/3*4) return;
             byte[] bytes;
             try { bytes = Convert.FromBase64String(encoded); }
@@ -57,7 +73,7 @@ namespace CavesOfOoo.Core
             for (int i=0; i<Size; i++)
             {
                 byte b = bytes[i];
-                if (b > (byte)SeenTerrain.Mire) continue;
+                if (b > (byte)SeenTerrain.Track || (b == (byte)SeenTerrain.Track && zone.ZoneID == SoddenDistrictPlan.WorksZoneID)) continue;
                 if (zone.GetCell(i % Zone.Width,i / Zone.Width).Explored) map[i] = (SeenTerrain)b;
             }
             zone.LastSeenTerrain = map;
