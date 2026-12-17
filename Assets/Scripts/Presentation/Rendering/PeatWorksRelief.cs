@@ -19,23 +19,32 @@ namespace CavesOfOoo.Rendering
         private enum Source : byte { Unknown, None, Tree, Reeds, Lamp }
         private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
 
+        internal const int DuskSteps = 20;
+        // Center each 200-tick transition on the clock boundary. Stepping the
+        // world clock drives both directions, including the midnight wrap.
+        internal static int LightStep(int tick)
+        {
+            int t = Math.Max(0, tick) % WorldClock.DayLengthTicks;
+            int fromNight = Math.Abs(t - 3 * WorldClock.BandLengthTicks);
+            int distance = Math.Min(fromNight, WorldClock.DayLengthTicks - fromNight);
+            int intoTransition = WorldClock.BandLengthTicks + 100 - distance;
+            return Mathf.Clamp((intoTransition + 5) / 10, 0, DuskSteps);
+        }
+
+        internal int Step { get; private set; } = -1;
+        private bool Evening => Step > 0;
+
+        internal PeatWorksRelief() => BeginPass(true);
+
         internal void BeginPass(bool full)
         {
             Array.Clear(sources, 0, sources.Length);
-            if (full) Evening = IsEvening;
+            if (!full) return;
+            int step = LightStep(WorldClock.CurrentTick);
+            if (step == Step) return;
+            Step = step;
+            atlas.SetLight(step);
         }
-
-        internal bool Evening { get; private set; } = IsEvening;
-        internal static bool IsEvening
-        {
-            get
-            {
-                var band = WorldClock.GetBand(WorldClock.CurrentTick);
-                return band == DayBand.Dusk || band == DayBand.Dark;
-            }
-        }
-
-        internal void SetEvening(bool value) => Evening = value;
         public void Dispose() => atlas.Dispose();
 
         // Keep the disclosed board and pool connection masks, including board
@@ -48,12 +57,19 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
-        private Tile At(int index) => atlas.Get(index, Evening);
-        private Tile Water(int index, int pattern)
+        private Tile At(int index) => atlas.Get(index);
+        private Tile Water(int index, int x, int y)
         {
             if (index >= 20) return At(PeatWorksPalette.Spent + index - 20);
-            return At(PeatWorksPalette.Mire + (pattern % PeatWorksPalette.WaterPatterns) * 16 + index - 4);
+            // Follow the long axis across tile boundaries. Interior water keeps
+            // its scattered ripples, independent of the contour of the bank.
+            int mask = index - 4;
+            int phase = (mask & 5) != 5 ? x : (mask & 10) != 10 ? y : Pattern(x, y);
+            return At(PeatWorksPalette.Mire + (phase % PeatWorksPalette.WaterPatterns) * 16 + mask);
         }
+
+        private static int Snag(int x, int y)
+            => PeatWorksPalette.Snag + (Pattern(x,y) % PeatWorksPalette.TreeCount) * 6;
 
         private static int Pattern(int x, int y)
         {
@@ -75,7 +91,7 @@ namespace CavesOfOoo.Rendering
                     grass = true;
                     ground = At(PeatWorksPalette.Meadow + variant);
                 }
-                else if (flat.RepresentedMire) ground = Water(substrate, variant);
+                else if (flat.RepresentedMire) ground = Water(substrate, x, y);
             }
             else if (flat.LocalGround && Frame(ground, floor, out _))
                 ground = At(PeatWorksPalette.Paving + (variant & 3));
@@ -86,14 +102,17 @@ namespace CavesOfOoo.Rendering
                 {
                     case "MirePool":
                         if (flat.RepresentedMire && Frame(front, fen, out int water) && water >= 4)
-                            front = Water(water, variant);
+                            front = Water(water, x, y);
                         break;
                     case "Duckboard":
                         if (Frame(front, travel, out int board) && board < 16)
                             front = At(PeatWorksPalette.Planks + board);
                         break;
-                    case "PeatBank": front = At(PeatWorksPalette.Bank + (variant & 7)); break;
-                    case "DeadTree": front = At(PeatWorksPalette.Snag + (variant & 1) * 6 + 4); break;
+                    case "PeatBank": front = At(PeatWorksPalette.Bank + (x & 7)); break;
+                    case "DeadTree": front = At(Snag(x,y) + 4); break;
+                    case "Player": front = At(PeatWorksPalette.Traveler); break;
+                    case "MawToad": front = At(PeatWorksPalette.Toad); break;
+                    case "SariSnake": front = At(PeatWorksPalette.Snake); break;
                     case "Reeds": front = At(PeatWorksPalette.Rush + (variant & 3)); break;
                     case "StoneWall": front = At(PeatWorksPalette.Wall + (variant & 3)); break;
                 }
@@ -120,7 +139,7 @@ namespace CavesOfOoo.Rendering
                 int slice = (1 - row) * 3 + (1 - dx);
                 if (row >= 0 && source.kind == Source.Tree)
                 {
-                    detail = At(PeatWorksPalette.Snag + (Pattern(tx, ty) & 1) * 6 + slice);
+                    detail = At(Snag(tx,ty) + slice);
                     if (front != null || actor) detailColor.a = .28f;
                     return;
                 }

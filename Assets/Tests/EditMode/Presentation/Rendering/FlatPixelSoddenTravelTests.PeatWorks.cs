@@ -24,11 +24,12 @@ namespace CavesOfOoo.Tests
             {
                 var clock = new TurnManager();
                 var ticks = typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
+                ticks.SetValue(clock, WorldClock.DayLengthTicks / 4);
                 paint.Step();
                 var day = paint.GroundAt(X,Y);
                 Assert.True(PeatArt(day));
                 Assert.IsNull(paint.DecorationAt(X,Y));
-                ticks.SetValue(clock, WorldClock.DayLengthTicks / 2);
+                ticks.SetValue(clock, 3 * WorldClock.DayLengthTicks / 4);
                 paint.Step();
                 Assert.AreNotSame(day, paint.GroundAt(X,Y));
                 Assert.True(PeatArt(paint.DecorationAt(X,Y)), "Visible lamp lights the grass");
@@ -42,7 +43,7 @@ namespace CavesOfOoo.Tests
                 zone.GetCell(X+1,Y).IsVisible = true;
                 paint.Dirty(X+1,Y); paint.Step();
                 Assert.True(PeatArt(paint.DecorationAt(X,Y)));
-                ticks.SetValue(clock, WorldClock.DayLengthTicks);
+                ticks.SetValue(clock, WorldClock.DayLengthTicks * 5 / 4);
                 paint.Step();
                 Assert.AreSame(day,paint.GroundAt(X,Y));
                 Assert.IsNull(paint.DecorationAt(X,Y));
@@ -60,7 +61,7 @@ namespace CavesOfOoo.Tests
             try
             {
                 var clock = new TurnManager();
-                typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock,WorldClock.DayLengthTicks/2);
+                typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock,3*WorldClock.DayLengthTicks/4);
                 paint.Step();
                 var env = (EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
                 var layer = (Tilemap)Read(env,"_flatGroundDecorationTilemap");
@@ -137,11 +138,17 @@ namespace CavesOfOoo.Tests
             var player = Add("Player"); player.GetPart<RenderPart>().RenderLayer = 100;
             paint.Dirty(X,Y);paint.Step();
             Assert.AreSame(player, View().Owner);
-            Assert.False(PeatArt(paint.At(X,Y)));
+            var traveler = paint.At(X,Y);
+            Assert.True(PeatArt(traveler));
+            Assert.AreNotSame(traveler,paint.DecorationAt(X,Y));
             var env = (EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
             var layer = (Tilemap)Read(env,"_flatGroundDecorationTilemap");
             Assert.True(PeatArt(paint.DecorationAt(X,Y)));
             Assert.Less(layer.GetColor(new Vector3Int(X,Zone.Height-1-Y,0)).a,.4f);
+            zone.GetCell(X,Y+1).IsVisible = false;
+            paint.Dirty(X,Y+1); paint.Step();
+            Assert.AreSame(traveler,paint.At(X,Y));
+            Assert.AreNotSame(traveler,paint.DecorationAt(X,Y));
             Assert.True(zone.RemoveEntity(player));
             zone.GetCell(X,Y+1).IsVisible = false;
             paint.Dirty(X,Y+1);paint.Step();

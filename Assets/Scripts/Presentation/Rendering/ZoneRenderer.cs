@@ -1217,6 +1217,8 @@ namespace CavesOfOoo.Rendering
                 RefreshSpawnRingPresentation(useTrackedGeometry && !_nativeGeometryFullDirty ? _dirtyCells : null);
                 _nativeGeometryFullDirty = false;
 
+                using var worksPass = _envSpriteRenderer != null && FlatPixelModeActive
+                    ? _envSpriteRenderer.ShareWorksPaint(CurrentZone) : default;
                 int cellsRendered = Zone.Width * Zone.Height;
                 PerformanceDiagnostics.RecordZoneRedraw(cellsRendered);
                 using (PerformanceMarkers.Zone.RenderCells.Auto())

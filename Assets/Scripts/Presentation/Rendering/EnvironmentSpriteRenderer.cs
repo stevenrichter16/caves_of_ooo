@@ -312,6 +312,49 @@ namespace CavesOfOoo.Rendering
         public bool FlatPixelGreyboxEnabled { get; set; }
         private FlatPixelGreyboxCatalog _flatPixelGreybox;
         private PeatWorksRelief _peatWorks;
+
+        // Only the synchronous main + environment full paint shares resolutions.
+        // Dirty neighbors and standalone submissions must resolve independently.
+        private FlatPixelGreyboxCell[] _worksPaint;
+        private Zone _collectWorks;
+        internal readonly struct WorksPaintScope : IDisposable
+        {
+            private readonly EnvironmentSpriteRenderer renderer;
+            internal WorksPaintScope(EnvironmentSpriteRenderer renderer) => this.renderer = renderer;
+            public void Dispose() => renderer?.EndWorksPaint();
+        }
+
+        internal WorksPaintScope ShareWorksPaint(Zone zone)
+        {
+            if (!RenderingEnabled || !FlatPixelGreyboxEnabled || zone?.ZoneID != SoddenDistrictPlan.WorksZoneID
+                || !FlatPixelSoddenTravelCatalog.IsSupportedZone(zone)) return default;
+            _worksPaint ??= new FlatPixelGreyboxCell[Zone.Width * Zone.Height];
+            _collectWorks = zone;
+            return new WorksPaintScope(this);
+        }
+
+        private void EndWorksPaint()
+        {
+            if (_collectWorks == null) return;
+            _collectWorks = null;
+            Array.Clear(_worksPaint, 0, _worksPaint.Length);
+        }
+
+        private bool ResolvePaint(Zone zone, int x, int y, out FlatPixelGreyboxCell flat)
+        {
+            if (_collectWorks == zone)
+            {
+                int index = y * Zone.Width + x;
+                var receipt = _flatPaintReceipts[index];
+                flat = _worksPaint[index];
+                var cell = zone.GetCell(x,y);
+                if (receipt.Zone == zone && receipt.Cell == cell && flat.Remembered == !cell.IsVisible
+                    && receipt.Owner == flat.Owner && (flat.Owner == null ||
+                        (receipt.Render != null && receipt.Render.Visible && receipt.Owner.SpatialZone == zone
+                         && cell.GetTopVisibleObject() == flat.Owner))) return true;
+            }
+            return _flatPixelGreybox.TryResolvePresentation(zone,x,y,out flat);
+        }
         private Tilemap _flatGroundDecorationTilemap;
         private ZoneRenderer _flatStateOwner;
         private Action<int, int, string> _flatStateDirty;
@@ -345,6 +388,7 @@ namespace CavesOfOoo.Rendering
 
         internal void RecordFlatPaint(Zone zone, int x, int y, in FlatPixelGreyboxCell result, Color tint, Color nativeColorCue)
         {
+            if (_collectWorks == zone) _worksPaint[y * Zone.Width + x] = result;
             _flatPaintReceipts[y * Zone.Width + x] = new FlatPaintReceipt
             { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(), Tint = tint, NativeColorCue = nativeColorCue };
         }
@@ -398,9 +442,8 @@ namespace CavesOfOoo.Rendering
                 _flatStateDirty = owner.MarkCellDirty;
             }
             if (_peatWorks != null && zone?.ZoneID == SoddenDistrictPlan.WorksZoneID
-                && _peatWorks.Evening != PeatWorksRelief.IsEvening)
+                && _peatWorks.Step != PeatWorksRelief.LightStep(WorldClock.CurrentTick))
             {
-                _peatWorks.SetEvening(PeatWorksRelief.IsEvening);
                 owner.MarkDirty("PeatWorks.Light");
             }
             _flatPixelGreybox?.ReconcileObservedOwners(zone, _flatStateDirty);
@@ -1075,8 +1118,7 @@ namespace CavesOfOoo.Rendering
             _flatGroundDecorationTilemap?.ClearAllTiles();
             _flatGroundShadowTilemap?.ClearAllTiles();
             if (!IsInitialized) return;
-            foreach (var kvp in _claims)
-                _overlayTilemap.SetTile(kvp.Key, null);
+            if (_claims.Count > 0) _overlayTilemap.ClearAllTiles();
             _claims.Clear();
             _bgClaims.Clear(); // bg was cleared with the rest
         }
@@ -1171,7 +1213,7 @@ namespace CavesOfOoo.Rendering
             if (FlatPixelGreyboxEnabled)
             {
                 if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
-                if (_flatPixelGreybox.TryResolvePresentation(zone, x, zoneY, out var flat))
+                if (ResolvePaint(zone, x, zoneY, out var flat))
                 {
                     // Restyle already disclosed materials only. Ownership, action cues,
                     // remembered terrain, hazard marks and actor animation stay upstream.

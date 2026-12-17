@@ -11,6 +11,7 @@ namespace CavesOfOoo.Rendering
         private const float ReadoutBoundsEpsilon = .0001f;
         private bool _flatPixelMode;
         private FlatPixelActorMotionCatalog _flatMotionCatalog;
+        private PeatWorksFigures _peatFigures;
         private FlatPixelPatchbearerMotionCatalog _flatPatchbearerMotionCatalog;
         private Material _flatMaterial;
         private readonly HashSet<int> _flatRepaintCells = new HashSet<int>();
@@ -189,8 +190,17 @@ namespace CavesOfOoo.Rendering
         private bool TryGetFlatAsset(Entity owner, out EntityVisualAsset asset)
         {
             asset = null;
-            return (_flatMotionCatalog != null && _flatMotionCatalog.TryGetAsset(owner, out asset))
-                || (_flatPatchbearerMotionCatalog != null && _flatPatchbearerMotionCatalog.TryGetAsset(_zone, owner, out asset));
+            if (_flatMotionCatalog != null && _flatMotionCatalog.TryGetAsset(owner, out asset))
+            {
+                if (owner.HasTag("Player") && _zone?.ZoneID == SoddenDistrictPlan.WorksZoneID
+                    && FlatPixelSoddenTravelCatalog.IsSupportedZone(_zone))
+                {
+                    _peatFigures ??= new PeatWorksFigures();
+                    asset = _peatFigures.Traveler;
+                }
+                return true;
+            }
+            return _flatPatchbearerMotionCatalog != null && _flatPatchbearerMotionCatalog.TryGetAsset(_zone, owner, out asset);
         }
 
         /// <summary>Stock changes replace only the pose source. Preserve the

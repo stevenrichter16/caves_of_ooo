@@ -707,6 +707,8 @@ namespace CavesOfOoo.Rendering
 
             ClearViews();
             while (_pool.Count > 0) DestroyOwned(_pool.Pop().Root);
+            _peatFigures?.Dispose();
+            _peatFigures = null;
             _flatMotionCatalog?.Dispose();
             _flatMotionCatalog = null;
             _flatPatchbearerMotionCatalog?.Dispose();
