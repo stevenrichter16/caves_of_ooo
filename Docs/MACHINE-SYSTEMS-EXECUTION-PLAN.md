@@ -1,3 +1,7 @@
+## December 17 · One serving at Peat Works
+
+One serving verified in private GameBootstrap. The same injured buyer with and without permission took one extra turn only when eating. Withdrawal worked before booking, during the walk and after payment. 1,152 focused passes, 17 checked saves, independent review, traveler-copy Continue and four protected hashes. Next compare a medical need with an ordinary wound. No new public Mac. [Trial and instructions](Verification/MachineSystems/HousingServing20261217/README.md).
+
 ## December 17 · A clay pickup behind a closed door
 
 [Ressa at the bank](Verification/MachineSystems/HousingPeat20261217/README.md) tested the original cutter and the same finite clay. One order can grant use of the installed door facing its loading square. Checked cancellation, loaded Continue behind the shut door, payment once and rig repair. Building supplies were provided. Next compare an injured and a healthy visitor with permission for one serving. Keep personal stock private. See the report for the regression comparison. No public rebuild.

@@ -1,3 +1,7 @@
+## December 17 · One serving at Peat Works
+
+The peat still's pickup can carry an optional meal agreement. The worker spends one action at the loading square only if hurt and still allowed to use that exact serving. Box access, door permission and payment remain independent. A later medical offer needs its own reason to act. [Trial and instructions](Verification/MachineSystems/HousingServing20261217/README.md).
+
 ## December 17 · A clay pickup behind a closed door
 
 An invited cutter can use the actual timber door immediately outside the planned loading square for one Peat Works clay sale. The ordinary route takes precedence. Recheck the physical door, cargo, both walks and return. Consent to enter grants no supplies. [Example and limits](Verification/MachineSystems/HousingPeat20261217/README.md). This advances local pickup access only. Machine acceptance and security are unchanged.

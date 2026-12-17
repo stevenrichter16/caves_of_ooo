@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · One serving at Peat Works
+
+Can I feed the visitor and keep the rest of my food private? The clay pickup used to leave every serving untouched. Now the owner can offer one. In a matched private test an injured Ressa gained 5 HP after Continue. A healthy visitor and an injured one with no offer left the meat. Revocation after payment preserved both the 16 drams and the food. [Trial and instructions](Verification/MachineSystems/HousingServing20261217/README.md).
+
 ## December 17 · A clay pickup behind a closed door
 
 I can sell clay outdoors, so why does my own door rule out the same pickup? The blocked offer now asks to let Ressa operate that entrance for the order. She can still leave after cancellation. Permission never transfers to a new installation. [Matched trips, cancellation, payment and the rig](Verification/MachineSystems/HousingPeat20261217/README.md). Other workers and deeper rooms remain open.

@@ -188,7 +188,7 @@ namespace CavesOfOoo.Core
             };
         }
 
-        private static FieldPickupPlanPart FindForBox(Entity actor, Entity box, Zone zone, out Cell loading)
+        internal static FieldPickupPlanPart FindForBox(Entity actor, Entity box, Zone zone, out Cell loading)
         {
             loading = null;
             if (actor == null || box == null || zone == null) return null;

@@ -10,7 +10,7 @@ using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
 {
-    public sealed class PeatWorksStillRecoveryTests
+    public sealed partial class PeatWorksStillRecoveryTests
     {
         const string CaseBlueprint = "PeatWorksStillCase";
         const string Spike = "IronSpikeComponent";

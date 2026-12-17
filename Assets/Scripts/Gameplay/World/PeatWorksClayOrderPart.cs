@@ -201,8 +201,9 @@ namespace CavesOfOoo.Core
                 var buyer = role.ParentEntity;
                 int there = outward.Count;
                 string key = BookingKey(seller, buyer, plan, clay, landing, order?.Revision ?? 0, there, inward.Count, entry);
+                key += PorterMealCache.Terms(seller, plan, zone, out string serving);
                 string guard = plan.RequireLoadingGuard ? " Guard must reach pickup." : "";
-                const string payment = "No fee. Pay ready at pickup. Your box, Ressa or cutters' notice.";
+                string payment = "No fee. Pay ready at pickup. Your box, Ressa or cutters' notice." + serving;
                 string loaded = $"{inward.Count} loaded to rig.";
                 int pace = buyer.GetStatValue("Speed", TurnManager.DefaultSpeed);
                 int loadedPace = buyer.GetPart<InventoryPart>().SpeedWithAddedObject(clay);
@@ -308,6 +309,7 @@ namespace CavesOfOoo.Core
                     out var landing, out var outward, out var inward, out var entry, out _)) return false;
             var buyer = role.ParentEntity;
             string key = BookingKey(seller, buyer, plan, clay, landing, account?.Revision ?? 0, outward.Count, inward.Count, entry);
+            key += PorterMealCache.Terms(seller, plan, zone, out _);
             string walkKey = bits.Length == 12 ? bits[11] : null;
             if (entry != null && walkKey != null) return false;
             var walk = walkKey == null ? null : PickupWalks(seller, buyer, zone, landing).FirstOrDefault(choice => choice.key == walkKey).walk;
@@ -343,6 +345,7 @@ namespace CavesOfOoo.Core
             BookedFreightWalk walk, string walkKey, PickupEntrance entry, Zone zone, InventoryTransaction tx)
         {
             var box = plan.Storage;
+            PorterMealCache.Bind(seller, Buyer, plan, zone, command, tx);
             var mark = new LocalPorterReservationPart { Ledger = ParentEntity, OrderID = command };
             int revision = Revision;
             tx.Do(() =>
@@ -446,6 +449,7 @@ namespace CavesOfOoo.Core
             if (Phase != PeatClayOrderPhase.AwaitingPickup || Escrow != Price || Budget != 0
                 || !tx.TryClaim(ParentEntity, actor, CancelPrefix)) return false;
             var box = Box; var mark = OwnMark();
+            PorterMealCache.Release(box, OrderID, tx);
             var saved = (Seller, Still, Box, Cargo, LoadingGround, LoadingX, LoadingY, DraftRevision, ExpiresAt, OrderID, RequiresLoadingGuard, PickupWalk);
             tx.Do(() =>
             {
@@ -512,6 +516,10 @@ namespace CavesOfOoo.Core
             {
                 if (!CarryingBoth()) return Execute(MarkLost);
                 if (!FitsWhileLoaded()) return true;
+                bool AtPaidStop() => Phase == PeatClayOrderPhase.Returning && CurrentAccount(zone) && CarryingBoth()
+                    && zone.GetEntityCell(Buyer) == Landing(zone) && LocalPorterPart.CanDoLocalWork(Buyer, zone)
+                    && PayoutBoxPlacement == FieldPickupPlanPart.Placement(Box, zone);
+                if (PorterMealCache.TryPickupServing(Buyer, Seller, Box, zone, OrderID, AtPaidStop)) return true;
             }
             if (HasDoorVisit && LeavePickup(zone, here)) return true;
             if (Phase != PeatClayOrderPhase.Returning) return false;
@@ -623,6 +631,7 @@ namespace CavesOfOoo.Core
         private bool MarkLost(InventoryTransaction tx)
         {
             if (!tx.TryClaim(ParentEntity, Seller ?? Buyer, BookPrefix)) return false;
+            PorterMealCache.Release(Box, OrderID, tx);
             var previous = Phase;
             tx.Do(() => Phase = PeatClayOrderPhase.Lost, () => Phase = previous);
             return true;

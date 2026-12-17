@@ -1,3 +1,7 @@
+## December 17 · One serving at Peat Works
+
+Ressa can accept one offered meal during her clay pickup. Healthy visits take the original time. In a separate witnessed visit she gained 9 HP at the box. A private box, a cancelled job and a withdrawn offer kept the food. Other amenities remain open. [Trial and instructions](Verification/MachineSystems/HousingServing20261217/README.md).
+
 ## December 17 · A clay pickup behind a closed door
 
 The same clay earned 16 drams from an open room or through one authorized door. The physical entrance changed the work by two actions. Ressa brought the lot back for a real rig repair. [Matched private trials](Verification/MachineSystems/HousingPeat20261217/README.md). This covers the first step inside a door for one buyer. General freight and guest care still need separate trials.
