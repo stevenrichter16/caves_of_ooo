@@ -1,3 +1,7 @@
+## December 17 · Supper or first aid
+
+The cutter can use a single authorized dressing after loading clay. The carried and guest actions share ordinary poison and bleeding treatment. The delivery decides whose supply may be used. A reservation never grants general medical access. [Comparison and instructions](Verification/MachineSystems/HousingDressing20261217/README.md).
+
 ## December 17 · One serving at Peat Works
 
 The peat still's pickup can carry an optional meal agreement. The worker spends one action at the loading square only if hurt and still allowed to use that exact serving. Box access, door permission and payment remain independent. A later medical offer needs its own reason to act. [Trial and instructions](Verification/MachineSystems/HousingServing20261217/README.md).

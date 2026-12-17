@@ -1,3 +1,7 @@
+## December 17 · Supper or first aid
+
+When the same ordinary poison reached the cutter at the rig it ended before pickup. At the threshold it lasted long enough for one dressing to help. A healthy buyer, a recovered buyer and one with low HP alone all kept the stock intact. [Comparison and instructions](Verification/MachineSystems/HousingDressing20261217/README.md).
+
 ## December 17 · One serving at Peat Works
 
 Ressa can accept one offered meal during her clay pickup. Healthy visits take the original time. In a separate witnessed visit she gained 9 HP at the box. A private box, a cancelled job and a withdrawn offer kept the food. Other amenities remain open. [Trial and instructions](Verification/MachineSystems/HousingServing20261217/README.md).

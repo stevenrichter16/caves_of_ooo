@@ -35,22 +35,40 @@ namespace CavesOfOoo.Core
         bool Apply(Entity actor, Zone zone, InventoryTransaction tx)
         {
             if (tx == null || !Available(actor, zone)) return Reject(actor, "unavailable");
-            var item = ParentEntity; var pack = actor.GetPart<InventoryPart>(); var status = actor.GetPart<StatusEffectsPart>();
+            var item = ParentEntity; var pack = actor.GetPart<InventoryPart>();
             var at = zone.GetEntityCell(actor); var parts = item.Parts.ToArray();
             if (!tx.TryClaim(actor, actor, "ApplySoddenDressing") || !tx.TryClaim(item, actor, "ApplySoddenDressing")) return Reject(actor, "in-progress");
+            bool Current() => SoddenPreparationRules.CurrentActor(actor, zone, at) && actor.GetPart<InventoryPart>() == pack
+                && item.Parts.SequenceEqual(parts);
+            bool Spend()
+            {
+                var receipt = InventoryTransferSnapshot.Capture(pack, item);
+                tx.Do(null, receipt.Restore);
+                return receipt.Apply(() => pack.TryConsumeOne(item)) && receipt.ClaimChanges(tx, actor, "ApplySoddenDressing");
+            }
+            if (!Treat(actor, item, tx, Current, Spend, out _)) return Reject(actor, "source-changed");
+            tx.AfterCommit(() => MessageLog.Add("You bind the field dressing over your wounds."));
+            return true;
+        }
+
+        // One treatment for a carried dressing or a specific visitor's authorized supply.
+        // Snapshot the conditions before spending. The caller owns access and payment.
+        internal static bool Treat(Entity actor, Entity item, InventoryTransaction tx, Func<bool> current,
+            Func<bool> spend, out string treated)
+        {
+            treated = null;
+            var status = actor.GetPart<StatusEffectsPart>();
+            if (status?.ParentEntity != actor || !SoddenPreparationRules.Dressing(item) || !current()) return false;
             var effects = status.GetAllEffects().Select((effect, index) => new { effect, index, cause = effect.LastRemovalCause })
                 .Where(s => TreatsActiveEffect(s.effect) && s.effect.Owner == actor).ToArray();
-            var receipt = InventoryTransferSnapshot.Capture(pack, item); tx.Do(null, receipt.Restore);
-            if (!receipt.Apply(() => pack.TryConsumeOne(item)) || !receipt.ClaimChanges(tx, actor, "ApplySoddenDressing")
-                || !SoddenPreparationRules.CurrentActor(actor, zone, at) || actor.GetPart<InventoryPart>() != pack
-                || actor.GetPart<StatusEffectsPart>() != status || !item.Parts.SequenceEqual(parts)
-                || effects.Any(s => !TreatsActiveEffect(s.effect) || s.effect.Owner != actor || !status.GetAllEffects().Contains(s.effect))) return Reject(actor, "source-changed");
+            if (effects.Length == 0 || !spend() || !current() || actor.GetPart<StatusEffectsPart>() != status
+                || effects.Any(s => !TreatsActiveEffect(s.effect) || s.effect.Owner != actor || !status.GetAllEffects().Contains(s.effect))) return false;
             // Remove in reverse order so transaction rollback restores exact prior ordering.
             for (int i = effects.Length - 1; i >= 0; i--)
             {
                 var saved = effects[i];
                 if (!TreatsActiveEffect(saved.effect) || saved.effect.Owner != actor)
-                    return Reject(actor, "effect-changed");
+                    return false;
                 tx.Do(null, () =>
                 {
                     bool removed = !status.GetAllEffects().Contains(saved.effect);
@@ -63,16 +81,14 @@ namespace CavesOfOoo.Core
                         AsciiFxBus.StartAura(actor.SpatialZone, actor, aura.GetAuraTheme());
                 });
                 if (!status.RemoveEffect(saved.effect) || actor.GetPart<StatusEffectsPart>() != status
-                    || !SoddenPreparationRules.CurrentActor(actor, zone, at) || actor.GetPart<InventoryPart>() != pack)
-                    return Reject(actor, "effect-changed");
+                    || !current())
+                    return false;
             }
             bool poisoned = effects.Any(s => s.effect.GetType() == typeof(PoisonedEffect));
             bool bleeding = effects.Any(s => s.effect.GetType() == typeof(BleedingEffect));
-            tx.AfterCommit(() =>
-            {
-                MessageLog.Add("You bind the field dressing over your wounds.");
-                Diag.Record("event", "SoddenDressingApplied", actor, item, new { treatedPoison = poisoned, stoppedBleeding = bleeding });
-            });
+            treated = poisoned ? (bleeding ? "poison and bleeding" : "poison") : "bleeding";
+            tx.AfterCommit(() => Diag.Record("event", "SoddenDressingApplied", actor, item,
+                new { treatedPoison = poisoned, stoppedBleeding = bleeding }));
             return true;
         }
         bool Reject(Entity actor, string reason)

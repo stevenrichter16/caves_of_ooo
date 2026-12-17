@@ -1,3 +1,7 @@
+## December 17 · Supper or first aid
+
+Private buyer treatment verified through Continue with 1,459 focused passes, ten archives, independent review and traveler-copy checks. Check a legitimate overnight stop next. The prior rig departure was at 5660, the closed room loaded at 5800 and dawn was at 6000. A normal return arrived before dawn. Keep an ordinary visit available. [Comparison and instructions](Verification/MachineSystems/HousingDressing20261217/README.md).
+
 ## December 17 · One serving at Peat Works
 
 One serving verified in private GameBootstrap. The same injured buyer with and without permission took one extra turn only when eating. Withdrawal worked before booking, during the walk and after payment. 1,152 focused passes, 17 checked saves, independent review, traveler-copy Continue and four protected hashes. Next compare a medical need with an ordinary wound. No new public Mac. [Trial and instructions](Verification/MachineSystems/HousingServing20261217/README.md).

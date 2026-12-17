@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Supper or first aid
+
+Can I leave a field dressing instead of supper? Previously only a meal could be offered. The same box now offers either. Ressa used one of two dressings after a controlled doorway exposure. With low HP alone she left both and never touched the meat. [Comparison and instructions](Verification/MachineSystems/HousingDressing20261217/README.md).
+
 ## December 17 · One serving at Peat Works
 
 Can I feed the visitor and keep the rest of my food private? The clay pickup used to leave every serving untouched. Now the owner can offer one. In a matched private test an injured Ressa gained 5 HP after Continue. A healthy visitor and an injured one with no offer left the meat. Revocation after payment preserved both the 16 drams and the food. [Trial and instructions](Verification/MachineSystems/HousingServing20261217/README.md).

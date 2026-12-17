@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>Permission for one named worker to eat one selected serving from an owned
+    /// <summary>Permission for one named worker to use one selected supply from an owned
     /// box during the owner's job. The food remains in ordinary, accessible storage.</summary>
     internal static partial class PorterMealCache
     {
@@ -21,6 +21,7 @@ namespace CavesOfOoo.Core
             public string Owner, Worker, WorkerName, Item, ItemName, Zone;
             public string Pickup, Purchase, Source, Healing;
             public int X, Y, Placement, MarkerRevision;
+            public bool Dressing;
         }
 
         static Permit Read(Entity box)
@@ -40,16 +41,19 @@ namespace CavesOfOoo.Core
         }
 
         // Same ownership and reservation limits as a meal from camp storage.
-        static bool MealStock(Entity item, InventoryTransaction tx = null) =>
+        static bool GuestStock(Entity item, InventoryTransaction tx = null) =>
             LooseStock.IsFree(item, tx) && !item.HasPart<RentalPart>() && !item.HasTag("Rentable")
             && !item.HasPart<CraftingMarkPart>() && item.GetPart<ReserveYieldPart>() is not { Released: false };
 
-        static bool AvailableFood(Entity item, Entity box) => item != null && !string.IsNullOrEmpty(item.ID)
-            && MealStock(item) && item.SpatialZone == null
+        static bool StoredSupply(Entity item, Entity box) => item != null && !string.IsNullOrEmpty(item.ID)
+            && GuestStock(item) && item.SpatialZone == null
             && item.GetPart<PhysicsPart>() is { Equipped: null } body && body.InInventory == box
             && box.GetPart<ContainerPart>() is { IsLocked: false, AllowsCleanAccess: true } contents
             && contents.Contents.Count(i => i?.ID == item.ID) == 1 && contents.Contents.Contains(item)
-            && (item.GetPart<StackerPart>()?.StackCount ?? 1) > 0 && CompanionCareActions.WorkerMealHealing(item) != null;
+            && (item.GetPart<StackerPart>()?.StackCount ?? 1) > 0;
+
+        static bool AvailableFood(Entity item, Entity box) => StoredSupply(item, box)
+            && CompanionCareActions.WorkerMealHealing(item) != null;
 
         static bool CanName(Entity owner, Entity worker, Zone zone)
         {
@@ -70,14 +74,17 @@ namespace CavesOfOoo.Core
             {
                 if (current.Owner == owner.ID)
                     rows.AddActionWithHint("Cancel porter meal",
+                        current.Dressing ? "withdraw the dressing" :
                         string.IsNullOrEmpty(current.Pickup) ? "cancel the porter meal" : "withdraw the pickup meal", Cancel + Revision(box),
-                        "The food stays in the box.", priority: 17, time: ActionTime.Free);
+                        current.Dressing ? "The dressing stays in the box." : "The food stays in the box.", priority: 17, time: ActionTime.Free);
                 return;
             }
             if (LocalPorterReservationPart.Blocks(box)) return;
-            var meals = box.GetPart<ContainerPart>().Contents.Where(item => AvailableFood(item, box)).ToArray();
+            var stock = box.GetPart<ContainerPart>().Contents.Where(item => StoredSupply(item, box)).ToArray();
+            if (stock.Length == 0) return;
+            AddPickupOffers(owner, box, zone, rows, stock);
+            var meals = stock.Where(item => CompanionCareActions.WorkerMealHealing(item) != null).ToArray();
             if (meals.Length == 0) return;
-            AddPickupOffers(owner, box, zone, rows, meals);
             foreach (var worker in zone.GetReadOnlyEntities().Where(w => CanName(owner, w, zone)))
                 foreach (var meal in meals)
                 {
@@ -106,17 +113,19 @@ namespace CavesOfOoo.Core
             if (p == null || p.Owner != viewer?.ID)
                 return viewer?.ID != null && box.GetProperty(LastOwner) == viewer.ID ? box.GetProperty(LastSlip) : null;
             if (!string.IsNullOrEmpty(p.Purchase) && box.GetPart<LocalPorterReservationPart>()?.OrderID == p.Purchase)
-                return $"Offered one {p.ItemName} to {p.WorkerName} if hurt at pickup.";
+                return p.Dressing ? $"One {p.ItemName} for {p.WorkerName} for bleeding or ordinary poison."
+                    : $"Offered one {p.ItemName} to {p.WorkerName} if hurt at pickup.";
             var food = box.GetPart<ContainerPart>()?.Contents.FirstOrDefault(i => i?.ID == p.Item);
             if (!string.IsNullOrEmpty(p.Pickup))
             {
-                if (!AtStop(p, box, zone) || !AvailableFood(food, box) || Named(food) != p.ItemName
-                    || CompanionCareActions.WorkerMealHealing(food) != p.Healing
+                if (!AtStop(p, box, zone) || !MatchesOffer(p, food, box)
                     || string.IsNullOrEmpty(p.Purchase) && (FieldPickupPlanPart.FindForBox(viewer, box, zone, out _) is not { } plan
                         || Draft(plan) != p.Pickup))
-                    return "Pickup meal unavailable. Withdraw it to offer another.";
+                    return p.Dressing ? "Dressing unavailable. Withdraw it to offer another."
+                        : "Pickup meal unavailable. Withdraw it to offer another.";
                 string who = string.IsNullOrEmpty(p.Purchase) ? "the next clay buyer" : p.WorkerName;
-                return $"One {p.ItemName} for {who} if hurt. Unused food stays here.";
+                return p.Dressing ? $"One {p.ItemName} for {who} for bleeding or ordinary poison."
+                    : $"One {p.ItemName} for {who} if hurt. Unused food stays here.";
             }
             return AtStop(p, box, zone) && AvailableFood(food, box)
                 ? $"One {p.ItemName} is set aside for {p.WorkerName} if hurt on your delivery."
@@ -134,7 +143,7 @@ namespace CavesOfOoo.Core
             {
                 tx.BeforeCommit(() => CanManage(owner, box, zone, withdraw: true) && stamp == Revision(box) && Read(box)?.Owner == owner.ID);
                 SetOnCommit(box, null, tx);
-                tx.AfterCommit(() => MessageLog.Add(string.IsNullOrEmpty(old.Pickup)
+                tx.AfterCommit(() => MessageLog.Add(old.Dressing ? "You withdraw the dressing. It stays here." : string.IsNullOrEmpty(old.Pickup)
                     ? "You cancel the porter meal." : "You withdraw the meal. The food stays in the box."));
                 return true;
             }
@@ -201,17 +210,21 @@ namespace CavesOfOoo.Core
                         var permission = Read(box);
                         if (permission?.Owner != employer.ID || permission.Worker != worker.ID || !string.IsNullOrEmpty(permission.Pickup) || !AtStop(permission, box, zone)) continue;
                         var food = box.GetPart<ContainerPart>()?.Contents.FirstOrDefault(i => i?.ID == permission.Item);
-                        if (AvailableFood(food, box) && Eat(worker, employer, zone, box, food, permission, hp, Allowed)) return true;
+                        if (AvailableFood(food, box) && UseSupply(worker, employer, zone, box, food, permission, hp, Allowed)) return true;
                     }
                 }
             return false;
         }
 
-        static bool Eat(Entity worker, Entity employer, Zone zone, Entity box, Entity food, Permit permit, Stat hp, Func<bool> allowed)
+        static bool UseSupply(Entity worker, Entity employer, Zone zone, Entity box, Entity item, Permit permit, Stat hp, Func<bool> allowed)
         {
-            string healing = CompanionCareActions.WorkerMealHealing(food);
-            int increase = Math.Min(hp.Max - Math.Max(hp.Value, hp.BaseValue), DiceRoller.Roll(healing, new System.Random()));
-            if (increase <= 0) return false;
+            string healing = CompanionCareActions.WorkerMealHealing(item);
+            if (hp == null || hp.Value <= 0 || (!permit.Dressing && healing == null)) return false;
+            int increase = permit.Dressing ? 0 : Math.Min(hp.Max - Math.Max(hp.Value, hp.BaseValue), DiceRoller.Roll(healing, new System.Random()));
+            if (!permit.Dressing && increase <= 0) return false;
+            string treated = null;
+            bool SameSupply() => permit.Dressing ? SoddenPreparationRules.Dressing(item)
+                : CompanionCareActions.WorkerMealHealing(item) == healing;
             string prior = box.GetProperty(PermitKey);
             int before = hp.BaseValue;
             int beforeVisible = hp.Value;
@@ -222,22 +235,33 @@ namespace CavesOfOoo.Core
                     && box.GetProperty(PermitKey) == prior && worker.GetStat("Hitpoints") == hp && hp.BaseValue == before && hp.Value == beforeVisible
                     && box.GetPart<ContainerPart>() is { IsLocked: false, AllowsCleanAccess: true }
                     && allowed()
-                    && MealStock(food, tx) && CompanionCareActions.WorkerMealHealing(food) == healing
-                    && !MaterialProcessStock.ListedInGroundedContainer(zone, food, box)
-                    && !LooseStock.ListedInGroundedInventory(zone, food);
+                    && GuestStock(item, tx) && SameSupply()
+                    && !MaterialProcessStock.ListedInGroundedContainer(zone, item, box)
+                    && !LooseStock.ListedInGroundedInventory(zone, item);
                 if (!InPlace() || !tx.TryClaim(worker, worker, PermitKey) || !tx.TryClaim(box, worker, PermitKey)
-                    || !tx.TryClaim(food, worker, PermitKey) || !MaterialProcessService.ReserveInput(food, tx)
-                    || !MaterialProcessPayment.Spend(worker, food, box, zone, tx, () => CompanionCareActions.WorkerMealHealing(food) == healing)) return false;
+                    || !tx.TryClaim(item, worker, PermitKey) || !MaterialProcessService.ReserveInput(item, tx)) return false;
+                bool Spend() => MaterialProcessPayment.Spend(worker, item, box, zone, tx, SameSupply);
+                if (permit.Dressing)
+                {
+                    if (!SoddenDressingPart.Treat(worker, item, tx, InPlace, Spend, out treated)) return false;
+                }
+                else
+                {
+                    if (!Spend()) return false;
+                    tx.ApplyAtCommit(() => hp.BaseValue = before + increase, () => hp.BaseValue = before);
+                }
                 tx.BeforeCommit(InPlace);
-                tx.ApplyAtCommit(() => hp.BaseValue = before + increase, () => hp.BaseValue = before);
                 SetOnCommit(box, null, tx);
                 tx.AfterCommit(() =>
                 {
                     int day = WorldClock.CurrentTick / WorldClock.DayLengthTicks + 1;
                     box.Properties[LastOwner] = employer.ID;
-                    box.Properties[LastSlip] = $"Day {day}: {permit.WorkerName} took one {permit.ItemName} here.";
+                    box.Properties[LastSlip] = permit.Dressing
+                        ? $"Day {day}: {permit.WorkerName} used one {permit.ItemName} for {treated}."
+                        : $"Day {day}: {permit.WorkerName} took one {permit.ItemName} here.";
                     if (zone.GetEntityCell(worker)?.ShowsOccupant(worker) == true)
-                        MessageLog.Add($"{permit.WorkerName} eats the {permit.ItemName} you set aside and recovers {increase} HP.");
+                        MessageLog.Add(permit.Dressing ? $"{permit.WorkerName} uses your {permit.ItemName} to treat {treated}."
+                            : $"{permit.WorkerName} eats the {permit.ItemName} you set aside and recovers {increase} HP.");
                 });
                 tx.Commit();
                 return true;
