@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check the reward for defending a guest when faction standing has already reached its limit. Compare losses at the floor and a partial gain.
+Check whether a traveler can tell when water replaces damaging mire. Compare a smaller splash, a light source and an old resin effect.
+
+## December 16 · The guest’s gift at maximum standing
+
+**Attempt.** Defend a guest when Tent-Right already holds the host in highest regard. **Before.** The log claimed a gain at 200. **Change.** Each faction reports only actual movement. **Example.** The host at 199 gained one and the host at 200 gained none. Both kept the 40 drams. **Coverage.** Four controlled outcomes, including a floor, separate attitudes and an unpaid escape, plus Continue. **Next.** Check replacement of a harmful coating. [Play record and screenshots](Verification/MachineSystems/CombatStanding20261216/README.md).
 
 ## December 16 · How much armor actually changed?
 

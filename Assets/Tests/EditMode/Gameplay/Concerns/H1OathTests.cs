@@ -345,6 +345,39 @@ namespace CavesOfOoo.Tests
             Assert.False(part.Honored);
         }
 
+        [TestCase(200, 0)]
+        [TestCase(199, 1)]
+        [TestCase(149, 5)]
+        public void GiftAndStandingHaveIndependentReceipts(int before, int expected)
+        {
+            var host = Put("TentRightHost", 9, 10); Like("TentRight"); Swear(host);
+            var guest = Put("Villager", 11, 10);
+            var part = new ClothClaimantPart { Pursuers = "departed" };
+            guest.AddPart(part);
+            Assert.True(guest.ApplyEffect(new UnderTheClothEffect(player, sworn: true), player, null));
+            int drams = TradeSystem.GetDrams(player);
+            PlayerReputation.Set("TentRight", before);
+            bool prior = Diag.IsChannelEnabled("effect");
+            try
+            {
+                MessageLog.Clear();
+                Diag.SetChannel("effect", true);
+                Assert.True(part.TryHonor());
+                Assert.False(part.TryHonor());
+                Assert.AreEqual(drams + ClothClaimantPart.Gift, TradeSystem.GetDrams(player));
+                Assert.AreEqual(before + expected, PlayerReputation.Get("TentRight"));
+                var lines = MessageLog.GetRecent(20);
+                Assert.AreEqual(1, lines.Count(line => line.Contains("Your guest gives you")));
+                Assert.AreEqual(expected > 0 ? 1 : 0, lines.Count(line => line.Contains("Your reputation")));
+                if (expected != 0) Assert.True(lines.Any(line => line.Contains("improves by " + expected + ".")));
+                var receipt = DiagQuery.Apply(new DiagQuery.Filter { Category = "effect", Kind = "ClaimHonored" }).Records.Single();
+                string data = receipt.PayloadJson.Replace(" ", "");
+                StringAssert.Contains("\"rep\":" + expected, data);
+                StringAssert.Contains("\"requestedRep\":" + ClothClaimantPart.HonorRep, data);
+            }
+            finally { Diag.SetChannel("effect", prior); }
+        }
+
         [Test] public void ARefusedGiftStaysUnpaidUntilTheHostHasRoom()
         {
             var host = Put("TentRightHost", 9, 10); Like("TentRight"); Swear(host);

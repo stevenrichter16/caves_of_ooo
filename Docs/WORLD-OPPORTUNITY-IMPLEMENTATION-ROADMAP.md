@@ -1,3 +1,7 @@
+## December 16 · The guest’s gift at maximum standing
+
+A host defending a guest south of the First Tent still receives 40 drams at maximum standing. A pursuer who fled alive kept the claim open. Each involved faction can move independently. [Play record and screenshots](Verification/MachineSystems/CombatStanding20261216/README.md).
+
 ## December 16 · How much armor actually changed?
 
 At the frost trap, the northern sari-snake has no protection to lose. The player can inspect the live penalty, see why no armor fell and recover the same combat state after Continue. No new ability or machine dependency. [Play record and screenshots](Verification/MachineSystems/CombatSkillConsent20261216/README.md).

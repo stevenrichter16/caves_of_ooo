@@ -1,3 +1,7 @@
+## December 16 · The guest’s gift at maximum standing
+
+A completed deed and a change in standing are separate results. Keep the gift and report only the faction points actually credited or lost. Tier changes get their own line. [Play record and screenshots](Verification/MachineSystems/CombatStanding20261216/README.md).
+
 ## December 16 · How much armor actually changed?
 
 The equipment screen and temporary armor losses share the range over real hit locations. Show the immediate change when observed and the current value separately from the remaining penalty. A creature already at zero can still receive an effect. A refused effect cannot spend a skill whose sole result was that effect. A completed attack with a secondary effect keeps its cost. [Play record and screenshots](Verification/MachineSystems/CombatSkillConsent20261216/README.md).

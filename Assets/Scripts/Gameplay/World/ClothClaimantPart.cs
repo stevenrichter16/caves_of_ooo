@@ -52,10 +52,10 @@ namespace CavesOfOoo.Core
                 || !TentRightOath.IsSworn()) return false;
             if (!Ledger.TryCredit(host, Gift, "guest-gift", out _)) return false;
             Honored = true;
-            PlayerReputation.Modify(TentRightOath.Faction, HonorRep);
+            int credited = PlayerReputation.ModifyWithReceipt(TentRightOath.Faction, HonorRep);
             MessageLog.AddAnnouncement("Your guest gives you " + Gift + " drams. \"You stood between. This is all I carry that is mine.\"");
             if (Diag.IsChannelEnabled("effect"))
-                Diag.Record("effect", "ClaimHonored", actor: host, target: guest, payload: new { gift = Gift, rep = HonorRep });
+                Diag.Record("effect", "ClaimHonored", actor: host, target: guest, payload: new { gift = Gift, requestedRep = HonorRep, rep = credited });
             return true;
         }
     }

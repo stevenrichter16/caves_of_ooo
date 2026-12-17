@@ -98,6 +98,60 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(50, PlayerReputation.GetFeeling("Villagers"));
         }
 
+        [TestCase(200, 5, 200, null)]
+        [TestCase(-200, -5, -200, null)]
+        [TestCase(199, 5, 200, "improves by 1.")]
+        [TestCase(-199, -5, -200, "worsens by 1.")]
+        [TestCase(200, -7, 193, "worsens by 7.")]
+        [TestCase(-200, 7, -193, "improves by 7.")]
+        [TestCase(198, int.MaxValue, 200, "improves by 2.")]
+        [TestCase(-198, int.MinValue, -200, "worsens by 2.")]
+        [TestCase(0, 0, 0, null)]
+        public void StandingAnnouncesOnlyTheActualChange(int start, int request, int after, string words)
+        {
+            PlayerReputation.Set("Villagers", start);
+            PlayerReputation.Modify("Villagers", request);
+            Assert.AreEqual(after, PlayerReputation.Get("Villagers"));
+            Assert.AreEqual(words == null ? 0 : 1, MessageLog.Count);
+            if (words != null) StringAssert.EndsWith(words, MessageLog.GetLast());
+        }
+
+        [TestCase(50, -1, "Neutral")]
+        [TestCase(-50, 1, "Neutral")]
+        [TestCase(49, 5, "Liked")]
+        [TestCase(149, 5, "Loved")]
+        [TestCase(-49, -5, "Disliked")]
+        [TestCase(-149, -5, "Hated")]
+        public void OneStandingAndOneTierNoticeUnlessSilent(int before, int delta, string label)
+        {
+            foreach (bool silent in new[] { true, false })
+            {
+                PlayerReputation.Set("Villagers", before);
+                PlayerReputation.Modify("Villagers", delta, silent);
+                Assert.AreEqual(before + delta, PlayerReputation.Get("Villagers"));
+                Assert.AreEqual(silent ? 0 : 2, MessageLog.Count);
+                if (!silent) Assert.AreEqual($"Your standing with the Villagers is now {label}.", MessageLog.GetLast());
+            }
+        }
+
+        [Test]
+        public void ADefeatCanMoveOneFactionWhileAnotherIsAlreadyAtTheLimit()
+        {
+            var raider = CreateCreature("OutlandRaiders");
+            raider.AddPart(new GivesRepPart { Value = 10 });
+            PlayerReputation.Set("OutlandRaiders", -200);
+            PlayerReputation.Set("Villagers", 199);
+            var death = GameEvent.New("Died");
+            death.SetParameter("Killer", (object)CreatePlayer());
+            try { raider.FireEvent(death); }
+            finally { death.Release(); }
+            Assert.AreEqual(-200, PlayerReputation.Get("OutlandRaiders"));
+            Assert.AreEqual(200, PlayerReputation.Get("Villagers"));
+            string log = string.Join(" ", MessageLog.GetRecent(20));
+            StringAssert.DoesNotContain(FactionManager.GetDisplayName("OutlandRaiders"), log);
+            StringAssert.Contains(FactionManager.GetDisplayName("Villagers") + " improves by 1.", log);
+        }
+
         [Test]
         public void PlayerReputation_Modify_ChangesRep()
         {
