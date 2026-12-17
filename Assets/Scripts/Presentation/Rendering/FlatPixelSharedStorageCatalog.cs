@@ -6,12 +6,13 @@ using Object = UnityEngine.Object;
 
 namespace CavesOfOoo.Rendering
 {
-    /// <summary>Six exact storage bodies and the live chest mimic's identical
-    /// disguise. Borrows five immutable textures; owns only cached views.
+    /// <summary>Storage bodies and the live chest mimic's identical disguise.
+    /// Borrows five immutable textures and owns the small wicker frame.
     /// Callers retain current graph, placement, selection and disclosure authority.</summary>
     public sealed class FlatPixelSharedStorageCatalog : IDisposable
     {
-        readonly Tile chest, crate, strongBox, oreCache, hollowLog;
+        readonly Tile chest, crate, strongBox, oreCache, hollowLog, basket;
+        readonly Texture2D wicker;
         bool disposed;
 
         public FlatPixelSharedStorageCatalog()
@@ -19,7 +20,11 @@ namespace CavesOfOoo.Rendering
                 Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.CellarResourcePath),
                 Resources.Load<Texture2D>("Sprites/Environment/cont_strongbox"),
                 Resources.Load<Texture2D>("Sprites/Environment/cont_ore_cache"),
-                Resources.Load<Texture2D>("Sprites/Environment/cont_hollow_log")) { }
+                Resources.Load<Texture2D>("Sprites/Environment/cont_hollow_log"))
+        {
+            wicker = WeaveBasket();
+            basket = Build(wicker, 16, 24, 0, "woven basket");
+        }
 
         /// <summary>Independent optional resources. Explicit null does not reload.
         /// Square sources use their full original 16x16 bounds at 16 PPU.</summary>
@@ -44,7 +49,7 @@ namespace CavesOfOoo.Rendering
             => owner?.BlueprintName == "Chest" || owner?.BlueprintName == "LockedChest" || owner?.BlueprintName == "BaseChest"
                 || owner?.BlueprintName == "Crate" || owner?.BlueprintName == "StrongBox"
                 || owner?.BlueprintName == "OreCache" || owner?.BlueprintName == "MimicChest"
-                || owner?.BlueprintName == "HollowLog";
+                || owner?.BlueprintName == "HollowLog" || owner?.BlueprintName == "WovenBasket";
 
         /// <summary>Pure invariant body lookup. Locks, contents, damage and mimic
         /// goals never select a new frame or mutate gameplay. Existing Render
@@ -53,10 +58,11 @@ namespace CavesOfOoo.Rendering
         {
             tile = null;
             if (disposed || !HasKnownRole(owner) || owner.HasTag("Player")
-                || owner.HasTag("Item") && !(owner.BlueprintName == "BaseChest" && HeldFixtureActions.IsPlayerHeld(owner))
+                || owner.HasTag("Item") && owner.BlueprintName != "WovenBasket"
+                    && !(owner.BlueprintName == "BaseChest" && HeldFixtureActions.IsPlayerHeld(owner))
                 || owner.HasTag("Terrain") || owner.HasTag("Crop") || ForeignMeaning(owner)) return false;
             var render = Owned<RenderPart>(owner); var physics = Owned<PhysicsPart>(owner);
-            if (render == null || !render.Visible || physics == null || physics.Takeable
+            if (render == null || !render.Visible || physics == null || (physics.Takeable && owner.BlueprintName != "WovenBasket")
                 || physics.InInventory != null || physics.Equipped != null
                 || Owned<ContainerPart>(owner) == null || Owned<ExaminablePart>(owner) == null
                 || !string.IsNullOrEmpty(render.VisualID) || !string.IsNullOrEmpty(render.VisualVariant)
@@ -79,6 +85,13 @@ namespace CavesOfOoo.Rendering
                 || owner.GetStat("Hitpoints") != null || render.RenderLayer != 1) return false;
             switch (owner.BlueprintName)
             {
+                case "WovenBasket":
+                    // A dropped basket, a heavy freight basket and an old fixed
+                    // basket share one shell. Never inspect cargo or pickup rights.
+                    if (render.RenderString == "u" && Owned<MaterialPart>(owner)?.MaterialID == "Wood"
+                        && OptionalOwned<DestructiblePart>(owner) && owner.GetPart<DestructiblePart>() is not { Gone: true })
+                        tile = basket;
+                    break;
                 case "Chest":
                 case "BaseChest":
                     if (render.RenderString == "=" && WoodBody(owner, 14, 1, true)) tile = chest;
@@ -150,6 +163,49 @@ namespace CavesOfOoo.Rendering
             var part = Owned<SpatialFootprintPart>(owner);
             return part != null && part.Offsets.Length == 1 && part.Offsets[0] == Vector2Int.zero;
         }
+        static Texture2D WeaveBasket()
+        {
+            // Arched cane handle above a dark opening. Staggered reeds wrap
+            // around three vertical ribs. Keep the outline inside the cell.
+            string[] rows = {
+                "......####......",
+                ".....#whhc#.....",
+                "....#h####c#....",
+                "....#c#..#b#....",
+                "...##c####b##...",
+                "..#hhcbcccbcb#..",
+                ".#hc#bddddb#cb#.",
+                ".#cdd#####dddb#.",
+                ".#whhccccccchc#.",
+                ".#bcbhhchhcbdb#.",
+                "..#hdccbccbdb#..",
+                "..#cchhchhcdc#..",
+                "..#hbhcbccbdd#..",
+                "...#ccchccdb#...",
+                "...#bbdbbddd#...",
+                "....########...."
+            };
+            var pixels = new Color32[16 * 24];
+            for (int y = 0; y < rows.Length; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                int color = rows[y][x] switch {
+                    'w' => 0xfff4bb, 'h' => 0xffd578, 'c' => 0xd99549,
+                    'b' => 0x995136, 'd' => 0x562d28, '#' => 0x201621, _ => 0
+                };
+                if (color != 0)
+                    pixels[(17-y)*16+x] = new Color32((byte)(color>>16), (byte)(color>>8), (byte)color, 255);
+            }
+            for (int x = 3; x <= 13; x++) pixels[16+x] = new Color32(20, 20, 33, 148);
+            var texture = new Texture2D(16, 24, TextureFormat.RGBA32, false)
+            {
+                name = "Wicker", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
         static Tile Build(Texture2D texture, int width, int height, int x, string label)
         {
             if (texture == null || texture.width != width || texture.height != height) return null;
@@ -164,6 +220,7 @@ namespace CavesOfOoo.Rendering
         {
             if (disposed) return; disposed = true;
             DestroyFrame(chest); DestroyFrame(crate); DestroyFrame(strongBox); DestroyFrame(oreCache); DestroyFrame(hollowLog);
+            DestroyFrame(basket); DestroyOwned(wicker);
         }
         static void DestroyFrame(Tile tile)
         { if (tile == null) return; DestroyOwned(tile.sprite); DestroyOwned(tile); }

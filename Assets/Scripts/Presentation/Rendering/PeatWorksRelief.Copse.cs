@@ -58,6 +58,35 @@ namespace CavesOfOoo.Rendering
             && owner.HasPart<HandlingPart>() && !owner.HasTag("Creature") && !owner.HasTag("Item")
             && owner.GetPart<DestructiblePart>() is not { Gone:true };
 
+        // A wayside is made of individual objects. A slate can be carried away,
+        // the post can break, and the steps can have water beneath them.
+        // Use this same lookup for the visible world and the Examine reader.
+        static int? FerryBody(Entity owner)
+        {
+            if (owner?.GetPart<PhysicsPart>() is not { InInventory:null, Equipped:null } body
+                || body.ParentEntity!=owner || owner.HasTag("Creature") || owner.HasTag("Player")
+                || owner.GetPart<DestructiblePart>() is { Gone:true }) return null;
+            return owner.BlueprintName switch
+            {
+                // A fallen animal must read differently from a living one.
+                // No hint about harvestability, loot or cause of death.
+                "CreatureCorpse" when owner.HasTag("Corpse") && PlainForm(owner,"%")
+                    && !string.IsNullOrEmpty(owner.GetProperty("SourceID"))
+                    && owner.GetProperty("SourceBlueprint") is "MawToad" or "Bandfrog" or "Reedfrog" or "GinFrog"
+                    => PeatWorksPalette.FrogRemains,
+                "BoatHookPost" when body.Solid && PlainForm(owner,"|") => PeatWorksPalette.LandingPost,
+                "WaysiteNoteFerrySlate1" or "WaysiteNoteFerrySlate2" when PlainForm(owner,"?")
+                    && owner.GetPart<ReadableDocumentPart>()?.ParentEntity==owner => PeatWorksPalette.FerrySlate,
+                "Bedroll" when PlainForm(owner,"=") && owner.GetPart<BedPart>()?.ParentEntity==owner
+                    => PeatWorksPalette.Oilcloth,
+                "Campfire" when FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(owner)
+                    => PeatWorksPalette.WoodFire,
+                "StairsDown" when PlainForm(owner,">") && owner.HasTag("StairsDown") && !owner.HasTag("StairsUp")
+                    && owner.GetPart<StairsDownPart>()?.ParentEntity==owner => PeatWorksPalette.WoodSteps,
+                _ => null
+            };
+        }
+
         static int? CopseFrog(Entity owner)
         {
             if (owner==null || !owner.HasTag("Creature") || owner.HasTag("Corpse")) return null;
@@ -73,6 +102,7 @@ namespace CavesOfOoo.Rendering
 
         static int? CopsePortrait(Zone zone,Entity owner,int x,int y)
         {
+            if (FerryBody(owner) is int prop) return prop;
             if (HasBeam(owner)) return PeatWorksPalette.Beam;
             if (owner.BlueprintName=="DeadTree" && Native(zone,x,y,owner)) return Wood(x,y)+4;
             if (owner.BlueprintName=="AcidPool" && AcidAt(zone,x,y)) return AcidFrame(zone,x,y);

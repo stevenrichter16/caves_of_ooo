@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
         // response for this pass, never an entity or a remembered light.
-        private enum Source : byte { Unknown, None, Tree, Reeds, Lamp, Wall, Post, Notice }
+        private enum Source : byte { Unknown, None, Tree, Reeds, Lamp, Wall, Post, Notice, Fire, Mooring }
         private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
 
         internal const int DuskSteps = 20;
@@ -200,6 +200,8 @@ namespace CavesOfOoo.Rendering
             }
             else if (JoinedBank(zone,x,y,flat.Owner) is int bank)
                 front=At(bank);
+            else if (front && copse && FerryBody(flat.Owner) is int prop)
+                front=At(prop);
             else if (front && copse && HasBeam(flat.Owner))
                 front=At(PeatWorksPalette.Beam);
             else if (front && copse && flat.NativeForeground && CopseFrog(flat.Owner) is int frog)
@@ -268,7 +270,7 @@ namespace CavesOfOoo.Rendering
             // one row shorter so their crowns fit between the next trunks.
             bool actor = IsActor(flat);
             float opacity = 1;
-            int nearest = int.MaxValue, glow = -1;
+            int nearest = int.MaxValue, glow = -1, wearDistance = int.MaxValue;
             for (int row = -1; row <= (copse ? 1 : 2); row++)
             for (int dx = -1; dx <= 1; dx++)
             {
@@ -297,8 +299,17 @@ namespace CavesOfOoo.Rendering
                 if (row>1) continue;
                 int slice = (1 - row) * 3 + (1 - dx);
                 int distance = dx * dx + row * row;
+                // Wear belongs to dry grass under a visible object. The water,
+                // boards, hazards and the actual light spill keep their layers.
+                if (grass && row<=0 && distance<wearDistance && source.kind is Source.Fire or Source.Mooring)
+                {
+                    int first = source.kind==Source.Fire ? PeatWorksPalette.AshRing : PeatWorksPalette.Mooring;
+                    ground = At(first+slice-3);
+                    wearDistance = distance;
+                }
                 if (distance >= nearest) continue;
-                if (source.kind == Source.Lamp) glow = PeatWorksPalette.Lamp + slice;
+                if (source.kind == Source.Lamp || source.kind==Source.Fire && source.strength>0)
+                    glow = PeatWorksPalette.Lamp + slice;
                 else if (source.kind == Source.Reeds && surface == SeenTerrain.Grass
                     && (!front || flat.Owner?.BlueprintName == "Reeds"))
                     glow = PeatWorksPalette.Glimmer + (Pattern(tx,ty)%PeatWorksPalette.ReedSkirts)*9 + slice;
@@ -357,6 +368,13 @@ namespace CavesOfOoo.Rendering
                     return entry = (Source.Tree, 1f);
                 if (owner.BlueprintName == "Reeds" && Native(zone,x,y,owner))
                     return entry = (Source.Reeds, 1f);
+                if (copse && owner.BlueprintName is "Campfire" or "BoatHookPost")
+                {
+                    var shape=FerryBody(owner);
+                    if (shape==PeatWorksPalette.LandingPost) return entry=(Source.Mooring,1f);
+                    if (shape==PeatWorksPalette.WoodFire)
+                        return entry=(Source.Fire,Evening && WarmLamp(zone,owner,out var fire) ? fire : 0f);
+                }
                 if (wornLanes!=null && (owner.BlueprintName=="SoddenRouteNotice" || owner.BlueprintName=="SoddenPassagePost")
                     && Landmark(owner,zone) is int icon)
                     return entry = (icon==PeatWorksPalette.Post ? Source.Post : Source.Notice, 1f);
@@ -399,10 +417,23 @@ namespace CavesOfOoo.Rendering
                 "Reedfrog" when PlainForm(owner,"f") && owner.HasTag("Creature") => PeatWorksPalette.ReedFrog,
                 "Viper" when PlainForm(owner,"~") && owner.HasTag("Creature") => PeatWorksPalette.Adder,
                 "Greatdew" when FlatPixelGreatdewCatalog.HasNativeForm(owner) => PeatWorksPalette.Dew,
-                "HollowLog" when PlainForm(owner,"=") && owner.HasPart<ContainerPart>() => PeatWorksPalette.Log,
+                "HollowLog" when PlainForm(owner,"=") && owner.HasPart<ContainerPart>()
+                    && HasMarshGrass(zone,owner) => PeatWorksPalette.Log,
                 "Crate" or "WoodenBarrel" => QuayProp(zone,owner),
                 _ => null
             };
+        }
+
+        // The mossy log is a treatment of a grassy bank. In a bare room,
+        // keep the shared log in both the world and the reader.
+        static bool HasMarshGrass(Zone zone,Entity owner)
+        {
+            var cell=zone.GetEntityCell(owner);
+            if (cell==null || !cell.Explored || !cell.IsVisible) return false;
+            foreach (var floor in cell.Occupants)
+                if (floor.BlueprintName=="Grass" && FlatPixelFallbackCatalog.CurrentOwner(zone,cell,floor,out _)
+                    && FlatPixelSillRiverCatalog.OrdinaryGrass(floor)) return true;
+            return false;
         }
 
         internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y)

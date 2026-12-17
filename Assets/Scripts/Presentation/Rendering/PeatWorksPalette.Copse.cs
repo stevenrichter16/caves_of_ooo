@@ -7,12 +7,16 @@ namespace CavesOfOoo.Rendering
         internal const int Backwater=BankEnd, OpenWater=Backwater+4*16, Reflection=OpenWater+12;
         internal const int Sulfur=Reflection+6, Bole=Sulfur+3*16, BoleCount=12;
         internal const int Banded=Bole+BoleCount*6, Gin=Banded+1, Beam=Gin+1;
-        private const int CopseEnd=Beam+1;
+        internal const int LandingPost=Beam+1, FerrySlate=LandingPost+1, Oilcloth=FerrySlate+1,
+            WoodFire=Oilcloth+1, WoodSteps=WoodFire+1;
+        internal const int FrogRemains=WoodSteps+1, AshRing=FrogRemains+1, Mooring=AshRing+6;
+        private const int CopseEnd=Mooring+6;
 
         private sealed partial class Painter
         {
             void DrawCopse()
             {
+                DrawLanding();
                 for(int i=0;i<16;i++)
                 {
                     for(int v=0;v<4;v++)
@@ -93,6 +97,195 @@ namespace CavesOfOoo.Rendering
                     ".#ogl#sgs#lgo#..",
                     "..#hg#...#gh#...",
                     ".#hho#...#ohh#..");
+            }
+
+            void DrawLanding()
+            {
+                WornBank(AshRing,true);
+                WornBank(Mooring,false);
+                Field(FrogRemains,
+                    "....##.....##...",
+                    ".###gl#...#gl#..",
+                    "#llgs#####gs#...",
+                    ".##shcccccbg###.",
+                    ".#gmwhwwwhcgglg#",
+                    "#slggchhhcgs###.",
+                    ".##########dr#..",
+                    "..#gg#..#rrr#...",
+                    "...##....#r#..r.");
+
+                // The post bears a hooked iron and the pale, twice-knocked
+                // patch described on the slate. The line hangs slack.
+                Field(LandingPost,
+                    "...#######......",
+                    "..#chhhcbc#.....",
+                    "..#hcbdbcc#.....",
+                    "..#cddbbbd#.....",
+                    "...#hcbbd#####..",
+                    "...#cbdcd#wwwm#.",
+                    "...#hbbbd##sm#..",
+                    "..#chhhccbc#m#..",
+                    "..#bccccbhd#m#..",
+                    "...#dbdbd#.#l#..",
+                    "...#chcbd#.#l#..",
+                    "...#cwhbd#.#l#..",
+                    "...#hchbd##ml#..",
+                    "...#chbbd##ls#..",
+                    "...#cbbbd#.#l#..",
+                    "..#hchcccb##l#..",
+                    ".#cbdccbhc##w#..",
+                    ".#h#bcbbd#.#hl#.",
+                    ".#c#bdbbd#.##m#.",
+                    ".#h#ggbds##w#m#.",
+                    ".#ccbgdgss#mwml#",
+                    "..###ggsss####..",
+                    "....######......");
+
+                // Loose writing slate with its own chalk. Both texts have
+                // the same cover, including after they have been read.
+                Field(FerrySlate,
+                    "....#########...",
+                    "...#chhhcccbb#..",
+                    "...#h#######b#..",
+                    "...#c#sssss#b#..",
+                    "...#c#wmwwl#d#..",
+                    "..#h#sssss#b#...",
+                    "..#c#wwmls#b#...",
+                    "..#c#sssss#d#...",
+                    "..#c#mwsss#d#...",
+                    ".#h#sssss#b#....",
+                    ".#c#######c###..",
+                    ".#bcbbdcwwwwmc#.",
+                    "..######ddd###..",
+                    "........###.....");
+
+                // A roll of canvas at the head, stitched warmer stripes along
+                // the folded blanket and dark oilcloth showing underneath.
+                Field(Oilcloth,
+                    "...##########...",
+                    "..#hwwwwwhhhc#..",
+                    ".#chhhhhhccbhc#.",
+                    ".#bcccccbbb#bc#.",
+                    "..#ddddddddbd#..",
+                    "..#mllllllllg#..",
+                    "..#llglglllgg#..",
+                    "..#llggggllgs#..",
+                    "..#lggllgglgs#..",
+                    ".#mlgllggglggs#.",
+                    ".#llggggglggss#.",
+                    ".#hccchcchccbd#.",
+                    ".#bbbdbbbdbbdd#.",
+                    ".#lggggggggsss#.",
+                    ".#mlggglgggsgs#.",
+                    "#shhhhhhhcccbb#.",
+                    "#sllglgggggsss#.",
+                    "#ssgggssssss#s#.",
+                    ".###########.#..");
+
+                // Only a permanently lit campfire gets this flame. Finite
+                // cooking fires keep their own cold and burning states.
+                Field(WoodFire,
+                    "........o.......",
+                    "................",
+                    ".....o.....h....",
+                    "........o.......",
+                    ".......oo.......",
+                    "....o..hoo......",
+                    "....o.ohho.o....",
+                    "...ooohwhooo....",
+                    "..#rohwwhhoor#..",
+                    ".#chhhwwwwhocb#.",
+                    "#hbdbhhwhocbdcc#",
+                    "#cddrorhoorbdbb#",
+                    ".##chbbbdchcb##.",
+                    ".#hcbd##bdchbb#.",
+                    ".#bbd#llb##dbd#.",
+                    "..###gss###.##..",
+                    ".....###........");
+
+                // Keep a narrow water margin. The tread faces become cooler
+                // and progressively narrower in the shaft. Retain the yellow
+                // down sign on the lintel used at the boatyard.
+                Start(WoodSteps,0);
+                Rect(2,7,12,14,Ink);
+                for(int i=0;i<4;i++)
+                {
+                    int y=18-3*i;
+                    Span(3+i,y,10-2*i,i==0 ? 0xffd189 : i==1 ? 0xc78d56 : i==2 ? 0x668581 : 0x39565d);
+                    Span(3+i,y+1,10-2*i,i==0 ? 0x94502e : i==1 ? 0x6a453b : i==2 ? 0x304852 : 0x232d3c);
+                    Dot(4+i,y,Ink);Dot(11-i,y,Ink);
+                }
+                for(int side=0;side<2;side++)
+                {
+                    int x=side==0 ? 1 : 13;
+                    Rect(x,9,2,12,Ink);
+                    Rect(x,8,2,2,0xffdb8e);
+                    Rect(x,10,1,10,side==0 ? 0xc58149 : 0x875039);
+                    Span(x,14,2,0xf2bf78);
+                    Span(x,20,2,0x42878a);
+                }
+                Rect(2,3,12,5,Ink);
+                Span(2,3,12,0x936043);
+                for(int i=0;i<4;i++)
+                {
+                    Rect(4+i,3+i,1,2,0xffcd4c);
+                    Rect(11-i,3+i,1,2,0xffcd4c);
+                }
+                Span(7,7,2,0xfff3ab);
+                Span(1,21,14,0x112334,210);
+            }
+
+            // Break up the edge where the grass gives way to trodden peat.
+            void WornBank(int slot,bool fire)
+            {
+                for(int j=0;j<6;j++)
+                {
+                    Start(slot+j,j+73);
+                    Grass(58+j%3+j/3*South);
+                }
+                Start(slot,4,3,2);
+                int earth=dusk ? 0x42443d : 0x866636;
+                int light=dusk ? 0x68604a : 0xa7834e;
+                int dark=dusk ? 0x2b3034 : 0x5c4c32;
+                for(int y=8;y<34;y++)
+                for(int x=1;x<46;x++)
+                {
+                    int dx=x-23+(y-21)/3, dy=y-20;
+                    int d=dx*dx+dy*dy*3+N(94);
+                    if (d>428 || (d>220 && N(225)<d-210)) continue;
+                    int shade=N(12);
+                    int color=shade<2 ? dark : shade<9 ? earth : light;
+                    if (fire && d<162) color=shade<3 ? Ink : shade<9 ? soil[1] : stone[3];
+                    Span(x,y,N(3)==0 ? 2 : 1,color);
+                }
+                if (fire)
+                {
+                    // Ash, stones around the ember bed and two charred sticks.
+                    for (int j=0;j<12;j++)
+                    {
+                        int x=23+(int)Math.Round(Math.Cos(j*Math.PI/6)*11);
+                        int y=19+(int)Math.Round(Math.Sin(j*Math.PI/6)*6);
+                        Span(x-1,y+1,4,soil[1]);
+                        Span(x-1,y,3,stone[2]);Span(x-1,y-1,2,stone[4+N(2)]);
+                    }
+                    Stroke(9,26,15,23,soil[1],2);
+                    Stroke(9,25,15,22,wood[4],2);
+                    Stroke(7,22,13,24,soil[2],2);
+                    Dot(13,23,wood[5]);
+                    return;
+                }
+                // Two loops of old line run into the actual mooring.
+                for(int pass=0;pass<2;pass++)
+                {
+                    for(int j=0;j<2;j++)
+                    for(int i=0;i<36;i++)
+                    {
+                        int x=14+(int)Math.Round(Math.Cos(i*Math.PI/18)*(6-2*j));
+                        int y=24+(int)Math.Round(Math.Sin(i*Math.PI/18)*(4-2*j));
+                        Span(x,y+1-pass,2,pass==0 ? soil[1] : wood[i%4==0 ? 3 : 5]);
+                    }
+                    Stroke(12,23-pass,20,20-pass,pass==0 ? soil[1] : wood[5],2);
+                }
             }
 
             // A quiet, cool horizontal weave. Long broken reflections belong
