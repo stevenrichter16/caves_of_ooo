@@ -1,3 +1,7 @@
+## December 17 · Check the walls from inside
+
+A nearby fitting reports the boundary around the viewer. A missing panel or open door is reported only when closing that visible square would bound the observed floor. Corners matter. Chests and people cannot complete the wall. No saved home rating, roof, visitor rights, route approval or change to machine dependencies. [Boundary check](Verification/MachineSystems/HousingBoundary20261217/README.md).
+
 ## December 17 · A workshop against stone
 
 A straight face of three visible solid stone walls can back the bench, awning, camp box or chest. Preserve the working side and recheck after placement callbacks. Open aligned home thresholds can serve a walkable kit. Solid storage still needs a visible detour and clear landings. This changes layout choices for existing equipment. Machine acceptance, overhead cover, security and worker permissions are unchanged. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).

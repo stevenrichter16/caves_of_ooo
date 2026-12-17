@@ -39,6 +39,103 @@ namespace CavesOfOoo.Tests
         void Light(Entity hearth) { hearth.GetPart<FuelPart>().FuelMass = 10; hearth.GetPart<ThermalPart>().Temperature = 450; }
         List<Entity> Held() => Zone.GetReadOnlyEntities().Where(HeldFixtureActions.IsPlayerHeld).ToList();
 
+        const string EnclosedRoom = "Walls enclose this space.";
+        const string GapNorthwest = "Gap in the wall to the northwest.";
+        const string NorthOpen = "Open doorway to the north.";
+
+        string HousingLine(Entity fitting, bool menu = false)
+        {
+            var part = fitting.GetPart<PackableFixturePart>();
+            var context = new DescribeContext { Viewer = Actor, Owner = fitting, Zone = Zone, Cell = Zone.GetEntityCell(fitting), Full = true };
+            if (!menu) return part.DescribeState(context) ?? "";
+            var lines = new List<string>();
+            part.AppendMenuStatus(context, lines);
+            return string.Join("\n", lines);
+        }
+
+        static void NoRoomClaim(string line)
+        {
+            StringAssert.DoesNotContain(EnclosedRoom, line);
+            StringAssert.DoesNotContain("Gap in the wall", line);
+            StringAssert.DoesNotContain("Open doorway", line);
+        }
+
+        [TestCase("complete")] [TestCase("corner")] [TestCase("two")]
+        [TestCase("crate")] [TestCase("blind")] [TestCase("unexplored")]
+        [TestCase("loose")] [TestCase("second gap")] [TestCase("blind floor")]
+        public void HousingBoundaryAtBenchUsesAllEightDirections(string state)
+        {
+            RevealPanelSite();
+            var bench = Standing("CampBench", "south");
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, -1));
+            var panel = Standing("TimberWallPanel", "north");
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, 1));
+            NoRoomClaim(HousingLine(bench));
+            bool gap = state is "corner" or "crate" or "two" or "loose" or "second gap";
+            for (int x = -2; x <= 2; x++)
+            for (int y = -2; y <= 2; y++)
+            {
+                if (Math.Max(Math.Abs(x), Math.Abs(y)) != 2 || x == 0 && y == -2) continue;
+                if (gap && x == -2 && y == -2 || state == "two" && x == -1 && y == -2
+                    || state == "second gap" && x == 2 && y == 2) continue;
+                Place("StoneWall", AX + x, AY + y);
+            }
+            if (state == "crate") Place("BaseChest", AX - 2, AY - 2);
+            if (state == "loose") Place("TimberWallPanel", AX - 2, AY - 2);
+            if (state == "blind") Zone.GetCell(AX + 2, AY).IsVisible = false;
+            if (state == "unexplored") Zone.GetCell(AX + 2, AY).Explored = false;
+            if (state == "blind floor") Zone.GetCell(AX + 1, AY).IsVisible = false;
+            foreach (bool menu in new[] { false, true })
+            {
+                string line = HousingLine(bench, menu);
+                if (state == "complete") StringAssert.Contains(EnclosedRoom, line);
+                else if (state is "corner" or "loose" or "crate") StringAssert.Contains(GapNorthwest, line);
+                else NoRoomClaim(line);
+            }
+            NoRoomClaim(HousingLine(panel)); // The panel is two squares away.
+            NoRoomClaim(HousingLine(Carry("CampBench")));
+            Assert.False(Zone.GetCell(AX, AY).IsInterior);
+        }
+
+        [Test] public void HousingBoundaryFollowsTheDoorAndTheViewer()
+        {
+            RevealPanelSite();
+            var door = Standing("HingedTimberDoor", "north");
+            for (int x = -1; x <= 1; x++)
+            for (int y = -1; y <= 1; y++)
+                if (x != 0 || y > 0) Place("SandstoneWall", AX + x, AY + y);
+            FieldOfView.Compute(Zone, AX, AY, 8);
+            StringAssert.Contains(NorthOpen, HousingLine(door, true));
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            FieldOfView.Compute(Zone, AX, AY, 8);
+            StringAssert.Contains(EnclosedRoom, HousingLine(door));
+            Assert.True(Act(door, DoorPart.OpenCommand));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, -1));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 0, -1));
+            FieldOfView.Compute(Zone, AX, AY - 2, 8);
+            NoRoomClaim(HousingLine(door));
+            Assert.True(Act(door, DoorPart.CloseCommand));
+            FieldOfView.Compute(Zone, AX, AY - 2, 8);
+            NoRoomClaim(HousingLine(door, true));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void HousingBoundaryAvoidsInventingAGapInAPassage(bool withDoor)
+        {
+            RevealPanelSite();
+            var bench = Standing("CampBench", "south");
+            if (withDoor) Standing("HingedTimberDoor", "north");
+            for (int y = -4; y <= 2; ++y)
+            {
+                Place("StoneWall", AX - 1, AY + y);
+                Place("StoneWall", AX + 1, AY + y);
+            }
+            Place("StoneWall", AX, AY + 2);
+            FieldOfView.Compute(Zone, AX, AY, 8);
+            if (withDoor) StringAssert.Contains(NorthOpen, HousingLine(bench, true));
+            else NoRoomClaim(HousingLine(bench));
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void HousingRoomBuildingFromInsideLeavesTheSameUsefulWorkshop(bool rock)
         {
@@ -86,9 +183,13 @@ namespace CavesOfOoo.Tests
             var door = Fit("HingedTimberDoor", 0, -1, "north");
             Assert.AreEqual(rock ? 11 : 16, Held().Count);
             var bench = Fit("CampBench", 0, 0, "south");
+            StringAssert.Contains(NorthOpen, HousingLine(bench));
             Go(0, -1);
             Assert.True(Act(door, DoorPart.CloseCommand));
             Assert.False(MovementSystem.TryMove(Actor, Zone, 0, -1));
+            Go(0, 0);
+            StringAssert.Contains(EnclosedRoom, HousingLine(bench, true));
+            Go(0, -1);
             Assert.True(Act(door, DoorPart.OpenCommand));
             Go(0, -3);
             Assert.True(Held().Contains(bench));

@@ -1,3 +1,7 @@
+## December 17 · Check the walls from inside
+
+The local wall readout uses live sight and positions after loading. The first pass missed the closed door because it looked at the furniture solid flag. The reader now uses the same door state as movement. Next compare a covered bench to a courtyard and a closed room. Keep the corner-placement explanation, build targeting and two named travel destinations on the list. [Boundary check](Verification/MachineSystems/HousingBoundary20261217/README.md).
+
 ## December 17 · A workshop against stone
 
 At Sill a bench, box and working north door fit both perimeters. Stone saved five panels and nine building and walking turns. The traveler made a condenser and walked through a missing corner. Opening the door alone did not make that corner replaceable. The player had to lift the adjoining panel, replace the corner and restore its neighbor. Next show the gap without disclosing hidden terrain. Keep the actual detour check. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).

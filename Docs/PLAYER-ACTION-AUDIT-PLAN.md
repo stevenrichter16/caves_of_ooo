@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Check the walls from inside
+
+A closed door hid the ground beyond while the traveler could still walk out through a missing corner. Use C or Examine on your nearby fitting for a direction when a single visible opening explains the gap. A hallway, unseen flank or open yard should not suggest a panel. The reader makes no promise of a safe placement. [Boundary check](Verification/MachineSystems/HousingBoundary20261217/README.md).
+
 ## December 17 · A workshop against stone
 
 A working bench fit against timber and failed against a continuous stone wall. Compact equipment now accepts a suitable stone face. In a narrow shed, building the bench before or after the through door also works. Compared stock, working sides, blocked approaches, disappearing support, exits, two Continue cycles and an actual recipe. Lifting a neighboring panel still matters for repairing a hard-to-see corner. A visible explanation remains open. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).

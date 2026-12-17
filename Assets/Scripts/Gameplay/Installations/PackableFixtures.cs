@@ -226,7 +226,12 @@ namespace CavesOfOoo.Core
                 && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed)
                 || ((FishingKind || Kind == CampKinds.Trough) && ParentEntity?.SpatialZone == null)) return null;
             string fixture = HeldFixtureReader.Describe(ParentEntity, this);
-            if (Kind != CampKinds.Box) return fixture;
+            if (Kind != CampKinds.Box)
+            {
+                if (context?.Full == true && HeldFixtureReader.Boundary(context, ParentEntity) is string line)
+                    return fixture == null ? line : line + "\n" + fixture;
+                return fixture;
+            }
             var rows = new List<string>();
             AppendMenuStatus(context, rows);
             if (rows.Count == 0) return fixture;
@@ -237,6 +242,7 @@ namespace CavesOfOoo.Core
         public void AppendMenuStatus(DescribeContext context, List<string> lines)
         {
             var box = ParentEntity;
+            if (HeldFixtureReader.Boundary(context, box) is string line) lines.Add(line);
             var zone = context.Zone;
             if (Kind != CampKinds.Box || context.Viewer?.HasTag("Player") != true || !FieldSitePart.StandingBox(box, zone)) return;
             if (PorterMealCache.Describe(context.Viewer, box, zone) is string meal) lines.Add(meal);

@@ -34,6 +34,134 @@ namespace CavesOfOoo.Core
             return null; // standing but no longer held: an ordinary object of the zone, so no extra line
         }
 
+        enum Edge { Unknown, Floor, OpenDoor, Wall }
+
+        // Describe a visible boundary around the viewer, never the contents
+        // on the far side of the examined fitting. This grants no protection.
+        internal static string Boundary(DescribeContext context, Entity fitting)
+        {
+            var zone = context?.Zone;
+            if (zone == null || context.Viewer?.HasTag("Player") != true || fitting == null
+                || !HeldFixtureActions.IsPlayerHeld(fitting)) return null;
+            var here = zone.GetEntityCell(context.Viewer);
+            var there = zone.GetEntityCell(fitting);
+            if (!RouteWorkMenu.Visible(here) || !RouteWorkMenu.Visible(there)
+                || Math.Max(Math.Abs(here.X - there.X), Math.Abs(here.Y - there.Y)) > 1
+                || !WorldResourceActions.DisclosedGroundOccupant(fitting, zone, there)) return null;
+
+            var edges = new Dictionary<Cell, Edge>();
+            Edge Read(Cell cell)
+            {
+                if (!RouteWorkMenu.Visible(cell)) return Edge.Unknown;
+                if (edges.TryGetValue(cell, out var cached)) return cached;
+                var result = Edge.Floor;
+                foreach (var e in cell.Occupants)
+                {
+                    if (e.HasTag("Creature") || e.GetPart<DestructiblePart>()?.Gone == true
+                        || !WorldResourceActions.DisclosedGroundOccupant(e, zone, cell)) continue;
+                    bool fitted = PackableFixturePart.IsStructure(e)
+                        && e.GetPart<InstallablePart>()?.State == InstallablePart.Installed;
+                    if (fitted && PackableFixturePart.IsDoorway(e) && e.GetPart<DoorPart>() is DoorPart door)
+                    {
+                        // DoorPart controls passage independently of PhysicsPart.Solid.
+                        if (door.IsClosed) return edges[cell] = Edge.Wall;
+                        result = Edge.OpenDoor;
+                        continue;
+                    }
+                    else if (!(e.HasTag("Wall") && (fitted || e.GetPart<MaterialPart>()?.MaterialID == "Stone"))) continue;
+                    if (e.GetPart<PhysicsPart>() is { Solid: true, Takeable: false })
+                    {
+                        result = Edge.Wall;
+                        break;
+                    }
+                }
+                return edges[cell] = result;
+            }
+
+            // Follow all eight legal step directions. Any unseen edge, zone
+            // limit or work limit is unresolved, never a substitute for a wall.
+            const int floorLimit = 64;
+            var path = new Dictionary<Cell, Cell>();
+            var frontier = new Queue<Cell>();
+            Cell Leak(Cell close)
+            {
+                path.Clear();
+                frontier.Clear();
+                path.Add(here, null);
+                frontier.Enqueue(here);
+                while (frontier.Count > 0)
+                {
+                    var cell = frontier.Dequeue();
+                    for (int dx = -1; dx <= 1; ++dx)
+                    for (int dy = -1; dy <= 1; ++dy)
+                    {
+                        var next = zone.GetCell(cell.X + dx, cell.Y + dy);
+                        if (next == null) return cell;
+                        if (next == close || path.ContainsKey(next)) continue;
+                        var edge = Read(next);
+                        if (edge == Edge.Wall) continue;
+                        if (edge == Edge.Unknown || path.Count >= floorLimit) return cell;
+                        path.Add(next, cell);
+                        frontier.Enqueue(next);
+                    }
+                }
+                return null;
+            }
+
+            if (Read(here) != Edge.Floor) return null;
+            var leak = Leak(null);
+            if (leak == null) return "Walls enclose this space.";
+
+            // A single missing piece must be on this first path out. Only
+            // name it if closing it alone proves the whole remaining boundary.
+            var openings = new List<Cell>();
+            for (var at = leak; at != here; at = path[at])
+            {
+                int walls = 0;
+                if (Read(zone.GetCell(at.X - 1, at.Y)) == Edge.Wall) walls++;
+                if (Read(zone.GetCell(at.X + 1, at.Y)) == Edge.Wall) walls++;
+                if (Read(zone.GetCell(at.X, at.Y - 1)) == Edge.Wall) walls++;
+                if (Read(zone.GetCell(at.X, at.Y + 1)) == Edge.Wall) walls++;
+                if (walls >= 2) openings.Add(at);
+            }
+            bool OutsideVisible(Cell gap)
+            {
+                for (int x = gap.X - 1; x <= gap.X + 1; ++x)
+                for (int y = gap.Y - 1; y <= gap.Y + 1; ++y)
+                {
+                    var beyond = zone.GetCell(x, y);
+                    if (beyond != null && beyond != gap && !path.ContainsKey(beyond) && Read(beyond) == Edge.Floor)
+                        return true;
+                }
+                return false;
+            }
+
+            string Direction(Cell cell) => SoundingRodPart.Bearing(cell.X - here.X, cell.Y - here.Y);
+            // In a long passage many squares might divide the floor. Prefer
+            // the actual door closest to the viewer over a guessed opening.
+            for (int i = openings.Count - 1; i >= 0; --i)
+            {
+                var at = openings[i];
+                if (Read(at) == Edge.OpenDoor && Leak(at) == null && OutsideVisible(at))
+                    return "Open doorway to the " + Direction(at) + ".";
+            }
+            Cell gap = null;
+            foreach (var at in openings)
+            {
+                if (Read(at) != Edge.Floor || Leak(at) != null || !OutsideVisible(at)) continue;
+                // At a missing corner the same two walls flank the inside
+                // square. The real corner has the viewer on the inner diagonal.
+                int dx = (Read(zone.GetCell(at.X + 1, at.Y)) == Edge.Wall ? 1 : 0)
+                    - (Read(zone.GetCell(at.X - 1, at.Y)) == Edge.Wall ? 1 : 0);
+                int dy = (Read(zone.GetCell(at.X, at.Y + 1)) == Edge.Wall ? 1 : 0)
+                    - (Read(zone.GetCell(at.X, at.Y - 1)) == Edge.Wall ? 1 : 0);
+                if (dx != 0 && dy != 0 && !path.ContainsKey(zone.GetCell(at.X + dx, at.Y + dy))) continue;
+                if (gap != null) return null;
+                gap = at;
+            }
+            return gap == null ? null : "Gap in the wall to the " + Direction(gap) + ".";
+        }
+
         /// <summary>One cluster of things the player keeps standing in one zone: a position, a count and the oldest set-down tick.</summary>
         public sealed class HeldPlace
         {

@@ -1,3 +1,7 @@
+## December 17 · Check the walls from inside
+
+The traveler can notice the opening in a wall, walk through and check the same workshop on return. Use the actual placed boundary and the viewer’s position. Unseen edges cannot certify enclosure. A door and a roof serve separate purposes. [Boundary check](Verification/MachineSystems/HousingBoundary20261217/README.md).
+
 ## December 17 · A workshop against stone
 
 The player can save timber by using a suitable natural wall. Matched Sill workshops left the same bench, box and output. Opening a door and walking through a missing corner are distinct approaches. A shut door alone cannot certify a room, let alone a loaded route. [Workshop comparison](Verification/MachineSystems/HousingRoom20261217/README.md).
