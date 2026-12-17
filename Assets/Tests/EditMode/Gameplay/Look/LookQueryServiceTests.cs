@@ -158,7 +158,9 @@ namespace CavesOfOoo.Tests
             zone.AddEntity(marlback, 11, 10);
 
             Assert.IsTrue(marlback.ApplyEffect(new PoisonedEffect(5, "1d3")));
-            Assert.IsTrue(marlback.ApplyEffect(new BurningEffect(2f)));
+            var burning = new BurningEffect(2f);
+            StringAssert.Contains("fire intensity 2", EffectDescriber.Describe(burning));
+            Assert.IsTrue(marlback.ApplyEffect(burning));
 
             LookSnapshot snapshot = LookQueryService.BuildSnapshot(player, zone, 11, 10);
 
@@ -166,8 +168,9 @@ namespace CavesOfOoo.Tests
                 "an Afflicted header precedes the effect lines");
             Assert.IsTrue(snapshot.DetailLines.Any(l => l.Contains("Poisoned") && l.Contains("1d3")),
                 "poison line carries the live dice");
-            Assert.IsTrue(snapshot.DetailLines.Any(l => l.Contains("ablaze") && l.Contains("2")),
-                "burning line carries the live intensity");
+            Assert.AreEqual(6, burning.Duration);
+            Assert.IsTrue(snapshot.DetailLines.Any(l => l.Contains("Burning") && l.Contains("6 turns left")),
+                "a live fire reports remaining time after the recipient's duration rules");
 
             // Budget-order pin (live finding: the FOCUS panel truncates on a
             // line budget — afflictions must come right after the vitals

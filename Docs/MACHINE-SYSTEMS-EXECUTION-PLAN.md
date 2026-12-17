@@ -1,3 +1,7 @@
+## December 16 · Stay clear until the dive ends
+
+A sky-sari marked the traveler during the hunted guest incident. Waiting was fatal. Returning drew a dive that could hit or miss. Staying away left 29 HP. Look now reports the active mark, and the immediate message explains when to move. 320 focused passes, one opt-in skip, private Mac and traveler copy. Public build remains fbe40f122. [Play record and screenshots](Verification/MachineSystems/CombatShadow20261216/README.md).
+
 ## December 16 · Who is safe under the cloth?
 
 Private Mac proof south of the First Tent. A real claim retained three pursuers and its expiry across a return. With one remaining pursuer in a controlled comparison the traveler defended the guest and kept one 40-dram payment after Continue. Empty legacy records kept peace and paid nothing. 688 focused passes and one opt-in skip. The public Mac remains at fbe40f122. The sky-sari shadow under the host is the next combat check. [Play record and screenshots](Verification/MachineSystems/CombatGuest20261216/README.md).

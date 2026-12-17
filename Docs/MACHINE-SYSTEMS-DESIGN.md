@@ -1,3 +1,7 @@
+## December 16 · Stay clear until the dive ends
+
+A visible danger on the ground should be readable even when an actor covers the sprite. Look and Examine now check the same marked position and overhead cover as a dive. The warning does not identify a hidden source. Machine dependencies and acceptance remain unchanged. [Play record and screenshots](Verification/MachineSystems/CombatShadow20261216/README.md).
+
 ## December 16 · Who is safe under the cloth?
 
 Guest-right protects the guest from hostile people. A host still has to judge the risk from people and wildlife. Explain that difference at the claim and on inspection. A rescue payment needs a real pursuit and a live oath. This changes no machine dependency or acceptance status. [Play record and screenshots](Verification/MachineSystems/CombatGuest20261216/README.md).

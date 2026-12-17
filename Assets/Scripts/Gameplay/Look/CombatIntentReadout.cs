@@ -1,7 +1,8 @@
 namespace CavesOfOoo.Core
 {
     /// <summary>Pure public combat state, shared by Look, Examine and the local
-    /// ray cue. Only current, visible physical owners may expose a commitment.</summary>
+    /// ray cue. Naming an attacker requires a visible owner. A visible shadow
+    /// is a sign on the ground even when its source is out of sight.</summary>
     public static class CombatIntentReadout
     {
         public static bool IsVisibleActor(Entity actor, Zone zone)
@@ -52,6 +53,7 @@ namespace CavesOfOoo.Core
         public static string ThreatLine(Zone zone, Cell cell)
         {
             if (!VisibleCell(zone, cell)) return null;
+            string shadow = DiveWarning(zone, cell);
             var actors = zone.GetReadOnlyEntitiesWithPart<CommittedMeleePart>();
             for (int i = 0; i < actors.Count; i++)
             {
@@ -59,11 +61,33 @@ namespace CavesOfOoo.Core
                 if (ThreatensVisibleCell(actor, zone, cell))
                 {
                     var intent = actor.GetPart<CommittedMeleePart>();
-                    return "In the path of " + actor.GetDisplayName() + "'s " + intent.AttackName
+                    string ray = "In the path of " + actor.GetDisplayName() + "'s " + intent.AttackName
                         + ". Step aside or interrupt the attack.";
+                    return shadow == null ? ray : shadow + " " + ray;
                 }
             }
-            return null;
+            return shadow;
+        }
+
+        private static string DiveWarning(Zone zone, Cell cell)
+        {
+            string warning = null;
+            var birds = zone.GetReadOnlyEntitiesWithPart<StoopPart>();
+            for (int i = 0; i < birds.Count; i++)
+            {
+                var bird = birds[i];
+                var dive = bird.GetPart<StoopPart>();
+                if (dive?.ParentEntity != bird || bird.SpatialZone != zone || zone.GetEntityCell(bird) == null
+                    || !dive.Shadows(zone, cell.X, cell.Y) || CombatSystem.IsDeathHandled(bird)
+                    || bird.GetStatValue("Hitpoints") <= 0) continue;
+                if (dive.Quarry?.HasTag("Player") == true && dive.Quarry.SpatialZone == zone)
+                {
+                    if (zone.GetEntityCell(dive.Quarry) == cell) return "Dive shadow! Move off this spot and stay clear until it passes.";
+                    warning = "Dive shadow. Stay clear until it passes.";
+                }
+                else if (warning == null) warning = "Dive shadow. The dive is aimed at someone else.";
+            }
+            return warning;
         }
 
         private static CommittedMeleePart CurrentIntent(Entity actor, Zone zone)

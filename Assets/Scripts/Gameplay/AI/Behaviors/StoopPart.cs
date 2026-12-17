@@ -108,7 +108,9 @@ namespace CavesOfOoo.Core
                 || ShadePart.CoversFromAbove(zone, zone.GetEntityCell(self))) return false;
             MarkX = cell.X; MarkY = cell.Y; MarkZone = zone.ZoneID; Quarry = target;
             Countdown = Math.Max(1, ShadowTurns);
-            MessageLog.Add(target.HasTag("Player") ? "A shadow crosses you." : "A shadow crosses " + target.GetDisplayName() + ".");
+            MessageLog.AddObserved(target, target.HasTag("Player")
+                ? "A shadow crosses you. Move off this spot and stay clear until the dive ends."
+                : "A shadow crosses " + target.GetDisplayName() + ".");
             Record("StoopMarked", target, null);
             ZoneRenderHooks.MarkCellDirty(MarkX, MarkY, "stoop");
             return true;
@@ -131,21 +133,43 @@ namespace CavesOfOoo.Core
             var victim = Quarry;
             bool there = victim != null && victim.SpatialZone == zone && zone.GetEntityCell(victim) is Cell c
                 && c.X == MarkX && c.Y == MarkY && victim.GetStatValue("Hitpoints") > 0;
-            if (ShadePart.CoversFromAbove(zone, zone.GetCell(MarkX, MarkY)))
+            var mark = zone.GetCell(MarkX, MarkY);
+            bool playerTarget = victim?.HasTag("Player") == true && victim.SpatialZone == zone;
+            bool seen = mark?.IsVisible == true || (there && playerTarget);
+            if (!seen && playerTarget) MessageLog.Add("The dive is over.");
+            if (ShadePart.CoversFromAbove(zone, mark))
             {
                 Record("StoopMissed", victim, "overhead-cover");
-                MessageLog.Add(self.GetDisplayName() + " breaks off its dive at the cover.");
+                if (seen) MessageLog.Add("The dive breaks off at the cover.");
             }
             else if (LandBeside(zone, MarkX, MarkY) && there)
             {
                 Record("StoopHit", victim, null);
-                MessageLog.Add(self.GetDisplayName() + " drops out of the sky onto " + victim.GetDisplayName() + "!");
+                if (seen)
+                {
+                    string who = MessageLog.CanObserve(self) ? self.GetDisplayName() : "Something";
+                    MessageLog.Add(MessageLog.CanObserve(victim)
+                        ? who + " drops out of the sky onto " + victim.GetDisplayName() + "!"
+                        : who + " dives at the shadow!");
+                }
                 CombatSystem.PerformCommittedMeleeAttack(self, victim, zone, rng ?? new Random(), DamagePercent);
             }
             else
             {
                 Record("StoopMissed", victim, there ? "no-landing" : "moved");
-                MessageLog.Add(self.GetDisplayName() + " drops out of the sky and its talons close on empty ground.");
+                if (seen)
+                {
+                    string result = "The dive misses. The shadow clears.";
+                    if (there) result = "There is no room to land. The dive misses.";
+                    else if (mark != null)
+                    {
+                        bool occupied = false;
+                        foreach (var actor in mark.Occupants)
+                            if (actor.HasTag("Creature") && MessageLog.CanObserve(actor)) { occupied = true; break; }
+                        if (!occupied) result = "Talons close on empty ground. The shadow clears.";
+                    }
+                    MessageLog.Add(result);
+                }
             }
             ZoneRenderHooks.MarkCellDirty(MarkX, MarkY, "stoop");
             Clear();

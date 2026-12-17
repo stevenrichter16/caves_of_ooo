@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-In the same incident a shadow crosses the traveler. Compare waiting, moving away and stepping back onto the shadow after Continue. The marked ground is hard to see under the player. Check Look and the immediate warning, without identifying hidden quarry or birds. Keep a later check for a refused target in Rend Armor.
+Check a refused target in an adjacent skill such as Rend Armor. Compare the intended result, actual effect, cost and explanation. Revisit a separate reputation message at the cap after a combat rescue.
+
+## December 16 · Stay clear until the dive ends
+
+**Attempt.** Read the danger underfoot after Continue. **Before.** The traveler hid the shadow and Look showed only thirst. **Change.** The new message says to move off and stay clear. The current tile warning stays on the mark, clears after the dive and respects visibility. **Example.** East twice left 29 HP. Waiting was fatal. Stepping back drew the dive, including one miss. **Coverage.** Both bird types tested natively. Ordinary bird in private play, a fresh mark, Continue, separate traveler copy and 320 focused passes with one opt-in skip. The old fire test now checks preview intensity and applied duration separately. [Play record and screenshots](Verification/MachineSystems/CombatShadow20261216/README.md).
 
 ## December 16 · Who is safe under the cloth?
 

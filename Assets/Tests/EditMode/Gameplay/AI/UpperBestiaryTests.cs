@@ -126,6 +126,103 @@ namespace CavesOfOoo.Tests
             Assert.False(stoop.IsAloft);
         }
 
+        [TestCase("SkySari")]
+        [TestCase("OldSkySari")]
+        public void LookWarnsOnTheMarkedSquareEvenWhenTheBirdIsHidden(string blueprint)
+        {
+            var bird = f.Factory.CreateEntity(blueprint);
+            Assert.True(f.Zone.AddEntity(bird, 10, 10));
+            var you = f.Target(14, 10);
+            var mark = f.Zone.GetEntityCell(you);
+            mark.IsVisible = mark.Explored = true;
+            var stoop = bird.GetPart<StoopPart>();
+            MessageLog.Clear();
+            Assert.True(stoop.TryAct(you, f.Zone, new FixedRandom(), true));
+            var snapshot = LookQueryService.BuildSnapshot(you, f.Zone, 14, 10);
+            StringAssert.Contains("Move off", string.Join(" ", MessageLog.GetRecent(3)));
+            StringAssert.Contains("Move off", snapshot.DetailLines[0]);
+            StringAssert.DoesNotContain(bird.GetDisplayName(), snapshot.DetailLines[0]);
+            int before = stoop.Countdown;
+            mark.IsVisible = false;
+            Assert.IsNull(CombatIntentReadout.ThreatLine(f.Zone, mark));
+            mark.IsVisible = true;
+            Assert.True(f.Zone.MoveEntity(you, 15, 10));
+            var next = f.Zone.GetEntityCell(you);
+            next.IsVisible = next.Explored = true;
+            Assert.IsNull(CombatIntentReadout.ThreatLine(f.Zone, next));
+            StringAssert.Contains("Stay clear", CombatIntentReadout.ThreatLine(f.Zone, mark));
+            mark.IsInterior = true;
+            Assert.IsNull(CombatIntentReadout.ThreatLine(f.Zone, mark));
+            mark.IsInterior = false;
+            Assert.True(f.Zone.MoveEntity(you, 14, 10));
+            StringAssert.Contains("Move off", CombatIntentReadout.ThreatLine(f.Zone, mark));
+            Assert.AreEqual(before, stoop.Countdown);
+            while (stoop.IsAloft) Assert.True(stoop.AdvancePending(f.Zone, new FixedRandom()));
+            Assert.IsNull(CombatIntentReadout.ThreatLine(f.Zone, mark));
+        }
+
+        [Test] public void AVisibleShadowDoesNotNameHiddenParticipantsOrThreatenAReplacement()
+        {
+            var bird = Bird();
+            var quarry = f.Actor(14, 10, skills: "");
+            var player = f.Target(15, 10);
+            var mark = f.Zone.GetEntityCell(quarry);
+            var stoop = bird.GetPart<StoopPart>();
+            MessageLog.Clear();
+            Assert.True(stoop.TryAct(quarry, f.Zone, new FixedRandom(), true));
+            Assert.IsNull(CombatIntentReadout.ThreatLine(f.Zone, mark));
+            Assert.IsEmpty(MessageLog.GetRecent(5));
+            Assert.True(f.Zone.MoveEntity(quarry, 14, 11));
+            Assert.True(f.Zone.MoveEntity(player, 14, 10));
+            mark.IsVisible = mark.Explored = true;
+            string warning = CombatIntentReadout.ThreatLine(f.Zone, mark);
+            StringAssert.Contains("shadow", warning);
+            StringAssert.DoesNotContain("Move off", warning);
+            StringAssert.DoesNotContain(quarry.GetDisplayName(), warning);
+            int hp = player.GetStatValue("Hitpoints");
+            while (stoop.IsAloft) Assert.True(stoop.AdvancePending(f.Zone, new FixedRandom()));
+            Assert.AreEqual(hp, player.GetStatValue("Hitpoints"));
+            string log = string.Join(" ", MessageLog.GetRecent(5));
+            StringAssert.DoesNotContain("empty ground", log);
+            StringAssert.DoesNotContain(bird.GetDisplayName(), log);
+            StringAssert.DoesNotContain(quarry.GetDisplayName(), log);
+        }
+
+        [Test] public void AHiddenLandingSiteCannotReportNewShelterToAMovedQuarry()
+        {
+            var bird = Bird();
+            var player = f.Target(14, 10);
+            var mark = f.Zone.GetEntityCell(player);
+            var stoop = bird.GetPart<StoopPart>();
+            Assert.True(stoop.TryAct(player, f.Zone, new FixedRandom(), true));
+            Assert.True(f.Zone.MoveEntity(player, 15, 10));
+            mark.IsVisible = false;
+            mark.IsInterior = true;
+            MessageLog.Clear();
+            while (stoop.IsAloft) Assert.True(stoop.AdvancePending(f.Zone, new FixedRandom()));
+            string log = string.Join(" ", MessageLog.GetRecent(3));
+            StringAssert.DoesNotContain("cover", log);
+            StringAssert.DoesNotContain(bird.GetDisplayName(), log);
+        }
+
+        [Test] public void ShadowAndLashOnOneSquareKeepBothWarnings()
+        {
+            using (var scene = new CombatIntentFixture())
+            {
+                var bird = scene.Core.Factory.CreateEntity("SkySari");
+                Assert.True(scene.Zone.AddEntity(bird, 15, 10));
+                scene.Begin();
+                var mark = scene.Zone.GetEntityCell(scene.Player);
+                var stoop = bird.GetPart<StoopPart>();
+                Assert.True(stoop.TryAct(scene.Player, scene.Zone, new FixedRandom(), true));
+                StringAssert.Contains("Move off", scene.ThreatLine(mark));
+                StringAssert.Contains("lash", scene.ThreatLine(mark));
+                scene.Zone.RemoveEntity(bird);
+                StringAssert.DoesNotContain("shadow", scene.ThreatLine(mark));
+                StringAssert.Contains("lash", scene.ThreatLine(mark));
+            }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void AStoopNeedsOpenSkyAtLaunchAndOverItsQuarry(bool coverBird)
@@ -233,6 +330,8 @@ namespace CavesOfOoo.Tests
         [Test] public void SteppingOutOfTheShadowLeavesItsTalonsOnEmptyGround()
         {
             var bird = Bird(); var you = f.Target(14, 10); var stoop = bird.GetPart<StoopPart>();
+            var mark = f.Zone.GetEntityCell(you);
+            mark.IsVisible = mark.Explored = true;
             int hp = you.GetStatValue("Hitpoints");
             Assert.True(stoop.TryAct(you, f.Zone, new FixedRandom(), true));
             stoop.AdvancePending(f.Zone, new FixedRandom());

@@ -1,3 +1,7 @@
+## December 16 · Stay clear until the dive ends
+
+South of the First Tent the player can inspect the shadow underfoot, step off it and check when it clears. Stepping away and immediately returning can still be fatal. This is a combat cue change. All 45 acceptance states remain unchanged. [Play record and screenshots](Verification/MachineSystems/CombatShadow20261216/README.md).
+
 ## December 16 · Who is safe under the cloth?
 
 At the southern edge of the First Tent, a pursuer turned from the guest to the host while a snake in the same position attacked the guest. The arrival notice and Look now support that decision. One resolved pursuit paid 40 drams once, including across Continue. The separate salt-carrier job and all 45 acceptance states are unchanged. [Play record and screenshots](Verification/MachineSystems/CombatGuest20261216/README.md).
