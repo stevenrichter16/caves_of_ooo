@@ -1,8 +1,8 @@
 namespace CavesOfOoo.Core
 {
     /// <summary>
-    /// Confused: penalizes DV and Agility. NPCs may move randomly.
-    /// Does not stack (rejects duplicate).
+    /// Confusion penalizes dodge and Agility without redirecting movement.
+    /// Fresh vapor can renew the duration of the existing penalty.
     /// </summary>
     public class ConfusedEffect : Effect
     {
@@ -19,24 +19,25 @@ namespace CavesOfOoo.Core
             Duration = duration;
         }
 
-        public override bool CanApply(Entity target)
-        {
-            // Cannot stack confusion
-            var sep = target.GetPart<StatusEffectsPart>();
-            if (sep != null && sep.HasEffect<ConfusedEffect>())
-                return false;
-            return true;
-        }
+        // Only an incoming breath may renew the timer. Ordinary hits retain
+        // their existing duplicate rejection, including after loading a save.
+        private bool _renewFromVapor;
+        internal static ConfusedEffect FromVapor(int duration) =>
+            new ConfusedEffect(duration) { _renewFromVapor = true };
+
+        public override bool CanApply(Entity target) =>
+            _renewFromVapor || !target.HasEffect<ConfusedEffect>();
 
         public override void OnApply(Entity target)
         {
+            _renewFromVapor = false;
             var dv = target.GetStat("DV");
             if (dv != null)
                 dv.Penalty += DV_PENALTY;
             var agi = target.GetStat("Agility");
             if (agi != null)
                 agi.Penalty += AGI_PENALTY;
-            ReportOnset(target, target.GetDisplayName() + " is confused!");
+            ReportObservedOnset(target, target.HasTag("Player") ? "You are confused!" : target.GetDisplayName() + " is confused!");
         }
 
         public override void OnRemove(Entity target)
@@ -47,19 +48,18 @@ namespace CavesOfOoo.Core
             var agi = target.GetStat("Agility");
             if (agi != null)
                 agi.Penalty -= AGI_PENALTY;
-            ReportRemoval(target.GetDisplayName() + " is no longer confused.");
+            ReportObservedRemoval(target, target.HasTag("Player") ? "You are no longer confused." : target.GetDisplayName() + " is no longer confused.");
         }
 
         public override bool OnStack(Effect incoming)
         {
-            // Non-stacking: re-applying Confused is a no-op. CanApply already
-            // rejects a duplicate on the normal ApplyEffect path, but
-            // StatusEffectsPart.ApplyEffectInternal only consults CanApply
-            // when NOT forced -- ForceApplyEffect skips straight to the
-            // stacking loop. Without this override the base Effect.OnStack
-            // default (false = "don't absorb, add a second instance") would
-            // let a forced re-apply double the DV/Agility penalty. Mirrors
-            // HibernatingEffect's identical non-stacking guard.
+            // Never apply the penalties twice, even for a forced duplicate.
+            if (incoming is ConfusedEffect dose && dose._renewFromVapor
+                && Duration != DURATION_INDEFINITE && dose.Duration >= Duration)
+            {
+                Duration = dose.Duration;
+                JustApplied = Owner != null && TurnManager.Active?.CurrentActor == Owner;
+            }
             return true;
         }
 

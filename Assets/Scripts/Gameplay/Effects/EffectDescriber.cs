@@ -129,7 +129,13 @@ namespace CavesOfOoo.Core
                 case ParalyzedEffect pz:
                     return "Paralyzed - can't move or act" + ForTurns(pz.Duration) + ".";
                 case ConfusedEffect cf:
-                    return "Confused - staggers unpredictably" + ForTurns(cf.Duration) + ".";
+                {
+                    bool agility = cf.Owner == null || cf.Owner.GetStat("Agility") != null;
+                    bool dodge = cf.Owner == null || cf.Owner.GetStat("DV") != null;
+                    string penalty = agility && dodge ? " Lower Agility and dodge."
+                        : agility ? " Lower Agility." : dodge ? " Lower dodge." : "";
+                    return "Confused" + ForTurns(cf.Duration) + "." + penalty;
+                }
                 case RootedEffect rt:
                     return "Rooted" + ForTurns(rt.Duration) + " - cannot walk."
                         + (rt.Owner?.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true ? "" : " Can attack in place.");

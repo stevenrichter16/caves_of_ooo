@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Will a confused traveler follow my next step? Can I slip past a confused enemy? Compare what the condition reader says with actual control, defense and special behavior. Test repeat exposure, recovery or relief, then Continue. Keep the older spell showcase failures separate.
+After applying one absentmint leaf, why does the log announce recovery twice? Compare single and group cures, ordinary expiry and real re-exposure. Check every eligible item, actual costs and inventory, the next decision and Continue. Preserve distinct simultaneous events and avoid revealing hidden subjects.
+
+## December 16 · Can I walk out of confusion vapor?
+
+**Attempt.** Choose between walking out of confusion vapor and using a leaf. **Before.** Look promised unpredictable staggering. One cloud could report recovery and immediate onset with no break. Unobserved creatures could be named. **Fix.** Describe the actual Agility and dodge penalties, gate effect text by observation and refresh the existing effect on an accepted breath. **Example.** A traveler at 29 HP kept walking west with dodge 8 instead of 11 and returned to 11 after recovery. **Coverage.** A thrown bladder, controlled gas, natural expiry, cure and fresh Continue, with missing attributes, denied renewal, repeat applications and hidden targets checked natively. A single absentmint application still produces two recovery lines. [Play record, screenshots and limits](Verification/MachineSystems/CombatConfusion20261216/README.md).
 
 ## December 16 · Where will Glacial Wall leave a gap?
 

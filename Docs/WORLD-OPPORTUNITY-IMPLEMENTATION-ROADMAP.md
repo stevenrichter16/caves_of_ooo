@@ -1,3 +1,7 @@
+## December 16 · Can I walk out of confusion vapor?
+
+A nearby murmurpod burst can catch the traveler. You can still direct each step out of the cloud. Spend an absentmint leaf to clear confusion sooner, or save it and travel with lower defenses until the effect ends. Staying in vapor can refresh the penalty. [Play record, screenshots and limits](Verification/MachineSystems/CombatConfusion20261216/README.md).
+
 ## December 16 · Where will Glacial Wall leave a gap?
 
 At North Works a snake could pass between two sections of ice and spring a trap. Three sections broke sight and made the snake go around. Retreating without casting saved the cooldown and let the trap do the work. The preview describes where ice can form, without promising safety. [Play record, screenshots and limits](Verification/MachineSystems/CombatGlacialWall20261216/README.md).

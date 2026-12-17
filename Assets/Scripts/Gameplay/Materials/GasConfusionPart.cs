@@ -29,8 +29,9 @@ namespace CavesOfOoo.Core
             if (intake < 0) return false;
 
             int duration = BaseGas.Level * DURATION_PER_LEVEL;
-            target.GetPart<StatusEffectsPart>()?.RemoveEffect<ConfusedEffect>();
-            target.ApplyEffect(new ConfusedEffect(duration: duration), BaseGas.Creator, zone);
+            // A breath can be vetoed. Keep the current effect until it truly ends.
+            if (!target.ApplyEffect(ConfusedEffect.FromVapor(duration), BaseGas.Creator, zone))
+                return false;
 
             if (Diag.IsChannelEnabled("gas"))
                 Diag.Record("gas", "Applied", BaseGas.Creator, target,

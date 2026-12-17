@@ -1,3 +1,7 @@
+## December 16 · Can I walk out of confusion vapor?
+
+Confusion penalizes the attributes the affected actor has. Describe the penalty without claiming that ordinary movement becomes random or promising a fixed final dodge change. Continued exposure to vapor can renew a single timer through normal filters and vetoes, leaving longer confusion intact. Other sources retain their duplicate rules. Report the onset and actual recovery only to observers. [Play record, screenshots and limits](Verification/MachineSystems/CombatConfusion20261216/README.md).
+
 ## December 16 · Where will Glacial Wall leave a gap?
 
 A caster sees the three places ice could form in each direction. Read left and right facing the cast. A creature keeps its space. Stone on the approach stops the cast, while stone on the side clips one end. Aim uses visible body cells and resolution checks the live board again. When a wall enters, leaves, moves or changes shape, refresh sight for the stationary traveler on the next world frame. Ordinary actor movement still uses local painting. [Play record, screenshots and limits](Verification/MachineSystems/CombatGlacialWall20261216/README.md).
