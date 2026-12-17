@@ -325,6 +325,21 @@ namespace CavesOfOoo.Skills
         }
 
         /// <summary>
+        /// For abilities whose entire action is applying one effect to the caster.
+        /// An accepted refresh counts. A refusal leaves the turn and cooldown free.
+        /// Movement and attacks with secondary effects have their own costs.
+        /// </summary>
+        protected bool TryApplySelfEffect(SkillEventContext ctx, Effect effect, string abilityName)
+        {
+            var actor = ctx.Attacker;
+            if (actor.ApplyEffect(effect, actor, ctx.Zone)) return true;
+            EmitSkillRejectedDiag(ctx, "buff_refused");
+            if (actor.HasTag("Player"))
+                MessageLog.Add(abilityName + " did not take effect. You can still act.");
+            return false;
+        }
+
+        /// <summary>
         /// Emit a per-skill <c>skill/SkillRejected</c> diag record for
         /// each gate that bails inside <see cref="OnCommand"/> — no
         /// weapon equipped, no target adjacent, no direction supplied,

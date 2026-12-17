@@ -152,7 +152,14 @@ namespace CavesOfOoo.Core
                 case ShatterArmorEffect sa:
                     return "Armor shattered x" + sa.StackCount + " - protection reduced.";
                 case BerserkEffect bz:
-                    return "Berserk - lashing out at anything near" + ForTurns(bz.Duration) + ".";
+                {
+                    bool strength = bz.Owner == null || bz.Owner.GetStat("Strength") != null;
+                    bool dodge = bz.Owner == null || bz.Owner.GetStat("DV") != null;
+                    string modifiers = strength ? $" +{BerserkEffect.STR_BONUS} Strength" : "";
+                    if (dodge) modifiers += (strength ? ", " : " ") + $"-{BerserkEffect.DV_PENALTY} dodge";
+                    if (modifiers.Length > 0) modifiers += ".";
+                    return "Berserk" + ForTurns(bz.Duration) + "." + modifiers + " No forced attacks.";
+                }
 
                 case ParchedEffect pa:
                     return "Parched x" + pa.Stacks + " - -" + pa.Stacks

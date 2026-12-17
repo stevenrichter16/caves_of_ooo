@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Can I wait beside a friend while Berserk? Compare the description, actual control, Strength, dodge and remaining turns with an ordinary wait and a retreat. Check a refused effect, cooldown, observation and Continue.
+At the First Tent, can the traveler trust an offer of protection? Compare the actual guest, hostility, expiry, a refused offer, work credit and Continue. Verify the salt-carrier’s contradictory instructions against the clock and who is already protected. Compare other ways to receive guest-right before changing a shared rule.
+
+## December 16 · Can I wait beside a friend while Berserk?
+
+**Attempt.** Wait beside a recruit and choose where to step while Berserk. **Before.** Look implied an automatic attack. A hidden creature announced its frenzy. A controlled refusal could cost a turn and cooldown without applying anything. **Fix.** Show the stat trade and time left, check visibility at each boundary and charge only accepted self effects in Berserk, Hibernate and Hearthwarm. **Example.** Kesset held at 13 HP. Continue restored four turns, Strength 21 and dodge 9. After expiry they returned to 16 and 11. **Coverage.** Three authored variants, three controlled declines and retries, matched waits, simulated inputs, visible and hidden creatures, five outcome reloads and a separate traveler copy. No natural refusal found. Private Mac only. [Play record and screenshots](Verification/MachineSystems/CombatFrenzy20261216/README.md).
 
 ## December 16 · Did one leaf cure me twice?
 

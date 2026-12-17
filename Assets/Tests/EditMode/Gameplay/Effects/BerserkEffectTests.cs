@@ -23,6 +23,67 @@ namespace CavesOfOoo.Tests
             return e;
         }
 
+        [TestCase(5, " for 5 turns")]
+        [TestCase(1, " for 1 turn")]
+        [TestCase(Effect.DURATION_INDEFINITE, "")]
+        public void FocusDescribesTheModifiersAndControl(int duration, string time)
+        {
+            var effect = new BerserkEffect(duration);
+            string expected = "Berserk" + time + ". +5 Strength, -2 dodge. No forced attacks.";
+            Assert.AreEqual(expected, EffectDescriber.Describe(effect));
+            Assert.True(MakeFighter().ApplyEffect(effect));
+            Assert.AreEqual(expected, EffectDescriber.Describe(effect));
+        }
+
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(false, false)]
+        public void FocusOmitsMissingAttributes(bool strength, bool dodge)
+        {
+            var actor = MakeFighter();
+            if (!strength) actor.Statistics.Remove("Strength");
+            if (!dodge) actor.Statistics.Remove("DV");
+            var effect = new BerserkEffect();
+            Assert.True(actor.ApplyEffect(effect));
+            string text = EffectDescriber.Describe(effect);
+            Assert.AreEqual(strength, text.Contains("+5 Strength"));
+            Assert.AreEqual(dodge, text.Contains("-2 dodge"));
+            StringAssert.Contains("No forced attacks.", text);
+        }
+
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(false, false)]
+        [TestCase(true, true)]
+        public void VisibilityIsCheckedAtEachBoundary(bool start, bool end)
+        {
+            var actor = MakeFighter();
+            var zone = new Zone();
+            Assert.True(zone.AddEntity(actor, 4, 5));
+            var cell = zone.GetCell(4, 5);
+            cell.IsVisible = start;
+            Assert.True(actor.ApplyEffect(new BerserkEffect(), null, zone));
+            Assert.AreEqual(15, actor.GetStatValue("Strength"));
+            Assert.AreEqual(start ? 1 : 0, MessageLog.GetRecent(10).Count);
+            MessageLog.Clear();
+            cell.IsVisible = end;
+            actor.RemoveEffect<BerserkEffect>();
+            Assert.AreEqual(10, actor.GetStatValue("Strength"));
+            Assert.AreEqual(end ? 1 : 0, MessageLog.GetRecent(10).Count);
+        }
+
+        [TestCase(-1, 5)]
+        [TestCase(5, -1)]
+        public void RefreshDoesNotShortenAnIndefiniteEffect(int original, int incoming)
+        {
+            var actor = MakeFighter();
+            Assert.True(actor.ApplyEffect(new BerserkEffect(original)));
+            Assert.True(actor.ApplyEffect(new BerserkEffect(incoming)));
+            Assert.AreEqual(Effect.DURATION_INDEFINITE, actor.GetEffect<BerserkEffect>().Duration);
+            Assert.AreEqual(15, actor.GetStatValue("Strength"));
+            Assert.AreEqual(-2, actor.GetStatValue("DV"));
+        }
+
         [Test]
         public void Berserk_OnApply_AddsStrengthBonus_AndDVPenalty()
         {

@@ -20,10 +20,14 @@ namespace CavesOfOoo.Tests
         [TestCase("you's overload finds no conductors.","Your overload finds no conductors.")]
         [TestCase("you’s skin sears the marlback.","Your skin sears the marlback.")]
         [TestCase("you dies.","You die.")]
+        [TestCase("you calms from the frenzy.","You calm from the frenzy.")]
+        [TestCase("You kindles a gentle hearth aura.","You kindle a gentle hearth aura.")]
         public void PlayerLeadingClause_UsesSecondPerson(string before,string after)
         {string published=null;MessageLog.OnMessage=m=>published=m;MessageLog.Add(before);Assert.AreEqual(after,MessageLog.GetLast());Assert.AreEqual(after,published);}
         [TestCase("A marlback is confused!")][TestCase("You are already rested.")]
         [TestCase("Ressa applies sumpsieve pad.")]
+        [TestCase("A marlback calms from the frenzy.")]
+        [TestCase("Kesset kindles a gentle hearth aura.")]
         [TestCase("The keeper says, 'you is a stranger'.")][TestCase("\"you is unwelcome\"")]
         [TestCase("young moss is growing.")][TestCase("younger roots have spread.")]
         [TestCase("you is quoted lore.\nA second line.")][TestCase("Your sword falls to the ground.")]

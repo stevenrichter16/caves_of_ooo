@@ -1,3 +1,7 @@
+## December 16 · Can I wait beside a friend while Berserk?
+
+Berserk changes Strength and dodge while the player retains control. Show the actual modifiers and time left. For actions whose sole result is an effect on the caster, charge the turn and cooldown only when the effect starts or refreshes. Check perception separately when a creature enters and leaves the state. [Play record and screenshots](Verification/MachineSystems/CombatFrenzy20261216/README.md).
+
 ## December 16 · Did one leaf cure me twice?
 
 A remedy reports the item used. Each condition reports its own recovery once, when the original effect actually leaves. A second exposure can follow immediately. Report both events in order to someone able to see the patient. A bottle belongs to the drinker and only a player pack return needs a receipt. [Play record and screenshots](Verification/MachineSystems/CombatCure20261216/README.md).

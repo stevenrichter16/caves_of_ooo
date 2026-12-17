@@ -44,14 +44,13 @@ namespace CavesOfOoo.Skills
             var weapon = SkillCombatHelpers.FindEquippedWeaponOfClass(actor, "Axe");
             if (weapon == null)
             {
-                MessageLog.Add(actor.GetDisplayName() + " needs an axe equipped to go berserk.");
+                if (actor.HasTag("Player"))
+                    MessageLog.Add("Equip an axe to use Berserk.");
                 EmitSkillRejectedDiag(ctx, "no_weapon");
                 return false;
             }
 
-            actor.ApplyEffect(new BerserkEffect(DURATION), actor, ctx.Zone);
-        
-            return true;
+            return TryApplySelfEffect(ctx, new BerserkEffect(DURATION), "Berserk");
         }
     }
 }

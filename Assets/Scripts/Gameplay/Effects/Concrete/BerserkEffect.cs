@@ -41,7 +41,7 @@ namespace CavesOfOoo.Core
             if (str != null) str.Bonus += STR_BONUS;
             var dv = target.GetStat("DV");
             if (dv != null) dv.Penalty += DV_PENALTY;
-            ReportOnset(target, target.GetDisplayName() + " enters a blood frenzy!");
+            ReportObservedOnset(target, target.GetDisplayName() + " enters a blood frenzy!");
         }
 
         public override void OnRemove(Entity target)
@@ -50,7 +50,7 @@ namespace CavesOfOoo.Core
             if (str != null) str.Bonus -= STR_BONUS;
             var dv = target.GetStat("DV");
             if (dv != null) dv.Penalty -= DV_PENALTY;
-            ReportRemoval(target.GetDisplayName() + " calms from the frenzy.");
+            ReportObservedRemoval(target, target.GetDisplayName() + " calms from the frenzy.");
         }
 
         public override bool OnStack(Effect incoming)
@@ -61,7 +61,9 @@ namespace CavesOfOoo.Core
             // gate that prevents re-cast while active).
             if (incoming is BerserkEffect berserk)
             {
-                if (berserk.Duration > Duration) Duration = berserk.Duration;
+                if (Duration != DURATION_INDEFINITE
+                    && (berserk.Duration == DURATION_INDEFINITE || berserk.Duration > Duration))
+                    Duration = berserk.Duration;
                 return true;
             }
             return false;

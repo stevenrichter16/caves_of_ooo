@@ -1,3 +1,7 @@
+## December 16 · Can I wait beside a friend while Berserk?
+
+A traveler can choose to trade dodge for Strength beside a recruit without an automatic attack. A matched wait and a diagonal step preserved Kesset’s Stay order and 13 HP. A North Works breacher chose the same ability. Check whether accepted guest-right changes an active pursuit just as reliably. Machine and route gates are unchanged. [Play record and screenshots](Verification/MachineSystems/CombatFrenzy20261216/README.md).
+
 ## December 16 · Did one leaf cure me twice?
 
 At North Works, walking out of vapor conserves absentmint. A leaf restores defenses sooner in the tested encounter. A later cloud can take them down again. A patchbearer can use a real dose while searching behind cover and keep the empty flask. Its treatment is visible only to an observer. [Play record and screenshots](Verification/MachineSystems/CombatCure20261216/README.md).

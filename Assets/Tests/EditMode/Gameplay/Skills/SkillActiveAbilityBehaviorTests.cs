@@ -174,6 +174,93 @@ namespace CavesOfOoo.Tests
         // Axe_Berserk
         // ════════════════════════════════════════════════════════════════
 
+        private sealed class RefuseStatus : Part
+        {
+            public override string Name => "RefuseTrialStatus";
+            public bool Enabled = true;
+            public int Attempts;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "BeforeApplyEffect") return true;
+                Attempts++;
+                return !Enabled;
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HearthwarmUpdatesItsAnchorAndOnlyAnnouncesAVisibleCaster(bool seen)
+        {
+            var actor = MakeBodiedCreature("scout");
+            var zone = new Zone();
+            Assert.True(zone.AddEntity(actor, 2, 3));
+            zone.GetCell(2, 3).IsVisible = seen;
+            Assert.True(actor.ApplyEffect(new HearthAuraEffect(1, 3), actor, zone));
+            Assert.True(actor.ApplyEffect(new HearthAuraEffect(3, 3), actor, zone));
+            Assert.AreEqual(3, actor.GetEffect<HearthAuraEffect>().TargetX);
+            Assert.AreEqual(seen ? 1 : 0, MessageLog.GetRecent(10).Count);
+        }
+
+        [TestCase("Berserk", "CommandAxeBerserk")]
+        [TestCase("Hibernate", "CommandHibernate")]
+        [TestCase("Hearthwarm", "CommandHearthwarm")]
+        public void ADeclinedPrimaryEffectKeepsTheActionAndAllowsAnImmediateRetry(string name, string command)
+        {
+            var actor = MakeBodiedCreature("you");
+            actor.SetTag("Player");
+            var zone = new Zone();
+            Assert.True(zone.AddEntity(actor, 7, 7));
+            var receiver = MakeBodiedCreature("neighbor");
+            receiver.AddPart(new ThermalPart());
+            Assert.True(zone.AddEntity(receiver, 8, 7));
+            EquipInPrimary(actor, MakeWeaponEntity("hatchet", "1d6", "Cutting Axe"));
+            BaseSkillPart skill = name switch
+            {
+                "Berserk" => new Axe_Berserk(),
+                "Hibernate" => new Cryomancy_Hibernate(),
+                _ => new Pyromancy_Hearthwarm()
+            };
+            var skills = actor.GetPart<SkillsPart>();
+            Assert.True(skills.AddSkill(skill, source: "test"));
+            var ability = actor.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID);
+            var veto = new RefuseStatus();
+            actor.AddPart(veto);
+            bool Cast(out bool blocks) => skills.TryRouteSkillCommand(command, zone, new Random(32),
+                1, 0, zone.GetCell(7, 7), zone.GetCell(8, 7), 1, out blocks);
+            MessageLog.Clear();
+            Assert.False(Cast(out var blocked));
+            Assert.False(blocked);
+            Assert.AreEqual(1, veto.Attempts);
+            Assert.AreEqual(0, ability.CooldownRemaining);
+            Assert.IsEmpty(actor.GetPart<StatusEffectsPart>().GetAllEffects());
+            Assert.AreEqual(16, actor.GetStatValue("Strength"));
+            Assert.AreEqual(0, actor.GetStatValue("DV"));
+            Assert.AreEqual(1, MessageLog.GetRecent(10).Count);
+            StringAssert.Contains(name, MessageLog.GetLast());
+            veto.Enabled = false;
+            Assert.True(Cast(out _));
+            Assert.AreEqual(2, veto.Attempts);
+            Assert.AreEqual(ability.MaxCooldown, ability.CooldownRemaining);
+            Assert.Greater(ability.CooldownRemaining, 0);
+            Assert.AreEqual(1, actor.GetPart<StatusEffectsPart>().GetAllEffects().Count);
+            Assert.False(Cast(out _));
+            Assert.AreEqual(2, veto.Attempts);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MissingRequirementOnlyAddressesAnObserver(bool player)
+        {
+            var actor = MakeBodiedCreature(player ? "you" : "scout");
+            if (player) actor.SetTag("Player");
+            var skills = actor.GetPart<SkillsPart>();
+            Assert.True(skills.AddSkill(new Axe_Berserk(), source: "test"));
+            MessageLog.Clear();
+            Assert.False(skills.TryRouteSkillCommand("CommandAxeBerserk"));
+            if (player) Assert.AreEqual("Equip an axe to use Berserk.", MessageLog.GetLast());
+            else Assert.IsEmpty(MessageLog.GetRecent(10));
+        }
+
         [Test]
         public void Berserk_WithAxeEquipped_AppliesBerserkEffectToSelf()
         {
@@ -199,6 +286,7 @@ namespace CavesOfOoo.Tests
         public void Berserk_WithoutAxe_FailsWithMessage_NoEffect()
         {
             var actor = MakeBodiedCreature("attacker");
+            actor.SetTag("Player");
             // No Axe equipped — equip a Mace instead (Cudgel attribute).
             EquipInPrimary(actor, MakeWeaponEntity("mace", "1d8+1", "Bludgeoning Cudgel"));
             var berserk = new Axe_Berserk();
@@ -216,7 +304,7 @@ namespace CavesOfOoo.Tests
             foreach (var msg in MessageLog.GetRecent(5))
                 if (msg.Contains("axe")) foundFailMessage = true;
             Assert.IsTrue(foundFailMessage,
-                "Expected a 'needs an axe equipped' message in the log.");
+                "Expected the equipment requirement in the log.");
         }
 
         // ════════════════════════════════════════════════════════════════

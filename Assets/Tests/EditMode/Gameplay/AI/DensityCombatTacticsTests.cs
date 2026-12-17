@@ -101,6 +101,26 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(f.Cast(actor, target)); Assert.AreEqual((10, 10), f.Zone.GetEntityPosition(actor));
             Assert.Greater(DensityCombatFixture.Ability(actor).CooldownRemaining, 0);
         }
+        [TestCase("Hatchet")]
+        [TestCase("Battleaxe")]
+        [TestCase("BreacherCleaver")]
+        public void BerserkHasTheSameCostAndStatTradeAcrossAllAuthoredAxes(string item)
+        {
+            var actor = f.Actor(skills: "Axe_Berserk");
+            f.Equip(actor, item);
+            var target = f.Target(11, 10);
+            int str = actor.GetStatValue("Strength");
+            int dodge = CombatSystem.GetDV(actor);
+            int hp = target.GetStatValue("Hitpoints");
+            Assert.True(f.Cast(actor, target));
+            Assert.AreEqual(hp, target.GetStatValue("Hitpoints"));
+            Assert.AreEqual(str + BerserkEffect.STR_BONUS, actor.GetStatValue("Strength"));
+            Assert.AreEqual(dodge - BerserkEffect.DV_PENALTY, CombatSystem.GetDV(actor));
+            Assert.AreEqual(Axe_Berserk.COOLDOWN, DensityCombatFixture.Ability(actor).CooldownRemaining);
+            Assert.False(f.Cast(actor, target));
+            Assert.AreEqual(hp, target.GetStatValue("Hitpoints"));
+        }
+
         [Test] public void BerserkRequiresEquippedAxeAndNearbyEnemy()
         {
             var actor = f.Actor(skills: "Axe_Berserk"); var target = f.Target();

@@ -1,3 +1,7 @@
+## December 16 · Can I wait beside a friend while Berserk?
+
+Fixed the false Berserk warning, unseen creature messages and the lost action on controlled refusals of Berserk, Hibernate and Hearthwarm. Verified active saves from before and after the fix, expiry, two creature reloads and an isolated traveler copy. Native checks passed 724 with one generator skipped. Private Mac only. Public build remains fbe40f122. The whole regression remains open. [Play record and screenshots](Verification/MachineSystems/CombatFrenzy20261216/README.md).
+
 ## December 16 · Did one leaf cure me twice?
 
 Resolved the double recovery after absentmint. Checked ten authored remedies, separate poisons, actual re-exposure, water relief and patient visibility. Nine private encounter reloads and an isolated traveler copy matched. The public Mac remains at fbe40f122. Next compare what Berserk says about control with a wait beside a friend. [Play record and screenshots](Verification/MachineSystems/CombatCure20261216/README.md).

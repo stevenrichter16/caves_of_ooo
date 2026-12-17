@@ -43,10 +43,7 @@ namespace CavesOfOoo.Skills
         protected override bool ResolveSpell(SkillEventContext ctx)
         {
             if (ctx == null || ctx.Attacker == null) return false;
-            var actor = ctx.Attacker;
-            actor.ApplyEffect(new HibernatingEffect(HIBERNATE_DURATION), actor, ctx.Zone);
-        
-            return true;
+            return TryApplySelfEffect(ctx, new HibernatingEffect(HIBERNATE_DURATION), "Hibernate");
         }
     }
 }

@@ -55,12 +55,10 @@ namespace CavesOfOoo.Skills
                 return false; // free — nothing there to warm
             }
 
-            SpellFxCapture.AffectCell(ctx.Zone, ctx.TargetCell.X, ctx.TargetCell.Y);
-            ctx.Attacker.ApplyEffect(
-                new HearthAuraEffect(ctx.TargetCell.X, ctx.TargetCell.Y,
-                    duration: AURA_DURATION, joulesPerPulse: JOULES_PER_PULSE),
-                ctx.Attacker,
-                ctx.Zone);
+            var aura = new HearthAuraEffect(ctx.TargetCell.X, ctx.TargetCell.Y,
+                duration: AURA_DURATION, joulesPerPulse: JOULES_PER_PULSE);
+            if (!TryApplySelfEffect(ctx, aura, "Hearthwarm")) return false;
+            SpellFxCapture.AffectCell(ctx.Zone, aura.TargetX, aura.TargetY);
             return true;
         }
     }
