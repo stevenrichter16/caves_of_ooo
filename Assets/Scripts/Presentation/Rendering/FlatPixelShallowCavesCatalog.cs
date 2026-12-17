@@ -125,6 +125,30 @@ namespace CavesOfOoo.Rendering
             return map.GetPOI(address.X, address.Y) == null
                 && !LairStacks.HasSavedColumn(manager, address.SurfaceID);
         }
+        // Keep this admission separate from the surface map's fog and clock.
+        internal static bool UnderSodden(Zone zone)
+            => IsSupportedZone(zone) && addresses.TryGetValue(zone.ZoneID, out var address)
+                && WorldLocationContext.For(zone).WorldMap.GetBiome(address.X, address.Y) == BiomeType.Sodden;
+
+        // A worked stone wall is distinct from the softer native rock. It can
+        // stand on rubble and need not have an Examine paragraph of its own.
+        internal static bool Masonry(Entity owner)
+            => owner?.BlueprintName == "Wall" && owner.HasTag("Wall") && !ForeignMeaning(owner)
+                && Owned<PhysicsPart>(owner) is { Solid:true, Takeable:false, InInventory:null, Equipped:null }
+                && Owned<RenderPart>(owner) is { Visible:true, RenderString:"#", RenderLayer:0 } render
+                && string.IsNullOrEmpty(render.VisualID) && string.IsNullOrEmpty(render.VisualVariant)
+                && string.IsNullOrEmpty(render.GlyphVariants) && !owner.HasTag("Player") && !owner.HasPart<BrainPart>()
+                && Stone(owner) && Owned<DestructiblePart>(owner) is { Gone:false, Indestructible:false, HP:>0 } wall
+                && wall.HP<=wall.MaxHP;
+
+        internal static bool DisclosedRock(Entity owner)
+            => owner?.BlueprintName == "SandstoneWall" && OrdinaryForeground(owner);
+
+        internal static bool Quartz(Entity owner)
+            => owner?.BlueprintName == "GlowQuartzVein" && PlainOwner(owner) && owner.HasTag("MineralVein")
+                && Owned<RenderPart>(owner) is { RenderString:"*" }
+                && Owned<HarvestablePart>(owner) is { Harvested:false, YieldBlueprint:"GlowQuartz" };
+
         public bool TryResolveGround(Zone zone, int x, int y, out Tile tile, out Entity floor)
         {
             tile = null; floor = null;

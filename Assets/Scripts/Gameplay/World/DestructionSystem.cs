@@ -99,6 +99,11 @@ namespace CavesOfOoo.Core
 
             if (part.HP > 0)
             {
+                // A stationary strike can change the visible condition of a
+                // wall without changing blocking, visibility or occupancy.
+                if (target.HasTag("Wall"))
+                    ZoneRenderHooks.MarkCellDirty(zone?.GetEntityCell(target), "Wall damage");
+
                 // Only narrate a deliberate blow. This method is also the
                 // per-turn damage path for a burning hedgerow, where
                 // "You strike the hedgerow." every turn is both untrue and

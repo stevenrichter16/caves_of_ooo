@@ -467,7 +467,7 @@ namespace CavesOfOoo.Rendering
         }
 
         // The last equal layer wins just as in the catalog.
-        private static Entity VisibleSource(Zone zone, int x, int y)
+        internal static Entity VisibleSource(Zone zone, int x, int y)
         {
             var cell = zone.GetCell(x, y);
             if (cell == null || !cell.IsVisible || !cell.Explored || cell.ParentZone != zone

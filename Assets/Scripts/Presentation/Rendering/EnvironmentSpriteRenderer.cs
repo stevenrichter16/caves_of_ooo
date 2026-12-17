@@ -312,6 +312,8 @@ namespace CavesOfOoo.Rendering
         public bool FlatPixelGreyboxEnabled { get; set; }
         private FlatPixelGreyboxCatalog _flatPixelGreybox;
         private PeatWorksRelief _peatWorks;
+        private SandstoneRelief _sandstone;
+        private bool _underSodden;
         private PeatWorksFog _activeFog;
         internal void HidePeatFog() => _peatWorks?.Fog?.Hide();
 
@@ -329,7 +331,8 @@ namespace CavesOfOoo.Rendering
 
         internal WorksPaintScope ShareWorksPaint(Zone zone)
         {
-            if (!RenderingEnabled || !FlatPixelGreyboxEnabled || !PeatWorksRelief.Supports(zone)) return default;
+            if (!RenderingEnabled || !FlatPixelGreyboxEnabled
+                || !(PeatWorksRelief.Supports(zone) || FlatPixelShallowCavesCatalog.UnderSodden(zone))) return default;
             _worksPaint ??= new FlatPixelGreyboxCell[Zone.Width * Zone.Height];
             _collectWorks = zone;
             return new WorksPaintScope(this);
@@ -428,6 +431,7 @@ namespace CavesOfOoo.Rendering
         private void OnDestroy()
         {
             _peatWorks?.Dispose();
+            _sandstone?.Dispose();
             DisposeFlatWallShadow();
             _flatPixelGreybox?.Dispose(); _flatPixelGreybox = null;
             if (_flatGroundDecorationTilemap != null)
@@ -761,6 +765,13 @@ namespace CavesOfOoo.Rendering
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled) return false;
             if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
             if (_peatWorks!=null && (sprite=_peatWorks.ResidentPortrait(zone,subject,x,y))!=null) return true;
+            if (_sandstone!=null && subject!=null && FlatPixelShallowCavesCatalog.UnderSodden(zone)
+                && _flatPixelGreybox.TryResolvePresentation(zone,x,y,out var cave) && !cave.Remembered
+                && cave.Owner==subject && _sandstone.Body(zone,x,y,cave) is Tile body)
+            {
+                sprite=body.sprite;
+                return true;
+            }
             return _flatPixelGreybox.TryGetPresentationSubjectSprite(zone, subject, x, y, out sprite, out tint);
         }
 
@@ -1160,6 +1171,8 @@ namespace CavesOfOoo.Rendering
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Perf.Frames++;
             _activeFog = null;
+            _underSodden = RenderingEnabled && FlatPixelGreyboxEnabled && FlatPixelShallowCavesCatalog.UnderSodden(zone);
+            if (_underSodden) _sandstone ??= new SandstoneRelief();
             if (RenderingEnabled && FlatPixelGreyboxEnabled && PeatWorksRelief.Supports(zone))
             {
                 _peatWorks ??= new PeatWorksRelief();
@@ -1244,7 +1257,10 @@ namespace CavesOfOoo.Rendering
                     // Restyle already disclosed materials only. Ownership, action cues,
                     // remembered terrain, hazard marks and actor animation stay upstream.
                     Tile ground = flat.GroundTile, front = flat.ForegroundTile, detail = flat.GroundDecorationTile;
+                    Color baseTint = flat.GroundColor;
                     Color canopyTint = Color.white;
+                    if (_underSodden)
+                        _sandstone.Paint(zone,x,zoneY,flat,ref ground,ref baseTint,ref front,ref detail);
                     if (_activeFog != null)
                     {
                         if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
@@ -1262,10 +1278,13 @@ namespace CavesOfOoo.Rendering
                         if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, front);
                     }
                     else ClaimMainCellWithoutOverlay(pos);
-                    var groundColor = _flatStateOwner != null && _flatStateOwner.CurrentZone == zone
-                        ? _flatStateOwner.ResolveFlatGroundColor(flat.GroundColor, x, zoneY,
+                    // The sandstone memory page is already dimmed. A moving
+                    // lamp must never illuminate stone outside the field of view.
+                    bool recalled = _underSodden && flat.Remembered && ground!=flat.GroundTile;
+                    var groundColor = !recalled && _flatStateOwner != null && _flatStateOwner.CurrentZone == zone
+                        ? _flatStateOwner.ResolveFlatGroundColor(baseTint, x, zoneY,
                             flat.LocalGround || flat.AmbientBackdrop, flat.Remembered)
-                        : flat.GroundColor;
+                        : baseTint;
                     PaintBackgroundClaim(pos, ground, groundColor);
                     PaintFlatWallShadow(zone, x, zoneY, pos, flat, front);
                     if (detail != null && _flatGroundDecorationTilemap != null)

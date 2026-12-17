@@ -1,0 +1,254 @@
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class FlatPixelSoddenTravelTests
+    {
+        void UnderWoodland()
+        {
+            EnterWoodland();
+            zone=Attach("Overworld.16.5.1");
+            Assert.True(FlatPixelShallowCavesCatalog.IsSupportedZone(zone));
+        }
+
+        [TestCase("Wall")] [TestCase("SandstoneWall")]
+        [TestCase("Rubble")] [TestCase("Stalagmite")] [TestCase("GlowQuartzVein")]
+        [TestCase("StairsDown")] [TestCase("StairsUp")]
+        public void SandstoneSubjectHasTheSameBodyInExamineAndOnTheFloor(string blueprint)
+        {
+            UnderWoodland();
+            if(blueprint!="SandstoneWall") Add("SandstoneFloor");
+            var thing=Add(blueprint);
+            var source=View();
+            Assert.AreSame(thing,source.Owner);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var frame=paint.At(X,Y);
+            Assert.AreNotSame(source.ForegroundTile,frame);
+            StringAssert.StartsWith("Underbank ",frame.sprite.name);
+            Assert.True(env.TryGetFlatSubjectSprite(zone,thing,X,Y,out var sprite,out _));
+            Assert.AreSame(frame.sprite,sprite);
+            Assert.AreEqual(source.BlocksMovement,View().BlocksMovement);
+            Assert.True(zone.RemoveEntity(thing));
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(frame,paint.At(X,Y));
+            // Detached subjects can still have a generic item portrait.
+            if(env.TryGetFlatSubjectSprite(zone,thing,X,Y,out var detached,out _))
+                Assert.AreNotSame(frame.sprite,detached);
+        }
+
+        [TestCase("Wall")] [TestCase("SandstoneWall")]
+        public void SandstoneCracksClearAndNeighborsCloseAfterBreaking(string kind)
+        {
+            UnderWoodland();
+            var wall=Add(kind);
+            var health=wall.GetPart<DestructiblePart>();
+            var side=Add(kind,X+1,Y);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var good=paint.At(X,Y);
+            var joined=paint.At(X+1,Y);
+            health.HP=health.MaxHP/2;
+            paint.Dirty(X,Y);paint.Step();
+            var cracked=paint.At(X,Y);
+            Assert.AreNotSame(good,cracked);
+            health.HP=1;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(cracked,paint.At(X,Y));
+            zone.GetCell(X,Y).IsVisible=false;
+            paint.Dirty(X,Y);paint.Step();
+            var memory=paint.At(X,Y);
+            var end=paint.At(X+1,Y);
+            Assert.AreNotSame(joined,end);
+            health.HP=health.MaxHP;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(memory,paint.At(X,Y));
+            Assert.AreSame(end,paint.At(X+1,Y));
+            zone.GetCell(X,Y).IsVisible=true;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(good,paint.At(X,Y));
+            Assert.True(zone.RemoveEntity(wall));Add("Rubble");
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(end,paint.At(X+1,Y));
+            Assert.AreSame(side,View(X+1,Y).Owner);
+            Assert.False(View().BlocksMovement);
+        }
+
+        [TestCase("Wall")] [TestCase("SandstoneWall")]
+        public void SandstoneActualStrikesRepaintWithoutWalking(string kind)
+        {
+            UnderWoodland();
+            var wall=Add(kind);
+            var hp=wall.GetPart<DestructiblePart>();
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var good=paint.At(X,Y);
+            DestructionSystem.Damage(wall,1,null,zone);
+            paint.Step();
+            var cracked=paint.At(X,Y);
+            Assert.AreNotSame(good,cracked,"first chip must show before the player moves");
+            DestructionSystem.Damage(wall,hp.HP+hp.Hardness-1,null,zone);
+            paint.Step();
+            Assert.AreEqual(1,hp.HP);
+            Assert.AreNotSame(cracked,paint.At(X,Y));
+            Assert.AreNotSame(good,paint.At(X,Y));
+        }
+
+        [Test] public void SandstoneChestKeepsTheDisguiseAndHidesLocksAndContents()
+        {
+            UnderWoodland();
+            var ordinary=Add("Chest");
+            Add("LockedChest",X+1,Y);
+            Add("MimicChest",X+2,Y);
+            var ore=Add("OreCache",X+3,Y);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var box=paint.At(X,Y);
+            Assert.AreNotSame(View().ForegroundTile,box);
+            Assert.AreSame(box,paint.At(X+1,Y));
+            Assert.AreSame(box,paint.At(X+2,Y));
+            Assert.AreNotSame(box,paint.At(X+3,Y));
+            Assert.AreNotSame(View(X+3,Y).ForegroundTile,paint.At(X+3,Y));
+            Assert.AreSame(ore,View(X+3,Y).Owner);
+            Assert.True(ordinary.GetPart<ContainerPart>().AddItem(content.Factory.CreateEntity("Sack")));
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(box,paint.At(X,Y));
+        }
+
+        [TestCase("Wall",40,30,20,10,4)]
+        [TestCase("SandstoneWall",30,22,15,7,3)]
+        public void SandstoneEveryDamageBandRepaintsOnlyAfterItIsReached(
+            string kind,int full,int threeQuarters,int half,int quarter,int tenth)
+        {
+            UnderWoodland();
+            var wall=Add(kind);
+            var hp=wall.GetPart<DestructiblePart>();
+            Assert.AreEqual(full,hp.MaxHP);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var stages=new System.Collections.Generic.HashSet<Tile> {paint.At(X,Y)};
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var last=paint.At(X,Y);
+            for(int remaining=full-1;remaining>0;remaining--)
+            {
+                DestructionSystem.Damage(wall,1,null,zone);
+                paint.Step();
+                Assert.AreEqual(remaining,hp.HP);
+                var current=paint.At(X,Y);
+                if(remaining==full-1 || remaining==threeQuarters || remaining==half
+                    || remaining==quarter || remaining==tenth)
+                {
+                    Assert.IsTrue(stages.Add(current),kind+" has no distinct stage at "+remaining);
+                    Assert.True(env.TryGetFlatSubjectSprite(zone,wall,X,Y,out var sprite,out _));
+                    Assert.AreSame(current.sprite,sprite);
+                }
+                else Assert.AreSame(last,current);
+                Assert.True(zone.GetCell(X,Y).BlocksMovement());
+                last=current;
+            }
+            Assert.AreEqual(6,stages.Count);
+            hp.HP=full;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(last,paint.At(X,Y));
+        }
+
+        [Test] public void SandstoneCaveWalkHasAStableFloorAndNoCoverLeak()
+        {
+            UnderWoodland();
+            Add("SandstoneFloor");var stair=Add("StairsUp");
+            Add("SandstoneFloor",X+1,Y);
+            var walker=Add("Player",X+1,Y);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var floor=paint.GroundAt(X,Y);
+            var step=paint.At(X,Y);
+            Assert.AreNotSame(View().GroundTile,floor);
+            Assert.AreNotSame(View(X+1,Y).ForegroundTile,paint.At(X+1,Y));
+            Assert.True(zone.MoveEntity(walker,X,Y));
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(walker,View().Owner);
+            Assert.AreNotSame(step,paint.At(X,Y));
+            Assert.AreSame(floor,paint.GroundAt(X,Y));
+            Assert.True(zone.MoveEntity(walker,X+1,Y));
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(stair,View().Owner);
+            Assert.AreSame(step,paint.At(X,Y));
+            zone.TileState.AddCharge(X,Y,1);
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(floor,paint.GroundAt(X,Y));
+            Assert.NotNull(paint.Mark);
+        }
+
+        [TestCase("Wall")] [TestCase("Stalagmite")] [TestCase("GlowQuartzVein")]
+        public void SandstoneDoesNotBorrowHiddenOrCustomFaces(string kind)
+        {
+            UnderWoodland();
+            Add("SandstoneFloor");
+            var thing=Add(kind);
+            var render=thing.GetPart<RenderPart>();
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var body=paint.At(X,Y);
+            render.VisualID="someone else's face";
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(View().ForegroundTile,paint.At(X,Y));
+            Assert.AreNotSame(body,paint.At(X,Y));
+            render.VisualID=null;
+            render.Visible=false;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(body,paint.At(X,Y));
+            Assert.IsNull(paint.DecorationAt(X,Y));
+        }
+
+        [Test] public void SandstoneShadeRespectsSightAndOtherBiomes()
+        {
+            UnderWoodland();
+            Add("SandstoneFloor");
+            Add("SandstoneWall",X,Y-1);
+            using(var paint=new Paint(world,zone))
+            {
+                paint.Step();
+                Assert.NotNull(paint.DecorationAt(X,Y));
+                zone.GetCell(X,Y-1).IsVisible=false;
+                paint.Dirty(X,Y-1);paint.Step();
+                Assert.IsNull(paint.DecorationAt(X,Y));
+            }
+            manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+            zone=Attach("Overworld.0.9.1");
+            Assert.AreNotEqual(BiomeType.Sodden,manager.WorldMap.GetBiome(0,9));
+            Add("SandstoneFloor");Add("StairsUp");
+            using var away=new Paint(world,zone);
+            away.Step();
+            Assert.AreSame(View().GroundTile,away.GroundAt(X,Y));
+            Assert.AreSame(View().ForegroundTile,away.At(X,Y));
+        }
+
+        [Test] public void SandstoneRubbleIsVariedAndTheVeinNeverSurvivesHarvestOrFog()
+        {
+            UnderWoodland();
+            var vein=Add("GlowQuartzVein");
+            for (int i=1;i<=8;i++) Add("Rubble",X+i,Y);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var body=paint.At(X,Y);
+            var piles=new System.Collections.Generic.HashSet<Tile>();
+            for(int i=1;i<=8;i++) piles.Add(paint.At(X+i,Y));
+            Assert.GreaterOrEqual(piles.Count,3);
+            var cell=zone.GetCell(X,Y);
+            cell.IsVisible=false;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(body,paint.At(X,Y));
+            cell.Explored=false;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.IsNull(paint.At(X,Y));
+            cell.IsVisible=cell.Explored=true;
+            vein.GetPart<HarvestablePart>().Harvested=true;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(View().ForegroundTile,paint.At(X,Y));
+        }
+    }
+}
