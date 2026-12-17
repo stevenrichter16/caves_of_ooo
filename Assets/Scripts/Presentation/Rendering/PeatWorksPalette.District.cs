@@ -36,8 +36,18 @@ namespace CavesOfOoo.Rendering
                 if (x>=32 && x<=36 && y>=5 && y<=8) return Inlay+(y-5)*5+x-32;
                 if (x>=48 && x<=52 && y>=18 && y<=20) return Weave+(y-18)*5+x-48;
             }
-            if (id==SumpholdCompositionPlan.ZoneID && x>=37 && x<42 && y>=3 && y<6)
-                return Marquetry+5*(y-3)+x-37;
+            if (id==SumpholdCompositionPlan.ZoneID)
+            {
+                // These rectangles lie within the shared interior across all
+                // three possible room offsets in SumpholdCompositionPlan.
+                if (x>=37 && x<42 && y>=3 && y<6) return Marquetry+5*(y-3)+x-37;
+                if (y>=4 && y<4+MatHeight)
+                {
+                    int row=(y-4)*MatWidth;
+                    if (x>=14 && x<14+MatWidth) return RushMat+row+x-14;
+                    if (x>=66 && x<66+MatWidth) return LedgerMat+row+x-66;
+                }
+            }
             return FloorFrame(x,y);
         }
 

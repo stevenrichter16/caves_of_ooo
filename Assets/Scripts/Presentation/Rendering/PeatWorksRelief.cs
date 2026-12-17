@@ -199,8 +199,10 @@ namespace CavesOfOoo.Rendering
             {
                 switch (flat.Owner?.BlueprintName)
                 {
-                    case "Bed" when zone.ZoneID==SoddenDistrictPlan.StopZoneID: front=At(PeatWorksPalette.Cot); break;
-                    case "Chair" when zone.ZoneID==SoddenDistrictPlan.StopZoneID: front=At(PeatWorksPalette.Seat); break;
+                    case "Bed":
+                    case "Chair":
+                        if (ShelterFurniture(zone,flat.Owner,x,y) is int furniture) front=At(furniture);
+                        break;
                     case "MirePool":
                         if (flat.RepresentedMire && Frame(front, fen, out int water) && water >= 4)
                         {
@@ -348,15 +350,27 @@ namespace CavesOfOoo.Rendering
         private static bool Native(Zone zone, int x, int y, Entity owner)
             => FlatPixelSoddenTravelCatalog.ForegroundFrame(owner, zone.TileState.Get(x, y), x, y) >= 0;
 
-        // Only decorate the immediate ground. No simulated light, revealed cells
-        // or extra sight range. The last equal layer wins just as in the catalog.
+        private static int? ShelterFurniture(Zone zone, Entity owner, int x, int y)
+        {
+            // The shelter's woodwork belongs to its furnished stone interior.
+            // Outside it, including on bare ground, retain the shared body.
+            if (zone.ZoneID!=SoddenDistrictPlan.StopZoneID || owner.BlueprintName is not ("Bed" or "Chair"))
+                return null;
+            var cell=zone.GetCell(x,y);
+            foreach(var floor in cell.Objects)
+                if (floor?.BlueprintName=="StoneFloor" && FlatPixelFallbackCatalog.CurrentOwner(zone,cell,floor,out _))
+                    return QuayProp(zone,owner);
+            return null;
+        }
+
         internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y)
         {
             if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
             var body=PeatWorksFigures.LocalBody(zone,owner);
             if (body!=0) return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
-            if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && QuayProp(owner) is int fixture)
+            if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && QuayProp(zone,owner) is int fixture)
                 return At(fixture).sprite;
+            if (ShelterFurniture(zone,owner,x,y) is int furniture) return At(furniture).sprite;
             return null;
         }
 
@@ -375,6 +389,7 @@ namespace CavesOfOoo.Rendering
             return left!=null && Landmark(left,zone)==PeatWorksPalette.Post;
         }
 
+        // The last equal layer wins just as in the catalog.
         private static Entity VisibleSource(Zone zone, int x, int y)
         {
             var cell = zone.GetCell(x, y);

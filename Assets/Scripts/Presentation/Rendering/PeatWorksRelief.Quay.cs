@@ -33,12 +33,22 @@ namespace CavesOfOoo.Rendering
                 && (variants==null ? string.IsNullOrEmpty(render.GlyphVariants) : render.GlyphVariants==variants);
         }
 
-        private static int? QuayProp(Entity owner)
+        private static int? QuayProp(Zone zone,Entity owner)
         {
             if (owner?.GetPart<PhysicsPart>() is not { Takeable:false, InInventory:null, Equipped:null } body
                 || body.ParentEntity!=owner || owner.HasTag("Creature") || owner.HasTag("Item")) return null;
             return owner.BlueprintName switch
             {
+                "Bed" when PlainForm(owner,"=") && owner.GetPart<BedPart>()?.ParentEntity==owner => PeatWorksPalette.Cot,
+                "Chair" when PlainForm(owner,"h") && owner.GetPart<ChairPart>()?.ParentEntity==owner => PeatWorksPalette.Seat,
+                "Shrine" when PlainForm(owner,"_") && owner.GetPart<SanctuaryPart>()?.ParentEntity==owner => PeatWorksPalette.Altar,
+                "WatchLantern" when PlainForm(owner,"!") && owner.GetPart<LightSourcePart>()?.ParentEntity==owner
+                    => WarmLamp(zone,owner,out _) ? PeatWorksPalette.LanternWarm : PeatWorksPalette.LanternDark,
+                "Oven" when PlainForm(owner,"#") => PeatWorksPalette.Bakehouse,
+                // A chest and its mimic keep their shared disguise. Cargo and
+                // lock state never choose an outline for these other containers.
+                "Crate" when PlainForm(owner,"0") && owner.GetPart<ContainerPart>()?.ParentEntity==owner => PeatWorksPalette.PackingCase,
+                "WoodenBarrel" when PlainForm(owner,"0") && owner.GetPart<ContainerPart>()?.ParentEntity==owner => PeatWorksPalette.Tun,
                 "BoatFrame" when PlainForm(owner,")") => PeatWorksPalette.Hull,
                 "TollRolls" when PlainForm(owner,"I") => PeatWorksPalette.Rolls,
                 "Well" when PlainForm(owner,"O") && owner.GetPart<WellPart>() is { } well && well.ParentEntity==owner
@@ -98,7 +108,7 @@ namespace CavesOfOoo.Rendering
             int face=PeatWorksFigures.LocalBody(zone,owner);
             if (front && face!=0)
                 front=At(PeatWorksPalette.Residents+face-PeatWorksFigures.Watch);
-            else if (front && QuayProp(owner) is int fixture)
+            else if (front && QuayProp(zone,owner) is int fixture)
                 front=At(fixture);
             else if (flat.NativeForeground && front)
             {
@@ -108,7 +118,7 @@ namespace CavesOfOoo.Rendering
                     case "SariSnake" when PlainForm(owner,"s"): front=At(PeatWorksPalette.Snake); break;
                     case "SandstoneWall" when PlainForm(owner,"#"):
                         surface=SeenTerrain.Sandstone;
-                        front=At(PeatWorksPalette.SandFrame(x,y,Walls(zone,x,y)));
+                        front=At(QuayWall(x,y,Walls(zone,x,y)));
                         break;
                     case "Duckboard" when PlainForm(owner,"=") && Frame(front,jetty,out int planks):
                         surface=SeenTerrain.Duckboard;
@@ -145,6 +155,25 @@ namespace CavesOfOoo.Rendering
                 tint.a=source.strength;
                 return;
             }
+        }
+
+        private int QuayWall(int x,int y,int mask)
+        {
+            for(int i=0;i<boatyard.Rooms.Count;i++)
+            {
+                var room=boatyard.Rooms[i];
+                if(y!=room.DoorY || System.Math.Abs(x-room.DoorX)!=2) continue;
+                bool left=x<room.DoorX;
+                // Standing in the opening can hide the next brick around
+                // the corner. Keep this end's cloth on the visible brick.
+                if(mask!=0 && mask!=(left?8:2)) break;
+                int style=room.Role switch
+                {
+                    "CuttersHouse"=>0, "ServiceHouse"=>1, "RecordsShelter"=>2, _=>-1
+                };
+                if(style>=0) return PeatWorksPalette.DoorHangings+2*style+(left?0:1);
+            }
+            return PeatWorksPalette.SandFrame(x,y,mask);
         }
 
         private bool Footway(int x,int y)

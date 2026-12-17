@@ -8,6 +8,12 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase(Quay,"Elder")]
+        [TestCase(Quay,"Quartermaster")]
+        [TestCase(Quay,"Innkeeper")]
+        [TestCase(Quay,"VillageChild")]
+        [TestCase(Quay,"Villager")]
+        [TestCase(Quay,"Scribe")]
         [TestCase(Quay,"PeatCutter")]
         [TestCase(Quay,"Merchant")]
         [TestCase(Crossing,"SoddenPassageGuard")]
@@ -40,6 +46,12 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(rememberedGround,paint.At(X,Y),"Only remembered terrain should remain.");
         }
 
+        [TestCase(Quay,"Elder")]
+        [TestCase(Quay,"Quartermaster")]
+        [TestCase(Quay,"Innkeeper")]
+        [TestCase(Quay,"VillageChild")]
+        [TestCase(Quay,"Villager")]
+        [TestCase(Quay,"Scribe")]
         [TestCase(Quay,"PeatCutter")]
         [TestCase(Quay,"Merchant")]
         [TestCase(Crossing,"SoddenPassageGuard")]

@@ -15,13 +15,13 @@ namespace CavesOfOoo.Rendering
         private readonly Texture2D sheet;
         private readonly Tile[] tiles;
         private readonly Color32[] pixels = new Color32[Width*Height];
-        private readonly (string value,string color,bool number,int pointer,bool above)[] keys;
+        private readonly (string value,string color,bool number,int pointer,bool above,bool incoming)[] keys;
         private bool dirty;
 
         internal FieldReadouts(int capacity)
         {
             tiles=new Tile[capacity];
-            keys=new (string,string,bool,int,bool)[capacity];
+            keys=new (string,string,bool,int,bool,bool)[capacity];
             sheet=new Texture2D(Width,capacity*Height,TextureFormat.RGBA32,false)
             {
                 name="Field readouts",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,
@@ -59,7 +59,7 @@ namespace CavesOfOoo.Rendering
             => 1+2*((InkWidth(value,number)+4+15)/32);
 
         internal void Draw(Tilemap map,int index,int x,int y,int recipientX,bool above,
-            string value,string color,bool number)
+            string value,string color,bool number,bool incoming)
         {
             if (!tiles[index])
             {
@@ -72,12 +72,12 @@ namespace CavesOfOoo.Rendering
                 tiles[index]=tile;
             }
             int pointer=(recipientX-x)*16;
-            var key=(value,color,number,pointer,above);
+            var key=(value,color,number,pointer,above,incoming);
             if (keys[index]!=key)
             {
                 keys[index]=key;
                 tiles[index].name=value;
-                Paint(value,color,number,pointer,above);
+                Paint(value,color,number,pointer,above,incoming);
                 sheet.SetPixels32(0,Height*index,Width,Height,pixels);
                 dirty=true;
             }
@@ -95,13 +95,21 @@ namespace CavesOfOoo.Rendering
             dirty=false;
         }
 
-        private void Paint(string value,string color,bool number,int pointer,bool above)
+        private void Paint(string value,string color,bool number,int pointer,bool above,bool incoming)
         {
             Array.Clear(pixels,0,pixels.Length);
             Color32 baseColor=QudColorParser.Parse(color);
             Color32 edge=Color.Lerp(baseColor,Color.white,.24f);
             Color32 ink=Color.Lerp(baseColor,Color.white,number ? .69f : .56f);
             var dark=new Color32(16,16,26,245);
+            // Damage taken by the player carries the hood's gold trim. The
+            // two corner tabs also distinguish it without relying on hue.
+            if (incoming)
+            {
+                dark=new Color32(130,25,36,255);
+                ink=new Color32(255,251,222,255);
+                edge=new Color32(255,202,72,255);
+            }
             int width=InkWidth(value,number), height=number?11:7;
             int start=(Width-width)/2, bottom=(Height-height)/2;
             int left=start-2, right=start+width+1;
@@ -112,6 +120,18 @@ namespace CavesOfOoo.Rendering
                 bool rim=y==bottom-2 || y==bottom+height+1;
                 if (rim && (x==left || x==right)) continue;
                 pixels[y*Width+x]=rim && (y<bottom)==above ? edge : dark;
+            }
+            if (incoming)
+            {
+                int rim=above ? bottom+height+1 : bottom-2;
+                for(int i=0;i<3;i++)
+                {
+                    pixels[rim*Width+left+i]=edge;
+                    pixels[rim*Width+right-i]=edge;
+                    int y=rim+(above?-i:i);
+                    pixels[y*Width+left]=edge;
+                    pixels[y*Width+right]=edge;
+                }
             }
             int tip=Math.Clamp(Width/2+pointer,left+2,right-2);
             int pointY=above?bottom-3:bottom+height+2;

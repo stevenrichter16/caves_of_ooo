@@ -37,6 +37,13 @@ namespace CavesOfOoo.Tests
             Assert.False(PeatArt(paint.GroundAt(X,Y)));
         }
 
+        [TestCase("Shrine")]
+        [TestCase("Crate")]
+        [TestCase("WoodenBarrel")]
+        [TestCase("Oven")]
+        [TestCase("Bed")]
+        [TestCase("Chair")]
+        [TestCase("WatchLantern")]
         [TestCase("SariSnake")]
         [TestCase("BoatFrame")]
         [TestCase("TollRolls")]

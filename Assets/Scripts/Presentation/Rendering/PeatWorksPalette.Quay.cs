@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
         private const int Setts = Packing + MeadowCount, CutStone = Setts + 4*16;
         private const int Channel = CutStone + 4*16;
         internal const int Hull = Channel + 8*16, Rolls = Hull+1, WindingWell = Rolls+1,
-            Descent = WindingWell+1, DryWell = Descent+1, Marquetry = DryWell+1, QuayEnd = Marquetry+15;
+            Descent = WindingWell+1, DryWell = Descent+1, Marquetry = DryWell+1;
 
         internal static int YardFrame(int x,int y) => Packing+(x+South*y)%MeadowCount;
         internal static int RoadFrame(int x,int y,int mask)
@@ -54,6 +54,7 @@ namespace CavesOfOoo.Rendering
                 Start(DryWell,0); Windlass(false);
                 Start(Descent,0); Stairwell();
                 Start(Marquetry,0,5,3); RopeInlay();
+                DrawRooms();
             }
 
             // A braided border and paired lozenges cut into the service floor.

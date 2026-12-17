@@ -524,7 +524,8 @@ namespace CavesOfOoo.Rendering
                 {
                     panels ??= new FieldReadouts(MaxEventTexts);
                     panels.Draw(_tilemap,i,text.StartX+text.Width/2,row,text.RecipientX,
-                        row<text.BaseY,text.Text,text.Color,text.Numeric);
+                        row<text.BaseY,text.Text,text.Color,text.Numeric,
+                        text.Numeric && text.Anchor?.HasTag("Player")==true);
                     continue;
                 }
                 for (int j = 0; j < text.Text.Length; j++)

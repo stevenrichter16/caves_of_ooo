@@ -7,7 +7,7 @@ namespace CavesOfOoo.Rendering
 {
     // These small, hand-authored poses use the same 16 x 24 cell and baseline as
     // the opening actors. The player's hood stays gold at every light level.
-    internal sealed class PeatWorksFigures : IDisposable
+    internal sealed partial class PeatWorksFigures : IDisposable
     {
         private static readonly string[] Hood =
         {
@@ -241,30 +241,29 @@ namespace CavesOfOoo.Rendering
         };
 
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
-        internal const int ResidentCount = Shop-Watch+1;
+        internal const int ResidentCount = LocalBraid-Watch+1;
 
         // Let gameplay parts and custom names change without replacing the
         // body. A changed glyph or explicit visual is a different appearance.
         internal static int LocalBody(Zone zone, Entity owner)
         {
             bool quay = zone?.ZoneID==SumpholdCompositionPlan.ZoneID;
-            int body = owner?.BlueprintName switch
-            {
-                "SoddenPassageGuard" when !quay => Watch,
-                "PeatCutter" => quay ? Dig : Dress,
-                "Merchant" when !string.IsNullOrEmpty(owner.GetProperty(WorldTravellers.OriginProperty)) => Trade,
-                "Merchant" when quay => Shop,
-                _ => 0
-            };
-            if (body == 0 || (!quay && !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID))
-                || !owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
+            if ((!quay && !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID))
+                || owner==null || !owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
                 || owner.SpatialZone != zone
-                || owner.GetPart<RenderPart>() is not { Visible:true, RenderString:"@" } render
+                || owner.GetPart<RenderPart>() is not { Visible:true } render
                 || render.ParentEntity != owner || !string.IsNullOrEmpty(render.VisualID)
                 || !string.IsNullOrEmpty(render.VisualVariant) || !string.IsNullOrEmpty(render.GlyphVariants)
                 || owner.GetPart<PhysicsPart>() is not { Takeable:false, InInventory:null, Equipped:null } physics
                 || physics.ParentEntity!=owner) return 0;
-            return body;
+            if (render.RenderString=="@")
+            {
+                if (owner.BlueprintName=="SoddenPassageGuard" && !quay) return Watch;
+                if (owner.BlueprintName=="PeatCutter") return quay ? Dig : Dress;
+                if (owner.BlueprintName=="Merchant" && !string.IsNullOrEmpty(owner.GetProperty(WorldTravellers.OriginProperty)))
+                    return Trade;
+            }
+            return quay ? TownBody(owner,render) : 0;
         }
 
         private static readonly string[] WideStep =
@@ -307,7 +306,7 @@ namespace CavesOfOoo.Rendering
                     pixels[(bottom+23-y)*width+left+x]=Ink(c);
             }
             var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer,
-                Dig=>Cutter, Shop=>Shopkeeper, _=>Hood };
+                Dig=>Cutter, Shop=>Shopkeeper, _=>HouseholdRows(body) };
             for(int row=0;row<rows.Length;row++)
             {
                 int y=row+(body==1 || body==2 ? 23-rows.Length : 0);
@@ -334,15 +333,17 @@ namespace CavesOfOoo.Rendering
                 }
                 for(int x=0;x<line.Length;x++) Dot(x+dx,y,line[x]);
             }
+            bool small=body==Youth || body==YouthCap;
             if (body>=Watch && pose==3)
             {
+                int lift=small?4:0;
                 for (int x=9;x<16;x++)
                 {
-                    Dot(x,11,'#'); Dot(x,14,'#');
-                    Dot(x,12,x>=13?'h':body==Dress?'w':body==Trade?'p':'m');
-                    Dot(x,13,x>=13?'e':'n');
+                    Dot(x,11+lift,'#'); Dot(x,14+lift,'#');
+                    Dot(x,12+lift,x>=13?'h':body==Dress?'w':body==Trade?'p':'m');
+                    Dot(x,13+lift,x>=13?'e':'n');
                 }
-                Dot(14,11,'s'); Dot(15,13,'b');
+                Dot(14,11+lift,'s'); Dot(15,13+lift,'b');
             }
             if(body==0 && pose==3)
             {
@@ -355,7 +356,8 @@ namespace CavesOfOoo.Rendering
             }
             if((body==0 || body>=Watch) && pose==4)
             {
-                Dot(10,3,'o');Dot(12,5,'f');Dot(14,4,'r');
+                int spark=small?8:0;
+                Dot(10,3+spark,'o');Dot(12,5+spark,'f');Dot(14,4+spark,'r');
             }
         }
 
@@ -385,6 +387,7 @@ namespace CavesOfOoo.Rendering
             Build(3,"Merchant");
             Build(4,"PeatCutter");
             Build(5,"Merchant");
+            BuildHouseholds();
         }
 
         private void Build(int row,string name)
