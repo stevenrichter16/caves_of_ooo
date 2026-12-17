@@ -1,3 +1,7 @@
+## December 17 · The workshop doorstep
+
+Tested the same real box inside and outside with controlled Cinderhold roles on 67262b779. A closed door refused the indoor quote. Closing it behind a porter held the goods in the box across Continue. Opening it and stepping clear let him finish. Next find ordinary permitted ground around Peat Works and compare Ressa’s own route before granting any new access. [Both trips and the stopped pickup](Verification/MachineSystems/HousingPorch20261217/README.md).
+
 ## December 17 · Sketch a workshop
 
 Traced a south workshop onto its carried drawing, checked the front, resumed the sketch and rebuilt all 19 pieces eight squares west. A separate condenser went to the new west box. The original east box kept its fish. A Sill order for two boxes bound both and left the third in stock. Private Mac play used supplied parts and extra capacity. Next compare one pickup on the porch with the same parcel inside a shut door. First verify which existing pickup sites allow a player workshop. Keep private goods, escrow, the service landing and actual entry distinct. [Workshop trial and screenshots](Verification/MachineSystems/HousingSketch20261217/README.md).

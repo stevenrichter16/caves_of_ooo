@@ -12,13 +12,17 @@ These are playable milestones to prove. The existing camp and freight systems su
 | Door and shelter | Fit a usable door, prevent a blocked close, keep an exit. Compare a free-standing 5 by 5 room to the same room against rock. Replace a wall without losing the bench. | Both workshops worked in private play. The corner repair needed a second panel lifted. Visible single openings and closed boundaries have local feedback. |
 | Cover and a home | Show the actual gap and covered tiles. Compare the same room with the door open and with the awning down. Revisit two named homes after travel. | Local cover and an actual dive verified in private play. Two named sites verified across a zone edge and fresh Continue. The first had an enclosed workshop, the second a box by the water. |
 | Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | Both drawings and their parts are for sale. The trail hut and workroom were built by hand and revisited. The local preview helped refit the south entrance. The saved two-box workshop was rebuilt by hand at a second site. Rock-backed tracing and arbitrary designs remain open. |
-| A working stop | Test pickup outside and inside a permitted doorway. An injured worker uses one offered supply. A healthy one passes. A genuine overnight stay earns a return service once. | Planned |
+| A working stop | Test pickup outside and inside a permitted doorway. An injured worker uses one offered supply. A healthy one passes. A genuine overnight stay earns a return service once. | Outside and open-door pickup compared with controlled workers. Ordinary field buyers, a specific entry permit and guest benefits remain open. |
 | A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | The player can separate supplies and finished work. Worker permission, buyer use and paid jobs remain open. |
 | Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
 
 ## Finishing a gap beside an entrance
 
 If a wall will not go down, keep a visible path around it. Try lifting a nearby panel. Use **C → Manage fitting → Move** on the corner and move it into the gap. Fit the corner again, then finish beside the open doorway. Opening the door by itself may not help. [See the same red and green target](../Verification/MachineSystems/HousingSite20261217/README.md#finishing-the-last-wall).
+
+## December 17 · The workshop doorstep
+
+In a controlled trial the same lot went to a smith from an outside box in six steps each way or from inside the open workshop in ten each way. With the door shut the indoor job was unavailable. Closing it after entry made the porter wait to load until I opened it and stepped clear. The field buyer was supplied for the trial. [Both trips and the stopped pickup](../Verification/MachineSystems/HousingPorch20261217/README.md).
 
 ## December 17 · Sketch a workshop
 
