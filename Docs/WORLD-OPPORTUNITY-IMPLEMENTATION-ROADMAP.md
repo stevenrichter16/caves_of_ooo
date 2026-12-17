@@ -1,3 +1,7 @@
+## December 16 · Which sari-snake took the hit?
+
+At North Works two sari-snakes can occupy the same bearing and move before the next input. The log distinguishes who lost health in the collision. Next, compare cooking from the pack with using an owned camp chest. [Play record and screenshots](Verification/MachineSystems/CombatCrowd20261216/README.md).
+
 ## December 16 · Did the water wash the mire off?
 
 At the peat bank the traveler can head for dry ground or wade through nearby water. With 23 mire, walking onto the bank cost one more HP. Water kept the traveler at 38. With a thicker coating, the same step left the mire active. The log makes that distinction with existing local resources. [Play record and screenshots](Verification/MachineSystems/CombatRinse20261216/README.md).

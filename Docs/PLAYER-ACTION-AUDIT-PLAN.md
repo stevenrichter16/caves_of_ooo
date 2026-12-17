@@ -11,9 +11,13 @@ Start with what the player can see, what they carry or wear, and what they have 
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
-## Next combat checks
+## Next checks at camp
 
-Distinguish the two visible sari-snakes when a collision names the same species twice. Use the prior Slam encounter and check the timing of each log line.
+Use nearby supplies without first moving them into the pack. Try one action at a time. Cook from an owned chest, fill from a stored vessel, return an output to storage, then locate a missing ingredient. Preview exactly what will move and where. Check partial stacks, full packs, permissions, cancellation and Continue. Combat is parked.
+
+## December 16 · Which sari-snake took the hit?
+
+**Attempt.** Identify each hit in a line of sari-snakes. **Before.** Both amounts had the same subject. **Change.** Use the two witnessed roles and recheck each loss. **Example.** The snake in the way lost 5 and the slammed one lost 3. **Coverage.** A longer push, death, hidden blocker, obstacle, open path, cancellation, keyboard and simulated controller confirmation. Stun and later events still use the usual names. [Play record and screenshots](Verification/MachineSystems/CombatCrowd20261216/README.md).
 
 ## December 16 · Did the water wash the mire off?
 

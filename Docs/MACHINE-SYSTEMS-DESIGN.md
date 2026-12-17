@@ -1,3 +1,7 @@
+## December 16 · Which sari-snake took the hit?
+
+An observed collision between identically named creatures now gives each loss a role. Both must be visible together at contact and each loss must still be visible when reported. No actor IDs or guessed positions. [Play record and screenshots](Verification/MachineSystems/CombatCrowd20261216/README.md).
+
 ## December 16 · Did the water wash the mire off?
 
 A larger dose replaces the previous coating. A tie or smaller dose leaves it active. Visible contacts now name the liquid that remains. Stat changes, light and resin’s remembered health follow the active liquid. Only the coating’s own light can be removed. Total mixed volume and the spent rescue guard keep their existing rules. [Play record and screenshots](Verification/MachineSystems/CombatRinse20261216/README.md).

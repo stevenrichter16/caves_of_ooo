@@ -363,7 +363,7 @@ namespace CavesOfOoo.Skills
         public static int DealGuaranteedHitDamage(
             Entity attacker, Entity target, MeleeWeaponPart weapon,
             int rawDamage, Zone zone, System.Random rng, MeleeStrikeProvenance parent = default,
-            string impact = null)
+            string impact = null, string impactRole = null)
         {
             if (target == null || rawDamage <= 0) return 0;
 
@@ -377,7 +377,7 @@ namespace CavesOfOoo.Skills
 
             // Report only this loss at commit. Keep the existing net delta for
             // the skill and equipment callbacks after all reactions return.
-            var text = CombatSystem.DamageLossText.ForSkill(attacker, target, zone, impact);
+            var text = CombatSystem.DamageLossText.ForSkill(attacker, target, zone, impact, impactRole);
             int hpBefore = target.GetStatValue("Hitpoints", 0);
             CombatSystem.ApplyDamageAndGetAmount(target, damage, attacker, zone, lossText: text);
             int hpAfter = target.GetStatValue("Hitpoints", 0);

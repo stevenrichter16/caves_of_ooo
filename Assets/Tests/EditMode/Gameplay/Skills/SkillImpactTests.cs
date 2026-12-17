@@ -156,6 +156,86 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        private static Entity SameNameBlocker(Zone zone, Entity pushed)
+        {
+            var blocker = zone.GetCell(7, 5).Occupants.Single(e => e.HasTag("Creature"));
+            pushed.GetPart<RenderPart>().DisplayName = blocker.GetPart<RenderPart>().DisplayName = "sari-snake";
+            return blocker;
+        }
+
+        [TestCase("pair")]
+        [TestCase("step")]
+        [TestCase("crowd")]
+        [TestCase("defeat")]
+        [TestCase("witness")]
+        public void SlamDistinguishesBodiesAtContact(string mode)
+        {
+            var s = Scene("slam");
+            var blocker = SameNameBlocker(s.zone, s.target);
+            if (mode == "step")
+            {
+                s.zone.GetCell(8, 5).IsVisible = s.zone.GetCell(8, 5).Explored = true;
+                s.zone.MoveEntity(blocker, 8, 5);
+            }
+            if (mode == "crowd")
+                Add(s.zone, "third", 5, 6).GetPart<RenderPart>().DisplayName = "sari-snake";
+            if (mode == "witness")
+            {
+                s.actor.Tags.Remove("Player");
+                Add(s.zone, "traveler", 4, 4).SetTag("Player");
+            }
+            int before = mode == "defeat" ? 1 : 100;
+            blocker.GetStat("Hitpoints").BaseValue = before;
+            Act(s);
+            int first = before - blocker.GetStatValue("Hitpoints");
+            int next = 100 - s.target.GetStatValue("Hitpoints");
+            Assert.Positive(first);
+            Assert.Positive(next);
+            var lines = MessageLog.GetMessages().Where(x => x.Contains("collision damage") || x.Contains("impact damage"));
+            CollectionAssert.AreEqual(new[] {
+                $"sari-snake (in the way) takes {first} collision damage.",
+                $"sari-snake (slammed) takes {next} impact damage."
+            }, lines);
+            Assert.AreEqual(mode == "step" ? 7 : 6, s.zone.GetEntityCell(s.target).X);
+            Assert.True(s.target.HasEffect<StunnedEffect>());
+            if (before == 1) Assert.IsNull(s.zone.GetEntityCell(blocker));
+        }
+
+        [TestCase("reveal")]
+        [TestCase("hide")]
+        [TestCase("veto")]
+        [TestCase("missing")]
+        [TestCase("unseen")]
+        public void SlamRolesRequireASeenPairAndAnObservedLoss(string change)
+        {
+            var s = Scene("slam");
+            var other = SameNameBlocker(s.zone, s.target);
+            if (change == "missing") s.zone.GetCell(7, 5).Explored = false;
+            if (change == "reveal") s.target.GetPart<RenderPart>().Visible = false;
+            if (change == "unseen")
+            {
+                s.actor.Tags.Remove("Player");
+                s.actor.GetPart<RenderPart>().Visible = false;
+                Add(s.zone, "traveler", 4, 4).SetTag("Player");
+            }
+            other.AddPart(new Observe { OnEvent = e => {
+                if (e.ID == "BeforeTakeDamage")
+                {
+                    if (change == "veto") return false;
+                    if (change == "hide" || change == "reveal")
+                        s.target.GetPart<RenderPart>().Visible = change == "reveal";
+                }
+                return true;
+            }});
+            Act(s);
+            var log = string.Join(" ", MessageLog.GetMessages());
+            Assert.AreEqual(change == "hide", log.Contains("(in the way)"), log);
+            Assert.AreEqual(change == "veto", log.Contains("(slammed)"), log);
+            Assert.AreEqual(change == "hide" || change == "unseen" ? 0 : 1, Reports("impact").Length);
+            Assert.AreEqual(change == "missing" || change == "veto" || change == "unseen" ? 0 : 1, Reports("collision").Length);
+            if (change == "unseen") StringAssert.DoesNotContain("runner", log);
+        }
+
         [Test]
         public void ShippedItemsUseTheSameLossMessageForEachEligibleSkill()
         {
@@ -174,6 +254,7 @@ namespace CavesOfOoo.Tests
                     var hand = scene.actor.GetPart<Body>().GetParts().Find(p => p.Type == "Hand");
                     scene.actor.GetPart<InventoryPart>().UnequipFromBodyPart(hand);
                     Equip(scene.actor, scope.Factory.CreateEntity(bp.Name));
+                    if (kind == "slam") SameNameBlocker(scene.zone, scene.target);
                     string label = kind == "charge" ? "momentum" : kind == "pound" ? "Ground Pound"
                         : kind == "slam" ? "impact" : "extra Backstab";
                     int hits = 0;
@@ -185,6 +266,11 @@ namespace CavesOfOoo.Tests
                     MessageLog.Clear();
                     Act(scene);
                     Assert.AreEqual(1, Reports(label).Length, bp.Name + " " + kind + " " + string.Join(" ", MessageLog.GetMessages()));
+                    if (kind == "slam")
+                    {
+                        StringAssert.StartsWith("sari-snake (slammed)", Reports("impact").Single(), bp.Name);
+                        StringAssert.StartsWith("sari-snake (in the way)", Reports("collision").Single(), bp.Name);
+                    }
                     actions++;
                 }
             }

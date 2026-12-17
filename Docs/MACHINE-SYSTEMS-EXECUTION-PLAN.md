@@ -1,3 +1,7 @@
+## December 16 · Which sari-snake took the hit?
+
+The user switched the scheduled audit to using nearby supplies. Start at a camp chest, fire and workbench. Combat is parked after the same-name collision fix. Five isolated reloads, a traveler copy and 407 focused passes with one skip. Private Mac only. [Play record and screenshots](Verification/MachineSystems/CombatCrowd20261216/README.md).
+
 ## December 16 · Did the water wash the mire off?
 
 Compared walking onto the bank with stepping into water, then checked thicker mire, ichor and resin under controlled conditions. Four exact Continue comparisons and a traveler copy on a private Apple M5 Mac build. 442 focused passes with one optional skip. Public build unchanged. [Play record and screenshots](Verification/MachineSystems/CombatRinse20261216/README.md).

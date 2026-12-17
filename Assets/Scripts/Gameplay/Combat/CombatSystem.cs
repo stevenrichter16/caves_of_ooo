@@ -990,12 +990,16 @@ namespace CavesOfOoo.Core
                 _from = from;
             }
 
-            public static DamageLossText ForSkill(Entity attacker, Entity target, Zone zone, string kind)
+            public static DamageLossText ForSkill(Entity attacker, Entity target, Zone zone, string kind, string role = null)
             {
                 if (string.IsNullOrEmpty(kind)) return default;
                 var view = new MessageLog.CombatView(attacker, target, zone);
                 if (view.HiddenTarget) return default;
-                return new DamageLossText(view.Target, view.HiddenSource ? null : kind);
+                // A witnessed role can distinguish a pair without guessing a
+                // location. Recheck visibility separately for each loss.
+                if (view.HiddenSource) return new DamageLossText(view.Target, null);
+                string subject = role == null ? view.Target : $"{target.GetDisplayName()} ({role})";
+                return new DamageLossText(subject, kind);
             }
 
             public void Report(int amount, Entity target = null)

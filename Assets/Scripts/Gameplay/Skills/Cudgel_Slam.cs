@@ -137,6 +137,7 @@ namespace CavesOfOoo.Skills
             // Describe the push before either impact can remove a participant.
             // A creature, terrain or the zone edge can all stop the push.
             var view = new MessageLog.CombatView(actor, target, ctx.Zone);
+            bool sameName = false;
             if (!view.HiddenTarget && !view.HiddenSource)
             {
                 string verb = actor.HasTag("Player") ? "You slam " : view.Source + " slams ";
@@ -144,8 +145,14 @@ namespace CavesOfOoo.Skills
                 if (collisionOwner != null && collisionOwner.HasTag("Creature"))
                 {
                     var other = new MessageLog.CombatView(actor, collisionOwner, ctx.Zone);
-                    if (!other.HiddenTarget)
-                        obstacle = other.Target == view.Target ? "another " + other.Target : other.Target;
+                    if (!other.HiddenTarget && !other.HiddenSource)
+                    {
+                        // Both can lie along the same bearing. Remember their roles
+                        // here, before a reaction moves or removes either creature.
+                        sameName = string.Equals(target.GetDisplayName(), collisionOwner.GetDisplayName(),
+                            System.StringComparison.OrdinalIgnoreCase);
+                        obstacle = sameName ? "another " + other.Target : other.Target;
+                    }
                 }
                 string result = wallHits > 0 ? " into " + obstacle
                     : cellsPushed > 0 ? " back " + cellsPushed + (cellsPushed == 1 ? " cell" : " cells")
@@ -158,7 +165,8 @@ namespace CavesOfOoo.Skills
             {
                 var impact = new Damage(DiceRoller.Roll(weapon.BaseDamage, ctx.Rng));
                 impact.AddAttribute("Bludgeoning");
-                var loss = CombatSystem.DamageLossText.ForSkill(actor, collisionOwner, ctx.Zone, "collision");
+                var loss = CombatSystem.DamageLossText.ForSkill(actor, collisionOwner, ctx.Zone, "collision",
+                    sameName ? "in the way" : null);
                 DestructionSystem.RouteDamage(collisionOwner, impact, actor, ctx.Zone, narrateStrike: true, lossText: loss);
             }
 
@@ -180,7 +188,8 @@ namespace CavesOfOoo.Skills
                     // the raw ApplyDamage(int) overload, which skipped it
                     // entirely.
                     SkillCombatHelpers.DealGuaranteedHitDamage(
-                        actor, target, weapon, dmgRoll, ctx.Zone, ctx.Rng, impact: "impact");
+                        actor, target, weapon, dmgRoll, ctx.Zone, ctx.Rng, impact: "impact",
+                        impactRole: sameName ? "slammed" : null);
                 }
             }
 
