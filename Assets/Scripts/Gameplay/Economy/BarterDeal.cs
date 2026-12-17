@@ -48,6 +48,49 @@ namespace CavesOfOoo.Core
         public int Giving(Entity item) => CountIn(gives, item);
         public int Taking(Entity item) => CountIn(takes, item);
 
+        internal enum LoadStatus { Fits, Overburdened, Blocked }
+
+        // Preview only. The transaction still validates the physical transfers.
+        // Goods leave the player first. A container has to fit when it enters,
+        // whereas ordinary gear can exceed Strength and prevent movement.
+        internal string PackPreview(out LoadStatus status)
+        {
+            status = LoadStatus.Fits;
+            var pack = Player?.GetPart<InventoryPart>();
+            var shelf = Trader?.GetPart<InventoryPart>();
+            if (pack == null || shelf == null || IsEmpty) return "";
+            long after = pack.GetCarriedWeight(), seller = shelf.GetCarriedWeight();
+            int strength = Player.HasTag("Player") ? pack.GetMaxCarryWeight() : -1;
+            Entity blocked = null;
+            foreach (var line in gives)
+            {
+                long weight = (long)Math.Max(0, HandlingService.GetWeight(line.Item)) * line.Count;
+                seller += weight;
+                after -= weight;
+            }
+            foreach (var line in takes)
+            {
+                after += (long)Math.Max(0, HandlingService.GetWeight(line.Item)) * line.Count;
+                if (strength >= 0 && after > strength && CarriedStorage.UsesCarriedContents(line.Item))
+                    blocked ??= line.Item;
+            }
+            string label = $"Pack after trade   {after} lb";
+            status = LoadStatus.Blocked;
+            if (gives.Count > 0 && shelf.MaxWeight >= 0 && seller > shelf.MaxWeight)
+                return label + "   ·   Trader can't carry the offer.";
+            if (takes.Count > 0 && pack.MaxWeight >= 0 && after > pack.MaxWeight)
+                return label + $"   ·   {after - pack.MaxWeight} lb over the pack limit.";
+            if (blocked != null)
+                return label + $"   ·   {blocked.GetDisplayName(false)} won't fit.";
+            if (strength >= 0 && after > strength)
+            {
+                status = LoadStatus.Overburdened;
+                return label + $"   ·   Overburdened by {after - strength} lb.";
+            }
+            status = LoadStatus.Fits;
+            return label;
+        }
+
         /// <summary>Quote this line in the order in which the goods were offered.
         /// Goods still outside the offer would be added after its current lines.</summary>
         public int QuoteLine(Entity item, bool buying, int count)

@@ -1,3 +1,7 @@
+## December 17 · Buying shelter parts separately
+
+Two controlled orders at the same counter retained the exact parts and payment across Continue. The older recovered door also kept its identity when it gained the missing price. Next prove a useful order for several individual panels without a page of identical rows. Try seven panels and a door with 9 lb free, then all 41 lb of the trail hut. Keep the plan optional. [Two orders at Sill](Verification/MachineSystems/HousingOrders20261217/README.md).
+
 ## December 17 · The trail hut plan
 
 A provisioner in Sill sold one reusable drawing for five drams after an ordinary sheaf sale. Continue, make a box and a panel with five timber, then Continue again. Missing pack weight fell from 37 to 24 lb. Next test an editable order for real pieces. Offer a replacement without requiring another plan. Preserve nonstacking physical identities. [Sill purchase and drawings](Verification/MachineSystems/HousingPlan20261217/README.md).

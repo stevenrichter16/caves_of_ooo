@@ -55,6 +55,7 @@ namespace CavesOfOoo.Rendering
 
         // EC6c: the deal being composed (null in the per-item shop) and what the trader accepts.
         private BarterDeal _deal;
+        private bool _editOfferOnly;
         private TenderKind _tender;
         private bool _confirmDeal;
         public bool IsDealMode => _isOpen && _deal != null;
@@ -418,6 +419,9 @@ namespace CavesOfOoo.Rendering
             if (!_confirmActive) return;
             if (_confirmDeal)
             {
+                // A blocked load shows only Edit. Never treat that click as
+                // consent to pay, even if room opened since the preview.
+                if (_editOfferOnly) { CancelConfirmation(); return; }
                 _confirmActive = _confirmDeal = false;
                 ExecuteDeal();
                 return;

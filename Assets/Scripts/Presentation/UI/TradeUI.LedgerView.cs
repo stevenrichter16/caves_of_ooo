@@ -282,7 +282,9 @@ namespace CavesOfOoo.Rendering
             {
                 string balance = DealSummary(out var color);
                 Color tone = color == QudColorParser.BrightRed ? LRed : color == QudColorParser.BrightGreen ? LGreen : LGold;
-                TradeText(new Rect(38, 707, 1180, 23), balance, tone, 17, FontStyle.Bold);
+                TradeText(new Rect(38, 707, 680, 23), balance, tone, 17, FontStyle.Bold);
+                string load = _deal.PackPreview(out var loadStatus);
+                TradeText(new Rect(725, 707, 515, 23), load, loadStatus == BarterDeal.LoadStatus.Fits ? LMuted : LRed, 17, alignment: TextAnchor.MiddleRight);
             }
             TradeText(new Rect(24, 735, 1232, 26), _statusMessage, LRed, 18, FontStyle.Bold);
             string controls = _deal != null
@@ -291,18 +293,42 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(24, 766, 1232, 28), controls, LMuted, 17);
         }
 
+        private void RenderDealGoods(string side, IReadOnlyList<BarterDeal.Line> lines, float y)
+        {
+            if (lines.Count == 0) return;
+            TradeText(new Rect(275, y, 96, 32), side, LMuted, 17, FontStyle.Bold);
+            int shown = lines.Count > 3 ? 2 : lines.Count;
+            int columns = Mathf.Min(3, lines.Count);
+            float width = 637f / columns;
+            for (int i = 0; i < shown; i++)
+            {
+                var line = lines[i];
+                string name = StorageLabels.ChoiceName(line.Item, includeStackCount: false);
+                TradeText(new Rect(372 + i * width, y, width - 8, 32), $"{line.Count} × {name}", LInk, 17);
+            }
+            if (shown < lines.Count)
+                TradeText(new Rect(372 + shown * width, y, width - 8, 32), $"+{lines.Count - shown} more lines", LMuted, 17);
+        }
+
         private void RenderTradeConfirmation()
         {
             TradeBox(new Rect(0, 0, CanvasWidth, CanvasHeight), new Color(0, 0, 0, .78f));
-            TradeFrame(new Rect(326, 252, 628, 309), LGold, LPanel);
+            float edge = _confirmDeal ? 250 : 326;
+            TradeFrame(new Rect(edge, 252, CanvasWidth - 2 * edge, 309), LGold, LPanel);
             bool buying = _confirmPanel == 0;
-            string title = _confirmDeal ? "Offer this deal" : buying ? "Buy item" : "Sell item";
-            TradeText(new Rect(350, 270, 580, 40), title, LGold, 31, FontStyle.Bold);
-            TradeBox(new Rect(350, 317, 580, 1), LBorder);
+            var loadStatus = BarterDeal.LoadStatus.Fits;
+            string load = _confirmDeal ? _deal.PackPreview(out loadStatus) : "";
+            _editOfferOnly = loadStatus == BarterDeal.LoadStatus.Blocked;
+            string title = _editOfferOnly ? "This load won't fit" : _confirmDeal ? "Offer this deal" : buying ? "Buy item" : "Sell item";
+            TradeText(new Rect(edge + 24, 270, 580, 40), title, LGold, 31, FontStyle.Bold);
+            TradeBox(new Rect(edge + 24, 317, CanvasWidth - 2 * edge - 48, 1), LBorder);
             bool funded = true;
             if (_confirmDeal)
             {
-                TradeText(new Rect(350, 326, 580, 70), DealSummary(out _), LInk, 21, wrap: true);
+                RenderDealGoods("You get", _deal.Takes, 326);
+                RenderDealGoods("You give", _deal.Gives, _deal.Takes.Count == 0 ? 326 : 361);
+                TradeText(new Rect(275, 399, 730, 48), DealSummary(out _), LGold, 20, FontStyle.Bold, wrap: true);
+                TradeText(new Rect(275, 451, 730, 35), load, loadStatus == BarterDeal.LoadStatus.Fits ? LMuted : LRed, 19, FontStyle.Bold);
             }
             else
             {
@@ -335,6 +361,11 @@ namespace CavesOfOoo.Rendering
                         LInk, 18, wrap: true);
                     if (limit.Units > 0) TradeButton(TradeAmountMax, $"Max {limit.Units} [M]", false);
                 }
+            }
+            if (_editOfferOnly)
+            {
+                TradeButton(TradeConfirmButton, "Edit offer   [Enter / Esc]", true);
+                return;
             }
             TradeButton(TradeCancelButton, "No, cancel   [N / Esc]", _confirmChoice == 1);
             if (funded) TradeButton(TradeConfirmButton, "Yes, confirm   [Y]", _confirmChoice == 0);

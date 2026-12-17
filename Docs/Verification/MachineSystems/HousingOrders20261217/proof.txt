@@ -1,0 +1,93 @@
+Private field comparison at Sill, December 17
+Source save from HousingPlan20261217/shop, pre-drawing and pre-supply.
+In both comparisons only the traveler's budget and hard load limit were adjusted.
+
+01-edit
+money 2 -> 500, weight 65, limit 150 -> 83
+This load won't fit
+You get
+1 × hinged timber door
+1 × shade awning
+1 × camp box
+Give 0   Take 271   You pay 271 drams.
+Pack after trade   95 lb   ·   12 lb over the pack limit.
+Edit offer   [Enter / Esc]
+
+02-just-two
+money 2 -> 500, weight 65, limit 150 -> 83
+Offer this deal
+You get
+1 × hinged timber door
+1 × shade awning
+Give 0   Take 180   You pay 180 drams.
+Pack after trade   83 lb
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+
+03-three
+money 2 -> 500, weight 65, limit 150 -> 95
+Offer this deal
+You get
+1 × hinged timber door
+1 × shade awning
+1 × camp box
+Give 0   Take 271   You pay 271 drams.
+Pack after trade   95 lb
+No, cancel   [N / Esc]
+Yes, confirm   [Y]
+
+Actions and outcomes
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=2 log: Game saved. log: Game saved.
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Game saved.
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+edit tap Enter True
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+edit tap Y True
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+edit pad South True
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+edit cook-click Edit offer True
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+edit tap Escape True
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=320 log: Interact — choose a direction, or . for underfoot. log: You buy hinged timber door, shade awning for 180 drams.
+verified-pair zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=320 log: Interact — choose a direction, or . for underfoot. log: You buy hinged timber door, shade awning for 180 drams.
+verified-pair-paid {'actor': (320, {'HingedTimberDoor': ['17653'], 'CampAwning': ['17654'], 'CampBox': [], 'TrailHutPlan': [], 'TimberWallPanel': ['17615', '17616', '17617', '17618']}), 'merchant': (501, {'HingedTimberDoor': [], 'CampAwning': [], 'CampBox': ['17655'], 'TrailHutPlan': ['17652'], 'TimberWallPanel': []})}
+verified-pair-return zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=320 log: Interact — choose a direction, or . for underfoot. log: You buy hinged timber door, shade awning for 180 drams.
+verified-pair-returned {'actor': (320, {'HingedTimberDoor': ['17653'], 'CampAwning': ['17654'], 'CampBox': [], 'TrailHutPlan': [], 'TimberWallPanel': ['17615', '17616', '17617', '17618']}), 'merchant': (501, {'HingedTimberDoor': [], 'CampAwning': [], 'CampBox': ['17655'], 'TrailHutPlan': ['17652'], 'TimberWallPanel': []})}
+verified-full zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=2 log: Game saved. log: Game saved.
+verified-full zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Game saved.
+verified-full zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=500 log: Game saved. log: Interact — choose a direction, or . for underfoot.
+verified-full zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=229 log: Interact — choose a direction, or . for underfoot. log: You buy hinged timber door, shade awning, camp box for 271 drams.
+verified-full zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=229 log: Interact — choose a direction, or . for underfoot. log: You buy hinged timber door, shade awning, camp box for 271 drams.
+verified-full-paid {'actor': (229, {'HingedTimberDoor': ['17653'], 'CampAwning': ['17654'], 'CampBox': ['17655'], 'TrailHutPlan': [], 'TimberWallPanel': ['17615', '17616', '17617', '17618']}), 'merchant': (592, {'HingedTimberDoor': [], 'CampAwning': [], 'CampBox': [], 'TrailHutPlan': ['17652'], 'TimberWallPanel': []})}
+verified-full-return zone=Overworld.10.10.0 at=45,6 tick=5290 hp=28 drams=229 log: Interact — choose a direction, or . for underfoot. log: You buy hinged timber door, shade awning, camp box for 271 drams.
+verified-full-returned {'actor': (229, {'HingedTimberDoor': ['17653'], 'CampAwning': ['17654'], 'CampBox': ['17655'], 'TrailHutPlan': [], 'TimberWallPanel': ['17615', '17616', '17617', '17618']}), 'merchant': (592, {'HingedTimberDoor': [], 'CampAwning': [], 'CampBox': [], 'TrailHutPlan': ['17652'], 'TimberWallPanel': []})}
+verified-legacy zone=Overworld.12.9.0 at=40,12 tick=4460 hp=28 drams=2 log: Interact — choose a direction, or . for underfoot. log: You take up hinged timber door.
+legacy ../HousingDoor20261217/loose-after [('17609', True, False)]
+legacy verified-legacy-door [('17609', True, True)]
+Edit offer   [Enter / Esc] (400.00, 179.50)
+
+Separate current traveler copy, then a fresh save
+Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]
+Verified four protected files against the pre-plan SHA-256 record.
+
+Unity EditMode, selected tests only
+red2    total 80, passed 68, failed 12, skipped 0, duration 4.2524049
+goods    total 80, passed 80, failed 0, skipped 0, duration 4.458527
+loadred    total 33, passed 29, failed 4, skipped 0, duration 1.3599675
+loadgreen    total 33, passed 33, failed 0, skipped 0, duration 1.4492758
+loadedred    total 115, passed 111, failed 4, skipped 0, duration 4.2402806
+loadedgreen    total 115, passed 115, failed 0, skipped 0, duration 4.2365065
+focus2    total 1117, passed 1117, failed 0, skipped 0, duration 48.5805206
+  BarterDealTests    22 passed
+  BarterScreenTests    18 passed
+  MerchantStapleLineTests    3 passed
+  ProvisionerConsignmentTests    80 passed
+  TradeLedgerPresentationTests    17 passed
+COO_BUILD_RESULT: Succeeded errors=0 warnings=4 seconds=16.827 size=366764007

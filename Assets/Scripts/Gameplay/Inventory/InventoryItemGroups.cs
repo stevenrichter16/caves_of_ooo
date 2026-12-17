@@ -73,7 +73,7 @@ namespace CavesOfOoo.Core
             {
                 ("LastReading", typeof(string)), ("LastTick", typeof(int)), ("Log", typeof(List<string>))
             });
-        static readonly bool MerchantSatchelSchema = typeof(ContainerPart)
+        static readonly bool MerchantStorageSchema = typeof(ContainerPart)
             .GetFields(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
             .OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => (f.Name, f.FieldType))
             .SequenceEqual(new[]
@@ -84,11 +84,11 @@ namespace CavesOfOoo.Core
 
         // Only the ordinary empty shell is merchant stock. This grants no
         // grouping, nested-cargo, arbitrary-container or physical stack permission.
-        internal static bool IsEmptyMerchantSatchel(Entity item)
+        internal static bool IsEmptyMerchantStorage(Entity item)
         {
-            if (!MerchantSatchelSchema || item?.BlueprintName != "FieldSatchel" || !CarriedStorage.IsEligible(item)) return false;
+            if (!MerchantStorageSchema || item?.BlueprintName is not ("FieldSatchel" or "CampBox") || !CarriedStorage.IsEligible(item)) return false;
             var container = item.GetPart<ContainerPart>();
-            return container.Contents.Count == 0 && container.MaxItems == 6 && container.Preposition == "in"
+            return container.Contents.Count == 0 && container.MaxItems == (item.BlueprintName == "CampBox" ? 12 : 6) && container.Preposition == "in"
                 && item.GetPart<ContainerLoadPart>()?.GetType() == typeof(ContainerLoadPart);
         }
 
@@ -115,7 +115,9 @@ namespace CavesOfOoo.Core
         // merge/split/crafting permission and accepts no payload subclass.
         internal static string CaptureMerchantIdentity(Entity actor, InventoryScreenData.ItemDisplay display) => CaptureIdentity(actor, display, true);
 
-        static readonly FieldInfo[] PanelCondition = typeof(DestructiblePart)
+        static readonly FieldInfo[] ShadeFields = typeof(ShadePart)
+            .GetFields(BindingFlags.Public | BindingFlags.Instance).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
+        static readonly FieldInfo[] FixtureCondition = typeof(DestructiblePart)
             .GetFields(BindingFlags.Public | BindingFlags.Instance).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
 
         // A placement choice only. Never use this key to merge inventory entries
@@ -142,8 +144,8 @@ namespace CavesOfOoo.Core
                 || physics?.ParentEntity != item || physics.InInventory != actor || physics.Equipped != null || !physics.Takeable
                 || item.SpatialZone != null || render?.ParentEntity != item || !render.Visible || display.StackCount <= 0
                 || MaterialProcessService.IsProtected(item)) return null;
-            bool satchel = merchantExtras && item.BlueprintName == "FieldSatchel";
-            if (satchel && (!IsEmptyMerchantSatchel(item) || !CarriedStorage.IsCarried(actor, item))) return null;
+            bool shell = merchantExtras && item.BlueprintName is "FieldSatchel" or "CampBox";
+            if (shell && (!IsEmptyMerchantStorage(item) || !CarriedStorage.IsCarried(actor, item))) return null;
             bool packedTray = !merchantExtras && item.BlueprintName == "CampSettlingTray"
                 && item.GetPart<PackableFixturePart>() is { Kind: CampKinds.Tray, SetTick: -1 }
                 && !item.HasPart<InstallationMarkerPart>()
@@ -188,14 +190,17 @@ namespace CavesOfOoo.Core
                 bool vial = merchantExtras && type == typeof(InkVialPart);
                 bool document = merchantExtras && type == typeof(ReadableDocumentPart);
                 bool rod = merchantExtras && type == typeof(SoundingRodPart);
-                bool container = satchel && type == typeof(ContainerPart);
-                bool load = satchel && type == typeof(ContainerLoadPart);
+                bool container = shell && type == typeof(ContainerPart);
+                bool load = shell && type == typeof(ContainerLoadPart);
                 FieldInfo[] extraFields = null;
                 bool extra = merchantExtras ? MerchantFields.TryGetValue(type, out extraFields)
                     : PackedToolFields.TryGetValue(type, out extraFields)
                         && (packedTray || (type == typeof(PackableFixturePart) || type == typeof(InstallablePart)
                             ? panel : type != typeof(SettlingTrayPart)));
-                if (panel && type == typeof(DestructiblePart)) { extra = true; extraFields = PanelCondition; }
+                if ((panel || merchantExtras && item.BlueprintName is "HingedTimberDoor" or "CampBox")
+                    && type == typeof(DestructiblePart)) { extra = true; extraFields = FixtureCondition; }
+                if (merchantExtras && item.BlueprintName == "CampAwning" && type == typeof(ShadePart))
+                { extra = true; extraFields = ShadeFields; }
                 if ((!Known.Contains(type) && !mask && !vial && !document && !rod && !container && !load && !extra) || !types.Add(type)) return null;
                 if (panel && type == typeof(InstallablePart)) continue; // verified loose above
                 Add(key, type.FullName);

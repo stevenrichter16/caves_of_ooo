@@ -1,3 +1,7 @@
+## December 17 · Buying shelter parts separately
+
+Ordinary provisioner stock supplies three loose fittings. An empty camp box is eligible for the same finite shelf check as an empty field satchel. A filled, altered or previously installed box never substitutes for a fresh one. The deal quotes marked units, outgoing goods and resulting weight. Actual transfers still enforce access and capacity. The sale gives no claim on a site, household inventory or a service. [Two orders at Sill](Verification/MachineSystems/HousingOrders20261217/README.md).
+
 ## December 17 · The trail hut plan
 
 A plan describes relative pieces and has no rights over a site. The first plan derives counts from its layout, reads existing fixture definitions and weights, and shows only loose pack pieces. Its sale uses the standard finite provisioner shelf. The drawing and installed state remain independent. No new machine requirement, save format, worker permission or security rule. [Sill purchase and drawings](Verification/MachineSystems/HousingPlan20261217/README.md).

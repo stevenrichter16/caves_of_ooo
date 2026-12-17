@@ -138,6 +138,86 @@ namespace CavesOfOoo.Tests
             Assert.True(ui.DealKey(KeyCode.D)); Assert.False(ui.IsDealMode);
         }
 
+        [Test] public void TheOfferShowsTheActualShelterOrderAndPoundsToRemoveBeforePayment()
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var door = Give(trader, "HingedTimberDoor"); var shade = Give(trader, "CampAwning"); var box = Give(trader, "CampBox");
+            TradeSystem.SetDrams(player, 1000);
+            var pack = player.GetPart<InventoryPart>();
+            int start = pack.GetCarriedWeight(); pack.MaxWeight = start + 18;
+            ui.Open(trader); ui.DealKey(KeyCode.D);
+            foreach (var part in new[] { door, shade, box }) Assert.True(ui.Deal.SetTake(part, 1));
+            ui.DealKey(KeyCode.O);
+            string page = ScreenText(ui);
+            Assert.That(page, Does.Contain("1 × hinged timber door").And.Contain("1 × shade awning").And.Contain("1 × camp box"));
+            Assert.That(page, Does.Contain("12 lb over the pack limit").And.Contain("Edit offer").And.Not.Contain("Yes, confirm"));
+            ui.ConfirmPendingDeal();
+            Assert.AreEqual(1, ui.Deal.Taking(box));
+            Assert.AreEqual(1, ui.Deal.Taking(shade));
+            Assert.AreEqual(1, ui.Deal.Taking(door));
+            Assert.AreEqual(start, pack.GetCarriedWeight()); Assert.AreEqual(1000, TradeSystem.GetDrams(player));
+        }
+
+        [Test] public void DisclosedMarksAndExtraLinesStayVisibleOnTheOffer()
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var box = Give(player, "CampBox");
+            box.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Pantry" });
+            var items = new[] { box, Give(player, "HingedTimberDoor"), Give(player, "Dagger"), Give(player, "Torch") };
+            TradeSystem.SetDrams(trader, 1000);
+            ui.Open(trader); ui.DealKey(KeyCode.D);
+            foreach (var part in items) Assert.True(ui.Deal.SetGive(part, 1));
+            ui.DealKey(KeyCode.O);
+            Assert.That(ScreenText(ui), Does.Contain("1 × camp box [Pantry]").And.Contain("+2 more lines"));
+        }
+
+        [Test] public void TheMerchantNeedsSpaceBeforeTheTravelersPurchaseLeavesTheShelf()
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var door = Give(player, "HingedTimberDoor"); var shade = Give(trader, "CampAwning");
+            trader.GetPart<InventoryPart>().MaxWeight = 16;
+            ui.Open(trader); ui.DealKey(KeyCode.D);
+            Assert.True(ui.Deal.SetGive(door, 1)); Assert.True(ui.Deal.SetTake(shade, 1));
+            ui.DealKey(KeyCode.O);
+            Assert.That(ScreenText(ui), Does.Contain("Trader can't carry").And.Contain("Edit offer"));
+            ui.ConfirmPendingDeal();
+            Assert.AreSame(player, door.GetPart<PhysicsPart>().InInventory);
+            Assert.AreSame(trader, shade.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [Test] public void APackProjectionCountsMarkedUnitsAndSubtractsOnlyTheOfferedGoods()
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var salt = Give(player, "PaleSalt", 6);
+            var door = Give(trader, "HingedTimberDoor");
+            var pack = player.GetPart<InventoryPart>();
+            int before = pack.GetCarriedWeight();
+            ui.Open(trader); ui.DealKey(KeyCode.D);
+            Assert.True(ui.Deal.SetGive(salt, 2)); Assert.True(ui.Deal.SetTake(door, 1));
+            ui.DealKey(KeyCode.O);
+            Assert.That(ScreenText(ui), Does.Contain("2 × pale-salt").And.Contain($"Pack after trade   {before} lb"));
+            Assert.AreEqual(6, BarterDeal.Units(salt));
+            Assert.AreSame(trader, door.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void TheLoadWarningDistinguishesStorageRefusalFromOrdinaryOverburden(bool boxFirst)
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var box = Give(trader, "CampBox"); var shade = Give(trader, "CampAwning");
+            var pack = player.GetPart<InventoryPart>();
+            Assert.AreEqual(0, pack.GetCarriedWeight());
+            player.GetStat("Strength").BaseValue = 1;
+            Assert.AreEqual(15, pack.GetMaxCarryWeight());
+            TradeSystem.SetDrams(player, 1000);
+            ui.Open(trader); ui.DealKey(KeyCode.D);
+            Assert.True(ui.Deal.SetTake(boxFirst ? box : shade, 1)); Assert.True(ui.Deal.SetTake(boxFirst ? shade : box, 1));
+            ui.DealKey(KeyCode.O);
+            Assert.That(ScreenText(ui), Does.Contain(boxFirst ? "Overburdened" : "camp box won't fit"));
+            Assert.AreEqual(boxFirst, Barter.TryDeal(ui.Deal, out _));
+            Assert.AreEqual(boxFirst, pack.IsOverburdened());
+        }
+
         [Test] public void MarkingAndOfferingThroughTheScreenTradesTheGoods()
         {
             var (_, player, trader, ui) = Screen(Deep);

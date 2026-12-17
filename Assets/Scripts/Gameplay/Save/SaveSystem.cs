@@ -1057,8 +1057,23 @@ namespace CavesOfOoo.Core
             HarvestablePart.RestoreChopSalvage(entity, reader.Factory);
             HarvestablePart.RestoreBrushGathering(entity, reader.Factory);
             CarriedStorage.RestoreBasket(entity, reader.Factory);
+            RestoreDoorPrice(entity, reader.Factory);
             PreparationRecipePart.RestoreFlaskRecipes(entity);
             RestoreWardOilRecipeParts(entity, reader.Factory);
+        }
+
+        // Saved bodies replace blueprint parts. Keep the door and its actual
+        // condition, adding just the catalogue value absent from early doors.
+        private static void RestoreDoorPrice(Entity entity, EntityFactory factory)
+        {
+            if (entity.BlueprintName != "HingedTimberDoor" || entity.HasPart<CommercePart>()
+                || entity.GetPart<PackableFixturePart>()?.Kind != CampKinds.Door
+                || !entity.HasTag("Item") || entity.HasTag("Creature") || entity.HasTag("Terrain")
+                || !entity.HasPart<DestructiblePart>() || factory?.Blueprints == null
+                || !factory.Blueprints.TryGetValue(entity.BlueprintName, out var blueprint) || blueprint?.Parts == null
+                || !blueprint.Parts.TryGetValue("Commerce", out var fields) || fields == null
+                || !fields.TryGetValue("Value", out var price) || !int.TryParse(price, out var value) || value <= 0) return;
+            entity.AddPart(new CommercePart { Value = value });
         }
 
         private static void RestoreWardOilRecipeParts(Entity entity, EntityFactory factory)

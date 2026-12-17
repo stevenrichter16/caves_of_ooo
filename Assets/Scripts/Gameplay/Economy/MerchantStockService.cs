@@ -43,10 +43,11 @@ namespace CavesOfOoo.Core
                 "Copy-room lamps supplied: drying joins the next consignment.",
                 "Copy-room supply included: an extra drying book in each new consignment.", condition: "Quillhold.DesksLit"));
         static readonly Profile Provisioner = new Profile("ProvisionerStock",
-            new[] { "LiquidFlask", "TonicFlask", "Waterskin", "DriedMeat", "Starapple", "Torch", "CandyCarrotSeed", "LampOil", "FieldSatchel", "TrailHutPlan" },
+            new[] { "LiquidFlask", "TonicFlask", "Waterskin", "DriedMeat", "Starapple", "Torch", "CandyCarrotSeed", "LampOil", "FieldSatchel", "TrailHutPlan",
+                "HingedTimberDoor", "CampAwning", "CampBox" },
             // One tonic flask, not two: a liquid vessel does not stack, and a staple line is
             // filled as a single stack, so a floor of two threw and voided the whole shelf.
-            new[] { 1, 1, 1, 2, 1, 1, 1, 3, 1, 1 },
+            new[] { 1, 1, 1, 2, 1, 1, 1, 3, 1, 1, 1, 1, 1 },
             new[] { "Mushroom", "RawMeat", "EmberwheatSeed", "WaterTonic", "CampHearth", "PoisonGasGrenade" });
         static readonly string[] WeaponChoices = { "SplitHaftTokenTrinket", "Mace", "Hatchet", "LongSword", "Battleaxe", "Warhammer",
             "SteelBladeComponent", "SerratedEdgeComponent", "StunGasGrenade" };
@@ -287,6 +288,18 @@ namespace CavesOfOoo.Core
                 if (item?.BlueprintName == blueprint && key != null && Key(merchant, item) == key) count += BarterDeal.Units(item);
             return count;
         }
+        static bool FreshFixture(Entity item, string kind, int pounds, int value)
+            => item.GetPart<PackableFixturePart>() is { SetTick: -1, PlacementSerial: 0, CampName: "" } kit
+                && kit.Kind == kind && item.HasTag("Item") && item.HasPart<ExaminablePart>()
+                && item.GetPart<PhysicsPart>() is { Takeable: true, Solid: false } body && body.Weight == pounds
+                && item.GetPart<CommercePart>()?.Value == value && !item.HasPart<StackerPart>()
+                && !item.HasPart<StorageLabelPart>() && !item.HasPart<InstallablePart>() && !item.HasPart<InstallationMarkerPart>();
+
+        static bool SoundWood(Entity item, int hp, int hardness)
+            => item.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false } wood
+                && wood.MaxHP == hp && wood.HP == hp && wood.Hardness == hardness
+                && item.GetPart<MaterialPart>()?.MaterialID == "Wood" && item.GetPart<ThermalPart>()?.Temperature == 25;
+
         // Fresh supply must retain the catalogue's intended use/content. A
         // post-creation callback must not redefine the baseline sample itself.
         // Resident altered goods remain intact and are compared by their key.
@@ -301,8 +314,15 @@ namespace CavesOfOoo.Core
                 return item.GetPart<ShelterPlanPart>() != null && item.HasTag("Item") && item.HasPart<ExaminablePart>()
                     && !item.HasPart<StackerPart>() && item.GetPart<CommercePart>()?.Value == 2
                     && item.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 0 };
+            if (item.BlueprintName == "HingedTimberDoor")
+                return FreshFixture(item, CampKinds.Door, 2, 9) && SoundWood(item, 12, 0);
+            if (item.BlueprintName == "CampAwning")
+                return FreshFixture(item, CampKinds.Awning, 16, 70) && item.GetPart<ShadePart>()?.Radius == 1;
+            if (item.BlueprintName == "CampBox")
+                return FreshFixture(item, CampKinds.Box, 12, 40) && SoundWood(item, 14, 1)
+                    && InventoryItemGroups.IsEmptyMerchantStorage(item);
             if (item.BlueprintName == "FieldSatchel")
-                return InventoryItemGroups.IsEmptyMerchantSatchel(item)
+                return InventoryItemGroups.IsEmptyMerchantStorage(item)
                     && item.GetPart<PhysicsPart>()?.GetType() == typeof(PhysicsPart) && item.GetPart<PhysicsPart>().Weight == 1
                     && item.GetPart<CommercePart>()?.GetType() == typeof(CommercePart) && item.GetPart<CommercePart>().Value == 8
                     && item.GetPart<StorageLabelPart>() == null;

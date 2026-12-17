@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Buying shelter parts separately
+
+I wanted to buy only what I lacked. The provisioner had a drawing but no reliable door, cloth or camp box. The ordinary deal showed 271 drams before admitting the load was too heavy after confirmation. The seller now carries those pieces individually. The revised offer named the pieces, showed the extra 12 lb and let me drop just the box from the deal. The two remaining pieces cost 180 drams. Full packs, order of transfer, marked units, personalized boxes and legacy doors have focused checks. [Two orders at Sill](Verification/MachineSystems/HousingOrders20261217/README.md).
+
 ## December 17 · The trail hut plan
 
 I should be able to check what a hut would take before paying. Previously a player could place parts but had no measured drawing to buy. A provisioner now offers a plan. F1 showed the price and missing load. Reading it after making two pieces updated the count. A torn awning gave shade only. The pack count excludes installed pieces and does not estimate unfinished site work. [Sill purchase and drawings](Verification/MachineSystems/HousingPlan20261217/README.md).

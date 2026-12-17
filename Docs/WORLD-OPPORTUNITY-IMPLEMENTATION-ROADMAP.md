@@ -1,3 +1,7 @@
+## December 17 · Buying shelter parts separately
+
+A field builder can pay for an actual door and awning, supply their own box and keep their recovered walls. Sill trials used test money and matched stock. A complete kit, another design, visitor rights and paid room work remain open. [Two orders at Sill](Verification/MachineSystems/HousingOrders20261217/README.md).
+
 ## December 17 · The trail hut plan
 
 One reusable drawing sold and read on an existing world. The pack list responded to two real recipes, and the same drawing survived Continue. Supplying loose parts remains a separate choice. Pending work includes real kit sales, progress at a particular site, a second layout and visiting workers. [Sill purchase and drawings](Verification/MachineSystems/HousingPlan20261217/README.md).

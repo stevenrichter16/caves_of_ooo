@@ -40,6 +40,120 @@ namespace CavesOfOoo.Tests
         }
         const string Drawing = "TrailHutPlan";
 
+        const string Door = "HingedTimberDoor", Awning = "CampAwning", Box = "CampBox";
+
+        [TestCase("old", 9)] [TestCase("priced", 17)] [TestCase("other", 0)]
+        public void OnlyAnUnpricedOriginalDoorGetsItsMissingCatalogueValue(string shape, int price)
+        {
+            var door = Factory.CreateEntity(Door);
+            if (shape == "priced") door.GetPart<CommercePart>().Value = 17;
+            else door.RemovePart(door.GetPart<CommercePart>());
+            if (shape == "other") door.GetPart<PackableFixturePart>().Kind = "other";
+            door.GetPart<DestructiblePart>().HP = 7;
+            door.GetPart<PackableFixturePart>().PlacementSerial = 2;
+            using var stream = new MemoryStream();
+            var writer = new SaveWriter(stream); writer.WriteEntityReference(door); writer.WriteQueuedEntityBodies();
+            stream.Position = 0;
+            var reader = new SaveReader(stream, Factory); var copy = reader.ReadEntityReference(); reader.ReadEntityBodies();
+            Assert.AreEqual(door.ID, copy.ID);
+            Assert.AreEqual(7, copy.GetPart<DestructiblePart>().HP);
+            Assert.AreEqual(2, copy.GetPart<PackableFixturePart>().PlacementSerial);
+            Assert.AreEqual(price, TradeSystem.GetItemValue(copy));
+            Assert.AreEqual(price == 0 ? 0 : 1, copy.Parts.Count(p => p is CommercePart));
+        }
+
+        [TestCase(false, 18)] [TestCase(true, 30)]
+        public void BuyOnlyNeededLoosePiecesAtTheExactWeightLimit(bool includeBox, int weight)
+        {
+            var e = Keeper(); Start(e);
+            var order = new BarterDeal(Actor, e);
+            var parts = (includeBox ? new[] { Door, Awning, Box } : new[] { Door, Awning })
+                .Select(bp => TradeSystem.GetTraderStock(e).Single(i => i.BlueprintName == bp)).ToArray();
+            Assert.AreEqual(9, parts[0].GetPart<CommercePart>().Value);
+            int money = TradeSystem.GetDrams(Actor), coins = TradeSystem.GetDrams(e), carried = Pack.GetCarriedWeight();
+            foreach (var item in parts)
+            {
+                Assert.AreEqual(1, Units(e, item.BlueprintName));
+                Assert.True(order.SetTake(item, 1));
+                Assert.Greater(TradeSystem.GetBuyPrice(item, .42, e), TradeSystem.GetSellPrice(item, .42, e));
+                Assert.GreaterOrEqual(TradeSystem.GetBuyPrice(item, .95, e), TradeSystem.GetSellPrice(item, .95, e));
+            }
+            int cost = order.DramsFromPlayer;
+            Assert.Greater(cost, 0);
+            Pack.MaxWeight = carried + weight - 1;
+            Assert.False(Barter.TryDeal(order, out var reason));
+            Assert.IsNotEmpty(reason);
+            Assert.AreEqual(money, TradeSystem.GetDrams(Actor));
+            Assert.AreEqual(coins, TradeSystem.GetDrams(e));
+            foreach (var item in parts) Assert.AreSame(e, item.GetPart<PhysicsPart>().InInventory);
+            Pack.MaxWeight++;
+            Assert.True(Barter.TryDeal(order, out reason), reason);
+            Assert.AreEqual(money - cost, TradeSystem.GetDrams(Actor));
+            Assert.AreEqual(coins + cost, TradeSystem.GetDrams(e));
+            Assert.AreEqual(carried + weight, Pack.GetCarriedWeight());
+            Assert.AreEqual(0, Units(Actor, Drawing));
+            Assert.AreEqual(includeBox ? 0 : 1, Units(e, Box));
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 310));
+            foreach (var item in parts)
+            {
+                Assert.AreSame(Actor, item.GetPart<PhysicsPart>().InInventory);
+                Assert.AreEqual(0, Units(e, item.BlueprintName));
+                Assert.AreEqual(-1, item.GetPart<PackableFixturePart>().SetTick);
+            }
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 311));
+            foreach (var item in parts)
+            {
+                Assert.Contains(item, Pack.Objects);
+                Assert.AreEqual(1, Units(e, item.BlueprintName));
+            }
+        }
+
+        [TestCase(Door, "worn")] [TestCase(Door, "used")] [TestCase(Awning, "small")]
+        [TestCase(Awning, "named")] [TestCase(Box, "locked")] [TestCase(Box, "full")]
+        [TestCase(Box, "capacity")] [TestCase(Box, "worn")] [TestCase(Box, "used")]
+        public void DamagedOrAlteredShelterFixturesCannotSetTheShelfStandard(string bp, string change)
+        {
+            var e = Keeper(); bool checkedPart = false;
+            Probe(bp, item =>
+            {
+                checkedPart = true;
+                switch (change)
+                {
+                    case "worn": item.GetPart<DestructiblePart>().HP--; break;
+                    case "used": item.GetPart<PackableFixturePart>().PlacementSerial = 1; break;
+                    case "small": item.GetPart<ShadePart>().Radius = 0; break;
+                    case "named": item.GetPart<PackableFixturePart>().CampName = "Home"; break;
+                    case "locked": item.GetPart<ContainerPart>().Locked = true; break;
+                    case "full": item.GetPart<ContainerPart>().Contents.Add(Factory.CreateEntity("Dagger")); break;
+                    case "capacity": item.GetPart<ContainerPart>().MaxItems = 13; break;
+                }
+            });
+            var before = e.GetPart<InventoryPart>().Objects.ToArray();
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 10));
+            Assert.True(checkedPart);
+            CollectionAssert.AreEqual(before, e.GetPart<InventoryPart>().Objects);
+            Assert.IsNull(e.GetPart<MerchantStockPart>());
+        }
+
+        [Test] public void FilledBoxCannotBePurchasedByAnOldOfferOrSuppressFreshStock()
+        {
+            var e = Keeper(); Start(e);
+            var box = TradeSystem.GetTraderStock(e).Single(i => i.BlueprintName == Box);
+            var order = new BarterDeal(Actor, e);
+            Assert.True(order.SetTake(box, 1));
+            var child = Factory.CreateEntity("Dagger");
+            Assert.True(box.GetPart<ContainerPart>().AddItem(child));
+            Assert.False(Barter.TryDeal(order, out _));
+            Assert.AreSame(e, box.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(10000, TradeSystem.GetDrams(Actor));
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 311), "An open offer holds the shelf.");
+            MerchantStockService.ForgetOffer(order);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 311));
+            Assert.AreEqual(2, Units(e, Box));
+            Assert.AreSame(child, box.GetPart<ContainerPart>().Contents.Single());
+            Assert.False(TradeSystem.CanBeTraded(box, Actor, e, "Buy"));
+        }
+
         Entity BuyDrawing(Entity e)
         {
             Start(e);
