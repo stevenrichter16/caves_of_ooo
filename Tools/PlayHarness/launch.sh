@@ -13,5 +13,9 @@ BIN="$COO_APP/Contents/MacOS/$(basename "$COO_APP" .app)"
 [ -x "$BIN" ] || BIN="$(ls "$COO_APP"/Contents/MacOS/* | head -1)"
 DYLD_INSERT_LIBRARIES="$HERE/nohid.dylib" COO_KEY_DRIVER="$KEYS" "$BIN" \
   -screen-fullscreen 0 -screen-width 1280 -screen-height 800 > "$KEYS/player.out" 2>&1 &!
+player_pid=$!
 for i in $(seq 1 30); do [ -f "$KEYS/ready" ] && break; sleep 1; done
+if [[ -f "$KEYS/ready" ]]; then
+    "$HERE/activate-player.sh" "$player_pid" || echo "Playtest is running. Check window focus." >&2
+fi
 cat "$KEYS/ready"; echo

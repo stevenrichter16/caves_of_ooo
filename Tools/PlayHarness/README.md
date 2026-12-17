@@ -26,6 +26,8 @@ cc -dynamiclib -o Tools/PlayHarness/nohid.dylib Tools/PlayHarness/nohid.c \
 
 ## Using it
 
+Bring each game session to the front so Steven can watch. The Mac launcher activates the new player once its driver is ready. If using a separate launcher, run `Tools/PlayHarness/activate-player.sh "$player_pid"` once at that same point. Leave focus alone if the user switches away during play. Background builds and test runners stay in the background.
+
 ```
 export COO_BUILD_OUT=~/coo-builds/my-session/CavesOfOoo.app
 export COO_BUILD_PRODUCT="Caves of Ooo My Session"      # decides the save folder
