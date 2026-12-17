@@ -1,3 +1,7 @@
+## December 16 · Did one leaf cure me twice?
+
+Resolved the double recovery after absentmint. Checked ten authored remedies, separate poisons, actual re-exposure, water relief and patient visibility. Nine private encounter reloads and an isolated traveler copy matched. The public Mac remains at fbe40f122. Next compare what Berserk says about control with a wait beside a friend. [Play record and screenshots](Verification/MachineSystems/CombatCure20261216/README.md).
+
 ## December 16 · Can I walk out of confusion vapor?
 
 Look now reports the real confusion penalties and remaining time. Repeat breaths no longer announce false recoveries or replace stronger confusion. The private Mac check covered the thrown bladder, a westward escape, relief, old and new encounter saves and an isolated traveler. An old burning-intensity assertion also failed on 48e5af6d0. Follow up the separate double recovery line on one absentmint dose. [Play record, screenshots and limits](Verification/MachineSystems/CombatConfusion20261216/README.md).

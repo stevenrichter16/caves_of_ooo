@@ -178,13 +178,36 @@ namespace CavesOfOoo.Tests
             if (tonic != null) Assert.IsTrue(actor.GetPart<InventoryPart>().Objects.Contains(tonic));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void FieldHealingUsesThePatientsNameAndBottleOnlyWhenVisible(bool visible)
+        {
+            var actor = f.Actor();
+            var target = f.Threat(actor);
+            f.Zone.GetEntityCell(actor).IsVisible = visible;
+            f.Supply(actor);
+            MessageLog.Clear();
+            Assert.True(f.Use(actor, target));
+            Assert.AreEqual(15, actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual("TonicFlask", actor.GetPart<InventoryPart>().Objects.Single().BlueprintName);
+            var lines = MessageLog.GetRecent(10);
+            Assert.AreEqual(visible ? 2 : 0, lines.Count, string.Join(" | ", lines));
+            if (visible)
+            {
+                StringAssert.Contains("test patchbearer heals 8 HP", lines[0]);
+                StringAssert.Contains("test patchbearer drinks healing tonic", lines[1]);
+            }
+        }
+
         [Test] public void OneUnitFromStackIsConsumedAndInjuryAgainUsesOnlyActualRemainingSupply()
         {
             var actor = f.Actor(); var target = f.Threat(actor); var tonic = f.Supply(actor, count: 2);
             Assert.IsTrue(f.Use(actor, target)); Assert.AreEqual(1, tonic.GetPart<StackerPart>().StackCount);
             Assert.IsFalse(f.Use(actor, target), "No tonic should be spent above the threshold.");
             actor.GetStat("Hitpoints").BaseValue = 7;
-            Assert.IsTrue(f.Use(actor, target)); Assert.IsEmpty(actor.GetPart<InventoryPart>().Objects);
+            Assert.IsTrue(f.Use(actor, target));
+            Assert.IsNull(FieldMedicineFixture.Available(actor));
+            AssertEmptyFlasks(actor, 2);
             actor.GetStat("Hitpoints").BaseValue = 7;
             Assert.IsFalse(f.Use(actor, target)); Assert.AreEqual(7, actor.GetStatValue("Hitpoints"));
         }
@@ -211,12 +234,26 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(15, actor.GetStatValue("Hitpoints")); Assert.IsNull(FieldMedicineFixture.Available(actor));
         }
 
+        static void AssertEmptyFlasks(Entity patient, int count)
+        {
+            var contents = patient.GetPart<InventoryPart>().Objects;
+            Assert.AreEqual(count, contents.Sum(e => e.GetPart<StackerPart>()?.StackCount ?? 1));
+            foreach (var item in contents)
+            {
+                Assert.AreEqual("TonicFlask", item.BlueprintName);
+                Assert.AreSame(patient, item.GetPart<PhysicsPart>().InInventory);
+                Assert.AreEqual(0, item.GetPart<LiquidVesselPart>().Volume);
+                Assert.False(item.HasPart<TonicPart>());
+            }
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void SaveRestoresActualAvailabilityWithoutManufacturingAnotherBottle(bool used)
         {
             var actor = f.Actor(); var target = f.Threat(actor); var tonic = f.Supply(actor);
             if (used) Assert.IsTrue(f.Use(actor, target));
-            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(actor);
+            // A restored dose needs the same content catalog as Continue to return its bottle.
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(actor, f.Factory);
             var available = FieldMedicineFixture.Available(loaded);
             Assert.AreEqual(!used, available != null);
             if (!used) { Assert.AreEqual(tonic.ID, available.ID); Assert.AreSame(loaded, available.GetPart<PhysicsPart>().InInventory); }
@@ -225,6 +262,7 @@ namespace CavesOfOoo.Tests
             loaded.GetStat("Hitpoints").BaseValue = 7;
             Assert.AreEqual(!used, f.Use(loaded, target));
             Assert.IsNull(FieldMedicineFixture.Available(loaded));
+            AssertEmptyFlasks(loaded, 1);
         }
     }
 

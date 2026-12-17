@@ -43,8 +43,8 @@ namespace CavesOfOoo.Core
                         + " Fire/Heat damage casts at +100% base damage; "
                         + heart.Duration + " of your turns left.";
                 case PoisonedEffect p:
-                    return "Poisoned - " + p.DamageDice + " damage a turn for "
-                        + p.Duration + " turns.";
+                    return "Poisoned - " + p.DamageDice + " damage a turn"
+                        + ForTurns(p.Duration) + ".";
                 case BurningEffect b:
                     // Duration is assigned on the recipient. A preview has no
                     // fuel or resistance to consult, and intensity can change.
@@ -66,7 +66,7 @@ namespace CavesOfOoo.Core
                         : warning;
                 case ElectrifiedEffect el:
                     return "Electrified - charge " + el.Charge.ToString("0.#")
-                        + " for " + el.Duration + " turns.";
+                        + ForTurns(el.Duration) + ".";
                 case SteamEffect steam:
                     return SteamContact.SourceRejectionReason(steam.Owner, steam) == null
                         ? "Hot steam - scalds creatures on or beside its source for 2 Heat damage per pulse (Heat resistance applies)."
@@ -94,7 +94,7 @@ namespace CavesOfOoo.Core
                         + (fz.TurnsToThaw == 1 ? " turn" : " turns") + " (fire thaws it faster).";
                 case StoneskinEffect s:
                     return "Stoneskin - incoming damage reduced by " + s.Reduction
-                        + " for " + s.Duration + " turns.";
+                        + ForTurns(s.Duration) + ".";
                 case BleedingEffect bl:
                     return "Bleeding - " + bl.DamageDice
                         + " damage a turn until staunched (save " + bl.SaveTarget + ").";

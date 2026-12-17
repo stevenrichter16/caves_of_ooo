@@ -1,3 +1,7 @@
+## December 16 · Did one leaf cure me twice?
+
+At North Works, walking out of vapor conserves absentmint. A leaf restores defenses sooner in the tested encounter. A later cloud can take them down again. A patchbearer can use a real dose while searching behind cover and keep the empty flask. Its treatment is visible only to an observer. [Play record and screenshots](Verification/MachineSystems/CombatCure20261216/README.md).
+
 ## December 16 · Can I walk out of confusion vapor?
 
 A nearby murmurpod burst can catch the traveler. You can still direct each step out of the cloud. Spend an absentmint leaf to clear confusion sooner, or save it and travel with lower defenses until the effect ends. Staying in vapor can refresh the penalty. [Play record, screenshots and limits](Verification/MachineSystems/CombatConfusion20261216/README.md).

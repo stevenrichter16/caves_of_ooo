@@ -29,12 +29,12 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            ReportOnset(target, target.GetDisplayName() + " is bleeding!");
+            ReportObservedOnset(target, target.GetDisplayName() + " is bleeding!");
         }
 
         public override void OnRemove(Entity target)
         {
-            ReportRemoval(target.GetDisplayName() + (LastRemovalCause == CAUSE_SAVE_SUCCEEDED
+            ReportObservedRemoval(target, target.GetDisplayName() + (LastRemovalCause == CAUSE_SAVE_SUCCEEDED
                 ? " stops bleeding naturally." : " stops bleeding."));
         }
 

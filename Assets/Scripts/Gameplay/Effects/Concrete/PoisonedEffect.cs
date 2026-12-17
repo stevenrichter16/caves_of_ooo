@@ -27,12 +27,12 @@ namespace CavesOfOoo.Core
 
         public override void OnApply(Entity target)
         {
-            ReportOnset(target, target.GetDisplayName() + " is poisoned!");
+            ReportObservedOnset(target, target.GetDisplayName() + " is poisoned!");
         }
 
         public override void OnRemove(Entity target)
         {
-            ReportRemoval(target.GetDisplayName() + " is no longer poisoned.");
+            ReportObservedRemoval(target, target.GetDisplayName() + " is no longer poisoned.");
         }
 
         public override void OnTurnStart(Entity target, GameEvent context)

@@ -1,3 +1,7 @@
+## December 16 · Did one leaf cure me twice?
+
+A remedy reports the item used. Each condition reports its own recovery once, when the original effect actually leaves. A second exposure can follow immediately. Report both events in order to someone able to see the patient. A bottle belongs to the drinker and only a player pack return needs a receipt. [Play record and screenshots](Verification/MachineSystems/CombatCure20261216/README.md).
+
 ## December 16 · Can I walk out of confusion vapor?
 
 Confusion penalizes the attributes the affected actor has. Describe the penalty without claiming that ordinary movement becomes random or promising a fixed final dodge change. Continued exposure to vapor can renew a single timer through normal filters and vetoes, leaving longer confusion intact. Other sources retain their duplicate rules. Report the onset and actual recovery only to observers. [Play record, screenshots and limits](Verification/MachineSystems/CombatConfusion20261216/README.md).

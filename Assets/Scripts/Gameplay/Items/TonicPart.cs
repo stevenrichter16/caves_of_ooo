@@ -114,7 +114,8 @@ namespace CavesOfOoo.Core
         internal static void ReturnEmptyVessel(InventoryPart pack, Entity empty)
         {
             // Its bottle was already being carried, including in an overweight pack.
-            if (empty != null && pack.AddCraftedUnit(empty, out _))
+            if (empty == null || !pack.AddCraftedUnit(empty, out _)) return;
+            if (pack.ParentEntity?.HasTag("Player") == true)
                 MessageLog.Add("Returned to pack: " + InventoryPart.GetUnitDisplayName(empty) + ".");
         }
 
@@ -283,9 +284,15 @@ namespace CavesOfOoo.Core
             if (showUseMessage)
             {
                 string verb = IsPreparedFood ? "eats" : Drink ? "drinks" : "applies";
-                string displayMsg = !string.IsNullOrEmpty(Message) ? Message
-                    : $"{target.GetDisplayName()} {verb} {(origin == ConsumptionOrigin.Pack ? ParentEntity.GetDisplayName() : InventoryPart.GetUnitDisplayName(ParentEntity))}.";
-                MessageLog.Add(displayMsg);
+                // A saved cure message may promise success even after a fresh
+                // exposure. The effect reports the result. Flavor text that
+                // addresses "you" also cannot describe another actor's dose.
+                bool player = target.HasTag("Player");
+                bool neutral = !player || ParentEntity.HasPart<CureTonicPart>();
+                string subject = player ? "You" : target.GetDisplayName();
+                string displayMsg = !neutral && !string.IsNullOrEmpty(Message) ? Message
+                    : $"{subject} {verb} {(!neutral && origin == ConsumptionOrigin.Pack ? ParentEntity.GetDisplayName() : InventoryPart.GetUnitDisplayName(ParentEntity))}.";
+                MessageLog.AddObserved(target, displayMsg);
             }
 
             CavesOfOoo.Diagnostics.Diag.Record("event", "TonicApplied", actor: user, target: target,
@@ -326,7 +333,7 @@ namespace CavesOfOoo.Core
 
             int actual = HealthRestoration.Apply(hp, healed);
             if (actual > 0)
-                MessageLog.Add($"{target.GetDisplayName()} heals {actual} HP.");
+                MessageLog.AddObserved(target, $"{target.GetDisplayName()} heals {actual} HP.");
         }
 
         private void ApplyStatBoost(Entity target, Entity source, Zone zone, InventoryTransaction transaction)

@@ -39,46 +39,42 @@ namespace CavesOfOoo.Core
 
         public override bool HandleEvent(GameEvent e)
         {
-            if (e.ID == "ApplyTonic")
+            if (e.ID != "ApplyTonic") return true;
+            var actor = e.GetParameter<Entity>("Actor");
+            var effects = actor?.GetPart<StatusEffectsPart>();
+            if (effects == null) return true;
+
+            // Snapshot the original instances. A listener can cause a fresh
+            // exposure during removal. Announce each real change before that
+            // listener runs, without a blanket all-clear after it returns.
+            foreach (var effect in new List<Effect>(effects.GetAllEffects()))
             {
-                var actor = e.GetParameter<Entity>("Actor");
-                if (actor == null) return true;
-
-                var effects = actor.GetPart<StatusEffectsPart>();
-                if (effects == null) return true;
-
-                if (CureEffect == "All")
-                {
-                    // W2 close-out: "all AILMENTS", literally. A blanket
-                    // RemoveAllEffects also stripped covenants like
-                    // UnderTheClothEffect (and printed its calm expiry
-                    // line mid-oath). A cure removes what is WRONG with
-                    // you — the TYPE_NEGATIVE effects (WSP6.16 backfill)
-                    // — and leaves oaths and boons alone.
-                    bool any = false;
-                    foreach (var effect in new List<Effect>(effects.GetAllEffects()))
-                        if ((effect.GetEffectType() & Effect.TYPE_NEGATIVE) != 0)
-                            any |= effects.RemoveEffect(effect);
-                    if (any)
-                        MessageLog.Add($"{actor.GetDisplayName()} is cured of all ailments!");
-                }
-                else
-                {
-                    bool removed = false;
-                    foreach (var effect in new List<Effect>(effects.GetAllEffects()))
-                        if (effect.ClassName == CureEffect
-                            || CureEffect == nameof(PoisonedEffect) && effect is PoisonedByGasEffect)
-                            removed |= effects.RemoveEffect(effect);
-                    if (CureEffect == nameof(BurningEffect) && actor.GetPart<ThermalPart>() is ThermalPart thermal)
-                        thermal.Temperature = System.Math.Min(thermal.Temperature, thermal.AmbientTemperature);
-                    if (removed)
-                    {
-                        string name = CureEffect.Replace("Effect", "").ToLower();
-                        MessageLog.Add($"{actor.GetDisplayName()} is no longer {name}!");
-                    }
-                }
+                bool matches = CureEffect == "All"
+                    ? effect.IsOfType(Effect.TYPE_NEGATIVE) // Leave oaths and boons intact.
+                    : effect.ClassName == CureEffect
+                        || CureEffect == nameof(PoisonedEffect) && effect is PoisonedByGasEffect;
+                if (matches)
+                    effect.RemoveWithReport(effects, Recovery(actor, effect));
             }
+
+            if (CureEffect == nameof(BurningEffect) && actor.GetPart<ThermalPart>() is ThermalPart thermal)
+                thermal.Temperature = System.Math.Min(thermal.Temperature, thermal.AmbientTemperature);
             return true;
+        }
+
+        private static string Recovery(Entity actor, Effect effect)
+        {
+            string name = actor.HasTag("Player") ? "You" : actor.GetDisplayName();
+            return effect switch
+            {
+                BleedingEffect => $"{name} stops bleeding.",
+                PoisonedByGasEffect => $"{name} recovers from gas poisoning.",
+                FungalInfectionEffect => $"{name} recovers from the fungal infection.",
+                PoisonedEffect or BurningEffect or ConfusedEffect or CharredEffect => $"{name} is no longer {effect.DisplayName}.",
+                // Panacea can clear conditions with no normal exit message.
+                _ => actor.HasTag("Player") ? $"Cleared {effect.DisplayName}."
+                    : $"{name} recovers ({effect.DisplayName})."
+            };
         }
     }
 }

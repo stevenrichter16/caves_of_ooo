@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-After applying one absentmint leaf, why does the log announce recovery twice? Compare single and group cures, ordinary expiry and real re-exposure. Check every eligible item, actual costs and inventory, the next decision and Continue. Preserve distinct simultaneous events and avoid revealing hidden subjects.
+Can I wait beside a friend while Berserk? Compare the description, actual control, Strength, dodge and remaining turns with an ordinary wait and a retreat. Check a refused effect, cooldown, observation and Continue.
+
+## December 16 · Did one leaf cure me twice?
+
+**Attempt.** Spend one leaf to restore defenses, or walk away and keep it. **Before.** One dose announced recovery twice. Antidote and Panacea could promise success with nothing to clear. Another actor’s bottle could sound like a gift to the traveler. **Fix.** Show each real recovery once. Separate ordinary poison from gas poisoning. Keep hidden treatment private. **Example.** One leaf brought dodge from 8 to 11. A fresh cloud reduced it to 8 again. A patchbearer used its antidote in both trials, but only the visible drink appeared in the log. **Coverage.** Native checks across ten remedies, cancellation, water, mixed ailments, remaining effects, two sight conditions, nine separate encounter reloads and a traveler copy. [Play record and screenshots](Verification/MachineSystems/CombatCure20261216/README.md).
 
 ## December 16 · Can I walk out of confusion vapor?
 

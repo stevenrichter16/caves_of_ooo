@@ -40,13 +40,15 @@ namespace CavesOfOoo.Core
         public override void OnApply(Entity target)
         {
             ShiftPenalties(target, +Stacks * PenaltyPerStack);
-            ReportOnset(target, target.GetDisplayName() + " is parched by the glare.");
+            ReportObservedOnset(target, target.GetDisplayName() + " is parched by the glare.");
         }
 
         public override void OnRemove(Entity target)
         {
             ShiftPenalties(target, -Stacks * PenaltyPerStack);
-            ReportRemoval(target.GetDisplayName() + " is no longer parched.");
+            ReportObservedRemoval(target, LastRemovalCause == "cured_by_water"
+                ? target.HasTag("Player") ? "The water relieves your thirst." : $"The water relieves {target.GetDisplayName()}'s thirst."
+                : target.GetDisplayName() + " is no longer parched.");
         }
 
         public override bool OnStack(Effect incoming)
@@ -56,7 +58,7 @@ namespace CavesOfOoo.Core
             {
                 Stacks++;
                 ShiftPenalties(Owner, +PenaltyPerStack);
-                ReportOnset(Owner, Owner.GetDisplayName() + " is parched deeper.");
+                ReportObservedOnset(Owner, Owner.GetDisplayName() + " is parched deeper.");
             }
             // At the cap the incoming stack is absorbed silently — the sun
             // cannot make it worse, and a message every exposure interval
@@ -82,8 +84,6 @@ namespace CavesOfOoo.Core
                 // "duration_expired" record would be a lie.
                 LastRemovalCause = "cured_by_water";
                 Duration = 0;
-                MessageLog.Add("The water takes the parch out of "
-                    + target.GetDisplayName() + ".");
             }
         }
 
@@ -100,7 +100,8 @@ namespace CavesOfOoo.Core
             {
                 parched.Stacks--;
                 ShiftPenalties(target, -PenaltyPerStack);
-                MessageLog.Add("The drink pushes the parch back.");
+                MessageLog.AddObserved(target, target.HasTag("Player")
+                    ? "The drink eases your thirst." : $"{target.GetDisplayName()} is less parched.");
             }
             else
             {

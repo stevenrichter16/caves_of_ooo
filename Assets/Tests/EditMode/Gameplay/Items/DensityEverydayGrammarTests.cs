@@ -38,6 +38,7 @@ namespace CavesOfOoo.Tests
         {
             var target = new Entity();
             target.SetTag("Creature", "");
+            MakeObservable(target, playerSubject);
             target.AddPart(new RenderPart { DisplayName = playerSubject ? "you" : "Sella" });
             var effects = new StatusEffectsPart(); target.AddPart(effects);
             Effect effect = smoldering ? (Effect)new SmolderingEffect() : new BleedingEffect();
@@ -55,11 +56,21 @@ namespace CavesOfOoo.Tests
                 new[] { applicationMessage, MessageLog.GetLast(), published });
         }
 
+        private static void MakeObservable(Entity actor, bool player)
+        {
+            if (player) { actor.SetTag("Player"); return; }
+            var zone = new Zone();
+            Assert.True(zone.AddEntity(actor, 4, 5));
+            zone.GetCell(4, 5).IsVisible = true;
+        }
+
         [Test]public void RealParchedEffect_PlayerAndNpcAreDistinct()
         {
             var player=new Entity();player.AddPart(new RenderPart{DisplayName="you"});player.AddPart(new StatusEffectsPart());
+            MakeObservable(player, true);
             player.ForceApplyEffect(new ParchedEffect());Assert.AreEqual("You are parched by the glare.",MessageLog.GetLast());
             var npc=new Entity();npc.AddPart(new RenderPart{DisplayName="Sella"});npc.AddPart(new StatusEffectsPart());
+            MakeObservable(npc, false);
             npc.ForceApplyEffect(new ParchedEffect());Assert.AreEqual("Sella is parched by the glare.",MessageLog.GetLast());
         }
     }
