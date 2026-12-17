@@ -21,7 +21,7 @@ namespace CavesOfOoo.Core
             { "drinks", "drink" }, { "eats", "eat" }, { "applies", "apply" }, { "brews", "brew" }, { "crafts", "craft" },
             { "disassembles", "disassemble" }, { "finishes", "finish" }, { "separates", "separate" },
             { "plants", "plant" }, { "lays", "lay" }, { "springs", "spring" }, { "steps", "step" }, { "brushes", "brush" },
-            { "learns", "learn" }, { "gains", "gain" }, { "loses", "lose" }, { "becomes", "become" }
+            { "needs", "need" }, { "learns", "learn" }, { "gains", "gain" }, { "loses", "lose" }, { "becomes", "become" }
         };
 
         public static string Normalize(string message)

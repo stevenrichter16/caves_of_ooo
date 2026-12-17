@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-Check a refused target in an adjacent skill such as Rend Armor. Compare the intended result, actual effect, cost and explanation. Revisit a separate reputation message at the cap after a combat rescue.
+Check the reward for defending a guest when faction standing has already reached its limit. Compare losses at the floor and a partial gain.
+
+## December 16 · How much armor actually changed?
+
+**Attempt.** Use Rend Armor beside two sari-snakes. **Before.** Zero armor still cracked. A forced refusal cost the turn and cooldown. **Change.** Report current protection, actual loss and the timed penalty separately. Refusing the sole effect leaves the action ready. **Example.** Two armor fell to zero. A refused cast left 3820 unchanged and the retry advanced once to 3830. **Coverage.** Nine, two and zero armor, stacking, visible and hidden owners, cancel, empty direction and missing equipment. The refusal used a test listener. **Next.** Check reputation after defending a guest at the limit. [Play record and screenshots](Verification/MachineSystems/CombatSkillConsent20261216/README.md).
 
 ## December 16 · Stay clear until the dive ends
 

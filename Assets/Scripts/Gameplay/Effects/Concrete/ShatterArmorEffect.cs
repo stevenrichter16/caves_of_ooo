@@ -19,7 +19,7 @@ namespace CavesOfOoo.Core
     /// </summary>
     public class ShatterArmorEffect : Effect
     {
-        public override string DisplayName => "shattered armor";
+        public override string DisplayName => "armor penalty";
 
         // WSP6.16 — TYPE_NEGATIVE backfill (see AcidicEffect.cs).
         public override int GetEffectType() => TYPE_GENERAL | TYPE_NEGATIVE;
@@ -37,26 +37,37 @@ namespace CavesOfOoo.Core
             Duration = duration;
         }
 
-        public override void OnApply(Entity target)
+        // OnApply runs before insertion and OnStack before changing the
+        // existing penalty. Both can report the actual loss at hit locations.
+        private static void ReportChange(Entity target, int stacks, int turns, bool extending)
         {
-            ReportOnset(target, target.GetDisplayName() + "'s armor cracks!");
+            if (!MessageLog.CanObserve(target)) return;
+            var (low, high) = CombatSystem.HitArmorRange(target);
+            int loss = System.Math.Min(high, AV_REDUCTION * stacks);
+            var cell = target.SpatialZone?.GetEntityCell(target);
+            string who = MessageLog.LandingName(target, cell) ?? target.GetDisplayName();
+            string time = turns == 1 ? "1 turn" : turns + " turns";
+            string change = loss == 0
+                ? " is already at 0 AV. Armor penalty lasts " + time + "."
+                : " loses " + (low < loss ? "up to " : "") + loss
+                    + (extending ? " more AV" : " AV") + " for " + time + ".";
+            ReportObservedOnset(target, who + change);
         }
+
+        public override void OnApply(Entity target) => ReportChange(target, StackCount, Duration, false);
 
         public override void OnRemove(Entity target)
         {
-            ReportRemoval(target.GetDisplayName() + "'s armor knits back together.");
+            ReportObservedRemoval(target, target.GetDisplayName() + "'s armor penalty ends.");
         }
 
         public override bool OnStack(Effect incoming)
         {
-            if (incoming is ShatterArmorEffect shatter)
-            {
-                Duration += shatter.Duration;
-                StackCount += shatter.StackCount;
-                ReportOnset(Owner, Owner.GetDisplayName() + "'s armor cracks further!");
-                return true;
-            }
-            return false;
+            if (incoming is not ShatterArmorEffect shatter) return false;
+            ReportChange(Owner, shatter.StackCount, Duration + shatter.Duration, true);
+            Duration += shatter.Duration;
+            StackCount += shatter.StackCount;
+            return true;
         }
 
         public override string GetRenderColorOverride() => "&K";

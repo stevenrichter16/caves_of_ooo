@@ -9,6 +9,9 @@ namespace CavesOfOoo.Tests
         Action<string> oldObserver;
         [SetUp]public void Setup(){oldObserver=MessageLog.OnMessage;MessageLog.OnMessage=null;MessageLog.Clear();}
         [TearDown]public void Cleanup(){MessageLog.OnMessage=oldObserver;MessageLog.Clear();}
+        [TestCase("You needs an axe equipped to rend armor.", "You need an axe equipped to rend armor.")]
+        [TestCase("you needs a cudgel-class weapon to slam.", "You need a cudgel-class weapon to slam.")]
+        [TestCase("Sella needs an axe.", "Sella needs an axe.")]
         [TestCase("you is confused!","You are confused!")]
         [TestCase("You applies sumpsieve pad.","You apply sumpsieve pad.")]
         [TestCase("you has recovered.","You have recovered.")]

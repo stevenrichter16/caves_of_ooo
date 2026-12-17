@@ -160,26 +160,9 @@ namespace CavesOfOoo.Core
             return state;
         }
 
-        // The sidebar reads this every frame. Include real hit locations even when
-        // the corresponding equipment slot is hidden (for example, no gloves owned).
-        private static readonly List<BodyPart> ArmorParts = new List<BodyPart>(16);
         public static string ArmorValueText(Entity actor)
         {
-            var body = actor.GetPart<Body>();
-            if (body == null) return CombatSystem.GetAV(actor).ToString();
-
-            int low = int.MaxValue, high = int.MinValue;
-            ArmorParts.Clear();
-            body.GetParts(ArmorParts);
-            foreach (var part in ArmorParts)
-            {
-                if (!CombatSystem.IsHitLocation(part)) continue;
-                int av = CombatSystem.GetPartAV(actor, part);
-                low = Math.Min(low, av);
-                high = Math.Max(high, av);
-            }
-            ArmorParts.Clear();
-            if (low > high) return CombatSystem.GetAV(actor).ToString();
+            var (low, high) = CombatSystem.HitArmorRange(actor);
             return low == high ? low.ToString() : $"{low}-{high}";
         }
 

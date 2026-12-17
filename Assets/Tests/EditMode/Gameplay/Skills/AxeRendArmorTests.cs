@@ -65,6 +65,137 @@ namespace CavesOfOoo.Tests
             return (atk, def, new Zone(), skill);
         }
 
+        private sealed class Refusal : Part
+        {
+            public override string Name => "RendTrialRefusal";
+            public bool Enabled = true;
+            public int Attempts;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "BeforeApplyEffect") return true;
+                Attempts++;
+                return !Enabled;
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DeclinedRendKeepsTheTurnAndExistingStacksUntilAccepted(bool prior)
+        {
+            var f = new DirectedMeleeFixture(nameof(Axe_RendArmor));
+            var cell = f.Zone.GetEntityCell(f.East);
+            cell.IsVisible = true;
+            if (prior) Assert.True(f.East.ApplyEffect(new ShatterArmorEffect(2), f.Actor, f.Zone));
+            var veto = new Refusal();
+            f.East.AddPart(veto);
+            MessageLog.Clear();
+            Assert.False(f.Cast(cell));
+            Assert.AreEqual(1, veto.Attempts);
+            Assert.Zero(f.Ability.CooldownRemaining);
+            Assert.AreEqual(prior ? 1 : 0, f.East.GetEffect<ShatterArmorEffect>()?.StackCount ?? 0);
+            Assert.AreEqual(prior ? 2 : 0, f.East.GetEffect<ShatterArmorEffect>()?.Duration ?? 0);
+            StringAssert.Contains("You can still act", MessageLog.GetLast());
+            veto.Enabled = false;
+            Assert.True(f.Cast(cell));
+            f.AssertAffected(f.East);
+            Assert.AreEqual(prior ? 4 : 3, f.East.GetEffect<ShatterArmorEffect>().StackCount);
+            Assert.AreEqual(prior ? 8 : 6, f.East.GetEffect<ShatterArmorEffect>().Duration);
+            Assert.False(f.North.HasEffect<ShatterArmorEffect>());
+        }
+
+        [Test]
+        public void RefusedSecondaryStatusStillCostsTheCompletedAttack()
+        {
+            var f = new DirectedMeleeFixture(nameof(Cudgel_Conk));
+            var veto = new Refusal();
+            f.East.AddPart(veto);
+            Assert.True(f.Cast(f.Zone.GetEntityCell(f.East)));
+            Assert.Positive(veto.Attempts);
+            Assert.False(f.East.HasEffect<StunnedEffect>());
+            Assert.AreEqual(f.Ability.MaxCooldown, f.Ability.CooldownRemaining);
+        }
+
+        [TestCase(0, "already at 0 AV")]
+        [TestCase(2, "loses 2 AV")]
+        [TestCase(9, "loses 6 AV")]
+        public void ReportActualLossButKeepFullPotentialWhenArmorChanges(int armor, string report)
+        {
+            var (atk, def, zone, skill) = Fixture();
+            zone.AddEntity(atk, 5, 5);
+            zone.AddEntity(def, 6, 5);
+            zone.GetCell(6, 5).IsVisible = true;
+            def.GetPart<ArmorPart>().AV = armor;
+            Assert.True(skill.OnCommand(new SkillEventContext { Attacker = atk, Zone = zone, Rng = new Random(0) }));
+            StringAssert.Contains(report, MessageLog.GetLast());
+            Assert.AreEqual(Math.Max(0, armor - 6), CombatSystem.GetAV(def));
+            var effect = def.GetEffect<ShatterArmorEffect>();
+            Assert.AreEqual("armor penalty", effect.DisplayName, "The floating label describes an applied condition even at zero protection.");
+            StringAssert.Contains("up to 6 AV for 6 turns", EffectDescriber.Describe(effect));
+            StringAssert.Contains("Now " + Math.Max(0, armor - 6) + " AV", EffectDescriber.Describe(effect));
+            zone.GetCell(6, 5).IsVisible = false;
+            StringAssert.DoesNotContain("Now ", EffectDescriber.Describe(effect));
+            zone.GetCell(6, 5).IsVisible = true;
+            def.GetPart<ArmorPart>().AV = 9;
+            StringAssert.Contains("Now 3 AV", EffectDescriber.Describe(effect));
+            Assert.AreEqual(3, CombatSystem.GetAV(def));
+            Assert.True(def.ApplyEffect(new ShatterArmorEffect(1), atk, zone));
+            StringAssert.Contains("loses 2 more AV", MessageLog.GetLast());
+            StringAssert.Contains("up to 8 AV for 7 turns", EffectDescriber.Describe(effect));
+            Assert.AreEqual(1, CombatSystem.GetAV(def));
+            Assert.True(def.GetPart<StatusEffectsPart>().RemoveEffect(effect));
+            Assert.AreEqual(9, CombatSystem.GetAV(def));
+            StringAssert.DoesNotContain("Now ", EffectDescriber.Describe(effect));
+            StringAssert.Contains("penalty ends", MessageLog.GetLast());
+        }
+
+        [Test]
+        public void ProtectionIsLocalEvenWhenTwoPiecesAddUpToMore()
+        {
+            var def = MakeBodied("scout");
+            def.SetTag("Player");
+            foreach (var slot in new[] { "Head", "Body" })
+            {
+                var part = def.GetPart<Body>().GetParts().Find(p => p.Type == slot);
+                Assert.NotNull(part);
+                var piece = new Entity { ID = slot, BlueprintName = slot };
+                piece.AddPart(new ArmorPart { AV = 2 });
+                piece.AddPart(new EquippablePart { Slot = slot });
+                piece.AddPart(new PhysicsPart { Takeable = true });
+                def.GetPart<InventoryPart>().EquipToBodyPart(piece, part);
+            }
+            Assert.AreEqual(4, CombatSystem.GetAV(def));
+            def.GetPart<ArmorPart>().AV = 5;
+            Assert.True(def.ApplyEffect(new ShatterArmorEffect(1) { StackCount = 3 }, null, null));
+            StringAssert.Contains("up to 6 AV", MessageLog.GetLast());
+            StringAssert.Contains("Now 0-1 AV", EffectDescriber.Describe(def.GetEffect<ShatterArmorEffect>()));
+            def.GetPart<ArmorPart>().AV = 0;
+            Assert.True(def.ApplyEffect(new ShatterArmorEffect(2), null, null));
+            StringAssert.Contains("already at 0 AV", MessageLog.GetLast());
+            StringAssert.Contains("3 turns", MessageLog.GetLast());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ArmorChangesRespectVisibilityOnEveryMessage(bool visible)
+        {
+            var (_, def, zone, _) = Fixture();
+            zone.AddEntity(def, 4, 5);
+            zone.GetCell(4, 5).IsVisible = visible;
+            Assert.True(def.ApplyEffect(new ShatterArmorEffect(1), null, zone));
+            Assert.True(def.ApplyEffect(new ShatterArmorEffect(2), null, zone));
+            Assert.True(def.GetPart<StatusEffectsPart>().RemoveEffect<ShatterArmorEffect>());
+            Assert.AreEqual(visible ? 3 : 0, MessageLog.Count);
+        }
+
+        [Test]
+        public void RendTermsDistinguishTheCapFromGuaranteedDamage()
+        {
+            Assert.True(SkillRegistry.TryGetPowerByClass(nameof(Axe_RendArmor), out var skill));
+            StringAssert.Contains("up to 6 AV for 6 turns", skill.Description);
+            StringAssert.Contains("no damage", skill.Description);
+            StringAssert.Contains("30", skill.Description);
+        }
+
         [Test]
         public void RendArmor_Spec_ReturnsExpectedShape()
         {

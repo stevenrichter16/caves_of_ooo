@@ -150,7 +150,12 @@ namespace CavesOfOoo.Core
                 case HookedEffect hk:
                     return "Hooked - dragged and held (save " + hk.SaveTarget + ").";
                 case ShatterArmorEffect sa:
-                    return "Armor shattered x" + sa.StackCount + " - protection reduced.";
+                {
+                    string current = MessageLog.CanObserve(sa.Owner)
+                        ? "Now " + InventoryScreenData.ArmorValueText(sa.Owner) + " AV. " : "";
+                    return current + "Armor penalty up to " + ShatterArmorEffect.AV_REDUCTION * sa.StackCount
+                        + " AV" + ForTurns(sa.Duration) + ".";
+                }
                 case BerserkEffect bz:
                 {
                     bool strength = bz.Owner == null || bz.Owner.GetStat("Strength") != null;

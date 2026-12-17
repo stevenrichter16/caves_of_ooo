@@ -805,12 +805,36 @@ namespace CavesOfOoo.Core
             return baseDV;
         }
 
-        /// <summary>
-        /// Get defender's Armor Value.
-        /// Body-part-aware: sums AV from all equipped armor.
-        /// </summary>
+        // The sidebar reads this every frame. Include real hit locations even when
+        // the corresponding equipment slot is hidden (for example, no gloves owned).
+        private static readonly List<BodyPart> ArmorParts = new List<BodyPart>(16);
+        internal static (int low, int high) HitArmorRange(Entity actor)
+        {
+            var body = actor.GetPart<Body>();
+            if (body == null)
+            {
+                int av = GetAV(actor);
+                return (av, av);
+            }
+
+            int low = int.MaxValue, high = int.MinValue;
+            ArmorParts.Clear();
+            body.GetParts(ArmorParts);
+            foreach (var part in ArmorParts)
+            {
+                if (!IsHitLocation(part)) continue;
+                int av = GetPartAV(actor, part);
+                low = Math.Min(low, av);
+                high = Math.Max(high, av);
+            }
+            ArmorParts.Clear();
+            if (low > high) low = high = GetAV(actor);
+            return (low, high);
+        }
+
         private static readonly List<BodyPart> _getAVEquippedScratch = new List<BodyPart>(8);
 
+        /// <summary>Aggregate protection for attacks without a hit location.</summary>
         public static int GetAV(Entity entity)
         {
             int totalAV;

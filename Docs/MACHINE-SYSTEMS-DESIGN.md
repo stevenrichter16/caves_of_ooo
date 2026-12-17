@@ -1,3 +1,7 @@
+## December 16 · How much armor actually changed?
+
+The equipment screen and temporary armor losses share the range over real hit locations. Show the immediate change when observed and the current value separately from the remaining penalty. A creature already at zero can still receive an effect. A refused effect cannot spend a skill whose sole result was that effect. A completed attack with a secondary effect keeps its cost. [Play record and screenshots](Verification/MachineSystems/CombatSkillConsent20261216/README.md).
+
 ## December 16 · Stay clear until the dive ends
 
 A visible danger on the ground should be readable even when an actor covers the sprite. Look and Examine now check the same marked position and overhead cover as a dive. The warning does not identify a hidden source. Machine dependencies and acceptance remain unchanged. [Play record and screenshots](Verification/MachineSystems/CombatShadow20261216/README.md).

@@ -1,3 +1,7 @@
+## December 16 · How much armor actually changed?
+
+At the frost trap, the northern sari-snake has no protection to lose. The player can inspect the live penalty, see why no armor fell and recover the same combat state after Continue. No new ability or machine dependency. [Play record and screenshots](Verification/MachineSystems/CombatSkillConsent20261216/README.md).
+
 ## December 16 · Stay clear until the dive ends
 
 South of the First Tent the player can inspect the shadow underfoot, step off it and check when it clears. Stepping away and immediately returning can still be fatal. This is a combat cue change. All 45 acceptance states remain unchanged. [Play record and screenshots](Verification/MachineSystems/CombatShadow20261216/README.md).

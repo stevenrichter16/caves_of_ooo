@@ -1,3 +1,7 @@
+## December 16 · How much armor actually changed?
+
+Rend Armor and the shared armor messages verified in private Mac play. Three effect reloads, mouse and simulated controller, a controlled refusal and retry, 708 focused passes and one skip. The traveler copy retained its equipment and progress. Public Mac remains at fbe40f122. [Play record and screenshots](Verification/MachineSystems/CombatSkillConsent20261216/README.md).
+
 ## December 16 · Stay clear until the dive ends
 
 A sky-sari marked the traveler during the hunted guest incident. Waiting was fatal. Returning drew a dive that could hit or miss. Staying away left 29 HP. Look now reports the active mark, and the immediate message explains when to move. 320 focused passes, one opt-in skip, private Mac and traveler copy. Public build remains fbe40f122. [Play record and screenshots](Verification/MachineSystems/CombatShadow20261216/README.md).

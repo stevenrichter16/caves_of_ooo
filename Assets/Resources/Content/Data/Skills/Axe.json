@@ -69,7 +69,7 @@
           "Name": "Rend Armor",
           "Class": "Axe_RendArmor",
           "Cost": 1,
-          "Description": "Active ability: a deliberate cleave that bypasses damage and applies 3 stacks of ShatterArmor directly — defender's effective AV drops by 6. 30-turn cooldown. Requires an Axe weapon equipped.",
+          "Description": "Reduces an adjacent target’s armor by up to 6 AV for 6 turns. Deals no damage. Requires an equipped axe. Cooldown 30 turns.",
           "Foreground": "r",
           "Detail": "R"
         }

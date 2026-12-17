@@ -7,14 +7,14 @@ namespace CavesOfOoo.Skills
     /// damage but applies <see cref="REND_STACKS"/> stacks of
     /// <see cref="ShatterArmorEffect"/> directly to an adjacent target.
     /// Cudgel_ShatteringBlows is the passive variant (chance on hit);
-    /// RendArmor is the guaranteed-on-cast active. Distinct from
+    /// RendArmor has no hit roll. Distinct from
     /// Disarm (equipment-slot mutation) — Rend is AV-stat reduction.
     ///
     /// <para><b>Mechanic:</b> requires an Axe-class weapon equipped.
     /// Uses the chosen adjacent creature (or legacy first-adjacent fallback), then
     /// constructs a ShatterArmorEffect with
     /// <see cref="ShatterArmorEffect.StackCount"/> = REND_STACKS and
-    /// applies it. The defender's effective AV drops by
+    /// applies it. Each hit location loses up to
     /// <see cref="ShatterArmorEffect.AV_REDUCTION"/> × REND_STACKS for
     /// the effect's duration.</para>
     ///
@@ -87,9 +87,13 @@ namespace CavesOfOoo.Skills
             // want). The effect's GetAV consumer reads StackCount × 2
             // for the AV reduction.
             var effect = new ShatterArmorEffect(REND_DURATION) { StackCount = REND_STACKS };
-            target.ApplyEffect(effect, actor, ctx.Zone);
-        
-            return true;
+            // There is no separate hit or movement to pay for. An accepted
+            // duration increase still counts, including at the protection floor.
+            if (target.ApplyEffect(effect, actor, ctx.Zone)) return true;
+            EmitSkillRejectedDiag(ctx, "effect_refused");
+            if (actor.HasTag("Player"))
+                MessageLog.Add("Rend Armor did not take effect. You can still act.");
+            return false;
         }
     }
 }
