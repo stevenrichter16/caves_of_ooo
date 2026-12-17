@@ -1,0 +1,55 @@
+# From a camp to a working home
+
+Active assignment · December 16, 2026
+
+On the way back from a clay bank I stop by a rock face, put up a windbreak and set down my box. Next time I bring a door. Eventually a merchant sends a worker to pick up orders here. My bedroom can stay locked.
+
+These are playable milestones to prove. The existing camp and freight systems supply parts of the experience. None of the new buildings, jobs or benefits below has passed its playtest yet.
+
+| Milestone | Proof before calling it complete | State |
+| --- | --- | --- |
+| One movable timber wall | Make, place, walk around, test sight and a projectile, take up, drop and place again. Save and return after both placing and taking up. | Baseline and first failing tests recorded |
+| Door and shelter | Fit a usable door, prevent a blocked close, keep an exit. Compare a free-standing 5 by 5 room to the same room against rock. Replace a wall without losing the bench. | Planned |
+| Cover and a home | Show the actual gap and covered tiles. Compare the same room with the door open and with the awning down. Revisit two named homes after travel. | Planned |
+| Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | Planned |
+| A working stop | Test pickup outside and inside a permitted doorway. An injured worker uses one offered supply. A healthy one passes. A genuine overnight stay earns a return service once. | Planned |
+| A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | Planned |
+| Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
+
+## What we know on December 16
+
+- At [Sill](../Verification/MachineSystems/PlacedCraftWith20261216/README.md), 8e0c608ef let the traveler make a tool from the box. During that turn the snake on the eastern hearth hit for 6. A useful comparison starts *before* the approach, with the hearth out of the way. Do not place a wall on an actor or an occupied hearth. Compare paths and legal attacks. A particular damage roll proves little.
+- In a second private branch at tick 4300 I supplied six salvaged timber, opened Craft with and browsed both ends of the list. The box, chest, hoe, haft and guard frame appeared. No wall panel appeared. These were existing stock and recipes with controlled timber, without an authored shelter.
+- A native trial on wild grass separated the controls. Loose timber blocked none of the three cell queries. A camp box blocked movement and left the cell non-wall. Stone wall blocked all three. Three new tests failed at the missing panel definition as expected. They cover retrieving the same piece and building beside the bench in both orders, then packing camp without removing a wall. The draft and XML live under the local verification run HousingPanel20261216. The trials ran in an isolated clone. No new wall is in the game yet.
+- Source review found that merely counting open neighbors misses a stranded work square. Test a narrow passage against rock before and after placing the second panel. Confirm the player can leave and return, the loaded porter can reach a permitted square, and neither can reach through a closed corner. Repeat after Continue. If the last exit would close, preview the refusal and leave the panel and turn intact.
+
+## First construction decision
+
+Can I protect a bench with a single timber panel and keep using the bench? A successful early test should give me a reason to leave the panel up even before a room exists. Compare an open back, two panels, and natural rock. Fire along the same straight line, walk around the end, approach the work spot from both sides. If the panel blocks me from using a reachable bench, or lets me reach *through* it, fix that before adding roof rules.
+
+[PlacementCheck](../../Assets/Scripts/Gameplay/Installations/HeldPlaces.cs) checks eight neighbors for a solid fixture, protects nearby authored doors, wells and stairs, and counts eight held fixtures per zone and 32 worldwide. A 5 by 5 perimeter has 16 squares. Raising the global limits would also change ordinary camp placement. Give installed structural pieces a distinct, bounded count and placement policy. Preserve ordinary limits, zone eligibility, hazard, route, footprint and protected-ground rules. Verify the reverse order too, including placing a box beside an existing panel. Keep walls out of automatic Make camp and Pack up camp. Never silently dismantle the house when the player wants to take a bench on the road.
+
+Reuse [installation ownership and rollback](../../Assets/Scripts/Gameplay/Installations/HeldFixtureActions.cs). A panel in a stack, a dropped panel and a standing panel need different physical behavior. Only the installed piece blocks movement, sight and projectiles. [Cell](../../Assets/Scripts/Gameplay/World/Map/Cell.cs) queries physics, Solid and Wall differently. Make each agree across installation, damage, removal, save and reload. Use [DoorPart](../../Assets/Scripts/Gameplay/World/DoorPart.cs) for real door operation. Preserve an exit and a service square. Test a creature, a diagonal corner, missing supplies, a full pack and a cell occupied just before confirmation.
+
+## A reason for a porter to work here
+
+Imagine a vent-side outfitter has an order for **one steam condenser**. I have fire clay in a remote box and a bench beside it. The outfitter can supply an iron spike. A visiting porter qualified for the work can bring the spike, assemble the condenser at the bench and take it back to the outfitter. I save a trip to town for a missing part. The buyer gets a usable tool. A carrier with no bench skills can still take an ordinary shipment.
+
+The recipe is real. The outfitter order is a proposal. Verify a reachable buyer with finite demand before adding the contract. Start with one exact job, paid on physical delivery. Let the buyer put that tool out for sale or use it at a real vent. With the same buyer and starting stock compare these offers.
+
+| Choice | What I put in | Why I might choose it |
+| --- | --- | --- |
+| Sell clay | Agreed raw units | Fast pickup, no bench, no skilled labor |
+| Deliver my own tool | My spike, clay and work | Keep the labor share if I have the parts and time |
+| Hire the visiting worker | One reserved clay and permission to use the bench | Complete the order while exploring, paying for the incoming spike and labor in the quote |
+
+Show the price of the finished order, supplied component, labor, freight, net payout, exact stock, expected turns, buyer and both legs before booking. Do not charge for an input the player supplied or promise a profit from arbitrary crafting. Check actual weight on both legs. The existing tool weighs 2 lb. Measure travel and earnings in play before choosing rates. If the commissioned option always wins, try a different demand or reward.
+
+A meaningful next use would be processing material **for the house**. A worker brings the missing binding, uses authorized timber, leaves a door in my marked project box and takes the outbound shipment. My next visit starts with a useful part ready to place. This is a separate order with its own fee and destination. No installation, house entry or right to use more stock is implied.
+
+### Who may do what
+
+- Record one named worker, buyer, site, source lot, work position, station, output, delivery point and paid terms. Use an opt-in permit similar to [PorterMealCache](../../Assets/Scripts/Gameplay/Installations/PorterMealCache.cs). A door key alone grants no access to stock. A bed grants no access to the workroom.
+- Keep [CampBoxWork](../../Assets/Scripts/Gameplay/Preparation/CampBoxWork.cs) player-only. Its existing work assumes a player and a single box. A worker carrying a spike and drawing clay from a box needs explicit authority over both sources. Reuse the recipe, station check and exact payment rules in [MaterialProcessPlan](../../Assets/Scripts/Gameplay/Preparation/MaterialProcessPlan.cs). Never impersonate the traveler. Confirm worker skill, usable station, access, exact inputs, collection route and destination capacity at the site.
+- A blocked path or revoked permit before work leaves the clay in its box and the incoming spike in documented custody. Show the obstacle and allow an alternative. After assembly there is one real tool. A blocked return retains that tool and location. Resuming never crafts it twice. Only delivery releases the payout once. Test Continue before assembly, on the way back and after payment.
+- The worker must actually reach the place. Use the saved game clock and local route rules first. Keep remote simulation, rescue behavior and guaranteed security separate. A room alone does not create a customer or protect a shipment.
