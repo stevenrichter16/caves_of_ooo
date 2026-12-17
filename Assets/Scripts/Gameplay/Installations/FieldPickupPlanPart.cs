@@ -259,7 +259,10 @@ namespace CavesOfOoo.Core
             {
                 if (!Candidate(actor, machine, prior.Storage, zone) || prior.SamePlan(zone, prior.Storage, ground, loading)) return;
                 const string display = "move booked loading square here";
-                if (prior.RequireLoadingGuard && prior.LoadingGuardReaches(zone, loading, observed: true) != true)
+                if (booking.HasDoorVisit)
+                    rows.AddDisabled("MoveBookedPickup", display, "door-visit",
+                        "Cancel this pickup before changing the doorway or loading square.", priority: 8);
+                else if (prior.RequireLoadingGuard && prior.LoadingGuardReaches(zone, loading, observed: true) != true)
                     rows.AddDisabled("MoveBookedPickup", display, "loading-guard-needed",
                         "The box's guard must reach this square. Check its reach or choose another spot.", priority: 8);
                 else

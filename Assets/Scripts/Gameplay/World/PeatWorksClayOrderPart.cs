@@ -85,6 +85,7 @@ namespace CavesOfOoo.Core
                     lines.Add(Cargo != null && OneClay(Box, zone) == Cargo && OwnMark() != null
                         ? $"One measure of clay reserved in {source}." : "The reserved clay is unavailable for pickup.");
                     if (Escrow == Price) lines.Add($"Payment held: {Price} drams. Ready when Ressa picks up.");
+                    if (HasDoorVisit) lines.Add($"Ressa may use the door at {ThresholdX},{ThresholdY} for this pickup only.");
                     if (LoadingAdvice(zone) is { } advice) lines.Add(advice);
                     lines.Add("You can cancel at the cutters' notice before pickup.");
                     if (PickupWalk?.Route is { } walk) lines.Add($"Booked walk: {walk.Name}.");
@@ -105,6 +106,15 @@ namespace CavesOfOoo.Core
                 case PeatClayOrderPhase.Lost:
                     lines.Add("The clay did not reach the rig.");
                     break;
+            }
+            if (HasDoorVisit && Entrance(zone) is { } visit
+                && WorldResourceActions.DisclosedGroundOccupant(visit.Door.ParentEntity, zone, visit.Sill))
+            {
+                var brace = DoorBraceActions.InstalledBrace(visit.Door.ParentEntity, zone);
+                if (brace != null && WorldResourceActions.DisclosedGroundOccupant(brace, zone, visit.Sill))
+                    lines.Add("Remove the brace so Ressa can use the door.");
+                else if (LocalPorterPart.ObserveApproachStep(zone, visit.Outside, Buyer) == false)
+                    lines.Add("Clear the step outside the door for Ressa.");
             }
             if (Payout == Price)
                 lines.Add($"Payment ready: {Price} drams. " + (box != null && OriginalPaymentBox(box, zone)
@@ -183,20 +193,29 @@ namespace CavesOfOoo.Core
             string refusal = null;
             foreach (var still in zone.GetReadOnlyEntitiesWithPart<FieldPickupPlanPart>())
             {
-                if (!Quote(role, seller, zone, order, still, out var plan, out var clay, out var landing, out var outward, out var inward, out string reason))
+                if (!Quote(role, seller, zone, order, still, out var plan, out var clay, out var landing, out var outward, out var inward, out var entry, out string reason))
                 {
                     refusal ??= reason;
                     continue;
                 }
                 var buyer = role.ParentEntity;
                 int there = outward.Count;
-                string key = BookingKey(seller, buyer, plan, clay, landing, order?.Revision ?? 0, there, inward.Count);
+                string key = BookingKey(seller, buyer, plan, clay, landing, order?.Revision ?? 0, there, inward.Count, entry);
                 string guard = plan.RequireLoadingGuard ? " Guard must reach pickup." : "";
                 const string payment = "No fee. Pay ready at pickup. Your box, Ressa or cutters' notice.";
                 string loaded = $"{inward.Count} loaded to rig.";
                 int pace = buyer.GetStatValue("Speed", TurnManager.DefaultSpeed);
                 int loadedPace = buyer.GetPart<InventoryPart>().SpeedWithAddedObject(clay);
                 var backTurns = LocalPorterQuote.EstimateWalkingTurns(inward, loadedPace, out _);
+                if (entry != null)
+                {
+                    rows.AddActionWithHint("BookPeatClay", $"sell 1 {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams) — let Ressa use my door",
+                        key, $"This pickup only. Ressa opens your door at {entry.Sill.X},{entry.Sill.Y} and closes it if clear. "
+                            + $"{there} steps in, {inward.Count} back, plus two door actions.{guard} {payment}",
+                        'v', 55, time: ActionTime.OneAction);
+                    offered = true;
+                    continue;
+                }
                 var standard = rows.AddActionWithHint("BookPeatClay", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams) — standard route", key,
                     $"{there} {(there == 1 ? "step" : "steps")} to pickup, {loaded}{guard} {payment}",
                     'v', 55, time: ActionTime.OneAction);
@@ -225,16 +244,17 @@ namespace CavesOfOoo.Core
 
         private static bool Quote(PeatWorksCutterPart role, Entity seller, Zone zone, PeatWorksClayOrderPart order, Entity still,
             out FieldPickupPlanPart plan, out Entity clay, out Cell landing, out IReadOnlyList<Cell> outward,
-            out IReadOnlyList<Cell> inward, out string refusal)
+            out IReadOnlyList<Cell> inward, out PickupEntrance entry, out string refusal)
         {
             plan = still.GetPart<FieldPickupPlanPart>(); clay = null; landing = null; outward = inward = null;
+            entry = null;
             refusal = null;
             var buyer = role.ParentEntity;
             if (plan == null || !plan.TryGetStillPickupLayout(seller, zone, out landing) || LocalPorterReservationPart.Blocks(plan.Storage))
                 return false;
             if (!role.IsCurrent(zone) || Notice(zone) == null || !AtCutter(seller, buyer, zone)
                 || !LocalPorterPart.CanDoLocalWork(buyer, zone) || zone.GetEntityCell(buyer) != Home(zone)
-                || (order != null && (order.Phase != PeatClayOrderPhase.Open || order.Buyer != buyer || order.Rig != role.Rig
+                || (order != null && (order.HasDoorVisit || order.Phase != PeatClayOrderPhase.Open || order.Buyer != buyer || order.Rig != role.Rig
                     || order.Budget != Price || order.Escrow != 0 || order.Payout != 0 || order.Revision == int.MaxValue
                     || !ExactCarried(buyer, order.Stock))) || CountClay(buyer) != (order == null ? 0 : 1))
                 return Hold("Ressa is not ready for a pickup. Check with her again at the rig.", out refusal);
@@ -248,7 +268,9 @@ namespace CavesOfOoo.Core
             var stop = landing;
             outward = LocalPorterPart.Route(buyer, plan.Storage, zone, cell => cell == stop);
             inward = RouteHome(buyer, zone, stop);
-            if (outward == null || inward == null)
+            if (outward != null && inward != null) return true;
+            entry = PickupEntrance.Offer(seller, buyer, zone, stop, Home(zone), out outward, out inward);
+            if (entry == null)
                 return Hold("Ressa needs a short, clear route to the box and back. Clear a passage or set up closer.", out refusal);
             return true;
         }
@@ -283,10 +305,11 @@ namespace CavesOfOoo.Core
             var anchor = Notice(zone);
             var account = At(zone);
             if (still == null || anchor == null || !Quote(role, seller, zone, account, still, out var plan, out var clay,
-                    out var landing, out var outward, out var inward, out _)) return false;
+                    out var landing, out var outward, out var inward, out var entry, out _)) return false;
             var buyer = role.ParentEntity;
-            string key = BookingKey(seller, buyer, plan, clay, landing, account?.Revision ?? 0, outward.Count, inward.Count);
+            string key = BookingKey(seller, buyer, plan, clay, landing, account?.Revision ?? 0, outward.Count, inward.Count, entry);
             string walkKey = bits.Length == 12 ? bits[11] : null;
+            if (entry != null && walkKey != null) return false;
             var walk = walkKey == null ? null : PickupWalks(seller, buyer, zone, landing).FirstOrDefault(choice => choice.key == walkKey).walk;
             if (walkKey == null ? command != key : walk == null || command != key + "|" + walkKey) return false;
             var box = plan.Storage;
@@ -313,11 +336,11 @@ namespace CavesOfOoo.Core
                 tx.Do(null, pack.Restore);
                 if (!pack.Apply(() => inventory.AddRetrievedObject(stock)) || !ExactCarried(buyer, stock) || !Fits(buyer, clay)) return false;
             }
-            return account.Begin(seller, still, plan, clay, landing, command, walk, walkKey, zone, tx);
+            return account.Begin(seller, still, plan, clay, landing, command, walk, walkKey, entry, zone, tx);
         }
 
         private bool Begin(Entity seller, Entity still, FieldPickupPlanPart plan, Entity cargo, Cell landing, string command,
-            BookedFreightWalk walk, string walkKey, Zone zone, InventoryTransaction tx)
+            BookedFreightWalk walk, string walkKey, PickupEntrance entry, Zone zone, InventoryTransaction tx)
         {
             var box = plan.Storage;
             var mark = new LocalPorterReservationPart { Ledger = ParentEntity, OrderID = command };
@@ -328,6 +351,7 @@ namespace CavesOfOoo.Core
                 LoadingX = landing.X; LoadingY = landing.Y; DraftRevision = plan.Revision;
                 RequiresLoadingGuard = plan.RequireLoadingGuard;
                 PickupWalk = walk;
+                SetVisit(entry);
                 ExpiresAt = (int)Math.Min(int.MaxValue, (long)WorldClock.CurrentTick + WorldClock.DayLengthTicks);
                 Budget = 0; Escrow = Price; Revision = revision + 1; OrderID = command;
                 Phase = PeatClayOrderPhase.AwaitingPickup;
@@ -335,12 +359,15 @@ namespace CavesOfOoo.Core
             }, () =>
             {
                 box.RemovePart(mark);
-                ClearDraft(); Budget = Price; Escrow = 0; Revision = revision; Phase = PeatClayOrderPhase.Open;
+                ClearDraft(); SetVisit(null); Budget = Price; Escrow = 0; Revision = revision; Phase = PeatClayOrderPhase.Open;
             });
             tx.BeforeCommit(() => AtCutter(seller, Buyer, zone) && PendingStockCurrent(zone)
                 && LocalPorterPart.CanDoLocalWork(Buyer, zone) && CanLoad(zone)
+                && (entry == null || !entry.Door.IsOpen && entry.Approach(Buyer, zone) != null)
                 && (walk == null || PickupWalk == walk && PickupWalks(seller, Buyer, zone, landing).Any(choice => choice.key == walkKey)));
-            tx.AfterCommit(() => MessageLog.Add(walk == null
+            tx.AfterCommit(() => MessageLog.Add(entry != null
+                ? $"Ressa sets aside {Price} drams. She can use your door for this pickup only."
+                : walk == null
                 ? $"Ressa sets aside {Price} drams and will collect one measure at the agreed spot."
                 : $"Ressa sets aside {Price} drams and will collect the clay via {walk.Route.Name}."));
             return true;
@@ -431,7 +458,14 @@ namespace CavesOfOoo.Core
                 Budget = 0; Escrow = Price; Phase = PeatClayOrderPhase.AwaitingPickup;
             });
             tx.BeforeCommit(() => CurrentAccount(zone) && Phase == PeatClayOrderPhase.Open && (nearby == null || nearby()));
-            tx.AfterCommit(() => MessageLog.Add("Ressa releases the reserved clay."));
+            tx.AfterCommit(() =>
+            {
+                var here = zone.GetEntityCell(Buyer);
+                if (!OpenedForPickup && here != zone.GetCell(InsideX, InsideY) && here != zone.GetCell(ThresholdX, ThresholdY))
+                    SetVisit(null);
+                MessageLog.Add(HasDoorVisit ? "Ressa releases the clay. She can still leave by the same door."
+                    : "Ressa releases the reserved clay.");
+            });
             return true;
         }
 
@@ -456,6 +490,7 @@ namespace CavesOfOoo.Core
                     return true;
                 }
                 if (!LandingSafe(zone)) return true;
+                if (HasDoorVisit) return EnterForPickup(zone, here);
                 if (PickupWalk is { } walk)
                 {
                     var result = walk.Advance(Buyer, zone, next => StepTo(zone, next,
@@ -473,9 +508,13 @@ namespace CavesOfOoo.Core
                 bool OutwardCurrent() => PendingStockCurrent(zone) && LandingSafe(zone);
                 return TrySupplyStop(zone, route, OutwardCurrent) || Step(zone, route, OutwardCurrent);
             }
+            if (Phase == PeatClayOrderPhase.Returning)
+            {
+                if (!CarryingBoth()) return Execute(MarkLost);
+                if (!FitsWhileLoaded()) return true;
+            }
+            if (HasDoorVisit && LeavePickup(zone, here)) return true;
             if (Phase != PeatClayOrderPhase.Returning) return false;
-            if (!CarryingBoth()) return Execute(MarkLost);
-            if (!FitsWhileLoaded()) return true;
             if (here == Home(zone))
             {
                 Phase = PeatWorksCutterSite.DamagedRig(Rig, zone) ? PeatClayOrderPhase.Delivered : PeatClayOrderPhase.KeptAfterRepair;
@@ -539,7 +578,7 @@ namespace CavesOfOoo.Core
             tx.BeforeCommit(() => CurrentAccount(zone) && LayoutCurrent(zone) && Box.GetPart<ContainerPart>() == box
                 && !box.Contents.Contains(Cargo) && CarryingBoth() && zone.GetEntityCell(Buyer) == Landing(zone)
                 && FitsWhileLoaded() && LandingSafe(zone) && LocalPorterPart.CanDoLocalWork(Buyer, zone)
-                && RouteHome(Buyer, zone) != null);
+                && (HasDoorVisit ? EntryReady(zone) : RouteHome(Buyer, zone) != null));
             tx.AfterCommit(() =>
             {
                 if (Landing(zone).IsVisible) MessageLog.Add("Ressa takes the clay from the box. Your payment is ready.");
@@ -608,7 +647,7 @@ namespace CavesOfOoo.Core
         internal bool TryStageLandingMove(FieldPickupPlanPart prior, FieldPickupPlanPart next, Entity seller, Zone zone, InventoryTransaction tx)
         {
             var mark = OwnMark();
-            if (mark == null || PendingForPlan(prior, seller, zone) != this || next.Storage != Box
+            if (HasDoorVisit || mark == null || PendingForPlan(prior, seller, zone) != this || next.Storage != Box
                 || next.RequireLoadingGuard != RequiresLoadingGuard || !ClaimParticipants(seller, tx)) return false;
             var previous = (LoadingGround, LoadingX, LoadingY, DraftRevision, PickupWalk);
             var moved = (next.LoadingGround, next.LoadingX, next.LoadingY, next.Revision);
@@ -627,7 +666,8 @@ namespace CavesOfOoo.Core
             || Still?.GetPart<FieldPickupPlanPart>()?.LoadingGuardReady(zone, Landing(zone)) == true;
         private bool LandingSafe(Zone zone) => LocalPorterPart.ClearStep(Buyer, zone, Landing(zone))
             && !PlacementCheck.Hazard(zone, Landing(zone), Buyer) && LoadingGuardReady(zone);
-        private bool CanLoad(Zone zone) => LandingSafe(zone) && Fits(Buyer, Cargo) && RouteHome(Buyer, zone, Landing(zone)) != null;
+        private bool CanLoad(Zone zone) => LandingSafe(zone) && Fits(Buyer, Cargo)
+            && (HasDoorVisit ? EntryReady(zone) : RouteHome(Buyer, zone, Landing(zone)) != null);
         private bool FitsWhileLoaded() => LocalPorterPart.FitsWeight(Buyer, Cargo, InventoryPart.GetItemWeight(Cargo), true, out _)
             && LocalPorterPart.FitsWeight(Buyer, Stock, InventoryPart.GetItemWeight(Stock), true, out _);
         private bool CarryingBoth() => LocalGatheringClaims.Alive(Buyer) && Cargo != Stock && ExactCarried(Buyer, Cargo) && ExactCarried(Buyer, Stock);
@@ -661,8 +701,9 @@ namespace CavesOfOoo.Core
             .Sum(item => (long)Math.Max(0, item.GetPart<StackerPart>()?.StackCount ?? 1));
         private string Key(string prefix) => $"{prefix}{ParentEntity.ID}|{Seller.ID}|{Revision}";
         private static string BookingKey(Entity seller, Entity buyer, FieldPickupPlanPart plan, Entity cargo, Cell stop,
-            int revision, int there, int back)
-            => FormattableString.Invariant($"{BookPrefix}{seller.ID}|{buyer.ID}|{PreparationActions.Escaped(plan.ParentEntity)}|{plan.Storage.ID}|{cargo.ID}|{plan.Revision}|{revision}|{stop.X},{stop.Y}|{there}|{back}");
+            int revision, int there, int back, PickupEntrance entry)
+            => FormattableString.Invariant($"{BookPrefix}{seller.ID}|{buyer.ID}|{PreparationActions.Escaped(plan.ParentEntity)}|{plan.Storage.ID}|{cargo.ID}|{plan.Revision}|{revision}|{stop.X},{stop.Y}|{there}|{back}")
+                + (entry == null ? "" : ":visit:" + entry.Stamp);
 
         private bool Execute(Func<InventoryTransaction, bool> apply)
         {

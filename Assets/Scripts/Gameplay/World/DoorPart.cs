@@ -2,6 +2,11 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
+    internal interface IDoorVisit
+    {
+        bool Allows(Entity actor, Zone zone, DoorPart door, bool open);
+    }
+
     /// <summary>An ordinary, saved village door. Scene-owned Morrowfast and
     /// archive barriers retain their separate authorities. No turn is charged here;
     /// successful callers must pay one normal action.</summary>
@@ -37,24 +42,31 @@ namespace CavesOfOoo.Core
         }
         /// <summary>Read-only path permission. No key use, movement, action,
         /// diagnostic, or state mutation. Reach is checked only at execution.</summary>
-        public bool CanOperate(Entity actor,Zone zone)=>HasAuthority(actor,zone)&&!DoorBraceActions.Blocked(ParentEntity,zone)&&!RepairablePart.BlocksFunction(ParentEntity)&&ParentEntity.GetPart<LockPart>()?.IsLocked!=true;
+        public bool CanOperate(Entity actor,Zone zone)=>HasAuthority(actor,zone) && Usable(zone);
+        internal bool Usable(Zone zone)=>!DoorBraceActions.Blocked(ParentEntity,zone)&&!RepairablePart.BlocksFunction(ParentEntity)&&ParentEntity.GetPart<LockPart>()?.IsLocked!=true;
         internal bool CanUnlock(Entity actor,Zone zone)=>HasAuthority(actor,zone)&&SpatialQuery.Distance(zone,actor,ParentEntity)<=1;
         internal void RefreshAfterLockChange(){RefreshGlyph();ParentEntity?.SpatialZone?.MarkDoorOcclusionChanged();ZoneRenderHooks.MarkFullDirty("Door.LockState");}
         internal void RejectUnlock(Entity actor)=>Reject(actor,"invalid-lock-request");
-        private bool HasAuthority(Entity actor,Zone zone)
+        private bool HasAuthority(Entity actor,Zone zone,bool invited=false)
         {
             var owner=ParentEntity;var physics=owner?.GetPart<PhysicsPart>();
             return actor!=null&&zone!=null&&owner!=null&&owner.GetPart<DoorPart>()==this
                 &&zone.GetEntityCell(actor)!=null&&zone.GetEntityCell(owner)!=null
                 &&!CombatSystem.IsDeathHandled(actor)&&actor.GetStatValue("Hitpoints",1)>0
                 &&actor.GetPart<StatusEffectsPart>()?.IsActionBlocked()!=true
-                &&(actor.HasTag("Player")||actor.HasTag("CanOpenDoors"))
+                &&(invited||actor.HasTag("Player")||actor.HasTag("CanOpenDoors"))
                 &&!owner.HasTag("Creature")&&!owner.HasPart<MorrowfastDoorPart>()&&!owner.HasPart<SealedLibraryBarrierPart>()&&physics!=null&&!physics.Takeable&&physics.InInventory==null&&physics.Equipped==null
                 &&(string.IsNullOrEmpty(OwnerId)||actor.ID==OwnerId);
         }
         public bool TrySetOpen(Entity actor,Zone zone,bool open)
+            => SetOpen(actor, zone, open, false);
+
+        internal bool TryVisit(Entity actor, Zone zone, bool open, IDoorVisit visit)
+            => visit != null && visit.Allows(actor, zone, this, open) && SetOpen(actor, zone, open, true);
+
+        private bool SetOpen(Entity actor, Zone zone, bool open, bool invited)
         {
-            if(!CanOperate(actor,zone))return Reject(actor,"invalid-owner-or-permission");
+            if(!HasAuthority(actor,zone,invited)||!Usable(zone))return Reject(actor,"invalid-owner-or-permission");
             if(SpatialQuery.Distance(zone,actor,ParentEntity)>1)return Reject(actor,"out-of-reach");
             if(IsOpen==open)return Reject(actor,"already-in-state");
             if(!open)
@@ -65,8 +77,9 @@ namespace CavesOfOoo.Core
             var soundCell=zone.GetEntityCell(ParentEntity);
             if(soundCell!=null)WorldAudioHooks.Emit(open?WorldAudioCue.DoorOpen:WorldAudioCue.DoorClose,actor,zone,soundCell.X,soundCell.Y);
             ZoneRenderHooks.MarkFullDirty("Door.State");
-            MessageLog.Add(actor.HasTag("Player")?(open?"You open the door.":"You close the door.")
-                :actor.GetDisplayName()+(open?" opens the door.":" closes the door."));
+            if (!invited || zone.GetEntityCell(actor)?.ShowsOccupant(actor) == true && soundCell?.IsVisible == true)
+                MessageLog.Add(actor.HasTag("Player")?(open?"You open the door.":"You close the door.")
+                    :actor.GetDisplayName()+(open?" opens the door.":" closes the door."));
             Diag.Record("furniture",open?"DoorOpened":"DoorClosed",actor,ParentEntity,new{zoneId=zone.ZoneID,ownerId=OwnerId});return true;
         }
         // Shared by physical closure and late placement: Terrain includes bushes and stairs.

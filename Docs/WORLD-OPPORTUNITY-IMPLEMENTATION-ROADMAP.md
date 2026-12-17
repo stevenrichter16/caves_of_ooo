@@ -1,3 +1,7 @@
+## December 17 · A clay pickup behind a closed door
+
+The same clay earned 16 drams from an open room or through one authorized door. The physical entrance changed the work by two actions. Ressa brought the lot back for a real rig repair. [Matched private trials](Verification/MachineSystems/HousingPeat20261217/README.md). This covers the first step inside a door for one buyer. General freight and guest care still need separate trials.
+
 ## December 17 · Sketch a workshop
 
 An extra output box changed both the physical work and the buyer’s shopping list. The same workroom drawing could guide a one-box workshop or a two-box version and order either from a provisioner. After rebuilding by hand, the traveler sent a condenser from east-box materials into the west box. A visitor still needs a separate permission and a walkable approach. [Workshop trial and screenshots](Verification/MachineSystems/HousingSketch20261217/README.md).

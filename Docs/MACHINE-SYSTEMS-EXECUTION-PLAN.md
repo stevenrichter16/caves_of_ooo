@@ -1,3 +1,7 @@
+## December 17 · A clay pickup behind a closed door
+
+[Ressa at the bank](Verification/MachineSystems/HousingPeat20261217/README.md) tested the original cutter and the same finite clay. One order can grant use of the installed door facing its loading square. Checked cancellation, loaded Continue behind the shut door, payment once and rig repair. Building supplies were provided. Next compare an injured and a healthy visitor with permission for one serving. Keep personal stock private. See the report for the regression comparison. No public rebuild.
+
 ## December 17 · The workshop doorstep
 
 Tested the same real box inside and outside with controlled Cinderhold roles on 67262b779. A closed door refused the indoor quote. Closing it behind a porter held the goods in the box across Continue. Opening it and stepping clear let him finish. Next find ordinary permitted ground around Peat Works and compare Ressa’s own route before granting any new access. [Both trips and the stopped pickup](Verification/MachineSystems/HousingPorch20261217/README.md).

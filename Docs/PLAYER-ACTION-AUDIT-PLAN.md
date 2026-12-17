@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · A clay pickup behind a closed door
+
+I can sell clay outdoors, so why does my own door rule out the same pickup? The blocked offer now asks to let Ressa operate that entrance for the order. She can still leave after cancellation. Permission never transfers to a new installation. [Matched trips, cancellation, payment and the rig](Verification/MachineSystems/HousingPeat20261217/README.md). Other workers and deeper rooms remain open.
+
 ## December 17 · The workshop doorstep
 
 Can I leave a pickup outside and keep my door shut? Moving the same stocked box to the doorstep worked, kept the other box private in this trial and saved the buyer one dram in freight. Existing behavior verified with a controlled buyer and carrier. No guest permission yet. [Both trips and the stopped pickup](Verification/MachineSystems/HousingPorch20261217/README.md).

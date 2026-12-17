@@ -224,12 +224,21 @@ namespace CavesOfOoo.Core
             && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y), step)
             && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0;
 
-        private static bool UnobstructedStep(Entity worker, Zone zone, Cell step, Entity ignoredPool = null)
+        // Prediction only. Movement still rechecks the tile after someone operates the real door.
+        internal static bool ClearWithDoorOpen(Entity worker, Zone zone, Cell step, Entity door)
+            => door?.GetPart<DoorPart>() != null && zone.GetEntityCell(door) == step
+                && !door.HasPart<TriggerOnStepPart>() && !door.HasEffect<BurningEffect>()
+                && door.GetPart<ThermalPart>()?.IsAflame != true
+                && UnobstructedStep(worker, zone, step, door)
+                && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y), step)
+                && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0;
+
+        private static bool UnobstructedStep(Entity worker, Zone zone, Cell step, Entity ignoredObstacle = null)
         {
-            if (!zone.CanPlaceFootprint(worker, step.X, step.Y, ignoring: ignoredPool)) return false;
+            if (!zone.CanPlaceFootprint(worker, step.X, step.Y, ignoring: ignoredObstacle)) return false;
             foreach (var owner in step.Occupants)
             {
-                if (owner == ignoredPool) continue;
+                if (owner == ignoredObstacle) continue;
                 if (owner.HasPart<TriggerOnStepPart>() || (owner != worker && owner.HasTag("Creature"))
                     || owner.HasEffect<BurningEffect>() || owner.GetPart<ThermalPart>()?.IsAflame == true
                     || (owner.HasPart<LiquidPoolPart>() && !MorrowfastSceneRuntime.RiverPoolBelowDeck(step, owner))) return false;

@@ -140,7 +140,272 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((55, 5), site.GetEntityPosition(cutter));
         }
 
-        private (Entity Cutter, Entity Still, Entity Box, Entity Clay) PrepareClaySale(string clayBlueprint = "FireClay", bool stockBox = true)
+        (Entity buyer, Entity door, Entity box, Entity clay) AtBank()
+        {
+            var (buyer, _, box, clay) = PrepareClaySale(bank: true);
+            Entity door = null;
+            for (int x = 56; x <= 59; x++)
+                for (int y = 12; y <= 15; y++)
+                {
+                    if (x != 56 && x != 59 && y != 12 && y != 15) continue;
+                    bool entry = x == 57 && y == 12;
+                    var part = scope.Factory.CreateEntity(entry ? "HingedTimberDoor" : "TimberWallPanel");
+                    part.AddPart(new InstallationMarkerPart { Origin = "Player", InstallationId = "player:" + part.ID });
+                    part.AddPart(new InstallablePart());
+                    part.GetPart<PackableFixturePart>().PlacementSerial = 1;
+                    part.GetPart<PhysicsPart>().Takeable = false;
+                    part.GetPart<PhysicsPart>().Solid = !entry;
+                    if (entry)
+                    {
+                        door = part;
+                        part.AddPart(new DoorPart { IsOpen = false });
+                    }
+                    else part.SetTag("Wall");
+                    Assert.True(works.AddEntity(part, x, y));
+                }
+            return (buyer, door, box, clay);
+        }
+
+        InventoryAction DoorOffer(Entity buyer)
+        {
+            var offer = Menu(buyer).Single(a => a.Name == "BookPeatClay");
+            Assert.False(offer.IsDisabled, offer.DisabledReason);
+            StringAssert.Contains("door", offer.Display);
+            StringAssert.Contains("Ressa", offer.Display);
+            return offer;
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PickupPermissionAppliesOnlyToOneDoorAndLeavesTheRoomPrivate(bool shutBehind)
+        {
+            var (buyer, door, box, clay) = AtBank();
+            var gate = door.GetPart<DoorPart>();
+            var offer = DoorOffer(buyer);
+            Assert.False(gate.IsOpen);
+            Assert.True(InventorySystem.PerformAction(player, buyer, offer.Command, works));
+            Assert.False(gate.IsOpen);
+            var order = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+            for (int i = 0; i < 30 && !gate.IsOpen; i++) AIBoredEvent.Check(buyer);
+            Assert.True(gate.IsOpen);
+            Assert.AreSame(works.GetCell(57, 11), works.GetEntityCell(buyer));
+            for (int i = 0; i < 6 && order.Phase == PeatClayOrderPhase.AwaitingPickup; i++) AIBoredEvent.Check(buyer);
+            Assert.AreEqual(PeatClayOrderPhase.Returning, order.Phase);
+            Assert.AreSame(works.GetCell(57, 13), works.GetEntityCell(buyer));
+            if (shutBehind) gate.IsOpen = false;
+            for (int i = 0; i < 50; i++) AIBoredEvent.Check(buyer);
+            Assert.AreEqual(PeatClayOrderPhase.Delivered, order.Phase);
+            Assert.AreEqual(16, order.Payout);
+            Assert.AreSame(clay, order.Cargo);
+            Assert.IsEmpty(box.GetPart<ContainerPart>().Contents);
+            Assert.False(gate.IsOpen);
+            Assert.False(gate.CanOperate(buyer, works));
+        }
+
+        [TestCase("moved")]
+        [TestCase("opened")]
+        [TestCase("rotated")]
+        [TestCase("handed")]
+        public void StaleDoorConsentCannotStartAnOrder(string change)
+        {
+            var (buyer, door, box, clay) = AtBank();
+            var offer = DoorOffer(buyer);
+            if (change == "moved") door.GetPart<PackableFixturePart>().PlacementSerial++;
+            if (change == "opened") door.GetPart<DoorPart>().IsOpen = true;
+            if (change == "rotated") door.GetPart<DoorPart>().QuarterTurns++;
+            if (change == "handed") door.GetPart<InstallationMarkerPart>().Origin = "Town";
+            Assert.False(InventorySystem.PerformAction(player, buyer, offer.Command, works));
+            Assert.IsEmpty(works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>());
+            Assert.AreSame(clay, box.GetPart<ContainerPart>().Contents.Single());
+        }
+
+        PeatWorksClayOrderPart ReachBank(Entity buyer, bool collect)
+        {
+            Assert.True(InventorySystem.PerformAction(player, buyer, DoorOffer(buyer).Command, works));
+            var order = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+            for (int i = 0; i < 30 && works.GetEntityCell(buyer) != works.GetCell(57, 13); i++) AIBoredEvent.Check(buyer);
+            Assert.AreSame(works.GetCell(57, 13), works.GetEntityCell(buyer));
+            if (collect) AIBoredEvent.Check(buyer);
+            Assert.AreEqual(collect ? PeatClayOrderPhase.Returning : PeatClayOrderPhase.AwaitingPickup, order.Phase);
+            return order;
+        }
+
+        [TestCase("cancel")]
+        [TestCase("expired")]
+        [TestCase("loaded")]
+        public void OnlyTheWayOutSurvivesClosingAndReloadingInside(string interruption)
+        {
+            var (buyer, door, box, clay) = AtBank();
+            var order = ReachBank(buyer, interruption == "loaded");
+            door.GetPart<DoorPart>().IsOpen = false;
+            if (interruption == "cancel")
+            {
+                Assert.True(works.MoveEntity(player, 58, 14));
+                string cancel = Menu(buyer).Single(row => row.Name == "CancelPeatClay").Command;
+                Assert.True(InventorySystem.PerformAction(player, buyer, cancel, works));
+            }
+            if (interruption == "expired")
+            {
+                order.ExpiresAt = 0;
+                AIBoredEvent.Check(buyer);
+            }
+            var id = door.ID;
+            using var archive = new MemoryStream();
+            GameSessionState.Capture("inside-workshop", "traveler", manager, null, player).Save(new SaveWriter(archive));
+            archive.Position = 0;
+            var resumed = GameSessionState.Load(new SaveReader(archive, scope.Factory));
+            works = resumed.ZoneManager.ActiveZone;
+            SettlementRuntime.ActiveZone = works;
+            player = resumed.Player;
+            order = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+            var gate = works.GetReadOnlyEntities().Single(e => e.ID == id).GetPart<DoorPart>();
+            Assert.False(gate.IsOpen);
+            for (int i = 0; i < 40; i++) AIBoredEvent.Check(order.Buyer);
+            Assert.Less(works.GetEntityCell(order.Buyer).Y, 12);
+            Assert.False(gate.IsOpen);
+            Assert.AreEqual(interruption == "loaded" ? 16 : 0, order.Payout);
+            Assert.AreEqual(interruption == "loaded" ? 0 : 16, order.Budget);
+            Assert.AreEqual(interruption == "loaded" ? PeatClayOrderPhase.Delivered : PeatClayOrderPhase.Open, order.Phase);
+            var store = works.GetReadOnlyEntities().Single(e => e.ID == box.ID);
+            Assert.False(LocalPorterReservationPart.Blocks(store));
+            Assert.AreEqual(interruption != "loaded", store.GetPart<ContainerPart>().Contents.Any(item => item.ID == clay.ID));
+        }
+
+        [TestCase("braced")]
+        [TestCase("other")]
+        [TestCase("locked")]
+        [TestCase("unknown")]
+        [TestCase("obstacle")]
+        public void OnlyARealUsableDoorCanBeOffered(string problem)
+        {
+            var (buyer, door, _, _) = AtBank();
+            if (problem == "braced")
+            {
+                var spike = scope.Factory.CreateEntity(Spike);
+                spike.AddPart(new LodgedSpikePart { Door = door });
+                spike.GetPart<PhysicsPart>().Takeable = false;
+                Assert.True(works.AddEntity(spike, 57, 12));
+            }
+            if (problem == "other") door.GetPart<DoorPart>().OwnerId = "another";
+            if (problem == "locked") door.AddPart(new LockPart { IsLocked = true });
+            if (problem == "unknown") works.GetCell(57, 12).Explored = works.GetCell(57, 12).IsVisible = false;
+            if (problem == "obstacle")
+            {
+                var obstacle = scope.Factory.CreateEntity(Spike);
+                obstacle.GetPart<PhysicsPart>().Solid = true;
+                Assert.True(works.AddEntity(obstacle, 57, 12));
+            }
+            Assert.False(Menu(buyer).Any(a => a.Name == "BookPeatClay" && !a.IsDisabled));
+            Assert.False(door.GetPart<DoorPart>().IsOpen);
+        }
+
+        [Test]
+        public void DoorAlreadyOpenAtQuoteCarriesNoConsentToReopenIt()
+        {
+            var (buyer, door, _, _) = AtBank();
+            var gate = door.GetPart<DoorPart>();
+            gate.IsOpen = true;
+            var quote = Menu(buyer).Single(a => a.Name == "BookPeatClay" && !a.IsDisabled);
+            StringAssert.Contains("standard route", quote.Display);
+            Assert.True(InventorySystem.PerformAction(player, buyer, quote.Command, works));
+            gate.IsOpen = false;
+            for (int i = 0; i < 35; i++) AIBoredEvent.Check(buyer);
+            Assert.False(gate.IsOpen);
+            Assert.AreEqual(16, works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>().Escrow);
+        }
+
+        [TestCase("manual")]
+        [TestCase("dropped")]
+        [TestCase("heavy")]
+        [TestCase("replaced")]
+        public void PermissionCannotTakeControlOfOtherPeopleOrTheirThings(string problem)
+        {
+            var (buyer, door, box, _) = AtBank();
+            var gate = door.GetPart<DoorPart>();
+            var inventory = buyer.GetPart<InventoryPart>();
+            var other = scope.Factory.CreateEntity(Spike);
+            if (problem == "manual")
+            {
+                Assert.True(InventorySystem.PerformAction(player, buyer, DoorOffer(buyer).Command, works));
+                gate.IsOpen = true;
+            }
+            else
+            {
+                var order = ReachBank(buyer, true);
+                if (problem == "dropped") Assert.True(works.AddEntity(other, 57, 12));
+                if (problem == "heavy")
+                {
+                    int limit = inventory.MaxWeight;
+                    inventory.MaxWeight = 0;
+                    AIBoredEvent.Check(buyer);
+                    Assert.AreSame(works.GetCell(57, 13), works.GetEntityCell(buyer));
+                    inventory.MaxWeight = limit;
+                }
+                if (problem == "replaced")
+                {
+                    gate.IsOpen = false;
+                    door.GetPart<PackableFixturePart>().PlacementSerial++;
+                    for (int i = 0; i < 4; i++) AIBoredEvent.Check(buyer);
+                    Assert.False(gate.IsOpen);
+                    Assert.AreSame(works.GetCell(57, 13), works.GetEntityCell(buyer));
+                    gate.IsOpen = true;
+                }
+                Assert.AreEqual(16, order.Payout);
+            }
+            for (int i = 0; i < 48; i++) AIBoredEvent.Check(buyer);
+            Assert.AreSame(works.GetCell(55, 5), works.GetEntityCell(buyer));
+            Assert.AreEqual(problem != "heavy", gate.IsOpen);
+            if (problem == "dropped") Assert.AreSame(works.GetCell(57, 12), works.GetEntityCell(other));
+            Assert.IsEmpty(box.GetPart<ContainerPart>().Contents);
+        }
+
+        [Test]
+        public void DoorVisitAdviceUsesOnlyVisibleObstacles()
+        {
+            var (buyer, door, _, _) = AtBank();
+            Assert.True(InventorySystem.PerformAction(player, buyer, DoorOffer(buyer).Command, works));
+            var order = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+            var context = new DescribeContext { Zone = works, Viewer = player, Owner = buyer };
+            string original = order.DescribeState(context);
+            StringAssert.Contains("pickup only", original);
+            var obstacle = scope.Factory.CreateEntity(Spike);
+            obstacle.GetPart<PhysicsPart>().Solid = true;
+            var render = obstacle.GetPart<RenderPart>();
+            render.Visible = false;
+            Assert.True(works.AddEntity(obstacle, 57, 11));
+            Assert.AreEqual(original, order.DescribeState(context));
+            render.Visible = true;
+            works.GetCell(57, 11).IsVisible = false;
+            Assert.AreEqual(original, order.DescribeState(context));
+            works.GetCell(57, 11).IsVisible = true;
+            StringAssert.Contains("outside", order.DescribeState(context));
+            works.GetCell(57, 12).IsVisible = false;
+            Assert.AreEqual(original, order.DescribeState(context));
+            for (int i = 0; i < 20; i++) AIBoredEvent.Check(buyer);
+            Assert.False(door.GetPart<DoorPart>().IsOpen);
+            Assert.AreEqual(16, order.Escrow);
+        }
+
+        [Test]
+        public void OneVisitLeavesUnrelatedStockInPlaceAndLosingCargoDoesNotTakeAwayTheExit()
+        {
+            var (buyer, door, box, clay) = AtBank();
+            Assert.True(works.MoveEntity(player, 57, 13));
+            var spike = Carry(Spike);
+            Assert.True(InventorySystem.PutInContainer(player, box, spike));
+            Assert.True(works.MoveEntity(player, 55, 4));
+            var order = ReachBank(buyer, true);
+            Assert.True(buyer.GetPart<InventoryPart>().RemoveObject(clay));
+            door.GetPart<DoorPart>().IsOpen = false;
+            for (int i = 0; i < 20; i++) AIBoredEvent.Check(buyer);
+            Assert.AreEqual(PeatClayOrderPhase.Lost, order.Phase);
+            Assert.AreEqual(16, order.Payout);
+            Assert.Less(works.GetEntityCell(buyer).Y, 12);
+            Assert.False(door.GetPart<DoorPart>().IsOpen);
+            Assert.AreSame(spike, box.GetPart<ContainerPart>().Contents.Single());
+        }
+
+        private (Entity Cutter, Entity Still, Entity Box, Entity Clay) PrepareClaySale(string clayBlueprint = "FireClay", bool stockBox = true, bool bank = false)
         {
             ApproachTheCase();
             var cutter = works.GetReadOnlyEntitiesWithPart<PeatWorksCutterPart>().Single();
@@ -149,7 +414,11 @@ namespace CavesOfOoo.Tests
                 Assert.True(works.RemoveEntity(threat));
             foreach (var (x, y) in new[] { (41, 3), (41, 4), (40, 3), (55, 4), (55, 5), (56, 5) })
                 works.GetCell(x, y).IsVisible = works.GetCell(x, y).Explored = true;
-            Assert.True(works.MoveEntity(player, 41, 3));
+            if (bank)
+                for (int x = 56; x <= 59; x++)
+                    for (int y = 11; y <= 15; y++)
+                        works.GetCell(x, y).IsVisible = works.GetCell(x, y).Explored = true;
+            Assert.True(works.MoveEntity(player, bank ? 57 : 41, bank ? 13 : 3));
 
             Entity Install(string blueprint, string direction)
             {
@@ -161,7 +430,7 @@ namespace CavesOfOoo.Tests
             }
 
             var still = Install("CampStill", "south");
-            var box = Install("CampBox", "west");
+            var box = Install("CampBox", bank ? "east" : "west");
             var plan = Menu(still).Single(row => row.Name == "PlanFieldPickup" && !row.IsDisabled);
             Assert.True(InventorySystem.PerformAction(player, still, plan.Command, works));
             if (!stockBox) return (cutter, still, box, null);

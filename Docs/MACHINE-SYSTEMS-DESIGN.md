@@ -1,3 +1,7 @@
+## December 17 · A clay pickup behind a closed door
+
+An invited cutter can use the actual timber door immediately outside the planned loading square for one Peat Works clay sale. The ordinary route takes precedence. Recheck the physical door, cargo, both walks and return. Consent to enter grants no supplies. [Example and limits](Verification/MachineSystems/HousingPeat20261217/README.md). This advances local pickup access only. Machine acceptance and security are unchanged.
+
 ## December 17 · Sketch a workshop
 
 A working bench can help the traveler record a timber room. The physical sheet carries one optional versioned grid on its reverse. Review binds visible fittings and their installation serials until confirmation. A new site checks its own terrain, occupants and access. No state, goods, permissions or job cross with the layout. Both faces use the same parts and order logic. Multi-piece orders now bind separate offers, and restocking keeps a marked sheet separate from a fresh one. This grants no worker access and changes no machine acceptance status. [Workshop trial and screenshots](Verification/MachineSystems/HousingSketch20261217/README.md).
