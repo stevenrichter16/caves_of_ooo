@@ -1,3 +1,7 @@
+## December 16 · The salt-carrier is here when you agree to help
+
+The person an accepted job asks you to protect should be present when you can act. Invite the designated guest once on open ground. Start the three-day protection clock on actual acceptance. Keep host identity, the placement record and job credit distinct. The First Tent still offers payment and the oath cord as alternatives. [Play record and screenshots](Verification/MachineSystems/CombatTruce20261216/README.md).
+
 ## December 16 · Can I wait beside a friend while Berserk?
 
 Berserk changes Strength and dodge while the player retains control. Show the actual modifiers and time left. For actions whose sole result is an effect on the caster, charge the turn and cooldown only when the effect starts or refreshes. Check perception separately when a creature enters and leaves the state. [Play record and screenshots](Verification/MachineSystems/CombatFrenzy20261216/README.md).

@@ -7,14 +7,14 @@
       "Faction": "TentRight",
       "Tier": 3,
       "Title": "The Clan at the Poles",
-      "Pitch": "There is water, and there is shade; sit, and let the hard part wait until you have drunk. My guest is a salt-carrier. She took my cloth four days ago with my own clan behind her, and they are behind her still: they are sitting at the poles. She broke a carriage-contract with them and walked off the pans with the salt. I have not asked her business. They told me anyway. They keep the oath to the hour, as they should; at dawn her third day is over, and they will take her. And then I stand between my guest and my own blood, which is what I swore here, under these poles, and what I would rather not find out I meant. Hear me plainly: I am not asking you to fight my clan. They are people, and the oath binds you as it binds them. There are other ways out of the morning.",
-      "Thanks": "Dawn came. My clan stood up from the poles and went home without their salt or their carrier, and nobody's cloth was torn. I did not have to learn what I meant. I owe you that, and I will not put a price on it.",
+      "Pitch": "There is water. There is shade. Sit, and let me tell you why my own clan waits at the poles. A salt-carrier walked off the pans with their salt. So they tell me. I never asked her business. She had my cloth for three days. My word has run its course, and still I stand between her and my kin. I would have her leave here in peace.",
+      "Thanks": "My clan stood up from the poles and went home. They left the carrier in peace. Nobody tore the cloth. Sit a little longer, if you will. The water is still cool.",
       "Approaches": [
         {
           "Id": "host",
           "Kind": "Host",
-          "Label": "If you are sworn, take her under your own cloth when mine ends.",
-          "Objective": "Name the salt-carrier your guest before her third day ends",
+          "Label": "If sworn, stand beside the salt-carrier and use Extend the Cloth.",
+          "Objective": "Stand beside the salt-carrier and use Extend the Cloth (sworn hosts only)",
           "Host": {
             "Blueprint": "Villager",
             "Name": "the salt-carrier"

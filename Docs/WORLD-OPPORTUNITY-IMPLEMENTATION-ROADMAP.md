@@ -1,3 +1,7 @@
+## December 16 · The salt-carrier is here when you agree to help
+
+A sworn host can resolve The Clan at the Poles without leaving the First Tent or paying the clan. The protected carrier persisted through reward collection. A second, unrelated wayfarer claimed protection through an ordinary crossing into Beating ground. Use that encounter to test pursuit. Existing machine dependencies and acceptance gates remain unchanged. [Play record and screenshots](Verification/MachineSystems/CombatTruce20261216/README.md).
+
 ## December 16 · Can I wait beside a friend while Berserk?
 
 A traveler can choose to trade dodge for Strength beside a recruit without an automatic attack. A matched wait and a diagonal step preserved Kesset’s Stay order and 13 HP. A North Works breacher chose the same ability. Check whether accepted guest-right changes an active pursuit just as reliably. Machine and route gates are unchanged. [Play record and screenshots](Verification/MachineSystems/CombatFrenzy20261216/README.md).

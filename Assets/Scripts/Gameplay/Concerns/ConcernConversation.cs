@@ -398,6 +398,7 @@ namespace CavesOfOoo.Concerns
             // A document to read in the place the player is standing in appears now, not on
             // re-entry. Foes are placed only on a real arrival.
             ConcernWorld.OnZoneEntered(listener, listener?.SpatialZone, arriving: false);
+            ConcernWorld.InviteGuest(listener, speaker, c);
             return null;
         }
 

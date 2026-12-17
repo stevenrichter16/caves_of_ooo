@@ -1,3 +1,7 @@
+## December 16 · The salt-carrier is here when you agree to help
+
+The First Tent guest appears on acceptance and on Continue for earlier work with no placement yet. The job waits for a real oath. Checked cancellation, refusal, a successful retry, the 2,200 XP reward, reloads and an isolated traveler copy. Corrected the existing visibility setup for a thirst test after reproducing it on 0a49c6d1f. Final checks passed 550 with one generator skipped. Private Mac only. Public package remains fbe40f122. [Play record and screenshots](Verification/MachineSystems/CombatTruce20261216/README.md).
+
 ## December 16 · Can I wait beside a friend while Berserk?
 
 Fixed the false Berserk warning, unseen creature messages and the lost action on controlled refusals of Berserk, Hibernate and Hearthwarm. Verified active saves from before and after the fix, expiry, two creature reloads and an isolated traveler copy. Native checks passed 724 with one generator skipped. Private Mac only. Public build remains fbe40f122. The whole regression remains open. [Play record and screenshots](Verification/MachineSystems/CombatFrenzy20261216/README.md).

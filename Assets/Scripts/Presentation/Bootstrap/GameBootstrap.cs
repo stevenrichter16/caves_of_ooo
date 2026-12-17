@@ -1043,6 +1043,7 @@ namespace CavesOfOoo
                 foreach (var savedZone in _zoneManager.CachedZones.Values)
                     CropTime.InitializeLegacyZone(savedZone, _turnManager.TickCount);
             RewireLoadedBrains();
+            CavesOfOoo.Concerns.ConcernWorld.RestoreWaitingGuests(_player, _zone, _turnManager);
             PlaceConsequences.RefreshArrivalIdentities(_zone);
             WorldTravellers.RestoreMiddayShade(_player, _zone);
             SlipEastLighting.Install(_zoneManager, _zone);

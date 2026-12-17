@@ -116,13 +116,95 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ the First Tent: the clan at the poles ════════════════
 
+        sealed class DeclineCloth : Part
+        {
+            public override string Name => "DeclineCloth";
+            public override bool HandleEvent(GameEvent e) =>
+                e.ID != "BeforeApplyEffect" || !(e.GetParameter<Effect>("Effect") is UnderTheClothEffect);
+        }
+
+        [Test] public void TheCarrierIsPresentWhenTheTravelerAgreesAndHasNoPreviousClock()
+        {
+            var tent = Place(FirstTentZone, "TentRightHost");
+            var host = Who(tent, "TentRightHost");
+            Assert.IsNull(Guest(tent));
+            Assert.IsNull(ConcernConversation.Accept(host, player, "firsttent.clan"));
+            var carrier = Guest(tent);
+            Assert.NotNull(carrier, "No trip out of town should be required");
+            Assert.IsNull(carrier.GetEffect<UnderTheClothEffect>());
+            Assert.AreSame(tent, carrier.GetPart<BrainPart>().CurrentZone);
+            var at = tent.GetEntityCell(carrier);
+            Assert.LessOrEqual(Math.Max(Math.Abs(at.X - 12), Math.Abs(at.Y - 10)), 1);
+            var work = ConcernRegistry.Get("firsttent.clan");
+            var approach = work.Approaches.Single(a => a.HasHost);
+            StringAssert.Contains("Extend the Cloth", approach.Label);
+            StringAssert.Contains("Extend the Cloth", approach.Objective);
+            StringAssert.DoesNotContain("when mine ends", approach.Label);
+            StringAssert.DoesNotContain("four days ago", work.Pitch);
+            StringAssert.DoesNotContain("third day ends", approach.Objective);
+            ConcernWorld.OnZoneEntered(player, tent);
+            Assert.AreSame(carrier, tent.GetAllEntities().Single(e => e.GetProperty(ConcernWorld.GuestProperty) != null));
+        }
+
+        [Test] public void OlderOpenWorkGetsOneScheduledGuestAndNeverReplacesHer()
+        {
+            var tent = Place(FirstTentZone, "TentRightHost");
+            var host = Who(tent, "TentRightHost");
+            var turns = new TurnManager();
+            turns.AddEntity(player);
+            // Simulate a save made after accepting but before an arrival placed the carrier.
+            ConversationActions.Factory = null;
+            try { Assert.IsNull(ConcernConversation.Accept(host, player, "firsttent.clan")); }
+            finally { ConversationActions.Factory = factory; }
+            Assert.IsNull(Guest(tent));
+            Assert.AreEqual(0, ConcernWorld.RestoreWaitingGuests(player, new Zone(WellmeetZone), turns));
+            Assert.AreEqual(1, ConcernWorld.RestoreWaitingGuests(player, tent, turns));
+            var guest = Guest(tent);
+            Assert.NotNull(guest);
+            Assert.True(turns.IsRegistered(guest));
+            Assert.AreSame(tent, guest.GetPart<BrainPart>().CurrentZone);
+            Assert.AreEqual(0, ConcernWorld.RestoreWaitingGuests(player, tent, turns));
+            Assert.AreSame(guest, Guest(tent));
+            tent.RemoveEntity(guest);
+            turns.RemoveEntity(guest);
+            Assert.AreEqual(0, ConcernWorld.RestoreWaitingGuests(player, tent, turns));
+            Assert.IsNull(Guest(tent));
+        }
+
+        [Test] public void ARefusedOathCannotSettleTheJobOrPromiseProtection()
+        {
+            var tent = Place(FirstTentZone, "TentRightHost");
+            var host = Who(tent, "TentRightHost");
+            Swear(host);
+            Assert.IsNull(ConcernConversation.Accept(host, player, "firsttent.clan"));
+            ConcernWorld.OnZoneEntered(player, tent);
+            var guest = Guest(tent);
+            var veto = new DeclineCloth();
+            guest.AddPart(veto);
+            int before = PlayerReputation.Get("TentRight");
+            MessageLog.Clear();
+            Assert.False(Extend(tent, guest));
+            Assert.IsNull(guest.GetEffect<UnderTheClothEffect>());
+            Assert.False(MessageLog.GetRecent(5).Any(m => m.Contains("takes the hem")));
+            Assert.AreEqual(0, NarrativeStatePart.Current.GetFact(ConcernRegistry.HostedFact("firsttent.clan", "host")));
+            Tick();
+            Assert.AreEqual(0, Approach("firsttent.clan"));
+            Assert.AreEqual(before, PlayerReputation.Get("TentRight"));
+            guest.RemovePart(veto);
+            Assert.True(Extend(tent, guest));
+            Tick();
+            Assert.AreEqual(1, Approach("firsttent.clan"));
+            Assert.AreEqual(before + 10, PlayerReputation.Get("TentRight"));
+        }
+
         [Test] public void ASwornHostTakesTheCarrierUnderTheirOwnCloth()
         {
             var tent = Place(FirstTentZone, "TentRightHost"); var host = Who(tent, "TentRightHost");
             Swear(host);
             int standing = PlayerReputation.Get("TentRight");
             Assert.IsNull(ConcernConversation.Accept(host, player, "firsttent.clan"));
-            Assert.GreaterOrEqual(ConcernWorld.OnZoneEntered(player, tent, arriving: true), 1, "the carrier is there while the work is open");
+            Assert.NotNull(Guest(tent), "the carrier is present before leaving the conversation");
+            ConcernWorld.OnZoneEntered(player, tent, arriving: true);
             var carrier = Guest(tent);
             Assert.NotNull(carrier);
             Assert.AreEqual("the salt-carrier", carrier.GetDisplayName());

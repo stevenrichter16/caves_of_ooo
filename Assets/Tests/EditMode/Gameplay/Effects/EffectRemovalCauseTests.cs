@@ -436,7 +436,10 @@ namespace CavesOfOoo.Tests
             foreach (bool dead in new[] { false, true })
             {
                 var actor = MakeEntity();
-                if (dead) CombatSystem.HandleDeath(actor, null, null);
+                var zone = new Zone();
+                Assert.True(zone.AddEntity(actor, 4, 5));
+                zone.GetCell(4, 5).IsVisible = true;
+                if (dead) CombatSystem.HandleDeath(actor, null, zone);
                 Effect NewEffect() => parched ? (Effect)new ParchedEffect() : new ShatterArmorEffect();
                 var current = NewEffect();
                 current.Owner = actor;
@@ -446,6 +449,20 @@ namespace CavesOfOoo.Tests
                 if (parched) Assert.AreEqual(2, ((ParchedEffect)current).Stacks);
                 else Assert.AreEqual(2, ((ShatterArmorEffect)current).StackCount);
             }
+        }
+
+        [Test]
+        public void HiddenThirstStillDeepensWithoutAnnouncingTheActor()
+        {
+            var actor = MakeEntity();
+            var zone = new Zone();
+            Assert.True(zone.AddEntity(actor, 4, 5));
+            zone.GetCell(4, 5).IsVisible = false;
+            MessageLog.Clear();
+            Assert.True(actor.ApplyEffect(new ParchedEffect(), null, zone));
+            Assert.True(actor.ApplyEffect(new ParchedEffect(), null, zone));
+            Assert.AreEqual(2, actor.GetEffect<ParchedEffect>().Stacks);
+            Assert.Zero(MessageLog.Count);
         }
 
         private static System.Collections.Generic.IEnumerable<TestCaseData> ExitMessages()

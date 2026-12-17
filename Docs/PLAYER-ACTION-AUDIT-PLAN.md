@@ -13,7 +13,11 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 ## Next combat checks
 
-At the First Tent, can the traveler trust an offer of protection? Compare the actual guest, hostility, expiry, a refused offer, work credit and Continue. Verify the salt-carrier’s contradictory instructions against the clock and who is already protected. Compare other ways to receive guest-right before changing a shared rule.
+South of the First Tent a hunted wayfarer actually claimed the traveler’s cloth. Follow that exact incident. Who stops pursuing, who remains dangerous and what can the player tell from Look? Compare waiting, leaving and Continue. See the CombatTruce20261216 real-claim checkpoint.
+
+## December 16 · The salt-carrier is here when you agree to help
+
+**Attempt.** Protect the salt-carrier named in a job. **Before.** The cord appeared but she required leaving the map and returning. The host and objective disagreed about when to act. An unsuccessful oath could claim success. **Fix.** Invite the job’s guest at acceptance, restore never-placed guests on older open saves, explain Extend the Cloth and check the actual protection. **Example.** At (18,13) I turned east. The carrier kept 3,590 ticks of protection through Continue. Reporting earned 2,200 XP once. **Coverage.** Sworn and unsworn acceptance, cancellation, controlled refusal, retry, existing and missing guests, reward, Continue and a separate traveler copy. Active pursuit remains open. [Play record and screenshots](Verification/MachineSystems/CombatTruce20261216/README.md).
 
 ## December 16 · Can I wait beside a friend while Berserk?
 

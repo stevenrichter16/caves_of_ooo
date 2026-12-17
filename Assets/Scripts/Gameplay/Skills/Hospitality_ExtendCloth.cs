@@ -76,7 +76,14 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
-            target.ApplyEffect(new UnderTheClothEffect(actor, sworn: true), actor, null);
+            if (!target.ApplyEffect(new UnderTheClothEffect(actor, sworn: true), actor, ctx.Zone)
+                || target.GetEffect<UnderTheClothEffect>()?.HostId != actor.ID)
+            {
+                EmitSkillRejectedDiag(ctx, "cloth_refused");
+                if (actor.HasTag("Player"))
+                    MessageLog.Add("The oath did not take hold. You can still act.");
+                return false;
+            }
             MessageLog.Add(target.GetDisplayName() + " takes the hem of your cloth.");
             // W3: a concern's guest (a Host approach) is settled by the naming.
             CavesOfOoo.Concerns.ConcernWorld.OnGuestHosted(target);

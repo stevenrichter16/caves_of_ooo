@@ -114,13 +114,14 @@ namespace CavesOfOoo.Tests
             ConcernWorld.OnZoneEntered(player, tent, arriving: true);
             Assert.False(tent.GetAllEntities().Any(e => e.GetProperty(ConcernWorld.GuestProperty) != null), "not before the work is taken");
             Assert.IsNull(ConcernConversation.Accept(host, player, "firsttent.clan"));
+            var invited = tent.GetAllEntities().Single(e => e.GetProperty(ConcernWorld.GuestProperty) != null);
             var wellmeet = new Zone(W3ContentTests.WellmeetZone);
             tent.RemoveEntity(player); wellmeet.AddEntity(player, 10, 10);
             ConcernWorld.OnZoneEntered(player, wellmeet, arriving: true);
             Assert.False(wellmeet.GetAllEntities().Any(e => e.GetProperty(ConcernWorld.GuestProperty) != null), "only at the concern's own place");
             wellmeet.RemoveEntity(player); tent.AddEntity(player, 10, 10);
             ConcernWorld.OnZoneEntered(player, tent, arriving: false);
-            Assert.False(tent.GetAllEntities().Any(e => e.GetProperty(ConcernWorld.GuestProperty) != null), "a reload is not an arrival");
+            Assert.AreSame(invited, tent.GetAllEntities().Single(e => e.GetProperty(ConcernWorld.GuestProperty) != null), "a reload cannot replace the guest");
             ConcernWorld.OnZoneEntered(player, tent, arriving: true);
             Assert.True(tent.GetAllEntities().Any(e => e.GetProperty(ConcernWorld.GuestProperty) != null));
         }

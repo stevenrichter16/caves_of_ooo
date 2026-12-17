@@ -153,9 +153,22 @@ namespace CavesOfOoo.Concerns
         /// <summary>The property naming a placed guest's concern and approach ("id|approach").</summary>
         public const string GuestProperty = "ConcernGuest";
 
-        /// <summary>W3: Host approaches. The guest is placed once at the concern's place while
-        /// the work is open, with a stable ID; a guest who later dies is not replaced.</summary>
-        static int PlaceGuests(Entity player, Zone zone)
+        /// <summary>Invite just the guest of the job taken here, without replaying arrival encounters.</summary>
+        internal static void InviteGuest(Entity player, Entity giver, ConcernData concern)
+        {
+            var zone = player?.SpatialZone;
+            if (zone == null || concern == null || giver?.SpatialZone != zone) return;
+            PlaceGuests(player, zone, concern.Id, zone.GetEntityCell(giver), TurnManager.Active);
+        }
+
+        /// <summary>Older saves can hold accepted work with no guest placed yet. Never replace a lost guest.</summary>
+        public static int RestoreWaitingGuests(Entity player, Zone zone, TurnManager turns)
+        {
+            if (zone == null || player?.SpatialZone != zone) return 0;
+            return PlaceGuests(player, zone, near: zone.GetEntityCell(player), turns: turns);
+        }
+
+        static int PlaceGuests(Entity player, Zone zone, string accepted = null, Cell near = null, TurnManager turns = null)
         {
             if (player == null || zone == null || StoryletPart.Current == null || NarrativeStatePart.Current == null) return 0;
             string place = PlaceAt(zone.ZoneID);
@@ -164,18 +177,33 @@ namespace CavesOfOoo.Concerns
             int placed = 0;
             foreach (var c in ConcernRegistry.All)
             {
-                if (c.Place != place || ConcernConversation.StateOf(c, null, player) != ConcernConversation.State.Working) continue;
+                if (c.Place != place || (accepted != null && c.Id != accepted)) continue;
+                if (!c.Approaches.Exists(a => a.HasHost) || ConcernConversation.StateOf(c, null, player) != ConcernConversation.State.Working) continue;
                 foreach (var a in c.Approaches)
                 {
                     if (!a.HasHost || NarrativeStatePart.Current.GetFact(PlacedFact(c.Id, a.Id)) > 0) continue;
                     var guest = factory?.CreateEntity(a.Host.Blueprint);
-                    if (guest == null || !FindCell(zone, out int x, out int y)) { Record("GuestNotPlaced", c, a, guest == null ? "missing_blueprint_or_factory" : "no_free_cell"); continue; }
+                    int x, y;
+                    if (guest == null || ((near == null || !FindCellNear(zone, near.X, near.Y, out x, out y))
+                        && !FindCell(zone, out x, out y)))
+                    {
+                        Record("GuestNotPlaced", c, a, guest == null ? "missing_blueprint_or_factory" : "no_free_cell");
+                        continue;
+                    }
                     guest.ID = "concernguest:" + c.Id + ":" + a.Id;
                     guest.Properties[GuestProperty] = c.Id + "|" + a.Id;
                     if (guest.GetPart<RenderPart>() is RenderPart render) render.DisplayName = a.Host.Name;
                     guest.RemovePart(guest.GetPart<TraderPart>());
                     if (!zone.AddEntity(guest, x, y)) { Record("GuestNotPlaced", c, a, "add_refused"); continue; }
                     NarrativeStatePart.Current.SetFact(PlacedFact(c.Id, a.Id), 1);
+                    // Ordinary travel registers all actors together. A guest joining an
+                    // already active zone needs a turn and a working brain right away.
+                    if (guest.GetPart<BrainPart>() is BrainPart brain)
+                    {
+                        brain.CurrentZone = zone;
+                        brain.Rng = new System.Random();
+                    }
+                    if (turns?.IsRegistered(player) == true) turns.AddEntity(guest);
                     placed++;
                     Record("GuestPlaced", c, a, x + "," + y);
                 }
