@@ -355,6 +355,16 @@ namespace CavesOfOoo.Rendering
             board = null;
             if (!ReadyCell(zone, x, y, out var cell)
                 || !selector.TryResolve(zone, x, y, out var selected) || selected.Remembered) return false;
+            return IsDisclosedBoard(zone,cell,selected.Owner,out board);
+        }
+
+        // A settlement can use the exact same test below its own visible
+        // occupant without loading a second travel catalog or guessing by name.
+        internal static bool IsDisclosedBoard(Zone zone, Cell cell, Entity selectedOwner, out Entity board)
+        {
+            board = null;
+            if (cell==null || !cell.Explored || !cell.IsVisible || cell.ParentZone!=zone) return false;
+            int x=cell.X, y=cell.Y;
             foreach (var owner in cell.Occupants)
             {
                 // Hidden owners cannot reveal themselves by removing a disclosed board.
@@ -366,8 +376,8 @@ namespace CavesOfOoo.Rendering
                 }
                 else if (!BoardCover(owner) && (owner.HasTag("Solid") || Owned<PhysicsPart>(owner).Solid)) return false;
             }
-            return board != null && (ReferenceEquals(selected.Owner, board)
-                || BoardCover(selected.Owner) && Placed(zone, cell, selected.Owner) && VisiblePhysicalOwner(selected.Owner));
+            return board != null && (ReferenceEquals(selectedOwner, board)
+                || BoardCover(selectedOwner) && Placed(zone, cell, selectedOwner) && VisiblePhysicalOwner(selectedOwner));
         }
         static bool BoardCover(Entity owner)
             => owner != null && (owner.HasTag("Player") || owner.HasTag("Creature") || owner.HasTag("Item"));

@@ -8,11 +8,13 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase(Quay,"PeatCutter")]
+        [TestCase(Quay,"Merchant")]
         [TestCase(Crossing,"SoddenPassageGuard")]
         [TestCase(SoddenDistrictPlan.StopZoneID,"PeatCutter")]
         public void LocalFigurePaintTracksTheVisibleOwner(string id,string bp)
         {
-            zone=Attach(id); Add("Grass"); var local=Add(bp);
+            zone=Attach(id); Add(id==Quay ? "Floor" : "Grass"); var local=Add(bp);
             using var paint=new Paint(world,zone);
             paint.Step();
             Assert.True(PeatArt(paint.At(X,Y)),bp);
@@ -38,11 +40,13 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(rememberedGround,paint.At(X,Y),"Only remembered terrain should remain.");
         }
 
+        [TestCase(Quay,"PeatCutter")]
+        [TestCase(Quay,"Merchant")]
         [TestCase(Crossing,"SoddenPassageGuard")]
         [TestCase(SoddenDistrictPlan.StopZoneID,"PeatCutter")]
         public void LocalFigureMotionOwnsOneBodyAndReleasesOnFog(string id,string bp)
         {
-            zone=Attach(id); Add("Grass"); var actor=Add(bp);
+            zone=Attach(id); Add(id==Quay ? "Floor" : "Grass"); var actor=Add(bp);
             using var paint=new Paint(world,zone);
             // The saved HUD fixture is deliberately inactive. Use its live grid
             // so Unity runs the motion component's normal teardown and unhooks it.

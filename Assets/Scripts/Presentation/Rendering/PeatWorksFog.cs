@@ -85,6 +85,12 @@ namespace CavesOfOoo.Rendering
         internal void ImportLegacy(int x, int y, in FlatPixelGreyboxCell flat)
         {
             if (!legacy || !flat.Remembered) return;
+            if (district == SumpholdCompositionPlan.ZoneID)
+            {
+                if (flat.NativeForeground && flat.Owner?.BlueprintName=="SandstoneWall")
+                    Observe(x,y,SeenTerrain.Sandstone);
+                else if (flat.LocalGround && flat.Owner?.BlueprintName=="Floor") Observe(x,y,SeenTerrain.Yard);
+            }
             if (flat.NativeForeground && flat.Kind == FlatPixelGreyboxKind.Wall && flat.Owner?.BlueprintName == "StoneWall")
                 Observe(x,y,SeenTerrain.StoneWall);
             else if (flat.LocalGround && flat.GroundKind == FlatPixelGreyboxGround.StoneFloor && flat.Owner?.BlueprintName == "StoneFloor")
@@ -105,6 +111,10 @@ namespace CavesOfOoo.Rendering
         {
             switch (surface)
             {
+                case SeenTerrain.Yard: return PeatWorksPalette.YardFrame(x,y);
+                case SeenTerrain.QuayRoad: return PeatWorksPalette.RoadFrame(x,y,Connections(x,y,surface));
+                case SeenTerrain.Sandstone: return PeatWorksPalette.SandFrame(x,y,Connections(x,y,surface));
+                case SeenTerrain.Canal: return PeatWorksPalette.CanalFrame(x,y,15^Connections(x,y,surface));
                 case SeenTerrain.Duckboard: return PeatWorksPalette.BoardFrame(district,x,y,Connections(x,y,surface));
                 case SeenTerrain.Mire: return PeatWorksRelief.PoolFrame(Connections(x,y,surface),x,y);
                 case SeenTerrain.Grass: return PeatWorksPalette.Turf(district,x,y);

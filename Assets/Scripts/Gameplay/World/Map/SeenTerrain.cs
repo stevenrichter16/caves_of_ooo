@@ -7,7 +7,8 @@ namespace CavesOfOoo.Core
     internal enum SeenTerrain : byte
     {
         Unknown = 0, Grass = 1, StoneFloor = 2, StoneWall = 3, PeatBank = 4,
-        Duckboard = 5, Mire = 6, Track = 7
+        Duckboard = 5, Mire = 6, Track = 7,
+        Yard = 8, QuayRoad = 9, Canal = 10, Sandstone = 11
     }
 
     // One optional entry per visited district site in the existing world dictionary.
@@ -18,7 +19,8 @@ namespace CavesOfOoo.Core
         private static readonly (string id, string key)[] Sites = {
             (SoddenDistrictPlan.WorksZoneID, "PeatWorks.SeenTerrain.v1"),
             (SoddenDistrictPlan.CrossingZoneID, "Cutbank.SeenTerrain.v1"),
-            (SoddenDistrictPlan.StopZoneID, "DressingShelter.SeenTerrain.v1")
+            (SoddenDistrictPlan.StopZoneID, "DressingShelter.SeenTerrain.v1"),
+            (SumpholdCompositionPlan.ZoneID, "Sumphold.SeenTerrain.v1")
         };
 
         private static Zone Cached(OverworldZoneManager manager, string id)
@@ -73,7 +75,12 @@ namespace CavesOfOoo.Core
             for (int i=0; i<Size; i++)
             {
                 byte b = bytes[i];
-                if (b > (byte)SeenTerrain.Track || (b == (byte)SeenTerrain.Track && zone.ZoneID == SoddenDistrictPlan.WorksZoneID)) continue;
+                if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
+                {
+                    if (b > (byte)SeenTerrain.Sandstone || b is (byte)SeenTerrain.Mire or (byte)SeenTerrain.Grass
+                        or (byte)SeenTerrain.Track or (byte)SeenTerrain.StoneWall) continue;
+                }
+                else if (b > (byte)SeenTerrain.Track || (b == (byte)SeenTerrain.Track && zone.ZoneID == SoddenDistrictPlan.WorksZoneID)) continue;
                 if (zone.GetCell(i % Zone.Width,i / Zone.Width).Explored) map[i] = (SeenTerrain)b;
             }
             zone.LastSeenTerrain = map;

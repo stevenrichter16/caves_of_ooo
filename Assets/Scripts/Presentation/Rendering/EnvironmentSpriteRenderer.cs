@@ -328,8 +328,7 @@ namespace CavesOfOoo.Rendering
 
         internal WorksPaintScope ShareWorksPaint(Zone zone)
         {
-            if (!RenderingEnabled || !FlatPixelGreyboxEnabled || !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID)
-                || !FlatPixelSoddenTravelCatalog.IsSupportedZone(zone)) return default;
+            if (!RenderingEnabled || !FlatPixelGreyboxEnabled || !PeatWorksRelief.Supports(zone)) return default;
             _worksPaint ??= new FlatPixelGreyboxCell[Zone.Width * Zone.Height];
             _collectWorks = zone;
             return new WorksPaintScope(this);
@@ -444,8 +443,8 @@ namespace CavesOfOoo.Rendering
                 _flatStateOwner = owner;
                 _flatStateDirty = owner.MarkCellDirty;
             }
-            if (_peatWorks != null && SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID)
-                && _peatWorks.Step != PeatWorksRelief.LightStep(WorldClock.CurrentTick))
+            if (_peatWorks != null && _peatWorks.Step != PeatWorksRelief.LightStep(WorldClock.CurrentTick)
+                && PeatWorksRelief.Supports(zone))
             {
                 owner.MarkDirty("PeatWorks.Light");
             }
@@ -1149,8 +1148,7 @@ namespace CavesOfOoo.Rendering
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Perf.Frames++;
             _activeFog = null;
-            if (RenderingEnabled && FlatPixelGreyboxEnabled && SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID)
-                && FlatPixelFallbackCatalog.IsCurrentGraph(zone) && FlatPixelSoddenTravelCatalog.IsSupportedZone(zone))
+            if (RenderingEnabled && FlatPixelGreyboxEnabled && PeatWorksRelief.Supports(zone))
             {
                 _peatWorks ??= new PeatWorksRelief();
                 _peatWorks.BeginPass(dirtyKeys == null);
@@ -1257,7 +1255,7 @@ namespace CavesOfOoo.Rendering
                             flat.LocalGround || flat.AmbientBackdrop, flat.Remembered)
                         : flat.GroundColor;
                     PaintBackgroundClaim(pos, ground, groundColor);
-                    PaintFlatWallShadow(zone, x, zoneY, pos, flat);
+                    PaintFlatWallShadow(zone, x, zoneY, pos, flat, front);
                     if (detail != null && _flatGroundDecorationTilemap != null)
                     {
                         _flatGroundDecorationTilemap.SetTile(pos, detail);

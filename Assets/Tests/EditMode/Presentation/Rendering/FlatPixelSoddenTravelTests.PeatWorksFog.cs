@@ -108,10 +108,11 @@ namespace CavesOfOoo.Tests
         [TestCase(SoddenDistrictPlan.WorksZoneID)]
         [TestCase(Crossing)]
         [TestCase(SoddenDistrictPlan.StopZoneID)]
+        [TestCase(Quay)]
         public void PeatFogSaveRecallsASeenWalkwayEvenAfterHiddenRemoval(string district)
         {
             zone = Attach(district);
-            Add("Grass");
+            Add(district==Quay ? "Floor" : "Grass");
             var board = Add("Duckboard");
             Color[] before;
             using (var paint = new Paint(world,zone))

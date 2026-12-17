@@ -78,7 +78,7 @@ namespace CavesOfOoo.Rendering
                 && sprite.pivot == new Vector2(5, 2) && sprite.pixelsPerUnit == 16f
                 && sprite.texture.filterMode == FilterMode.Point;
 
-        private void PaintFlatWallShadow(Zone zone, int x, int y, Vector3Int pos, in FlatPixelGreyboxCell flat)
+        private void PaintFlatWallShadow(Zone zone, int x, int y, Vector3Int pos, in FlatPixelGreyboxCell flat, Tile tile)
         {
             if (_flatGroundShadowTilemap == null || _flatGroundShadowMaterial == null
                 || flat.Remembered) return;
@@ -127,7 +127,6 @@ namespace CavesOfOoo.Rendering
                 receiver = _flatPixelGreybox != null
                     && _flatPixelGreybox.CanReceiveStumpDomeShadow(zone, x, y, flat.Owner);
             if (!receiver) return;
-            var tile = flat.ForegroundTile;
             var sprite = tile == null ? null : tile.sprite;
             if (sprite == null || sprite.texture == null || sprite.rect.size != new Vector2(16, 24)
                 || sprite.pivot != new Vector2(8, 12) || sprite.pixelsPerUnit != 16f

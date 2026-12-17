@@ -7,7 +7,7 @@ namespace CavesOfOoo.Rendering
 {
     // Paint only after the flat catalog has selected the real, visible material.
     // Only the disclosed ground material can be recalled on the map.
-    internal sealed class PeatWorksRelief : IDisposable
+    internal sealed partial class PeatWorksRelief : IDisposable
     {
         private readonly Texture2D fen = Resources.Load<Texture2D>(FlatPixelSoddenTravelCatalog.GroundResourcePath);
         private readonly Texture2D travel = Resources.Load<Texture2D>(FlatPixelSoddenTravelCatalog.ResourcePath);
@@ -51,7 +51,14 @@ namespace CavesOfOoo.Rendering
         {
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
-            if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID) wornLanes = null;
+            if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
+            {
+                wornLanes = null;
+                var seed = WorldLocationContext.For(zone).WorldSeed;
+                if (boatyard == null || seed != yardSeed)
+                    boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
+            }
+            else if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -128,6 +135,11 @@ namespace CavesOfOoo.Rendering
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
             ref Tile front, ref Tile detail, out Color detailColor)
         {
+            if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
+            {
+                PaintQuay(zone,x,y,flat,ref ground,ref front,ref detail,out detailColor);
+                return;
+            }
             detailColor = Color.white;
             var variant = Pattern(x, y);
             var surface = SeenTerrain.Unknown;
@@ -315,6 +327,9 @@ namespace CavesOfOoo.Rendering
             var owner = VisibleSource(zone,x,y);
             if (owner != null)
             {
+                if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && owner.BlueprintName=="SandstoneWall"
+                    && PlainForm(owner, "#") && FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(owner,x,y)>=0)
+                    return entry = (Source.Wall, 1f);
                 if (owner.BlueprintName == "StoneWall" && Native(zone,x,y,owner))
                     return entry = (Source.Wall, 1f);
                 if (owner.BlueprintName == "DeadTree" && Native(zone,x,y,owner))
@@ -337,11 +352,12 @@ namespace CavesOfOoo.Rendering
         // or extra sight range. The last equal layer wins just as in the catalog.
         internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y)
         {
+            if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
             var body=PeatWorksFigures.LocalBody(zone,owner);
-            if (body==0 || !FlatPixelFallbackCatalog.IsCurrentGraph(zone)
-                || !FlatPixelSoddenTravelCatalog.IsSupportedZone(zone)
-                || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
-            return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
+            if (body!=0) return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
+            if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && QuayProp(owner) is int fixture)
+                return At(fixture).sprite;
+            return null;
         }
 
         internal static bool CoversLandmark(Zone zone,int x,int y)

@@ -181,20 +181,82 @@ namespace CavesOfOoo.Rendering
             "................"
         };
 
-        internal const int Watch = 3, Dress = 4, Trade = 5;
+        // A sloped waxed cap, an oilskin shoulder cape and a peat spade.
+        private static readonly string[] Cutter =
+        {
+            "................",
+            "......#####.....",
+            ".....#ggygg#....",
+            "....#gyeeggg#...",
+            "...#ggegggyyg#..",
+            "..#fyyyyyggggg#.",
+            ".#gggggeeeebb##.",
+            "..####bshhhh#...",
+            "....#ebh#hs##...",
+            "..#m#ksshhh#....",
+            "..#v#tbbssb##...",
+            "..#n#cccaattt#..",
+            "...##aactttaa#..",
+            "...#ettnnnetn#..",
+            "...#snvbbebhs#..",
+            "...#h#nbebbn#...",
+            "...#e#nnvnvn#...",
+            "..#mv#ttnaat#...",
+            "..#lv##tttt##...",
+            "..####eb##be#...",
+            ".....#bk##bk#...",
+            "....#ee###ee##..",
+            "....####.#####..",
+            "................"
+        };
+
+        // The local counter merchant wears an indigo mantle with a brass clasp.
+        // Only a traveler should have the tall load on their back.
+        private static readonly string[] Shopkeeper =
+        {
+            "................",
+            "......#####.....",
+            ".....#ppppp##...",
+            "....#pupppupu#..",
+            "....#ppfgggee#..",
+            "...#puueghhhh#..",
+            "...#uuebhs#hs#..",
+            "...#ukbsshhhs#..",
+            "....#kbhsshs#...",
+            "...##uuubbeb#...",
+            "..#upppuyfupu#..",
+            "..#upuuugupup#..",
+            "..#uuvnmgvnpu#..",
+            "..#vnsbbgybhs#..",
+            "..#nh#eggeb#h#..",
+            "...##pnvvnnu#...",
+            "....#uunvnnp#...",
+            "...#uppupupu#...",
+            "...#uugggggu#...",
+            "....##eb#be##...",
+            ".....#bk#kb#....",
+            "....#ebb#bbe#...",
+            "....####.####...",
+            "................"
+        };
+
+        internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
+        internal const int ResidentCount = Shop-Watch+1;
 
         // Let gameplay parts and custom names change without replacing the
         // body. A changed glyph or explicit visual is a different appearance.
         internal static int LocalBody(Zone zone, Entity owner)
         {
+            bool quay = zone?.ZoneID==SumpholdCompositionPlan.ZoneID;
             int body = owner?.BlueprintName switch
             {
-                "SoddenPassageGuard" => Watch,
-                "PeatCutter" => Dress,
+                "SoddenPassageGuard" when !quay => Watch,
+                "PeatCutter" => quay ? Dig : Dress,
                 "Merchant" when !string.IsNullOrEmpty(owner.GetProperty(WorldTravellers.OriginProperty)) => Trade,
+                "Merchant" when quay => Shop,
                 _ => 0
             };
-            if (body == 0 || !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID)
+            if (body == 0 || (!quay && !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID))
                 || !owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
                 || owner.SpatialZone != zone
                 || owner.GetPart<RenderPart>() is not { Visible:true, RenderString:"@" } render
@@ -244,7 +306,8 @@ namespace CavesOfOoo.Rendering
                 if ((uint)x<16 && (uint)y<24 && c!='.')
                     pixels[(bottom+23-y)*width+left+x]=Ink(c);
             }
-            var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer, _=>Hood };
+            var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer,
+                Dig=>Cutter, Shop=>Shopkeeper, _=>Hood };
             for(int row=0;row<rows.Length;row++)
             {
                 int y=row+(body==1 || body==2 ? 23-rows.Length : 0);
@@ -298,8 +361,8 @@ namespace CavesOfOoo.Rendering
 
         private readonly Texture2D sheet;
         private const int PoseCount=5;
-        private readonly Sprite[] poses = new Sprite[PoseCount*4];
-        private readonly EntityVisualAsset[] assets = new EntityVisualAsset[4];
+        private readonly Sprite[] poses = new Sprite[PoseCount*(ResidentCount+1)];
+        private readonly EntityVisualAsset[] assets = new EntityVisualAsset[ResidentCount+1];
         internal EntityVisualAsset Traveler => assets[0];
         internal EntityVisualAsset LocalAsset(int body) => assets[body-Watch+1];
 
@@ -320,6 +383,8 @@ namespace CavesOfOoo.Rendering
             Build(1,"SoddenPassageGuard");
             Build(2,"PeatCutter");
             Build(3,"Merchant");
+            Build(4,"PeatCutter");
+            Build(5,"Merchant");
         }
 
         private void Build(int row,string name)

@@ -1,0 +1,162 @@
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Rendering
+{
+    internal sealed partial class PeatWorksRelief
+    {
+        // A saved lair, renamed site or stale zone must keep the original renderer.
+        internal static bool Supports(Zone zone)
+        {
+            if (zone?.ZoneID != SumpholdCompositionPlan.ZoneID)
+                return SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID)
+                    && FlatPixelSoddenTravelCatalog.IsSupportedZone(zone);
+            if (!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return false;
+            var map=WorldLocationContext.For(zone).WorldMap;
+            return map.GetBiome(15,6)==BiomeType.Spread && AreaCompositionScope.IsSumpholdSite(map.GetPOI(15,6));
+        }
+
+        private readonly Texture2D yard = Resources.Load<Texture2D>(FlatPixelSettlementGroundCatalog.TownFloorResourcePath);
+        private readonly Texture2D rooms = Resources.Load<Texture2D>(FlatPixelSillEnvelopeCatalog.EnvironmentResourcePath);
+        private readonly Texture2D canal = Resources.Load<Texture2D>(FlatPixelSettlementGroundCatalog.SumpholdWaterResourcePath);
+        private readonly Texture2D road = Resources.Load<Texture2D>(FlatPixelOpeningGroundCatalog.ResourcePath);
+        private readonly Texture2D jetty = Resources.Load<Texture2D>(FlatPixelSettlementGroundCatalog.SumpholdBoardResourcePath);
+        private SumpholdCompositionPlan boatyard;
+        private int yardSeed;
+
+        private static bool PlainForm(Entity owner,string glyph,string variants=null)
+        {
+            return owner?.GetPart<RenderPart>() is { Visible:true } render && render.ParentEntity==owner
+                && render.RenderString==glyph && string.IsNullOrEmpty(render.VisualID)
+                && string.IsNullOrEmpty(render.VisualVariant)
+                && (variants==null ? string.IsNullOrEmpty(render.GlyphVariants) : render.GlyphVariants==variants);
+        }
+
+        private static int? QuayProp(Entity owner)
+        {
+            if (owner?.GetPart<PhysicsPart>() is not { Takeable:false, InInventory:null, Equipped:null } body
+                || body.ParentEntity!=owner || owner.HasTag("Creature") || owner.HasTag("Item")) return null;
+            return owner.BlueprintName switch
+            {
+                "BoatFrame" when PlainForm(owner,")") => PeatWorksPalette.Hull,
+                "TollRolls" when PlainForm(owner,"I") => PeatWorksPalette.Rolls,
+                "Well" when PlainForm(owner,"O") && owner.GetPart<WellPart>() is { } well && well.ParentEntity==owner
+                    => (owner.GetPart<LiquidPoolPart>()?.Volume ?? well.Stock)==0 ? PeatWorksPalette.DryWell : PeatWorksPalette.WindingWell,
+                "StairsDown" when PlainForm(owner,">") && owner.HasTag("StairsDown") && !owner.HasTag("StairsUp")
+                    && owner.GetPart<StairsDownPart>()?.ParentEntity==owner => PeatWorksPalette.Descent,
+                _ => null
+            };
+        }
+
+        private static bool BoardAt(Zone zone,int x,int y)
+            => VisibleSource(zone,x,y) is { } selected
+                && FlatPixelSoddenTravelCatalog.IsDisclosedBoard(zone,zone.GetCell(x,y),selected,out _);
+
+        private void PaintQuay(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
+            ref Tile ground,ref Tile front,ref Tile detail,out Color tint)
+        {
+            tint=Color.white;
+            var surface=SeenTerrain.Unknown;
+            if (flat.LocalGround)
+            {
+                if (Frame(ground,yard,out _))
+                {
+                    // Only wear follows the original town plan. The real ground,
+                    // walls, access and boards always come from the current cell.
+                    if (Footway(x,y))
+                    {
+                        surface=SeenTerrain.QuayRoad;
+                        int path=(Footway(x,y-1)?1:0) | (Footway(x+1,y)?2:0)
+                            | (Footway(x,y+1)?4:0) | (Footway(x-1,y)?8:0);
+                        ground=At(PeatWorksPalette.RoadFrame(x,y,path));
+                    }
+                    else
+                    {
+                        surface=SeenTerrain.Yard;
+                        ground=At(PeatWorksPalette.YardFrame(x,y));
+                    }
+                }
+                else if (Frame(ground,rooms,out int room) && room>=4 && room<8)
+                {
+                    surface=SeenTerrain.StoneFloor;
+                    ground=At(PeatWorksPalette.PavingFrame(zone.ZoneID,x,y));
+                }
+                else if (Frame(ground,road,out int way) && (way==16 || way==17))
+                {
+                    surface=SeenTerrain.QuayRoad;
+                    ground=At(PeatWorksPalette.RoadFrame(x,y,10));
+                }
+                else if (Frame(ground,canal,out int wet))
+                {
+                    surface=SeenTerrain.Canal;
+                    ground=At(PeatWorksPalette.CanalFrame(x,y,wet&15));
+                }
+            }
+
+            var owner=flat.Owner;
+            int face=PeatWorksFigures.LocalBody(zone,owner);
+            if (front && face!=0)
+                front=At(PeatWorksPalette.Residents+face-PeatWorksFigures.Watch);
+            else if (front && QuayProp(owner) is int fixture)
+                front=At(fixture);
+            else if (flat.NativeForeground && front)
+            {
+                switch (owner?.BlueprintName)
+                {
+                    case "Player": front=At(PeatWorksPalette.Traveler); break;
+                    case "SariSnake" when PlainForm(owner,"s"): front=At(PeatWorksPalette.Snake); break;
+                    case "SandstoneWall" when PlainForm(owner,"#"):
+                        surface=SeenTerrain.Sandstone;
+                        front=At(PeatWorksPalette.SandFrame(x,y,Walls(zone,x,y)));
+                        break;
+                    case "Duckboard" when PlainForm(owner,"=") && Frame(front,jetty,out int planks):
+                        surface=SeenTerrain.Duckboard;
+                        front=Plank(zone,x,y,planks&15);
+                        break;
+                    case "PeatBank" when PlainForm(owner,"#"):
+                        surface=SeenTerrain.PeatBank;
+                        front=At(PeatWorksPalette.BankFrame(zone.ZoneID,x,y));
+                        break;
+                    case "Reeds" when PlainForm(owner,"|","|!"):
+                        front=At(PeatWorksPalette.Rush+Pattern(x,y)%PeatWorksPalette.RushCount);
+                        break;
+                }
+            }
+            bool actor=IsActor(flat);
+            if (!detail && (actor || owner!=null && owner.HasTag("Item"))
+                && FlatPixelSoddenTravelCatalog.IsDisclosedBoard(zone,zone.GetCell(x,y),owner,out _))
+            {
+                int mask=(BoardAt(zone,x,y-1)?1:0) | (BoardAt(zone,x+1,y)?2:0)
+                    | (BoardAt(zone,x,y+1)?4:0) | (BoardAt(zone,x-1,y)?8:0);
+                surface=SeenTerrain.Duckboard;
+                detail=Plank(zone,x,y,mask);
+            }
+            Fog?.Observe(x,y,surface);
+            if (detail || surface is SeenTerrain.Unknown or SeenTerrain.Canal or SeenTerrain.Sandstone) return;
+            if (actor) { detail=At(PeatWorksPalette.Footing); return; }
+            if (!Evening) return;
+            for (int dy=-1;dy<=1;dy++)
+            for (int dx=-1;dx<=1;dx++)
+            {
+                var source=SourceAt(zone,x+dx,y+dy);
+                if (source.kind!=Source.Lamp) continue;
+                detail=At(PeatWorksPalette.Lamp+(1-dy)*3+1-dx);
+                tint.a=source.strength;
+                return;
+            }
+        }
+
+        private bool Footway(int x,int y)
+        {
+            if (!boatyard.IsApproach(x,y)) return false;
+            // Only the main hauling line and the actual house approaches get
+            // stone. The reserved maneuvering space stays open, packed earth.
+            if (y==12 || x==40 && y>12) return true;
+            if (y<12)
+                for (int i=0;i<boatyard.Rooms.Count;i++)
+                    if (x==boatyard.Rooms[i].DoorX && y>=boatyard.Rooms[i].DoorY) return true;
+            return false;
+        }
+    }
+}

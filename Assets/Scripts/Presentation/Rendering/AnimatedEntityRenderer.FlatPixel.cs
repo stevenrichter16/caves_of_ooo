@@ -192,8 +192,7 @@ namespace CavesOfOoo.Rendering
             asset = null;
             if (_flatMotionCatalog != null && _flatMotionCatalog.TryGetAsset(owner, out asset))
             {
-                if (owner.HasTag("Player") && SoddenDistrictPlan.IsSupportedZone(_zone?.ZoneID)
-                    && FlatPixelSoddenTravelCatalog.IsSupportedZone(_zone))
+                if (owner.HasTag("Player") && PeatWorksRelief.Supports(_zone))
                 {
                     _peatFigures ??= new PeatWorksFigures();
                     asset = _peatFigures.Traveler;
@@ -201,7 +200,7 @@ namespace CavesOfOoo.Rendering
                 return true;
             }
             int body=PeatWorksFigures.LocalBody(_zone,owner);
-            if (body!=0 && FlatPixelSoddenTravelCatalog.IsSupportedZone(_zone))
+            if (body!=0 && PeatWorksRelief.Supports(_zone))
             {
                 _peatFigures ??= new PeatWorksFigures();
                 asset=_peatFigures.LocalAsset(body);
