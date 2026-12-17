@@ -1,3 +1,7 @@
+## December 16 · Water from the camp box
+
+Personal camp storage now supports leaving a water reserve while taking only what fits in a carried vessel. The same two vessels transfer directly when both are carried. The next comparison asks where tools made from stored supplies can end up. Regional collection and remote storage are separate. [Play record and five screenshots](Verification/MachineSystems/CampBoxWater20261216/README.md).
+
 ## December 16 · Supper from the camp box
 
 Nearby supplies now cover one serving from a personal camp box. The same action works at either end, including at a full pack. Continuing the game preserved the raw remainder and, after a second cook, the combined meal stack. Next check the nearby water supply. Cooking and water access share a player expectation but have different payment rules. [Play record and five screenshots](Verification/MachineSystems/CampChestCooking20261216/README.md).

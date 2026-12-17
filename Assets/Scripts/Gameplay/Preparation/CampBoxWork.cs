@@ -68,6 +68,17 @@ namespace CavesOfOoo.Core
                 && item.SpatialZone == null && item.GetPart<PhysicsPart>() is PhysicsPart physics
                 && physics.ParentEntity == item && physics.InInventory == Box && physics.Equipped == null
                 && !ListedOutsideBox(item);
+        // Ordinary loose supplies share the same exclusions whether a meal
+        // consumes an item or a refill only takes some of its contents.
+        internal bool Available(Entity item, InventoryTransaction payment = null, bool carried = false)
+            => LooseStock.IsFree(item, payment) && !item.HasPart<RentalPart>()
+                && !item.HasTag("Rentable") && !item.HasPart<CraftingMarkPart>()
+                && item.GetPart<ReserveYieldPart>() is not { Released: false }
+                && !ListedInGroundedContainer(zone, item, carried ? null : Box)
+                && !LooseStock.ListedInGroundedInventory(zone, item, carried ? actor : null)
+                && !actor.GetPart<InventoryPart>().Objects.Any(owner =>
+                    owner?.GetPart<ContainerPart>()?.Contents?.Any(other => other == item || other?.ID == item.ID) == true);
+
         internal bool ContainsOilFlask(Entity flask, bool allowEmpty)
         {
             if (!Contains(flask) || !LiquidVesselPart.HasOilContents(flask, allowEmpty) || flask.HasPart<ContainerPart>()

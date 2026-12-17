@@ -1,3 +1,7 @@
+## December 16 · Water from the camp box
+
+A carried water-compatible vessel can draw from a visible vessel in the traveler’s adjacent installed camp box. The same selection is offered at the box and in the pack. Transfer only the available water that fits, show both resulting levels, and keep the two vessels in place. Shared supply checks protect private and reserved stock. No new save fields or machine acceptance. [Play record and five screenshots](Verification/MachineSystems/CampBoxWater20261216/README.md).
+
 ## December 16 · Supper from the camp box
 
 A traveler within reach of both an installed personal camp box and live cooking heat can cook one directly stored serving and leave it there. The pack keeps its own stack choice. An existing compatible stack can receive a serving even in a full box. The final raw unit can give up its slot. The menu names the source, heat, amount, turn cost and destination. Access to the box and the actual stock must still hold on payment and return. [Play record and five screenshots](Verification/MachineSystems/CampChestCooking20261216/README.md).

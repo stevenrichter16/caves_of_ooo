@@ -103,7 +103,7 @@ namespace CavesOfOoo.Core
 
         private static bool FoodAvailable(Entity actor, Entity vessel, Entity item)
             => actor.GetStatValue("Hitpoints") > 0 && !LocalPorterReservationPart.Blocks(vessel)
-                && !MaterialProcessService.IsProtected(vessel) && GroundFoodEating.IsLooseEdibleStock(item)
+                && !MaterialProcessService.IsProtected(vessel) && LooseStock.IsFree(item)
                 && item.GetPart<ReserveYieldPart>() is not { Released: false };
 
         internal InventoryCommandResult Execute()
@@ -125,7 +125,7 @@ namespace CavesOfOoo.Core
                     .Any(owner => owner?.GetPart<ContainerPart>()?.Contents?.Any(Matches) == true)
                 && !zone.GetReadOnlyEntitiesWithPart<ContainerPart>()
                     .Any(owner => owner != vessel && owner.GetPart<ContainerPart>().Contents?.Any(Matches) == true)
-                && (serving == null || !GroundFoodEating.ListedInGroundedInventory(zone, Item));
+                && (serving == null || !LooseStock.ListedInGroundedInventory(zone, Item));
         }
 
         bool InHolder() => physics.InInventory == vessel

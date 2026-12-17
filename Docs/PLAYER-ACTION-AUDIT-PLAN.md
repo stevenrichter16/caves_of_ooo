@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 16 · Water from the camp box
+
+At Sill a full pack made taking a water flask from the west box impossible. Putting the donor into storage had removed the transfer action. Choose Fill at the box or the carried receiver to move just the water in one turn. With 10/12 already carried the game took two units, left 10/12 in the box and kept both through Continue. All 81 water-compatible vessel pairings passed native checks. The original carried transfer remains available. Keep selection explicit and report the chosen vessel’s remainder when several share one box. Other liquids remain separate. [Play record and five screenshots](Verification/MachineSystems/CampBoxWater20261216/README.md).
+
 ## December 16 · Supper from the camp box
 
 At the same hearth, putting two lake perch in the west box removed both from Cook. With 20/20 lb carried, taking one out first was impossible. The player can now choose the west box at the fire or start from the box, cook one fish and leave the serving there. Escape spent nothing. A raw and roasted fish survived Continue. Cooking again returned a single stack of two roasted fish that also survived Continue. Carried food stays separately selectable. The repeat exposed a second issue worth checking in future actions. A result should fit in a compatible stack even when there are no empty slots. [Play record and five screenshots](Verification/MachineSystems/CampChestCooking20261216/README.md).

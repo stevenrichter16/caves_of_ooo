@@ -65,7 +65,7 @@ namespace CavesOfOoo.Core
             if (box)
             {
                 result.AddRange(rows.Where(row => row.Command == "OpenContainer" || row is { Name: "Open", IsDisabled: true }));
-                result.AddRange(rows.Where(IsBoxCooking));
+                result.AddRange(rows.Where(IsBoxWork));
             }
             if (still)
             {
@@ -264,12 +264,14 @@ namespace CavesOfOoo.Core
             return ManageFitting;
         }
 
-        private static bool IsBoxCooking(InventoryAction row) => StoredCooking.UsesBox(row)
-            || row.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Cook;
+        private static bool IsBoxWork(InventoryAction row) => StoredCooking.UsesBox(row)
+            || row.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Cook
+            || StoredWaterTransfer.IsCommand(row.Command)
+            || row.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Fill;
 
         private static string Section(InventoryAction row, string management)
         {
-            if (management == ManageBox && IsBoxCooking(row)) return null;
+            if (management == ManageBox && IsBoxWork(row)) return null;
             if (row.Via != null || WorldInteractionSystem.IsToolGroupCommand(row.Command)) return Carried;
             if (row.Name is "TakeUpFixture" or "MoveFixture" or "HandOverFixture" or "NameCamp")
                 return management;

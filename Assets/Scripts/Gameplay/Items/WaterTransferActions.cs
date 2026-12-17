@@ -26,6 +26,14 @@ namespace CavesOfOoo.Core
         internal static bool Vessel(Entity actor, Entity owner, out int units, out int capacity)
         {
             units = capacity = 0; if (!WorldResourceActions.Carried(actor, owner)) return false;
+            return WaterLevel(owner, out units, out capacity);
+        }
+
+        // Custody belongs to the caller. A stored source follows exactly the
+        // same water-only, capacity and empty-vessel rules as a carried one.
+        internal static bool WaterLevel(Entity owner, out int units, out int capacity)
+        {
+            units = capacity = 0;
             var skin = owner.GetPart<WaterskinPart>(); var liquid = owner.GetPart<LiquidVesselPart>();
             if ((skin == null) == (liquid == null)) return false;
             if (skin != null) { if (skin.ParentEntity != owner) return false; units = skin.Charges; capacity = skin.Capacity; }

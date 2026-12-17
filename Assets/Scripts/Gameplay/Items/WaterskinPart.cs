@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
         public override string Name => "Waterskin";
         public int Capacity = 3;
         public int Charges;
-        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<WaterskinPart>() == this && (AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command)
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<WaterskinPart>() == this && (StoredWaterTransfer.IsCommand(command) || AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command)
                 || CropWateringService.IsPackCommand(command));
 
         /// <summary>What a menu says to tell two skins apart: "2/3".</summary>
@@ -24,14 +24,16 @@ namespace CavesOfOoo.Core
             zone = zone ?? actor.SpatialZone;
             WaterTransferActions.AddActions(actor, ParentEntity, zone, rows); DouseWorldActions.AddActions(actor, ParentEntity, zone, rows);
             CropWateringService.AddPackActions(actor, ParentEntity, zone, rows);
+            bool fromBox = StoredWaterTransfer.Offer(this, actor, zone, rows);
             bool canCatchRain = RainCollectorPart.AddPackActions(actor, ParentEntity, zone, rows);
             string name = WaterVesselService.CarrierName(ParentEntity);
             string drink = "drink water (" + Charges + "/" + Capacity + ")";
             if (Charges > 0) rows.AddAction("DrinkWater", drink, "DrinkWaterskin", 'd', 20); else rows.AddDisabled("DrinkWater", drink, "empty", $"The {name} is empty.", 'd', 20);
             if (Charges >= Capacity) rows.AddDisabled("FillWater", "fill from nearby fresh water", "full", $"The {name} is full.", 'f', 19);
-            else if (WaterVesselService.FreshSourceBeside(actor, zone) == null) rows.AddDisabled("FillWater", "fill from nearby fresh water", "no-water",
+            else if (WaterVesselService.FreshSourceBeside(actor, zone) != null)
+                rows.AddAction("FillWater", "fill from nearby fresh water", "FillWaterskin", 'f', 19);
+            else if (!fromBox) rows.AddDisabled("FillWater", "fill from nearby fresh water", "no-water",
                 canCatchRain ? "Choose Catch to collect rain from the nearby frame." : "There is no fresh water beside you.", 'f', 19);
-            else rows.AddAction("FillWater", "fill from nearby fresh water", "FillWaterskin", 'f', 19);
         }
 
         /// <summary>How to use it (the owner, 2026-11-21): drink, fill, douse. The "right now" line is built from the rows the pack menu shows for it.</summary>
@@ -64,6 +66,8 @@ namespace CavesOfOoo.Core
             }
             if (e.ID != "InventoryAction") return true;
             string command = e.GetStringParameter("Command");
+            if (StoredWaterTransfer.IsCommand(command))
+                return StoredWaterTransfer.Handle(this, e);
             if (RainCollectorPart.IsCommand(command))
             {
                 if (!RainCollectorPart.TryFromPack(e, ParentEntity)) return true;

@@ -13,7 +13,7 @@ namespace CavesOfOoo.Core
         public int Volume;
         public string LiquidId = "";
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<LiquidVesselPart>() == this
-            && (command == WaterVesselService.DrinkFlaskCommand || AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command)
+            && (StoredWaterTransfer.IsCommand(command) || command == WaterVesselService.DrinkFlaskCommand || AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command)
                 || CropWateringService.IsPackCommand(command) || CarriedFireFuel.IsCommand(command));
 
         internal static bool HasCarriedOil(Entity actor, Entity flask, bool allowEmpty = false)
@@ -80,6 +80,7 @@ namespace CavesOfOoo.Core
                 WaterVesselService.AddFlaskDrink(actor, ParentEntity, e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone,
                     e.GetParameter<InventoryActionList>("Actions"));
                 VesselTorchRefueling.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
+                StoredWaterTransfer.Offer(this, actor, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
                 WaterTransferActions.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
                 LiquidTransferActions.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
                 DouseWorldActions.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
@@ -90,6 +91,8 @@ namespace CavesOfOoo.Core
             }
             if (e.ID != "InventoryAction") return true;
             string command = e.GetStringParameter("Command");
+            if (StoredWaterTransfer.IsCommand(command))
+                return StoredWaterTransfer.Handle(this, e);
             if (RainCollectorPart.IsCommand(command))
             {
                 if (!RainCollectorPart.TryFromPack(e, ParentEntity)) return true;

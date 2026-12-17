@@ -1,8 +1,6 @@
 using System;
 using System.Globalization;
 using System.Linq;
-using CavesOfOoo.Concerns;
-using CavesOfOoo.Core.Anatomy;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Storylets;
 
@@ -101,13 +99,13 @@ namespace CavesOfOoo.Core
                 || WorldLocationContext.For(zone) is OverworldZoneManager manager && manager.ActiveZone != zone
                 || food is not IFoodServing serving || !item.Parts.Contains(food)
                 || item.Parts.Count(part => part is IFoodServing) != 1
-                || !IsLooseEdibleStock(item) || item.GetPart<PhysicsPart>() is not { Takeable: true, Solid: false }) return null;
+                || !LooseStock.IsFree(item) || item.GetPart<PhysicsPart>() is not { Takeable: true, Solid: false }) return null;
             cell = zone.GetEntityCell(item);
             if (!WorldResourceActions.DisclosedGroundOccupant(item, zone, cell) || cell.Objects.Count(entry => entry?.ID == item.ID) != 1)
                 return null;
             string payload = serving.ServingKey();
             if (payload == null || MaterialProcessStock.ListedInGroundedContainer(zone, item)
-                || ListedInGroundedInventory(zone, item)) return null;
+                || LooseStock.ListedInGroundedInventory(zone, item)) return null;
             if (item.GetPart<ReserveYieldPart>() is { Released: false })
             {
                 claim = LocalGatheringClaims.CaptureTake(actor, item, zone);
@@ -121,42 +119,5 @@ namespace CavesOfOoo.Core
             return Prefix + FoodServing.Key(actor.ID, item.ID, zone.ZoneID, WorldLocationContext.For(zone)?.Exploration?.WorldKey,
                 origin.X, origin.Y, cell.X, cell.Y, quantity, payload);
         }
-
-        internal static bool ListedInGroundedInventory(Zone zone, Entity item)
-        {
-            string id = item.ID;
-            bool Matches(Entity entry) => entry == item || !string.IsNullOrEmpty(id) && entry?.ID == id;
-            bool ListedInBody(BodyPart slot)
-            {
-                if (slot == null) return false;
-                if (Matches(slot.Equipped)) return true;
-                if (slot.Parts != null)
-                    foreach (var child in slot.Parts)
-                        if (ListedInBody(child)) return true;
-                return false;
-            }
-
-            foreach (var owner in zone.GetReadOnlyEntitiesWithPart<InventoryPart>())
-            {
-                var pack = owner.GetPart<InventoryPart>();
-                if (pack?.Objects?.Any(Matches) == true || pack?.EquippedItems?.Values.Any(Matches) == true
-                    || ListedInBody(owner.GetPart<Body>()?.GetBody())) return true;
-            }
-            return false;
-        }
-
-        internal static bool IsLooseEdibleStock(Entity item, InventoryTransaction payment = null) => item.HasTag("Item")
-            && !item.HasTag("Creature") && !item.HasTag("Terrain") && !item.HasTag("Corpse")
-            && !item.HasTag("Owned") && !item.HasTag("NoTake") && !item.HasTag("Quest") && !item.HasTag("QuestItem")
-            && !item.HasTag("RegionalSituationCargo") && !item.HasPart<RegionalCargoPart>() && !ConcernItems.IsConsignment(item)
-            && !item.HasPart<QuestStarter>() && !item.HasPart<CompleteObjectiveOnTaken>()
-            && !item.Properties.ContainsKey("Owner") && !item.Properties.ContainsKey("OwnerID")
-            && !item.Properties.ContainsKey("QuestID")
-            && !item.HasPart<ContainerPart>() && !item.HasPart<InventoryPart>() && !item.HasPart<SpatialFootprintPart>()
-            && !item.HasPart<DraggedPart>() && item.GetPart<DestructiblePart>()?.Gone != true
-            && !LocalPorterReservationPart.Blocks(item)
-            && (!MaterialProcessService.IsProtected(item) || payment != null && MaterialProcessService.OwnsConsumption(item, payment))
-            && !ContainedLiquidSourcePart.IsRecoveryCustodyProtected(item);
-
     }
 }

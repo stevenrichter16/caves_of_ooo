@@ -138,13 +138,7 @@ namespace CavesOfOoo.Core
             }
 
             bool Available(Entity item, InventoryTransaction payment = null)
-                => GroundFoodEating.IsLooseEdibleStock(item, payment) && !item.HasPart<RentalPart>()
-                    && !item.HasTag("Rentable") && !item.HasPart<CraftingMarkPart>()
-                    && item.GetPart<ReserveYieldPart>() is not { Released: false }
-                    && !MaterialProcessStock.ListedInGroundedContainer(Zone, item, stock.Box)
-                    && !GroundFoodEating.ListedInGroundedInventory(Zone, item)
-                    && !Actor.GetPart<InventoryPart>().Objects.Any(owner =>
-                        owner?.GetPart<ContainerPart>()?.Contents?.Any(other => other == item || other?.ID == item.ID) == true);
+                => stock.Available(item, payment);
 
             Entity Match(Entity dish) => dish == null ? null : stock.Container.Contents.FirstOrDefault(item =>
                 item != Food && item.BlueprintName == into && item.GetPart<StackerPart>() is { } part

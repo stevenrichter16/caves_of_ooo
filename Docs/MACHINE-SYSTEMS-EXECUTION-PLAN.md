@@ -1,3 +1,7 @@
+## December 16 · Water from the camp box
+
+Verified stored water at Sill from both menus, including a full pack, a two-unit top-up, cancellation, two fresh reloads and a separate traveler copy. Private Mac only. 1,254 focused passes and one skipped generator. Original save hashes matched. Next follow the camp bench output experiments in ~/coo-verification/runs/CampBoxWater20261216. Keep the unrelated cooking quantity edits separate. [Play record and five screenshots](Verification/MachineSystems/CampBoxWater20261216/README.md).
+
 ## December 16 · Supper from the camp box
 
 Verified cooking a stored serving from the fire and the box, including repeated cooking, rollback, mixed sources and fresh Continue. Private Mac, 886 focused passes, one skipped generator. The traveler's original four save files matched. Next, use the saved water-carried and water-box comparison in `~/coo-verification/runs/CampChestCooking20261216/next-water.md`. The same two flasks could transfer 12 water only while carried. The special One/All changes remain outside this work. Combat stays parked. [Play record and five screenshots](Verification/MachineSystems/CampChestCooking20261216/README.md).
