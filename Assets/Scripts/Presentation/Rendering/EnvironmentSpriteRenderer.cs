@@ -315,7 +315,9 @@ namespace CavesOfOoo.Rendering
         private SandstoneRelief _sandstone;
         private bool _underSodden;
         private PeatWorksFog _activeFog;
-        internal void HidePeatFog() => _peatWorks?.Fog?.Hide();
+        private PeatWorksFog _caveFog;
+        private bool SurfaceReliefActive => _activeFog != null && _activeFog != _caveFog;
+        internal void HidePeatFog() => _activeFog?.Hide();
 
         // Share only the cells just submitted by the main pass, until the
         // synchronous environment pass ends. Expanded neighbors still resolve
@@ -448,6 +450,7 @@ namespace CavesOfOoo.Rendering
         private void OnDestroy()
         {
             _peatWorks?.Dispose();
+            _caveFog?.Dispose();
             _sandstone?.Dispose();
             DisposeFlatWallShadow();
             _flatPixelGreybox?.Dispose(); _flatPixelGreybox = null;
@@ -1187,6 +1190,7 @@ namespace CavesOfOoo.Rendering
             using var _ = s_PostRenderMarker.Auto();
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Perf.Frames++;
+            var previousFog = _activeFog;
             _activeFog = null;
             _underSodden = RenderingEnabled && FlatPixelGreyboxEnabled && FlatPixelShallowCavesCatalog.UnderSodden(zone);
             if (_underSodden) _sandstone ??= new SandstoneRelief();
@@ -1197,7 +1201,13 @@ namespace CavesOfOoo.Rendering
                 _peatWorks.BeginFog(zone,_overlayTilemap.transform.parent);
                 _activeFog = _peatWorks.Fog;
             }
-            else HidePeatFog();
+            else if (RenderingEnabled && FlatPixelGreyboxEnabled && PeatWorksFog.SupportsCave(zone))
+            {
+                _caveFog ??= new PeatWorksFog(_overlayTilemap.transform.parent, null);
+                _caveFog.Begin(zone);
+                _activeFog = _caveFog;
+            }
+            if (previousFog!=_activeFog) previousFog?.Hide();
 
             if (!RenderingEnabled || zone == null || dirtyKeys == null)
             {
@@ -1219,7 +1229,7 @@ namespace CavesOfOoo.Rendering
 
             // The Sodden district also paints the crown two rows north of its
             // trunk. Include that row even when the tree has just gone.
-            int north = _activeFog != null ? -2 : -1;
+            int north = SurfaceReliefActive ? -2 : -1;
             Perf.IncrementalPasses++;
             _incrScratch.Clear();
             foreach (int key in dirtyKeys)
@@ -1280,13 +1290,14 @@ namespace CavesOfOoo.Rendering
                         _sandstone.Paint(zone,x,zoneY,flat,ref ground,ref baseTint,ref front,ref detail);
                     if (_activeFog != null)
                     {
-                        if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
+                        if (_activeFog==_caveFog) _activeFog.ObserveCave(x,zoneY,flat);
+                        else if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
                         else _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
                     }
                     bool actorAccepted = !flat.Remembered && front != null
                         && (flat.NativeForeground && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
                             || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner))
-                            || _activeFog != null && PeatWorksFigures.LocalBody(zone,flat.Owner)!=0)
+                            || SurfaceReliefActive && PeatWorksFigures.LocalBody(zone,flat.Owner)!=0)
                         && _flatActorObserver?.Invoke(zone, flat.Owner, x, zoneY) == true;
                     if (!actorAccepted && front != null)
                     {
@@ -1446,12 +1457,14 @@ namespace CavesOfOoo.Rendering
             public static long Frames, FullPasses, IncrementalPasses;
             public static long CellsResolved, ClaimsMade, TilemapWrites;
             public static long TotalTicks, MaxTicks;
+            public static long FogCells, FogUploads, FogTicks, FogUploadTicks;
 
             public static void Reset()
             {
                 Frames = FullPasses = IncrementalPasses = 0;
                 CellsResolved = ClaimsMade = TilemapWrites = 0;
                 TotalTicks = MaxTicks = 0;
+                FogCells = FogUploads = FogTicks = FogUploadTicks = 0;
             }
 
             internal static void Accumulate(long t0)
@@ -1648,18 +1661,28 @@ namespace CavesOfOoo.Rendering
         private void ClaimMainCellWithoutOverlay(Vector3Int pos)
         {
             Perf.ClaimsMade++;
+            var main = _mainTilemap.GetTile(pos);
             if (!_claims.ContainsKey(pos))
             {
                 _claims[pos] = new Claim
                 {
                     Pos = pos,
-                    MainTile = _mainTilemap.GetTile(pos),
-                    MainColor = _mainTilemap.GetColor(pos),
+                    MainTile = main,
+                    MainColor = main ? _mainTilemap.GetColor(pos) : Color.white,
                 };
             }
-            _overlayTilemap.SetTile(pos, null);
-            _mainTilemap.SetTile(pos, null);
-            Perf.TilemapWrites += 2;
+            // Keep the claim for decoration cleanup, but avoid invalidating
+            // Unity's tilemap chunks for already-empty ground and fog.
+            if (_overlayTilemap.HasTile(pos))
+            {
+                _overlayTilemap.SetTile(pos, null);
+                Perf.TilemapWrites++;
+            }
+            if (main)
+            {
+                _mainTilemap.SetTile(pos, null);
+                Perf.TilemapWrites++;
+            }
         }
 
         /// <summary>
