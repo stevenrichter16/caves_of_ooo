@@ -6,9 +6,19 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksRelief
     {
+        internal const string QuietDoor="Overworld.16.1.0";
+
         // A saved lair, renamed site or stale zone must keep the original renderer.
         internal static bool Supports(Zone zone)
         {
+            if (zone?.ZoneID==QuietDoor)
+            {
+                if (!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return false;
+                var world=WorldLocationContext.For(zone).WorldMap;
+                var place=world.GetPOI(16,1);
+                return world.GetBiome(16,1)==BiomeType.Sodden && place.Faction=="CatacombFolk"
+                    && string.IsNullOrEmpty(place.Profile);
+            }
             if (zone?.ZoneID != SumpholdCompositionPlan.ZoneID)
                 return FlatPixelSoddenTravelCatalog.IsSupportedZone(zone)
                     && (SoddenDistrictPlan.IsSupportedZone(zone.ZoneID) || zone.ZoneID==OilCut || IsMarsh(zone.ZoneID));
@@ -57,6 +67,22 @@ namespace CavesOfOoo.Rendering
                     && owner.GetPart<StairsDownPart>()?.ParentEntity==owner => PeatWorksPalette.Descent,
                 _ => null
             };
+        }
+
+        // A visible stair is a lower layer. No map coordinate implies an
+        // entrance. Keep the real pool, an item or a passing actor above it.
+        static bool FloodedSteps(Zone zone,int x,int y)
+        {
+            var cell=zone.GetCell(x,y);
+            if (cell==null || !cell.IsVisible || !cell.Explored) return false;
+            bool found=false;
+            foreach (var e in cell.Occupants)
+            {
+                if (e.BlueprintName!="StairsDown" || !FlatPixelFallbackCatalog.CurrentOwner(zone,cell,e,out _)) continue;
+                if (found || !FlatPixelStumpMaterialsCatalog.OrdinaryWetStair(e)) return false;
+                found=true;
+            }
+            return found;
         }
 
         private static bool BoardAt(Zone zone,int x,int y)

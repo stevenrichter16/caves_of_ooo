@@ -36,7 +36,7 @@ namespace CavesOfOoo.Rendering
         static bool WetEntranceCover(Entity owner)
             => owner != null && (owner.HasTag("Player") || owner.HasTag("Creature") || owner.HasTag("Item"))
                 && !owner.HasPart<LiquidPoolPart>() && !owner.HasPart<TileStateSourcePart>() && !owner.HasPart<GasPoolPart>();
-        static bool OrdinaryWetStair(Entity owner)
+        internal static bool OrdinaryWetStair(Entity owner)
         {
             if (!PlainOwner(owner) || owner.Parts.Count != 4 || !Terrain(owner, false, false)
                 || !NoMaterialState(owner) || !owner.HasTag("StairsDown") || owner.HasTag("StairsUp")

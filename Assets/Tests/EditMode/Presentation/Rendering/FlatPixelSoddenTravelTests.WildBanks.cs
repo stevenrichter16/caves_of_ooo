@@ -52,7 +52,80 @@ namespace CavesOfOoo.Tests
             Assert.AreNotSame(frame,paint.At(X,Y));
         }
 
-        [TestCase("Overworld.16.4.0")] [TestCase("Overworld.16.1.0")]
+        [TestCase("Well","WindingWell")]
+        [TestCase("Oven","Bakehouse")]
+        [TestCase("WoodenBarrel","Tun")]
+        [TestCase("Campfire","WoodFire")]
+        [TestCase("StairsDown","Descent")]
+        public void QuietBankKeepsItsWorkingFixtures(string kind,string picture)
+        {
+            zone=Attach("Overworld.16.1.0");
+            Add("Grass");var owner=Add(kind);
+            var before=View();
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            Assert.True(PeatArt(paint.GroundAt(X,Y)),"lawn");
+            var tile=paint.At(X,Y);
+            Assert.True(PeatArt(tile),kind);
+            Assert.AreEqual(MarshIndex(picture),MarshFrame(tile),kind);
+            Assert.AreSame(before.Owner,View().Owner);
+            Assert.AreEqual(before.BlocksMovement,View().BlocksMovement);
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            Assert.True(env.TryGetFlatSubjectSprite(zone,owner,X,Y,out var icon,out _));
+            Assert.AreSame(tile.sprite,icon);
+            Assert.True(zone.RemoveEntity(owner));paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(tile,paint.At(X,Y));
+        }
+
+        [Test] public void QuietBankFloodedStairsStayUnderTheSelectedPool()
+        {
+            zone=Attach("Overworld.16.1.0");
+            var steps=Add("StairsDown");
+            var pool=Add("WaterPuddle");
+            var render=steps.GetPart<RenderPart>();
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            Assert.AreSame(pool,View().Owner);
+            Assert.True(PeatArt(paint.GroundAt(X,Y)),"water");
+            var sign=paint.DecorationAt(X,Y);
+            Assert.True(PeatArt(sign),"steps");
+            Assert.AreEqual(MarshIndex("Descent"),MarshFrame(sign));
+            render.Visible=false;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(sign,paint.DecorationAt(X,Y));
+            render.Visible=true;
+            render.VisualID="custom";
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(sign,paint.DecorationAt(X,Y));
+            render.VisualID=null;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(sign,paint.DecorationAt(X,Y));
+            zone.GetCell(X,Y).IsVisible=false;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(sign,paint.DecorationAt(X,Y));
+            Assert.AreEqual(120,pool.GetPart<LiquidPoolPart>().Volume);
+        }
+
+        [Test] public void QuietBankWaterFollowsOnlyTheVisibleShore()
+        {
+            zone=Attach("Overworld.16.1.0");
+            Add("Grass");Add("WaterPuddle");
+            Add("Grass",X+1,Y);
+            var state=zone.TileState.ToSaveString();
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var wet=paint.GroundAt(X,Y);
+            Assert.True(PeatArt(wet),"water");
+            zone.GetCell(X+1,Y).IsVisible=false;
+            paint.Dirty(X+1,Y);paint.Step();
+            Assert.AreNotSame(wet,paint.GroundAt(X,Y));
+            Assert.AreEqual(state,zone.TileState.ToSaveString());
+            manager.WorldMap.GetPOI(16,1).Profile="unrelated";
+            paint.Renderer.MarkDirty();paint.Step();
+            Assert.False(PeatArt(paint.GroundAt(X,Y)));
+        }
+
+        [TestCase("Overworld.16.4.0")]
         [TestCase("Overworld.16.8.1")]
         public void WildBanksLeaveNamedSitesAndOtherLevelsAlone(string id)
         {

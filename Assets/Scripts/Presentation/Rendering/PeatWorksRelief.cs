@@ -51,8 +51,8 @@ namespace CavesOfOoo.Rendering
         {
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
-            marsh=IsMarsh(zone.ZoneID);
-            copse=marsh && IsCopse(zone.ZoneID);
+            marsh=zone.ZoneID==QuietDoor || IsMarsh(zone.ZoneID);
+            copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
             if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
             {
                 wornLanes = null;
@@ -146,9 +146,16 @@ namespace CavesOfOoo.Rendering
             var variant = Pattern(x, y);
             var surface = SeenTerrain.Unknown;
             bool grass = false;
-            bool flood = copse && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water
+            bool quiet=zone.ZoneID==QuietDoor;
+            bool flood = (copse || quiet) && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water
                 && ForestWater(zone,x,y,ref ground);
-            if (!flood && flat.LocalGround && Frame(ground, fen, out int substrate))
+            if (quiet && flat.LocalGround && Frame(ground,rooms,out int lawn) && lawn<4)
+            {
+                grass=true;
+                surface=SeenTerrain.Grass;
+                ground=At(PeatWorksPalette.Turf(QuietDoor,x,y));
+            }
+            else if (!flood && flat.LocalGround && Frame(ground, fen, out int substrate))
             {
                 if (substrate < 4)
                 {
@@ -210,6 +217,8 @@ namespace CavesOfOoo.Rendering
             }
             else if (JoinedBank(zone,x,y,flat.Owner) is int bank)
                 front=At(bank);
+            else if (front && quiet && QuayProp(zone,flat.Owner) is int fixture)
+                front=At(fixture);
             else if (front && marsh && FerryBody(flat.Owner) is int prop)
                 front=At(prop);
             else if (front && marsh && HasBeam(flat.Owner))
@@ -273,6 +282,8 @@ namespace CavesOfOoo.Rendering
             }
             Fog?.Observe(x,y,surface);
             if (woven) return;
+            if (quiet && flood && !detail && flat.Owner?.BlueprintName!="StairsDown" && FloodedSteps(zone,x,y))
+                detail=At(PeatWorksPalette.Descent);
             if (!detail && surface == SeenTerrain.StoneFloor && IsActor(flat))
                 detail = At(PeatWorksPalette.Footing);
             if (detail || (!grass && !flood) || flat.Owner?.BlueprintName == "DeadTree") return;
@@ -454,10 +465,10 @@ namespace CavesOfOoo.Rendering
             if (body!=0) return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
             if (owner.BlueprintName=="VineWall" && zone.ZoneID!=SumpholdCompositionPlan.ZoneID
                 && VineFrame(zone,x,y,owner) is int wall) return At(wall).sprite;
-            if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && QuayProp(zone,owner) is int fixture)
+            if ((zone.ZoneID==SumpholdCompositionPlan.ZoneID || zone.ZoneID==QuietDoor) && QuayProp(zone,owner) is int fixture)
                 return At(fixture).sprite;
             if (JoinedBank(zone,x,y,owner) is int bank) return At(bank).sprite;
-            bool wild=IsMarsh(zone.ZoneID);
+            bool wild=zone.ZoneID==QuietDoor || IsMarsh(zone.ZoneID);
             if (wild && MarshPortrait(zone,owner,x,y) is int portrait) return At(portrait).sprite;
             if ((zone.ZoneID==OilCut || wild) && CutSubject(zone,owner) is int field) return At(field).sprite;
             if (ShelterFurniture(zone,owner,x,y) is int furniture) return At(furniture).sprite;

@@ -154,7 +154,7 @@ namespace CavesOfOoo.Rendering
                 { if (floor != null || !OrdinaryGround(owner)) { floor = null; return false; } floor = owner; }
                 else if (MorrowfastRole(owner) is string role)
                 { if (floor != null || role == MorrowfastSceneRuntime.WallName) { floor = null; return false; } floor = owner; }
-                else if (CompetingGround(owner)) { floor = null; return false; }
+                else if (CompetingGround(owner) && !QuietStair(owner)) { floor = null; return false; }
             }
             if (floor == null) return false;
             tile = MaterialFor(zone, floor, x, y);
@@ -487,8 +487,15 @@ namespace CavesOfOoo.Rendering
                 default: return false;
             }
         }
+        // At the Quiet's Door a stair can sit in the river. As in the
+        // Stump, only the plain, visible entrance can share a water tile.
+        static bool QuietStair(Entity owner)
+            => owner.BlueprintName=="StairsDown" && owner.SpatialZone?.ZoneID==PeatWorksRelief.QuietDoor
+                && PeatWorksRelief.Supports(owner.SpatialZone)
+                && FlatPixelStumpMaterialsCatalog.OrdinaryWetStair(owner);
+
         static bool WaterSubstrate(Entity owner)
-            => FlatPixelSillRiverCatalog.OrdinaryGrass(owner)
+            => FlatPixelSillRiverCatalog.OrdinaryGrass(owner) || QuietStair(owner)
                 || owner.BlueprintName != "Grass" && owner.BlueprintName != "RoadStone" && OrdinaryGround(owner);
         static bool Plain(Entity owner)
         {
