@@ -184,8 +184,12 @@ namespace CavesOfOoo.Core
         // payment, including every completely spent secondary stack.
         internal int StoredToolWeight { get; } = -1;
         internal string StockName { get; }
-        internal bool RoomForTool(bool inBox)
+        internal bool RoomForTool(bool inBox, MaterialProcessStock other = null)
         {
+            // Only the input box can count slots vacated by this payment.
+            if (other != null)
+                return inBox && Stock != null && other.CanReceiveFrom(Stock)
+                    && (other.Container.MaxItems < 0 || other.Container.Contents.Count < other.Container.MaxItems);
             if (!inBox) return pack.MaxWeight < 0 || (long)pack.GetCarriedWeight() + StoredToolWeight <= pack.MaxWeight;
             int freed = (count == Definition.InputCount ? 1 : 0)
                 + ExtraInputs.Sum(i => i.Takes.Count(t => t.OriginalCount == t.Units));

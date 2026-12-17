@@ -304,7 +304,9 @@ namespace CavesOfOoo.Core
                     var plan = MaterialProcessPlan.TryCreateFromStock(_actor, source, process.Id, zone, _factory, stock);
                     return plan != null && plan.StoredToolWeight >= 0
                         && (MaterialProcessService.TryQuote(plan, storeTool: true) != null
-                            || MaterialProcessService.TryQuote(plan) != null);
+                            || MaterialProcessService.TryQuote(plan) != null
+                            || stock.OtherToolBoxes().Any(receiver =>
+                                MaterialProcessService.TryQuote(plan, storeTool: true, otherBox: receiver) != null));
                 }
                 bool direct = items.Any(item => item.BlueprintName == process.SourceBlueprint && CanWork(item));
                 var at = zone.GetEntityCell(box);

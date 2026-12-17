@@ -236,7 +236,8 @@ namespace CavesOfOoo.Core
         private static string GroundChoiceName(Entity item, Cell cell)
             => cell != null && item.GetPart<PhysicsPart>()?.Takeable == true
                 && WorldResourceActions.DisclosedGroundOccupant(item, cell.ParentZone, cell)
-                ? StorageLabels.ChoiceName(item) : item.GetDisplayName();
+                ? StorageLabels.ChoiceName(item)
+                : StorageLabels.WithPlacedMark(item, cell, item.GetDisplayName());
 
         // Only format the selected subject. The caller owns visibility, pile selection and state.
         internal static string ObservationSentence(Entity entity, bool inWorld, Cell cell = null)

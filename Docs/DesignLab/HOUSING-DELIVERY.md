@@ -13,8 +13,12 @@ These are playable milestones to prove. The existing camp and freight systems su
 | Cover and a home | Show the actual gap and covered tiles. Compare the same room with the door open and with the awning down. Revisit two named homes after travel. | Local cover and an actual dive verified in private play. Two named sites verified across a zone edge and fresh Continue. The first had an enclosed workshop, the second a box by the water. |
 | Plans and kits | Buy two distinct designs. Build one using some parts from home, draft another with the actual pieces, rotate, interrupt, resume, change the plan. | One layout built by hand in two orientations. The drawing and every part sell separately. The trail hut now has editable missing-part and full-set orders. A second design, placement aids, drafting and saved custom layouts remain open. |
 | A working stop | Test pickup outside and inside a permitted doorway. An injured worker uses one offered supply. A healthy one passes. A genuine overnight stay earns a return service once. | Planned |
-| A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | Planned |
+| A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | The player can separate supplies and finished work. Worker permission, buyer use and paid jobs remain open. |
 | Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
+
+## December 17 · Workshop output
+
+Stand where you can reach the bench and both boxes. Use the supply box directly or open it and choose **Craft with** on an ingredient. Pick a tool and check the destination before making it. The second box might hold orders by a doorway, supplies for the next trip or simply enough room for a heavy tool. A label identifies the box. It grants nobody access. The same arrangement works outdoors. In the small hut the bench replaced the awning, and the remaining square did not offer a second box in the tested arrangement. A larger floor earns space for a working position and a separate approach. [Workroom comparison and play evidence](../Verification/MachineSystems/HousingWorkroom20261217/README.md).
 
 ## December 17 · Order parts from a drawing
 

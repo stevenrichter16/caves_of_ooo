@@ -32,33 +32,40 @@ namespace CavesOfOoo.Core
             internal readonly Cell GritGround;
             internal readonly bool KeepGritInStock;
             internal readonly bool StoreTool;
+            internal readonly MaterialProcessStock OtherBox;
+            readonly string otherName;
+            internal MaterialProcessStock Receiver => OtherBox ?? Plan.Stock;
+            internal bool ReceiverCurrent() => OtherBox == null
+                || Plan.RoomForTool(StoreTool, OtherBox) && OtherBox.PlaceName == otherName;
             internal string ActionId => GritGround == null ? Plan.Definition.Id : SiftableStockPart.LeaveGritId;
             internal Quote(MaterialProcessPlan plan,MaterialProcessTemplate source,MaterialProcessItemState state,MaterialProcessTemplate[] outputs,
-                MaterialProcessTemplate retainedChaff, Cell gritGround, bool keepGritInStock, bool storeTool)
+                MaterialProcessTemplate retainedChaff, Cell gritGround, bool keepGritInStock, bool storeTool, MaterialProcessStock otherBox)
             {
                 Plan=plan;SourceTemplate=source;SourceState=state;
                 RetainsChaff=retainedChaff!=null;
                 GritGround=gritGround;
                 KeepGritInStock=keepGritInStock;
                 StoreTool=storeTool;
+                OtherBox=otherBox;otherName=otherBox?.PlaceName;
                 Result=RetainsChaff?plan.Definition.RetainOne(SeedFramePart.Chaff,"retain dry chaff for fire fuel"):plan.Definition;
                 Outputs=RetainsChaff?outputs.Append(retainedChaff).ToArray():outputs;
             }
             internal bool GroundCurrent()=>GritGround==null || SiftableStockPart.GritDestination(Plan)==GritGround;
             internal bool OutputsCurrent()=>Outputs.All(t=>t.Current()) && RetainsChaff==(SeedFramePart.RetainedChaff(Plan)!=null) && GroundCurrent();
             internal bool Current()=>Plan.Current() && Plan.RoomForStoredScreening(KeepGritInStock)
-                && (Plan.StoredToolWeight < 0 || Plan.RoomForTool(StoreTool))
+                && (Plan.StoredToolWeight < 0 || (OtherBox == null ? Plan.RoomForTool(StoreTool) : ReceiverCurrent()))
                 && (!KeepGritInStock || Plan.CanKeepGritInStock()) && SourceState.Matches() && OutputsCurrent();
         }
-        internal static Quote TryQuote(MaterialProcessPlan plan, Cell gritGround = null, bool keepGritInStock = false, bool storeTool = false)
-            => TryQuote(plan, out _, gritGround, keepGritInStock, storeTool);
+        internal static Quote TryQuote(MaterialProcessPlan plan, Cell gritGround = null, bool keepGritInStock = false, bool storeTool = false, MaterialProcessStock otherBox = null)
+            => TryQuote(plan, out _, gritGround, keepGritInStock, storeTool, otherBox);
 
-        internal static Quote TryQuote(MaterialProcessPlan plan, out bool reservedForCrafting, Cell gritGround = null, bool keepGritInStock = false, bool storeTool = false)
+        internal static Quote TryQuote(MaterialProcessPlan plan, out bool reservedForCrafting, Cell gritGround = null, bool keepGritInStock = false, bool storeTool = false, MaterialProcessStock otherBox = null)
         {
             reservedForCrafting = false;
             if(plan==null || !plan.Current() || !plan.RoomForStoredScreening(keepGritInStock)
+                || otherBox != null && (!storeTool || IsProtected(otherBox.Box))
                 || storeTool && plan.StoredToolWeight < 0
-                || plan.StoredToolWeight >= 0 && (!plan.ToolStockAccessible() || !plan.RoomForTool(storeTool))
+                || plan.StoredToolWeight >= 0 && (!plan.ToolStockAccessible() || !plan.RoomForTool(storeTool, otherBox))
                 || keepGritInStock && (gritGround!=null || !plan.CanKeepGritInStock())
                 || gritGround!=null && SiftableStockPart.GritDestination(plan)!=gritGround)return null;
             var source=MaterialProcessTemplate.Capture(plan.Factory,plan.Source.BlueprintName);
@@ -71,7 +78,7 @@ namespace CavesOfOoo.Core
                 return null;
             }
             var chaff = SeedFramePart.RetainedChaff(plan);
-            return plan.IsShelteredWinnow && chaff == null ? null : new Quote(plan, source, state, outputs, chaff, gritGround, keepGritInStock, storeTool);
+            return plan.IsShelteredWinnow && chaff == null ? null : new Quote(plan, source, state, outputs, chaff, gritGround, keepGritInStock, storeTool, otherBox);
         }
         static bool Emit(Entity owner,string id,Quote quote)
         {
@@ -166,10 +173,15 @@ namespace CavesOfOoo.Core
             var participants=new[]{actor,plan.Station}.Concat(inputs).Concat(plan.Stock==null?Array.Empty<Entity>():new[]{plan.Stock.Box}).ToArray();
             var separateTool = plan.WorkTool != plan.Station ? plan.WorkTool : null;
             if (separateTool != null) participants = participants.Append(separateTool).ToArray();
+            if (quote.OtherBox is { } receiver)
+            {
+                if (!tx.TryClaim(receiver.Box, actor, command) || !Guard(receiver.Box, tx)) return Refuse();
+                participants = participants.Append(receiver.Box).ToArray();
+            }
             if(!tx.TryClaimAction(actor) || inputs.Any(i=>!plan.BeginInput(i,tx,command))
                 || !plan.BeginWork(tx,command) || plan.Stock!=null && !Guard(plan.Stock.Box,tx) || !Guard(plan.Station,tx)
                 || separateTool != null && !Guard(separateTool, tx) || inputs.Any(i=>!Guard(i,tx)))return Refuse();
-            bool Accessible() => plan.StoredToolWeight < 0 || plan.ToolStockAccessible(tx);
+            bool Accessible() => plan.StoredToolWeight < 0 || plan.ToolStockAccessible(tx) && quote.ReceiverCurrent();
             if (!Accessible()) return Refuse();
             var sourceTemplate=quote.SourceTemplate;var sourceState=quote.SourceState;
             if(sourceState==null)return Refuse();
@@ -325,7 +337,7 @@ namespace CavesOfOoo.Core
                     && pack.GetCarriedWeight() > pack.MaxWeight) return false;
                 if (storedTool != null && (!Loose(storedTool) || storedTool.HasPart<StackerPart>()
                     || MaterialProcessStock.ListedInGroundedContainer(zone, storedTool)
-                    || !plan.Stock.Available(storedTool, tx))) return false;
+                    || !quote.Receiver.Available(storedTool, tx))) return false;
                 if(!plan.ContextCurrent() || !sourceState.Matches() || !quote.OutputsCurrent() || Count(input)!=Math.Max(1,sourceCount-units)
                     || !paymentCurrent
                     || pack.GetCarriedWeight()>ceiling || storedScreening && pack.MaxWeight>=0 && pack.GetCarriedWeight()>pack.MaxWeight
@@ -348,14 +360,14 @@ namespace CavesOfOoo.Core
             {
                 // No transient pack admission. Wait until after the station,
                 // payment and event checks before exposing this exact tool.
-                var box = plan.Stock.Container;
+                var box = quote.Receiver.Container;
                 bool placed = false;
                 tx.ApplyAtCommit(() =>
                 {
-                    if (!Final() || !(placed = box.AddExactItem(storedTool)) || !plan.Stock.Contains(storedTool))
+                    if (!Final() || !(placed = box.AddExactItem(storedTool)) || !quote.Receiver.Contains(storedTool))
                         throw new InvalidOperationException("The camp box can no longer hold the finished tool.");
                 }, () => { if (placed) Detach(storedTool); });
-                message = $"You leave {output} in the {plan.StockName}.";
+                message = $"You leave {output} in the {quote.Receiver.PlaceName}.";
             }
             if (quote.KeepGritInStock || groundedGrit != null)
             {

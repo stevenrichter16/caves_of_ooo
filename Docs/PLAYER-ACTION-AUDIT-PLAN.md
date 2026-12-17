@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Workshop output
+
+With a full pack, can I leave a finished tool by the door without mixing it into the ingredients? Previously Pack and the original box were the only choices. Now both the C menu and Craft with offer eligible other camp boxes in reach. The slower mouse trip also exposed a silent switch back to Pack. The first click on a choice row now holds it while crossing other rows. Confirm commits the exact destination. A marked box keeps its name when opened. Tested full and available packs, a still-full source, separate clay stacks, refusal, pointer, controller, keyboard, an open yard and a fresh Continue. [Workroom comparison and play evidence](Verification/MachineSystems/HousingWorkroom20261217/README.md).
+
 ## December 17 · Order parts from a drawing
 
 I have four panels and a trail hut drawing. Can the seller price the rest without adding another plan? Previously I had to read the list, remember counts and assemble the deal by hand. **Order parts** now opens an optional pack comparison. With just 9 lb free the player removed the box and cloth by mouse and bought the door and seven panels. An even exchange kept two drams but cost a bench, sheaf and grimoire. Confirmations list both sides, page through long offers and refuse a changed payment. A room back at camp remains outside the count. [Trade screens and save checks](Verification/MachineSystems/HousingKitOffer20261217/README.md).

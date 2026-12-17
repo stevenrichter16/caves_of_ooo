@@ -42,6 +42,8 @@ namespace CavesOfOoo.Rendering
         private readonly List<Rect> _ledgerRows = new List<Rect>();
         private readonly List<Rect> _ledgerOptions = new List<Rect>();
         private int _optionIndex;
+        private bool _choicePinned;
+        private Rect _confirmChoice;
         private bool _hasOptions;
 
         private const int MIN_POPUP_W = 48;
@@ -216,6 +218,7 @@ namespace CavesOfOoo.Rendering
             {
                 _cursorIndex = row;
                 _optionIndex = choice;
+                _choicePinned = HighlightedOptions != null;
                 ScrollIntoView();
                 Render();
             }
@@ -319,26 +322,22 @@ namespace CavesOfOoo.Rendering
             ReadPointer(out Vector3 mousePosition, out bool mousePressed);
             bool mouseMoved = mousePosition != _lastMousePosition;
             _lastMousePosition = mousePosition;
-            // A parked pointer must not undo keyboard/controller navigation.
-            // Clicks below still resolve their actual row even without movement.
-            if (mouseMoved)
-            {
-                int hoverRow = GetRowAtMouse();
-                if (hoverRow >= 0 && hoverRow != _cursorIndex)
-                {
-                    FocusRow(hoverRow);
-                    Render();
-                }
-            }
+            if (mouseMoved && !mousePressed) PointAtRow(GetRowAtMouse(), false);
 
             if (mousePressed)
             {
                 if (UseLedgerView && HighlightedOptions != null && _ledger != null
                     && _ledger.TryPoint(_lastMousePosition, out var point))
                 {
+                    if (_confirmChoice.Contains(point))
+                    {
+                        SelectAction(_cursorIndex);
+                        return;
+                    }
                     int option = _ledgerOptions.FindIndex(bounds => bounds.Contains(point));
                     if (option >= 0)
                     {
+                        _choicePinned = true;
                         _optionIndex = option;
                         Render();
                         return;
@@ -347,7 +346,7 @@ namespace CavesOfOoo.Rendering
                 int clickedRow = GetRowAtMouse();
                 if (clickedRow >= 0 && clickedRow < _actions.Count)
                 {
-                    SelectAction(clickedRow);
+                    PointAtRow(clickedRow, true);
                     return;
                 }
                 if (clickedRow < 0)
@@ -394,6 +393,7 @@ namespace CavesOfOoo.Rendering
                 && (InputHelper.GetKeyDown(KeyCode.LeftArrow) || InputHelper.GetKeyDown(KeyCode.RightArrow)))
             {
                 int change = InputHelper.GetKeyDown(KeyCode.LeftArrow) ? -1 : 1;
+                _choicePinned = true;
                 _optionIndex = Mathf.Clamp(_optionIndex + change, 0, HighlightedOptions.Count - 1);
                 Render();
                 return;
@@ -442,8 +442,26 @@ namespace CavesOfOoo.Rendering
             Close();
         }
 
+        // A trip to the choices and back crosses other actions. Once a row
+        // or option was chosen explicitly, only a click may change rows.
+        private void PointAtRow(int row, bool pressed)
+        {
+            if (row < 0 || row >= _actions.Count) return;
+            if (!pressed && (_choicePinned || row == _cursorIndex)) return;
+            if (pressed && (_actions[row]?.WorldMenuOptions == null
+                || RowDisabled(_actions[row]) || row == _cursorIndex && _choicePinned))
+            {
+                SelectAction(row);
+                return;
+            }
+            FocusRow(row);
+            _choicePinned = pressed;
+            Render();
+        }
+
         private void FocusRow(int index)
         {
+            _choicePinned = false;
             _cursorIndex = index;
             _optionIndex = 0;
             if (HighlightedOptions is not { } options) return;
@@ -762,6 +780,7 @@ namespace CavesOfOoo.Rendering
 
             _ledgerRows.Clear();
             _ledgerOptions.Clear();
+            _confirmChoice = default;
             if (count == 0)
             {
                 _ledger.Label(new Rect(28, y, width - 56, step), "No actions available", LMuted);
@@ -777,6 +796,9 @@ namespace CavesOfOoo.Rendering
                 bool disabled = RowDisabled(action);
                 bool guided = !disabled && GuidedLesson.Suggests(CavesOfOoo.Storylets.StoryletPart.LocalPlayer, action, _target, _cell, _cellIsPile);
                 string aside = disabled ? "Unavailable" : action?.WorldMenuAside;
+                if (!disabled && !guided && string.IsNullOrEmpty(aside) && action?.WorldMenuOptions != null
+                    && !NativeGamepadInput.IsConnected)
+                    aside = index == _cursorIndex && _choicePinned ? "Selected" : "Click to pick";
                 if (guided && string.IsNullOrEmpty(aside)) aside = "Quest step";
                 _ledger.Row(row, action?.Display ?? action?.Name, index == _cursorIndex, key, aside, disabled);
                 if (guided)
@@ -800,14 +822,20 @@ namespace CavesOfOoo.Rendering
                     int textY = y + 30;
                     if (HighlightedOptions is { } options)
                     {
-                        int x = 36;
+                        bool confirm = _choicePinned && !selected.IsDisabled && !NativeGamepadInput.IsConnected;
+                        float stride = Mathf.Min(172f, (width - 72f - (confirm ? 112 : 0)) / options.Count);
                         for (int i = 0; i < options.Count; i++)
                         {
-                            var chip = new Rect(x, y + 8, 164, 29);
+                            var chip = new Rect(36 + stride * i, y + 8, stride - 8, 29);
                             _ledgerOptions.Add(chip);
                             _ledger.Frame(chip, i == _optionIndex ? LGold : LBorder, i == _optionIndex ? LSelected : LBackground);
-                            _ledger.Label(chip, options[i].Label, options[i].Action.IsDisabled ? LMuted : LInk, 16, TextAnchor.MiddleCenter);
-                            x += 172;
+                            _ledger.Label(chip, options[i].Label, options[i].Action.IsDisabled ? LMuted : LInk, 16, TextAnchor.MiddleCenter, fit: true);
+                        }
+                        if (confirm)
+                        {
+                            _confirmChoice = new Rect(width - 140, y + 8, 104, 29);
+                            _ledger.Frame(_confirmChoice, LGold, LSelected);
+                            _ledger.Label(_confirmChoice, "Confirm", LGold, 16, TextAnchor.MiddleCenter);
                         }
                         textY = y + 46;
                     }

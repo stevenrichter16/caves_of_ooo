@@ -149,7 +149,14 @@ namespace CavesOfOoo.Rendering
         private int FirstProduct => Mathf.Clamp(_productIndex - ProductRows / 2, 0, _boxRecipes.Count - ProductRows);
         private Rect ProductRow(int row) => new Rect(LedgerInset, LedgerRowsTop + row * 30, LedgerWidth - 2 * LedgerInset, 30);
         private float ProductBottom => ProductRow(ProductRows).y + 8;
-        private Rect DestinationButton(int i) => new Rect(144 + 154 * i, ProductBottom, 146, 30);
+        // Leave the recipe counter visible even with a box on every side.
+        private Rect DestinationButton(int i)
+        {
+            float stride = Mathf.Min(154f, (LedgerWidth - 180 - 144) / (float)Destinations.Count);
+            return new Rect(144 + stride * i, ProductBottom, stride - 6, 30);
+        }
+        private Rect PreviousDestination => new Rect(144, ProductBottom, 46, 30);
+        private Rect NextDestination => new Rect(LedgerWidth - 232, ProductBottom, 46, 30);
         private Rect MakeButton => new Rect(LedgerWidth - LedgerInset - 132, ProductBottom + 134, 132, 32);
         private Rect BackButton => new Rect(LedgerInset, MakeButton.y, 118, 32);
 
@@ -177,8 +184,19 @@ namespace CavesOfOoo.Rendering
                 if (Destinations != null)
                 {
                     _ledgerView.Label(new Rect(LedgerInset, ProductBottom, 114, 30), "Send to", LMuted, 17);
-                    for (int i = 0; i < Destinations.Count; i++)
-                        RenderStorageTab(DestinationButton(i), Destinations[i].Label, i == _destinationIndex);
+                    if (Destinations.Count <= 3)
+                    {
+                        for (int i = 0; i < Destinations.Count; i++)
+                            RenderStorageTab(DestinationButton(i), Destinations[i].Label, i == _destinationIndex);
+                    }
+                    else
+                    {
+                        RenderStorageTab(PreviousDestination, "‹", false);
+                        RenderStorageTab(NextDestination, "›", false);
+                        var name = Destinations[_destinationIndex].Label;
+                        RenderStorageTab(new Rect(196, ProductBottom, NextDestination.x - 202, 30),
+                            $"{name}   {_destinationIndex + 1} / {Destinations.Count}", true);
+                    }
                 }
                 if (ProductRows < _boxRecipes.Count)
                     _ledgerView.Label(new Rect(LedgerWidth - 180, ProductBottom, 156, 30),
@@ -211,9 +229,15 @@ namespace CavesOfOoo.Rendering
             if (MakeButton.Contains(point)) { ConfirmBoxRecipe(KeyCode.Mouse0); return; }
             for (int i = 0; i < ProductRows; i++)
                 if (ProductRow(i).Contains(point)) { SelectBoxRecipe(FirstProduct + i); return; }
-            if (Destinations != null)
-                for (int i = 0; i < Destinations.Count; i++)
-                    if (DestinationButton(i).Contains(point)) { ChangeBoxDestination(i - _destinationIndex); return; }
+            if (Destinations == null) return;
+            if (Destinations.Count > 3)
+            {
+                if (PreviousDestination.Contains(point)) ChangeBoxDestination(-1);
+                if (NextDestination.Contains(point)) ChangeBoxDestination(1);
+                return;
+            }
+            for (int i = 0; i < Destinations.Count; i++)
+                if (DestinationButton(i).Contains(point)) { ChangeBoxDestination(i - _destinationIndex); return; }
         }
     }
 }

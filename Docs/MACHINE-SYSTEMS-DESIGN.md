@@ -1,3 +1,7 @@
+## December 17 · Workshop output
+
+A bench or working forge can now draw one recipe from a single accessible owned camp box and send its one tool to the pack, the same box or another eligible camp box in reach. Each quote names the chosen receiver. A different receiver has to have its own slot and retain permission through settlement. The same work is possible outdoors. Future commissioned work still requires separate worker rights and buyer terms. No machine acceptance status changes. [Workroom comparison and play evidence](Verification/MachineSystems/HousingWorkroom20261217/README.md).
+
 ## December 17 · Order parts from a drawing
 
 A drawing supplies requirements and suggested quantities. Ordinary stock, shared eligibility checks, the editable offer and the transaction own every item and price. Buying never creates an installed building, transfers a drawing by default or reads a distant site. Keep the player’s substitutions explicit. A room’s function still comes from its pieces. This advances housing only. No change to the twelve machine dependencies or their acceptance. [Trade screens and save checks](Verification/MachineSystems/HousingKitOffer20261217/README.md).

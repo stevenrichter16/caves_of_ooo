@@ -1,3 +1,7 @@
+## December 17 · Workshop output
+
+A workshop can keep working stock and outgoing tools separate. A player built a second box from four timber, made a steam condenser from the first and left through the door with it after return. A full-pack trial left it in the second box instead. This tests where goods go before a pickup. It does not authorize collection or qualify a courier route. [Workroom comparison and play evidence](Verification/MachineSystems/HousingWorkroom20261217/README.md).
+
 ## December 17 · Order parts from a drawing
 
 The same physical parts can be brought along, bought individually or ordered from a drawing. The traveler can save cash and weight by deferring the box and awning, keep four panels as spares by buying a full set, or offer personal goods. The workbench itself was the most valuable item in the even exchange. This makes giving it up a consequential choice for a future workshop. No porter access or machine production follows from a purchase. [Trade screens and save checks](Verification/MachineSystems/HousingKitOffer20261217/README.md).

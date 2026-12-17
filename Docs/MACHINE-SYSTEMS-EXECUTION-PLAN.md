@@ -1,3 +1,7 @@
+## December 17 · Workshop output
+
+The player can now send finished tools from one placed camp box to another in reach. A two-box workshop and an open yard both worked with the pack and source full. The door box kept the exact tool through Continue. Another traveler trial took the condenser out through the north door. The sky-sari interrupted site trials in the Stump. Keep natural stone optional. Next verify ordinary bench supply and a route to the handoff before offering a second drawing. No guest authorization, automated work, second plan or public build here. [Workroom comparison and play evidence](Verification/MachineSystems/HousingWorkroom20261217/README.md).
+
 ## December 17 · Order parts from a drawing
 
 The plan on either side of trade can now prepare a physical order. In Sill, four carried panels left 320 drams and 37 lb to buy. Keeping the box and awning off the order brought it down to 70 and 9 lb. A full set and a partial restock were separate choices. Five purchases kept both parties’ items and money after fresh Continue. No new public app. Next compare the trail hut to a smaller working shelter at a real rock wall. Keep the exact stock, quote and open-floor checks. Drafting, in-world placement guidance, visitor access and commissioned work remain open. [Trade screens and save checks](Verification/MachineSystems/HousingKitOffer20261217/README.md).

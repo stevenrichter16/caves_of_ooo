@@ -114,6 +114,17 @@ namespace CavesOfOoo.Core
             return string.IsNullOrEmpty(mark) ? name : name + " [" + mark + "]";
         }
 
+        // A title may also describe a pile or a holder which has moved since
+        // the menu opened. Only identify this exact, visible personal store.
+        internal static string WithPlacedMark(Entity holder, Cell cell, string title)
+        {
+            if (cell?.ParentZone == null || holder?.GetPart<StorageLabelPart>() == null
+                || !HeldFixtureActions.IsPlayerHeld(holder)
+                || holder.GetPart<ContainerPart>() is not { IsLocked: false, AllowsCleanAccess: true, OffersStorageView: true }
+                || !WorldResourceActions.DisclosedGroundOccupant(holder, cell.ParentZone, cell)) return title;
+            return WithMark(holder, title);
+        }
+
         // Only for a disclosed choice. Keep the fill before a long personal mark,
         // and never run arbitrary item descriptions while drawing the list.
         internal static string ChoiceName(Entity item, bool includeStackCount = true)

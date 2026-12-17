@@ -389,6 +389,234 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("HearthNozzle", box.GetPart<ContainerPart>().Contents.Single().BlueprintName);
         }
 
+        Entity OtherBox(int x = 9, int y = 9)
+        {
+            var other = Box();
+            Zone.MoveEntity(other, x, y);
+            other.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Orders" });
+            return other;
+        }
+
+        [TestCase("make_hand_pump")] [TestCase("make_hand_sieve")] [TestCase("make_cargo_sled")]
+        [TestCase("make_hand_bellows")] [TestCase("make_field_haft_bellows")]
+        [TestCase("make_hearth_nozzle")] [TestCase("make_discharge_rod")] [TestCase("make_steam_condenser")]
+        public void WorkbenchCanSendOneToolToTheSelectedNeighbor(string id)
+        {
+            var supply = Box();
+            var target = OtherBox();
+            var twin = OtherBox(11, 9);
+            InstallBench();
+            var def = MaterialProcessRegistry.Get(id);
+            var source = supply.GetPart<ContainerPart>();
+            var output = target.GetPart<ContainerPart>();
+            Stock(supply, def.SourceBlueprint, def.InputCount);
+            for (int i = 0; i < def.AdditionalInputCounts.Count; i++)
+            {
+                var extra = Factory.CreateEntity(def.AdditionalInputBlueprints[i]);
+                if (extra.GetPart<StackerPart>() is { } stack) stack.StackCount = def.AdditionalInputCounts[i];
+                Assert.True(source.AddItem(extra));
+            }
+            var old = Stock(target, "FireClay", 2);
+            output.MaxItems = 2;
+            var weight = Pack.MaxWeight = Pack.GetCarriedWeight();
+            var choices = ToolRow(supply, def.ActionText).WorldMenuOptions;
+            Assert.AreEqual(4, choices.Count);
+            Assert.AreEqual(4, choices.Select(o => o.Label).Distinct().Count());
+            var pick = choices.Single(o => o.Action.Hint?.Contains("northwest") == true).Action;
+            StringAssert.Contains("Orders", pick.Hint);
+            Assert.AreEqual(pick.Command, ToolRow(supply, def.ActionText).WorldMenuOptions.Single(o => o.Action.Hint?.Contains("northwest") == true).Action.Command);
+            Assert.True(ChooseRow(pick, 11, 10));
+            Assert.IsEmpty(source.Contents);
+            Assert.IsEmpty(twin.GetPart<ContainerPart>().Contents);
+            Assert.AreEqual(2, output.Contents.Count);
+            Assert.AreSame(old, output.Contents.First());
+            var made = output.Contents.Last();
+            Assert.AreEqual(def.OutputBlueprints.Single(), made.BlueprintName);
+            Assert.AreSame(target, made.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(weight, Pack.GetCarriedWeight());
+            Assert.False(Act(supply, pick.Command));
+        }
+
+        [TestCase("late lock")] [TestCase("late full")] [TestCase("late veto")] [TestCase("moved")]
+        [TestCase("reserved")] [TestCase("borrowed")] [TestCase("label")] [TestCase("replaced")] [TestCase("hidden")]
+        public void WorkbenchNeverRedirectsAStaleDelivery(string change)
+        {
+            var supply = Box();
+            var target = OtherBox();
+            var spike = Stock(supply, "IronSpikeComponent", 2);
+            var clay = Stock(supply, "FireClay", 2);
+            InstallBench();
+            var receiver = target.GetPart<ContainerPart>();
+            var row = ToolRow(supply).WorldMenuOptions.Single(o => o.Action.Hint?.Contains("Orders") == true).Action;
+            switch (change)
+            {
+                case "late lock": Actor.AddPart(new After { Callback = () => receiver.Locked = true }); break;
+                case "late full": Actor.AddPart(new After { Callback = () => receiver.MaxItems = 0 }); break;
+                case "late veto": FailAfter(); break;
+                case "moved": Zone.MoveEntity(target, 10, 9); break;
+                case "reserved": target.AddPart(new LocalPorterReservationPart()); break;
+                case "borrowed": target.AddPart(new RentalPart()); break;
+                case "label": target.GetPart<StorageLabelPart>().Text = "Other"; break;
+                case "replaced": Zone.RemoveEntity(target); OtherBox(); break;
+                case "hidden": Zone.GetEntityCell(target).IsVisible = false; break;
+            }
+            Assert.False(Act(supply, row.Command));
+            Assert.AreEqual(2, spike.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(2, clay.GetPart<StackerPart>().StackCount);
+            CollectionAssert.AreEquivalent(new[] { spike, clay }, supply.GetPart<ContainerPart>().Contents);
+            Assert.IsEmpty(receiver.Contents);
+            Assert.Zero(Count("SteamCondenser"));
+        }
+
+        [Test]
+        public void PlacedCraftWithCanUseTheOnlyVacancyEvenWithNoRoomInPackOrSource()
+        {
+            var supply = Box();
+            var target = OtherBox();
+            var spike = Stock(supply, "IronSpikeComponent", 2);
+            var clay = Stock(supply, "FireClay", 2);
+            InstallBench();
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            supply.GetPart<ContainerPart>().MaxItems = 2;
+            var destination = target.GetPart<ContainerPart>();
+            destination.MaxItems = 1;
+            var choices = ToolRow(supply).WorldMenuOptions;
+            Assert.AreEqual(3, choices.Count);
+            Assert.AreEqual(1, choices.Count(o => !o.Action.IsDisabled));
+            OpenOn(supply, clay);
+            Assert.True((bool)InvokePicker("OpenBoxRecipes"));
+            PickProduct("make_steam_condenser");
+            StringAssert.Contains("Orders", picker.SelectedDecisionDetails());
+            CommitProduct();
+            Assert.True(Pending);
+            Assert.AreEqual(1, spike.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(1, clay.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual("SteamCondenser", destination.Contents.Single().BlueprintName);
+            Assert.AreSame(target, destination.Contents.Single().GetPart<PhysicsPart>().InInventory);
+            Assert.Zero(Count("SteamCondenser"));
+        }
+
+        [TestCase("lock")] [TestCase("hidden")] [TestCase("borrowed")] [TestCase("reserved")] [TestCase("far")]
+        public void IneligibleOutputBoxRemainsPrivate(string condition)
+        {
+            var supply = Box();
+            var target = OtherBox();
+            Stock(supply, "IronSpikeComponent");
+            Stock(supply, "FireClay");
+            InstallBench();
+            switch (condition)
+            {
+                case "lock": target.GetPart<ContainerPart>().Locked = true; break;
+                case "hidden": Zone.GetEntityCell(target).IsVisible = false; break;
+                case "reserved": target.AddPart(new LocalPorterReservationPart()); break;
+                case "borrowed": target.AddPart(new RentalPart()); break;
+                case "far": Zone.MoveEntity(target, 8, 10); break;
+            }
+            var choices = ToolRow(supply).WorldMenuOptions;
+            Assert.AreEqual(2, choices.Count);
+            Assert.False(choices.Any(o => o.Action.Hint?.Contains("Orders") == true));
+        }
+
+        [Test]
+        public void PointerTripPastOtherActionsPreservesTheExactDestinationUntilAClick()
+        {
+            var supply = Box();
+            var target = OtherBox();
+            InstallBench();
+            Stock(supply, "IronSpikeComponent");
+            Stock(supply, "FireClay", 2);
+            var row = ToolRow(supply);
+            var ordinary = new InventoryAction("read", "examine", "Read");
+            var other = ToolRow(supply, "make hearth nozzle");
+            var send = row.WorldMenuOptions.Single(o => o.Action.Hint?.Contains("Orders") == true).Action;
+            var gameObject = new GameObject("workshop-pointer");
+            try
+            {
+                var menu = gameObject.AddComponent<CavesOfOoo.Rendering.WorldActionMenuUI>();
+                menu.Open(Actor, supply, Zone.GetEntityCell(supply), new System.Collections.Generic.List<InventoryAction> { row, ordinary, other }, Zone);
+                var pointer = menu.GetType().GetMethod("PointAtRow", Private);
+                Assert.NotNull(pointer, "Hover and click need distinct behavior for destination rows.");
+                void Point(int i, bool click) => pointer.Invoke(menu, new object[] { i, click });
+                Point(0, true);
+                Assert.False(menu.SelectionMade, "The first click should expose the alternatives.");
+                menu.RestoreHighlight(send);
+                Point(1, false);
+                Point(2, false);
+                Point(0, false);
+                Assert.AreSame(send, menu.HighlightedAction);
+                Point(0, true);
+                Assert.AreSame(send, menu.SelectedAction);
+                Assert.True(ChooseRow(menu.SelectedAction, 11, 10));
+                Assert.AreEqual("SteamCondenser", target.GetPart<ContainerPart>().Contents.Single().BlueprintName);
+                menu.ConsumeSelection();
+                menu.Open(Actor, supply, Zone.GetEntityCell(supply), new System.Collections.Generic.List<InventoryAction> { row, ordinary }, Zone);
+                Point(0, true);
+                Assert.False(menu.SelectionMade);
+                Point(1, true);
+                Assert.AreSame(ordinary, menu.SelectedAction, "A different ordinary action takes one click.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(gameObject); }
+        }
+
+        [Test]
+        public void OnlyOutputVacancyUpdatesIngredientAdviceAndNoFullBoxGetsCreditForAnotherBox()
+        {
+            var supply = Box();
+            var target = OtherBox();
+            InstallBench();
+            Stock(supply, "IronSpikeComponent", 2);
+            Stock(supply, "FireClay", 2);
+            supply.GetPart<ContainerPart>().MaxItems = 2;
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            Assert.True(Hint().Nearby.Single().CanWork);
+            target.GetPart<ContainerPart>().MaxItems = 0;
+            Assert.False(Hint().Nearby.Single().CanWork);
+            Assert.True(ToolRow(supply).WorldMenuOptions.All(o => o.Action.IsDisabled));
+            supply.GetPart<ContainerPart>().MaxItems = 3;
+            var choices = ToolRow(supply).WorldMenuOptions;
+            Assert.AreEqual(1, choices.Count(o => !o.Action.IsDisabled));
+            Assert.True(choices.Single(o => o.Label.Contains("northwest")).Action.IsDisabled);
+        }
+
+        [Test]
+        public void ReturningToTheMarkedBoxNamesItWithoutMarkingPilesOrHiddenStock()
+        {
+            const string name = "Tools for the next visit";
+            var box = OtherBox();
+            box.GetPart<StorageLabelPart>().Text = name;
+            var spike = Stock(box, "IronSpikeComponent");
+            var cell = Zone.GetEntityCell(box);
+            string Title() => CavesOfOoo.Rendering.WorldActionMenuUI.BuildTitleFor(cell, box);
+            Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(Title(), name).Count,
+                "A takeable box already has its ground mark.");
+            // Set down turns Takeable off. A held marker alone is not the actual fixture state.
+            box.GetPart<PhysicsPart>().Takeable = false;
+            Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(Title(), name).Count);
+            StringAssert.Contains("HP", Title());
+            StringAssert.DoesNotContain(name, CavesOfOoo.Rendering.WorldActionMenuUI.BuildTitleFor(cell, box, true));
+            OpenOn(box, spike);
+            var property = picker.GetType().GetProperty("StorageTitle", Private);
+            Assert.NotNull(property);
+            string Opened() => (string)property.GetValue(picker);
+            StringAssert.Contains(name, Opened());
+            cell.IsVisible = false;
+            StringAssert.DoesNotContain(name, Title());
+            StringAssert.DoesNotContain(name, Opened());
+            cell.IsVisible = true;
+            var container = box.GetPart<ContainerPart>();
+            container.Locked = true;
+            StringAssert.DoesNotContain(name, Title());
+            StringAssert.DoesNotContain(name, Opened());
+            container.Locked = false;
+            box.GetPart<InstallationMarkerPart>().Origin = "Town";
+            StringAssert.DoesNotContain(name, Title());
+            StringAssert.DoesNotContain(name, Opened());
+            box.GetPart<InstallationMarkerPart>().Origin = "Player";
+            Zone.MoveEntity(box, 11, 11);
+            StringAssert.DoesNotContain(name, Title());
+            StringAssert.DoesNotContain(name, Opened());
+        }
+
         private InventoryAction ToolRow(Entity box, string name = "make steam condenser")
             => WorldMenuLayout.Target(box, Zone.GetEntityCell(box), Actor).Single(a => a.Display == name && a.WorldMenuOptions != null);
 

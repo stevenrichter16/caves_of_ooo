@@ -457,6 +457,10 @@ namespace CavesOfOoo.Rendering
         private bool StorageAccessible() => StorageInReach() && _openedStorage.OffersStorageView
             && !_openedStorage.IsLocked && _openedStorage.AllowsCleanAccess;
 
+        private string StorageTitle => StorageAccessible()
+            ? StorageLabels.WithPlacedMark(_sourceContainer, _openedStorageCell, _sourceContainer.GetDisplayName())
+            : _sourceContainer.GetDisplayName();
+
         private string StorageRefusal() => !StorageInReach() ? "Stand beside the container to reach it."
             : _openedStorage.NeedsRepair ? ContainerPart.RepairAccessMessage
             : _openedStorage.IsLocked ? "This container is locked."
@@ -715,7 +719,7 @@ namespace CavesOfOoo.Rendering
             // Title
             string title = _openedStorage == null
                 ? "Pick up (" + totalRows + " item" + (totalRows != 1 ? "s" : "") + ")"
-                : _depositing ? "Store from pack" : TruncateStorageTitle(_sourceContainer.GetDisplayName(), 25);
+                : _depositing ? "Store from pack" : TruncateStorageTitle(StorageTitle, 25);
             DrawText(2, 1, title, QudColorParser.BrightYellow);
 
             // Tab hint on right side of title
@@ -815,7 +819,7 @@ namespace CavesOfOoo.Rendering
             _ledgerView ??= LedgerModalView.Create(transform, "PickupLedger");
             _ledgerView.Begin(PopupCamera, LedgerWidth, rowsEnd + counterHeight + LedgerStatusHeight + LedgerFooterHeight);
             bool controller = NativeGamepadInput.IsConnected;
-            string title = _openedStorage != null ? _sourceContainer.GetDisplayName() : "Pick up (" + count + " item" + (count == 1 ? "" : "s") + ")";
+            string title = _openedStorage != null ? StorageTitle : "Pick up (" + count + " item" + (count == 1 ? "" : "s") + ")";
             string footer = _depositing
                 ? controller ? "[A] Store selected   [LT+RT] Info   [B] Close" : "[Enter] Store selected   [F1] Info   [Esc] Close"
                 : controller ? "[A] Take   [Y] Take all   [LT+RT] Info   [B] Close" : "[Enter] Take   [Tab] Take all   [F1] Info   [Esc/G] Close";
