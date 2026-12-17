@@ -311,6 +311,7 @@ namespace CavesOfOoo.Rendering
         /// <summary>Renderer-owned opt-in; admission and visibility are rechecked by the catalog.</summary>
         public bool FlatPixelGreyboxEnabled { get; set; }
         private FlatPixelGreyboxCatalog _flatPixelGreybox;
+        private PeatWorksRelief _peatWorks;
         private Tilemap _flatGroundDecorationTilemap;
         private ZoneRenderer _flatStateOwner;
         private Action<int, int, string> _flatStateDirty;
@@ -368,6 +369,7 @@ namespace CavesOfOoo.Rendering
                 ? _flatStateOwner.ApplyFlatLighting(color, x, y) : color;
         private void OnDestroy()
         {
+            _peatWorks?.Dispose();
             DisposeFlatWallShadow();
             _flatPixelGreybox?.Dispose(); _flatPixelGreybox = null;
             if (_flatGroundDecorationTilemap != null)
@@ -394,6 +396,12 @@ namespace CavesOfOoo.Rendering
             {
                 _flatStateOwner = owner;
                 _flatStateDirty = owner.MarkCellDirty;
+            }
+            if (_peatWorks != null && zone?.ZoneID == SoddenDistrictPlan.WorksZoneID
+                && _peatWorks.Evening != PeatWorksRelief.IsEvening)
+            {
+                _peatWorks.SetEvening(PeatWorksRelief.IsEvening);
+                owner.MarkDirty("PeatWorks.Light");
             }
             _flatPixelGreybox?.ReconcileObservedOwners(zone, _flatStateDirty);
         }
@@ -1093,6 +1101,8 @@ namespace CavesOfOoo.Rendering
             using var _ = s_PostRenderMarker.Auto();
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Perf.Frames++;
+            if (_peatWorks != null && zone?.ZoneID == SoddenDistrictPlan.WorksZoneID)
+                _peatWorks.BeginPass(dirtyKeys == null);
 
             if (!RenderingEnabled || zone == null || dirtyKeys == null)
             {
@@ -1163,28 +1173,38 @@ namespace CavesOfOoo.Rendering
                 if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
                 if (_flatPixelGreybox.TryResolvePresentation(zone, x, zoneY, out var flat))
                 {
+                    // Restyle already disclosed materials only. Ownership, action cues,
+                    // remembered terrain, hazard marks and actor animation stay upstream.
+                    Tile ground = flat.GroundTile, front = flat.ForegroundTile, detail = flat.GroundDecorationTile;
+                    Color canopyTint = Color.white;
+                    if (!flat.Remembered && zone.ZoneID == SoddenDistrictPlan.WorksZoneID
+                        && FlatPixelSoddenTravelCatalog.IsSupportedZone(zone))
+                    {
+                        _peatWorks ??= new PeatWorksRelief();
+                        _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
+                    }
                     bool actorAccepted = flat.NativeForeground && !flat.Remembered
                         && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
                             || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner))
                         && _flatActorObserver?.Invoke(zone, flat.Owner, x, zoneY) == true;
-                    if (!actorAccepted && flat.ForegroundTile != null)
+                    if (!actorAccepted && front != null)
                     {
-                        ClaimCell(pos, flat.ForegroundTile, FlatForegroundTint(zone, x, zoneY, flat));
-                        if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, flat.ForegroundTile);
+                        ClaimCell(pos, front, FlatForegroundTint(zone, x, zoneY, flat));
+                        if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, front);
                     }
                     else ClaimMainCellWithoutOverlay(pos);
                     var groundColor = _flatStateOwner != null && _flatStateOwner.CurrentZone == zone
                         ? _flatStateOwner.ResolveFlatGroundColor(flat.GroundColor, x, zoneY,
                             flat.LocalGround || flat.AmbientBackdrop, flat.Remembered)
                         : flat.GroundColor;
-                    PaintBackgroundClaim(pos, flat.GroundTile, groundColor);
+                    PaintBackgroundClaim(pos, ground, groundColor);
                     PaintFlatWallShadow(zone, x, zoneY, pos, flat);
-                    if (flat.GroundDecorationTile != null && _flatGroundDecorationTilemap != null)
+                    if (detail != null && _flatGroundDecorationTilemap != null)
                     {
-                        _flatGroundDecorationTilemap.SetTile(pos, flat.GroundDecorationTile);
+                        _flatGroundDecorationTilemap.SetTile(pos, detail);
                         _flatGroundDecorationTilemap.SetTileFlags(pos, TileFlags.None);
-                        _flatGroundDecorationTilemap.SetColor(pos, Color.white);
-                        _flatPixelGreybox.ObservePaintedReserveBed(zone, x, zoneY);
+                        _flatGroundDecorationTilemap.SetColor(pos, canopyTint);
+                        if (flat.GroundDecorationTile != null) _flatPixelGreybox.ObservePaintedReserveBed(zone, x, zoneY);
                         Perf.TilemapWrites += 3;
                     }
                     return;

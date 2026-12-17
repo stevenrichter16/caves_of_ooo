@@ -1,0 +1,203 @@
+using System;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Rendering
+{
+    // Paint only after the flat catalog has selected the real, visible material.
+    // The gameplay cell, portrait and remembered glyph never use these substitutions.
+    internal sealed class PeatWorksRelief : IDisposable
+    {
+        private readonly Texture2D fen = Resources.Load<Texture2D>(FlatPixelSoddenTravelCatalog.GroundResourcePath);
+        private readonly Texture2D travel = Resources.Load<Texture2D>(FlatPixelSoddenTravelCatalog.ResourcePath);
+        private readonly Texture2D floor = Resources.Load<Texture2D>(FlatPixelCellarFloorCatalog.ResourcePath);
+        private readonly PeatWorksPalette atlas = new PeatWorksPalette();
+
+        // A cell can contribute slices to nine neighbors. Cache only the visual
+        // response for this pass, never an entity or a remembered light.
+        private enum Source : byte { Unknown, None, Tree, Reeds, Lamp }
+        private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
+
+        internal void BeginPass(bool full)
+        {
+            Array.Clear(sources, 0, sources.Length);
+            if (full) Evening = IsEvening;
+        }
+
+        internal bool Evening { get; private set; } = IsEvening;
+        internal static bool IsEvening
+        {
+            get
+            {
+                var band = WorldClock.GetBand(WorldClock.CurrentTick);
+                return band == DayBand.Dusk || band == DayBand.Dark;
+            }
+        }
+
+        internal void SetEvening(bool value) => Evening = value;
+        public void Dispose() => atlas.Dispose();
+
+        // Keep the disclosed board and pool connection masks, including board
+        // overlays below an occupant and the distinction between drained and full.
+        private static bool Frame(Tile tile, Texture2D texture, out int index)
+        {
+            index = -1;
+            if (!texture || !tile || !tile.sprite || tile.sprite.texture != texture) return false;
+            index = (int)tile.sprite.rect.x / 16;
+            return true;
+        }
+
+        private Tile At(int index) => atlas.Get(index, Evening);
+        private Tile Water(int index, int pattern)
+        {
+            if (index >= 20) return At(PeatWorksPalette.Spent + index - 20);
+            return At(PeatWorksPalette.Mire + (pattern % PeatWorksPalette.WaterPatterns) * 16 + index - 4);
+        }
+
+        private static int Pattern(int x, int y)
+        {
+            uint v = unchecked((uint)(x * 982451653 ^ y * 961748927));
+            v = unchecked((v ^ (v >> 16)) * 0x7feb352du);
+            return (int)((v ^ (v >> 15)) & 31);
+        }
+
+        internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
+            ref Tile front, ref Tile detail, out Color detailColor)
+        {
+            detailColor = Color.white;
+            var variant = Pattern(x, y);
+            bool grass = false;
+            if (flat.LocalGround && Frame(ground, fen, out int substrate))
+            {
+                if (substrate < 4)
+                {
+                    grass = true;
+                    ground = At(PeatWorksPalette.Meadow + variant);
+                }
+                else if (flat.RepresentedMire) ground = Water(substrate, variant);
+            }
+            else if (flat.LocalGround && Frame(ground, floor, out _))
+                ground = At(PeatWorksPalette.Paving + (variant & 3));
+
+            if (flat.NativeForeground && front)
+            {
+                switch (flat.Owner?.BlueprintName)
+                {
+                    case "MirePool":
+                        if (flat.RepresentedMire && Frame(front, fen, out int water) && water >= 4)
+                            front = Water(water, variant);
+                        break;
+                    case "Duckboard":
+                        if (Frame(front, travel, out int board) && board < 16)
+                            front = At(PeatWorksPalette.Planks + board);
+                        break;
+                    case "PeatBank": front = At(PeatWorksPalette.Bank + (variant & 7)); break;
+                    case "DeadTree": front = At(PeatWorksPalette.Snag + (variant & 1) * 6 + 4); break;
+                    case "Reeds": front = At(PeatWorksPalette.Rush + (variant & 3)); break;
+                    case "StoneWall": front = At(PeatWorksPalette.Wall + (variant & 3)); break;
+                }
+            }
+            if (detail)
+            {
+                if (Frame(detail, travel, out int board) && board < 16) detail = At(PeatWorksPalette.Planks + board);
+                return;
+            }
+            if (!grass || flat.Owner?.BlueprintName == "DeadTree") return;
+
+            // Tree art spans three columns and two rows. Each slice is on the
+            // decoration layer, inside the renderer's one-cell invalidation ring.
+            // Never put anything above an actor, hazard or loot.
+            bool actor = IsActor(flat);
+            float opacity = 1;
+            int nearest = int.MaxValue, glow = -1;
+            for (int row = Evening ? -1 : 0; row <= 1; row++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                int tx = x + dx, ty = y + row;
+                var source = SourceAt(zone, tx, ty);
+                if (source.kind == Source.None) continue;
+                int slice = (1 - row) * 3 + (1 - dx);
+                if (row >= 0 && source.kind == Source.Tree)
+                {
+                    detail = At(PeatWorksPalette.Snag + (Pattern(tx, ty) & 1) * 6 + slice);
+                    if (front != null || actor) detailColor.a = .28f;
+                    return;
+                }
+                if (!Evening) continue;
+                int distance = dx * dx + row * row;
+                if (distance >= nearest) continue;
+                if (source.kind == Source.Lamp) glow = PeatWorksPalette.Lamp + slice;
+                else if (source.kind == Source.Reeds) glow = PeatWorksPalette.Glimmer + slice;
+                else continue;
+                nearest = distance;
+                opacity = source.strength;
+            }
+            if (actor && nearest != 0) detail = At(PeatWorksPalette.Footing);
+            else if (glow >= 0)
+            {
+                detail = At(actor ? PeatWorksPalette.LitFooting : glow);
+                detailColor.a = opacity;
+            }
+        }
+
+        // The regional fallback classifies native actors as Unknown in some zones.
+        private static bool IsActor(in FlatPixelGreyboxCell flat)
+            => flat.Kind == FlatPixelGreyboxKind.Player || flat.Kind == FlatPixelGreyboxKind.Actor
+                || flat.Owner != null && (flat.Owner.HasTag("Player") || flat.Owner.HasPart<BrainPart>());
+
+        private (Source kind, float strength) SourceAt(Zone zone, int x, int y)
+        {
+            if ((uint)x >= Zone.Width || (uint)y >= Zone.Height) return (Source.None, 0f);
+            ref var entry = ref sources[y * Zone.Width + x];
+            if (entry.kind != Source.Unknown) return entry;
+            var owner = VisibleSource(zone,x,y);
+            if (owner != null)
+            {
+                if (owner.BlueprintName == "DeadTree" && Native(zone,x,y,owner))
+                    return entry = (Source.Tree, 1f);
+                if (Evening && owner.BlueprintName == "Reeds" && Native(zone,x,y,owner))
+                    return entry = (Source.Reeds, 1f);
+                if (Evening && WarmLamp(zone,owner,out float strength))
+                    return entry = (Source.Lamp, strength);
+            }
+            return entry = (Source.None, 0f);
+        }
+
+        private static bool Native(Zone zone, int x, int y, Entity owner)
+            => FlatPixelSoddenTravelCatalog.ForegroundFrame(owner, zone.TileState.Get(x, y), x, y) >= 0;
+
+        // Only decorate the immediate ground. No simulated light, revealed cells
+        // or extra sight range. The last equal layer wins just as in the catalog.
+        private static Entity VisibleSource(Zone zone, int x, int y)
+        {
+            var cell = zone.GetCell(x, y);
+            if (cell == null || !cell.IsVisible || !cell.Explored || cell.ParentZone != zone
+                || cell.X != x || cell.Y != y) return null;
+            Entity top = null;
+            int layer = int.MinValue;
+            foreach (var candidate in cell.Occupants)
+            {
+                if (!FlatPixelFallbackCatalog.CurrentOwner(zone, cell, candidate, out var render)
+                    || render.RenderLayer < layer) continue;
+                top = candidate;
+                layer = render.RenderLayer;
+            }
+            return top;
+        }
+
+        private static bool WarmLamp(Zone zone, Entity owner, out float strength)
+        {
+            strength = 0f;
+            var light = owner.GetPart<LightSourcePart>();
+            if (light == null || light.ParentEntity != owner || !light.Enabled || light.Radius < 1
+                || !(light.Intensity > 0) || !float.IsFinite(light.Intensity)) return false;
+            if (owner.GetPart<PlaceConditionLightPart>() is { } lamp &&
+                (!lamp.TryReadState(zone, out bool lit) || !lit)) return false;
+            strength = Mathf.Clamp01(light.Intensity);
+            return light.LightColor == "&Y" || light.LightColor == "&y"
+                || light.LightColor == "&R" || light.LightColor == "&r"
+                || owner.HasPart<TorchLightPart>() || owner.HasPart<CampfirePart>();
+        }
+    }
+}

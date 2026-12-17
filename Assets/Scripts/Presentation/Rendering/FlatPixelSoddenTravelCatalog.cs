@@ -434,7 +434,7 @@ namespace CavesOfOoo.Rendering
             => (owner?.BlueprintName == "Duckboard" || owner?.BlueprintName == "Reeds" || owner?.BlueprintName == "PeatBank")
                 && ForegroundFrame(owner, null, x, y) >= 0;
 
-        static int ForegroundFrame(Entity owner, ZoneTileState.TileState state, int x, int y)
+        internal static int ForegroundFrame(Entity owner, ZoneTileState.TileState state, int x, int y)
         {
             if (!PlainOwner(owner) || HasForeignMeaning(owner, owner.BlueprintName == "MirePool")) return -1;
             var render = Owned<RenderPart>(owner); var physics = Owned<PhysicsPart>(owner);

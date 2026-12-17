@@ -168,7 +168,7 @@ namespace CavesOfOoo.Rendering
             => cell != null && ReferenceEquals(cell.ParentZone, zone)
                 && ReferenceEquals(zone.GetCell(cell.X, cell.Y), cell);
 
-        private static bool CurrentOwner(Zone zone, Cell cell, Entity owner, out RenderPart render)
+        internal static bool CurrentOwner(Zone zone, Cell cell, Entity owner, out RenderPart render)
         {
             render = owner?.GetPart<RenderPart>();
             if (render == null || !render.Visible || !ReferenceEquals(render.ParentEntity, owner)
