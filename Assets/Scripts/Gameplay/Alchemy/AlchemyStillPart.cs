@@ -23,11 +23,11 @@ namespace CavesOfOoo.Core
         internal const string WorkKind = "AlchemyStill";
         public override string Name => "AlchemyStill";
 
-        // ── station capability (Docs/MACHINE-STATIONS.md): the still keeps its older presence-only rule ──
+        // ── station capability (Docs/MACHINE-STATIONS.md): crafting needs a working still ──
         static readonly string[] StationKinds = { Kind };
         public System.Collections.Generic.IReadOnlyList<string> Kinds => StationKinds;
         public int Reach => 1;
-        public ReadinessMode Readiness => ReadinessMode.PresenceOnly;
+        public ReadinessMode Readiness => ReadinessMode.Strict;
 
         /// <summary>
         /// EntityFactory for brew output creation. Wired at bootstrap
@@ -156,11 +156,8 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>
-        /// True when <paramref name="actor"/> stands on or orthogonally/
-        /// diagonally adjacent to (3×3 box) a cell containing an entity
-        /// with an AlchemyStillPart. False when the zone is null or the
-        /// actor isn't placed in it.
+        /// True when a working still is in one of the eight neighboring cells.
         /// </summary>
-        public static bool IsNearStill(Entity actor, Zone zone) => StationQuery.NearPresence(actor, zone, Kind);
+        public static bool IsNearStill(Entity actor, Zone zone) => StationQuery.Resolve(actor, zone, Kind) != null;
     }
 }

@@ -356,13 +356,13 @@ namespace CavesOfOoo.Tests
         // ════════════════ Still adjacency helper directly ════════════════
 
         [Test]
-        public void IsNearStill_SameCell_True()
+        public void IsNearStill_SameCell_False()
         {
             var factory = CreateFactory();
             var crafter = CreateCrafter();
             var zone = MakeZone(crafter, factory, stillDx: 0, stillDy: 0);
 
-            Assert.IsTrue(AlchemyStillPart.IsNearStill(crafter, zone));
+            Assert.IsFalse(AlchemyStillPart.IsNearStill(crafter, zone));
         }
 
         [Test]

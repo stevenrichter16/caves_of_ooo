@@ -2,8 +2,7 @@ using System.Collections.Generic;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>How strictly a station kind is checked. Strict is the forge's rule (the station must be a ready, parented, placed, unfaulted owner of the current zone);
-    /// PresenceOnly is the alchemy still's older rule (a provider Part on an object in the 3x3 is enough). PresenceOnly stays until a later slice proves the difference is unreachable in shipped play.</summary>
+    /// <summary>Physical workshops require strict readiness. PresenceOnly is retained for legacy providers.</summary>
     public enum ReadinessMode { Strict = 0, PresenceOnly = 1 }
 
     /// <summary>Implemented by a Part that makes its owner a station of one or more kinds ("forge", "cold-work", "still"...). A station is found by capability,
@@ -11,7 +10,7 @@ namespace CavesOfOoo.Core
     public interface IStationCapability
     {
         IReadOnlyList<string> Kinds { get; }
-        /// <summary>Chebyshev reach in cells; 1 for every shipped station (the 3x3 box).</summary>
+        /// <summary>Chebyshev reach in cells; 1 for shipped stations. A station must occupy another tile.</summary>
         int Reach { get; }
         ReadinessMode Readiness { get; }
     }

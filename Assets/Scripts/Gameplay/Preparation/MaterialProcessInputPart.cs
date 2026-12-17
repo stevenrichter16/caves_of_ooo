@@ -57,6 +57,44 @@ namespace CavesOfOoo.Core
     // permission adapters use the same gather/dispatch and transaction surface.
     internal static class MaterialProcessActions
     {
+        // When several sufficient stacks exist, a menu opened from the second
+        // stack needs its own quote. Never retarget the first menu's command.
+        internal static InventoryAction ForIngredient(Entity actor, Entity source, Entity selected, InventoryAction action)
+        {
+            if (action.IsDisabled || source == selected || !MaterialProcessInputPart.IsCommand(action.Command)
+                || UsesExtra(source, action.Command, selected)
+                || MaterialProcessRegistry.Get(action.RecipeId) is not { } definition
+                || !definition.AdditionalInputBlueprints.Contains(selected.BlueprintName)
+                || !Menus.TryGetValue(source, out var menu)) return action;
+            var plan = MaterialProcessPlan.FromIngredient(actor, source, definition.Id, actor.SpatialZone, ForgePart.Factory, selected);
+            if (plan == null || !plan.ExtraInputs.Any(extra => extra.Takes.Any(take => take.Owner == selected))
+                || MaterialProcessService.TryQuote(plan) is not { } quote) return action;
+            string token = Guid.NewGuid().ToString("N");
+            menu.Quotes[token] = quote;
+            return action.ForRecipeView(MaterialProcessInputPart.CommandPrefix + quote.ActionId + "|"
+                + Uri.EscapeDataString(plan.StationId) + "|" + token);
+        }
+
+        // A recipe may be opened from any ingredient, including one of
+        // several stacks quoted to pay a single requirement.
+        internal static bool UsesExtra(Entity owner, string command, Entity item)
+        {
+            if (owner == null || item == null || !MaterialProcessInputPart.IsCommand(command)) return false;
+            var fields = command.Split('|');
+            return fields.Length == 4 && Menus.TryGetValue(owner, out var menu)
+                && menu.Quotes.TryGetValue(fields[3], out var quote)
+                && quote.Plan.ExtraInputs.Any(input => input.Takes.Any(take => take.Owner == item));
+        }
+
+        internal static bool CanSpendExtras(Entity owner, string command, Func<Entity, bool> permitted)
+        {
+            if (!MaterialProcessInputPart.IsCommand(command)) return true;
+            var fields = command.Split('|');
+            return fields.Length == 4 && Menus.TryGetValue(owner, out var menu)
+                && menu.Quotes.TryGetValue(fields[3], out var quote)
+                && quote.Plan.ExtraInputs.All(input => input.Takes.All(take => permitted(take.Owner)));
+        }
+
         sealed class Menu { internal readonly Dictionary<string,MaterialProcessService.Quote> Quotes=new Dictionary<string,MaterialProcessService.Quote>(); }
         static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity,Menu> Menus=new System.Runtime.CompilerServices.ConditionalWeakTable<Entity,Menu>();
         internal static string Label(CavesOfOoo.Data.EntityFactory factory,string bp)

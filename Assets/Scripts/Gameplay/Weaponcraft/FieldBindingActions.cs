@@ -121,7 +121,7 @@ namespace CavesOfOoo.Core
                         .AsRecipe(PackRecipeCategory.EquipmentWork, InventoryPart.GetUnitDisplayName(weapon), "",
                             effects: string.IsNullOrEmpty(preview.Details) ? null : "Replacement binding\n" + preview.Details,
                             highlights: preview.Highlights?.Select(highlight => highlight + " (binding)").ToArray(),
-                            purpose: "Replace this weapon's binding.");
+                            purpose: "Replace this weapon's binding.").WithRecipePartner(replacement);
                 }
                 return true;
             }

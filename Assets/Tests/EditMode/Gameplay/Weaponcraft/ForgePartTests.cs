@@ -72,13 +72,13 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
         // ════════════════ IsNearForge — adjacency box ════════════════
 
         [Test]
-        public void IsNearForge_SameCell_True()
+        public void IsNearForge_SameCell_False()
         {
             var factory = CreateFactory();
             var actor = CreateActor();
             var zone = MakeZone(actor, factory, "TinkersForge", 0, 0);
 
-            Assert.IsTrue(ForgePart.IsNearForge(actor, zone));
+            Assert.IsFalse(ForgePart.IsNearForge(actor, zone));
         }
 
         [Test]

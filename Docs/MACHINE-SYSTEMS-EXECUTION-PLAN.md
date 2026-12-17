@@ -1,3 +1,7 @@
+## December 16 · Craft with an ingredient
+
+[Craft with](Verification/MachineSystems/CraftWith20261216/README.md) builds on nearby-stock hints 4083da85b. The item menu opens a filtered view without writing knowledge. Keep separate the selected unit, other quoted ingredients, and any directions to use a supply box. See linked receipt for controls, private Mac, isolated save checks and remaining boundaries. Public Mac and unrelated cooking work unchanged.
+
 ## December 16 · Finding nearby ingredients
 
 Verified recipe hints at Sill, split stock, two unmerged clay lots and one stored nozzle through Continue. 1,222 focused passes, one optional generator skipped, private Mac only. Next add Craft with from owned ingredients. Clarify the header weight and box directions in the same interface. [Play record and screenshots](Verification/MachineSystems/CampRecipeHints20261216/README.md)

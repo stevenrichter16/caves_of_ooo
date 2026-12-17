@@ -1104,6 +1104,317 @@ namespace CavesOfOoo.Tests
             finally { MaterialReactionResolver.Factory = oldMaterialFactory; }
         }
 
+        int CraftWithOption(Entity input)
+        {
+            Set("_panel", 1);
+            Call("Rebuild");
+            var display = InventoryScreenData.Build(Player).Categories.SelectMany(c => c.Items).Single(d => d.Item == input);
+            Call("OpenItemActionPopup", display);
+            var actions = (IList)Field(Get("_itemActionPopup"), "Actions");
+            return actions.Cast<object>().ToList().FindIndex(a => (string)Field(a, "Label") == "Craft with");
+        }
+
+        List<InventoryAction> FocusIngredient(Entity input)
+        {
+            int index = CraftWithOption(input);
+            Assert.GreaterOrEqual(index, 0, "Open Craft with from the real item menu.");
+            Call("ExecuteItemAction", index);
+            Assert.AreEqual(4, Get("_panel"));
+            Assert.False(UI.ConsumePendingEverydayTurn());
+            return ((IList)Get("_craftRows")).Cast<object>().Select(row => Field(row, "RecipeAction") as InventoryAction)
+                .Where(a => a != null).ToList();
+        }
+
+        void CraftFocused(string id)
+        {
+            int row = ((IList)Get("_craftRows")).Cast<object>().ToList()
+                .FindIndex(r => (Field(r, "RecipeAction") as InventoryAction)?.RecipeId == id);
+            Assert.GreaterOrEqual(row, 0, id);
+            Set("_craftCursorIndex", row);
+            Call("ExecutePackRecipe", KeyCode.Return);
+        }
+
+        [Test]
+        public void CraftWithTimberShowsEveryHandProductAndCanMakeOneWithoutReadingTheBook()
+        {
+            var old = SeedPart.Factory;
+            try
+            {
+                SeedPart.Factory = Factory;
+                Player.AddPart(new RecipeKnowledgePart());
+                var wood = Carry("SalvagedTimber", 2);
+                var actions = FocusIngredient(wood);
+                var ids = actions.Select(a => a.RecipeId).ToArray();
+                CollectionAssert.IsSubsetOf(new[] { "shape_haft", "make_camp_guard", "make_camp_pump_intake", "make_camp_box", "make_wooden_chest", "make_wooden_hoe" }, ids);
+                CollectionAssert.DoesNotContain(ids, "make_clay_flask");
+                Assert.True(actions.Single(a => a.RecipeId == "make_wooden_chest").IsDisabled);
+                CraftFocused("shape_haft");
+                Assert.True(UI.ConsumePendingEverydayTurn());
+                Assert.AreEqual(1, wood.GetPart<StackerPart>().StackCount);
+                Assert.AreEqual(1, Inventory.Objects.Count(i => i.BlueprintName == "FieldHaftComponent"));
+                Assert.False(Player.GetPart<RecipeKnowledgePart>().Knows("shape_haft"));
+            }
+            finally { SeedPart.Factory = old; }
+        }
+
+        [Test]
+        public void CraftWithClayKeepsStationRecipeVisibleButCannotUseForgeUnderfoot()
+        {
+            Assert.True(Zone.MoveEntity(Station, 10, 10));
+            var clay = Carry("FireClay", 1);
+            var actions = FocusIngredient(clay);
+            Assert.True(actions.Single(a => a.RecipeId == "make_tonic_flask").IsDisabled);
+            CraftFocused("make_tonic_flask");
+            Assert.True(Inventory.Contains(clay));
+            Assert.False(UI.ConsumePendingEverydayTurn());
+        }
+
+        [Test]
+        public void CraftWithIgnoresUnderfootForgeEvenWhenItPrecedesADiagonalAlternative()
+        {
+            Assert.True(Zone.MoveEntity(Station, 10, 10));
+            Assert.Null(StationQuery.Resolve(Player, Zone, "forge"));
+            var other = Item("TinkersForge");
+            Assert.True(Zone.AddEntity(other, 11, 11));
+            Assert.AreSame(other, StationQuery.Resolve(Player, Zone, "forge"));
+            Assert.False(StationQuery.Near(Player, Station, Zone, "forge"));
+            Assert.True(StationQuery.Near(Player, other, Zone, "forge"));
+        }
+
+        [TestCase("Owned")]
+        [TestCase("QuestItem")]
+        [TestCase("NoTake")]
+        public void CraftWithDoesNotOfferEncumberedInputs(string tag)
+        {
+            var wood = Carry("SalvagedTimber");
+            wood.SetTag(tag);
+            Assert.AreEqual(-1, CraftWithOption(wood));
+        }
+
+        [Test]
+        public void CraftWithSecondaryClayOffersOnlyItsToolsAndPaysTheSelectedStack()
+        {
+            var clay = Carry("FireClay", 1);
+            foreach (var cell in Zone.Cells) cell.IsVisible = cell.Explored = true;
+            Set("_inventoryQuery", "clay");
+            var actions = FocusIngredient(clay);
+            var ids = actions.Select(a => a.RecipeId).ToArray();
+            CollectionAssert.IsSubsetOf(new[] { "make_tonic_flask", "make_clay_flask", "make_hearth_nozzle", "make_hand_pump", "make_steam_condenser" }, ids);
+            CollectionAssert.DoesNotContain(ids, "make_hand_sieve");
+            Assert.False(actions.Single(a => a.RecipeId == "make_steam_condenser").IsDisabled);
+            CraftFocused("make_steam_condenser");
+            Assert.True(UI.ConsumePendingEverydayTurn());
+            Assert.False(Inventory.Contains(clay));
+            Assert.AreEqual(1, Iron.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(1, Inventory.Objects.Count(i => i.BlueprintName == "SteamCondenser"));
+            Call("RefreshAfterPackRecipe");
+            Assert.AreEqual(1, Get("_panel"), "Last unit gone, return to the pack.");
+            Assert.AreEqual("", Get("_inventoryQuery"));
+            Assert.AreSame(Inventory.Objects.Single(i => i.BlueprintName == "SteamCondenser"), Call("CurrentActionContext"));
+        }
+
+        [TestCase(0, 1)] [TestCase(0, -1)] [TestCase(-1, 0)] [TestCase(1, 0)]
+        [TestCase(1, 1)] [TestCase(-1, 1)] [TestCase(1, -1)] [TestCase(-1, -1)]
+        public void CraftWithNeighborThenForgeMovesUnderfootBeforeConfirmation(int dx, int dy)
+        {
+            if (dx != 1 || dy != 0) Assert.True(Zone.MoveEntity(Station, 10 + dx, 10 + dy));
+            var clay = Carry("FireClay", 1);
+            Assert.False(FocusIngredient(clay).Single(a => a.RecipeId == "make_tonic_flask").IsDisabled);
+            Assert.True(Zone.MoveEntity(Station, 10, 10));
+            CraftFocused("make_tonic_flask");
+            Assert.False(UI.ConsumePendingEverydayTurn());
+            Assert.True(Inventory.Contains(clay));
+            Assert.False(Inventory.Objects.Any(i => i.BlueprintName == "TonicFlask"));
+        }
+
+        [Test]
+        public void CraftWithLateClaimCannotSpendTimberOrTeachRecipes()
+        {
+            var wood = Carry("SalvagedTimber", 6);
+            var prior = SeedPart.Factory;
+            try
+            {
+                SeedPart.Factory = Factory;
+                Assert.False(FocusIngredient(wood).Single(a => a.RecipeId == "make_wooden_chest").IsDisabled);
+            }
+            finally { SeedPart.Factory = prior; }
+            wood.SetTag("Owned");
+            CraftFocused("make_wooden_chest");
+            Assert.False(UI.ConsumePendingEverydayTurn());
+            Assert.AreEqual(6, wood.GetPart<StackerPart>().StackCount);
+            Assert.False(Inventory.Objects.Any(i => i.BlueprintName == "BaseChest"));
+        }
+
+        [Test]
+        public void CraftWithDoesNotPromoteBorrowedOrReservedSupplies()
+        {
+            var loan = Carry("SalvagedTimber");
+            loan.AddPart(new RentalPart());
+            var claimed = Carry("FireClay");
+            claimed.AddPart(new ReserveYieldPart());
+            Assert.AreEqual(-1, CraftWithOption(loan));
+            Assert.AreEqual(-1, CraftWithOption(claimed));
+        }
+
+        [Test]
+        public void CraftWithBackReturnsToPackAndNormalRecipeKnowledge()
+        {
+            Player.AddPart(new RecipeKnowledgePart());
+            var wood = Carry("SalvagedTimber");
+            Set("_inventoryQuery", "timber");
+            Assert.True(FocusIngredient(wood).Any(a => a.RecipeId == "make_hand_sieve"));
+            Call("ReturnFromCraftWith");
+            Assert.AreEqual("timber", Get("_inventoryQuery"));
+            Assert.AreEqual(1, Get("_panel"));
+            Assert.AreEqual(2, wood.GetPart<StackerPart>().StackCount);
+            Assert.False(UI.ConsumePendingEverydayTurn());
+            Set("_panel", 4);
+            OpenRecipes();
+            Assert.IsEmpty((IList)Get("_craftRows"));
+        }
+
+        [TestCase("FireMoss")] [TestCase("SparkRoot")] [TestCase("FrostLichen")]
+        public void CraftWithCartridgeChoosesOnlyItsOwnTrapLoad(string blueprint)
+        {
+            var trap = Item("SpringTrap");
+            Assert.True(Inventory.AddObject(trap));
+            var cartridge = Carry(blueprint);
+            Carry(blueprint == "FireMoss" ? "SparkRoot" : "FireMoss");
+            var actions = FocusIngredient(cartridge);
+            var load = actions.Single(a => a.RecipeId == "LoadSpringTrap");
+            Assert.False(load.IsDisabled);
+            Assert.That(load.Command, Does.EndWith(blueprint));
+            CraftFocused("LoadSpringTrap");
+            Assert.True(UI.ConsumePendingEverydayTurn());
+            Assert.AreEqual(1, cartridge.GetPart<StackerPart>().StackCount);
+        }
+
+        [Test]
+        public void CraftWithFoodIgnoresHeatUnderfootAndChecksTheSpecificAdjacentFireAgain()
+        {
+            var previous = MaterialReactionResolver.Factory;
+            try
+            {
+                MaterialReactionResolver.Factory = Factory;
+                var fruit = Carry("Starapple");
+                var fire = Item("SpreadCookingCoals");
+                fire.GetPart<FuelPart>().MaxFuel = 50;
+                fire.GetPart<FuelPart>().FuelMass = 25;
+                fire.GetPart<ThermalPart>().Temperature = 500;
+                Assert.True(Zone.AddEntity(fire, 10, 10));
+                Assert.True(FocusIngredient(fruit).Single(a => a.RecipeId == "cook:Starapple").IsDisabled);
+                Assert.True(Zone.MoveEntity(fire, 9, 11));
+                Zone.GetEntityCell(fire).IsVisible = Zone.GetEntityCell(fire).Explored = true;
+                Assert.False(FocusIngredient(fruit).Single(a => a.RecipeId == "cook:Starapple").IsDisabled);
+                Assert.True(Zone.MoveEntity(fire, 10, 10));
+                CraftFocused("cook:Starapple");
+                Assert.False(UI.ConsumePendingEverydayTurn());
+                Assert.AreEqual(2, fruit.GetPart<StackerPart>().StackCount);
+                Assert.AreEqual(25, fire.GetPart<FuelPart>().FuelMass);
+            }
+            finally { MaterialReactionResolver.Factory = previous; }
+        }
+
+        [TestCase("make_hand_pump")] [TestCase("make_hand_sieve")] [TestCase("make_cargo_sled")]
+        [TestCase("make_hand_bellows")] [TestCase("make_field_haft_bellows")]
+        [TestCase("make_hearth_nozzle")] [TestCase("make_discharge_rod")] [TestCase("make_steam_condenser")]
+        public void CraftWithFindsEveryInputOfBenchToolsWithoutAStation(string id)
+        {
+            var recipe = MaterialProcessRegistry.Get(id);
+            Assert.True(Zone.MoveEntity(Station, 5, 5));
+            foreach (var blueprint in recipe.AdditionalInputBlueprints.Prepend(recipe.SourceBlueprint))
+            {
+                var item = Inventory.Objects.FirstOrDefault(i => i.BlueprintName == blueprint) ?? Carry(blueprint, 1);
+                var actions = FocusIngredient(item);
+                Assert.That(actions.Any(a => a.RecipeId == id), Is.True, id + " / " + blueprint);
+                Assert.That(actions.Where(a => a.RecipeId == id).All(a => a.IsDisabled), Is.True);
+            }
+        }
+
+        [Test]
+        public void CraftWithGroveRedDoesNotPromiseMendingFromAToxicIngredient()
+        {
+            var herb = Carry("GroveRed");
+            var actions = FocusIngredient(herb);
+            Assert.False(actions.Any(a => a.RecipeId == "brew:brew_mending"));
+            Assert.True(actions.Any(a => a.RecipeId.StartsWith("brew:")));
+        }
+
+        [Test]
+        public void CraftWithWeaponCombinationOpensTheHandPickerWithoutSpendingOrMarking()
+        {
+            Assert.True(Zone.MoveEntity(Station, 6, 4));
+            Assert.True(FocusIngredient(Steel).Any(a => a.RecipeId == "forge:assembly"));
+            CraftFocused("forge:assembly");
+            Assert.AreEqual("Forge", Get("_craftingMode").ToString());
+            Assert.AreEqual(Row(Steel), Get("_craftCursorIndex"));
+            Assert.False(CraftingMarkPart.IsMarked(Steel));
+            Assert.False(UI.ConsumePendingEverydayTurn());
+        }
+
+        [Test]
+        public void CraftWithAnvilMustBeNearbyOnAnotherTile()
+        {
+            var anvil = Item("SmithAnvil");
+            Assert.True(Zone.AddEntity(anvil, 10, 10));
+            Assert.Null(StationQuery.Resolve(Player, Zone, "anvil-dressing"));
+            Assert.True(Zone.MoveEntity(anvil, 9, 9));
+            Assert.AreSame(anvil, StationQuery.Resolve(Player, Zone, "anvil-dressing"));
+            Assert.True(Zone.MoveEntity(anvil, 8, 10));
+            Assert.Null(StationQuery.Resolve(Player, Zone, "anvil-dressing"));
+        }
+
+        [TestCase(0, 0, false)] [TestCase(2, 0, false)]
+        [TestCase(1, 1, true)] [TestCase(-1, 0, true)]
+        public void CraftWithVillageOvenRequiresAnotherAdjacentTile(int dx, int dy, bool allowed)
+        {
+            var oldFactory = MaterialReactionResolver.Factory;
+            var oldActive = SettlementRuntime.ActiveZone;
+            try
+            {
+                MaterialReactionResolver.Factory = Factory;
+                Zone.ZoneID = SettlementSiteDefinitions.StartingVillageZoneId;
+                var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
+                manager.SetActiveZone(Zone);
+                SettlementRuntime.ActiveZone = Zone;
+                var (x, y, _) = WorldMap.FromZoneID(Zone.ZoneID);
+                const string siteId = SettlementSiteDefinitions.VillageOvenSiteId;
+                var site = manager.SettlementManager.GetOrCreateSettlement(Zone.ZoneID, manager.WorldMap.GetPOI(x, y)).GetSite(siteId);
+                site.Stage = RepairStage.StableRepair;
+                var oven = Item("Oven");
+                oven.Properties["SettlementId"] = Zone.ZoneID;
+                oven.Properties["SettlementSiteId"] = siteId;
+                oven.AddPart(new OvenSitePart { SettlementId = Zone.ZoneID, SiteId = siteId });
+                Assert.True(Zone.AddEntity(oven, 10 + dx, 10 + dy));
+                foreach (var cell in Zone.Cells) cell.Explored = cell.IsVisible = true;
+                var fish = Carry("LakePerch", 1);
+                Assert.AreEqual(allowed, !FocusIngredient(fish).Single(a => a.RecipeId == "cook:LakePerch").IsDisabled);
+                CraftFocused("cook:LakePerch");
+                Assert.AreEqual(allowed, UI.ConsumePendingEverydayTurn());
+                Assert.AreEqual(!allowed, Inventory.Contains(fish));
+                Assert.AreEqual(allowed ? 1 : 0, Inventory.Objects.Count(i => i.BlueprintName == "RoastedLakePerch"));
+            }
+            finally { MaterialReactionResolver.Factory = oldFactory; SettlementRuntime.ActiveZone = oldActive; }
+        }
+
+        [Test]
+        public void CraftWithPaysSecondSeparateClayWithoutSubstitutingAnEarlierStack()
+        {
+            foreach (var cell in Zone.Cells) cell.Explored = cell.IsVisible = true;
+            var first = Carry("FireClay", 1);
+            var second = Item("FireClay");
+            second.GetPart<PhysicsPart>().InInventory = Player;
+            Inventory.Objects.Add(second);
+            var selected = StringComparer.Ordinal.Compare(first.ID, second.ID) < 0 ? second : first;
+            var keep = selected == first ? second : first;
+            Assert.False(FocusIngredient(selected).Single(a => a.RecipeId == "make_steam_condenser").IsDisabled);
+            CraftFocused("make_steam_condenser");
+            Assert.True(UI.ConsumePendingEverydayTurn());
+            Assert.True(Inventory.Contains(keep));
+            Assert.False(Inventory.Contains(selected));
+            Assert.AreEqual(1, Inventory.Objects.Count(i => i.BlueprintName == "SteamCondenser"));
+        }
+
         void OpenRecipes()
         {
             SwitchToRecipes();

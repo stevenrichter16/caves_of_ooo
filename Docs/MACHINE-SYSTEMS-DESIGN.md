@@ -1,3 +1,7 @@
+## December 16 · Craft with an ingredient
+
+Ingredient discovery is a view over existing recipe actions and definitions. Any recipe may have a second input or receiver. Keep that identity through confirmation. Offered stock in a different box is an alternative. It cannot pay for this selection. Forge, still, anvil and frame work needs a working neighboring station. The actor's own cell does not count. Direct hand work keeps its existing costs. See [Craft with](Verification/MachineSystems/CraftWith20261216/README.md).
+
 ## December 16 · Finding nearby ingredients
 
 For eight cold-work recipes, show the source box only when visible, permitted and in reach. A direct suggestion requires a valid material plan and a destination. Keep distinct inventories separate. Compare passive trade value independently of its position in old saves while preserving event order and provenance. [Play record and screenshots](Verification/MachineSystems/CampRecipeHints20261216/README.md)

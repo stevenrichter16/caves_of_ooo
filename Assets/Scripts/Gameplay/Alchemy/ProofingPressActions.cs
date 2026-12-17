@@ -92,6 +92,7 @@ namespace CavesOfOoo.Core
                         "Spends one " + ingredient + ". Each coat later proofs one garment against " + element.Label + ": +" + ProofingRules.CoatAmount + " " + element.Label + " resistance for " + ProofingRules.CoatTurns + " worn turns, and it blunts " + element.Status + ". No fire or workbench needed." + seenNote,
                         '\0', 15, time: ActionTime.OneAction).AsRecipe(PackRecipeCategory.AlchemySupplies, liquid.DisplayName,
                             highlights: highlights, purpose: purpose, recipeId: "proofing:" + element.Id);
+                    row.WithRecipePartner(receiver.Vessel);
                     if (receivers.Length == 1) continue;
                     // Recipes list several ingredients together. Keep the short label up front
                     // and distinguish repeated marks even when their fill levels differ.

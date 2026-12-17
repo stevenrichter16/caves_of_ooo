@@ -169,7 +169,7 @@ namespace CavesOfOoo.Rendering
             if (_state != null)
             {
                 int hard = PlayerEntity?.GetPart<InventoryPart>()?.MaxWeight ?? -1;
-                string summary = DensePack ? "Weight " + _state.CarriedWeight + " lb   Hard " + (hard < 0 ? "unlimited" : hard.ToString())
+                string summary = DensePack || _panel == PANEL_CRAFTING && hard >= 0 ? "Weight " + _state.CarriedWeight + " lb   Hard " + (hard < 0 ? "unlimited" : hard.ToString())
                     + "   Soft " + _state.MaxCarryWeight + "   Drams " + _state.Drams + "   Ink " + _state.Ink
                     : "Weight " + _state.CarriedWeight + "/" + _state.MaxCarryWeight + " lb   Drams " + _state.Drams + "   Ink " + _state.Ink;
                 LLabel(DensePack ? new Rect(230, 16, width - 254, 44) : new Rect(630, 28, 626, 24),
@@ -489,7 +489,8 @@ namespace CavesOfOoo.Rendering
             }
             else if (pad) hint = "D-pad: browse  A: select  X: commands  B: back  Y: mode  LB/RB: mode  LT+RT: details";
             else if (_panel == PANEL_CRAFTING) hint = _craftingMode == CraftingMode.Recipes
-                ? "Arrows: browse   Enter: make   F/B/P: subtab   Tab: next panel   F1: details   Esc: close"
+                ? "Arrows: browse   Enter: " + (PackRecipeAtBox ? "directions" : "select")
+                    + "   F/B/P: subtab   Tab: next panel   F1: details   Esc: " + (_craftWithItem == null ? "close" : "back")
                 : "Space: pick   Enter: craft   F/B/P: subtab   C: clear   Tab: next panel   F1: details   Esc: close";
             else if (_panel == PANEL_LOADOUTS) hint = "Arrows: browse   Enter: actions   S: save   1/2: use A/B   Tab: next   F1: details   Esc: close";
             else if (_panel == PANEL_TINKERING) hint = "Enter: select   B/M: build/mod   Tab: next   F1: details   Esc: close";

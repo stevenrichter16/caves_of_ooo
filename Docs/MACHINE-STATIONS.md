@@ -12,12 +12,12 @@ Three independent 3x3 scans decided whether an actor could use a machine: `Forge
 
 Stations are found by what a Part provides, not by its concrete type (`Assets/Scripts/Gameplay/Stations/`):
 
-- `IStationCapability { Kinds, Reach, Readiness }` on a Part: `ForgePart` provides `forge` and `cold-work` (strict, reach 1), `AlchemyStillPart` provides `still` (presence only, reach 1).
+- `IStationCapability { Kinds, Reach, Readiness }` on a Part: `ForgePart` provides `forge` and `cold-work` (strict, reach 1), `AlchemyStillPart` provides `still` (strict, reach 1).
 - `StationReadiness.Evaluate(owner, zone, kind, out code)`: the forge's strict clauses moved verbatim (current zone; a placed owner whose cell round-trips; exactly one parented provider of the
   kind; no repair fault; not hauled; not harvested away; not destroyed), then every `IStationReadinessGuard` Part on the owner. `ForgePart` is itself the guard that carries the rig-payload clause, so the
   generic Part no longer names the rig from the receipt. Stable codes: `stale-zone`, `cell-mismatch`, `no-provider`, `two-providers`, `faulted`, `hauled`, `harvested`, `destroyed`, plus guard codes (`rig-payload`).
 - `StationQuery.Resolve / Near / NearPresence / Collect`: one scan order (dx outer, dy inner, then the cell's object order) so existing tie-breaking is unchanged; `Collect` lists unready stations with
-  their block code (the basis for a future "blocked because" row); `NearPresence` keeps the still's older rule bit-for-bit.
+  their block code (the basis for a future "blocked because" row); `NearPresence` remains available to presence-only providers. For crafting, skip the cell occupied by the actor. All eight neighbors are eligible.
 - `StationAccess.Allowed`: the permission seam. It loops `IStationAccessGuard` Parts on the station; with none present it allows, so every shipped station keeps its open, communal behaviour. Enforcement
   (terms, fees, gifts) is a later slice after its independent design critique.
 - `StationReceipt.Begin`: the forge's receipt generalised. Access is asked before any claim; the exact station is retained through the commit callbacks (a station that moves, fouls or is replaced refuses the
@@ -25,7 +25,11 @@ Stations are found by what a Part provides, not by its concrete type (`Assets/Sc
 
 `ForgeWorkReceipt` and `AlchemyStillPart.IsNearStill` are now one-line forwards. `WorldAudioWork.Forge` is deliberately not migrated (it answers a different question).
 
-## Evidence (native)
+## December 16 · Crafting station reach
+
+The [ingredient menu](Verification/MachineSystems/CraftWith20261216/README.md) changed two assumptions of the original parity checks below. Standing on the forge, still, anvil or seed frame does not qualify. A broken, destroyed or hauled still no longer qualifies even for simpler work. A working diagonal station remains valid. Single hand operations retain their own rules. Village ovens and open fires use the cooking service, with a specific neighboring heat source selected in Craft with.
+
+## Original evidence (native)
 
 - The legacy `Ready`, `Near`, `Resolve` and `IsNearStill` are copied into `StationQueryParityTests` as ORACLES (internal helpers reached by reflection) and compared with the contract over 13 station states
   (ready, faulted, repaired, hauled, harvested, unharvested, gone, hp0, two forge parts, no forge part, rig good, rig bad, forge-and-still) at 25 offsets each (325 layouts), plus two adjacent forges in scan order,
@@ -38,5 +42,5 @@ Stations are found by what a Part provides, not by its concrete type (`Assets/Sc
 ## Limits and next
 
 - The rig's disabled row is done on top of the S3 mechanism (see [MACHINE-ACTION-ROWS.md](MACHINE-ACTION-ROWS.md)): beside a rig that is not ready, "work at the rig" is listed dimmed with the reason.
-- `MineralPreparationPart` and `BrewReagentsCommand` still use the weaker presence check; moving every station user onto the receipt is slice S9, whose first step is a probe table (some of its named users already use the receipt).
+- `MineralPreparationPart` and `BrewReagentsCommand` do not universally retain an exact station through commit; moving every station user onto the receipt is slice S9, whose first step is a probe table (some of its named users already use the receipt).
 - A `StationPart` for new benches and a "works here" reader line come with the work-kind table (S13).

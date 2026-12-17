@@ -12,7 +12,7 @@ namespace CavesOfOoo.Tests
 {
     /// <summary>
     /// Station contract (Docs/MACHINE-STATIONS.md, S4). The legacy ForgeWorkReceipt.Ready/Near/Resolve and AlchemyStillPart.IsNearStill are copied here verbatim as ORACLES and
-    /// compared with the capability-based contract over a truth table of layouts, so replacing the scans changed no behaviour. Internal helpers the oracle needs are reached by reflection.
+    /// compared with the capability-based contract over a truth table of layouts, with the deliberate same-cell exception for crafting. Internal helpers the oracle needs are reached by reflection.
     /// </summary>
     public sealed class StationQueryParityTests
     {
@@ -108,7 +108,7 @@ namespace CavesOfOoo.Tests
 
         // ── the truth table ──
 
-        [Test] public void ReadinessNearAndResolveMatchTheLegacyCodeOverTheWholeTable()
+        [Test] public void CraftingStationsKeepReadinessAndRequireAnotherTileOverTheWholeTable()
         {
             int cases = 0;
             foreach (string state in States)
@@ -118,8 +118,9 @@ namespace CavesOfOoo.Tests
                     var s = Station(state); Assert.True(z.AddEntity(s, 10 + dx, 10 + dy));
                     string where = state + " @" + dx + "," + dy;
                     Assert.AreEqual(Legacy.Ready(s, z), StationReadiness.Evaluate(s, z, "forge", out _), "Ready " + where);
-                    Assert.AreEqual(Legacy.Near(a, s, z), StationQuery.Near(a, s, z, "forge"), "Near " + where);
-                    Assert.AreSame(Legacy.Resolve(a, z), StationQuery.Resolve(a, z, "forge"), "Resolve " + where); cases++;
+                    bool sameCell = dx == 0 && dy == 0;
+                    Assert.AreEqual(!sameCell && Legacy.Near(a, s, z), StationQuery.Near(a, s, z, "forge"), "Near " + where);
+                    Assert.AreSame(sameCell ? null : Legacy.Resolve(a, z), StationQuery.Resolve(a, z, "forge"), "Resolve " + where); cases++;
                 }
             Assert.GreaterOrEqual(cases, 300);
         }
@@ -131,10 +132,12 @@ namespace CavesOfOoo.Tests
             Assert.Greater(ready, 2); Assert.Greater(refused, 5);
         }
 
-        [Test] public void ActorOnTheStationCellAndActorsOutsideTheZoneMatch()
+        [Test] public void ActorOnTheStationCellAndActorsOutsideTheZoneCannotWork()
         {
             var s = Station("ready"); Assert.True(zone.AddEntity(s, 10, 10));
-            Assert.AreEqual(Legacy.Near(actor, s, zone), StationQuery.Near(actor, s, zone, "forge"));
+            Assert.True(Legacy.Near(actor, s, zone));
+            Assert.False(StationQuery.Near(actor, s, zone, "forge"));
+            Assert.Null(StationQuery.Resolve(actor, zone, "forge"));
             var stranger = scope.Factory.CreateEntity("Player"); stranger.ID = "stranger";   // never placed in any zone
             Assert.AreEqual(Legacy.Near(stranger, s, zone), StationQuery.Near(stranger, s, zone, "forge")); Assert.AreSame(Legacy.Resolve(stranger, zone), StationQuery.Resolve(stranger, zone, "forge"));
             var other = new Zone("Overworld.2.2.0"); var elsewhere = scope.Factory.CreateEntity("Player"); other.AddEntity(elsewhere, 3, 3);
@@ -156,25 +159,32 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(Legacy.Resolve(actor, zone), StationQuery.Resolve(actor, zone, "forge"));
         }
 
-        // ── the still keeps its presence-only rule ──
+        // A still for crafting must be both beside the actor and working.
 
-        [Test] public void StillPresenceOnlyMatchesTheLegacyScanOverTheTable()
+        [Test] public void StillRequiresADistinctNeighborOverTheTable()
         {
             for (int dx = -2; dx <= 2; dx++) for (int dy = -2; dy <= 2; dy++)
             {
                 var z = new Zone("Overworld.1.1.0"); var a = scope.Factory.CreateEntity("Player"); z.AddEntity(a, 10, 10);
                 var still = scope.Factory.CreateEntity("AlchemyStill"); z.AddEntity(still, 10 + dx, 10 + dy);
-                Assert.AreEqual(Legacy.IsNearStill(a, z), AlchemyStillPart.IsNearStill(a, z), "still @" + dx + "," + dy);
+                Assert.AreEqual((dx != 0 || dy != 0) && Legacy.IsNearStill(a, z), AlchemyStillPart.IsNearStill(a, z), "still @" + dx + "," + dy);
             }
             Assert.False(AlchemyStillPart.IsNearStill(null, zone)); Assert.False(AlchemyStillPart.IsNearStill(actor, null));
         }
 
-        [Test] public void StillPresenceOnlyKeepsItsLegacyLeniency()
+        [Test] public void StillRejectsDamagedOrHauledWorksitesAndFindsAnotherNeighbor()
         {
-            // a still with a repair fault, hauled and half-destroyed is STILL near: presence only, no readiness (the older rule is preserved on purpose)
-            var still = scope.Factory.CreateEntity("AlchemyStill"); still.AddPart(new RepairablePart { Repaired = false }); still.AddPart(new DraggedPart()); still.AddPart(new DestructiblePart { HP = 0 });
-            Assert.True(zone.AddEntity(still, 11, 10)); Assert.True(Legacy.IsNearStill(actor, zone)); Assert.True(AlchemyStillPart.IsNearStill(actor, zone));
-            Assert.False(StationQuery.Near(actor, still, zone, "still"), "the strict contract would refuse it; PresenceOnly is the legacy choice, kept until a later slice proves it unreachable");
+            var still = scope.Factory.CreateEntity("AlchemyStill");
+            Assert.True(zone.AddEntity(still, 11, 10));
+            Assert.True(AlchemyStillPart.IsNearStill(actor, zone));
+            still.AddPart(new DestructiblePart { HP = 0 });
+            Assert.False(AlchemyStillPart.IsNearStill(actor, zone));
+            var other = scope.Factory.CreateEntity("AlchemyStill");
+            Assert.True(zone.AddEntity(other, 11, 11));
+            Assert.True(AlchemyStillPart.IsNearStill(actor, zone));
+            Assert.AreSame(other, StationQuery.Resolve(actor, zone, "still"));
+            other.AddPart(new DraggedPart());
+            Assert.False(AlchemyStillPart.IsNearStill(actor, zone));
         }
 
         [Test] public void AForgeIsNotAStillAndAStillIsNotAForge()
@@ -316,13 +326,13 @@ namespace CavesOfOoo.Tests
             string root = UnityEngine.Application.dataPath + "/Scripts/Gameplay/";
             string forge = System.IO.File.ReadAllText(root + "Weaponcraft/ForgeWorkReceipt.cs"), still = System.IO.File.ReadAllText(root + "Alchemy/AlchemyStillPart.cs");
             Assert.That(forge, Does.Not.Contain("for (int dx"), "ForgeWorkReceipt must not carry its own 3x3 scan"); Assert.That(still, Does.Not.Contain("for (int dx"), "AlchemyStillPart must not carry its own 3x3 scan");
-            Assert.That(forge, Does.Contain("StationQuery.Resolve")); Assert.That(still, Does.Contain("StationQuery.NearPresence"));
+            Assert.That(forge, Does.Contain("StationQuery.Resolve")); Assert.That(still, Does.Contain("StationQuery.Resolve"));
         }
 
         [Test] public void ShippedStationsAdvertiseTheirKinds()
         {
             var forge = scope.Factory.CreateEntity("TinkersForge").GetPart<ForgePart>(); CollectionAssert.AreEqual(new[] { "forge", "cold-work" }, forge.Kinds); Assert.AreEqual(ReadinessMode.Strict, forge.Readiness); Assert.AreEqual(1, forge.Reach);
-            var still = scope.Factory.CreateEntity("AlchemyStill").GetPart<AlchemyStillPart>(); CollectionAssert.AreEqual(new[] { "still" }, still.Kinds); Assert.AreEqual(ReadinessMode.PresenceOnly, still.Readiness);
+            var still = scope.Factory.CreateEntity("AlchemyStill").GetPart<AlchemyStillPart>(); CollectionAssert.AreEqual(new[] { "still" }, still.Kinds); Assert.AreEqual(ReadinessMode.Strict, still.Readiness);
         }
     }
 }

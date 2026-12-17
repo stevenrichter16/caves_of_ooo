@@ -13,13 +13,14 @@ namespace CavesOfOoo.Core
             return cell != null && actor.SpatialZone == zone && cell.Objects.Contains(actor) && cell.ParentZone == zone && zone.GetCell(cell.X, cell.Y) == cell;
         }
 
-        /// <summary>The first ready provider of <paramref name="kind"/> in the actor's 3x3, in the legacy scan order, or null.</summary>
+        /// <summary>The first ready provider of <paramref name="kind"/> in the eight neighboring cells, in the legacy scan order, or null.</summary>
         public static Entity Resolve(Entity actor, Zone zone, string kind)
         {
             if (actor == null || zone == null) return null;
             var at = zone.GetEntityCell(actor); if (at == null || actor.SpatialZone != zone || !StationReadiness.CurrentZone(zone)) return null;
             for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
             {
+                if (dx == 0 && dy == 0) continue;
                 var cell = zone.GetCell(at.X + dx, at.Y + dy); if (cell == null) continue;
                 foreach (var owner in cell.Objects) if (StationReadiness.Evaluate(owner, zone, kind, out _)) return owner;
             }
@@ -31,11 +32,11 @@ namespace CavesOfOoo.Core
         {
             if (!ActorPlaced(actor, zone) || !StationReadiness.Evaluate(owner, zone, kind, out _)) return false;
             var provider = StationReadiness.Provider(owner, kind, out _);
-            return provider != null && SpatialQuery.Distance(zone, actor, owner) <= provider.Reach;
+            int distance = SpatialQuery.Distance(zone, actor, owner);
+            return provider != null && distance > 0 && distance <= provider.Reach;
         }
 
-        /// <summary>The older presence-only rule (the alchemy still): the actor's position is read directly and any object in the 3x3 that provides the kind counts.
-        /// No zone-current check and no readiness. Kept bit-for-bit so the still's behaviour is unchanged.</summary>
+        /// <summary>Legacy lookup for capabilities that explicitly use presence alone.</summary>
         public static bool NearPresence(Entity actor, Zone zone, string kind)
         {
             if (actor == null || zone == null) return false;
@@ -43,6 +44,7 @@ namespace CavesOfOoo.Core
             if (x < 0 || y < 0) return false;
             for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
             {
+                if (dx == 0 && dy == 0) continue;
                 Cell cell = zone.GetCell(x + dx, y + dy); if (cell == null) continue;
                 for (int i = 0; i < cell.Objects.Count; i++)
                 {
@@ -78,6 +80,7 @@ namespace CavesOfOoo.Core
             var at = zone.GetEntityCell(actor); if (at == null) return;
             for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
             {
+                if (dx == 0 && dy == 0) continue;
                 var cell = zone.GetCell(at.X + dx, at.Y + dy); if (cell == null) continue;
                 foreach (var owner in cell.Objects)
                 {

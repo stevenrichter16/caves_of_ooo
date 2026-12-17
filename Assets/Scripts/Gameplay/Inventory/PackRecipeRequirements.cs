@@ -18,6 +18,18 @@ namespace CavesOfOoo.Core
         private readonly Entity _actor;
         private readonly InventoryPart _pack;
         private readonly Entity _source;
+        private Entity _probe;
+        private bool _matches;
+
+        // Read the very same input predicates as the requirements pane. In
+        // discovery mode no stock is pooled, no quote is opened and no recipe is learned.
+        internal static bool UsesIngredient(EntityFactory factory, Entity actor, InventoryAction action, Entity item)
+        {
+            if (item == null || action?.RecipeId == null) return false;
+            var result = new PackRecipeRequirements(factory, actor, null) { _probe = item };
+            result.Read(action);
+            return result._matches;
+        }
 
         private PackRecipeRequirements(EntityFactory factory, Entity actor, Entity source)
         {
@@ -98,11 +110,15 @@ namespace CavesOfOoo.Core
         private void Item(string blueprint, int need = 1) =>
             Match(Name(blueprint), item => item.BlueprintName == blueprint, need);
 
-        private void Match(string label, Func<Entity, bool> match, int need = 1) =>
+        private void Match(string label, Func<Entity, bool> match, int need = 1)
+        {
+            if (_probe != null) { _matches |= match(_probe); return; }
             Add(label, need, Carries(match).Sum(item => (long)Units(item)));
+        }
 
         private void Selected(string blueprint, int need, Func<Entity, bool> acceptable)
         {
+            if (_probe != null) { _matches |= _probe.BlueprintName == blueprint && acceptable(_probe); return; }
             var candidates = Carries(item => item.BlueprintName == blueprint && acceptable(item)
                 && (_source == null || item == _source));
             Add(Name(blueprint), need, candidates.Select(Units).DefaultIfEmpty(0).Max());
@@ -195,6 +211,16 @@ namespace CavesOfOoo.Core
 
         private void ReadProcess(MaterialProcessDefinition process, InventoryAction action)
         {
+            if (_probe != null)
+            {
+                _matches = _probe.BlueprintName == process.SourceBlueprint
+                    ? MaterialProcessPlan.PermissionPart(_probe, process) != null
+                        && (process.Id != SiftableStockPart.ProcessId || _probe.HasPart<SiftableStockPart>())
+                    : process.AdditionalInputBlueprints.Contains(_probe.BlueprintName)
+                        && MaterialProcessTemplate.Capture(_factory, _probe.BlueprintName)?.Snapshot(_probe, true,
+                            allowClayStamp: _probe.BlueprintName == "FireClay") != null;
+                return;
+            }
             if (action.RecipeTool != null && action.RecipeAssistTool != null)
                 Tools.Add(action.RecipeTool.GetDisplayName() + " and " + action.RecipeAssistTool.GetDisplayName());
             else if (SeedFramePart.IsKnotflaxWork(process))
@@ -204,7 +230,7 @@ namespace CavesOfOoo.Core
                 string tool = process.WorkKind switch
                 {
                     "ForgeCold" when AnvilPointWorkReceipt.Supports(process) => "Working forge, or anvil and sound hammer",
-                    "ForgeCold" => "Working forge",
+                    "ForgeCold" => "Working forge or installed camp bench",
                     "HandCutting" => "Usable cutting tool",
                     "Screening" => "Sound hand sieve",
                     AlchemyStillPart.WorkKind => "Working alchemy still nearby",
@@ -274,7 +300,7 @@ namespace CavesOfOoo.Core
                 string advice = direct ? "Use this box to make the tool."
                     : _pack.MaxWeight >= 0 && (long)_pack.GetCarriedWeight() + wanted.Min(HandlingService.GetWeight) > _pack.MaxWeight
                         ? "Make room in your pack before taking supplies."
-                        : "Take the missing supplies before crafting here.";
+                        : "Take the missing supplies into your pack.";
                 Nearby.Add(($"{stock.DisplayName} ({bearing})", contents, advice, direct));
             }
             Nearby.Sort((a, b) => a.CanWork != b.CanWork ? b.CanWork.CompareTo(a.CanWork)
@@ -285,9 +311,18 @@ namespace CavesOfOoo.Core
         {
             var rule = BrewRuleRegistry.GetAllRules().FirstOrDefault(candidate => candidate.ID == id);
             if (rule == null) return;
+            var forbidden = Tags(rule.ForbidAny);
+            bool CanSupply(Entity item, string property)
+            {
+                var properties = item.GetPart<ReagentPart>()?.GetProperties();
+                return properties != null && properties.Any(p => p.Property == property)
+                    && !properties.Any(p => forbidden.Contains(p.Property, StringComparer.OrdinalIgnoreCase));
+            }
             foreach (string property in Tags(rule.RequireAll))
-                Match("Reagent with " + property, item => item.GetPart<ReagentPart>()?.GetProperties().Any(p => p.Property == property) == true);
-            if (BrewingService.NeedsVessel(rule.Form)) Add("Empty flask", 1, BrewingService.VesselCount(_actor));
+                Match("Reagent with " + property, item => CanSupply(item, property));
+            if (!BrewingService.NeedsVessel(rule.Form)) return;
+            if (_probe != null) _matches |= BrewingService.EmptyVessel(_probe);
+            else Add("Empty flask", 1, BrewingService.VesselCount(_actor));
         }
 
         private void ReadProofing(string id)
@@ -296,6 +331,11 @@ namespace CavesOfOoo.Core
             if (element == null) return;
             SelectedOrMatch("Reagent with " + element.Property, item => ProofingRegistry.Units(item, element) > 0);
             int needed = _source == null ? 1 : Math.Max(1, ProofingRegistry.Units(_source, element));
+            if (_probe != null)
+            {
+                _matches |= ProofingPressActions.CompatibleFlask(_actor, _probe, element, needed) != null;
+                return;
+            }
             Add("Compatible flask with room", 1, _pack?.Objects.Count(item =>
                 ProofingPressActions.CompatibleFlask(_actor, item, element, needed) != null) ?? 0);
         }
@@ -320,6 +360,13 @@ namespace CavesOfOoo.Core
             Tools.Add("Working alchemy still nearby");
             bool brine = id.StartsWith("distill", StringComparison.Ordinal);
             bool clay = id == "bake-clay";
+            if (_probe != null)
+            {
+                _matches = brine ? BrineDistillation.BrineMeasures(_actor, _probe) > 0
+                        || BrineDistillation.CanReceive(_actor, _probe, id == "distill-crust")
+                    : _probe.GetPart<LiquidVesselPart>() is { Volume: > 0 } vessel && vessel.LiquidId == LiquidSettlingPart.Feed;
+                return;
+            }
             int fuel = brine ? BrineDistillation.Fuel : clay ? LiquidSettlingPart.ClayFuel : LiquidSettlingPart.FuelPerBatch;
             Tools.Add($"Lit fire with {fuel} fuel" + (brine || clay ? "" : " or a hot vent"));
             if (brine)
@@ -336,6 +383,6 @@ namespace CavesOfOoo.Core
                 .Select(item => item.GetPart<LiquidVesselPart>().Volume).DefaultIfEmpty(0).Max());
         }
 
-        private static string[] Tags(string text) => (text ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        private static string[] Tags(string text) => (text ?? "").Split(new[] { ',', ' ', ';', '|' }, StringSplitOptions.RemoveEmptyEntries);
     }
 }

@@ -19,21 +19,111 @@ namespace CavesOfOoo.Rendering
             return pending;
         }
 
+        private Entity _craftWithItem;
+        private Entity _craftWithOutput;
+        private readonly HashSet<PackRecipeCategory> _ingredientSections = new();
+        private HashSet<PackRecipeCategory> RecipeSections => _craftWithItem == null ? _openRecipeSections : _ingredientSections;
+
+        private bool CanCraftWith(Entity item) => item != null && PlayerEntity != null
+            && WorldResourceActions.Carried(PlayerEntity, item, single: false)
+            && PlayerEntity.GetPart<InventoryPart>().CanConsumeOne(item) && LooseStock.IsFree(item)
+            && !item.HasPart<RentalPart>() && !item.HasTag("Rentable")
+            && item.GetPart<ReserveYieldPart>()?.Released != false && !CraftingMarkPart.IsMarked(item);
+
+        private IEnumerable<InventoryAction> IngredientRecipes(Entity item) =>
+            PackRecipeCatalog.Build(EntityFactory).Actions.Where(reference =>
+                PackRecipeRequirements.UsesIngredient(EntityFactory, PlayerEntity, reference, item));
+
+        private void BeginCraftWith(Entity item)
+        {
+            _itemActionPopup = null;
+            if (!CanCraftWith(item)) { Rebuild(); Render(); return; }
+            _craftWithItem = item;
+            _craftWithOutput = null;
+            _ingredientSections.UnionWith((PackRecipeCategory[])Enum.GetValues(typeof(PackRecipeCategory)));
+            _panel = PANEL_CRAFTING;
+            _craftingMode = CraftingMode.Recipes;
+            _craftCursorIndex = _craftScrollOffset = 0;
+            ClearActionStatus();
+            Rebuild();
+            _craftCursorIndex = Math.Max(0, _craftRows.FindIndex(row => row.RecipeAction != null));
+            ClampCraftCursor();
+            Render();
+        }
+
+        private void ReturnFromCraftWith()
+        {
+            var input = _craftWithItem;
+            _craftWithItem = null;
+            _panel = PANEL_INVENTORY;
+            ClearActionStatus();
+            var output = _craftWithOutput;
+            _craftWithOutput = null;
+            if (output != null && PlayerEntity.GetPart<InventoryPart>()?.Contains(output) == true)
+            {
+                // An ingredient search ("clay") can hide its last unit's
+                // product ("steam condenser"). Reveal the actual recipient.
+                _inventoryQuery = _inventoryCategory = "";
+                _searchReturnItem = _categoryReturnItem = null;
+                RebuildSelecting(output);
+                SetActionSuccess("In your pack: " + StorageLabels.ChoiceName(output));
+            }
+            else RebuildSelecting(input);
+            Render();
+        }
+
+        private bool UsesFocus(Entity owner, InventoryAction action)
+        {
+            if (!CanCraftWith(owner) || !MaterialProcessActions.CanSpendExtras(owner, action.Command, CanCraftWith)) return false;
+            if (action.RecipePartner != null && !CanCraftWith(action.RecipePartner)) return false;
+            if (action.Name == "LoadSpringTrap" && !action.IsDisabled
+                && SpringTrapKitPart.FindCarried(PlayerEntity.GetPart<InventoryPart>(), PlayerEntity,
+                    action.RecipePartner?.BlueprintName) != action.RecipePartner) return false;
+            return owner == _craftWithItem || action.RecipePartner == _craftWithItem
+                || MaterialProcessActions.UsesExtra(owner, action.Command, _craftWithItem);
+        }
+
+        // The ordinary Cook action chooses the first fire. Bind an ingredient
+        // recipe to a legal neighbor, even if another fire is underfoot.
+        private InventoryAction BesideFire(InventoryAction action)
+        {
+            if (action.IsDisabled || !action.RecipeId.StartsWith("cook:", StringComparison.Ordinal)) return action;
+            var fire = CookingService.StationsBeside(PlayerEntity, CurrentZone).FirstOrDefault(station =>
+                SpatialQuery.Distance(CurrentZone, PlayerEntity, station) == 1
+                && (action.Command == "Cook" ? station.HasPart<CampfirePart>()
+                    : action.Command == CookingService.CookAt(CurrentZone, station)));
+            return fire == null ? action.ForRecipeView(null, "Stand beside a usable fire or oven, one tile away.")
+                : action.ForRecipeView(CookingService.CookAt(CurrentZone, fire));
+        }
+
         private void BuildPackRecipeRows()
         {
             _boxRecipes.Clear();
             var recipes = new List<CraftRow>();
             if (_state == null) return;
             var knowledge = PlayerEntity?.GetPart<RecipeKnowledgePart>();
-            bool Knows(InventoryAction action) => knowledge == null || knowledge.Knows(action.RecipeId);
+            bool focused = _craftWithItem != null;
+            if (focused && !CanCraftWith(_craftWithItem)) return;
+            bool Knows(InventoryAction action) => focused || knowledge == null || knowledge.Knows(action.RecipeId);
             var represented = new HashSet<string>(StringComparer.Ordinal);
             foreach (var group in _state.Categories)
             foreach (var item in group.Items)
             {
                 if (item.Actions == null) continue;
-                foreach (var action in item.Actions)
+                foreach (var original in item.Actions)
                 {
+                    var action = original;
+                    if (focused && item.Item == _craftWithItem && SaltCuring.IsSaltCommand(original.Command))
+                        action = original.ForRecipeView(original.Command).AsRecipe(PackRecipeCategory.Food,
+                            MaterialProcessActions.Label(EntityFactory, SaltCuring.Product), instructions: original.Hint,
+                            recipeId: SaltCuring.Recipe).WithRecipeVariant(original.Display);
                     if (action.RecipeCategory == PackRecipeCategory.None || string.IsNullOrEmpty(action.RecipeTitle) || !Knows(action)) continue;
+                    if (focused)
+                    {
+                        action = MaterialProcessActions.ForIngredient(PlayerEntity, item.Item, _craftWithItem, action);
+                        if (!UsesFocus(item.Item, action)) continue;
+                        action = BesideFire(action);
+                    }
                     represented.Add(action.RecipeId);
                     recipes.Add(new CraftRow
                     {
@@ -45,9 +135,10 @@ namespace CavesOfOoo.Rendering
                     });
                 }
             }
-            if (knowledge != null && (knowledge.KnowsAll || knowledge.KnownIds.Length > 0))
+            if (focused || knowledge != null && (knowledge.KnowsAll || knowledge.KnownIds.Length > 0))
             {
-                foreach (var reference in PackRecipeCatalog.Build(EntityFactory).Actions)
+                var references = focused ? IngredientRecipes(_craftWithItem) : PackRecipeCatalog.Build(EntityFactory).Actions;
+                foreach (var reference in references)
                 {
                     if (!Knows(reference) || !represented.Add(reference.RecipeId)) continue;
                     recipes.Add(new CraftRow
@@ -72,7 +163,7 @@ namespace CavesOfOoo.Rendering
             foreach (var row in recipes)
             {
                 var category = row.RecipeAction.RecipeCategory;
-                bool expanded = _openRecipeSections.Contains(category);
+                bool expanded = RecipeSections.Contains(category);
                 if (category != previous)
                     _craftRows.Add(new CraftRow
                     {
@@ -82,7 +173,7 @@ namespace CavesOfOoo.Rendering
                 {
                     var visible = row;
                     visible.RecipeWeight = PackRecipeRequirements.OutputWeight(EntityFactory, row.RecipeAction, row.Item);
-                    if (row.RecipeAction.IsDisabled && EntityFactory != null
+                    if (!focused && row.RecipeAction.IsDisabled && EntityFactory != null
                         && MaterialProcessRegistry.Get(row.RecipeAction.RecipeId) is { } process
                         && MaterialProcessPlan.SingleStoredTool(EntityFactory, process)
                         && PackRecipeRequirements.Read(EntityFactory, PlayerEntity, row.RecipeAction, row.Item).Nearby.Any(h => h.CanWork))
@@ -97,7 +188,7 @@ namespace CavesOfOoo.Rendering
         {
             var category = SelectedPackRecipe.RecipeSection;
             if (category == PackRecipeCategory.None) return false;
-            if (!_openRecipeSections.Add(category)) _openRecipeSections.Remove(category);
+            if (!RecipeSections.Add(category)) RecipeSections.Remove(category);
             ClearActionStatus();
             BuildCraftingRows();
             Render();
@@ -105,7 +196,7 @@ namespace CavesOfOoo.Rendering
         }
 
         private string PackRecipeSectionLabel(CraftRow row)
-            => (_openRecipeSections.Contains(row.RecipeSection) ? "[-] " : "[+] ") + row.Text
+            => (RecipeSections.Contains(row.RecipeSection) ? "[-] " : "[+] ") + row.Text
                 + (row.RecipeSection == PackRecipeCategory.ToolsAndGear && GuidedLesson.Tracked(PlayerEntity)?.Id == GuidedLesson.Workbench
                     && GuidedLesson.KnowsHoe(PlayerEntity) ? "   ·   Quest" : "");
 
@@ -166,6 +257,29 @@ namespace CavesOfOoo.Rendering
             return summary.Length == 0 ? (Truncate(row.Text, columns), "") : (name, summary);
         }
 
+        private CraftingMode? IngredientPickerFor(CraftRow row)
+        {
+            if (_craftWithItem == null || row.RecipeAction?.RecipeId is not string id) return null;
+            if (id is "forge:assembly" or "forge:quench") return CraftingMode.Forge;
+            if (id.StartsWith("brew:", StringComparison.Ordinal)) return CraftingMode.Brew;
+            return null;
+        }
+
+        private CraftingMode? IngredientPicker => IngredientPickerFor(SelectedPackRecipe);
+
+        // Combinations require the player to choose the other ingredients.
+        // Open their existing picker on this ingredient without changing any marks.
+        private void OpenIngredientPicker(CraftingMode mode)
+        {
+            var input = _craftWithItem;
+            if (!CanCraftWith(input)) { ReturnFromCraftWith(); return; }
+            SwitchCraftingMode(mode);
+            int index = _craftRows.FindIndex(row => row.Item == input);
+            if (index >= 0) _craftCursorIndex = index;
+            ClampCraftCursor();
+            Render();
+        }
+
         private bool PackRecipeReady => SelectedPackRecipe.RecipeAction is { IsDisabled: false };
 
         private string PackRecipeEmptyText => PlayerEntity?.HasPart<RecipeKnowledgePart>() == true
@@ -173,7 +287,10 @@ namespace CavesOfOoo.Rendering
         private string PackRecipeSelectionText => _craftRows.Count == 0 ? PackRecipeEmptyText
             : "Open a category and select a recipe.";
 
-        private string PackRecipeCommitLabel => SelectedPackRecipe.RecipeAction?.RecipeId?.StartsWith("cook:", StringComparison.Ordinal) == true
+        private bool PackRecipeAtBox => !PackRecipeReady && _boxRecipes.Contains(SelectedPackRecipe.RecipeAction?.RecipeId);
+        private string PackRecipeCommitLabel => IngredientPicker == CraftingMode.Forge ? "Choose weapon parts"
+            : IngredientPicker == CraftingMode.Brew ? "Choose reagents" : PackRecipeAtBox ? "Show directions"
+            : SelectedPackRecipe.RecipeAction?.RecipeId?.StartsWith("cook:", StringComparison.Ordinal) == true
             ? "Cook stack" : "Make";
 
         private PackRecipeRequirements SelectedPackRecipeRequirements()
@@ -182,8 +299,9 @@ namespace CavesOfOoo.Rendering
             return PackRecipeRequirements.Read(EntityFactory, PlayerEntity, row.RecipeAction, row.Item);
         }
 
-        private static string NearbyStep((string Place, string Contents, string Advice, bool CanWork) hint)
-            => !hint.CanWork || NativeGamepadInput.IsConnected ? hint.Advice : "Close Recipes and press C toward this box.";
+        private string NearbyStep((string Place, string Contents, string Advice, bool CanWork) hint)
+            => _craftWithItem != null && hint.CanWork ? "Box work uses its own supplies. Take what you need to use this item."
+                : !hint.CanWork || NativeGamepadInput.IsConnected ? hint.Advice : "Close Recipes and press C toward this box.";
 
         private string SelectedPackRecipeDetails()
         {
@@ -226,11 +344,19 @@ namespace CavesOfOoo.Rendering
         private void ExecutePackRecipe(KeyCode activationKey)
         {
             if (ToggleSelectedRecipeSection()) return;
+            if (IngredientPicker is CraftingMode mode) { OpenIngredientPicker(mode); return; }
             var row = SelectedPackRecipe;
             if (row.RecipeAction == null) return;
             ClearActionStatus();
             var action = ItemAction.FromInventoryAction(row.RecipeAction);
-            if (action.IsDisabled && SelectedPackRecipeRequirements() is { Nearby: { Count: > 0 } } read)
+            if (_craftWithItem != null && !action.IsDisabled)
+            {
+                if (!CanCraftWith(_craftWithItem) || !UsesFocus(row.Item, row.RecipeAction))
+                    action.DisabledReason = "Those supplies changed. Choose the item again.";
+                else if (BesideFire(row.RecipeAction).IsDisabled)
+                    action.DisabledReason = "Stand beside the selected fire or oven, one tile away.";
+            }
+            if (row.RecipeAction.IsDisabled && SelectedPackRecipeRequirements() is { Nearby: { Count: > 0 } } read)
             {
                 var hint = read.Nearby[0];
                 action.DisabledReason = hint.Place + " · " + NearbyStep(hint);
@@ -238,6 +364,14 @@ namespace CavesOfOoo.Rendering
             if (ShowDisabledItemAction(action, row.Item)) return;
 
             // The row keeps the original pack action and any quoted tool or station.
+            var pack = PlayerEntity?.GetPart<InventoryPart>();
+            Dictionary<Entity, int> before = null;
+            int Quantity(Entity e) => e.GetPart<StackerPart>()?.StackCount ?? 1;
+            if (_craftWithItem != null && pack != null)
+            {
+                before = new Dictionary<Entity, int>();
+                foreach (var e in pack.Objects) if (e != null) before[e] = Quantity(e);
+            }
             var consumption = SelfConsumptionTurnProof.Capture(PlayerEntity, row.Item, action.Command);
             if (!TryPerformActionViaCommand(row.Item, action.Command))
             {
@@ -245,6 +379,11 @@ namespace CavesOfOoo.Rendering
                 Render();
                 return;
             }
+            // Capture the recipient before the next world turn can grant unrelated items.
+            // A merged output stack is as much a recipient as a newly made object.
+            if (before != null && !CanCraftWith(_craftWithItem))
+                _craftWithOutput = pack.Objects.FirstOrDefault(e => e != null
+                    && (!before.TryGetValue(e, out int old) || Quantity(e) > old));
             if (PackActionSpendsTurn(action, row.Item, consumption))
             {
                 _pendingEverydayTurn = _pendingPackRecipeTurn = true;
@@ -256,6 +395,11 @@ namespace CavesOfOoo.Rendering
 
         internal void RefreshAfterPackRecipe()
         {
+            if (_craftWithItem != null && !CanCraftWith(_craftWithItem))
+            {
+                ReturnFromCraftWith();
+                return;
+            }
             var previous = SelectedPackRecipe;
             int oldIndex = _craftCursorIndex;
             Rebuild();

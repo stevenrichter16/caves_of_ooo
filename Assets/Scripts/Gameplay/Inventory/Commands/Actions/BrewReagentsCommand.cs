@@ -10,9 +10,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
     /// two rules that belong at the command layer (they need zone context the
     /// service deliberately doesn't take):
     ///
-    ///  1. Still gating (§6.2): the brew is resolved (purely) at Validate
-    ///     time; any outcome except a pure-Food brew requires standing on or
-    ///     adjacent to an alchemy still. Food brews may be made anywhere.
+    ///  1. A batch of non-food brews requires a working still on a
+    ///     neighboring tile. Single brews and food can be made by hand.
     ///  2. Mishap self-damage (§6.3): a Mishap outcome singes the crafter for
     ///     a SMALL, telegraphed, NON-LETHAL amount - clamped so it can never
     ///     reduce Hitpoints below 1 (RPG, not roguelike: experimenting must

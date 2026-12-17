@@ -59,6 +59,9 @@ namespace CavesOfOoo.Core
 
         public static MaterialProcessPlan TryCreate(Entity actor, Entity source, string id, Zone zone, EntityFactory factory)
             => Create(actor,source,id,zone,factory,null);
+        internal static MaterialProcessPlan FromIngredient(Entity actor, Entity source, string id, Zone zone,
+            EntityFactory factory, Entity selected)
+            => Create(actor, source, id, zone, factory, null, preferred: selected);
         internal static MaterialProcessPlan TryCreateShelteredWinnow(Entity actor, Entity source, string id, Zone zone, EntityFactory factory)
             => Create(actor, source, id, zone, factory, null, shelteredWinnow: true);
         internal static MaterialProcessPlan TryCreateFromStock(Entity actor,Entity source,string id,Zone zone,EntityFactory factory,MaterialProcessStock stock)
@@ -68,7 +71,7 @@ namespace CavesOfOoo.Core
             => provider?.ParentEntity!=source || source?.GetPart<SiftableStockPart>()!=provider?null:
                 Create(actor,source,SiftableStockPart.ProcessId,zone,factory,stock,provider);
         static MaterialProcessPlan Create(Entity actor,Entity source,string id,Zone zone,EntityFactory factory,
-            MaterialProcessStock stock,SiftableStockPart sizeStock=null,bool shelteredWinnow=false)
+            MaterialProcessStock stock,SiftableStockPart sizeStock=null,bool shelteredWinnow=false,Entity preferred=null)
         {
             var definition=sizeStock==null?MaterialProcessRegistry.Get(id):sizeStock.Definition(factory);
             if(definition==null || factory==null || ForgePart.Factory!=factory
@@ -103,7 +106,7 @@ namespace CavesOfOoo.Core
             var extraInputs=new MaterialProcessIngredient[definition.AdditionalInputBlueprints.Count];
             for(int i=0;i<extraInputs.Length;i++)
             {
-                extraInputs[i]=MaterialProcessIngredient.Resolve(actor,source,station,definition.AdditionalInputBlueprints[i],definition.AdditionalInputCounts[i],factory,stock);
+                extraInputs[i]=MaterialProcessIngredient.Resolve(actor,source,station,definition.AdditionalInputBlueprints[i],definition.AdditionalInputCounts[i],factory,stock,preferred);
                 if(extraInputs[i]==null)return null;
             }
             var owners=new[]{actor,source,station}.Concat(extraInputs.SelectMany(i=>i.Takes.Select(t=>t.Owner)))
@@ -239,13 +242,22 @@ namespace CavesOfOoo.Core
         MaterialProcessIngredient(Take[] takes,MaterialProcessTemplate template,MaterialProcessStock stock=null){Takes=takes;this.template=template;this.stock=stock;}
         bool Available(Entity actor,Entity item)=>stock==null?PreparationActions.Carried(actor,item):stock.Contains(item);
         static int Count(Entity e)=>e.GetPart<StackerPart>()?.StackCount??1;
-        internal static MaterialProcessIngredient Resolve(Entity actor,Entity source,Entity tool,string blueprint,int units,EntityFactory factory,MaterialProcessStock stock=null)
+        internal static MaterialProcessIngredient Resolve(Entity actor,Entity source,Entity tool,string blueprint,int units,EntityFactory factory,MaterialProcessStock stock=null,Entity preferred=null)
         {
             var template=MaterialProcessTemplate.Capture(factory,blueprint);if(template==null)return null;
             bool allowClayStamp=blueprint=="FireClay";
             var choices=(stock?.Container.Contents??actor.GetPart<InventoryPart>().Objects).Where(e=>e?.BlueprintName==blueprint && e!=source && e!=tool
                 && !string.IsNullOrEmpty(e.ID) && Count(e)>=units && (stock==null?PreparationActions.Carried(actor,e):stock.Contains(e)))
                 .Select(e=>new {Owner=e,State=template.Snapshot(e,true,allowClayStamp),Plain=template.Snapshot(e,allowClayStamp:allowClayStamp)!=null}).Where(e=>e.State!=null).ToArray();
+            // A focused recipe may choose among eligible units, never widen
+            // their eligibility. Automatic selection keeps its ambiguity rules.
+            if (preferred?.BlueprintName == blueprint)
+            {
+                var selected = choices.FirstOrDefault(e => e.Owner == preferred);
+                if (selected != null)
+                    return new MaterialProcessIngredient(new[]{new Take(selected.Owner, units, selected.State)}, template, stock);
+                if (choices.Length != 0) return null;
+            }
             // Legacy first and unchanged: any single sufficient stack keeps its exact choice, and the deliberate ambiguity refusal (several sufficient stacks with a non-plain one) stays a refusal.
             if(choices.Length>1 && choices.Any(e=>!e.Plain))return null;
             if(choices.Length>0)

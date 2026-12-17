@@ -1,3 +1,7 @@
+## December 16 · Craft with an ingredient
+
+Give the player a way to discover work from a material already in hand. Fire clay leads to flasks, a nozzle, a hand pump and a condenser. Timber leads to portable hand work, shelter supplies and bench tools. Use the recipe provider's requirements and include secondary inputs. Avoid a separate unlock or a change to machine acceptance. See [the player comparison](Verification/MachineSystems/CraftWith20261216/README.md).
+
 ## December 16 · Finding nearby ingredients
 
 A full pack did not force a gathering trip. At Sill the recipe sheet pointed to an actionable box with real supplies and a nearby bench. A partial supply only gives a location. Keep the difference visible as more ingredients and stations gain support. [Play record and screenshots](Verification/MachineSystems/CampRecipeHints20261216/README.md)

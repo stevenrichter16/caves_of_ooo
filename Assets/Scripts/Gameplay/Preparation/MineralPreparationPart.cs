@@ -129,7 +129,7 @@ namespace CavesOfOoo.Core
                 if (light != null && atForge) row.Hint = effect;
                 row.AsRecipe(PackRecipeCategory.EquipmentWork, InventoryPart.GetUnitDisplayName(target), "",
                     effects: effect, highlights: highlights, purpose: "Enhance this item with a mineral at a forge.",
-                    recipeId: "infuse:" + mineral.BlueprintName);
+                    recipeId: "infuse:" + mineral.BlueprintName).WithRecipePartner(target);
             }
         }
 

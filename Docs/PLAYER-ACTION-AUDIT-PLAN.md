@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 16 · Craft with an ingredient
+
+Open fire clay in the pack. Could a traveler see what it makes beyond the two flasks, including a tool whose ordinary action belongs to an iron spike? **Craft with** opens the relevant recipes. Use a ready action directly or see the missing items and station. Retain shortcuts and the learned list. Check the selected ingredient, other costs, source and exact location before spending. See [the Sill comparison](Verification/MachineSystems/CraftWith20261216/README.md) for actual paths and limits.
+
 ## December 16 · Finding nearby ingredients
 
 The condenser at Sill sent a traveler looking for clay that was in their own west box. The sheet now lists pack counts separately, names reachable stock and indicates when the real box action is available. The traveler used one spike and two clay from the box at 19/19 lb. Fresh Continue kept the nozzle and other supplies. [Play record and screenshots](Verification/MachineSystems/CampRecipeHints20261216/README.md)

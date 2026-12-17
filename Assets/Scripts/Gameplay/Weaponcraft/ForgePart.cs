@@ -427,10 +427,7 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>
-        /// True when <paramref name="actor"/> stands on or orthogonally/
-        /// diagonally adjacent to (3×3 box) a cell containing an entity
-        /// with a ForgePart. False when the zone is null or the actor
-        /// isn't placed in it.
+        /// True when a working forge is on one of the eight neighboring tiles.
         /// </summary>
         public static bool IsNearForge(Entity actor, Zone zone) => ForgeWorkReceipt.Resolve(actor, zone) != null;
 

@@ -93,6 +93,23 @@ namespace CavesOfOoo.Core
 
         // A material-owned recipe can use a particular tool without making that
         // tool the owner of the command. The Tools view uses this read-only link.
+        // A second physical input or receiver the provider has already selected.
+        // This link only filters the view. The command retains its own transaction.
+        internal Entity RecipePartner { get; private set; }
+        internal InventoryAction WithRecipePartner(Entity item)
+        {
+            RecipePartner = item;
+            return this;
+        }
+
+        internal InventoryAction ForRecipeView(string command, string reason = null)
+        {
+            var copy = (InventoryAction)MemberwiseClone();
+            if (command != null) copy.Command = command;
+            if (reason != null) copy.DisabledReason = reason;
+            return copy;
+        }
+
         internal Entity RecipeTool { get; private set; }
         internal Entity RecipeAssistTool { get; private set; }
 

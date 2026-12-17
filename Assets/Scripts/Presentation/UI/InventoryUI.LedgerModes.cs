@@ -107,7 +107,9 @@ namespace CavesOfOoo.Rendering
             LSecondaryButton(new Rect(42, 148, 164, 34), "FORGE", LedgerHitKind.CraftMode, (int)CraftingMode.Forge, forge);
             LSecondaryButton(new Rect(216, 148, 164, 34), "BREW", LedgerHitKind.CraftMode, (int)CraftingMode.Brew, brew);
             LSecondaryButton(new Rect(390, 148, 164, 34), "RECIPES", LedgerHitKind.CraftMode, (int)CraftingMode.Recipes, recipes);
-            string recipeHeading = PlayerEntity?.HasPart<RecipeKnowledgePart>() == true ? "KNOWN RECIPES" : "FROM YOUR PACK";
+            string recipeHeading = _craftWithItem != null
+                ? "CRAFT WITH   " + Truncate(StorageLabels.ChoiceName(_craftWithItem), 33)
+                : PlayerEntity?.HasPart<RecipeKnowledgePart>() == true ? "KNOWN RECIPES" : "FROM YOUR PACK";
             LLabel(new Rect(42, 204, 520, 20), recipes ? recipeHeading : forge ? "CARRIED COMPONENTS" : "CARRIED REAGENTS", LGold);
             LLabel(recipes ? new Rect(578, 204, 114, 20) : new Rect(638, 204, 54, 20),
                 recipes ? "STATUS" : "QTY", LMuted, 18);
@@ -146,7 +148,7 @@ namespace CavesOfOoo.Rendering
                     }
                     if (row.IsSelectable)
                         LSecondaryText(new Rect(578, bounds.y + 6, 114, 20),
-                            readyNow ? "Available" : atBox ? "At box" : "Unavailable", readyNow ? LGreen : atBox ? LGold : LMuted, 18);
+                            readyNow ? "Available" : IngredientPickerFor(row).HasValue ? "Choose" : atBox ? "At box" : "Unavailable", readyNow ? LGreen : atBox ? LGold : LMuted, 18);
                     if (row.RecipeWeight is int weight)
                         LSecondaryText(new Rect(486, bounds.y + 7, 82, 20), weight + " lb", LMuted, 16);
                 }
@@ -180,7 +182,7 @@ namespace CavesOfOoo.Rendering
                 LSecondaryText(new Rect(748, 188, 488, 48), SelectedPackRecipe.Text, LInk, 24);
                 DrawPackRecipeRequirements();
                 LSecondaryButton(new Rect(748, 658, 488, 32), PackRecipeCommitLabel.ToUpperInvariant(),
-                    LedgerHitKind.CraftCommit, 0, false, PackRecipeReady);
+                    LedgerHitKind.CraftCommit, 0, false, PackRecipeReady || PackRecipeAtBox || IngredientPicker.HasValue);
                 return;
             }
 

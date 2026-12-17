@@ -84,7 +84,7 @@ namespace CavesOfOoo.Core
                         .AsRecipe(PackRecipeCategory.ToolsAndGear, "spring trap (" + c.word + ")", "",
                             purpose: "Lay it to release " + c.kind + " when someone steps on it.",
                             effects: "The ground or liquid there determines the reaction.",
-                            highlights: new[] { "Adds " + c.kind + " on trigger" });
+                            highlights: new[] { "Adds " + c.kind + " on trigger" }).WithRecipePartner(item);
                 }
                 if (!any) actions.AddDisabled("LoadSpringTrap", "load the spring trap", "nothing-to-load", "It takes fire moss, frost lichen or spark root. You carry none.", 'l', 18)
                     .AsRecipe(PackRecipeCategory.ToolsAndGear, "spring trap", "",
@@ -103,7 +103,7 @@ namespace CavesOfOoo.Core
             }
         }
 
-        static Entity FindCarried(InventoryPart pack, Entity actor, string blueprint)
+        internal static Entity FindCarried(InventoryPart pack, Entity actor, string blueprint)
         {
             if (pack == null) return null;
             foreach (var o in pack.Objects) if (o != null && o.BlueprintName == blueprint && pack.CanConsumeOne(o) && WorldResourceActions.Carried(actor, o, single: false)) return o;

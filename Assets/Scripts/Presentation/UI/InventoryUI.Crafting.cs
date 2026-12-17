@@ -356,6 +356,7 @@ namespace CavesOfOoo.Rendering
 
         private void SwitchCraftingMode(CraftingMode mode)
         {
+            _craftWithItem = null;
             ClearActionStatus();
             _craftingMode = mode;
             _craftCursorIndex = 0;

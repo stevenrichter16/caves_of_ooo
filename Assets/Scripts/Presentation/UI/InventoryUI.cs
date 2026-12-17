@@ -382,6 +382,7 @@ namespace CavesOfOoo.Rendering
             _pendingEverydayTurn = false;
             _pendingHealingSelection = null;
             _pendingPackRecipeTurn = false;
+            _craftWithItem = null;
             _openRecipeSections.Clear();
             _dropAmountItem = null;
             _closingActivationKey = KeyCode.None;
@@ -553,6 +554,11 @@ namespace CavesOfOoo.Rendering
                 return true;
             }
 
+            if (_craftWithItem != null && InputHelper.GetKeyDown(KeyCode.Escape))
+            {
+                ReturnFromCraftWith();
+                return true;
+            }
             if (_panel != PANEL_TOOLS && InputHelper.GetKeyDown(KeyCode.Escape) && !string.IsNullOrEmpty(_inventoryQuery)) { SetInventoryQuery(""); return true; }
             if (DensePack && InputHelper.GetKeyDown(KeyCode.Escape) && !string.IsNullOrEmpty(_inventoryCategory)) { SetInventoryCategory(""); return true; }
             if (InputHelper.GetKeyDown(KeyCode.Escape) || InputHelper.GetKeyboardKeyDown(KeyCode.I))
@@ -1317,6 +1323,11 @@ namespace CavesOfOoo.Rendering
                 actions.Add(new ItemAction { Label = "Equip (manual) - " + GearTime, Command = "equip_manual" });
             }
 
+            // Lead with discovery on raw inputs. Preserve the order of a
+            // receiver's existing actions (e.g. garments that can be coated).
+            bool directRecipe = itemDisplay.Actions?.Any(a => a.RecipeCategory != PackRecipeCategory.None) == true;
+            int firstUse = actions.Count;
+
             // Add item-specific actions from the event system.
             // NOTE: HandlingPart's GetInventoryActions declares a "Throw" command
             // (capital T) for the WorldActionMenu flow (InputHandler special-
@@ -1352,6 +1363,12 @@ namespace CavesOfOoo.Rendering
                     actions.Add(ItemAction.FromInventoryAction(a, item));
                 }
             }
+            if (CanCraftWith(item) && (directRecipe || IngredientRecipes(item).Any()))
+                actions.Insert(directRecipe ? firstUse : actions.Count, new ItemAction
+                {
+                    Label = "Craft with", Command = "craft_with",
+                    Hint = "See what this can make, including work that needs a station."
+                });
             if (storageView)
             {
                 actions.Add(new ItemAction
@@ -1539,6 +1556,9 @@ namespace CavesOfOoo.Rendering
             bool completed;
             switch (action.Command)
             {
+                case "craft_with":
+                    BeginCraftWith(item);
+                    return;
                 case "equip_auto":
                     if (_itemActionPopup.AutomaticPlacement != null)
                     {
@@ -2580,6 +2600,11 @@ namespace CavesOfOoo.Rendering
         private void Render()
         {
             if (!_isOpen) return;
+            if (_craftWithItem != null && _panel != PANEL_CRAFTING)
+            {
+                _craftWithItem = null;
+                BuildCraftingRows();
+            }
             using (PerformanceMarkers.Ui.InventoryRender.Auto())
             {
                 PerformanceDiagnostics.RecordInventoryRender();
