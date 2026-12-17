@@ -207,6 +207,62 @@ namespace CavesOfOoo.Tests
             brain.PersonalEnemies.Add(threat);frog.FireEvent("TakeTurn");
             Assert.AreSame(threat,brain.Target);Assert.IsTrue(brain.HasGoalOtherThan(nameof(BoredGoal)),"Stationing does not disable native combat goals.");
         }
+        [TestCase(0),TestCase(1),TestCase(2),TestCase(3),TestCase(4)]
+        public void PeatGroveReedPlacementVariesWithinTheSameRectangularCut(int cut)
+        {
+            var layouts = new HashSet<string>();
+            for (int seed=cut; seed<200; seed+=5)
+            {
+                var p = SoddenDistrictPlan.Create(SoddenDistrictPlan.WorksZoneID,seed);
+                var again = SoddenDistrictPlan.Create(p.ZoneID,seed);
+                var reeds = new HashSet<(int x,int y)>();
+                for (int y=0;y<Zone.Height;y++)
+                for (int x=0;x<Zone.Width;x++)
+                {
+                    if (p.ObjectAt(x,y)!="Reeds") continue;
+                    Assert.False(p.IsReserved(x,y));
+                    Assert.AreEqual("Grass",p.GroundAt(x,y));
+                    Assert.False(y==13 && x>=54 && x<=59);
+                    reeds.Add((x,y));
+                }
+                Assert.AreEqual(p.Signature(),again.Signature());
+                layouts.Add(string.Join(" ",reeds.OrderBy(a=>a.y).ThenBy(a=>a.x)));
+                int colonies=0, wide=0;
+                var nearBankWidths = new HashSet<int>();
+                while (reeds.Count!=0)
+                {
+                    var bed = new List<(int x,int y)>{reeds.First()};
+                    reeds.Remove(bed[0]);
+                    for (int i=0;i<bed.Count;i++)
+                    for (int dx=-1;dx<=1;dx++)
+                    for (int dy=-1;dy<=1;dy++)
+                    {
+                        var next=(bed[i].x+dx,bed[i].y+dy);
+                        if (reeds.Remove(next)) bed.Add(next);
+                    }
+                    Assert.That(bed.Count,Is.InRange(3,6));
+                    Assert.Greater(bed.Max(a=>a.x),bed.Min(a=>a.x));
+                    Assert.Greater(bed.Max(a=>a.y),bed.Min(a=>a.y));
+                    if (bed.Max(a=>a.x)-bed.Min(a=>a.x)>=2) wide++;
+                    if (bed.Any(a=>a.y==9 && p.IsWet(a.x,8)))
+                    {
+                        nearBankWidths.Add(bed.Max(a=>a.x)-bed.Min(a=>a.x)+1);
+                        foreach (var at in bed)
+                            Assert.False(Enumerable.Range(1,3).All(i=>bed.Contains((at.x+i,at.y))),
+                                "Avoid uninterrupted straight fences of reeds.");
+                    }
+                    Assert.True(bed.Any(a=>p.IsWet(a.x+1,a.y)||p.IsWet(a.x-1,a.y)||
+                        p.IsWet(a.x,a.y+1)||p.IsWet(a.x,a.y-1)||p.ObjectAt(a.x,a.y+1)=="PeatBank"));
+                    colonies++;
+                }
+                Assert.That(colonies,Is.InRange(6,8));
+                Assert.GreaterOrEqual(wide,2);
+                Assert.True(nearBankWidths.Contains(5));
+                Assert.True(nearBankWidths.Any(w=>w<5));
+            }
+            Assert.Greater(layouts.Count,30);
+        }
+
         [TestCase(0)][TestCase(1)][TestCase(2)][TestCase(3)][TestCase(64)][TestCase(1729)]
         public void ShoreReedsFormSmallNativeColoniesWithoutOccupyingRoutesOrWater(int seed)
         {

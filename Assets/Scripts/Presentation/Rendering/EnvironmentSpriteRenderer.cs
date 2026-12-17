@@ -1176,9 +1176,9 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            // INCREMENTAL — expand each dirty cell to its 8-neighborhood
-            // (wall top-face variants + shoreline masks are functions of
-            // neighbors), then release + re-resolve only those.
+            // The Peat Works also paints the crown two rows north of its
+            // trunk. Include that row even when the tree has just gone.
+            int north = _activeFog != null ? -2 : -1;
             Perf.IncrementalPasses++;
             _incrScratch.Clear();
             foreach (int key in dirtyKeys)
@@ -1187,7 +1187,7 @@ namespace CavesOfOoo.Rendering
                 int cy = key / Zone.Width;
                 for (int dx = -1; dx <= 1; dx++)
                 {
-                    for (int dy = -1; dy <= 1; dy++)
+                    for (int dy = north; dy <= 1; dy++)
                     {
                         int nx = cx + dx, ny = cy + dy;
                         if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;

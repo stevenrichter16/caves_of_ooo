@@ -12,10 +12,12 @@ namespace CavesOfOoo.Rendering
         internal const int MeadowCount = 211, FloorCount = 103, WallPatterns = 8, RushCount = 16;
         internal const int Meadow = 0, Paving = Meadow + MeadowCount, Wall = Paving + FloorCount,
             Shade = Wall + WallPatterns * 16, Bank = Shade + 16, Rush = Bank + 8,
-            TreeCount = 6, Snag = Rush + RushCount, Planks = Snag + TreeCount * 6,
+            TreeCount = 6, TreeSlices = 9, Root = 7, Snag = Rush + RushCount,
+            TreeShade = Snag + TreeCount * TreeSlices, Planks = TreeShade + 6,
             Mire = Planks + 16, WaterPatterns = 12, Spent = Mire + WaterPatterns * 16;
         private const int Ripple = Spent + 16, W = 16, H = 24, Columns = 32;
-        internal const int Footing = Ripple + WaterPatterns * 3, Glimmer = Footing + 1, Lamp = Glimmer + 9;
+        internal const int Footing = Ripple + WaterPatterns * 3, Glimmer = Footing + 1,
+            ReedSkirts = 6, Lamp = Glimmer + 9 * ReedSkirts;
         internal const int LitFooting = Lamp + 9;
         internal const int Traveler = LitFooting + 1, Toad = Traveler + 1, Snake = Toad + 1;
         internal const int Rig = Snake + 1, FieldCase = Rig + 2, Locker = FieldCase + 2, Strainer = Locker + 1;
@@ -135,7 +137,7 @@ namespace CavesOfOoo.Rendering
             private readonly int[] g, water, soil, wood, stone;
             private readonly int page;
             private const int Ink = 0x141826;
-            private int frame, ox, oy;
+            private int frame, across, down;
             private uint seed;
 
             internal Painter(Color32[] buffer, bool evening)
@@ -178,21 +180,29 @@ namespace CavesOfOoo.Rendering
                 Start(FieldCase+1,0); Cabinet(true,true);
                 Start(Locker,0); Cabinet(false,true);
                 Start(Strainer,0); StrainingBench();
-                for (int i=0;i<TreeCount*6;i++)
+                for (int i=0;i<TreeCount;i++)
                 {
-                    Start(Snag+i,i/6);
-                    ox = (i%3)*W; oy = (i%6/3)*H;
-                    Tree(i/6);
+                    Start(Snag+i*TreeSlices,i,3,3);
+                    Tree(i);
                 }
+                Start(TreeShade,0,3,2);
+                CanopyShadow();
                 Start(LitFooting,0); Shadow();
                 Start(Footing,0);
                 Shadow();
+                for (int v=0;v<ReedSkirts;v++)
+                {
+                    int first=Glimmer+9*v;
+                    if (dusk)
+                        for (int i=0;i<9;i++) { Start(first+i,i); Spill(i,false); }
+                    Start(first,v,3,3);
+                    Sedges(v);
+                }
                 if (dusk)
                 {
                     Start(LitFooting,0); Spill(4,true); Shadow();
                     for (int i = 0; i < 9; i++)
                     {
-                        Start(Glimmer+i,i); Spill(i,false);
                         Start(Lamp+i,i); Spill(i,true);
                     }
                 }
@@ -217,9 +227,9 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            private void Start(int index, int variant)
+            private void Start(int index, int variant, int columns=1, int rows=1)
             {
-                frame = page + index; ox = oy = 0;
+                frame = page + index; across = columns; down = rows;
                 seed = unchecked(0x67A5F12Bu + (uint)variant * 0x9E3779B9u);
             }
 
@@ -252,9 +262,16 @@ namespace CavesOfOoo.Rendering
 
             private void Dot(int x,int y,int rgb,byte alpha=255)
             {
-                x -= ox; y -= oy;
-                if ((uint)x >= W || (uint)y >= H) return;
-                pixels[(frame / Columns * H + H-1-y) * Width + frame % Columns * W+x] =
+                if ((uint)x >= W*across || (uint)y >= H*down) return;
+                // Draw each tree once across its atlas slots, including trees
+                // whose nine slices straddle the end of a texture row.
+                int slot = frame;
+                if (across>1)
+                {
+                    slot += y/H*across + x/W;
+                    x %= W; y %= H;
+                }
+                pixels[(slot / Columns * H + H-1-y) * Width + slot % Columns * W+x] =
                     new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,alpha);
             }
             private void Span(int x,int y,int width,int rgb,byte alpha=255)
@@ -429,14 +446,6 @@ namespace CavesOfOoo.Rendering
                 Span(post,6,4,0x59b597);Span(post+1,7,3,0x236359);
             }
 
-            private void Limb(int x,int y,int tx,int ty,int width)
-            {
-                Stroke(x,y,tx,ty,Ink,width);
-                Stroke(x+1,y,tx+1,ty,wood[2],Math.Max(1,width-2));
-                if(width>2)Stroke(x+1,y-1,tx+1,ty-1,wood[4],Math.Max(1,width/3));
-                if(width>4)Stroke(x+2,y-2,tx+2,ty-1,wood[5]);
-            }
-
             private void Moss(int x,int y,int size)
             {
                 for(int i=-size;i<=size;i++)
@@ -451,78 +460,6 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            // Heavy cushions of lichen over broken wood. The underside stays
-            // cool so the hanging strands read against both grass palettes.
-            private void Lichen(int x,int y,int w,int h)
-            {
-                for(int u=-w;u<=w;u++)
-                {
-                    int height=2+(int)(h*Math.Sqrt(1f-u*u/(float)(w*w)))+N(3);
-                    int top=y-height,low=y+1+N(2);
-                    Rect(x+u,top,1,low-top,0x0c2126);
-                    Rect(x+u,top,1,low-top-2,dusk?0x0c3433:0x24442e);
-                    Rect(x+u,top,1,height/2+1,dusk?0x215a49:0x486732);
-                    Rect(x+u,top,1,N(3)+1,dusk?0x628549:0x94a34a);
-                    if(N(4)==0)Dot(x+u,top,dusk?0xe0a854:0xffcf6a);
-                    if(N(5)==0)
-                    {
-                        int len=3+N(9);
-                        Rect(x+u,low-2,1,len,g[1]);
-                        Rect(x+u,low-2,1,len-2,g[4]);
-                        Dot(x+u,low+len-3,g[6]);
-                    }
-                }
-            }
-
-            private void Tree(int shape)
-            {
-                // All six slices replay the same strokes and seed in 48x48 space.
-                Span(9,44,33,Ink,103);Span(12,45,32,Ink,135);Span(15,46,22,Ink,96);
-                int bend=shape switch { 0=>14, 1=>27, 2=>19, 3=>29, 4=>21, _=>16 };
-                int crown=shape==5?13:shape==2?27:20;
-                Limb(19,43,bend,29,10);
-                Limb(bend,30,crown,18,8);
-                Limb(20,40,10,44,5);Limb(24,39,32,44,5);
-                Limb(26,42,39,46,3);Limb(22,38,17,46,4);
-                Stroke(23,40,bend+3,30,wood[1],2);
-                Stroke(bend+3,29,crown+3,19,wood[1],2);
-                Limb(crown+1,20,crown+(shape%2==0?4:-4),4,5);
-                Limb(crown,21,9,16,5);Limb(10,17,4,9,3);
-                Limb(5,12,1,11,2);Limb(10,16,14,6,3);Limb(13,8,10,4,2);
-                int fork=shape==5?21:shape==2?11:16;
-                Limb(crown+3,20,33,fork,6);Limb(34,fork,39,6,3);
-                Limb(38,10,45,7,2);Limb(33,fork,31,8,2);Limb(31,8,28,4,1);
-                Limb(bend,29,36,25,5);Limb(36,25,39,20,2);Limb(36,25,45,24,2);
-                Rect(crown+(shape%2==0?4:-4),4,4,2,wood[6]);
-                if(shape==0 || shape==3)
-                {
-                    Lichen(11,16,10,6);Lichen(33,17,12,6);
-                    Lichen(shape==0?19:30,11,10,6);
-                    Moss(38,24,6);
-                }
-                else if(shape==5)
-                {
-                    Lichen(12,17,9,6);Lichen(33,24,12,7);
-                    Moss(37,9,4);Moss(15,11,4);
-                }
-                else
-                {
-                    Lichen(shape==1?12:33,16,10,6);
-                    Moss(8,16,5);Moss(38,25,5);
-                    if(shape==2)Moss(26,7,5);
-                }
-                Moss(20,42,5);Moss(bend+3,29,4);
-                // Shelf fungi on the sheltered side, never a leafy crown on dead timber.
-                for(int i=0;i<3;i++)
-                {
-                    int p=bend+4-i,q=32+3*i;
-                    Span(p,q,5-i,soil[1]);Span(p,q-1,5-i,soil[5]);Span(p+1,q-2,3-i,wood[6]);
-                }
-                for(int j=0;j<8;j++) {
-                    int x=15+N(18),v=40+N(4);
-                    Stroke(x,45,x-1,v,g[2]);Dot(x-1,v,g[6]);
-                }
-            }
         }
     }
 }

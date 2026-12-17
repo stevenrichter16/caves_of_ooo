@@ -101,9 +101,33 @@ namespace CavesOfOoo.Rendering
                 Dot(tip,y-height-1,ridge);
             }
 
+            // Uneven fans of short blades beside the taller, interactable rushes.
+            private void Sedges(int variant)
+            {
+                int lean=(variant&1)==0?1:-1;
+                int fans=4+N(3);
+                for (int i=0;i<fans;i++)
+                {
+                    int x=i==0?8+N(7):i==1?33+N(7):7+N(35);
+                    int y=i<2?34+N(14):27+N(31);
+                    int size=2+N(5);
+                    Span(x-size,y,2*size,0x0a2326,71);
+                    Span(x-size+2,y+1,size,0x0c2724,49);
+                    int leaves=2+N(4);
+                    for (int j=0;j<leaves;j++)
+                    {
+                        int baseX=x+N(6)-3, tip=baseX+lean+N(5)-2;
+                        int height=2+N(size), bladeY=y+N(3)-1;
+                        Stroke(baseX,bladeY,tip,bladeY-height,g[1],2);
+                        Stroke(baseX,bladeY-1,tip,bladeY-height,g[3+N(3)]);
+                        if (N(5)==0) Dot(tip,bladeY-height-1,g[6]);
+                    }
+                }
+            }
+
             private void Reeds(int variant)
             {
-                int baseX=4+N(8), foot=19+N(3), lean=(variant&1)==0 ? 1 : -1;
+                int baseX=4+N(8), foot=16+variant*5%6, lean=(variant&1)==0 ? 1 : -1;
                 Span(1,foot,14,0x092327,91);
                 Span(0,foot+1,16,0x092327,126);
                 Span(3,foot+2,12,0x102831,73);
@@ -119,7 +143,7 @@ namespace CavesOfOoo.Rendering
                     int x = ears==1 ? baseX : 3+k*(9/(ears-1));
                     int tip = Math.Clamp(x+N(4)-2+lean*2,1,13);
                     int y = 1+N(4)+(k==variant%ears?0:3+N(4));
-                    int root = (baseX+x)/2, length=3+N(3);
+                    int root = (baseX+x)/2, length=Math.Min(foot-y-1,3+N(3));
                     Stroke(root,foot,x,y+length,g[0],2);
                     Stroke(root,foot-2,x,y+length-1,g[6]);
                     bool lit=dusk && k==variant%ears;

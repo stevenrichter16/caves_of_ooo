@@ -31,7 +31,7 @@ namespace CavesOfOoo.Core
             ZoneID=id;variation=(int)(unchecked((uint)seed)%5u);
             Title=id==StopZoneID?"the dressing shelter":id==CrossingZoneID?"the cutbank crossing":"the abandoned peat works";
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)ground[x,y]="Grass";
-            if(id==StopZoneID)Shelter();else if(id==CrossingZoneID)Crossing();else { Works(); if(includeFieldWorkRig)Put(FieldWorkRigRules.Blueprint,56,5,"field-work-rig"); if(includeOilStrainer)Put(OilStrainingPart.Blueprint,59,5,"oil-strainer"); }
+            if(id==StopZoneID)Shelter();else if(id==CrossingZoneID)Crossing();else { Works(seed); if(includeFieldWorkRig)Put(FieldWorkRigRules.Blueprint,56,5,"field-work-rig"); if(includeOilStrainer)Put(OilStrainingPart.Blueprint,59,5,"oil-strainer"); }
             // Adjacent chunks accept the actual arrival coordinate. Whole dry
             // edges and their inner shoulders preserve every existing transfer.
             for(int x=0;x<Zone.Width;x++){Lane(x,0,x,1);Lane(x,23,x,24);}
@@ -67,13 +67,14 @@ namespace CavesOfOoo.Core
             Put("SoddenRouteNotice",18,11,"notice");Put("Bandfrog",40,13,"frog");
             ReedColonies((7+variation,8),(12+variation,8),(18,14),(62,4),(62,13),(69-variation,14),(75-variation,18));
         }
-        void Works()
+        void Works(int seed)
         {
             // Staggered long cuts and a broken, stone-sided equipment shed form
             // a recognisable work yard rather than another residential court.
-            Pool(7+variation,5,35,8);Pool(17,18,66-variation,21);
-            for(int x=7+variation;x<=35;x++)Put("PeatBank",x,4);
-            for(int x=17;x<=66-variation;x++)Put("PeatBank",x,17);
+            int west=7+variation, east=66-variation;
+            Pool(west,5,35,8);Pool(17,18,east,21);
+            for(int x=west;x<=35;x++)Put("PeatBank",x,4);
+            for(int x=17;x<=east;x++)Put("PeatBank",x,17);
             Room(43,3,67,10,54,10,true);Room(11,14,31,20,20,14,true);
             Lane(0,12,79,12);Lane(40,0,40,24);Lane(54,10,54,12);Lane(20,12,20,14);
             Board(34,12,34,16);Board(34,16,59,16);Board(54,11,60,11);
@@ -81,7 +82,65 @@ namespace CavesOfOoo.Core
             Put("SoddenWorksSalvage",27,16,"salvage");Put("MawToad",68,20,"toad");
             Put("DeadTree",70,17);Put("DeadTree",75,18);Put("DeadTree",72,22);
             Put("DeadTree",44,2);Put("DeadTree",69,9);
-            ReedColonies((5+variation,5),(9+variation,9),(20,9),(31,9),(61,14),(67-variation,18));
+            // Follow the exposed lips of the two cuts. Use a separate seed
+            // stream so changes to vegetation never consume gameplay rolls.
+            var reeds=new Random(unchecked(seed^0x73d2e965));
+            int split=reeds.Next(west+8,27);
+            bool longFirst=reeds.Next(2)==0;
+            ReedFringe(reeds,west,9,split-west,0,1,longFirst);
+            ReedFringe(reeds,split+3,9,33-split,0,1,!longFirst);
+            ReedFringe(reeds,west+1,3,34-west,0,-1);
+            if (reeds.Next(2)==0) ReedFringe(reeds,west-1,5,4,-1,0);
+            else ReedFringe(reeds,36,5,4,1,0);
+            ReedFringe(reeds,60,16,east-59,0,-1);
+            ReedFringe(reeds,east+1,18,4,1,0);
+        }
+
+        // One stand wanders along a stretch of bank with occasional side
+        // shoots. Try another offset if the bank or its dry shoulder is busy.
+        void ReedFringe(Random rng,int x,int y,int length,int inlandX,int inlandY,bool longBed=false)
+        {
+            int alongX=Math.Abs(inlandY), alongY=Math.Abs(inlandX);
+            bool Clear(int u,int v)
+            {
+                if (u<2 || u>=Zone.Width-2 || v<2 || v>=Zone.Height-2 || IsReserved(u,v)
+                    || IsSoftFooting(u,v) || GroundAt(u,v)!="Grass" || ObjectAt(u,v)!=null) return false;
+                for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++)
+                    if(ObjectAt(u+i,v+j)=="Reeds") return false;
+                return true;
+            }
+            int start=rng.Next(length);
+            for(int span=longBed?5:rng.Next(3,Math.Min(4,length)+1);span>=3;span--)
+            for(int attempt=0;attempt<=length-span;attempt++)
+            {
+                int offset=(start+attempt)%(length-span+1);
+                int a=x+alongX*offset, b=y+alongY*offset;
+                int dry=0;
+                for(int i=0;i<span;i++)
+                {
+                    int u=a+i*alongX,v=b+i*alongY;
+                    string edge=ObjectAt(u-inlandX,v-inlandY);
+                    if ((edge!="MirePool" && edge!="PeatBank") || !Clear(u,v))
+                    { dry=0; break; }
+                    if (Clear(u+inlandX,v+inlandY)) dry|=1<<i;
+                }
+                if (dry==0) continue;
+                // Keep a gap in the middle of each row. Offset the two
+                // openings so the stand still connects diagonally.
+                int bend=rng.Next(1,span-1);
+                while ((dry & (1<<bend))==0) bend=(bend+1)%span;
+                int shore=bend>=span-2 ? bend-1 : bend+1;
+                int extra=rng.Next(3)==0 ? -1 : rng.Next(2)==0 ? 0 : span-1;
+                for(int i=0;i<span;i++)
+                {
+                    int u=a+i*alongX,v=b+i*alongY;
+                    bool free=(dry & (1<<i))!=0;
+                    bool inland=i==bend || (free && i!=shore && rng.Next(3)==0);
+                    if (inland || (free && i==extra)) Put("Reeds",u+inlandX,v+inlandY);
+                    if (!inland || i==extra) Put("Reeds",u,v);
+                }
+                return;
+            }
         }
         void Room(int x0,int y0,int x1,int y1,int doorX,int doorY,bool damaged)
         {

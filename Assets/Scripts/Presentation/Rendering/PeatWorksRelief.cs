@@ -79,7 +79,7 @@ namespace CavesOfOoo.Rendering
         }
 
         private static int Snag(int x, int y)
-            => PeatWorksPalette.Snag + (Pattern(x,y) % PeatWorksPalette.TreeCount) * 6;
+            => PeatWorksPalette.Snag + (Pattern(x,y) % PeatWorksPalette.TreeCount) * PeatWorksPalette.TreeSlices;
 
         internal static int Pattern(int x, int y)
         {
@@ -96,12 +96,19 @@ namespace CavesOfOoo.Rendering
              | (SourceAt(zone,x,y+1).kind == Source.Wall ? 4 : 0)
              | (SourceAt(zone,x-1,y).kind == Source.Wall ? 8 : 0);
 
-        internal Tile CastShade(Zone zone, int x, int y, in FlatPixelGreyboxCell flat)
+        internal Tile CastShade(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, bool walls, bool trees)
         {
-            if (!flat.LocalGround || flat.RepresentedMire || flat.Kind == FlatPixelGreyboxKind.Wall
-                || !(Frame(flat.GroundTile,floor,out _) || Frame(flat.GroundTile,fen,out int i) && i < 4)) return null;
-            int mask = Walls(zone,x,y);
-            return mask == 0 ? null : At(PeatWorksPalette.Shade + mask);
+            if (!flat.LocalGround || flat.RepresentedMire || flat.Kind == FlatPixelGreyboxKind.Wall) return null;
+            bool grass = Frame(flat.GroundTile,fen,out int i) && i < 4;
+            if (!grass && !Frame(flat.GroundTile,floor,out _)) return null;
+            int mask = walls ? Walls(zone,x,y) : 0;
+            if (mask != 0) return At(PeatWorksPalette.Shade + mask);
+            if (grass && trees)
+                for (int row=0;row<=1;row++)
+                for (int dx=-1;dx<=1;dx++)
+                    if (SourceAt(zone,x+dx,y-row).kind == Source.Tree)
+                        return At(PeatWorksPalette.TreeShade + row*3 + 1-dx);
+            return null;
         }
 
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
@@ -172,7 +179,7 @@ namespace CavesOfOoo.Rendering
                         surface = SeenTerrain.PeatBank;
                         front = At(PeatWorksPalette.Bank + (x & 7));
                         break;
-                    case "DeadTree": front = At(Snag(x,y) + 4); break;
+                    case "DeadTree": front = At(Snag(x,y) + PeatWorksPalette.Root); break;
                     case "Player": front = At(PeatWorksPalette.Traveler); break;
                     case "MawToad": front = At(PeatWorksPalette.Toad); break;
                     case "SariSnake": front = At(PeatWorksPalette.Snake); break;
@@ -195,30 +202,31 @@ namespace CavesOfOoo.Rendering
                 detail = At(PeatWorksPalette.Footing);
             if (detail || !grass || flat.Owner?.BlueprintName == "DeadTree") return;
 
-            // Tree art spans three columns and two rows. Each slice is on the
-            // decoration layer, inside the renderer's one-cell invalidation ring.
-            // Never put anything above an actor, hazard or loot.
+            // Only the middle of the bottom row is a solid trunk. The other
+            // eight slices stay on the decoration layer behind occupants.
             bool actor = IsActor(flat);
             float opacity = 1;
             int nearest = int.MaxValue, glow = -1;
-            for (int row = Evening ? -1 : 0; row <= 1; row++)
+            for (int row = -1; row <= 2; row++)
             for (int dx = -1; dx <= 1; dx++)
             {
                 int tx = x + dx, ty = y + row;
                 var source = SourceAt(zone, tx, ty);
                 if (source.kind == Source.None) continue;
-                int slice = (1 - row) * 3 + (1 - dx);
                 if (row >= 0 && source.kind == Source.Tree)
                 {
-                    detail = At(Snag(tx,ty) + slice);
+                    detail = At(Snag(tx,ty) + (2-row)*3 + (1-dx));
                     if (front != null || actor) detailColor.a = .28f;
                     return;
                 }
-                if (!Evening) continue;
+                if (row>1) continue;
+                int slice = (1 - row) * 3 + (1 - dx);
                 int distance = dx * dx + row * row;
                 if (distance >= nearest) continue;
                 if (source.kind == Source.Lamp) glow = PeatWorksPalette.Lamp + slice;
-                else if (source.kind == Source.Reeds) glow = PeatWorksPalette.Glimmer + slice;
+                else if (source.kind == Source.Reeds && surface == SeenTerrain.Grass
+                    && (!front || flat.Owner?.BlueprintName == "Reeds"))
+                    glow = PeatWorksPalette.Glimmer + (Pattern(tx,ty)%PeatWorksPalette.ReedSkirts)*9 + slice;
                 else continue;
                 nearest = distance;
                 opacity = source.strength;
@@ -248,7 +256,7 @@ namespace CavesOfOoo.Rendering
                     return entry = (Source.Wall, 1f);
                 if (owner.BlueprintName == "DeadTree" && Native(zone,x,y,owner))
                     return entry = (Source.Tree, 1f);
-                if (Evening && owner.BlueprintName == "Reeds" && Native(zone,x,y,owner))
+                if (owner.BlueprintName == "Reeds" && Native(zone,x,y,owner))
                     return entry = (Source.Reeds, 1f);
                 if (Evening && WarmLamp(zone,owner,out float strength))
                     return entry = (Source.Lamp, strength);
