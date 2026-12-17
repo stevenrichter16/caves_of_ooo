@@ -41,10 +41,59 @@ namespace CavesOfOoo.Tests
                 Assert.AreNotSame(frame.sprite,detached);
         }
 
-        [TestCase("Wall")] [TestCase("SandstoneWall")]
+        [TestCase("LimestoneWall")] [TestCase("Rubble")] [TestCase("Stalagmite")]
+        [TestCase("StairsDown")] [TestCase("StairsUp")] [TestCase("OreCache")]
+        public void LimestoneImagesAgreeInTheCaveAndOnExamine(string blueprint)
+        {
+            EnterWoodland();
+            zone=Attach("Overworld.16.5.3");
+            if(blueprint!="LimestoneWall") Add("LimestoneFloor");
+            var thing=Add(blueprint);
+            var source=View();
+            Assert.AreSame(thing,source.Owner);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var frame=paint.At(X,Y);
+            Assert.AreNotSame(source.ForegroundTile,frame);
+            Assert.True(env.TryGetFlatSubjectSprite(zone,thing,X,Y,out var sprite,out _));
+            Assert.AreSame(frame.sprite,sprite);
+            Assert.AreEqual(source.BlocksMovement,View().BlocksMovement);
+        }
+
+        [TestCase(3)] [TestCase(4)]
+        public void LimestoneDistinguishesAllStagesWithoutUploadingMist(int depth)
+        {
+            EnterWoodland();
+            zone=Attach("Overworld.16.5."+depth);
+            var rock=Add("LimestoneWall").GetPart<DestructiblePart>();
+            Add("LimestoneFloor",X,Y+1);
+            Add("Player",X,Y+1);
+            var floor=View(X,Y+1);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var stages=new System.Collections.Generic.HashSet<Tile>();
+            var uploads=EnvironmentSpriteRenderer.Perf.FogUploads;
+            foreach(int hp in new[]{35,34,25,17,8,3})
+            {
+                rock.HP=hp;
+                paint.Dirty(X,Y);paint.Step();
+                Assert.True(stages.Add(paint.At(X,Y)),"Repeated wall at "+hp);
+                Assert.AreEqual(uploads,EnvironmentSpriteRenderer.Perf.FogUploads);
+            }
+            Assert.AreNotSame(floor.GroundTile,paint.GroundAt(X,Y+1));
+            Assert.AreNotSame(floor.ForegroundTile,paint.At(X,Y+1));
+            Assert.NotNull(paint.DecorationAt(X,Y+1));
+            zone.GetCell(X,Y).IsVisible=false;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.IsNull(paint.DecorationAt(X,Y+1));
+        }
+
+        [TestCase("Wall")] [TestCase("SandstoneWall")] [TestCase("LimestoneWall")]
         public void SandstoneCracksClearAndNeighborsCloseAfterBreaking(string kind)
         {
             UnderWoodland();
+            if (kind=="LimestoneWall") zone=Attach("Overworld.16.5.3");
             var wall=Add(kind);
             var health=wall.GetPart<DestructiblePart>();
             var side=Add(kind,X+1,Y);
@@ -204,23 +253,32 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(paint.DecorationAt(X,Y));
         }
 
-        [Test] public void SandstoneShadeRespectsSightAndOtherBiomes()
+        [TestCase(1,"Sandstone")] [TestCase(3,"Limestone")] [TestCase(4,"Limestone")]
+        public void SandstoneShadeRespectsSightAndOtherBiomes(int depth,string stone)
         {
-            UnderWoodland();
-            Add("SandstoneFloor");
-            Add("SandstoneWall",X,Y-1);
+            EnterWoodland();
+            zone=Attach("Overworld.16.5."+depth);
+            Add(stone+"Floor");
+            var wall=Add(stone+"Wall",X,Y-1);
             using(var paint=new Paint(world,zone))
             {
                 paint.Step();
+                Assert.NotNull(paint.DecorationAt(X,Y));
+                var render=wall.GetPart<RenderPart>();
+                render.VisualID="custom";
+                paint.Dirty(X,Y-1);paint.Step();
+                Assert.IsNull(paint.DecorationAt(X,Y));
+                render.VisualID=null;
+                paint.Dirty(X,Y-1);paint.Step();
                 Assert.NotNull(paint.DecorationAt(X,Y));
                 zone.GetCell(X,Y-1).IsVisible=false;
                 paint.Dirty(X,Y-1);paint.Step();
                 Assert.IsNull(paint.DecorationAt(X,Y));
             }
             manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
-            zone=Attach("Overworld.0.9.1");
+            zone=Attach("Overworld.0.9."+depth);
             Assert.AreNotEqual(BiomeType.Sodden,manager.WorldMap.GetBiome(0,9));
-            Add("SandstoneFloor");Add("StairsUp");
+            Add(stone+"Floor");Add("StairsUp");
             using var away=new Paint(world,zone);
             away.Step();
             Assert.AreSame(View().GroundTile,away.GroundAt(X,Y));

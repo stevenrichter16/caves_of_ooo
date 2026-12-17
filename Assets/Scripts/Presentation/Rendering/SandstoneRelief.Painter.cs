@@ -35,25 +35,31 @@ namespace CavesOfOoo.Rendering
                 Run(center-r+1,y+1,2*r-1,C(0x211828,85));
             }
 
-            internal void Draw()
+            internal void Draw(bool limestone)
             {
-                for(slot=Floor;slot<Beds;slot++) Silt(slot%12*W,slot/12*H);
+                for(slot=Floor;slot<Beds;slot++)
+                    if(limestone) Chalk(slot%12*W,slot/12*H); else Silt(slot%12*W,slot/12*H);
                 for(slot=Beds;slot<Piles;slot++)
                 {
                     int bank=(slot-Beds)%WallFrames;
                     int mask=bank%Masks, variant=(bank/Masks)%Faces,damage=bank/(Masks*Faces);
-                    if(slot<Mason) Cliff(mask,variant); else Blocks(mask,variant);
+                    if(limestone) FlutedFace(mask,variant+(slot>=Mason?2:0));
+                    else if(slot<Mason) Cliff(mask,variant);
+                    else Blocks(mask,variant);
                     if(damage>0) Crack(variant,damage);
                 }
                 for(slot=Piles;slot<Needle;slot++) Scatter(slot-Piles);
-                for(slot=Needle;slot<Up;slot++) Spire(slot-Needle);
+                for(slot=Needle;slot<Up;slot++)
+                    if(limestone) Flowstone(slot-Needle); else Spire(slot-Needle);
                 slot=Up;Ladder();
                 slot=Down;Descent();
                 for(slot=Quartz;slot<Traveler;slot++) Seam(slot-Quartz);
                 PeatWorksFigures.Draw(pixels,Width,Traveler,0,0);
                 for(slot=Shadow;slot<MemoryRock;slot++) Shade(slot-Shadow);
                 slot=Box;Strongbox();
-                slot=Cache;Ore();
+                slot=Cache;
+                if(limestone) { OrePocket(); return; }
+                Ore();
                 for(slot=MemoryRock;slot<=MemoryFloor;slot++)
                     for(int y=0;y<H;y++)
                         Run(0,y,W,slot==MemoryFloor ? C(0x221d27)

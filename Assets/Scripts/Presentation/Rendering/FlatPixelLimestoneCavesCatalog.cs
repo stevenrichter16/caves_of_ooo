@@ -82,6 +82,13 @@ namespace CavesOfOoo.Rendering
             return map.GetPOI(address.X, address.Y) == null
                 && !LairStacks.HasSavedColumn(manager, address.SurfaceID);
         }
+        internal static bool UnderSodden(Zone zone)
+            => IsSupportedZone(zone) && addresses.TryGetValue(zone.ZoneID, out var address)
+                && WorldLocationContext.For(zone).WorldMap.GetBiome(address.X,address.Y)==BiomeType.Sodden;
+
+        internal static bool DisclosedRock(Entity owner)
+            => owner?.BlueprintName=="LimestoneWall" && OrdinaryForeground(owner);
+
         public bool TryResolveGround(Zone zone, int x, int y, out Tile tile, out Entity floor)
         {
             tile = null; floor = null;

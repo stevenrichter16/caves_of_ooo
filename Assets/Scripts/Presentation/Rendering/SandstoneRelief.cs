@@ -6,7 +6,8 @@ using Object=UnityEngine.Object;
 
 namespace CavesOfOoo.Rendering
 {
-    // A shallow sandstone shelf beneath the wetland. Receives the catalog's
+    // The wetland's shallow sandstone and deeper limestone share the same
+    // wall masks, damage stages, footing and traveler. Each receives its catalog's
     // existing selection, with a separate, deliberately flat remembered view.
     internal sealed partial class SandstoneRelief : IDisposable
     {
@@ -18,17 +19,23 @@ namespace CavesOfOoo.Rendering
             Box=MemoryFloor+1, Cache=Box+1, BasinStart=Cache+1, Count=BasinStart+BasinCount;
         const int West=1,East=2,North=4,South=8;
         readonly Texture2D atlas;
-        readonly Tile[] frames=new Tile[Count];
-        readonly Texture2D sand=Resources.Load<Texture2D>(FlatPixelBeatingMaterialsCatalog.ResourcePath);
+        readonly Tile[] frames;
+        readonly Texture2D source;
+        readonly bool limestone;
 
-        internal SandstoneRelief()
+        internal SandstoneRelief(bool limestone=false)
         {
-            const int height=H*((Count+Columns-1)/Columns);
+            this.limestone=limestone;
+            source=Resources.Load<Texture2D>(limestone ? FlatPixelLimestoneCavesCatalog.ResourcePath
+                : FlatPixelBeatingMaterialsCatalog.ResourcePath);
+            // Allocate only the common frames when the shelf has no liquid set.
+            frames=new Tile[limestone ? BasinStart : Count];
+            int height=H*((frames.Length+Columns-1)/Columns);
             var ink=new Color32[Width*height];
-            new Painter(ink).Draw();
+            new Painter(ink).Draw(limestone);
             atlas=new Texture2D(Width,height,TextureFormat.RGBA32,false)
             {
-                name="Sandstone under the marsh", hideFlags=HideFlags.HideAndDontSave,
+                name=limestone ? "Limestone under the marsh" : "Sandstone under the marsh", hideFlags=HideFlags.HideAndDontSave,
                 filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp
             };
             atlas.SetPixels32(ink);
@@ -41,7 +48,7 @@ namespace CavesOfOoo.Rendering
             var t=ScriptableObject.CreateInstance<Tile>();
             t.sprite=Sprite.Create(atlas,new Rect(index%Columns*W,index/Columns*H,W,H),
                 new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
-            t.name=t.sprite.name=(index>=BasinStart ? "Underbank pool " : "Underbank ")+index;
+            t.name=t.sprite.name=(limestone ? "Limestone shelf " : index>=BasinStart ? "Underbank pool " : "Underbank ")+index;
             t.hideFlags=t.sprite.hideFlags=HideFlags.HideAndDontSave;
             t.colliderType=Tile.ColliderType.None;
             t.flags=TileFlags.None;
@@ -72,18 +79,19 @@ namespace CavesOfOoo.Rendering
 
         // Use only neighbors the player can see, even along an uncapped edge.
         // A covered or hidden wall casts no shadow and cannot extend a course.
-        static bool Edge(Zone zone,int x,int y,string match)
+        bool Edge(Zone zone,int x,int y,string match)
         {
             var cell=zone.GetCell(x,y);
             if(cell==null || !cell.IsVisible || !cell.Explored) return false;
             var owner=cell.GetTopVisibleObject();
             if(owner==null || (match!=null && owner.BlueprintName!=match)
-                || owner.BlueprintName is not ("Wall" or "SandstoneWall")
+                || owner.BlueprintName is not ("Wall" or "SandstoneWall" or "LimestoneWall")
                 || owner!=PeatWorksRelief.VisibleSource(zone,x,y)) return false;
+            if (limestone) return FlatPixelLimestoneCavesCatalog.DisclosedRock(owner);
             return FlatPixelShallowCavesCatalog.Masonry(owner) || FlatPixelShallowCavesCatalog.DisclosedRock(owner);
         }
 
-        static int Mask(Zone zone,int x,int y,string match)
+        int Mask(Zone zone,int x,int y,string match)
             => (Edge(zone,x-1,y,match)?West:0) | (Edge(zone,x+1,y,match)?East:0)
                 | (Edge(zone,x,y-1,match)?North:0) | (Edge(zone,x,y+1,match)?South:0);
 
@@ -106,13 +114,17 @@ namespace CavesOfOoo.Rendering
                     case "OreCache": return Frame(Cache);
                 }
             }
-            if(FlatPixelShallowCavesCatalog.Quartz(owner)) return Frame(Quartz+n%2);
-            bool built=FlatPixelShallowCavesCatalog.Masonry(owner);
-            if(!built && !(flat.NativeForeground && FlatPixelShallowCavesCatalog.DisclosedRock(owner))) return null;
+            if(!limestone && FlatPixelShallowCavesCatalog.Quartz(owner)) return Frame(Quartz+n%2);
+            bool built=!limestone && FlatPixelShallowCavesCatalog.Masonry(owner);
+            if(!built && (!flat.NativeForeground || !(limestone ? FlatPixelLimestoneCavesCatalog.DisclosedRock(owner)
+                : FlatPixelShallowCavesCatalog.DisclosedRock(owner)))) return null;
             var stone=owner.GetPart<DestructiblePart>();
             int damage=DamageStage(stone);
             int mask=Mask(zone,x,y,owner.BlueprintName);
-            return Frame((built?Mason:Beds)+mask+Masks*(Faces*damage+n%Faces));
+            // On the limestone layer the unused masonry slots hold a second
+            // pair of natural profiles. A hit never swaps the rock's outline.
+            bool secondBank=built || limestone && (n&2)!=0;
+            return Frame((secondBank?Mason:Beds)+mask+Masks*(Faces*damage+n%Faces));
         }
 
         // Read the live fraction without rounding half-hit-points up. The first
@@ -132,6 +144,7 @@ namespace CavesOfOoo.Rendering
         {
             if(flat.Remembered)
             {
+                if(limestone) return;
                 // The fallback has already limited memory to known terrain.
                 // No condition, neighbors, light, minerals or contents.
                 switch(flat.Owner?.BlueprintName)
@@ -152,7 +165,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             bool actual=flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.StoneFloor
-                && ground && ground.sprite && ground.sprite.texture==sand;
+                && ground && ground.sprite && ground.sprite.texture==source;
             if(actual || flat.AmbientBackdrop)
             {
                 ground=Frame(Floor+x%12+(y%12)*12);

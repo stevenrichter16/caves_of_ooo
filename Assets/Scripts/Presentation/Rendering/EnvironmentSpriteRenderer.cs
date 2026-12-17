@@ -313,7 +313,7 @@ namespace CavesOfOoo.Rendering
         private FlatPixelGreyboxCatalog _flatPixelGreybox;
         private PeatWorksRelief _peatWorks;
         private SandstoneRelief _sandstone;
-        private bool _underSodden;
+        private SandstoneRelief _limestone, _activeRock;
         private PeatWorksFog _activeFog;
         private PeatWorksFog _caveFog;
         private bool SurfaceReliefActive => _activeFog != null && _activeFog != _caveFog;
@@ -334,7 +334,8 @@ namespace CavesOfOoo.Rendering
         internal WorksPaintScope ShareWorksPaint(Zone zone)
         {
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled
-                || !(PeatWorksRelief.Supports(zone) || FlatPixelShallowCavesCatalog.UnderSodden(zone))) return default;
+                || !(PeatWorksRelief.Supports(zone) || FlatPixelShallowCavesCatalog.UnderSodden(zone)
+                    || FlatPixelLimestoneCavesCatalog.UnderSodden(zone))) return default;
             _worksPaint ??= new FlatPixelGreyboxCell[Zone.Width * Zone.Height];
             _collectWorks = zone;
             return new WorksPaintScope(this);
@@ -452,6 +453,7 @@ namespace CavesOfOoo.Rendering
             _peatWorks?.Dispose();
             _caveFog?.Dispose();
             _sandstone?.Dispose();
+            _limestone?.Dispose();
             DisposeFlatWallShadow();
             _flatPixelGreybox?.Dispose(); _flatPixelGreybox = null;
             if (_flatGroundDecorationTilemap != null)
@@ -785,9 +787,11 @@ namespace CavesOfOoo.Rendering
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled) return false;
             if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
             if (_peatWorks!=null && (sprite=_peatWorks.ResidentPortrait(zone,subject,x,y))!=null) return true;
-            if (_sandstone!=null && subject!=null && FlatPixelShallowCavesCatalog.UnderSodden(zone)
+            var rock=FlatPixelShallowCavesCatalog.UnderSodden(zone) ? _sandstone
+                : FlatPixelLimestoneCavesCatalog.UnderSodden(zone) ? _limestone : null;
+            if (rock!=null && subject!=null
                 && _flatPixelGreybox.TryResolvePresentation(zone,x,y,out var cave) && !cave.Remembered
-                && cave.Owner==subject && _sandstone.Portrait(zone,x,y,cave) is Tile body)
+                && cave.Owner==subject && rock.Portrait(zone,x,y,cave) is Tile body)
             {
                 sprite=body.sprite;
                 return true;
@@ -1192,8 +1196,14 @@ namespace CavesOfOoo.Rendering
             Perf.Frames++;
             var previousFog = _activeFog;
             _activeFog = null;
-            _underSodden = RenderingEnabled && FlatPixelGreyboxEnabled && FlatPixelShallowCavesCatalog.UnderSodden(zone);
-            if (_underSodden) _sandstone ??= new SandstoneRelief();
+            _activeRock = null;
+            if (RenderingEnabled && FlatPixelGreyboxEnabled)
+            {
+                if (FlatPixelShallowCavesCatalog.UnderSodden(zone))
+                    _activeRock = _sandstone ??= new SandstoneRelief();
+                else if (FlatPixelLimestoneCavesCatalog.UnderSodden(zone))
+                    _activeRock = _limestone ??= new SandstoneRelief(limestone:true);
+            }
             if (RenderingEnabled && FlatPixelGreyboxEnabled && PeatWorksRelief.Supports(zone))
             {
                 _peatWorks ??= new PeatWorksRelief();
@@ -1286,8 +1296,8 @@ namespace CavesOfOoo.Rendering
                     Tile ground = flat.GroundTile, front = flat.ForegroundTile, detail = flat.GroundDecorationTile;
                     Color baseTint = flat.GroundColor;
                     Color canopyTint = Color.white;
-                    if (_underSodden)
-                        _sandstone.Paint(zone,x,zoneY,flat,ref ground,ref baseTint,ref front,ref detail);
+                    if (_activeRock!=null)
+                        _activeRock.Paint(zone,x,zoneY,flat,ref ground,ref baseTint,ref front,ref detail);
                     if (_activeFog != null)
                     {
                         if (_activeFog==_caveFog) _activeFog.ObserveCave(x,zoneY,flat);
@@ -1308,7 +1318,7 @@ namespace CavesOfOoo.Rendering
                     else ClaimMainCellWithoutOverlay(pos);
                     // The sandstone memory page is already dimmed. A moving
                     // lamp must never illuminate stone outside the field of view.
-                    bool recalled = _underSodden && flat.Remembered && ground!=flat.GroundTile;
+                    bool recalled = _activeRock!=null && flat.Remembered && ground!=flat.GroundTile;
                     var groundColor = !recalled && _flatStateOwner != null && _flatStateOwner.CurrentZone == zone
                         ? _flatStateOwner.ResolveFlatGroundColor(baseTint, x, zoneY,
                             flat.LocalGround || flat.AmbientBackdrop, flat.Remembered)
