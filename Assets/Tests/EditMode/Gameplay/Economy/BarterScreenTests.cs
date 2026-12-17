@@ -228,6 +228,82 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1000, TradeSystem.GetDrams(buyer));
         }
 
+        const string SketchGrid = "1:" + "#####" + "#oWo#" + "#BoB#" + "#ooo#" + "##D##";
+        static void WriteSketch(Entity sheet, string grid)
+        {
+            var field = typeof(ShelterPlanPart).GetField("Sketch");
+            Assert.NotNull(field, "Sketch field");
+            field.SetValue(sheet.GetPart<ShelterPlanPart>(), grid);
+        }
+
+        [TestCase("CampBox", "1 loaded")] [TestCase("CampAwning", "1 shade only")]
+        public void HousingSketchShowsMixedConditionInMultiplePieces(string bp, string warning)
+        {
+            var (buyer, shop, ui, _) = BoardShelf();
+            var drawing = Give(buyer, "WorkroomPlan");
+            WriteSketch(drawing, bp == "CampBox" ? SketchGrid : SketchGrid.Replace('B', 'A'));
+            var used = Give(buyer, bp);
+            if (bp == "CampBox")
+                Assert.True(used.GetPart<ContainerPart>().AddItem(factory.CreateEntity("Dagger")));
+            else Assert.True(used.ApplyEffect(new BrokenEffect()));
+            Give(buyer, bp);
+            ui.Open(shop); Select(ui, 1, 0); Command(ui, "Render"); KitPreview(ui);
+            StringAssert.Contains(warning, ScreenText(ui));
+        }
+
+        [TestCase("both")] [TestCase("one in pack")] [TestCase("partial")] [TestCase("print")]
+        [TestCase("layout changed")] [TestCase("lost second")]
+        public void HousingSketchBindsEverySeparateBoxAndChecksTheChosenLayout(string choice)
+        {
+            var (buyer, shop, ui, _) = BoardShelf(15);
+            TradeSystem.SetDrams(buyer, 2000);
+            var first = FirstGood(shop, "CampBox");
+            var second = choice == "partial" ? null : Give(shop, "CampBox");
+            var drawing = Give(buyer, "WorkroomPlan");
+            Give(shop, "CampBench");
+            if (choice == "one in pack") Give(buyer, "CampBox");
+            WriteSketch(drawing, SketchGrid);
+            ui.Open(shop);
+            Select(ui, 1, 0);
+            Command(ui, "Render");
+            KitPreview(ui);
+            Assert.That(ScreenText(ui), Does.Contain("My sketch"));
+            if (choice == "print")
+            {
+                ui.DealKey(KeyCode.Tab);
+                Assert.That(ScreenText(ui), Does.Contain("Printed"));
+            }
+            if (choice == "layout changed") WriteSketch(drawing, SketchGrid.Replace("#oWo#", "#Woo#"));
+            if (choice == "lost second") shop.GetPart<InventoryPart>().RemoveObject(second);
+            if (choice == "partial") Assert.That(ScreenText(ui), Does.Contain("Partial order"));
+            ui.DealKey(KeyCode.Return);
+            if (choice is "layout changed" or "lost second")
+            {
+                Assert.True(ui.Deal == null || ui.Deal.IsEmpty);
+                Assert.AreEqual(2000, TradeSystem.GetDrams(buyer));
+                return;
+            }
+            int count = choice == "both" ? 2 : 1;
+            Assert.AreEqual(count, ui.Deal.Taking(first) + (second == null ? 0 : ui.Deal.Taking(second)));
+            int cost = ui.Deal.DramsFromPlayer;
+            ui.DealKey(KeyCode.O);
+            ui.ConfirmPendingDeal();
+            Assert.AreEqual(2000 - cost, TradeSystem.GetDrams(buyer));
+            Assert.AreEqual(count + (choice == "one in pack" ? 1 : 0), buyer.GetPart<InventoryPart>().Objects.Count(e => e.BlueprintName == "CampBox"));
+            Assert.AreSame(buyer, drawing.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [TestCase("")] [TestCase("2:unknown")] [TestCase("1:######oWo##BoB##ooo#######")]
+        [TestCase("1:######oWo##BoB##o@o###D##")] [TestCase("1:##D###oWo##BoB##ooo###D##")]
+        public void HousingSketchUnknownPayloadNeverChangesThePrintedOrder(string grid)
+        {
+            var (buyer, shop, ui, _) = BoardShelf();
+            var drawing = Give(buyer, "WorkroomPlan");
+            WriteSketch(drawing, grid);
+            ui.Open(shop); Select(ui, 1, 0); Command(ui, "Render"); KitPreview(ui);
+            Assert.That(ScreenText(ui), Does.Not.Contain("My sketch").And.Contain("Camp bench"));
+        }
+
         static void KitPreview(TradeUI ui)
         {
             Assert.That(ScreenText(ui), Does.Contain("Order parts"));

@@ -14,18 +14,30 @@ namespace CavesOfOoo.Rendering
         {
             internal Entity Drawing, Holder;
             internal ShelterPlanPart Plan;
-            internal string DrawingId;
+            internal string DrawingId, Stored, Face;
             internal bool Full;
-            internal readonly List<(ShelterPlanPart.Requirement part, TradeRow row, int available)> Lines = new();
+            internal readonly List<(ShelterPlanPart.Requirement part, TradeRow[] offers, int available)> Lines = new();
             internal int Want(ShelterPlanPart.Requirement part) => Full ? part.Needed : part.Missing;
-            internal int Count(ShelterPlanPart.Requirement part, TradeRow row)
-                => Mathf.Min(Want(part), row.Stock?.Count ?? 0);
+            // A panel lot may hold many physical pieces. Each new box has
+            // its own lot. The quote and the editable deal use the same lots.
+            internal IEnumerable<(TradeRow row, int count)> Picks(ShelterPlanPart.Requirement part, TradeRow[] offers)
+            {
+                int remaining = Want(part);
+                foreach (var row in offers)
+                {
+                    if (remaining == 0) yield break;
+                    int count = Mathf.Min(remaining, row.Stock.Count);
+                    if (count > 0) yield return (row, count);
+                    remaining -= count;
+                }
+            }
         }
 
         private PartsOrder _order;
         private static readonly Rect OrderPartsButton = new Rect(851, 662, 190, 34);
         private static readonly Rect OrderMissingButton = new Rect(248, 206, 379, 40);
         private static readonly Rect OrderAllButton = new Rect(653, 206, 379, 40);
+        private static readonly Rect OrderFlipButton = new Rect(856, 124, 177, 38);
         private static readonly Rect OrderCancelButton = new Rect(248, 578, 287, 44);
         private static readonly Rect OrderEditButton = new Rect(618, 578, 414, 44);
 
@@ -38,7 +50,8 @@ namespace CavesOfOoo.Rendering
         {
             var sheet = order.Drawing;
             return sheet.ID == order.DrawingId && !string.IsNullOrEmpty(sheet.ID)
-                && order.Plan?.Known == true && sheet.GetPart<ShelterPlanPart>() == order.Plan && order.Plan.ParentEntity == sheet
+                && order.Plan?.Known == true && order.Stored == order.Plan.Sketch
+                && sheet.GetPart<ShelterPlanPart>() == order.Plan && order.Plan.ParentEntity == sheet
                 && sheet.GetPart<PhysicsPart>()?.InInventory == order.Holder && sheet.SpatialZone == null
                 && order.Holder.GetPart<InventoryPart>()?.Objects.Count(e => e?.ID == sheet.ID) == 1
                 && LooseStock.IsFree(sheet) && (order.Holder == PlayerEntity
@@ -58,15 +71,21 @@ namespace CavesOfOoo.Rendering
             var sheet = SelectedRow().Item;
             var order = new PartsOrder { Drawing = sheet, Plan = sheet.GetPart<ShelterPlanPart>(),
                 DrawingId = sheet.ID, Holder = _panel == 0 ? _trader : PlayerEntity };
+            order.Stored = order.Plan.Sketch;
+            return ShowOrder(order, order.Plan.HasSketch ? order.Stored : null);
+        }
+
+        private bool ShowOrder(PartsOrder order, string face)
+        {
             if (!HasDrawing(order)) return OrderChanged();
-            foreach (var part in order.Plan.Requirements(PlayerEntity))
+            order.Lines.Clear();
+            order.Face = face;
+            foreach (var part in order.Plan.Requirements(PlayerEntity, face))
             {
                 if (part.Blueprint == null) return OrderChanged();
                 // Never add a labelled spare, used door or filled box as a substitute.
-                var offers = _leftRows.Where(r => r.Stock != null && r.Item.BlueprintName == part.Blueprint).ToList();
-                // Each non-panel fitting occupies its own row. Show the
-                // whole shelf, but bind the order to one specific piece.
-                order.Lines.Add((part, offers.FirstOrDefault(), offers.Sum(r => r.Stock.Count)));
+                var offers = _leftRows.Where(r => r.Stock != null && r.Item.BlueprintName == part.Blueprint).ToArray();
+                order.Lines.Add((part, offers, offers.Sum(r => r.Stock.Count)));
             }
             _order = order;
             _statusMessage = null;
@@ -90,6 +109,8 @@ namespace CavesOfOoo.Rendering
                 case KeyCode.Escape: _order = null; break;
                 case KeyCode.LeftArrow: _order.Full = false; break;
                 case KeyCode.RightArrow: _order.Full = true; break;
+                case KeyCode.Tab when _order.Plan.HasSketch:
+                    return ShowOrder(_order, _order.Face == null ? _order.Stored : null);
                 case KeyCode.Return: return EditOrder();
                 default: return false;
             }
@@ -99,7 +120,8 @@ namespace CavesOfOoo.Rendering
 
         private void OrderClick(Vector2 point)
         {
-            if (OrderMissingButton.Contains(point)) OrderKey(KeyCode.LeftArrow);
+            if (OrderFlipButton.Contains(point) && _order.Plan.HasSketch) OrderKey(KeyCode.Tab);
+            else if (OrderMissingButton.Contains(point)) OrderKey(KeyCode.LeftArrow);
             else if (OrderAllButton.Contains(point)) OrderKey(KeyCode.RightArrow);
             else if (OrderCancelButton.Contains(point)) OrderKey(KeyCode.Escape);
             else if (OrderEditButton.Contains(point)) OrderKey(KeyCode.Return);
@@ -109,7 +131,7 @@ namespace CavesOfOoo.Rendering
         {
             var order = _order;
             if (!HasDrawing(order) || _deal?.IsEmpty == false || Tender.For(_trader) != _tender
-                || !order.Plan.Requirements(PlayerEntity).SequenceEqual(order.Lines.Select(x => x.part)))
+                || !order.Plan.Requirements(PlayerEntity, order.Face).SequenceEqual(order.Lines.Select(x => x.part)))
                 return OrderChanged();
 
             // Stage on a fresh deal. A refusal on the last piece must leave no
@@ -117,11 +139,9 @@ namespace CavesOfOoo.Rendering
             var draft = new BarterDeal(PlayerEntity, _trader);
             try
             {
-                foreach (var (part, row, _) in order.Lines)
-                {
-                    int count = order.Count(part, row);
-                    if (count > 0 && !draft.SetPieces(row.Stock, count)) return OrderChanged();
-                }
+                foreach (var (part, offers, _) in order.Lines)
+                foreach (var (row, count) in order.Picks(part, offers))
+                    if (!draft.SetPieces(row.Stock, count)) return OrderChanged();
                 if (draft.IsEmpty) return true;
                 if (draft.Takes.Any(l => !l.Lot.OfferedBy(_trader, PlayerEntity, l.Item))) return OrderChanged();
                 int index = _leftRows.FindIndex(row => row.Item == draft.Takes[0].Item);
@@ -145,7 +165,13 @@ namespace CavesOfOoo.Rendering
             var order = _order;
             TradeBox(new Rect(0, 0, CanvasWidth, CanvasHeight), new Color(0, 0, 0, .78f));
             TradeFrame(new Rect(218, 109, 844, 542), LGold, LPanel);
-            TradeText(new Rect(248, 127, 780, 40), order.Drawing.GetDisplayName(false), LGold, 28, FontStyle.Bold);
+            string title = order.Drawing.GetDisplayName(false);
+            if (order.Plan.HasSketch)
+            {
+                title = (order.Face == null ? "Printed" : order.Holder == PlayerEntity ? "My sketch" : "Sketch") + "   /   " + title;
+                TradeButton(OrderFlipButton, NativeGamepadInput.IsConnected ? "Y   Flip" : "Flip   [Tab]", false);
+            }
+            TradeText(new Rect(248, 127, order.Plan.HasSketch ? 598 : 780, 40), title, LGold, 28, FontStyle.Bold);
             TradeText(new Rect(248, 166, 790, 27), "Drawing sold separately. Pack counts loose parts. Shop counts new parts.", LMuted, 18);
             TradeButton(OrderMissingButton, "←   Missing from pack", !order.Full);
             TradeButton(OrderAllButton, "Full set   →", order.Full);
@@ -162,18 +188,23 @@ namespace CavesOfOoo.Rendering
             int y = 296;
             long weight = 0, cost = 0;
             int shortages = 0, panelsShort = 0;
-            foreach (var (part, row, available) in order.Lines)
+            foreach (var (part, offers, available) in order.Lines)
             {
-                int count = order.Count(part, row);
+                int count = 0;
+                long lineCost = 0;
+                foreach (var (row, units) in order.Picks(part, offers))
+                {
+                    count += units;
+                    lineCost += (long)row.Price * units;
+                    weight += (long)row.Weight * units;
+                }
                 bool shortLine = count < order.Want(part);
                 if (shortLine)
                 {
                     shortages++;
                     if (part.Blueprint == "TimberWallPanel") panelsShort = order.Want(part) - count;
                 }
-                long lineCost = (long)row.Price * count;
                 cost += lineCost;
-                weight += (long)row.Weight * count;
                 string label = part.Label + (part.Note == "" ? "" : $"  ·  {part.Note}");
                 TradeText(new Rect(248, y, 292, 32), label, part.Note == "" ? LInk : LGold, 18);
                 Number(596, y, part.Needed.ToString(), LMuted);
@@ -181,7 +212,7 @@ namespace CavesOfOoo.Rendering
                 Number(802, y, available.ToString(), shortLine ? LRed : LInk);
                 Number(908, y, count.ToString(), count == 0 ? LMuted : LGreen);
                 Number(1032, y, lineCost.ToString(), count == 0 ? LMuted : LGold);
-                y += 38;
+                y += order.Lines.Count > 4 ? 31 : 38;
             }
             TradeBox(new Rect(248, 454, 784, 1), LBorder);
             var pack = PlayerEntity.GetPart<InventoryPart>();

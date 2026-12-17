@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Sketch a workshop
+
+Can I take my workshop layout with me and leave my goods behind? Turning the printed sheet could never account for my second box. A bench now lets me trace it on the back. Checking both faces before buying revealed another gap. The shop could count three boxes but offer only one. A sketch order now specifies both real boxes and shows a shortage if only one is left. Tested cancellation, a changed room, a partial order, sale and purchase, a separate rebuild and fresh Continue. Keep the bench optional for reading, shopping and placement. [Workshop trial and screenshots](Verification/MachineSystems/HousingSketch20261217/README.md).
+
 ## December 17 · Moving the corner
 
 C offered the bench on the last gap and omitted the panel. Leaving the door uninstalled added the door choice alone. Pack targeting explained passage. Lifting the panel beside the entrance made a direct corner move possible. Four actions finished the wall. The same installed items and carried stock survived Continue. C still needs a concise explanation when a visible gap cannot close. [Matched trials](Verification/MachineSystems/HousingSite20261217/README.md#finishing-the-last-wall).

@@ -1,3 +1,7 @@
+## December 17 · Sketch a workshop
+
+A working bench can help the traveler record a timber room. The physical sheet carries one optional versioned grid on its reverse. Review binds visible fittings and their installation serials until confirmation. A new site checks its own terrain, occupants and access. No state, goods, permissions or job cross with the layout. Both faces use the same parts and order logic. Multi-piece orders now bind separate offers, and restocking keeps a marked sheet separate from a fresh one. This grants no worker access and changes no machine acceptance status. [Workshop trial and screenshots](Verification/MachineSystems/HousingSketch20261217/README.md).
+
 ## December 17 · Try plan here
 
 The two drawings now use the same local rotation for reading and comparing the site. Only the chosen footprint and its outside step are inspected. Visible stone can offset wall demand without becoming owned stock. A temporary hazard keeps an installed part in the count. The plan authorizes no placement, path or visitor access. Shop orders and the ordinary pack list remain independent. [Site trial and screenshots](Verification/MachineSystems/HousingSite20261217/README.md).

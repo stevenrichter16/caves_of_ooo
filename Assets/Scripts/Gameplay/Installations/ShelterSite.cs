@@ -21,7 +21,7 @@ namespace CavesOfOoo.Core
         {
             internal Tile[,] Tiles;
             internal State Approach;
-            internal bool Restricted, ThinShade, WallAtDoor;
+            internal bool Restricted, ThinShade, LoadedBox, WallAtDoor;
             internal int Here, Stone, Unknown, Problems;
             internal readonly List<(ShelterPlanPart.Requirement part, int here, int missing, bool uncertain)> Parts = new();
         }
@@ -31,7 +31,58 @@ namespace CavesOfOoo.Core
         readonly Zone zone;
         readonly Cell origin;
         readonly ShelterPlanPart plan;
-        int left, top;
+        int left, top, originalTurns;
+        string stored;
+        ShelterTrace draft;
+        bool reverse;
+        internal bool Pending => draft != null;
+        internal bool CanFlip => plan.HasSketch && !Pending;
+        internal string Side => Pending ? "Review" : reverse ? "My sketch" : "Printed";
+        internal string SaveLabel => plan.HasSketch ? "Replace sketch" : "Save sketch";
+        internal string Message { get; private set; }
+        internal bool Warning { get; private set; }
+        string Face => draft?.Grid ?? (reverse ? stored : null);
+
+        internal void Trace()
+        {
+            draft = ShelterTrace.Read(plan, zone, origin, left, top, out var hint);
+            Warning = draft == null;
+            Message = hint;
+            if (draft == null) return;
+            originalTurns = Turns;
+            Turns = draft.Facing;
+        }
+
+        internal void CancelTrace()
+        {
+            draft = null;
+            Turns = originalTurns;
+            Message = null;
+        }
+
+        internal void SaveTrace()
+        {
+            var current = ShelterTrace.Read(plan, zone, origin, left, top, out _);
+            if (!draft.SameAs(current))
+            {
+                CancelTrace();
+                Warning = true;
+                Message = "The room changed. Trace it again.";
+                return;
+            }
+            plan.Sketch = stored = draft.Grid;
+            draft = null;
+            reverse = true;
+            Warning = false;
+            Message = "Sketch saved. The printed plan is intact.";
+        }
+
+        internal void Flip()
+        {
+            if (CanFlip) reverse = !reverse;
+            Message = null;
+        }
+
         internal int Turns { get; private set; }
         internal int Size => plan.Size;
         static readonly (int x, int y)[] Steps = { (0,-1), (1,0), (0,1), (-1,0) };
@@ -49,6 +100,9 @@ namespace CavesOfOoo.Core
             paper = sheet;
             id = sheet.ID;
             plan = paper.GetPart<ShelterPlanPart>();
+            stored = plan.Sketch;
+            reverse = plan.HasSketch;
+            if (reverse) Turns = plan.SketchFacing(stored);
             left = origin.X - (Size - 1) / 2;
             top = origin.Y - (Size - 1) / 2;
         }
@@ -56,14 +110,15 @@ namespace CavesOfOoo.Core
         internal bool Current(Entity actor, Zone location, Entity sheet)
             => reader == actor && zone == location && paper == sheet && paper.ID == id
                 && paper.GetPart<ShelterPlanPart>() == plan && zone.GetEntityCell(reader) == origin
-                && CanTry(reader, zone, paper);
+                && plan.Sketch == stored && CanTry(reader, zone, paper);
 
-        internal void Rotate() => Turns = (Turns + 1) % 4;
+        internal void Rotate() { Message = null; Turns = (Turns + 1) % 4; }
 
         // The traveler must stay in the outline. Shifting is useful for
         // aligning an existing corner without spending a turn to walk.
         internal void Shift(int direction)
         {
+            Message = null;
             var (dx, dy) = Steps[direction];
             left = Math.Clamp(left + dx, origin.X - Size + 1, origin.X);
             top = Math.Clamp(top + dy, origin.Y - Size + 1, origin.Y);
@@ -143,11 +198,13 @@ namespace CavesOfOoo.Core
             var view = new Survey { Tiles = new Tile[Size, Size] };
             var manager = WorldLocationContext.For(zone);
             view.Restricted = manager != null && HeldPlaceZones.RefusalCode(HeldPlaceZones.Classify(manager, zone.ZoneID)) != null;
+            string face = Face;
+            int rotation = face == null ? Turns : (Turns + 4 - plan.SketchFacing(face)) % 4;
             int landingX = 0, landingY = 0;
             for (int y = 0; y < Size; y++)
             for (int x = 0; x < Size; x++)
             {
-                var mark = plan.At(x, y, Turns);
+                var mark = plan.At(x, y, rotation, face);
                 view.Tiles[x,y] = Read(left + x, top + y, mark);
                 if (mark != 'D') continue;
                 var (dx, dy) = Steps[Turns];
@@ -181,11 +238,15 @@ namespace CavesOfOoo.Core
                 if (tile.State == State.Unseen) view.Unknown++;
                 if (tile.State is State.Edge or State.Blocked or State.Hazard) view.Problems++;
             }
-            foreach (var part in plan.Requirements(reader))
+            foreach (var part in plan.Requirements(reader, face))
             {
                 var slots = view.Tiles.Cast<Tile>().Where(tile => tile.Mark == part.Mark);
                 int here = slots.Count(tile => tile.InPlace || tile.State == State.Stone);
-                if (here == 0 && part.Mark == 'A' && part.Note == "shade only") view.ThinShade = true;
+                if (part.UsesLimited(here))
+                {
+                    if (part.Mark == 'A') view.ThinShade = true;
+                    if (part.Mark == 'B') view.LoadedBox = true;
+                }
                 int missing = Math.Max(0, part.Missing - here);
                 view.Parts.Add((part, here, missing, missing > 0 && slots.Any(tile => tile.State == State.Unseen)));
             }

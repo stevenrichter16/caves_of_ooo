@@ -222,6 +222,9 @@ namespace CavesOfOoo.Core
                 if (load) continue;
                 foreach (var field in extra ? extraFields : Fields[type])
                 {
+                    // Unwritten sheets keep their pre-sketch merchant receipt key.
+                    if (part is ShelterPlanPart plan && field.Name == nameof(ShelterPlanPart.Sketch)
+                        && string.IsNullOrEmpty(plan.Sketch)) continue;
                     if (panel && type == typeof(PackableFixturePart) && field.Name == nameof(PackableFixturePart.PlacementSerial)) continue;
                     if (field.Name == "ParentEntity" || type == typeof(PhysicsPart) && (field.Name == "InInventory" || field.Name == "Equipped")
                         || type == typeof(StackerPart) && field.Name == "StackCount") continue;

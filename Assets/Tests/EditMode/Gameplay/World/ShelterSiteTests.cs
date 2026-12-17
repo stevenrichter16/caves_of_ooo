@@ -232,6 +232,24 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains(inPack ? "0 in place" : "1 in place", view);
         }
 
+        [TestCase("CampAwning", false)] [TestCase("CampAwning", true)]
+        [TestCase("CampBox", false)] [TestCase("CampBox", true)]
+        public void HousingSketchWarningsUseRemainingPositions(string bp, bool firstAlreadyHere)
+        {
+            paper = Carry("WorkroomPlan");
+            bool shade = bp == "CampAwning";
+            paper.GetPart<ShelterPlanPart>().Sketch = shade ? TwoBox.Replace('B', 'A') : TwoBox;
+            if (firstAlreadyHere) Installed(bp, 9, 10);
+            Carry(bp);
+            var spare = Carry(bp);
+            if (shade) Assert.True(spare.ApplyEffect(new BrokenEffect()));
+            else Assert.True(spare.GetPart<ContainerPart>().AddItem(Factory.CreateEntity("Dagger")));
+            int index = ShowRows(paper);
+            Run("ExecuteItemAction", index);
+            StringAssert.Contains("My sketch", Screen());
+            Assert.AreEqual(!firstAlreadyHere, Screen().Contains(shade ? "shade only" : "loaded box"));
+        }
+
         [TestCase(true)] [TestCase(false)]
         public void AnOpenThresholdCannotServeAsALanding(bool outside)
         {
@@ -262,6 +280,103 @@ namespace CavesOfOoo.Tests
             StringAssert.DoesNotContain("Bring 1", view);
             StringAssert.Contains("Door west", Change(0));
             StringAssert.Contains("10 in place", Change(0));
+        }
+
+        const string TwoBox = "1:" + "#####" + "#oWo#" + "#BoB#" + "#ooo#" + "##D##";
+        string Sketch()
+        {
+            var field = typeof(ShelterPlanPart).GetField("Sketch");
+            Assert.NotNull(field, "A sketch belongs to the carried drawing");
+            return (string)field.GetValue(paper.GetPart<ShelterPlanPart>());
+        }
+
+        (Entity bench, Entity box) Workshop()
+        {
+            for (int y = 8; y <= 12; y++)
+            for (int x = 8; x <= 12; x++)
+            {
+                if (x != 8 && x != 12 && y != 8 && y != 12) continue;
+                Installed(x == 10 && y == 12 ? "HingedTimberDoor" : "TimberWallPanel", x, y);
+            }
+            Installed("CampBox", 11, 10);
+            return (Installed("CampBench", 10, 9), Installed("CampBox", 9, 10));
+        }
+
+        [Test] public void HousingSketchTwoBoxesKeepTheOriginalAndTraceOnlyShape()
+        {
+            var (_, box) = Workshop();
+            box.Properties["PersonalNote"] = "private cache";
+            var original = Start();
+            StringAssert.Contains("Trace room", original);
+            var pack = Pack.Objects.ToArray();
+            var time = Clock.TickCount;
+            var draft = Change(6);
+            StringAssert.Contains("Save sketch", draft);
+            StringAssert.Contains("19 in place", draft);
+            StringAssert.Contains("Door south", draft);
+            StringAssert.DoesNotContain("private cache", draft);
+            Assert.IsTrue(string.IsNullOrEmpty(Sketch()));
+            Change(5);
+            Assert.IsTrue(string.IsNullOrEmpty(Sketch()));
+            Change(6);
+            StringAssert.Contains("My sketch", Change(0));
+            Assert.AreEqual(TwoBox, Sketch());
+            StringAssert.Contains("Printed", Change(7));
+            StringAssert.Contains("18 in place", Screen());
+            StringAssert.Contains("19 in place", Change(7));
+            StringAssert.Contains("Door west", Change(0));
+            CollectionAssert.AreEqual(pack, Pack.Objects);
+            Assert.AreEqual(time, Clock.TickCount);
+            Assert.AreSame(box, Zone.GetCell(9, 10).Objects.Single(e => e.HasPart<ContainerPart>()));
+        }
+
+        [TestCase("dark")] [TestCase("hidden")] [TestCase("handed over")] [TestCase("loose")]
+        [TestCase("gone")] [TestCase("broken")] [TestCase("wrong axis")] [TestCase("gap")]
+        public void HousingSketchRequiresAnObservablePersonalRoomAndWorkingBench(string problem)
+        {
+            var (bench, box) = Workshop();
+            if (problem == "dark") Zone.GetCell(8, 10).IsVisible = false;
+            if (problem == "hidden") bench.GetPart<RenderPart>().Visible = false;
+            if (problem == "handed over") box.GetPart<InstallationMarkerPart>().Origin = "Generated";
+            if (problem == "loose") bench.GetPart<InstallablePart>().State = InstallablePart.Loose;
+            if (problem == "gone") Zone.RemoveEntity(bench);
+            if (problem == "broken") Assert.True(bench.ApplyEffect(new BrokenEffect()));
+            if (problem == "wrong axis") Zone.GetCell(10, 12).Objects.Single(e => e.HasPart<DoorPart>()).GetPart<DoorPart>().QuarterTurns = 1;
+            if (problem == "gap") Zone.RemoveEntity(Zone.GetCell(8, 8).Objects.Single(e => e.HasTag("Wall")));
+            Start();
+            StringAssert.DoesNotContain("Save sketch", Change(6));
+            Assert.IsTrue(string.IsNullOrEmpty(Sketch()));
+        }
+
+        [TestCase("changed")] [TestCase("replace")] [TestCase("lost bench")]
+        [TestCase("lost paper")] [TestCase("obscured")] [TestCase("newer")]
+        public void HousingSketchRechecksTheLiveRoomAtConfirmation(string change)
+        {
+            var (bench, box) = Workshop();
+            Start();
+            StringAssert.Contains("Save sketch", Change(6));
+            if (change is "changed" or "replace") Zone.RemoveEntity(box);
+            if (change == "replace") Installed("CampBox", 9, 10);
+            if (change == "lost bench") Zone.RemoveEntity(bench);
+            if (change == "lost paper") Pack.RemoveObject(paper);
+            if (change == "obscured") Zone.GetCell(8, 9).IsVisible = false;
+            if (change == "newer") typeof(ShelterPlanPart).GetField("Sketch").SetValue(paper.GetPart<ShelterPlanPart>(), TwoBox.Replace("#BoB#", "#ooB#"));
+            var before = Sketch();
+            Change(0);
+            Assert.AreEqual(before, Sketch());
+        }
+
+        [Test] public void HousingSketchCanReplaceButCancelKeepsTheFirstSide()
+        {
+            var (_, box) = Workshop();
+            Start(); Change(6); Change(0);
+            Assert.AreEqual(TwoBox, Sketch());
+            Zone.RemoveEntity(box);
+            StringAssert.Contains("Replace sketch", Change(6));
+            Change(5);
+            Assert.AreEqual(TwoBox, Sketch());
+            Change(6); Change(0);
+            Assert.AreEqual(TwoBox.Replace("#BoB#", "#ooB#"), Sketch());
         }
 
         [Test] public void NonDrawingItemsKeepOrdinaryActions() => Assert.AreEqual(-1, ShowRows(Carry("SalvagedTimber")));

@@ -350,7 +350,8 @@ namespace CavesOfOoo.Core
                     && item.GetPart<CommercePart>()?.Value == 12
                     && item.HasTag("Mineral") && item.HasTag("TradeSalt");
             if (item.BlueprintName is "TrailHutPlan" or "WorkroomPlan")
-                return item.GetPart<ShelterPlanPart>() != null && item.HasTag("Item") && item.HasPart<ExaminablePart>()
+                return item.GetPart<ShelterPlanPart>() is {} drawing && string.IsNullOrEmpty(drawing.Sketch)
+                    && item.HasTag("Item") && item.HasPart<ExaminablePart>()
                     && !item.HasPart<StackerPart>() && item.GetPart<CommercePart>()?.Value == 2
                     && item.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 0 };
             if (item.BlueprintName == "TimberWallPanel")

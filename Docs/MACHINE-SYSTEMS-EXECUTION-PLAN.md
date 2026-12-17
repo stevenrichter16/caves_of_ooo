@@ -1,3 +1,7 @@
+## December 17 · Sketch a workshop
+
+Traced a south workshop onto its carried drawing, checked the front, resumed the sketch and rebuilt all 19 pieces eight squares west. A separate condenser went to the new west box. The original east box kept its fish. A Sill order for two boxes bound both and left the third in stock. Private Mac play used supplied parts and extra capacity. Next compare one pickup on the porch with the same parcel inside a shut door. First verify which existing pickup sites allow a player workshop. Keep private goods, escrow, the service landing and actual entry distinct. [Workshop trial and screenshots](Verification/MachineSystems/HousingSketch20261217/README.md).
+
 ## December 17 · Same room in three orders
 
 Using 6d7187c57, completed the same south workshop from 5620 in 22 turns by moving the corner after a single lift, 24 lifting two pieces early and 29 including exploratory approaches. Fresh Continues kept the parts. Leaving the door out alone failed. See [matched trials](Verification/MachineSystems/HousingSite20261217/README.md#finishing-the-last-wall) and the [drafting proposal](DesignLab/HOUSING-DELIVERY.md#proposed-next-drawing-tool). No new runtime in this follow-up.

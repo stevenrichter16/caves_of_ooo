@@ -213,7 +213,8 @@ namespace CavesOfOoo.Rendering
             {
                 Item = item,
                 Name = item.BlueprintName == "TimberWallPanel" ? BarterDeal.PanelName(item)
-                    : item.GetDisplayName(includeStackCount: false),
+                    : item.GetDisplayName(includeStackCount: false)
+                        + (item.GetPart<ShelterPlanPart>()?.HasSketch == true ? " (sketched)" : ""),
                 Price = price,
                 Weight = InventoryPart.GetItemWeight(item),
                 Special = special
@@ -259,6 +260,7 @@ namespace CavesOfOoo.Rendering
                 else if (InputHelper.GetKeyDown(KeyCode.LeftArrow)) DealKey(KeyCode.LeftArrow);
                 else if (InputHelper.GetKeyDown(KeyCode.RightArrow)) DealKey(KeyCode.RightArrow);
                 else if (InputHelper.GetKeyDown(KeyCode.Return)) DealKey(KeyCode.Return);
+                else if (InputHelper.GetKeyDown(KeyCode.Tab)) DealKey(KeyCode.Tab);
                 else HandleTradePointer();
                 return;
             }

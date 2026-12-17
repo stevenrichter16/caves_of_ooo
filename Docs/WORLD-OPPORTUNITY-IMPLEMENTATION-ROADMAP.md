@@ -1,3 +1,7 @@
+## December 17 · Sketch a workshop
+
+An extra output box changed both the physical work and the buyer’s shopping list. The same workroom drawing could guide a one-box workshop or a two-box version and order either from a provisioner. After rebuilding by hand, the traveler sent a condenser from east-box materials into the west box. A visitor still needs a separate permission and a walkable approach. [Workshop trial and screenshots](Verification/MachineSystems/HousingSketch20261217/README.md).
+
 ## December 17 · Try plan here
 
 A traveler can now try a hut or workshop at the site. Changing the entrance revealed a reusable panel at the proposed door. Recovered it by hand, finished the same room and walked out the new way. This is a materials and visibility check. Route permission, automatic placement and custom drawings are separate work. [Site trial and screenshots](Verification/MachineSystems/HousingSite20261217/README.md).

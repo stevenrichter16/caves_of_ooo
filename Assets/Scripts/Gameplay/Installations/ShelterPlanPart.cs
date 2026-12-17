@@ -20,15 +20,46 @@ namespace CavesOfOoo.Core
             _ => null
         };
 
+        // The reverse of this physical sheet. The printed side and old
+        // merchant receipts do not change when an older save has no sketch.
+        public string Sketch = "";
+        internal bool HasSketch => SketchFacing(Sketch) >= 0;
+
+        // A version and one mark per square. No entity, location, owner,
+        // contents, condition, access permission or job can cross this boundary.
+        internal int SketchFacing(string grid)
+        {
+            int n = Size, facing = -1;
+            if (n == 0 || grid == null || grid.Length != 2 + n * n || !grid.StartsWith("1:", System.StringComparison.Ordinal))
+                return -1;
+            for (int i = 0; i < n * n; i++)
+            {
+                int x = i % n, y = i / n;
+                bool side = x == 0 || x == n - 1, end = y == 0 || y == n - 1;
+                char c = grid[i + 2];
+                if (!side && !end)
+                {
+                    if (c is not ('o' or 'W' or 'B' or 'A')) return -1;
+                    continue;
+                }
+                if (c == '#') continue;
+                if (c != 'D' || facing >= 0 || (side && end)) return -1;
+                facing = y == 0 ? 0 : x == n - 1 ? 1 : end ? 2 : 3;
+                int step = facing switch { 0 => n, 1 => -1, 2 => -n, _ => 1 };
+                if (grid[i + 2 + step] == 'B') return -1;
+            }
+            return facing;
+        }
+
         internal int Size => Layout?.Length ?? 0;
 
         // Invert a clockwise turn in local coordinates. The footprint stays
         // fixed even for the even-sized hut, which has no single centre tile.
-        internal char At(int x, int y, int turns)
+        internal char At(int x, int y, int turns, string sketch = null)
         {
             var layout = Layout;
             for (int i = 0; i < turns; i++) (x, y) = (y, layout.Length - 1 - x);
-            return layout[y][x];
+            return sketch == null ? layout[y][x] : sketch[2 + y * layout.Length + x];
         }
 
         internal bool Known => Layout != null;
@@ -60,34 +91,41 @@ namespace CavesOfOoo.Core
             internal readonly char Mark;
             internal readonly string Blueprint, Label, Note;
             internal readonly int Needed, Packed;
+            readonly int limited;
+            // Prefer intact awnings and empty boxes. Count only pieces still
+            // needed after the ones already at this site.
+            internal bool UsesLimited(int here)
+                => System.Math.Min(Needed - here, Packed) > Packed - limited;
             internal int Missing => System.Math.Max(0, Needed - Packed);
 
-            internal Requirement(char mark, string blueprint, string label, int needed, int packed, string note)
-            { Mark = mark; Blueprint = blueprint; Label = label; Needed = needed; Packed = packed; Note = note; }
+            internal Requirement(char mark, string blueprint, string label, int needed, int packed, int limited, string note)
+            { Mark = mark; Blueprint = blueprint; Label = label; Needed = needed; Packed = packed; this.limited = limited; Note = note; }
         }
 
-        internal IEnumerable<Requirement> Requirements(Entity viewer)
+        internal IEnumerable<Requirement> Requirements(Entity viewer, string sketch = null)
         {
             var layout = Layout;
-            if (layout == null) yield break;
+            if (layout == null || (sketch != null && SketchFacing(sketch) < 0)) yield break;
             var pack = viewer.GetPart<InventoryPart>();
             foreach (var (mark, kind, label) in Materials)
             {
-                int needed = layout.Sum(row => row.Count(c => c == mark));
+                int needed = sketch == null ? layout.Sum(row => row.Count(c => c == mark)) : sketch.Count(c => c == mark);
                 if (needed == 0) continue;
                 var def = PackableFixtureRegistry.Get(kind);
                 var pieces = pack.Objects.Where(item => def != null && Packed(viewer, item, def)).ToList();
-                string note = "";
-                if (pieces.Count > 0)
+                int limited = kind switch
                 {
-                    if (kind == CampKinds.Awning && !pieces.Any(a => a.GetPart<ShadePart>()?.IntactCanopy() == true))
-                        note = "shade only";
-                    else if (kind == CampKinds.Box && pieces.All(i => i.GetPart<ContainerPart>()?.Contents?.Count > 0))
-                        note = "loaded";
-                    else if (pieces.Any(i => i.GetPart<DestructiblePart>() is {} wood && wood.HP < wood.MaxHP))
-                        note = "damaged";
-                }
-                yield return new Requirement(mark, def?.Blueprint, label, needed, pieces.Count, note);
+                    CampKinds.Awning => pieces.Count(a => a.GetPart<ShadePart>()?.IntactCanopy() != true),
+                    CampKinds.Box => pieces.Count(i => i.GetPart<ContainerPart>()?.Contents?.Count > 0),
+                    _ => 0
+                };
+                int used = limited - System.Math.Max(0, pieces.Count - needed);
+                string note = "";
+                if (used > 0)
+                    note = (needed > 1 ? used + " " : "") + (kind == CampKinds.Box ? "loaded" : "shade only");
+                else if (pieces.Any(i => i.GetPart<DestructiblePart>() is {} wood && wood.HP < wood.MaxHP))
+                    note = "damaged";
+                yield return new Requirement(mark, def?.Blueprint, label, needed, pieces.Count, limited, note);
             }
         }
 
@@ -122,7 +160,9 @@ namespace CavesOfOoo.Core
             return string.Join("\n", lines);
         }
 
-        public string DescribeState(DescribeContext context) => PackingList(context.Viewer);
+        public string DescribeState(DescribeContext context) => HasSketch
+            ? "Printed plan. See Try plan here for your sketch.\n" + PackingList(context.Viewer)
+            : PackingList(context.Viewer);
 
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
@@ -140,6 +180,7 @@ namespace CavesOfOoo.Core
             }
             guide.How.Add($"\nStand inside a {Dimensions} square. Press C.");
             guide.How.Add("\nSet the back row first. Keep the doorway clear.");
+            guide.How.Add("\nTo trace your room, stand beside your camp bench and choose Try plan here in your pack.");
             if (layout == Workroom)
                 guide.How.Add("\nAn extra box beside the door can hold finished tools.");
         }

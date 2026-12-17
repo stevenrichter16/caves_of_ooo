@@ -156,6 +156,24 @@ namespace CavesOfOoo.Tests
 
         const string Workroom = "WorkroomPlan", Bench = "CampBench";
 
+        [Test] public void HousingSketchSoldAndBoughtBackDoesNotReplaceFreshStock()
+        {
+            var merchant = Keeper();
+            Start(merchant);
+            var drawing = TradeSystem.GetTraderStock(merchant).Single(i => i.BlueprintName == Workroom);
+            Assert.True(TradeSystem.BuyFromTrader(Actor, merchant, drawing));
+            const string grid = "1:" + "#####" + "#oWo#" + "#BoB#" + "#ooo#" + "##D##";
+            drawing.GetPart<ShelterPlanPart>().Sketch = grid;
+            Assert.True(TradeSystem.SellToTrader(Actor, merchant, drawing));
+            Start(merchant, 10 + WorldClock.DayLengthTicks);
+            var blank = TradeSystem.GetTraderStock(merchant).Single(i => i.BlueprintName == Workroom && i != drawing);
+            Assert.IsTrue(string.IsNullOrEmpty(blank.GetPart<ShelterPlanPart>().Sketch));
+            Assert.True(TradeSystem.BuyFromTrader(Actor, merchant, drawing));
+            Assert.AreSame(Actor, drawing.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(grid, drawing.GetPart<ShelterPlanPart>().Sketch);
+            Assert.AreSame(merchant, blank.GetPart<PhysicsPart>().InInventory);
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void WorkroomAndTrailHutHaveIndependentBillsAndBothKeepTheirDrawings(bool equipped)
         {
