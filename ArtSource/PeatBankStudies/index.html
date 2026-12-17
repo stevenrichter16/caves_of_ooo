@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The peat bank · Caves of Ooo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --paper: #efe9d7;
+      --gold: #efbc64;
+      --ink: #0c1617;
+      --muted: #a6bbb1;
+      --line: #34453f;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top, #1b2e2b 0, #0b1416 70%);
+      color: var(--paper);
+      font:
+        15px/1.4 -apple-system,
+        BlinkMacSystemFont,
+        system-ui,
+        sans-serif;
+      min-height: 100vh;
+    }
+    main {
+      max-width: 1248px;
+      margin: auto;
+      padding: 20px 24px 32px;
+    }
+    header,
+    nav,
+    .options,
+    .bar,
+    footer,
+    .tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header {
+      margin-bottom: 18px;
+    }
+    .kicker {
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.17em;
+      font-weight: 650;
+      text-transform: uppercase;
+    }
+    h1 {
+      font:
+        normal 32px/1.15 Georgia,
+        serif;
+      letter-spacing: -0.02em;
+      margin: 4px 0 0;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--line);
+      background: #0e1a19;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 5px;
+      touch-action: manipulation;
+    }
+    button:hover {
+      border-color: var(--gold);
+    }
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+    [aria-pressed="true"] {
+      background: #e8c37e;
+      color: #0b1416;
+      border-color: #e8c37e;
+    }
+    small,
+    footer,
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    nav {
+      gap: 5px;
+    }
+    nav b {
+      font:
+        normal 12px ui-monospace,
+        monospace;
+      opacity: 0.72;
+      margin-right: 5px;
+    }
+    .stage {
+      width: 100%;
+      margin: auto;
+      box-shadow:
+        0 0 0 1px #465748,
+        0 15px 28px #0004;
+      background: #101918;
+      line-height: 0;
+    }
+    canvas,
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    canvas {
+      image-rendering: pixelated;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #screen {
+      margin: auto;
+      width: min(100%, max(740px, calc((100dvh - 224px) * 1.51515)));
+    }
+    .bar {
+      margin-bottom: 10px;
+    }
+    .bar button,
+    .tools button {
+      font-size: 14px;
+    }
+    .tools {
+      gap: 5px;
+    }
+    footer {
+      margin-top: 11px;
+    }
+    a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    #status {
+      color: var(--paper);
+    }
+    p {
+      margin: 0.3em 0;
+    }
+    .note {
+      margin: 18px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font:
+        17px/1.55 Georgia,
+        serif;
+      color: #d0d8ce;
+    }
+    @media (max-width: 720px) {
+      main {
+        padding: 16px 10px;
+      }
+      h1 {
+        font-size: 27px;
+      }
+      header {
+        gap: 12px;
+      }
+      button,
+      .bar button,
+      .tools button {
+        font-size: 13px;
+        padding: 7px 9px;
+      }
+      nav b {
+        display: none;
+      }
+      .note {
+        font-size: 16px;
+      }
+      footer {
+        font-size: 12px;
+      }
+      .bar {
+        gap: 10px;
+      }
+    }
+  </style>
+  <main>
+    <div id="screen">
+      <header>
+        <div>
+          <div class="kicker">Caves of Ooo &nbsp; / &nbsp; The Sodden</div>
+          <h1>The peat bank</h1>
+        </div>
+        <div class="options">
+          <button id="play" aria-pressed="true">Walk the bank</button
+          ><button id="plate" aria-pressed="false">Concept art</button>
+        </div>
+      </header>
+      <div class="bar">
+        <nav aria-label="Direction">
+          <button data-mode="0" aria-pressed="false"><b>1</b> Traditional</button>
+          <button data-mode="1" aria-pressed="true"><b>2</b> Raised bank</button>
+          <button data-mode="2" aria-pressed="false"><b>3</b> Dusk</button>
+        </nav>
+        <div class="tools" id="controls">
+          <button id="grid" aria-pressed="false">Grid</button
+          ><button id="motion" aria-pressed="true">Motion</button><button id="reset">Reset</button>
+        </div>
+        <a id="original" hidden href="02-relief.png">Full resolution ↗</a>
+      </div>
+      <div class="stage">
+        <canvas
+          width="400"
+          height="264"
+          id="bank"
+          tabindex="0"
+          aria-label="Walkable art study. Arrow keys or WASD to move. Press C near the chest or door to use it. Press 1, 2 or 3 to compare."
+        ></canvas>
+        <img id="scene" hidden alt="A peat cutter, a traveler and a workshop on a wetland shore." />
+      </div>
+      <footer>
+        <span id="status" role="status">Walk to the pier or try the workshop door.</span
+        ><span id="hint">Click to walk · Arrows to step · C to use</span>
+      </footer>
+      <p class="note" id="note"></p>
+      <p class="hint" style="margin-top: 10px">
+        Art study · The walkable scene uses 16 × 24 cells and the original traveler. It runs separately from the
+        game.
+      </p>
+    </div>
+  </main>
+  <script src="bank.js"></script>
+</html>
