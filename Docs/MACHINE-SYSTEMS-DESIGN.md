@@ -1,3 +1,7 @@
+## December 17 · Build with panels
+
+Repeated construction uses the direct placement rules and command for each physical piece. The builder pins the selected panel first, then matching pieces already in the pack. Installation history stays on each. A change in custody, damage or labeling interrupts the run. Choosing the next square costs nothing. No new stock ledger, building resource, recipe or machine dependency. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).
+
 ## December 17 · What is overhead?
 
 A bench can work while the sky is open. Read the visible walls, local shade and actual overhead cover independently. Look needs a visible source before identifying a canopy at a distance. The close reading uses the same local cover test as the dive. Neither reading certifies site security or a route. Machine requirements and status stay unchanged. [Cover and a marked dive](Verification/MachineSystems/HousingCover20261217/README.md).

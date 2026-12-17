@@ -1,3 +1,7 @@
+## December 17 · Build with panels
+
+The first shelter corner can be built from inside using three actual boards in three turns. Repositioning the cursor, an occupied square and cancellation cost nothing. The same parts were still there after Continue. A recovered piece and an unused one can serve in the same run. The cursor never substitutes a door or an unselected label. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).
+
 ## December 17 · What is overhead?
 
 An awning protected the nine floor squares of a small rock-backed workshop. Moving it east exposed the western row. A traveler could also block a marked dive with that kind of cloth in the open. No roof flag, upkeep or shelter requirement was added. Named sites and worker visits remain open. [Cover and a marked dive](Verification/MachineSystems/HousingCover20261217/README.md).

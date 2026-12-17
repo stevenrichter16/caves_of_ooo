@@ -15,6 +15,10 @@ Start with what the player can see, what they carry or wear, and what they have 
 
 Start from what is visible, within reach and permitted. Try one action at a time. Show the amounts, owners, container names, costs and destination before spending. Compare carrying the supply with leaving it in place, including partial stacks, borrowed goods, full packs, a full return box and changing conditions. The next confirmed gap is filling a carried flask from a stored vessel. Then check direct workbench output to storage and hints for ingredients in nearby boxes.
 
+## December 17 · Build with panels
+
+Building a corner meant choosing one direction from the pack and reopening it or using C again for the next panel. Build with panels keeps the cursor active. In Sill, northwest, north and west cost three turns and exactly three pieces. A held controller button placed one piece. Clicking occupied ground spent nothing. Recovered panels kept their identities. C remains available. A blocked corner still needs a visible way around it. The fieldwork check now compares the full registered fixture set with the blueprints and checks loose and standing versions, including both new structures. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).
+
 ## December 17 · What is overhead?
 
 A traveler checking the bench could see the walls while the roof was still in doubt. C and Examine now distinguish open sky, shade alone and dive cover where the traveler stands. Look checks the visible square under the cursor. Opening the door left the bench usable. Standing in the doorway put the traveler outside the cloth. The same panel gave the correct reading on return. Walking clear of a marked spot remains an alternative. A wider canopy can reach across a wall by distance. Travel and a placement preview remain open. [Cover and a marked dive](Verification/MachineSystems/HousingCover20261217/README.md).

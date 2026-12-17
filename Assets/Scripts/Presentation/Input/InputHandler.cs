@@ -2883,12 +2883,14 @@ namespace CavesOfOoo.Rendering
         }
 
         private bool TryUpdateThrowCursorFromMouse(bool applyOnHover)
+            => TryUpdateTargetFromPointer(applyOnHover, Input.mousePosition);
+
+        private bool TryUpdateTargetFromPointer(bool applyOnHover, Vector3 mouse)
         {
             if(_inputState==InputState.ThrowTargeting && ThrowControlsContainMouse())return false;
             if (!_worldCursorState.Active || ZoneRenderer == null)
                 return false;
 
-            Vector3 mouse = Input.mousePosition;
             if (applyOnHover && mouse == _lastLookMousePosition)
                 return false;
 
@@ -4324,6 +4326,7 @@ namespace CavesOfOoo.Rendering
         private void HandleAwaitingDirection()
         {
             if (_pour != null) { HandlePourTargeting(); return; }
+            if (_panels != null) { HandlePanelTargeting(); return; }
             if (_hoe != null) { HandleHoeTargeting(); return; }
             if(IsMoveTargeting){HandleMoveTargeting();return;}
             if(_pendingAbility?.Command=="CommandVault"){HandleVaultTargeting();return;}
@@ -4593,6 +4596,13 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            if (InventoryUI.ConsumePendingPanels() is { } panels)
+            {
+                CloseInventory();
+                BeginPanelTargeting(panels);
+                return;
+            }
+
             if (InventoryUI.ConsumePendingHoe() is { } hoe)
             {
                 CloseInventory();
@@ -4685,7 +4695,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private bool GetDirectionKeyDown(out int dx, out int dy)
         {
-            bool cursor = _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting || IsVaultTargeting || IsMoveTargeting || IsHoeTargeting || IsPourTargeting;
+            bool cursor = _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting || IsVaultTargeting || IsMoveTargeting || IsHoeTargeting || IsPanelTargeting || IsPourTargeting;
             if (cursor && NativeGamepadInput.TryDirection(true, out dx, out dy)) return true;
             if (!cursor && NativeGamepadInput.GetKeyDown(KeyCode.Return)
                 && NativeGamepadInput.TrySelectedDirection(out dx, out dy)) return true;

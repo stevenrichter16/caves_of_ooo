@@ -110,6 +110,7 @@ namespace CavesOfOoo.Rendering
         private PendingThrowRequest _pendingThrowRequest;
         PendingPourRequest _pendingPour;
         private Entity _pendingHoe;
+        HeldFixtureActions.PanelRun _pendingPanels;
 
         // Action outcomes belong to the current menu/selection, not the message log.
         private string _actionStatus = string.Empty;
@@ -422,6 +423,7 @@ namespace CavesOfOoo.Rendering
             _grimoirePicker = null;
             _pendingPour = null;
             _pendingThrowRequest = null;
+            _pendingPanels = null;
             _pendingHoe = null;
             _storageLabelEdit = null;
             _expandedStorage.Clear();
@@ -452,6 +454,13 @@ namespace CavesOfOoo.Rendering
             var request = _pendingThrowRequest;
             _pendingThrowRequest = null;
             return request;
+        }
+
+        internal HeldFixtureActions.PanelRun ConsumePendingPanels()
+        {
+            var panels = _pendingPanels;
+            _pendingPanels = null;
+            return panels;
         }
 
         internal Entity ConsumePendingHoe()
@@ -1693,6 +1702,10 @@ namespace CavesOfOoo.Rendering
                     return;
                 case "pour_target":
                     _pendingPour = action.Pour;
+                    Close();
+                    return;
+                case HeldFixtureActions.AimPanels:
+                    _pendingPanels = new HeldFixtureActions.PanelRun(PlayerEntity, item);
                     Close();
                     return;
                 case HoePart.AimCommand:

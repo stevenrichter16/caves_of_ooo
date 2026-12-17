@@ -16,6 +16,10 @@ These are playable milestones to prove. The existing camp and freight systems su
 | A commissioned workshop | Compare raw sale, player work and one skilled carrier making and delivering a real order. Verify a second use with a different station or tool. | Planned |
 | Delivery | Verify the existing traveler, new start, integrated gameplay, independent review, player instructions, screenshots, and a playable Mac package. | Open |
 
+## December 17 · Build with panels
+
+Choose **Build with panels** on a whole wall panel in the pack. Aim beside you. Green means you can place the panel. Red gives the reason. Confirm once per piece, then aim again or press Escape. The cursor stays on the last square. The count covers matching panels in your pack and drops after each success. C still works for a single panel. [Three panels in Sill](../Verification/MachineSystems/HousingBuild20261217/README.md).
+
 ## December 17 · What is overhead?
 
 Set a shade awning on the center square of a three-by-three workroom. Look at a square under the cloth to check for dive cover. Use C or Examine at a fitting to check the square where you stand. At the north door the sky was open, even while the square one step in was covered. A torn cloth still gives shade. The walls and door can stay put when you take the awning away. [Cover and a marked dive](../Verification/MachineSystems/HousingCover20261217/README.md).

@@ -252,6 +252,86 @@ namespace CavesOfOoo.Core
             actions.AddActionWithHint("MoveFixture", "move", PickMovePrefix + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID, hint, 'm', 2);
         }
 
+        public const string AimPanels = "AimPanels";
+
+        // A short-lived list of physical pieces, beginning with the one chosen
+        // in the pack. A new arrival never joins a running placement.
+        public sealed class PanelRun
+        {
+            readonly List<(Entity piece, string id, int serial)> pieces = new();
+            readonly Entity actor;
+            readonly Zone zone;
+            readonly Cell origin;
+            readonly string key;
+            int hp;
+            public string Name => StorageLabels.ChoiceName(Piece);
+            int next;
+            public int Left => pieces.Count - next;
+            public Entity Piece => Left > 0 ? pieces[next].piece : null;
+            public PanelRun(Entity actor, Entity selected)
+            {
+                this.actor = actor;
+                zone = actor?.SpatialZone;
+                origin = zone?.GetEntityCell(actor);
+                hp = actor?.GetStatValue("Hitpoints", 0) ?? 0;
+                if (origin == null || (key = InventoryItemGroups.PackedPanelKey(actor, selected)) == null) return;
+                void Pin(Entity e) => pieces.Add((e, e.ID, e.GetPart<PackableFixturePart>().PlacementSerial));
+                Pin(selected);
+                foreach (var e in actor.GetPart<InventoryPart>().Objects)
+                    if (e != selected && e?.BlueprintName == selected.BlueprintName
+                        && InventoryItemGroups.PackedPanelKey(actor, e) == key) Pin(e);
+            }
+
+            public bool AtOrigin(Entity player, Zone area) => Left > 0 && actor == player && zone == area
+                && zone.GetEntityCell(actor) == origin && actor.GetStatValue("Hitpoints", 0) >= hp;
+
+            public bool Current(Entity player, Zone area)
+            {
+                if (!AtOrigin(player, area)
+                    || !WorldResourceActions.ActorCurrent(actor, zone)
+                    || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return false;
+                for (int i = next; i < pieces.Count; ++i)
+                {
+                    var (piece, id, serial) = pieces[i];
+                    if (piece.ID != id || piece.GetPart<PackableFixturePart>()?.PlacementSerial != serial
+                        || InventoryItemGroups.PackedPanelKey(actor, piece) != key) return false;
+                }
+                return true;
+            }
+
+            public string Quote(Cell cell, out string reason)
+            {
+                reason = "Choose a visible square beside you.";
+                if (cell == null || cell.ParentZone != zone || !RouteWorkMenu.Visible(cell) || cell == origin
+                    || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1 || !Current(actor, zone)) return null;
+                var def = PackableFixtureRegistry.Get(Piece.GetPart<PackableFixturePart>().Kind);
+                var result = PlacementCheck.Evaluate(WorldLocationContext.For(zone), zone, cell.X, cell.Y, def.Spec, Piece, requireVisibleIntake: true);
+                if (!result.Ok) { reason = Reason(result.First, def); return null; }
+                reason = null;
+                return SetDownCommand(zone, origin, cell.X, cell.Y, Piece);
+            }
+
+            public bool Advance(Cell target)
+            {
+                if (Piece == null || zone.GetEntityCell(Piece) != target || !IsPlayerHeld(Piece)
+                    || Piece.GetPart<PackableFixturePart>().PlacementSerial != unchecked(pieces[next].serial + 1)) return false;
+                next++;
+                if (!Current(actor, zone)) return false;
+                hp = actor.GetStatValue("Hitpoints", 0);
+                // A warning should never disclose a creature behind the wall.
+                foreach (var d in Directions)
+                {
+                    var cell = zone.GetCell(origin.X + d.x, origin.Y + d.y);
+                    if (!RouteWorkMenu.Visible(cell)) continue;
+                    foreach (var e in cell.Occupants)
+                        if (e != actor && e.HasTag("Creature") && e.GetStatValue("Hitpoints", 0) > 0
+                            && WorldResourceActions.DisclosedGroundOccupant(e, zone, cell)
+                            && FactionManager.IsHostile(e, actor)) return false;
+                }
+                return true;
+            }
+        }
+
         static void AddSetDownRows(Entity actor, Entity kit, Zone zone, PackableFixturePart part, InventoryActionList actions)
         {
             var pack = actor.GetPart<InventoryPart>();
@@ -282,7 +362,17 @@ namespace CavesOfOoo.Core
             }
             // Nothing legal here: say why in one disabled row instead of eight, or none.
             if (legal == 0) { actions.AddDisabled("SetDownFixture", "set down", firstReason ?? "unavailable", Reason(firstReason, def), '\0', 17); return; }
-            if (def.Structure) return;
+            if (def.Structure)
+            {
+                if (!def.Doorway && !actions.CompactWorldChoices)
+                {
+                    var run = new PanelRun(actor, kit);
+                    if (run.Left > 0)
+                        actions.AddActionWithHint("BuildPanels", "build with panels (" + run.Left + ")", AimPanels,
+                            "Choose a square for each matching panel. One turn each. Stop at any time.", '\0', 18);
+                }
+                return;
+            }
             var kits = CarriedKits(actor);
             if (kits.Count < 2) return;
 

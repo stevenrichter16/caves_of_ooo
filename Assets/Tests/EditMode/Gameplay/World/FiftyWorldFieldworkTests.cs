@@ -50,7 +50,9 @@ namespace CavesOfOoo.Tests
             var seed = Seed();
             var command = Actions(seed).Single(a => a.Name == "PlantAdjacent").Command;
             var kits = Factory.Blueprints.Values.Where(bp => bp.Parts.ContainsKey("PackableFixture")).ToArray();
-            Assert.AreEqual(12, kits.Length);
+            var names = kits.Select(bp => bp.Name).ToArray();
+            CollectionAssert.AreEquivalent(PackableFixtureRegistry.All.Select(k => k.Blueprint), names);
+            CollectionAssert.IsSubsetOf(new[] { "TimberWallPanel", "HingedTimberDoor" }, names);
             foreach (var bp in kits)
             {
                 var loose = Place(bp.Name);

@@ -115,7 +115,25 @@ namespace CavesOfOoo.Core
         // merge/split/crafting permission and accepts no payload subclass.
         internal static string CaptureMerchantIdentity(Entity actor, InventoryScreenData.ItemDisplay display) => CaptureIdentity(actor, display, true);
 
-        static string CaptureIdentity(Entity actor, InventoryScreenData.ItemDisplay display, bool merchantExtras)
+        static readonly FieldInfo[] PanelCondition = typeof(DestructiblePart)
+            .GetFields(BindingFlags.Public | BindingFlags.Instance).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
+
+        // A placement choice only. Never use this key to merge inventory entries
+        // or to replace the exact piece on a command. History stays on the piece.
+        internal static string PackedPanelKey(Entity actor, Entity item)
+        {
+            if (!PackableFixturePart.IsStructure(item) || PackableFixturePart.IsDoorway(item)
+                || item.GetPart<PackableFixturePart>() is not { SetTick: -1, CampName: "" }
+                || item.GetPart<DestructiblePart>() is not { HP: > 0, Gone: false } wood || wood.HP != wood.MaxHP
+                || item.HasPart<StackerPart>() || item.HasPart<InstallationMarkerPart>()
+                || item.HasPart<StatusEffectsPart>() || item.GetPart<PhysicsPart>() is not { Solid: false }
+                || !LooseStock.IsFree(item) || !WorldResourceActions.Carried(actor, item) || !StorageLabels.CanEdit(actor, item)
+                || item.HasPart<InstallablePart>() && item.GetPart<InstallablePart>() is not
+                    { State: InstallablePart.Loose, Mode: InstallablePart.Portable }) return null;
+            return CaptureIdentity(actor, new InventoryScreenData.ItemDisplay { Item = item, StackCount = 1 }, false, true);
+        }
+
+        static string CaptureIdentity(Entity actor, InventoryScreenData.ItemDisplay display, bool merchantExtras, bool panel = false)
         {
             var item = display.Item; var pack = actor?.GetPart<InventoryPart>(); var physics = item?.GetPart<PhysicsPart>();
             var render = item?.GetPart<RenderPart>();
@@ -175,8 +193,11 @@ namespace CavesOfOoo.Core
                 FieldInfo[] extraFields = null;
                 bool extra = merchantExtras ? MerchantFields.TryGetValue(type, out extraFields)
                     : PackedToolFields.TryGetValue(type, out extraFields)
-                        && (packedTray || (type != typeof(PackableFixturePart) && type != typeof(InstallablePart) && type != typeof(SettlingTrayPart)));
+                        && (packedTray || (type == typeof(PackableFixturePart) || type == typeof(InstallablePart)
+                            ? panel : type != typeof(SettlingTrayPart)));
+                if (panel && type == typeof(DestructiblePart)) { extra = true; extraFields = PanelCondition; }
                 if ((!Known.Contains(type) && !mask && !vial && !document && !rod && !container && !load && !extra) || !types.Add(type)) return null;
+                if (panel && type == typeof(InstallablePart)) continue; // verified loose above
                 Add(key, type.FullName);
                 if (mask) { Add(key, "Power"); Add(key, ((GasMaskPart)part).Power); continue; }
                 if (vial) { Add(key, "InkAmount"); Add(key, ((InkVialPart)part).InkAmount); continue; }
@@ -192,6 +213,7 @@ namespace CavesOfOoo.Core
                 if (load) continue;
                 foreach (var field in extra ? extraFields : Fields[type])
                 {
+                    if (panel && type == typeof(PackableFixturePart) && field.Name == nameof(PackableFixturePart.PlacementSerial)) continue;
                     if (field.Name == "ParentEntity" || type == typeof(PhysicsPart) && (field.Name == "InInventory" || field.Name == "Equipped")
                         || type == typeof(StackerPart) && field.Name == "StackCount") continue;
                     var value = field.GetValue(part);

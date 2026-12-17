@@ -1,3 +1,7 @@
+## December 17 · Build with panels
+
+Repeated wall placement starts from the selected pack panel. The player built a corner, saved, returned, bumped the wall, lifted a piece and replaced it. Confirming twice on the same square did not use a second panel. The first mouse run failed with legacy pointer state. Matching the pack’s pointer source fixed the east and southeast clicks. Revisit the northwest corner refusal separately. Travel between two named sites, kits, visits and paid processing remain open. [Three panels in Sill](Verification/MachineSystems/HousingBuild20261217/README.md).
+
 ## December 17 · What is overhead?
 
 The Sill workroom, exposed threshold, moved cloth and recovered kit were checked in private play. A supplied sky-sari marked a traveler in an open yard. From the same mark, two waits ended in a lethal hit. One turn pitching the awning and one wait left all 28 HP. The traveler copy survived Continue and a resave. No public package change. Next, make it easier to place several panels without losing track of which one will be used. Corner guidance, travel, two named homes and the rest of housing remain open. [Cover and a marked dive](Verification/MachineSystems/HousingCover20261217/README.md).

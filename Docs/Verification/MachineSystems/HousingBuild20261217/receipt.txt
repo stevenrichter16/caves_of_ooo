@@ -1,0 +1,119 @@
+red passed / failed / skipped 0 9 0 SHA256 ce16ec9330f8b6ba68ca8f57b3102de35bddda8f4a3d3919e5b875859f0048da
+first passed / failed / skipped 9 0 0 SHA256 10588f03e6238b11a098833e58f9037eefb720b4ebb7f8e0924b8e518c062023
+repeat2 passed / failed / skipped 17 1 0 SHA256 7cf78fc27a2666291b2aad0dfaefccd2094c5ec0e0929bd255ad6f46ff35a418
+input passed / failed / skipped 18 0 0 SHA256 c20fb6ec5e662b119a739ee2ec51f31c793d019070cde9cda5abdd572a4c5fa0
+focus1 passed / failed / skipped 1076 1 0 SHA256 80fd0a15b0385861c22118e47ff563bfd9e95fac88e1f61b8c1cb934c53f288a
+checks passed / failed / skipped 19 3 0 SHA256 2573b13b4acae0ddb1c21ca755432bfff23167f75957960a013fdfcbde5a9b60
+safe passed / failed / skipped 23 0 0 SHA256 818aec888ee5cc9f0308eb41f214dd152bc22bc83d269eac690c4c9867a88d55
+focus2 passed / failed / skipped 1081 0 0 SHA256 816781c422b0cfd39c0699b67099a34ad9525729b6b79927895f303e557f12eb
+focus3 passed / failed / skipped 1081 0 0 SHA256 53ff836e16165483e16e133d4ba20c96c98fad99266f00980f38ace384c6abcc
+Elapsed seconds 69.891112
+Passed HousingBuildAVisibleThreatCanStopTheNextPlacement(True)
+Passed HousingBuildAVisibleThreatCanStopTheNextPlacement(False)
+Passed HousingBuildFromThePackShowsAvailableStockAndKeepsSinglePlacement
+Passed HousingBuildFurtherStockCannotDisappearBehindTheCount
+Passed HousingBuildInjuryAfterHealingStillInterrupts
+Passed HousingBuildNeverVolunteersTheWrongPanel("damage")
+Passed HousingBuildNeverVolunteersTheWrongPanel("mark")
+Passed HousingBuildNeverVolunteersTheWrongPanel("other")
+Passed HousingBuildNeverVolunteersTheWrongPanel("loan")
+Passed HousingBuildNeverVolunteersTheWrongPanel("claimed")
+Passed HousingBuildNeverVolunteersTheWrongPanel("effect")
+Passed HousingBuildNeverVolunteersTheWrongPanel("duplicate")
+Passed HousingBuildRechecksThePlayerAndTheSelectedPiece("dark")
+Passed HousingBuildRechecksThePlayerAndTheSelectedPiece("occupied")
+Passed HousingBuildRechecksThePlayerAndTheSelectedPiece("loan")
+Passed HousingBuildRechecksThePlayerAndTheSelectedPiece("loss")
+Passed HousingBuildRechecksThePlayerAndTheSelectedPiece("new mark")
+Passed HousingBuildRechecksThePlayerAndTheSelectedPiece("injury")
+Passed HousingBuildRechecksThePlayerAndTheSelectedPiece("displaced")
+Passed HousingBuildRechecksThePlayerAndTheSelectedPiece("damage")
+Passed HousingBuildRecoveredAndNewWholePanelsCanWorkTogether
+Passed HousingBuildSelectedFirstThenPinTheActualNextPiece
+
+Earlier mouse attempt under the legacy input reader
+east 4390 15 input=AwaitingDirection placement=timber wall panel Build wall 15 in pack | 1 turn each | Choose a visible square beside you. | Enter to place | Esc to finish
+Final east, repeated east, southeast
+46,13 at (234.00, 273.00)
+46,13 at (234.00, 273.00)
+46,14 at (234.00, 249.00)
+
+Final key, mouse and held gamepad observations
+start 4390 15 input=AwaitingDirection placement=timber wall panel Build wall 15 in pack | 1 turn each | Choose a visible square beside you. | Enter to place | Esc to finish
+east 4400 14 input=AwaitingDirection placement=timber wall panel Build wall 14 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Enter to place | Esc to finish
+same 4400 14 input=AwaitingDirection placement=timber wall panel Build wall 14 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Enter to place | Esc to finish
+southeast 4410 13 input=AwaitingDirection placement=timber wall panel Build wall 13 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Enter to place | Esc to finish
+cancel 4410 13 input=Normal
+start 4390 15 input=AwaitingDirection placement=timber wall panel Build wall 15 in pack | 1 turn each | Choose a visible square beside you. | Enter to place | Esc to finish
+self 4390 15 input=AwaitingDirection placement=timber wall panel Build wall 15 in pack | 1 turn each | Choose a visible square beside you. | Enter to place | Esc to finish
+nomove 4390 15 input=Normal
+corner 4390 15 input=AwaitingDirection placement=timber wall panel Build wall 15 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+first 4400 14 input=AwaitingDirection placement=timber wall panel Build wall 14 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Enter to place | Esc to finish
+blocked 4400 14 input=AwaitingDirection placement=timber wall panel Build wall 14 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Enter to place | Esc to finish
+north 4400 14 input=AwaitingDirection placement=timber wall panel Build wall 14 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+second 4410 13 input=AwaitingDirection placement=timber wall panel Build wall 13 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Enter to place | Esc to finish
+west 4410 13 input=AwaitingDirection placement=timber wall panel Build wall 13 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+third 4420 12 input=AwaitingDirection placement=timber wall panel Build wall 12 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Enter to place | Esc to finish
+off 4420 12 input=Normal
+wall 4420 12 input=Normal
+rebuild 4440 12 input=Normal
+start 4390 15 input=AwaitingDirection placement=timber wall panel Build wall 15 in pack | 1 turn each | Choose a visible square beside you. | A to place | B to finish
+north 4400 14 input=AwaitingDirection placement=timber wall panel Build wall 14 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | A to place | B to finish
+northeast 4410 13 input=AwaitingDirection placement=timber wall panel Build wall 13 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | A to place | B to finish
+cancel 4410 13 input=Normal
+aim 4890 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | Leave a way around the wall and space to use nearby equipment. | Enter to place | Esc to finish
+refuse 4890 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | Leave a way around the wall and space to use nearby equipment. | Enter to place | Esc to finish
+corner 4900 2 input=AwaitingDirection placement=timber wall panel Build wall 2 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+corner-repair 4910 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Enter to place | Esc to finish
+together 4910 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | Leave a way around the wall and space to use nearby equipment. | Enter to place | Esc to finish
+The driver expected the last panel to fit. It stayed in the pack. See the same square after the door opened.
+firstaim 4910 2 input=AwaitingDirection placement=timber wall panel Build wall 2 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+putone 4920 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | That spot is occupied. Choose clear ground nearby. | Enter to place | Esc to finish
+secondaim 4920 1 input=AwaitingDirection placement=timber wall panel Build wall 1 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+puttwo 4930 0 input=Normal
+
+realkeys
+4390 pos=45,13 packed=15 installed=0
+4400 pos=45,13 packed=14 installed=1 17604@44,12 #1
+4410 pos=45,13 packed=13 installed=2 17604@44,12 #1, 17605@45,12 #1
+4420 pos=45,13 packed=12 installed=3 17604@44,12 #1, 17605@45,12 #1, 17606@44,13 #1
+
+realreturn
+4420 pos=45,13 packed=12 installed=3 17604@44,12 #1, 17606@44,13 #1, 17605@45,12 #1
+4430 pos=45,13 packed=13 installed=2 17604@44,12 #1, 17606@44,13 #1
+4440 pos=45,13 packed=12 installed=3 17604@44,12 #1, 17606@44,13 #1, 17605@45,12 #2
+
+realpad
+4390 pos=45,13 packed=15 installed=0
+4400 pos=45,13 packed=14 installed=1 17604@45,12 #1
+4410 pos=45,13 packed=13 installed=2 17604@45,12 #1, 17605@46,12 #1
+
+realmouse
+4390 pos=45,13 packed=15 installed=0
+4400 pos=45,13 packed=14 installed=1 17604@46,13 #1
+4410 pos=45,13 packed=13 installed=2 17604@46,13 #1, 17605@46,14 #1
+
+tightcorner
+4890 pos=44,12 closed=True packed=1 installed=14 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17613@44,11 #1, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1
+4900 pos=44,12 closed=True packed=2 installed=13 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1
+4910 pos=44,12 closed=True packed=1 installed=14 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17612@43,11 #2, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1
+4920 pos=44,12 closed=False packed=1 installed=14 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17612@43,11 #2, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1
+4930 pos=44,12 closed=False packed=0 installed=15 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17612@43,11 #2, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1, 17613@44,11 #2
+4940 pos=44,12 closed=True packed=0 installed=15 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17612@43,11 #2, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1, 17613@44,11 #2
+
+opencorner
+4890 pos=44,12 closed=True packed=1 installed=14 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17613@44,11 #1, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1
+4900 pos=44,12 closed=False packed=1 installed=14 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17613@44,11 #1, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1
+4910 pos=44,12 closed=False packed=2 installed=13 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1
+4920 pos=44,12 closed=False packed=1 installed=14 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17612@43,11 #2, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1
+4930 pos=44,12 closed=False packed=0 installed=15 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17612@43,11 #2, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1, 17613@44,11 #2
+4940 pos=44,12 closed=True packed=0 installed=15 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17612@43,11 #2, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1, 17613@44,11 #2
+
+joint
+4940 pos=44,12 closed=True packed=0 installed=15 17612@43,11 #2, 17611@43,12 #1, 17610@43,13 #1, 17609@43,14 #1, 17604@43,15 #1, 17613@44,11 #2, 17605@44,15 #1, 17606@45,15 #1, 17618@46,11 #1, 17607@46,15 #1, 17617@47,11 #1, 17616@47,12 #1, 17615@47,13 #1, 17614@47,14 #1, 17608@47,15 #1
+together input=AwaitingDirection cursor=PlaceTarget 44,11 visible=True explored=True focus=timber wall panel | 1 in pack | 1 turn each | Leave a way around the wall and space | to use nearby equipment. | Enter to place | Esc to finish
+openway input=AwaitingDirection cursor=PlaceTarget 44,11 visible=True explored=True focus=timber wall panel | 1 in pack | 1 turn each | Place one panel here. | Enter to place | Esc to finish
+fit input=Normal zone=Overworld.12.9.0 at=44,12 tick=4930 hp=28 drams=2 trinket skill rank=0 learned=0
+Walls enclose this space. Open sky above you.
+
+Verified original save 24337 11/43 32 [('2075', 'ShortSword', 1, ['Electrified', 'Poison', 'Wet'])]

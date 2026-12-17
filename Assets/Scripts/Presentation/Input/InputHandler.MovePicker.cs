@@ -131,6 +131,115 @@ namespace CavesOfOoo.Rendering
             else MessageLog.Add("The pour didn't go through. Check the vessel and the ground.");
         }
 
+        HeldFixtureActions.PanelRun _panels;
+        bool _panelNeedsRelease;
+        bool IsPanelTargeting => _panels != null && _worldCursorState.Active
+            && _worldCursorState.Mode == WorldCursorMode.PlaceTarget;
+
+        // Match the pack menu. A mouse owned by the Input System can
+        // move without updating Unity's legacy pointer or button state.
+        static UnityEngine.InputSystem.Mouse PanelMouse =>
+            UnityEngine.InputSystem.Mouse.current is { enabled: true } mouse ? mouse : null;
+        static Vector3 PanelPointer => PanelMouse is { } mouse ? (Vector3)mouse.position.ReadValue() : Input.mousePosition;
+        bool PanelConfirmHeld() => InputHelper.GetKey(KeyCode.Return) || InputHelper.GetKey(KeyCode.KeypadEnter)
+            || (PanelMouse is { } mouse ? mouse.leftButton.isPressed : Input.GetMouseButton(0));
+
+        void BeginPanelTargeting(HeldFixtureActions.PanelRun panels)
+        {
+            if (!panels.Current(PlayerEntity, CurrentZone))
+            {
+                MessageLog.Add("Choose a whole wall panel from your pack.");
+                return;
+            }
+            _panels = panels;
+            _panelNeedsRelease = PanelConfirmHeld();
+            var here = CurrentZone.GetEntityCell(PlayerEntity);
+            _worldCursorState.Activate(WorldCursorMode.PlaceTarget, CurrentZone, here.X, here.Y, here.X, here.Y, 1, true);
+            _lastLookMousePosition = PanelPointer;
+            _inputState = InputState.AwaitingDirection;
+            RefreshPanelPreview();
+            SyncHotbarState();
+        }
+
+        string RefreshPanelPreview()
+        {
+            var cursor = _worldCursorState;
+            var cell = CurrentZone.GetCell(cursor.X, cursor.Y);
+            string command = _panels.Quote(cell, out string reason);
+            var lines = new System.Collections.Generic.List<string>
+            {
+                _panels.Left + " in pack | 1 turn each",
+                reason ?? "Place one panel here.",
+                NativeGamepadInput.IsConnected ? "A to place | B to finish" : "Enter to place | Esc to finish"
+            };
+            var focus = new LookSnapshot(cursor.X, cursor.Y, _panels.Name, "Build wall", lines, null,
+                cell is { IsVisible: true, Explored: true } ? cell : null);
+            cursor.SetPlaceValid(command != null, focus);
+            ZoneRenderer?.SetWorldCursorState(cursor, PlayerEntity);
+            ZoneRenderer?.SetLookSnapshot(focus);
+            return command;
+        }
+
+        void ExitPanelTargeting()
+        {
+            _panels = null;
+            _worldCursorState.Deactivate();
+            ZoneRenderer?.ClearWorldCursor();
+            ZoneRenderer?.ClearLookSnapshot();
+            if (_inputState == InputState.AwaitingDirection) _inputState = InputState.Normal;
+            SyncHotbarState();
+        }
+
+        void HandlePanelTargeting()
+        {
+            if (!IsPanelTargeting || !_panels.AtOrigin(PlayerEntity, CurrentZone) || InputHelper.GetKeyDown(KeyCode.Escape))
+            {
+                ExitPanelTargeting();
+                return;
+            }
+            if (_panelNeedsRelease && !PanelConfirmHeld()) _panelNeedsRelease = false;
+            if (GetAdjacentDirection(out int dx, out int dy))
+            {
+                MoveThrowCursor(dx, dy);
+                _lastLookMousePosition = PanelPointer;
+                RefreshPanelPreview();
+                return;
+            }
+            bool click = PanelMouse is { } mouse ? mouse.leftButton.wasPressedThisFrame : Input.GetMouseButtonDown(0);
+            if (!_panelNeedsRelease && (InputHelper.GetKeyDown(KeyCode.Return) || InputHelper.GetKeyDown(KeyCode.KeypadEnter)
+                || click && TryUpdateTargetFromPointer(false, PanelPointer)))
+            {
+                ConfirmPanelTarget();
+                return;
+            }
+            if (TryUpdateTargetFromPointer(true, PanelPointer)) RefreshPanelPreview();
+        }
+
+        void ConfirmPanelTarget()
+        {
+            var panels = _panels;
+            if (!panels.Current(PlayerEntity, CurrentZone))
+            {
+                ExitPanelTargeting();
+                MessageLog.Add("Your panels changed. Choose one again.");
+                return;
+            }
+            var command = RefreshPanelPreview();
+            if (command == null) return;
+            var target = CurrentZone.GetCell(_worldCursorState.X, _worldCursorState.Y);
+            var result = InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(panels.Piece, command), PlayerEntity, CurrentZone);
+            if (!result.Success) { ExitPanelTargeting(); return; }
+            _panelNeedsRelease = true;
+            bool ready = EndTurnAndProcessChecked();
+            RequestZoneRedraw("Inventory.BuildWall");
+            if (ready && IsPanelTargeting && _inputState == InputState.AwaitingDirection
+                && TurnManager.WaitingForInput && TurnManager.CurrentActor == PlayerEntity
+                && _panels == panels && panels.AtOrigin(PlayerEntity, CurrentZone) && panels.Advance(target))
+                RefreshPanelPreview();
+            else
+                ExitPanelTargeting();
+        }
+
         void BeginHoeTargeting(Entity hoe)
         {
             if (!FieldworkActions.CanUseHoe(PlayerEntity, hoe, CurrentZone))
