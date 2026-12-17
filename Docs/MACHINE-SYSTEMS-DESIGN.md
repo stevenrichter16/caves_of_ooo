@@ -1,3 +1,7 @@
+## December 16 · Finding nearby ingredients
+
+For eight cold-work recipes, show the source box only when visible, permitted and in reach. A direct suggestion requires a valid material plan and a destination. Keep distinct inventories separate. Compare passive trade value independently of its position in old saves while preserving event order and provenance. [Play record and screenshots](Verification/MachineSystems/CampRecipeHints20261216/README.md)
+
 ## December 16 · Where should the bench leave the tool?
 
 Choose where a single finished tool goes before paying for it. Eight cold-work recipes now offer the pack and the same personal camp box that holds their ingredients. The cost and destination stay visible. Whole stacks spent can free a slot. Recheck the exact inputs, station, permissions, weight and space before delivery. Keep multiple outputs, stack merging and mixed sources separate. [Play record and screenshots](Verification/MachineSystems/BenchBoxTools20261216/README.md)

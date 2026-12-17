@@ -1,3 +1,7 @@
+## December 16 · Finding nearby ingredients
+
+A full pack did not force a gathering trip. At Sill the recipe sheet pointed to an actionable box with real supplies and a nearby bench. A partial supply only gives a location. Keep the difference visible as more ingredients and stations gain support. [Play record and screenshots](Verification/MachineSystems/CampRecipeHints20261216/README.md)
+
 ## December 16 · Where should the bench leave the tool?
 
 A traveler leaving Sill can carry a tool immediately. Someone preparing for a return visit can leave it in the box beside the bench without a round trip through the pack. Both ways spend the same inputs and one turn. This works for seven tools across eight cold-work recipes. Other outputs and remote storage remain separate. [Play record and screenshots](Verification/MachineSystems/BenchBoxTools20261216/README.md)

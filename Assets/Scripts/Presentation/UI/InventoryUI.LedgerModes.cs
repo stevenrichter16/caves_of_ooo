@@ -132,6 +132,7 @@ namespace CavesOfOoo.Rendering
                 if (recipes)
                 {
                     bool readyNow = row.RecipeAction != null && !row.RecipeAction.IsDisabled;
+                    bool atBox = !readyNow && _boxRecipes.Contains(row.RecipeAction?.RecipeId);
                     const int nameGlyph = 9, highlightGlyph = 8, textWidth = 430;
                     var (name, highlights) = PackRecipeListLabels(row, textWidth, nameGlyph, highlightGlyph);
                     if (GuidedLesson.Suggests(PlayerEntity, row.RecipeAction)) name += "   ·   Quest";
@@ -145,7 +146,7 @@ namespace CavesOfOoo.Rendering
                     }
                     if (row.IsSelectable)
                         LSecondaryText(new Rect(578, bounds.y + 6, 114, 20),
-                            readyNow ? "Available" : "Unavailable", readyNow ? LGreen : LMuted, 18);
+                            readyNow ? "Available" : atBox ? "At box" : "Unavailable", readyNow ? LGreen : atBox ? LGold : LMuted, 18);
                     if (row.RecipeWeight is int weight)
                         LSecondaryText(new Rect(486, bounds.y + 7, 82, 20), weight + " lb", LMuted, 16);
                 }
@@ -231,7 +232,7 @@ namespace CavesOfOoo.Rendering
             if (requirements.Ingredients.Count > 0)
             {
                 LLabel(new Rect(left, y, 340, 20), "INGREDIENTS", LGold, 18);
-                LLabel(new Rect(right - 88, y + 1, 88, 18), "HAVE / NEED", LMuted, 16);
+                LLabel(new Rect(right - 88, y + 1, 88, 18), "PACK / NEED", LMuted, 16);
                 y += 24;
                 foreach (var item in requirements.Ingredients)
                 {
@@ -245,8 +246,20 @@ namespace CavesOfOoo.Rendering
                 }
                 y += 10;
             }
+            if (requirements.Nearby.Count > 0)
+            {
+                var hint = requirements.Nearby[0];
+                int other = requirements.Nearby.Count - 1;
+                string more = other == 0 ? "" : $"   +{other} more in Details";
+                LLabel(new Rect(left, y, right - left, 20), "NEARBY SUPPLIES" + more, LGold, 18);
+                LSecondaryText(new Rect(left, y + 23, right - left, 20), hint.Place, LInk, 17);
+                LSecondaryText(new Rect(left, y + 45, right - left, 40), hint.Contents, LInk, 17);
+                LSecondaryText(new Rect(left, y + 87, right - left, 40), NearbyStep(hint), hint.CanWork ? LGreen : LGold, 17);
+                y += 135;
+            }
             if (y + 18 <= bottom)
-                LSecondaryText(new Rect(left, y, right - left, bottom - y), PackRecipeDescription(showInput: false), LInk, 18);
+                LSecondaryText(new Rect(left, y, right - left, bottom - y),
+                    PackRecipeDescription(showInput: false, nearby: requirements.Nearby.Count > 0), LInk, 18);
         }
 
         private void RenderLedgerAbilities()

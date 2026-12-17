@@ -100,6 +100,23 @@ namespace CavesOfOoo.Core
             if(left.Length!=right.Length)return false;
             bool Same<K,V>(IDictionary<K,V> a,IDictionary<K,V> b)=>a!=null&&b!=null&&a.Count==b.Count&&a.All(p=>b.TryGetValue(p.Key,out var v)&&EqualityComparer<V>.Default.Equals(p.Value,v));
             if(!Same(first.Tags,second.Tags)||!Same(first.Properties,second.Properties)||!Same(first.IntProperties,second.IntProperties)||!SameStats(first,second))return false;
+            // A saved material can predate a recipe Part. Commerce is passive
+            // value data. Align that one Part on these private copies, keeping
+            // every active Part in relative order and comparing the value below.
+            int price = Array.FindIndex(left, p => p.GetType() == typeof(CommercePart));
+            int otherPrice = Array.FindIndex(right, p => p.GetType() == typeof(CommercePart));
+            if ((price < 0) != (otherPrice < 0)) return false;
+            if (price >= 0)
+            {
+                if (left.Count(p => p is CommercePart) != 1 || right.Count(p => p is CommercePart) != 1) return false;
+                if (price != otherPrice)
+                {
+                    var value = right[otherPrice];
+                    if (price < otherPrice) Array.Copy(right, price, right, price + 1, otherPrice - price);
+                    else Array.Copy(right, otherPrice + 1, right, otherPrice, price - otherPrice);
+                    right[price] = value;
+                }
+            }
             for(int i=0;i<left.Length;i++)
             {var policy=Get(left[i].GetType());if(left[i].GetType()!=right[i].GetType()||!policy.Matches(right[i],policy.Capture(left[i])))return false;}
             return true;

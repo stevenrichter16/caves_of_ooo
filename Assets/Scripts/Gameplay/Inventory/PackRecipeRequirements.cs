@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Core
@@ -11,6 +13,7 @@ namespace CavesOfOoo.Core
     {
         internal readonly List<string> Tools = new List<string>();
         internal readonly List<(string Name, int Have, int Need)> Ingredients = new List<(string, int, int)>();
+        internal readonly List<(string Place, string Contents, string Advice, bool CanWork)> Nearby = new();
         private readonly EntityFactory _factory;
         private readonly Entity _actor;
         private readonly InventoryPart _pack;
@@ -223,6 +226,59 @@ namespace CavesOfOoo.Core
                     && template?.Snapshot(item, true, allowClayStamp: blueprint == "FireClay") != null,
                     process.AdditionalInputCounts[i]);
             }
+            if (_factory != null && MaterialProcessPlan.SingleStoredTool(_factory, process)
+                && Ingredients.Any(line => line.Have < line.Need))
+                ReadToolSupplies(process);
+        }
+
+        // Counts here are locations, never extra payment authority for a pack recipe.
+        // Do not gather world menus here. That would replace the player's open choices.
+        private void ReadToolSupplies(MaterialProcessDefinition process)
+        {
+            var zone = _actor?.SpatialZone;
+            if (_pack == null || zone == null || !_actor.HasTag("Player") || _factory != ForgePart.Factory
+                || !RouteWorkMenu.ActorReady(_actor, zone)) return;
+            var here = zone.GetEntityCell(_actor);
+            var context = new InventoryContext(_actor, zone);
+            var inputs = new[] { process.SourceBlueprint }.Concat(process.AdditionalInputBlueprints).ToArray();
+            foreach (var box in zone.GetReadOnlyEntitiesWithPart<ContainerPart>())
+            {
+                if (box.BlueprintName != "CampBox" || !WorldResourceActions.Nearby(_actor, box, zone)
+                    || MaterialProcessService.IsProtected(box)
+                    || MaterialProcessStock.Resolve(_actor, box, zone) is not { } stock || !stock.ToolBoxAccessible()) continue;
+                var items = stock.Container.Contents.Where(item => inputs.Contains(item.BlueprintName)
+                    && stock.Contains(item) && stock.Available(item)
+                    && new TakeFromContainerCommand(box, item).Validate(context).IsValid
+                    && (item.BlueprintName != process.SourceBlueprint || MaterialProcessPlan.PermissionPart(item, process) != null)
+                    && MaterialProcessTemplate.Capture(_factory, item.BlueprintName)?.Snapshot(item, true,
+                        allowClayStamp: item.BlueprintName == "FireClay") != null).ToArray();
+                var wanted = items.Where(item =>
+                {
+                    var line = Ingredients[Array.IndexOf(inputs, item.BlueprintName)];
+                    return line.Have < line.Need;
+                }).ToArray();
+                if (wanted.Length == 0) continue;
+
+                bool CanWork(Entity source)
+                {
+                    var plan = MaterialProcessPlan.TryCreateFromStock(_actor, source, process.Id, zone, _factory, stock);
+                    return plan != null && plan.StoredToolWeight >= 0
+                        && (MaterialProcessService.TryQuote(plan, storeTool: true) != null
+                            || MaterialProcessService.TryQuote(plan) != null);
+                }
+                bool direct = items.Any(item => item.BlueprintName == process.SourceBlueprint && CanWork(item));
+                var at = zone.GetEntityCell(box);
+                string bearing = at == here ? "here" : SoundingRodPart.Bearing(at.X - here.X, at.Y - here.Y);
+                string contents = string.Join(", ", inputs.Where(bp => items.Any(item => item.BlueprintName == bp))
+                    .Select(bp => items.Where(item => item.BlueprintName == bp).Sum(item => (long)Units(item)) + " " + Name(bp)));
+                string advice = direct ? "Use this box to make the tool."
+                    : _pack.MaxWeight >= 0 && (long)_pack.GetCarriedWeight() + wanted.Min(HandlingService.GetWeight) > _pack.MaxWeight
+                        ? "Make room in your pack before taking supplies."
+                        : "Take the missing supplies before crafting here.";
+                Nearby.Add(($"{stock.DisplayName} ({bearing})", contents, advice, direct));
+            }
+            Nearby.Sort((a, b) => a.CanWork != b.CanWork ? b.CanWork.CompareTo(a.CanWork)
+                : string.Compare(a.Place, b.Place, StringComparison.Ordinal));
         }
 
         private void ReadBrew(string id)

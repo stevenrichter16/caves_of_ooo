@@ -64,6 +64,13 @@ namespace CavesOfOoo.Core
         internal bool HasStoredOutput(Entity item) => ListedOnce(item, Box);
         internal bool CanReattachRefund(Entity item, InventoryTransaction tx)
             => ListedOnce(item, null) && Available(item, tx);
+        internal bool ToolBoxAccessible()
+            => Current() && WorldResourceActions.DisclosedGroundOccupant(Box, zone, boxCell)
+                && !Box.HasPart<RentalPart>() && !Box.HasTag("Rentable")
+                && !LocalPorterReservationPart.Blocks(Box);
+
+        internal string DisplayName => StorageLabels.WithMark(Box, InventoryPart.GetUnitDisplayName(Box));
+
         bool ListedOnce(Entity item, Entity expectedHolder)
             => Box.GetPart<ContainerPart>() == Container && Container.ParentEntity == Box
                 && Container.Contents.Count(entry => entry == item) == 1

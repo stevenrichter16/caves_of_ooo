@@ -31,6 +31,174 @@ namespace CavesOfOoo.Tests
             var item=Factory.CreateEntity(blueprint);Assert.NotNull(item);item.GetPart<StackerPart>().StackCount=count;
             Assert.True(box.GetPart<ContainerPart>().AddItem(item));return item;
         }
+        private (System.Collections.Generic.List<(string Place, string Contents, string Advice, bool CanWork)> Nearby,
+            System.Collections.Generic.List<(string Name, int Have, int Need)> Ingredients) Hint(string id = "make_steam_condenser", Entity source = null)
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic;
+            var catalog = typeof(Entity).Assembly.GetType("CavesOfOoo.Core.PackRecipeCatalog", true);
+            var actions = (InventoryActionList)catalog.GetMethod("Build", flags | System.Reflection.BindingFlags.Static)
+                .Invoke(null, new object[] { Factory });
+            var action = actions.Actions.Single(row => row.RecipeId == id);
+            var type = typeof(Entity).Assembly.GetType("CavesOfOoo.Core.PackRecipeRequirements", true);
+            var read = type.GetMethod("Read", flags | System.Reflection.BindingFlags.Static)
+                .Invoke(null, new object[] { Factory, Actor, action, source });
+            object Field(string name) => type.GetField(name, flags | System.Reflection.BindingFlags.Instance)?.GetValue(read);
+            Assert.NotNull(Field("Nearby"), "Recipe sheet needs separate nearby information.");
+            return ((System.Collections.Generic.List<(string, string, string, bool)>)Field("Nearby"),
+                (System.Collections.Generic.List<(string, int, int)>)Field("Ingredients"));
+        }
+
+        [TestCase("make_hand_pump")] [TestCase("make_hand_sieve")] [TestCase("make_cargo_sled")]
+        [TestCase("make_hand_bellows")] [TestCase("make_field_haft_bellows")]
+        [TestCase("make_hearth_nozzle")] [TestCase("make_discharge_rod")] [TestCase("make_steam_condenser")]
+        public void RecipePointsToRealBoxActionWithoutSpendingOrReplacingTheQuote(string id)
+        {
+            var box = Box();
+            Place("CampBench", 10, 11).AddPart(new InstallablePart { Mode = InstallablePart.Portable, State = InstallablePart.Installed });
+            var def = MaterialProcessRegistry.Get(id);
+            Stock(box, def.SourceBlueprint, def.InputCount);
+            for (int i = 0; i < def.AdditionalInputCounts.Count; i++)
+            {
+                var extra = Factory.CreateEntity(def.AdditionalInputBlueprints[i]);
+                if (extra.GetPart<StackerPart>() is { } stack) stack.StackCount = def.AdditionalInputCounts[i];
+                Assert.True(box.GetPart<ContainerPart>().AddItem(extra));
+            }
+            var contents = box.GetPart<ContainerPart>().Contents.ToArray();
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            var held = ToolRow(box, def.ActionText).WorldMenuOptions.Single(o => o.Label == "Camp box").Action;
+            var view = Hint(id);
+            Assert.True(view.Ingredients.All(a => a.Have == 0));
+            var nearby = view.Nearby.Single();
+            Assert.True(nearby.CanWork);
+            StringAssert.Contains("east", nearby.Place);
+            StringAssert.Contains("1 iron spike", nearby.Contents);
+            StringAssert.Contains("box", nearby.Advice);
+            CollectionAssert.AreEqual(contents, box.GetPart<ContainerPart>().Contents);
+            Assert.True(ChooseRow(held, 11, 10));
+            Assert.AreEqual(def.OutputBlueprints.Single(), box.GetPart<ContainerPart>().Contents.Single().BlueprintName);
+            Assert.IsEmpty(Hint(id).Nearby);
+        }
+
+        [TestCase("locked")] [TestCase("unseen")] [TestCase("unexplored")] [TestCase("far")]
+        [TestCase("loan")] [TestCase("reserved")] [TestCase("borrowed box")] [TestCase("reserved box")]
+        [TestCase("owned")] [TestCase("wrong holder")] [TestCase("duplicate")] [TestCase("broken")]
+        public void RecipeDoesNotDiscloseIneligibleNearbySupplies(string reason)
+        {
+            var box = Box(); var stock = box.GetPart<ContainerPart>();
+            var clay = Stock(box, "FireClay");
+            switch (reason)
+            {
+                case "locked": stock.Locked = true; break;
+                case "unseen": Zone.GetEntityCell(box).IsVisible = false; break;
+                case "unexplored": Zone.GetEntityCell(box).Explored = false; break;
+                case "far": Zone.MoveEntity(box, 12, 10); break;
+                case "loan": clay.AddPart(new RentalPart()); break;
+                case "reserved": clay.AddPart(new LocalPorterReservationPart()); break;
+                case "borrowed box": box.AddPart(new RentalPart()); break;
+                case "reserved box": box.AddPart(new LocalPorterReservationPart()); break;
+                case "owned": clay.SetTag("Owned"); break;
+                case "wrong holder": clay.GetPart<PhysicsPart>().InInventory = Actor; break;
+                case "duplicate": stock.Contents.Add(clay); break;
+                case "broken": box.GetPart<DestructiblePart>().HP = 0; break;
+            }
+            Assert.IsEmpty(Hint().Nearby);
+        }
+
+        [TestCase(0)] [TestCase(1)]
+        public void SplitStockNamesEachBoxAndNeverOffersCombinedPayment(int room)
+        {
+            var spike = Carry("IronSpikeComponent");
+            var box = Box(); var other = Box();
+            Zone.MoveEntity(other, 9, 9);
+            Place("TinkersForge", 10, 11);
+            foreach (var holder in new[] { box, other })
+            {
+                holder.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Lining" });
+                Stock(holder, "FireClay", 2);
+            }
+            Pack.MaxWeight = Pack.GetCarriedWeight() + room;
+            var view = Hint("make_steam_condenser", spike);
+            Assert.AreEqual(1, view.Ingredients[0].Have);
+            Assert.AreEqual(0, view.Ingredients[1].Have);
+            Assert.AreEqual(2, view.Nearby.Count);
+            Assert.AreEqual(2, view.Nearby.Select(h => h.Place).Distinct().Count());
+            foreach (var hint in view.Nearby)
+            {
+                Assert.False(hint.CanWork);
+                StringAssert.Contains("Lining", hint.Place);
+                StringAssert.Contains("2 fire clay", hint.Contents);
+                StringAssert.Contains(room == 0 ? "room" : "Take", hint.Advice);
+            }
+            Pack.MaxWeight = 100;
+            Carry("FireClay");
+            Assert.IsEmpty(Hint("make_steam_condenser", spike).Nearby);
+        }
+
+        [Test]
+        public void RecipeRechecksDirectionsCapacityStationAndBlockedStock()
+        {
+            var box = Box();var spike = Stock(box, "IronSpikeComponent", 2);
+            Stock(box, "FireClay", 2);
+            Assert.False(Hint().Nearby.Single().CanWork);
+            var station = Place("TinkersForge", 10, 11);
+            Assert.True(Hint().Nearby.Single().CanWork);
+            var stock = box.GetPart<ContainerPart>();
+            stock.MaxItems = 2;
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            Assert.False(Hint().Nearby.Single().CanWork);
+            stock.MaxItems = 3;
+            Assert.True(Hint().Nearby.Single().CanWork);
+            spike.AddPart(new RentalPart());
+            var partial = Hint().Nearby.Single();
+            Assert.False(partial.CanWork);
+            StringAssert.DoesNotContain("spike", partial.Contents);
+            stock.Locked = true;
+            Assert.IsEmpty(Hint().Nearby);
+        }
+
+        [TestCase("FireClay")] [TestCase("IronSpikeComponent")] [TestCase("SalvagedTimber")]
+        public void ProcessingStockComparesTradeValueIndependentlyOfWhereItWasLoaded(string blueprint)
+        {
+            var a = Factory.CreateEntity(blueprint);
+            var b = Factory.CreateEntity(blueprint);
+            var value = b.GetPart<CommercePart>();
+            Assert.NotNull(value);
+            Assert.True(a.GetPart<StackerPart>().CanStackWith(b));
+            b.Parts.Remove(value);
+            b.Parts.Insert(a.Parts[0] is CommercePart ? b.Parts.Count : 0, value);
+            var order = b.Parts.ToArray();
+            Assert.True(a.GetPart<StackerPart>().CanStackWith(b));
+            Assert.True(b.GetPart<StackerPart>().CanStackWith(a));
+            CollectionAssert.AreEqual(order, b.Parts);
+            value.Value++;
+            Assert.False(a.GetPart<StackerPart>().CanStackWith(b));
+            value.Value--;
+            b.Parts.Reverse();
+            Assert.False(a.GetPart<StackerPart>().CanStackWith(b));
+        }
+
+        [Test]
+        public void TwoAlreadyStoredClayLotsWithTheSamePayloadCanMakeOneNozzle()
+        {
+            var box = Box();
+            Place("TinkersForge", 10, 11);
+            Stock(box, "IronSpikeComponent");
+            Stock(box, "FireClay");
+            // Mirror two existing unmerged lots on an older save.
+            var other = Factory.CreateEntity("FireClay");
+            box.GetPart<ContainerPart>().Contents.Add(other);
+            other.GetPart<PhysicsPart>().InInventory = box;
+            var value = other.GetPart<CommercePart>();
+            other.Parts.Remove(value);
+            other.Parts.Insert(0, value);
+            var plan = Hint("make_hearth_nozzle").Nearby.Single();
+            StringAssert.Contains("2 fire clay", plan.Contents);
+            Assert.True(plan.CanWork);
+            var choice = ToolRow(box, "make hearth nozzle").WorldMenuOptions.Single(o => o.Label == "Camp box").Action;
+            Assert.True(ChooseRow(choice, 11, 10));
+            Assert.AreEqual("HearthNozzle", box.GetPart<ContainerPart>().Contents.Single().BlueprintName);
+        }
+
         private InventoryAction ToolRow(Entity box, string name = "make steam condenser")
             => WorldMenuLayout.Target(box, Zone.GetEntityCell(box), Actor).Single(a => a.Display == name && a.WorldMenuOptions != null);
 

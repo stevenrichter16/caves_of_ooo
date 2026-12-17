@@ -10,6 +10,7 @@ namespace CavesOfOoo.Rendering
     {
         private bool _pendingPackRecipeTurn;
         private readonly HashSet<PackRecipeCategory> _openRecipeSections = new HashSet<PackRecipeCategory>();
+        private readonly HashSet<string> _boxRecipes = new(StringComparer.Ordinal);
 
         internal bool ConsumePendingPackRecipeTurn()
         {
@@ -20,6 +21,7 @@ namespace CavesOfOoo.Rendering
 
         private void BuildPackRecipeRows()
         {
+            _boxRecipes.Clear();
             var recipes = new List<CraftRow>();
             if (_state == null) return;
             var knowledge = PlayerEntity?.GetPart<RecipeKnowledgePart>();
@@ -80,6 +82,11 @@ namespace CavesOfOoo.Rendering
                 {
                     var visible = row;
                     visible.RecipeWeight = PackRecipeRequirements.OutputWeight(EntityFactory, row.RecipeAction, row.Item);
+                    if (row.RecipeAction.IsDisabled && EntityFactory != null
+                        && MaterialProcessRegistry.Get(row.RecipeAction.RecipeId) is { } process
+                        && MaterialProcessPlan.SingleStoredTool(EntityFactory, process)
+                        && PackRecipeRequirements.Read(EntityFactory, PlayerEntity, row.RecipeAction, row.Item).Nearby.Any(h => h.CanWork))
+                        _boxRecipes.Add(row.RecipeAction.RecipeId);
                     _craftRows.Add(visible);
                 }
                 previous = category;
@@ -175,19 +182,25 @@ namespace CavesOfOoo.Rendering
             return PackRecipeRequirements.Read(EntityFactory, PlayerEntity, row.RecipeAction, row.Item);
         }
 
+        private static string NearbyStep((string Place, string Contents, string Advice, bool CanWork) hint)
+            => !hint.CanWork || NativeGamepadInput.IsConnected ? hint.Advice : "Close Recipes and press C toward this box.";
+
         private string SelectedPackRecipeDetails()
         {
             if (SelectedPackRecipe.RecipeAction == null) return PackRecipeDetailsBody();
             var requirements = SelectedPackRecipeRequirements();
             string tools = requirements.Tools.Count == 0 ? "" : "Tools and stations\n" + string.Join("\n", requirements.Tools) + "\n\n";
-            string ingredients = requirements.Ingredients.Count == 0 ? "" : "Ingredients (have / need)\n"
+            string ingredients = requirements.Ingredients.Count == 0 ? "" : "Ingredients (pack / need)\n"
                 + string.Join("\n", requirements.Ingredients.Select(item => $"{item.Name}   {item.Have} / {item.Need}")) + "\n\n";
-            return SelectedPackRecipe.Text + "\n\n" + tools + ingredients + PackRecipeDetailsBody();
+            string nearby = requirements.Nearby.Count == 0 ? "" : "Nearby supplies\n"
+                + string.Join("\n\n", requirements.Nearby.Select(h => h.Place + "\n" + h.Contents + "\n" + NearbyStep(h))) + "\n\n";
+            return SelectedPackRecipe.Text + "\n\n" + tools + ingredients + nearby
+                + PackRecipeDescription(showInput: true, nearby: nearby.Length > 0);
         }
 
         private string PackRecipeDetailsBody() => PackRecipeDescription(showInput: true);
 
-        private string PackRecipeDescription(bool showInput)
+        private string PackRecipeDescription(bool showInput, bool nearby = false)
         {
             var row = SelectedPackRecipe;
             var action = row.RecipeAction;
@@ -197,7 +210,9 @@ namespace CavesOfOoo.Rendering
             string effects = string.IsNullOrEmpty(action.RecipeEffects) ? "" : action.RecipeEffects + "\n\n";
             string result = string.IsNullOrEmpty(action.RecipeResult) || action.RecipeResult == action.RecipeTitle
                 ? "" : "Makes " + action.RecipeResult + "\n\n";
+            if (nearby && !showInput) return (purpose + effects + result).TrimEnd();
             string note = action.IsDisabled ? action.DisabledReason : action.Hint;
+            if (nearby && action.DisabledCode == "recipe-reference") note = "";
             string instruction = action.RecipeInstructions ?? action.Display;
             if (string.Equals(instruction, note, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(action.RecipeEffects, note, StringComparison.OrdinalIgnoreCase)) note = "";
@@ -215,6 +230,11 @@ namespace CavesOfOoo.Rendering
             if (row.RecipeAction == null) return;
             ClearActionStatus();
             var action = ItemAction.FromInventoryAction(row.RecipeAction);
+            if (action.IsDisabled && SelectedPackRecipeRequirements() is { Nearby: { Count: > 0 } } read)
+            {
+                var hint = read.Nearby[0];
+                action.DisabledReason = hint.Place + " · " + NearbyStep(hint);
+            }
             if (ShowDisabledItemAction(action, row.Item)) return;
 
             // The row keeps the original pack action and any quoted tool or station.

@@ -1,3 +1,7 @@
+## December 16 · Finding nearby ingredients
+
+Verified recipe hints at Sill, split stock, two unmerged clay lots and one stored nozzle through Continue. 1,222 focused passes, one optional generator skipped, private Mac only. Next add Craft with from owned ingredients. Clarify the header weight and box directions in the same interface. [Play record and screenshots](Verification/MachineSystems/CampRecipeHints20261216/README.md)
+
 ## December 16 · Where should the bench leave the tool?
 
 Sill private Mac play verified a stored condenser through Continue and a choice between carrying and storing it at normal capacity. All 25 new cases passed within 974 focused passes. One opt-in generator skipped. Traveler-copy Continue checked. No public rebuild. Next compare the recipe sheet with actual reachable ingredients, including the two separate clay lots before combining any counts. [Play record and screenshots](Verification/MachineSystems/BenchBoxTools20261216/README.md)

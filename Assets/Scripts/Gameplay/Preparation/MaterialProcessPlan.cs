@@ -46,14 +46,17 @@ namespace CavesOfOoo.Core
             count=stack?.StackCount??1; maximumStack=stack?.MaxStack??1; weight=physics.Weight;
             sourceParts=source.Parts.ToArray(); stationParts=station.Parts.ToArray();
             actorCell=zone.GetEntityCell(actor); stationCell=zone.GetEntityCell(station);
-            if (stock != null && definition.WorkKind == "ForgeCold" && definition.OutputBlueprints.Count == 1
-                && definition.OutputCounts[0] == 1 && factory.Blueprints.TryGetValue(definition.OutputBlueprints[0], out var output)
-                && !output.Parts.ContainsKey("Stacker"))
+            if (stock != null && SingleStoredTool(factory, definition))
             {
                 StoredToolWeight = SiftableStockPart.Weight(factory, definition.OutputBlueprints[0]);
-                StockName = StorageLabels.WithMark(stock.Box, InventoryPart.GetUnitDisplayName(stock.Box));
+                StockName = stock.DisplayName;
             }
         }
+        internal static bool SingleStoredTool(EntityFactory factory, MaterialProcessDefinition definition)
+            => definition.WorkKind == "ForgeCold" && definition.OutputBlueprints.Count == 1
+                && definition.OutputCounts[0] == 1 && factory.Blueprints.TryGetValue(definition.OutputBlueprints[0], out var output)
+                && !output.Parts.ContainsKey("Stacker");
+
         public static MaterialProcessPlan TryCreate(Entity actor, Entity source, string id, Zone zone, EntityFactory factory)
             => Create(actor,source,id,zone,factory,null);
         internal static MaterialProcessPlan TryCreateShelteredWinnow(Entity actor, Entity source, string id, Zone zone, EntityFactory factory)
@@ -187,10 +190,7 @@ namespace CavesOfOoo.Core
         }
 
         internal bool ToolStockAccessible(CavesOfOoo.Core.Inventory.InventoryTransaction tx = null)
-            => Stock.Current() && StockName == StorageLabels.WithMark(Stock.Box, InventoryPart.GetUnitDisplayName(Stock.Box))
-                && WorldResourceActions.DisclosedGroundOccupant(Stock.Box, Zone, Zone.GetEntityCell(Stock.Box))
-                && !Stock.Box.HasPart<RentalPart>() && !Stock.Box.HasTag("Rentable")
-                && !LocalPorterReservationPart.Blocks(Stock.Box) && Stock.Available(Source, tx)
+            => Stock.ToolBoxAccessible() && StockName == Stock.DisplayName && Stock.Available(Source, tx)
                 && ExtraInputs.All(i => i.Takes.All(t => Stock.Available(t.Owner, tx)));
 
         internal int StoredScreeningWeight => Stock != null && sizeStock != null
