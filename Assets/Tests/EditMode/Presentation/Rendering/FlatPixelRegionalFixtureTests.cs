@@ -68,6 +68,74 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(new Vector2(16,24),tile.sprite.rect.size);Assert.AreEqual(16,tile.sprite.pixelsPerUnit);
             Assert.That(tile.sprite.rect.x,Is.InRange(0,48));Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);
         }
+        // The source catalog still has to resolve the exact regional floor.
+        // The map can then paint a connected shore or damp ground over it.
+        void AssertSubmittedFixture(Paint paint, string role, string state)
+        {
+            NativeGround(View().GroundTile);
+            bool shownWater = role == "PeatBog" && state == "water"
+                && (zone.ZoneID == Sodden || zone.ZoneID == Grove);
+            var floor = paint.GroundAt(X,Y);
+            if (zone.ZoneID == Sodden || shownWater)
+                AssertRelief(floor);
+            else
+                NativeGround(floor);
+
+            if (shownWater)
+            {
+                Assert.True(zone.TileState.HasCoating(X,Y,"water"));
+                if (zone.ZoneID == Sodden)
+                    AssertRelief(paint.At(X,Y));
+                else
+                    Assert.IsNull(paint.At(X,Y), "The joined water surface occupies the floor.");
+                Assert.IsNull(paint.Mark(X,Y), "Do not draw a second water mark over the pool.");
+            }
+            else
+                Assert.AreSame(CP437TilesetGenerator.GetTile(state == "charged" ? '*' : '~'),paint.Mark(X,Y),state);
+        }
+
+        static void AssertRelief(Tile tile)
+        {
+            Assert.NotNull(tile);
+            Assert.AreEqual("Peat Works relief",tile.sprite.texture.name);
+            Assert.AreEqual(new Vector2(16,24),tile.sprite.rect.size);
+            Assert.AreEqual(16,tile.sprite.pixelsPerUnit);
+            Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);
+        }
+
+        [TestCase(Sodden)]
+        [TestCase(Grove)]
+        public void PeatSurfaceYieldsToMixedLiquidAndKeepsChargeVisible(string id)
+        {
+            Attach(id);
+            Add(GroundOwner);
+            Add("PeatBog");
+            zone.TileState.WriteCoating(X,Y,"water",4);
+            using var paint = new Paint(world,zone);
+            paint.Step();
+            AssertSubmittedFixture(paint,"PeatBog","water");
+            Tile VisiblePool() => id == Sodden ? paint.At(X,Y) : paint.GroundAt(X,Y);
+            var pool = VisiblePool();
+
+            zone.TileState.AddCharge(X,Y,3);
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.AreSame(CP437TilesetGenerator.GetTile('*'),paint.Mark(X,Y));
+
+            zone.TileState.Clear(X,Y);
+            zone.TileState.WriteCoating(X,Y,"water",4);
+            zone.TileState.WriteCoating(X,Y,"oil",3);
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.AreNotSame(pool,VisiblePool());
+            Assert.AreSame(CP437TilesetGenerator.GetTile('~'),paint.Mark(X,Y));
+            Assert.True(zone.TileState.RemoveCoating(X,Y,"oil"));
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.AreSame(pool,VisiblePool());
+            AssertSubmittedFixture(paint,"PeatBog","water");
+        }
+
         [TestCase(Sodden,"PeatBog")][TestCase(Sodden,"CopperPipe")][TestCase(Sodden,"SteamVent")]
         [TestCase(Grove,"CopperPipe")][TestCase(Grove,"PeatBog")][TestCase(Grove,"SteamVent")]
         [TestCase(Stump,"CopperPipe")][TestCase(Stump,"PeatBog")][TestCase(Stump,"SteamVent")]
@@ -117,10 +185,10 @@ namespace CavesOfOoo.Tests
                 foreach(string coating in new[]{"water","oil","ice"})
                 {
                     zone.TileState.Clear(X,Y);zone.TileState.WriteCoating(X,Y,coating,4);paint.Dirty(X,Y);paint.Step();
-                    NativeGround(paint.GroundAt(X,Y));Assert.AreSame(CP437TilesetGenerator.GetTile('~'),paint.Mark(X,Y));
+                    AssertSubmittedFixture(paint,role,coating);
                 }
                 zone.TileState.Clear(X,Y);zone.TileState.AddCharge(X,Y,2);paint.Dirty(X,Y);paint.Step();
-                NativeGround(paint.GroundAt(X,Y));Assert.AreSame(CP437TilesetGenerator.GetTile('*'),paint.Mark(X,Y));
+                AssertSubmittedFixture(paint,role,"charged");
                 var conflict=Add("WaterPuddle");Assert.False(View().LocalGround);Assert.True(zone.RemoveEntity(conflict));
                 zone.TileState.Clear(X,Y);zone.TileState.WriteCoating(X,Y,"water",4);Assert.True(View().LocalGround);
                 owner.GetPart<RenderPart>().VisualID="custom fixture";Assert.False(View().LocalGround);
@@ -166,7 +234,7 @@ namespace CavesOfOoo.Tests
                     Write(world,"_nellaCornerArt",missing);Assert.False(View().NativeForeground);Assert.True(View().LocalGround);
                     Assert.True(world.TryGetPresentationSubjectSprite(zone,pipe,X,Y,out var sprite,out _));Assert.AreNotSame(Art(Corner),sprite.texture);
                     zone.TileState.WriteCoating(X,Y,"oil",4);using(var paint=new Paint(world,zone))
-                    {paint.Step();NativeGround(paint.GroundAt(X,Y));Assert.AreSame(CP437TilesetGenerator.GetTile('~'),paint.Mark(X,Y));}
+                    {paint.Step();AssertSubmittedFixture(paint,pipe.BlueprintName,"oil");}
                 }
                 finally{Write(world,"_nellaCornerArt",previous);}
             }
@@ -258,7 +326,7 @@ namespace CavesOfOoo.Tests
                 Assert.AreSame(Art(Corner),sprite.texture);
             }
             using(var paint=new Paint(world,zone))
-            {paint.Step();Assert.AreSame(CP437TilesetGenerator.GetTile('~'),paint.Mark(X,Y));}
+            {paint.Step();AssertSubmittedFixture(paint,role,"water");}
         }
         sealed class Paint : IDisposable
         {
