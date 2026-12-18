@@ -6,7 +6,10 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksRelief
     {
-        private bool fields;
+        private bool fields,fieldStrips;
+        private readonly Texture2D hedgeSheet=Resources.Load<Texture2D>(FlatPixelHedgeCatalog.ResourcePath);
+        private readonly Texture2D orchardSheet=Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.VegetationResourcePath);
+        private readonly Texture2D brushSheet=Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.ResourcePath);
         // -1 is ordinary ground, +1 a visible bed. A cell is inspected at most
         // once per paint pass, even between four adjoining plots.
         private readonly sbyte[] fieldCells=new sbyte[Zone.Width*Zone.Height];
@@ -130,6 +133,18 @@ namespace CavesOfOoo.Rendering
 
         private Tile FieldFloor(Zone zone,int x,int y,bool bed)
         {
+            if (fieldStrips && !bed)
+            {
+                foreach (var e in zone.GetCell(x,y).Occupants)
+                {
+                    if(e.BlueprintName!="Grass")continue;
+                    int wear=e.GetIntProperty(SpreadFieldLayout.WearKey);
+                    if((uint)wear<64 && (wear&15)!=0 && FlatPixelSillRiverCatalog.OrdinaryGrass(e)
+                        && zone.TileState.Get(x,y) is not { IsEmpty:false })
+                        return At(PeatWorksPalette.FieldLane+wear+64*(Pattern(x,y)&1));
+                    break;
+                }
+            }
             int edges=FieldEdges(zone,x,y,fieldCells);
             int alt=Pattern(x,y)%3;
             return At(bed ? PeatWorksPalette.Furrow+edges+16*alt
@@ -147,6 +162,25 @@ namespace CavesOfOoo.Rendering
             if (front && flat.Owner!=null && (bed || !flat.Owner.HasTag("Terrain"))
                 && FieldBody(flat.Owner,x,y) is int body && flat.Owner==VisibleSource(zone,x,y))
                 front=At(body);
+            else if (fieldStrips && front && flat.Owner?.BlueprintName=="CopperPipe"
+                && JoinedBank(zone,x,y,flat.Owner) is int pipe)
+                front=At(pipe);
+            else if (fieldStrips && front && flat.Owner?.BlueprintName=="SteamVent"
+                && FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(flat.Owner)
+                && VisibleSource(zone,x,y)==flat.Owner)
+                front=At(PeatWorksPalette.FenVent+(Pattern(x,y)&1));
+            else if (fieldStrips && front && flat.Owner?.BlueprintName=="Hedge"
+                && Frame(front,hedgeSheet,out int mask) && (uint)mask<16)
+                front=At(PeatWorksPalette.FieldFence+mask+16*(Pattern(x,y)%3));
+            else if (fieldStrips && front && flat.Owner?.BlueprintName=="Tree"
+                && Frame(front,orchardSheet,out int tree) && tree==0)
+                front=At(PeatWorksPalette.FieldOrchard+Pattern(x,y)%4);
+            else if (fieldStrips && front && flat.Owner?.BlueprintName=="Bush"
+                && Frame(front,brushSheet,out int index) && index==5)
+                front=At(PeatWorksPalette.FieldShrub+Pattern(x,y)%4);
+            else if (fieldStrips && front && flat.Owner?.BlueprintName is "Sack" or "Crate"
+                && CutSubject(zone,flat.Owner) is int stock && flat.Owner==VisibleSource(zone,x,y))
+                front=At(stock);
         }
     }
 }

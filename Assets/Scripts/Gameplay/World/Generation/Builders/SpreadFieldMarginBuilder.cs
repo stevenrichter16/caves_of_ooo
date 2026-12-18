@@ -59,7 +59,10 @@ namespace CavesOfOoo.Core
                 var intact=SpreadGenerationReceipt.CaptureFinalState(zone,original);
                 var geometry=new SpreadWildernessSituationBuilder.Geometry(zone,new HashSet<Entity>());
                 var origin=anchors[g];
-                var candidates=from y in Enumerable.Range(origin.y-1,3) from x in Enumerable.Range(origin.x-1,3)
+                // The former center of a grove may now be a drill or the turning yard.
+                int radius=plan.Fields==null?1:6,reachX=plan.Fields==null?1:17;
+                var candidates=from y in Enumerable.Range(origin.y-radius,2*radius+1)
+                    from x in Enumerable.Range(origin.x-reachX,2*reachX+1)
                     orderby Math.Abs(x-origin.x)+Math.Abs(y-origin.y),plan.Roll(x,y,977+g),y,x select (x,y);
                 foreach(var at in candidates)
                 {
@@ -92,6 +95,17 @@ namespace CavesOfOoo.Core
                 &&!ground.HasTag("Barren")&&!ground.HasPart<CropPart>()&&!ground.HasPart<CultivatedSoilPart>()
                 &&!ground.HasPart<FieldHarvestPart>()&&!ground.HasPart<HarvestablePart>()&&!ground.HasPart<SpatialFootprintPart>();
         }
+        // Ordinary trees now carry their hatchet action. A different yield,
+        // extra harvest source or spent tree is not an unused shelter tree.
+        static bool ValidHarvest(Entity e,string bp)
+        {
+            var chop=e.GetPart<HarvestablePart>();
+            if(chop==null)return true;
+            return bp=="Tree" && chop.IsTimberChop && chop.YieldMin>0
+                && chop.YieldMax>=chop.YieldMin && chop.YieldMax<=HarvestablePart.MaximumYieldCount
+                && chop.YieldChance==100 && e.Parts.Count(p=>p is HarvestablePart)==1;
+        }
+
         static bool Payload(Entity e,string bp)
         {
             var p=e?.GetPart<PhysicsPart>();
@@ -101,7 +115,7 @@ namespace CavesOfOoo.Core
                 &&!(bp=="Bush"&&e.HasTag("Solid"))&&e.GetPart<RenderPart>()?.Visible==true
                 &&e.Parts.All(part=>part!=null&&part.ParentEntity==e)
                 &&!e.HasPart<CropPart>()&&!e.HasPart<CultivatedSoilPart>()&&!e.HasPart<FieldHarvestPart>()
-                &&!e.HasPart<HarvestablePart>()&&!e.HasPart<InventoryPart>()&&!e.HasPart<ContainerPart>()
+                &&ValidHarvest(e,bp)&&!e.HasPart<InventoryPart>()&&!e.HasPart<ContainerPart>()
                 &&!e.HasPart<TraderPart>()&&!e.HasPart<ConversationPart>()&&!e.HasPart<SpatialFootprintPart>()&&!e.HasPart<ThrowingStatePart>()
                 &&!e.HasPart<TileStateSourcePart>()&&!e.HasPart<LiquidPoolPart>()&&!e.HasPart<GasPoolPart>()
                 &&!e.HasPart<TriggerOnStepPart>()&&!e.HasPart<DoorPart>()&&!e.HasPart<SealedLibraryBarrierPart>()

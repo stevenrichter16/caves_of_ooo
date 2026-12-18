@@ -48,6 +48,21 @@ namespace CavesOfOoo.Core
             &&ReferenceEquals(Plan,passagePlan)&&receipt.Owners.Count==1
             &&coverSources.TryGetValue(receipt.Owners[0],out var current)&&ReferenceEquals(current,receipt);
         internal SpreadGenerationReceipt CoverSource(Entity tree)=>tree!=null&&coverSources.TryGetValue(tree,out var receipt)&&OwnsCoverReceipt(receipt)?receipt:null;
+        internal bool ArrangeWorkingField;
+        // Apply to every step of a wet patch and its conductor, not
+        // just the first tile. A crop is walkable, but not empty land.
+        internal int FieldMarginScore(string bp,Cell cell)
+        {
+            if(SourceZone!=cell.ParentZone || Plan?.Fields==null)return 0;
+            if(cell.Occupants.Count!=1 || cell.Occupants[0].BlueprintName!="Grass"
+                || cell.IsInterior || Plan.IsLawn(cell.X,cell.Y) || SourceZone.TileState.Get(cell.X,cell.Y) is { IsEmpty:false })
+                return int.MinValue;
+            return 0;
+        }
+
+        internal int FieldSupplyScore(string bp,Cell cell)
+            => SourceZone==cell.ParentZone && Plan?.Fields!=null ? Plan.Fields.SupplyScore(bp,cell) : 0;
+
         private readonly int seed;
         public SpreadCompositionBuilder(int worldSeed){seed=worldSeed;}
         public bool BuildZone(Zone zone,EntityFactory factory,Random rng)
@@ -60,12 +75,16 @@ namespace CavesOfOoo.Core
             }
             Plan=SpreadCompositionPlan.Create(zone.ZoneID,seed,FormationOverride,Topology);
             var ripe=SelectGleanings(Plan);
+            if(ArrangeWorkingField)Plan.ArrangeFields(ripe);
             if(ripe.Count>0&&!factory.Blueprints.ContainsKey("RipeCropRow"))return Reject("missing-ripe-row");
             int objects=0,water=0;
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)
             {
-                if(BuilderSpawn.TryPlace(zone,factory,Plan.GroundAt(x,y),x,y)==null)return Reject("missing-ground");
-                if(Plan.IsWater(x,y)||Plan.IsApproach(x,y))zone.GenReservedCells.Add((x,y));
+                var floor=BuilderSpawn.TryPlace(zone,factory,Plan.GroundAt(x,y),x,y);
+                if(floor==null)return Reject("missing-ground");
+                int wear=Plan.Fields?.Wear(x,y)??0;
+                if(wear!=0)floor.SetIntProperty(SpreadFieldLayout.WearKey,wear);
+                if(wear!=0||Plan.IsWater(x,y)||Plan.IsApproach(x,y))zone.GenReservedCells.Add((x,y));
                 if(Plan.IsWater(x,y)){zone.TileState.WriteCoating(x,y,"water",ZoneTileState.Permanent);water++;}
                 string bp=Plan.ObjectAt(x,y);
                 if(bp==null)continue;

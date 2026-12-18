@@ -42,6 +42,8 @@ namespace CavesOfOoo.Tests
             var added=z.GetReadOnlyEntities().Where(e=>!before.ContainsKey(e)).ToArray();
             Assert.That(added.Length,Is.InRange(12,18));Assert.True(added.All(e=>e.BlueprintName=="Tree"||e.BlueprintName=="Bush"));
             Assert.That(added.Count(e=>e.BlueprintName=="Tree"),Is.InRange(2,5));
+            Assert.True(added.Where(e=>e.BlueprintName=="Tree").All(e=>
+                e.GetPart<HarvestablePart>() is { Harvested:false,YieldBlueprint:"SalvagedTimber" }));
             foreach(var p in before){Assert.AreEqual(p.Value,z.GetEntityPosition(p.Key));Assert.AreSame(p.Key,z.GetReadOnlyEntities().Single(e=>e.ID==p.Key.ID));}
             foreach(var e in added){var p=z.GetEntityPosition(e);Assert.IsNull(f.Land.Plan.ObjectAt(p.x,p.y));Assert.False(f.Land.Plan.IsApproach(p.x,p.y));for(int i=0;i<f.Land.Plan.ParcelCount;i++)Assert.False(f.Land.Plan.GetParcel(i).Contains(p.x,p.y));}
             Assert.AreEqual(state,z.TileState.ToSaveString());CollectionAssert.AreEquivalent(reserves,z.GenReservedCells);Assert.AreEqual(signature,f.Land.Plan.Signature());
@@ -99,6 +101,21 @@ namespace CavesOfOoo.Tests
                 Assert.NotNull(first);CollectionAssert.AreEquivalent(injected==null?before:before.Concat(new[]{injected}),f.Zone.GetReadOnlyEntities());}
             finally{SpreadGenerationReceiptTests.ReceiptCreatedPart.Callback=null;}
         }
+        [TestCase("Tree","YieldBlueprint","GoldCoin")]
+        [TestCase("Tree","YieldMax","9999")]
+        [TestCase("Tree","Harvested","true")]
+        [TestCase("Bush","YieldBlueprint","SalvagedTimber")]
+        public void ForeignHarvestNeverEntersThePlanting(string kind,string partKey,string value)
+        {
+            var f=new Fixture(scope.Factory);
+            var before=Shape(f.Zone);
+            var parts=scope.Factory.GetBlueprint(kind).Parts;
+            if(kind=="Bush")parts["Harvestable"]=new Dictionary<string,string>();
+            parts["Harvestable"][partKey]=value;
+            f.Run(scope.Factory);
+            CollectionAssert.AreEqual(before,Shape(f.Zone));
+        }
+
         [TestCase("Barren")][TestCase("FieldHarvest")][TestCase("SpatialFootprint")][TestCase("solid")]
         public void MalformedBushNeverDamagesOriginalGround(string mutation)
         {

@@ -71,13 +71,27 @@ namespace CavesOfOoo.Core
             var pipeline=CreatePipelineForZone(zoneID);
             if(captured?.TryGetPlacement(this,zoneID,out var assignment)==true)
             {
+                HazardTerrainBuilder hazards=null;
                 SpreadCompositionBuilder land=null;PopulationBuilder population=null;ContainerBuilder containers=null;HaulablePropBuilder haul=null;
                 foreach(var builder in pipeline.Builders)
                 {
                     if(builder is SpreadCompositionBuilder composition){composition.Topology=assignment.Topology;composition.CapturePassageSources=captured.Version>=5&&(assignment.Family==SpreadExplorationFamily.FieldPassage||captured.Version>=7&&assignment.Family==SpreadExplorationFamily.HeavySalvage);composition.CaptureCookingSources=captured.Version>=6&&assignment.Family==SpreadExplorationFamily.CoolingWorkPatch;composition.CaptureCoverSources=captured.Version>=8&&assignment.Family==SpreadExplorationFamily.HuntThroughCover;land=composition;}
                     if(builder is PopulationBuilder people)population=people;
+                    if(builder is HazardTerrainBuilder patches)hazards=patches;
                     if(builder is ContainerBuilder stock)containers=stock;
                     if(builder is HaulablePropBuilder heavy){heavy.CaptureSourceReceipts=captured.Version>=7&&assignment.Family==SpreadExplorationFamily.HeavySalvage;haul=heavy;}
+                }
+                if(land!=null && SpreadFieldLayout.Eligible(zoneID,assignment.Topology))
+                {
+                    land.ArrangeWorkingField=true;
+                    // The species table owns a stream separate from the chosen
+                    // resident's behavior, loot and the length of a terrain patch.
+                    if(population!=null)
+                        population.PopulationSeed=unchecked((int)SpreadExplorationPlan.Rank(WorldSeed,zoneID,"population"));
+                    if(hazards!=null && hazards.PlacementScore==null)
+                        hazards.PlacementScore=land.FieldMarginScore;
+                    if(containers!=null && containers.PlacementScore==null)
+                        containers.PlacementScore=land.FieldSupplyScore;
                 }
                 // A v2 quiet address stays quiet; it must not borrow the old independent selector.
                 pipeline.RemoveBuilders<SpreadWildernessSituationBuilder>();

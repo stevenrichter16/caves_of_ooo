@@ -347,8 +347,16 @@ namespace CavesOfOoo.Core
             ?Math.Abs(y-(WestY+(EastY-WestY)*x/79.0))<1.6:InBounds(x,y)&&road[x,y])?"RoadStone":"Grass";
         /// <summary>Exactly zero or one above-ground placement per cell. Ground,
         /// water and native activity effects remain distinct, independently mutable.</summary>
+        internal SpreadFieldLayout Fields { get; private set; }
+        internal void ArrangeFields(HashSet<int> ripe)
+        {
+            if(Fields==null && Formation==Formation.FieldStrips && SpreadFieldLayout.Eligible(ZoneID,Topology))
+                Fields=new SpreadFieldLayout(this,ripe);
+        }
+
         public string ObjectAt(int x,int y)
         {
+            if(Fields!=null)return Fields.ObjectAt(x,y);
             if(!InBounds(x,y)||x<2||x>77||y<2||y>22||IsApproach(x,y)||IsLawn(x,y)||IsWater(x,y))return null;
             if(HadOriginalOpeningFlower(x,y))return (openingFlowers[x,y]&2)!=0?"CharmFlowers":null;
             if(Landscape!=null)return LandscapeObjectAt(x,y);

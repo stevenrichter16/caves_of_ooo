@@ -17,6 +17,10 @@ namespace CavesOfOoo.Core
         public string Name => "PopulationBuilder";
         public int Priority => 4000;
         public PopulationTable Table;
+        // New working landscapes can change how long a patch grows without
+        // changing the species rolled for this address. Placement still has
+        // to use the actual open cells and the normal encounter rules.
+        internal int? PopulationSeed;
         /// <summary>Opt-in, transient provenance for a later composition pass.</summary>
         public bool CaptureSourceReceipts;
         public SpreadGenerationReceipt SourceReceipt { get; private set; }
@@ -67,7 +71,8 @@ namespace CavesOfOoo.Core
             });
 
             // Roll the population table
-            var toSpawn = Table.Roll(rng, zone.ZoneID, ZoneTierFloor.AdmitFor(zone, factory));
+            var species = PopulationSeed is int seed ? new System.Random(seed) : rng;
+            var toSpawn = Table.Roll(species, zone.ZoneID, ZoneTierFloor.AdmitFor(zone, factory));
             var exploration = ExplorationManager?.Exploration;
             SpreadExplorationEntry assignment = null;
             // Roll indices retain provenance when the inhabited opening service changes

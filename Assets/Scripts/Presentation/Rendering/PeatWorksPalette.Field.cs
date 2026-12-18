@@ -5,18 +5,41 @@ namespace CavesOfOoo.Rendering
         internal const int Pasture=LeavesEnd, Headland=Pasture+36, Furrow=Headland+48, Stubble=Furrow+48,
             Heads=Stubble+8, Grazer=Heads+3, FieldStride=4, FieldSalt=Heads+3*FieldStride, FieldBog=FieldSalt+64, FieldEnd=FieldBog+64;
 
+        internal const int FieldLane=CourtEnd, FieldFence=FieldLane+128, FieldShrub=FieldFence+48,
+            FieldOrchard=FieldShrub+4, HarvestEnd=FieldOrchard+4;
+
         private sealed partial class Painter
         {
             private void DrawFields()
             {
                 for(int i=0;i<64;i++)
                 {
+                    if(i<48)
+                    {
+                        Start(FieldFence+i,i+1311);
+                        FieldShelter(i%16,false);
+                    }
+                    if(i<4)
+                    {
+                        Start(FieldShrub+i,i+344);
+                        FieldShelter(0,true);
+                        Start(FieldOrchard+i,i+94);
+                        FieldTree(i);
+                    }
                     Start(FieldSalt+i,i+118);
                     Grassland(i%12);
                     Basin(i%16,i/16,true);
                     Start(FieldBog+i,i+218);
                     Grassland(i%12);
                     Basin(i%16,i/16,false);
+                }
+                for(int i=0;i<128;i++)
+                {
+                    Start(FieldLane+i,i+1718);
+                    Grassland(i%12);
+                    int kind=i%64/16;
+                    if(kind>=2)TurnSoil(kind==3?15:i%16);
+                    if(kind!=2)WheelWear(i%16,kind==1,kind==3);
                 }
                 for(int i=0;i<36;i++)
                 {
@@ -59,6 +82,147 @@ namespace CavesOfOoo.Rendering
                     }
                     Start(Grazer+pose*FieldStride,410);
                     ReedBack(pose);
+                }
+            }
+
+            // Wind-pruned orchard trees. Keep the entire crown within
+            // its cell so an enemy behind the trunk is still readable.
+            private void FieldTree(int variant)
+            {
+                int bark=wood[1],deep=dusk?0x10292b:0x1d3526,leaf=dusk?0x1c4840:0x426b32;
+                int light=dusk?0x305b50:0x859c34,top=dusk?0x526d5a:0xc3b84d;
+                int root=6+variant%3,lean=variant==1?-1:1;
+                Span(root-5,22,10,deep,120);
+                Span(root-4,21,11,deep,155);
+                for(int y=11;y<22;y++)
+                {
+                    int x=root+(21-y)/5*lean;
+                    Span(x-2,y,5,Ink);Span(x-1,y,3,bark);
+                    Dot(x-1,y,y<15?wood[2]:wood[4]);
+                    if(y%3!=0)Dot(x,y,wood[2]);
+                }
+                Span(root-3,21,7,Ink);Span(root-2,20,3,wood[3]);Dot(root+2,20,wood[2]);
+                for(int i=0;i<5;i++)
+                {
+                    int y=16-i;
+                    Span(root+lean+i-1,y,3,bark);Dot(root+lean+i-1,y-1,wood[3]);
+                    Span(root+lean-i-1,y-2,3,bark);Dot(root+lean-i,y-3,wood[3]);
+                }
+                void Crown(int x,int y)
+                {
+                    for(int j=-3;j<=4;j++)
+                    {
+                        int w=5-(System.Math.Abs(j)*System.Math.Abs(j)+2)/5;
+                        Span(x-w,y+j,2*w+1,deep);
+                        if(j<3)Span(x-w+1,y+j-1,w*2-1,j<0?light:leaf);
+                    }
+                    Span(x-2,y-4,4,top);
+                    for(int i=0;i<9;i++)
+                    {
+                        int u=x-4+N(8),v=y-2+N(6);
+                        Span(u,v,N(2)+1,v>y?deep:leaf);
+                        if(N(3)==0)Dot(u,v-1,v<y?top:light);
+                    }
+                }
+                Crown(4,8+variant%2);Crown(11,variant==3?8:10);
+                Crown(root+lean*2,5+variant%2);
+            }
+
+            private void FieldShelter(int mask,bool shrub)
+            {
+                int shade=dusk?0x0d2326:0x213529;
+                int dark=dusk?0x103333:0x284827;
+                int leaf=dusk?0x1e4a42:0x457132;
+                int sun=dusk?0x326056:0x82a13c;
+                int tips=dusk?0x617d67:0xc1bd55;
+                // Join the dark core first. Leaf silhouettes spill out of
+                // it in clumps, leaving a band of tangled stems underneath.
+                for(int y=0;y<H;y++)for(int x=0;x<W;x++)
+                {
+                    int dx=x-8,dy=y-(shrub?15:11);
+                    int distance=dx*dx+dy*dy;
+                    if((mask&(dx<0?8:2))!=0)distance=System.Math.Min(distance,dy*dy);
+                    if((mask&(dy<0?1:4))!=0)distance=System.Math.Min(distance,dx*dx);
+                    if(distance<=32+N(9))
+                    {
+                        Dot(x,y+4,shade,110);Dot(x,y+2,shade);
+                        Dot(x,y,distance<24?dark:shade);
+                    }
+                }
+                int lo=(mask&8)==0?2:0,hi=(mask&2)==0?13:15;
+                if((mask&4)==0)
+                    for(int x=lo+1;x<hi;x+=3+N(3))
+                    {
+                        Rect(x,shrub?16:12,1,5,wood[2]);
+                        Dot(x+1,shrub?18:14,wood[3]);Dot(x-1,shrub?17:13,wood[4]);
+                    }
+                int top=(mask&1)!=0?0:shrub?10:5,bottom=(mask&4)!=0?24:shrub?16:13;
+                for(int y=bottom;y>=top;y-=3)
+                for(int x=lo;x<=hi;x+=3+N(2))
+                {
+                    int a=x+N(3)-1,b=y+N(3)-1;
+                    if((mask&1)==0 && y==top && (x<2 || x>13) && N(2)==0)continue;
+                    Span(a-1,b-1,3,dark);Span(a-2,b,5,dark);Span(a-1,b+1,4,dark);
+                    int tone=y<top+4||N(4)==0?sun:leaf;
+                    Span(a-1,b-2,3,tone);Span(a-2,b-1,3,leaf);Span(a-1,b,2,leaf);
+                    Dot(a+2,b-1,tone);
+                    if(y<top+4 && N(2)==0)Dot(a-1,b-3,tips);
+                    if(N(3)==0)Dot(a,b+2,leaf);
+                }
+            }
+
+            private void TurnSoil(int mask)
+            {
+                int brown=dusk?0x384745:0x927042;
+                int gold=dusk?0x435349:0x9f8049;
+                int worn=dusk?0x2a443c:0x7e7941;
+                for(int y=0;y<H;y++)for(int x=0;x<W;x++)
+                {
+                    int edge=16;
+                    if((mask&1)==0)edge=System.Math.Min(edge,y);
+                    if((mask&2)==0)edge=System.Math.Min(edge,15-x);
+                    if((mask&4)==0)edge=System.Math.Min(edge,23-y);
+                    if((mask&8)==0)edge=System.Math.Min(edge,x);
+                    if(edge<N(4))continue;
+                    Dot(x,y,edge<4? worn : N(5)==0?gold:brown);
+                }
+                for(int j=0;j<6;j++)
+                {
+                    int x=3+N(10),y=4+N(16);
+                    Span(x,y,2+N(3),j%2==0?gold:worn);
+                    if(j%3==0)Dot(x+1,y-1,wood[5]);
+                }
+            }
+
+            // Paired wheel prints on the main haul, one narrow trail to
+            // the stacks. Fade into grass at dead ends and broken margins.
+            private void WheelWear(int mask,bool foot,bool turn)
+            {
+                int dirt=dusk?0x374944:0x987441;
+                int grass=dusk?0x2b4840:0x7a7840;
+                int straw=dusk?0x55645a:0xc59d59;
+                int rut=dusk?0x253b3a:0x715432;
+                for(int y=0;y<H;y++)for(int x=0;x<W;x++)
+                {
+                    int dx=x-8,dy=y-12;
+                    int d=dx*dx+dy*dy;
+                    if((mask&(dx<0?8:2))!=0)d=System.Math.Min(d,dy*dy);
+                    if((mask&(dy<0?1:4))!=0)d=System.Math.Min(d,dx*dx);
+                    if(d>(foot?8:38)+N(25))continue;
+                    int color=turn?dirt:grass;
+                    if(foot)
+                    {
+                        if(d<5 && N(6)!=0)color=dirt;
+                    }
+                    else if(d==9 || d==16 && N(4)==0)color=N(4)==0?dirt:rut;
+                    else if(d<26 && N(9)!=0)color=N(11)==0?straw:dirt;
+                    if(d>20 && N(3)==0)continue;
+                    Dot(x,y,color);
+                }
+                for(int i=0;i<2;i++)
+                {
+                    int x=2+N(11),y=5+N(15);
+                    Span(x,y,2,N(3)==0?straw:grass);
                 }
             }
 

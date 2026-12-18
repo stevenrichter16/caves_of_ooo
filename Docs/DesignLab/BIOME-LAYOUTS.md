@@ -35,13 +35,22 @@ Read the [grove sign](../../Lore/Codex/11_ChoirGroveSign.md) and [Rot Choir](../
 
 Read [Sill, Gantry and Tally](../../Lore/History/02_Geography.md) and the [carriage contract](../../Lore/Codex/06_ConcordCarriageContract.md). Start where field strips meet an old road.
 
-### Two proposals for the same field type
+### Three ways through the same kind of field
 
-[Compare the two field plans](BiomeLayouts/spread-fields.png). Both diagrams use the 80 by 25 grid. The green edge marks come from the seed 65 border calculations in [SpreadCompositionPlan](../../Assets/Scripts/Gameplay/World/Generation/SpreadCompositionPlan.cs). Their interiors illustrate choices for the next pass. Neither has been generated or played. A simple four-direction walk on each diagram reached all four exits and a square beside each container without crossing any grain or hedge.
+[Original field sketches](BiomeLayouts/spread-fields.png) · [What happened on foot](../Verification/WorldVisualPass/FieldStrips/README.md). The edge marks in the sketches came from the seed 65 border calculations in [SpreadCompositionPlan](../../Assets/Scripts/Gameplay/World/Generation/SpreadCompositionPlan.cs). The three arrangements below are in the game on fresh, eligible fields.
 
-- **Loading lane at (12,7).** The east and west exits line up. Looking down the open lane you can see the next person coming. Break away beside the paired crates or go through the southern rows for cover. The short northern spur should leave room for a loaded traveler to turn.
-- **Two farmyards at (7,10).** The west exit is five squares below the east one. Lead the first turn into the working yard by the western basket. At the second turn the player sees the gap between the hedges and a separate cutting place. Leave a walk behind the fields so that the gate is a choice.
-- Draw these with the existing cold placement rules. The lane denotes clear space with no speed bonus. Use fewer or shorter rows where needed to keep the original harvest budget, real reserves and local workers. Container symbols suggest positions only where a container belongs and was already going to appear. Respect Nella’s service frontage at (11,8), opening areas, haul receipts, edge paths and old saves. Check interaction from the front and rear, pursuit around the hedges and a loaded walk across the turn. Keep some long views in both.
+- **Loading lane at (12,7).** The east and west exits line up. Head straight across if you want to see trouble coming. Turn off into the short north field or slip behind the L-shaped hedge to the south. The grazer and the traveler both want ripe grain.
+- **Two farmyards at (7,10).** The west exit is five squares below the east one. Follow the wheel tracks from one yard to the other, or go around the backs of the hedges. Two sacks sit beside the ripe grain in the western yard. Trees by the middle crossing break up the view.
+- **Fork at (7,13).** The tracks part around the growing beds. In this field, take the upper route for a crate beside the ripe crop, or pass a sack on the lower route. The middle still has a clear shortcut. A snake can take it too.
+
+Wheel tracks show use. They grant no extra speed. Real stock rolls decide what turns up. Wet ground and copper runs give the crops room. Keep Nella’s working frontage at (11,8) and the original positions and amounts of ripe grain. Never rearrange visited fields.
+
+### Two proposed hedge layouts
+
+[Compare the gate and the long corner](BiomeLayouts/spread-hedges.png). These are scale plans. The four crossings per plan use seed 65. A four-direction walk on the diagrams reached every crossing and a square next to every proposed container. Verify the actual generation assignments, local actors and protected areas before placing anything.
+
+- **Shared gate at (7,9).** Stand in one gap and watch both enclosures. If something blocks the gate, use the opening to the south. From there you can get behind the far hedge. Test a loaded crossing and a pursuit through each opening.
+- **Long corner at (9,7).** The yard with the crate is tucked inside a bend. Passing nearby on the open north route could leave it undiscovered. The interior route breaks sight twice but gives a pursuer another opening to reach you. Check what is actually hidden from either approach. Use only existing stock and working vegetation. Preserve the separate opening kitchen at (12,11).
 
 ### Further field studies
 
