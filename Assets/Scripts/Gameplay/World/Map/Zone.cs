@@ -442,7 +442,15 @@ namespace CavesOfOoo.Core
         public Zone(string zoneID = null)
         {
             ZoneID = zoneID ?? "Zone";
-            TileState.OnCoatingConsumed = (x, y, liquid) => FiniteLiquidFilmPart.OnCoatingConsumed(this, x, y, liquid);
+            TileState.OnCoatingConsumed = (x, y, liquid) =>
+            {
+                FiniteLiquidFilmPart.OnCoatingConsumed(this,x,y,liquid);
+                if (liquid=="ice") RiverIcePart.Detach(this,x,y);
+            };
+            TileState.OnCoatingExpired = (x, y, liquid) =>
+            {
+                if (liquid=="ice") RiverIcePart.Detach(this,x,y)?.Thaw(this,x,y);
+            };
             for (int x = 0; x < Width; x++)
             {
                 for (int y = 0; y < Height; y++)

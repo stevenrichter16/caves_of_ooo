@@ -73,8 +73,11 @@ namespace CavesOfOoo.Tests
         {
             var target = Place(name);
             var row = CellMenu(11, 10).Single(a => a.Command == DestructiblePart.BreakCommand);
-            Assert.That(row.Hint, Does.Contain("once per turn").And.Contain("several")
-                .And.Not.Contain("harvest").And.Not.Contain("rubble"));
+            if (name=="HitchingPost")
+                Assert.That(row.Hint, Does.Contain("once per turn").And.Contain("several"));
+            else
+                Assert.That(row.Hint, Does.Contain("Walk into the wall").And.Contain("Each hit takes one turn"));
+            Assert.That(row.Hint, Does.Not.Contain("harvest").And.Not.Contain("rubble"));
             target.GetPart<DestructiblePart>().Indestructible = true;
             Assert.False(CellMenu(11, 10).Any(a => a.Command == DestructiblePart.BreakCommand));
         }

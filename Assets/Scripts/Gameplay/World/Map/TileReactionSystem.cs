@@ -382,6 +382,9 @@ namespace CavesOfOoo.Core
             // replacement rather than a no-op refresh.
             string consumedCoating = r.ConsumeCoating && !string.IsNullOrEmpty(r.InputCoating)
                 ? FindInputCoating(state, x, y, r.InputCoating) : null;
+            if (consumedCoating=="water" && r.OutputCoating=="ice" && r.OutputCoatingTurns>0)
+                RiverIcePart.Remember(zone,x,y);
+            var thaw=consumedCoating=="ice" && r.OutputCoating=="water" ? RiverIcePart.Detach(zone,x,y) : null;
             long consumedLiquid = 0;
             if (consumedCoating != null && state.RemoveCoating(x, y, consumedCoating)
                 && r.ConsumePhysicalLiquid)
@@ -400,6 +403,7 @@ namespace CavesOfOoo.Core
 
             if (!string.IsNullOrEmpty(r.OutputCoating))
                 state.WriteCoating(x, y, r.OutputCoating, r.OutputCoatingTurns);
+            thaw?.Thaw(zone,x,y);
             if (!string.IsNullOrEmpty(r.OutputResidue))
                 state.WriteResidue(x, y, r.OutputResidue, r.OutputResidueTurns);
             if (!string.IsNullOrEmpty(r.OutputCloud))

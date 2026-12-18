@@ -23,7 +23,17 @@ namespace CavesOfOoo.Rendering
             var state = shelf.Read(zone);
             if (state == RiverClayShelfPart.Exposure.None) return null;
             if (banks == null) DrawBanks();
-            return banks[((int)state-1)*3+side+1];
+            int strip=(int)state-1;
+            if (state==RiverClayShelfPart.Exposure.Submerged && sources[0].GetPart<RiverFrostLichenPart>() is { } colony)
+            {
+                strip=colony.Stage(zone,WorldClock.CurrentTick,out _) switch
+                {
+                    RiverFrostLichenPart.Growth.Fronds=>4, RiverFrostLichenPart.Growth.Cut=>5,
+                    RiverFrostLichenPart.Growth.Buds=>6, RiverFrostLichenPart.Growth.Bloom=>7,
+                    _=>strip
+                };
+            }
+            return banks[strip*3+side+1];
         }
 
         // This separate, pre-existing pocket has its own stock. Its appearance
@@ -47,7 +57,7 @@ namespace CavesOfOoo.Rendering
         // slicing. The water curls round low clay and pebbles, with no cliff face.
         void DrawBanks()
         {
-            const int poses=4, width=48*poses, height=24*4;
+            const int poses=4, strips=9, width=48*poses, height=24*strips;
             const int waterColor=0x0c4344, ripple=0x197260, wash=0x388872, foam=0x91ce99;
             const int dark=0x62332b, iron=0xa44927, terra=0xd2763e, ochre=0xf1ab55, sun=0xffda86;
             var pixels=new Color32[width*height];
@@ -68,7 +78,7 @@ namespace CavesOfOoo.Rendering
             }
             int[] limit={0,0,0,1,1,1,2,2,3,3,3,4,5,5,6,7,7,8,9,10,10,11,11,11,
                 11,12,12,12,11,11,10,9,8,8,7,6,6,5,5,4,3,3,2,2,1,1,0,0};
-            for(int phase=0;phase<4;phase++)
+            for(int phase=0;phase<strips;phase++)
             for(int f=0;f<poses;f++)
             {
                 start=phase*24*width+f*48;
@@ -108,33 +118,141 @@ namespace CavesOfOoo.Rendering
                     continue;
                 }
                 for(int y=0;y<24;y++) Bar(0,y,48,waterColor);
+                if(phase==8)
+                {
+                    // Three states of one ice sheet. Water shows through
+                    // widening cracks, leaving small moving floes at expiry.
+                    void Floe(int x,int y,int size)
+                    {
+                        for(int j=0;j<size;j++)
+                        {
+                            int edge=Mathf.Min(j,size-1-j);
+                            int w=Mathf.Min(2+2*edge,size);
+                            Bar(x+(size-w)/2,y+j,w,j==0 ? 0xc8f7ed : j==size-1 ? 0x326e80
+                                : j==size-2 ? 0x4e99af : 0x78c4d3);
+                        }
+                        Bar(x+1,y+size/2,2,0x9ee5eb);
+                        Dot(x+size/2,y+1,f==1?0xffffff:0xd3fdf3);
+                    }
+                    for(int k=0;k<3;k++)
+                    {
+                        int left=k*16;
+                        Bar(left+1+wave,20,5,ripple);Bar(left+9+wave,2,5,ripple);
+                        if(k==0)
+                        {
+                            for(int y=2;y<=20;y++)
+                            {
+                                int edge=y<4?5-y:y>17?y-16:1;
+                                Bar(left+edge,y,16-2*edge,y>18?0x336886:y<5?0xacede7:0x68aec7);
+                            }
+                            for(int j=0;j<16;j++)
+                            {
+                                int x=left+5+(j<6?j/2:j<10?8-j/2:j-7);
+                                Dot(x,j+3,0x33758d);Dot(x+1,j+3,0x96edee);
+                            }
+                            Bar(left+2,7,4,0xacf4f1);Bar(left+8,15,4,0x93d4e9);
+                            Bar(left+9+wave,6,3,0xecffff);Dot(left+4,14,f==2?0xf8ffff:0xadf6ff);
+                        }
+                        else
+                        {
+                            Floe(left+1,4+wave,k==1?8:5);Floe(left+9,6-wave,k==1?6:4);
+                            Floe(left+4+wave,13,k==1?8:5);
+                            Bar(left+10,16,3,wash);Dot(left+12,17,0xa7e9d8);
+                        }
+                    }
+                    continue;
+                }
                 Bar(0,0,48,0x294935);
+                bool wet=phase==0 || phase>=4;
                 for(int x=2;x<46;x++)
                 {
                     int d=limit[x];
                     if(d==0) continue;
-                    int line=(phase==0 ? d/3 : d);
+                    int line=(wet ? d/3 : d);
                     if(phase==2 && x>=18 && x<=30)
                         line-=x==18||x==30?2:x==19||x==29?4:x==20||x==28?5:7;
                     for(int j=0;j<line;j++)
                     {
-                        int pigment=phase==0 ? 0x265b46 : j<2 ? 0x796038 : j<line-2 ? 0xc38345 : 0x946139;
+                        int pigment=wet ? 0x265b46 : j<2 ? 0x796038 : j<line-2 ? 0xc38345 : 0x946139;
                         if (phase==2 && x>=19 && x<=29) pigment=0x624637;
                         Dot(x,j,pigment);
                     }
-                    Dot(x,line,phase==0 ? 0x236451 : 0x5a6944);
+                    Dot(x,line,wet ? 0x236451 : 0x5a6944);
                     int q=(x+f*2)%13;
                     Dot(x,line+1,q<5?wash:ripple);
-                    if(q==3||q==4) Dot(x,line+1,phase==0?0x539e80:foam);
+                    if(q==3||q==4) Dot(x,line+1,wet?0x539e80:foam);
                     if(q<3) Dot(x,line+2,ripple);
                 }
-                if(phase==0)
+                if(wet)
                 {
                     Bar(18,3,11,0x75694a);Bar(20,4,8,0x55674a);
                     Stone(19,5,0x174e44,0x497054,0x7e875d);
                     Stone(25,4,0x245e49,0x65754f,0x9b8956);
                     Bar(17+f,6,5,wash);Bar(21+f,6,3,foam);
                     Bar(28+wave,7,3,ripple);
+                    if(phase>=4)
+                    {
+                        // Small fans grow from the pebbles into flowing water.
+                        // The tips follow the current and the reflection trails them.
+                        const int ink=0x102e39, root=0x386873, blue=0x408fa2, sky=0x72cbd5;
+                        const int mint=0xbaf1de, white=0xfffeeb;
+                        Stone(12,4,0x164749,0x477365,0x73a082);
+                        Stone(30,5,0x173f42,0x527874,0x8fb795);
+                        Bar(17,6,14,ink);Bar(19,7,10,0x12404a);
+                        Bar(20,4,8,root);Bar(21,5,6,blue);
+                        Dot(19,5,sky);Dot(23,4,mint);Dot(27,4,sky);
+                        if(phase==5)
+                        {
+                            Bar(19,6,3,root);Bar(24,6,3,root);
+                            Dot(21,6,sky);Dot(26,6,sky);Dot(28,5,blue);
+                            Bar(20+f,8,4,wash);Dot(22+f,8,mint);
+                        }
+                        else
+                        {
+                            // Draw the shadow first so all three lobes meet.
+                            void Frond(int x,int y,int lean,int length,int sway,int glint)
+                            {
+                                for(int j=0;j<length;j++)
+                                {
+                                    int k=x+lean*((j+1)/2)+(j>=length-2?sway:0);
+                                    Bar(k-1,y+j,3,blue);Dot(k,y+j,j>1?mint:sky);
+                                    if(j==length-1)Dot(k,y+j,glint);
+                                    if(j==1 || j==length-3)
+                                    {
+                                        Bar(k-2,y+j,5,sky);
+                                        Dot(k-2,y+j+1,mint);Dot(k+2,y+j+1,glint);
+                                    }
+                                }
+                            }
+                            for(int j=0;j<6;j++)Bar(16+j/3,7+j,16-j,0x123243);
+                            Bar(21,13,7,0x164a54);Bar(22+wave,15,5,0x257376);
+                            Frond(21,5,-1,6,wave,f==3?white:mint);
+                            Frond(26,5,1,6,-wave,f==1?white:mint);
+                            Frond(24,6,0,8,wave,white);
+                            Dot(23,7,white);Dot(25,10,white);Dot(24+wave,14,sky);
+                            Bar(20+f,16,2,blue);Dot(26+wave,17,0x24857e);
+                            if(phase>=6)
+                            {
+                                void Bud(int x,int y,bool flash)
+                                {
+                                    if(phase==7)
+                                    {
+                                        Bar(x-2,y,5,0xcb9ddd);Bar(x-1,y-1,3,0xf3bff1);
+                                        Dot(x-1,y+1,0xae7ec5);Dot(x+1,y+1,0xe3aaef);
+                                        Dot(x,y-2,white);Dot(x,y+2,mint);
+                                    }
+                                    else Bar(x-1,y,3,0x965d98);
+                                    Dot(x,y,flash?white:0xffda83);Dot(x,y-1,0xffedc5);
+                                }
+                                Bud(18+wave,9,f==1);Bud(29-wave,8,f==3);
+                                if(phase==7)
+                                {
+                                    Bud(24+wave,12,f==0);
+                                    Dot(15+f,12+f,0xd5adf2);Dot(32+f,11+f,0xfeefcf);
+                                }
+                            }
+                        }
+                    }
                 }
                 else
                 {
@@ -172,7 +290,7 @@ namespace CavesOfOoo.Rendering
             };
             banksSheet.SetPixels32(pixels);
             banksSheet.Apply(false,true);
-            banks=new SeasonalStandTile[12];
+            banks=new SeasonalStandTile[3*strips];
             for(int i=0;i<banks.Length;i++)
             {
                 var frames=new Sprite[i==11 ? 1 : poses];

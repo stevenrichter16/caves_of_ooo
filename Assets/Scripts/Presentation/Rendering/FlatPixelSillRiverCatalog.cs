@@ -56,8 +56,10 @@ namespace CavesOfOoo.Rendering
         public bool TryResolveWaterGround(Zone zone, int x, int y, out Tile tile, out Entity source)
         {
             tile = null; source = null;
-            if (water == null || !ReadyCell(zone, x, y, out var cell)
-                || !PermanentWater(zone.TileState.Get(x, y))) return false;
+            if (water == null || !ReadyCell(zone, x, y, out var cell)) return false;
+            var coating=zone.TileState.Get(x,y);
+            bool frozen=SoleRiverIce(coating,cell);
+            if (!frozen && !PermanentWater(coating)) return false;
             Entity actual = null;
             foreach (var owner in cell.Occupants)
             {
@@ -68,6 +70,14 @@ namespace CavesOfOoo.Rendering
                 else if (CompetingGround(owner)) return false;
             }
             if (actual == null) return false;
+            if (frozen)
+            {
+                if (banks==null) DrawBanks();
+                source=actual;
+                int turns=coating.Coatings[0].Turns;
+                tile=banks[turns>=3 ? 24 : turns==2 ? 25 : 26];
+                return true;
+            }
             // The original atlas encodes exposed DRY banks, not water connections.
             // Unknown/remembered neighbors contribute no bank and expose no state.
             int mask = 0;
@@ -106,6 +116,16 @@ namespace CavesOfOoo.Rendering
             var coatings = zone.TileState.Get(x, y)?.Coatings;
             return coatings == null || coatings.Count == 0;
         }
+        internal static bool SoleRiverIce(ZoneTileState.TileState state,Cell cell)
+        {
+            if (state?.Coatings==null || state.Coatings.Count!=1
+                || state.Coatings[0] is not { Id:"ice", Turns:>0 } ice || !string.IsNullOrEmpty(ice.ProjectionOwnerId)
+                || cell is not { Explored:true, IsVisible:true })return false;
+            foreach(var owner in cell.Objects)
+                if(owner.GetPart<RiverIcePart>()?.At(cell.ParentZone,cell)==true)return true;
+            return false;
+        }
+
         static bool PermanentWater(ZoneTileState.TileState state)
         {
             if (state?.Coatings == null || state.Coatings.Count != 1) return false;

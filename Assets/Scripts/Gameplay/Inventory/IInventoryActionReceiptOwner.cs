@@ -9,6 +9,11 @@ namespace CavesOfOoo.Core
         bool OwnsInventoryReceipt(string command);
     }
 
+    /// <summary>Opt in only when every owned command marks its own cells and
+    /// dependent neighbors on commit. Other turn, lighting and visibility
+    /// invalidations are independent of the action menu's fallback refresh.</summary>
+    public interface IMarksActionCells : IInventoryActionReceiptOwner { }
+
     /// <summary>Publishes an exact action's informational after-event after its inventory receipt commits.</summary>
     public interface IPostCommitInventoryActionNotification : IInventoryActionReceiptOwner
     {

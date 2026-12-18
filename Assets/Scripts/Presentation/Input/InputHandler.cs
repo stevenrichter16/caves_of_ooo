@@ -3509,7 +3509,8 @@ namespace CavesOfOoo.Rendering
                 if (declared.Success)
                 {
                     if (action.Time == ActionTime.OneAction) EndTurnAndProcess();
-                    RequestZoneRedraw("World.DeclaredAction");
+                    if (!ActionMarkedItsCells(action.Via ?? target,action.Command))
+                        RequestZoneRedraw("World.DeclaredAction");
                 }
                 _inputState = _worldActionMenuReturnState;
                 return;
@@ -4969,6 +4970,17 @@ namespace CavesOfOoo.Rendering
                 ZoneRenderer.MarkDirty("UI.Trade.Close");
             }
             if (CameraFollow != null) CameraFollow.RestoreGameView();
+        }
+
+        private bool ActionMarkedItsCells(Entity owner,string command)
+        {
+            if (owner==null || CurrentZone==null || owner.SpatialZone!=CurrentZone
+                || ZoneRenderer==null || ZoneRenderer.CurrentZone!=CurrentZone || !ZoneRenderer.FlatPixelModeActive
+                || !ReferenceEquals(ZoneRenderHooks.CellDirtyCallback?.Target,ZoneRenderer))return false;
+            foreach (var part in owner.Parts)
+                if (part.ParentEntity==owner && part is IMarksActionCells local && local.OwnsInventoryReceipt(command))
+                    return true;
+            return false;
         }
 
         private void RequestZoneRedraw(string source)

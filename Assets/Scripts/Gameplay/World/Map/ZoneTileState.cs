@@ -95,6 +95,7 @@ namespace CavesOfOoo.Core
         /// lightmap changes only (CLAUDE.md perf rule 4).</summary>
         public System.Action<int, int> OnCellChanged;
         internal System.Action<int, int, string> OnCoatingConsumed;
+        internal System.Action<int, int, string> OnCoatingExpired;
 
         /// <summary>Runtime cache epoch for opaque cloud changes, not ordinary
         /// coating/energy writes. Save data remains only the authored tile state.</summary>
@@ -454,7 +455,7 @@ namespace CavesOfOoo.Core
                 if (!_states.TryGetValue(stateKey, out var s)) continue;  // removed mid-loop
                 visited++;
 
-                bool changed = DecayLayers(s.Coatings);
+                bool changed = DecayLayers(s.Coatings, stateKey);
                 changed |= DecayLayers(s.Residues);
 
                 // Energy bleeds off a step at a time so a charge does not
@@ -487,7 +488,7 @@ namespace CavesOfOoo.Core
             return visited;
         }
 
-        private static bool DecayLayers(List<Layer> layers)
+        private bool DecayLayers(List<Layer> layers, int coatingKey = -1)
         {
             bool changed = false;
             for (int i = layers.Count - 1; i >= 0; i--)
@@ -497,7 +498,11 @@ namespace CavesOfOoo.Core
                 if (layers[i].Turns == Permanent) continue;
                 changed = true;
                 layers[i].Turns--;
-                if (layers[i].Turns <= 0) layers.RemoveAt(i);
+                if (layers[i].Turns > 0) continue;
+                var expired=layers[i];
+                layers.RemoveAt(i);
+                if (coatingKey>=0 && string.IsNullOrEmpty(expired.ProjectionOwnerId))
+                    OnCoatingExpired?.Invoke(coatingKey % Zone.Width, coatingKey / Zone.Width, expired.Id);
             }
             return changed;
         }

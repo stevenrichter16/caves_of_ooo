@@ -33,17 +33,25 @@ namespace CavesOfOoo.Core
         internal static void Bind(OverworldZoneManager world, Zone zone)
         {
             if (zone?.ZoneID != WorldMap.StartingZoneID || !SillCourtComposition.MatchesSite(world, zone.ZoneID)
-                || zone.GetReadOnlyEntitiesWithPart<RiverClayShelfPart>().Count != 0) return;
+                || zone.GetReadOnlyEntitiesWithPart<RiverClayShelfPart>().Count > 1) return;
             var cell = zone.GetCell(BankX(world.WorldSeed), BankY);
             Entity source = null;
             foreach (var item in cell.Objects)
             {
                 if (!item.HasPart<LiquidPoolPart>()) continue;
-                if (source != null || !Natural(item) || item.HasPart<HarvestablePart>()) return;
+                if (source != null || !Natural(item)
+                    || item.GetPart<HarvestablePart>() is { } harvest && harvest is not RiverClayShelfPart) return;
                 source = item;
             }
-            if (source != null)
+            if (source == null) return;
+            if (!source.HasPart<RiverClayShelfPart>())
+            {
+                if (zone.GetReadOnlyEntitiesWithPart<RiverClayShelfPart>().Count != 0) return;
                 source.AddPart(new RiverClayShelfPart { YieldBlueprint=Clay, ActionText="take fire clay by hand (1 lb)" });
+            }
+            // Older saves may already carry the (possibly empty) clay shelf.
+            // Attach to that same pool without replacing either resource.
+            if (!source.HasPart<RiverFrostLichenPart>()) source.AddPart(new RiverFrostLichenPart());
         }
 
         internal static bool LowWater(Zone zone, int tick)

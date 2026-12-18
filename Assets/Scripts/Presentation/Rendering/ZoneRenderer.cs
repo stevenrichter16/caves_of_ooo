@@ -935,11 +935,13 @@ namespace CavesOfOoo.Rendering
             }
             if (sill)
             {
-                if (previousTick >= 0 && previousTick / RegionalWeather.WindowTicks != tick / RegionalWeather.WindowTicks
-                    && RiverClayShelfPart.LowWater(zone,previousTick) != RiverClayShelfPart.LowWater(zone,tick))
-                    foreach (var owner in zone.GetReadOnlyEntitiesWithPart<RiverClayShelfPart>())
-                        if (zone.GetEntityCell(owner) is { IsVisible:true, Explored:true } bank)
-                            RiverClayShelfPart.DirtyReach(bank);
+                if (previousTick<0 || previousTick/RegionalWeather.WindowTicks==tick/RegionalWeather.WindowTicks) return;
+                bool changed=RiverClayShelfPart.LowWater(zone,previousTick)!=RiverClayShelfPart.LowWater(zone,tick);
+                foreach (var owner in zone.GetReadOnlyEntitiesWithPart<RiverClayShelfPart>())
+                    if (zone.GetEntityCell(owner) is { IsVisible:true, Explored:true } bank
+                        && (changed || owner.GetPart<RiverFrostLichenPart>() is { } colony
+                            && colony.Stage(zone,previousTick,out _)!=colony.Stage(zone,tick,out _)))
+                        RiverClayShelfPart.DirtyReach(bank);
                 return;
             }
             if (grove)
@@ -1587,6 +1589,7 @@ namespace CavesOfOoo.Rendering
             else if (state.Coatings.Count > 0 && !IsAuthoredRiverWater(x, y, cell, state)
                 && !(pool != null && state.Coatings.Count == 1 && state.Coatings[0].Id == pool && state.Coatings[0].Turns > 0)
                 && !IsFlatPixelWaterRepresented(state, flatWaterRepresented)
+                && !(flatWaterRepresented && FlatPixelSillRiverCatalog.SoleRiverIce(state,cell))
                 && !(flatBrineRepresented && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state))
                 && !(flatMireRepresented && FlatPixelSoddenTravelCatalog.IsSoleLiveMire(state))
                 && !(flatMucilageRepresented && FlatPixelGrovelandsMaterialsCatalog.IsSoleMucilage(state))
