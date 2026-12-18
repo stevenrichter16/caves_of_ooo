@@ -285,6 +285,10 @@ namespace CavesOfOoo.Rendering
                 && !picked.Remembered && picked.Owner?.BlueprintName == "VineWall"
                 && ForegroundFrame(picked.Owner, zone, cell, x, y) >= 0;
 
+        internal static bool HasWoodlandCrown(Entity owner,Zone zone,int x,int y)
+            => owner?.BlueprintName=="Tree" && !owner.HasPart<FruitingBoughPart>()
+                && ForegroundFrame(owner,zone,zone.GetCell(x,y),x,y)>=0;
+
         static int ForegroundFrame(Entity owner, Zone zone, Cell cell, int x, int y)
         {
             if (!PlainOwner(owner) || HasForeignMeaning(owner)) return -1;

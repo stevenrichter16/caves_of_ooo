@@ -11,6 +11,7 @@ namespace CavesOfOoo.Rendering
         // A saved lair, renamed site or stale zone must keep the original renderer.
         internal static bool Supports(Zone zone)
         {
+            if (FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)) return true;
             if (zone?.ZoneID==Ledger)
             {
                 if (!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return false;

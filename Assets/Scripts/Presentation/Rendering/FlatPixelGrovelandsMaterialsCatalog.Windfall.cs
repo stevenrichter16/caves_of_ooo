@@ -143,7 +143,7 @@ namespace CavesOfOoo.Rendering
         // Grow the foliage in overlapping tufts. Move the thin tips, never the roots.
         void PaintOrchard()
         {
-            const int w=48,h=120, dark=0x231d26,bark=0x78412d,honey=0xcb7440;
+            const int w=48,h=24*(int)Crown.EmptyCup, dark=0x231d26,bark=0x78412d,honey=0xcb7440;
             var ink = new Color32[w*h];
             int origin=0;
             void Dot(int x,int y,int c)
@@ -154,7 +154,7 @@ namespace CavesOfOoo.Rendering
             {
                 for (int i=0;i<n;i++) Dot(x+i,y,c);
             }
-            for (int i=0;i<5;i++)
+            for (int i=0;i<(int)Crown.EmptyCup;i++)
             for (int j=0;j<3;j++)
             {
                 var stage=(Crown)(i+1);
@@ -190,10 +190,33 @@ namespace CavesOfOoo.Rendering
                     Dot(x-1,y+3,mid);Dot(x-3,y+4,mid);Dot(x+1,y,sun);
                     Dot(x+2,y+5,deep);
                 }
-                if(stage==Crown.Bare)
+                if(stage is Crown.Bare or Crown.LooseCord or Crown.EmptyCup)
                 {
                     Dot(1+sway,9,0xd38e33);Dot(2,9,bark);Dot(14,9,0xc36524);
                     Dot(9,2,0xde9d52);Dot(4,2,0xce7040);Bar(11,21,2,0xdf9339);
+                    if(stage==Crown.Bare) continue;
+
+                    // An open cup lodged in the fork. The loose end alone blows
+                    // in the wind. Taking it leaves the weave and rim behind.
+                    Bar(4,7,7,dark);Bar(3,8,9,dark);Bar(2,9,11,dark);
+                    Bar(3,10,9,dark);Bar(4,11,7,dark);Bar(5,12,5,dark);
+                    Bar(5,7,5,0xd98a3d);Dot(4,8,0xffcc6b);Dot(10,8,honey);
+                    Bar(3,9,9,0xb26a32);Bar(4,9,4,0xffd070);Dot(9,9,0xf9af44);
+                    Bar(4,10,7,bark);Bar(6,10,3,0xe5923a);Dot(10,10,honey);
+                    Bar(5,11,5,0xb45e26);Dot(6,11,0x713020);Dot(2,8,0xd17936);
+                    if(stage==Crown.LooseCord)
+                    {
+                        const int flax=0xfff7cc, twist=0xecbb6d;
+                        Bar(10,8,3,dark);Bar(10,9,4,dark);Bar(10,10,4,dark);
+                        Bar(11,9,2,flax);Dot(11,10,twist);Dot(12,10,flax);
+                        for(int k=0;k<6;k++)
+                        {
+                            int x=12+(k>0 ? 1 : 0)+(k>2 ? sway : 0)-(k>3 && j==2?1:0);
+                            Bar(x-1,11+k,3,dark);Dot(x,11+k,k%3==0 ? twist : flax);
+                        }
+                        int end=13+sway-(j==2?1:0);
+                        Bar(end-1,16,3,flax);Dot(end-1,17,twist);Dot(end+1,17,twist);
+                    }
                     continue;
                 }
                 Tuft(8,5);Tuft(4,7);Tuft(11,5);Tuft(4+sway,3);Tuft(8+sway,1);Tuft(11,4);
@@ -227,7 +250,7 @@ namespace CavesOfOoo.Rendering
                 if(stage==Crown.Picked) { Dot(12,21,sun);Dot(3,20,mid);Dot(11,9,bark); }
             }
             orchardSheet=OrchardTexture("Starapple year",w,h,ink);
-            crowns=new SeasonalStandTile[5];
+            crowns=new SeasonalStandTile[(int)Crown.EmptyCup];
             for(int i=0;i<crowns.Length;i++)
             {
                 var poses=new Sprite[3];

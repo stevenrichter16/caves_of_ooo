@@ -33,6 +33,118 @@ namespace CavesOfOoo.Tests
         }
         InventoryAction Offer() => CellMenu(X,Y).SingleOrDefault(r=>r.Command?.StartsWith("ShakeBough|")==true);
         Entity Fruit() => Zone.GetReadOnlyEntities().SingleOrDefault(o=>o.BlueprintName=="Starapple");
+        InventoryAction Strand()=>CellMenu(X,Y).SingleOrDefault(r=>r.Name=="UntangleCord");
+
+        [Test] public void BareForkClaimsOnlyAnActionWhoseChangedCellsWerePublished()
+        {
+            Stand(); Clock.AdvanceClock(2*Span);
+            var previous=ZoneRenderHooks.CellDirtyCallback;
+            var marked=new System.Collections.Generic.List<Cell>();
+            try
+            {
+                ZoneRenderHooks.CellDirtyCallback=(x,y,source)=>
+                {
+                    if(source is "Nest cord taken" or "Fruit picked" or "Fallen fruit")marked.Add(Zone.GetCell(x,y));
+                };
+                var apple=Offer();
+                Assert.True(ChooseRow(apple,X,Y));
+                CollectionAssert.AreEqual(new[]{Zone.GetCell(X,Y),Zone.GetEntityCell(Fruit())},marked);
+                marked.Clear();
+                Clock.AdvanceClock(Span);
+                var cord=Strand();
+                Assert.True(ChooseRow(cord,X,Y));Assert.False(Act(tree,cord.Command));
+                CollectionAssert.AreEqual(new[]{Zone.GetCell(X,Y)},marked);
+                var owner=tree.Parts.OfType<IMarksActionCells>().Single();
+                Assert.True(owner.OwnsInventoryReceipt(apple.Command));
+                Assert.True(owner.OwnsInventoryReceipt(cord.Command));
+                Assert.False(owner.OwnsInventoryReceipt("Harvest"));
+                Assert.False(owner.OwnsInventoryReceipt("Break"));
+            }
+            finally {ZoneRenderHooks.CellDirtyCallback=previous;}
+        }
+
+        [Test] public void BareForkShowsOneLooseCordWithoutConsumingTheNextCrop()
+        {
+            Stand();
+            Assert.IsNull(Strand());
+            Clock.AdvanceClock(2*Span);
+            Assert.IsNull(Strand()); Assert.NotNull(Offer());
+            Clock.AdvanceClock(Span);
+            var strand=Strand(); Assert.NotNull(strand);
+            Assert.IsNull(Offer());
+            using var art=new FlatPixelGreyboxCatalog();
+            Assert.True(art.TryResolvePresentation(Zone,X,Y,out var before));
+            Assert.True(ChooseRow(strand,X,Y));
+            Assert.AreEqual(1,Count("KnotflaxCord"));
+            Assert.False(Act(tree,strand.Command));
+            Assert.True(art.TryResolvePresentation(Zone,X,Y,out var after));
+            Assert.AreNotSame(before.ForegroundTile,after.ForegroundTile);
+            Assert.AreSame(before.ForegroundTile.sprite.texture,after.ForegroundTile.sprite.texture);
+            Assert.AreSame(tree,after.Owner);Assert.IsNull(Strand());
+            SaveGraphSerializer.RebuildLoadedWorld(new GameSessionState{ZoneManager=world,Player=Actor,TurnManager=Clock});
+            Assert.IsNull(Strand());
+            Clock.AdvanceClock(3*Span);
+            Assert.NotNull(Offer());Assert.True(ChooseRow(Offer(),X,Y));
+            Clock.AdvanceClock(Span);
+            Assert.IsNull(Strand());Assert.AreEqual(1,Count("KnotflaxCord"));
+        }
+
+        [TestCase("bandage","KnotflaxBandage")]
+        [TestCase("braid_binding","PlainCordBindingComponent")]
+        public void BareForkCordFeedsTheOrdinaryRecipesOnlyOnce(string recipe,string output)
+        {
+            Stand();Clock.AdvanceClock(3*Span);
+            Assert.True(ChooseRow(Strand(),X,Y));
+            var cord=Pack.Objects.Single(o=>o.BlueprintName=="KnotflaxCord");
+            Assert.True(Act(cord,"PrepareRecipe|"+recipe));
+            Assert.AreEqual(0,Count("KnotflaxCord"));Assert.AreEqual(1,Count(output));
+            Assert.IsNull(Strand());
+            Clock.AdvanceClock(4*Span);
+            Assert.IsNull(Strand());Assert.AreEqual(0,Count("KnotflaxCord"));
+        }
+
+        [Test] public void BareForkNeedsAnUnchangedDisclosedTreeAndTheSameWinter()
+        {
+            Stand(); Clock.AdvanceClock(3*Span);
+            var row=Strand(); Assert.NotNull(row);
+            var cell=Zone.GetCell(X,Y);
+            cell.IsVisible=false;Assert.IsNull(Strand());Assert.False(Act(tree,row.Command));
+            cell.IsVisible=true;tree.SetTag("Owned");
+            Assert.IsNull(Strand());Assert.False(Act(tree,row.Command));tree.Tags.Remove("Owned");
+            tree.GetPart<ThermalPart>().Temperature=600;
+            Assert.IsNull(Strand());tree.GetPart<ThermalPart>().Temperature=22;
+            Assert.NotNull(Strand());
+            Clock.AdvanceClock(Span);Assert.IsNull(Strand());
+            Clock.AdvanceClock(3*Span);Assert.NotNull(Strand());
+            Assert.False(Act(tree,row.Command));Assert.Zero(Count("KnotflaxCord"));
+            Assert.True(Zone.RemoveEntity(tree));Assert.IsNull(Strand());
+            Assert.False(Act(tree,row.Command));Assert.Zero(Count("KnotflaxCord"));
+        }
+
+        [Test] public void BareForkFullPackOrInterruptedTransferLeavesTheLashing()
+        {
+            Stand();Clock.AdvanceClock(3*Span);
+            var row=Strand();Assert.NotNull(row);
+            Pack.MaxWeight=0;Assert.True(Strand().IsDisabled);Assert.False(Act(tree,row.Command));
+            Pack.MaxWeight=200;
+            var tx=new InventoryTransaction();var ev=GameEvent.New("InventoryAction");
+            try
+            {
+                ev.SetParameter("Actor",(object)Actor);ev.SetParameter("Item",(object)tree);
+                ev.SetParameter("Zone",(object)Zone);ev.SetParameter("Command",row.Command);
+                ev.SetParameter("InventoryTransaction",(object)tx);
+                tree.FireEvent(ev); Assert.True(ev.Handled);Assert.IsNull(Strand());
+            }
+            finally{ev.Release();tx.Rollback();}
+            Assert.Zero(Count("KnotflaxCord")); Assert.AreEqual(row.Command,Strand()?.Command);
+            Assert.True(ChooseRow(Strand(),X,Y)); Assert.AreEqual(1,Count("KnotflaxCord"));
+        }
+
+        [Test] public void BareForkDoesNotRevealAFindInAProtectedSite()
+        {
+            Stand(OverworldZoneManager.WovenDollZoneID);Clock.AdvanceClock(3*Span);
+            Assert.IsNull(Strand());Assert.False(tree.HasPart<FruitingBoughPart>());
+        }
 
         Entity Moth(int x,int y)
         {

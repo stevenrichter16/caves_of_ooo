@@ -21,6 +21,7 @@ namespace CavesOfOoo.Core
     {
         private const int Size = Zone.Width * Zone.Height;
         private const string SaltKey = "Beating.SeenTerrain.v1.";
+        private const string GroveKey = "Grove.SeenTerrain.v1.";
         private const string CaveKey = "Cave.SeenTerrain.v1.";
         private static readonly (string id, string key)[] Sites = {
             (SoddenDistrictPlan.WorksZoneID, "PeatWorks.SeenTerrain.v1"),
@@ -56,6 +57,9 @@ namespace CavesOfOoo.Core
                     else if (entry.Value?.LastSeenTerrain != null && entry.Value.ZoneID == entry.Key
                         && BeatingSurface(entry.Key))
                         world = Store(entry.Value,world,SaltKey+entry.Key);
+                    else if (entry.Value?.LastSeenTerrain != null && entry.Value.ZoneID == entry.Key
+                        && GrovelandsCompositionPlan.IsWildernessZone(entry.Key))
+                        world = Store(entry.Value,world,GroveKey+entry.Key);
             return world;
         }
 
@@ -86,6 +90,8 @@ namespace CavesOfOoo.Core
                     Decode(entry.Value,world.GetProperty(CaveKey+entry.Key),true);
                 else if (entry.Value?.ZoneID == entry.Key && BeatingSurface(entry.Key))
                     Decode(entry.Value,world.GetProperty(SaltKey+entry.Key),salt:true);
+                else if (entry.Value?.ZoneID == entry.Key && GrovelandsCompositionPlan.IsWildernessZone(entry.Key))
+                    Decode(entry.Value,world.GetProperty(GroveKey+entry.Key));
         }
 
         private static bool BeatingSurface(string id)
@@ -103,10 +109,16 @@ namespace CavesOfOoo.Core
             catch (FormatException) { return; }
             if (bytes.Length != Size) return;
             var map = new SeenTerrain[Size];
+            bool grove=GrovelandsCompositionPlan.IsWildernessZone(zone.ZoneID);
             for (int i=0; i<Size; i++)
             {
                 byte b = bytes[i];
-                if (salt)
+                if (grove)
+                {
+                    // No tree, fruit, wildlife or nest information in memory.
+                    if (b != (byte)SeenTerrain.Grass) continue;
+                }
+                else if (salt)
                 {
                     if (zone.ZoneID is WellmeetCompositionPlan.ZoneID or FirstTentCompositionPlan.ZoneID)
                     {

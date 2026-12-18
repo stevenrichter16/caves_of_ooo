@@ -64,10 +64,12 @@ namespace CavesOfOoo.Rendering
         }
         internal PeatWorksFog Fog { get; private set; }
         private SoddenDistrictPlan wornLanes;
+        private bool grove;
         internal void BeginFog(Zone zone, Transform grid)
         {
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
+            grove=FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone);
             marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
             if (zone.ZoneID == Ledger)
@@ -82,7 +84,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
+            else if (grove || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -193,6 +195,35 @@ namespace CavesOfOoo.Rendering
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
             ref Tile front, ref Tile detail, out Color detailColor)
         {
+            if (grove)
+            {
+                detailColor=Color.white;
+                // Preserve the grove catalog's disclosure and apple animation.
+                // Fog may remember terrain, never a tree, fruit or salvage.
+                Fog?.Observe(x,y,flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground
+                    ? SeenTerrain.Grass : SeenTerrain.Unknown);
+                if (front && flat.NativeForeground && flat.Owner?.BlueprintName=="Tree"
+                    && !flat.Owner.HasPart<FruitingBoughPart>())
+                {
+                    front=At(SourceAt(zone,x,y).kind==Source.Crown ? PeatWorksPalette.GroveFrame(x,y)+4
+                        : PeatWorksPalette.Woodland+Pattern(x,y)%8);
+                }
+                else if (!front && !detail && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground
+                    && zone.TileState.Get(x,y) is not { IsEmpty:false })
+                {
+                    // Blank ground alone receives overhang. The central crown
+                    // wins over side leaves. A dirty root reaches all six tiles.
+                    for(int n=0;n<5;n++)
+                    {
+                        int dx=n==0 ? 0 : (n&1)==1 ? -1 : 1;
+                        int row=n<3 ? 1 : 0;
+                        if(SourceAt(zone,x+dx,y+row).kind!=Source.Crown)continue;
+                        detail=At(PeatWorksPalette.GroveFrame(x+dx,y+row)+(1-row)*3+1-dx);
+                        break;
+                    }
+                }
+                return;
+            }
             if (zone.ZoneID is Ledger or SumpholdCompositionPlan.ZoneID)
             {
                 PaintQuay(zone,x,y,flat,ref ground,ref front,ref detail,out detailColor);
@@ -462,6 +493,9 @@ namespace CavesOfOoo.Rendering
             var owner = VisibleSource(zone,x,y);
             if (owner != null)
             {
+                if (grove)
+                    return entry=FlatPixelGrovelandsMaterialsCatalog.HasWoodlandCrown(owner,zone,x,y)
+                        && CrownSpace(zone,x,y) ? (Source.Crown,1f) : (Source.None,0f);
                 if ((zone.ZoneID is Ledger or SumpholdCompositionPlan.ZoneID) && owner.BlueprintName=="SandstoneWall"
                     && PlainForm(owner, "#") && FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(owner,x,y)>=0)
                     return entry = (Source.Wall, 1f);

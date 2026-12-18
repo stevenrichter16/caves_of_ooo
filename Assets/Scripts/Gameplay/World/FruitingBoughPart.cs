@@ -6,13 +6,14 @@ namespace CavesOfOoo.Core
     // A tree keeps its ordinary timber action. Shaking a branch is separate work.
     // The last picked year belongs to the root cell, so taking down the tree or
     // regenerating an unloaded area cannot supply a second harvest.
-    public sealed class FruitingBoughPart : Part, IDescribeQuickWorldState, IInventoryActionReceiptOwner
+    public sealed class FruitingBoughPart : Part, IDescribeQuickWorldState, IMarksActionCells
     {
         public override string Name => "FruitingBough";
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 36;
         const string Receipt="Windfall.LastGathering", Prefix="ShakeBough|", Product="Starapple";
-        internal enum Crown { None, Flowers, Green, Ripe, Picked, Bare }
+        const string Salvaged="Windfall.CordTaken", Untie="UntangleCord|", Cord="KnotflaxCord";
+        internal enum Crown { None, Flowers, Green, Ripe, Picked, Bare, LooseCord, EmptyCup }
         public int RootX, RootY;
         public string Grove;
         internal static event Action<Entity,Cell,Cell> Fallen;
@@ -26,14 +27,14 @@ namespace CavesOfOoo.Core
                 && !LairStacks.HasSavedColumn(world,zone.ZoneID);
         }
 
-        static bool GrowsHere(int seed,int wx,int wy,int x,int y)
+        static uint RootHash(int seed,int wx,int wy,int x,int y)
         {
             unchecked
             {
                 uint h=(uint)seed;
                 h=(h^(uint)wx)*16777619u; h=(h^(uint)wy)*16777619u;
                 h=(h^(uint)x)*16777619u; h=(h^(uint)y)*16777619u;
-                return (h^(h>>16))%9==0;
+                return h^(h>>16);
             }
         }
 
@@ -70,7 +71,7 @@ namespace CavesOfOoo.Core
                 var tree=trees[i];
                 if(tree.BlueprintName!="Tree" || tree.HasPart<FruitingBoughPart>())continue;
                 var at=zone.GetEntityCell(tree);
-                if(at!=null && GrowsHere(world.WorldSeed,p.x,p.y,at.X,at.Y) && Soil(at)!=null && Living(tree,zone))
+                if(at!=null && RootHash(world.WorldSeed,p.x,p.y,at.X,at.Y)%9==0 && Soil(at)!=null && Living(tree,zone))
                     tree.AddPart(new FruitingBoughPart {RootX=at.X,RootY=at.Y,Grove=zone.ZoneID});
             }
         }
@@ -79,7 +80,7 @@ namespace CavesOfOoo.Core
         {
             if(!GrovelandsCompositionPlan.IsWildernessZone(id) || !world.CachedZones.TryGetValue(id,out var zone))return false;
             foreach(var item in zone.GetReadOnlyEntities())
-                if(item.BlueprintName=="Grass" && item.GetIntProperty(Receipt)>0)return true;
+                if(item.BlueprintName=="Grass" && (item.GetIntProperty(Receipt)>0 || item.GetIntProperty(Salvaged)>0))return true;
             return false;
         }
 
@@ -102,8 +103,17 @@ namespace CavesOfOoo.Core
             {
                 0=>Crown.Flowers, 1=>Crown.Green,
                 2=>floor.GetIntProperty(Receipt)>=year ? Crown.Picked : Crown.Ripe,
-                _=>Crown.Bare
+                _=>Winter(world,floor)
             };
+        }
+
+        // A third of the stable fruiting roots have a weathered nest tucked
+        // inside the fork. Losing the leaves exposes it. No annual refill.
+        Crown Winter(OverworldZoneManager world,Entity floor)
+        {
+            var p=WorldMap.FromZoneID(Grove);
+            if(RootHash(world.WorldSeed,p.x,p.y,RootX,RootY)%27!=0)return Crown.Bare;
+            return floor.GetIntProperty(Salvaged)==0 ? Crown.LooseCord : Crown.EmptyCup;
         }
 
         public string DescribeState(DescribeContext context)
@@ -116,6 +126,8 @@ namespace CavesOfOoo.Core
                 Crown.Ripe=>"Shake the tree to drop one ripe starapple nearby. No hatchet needed.",
                 Crown.Picked=>"The fruit is gone. Check again next Gathering.",
                 Crown.Bare=>"A bare starapple tree. It flowers in Flourishing.",
+                Crown.LooseCord=>"An abandoned nest holds a length of knotflax cord. Untie it for a bandage or a weapon binding.",
+                Crown.EmptyCup=>"The old nest is empty. The tree will flower again.",
                 _=>null
             };
         }
@@ -136,7 +148,8 @@ namespace CavesOfOoo.Core
         bool Reach(Entity actor,Zone zone) => WorldResourceActions.Nearby(actor,ParentEntity,zone)
             && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked()!=true;
         string Key(int year,int i) => Prefix+ParentEntity.ID+"|"+year+"|"+i;
-        public bool OwnsInventoryReceipt(string command) => command?.StartsWith(Prefix,StringComparison.Ordinal)==true;
+        public bool OwnsInventoryReceipt(string command) => command!=null &&
+            (command.StartsWith(Prefix,StringComparison.Ordinal) || command.StartsWith(Untie,StringComparison.Ordinal));
 
         public override bool HandleEvent(GameEvent e)
         {
@@ -144,7 +157,9 @@ namespace CavesOfOoo.Core
             if(!query && (e.ID!="InventoryAction" || !OwnsInventoryReceipt(e.GetStringParameter("Command"))))return true;
             var actor=e.GetParameter<Entity>("Actor");
             var zone=e.GetParameter<Zone>("Zone")??actor?.SpatialZone;
-            if(Stage(zone,out int year)!=Crown.Ripe || !Reach(actor,zone)
+            var stage=Stage(zone,out int year);
+            if(stage==Crown.LooseCord && Reach(actor,zone))return Untangle(e,query,actor,zone,year);
+            if(stage!=Crown.Ripe || !Reach(actor,zone)
                 || !HarvestablePart.CanCreateYield(WorldLocationContext.For(zone).Factory,Product))return true;
             var from=zone.GetEntityCell(actor);
             var list=e.GetParameter<InventoryActionList>("Actions");
@@ -167,6 +182,52 @@ namespace CavesOfOoo.Core
             }
             list?.AddDisabled("ShakeBough",label,"no-fall","Step beside a clear patch of grass at the foot of the tree.",'s',25);
             return true;
+        }
+
+        bool Untangle(GameEvent e,bool query,Entity actor,Zone zone,int year)
+        {
+            var factory=WorldLocationContext.For(zone).Factory;
+            var pack=actor.GetPart<InventoryPart>();
+            if(pack==null || !HarvestablePart.CanCreateYield(factory,Cord))return true;
+            int weight=SiftableStockPart.Weight(factory,Cord);
+            if(weight<0)return true;
+            bool room=pack.MaxWeight<0 || (long)pack.GetCarriedWeight()+weight<=pack.MaxWeight;
+            var key=Untie+ParentEntity.ID+"|"+year;
+            if(query)
+            {
+                var list=e.GetParameter<InventoryActionList>("Actions");
+                const string label="untie knotflax cord";
+                if(room)list?.AddActionWithHint("UntangleCord",label,key,
+                    "Take 1 cord from the old nest. Use it for a bandage or a weapon binding.",'u',25,time:ActionTime.OneAction);
+                else list?.AddDisabled("UntangleCord",label,"pack_full","Make room for "+weight+" lb in your pack.",'u',25);
+                return true;
+            }
+            if(!room || e.GetStringParameter("Command")!=key || e.GetParameter<Entity>("Item")!=ParentEntity
+                || e.GetParameter<InventoryTransaction>("InventoryTransaction") is not { } tx)return true;
+            var from=zone.GetEntityCell(actor);
+            var cell=zone.GetCell(RootX,RootY);
+            var soil=Soil(cell);
+            if(soil==null || !tx.TryClaim(ParentEntity,actor,key) || !tx.TryClaim(soil,actor,key))return true;
+            var item=factory.CreateEntity(Cord);
+            if(!PreparationActions.Fresh(item,Cord))return true;
+            bool had=soil.IntProperties.TryGetValue(Salvaged,out int prior);
+            tx.Do(()=>soil.IntProperties[Salvaged]=1,()=>{
+                if(had)soil.IntProperties[Salvaged]=prior;else soil.IntProperties.Remove(Salvaged);
+            });
+            var transfer=InventoryTransferSnapshot.Capture(pack,item);
+            tx.Do(null,transfer.Restore);
+            if(!transfer.Apply(()=>pack.AddCraftedUnitWithinCapacity(item,out _))
+                || !transfer.ClaimChanges(tx,actor,key))return true;
+            transfer.WatchChangedOwners(tx);
+            tx.BeforeCommit(()=>Stage(zone,out int current)==Crown.EmptyCup && current==year
+                && Soil(cell)==soil && zone.GetEntityCell(actor)==from && actor.GetPart<InventoryPart>()==pack
+                && Reach(actor,zone));
+            tx.AfterCommit(()=>{
+                ZoneRenderHooks.MarkCellDirty(cell,"Nest cord taken");
+                MessageLog.Add("You untie one knotflax cord. The nest stays in the fork.");
+            });
+            e.Handled=true;
+            return false;
         }
 
         bool Shake(Entity actor,Zone zone,int year,Cell from,Cell to,InventoryTransaction tx)

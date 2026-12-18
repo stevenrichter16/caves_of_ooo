@@ -17,6 +17,69 @@ namespace CavesOfOoo.Tests
         static Color[] FogCell(Paint paint, int x = X, int y = Y)
             => Mist(paint).sprite.texture.GetPixels(x*16,(Zone.Height-1-y)*24,16,24);
 
+        [Test] public void GroveMistRemembersOnlySeenGroundOnContinue()
+        {
+            const string woods="Overworld.1.1.0";
+            zone=Attach(woods);
+            Add("Grass");var oak=Add("Tree");
+            Color[] memory;
+            using(var paint=new Paint(world,zone))
+            {
+                paint.Step();
+                zone.GetCell(X,Y).IsVisible=false;
+                paint.Dirty(X,Y);paint.Step();
+                memory=FogCell(paint);
+                Assert.True(zone.RemoveEntity(oak));
+            }
+            var state=GameSessionState.Capture("grove","test",manager,null,null);
+            using var stream=new System.IO.MemoryStream();
+            state.Save(new SaveWriter(stream));stream.Position=0;
+            var loaded=GameSessionState.Load(new SaveReader(stream,content.Factory));
+            zone=loaded.ZoneManager.CachedZones[woods];
+            using var fresh=new FlatPixelGreyboxCatalog();
+            using var again=new Paint(fresh,zone);again.Step();
+            CollectionAssert.AreEqual(memory,FogCell(again));
+            Assert.IsNull(again.At(X,Y));
+        }
+
+        [Test] public void GroveMistReleasesTheOverhangWithItsTrunk()
+        {
+            zone=Attach("Overworld.1.1.0");
+            Add("Grass");Add("Grass",X,Y-1);
+            var trunk=Add("Tree");
+            using var paint=new Paint(world,zone);paint.Step();
+            var crown=paint.DecorationAt(X,Y-1);
+            Assert.True(PeatArt(crown));
+            var cell=zone.GetCell(X,Y);
+            cell.IsVisible=false;paint.Dirty(X,Y);paint.Step();
+            Assert.IsNull(paint.DecorationAt(X,Y-1));
+            cell.IsVisible=true;paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(crown,paint.DecorationAt(X,Y-1));
+            var snake=Add("SariSnake",X,Y-1);paint.Dirty(X,Y-1);paint.Step();
+            Assert.IsNull(paint.DecorationAt(X,Y-1));Assert.NotNull(paint.At(X,Y-1));
+            Assert.True(zone.RemoveEntity(snake));paint.Dirty(X,Y-1);paint.Step();
+            Assert.AreSame(crown,paint.DecorationAt(X,Y-1));
+            Assert.True(zone.RemoveEntity(trunk));paint.Dirty(X,Y);paint.Step();
+            Assert.IsNull(paint.DecorationAt(X,Y-1));
+        }
+
+        [Test] public void GroveMistNeverReportsAFellingOutsideSight()
+        {
+            zone=Attach("Overworld.1.1.0");
+            Add("Grass");var oak=Add("Tree");
+            using var paint=new Paint(world,zone);paint.Step();
+            var item=paint.At(X,Y);Assert.NotNull(item);
+            var c=zone.GetCell(X,Y);
+            c.IsVisible=false;paint.Dirty(X,Y);paint.Step();
+            var memory=FogCell(paint);
+            Assert.True(zone.RemoveEntity(oak));paint.Dirty(X,Y);paint.Step();
+            CollectionAssert.AreEqual(memory,FogCell(paint));
+            Assert.AreNotSame(item,paint.At(X,Y));
+            c.IsVisible=true;paint.Dirty(X,Y);paint.Step();
+            CollectionAssert.AreNotEqual(memory,FogCell(paint));
+            Assert.AreNotSame(item,paint.At(X,Y));
+        }
+
         [TestCase("Duckboard")]
         [TestCase("PeatBank")]
         [TestCase("MirePool")]
