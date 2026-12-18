@@ -52,7 +52,7 @@ namespace CavesOfOoo.Rendering
     /// copies of the borrowed world bank, never changes native-art admission,
     /// and never dispatches Render events or authorizes an examine document.
     /// </summary>
-    public sealed class FlatPixelFallbackCatalog : IDisposable
+    public sealed partial class FlatPixelFallbackCatalog : IDisposable
     {
         private const int Width = 16, Height = 24, GlyphHeight = 16, Padding = 4;
         private const int Columns = 16, GlyphCount = 256, BackgroundIndex = GlyphCount;
@@ -132,6 +132,14 @@ namespace CavesOfOoo.Rendering
             }
             Tile foreground = selectedRender == null ? null : _tiles[Glyph(selectedRender, x, y, opportunityGlyph)];
             Color foregroundColor = opportunityColor ?? (selectedRender == null ? Color.white : ForegroundColor(selectedRender));
+            if (opportunityGlyph is char stage && owner?.BlueprintName == SeasonalSeedSite.Stand
+                && selectedRender?.RenderString == "#" && string.IsNullOrEmpty(selectedRender.VisualID)
+                && string.IsNullOrEmpty(selectedRender.VisualVariant) && string.IsNullOrEmpty(selectedRender.GlyphVariants)
+                && KnotflaxTile(stage) is Tile stand)
+            {
+                foreground = stand;
+                foregroundColor = Color.white;
+            }
             if (remembered)
             {
                 background *= MemoryDim; background.a = 1;
@@ -258,6 +266,7 @@ namespace CavesOfOoo.Rendering
         {
             if (_disposed) return;
             _disposed = true;
+            ReleaseKnotflax();
             foreach (Tile tile in _tiles) DestroyOwned(tile);
             foreach (Sprite sprite in _sprites) DestroyOwned(sprite);
             DestroyOwned(_atlas); _atlas = null;

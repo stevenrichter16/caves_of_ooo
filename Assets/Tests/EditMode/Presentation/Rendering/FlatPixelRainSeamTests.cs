@@ -26,16 +26,31 @@ namespace CavesOfOoo.Tests
             {
                 Assert.That(flat.TryResolvePresentation(Zone, cell.X, cell.Y, out var view), Is.True);
                 Assert.That(view.Owner, Is.SameAs(stand));
+                if (string.IsNullOrEmpty(stand.GetPart<RenderPart>().VisualVariant))
+                {
+                    Assert.IsTrue(view.NativeForeground);
+                    Assert.AreEqual(Color.white, view.ForegroundColor);
+                }
                 return view.ForegroundTile;
             }
 
-            Clock.AdvanceClock(480);
+            Clock.AdvanceClock(WorldClock.DayLengthTicks * 4 / 100);
             var stems = Draw();
-            Clock.AdvanceClock(9600);
+            int season = RegionalWeather.WindowTicks * RegionalWeather.WindowsPerSeason;
+            Clock.AdvanceClock(season);
             var seeds = Draw();
-            Clock.AdvanceClock(9600);
+            Clock.AdvanceClock(season);
             var dormant = Draw();
             Assert.That(new[] { stems, seeds, dormant }.Distinct().Count(), Is.EqualTo(3));
+            foreach (var plant in new[] { stems, seeds, dormant })
+            {
+                var data = new TileAnimationData();
+                Assert.IsTrue(plant.GetTileAnimationData(Vector3Int.zero, null, ref data), plant.name);
+                Assert.GreaterOrEqual(data.animatedSprites.Distinct().Count(), 3);
+                Assert.That(data.animatedSprites.All(s => s.texture == stems.sprite.texture), Is.True);
+                Assert.AreEqual(Tile.ColliderType.None, plant.colliderType);
+            }
+            Assert.AreSame(dormant, Draw());
             Assert.That(stand.GetPart<RenderPart>().RenderString, Is.EqualTo(originalGlyph));
             foreach (char glyph in new[] { '|', '*', ';' })
                 Assert.False(EnvironmentSpriteRenderer.GlyphClaimAllowed(glyph, stand.BlueprintName));
@@ -43,6 +58,15 @@ namespace CavesOfOoo.Tests
             cell.IsVisible = false;
             Assert.That(flat.TryResolvePresentation(Zone, cell.X, cell.Y, out var memory), Is.True);
             Assert.That(memory.Owner, Is.Not.SameAs(stand));
+            Assert.That(memory.ForegroundTile, Is.Not.SameAs(dormant));
+            cell.IsVisible = true;
+            stand.GetPart<RenderPart>().VisualVariant = "custom";
+            Assert.AreNotSame(dormant, Draw());
+            stand.GetPart<RenderPart>().VisualVariant = null;
+            Assert.AreSame(dormant, Draw());
+            var sheet = stems.sprite.texture;
+            flat.Dispose();
+            Assert.IsFalse(sheet);
         }
 
         [Test]

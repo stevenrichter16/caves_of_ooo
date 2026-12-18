@@ -1588,7 +1588,15 @@ namespace CavesOfOoo.Rendering
                     && ((!local && _openingArt.TryResolvePortableLongSword(owner, out art))
                         || (local || FlatPixelActorMotionCatalog.IsPortableActor(owner))
                             && _openingArt.TryResolve(owner, x, y, out art));
-            if (!fallback.Remembered && (FieldOpportunityAppearance.IsDormantNorthLichen(zone, owner)
+            // The stand carries its own palette. The text mode's readiness
+            // color would otherwise tint its leaves and seed heads twice.
+            if (!fallback.Remembered && fallback.ForegroundTile is SeasonalStandTile plant)
+            {
+                native = true;
+                foreground = plant;
+                foregroundColor = Color.white;
+            }
+            else if (!fallback.Remembered && (FieldOpportunityAppearance.IsDormantNorthLichen(zone, owner)
                 || beatingGroundOwner && owner.HasPart<BrineRimStockPart>()
                     && FieldOpportunityAppearance.TryGet(zone, owner, out _, out _)))
             {

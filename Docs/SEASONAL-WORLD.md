@@ -77,3 +77,7 @@ Keep each event tied to a suitable place and plausible conditions. Show a leadin
 **Starting point, December 18.** The existing [weather code](../Assets/Scripts/Gameplay/World/RegionalWeather.cs) has four numbered phases, differentiated rain and [wet ground](Verification/RegionalRain). [Seasonal gathering](../Assets/Scripts/Gameplay/World/SeasonalSeedSite.cs) already supports early pitchpod resin, a choice between early knotflax stems and later heads, and late frost lichen. The third phase needs a distinct gathering opportunity. Earlier [tool proposals](WEATHER-AND-SEASONAL-TOOL-USES.md) include obsolete clock values. All sixteen full regional combinations and all ten rare events remain open at this starting point.
 
 Add a row for each landed change with its place and season, observed action and consequence, visual evidence, limits, commit or source path and next missing link. Keep the scope tables until the full loop can be demonstrated across years.
+
+| Landed | What the player sees and does | Evidence and next step |
+|---|---|---|
+| December 18 · Morrowfast knotflax | Green flexible stems, heavy gold heads and bent dormant stalks sway differently. Taking the ripe bundle leaves bare grass. | [Playtest, animation and Continue](Verification/SeasonalWorld/Knotflax/README.md). Existing seasonal choice, new art. Add a distinct Gathering opportunity with its own useful result. |
