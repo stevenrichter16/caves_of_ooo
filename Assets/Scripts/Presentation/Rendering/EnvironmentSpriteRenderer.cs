@@ -1356,6 +1356,8 @@ namespace CavesOfOoo.Rendering
             {
                 int cx = key % Zone.Width;
                 int cy = key / Zone.Width;
+                if (SurfaceReliefActive && zone.ZoneID==MorrowfastSceneRuntime.ZoneID)
+                    PeatWorksRelief.MarketDependents(key,_incrScratch);
                 // Two trees can share the gap halfway between them. If one
                 // loses its crown, refresh the existing opposing profile too.
                 if(sameSurface && _peatWorks?.PaintingGrove==true && _activeFog==_peatWorks.Fog
@@ -1491,6 +1493,13 @@ namespace CavesOfOoo.Rendering
                             {
                                 ground = _peatWorks.BareSoil(zone,x,zoneY);
                                 baseTint = Color.white;
+                            }
+                            else if (!flat.LocalGround && ground!=flat.GroundTile && zone.ZoneID==MorrowfastSceneRuntime.ZoneID)
+                            {
+                                // A planter mounted on masonry displaces the
+                                // black backdrop. Light the revealed wall too.
+                                baseTint=Color.white;
+                                bare=true;
                             }
                         }
                     }

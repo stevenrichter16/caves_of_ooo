@@ -117,7 +117,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (fields || grove || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
+            else if (fields || grove || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -138,7 +138,8 @@ namespace CavesOfOoo.Rendering
         private Tile At(int index) => atlas.Get(index);
 
         internal Tile BareSoil(Zone zone,int x,int y)
-            => At(zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)
+            => At(zone.ZoneID==MorrowfastSceneRuntime.ZoneID ? PeatWorksPalette.CourtGrass(x,y)
+                : zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)
                 : fields ? FieldGrass(x,y) : zone.ZoneID==Ledger ? DigFloor(x,y)
                 : zone.ZoneID==SumpholdCompositionPlan.ZoneID ? PeatWorksPalette.YardFrame(x,y)
                 : PeatWorksPalette.Clearing+Pattern(x,y)%8);
@@ -232,6 +233,12 @@ namespace CavesOfOoo.Rendering
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
             ref Tile front, ref Tile detail, out Color detailColor)
         {
+            if (zone.ZoneID==MorrowfastSceneRuntime.ZoneID)
+            {
+                detailColor=Color.white;
+                PaintStillcord(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
             if (zone.ZoneID==CinderholdCompositionPlan.ZoneID)
             {
                 PaintIronTown(zone,x,y,flat,ref ground,ref front,ref detail,out detailColor);
@@ -585,6 +592,9 @@ namespace CavesOfOoo.Rendering
                     return entry=FlatPixelGrovelandsMaterialsCatalog.HasWoodlandCrown(owner,zone,x,y)
                         && CrownSpace(zone,x,y) && leafSlices[(y-1)*Zone.Width+x] is not (>0 and <=6)
                             ? (Source.Crown,1f) : (Source.None,0f);
+                if (zone.ZoneID==MorrowfastSceneRuntime.ZoneID && owner.BlueprintName=="TepuiStone"
+                    && FlatPixelSettlementGroundCatalog.MorrowfastRole(owner)==MorrowfastSceneRuntime.WallName)
+                    return entry = (Source.Wall, 1f);
                 if ((zone.ZoneID is Ledger or SumpholdCompositionPlan.ZoneID or CinderholdCompositionPlan.ZoneID) && owner.BlueprintName=="SandstoneWall"
                     && PlainForm(owner, "#") && FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(owner,x,y)>=0)
                     return entry = (Source.Wall, 1f);

@@ -449,7 +449,17 @@ namespace CavesOfOoo.Tests
                 var bed = Approach("guest-bed-west"); int drams = TradeSystem.GetDrams(player); var hp = player.GetStat("Hitpoints");
                 hp.BaseValue = Math.Max(1, hp.Max - 5); int before = hp.Value;
                 var hostile = factory.CreateEntity("MarlbackScrabbler"); hostile.GetPart<BrainPart>().SetPersonallyHostile(player);
-                var pc = zone.GetEntityCell(player); zone.AddEntity(hostile, pc.X, pc.Y);
+                var pc = zone.GetEntityCell(player);
+                Assert.IsTrue(zone.AddEntity(hostile, pc.X, pc.Y));
+                // Rest refuses the same threat both ways. Only identify a
+                // creature the player can actually see.
+                pc.Explored = true;
+                pc.IsVisible = false;
+                Assert.IsFalse(MorrowfastQuests.TryWorldAction(bed, player, zone, MorrowfastQuests.RestCommand, out int hiddenCost));
+                Assert.AreEqual(0, hiddenCost); Assert.AreEqual(before, hp.Value); Assert.AreEqual(start, clock.TickCount);
+                StringAssert.Contains("a hostile creature is nearby", MessageLog.GetRecent(1).Single());
+                StringAssert.DoesNotContain(hostile.GetDisplayName(), MessageLog.GetRecent(1).Single());
+                pc.IsVisible = true;
                 Assert.IsFalse(MorrowfastQuests.TryWorldAction(bed, player, zone, MorrowfastQuests.RestCommand, out int energy));
                 Assert.AreEqual(0, energy); Assert.AreEqual(before, hp.Value); Assert.AreEqual(start, clock.TickCount);
                 StringAssert.Contains(hostile.GetDisplayName() + " is nearby", MessageLog.GetRecent(1).Single());
