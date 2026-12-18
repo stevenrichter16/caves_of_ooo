@@ -22,15 +22,15 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 ```
    00000000001111111111
    01234567890123456789
-00 GggGGGGgSSSSSDDDDDDD
+00 GggGgGGgSSSSSDDDDDDD
 01 GgTTTggSSSSSSDDDDDDD
 02 gTTTTTgSSSSSDDDDDDDD
 03 gTTTTTggSSSSSDDDDDDD
-04 GTTTTGggSSSSSDDDDDDD
+04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSSDDDDDD
 06 GGGgGGgSSSSSSSSSDDDD
 07 GgGTgGSSSSSSsSSDDDDD
-08 GGGGGSSSSSSSSSSDDDDD
+08 GGGGgSSSSSSSSSSDDDDD
 09 OOOGSSSSSSSSSSSSDDDD
 10 OOOOSSSsSSSSSSSSSDDD
 11 OOOOOSSSSSSSSSSSSSSS
@@ -46,7 +46,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 
 ## Review queue
 
-[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first three fresh layout passes cover Tendril Fen, Fruiting Wall and spring Grove. The remaining proposals need their own comparisons.
+[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first four fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove and Composting Field. The remaining proposals need their own comparisons.
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
 - **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Walk Morrowfast and Cinderhold from the surveyed arrivals. Keep the orchard shade, vine gaps and usable water clear.
@@ -158,3 +158,11 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 
 - Revisited (1,0) on an old surface save and an old lower-floor save. A dark opening leads down and bright treads lead up. Actual Grovelands lairs keep connected vine walls, fog and a separate root floor below ground. Walked the middle room, reached the bottom and returned. No additional surface sample.
 - 395 checks passed. Idle terrain and fog quiet. Movement still checks 2,000 cells and the new view costs more time per step than the old glyph view. Other entrances and named depths need their own visits.
+
+### December 18 • Composting Field
+
+[Cross aisle, working square, snake fight, basket and search](Verification/WorldVisualPass/CompostingFields/README.md)
+
+- Four of 31 surface types have first layout passes. All four Grovelands wilderness types now have distinct alternatives. Morrowfast, Cinderhold, special places and depths have separate review tracks. Keep the Woven Doll site protected.
+- New samples at (0,4), (4,0) and (4,8), plus another visit to (6,2). Seed 65 reaches 27/400 and 24/43 Grovelands. Long, low beds leave a crossing lane. Staggered beds open into a wider square. The old plot avoids the busiest approach. Containers favor row ends. Real actors can still move through.
+- 670 tests passed, including 23 generated fields across four seeds. Fought on the bed, opened a basket, searched a find and checked Continue. All 2,000 records matched on each of three reloads, one with the earlier field. Short idle sample clean. Three walking paints averaged 5.19 ms vs 4.60. Keep full-paint cost and the small mosshulk silhouette on the list.

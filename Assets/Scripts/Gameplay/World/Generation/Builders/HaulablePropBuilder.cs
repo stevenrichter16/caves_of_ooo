@@ -28,6 +28,9 @@ namespace CavesOfOoo.Core
         /// <summary>Per-mille chance of placing anything at all in a zone.
         /// 350 = roughly a third of zones have one.</summary>
         public int ChancePerMille = 350;
+        // Optional suggestions for an already rolled prop. Still subject to
+        // ordinary clearance checks and the same bounded placement budget.
+        internal System.Func<string,int,(int x,int y)?> SuggestedSite;
         /// <summary>Opt-in exact ordinary cold source, never scan or replay authority.</summary>
         public bool CaptureSourceReceipts;
         public SpreadGenerationReceipt SourceReceipt { get; private set; }
@@ -86,8 +89,10 @@ namespace CavesOfOoo.Core
                 int x = rng.Next(1, Zone.Width - 1);
                 int y = rng.Next(1, Zone.Height - 1);
 
+                var suggestion = SuggestedSite?.Invoke(blueprint, attempt);
+                if (suggestion.HasValue) (x,y) = suggestion.Value;
                 var cell = zone.GetCell(x, y);
-                if (cell == null || cell.BlocksMovement()) continue;
+                if (cell == null || cell.BlocksMovement() || (suggestion.HasValue && cell.Objects.Count!=1)) continue;
                 if (zone.GenReservedCells.Contains((x, y))) continue;
 
                 // Never wall off a doorway or a corridor: a solid object in

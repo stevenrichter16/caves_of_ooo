@@ -343,10 +343,23 @@ namespace CavesOfOoo.Rendering
                     int k=Mathf.Min(x,15-x);
                     int drop=k<2?0:N(3)-1;
                     int bevel=(left>0 && x<=3 || right<15 && x>=12)?2:0;
-                    int top=14+drop+bevel;
-                    int bottom=21+drop-bevel;
-                    for(int y=top;y<=bottom;y++)Dot(x,y,y==bottom?Ink:y>=19?0x322731:y==top?ash:mud);
+                    // A spread of damp, disturbed soil rather than a thin,
+                    // wall-like black edge. Joined tiles share both shoulders.
+                    int top=11+drop+bevel;
+                    int bottom=22+drop-bevel;
+                    for(int y=top;y<=bottom;y++)
+                    {
+                        int earth = y==top || y==bottom ? 0x403729
+                            : y==top+1 ? 0x443128 : y==bottom-1 ? 0x382a27
+                            : y==top+2 && x%5!=0 ? ash : mud;
+                        Dot(x,y,earth);
+                    }
                     if(k<2) Dot(x,17,fern);
+                    if(k>=2 && (x+3*v)%4==0)
+                    {
+                        Dot(x,top-1,0x453c2d);
+                        Span(x,bottom-3,2,0x6e4631);
+                    }
                 }
                 for(int j=0;j<13;j++)
                 {

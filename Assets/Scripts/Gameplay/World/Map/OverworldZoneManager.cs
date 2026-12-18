@@ -269,7 +269,7 @@ namespace CavesOfOoo.Core
                         return CreateWovenDollPipeline(tier);
                     var grove = CreateGrovelandsPipeline(tier, composed: true, zoneID: zoneID);
                     grove.AddBuilder(new BloomFrontBuilder {
-                        KeepApproaches=FormationSelector.For(biome,zoneID) is Formation.TendrilFen or Formation.FruitingWall or Formation.Grove
+                        KeepApproaches=FormationSelector.For(biome,zoneID) is Formation.TendrilFen or Formation.FruitingWall or Formation.Grove or Formation.CompostingField
                     });
                     return WithWaysites(grove, biome, tier, zoneID);
                 }
@@ -864,6 +864,9 @@ namespace CavesOfOoo.Core
             // Defer the lookup until the terrain pass has made this seed's plan.
             var pipeline = FormationSelector.For(BiomeType.Grovelands,zoneID) switch
             {
+                Formation.CompostingField => CreateSurfacePipeline(BiomeType.Grovelands,tier,composition,
+                    preference:(name,cell)=>composition.Plan.Field.Preference(name,cell),
+                    propSite:(name,attempt)=>composition.Plan.Field.PropSite(name,attempt)),
                 Formation.Grove => CreateSurfacePipeline(BiomeType.Grovelands,tier,composition,
                     preference:(name,cell)=>composition.Plan.Spring.Preference(name,cell)),
                 Formation.TendrilFen => CreateSurfacePipeline(BiomeType.Grovelands,tier,composition,
@@ -966,7 +969,8 @@ namespace CavesOfOoo.Core
         /// </summary>
         private ZoneGenerationPipeline CreateSurfacePipeline(
             BiomeType biome, int tier, IZoneBuilder terrain, System.Func<string,Cell,int> preference=null,
-            System.Func<string> firstPatch=null)
+            System.Func<string> firstPatch=null,
+            System.Func<string,int,(int x,int y)?> propSite=null)
         {
             var pipeline = new ZoneGenerationPipeline();
             pipeline.AddBuilder(terrain);
@@ -989,7 +993,7 @@ namespace CavesOfOoo.Core
             pipeline.AddBuilder(new TradeStockBuilder(SettlementManager));
             // The heavy things the drag verb exists for. Sparse by design —
             // see HaulablePropBuilder.
-            pipeline.AddBuilder(new HaulablePropBuilder(biome));
+            pipeline.AddBuilder(new HaulablePropBuilder(biome) { SuggestedSite=propSite });
             return pipeline;
         }
 

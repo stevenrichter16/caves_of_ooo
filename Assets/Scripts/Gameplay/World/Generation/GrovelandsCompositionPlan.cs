@@ -26,6 +26,9 @@ namespace CavesOfOoo.Core
         SpringGrovePlan spring;
         internal SpringGrovePlan Spring => Formation==Formation.Grove
             ? spring ??= new SpringGrovePlan(this) : null;
+        CompostingFieldPlan field;
+        internal CompostingFieldPlan Field => Formation==Formation.CompostingField
+            ? field ??= new CompostingFieldPlan(this) : null;
         private readonly Bed[] beds;
         private readonly bool mirror;
         private readonly int copseShift;
@@ -80,21 +83,12 @@ namespace CavesOfOoo.Core
             Route(Zone.Width-1,EastY,FocalX,FocalY);
             Route(NorthX,0,FocalX,FocalY);
             Route(SouthX,Zone.Height-1,FocalX,FocalY);
-            // Three separate reclamation beds retain unnatural straight rows,
-            // but never become a screen-wide barcode. Stages vary fill density.
-            beds=new[]{new Bed(7+rng.Next(5),3+rng.Next(3),15+rng.Next(6),6,rng.Next(3)),
-                new Bed(FocalX-9,FocalY-3,18+rng.Next(5),7,rng.Next(3)),
-                new Bed(57+rng.Next(3),14+rng.Next(3),15+rng.Next(5),6,rng.Next(3))};
-            if(mirror)
-                for(int i=0;i<beds.Length;i++)
-                {
-                    var b=beds[i];beds[i]=new Bed(Zone.Width-b.X-b.Width,b.Y,b.Width,b.Height,b.Stage);
-                }
-            if(Formation==Formation.CompostingField)
-                foreach(var bed in beds)
-                    for(int x=bed.X-1;x<=bed.X+bed.Width;x++)
-                        for(int y=bed.Y-1;y<=bed.Y+bed.Height;y++)
-                            if(InBounds(x,y)) openings[x,y]=true;
+            beds=Formation==Formation.CompostingField
+                ? CompostingFieldPlan.Beds(this) : Array.Empty<Bed>();
+            foreach(var bed in beds)
+                for(int x=bed.X-1;x<=bed.X+bed.Width;x++)
+                    for(int y=bed.Y-1;y<=bed.Y+bed.Height;y++)
+                        if(InBounds(x,y)) openings[x,y]=true;
         }
         private void Ellipse(int cx,int cy,int rx,int ry)
         {
@@ -119,6 +113,8 @@ namespace CavesOfOoo.Core
         public bool IsReserved(int x,int y)
         {
             if(!InBounds(x,y))return false;
+            if(Field!=null)return Field.Margin(x,y)==null &&
+                (IsApproach(x,y) || IsOpening(x,y) || Field.Reserve(x,y));
             if(Spring!=null)return !Spring.TreeAt(x,y) &&
                 (IsApproach(x,y) || IsOpening(x,y) || Spring.ReserveTerrain(x,y));
             if(Wall!=null)return Wall.Reserved(x,y) || (IsOpening(x,y) && Wall.Distance(x,y)>2);

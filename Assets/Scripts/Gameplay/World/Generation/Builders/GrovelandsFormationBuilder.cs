@@ -392,20 +392,15 @@ namespace CavesOfOoo.Core
         private void CompostingField(Zone zone, EntityFactory factory, System.Random rng)
         {
             var rowCells = new List<(int x, int y)>();
-            if (Plan != null)
+            if (Plan?.Field is CompostingFieldPlan field)
             {
-                for (int b = 0; b < Plan.BedCount; b++)
-                {
-                    var bed = Plan.GetBed(b);
-                    for (int y = bed.Y; y < bed.Y + bed.Height; y += 3)
-                        for (int x = bed.X; x < bed.X + bed.Width; x++)
-                        {
-                            if (!IsOpenGround(zone,x,y) || Plan.IsApproach(x,y)) continue;
-                            if (Plan.Roll(x,y,71) >= 88 - bed.Stage * 16) continue;
-                            if (BuilderSpawn.TryPlaceOnce(zone,factory,"CompostRow",x,y) != null)
-                                rowCells.Add((x,y));
-                        }
-                }
+                foreach (var p in field.Rows)
+                    if (IsOpenGround(zone,p.x,p.y) &&
+                        BuilderSpawn.TryPlaceOnce(zone,factory,"CompostRow",p.x,p.y)!=null)
+                        rowCells.Add(p);
+                for(int y=0;y<Zone.Height;y++)
+                for(int x=0;x<Zone.Width;x++)
+                    if(field.Protect(x,y)) zone.GenReservedCells.Add((x,y));
             }
             else
             {
