@@ -438,7 +438,8 @@ namespace CavesOfOoo.Tests
             string before=zone.TileState.ToSaveString();
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();NativeTile(paint.At(X,Y),Atlas);FamilyFrame(owner,paint.At(X,Y));
+                paint.Step();NativeTile(View().ForegroundTile,Atlas);FamilyFrame(owner,View().ForegroundTile);
+                WoodlandSurface(paint.At(X,Y));
                 // Revised 2026-10-29: the wet cell sits on Fen water, never dry grass. The represented
                 // water relinquishes its ~ glyph; heat keeps its own mark and state.
                 Assert.True(View().LocalGround);Assert.AreEqual(FlatPixelGreyboxGround.Water,View().GroundKind);
@@ -461,7 +462,8 @@ namespace CavesOfOoo.Tests
             using(var paint=new Paint(world,zone))
             {
                 paint.Step();
-                NativeTile(paint.At(X,Y),Atlas);
+                NativeTile(View().ForegroundTile,Atlas);
+                WoodlandSurface(paint.At(X,Y));
                 NativeTile(View().GroundTile,CurrentGroundResource);
                 var dry = paint.GroundAt(X,Y);
                 WoodlandSurface(dry);
@@ -633,7 +635,8 @@ namespace CavesOfOoo.Tests
             {
                 foreach (int stock in new[] { 40, 0 })
                 {
-                    pool.Volume = stock; paint.Dirty(X,Y); paint.Step(); NativeFenWater(); NativeTile(paint.At(X,Y),Atlas); FamilyFrame(seep,paint.At(X,Y));
+                    pool.Volume = stock; paint.Dirty(X,Y); paint.Step(); NativeFenWater(); NativeTile(View().ForegroundTile,Atlas); FamilyFrame(seep,View().ForegroundTile);
+                    WoodlandSurface(paint.At(X,Y));
                     Assert.IsNull(paint.Mark); Assert.AreEqual(ZoneTileState.Permanent,zone.TileState.CoatingTurns(X,Y,"water"));
                 }
                 seep.GetPart<RenderPart>().Visible = false; paint.Dirty(X,Y); paint.Step(); NativeFenWater(); Assert.IsNull(paint.Mark);
@@ -696,7 +699,7 @@ namespace CavesOfOoo.Tests
                 foreach (var missing in new Texture2D[] { null, wrong })
                 {
                     InjectFenWater(missing); var column = Add("MycelialColumn");
-                    using (var paint = new Paint(world,zone)) { paint.Step(); NoFenWater(); NativeTile(paint.At(X,Y),Atlas); Assert.AreSame(CP437TilesetGenerator.GetTile('~'),paint.Mark); }
+                    using (var paint = new Paint(world,zone)) { paint.Step(); NoFenWater(); NativeTile(View().ForegroundTile,Atlas); WoodlandSurface(paint.At(X,Y)); Assert.AreSame(CP437TilesetGenerator.GetTile('~'),paint.Mark); }
                     Assert.True(zone.RemoveEntity(column));
                 }
                 InjectFenWater(atlas,false); NativeFenWater(); injectedAdapter.Dispose(); NoFenWater();

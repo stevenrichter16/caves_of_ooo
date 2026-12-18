@@ -26,7 +26,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 01 GgTTTggSSSSSSDDDDDDD
 02 GTTTTTgSSSSSDDDDDDDD
 03 GTTTTTggSSSSSDDDDDDD
-04 GTTTTGGGSSSSSDDDDDDD
+04 GTTTTGgGSSSSSDDDDDDD
 05 GGTTTTGGSSSSSSDDDDDD
 06 GGGGGGGSSSSSSSSSDDDD
 07 GGGTGGSSSSSSsSSDDDDD
@@ -47,7 +47,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 ## Review queue
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
-- **Grovelands**. Separate the sown rows and compost at (6,2) from wild growth, then the mycelial columns and seep at (6,3). Check red growth, sundews and planted rows in rain. Keep the orchard shade, vine gaps and usable water clear.
+- **Grovelands**. Find a Tendril Fen and a Fruiting Wall with the current seed. Check Choir tendrils, iron along the walls, cut vine joins and the wet edge at normal zoom. Then visit Morrowfast and Cinderhold in person. Keep the orchard shade, vine gaps and usable water clear.
 - **Sodden**. Recheck vine runs, boardwalk joins, peat edges, shallow pools and rainy settlement silhouettes.
 - **Beating**. Recheck sand steps, salt pans, protected sites and sun-bleached paths around camps.
 - **Overwrit**. Use faint traces and restrained contrast while keeping threats legible. Read the lore first.
@@ -86,3 +86,13 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - Connected vine walls break open as the player cuts through. Ferns replace repeated tufts, violet shelves show their gills and worn soil follows the existing approaches. Mendleaf folds during exposed rain. A harvested plant stayed absent through Continue and a controlled weather change. No new travel, harvesting or weather rules.
 - Direct pickup still checks the whole view for changing visibility. Reusing unchanged ground cut recorded writes from 4,950 to 231 at (56,12) in (1,1). The timing did not improve. A bump attack, harvest and return from inventory still do substantial full work. Profile these cases before attempting further reuse.
 - The columns in (6,3) still read as stakes. Check the straight rows, bare seep and small red silhouettes before moving on to the Grovelands sites. Other phases of plant life, seasonal changes and most neighboring locations remain unsampled.
+
+### December 18 • Springs and planting beds
+
+[Formation comparisons, clips and results](Verification/WorldVisualPass/GroveFormations/README.md)
+
+- Ten of 400 surface chunks sampled so far. Seven of the 43 Grovelands addresses. Seed 65 added (6,4) and revisited (6,2), (6,3) and (7,3). The new grove is the second sample of the column ring and seep. No additional town, lair or underground credit.
+- Look for light moving up the violet folds, the flowing thread of the spring, raised burgundy spoons on the sundew and separate red lobes on the harvestable growth. Compost strands join without a gap when a pocket is searched. The former seed and sprout glyphs for sourmantle and choirwick now show the plants in soil. Grove signs have a rooted foot. Fallen beams use the cut timber sprite.
+- Replayed the same old save in the foreground. Searched an empty pocket, hit a sari-snake, drank one measure, gathered grove-red, sourmantle and choirwick, and took root and acid from a sundew. The two dry runs agree at all nine shared survey points. The isolated Canopy release still predates this work.
+- 722/722 checks passed. Idle animations needed zero zone paints or fog uploads. Two harvest samples cut writes by about 95% but took slightly longer to paint. Across 40 paints per build on a separate repeated route, the mean changed from 4.91 to 5.32 ms. Keep checking the cost of scanning unchanged cells.
+- Next, (7,3) is a Tendril Fen. Start at (29,10) with the flat teal edge and check tendrils at (20,3) and (61,8). FormationSelector predicts Fruiting Wall at (7,4) and (7,5). Those two are unvisited. Keep the special grove (1,6) separate.

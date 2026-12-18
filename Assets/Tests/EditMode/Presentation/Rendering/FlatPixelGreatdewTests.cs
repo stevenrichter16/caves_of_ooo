@@ -83,6 +83,31 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        // This Sodden clearing uses the relief atlas in both the game and the
+        // reader. Keep asserting the shared neutral source on the catalog and
+        // on other sites. Resolve the expected slot independently of the cell.
+        Tile Submitted(Paint paint,Tile source)
+        {
+            if(zone.ZoneID!="Overworld.18.8.0")return source;
+            var surface=Read(Read(paint.Renderer,"_envSpriteRenderer"),"_peatWorks");
+            var palette=Read(surface,"atlas");
+            var dew=palette.GetType().GetField("Dew",S).GetRawConstantValue();
+            var tile=(Tile)surface.GetType().GetMethod("At",I).Invoke(surface,new[]{dew});
+            Assert.AreEqual("Peat Works relief",tile.sprite.texture.name);
+            return tile;
+        }
+        void AssertPlant(Paint paint,Tile source,ExaminePortrait portrait)
+        {
+            var expected=Submitted(paint,source);
+            Assert.AreSame(expected,paint.At(X,Y));
+            var texture=expected.sprite.texture;
+            var rect=expected.sprite.rect;
+            Assert.AreSame(texture,portrait.Texture);
+            Assert.False(portrait.IsModel);
+            Assert.AreEqual(new Rect(rect.x/texture.width,rect.y/texture.height,
+                rect.width/texture.width,rect.height/texture.height),portrait.Uv);
+        }
+
         [TestCase("Overworld.18.8.0")][TestCase("Overworld.12.11.0")]
         [TestCase("Overworld.16.13.8")][TestCase("GreatdewCurrentGraph")]
         public void ExactBodyMatchesSubmittedWorldAndAuthorizedReader(string id)
@@ -91,9 +116,9 @@ namespace CavesOfOoo.Tests
             Assert.False(zone.GetCell(X,Y).BlocksMovement());Assert.IsNull(e.GetPart<ThermalPart>());Assert.IsNull(e.GetStat("Hitpoints"));
             using(var paint=new Paint(world,zone))using(var portraits=Portraits())
             {
-                paint.Step();Assert.AreSame(body,paint.At(X,Y));Assert.AreEqual(Matrix4x4.identity,paint.Transform(X,Y));
+                paint.Step();Assert.AreSame(Submitted(paint,body),paint.At(X,Y));Assert.AreEqual(Matrix4x4.identity,paint.Transform(X,Y));
                 Assert.AreEqual(Color.white,paint.Tint(X,Y));var portrait=portraits.GetPortrait(Document(e,viewer),paint.Renderer);
-                Assert.AreSame(Resource(),portrait.Texture);Assert.False(portrait.IsModel);Assert.AreEqual(new Rect(0,0,1,1),portrait.Uv);
+                AssertPlant(paint,body,portrait);
             }
             if(FlatPixelGreyboxCatalog.IsAdmitted(zone))
             {Assert.True(world.TryResolve(zone,X,Y,out var legacy));Frame(legacy.ForegroundTile);Assert.True(world.TryGetSubjectSprite(e,X,Y,out var sprite,out var tint));Assert.AreSame(Resource(),sprite.texture);Assert.AreEqual(Color.white,tint);}
@@ -106,7 +131,7 @@ namespace CavesOfOoo.Tests
             var rng=new FixedRng(0);GreatdewSnarePart.TestRng=rng;var probe=new Probe();e.AddPart(probe);
             using(var paint=new Paint(world,zone))using(var portraits=Portraits())
             {
-                paint.Step();int renders=probe.Renders;for(int i=0;i<3;i++){Assert.AreSame(body,Native(e));Assert.AreSame(Resource(),portraits.GetPortrait(Document(e),paint.Renderer).Texture);}
+                paint.Step();int renders=probe.Renders;for(int i=0;i<3;i++){Assert.AreSame(body,Native(e));AssertPlant(paint,body,portraits.GetPortrait(Document(e),paint.Renderer));}
                 Assert.AreEqual(renders,probe.Renders);Assert.Zero(probe.Actions);Assert.Zero(rng.Calls);Assert.AreEqual(1,hp.HP);Assert.AreSame(snare,e.GetPart<TriggerOnStepPart>());
             }
         }
@@ -187,7 +212,7 @@ namespace CavesOfOoo.Tests
                 paint.Step();var body=paint.At(X,Y);zone.GetCell(X,Y).IsVisible=false;paint.Dirty(X,Y);paint.Step();Assert.False(View().NativeForeground);Assert.IsNull(portraits.GetPortrait(doc,paint.Renderer).Texture);
                 zone.GetCell(X,Y).Explored=false;Assert.False(world.TryResolvePresentation(zone,X,Y,out _));zone.GetCell(X,Y).Explored=zone.GetCell(X,Y).IsVisible=true;
                 e.GetPart<RenderPart>().Visible=false;Assert.False(View().NativeForeground);e.GetPart<RenderPart>().Visible=true;Native(e);
-                var cover=Add("Player");paint.Dirty(X,Y);paint.Step();Assert.AreSame(cover,View().Owner);Assert.AreNotSame(body,paint.At(X,Y));Assert.True(zone.RemoveEntity(cover));paint.Dirty(X,Y);paint.Step();Assert.AreSame(body,paint.At(X,Y));
+                var cover=Add("Player");paint.Dirty(X,Y);paint.Step();Assert.AreSame(cover,View().Owner);Assert.AreNotSame(body,paint.At(X,Y));Assert.True(zone.RemoveEntity(cover));paint.Dirty(X,Y);paint.Step();Assert.AreSame(Submitted(paint,body),paint.At(X,Y));
                 var old=zone;Attach(old.ZoneID);Assert.False(world.TryResolvePresentation(old,X,Y,out _));Assert.IsNull(portraits.GetPortrait(doc,paint.Renderer).Texture);
             }
         }
@@ -204,9 +229,9 @@ namespace CavesOfOoo.Tests
             using(var paint=new Paint(world,zone))using(var portraits=Portraits())
             {
                 paint.Step();var wet=new WetEffect();Assert.True(effects.ForceApplyEffect(wet,null,zone));int before=probe.Renders;
-                paint.Dirty(X,Y);paint.Step();Assert.AreSame(body,paint.At(X,Y));Assert.AreEqual(QudColorParser.Parse("&B"),paint.Tint(X,Y));Assert.AreEqual(before+1,probe.Renders);
-                Assert.AreSame(Resource(),portraits.GetPortrait(Document(e),paint.Renderer).Texture);paint.Dirty(X+1,Y);paint.Step();Assert.AreEqual(before+1,probe.Renders);
-                Assert.True(effects.RemoveEffect(wet));paint.Dirty(X,Y);paint.Step();Assert.AreSame(body,paint.At(X,Y));Assert.AreEqual(Color.white,paint.Tint(X,Y));
+                paint.Dirty(X,Y);paint.Step();Assert.AreSame(Submitted(paint,body),paint.At(X,Y));Assert.AreEqual(QudColorParser.Parse("&B"),paint.Tint(X,Y));Assert.AreEqual(before+1,probe.Renders);
+                AssertPlant(paint,body,portraits.GetPortrait(Document(e),paint.Renderer));paint.Dirty(X+1,Y);paint.Step();Assert.AreEqual(before+1,probe.Renders);
+                Assert.True(effects.RemoveEffect(wet));paint.Dirty(X,Y);paint.Step();Assert.AreSame(Submitted(paint,body),paint.At(X,Y));Assert.AreEqual(Color.white,paint.Tint(X,Y));
             }
         }
         [TestCase(0,true)][TestCase(99,false)]
@@ -215,12 +240,12 @@ namespace CavesOfOoo.Tests
             var e=Add();var body=Native(e);var walker=Add("Player",X-1,Y);var rng=new FixedRng(roll);GreatdewSnarePart.TestRng=rng;
             var snare=e.GetPart<GreatdewSnarePart>();using(var paint=new Paint(world,zone))using(var portraits=Portraits())
             {
-                paint.Step();for(int i=0;i<3;i++){Native(e);Assert.AreSame(Resource(),portraits.GetPortrait(Document(e,walker),paint.Renderer).Texture);paint.Step();}
+                paint.Step();for(int i=0;i<3;i++){Native(e);AssertPlant(paint,body,portraits.GetPortrait(Document(e,walker),paint.Renderer));paint.Step();}
                 Assert.Zero(rng.Calls);Assert.False(walker.HasEffect<RootedEffect>());Assert.False(walker.HasEffect<AcidicEffect>());
                 Assert.True(MovementSystem.TryMove(walker,zone,1,0));Assert.AreEqual(1,rng.Calls);Assert.AreEqual(caught,walker.HasEffect<RootedEffect>());Assert.AreEqual(caught,walker.HasEffect<AcidicEffect>());
                 Assert.NotNull(zone.GetEntityCell(e));Assert.False(snare.ConsumeOnTrigger);Assert.AreEqual(55,snare.GrabChance);Assert.AreEqual(4,snare.HoldTurns);Assert.AreEqual(1f,snare.Corrosion);
-                Assert.AreSame(walker,View().Owner);Assert.True(zone.RemoveEntity(walker));paint.Dirty(X,Y);paint.Step();Assert.AreSame(body,paint.At(X,Y));
-                Assert.AreSame(Resource(),portraits.GetPortrait(Document(e),paint.Renderer).Texture);Assert.AreEqual(1,rng.Calls);
+                Assert.AreSame(walker,View().Owner);Assert.True(zone.RemoveEntity(walker));paint.Dirty(X,Y);paint.Step();Assert.AreSame(Submitted(paint,body),paint.At(X,Y));
+                AssertPlant(paint,body,portraits.GetPortrait(Document(e),paint.Renderer));Assert.AreEqual(1,rng.Calls);
             }
         }
         [Test] public void RealStructuralDamageAndDestructionRetireBodyAndReaderWithoutFullRepaint()
@@ -231,6 +256,7 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(DestroyVerdict.Damaged,DestructionSystem.Damage(e,1,null,zone));Assert.AreEqual(9,e.GetPart<DestructiblePart>().HP);Assert.AreSame(body,Native(e));
                 Assert.AreEqual(DestroyVerdict.Destroyed,DestructionSystem.Damage(e,9,null,zone));paint.Step();Assert.IsNull(zone.GetEntityCell(e));Assert.True(e.GetPart<DestructiblePart>().Gone);
                 Assert.False(ExamineDocumentBuilder.IsCurrentSubject(doc));Assert.IsNull(portraits.GetPortrait(doc,paint.Renderer).Texture);Assert.AreNotSame(Resource(),paint.At(X,Y)?.sprite?.texture);
+                Assert.AreNotSame(Submitted(paint,body),paint.At(X,Y));
                 Assert.False(zone.GetCell(X,Y).BlocksMovement());Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
                 long cells=EnvironmentSpriteRenderer.Perf.CellsResolved;paint.Step();Assert.AreEqual(cells,EnvironmentSpriteRenderer.Perf.CellsResolved);
             }

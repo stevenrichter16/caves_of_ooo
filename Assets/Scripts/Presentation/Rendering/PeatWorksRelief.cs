@@ -263,10 +263,18 @@ namespace CavesOfOoo.Rendering
                     // An adjacent occupied tile keeps its own silhouette.
                     if(slice<=6 && (!front || slice==5))return;
                 }
-                if (front && flat.Owner!=null && (flat.NativeForeground || flat.Owner.BlueprintName=="MendleafPlant")
+                if (front && flat.Owner!=null && (flat.NativeForeground || GroveProp(flat.Owner))
                     && GrovePlant(zone,x,y,flat.Owner) is int body)
                 {
                     if(flat.Owner.BlueprintName=="MendleafPlant") mendleaf.Add(key);
+                    if(flat.Owner.BlueprintName=="GroveSeep" && flat.LocalGround
+                        && flat.GroundKind==FlatPixelGreyboxGround.Water
+                        && Frame(ground,earthSheet,out int banks) && banks==15)
+                        ground=At(PeatWorksPalette.WetRim);
+                    if(flat.Owner.BlueprintName is "SourmantleCrop" or "ChoirwickCrop"
+                        && zone.TileState.Get(x,y) is not { IsEmpty:false }
+                        && flat.GroundKind is FlatPixelGreyboxGround.WetSoil or FlatPixelGreyboxGround.DrySoil)
+                        ground=At(PeatWorksPalette.Plot+(flat.GroundKind==FlatPixelGreyboxGround.WetSoil?1:0));
                     front=At(body);
                 }
                 else if (front && flat.NativeForeground && flat.Owner?.BlueprintName=="Tree"
@@ -651,7 +659,7 @@ namespace CavesOfOoo.Rendering
         {
             if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
             if (grove && zone.ZoneID==gladeID && FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)
-                && (owner.BlueprintName=="MendleafPlant"
+                && (GroveProp(owner)
                     || FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(owner,zone,zone.GetCell(x,y),x,y)>=0)
                 && GrovePlant(zone,x,y,owner) is int plant) return At(plant).sprite;
             if (FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone))

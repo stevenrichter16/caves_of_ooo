@@ -94,6 +94,32 @@ namespace CavesOfOoo.Rendering
             && string.IsNullOrEmpty(render.VisualVariant) && string.IsNullOrEmpty(render.GlyphVariants)
             && FlatPixelOpeningArtCatalog.ValidWorksHarvest(owner,"MendleafSprig");
 
+        private static bool GrovePlot(Entity owner)
+        {
+            if (owner.BlueprintName is not ("ChoirwickCrop" or "SourmantleCrop")) return false;
+            if (owner.GetPart<CropPart>() is not { GrowthStage:>=0 and <=2, HarvestAtMaturity:true,
+                    MoistureTicks:>=0 } crop || crop.ParentEntity!=owner
+                || owner.GetPart<PhysicsPart>() is not { Solid:false, Takeable:false,
+                    InInventory:null, Equipped:null } physics || physics.ParentEntity!=owner
+                || owner.HasTag("Creature") || owner.HasTag("Item") || owner.HasTag("Player")
+                || !PlainForm(owner,crop.GrowthStage==0?".":crop.GrowthStage==1?";":"T")) return false;
+            var species=BiomeCropCatalog.ByBlueprint(owner.BlueprintName);
+            return species!=null && species.CropBlueprint==owner.BlueprintName
+                && crop.YieldBlueprint==species.YieldBlueprint;
+        }
+
+        private static bool GroveProp(Entity owner)
+            => owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner);
+
+        // Respect the same visible, topmost remnant as the foreground and the
+        // examiner. A covered row and a never-seen row both end the strand.
+        private static bool VisibleBed(Zone zone,int x,int y)
+        {
+            var bed=VisibleSource(zone,x,y);
+            return bed?.BlueprintName is "CompostRow" or "CompostCache"
+                && FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(bed,zone,zone.GetCell(x,y),x,y)>=0;
+        }
+
         private int? GrovePlant(Zone zone,int x,int y,Entity owner)
         {
             int v=(Pattern(x,y/3)+3*y)%8;
@@ -105,6 +131,36 @@ namespace CavesOfOoo.Rendering
                     return PeatWorksPalette.Fern+v;
                 case "FruitingBody":
                     return PeatWorksPalette.Fan+v;
+                case "CompostRow":
+                case "CompostCache":
+                    int ends=(VisibleBed(zone,x-1,y)?1:0) | (VisibleBed(zone,x+1,y)?2:0);
+                    // A boot is rarer than a scrap of shell or lace.
+                    if(v==1 && Pattern(x/2,y)>8) v=5;
+                    return owner.BlueprintName=="CompostCache" ? PeatWorksPalette.Pocket+ends
+                        : PeatWorksPalette.RaisedBed+8*ends+v;
+                case "FallenBeam" when HasBeam(owner):
+                    return PeatWorksPalette.Beam;
+                case "ChoirwickCrop" or "SourmantleCrop" when GrovePlot(owner):
+                    return (owner.BlueprintName=="ChoirwickCrop"?PeatWorksPalette.Wick:PeatWorksPalette.Fold)
+                        +owner.GetPart<CropPart>().GrowthStage;
+                case "MycelialColumn":
+                    int form=v%PeatWorksPalette.ColumnForms;
+                    var live=owner.GetPart<LightSourcePart>();
+                    var structure=owner.GetPart<DestructiblePart>();
+                    if(structure==null || live==null)return null;
+                    if(structure.HP<=structure.MaxHP/3) return PeatWorksPalette.SplitPillar+form;
+                    return live.Enabled && live.Radius>0 && live.Intensity>0 && float.IsFinite(live.Intensity)
+                        ? PeatWorksPalette.Pillar+form*PeatWorksPalette.PulseFrames
+                        : PeatWorksPalette.ColdPillar+form;
+                case "GroveSeep":
+                    if(owner.GetPart<LiquidPoolPart>() is not { } source)return null;
+                    return source.Volume>0 ? PeatWorksPalette.Seep : PeatWorksPalette.QuietSeep;
+                case "GroveSign":
+                    return PeatWorksPalette.LivingSign;
+                case "WineLeafSundew":
+                    return PeatWorksPalette.Sundew+3*(v%4);
+                case "GroveRedGrowth":
+                    return PeatWorksPalette.RedFruit+v%4;
                 case "MendleafPlant" when Herb(owner):
                     var cell=zone.GetCell(x,y);
                     bool fold=raining && !cell.IsInterior && leafSlices[y*Zone.Width+x]==0
