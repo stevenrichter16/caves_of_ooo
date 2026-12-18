@@ -21,7 +21,8 @@ namespace CavesOfOoo.Core
             (SoddenDistrictPlan.WorksZoneID, "PeatWorks.SeenTerrain.v1"),
             (SoddenDistrictPlan.CrossingZoneID, "Cutbank.SeenTerrain.v1"),
             (SoddenDistrictPlan.StopZoneID, "DressingShelter.SeenTerrain.v1"),
-            (SumpholdCompositionPlan.ZoneID, "Sumphold.SeenTerrain.v1")
+            (SumpholdCompositionPlan.ZoneID, "Sumphold.SeenTerrain.v1"),
+            (DrownedLedgerCompositionPlan.ZoneID, "DrownedLedger.SeenTerrain.v1")
         };
 
         private static Zone Cached(OverworldZoneManager manager, string id)
@@ -92,7 +93,7 @@ namespace CavesOfOoo.Core
                 {
                     if ((SeenTerrain)b is not (SeenTerrain.StoneFloor or SeenTerrain.StoneWall or SeenTerrain.CaveBasin)) continue;
                 }
-                else if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
+                else if (zone.ZoneID is SumpholdCompositionPlan.ZoneID or DrownedLedgerCompositionPlan.ZoneID)
                 {
                     if (b > (byte)SeenTerrain.Sandstone || b is (byte)SeenTerrain.Mire or (byte)SeenTerrain.Grass
                         or (byte)SeenTerrain.Track or (byte)SeenTerrain.StoneWall) continue;

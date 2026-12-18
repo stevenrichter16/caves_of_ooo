@@ -53,7 +53,12 @@ namespace CavesOfOoo.Rendering
             // object, material or current state from a construction plan.
             marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
-            if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
+            if (zone.ZoneID == Ledger)
+            {
+                wornLanes=null;
+                PrepareDig(WorldLocationContext.For(zone).WorldSeed);
+            }
+            else if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
             {
                 wornLanes = null;
                 var seed = WorldLocationContext.For(zone).WorldSeed;
@@ -81,7 +86,8 @@ namespace CavesOfOoo.Rendering
         private Tile At(int index) => atlas.Get(index);
 
         internal Tile BareSoil(Zone zone,int x,int y)
-            => At(zone.ZoneID==SumpholdCompositionPlan.ZoneID ? PeatWorksPalette.YardFrame(x,y)
+            => At(zone.ZoneID==Ledger ? DigFloor(x,y)
+                : zone.ZoneID==SumpholdCompositionPlan.ZoneID ? PeatWorksPalette.YardFrame(x,y)
                 : PeatWorksPalette.Clearing+Pattern(x,y)%8);
 
         // The outer two cells are kept free on every map edge for transfer.
@@ -90,7 +96,18 @@ namespace CavesOfOoo.Rendering
             => wornLanes.IsApproach(Math.Clamp(x,2,Zone.Width-3),Math.Clamp(y,2,Zone.Height-3));
 
         private Tile Plank(Zone zone,int x,int y,int mask)
-            => At(PeatWorksPalette.BoardFrame(zone.ZoneID,x,y,mask));
+        {
+            // A three-wide walk may look like a narrow crosswalk when the
+            // last row alone is visible. Only the known material affects
+            // the cut of the wood. Never add a connection from memory.
+            bool keepGrain = mask is 2 or 8 or 10 && zone.LastSeenTerrain!=null
+                && (Remembered(y-1) || Remembered(y+1));
+            return At(PeatWorksPalette.BoardFrame(zone.ZoneID,x,y,mask,keepGrain));
+
+            bool Remembered(int row)
+                => zone.GetCell(x,row) is { Explored:true, IsVisible:false }
+                    && zone.LastSeenTerrain[row*Zone.Width+x]==SeenTerrain.Duckboard;
+        }
 
         private Tile Water(int index, int x, int y)
         {
@@ -142,7 +159,7 @@ namespace CavesOfOoo.Rendering
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
             ref Tile front, ref Tile detail, out Color detailColor)
         {
-            if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
+            if (zone.ZoneID is Ledger or SumpholdCompositionPlan.ZoneID)
             {
                 PaintQuay(zone,x,y,flat,ref ground,ref front,ref detail,out detailColor);
                 return;
@@ -263,7 +280,7 @@ namespace CavesOfOoo.Rendering
                     case "DeadTree":
                         front = At(copse ? Wood(x,y)+4 : Snag(x,y)+PeatWorksPalette.Root);
                         break;
-                    case "Player": front = At(PeatWorksPalette.Traveler); break;
+                    case "Player" when PlainForm(flat.Owner, "@"): front = At(PeatWorksPalette.Traveler); break;
                     case "MawToad": front = At(PeatWorksPalette.Toad); break;
                     case "SariSnake": front = At(PeatWorksPalette.Snake); break;
                     case "SoddenWorksLocker": front = At(PeatWorksPalette.Locker); break;
@@ -395,7 +412,7 @@ namespace CavesOfOoo.Rendering
             var owner = VisibleSource(zone,x,y);
             if (owner != null)
             {
-                if (zone.ZoneID==SumpholdCompositionPlan.ZoneID && owner.BlueprintName=="SandstoneWall"
+                if ((zone.ZoneID is Ledger or SumpholdCompositionPlan.ZoneID) && owner.BlueprintName=="SandstoneWall"
                     && PlainForm(owner, "#") && FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(owner,x,y)>=0)
                     return entry = (Source.Wall, 1f);
                 if (owner.BlueprintName == "StoneWall" && Native(zone,x,y,owner))
@@ -482,7 +499,8 @@ namespace CavesOfOoo.Rendering
             if (body!=0) return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
             if (owner.BlueprintName=="VineWall" && zone.ZoneID!=SumpholdCompositionPlan.ZoneID
                 && VineFrame(zone,x,y,owner) is int wall) return At(wall).sprite;
-            if ((zone.ZoneID==SumpholdCompositionPlan.ZoneID || zone.ZoneID==QuietDoor) && QuayProp(zone,owner) is int fixture)
+            if (zone.ZoneID==Ledger && LedgerProp(zone,owner,x,y) is int item) return At(item).sprite;
+            if ((zone.ZoneID is Ledger or SumpholdCompositionPlan.ZoneID or QuietDoor) && QuayProp(zone,owner) is int fixture)
                 return At(fixture).sprite;
             if (zone.ZoneID==Spivenor && SpireBody(zone,x,y,owner) is int spire) return At(spire).sprite;
             if (JoinedBank(zone,x,y,owner) is int bank) return At(bank).sprite;

@@ -11,6 +11,14 @@ namespace CavesOfOoo.Rendering
         // A saved lair, renamed site or stale zone must keep the original renderer.
         internal static bool Supports(Zone zone)
         {
+            if (zone?.ZoneID==Ledger)
+            {
+                if (!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return false;
+                var world=WorldLocationContext.For(zone).WorldMap;
+                var place=world.GetPOI(17,5);
+                return world.GetBiome(17,5)==BiomeType.Sodden && AreaCompositionScope.IsDrownedLedgerSite(place)
+                    && place.Name=="the Drowned Ledger" && place.Faction=="Palimpsest";
+            }
             if (zone?.ZoneID==Spivenor) return IsSpivenor(zone);
             if (zone?.ZoneID==QuietDoor)
             {
@@ -90,18 +98,28 @@ namespace CavesOfOoo.Rendering
             => VisibleSource(zone,x,y) is { } selected
                 && FlatPixelSoddenTravelCatalog.IsDisclosedBoard(zone,zone.GetCell(x,y),selected,out _);
 
+        private static int BoardMask(Zone zone,int x,int y)
+            => (BoardAt(zone,x,y-1)?1:0) | (BoardAt(zone,x+1,y)?2:0)
+             | (BoardAt(zone,x,y+1)?4:0) | (BoardAt(zone,x-1,y)?8:0);
+
         private void PaintQuay(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Tile front,ref Tile detail,out Color tint)
         {
             tint=Color.white;
             var surface=SeenTerrain.Unknown;
+            bool ledger=zone.ZoneID==Ledger;
             if (flat.LocalGround)
             {
                 if (Frame(ground,yard,out _))
                 {
                     // Only wear follows the original town plan. The real ground,
                     // walls, access and boards always come from the current cell.
-                    if (Footway(x,y))
+                    if (ledger)
+                    {
+                        surface=SeenTerrain.Yard;
+                        ground=At(DigFloor(x,y));
+                    }
+                    else if (Footway(x,y))
                     {
                         surface=SeenTerrain.QuayRoad;
                         int path=(Footway(x,y-1)?1:0) | (Footway(x+1,y)?2:0)
@@ -135,17 +153,24 @@ namespace CavesOfOoo.Rendering
             int face=PeatWorksFigures.LocalBody(zone,owner);
             if (front && face!=0)
                 front=At(PeatWorksPalette.Residents+face-PeatWorksFigures.Watch);
+            else if (front && ledger && LedgerProp(zone,owner,x,y) is int subject)
+                front=At(subject);
+            else if (front && ledger && owner?.BlueprintName=="Duckboard" && BoardAt(zone,x,y))
+            {
+                surface=SeenTerrain.Duckboard;
+                front=Plank(zone,x,y,BoardMask(zone,x,y));
+            }
             else if (front && QuayProp(zone,owner) is int fixture)
                 front=At(fixture);
             else if (flat.NativeForeground && front)
             {
                 switch (owner?.BlueprintName)
                 {
-                    case "Player": front=At(PeatWorksPalette.Traveler); break;
+                    case "Player" when PlainForm(owner, "@"): front=At(PeatWorksPalette.Traveler); break;
                     case "SariSnake" when PlainForm(owner,"s"): front=At(PeatWorksPalette.Snake); break;
                     case "SandstoneWall" when PlainForm(owner,"#"):
                         surface=SeenTerrain.Sandstone;
-                        front=At(QuayWall(x,y,Walls(zone,x,y)));
+                        front=At(ledger ? PeatWorksPalette.SandFrame(x,y,Walls(zone,x,y)) : QuayWall(x,y,Walls(zone,x,y)));
                         break;
                     case "Duckboard" when PlainForm(owner,"=") && Frame(front,jetty,out int planks):
                         surface=SeenTerrain.Duckboard;
@@ -164,10 +189,8 @@ namespace CavesOfOoo.Rendering
             if (!detail && (actor || owner!=null && owner.HasTag("Item"))
                 && FlatPixelSoddenTravelCatalog.IsDisclosedBoard(zone,zone.GetCell(x,y),owner,out _))
             {
-                int mask=(BoardAt(zone,x,y-1)?1:0) | (BoardAt(zone,x+1,y)?2:0)
-                    | (BoardAt(zone,x,y+1)?4:0) | (BoardAt(zone,x-1,y)?8:0);
                 surface=SeenTerrain.Duckboard;
-                detail=Plank(zone,x,y,mask);
+                detail=Plank(zone,x,y,BoardMask(zone,x,y));
             }
             Fog?.Observe(x,y,surface);
             if (detail || surface is SeenTerrain.Unknown or SeenTerrain.Canal or SeenTerrain.Sandstone) return;

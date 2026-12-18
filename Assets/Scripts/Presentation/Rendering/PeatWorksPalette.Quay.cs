@@ -194,7 +194,7 @@ namespace CavesOfOoo.Rendering
                     Span(0,21,16,Sandstone[2]);
                 }
                 // Copper flashings wrap the exposed ends of a run.
-                if (!east || !west)
+                if ((!east || !west) && (mask&5)!=5)
                 {
                     int x=!east ? 10 : 1;
                     Rect(x,0,5,23,Ink);Rect(x+1,0,3,21,0x195355);
@@ -212,6 +212,7 @@ namespace CavesOfOoo.Rendering
                         Rect(x,y,1,1+N(6),g[1]); Dot(x,y,g[5]);Dot(x,y+1,g[3]);
                     }
                 }
+                Bond(mask,k,true);
             }
 
             private void Sluice(int dry,int variant)

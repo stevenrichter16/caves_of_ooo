@@ -11,10 +11,10 @@ namespace CavesOfOoo.Rendering
     {
         internal const int MeadowCount = 211, FloorCount = 103, WallPatterns = 8, RushCount = 16;
         internal const int Meadow = 0, Paving = Meadow + MeadowCount, Wall = Paving + FloorCount,
-            Shade = Wall + WallPatterns * 16, Bank = Shade + 16, Rush = Bank + 8,
+            Shade = Wall + WallPatterns * 16, Bank = Shade + 16, BankPatterns = 19, Rush = Bank + BankPatterns,
             TreeCount = 6, TreeSlices = 9, Root = 7, Snag = Rush + RushCount,
             TreeShade = Snag + TreeCount * TreeSlices, Planks = TreeShade + 6,
-            Mire = Planks + 16, WaterPatterns = 12, Spent = Mire + WaterPatterns * 16;
+            WalkPatterns = 5, Mire = Planks + WalkPatterns*16, WaterPatterns = 12, Spent = Mire + WaterPatterns * 16;
         private const int Ripple = Spent + 16, W = 16, H = 24, Columns = 32;
         internal const int Footing = Ripple + WaterPatterns * 3, Glimmer = Footing + 1,
             ReedSkirts = 6, Lamp = Glimmer + 9 * ReedSkirts;
@@ -171,7 +171,7 @@ namespace CavesOfOoo.Rendering
                     }
                 }
                 for (int i=0;i<RushCount;i++) { Start(Rush+i,i); Reeds(i); }
-                for (int i=0;i<8;i++) { Start(Bank+i,i); Peat(i); }
+                for (int i=0;i<BankPatterns;i++) { Start(Bank+i,i); Peat(i); }
                 PeatWorksFigures.Draw(pixels,Width,page + Traveler,0,0);
                 PeatWorksFigures.Draw(pixels,Width,page + Toad,1,0);
                 PeatWorksFigures.Draw(pixels,Width,page + Snake,2,0);
@@ -209,7 +209,16 @@ namespace CavesOfOoo.Rendering
                 }
                 for (int connections=0;connections<16;connections++)
                 {
-                    Start(Planks+connections,connections); Walk(connections);
+                    for(int strip=0;strip<WalkPatterns;strip++)
+                    {
+                        Start(Planks+16*strip+connections,strip*47+connections);
+                        Walk(connections,strip);
+                        if(connections is 2 or 8 or 10)
+                        {
+                            Start(EdgeStrip(strip,connections),strip*47+connections);
+                            Walk(connections,strip,true);
+                        }
+                    }
                     Start(Spent+connections,connections); Pool(connections,true,connections);
                     for (int v=0;v<WaterPatterns;v++)
                     {
@@ -292,40 +301,39 @@ namespace CavesOfOoo.Rendering
 
             private void Peat(int v)
             {
-                Rect(0,0,W,H,soil[1]);
+                // Broad beds of peat sag independently of the grassy lip. Sample
+                // the same point at the right of one slice and left of the next.
                 for(int x=0;x<W;x++)
                 {
-                    int seam= (x+v*2)%13<3 ? 1 : 0;
-                    for(int y=6;y<H;y++)
+                    int i=v*(W-1)+x;
+                    float t=i*(Mathf.PI*2/(BankPatterns*(W-1)));
+                    int lip=6+Mathf.RoundToInt(1.6f*Mathf.Sin(3*t)+1.3f*Mathf.Cos(5*t)
+                        +.9f*Mathf.Sin(11*t)+.65f*Mathf.Cos(23*t));
+                    int sag=Mathf.RoundToInt(Mathf.Sin(5*t)+.65f*Mathf.Cos(13*t));
+                    for(int y=0;y<H;y++)
                     {
-                        int d=y+seam;
-                        int tone=d<10?0:d<12?2:d<15?3:d<17?1:d<20?2:d<22?1:0;
-                        if(N(7)==0)tone++;
-                        Dot(x,y,soil[tone]);
+                        int h=y-sag;
+                        int earth=h<11?0:h<13?2:h<16?3:h<18?1:h<20?2:1;
+                        int pigment=y<lip-3?g[3]:y==lip-3?g[5]:y<lip?g[1]
+                            :y>=22?soil[0]:soil[earth];
+                        Dot(x,y,pigment);
                     }
-                    float angle = (v + x / (float)W) * Mathf.PI / 4;
-                    int lip = 6 + Mathf.RoundToInt(2f * Mathf.Sin(2 * angle)
-                        + 1.4f * Mathf.Cos(3 * angle)) + N(2);
-                    Rect(x,0,1,lip,g[3]);
-                    Rect(x,lip-2,1,3,g[1]);
-                    Rect(x,lip-3,1,2,g[5]);
-                    if(N(3)!=0)Dot(x,lip-3,g[6]);
-                    if(N(3)==0)Rect(x,lip-2,1,3+N(4),g[2]);
-                    if(N(6)==0)
+                    if(x==0 || x==W-1) continue;
+                    if (N(3)!=0) Dot(x,lip-3,g[6]);
+                    if (N(3)==0) Rect(x,lip-2,1,2+N(4),g[2]);
+                    if (N(7)==0)
                     {
                         int end=Math.Min(21,lip+4+N(10));
-                        Stroke(x,lip-1,x-2,end,soil[4]);
+                        Stroke(x,lip-1,Math.Max(1,x-2),end,soil[4]);
                         Stroke(x,lip-1,x,lip+3,soil[5]);
-                        if(end>13)Stroke(x,lip+3,x-4,end-2,soil[4]);
+                        if(end>13) Stroke(x,lip+3,Math.Max(1,x-4),end-2,soil[4]);
                     }
+                    if(N(3)==0) Dot(x,13+N(7),soil[2+N(2)]);
                 }
-                if (v==2 || v==4 || v==7)
-                {
-                    Moss(5+N(7),6+N(3),4);
-                    Span(3,19,5,soil[3]);Span(4,18,3,soil[4]);
-                }
-                Span(3+N(7),14,3,soil[4]);
-                Span(N(9),20,3,soil[3]);
+                if (v is 1 or 2 or 6 or 11 or 15 or 18)
+                    Moss(6+N(4),6+N(3),3);
+                Span(2+N(9),13+N(3),2+N(3),soil[4]);
+                Span(1+N(10),20,3,soil[3]);
             }
 
             // A low, continuous margin. Sample each axis once per column
@@ -385,9 +393,9 @@ namespace CavesOfOoo.Rendering
                 }
                 // Small rafts of duckweed and isolated reflective stones break up
                 // the remaining long straight cuts. They carry no item silhouette.
-                if (variant%4==0 || (w || e) && variant%3==1)
+                if (variant is 1 or 2 or 7 || (w || e) && variant is 5 or 10)
                 {
-                    int x=w?6:e?9:4+N(8), y=s?15:n?10:12;
+                    int x=w?6:e?9:4+N(8), y=s?12+N(4):n?8+N(5):12;
                     for(int i=0;i<(w && e ? 2 : 4);i++)
                     {
                         int size=2+N(3);
@@ -396,7 +404,7 @@ namespace CavesOfOoo.Rendering
                         Span(a,b-1,size-1,g[5]);Dot(a,b-1,g[6]);
                     }
                 }
-                if (s && variant%3==2)
+                if (s && variant is 4 or 10)
                 {
                     int x=4+N(8),y=17+N(3);
                     Span(x-4,y,9,water[1]);Span(x-3,y-1,7,stone[1]);
@@ -405,38 +413,78 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            private void Walk(int mask)
+            // Saw a continuous run from one strip of timber. All cells in the
+            // same row share the board heights and edge colours. Only actual
+            // outer edges have rails. The different lengths break up the grid.
+            private void Walk(int mask,int strip=0,bool keepGrain=false)
             {
-                // Direction bits match the catalog's observed N/E/S/W connections.
-                bool ns=(mask&5)!=0, ew=(mask&10)!=0 || !ns;
-                if(ns)
+                bool n=(mask&1)!=0,e=(mask&2)!=0,s=(mask&4)!=0,w=(mask&8)!=0;
+                int top=n?0:3, bottom=s?H:20;
+                int core=dusk?0x684644:0x936440, light=dusk?0x936359:0xbe8d5d;
+                int dark=dusk?0x382a35:0x523929, wear=dusk?0x75504c:0xa3754f;
+                int shade=dusk?0x563740:0x805638;
+                // A narrow east-west run is laid crosswise. Wider decks
+                // share unbroken courses across all their internal seams.
+                if(!keepGrain && !n && !s && (e || w))
                 {
-                    int a=(mask&1)!=0?0:6, b=(mask&4)!=0?24:18;
-                    Rect(2,a,13,b-a,wood[0]);Rect(3,a,10,b-a,wood[1]);
-                    for(int y=a;y<b;y+=4)
+                    Rect(0,top,W,17,core);
+                    for(int x=0;x<W;x++)
                     {
-                        Rect(2,y,12,3,wood[3+N(2)]);Span(2,y,11,wood[5]);
-                        Span(5+N(5),y+1,2+N(2),wood[2]);Dot(3,y+1,Ink);Dot(12,y+1,Ink);
+                        int p=(strip*W+x)%17;
+                        int tone=p is 3 or 9 or 15 ? dark : p is 4 or 10 ? light : p<8 ? core : wear;
+                        if(x==0 || x==15) tone=core;
+                        Rect(x,5,1,13,tone);
+                        if(x==0 || x==15 || tone==dark) continue;
+                        int y=6+N(8);
+                        Rect(x,y,1,2+N(3),tone==light?wear:shade);
+                        if(p is 1 or 6 or 12) {Dot(x,6,dark); Dot(x,16,dark);}
+                    }
+                    Span(0,top,W,Ink);Span(0,4,W,light);Span(0,18,W,light);
+                    Span(0,19,W,dark);Span(0,20,W,shade);Span(0,21,W,Ink);Span(0,22,W,Ink,96);
+                    if(!w) Rail(0,1);
+                    if(!e) Rail(15,-1);
+                    return;
+                }
+                // Keep the end pixels on either axis free of knots and fasteners.
+                for(int y=top;y<bottom;y++)
+                {
+                    int course=(strip*H+y)%29;
+                    bool joint=course is 3 or 9 or 16 or 21 or 27;
+                    bool lip=course is 4 or 10 or 17 or 22 or 28;
+                    int tone=joint?dark:lip?light:course<3 || course>16 && course<21?wear:core;
+                    if(y==0 || y==H-1) tone=core;
+                    Span(0,y,W,tone);
+                    if(y==0 || y==H-1 || joint) continue;
+                    int grain=2+N(8);
+                    Span(grain,y,2+N(4),lip?wear:N(3)==0?shade:wear);
+                    if(N(7)==0) Dot(1+N(14),y,light);
+                }
+                if(!n) { Span(0,top,W,Ink);Span(0,top+1,W,light); }
+                if(!s)
+                {
+                    Span(0,bottom-1,W,dark);Span(0,bottom,W,shade);
+                    Span(0,bottom+1,W,Ink);Span(0,bottom+2,W,Ink,96);
+                }
+                if(!w) Rail(0,1);
+                if(!e) Rail(15,-1);
+                void Rail(int x,int dx)
+                {
+                    int end=s?H:bottom+2;
+                    Rect(x,top,1,end-top,Ink);
+                    Rect(x+dx,top,1,end-top,light);
+                    Rect(x+2*dx,top,1,end-top,dark);
+                    int pin=x+3*dx;
+                    for(int y=top+3;y<bottom-1;y++)
+                        if ((strip*H+y)%7==2) Dot(pin,y,dark);
+                    if(!n || !s || strip==(x==0?1:3))
+                    {
+                        int at=!n?top+2:!s?bottom-5:9;
+                        int l=x==0?0:12;
+                        Rect(l,at,4,4,Ink);
+                        Span(l,at+1,4,Patina);Span(l,at+2,4,0x175351);
+                        Dot(l+1,at+1,0x80baa0);
                     }
                 }
-                if(ew)
-                {
-                    int a=(mask&8)!=0?0:ns?2:1, b=(mask&2)!=0?16:ns?14:15;
-                    Rect(a,5,b-a,15,wood[0]);Rect(a,6,b-a,11,wood[2]);
-                    Span(a,18,b-a,wood[2]);
-                    for(int x=a;x<b;x+=4)
-                    {
-                        int width=Math.Min(b-x,3);
-                        Rect(x,6,width,11,wood[3+N(2)]);Rect(x,6,1,10,wood[5]);
-                        Rect(x+1,9+N(3),1,3,wood[3]);
-                        Dot(x+1,7,Ink);Dot(x+1,15,Ink);Span(x,17,width,wood[1]);
-                    }
-                }
-                if(mask==10 || mask==5)return;
-                int post=(mask&8)==0?1:11;
-                Rect(post,3,4,7,Ink);
-                Rect(post+1,3,2,6,wood[3]); Span(post,3,4,wood[6]);
-                Span(post,6,4,0x59b597);Span(post+1,7,3,0x236359);
             }
 
             private void Moss(int x,int y,int size)

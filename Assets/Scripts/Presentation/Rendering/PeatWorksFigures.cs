@@ -242,7 +242,8 @@ namespace CavesOfOoo.Rendering
 
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
-        internal const int ResidentCount = Herbalist-Watch+1;
+        private const int Reader=Herbalist+1, Sorter=Reader+1;
+        internal const int ResidentCount = Sorter-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -279,7 +280,8 @@ namespace CavesOfOoo.Rendering
         {
             bool quay = zone?.ZoneID==SumpholdCompositionPlan.ZoneID;
             bool herbs=owner?.BlueprintName=="JungleHermit" && !quay && PeatWorksRelief.Supports(zone);
-            if ((!quay && !herbs && !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID))
+            bool camp=zone?.ZoneID is DrownedLedgerCompositionPlan.ZoneID or PeatWorksRelief.QuietDoor;
+            if ((!quay && !herbs && !camp && !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID))
                 || owner==null || !owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
                 || owner.SpatialZone != zone
                 || owner.GetPart<RenderPart>() is not { Visible:true } render
@@ -287,6 +289,21 @@ namespace CavesOfOoo.Rendering
                 || !string.IsNullOrEmpty(render.VisualVariant) || !string.IsNullOrEmpty(render.GlyphVariants)
                 || owner.GetPart<PhysicsPart>() is not { Takeable:false, InInventory:null, Equipped:null } physics
                 || physics.ParentEntity!=owner) return 0;
+            if (camp && !herbs)
+            {
+                if (render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor)) return 0;
+                if ((owner.BlueprintName,render.ColorString) is ("Innkeeper","&B") or ("VillageChild","&Y"))
+                    return TownBody(owner,render);
+                if (zone.ZoneID==PeatWorksRelief.QuietDoor || render.RenderString!="@") return 0;
+                return (owner.BlueprintName,render.ColorString) switch
+                {
+                    ("RecensionScribe","&c") => Reader,
+                    ("CurationSorter","&C") => Sorter,
+                    ("Scribe" or "Elder","&M") or ("Villager","&g") or ("Merchant","&W")
+                        or ("Quartermaster","&Y") => TownBody(owner,render),
+                    _ => 0
+                };
+            }
             if (render.RenderString=="@")
             {
                 if (herbs) return render.ColorString=="&G" && render.RenderLayer==10 ? Herbalist : 0;
@@ -338,7 +355,8 @@ namespace CavesOfOoo.Rendering
                     pixels[(bottom+23-y)*width+left+x]=Ink(c);
             }
             var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer,
-                Dig=>Cutter, Shop=>Shopkeeper, Herbalist=>Gatherer, _=>HouseholdRows(body) };
+                Dig=>Cutter, Shop=>Shopkeeper, Herbalist=>Gatherer, Reader=>Copyist, Sorter=>Custodian,
+                _=>HouseholdRows(body) };
             for(int row=0;row<rows.Length;row++)
             {
                 int y=row+(body==1 || body==2 ? 23-rows.Length : 0);
@@ -421,6 +439,8 @@ namespace CavesOfOoo.Rendering
             Build(5,"Merchant");
             BuildHouseholds();
             Build(Herbalist-Watch+1,"JungleHermit");
+            Build(Reader-Watch+1,"RecensionScribe");
+            Build(Sorter-Watch+1,"CurationSorter");
         }
 
         private void Build(int row,string name)

@@ -25,7 +25,14 @@ namespace CavesOfOoo.Rendering
         public bool TryResolve(Entity e, int x, int y, out Tile tile)
         {
             tile = null;
-            if (disposed || !HasKnownRole(e) || e.HasTag("Creature") || e.HasTag("Player")
+            if (disposed || !CanonicalCloth(e)) return false;
+            tile = e.BlueprintName=="TentWall" ? (((x+y)&1)==0 ? wallA : wallB) : pole;
+            return tile != null;
+        }
+
+        internal static bool CanonicalCloth(Entity e)
+        {
+            if (!HasKnownRole(e) || e.HasTag("Creature") || e.HasTag("Player")
                 || e.HasTag("Item") || e.GetStat("Hitpoints") != null || ForeignMeaning(e)) return false;
             bool wall = e.BlueprintName == "TentWall";
             var r = Owned<RenderPart>(e); var p = Owned<PhysicsPart>(e);
@@ -44,15 +51,13 @@ namespace CavesOfOoo.Rendering
                     || d.Gone || d.Indestructible || d.HP <= 0 || d.HP > d.MaxHP || d.MaxHP != 8
                     || d.Hardness != 0 || !string.IsNullOrEmpty(d.WreckageBlueprint) || t == null
                     || float.IsNaN(t.Temperature) || float.IsInfinity(t.Temperature)) return false;
-                tile = ((x + y) & 1) == 0 ? wallA : wallB;
             }
             else
             {
                 if (e.HasTag("Terrain") || !e.HasTag("Furniture") || e.HasPart<MaterialPart>()
                     || e.HasPart<DestructiblePart>() || e.HasPart<ThermalPart>()) return false;
-                tile = pole;
             }
-            return tile != null;
+            return true;
         }
         static bool ForeignMeaning(Entity e)
             => e.HasPart<BrainPart>() || e.HasPart<Body>() || e.HasPart<TraderPart>()

@@ -9,7 +9,7 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
-        [TestCase("Overworld.16.4.0")] [TestCase("Overworld.16.1.0")]
+        [TestCase(Ledger)] [TestCase("Overworld.16.4.0")] [TestCase("Overworld.16.1.0")]
         [TestCase("Overworld.16.6.0")] [TestCase("Overworld.15.6.0")]
         [TestCase("Overworld.15.7.0")] [TestCase("Overworld.16.7.0")] [TestCase("Overworld.17.7.0")]
         [TestCase("Overworld.16.5.1")] [TestCase("Overworld.16.5.2")] [TestCase("Overworld.16.5.3")]

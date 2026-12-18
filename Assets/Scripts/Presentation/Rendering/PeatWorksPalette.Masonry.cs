@@ -145,7 +145,7 @@ namespace CavesOfOoo.Rendering
             {
                 bool north=(mask&1)!=0, east=(mask&2)!=0, south=(mask&4)!=0, west=(mask&8)!=0;
                 bool post = !east || !west;
-                int lip = south ? H : post ? 10 : 8;
+                int lip = south ? H : 8;
                 Rect(0,0,W,H,Ink);
                 // Broad sandstone caps continue into a return. Cut ends expose
                 // the darker vertical courses and a projecting foundation.
@@ -212,9 +212,9 @@ namespace CavesOfOoo.Rendering
                         Span(at-1,21,6,stone[4]); Span(at-1,22,6,stone[2]);
                     }
                 }
-                if (variant!=0 && variant!=5)
+                if (variant==1 || variant==4 || variant==7)
                 {
-                    int x=3+N(10), y=south ? 4+N(14) : lip-3;
+                    int x=5+N(6), y=south ? 5+N(12) : lip-3;
                     int width=1+N(4);
                     for (int j=-width;j<=width;j++)
                     {
@@ -226,6 +226,66 @@ namespace CavesOfOoo.Rendering
                         Dot(x+j,y-height,g[5+N(2)]);
                         if (fall>4) Dot(x+j,y+fall-2,g[4]);
                     }
+                }
+                Bond(mask,variant,false);
+            }
+
+            // Let some capstones straddle the grid. Put the joint partway
+            // along the cap instead of carrying it through every course.
+            void Bond(int mask,int variant,bool quay)
+            {
+                int[] rock=quay?Sandstone:stone;
+                bool n=(mask&1)!=0,e=(mask&2)!=0,s=(mask&4)!=0,w=(mask&8)!=0;
+                int high=rock[quay?6:5], top=rock[4], shade=rock[2];
+                if(e || w)
+                {
+                    int join=4+(variant*3)%9;
+                    if(!s && w && e && (variant&1)==0)
+                    {
+                        Span(join,1,1,shade);
+                        Rect(join,2,1,5,shade);
+                        Rect(join+1,2,1,4,top);
+                    }
+                    if(w) Edge(0);
+                    if(e) Edge(15);
+                }
+                if(n) Cap(0);
+                if(s) Cap(23);
+
+                void Edge(int x)
+                {
+                    Dot(x,0,n?top:rock[0]); Dot(x,1,n?top:high);
+                    Rect(x,2,1,5,top);
+                    Dot(x,7,high);
+                    if(s)
+                    {
+                        for(int y=8;y<H;y++) Dot(x,y,y%8==0?shade:top);
+                        return;
+                    }
+                    if(quay)
+                    {
+                        Dot(x,8,Ink);
+                        for(int y=9;y<21;y++) Dot(x,y,((y-9)%4) switch
+                        {
+                            0=>rock[3],3=>Ink,_=>rock[2]
+                        });
+                        Dot(x,21,shade);
+                    }
+                    else
+                    {
+                        Dot(x,8,shade);Dot(x,9,rock[1]);Dot(x,10,Ink);
+                        for(int y=11;y<21;y++) Dot(x,y,((y-11)%5) switch
+                        {
+                            0=>rock[3],4=>Ink,_=>rock[2]
+                        });
+                        Dot(x,21,shade);Dot(x,22,rock[1]);
+                    }
+                }
+                void Cap(int y)
+                {
+                    Span(0,y,W,top);
+                    if(!w) { Dot(0,y,rock[0]);Dot(1,y,high); }
+                    if(!e) { Dot(14,y,shade);Dot(15,y,rock[0]); }
                 }
             }
         }

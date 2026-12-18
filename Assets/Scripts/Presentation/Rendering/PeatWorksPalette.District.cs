@@ -12,7 +12,12 @@ namespace CavesOfOoo.Rendering
         internal const int Cot = Dressing+2, Seat = Cot+1;
         private const int Steps = Seat+1, Inlay = Steps+TrackVariants, Weave = Inlay+5*4;
         internal const int Residents = Weave+5*3;
-        private const int DistrictEnd = SpireEnd;
+        private const int Crosscut = LedgerEnd, DistrictEnd = Crosscut + WalkPatterns*3;
+
+        // Three possible horizontal ends at a sight boundary. They keep
+        // the wider deck's grain but still cap every undisclosed side.
+        private static int EdgeStrip(int row,int mask)
+            => Crosscut + (row%WalkPatterns)*3 + (mask==2 ? 0 : mask==8 ? 1 : 2);
 
         internal static int Turf(string id,int x,int y)
             => id==SoddenDistrictPlan.WorksZoneID || PeatWorksRelief.IsCopse(id) ? GrassFrame(x,y)
@@ -53,16 +58,21 @@ namespace CavesOfOoo.Rendering
 
         // Permanent paint on the watched stretch. This says nothing about
         // whether the watcher is present or the traveler has paid.
-        internal static int BoardFrame(string id,int x,int y,int mask)
+        internal static int BoardFrame(string id,int x,int y,int mask,bool keepGrain=false)
         {
             if (id==SoddenDistrictPlan.CrossingZoneID && y==3 && x>=35 && x<=45) return Ribbon+mask;
             if (id==PeatWorksRelief.Spivenor ||
                 SoddenCompositionPlan.IsWildernessZone(id) && FormationSelector.For(BiomeType.Sodden,id)==Formation.Causeway)
                 return Deck+16*(x%DeckVariants)+mask;
-            return Planks+mask;
+            // A detached board has no run direction. Use its original
+            // single cap on either side of a break, also under a traveler.
+            if(mask==0) return Planks;
+            if(keepGrain) return EdgeStrip(y,mask);
+            int strip=(mask&5)==0?x:y;
+            return Planks+(strip%WalkPatterns)*16+mask;
         }
         internal static int BankFrame(string id,int x,int y)
-            => id==SoddenDistrictPlan.CrossingZoneID ? Spine+(y&7) : Bank+(x&7);
+            => id==SoddenDistrictPlan.CrossingZoneID ? Spine+(y&7) : Bank+x%BankPatterns;
 
         internal static int WallFace(string id,int x,int y,int mask)
         {
@@ -145,6 +155,7 @@ namespace CavesOfOoo.Rendering
                 DrawVines();
                 DrawDeck();
                 DrawSpire();
+                DrawLedger();
                 for (int i=0;i<PeatWorksFigures.ResidentCount;i++)
                     PeatWorksFigures.Draw(pixels,Width,page+Residents+i,PeatWorksFigures.Watch+i,0);
             }
@@ -295,16 +306,17 @@ namespace CavesOfOoo.Rendering
             {
                 for(int y=0;y<H;y++)
                 {
-                    int rim=8+N(3);
-                    Span(0,y,W,soil[0]); Span(1,y,13,soil[2+N(2)]);
-                    Span(2,y,rim-2,g[3+N(2)]);
+                    float t=(variant*(H-1)+y)*(UnityEngine.Mathf.PI/92f);
+                    int rim=8+UnityEngine.Mathf.RoundToInt(1.5f*UnityEngine.Mathf.Sin(t*3)+UnityEngine.Mathf.Cos(t*7));
+                    Span(0,y,W,soil[0]); Span(1,y,13,soil[2]);
+                    Span(2,y,rim-2,g[3]);
                     Span(rim,y,3,soil[4]); Dot(rim+3,y,soil[1]);
                     Dot(1,y,g[6]); Dot(15,y,water[2]);
-                    if (N(3)==0) Span(rim,y,5,soil[1]);
+                    if (y>0 && y<H-1 && N(3)==0) Span(rim,y,5,soil[1]);
                 }
                 for (int i=0;i<7;i++)
                 {
-                    int x=3+N(5),y=N(H);
+                    int x=3+N(5),y=4+N(H-5);
                     Span(x,y,3,g[1]); Stroke(x,y-1,x-2,y-3,g[5]);
                 }
                 if (variant%3==0) { Span(5,8,4,stone[1]); Span(6,7,3,stone[4]); }

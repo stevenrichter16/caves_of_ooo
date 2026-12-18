@@ -15,7 +15,7 @@ namespace CavesOfOoo.Rendering
                 for (int mask=0;mask<16;mask++)
                 {
                     Start(Rim+16*i+mask,103+i);
-                    Escarpment(mask);
+                    Escarpment(mask,i);
                 }
                 for (int i=0;i<8;i++)
                 {
@@ -33,7 +33,7 @@ namespace CavesOfOoo.Rendering
 
             // Exposed ledges have a broken, pale upper shelf over dark vertical
             // fissures. Matched profiles at joined ends carry the strata across.
-            void Escarpment(int mask)
+            void Escarpment(int mask,int variant)
             {
                 bool north=(mask&1)!=0,east=(mask&2)!=0,south=(mask&4)!=0,west=(mask&8)!=0;
                 if (!south) Shadow();
@@ -86,10 +86,41 @@ namespace CavesOfOoo.Rendering
                 }
                 if (!south)
                 {
-                    int root=cleft-1;
-                    Stroke(root,8,root-1,13,Lichen[2],2);
-                    Stroke(root-1,13,root,15+N(5),Lichen[0]);
-                    Stroke(root-1,9,root-2,12,Lichen[5]);
+                    if(variant is 0 or 3)
+                    {
+                        int root=cleft-1;
+                        Stroke(root,8,root-1,13,Lichen[2],2);
+                        Stroke(root-1,13,root,15+N(5),Lichen[0]);
+                        Stroke(root-1,9,root-2,12,Lichen[5]);
+                    }
+                }
+                // Carry the ledge over the old cell ends. Only exposed rock
+                // has a dark edge or a shadow. Let the fissures fall inside it.
+                if(east) Face(15);
+                if(west) Face(0);
+                if(north) Ridge(0);
+                if(south) Ridge(23);
+
+                void Face(int x)
+                {
+                    if(!north)
+                    {
+                        for(int y=0;y<3;y++) Dot(x,y,Ink,0);
+                        Dot(x,3,stone[0]);Dot(x,4,Lichen[4]);Dot(x,5,Lichen[2]);
+                    }
+                    int start=north?0:6;
+                    Rect(x,start,1,(south?H:10)-start,stone[3]);
+                    if(south) return;
+                    Dot(x,10,stone[4]);Dot(x,11,stone[1]);
+                    Rect(x,12,1,6,stone[2]);Dot(x,16,stone[3]);
+                    Rect(x,18,1,3,stone[1]);Dot(x,21,stone[0]);
+                    Dot(x,22,Ink,120); Dot(x,23,Ink,45);
+                }
+                void Ridge(int y)
+                {
+                    Span(0,y,W,stone[3]);
+                    if(!west) { Span(0,y,2,stone[0]);Dot(2,y,stone[2]);Dot(3,y,stone[4]); }
+                    if(!east) { Dot(11,y,stone[4]);Dot(12,y,stone[1]);Dot(13,y,stone[2]);Span(14,y,2,stone[0]); }
                 }
             }
 
