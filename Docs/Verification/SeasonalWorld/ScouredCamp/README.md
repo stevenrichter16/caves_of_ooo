@@ -73,3 +73,9 @@ Separately, `driftCalm` crossed the exposure boundary in one wait at 80 cells an
 ### Tests
 
 The first five [new checks](../../../../Assets/Tests/EditMode/Presentation/Rendering/ScouredCampTests.cs) failed on the earlier game. The first live pass exposed duplicated menu copy and a box-like silhouette. The second pass separated the scattered fragments and shortened the text. Removing the jar after collection also exposed an eviction bug in the first draft. The shared sand check fixed that case. All 51 focused cases passed, including all nine new ones. The hand-only path without a scraper was checked in a native test. The real traveler had a scraper in the pack even when choosing the later hand action.
+
+### Brine warning uncovered by the broader run
+
+The broad run on the flask changes (`driftWide`) passed 2,346 of 2,348. Both failures involved the missing or malformed brine artwork at Overworld.0.8.0. Replacing the flask changes in the isolated copy with the versions from 4d7d1fea0 reproduced exactly those two failures in 224 checks (`driftParent`). The Grovelands use the shared relief renderer for the canopy, but skip the Sodden bank pass. The renderer had treated that canopy support as proof it could suppress the separate liquid warning.
+
+The [bank check](../../../../Assets/Scripts/Presentation/Rendering/PeatWorksRelief.Bank.cs) now requires support for the Sodden pass. `driftSodden` passed both failures and all nine flask tests. It recorded 1,198 passes, zero failures and three inconclusive regional lookup allocation measurements. The counter missed the positive control. Across the broad and follow-up runs, taking the last result per case name gives 3,299 passes and three inconclusive cases. The fallback check submitted tiles in Unity tests. The foreground trips used normal art and preceded this separate fallback fix.

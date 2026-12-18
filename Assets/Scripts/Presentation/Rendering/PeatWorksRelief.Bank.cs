@@ -33,7 +33,7 @@ namespace CavesOfOoo.Rendering
 
         internal static bool ShowsBankLiquid(Zone zone,int x,int y,in FlatPixelGreyboxCell flat)
             => !flat.Remembered && (flat.Owner?.BlueprintName is "BrinePool" or "PeatBog")
-                && Supports(zone)
+                && SupportsSodden(zone)
                 && BankBody(zone,x,y,flat.Owner).HasValue && ReferenceEquals(VisibleSource(zone,x,y),flat.Owner);
 
         static int? JoinedBank(Zone zone,int x,int y,Entity owner)

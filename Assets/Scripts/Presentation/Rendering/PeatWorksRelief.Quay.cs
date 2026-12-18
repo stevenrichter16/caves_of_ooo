@@ -10,8 +10,12 @@ namespace CavesOfOoo.Rendering
 
         // A saved lair, renamed site or stale zone must keep the original renderer.
         internal static bool Supports(Zone zone)
+            => FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone) || SupportsSodden(zone);
+
+        // The Grovelands use the woodland canopy pass. They never draw
+        // the Sodden bank tiles that can stand in for a liquid mark.
+        private static bool SupportsSodden(Zone zone)
         {
-            if (FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)) return true;
             if (zone?.ZoneID==Ledger)
             {
                 if (!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return false;
