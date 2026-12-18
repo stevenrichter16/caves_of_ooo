@@ -28,7 +28,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 03 GTTTTTggSSSSSDDDDDDD
 04 GTTTTGggSSSSSDDDDDDD
 05 GgTTTTggSSSSSSDDDDDD
-06 GGGGGGGSSSSSSSSSDDDD
+06 GGGgGGgSSSSSSSSSDDDD
 07 GGGTGGSSSSSSsSSDDDDD
 08 GGGGGSSSSSSSSSSDDDDD
 09 OOOGSSSSSSSSSSSSDDDD
@@ -47,7 +47,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 ## Review queue
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
-- **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Visit Morrowfast and Cinderhold in person. Keep the orchard shade, vine gaps and usable water clear.
+- **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Walk Morrowfast and Cinderhold from the surveyed arrivals. Keep the orchard shade, vine gaps and usable water clear.
 - **Sodden**. Recheck vine runs, boardwalk joins, peat edges, shallow pools and rainy settlement silhouettes.
 - **Beating**. Recheck sand steps, salt pans, protected sites and sun-bleached paths around camps.
 - **Overwrit**. Use faint traces and restrained contrast while keeping threats legible. Read the lore first.
@@ -106,3 +106,11 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - In real play, crossed the shallows, spoke to a tendril, fought a sari-snake, broke through shelves and vines, and harvested Choir iron. Reopened a private old save and a second F5 save in the fen. The same 1,520 survey rows survived Continue at the second location. The player's save and the existing Canopy app were left alone.
 - The initial 747 checks passed. A real hit revealed a stale damaged shelf. The follow-up passed 383 overlapping checks. A new strike showed the split at 4 of 8 HP. No zone redraw or fog upload during 508 idle frames beside the speaking tendril. Five circuits measured 4.80 and 4.39 ms average paint time with the same full and local counts. Moving creatures differed. Keep profiling returns from inventory.
 - Next inspect town paths and local workshop and building details at Morrowfast and Cinderhold. Preserve the protected grove at (1,6). Keep alternate layout mockups out of the generator pending review.
+
+### December 18 • Grovelands layouts and town arrivals
+
+[Four proposed layouts beside the original chunks](Verification/WorldVisualPass/GrovelandsLayouts/README.md)
+
+- Counted 16 of 400 surface addresses sampled, including 13 of 43 Grovelands. The two new samples were controlled arrivals at Morrowfast (3,6) and Cinderhold (6,6). Both still show older ground and building shapes, broad empty streets and simpler figures. Cinderhold has an obvious letter near the north side of the crossing. Inspect its owner before replacing it. No town art or layouts changed.
+- Four exploratory alternatives at (7,3), (7,4), (6,5) and (6,2) keep the object counts, water counts and four approaches. These are private arrangements in the running game. World generation is unchanged. Do not count moved props as new playtest coverage. The revised fen, broken shelves and grove merit a closer look. The field still needs a stronger identity.
+- Next, compare Morrowfast and Cinderhold at walking scale, especially roof and wall joins, the approach to each workshop and the difference between residents and fittings. Use distinct local materials. Keep the proposals separate from changes to production art.
