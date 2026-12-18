@@ -1700,7 +1700,7 @@ namespace CavesOfOoo.Rendering
                             kind = FlatPixelGreyboxKind.Ground; native = false; staticMemoryGround = true;
                             ground = FlatPixelGreyboxGround.Ground;
                         }
-                        else
+                        if (groveWall != null)
                         {
                             foreground = groveWall; foregroundColor = tint;
                             kind = FlatPixelGreyboxKind.Wall; native = true;

@@ -124,7 +124,8 @@ namespace CavesOfOoo.Tests
                 int tick = i * RegionalWeather.WindowTicks;
                 var weather = RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion);
                 StringAssert.Contains(weather.Raining ? "Rain" : "Dry", Read(tick));
-                StringAssert.EndsWith("Season " + (weather.Season + 1), Read(tick));
+                StringAssert.EndsWith(new[] {"Flourishing", "High Sun", "Gathering", "Stillness"}[weather.Season], Read(tick));
+                Assert.LessOrEqual(Read(tick).Length, 28, "Keep the longest name on the weather line.");
             }
             zone = Attach("Overworld.16.7.1");
             Assert.AreEqual("TIME Bright", Read(0));

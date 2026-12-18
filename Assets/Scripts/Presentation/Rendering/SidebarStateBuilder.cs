@@ -231,7 +231,7 @@ namespace CavesOfOoo.Rendering
             string band = WorldClock.BandName(WorldClock.GetBand(tick), WorldMap.GetDepth(zone?.ZoneID));
             var weather = RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion);
             if (!weather.Valid) return "TIME " + band;
-            return "TIME " + band + (weather.Raining ? "  Rain" : "  Dry") + "  Season " + (weather.Season + 1);
+            return "TIME " + band + (weather.Raining ? " Rain " : " Dry ") + weather.SeasonName;
         }
 
         public static SidebarSnapshot Build(

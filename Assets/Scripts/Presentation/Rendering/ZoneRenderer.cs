@@ -906,11 +906,22 @@ namespace CavesOfOoo.Rendering
             bool posy = zone?.ZoneID == BiomeCropPlacement.PosyOutskirts;
             bool gleaners = zone?.ZoneID == GleanersDistrict.SurfaceID;
             bool brineRim = zone?.ZoneID == BrineRimStockPart.Site;
-            if (!allotment && !posy && !gleaners && !brineRim && zone?.ZoneID != SpreadExplorationWorksites.NorthWorksZoneID) return;
+            bool grove = GrovelandsCompositionPlan.IsWildernessZone(zone?.ZoneID);
+            if (!grove && !allotment && !posy && !gleaners && !brineRim && zone?.ZoneID != SpreadExplorationWorksites.NorthWorksZoneID) return;
             int tick = WorldClock.CurrentTick;
             int previousTick = _fieldOpportunityPaintTick;
             if (tick == previousTick) return;
             _fieldOpportunityPaintTick = tick;
+            if (grove)
+            {
+                // Compare whole seasons, including a jump into the next year's Gathering.
+                int span = RegionalWeather.WindowTicks * RegionalWeather.WindowsPerSeason;
+                if (previousTick < 0 || previousTick / span != tick / span)
+                    foreach (var tree in zone.GetReadOnlyEntitiesWithPart<FruitingBoughPart>())
+                        if (zone.GetEntityCell(tree) is { Explored: true, IsVisible: true } branch)
+                            MarkCellDirty(branch, "Fruit season");
+                return;
+            }
             if (brineRim)
             {
                 // Scraping and local changes already dirty their cells. Only

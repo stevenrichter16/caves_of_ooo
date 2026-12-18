@@ -26,13 +26,18 @@ namespace CavesOfOoo.Tests
         {
             var owner=Add(name);zone.GetCell(X,Y).IsVisible=false;var first=View();bool floor=name=="Grass";
             var tile=floor?first.GroundTile:first.ForegroundTile;NativeTile(tile,ResourceFor(name));
+            if (!floor)
+            {
+                NativeTile(first.GroundTile,ForestGround);
+                Assert.AreEqual(new Color(.35f,.35f,.35f,1),first.GroundColor);
+            }
             owner.GetPart<PhysicsPart>().Solid=!owner.GetPart<PhysicsPart>().Solid;
             if(owner.GetPart<DestructiblePart>() is DestructiblePart d)d.HP=0;
             if(owner.GetPart<ThermalPart>() is ThermalPart t)t.Temperature=1000;
             zone.TileState.AddHeat(X,Y,3);zone.TileState.AddCharge(X,Y,2);zone.TileState.WriteResidue(X,Y,"embers",4);
             Add("VineWall",X+1,Y);Add("VineWall",X,Y+1);Add("Player");
             var after=View();Assert.AreSame(owner,after.Owner);Assert.AreSame(tile,floor?after.GroundTile:after.ForegroundTile);
-            Assert.AreEqual(first.GroundColor,after.GroundColor);Assert.AreEqual(first.ForegroundColor,after.ForegroundColor);
+            Assert.AreSame(first.GroundTile,after.GroundTile);Assert.AreEqual(first.GroundColor,after.GroundColor);Assert.AreEqual(first.ForegroundColor,after.ForegroundColor);
         }
         [TestCase("unexplored")][TestCase("hidden-render")][TestCase("visual-id")]
         [TestCase("glyph")][TestCase("crop")][TestCase("takeable")][TestCase("stale")][TestCase("site")]

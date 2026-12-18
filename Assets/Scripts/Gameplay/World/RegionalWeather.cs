@@ -17,6 +17,10 @@ namespace CavesOfOoo.Core
             public readonly bool Valid, Raining;
             public readonly int Window, Season;
             public readonly long UntilTick;
+            public string SeasonName => !Valid ? "" : Season switch
+            {
+                0 => "Flourishing", 1 => "High Sun", 2 => "Gathering", 3 => "Stillness", _ => ""
+            };
             internal Observation(int window, bool raining)
             { Valid = true; Window = window; Season = window % CycleWindows / WindowsPerSeason; Raining = raining; UntilTick = ((long)window + 1) * WindowTicks; }
         }

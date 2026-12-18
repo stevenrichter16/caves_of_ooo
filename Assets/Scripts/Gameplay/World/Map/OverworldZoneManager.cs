@@ -1280,6 +1280,7 @@ namespace CavesOfOoo.Core
             && !CurationIntakePart.Retain(this,zoneID) && !RepairCultivationSite.Retain(this,zoneID)
             && !BiomeCropPlacement.Retain(this,zoneID) && !SecondExplorationSites.Retain(this,zoneID)
             && !InstallationMarkerPart.Retain(this,zoneID) && !CausewaySteamSeam.Retain(this,zoneID)
+            && !FruitingBoughPart.Retain(this,zoneID)
             && !(CachedZones.TryGetValue(zoneID, out var fishingZone) && FishPond.RetainsStock(fishingZone, WorldClock.CurrentTick))
             && !SillSettlingPocket.Retain(this,zoneID) && !CropRain.Retain(this,zoneID)
             && !(zoneID == BrineRimStockPart.Site && CachedZones.TryGetValue(zoneID, out var brineRim)
@@ -1297,7 +1298,9 @@ namespace CavesOfOoo.Core
             AreaCompositionScope.Attach(zone, WorldMap);
             ReferenceGladePlan.Attach(zone, WorldMap,
                 zone.ZoneID==ReferenceGladePlan.ZoneID&&ReferenceGladeBuilder.SupportsContent(Factory));
+            bool firstVisit = WorldLocationContext.For(zone) != this;
             WorldLocationContext.Attach(zone, this);
+            if (firstVisit) FruitingBoughPart.Bind(this,zone);
             RestoredPlaceRestPart.BindGantry(zone);
         }
 

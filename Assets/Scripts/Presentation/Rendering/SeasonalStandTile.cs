@@ -9,12 +9,14 @@ namespace CavesOfOoo.Rendering
     {
         internal Sprite[] breeze;
         internal float speed;
+        internal bool once;
 
         public override bool GetTileAnimationData(Vector3Int position, ITilemap map, ref TileAnimationData data)
         {
             if (breeze == null) return false;
             data.animatedSprites = breeze;
             data.animationSpeed = speed;
+            if (once) data.flags = TileAnimationFlags.LoopOnce;
             data.animationStartTime = 0;
             return true;
         }

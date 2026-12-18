@@ -1197,7 +1197,13 @@ namespace CavesOfOoo.Core
             var zones = state.ZoneManager?.CachedZones;
             if (zones != null)
             {
-                foreach (var kvp in zones) kvp.Value.RebuildEntityCellsFromCells();
+                foreach (var zone in zones.Values)
+                {
+                    zone.RebuildEntityCellsFromCells();
+                    // The first attach precedes entity body hydration. A saved grove
+                    // can already be on screen when Continue returns, with no re-entry.
+                    FruitingBoughPart.Bind(state.ZoneManager, zone);
+                }
                 LocalPeople.Restore(state.ZoneManager, state.World);
                 // Continue can open directly beside a buyer without passing through
                 // zone-entry restock. Restore the local orders without rotating stock.

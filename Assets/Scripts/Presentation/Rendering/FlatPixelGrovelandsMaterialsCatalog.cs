@@ -126,6 +126,9 @@ namespace CavesOfOoo.Rendering
                     || !string.IsNullOrEmpty(render.GlyphVariants) || !Material(owner, "Plant")
                     || Owned<DestructiblePart>(owner) == null) return false;
                 wallTile = sill == null ? null : sill[0];
+                // The transparent gaps in a remembered vine need the same dim
+                // forest backing as the other memories. Never sample its live floor.
+                if (wallTile != null && forest != null) groundTile = forest[VariantAt(x, y)];
             }
             return groundTile != null || wallTile != null;
         }
@@ -133,6 +136,11 @@ namespace CavesOfOoo.Rendering
         {
             tile = null;
             if (!ReadyCell(zone, x, y, out var cell) || !Selected(zone, x, y, owner)) return false;
+            if (IsWildApple(owner, zone))
+            {
+                tile = AppleTile(owner, cell);
+                return true;
+            }
             if (owner.BlueprintName == "MirrorMucilagePool")
             {
                 if (!TryMucilageOwner(zone, x, y, out var pool, out _) || pool != owner) return false;
@@ -150,7 +158,9 @@ namespace CavesOfOoo.Rendering
                     if (VineAt(zone, x, y + 1)) frame |= 4;
                     if (VineAt(zone, x - 1, y)) frame |= 8;
                     tile = sill[frame]; break;
-                case "Tree": tile = vegetation == null ? null : vegetation[0]; break;
+                case "Tree":
+                    tile = CrownTile(owner, zone) ?? (vegetation == null ? null : vegetation[0]);
+                    break;
                 case "Bush": tile = opening == null ? null : opening[5]; break;
                 default: tile = materials == null ? null : materials[frame]; break;
             }
@@ -481,6 +491,7 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             if (disposed) return; disposed = true;
+            DisposeWindfall();
             DestroyFrames(materials); DestroyFrames(sill); DestroyFrames(vegetation); DestroyFrames(opening); DestroyFrames(water);
             DestroyFrames(forest); DestroyFrames(fenSurface); DestroyFrames(mucilage);
         }
