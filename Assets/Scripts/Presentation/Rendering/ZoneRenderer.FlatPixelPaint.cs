@@ -62,7 +62,7 @@ namespace CavesOfOoo.Rendering
             var tint = !flat.Remembered && flat.Owner != null
                 ? ResolveRenderColor(flat.Owner, flat.Owner.GetPart<RenderPart>(), x, y, out nativeColorCue, flat.PreserveAuthoredNativeColor)
                 : ApplyFlatLighting(flat.ForegroundColor, x, y);
-            _envSpriteRenderer.RecordFlatPaint(CurrentZone, x, y, flat, tint, nativeColorCue);
+            _envSpriteRenderer.RecordFlatPaint(CurrentZone, x, y, flat, tint, nativeColorCue, pool);
             _tilemap.SetTile(position, flat.ForegroundTile);
             _tilemap.SetTileFlags(position, TileFlags.None);
             var foreground = flat.NativeForeground ? (flat.PreserveRenderColorCue ? nativeColorCue : flat.ForegroundColor) : tint;

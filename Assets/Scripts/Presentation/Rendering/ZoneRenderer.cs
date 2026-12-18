@@ -826,6 +826,11 @@ namespace CavesOfOoo.Rendering
                 _sidebarRenderer?.Invalidate();
                 if (CurrentZone == null) return;
                 if (x < 0 || y < 0 || x >= Zone.Width || y >= Zone.Height) return;
+                // A targeted reader can still depend on a coating's exact
+                // duration. Never cancel pending work or another dirty cause.
+                if (!_fullDirty && source=="TileState" && FlatPixelModeActive && _envSpriteRenderer!=null
+                    && !(_worldCursorState is { Active:true } cursor && cursor.X==x && cursor.Y==y)
+                    && _envSpriteRenderer.RetainsBrine(CurrentZone,x,y)) return;
                 _dirtyCells.Add(EncodeCellKey(x, y));
             }
         }

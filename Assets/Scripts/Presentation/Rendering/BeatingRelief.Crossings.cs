@@ -45,9 +45,19 @@ namespace CavesOfOoo.Rendering
             return value;
         }
 
+        // A harvestable plate can sit on the same chalk sheet as bare salt.
+        // Only the edge is shared. The plate retains its crystals and identity.
+        bool GroundMeets(Zone z,int x,int y,int kind)
+        {
+            int floor=Floor(z,x,y);
+            if(kind is Plate or ChalkBed)
+                return floor==ChalkBed || (floor<0 && Meets(z,x,y,Plate));
+            return floor==kind;
+        }
+
         int GroundShape(Zone z,int x,int y,int kind) => Join(kind,x,y,
-            (Floor(z,x,y-1)==kind?1:0)|(Floor(z,x+1,y)==kind?2:0)
-            |(Floor(z,x,y+1)==kind?4:0)|(Floor(z,x-1,y)==kind?8:0));
+            (GroundMeets(z,x,y-1,kind)?1:0)|(GroundMeets(z,x+1,y,kind)?2:0)
+            |(GroundMeets(z,x,y+1,kind)?4:0)|(GroundMeets(z,x-1,y,kind)?8:0));
 
         void DrawCrossings()
         {

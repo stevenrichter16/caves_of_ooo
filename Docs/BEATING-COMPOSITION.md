@@ -4,7 +4,7 @@
 
 ## The abandoned counters, December 17
 
-[Weathered masonry, opening the strongbox and reading the Brine Lens](Verification/BeatingRelief/OuterFlats/README.md)
+The mineral plates and the chalk below them share a continuous shoreline. Crystals identify the exposed rim. Water stays visible beneath a traveler, creature or dropped item. An isolated seep has a softened edge while the large basins retain their stepped corners. [Playtest comparisons and limits](Verification/BeatingRelief/OuterFlats/README.md)
 
 ## The end of the supply road, December 17
 

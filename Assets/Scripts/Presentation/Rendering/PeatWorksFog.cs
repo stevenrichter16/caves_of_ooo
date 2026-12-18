@@ -138,11 +138,15 @@ namespace CavesOfOoo.Rendering
 
         private int Connections(int x, int y, SeenTerrain surface)
         {
+            // Shared mineral edges use only the last disclosed material.
+            bool mineral=flats!=null && surface is SeenTerrain.SaltPlate or SeenTerrain.SaltFlat;
+            bool Joined(SeenTerrain other)=>other==surface ||
+                (mineral && other is SeenTerrain.SaltPlate or SeenTerrain.SaltFlat);
             int i = y * Zone.Width + x, mask = 0;
-            if (y > 0 && surfaces[i-Zone.Width] == surface) mask |= 1;
-            if (x+1 < Zone.Width && surfaces[i+1] == surface) mask |= 2;
-            if (y+1 < Zone.Height && surfaces[i+Zone.Width] == surface) mask |= 4;
-            if (x > 0 && surfaces[i-1] == surface) mask |= 8;
+            if (y > 0 && Joined(surfaces[i-Zone.Width])) mask |= 1;
+            if (x+1 < Zone.Width && Joined(surfaces[i+1])) mask |= 2;
+            if (y+1 < Zone.Height && Joined(surfaces[i+Zone.Width])) mask |= 4;
+            if (x > 0 && Joined(surfaces[i-1])) mask |= 8;
             return mask;
         }
 

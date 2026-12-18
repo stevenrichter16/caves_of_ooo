@@ -51,8 +51,8 @@ namespace CavesOfOoo.Rendering
                 case "DuneCrest" when FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0:
                     return Get(Shape(z,x,y,Crest));
                 case "BrinePool":
-                    int f=FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,z.TileState.Get(x,y),x,y);
-                    return f is >=20 and <28 ? Get(Shape(z,x,y,f<24?Pool:Film)) : null;
+                    int style=BrineStyle(z,x,y,e);
+                    return style>=0 ? Get(Shape(z,x,y,style)) : null;
                 case "TarSeep":
                     int tar=FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,z.TileState.Get(x,y),x,y);
                     return tar<0?null:Get(Join(tar==0?Seep:Trace,x,y,0));

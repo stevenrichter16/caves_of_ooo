@@ -142,27 +142,68 @@ namespace CavesOfOoo.Rendering
 
         void Salt(int mask,int v)
         {
+            // A thin scatter of grains gathers into pale fractured plates.
+            // Keep most of the brightness for the exposed crystal faces.
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)
             {
-                int edge=Margin(mask,x,y);
-                int d=edge-((x*7+y*3+v)%5==0?1:0)-N(3);
-                if(d<0) {Dot(x,y,N(3)==0?0xc38d5c:0xb47b4d);continue;}
-                int c=d==0 ? 0xcf9b6d : d==1 ? 0xe3b885 : N(9)==0 ? 0xf2dba6 : 0xeed09c;
-                if(d>1 && (x*3+y+v*3)%27<2 && N(3)!=0) c=0xd5b285;
-                Dot(x,y,c);
+                int edge=Margin(mask,x,y),ripple=(3*x+2*y+v*9)%31;
+                int blend=Math.Clamp(edge*15+N(32)-3+(ripple<9?7:0),0,100);
+                int c=Mix(0xb47b4d,0xe2c58d,blend);
+                int fault=y-(6+v*3)+(x<6?x/2:3-(x-6)/3);
+                int cut=fault==0 && x>1 && x<14 ? -21 : fault==-1 && x>2 && x<12 ? 10 : 0;
+                Dot(x,y,Tone(c,N(9)-4+(cut+(ripple<7?5:0))*blend/100));
             }
-            for(int i=0;i<6;i++)
+            for(int i=0;i<5;i++)
             {
-                int x=2+N(11),y=3+N(18);
-                if(Margin(mask,x,y)<3) continue;
-                Bar(x,y,1+N(3),0xffedbc);
-                Dot(x+1,y+1,0xe3bc87);
+                int x=3+N(9),y=4+N(16);
+                if(Margin(mask,x,y)<3)continue;
+                Bar(x,y+1,2,0xc59e74);
+                Bar(x,y,2+N(2),0xffedbc);
+                Dot(x+1,y-1,Chalk);
             }
+        }
+
+        // Wind-scoured seeps occupy part of a single square. Larger basins
+        // still share their full edge and keep the stepped waterline.
+        void SeepWater(int v,bool film)
+        {
+            for(int y=0;y<H;y++)
+            {
+                int shift=(v==1?2:v==2?-2:0);
+                int depth=Math.Abs(2*y-23+shift);
+                int bend=((y/4+v)%4)-2;
+                int left=1+Math.Max(0,depth-10)/3+(bend==1?1:0);
+                int right=14-Math.Max(0,depth-11)/3-(bend<0?1:0);
+                for(int x=0;x<W;x++)
+                {
+                    int margin=Math.Min(Math.Min(x-left,right-x),(18-depth)>>1);
+                    int color=margin switch
+                    {
+                        <-2=>Tone(0xb47b4d,N(9)-4),
+                        -2=>N(3)==0?0xc39161:0xb98051,
+                        -1=>N(4)==0?0xeaca92:0xc7a06e,
+                        0=>film?0x9a916e:0x59998c,
+                        1=>film?0x78877a:0x38817e,
+                        _=>film?0x6d7773:margin<4?0x256970:0x215e68
+                    };
+                    Dot(x,y,color);
+                }
+            }
+            int high=8+(v*5)%6;
+            Bar(4+v,high,5,film?0x9f9883:0x478c8c);
+            Bar(6,high+2,4,film?0x475c63:0x1b5662);
+            if(film)
+            {
+                Bar(4,16,4,0xada489);Bar(7,6,3,0xada489);
+                Bar(8,15,3,0x5a635c);
+            }
+            else Bar(5+v,high,2,0x8ac9ad);
         }
 
         void Water(int mask,int v,bool film)
         {
+            if(mask==0){SeepWater(v,film);return;}
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)
             {

@@ -9,6 +9,188 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase(OverworldZoneManager.AbandonedCounterZoneB,"Player")]
+        [TestCase(OverworldZoneManager.AbandonedCounterZoneA,"SariSnake")]
+        [TestCase(Lens,"Player")]
+        [TestCase(Lens,"Dagger")]
+        public void SaltShoreKeepsWaterBelowTravelersAndItems(string id,string bp)
+        {
+            zone=Attach(id);
+            Add("Sand");Add("Sand",X+1,Y);
+            var source=Add("BrinePool");
+            Add("BrinePool",X+1,Y);
+            using var p=new Paint(world,zone);p.Step();
+            var bank=p.At(X,Y);var other=p.At(X+1,Y);
+            Assert.True(DryArt(bank));Assert.True(DryArt(other));
+            var visitor=Add(bp);
+            p.Dirty(X,Y);p.Step();
+            Assert.AreSame(visitor,View().Owner);
+            Assert.AreSame(bank,p.GroundAt(X,Y),"brine survives underfoot");
+            Assert.AreSame(other,p.At(X+1,Y),"no false shoreline");
+            Assert.IsNull(p.MarkAt(X,Y));Assert.AreNotSame(bank,p.At(X,Y));
+            zone.TileState.AddCharge(X,Y,3);p.Step();
+            Assert.NotNull(p.MarkAt(X,Y));
+            zone.TileState.AddCharge(X,Y,-3);p.Step();
+            source.GetPart<RenderPart>().Visible=false;p.Dirty(X,Y);p.Step();
+            Assert.AreNotSame(bank,p.GroundAt(X,Y));
+            Assert.AreNotSame(other,p.At(X+1,Y));
+            Assert.NotNull(p.MarkAt(X,Y));
+            source.GetPart<RenderPart>().Visible=true;p.Dirty(X,Y);p.Step();
+            Assert.AreSame(bank,p.GroundAt(X,Y));
+            Assert.True(zone.RemoveEntity(visitor));
+            p.Dirty(X,Y);p.Step();
+            Assert.AreSame(bank,p.At(X,Y));
+            Assert.IsNull(p.MarkAt(X,Y));
+        }
+
+        [Test] public void SaltShoreRetiredMasonryReceivesTheSameLightAsOrdinaryStone()
+        {
+            zone=Attach(OverworldZoneManager.AbandonedCounterZoneA);
+            Add("Sand");Add("Sand",X+1,Y);
+            Add("SandstoneWall").Properties["SecondExploration.Stamp"]="AbandonedCounter";
+            Add("SandstoneWall",X+1,Y);
+            using var p=new Paint(world,zone);p.Step();
+            var page=Read(Read(p.Renderer,"_envSpriteRenderer"),"_beating");
+            Write(page,"light",new Color(.49f,.54f,.75f,1f));
+            Color Tint(int x)=>(Color)page.GetType().GetMethod("Tint",I).Invoke(page,new object[]{p.At(x,Y),Color.white});
+            Assert.AreNotEqual(Color.white,Tint(X+1));
+            Assert.AreEqual(Tint(X+1),Tint(X));
+        }
+
+        [TestCase(OverworldZoneManager.AbandonedCounterZoneB)]
+        [TestCase(Lens)]
+        public void SaltShoreRefreshingTheSameBrineOnlyRepaintsChangedSurfaces(string id)
+        {
+            zone=Attach(id);
+            for(int x=X;x<X+14;x++)
+            for(int y=Y;y<Y+5;y++){Add("Sand",x,y);Add("BrinePool",x,y);}
+            using var p=new Paint(world,zone);
+            p.Step();
+            var pool=zone.GetCell(X,Y).Objects.Single(e=>e.BlueprintName=="BrinePool");
+            var full=p.At(X,Y);
+            Assert.True(DryArt(full));
+            EnvironmentSpriteRenderer.Perf.Reset();
+            for(int i=0;i<3;i++)
+            {
+                ZoneTileStateSystem.SeedTerrainSources(zone);
+                zone.TileState.Tick();
+                p.Step();
+            }
+            long work=EnvironmentSpriteRenderer.Perf.CellsResolved;
+            TestContext.Out.WriteLine($"Three brine renewals, {work} cells, {EnvironmentSpriteRenderer.Perf.TilemapWrites} writes.");
+            Assert.Zero(work);
+            Assert.Zero(EnvironmentSpriteRenderer.Perf.TilemapWrites);
+            Assert.Zero(EnvironmentSpriteRenderer.Perf.FogUploads);
+            Assert.AreEqual(ZoneTileState.Permanent,zone.TileState.Get(X,Y).Coatings.Single().Turns);
+            pool.GetPart<LiquidPoolPart>().Volume=0;
+            ZoneTileStateSystem.SeedTerrainSources(zone);
+            p.Step();
+            Assert.AreNotSame(full,p.At(X,Y));
+            Assert.Less(EnvironmentSpriteRenderer.Perf.CellsResolved,32);
+            Assert.Zero(EnvironmentSpriteRenderer.Perf.FullPasses);
+            zone.TileState.AddCharge(X,Y,2);p.Step();
+            Assert.NotNull(p.MarkAt(X,Y));
+            zone.TileState.Tick();p.Step();Assert.NotNull(p.MarkAt(X,Y));
+            zone.TileState.Tick();p.Step();Assert.IsNull(p.MarkAt(X,Y));
+            Assert.True(zone.TileState.RemoveCoating(X,Y,"brine"));
+            p.Step();
+            Assert.False(DryArt(p.At(X,Y)));
+            ZoneTileStateSystem.SeedTerrainSources(zone);p.Step();
+            Assert.True(DryArt(p.At(X,Y)));
+            zone.TileState.WriteCoating(X,Y,"oil",2);p.Step();
+            Assert.NotNull(p.MarkAt(X,Y));
+        }
+
+        [TestCase(OverworldZoneManager.AbandonedCounterZoneA)]
+        [TestCase(OverworldZoneManager.AbandonedCounterZoneB)]
+        [TestCase(Lens)]
+        public void SaltShorePlainBrineHasNoSecondWaveButHazardsAndFallbackKeepTheirMarks(string id)
+        {
+            zone=Attach(id);
+            Add("Sand");
+            var e=Add("BrinePool");
+            using var p=new Paint(world,zone);
+            p.Step();
+            var full=p.At(X,Y);
+            Assert.True(DryArt(full));
+            Assert.IsNull(p.MarkAt(X,Y),"duplicate blue glyph over visible brine");
+            e.GetPart<LiquidPoolPart>().Volume=0;
+            p.Dirty(X,Y);p.Step();
+            Assert.True(DryArt(p.At(X,Y)));Assert.AreNotSame(full,p.At(X,Y));
+            Assert.IsNull(p.MarkAt(X,Y));
+            zone.TileState.AddCharge(X,Y,4);
+            p.Dirty(X,Y);p.Step();
+            Assert.NotNull(p.MarkAt(X,Y),"charged water needs its own warning");
+            zone.TileState.AddCharge(X,Y,-4);
+            var render=e.GetPart<RenderPart>();
+            render.VisualID="foreign";
+            p.Dirty(X,Y);p.Step();
+            Assert.False(DryArt(p.At(X,Y)));
+            Assert.NotNull(p.MarkAt(X,Y),"no replacement art");
+            render.VisualID=null;
+            zone.TileState.WriteCoating(X,Y,"oil",5);
+            p.Dirty(X,Y);p.Step();
+            Assert.NotNull(p.MarkAt(X,Y),"mixed coating");
+            zone.GetCell(X,Y).IsVisible=false;
+            p.Dirty(X,Y);p.Step();
+            Assert.IsNull(p.MarkAt(X,Y),"concealed");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void SaltShoreChalkAndCrustMeetWithoutLosingTheirDistinctMaterials(bool crustFirst)
+        {
+            zone=Attach(Lens);
+            Add("Sand").SetIntProperty(BeatingPassageBuilder.Surface,(int)BeatingSurface.Chalk);
+            if(crustFirst)Add("SaltCrust");
+            using var p=new Paint(world,zone);
+            p.Step();
+            var single=p.GroundAt(X,Y);
+            Add("Sand",X+1,Y).SetIntProperty(BeatingPassageBuilder.Surface,(int)BeatingSurface.Chalk);
+            if(!crustFirst)Add("SaltCrust",X+1,Y);
+            p.Dirty(X+1,Y);p.Step();
+            var joined=p.GroundAt(X,Y);
+            Assert.AreNotSame(single,joined,"no sand gutter between the two kinds of salt");
+            var field=typeof(Zone).GetField("LastSeenTerrain",I);
+            string Material(int dx)=>((System.Array)field.GetValue(zone)).GetValue(Y*Zone.Width+X+dx).ToString();
+            Assert.AreEqual("SaltPlate",Material(crustFirst?0:1));
+            Assert.AreEqual("SaltFlat",Material(crustFirst?1:0));
+            var other=zone.GetCell(X+1,Y);
+            other.IsVisible=false;p.Dirty(X+1,Y);p.Step();
+            Assert.AreSame(single,p.GroundAt(X,Y));
+            other.IsVisible=true;p.Dirty(X+1,Y);p.Step();
+            Assert.AreSame(joined,p.GroundAt(X,Y));
+        }
+
+        [Test] public void SaltShoreSingleSeepsHaveBroadShallowMarginsWithDifferentContours()
+        {
+            zone=Attach(OverworldZoneManager.AbandonedCounterZoneB);
+            for(int x=6;x<48;x+=2){Add("Sand",x,Y);Add("BrinePool",x,Y);}
+            using var p=new Paint(world,zone);p.Step();
+            var sheet=Read(Read(p.Renderer,"_envSpriteRenderer"),"_beating");
+            var pixels=(Color32[])Read(sheet,"pixels");
+            var contours=new HashSet<string>();
+            for(int x=6;x<48;x+=2)
+            {
+                var sprite=p.At(x,Y).sprite;
+                string outline="";int area=0;
+                for(int y=0;y<24;y++)
+                {
+                    int row=0;
+                    for(int i=0;i<16;i++)
+                    {
+                        var c=pixels[((int)sprite.rect.y+y)*sprite.texture.width+(int)sprite.rect.x+i];
+                        Assert.AreEqual(255,c.a);
+                        if(c.g>c.r && c.b>c.r){row|=1<<i;area++;}
+                    }
+                    outline+=row+",";
+                }
+                Assert.That(area,Is.InRange(140,245));
+                contours.Add(outline);
+            }
+            Assert.GreaterOrEqual(contours.Count,3,"a group of separate seeps should not all be identical");
+        }
+
         [TestCase("Sand",BeatingSurface.Sand,"Sand")]
         [TestCase("Sand",BeatingSurface.Track,"PackedTrail")]
         [TestCase("Sand",BeatingSurface.Clay,"DryClay")]

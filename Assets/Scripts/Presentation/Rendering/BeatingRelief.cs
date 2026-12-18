@@ -194,6 +194,51 @@ namespace CavesOfOoo.Rendering
                 _=>-1
             };
 
+        // The base canvas asks before Begin, including on first entry. Use the
+        // same physical pool check for its coating, the shore and the water
+        // beneath a visitor. The visitor still owns the foreground and actions.
+        internal static bool ShowsBrine(Zone z,int x,int y,in FlatPixelGreyboxCell flat)
+        {
+            if(flat.Remembered || flat.Owner==null)return false;
+            if(flat.Owner.BlueprintName=="BrinePool")
+                return RetiredPost(z) && flat.ForegroundTile && BrineStyle(z,x,y,flat.Owner)>=0;
+            return CoveredBrine(z,x,y,flat.Owner)>=0 && flat.ForegroundTile
+                && (RetiredPost(z) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(z));
+        }
+
+        static int BrineStyle(Zone z,int x,int y,Entity e)
+        {
+            int frame=FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,z.TileState.Get(x,y),x,y);
+            return frame is >=20 and <24 ? Pool : frame is >=24 and <28 ? Film : -1;
+        }
+
+        static int CoveredBrine(Zone z,int x,int y,Entity visitor)
+        {
+            if(visitor==null || !FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(z.TileState.Get(x,y))
+                || !(visitor.HasTag("Player") || visitor.HasTag("Creature") || visitor.HasTag("Item"))
+                || PeatWorksRelief.VisibleSource(z,x,y)!=visitor)return -1;
+            var cell=z.GetCell(x,y);
+            Entity pool=null;
+            bool sand=false;
+            foreach(var e in cell.Occupants)
+            {
+                if(e==visitor || !FlatPixelFallbackCatalog.CurrentOwner(z,cell,e,out _))continue;
+                if(e.BlueprintName=="BrinePool")
+                {
+                    if(pool!=null)return -1;
+                    pool=e;
+                }
+                else if(e.HasPart<LiquidPoolPart>())return -1;
+                else if(e.HasTag("Terrain"))
+                {
+                    if(sand || e.BlueprintName!="Sand" || !FlatPixelBeatingMaterialsCatalog.OrdinaryGround(e))return -1;
+                    sand=true;
+                }
+            }
+            // With no unambiguous ground, keep the ordinary coating warning.
+            return sand && pool!=null ? BrineStyle(z,x,y,pool) : -1;
+        }
+
         // Neighbor masks often ask the same question from four directions.
         // Cache both matches and misses, scoped to a single repaint. No
         // entity or state references survive it. Every edge family is > 0.
@@ -226,9 +271,7 @@ namespace CavesOfOoo.Rendering
             if (style is Seep or Slick or Trace) return Oil(e,state)==style;
             if (style==Plate)
                 return (state==null || state.IsEmpty) && SaltUnderfoot(z,x,y);
-            if (e.BlueprintName!="BrinePool") return false;
-            int index=FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,state,x,y);
-            return style==Pool ? index is >=20 and <24 : index is >=24 and <28;
+            return style==(e.BlueprintName=="BrinePool" ? BrineStyle(z,x,y,e) : CoveredBrine(z,x,y,e));
         }
 
         int Shape(Zone z,int x,int y,int style)
@@ -371,8 +414,15 @@ namespace CavesOfOoo.Rendering
                         Road=>SeenTerrain.Paving, Court=>SeenTerrain.Court, _=>SeenTerrain.Unknown
                     };
                 }
-                else ground=Get(floorStyle==Plate ? Shape(zone,x,y,Plate) : SandAt(x,y));
+                else ground=Get(floorStyle==Plate ? GroundShape(zone,x,y,Plate) : SandAt(x,y));
                 tint=bare || (abandoned && flat.AmbientBackdrop) ? light : tint*light;
+            }
+            int water=flat.Owner?.BlueprintName=="BrinePool" ? -1 : CoveredBrine(zone,x,y,flat.Owner);
+            if(water>=0 && flat.ForegroundTile)
+            {
+                ground=Get(Shape(zone,x,y,water));
+                kind=SeenTerrain.SaltWater;
+                tint=light;
             }
             if (body)
             {
@@ -389,7 +439,7 @@ namespace CavesOfOoo.Rendering
         {
             if (!t || !t.sprite || t==tiles[Hood]) return color;
             var source=t.sprite.texture;
-            return source==page || source==crossings || source==encampments || source==frontier ? color*light : color;
+            return source==page || source==crossings || source==encampments || source==frontier || source==retreat ? color*light : color;
         }
     }
 }
