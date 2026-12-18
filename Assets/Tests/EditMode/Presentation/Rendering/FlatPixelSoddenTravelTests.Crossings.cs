@@ -9,6 +9,40 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [Test] public void CrossingCountryDuneLipsStayLevelAcrossAFullRun()
+        {
+            zone=Attach("Overworld.19.14.0");
+            for(int x=20;x<34;x++)
+            for(int y=8;y<=9;y++)
+            {
+                Add("Sand",x,y);
+                Add("DuneCrest",x,y);
+            }
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            // The same CPU copy supplies remembered terrain. Read it at the
+            // rectangles actually submitted for the front and interior rows.
+            var page=Read(Read(paint.Renderer,"_envSpriteRenderer"),"_beating");
+            var pixels=(Color32[])Read(page,"pixels");
+            for(int x=21;x<33;x++)
+            {
+                var front=paint.At(x,9);
+                var back=paint.At(x,8);
+                Assert.True(DryArt(front) && DryArt(back));
+                int width=front.sprite.texture.width;
+                var lip=front.sprite.rect;
+                var top=back.sprite.rect;
+                for(int i=0;i<16;i++)
+                {
+                    int start=(int)lip.y*width+(int)lip.x+i;
+                    Assert.Less(pixels[start+10*width].g,150,$"Face at {x}.{i}");
+                    Assert.Greater(pixels[start+11*width].g,190,$"Lip at {x}.{i}");
+                    // The darkest wind stroke is 0x9a minus four levels of grain.
+                    Assert.GreaterOrEqual(pixels[(int)top.y*width+(int)top.x+i].g,150,"Internal seam");
+                }
+            }
+        }
+
         [TestCase("Overworld.8.17.0")] [TestCase("Overworld.9.16.0")]
         [TestCase("Overworld.19.12.0")] [TestCase("Overworld.19.13.0")]
         [TestCase("Overworld.19.14.0")] [TestCase(Lens)]

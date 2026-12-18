@@ -209,14 +209,13 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        // Long oblique ripples cross the high sand. The lee slope
-        // belongs only to an exposed edge of the real dune footprint.
+        // Wind marks stay on the top surface. Every exposed south edge
+        // meets the same level rim, including at the ends of a run.
         void Dune(int mask,int v)
         {
             for(int x=0;x<W;x++)
             {
                 double wave=(v*W+x)*Math.PI*2/(W*DuneSpan);
-                int swell=(int)Math.Round(3*Math.Sin(wave)+1.65*Math.Cos(wave*3)+Math.Sin(wave*5));
                 int wind=(int)(6*Math.Sin(2*wave)+2*Math.Sin(5*wave));
                 int drag=(int)(2*Math.Sin(wave*3)+Math.Sin(wave*8));
                 int side=Math.Min((mask&8)==0?x:32,(mask&2)==0?15-x:32);
@@ -225,7 +224,7 @@ namespace CavesOfOoo.Rendering
                     int south=(mask&4)!=0?32:23-y;
                     int north=(mask&1)!=0?32:y;
                     int foot=Margin(mask,x,y);
-                    int span=11+swell;
+                    const int span=11;
                     int up=south-span;
                     int ripple=(y+24+wind)%24;
                     int sunset=up<0 ? Mix(0xb87446,0x994839,100*(up+span)/span) : 0;

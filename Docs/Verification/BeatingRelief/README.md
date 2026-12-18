@@ -93,3 +93,9 @@ After the broad run only tests changed. Two stale assertions expected brush to h
 The new checks include generation on three seeds with different upstream random streams, preservation of previous objects and access, one-time placement, visible and hidden neighbors, removal, liquid supply, mixed coatings, overlays, texture reuse and cleanup.
 
 Private evidence in `SoddenShale20261217` includes `Passages.html` with 11 comparisons and 22 embedded originals, `ridge-report.txt`, `country-final.xml`, `country-joins.xml`, the pre-change captures, and the six final sessions `ridge`, `ridgeBack`, `sunPeak`, `windPeak`, `lensEdit` and `windEdit`. Named sites and interiors remain a separate review.
+
+### Straight sand platforms, December 17
+
+[Same Dune Belt arrival before and after](LevelSand.png). The front edge now has a constant eleven-pixel face. Wind marks remain on top. No changes to placement, movement or saved data. The new twelve-tile render check failed on the old face at cell 21, column 0.
+
+Isolated foreground players in SoddenShale20261217, world 65 at 19,14, tick 2720. The ridge and ridgeLevel arrivals matched on every survey and surface record. Moving west into a sky-sari dive and a snake counterattack opened a level announcement, so that attempt did not save. A separate east walk (ledgeMove to ledgeBack) continued at 42,12 on turn 2740 with all 2,598 survey entries, 1,221 surface records and the entire sampled 1040 by 600 map unchanged. Idle after Continue took 119 Unity frames with no world passes or fog uploads.
