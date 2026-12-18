@@ -289,7 +289,7 @@ namespace CavesOfOoo.Rendering
             => owner?.BlueprintName=="Tree" && !owner.HasPart<FruitingBoughPart>()
                 && ForegroundFrame(owner,zone,zone.GetCell(x,y),x,y)>=0;
 
-        static int ForegroundFrame(Entity owner, Zone zone, Cell cell, int x, int y)
+        internal static int ForegroundFrame(Entity owner, Zone zone, Cell cell, int x, int y)
         {
             if (!PlainOwner(owner) || HasForeignMeaning(owner)) return -1;
             var render = Owned<RenderPart>(owner); var physics = Owned<PhysicsPart>(owner);

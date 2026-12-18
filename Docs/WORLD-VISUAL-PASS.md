@@ -24,8 +24,8 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
    01234567890123456789
 00 GGGGGGGGSSSSSDDDDDDD
 01 GgTTTggSSSSSSDDDDDDD
-02 GTTTTTGSSSSSDDDDDDDD
-03 GTTTTTGGSSSSSDDDDDDD
+02 GTTTTTgSSSSSDDDDDDDD
+03 GTTTTTggSSSSSDDDDDDD
 04 GTTTTGGGSSSSSDDDDDDD
 05 GGTTTTGGSSSSSSDDDDDD
 06 GGGGGGGSSSSSSSSSDDDD
@@ -47,7 +47,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 ## Review queue
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
-- **Grovelands**. Follow the visible boundary from an orchard into the understory. Check the repeated grass tufts, thin vine barriers and floor around fruiting bodies. Preserve orchard shade and crown shapes.
+- **Grovelands**. Separate the sown rows and compost at (6,2) from wild growth, then the mycelial columns and seep at (6,3). Check red growth, sundews and planted rows in rain. Keep the orchard shade, vine gaps and usable water clear.
 - **Sodden**. Recheck vine runs, boardwalk joins, peat edges, shallow pools and rainy settlement silhouettes.
 - **Beating**. Recheck sand steps, salt pans, protected sites and sun-bleached paths around camps.
 - **Overwrit**. Use faint traces and restrained contrast while keeping threats legible. Read the lore first.
@@ -75,5 +75,14 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 
 - Seed 65 in (1,1), (5,1) and (6,1). Eight tree shapes, small crowns in crowded spaces and boughs that taper around actors and neighboring trunks. Keep the actual apple stage and dapple when a full canopy would break at fog. Here and in the Spread, join compatible shallow bog and brine surfaces. Keep the drinking seep separate.
 - The ordinary woodland selector starts with 37 candidate addresses. It excludes two named places, three mouths and the protected Woven Doll scene at (1,6), then checks current map and lair eligibility. No named or underground site is counted by this pass.
-- The most conspicuous remaining issue at (6,1) is the line of identical tiny grass tufts and isolated pieces of vine running through the trees. Look at the repeated purple caps, edges of the wet ground and the route across the grove at (5,1) as well. Keep the sparse central openings walkable. The orchard study does not cover settlements, deeper floors or all seasons.
-- In the same (1,1) fight, Continue and two separate pickups now reveal a venom gland, coiled snake, then bare grass. The before/after strip is in the study above. The final direct pickup still redraws the full view, unlike the incremental refresh after using the pile picker. No additional chunk credited.
+- The first comparison at (6,1) showed the line of identical tiny grass tufts and isolated pieces of vine running through the trees. Look at the repeated purple caps, edges of the wet ground and the route across the grove at (5,1) as well. Keep the sparse central openings walkable. The orchard study does not cover settlements, deeper floors or all seasons.
+- In the same (1,1) fight, Continue and two separate pickups now reveal a venom gland, coiled snake, then bare grass. The before/after strip is in the study above. At that point the direct pickup rebuilt the full view. The understory pass below revisits that cost. No additional chunk credited.
+
+### December 18 • Grovelands underfoot
+
+[Hedge, paths, rain, combat, Continue and performance](Verification/WorldVisualPass/Understory/README.md)
+
+- Nine of 400 surface chunks sampled so far, including six of the 43 Grovelands addresses. Seed 65 added (6,2), (6,3) and (7,3). Revisited (5,1), (6,1) and the pickup in (1,1). No new settlement, lair or depth credit.
+- Connected vine walls break open as the player cuts through. Ferns replace repeated tufts, violet shelves show their gills and worn soil follows the existing approaches. Mendleaf folds during exposed rain. A harvested plant stayed absent through Continue and a controlled weather change. No new travel, harvesting or weather rules.
+- Direct pickup still checks the whole view for changing visibility. Reusing unchanged ground cut recorded writes from 4,950 to 231 at (56,12) in (1,1). The timing did not improve. A bump attack, harvest and return from inventory still do substantial full work. Profile these cases before attempting further reuse.
+- The columns in (6,3) still read as stakes. Check the straight rows, bare seep and small red silhouettes before moving on to the Grovelands sites. Other phases of plant life, seasonal changes and most neighboring locations remain unsampled.

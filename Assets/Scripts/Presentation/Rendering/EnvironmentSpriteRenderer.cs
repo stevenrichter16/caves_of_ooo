@@ -554,6 +554,8 @@ namespace CavesOfOoo.Rendering
             {
                 owner.MarkDirty("PeatWorks.Light");
             }
+            if (_peatWorks!=null && _activeFog==_peatWorks.Fog)
+                _peatWorks.CheckGroveRain(zone,owner);
             _flatPixelGreybox?.ReconcileObservedOwners(zone, _flatStateDirty);
         }
 

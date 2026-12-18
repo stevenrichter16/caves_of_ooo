@@ -812,7 +812,8 @@ namespace CavesOfOoo.Rendering
                     // A paid world action can change visibility and geometry.
                     // Its full pass still checks every floor and final tint.
                     // Keep any stronger pending request for a clean canvas.
-                    if (source != "World.DeclaredAction") _groundResetRequired = true;
+                    if (source != "World.DeclaredAction" && source != "Inventory.Pickup")
+                        _groundResetRequired = true;
                 }
                 _sidebarRenderer?.Invalidate();
             }

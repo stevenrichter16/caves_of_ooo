@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
         internal const int LitFooting = Lamp + 9;
         internal const int Traveler = LitFooting + 1, Toad = Traveler + 1, Snake = Toad + 1;
         internal const int Rig = Snake + 1, FieldCase = Rig + 2, Locker = FieldCase + 2, Strainer = Locker + 1;
-        private const int Count = ((ProfileEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((FloorEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -109,6 +109,15 @@ namespace CavesOfOoo.Rendering
             else if((index>=Woodland && index<WoodlandEnd && (index<Broadleaf || (index-Broadleaf)%6<3))
                 || (index>=WindEnd && index<WindEnd+TrimStride))
                 tile=WindTile(index);
+            else if (index>=Fern && index<Sway)
+            {
+                var plant=ScriptableObject.CreateInstance<SeasonalStandTile>();
+                int off=page+Sway+index-Fern;
+                var rest=Frame(slot);
+                plant.breeze=new[]{rest,Frame(off),rest,Frame(off+16)};
+                plant.speed=index<HealingLeaf ? 2.1f+(index-Fern)*.09f : 1.7f;
+                tile=plant;
+            }
             else if(index>=Heads && index<Heads+FieldStride)
             {
                 var crop=ScriptableObject.CreateInstance<SeasonalStandTile>();
@@ -224,6 +233,7 @@ namespace CavesOfOoo.Rendering
                 DrawNursery();
                 DrawShelf();
                 DrawWoodland();
+                DrawUnderstory();
                 DrawMireRoots();
                 DrawBower();
                 DrawFields();

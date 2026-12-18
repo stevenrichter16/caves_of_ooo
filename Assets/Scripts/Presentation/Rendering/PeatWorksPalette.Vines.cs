@@ -55,6 +55,10 @@ namespace CavesOfOoo.Rendering
                     {
                         Start(VineSlot(mask,stage,b),mask+29*b);
                         Wattle(mask,stage,b);
+                        CutVine(stage);
+                        Start(Briar+VineSlot(mask,stage,b)-Hurdle,mask+29*b);
+                        LiveBraid((mask&1)!=0,(mask&2)!=0,(mask&4)!=0,(mask&8)!=0,b);
+                        CutVine(stage);
                     }
                 }
             }
@@ -165,6 +169,26 @@ namespace CavesOfOoo.Rendering
                     if(bend==1) Leaf(7,16,-1);
                 }
 
+                void Stump(int x)
+                {
+                    int y=stage<4?5:10;
+                    Rect(x-1,y,4,22-y,Ink);
+                    Rect(x,y+1,2,20-y,wood[2]);
+                    Stroke(x,y+1,x,18,wood[4]);
+                    Span(x,y+1,2,wood[6]);
+                    Stroke(x-1,16,x+2,13,g[4]);
+                }
+                void Leaf(int x,int y,int dir)
+                {
+                    Stroke(x,y+1,x+dir*3,y-2,g[0],2);
+                    Stroke(x,y,x+dir*3,y-3,g[4],2);
+                    Stroke(x+dir,y-2,x+dir*3,y-3,g[6]);
+                    Dot(x+dir*3,y-4,g[7]);
+                }
+            }
+
+            private void CutVine(int stage)
+            {
                 // Keep the last attached root across the gap. Cutting a
                 // vertical stem exposes its sides instead of a row of boxes.
                 if(stage>0)
@@ -184,23 +208,6 @@ namespace CavesOfOoo.Rendering
                         Dot(6,3+stage*2,wood[6]);
                     }
                     if(stage>=2) Stroke(10,13+stage,8,15+stage,wood[4]);
-                }
-
-                void Stump(int x)
-                {
-                    int y=stage<4?5:10;
-                    Rect(x-1,y,4,22-y,Ink);
-                    Rect(x,y+1,2,20-y,wood[2]);
-                    Stroke(x,y+1,x,18,wood[4]);
-                    Span(x,y+1,2,wood[6]);
-                    Stroke(x-1,16,x+2,13,g[4]);
-                }
-                void Leaf(int x,int y,int dir)
-                {
-                    Stroke(x,y+1,x+dir*3,y-2,g[0],2);
-                    Stroke(x,y,x+dir*3,y-3,g[4],2);
-                    Stroke(x+dir,y-2,x+dir*3,y-3,g[6]);
-                    Dot(x+dir*3,y-4,g[7]);
                 }
             }
         }

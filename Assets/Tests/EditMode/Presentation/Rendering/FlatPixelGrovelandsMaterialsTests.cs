@@ -460,11 +460,18 @@ namespace CavesOfOoo.Tests
             var grass=Add("Grass");var owner=Add("MycelialColumn");
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();NativeTile(paint.At(X,Y),Atlas);NativeTile(paint.GroundAt(X,Y),CurrentGroundResource);long full=EnvironmentSpriteRenderer.Perf.FullPasses;
+                paint.Step();
+                NativeTile(paint.At(X,Y),Atlas);
+                NativeTile(View().GroundTile,CurrentGroundResource);
+                var dry = paint.GroundAt(X,Y);
+                WoodlandSurface(dry);
+                long full=EnvironmentSpriteRenderer.Perf.FullPasses;
                 var previous=DestructionSystem.EntityFactoryRef;
                 try{DestructionSystem.EntityFactoryRef=content.Factory;Assert.AreEqual(DestroyVerdict.Destroyed,DestructionSystem.Damage(owner,999,null,zone));}
                 finally{DestructionSystem.EntityFactoryRef=previous;}
-                Assert.IsNull(zone.GetEntityCell(owner));Assert.False(Subject(owner));paint.Step();Assert.AreSame(grass,View().Owner);Assert.IsNull(paint.At(X,Y));NativeTile(paint.GroundAt(X,Y),CurrentGroundResource);
+                Assert.IsNull(zone.GetEntityCell(owner));Assert.False(Subject(owner));paint.Step();Assert.AreSame(grass,View().Owner);Assert.IsNull(paint.At(X,Y));
+                NativeTile(View().GroundTile,CurrentGroundResource);
+                Assert.AreSame(dry,paint.GroundAt(X,Y));
                 Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
             }
         }
@@ -535,11 +542,17 @@ namespace CavesOfOoo.Tests
             var grass = Add("Grass");
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); NativeTile(paint.GroundAt(X,Y), CurrentGroundResource); long full = EnvironmentSpriteRenderer.Perf.FullPasses;
+                paint.Step();
+                NativeTile(View().GroundTile,CurrentGroundResource);
+                var dry = paint.GroundAt(X,Y);
+                WoodlandSurface(dry);
+                long full = EnvironmentSpriteRenderer.Perf.FullPasses;
                 FenWater(); string state = zone.TileState.ToSaveString(); paint.Step(); NativeFenWater(mask: 15);
                 NativeTile(paint.GroundAt(X,Y), WaterGround); Assert.IsNull(paint.At(X,Y)); Assert.IsNull(paint.Mark);
                 Assert.AreSame(grass, View().Owner); Assert.AreEqual(state, zone.TileState.ToSaveString());
-                Assert.True(zone.TileState.RemoveCoating(X,Y,"water")); paint.Step(); NoFenWater(); NativeTile(paint.GroundAt(X,Y), CurrentGroundResource);
+                Assert.True(zone.TileState.RemoveCoating(X,Y,"water")); paint.Step(); NoFenWater();
+                NativeTile(View().GroundTile,CurrentGroundResource);
+                Assert.AreSame(dry,paint.GroundAt(X,Y));
                 Assert.IsNull(paint.Mark); Assert.IsNull(paint.At(X,Y)); Assert.AreEqual(full, EnvironmentSpriteRenderer.Perf.FullPasses);
             }
         }

@@ -509,7 +509,7 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        private static bool ValidWorksHarvest(Entity owner, string yield)
+        internal static bool ValidWorksHarvest(Entity owner, string yield)
         {
             if (!OrdinaryVegetation(owner, "", false)) return false;
             var harvest = Owned<HarvestablePart>(owner);

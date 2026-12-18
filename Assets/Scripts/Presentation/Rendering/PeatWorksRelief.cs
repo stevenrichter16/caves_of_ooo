@@ -57,6 +57,7 @@ namespace CavesOfOoo.Rendering
         {
             Array.Clear(sources, 0, sources.Length);
             if (!full) return;
+            mendleaf.Clear();
             int step = LightStep(WorldClock.CurrentTick);
             if (step == Step) return;
             Step = step;
@@ -96,7 +97,12 @@ namespace CavesOfOoo.Rendering
             fields=FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone);
             grove=FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone);
             if(fields)Array.Clear(fieldCells,0,fieldCells.Length);
-            if(grove)LeafCover.Project(zone,leafSlices);
+            if(grove)
+            {
+                PrepareGrove(zone);
+                RefreshRain(zone);
+                LeafCover.Project(zone,leafSlices);
+            }
             marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
             if (zone.ZoneID == Ledger)
@@ -238,7 +244,11 @@ namespace CavesOfOoo.Rendering
                 // Fog may remember terrain, never a tree, fruit or salvage.
                 Fog?.Observe(x,y,flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground
                     ? SeenTerrain.Grass : SeenTerrain.Unknown);
-                int slice=leafSlices[y*Zone.Width+x];
+                int key=y*Zone.Width+x;
+                if(mendleaf.Count!=0) mendleaf.Remove(key);
+                int slice=leafSlices[key];
+                if(slice==0 && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground)
+                    GroveGround(zone,x,y,flat.GroundTile,ref ground);
                 if(slice>0 && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground
                     && zone.TileState.Get(x,y) is not { IsEmpty:false })
                 {
@@ -253,7 +263,13 @@ namespace CavesOfOoo.Rendering
                     // An adjacent occupied tile keeps its own silhouette.
                     if(slice<=6 && (!front || slice==5))return;
                 }
-                if (front && flat.NativeForeground && flat.Owner?.BlueprintName=="Tree"
+                if (front && flat.Owner!=null && (flat.NativeForeground || flat.Owner.BlueprintName=="MendleafPlant")
+                    && GrovePlant(zone,x,y,flat.Owner) is int body)
+                {
+                    if(flat.Owner.BlueprintName=="MendleafPlant") mendleaf.Add(key);
+                    front=At(body);
+                }
+                else if (front && flat.NativeForeground && flat.Owner?.BlueprintName=="Tree"
                     && !flat.Owner.HasPart<FruitingBoughPart>())
                 {
                     front=At(SourceAt(zone,x,y).kind==Source.Crown ? PeatWorksPalette.GroveFrame(x,y)+4
@@ -634,6 +650,10 @@ namespace CavesOfOoo.Rendering
         internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y)
         {
             if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
+            if (grove && zone.ZoneID==gladeID && FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)
+                && (owner.BlueprintName=="MendleafPlant"
+                    || FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(owner,zone,zone.GetCell(x,y),x,y)>=0)
+                && GrovePlant(zone,x,y,owner) is int plant) return At(plant).sprite;
             if (FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone))
             {
                 if ((owner.BlueprintName is "BrinePool" or "PeatBog") && FieldPool(zone,x,y,owner) is int pool)
