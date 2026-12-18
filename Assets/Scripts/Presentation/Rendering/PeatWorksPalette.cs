@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
         internal const int LitFooting = Lamp + 9;
         internal const int Traveler = LitFooting + 1, Toad = Traveler + 1, Snake = Toad + 1;
         internal const int Rig = Snake + 1, FieldCase = Rig + 2, Locker = FieldCase + 2, Strainer = Locker + 1;
-        private const int Count = ((HarvestEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((RoadEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -255,6 +255,7 @@ namespace CavesOfOoo.Rendering
                 DrawMireRoots();
                 DrawBower();
                 DrawFields();
+                DrawOldRoad();
                 for (int i=0;i<MeadowCount;i++) { Start(Meadow+i,i); Grass(i); }
                 for (int i=0;i<FloorCount;i++) { Start(Paving+i,i); Flagstones(i); }
                 for (int mask=0;mask<16;mask++)

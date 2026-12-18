@@ -27,9 +27,9 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 02 gTTTTTgSSSSSDDDDDDDD
 03 gTTTTTggSSSSSDDDDDDD
 04 gTTTTGggSSSSSDDDDDDD
-05 ggTTTTggSSSSSSDDDDDD
+05 ggTTTTggSSSSSsDDDDDD
 06 GGGgGGgSSSSSSSSSDDDD
-07 GgGTgGSSSsSSsSSDDDDD
+07 GgGTgGSSssSSsSSDDDDD
 08 GGGGgSSSSSSSSSSDDDDD
 09 OOOGSSSsSSSSSSSSDDDD
 10 OOOOSSSsSSSSSSSSSDDD
@@ -46,7 +46,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 
 ## Review queue
 
-[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first six fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips and Hedgerow. The remaining proposals need their own comparisons.
+[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first seven fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips, Hedgerow and Old Road. The remaining proposals need their own comparisons.
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
 - **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Walk Morrowfast and Cinderhold from the surveyed arrivals. Keep the orchard shade, vine gaps and usable water clear.
@@ -211,3 +211,12 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - **Coverage.** Six of 31 surface types have first generation passes. Two new samples bring the survey to 29 of 400, including 24 of 43 Grovelands. Collector trips keep their original terrain and population rolls. Other eligible Hedgerows use tall thorn screens only at key turns. Each screen blocks the player's and pursuer's sight while it stands.
 - **Checks.** 626 selected Unity tests passed before the last height and trail revision. 182 passed on that revision, with both routes checked in 155 plans across six seeds. All 123 sampled containers and 135 plants remained approachable. Taking gold repainted 41 cells. Movement still checks 2,000 cells and now changes fog more often. Short samples rose from 2.17 to 4.60 ms east and 2.38 to 4.18 west. Profile the full traversal and transitions. Long memory checks and wet and night views are open.
 - **Next.** Compare two OldRoad arrangements, an old field entrance and a pull-off with two ways out. (8,7) and (13,5) match the formation selector. Verify assignments, special sites, actual crossings and traffic before sketching them. Keep road speed, real stock, exchanges and return paths.
+
+### December 18 • The old road
+
+[Matched approaches, the wagon turn in motion, fights, saves and timings](Verification/WorldVisualPass/OldRoad/README.md)
+
+- **Seed 65.** At (8,7) a broken field gate leads from cart ruts to a footpath. Continue put the pursuer back beside the player with the spark-root still in the sack. At (13,5) the road has a southern pull-off. The hedge hid the crate from the road and the sack from the yard. Taking three gold and dried meat left the sack empty on reload. Both circuits worked in the foreground player.
+- **Coverage.** Seven of 31 surface types now have a first pass. Two more visits bring the survey to 31 of 400, including 24 of 43 Grovelands. The 872 original stones matched by coordinate. Earlier saves keep their ground and supplies.
+- **Checks.** All 403 selected tests passed. Across six seeds, 89 roads kept two ways into the detour and access to 365 sampled objects. Opening the sack caused no repaint. Taking both stacks checked 86 cells. Movement still checks 2,000 cells per step. Four steps averaged 2.96 ms east and 2.99 ms west, up from 2.12 and 2.10. The new screens changed fog on each step. Profile before adding further work. Live rain and extended memory checks remain open.
+- **Next.** Compare FlowerMeadow at (7,7) and (9,9). Both match the formation selector. Verify seed 65 eligibility, existing flower avenues and crescent hollows, resident and encounter claims and actual crossings first. Preserve flowers, hazards, access and older saves. Check the gap between two banks of blooms against a broad sweep around a clearing. Keep the opening gardens and named places separate.

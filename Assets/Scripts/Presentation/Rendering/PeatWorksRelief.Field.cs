@@ -6,7 +6,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksRelief
     {
-        private bool fields,fieldStrips,hedgerow;
+        private bool fields,fieldStrips,hedgerow,oldRoad;
         private readonly Texture2D hedgeSheet=Resources.Load<Texture2D>(FlatPixelHedgeCatalog.ResourcePath);
         private readonly Texture2D orchardSheet=Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.VegetationResourcePath);
         private readonly Texture2D brushSheet=Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.ResourcePath);
@@ -121,10 +121,25 @@ namespace CavesOfOoo.Rendering
                 preserveAuthoredNativeColor:flat.PreserveAuthoredNativeColor);
         }
 
+        private Tile RoadFloor(Zone zone,int x,int y)
+        {
+            var cell=zone.GetCell(x,y);
+            if(cell==null||!cell.IsVisible||!cell.Explored||zone.TileState.Get(x,y) is { IsEmpty:false })return null;
+            foreach(var e in cell.Occupants)
+            {
+                if(e.BlueprintName!="RoadStone")continue;
+                int rim=e.GetIntProperty(SpreadOldRoadBuilder.PavingKey)-1;
+                if((uint)rim<16)return At(PeatWorksPalette.OldStone+rim+16*(Pattern(x,y)%6));
+            }
+            return null;
+        }
+
         internal Sprite FieldFloorPortrait(Zone zone,int x,int y,Sprite approved)
         {
-            if (!fields || !approved || approved.texture!=turfSheet || approved.rect.x>=64
-                || !FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone)) return approved;
+            if (!fields || !approved || !FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone)) return approved;
+            if(oldRoad && approved.texture==earthSheet && (int)approved.rect.x/16 is 16 or 17)
+                return RoadFloor(zone,x,y)?.sprite ?? approved;
+            if (approved.texture!=turfSheet || approved.rect.x>=64) return approved;
             // Look is a separate observation. Old visibility and neighbors from
             // the last paint cannot authorize a connection.
             System.Array.Clear(fieldCells,0,fieldCells.Length);
@@ -133,7 +148,7 @@ namespace CavesOfOoo.Rendering
 
         private Tile FieldFloor(Zone zone,int x,int y,bool bed)
         {
-            if ((fieldStrips || hedgerow) && !bed)
+            if ((fieldStrips || hedgerow || oldRoad) && !bed)
             {
                 foreach (var e in zone.GetCell(x,y).Occupants)
                 {
@@ -154,9 +169,12 @@ namespace CavesOfOoo.Rendering
         private void PaintField(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,ref Tile ground,ref Tile front)
         {
             // Match the ground already admitted by the ordinary Spread catalog.
-            // Keep packed roads, water, prepared beds and active tile states intact.
+            // Only dry, marked paving replaces the two approved packed road frames.
             bool pasture=flat.LocalGround && Frame(ground,turfSheet,out int sod) && sod<4;
-            bool bed=flat.LocalGround && Frame(ground,earthSheet,out int soil) && soil==18;
+            int soil=-1;
+            bool earth=flat.LocalGround && Frame(ground,earthSheet,out soil);
+            bool bed=earth && soil==18;
+            if(oldRoad && earth && soil is 16 or 17)ground=RoadFloor(zone,x,y)??ground;
             Fog.Observe(x,y,pasture ? SeenTerrain.Grass : SeenTerrain.Unknown);
             if (pasture || bed) ground=FieldFloor(zone,x,y,bed);
             if (front && flat.Owner!=null && (bed || !flat.Owner.HasTag("Terrain"))
@@ -169,7 +187,7 @@ namespace CavesOfOoo.Rendering
                 && FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(flat.Owner)
                 && VisibleSource(zone,x,y)==flat.Owner)
                 front=At(PeatWorksPalette.FenVent+(Pattern(x,y)&1));
-            else if (hedgerow && front && flat.Owner?.BlueprintName=="Hedge"
+            else if ((hedgerow || oldRoad) && front && flat.Owner?.BlueprintName=="Hedge"
                 && flat.Owner.GetIntProperty(SpreadHedgerowLayout.WovenKey) is 1 or 2
                 && Frame(front,hedgeSheet,out int woven) && (uint)woven<16)
             {

@@ -218,6 +218,25 @@ namespace CavesOfOoo.Tests
                 Assert.True(world.TryGetPresentationSubjectSprite(zone,e,X,Y,out var sprite,out var tint));Assert.AreSame(Art(Bush),sprite.texture);Assert.AreEqual(Color.white,tint);
             }
         }
+        [TestCase(1)][TestCase(2)][TestCase(16)]
+        public void OldRoadSurfaceFollowsTheVisibleDryStoneUnderTheWalker(int paving)
+        {
+            var floor=Add("RoadStone");Add("Player");
+            floor.SetIntProperty("Spread.Paving",paving);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var tile=paint.GroundAt(X,Y);
+            Assert.AreNotSame(Art(Road),tile.sprite.texture);
+            Assert.True(paint.Environment.TryGetFlatSubjectSprite(zone,floor,X,Y,out var sprite,out _));
+            Assert.AreSame(tile.sprite,sprite);
+            floor.SetIntProperty("Spread.Paving",17);
+            paint.Dirty(X,Y);paint.Step();Frame(paint.GroundAt(X,Y),Road,16,17);
+            floor.SetIntProperty("Spread.Paving",paving);
+            zone.TileState.WriteCoating(X,Y,"water",ZoneTileState.Permanent);
+            paint.Dirty(X,Y);paint.Step();Assert.AreNotSame(tile,paint.GroundAt(X,Y));
+            Assert.False(paint.Environment.TryGetFlatSubjectSprite(zone,floor,X,Y,out var wet,out _) && wet==sprite);
+        }
+
         [TestCase("Grass")][TestCase("RoadStone")]
         public void ExactUnderfootFloorReaderMatchesSubmittedGroundWithoutBorrowingActorSelection(string role)
         {

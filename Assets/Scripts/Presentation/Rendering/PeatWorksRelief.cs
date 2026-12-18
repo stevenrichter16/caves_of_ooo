@@ -97,6 +97,7 @@ namespace CavesOfOoo.Rendering
             fields=FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone);
             var formation=fields ? FormationSelector.For(BiomeType.Spread,zone.ZoneID) : Formation.None;
             fieldStrips=formation==Formation.FieldStrips && zone.ZoneID!="Overworld.11.8.0";
+            oldRoad=formation==Formation.OldRoad;
             hedgerow=formation==Formation.Hedgerow && zone.ZoneID!="Overworld.12.11.0";
             grove=FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone);
             if(fields)Array.Clear(fieldCells,0,fieldCells.Length);

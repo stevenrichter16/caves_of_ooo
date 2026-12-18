@@ -269,6 +269,15 @@ namespace CavesOfOoo.Core
    if(finalLayout==null)return false;
    return Commit(z,f,entry,sources,()=>Authority()&&finalLayout());
   }
+  // The verge can nominate a stop. The existing spill still owns the
+  // source, reachability checks, trial budget, fallback order and rollback.
+  IEnumerable<(int x,int y)> RoadStops()
+  {
+   var stop=terrain.Plan.LoadingSpot;
+   if(stop.HasValue)yield return stop.Value;
+   for(int y=2;y<Zone.Height-2;y++)for(int x=2;x<Zone.Width-2;x++)
+    if(!stop.HasValue||stop.Value!=(x,y))yield return (x,y);
+  }
   bool Road(Zone z,EntityFactory f,SpreadExplorationEntry entry)
   {
    var loose=population?.LooseSourceReceipt;var stock=containers?.SourceReceipt;
@@ -282,7 +291,7 @@ namespace CavesOfOoo.Core
     var owner=source.owner;var receipt=source.receipt;var origin=z.GetEntityPosition(owner);
     var othersUnchanged=SpreadGenerationReceipt.CaptureFinalState(z,receipt.Owners.Where(e=>e!=owner));
     var geometry=new SpreadWildernessSituationBuilder.Geometry(z,new HashSet<Entity>{owner});
-    for(int y=2;y<Zone.Height-2;y++)for(int x=2;x<Zone.Width-2;x++)
+    foreach(var (x,y) in RoadStops())
     {
      if(!geometry.Place(x,y)||origin==(x,y))continue;
      if(++trials>MaxTrials)return Refuse(z,entry,"layout-budget");

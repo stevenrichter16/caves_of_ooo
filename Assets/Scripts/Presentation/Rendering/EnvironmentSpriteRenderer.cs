@@ -872,8 +872,8 @@ namespace CavesOfOoo.Rendering
             if (!_flatPixelGreybox.TryGetPresentationSubjectSprite(zone,subject,x,y,out sprite,out tint))
                 return false;
             // Only after the catalog has authorized this exact lower floor, use
-            // its current pasture sprite. Never substitute the actor above it.
-            if (subject?.BlueprintName=="Grass" && _peatWorks!=null && _activeFog==_peatWorks.Fog
+            // its current ground sprite. Never substitute the actor above it.
+            if (subject?.BlueprintName is "Grass" or "RoadStone" && _peatWorks!=null && _activeFog==_peatWorks.Fog
                 && _activeFog!=null && _activeFog.Tracks(zone))
                 sprite=_peatWorks.FieldFloorPortrait(zone,x,y,sprite);
             return true;

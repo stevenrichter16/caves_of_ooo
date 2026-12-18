@@ -16,6 +16,7 @@ namespace CavesOfOoo.Core
         /// original formation grammar; saved entity graphs never reconstruct it.</summary>
         public readonly string Landscape;
         private readonly bool[,] road;
+        internal (int x,int y)? LoadingSpot;
         private readonly bool[,] approach=new bool[Zone.Width,Zone.Height];
         private readonly Parcel[] parcels;
         private readonly bool mirrored;

@@ -98,6 +98,8 @@ namespace CavesOfOoo.Core
                 }
                 // A v2 quiet address stays quiet; it must not borrow the old independent selector.
                 pipeline.RemoveBuilders<SpreadWildernessSituationBuilder>();
+                if(land!=null&&SpreadOldRoadBuilder.Eligible(assignment))
+                    pipeline.AddBuilder(new SpreadOldRoadBuilder(this,land));
                 if(land!=null&&assignment.Family==SpreadExplorationFamily.LastGleanings
                     &&assignment.Topology==SpreadExplorationTopology.BankCrossing)
                     pipeline.AddBuilder(new SpreadFieldMarginBuilder(this,land));
