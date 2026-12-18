@@ -67,3 +67,11 @@ Both walks visited 1,314 fog cells with eight uploads. The other measured operat
 ### Checks
 
 Three new tests first failed against the old behavior. Then 68 passed. Adding rain, sound and a dive already in flight brought this to 88. A separate local harvest test failed before the refresh change. The final 90 focused cases also passed in the broader 597-case run with no failures or inconclusive results. These are overlapping runs. The private logs are canRed, canCore, canShade, canLocalRed, canLocalGreen and canWide. Earlier build-only probe and test compilation errors were corrected before counting any passes.
+
+### Canopy for Mac
+
+Built the desktop app from main `2c5062a1a` in the isolated verification copy. Before packaging, checked the runtime scripts, content data, shaders, scenes and build settings against the index. No extra scripts or differences in the checked inputs. Restored the isolated copy's unrelated work afterward. The build succeeded with no errors and four warnings also present in Stillness. Private logs and the input audit are in MacCanopy.
+
+The 351 MiB Canopy app on the Desktop includes leaf cover and the earlier mire crossing. Its ad hoc signature passed strict recursive verification. The executable has arm64 and x86_64 slices. The managed game assembly includes the seasonal parts and excludes the private play driver. Its SHA-256 is `af451e20fa0c9b5d5513222a19f860a3bc1f27e3b1760bea05cec3e8a41e90e5`.
+
+Company, product and bundle identifier match Stillness. SaveSystem uses the same persistent folder. All play and Continue comparisons were in the isolated player. The personal application and save were not opened for these checks.
