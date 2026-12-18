@@ -1434,6 +1434,7 @@ namespace CavesOfOoo.Rendering
             // ACTOR: that would make a coating's lifetime depend on how
             // many creatures happen to share the zone.
             ZoneTileStateSystem.OnPlayerTurnEnd(paidZone);
+            ReedNurseryPart.OnPlayerTurnEnd(paidZone, paidTurns);
             // FELLING W0.1 — hour-band diff. AFTER the tile tick (band-
             // driven terrain in later phases must see the band the turn
             // ENDED in) and outside TurnManager.EndTurn (which fires per

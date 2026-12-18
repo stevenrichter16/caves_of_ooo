@@ -35,7 +35,23 @@ namespace CavesOfOoo.Rendering
         internal int Step { get; private set; } = -1;
         private bool Evening => Step > 0;
 
-        internal PeatWorksRelief() => BeginPass(true);
+        // A one-shot splash belongs to the witnessed landing. A loaded
+        // empty stand uses the static last frame, even at the same tick.
+        private WeakReference<Entity> splashed, otherSplash;
+        private int splashTick=-1;
+
+        internal PeatWorksRelief()
+        {
+            BeginPass(true);
+            ReedNurseryPart.Emerged+=Splash;
+        }
+
+        private void Splash(Entity reeds)
+        {
+            otherSplash=splashTick==WorldClock.CurrentTick ? splashed : null;
+            splashed=new WeakReference<Entity>(reeds);
+            splashTick=WorldClock.CurrentTick;
+        }
 
         internal void BeginPass(bool full)
         {
@@ -72,7 +88,7 @@ namespace CavesOfOoo.Rendering
             Fog ??= new PeatWorksFog(grid,atlas);
             Fog.Begin(zone);
         }
-        public void Dispose() { Fog?.Dispose(); atlas.Dispose(); }
+        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); atlas.Dispose(); }
 
         // Keep the disclosed board and pool connection masks, including board
         // overlays below an occupant and the distinction between drained and full.
@@ -291,7 +307,19 @@ namespace CavesOfOoo.Rendering
                     case "SariSnake": front = At(PeatWorksPalette.Snake); break;
                     case "SoddenWorksLocker": front = At(PeatWorksPalette.Locker); break;
                     case OilStrainingPart.Blueprint: front = At(PeatWorksPalette.Strainer); break;
-                    case "Reeds": front = At(PeatWorksPalette.Rush + variant % PeatWorksPalette.RushCount); break;
+                    case "Reeds":
+                        int nursery=-1;
+                        if(flat.Owner.GetPart<ReedNurseryPart>() is { } bed)
+                        {
+                            bool first=splashed!=null && splashed.TryGetTarget(out var one) && flat.Owner==one;
+                            bool second=otherSplash!=null && otherSplash.TryGetTarget(out var two) && flat.Owner==two;
+                            bool splash=splashTick==WorldClock.CurrentTick && (first || second);
+                            nursery=PeatWorksPalette.NurseryFrame(bed.Stage(zone,WorldClock.CurrentTick),splash);
+                            if(first)splashed=null;
+                            if(second)otherSplash=null;
+                        }
+                        front = At(nursery>=0 ? nursery : PeatWorksPalette.Rush + variant % PeatWorksPalette.RushCount);
+                        break;
                     case "StoneWall":
                         surface = SeenTerrain.StoneWall;
                         int walls = Walls(zone,x,y);

@@ -319,8 +319,8 @@ namespace CavesOfOoo.Core
 
         /// <summary>
         /// Pick a random passable adjacent direction for wandering.
-        /// Tries all 8 directions in random order, returns the first passable one.
-        /// Returns (0, 0) if completely surrounded.
+        /// A passive wanderer can stay put instead of entering dangerous terrain.
+        /// Deliberate movement, flight and contact damage are independent of this choice.
         /// </summary>
         public static (int dx, int dy) RandomPassableDirection(Entity self, Zone zone, Random rng)
         {
@@ -330,6 +330,9 @@ namespace CavesOfOoo.Core
             if (selfCell == null) return (0, 0);
 
             // All 8 directions
+            bool cautious = self.GetPart<BrainPart>()?.Passive == true;
+            int best = -1;
+            (int, int) escape = (0, 0);
             int[] dirs = { 0, 1, 2, 3, 4, 5, 6, 7 };
 
             // Fisher-Yates shuffle
@@ -349,11 +352,19 @@ namespace CavesOfOoo.Core
 
                 if (!zone.InBounds(nx, ny)) continue;
                 var targetCell = zone.GetCell(nx, ny);
-                if (targetCell != null && targetCell.IsPassable())
-                    return (dx, dy);
+                if (targetCell == null || !targetCell.IsPassable()) continue;
+                if (!cautious) return (dx, dy);
+                int risk = TerrainNavigationWeight.ForStep(zone, nx, ny, self);
+                if (risk == 0) return (dx, dy);
+                // Already stranded in a broad pool? Keep moving across equally
+                // risky ground until a safer bank is within reach.
+                if (best < 0) best = TerrainNavigationWeight.ForStep(zone, selfCell.X, selfCell.Y, self) + 1;
+                if (risk >= best) continue;
+                best = risk;
+                escape = (dx, dy);
             }
 
-            return (0, 0);
+            return escape;
         }
 
         /// <summary>

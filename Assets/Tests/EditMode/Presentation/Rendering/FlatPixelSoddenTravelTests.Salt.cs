@@ -216,6 +216,18 @@ namespace CavesOfOoo.Tests
                 if (name==null) continue;
                 count++;present.Add(name);
                 if (!DryArt(paint.GroundAt(x,y))) missing.Add("under "+name);
+                if (name=="Saltbriar" && zone.GetCell(x,y).GetTopVisibleObject().GetPart<RainShootPart>() is { } shoot)
+                {
+                    var stage=typeof(RainShootPart).GetMethod("Stage",System.Reflection.BindingFlags.Instance
+                        |System.Reflection.BindingFlags.NonPublic).Invoke(shoot,new object[]{zone,WorldClock.CurrentTick}).ToString();
+                    if (stage!="Dry")
+                    {
+                        var tip=paint.At(x,y);
+                        Assert.That(tip && tip.sprite && tip.sprite.texture.name=="Saltbriar after rain",Is.True,$"Rain tips at {x},{y}");
+                        Assert.AreEqual("Saltbriar "+stage,tip.name);
+                        continue;
+                    }
+                }
                 if (name is "DryBrush" or "Rock" or "SandstoneWall" or "Saltbriar" or "BrinePool"
                     or "Pillar" or "Cistern" or "Urn" or "PaleSaltVein" or "StairsDown" or "StoneWall" or "OilSeep")
                     if (!DryArt(paint.At(x,y))) missing.Add(name);

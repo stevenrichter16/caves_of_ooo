@@ -644,6 +644,7 @@ namespace CavesOfOoo.Rendering
             _rain?.Hide();
             CurrentZone = zone;
             _fieldOpportunityPaintTick = int.MinValue;
+            _broodMarks.Clear();
             _settlingTrayPaintTick = int.MinValue;
             _fieldOpportunityPaintSeason = -1;
             _catchClothPaintWindow = -1;
@@ -863,6 +864,7 @@ namespace CavesOfOoo.Rendering
         internal bool OwnsEnvironmentRenderer(EnvironmentSpriteRenderer renderer) => _envSpriteRenderer == renderer;
 
         private int _fieldOpportunityPaintTick = int.MinValue;
+        private readonly Dictionary<Cell,ReedNurseryPart.Brood> _broodMarks = new Dictionary<Cell,ReedNurseryPart.Brood>(2);
         private int _settlingTrayPaintTick = int.MinValue;
         private int _fieldOpportunityPaintSeason = -1;
         private int _catchClothPaintWindow = -1;
@@ -926,6 +928,18 @@ namespace CavesOfOoo.Rendering
             _fieldOpportunityPaintTick = tick;
             if (works)
             {
+                // A drained or frozen margin can change within one rain
+                // window. Check the two actual stands, never the whole shore.
+                var beds=zone.GetReadOnlyEntitiesWithPart<ReedNurseryPart>();
+                for(int i=0;i<beds.Count;i++)
+                {
+                    var cell=zone.GetEntityCell(beds[i]);
+                    if(cell is not {Explored:true, IsVisible:true})continue;
+                    var stage=beds[i].GetPart<ReedNurseryPart>().Stage(zone,tick);
+                    if(_broodMarks.TryGetValue(cell,out var old) && old!=stage)
+                        MarkCellDirty(cell,"Reed nursery");
+                    _broodMarks[cell]=stage;
+                }
                 if (previousTick < 0 || previousTick / RegionalWeather.WindowTicks != tick / RegionalWeather.WindowTicks)
                     foreach (var bank in zone.GetReadOnlyEntitiesWithPart<PeatCapPart>())
                         if (zone.GetEntityCell(bank) is { Explored:true, IsVisible:true } at
