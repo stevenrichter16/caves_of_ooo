@@ -9,7 +9,7 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
-        [Test] public void CrossingCountryDuneLipsStayLevelAcrossAFullRun()
+        [Test] public void CrossingCountryDuneLipsRiseByOnlyOnePixelOverBroadSpans()
         {
             zone=Attach("Overworld.19.14.0");
             for(int x=20;x<34;x++)
@@ -28,6 +28,8 @@ namespace CavesOfOoo.Tests
             // Sprite rectangles are relative to their own texture page.
             int slot=System.Array.IndexOf(tiles,paint.At(21,9));
             int origin=(int)page.GetType().GetMethod("PageRow",Static).Invoke(null,new object[]{slot})*24;
+            int low=0,high=0,crossings=0;
+            bool? first=null,previous=null;
             for(int x=21;x<33;x++)
             {
                 var front=paint.At(x,9);
@@ -40,11 +42,21 @@ namespace CavesOfOoo.Tests
                 {
                     int start=(origin+(int)lip.y)*width+(int)lip.x+i;
                     Assert.Less(pixels[start+10*width].g,150,$"Face at {x}.{i}");
-                    Assert.Greater(pixels[start+11*width].g,190,$"Lip at {x}.{i}");
+                    Assert.Greater(pixels[start+12*width].g,190,$"Lip at {x}.{i}");
+                    int boundary=pixels[start+11*width].g;
+                    if(boundary>190)low++;
+                    if(boundary<110)high++;
+                    bool raised=boundary<145;
+                    first??=raised;
+                    if(previous.HasValue && previous!=raised)crossings++;
+                    previous=raised;
                     // The darkest wind stroke is 0x9a minus four levels of grain.
                     Assert.GreaterOrEqual(pixels[(origin+(int)top.y)*width+(int)top.x+i].g,150,"Internal seam");
                 }
             }
+            Assert.Greater(low,48,"Broad low stretches");
+            Assert.Greater(high,48,"Broad high stretches");
+            Assert.AreEqual(4,crossings+(first!=previous?1:0),"Two rises and falls, including the wrap");
         }
 
         [TestCase("Overworld.8.17.0")] [TestCase("Overworld.9.16.0")]

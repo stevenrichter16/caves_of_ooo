@@ -94,8 +94,20 @@ The new checks include generation on three seeds with different upstream random 
 
 Private evidence in `SoddenShale20261217` includes `Passages.html` with 11 comparisons and 22 embedded originals, `ridge-report.txt`, `country-final.xml`, `country-joins.xml`, the pre-change captures, and the six final sessions `ridge`, `ridgeBack`, `sunPeak`, `windPeak`, `lensEdit` and `windEdit`. Named sites and interiors remain a separate review.
 
-### Straight sand platforms, December 17
+### Straight sand platforms, December 17, intermediate version
 
-[Same Dune Belt arrival before and after](LevelSand.png). The front edge now has a constant eleven-pixel face. Wind marks remain on top. No changes to placement, movement or saved data. The new twelve-tile render check failed on the old face at cell 21, column 0.
+[Same Dune Belt arrival before and after](LevelSand.png). The intermediate front edge had a constant eleven-pixel face. Wind marks remain on top. No changes to placement, movement or saved data. The new twelve-tile render check failed on the old face at cell 21, column 0.
 
 Isolated foreground players in SoddenShale20261217, world 65 at 19,14, tick 2720. The ridge and ridgeLevel arrivals matched on every survey and surface record. Moving west into a sky-sari dive and a snake counterattack opened a level announcement, so that attempt did not save. A separate east walk (ledgeMove to ledgeBack) continued at 42,12 on turn 2740 with all 2,598 survey entries, 1,221 surface records and the entire sampled 1040 by 600 map unchanged. Idle after Continue took 119 Unity frames with no world passes or fog uploads.
+
+### Final sand rim, December 17
+
+![Original, straight and final one-pixel rise at the same spot](SmallRise.png)
+
+The player's final direction was a little movement along a nearly level edge. Two broad rises run through twelve connected tiles. Only the three color boundaries of the bright rim blend up by one source pixel. All edges use one horizontal phase including the wrap. The change happens while generating the wilderness texture, with no extra work per frame. A flat version failed the new minimum coverage check.
+
+The foreground Mac run repeated the approach to 19,14 at tick 2720. The original, straight and final arrivals had the same 2,597 visible records and 1,221 surface records. Against the straight build, every sampled map channel change larger than 10 was on row 8, 10 or 12 within a 24-pixel tile. No placement or gameplay change.
+
+- The new run (swell to swellBack) continued with all 2,599 visible records and matching map pixels. An isolated older quicksave from ledgeMove (swellExisting) loaded under the new version with all of its own 2,598 records. Both kept all 1,221 surface records. Both accepted another westward move. These were independent simulations. The two resumed captures differed by at most one color level.
+- Arrival paint measured 15.20 ms straight and 14.90 ms final. Two east steps averaged 13.89 and 14.03 ms respectively. Both visits wrote 8,446 tiles at arrival and checked 11 fog cells with a single upload over those steps. Both idled 121 Unity frames with zero world passes and uploads. These samples do not establish a speed change.
+- The 73 selected Unity EditMode checks passed in slight-final, including profile bounds, hidden joins, reopening a gap and whole-page cleanup.

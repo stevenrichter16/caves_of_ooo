@@ -10,7 +10,7 @@ A traveler approaching Wellmeet can read the condition of the central well, then
 
 These are desktop surface treatments. Both work on the existing ground, walls and entities. No extra well, service, shelter, resource, inventory item or quest trigger is placed. The court pattern is part of the ground. A player can walk across it. The service status still comes from the existing site and the live occupant still wins over its surroundings. The design leaves ordinary camps and the Last Counter distinct.
 
-Wall connections depend on visible, valid cloth. Memory records the last known material, never the host, contents, water quality or another unseen change. The common art, wild terrain and town art share a CPU copy for fog. The renderer generates the two specialized texture pages separately on demand. Keep platform rims straight even where wind marks cross the upper surface.
+Wall connections depend on visible, valid cloth. Memory records the last known material, never the host, contents, water quality or another unseen change. The common art, wild terrain and town art share a CPU copy for fog. The renderer generates the two specialized texture pages separately on demand. Keep the [high sand rims](Verification/BeatingRelief/SmallRise.png) almost level, rising by one pixel over several tiles. Keep corners square. The wind marks on the upper surface are independent.
 
 ## Original composition
 

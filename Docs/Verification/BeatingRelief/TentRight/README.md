@@ -1,6 +1,6 @@
 # Under the guest cloth
 
-Private foreground Mac players from clone4, 1440 × 900. Seed 65. Independent Continue copies and controlled world-map arrivals into native generation. The personal slot and the primary Editor were left alone. Full captures and logs are in the local verification run `SoddenShale20261217`. Its self-contained `Tents.html` holds eighteen original images. The Mac players here are test instruments.
+Private foreground Mac players from clone4, 1440 × 900. Seed 65. Independent Continue copies and controlled world-map arrivals into native generation. The personal slot and the primary Editor were left alone. Full captures and logs are in the local verification run `SoddenShale20261217`. Its self-contained `Tents.html` holds twenty original images, including the later one-pixel refinement. The Mac players here are test instruments.
 
 ### Arrivals
 
@@ -18,7 +18,7 @@ The same eighteen westward inputs went past the market under a sky-sari dive. Th
 
 ![The four poles of the First Tent](FourPoles.png)
 
-The first two direct arrivals (`tentOld` against `tentLight`, tick 2720) have the same 1,396 and 1,471 visible survey records after ignoring runtime IDs. `tentDusk` repeated both visits at tick 4310. The final daytime views also matched tentScale/well and tentFinal/oath down to the map pixels. The First Tent uses the seeded position of the court. Other formation seeds were not toured. The stepped Dune Belt pictured [here](../LevelSand.png) still matched pixel for pixel after approaching through these sites.
+The first two direct arrivals (`tentOld` against `tentLight`, tick 2720) have the same 1,396 and 1,471 visible survey records after ignoring runtime IDs. `tentDusk` repeated both visits at tick 4310. The final daytime views also matched tentScale/well and tentFinal/oath down to the map pixels. The First Tent uses the seeded position of the court. Other formation seeds were not toured. The stepped Dune Belt pictured [here](../LevelSand.png) still matched pixel for pixel after approaching through these sites in the straight-edge build. See the [final adjustment](../SmallRise.png).
 
 ![Keeping the well condition visible at dusk](DuskRing.png)
 

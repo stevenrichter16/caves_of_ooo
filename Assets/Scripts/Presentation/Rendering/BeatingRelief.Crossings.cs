@@ -210,14 +210,17 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        // Wind marks stay on the top surface. Every exposed south edge
-        // meets the same level rim, including at the ends of a run.
+        // One shared phase across the run. Blend only the three color
+        // boundaries of the rim up by at most one pixel. The lee slope
+        // and the wind marks keep their grain when the height changes.
         void Dune(int mask,int v)
         {
             for(int x=0;x<W;x++)
             {
                 double wave=(v*W+x)*Math.PI*2/(W*DuneSpan);
-                int wind=(int)(6*Math.Sin(2*wave)+2*Math.Sin(5*wave));
+                double drift=Math.Sin(2*wave);
+                int lift=Math.Clamp((int)(50+135*drift+50*Math.Cos(3*wave)),0,100);
+                int wind=(int)(6*drift+2*Math.Sin(5*wave));
                 int drag=(int)(2*Math.Sin(wave*3)+Math.Sin(wave*8));
                 int side=Math.Min((mask&8)==0?x:32,(mask&2)==0?15-x:32);
                 for(int y=0;y<H;y++)
@@ -236,6 +239,12 @@ namespace CavesOfOoo.Rendering
                         if(ripple<=1 && drag>=0 && N(4)>0)c=ripple==0?0xde9a53:0xf0b665;
                         if(ripple==13+drag && wind<2 && N(3)>0)c=0xd99c5c;
                         if(ripple==9 && wind>0 && N(3)>0)c=0xf2b86a;
+                    }
+                    if(lift>0)
+                    {
+                        if(up==0)c=Mix(c,0x994839,lift);
+                        else if(up==2)c=Mix(c,0xfbd786,lift);
+                        else if(up==4)c=Mix(c,0xf7c474,lift);
                     }
                     if(north<8)c=Mix(c,0xbc7746,(8-north)*10);
                     if(side<6)c=Mix(c,(mask&8)==0 && x<6?0xd4874a:0xa95639,(6-side)*12);
