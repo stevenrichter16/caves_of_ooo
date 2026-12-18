@@ -212,6 +212,11 @@ namespace CavesOfOoo.Core
             if (openCells.Count == 0) return null;
 
             int idx = rng.Next(openCells.Count);
+            if (blueprint == "Campfire" && zone.ZoneID == StillleafSaltVault.ZoneId)
+            {
+                idx = DryHearthIndex(zone, openCells, idx);
+                if (idx < 0) return null;
+            }
             var (x, y) = openCells[idx];
 
             Entity entity = TryCreateEntity(factory, blueprint);
@@ -751,6 +756,35 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // The Salt-Vault river is passable, so a valid walking square can
+        // be a poor hearth. Preserve the original roll when dry. Otherwise
+        // find the nearest bare bank without another draw from the zone RNG.
+        private static bool InWater(Cell cell)
+        {
+            foreach (var e in cell.Occupants)
+                if (e.HasPart<LiquidPoolPart>()) return true;
+            return false;
+        }
+
+        private static int DryHearthIndex(Zone zone, List<(int x, int y)> cells, int original)
+        {
+            var (x, y) = cells[original];
+            if (!InWater(zone.GetCell(x, y))) return original;
+            int best = -1, distance = int.MaxValue;
+            for (int i = 0; i < cells.Count; i++)
+            {
+                var (cx, cy) = cells[i];
+                int d = Math.Abs(cx - x) + Math.Abs(cy - y);
+                if (d >= distance) continue;
+                var cell = zone.GetCell(cx, cy);
+                if (cell.Objects.Count != 1 || cell.Objects[0].BlueprintName != "Sand"
+                    || !cell.IsPassable() || zone.GenReservedCells.Contains((cx, cy))) continue;
+                best = i;
+                distance = d;
+            }
+            return best;
+        }
+
         private void SetupCampfire(Zone zone, EntityFactory factory, Entity campfire,
             List<(int x, int y)> openCells)
         {
@@ -779,6 +813,8 @@ namespace CavesOfOoo.Core
                 if (markerCell == null || !markerCell.IsPassable())
                     continue;
 
+                if (zone.ZoneID == StillleafSaltVault.ZoneId && InWater(markerCell))
+                    continue;
                 Entity marker = TryCreateEntity(factory, "CampfireGroundMarker");
                 if (marker == null)
                     continue;

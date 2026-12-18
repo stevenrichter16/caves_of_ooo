@@ -496,7 +496,11 @@ namespace CavesOfOoo.Rendering
 
         static bool WaterSubstrate(Entity owner)
             => FlatPixelSillRiverCatalog.OrdinaryGrass(owner) || QuietStair(owner)
-                || owner.BlueprintName != "Grass" && owner.BlueprintName != "RoadStone" && OrdinaryGround(owner);
+                || owner.BlueprintName != "Grass" && owner.BlueprintName != "RoadStone" && OrdinaryGround(owner)
+                // Old Salt-Vault saves can have a hearth on the river. These two
+                // ordinary objects add no liquid. Still require one canonical
+                // permanent pool and respect the selected foreground owner.
+                || owner.SpatialZone?.ZoneID == StillleafSaltVault.ZoneId && (OrdinaryScorch(owner) || OrdinaryHearth(owner));
         static bool Plain(Entity owner)
         {
             if (owner == null || owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")) return false;

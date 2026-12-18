@@ -8,11 +8,13 @@ namespace CavesOfOoo.Rendering
         const int Ink=0x392936, Umber=0x624042, Red=0x97503a, Terra=0xbb6c48,
             Honey=0xe09c5a, Straw=0xf3c180, Chalk=0xffecc7, Aqua=0x7ed8bf, Deep=0x286569;
         int ox,oy;
+        Color32[] drawing;
         uint seed;
         void Start(int slot)
         {
             ox=slot%Columns*W;
-            oy=slot/Columns*H+H-1;
+            drawing=slot<Frontier?pixels:frontierPixels;
+            oy=(slot/Columns-(slot<Frontier?0:Frontier/Columns))*H+H-1;
             seed=unchecked((uint)(slot+1)*277803737u);
         }
         int N(int range)
@@ -23,7 +25,7 @@ namespace CavesOfOoo.Rendering
         void Dot(int x,int y,int rgb,int a=255)
         {
             if ((uint)x>=W || (uint)y>=H) return;
-            pixels[(oy-y)*Width+ox+x]=new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,(byte)a);
+            drawing[(oy-y)*Width+ox+x]=new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,(byte)a);
         }
         void Bar(int x,int y,int w,int c,int a=255)
         { for(int i=x;i<x+w;i++) Dot(i,y,c,a); }
@@ -197,7 +199,7 @@ namespace CavesOfOoo.Rendering
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)
             {
-                Color32 p=pixels[(oy-y)*Width+ox+x];
+                Color32 p=drawing[(oy-y)*Width+ox+x];
                 if (p.a==0) continue;
                 int c=p.r switch
                 {

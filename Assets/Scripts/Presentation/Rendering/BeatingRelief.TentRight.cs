@@ -10,16 +10,23 @@ namespace CavesOfOoo.Rendering
         const int Russet=Indigo+64, Lane=Russet+64, Mat=Lane+64, Flag=Mat+64,
             Host=Flag+1, Merchant=Host+1, Market=Merchant+1, Locker=Market+1, Basin=Locker+1,
             Stains=Basin+5, Hearth=Stains+12, Kiln=Hearth+4, Shelf=Kiln+8, Apron=Shelf+1,
-            Carpet=Apron+11*7, LowScales=Carpet+11*9, ProppedScales=LowScales+1, Count=ProppedScales+1;
+            Carpet=Apron+11*7, LowScales=Carpet+11*9, ProppedScales=LowScales+1, Frontier=ProppedScales+1;
 
         bool camp,firstTent;
         int courtX,courtY;
 
-        static bool TentRightSite(Zone z)
+        static bool SettlementSite(Zone z)
         {
-            if (z?.ZoneID is not (FirstTentCompositionPlan.ZoneID or WellmeetCompositionPlan.ZoneID)
+            if (z?.ZoneID is not (FirstTentCompositionPlan.ZoneID or WellmeetCompositionPlan.ZoneID
+                    or LastCounterCompositionPlan.ZoneID or StillleafSaltVault.ZoneId)
                 || !FlatPixelSettlementGroundCatalog.IsSupportedZone(z)) return false;
             var map=WorldLocationContext.For(z).WorldMap;
+            if (z.ZoneID==LastCounterCompositionPlan.ZoneID)
+                return map.GetBiome(18,18)==BiomeType.Beating && map.GetPOI(18,18).Faction=="SaccharineConcord"
+                    && AreaCompositionScope.IsLastCounterSite(map.GetPOI(18,18));
+            if (z.ZoneID==StillleafSaltVault.ZoneId)
+                return map.GetBiome(15,15)==BiomeType.Beating && map.GetPOI(15,15).Faction=="PaleCuration"
+                    && string.IsNullOrEmpty(map.GetPOI(15,15).Profile);
             return z.ZoneID==FirstTentCompositionPlan.ZoneID
                 ? map.GetBiome(5,17)==BiomeType.Beating && AreaCompositionScope.IsFirstTentSite(map.GetPOI(5,17))
                 : map.GetBiome(8,16)==BiomeType.Beating && AreaCompositionScope.IsWellmeetSite(map.GetPOI(8,16));
@@ -31,10 +38,21 @@ namespace CavesOfOoo.Rendering
         {
             firstTent=z.ZoneID==FirstTentCompositionPlan.ZoneID;
             camp=firstTent || z.ZoneID==WellmeetCompositionPlan.ZoneID;
+            counter=z.ZoneID==LastCounterCompositionPlan.ZoneID;
+            vault=z.ZoneID==StillleafSaltVault.ZoneId;
+            if(counter || vault)
+            {
+                if(!frontier)
+                {
+                    DrawFrontier();
+                    frontier=Upload(Frontier,Count);
+                }
+                return;
+            }
             if(camp && !encampments)
             {
                 DrawEncampments();
-                encampments=Upload(Indigo,Count);
+                encampments=Upload(Indigo,Frontier);
             }
             else if(!camp && !crossings)
             {
@@ -105,6 +123,20 @@ namespace CavesOfOoo.Rendering
             Fog.Observe(x,y,kind);
         }
 
+        Tile SiteWell(Entity e,in FlatPixelGreyboxCell flat,int basin)
+        {
+            // The settlement catalog validates the live site and its
+            // visual stage. A rejected receipt cannot claim clean water.
+            if(!e.HasPart<WellSitePart>())return Get(basin);
+            if(!flat.NativeForeground)return null;
+            return e.GetPart<WellSitePart>().VisualStage switch
+            {
+                RepairStage.Fouled=>Get(basin+1), RepairStage.TemporarilyPurified=>Get(basin+2),
+                RepairStage.StableRepair=>Get(basin+3), RepairStage.ImprovedWithCaretaker=>Get(basin+4),
+                _=>null
+            };
+        }
+
         Tile GuestBody(Zone z,int x,int y,in FlatPixelGreyboxCell flat,RenderPart r)
         {
             var e=flat.Owner;
@@ -131,16 +163,7 @@ namespace CavesOfOoo.Rendering
                     };
                 case "AlchemyShelf" when r.RenderString=="n" && r.ColorString=="&G":return Get(Shelf);
                 case "Well" when r.RenderString=="O" && e.HasPart<WellPart>():
-                    // The settlement catalog validates the live site and its
-                    // visual stage. A rejected receipt cannot claim clean water.
-                    if(!e.HasPart<WellSitePart>())return Get(Basin);
-                    if(!flat.NativeForeground)return null;
-                    return e.GetPart<WellSitePart>().VisualStage switch
-                    {
-                        RepairStage.Fouled=>Get(Basin+1), RepairStage.TemporarilyPurified=>Get(Basin+2),
-                        RepairStage.StableRepair=>Get(Basin+3), RepairStage.ImprovedWithCaretaker=>Get(Basin+4),
-                        _=>null
-                    };
+                    return SiteWell(e,flat,Basin);
                 case "WellGroundMarker" when r.RenderString=="." && e.HasTag("WellGroundMarker"):
                     return r.ColorString switch
                     {

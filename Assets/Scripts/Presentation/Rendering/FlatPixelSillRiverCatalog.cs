@@ -111,6 +111,27 @@ namespace CavesOfOoo.Rendering
             return coating != null && coating.Id == "water" && coating.Turns == ZoneTileState.Permanent
                 && string.IsNullOrEmpty(coating.ProjectionOwnerId);
         }
+        // A visible water glyph on the Salt-Vault river can also carry
+        // a fresh oil coating. Do not grant it the clean river receipt.
+        internal static bool ExposedOilyWater(Zone zone,int x,int y,Entity owner)
+        {
+            var coatings=zone.TileState.Get(x,y)?.Coatings;
+            if(coatings==null || coatings.Count!=2 || !OrdinaryPool(owner))return false;
+            bool water=false,oil=false;
+            foreach(var c in coatings)
+            {
+                if(c==null || !string.IsNullOrEmpty(c.ProjectionOwnerId))return false;
+                if(c.Id=="water" && c.Turns==ZoneTileState.Permanent)water=true;
+                if(c.Id=="oil" && c.Turns>0)oil=true;
+            }
+            if(!water || !oil)return false;
+            var cell=zone.GetCell(x,y);
+            if(!cell.IsVisible || !cell.Explored || !Placed(zone,cell,owner))return false;
+            foreach(var other in cell.Occupants)
+                if(other!=owner && Placed(zone,cell,other) && VisiblePhysicalOwner(other)
+                    && CompetingGround(other) && !FlatPixelSettlementGroundCatalog.OrdinaryGround(other))return false;
+            return true;
+        }
         static bool OrdinaryPool(Entity owner)
         {
             if (!PlainTerrain(owner) || ForeignMeaning(owner) || owner.HasTag("Vegetation") || owner.HasTag("Plantable")

@@ -16,18 +16,20 @@ namespace CavesOfOoo.Rendering
             Grass=Boulder+8, Briar=Grass+12, Seam=Briar+6, Pillar=Seam+4,
             Tank=Pillar+1, Jar=Tank+1, Hood=Jar+1, Stair=Hood+1,
             Ripples=Stair+1, Stone=Ripples+32, Seep=Stone+64, Slick=Seep+64, Trace=Slick+64,
-            Height=((Count+Columns-1)/Columns)*H;
+            Height=((Frontier+Columns-1)/Columns)*H;
         readonly Texture2D materials=Resources.Load<Texture2D>(FlatPixelBeatingMaterialsCatalog.ResourcePath);
         readonly Texture2D page;
-        Texture2D crossings,encampments;
+        Texture2D crossings,encampments,frontier;
         readonly Tile[] tiles=new Tile[Count];
         readonly Color32[] pixels=new Color32[Width*Height];
+        // Avoid retaining a frontier-sized CPU copy on the open flats.
+        Color32[] frontierPixels;
         internal readonly PeatWorksFog Fog;
         internal int Step { get; private set; }
         Color light;
 
         internal static bool Supports(Zone zone)
-            => TentRightSite(zone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone);
+            => SettlementSite(zone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone);
 
         internal BeatingRelief(Transform grid)
         {
@@ -38,7 +40,7 @@ namespace CavesOfOoo.Rendering
 
         // One CPU copy for the fog and small GPU pages. A first visit
         // to a tent town need not generate the entire open desert.
-        static int PageRow(int slot)=>slot>=Indigo?Indigo/Columns:slot>=Track?Track/Columns:0;
+        static int PageRow(int slot)=>slot>=Frontier?Frontier/Columns:slot>=Indigo?Indigo/Columns:slot>=Track?Track/Columns:0;
 
         Texture2D Upload(int first,int end)
         {
@@ -49,7 +51,8 @@ namespace CavesOfOoo.Rendering
                 name="The Beating", hideFlags=HideFlags.HideAndDontSave,
                 filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp
             };
-            texture.SetPixelData(pixels,0,row*H*Width);
+            if(first==Frontier)texture.SetPixelData(frontierPixels,0);
+            else texture.SetPixelData(pixels,0,row*H*Width);
             texture.Apply(false,true);
             return texture;
         }
@@ -76,7 +79,7 @@ namespace CavesOfOoo.Rendering
             Fog.Dispose();
             foreach (var tile in tiles)
                 if (tile) { Release(tile.sprite); Release(tile); }
-            Release(page);Release(crossings);Release(encampments);
+            Release(page);Release(crossings);Release(encampments);Release(frontier);
         }
 
         Tile Get(int id)
@@ -84,7 +87,7 @@ namespace CavesOfOoo.Rendering
             if (tiles[id]) return tiles[id];
             var t=ScriptableObject.CreateInstance<Tile>();
             var frame=new Rect(id%Columns*W,(id/Columns-PageRow(id))*H,W,H);
-            var source=id>=Indigo?encampments:id>=Track?crossings:page;
+            var source=id>=Frontier?frontier:id>=Indigo?encampments:id>=Track?crossings:page;
             t.sprite=Sprite.Create(source,frame,new Vector2(.5f,.5f),W,0,SpriteMeshType.FullRect);
             t.flags=TileFlags.None;
             t.colliderType=Tile.ColliderType.None;
@@ -130,13 +133,21 @@ namespace CavesOfOoo.Rendering
             SeenTerrain.GuestLane=>Join(Lane,x,y,mask),
             SeenTerrain.GuestRoom=>Join(Mat,x,y,mask),
             SeenTerrain.GuestWall=>Join(Indigo,x,y,mask),
+            SeenTerrain.FrontierDust=>DustAt(x,y),
+            SeenTerrain.FreightLane=>FreightFrame(x,y,Join(Haul,x,y,mask)),
+            SeenTerrain.StoreFloor=>Join(Depot,x,y,mask),
+            SeenTerrain.CounterWall=>Join(PostWall,x,y,mask),
+            SeenTerrain.ArchiveFloor=>Join(Archive,x,y,mask),
+            SeenTerrain.ArchiveWall=>Join(PaleWall,x,y,mask),
+            SeenTerrain.VaultRiver=>Join(Pool,x,y,mask),
             SeenTerrain.OathWall=>Join(Russet,x,y,mask),
             _=>-1
         };
 
         internal Color32 MemoryPixel(int frame,int x,int y)
         {
-            var p=pixels[(frame/Columns*H+y)*Width+frame%Columns*W+x];
+            int index=(frame/Columns*H+y)*Width+frame%Columns*W+x;
+            var p=frame<Frontier?pixels[index]:frontierPixels[index-Frontier/Columns*H*Width];
             return p.a==255 ? p : pixels[y*Width+x];
         }
 
@@ -194,7 +205,7 @@ namespace CavesOfOoo.Rendering
             if (e==null) return false;
             if (style is Indigo or Russet)
                 return e.BlueprintName=="TentWall" && FlatPixelSharedCampClothCatalog.CanonicalCloth(e);
-            if (style==Wall) return FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(e,x,y)>=0;
+            if (style is Wall or PostWall or PaleWall) return FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(e,x,y)>=0;
             if (style==Stone) return e.BlueprintName=="StoneWall"
                 && FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0;
             if (style==Crest) return e.BlueprintName=="DuneCrest"
@@ -235,6 +246,7 @@ namespace CavesOfOoo.Rendering
             if (flat.Remembered || !flat.ForegroundTile || e==null
                 || e.GetPart<RenderPart>() is not { Visible:true } r
                 || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)) return null;
+            if (counter || vault) return FrontierBody(zone,x,y,flat,r);
             if (camp) return GuestBody(zone,x,y,flat,r);
             int v=Style(x,y);
             if (flat.NativeForeground)
@@ -290,6 +302,11 @@ namespace CavesOfOoo.Rendering
         internal void Paint(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Tile front,ref Color tint,bool bare)
         {
+            if (counter || vault)
+            {
+                PaintFrontier(zone,x,y,flat,ref ground,ref front,ref tint,bare);
+                return;
+            }
             if (camp)
             {
                 PaintCamp(zone,x,y,flat,ref ground,ref front,ref tint,bare);
@@ -339,7 +356,7 @@ namespace CavesOfOoo.Rendering
         {
             if (!t || !t.sprite || t==tiles[Hood]) return color;
             var source=t.sprite.texture;
-            return source==page || source==crossings || source==encampments ? color*light : color;
+            return source==page || source==crossings || source==encampments || source==frontier ? color*light : color;
         }
     }
 }

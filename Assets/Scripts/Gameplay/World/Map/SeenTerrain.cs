@@ -11,7 +11,8 @@ namespace CavesOfOoo.Core
         Yard = 8, QuayRoad = 9, Canal = 10, Sandstone = 11, CaveBasin = 12,
         Sand = 13, SaltPlate = 14, SaltWater = 15, DesertWall = 16, RuinStone = 17,
         PackedTrail = 18, DryClay = 19, Shingle = 20, SaltFlat = 21,
-        Paving = 22, Court = 23, Dune = 24, GuestLane = 25, GuestRoom = 26, GuestWall = 27, OathWall = 28
+        Paving = 22, Court = 23, Dune = 24, GuestLane = 25, GuestRoom = 26, GuestWall = 27, OathWall = 28,
+        FrontierDust = 29, FreightLane = 30, StoreFloor = 31, CounterWall = 32, ArchiveFloor = 33, ArchiveWall = 34, VaultRiver = 35
     }
 
     // One optional entry per visited district site in the existing world dictionary.
@@ -89,6 +90,7 @@ namespace CavesOfOoo.Core
 
         private static bool BeatingSurface(string id)
             => id is WellmeetCompositionPlan.ZoneID or FirstTentCompositionPlan.ZoneID
+                or LastCounterCompositionPlan.ZoneID or StillleafSaltVault.ZoneId
                 || BeatingCompositionPlan.IsWildernessZone(id);
 
         private static void Decode(Zone zone, string encoded, bool cave=false, bool salt=false)
@@ -109,6 +111,16 @@ namespace CavesOfOoo.Core
                         var cloth = zone.ZoneID == FirstTentCompositionPlan.ZoneID ? SeenTerrain.OathWall : SeenTerrain.GuestWall;
                         if ((SeenTerrain)b != cloth && (SeenTerrain)b is not
                             (SeenTerrain.Sand or SeenTerrain.GuestLane or SeenTerrain.GuestRoom)) continue;
+                    }
+                    else if (zone.ZoneID == LastCounterCompositionPlan.ZoneID)
+                    {
+                        if ((SeenTerrain)b is not (SeenTerrain.FrontierDust or SeenTerrain.FreightLane
+                            or SeenTerrain.StoreFloor or SeenTerrain.CounterWall)) continue;
+                    }
+                    else if (zone.ZoneID == StillleafSaltVault.ZoneId)
+                    {
+                        if ((SeenTerrain)b is not (SeenTerrain.Sand or SeenTerrain.ArchiveFloor
+                            or SeenTerrain.ArchiveWall or SeenTerrain.VaultRiver)) continue;
                     }
                     else if (b < (byte)SeenTerrain.Sand || b > (byte)SeenTerrain.Dune) continue;
                 }

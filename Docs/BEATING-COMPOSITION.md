@@ -2,6 +2,10 @@
 
 # The Beating: exposure and passage
 
+## The end of the supply road, December 17
+
+At the Last Counter, wagon wear ends at the red seal on the notice. At the Salt-Vault, the pale approach, archive and river identify a place of preservation. Fresh hearths there need a dry bank. Existing saves retain their physical fires. [Matched journeys, visibility, performance and remaining checks](Verification/BeatingRelief/Frontier/README.md)
+
 ## Tent-Right settlements, December 17
 
 [Wellmeet and the First Tent in play](Verification/BeatingRelief/TentRight/README.md)

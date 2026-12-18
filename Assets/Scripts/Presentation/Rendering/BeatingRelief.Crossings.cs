@@ -23,6 +23,7 @@ namespace CavesOfOoo.Rendering
             var c=z.GetCell(x,y);
             value=-1;
             if (c==null || !c.Explored || !c.IsVisible || c.ParentZone!=z) return value;
+            if (counter || vault) return value=FrontierFloor(z,c,x,y);
             if (camp) return value=GuestFloor(z,c);
             foreach(var e in c.Occupants)
             {
