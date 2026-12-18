@@ -176,6 +176,8 @@ namespace CavesOfOoo.Core
                 return;
             }
 
+            if (WindfallJuicePart.TryFeed(ParentBrain, CurrentZone)) return;
+
             // 8. Wander or idle
             if (ParentBrain.Wanders && ParentBrain.WandersRandomly)
             {

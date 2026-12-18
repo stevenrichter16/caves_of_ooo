@@ -223,7 +223,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             // TakenEvent). World-object quest Parts (CompleteObjectiveOnTaken /
             // QuestStarter) live on the item and hook this. Fires before
             // AutoEquip; ground gold has a spent source and a pending commit credit.
-            Notify("Taken", _item, actor, _item);
+            Notify("Taken", _item, actor, _item, transaction);
 
             MessageLog.Add(gold ? $"You pocket {quantity} gold ({credit} drams)."
                 : $"{actor.GetDisplayName()} picks up {itemName}.");
@@ -267,11 +267,12 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 && physics.InInventory == null && physics.Equipped == null;
         }
 
-        internal static bool Notify(string eventId, Entity recipient, Entity actor, Entity item)
+        internal static bool Notify(string eventId, Entity recipient, Entity actor, Entity item, InventoryTransaction transaction = null)
         {
             var notice = GameEvent.New(eventId);
             notice.SetParameter("Actor", (object)actor);
             notice.SetParameter("Item", (object)item);
+            if (transaction != null) notice.SetParameter("InventoryTransaction", (object)transaction);
             return recipient.FireEventAndRelease(notice);
         }
 

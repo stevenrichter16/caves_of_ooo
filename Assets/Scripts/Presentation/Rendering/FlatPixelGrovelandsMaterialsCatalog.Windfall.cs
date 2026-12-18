@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
     {
         SeasonalStandTile[] crowns, drops;
         Texture2D orchardSheet, fruitSheet;
-        Tile restingFruit;
+        Tile restingFruit, freshFruit;
         System.WeakReference<Entity> falling;
         double expires;
         int sourceX, sourceY;
@@ -45,11 +45,16 @@ namespace CavesOfOoo.Rendering
         Tile AppleTile(Entity apple, Cell to)
         {
             if (restingFruit == null) PaintApple();
+            var juice=apple.GetPart<WindfallJuicePart>();
+            if (juice==null) return restingFruit;
+            if (juice.Sipped && juice.OnGround(to.ParentZone))
+                return Visiting(apple,false) ? wingTiles[Dust] : dustyFruit;
+            if (!juice.Fresh(to.ParentZone)) return restingFruit;
             if (falling == null || Time.realtimeSinceStartupAsDouble > expires ||
                 !falling.TryGetTarget(out var target) || target != apple ||
-                to.ParentZone.GetCell(sourceX,sourceY)?.IsVisible != true) return restingFruit;
+                to.ParentZone.GetCell(sourceX,sourceY)?.IsVisible != true) return freshFruit;
             int x = sourceX - to.X, y = to.Y - sourceY;
-            if (Mathf.Abs(x) > 1 || Mathf.Abs(y) > 1) return restingFruit;
+            if (Mathf.Abs(x) > 1 || Mathf.Abs(y) > 1) return freshFruit;
             int index = (y+1)*3+x+1;
             if (drops[index] != null) return drops[index];
 
@@ -61,7 +66,7 @@ namespace CavesOfOoo.Rendering
                 float t = Mathf.Min(1, i/8f);
                 float dx = Mathf.Round((16*x+4)*(1-t));
                 float dy = Mathf.Round((24*y+3)*(1-t) + 32*t*(1-t)) + (i==9 ? 2 : i==10 ? 1 : 0);
-                frames[i] = Frame(fruitSheet, new Rect(0,0,48,88), new Vector2(.5f-dx/48,.5f-dy/88));
+                frames[i] = Frame(fruitSheet, new Rect(0,i<8?0:88,48,88), new Vector2(.5f-dx/48,.5f-dy/88));
             }
             return drops[index] = Animated(frames, 19, true);
         }
@@ -112,7 +117,20 @@ namespace CavesOfOoo.Rendering
                         'g'=>0xbbe54a,'k'=>0x429b40,'l'=>0xe29b42,'r'=>0xe62f31,'o'=>0xff6732,
                         'b'=>0x8e1735,'y'=>0xffb934,'w'=>0xfff8af,_=>0x241724});
                 }
-            fruitSheet = OrchardTexture("Starapple",48,88,ink);
+            PaintDust(ink);
+            // Two rows in one sheet keep a fresh bead through the end of a fall.
+            var sheet=new Color32[48*176];
+            ink.CopyTo(sheet,0);ink.CopyTo(sheet,48*88);
+            sheet[(88+43)*48+28]=Rgb(0xffdf62);
+            sheet[(88+42)*48+28]=Rgb(0xffffff);
+            sheet[(88+42)*48+29]=Rgb(0xfeba3f);
+            sheet[(88+41)*48+28]=Rgb(0xdd7807);
+            fruitSheet = OrchardTexture("Starapple",48,176,sheet);
+            freshFruit=ScriptableObject.CreateInstance<Tile>();
+            freshFruit.hideFlags=HideFlags.HideAndDontSave;
+            freshFruit.sprite=Frame(fruitSheet,new Rect(16,120,16,24),Vector2.one*.5f);
+            freshFruit.colliderType=Tile.ColliderType.None;
+            freshFruit.flags=TileFlags.None;
             restingFruit = ScriptableObject.CreateInstance<Tile>();
             restingFruit.hideFlags = HideFlags.HideAndDontSave;
             restingFruit.sprite = Frame(fruitSheet,new Rect(16,32,16,24),Vector2.one*.5f);
@@ -232,7 +250,11 @@ namespace CavesOfOoo.Rendering
                     DestroyOwned(tile);
                 }
             }
+            WindfallJuicePart.Fed -= Feeding;
+            Clear(wingTiles);DestroyOwned(dustyFruit);DestroyOwned(wingSheet);DestroyOwned(dustSheet);
             Clear(crowns);Clear(drops);
+            if (freshFruit!=null) DestroyOwned(freshFruit.sprite);
+            DestroyOwned(freshFruit);
             if (restingFruit!=null) DestroyOwned(restingFruit.sprite);
             DestroyOwned(restingFruit); DestroyOwned(orchardSheet); DestroyOwned(fruitSheet);
         }

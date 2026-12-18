@@ -947,9 +947,18 @@ namespace CavesOfOoo.Rendering
                 // Compare whole seasons, including a jump into the next year's Gathering.
                 int span = RegionalWeather.WindowTicks * RegionalWeather.WindowsPerSeason;
                 if (previousTick < 0 || previousTick / span != tick / span)
+                {
                     foreach (var tree in zone.GetReadOnlyEntitiesWithPart<FruitingBoughPart>())
                         if (zone.GetEntityCell(tree) is { Explored: true, IsVisible: true } branch)
                             MarkCellDirty(branch, "Fruit season");
+                    const int cycle=RegionalWeather.CycleWindows*RegionalWeather.WindowTicks;
+                    if (previousTick >= 0 && previousTick % cycle / span == 2)
+                        foreach (var fruit in zone.GetReadOnlyEntitiesWithPart<WindfallJuicePart>())
+                            if (zone.GetEntityCell(fruit) is { Explored: true, IsVisible: true } landing
+                                && fruit.GetPart<WindfallJuicePart>() is { Sipped:false, Taken:false } juice
+                                && juice.Year == previousTick / cycle + 1)
+                                MarkCellDirty(landing, "Windfall juice dried");
+                }
                 return;
             }
             if (brineRim)

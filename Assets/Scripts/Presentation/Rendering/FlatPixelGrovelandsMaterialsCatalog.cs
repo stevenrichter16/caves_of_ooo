@@ -136,6 +136,7 @@ namespace CavesOfOoo.Rendering
         {
             tile = null;
             if (!ReadyCell(zone, x, y, out var cell) || !Selected(zone, x, y, owner)) return false;
+            if (Lantern(owner, out tile)) return true;
             if (IsWildApple(owner, zone))
             {
                 tile = AppleTile(owner, cell);

@@ -186,6 +186,7 @@ namespace CavesOfOoo.Core
                 if(had)soil.IntProperties[Receipt]=old;else soil.IntProperties.Remove(Receipt);
             });
             tx.Do(null,()=>{if(apple.SpatialZone==zone)zone.RemoveEntity(apple);});
+            apple.AddPart(new WindfallJuicePart { Grove=zone.ZoneID, X=to.X, Y=to.Y, Year=year });
             if(!zone.AddEntity(apple,to.X,to.Y))return false;
             tx.BeforeCommit(()=> Same(Crown.Picked) && soil.GetIntProperty(Receipt)==year
                 && zone.GetEntityCell(apple)==to && WorldResourceActions.Ground(apple,zone) && Clear(to,from,apple));

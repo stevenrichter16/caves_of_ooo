@@ -1,6 +1,7 @@
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
@@ -32,6 +33,206 @@ namespace CavesOfOoo.Tests
         }
         InventoryAction Offer() => CellMenu(X,Y).SingleOrDefault(r=>r.Command?.StartsWith("ShakeBough|")==true);
         Entity Fruit() => Zone.GetReadOnlyEntities().SingleOrDefault(o=>o.BlueprintName=="Starapple");
+
+        Entity Moth(int x,int y)
+        {
+            var visitor=Place("GroveLanternMoth",x,y);
+            var brain=visitor.GetPart<BrainPart>();
+            brain.CurrentZone=Zone;
+            brain.Rng=new System.Random(65);
+            Clock.AddEntity(visitor);
+            return visitor;
+        }
+
+        void WaitForVisitor()
+        {
+            if(!Clock.IsRegistered(Actor)) Clock.AddEntity(Actor);
+            if(Clock.WaitingForInput) Clock.EndTurn(Actor,Zone);
+            Assert.AreSame(Actor,Clock.ProcessUntilPlayerTurn());
+        }
+
+        [Test] public void AVisitingMothApproachesThenSipsOnceWithoutTakingTheMeal()
+        {
+            Stand(); Clock.AdvanceClock(2*Span);
+            Assert.True(ChooseRow(Offer(),X,Y));
+            var fruit=Fruit();
+            var moth=Moth(X+3,Y+1);
+            WaitForVisitor();
+            Assert.AreEqual(1,SpatialQuery.Distance(Zone,moth,fruit),"one step to the windfall");
+            Assert.IsFalse(fruit.GetPart<WindfallJuicePart>().Sipped);
+            WaitForVisitor();
+            Assert.IsTrue(fruit.GetPart<WindfallJuicePart>().Sipped,"left wing dust on the apple");
+            Assert.AreSame(fruit,Fruit());
+            Assert.IsTrue(fruit.HasPart<FoodPart>());
+        }
+
+        bool JuiceVisible(WindfallJuicePart juice) =>
+            juice.DescribeState(new DescribeContext{Owner=juice.ParentEntity,Viewer=Actor,Zone=Zone,
+                Cell=Zone.GetEntityCell(juice.ParentEntity)})?.Contains("juice")==true;
+
+        WindfallJuicePart DropFruit()
+        {
+            Stand(); Clock.AdvanceClock(2*Span);
+            Assert.True(ChooseRow(Offer(),X,Y));
+            return Fruit().GetPart<WindfallJuicePart>();
+        }
+
+        [Test] public void TakingTheAppleFirstCancelsTheVisitEvenIfDroppedBackOnTheSameGrass()
+        {
+            var juice=DropFruit();
+            var apple=Fruit();
+            var moth=Moth(X+3,Y+1);
+            WaitForVisitor();
+            Assert.AreEqual(1,SpatialQuery.Distance(Zone,moth,apple));
+            Assert.IsTrue(Zone.MoveEntity(Actor,X+1,Y+1));
+            var pickup=new PickupCommand(apple);
+            var tx=new InventoryTransaction();
+            Assert.True(pickup.Execute(new InventoryContext(Actor,Zone),tx).Success);
+            tx.Rollback();
+            Assert.True(JuiceVisible(juice),"rollback");
+            Assert.True(InventorySystem.Pickup(Actor,apple,Zone));
+            Assert.True(juice.Taken);Assert.False(juice.Sipped);
+            WaitForVisitor();
+            Assert.True(Pack.Objects.Contains(apple));Assert.IsFalse(juice.Sipped);
+            Assert.True(InventorySystem.Drop(Actor,apple,Zone));
+            Assert.True(Zone.MoveEntity(Actor,X,Y+1));
+            Assert.False(JuiceVisible(juice)); Assert.AreSame(apple,Fruit());
+            WaitForVisitor();Assert.False(juice.Sipped);
+        }
+
+        [TestCase("owned")]
+        [TestCase("expired")]
+        [TestCase("burning")]
+        [TestCase("staying")]
+        [TestCase("interrupted")]
+        [TestCase("threat")]
+        [TestCase("wall")]
+        [TestCase("blind")]
+        public void NoSipWhenTheFoodOrAnimalIsUnavailable(string reason)
+        {
+            var juice=DropFruit();
+            var moth=Moth(X+2,Y+1);
+            var brain=moth.GetPart<BrainPart>();
+            switch(reason)
+            {
+                case "owned":Fruit().Properties["OwnerID"]="buyer";break;
+                case "expired":Clock.AdvanceClock(4*Span);break;
+                case "burning":Fruit().GetPart<ThermalPart>().Temperature=700;break;
+                case "staying":brain.Stay(X+2,Y+1);break;
+                case "interrupted": Assert.True(Zone.RemoveEntity(Fruit()));break;
+                case "threat":brain.SetPersonallyHostile(Actor,false);break;
+                case "wall":
+                    Assert.IsTrue(Zone.MoveEntity(moth,X+3,Y+1));
+                    Place("VineWall",X+2,Y+1);break;
+                case "blind":brain.SightRadius=0;break;
+            }
+            WaitForVisitor();
+            Assert.IsFalse(juice.Sipped);
+            if(reason=="threat")Assert.AreSame(Actor,brain.Target);
+            if(reason=="wall") Assert.Greater(SpatialQuery.Distance(Zone,moth,Fruit()),1);
+        }
+
+        [Test] public void TwoVisitorsShareOneDropAndAHiddenFeedingIsSilent()
+        {
+            var juice=DropFruit();
+            var apple=Fruit();
+            Moth(X+2,Y+1); Moth(X+1,Y+2);
+            var c=Zone.GetEntityCell(apple);
+            var view=new DescribeContext{Owner=apple,Viewer=Actor,Zone=Zone,Cell=c};
+            StringAssert.Contains("juice",juice.DescribeState(view));
+            c.IsVisible=false;
+            int Visits()=>MessageLog.GetMessages().Count(m=>m.Contains("lantern-moth sips"));
+            int before=Visits();
+            WaitForVisitor();
+            Assert.True(juice.Sipped);Assert.AreEqual(before,Visits());
+            Assert.IsNull(juice.DescribeState(view));
+            c.IsVisible=true;
+            StringAssert.Contains("wing dust",juice.DescribeState(view));
+            WaitForVisitor();
+            Assert.AreEqual(before,Visits());
+        }
+
+        [Test] public void ASecondGatheringOffersANewAppleWithoutRefillingLastYears()
+        {
+            var old=DropFruit();
+            Clock.AdvanceClock(4*Span);
+            Assert.False(JuiceVisible(old));
+            Assert.True(ChooseRow(Offer(),X,Y));
+            var apples=Zone.GetReadOnlyEntitiesWithPart<WindfallJuicePart>();
+            Assert.AreEqual(2,apples.Count);
+            Assert.AreEqual(1,apples.Count(a=>JuiceVisible(a.GetPart<WindfallJuicePart>())));
+        }
+
+        [TestCase(-1,-1)] [TestCase(0,-1)] [TestCase(1,-1)]
+        [TestCase(-1,0)]                    [TestCase(1,0)]
+        [TestCase(-1,1)]  [TestCase(0,1)]   [TestCase(1,1)]
+        public void TheWingbeatAndFruitChangeTogetherFromEveryDirection(int dx,int dy)
+        {
+            var juice=DropFruit();
+            Assert.True(Zone.MoveEntity(Actor,X-2,Y+2));
+            foreach(var trunk in Zone.GetReadOnlyEntities().Where(o=>o.BlueprintName=="Tree").ToArray())
+                Assert.True(Zone.RemoveEntity(trunk));
+            int mx=X+1+dx,my=Y+1+dy;
+            var moth=Moth(mx,my);
+            using var art=new FlatPixelGreyboxCatalog();
+            UnityEngine.Tilemaps.Tile Draw(int x,int y,Entity who)
+            {
+                Assert.True(art.TryResolvePresentation(Zone,x,y,out var view));
+                Assert.AreSame(who,view.Owner);Assert.True(view.NativeForeground);
+                return view.ForegroundTile;
+            }
+            var wings=Draw(mx,my,moth);var bead=Draw(X+1,Y+1,Fruit());
+            WaitForVisitor();Assert.IsTrue(juice.Sipped);
+            var sipping=Draw(mx,my,moth);
+            Assert.AreNotSame(wings,sipping);
+            Assert.AreSame(wings.sprite.texture,sipping.sprite.texture);
+            Assert.AreEqual(((1+dy)*3+1-dx)*24,sipping.sprite.rect.y);
+            Assert.AreEqual(1-dx,(int)sipping.sprite.rect.y/24%3);
+            Assert.AreNotSame(bead,Draw(X+1,Y+1,Fruit()));
+        }
+
+        [Test] public void TheBeadDriesInStillnessAndDustDoesNotAdvertiseHiddenFood()
+        {
+            var juice=DropFruit();
+            using var art=new FlatPixelGreyboxCatalog();
+            UnityEngine.Tilemaps.Tile Draw()
+            {
+                Assert.True(art.TryResolvePresentation(Zone,X+1,Y+1,out var view));
+                Assert.AreSame(Fruit(),view.Owner);Assert.True(view.NativeForeground);
+                return view.ForegroundTile;
+            }
+            var fresh=Draw();Assert.AreSame(fresh,Draw());
+            Clock.AdvanceClock(Span);var dry=Draw();
+            Assert.AreNotSame(fresh,dry);Assert.AreSame(fresh.sprite.texture,dry.sprite.texture);
+            juice.Sipped=true;
+            var marked=Draw();Assert.AreNotSame(marked,dry);Assert.AreSame(marked,Draw());
+            Zone.GetCell(X+1,Y+1).IsVisible=false;
+            if(art.TryResolvePresentation(Zone,X+1,Y+1,out var fog))
+            {
+                Assert.AreNotSame(marked,fog.ForegroundTile);
+                Assert.AreNotSame(Fruit(),fog.Owner);
+            }
+        }
+
+        [Test] public void TheVisitorWillNotSipAcrossAClosedCornerOrOffAnOccupiedTile()
+        {
+            var juice=DropFruit();
+            var moth=Moth(X+2,Y+2);
+            Place("VineWall",X+1,Y+2);Place("VineWall",X+2,Y+1);
+            WaitForVisitor(); Assert.False(juice.Sipped);
+            Assert.True(Zone.MoveEntity(Actor,X+1,Y+1));
+            Assert.True(Zone.MoveEntity(moth,X,Y+1));
+            WaitForVisitor(); Assert.False(juice.Sipped);
+        }
+
+        [Test] public void NoWingDustOnOrdinaryFoodAndNoLureFromAnOwnedDrop()
+        {
+            Stand(); Clock.AdvanceClock(2*Span);
+            var apple=Place("Starapple",X+1,Y+1);
+            Moth(X+2,Y+1);WaitForVisitor();
+            Assert.False(apple.HasPart<WindfallJuicePart>());
+            Assert.AreSame(apple,Fruit());
+        }
 
         [Test] public void SameTreeBearsOnceInGatheringWithoutPackSpaceOrAnAxe()
         {
