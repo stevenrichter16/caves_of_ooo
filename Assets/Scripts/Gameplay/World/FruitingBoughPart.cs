@@ -84,7 +84,12 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        internal Crown Stage(Zone zone,out int year)
+        internal bool Shelters(Zone zone,bool observed)
+            => ResolveCrown(zone,observed,out _)==Crown.Green;
+
+        internal Crown Stage(Zone zone,out int year)=>ResolveCrown(zone,true,out year);
+
+        Crown ResolveCrown(Zone zone,bool observed,out int year)
         {
             year=0;
             var world=WorldLocationContext.For(zone);
@@ -94,7 +99,7 @@ namespace CavesOfOoo.Core
                 || tree.HasEffect<BurningEffect>() || tree.GetPart<ThermalPart>()?.IsAflame!=false
                 || SecondExplorationActions.Special(tree) || LocalPorterReservationPart.Blocks(tree)
                 || zone.GetCell(RootX,RootY) is not { } at || zone.GetEntityCell(tree)!=at
-                || !WorldResourceActions.DisclosedGroundOccupant(tree,zone,at)
+                || observed && !WorldResourceActions.DisclosedGroundOccupant(tree,zone,at)
                 || Soil(at) is not Entity floor) return Crown.None;
             var now=RegionalWeather.Current(zone,WorldClock.CurrentTick,RegionalWeather.PolicyVersion);
             if (!now.Valid)return Crown.None;
@@ -122,7 +127,7 @@ namespace CavesOfOoo.Core
             return Stage(context.Zone,out _) switch
             {
                 Crown.Flowers=>"Starapple blossoms. Come back in Gathering for fruit.",
-                Crown.Green=>"The starapple is still green. It ripens in Gathering.",
+                Crown.Green=>"Starapples ripen in Gathering. The leaves give cover within one step of the trunk.",
                 Crown.Ripe=>"Shake the tree to drop one ripe starapple nearby. No hatchet needed.",
                 Crown.Picked=>"The fruit is gone. Check again next Gathering.",
                 Crown.Bare=>"A bare starapple tree. It flowers in Flourishing.",

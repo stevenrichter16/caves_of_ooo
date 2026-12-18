@@ -29,12 +29,17 @@ namespace CavesOfOoo.Core
                 && (cell.IsInterior || Covers(zone, cell, overhead: true));
 
         // Presentation only. Concealed providers still protect against real attacks.
-        internal static bool VisibleCoverFromAbove(Zone zone, Cell cell)
-            => cell.IsInterior || Covers(zone, cell, overhead: true, disclosedOnly: true);
+        internal static bool VisibleFixtureFromAbove(Zone zone, Cell cell)
+            => FixtureCovers(zone, cell, overhead: true, disclosedOnly: true);
 
         private static bool Covers(Zone zone, Cell cell, bool overhead, bool disclosedOnly = false)
         {
             if (zone == null || cell == null) return false;
+            return LeafCover.At(zone, cell, disclosedOnly) || FixtureCovers(zone, cell, overhead, disclosedOnly);
+        }
+
+        private static bool FixtureCovers(Zone zone, Cell cell, bool overhead, bool disclosedOnly)
+        {
             for (int dx = -MaxRadius; dx <= MaxRadius; dx++)
                 for (int dy = -MaxRadius; dy <= MaxRadius; dy++)
                 {
@@ -55,9 +60,11 @@ namespace CavesOfOoo.Core
         // still deflect a dive, but cannot be discovered by scanning the map.
         internal static string CanopyLine(Zone zone, Cell cell)
         {
-            if (!RouteWorkMenu.Visible(cell) || cell.ParentZone != zone
-                || !Covers(zone, cell, overhead: false, disclosedOnly: true)) return null;
-            if (cell.IsInterior || Covers(zone, cell, overhead: true, disclosedOnly: true))
+            if (!RouteWorkMenu.Visible(cell) || cell.ParentZone != zone) return null;
+            if (LeafCover.At(zone, cell, true))
+                return $"Under leaves. Dives blocked. Harder to spot beyond {LeafCover.ClearRange} steps.";
+            if (!FixtureCovers(zone, cell, overhead: false, disclosedOnly: true)) return null;
+            if (cell.IsInterior || VisibleFixtureFromAbove(zone, cell))
                 return "Cover blocks dives here.";
             // Describe the visible cloth only. An unseen overlapping
             // provider must not change this line or its presence.

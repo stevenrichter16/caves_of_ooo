@@ -338,11 +338,17 @@ namespace CavesOfOoo.Core
                 && ParentEntity.Parts.Count(p => p is HarvestablePart) == 1
                 && (SearchAction != null || ForageHint(actor, zone, cell) != null);
 
-        // The ordinary Harvest transaction marks the source cell, including
-        // any overflow. Opt in only for plants without a larger footprint.
+        // Harvest marks the source cell, including any overflow. The renderer
+        // resolves its eight neighbors too, so a single summer bough fits.
         internal bool MarksPlantRemoval(Zone zone)
         {
             var plant=ParentEntity;
+            if(zone!=null && plant?.SpatialZone==zone && plant.GetPart<FruitingBoughPart>() is { } tree)
+                return IsTimberChop && !RetainsFixedSource && tree.Shelters(zone,true)
+                    && !zone.GetEntityCell(plant).IsWall()
+                    && !plant.HasPart<SpatialFootprintPart>() && !plant.HasPart<ContainerPart>()
+                    && !plant.HasPart<DraggedPart>() && !plant.HasPart<TorchLightPart>()
+                    && !plant.HasPart<LightSourcePart>() && !plant.HasPart<PlaceConditionLightPart>();
             return zone!=null && plant?.SpatialZone==zone && plant.GetPart<RainShootPart>() is { } root
                 && root.Basin==zone.ZoneID && zone.GetEntityCell(plant)==zone.GetCell(root.RootX,root.RootY)
                 && plant.GetPart<PhysicsPart>() is {Solid:false} && !plant.HasPart<SpatialFootprintPart>()

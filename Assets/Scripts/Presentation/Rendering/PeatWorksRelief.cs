@@ -65,11 +65,13 @@ namespace CavesOfOoo.Rendering
         internal PeatWorksFog Fog { get; private set; }
         private SoddenDistrictPlan wornLanes;
         private bool grove;
+        private readonly byte[] leafSlices=new byte[Zone.Width*Zone.Height];
         internal void BeginFog(Zone zone, Transform grid)
         {
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
             grove=FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone);
+            if(grove)LeafCover.Project(zone,leafSlices);
             marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
             if (zone.ZoneID == Ledger)
@@ -205,6 +207,18 @@ namespace CavesOfOoo.Rendering
                 // Fog may remember terrain, never a tree, fruit or salvage.
                 Fog?.Observe(x,y,flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground
                     ? SeenTerrain.Grass : SeenTerrain.Unknown);
+                int slice=leafSlices[y*Zone.Width+x];
+                if(slice>0 && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground
+                    && zone.TileState.Get(x,y) is not { IsEmpty:false })
+                {
+                    ground=At(PeatWorksPalette.Dapple+slice-1);
+                    if(slice==5 && flat.NativeForeground && front && flat.Owner?.HasPart<FruitingBoughPart>()==true)
+                        front=At(PeatWorksPalette.Bower+4);
+                    else if(slice<=6 && slice!=5 && !front && !detail)
+                        detail=At(PeatWorksPalette.Bower+slice-1);
+                    // An adjacent occupied tile keeps its own silhouette.
+                    if(slice<=6 && (!front || slice==5))return;
+                }
                 if (front && flat.NativeForeground && flat.Owner?.BlueprintName=="Tree"
                     && !flat.Owner.HasPart<FruitingBoughPart>())
                 {

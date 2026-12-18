@@ -100,10 +100,12 @@ namespace CavesOfOoo.Core
         /// <summary>P5: line of sight, unless the observer perceives some other way (an
         /// eyeless hunter hears; <see cref="IPerceptionBehavior"/>).</summary>
         static bool Senses(IPerceptionBehavior sense, Entity other, Zone zone, int sx, int sy, int ox, int oy,
-            bool requireSight = false)
+            bool requireSight = false, Entity searching = null)
         {
             // A replacement sense can locate a body without revealing visual details.
             if (sense != null && sense.TryPerceive(other, zone, out bool perceived)) return !requireSight && perceived;
+            if (searching != null && ChebyshevDistance(sx, sy, ox, oy) > LeafCover.ClearRange
+                && LeafCover.Screens(searching, other, zone, ox, oy)) return false;
             return HasLineOfSight(zone, sx, sy, ox, oy);
         }
 
@@ -223,7 +225,7 @@ namespace CavesOfOoo.Core
             int dist = ChebyshevDistance(selfCell.X, selfCell.Y, targetCell.X, targetCell.Y);
             if (dist > radius) return false;
 
-            if (!Senses(CreatureBehaviors.PerceptionOf(self), target, zone, selfCell.X, selfCell.Y, targetCell.X, targetCell.Y))
+            if (!Senses(CreatureBehaviors.PerceptionOf(self), target, zone, selfCell.X, selfCell.Y, targetCell.X, targetCell.Y, searching: self))
                 return false;
 
             return true;
@@ -266,7 +268,7 @@ namespace CavesOfOoo.Core
                 if (dist > radius) continue;
 
                 // Check line of sight (or the observer's own sense: P5 hunting by sound)
-                if (!Senses(sense, other, zone, selfX, selfY, otherCell.X, otherCell.Y))
+                if (!Senses(sense, other, zone, selfX, selfY, otherCell.X, otherCell.Y, searching: self))
                     continue;
 
                 if (dist < nearestDist)

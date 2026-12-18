@@ -35,6 +35,143 @@ namespace CavesOfOoo.Tests
         Entity Fruit() => Zone.GetReadOnlyEntities().SingleOrDefault(o=>o.BlueprintName=="Starapple");
         InventoryAction Strand()=>CellMenu(X,Y).SingleOrDefault(r=>r.Name=="UntangleCord");
 
+        [Test] public void GreenBoughHasRealLimitsAndDoesNotExposeAHiddenTree()
+        {
+            Stand();
+            var here=Zone.GetEntityCell(Actor);
+            Assert.False(ShadePart.CoversFromAbove(Zone,here));
+            Clock.AdvanceClock(Span);
+            Assert.True(ShadePart.CoversFromAbove(Zone,here));
+            Assert.True(ShadePart.Covers(Zone,Zone.GetCell(X-1,Y-1)));
+            Assert.False(ShadePart.CoversFromAbove(Zone,Zone.GetCell(X-2,Y)));
+            bool Announced()=>LookQueryService.BuildSnapshot(Actor,Zone,X,Y+1).DetailLines.Any(l=>l.Contains("leaves"));
+            Assert.True(Announced());
+            Zone.GetEntityCell(tree).IsVisible=false;
+            Assert.True(ShadePart.CoversFromAbove(Zone,here));
+            Assert.False(Announced());
+            Zone.GetEntityCell(tree).IsVisible=true;
+            Clock.AdvanceClock(Span);
+            Assert.False(ShadePart.CoversFromAbove(Zone,here));
+            Assert.NotNull(Offer());
+        }
+
+        [Test] public void SummerShelterEndsWithTheLastLivingCrown()
+        {
+            Stand(); Clock.AdvanceClock(Span);
+            var here=Zone.GetEntityCell(Actor);
+            Assert.True(ShadePart.CoversFromAbove(Zone,here));
+            tree.GetPart<DestructiblePart>().HP=0;
+            Assert.False(ShadePart.CoversFromAbove(Zone,here));
+            tree.GetPart<DestructiblePart>().HP=30;
+            Assert.True(Zone.RemoveEntity(tree));
+            Assert.False(ShadePart.Covers(Zone,here));
+            Assert.IsFalse(LookQueryService.BuildSnapshot(Actor,Zone,X,Y+1).DetailLines.Any(l=>l.Contains("leaves")));
+        }
+
+        [Test] public void LeavesMaskFreshVisualSearchButNotAnAlertSnakeOrADirectLook()
+        {
+            Stand();
+            var snake=Place("SariSnake",X-5,Y+1);
+            var brain=snake.GetPart<BrainPart>();
+            brain.PersonalEnemies.Add(Actor);
+            Entity Search()=>AIHelpers.FindNearestHostileCached(snake,Zone,9,brain);
+            Assert.AreSame(Actor,Search());
+            Clock.AdvanceClock(Span);
+            Assert.True(AIHelpers.HasLineOfSight(Zone,X-5,Y+1,X,Y+1));
+            Assert.IsNull(Search(),"a cached spring scan should lose a concealed stranger");
+            Assert.True(AIHelpers.TryGetVisibleTargetCell(snake,Actor,Zone,9,out _));
+            brain.Target=Actor;
+            Assert.AreSame(Actor,Search());
+            brain.Target=null;
+            Assert.True(Zone.MoveEntity(snake,X-3,Y+1));
+            Assert.AreSame(Actor,Search());
+            Assert.True(Zone.MoveEntity(snake,X-4,Y+1));
+            Assert.IsNull(Search());
+            Assert.True(Zone.MoveEntity(Actor,X,Y+2));
+            Assert.AreSame(Actor,Search());
+        }
+
+        [Test] public void RainAndRenderedCanopyAgreeAcrossVisibilityChanges()
+        {
+            Stand(); Clock.AdvanceClock(Span);
+            const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
+            var project=typeof(FruitingBoughPart).Assembly.GetType("CavesOfOoo.Core.LeafCover").GetMethod("Project",flags);
+            var rain=typeof(FlatPixelGrovelandsMaterialsCatalog).Assembly.GetType("CavesOfOoo.Rendering.RegionalRain").GetMethod("SurfaceAt",flags);
+            var slices=new byte[Zone.Width*Zone.Height];
+            void Check(bool covered)
+            {
+                project.Invoke(null,new object[]{Zone,slices});
+                var here=Zone.GetEntityCell(Actor);
+                Assert.AreEqual(covered,slices[here.Y*Zone.Width+here.X]!=0);
+                Assert.AreEqual(covered,rain.Invoke(null,new object[]{Zone,here}).ToString()=="Hidden");
+            }
+            Check(true);
+            Assert.AreEqual(5,slices[Y*Zone.Width+X]);
+            Zone.GetEntityCell(tree).IsVisible=false; Check(false);
+            Zone.GetEntityCell(tree).IsVisible=true; Check(true);
+            Assert.True(Zone.RemoveEntity(tree)); Check(false);
+        }
+
+        [Test] public void FreshLeavesDeflectAnAlreadyMarkedDiveAndPreventAnother()
+        {
+            Stand();
+            var bird=Place("SkySari",X-5,Y+1);
+            var dive=bird.GetPart<StoopPart>();
+            var rng=new System.Random(65);
+            Assert.True(dive.TryAct(Actor,Zone,rng,true));
+            var hp=Actor.GetStat("Hitpoints");
+            int before=hp.Value;
+            Clock.AdvanceClock(Span);
+            Assert.False(dive.Shadows(Zone,X,Y+1));
+            for(int n=0;n<=dive.ShadowTurns && dive.IsAloft;n++)dive.AdvancePending(Zone,rng);
+            Assert.False(dive.IsAloft);
+            Assert.AreEqual(before,hp.Value);
+            dive.Cooldown=0;
+            Assert.False(dive.TryAct(Actor,Zone,rng,true));
+            Assert.True(Zone.MoveEntity(Actor,X,Y+2));
+            Assert.True(dive.TryAct(Actor,Zone,rng,true));
+        }
+
+        [Test] public void SummerLeavesDoNotMuffleSound()
+        {
+            Stand(); Clock.AdvanceClock(Span);
+            var snake=Place("SariSnake",X-5,Y+1);
+            snake.GetPart<BrainPart>().PersonalEnemies.Add(Actor);
+            snake.AddPart(new HuntsBySoundPart());
+            Assert.IsNull(AIHelpers.FindNearestHostile(snake,Zone,8));
+            Noise.Mark(Actor);
+            Assert.AreSame(Actor,AIHelpers.FindNearestHostile(snake,Zone,8));
+        }
+
+        [Test] public void APlainSummerTreePublishesItsRootForTheNeighborPass()
+        {
+            Stand(); Clock.AdvanceClock(Span); Carry("Hatchet");
+            var cut=typeof(HarvestablePart).GetMethod("MarksPlantRemoval",
+                System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            bool Local(Entity target)=>(bool)cut.Invoke(target.GetPart<HarvestablePart>(),new object[]{Zone});
+            Assert.False(Local(Zone.GetCell(X+1,Y).Objects.Single(o=>o.BlueprintName=="Tree")));
+            Assert.True(Local(tree));
+            var previous=ZoneRenderHooks.CellDirtyCallback;
+            bool marked=false;
+            try
+            {
+                ZoneRenderHooks.CellDirtyCallback=(x,y,source)=>marked|=x==X && y==Y && source=="Harvested";
+                Assert.True(Act(tree,"Harvest"));
+                Assert.True(marked); Assert.IsNull(Zone.GetEntityCell(tree));
+                Assert.False(ShadePart.CoversFromAbove(Zone,Zone.GetEntityCell(Actor)));
+            }
+            finally {ZoneRenderHooks.CellDirtyCallback=previous;}
+        }
+
+        [Test] public void ATreeThatEmitsLightStillRequestsFullLighting()
+        {
+            Stand(); Clock.AdvanceClock(Span);
+            tree.AddPart(new LightSourcePart());
+            var cut=typeof(HarvestablePart).GetMethod("MarksPlantRemoval",
+                System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            Assert.False((bool)cut.Invoke(tree.GetPart<HarvestablePart>(),new object[]{Zone}));
+        }
+
         [Test] public void BareForkClaimsOnlyAnActionWhoseChangedCellsWerePublished()
         {
             Stand(); Clock.AdvanceClock(2*Span);

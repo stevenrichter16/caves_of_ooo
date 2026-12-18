@@ -17,6 +17,7 @@ namespace CavesOfOoo.Rendering
         enum Surface : byte { Unknown, Hidden, Ground, Water, Sand, Hard }
         readonly Transform grid;
         readonly Surface[] surfaces = new Surface[Count];
+        readonly byte[] leaves = new byte[Count];
         readonly Color32[] maskPixels = new Color32[Count];
         SpriteRenderer sheet;
         Material wetMaterial;
@@ -117,10 +118,11 @@ namespace CavesOfOoo.Rendering
             if (!sheet) CreateSheet();
             bool changed = false;
             bool canopies = current.GetReadOnlyEntitiesWithPart<ShadePart>().Count != 0;
+            LeafCover.Project(current, leaves);
             for (int i = 0; i < Count; i++)
             {
                 int x = i % Zone.Width, y = i / Zone.Width;
-                var kind = Classify(current, current.GetCell(x,y), canopies);
+                var kind = leaves[i] != 0 ? Surface.Hidden : Classify(current, current.GetCell(x,y), canopies);
                 if (surfaces[i] == kind) continue;
                 surfaces[i] = kind;
                 changed = true;
@@ -175,13 +177,14 @@ namespace CavesOfOoo.Rendering
             sheet.sortingOrder = 2;
         }
 
-        static Surface SurfaceAt(Zone zone, Cell cell) => Classify(zone,cell,true);
+        static Surface SurfaceAt(Zone zone, Cell cell)
+            => LeafCover.At(zone,cell,true) ? Surface.Hidden : Classify(zone,cell,true);
 
         // A hidden canopy must not give itself away through a hole in the rain.
         static Surface Classify(Zone zone, Cell cell, bool canopies)
         {
             if (cell == null || !cell.IsVisible || !cell.Explored || cell.IsInterior
-                || canopies && ShadePart.VisibleCoverFromAbove(zone, cell))
+                || canopies && ShadePart.VisibleFixtureFromAbove(zone, cell))
                 return Surface.Hidden;
             Surface kind = Surface.Ground;
             for (int i = 0; i < cell.Objects.Count; i++)
