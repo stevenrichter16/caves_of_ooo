@@ -478,6 +478,8 @@ namespace CavesOfOoo.Core
                 || MorrowfastSceneRuntime.RiverPoolBelowDeck(cell, owner)
                 || SpatialQuery.DistanceToCell(zone, context.Viewer, cell.X, cell.Y) > 1) return default;
 
+            if (pool.Volume==0 && owner.HasPart<PeatShelfPart>()
+                && PeatShelfPart.At(zone,cell.X,cell.Y)!=PeatShelfPart.Face.None) return default;
             string issue = ValidSource(zone, context.Viewer, owner, pool, null, requireVolume: false);
             if (issue != null && issue is not ("frozen-water" or "mixed-source")) return default;
             string blocker = issue switch

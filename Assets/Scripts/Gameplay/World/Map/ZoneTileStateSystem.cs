@@ -36,6 +36,7 @@ namespace CavesOfOoo.Core
             // Terrain asserts its own status BEFORE anything reacts, so
             // a brine pool can be electrified on the same turn the bolt
             // lands rather than the turn after.
+            PeatShelfPart.Reconcile(zone,WorldClock.CurrentTick);
             SeedTerrainSources(zone);
 
             // P3: react BEFORE decaying. A coating on its last turn

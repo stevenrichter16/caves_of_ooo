@@ -1055,6 +1055,7 @@ namespace CavesOfOoo
                 _turnManager.ProcessUntilPlayerTurn();
 
             if (_turnManager != null) CropTime.ReconcileZone(_zone, _turnManager.TickCount);
+            if (_turnManager != null) PeatShelfPart.Reconcile(_zone, _turnManager.TickCount);
             KitchenBatchPart.ReconcileZone(_zone);
             if (_zoneManager?.SettlementManager != null)
                 _zoneManager.SettlementManager.RefreshActiveZonePresentation(_zone);

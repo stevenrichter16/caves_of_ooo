@@ -1309,6 +1309,7 @@ namespace CavesOfOoo.Core
                 RiverClayShelfPart.Bind(this,zone);
                 PeatCapPart.Bind(this,zone);
                 ReedNurseryPart.Bind(this,zone);
+                PeatShelfPart.Bind(this,zone);
                 RainShootPart.Bind(this,zone);
             }
             RestoredPlaceRestPart.BindGantry(zone);

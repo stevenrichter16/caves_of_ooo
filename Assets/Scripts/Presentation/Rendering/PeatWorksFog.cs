@@ -166,6 +166,8 @@ namespace CavesOfOoo.Rendering
                 case SeenTerrain.Sandstone: return PeatWorksPalette.SandFrame(x,y,Connections(x,y,surface));
                 case SeenTerrain.Canal: return PeatWorksPalette.CanalFrame(x,y,15^Connections(x,y,surface));
                 case SeenTerrain.Duckboard: return PeatWorksPalette.BoardFrame(district,x,y,Connections(x,y,surface));
+                case SeenTerrain.PeatShelf:
+                    return PeatWorksPalette.ShelfFrame(Connections(x,y,surface),PeatShelfPart.Face.Mud);
                 case SeenTerrain.Mire: return PeatWorksRelief.PoolFrame(Connections(x,y,surface),x,y);
                 case SeenTerrain.Grass: return PeatWorksPalette.Turf(district,x,y);
                 case SeenTerrain.Track: return PeatWorksPalette.TrackFrame(district,x,y,Connections(x,y,surface));

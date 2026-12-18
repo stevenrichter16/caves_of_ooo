@@ -410,7 +410,10 @@ namespace CavesOfOoo.Rendering
                 || BoardCover(selectedOwner) && Placed(zone, cell, selectedOwner) && VisiblePhysicalOwner(selectedOwner));
         }
         static bool BoardCover(Entity owner)
-            => owner != null && (owner.HasTag("Player") || owner.HasTag("Creature") || owner.HasTag("Item"));
+            => owner != null && (owner.HasTag("Player") || owner.HasTag("Creature") || owner.HasTag("Item")
+                // Remains inherit PhysicalObject, not Item. Keep the surface
+                // beneath them just as we do for other loose objects.
+                || owner.HasTag("Corpse") && Owned<PhysicsPart>(owner) is {Takeable:true, Solid:false});
 
         /// <summary>A disclosed canonical pool remains water beneath a real actor/item.
         /// The caller sets RepresentedMire only when this actual tile is submitted.</summary>
@@ -490,8 +493,9 @@ namespace CavesOfOoo.Rendering
                         && !owner.HasTag("Wall") && !owner.HasTag("Vegetation") && !owner.HasTag("Solid") && !physics.Solid
                         && Material(owner, "Peat") && Intact(owner) && NeutralThermal(owner)
                         && pool != null && pool.LiquidId == "bog-mire" && pool.Volume >= 0
-                        && source != null && source.EffectiveCoating == "bog-mire" && source.CoatingTurns > 0
-                        && Owned<BurnOffGasPart>(owner) != null && IsSoleLiveMire(state)
+                        && source != null && source.EffectiveCoating == "bog-mire" && Owned<BurnOffGasPart>(owner)!=null
+                        && (source.CoatingTurns>0 && IsSoleLiveMire(state) || source.CoatingTurns==0
+                            && owner.HasPart<PeatShelfPart>() && PeatShelfPart.At(owner.SpatialZone,x,y)!=PeatShelfPart.Face.None)
                         ? MireFrameAt(x, y, pool.Volume == 0) : -1;
                 case "PeatBank":
                     return EmptyVariants(render) && render.RenderString == "#" && owner.HasTag("Terrain")

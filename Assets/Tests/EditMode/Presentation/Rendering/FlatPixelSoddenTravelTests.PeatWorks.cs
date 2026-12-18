@@ -10,6 +10,46 @@ namespace CavesOfOoo.Tests
     {
         static bool PeatArt(Tile tile) => tile && tile.sprite && tile.sprite.texture.name == "Peat Works relief";
 
+        [TestCase("SariSnake")]
+        [TestCase("Reedfrog")]
+        public void PeatWorksFallenWildlifeLeavesTheGroundWhenTaken(string species)
+        {
+            zone=Attach(SoddenDistrictPlan.WorksZoneID);
+            Add("Grass");
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var floor=paint.GroundAt(X,Y);
+            var remains=Add("CreatureCorpse");
+            remains.Properties["SourceID"]="fallen";
+            remains.Properties["SourceBlueprint"]=species;
+            paint.Dirty(X,Y);paint.Step();
+            var body=paint.At(X,Y);
+            Assert.True(PeatArt(body));
+            Assert.AreSame(remains,View().Owner);
+            Assert.AreSame(floor,paint.GroundAt(X,Y));
+            remains.Properties.Remove("SourceID");
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(body,paint.At(X,Y));
+            remains.Properties["SourceID"]="fallen";
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(body,paint.At(X,Y));
+            Assert.True(zone.RemoveEntity(remains));
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(body,paint.At(X,Y));
+            Assert.AreSame(floor,paint.GroundAt(X,Y));
+            Add("MirePool");
+            paint.Dirty(X,Y);paint.Step();
+            var pool=paint.At(X,Y);
+            var fallen=Add("CreatureCorpse");
+            fallen.Properties["SourceID"]="second";
+            fallen.Properties["SourceBlueprint"]=species;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(fallen,View().Owner);
+            Assert.True(View().RepresentedMire);
+            Assert.AreSame(pool,paint.GroundAt(X,Y));
+            Assert.AreSame(body,paint.At(X,Y));
+        }
+
         [Test] public void PeatWorksClockChangesEvenAtRestAndFirelightNeedsAVisibleSource()
         {
             zone = Attach(SoddenDistrictPlan.WorksZoneID);

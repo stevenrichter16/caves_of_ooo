@@ -126,6 +126,23 @@ namespace CavesOfOoo.Rendering
                     && zone.LastSeenTerrain[row*Zone.Width+x]==SeenTerrain.Duckboard;
         }
 
+        private Tile Water(Zone zone,int index, int x, int y, out SeenTerrain material)
+        {
+            material=SeenTerrain.Mire;
+            if(index>=20 && zone.ZoneID==SoddenDistrictPlan.WorksZoneID)
+            {
+                var face=PeatShelfPart.At(zone,x,y);
+                if(face!=PeatShelfPart.Face.None)
+                {
+                    material=SeenTerrain.PeatShelf;
+                    bool Joined(int u,int v)=>PeatShelfPart.At(zone,u,v)!=PeatShelfPart.Face.None;
+                    int mask=(Joined(x,y-1)?1:0)|(Joined(x+1,y)?2:0)|(Joined(x,y+1)?4:0)|(Joined(x-1,y)?8:0);
+                    return At(PeatWorksPalette.ShelfFrame(mask,face));
+                }
+            }
+            return Water(index,x,y);
+        }
+
         private Tile Water(int index, int x, int y)
         {
             if (index >= 20) return At(PeatWorksPalette.Spent + index - 20);
@@ -211,8 +228,7 @@ namespace CavesOfOoo.Rendering
                 }
                 else if (flat.RepresentedMire)
                 {
-                    surface = SeenTerrain.Mire;
-                    ground = Water(substrate, x, y);
+                    ground = Water(zone,substrate,x,y,out surface);
                 }
             }
             else if (flat.LocalGround && Frame(ground, floor, out _))
@@ -260,7 +276,8 @@ namespace CavesOfOoo.Rendering
                 front=At(bank);
             else if (front && quiet && QuayProp(zone,flat.Owner) is int fixture)
                 front=At(fixture);
-            else if (front && marsh && FerryBody(flat.Owner) is int prop)
+            else if (front && (marsh || flat.Owner?.BlueprintName=="CreatureCorpse")
+                && FerryBody(flat.Owner) is int prop)
                 front=At(prop);
             else if (front && marsh && HasBeam(flat.Owner))
                 front=At(PeatWorksPalette.Beam);
@@ -279,8 +296,7 @@ namespace CavesOfOoo.Rendering
                     case "MirePool":
                         if (flat.RepresentedMire && Frame(front, fen, out int water) && water >= 4)
                         {
-                            surface = SeenTerrain.Mire;
-                            front = Water(water, x, y);
+                            front = Water(zone,water,x,y,out surface);
                         }
                         break;
                     case "Duckboard":
@@ -538,6 +554,8 @@ namespace CavesOfOoo.Rendering
                 return At(fixture).sprite;
             if (zone.ZoneID==Spivenor && SpireBody(zone,x,y,owner) is int spire) return At(spire).sprite;
             if (JoinedBank(zone,x,y,owner) is int bank) return At(bank).sprite;
+            if (owner.BlueprintName=="CreatureCorpse" && zone.ZoneID is not (Ledger or SumpholdCompositionPlan.ZoneID)
+                && FerryBody(owner) is int remains) return At(remains).sprite;
             bool wild=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             if (wild && MarshPortrait(zone,owner,x,y) is int portrait) return At(portrait).sprite;
             if ((zone.ZoneID==OilCut || wild) && CutSubject(zone,owner) is int field) return At(field).sprite;

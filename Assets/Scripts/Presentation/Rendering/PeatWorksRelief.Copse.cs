@@ -78,9 +78,13 @@ namespace CavesOfOoo.Rendering
                 // A fallen animal must read differently from a living one.
                 // No hint about harvestability, loot or cause of death.
                 "CreatureCorpse" when owner.HasTag("Corpse") && PlainForm(owner,"%")
-                    && !string.IsNullOrEmpty(owner.GetProperty("SourceID"))
-                    && owner.GetProperty("SourceBlueprint") is "MawToad" or "Bandfrog" or "Reedfrog" or "GinFrog"
-                    => PeatWorksPalette.FrogRemains,
+                    && !string.IsNullOrWhiteSpace(owner.GetProperty("SourceID"))
+                    => owner.GetProperty("SourceBlueprint") switch
+                    {
+                        "MawToad" or "Bandfrog" or "Reedfrog" or "GinFrog" => PeatWorksPalette.FrogRemains,
+                        "SariSnake" => PeatWorksPalette.FallenSnake,
+                        _ => null
+                    },
                 "BoatHookPost" when body.Solid && PlainForm(owner,"|") => PeatWorksPalette.LandingPost,
                 "WaysiteNoteFerrySlate1" or "WaysiteNoteFerrySlate2" when PlainForm(owner,"?")
                     && owner.GetPart<ReadableDocumentPart>()?.ParentEntity==owner => PeatWorksPalette.FerrySlate,
