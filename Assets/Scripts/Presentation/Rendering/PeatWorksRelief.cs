@@ -70,7 +70,9 @@ namespace CavesOfOoo.Rendering
         {
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
+            fields=FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone);
             grove=FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone);
+            if(fields)Array.Clear(fieldCells,0,fieldCells.Length);
             if(grove)LeafCover.Project(zone,leafSlices);
             marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
@@ -86,7 +88,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (grove || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
+            else if (fields || grove || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -107,7 +109,7 @@ namespace CavesOfOoo.Rendering
         private Tile At(int index) => atlas.Get(index);
 
         internal Tile BareSoil(Zone zone,int x,int y)
-            => At(zone.ZoneID==Ledger ? DigFloor(x,y)
+            => At(fields ? FieldGrass(x,y) : zone.ZoneID==Ledger ? DigFloor(x,y)
                 : zone.ZoneID==SumpholdCompositionPlan.ZoneID ? PeatWorksPalette.YardFrame(x,y)
                 : PeatWorksPalette.Clearing+Pattern(x,y)%8);
 
@@ -200,6 +202,12 @@ namespace CavesOfOoo.Rendering
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
             ref Tile front, ref Tile detail, out Color detailColor)
         {
+            if (fields)
+            {
+                detailColor=Color.white;
+                PaintField(zone,x,y,flat,ref ground,ref front);
+                return;
+            }
             if (grove)
             {
                 detailColor=Color.white;
@@ -596,6 +604,12 @@ namespace CavesOfOoo.Rendering
         internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y)
         {
             if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
+            if (FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone))
+            {
+                if ((owner.BlueprintName is "BrinePool" or "PeatBog") && FieldPool(zone,x,y,owner) is int pool)
+                    return At(pool).sprite;
+                return FieldBody(owner,x,y) is int frame ? At(frame).sprite : null;
+            }
             var body=PeatWorksFigures.LocalBody(zone,owner);
             if (body!=0) return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
             if (owner.BlueprintName=="VineWall" && zone.ZoneID!=SumpholdCompositionPlan.ZoneID

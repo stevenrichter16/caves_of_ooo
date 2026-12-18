@@ -137,8 +137,8 @@ namespace CavesOfOoo.Rendering
             return tile != null;
         }
 
-        /// <summary>Use the same prepared-bed art for visible cultivated grass
-        /// in any biome.</summary>
+        /// <summary>Use the same bed art on cultivated grass and prepared,
+        /// spent emberwheat rows. Moisture comes from the current crop.</summary>
         internal bool TryResolveCultivatedBed(Zone zone, Cell cell, out Tile tile, out Entity terrain, out bool wet)
         {
             tile = null;
@@ -147,7 +147,8 @@ namespace CavesOfOoo.Rendering
             if (_disposed || _tiles == null || !CurrentCell(zone, cell) || !cell.Explored || !cell.IsVisible)
                 return false;
             var owner = CultivatedSoilPart.ExactBed(zone, cell)?.ParentEntity;
-            if (owner?.BlueprintName != "Grass" || !CurrentTerrain(zone, cell, owner, out _)) return false;
+            if ((owner?.BlueprintName != "Grass" && !FlatPixelSpreadEnvironmentCatalog.PreparedStubble(owner))
+                || !CurrentTerrain(zone, cell, owner, out _)) return false;
 
             var coatings = zone.TileState.Get(cell.X, cell.Y)?.Coatings;
             if (coatings != null)

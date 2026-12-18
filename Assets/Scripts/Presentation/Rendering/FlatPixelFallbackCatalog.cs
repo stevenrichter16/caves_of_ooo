@@ -110,11 +110,17 @@ namespace CavesOfOoo.Rendering
             {
                 if (!CurrentOwner(zone, cell, candidate, out RenderPart render)
                     || remembered && !CanRemember(candidate, render)) continue;
-                if (render.RenderLayer >= topLayer)
+                // Once prepared, the original layer-two stalks are the bed.
+                // Don't cover a new layer-one seed or change the saved render.
+                int layer=render.RenderLayer;
+                if (!remembered && layer==2 && FlatPixelSpreadEnvironmentCatalog.PreparedStubble(candidate)
+                    && CultivatedSoilPart.ExactBed(zone,cell)?.ParentEntity==candidate)
+                    layer=0;
+                if (layer >= topLayer)
                 {
                     owner = candidate;
                     selectedRender = render;
-                    topLayer = render.RenderLayer;
+                    topLayer = layer;
                 }
                 if (render.RenderLayer < backgroundLayer) continue;
                 Color authoredBackground = QudColorParser.ParseBackground(render.BackgroundColor);

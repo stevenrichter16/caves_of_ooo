@@ -10,6 +10,13 @@ namespace CavesOfOoo.Rendering
         {
             if (owner?.BlueprintName is not ("CopperPipe" or "BrinePool" or "PeatBog")
                 || zone.ZoneID==SumpholdCompositionPlan.ZoneID || IsCopse(zone.ZoneID)) return null;
+            return BankMaterial(zone,x,y,owner);
+        }
+
+        // The eligibility of a Sodden copse is regional. Only the material and
+        // supply rules carry over to pools among the Spread's fields.
+        static int? BankMaterial(Zone zone,int x,int y,Entity owner)
+        {
             bool salt=owner.BlueprintName=="BrinePool";
             if (salt ? !FlatPixelKitchenBrineCatalog.HasBrineBody(owner)
                      : !FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner)) return null;

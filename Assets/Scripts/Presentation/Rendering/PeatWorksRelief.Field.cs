@@ -1,0 +1,151 @@
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Rendering
+{
+    internal sealed partial class PeatWorksRelief
+    {
+        private bool fields;
+        // -1 is ordinary ground, +1 a visible bed. A cell is inspected at most
+        // once per paint pass, even between four adjoining plots.
+        private readonly sbyte[] fieldCells=new sbyte[Zone.Width*Zone.Height];
+        private readonly Texture2D turfSheet = Resources.Load<Texture2D>(FlatPixelSillEnvelopeCatalog.EnvironmentResourcePath);
+        private readonly Texture2D earthSheet = Resources.Load<Texture2D>(FlatPixelOpeningGroundCatalog.ResourcePath);
+
+        // Broad patches, then fine marks within each patch. Neither consumes game RNG.
+        internal static int FieldGrass(int x,int y)
+        {
+            int patch=Pattern((x+y/3)/5,(y+x/6)/4)%3;
+            int variant=Pattern(x,y);
+            return PeatWorksPalette.Pasture+patch*12+(variant<18 ? variant%6 : variant%12);
+        }
+
+        // A harvested row is still worked earth. A prepared bed has its own art.
+        internal static int FieldEdges(Zone zone,int x,int y,sbyte[] cells)
+        {
+            bool Row(int u,int v)
+            {
+                if ((uint)u>=Zone.Width || (uint)v>=Zone.Height) return false;
+                ref var state=ref cells[v*Zone.Width+u];
+                if (state!=0) return state>0;
+                state=-1;
+                var cell=zone.GetCell(u,v);
+                if (!cell.IsVisible || !cell.Explored) return false;
+                foreach (var entity in cell.Occupants)
+                    if (entity.BlueprintName is "CropRow" or "RipeCropRow")
+                    {
+                        if (FlatPixelSpreadEnvironmentCatalog.DryFieldCell(zone,u,v)) state=1;
+                        break;
+                    }
+                return state>0;
+            }
+            return (Row(x,y-1)?1:0)|(Row(x+1,y)?2:0)|(Row(x,y+1)?4:0)|(Row(x-1,y)?8:0);
+        }
+
+        internal static int? FieldBody(Entity owner,int x,int y)
+        {
+            switch (owner?.BlueprintName)
+            {
+                case "RipeCropRow":
+                case "CropRow":
+                    if (!FlatPixelSpreadEnvironmentCatalog.IsEligibleFieldRow(owner)) return null;
+                    return owner.GetPart<FieldHarvestPart>() is { Harvested:false }
+                        ? PeatWorksPalette.Heads + Pattern(x,y)%3
+                        : PeatWorksPalette.Stubble + Pattern(x,y)%8;
+                case "Player" when PlainForm(owner,"@"): return PeatWorksPalette.Traveler;
+                case "SariSnake" when PlainForm(owner,"s"): return PeatWorksPalette.Snake;
+                case "Viper" when PlainForm(owner,"~"): return PeatWorksPalette.Adder;
+                case "ReedbackGrazer" when PlainForm(owner,"g") && owner.HasTag("Creature")
+                    && owner.HasPart<SpreadGrazerPart>() && owner.HasPart<BrainPart>()
+                    && !owner.HasTag("Corpse") && !owner.HasTag("Item")
+                    && owner.GetPart<PhysicsPart>() is { Takeable:false, InInventory:null, Equipped:null }:
+                    return PeatWorksPalette.Grazer;
+                default: return null;
+            }
+        }
+
+        // Preserve the pool underneath a traveler. Reject hidden or ambiguous
+        // sources, ice and mixtures before suppressing the ordinary coating mark.
+        private static int? FieldWaterBand(Zone zone,int x,int y)
+        {
+            var cell=zone.GetCell(x,y);
+            if (cell==null || !cell.Explored || !cell.IsVisible) return null;
+            Entity pool=null;
+            bool grass=false;
+            foreach (var e in cell.Occupants)
+            {
+                if (!FlatPixelFallbackCatalog.CurrentOwner(zone,cell,e,out _)) continue;
+                if (e.BlueprintName=="Grass" && !grass && FlatPixelSillRiverCatalog.OrdinaryGrass(e))
+                    grass=true;
+                else if ((e.BlueprintName is "BrinePool" or "PeatBog") && pool==null) pool=e;
+                else if (!e.HasTag("Player") && !e.HasTag("Creature")
+                    && e.GetPart<PhysicsPart>()?.Takeable!=true) return null;
+            }
+            return grass && pool!=null ? BankMaterial(zone,x,y,pool) : null;
+        }
+
+        internal static int? FieldPool(Zone zone,int x,int y,Entity top)
+        {
+            if (top==null || zone==null || top.BlueprintName=="Grass") return null;
+            if (top.BlueprintName is not ("BrinePool" or "PeatBog"))
+            {
+                var state=zone.TileState.Get(x,y);
+                if (state==null || state.Coatings.Count!=1 || state.Coatings[0].Id is not ("water" or "brine"))
+                    return null;
+            }
+            if (!FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone) || top!=VisibleSource(zone,x,y)
+                || FieldWaterBand(zone,x,y) is not int band) return null;
+            // The field atlas mirrors the salt and bog bands of the shoreline sheet.
+            return PeatWorksPalette.FieldSalt+band-PeatWorksPalette.Salt
+                +(FieldWaterBand(zone,x,y-1)==band?1:0)+(FieldWaterBand(zone,x+1,y)==band?2:0)
+                +(FieldWaterBand(zone,x,y+1)==band?4:0)+(FieldWaterBand(zone,x-1,y)==band?8:0);
+        }
+
+        internal FlatPixelGreyboxCell WithFieldPool(in FlatPixelGreyboxCell flat,int frame)
+        {
+            // Ground is requested before BeginFog on a full light transition.
+            if (Step!=LightStep(WorldClock.CurrentTick)) BeginPass(true);
+            bool exposed=flat.Owner.BlueprintName is "BrinePool" or "PeatBog";
+            bool bog=frame>=PeatWorksPalette.FieldBog;
+            return new FlatPixelGreyboxCell(At(frame),exposed?null:flat.ForegroundTile,
+                Color.white,flat.ForegroundColor,flat.Owner,flat.Kind,
+                bog?FlatPixelGreyboxGround.Water:FlatPixelGreyboxGround.Ground,
+                false,flat.BlocksMovement,flat.GroundDecorationTile,
+                nativeForeground:!exposed && flat.NativeForeground,localGround:true,
+                representedBrine:!bog,preserveRenderColorCue:flat.PreserveRenderColorCue,
+                preserveAuthoredNativeColor:flat.PreserveAuthoredNativeColor);
+        }
+
+        internal Sprite FieldFloorPortrait(Zone zone,int x,int y,Sprite approved)
+        {
+            if (!fields || !approved || approved.texture!=turfSheet || approved.rect.x>=64
+                || !FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone)) return approved;
+            // Look is a separate observation. Old visibility and neighbors from
+            // the last paint cannot authorize a connection.
+            System.Array.Clear(fieldCells,0,fieldCells.Length);
+            return FieldFloor(zone,x,y,false).sprite;
+        }
+
+        private Tile FieldFloor(Zone zone,int x,int y,bool bed)
+        {
+            int edges=FieldEdges(zone,x,y,fieldCells);
+            int alt=Pattern(x,y)%3;
+            return At(bed ? PeatWorksPalette.Furrow+edges+16*alt
+                : edges!=0 ? PeatWorksPalette.Headland+edges+16*alt : FieldGrass(x,y));
+        }
+
+        private void PaintField(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,ref Tile ground,ref Tile front)
+        {
+            // Match the ground already admitted by the ordinary Spread catalog.
+            // Keep packed roads, water, prepared beds and active tile states intact.
+            bool pasture=flat.LocalGround && Frame(ground,turfSheet,out int sod) && sod<4;
+            bool bed=flat.LocalGround && Frame(ground,earthSheet,out int soil) && soil==18;
+            Fog.Observe(x,y,pasture ? SeenTerrain.Grass : SeenTerrain.Unknown);
+            if (pasture || bed) ground=FieldFloor(zone,x,y,bed);
+            if (front && flat.Owner!=null && (bed || !flat.Owner.HasTag("Terrain"))
+                && FieldBody(flat.Owner,x,y) is int body && flat.Owner==VisibleSource(zone,x,y))
+                front=At(body);
+        }
+    }
+}

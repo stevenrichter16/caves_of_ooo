@@ -390,8 +390,8 @@ namespace CavesOfOoo.Rendering
                 &&!source.RadiatesEnergy&&string.IsNullOrEmpty(source.Residue);
         }
         /// <param name="ownHarvest">The owner's own harvest is part of its identity, such as berries or timber.</param>
-        static bool ForeignMeaning(Entity owner,bool ownHarvest=false,bool ownField=false)
-            =>owner.HasPart<CropPart>()||!ownField&&owner.HasPart<FieldHarvestPart>()||owner.HasPart<CultivatedSoilPart>()||!ownHarvest&&owner.HasPart<HarvestablePart>()
+        static bool ForeignMeaning(Entity owner,bool ownHarvest=false,bool ownField=false,bool prepared=false)
+            =>owner.HasPart<CropPart>()||!ownField&&owner.HasPart<FieldHarvestPart>()||(!prepared&&owner.HasPart<CultivatedSoilPart>())||!ownHarvest&&owner.HasPart<HarvestablePart>()
                 ||owner.HasPart<RepairablePart>()||owner.HasPart<DoorPart>()||owner.HasPart<ContainerPart>()||owner.HasPart<BrainPart>()||owner.HasPart<Body>()
                 ||owner.HasPart<LiquidPoolPart>()||owner.HasPart<GasPoolPart>()||owner.HasPart<TileStateSourcePart>()||owner.HasPart<TriggerOnStepPart>()
                 ||owner.HasPart<WellPart>()||owner.HasPart<ForgePart>()||owner.HasPart<AlchemyStillPart>()||owner.HasPart<CampfirePart>()||owner.HasPart<TorchLightPart>()
@@ -402,10 +402,19 @@ namespace CavesOfOoo.Rendering
             {if(found!=null||part.ParentEntity!=owner)return null;found=part;}return found;
         }
         // Harvest keeps RipeCropRow and layer2; prepared beds retain their own policy.
-        static bool IsEligibleFieldRow(Entity owner)
+        internal static bool IsEligibleFieldRow(Entity owner) => OrdinaryRow(owner,false);
+
+        // Prepare keeps the harvested terrain owner and its original layer.
+        // Only this exact spent bed yields foreground priority to new crops.
+        internal static bool PreparedStubble(Entity owner)
+            => owner?.BlueprintName=="RipeCropRow" && owner.HasPart<CultivatedSoilPart>()
+                && owner.GetPart<FieldHarvestPart>() is { Harvested:true }
+                && OrdinaryRow(owner,true);
+
+        static bool OrdinaryRow(Entity owner,bool prepared)
         {
             if(owner==null||(owner.BlueprintName!="CropRow"&&owner.BlueprintName!="RipeCropRow")
-                ||!Plain(owner)||ForeignMeaning(owner,ownField:true)||!owner.HasTag("Terrain")
+                ||!Plain(owner)||ForeignMeaning(owner,ownField:true,prepared:prepared)||!owner.HasTag("Terrain")
                 ||!owner.HasTag("Vegetation")||owner.HasTag("Wall")||owner.HasTag("Solid")
                 ||Owned<PhysicsPart>(owner).Solid)return false;
             var render=Owned<RenderPart>(owner);var field=Owned<FieldHarvestPart>(owner);
@@ -417,7 +426,7 @@ namespace CavesOfOoo.Rendering
             return render.RenderLayer==(ripe?2:0)&&render.RenderString==(standing?"Y":"\"")
                 &&render.ColorString==(standing?"&Y":"&w");
         }
-        static bool DryFieldCell(Zone zone,int x,int y)
+        internal static bool DryFieldCell(Zone zone,int x,int y)
         {
             var cell=zone.GetCell(x,y);var state=zone.TileState.Get(x,y);
             if(cell==null||state!=null&&!state.IsEmpty)return false;

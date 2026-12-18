@@ -18,7 +18,7 @@ namespace CavesOfOoo.Tests
             Frame(view.GroundTile,Turf,0,3);Assert.False(view.BlocksMovement);
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();Frame(paint.At(x,Y),Bush,3+parity,3+parity);Frame(paint.GroundAt(x,Y),Turf,0,3);
+                paint.Step();Frame(paint.At(x,Y),Bush,3+parity,3+parity);PaintedTurf(paint,x,Y);
                 Assert.True(world.TryGetPresentationSubjectSprite(zone,reed,x,Y,out var body,out var tint));
                 Assert.AreSame(paint.At(x,Y).sprite,body);Assert.AreEqual(Color.white,tint);
                 var doc=ExamineDocumentBuilder.BuildWorld(reed,zone,zone.GetCell(x,Y),player);
@@ -50,7 +50,7 @@ namespace CavesOfOoo.Tests
                     zone.TileState.WriteCoating(X,Y,coating,4);paint.Dirty(X,Y);paint.Step();
                     Assert.False(ground(zone,X,Y,out _,out _),"Reeds must not gain the fixture hazard exemption.");
                     Assert.False(View().LocalGround);Assert.NotNull(paint.Mark(X,Y));Frame(paint.At(X,Y),Bush,3,3);
-                    zone.TileState.RemoveCoating(X,Y,coating);paint.Dirty(X,Y);paint.Step();Frame(paint.GroundAt(X,Y),Turf,0,3);
+                    zone.TileState.RemoveCoating(X,Y,coating);paint.Dirty(X,Y);paint.Step();PaintedTurf(paint,X,Y);
                 }
             }
             foreach(string other in new[]{"WaterPuddle","StoneFloor","CropRow"})

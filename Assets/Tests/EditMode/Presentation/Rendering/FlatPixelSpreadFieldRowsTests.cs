@@ -41,6 +41,144 @@ namespace CavesOfOoo.Tests
             row.GetPart<RenderPart>().ColorString = "&w";
         }
 
+        static object Relief(string method, params object[] args)
+        {
+            var type=typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.PeatWorksRelief",true);
+            var flags=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
+            return type.GetMethod(method,flags).Invoke(null,args);
+        }
+
+        [Test] public void PreparingStubbleRevealsTheBedAndANewCropAboveIt()
+        {
+            Field(true); Stubble(); row.SetTag("Plantable"); row.AddPart(new CultivatedSoilPart());
+            Assert.True(world.TryResolvePresentation(zone,X,Y,out var bare));
+            Assert.AreEqual(FlatPixelGreyboxGround.DrySoil,bare.GroundKind);
+            Assert.AreEqual(19*16,bare.GroundTile.sprite.rect.x);
+            Assert.IsNull(bare.ForegroundTile);
+            var crop=Add("EmberwheatCrop");
+            Assert.True(world.TryResolvePresentation(zone,X,Y,out var planted));
+            Assert.AreSame(crop,planted.Owner);
+            Assert.True(planted.NativeForeground);
+            Assert.AreEqual(2,row.GetPart<RenderPart>().RenderLayer,"rendering must not rewrite the old owner");
+            crop.GetPart<CropPart>().Water(1);
+            Assert.True(world.TryResolvePresentation(zone,X,Y,out var wet));
+            Assert.AreEqual(FlatPixelGreyboxGround.WetSoil,wet.GroundKind);
+            Assert.AreEqual(20*16,wet.GroundTile.sprite.rect.x);
+            Assert.AreSame(crop,wet.Owner);
+            var traveler=Add("Player");
+            Assert.True(world.TryResolvePresentation(zone,X,Y,out var occupied));
+            Assert.AreSame(traveler,occupied.Owner);
+        }
+
+        [Test] public void AFieldJoinsOnlyVisibleOrdinaryRows()
+        {
+            Field(true);
+            int Edges() => (int)Relief("FieldEdges",zone,X,Y,new sbyte[Zone.Width*Zone.Height]);
+            Assert.AreEqual(0,Edges());
+            foreach(var point in new[]{(X,Y-1),(X+1,Y),(X,Y+1),(X-1,Y)})
+                Assert.True(zone.AddEntity(content.Factory.CreateEntity("CropRow"),point.Item1,point.Item2));
+            Assert.AreEqual(15,Edges());
+            zone.GetCell(X,Y-1).IsVisible=false;
+            zone.GetCell(X+1,Y).Explored=false;
+            Assert.AreEqual(12,Edges(),"neither memory nor unseen ground extends a drill");
+            foreach(var e in zone.GetCell(X-1,Y).Occupants)
+                if(e.BlueprintName=="CropRow")e.GetPart<RenderPart>().Visible=false;
+            Assert.AreEqual(4,Edges());
+        }
+
+        [Test] public void WheatChangesToOrdinaryStubbleAndDefersToPreparedBeds()
+        {
+            Field(true);
+            object Frame(Entity entity)=>Relief("FieldBody",entity,X,Y);
+            var full=Frame(row);
+            Assert.NotNull(full);
+            Stubble();
+            Assert.AreNotEqual(full,Frame(row));
+            Assert.AreEqual(Frame(content.Factory.CreateEntity("CropRow")),Frame(row));
+            row.AddPart(new CultivatedSoilPart());
+            Assert.IsNull(Frame(row));
+        }
+
+        [Test] public void ReedbackKeepsArtThroughFeedingButDefersToAReskin()
+        {
+            var grazer=Add("ReedbackGrazer");
+            object Frame()=>Relief("FieldBody",grazer,X,Y);
+            var original=Frame();
+            Assert.NotNull(original);
+            grazer.GetPart<SpreadGrazerPart>().Fed=true;
+            Assert.AreEqual(original,Frame());
+            grazer.GetPart<RenderPart>().VisualID="custom-creature";
+            Assert.IsNull(Frame());
+            grazer.GetPart<RenderPart>().VisualID=null;
+            grazer.GetPart<RenderPart>().Visible=false;
+            Assert.IsNull(Frame());
+        }
+
+        [Test] public void BrineConnectsAcrossATravelerButNeverThroughFogIceOrMixtures()
+        {
+            using var liquids=new ShippedLiquidScope();
+            Add("Grass");
+            var pool=Add("BrinePool");
+            zone.TileState.WriteCoating(X,Y,"brine",10);
+            object Frame(Entity top)=>Relief("FieldPool",zone,X,Y,top);
+            var single=Frame(pool);
+            Assert.NotNull(single);
+            Assert.True(zone.AddEntity(content.Factory.CreateEntity("Grass"),X+1,Y));
+            var next=content.Factory.CreateEntity("BrinePool");
+            Assert.True(zone.AddEntity(next,X+1,Y));
+            zone.TileState.WriteCoating(X+1,Y,"brine",10);
+            var joined=Frame(pool);
+            Assert.AreEqual((int)single+2,joined);
+            zone.GetCell(X+1,Y).IsVisible=false;
+            Assert.AreEqual(single,Frame(pool));
+            zone.GetCell(X+1,Y).IsVisible=true;
+            var visitor=Add("ReedbackGrazer");
+            Assert.AreEqual(joined,Frame(visitor));
+            Assert.IsNull(Frame(pool),"hidden under the traveler");
+            var thermal=next.GetPart<ThermalPart>();
+            thermal.Temperature=thermal.FreezeTemperature;
+            Assert.AreEqual(single,Frame(visitor));
+            zone.TileState.WriteCoating(X,Y,"oil",10);
+            Assert.IsNull(Frame(visitor));
+        }
+
+        [Test] public void BogJoinsItsOwnWaterAndLeavesMixedCoatingsVisible()
+        {
+            Add("Grass");
+            var bog=Add("PeatBog");
+            zone.TileState.WriteCoating(X,Y,"water",10);
+            object Frame()=>Relief("FieldPool",zone,X,Y,bog);
+            var bare=Frame();
+            Assert.NotNull(bare);
+            Assert.True(zone.AddEntity(content.Factory.CreateEntity("Grass"),X,Y+1));
+            Assert.True(zone.AddEntity(content.Factory.CreateEntity("PeatBog"),X,Y+1));
+            zone.TileState.WriteCoating(X,Y+1,"water",10);
+            Assert.AreEqual((int)bare+4,Frame());
+            zone.TileState.WriteCoating(X,Y+1,"brine",10);
+            Assert.AreEqual(bare,Frame());
+            zone.TileState.WriteCoating(X,Y,"brine",10);
+            Assert.IsNull(Frame());
+        }
+
+        [Test] public void MissingOrDrySupplyCannotLookFull()
+        {
+            using var liquids=new ShippedLiquidScope();
+            Add("Grass");
+            var pool=Add("BrinePool");
+            zone.TileState.WriteCoating(X,Y,"brine",10);
+            object Frame()=>Relief("FieldPool",zone,X,Y,pool);
+            var full=Frame();
+            Assert.NotNull(full);
+            pool.GetPart<LiquidPoolPart>().Volume=4;
+            var shallow=Frame();
+            Assert.NotNull(shallow);
+            Assert.AreNotEqual(full,shallow);
+            pool.GetPart<LiquidPoolPart>().Volume=0;
+            Assert.AreNotEqual(shallow,Frame());
+            pool.GetPart<RenderPart>().Visible=false;
+            Assert.IsNull(Frame());
+        }
+
         [TestCase(false, false, 8)] [TestCase(true, false, 7)] [TestCase(true, true, 8)]
         public void OrdinaryRowsUseApprovedBodyAndOldFieldSoil(bool ripe, bool harvested, int frame)
         {

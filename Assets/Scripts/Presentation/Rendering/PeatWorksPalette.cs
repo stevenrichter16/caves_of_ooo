@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
         internal const int LitFooting = Lamp + 9;
         internal const int Traveler = LitFooting + 1, Toad = Traveler + 1, Snake = Toad + 1;
         internal const int Rig = Snake + 1, FieldCase = Rig + 2, Locker = FieldCase + 2, Strainer = Locker + 1;
-        private const int Count = ((LeavesEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((FieldEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -105,6 +105,18 @@ namespace CavesOfOoo.Rendering
                 var rest = Frame(slot);
                 ripple.Frames = new[] { rest, rest, Frame(start), Frame(start+1), Frame(start+2), rest, rest, rest };
                 tile = ripple;
+            }
+            else if(index>=Heads && index<Heads+FieldStride)
+            {
+                var crop=ScriptableObject.CreateInstance<SeasonalStandTile>();
+                var rest=Frame(slot);
+                var lean=Frame(slot+FieldStride);
+                var lift=Frame(slot+2*FieldStride);
+                crop.breeze=index==Grazer
+                    ? new[]{rest,rest,rest,lift,rest,lean,lean,rest}
+                    : new[]{rest,rest,lean,lift,lean,rest};
+                crop.speed=3f;
+                tile=crop;
             }
             else if(index>=Dapple && index<Dapple+LeafStride)
             {
@@ -211,6 +223,7 @@ namespace CavesOfOoo.Rendering
                 DrawWoodland();
                 DrawMireRoots();
                 DrawBower();
+                DrawFields();
                 for (int i=0;i<MeadowCount;i++) { Start(Meadow+i,i); Grass(i); }
                 for (int i=0;i<FloorCount;i++) { Start(Paving+i,i); Flagstones(i); }
                 for (int mask=0;mask<16;mask++)

@@ -51,6 +51,27 @@ namespace CavesOfOoo.Tests
         static void Frame(Tile t,string path,int low,int high){Assert.NotNull(t);Assert.AreSame(Art(path),t.sprite.texture);int f=(int)t.sprite.rect.x/16;
             Assert.That(f,Is.InRange(low,high));Assert.AreEqual(new Rect(f*16,0,16,24),t.sprite.rect);Assert.AreEqual(new Vector2(8,12),t.sprite.pivot);
             Assert.AreEqual(16,t.sprite.pixelsPerUnit);Assert.AreEqual(TileFlags.None,t.flags);Assert.AreEqual(Tile.ColliderType.None,t.colliderType);}
+        // The catalog still verifies the original ground material. The desktop
+        // renderer then submits the matching light page of the field palette.
+        static void FieldFrame(Tile tile,string first,int variants)
+        {
+            var palette=typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.PeatWorksPalette",true);
+            int Constant(string key)=>(int)palette.GetField(key,BindingFlags.Static|BindingFlags.NonPublic).GetRawConstantValue();
+            Assert.NotNull(tile);
+            var sprite=tile.sprite;
+            Assert.AreEqual("Peat Works relief",sprite.texture.name);
+            var index=(int)sprite.rect.y/24*Constant("Columns")+(int)sprite.rect.x/16;
+            Assert.That(index%Constant("Count"),Is.InRange(Constant(first),Constant(first)+variants-1));
+            Assert.AreEqual(new Vector2(16,24),sprite.rect.size);
+            Assert.AreEqual(new Vector2(8,12),sprite.pivot);
+            Assert.AreEqual(16,sprite.pixelsPerUnit);
+            Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);
+        }
+        void PaintedTurf(Paint paint,int x,int y)
+        {
+            Frame(View(x,y).GroundTile,Turf,0,3);
+            FieldFrame(paint.GroundAt(x,y),"Pasture",36);
+        }
         void Native(string role,int x=X,int y=Y)
         {
             var v=View(x,y);if(role=="Grass"||role=="RoadStone")
@@ -203,9 +224,9 @@ namespace CavesOfOoo.Tests
             var floor=Add(role);var player=Add("Player");string resource=role=="Grass"?Turf:Road;
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();var submitted=paint.GroundAt(X,Y);Frame(submitted,resource,role=="Grass"?0:16,role=="Grass"?3:17);
+                paint.Step();var submitted=paint.GroundAt(X,Y);if(role=="Grass")PaintedTurf(paint,X,Y);else Frame(submitted,Road,16,17);
                 Assert.AreSame(player,View().Owner,"The foreground remains the real actor, not an invented floor selection.");
-                Assert.True(world.TryGetPresentationSubjectSprite(zone,floor,X,Y,out var sprite,out var tint));
+                Assert.True(paint.Environment.TryGetFlatSubjectSprite(zone,floor,X,Y,out var sprite,out var tint));
                 Assert.AreSame(submitted.sprite,sprite,"An authorized underfoot floor must use the same native material actually painted beneath the player.");
                 Assert.AreEqual(Color.white,tint);
                 var doc=ExamineDocumentBuilder.BuildWorld(floor,zone,zone.GetCell(X,Y),player);
@@ -213,8 +234,8 @@ namespace CavesOfOoo.Tests
                 Assert.True(paint.Renderer.TryGetFlatExaminePortrait(doc,out var actual));Assert.AreSame(submitted.sprite.texture,actual.Texture);
                 void Refused(string reason)
                 {
-                    bool handled=world.TryGetPresentationSubjectSprite(zone,floor,X,Y,out var rejected,out _);
-                    Assert.True(!handled||rejected==null||rejected.texture!=Art(resource),reason);
+                    bool handled=paint.Environment.TryGetFlatSubjectSprite(zone,floor,X,Y,out var rejected,out _);
+                    Assert.True(!handled||rejected==null||(rejected.texture!=Art(resource) && rejected.texture!=submitted.sprite.texture),reason);
                 }
                 var render=floor.GetPart<RenderPart>();render.Visible=false;Refused("Hidden floor");render.Visible=true;
                 zone.GetCell(X,Y).IsVisible=false;Refused("Remembered cell");zone.GetCell(X,Y).IsVisible=true;
@@ -226,7 +247,7 @@ namespace CavesOfOoo.Tests
                 Assert.True(world.TryGetPresentationSubjectSprite(zone,cover,X,Y,out var plant,out _));
                 Assert.AreNotSame(Art(Hedge),plant.texture,"A covered hedge still requires foreground selection; this exception is for the exact lower floor only.");
                 Assert.True(zone.RemoveEntity(cover));
-                paint.Dirty(X,Y);paint.Step();Assert.True(world.TryGetPresentationSubjectSprite(zone,floor,X,Y,out sprite,out _));
+                paint.Dirty(X,Y);paint.Step();Assert.True(paint.Environment.TryGetFlatSubjectSprite(zone,floor,X,Y,out sprite,out _));
                 Assert.AreSame(paint.GroundAt(X,Y).sprite,sprite,"Valid restoration regains the same current floor material.");
                 Assert.True(zone.RemoveEntity(floor));Refused("Removed floor");Assert.False(ExamineDocumentBuilder.IsCurrentSubject(doc));
                 Assert.True(paint.Renderer.TryGetFlatExaminePortrait(doc,out actual));Assert.IsNull(actual.Texture);
@@ -267,7 +288,16 @@ namespace CavesOfOoo.Tests
                 foreach(string coating in new[]{"water","oil","ice"})
                 {
                     zone.TileState.WriteCoating(X,Y,coating,4);paint.Dirty(X,Y);paint.Step();
-                    Frame(paint.GroundAt(X,Y),Turf,0,3);Assert.NotNull(paint.Mark(X,Y),coating+" mark must remain above native floor");
+                    if(role=="PeatBog" && coating=="water")
+                    {
+                        FieldFrame(paint.GroundAt(X,Y),"FieldBog",64);
+                        Assert.IsNull(paint.Mark(X,Y),"the connected pool already shows the water");
+                    }
+                    else
+                    {
+                        PaintedTurf(paint,X,Y);
+                        Assert.NotNull(paint.Mark(X,Y),coating+" mark must remain above native floor");
+                    }
                     zone.TileState.RemoveCoating(X,Y,coating);
                 }
                 foreach(string cue in new[]{"heat","cold","charge","cloud"})
@@ -275,7 +305,7 @@ namespace CavesOfOoo.Tests
                     zone.TileState.Clear(X,Y);
                     if(cue=="heat")zone.TileState.AddHeat(X,Y,2);if(cue=="cold")zone.TileState.AddCold(X,Y,2);
                     if(cue=="charge")zone.TileState.AddCharge(X,Y,2);if(cue=="cloud")zone.TileState.WriteCloud(X,Y,"marsh-gas",4);
-                    paint.Dirty(X,Y);paint.Step();Frame(paint.GroundAt(X,Y),Turf,0,3);Assert.NotNull(paint.Mark(X,Y),cue);
+                    paint.Dirty(X,Y);paint.Step();PaintedTurf(paint,X,Y);Assert.NotNull(paint.Mark(X,Y),cue);
                 }
                 zone.TileState.Clear(X,Y);zone.TileState.WriteCoating(X,Y,"water",4);Assert.True(View().LocalGround);
                 zone.RemoveEntity(owner);
@@ -300,7 +330,7 @@ namespace CavesOfOoo.Tests
             {
                 Write(world,"_nellaCornerArt",empty);Assert.False(View().NativeForeground);Assert.True(View().LocalGround);
                 Assert.True(world.TryGetPresentationSubjectSprite(zone,owner,X,Y,out var sprite,out _));Assert.AreNotSame(Art("Sprites/Live16x24/nella-corner"),sprite.texture);
-                zone.TileState.WriteCoating(X,Y,"oil",3);using(var paint=new Paint(world,zone)){paint.Step();Assert.NotNull(paint.Mark(X,Y));Frame(paint.GroundAt(X,Y),Turf,0,3);}
+                zone.TileState.WriteCoating(X,Y,"oil",3);using(var paint=new Paint(world,zone)){paint.Step();Assert.NotNull(paint.Mark(X,Y));PaintedTurf(paint,X,Y);}
                 Write(world,"_nellaCornerArt",null);
             }
             selector.Dispose();
@@ -330,13 +360,13 @@ namespace CavesOfOoo.Tests
             Frame(view.GroundTile,Turf,0,3);Assert.False(view.BlocksMovement);
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();Frame(paint.At(X,Y),Flowers,14,14);Frame(paint.GroundAt(X,Y),Turf,0,3);
+                paint.Step();Frame(paint.At(X,Y),Flowers,14,14);PaintedTurf(paint,X,Y);
                 Assert.True(world.TryGetPresentationSubjectSprite(zone,flowers,X,Y,out var sprite,out var tint));
                 Assert.AreSame(paint.At(X,Y).sprite,sprite);Assert.AreEqual(Color.white,tint);
                 var doc=ExamineDocumentBuilder.BuildWorld(flowers,zone,zone.GetCell(X,Y),viewer);
                 Assert.True(ExamineDocumentBuilder.IsCurrentSubject(doc));
                 Assert.True(paint.Renderer.TryGetFlatExaminePortrait(doc,out var actual));Assert.AreSame(sprite.texture,actual.Texture);
-                Assert.True(world.TryGetPresentationSubjectSprite(zone,grass,X,Y,out var floorImage,out _));
+                Assert.True(paint.Environment.TryGetFlatSubjectSprite(zone,grass,X,Y,out var floorImage,out _));
                 Assert.AreSame(paint.GroundAt(X,Y).sprite,floorImage);
             }
             Assert.AreEqual(version,zone.EntityVersion);Assert.AreEqual(state,zone.TileState.ToSaveString());
@@ -410,7 +440,7 @@ namespace CavesOfOoo.Tests
                     zone.TileState.WriteCoating(X,Y,coating,4);paint.Dirty(X,Y);paint.Step();
                     Assert.False(ground(zone,X,Y,out _,out _));Assert.False(View().LocalGround);Assert.NotNull(paint.Mark(X,Y),coating);
                     Frame(paint.At(X,Y),Flowers,14,14);zone.TileState.RemoveCoating(X,Y,coating);
-                    paint.Dirty(X,Y);paint.Step();Assert.True(ground(zone,X,Y,out _,out _));Frame(paint.GroundAt(X,Y),Turf,0,3);
+                    paint.Dirty(X,Y);paint.Step();Assert.True(ground(zone,X,Y,out _,out _));PaintedTurf(paint,X,Y);
                 }
             }
             foreach(string other in new[]{"WaterPuddle","StoneFloor","CropRow"})
@@ -450,12 +480,13 @@ namespace CavesOfOoo.Tests
             {
                 using(var paint=new Paint(world,zone))
                 {
-                    paint.Step();Frame(paint.At(X,Y),Bush,7,7);Frame(paint.GroundAt(X,Y),Road,18,18);
+                    paint.Step();Frame(View().ForegroundTile,Bush,7,7);Frame(View().GroundTile,Road,18,18);
+                    FieldFrame(paint.At(X,Y),"Heads",3);FieldFrame(paint.GroundAt(X,Y),"Furrow",48);
                     var neighbor=paint.GroundAt(X+1,Y).sprite;var soil=paint.GroundAt(X,Y).sprite;
                     var harvest=new GameEvent("InventoryAction");harvest.SetParameter("Actor",actor);
                     harvest.SetParameter("Zone",zone);harvest.SetParameter("Command","Harvest");row.FireEvent(harvest);
                     Assert.True(harvest.Handled);paint.Step();
-                    Frame(paint.At(X,Y),Bush,8,8);Assert.AreSame(soil,paint.GroundAt(X,Y).sprite);
+                    Frame(View().ForegroundTile,Bush,8,8);FieldFrame(paint.At(X,Y),"Stubble",8);Assert.AreSame(soil,paint.GroundAt(X,Y).sprite);
                     var cut=paint.At(X,Y).sprite;var tint=paint.Tint(X,Y);
                     paint.Renderer.MarkDirty("field parity control");paint.Step();
                     Assert.AreSame(cut,paint.At(X,Y).sprite);Assert.AreEqual(tint,paint.Tint(X,Y));
@@ -472,6 +503,7 @@ namespace CavesOfOoo.Tests
             readonly HotbarSaveFixture saved;
             readonly GameObject root;
             readonly Tilemap overlay, main, ground;
+            public EnvironmentSpriteRenderer Environment => (EnvironmentSpriteRenderer)Read(Renderer,"_envSpriteRenderer");
             public ZoneRenderer Renderer { get; }
             public Transform RootTransform => root.transform;
             public Tilemap Main => main;

@@ -396,6 +396,13 @@ namespace CavesOfOoo.Rendering
                 flat=_pools.WithBasin(flat,basin);
                 pool=basin.Id;
             }
+            else if (!flat.Remembered && !flat.RepresentedBrine
+                && PeatWorksRelief.FieldPool(zone,x,y,flat.Owner) is int fieldPool)
+            {
+                _peatWorks ??= new PeatWorksRelief();
+                flat=_peatWorks.WithFieldPool(flat,fieldPool);
+                pool=flat.RepresentedBrine ? "brine" : "water";
+            }
             else if (!flat.RepresentedBrine && BeatingRelief.ShowsBrine(zone,x,y,flat))
                 pool="brine";
             return true;
@@ -857,7 +864,14 @@ namespace CavesOfOoo.Rendering
                 var body=_pools?.BasinPortrait(zone,x,y,cave) ?? rock.Body(zone,x,y,cave);
                 if(body) { sprite=body.sprite; return true; }
             }
-            return _flatPixelGreybox.TryGetPresentationSubjectSprite(zone, subject, x, y, out sprite, out tint);
+            if (!_flatPixelGreybox.TryGetPresentationSubjectSprite(zone,subject,x,y,out sprite,out tint))
+                return false;
+            // Only after the catalog has authorized this exact lower floor, use
+            // its current pasture sprite. Never substitute the actor above it.
+            if (subject?.BlueprintName=="Grass" && _peatWorks!=null && _activeFog==_peatWorks.Fog
+                && _activeFog!=null && _activeFog.Tracks(zone))
+                sprite=_peatWorks.FieldFloorPortrait(zone,x,y,sprite);
+            return true;
         }
 
         private SandstoneRelief CaveArt(Zone zone,bool create)
