@@ -94,7 +94,8 @@ namespace CavesOfOoo.Rendering
                 if (state==null || state.Coatings.Count!=1 || state.Coatings[0].Id is not ("water" or "brine"))
                     return null;
             }
-            if (!FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone) || top!=VisibleSource(zone,x,y)
+            if ((!FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone)
+                 && !FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)) || top!=VisibleSource(zone,x,y)
                 || FieldWaterBand(zone,x,y) is not int band) return null;
             // The field atlas mirrors the salt and bog bands of the shoreline sheet.
             return PeatWorksPalette.FieldSalt+band-PeatWorksPalette.Salt

@@ -396,7 +396,10 @@ namespace CavesOfOoo.Rendering
                 flat=_pools.WithBasin(flat,basin);
                 pool=basin.Id;
             }
-            else if (!flat.Remembered && !flat.RepresentedBrine
+            // A visible grove brine pool already has a single-cell body.
+            // Join its banks just as we do when a walker covers that body.
+            else if (!flat.Remembered
+                && (!flat.RepresentedBrine || FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone))
                 && PeatWorksRelief.FieldPool(zone,x,y,flat.Owner) is int fieldPool)
             {
                 _peatWorks ??= new PeatWorksRelief();
@@ -1351,6 +1354,18 @@ namespace CavesOfOoo.Rendering
             {
                 int cx = key % Zone.Width;
                 int cy = key / Zone.Width;
+                // Two trees can share the gap halfway between them. If one
+                // loses its crown, refresh the existing opposing profile too.
+                if(sameSurface && _peatWorks?.PaintingGrove==true && _activeFog==_peatWorks.Fog
+                    && _flatGroundDecorationTilemap!=null)
+                    for(int side=-2;side<=2;side+=4)
+                    for(int row=cy-1;row<=cy;row++)
+                    {
+                        int column=cx+side;
+                        if((uint)column<width && row>=0 &&
+                            _flatGroundDecorationTilemap.HasTile(new Vector3Int(column,height-1-row,0)))
+                            _incrScratch.Add(row*Zone.Width+column);
+                    }
                 bool snag = north == -2 && PeatWorksRelief.VisibleSource(zone,cx,cy)?.BlueprintName == "DeadTree";
                 for (int dx = -1; dx <= 1; dx++)
                 {

@@ -1,114 +1,225 @@
+using System;
+using UnityEngine;
+
 namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksPalette
     {
         internal const int Woodland=ShelfEnd, Broadleaf=Woodland+8, WoodlandEnd=Broadleaf+8*6;
-        internal static int GroveFrame(int x,int y) => Broadleaf+6*(PeatWorksRelief.Pattern(x,y)%8);
+        internal static int GroveForm(int x,int y) => PeatWorksRelief.Pattern(x,y)%8;
+        internal static int GroveFrame(int x,int y) => Broadleaf+6*GroveForm(x,y);
+
+        // The larger trees keep their lower three tiles fixed. Only the upper
+        // branches and the single-cell forms need two extra wind positions.
+        private const int WindStride=8+8*3, WindEnd=FieldEnd+2*WindStride;
+        private const int TrimStride=8*3, ProfileEnd=WindEnd+TrimStride*3;
+        internal static int RoundedCrown(int x,int y,bool west,bool east)
+        {
+            int trim=(west?0:1)+(east?0:2);
+            return trim==0 ? GroveFrame(x,y)+1 : WindEnd+(trim-1)*8+GroveForm(x,y);
+        }
+
+        private SeasonalStandTile WindTile(int index)
+        {
+            bool trimmed=index>=WindEnd;
+            int form=trimmed ? (index-WindEnd)%8 : index<Broadleaf ? index-Woodland : (index-Broadleaf)/6;
+            int off=index<Broadleaf ? form : 8+form*3+(index-Broadleaf)%6;
+            var tile=ScriptableObject.CreateInstance<SeasonalStandTile>();
+            var still=Frame(page+index);
+            var left=Frame(page+(trimmed ? index+TrimStride : FieldEnd+off));
+            var right=Frame(page+(trimmed ? index+2*TrimStride : FieldEnd+off+WindStride));
+            tile.breeze=new[]{still,still,left,still,still,right,still,still};
+            tile.speed=2.5f+.25f*(form%4);
+            return tile;
+        }
 
         private sealed partial class Painter
         {
-            // Each form has a compact version for a crowded or occluded crown.
-            void DrawWoodland()
+            private void DrawWoodland()
             {
                 for(int v=0;v<8;v++)
+                for(int pose=0;pose<3;pose++)
                 {
-                    Start(Woodland+v,17+v);
-                    int outline=dusk?0x071822:0x11231f, under=dusk?0x09252e:0x103c33;
-                    int leaf=dusk?0x113f40:v%3==0?0x236034:0x2b5929;
-                    int light=dusk?0x286050:v%3==0?0x52963e:0x638736;
-                    int tip=dusk?0x69956b:v%3==0?0x9ac948:0xb4be45;
-                    int foot=6+v%3, lean=(v&1)==0?1:-1, head=foot+lean*(v%3);
-                    int fork=v%3==0?13:16;
-                    Span(2,22,12,Ink,110);Span(4,23,8,Ink,75);
-                    Span(foot-4,22,8,wood[0]);Span(foot-2,21,6,wood[0]);
-                    Span(foot-3,21,3,wood[3]);Dot(foot+3,21,wood[2]);
-                    for(int y=21;y>=7;y--)
+                    int offset=FieldEnd+(pose-1)*WindStride;
+                    int drift=pose==0 ? 0 : pose==1 ? -1 : 1;
+                    Start(pose==0 ? Woodland+v : offset+v,17+v);
+                    GroveTree(v,drift,true);
+                    Start(pose==0 ? Broadleaf+6*v : offset+8+3*v,81+v,3,pose==0 ? 2 : 1);
+                    GroveTree(v,drift,false);
+                    FitBranches(v,pose);
+                }
+            }
+
+            // Make three additional center tiles once, on the same sheet.
+            // Where a wing would cross a wall, fold that half of the silhouette
+            // into the eight pixels above its root. Keep the other half intact.
+            private void FitBranches(int form,int pose)
+            {
+                int source=frame;
+                // The spire only reaches 13 pixels from its center. Including
+                // the full transparent margins would pinch it to twig width.
+                int reach=form switch {3=>14,5=>17,0 or 2 or 7=>19,_=>22};
+                for(int trim=1;trim<=3;trim++)
+                {
+                    Start(WindEnd+pose*TrimStride+8*(trim-1)+form,0);
+                    for(int y=0;y<H;y++)
+                    for(int x=0;x<W;x++)
                     {
-                        int x=foot+(head-foot)*(21-y)/14+(y>13 && y<18?lean:0);
-                        int w=y>18?5:y>12?4:3;
-                        Span(x-1,y,w,wood[0]);Span(x,y,w-2,wood[1]);
-                        Dot(x,y,N(5)==0?wood[4]:wood[3]);
-                        if(y==19 || y==14) Dot(x+1,y,wood[2]);
+                        int u=(trim & (x<8?1:2))==0 ? W+x : 24-reach+(2*x+1)*reach/W;
+                        int src=source+u/W;
+                        int row=(H-1-y)*Width;
+                        pixels[frame/Columns*H*Width+frame%Columns*W+row+x]=
+                            pixels[src/Columns*H*Width+src%Columns*W+row+u%W];
                     }
-                    for(int k=0;k<6;k++)
+                }
+            }
+
+            // All poses start from the same seed. The tips bend first. The
+            // split in the bole, branch joints and the roots never move.
+            private void GroveTree(int form,int drift,bool small)
+            {
+                int ink=dusk?0x091728:0x101d22, deep=dusk?0x0b2633:0x11332e;
+                int bark=dusk?0x241e2a:0x39232a, brown=dusk?0x453338:0x75412b;
+                int ridge=dusk?0x8b6443:0xd28a48, sun=dusk?0xc58c5b:0xf7bd60;
+                bool willow=form is 1 or 6, needle=form is 3 or 5;
+                int baseLeaf=dusk?0x174447:willow?0x276040:needle?0x1b6049:0x366139;
+                int green=dusk?0x3c785b:willow?0x68a553:needle?0x4d9e60:0x779d42;
+                int glade=dusk?0x88ad66:willow?0xabc956:needle?0x9bc966:0xc5cb49;
+                int sunLeaf=dusk?0xb9db85:needle?0xd1e87c:0xf2df62;
+                int dew=dusk?0x659a9c:0x91d2b8;
+                int foot=small?7:23, floor=small?22:46;
+                int lean=form is 1 or 4 or 7?-1:1;
+                int bend=form switch {0=>4,1=>-3,2=>2,3=>0,4=>-4,5=>1,6=>3,_=>-2};
+                if(small)bend/=2;
+
+                void Limb(int x,int y,int u,int v,int w)
+                {
+                    Stroke(x-1,y,u-1,v,ink,w+2);
+                    Stroke(x,y,u,v,bark,w);
+                    Stroke(x,y,u,v,brown,Math.Max(1,w-1));
+                    Stroke(x,y,(x+u)/2,(y+v)/2,ridge);
+                }
+                // Buttresses spread out along the base and fold into one
+                // narrow waist. Negative space between forks survives at 1x.
+                Span(foot-7,floor,15,Ink,155);Span(foot-5,floor+1,12,Ink,75);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Limb(foot+side,floor-5,foot+side*6,floor-1,2);
+                    Span(foot+side*6-1,floor,3,bark);
+                    Dot(foot+side*5,floor-2,ridge);
+                }
+                int fork=small?14:form==3?28:form==4?36:31;
+                int knee=floor-(small?4:8), waist=foot-lean*(small?1:2);
+                if(form==3)waist=foot;
+                for(int y=floor;y>=fork;y--)
+                {
+                    int x=y>=knee ? foot+(waist-foot)*(floor-y)/(floor-knee)
+                        : waist+(foot+bend-waist)*(knee-y)/(knee-fork);
+                    int w=(small || (form==3 && y<40)?2:3)+(y>floor-4?1:0)+(y>floor-2?1:0);
+                    Span(x-w,y,w*2+2,ink);Span(x-w+1,y,w*2,bark);
+                    Span(x-w+1,y,w,brown);
+                    Dot(x-w+1,y,y%7==1?sun:ridge);
+                    if(!small && y%6<4) Span(x+1,y,2,brown);
+                    if(y%5==1)Dot(x,y,ridge);
+                    if(y<fork+3 || (form==7 && y%3!=0)) Dot(x-w+1,y,glade);
+                }
+                int joint=foot+bend;
+                Limb(joint-1,fork,foot,small?7:14,small?2:3);
+                int spread=small?5:form==3?5:10;
+                for(int s=-1;s<=1;s+=2)
+                {
+                    int tx=foot+spread*s, ty=small?9:form==4?21:18;
+                    int ex=foot+(small?3:5)*s, ey=ty+(small?3:6)+(lean==s?0:2);
+                    Limb(joint-1,fork,ex,ey,small?1:2);
+                    Limb(ex,ey,tx,ty,1);
+                }
+                if(!small)
+                {
+                    Stroke(foot-1,43,foot-6,45,ridge);
+                    Stroke(foot+1,41,foot+5,45,brown);
+                    Dot(foot+4,44,ridge);
+                }
+
+                // Short broken shelves of leaves. Each cluster has a dark
+                // underside, a patch facing the light and a cool outside rim.
+                void Fan(int x,int y,int r,int h,int tilt=0,bool back=false)
+                {
+                    int reach=y<12?drift:0;
+                    for(int j=0;j<=h;j++)
                     {
-                        Span(foot-k-1,fork-k,3,wood[0]);Dot(foot-k,fork-k,wood[2]);
-                        Span(foot+k,fork-k-1,3,wood[0]);Dot(foot+k+1,fork-k-1,wood[3]);
-                    }
-                    void Spray(int x,int y,int w,int tail)
-                    {
-                        for(int k=0;k<7;k++)
+                        int shift=j<h/2?reach:0;
+                        int radius=r-(j<h/2?(h/2-j)*r/(h/2+1):(j-h/2)*r/(h+1));
+                        int start=x-radius+shift+tilt*(h/2-j)/3;
+                        int n=2*radius+1;
+                        int color=back ? (j<h/3?baseLeaf:deep)
+                            : j<2?glade:j<=h/2?green:j<h*3/4?baseLeaf:deep;
+                        Span(start-1,y+j,n+2,ink);Span(start,y+j,n,color);
+                        for(int i=0;i<n;i+=2)
                         {
-                            int r=w-(k==0 || k==6?2:k==1 || k==5?1:0);
-                            Span(x-r,y+k,2*r+1,outline);
-                            Span(x-r+1,y+k,2*r-1,k<2?light:k<4?leaf:under);
-                            if(k==1 || k==2) Dot(x-r+1,y+k,tip);
+                            int p=N(9), at=start+i;
+                            if(j==0 && p<5)Span(at,y-1,2,back?baseLeaf:sunLeaf);
+                            else if(j<h/2 && p<4)Span(at,y+j,2,back?green:j<2?sunLeaf:glade);
+                            else if(j>=h/2 && p<4)Span(at,y+j,2,p==0?ink:baseLeaf);
+                            if(j==h && p<5)Span(at,y+j+1,2,p==0?green:deep);
                         }
-                        Span(x-1,y,2,tip);Dot(x-2,y+2,light);Dot(x,y+2,light);
-                        Dot(x+2,y+4,leaf);Dot(x-1,y+4,leaf);
-                        for(int i=0;i<tail;i++)
+                        if(!back && j<h/3)Dot(start-1,y+j,j==0?dew:glade);
+                        if(j==h/2 && !back)
                         {
-                            int a=x-w+1+N(w*2-1);
-                            int length=1+N(4);
-                            for(int k=0;k<length;k++) Dot(a,y+5+k,k==length-1?under:leaf);
+                            Span(x-2,y+j+1,2,green);
+                            Dot(x-2,y+j+2,green);
                         }
                     }
-                    switch(v)
+                }
+                void Pendant(int x,int y,int drop)
+                {
+                    for(int i=0;i<drop;i++)
                     {
-                        case 0: Spray(4,8,4,4);Spray(11,6,4,4);Spray(7,3,5,2);Spray(6,0,4,0);break;
-                        case 1: Spray(11,6,3,1);Spray(4,7,4,2);Spray(5,2,4,1);break;
-                        case 2: Spray(4,7,4,3);Spray(11,9,4,3);Spray(10,5,5,1);Spray(10,1,3,0);break;
-                        case 3: Spray(7,7,5,5);Spray(4,4,4,3);Spray(10,3,5,5);Spray(8,1,4,0);break;
-                        case 4: Spray(4,8,3,1);Spray(11,5,4,1);Spray(8,1,4,2);break;
-                        case 5: Spray(11,9,4,4);Spray(4,9,4,3);Spray(7,6,5,4);Spray(6,3,3,0);break;
-                        case 6: Spray(9,6,4,3);Spray(4,4,3,1);Spray(7,0,3,1);break;
-                        default: Spray(5,8,5,5);Spray(10,6,4,3);Spray(4,4,4,2);Spray(6,2,4,0);break;
+                        int a=x+(i>drop/2?drift:0);
+                        Span(a,y+i,2,deep);
+                        Dot(a,y+i,i%4==0?glade:green);
+                        if(i%3==0)Dot(a-1,y+i+1,baseLeaf);
                     }
-                    Start(Broadleaf+v*6,81+v,3,2);
-                    int root=16+foot;
-                    Span(16,46,16,Ink,108);Span(18,47,12,Ink,77);
-                    Span(root-6,46,12,wood[0]);Span(root-5,45,10,wood[1]);
-                    Span(root-4,45,3,wood[3]);Dot(root+4,45,wood[2]);
-                    for(int y=45;y>=17;y--)
-                    {
-                        int x=root+lean*((45-y)/9)+(y>30 && y<39?lean:0);
-                        int w=y>41 ? 7 : y>35 ? 6 : y>24 ? 4 : 3;
-                        Span(x-2,y,w,wood[0]);Span(x-1,y,w-2,wood[1]);
-                        Dot(x-1,y,wood[3]);
-                        if(y>37)Dot(x,y,wood[2]);
-                        if(N(4)==0)Dot(x-1,y,wood[4]);
-                    }
-                    for(int k=0;k<8;k++)
-                    {
-                        Span(root-k,35-k,4,wood[0]);Dot(root-k,35-k,wood[2]);
-                        Span(root+k,34-k,4,wood[0]);Dot(root+k+1,34-k,wood[2]);
-                    }
-                    // Finish each outside spray inside one side tile. Losing
-                    // a side to a neighbor still leaves a rounded inner crown.
-                    if(v!=2 && v!=6)Spray(13,15+v%2,4,1);
-                    if(v!=0 && v!=5)Spray(34,14+v%3,4,2);
-                    if(v!=2 && v!=3)Spray(14,24,5,4);
-                    if(v!=1 && v!=7)Spray(33,24,5,3);
-                    void Bough(int x,int y,int width,int drop)
-                    {
-                        for(int k=width;k>=0;k-=3)
-                        {
-                            int widthAtTip=4+(k%2);
-                            int center=System.Math.Clamp(x+lean*(k-width/2),16+widthAtTip,31-widthAtTip);
-                            Spray(center,y+k/3,widthAtTip,drop);
-                        }
-                    }
-                    switch(v)
-                    {
-                        case 0: Bough(21,22,14,4);Bough(21,18,11,3);Bough(22,13,6,2);break;
-                        case 1: Bough(22,23,14,2);Bough(19,18,8,2);Bough(27,14,5,3);Bough(20,10,4,1);break;
-                        case 2: Bough(24,22,14,4);Bough(28,16,10,3);Bough(29,11,5,4);break;
-                        case 3: Bough(23,19,16,4);Bough(26,14,11,4);Bough(22,10,8,3);break;
-                        case 4: Bough(18,24,8,3);Bough(29,20,7,1);Bough(25,16,9,3);Bough(26,11,3,1);break;
-                        case 5: Bough(24,25,17,4);Bough(25,21,13,4);Bough(19,16,6,3);break;
-                        case 6: Bough(24,22,11,3);Bough(21,17,9,2);Bough(25,12,6,2);Bough(26,8,2,1);break;
-                        default: Bough(20,23,14,3);Bough(26,18,10,2);Bough(19,16,8,3);Bough(21,11,4,1);break;
-                    }
+                }
+                if(small)
+                {
+                    Fan(7,6,6,6,0,true);
+                    if(willow){Pendant(2,10,7);Pendant(12,9,6);}
+                    Fan(4,form==0?8:6,3,5,-1);
+                    Fan(11,form==4?8:5,3,5,1);
+                    Fan(7+bend,form==3?1:form==4?5:2,needle?3:5,6,lean);
+                    return;
+                }
+                Fan(23,14,7,9,0,true);
+                switch(form)
+                {
+                    case 0: // Wind-combed fork
+                        Fan(12,15,7,7,1);Fan(33,9,8,9,1);
+                        Fan(21,11,10,9,1);Fan(29,5,8,8,1);break;
+                    case 1: // Low trailing spray
+                        Fan(33,14,8,7,1,true);Fan(12,9,9,8,-1);
+                        Fan(32,8,8,8);Fan(21,4,10,10,-1);
+                        Pendant(10,15,8);Pendant(13,15,6);Pendant(37,14,9);break;
+                    case 2: // High fork
+                        Fan(34,12,8,9,1);Fan(15,13,10,9,-1);
+                        Fan(20,6,9,9);Fan(26,3,6,8,1);Fan(28,15,7,7,1);break;
+                    case 3: // Spire
+                        Fan(24,15,12,7);Fan(22,11,9,8);Fan(25,7,7,8);
+                        Fan(23,2,4,8);Dot(23+drift,0,sunLeaf);
+                        Fan(20,19,4,7,-1);Fan(27,17,4,7,1);break;
+                    case 4: // Broad, low pollard
+                        Fan(11,16,8,6,-1);Fan(34,15,9,7,1);Fan(24,14,9,8);
+                        Fan(15,12,8,9,-1);Fan(30,12,7,7,1);break;
+                    case 5: // Split leader
+                        Fan(33,15,7,7,1);Fan(14,15,7,7,-1);
+                        Fan(30,8,6,9);Fan(19,9,7,9);Fan(18,4,4,7);break;
+                    case 6: // Umbrella
+                        Fan(11,10,8,7,-1);Fan(35,9,9,7,1);
+                        Fan(23,7,11,9);Fan(26,4,9,7,1);
+                        Pendant(6,15,8);Pendant(10,15,5);Pendant(35,14,10);Pendant(38,15,6);break;
+                    default: // Mossy twin bole
+                        Limb(24,39,29,27,3);Limb(29,27,35,17,2);
+                        Fan(14,12,9,9,-1);Fan(34,12,8,9,1);
+                        Fan(22,6,9,9);Fan(34,8,6,8,1);break;
                 }
             }
         }

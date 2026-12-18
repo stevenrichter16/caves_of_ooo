@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
         internal const int LitFooting = Lamp + 9;
         internal const int Traveler = LitFooting + 1, Toad = Traveler + 1, Snake = Toad + 1;
         internal const int Rig = Snake + 1, FieldCase = Rig + 2, Locker = FieldCase + 2, Strainer = Locker + 1;
-        private const int Count = ((FieldEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((ProfileEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -106,6 +106,9 @@ namespace CavesOfOoo.Rendering
                 ripple.Frames = new[] { rest, rest, Frame(start), Frame(start+1), Frame(start+2), rest, rest, rest };
                 tile = ripple;
             }
+            else if((index>=Woodland && index<WoodlandEnd && (index<Broadleaf || (index-Broadleaf)%6<3))
+                || (index>=WindEnd && index<WindEnd+TrimStride))
+                tile=WindTile(index);
             else if(index>=Heads && index<Heads+FieldStride)
             {
                 var crop=ScriptableObject.CreateInstance<SeasonalStandTile>();

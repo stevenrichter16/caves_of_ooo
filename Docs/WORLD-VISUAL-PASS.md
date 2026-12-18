@@ -23,7 +23,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
    00000000001111111111
    01234567890123456789
 00 GGGGGGGGSSSSSDDDDDDD
-01 GGTTTGGSSSSSSDDDDDDD
+01 GgTTTggSSSSSSDDDDDDD
 02 GTTTTTGSSSSSDDDDDDDD
 03 GTTTTTGGSSSSSDDDDDDD
 04 GTTTTGGGSSSSSDDDDDDD
@@ -47,7 +47,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 ## Review queue
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
-- **Grovelands**. Inspect wet crowns, variation in trunk height, understory, sight lines and orchard edges first.
+- **Grovelands**. Follow the visible boundary from an orchard into the understory. Check the repeated grass tufts, thin vine barriers and floor around fruiting bodies. Preserve orchard shade and crown shapes.
 - **Sodden**. Recheck vine runs, boardwalk joins, peat edges, shallow pools and rainy settlement silhouettes.
 - **Beating**. Recheck sand steps, salt pans, protected sites and sun-bleached paths around camps.
 - **Overwrit**. Use faint traces and restrained contrast while keeping threats legible. Read the lore first.
@@ -68,4 +68,11 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - Flat water in the fields used to look like blue strokes drawn over undisturbed grass. Keep the shallow edge on every side, with the surface under the actor. Borrow the existing water-level artwork and keep mixed coatings and other states legible.
 - After a grazer fed, preparing its spent row exposed two yellow marks over the new crop. The bed now shows the tilled soil, then the seeds, which stay visible after watering. Replayed on the same tile after Continue.
 - The broad view still shows the generator's repetitive rectangular planting layout. Crop placement and all yields are unchanged. Check dry lanes and tree silhouettes at a field boundary, especially the sparse stand at (7,10). The new Gathering seed draft is separate and paused.
-- Next, review a wet Grovelands chunk in motion and compare crown sizes, trunks, fog cutoffs and the readability of living fruit. Keep mechanics and sight lines unchanged.
+
+### December 18 • Grovelands in rain
+
+[Orchard comparisons and verification](Verification/WorldVisualPass/Grovelands/README.md)
+
+- Seed 65 in (1,1), (5,1) and (6,1). Eight tree shapes, small crowns in crowded spaces and boughs that taper around actors and neighboring trunks. Keep the actual apple stage and dapple when a full canopy would break at fog. Here and in the Spread, join compatible shallow bog and brine surfaces. Keep the drinking seep separate.
+- The ordinary woodland selector starts with 37 candidate addresses. It excludes two named places, three mouths and the protected Woven Doll scene at (1,6), then checks current map and lair eligibility. No named or underground site is counted by this pass.
+- The most conspicuous remaining issue at (6,1) is the line of identical tiny grass tufts and isolated pieces of vine running through the trees. Look at the repeated purple caps, edges of the wet ground and the route across the grove at (5,1) as well. Keep the sparse central openings walkable. The orchard study does not cover settlements, deeper floors or all seasons.

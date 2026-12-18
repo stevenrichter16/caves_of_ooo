@@ -65,7 +65,30 @@ namespace CavesOfOoo.Rendering
         internal PeatWorksFog Fog { get; private set; }
         private SoddenDistrictPlan wornLanes;
         private bool grove;
+        internal bool PaintingGrove => grove;
         private readonly byte[] leafSlices=new byte[Zone.Width*Zone.Height];
+        // One application of the ownership rule for both a branch and the
+        // center that leads to it. A spire yields to a spreading neighbor.
+        private int OverheadRoot(Zone zone,int x,int y)
+        {
+            if((uint)x>=Zone.Width || y<1 || y>=Zone.Height || !CrownSpace(zone,x,y)
+                || leafSlices[(y-1)*Zone.Width+x] is >0 and <=6) return -1;
+            if(SourceAt(zone,x,y).kind==Source.Crown)return x;
+            bool left=SourceAt(zone,x-1,y).kind==Source.Crown;
+            bool right=SourceAt(zone,x+1,y).kind==Source.Crown;
+            if(left && right && PeatWorksPalette.GroveForm(x-1,y)==3)return x+1;
+            return left ? x-1 : right ? x+1 : -1;
+        }
+        // A bower's six visible pieces share the same decision. Keep the
+        // compact seasonal fruit sprite when the canopy's center would be
+        // clipped by fog or a walker. Dapple still shows actual shelter.
+        private bool RaisedBower(Zone zone,int x,int y,int slice)
+        {
+            int rootX=x+1-(slice-1)%3, rootY=y+1-(slice-1)/3;
+            return rootY>0 && leafSlices[(rootY-1)*Zone.Width+rootX]==2
+                && CrownSpace(zone,rootX,rootY);
+        }
+
         internal void BeginFog(Zone zone, Transform grid)
         {
             // The plan supplies the old traffic pattern only. Never restore an
@@ -220,10 +243,13 @@ namespace CavesOfOoo.Rendering
                     && zone.TileState.Get(x,y) is not { IsEmpty:false })
                 {
                     ground=At(PeatWorksPalette.Dapple+slice-1);
-                    if(slice==5 && flat.NativeForeground && front && flat.Owner?.HasPart<FruitingBoughPart>()==true)
-                        front=At(PeatWorksPalette.Bower+4);
-                    else if(slice<=6 && slice!=5 && !front && !detail)
-                        detail=At(PeatWorksPalette.Bower+slice-1);
+                    if(slice<=6 && RaisedBower(zone,x,y,slice))
+                    {
+                        if(slice==5 && flat.NativeForeground && front && flat.Owner?.HasPart<FruitingBoughPart>()==true)
+                            front=At(PeatWorksPalette.Bower+4);
+                        else if(slice!=5 && !front && !detail)
+                            detail=At(PeatWorksPalette.Bower+slice-1);
+                    }
                     // An adjacent occupied tile keeps its own silhouette.
                     if(slice<=6 && (!front || slice==5))return;
                 }
@@ -236,15 +262,18 @@ namespace CavesOfOoo.Rendering
                 else if (!front && !detail && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground
                     && zone.TileState.Get(x,y) is not { IsEmpty:false })
                 {
-                    // Blank ground alone receives overhang. The central crown
-                    // wins over side leaves. A dirty root reaches all six tiles.
-                    for(int n=0;n<5;n++)
+                    // Only the upper band reaches sideways. The trunk and
+                    // roots always stay within the tree's own solid cell.
+                    int row=y+1;
+                    if(SourceAt(zone,x,row).kind==Source.Crown)
                     {
-                        int dx=n==0 ? 0 : (n&1)==1 ? -1 : 1;
-                        int row=n<3 ? 1 : 0;
-                        if(SourceAt(zone,x+dx,y+row).kind!=Source.Crown)continue;
-                        detail=At(PeatWorksPalette.GroveFrame(x+dx,y+row)+(1-row)*3+1-dx);
-                        break;
+                        detail=At(PeatWorksPalette.RoundedCrown(x,row,
+                            OverheadRoot(zone,x-1,row)==x,OverheadRoot(zone,x+1,row)==x));
+                    }
+                    else if(SourceAt(zone,x-1,row).kind==Source.Crown || SourceAt(zone,x+1,row).kind==Source.Crown)
+                    {
+                        int ownerX=OverheadRoot(zone,x,row);
+                        if(ownerX>=0)detail=At(PeatWorksPalette.GroveFrame(ownerX,row)+1+x-ownerX);
                     }
                 }
                 return;
@@ -520,7 +549,8 @@ namespace CavesOfOoo.Rendering
             {
                 if (grove)
                     return entry=FlatPixelGrovelandsMaterialsCatalog.HasWoodlandCrown(owner,zone,x,y)
-                        && CrownSpace(zone,x,y) ? (Source.Crown,1f) : (Source.None,0f);
+                        && CrownSpace(zone,x,y) && leafSlices[(y-1)*Zone.Width+x] is not (>0 and <=6)
+                            ? (Source.Crown,1f) : (Source.None,0f);
                 if ((zone.ZoneID is Ledger or SumpholdCompositionPlan.ZoneID) && owner.BlueprintName=="SandstoneWall"
                     && PlainForm(owner, "#") && FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(owner,x,y)>=0)
                     return entry = (Source.Wall, 1f);
