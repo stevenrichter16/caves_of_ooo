@@ -92,7 +92,7 @@ namespace CavesOfOoo.Scenarios.Custom
         public static int DarkStart(int tick)
         {
             if (WorldClock.GetBand(tick) == DayBand.Dark) return tick;
-            int dayStart = tick - tick % WorldClock.DayLengthTicks;
+            int dayStart = tick - WorldClock.TickOfDay(tick);
             int target = dayStart + (int)DayBand.Dark * WorldClock.BandLengthTicks;
             return target >= tick ? target : target + WorldClock.DayLengthTicks;
         }

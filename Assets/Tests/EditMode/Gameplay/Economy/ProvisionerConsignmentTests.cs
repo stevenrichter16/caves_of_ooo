@@ -685,7 +685,7 @@ namespace CavesOfOoo.Tests
             var e = Keeper(); var s = Start(e); var seen = new HashSet<string>();
             for (int n = 0; n < 6; n++)
             {
-                if (n > 0) Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + n * 1200));
+                if (n > 0) Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + n * WorldClock.DayLengthTicks));
                 Assert.AreEqual(2, s.Specials.Count); Assert.False(s.BonusApplied);
                 foreach (var i in s.Specials) { seen.Add(i.BlueprintName); Assert.True(MerchantStockService.IsSpecial(e, i)); }
             }
@@ -747,7 +747,7 @@ namespace CavesOfOoo.Tests
             for (int n = 0; n < 6 && !fired; n++)
             {
                 var before = e.GetPart<InventoryPart>().Objects.ToArray();
-                bool result = MerchantStockService.Reconcile(e, Zone, 10 + n * 1200);
+                bool result = MerchantStockService.Reconcile(e, Zone, 10 + n * WorldClock.DayLengthTicks);
                 if (fired) { Assert.False(result); CollectionAssert.AreEqual(before, e.GetPart<InventoryPart>().Objects); }
                 else Assert.True(result);
             }
@@ -760,14 +760,14 @@ namespace CavesOfOoo.Tests
             for (int n = 0; n < 6; n++)
             {
                 hearth = s.Specials.FirstOrDefault(i => i.BlueprintName == "CampHearth"); if (hearth != null) break;
-                tick += 1200; Assert.True(MerchantStockService.Reconcile(e, Zone, tick));
+                tick += WorldClock.DayLengthTicks; Assert.True(MerchantStockService.Reconcile(e, Zone, tick));
             }
             Assert.NotNull(hearth);
             if (change == "name") hearth.GetPart<PackableFixturePart>().CampName = "returned kit";
             if (change == "set-tick") hearth.GetPart<PackableFixturePart>().SetTick = 4;
             if (change == "fuel") hearth.GetPart<FuelPart>().FuelMass = 2;
             if (change == "heat") hearth.GetPart<ThermalPart>().Temperature = 99;
-            Assert.True(MerchantStockService.Reconcile(e, Zone, tick + 1200)); Assert.Contains(hearth, e.GetPart<InventoryPart>().Objects);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, tick + WorldClock.DayLengthTicks)); Assert.Contains(hearth, e.GetPart<InventoryPart>().Objects);
             Assert.False(MerchantStockService.IsSpecial(e, hearth));
         }
         [TestCase("cloud")] [TestCase("turns")]
@@ -777,11 +777,11 @@ namespace CavesOfOoo.Tests
             for (int n = 0; n < 6; n++)
             {
                 grenade = s.Specials.FirstOrDefault(i => i.BlueprintName == "PoisonGasGrenade"); if (grenade != null) break;
-                tick += 1200; Assert.True(MerchantStockService.Reconcile(e, Zone, tick));
+                tick += WorldClock.DayLengthTicks; Assert.True(MerchantStockService.Reconcile(e, Zone, tick));
             }
             Assert.NotNull(grenade); var gas = grenade.GetPart<GasGrenadePart>();
             if (change == "cloud") gas.SightCloud = "veil-mist"; else gas.SightCloudTurns = 17;
-            Assert.True(MerchantStockService.Reconcile(e, Zone, tick + 1200)); Assert.Contains(grenade, e.GetPart<InventoryPart>().Objects);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, tick + WorldClock.DayLengthTicks)); Assert.Contains(grenade, e.GetPart<InventoryPart>().Objects);
         }
         [Test] public void BuyingAndResellingAHearthPermanentlyReleasesWithdrawalMembership()
         {
@@ -789,11 +789,11 @@ namespace CavesOfOoo.Tests
             for (int n = 0; n < 6; n++)
             {
                 hearth = s.Specials.FirstOrDefault(i => i.BlueprintName == "CampHearth"); if (hearth != null) break;
-                tick += 1200; Assert.True(MerchantStockService.Reconcile(e, Zone, tick));
+                tick += WorldClock.DayLengthTicks; Assert.True(MerchantStockService.Reconcile(e, Zone, tick));
             }
             Assert.NotNull(hearth); Assert.True(TradeSystem.BuyFromTrader(Actor, e, hearth));
             Assert.True(TradeSystem.SellToTrader(Actor, e, hearth)); Assert.False(MerchantStockService.IsSpecial(e, hearth));
-            Assert.True(MerchantStockService.Reconcile(e, Zone, tick + 1200)); Assert.Contains(hearth, e.GetPart<InventoryPart>().Objects);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, tick + WorldClock.DayLengthTicks)); Assert.Contains(hearth, e.GetPart<InventoryPart>().Objects);
         }
         [Test] public void OrdinaryGroupingIsNotExpandedByNewMerchantPayloads()
         {

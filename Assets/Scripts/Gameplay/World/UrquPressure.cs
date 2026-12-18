@@ -101,7 +101,7 @@ namespace CavesOfOoo.Core
             if (!UnderTheClothEffect.IsPerson(victim)) return;
             string surface = Surface(zone.ZoneID, out int x, out int y);
             if (surface == null) return;
-            int day = WorldClock.CurrentTick / WorldClock.DayLengthTicks;
+            int day = WorldClock.DayIndex(WorldClock.CurrentTick);
             string key = DeathPrefix + zone.ZoneID + "." + day;
             state.AddFact(key, 1);
             int deaths = state.GetFact(key);

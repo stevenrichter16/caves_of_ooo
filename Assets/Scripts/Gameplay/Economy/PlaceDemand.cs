@@ -77,7 +77,7 @@ namespace CavesOfOoo.Core
             Tables = (row.StockTable ?? "").Split(',').Select(name => name.Trim()).Where(name => name.Length > 0).ToArray();
             Wants = row.Wants; Alternatives = row.Alternatives ?? Array.Empty<string>();
             WantsName = row.WantsName; singularName = row.SingularName; Reason = row.Reason; Supplied = row.Supplied;
-            BarterGood = row.BarterGood; Need = row.Need; Holds = row.Holds; Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer; Asks = row.Asks;
+            BarterGood = row.BarterGood; Need = row.Need; Holds = WorldClock.DurationTicks(row.HoldsDayPercent, row.Holds); Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer; Asks = row.Asks;
         }
         public bool Whole => !string.IsNullOrEmpty(Place) && !string.IsNullOrEmpty(SiteId)
             && !string.IsNullOrEmpty(StockTable) && !string.IsNullOrEmpty(Wants)
@@ -90,7 +90,7 @@ namespace CavesOfOoo.Core
     }
 
     [Serializable] internal sealed class PlaceDemandRow
-    { public string Place, SiteId, StockTable, Wants, WantsName, SingularName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks, BarterGood; public int Need, Holds; public string[] Alternatives; }
+    { public string Place, SiteId, StockTable, Wants, WantsName, SingularName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks, BarterGood; public int Need, Holds; public double HoldsDayPercent; public string[] Alternatives; }
     [Serializable] internal sealed class PlaceDemandFile { public PlaceDemandRow[] Demands; }
 
     /// <summary>

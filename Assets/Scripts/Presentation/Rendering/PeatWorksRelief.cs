@@ -20,15 +20,16 @@ namespace CavesOfOoo.Rendering
         private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
 
         internal const int DuskSteps = 20;
-        // Center each 200-tick transition on the clock boundary. Stepping the
+        // Center each gradual transition on the clock boundary. Stepping the
         // world clock drives both directions, including the midnight wrap.
         internal static int LightStep(int tick)
         {
-            int t = Math.Max(0, tick) % WorldClock.DayLengthTicks;
+            int t = WorldClock.TickOfDay(tick);
             int fromNight = Math.Abs(t - 3 * WorldClock.BandLengthTicks);
             int distance = Math.Min(fromNight, WorldClock.DayLengthTicks - fromNight);
-            int intoTransition = WorldClock.BandLengthTicks + 100 - distance;
-            return Mathf.Clamp((intoTransition + 5) / 10, 0, DuskSteps);
+            const int fade = WorldClock.BandLengthTicks * 2 / 3;
+            int intoTransition = WorldClock.BandLengthTicks + fade / 2 - distance;
+            return Mathf.Clamp((intoTransition * DuskSteps + fade / 2) / fade, 0, DuskSteps);
         }
 
         internal int Step { get; private set; } = -1;

@@ -86,16 +86,16 @@ namespace CavesOfOoo.Tests
             var day = Context(out var dayTurns); new CampKitsWildShowcase().Apply(day); Assert.AreEqual(0, dayTurns.TickCount); Assert.AreEqual(max, hp.Value, "the daytime variant leaves you whole");
             foreach (var e in Pack.Objects.ToArray()) Pack.RemoveObject(e);
             var night = Context(out var nightTurns); new CampKitsWildNightShowcase().Apply(night);
-            Assert.AreEqual(DayBand.Dark, WorldClock.GetBand(nightTurns.TickCount)); Assert.AreEqual(900, nightTurns.TickCount); Assert.AreEqual((int)Math.Round(max * CampKitsWildNightShowcase.HealthFraction), hp.Value, 1);
+            Assert.AreEqual(DayBand.Dark, WorldClock.GetBand(nightTurns.TickCount)); Assert.AreEqual(9000, nightTurns.TickCount); Assert.AreEqual((int)Math.Round(max * CampKitsWildNightShowcase.HealthFraction), hp.Value, 1);
             Assert.Less(hp.Value, max);
         }
 
         [Test] public void TheDarkStartNeverRunsTheClockBackwards()
         {
-            Assert.AreEqual(900, CampKitsWildNightShowcase.DarkStart(0)); Assert.AreEqual(900, CampKitsWildNightShowcase.DarkStart(899)); Assert.AreEqual(900, CampKitsWildNightShowcase.DarkStart(900));
-            Assert.AreEqual(1000, CampKitsWildNightShowcase.DarkStart(1000), "already dark: stay"); Assert.AreEqual(2100, CampKitsWildNightShowcase.DarkStart(1200), "the next day's dark");
-            Assert.AreEqual(2100, CampKitsWildNightShowcase.DarkStart(1500));
-            for (int tick = 0; tick < 3000; tick += 37) { int to = CampKitsWildNightShowcase.DarkStart(tick); Assert.GreaterOrEqual(to, tick); Assert.AreEqual(DayBand.Dark, WorldClock.GetBand(to)); }
+            Assert.AreEqual(9000, CampKitsWildNightShowcase.DarkStart(0)); Assert.AreEqual(9000, CampKitsWildNightShowcase.DarkStart(8999)); Assert.AreEqual(9000, CampKitsWildNightShowcase.DarkStart(9000));
+            Assert.AreEqual(10000, CampKitsWildNightShowcase.DarkStart(10000), "already dark: stay"); Assert.AreEqual(21000, CampKitsWildNightShowcase.DarkStart(12000), "the next day's dark");
+            Assert.AreEqual(21000, CampKitsWildNightShowcase.DarkStart(15000));
+            for (int tick = 0; tick < 30000; tick += 37) { int to = CampKitsWildNightShowcase.DarkStart(tick); Assert.GreaterOrEqual(to, tick); Assert.AreEqual(DayBand.Dark, WorldClock.GetBand(to)); }
         }
 
         [Test] public void AWildStartIsAnOrdinarySpreadZoneTheKitRulesAcceptAtEverySeed()

@@ -73,6 +73,31 @@ namespace CavesOfOoo.Tests.EditMode.Gameplay.Save
             return GameSessionState.Load(new SaveReader(stream, null));
         }
 
+        [TestCase(false, 0, 7040)]
+        [TestCase(true, 5, 10400)]
+        public void Calendar_SavesConversionOnceWithoutMovingDeadlines(bool legacy, int day, int phase)
+        {
+            var prior = TurnManager.Active;
+            try
+            {
+                var (player, _, mgr, turns) = MakeMinimalState();
+                turns.AdvanceClock(7040);
+                if (legacy)
+                    typeof(WorldClock).GetMethod("LoadCalendar", System.Reflection.BindingFlags.NonPublic |
+                        System.Reflection.BindingFlags.Static).Invoke(null, new object[] { turns, player });
+                var loaded = RoundTrip(GameSessionState.Capture("g", "v", mgr, turns, player));
+                Assert.AreEqual(7040, loaded.TurnManager.TickCount);
+                Assert.AreEqual(day, WorldClock.DayIndex(7040));
+                Assert.AreEqual(phase, WorldClock.TickOfDay(7040));
+                loaded.TurnManager.AdvanceClock(60);
+                var again = RoundTrip(loaded);
+                Assert.AreEqual(7100, again.TurnManager.TickCount);
+                Assert.AreEqual(phase + 60, WorldClock.TickOfDay(7100));
+                Assert.AreEqual(day + 1, WorldClock.DayIndex(7040 + WorldClock.DayLengthTicks - phase));
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
+        }
+
         // ============================================================
         // A. Numerical edges
         // ============================================================

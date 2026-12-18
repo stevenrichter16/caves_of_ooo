@@ -22,7 +22,7 @@ namespace CavesOfOoo.Tests
 
         // (16,16) is deep Beating on the authored map; (10,10) is Sill.
         private const string BeatingZoneId = "Overworld.16.16.0";
-        private const int HeightTick = 350;   // Height band = 300-599
+        private const int HeightTick = WorldClock.BandLengthTicks + 50;   // Height band = 3000-5999
         private const int DawnTick = 100;
 
         [OneTimeSetUp]
@@ -372,28 +372,28 @@ namespace CavesOfOoo.Tests
         [Test]
         public void TheBandBoundary_IsExact()
         {
-            // The spec'd 299/300 pin (plan §7.6 W2.3): Dawn's last tick
+            // The spec'd 2999/3000 pin (plan §7.6 W2.3): Dawn's last tick
             // does not burn; Height's first does; Height's last does;
             // Dusk's first does not.
             var zone = new Zone(BeatingZoneId);
             var t = Traveller(zone);
 
-            Expose(t, zone, 30, tick: 299);
-            Assert.IsFalse(t.HasEffect<ParchedEffect>(), "tick 299 is still Dawn");
+            Expose(t, zone, 30, tick: 2999);
+            Assert.IsFalse(t.HasEffect<ParchedEffect>(), "tick 2999 is still Dawn");
 
             BeatingGlareSystem.ResetForTests();
-            Expose(t, zone, BeatingGlareSystem.ExposureTurnsPerStack, tick: 300);
-            Assert.IsTrue(t.HasEffect<ParchedEffect>(), "tick 300 is Height");
-
-            t.GetPart<StatusEffectsPart>().RemoveEffect<ParchedEffect>();
-            BeatingGlareSystem.ResetForTests();
-            Expose(t, zone, BeatingGlareSystem.ExposureTurnsPerStack, tick: 599);
-            Assert.IsTrue(t.HasEffect<ParchedEffect>(), "tick 599 is still Height");
+            Expose(t, zone, BeatingGlareSystem.ExposureTurnsPerStack, tick: 3000);
+            Assert.IsTrue(t.HasEffect<ParchedEffect>(), "tick 3000 is Height");
 
             t.GetPart<StatusEffectsPart>().RemoveEffect<ParchedEffect>();
             BeatingGlareSystem.ResetForTests();
-            Expose(t, zone, 30, tick: 600);
-            Assert.IsFalse(t.HasEffect<ParchedEffect>(), "tick 600 is Dusk");
+            Expose(t, zone, BeatingGlareSystem.ExposureTurnsPerStack, tick: 5999);
+            Assert.IsTrue(t.HasEffect<ParchedEffect>(), "tick 5999 is still Height");
+
+            t.GetPart<StatusEffectsPart>().RemoveEffect<ParchedEffect>();
+            BeatingGlareSystem.ResetForTests();
+            Expose(t, zone, 30, tick: 6000);
+            Assert.IsFalse(t.HasEffect<ParchedEffect>(), "tick 6000 is Dusk");
         }
 
         [Test]

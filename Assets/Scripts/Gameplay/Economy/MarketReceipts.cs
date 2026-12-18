@@ -77,7 +77,7 @@ namespace CavesOfOoo.Core
                 place = string.IsNullOrEmpty(settlement) ? $" · Map ({x}, {y})" : $" · {settlement} ({x}, {y})";
                 if (depth > 0) place += $", depth {depth}";
             }
-            int day = WorldClock.CurrentTick / WorldClock.DayLengthTicks + 1;
+            int day = WorldClock.DayIndex(WorldClock.CurrentTick) + 1;
             if (!string.IsNullOrEmpty(itemName) && units > 0 && drams > 0)
             {
                 string action = buying ? "Bought" : "Sold";

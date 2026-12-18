@@ -13,8 +13,8 @@ namespace CavesOfOoo.Tests
         private const string ZoneId = "Overworld.19.14.0";
         private const string MerchantId = "traveller:65:" + ZoneId;
         private const string ReceiptKey = "TravellerSpawn:65:" + ZoneId;
-        private const int HeightTick = 2930;
-        private const int DuskTick = 3000;
+        private const int HeightTick = 2 * WorldClock.BandLengthTicks - 70;
+        private const int DuskTick = 2 * WorldClock.BandLengthTicks;
 
         private DensityLootTestScope _content;
         private OverworldZoneManager _manager;

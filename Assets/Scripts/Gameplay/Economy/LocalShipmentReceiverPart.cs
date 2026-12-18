@@ -222,7 +222,7 @@ namespace CavesOfOoo.Core
         }
 
         private static string Moment(int tick) =>
-            $"day {tick / WorldClock.DayLengthTicks + 1}, {WorldClock.BandName(WorldClock.GetBand(tick), 0)} + {tick % WorldClock.BandLengthTicks} ticks";
+            $"day {WorldClock.DayIndex(tick) + 1}, {WorldClock.BandName(WorldClock.GetBand(tick), 0)} + {WorldClock.TickOfDay(tick) % WorldClock.BandLengthTicks} ticks";
 
         internal bool MatchesCargo(Entity parcel)
         {

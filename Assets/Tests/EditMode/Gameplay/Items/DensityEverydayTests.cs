@@ -140,7 +140,7 @@ namespace CavesOfOoo.Tests
         { var raw=Food("RawMeat",3); Fire(); RequirePart(raw,"Cookable"); MaterialReactionResolver.Factory=null; Assert.False(Act(raw,"Cook")); Assert.AreEqual(3,Count("RawMeat")); }
         [Test] public void Cooking_PreparedRecipesRemainAuthored_AndNewMushroomHasThreeD4()
         { Assert.AreEqual("3d4",_factory.CreateEntity("CookedMeat").GetPart<FoodPart>().Healing); Assert.AreEqual("3d4",_factory.CreateEntity("RoastedStarapple").GetPart<FoodPart>().Healing); var mushroom=_factory.CreateEntity("RoastedMushroom"); Assert.NotNull(mushroom); Assert.AreEqual("3d4",mushroom.GetPart<FoodPart>().Healing); }
-        [TestCase(0,300)][TestCase(299,300)][TestCase(300,600)][TestCase(1199,1200)]
+        [TestCase(0,3000)][TestCase(2999,3000)][TestCase(3000,6000)][TestCase(11999,12000)]
         public void NextBandRest_LandsExactlyOnNextBoundary(int before,int after)
         {
             _clock.AdvanceClock(before); var method=typeof(RestSystem).GetMethod("TryRestUntilNextBand",BindingFlags.Public|BindingFlags.Static);
@@ -154,14 +154,14 @@ namespace CavesOfOoo.Tests
             var fire=Fire(14); Assert.False(Act(fire,"RestUntilNextBand")); Assert.AreEqual(0,_clock.TickCount);
             _zone.MoveEntity(fire,11,10); var hostile=_factory.CreateEntity("MarlbackScrabbler"); _zone.AddEntity(hostile,12,10);
             Assert.False(Act(fire,"RestUntilNextBand")); Assert.AreEqual(0,_clock.TickCount); Assert.AreEqual(10,_actor.GetStatValue("Hitpoints"));
-            _zone.RemoveEntity(hostile); Assert.True(Act(fire,"RestUntilNextBand")); Assert.AreEqual(300,_clock.TickCount);
+            _zone.RemoveEntity(hostile); Assert.True(Act(fire,"RestUntilNextBand")); Assert.AreEqual(3000,_clock.TickCount);
         }
         [Test] public void NextBandPaidRest_ChargesExistingPriceAndAddsWellRested()
         {
             var prior=SettlementRuntime.ActiveZone; SettlementRuntime.ActiveZone=_zone;
-            try { _actor.SetIntProperty(TradeSystem.CURRENCY_PROP,25); _clock.AdvanceClock(299);
+            try { _actor.SetIntProperty(TradeSystem.CURRENCY_PROP,25); _clock.AdvanceClock(2999);
                 ConversationActions.Execute("RestAtInnUntilNextBand",null,_actor,"10");
-                Assert.AreEqual(300,_clock.TickCount); Assert.AreEqual(15,_actor.GetIntProperty(TradeSystem.CURRENCY_PROP));
+                Assert.AreEqual(3000,_clock.TickCount); Assert.AreEqual(15,_actor.GetIntProperty(TradeSystem.CURRENCY_PROP));
                 Assert.NotNull(_actor.GetPart<StatusEffectsPart>().GetEffect<WellRestedEffect>()); }
             finally { SettlementRuntime.ActiveZone=prior; }
         }

@@ -160,8 +160,8 @@ namespace CavesOfOoo.Tests
             Assert.False(longerRest.IsDisabled);
             Assert.AreEqual(PlayerBedService.RestCommand, shortRest.Command);
             Assert.AreEqual(PlayerBedService.NextBandCommand, longerRest.Command);
-            Assert.That(shortRest.Display, Does.Contain("about 1 hour"));
-            Assert.That(longerRest.Display, Does.Contain("until Height").And.Contain("about 4 hours"));
+            Assert.That(shortRest.Display, Does.Contain("less than an hour"));
+            Assert.That(longerRest.Display, Does.Contain("until Height").And.Contain("about 6 hours"));
             Assert.AreEqual(before, Clock.TickCount);
             Dispatch(bed, nextBand ? longerRest : shortRest);
 

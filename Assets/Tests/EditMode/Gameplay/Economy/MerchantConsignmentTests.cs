@@ -48,8 +48,8 @@ namespace CavesOfOoo.Tests
         [Test] public void GameDayBoundaryAndBoundedLateCatchup()
         {
             var e = Merchant(); var s = Start(e); var first = s.SelectionRaw; var ids = s.Specials.ToArray();
-            MerchantStockService.Reconcile(e, Zone, 1209); Assert.AreEqual(first, s.SelectionRaw); CollectionAssert.AreEqual(ids, s.Specials);
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.AreEqual(1, s.Generation); Assert.AreNotEqual(first, s.SelectionRaw);
+            MerchantStockService.Reconcile(e, Zone, 9 + WorldClock.DayLengthTicks); Assert.AreEqual(first, s.SelectionRaw); CollectionAssert.AreEqual(ids, s.Specials);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.AreEqual(1, s.Generation); Assert.AreNotEqual(first, s.SelectionRaw);
             Assert.True(MerchantStockService.Reconcile(e, Zone, 900000)); Assert.AreEqual(2, s.Generation); Assert.AreEqual(900000, s.LastSpecialTick);
             MerchantStockService.Reconcile(e, Zone, 900001); Assert.AreEqual(2, s.Generation);
         }
@@ -81,14 +81,14 @@ namespace CavesOfOoo.Tests
             var e = Merchant(); var s = Start(e); var bought = s.Specials[0];
             Assert.True(TradeSystem.BuyFromTrader(Actor, e, bought)); Assert.False(MerchantStockService.IsSpecial(e, bought));
             Assert.True(TradeSystem.SellToTrader(Actor, e, bought)); Assert.False(MerchantStockService.IsSpecial(e, bought));
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.Contains(bought, e.GetPart<InventoryPart>().Objects);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.Contains(bought, e.GetPart<InventoryPart>().Objects);
         }
         [Test] public void OrdinarySaleCannotMergeIntoSpecial()
         {
             var e = Merchant(); var s = Start(e); var special = s.Specials[0]; var sale = Carry(special.BlueprintName);
             Assert.True(TradeSystem.SellToTrader(Actor, e, sale)); Assert.AreEqual(1, BarterDeal.Units(special));
             Assert.Contains(sale, e.GetPart<InventoryPart>().Objects); Assert.True(MerchantStockService.IsSpecial(e, special));
-            MerchantStockService.Reconcile(e, Zone, 1210); Assert.Contains(sale, e.GetPart<InventoryPart>().Objects);
+            MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks); Assert.Contains(sale, e.GetPart<InventoryPart>().Objects);
         }
         [Test] public void FailedHeavyPurchaseRestoresMembershipAndPurses()
         {
@@ -101,19 +101,19 @@ namespace CavesOfOoo.Tests
         {
             var e = Merchant(); var s = Start(e); var item = s.Specials[0]; var deal = new BarterDeal(Actor, e); Assert.True(deal.SetTake(item, 1));
             Assert.True(Barter.TryDeal(deal, out var reason), reason); Assert.False(MerchantStockService.IsSpecial(e, item));
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.AreEqual(1, s.Generation);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.AreEqual(1, s.Generation);
         }
         [Test] public void ActiveViewDefersWithdrawalThenAllowsIt()
         {
             var e = Merchant(); var s = Start(e); using (MerchantStockService.BeginView(e))
-            { Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.AreEqual(0, s.Generation); }
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.AreEqual(1, s.Generation);
+            { Assert.False(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.AreEqual(0, s.Generation); }
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.AreEqual(1, s.Generation);
         }
         [Test] public void PendingOfferDefersUntilExplicitlyForgotten()
         {
             var e = Merchant(); var s = Start(e); var deal = new BarterDeal(Actor, e); Assert.True(deal.SetTake(s.Specials[0], 1));
-            Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.AreEqual(0, s.Generation);
-            MerchantStockService.ForgetOffer(deal); Assert.True(MerchantStockService.Reconcile(e, Zone, 1210));
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.AreEqual(0, s.Generation);
+            MerchantStockService.ForgetOffer(deal); Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks));
         }
         [TestCase("changed")] [TestCase("unsupported")] [TestCase("quantity")] [TestCase("escaped")]
         public void ChangedOrEscapedMembersSurviveRotation(string change)
@@ -123,19 +123,19 @@ namespace CavesOfOoo.Tests
             if (change == "unsupported") item.AddPart(new MerchantUnknownPayload());
             if (change == "quantity") item.GetPart<StackerPart>().StackCount = 2;
             if (change == "escaped") { Assert.True(e.GetPart<InventoryPart>().RemoveObject(item)); Assert.True(Pack.AddObject(item)); }
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.Contains(item, (change == "escaped" ? Pack : e.GetPart<InventoryPart>()).Objects);
             Assert.False(MerchantStockService.IsSpecial(e, item));
         }
         [Test] public void CapacityFailurePreservesOldLotAndStamp()
         {
             var e = Merchant("Armorer"); var s = Start(e); var ids = s.Specials.ToArray(); e.GetPart<InventoryPart>().MaxWeight = 0;
-            Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); CollectionAssert.AreEqual(ids, s.Specials); Assert.AreEqual(10, s.LastSpecialTick);
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); CollectionAssert.AreEqual(ids, s.Specials); Assert.AreEqual(10, s.LastSpecialTick);
         }
         [Test] public void MissingFactoryPreservesOldLot()
         {
             var e = Merchant(); var s = Start(e); var ids = s.Specials.ToArray(); TraderRestockSystem.Factory = null;
-            Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); CollectionAssert.AreEqual(ids, s.Specials);
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); CollectionAssert.AreEqual(ids, s.Specials);
         }
         [Test] public void ForgedStockPropertyDoesNotOptIn()
         {
@@ -157,7 +157,7 @@ namespace CavesOfOoo.Tests
             var e = Merchant(); var s = Start(e);
             settlement.GetSite(SettlementSiteDefinitions.VillageOvenSiteId).Stage = stage;
             MerchantStockService.Reconcile(e, Zone, 11); Assert.False(s.BonusApplied); Assert.AreEqual(2, s.Specials.Count);
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.AreEqual(expected, s.BonusApplied);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.AreEqual(expected, s.BonusApplied);
             Assert.AreEqual(expected ? 3 : 2, s.Specials.Count); Assert.AreEqual(expected ? 1 : 0, s.Specials.Count(i => i.BlueprintName == "RoastedHearthbulb"));
             Assert.False(settlement.HasCondition(SettlementSiteDefinitions.ImprovedOvenCondition), "stable repair works without a caretaker-only condition");
         }
@@ -191,7 +191,7 @@ namespace CavesOfOoo.Tests
             if (change == "dead") e.GetStat("Hitpoints").BaseValue = 0;
             if (change == "removed") Assert.True(Zone.RemoveEntity(e));
             if (change == "mismatched") e.GetPart<TraderPart>().StockTable = "ArmorerStock";
-            Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); CollectionAssert.AreEqual(ids, s.Specials);
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); CollectionAssert.AreEqual(ids, s.Specials);
         }
         void Probe(Action<Entity> callback, string bp = "CandyCarrotSeed")
         {
@@ -217,33 +217,33 @@ namespace CavesOfOoo.Tests
         [Test] public void ActiveTradeCallbackCannotRotateTheItemBeingBought()
         {
             var e = Merchant(); var s = Start(e); var item = s.Specials[0];
-            var probe = new MerchantBeforeTradeProbe { Callback = () => Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)) }; Actor.AddPart(probe);
+            var probe = new MerchantBeforeTradeProbe { Callback = () => Assert.False(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)) }; Actor.AddPart(probe);
             Assert.True(TradeSystem.BuyFromTrader(Actor, e, item)); Assert.AreEqual(0, s.Generation);
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.AreEqual(1, s.Generation);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.AreEqual(1, s.Generation);
         }
         [Test] public void PurchaseVetoPreservesItemAndMembership()
         {
             var e = Merchant(); var s = Start(e); var item = s.Specials[0]; Actor.AddPart(new MerchantBeforeTradeProbe { Veto = true });
             Assert.False(TradeSystem.BuyFromTrader(Actor, e, item)); Assert.True(MerchantStockService.IsSpecial(e, item));
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks));
         }
         [Test] public void FullLotSaveUsesSameNextSelectionAsUninterruptedState()
         {
             var e = Merchant(); var s = Start(e); var copy = RoundTrip(e); Assert.True(Zone.RemoveEntity(e)); Assert.True(Zone.AddEntity(copy, 11, 10));
-            Assert.True(MerchantStockService.Reconcile(copy, Zone, 1210)); var selection = copy.GetPart<MerchantStockPart>().SelectionRaw;
-            Assert.True(Zone.RemoveEntity(copy)); Assert.True(Zone.AddEntity(e, 11, 10)); Assert.True(MerchantStockService.Reconcile(e, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(copy, Zone, 10 + WorldClock.DayLengthTicks)); var selection = copy.GetPart<MerchantStockPart>().SelectionRaw;
+            Assert.True(Zone.RemoveEntity(copy)); Assert.True(Zone.AddEntity(e, 11, 10)); Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.AreEqual(selection, s.SelectionRaw);
         }
         [Test] public void NearIntegerLimitUsesLongElapsedArithmetic()
         {
-            var e = Merchant(); var s = Start(e, int.MaxValue - 1200); Assert.True(MerchantStockService.Reconcile(e, Zone, int.MaxValue));
+            var e = Merchant(); var s = Start(e, int.MaxValue - WorldClock.DayLengthTicks); Assert.True(MerchantStockService.Reconcile(e, Zone, int.MaxValue));
             Assert.AreEqual(1, s.Generation); Assert.AreEqual(int.MaxValue, s.LastSpecialTick);
             MerchantStockService.Reconcile(e, Zone, 0); Assert.AreEqual(1, s.Generation);
         }
         [Test] public void EmptyAndExplicitlyRemovedOffersReleaseRotation()
         {
             var e = Merchant(); var s = Start(e); var deal = new BarterDeal(Actor, e); Assert.True(deal.SetTake(s.Specials[0], 1));
-            Assert.True(deal.SetTake(s.Specials[0], 0)); Assert.True(MerchantStockService.Reconcile(e, Zone, 1210));
+            Assert.True(deal.SetTake(s.Specials[0], 0)); Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks));
         }
         [Test] public void StockExplanationFitsTheActualScreenAndProjectBenefitHasItsOwnLine()
         {
@@ -277,7 +277,7 @@ namespace CavesOfOoo.Tests
             });
             try
             {
-                Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); CollectionAssert.AreEqual(ids, s.Specials);
+                Assert.False(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); CollectionAssert.AreEqual(ids, s.Specials);
                 Assert.AreEqual(10, s.LastSpecialTick); Assert.Contains(ids[0], e.GetPart<InventoryPart>().Objects);
             }
             finally { view?.Dispose(); MerchantStockService.ForgetOffer(deal); }
@@ -300,7 +300,7 @@ namespace CavesOfOoo.Tests
             string previous = null;
             for (int n = 0; n < cycle; n++)
             {
-                if (n > 0) Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + 1200 * n), "lot " + n);
+                if (n > 0) Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks * n), "lot " + n);
                 Assert.AreEqual(n, s.Generation); Assert.AreNotEqual(previous, s.SelectionRaw); previous = s.SelectionRaw;
                 foreach (var item in s.Specials) { seen.Add(item.BlueprintName); Assert.True(MerchantStockService.IsSpecial(e, item)); }
             }
@@ -347,7 +347,7 @@ namespace CavesOfOoo.Tests
         [Test] public void MissingWithdrawalKeyPreservesGoodAndAllowsFutureLot()
         {
             var e = Merchant(); var s = Start(e); var item = s.Specials[0]; s.SpecialKeys[0] = null;
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.Contains(item, e.GetPart<InventoryPart>().Objects);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.Contains(item, e.GetPart<InventoryPart>().Objects);
             Assert.False(MerchantStockService.IsSpecial(e, item));
         }
         [TestCase(false)] [TestCase(true)]
@@ -366,7 +366,7 @@ namespace CavesOfOoo.Tests
                 StringAssert.Contains("game day", text);
                 StringAssert.Contains(repaired ? "Oven baking included" : "Repair the local oven", text);
                 ui.DealKey(UnityEngine.KeyCode.D); Assert.True(ui.Deal.SetTake(state.Specials[0], 1)); ui.Close();
-                Assert.True(MerchantStockService.Reconcile(e, Zone, 1210), "closing must release both view and pending offer");
+                Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks), "closing must release both view and pending offer");
             }
             finally { ui.Close(); UnityEngine.Object.DestroyImmediate(host); }
         }
@@ -374,7 +374,7 @@ namespace CavesOfOoo.Tests
         {
             var e = Merchant("Armorer"); var s = Start(e); var item = s.Specials[0]; var deal = new BarterDeal(Actor, e); Assert.True(deal.SetTake(item, 1)); Pack.MaxWeight = 0;
             Assert.False(Barter.TryDeal(deal, out _)); Assert.True(MerchantStockService.IsSpecial(e, item));
-            Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); MerchantStockService.ForgetOffer(deal); Assert.True(MerchantStockService.Reconcile(e, Zone, 1210));
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); MerchantStockService.ForgetOffer(deal); Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks));
         }
     }
     public sealed class MerchantUnknownPayload : Part { public int Value = 1; }

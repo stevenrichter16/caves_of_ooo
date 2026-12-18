@@ -875,7 +875,7 @@ namespace CavesOfOoo.Tests
         {
             Source(); var tray = SetTray(); int t0 = WorldClock.CurrentTick; string line = Read(tray);
             StringAssert.Contains("The next is due around " + BandAt(t0 + SettlingTrayPart.CatchTicks), line); Assert.False(System.Text.RegularExpressions.Regex.IsMatch(line, @"\b\d{3,}\b"), "no tick counts: " + line);
-            Days(0.45); StringAssert.Contains("due soon", Read(tray)); StringAssert.DoesNotContain("due around", Read(tray));
+            Clock.AdvanceClock(SettlingTrayPart.CatchTicks - 60); StringAssert.Contains("due soon", Read(tray)); StringAssert.DoesNotContain("due around", Read(tray));
             Assert.AreEqual(0, Part(tray).Held, "reading changes nothing");
         }
 

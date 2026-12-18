@@ -42,7 +42,7 @@ namespace CavesOfOoo.Tests
             Assert.True(Act());Assert.AreEqual(20,actor.GetStatValue("Hitpoints"));Assert.AreEqual(165,clock.TickCount);Assert.False(actor.HasEffect<BleedingEffect>());
             Assert.False(actor.HasEffect<WellRestedEffect>());Assert.False(bed.GetPart<BedPart>().Occupied);Assert.AreEqual((10,10),zone.GetEntityPosition(actor));
         }
-        [TestCase(105,300)][TestCase(300,600)][TestCase(1199,1200)]public void NextBandUsesSameBoundedClockRule(int start,int end)
+        [TestCase(105,3000)][TestCase(3000,6000)][TestCase(11999,12000)]public void NextBandUsesSameBoundedClockRule(int start,int end)
         {clock=new TurnManager();clock.AdvanceClock(start);Assert.True(Act("SleepUntilNextBand"));Assert.AreEqual(end,clock.TickCount);Assert.AreEqual(20,actor.GetStatValue("Hitpoints"));Assert.False(bed.GetPart<BedPart>().Occupied);}
         [Test]public void RepeatedRestStillPaysTimeAndDoesNotGrantPersistentReservation()
         {Assert.True(Act());Assert.True(Act());Assert.AreEqual(225,clock.TickCount);Assert.False(bed.GetPart<BedPart>().Occupied);}

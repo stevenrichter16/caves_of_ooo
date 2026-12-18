@@ -33,7 +33,7 @@ namespace CavesOfOoo.Core
         internal static bool TryRestWithTransaction(Entity actor, Zone zone, string site, out string blockReason, InventoryTransaction transaction)
             => TryRestFor(actor, zone, site, RestClockTurns, out blockReason, transaction);
 
-        /// <summary>Rest to the next 300-tick boundary, including a full band
+        /// <summary>Rest to the next time-of-day boundary, including a full band
         /// when already on a boundary. Retains the ordinary hostile/heal rules.</summary>
         public static bool TryRestUntilNextBand(Entity actor, Zone zone, string site, out string blockReason)
             => TryRestUntilNextBandWithTransaction(actor, zone, site, out blockReason, null);
@@ -55,8 +55,8 @@ namespace CavesOfOoo.Core
             return TryRestFor(actor, zone, site, advance, out blockReason, transaction);
         }
 
-        /// <summary>Ticks from now to the next 300-tick boundary, a full band when already on one. The single formula behind "rest until the next time of day".</summary>
-        internal static int NextBandAdvance(int tick) => WorldClock.BandLengthTicks - Math.Max(0, tick) % WorldClock.BandLengthTicks;
+        /// <summary>Ticks from now to the next time-of-day boundary, a full band when already on one. The single formula behind "rest until the next time of day".</summary>
+        internal static int NextBandAdvance(int tick) => WorldClock.BandLengthTicks - WorldClock.TickOfDay(tick) % WorldClock.BandLengthTicks;
 
         // A change of light can come sooner than a normal rest. Quote the
         // same interval the command will use, in the local clock's vocabulary.

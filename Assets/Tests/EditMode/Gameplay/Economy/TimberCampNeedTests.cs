@@ -566,7 +566,7 @@ namespace CavesOfOoo.Tests
             Assert.True(InventorySystem.PerformAction(camp.Player, patch.Via ?? line, patch.Command, camp.Zone));
             Assert.False(pack.Objects.Any(item => item.BlueprintName == "WillowHaftComponent"));
             Assert.AreEqual(RepairStage.TemporarilyPurified, camp.Line.Stage);
-            Assert.AreEqual(turn + 700, camp.Line.RelapseAtTurn);
+            Assert.AreEqual(turn + WorldClock.DayLengthTicks * 14 / 24, camp.Line.RelapseAtTurn);
             Assert.AreEqual(purse, TradeSystem.GetDrams(camp.Player));
 
             if (legacyCompletedBatch)

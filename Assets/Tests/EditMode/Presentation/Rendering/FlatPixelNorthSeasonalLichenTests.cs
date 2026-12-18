@@ -13,7 +13,8 @@ namespace CavesOfOoo.Tests
         private const string North = "Overworld.11.9.0";
         private const int Seed = 64;
         private const int DormantTick = 70;
-        private const int ReadyTick = 28870;
+        // Pick the same time of day in the fourth (cool) season.
+        private const int ReadyTick = 3 * WorldClock.DayLengthTicks + DormantTick;
 
         [Test]
         public void Seed64ShallowCrustSignalsSeasonWithoutChangingOrdinaryLichenOrSavedAppearance()

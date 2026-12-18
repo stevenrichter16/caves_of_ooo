@@ -368,6 +368,7 @@ namespace CavesOfOoo.Core
             World = SpreadWayhousePlan.BindForSave(ZoneManager, World);
             World = SpreadExplorationPlan.BindForSave(ZoneManager, World);
             World = PeatWorksMap.BindForSave(ZoneManager, World);
+            WorldClock.SaveCalendar(TurnManager, World ?? Player);
             writer.WriteHeader(GameVersion);
             writer.WriteCheck("GameSession.Begin");
             writer.Write(SaveWriter.FormatVersion);
@@ -443,6 +444,7 @@ namespace CavesOfOoo.Core
 
             LairStacks.Restore(state.ZoneManager, state.World);
             PeatWorksMap.Restore(state.ZoneManager, state.World);
+            WorldClock.LoadCalendar(state.TurnManager, state.World ?? state.Player);
             if (state.ZoneManager != null)
             {
                 state.ZoneManager.RareEncounters = SpreadRareEncounterPlan.Restore(state.World);

@@ -28,7 +28,7 @@
             "Count": 1
           }
         ],
-        "RelapseTurns": 1200,
+        "RelapseDayPercent": 100,
         "Text": "You wedge a plank across the gap. The weir will catch perch for a day."
       },
       "Relapse": "The weir at Tine has gapped again. The perch are going round it."
@@ -81,7 +81,7 @@
             "Count": 2
           }
         ],
-        "RelapseTurns": 900,
+        "RelapseDayPercent": 75,
         "Text": "You load loose ballast onto the cracked counterweight. The beam rides level. It will hold until the ballast shifts."
       },
       "Relapse": "The loose ballast has slipped from Wellmeet's counterweight. The scales sit low again."
@@ -111,7 +111,7 @@
             "Count": 2
           }
         ],
-        "RelapseTurns": 700,
+        "RelapseDayPercent": 58.333333,
         "Text": "You set willow where the worst stakes walked. It is straight today."
       },
       "Relapse": "The patch stakes at the Drowned Ledger have bent with the peat. The line is out again."
@@ -145,7 +145,7 @@
             "Count": 2
           }
         ],
-        "RelapseTurns": 600,
+        "RelapseDayPercent": 50,
         "Text": "You pack clay round the sheared collar. It turns, for now."
       },
       "Relapse": "The clay round Cinderhold's pump collar has cracked through. The water is climbing in the lower level again."

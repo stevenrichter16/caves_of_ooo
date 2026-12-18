@@ -86,9 +86,9 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("weir", MerchantStockService.ProjectBenefit(inn));
         }
 
-        [TestCase(1209, 0)]
-        [TestCase(1210, 0)]
-        [TestCase(1211, 1)]
+        [TestCase(9 + WorldClock.DayLengthTicks, 0)]
+        [TestCase(10 + WorldClock.DayLengthTicks, 0)]
+        [TestCase(11 + WorldClock.DayLengthTicks, 1)]
         public void InnUsesTheTemporaryCatchOnlyWhenTheWeirStillHoldsAtDelivery(int expiry, int meals)
         {
             var inn = Inn();
@@ -96,7 +96,7 @@ namespace CavesOfOoo.Tests
             var state = Start(inn);
             site.Stage = RepairStage.TemporarilyPurified;
             site.RelapseAtTurn = expiry;
-            Assert.True(MerchantStockService.Reconcile(inn, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(inn, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.AreEqual(meals, Perch(state));
             if (meals == 1)
             {
@@ -105,7 +105,7 @@ namespace CavesOfOoo.Tests
                 StringAssert.Contains("gapped", MerchantStockService.ProjectBenefit(inn));
                 Assert.AreEqual(1, Perch(state), "the gap does not remove the fish already cooked");
             }
-            Assert.True(MerchantStockService.Reconcile(inn, Zone, 2410));
+            Assert.True(MerchantStockService.Reconcile(inn, Zone, 10 + 2 * WorldClock.DayLengthTicks));
             Assert.AreEqual(0, Perch(state));
         }
 

@@ -37,7 +37,12 @@ namespace CavesOfOoo.Core
             var file = JsonUtility.FromJson<FileData>(json);
             if (file?.Sites == null) return;
             foreach (var s in file.Sites)
-                if (s != null && !string.IsNullOrEmpty(s.Place) && !string.IsNullOrEmpty(s.Id)) sites.Add(s);
+            {
+                if (s == null || string.IsNullOrEmpty(s.Place) || string.IsNullOrEmpty(s.Id)) continue;
+                if (s.Patch != null)
+                    s.Patch.RelapseTurns = WorldClock.DurationTicks(s.Patch.RelapseDayPercent, s.Patch.RelapseTurns);
+                sites.Add(s);
+            }
         }
 
         public static void Reset() => sites = null;
@@ -148,6 +153,7 @@ namespace CavesOfOoo.Core
         public List<PlaceSiteMaterial> Materials = new List<PlaceSiteMaterial>();
         /// <summary>Optional blueprint the player must carry; not consumed.</summary>
         public string Tool;
+        public double RelapseDayPercent;
         public int RelapseTurns;
         public string Text;
         public bool HasSubstitutes => Materials?.Any(m => !string.IsNullOrEmpty(m?.SubstituteBlueprint)) == true;

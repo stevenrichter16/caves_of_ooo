@@ -254,7 +254,7 @@ namespace CavesOfOoo.Core
                 SetOnCommit(box, null, tx);
                 tx.AfterCommit(() =>
                 {
-                    int day = WorldClock.CurrentTick / WorldClock.DayLengthTicks + 1;
+                    int day = WorldClock.DayIndex(WorldClock.CurrentTick) + 1;
                     box.Properties[LastOwner] = employer.ID;
                     box.Properties[LastSlip] = permit.Dressing
                         ? $"Day {day}: {permit.WorkerName} used one {permit.ItemName} for {treated}."

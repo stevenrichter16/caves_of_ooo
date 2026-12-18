@@ -1241,7 +1241,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void WhenTheNextFishIsAboutToComeTheReaderSaysSoInsteadOfNamingTheBand()
         {
-            var trap = SetTrap(PondX0 - 2, PondY0 + 2, "east"); Days(0.45);   // 540 of the 600 ticks gone
+            var trap = SetTrap(PondX0 - 2, PondY0 + 2, "east"); Clock.AdvanceClock(FishTrapPart.CatchTicks - 60);
             string line = Read(trap); StringAssert.Contains("due soon", line); StringAssert.DoesNotContain("due around", line);
         }
 

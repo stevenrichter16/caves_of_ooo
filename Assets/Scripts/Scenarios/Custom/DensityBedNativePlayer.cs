@@ -112,7 +112,7 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return BedAction(PlayerBedService.RestCommand,true);
             Check("ordinary_bed_sixty_ticks",_input.TurnManager.TickCount==tick+60&&_input.TurnManager.GetEnergy(actor)==energy&&!_bed.GetPart<BedPart>().Occupied&&actor.GetStatValue("Hitpoints")==40);
             yield return Capture("03-sixty-tick-rest");
-            tick=_input.TurnManager.TickCount;energy=_input.TurnManager.GetEnergy(actor);int next=tick+WorldClock.BandLengthTicks-tick%WorldClock.BandLengthTicks;
+            tick=_input.TurnManager.TickCount;energy=_input.TurnManager.GetEnergy(actor);int next=tick+WorldClock.BandLengthTicks-WorldClock.TickOfDay(tick)%WorldClock.BandLengthTicks;
             yield return BedAction(PlayerBedService.NextBandCommand,true);
             Check("next_band_sleep_timing",_input.TurnManager.TickCount==next&&_input.TurnManager.GetEnergy(actor)==energy&&!_bed.GetPart<BedPart>().Occupied);
             Check("bed_no_inn_price_or_rewards",!actor.HasEffect<WellRestedEffect>()&&TradeSystem.GetDrams(actor)==coins&&Gear(actor)==starterGear&&actor.GetStatValue("Hitpoints")==40);yield return Capture("04-next-band-rest");

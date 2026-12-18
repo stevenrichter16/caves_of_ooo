@@ -55,7 +55,7 @@ namespace CavesOfOoo.Tests
         {
             var e=Smith();var s=Start(e);var seen=new HashSet<string>();
             for(int n=0;n<Choices.Length;n++)
-            {if(n>0)Assert.True(MerchantStockService.Reconcile(e,Zone,10+n*1200));Assert.AreEqual(2,s.Specials.Count);foreach(var x in s.Specials){seen.Add(x.BlueprintName);Assert.AreEqual(1,BarterDeal.Units(x));}}
+            {if(n>0)Assert.True(MerchantStockService.Reconcile(e,Zone,10+n*WorldClock.DayLengthTicks));Assert.AreEqual(2,s.Specials.Count);foreach(var x in s.Specials){seen.Add(x.BlueprintName);Assert.AreEqual(1,BarterDeal.Units(x));}}
             CollectionAssert.AreEquivalent(Choices,seen);Assert.AreEqual(1,Units(e,"ShortSword"));Assert.AreEqual(1,Units(e,"Spear"));
         }
 
@@ -70,11 +70,11 @@ namespace CavesOfOoo.Tests
             for (int i = 0; i < 2; i++) Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
             Assert.AreEqual(2, Units(smith, "FireMoss"));
             Assert.That(MerchantStockService.Describe(smith), Does.Contain("fire-moss").IgnoreCase);
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1209));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 9 + WorldClock.DayLengthTicks));
             Assert.False(stock.Specials.Any(x => x.HasPart<WeaponTemperPart>()));
             for (int day = 1; day <= 2; day++)
             {
-                Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 1200 * day));
+                Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks * day));
                 Assert.AreEqual(2, stock.Specials.Count);
                 var sword = stock.Specials.Single(x => x.HasPart<WeaponTemperPart>());
                 Assert.AreEqual("LongSword", sword.BlueprintName);
@@ -83,9 +83,9 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(1, sword.GetPart<WeaponTemperPart>().TemperCount);
                 Assert.AreEqual(2 - day, Units(smith, "FireMoss"));
             }
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 3610));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 3 * WorldClock.DayLengthTicks));
             Assert.False(stock.Specials.Any(x => x.HasPart<WeaponTemperPart>()));
-            Assert.True(MerchantStockService.Reconcile(other, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(other, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.False(ordinary.Specials.Any(x => x.HasPart<WeaponTemperPart>()));
         }
 
@@ -98,7 +98,7 @@ namespace CavesOfOoo.Tests
             var smith = Saved(original);
             Assert.True(Zone.RemoveEntity(original));
             Assert.True(Zone.AddEntity(smith, 11, 10));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             var stock = smith.GetPart<MerchantStockPart>();
             var sword = stock.Specials.SingleOrDefault(item => item.HasPart<WeaponTemperPart>());
             Assert.NotNull(sword);
@@ -106,7 +106,7 @@ namespace CavesOfOoo.Tests
             var loaded = Saved(smith);
             Assert.AreEqual(sword.ID, loaded.GetPart<MerchantStockPart>().Specials.Single(item => item.HasPart<WeaponTemperPart>()).ID);
             Assert.True(TradeSystem.BuyFromTrader(Actor, smith, sword));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 2 * WorldClock.DayLengthTicks));
             Assert.Contains(sword, Pack.Objects);
             Assert.That(sword.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Burning,"));
         }
@@ -123,13 +123,13 @@ namespace CavesOfOoo.Tests
             Assert.True(Factory.Blueprints.Remove("LongSword"));
             try
             {
-                Assert.False(MerchantStockService.Reconcile(smith, Zone, 1210));
+                Assert.False(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
                 Assert.AreEqual(10, stock.LastSpecialTick);
                 CollectionAssert.AreEqual(original, stock.Specials);
                 Assert.AreSame(smith, moss.GetPart<PhysicsPart>().InInventory);
             }
             finally { Factory.Blueprints.Add("LongSword", blueprint); }
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.Zero(Units(smith, "FireMoss"));
         }
 
@@ -141,7 +141,7 @@ namespace CavesOfOoo.Tests
             var moss = Factory.CreateEntity("FireMoss");
             moss.SetTag("NoTrade");
             Assert.True(smith.GetPart<InventoryPart>().AddObject(moss));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.False(stock.Specials.Any(item => item.HasPart<WeaponTemperPart>()));
             Assert.AreSame(smith, moss.GetPart<PhysicsPart>().InInventory);
         }
@@ -150,7 +150,7 @@ namespace CavesOfOoo.Tests
         {
             var original=Smith();Legacy(original,clock=="specials"?1000:10);var e=Saved(original);
             Assert.True(Zone.RemoveEntity(original));Assert.True(Zone.AddEntity(e,11,10));var s=e.GetPart<MerchantStockPart>();var old=s.Specials.ToArray();var ids=old.Select(x=>x.ID).ToArray();
-            int tick=clock=="staples"?311:1210;Assert.True(MerchantStockService.Reconcile(e,Zone,tick));
+            int tick=clock=="staples"?311:10 + WorldClock.DayLengthTicks;Assert.True(MerchantStockService.Reconcile(e,Zone,tick));
             foreach(var x in old){Assert.Contains(x,e.GetPart<InventoryPart>().Objects);Assert.AreEqual(1,Units(e,x.BlueprintName));}
             if(clock=="staples"){CollectionAssert.AreEqual(ids,s.Specials.Select(x=>x.ID));Assert.Zero(s.Generation);Assert.AreEqual(10,s.LastSpecialTick);}
             else {Assert.AreEqual(1,s.Generation);Assert.False(s.Specials.Any(old.Contains));Assert.True(s.Specials.All(x=>Choices.Contains(x.BlueprintName)));}
@@ -162,7 +162,7 @@ namespace CavesOfOoo.Tests
             var e=Smith();var s=Legacy(e);var old=s.Specials[0];
             if(escaped){Assert.True(e.GetPart<InventoryPart>().RemoveObject(old));Assert.True(Pack.AddObject(old));}
             else old.GetPart<MeleeWeaponPart>().BaseDamage="99d9";
-            Assert.True(MerchantStockService.Reconcile(e,Zone,1210));Assert.False(MerchantStockService.IsSpecial(e,old));
+            Assert.True(MerchantStockService.Reconcile(e,Zone,10 + WorldClock.DayLengthTicks));Assert.False(MerchantStockService.IsSpecial(e,old));
             Assert.AreSame(escaped?Actor:e,old.GetPart<PhysicsPart>().InInventory);Assert.AreEqual(escaped?1:2,Units(e,"ShortSword"));
             Assert.AreEqual(1,e.GetPart<InventoryPart>().Objects.Count(x=>x.BlueprintName=="ShortSword"&&x.GetPart<MeleeWeaponPart>().BaseDamage=="1d6"));
         }
@@ -174,9 +174,9 @@ namespace CavesOfOoo.Tests
         {var e=Smith();if(property)e.Properties[TraderRestockSystem.ShopStockTableProp]="MerchantStock";else e.GetPart<TraderPart>().StockTable="MerchantStock";Assert.False(MerchantStockService.Reconcile(e,Zone,10));}
         [Test] public void ActiveViewAndPendingTradeKeepAnOldCurrentLotIntact()
         {
-            var e=Smith();var s=Legacy(e);var old=s.Specials.ToArray();using(MerchantStockService.BeginView(e))Assert.False(MerchantStockService.Reconcile(e,Zone,1210));
-            var deal=new BarterDeal(Actor,e);Assert.True(deal.SetTake(old[0],1));Assert.False(MerchantStockService.Reconcile(e,Zone,1210));MerchantStockService.ForgetOffer(deal);
-            CollectionAssert.AreEqual(old,s.Specials);Assert.True(MerchantStockService.Reconcile(e,Zone,1210));
+            var e=Smith();var s=Legacy(e);var old=s.Specials.ToArray();using(MerchantStockService.BeginView(e))Assert.False(MerchantStockService.Reconcile(e,Zone,10 + WorldClock.DayLengthTicks));
+            var deal=new BarterDeal(Actor,e);Assert.True(deal.SetTake(old[0],1));Assert.False(MerchantStockService.Reconcile(e,Zone,10 + WorldClock.DayLengthTicks));MerchantStockService.ForgetOffer(deal);
+            CollectionAssert.AreEqual(old,s.Specials);Assert.True(MerchantStockService.Reconcile(e,Zone,10 + WorldClock.DayLengthTicks));
         }
         static IEnumerable<TestCaseData> WeaponFields()
         {foreach(string bp in new[]{"Dagger","ShortSword","Spear"})foreach(string field in new[]{"BaseDamage","PenBonus","HitBonus","MaxStrengthBonus","Stat","Attributes","OnHitEffectsRaw","EmitGasOnHitRaw"})yield return new TestCaseData(bp,field);}

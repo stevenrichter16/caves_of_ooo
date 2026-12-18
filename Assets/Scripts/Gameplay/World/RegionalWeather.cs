@@ -6,7 +6,10 @@ namespace CavesOfOoo.Core
     /// world clock. Does not change wind, gases, heat, exposure or game time.</summary>
     public static class RegionalWeather
     {
-        public const int PolicyVersion = 1, WindowTicks = 600, CycleWindows = 64;
+        // One window is 5% of a long day. Preserve the live weather cadence
+        // and existing window receipts across the day-length migration.
+        public const int PolicyVersion = 1, WindowTicks = WorldClock.DayLengthTicks * 5 / 100;
+        public const int WindowsPerSeason = 16, CycleWindows = 4 * WindowsPerSeason;
         static readonly string[] Pattern = { "R..R.R..R..R..R.", "..R.........R...", ".R...R...R...R..", "..R....R....R..." };
 
         public readonly struct Observation
@@ -15,7 +18,7 @@ namespace CavesOfOoo.Core
             public readonly int Window, Season;
             public readonly long UntilTick;
             internal Observation(int window, bool raining)
-            { Valid = true; Window = window; Season = window % CycleWindows / 16; Raining = raining; UntilTick = ((long)window + 1) * WindowTicks; }
+            { Valid = true; Window = window; Season = window % CycleWindows / WindowsPerSeason; Raining = raining; UntilTick = ((long)window + 1) * WindowTicks; }
         }
         public static bool Supports(BiomeType biome) => biome == BiomeType.Spread || biome == BiomeType.Sodden
             || biome == BiomeType.Beating || biome == BiomeType.Grovelands;
@@ -34,7 +37,7 @@ namespace CavesOfOoo.Core
         {
             if (window < 0 || !Supports(biome)) return false;
             uint hash; unchecked { hash = ((uint)seed ^ (uint)biome * 16777619u) * 2166136261u; hash ^= hash >> 16; }
-            int phase = window % CycleWindows / 16, slot = (window % 16 + (int)(hash % 16)) % 16;
+            int phase = window % CycleWindows / WindowsPerSeason, slot = (window % WindowsPerSeason + (int)(hash % WindowsPerSeason)) % WindowsPerSeason;
             bool wet = Pattern[phase][slot] == 'R';
             return biome == BiomeType.Sodden ? wet || slot % 4 == 0
                 : biome == BiomeType.Beating ? wet && slot % 3 == 0 : wet;

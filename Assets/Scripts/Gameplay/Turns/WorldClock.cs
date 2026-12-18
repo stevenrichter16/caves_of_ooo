@@ -23,32 +23,55 @@ namespace CavesOfOoo.Core
     /// <see cref="TurnManager.TickCount"/> — already advanced ~10 ticks
     /// per player action, +60 by rest (<c>RestSystem.RestClockTurns</c>),
     /// +10 per world-map step (<c>WorldMapTravelCostPart</c>), and
-    /// already save-persisted and restored. This class is a stateless
-    /// derivation over it: no persisted state, no FormatVersion bump,
-    /// correct immediately after a load for free.
-    /// (Felling overhaul W0.1; sweep correction C1 in
-    /// <c>Docs/FELLING-IMPLEMENTATION-PLAN.md</c> §1.)</para>
-    ///
-    /// <para><b>The one piece of session state</b> is a last-band diff
-    /// so a band crossing emits exactly one <c>turn/BandChanged</c>
-    /// diag record — including when a rest jumps the clock across
-    /// several bands in a single <c>EndTurnAndProcess</c> — and never
-    /// on the first observation after a reset/load. It is primed
-    /// lazily and cleared by <see cref="ResetForTests"/> (domain
-    /// reload is off in this project; statics outlive play sessions).</para>
-    ///
-    /// <para><b>Band widths are authored in ticks</b>, calibrated
-    /// against the existing tick economy: a 300-tick band ≈ 30 player
-    /// actions; a full day is 1,200 ticks. Rest (+60) moves the clock
-    /// a fifth of a band; crossing the world map moves it fast.</para>
+    /// already save-persisted and restored. The calendar only changes
+    /// how those ticks are displayed and where the day boundaries fall.
+    /// The first observation after loading primes the band silently.
     /// </summary>
     public static class WorldClock
     {
-        /// <summary>Ticks in a full day-cycle.</summary>
-        public const int DayLengthTicks = 1200;
-
-        /// <summary>Ticks per band; four bands per day.</summary>
+        const int OriginalDayTicks = 1200;
+        const string CalendarKey = "WorldClock.LongDayStartTick";
+        public const int DayLengthTicks = 12000;
         public const int BandLengthTicks = DayLengthTicks / 4;
+
+        // Content authors can specify partial days and spans longer than a
+        // day. Round once at the boundary where calendar data becomes ticks.
+        // Legacy content without a percentage can still supply a tick count.
+        internal static int DurationTicks(double dayPercent, int legacyTicks = 0)
+        {
+            if (dayPercent == 0) return legacyTicks;
+            double ticks = Math.Round(DayLengthTicks * dayPercent / 100d, MidpointRounding.AwayFromZero);
+            return ticks >= 1 && ticks <= int.MaxValue && legacyTicks == 0 ? (int)ticks : -1;
+        }
+
+        // Keep the conversion point on this session's world. Older saves
+        // have no marker. Preserve their displayed day and fraction of a
+        // day without advancing any actor or rewriting absolute deadlines.
+        internal static void SaveCalendar(TurnManager turns, Entity owner)
+        {
+            if (turns != null && owner != null)
+                owner.IntProperties[CalendarKey] = turns.LongDayStartTick;
+        }
+
+        internal static void LoadCalendar(TurnManager turns, Entity owner)
+        {
+            if (turns == null) return;
+            int now = Math.Max(0, turns.TickCount);
+            int start = owner?.GetIntProperty(CalendarKey, now) ?? now;
+            turns.LongDayStartTick = start >= 0 && start <= now ? start : now;
+        }
+
+        // For old receipts, only ticks actually played on the old calendar
+        // have the old scale. Use a long even for a very late campaign.
+        static long CalendarTicks(int tick)
+        {
+            if (tick <= 0) return 0;
+            int prior = Math.Min(tick, TurnManager.Active?.LongDayStartTick ?? 0);
+            return tick - prior + (long)prior * DayLengthTicks / OriginalDayTicks;
+        }
+
+        public static int DayIndex(int tick) => (int)(CalendarTicks(tick) / DayLengthTicks);
+        public static int TickOfDay(int tick) => (int)(CalendarTicks(tick) % DayLengthTicks);
 
         /// <summary>Describe a positive interval using the same day length as the world clock.</summary>
         internal static string DescribeDuration(int ticks)
@@ -89,15 +112,8 @@ namespace CavesOfOoo.Core
         public static int CurrentTick =>
             TurnManager.Active != null ? TurnManager.Active.TickCount : 0;
 
-        /// <summary>
-        /// Pure band derivation. Negative ticks clamp to Dawn — the
-        /// clock never runs before the world began.
-        /// </summary>
-        public static DayBand GetBand(int tick)
-        {
-            if (tick < 0) return DayBand.Dawn;
-            return (DayBand)(tick % DayLengthTicks / BandLengthTicks);
-        }
+        /// <summary>Calendar band in the active campaign. Negative ticks read as Dawn.</summary>
+        public static DayBand GetBand(int tick) => (DayBand)(TickOfDay(tick) / BandLengthTicks);
 
         /// <summary>
         /// The band's display vocabulary by depth. Depth ≤ 0 is the

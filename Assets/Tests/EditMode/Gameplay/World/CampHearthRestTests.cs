@@ -93,9 +93,9 @@ namespace CavesOfOoo.Tests
 
         [Test] public void RestUntilTheNextBandIsAvailableAtEveryClockPositionForALitFedFire_TheReportedDeadZone()
         {
-            // Reported from play: the row was disabled for most of each 300-tick band (fuel short for a night longer than the hearth can hold, then "relight first" at full heat) and
+            // Reported from play: the row was disabled for most of each 3000-tick band (fuel short for a night longer than the hearth can hold, then "relight first" at full heat) and
             // only came on in the last 60 ticks, so one more action seemed to switch it on. A lit hearth with a night's fuel can always sleep to morning.
-            var h = Hearth(30); for (int tick = 0; tick < 300; tick += 7)
+            var h = Hearth(30); for (int tick = 0; tick < 3000; tick += 7)
             {
                 h.GetPart<FuelPart>().FuelMass = 30; h.GetPart<ThermalPart>().Temperature = 450; var band = Row(h, "HearthRestBand");
                 Assert.False(band.IsDisabled, "tick " + tick + ": " + band.DisabledReason); Clock.AdvanceClock(7);
@@ -105,15 +105,15 @@ namespace CavesOfOoo.Tests
         [Test] public void ALongNightBurnsTheFireOutAndTheRowSaysSo()
         {
             var h = Hearth(30); var band = Row(h, "HearthRestBand"); StringAssert.Contains("15 fuel", band.Display); StringAssert.Contains("goes out", band.Display);
-            Assert.True(Act(h, "RestUntilNextBandAtHearth"), string.Join("|", MessageLog.GetRecent(3))); Assert.AreEqual(300, Clock.TickCount); Assert.AreEqual(Actor.GetStat("Hitpoints").Max, Hp);
-            Assert.AreEqual(15f, Fuel(h), 0.001f, "it burned for its 60 ticks of life, not for the 300 of the night"); Assert.AreEqual(h.GetPart<ThermalPart>().AmbientTemperature, h.GetPart<ThermalPart>().Temperature, 0.001f, "and is cold in the morning");
+            Assert.True(Act(h, "RestUntilNextBandAtHearth"), string.Join("|", MessageLog.GetRecent(3))); Assert.AreEqual(3000, Clock.TickCount); Assert.AreEqual(Actor.GetStat("Hitpoints").Max, Hp);
+            Assert.AreEqual(15f, Fuel(h), 0.001f, "it burned for its 60 ticks of life, not for the 3000 of the night"); Assert.AreEqual(h.GetPart<ThermalPart>().AmbientTemperature, h.GetPart<ThermalPart>().Temperature, 0.001f, "and is cold in the morning");
             Assert.False(h.GetPart<LightSourcePart>().Enabled);
         }
 
         [Test] public void ALateBandRestKeepsTheFireBurningAndChargesOnlyWhatItSlept()
         {
-            var h = Hearth(30); Clock.AdvanceClock(270); var band = Row(h, "HearthRestBand"); StringAssert.Contains("8 fuel", band.Display); StringAssert.DoesNotContain("goes out", band.Display);
-            Assert.True(Act(h, "RestUntilNextBandAtHearth")); Assert.AreEqual(300, Clock.TickCount); Assert.AreEqual(22f, Fuel(h), 0.001f, "30 ticks at a quarter a tick, rounded up"); Assert.True(h.GetPart<LightSourcePart>().Enabled);
+            var h = Hearth(30); Clock.AdvanceClock(WorldClock.BandLengthTicks - 30); var band = Row(h, "HearthRestBand"); StringAssert.Contains("8 fuel", band.Display); StringAssert.DoesNotContain("goes out", band.Display);
+            Assert.True(Act(h, "RestUntilNextBandAtHearth")); Assert.AreEqual(3000, Clock.TickCount); Assert.AreEqual(22f, Fuel(h), 0.001f, "30 ticks at a quarter a tick, rounded up"); Assert.True(h.GetPart<LightSourcePart>().Enabled);
             Assert.Greater(h.GetPart<ThermalPart>().Temperature, 200f, "still burning when morning comes");
         }
 

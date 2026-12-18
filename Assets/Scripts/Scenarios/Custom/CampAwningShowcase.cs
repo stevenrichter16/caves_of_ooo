@@ -21,7 +21,7 @@ namespace CavesOfOoo.Scenarios.Custom
         public static int HeightStart(int tick)
         {
             if (WorldClock.GetBand(tick) == DayBand.Height) return tick;
-            int dayStart = tick - tick % WorldClock.DayLengthTicks;
+            int dayStart = tick - WorldClock.TickOfDay(tick);
             int target = dayStart + (int)DayBand.Height * WorldClock.BandLengthTicks;
             return target >= tick ? target : target + WorldClock.DayLengthTicks;
         }

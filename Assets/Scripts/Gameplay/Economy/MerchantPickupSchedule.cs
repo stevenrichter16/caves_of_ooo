@@ -24,11 +24,12 @@ namespace CavesOfOoo.Core
 
         private static int NextDawn(int now)
         {
-            long next = ((long)now / WorldClock.DayLengthTicks + 1) * WorldClock.DayLengthTicks;
+            long next = (long)now + WorldClock.DayLengthTicks - WorldClock.TickOfDay(now);
             return next <= int.MaxValue ? (int)next : -1;
         }
 
-        private static string DawnLabel(int tick) => $"day {tick / WorldClock.DayLengthTicks + 1}, Dawn";
+        private static string DawnLabel(int tick) =>
+            $"day {WorldClock.DayIndex(tick) + 1}, {WorldClock.BandName(WorldClock.GetBand(tick), 0)}";
 
         private bool ScheduleMatches(Entity actor, Entity box, Zone zone) =>
             ScheduleId != null && actor != null && box != null && actor == ScheduleSeller && box == ScheduleBox

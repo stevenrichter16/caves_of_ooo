@@ -207,7 +207,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(3, WorkshopQuenchStock.Room(smith));
             Assert.That(smith.GetPart<MerchantPickupPart>().MaterialBlueprintsRaw.Split(','), Does.Not.Contain("ChoirIron"));
 
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             var blade = stock.Specials.Single(item => item.HasPart<EnhancementChoirIron>());
             Assert.AreEqual("LongSword", blade.BlueprintName);
             Assert.That(blade.GetDisplayName(), Does.Contain("choir-iron-edged"));
@@ -218,11 +218,11 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, stock.Specials.Count);
             Assert.AreEqual(0, Units(smith, "ChoirIron"));
             Assert.IsNull(ore.GetPart<PhysicsPart>().InInventory);
-            Assert.False(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.False(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             var restored = Saved(smith);
             Assert.AreEqual(blade.ID, restored.GetPart<MerchantStockPart>().Specials.Single(s => s.HasPart<EnhancementChoirIron>()).ID);
             Assert.AreEqual(0, Units(restored, "ChoirIron"));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 2 * WorldClock.DayLengthTicks));
             Assert.False(stock.Specials.Any(item => item.HasPart<EnhancementChoirIron>()));
         }
 
@@ -233,11 +233,11 @@ namespace CavesOfOoo.Tests
             var stock = Start(smith);
             Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("ChoirIron")));
             Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.NotNull(Tempered(stock));
             Assert.AreEqual(1, Units(smith, "ChoirIron"));
             Assert.False(stock.Specials.Any(i => i.HasPart<EnhancementChoirIron>()));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 2 * WorldClock.DayLengthTicks));
             Assert.AreEqual(0, Units(smith, "ChoirIron"));
             Assert.IsNull(Tempered(stock));
             Assert.True(stock.Specials.Any(i => i.HasPart<EnhancementChoirIron>()));
@@ -250,11 +250,11 @@ namespace CavesOfOoo.Tests
             var stock = Start(smith);
             Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("ChoirIron")));
             Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("ChoirIron")));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             var first = stock.Specials.Single(i => i.HasPart<EnhancementChoirIron>());
             Assert.AreEqual(1, Units(smith, "ChoirIron"));
-            Assert.False(MerchantStockService.Reconcile(smith, Zone, 1210));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.False(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 2 * WorldClock.DayLengthTicks));
             Assert.AreNotEqual(first.ID, stock.Specials.Single(i => i.HasPart<EnhancementChoirIron>()).ID);
             Assert.AreEqual(0, Units(smith, "ChoirIron"));
         }
@@ -268,7 +268,7 @@ namespace CavesOfOoo.Tests
             var item = Carry(blueprint);
             Assert.True(TradeSystem.SellToTrader(Actor, smith, item));
             if (blueprint == "ChoirIron") item.RemovePart(item.GetPart<MineralPreparationPart>());
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.AreEqual(1, Units(smith, blueprint));
             Assert.False(stock.Specials.Any(i => i.HasPart<EnhancementChoirIron>()));
         }
@@ -286,7 +286,7 @@ namespace CavesOfOoo.Tests
             order.Units = 1;
             Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("ChoirIron")));
             Assert.That(MerchantStockService.Describe(smith), Does.Contain("Quench delivery pending"));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.False(stock.Specials.Any(i => i.HasPart<EnhancementChoirIron>()));
             Assert.AreEqual(1, Units(smith, "ChoirIron"));
             Assert.AreSame(order.Worker, cargo.GetPart<PhysicsPart>().InInventory);
@@ -307,7 +307,7 @@ namespace CavesOfOoo.Tests
             try
             {
                 QuillholdFactoryProbe.CreatedCallback = _ => smith.GetPart<InventoryPart>().AddObject(moss);
-                Assert.False(MerchantStockService.Reconcile(smith, Zone, 1210));
+                Assert.False(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
                 CollectionAssert.AreEqual(previous, stock.Specials);
                 Assert.AreEqual(10, stock.LastSpecialTick);
                 Assert.AreEqual(1, Units(smith, "ChoirIron"));
@@ -318,7 +318,7 @@ namespace CavesOfOoo.Tests
                 parts.Remove(nameof(QuillholdFactoryProbe));
                 QuillholdFactoryProbe.CreatedCallback = null;
             }
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.NotNull(Tempered(stock));
             Assert.AreEqual(1, Units(smith, "ChoirIron"));
         }
@@ -332,7 +332,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, Units(smith, "FrostLichen"));
             for (int day = 1; day <= 2; day++)
             {
-                Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 1200 * day));
+                Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks * day));
                 var sword = Tempered(stock);
                 Assert.NotNull(sword, "day " + day + " produced no quenched blade");
                 Assert.AreEqual("LongSword", sword.BlueprintName);
@@ -341,7 +341,7 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(1, sword.GetPart<WeaponTemperPart>().TemperCount);
                 Assert.AreEqual(2 - day, Units(smith, "FrostLichen"));
             }
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 3610));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 3 * WorldClock.DayLengthTicks));
             Assert.IsNull(Tempered(stock), "a later rotation after the supply ran out still quenched something");
         }
 
@@ -355,13 +355,13 @@ namespace CavesOfOoo.Tests
             Assert.That(MerchantStockService.Describe(smith), Does.Contain("fire-moss").IgnoreCase,
                 "with both on the shelf the readout did not name the one she will use next");
 
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.That(Tempered(stock).GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Burning,"));
             Assert.Zero(Units(smith, "FireMoss"));
             Assert.AreEqual(1, Units(smith, "FrostLichen"));
 
             Assert.That(MerchantStockService.Describe(smith), Does.Contain("frost lichen").IgnoreCase);
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 2 * WorldClock.DayLengthTicks));
             Assert.That(Tempered(stock).GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Frozen,"));
         }
 
@@ -375,8 +375,8 @@ namespace CavesOfOoo.Tests
             var hot = Start(burner); var cold = Start(chiller);
             Assert.True(TradeSystem.SellToTrader(Actor, burner, Carry("FireMoss")));
             Assert.True(TradeSystem.SellToTrader(Actor, chiller, Carry("FrostLichen")));
-            Assert.True(MerchantStockService.Reconcile(burner, Zone, 1210));
-            Assert.True(MerchantStockService.Reconcile(chiller, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(burner, Zone, 10 + WorldClock.DayLengthTicks));
+            Assert.True(MerchantStockService.Reconcile(chiller, Zone, 10 + WorldClock.DayLengthTicks));
             string burning = Tempered(hot).GetPart<MeleeWeaponPart>().OnHitEffectsRaw;
             string frozen = Tempered(cold).GetPart<MeleeWeaponPart>().OnHitEffectsRaw;
             Assert.AreNotEqual(burning, frozen);
@@ -393,7 +393,7 @@ namespace CavesOfOoo.Tests
             var smith = Saved(original);
             Assert.True(Zone.RemoveEntity(original));
             Assert.True(Zone.AddEntity(smith, 11, 10));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             var sword = Tempered(smith.GetPart<MerchantStockPart>());
             Assert.NotNull(sword);
             Assert.Zero(Units(smith, "FrostLichen"));
@@ -468,7 +468,7 @@ namespace CavesOfOoo.Tests
 
             // A lot spends one unit, which makes room for one more: the order is finite
             // at any moment without ever becoming a dead end.
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.AreEqual(2, WorkshopQuenchStock.Room(smith));
         }
 
@@ -490,10 +490,10 @@ namespace CavesOfOoo.Tests
             var smith = Smith();
             var stock = Start(smith);
             Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.NotNull(Tempered(stock));
             Assert.Zero(Units(smith, "FrostLichen"));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 2 * WorldClock.DayLengthTicks));
             Assert.IsNull(Tempered(stock), "the same unit funded a second blade");
         }
 
@@ -534,7 +534,7 @@ namespace CavesOfOoo.Tests
             var stock = Start(smith);
             Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("SparkRoot")));
             Assert.AreEqual(1, Units(smith, "SparkRoot"));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             var sword = Tempered(stock);
             Assert.NotNull(sword, "the charged lot produced no quenched blade");
             Assert.AreEqual("LongSword", sword.BlueprintName);
@@ -543,7 +543,7 @@ namespace CavesOfOoo.Tests
             Assert.That(sword.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Electrified,"));
             Assert.AreEqual(1, sword.GetPart<WeaponTemperPart>().TemperCount);
             Assert.Zero(Units(smith, "SparkRoot"));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 2 * WorldClock.DayLengthTicks));
             Assert.IsNull(Tempered(stock), "the same root funded a second blade");
         }
 
@@ -557,7 +557,7 @@ namespace CavesOfOoo.Tests
                 shop.GetPart<InventoryPart>().MaxWeight = 1000; TradeSystem.SetDrams(shop, 10000);
                 var stock = Start(shop);
                 Assert.True(TradeSystem.SellToTrader(Actor, shop, Carry(reagent)));
-                Assert.True(MerchantStockService.Reconcile(shop, Zone, 1210));
+                Assert.True(MerchantStockService.Reconcile(shop, Zone, 10 + WorldClock.DayLengthTicks));
                 return Tempered(stock).GetPart<MeleeWeaponPart>().OnHitEffectsRaw;
             }
             string burning = Raw("FireMoss", 11), frozen = Raw("FrostLichen", 13), charged = Raw("SparkRoot", 15);
@@ -583,12 +583,12 @@ namespace CavesOfOoo.Tests
             {
                 Assert.That(MerchantStockService.Describe(smith), Does.Contain(named[lot]).IgnoreCase,
                     "before lot " + (lot + 1) + " she did not name the material she works next");
-                Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210 + 1200 * lot));
+                Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks + WorldClock.DayLengthTicks * lot));
                 Assert.That(Tempered(stock).GetPart<MeleeWeaponPart>().OnHitEffectsRaw,
                     Does.StartWith(wanted[lot]), "lot " + (lot + 1) + " was worked out of order");
             }
             Assert.AreEqual(3, WorkshopQuenchStock.Room(smith), "three lots did not free the whole commission");
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 4810));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 4 * WorldClock.DayLengthTicks));
             Assert.IsNull(Tempered(stock), "a rotation after the shelf ran dry still quenched something");
         }
 
@@ -618,7 +618,7 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(WorkshopQuenchStock.MaterialOf(lichen),
                 "a reagent that no longer brews what its row promises was still accepted");
             Assert.True(smith.GetPart<InventoryPart>().AddObject(lichen));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.IsNull(Tempered(stock));
             Assert.AreSame(smith, lichen.GetPart<PhysicsPart>().InInventory);
         }
@@ -631,7 +631,7 @@ namespace CavesOfOoo.Tests
             var lichen = Factory.CreateEntity("FrostLichen");
             lichen.SetTag("NoTrade");
             Assert.True(smith.GetPart<InventoryPart>().AddObject(lichen));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.IsNull(Tempered(stock));
             Assert.AreSame(smith, lichen.GetPart<PhysicsPart>().InInventory);
         }
@@ -653,7 +653,7 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(WorkshopQuenchStock.Find("GlacierSalt"));
             Assert.IsNull(WorkshopQuenchStock.MaterialOf(salt));
             Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("GlacierSalt")));
-            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
             Assert.IsNull(Tempered(stock));
             Assert.Zero(WorkshopQuenchStock.Held(smith));
         }

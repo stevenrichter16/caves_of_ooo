@@ -20,7 +20,7 @@ namespace CavesOfOoo.Core
         const string UnpackPrefix = "UnpackTray|";
         static bool IsUnpack(string command) => command?.StartsWith(UnpackPrefix, StringComparison.Ordinal) == true;
         public bool OwnsInventoryReceipt(string command) => IsUnpack(command) && ParentEntity?.GetPart<SettlingTrayPart>() == this;
-        public const int MaxHeld = 4, CatchTicks = WorldClock.DayLengthTicks / 2, SoonTicks = 120;
+        public const int MaxHeld = 4, CatchTicks = WorldClock.DayLengthTicks / 2, SoonTicks = WorldClock.DayLengthTicks / 100;
 
         /// <summary>The element id of what the pan holds (empty when it holds nothing), how many it holds, the tick it was last brought up to date (-1 never), and the part of a catch period already elapsed.</summary>
         public string Element = "";

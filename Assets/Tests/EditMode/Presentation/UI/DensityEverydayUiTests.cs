@@ -49,8 +49,8 @@ namespace CavesOfOoo.Tests
         { Select("TestNoTurn",true); Assert.True(ui.IsOpen); Assert.False((bool)Call(ui,"ConsumePendingEverydayTurn")); }
         [Test] public void ReopeningInventory_DiscardsUnconsumedSignal()
         { Select("Cook",true); ui.Open(); Assert.False((bool)Call(ui,"ConsumePendingEverydayTurn")); }
-        [TestCase(0,0,"Dawn")][TestCase(300,0,"Height")][TestCase(600,0,"Dusk")][TestCase(900,0,"Dark")]
-        [TestCase(0,1,"Bright")][TestCase(300,1,"Half-Bright")][TestCase(600,1,"Dim-Down")][TestCase(900,1,"Dark-Watch")]
+        [TestCase(0,0,"Dawn")][TestCase(3000,0,"Height")][TestCase(6000,0,"Dusk")][TestCase(9000,0,"Dark")]
+        [TestCase(0,1,"Bright")][TestCase(3000,1,"Half-Bright")][TestCase(6000,1,"Dim-Down")][TestCase(9000,1,"Dark-Watch")]
         public void Sidebar_ShowsCurrentBandInDepthVocabulary(int tick,int depth,string band)
         { var clock=new TurnManager(); clock.AdvanceClock(tick); var snapshot=SidebarStateBuilder.Build(actor,new Zone("Overworld.1.1."+depth),null); Assert.Contains("TIME "+band,snapshot.VitalLines.ToList()); Assert.That(snapshot.VitalLines.Count,Is.EqualTo(5)); }
         public class RoutedActionPart : Part

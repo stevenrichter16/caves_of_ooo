@@ -17,7 +17,7 @@ namespace CavesOfOoo.Tests
     {
         const string BeatingZoneId = "Overworld.16.16.0";   // deep Beating on the authored map
         const string Drying = "DryUnderAwning|";
-        const int HeightTick = 350;                          // Height band = 300-599
+        const int HeightTick = WorldClock.BandLengthTicks + 50;                          // Height band = 3000-5999
         OverworldZoneManager manager; string wildId; Zone wild; const int AX = 30, AY = 12;
 
         [SetUp] public void SetupShade()

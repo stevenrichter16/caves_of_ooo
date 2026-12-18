@@ -125,7 +125,7 @@ namespace CavesOfOoo.Core
         internal string WeirContractStatus(string settlementId, string siteId)
         {
             if (!(PendingWeirContract(settlementId, siteId) is int due)) return null;
-            int day = due / WorldClock.DayLengthTicks + 1;
+            int day = WorldClock.DayIndex(due) + 1;
             string band = WorldClock.BandName(WorldClock.GetBand(due), 0);
             return $"Concord repair booked. Due on day {day} at {band}.";
         }

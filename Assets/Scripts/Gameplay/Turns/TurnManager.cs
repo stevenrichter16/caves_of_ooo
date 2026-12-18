@@ -79,6 +79,9 @@ namespace CavesOfOoo.Core
         /// </summary>
         public int TickCount { get; private set; }
 
+        // The last tick played on the original calendar. This never advances.
+        internal int LongDayStartTick { get; set; }
+
         /// <summary>
         /// True if we're waiting for the current actor to choose an action.
         /// </summary>

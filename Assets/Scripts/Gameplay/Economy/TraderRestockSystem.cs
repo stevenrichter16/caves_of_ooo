@@ -24,7 +24,8 @@ namespace CavesOfOoo.Core
     /// </summary>
     public static class TraderRestockSystem
     {
-        public const int RestockIntervalTurns = 300;
+        // Basic stock remains frequent. The special lot rotates once a day.
+        public const int RestockIntervalTurns = WorldClock.DayLengthTicks / 40;
         public const int DramsFloor = 100;
         public const string LastRestockProp = "LastRestockTurn";
 

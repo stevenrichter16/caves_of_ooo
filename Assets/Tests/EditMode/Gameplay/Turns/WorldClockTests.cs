@@ -12,8 +12,8 @@ namespace CavesOfOoo.Tests
     /// <para>The verification sweep's correction C1: the world clock
     /// ALREADY EXISTS as <c>TurnManager.TickCount</c> (save-persisted,
     /// advanced ~10 ticks per player action, +60 on rest, +10 per
-    /// world-map step). <c>WorldClock</c> is therefore a STATELESS
-    /// derivation — hour bands as a pure function of the tick — plus
+    /// world-map step). <c>WorldClock</c> is derived from that tick and
+    /// the campaign's original calendar, with
     /// one small piece of session state: a last-band diff so band
     /// crossings emit exactly one <c>turn/BandChanged</c> diag record,
     /// even when a rest jumps the clock across several bands at once,
@@ -37,6 +37,30 @@ namespace CavesOfOoo.Tests
         // Band derivation — pure function of the tick
         // ════════════════════════════════════════════════════════
 
+        [TestCase(50d, 6000)]
+        [TestCase(100d, 12000)]
+        [TestCase(150d, 18000)]
+        [TestCase(200d, 24000)]
+        [TestCase(58.333333d, 7000)]
+        public void AuthoredIntervalsArePercentagesOfTheSameDay(double percent, int ticks)
+        {
+            var convert = typeof(WorldClock).GetMethod("DurationTicks",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.AreEqual(ticks, convert.Invoke(null, new object[] { percent, 0 }));
+            Assert.AreEqual(123, convert.Invoke(null, new object[] { 0d, 123 }), "Legacy ticks are already absolute.");
+            Assert.AreEqual(-1, convert.Invoke(null, new object[] { percent, 123 }), "Ambiguous units.");
+        }
+
+        [Test]
+        public void DaysSpanTwelveThousandTicksAndShortRestsKeepTheirCost()
+        {
+            Assert.AreEqual(12000,WorldClock.DayLengthTicks);
+            Assert.AreEqual(3000,WorldClock.BandLengthTicks);
+            Assert.AreEqual(60,RestSystem.RestClockTurns);
+            Assert.AreEqual(DayBand.Dawn,WorldClock.GetBand(1200));
+            Assert.AreEqual(DayBand.Dark,WorldClock.GetBand(11999));
+        }
+
         [Test]
         public void GetBand_TickZero_IsDawn()
         {
@@ -46,24 +70,24 @@ namespace CavesOfOoo.Tests
         [Test]
         public void GetBand_BandBoundaries_SplitExactly()
         {
-            // Each band is 300 ticks; the day is 1200. Boundaries are
-            // half-open: tick 299 is still Dawn, tick 300 is Height.
-            Assert.AreEqual(DayBand.Dawn, WorldClock.GetBand(299));
-            Assert.AreEqual(DayBand.Height, WorldClock.GetBand(300));
-            Assert.AreEqual(DayBand.Height, WorldClock.GetBand(599));
-            Assert.AreEqual(DayBand.Dusk, WorldClock.GetBand(600));
-            Assert.AreEqual(DayBand.Dusk, WorldClock.GetBand(899));
-            Assert.AreEqual(DayBand.Dark, WorldClock.GetBand(900));
-            Assert.AreEqual(DayBand.Dark, WorldClock.GetBand(1199));
+            // Each band is 3000 ticks; the day is 12000. Boundaries are
+            // half-open: tick 2999 is still Dawn, tick 3000 is Height.
+            Assert.AreEqual(DayBand.Dawn, WorldClock.GetBand(2999));
+            Assert.AreEqual(DayBand.Height, WorldClock.GetBand(3000));
+            Assert.AreEqual(DayBand.Height, WorldClock.GetBand(5999));
+            Assert.AreEqual(DayBand.Dusk, WorldClock.GetBand(6000));
+            Assert.AreEqual(DayBand.Dusk, WorldClock.GetBand(8999));
+            Assert.AreEqual(DayBand.Dark, WorldClock.GetBand(9000));
+            Assert.AreEqual(DayBand.Dark, WorldClock.GetBand(11999));
         }
 
         [Test]
         public void GetBand_WrapsAtDayLength()
         {
-            Assert.AreEqual(DayBand.Dawn, WorldClock.GetBand(1200));
-            Assert.AreEqual(DayBand.Height, WorldClock.GetBand(1200 + 300));
+            Assert.AreEqual(DayBand.Dawn, WorldClock.GetBand(12000));
+            Assert.AreEqual(DayBand.Height, WorldClock.GetBand(12000 + 3000));
             // Deep into the campaign the sun still rises.
-            Assert.AreEqual(DayBand.Dawn, WorldClock.GetBand(1200 * 500));
+            Assert.AreEqual(DayBand.Dawn, WorldClock.GetBand(12000 * 500));
         }
 
         [Test]
@@ -120,7 +144,7 @@ namespace CavesOfOoo.Tests
         public void Notify_FirstObservation_PrimesWithoutEmitting()
         {
             // Loading a save must not announce the time of day.
-            WorldClock.NotifyPlayerTurnEnd(650); // mid-Dusk
+            WorldClock.NotifyPlayerTurnEnd(6500); // mid-Dusk
             Assert.AreEqual(0, CountBandChanged(),
                 "first observation after reset/load must prime silently");
         }
@@ -131,15 +155,15 @@ namespace CavesOfOoo.Tests
             // Counter-check: ordinary turns inside one band are silent.
             WorldClock.NotifyPlayerTurnEnd(10);
             WorldClock.NotifyPlayerTurnEnd(20);
-            WorldClock.NotifyPlayerTurnEnd(290);
+            WorldClock.NotifyPlayerTurnEnd(2900);
             Assert.AreEqual(0, CountBandChanged());
         }
 
         [Test]
         public void Notify_CrossingOneBoundary_EmitsExactlyOnce()
         {
-            WorldClock.NotifyPlayerTurnEnd(290);  // Dawn (primes)
-            WorldClock.NotifyPlayerTurnEnd(305);  // Height
+            WorldClock.NotifyPlayerTurnEnd(2900);  // Dawn (primes)
+            WorldClock.NotifyPlayerTurnEnd(3050);  // Height
 
             var records = Diag.Snapshot(2000)
                 .Where(r => r.Category == "turn" && r.Kind == "BandChanged")
@@ -155,8 +179,8 @@ namespace CavesOfOoo.Tests
             // Rest advances the clock +60; world-map travel +10/step —
             // a single EndTurnAndProcess can cross several bands. The
             // diff reports the endpoints once, not one record per band.
-            WorldClock.NotifyPlayerTurnEnd(290);  // Dawn (primes)
-            WorldClock.NotifyPlayerTurnEnd(610);  // Dusk — skipped Height
+            WorldClock.NotifyPlayerTurnEnd(2900);  // Dawn (primes)
+            WorldClock.NotifyPlayerTurnEnd(6100);  // Dusk — skipped Height
 
             var records = Diag.Snapshot(2000)
                 .Where(r => r.Category == "turn" && r.Kind == "BandChanged")
@@ -170,16 +194,16 @@ namespace CavesOfOoo.Tests
         [Test]
         public void Notify_WrapAroundMidnight_Emits()
         {
-            WorldClock.NotifyPlayerTurnEnd(1150); // Dark (primes)
-            WorldClock.NotifyPlayerTurnEnd(1250); // Dawn of day 2
+            WorldClock.NotifyPlayerTurnEnd(11500); // Dark (primes)
+            WorldClock.NotifyPlayerTurnEnd(12500); // Dawn of day 2
             Assert.AreEqual(1, CountBandChanged());
         }
 
         [Test]
         public void ResetForTests_ClearsPriming()
         {
-            WorldClock.NotifyPlayerTurnEnd(290);
-            WorldClock.NotifyPlayerTurnEnd(305);
+            WorldClock.NotifyPlayerTurnEnd(2900);
+            WorldClock.NotifyPlayerTurnEnd(3050);
             Assert.AreEqual(1, CountBandChanged());
 
             WorldClock.ResetForTests();
@@ -187,7 +211,7 @@ namespace CavesOfOoo.Tests
 
             // After a reset the next observation primes again — no emit
             // even though the internal last-band would have differed.
-            WorldClock.NotifyPlayerTurnEnd(950);
+            WorldClock.NotifyPlayerTurnEnd(9500);
             Assert.AreEqual(0, CountBandChanged());
         }
 

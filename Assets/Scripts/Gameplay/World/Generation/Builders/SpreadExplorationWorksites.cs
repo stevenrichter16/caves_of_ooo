@@ -443,7 +443,9 @@ namespace CavesOfOoo.Core
 
   static bool ColdForageOwner(Entity source,Entity grass,string key)
    =>source.GetPart<PhysicsPart>() is { Solid:false, Takeable:false, InInventory:null, Equipped:null }
-    &&source.Tags.Count==1&&source.HasTag("Vegetation")&&source.Parts.Count==4
+    // A forage label describes a find. It does not add a second use or claim.
+    &&source.HasTag("Vegetation")&&source.Tags.Keys.All(tag=>tag=="Vegetation"||tag=="VisibleForage")
+    &&source.Parts.Count==4
     &&source.GetPart<SeasonalHarvestPart>() is { Harvested:false, Season:3, YieldBlueprint:"FrostLichen",
       YieldMin:1, YieldMax:1, YieldChance:100, PolicyVersion:RegionalWeather.PolicyVersion } harvest
     &&harvest.Ground==grass&&harvest.WorldKey==key&&source.Parts.Count(part=>part is HarvestablePart)==1;

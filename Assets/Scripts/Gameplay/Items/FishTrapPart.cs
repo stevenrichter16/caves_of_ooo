@@ -19,7 +19,7 @@ namespace CavesOfOoo.Core
         /// <summary>The fish of ordinary water. Which fish a given pond actually holds is <see cref="FishSpecies.ForPond"/>; this is what a trap beside no pond, or beside plain water, would bring up.</summary>
         public const string Command = "TakeTrapFish", FishBlueprint = FishSpecies.Ordinary;
         private const string StorePrefix = "StoreTrapFish|", UnpackPrefix = "UnpackTrapFish|";
-        public const int MaxHeld = 4, CatchTicks = WorldClock.DayLengthTicks / 2, SoonTicks = 120;
+        public const int MaxHeld = 4, CatchTicks = WorldClock.DayLengthTicks / 2, SoonTicks = WorldClock.DayLengthTicks / 100;
 
         /// <summary>
         /// How many fish this trap holds at once: the wicker weir's <see cref="MaxHeld"/>

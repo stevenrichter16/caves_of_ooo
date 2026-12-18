@@ -14,7 +14,7 @@ namespace CavesOfOoo.Core
         public string WorldKey = "";
         public int SiteX = -1, SiteY = -1;
         public int PolicyVersion = RegionalWeather.PolicyVersion;
-        internal const int GraceTicks = 150;
+        internal const int GraceTicks = RegionalWeather.WindowTicks / 4;
         private const float Dampness = .25f;
 
         private enum SeamState { Unavailable, Firm, Loose, Settling, Spent }

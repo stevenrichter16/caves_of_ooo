@@ -45,17 +45,17 @@ namespace CavesOfOoo.Tests
             {
                 var clock = new TurnManager();
                 var ticks = typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
-                ticks.SetValue(clock,550);
+                ticks.SetValue(clock,11 * WorldClock.DayLengthTicks / 24);
                 paint.Step();
                 var tile = paint.GroundAt(X,Y);
                 var sprite = tile.sprite;
                 int x = (int)sprite.rect.center.x, y = (int)sprite.rect.center.y;
                 var before = sprite.texture.GetPixel(x,y);
-                ticks.SetValue(clock,650);
+                ticks.SetValue(clock,13 * WorldClock.DayLengthTicks / 24);
                 paint.Step();
                 Assert.AreSame(tile,paint.GroundAt(X,Y));
                 Assert.Less(sprite.texture.GetPixel(x,y).r,before.r);
-                ticks.SetValue(clock,1250);
+                ticks.SetValue(clock,25 * WorldClock.DayLengthTicks / 24);
                 paint.Step();
                 Assert.AreEqual(before,sprite.texture.GetPixel(x,y));
             }
@@ -89,16 +89,17 @@ namespace CavesOfOoo.Tests
             var level = type.GetMethod("LightStep",Static);
             Assert.NotNull(level);
             int At(int tick) => (int)level.Invoke(null,new object[]{tick});
-            Assert.AreEqual(0,At(300));
-            Assert.GreaterOrEqual(At(900),12);
-            Assert.AreEqual(At(0),At(1200));
-            for (int i=300;i<1500;i+=10)
+            const int band = WorldClock.BandLengthTicks;
+            Assert.AreEqual(0,At(band));
+            Assert.GreaterOrEqual(At(3 * band),12);
+            Assert.AreEqual(At(0),At(4 * band));
+            for (int i=band; i<5 * band; i+=10)
             {
                 int change = At(i+10)-At(i);
-                Assert.That(change,Is.InRange(i<900?0:-1,i<900?1:0));
+                Assert.That(change,Is.InRange(i<3 * band?0:-1,i<3 * band?1:0));
             }
-            Assert.Greater(At(600),At(300));
-            Assert.Less(At(600),At(900));
+            Assert.Greater(At(2 * band),At(band));
+            Assert.Less(At(2 * band),At(3 * band));
         }
 
         [TestCase("SariSnake")]
