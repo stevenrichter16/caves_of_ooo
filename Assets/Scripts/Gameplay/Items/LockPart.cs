@@ -167,7 +167,7 @@ namespace CavesOfOoo.Core
                 if (succeeded) IsLocked = false;
             }
 
-            if(wasLocked&&!IsLocked)door?.RefreshAfterLockChange();
+            if (wasLocked && !IsLocked) RefreshAfterUnlock();
             // Surface results on the event + log line + diag record.
             e.SetParameter("Unlocked", succeeded);
             if (keyUsed != null) e.SetParameter("KeyUsed", (object)keyUsed);
@@ -205,6 +205,16 @@ namespace CavesOfOoo.Core
             }
 
             return true;
+        }
+
+        // Doors can change sight lines. A newly opened container changes
+        // only its own visible latch, regardless of who opened it.
+        internal void RefreshAfterUnlock()
+        {
+            var owner = ParentEntity;
+            if (owner?.GetPart<DoorPart>() is DoorPart door) door.RefreshAfterLockChange();
+            else if (owner?.HasPart<ContainerPart>() == true)
+                ZoneRenderHooks.MarkCellDirty(owner.SpatialZone?.GetEntityCell(owner), "Container unlocked");
         }
     }
 }

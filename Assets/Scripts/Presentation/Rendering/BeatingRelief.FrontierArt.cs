@@ -6,7 +6,7 @@ namespace CavesOfOoo.Rendering
     {
         void DrawFrontier()
         {
-            int rows=(Count+Columns-1)/Columns-Frontier/Columns;
+            int rows=Scoured/Columns-Frontier/Columns;
             frontierPixels=new UnityEngine.Color32[Width*H*rows];
             for(int k=0;k<64;k++)
             {

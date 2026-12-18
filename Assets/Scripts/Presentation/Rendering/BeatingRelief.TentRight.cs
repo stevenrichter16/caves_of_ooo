@@ -40,25 +40,30 @@ namespace CavesOfOoo.Rendering
             camp=firstTent || z.ZoneID==WellmeetCompositionPlan.ZoneID;
             counter=z.ZoneID==LastCounterCompositionPlan.ZoneID;
             vault=z.ZoneID==StillleafSaltVault.ZoneId;
+            abandoned=RetiredPost(z);
+            if(abandoned)
+            {
+                if(!retreat)
+                {
+                    // The survivors of the two old posts need only three
+                    // sprite rows. Memory uses the common sandstone shapes.
+                    drawing=new Color32[Width*H*((Count-Scoured+Columns-1)/Columns)];
+                    DrawRetreat();
+                    retreat=Upload(Scoured,Count);
+                    drawing=null;
+                }
+                return;
+            }
             if(counter || vault)
             {
                 if(!frontier)
                 {
                     DrawFrontier();
-                    frontier=Upload(Frontier,Count);
+                    frontier=Upload(Frontier,Scoured);
                 }
                 return;
             }
-            if(camp && !encampments)
-            {
-                DrawEncampments();
-                encampments=Upload(Indigo,Frontier);
-            }
-            else if(!camp && !crossings)
-            {
-                DrawCrossings();
-                crossings=Upload(Track,Indigo);
-            }
+            LoadSupplement(camp?Indigo:Track);
             courtX=40;courtY=12;
             if(!firstTent)return;
             var plan=FirstTentCompositionPlan.Create(z.ZoneID,WorldLocationContext.For(z).WorldSeed);

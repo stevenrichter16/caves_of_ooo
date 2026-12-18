@@ -482,7 +482,19 @@ namespace CavesOfOoo.Tests
 
             var quote = LocksmithOffers(worker).Single();
             Assert.That(quote.Display, Does.Contain("6dr"));
-            Assert.True(Act(worker, quote.Command));
+            var cell = Zone.GetEntityCell(chest);
+            bool refreshed = false;
+            var prior = ZoneRenderHooks.CellDirtyCallback;
+            try
+            {
+                ZoneRenderHooks.CellDirtyCallback = (x, y, reason) =>
+                {
+                    if (x == cell.X && y == cell.Y && !container.IsLocked) refreshed = true;
+                };
+                Assert.True(Act(worker, quote.Command));
+            }
+            finally { ZoneRenderHooks.CellDirtyCallback = prior; }
+            Assert.True(refreshed, "The visible lock must refresh after the transaction succeeds.");
             Assert.False(locked.IsLocked);
             Assert.That(locked.KeyId, Is.EqualTo(key));
             Assert.False(container.IsLocked);

@@ -1354,6 +1354,8 @@ namespace CavesOfOoo.Rendering
                     "Grass" => FlatPixelSillRiverCatalog.OrdinaryGrass(item),
                     "VineWall" => FlatPixelSharedVineWallCatalog.Eligible(item),
                     "Wall" => render.BackgroundColor=="^k" && FlatPixelShallowCavesCatalog.Masonry(item),
+                    "StoneWall" => DrawingFlats && render.BackgroundColor=="^K"
+                        && FlatPixelBeatingMaterialsCatalog.ForegroundFrame(item,null,cell.X,cell.Y)>=0,
                     "SandstoneWall" => FlatPixelShallowCavesCatalog.DisclosedRock(item),
                     "LimestoneWall" => FlatPixelLimestoneCavesCatalog.DisclosedRock(item),
                     "ShaleWall" => FlatPixelShaleCavesCatalog.DisclosedRock(item),

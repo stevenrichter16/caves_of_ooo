@@ -106,6 +106,11 @@ namespace CavesOfOoo.Rendering
         public static bool IsSupportedZone(Zone zone)
         {
             if (zone?.ZoneID == null || !coordinates.TryGetValue(zone.ZoneID, out var point)) return false;
+            return OpenSurface(zone,point.x,point.y);
+        }
+
+        internal static bool OpenSurface(Zone zone,int x,int y)
+        {
             var manager = WorldLocationContext.For(zone);
             if (manager?.CachedZones == null || !manager.CachedZones.TryGetValue(zone.ZoneID, out var current)
                 || !ReferenceEquals(current, zone)) return false;
@@ -115,8 +120,8 @@ namespace CavesOfOoo.Rendering
                 || map.POIs.GetLength(0) != WorldMap.Width || map.POIs.GetLength(1) != WorldMap.Height) return false;
             // Address metadata is immutable; receiving-world authority is not.
             // HasSavedColumn observes without creating/adopting a lair ledger.
-            return map.GetBiome(point.x, point.y) == BiomeType.Beating
-                && map.GetPOI(point.x, point.y) == null
+            return map.GetBiome(x, y) == BiomeType.Beating
+                && map.GetPOI(x, y) == null
                 && !LairStacks.HasSavedColumn(manager, zone.ZoneID);
         }
 

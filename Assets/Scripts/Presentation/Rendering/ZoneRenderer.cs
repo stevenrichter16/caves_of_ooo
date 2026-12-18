@@ -904,6 +904,15 @@ namespace CavesOfOoo.Rendering
             _fieldOpportunityPaintTick = tick;
             if (brineRim)
             {
+                // Scraping and local changes already dirty their cells. Only
+                // weather can change the flake through the clock alone.
+                if (previousTick >= 0)
+                {
+                    if (previousTick / RegionalWeather.WindowTicks == tick / RegionalWeather.WindowTicks) return;
+                    var oldRain = RegionalWeather.Current(zone, previousTick, RegionalWeather.PolicyVersion);
+                    var newRain = RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion);
+                    if (oldRain.Valid == newRain.Valid && oldRain.Raining == newRain.Raining) return;
+                }
                 foreach (var owner in zone.GetReadOnlyEntitiesWithPart<BrineRimStockPart>())
                     if (zone.GetEntityCell(owner) is { Explored: true, IsVisible: true } cell)
                         MarkCellDirty(cell, "Dry brine rim appearance");

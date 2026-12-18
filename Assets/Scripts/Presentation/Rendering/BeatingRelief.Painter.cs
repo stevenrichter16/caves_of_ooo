@@ -13,8 +13,8 @@ namespace CavesOfOoo.Rendering
         void Start(int slot)
         {
             ox=slot%Columns*W;
-            drawing=slot<Frontier?pixels:frontierPixels;
-            oy=(slot/Columns-(slot<Frontier?0:Frontier/Columns))*H+H-1;
+            if(slot<Scoured)drawing=slot<Frontier?pixels:frontierPixels;
+            oy=(slot/Columns-(slot>=Scoured?Scoured/Columns:slot<Frontier?0:Frontier/Columns))*H+H-1;
             seed=unchecked((uint)(slot+1)*277803737u);
         }
         int N(int range)
@@ -42,7 +42,7 @@ namespace CavesOfOoo.Rendering
             {
                 int k=v*16+mask;
                 Start(Plate+k);Salt(mask,v);
-                Start(Pool+k);Water(mask,v,false);
+                if(mask!=15){Start(Pool+k);Water(mask,v,false);}
                 Start(Film+k);Water(mask,v,true);
                 Start(Wall+k);Brick(mask,v);
                 Start(Stone+k);StoneCourse(mask,v);
@@ -56,6 +56,7 @@ namespace CavesOfOoo.Rendering
             for(int i=0;i<6;i++) {Start(Briar+i);Shrub(i,true);}
             for(int i=0;i<4;i++) {Start(Seam+i);Crystals(i);}
             Landmarks();
+            MineralRim();
             PeatWorksFigures.Draw(pixels,Width,Hood,0,0);
         }
 
@@ -98,6 +99,45 @@ namespace CavesOfOoo.Rendering
             int dx=Math.Min((mask&8)==0?x:32,(mask&2)==0?15-x:32);
             int dy=Math.Min((mask&1)==0?y:32,(mask&4)==0?23-y:32);
             return Math.Min(dx,dy)-Math.Max(0,5-dx-dy);
+        }
+
+        void MineralRim()
+        {
+            // The same short crescent at the foot of the mineral. A shallow
+            // blue film, a casting shadow, or the grooves left by the scraper.
+            for(int i=0;i<3;i++)
+            {
+                Start(RimFrame(i));
+                Bar(3,16,9,0xab704e);Bar(5,17,6,0xd09862);
+                if(i==0)
+                {
+                    Bar(4,12,8,0x93664b);Bar(2,13,11,0x8b6854);
+                    Bar(3,14,11,0x337e81);Bar(4,15,8,0x55998d);
+                    Bar(3,13,7,0x82c2ae);Bar(5,13,3,Chalk);Dot(10,14,Aqua);
+                    Bar(7,10,3,0x7ca293);Bar(8,10,2,0xdfefcf);
+                    continue;
+                }
+                if(i==1)
+                {
+                    Bar(4,15,9,0x965e43);Bar(5,14,7,0x52444d);
+                    for(int j=0;j<6;j++)
+                    {
+                        int x=3+j/2,y=13-j;
+                        Bar(x,y,6,0x5a5360);Bar(x+1,y,4,j<2?0xa4cdca:0xfff9df);
+                        Dot(x+5,y,j>=3?0x8a9f9d:0x514351);
+                    }
+                    Bar(6,7,5,0x7a5b53);Bar(5,11,3,0xd6eeee);
+                    Bar(9,7,5,0xfffbe2);Box(11,5,1,5,0xfffdf2);
+                    Dot(2,13,Chalk);Dot(11,15,Chalk);
+                    continue;
+                }
+                for(int j=0;j<3;j++)
+                for(int k=0;k<6;k++)
+                {
+                    int x=3+3*j+k/2,y=15-k;
+                    Dot(x,y,0x966044);Dot(x+1,y,0xffdfab);
+                }
+            }
         }
 
         void Salt(int mask,int v)
@@ -244,6 +284,47 @@ namespace CavesOfOoo.Rendering
         void Rock(int v)
         {
             Foot();
+            // Wind-cut slabs and flaking blocks interrupt the rounder
+            // boulders. One contiguous, full-size obstacle in every pose.
+            if(v is 1 or 4 or 6)
+            {
+                int top=v==1?3:v==4?8:6;
+                bool left=v==6;
+                for(int y=top;y<=20;y++)
+                {
+                    int i=y-top;
+                    int a=1+Math.Max(0,6-i)+Math.Max(0,y-19);
+                    int b=(v==1?12:14)-Math.Max(0,2-i)-Math.Max(0,y-18);
+                    if(left){int edge=15-b;b=15-a;a=edge;}
+                    Bar(a,y,b-a+1,Ink);
+                    if(i==0 || y==20)continue;
+                    int split=Math.Min(b-1,a+2+i/3);
+                    bool cleft=i==4 || (i==9 && v!=4);
+                    Bar(a+1,y,b-a-1,cleft?0x4e3440:i<4?0xbb7952:0x744340);
+                    Bar(a+1,y,split-a,cleft?0x824942:i<4?0xffc070:0xbe7150);
+                    if(i==1 || i==5)Bar(a+1,y,b-a-2,i==1?Straw:0xe19b62);
+                    if(i>5 && v==1)Dot(split+1,y,0x493143);
+                }
+                Bar(9,20,6,Umber);Bar(10,19,4,0xcd8552);Dot(11,18,Straw);
+                return;
+            }
+            if(v is 3 or 7)
+            {
+                int t0=v==7?12:9;
+                for(int y=t0;y<21;y++)
+                {
+                    int i=y-t0;
+                    int a=1+Math.Max(0,4-i)+Math.Max(0,y-18);
+                    int b=15-Math.Max(0,6-i*2)-Math.Max(0,y-18);
+                    Bar(a,y,b-a+1,Ink);
+                    if(i==0 || y==20)continue;
+                    Bar(a+1,y,b-a-1,i<3?0xc78159:0x764447);
+                    if(i==1)Bar(a+1,y,5,0xf7b972);
+                    if(i>=3){Bar(a+1,y,4,0xab6450);Dot(a+5,y,0x482e34);}
+                }
+                Bar(0,20,6,Umber);Bar(1,19,4,0xae674a);Bar(1,18,3,Straw);
+                return;
+            }
             int t=5+v%4+(v>=4?3:0),h=21-t;
             for(int i=0;i<h;i++)
             {

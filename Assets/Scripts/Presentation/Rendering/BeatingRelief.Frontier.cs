@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
         const int PostWall=Frontier, PaleWall=PostWall+64, Haul=PaleWall+64, Depot=Haul+64,
             Archive=Depot+64, Dust=Archive+64, Seal=Dust+48, Chips=Seal+1, BankWell=Chips+4,
             Scorch=BankWell+5, Files=Scorch+4, Indexer=Files+1, Consul=Indexer+1, Freight=Consul+1,
-            DoorFrame=Freight+1, Landing=DoorFrame+4, Count=Landing+21;
+            DoorFrame=Freight+1, Landing=DoorFrame+4;
         bool counter,vault;
 
         static int DustAt(int x,int y)=>Dust+x%8+(y%6)*8;

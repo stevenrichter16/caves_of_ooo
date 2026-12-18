@@ -19,7 +19,7 @@ namespace CavesOfOoo.Rendering
             Height=((Frontier+Columns-1)/Columns)*H;
         readonly Texture2D materials=Resources.Load<Texture2D>(FlatPixelBeatingMaterialsCatalog.ResourcePath);
         readonly Texture2D page;
-        Texture2D crossings,encampments,frontier;
+        Texture2D crossings,encampments,frontier,retreat;
         readonly Tile[] tiles=new Tile[Count];
         readonly Color32[] pixels=new Color32[Width*Height];
         // Avoid retaining a frontier-sized CPU copy on the open flats.
@@ -29,7 +29,8 @@ namespace CavesOfOoo.Rendering
         Color light;
 
         internal static bool Supports(Zone zone)
-            => SettlementSite(zone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone);
+            => SettlementSite(zone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)
+                || RetiredPost(zone);
 
         internal BeatingRelief(Transform grid)
         {
@@ -40,7 +41,7 @@ namespace CavesOfOoo.Rendering
 
         // One CPU copy for the fog and small GPU pages. A first visit
         // to a tent town need not generate the entire open desert.
-        static int PageRow(int slot)=>slot>=Frontier?Frontier/Columns:slot>=Indigo?Indigo/Columns:slot>=Track?Track/Columns:0;
+        static int PageRow(int slot)=>slot>=Scoured?Scoured/Columns:slot>=Frontier?Frontier/Columns:slot>=Indigo?Indigo/Columns:slot>=Track?Track/Columns:0;
 
         Texture2D Upload(int first,int end)
         {
@@ -51,7 +52,8 @@ namespace CavesOfOoo.Rendering
                 name="The Beating", hideFlags=HideFlags.HideAndDontSave,
                 filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp
             };
-            if(first==Frontier)texture.SetPixelData(frontierPixels,0);
+            if(first==Scoured)texture.SetPixelData(drawing,0);
+            else if(first==Frontier)texture.SetPixelData(frontierPixels,0);
             else texture.SetPixelData(pixels,0,row*H*Width);
             texture.Apply(false,true);
             return texture;
@@ -79,7 +81,7 @@ namespace CavesOfOoo.Rendering
             Fog.Dispose();
             foreach (var tile in tiles)
                 if (tile) { Release(tile.sprite); Release(tile); }
-            Release(page);Release(crossings);Release(encampments);Release(frontier);
+            Release(page);Release(crossings);Release(encampments);Release(frontier);Release(retreat);
         }
 
         Tile Get(int id)
@@ -87,7 +89,8 @@ namespace CavesOfOoo.Rendering
             if (tiles[id]) return tiles[id];
             var t=ScriptableObject.CreateInstance<Tile>();
             var frame=new Rect(id%Columns*W,(id/Columns-PageRow(id))*H,W,H);
-            var source=id>=Frontier?frontier:id>=Indigo?encampments:id>=Track?crossings:page;
+            if(abandoned)LoadSupplement(id);
+            var source=id>=Scoured?retreat:id>=Frontier?frontier:id>=Indigo?encampments:id>=Track?crossings:page;
             t.sprite=Sprite.Create(source,frame,new Vector2(.5f,.5f),W,0,SpriteMeshType.FullRect);
             t.flags=TileFlags.None;
             t.colliderType=Tile.ColliderType.None;
@@ -98,6 +101,9 @@ namespace CavesOfOoo.Rendering
 
         static int SandAt(int x,int y)=>Sand+(x/Run*3+y)%Rows*Run+x%Run;
         static int Style(int x,int y)=>PeatWorksRelief.Pattern(x,y);
+        // Fully surrounded water always uses Ripples. Reuse its vacant
+        // shore slots so that adding the flake moves no other material.
+        static int RimFrame(int state)=>Pool+16*state+15;
         static int Join(int block,int x,int y,int mask)
             => block==Pool && mask==15 ? Ripples+Style(x,y) :
                 block+16*(block switch
@@ -113,7 +119,9 @@ namespace CavesOfOoo.Rendering
                 int frame=CourtFrame(x,y);
                 if(frame>=0)return frame;
             }
-            return RememberedMaterial(kind,x,y,mask);
+            int id=RememberedMaterial(kind,x,y,mask);
+            if(abandoned && id>=Track)LoadSupplement(id);
+            return id;
         }
 
         static int RememberedMaterial(SeenTerrain kind,int x,int y,int mask) => kind switch
@@ -246,6 +254,13 @@ namespace CavesOfOoo.Rendering
             if (flat.Remembered || !flat.ForegroundTile || e==null
                 || e.GetPart<RenderPart>() is not { Visible:true } r
                 || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)) return null;
+            // Use the same disclosed state as the action and reader. A
+            // normal salt plate, an absent flake or a covered rim has no cue.
+            if(e.BlueprintName==BrineRimStockPart.Ground && !flat.NativeForeground
+                && e.HasPart<BrineRimStockPart>() && FlatPixelBeatingMaterialsCatalog.OrdinaryGround(e)
+                && FieldOpportunityAppearance.TryGet(zone,e,out var state,out _))
+                return state switch { ':'=>Get(RimFrame(0)),'*'=>Get(RimFrame(1)),'-'=>Get(RimFrame(2)),_=>null };
+            if (abandoned && Remnant(zone,x,y,flat,r) is Tile relic) return relic;
             if (counter || vault) return FrontierBody(zone,x,y,flat,r);
             if (camp) return GuestBody(zone,x,y,flat,r);
             int v=Style(x,y);
@@ -327,19 +342,37 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             var body=Body(zone,x,y,flat);
+            if (abandoned && (bare || flat.AmbientBackdrop))
+            {
+                kind=SeenTerrain.Sand;
+                // The open flats catalog omits these two landmark sites. A
+                // disclosed substrate can still have its own fallback glyph.
+                var e=flat.Owner;
+                if(e!=null && ((e.BlueprintName is "Sand" or "SaltCrust" or "RoadStone" or "SandstoneFloor"
+                    && FlatPixelBeatingMaterialsCatalog.OrdinaryGround(e))
+                    || (e.BlueprintName=="Floor" && FlatPixelSettlementGroundCatalog.OrdinaryGround(e))))
+                    front=null;
+            }
             if (kind!=SeenTerrain.Unknown || bare)
             {
                 // A trap or an active coating can suppress local ground. Keep
                 // its original foreground and marks over the visible floor.
-                if (bare && Meets(zone,x,y,Plate)) kind=SeenTerrain.SaltPlate;
+                if ((bare || abandoned) && Meets(zone,x,y,Plate)) kind=SeenTerrain.SaltPlate;
                 int floorStyle=kind==SeenTerrain.SaltPlate ? Plate : Floor(zone,x,y);
                 if (floorStyle>=Track && floorStyle<=Court)
                 {
                     ground=Get(GroundShape(zone,x,y,floorStyle));
-                    kind=(SeenTerrain)((int)SeenTerrain.PackedTrail+(floorStyle-Track)/64);
+                    // A clay or chalk sheet spans more frames than a path.
+                    // Save material identity independently of the sprite layout.
+                    kind=floorStyle switch
+                    {
+                        Track=>SeenTerrain.PackedTrail, Clay=>SeenTerrain.DryClay,
+                        Gravel=>SeenTerrain.Shingle, ChalkBed=>SeenTerrain.SaltFlat,
+                        Road=>SeenTerrain.Paving, Court=>SeenTerrain.Court, _=>SeenTerrain.Unknown
+                    };
                 }
                 else ground=Get(floorStyle==Plate ? Shape(zone,x,y,Plate) : SandAt(x,y));
-                tint=bare ? light : tint*light;
+                tint=bare || (abandoned && flat.AmbientBackdrop) ? light : tint*light;
             }
             if (body)
             {

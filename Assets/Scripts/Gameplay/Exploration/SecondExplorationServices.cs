@@ -375,6 +375,7 @@ namespace CavesOfOoo.Core
                         if (!SecondExplorationActions.Pay(tx, actor, provider, Fee)) return false;
                         tx.ApplyAtCommit(() => { locked.IsLocked = false; container.Locked = false; },
                             () => { locked.IsLocked = true; container.Locked = containerLocked; });
+                        tx.AfterCommit(locked.RefreshAfterUnlock);
                         tx.AfterCommit(() => MessageLog.Add($"The locksmith unlocks {name} for {Fee} drams."));
                         return true;
                     }
