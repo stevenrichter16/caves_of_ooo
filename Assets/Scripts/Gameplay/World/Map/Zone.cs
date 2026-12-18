@@ -442,6 +442,10 @@ namespace CavesOfOoo.Core
         public Zone(string zoneID = null)
         {
             ZoneID = zoneID ?? "Zone";
+            // A spill may precede the first rendered frame after Continue.
+            // Check only the receiving cell, even before part indices exist.
+            if (BeatingCompositionPlan.IsWildernessZone(ZoneID))
+                TileState.OnCoatingApplied = (x,y) => SandPrintPart.Wash(GetCell(x,y));
             TileState.OnCoatingConsumed = (x, y, liquid) =>
             {
                 FiniteLiquidFilmPart.OnCoatingConsumed(this,x,y,liquid);

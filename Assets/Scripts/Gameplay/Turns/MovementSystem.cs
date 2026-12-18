@@ -106,6 +106,7 @@ namespace CavesOfOoo.Core
             if (dx != 0 || dy != 0)
                 TurnManager.Active?.RecordWalkingFooting(entity, targetCell);
 
+            SandPrintPart.OnStep(entity, zone, currentCell, dx, dy);
             RouteRecording.RecordWalk(entity, zone, currentCell, dx, dy);
             NotifyVisualMove(entity, zone, oldX, oldY, newX, newY, false);
 
@@ -170,6 +171,7 @@ namespace CavesOfOoo.Core
             if (recordWalk)
             {
                 if (x != oldX || y != oldY) TurnManager.Active?.RecordWalkingFooting(entity, targetCell);
+                SandPrintPart.OnStep(entity, zone, currentCell, x - oldX, y - oldY);
                 RouteRecording.RecordWalk(entity, zone, currentCell, x - oldX, y - oldY);
             }
             NotifyVisualMove(entity, zone, oldX, oldY, x, y, false);

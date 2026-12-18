@@ -16,6 +16,8 @@ namespace CavesOfOoo.Core
         internal static bool Retain(OverworldZoneManager world,string id)
         {
             if(!BeatingCompositionPlan.IsWildernessZone(id) || !world.CachedZones.TryGetValue(id,out var zone))return false;
+            foreach(var patch in zone.GetReadOnlyEntitiesWithPart<SandPrintPart>())
+                if(patch.GetPart<SandPrintPart>().At(zone,WorldClock.CurrentTick)!=SandPrintPart.Depth.None)return true;
             foreach(var item in zone.GetReadOnlyEntities())
             {
                 if(item.BlueprintName!="Sand")continue;

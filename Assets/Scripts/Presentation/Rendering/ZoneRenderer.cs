@@ -1005,6 +1005,11 @@ namespace CavesOfOoo.Rendering
             }
             if (flats)
             {
+                foreach(var patch in zone.GetReadOnlyEntitiesWithPart<SandPrintPart>())
+                    if(zone.GetEntityCell(patch) is {Explored:true, IsVisible:true} sand
+                        && patch.GetPart<SandPrintPart>() is { } sign
+                        && sign.At(zone,previousTick)!=sign.At(zone,tick))
+                        MarkCellDirty(sand,"Scorpion tracks");
                 if (previousTick<0 || previousTick/RegionalWeather.WindowTicks==tick/RegionalWeather.WindowTicks)return;
                 foreach(var plant in zone.GetReadOnlyEntitiesWithPart<RainShootPart>())
                     if(zone.GetEntityCell(plant) is {Explored:true,IsVisible:true} root

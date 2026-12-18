@@ -10,14 +10,38 @@ namespace CavesOfOoo.Rendering
     public sealed class FlatPixelBeatingActorsCatalog : IDisposable
     {
         readonly Tile scorpion, hound, drifter;
+        readonly Sprite[] scorpionFrames;
         bool disposed;
         public FlatPixelBeatingActorsCatalog()
-            : this(Resources.Load<Texture2D>("Sprites/Environment/scorpion"),
+            : this(Resources.Load<Texture2D>("Sprites/Environment/scorpion_sand"),
                 Resources.Load<Texture2D>("Sprites/Environment/brittle_hound"),
                 Resources.Load<Texture2D>("Sprites/Environment/glassblown_drifter")) { }
         public FlatPixelBeatingActorsCatalog(Texture2D scorpion16, Texture2D hound16, Texture2D drifter16)
         {
-            scorpion = Build(scorpion16, 16, 16, 0, "scorpion");
+            // The full body and its first-frame portrait belong to the creature.
+            // A walk on another surface or a wet tint must keep the same tile.
+            if (scorpion16 != null && scorpion16.width == 80 && scorpion16.height == 24)
+            {
+                scorpionFrames = new Sprite[5];
+                for (int i = 0; i < scorpionFrames.Length; i++)
+                {
+                    var frame = Sprite.Create(scorpion16, new Rect(i * 16, 0, 16, 24),
+                        new Vector2(.5f, .5f), 16, 0, SpriteMeshType.FullRect);
+                    frame.name = "Scorpion " + i;
+                    frame.hideFlags = HideFlags.HideAndDontSave;
+                    scorpionFrames[i] = frame;
+                }
+                var tile = ScriptableObject.CreateInstance<SeasonalStandTile>();
+                tile.name = "Scorpion";
+                tile.hideFlags = HideFlags.HideAndDontSave;
+                tile.flags = TileFlags.None;
+                tile.colliderType = Tile.ColliderType.None;
+                tile.sprite = scorpionFrames[0];
+                tile.speed = 7f;
+                tile.breeze = Array.ConvertAll(new[] { 0,0,0,1,2,3,4,0,0,0,0,0,0 }, i => scorpionFrames[i]);
+                scorpion = tile;
+            }
+            else scorpion = Build(scorpion16, 16, 16, 0, "scorpion");
             hound = Build(hound16, 16, 16, 0, "brittle hound");
             drifter = Build(drifter16, 16, 16, 0, "glassblown drifter");
         }
@@ -86,6 +110,8 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             if (disposed) return; disposed = true;
+            if (scorpionFrames != null)
+                for (int i = 1; i < scorpionFrames.Length; i++) DestroyOwned(scorpionFrames[i]);
             DestroyFrame(scorpion); DestroyFrame(hound); DestroyFrame(drifter);
         }
         static void DestroyFrame(Tile tile)

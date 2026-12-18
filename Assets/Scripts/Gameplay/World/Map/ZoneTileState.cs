@@ -94,6 +94,7 @@ namespace CavesOfOoo.Core
         /// just that cell. Never a full-zone dirty — that is for FOV and
         /// lightmap changes only (CLAUDE.md perf rule 4).</summary>
         public System.Action<int, int> OnCellChanged;
+        internal System.Action<int, int> OnCoatingApplied;
         internal System.Action<int, int, string> OnCoatingConsumed;
         internal System.Action<int, int, string> OnCoatingExpired;
 
@@ -187,6 +188,7 @@ namespace CavesOfOoo.Core
         {
             if (!InBounds(x, y) || string.IsNullOrEmpty(liquidId) || turns <= 0) return;
             WriteLayer(GetOrCreate(x, y).Coatings, liquidId, turns);
+            OnCoatingApplied?.Invoke(x,y);
             Changed(x, y);
         }
 
@@ -202,6 +204,7 @@ namespace CavesOfOoo.Core
                 layer.Turns = turns; Changed(x, y); return;
             }
             layers.Add(new Layer { Id = liquidId, Turns = turns, ProjectionOwnerId = ownerId });
+            OnCoatingApplied?.Invoke(x,y);
             Changed(x, y);
         }
         internal void RemoveProjectedCoating(int x, int y, string liquidId, string ownerId)

@@ -71,6 +71,7 @@ namespace CavesOfOoo.Rendering
                 light=Color.Lerp(Color.white,new Color(.48f,.51f,.72f),Step/(float)PeatWorksRelief.DuskSteps);
             }
             GatherLight(zone);
+            ReadTracks(zone);
         }
 
         static void Release(Object o)
@@ -82,6 +83,7 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             Fog.Dispose();
+            ReleaseTracks();
             if (saltFrames != null) foreach (var frame in saltFrames) Release(frame);
             Release(saltBloom);
             Release(saltSheet);

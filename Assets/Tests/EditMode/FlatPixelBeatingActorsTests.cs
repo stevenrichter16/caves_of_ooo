@@ -15,7 +15,7 @@ namespace CavesOfOoo.Tests
     public sealed class FlatPixelBeatingActorsTests
     {
         const int X=10,Y=10;
-        const string Scorpion="Sprites/Environment/scorpion",Hound="Sprites/Environment/brittle_hound",Drifter="Sprites/Environment/glassblown_drifter";
+        const string Scorpion="Sprites/Environment/scorpion_sand",Hound="Sprites/Environment/brittle_hound",Drifter="Sprites/Environment/glassblown_drifter";
         const BindingFlags I=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
         const BindingFlags S=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
         static readonly string[] Names={"Scorpion","BrittleHound","GlassblownDrifter"};
@@ -47,7 +47,7 @@ namespace CavesOfOoo.Tests
         static Texture2D Resource(string name){var t=Resources.Load<Texture2D>(name=="Scorpion"?Scorpion:name=="BrittleHound"?Hound:Drifter);Assert.NotNull(t);return t;}
         static void Native(Tile tile,string name,Texture2D texture=null)
         {
-            const int h=16;Assert.NotNull(tile);Assert.NotNull(tile.sprite);Assert.AreSame(texture??Resource(name),tile.sprite.texture);
+            int h=name=="Scorpion" && texture==null ? 24 : 16;Assert.NotNull(tile);Assert.NotNull(tile.sprite);Assert.AreSame(texture??Resource(name),tile.sprite.texture);
             Assert.AreEqual(new Rect(0,0,16,h),tile.sprite.rect);Assert.AreEqual(new Vector2(8,h/2f),tile.sprite.pivot);Assert.AreEqual(16,tile.sprite.pixelsPerUnit);
             Assert.AreEqual(new Vector2(1,h/16f),(Vector2)tile.sprite.bounds.size);Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);Assert.AreEqual(TileFlags.None,tile.flags);
         }
@@ -81,9 +81,31 @@ namespace CavesOfOoo.Tests
                 using(var paint=new Paint(world,zone))using(var portraits=Portraits())
                 {
                     paint.Step();Native(paint.At(X,Y),name);Assert.AreEqual(Color.white,paint.Tint(X,Y));Assert.AreEqual(Matrix4x4.identity,paint.Transform(X,Y));
-                    var p=portraits.GetPortrait(Document(e,viewer),paint.Renderer);Assert.AreSame(Resource(name),p.Texture);Assert.False(p.IsModel);Assert.AreEqual(new Rect(0,0,1,1),p.Uv);
+                    var p=portraits.GetPortrait(Document(e,viewer),paint.Renderer);Assert.AreSame(Resource(name),p.Texture);Assert.False(p.IsModel);Assert.AreEqual(new Rect(0,0,name=="Scorpion" ? .2f : 1f,1),p.Uv);
                 }
             }
+        }
+        [Test] public void AnimatedScorpionOwnsItsFramesAndLeavesTheSheetAvailableToOtherReaders()
+        {
+            var source=Resource("Scorpion");
+            Assert.AreEqual(80,source.width);
+            Assert.AreEqual(24,source.height);
+            var e=Add("Scorpion");
+            var tile=NativeOwner(e);
+            var data=new TileAnimationData();
+            Assert.True(tile.GetTileAnimationData(Vector3Int.zero,null,ref data));
+            Assert.AreSame(tile.sprite,data.animatedSprites[0]);
+            var frames=data.animatedSprites.Distinct().ToArray();
+            Assert.AreEqual(5,frames.Length);
+            for(int i=0;i<frames.Length;i++)
+            {
+                Assert.AreSame(source,frames[i].texture);
+                Assert.AreEqual(new Rect(i*16,0,16,24),frames[i].rect);
+            }
+            world.Dispose();
+            Assert.True(tile==null);
+            Assert.True(frames.All(f=>f==null));
+            Assert.True(source!=null);
         }
         [Test] public void LivingStateNamesMaterialTemperatureEquipmentAndAiDoNotChangeSpeciesArtwork()
         {
