@@ -132,6 +132,7 @@ namespace CavesOfOoo.Rendering
         private WorldFxCoordinator _worldFxCoordinator;
         public WorldFxCoordinator WorldFx => _worldFxCoordinator;
         private CampfireEmberRenderer _campfireEmberRenderer;
+        private RegionalRain _rain;
         private AmbientMotesRenderer _ambientMotesRenderer;     // Round 5
         private WorldCursorRenderer _worldCursorRenderer;
         private NearbyInteractionCues _nearbyCues;
@@ -581,6 +582,7 @@ namespace CavesOfOoo.Rendering
 
         private void OnDisable()
         {
+            _rain?.Hide();
             _hotbarRenderer?.HideLedgerView();
             _envSpriteRenderer?.ClearFlatPaintReceipts();
             _flatProjection?.Dispose();
@@ -599,6 +601,7 @@ namespace CavesOfOoo.Rendering
         private void OnDestroy()
         {
             _hotbarRenderer?.DisposeLedgerView();
+            _rain?.Dispose(); _rain = null;
             _nearbyCues?.Dispose(); _nearbyCues = null;
             _affordanceInput = null;
             _combatIntentRenderer?.Dispose(); _combatIntentRenderer = null;
@@ -637,6 +640,7 @@ namespace CavesOfOoo.Rendering
             // dirties cells in the one actually on screen.
             ZoneTileStateSystem.BindRenderHook(zone);
             ClearWorldAffordance();
+            _rain?.Hide();
             CurrentZone = zone;
             _fieldOpportunityPaintTick = int.MinValue;
             _settlingTrayPaintTick = int.MinValue;
@@ -989,6 +993,7 @@ namespace CavesOfOoo.Rendering
 
                 if (Paused)
                 {
+                    _rain?.Hide();
                     ClearWorldAffordance();
                     _fellingScenePresenter?.SetPresentationVisible(false);
                     _fellingDressingPresenter?.SetPresentationVisible(false);
@@ -1114,6 +1119,7 @@ namespace CavesOfOoo.Rendering
                 if (!_fullDirty) RefreshFishMarks(fullRedraw: false);
                 RefreshLoadingVergeMark();
 
+                bool worldPainted = _fullDirty || _dirtyCells.Count != 0;
                 // Retain this trigger before the world pass consumes its dirty set.
                 // The actual query follows FOV recomputation and visible-world painting.
                 bool refreshLookAfterWorldPaint = _worldCursorState != null
@@ -1163,6 +1169,13 @@ namespace CavesOfOoo.Rendering
                         _dirtyCells.Clear();
                     }
                 }
+
+                if (FlatPixelModeActive && CurrentZone != null)
+                {
+                    _rain ??= new RegionalRain(_tilemap.transform);
+                    _rain.Present(CurrentZone, WorldClock.CurrentTick, Time.unscaledTimeAsDouble, worldPainted);
+                }
+                else _rain?.Hide();
 
                 using (PerformanceMarkers.Zone.UpdateAmbientAnimations.Auto())
                     UpdateAmbientAnimations(Time.deltaTime);

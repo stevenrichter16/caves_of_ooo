@@ -226,6 +226,14 @@ namespace CavesOfOoo.Rendering
                 "", lines, null, origin);
         }
 
+        static string TimeAndWeather(Zone zone, int tick)
+        {
+            string band = WorldClock.BandName(WorldClock.GetBand(tick), WorldMap.GetDepth(zone?.ZoneID));
+            var weather = RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion);
+            if (!weather.Valid) return "TIME " + band;
+            return "TIME " + band + (weather.Raining ? "  Rain" : "  Dry") + "  Season " + (weather.Season + 1);
+        }
+
         public static SidebarSnapshot Build(
             Entity player,
             Zone zone,
@@ -249,7 +257,7 @@ namespace CavesOfOoo.Rendering
                     hasInventory ? inventory.GetCarriedWeight() + "/" + inventory.GetMaxCarryWeight() : "0/0",
                     "DR",
                     hasInventory ? TradeSystem.GetDrams(player).ToString() : "0"),
-                "TIME " + WorldClock.BandName(WorldClock.GetBand(WorldClock.CurrentTick), WorldMap.GetDepth(zone?.ZoneID))
+                TimeAndWeather(zone, WorldClock.CurrentTick)
             };
 
             string haul = InventoryDecisionDetails.Haul(player, zone);

@@ -28,6 +28,10 @@ namespace CavesOfOoo.Core
             => cell != null && zone != null && cell.ParentZone == zone
                 && (cell.IsInterior || Covers(zone, cell, overhead: true));
 
+        // Presentation only. Concealed providers still protect against real attacks.
+        internal static bool VisibleCoverFromAbove(Zone zone, Cell cell)
+            => cell.IsInterior || Covers(zone, cell, overhead: true, disclosedOnly: true);
+
         private static bool Covers(Zone zone, Cell cell, bool overhead, bool disclosedOnly = false)
         {
             if (zone == null || cell == null) return false;
