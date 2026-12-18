@@ -1282,6 +1282,8 @@ namespace CavesOfOoo.Core
             && !InstallationMarkerPart.Retain(this,zoneID) && !CausewaySteamSeam.Retain(this,zoneID)
             && !FruitingBoughPart.Retain(this,zoneID)
             && !(CachedZones.TryGetValue(zoneID, out var fishingZone) && FishPond.RetainsStock(fishingZone, WorldClock.CurrentTick))
+            && !(zoneID == WorldMap.StartingZoneID && CachedZones.TryGetValue(zoneID,out var reach)
+                 && reach.GetReadOnlyEntitiesWithPart<RiverClayShelfPart>().Count > 0)
             && !SillSettlingPocket.Retain(this,zoneID) && !CropRain.Retain(this,zoneID)
             && !(zoneID == BrineRimStockPart.Site && CachedZones.TryGetValue(zoneID, out var brineRim)
                  && brineRim.GetReadOnlyEntitiesWithPart<BrineRimStockPart>().Count > 0)
@@ -1300,7 +1302,11 @@ namespace CavesOfOoo.Core
                 zone.ZoneID==ReferenceGladePlan.ZoneID&&ReferenceGladeBuilder.SupportsContent(Factory));
             bool firstVisit = WorldLocationContext.For(zone) != this;
             WorldLocationContext.Attach(zone, this);
-            if (firstVisit) FruitingBoughPart.Bind(this,zone);
+            if (firstVisit)
+            {
+                FruitingBoughPart.Bind(this,zone);
+                RiverClayShelfPart.Bind(this,zone);
+            }
             RestoredPlaceRestPart.BindGantry(zone);
         }
 

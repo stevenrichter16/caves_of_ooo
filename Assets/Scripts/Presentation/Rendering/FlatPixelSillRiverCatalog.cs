@@ -7,9 +7,9 @@ using Object = UnityEngine.Object;
 namespace CavesOfOoo.Rendering
 {
     /// <summary>Visible ordinary Sill river substrate. Borrows the unchanged
-    /// opening-ground atlas and selector; owns only sixteen cached water views.
+    /// opening-ground atlas and selector; owns cached water views and a small seasonal shoreline sheet.
     /// No remembered pool reads, simulation events or material mutations.</summary>
-    public sealed class FlatPixelSillRiverCatalog : IDisposable
+    public sealed partial class FlatPixelSillRiverCatalog : IDisposable
     {
         public const string ResourcePath = FlatPixelOpeningGroundCatalog.ResourcePath;
         readonly FlatPixelFallbackCatalog selector;
@@ -75,7 +75,9 @@ namespace CavesOfOoo.Rendering
             if (DisclosedDry(zone, x + 1, y)) mask |= 2;
             if (DisclosedDry(zone, x, y + 1)) mask |= 4;
             if (DisclosedDry(zone, x - 1, y)) mask |= 8;
-            source = actual; tile = water[mask]; return true;
+            source = actual;
+            tile = mask == 1 ? RiverShelfTile(zone,x,y) ?? water[mask] : water[mask];
+            return true;
         }
 
         public bool TryGetSubjectSprite(Zone zone, Entity owner, int x, int y, out Sprite sprite)
@@ -178,7 +180,9 @@ namespace CavesOfOoo.Rendering
         }
         static bool ForeignMeaning(Entity owner)
             => owner.HasPart<Body>() || owner.HasPart<BrainPart>() || owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>()
-                || owner.HasPart<CultivatedSoilPart>() || owner.HasPart<HarvestablePart>() || owner.HasPart<WellPart>()
+                || owner.HasPart<CultivatedSoilPart>() || owner.HasPart<WellPart>()
+                || owner.GetPart<HarvestablePart>() is { } harvest && (harvest is not RiverClayShelfPart
+                    || owner.BlueprintName != "WaterPuddle" || !owner.HasTag("FlowsEast"))
                 || owner.HasPart<RepairablePart>() || owner.HasPart<DoorPart>() || owner.HasPart<ContainerPart>() || owner.HasPart<InventoryPart>()
                 || owner.HasPart<ConversationPart>() || owner.HasPart<TraderPart>() || owner.HasPart<LockPart>()
                 || owner.HasPart("Restable") || owner.HasTag("Restable") || owner.HasPart<RegionalSignpostPart>()
@@ -219,6 +223,7 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             if (disposed) return; disposed = true;
+            DisposeBanks();
             if (water == null) return;
             foreach (var tile in water) if (tile != null) { DestroyOwned(tile.sprite); DestroyOwned(tile); }
         }

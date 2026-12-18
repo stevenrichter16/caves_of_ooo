@@ -116,8 +116,8 @@ namespace CavesOfOoo.Tests
         [Test] public void APatchHoldsForItsTurnsTellsHowLongAndLeavesTheLastingMendOffered()
         {
             var pump = Pump(); Link(pump); Give("FireClay", 2); Assert.True(Act(pump, Row(pump, "PlaceSitePatch").Command), string.Join("|", MessageLog.GetRecent(3)));
-            Assert.AreEqual(RepairStage.TemporarilyPurified, Site.Stage); Assert.AreEqual(100 + 600, Site.RelapseAtTurn); Assert.AreEqual(0, Count("FireClay"));
-            turn = 400; StringAssert.Contains("it holds 6 hours, then fails", Examine(pump)); StringAssert.Contains("(6 hours)", Menu(pump)[0]);
+            Assert.AreEqual(RepairStage.TemporarilyPurified, Site.Stage); Assert.AreEqual(turn + WorldClock.DayLengthTicks / 2, Site.RelapseAtTurn); Assert.AreEqual(0, Count("FireClay"));
+            turn += WorldClock.DayLengthTicks / 4; StringAssert.Contains("it holds 6 hours, then fails", Examine(pump)); StringAssert.Contains("(6 hours)", Menu(pump)[0]);
             Assert.IsNull(Row(pump, "PlaceSitePatch"), "already patched"); Assert.NotNull(Row(pump, "PlaceSiteMend"), "making it last is still offered"); Assert.True(Row(pump, "PlaceSiteMend").IsDisabled);
             GiveLasting(); Assert.True(Act(pump, Row(pump, "PlaceSiteMend").Command)); Assert.AreEqual(RepairStage.StableRepair, Site.Stage); Assert.IsNull(Site.RelapseAtTurn);
         }
@@ -338,7 +338,7 @@ namespace CavesOfOoo.Tests
 
                 var patch = SurveyAction(line, "PlaceSiteRepair|Patch");
                 Assert.AreEqual(ActionTime.OneAction, patch.Time);
-                int deadline = Clock.TickCount + 700;
+                int deadline = Clock.TickCount + WorldClock.DayLengthTicks * 14 / 24;
                 Assert.True(ChooseSurveyAction(line, patch));
                 Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
                 Assert.AreEqual(RepairMethodId.PatchedRepair, site.ResolvedByMethod);
@@ -363,7 +363,7 @@ namespace CavesOfOoo.Tests
                     Assert.True(away.AddEntity(Actor, 10, 10));
                     manager.SetActiveZone(away);
                     SettlementRuntime.ActiveZone = away;
-                    Clock.AdvanceClock(700);
+                    Clock.AdvanceClock(deadline - Clock.TickCount);
                     Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
                     manager.SetActiveZone(Zone.ZoneID);
                     Assert.AreSame(Zone, manager.ActiveZone);
@@ -429,7 +429,7 @@ namespace CavesOfOoo.Tests
                 Give("LeatherBindingComponent", 1);
                 Assert.True(ChooseSurveyAction(line, SurveyAction(line, "PlaceSiteRepair|Lasting")));
                 Assert.True(PlaceSites.StageAtLeast(Ledger + ":" + SurveySite + ":StableRepair"));
-                SchedulePlayerAt(699);
+                SchedulePlayerAt(Clock.TickCount + WorldClock.DayLengthTicks * 14 / 24 - 1);
                 Clock.AdvanceClock(1);
                 Assert.AreSame(Actor, Clock.ProcessUntilPlayerTurn());
                 Assert.AreEqual(RepairStage.StableRepair, site.Stage);

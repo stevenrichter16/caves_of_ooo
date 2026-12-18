@@ -352,7 +352,7 @@ namespace CavesOfOoo.Core
     public sealed class PumpLandingBasketPart : TownSiteSalvagePart, IMenuStatus
     {
         public override string Name => "PumpLandingBasket";
-        internal override string CollectionMessage(int packed, int dropped) => dropped > 0
+        internal override string CollectionMessage(int packed, int dropped, string yieldName) => dropped > 0
             ? "You lift the sack of iron-bearing washings from the basket and set it at your feet."
             : "You lift a sack of iron-bearing washings from the basket.";
         const string Seen = "MineLandingBasketSeen";

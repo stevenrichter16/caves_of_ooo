@@ -907,11 +907,21 @@ namespace CavesOfOoo.Rendering
             bool gleaners = zone?.ZoneID == GleanersDistrict.SurfaceID;
             bool brineRim = zone?.ZoneID == BrineRimStockPart.Site;
             bool grove = GrovelandsCompositionPlan.IsWildernessZone(zone?.ZoneID);
-            if (!grove && !allotment && !posy && !gleaners && !brineRim && zone?.ZoneID != SpreadExplorationWorksites.NorthWorksZoneID) return;
+            bool sill = zone?.ZoneID == WorldMap.StartingZoneID;
+            if (!sill && !grove && !allotment && !posy && !gleaners && !brineRim && zone?.ZoneID != SpreadExplorationWorksites.NorthWorksZoneID) return;
             int tick = WorldClock.CurrentTick;
             int previousTick = _fieldOpportunityPaintTick;
             if (tick == previousTick) return;
             _fieldOpportunityPaintTick = tick;
+            if (sill)
+            {
+                if (previousTick >= 0 && previousTick / RegionalWeather.WindowTicks != tick / RegionalWeather.WindowTicks
+                    && RiverClayShelfPart.LowWater(zone,previousTick) != RiverClayShelfPart.LowWater(zone,tick))
+                    foreach (var owner in zone.GetReadOnlyEntitiesWithPart<RiverClayShelfPart>())
+                        if (zone.GetEntityCell(owner) is { IsVisible:true, Explored:true } bank)
+                            RiverClayShelfPart.DirtyReach(bank);
+                return;
+            }
             if (grove)
             {
                 // Compare whole seasons, including a jump into the next year's Gathering.

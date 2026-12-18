@@ -315,7 +315,7 @@ namespace CavesOfOoo.Core
 
         internal bool SeasonalAccess(Zone zone) => this is not SeasonalHarvestPart seasonal || seasonal.Ready(zone);
         internal virtual bool RetainsFixedSource => false;
-        internal virtual string CollectionMessage(int packed, int dropped) => null;
+        internal virtual string CollectionMessage(int packed, int dropped, string yieldName) => null;
         internal virtual bool CanGatherFixedSource(Entity actor, Zone zone) => true;
         internal virtual Func<bool> CaptureFixedGathering(Entity actor, Zone zone, Cell cell) => null;
         internal virtual string AlternateFixedYield(string choice) => null;
@@ -724,7 +724,7 @@ namespace CavesOfOoo.Core
                     GroveLaw.OnDig(actor, zone, source);
                     if (Diag.IsChannelEnabled("loot")) Diag.Record("loot", "Harvested", actor, source,
                         new { source = source.BlueprintName, yield = product, count = currency ? count : packed, dropped, rollPassed, credited = credit });
-                    MessageLog.Add(CollectionMessage(packed, dropped) ?? (search != null
+                    MessageLog.Add(CollectionMessage(packed, dropped, yieldName) ?? (search != null
                         ? (credit > 0 ? $"You {search}: {count} gold ({credit} drams)." : $"You {search} and find nothing.")
                         : credit > 0 ? $"You harvest {sourceName}: {count} gold ({credit} drams)."
                         : dropped > 0

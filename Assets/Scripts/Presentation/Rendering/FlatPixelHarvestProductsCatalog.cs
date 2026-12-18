@@ -7,8 +7,8 @@ using Object = UnityEngine.Object;
 namespace CavesOfOoo.Rendering
 {
     /// <summary>Exact portable harvest products, shared by world and authorized
-    /// readers. This is semantic art, not disclosure authority. Textures remain
-    /// borrowed; only cached native sprites and tiles belong to this catalog.</summary>
+    /// readers. This is semantic art, not disclosure authority. Borrows existing atlases and
+    /// owns a small sheet for loose materials, loaded only on first use.</summary>
     public sealed class FlatPixelHarvestProductsCatalog : IDisposable
     {
         public const string ResourcePath = "Sprites/Live16x24/world-harvest-products";
@@ -16,6 +16,8 @@ namespace CavesOfOoo.Rendering
         public const string WorksResourcePath = "Sprites/Live16x24/north-works-products";
         readonly Tile[] _products, _items, _works;
         bool _disposed;
+        Tile[] _loose;
+        Texture2D _looseSheet;
 
         public FlatPixelHarvestProductsCatalog()
             : this(Resources.Load<Texture2D>(ResourcePath), Resources.Load<Texture2D>(ItemsResourcePath),
@@ -37,7 +39,8 @@ namespace CavesOfOoo.Rendering
                 case "PaleSalt": case "Bone": case "SaltbriarSprig": case "ChoirIron": case "Honeycomb":
                 case "GroveRed": case "Tepuibone": case "KnotflaxCord": case "GlowQuartz": case "Mushroom":
                 case "DriedPeatBrick": case "FireClay": case "SalvagedTimber": case "StoneburrSeed": case "FrostLichen":
-                case "MendleafSprig": case "WildBerries": case "GoldCoin": return true;
+                case "MendleafSprig": case "WildBerries": case "GoldCoin":
+                case "DryClaySpoil": case "CoarseGrit": return true;
                 default: return false;
             }
         }
@@ -51,6 +54,12 @@ namespace CavesOfOoo.Rendering
             int frame; Tile[] group;
             switch (owner.BlueprintName)
             {
+                case "DryClaySpoil":
+                case "CoarseGrit":
+                    if (_products==null) return false;
+                    group = LooseMaterials();
+                    frame = owner.BlueprintName=="CoarseGrit" ? 1 : 0;
+                    break;
                 case "PaleSalt": if (!InfusionMineral(owner)) return false; group = _products; frame = 0; break;
                 case "Bone": if (Owned<HandlingPart>(owner) == null) return false; group = _products; frame = 1; break;
                 case "SaltbriarSprig": if (!Meal(owner)) return false; group = _products; frame = 2; break;
@@ -157,10 +166,45 @@ namespace CavesOfOoo.Rendering
             }
             return tiles;
         }
+        // Stock on the ground stays recognizable when gathering into a full pack.
+        // Keep the riverbank ochres in the unscreened mix. The grit is angular and pale.
+        Tile[] LooseMaterials()
+        {
+            if (_loose!=null) return _loose;
+            string[] rows = {
+                "................" + "................",
+                "......ddd......." + "................",
+                ".....dfaad......" + ".......dd.......",
+                "....dooaadddd..." + "......dfgd......",
+                "...ddaarodfagd.." + ".....ddggd.dd...",
+                "..dofodrrooad..." + "...dd.sdd.dfgd..",
+                "..daaraadrrad..." + "..dfgd.dd.dgdd..",
+                ".ddrrdgfdgdadd.." + "..dggddfgd.dd...",
+                "..dddddgddddd..." + "...dd.dggddsgd..",
+                "....s.....sd...." + ".dsd...dd.ddd...",
+                "................" + ".....s......s..."
+            };
+            var pixels=new Color32[32*24];
+            for(int y=0;y<rows.Length;y++)
+            for(int x=0;x<32;x++)
+            {
+                int rgb=rows[y][x] switch {
+                    'd'=>0x261a1c,'r'=>0x7f3b29,'a'=>0xba5931,'o'=>0xed974c,
+                    'f'=>0xffdea4,'g'=>0xb49974,'s'=>0x725e51,_=>0 };
+                if (rgb!=0) pixels[(16-y)*32+x]=new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
+            }
+            _looseSheet=new Texture2D(32,24,TextureFormat.RGBA32,false) {
+                name="Loose river materials",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave };
+            _looseSheet.SetPixels32(pixels);
+            _looseSheet.Apply(false,true);
+            return _loose=Frames(_looseSheet,2,"Loose river material");
+        }
+
         public void Dispose()
         {
             if (_disposed) return; _disposed = true;
             DestroyFrames(_products); DestroyFrames(_items); DestroyFrames(_works);
+            DestroyFrames(_loose); DestroyOwned(_looseSheet);
         }
         static void DestroyFrames(Tile[] frames)
         {

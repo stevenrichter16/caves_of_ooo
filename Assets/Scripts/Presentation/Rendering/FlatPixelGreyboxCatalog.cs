@@ -1751,6 +1751,12 @@ namespace CavesOfOoo.Rendering
                     }
                 }
             }
+            if (owner?.BlueprintName == SillSettlingPocket.Deposit && sillRiver != null
+                && sillRiver.TryPocket(zone,x,y,owner,out var pocket))
+            {
+                foreground = pocket; foregroundColor = Color.white;
+                native = true;
+            }
             if (local && !fallback.Remembered && owner?.BlueprintName == "MarlbackPatchbearer")
                 ObserveSupply(zone, cell, owner, foreground, true);
             if (local && !fallback.Remembered && ServiceSubject(owner))
