@@ -1,0 +1,79 @@
+# A year of reasons to come back
+
+Approved direction · December 18, 2026 · This is the scope for the active seasons task. The tables describe planned work. Only the evidence section records working features.
+
+A player who knows a bend in the river can pack for a good trip there. They can also walk past, see something changed and find a use for it with what they have. A good season starts with half a dozen places the player wants to revisit. Skipping the whole season usually costs only a missed bonus.
+
+## The same places through a year
+
+| Place | Flourishing | High Sun | Gathering | Stillness |
+|---|---|---|---|---|
+| Spread river bend | Wildflowers, flexible stems, upstream spawning runs | Retreating water reveals clay, stones and sediment | Fruit, grain and migrating animals | Frost lichen and ice in shallow water |
+| Sodden pool | Water fills adjacent depressions. Frogs spawn and new channels connect | Exposed peat shelves, lost equipment and entrances to submerged ruins | Mushrooms and medicinal spores cluster along damp banks | Dormant animals and patches of firm mire that can carry a traveler or light load |
+| Beating salt basin | A rare shower brings short-lived pools and dormant desert flowers | Receding pools concentrate salts. Exceptional drying and local glassmaking sand | Wind brings seeds and uncovers buried gear, relics and old structures | Cool sand brings elusive nocturnal animals into view |
+| Grovelands clearing | Sap runs, flowering branches and nesting animals | A dense canopy shelters ambushes and hanging vines allow climbing | Nuts, fruit, resin, fallen timber, feeding animals and hunting predators | Bare branches, abandoned nests, exposed objects and newly visible paths |
+
+Start with contrasting examples in all four biomes. Return to each location to develop its other three seasons. Work through water, plants, wildlife and local production together. Give Gathering a real early example. Honor local species and lore. Never populate a protected site to fill a quota.
+
+### What a return visit should be like
+
+Find the high-water line on a familiar Sodden bank. A spring channel joins two depressions. Later, the same slope is a peat shelf. A shovel recovers peat or the traveler can take the opening to explore. In Gathering a damp band supports fungi. In Stillness the traveler can check the crust against their load before crossing. A loaded porter might instead keep to the old causeway. Keep routes home available when conditions change. Check both directions, cargo, ordinary wading, occupancy, weather ending mid-crossing and Continue. Boat routes depend on the separate craftable vehicle work. Do not fake boat movement with teleportation.
+
+At a grove the first clue may be a few fallen fruits and footprints. Watch a herbivore come to feed, follow its tracks, harvest part of the crop or wait to see what follows. Harvesting early can reduce what attracts wildlife. A bare tree can reveal a nest. The same tree stays identifiable through every phase.
+
+## Rules for implementation
+
+1. **Read the world first.** Use the existing WorldClock, RegionalWeather, observed terrain, actual water and material Parts, ownership, harvesting, animal AI, delivery lots and buyers. Write a focused failing check for the missing action or state before implementing. Use the same eligibility for Look, menus, AI, drawing and execution. Avoid a parallel calendar or separate reward scripts per location.
+2. **Keep places recognizable.** Derive local variations from the saved world seed, year, region and stable feature identity. Vary onset, duration, yield and composition within local bounds. One year may favor Spread rainfall and another Sodden spawning, Beating flowers or Grovelands resin. Walking away, waiting or reopening a save cannot reroll a deposit. Replenish only sources with a real renewal rule and a finite budget. Do not turn one-use sources into yearly dispensers.
+3. **Respect time and old saves.** Weather uses 5% of a day per window. Today 16 windows make 0.8 days per season. Trial six and eight days privately against that baseline. Sample ordinary trips, a home visit and a shipment. Keep weather frequent. Measure durations as fractions of a day. Preserve current season progress, time of day, receipts, pending work, forecasts and cargo on migration. Test all boundaries before adopting a longer clock. Limit unseen work to bounded reconciliation. No wall-clock earnings.
+4. **Change only eligible surfaces.** Respect real elevation, water type, rights, roads, exits, structures, planted crops and stored items. Reconcile with edits to the underlying tile. Never displace a character, fitting or cargo to put a seasonal feature there. Show depth, load limits and risks before committing. Leave an ordinary alternative. No cleanup chores or mandatory maintenance.
+5. **Keep the benefit.** Seasonal gates apply at the physical source. Carried produce, wood and minerals keep their useful properties after the window closes. Keep everyday recipes, exploration and dependable shop stock available. Limit optional exceptional goods through actual inputs, labor, buyer demand and finite stock. Check sale, retrieval, interruption and reload for duplication.
+6. **Give every opportunity a recognizable shape.** Make original pixel sprites for growing, ready, harvested and dormant states where relevant. Animate physical changes, including opening flowers, drifting leaves caught by walls, wind in stems, shedding spores, moving waterlines, feeding and footprints. Show exposed white minerals, real fruit on branches, canopy density, shallow ice, frost and lingering damp. Keep distinct shapes in low light. Animate only exposed elements, reuse frames and avoid full terrain passes between turns. Never reveal live changes through fog. Check removal, occlusion and transitions. Game time determines outcomes even when ambient movement continues between turns.
+7. **Teach through observation.** Show the season name, truthful progress and local weather in a compact sidebar. Add a few plain observed conditions and Look details about what changed, practical choices and likely yield. Never reveal a hidden discovery or protected mystery. Do not print a fictional eight-day calendar while the live one is shorter.
+8. **Show the player.** Use private foreground play. Provide a few matched screenshots and a short looping GIF or playable video in chat showing real motion, the action and the result. Include stills. Label staged dates, weather and inputs. Record normal zoom, lighting, visibility, save/Continue, local changes, travel, idle and active rendering costs. No acceptance from a mock-up alone.
+
+## Tool opportunities
+
+| Tool | Uses to deliver through shared capabilities |
+|---|---|
+| Sieve | Separate river sediment, exposed mineral beds, dry seeds and wind-deposited sand |
+| Hatchet | Cut fallen timber, resin-rich wood, frozen branches and building stock |
+| Scraper | Lift salt, resin, frost growth and mineral crusts |
+| Shovel | Dig soft clay, buried objects, exposed peat and loose sediment |
+| Fishing rod | Fish a spawning run, deep water and seasonal migrations |
+| Mire boat | Navigate expanded waterways, flooded shortcuts and remote gathering sites once the shared vehicle foundation is ready |
+| Settling tray | Settle rain sediment, separate concentrates and evaporate solutions |
+| Awning | Collect rain, cast shade and shelter processing |
+| Pump | Draw from temporary pools, seasonal springs and concentrated brine |
+| Still | Process seasonal plants into extracts, oils and concentrated solutions |
+
+## Wildlife, jobs and home sites
+
+Animals respond to real food, cover and routes. Include frogs gathering in fresh floods, sari-snakes basking on exposed stones in cool periods, upstream fish, insects after sustained rain, herbivores drawn to fruit, predators following prey, seasonal coats or coloration and abandoned nests that can be salvaged. Keep populations bounded. Allow quiet observation and noncombat uses.
+
+Prove that a player can gather conductive minerals, stockpile them, or arrange repeat pickup of actual output at a fitting. The smith should consume the delivered grade and make a recognizable shock-treated special more likely. Check a missed delivery and a different material at the same shop. Preserve ordinary stock and existing offers. Extend the same rules to apothecaries buying flowers and medicinal fungi, armorers using hides, insulation and resin, fishers with unusual catches, farmers with seeds, crops and preserves, and carpenters with storm timber and unusual woods.
+
+Let a nearby clay bank, fishing water, resin tree, mineral slope, farm or road justify one long-lived home or several small camps. Players can move tools and storage between sites or rely on trade. Full housing construction stays on its own queue.
+
+## Rare years and local events
+
+Keep each event tied to a suitable place and plausible conditions. Show a leading sign and a physical aftermath. Avoid a fixed annual shopping list.
+
+| Event | What a traveler can discover |
+|---|---|
+| Desert bloom | A widespread flowering after exceptional rain |
+| Great spawning | Concentrated catches and aquatic predators |
+| Falling grove | Winds leave unusually valuable fallen timber |
+| Low mire | A submerged structure becomes accessible |
+| Glasswind | Wind exposes glass-bearing deposits |
+| Heavy fruiting | A feeding ground and the animals drawn to it |
+| Frost bloom | Cold-reactive plants develop harvestable growth |
+| Sporefall | Rare fungi colonize damp surfaces |
+| River reversal | A temporary current exposes fresh gathering spots |
+| Mineral spring | Groundwater leaves unusual mineral deposits |
+
+## Coverage and evidence
+
+**Starting point, December 18.** The existing [weather code](../Assets/Scripts/Gameplay/World/RegionalWeather.cs) has four numbered phases, differentiated rain and [wet ground](Verification/RegionalRain). [Seasonal gathering](../Assets/Scripts/Gameplay/World/SeasonalSeedSite.cs) already supports early pitchpod resin, a choice between early knotflax stems and later heads, and late frost lichen. The third phase needs a distinct gathering opportunity. Earlier [tool proposals](WEATHER-AND-SEASONAL-TOOL-USES.md) include obsolete clock values. All sixteen full regional combinations and all ten rare events remain open at this starting point.
+
+Add a row for each landed change with its place and season, observed action and consequence, visual evidence, limits, commit or source path and next missing link. Keep the scope tables until the full loop can be demonstrated across years.
