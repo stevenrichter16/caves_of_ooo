@@ -4,6 +4,8 @@ December 18 • Surface design and implementation order
 
 **Implemented here** • [Tendril Fen in fresh wilderness chunks](../Verification/WorldVisualPass/FenBasins/README.md). Everything below that describes a future arrangement is a design proposal. The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
 
+[View the six paired diagrams and their 80 × 25 grids](BiomeLayouts/README.md). These are proposals for the next generation passes.
+
 ## What the generator already knows
 
 The [world map](../../Assets/Scripts/Gameplay/World/Map/WorldMapAuthoring.cs) assigns regions, towns and mouths. The [surface pipeline](../../Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs) chooses the builders and the formation. A region can already plan its own approaches, clearings and materials. Subsequent rolls for hazards, storage and inhabitants can lose the relationship between the objects. In one generated fen this left a basket partly submerged, a long empty southern verge and supplies nowhere near the harvest.
