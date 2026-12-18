@@ -6,7 +6,7 @@ namespace CavesOfOoo.Rendering
             Heads=Stubble+8, Grazer=Heads+3, FieldStride=4, FieldSalt=Heads+3*FieldStride, FieldBog=FieldSalt+64, FieldEnd=FieldBog+64;
 
         internal const int FieldLane=CourtEnd, FieldFence=FieldLane+128, FieldShrub=FieldFence+48,
-            FieldOrchard=FieldShrub+4, HarvestEnd=FieldOrchard+4;
+            FieldOrchard=FieldShrub+4, Woven=FieldOrchard+4, HarvestEnd=Woven+48;
 
         private sealed partial class Painter
         {
@@ -18,6 +18,8 @@ namespace CavesOfOoo.Rendering
                     {
                         Start(FieldFence+i,i+1311);
                         FieldShelter(i%16,false);
+                        Start(Woven+i,i+2012);
+                        WovenThorn(i%16,i/16);
                     }
                     if(i<4)
                     {
@@ -168,6 +170,39 @@ namespace CavesOfOoo.Rendering
                     Dot(a+2,b-1,tone);
                     if(y<top+4 && N(2)==0)Dot(a-1,b-3,tips);
                     if(N(3)==0)Dot(a,b+2,leaf);
+                }
+            }
+
+            // Laid hawthorn. A high crown on the light side, a line of
+            // bent stems below it and occasional rusty clusters of haws.
+            private void WovenThorn(int mask,int variant)
+            {
+                int lo=(mask&8)==0?2:0, hi=(mask&2)==0?13:15;
+                int dark=dusk?0x102d32:0x263f29;
+                int mid=dusk?0x1d4744:0x45662d;
+                int sun=dusk?0x456650:0x9bab43;
+                int berry=dusk?0x86534c:0xc6542f;
+                for(int x=lo;x<=hi;x++)
+                {
+                    int y=3+N(3);
+                    Rect(x,y,1,14,dark);
+                    Rect(x,y,1,6,mid);
+                    Dot(x,y,sun);
+                }
+                FieldShelter(mask,false);
+                if((mask&4)==0)
+                    for(int x=lo;x<=hi;x++)
+                    {
+                        int y=16+(x+variant)%4/2;
+                        Dot(x,y+1,dark);
+                        Dot(x,y,wood[2]);
+                        if(x%4==2)Rect(x,y-2,1,4,wood[3]);
+                    }
+                for(int n=0;n<variant;n++)
+                {
+                    int x=3+N(10),y=6+N(6);
+                    Span(x,y,2,berry);Dot(x+1,y+1,berry);
+                    Dot(x,y-1,dusk?0xc0805e:0xf7ae56);
                 }
             }
 

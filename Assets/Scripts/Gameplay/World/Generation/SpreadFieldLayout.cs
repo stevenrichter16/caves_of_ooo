@@ -3,35 +3,89 @@ using System.Collections.Generic;
 
 namespace CavesOfOoo.Core
 {
+    // Transient geometry shared by harvested fields and enclosed holdings.
+    // The only surviving path data is a mask on each worn grass tile.
+    internal abstract class SpreadWorkingLayout
+    {
+        protected const int W = Zone.Width, H = Zone.Height;
+        protected readonly SpreadCompositionPlan plan;
+        protected readonly string[,] land = new string[W,H];
+        protected readonly byte[,] path = new byte[W,H];
+
+        protected SpreadWorkingLayout(SpreadCompositionPlan plan) { this.plan=plan; }
+        internal abstract int SupplyScore(string bp,Cell cell);
+
+        internal string ObjectAt(int x,int y) => Inside(x,y) ? land[x,y] : null;
+        protected static bool Inside(int x,int y) => (uint)x<W && (uint)y<H;
+        protected bool Open(int x,int y) => x>=2 && y>=2 && x<W-2 && y<H-2
+            && land[x,y]==null && path[x,y]==0 && !plan.IsApproach(x,y) && !plan.IsLawn(x,y);
+
+        protected void Track(byte kind,params (int x,int y)[] turns)
+        {
+            for(int i=1;i<turns.Length;i++)
+            {
+                var from=turns[i-1];
+                var to=turns[i];
+                for(int y=Math.Min(from.y,to.y);y<=Math.Max(from.y,to.y);y++)
+                for(int x=Math.Min(from.x,to.x);x<=Math.Max(from.x,to.x);x++)
+                    if(land[x,y]==null && path[x,y]==0)path[x,y]=kind;
+            }
+        }
+
+        // Save only the direction of wear in this cell. It describes a
+        // physical scuff, independent of any future neighbor or occupant.
+        internal int Wear(int x,int y)
+        {
+            if(path[x,y]==0)return 0;
+            // The turning apron joins all wear. Wheel tracks crossing it
+            // follow the original haul rather than leaking into its shoulders.
+            bool Join(byte kind)=>kind!=0 && (path[x,y]==3 || kind!=3);
+            int mask=(Join(path[x,y-1])?1:0)|(Join(path[x+1,y])?2:0)
+                |(Join(path[x,y+1])?4:0)|(Join(path[x-1,y])?8:0);
+            return mask==0 ? 0 : mask+(path[x,y]-1)*16;
+        }
+
+        protected bool Connected()
+        {
+            var seen=new bool[W,H];
+            var queue=new Queue<int>();
+            bool Pass(int x,int y)=>land[x,y] is not ("Tree" or "Hedge");
+            void Reach(int x,int y)
+            {
+                if(!Inside(x,y)||seen[x,y]||!Pass(x,y))return;
+                seen[x,y]=true;
+                queue.Enqueue(y*W+x);
+            }
+            Reach(0,0);
+            while(queue.Count>0)
+            {
+                int key=queue.Dequeue(),x=key%W,y=key/W;
+                Reach(x-1,y);Reach(x+1,y);Reach(x,y-1);Reach(x,y+1);
+            }
+            for(int y=0;y<H;y++)for(int x=0;x<W;x++)
+                if(!seen[x,y] && Pass(x,y))return false;
+            return true;
+        }
+    }
+
     /// <summary>
     /// Composition for a new working field. The original geography, its
     /// crossings, woods and finite gleanings have first claim. Only the
     /// placement of the remaining drills and stock is negotiated here.
     /// The camera never reconstructs a plan from a saved zone.
     /// </summary>
-    internal sealed class SpreadFieldLayout
+    internal sealed class SpreadFieldLayout : SpreadWorkingLayout
     {
         internal const string WearKey = "Spread.FieldWear";
         internal enum Shape { LoadingLane, TwoYards, SplitLane }
         internal readonly Shape Pattern;
-        const int W = Zone.Width, H = Zone.Height;
-        readonly SpreadCompositionPlan plan;
-        readonly string[,] land = new string[W,H];
-        readonly byte[,] path = new byte[W,H];
-
         internal static bool Eligible(string id, SpreadExplorationTopology topology)
             => topology!=SpreadExplorationTopology.Legacy && id!="Overworld.11.8.0"
                 && id!=ReferenceGladePlan.ZoneID && SpreadCompositionPlan.IsWildernessZone(id)
                 && FormationSelector.For(BiomeType.Spread,id)==Formation.FieldStrips;
 
-        internal string ObjectAt(int x,int y) => Inside(x,y) ? land[x,y] : null;
-        static bool Inside(int x,int y) => (uint)x<W && (uint)y<H;
-        bool Open(int x,int y) => x>=2 && y>=2 && x<W-2 && y<H-2
-            && land[x,y]==null && path[x,y]==0 && !plan.IsApproach(x,y) && !plan.IsLawn(x,y);
-
-        internal SpreadFieldLayout(SpreadCompositionPlan plan, HashSet<int> ripe)
+        internal SpreadFieldLayout(SpreadCompositionPlan plan, HashSet<int> ripe) : base(plan)
         {
-            this.plan=plan;
             int oldBeds=0;
             for(int y=0;y<H;y++) for(int x=0;x<W;x++)
             {
@@ -89,18 +143,6 @@ namespace CavesOfOoo.Core
             Replant(oldBeds,ripe,a,b);
         }
 
-        void Track(byte kind,params (int x,int y)[] turns)
-        {
-            for(int i=1;i<turns.Length;i++)
-            {
-                var from=turns[i-1];
-                var to=turns[i];
-                for(int y=Math.Min(from.y,to.y);y<=Math.Max(from.y,to.y);y++)
-                for(int x=Math.Min(from.x,to.x);x<=Math.Max(from.x,to.x);x++)
-                    if(land[x,y]==null && path[x,y]==0)path[x,y]=kind;
-            }
-        }
-
         // A scuffed patch large enough to turn around at either end
         // of the work. Leave the same native grass, no extra station.
         void Turn(int cx,int cy,int radius)
@@ -109,19 +151,6 @@ namespace CavesOfOoo.Core
             for(int y=cy-1;y<=cy+1;y++)
                 if(land[x,y]==null && (Math.Abs(x-cx)<radius || y==cy || plan.Roll(x,y,993)<45))
                     path[x,y]=(byte)(path[x,y]==0?3:4);
-        }
-
-        // Save only the direction of wear in this cell. It describes a
-        // physical scuff, independent of any future neighbor or occupant.
-        internal int Wear(int x,int y)
-        {
-            if(path[x,y]==0)return 0;
-            // The turning apron joins all wear. Wheel tracks crossing it
-            // follow the original haul rather than leaking into its shoulders.
-            bool Join(byte kind)=>kind!=0 && (path[x,y]==3 || kind!=3);
-            int mask=(Join(path[x,y-1])?1:0)|(Join(path[x+1,y])?2:0)
-                |(Join(path[x,y+1])?4:0)|(Join(path[x-1,y])?8:0);
-            return mask==0 ? 0 : mask+(path[x,y]-1)*16;
         }
 
         readonly List<int> screens=new List<int>();
@@ -135,28 +164,6 @@ namespace CavesOfOoo.Core
                 land[x,y]="Hedge";
                 screens.Add(y*W+x);
             }
-        }
-
-        bool Connected()
-        {
-            var seen=new bool[W,H];
-            var queue=new Queue<int>();
-            bool Pass(int x,int y)=>land[x,y] is not ("Tree" or "Hedge");
-            void Reach(int x,int y)
-            {
-                if(!Inside(x,y)||seen[x,y]||!Pass(x,y))return;
-                seen[x,y]=true;
-                queue.Enqueue(y*W+x);
-            }
-            Reach(0,0);
-            while(queue.Count>0)
-            {
-                int key=queue.Dequeue(),x=key%W,y=key/W;
-                Reach(x-1,y);Reach(x+1,y);Reach(x,y-1);Reach(x,y+1);
-            }
-            for(int y=0;y<H;y++)for(int x=0;x<W;x++)
-                if(!seen[x,y] && Pass(x,y))return false;
-            return true;
         }
 
         void Replant(int count,HashSet<int> ripe,int a,int b)
@@ -221,7 +228,7 @@ namespace CavesOfOoo.Core
 
         // Prefer a clear loading spot near both a drill and an actual
         // track. The stock builder still decides legality, spacing and loot.
-        internal int SupplyScore(string bp,Cell cell)
+        internal override int SupplyScore(string bp,Cell cell)
         {
             if(bp!="Sack" && bp!="Crate")return 0;
             int x=cell.X,y=cell.Y;

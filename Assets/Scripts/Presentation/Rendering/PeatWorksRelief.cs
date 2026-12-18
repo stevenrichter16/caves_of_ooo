@@ -95,8 +95,9 @@ namespace CavesOfOoo.Rendering
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
             fields=FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone);
-            fieldStrips=fields && zone.ZoneID!="Overworld.11.8.0"
-                && FormationSelector.For(BiomeType.Spread,zone.ZoneID)==Formation.FieldStrips;
+            var formation=fields ? FormationSelector.For(BiomeType.Spread,zone.ZoneID) : Formation.None;
+            fieldStrips=formation==Formation.FieldStrips && zone.ZoneID!="Overworld.11.8.0";
+            hedgerow=formation==Formation.Hedgerow && zone.ZoneID!="Overworld.12.11.0";
             grove=FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone);
             if(fields)Array.Clear(fieldCells,0,fieldCells.Length);
             if(grove)

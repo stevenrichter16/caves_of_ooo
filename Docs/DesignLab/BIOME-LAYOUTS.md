@@ -2,7 +2,7 @@
 
 December 18 • Surface design and implementation order
 
-**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md) and [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
+**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md) and [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
 
 [View all six diagrams and their 80 × 25 grids](BiomeLayouts/README.md). The first inspired the playable bends. The remaining five are proposals.
 
@@ -45,12 +45,14 @@ Read [Sill, Gantry and Tally](../../Lore/History/02_Geography.md) and the [carri
 
 Wheel tracks show use. They grant no extra speed. Real stock rolls decide what turns up. Wet ground and copper runs give the crops room. Keep Nella’s working frontage at (11,8) and the original positions and amounts of ripe grain. Never rearrange visited fields.
 
-### Two proposed hedge layouts
+### Two ways through a hedgerow
 
-[Compare the gate and the long corner](BiomeLayouts/spread-hedges.png). These are scale plans. The four crossings per plan use seed 65. A four-direction walk on the diagrams reached every crossing and a square next to every proposed container. Verify the actual generation assignments, local actors and protected areas before placing anything.
+[Original plan](BiomeLayouts/spread-hedges.png) · [On foot in seed 65](../Verification/WorldVisualPass/Hedgerow/README.md)
 
-- **Shared gate at (7,9).** Stand in one gap and watch both enclosures. If something blocks the gate, use the opening to the south. From there you can get behind the far hedge. Test a loaded crossing and a pursuit through each opening.
-- **Long corner at (9,7).** The yard with the crate is tucked inside a bend. Passing nearby on the open north route could leave it undiscovered. The interior route breaks sight twice but gives a pursuer another opening to reach you. Check what is actually hidden from either approach. Use only existing stock and working vegetation. Preserve the separate opening kitchen at (12,11).
+- **Shared gate at (7,9).** Follow cart tracks between two enclosures. A short spur leads to stock beside the near screen. Turn south to circle behind the long return and come back from the far side.
+- **Long corner at (9,7).** The northern trail runs along the crown. The inside route passes around a bend and into the working yard. The woven screen can hide someone standing just a few steps away. An open gap and a real wicket play different roles here.
+
+The routes join real border crossings. Original timber stands, supplies, ownership and encounter permissions take priority. The kitchen at (12,11) and the collector's return keep their previous layouts. Test a different angle after taking down a screen. Check again after saving and coming back.
 
 ### Further field studies
 

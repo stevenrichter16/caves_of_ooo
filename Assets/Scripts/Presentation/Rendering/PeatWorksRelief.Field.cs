@@ -6,7 +6,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksRelief
     {
-        private bool fields,fieldStrips;
+        private bool fields,fieldStrips,hedgerow;
         private readonly Texture2D hedgeSheet=Resources.Load<Texture2D>(FlatPixelHedgeCatalog.ResourcePath);
         private readonly Texture2D orchardSheet=Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.VegetationResourcePath);
         private readonly Texture2D brushSheet=Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.ResourcePath);
@@ -133,7 +133,7 @@ namespace CavesOfOoo.Rendering
 
         private Tile FieldFloor(Zone zone,int x,int y,bool bed)
         {
-            if (fieldStrips && !bed)
+            if ((fieldStrips || hedgerow) && !bed)
             {
                 foreach (var e in zone.GetCell(x,y).Occupants)
                 {
@@ -169,6 +169,14 @@ namespace CavesOfOoo.Rendering
                 && FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(flat.Owner)
                 && VisibleSource(zone,x,y)==flat.Owner)
                 front=At(PeatWorksPalette.FenVent+(Pattern(x,y)&1));
+            else if (hedgerow && front && flat.Owner?.BlueprintName=="Hedge"
+                && flat.Owner.GetIntProperty(SpreadHedgerowLayout.WovenKey) is 1 or 2
+                && Frame(front,hedgeSheet,out int woven) && (uint)woven<16)
+            {
+                int start=flat.Owner.GetIntProperty(SpreadHedgerowLayout.WovenKey)==2
+                    ? PeatWorksPalette.Woven : PeatWorksPalette.FieldFence;
+                front=At(start+woven+16*(Pattern(x,y)%3));
+            }
             else if (fieldStrips && front && flat.Owner?.BlueprintName=="Hedge"
                 && Frame(front,hedgeSheet,out int mask) && (uint)mask<16)
                 front=At(PeatWorksPalette.FieldFence+mask+16*(Pattern(x,y)%3));

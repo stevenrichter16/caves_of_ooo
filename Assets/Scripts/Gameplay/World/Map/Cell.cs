@@ -103,7 +103,17 @@ namespace CavesOfOoo.Core
         internal bool ShowsOccupant(Entity entity) =>
             IsVisible && Explored && entity?.GetPart<RenderPart>()?.Visible == true;
 
-        internal bool IsSolid(bool visibleOnly)
+        internal bool IsSolid(bool visibleOnly) => CheckSolid(visibleOnly,false);
+
+        // Actor perception uses Solid tags, while shadowcasting uses wall
+        // tags. Both see the same live woven hedge. Keep targeting separate.
+        internal bool BlocksActorSight() => CheckSolid(false,true);
+
+        private static bool TallHedge(Entity o) => o.BlueprintName=="Hedge"
+            && o.GetIntProperty(SpreadHedgerowLayout.WovenKey)==2
+            && o.GetPart<DestructiblePart>() is { Gone:false, HP:>0 };
+
+        private bool CheckSolid(bool visibleOnly,bool sight)
         {
             var owner = MorrowfastSceneRuntime.BlockingOwner(this);
             if (owner != null && (!visibleOnly || ShowsOccupant(owner))) return true;
@@ -113,7 +123,7 @@ namespace CavesOfOoo.Core
                 var entity = occupants[i];
                 if (visibleOnly && !ShowsOccupant(entity)) continue;
                 if (entity.HasTag("Solid") || entity.GetPart<DoorPart>()?.IsClosed == true
-                    || entity.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true)
+                    || entity.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true || sight && TallHedge(entity))
                     return true;
             }
             return false;
@@ -155,12 +165,20 @@ namespace CavesOfOoo.Core
         /// <summary>
         /// True for a Wall tag or a closed archive barrier (including its door).
         /// </summary>
-        public bool IsWall()
+        public bool IsWall() => Barrier(false);
+
+        // A tall woven hedge casts a shadow without acquiring wall tags,
+        // masonry memory or digging actions. Removal takes the cover with it.
+        internal bool BlocksSight() => Barrier(true);
+
+        private bool Barrier(bool sight)
         {
             if (MorrowfastSceneRuntime.BlockingOwner(this, opaqueOnly: true) != null) return true;
             for (int i = 0; i < Occupants.Count; i++)
             {
-                if (Occupants[i].HasTag("Wall") || Occupants[i].GetPart<DoorPart>()?.IsClosed == true || Occupants[i].GetPart<SealedLibraryBarrierPart>()?.IsClosed == true)
+                var o=Occupants[i];
+                if (o.HasTag("Wall") || o.GetPart<DoorPart>()?.IsClosed == true || o.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true
+                    || sight && TallHedge(o))
                     return true;
             }
             return false;

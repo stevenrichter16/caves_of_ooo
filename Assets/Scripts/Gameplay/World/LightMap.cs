@@ -273,7 +273,7 @@ namespace CavesOfOoo.Core
                 if (cx == x1 && cy == y1) break;
 
                 var cell = zone.GetCell(cx, cy);
-                if (cell != null && (cell.IsWall() || zone.TileState.ObscuresSight(cx, cy)))
+                if (cell != null && (cell.BlocksSight() || zone.TileState.ObscuresSight(cx, cy)))
                     return false;
             }
 

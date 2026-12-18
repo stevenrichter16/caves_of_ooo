@@ -81,12 +81,15 @@ namespace CavesOfOoo.Core
                     if(builder is ContainerBuilder stock)containers=stock;
                     if(builder is HaulablePropBuilder heavy){heavy.CaptureSourceReceipts=captured.Version>=7&&assignment.Family==SpreadExplorationFamily.HeavySalvage;haul=heavy;}
                 }
-                if(land!=null && SpreadFieldLayout.Eligible(zoneID,assignment.Topology))
+                // The collector's bird, loose goods and home are one joint
+                // encounter. Keep its terrain and original roll stream together.
+                bool field=SpreadFieldLayout.Eligible(zoneID,assignment.Topology);
+                if(land!=null && (field || assignment.Family!=SpreadExplorationFamily.CollectorReturn
+                    && SpreadHedgerowLayout.Eligible(zoneID,assignment.Topology)))
                 {
                     land.ArrangeWorkingField=true;
-                    // The species table owns a stream separate from the chosen
-                    // resident's behavior, loot and the length of a terrain patch.
-                    if(population!=null)
+                    // The field-only species stream remains independent of wet patches.
+                    if(population!=null && field)
                         population.PopulationSeed=unchecked((int)SpreadExplorationPlan.Rank(WorldSeed,zoneID,"population"));
                     if(hazards!=null && hazards.PlacementScore==null)
                         hazards.PlacementScore=land.FieldMarginScore;

@@ -29,9 +29,9 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSSDDDDDD
 06 GGGgGGgSSSSSSSSSDDDD
-07 GgGTgGSSSSSSsSSDDDDD
+07 GgGTgGSSSsSSsSSDDDDD
 08 GGGGgSSSSSSSSSSDDDDD
-09 OOOGSSSSSSSSSSSSDDDD
+09 OOOGSSSsSSSSSSSSDDDD
 10 OOOOSSSsSSSSSSSSSDDD
 11 OOOOOSSSSSSSSSSSSSSS
 12 OOOOOSSSSSSSSSSSSSSB
@@ -46,7 +46,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 
 ## Review queue
 
-[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first four fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove and Composting Field. The remaining proposals need their own comparisons.
+[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first six fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips and Hedgerow. The remaining proposals need their own comparisons.
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
 - **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Walk Morrowfast and Cinderhold from the surveyed arrivals. Keep the orchard shade, vine gaps and usable water clear.
@@ -202,3 +202,12 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - **Walks.** Cut one sheaf while a sari-snake attacked, opened a crate from both sides of the hedge and found a dagger, a hatchet and five coins. A scrabbler fought behind the hedge on the earlier build. Checked the fork, the spent row and a pre-change field with Continue. Nella remained at (11,8). All three field addresses were already in the regional sample. The protected seedkeeper plot is a separate control.
 - **Checks.** 403 of 403 tests passed in the selected Unity groups, with 172 field plans checked across six seeds. No idle redraw or fog upload and no movement upload. All moves still inspect 2,000 cells. New east and west walks measured 5.05 and 4.09 ms per paint, up from 4.37 and 3.56. Profile this before adding another layer. See report for samples and remaining gaps.
 - **Coverage** reaches 5 of 31 wilderness types with first generation passes. Next check the proposed shared gate and long corner within Hedgerow. Confirm assignment and special sites before changes. Keep (12,11) and its opening kitchen separate. The hedge sketches are proposals.
+
+### December 18 • Two paths through a Hedgerow
+
+[Matched views, pursuit, real loot, reload and timing](Verification/WorldVisualPass/Hedgerow/README.md)
+
+- **Seed 65.** At (7,9) the cart track cuts between two enclosures. Turning south before the snake followed kept all 26 HP. Coming from the west with the snake a step behind proved fatal on the return. At (9,7) an open north path passes a recessed yard. The sack went out of sight from the north and reappeared at the far turn. Took four gold and returned along the inside path after Continue. The older save kept all 2,291 visible records.
+- **Coverage.** Six of 31 surface types have first generation passes. Two new samples bring the survey to 29 of 400, including 24 of 43 Grovelands. Collector trips keep their original terrain and population rolls. Other eligible Hedgerows use tall thorn screens only at key turns. Each screen blocks the player's and pursuer's sight while it stands.
+- **Checks.** 626 selected Unity tests passed before the last height and trail revision. 182 passed on that revision, with both routes checked in 155 plans across six seeds. All 123 sampled containers and 135 plants remained approachable. Taking gold repainted 41 cells. Movement still checks 2,000 cells and now changes fog more often. Short samples rose from 2.17 to 4.60 ms east and 2.38 to 4.18 west. Profile the full traversal and transitions. Long memory checks and wet and night views are open.
+- **Next.** Compare two OldRoad arrangements, an old field entrance and a pull-off with two ways out. (8,7) and (13,5) match the formation selector. Verify assignments, special sites, actual crossings and traffic before sketching them. Keep road speed, real stock, exchanges and return paths.
