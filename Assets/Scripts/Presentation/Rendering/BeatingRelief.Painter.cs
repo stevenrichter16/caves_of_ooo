@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Rendering
 {
@@ -99,6 +100,81 @@ namespace CavesOfOoo.Rendering
             int dx=Math.Min((mask&8)==0?x:32,(mask&2)==0?15-x:32);
             int dy=Math.Min((mask&1)==0?y:32,(mask&4)==0?23-y:32);
             return Math.Min(dx,dy)-Math.Max(0,5-dx-dy);
+        }
+
+        SeasonalStandTile saltBloom;
+        Sprite[] saltFrames;
+        Texture2D saltSheet;
+
+        // A separated, curling outer plate above the small hard flake. Only
+        // the sun reflection moves. The wet, peeled and spent tiles stay still.
+        Tile LiftedSalt()
+        {
+            if (saltBloom) return saltBloom;
+            const int poses=6, width=W*poses;
+            const int shadow=0x503945, facet=0x528994, blue=0x95d2ce, ice=0xe2fbf0, white=0xfffef3;
+            var strip=new Color32[width*H];
+            for (int pose=0;pose<poses;pose++)
+            {
+                void Pixel(int x,int y,int rgb) => strip[(H-1-y)*width+pose*W+x]=
+                    new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
+                void Line(int x,int y,int length,int rgb)
+                {
+                    for (int i=0;i<length;i++) Pixel(x+i,y,rgb);
+                }
+                Line(3,17,9,0xae6841);Line(5,18,6,0xd09862);
+                Line(2,16,11,Umber);Line(3,15,10,shadow);
+                Line(4,14,8,facet);Line(5,13,7,ice);Line(4,15,4,blue);
+                Line(8,14,3,white);Pixel(12,14,Chalk);Pixel(2,15,white);
+                // Stepped leading edge and blue underside cast a gap on the lower layer.
+                for (int x=1;x<=14;x++)
+                {
+                    int y=x<4 ? 11 : x<7 ? 10 : x<10 ? 9 : x<12 ? 7 : 5;
+                    int depth=x<3 ? 2 : x>=13 ? 5 : 4;
+                    Pixel(x,y-1,shadow);
+                    for(int j=0;j<depth;j++)Pixel(x,y+j,j==0?white:j==1?ice:j==2?blue:facet);
+                    Pixel(x,y+depth,shadow);
+                }
+                Line(3,9,3,white);Line(7,8,3,ice);Line(10,6,2,white);
+                Pixel(1,12,shadow);Pixel(14,8,shadow);Pixel(14,9,shadow);
+                Line(11,10,2,blue);Pixel(6,12,white);Pixel(3,12,facet);
+                Pixel(12,5,Chalk);Pixel(12,6,0xffe48c);
+                if(pose!=0)
+                {
+                    int x=pose+7, y=pose<3 ? 7 : 4;
+                    int span=pose==4 ? 3 : pose==3 ? 2 : 1;
+                    for (int j=-span;j<=span;j++)
+                    {
+                        Pixel(x,y+j,white);
+                        if(Math.Abs(j)<span && x+j<W)Pixel(x+j,y,white);
+                    }
+                    Pixel(x,y,0xfff9be);
+                }
+            }
+            saltSheet=new Texture2D(width,H,TextureFormat.RGBA32,false)
+            {
+                name="The Beating", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                hideFlags=HideFlags.HideAndDontSave
+            };
+            saltSheet.SetPixels32(strip);
+            saltSheet.Apply(false,true);
+            saltFrames=new Sprite[poses];
+            for(int i=0;i<poses;i++)
+            {
+                var frame=Sprite.Create(saltSheet,new Rect(i*W,0,W,H),new Vector2(.5f,.5f),W,0,SpriteMeshType.FullRect);
+                frame.name="High Sun brine "+i;
+                frame.hideFlags=HideFlags.HideAndDontSave;
+                saltFrames[i]=frame;
+            }
+            saltBloom=ScriptableObject.CreateInstance<SeasonalStandTile>();
+            saltBloom.name="Lifted brine crust";
+            saltBloom.flags=UnityEngine.Tilemaps.TileFlags.None;
+            saltBloom.colliderType=Tile.ColliderType.None;
+            saltBloom.hideFlags=HideFlags.HideAndDontSave;
+            saltBloom.sprite=saltFrames[0];
+            saltBloom.speed=7f;
+            saltBloom.breeze=Array.ConvertAll(new[]{0,0,0,0,0,0,0,0,1,2,3,4,5,0},i=>saltFrames[i]);
+            return saltBloom;
         }
 
         void MineralRim()

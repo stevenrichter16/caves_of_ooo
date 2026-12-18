@@ -165,6 +165,7 @@ namespace CavesOfOoo.Rendering
         private bool _fullDirty = true;
         private int _renderedWallLayoutVersion;
         private bool _nativeGeometryFullDirty = true;
+        private bool _groundResetRequired = true;
 
         /// <summary>
         /// Per-cell dirty set for incremental rendering. Encoded as
@@ -667,6 +668,7 @@ namespace CavesOfOoo.Rendering
             _cursorPlayer = null;
             _fullDirty = true;
             _nativeGeometryFullDirty = true;
+            _groundResetRequired = true;
             _dirtyCells.Clear();
             RefreshWaterCache();
 
@@ -800,7 +802,14 @@ namespace CavesOfOoo.Rendering
                 // Only this proven source is a global visibility change with
                 // separately published geometry cells. Unknown/bulk edits recover
                 // all native owners. Never downgrade an earlier full request.
-                if (source != "Move.Player") _nativeGeometryFullDirty = true;
+                if (source != "Move.Player")
+                {
+                    _nativeGeometryFullDirty = true;
+                    // A paid world action can change visibility and geometry.
+                    // Its full pass still checks every floor and final tint.
+                    // Keep any stronger pending request for a clean canvas.
+                    if (source != "World.DeclaredAction") _groundResetRequired = true;
+                }
                 _sidebarRenderer?.Invalidate();
             }
         }
@@ -945,18 +954,12 @@ namespace CavesOfOoo.Rendering
             }
             if (brineRim)
             {
-                // Scraping and local changes already dirty their cells. Only
-                // weather can change the flake through the clock alone.
-                if (previousTick >= 0)
-                {
-                    if (previousTick / RegionalWeather.WindowTicks == tick / RegionalWeather.WindowTicks) return;
-                    var oldRain = RegionalWeather.Current(zone, previousTick, RegionalWeather.PolicyVersion);
-                    var newRain = RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion);
-                    if (oldRain.Valid == newRain.Valid && oldRain.Raining == newRain.Raining) return;
-                }
+                if (previousTick >= 0 && previousTick / RegionalWeather.WindowTicks == tick / RegionalWeather.WindowTicks) return;
                 foreach (var owner in zone.GetReadOnlyEntitiesWithPart<BrineRimStockPart>())
-                    if (zone.GetEntityCell(owner) is { Explored: true, IsVisible: true } cell)
-                        MarkCellDirty(cell, "Dry brine rim appearance");
+                    if (zone.GetEntityCell(owner) is { Explored: true, IsVisible: true } cell
+                        && owner.GetPart<BrineRimStockPart>() is { } rim
+                        && rim.ClockChangesAppearance(zone,previousTick,tick))
+                        MarkCellDirty(cell, "Brine rim weather or season");
                 return;
             }
             if (gleaners)
@@ -1143,6 +1146,7 @@ namespace CavesOfOoo.Rendering
                     _wasPaused = false;
                     _fullDirty = true; // Force full redraw to restore bg/fx layers
                     _nativeGeometryFullDirty = true;
+                    _groundResetRequired = true;
                 }
 
                 // A new wall or an opened gap changes sight well beyond
@@ -1254,7 +1258,8 @@ namespace CavesOfOoo.Rendering
                 // dropped, not restored over the fresh repaint.
                 bool retainedGround = _envSpriteRenderer != null &&
                     _envSpriteRenderer.PrepareWorldRepaint(FlatPixelModeActive && !Paused ? CurrentZone : null,
-                        useTrackedGeometry && !_nativeGeometryFullDirty ? _bgTilemap : null);
+                        useTrackedGeometry && !_groundResetRequired ? _bgTilemap : null);
+                _groundResetRequired = false;
                 PerformanceDiagnostics.RecordTilemapClear();
                 if (_bgTilemap != null && !retainedGround)
                 {
@@ -2295,6 +2300,7 @@ namespace CavesOfOoo.Rendering
                 // write. Repaint existing marks once on loss and recovery.
                 _tileStateNativeVisible = nativeMarks;
                 _fullDirty = true;
+                _groundResetRequired = true;
             }
             _worldFxCoordinator?.SetNativeSurface(_village3DPresenter?.ActiveSurface ?? _spawnRing3DPresenter?.ActiveSurface);
             _fellingScenePresenter?.SetPresentationVisible(worldVisible && !ring);

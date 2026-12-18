@@ -190,6 +190,92 @@ namespace CavesOfOoo.Tests
             Assert.That(memory.ForegroundTile, Is.Not.SameAs(dry.ForegroundTile).And.Not.SameAs(spent.ForegroundTile));
         }
 
+        const string PeelLabel = "Peel loose brine crust";
+        const int SeasonTicks = RegionalWeather.WindowTicks * RegionalWeather.WindowsPerSeason;
+        int DryWindow(int season) => Enumerable.Range(0,RegionalWeather.WindowsPerSeason)
+            .Select(i=>season*SeasonTicks+i*RegionalWeather.WindowTicks)
+            .First(t=>!RegionalWeather.Current(Zone,t,RegionalWeather.PolicyVersion).Raining);
+
+        InventoryAction[] Peels() => CellMenu(X,RimY).Where(row=>!row.IsDisabled && row.Display==PeelLabel).ToArray();
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FullPackExplainsEitherLayerAndReopensAfterMakingOnePoundOfRoom(bool highSun)
+        {
+            EnterRim();
+            Carry("Scraper");
+            AdvanceTo(DryWindow(highSun ? 1 : 0),false);
+            var old = highSun ? Peels().Single() : ScrapeRows().Single();
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            Assert.False(ChooseRow(old,X,RimY));
+            var blocked = CellMenu(X,RimY).Single(row=>row.Display==(highSun ? PeelLabel : ScrapeLabel));
+            Assert.True(blocked.IsDisabled);
+            StringAssert.Contains("1 lb",blocked.DisabledReason);
+            Assert.That(PackedCrust,Is.Zero);
+            Assert.False(Rim.GetPart<BrineRimStockPart>().Spent);
+            Pack.MaxWeight++;
+            Assert.True(ChooseRow(highSun ? Peels().Single() : ScrapeRows().Single(),X,RimY));
+            Assert.AreEqual(1,PackedCrust);
+        }
+
+        [Test]
+        public void HighSunLiftsOneThinLayerByHandThenTheHardLayerNeedsTheScraper()
+        {
+            var manager=EnterRim();
+            AdvanceTo(Fair,false);
+            Assert.IsEmpty(Peels());
+            AdvanceTo(DryWindow(1),false);
+            var peel=Peels().Single();
+            Assert.AreEqual(ActionTime.OneAction,peel.Time);
+            Assert.True(ChooseRow(peel,X,RimY));
+            Assert.False(ChooseRow(peel,X,RimY));
+            Assert.IsEmpty(Peels());
+            Assert.IsEmpty(ScrapeRows());
+            Assert.AreEqual(1,PackedCrust);
+            Assert.False(Rim.GetPart<BrineRimStockPart>().Spent);
+            Assert.AreEqual(90,NativePool.GetPart<LiquidPoolPart>().Volume);
+            var saved=HotbarSaveFixture.RoundTrip(GameSessionState.Capture("loose","test",manager,Clock,Actor));
+            var restored=saved.ZoneManager.GetZone(Site).GetCell(X,RimY).Objects.Single(e=>e.BlueprintName=="SaltCrust");
+            var part=restored.GetPart<BrineRimStockPart>();
+            Assert.True(part.Peeled);
+            Assert.False(part.Spent);
+        }
+
+        [Test]
+        public void TakingThePlateEarlySpendsTheWholeSourceAndNeitherLayerRenews()
+        {
+            EnterRim();
+            Carry("Scraper");
+            AdvanceTo(Fair,false);
+            Assert.True(ChooseRow(ScrapeRows().Single(),X,RimY));
+            AdvanceTo(DryWindow(1),false);
+            Assert.IsEmpty(Peels());
+            Assert.IsEmpty(ScrapeRows());
+            Assert.AreEqual(1,PackedCrust);
+        }
+
+        [Test]
+        public void ALooseLayerCannotBeFarmedOrTakenFromAnExpiredMenu()
+        {
+            EnterRim();
+            Carry("Scraper");
+            AdvanceTo(DryWindow(1),false);
+            var row=Peels().Single();
+            Assert.IsEmpty(ScrapeRows());
+            AdvanceTo(DryWindow(2),false);
+            Assert.False(ChooseRow(row,X,RimY));
+            Assert.IsEmpty(Peels());
+            Assert.AreEqual(0,PackedCrust);
+            AdvanceTo(DryWindow(5),false);
+            Assert.True(ChooseRow(Peels().Single(),X,RimY));
+            AdvanceTo(DryWindow(9),false);
+            Assert.IsEmpty(Peels());
+            Assert.True(ChooseRow(ScrapeRows().Single(),X,RimY));
+            Assert.AreEqual(2,PackedCrust);
+            Assert.True(Rim.GetPart<BrineRimStockPart>().Spent);
+            Assert.AreEqual(90,NativePool.GetPart<LiquidPoolPart>().Volume);
+        }
+
         [Test]
         public void TheRimGivesOnePackUnitWithoutDrawingThePoolAndStaysSpentAfterSave()
         {

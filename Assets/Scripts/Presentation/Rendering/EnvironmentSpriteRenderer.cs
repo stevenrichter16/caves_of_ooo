@@ -1237,9 +1237,9 @@ namespace CavesOfOoo.Rendering
 
         // Only the immediately following, exhaustive paint of the same map can
         // reuse the two privately owned layers. The caller may also keep the
-        // shared floor on a walking pass if we return true. Always renew
+        // shared floor on a move or declared action if we return true. Always renew
         // visibility, claims, lighting and actor hooks.
-        internal bool PrepareWorldRepaint(Zone next, Tilemap walkingGround=null)
+        internal bool PrepareWorldRepaint(Zone next, Tilemap priorGround=null)
         {
             _reuseSurfaceLayers = next != null && RenderingEnabled && FlatPixelGreyboxEnabled
                 && SurfaceReliefActive && _activeFog.Tracks(next)
@@ -1253,9 +1253,9 @@ namespace CavesOfOoo.Rendering
             if (!IsInitialized) return false;
             if (!_reuseSurfaceLayers && _claims.Count > 0) _overlayTilemap.ClearAllTiles();
             _claims.Clear();
-            // Movement can change visibility anywhere. Revalidate the entire
+            // Movement and actions can change visibility anywhere. Revalidate the entire
             // surface but keep matching floors through the shared base pass.
-            if (_reuseSurfaceLayers && walkingGround && walkingGround==_bgTilemap && _bgClaims.Count!=0)
+            if (_reuseSurfaceLayers && priorGround && priorGround==_bgTilemap && _bgClaims.Count!=0)
                 return true;
             _bgClaims.Clear();
             return false;

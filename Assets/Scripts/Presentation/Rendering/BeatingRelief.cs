@@ -82,6 +82,9 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             Fog.Dispose();
+            if (saltFrames != null) foreach (var frame in saltFrames) Release(frame);
+            Release(saltBloom);
+            Release(saltSheet);
             foreach (var tile in tiles)
                 if (tile) { Release(tile.sprite); Release(tile); }
             Release(page);Release(crossings);Release(encampments);Release(frontier);Release(retreat);
@@ -305,7 +308,11 @@ namespace CavesOfOoo.Rendering
             if(e.BlueprintName==BrineRimStockPart.Ground && !flat.NativeForeground
                 && e.HasPart<BrineRimStockPart>() && FlatPixelBeatingMaterialsCatalog.OrdinaryGround(e)
                 && FieldOpportunityAppearance.TryGet(zone,e,out var state,out _))
-                return state switch { ':'=>Get(RimFrame(0)),'*'=>Get(RimFrame(1)),'-'=>Get(RimFrame(2)),_=>null };
+                return state switch
+                {
+                    ':'=>Get(RimFrame(0)), '*'=>Get(RimFrame(1)), '-'=>Get(RimFrame(2)),
+                    '+'=>LiftedSalt(), _=>null
+                };
             if (outlying && Remnant(zone,x,y,flat,r) is Tile relic) return relic;
             if (counter || vault) return FrontierBody(zone,x,y,flat,r);
             if (camp) return GuestBody(zone,x,y,flat,r);
@@ -443,7 +450,7 @@ namespace CavesOfOoo.Rendering
             if (!t || !t.sprite || t==tiles[Hood]) return color;
             if(t==tiles[Flame])return Color.white;
             var source=t.sprite.texture;
-            return source==page || source==crossings || source==encampments || source==frontier || source==retreat ? color*light : color;
+            return source==page || source==saltSheet || source==crossings || source==encampments || source==frontier || source==retreat ? color*light : color;
         }
     }
 }

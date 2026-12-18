@@ -41,6 +41,34 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(tile,p.GroundAt(X,Y));
         }
 
+        [TestCase(Lens)] [TestCase(SoddenDistrictPlan.WorksZoneID)]
+        public void DeclaredHarvestRevalidatesFloorsWithoutThrowingAwayUnchangedRuns(string id)
+        {
+            zone=Attach(id);
+            for(int i=1;i<48;i++)Add(id==Lens?"Sand":"Grass",i,Y);
+            using var p=new Paint(world,zone);p.Step();
+            var tile=p.GroundAt(X,Y);
+            var ground=(UnityEngine.Tilemaps.Tilemap)Read(p.Renderer,"_bgTilemap");
+            var at=new Vector3Int(X,Zone.Height-1-Y,0);
+            ground.SetColor(at,Color.magenta);
+            ground.SetTransformMatrix(at,Matrix4x4.Scale(new Vector3(.5f,.5f,1)));
+            var other=zone.GetCell(X+1,Y);
+            var neighbour=p.GroundAt(X+1,Y);
+            Assert.True(neighbour);
+            other.IsVisible=other.Explored=false;
+            EnvironmentSpriteRenderer.Perf.Reset();
+            p.Renderer.MarkDirty("World.DeclaredAction");p.Step();
+            Assert.AreEqual(1,EnvironmentSpriteRenderer.Perf.FullPasses);
+            Assert.AreSame(tile,p.GroundAt(X,Y));
+            Assert.AreNotEqual(Color.magenta,ground.GetColor(at));
+            Assert.AreEqual(Matrix4x4.identity,ground.GetTransformMatrix(at));
+            Assert.AreNotSame(neighbour,p.GroundAt(X+1,Y));
+            Assert.GreaterOrEqual(EnvironmentSpriteRenderer.Perf.ReusedSurfaceTiles,45);
+            other.IsVisible=other.Explored=true;
+            p.Renderer.MarkDirty("Unknown");p.Renderer.MarkDirty("World.DeclaredAction");p.Step();
+            Assert.AreSame(neighbour,p.GroundAt(X+1,Y));
+        }
+
         [Test] public void OuterFlatsLocalLightEndsAtFogOrColdAsh()
         {
             zone=Attach(OpenPan);Add("Sand");Add("Sand",X+1,Y);
@@ -493,6 +521,24 @@ namespace CavesOfOoo.Tests
                 Assert.True(DryArt(wet));Assert.AreNotSame(dry,wet);
                 ticks.SetValue(clock,2400);p.Step();
                 Assert.True(stock.IsWorkable(zone));
+                Assert.AreSame(dry,p.At(x,y));
+                // Dry to dry across a season boundary must lift the layer even
+                // when the weather did not change. In memory only the ground remains.
+                int sun=RegionalWeather.WindowsPerSeason*RegionalWeather.WindowTicks;
+                ticks.SetValue(clock,sun);p.Step();
+                var lifted=p.At(x,y);
+                Assert.True(DryArt(lifted));
+                Assert.AreNotSame(dry,lifted);
+                var motion=new UnityEngine.Tilemaps.TileAnimationData();
+                Assert.True(lifted.GetTileAnimationData(default,null,ref motion));
+                Assert.AreEqual(6,motion.animatedSprites.Distinct().Count());
+                EnvironmentSpriteRenderer.Perf.Reset();
+                ticks.SetValue(clock,sun+1);p.Step();
+                Assert.AreSame(lifted,p.At(x,y));
+                Assert.Zero(EnvironmentSpriteRenderer.Perf.CellsResolved);
+                cell.IsVisible=false;p.Dirty(x,y);p.Step();
+                Assert.False(DryArt(p.At(x,y)));
+                cell.IsVisible=true;stock.Peeled=true;p.Dirty(x,y);p.Step();
                 Assert.AreSame(dry,p.At(x,y));
                 cell.IsVisible=false;p.Dirty(x,y);p.Step();
                 Assert.AreNotSame(dry,p.At(x,y));
