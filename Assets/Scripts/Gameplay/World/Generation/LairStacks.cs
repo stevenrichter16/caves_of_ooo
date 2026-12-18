@@ -148,6 +148,12 @@ namespace CavesOfOoo.Core
         /// <summary>Read-only derived provenance for presentation. This neither
         /// initializes/adopts a ledger nor inspects mutable gameplay owners.</summary>
         internal static bool IsCommittedFloor(OverworldZoneManager manager, Zone zone, BiomeType biome)
+            => IsCommittedLevel(manager, zone, biome, surface: false);
+
+        internal static bool IsCommittedSurface(OverworldZoneManager manager, Zone zone, BiomeType biome)
+            => IsCommittedLevel(manager, zone, biome, surface: true);
+
+        private static bool IsCommittedLevel(OverworldZoneManager manager, Zone zone, BiomeType biome, bool surface)
         {
             return manager != null && zone != null
                 && CommittedFloors.TryGetValue(zone, out var source)
@@ -157,7 +163,8 @@ namespace CavesOfOoo.Core
                 && Ledgers.TryGetValue(manager, out var ledger) && ReferenceEquals(ledger, source.Ledger)
                 && ledger.Records.TryGetValue(source.SurfaceID, out var record)
                 && !record.Legacy && record.Biome == biome
-                && source.Depth > 0 && source.Depth <= record.FinalDepth
+                && (surface ? source.Depth == 0 && source.SurfaceID == zone.ZoneID
+                            : source.Depth > 0 && source.Depth <= record.FinalDepth)
                 && (record.GeneratedMask & (1 << source.Depth)) != 0;
         }
 

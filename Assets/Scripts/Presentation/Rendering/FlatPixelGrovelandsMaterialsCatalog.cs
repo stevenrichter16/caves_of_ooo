@@ -95,8 +95,12 @@ namespace CavesOfOoo.Rendering
             if (map?.Tiles == null || map.POIs == null
                 || map.Tiles.GetLength(0) != WorldMap.Width || map.Tiles.GetLength(1) != WorldMap.Height
                 || map.POIs.GetLength(0) != WorldMap.Width || map.POIs.GetLength(1) != WorldMap.Height) return false;
-            return map.GetBiome(point.x, point.y) == BiomeType.Grovelands && map.GetPOI(point.x, point.y) == null
-                && !LairStacks.HasSavedColumn(manager, zone.ZoneID);
+            if (map.GetBiome(point.x, point.y) != BiomeType.Grovelands) return false;
+            var poi = map.GetPOI(point.x, point.y);
+            // A generated lair replaces the layout, but its entrance still uses native surface materials.
+            // A label or a saved claim alone cannot establish which graph is on screen.
+            if (poi == null) return !LairStacks.HasSavedColumn(manager, zone.ZoneID);
+            return poi.Type == POIType.Lair && LairStacks.IsCommittedSurface(manager, zone, BiomeType.Grovelands);
         }
         /// <summary>Existing static memory authority only; no live state or
         /// hidden adjacency. Vine uses the isolated frame, never inferred joins.</summary>

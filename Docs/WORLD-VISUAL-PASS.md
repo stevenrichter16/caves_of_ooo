@@ -144,3 +144,10 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - (6,5) has two broken arcs with a way behind the growth. (6,4) has an open aisle, a readable sign approach and a separate camp. Drew water, read the note, fought a snake and took a harvest and honeycomb. Found an actual speaker at (4,7) and spoke from the bank while a snake crossed the water.
 - Seed 65 now has 24/400 surface addresses sampled, 21/43 Grovelands. Eight new controlled arrivals at (0,5), (1,7), (4,7), (0,3), (0,2), (1,0), (2,0) and (7,0). The last group exposed two stair sites with missing artwork at (1,0) and (7,0). Check their entrances separately before Composting Field.
 - 626 Unity checks passed. Four private cold loads matched, including an old grove. Idle frames stayed quiet. More material was drawn on entry and on movement, with all 2,000 cells still checked. Keep full paints, log and hulk readability on the list.
+
+## Grovelands lair entrances • surface only
+
+[Both rooms, foreground walk and Continue](Verification/WorldVisualPass/GroveEntrances/README.md)
+
+- Seed 65 (1,0) and (7,0) have their native grass, vine walls and fog back. These are two of the already sampled addresses, so counts stay at 24/400 and 21/43 Grovelands. Same steps, actors, stair positions and older save. No descent coverage yet. Entering a room cost more than drawing text. Idle stayed at zero.
+- Give the stairs a proper silhouette next. The green arrow disappears into the grass. Then compare a cross aisle with a working square at Composting Field, including a trip across the beds. The broader check turned up six failures in regional peat and hazard expectations. Keep these visible until resolved.
