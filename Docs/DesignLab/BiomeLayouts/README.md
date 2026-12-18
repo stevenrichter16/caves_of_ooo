@@ -1,10 +1,12 @@
 # Six first sketches on the 80 × 25 grid
 
+See [two directions for each of the 31 surface layout types](CHUNK-TYPES.md). These six drawings illustrate the starting ideas.
+
 These are level design diagrams. Production layouts should grow from local terrain, exits and legal placement rules. Do not paste the diagrams into the generator. Letters on the illustrations identify areas for discussion. They would not be drawn in the game.
 
 The light strips are ordinary approaches. Duckboards appear as wood. Red tufts sit near pink fungi, grain runs in ochre rows, mire is deep green, and raised stone or sand has a darker lip. In the Overwrit the road turns back along the populated rim.
 
-The plain grids below retain the positions for future comparisons. The origin is the upper left. On these sketches, a four-directional flood from the west reaches each of the other three edges and comes within two steps of every label. This is a drawing check. Live targeting, sight, movement, legal exits, turns while loaded and actual enemy pursuit still need to be checked in generated areas.
+Fruiting Wall is now playable in newly generated wilderness. The other five arrangements are proposals. The plain grids below retain the positions for future comparisons. The origin is the upper left. On these sketches, a four-directional flood from the west reaches each of the other three edges and comes within two steps of every label. This is a drawing check. Live targeting, sight, movement, legal exits, turns while loaded and actual enemy pursuit still need to be checked in generated areas.
 
 | Mark | Meaning |
 | --- | --- |
@@ -17,6 +19,8 @@ The plain grids below retain the positions for future comparisons. The origin is
 ![Grovelands and Spread](plan-1.png)
 
 ## Grovelands • Fruiting Wall
+
+You spot a hollow log beyond a bend in the mushrooms. Walk around to see what else is there, break a shortcut through the wall, or put that same corner between you and a pursuer. [See the generated version and the chase](../../Verification/WorldVisualPass/FruitingBends/README.md).
 
 A  The long shelf (20,7)  ·  B  Breakable corner (39,13)  ·  C  Sheltered log (62,17)
 
@@ -49,6 +53,8 @@ TTTTTTT.T......Tffffffffff......==.f...........T.f....u.f......T.TTTT.TTTTTTTT..
 ```
 
 ## Spread • The field turn
+
+Follow the harvest. A basket sits where the cut rows end. A gap in the hedge opens onto the space where a cart can turn. Come in from the road and those clues lead you back to the crops. If something guards the gap, go around the far end of the hedge.
 
 A  Cut rows (20,6)  ·  B  Loading turn (33,13)  ·  C  Open flank (59,9)
 
@@ -84,6 +90,8 @@ TTTT.TTTT.............................==..............TTTTTTTTTTTTT.TT.T.TTT.T..
 
 ## Sodden • Peat cuts
 
+One landing still looks busy. Walk farther along the planks and the old cut has filled with reeds. The strip of dry peat between them gives you a second way across if a frog is waiting on the boards.
+
 A  Peat landing (14,11)  ·  B  Dry crossing (38,13)  ·  C  Old cut (60,9)
 
 ```text
@@ -115,6 +123,8 @@ ddddddddddddddddddddddddddddddddd.....==........................~~~~~~~~~~~~~~..
 ```
 
 ## Beating • The caravan stop
+
+You see two columns across a long stretch of open sand. Close up, the broken courtyard makes sense as a place caravans once stopped for water. Cross the open gap to check the cistern or circle behind the wall for a safer look.
 
 A  Broken court (21,10)  ·  B  Cistern (45,8)  ·  C  Open approach (65,14)
 
@@ -150,6 +160,8 @@ sssssssssss......wwwwwwwwww.....==....w........wr...........r...................
 
 ## Stump • Buttress ridge
 
+Use the grain of the giant wood to find your way. The ridges split just enough to show a mineral seam. If something follows you in while you mine, the long way around the ridge leads back out.
+
 A  Split ridge (17,10)  ·  B  Mineral seam (39,8)  ·  C  Long return (61,15)
 
 ```text
@@ -181,6 +193,8 @@ A  Split ridge (17,10)  ·  B  Mineral seam (39,8)  ·  C  Long return (61,15)
 ```
 
 ## Overwrit • Pilgrimage rim
+
+The road turns away. The plants and roadside clutter end together. That sudden emptiness tells you where you are. You can stay on the road or leave it to see what lies beyond.
 
 A  Quiet ground (23,12)  ·  B  Last growth (52,9)  ·  C  Road turns (66,13)
 

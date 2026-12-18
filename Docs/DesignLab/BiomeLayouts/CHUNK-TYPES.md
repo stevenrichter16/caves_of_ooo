@@ -1,0 +1,76 @@
+# What changes from one chunk to the next
+
+December 18 • [Six illustrated starting points](README.md) · [Regional intent and lore](../BIOME-LAYOUTS.md) · [Playtest log](../../WORLD-VISUAL-PASS.md)
+
+Two questions for every new area. **How would you describe the way back? What would you do differently if you entered from the other side?** Keep the answer visible at walking scale, including after the player has emptied a container or harvested a plant.
+
+The game already distinguishes [27 surface formations](../../../Assets/Scripts/Gameplay/World/Generation/Formation.cs) across five biomes and [four Overwrit layouts](../../../Assets/Scripts/Gameplay/World/Generation/OverwritCompositionPlan.cs). They are the design queue. Count unique types once, regardless of weighting. The Stump uses elevation and the Overwrit uses its neighbors. Named places, caves and local events need their own checks.
+
+**Status of this redesign** • [Tendril Fen](../../Verification/WorldVisualPass/FenBasins/README.md) and [Fruiting Wall](../../Verification/WorldVisualPass/FruitingBends/README.md) have playable first passes. All other rows are design directions. Each pair suggests two ways the same kind of place could work. Only report a variant as built after checking its real layout. A different choice of route, sightline or working position is worth more than moving the same arrangement two tiles left.
+
+## Grovelands
+
+| Chunk type | One way it could look | Another way it could play | What to try |
+|---|---|---|---|
+| TendrilFen | Smaller pools give two speakers separate dry banks. Red growth marks the first approach. | A fork in the old channel puts the working bank between the arms, with a steam vent on the far branch if one forms. | Reach a speaker from dry land, then leave by a different bank while being chased. |
+| FruitingWall | The mushrooms curl around a log. Cut through or keep the bend for cover. | Staggered steps give glimpses of the next stretch. Turn around the short end to get behind a pursuer. | Break one corner, then check what the enemy can still see around another. |
+| Grove | Two broken arcs frame a clean seep. A sign faces the outside approach. The camp has its own clearing. | Two uneven groups of columns leave a long aisle to the water and a short side path to the speaker. | Read the sign, talk, fill a vessel and circle outside without entering the middle. |
+| CompostingField | One cross aisle cuts low ordered rows. A basket at the working end faces a bed interrupted by fallen wood. | Two rows end early around a bare work square. Scrub has swallowed the far end of the oldest row. | Cross the beds, bypass a shambler and keep buried finds concealed. |
+
+## Spread
+
+| Chunk type | One way it could look | Another way it could play | What to try |
+|---|---|---|---|
+| Hedgerow | Two fields share a narrow gate. A second opening near the outer ditch serves the far field. | A long hedge wraps a corner. The entrance is hidden from the road until you pass the end. | Lose a pursuer at the turn, then walk the exposed outside route with a load. |
+| FieldStrips | Short rows, a basket and a gap in the hedge lead to a place to turn a cart. | Two sets of rows feed opposite ends of one long loading lane. The middle stays clear. | Trace a crop to the road with a full pack and approach the second field from behind. |
+| OldRoad | A straight stone stretch passes an abandoned field entrance. Paving fades as the entrance narrows. | A wide pull-off with two openings rejoins the same road beyond a small grove. | Stay in sight for speed or leave the road to pass a threat. |
+| FlowerMeadow | Two bands of flowers part around a bare rise. The gap points to a lone tree. | One broad sweep of flowers follows the edge of a clearing. A smaller drift marks a sheltered way out. | Harvest one drift, check the remaining landmark and watch what can actually block a shot. |
+| Fallow | Old rows fade into scrub from one end. The last straight strip leads back to the old gate. | A thicket fills the center of an abandoned enclosure. The only clear ground forms a rough loop. | Follow a row back out, then circle an enemy using the thicket. |
+| RiverMeadow | Reeds line a bend except for one broad fishing bank with quiet ground behind it. | A grassy spur divides a shallow inlet into two casting spots. A longer route stays back from the edge. | Try casting and filling from both banks, and retreat without stepping into water. |
+
+Keep the [Spread's existing combinations](../../../Assets/Scripts/Gameplay/World/Generation/SpreadExplorationPlan.cs) in the test rotation. Check ordinary ground, offset lanes, broken enclosures and bank crossings where valid. A road spill, occupied bank or working kitchen needs its own accessible space. Preserve the actual supplies, customers, ownership and return paths.
+
+## Sodden
+
+| Chunk type | One way it could look | Another way it could play | What to try |
+|---|---|---|---|
+| OpenMire | A chain of grassy islands leads toward one broad dry resting place. | The chain forks early. Short exposed hops and a wide outer bank meet at the exit. | Read the dry route before committing. Try backing away from a frog. |
+| PeatCuts | A busy landing faces parallel flooded trenches. The far end of the oldest cut is full of reeds. | Cuts enter from opposite sides, leaving a strip of peat with room to carry a load past the water. | Collect timber by the landing and get off the boards if the direct route is blocked. |
+| ReedMaze | Channels braid around a central reed bed. A gap through it gives one long view across the maze. | Two short channels end at different depths. A side opening lets you double back before the blind end. | Compare the view through reeds with actual sight and find an exit during pursuit. |
+| DrownedCopse | A line of dead trunks continues through shallow water to a hump of dry ground. | Two clumps of standing dead wood frame a broad flooded space. The outer edge remains open. | Use the trunks to judge distance and check which ones block pursuit. |
+| Causeway | One long boardwalk crosses uninterrupted water. A widened landing gives room to pass. | A bend follows the end of a peat bank. Step onto the bank to let trouble pass, then rejoin the same boards. | Travel both directions under load. Keep the character of a single crossing. |
+| BogFace | A long cut shows the layers of peat. One dry footpath runs under it and turns out at the end. | Two faces meet at an angle. A break between them leads up to an open working shelf. | Reach an exposed find without revealing buried ones. Check the escape around the face. |
+
+## Beating
+
+| Chunk type | One way it could look | Another way it could play | What to try |
+|---|---|---|---|
+| SaltPan | A broad exposed floor ends in a pale line of salt. | Two outcrops sit far apart on the rim, leaving a long empty crossing between them. | Spot danger across the pan, then decide whether to reach the second vein. |
+| RuinField | A sunken street opens into a broken court. One standing corner conceals the second entrance. | Two short streets meet across a roofless block. Gaps in the walls let you cross the block. | Sight down a street, duck into a doorway, then check actual shade. |
+| DuneBelt | Nearly straight crests overlap, leaving a single notch framing a rock. | Shorter terraces end in sequence. Going around the first reveals a longer sheltered hollow. | Find a way out without mistaking the flat sand for a ledge. |
+| CaravanRoad | Two columns mark an old stop. A gap in the court gives a view of the cistern if present. | A stopping place lies beside the lane behind a low wall. Both ends open back onto the road. | Approach from the exposed side and the shaded side. Check the water before relying on it. |
+| WindBarrens | Rocks shelter a crescent of dry brush. A clear strip cuts the fuel short. | Two broken rock lines point downwind. The windward face is bare and the lee side thick with brush. | Check sight, fire spread and the bare retreat when the brush burns. |
+| BrineLens | A shallow arc of crust marks the old waterline. The remaining pool sits off center. | A tongue of firm sand reaches between two lobes of brine. The long outside path stays dry. | Examine the liquid, approach a deposit and turn back with the load. |
+
+## Stump
+
+| Chunk type | One way it could look | Another way it could play | What to try |
+|---|---|---|---|
+| CascadeGorge | A shelf overlooks the first spray pool. Smaller pools spread toward the drop. | A narrow wet throat opens onto a wide lower shelf with a dry path behind the shoulder. | Reach the descent and the water separately. Check that local creatures can leave their pools. |
+| Grainfield | Long parallel ridges have one staggered break. A vein lies across the grain. | One continuous channel runs beside two short ribs. The second opening gives a way back across. | Travel with the grain, then cross it. Keep the mountain's grain direction consistent. |
+| ButtressRidge | Two massive roots part to show a mineral seam and join the slope below it. | A large root splits into shorter spurs. A walk along the outside passes each pocket in turn. | Mine, then leave by a different route when something blocks the gap. |
+| SummitScrub | One bare dome anchors the skyline. Water-holding plants cluster on its sheltered side. | Two smaller domes leave an exposed saddle. A low pocket at either end holds scrub. | Approach a tank plant without disturbing the other pocket and test the view after taking water. |
+| RimForest | A narrow strip of trees follows a crack and opens at the rim. | A break in the canopy frames the exposed crossing. A second strip follows the sheltered side. | Walk out of the trees into clear ground and compare visibility in cloud. |
+
+## Overwrit
+
+| Chunk type | One way it could look | Another way it could play | What to try |
+|---|---|---|---|
+| PilgrimageRim | The road bends along the inhabited side. A bench and marker sit where pilgrims would turn. | The last resting place lies before the turn. Beyond it the walk opens into quiet ground. | Approach from either side and leave the special gathering at (4,12) intact. |
+| GreenRim | Growth follows the neighboring grove up to an abrupt end. | Two uneven clumps on the living side open a broad sightline into the quiet. | Check the transition from the green side and on returning through fog. |
+| DryRim | Thin growth follows the line of the last dry shoulder on the neighboring side. | One small fan of regrowth stops short of a broad bare approach. | Read where the dry country ends without adding a sign, ruin or reward. |
+| Blank | Enter from a rim and let the last ordinary landmark disappear behind you. | Enter from another quiet chunk and keep the uninterrupted surface. Vary the approach only. | Preserve the silence, rare existing traces, legible actors and exits. Keep explanations out of the landscape. |
+
+## How to decide a pass is ready
+
+Start with the current game, local lore and a second address or seed. Sketch two arrangements around real approaches, then compare at ordinary zoom. Use the actual objects that rolled. Leave an optional feature out if it would close a path or require new stock. Check what is still recognizable after harvest, a fight, a destroyed wall or a return in different light. Keep old visited layouts. Record the variant, what happened on foot, the most visible remaining weakness and the cost of drawing the change. Count unique formations, individual map addresses and special sites separately.

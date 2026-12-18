@@ -322,37 +322,38 @@ namespace CavesOfOoo.Core
             }
         }
 
-        /// <summary>Rubble: short dense lines of vertical growth —
-        /// harvest country. Solid walls in broken segments, so the
-        /// repair earns its keep.</summary>
+        /// <summary>Broad returns and smaller spurs in wilderness. The
+        /// standalone formation keeps its original lines of growth.</summary>
         private void FruitingWall(Zone zone, EntityFactory factory, System.Random rng)
         {
-            // Look-pass tuning: 7-10 lines at 85% survived forest
-            // rejection as thin scatter, not "dense vertical growth".
-            // More lines, fuller shelves.
             var placed = new List<Entity>();
-            int lines = Plan == null ? 10 + rng.Next(4) : Plan.BedCount * 3;
-            for (int l = 0; l < lines; l++)
+            if (Plan?.Wall is FruitingWallPlan wall)
             {
-                int x = 5 + rng.Next(Zone.Width - 10);
-                int y0 = 2 + rng.Next(Zone.Height - 12);
-                int len = 4 + rng.Next(5);
-                if (Plan != null)
+                for (int y=0; y<Zone.Height; y++)
+                for (int x=0; x<Zone.Width; x++)
+                    if (wall.Reserved(x,y)) zone.GenReservedCells.Add((x,y));
+                foreach (var p in wall.Shelves)
+                    if (IsOpenGround(zone,p.x,p.y) &&
+                        BuilderSpawn.TryPlace(zone,factory,"FruitingBody",p.x,p.y) is Entity body)
+                        placed.Add(body);
+            }
+            else
+            {
+                int lines = 10 + rng.Next(4);
+                for (int l=0; l<lines; l++)
                 {
-                    var bed = Plan.GetBed(l / 3);
-                    x = bed.X + (l % 3) * 4;
-                    y0 = bed.Y;
-                    len = bed.Height - (l % 2);
-                }
-                for (int y = y0; y < y0 + len && y < Zone.Height - 2; y++)
-                {
-                    if (!IsOpenGround(zone, x, y)) continue;
-                    if ((Plan?.IsApproach(x,y) ?? false) || rng.Next(100) >= 90) continue;   // broken shelves
-                    var body = BuilderSpawn.TryPlace(zone, factory, "FruitingBody", x, y);
-                    if (body != null) placed.Add(body);
+                    int x=5+rng.Next(Zone.Width-10);
+                    int y0=2+rng.Next(Zone.Height-12);
+                    int len=4+rng.Next(5);
+                    for (int y=y0; y<y0+len && y<Zone.Height-2; y++)
+                    {
+                        if (!IsOpenGround(zone,x,y) || rng.Next(100)>=90) continue;
+                        var body=BuilderSpawn.TryPlace(zone,factory,"FruitingBody",x,y);
+                        if (body!=null) placed.Add(body);
+                    }
                 }
             }
-            EnsureAllReachable(zone, placed);
+            EnsureAllReachable(zone,placed);
         }
 
         /// <summary>Ordered rows of the half-taken-back. The rows are

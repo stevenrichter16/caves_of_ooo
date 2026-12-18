@@ -268,7 +268,9 @@ namespace CavesOfOoo.Core
                     if (zoneID == WovenDollZoneID)
                         return CreateWovenDollPipeline(tier);
                     var grove = CreateGrovelandsPipeline(tier, composed: true, zoneID: zoneID);
-                    grove.AddBuilder(new BloomFrontBuilder { KeepApproaches=FormationSelector.For(biome,zoneID)==Formation.TendrilFen });
+                    grove.AddBuilder(new BloomFrontBuilder {
+                        KeepApproaches=FormationSelector.For(biome,zoneID) is Formation.TendrilFen or Formation.FruitingWall
+                    });
                     return WithWaysites(grove, biome, tier, zoneID);
                 }
                 case BiomeType.Overwrit:
@@ -860,12 +862,15 @@ namespace CavesOfOoo.Core
             }
             var composition = new GrovelandsCompositionBuilder(WorldSeed);
             // Defer the lookup until the terrain pass has made this seed's plan.
-            var pipeline = FormationSelector.For(BiomeType.Grovelands,zoneID)==Formation.TendrilFen
-                ? CreateSurfacePipeline(BiomeType.Grovelands,tier,composition,
+            var pipeline = FormationSelector.For(BiomeType.Grovelands,zoneID) switch
+            {
+                Formation.TendrilFen => CreateSurfacePipeline(BiomeType.Grovelands,tier,composition,
                     preference:(name,cell)=>composition.Plan.Fen.Preference(name,cell),
-                    firstPatch:()=>composition.Plan.Fen.SignatureHazard,
-                    habitat:(name,cell)=>composition.Plan.Fen.Habitat(name,cell))
-                : CreateSurfacePipeline(BiomeType.Grovelands,tier,composition);
+                    firstPatch:()=>composition.Plan.Fen.SignatureHazard),
+                Formation.FruitingWall => CreateSurfacePipeline(BiomeType.Grovelands,tier,composition,
+                    preference:(name,cell)=>composition.Plan.Wall.Preference(name,cell)),
+                _ => CreateSurfacePipeline(BiomeType.Grovelands,tier,composition)
+            };
             pipeline.AddBuilder(new GrovelandsFormationBuilder { Composition = composition });
             return pipeline;
         }
@@ -959,7 +964,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         private ZoneGenerationPipeline CreateSurfacePipeline(
             BiomeType biome, int tier, IZoneBuilder terrain, System.Func<string,Cell,int> preference=null,
-            System.Func<string> firstPatch=null, System.Func<string,Cell,bool> habitat=null)
+            System.Func<string> firstPatch=null)
         {
             var pipeline = new ZoneGenerationPipeline();
             pipeline.AddBuilder(terrain);
@@ -971,12 +976,14 @@ namespace CavesOfOoo.Core
             pipeline.AddBuilder(new HazardTerrainBuilder(biome) { PlacementScore=preference, FirstPatch=firstPatch });
             pipeline.AddBuilder(new ContainerBuilder(biome, tier,
                 ContainerPlacementService.ZoneKind.Wilderness) { PlacementScore=preference });
-            pipeline.AddBuilder(new PopulationBuilder(
-                PopulationTable.GetBiomeTable(biome, tier))
-            {
-                HabitatFilter = habitat ?? StumpFaunaHabitat.Allows,
-                RecordNativePlacement = terrain is SoddenCompositionBuilder ? MireFieldSites.RecordResident : null
-            });
+            var table = PopulationTable.GetBiomeTable(biome, tier);
+            pipeline.AddBuilder(terrain is GrovelandsCompositionBuilder grove
+                ? grove.CreatePopulation(table)
+                : new PopulationBuilder(table)
+                {
+                    HabitatFilter = StumpFaunaHabitat.Allows,
+                    RecordNativePlacement = terrain is SoddenCompositionBuilder ? MireFieldSites.RecordResident : null
+                });
             pipeline.AddBuilder(new TradeStockBuilder(SettlementManager));
             // The heavy things the drag verb exists for. Sparse by design —
             // see HaulablePropBuilder.

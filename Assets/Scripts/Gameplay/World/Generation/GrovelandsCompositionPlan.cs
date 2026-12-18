@@ -20,6 +20,9 @@ namespace CavesOfOoo.Core
         TendrilFenPlan fen;
         internal TendrilFenPlan Fen => Formation==Formation.TendrilFen
             ? fen ??= new TendrilFenPlan(this) : null;
+        FruitingWallPlan wall;
+        internal FruitingWallPlan Wall => Formation==Formation.FruitingWall
+            ? wall ??= new FruitingWallPlan(this) : null;
         private readonly Bed[] beds;
         private readonly bool mirror;
         private readonly int copseShift;
@@ -84,7 +87,7 @@ namespace CavesOfOoo.Core
                 {
                     var b=beds[i];beds[i]=new Bed(Zone.Width-b.X-b.Width,b.Y,b.Width,b.Height,b.Stage);
                 }
-            if(Formation==Formation.CompostingField || Formation==Formation.FruitingWall)
+            if(Formation==Formation.CompostingField)
                 foreach(var bed in beds)
                     for(int x=bed.X-1;x<=bed.X+bed.Width;x++)
                         for(int y=bed.Y-1;y<=bed.Y+bed.Height;y++)
@@ -113,6 +116,7 @@ namespace CavesOfOoo.Core
         public bool IsReserved(int x,int y)
         {
             if(!InBounds(x,y))return false;
+            if(Wall!=null)return Wall.Reserved(x,y) || (IsOpening(x,y) && Wall.Distance(x,y)>2);
             if(Fen==null)return IsApproach(x,y)||IsOpening(x,y);
             // The three banks replace the generic side clearings. Keep a
             // quiet patch at the heart and the shared cross-zone approaches.

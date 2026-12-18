@@ -46,6 +46,8 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 
 ## Review queue
 
+[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first two fresh layout passes cover Tendril Fen and Fruiting Wall. The remaining proposals need their own comparisons.
+
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
 - **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Walk Morrowfast and Cinderhold from the surveyed arrivals. Keep the orchard shade, vine gaps and usable water clear.
 - **Sodden**. Recheck vine runs, boardwalk joins, peat edges, shallow pools and rainy settlement silhouettes.
@@ -126,3 +128,11 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 ### December 18 • Next surface layouts
 
 [Six placement studies](DesignLab/BiomeLayouts/README.md) accompany [the region plan](DesignLab/BIOME-LAYOUTS.md). They illustrate one distinct family in each biome. The diagram check reaches all four edges and comes within two steps of each annotated place on each grid. These count as zero extra played zones. Implement Fruiting Wall next, using the prior (7,4) observation, then compare Grove and Composting Field. Check the resulting shapes in neighboring chunks before porting successful rules to other regions.
+
+### December 18 • Fruiting Wall on foot
+
+[Two neighboring layouts, a breach, a chase and Continue](Verification/WorldVisualPass/FruitingBends/README.md) · [The idea behind each of the six diagrams](DesignLab/BiomeLayouts/README.md)
+
+- New wilderness walls at (7,4) and (7,5) now have sheltered bends and staggered steps respectively. Preserve the through route, leave room to get around stand ends and give hollow logs and mosshulks suitable nearby ground. The seed 65 traveler broke through toward a stocked log and in another trial escaped a mosshulk around the end of a smaller wall. Earlier and changed test saves kept their respective layouts. The final arrival matched the initial (7,4) board. Later wandering varied.
+- Sampling stays at 16/400 surface addresses, including 13/43 Grovelands. No new town coverage. Idle produced zero paints. Walking and full views still check 2,000 cells and were slower in this comparison. The hollow log and the mosshulk need stronger silhouettes.
+- Next, try the two incomplete arcs at the spring grove in (6,5). Keep dry access to the sign, spring and speaker and a separate camp. Compare another grove before committing to the pattern. Follow with the composting field, town approaches and the remaining biomes.
