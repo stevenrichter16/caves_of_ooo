@@ -1,6 +1,6 @@
 # World visuals • December 18 pass
 
-The player returned priority to artwork across the world. Preserve world generation, saves and all working seasonal states. Record actual play and art gaps here. The seasonal gameplay queue is on hold.
+Steven approved new layouts for newly generated chunks, beginning with Tendril Fen. Follow [the biome design plan](DesignLab/BIOME-LAYOUTS.md) for recognizable destinations, useful relationships, combat routes and quiet space. Preserve visited chunks, saves, protected places and working seasonal states. Record actual play and art gaps here. The seasonal gameplay queue is on hold.
 
 ## Scope
 
@@ -114,3 +114,11 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - Counted 16 of 400 surface addresses sampled, including 13 of 43 Grovelands. The two new samples were controlled arrivals at Morrowfast (3,6) and Cinderhold (6,6). Both still show older ground and building shapes, broad empty streets and simpler figures. Cinderhold has an obvious letter near the north side of the crossing. Inspect its owner before replacing it. No town art or layouts changed.
 - Four exploratory alternatives at (7,3), (7,4), (6,5) and (6,2) keep the object counts, water counts and four approaches. These are private arrangements in the running game. World generation is unchanged. Do not count moved props as new playtest coverage. The revised fen, broken shelves and grove merit a closer look. The field still needs a stronger identity.
 - Next, compare Morrowfast and Cinderhold at walking scale, especially roof and wall joins, the approach to each workshop and the difference between residents and fittings. Use distinct local materials. Keep the proposals separate from changes to production art.
+
+### December 18 • The three banks of Tendril Fen
+
+[Generated layouts, two conversations, harvest, combat and Continue](Verification/WorldVisualPass/FenBasins/README.md)
+
+- Fresh wilderness fens share a plan across water, living shelves, vegetation and later object placements. The west and east residents in seed 65 at (7,3) can both be approached on dry ground. A cut through the western shelf let the traveler escape a sari-snake across the pool. At (1,5) the speaker lived on the southern bank and the north held iron. The water and shapes come from the game. No profile or save migration.
+- Existing travel, ownership, harvest, dialogue and combat rules apply. The new player-facing choices come from placement. A clock-controlled wet night kept paths and vents legible. Fresh and old saves retained the two different layouts. Idle caused zero world paints. Closing inventory and entering still do full checks and were costlier in this sample.
+- This revisits two previously sampled addresses. Keep the playtest tally at 16/400, including 13/43 Grovelands. Count generated samples separately. The earlier private mockups for Fruiting Wall, Grove and Composting Field remain proposals. See the biome plan for the next pass.

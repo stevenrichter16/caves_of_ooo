@@ -34,6 +34,8 @@ namespace CavesOfOoo.Core
 
         private readonly BiomeType _biome;
         private readonly bool _underground;
+        internal System.Func<string,Cell,int> PlacementScore;
+        internal System.Func<string> FirstPatch;
 
         /// <summary>Patches attempted per zone, before rolls.</summary>
         private const int MinPatches = 1;
@@ -193,11 +195,43 @@ namespace CavesOfOoo.Core
             for (int p = 0; p < patches; p++)
             {
                 Entry entry = Pick(table, rng);
-                Cell origin = candidates[rng.Next(candidates.Count)];
+                // A local landmark may spend the first ordinary patch on a
+                // native material. Never add a patch or bypass its rules.
+                string signature = p == 0 ? FirstPatch?.Invoke() : null;
+                if (signature != null)
+                    foreach(var option in table)
+                        if(option.Blueprint==signature){entry=option;break;}
+                int start=rng.Next(candidates.Count);
+                Cell origin=candidates[start];
+                if(PlacementScore!=null)
+                {
+                    int best=int.MinValue;
+                    for(int i=0;i<candidates.Count;i++)
+                    {
+                        var option=candidates[(start+i)%candidates.Count];
+                        if(used.Contains((option.X,option.Y)))continue;
+                        int score=PlacementScore(entry.Blueprint,option);
+                        if(score>best) { best=score;origin=option; }
+                    }
+                    if(best==int.MinValue)continue;
+                }
                 if (used.Contains((origin.X, origin.Y))) continue;
 
                 int size = MinPatchCells + rng.Next(MaxPatchCells - MinPatchCells + 1);
+                int before = used.Count;
                 GrowPatch(zone, factory, rng, origin, entry.Blueprint, size, used);
+
+                // A bank often has room along the shore but not across it.
+                // If the first step hit water or cover, spend the second cell
+                // of a landmark patch on a legal neighbour. No extra rolls.
+                if (signature == entry.Blueprint && size > 1 && used.Count == before + 1)
+                {
+                    int x = origin.X, y = origin.Y;
+                    if (!TryPlace(zone, factory, x + 1, y, signature, used) &&
+                        !TryPlace(zone, factory, x - 1, y, signature, used) &&
+                        !TryPlace(zone, factory, x, y + 1, signature, used))
+                        TryPlace(zone, factory, x, y - 1, signature, used);
+                }
 
                 // A conductive pool with somewhere for the charge to go.
                 if (entry.Conductive && rng.Next(100) < ConductorRunPercent)
@@ -269,6 +303,8 @@ namespace CavesOfOoo.Core
             if (cell == null || !IsOpenFloor(cell)) return false;
             if (zone.GenReservedCells != null
                 && zone.GenReservedCells.Contains((x, y))) return false;
+
+            if(PlacementScore!=null && PlacementScore(blueprint,cell)==int.MinValue)return false;
 
             // Ask only for content that exists. EntityFactory LOGS AN
             // ERROR on an unknown blueprint, and Unity's test framework

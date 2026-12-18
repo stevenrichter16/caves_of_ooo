@@ -200,14 +200,54 @@ namespace CavesOfOoo.Core
                 }
         }
 
-        /// <summary>Braid: tendrils tracing old water-veins — sinuous
-        /// permanent water lines with fruiting growth crowding their
-        /// banks, and 1-3 ChoirTendrils seated on the lanes. The
-        /// 37-node dialogue tree has existed since Phase E; this is
-        /// where it finally spawns (the MawToad-in-the-copse pattern:
-        /// the fen GUARANTEES its residents, tables may add more).</summary>
+        /// <summary>Surface fens use a shared plan for water, cover and
+        /// harvests. Only seat the resident tendrils once the dry
+        /// approaches have survived the connectivity check.</summary>
+        private void BasinFen(Zone zone,EntityFactory factory,System.Random rng,TendrilFenPlan fen)
+        {
+            var placed=new List<Entity>();
+            for(int x=0;x<Zone.Width;x++)for(int y=0;y<Zone.Height;y++)
+            {
+                if(fen.Protect(x,y))zone.GenReservedCells.Add((x,y));
+                if(fen.Wet(x,y) && IsOpenGround(zone,x,y))
+                    zone.TileState.WriteCoating(x,y,"water",ZoneTileState.Permanent);
+            }
+            foreach(var p in fen.Harvest)
+                if(IsOpenGround(zone,p.x,p.y) &&
+                    BuilderSpawn.TryPlaceOnce(zone,factory,"GroveRedGrowth",p.x,p.y)!=null)
+                    zone.GenReservedCells.Add(p);
+            foreach(var p in fen.Shelves)
+                if(IsOpenGround(zone,p.x,p.y) && BuilderSpawn.TryPlace(zone,factory,"FruitingBody",p.x,p.y) is Entity shelf)
+                    placed.Add(shelf);
+
+            // Keep the original chance of exposing iron, on dry rock at the
+            // water's edge, outside the approach and the harvest.
+            if(rng.Next(100)<30)
+            {
+                int start=rng.Next(Zone.Width*Zone.Height);
+                for(int i=0;i<Zone.Width*Zone.Height;i++)
+                {
+                    int n=(start+i)%(Zone.Width*Zone.Height), x=n%Zone.Width,y=n/Zone.Width;
+                    if(fen.Distance(x,y)!=1 || zone.GenReservedCells.Contains((x,y)) ||
+                        !IsOpenGround(zone,x,y) || zone.GetCell(x,y).Objects.Count!=1)continue;
+                    var vein=BuilderSpawn.TryPlace(zone,factory,"ChoirIronVein",x,y);
+                    if(vein!=null)placed.Add(vein);
+                    break;
+                }
+            }
+            EnsureAllReachable(zone,placed);
+            foreach(var p in fen.Seats)
+                PlaceSolidIfHarmless(zone,factory,"ChoirTendril",p.x,p.y);
+        }
+
         private void TendrilFen(Zone zone, EntityFactory factory, System.Random rng)
         {
+            if(Plan?.Fen is TendrilFenPlan fen)
+            {
+                BasinFen(zone,factory,rng,fen);
+                return;
+            }
+            // Standalone formations and camps keep the unplanned braid.
             var placed = new List<Entity>();
             // W4.1 review: one sine strand is a lane, not the design's
             // BRAID. Two phase-offset strands at different frequencies

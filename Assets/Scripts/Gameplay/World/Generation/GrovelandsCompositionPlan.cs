@@ -15,6 +15,11 @@ namespace CavesOfOoo.Core
         public readonly string Character;
         private readonly bool[,] approaches = new bool[Zone.Width,Zone.Height];
         private readonly bool[,] openings = new bool[Zone.Width,Zone.Height];
+        // Grass shading reads only the approaches. Build the expensive
+        // basin geometry lazily, once per generated fen, never per render.
+        TendrilFenPlan fen;
+        internal TendrilFenPlan Fen => Formation==Formation.TendrilFen
+            ? fen ??= new TendrilFenPlan(this) : null;
         private readonly Bed[] beds;
         private readonly bool mirror;
         private readonly int copseShift;
@@ -105,10 +110,24 @@ namespace CavesOfOoo.Core
         public bool IsApproach(int x,int y) => InBounds(x,y) && approaches[x,y]
             && !(Formation==Formation.Grove && x==FocalX && y==FocalY);
         public bool IsOpening(int x,int y) => InBounds(x,y) && openings[x,y];
-        public bool IsReserved(int x,int y) => IsApproach(x,y)||IsOpening(x,y)
-            || (Formation==Formation.TendrilFen && WaterDistance(x,y)<3);
+        public bool IsReserved(int x,int y)
+        {
+            if(!InBounds(x,y))return false;
+            if(Fen==null)return IsApproach(x,y)||IsOpening(x,y);
+            // The three banks replace the generic side clearings. Keep a
+            // quiet patch at the heart and the shared cross-zone approaches.
+            return IsApproach(x,y) || Fen.Reserved(x,y)
+                || Math.Abs(x-FocalX)<7 && Math.Abs(y-FocalY)<3;
+        }
         public double WaterDistance(int x,int y)
         {
+            if(Fen!=null && InBounds(x,y))
+            {
+                // Cell centers on either side of the wet boundary, using
+                // the same 1.2 cutoff as the original watercourse.
+                int steps=Fen.Distance(x,y);
+                return steps==0 ? 0 : steps+.5;
+            }
             double t=x/(double)(Zone.Width-1);
             double mid=9+Hash(WorldX,WorldY,53)%6;
             double a=mid+Math.Sin(t*Math.PI*2+Seed*.017)*4;

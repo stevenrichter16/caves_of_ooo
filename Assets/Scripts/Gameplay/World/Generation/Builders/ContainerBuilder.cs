@@ -24,6 +24,7 @@ namespace CavesOfOoo.Core
         /// <summary>Opt-in, transient provenance; never serialized or used on revisit.</summary>
         public bool CaptureSourceReceipts;
         public SpreadGenerationReceipt SourceReceipt { get; private set; }
+        internal System.Func<string,Cell,int> PlacementScore;
         private int sourceRevision;
         private readonly BiomeType _biome;
         private readonly int _tier;
@@ -41,7 +42,7 @@ namespace CavesOfOoo.Core
         {
             SourceReceipt = null; int revision = ++sourceRevision;
             var owners = CaptureSourceReceipts ? new List<Entity>() : null;
-            int expected = ContainerPlacementService.Populate(zone, _biome, _tier, _kind, rng, owners, factory);
+            int expected = ContainerPlacementService.Populate(zone, _biome, _tier, _kind, rng, owners, factory, PlacementScore);
             if (owners != null && CaptureSourceReceipts && revision == sourceRevision)
                 SourceReceipt = new SpreadGenerationReceipt(this, zone, factory, revision, owners, expected);
             return true;

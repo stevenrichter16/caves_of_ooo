@@ -1,0 +1,73 @@
+# How to recognize a place on the way back
+
+December 18 • Surface design and implementation order
+
+**Implemented here** • [Tendril Fen in fresh wilderness chunks](../Verification/WorldVisualPass/FenBasins/README.md). Everything below that describes a future arrangement is a design proposal. The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
+
+## What the generator already knows
+
+The [world map](../../Assets/Scripts/Gameplay/World/Map/WorldMapAuthoring.cs) assigns regions, towns and mouths. The [surface pipeline](../../Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs) chooses the builders and the formation. A region can already plan its own approaches, clearings and materials. Subsequent rolls for hazards, storage and inhabitants can lose the relationship between the objects. In one generated fen this left a basket partly submerged, a long empty southern verge and supplies nowhere near the harvest.
+
+Keep the independent rolls for what belongs in the region. Give the passes enough information to agree on **where** it belongs. The order of a player's decisions matters more than a uniform count of things to do. The traveler should be able to describe a place to someone else in a sentence.
+
+1. **At the edge** show a recognizable shape at ordinary zoom. A bend in a line of trees can lead toward a bank even if fog hides the speaker. Never reveal the destination through fog.
+2. **Before committing** leave a quiet stretch of floor. Give enough room to see danger and take another line. A busy side path can be worthwhile while the main route stays easy.
+3. **At the destination** group what belongs together. Ask who put the basket there, where they worked and which tile they stood on. Keep that tile reachable. A hidden cache should remain hidden.
+4. **In a fight** try a retreat and a flank against a real opponent. A physical obstacle can force a turn or be broken. A decorative bush cannot promise protection from arrows. Test movement and line of fire separately.
+5. **On returning** the place should still be recognizable after the player has harvested, broken a wall or taken the valuables. Give that job to the land or building silhouette.
+
+## Grovelands • places where the Choir lives and works
+
+Read the [grove sign](../../Lore/Codex/11_ChoirGroveSign.md) and [Rot Choir](../../Lore/Factions/01_RotChoir.md). The red growth and the invitation to walk anywhere can sit uncomfortably beside one another. A basket by the growth suggests somebody was there. It does not tell you that eating the red is safe or that the basket is yours.
+
+- **Tendril Fen** now has dry tongues at the speaking banks, red stands beside the water and broken hooks of fruiting bodies. Existing hazard rolls can make a hot bank. The quiet road joins the entrances. Speakers, harvests, ore and stock vary. Two sampled fens still have similar triangular silhouettes. Compare more addresses before making this pattern a regional default.
+- **Fruiting Wall (7,4) goes next.** [Mockup](../Verification/WorldVisualPass/GrovelandsLayouts/ribs.png). Put one long return across the line of sight and two shorter, offset elbows on the other side. Leave a bite out of the end nearest the road. Walk around the tip to see the second pocket, cut the short way through or disengage across open ground. Keep the hollow log on the shaded outer curve. Let a mosshulk hold a pocket without controlling both exits. Compare a split crescent and two opposing spurs. Test pursuit through both gaps, a deliberate breach, the new wall ends after damage and a return trip. Give the wall its own silhouette. A fen has islands of fungus, here the fungus defines the walk.
+- **Spring grove (6,5).** [Mockup](../Verification/WorldVisualPass/GrovelandsLayouts/grove.png). Turn the living columns into two incomplete arcs of unequal length. The long arc points to the spring. Let the southern break frame the speaker and the east break frame the sign. Put the red growth beyond the water. Keep room to circle the seep or duck outside the ring. Leave the camp in its own clearing. Check talk, read and fill from the ground.
+- **Composting field (6,2).** [Draft](../Verification/WorldVisualPass/GrovelandsLayouts/bedsview.png). Use dark earth under the unnaturally straight low rows. Run a windbreak down one shoulder. A fallen beam ends an abandoned bed while a basket sits at the head of the working bed. A broad cross aisle and a clear far end give two ways past a shambler. Walk across the bedding to prove it reads as floor. Preserve the buried cache and leave the middle plot quiet.
+- **Cinderhold and Morrowfast.** At Cinderhold, lead from a haul lane through a working yard to the ore buyer. Separate the working face from the public street with a short stack and leave a second walk behind it. Trace the visible letter near the crossing to its owner first. At Morrowfast, survey every working doorway and resident routine before choosing the central landmark. Compare the town's quieter entrance with the industrial yard. Keep service access, ownership, entrances and scheduled paths intact. Protect the Woven Doll clearing at (1,6).
+
+## Spread • trace how the harvest gets home
+
+Read [Sill, Gantry and Tally](../../Lore/History/02_Geography.md) and the [carriage contract](../../Lore/Codex/06_ConcordCarriageContract.md). Start where field strips meet an old road.
+
+- **Field strips and hedgerow.** A hedge ends in a dogleg opening onto a cart-width turning space. Shorten the last rows nearest the turn. A legal sack or basket goes beside the cut ends and a crate at the road end, if rolled. Keep the middle of the turning space empty. An enemy at the gap can be bypassed behind the near hedge or drawn across the open headland. Check harvesting, loading and the walk back under load.
+- **Old road and fallow.** Let a kink in old stone point to an abandoned field entrance. Interrupted paired hedges frame bare soil. Leave the far third open. A walker can see an exposed shortcut and a longer flank. Reflect a second entrance across the road only when there is a neighboring farm to serve.
+- **River meadow and flower meadow.** Let reeds mark an inlet opening onto one clear bank. Pull the blooms into drifts against that bend. Keep a broad unplanted strip for sightlines. Follow the bend to water or go behind the reed belt. Check casting and filling from shore. At Sill line the public approach up with the actual fishing bank.
+
+## Sodden • the shortest crossing and the old work bank
+
+Read [Sumphold and the Drowned Ledger](../../Lore/History/02_Geography.md). Keep the rectangular cut pools and straight faces of raised peat. Flat mire keeps its level shoreline.
+
+- **Peat cuts and causeway.** Two long cuts end at different points. Run a short spur off the duckboards toward a dry working shelf. Cluster loose timber and any legal storage at the head of the cut. The far cut has wet reeds and no active landing. The gap between cuts is a dry retreat around a threat on the boards. Check ordinary travel without forcing a soaking, a loaded crossing, then an actual collection and retreat.
+- **Drowned copse and reed maze.** A line of dead trees enters the mire and reappears at a second patch of high ground. Reed walls break at different depths. Open a sightline diagonally between the breaks. Give a frog the wet margin, never the only arrival cell. Leave open mire between the stands.
+- **Open mire and bog face.** Keep a broad expanse of water. A single offset peat ledge and its dry return identify the shore from either direction. Place the occasional sheltered bank behind the ledge. Leave the protected settlements and buried history to their own builders. No crossing depends on a future boat.
+
+## Beating • recognize a stop from its shade
+
+Use the [Tent-Right oath](../../Lore/Codex/04_TentRightOath.md) and [Wellmeet](../../Lore/History/02_Geography.md). Keep the long views and almost straight sand ledges.
+
+- **Caravan road and ruin field.** Let a broken courtyard face away from the exposed approach. A remaining corner frames an existing cistern. Two separated columns mark the road side. The quiet approach lets a traveler choose the short route through the gap or circle behind the wall. Verify that the approach still reaches the cistern and that actual shade agrees with what the picture promises. Avoid implying a host or safe water at an abandoned stop.
+- **Brine lens and salt pan.** Use a pale salt shelf to interrupt a broad empty pan. Where present, concentrate crust and exposed salt along the retreating waterline. Leave a clean standing tile on the dry side. Keep a broad arc around brine. Test reaching the vein, deciding which liquid to collect and backing out.
+- **Dune belt and wind barrens.** Offset two ledges so a distant notch frames one dry brush cluster or a broken column. The sheltered side offers a turn, the exposed flat offers early warning. Resist adding more objects to a horizon that works.
+
+## Stump • use the grain to find a way up
+
+Read [the geography](../../Lore/History/02_Geography.md) alongside the [band-specific formations](../../Assets/Scripts/Gameplay/World/Generation/Builders/StumpFormationBuilder.cs). Protect the descent and story sites.
+
+- **Buttress ridge and grainfield.** Use two unequal ribs that part before the exit. View an exposed mineral seam from the gap. Give the actual working tile a second way out. Broad bare grain beyond the ribs lets the player judge the next fight. Walk the long return around a ridge after mining.
+- **Cascade gorge.** Spray pools widen toward the drop, with a quiet dry bend where the cascade first comes into view. Cluster water-dependent life by the spray. Keep a dry route behind the stone shoulder and a clear descent approach. Check that local fauna can reach their habitat.
+- **Rim forest and summit scrub.** End the last substantial trees before an open traverse. Use one off-center stone dome as the bearing. Put tank plants in separate rock pockets. Check that the traveler can skirt one pocket without waking or trapping everything in the next. Preserve the summit's isolation.
+
+## Overwrit • steer by what stops
+
+Read [The Overwrit](../../Lore/Design/THE-OVERWRIT.md) and the [mystery ledger](../../Lore/MYSTERY-LEDGER.md). Preserve the difference between the rim and the Blank.
+
+- **Pilgrimage rim.** The bend of the road and the last ordinary roadside furniture should indicate the turn away. Let the last growth follow that curve and then end. Keep two approaches along the inhabited side and an unobstructed sightline into the quiet.
+- **Green and dry rims.** End a hedge abruptly on one, a line of dry stone on the other. Put sparse regrowth against the surviving side. A pair of separated shoulders outside the Blank offers a flank. No message or marker should explain the absence.
+- **Blank.** Keep the smooth field. Test the visibility of subtle existing traces, actors and exits at different light levels. No new cache, encounter or objective to fill the silence.
+
+## Rules for the next implementation
+
+Work on one formation family at a time. Compare two neighbor arrivals before changing generation. Sketch the desired silhouette and the dry positions needed to use each object. Choose from existing legal sites, reserve access, then let the later passes rank legal alternatives. If a relationship cannot fit, omit the optional detail. Never force stock, relocate an occupied container, change ownership or overwrite a protected object. Keep the ordinary fallback when a region supplies no preference.
+
+Check finished chunks across seeds after populations, hazards and waysites. Walk in from more than one direction. Use an object, take a hit or break cover, leave and return. Compare a cold Continue on a changed chunk and on an older save. Measure idle, local changes, full views and fog. Record where two scenes still look too alike. Track towns, cave mouths, interiors and depths separately from surface wilderness. Do not count a design or automated sample as a walked location.

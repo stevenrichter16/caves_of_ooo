@@ -267,8 +267,8 @@ namespace CavesOfOoo.Core
                     // fauna, which belongs.
                     if (zoneID == WovenDollZoneID)
                         return CreateWovenDollPipeline(tier);
-                    var grove = CreateGrovelandsPipeline(tier, composed: true);
-                    grove.AddBuilder(new BloomFrontBuilder());
+                    var grove = CreateGrovelandsPipeline(tier, composed: true, zoneID: zoneID);
+                    grove.AddBuilder(new BloomFrontBuilder { KeepApproaches=FormationSelector.For(biome,zoneID)==Formation.TendrilFen });
                     return WithWaysites(grove, biome, tier, zoneID);
                 }
                 case BiomeType.Overwrit:
@@ -849,7 +849,7 @@ namespace CavesOfOoo.Core
 
         /// <summary>The Grovelands — Choir country. Dense growth with
         /// open cathedral floors between.</summary>
-        private ZoneGenerationPipeline CreateGrovelandsPipeline(int tier = 1, bool composed = false)
+        private ZoneGenerationPipeline CreateGrovelandsPipeline(int tier = 1, bool composed = false, string zoneID = null)
         {
             if (!composed)
             {
@@ -859,7 +859,13 @@ namespace CavesOfOoo.Core
                 return legacy;
             }
             var composition = new GrovelandsCompositionBuilder(WorldSeed);
-            var pipeline = CreateSurfacePipeline(BiomeType.Grovelands, tier, composition);
+            // Defer the lookup until the terrain pass has made this seed's plan.
+            var pipeline = FormationSelector.For(BiomeType.Grovelands,zoneID)==Formation.TendrilFen
+                ? CreateSurfacePipeline(BiomeType.Grovelands,tier,composition,
+                    preference:(name,cell)=>composition.Plan.Fen.Preference(name,cell),
+                    firstPatch:()=>composition.Plan.Fen.SignatureHazard,
+                    habitat:(name,cell)=>composition.Plan.Fen.Habitat(name,cell))
+                : CreateSurfacePipeline(BiomeType.Grovelands,tier,composition);
             pipeline.AddBuilder(new GrovelandsFormationBuilder { Composition = composition });
             return pipeline;
         }
@@ -952,20 +958,23 @@ namespace CavesOfOoo.Core
         /// step with them by omission.
         /// </summary>
         private ZoneGenerationPipeline CreateSurfacePipeline(
-            BiomeType biome, int tier, IZoneBuilder terrain)
+            BiomeType biome, int tier, IZoneBuilder terrain, System.Func<string,Cell,int> preference=null,
+            System.Func<string> firstPatch=null, System.Func<string,Cell,bool> habitat=null)
         {
             var pipeline = new ZoneGenerationPipeline();
             pipeline.AddBuilder(terrain);
             pipeline.AddBuilder(new ConnectivityBuilder());
-            pipeline.AddBuilder(new CaveEntranceBuilder(this));
+            var entrance=new CaveEntranceBuilder(this);
+            if(preference!=null) entrance.PlacementFilter=(zone,cell)=>!zone.GenReservedCells.Contains((cell.X,cell.Y));
+            pipeline.AddBuilder(entrance);
             pipeline.AddBuilder(new LandmarkBuilder(biome, tier));
-            pipeline.AddBuilder(new HazardTerrainBuilder(biome));
+            pipeline.AddBuilder(new HazardTerrainBuilder(biome) { PlacementScore=preference, FirstPatch=firstPatch });
             pipeline.AddBuilder(new ContainerBuilder(biome, tier,
-                ContainerPlacementService.ZoneKind.Wilderness));
+                ContainerPlacementService.ZoneKind.Wilderness) { PlacementScore=preference });
             pipeline.AddBuilder(new PopulationBuilder(
                 PopulationTable.GetBiomeTable(biome, tier))
             {
-                HabitatFilter = StumpFaunaHabitat.Allows,
+                HabitatFilter = habitat ?? StumpFaunaHabitat.Allows,
                 RecordNativePlacement = terrain is SoddenCompositionBuilder ? MireFieldSites.RecordResident : null
             });
             pipeline.AddBuilder(new TradeStockBuilder(SettlementManager));

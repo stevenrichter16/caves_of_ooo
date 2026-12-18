@@ -40,6 +40,7 @@ namespace CavesOfOoo.Core
     {
         public string Name => "BloomFront";
         public int Priority => 4300;
+        internal bool KeepApproaches;
 
         /// <summary>Percent of wilderness Grovelands zones the front
         /// holds. Low: a front is a place you talk about finding.</summary>
@@ -101,7 +102,7 @@ namespace CavesOfOoo.Core
             {
                 int x = 2 + rng.Next(Zone.Width - 4);
                 int y = 2 + rng.Next(Zone.Height - 4);
-                if (!IsSafeSolidSite(zone, x, y)) continue;
+                if ((KeepApproaches && zone.GenReservedCells.Contains((x,y))) || !IsSafeSolidSite(zone, x, y)) continue;
                 if (BuilderSpawn.TryPlaceOnce(zone, factory, "BloomingFruitingBody", x, y) != null)
                     fruiting++;
             }
@@ -140,7 +141,8 @@ namespace CavesOfOoo.Core
             {
                 int x = 3 + rng.Next(Zone.Width - 6);
                 int y = 3 + rng.Next(Zone.Height - 6);
-                if (!IsSafeSolidSite(zone, x, y)) continue;
+                if ((KeepApproaches && zone.GenReservedCells.Contains((x,y))) || !IsSafeSolidSite(zone, x, y)) continue;
+                if (KeepApproaches && zone.GenReservedCells.Contains((x+1,y)))continue;
                 if (BuilderSpawn.TryPlaceOnce(zone, factory, "SmithAnvil", x, y) == null) continue;
                 BuilderSpawn.TryPlaceOnce(zone, factory, "Warhammer", x + 1, y);
                 workshop = true;

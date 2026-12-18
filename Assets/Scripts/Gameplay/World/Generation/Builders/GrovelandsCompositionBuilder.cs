@@ -20,6 +20,7 @@ namespace CavesOfOoo.Core
             // Reject non-empty input rather than removing somebody else's objects.
             if(zone.EntityCount!=0) return false;
             Plan=GrovelandsCompositionPlan.Create(zone.ZoneID,seed,FormationOverride);
+            var fen=Plan.Fen;
             int trees=0,bushes=0,walls=0;
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)
             {
@@ -30,7 +31,16 @@ namespace CavesOfOoo.Core
                 // Leave boundary rows open so generated neighbors can always meet.
                 if(x<2||y<2||x>=Zone.Width-2||y>=Zone.Height-2)continue;
                 string bp=null;
-                if(growth>.77 && Plan.Roll(x,y,31)<60) { bp="VineWall";walls++; }
+                // The same grove canopy grows in small clumps around the
+                // shelves. The open sides of the clumps are flanking lanes.
+                if(fen!=null && fen.Distance(x,y)<=5)
+                {
+                    int stand=Plan.Roll(x/4,(y+x/4)/3,102);
+                    int roll=Plan.Roll(x,y,103);
+                    if(stand<48 && roll<26) { bp="Tree";trees++; }
+                    else if(stand<55 && roll<51) { bp="Bush";bushes++; }
+                }
+                else if(growth>.77 && Plan.Roll(x,y,31)<60) { bp="VineWall";walls++; }
                 else if(growth>.60 && Plan.Roll(x,y,37)<18) { bp="Tree";trees++; }
                 else if(growth>.49 && Plan.Roll(x,y,41)<10+Plan.Moisture(x,y)*10) { bp="Bush";bushes++; }
                 if(bp!=null && BuilderSpawn.TryPlace(zone,factory,bp,x,y)==null)return false;

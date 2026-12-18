@@ -142,7 +142,8 @@ namespace CavesOfOoo.Core
             => Populate(zone, biome, tier, kind, rng, placedOwners, Factory);
 
         internal static int Populate(Zone zone, BiomeType biome, int tier,
-            ZoneKind kind, System.Random rng, List<Entity> placedOwners, EntityFactory factory)
+            ZoneKind kind, System.Random rng, List<Entity> placedOwners, EntityFactory factory,
+            System.Func<string,Cell,int> placementScore = null)
         {
             if (zone == null || factory == null || rng == null) return 0;
 
@@ -163,8 +164,9 @@ namespace CavesOfOoo.Core
             while (placed < budget && attempts < maxAttempts)
             {
                 attempts++;
-                var cell = candidates[rng.Next(candidates.Count)];
-                if (TooCloseToPlaced(cell, used)) continue;
+                int start=rng.Next(candidates.Count);
+                var cell=candidates[start];
+                if (placementScore==null && TooCloseToPlaced(cell, used)) continue;
 
                 var kindPick = PickKind(pool, rng);
 
@@ -174,6 +176,21 @@ namespace CavesOfOoo.Core
                     && kind != ZoneKind.Village && kind != ZoneKind.Camp
                     && rng.Next(MimicOneIn) == 0;
                 if (isMimic) blueprint = "MimicChest";
+
+                // Only rank already legal sites. Start at the rolled index so
+                // equal scores vary. Never change the stock or container kind.
+                if (placementScore!=null)
+                {
+                    int best=int.MinValue;
+                    for(int i=0;i<candidates.Count;i++)
+                    {
+                        var option=candidates[(start+i)%candidates.Count];
+                        if(TooCloseToPlaced(option,used)) continue;
+                        int score=placementScore(blueprint,option);
+                        if(score>best) { best=score;cell=option; }
+                    }
+                    if(best==int.MinValue)continue;
+                }
 
                 // Like LootStocker: a factory without this container (a partial
                 // test or tool world) skips it instead of logging an error per try.
