@@ -856,7 +856,7 @@ namespace CavesOfOoo.Rendering
             sprite = null; tint = Color.white;
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled) return false;
             if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
-            if (_peatWorks!=null && (sprite=_peatWorks.ResidentPortrait(zone,subject,x,y))!=null) return true;
+            if (_peatWorks!=null && (sprite=_peatWorks.ResidentPortrait(zone,subject,x,y,_flatPixelGreybox))!=null) return true;
             if (DrawingFlats && _activeFog.Tracks(zone) && subject!=null && BeatingRelief.Supports(zone)
                 && _flatPixelGreybox.TryResolvePresentation(zone,x,y,out var plains)
                 && !plains.Remembered && plains.Owner==subject && _beating.Portrait(zone,x,y,plains) is Tile pictured)

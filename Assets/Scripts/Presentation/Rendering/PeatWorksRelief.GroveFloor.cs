@@ -120,7 +120,16 @@ namespace CavesOfOoo.Rendering
                 && FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(bed,zone,zone.GetCell(x,y),x,y)>=0;
         }
 
-        private int? GrovePlant(Zone zone,int x,int y,Entity owner)
+        // Check the actual disclosed body, not its floor or the generator's
+        // planting plan. A cut, an occluder or fog can end a strand.
+        private static bool LiveShelf(Zone zone,int x,int y)
+        {
+            var body=VisibleSource(zone,x,y,"FruitingBody");
+            return body?.BlueprintName=="FruitingBody"
+                && FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(body,zone,zone.GetCell(x,y),x,y)>=0;
+        }
+
+        private int? GrovePlant(Zone zone,int x,int y,Entity owner,bool inWater)
         {
             int v=(Pattern(x,y/3)+3*y)%8;
             switch(owner.BlueprintName)
@@ -129,8 +138,19 @@ namespace CavesOfOoo.Rendering
                     return VineFrame(zone,x,y,owner)-PeatWorksPalette.Hurdle+PeatWorksPalette.Briar;
                 case "Bush":
                     return PeatWorksPalette.Fern+v;
+                case "ChoirTendril":
+                    return PeatWorksPalette.Voice+(inWater ? PeatWorksPalette.VoiceFrames : 0);
+                case "SteamVent":
+                    return PeatWorksPalette.FenVent+(v&1);
+                case "ChoirIronVein":
+                    return PeatWorksPalette.Outcrop;
                 case "FruitingBody":
-                    return PeatWorksPalette.Fan+v;
+                    var shelf=owner.GetPart<DestructiblePart>();
+                    int joins=(LiveShelf(zone,x,y-1)?1:0) | (LiveShelf(zone,x+1,y)?2:0)
+                        | (LiveShelf(zone,x,y+1)?4:0) | (LiveShelf(zone,x-1,y)?8:0);
+                    if(shelf.HP<=shelf.MaxHP/2) return PeatWorksPalette.CutShelf+joins;
+                    if(joins==0) return PeatWorksPalette.Fan+v;
+                    return PeatWorksPalette.Braid+16*(Pattern(x,y)&3)+joins;
                 case "CompostRow":
                 case "CompostCache":
                     int ends=(VisibleBed(zone,x-1,y)?1:0) | (VisibleBed(zone,x+1,y)?2:0);

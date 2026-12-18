@@ -550,7 +550,7 @@ namespace CavesOfOoo.Tests
                 WoodlandSurface(dry);
                 long full = EnvironmentSpriteRenderer.Perf.FullPasses;
                 FenWater(); string state = zone.TileState.ToSaveString(); paint.Step(); NativeFenWater(mask: 15);
-                NativeTile(paint.GroundAt(X,Y), WaterGround); Assert.IsNull(paint.At(X,Y)); Assert.IsNull(paint.Mark);
+                AssertFenFloor(paint,15); Assert.IsNull(paint.At(X,Y)); Assert.IsNull(paint.Mark);
                 Assert.AreSame(grass, View().Owner); Assert.AreEqual(state, zone.TileState.ToSaveString());
                 Assert.True(zone.TileState.RemoveCoating(X,Y,"water")); paint.Step(); NoFenWater();
                 NativeTile(View().GroundTile,CurrentGroundResource);
@@ -568,7 +568,7 @@ namespace CavesOfOoo.Tests
                 Assert.True(world.TryGetPresentationSubjectSprite(zone, owner, X,Y,out var portrait,out _));
                 FenWater(); var wet = NativeFenWater(); Assert.AreSame(owner, wet.Owner); Assert.AreSame(dry.ForegroundTile, wet.ForegroundTile);
                 Assert.AreEqual(dry.BlocksMovement, wet.BlocksMovement); Assert.True(world.TryGetPresentationSubjectSprite(zone, owner,X,Y,out var afterPortrait,out _)); Assert.AreSame(portrait,afterPortrait);
-                paint.Dirty(X,Y); paint.Step(); NativeTile(paint.GroundAt(X,Y),WaterGround); Assert.AreSame(wet.ForegroundTile,paint.At(X,Y)); Assert.IsNull(paint.Mark);
+                paint.Dirty(X,Y); paint.Step(); AssertFenFloor(paint,15); Assert.AreSame(wet.ForegroundTile,paint.At(X,Y)); Assert.IsNull(paint.Mark);
                 Assert.True(zone.RemoveEntity(owner)); NativeFenWater(); Assert.AreSame(grass,View().Owner); Assert.IsNull(View().ForegroundTile);
                 Assert.True(zone.TileState.RemoveCoating(X,Y,"water"));
             }
@@ -620,7 +620,7 @@ namespace CavesOfOoo.Tests
                 if (hazard == "residue") { zone.TileState.AddCharge(X,Y,1); zone.TileState.WriteResidue(X,Y,"grit",3); expected = '"'; }
                 if (hazard == "mist") { zone.TileState.WriteResidue(X,Y,"grit",3); zone.TileState.WriteCloud(X,Y,"veil-mist",3); expected = '\''; }
                 if (hazard == "cloud") { zone.TileState.WriteCloud(X,Y,"smoke",3); expected = '\''; }
-                string before = zone.TileState.ToSaveString(); paint.Step(); NativeFenWater(); NativeTile(paint.GroundAt(X,Y),WaterGround);
+                string before = zone.TileState.ToSaveString(); paint.Step(); NativeFenWater(); AssertFenFloor(paint,15);
                 Assert.AreSame(CP437TilesetGenerator.GetTile(expected),paint.Mark,hazard); Assert.AreEqual(before,zone.TileState.ToSaveString());
             }
         }
@@ -676,7 +676,7 @@ namespace CavesOfOoo.Tests
                 paint.Step(); NativeFenWater(); Assert.AreSame(CP437TilesetGenerator.GetTile('*'),paint.Mark);
                 var cell = zone.GetCell(X,Y); cell.IsVisible = false; paint.Dirty(X,Y); paint.Step(); NoFenWater(); Assert.True(View().Remembered); Assert.IsNull(paint.Mark);
                 cell.Explored = false; paint.Dirty(X,Y); paint.Step(); Assert.False(world.TryResolvePresentation(zone,X,Y,out _)); Assert.IsNull(paint.Mark);
-                cell.Explored = cell.IsVisible = true; paint.Dirty(X,Y); paint.Step(); NativeFenWater(); NativeTile(paint.GroundAt(X,Y),WaterGround); Assert.AreSame(CP437TilesetGenerator.GetTile('*'),paint.Mark);
+                cell.Explored = cell.IsVisible = true; paint.Dirty(X,Y); paint.Step(); NativeFenWater(); AssertFenFloor(paint,15); Assert.AreSame(CP437TilesetGenerator.GetTile('*'),paint.Mark);
             }
         }
         [Test] public void FenWater_PublicNeighborWritesRefreshSubmittedBanksWithoutAFullZonePass()
@@ -684,9 +684,9 @@ namespace CavesOfOoo.Tests
             Add("Grass"); FenWater();
             using (var paint = new Paint(world,zone))
             {
-                paint.Step(); NativeFenWater(mask: 15); Assert.AreEqual(15*16,paint.GroundAt(X,Y).sprite.rect.x); long full = EnvironmentSpriteRenderer.Perf.FullPasses;
-                FenWater(X+1,Y); paint.Step(); NativeFenWater(mask: 13); Assert.AreEqual(13*16,paint.GroundAt(X,Y).sprite.rect.x);
-                Assert.True(zone.TileState.RemoveCoating(X+1,Y,"water")); paint.Step(); NativeFenWater(mask: 15); Assert.AreEqual(15*16,paint.GroundAt(X,Y).sprite.rect.x);
+                paint.Step(); NativeFenWater(mask: 15); AssertFenFloor(paint,15); long full = EnvironmentSpriteRenderer.Perf.FullPasses;
+                FenWater(X+1,Y); paint.Step(); NativeFenWater(mask: 13); AssertFenFloor(paint,13);
+                Assert.True(zone.TileState.RemoveCoating(X+1,Y,"water")); paint.Step(); NativeFenWater(mask: 15); AssertFenFloor(paint,15);
                 Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses); Assert.False(paint.FullDirty);
             }
         }
@@ -767,7 +767,7 @@ namespace CavesOfOoo.Tests
                 using(var paint=new Paint(world,zone))
                 {
                     paint.Step();ForestFrame(paint.GroundAt(X,Y),forest);long full=EnvironmentSpriteRenderer.Perf.FullPasses;
-                    FenWater();paint.Step();NativeFenWater(mask:15);NativeTile(paint.GroundAt(X,Y),WaterGround);
+                    FenWater();paint.Step();NativeFenWater(mask:15);AssertFenFloor(paint,15);
                     Assert.AreSame(actor,View().Owner);Assert.AreSame(body,paint.At(X,Y));Assert.IsNull(paint.Mark);
                     zone.TileState.WriteCoating(X,Y,"oil",3);paint.Step();Assert.False(View().LocalGround);Assert.IsNotNull(paint.Mark);
                     Assert.True(zone.TileState.RemoveCoating(X,Y,"oil"));Assert.True(zone.TileState.RemoveCoating(X,Y,"water"));paint.Step();

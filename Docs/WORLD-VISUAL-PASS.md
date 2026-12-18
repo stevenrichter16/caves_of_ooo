@@ -26,8 +26,8 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 01 GgTTTggSSSSSSDDDDDDD
 02 GTTTTTgSSSSSDDDDDDDD
 03 GTTTTTggSSSSSDDDDDDD
-04 GTTTTGgGSSSSSDDDDDDD
-05 GGTTTTGGSSSSSSDDDDDD
+04 GTTTTGggSSSSSDDDDDDD
+05 GgTTTTggSSSSSSDDDDDD
 06 GGGGGGGSSSSSSSSSDDDD
 07 GGGTGGSSSSSSsSSDDDDD
 08 GGGGGSSSSSSSSSSDDDDD
@@ -47,7 +47,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 ## Review queue
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
-- **Grovelands**. Find a Tendril Fen and a Fruiting Wall with the current seed. Check Choir tendrils, iron along the walls, cut vine joins and the wet edge at normal zoom. Then visit Morrowfast and Cinderhold in person. Keep the orchard shade, vine gaps and usable water clear.
+- **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Visit Morrowfast and Cinderhold in person. Keep the orchard shade, vine gaps and usable water clear.
 - **Sodden**. Recheck vine runs, boardwalk joins, peat edges, shallow pools and rainy settlement silhouettes.
 - **Beating**. Recheck sand steps, salt pans, protected sites and sun-bleached paths around camps.
 - **Overwrit**. Use faint traces and restrained contrast while keeping threats legible. Read the lore first.
@@ -96,3 +96,13 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - Replayed the same old save in the foreground. Searched an empty pocket, hit a sari-snake, drank one measure, gathered grove-red, sourmantle and choirwick, and took root and acid from a sundew. The two dry runs agree at all nine shared survey points. The isolated Canopy release still predates this work.
 - 722/722 checks passed. Idle animations needed zero zone paints or fog uploads. Two harvest samples cut writes by about 95% but took slightly longer to paint. Across 40 paints per build on a separate repeated route, the mean changed from 4.91 to 5.32 ms. Keep checking the cost of scanning unchanged cells.
 - Next, (7,3) is a Tendril Fen. Start at (29,10) with the flat teal edge and check tendrils at (20,3) and (61,8). FormationSelector predicts Fruiting Wall at (7,4) and (7,5). Those two are unvisited. Keep the special grove (1,6) separate.
+
+### December 18 • Tendril Fen and Fruiting Wall
+
+[Game captures, performance and limitations](Verification/WorldVisualPass/TendrilFen/README.md)
+
+- Seed 65 now has 14 of 400 surface addresses sampled, including 11 of 43 in the Grovelands. Added (7,4), (1,5), (6,5) and (7,5). Revisited the ford and two speakers in (7,3). The two towns, entrances and deeper floors remain separate visits.
+- The mossy shallow rim follows visible banks on all four sides. The Choir tendril has a fluted throat, ripples on water and roots on soil. Adjacent violet shelves grow along a continuous cord. A gap shows both broken ends. Mineral vents and Choir iron have distinct shapes.
+- In real play, crossed the shallows, spoke to a tendril, fought a sari-snake, broke through shelves and vines, and harvested Choir iron. Reopened a private old save and a second F5 save in the fen. The same 1,520 survey rows survived Continue at the second location. The player's save and the existing Canopy app were left alone.
+- The initial 747 checks passed. A real hit revealed a stale damaged shelf. The follow-up passed 383 overlapping checks. A new strike showed the split at 4 of 8 HP. No zone redraw or fog upload during 508 idle frames beside the speaking tendril. Five circuits measured 4.80 and 4.39 ms average paint time with the same full and local counts. Moving creatures differed. Keep profiling returns from inventory.
+- Next inspect town paths and local workshop and building details at Morrowfast and Cinderhold. Preserve the protected grove at (1,6). Keep alternate layout mockups out of the generator pending review.

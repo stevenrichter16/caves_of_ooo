@@ -247,7 +247,15 @@ namespace CavesOfOoo.Rendering
                 int key=y*Zone.Width+x;
                 if(mendleaf.Count!=0) mendleaf.Remove(key);
                 int slice=leafSlices[key];
-                if(slice==0 && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground)
+                var current=flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water
+                    ? ground as FlatPixelGrovelandsMaterialsCatalog.FenTile : null;
+                if(current is not null)
+                {
+                    ground=At(current.DryEdges==15 && front && flat.NativeForeground
+                        && flat.Owner?.BlueprintName=="GroveSeep"
+                        ? PeatWorksPalette.WetRim : PeatWorksPalette.FenWater(current.DryEdges,x,y));
+                }
+                else if(slice==0 && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground)
                     GroveGround(zone,x,y,flat.GroundTile,ref ground);
                 if(slice>0 && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground
                     && zone.TileState.Get(x,y) is not { IsEmpty:false })
@@ -264,13 +272,9 @@ namespace CavesOfOoo.Rendering
                     if(slice<=6 && (!front || slice==5))return;
                 }
                 if (front && flat.Owner!=null && (flat.NativeForeground || GroveProp(flat.Owner))
-                    && GrovePlant(zone,x,y,flat.Owner) is int body)
+                    && GrovePlant(zone,x,y,flat.Owner,current is not null) is int body)
                 {
                     if(flat.Owner.BlueprintName=="MendleafPlant") mendleaf.Add(key);
-                    if(flat.Owner.BlueprintName=="GroveSeep" && flat.LocalGround
-                        && flat.GroundKind==FlatPixelGreyboxGround.Water
-                        && Frame(ground,earthSheet,out int banks) && banks==15)
-                        ground=At(PeatWorksPalette.WetRim);
                     if(flat.Owner.BlueprintName is "SourmantleCrop" or "ChoirwickCrop"
                         && zone.TileState.Get(x,y) is not { IsEmpty:false }
                         && flat.GroundKind is FlatPixelGreyboxGround.WetSoil or FlatPixelGreyboxGround.DrySoil)
@@ -568,7 +572,7 @@ namespace CavesOfOoo.Rendering
             if ((uint)x >= Zone.Width || (uint)y >= Zone.Height) return (Source.None, 0f);
             ref var entry = ref sources[y * Zone.Width + x];
             if (entry.kind != Source.Unknown) return entry;
-            var owner = VisibleSource(zone,x,y);
+            var owner = VisibleSource(zone,x,y,grove ? "Tree" : null);
             if (owner != null)
             {
                 if (grove)
@@ -655,13 +659,14 @@ namespace CavesOfOoo.Rendering
             return false;
         }
 
-        internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y)
+        internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y,FlatPixelGreyboxCatalog catalog)
         {
             if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
             if (grove && zone.ZoneID==gladeID && FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)
-                && (GroveProp(owner)
-                    || FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(owner,zone,zone.GetCell(x,y),x,y)>=0)
-                && GrovePlant(zone,x,y,owner) is int plant) return At(plant).sprite;
+                && catalog.TryResolvePresentation(zone,x,y,out var subject)
+                && !subject.Remembered && subject.Owner==owner && (subject.NativeForeground || GroveProp(owner))
+                && GrovePlant(zone,x,y,owner,subject.GroundTile is FlatPixelGrovelandsMaterialsCatalog.FenTile) is int plant)
+                return At(plant).sprite;
             if (FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone))
             {
                 if ((owner.BlueprintName is "BrinePool" or "PeatBog") && FieldPool(zone,x,y,owner) is int pool)
@@ -702,14 +707,19 @@ namespace CavesOfOoo.Rendering
         }
 
         // The last equal layer wins just as in the catalog.
-        internal static Entity VisibleSource(Zone zone, int x, int y)
+        internal static Entity VisibleSource(Zone zone, int x, int y, string requireBlueprint=null)
         {
             var cell = zone.GetCell(x, y);
             if (cell == null || !cell.IsVisible || !cell.Explored || cell.ParentZone != zone
                 || cell.X != x || cell.Y != y) return null;
+            // Only reject a sole occupant. For piles, a higher layer can hide
+            // a perfectly valid candidate. Resolve that case exactly as usual.
+            var occupants=cell.Occupants;
+            if (requireBlueprint!=null && occupants.Count==1 && occupants[0]?.BlueprintName!=requireBlueprint)
+                return null;
             Entity top = null;
             int layer = int.MinValue;
-            foreach (var candidate in cell.Occupants)
+            foreach (var candidate in occupants)
             {
                 if (!FlatPixelFallbackCatalog.CurrentOwner(zone, cell, candidate, out var render)
                     || render.RenderLayer < layer) continue;

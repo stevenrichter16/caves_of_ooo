@@ -80,9 +80,9 @@ namespace CavesOfOoo.Rendering
             if (selector == null) return;
             materials = Frames(atlas14, FrameCount, "materials"); sill = Frames(sill24, 24, "forest");
             vegetation = Frames(vegetation4, 4, "tree"); opening = Frames(opening10, 10, "bush");
-            water = Frames(water21, 21, "water");
+            water = Frames(water21, 21, "water", bankMasks:true);
             forest = Frames(forest4, 4, "forest floor");
-            fenSurface = Frames(optionalFenSurface, 128, "quiet Fen water");
+            fenSurface = Frames(optionalFenSurface, 128, "quiet Fen water", bankMasks:true);
             mucilage = Frames(optionalMucilage, 4, "mirror mucilage");
         }
         public static bool IsSupportedZone(Zone zone)
@@ -478,7 +478,14 @@ namespace CavesOfOoo.Rendering
             value ^= value >> 16; value = unchecked(value * 0x7feb352du); value ^= value >> 15;
             return (value & 15u) < 12u ? 0 : 1 + (int)((value >> 4) % 3u);
         }
-        static Tile[] Frames(Texture2D texture, int count, string group)
+        // Preserve the disclosed NESW edges on the original source tile. The
+        // painter never has to sample the texture or query neighbors again.
+        internal sealed class FenTile : Tile
+        {
+            internal int DryEdges;
+        }
+
+        static Tile[] Frames(Texture2D texture, int count, string group, bool bankMasks=false)
         {
             if (texture == null || texture.width != count * Width || texture.height != Height) return null;
             var tiles = new Tile[count];
@@ -487,7 +494,9 @@ namespace CavesOfOoo.Rendering
                 var sprite = Sprite.Create(texture, new Rect(i * Width, 0, Width, Height),
                     new Vector2(.5f, .5f), Width, 0, SpriteMeshType.FullRect);
                 sprite.name = "Live16x24 Grovelands " + group + " " + i; sprite.hideFlags = HideFlags.HideAndDontSave;
-                var tile = ScriptableObject.CreateInstance<Tile>(); tile.name = sprite.name;
+                Tile tile = bankMasks ? ScriptableObject.CreateInstance<FenTile>() : ScriptableObject.CreateInstance<Tile>();
+                if (tile is FenTile fen) fen.DryEdges = i & 15;
+                tile.name = sprite.name;
                 tile.hideFlags = HideFlags.HideAndDontSave; tile.sprite = sprite;
                 tile.flags = TileFlags.None; tile.colliderType = Tile.ColliderType.None; tiles[i] = tile;
             }

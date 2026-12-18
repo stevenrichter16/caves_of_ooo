@@ -104,6 +104,11 @@ namespace CavesOfOoo.Core
                 var wallCell = target.HasTag("Wall") ? zone?.GetEntityCell(target) : null;
                 if (wallCell != null)
                     ZoneRenderHooks.MarkCellDirty(wallCell, "Wall damage");
+                // Solid growths such as the fruiting shelf have no Wall tag.
+                // Repaint only the strike that first exposes their split.
+                else if (part.HP <= part.MaxHP / 2 && part.HP + applied > part.MaxHP / 2
+                    && target.HasTag("Vegetation") && target.HasTag("Solid"))
+                    ZoneRenderHooks.MarkCellDirty(zone?.GetEntityCell(target), "Split growth");
 
                 // Only narrate a deliberate blow. This method is also the
                 // per-turn damage path for a burning hedgerow, where

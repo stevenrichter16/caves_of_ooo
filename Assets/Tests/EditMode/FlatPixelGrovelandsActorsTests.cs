@@ -66,6 +66,26 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(new Vector2(1, texture.height / 16f), (Vector2)tile.sprite.bounds.size);
             Assert.AreEqual(Tile.ColliderType.None, tile.colliderType);
         }
+        // The portable body remains the fallback. In the grove a speaker
+        // uses its live fan, and the reader borrows the very same frame.
+        static void NativeSpeaker(Tile tile, ExaminePortrait image)
+        {
+            Assert.AreEqual("Peat Works relief",tile.sprite.texture.name);
+            Assert.AreEqual(new Vector2(8,12),tile.sprite.pivot);
+            Assert.AreEqual(new Vector2(16,24),tile.sprite.rect.size);
+            Assert.AreEqual(16,tile.sprite.pixelsPerUnit);
+            Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);
+            var data=new TileAnimationData();
+            Assert.True(tile.GetTileAnimationData(Vector3Int.zero,null,ref data));
+            Assert.AreEqual(8,data.animatedSprites.Distinct().Count());
+            Assert.AreSame(tile.sprite,data.animatedSprites[0]);
+            var body=tile.sprite.rect;
+            var texture=tile.sprite.texture;
+            Assert.AreSame(texture,image.Texture);
+            Assert.False(image.IsModel);
+            Assert.AreEqual(new Rect(body.x/texture.width,body.y/texture.height,
+                body.width/texture.width,body.height/texture.height),image.Uv);
+        }
         static Type AdapterType()
         { var type = typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.FlatPixelGrovelandsActorsCatalog"); Assert.NotNull(type); return type; }
         delegate bool Query(Entity owner, out Tile tile);
@@ -82,7 +102,7 @@ namespace CavesOfOoo.Tests
         { var result = ExamineDocumentBuilder.BuildWorld(owner, zone, zone.GetEntityCell(owner), viewer); Assert.NotNull(result); Assert.True(ExamineDocumentBuilder.IsCurrentSubject(result)); return result; }
 
         [TestCase("Shambler")] [TestCase("Mosshulk")] [TestCase("ChoirTendril")]
-        public void ExactBodyUsesOriginalGeometryInSubmittedWorldAndAuthorizedReader(string species)
+        public void ExactBodyUsesMatchingGeometryInSubmittedWorldAndAuthorizedReader(string species)
         {
             var owner = Add(species); var player = Add("Player", X - 1, Y); var probe = new RenderProbe(); owner.AddPart(probe);
             var texture = Resource(species); int expectedHeight = species == "Shambler" ? 24 : 16;
@@ -90,9 +110,18 @@ namespace CavesOfOoo.Tests
             var view = View(); Assert.AreSame(owner, view.Owner); Assert.True(view.NativeForeground); Native(view.ForegroundTile, texture);
             using (var paint = new Paint(world, zone)) using (var portraits = Portraits())
             {
-                paint.Step(); Native(paint.At(X, Y), texture); Assert.AreEqual(Color.white, paint.Tint(X, Y)); Assert.AreEqual(Matrix4x4.identity, paint.Transform(X, Y));
+                paint.Step(); Assert.AreEqual(Color.white, paint.Tint(X, Y)); Assert.AreEqual(Matrix4x4.identity, paint.Transform(X, Y));
                 int calls = probe.Renders; var image = portraits.GetPortrait(Document(owner, player), paint.Renderer);
-                Assert.AreSame(texture, image.Texture); Assert.AreEqual(new Rect(0, 0, 1, 1), image.Uv); Assert.False(image.IsModel);
+                if(species=="ChoirTendril")
+                {
+                    NativeSpeaker(paint.At(X,Y),image);
+                    expectedHeight=24;
+                }
+                else
+                {
+                    Native(paint.At(X, Y), texture);
+                    Assert.AreSame(texture, image.Texture); Assert.AreEqual(new Rect(0, 0, 1, 1), image.Uv); Assert.False(image.IsModel);
+                }
                 var rect = AnnouncementUI.MeasurePortraitRect(new Rect(3, 5, 79, 95), image);
                 Assert.Greater(rect.width, 0); Assert.AreEqual(0, rect.width % 16); Assert.AreEqual(rect.width * expectedHeight / 16f, rect.height);
                 Assert.AreEqual(calls, probe.Renders, "Reader queries cannot dispatch Render or advance effects.");
@@ -376,8 +405,12 @@ namespace CavesOfOoo.Tests
                 var remaining = stock.Objects.ToArray(); int changedPurse = TradeSystem.GetDrams(choir);
                 using (var paint = new Paint(world, zone)) using (var portraits = Portraits())
                 {
-                    paint.Step(); Native(paint.At(X, Y), Resource("ChoirTendril"));
-                    for (int i = 0; i < 6; i++) { View(); Assert.AreSame(Resource("ChoirTendril"), portraits.GetPortrait(Document(choir, player), paint.Renderer).Texture); }
+                    paint.Step();
+                    for(int i=0;i<6;i++)
+                    {
+                        Native(View().ForegroundTile,Resource("ChoirTendril"));
+                        NativeSpeaker(paint.At(X,Y),portraits.GetPortrait(Document(choir,player),paint.Renderer));
+                    }
                 }
                 CollectionAssert.AreEqual(remaining, stock.Objects); Assert.AreEqual(changedPurse, TradeSystem.GetDrams(choir));
                 Assert.True(FactionManager.IsHostile(choir, player));
