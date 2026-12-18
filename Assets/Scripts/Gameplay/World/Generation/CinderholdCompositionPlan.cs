@@ -86,7 +86,38 @@ namespace CavesOfOoo.Core
                 AddProfile(FireMossPatch, work.X + work.Width - 2, work.DoorY + 3);
             if (includeWorkshopPorter)
                 AddProfile(WorkshopPorter, work.DoorX + 4, work.DoorY + 2);
+            LayOutHaulLane(work,(seed & 1) != 0);
             AddForestShoulders(rng);
+        }
+        // One workshop crate travels out to the receiving side. Keep the
+        // original stock count, central well and all public/porter approaches.
+        // The open lane runs behind a short freestanding course of stone.
+        private void LayOutHaulLane(Room work, bool north)
+        {
+            int x0 = north ? 45 : 47;
+            int y = north ? 8 : 15;
+            int boxX = north ? x0 - 1 : x0 + 3;
+            for (int x = x0 - 1; x <= x0 + 3; x++)
+                if (reserved[x,y] || !CanRoute(x,y)) return;
+
+            if (north)
+            {
+                Route(42,6,48,6,false);
+                Route(48,6,48,11,false);
+            }
+            else
+            {
+                Route(44,14,44,16,false);
+                Route(44,16,53,16,false);
+                Route(53,16,53,14,false);
+            }
+            for (int x=x0; x<x0+3; x++) Place("SandstoneWall",x,y);
+            int oldX=work.X+work.Width-3, oldY=work.Y+work.Height-3;
+            if (objects[oldX,oldY]=="Crate")
+            {
+                objects[oldX,oldY]=null;
+                Place("Crate",boxX,y);
+            }
         }
         private void AddRoom(string role,int x,int y,int width,int height,int offset,bool south)
         {

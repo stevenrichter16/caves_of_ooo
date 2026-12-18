@@ -159,6 +159,16 @@ namespace CavesOfOoo.Rendering
                 if (surface==SeenTerrain.CaveBasin) return 32+Connections(x,y,surface);
                 return 0;
             }
+            if (district==CinderholdCompositionPlan.ZoneID)
+            {
+                switch (surface)
+                {
+                    case SeenTerrain.Grass: return PeatWorksPalette.ShoulderFrame(x,y);
+                    case SeenTerrain.StoneFloor: return PeatWorksPalette.CastFloor+(PeatWorksRelief.Pattern(x,y)&3);
+                    case SeenTerrain.QuayRoad: return PeatWorksPalette.HaulFrame(x,y);
+                    case SeenTerrain.Sandstone: return PeatWorksPalette.Ashlar(x,y,Connections(x,y,surface));
+                }
+            }
             switch (surface)
             {
                 case SeenTerrain.Yard: return PeatWorksPalette.YardFrame(x,y);

@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
 
         // A saved lair, renamed site or stale zone must keep the original renderer.
         internal static bool Supports(Zone zone)
-            => FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone) || SupportsSodden(zone)
+            => IsIronTown(zone) || FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone) || SupportsSodden(zone)
                 || FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone);
 
         // The Grovelands use the woodland canopy pass. They never draw

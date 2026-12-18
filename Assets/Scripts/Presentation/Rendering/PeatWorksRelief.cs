@@ -117,7 +117,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (fields || grove || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
+            else if (fields || grove || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -138,7 +138,8 @@ namespace CavesOfOoo.Rendering
         private Tile At(int index) => atlas.Get(index);
 
         internal Tile BareSoil(Zone zone,int x,int y)
-            => At(fields ? FieldGrass(x,y) : zone.ZoneID==Ledger ? DigFloor(x,y)
+            => At(zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)
+                : fields ? FieldGrass(x,y) : zone.ZoneID==Ledger ? DigFloor(x,y)
                 : zone.ZoneID==SumpholdCompositionPlan.ZoneID ? PeatWorksPalette.YardFrame(x,y)
                 : PeatWorksPalette.Clearing+Pattern(x,y)%8);
 
@@ -231,6 +232,11 @@ namespace CavesOfOoo.Rendering
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
             ref Tile front, ref Tile detail, out Color detailColor)
         {
+            if (zone.ZoneID==CinderholdCompositionPlan.ZoneID)
+            {
+                PaintIronTown(zone,x,y,flat,ref ground,ref front,ref detail,out detailColor);
+                return;
+            }
             if (fields)
             {
                 detailColor=Color.white;
@@ -579,7 +585,7 @@ namespace CavesOfOoo.Rendering
                     return entry=FlatPixelGrovelandsMaterialsCatalog.HasWoodlandCrown(owner,zone,x,y)
                         && CrownSpace(zone,x,y) && leafSlices[(y-1)*Zone.Width+x] is not (>0 and <=6)
                             ? (Source.Crown,1f) : (Source.None,0f);
-                if ((zone.ZoneID is Ledger or SumpholdCompositionPlan.ZoneID) && owner.BlueprintName=="SandstoneWall"
+                if ((zone.ZoneID is Ledger or SumpholdCompositionPlan.ZoneID or CinderholdCompositionPlan.ZoneID) && owner.BlueprintName=="SandstoneWall"
                     && PlainForm(owner, "#") && FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(owner,x,y)>=0)
                     return entry = (Source.Wall, 1f);
                 if (owner.BlueprintName == "StoneWall" && Native(zone,x,y,owner))
@@ -662,6 +668,8 @@ namespace CavesOfOoo.Rendering
         internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y,FlatPixelGreyboxCatalog catalog)
         {
             if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
+            if (zone.ZoneID==CinderholdCompositionPlan.ZoneID && TownSubject(zone,owner) is int town)
+                return At(town).sprite;
             if (grove && zone.ZoneID==gladeID && FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)
                 && catalog.TryResolvePresentation(zone,x,y,out var subject)
                 && !subject.Remembered && subject.Owner==owner && (subject.NativeForeground || GroveProp(owner))

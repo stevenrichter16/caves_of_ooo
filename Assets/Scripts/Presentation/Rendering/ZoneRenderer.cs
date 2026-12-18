@@ -602,6 +602,7 @@ namespace CavesOfOoo.Rendering
         private void OnDestroy()
         {
             _sillFishing?.Dispose(); _sillFishing = null;
+            ReleaseLoadingStencil();
             _hotbarRenderer?.DisposeLedgerView();
             _rain?.Dispose(); _rain = null;
             _nearbyCues?.Dispose(); _nearbyCues = null;
@@ -1727,14 +1728,70 @@ namespace CavesOfOoo.Rendering
         private SillFishingArt _sillFishing;
         private static readonly Matrix4x4 FishRingTransform = Matrix4x4.Scale(new Vector3(0.65f, 0.65f, 1f));
 
+        // A painted freight pallet with a downward arrow, on clear grass only.
+        // Shared between both towns. The hazard layer still wins when occupied.
+        private Tile _loadingStencil;
+
+        private Tile LoadingStencil()
+        {
+            if (_loadingStencil) return _loadingStencil;
+            var pixels = new Color32[16 * 24];
+            void Brush(int x, int y, int width, Color32 ink)
+            {
+                for (int i = 0; i < width; i++) pixels[(23 - y) * 16 + x + i] = ink;
+            }
+            var edge = new Color32(56, 42, 29, 240);
+            var paint = new Color32(255, 213, 105, 255);
+            for (int y = 5; y <= 10; y++) Brush(7, y, 2, paint);
+            for (int i = 0; i < 4; i++)
+            {
+                Brush(4 + i, 10 + i, 8 - 2 * i, edge);
+                Brush(4 + i, 9 + i, 8 - 2 * i, paint);
+            }
+            Brush(2, 16, 12, edge);
+            Brush(2, 15, 12, paint);
+            for (int x = 3; x <= 11; x += 4) Brush(x, 16, 2, paint);
+            var sheet = new Texture2D(16, 24, TextureFormat.RGBA32, false)
+            {
+                name = "Loading stencil", filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave
+            };
+            sheet.SetPixels32(pixels);
+            sheet.Apply(false, true);
+            _loadingStencil = ScriptableObject.CreateInstance<Tile>();
+            _loadingStencil.sprite = Sprite.Create(sheet, new Rect(0, 0, 16, 24),
+                new Vector2(.5f, .5f), 16, 0, SpriteMeshType.FullRect);
+            _loadingStencil.flags = TileFlags.None;
+            _loadingStencil.colliderType = Tile.ColliderType.None;
+            _loadingStencil.hideFlags = _loadingStencil.sprite.hideFlags = HideFlags.HideAndDontSave;
+            return _loadingStencil;
+        }
+
+        private void ReleaseLoadingStencil()
+        {
+            if (!_loadingStencil) return;
+            static void Release(UnityEngine.Object item)
+            {
+                if (Application.isPlaying) Destroy(item);
+                else DestroyImmediate(item);
+            }
+            Release(_loadingStencil.sprite.texture);
+            Release(_loadingStencil.sprite);
+            Release(_loadingStencil);
+            _loadingStencil = null;
+        }
+
         private bool TryPaintLoadingVerge(Vector3Int position, Cell cell)
         {
             if (!CinderholdLoadingVerge.IsMarked(cell) && !MorrowfastContent.IsWestBridgeVerge(cell)) return false;
             foreach (var owner in cell.Occupants)
                 if (!WorldInteractionSystem.IsTerrain(owner)) return false;
-            _tileStateTilemap.SetTile(position, CP437TilesetGenerator.GetTile('+'));
+            bool art = FlatPixelModeActive;
+            _tileStateTilemap.SetTile(position, art ? LoadingStencil() : CP437TilesetGenerator.GetTile('+'));
             _tileStateTilemap.SetTileFlags(position, TileFlags.None);
-            _tileStateTilemap.SetColor(position, new Color(0.91f, 0.77f, 0.48f));
+            _tileStateTilemap.SetColor(position, art
+                ? _lightMap?.ApplyToColor(Color.white, cell.X, cell.Y) ?? Color.white
+                : new Color(0.91f, 0.77f, 0.48f));
             _tileStateTilemap.SetTransformMatrix(position, Matrix4x4.identity);
             return true;
         }

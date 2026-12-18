@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
         internal const int LitFooting = Lamp + 9;
         internal const int Traveler = LitFooting + 1, Toad = Traveler + 1, Snake = Toad + 1;
         internal const int Rig = Snake + 1, FieldCase = Rig + 2, Locker = FieldCase + 2, Strainer = Locker + 1;
-        private const int Count = ((StrandEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((CastEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -109,6 +109,10 @@ namespace CavesOfOoo.Rendering
             else if((index>=Woodland && index<WoodlandEnd && (index<Broadleaf || (index-Broadleaf)%6<3))
                 || (index>=WindEnd && index<WindEnd+TrimStride))
                 tile=WindTile(index);
+            else if (index==HoistWorking || index==ShopForge)
+                tile=GroveMotion(slot,4,index==ShopForge?5f:3f);
+            else if (index==HearthMoss)
+                tile=GroveMotion(slot,3,1.5f);
             else if (index==Voice || index==Voice+VoiceFrames)
                 tile=GroveMotion(slot,VoiceFrames,3f);
             else if (index>=Pillar && index<ColdPillar)
@@ -244,6 +248,7 @@ namespace CavesOfOoo.Rendering
                 DrawUnderstory();
                 DrawFormation();
                 DrawStrand();
+                DrawFoundry();
                 DrawMireRoots();
                 DrawBower();
                 DrawFields();
