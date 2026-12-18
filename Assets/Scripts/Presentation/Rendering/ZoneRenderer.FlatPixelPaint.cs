@@ -68,10 +68,13 @@ namespace CavesOfOoo.Rendering
             _tilemap.SetTransformMatrix(position, Matrix4x4.identity);
             if (_bgTilemap != null)
             {
+                var baseColor = ResolveFlatGroundColor(flat.GroundColor, x, y,
+                    flat.LocalGround || flat.AmbientBackdrop, flat.Remembered);
+                if (_envSpriteRenderer.RetainGround(CurrentZone,_bgTilemap,position,flat.GroundTile,baseColor))
+                    return;
                 _bgTilemap.SetTile(position, flat.GroundTile);
                 _bgTilemap.SetTileFlags(position, TileFlags.None);
-                _bgTilemap.SetColor(position, ResolveFlatGroundColor(flat.GroundColor, x, y,
-                    flat.LocalGround || flat.AmbientBackdrop, flat.Remembered));
+                _bgTilemap.SetColor(position, baseColor);
                 _bgTilemap.SetTransformMatrix(position, Matrix4x4.identity);
             }
         }

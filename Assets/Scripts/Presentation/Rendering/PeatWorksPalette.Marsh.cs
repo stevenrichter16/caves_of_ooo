@@ -41,7 +41,7 @@ namespace CavesOfOoo.Rendering
                 return (upper*(H-v) + lower*v) / (W*H);
             }
 
-            private void Grass(int key)
+            private void Grass(int key, bool bare=false)
             {
                 var turf = dusk ? turfNight : turfDay;
                 for (int y=0;y<H;y++)
@@ -59,6 +59,7 @@ namespace CavesOfOoo.Rendering
                     Span(x,y,1+N(3),turf[light?4:1]);
                     if (i%2==0) Dot(x+1,y-1,turf[light?5:3]);
                 }
+                if (bare) return;
                 int damp = Patch(key,8,12,1);
                 int tufts = damp < -22 ? 1+N(3) : N(10)<3 ? 1 : 0;
                 for (int i=0;i<tufts;i++)

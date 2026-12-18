@@ -340,6 +340,24 @@ namespace CavesOfOoo.Rendering
             return new WorksPaintScope(this);
         }
 
+        // Only the shared dirty pass is guaranteed to submit a fresh
+        // environment layer immediately after the base canvas. Keep the
+        // existing claim when both the displaced base and our tile still
+        // match. PostRender checks the final light, transform and art again.
+        internal bool CanRetainGround(Zone zone)
+            => _collectWorks==zone && _bgClaims.Count!=0 && SurfaceReliefActive && _activeFog.Tracks(zone);
+
+        internal bool RetainGround(Zone zone,Tilemap target,Vector3Int pos,Tile tile,Color color)
+        {
+            if (!CanRetainGround(zone) || target!=_bgTilemap || !_bgClaims.TryGetValue(pos,out var prior))
+                return false;
+            if (prior.MainTile==tile && prior.MainColor==color && target.GetTile(pos)==prior.Written)
+                return true;
+            // Even a color-only change must update the base on release.
+            _bgClaims.Remove(pos);
+            return false;
+        }
+
         private void EndWorksPaint()
         {
             if (_collectWorks == null) return;
@@ -1303,6 +1321,31 @@ namespace CavesOfOoo.Rendering
             Perf.Accumulate(t0);
         }
 
+        // The legacy glyph renderer supplies both black and dark, solid
+        // character backgrounds. Replace only that backing on visible cells
+        // without a material. A custom color on any visible layer wins.
+        private static bool PlainBackdrop(Zone zone,Cell cell,Entity owner)
+        {
+            foreach (var item in cell.Occupants)
+            {
+                var render=item?.GetPart<RenderPart>();
+                if (string.IsNullOrEmpty(render?.BackgroundColor)) continue;
+                if (item!=owner && !FlatPixelFallbackCatalog.CurrentOwner(zone,cell,item,out _)) continue;
+                bool ordinary=item.BlueprintName switch
+                {
+                    "Grass" => FlatPixelSillRiverCatalog.OrdinaryGrass(item),
+                    "VineWall" => FlatPixelSharedVineWallCatalog.Eligible(item),
+                    "Wall" => render.BackgroundColor=="^k" && FlatPixelShallowCavesCatalog.Masonry(item),
+                    "SandstoneWall" => FlatPixelShallowCavesCatalog.DisclosedRock(item),
+                    "LimestoneWall" => FlatPixelLimestoneCavesCatalog.DisclosedRock(item),
+                    "ShaleWall" => FlatPixelShaleCavesCatalog.DisclosedRock(item),
+                    _ => false
+                };
+                if (!ordinary) return false;
+            }
+            return true;
+        }
+
         /// <summary>One cell through every tier — the body of the old
         /// full-scan loop, extracted so the incremental path can run it
         /// per dirty cell. (x, zoneY) are ZONE coordinates; pos is the
@@ -1335,9 +1378,10 @@ namespace CavesOfOoo.Rendering
                     Tile ground = flat.GroundTile, front = flat.ForegroundTile, detail = flat.GroundDecorationTile;
                     Color baseTint = flat.GroundColor;
                     Color canopyTint = Color.white;
-                    bool bare = false;
+                    bool bare = _activeFog!=null && !flat.Remembered && !flat.LocalGround && !flat.AmbientBackdrop
+                        && ground==_flatPixelGreybox.PresentationBackgroundTile && PlainBackdrop(zone,cell,flat.Owner);
                     if (_activeRock!=null)
-                        _activeRock.Paint(zone,x,zoneY,flat,ref ground,ref baseTint,ref front,ref detail);
+                        _activeRock.Paint(zone,x,zoneY,flat,ref ground,ref baseTint,ref front,ref detail,bare);
                     if (_activeFog != null)
                     {
                         if (_activeFog==_caveFog) _activeFog.ObserveCave(x,zoneY,flat);
@@ -1345,8 +1389,11 @@ namespace CavesOfOoo.Rendering
                         else
                         {
                             _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
-                            bare = _peatWorks.BareSoil(zone, x, zoneY, flat, ref ground);
-                            if (bare) baseTint = Color.white;
+                            if (bare && ground==flat.GroundTile)
+                            {
+                                ground = _peatWorks.BareSoil(zone,x,zoneY);
+                                baseTint = Color.white;
+                            }
                         }
                     }
                     bool actorAccepted = !flat.Remembered && front != null

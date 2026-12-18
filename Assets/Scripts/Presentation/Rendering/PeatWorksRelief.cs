@@ -79,6 +79,11 @@ namespace CavesOfOoo.Rendering
         }
 
         private Tile At(int index) => atlas.Get(index);
+
+        internal Tile BareSoil(Zone zone,int x,int y)
+            => At(zone.ZoneID==SumpholdCompositionPlan.ZoneID ? PeatWorksPalette.YardFrame(x,y)
+                : PeatWorksPalette.Clearing+Pattern(x,y)%8);
+
         // The outer two cells are kept free on every map edge for transfer.
         // Run the worn surface through them only where a real lane meets an edge.
         private bool Lane(int x, int y)

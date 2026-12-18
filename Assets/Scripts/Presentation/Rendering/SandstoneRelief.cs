@@ -16,7 +16,8 @@ namespace CavesOfOoo.Rendering
         const int Floor=0, Beds=144, Mason=Beds+WallFrames, Piles=Mason+WallFrames,
             Needle=Piles+8, Up=Needle+3, Down=Up+1, Quartz=Down+1, Traveler=Quartz+2,
             Shadow=Traveler+1, MemoryRock=Shadow+Masks, MemoryFloor=MemoryRock+1,
-            Box=MemoryFloor+1, Cache=Box+1, Vent=Cache+1, Stalker=Vent+2, ExtraFaces=Stalker+1;
+            Box=MemoryFloor+1, Cache=Box+1, Vent=Cache+1, Stalker=Vent+2,
+            Backing=Stalker+1, ExtraFaces=Backing+4;
         const int West=1,East=2,North=4,South=8;
         readonly Texture2D atlas;
         readonly Tile[] frames;
@@ -151,7 +152,7 @@ namespace CavesOfOoo.Rendering
         }
 
         internal void Paint(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
-            ref Tile ground,ref Color tint,ref Tile front,ref Tile detail)
+            ref Tile ground,ref Color tint,ref Tile front,ref Tile detail,bool bare)
         {
             if(flat.Remembered)
             {
@@ -203,6 +204,14 @@ namespace CavesOfOoo.Rendering
                     int shade=Mask(zone,x,y,null);
                     if(shade!=0) detail=Frame(Shadow+shade);
                 }
+            }
+            else if(bare)
+            {
+                // No floor was selected, for example under an electrical
+                // charge. Keep the mark and give it a quieter backing without
+                // the veins, cast shadows or memory of a real floor.
+                ground=Frame(Backing+(Salt(x,y)&3));
+                tint=Color.white;
             }
             if(!bareVent && Body(zone,x,y,flat) is Tile body) front=body;
         }

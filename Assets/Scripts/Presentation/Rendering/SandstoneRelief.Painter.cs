@@ -42,6 +42,12 @@ namespace CavesOfOoo.Rendering
                 for(slot=Floor;slot<Beds;slot++)
                     if(shale) ShaleFloor(slot%12*W,slot/12*H);
                     else if(limestone) Chalk(slot%12*W,slot/12*H); else Silt(slot%12*W,slot/12*H);
+                // Four quiet variants share the local rock's midtones.
+                int tone=shale ? 0x2b3549 : limestone ? 0x374247 : 0x553c36;
+                for(slot=Backing;slot<ExtraFaces;slot++)
+                for(int y=0;y<H;y++)
+                for(int x=0;x<W;x++)
+                    Dot(x,y,C(tone+0x010101*(Salt(slot*W+x/3,y)%6)));
                 DrawCourse(Beds,sheet);
                 DrawCourse(Mason,sheet);
                 if(limestone) DrawCourse(ExtraFaces,sheet);

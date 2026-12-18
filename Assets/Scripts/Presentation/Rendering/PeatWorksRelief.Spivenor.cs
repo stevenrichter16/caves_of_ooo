@@ -19,19 +19,6 @@ namespace CavesOfOoo.Rendering
                 || owner.BlueprintName=="StairsDown" && FlatPixelStumpMaterialsCatalog.OrdinaryWetStair(owner)
                 || FlatPixelSinkholeLipCatalog.Canonical(zone,cell,owner));
 
-        // A cleared cell can have no floor entity. Fill only its default
-        // black backdrop, never a supplied material or a colored effect.
-        internal bool BareSoil(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,ref UnityEngine.Tilemaps.Tile ground)
-        {
-            if (zone.ZoneID!=Spivenor || flat.Remembered || flat.LocalGround || flat.AmbientBackdrop
-                || flat.GroundColor!=UnityEngine.Color.black || zone.TileState.Get(x,y) is { IsEmpty:false })
-                return false;
-            if (flat.Owner!=null && !(flat.NativeForeground && flat.Owner.BlueprintName is "Player" or "Duckboard")
-                && !(flat.Owner.BlueprintName=="SinkholeLip" && RimAt(zone,x,y))) return false;
-            ground=At(PeatWorksPalette.Clearing+Pattern(x,y)%8);
-            return true;
-        }
-
         static int SpireTree(int x,int y) => PeatWorksPalette.SporeTree+6*(Pattern(x,y)%8);
 
         // Keep a whole, shorter tree when a canopy would be visibly sliced

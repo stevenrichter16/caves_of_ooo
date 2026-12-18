@@ -27,13 +27,7 @@ namespace CavesOfOoo.Rendering
                     ThicketTree(i);
                     // Bare, damp soil. No grass blades, path edging or waterline.
                     Start(Clearing+i,58+i);
-                    Rect(0,0,W,H,dusk?0x103a36:0x394e2a);
-                    for(int n=0;n<13;n++)
-                    {
-                        int x=N(15),y=N(23);
-                        Span(x,y,1+N(3),dusk?0x0c3433:0x324826);
-                        if (n<5) Dot(x,y+1,dusk?0x214a3d:0x465833);
-                    }
+                    Grass(58+i,bare:true);
                 }
             }
 

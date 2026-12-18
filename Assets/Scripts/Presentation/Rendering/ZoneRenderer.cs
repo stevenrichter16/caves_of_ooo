@@ -1337,6 +1337,9 @@ namespace CavesOfOoo.Rendering
                     _lightMap = new LightMap();
 
                 PerformanceDiagnostics.RecordZoneRedraw(_dirtyCells.Count);
+                // The shared flat pass always writes, releases or validates
+                // each ground tile, including empty and rejected cells.
+                bool retainGround=FlatPixelModeActive && _envSpriteRenderer.CanRetainGround(CurrentZone);
                 foreach (int key in _dirtyCells)
                 {
                     int x = key % Zone.Width;
@@ -1352,7 +1355,7 @@ namespace CavesOfOoo.Rendering
                     // bg. Ambient water tints self-heal next frame (their
                     // per-frame passes re-create missing tiles). SM7b,
                     // farming audit 2026-07-25.
-                    if (_bgTilemap != null)
+                    if (_bgTilemap != null && (!retainGround || CurrentZone.GetCell(x,y)==null))
                         _bgTilemap.SetTile(new Vector3Int(x, Zone.Height - 1 - y, 0), null);
                     RenderCell(x, y);
                 }
