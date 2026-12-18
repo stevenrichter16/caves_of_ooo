@@ -6,7 +6,7 @@ Two questions for every new area. **How would you describe the way back? What wo
 
 The game already distinguishes [27 surface formations](../../../Assets/Scripts/Gameplay/World/Generation/Formation.cs) across five biomes and [four Overwrit layouts](../../../Assets/Scripts/Gameplay/World/Generation/OverwritCompositionPlan.cs). They are the design queue. Count unique types once, regardless of weighting. The Stump uses elevation and the Overwrit uses its neighbors. Named places, caves and local events need their own checks.
 
-**Status of this redesign** • [Tendril Fen](../../Verification/WorldVisualPass/FenBasins/README.md) and [Fruiting Wall](../../Verification/WorldVisualPass/FruitingBends/README.md) have playable first passes. All other rows are design directions. Each pair suggests two ways the same kind of place could work. Only report a variant as built after checking its real layout. A different choice of route, sightline or working position is worth more than moving the same arrangement two tiles left.
+**Status of this redesign** • [Tendril Fen](../../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../../Verification/WorldVisualPass/FruitingBends/README.md) and [spring Grove](../../Verification/WorldVisualPass/SpringGroves/README.md) have playable first passes. All other rows are design directions. Each pair suggests two ways the same kind of place could work. Only report a variant as built after checking its real layout. A different choice of route, sightline or working position is worth more than moving the same arrangement two tiles left.
 
 ## Grovelands
 

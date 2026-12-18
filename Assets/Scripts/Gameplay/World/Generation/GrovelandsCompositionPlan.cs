@@ -23,6 +23,9 @@ namespace CavesOfOoo.Core
         FruitingWallPlan wall;
         internal FruitingWallPlan Wall => Formation==Formation.FruitingWall
             ? wall ??= new FruitingWallPlan(this) : null;
+        SpringGrovePlan spring;
+        internal SpringGrovePlan Spring => Formation==Formation.Grove
+            ? spring ??= new SpringGrovePlan(this) : null;
         private readonly Bed[] beds;
         private readonly bool mirror;
         private readonly int copseShift;
@@ -116,6 +119,8 @@ namespace CavesOfOoo.Core
         public bool IsReserved(int x,int y)
         {
             if(!InBounds(x,y))return false;
+            if(Spring!=null)return !Spring.TreeAt(x,y) &&
+                (IsApproach(x,y) || IsOpening(x,y) || Spring.ReserveTerrain(x,y));
             if(Wall!=null)return Wall.Reserved(x,y) || (IsOpening(x,y) && Wall.Distance(x,y)>2);
             if(Fen==null)return IsApproach(x,y)||IsOpening(x,y);
             // The three banks replace the generic side clearings. Keep a

@@ -83,6 +83,31 @@ namespace CavesOfOoo.Core
         {
             var placed = new List<Entity>();
 
+            if (Plan?.Spring is SpringGrovePlan spring)
+            {
+                foreach (var p in spring.Columns)
+                    if (IsOpenGround(zone,p.x,p.y) &&
+                        BuilderSpawn.TryPlace(zone,factory,"MycelialColumn",p.x,p.y) is Entity post)
+                        placed.Add(post);
+                EnsureAllReachable(zone,placed);
+                BuilderSpawn.TryPlaceOnce(zone,factory,"GroveSeep",Plan.FocalX,Plan.FocalY);
+                for(int y=0;y<Zone.Height;y++)
+                for(int x=0;x<Zone.Width;x++)
+                    if(spring.Protect(x,y))zone.GenReservedCells.Add((x,y));
+                foreach (var p in spring.Harvest)
+                    if(IsOpenGround(zone,p.x,p.y) &&
+                        BuilderSpawn.TryPlaceOnce(zone,factory,"GroveRedGrowth",p.x,p.y)!=null)
+                        zone.GenReservedCells.Add(p);
+                foreach (var p in spring.Gate)
+                    if (PlaceSolidIfHarmless(zone,factory,"GroveSign",p.x,p.y)!=null)
+                    {
+                        zone.GenReservedCells.Add(p);
+                        return;
+                    }
+                SignAtEastEntry(zone,factory,Plan.FocalX,Plan.FocalY,Plan.RadiusX,Plan.RadiusY);
+                return;
+            }
+
             int cx = Plan?.FocalX ?? (18 + rng.Next(Zone.Width - 36));
             int cy = Plan?.FocalY ?? (8 + rng.Next(Zone.Height - 16));
             int rx = Plan?.RadiusX ?? (6 + rng.Next(3));
@@ -172,6 +197,11 @@ namespace CavesOfOoo.Core
 
             EnsureAllReachable(zone, placed);
 
+            SignAtEastEntry(zone,factory,cx,cy,rx,ry);
+        }
+
+        void SignAtEastEntry(Zone zone,EntityFactory factory,int cx,int cy,int rx,int ry)
+        {
             // The sign at the east entry, AFTER the repair — a solid the
             // repair must never remove (a grove without its law fails
             // the signature contract), so it proves its own placement:

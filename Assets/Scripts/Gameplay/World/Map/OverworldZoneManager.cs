@@ -269,7 +269,7 @@ namespace CavesOfOoo.Core
                         return CreateWovenDollPipeline(tier);
                     var grove = CreateGrovelandsPipeline(tier, composed: true, zoneID: zoneID);
                     grove.AddBuilder(new BloomFrontBuilder {
-                        KeepApproaches=FormationSelector.For(biome,zoneID) is Formation.TendrilFen or Formation.FruitingWall
+                        KeepApproaches=FormationSelector.For(biome,zoneID) is Formation.TendrilFen or Formation.FruitingWall or Formation.Grove
                     });
                     return WithWaysites(grove, biome, tier, zoneID);
                 }
@@ -864,6 +864,8 @@ namespace CavesOfOoo.Core
             // Defer the lookup until the terrain pass has made this seed's plan.
             var pipeline = FormationSelector.For(BiomeType.Grovelands,zoneID) switch
             {
+                Formation.Grove => CreateSurfacePipeline(BiomeType.Grovelands,tier,composition,
+                    preference:(name,cell)=>composition.Plan.Spring.Preference(name,cell)),
                 Formation.TendrilFen => CreateSurfacePipeline(BiomeType.Grovelands,tier,composition,
                     preference:(name,cell)=>composition.Plan.Fen.Preference(name,cell),
                     firstPatch:()=>composition.Plan.Fen.SignatureHazard),

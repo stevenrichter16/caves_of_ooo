@@ -19,7 +19,8 @@ namespace CavesOfOoo.Core
         public PopulationBuilder CreatePopulation(PopulationTable table) => new PopulationBuilder(table)
         {
             HabitatFilter = (name, cell) => Plan?.Wall?.Habitat(name, cell)
-                ?? Plan?.Fen?.Habitat(name, cell) ?? StumpFaunaHabitat.Allows(name, cell),
+                ?? Plan?.Fen?.Habitat(name, cell) ?? Plan?.Spring?.Habitat(name, cell)
+                ?? StumpFaunaHabitat.Allows(name, cell),
             RecordNativePlacement = (zone, e, x, y) => Plan?.Wall?.Record(zone, e, x, y)
         };
 
@@ -31,6 +32,7 @@ namespace CavesOfOoo.Core
             Plan=GrovelandsCompositionPlan.Create(zone.ZoneID,seed,FormationOverride);
             var fen=Plan.Fen;
             var wall=Plan.Wall;
+            var spring=Plan.Spring;
             int trees=0,bushes=0,walls=0;
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)
             {
@@ -43,7 +45,8 @@ namespace CavesOfOoo.Core
                 string bp=null;
                 // The same grove canopy grows in small clumps around the
                 // shelves. The open sides of the clumps are flanking lanes.
-                if(fen!=null && fen.Distance(x,y)<=5)
+                if(spring!=null && spring.TreeAt(x,y)) { bp="Tree";trees++; }
+                else if(fen!=null && fen.Distance(x,y)<=5)
                 {
                     int stand=Plan.Roll(x/4,(y+x/4)/3,102);
                     int roll=Plan.Roll(x,y,103);
@@ -59,8 +62,14 @@ namespace CavesOfOoo.Core
                     if(patch<34 && fill<19) { bp="Tree";trees++; }
                     else if(patch<41 && fill<40) { bp="Bush";bushes++; }
                 }
+                else if(spring!=null && spring.Fringe(x,y))
+                {
+                    int roll=Plan.Roll(x,y,207);
+                    if(roll<13) { bp="Tree";trees++; }
+                    else if(roll<44) { bp="Bush";bushes++; }
+                }
                 else if(growth>.77 && Plan.Roll(x,y,31)<60) { bp="VineWall";walls++; }
-                else if(growth>.60 && Plan.Roll(x,y,37)<(wall!=null ? 14 : 18)) { bp="Tree";trees++; }
+                else if(growth>.60 && Plan.Roll(x,y,37)<(wall!=null || spring!=null ? 14 : 18)) { bp="Tree";trees++; }
                 else if(growth>.49 && Plan.Roll(x,y,41)<10+Plan.Moisture(x,y)*10) { bp="Bush";bushes++; }
                 if(bp!=null && BuilderSpawn.TryPlace(zone,factory,bp,x,y)==null)return false;
             }
