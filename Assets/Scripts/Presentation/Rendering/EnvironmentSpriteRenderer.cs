@@ -312,6 +312,8 @@ namespace CavesOfOoo.Rendering
         public bool FlatPixelGreyboxEnabled { get; set; }
         private FlatPixelGreyboxCatalog _flatPixelGreybox;
         private PeatWorksRelief _peatWorks;
+        private BeatingRelief _beating;
+        internal bool DrawingFlats => _activeFog!=null && _activeFog==_beating?.Fog;
         private SandstoneRelief _sandstone;
         private SandstoneRelief _limestone, _shale, _pools, _activeRock;
         private PeatWorksFog _activeFog;
@@ -334,7 +336,7 @@ namespace CavesOfOoo.Rendering
         internal WorksPaintScope ShareWorksPaint(Zone zone)
         {
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled
-                || !(PeatWorksRelief.Supports(zone) || SandstoneRelief.BedFor(zone)!=SandstoneRelief.Sheet.None)) return default;
+                || !(PeatWorksRelief.Supports(zone) || BeatingRelief.Supports(zone) || SandstoneRelief.BedFor(zone)!=SandstoneRelief.Sheet.None)) return default;
             _worksPaint ??= new FlatPixelGreyboxCell[Zone.Width * Zone.Height];
             _collectWorks = zone;
             return new WorksPaintScope(this);
@@ -469,6 +471,7 @@ namespace CavesOfOoo.Rendering
         private void OnDestroy()
         {
             _peatWorks?.Dispose();
+            _beating?.Dispose();
             _caveFog?.Dispose();
             _sandstone?.Dispose();
             _limestone?.Dispose();
@@ -501,6 +504,8 @@ namespace CavesOfOoo.Rendering
                 _flatStateOwner = owner;
                 _flatStateDirty = owner.MarkCellDirty;
             }
+            if (DrawingFlats && _beating.Step != PeatWorksRelief.LightStep(WorldClock.CurrentTick))
+                owner.MarkDirty("Beating.Light");
             if (_peatWorks != null && _peatWorks.Step != PeatWorksRelief.LightStep(WorldClock.CurrentTick)
                 && PeatWorksRelief.Supports(zone))
             {
@@ -807,6 +812,10 @@ namespace CavesOfOoo.Rendering
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled) return false;
             if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
             if (_peatWorks!=null && (sprite=_peatWorks.ResidentPortrait(zone,subject,x,y))!=null) return true;
+            if (DrawingFlats && _activeFog.Tracks(zone) && subject!=null && BeatingRelief.Supports(zone)
+                && _flatPixelGreybox.TryResolvePresentation(zone,x,y,out var plains)
+                && !plains.Remembered && plains.Owner==subject && _beating.Portrait(zone,x,y,plains) is Tile pictured)
+            { sprite=pictured.sprite; return true; }
             var rock=CaveArt(zone,false);
             if (rock!=null && subject!=null
                 && _flatPixelGreybox.TryResolvePresentation(zone,x,y,out var cave) && !cave.Remembered
@@ -1199,7 +1208,8 @@ namespace CavesOfOoo.Rendering
         internal void PrepareWorldRepaint(Zone next)
         {
             _reuseSurfaceLayers = next != null && RenderingEnabled && FlatPixelGreyboxEnabled
-                && SurfaceReliefActive && _activeFog.Tracks(next) && PeatWorksRelief.Supports(next);
+                && SurfaceReliefActive && _activeFog.Tracks(next)
+                && (DrawingFlats ? BeatingRelief.Supports(next) : PeatWorksRelief.Supports(next));
             HidePeatFog();
             _staticAfflictionBodies.Clear();
             ClearFlatPaintReceipts();
@@ -1243,6 +1253,12 @@ namespace CavesOfOoo.Rendering
                 _peatWorks.BeginFog(zone,_overlayTilemap.transform.parent);
                 _activeFog = _peatWorks.Fog;
             }
+            else if (RenderingEnabled && FlatPixelGreyboxEnabled && BeatingRelief.Supports(zone))
+            {
+                _beating ??= new BeatingRelief(_overlayTilemap.transform.parent);
+                _beating.Begin(zone,dirtyKeys==null || !sameSurface);
+                _activeFog = _beating.Fog;
+            }
             else if (RenderingEnabled && FlatPixelGreyboxEnabled && PeatWorksFog.SupportsCave(zone))
             {
                 _caveFog ??= new PeatWorksFog(_overlayTilemap.transform.parent, null);
@@ -1272,7 +1288,7 @@ namespace CavesOfOoo.Rendering
 
             // Only tall snags reach two rows north. Refresh that row on
             // arrival or if a previous crown slice may still need clearing.
-            int north = SurfaceReliefActive ? -2 : -1;
+            int north = SurfaceReliefActive && !DrawingFlats ? -2 : -1;
             Perf.IncrementalPasses++;
             _incrScratch.Clear();
             foreach (int key in dirtyKeys)
@@ -1324,7 +1340,7 @@ namespace CavesOfOoo.Rendering
         // The legacy glyph renderer supplies both black and dark, solid
         // character backgrounds. Replace only that backing on visible cells
         // without a material. A custom color on any visible layer wins.
-        private static bool PlainBackdrop(Zone zone,Cell cell,Entity owner)
+        private bool PlainBackdrop(Zone zone,Cell cell,Entity owner)
         {
             foreach (var item in cell.Occupants)
             {
@@ -1333,6 +1349,8 @@ namespace CavesOfOoo.Rendering
                 if (item!=owner && !FlatPixelFallbackCatalog.CurrentOwner(zone,cell,item,out _)) continue;
                 bool ordinary=item.BlueprintName switch
                 {
+                    "Sand" => DrawingFlats && render.BackgroundColor=="^w"
+                        && FlatPixelBeatingMaterialsCatalog.OrdinaryGround(item),
                     "Grass" => FlatPixelSillRiverCatalog.OrdinaryGrass(item),
                     "VineWall" => FlatPixelSharedVineWallCatalog.Eligible(item),
                     "Wall" => render.BackgroundColor=="^k" && FlatPixelShallowCavesCatalog.Masonry(item),
@@ -1385,6 +1403,8 @@ namespace CavesOfOoo.Rendering
                     if (_activeFog != null)
                     {
                         if (_activeFog==_caveFog) _activeFog.ObserveCave(x,zoneY,flat);
+                        else if (DrawingFlats)
+                            _beating.Paint(zone,x,zoneY,flat,ref ground,ref front,ref baseTint,bare);
                         else if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
                         else
                         {
@@ -1404,7 +1424,8 @@ namespace CavesOfOoo.Rendering
                     if (!actorAccepted && front != null)
                     {
                         bool replacedGlyph = !flat.NativeForeground && front != flat.ForegroundTile;
-                        ClaimCell(pos, front, FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph));
+                        var ink=FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);
+                        ClaimCell(pos,front,DrawingFlats ? _beating.Tint(front,ink) : ink);
                         if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, front);
                     }
                     else ClaimMainCellWithoutOverlay(pos);

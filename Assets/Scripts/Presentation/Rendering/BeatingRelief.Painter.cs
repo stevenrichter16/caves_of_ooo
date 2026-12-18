@@ -1,0 +1,361 @@
+using System;
+using UnityEngine;
+
+namespace CavesOfOoo.Rendering
+{
+    internal sealed partial class BeatingRelief
+    {
+        const int Ink=0x392936, Umber=0x624042, Red=0x97503a, Terra=0xbb6c48,
+            Honey=0xe09c5a, Straw=0xf3c180, Chalk=0xffecc7, Aqua=0x7ed8bf, Deep=0x286569;
+        int ox,oy;
+        uint seed;
+        void Start(int slot)
+        {
+            ox=slot%Columns*W;
+            oy=slot/Columns*H+H-1;
+            seed=unchecked((uint)(slot+1)*277803737u);
+        }
+        int N(int range)
+        {
+            seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;
+            return (int)(seed%(uint)range);
+        }
+        void Dot(int x,int y,int rgb,int a=255)
+        {
+            if ((uint)x>=W || (uint)y>=H) return;
+            pixels[(oy-y)*Width+ox+x]=new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,(byte)a);
+        }
+        void Bar(int x,int y,int w,int c,int a=255)
+        { for(int i=x;i<x+w;i++) Dot(i,y,c,a); }
+        void Box(int x,int y,int w,int h,int c)
+        { for(int i=y;i<y+h;i++) Bar(x,i,w,c); }
+        void Foot()
+        { Bar(1,21,14,Ink,94);Bar(4,22,10,Ink,55);Bar(5,20,9,Ink,136); }
+
+        void Draw()
+        {
+            for(int k=0;k<Run*Rows;k++) { Start(k);Wind(k); }
+            for(int v=0;v<4;v++)
+            for(int mask=0;mask<16;mask++)
+            {
+                int k=v*16+mask;
+                Start(Plate+k);Salt(mask,v);
+                Start(Pool+k);Water(mask,v,false);
+                Start(Film+k);Water(mask,v,true);
+                Start(Wall+k);Brick(mask,v);
+                Start(Stone+k);StoneCourse(mask,v);
+                Start(Seep+k);OilEdge(mask,v,Seep);
+                Start(Slick+k);OilEdge(mask,v,Slick);
+                Start(Trace+k);OilEdge(mask,v,Trace);
+            }
+            for(int i=0;i<32;i++) {Start(Ripples+i);Water(15,i,false);}
+            for(int i=0;i<8;i++) {Start(Boulder+i);Rock(i);}
+            for(int i=0;i<12;i++) {Start(Grass+i);Shrub(i,false);}
+            for(int i=0;i<6;i++) {Start(Briar+i);Shrub(i,true);}
+            for(int i=0;i<4;i++) {Start(Seam+i);Crystals(i);}
+            Landmarks();
+            PeatWorksFigures.Draw(pixels,Width,Hood,0,0);
+        }
+
+        // The next strip starts three cells further down the same wave.
+        // Low, long brush strokes cross the grid. Only the grain is local.
+        void Wind(int k)
+        {
+            const float tau=2*Mathf.PI;
+            for(int y=0;y<H;y++)
+            for(int x=0;x<W;x++)
+            {
+                int u=k%Run*W+x, v=k/Run*H+y;
+                float a=u*tau/(Run*W), b=(v+u*(3f*H/(W*Run)))*tau/(Rows*H);
+                float m=Mathf.Sin(3*b-a)+.65f*Mathf.Cos(5*a+2*b);
+                float drift=b*7+Mathf.Sin(2*a+b)*1.7f+.5f*Mathf.Cos(a*7-b);
+                float band=Mathf.Cos(drift);
+                int p=(int)(m*4+band*2.6f)+N(6)-3;
+                if (band>.93f && m>-.4f) p+=4;
+                if (band<-.9f && m<.4f) p-=3;
+                Dot(x,y,((180+p)<<16)|((123+p)<<8)|(77+p));
+            }
+            for(int i=0;i<3;i++)
+            {
+                int x=1+N(10),y=2+N(20);
+                Bar(x,y,1+N(4),0xbe8758);Dot(x-1,y+1,0xad7047);
+            }
+            if(N(5)!=0) return;
+            int a0=3+N(6),b0=5+N(13);
+            for(int i=0;i<3+N(5);i++)
+            {
+                int x=a0+N(8)-3,y=b0+N(6)-3;
+                Bar(x,y,1+N(3),0x975e42);Dot(x,y-1,0xd69e69);
+            }
+        }
+
+        // A shallow, wind-bitten edge. Erode the corners only on the two
+        // exposed sides. Keep a broad neck where real plates join.
+        static int Margin(int mask,int x,int y)
+        {
+            int dx=Math.Min((mask&8)==0?x:32,(mask&2)==0?15-x:32);
+            int dy=Math.Min((mask&1)==0?y:32,(mask&4)==0?23-y:32);
+            return Math.Min(dx,dy)-Math.Max(0,5-dx-dy);
+        }
+
+        void Salt(int mask,int v)
+        {
+            for(int y=0;y<H;y++)
+            for(int x=0;x<W;x++)
+            {
+                int edge=Margin(mask,x,y);
+                int d=edge-((x*7+y*3+v)%5==0?1:0)-N(3);
+                if(d<0) {Dot(x,y,N(3)==0?0xc38d5c:0xb47b4d);continue;}
+                int c=d==0 ? 0xcf9b6d : d==1 ? 0xe3b885 : N(9)==0 ? 0xf2dba6 : 0xeed09c;
+                if(d>1 && (x*3+y+v*3)%27<2 && N(3)!=0) c=0xd5b285;
+                Dot(x,y,c);
+            }
+            for(int i=0;i<6;i++)
+            {
+                int x=2+N(11),y=3+N(18);
+                if(Margin(mask,x,y)<3) continue;
+                Bar(x,y,1+N(3),0xffedbc);
+                Dot(x+1,y+1,0xe3bc87);
+            }
+        }
+
+        void Water(int mask,int v,bool film)
+        {
+            for(int y=0;y<H;y++)
+            for(int x=0;x<W;x++)
+            {
+                int d=Margin(mask,x,y);
+                int c=d<0 ? 0xc09265 : d==0 ? 0xedcca0 : d==1 ? 0x579f94
+                    : d==2 ? 0x408786 : d<5 ? 0x287076 : 0x215e68;
+                if(film && d>=2) c=d<4 ? 0x578382 : 0x6d7773;
+                if(d<2 && N(5)==0) c=d<=0?0xd2ab79:0x94c6a5;
+                Dot(x,y,c);
+            }
+            // Leave open stretches between isolated groups of reflections.
+            // Vary the filled interior independently of the shoreline mask.
+            int count=film?9:1+N(4);
+            for(int i=0;i<count;i++)
+            {
+                int x=N(12),y=1+N(22);
+                int n=2+N(4);
+                if (Margin(mask,x,y)<3 || Margin(mask,x+n-1,y)<3) continue;
+                Bar(x,y,n,film?0x9f9883:i%2==0?0x296970:0x1c5963);
+                if (film) Bar(x+1,y+1,n-1,0x475c63);
+                else if(i==0 && v%3==1)
+                {
+                    Bar(x,y,n,0x428a8a);
+                    Bar(x+1,y+2,2,0x34777a);
+                    if (n>3) Bar(x+1,y,2,0x6aafa0);
+                }
+            }
+        }
+
+        // Dark, viscous folds over a fuel vent. A spreading liquid slick
+        // has a thinner, violet sheen. Never outline the joined sides.
+        void OilEdge(int mask,int v,int kind)
+        {
+            bool dark=kind==Seep;
+            for(int y=0;y<H;y++)
+            for(int x=0;x<W;x++)
+            {
+                int u=(mask&8)==0?x:30, r=(mask&2)==0?15-x:30;
+                int top=(mask&1)==0?y:30, bottom=(mask&4)==0?23-y:30;
+                int side=Math.Min(u,r);
+                int across=Math.Min(top,bottom);
+                int inX=side-(dark?1:0)-((y+v)%13<4?1:0);
+                int inY=across-(dark?6:3)-(x>3 && x<13 && (x+3*v)%13<5?1:0);
+                int d=Math.Min(inX,inY)-Math.Max(0,3-inX-inY);
+                if (d<0) continue;
+                if (kind==Trace && d>=2 && N(8)!=0) continue;
+                int c=d==0 ? 0x71414a : d==1 ? 0x4e3447 : dark?0x261f30:0x37334a;
+                if (d==2 && across<side)
+                    c=top<bottom?0x86506a:0x356069;
+                if(kind==Trace) Dot(x,y,c,150);
+                else Dot(x,y,c);
+            }
+            if (kind==Trace) return;
+            int line=10+v%3;
+            Bar(4,line,4+v,0x48546a);Bar(5,line,2,0x93abba);
+            Bar(6+v,line-1,3,0x674361);
+            if(dark)
+            {
+                Bar(4+v,14,6,0x150f1b);
+                Bar(5+v,15,3,0x51394a);
+            }
+            else
+            {
+                Bar(3,15,7,0x73516c);Bar(4,15,3,0xb37577);
+                Bar(9,14,2,0x9d6f82);Bar(7,16,5,0x375961);
+            }
+        }
+
+        // Rubble walls share the footprint of the fired brickwork. Cool
+        // lintels and irregular joints set them apart in the same ruin.
+        void StoneCourse(int mask,int v)
+        {
+            Brick(mask,v);
+            for(int y=0;y<H;y++)
+            for(int x=0;x<W;x++)
+            {
+                Color32 p=pixels[(oy-y)*Width+ox+x];
+                if (p.a==0) continue;
+                int c=p.r switch
+                {
+                    0x39=>0x2d2731, 0x62=>0x453c43, 0x97=>0x615357, 0x99=>0x6e6461,
+                    0xbb=>0x827972, 0xd6=>0x989487, 0xe0=>0xaea993, 0xf3=>0xc0baa4,
+                    _=>0xe4d6af
+                };
+                Dot(x,y,c);
+            }
+            int chip=4+v*2;
+            Dot(chip,5,0x6e6461);Dot(chip+1,4,0x6e6461);Dot(chip,6,0xc0baa4);
+        }
+
+        void Brick(int mask,int v)
+        {
+            bool n=(mask&1)!=0,e=(mask&2)!=0,s=(mask&4)!=0,w=(mask&8)!=0;
+            int l=w?0:1,r=e?W:15,top=n?0:2,lip=s?H:9;
+            for(int y=0;y<H;y++)
+            {
+                if(y<top) continue;
+                int row=y-lip;
+                int c=y<lip ? 0xd69259 : row<2?Umber:row>11?Ink:row%5==1?Umber:row%5==2?Terra:0x99543c;
+                if(!n && y==top) c=Ink;
+                if(!n && y==top+1) c=Chalk;
+                if(!s && y==lip-2) c=Straw;
+                if(!s && y==lip-1) c=Red;
+                Bar(0,y,W,c);
+                if(!w) { Dot(0,y,Ink);Dot(1,y,y>=lip?Umber:Honey); }
+                if(!e) { Dot(14,y,Umber);Dot(15,y,Ink); }
+                if(y>=lip+2 && row<11)
+                {
+                    int seam=row<6?4+v:10-v;
+                    Dot(seam,y,Umber);
+                    if(row%5==2) Bar(seam+1,y,2,Honey);
+                }
+            }
+            for(int i=0;i<12;i++)
+                Dot(l+1+N(r-l-3),4+N(lip-6),N(3)==0?Terra:Honey);
+            if(!s && v!=1) {Bar(6,6,4,Terra);Bar(6,5,3,Straw);}
+        }
+
+        void Rock(int v)
+        {
+            Foot();
+            int t=5+v%4+(v>=4?3:0),h=21-t;
+            for(int i=0;i<h;i++)
+            {
+                int l=1+Math.Max(0,(v%2==0?5:2)-i)+Math.Max(0,i-h+3);
+                int r=14-Math.Max(0,(v%2==0?3:6)-i/(v<4?2:1))-Math.Max(0,i-h+4);
+                Bar(l,t+i,r-l+1,Ink);
+                if(i==0 || i==h-1) continue;
+                int cut=Math.Min(r-1,6+v%4-i/5);
+                Bar(l+1,t+i,r-l-1,0x694342);
+                Bar(l+1,t+i,Math.Max(0,cut-l),i<4?0xf0af72:0xb47355);
+                if(i<5) Bar(cut+1,t+i,Math.Max(0,r-cut-1),0x93605a);
+                if(i==2) Bar(l+1,t+i,3,Straw);
+            }
+            Bar(8,16,3,0x92574c);Bar(9,17,2,0x51373e);
+        }
+
+        void Shrub(int v,bool live)
+        {
+            Bar(2,20,12,Ink,94);Bar(6,21,9,Ink,46);
+            int baseX=6+v%4;
+            bool tall=live||v%3==1;
+            int count=live?10:tall?11:7;
+            for(int i=0;i<count;i++)
+            {
+                int end=1+N(14),len=3+N(live?13:tall?10:7)+(i==2?3:0);
+                if(!live && i<3){end=i==0?1:14;len=5+N(4);}
+                for(int j=0;j<len;j++)
+                {
+                    int x=baseX+(end-baseX)*j/len+(j>=len-2?v%3-1:0);
+                    int y=19-j;
+                    Dot(x+1,y,Ink);Dot(x,y,live?0x315257:0x77442e);
+                    if(j>2 && j<len-3 && N(3)==0)
+                        Bar(x-1,y,2,live?0x547e60:0x9d5839);
+                    if(j==len-1 || j==len-3)
+                    {
+                        if(tall)
+                        {
+                            Bar(x-2,y+1,4,live?0x285654:0x6c4235);
+                            Bar(x-1,y+2,3,live?0x436a5b:0x8c4e33);
+                        }
+                        Bar(x-1,y,tall?3:2,live?0x72a281:v%2==0?0xeab261:0xcf813b);
+                        Dot(x-1,y-1,live?0xdfe2b2:0xf5d086);
+                    }
+                }
+            }
+            if(live) { Bar(4,13,3,0xa63342); Dot(5,12,0xff9073);Dot(9,9,0xef7868); }
+            Bar(baseX-2,19,5,Umber);
+        }
+
+        void Crystals(int v)
+        {
+            Foot();
+            for(int i=0;i<3;i++)
+            {
+                int a=3+4*i,h=(i==1?15:7)+N(4);
+                for(int y=1;y<=h;y++)
+                {
+                    int dx=i==0?-y/6:i==2?y/6:0;
+                    int x=a+dx;
+                    Bar(x-2,21-y,5,0x635565);
+                    if(y<h)
+                    {
+                        Bar(x-1,21-y,2,y<3?0xc48665:0xb8bbc3);
+                        Dot(x+1,21-y,0x8899ad);Dot(x-1,21-y,Chalk);
+                    }
+                    if(y==h-1) Bar(x-1,21-y,3,0xfffbe1);
+                }
+            }
+            Bar(2,20,12,0x7b4d4a);Bar(5,19,4,Straw);Dot(11,17,Chalk);
+        }
+
+        void Landmarks()
+        {
+            Start(Tank);Foot();
+            Box(1,11,14,10,Ink);
+            Box(2,12,12,7,Umber);Box(3,14,9,4,Red);
+            Bar(3,15,5,Honey);Bar(9,15,3,Terra);Bar(7,17,5,Terra);
+            Box(0,9,16,5,Ink);Box(1,10,14,2,Straw);
+            Box(3,11,10,1,Deep);Bar(5,11,5,Aqua);
+            Box(2,4,2,8,Ink);Box(12,4,2,8,Ink);
+            Box(1,3,14,4,Ink);Box(2,4,12,2,Deep);
+            Bar(3,4,7,Aqua);Bar(3,2,10,Umber);Bar(4,1,8,Honey);
+            Bar(7,5,2,Chalk);Box(9,7,1,6,Straw);
+            Box(9,13,5,5,Ink);Box(10,14,3,3,Deep);Bar(10,14,3,Aqua);
+
+            Start(Pillar);Foot();
+            Box(4,4,8,17,Ink);Box(5,6,6,13,Terra);
+            Box(5,6,2,12,Straw);Box(10,5,1,12,Umber);
+            Box(2,2,12,5,Ink);Box(3,3,10,2,Terra);Bar(3,3,9,Chalk);
+            Box(3,17,10,5,Ink);Bar(4,18,8,Honey);Bar(4,19,8,Red);
+            Bar(5,8,6,Deep);Bar(5,9,6,Aqua);Dot(8,3,Umber);Dot(9,4,Red);
+
+            Start(Jar);Foot();
+            for(int y=7;y<=20;y++)
+            {
+                int inset=Math.Max(0,Math.Abs(13-y)-3)/2;
+                Bar(2+inset,y,12-2*inset,Ink);
+                if(y==20) break;
+                Bar(3+inset,y,10-2*inset,Red);
+                Bar(4+inset,y,5-inset,Terra); Dot(4+inset,y,Honey);
+            }
+            Box(4,4,8,5,Ink);Box(5,6,6,3,Terra);
+            Bar(4,4,8,Straw);Bar(3,12,10,Deep);Bar(3,13,10,Aqua);
+            Bar(3,14,10,Umber);Bar(4,10,3,Straw);
+
+            Start(Stair);
+            Box(1,5,14,16,Umber);Box(2,6,12,14,Ink);
+            Bar(1,5,14,Straw);Box(1,6,1,13,Terra);
+            for(int y=11;y<=20;y+=3)
+            {
+                Bar(3,y,10,y==11?Red:Honey);
+                Bar(3,y+1,10,y==11?Umber:Terra);
+            }
+            Bar(1,20,14,Chalk);
+        }
+    }
+}

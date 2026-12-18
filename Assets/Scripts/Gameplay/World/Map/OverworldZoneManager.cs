@@ -779,6 +779,7 @@ namespace CavesOfOoo.Core
                 var terrain = new BeatingCompositionBuilder(WorldSeed);
                 var composedPipeline = CreateSurfacePipeline(BiomeType.Beating, tier, terrain);
                 composedPipeline.AddBuilder(new BeatingRuinFragmentsBuilder(this, terrain, zoneID));
+                composedPipeline.AddBuilder(new BeatingPassageBuilder(this, terrain, zoneID));
                 return composedPipeline;
             }
             var pipeline = CreateSurfacePipeline(BiomeType.Beating, tier,

@@ -1,0 +1,142 @@
+using System.Collections.Generic;
+using System.Linq;
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class FlatPixelSoddenTravelTests
+    {
+        [TestCase("Overworld.8.17.0")] [TestCase("Overworld.9.16.0")]
+        [TestCase("Overworld.19.12.0")] [TestCase("Overworld.19.13.0")]
+        [TestCase("Overworld.19.14.0")] [TestCase(Lens)]
+        public void CrossingCountryHasRealTracesAndPaintedGround(string id)
+        {
+            manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+            zone=manager.GetZone(id); manager.SetActiveZone(zone); Reveal(zone);
+            var plan=BeatingCompositionPlan.Create(id,65);
+            var surfaces=new HashSet<int>();
+            int paths=0, sites=0, cover=0;
+            var missing=new HashSet<string>();
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            foreach(var e in zone.GetReadOnlyEntities())
+            {
+                var cell=zone.GetEntityCell(e); int x=cell.X,y=cell.Y;
+                int land=e.GetIntProperty("BeatingSurface");
+                int trace=e.GetIntProperty("BeatingTrace");
+                if(land!=0)
+                {
+                    Assert.AreEqual("Sand",e.BlueprintName);
+                    surfaces.Add(land);
+                    if (land==1) paths++;
+                    else cover++;
+                    Assert.False(plan.IsWater(x,y));
+                    Assert.True(DryArt(paint.GroundAt(x,y)),x+","+y);
+                }
+                if(trace>0)
+                {
+                    sites++;
+                    Assert.False(plan.IsApproach(x,y));
+                    Assert.False(plan.IsWater(x,y));
+                    Assert.False(e.GetPart<PhysicsPart>().Solid);
+                    Assert.IsNotEmpty(e.GetPart<ExaminablePart>().Text);
+                    Assert.False(e.HasPart<WellPart>()||e.HasPart<CampfirePart>());
+                }
+                if (cell.GetTopVisibleObject()!=e) continue;
+                if (trace!=0 || e.BlueprintName is "Signpost" or "DuneCrest" or "PaleSaltVein" or "BrokenColumn")
+                    if (!DryArt(paint.At(x,y))) missing.Add(e.BlueprintName+" "+trace);
+                if (!DryArt(paint.GroundAt(x,y))) missing.Add("under "+e.BlueprintName);
+            }
+            TestContext.Out.WriteLine($"Audited {Zone.Width*Zone.Height} occupied cells in {id}, {paths} tracks, {cover} local surfaces, {sites} traces.");
+            Assert.Greater(paths,15);
+            Assert.Greater(cover,60);
+            Assert.GreaterOrEqual(surfaces.Count,2);
+            Assert.GreaterOrEqual(sites,3);
+            Assert.Less(sites,40);
+            Assert.IsEmpty(missing,string.Join(", ",missing));
+        }
+
+        [TestCase(65)] [TestCase(3)] [TestCase(29)]
+        public void PassageIsRepeatableAndKeepsExistingAccessAndSupplies(int seed)
+        {
+            var owner=OverworldZoneManager.CreateDetached(content.Factory,seed,true);
+            string id=null;
+            for(int x=0;x<WorldMap.Width && id==null;x++)
+            for(int y=0;y<WorldMap.Height;y++)
+            {
+                string candidate=WorldMap.ToZoneID(x,y);
+                if(!BeatingCompositionPlan.IsWildernessZone(candidate) || owner.WorldMap.GetPOI(x,y)!=null
+                    || owner.WorldMap.GetBiome(x,y)!=BiomeType.Beating)continue;
+                id=candidate;
+                break;
+            }
+            Assert.IsNotNull(id);
+            string Generate(int randomSeed)
+            {
+                var z=new Zone(id);
+                var layout=new BeatingCompositionBuilder(seed);
+                Assert.True(layout.BuildZone(z,content.Factory,new System.Random(5)));
+                var existing=new HashSet<Entity>(z.GetReadOnlyEntities());
+                var pass=new BeatingPassageBuilder(owner,layout,id);
+                var rng=new System.Random(randomSeed);
+                Assert.True(pass.BuildZone(z,content.Factory,rng));
+                Assert.AreEqual(new System.Random(randomSeed).Next(),rng.Next(),"Do not consume the encounter stream.");
+                var signature=new System.Text.StringBuilder();
+                int tracks=0,traces=0;
+                foreach(var e in z.GetReadOnlyEntities())
+                {
+                    var c=z.GetEntityCell(e);
+                    int a=e.GetIntProperty(BeatingPassageBuilder.Surface);
+                    int b=e.GetIntProperty(BeatingPassageBuilder.Trace);
+                    if(!existing.Remove(e))
+                    {
+                        Assert.True(e.BlueprintName is "Rubble" or "Saltbriar" or "DryBrush");
+                        Assert.False(c.BlocksMovement());
+                        Assert.False(z.GenReservedCells.Contains((c.X,c.Y)));
+                        Assert.False(layout.Plan.IsApproach(c.X,c.Y));
+                        Assert.False(layout.Plan.IsWater(c.X,c.Y));
+                        Assert.AreEqual(2,c.Objects.Count);
+                        if(e.BlueprintName!="Rubble")Assert.True(e.HasPart<HarvestablePart>());
+                        else { Assert.Greater(b,0);traces++; }
+                    }
+                    else if(a==0)continue;
+                    if(a>0)
+                    {
+                        Assert.AreEqual("Sand",e.BlueprintName);
+                        Assert.AreNotEqual("sand",e.GetPart<RenderPart>().DisplayName);
+                        if(a==(int)BeatingSurface.Track)tracks++;
+                    }
+                    signature.Append($"{c.X},{c.Y}-{e.BlueprintName}/{a}/{b}|");
+                }
+                Assert.IsEmpty(existing);
+                Assert.Positive(traces);
+                Assert.Positive(tracks);
+                int count=z.EntityCount;
+                Assert.True(pass.BuildZone(z,content.Factory,rng));
+                Assert.AreEqual(count,z.EntityCount);
+                return signature.ToString();
+            }
+            Assert.AreEqual(Generate(223),Generate(549));
+        }
+
+        [Test] public void CrossingCountryDoesNotRepopulateAnOldSite()
+        {
+            manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+            zone=manager.GetZone(Lens); manager.SetActiveZone(zone); Reveal(zone);
+            var marker=zone.GetReadOnlyEntities().First(e=>e.GetIntProperty("BeatingTrace")!=0);
+            var c=zone.GetEntityCell(marker);
+            using var paint=new Paint(world,zone);paint.Step();
+            Assert.True(DryArt(paint.At(c.X,c.Y)));
+            var before=paint.GroundAt(c.X,c.Y);
+            Assert.True(zone.RemoveEntity(marker));
+            paint.Dirty(c.X,c.Y);paint.Step();
+            Assert.AreSame(before,paint.GroundAt(c.X,c.Y));
+            Assert.IsNull(paint.At(c.X,c.Y));
+            Assert.AreSame(zone,manager.GetZone(Lens));
+            Assert.False(c.Objects.Any(e=>e.GetIntProperty("BeatingTrace")!=0));
+        }
+    }
+}

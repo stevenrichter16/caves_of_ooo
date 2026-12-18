@@ -1300,13 +1300,28 @@ namespace CavesOfOoo.Tests
             { try { typeof(ZoneRenderer).GetMethod("LateUpdate", I).Invoke(Renderer, null); } catch (TargetInvocationException e) { throw e.InnerException ?? e; } }
             public void Dispose()
             {
-                try { saved?.Dispose(); if (root != null) Object.DestroyImmediate(root); }
+                try
+                {
+                    // EditMode never activates this fixture. Run the normal
+                    // shutdown for generated plates, fog and sprites ourselves.
+                    var env=saved?.Root?.GetComponent<EnvironmentSpriteRenderer>();
+                    if (env!=null)
+                    {
+                        Write(env,"_flatPixelGreybox",null); // borrowed from the test
+                        typeof(EnvironmentSpriteRenderer).GetMethod("OnDestroy",I).Invoke(env,null);
+                    }
+                }
                 finally
                 {
-                    ZoneRenderHooks.CellDirtyCallback = oldCell; ZoneRenderHooks.FullDirtyCallback = oldFull; bound.SetValue(null, oldBound);
-                    if (previous != null) { previous.TileState.OnCellChanged = oldChanged; previous.TileState.OnSightChanged = oldSight; }
-                    foreach (var entry in perf) entry.Key.SetValue(null, entry.Value);
+                    try { saved?.Dispose(); if (root != null) Object.DestroyImmediate(root); }
+                    finally { RestoreHooks(); }
                 }
+            }
+            void RestoreHooks()
+            {
+                ZoneRenderHooks.CellDirtyCallback = oldCell; ZoneRenderHooks.FullDirtyCallback = oldFull; bound.SetValue(null, oldBound);
+                if (previous != null) { previous.TileState.OnCellChanged = oldChanged; previous.TileState.OnSightChanged = oldSight; }
+                foreach (var entry in perf) entry.Key.SetValue(null, entry.Value);
             }
         }
     }

@@ -384,7 +384,7 @@ namespace CavesOfOoo.Rendering
                 && string.IsNullOrEmpty(render.Tile);
         }
 
-        static int ForegroundFrame(Entity owner, ZoneTileState.TileState state, int x, int y)
+        internal static int ForegroundFrame(Entity owner, ZoneTileState.TileState state, int x, int y)
         {
             if (!PlainOwner(owner) || HasForeignMeaning(owner)) return -1;
             var render = Owned<RenderPart>(owner); var physics = Owned<PhysicsPart>(owner);
@@ -465,6 +465,37 @@ namespace CavesOfOoo.Rendering
                 || !NoEffects(owner) || !IsSoleLiveOil(state)) return -1;
             return pool.Volume == 0 ? 1 : 0;
         }
+        internal enum OilBody { None, Seep, Slick, Trace }
+
+        // A fuel seep has no extractable liquid. Only the slick can carry
+        // a pool, and its coating must keep its independent board cue.
+        internal static OilBody SurfaceOil(Entity owner, ZoneTileState.TileState state)
+        {
+            if (owner?.BlueprintName is not ("OilSeep" or "OilSlick")) return OilBody.None;
+            bool slick=owner.BlueprintName=="OilSlick";
+            if (!PlainOwner(owner) || HasForeignMeaning(owner,slick) || !NoEffects(owner)
+                || !Material(owner,"Oil") || !NeutralThermal(owner)
+                || !owner.HasTag("Terrain") || owner.HasTag("Wall") || owner.HasTag("Solid")
+                || Owned<PhysicsPart>(owner).Solid) return OilBody.None;
+            var r=Owned<RenderPart>(owner);
+            if (r.RenderString!="~" || r.RenderLayer!=1 || !string.IsNullOrEmpty(r.BackgroundColor)
+                || !string.IsNullOrEmpty(r.GlyphVariants) || r.ColorString!=(slick?"&K":"&k")) return OilBody.None;
+            if (!slick)
+            {
+                var fuel=Owned<FuelPart>(owner);
+                return (state==null || state.IsEmpty) && BelowVapor(owner)
+                    && fuel!=null && fuel.FuelMass>0 && fuel.FuelMass<=fuel.MaxFuel
+                    ? OilBody.Seep : OilBody.None;
+            }
+            var pool=Owned<LiquidPoolPart>(owner);
+            var source=Owned<TileStateSourcePart>(owner);
+            if (!Intact(owner) || pool==null || pool.LiquidId!="oil" || pool.Volume<0
+                || source==null || source.EffectiveCoating!="oil" || source.CoatingTurns<=0
+                || source.Heat!=0 || source.Cold!=0 || source.Charge!=0 || !string.IsNullOrEmpty(source.Residue)
+                || !IsSoleLiveOil(state)) return OilBody.None;
+            return pool.Volume==0 ? OilBody.Trace : OilBody.Slick;
+        }
+
         static bool NoEffects(Entity owner)
         {
             if (!owner.HasPart<StatusEffectsPart>()) return true;
@@ -479,7 +510,7 @@ namespace CavesOfOoo.Rendering
                 && state.Heat == 0 && state.Cold == 0 && state.Charge == 0;
         static bool IsGroundName(string name)
             => name == "Sand" || name == "SaltCrust" || name == "SandstoneFloor" || name == "RoadStone";
-        static bool OrdinaryGround(Entity owner)
+        internal static bool OrdinaryGround(Entity owner)
         {
             if (!PlainOwner(owner) || HasForeignMeaning(owner) || !owner.HasTag("Terrain")
                 || owner.HasTag("Barren") || owner.HasTag("Wall") || owner.HasTag("Solid") || owner.HasTag("Vegetation")
@@ -518,7 +549,7 @@ namespace CavesOfOoo.Rendering
             }
             return true;
         }
-        static bool HasForeignMeaning(Entity owner)
+        static bool HasForeignMeaning(Entity owner,bool oilSlick=false)
         {
             bool harvest = owner.BlueprintName == "PaleSaltVein" || owner.BlueprintName == "Bones" || owner.BlueprintName == "Saltbriar"
                 || owner.BlueprintName == "DryBrush" && Owned<HarvestablePart>(owner) is
@@ -529,7 +560,7 @@ namespace CavesOfOoo.Rendering
                 || owner.HasPart<CampfirePart>() || owner.HasPart<TorchLightPart>() || owner.HasPart<AlchemyStillPart>()
                 || owner.HasPart<SoddenPreparationPart>() || owner.HasPart<ContainerPart>() || owner.HasPart<TriggerOnStepPart>()
                 || owner.HasPart<GasPoolPart>() || owner.HasPart<FiniteLiquidFilmPart>() || owner.HasPart<BurnOffGasPart>()
-                || !brine && !seep && (owner.HasPart<LiquidPoolPart>() || owner.HasPart<TileStateSourcePart>())
+                || !brine && !seep && !oilSlick && (owner.HasPart<LiquidPoolPart>() || owner.HasPart<TileStateSourcePart>())
                 || owner.HasPart<WellPart>()
                 || owner.BlueprintName != "Signpost" && owner.HasPart<RegionalSignpostPart>()
                 || owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") || owner.HasTag("LanternGroundMarker");

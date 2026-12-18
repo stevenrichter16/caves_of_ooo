@@ -232,7 +232,7 @@ namespace CavesOfOoo.Presentation.Rendering
             bool nativeRuin = currentBiome == BiomeType.Beating
                 && _zoneRendererRef != null && _zoneRendererRef.FlatPixelModeActive
                 && ReferenceEquals(_zoneRendererRef.CurrentZone, CurrentZone)
-                && CurrentZone?.ZoneID == "Overworld.19.12.0"
+                && (CurrentZone?.ZoneID == "Overworld.19.12.0" || _zoneRendererRef.DrawingFlats)
                 && CavesOfOoo.Rendering.FlatPixelBeatingMaterialsCatalog.IsSupportedZone(CurrentZone);
             // Morrowfast's installed native masonry, flagstones and grassy yards
             // already carry separate material hues. Keep its legacy grade elsewhere.

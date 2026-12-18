@@ -66,7 +66,7 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(BrushCells(salt),"This does not spread ruin brush into open salt pans");
         }
         [TestCase(64)][TestCase(65)]
-        public void BuilderProducesRealPassableFuelOwnersAndNoLootOrRouteReservation(int seed)
+        public void BuilderProducesPassableKindlingWithoutLooseLootOrRouteReservation(int seed)
         {
             var zone=Build(seed,out var builder);var brush=zone.GetAllEntities().Where(e=>e.BlueprintName=="DryBrush").ToArray();
             Assert.That(brush.Length,Is.InRange(12,24));
@@ -76,7 +76,14 @@ namespace CavesOfOoo.Tests
                 var c=zone.GetEntityCell(e);Assert.False(e.GetPart<PhysicsPart>().Solid);Assert.False(c.BlocksMovement());
                 Assert.AreEqual(1,c.Objects.Count(o=>o.BlueprintName=="DryBrush"));Assert.False(zone.GenReservedCells.Contains((c.X,c.Y)));
                 Assert.AreEqual("DryPlant",e.GetPart<MaterialPart>().MaterialID);Assert.AreEqual(4,e.GetPart<DestructiblePart>().HP);
-                Assert.IsNull(e.GetPart<HarvestablePart>());Assert.IsNull(e.GetPart<InventoryPart>());Assert.IsNull(e.GetPart<BrainPart>());
+                var harvest=e.GetPart<HarvestablePart>();
+                Assert.IsNotNull(harvest);
+                Assert.AreEqual("gather kindling",harvest.ActionText);
+                Assert.AreEqual("BrushKindling",harvest.YieldBlueprint);
+                Assert.AreEqual(1,harvest.YieldMin);Assert.AreEqual(1,harvest.YieldMax);
+                Assert.AreEqual(100,harvest.YieldChance);
+                Assert.IsNull(e.GetPart<InventoryPart>());Assert.IsNull(e.GetPart<BrainPart>());
+                Assert.False(c.Objects.Any(other=>other.BlueprintName=="BrushKindling"));
                 Assert.True(string.IsNullOrEmpty(e.GetPart<DestructiblePart>().WreckageBlueprint));
                 Assert.AreEqual(1,c.Objects.Count(o=>o.BlueprintName==builder.Plan.GroundAt(c.X,c.Y)));
             }

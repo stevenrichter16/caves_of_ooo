@@ -85,6 +85,20 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(new Vector2(8, 12), tile.sprite.pivot); Assert.AreEqual(16, tile.sprite.pixelsPerUnit);
             Assert.AreEqual(TileFlags.None, tile.flags); Assert.AreEqual(Tile.ColliderType.None, tile.colliderType);
         }
+        // Check the source frames separately from the joined desktop tiles.
+        // The latter must be the right material, size and connection mask.
+        static void Flats(Tile tile, int first, int count=1, int mask=-1)
+        {
+            Assert.NotNull(tile); Assert.NotNull(tile.sprite);
+            var rect=tile.sprite.rect;
+            Assert.AreEqual("The Beating",tile.sprite.texture.name);
+            Assert.AreEqual(new Vector2(16,24),rect.size);
+            Assert.AreEqual(new Vector2(8,12),tile.sprite.pivot);Assert.AreEqual(16,tile.sprite.pixelsPerUnit);
+            Assert.AreEqual(TileFlags.None,tile.flags);Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);
+            int slot=(int)(rect.y/24)*(tile.sprite.texture.width/16)+(int)(rect.x/16);
+            Assert.That(slot,Is.InRange(first,first+count-1));
+            if (mask>=0) Assert.AreEqual(mask,(slot-first)%16);
+        }
         void Native(Entity owner, int x = X, int y = Y)
         {
             var view = View(x, y); Assert.AreSame(owner, view.Owner); string resource = ResourceFor(owner.BlueprintName);
@@ -295,7 +309,7 @@ namespace CavesOfOoo.Tests
             Assert.True(ExamineDocumentBuilder.IsCurrentSubject(document));
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); Assert.AreSame(View().ForegroundTile, paint.At(X, Y));
+                paint.Step(); Flats(paint.At(X,Y),553); // traveler, not the brush
                 Assert.True(paint.Renderer.TryGetFlatExaminePortrait(document, out var portrait));
                 Assert.AreSame(expected.texture, portrait.Texture);
                 Assert.AreEqual(new Rect(.75f, 0, .25f, 1), portrait.Uv);
@@ -535,7 +549,8 @@ namespace CavesOfOoo.Tests
             string state = zone.TileState.ToSaveString();
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); NativeTile(paint.At(X, Y), Atlas); AssertFamilyFrame(owner, paint.At(X, Y)); Assert.True(View().RepresentedBrine);
+                paint.Step(); NativeTile(View().ForegroundTile,Atlas); AssertFamilyFrame(owner,View().ForegroundTile);
+                Flats(paint.At(X,Y),stock>0?328:392,64,0); Assert.True(View().RepresentedBrine);
                 if (expected == '\0') Assert.IsNull(paint.Mark); else Assert.AreSame(CP437TilesetGenerator.GetTile(expected), paint.Mark);
                 Assert.AreEqual(state, zone.TileState.ToSaveString()); Assert.True(zone.TileState.HasCoating(X, Y, "brine"));
                 long resolved = EnvironmentSpriteRenderer.Perf.CellsResolved; paint.Step(); Assert.AreEqual(resolved, EnvironmentSpriteRenderer.Perf.CellsResolved);
@@ -547,10 +562,10 @@ namespace CavesOfOoo.Tests
             var owner = Add("BrinePool");
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); NativeTile(paint.At(X, Y), Atlas); Assert.IsNull(paint.Mark);
+                paint.Step(); NativeTile(View().ForegroundTile,Atlas); Flats(paint.At(X,Y),328,64,0); Assert.IsNull(paint.Mark);
                 var actor = Add("Player"); actor.GetPart<RenderPart>().RenderLayer = 100; paint.Dirty(X, Y); paint.Step();
                 Assert.AreSame(actor, View().Owner); Assert.False(View().RepresentedBrine); Assert.AreSame(CP437TilesetGenerator.GetTile('~'), paint.Mark);
-                Assert.True(zone.RemoveEntity(actor)); paint.Dirty(X, Y); paint.Step(); NativeTile(paint.At(X, Y), Atlas); Assert.IsNull(paint.Mark);
+                Assert.True(zone.RemoveEntity(actor)); paint.Dirty(X, Y); paint.Step(); NativeTile(View().ForegroundTile,Atlas); Flats(paint.At(X,Y),328,64,0); Assert.IsNull(paint.Mark);
                 owner.GetPart<RenderPart>().VisualVariant = "unmapped brine"; paint.Dirty(X, Y); paint.Step();
                 Assert.False(View().RepresentedBrine); Assert.AreSame(CP437TilesetGenerator.GetTile('~'), paint.Mark);
             }
@@ -580,18 +595,18 @@ namespace CavesOfOoo.Tests
             Assert.True(Ground(out var crustTile, out var floor)); Assert.AreSame(crust, floor);
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); NativeTile(paint.GroundAt(X, Y), Atlas); AssertFamilyFrame(crust, paint.GroundAt(X, Y));
-                Assert.AreSame(crustTile, paint.GroundAt(X, Y)); Assert.IsNull(paint.At(X, Y));
+                paint.Step(); NativeTile(crustTile,Atlas); AssertFamilyFrame(crust,crustTile);
+                var plate=paint.GroundAt(X,Y); Flats(plate,264,64,0); Assert.IsNull(paint.At(X,Y));
                 var actor = Add("Player"); actor.GetPart<RenderPart>().RenderLayer = 100; paint.Dirty(X, Y); paint.Step();
                 Assert.AreSame(actor, View().Owner); Assert.True(View().NativeForeground); Assert.NotNull(paint.At(X, Y));
-                Assert.AreSame(View().ForegroundTile, paint.At(X, Y)); Assert.AreSame(crustTile, paint.GroundAt(X, Y));
+                var traveler=paint.At(X,Y); Flats(traveler,553); Assert.AreSame(plate, paint.GroundAt(X,Y));
                 Assert.True(zone.RemoveEntity(crust)); paint.Dirty(X, Y); paint.Step();
                 Assert.True(Ground(out var sandTile, out floor)); Assert.AreSame(sand, floor);
-                Assert.AreNotSame(crustTile, sandTile); Assert.AreSame(sandTile, paint.GroundAt(X, Y));
-                AssertFamilyFrame(sand, paint.GroundAt(X, Y)); Assert.AreSame(actor, View().Owner);
-                Assert.AreSame(View().ForegroundTile, paint.At(X, Y)); Assert.NotNull(paint.At(X, Y));
+                Assert.AreNotSame(crustTile,sandTile); AssertFamilyFrame(sand,sandTile);
+                var wind=paint.GroundAt(X,Y); Flats(wind,0,264); Assert.AreNotSame(plate,wind);
+                Assert.AreSame(actor,View().Owner); Assert.AreSame(traveler,paint.At(X,Y));
                 Assert.True(zone.RemoveEntity(actor)); paint.Dirty(X, Y); paint.Step();
-                Native(sand); Assert.AreSame(sandTile, paint.GroundAt(X, Y)); Assert.IsNull(paint.At(X, Y));
+                Native(sand); Assert.AreSame(wind, paint.GroundAt(X, Y)); Assert.IsNull(paint.At(X, Y));
             }
         }
         [Test] public void SubmittedWallDestructionRemovesOnlyTheActualWallAndRetainsNeighborMaterial()
@@ -599,13 +614,16 @@ namespace CavesOfOoo.Tests
             Add("SandstoneFloor"); var wall = Add("SandstoneWall"); var neighbor = Add("SandstoneWall", X + 1, Y);
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); NativeTile(paint.At(X, Y), Atlas); var neighborTile = paint.At(X + 1, Y); NativeTile(neighborTile, Atlas);
+                paint.Step(); Native(wall); Native(neighbor,X+1,Y);
+                Flats(paint.At(X,Y),456,64,2); var neighborTile=paint.At(X+1,Y); Flats(neighborTile,456,64,8);
                 long full = EnvironmentSpriteRenderer.Perf.FullPasses;
                 var oldFactory = DestructionSystem.EntityFactoryRef;
                 try { DestructionSystem.EntityFactoryRef = content.Factory; Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Damage(wall, 999, null, zone)); }
                 finally { DestructionSystem.EntityFactoryRef = oldFactory; }
                 Assert.IsNull(zone.GetEntityCell(wall)); Assert.False(Subject(wall)); Assert.False(paint.FullDirty); paint.Step();
-                Assert.AreNotSame(wall, View().Owner); Assert.AreSame(neighborTile, paint.At(X + 1, Y)); Native(neighbor, X + 1, Y);
+                Assert.AreNotSame(wall,View().Owner); Native(neighbor,X+1,Y);
+                // Same neighbor, now with a west end where the other block stood.
+                Assert.AreNotSame(neighborTile,paint.At(X+1,Y)); Flats(paint.At(X+1,Y),456,64,0);
                 Assert.AreEqual(full, EnvironmentSpriteRenderer.Perf.FullPasses);
             }
         }

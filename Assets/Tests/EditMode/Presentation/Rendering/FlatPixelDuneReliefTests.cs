@@ -83,11 +83,17 @@ namespace CavesOfOoo.Tests
             DuneScene();
             using (var paint = new Paint(world, zone))
             {
-                paint.Step(); NativeTile(paint.At(X,Y), DuneRelief);
+                // The source still changes from a lip to plain sand. The
+                // submitted ridge has a separate mask for its south join.
+                const int start=1675, length=12*16;
+                paint.Step(); Relief(true);
+                var initial=paint.At(X,Y); Flats(initial,start,length,0);
                 var neighbor = Add("DuneCrest", X, Y + 1); paint.Dirty(X,Y+1); paint.Step();
-                NativeTile(paint.At(X,Y), Atlas);
+                Relief(false); Flats(paint.At(X,Y),start,length,4);
+                Assert.AreNotSame(initial,paint.At(X,Y));
                 zone.RemoveEntity(neighbor); paint.Dirty(X,Y+1); paint.Step(); var partial=paint.At(X,Y);
-                NativeTile(partial,DuneRelief); paint.Renderer.MarkDirty("dune full counter"); paint.Step();
+                Relief(true); Assert.AreSame(initial,partial);
+                paint.Renderer.MarkDirty("dune full counter"); paint.Step();
                 Assert.AreSame(partial,paint.At(X,Y));
                 zone.GetCell(X,Y).IsVisible=false; paint.Dirty(X,Y); paint.Step();
                 Assert.False(View().NativeForeground); Assert.AreSame(View().ForegroundTile,paint.At(X,Y));

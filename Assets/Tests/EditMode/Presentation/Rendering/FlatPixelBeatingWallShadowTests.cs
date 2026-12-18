@@ -89,8 +89,27 @@ namespace CavesOfOoo.Tests
                 Assert.True(p.Environment.FlatWallShadowEnabled);
                 var tile = p.Shade.GetTile<Tile>(Paint.Position(X, Y));
                 var atlas = Resources.Load<Texture2D>(FlatPixelBeatingMaterialsCatalog.ResourcePath);
-                Assert.AreSame(atlas, tile.sprite.texture);
-                Assert.AreEqual(new Rect(16 * (16 + ((X + Y) & 1)), 0, 16, 24), tile.sprite.rect);
+                Assert.True(world.TryResolvePresentation(zone,X,Y,out var source));
+                Assert.AreSame(atlas, source.ForegroundTile.sprite.texture);
+                Assert.AreEqual(new Rect(16 * (16 + ((X + Y) & 1)), 0, 16, 24), source.ForegroundTile.sprite.rect);
+                var sheet=tile.sprite.texture;
+                var submittedRect=tile.sprite.rect;
+                Assert.AreEqual("The Beating",sheet.name);
+                Assert.AreEqual(FilterMode.Point,sheet.filterMode);
+                Assert.AreEqual(new Vector2(16,24),submittedRect.size);
+                int slot=(int)(submittedRect.y/24)*(sheet.width/16)+(int)(submittedRect.x/16);
+                Assert.That(slot,Is.InRange(456,519));
+                Assert.AreEqual(0,(slot-456)%16,"Isolated sandstone wall.");
+                // The shade borrows the submitted tile. Its first two pixel
+                // rows extend past the foot. All other shaded pixels have
+                // to fall behind opaque wall pixels, including at the cap.
+                var colors=(Color32[])Read(Read(p.Environment,"_beating"),"pixels");
+                for(int row=0;row<24;row++)for(int x=0;x<16;x++)
+                {
+                    int at=((int)submittedRect.y+row)*sheet.width+(int)submittedRect.x+x;
+                    if(row<2)Assert.AreEqual(255,colors[at].a);
+                    else if(colors[at].a>0)Assert.AreEqual(255,colors[at-2*sheet.width].a);
+                }
                 Assert.AreEqual(FilterMode.Point, atlas.filterMode);
                 Assert.AreEqual(Tile.ColliderType.None, tile.colliderType);
                 Assert.IsNull(p.Shade.GetComponent<TilemapCollider2D>());

@@ -25,19 +25,22 @@ namespace CavesOfOoo.Rendering
         private readonly int[] drawn = new int[Zone.Width * Zone.Height];
         private readonly byte[] visibility = new byte[Zone.Width * Zone.Height];
         private readonly PeatWorksPalette atlas;
+        private readonly BeatingRelief flats;
+        private bool Cave => atlas==null && flats==null;
         private bool changed, firstPass, legacy;
 
-        internal PeatWorksFog(Transform grid, PeatWorksPalette palette)
+        internal PeatWorksFog(Transform grid, PeatWorksPalette palette, BeatingRelief salt=null)
         {
             atlas = palette;
+            flats = salt;
             sheet = new Texture2D(Width,Height,TextureFormat.RGBA32,false)
             {
-                name = atlas==null ? "Mist below ground" : "Mist over peat", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp,
+                name = Cave ? "Mist below ground" : flats!=null ? "Salt haze" : "Mist over peat", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave
             };
             sprite = Sprite.Create(sheet,new Rect(0,0,Width,Height),Vector2.zero,W,0,SpriteMeshType.FullRect);
             sprite.hideFlags = HideFlags.HideAndDontSave;
-            var go = new GameObject(atlas==null ? "Cave fog" : "Peat Works fog") { layer = GameplayRenderLayers.WorldLayer };
+            var go = new GameObject(Cave ? "Cave fog" : flats!=null ? "Beating fog" : "Peat Works fog") { layer = GameplayRenderLayers.WorldLayer };
             go.transform.SetParent(grid,false);
             layer = go.AddComponent<SpriteRenderer>();
             layer.enabled = false;
@@ -95,6 +98,7 @@ namespace CavesOfOoo.Rendering
             Perf.FogTicks+=Stopwatch.GetTimestamp()-started;
         }
 
+        internal bool ImportingLegacy => legacy;
         internal void Observe(int x, int y, SeenTerrain surface) => surfaces[y * Zone.Width + x] = surface;
 
         internal static bool SupportsCave(Zone zone)
@@ -144,6 +148,7 @@ namespace CavesOfOoo.Rendering
 
         private int Frame(SeenTerrain surface,int x,int y)
         {
+            if (flats!=null) return BeatingRelief.MemoryFrame(surface,x,y,Connections(x,y,surface));
             if (atlas==null)
             {
                 if (surface==SeenTerrain.StoneWall) return 16+Connections(x,y,surface);
@@ -244,7 +249,7 @@ namespace CavesOfOoo.Rendering
 
             // The underground camera warms every layer. Balance the mist
             // independently so the stone keeps the local light and palette.
-            int red = atlas==null ? 2 : 10, blue = atlas==null ? 55 : 35;
+            int red = Cave ? 2 : flats!=null ? 27 : 10, blue = Cave ? 55 : flats!=null ? 39 : 35;
             for (int quadrant=0; quadrant<4; quadrant++)
             {
                 int firstX=(quadrant&1)*(W/2),firstY=(quadrant>>1)*(H/2);
@@ -274,6 +279,7 @@ namespace CavesOfOoo.Rendering
                         continue;
                     }
                     var p = frame < 0 ? new Color32(47,58,67,255)
+                        : flats!=null ? flats.MemoryPixel(frame,col,row)
                         : atlas==null ? CavePixel(frame,col,row) : atlas.MemoryPixel(frame,col,row);
                     // Compress warm material colors into a cool low-contrast range.
                     int grey = (p.r+2*p.g+p.b)/4;

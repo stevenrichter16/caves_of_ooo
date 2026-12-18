@@ -33,6 +33,16 @@ Ordinary wilderness only. Named places, all sinkhole mouths, the Tenth Fire
 (2,19), and the two abandoned counters (19,18 and 19,19) keep existing pipelines.
 Existing camps, hazard tables, populations, commerce and guest-rights continue.
 
+## Reading the open country · December 17, 2026
+
+[Desktop comparisons, test scope and limits](Verification/BeatingRelief/README.md)
+
+Travelers should see a place where wind, salt work and old passages compete for the same ground. Leave room to see a snake crossing between the two banks of a lens. Darker gravel collects around rock groups, clay cracks across cell boundaries and pale stains surround bright mineral crystals. Use the worn sand as a clue about where people went. There is no promise that a trail is safe, a pool is drinkable or a well still holds water.
+
+The existing formation plan still owns roads, passability, three-cell approaches, ruins, resources and water bodies. For a newly generated ordinary chunk, `BeatingPassageBuilder` reads that plan and the actual placed objects. It uses a separate seeded sequence to mark the existing sand and place nonblocking remnants and harvestable brush. Look distinguishes four surface treatments. Their physical substrate stays sand. A torn windbreak is a piece of cloth left behind and a cold ring has no fuel. They confer no shade or guest rights. Only the existing working plants, mineral deposits and fixtures provide their respective actions.
+
+The desktop renderer creates a single reusable 16 × 24 pixel tile set for this region. It also draws existing visited zones without adding objects to them. It joins only visible materials, saves observed terrain separately from live occupants and never reruns the generation plan for a redraw. Named sites, sinkhole mouths and special scenes retain their own layouts.
+
 ## Verification sweep / corrected premises
 
 | Assumption | Verified current contract / decision |

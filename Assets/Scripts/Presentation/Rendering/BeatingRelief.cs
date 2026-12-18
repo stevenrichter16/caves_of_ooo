@@ -1,0 +1,305 @@
+using System;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+using Object = UnityEngine.Object;
+
+namespace CavesOfOoo.Rendering
+{
+    // A small independent page for the open flats. The existing catalog still
+    // owns eligibility, live liquid receipts and the physical occupant.
+    internal sealed partial class BeatingRelief : IDisposable
+    {
+        const int W=16, H=24, Columns=32, Width=Columns*W;
+        const int Run=24, Rows=11, Sand=0, Plate=Run*Rows,
+            Pool=Plate+64, Film=Pool+64, Wall=Film+64, Boulder=Wall+64,
+            Grass=Boulder+8, Briar=Grass+12, Seam=Briar+6, Pillar=Seam+4,
+            Tank=Pillar+1, Jar=Tank+1, Hood=Jar+1, Stair=Hood+1,
+            Ripples=Stair+1, Stone=Ripples+32, Seep=Stone+64, Slick=Seep+64, Trace=Slick+64,
+            Height=((Count+Columns-1)/Columns)*H;
+        readonly Texture2D materials=Resources.Load<Texture2D>(FlatPixelBeatingMaterialsCatalog.ResourcePath);
+        readonly Texture2D page;
+        readonly Tile[] tiles=new Tile[Count];
+        readonly Color32[] pixels=new Color32[Width*Height];
+        internal readonly PeatWorksFog Fog;
+        internal int Step { get; private set; }
+        Color light;
+
+        internal static bool Supports(Zone zone)
+            => FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone);
+
+        internal BeatingRelief(Transform grid)
+        {
+            Draw();
+            DrawCrossings();
+            page=new Texture2D(Width,Height,TextureFormat.RGBA32,false)
+            {
+                name="The Beating", hideFlags=HideFlags.HideAndDontSave,
+                filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp
+            };
+            page.SetPixels32(pixels);
+            page.Apply(false,true);
+            Fog=new PeatWorksFog(grid,null,this);
+        }
+
+        internal void Begin(Zone zone,bool full)
+        {
+            Array.Clear(floors,0,floors.Length);
+            Array.Clear(edges,0,edges.Length);
+            Fog.Begin(zone);
+            if (!full) return;
+            Step=PeatWorksRelief.LightStep(WorldClock.CurrentTick);
+            light=Color.Lerp(Color.white,new Color(.48f,.51f,.72f),Step/(float)PeatWorksRelief.DuskSteps);
+        }
+
+        static void Release(Object o)
+        {
+            if (!o) return;
+            if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o);
+        }
+
+        public void Dispose()
+        {
+            Fog.Dispose();
+            foreach (var tile in tiles)
+                if (tile) { Release(tile.sprite); Release(tile); }
+            Release(page);
+        }
+
+        Tile Get(int id)
+        {
+            if (tiles[id]) return tiles[id];
+            var t=ScriptableObject.CreateInstance<Tile>();
+            var frame=new Rect(id%Columns*W,id/Columns*H,W,H);
+            t.sprite=Sprite.Create(page,frame,new Vector2(.5f,.5f),W,0,SpriteMeshType.FullRect);
+            t.flags=TileFlags.None;
+            t.colliderType=Tile.ColliderType.None;
+            t.hideFlags=t.sprite.hideFlags=HideFlags.HideAndDontSave;
+            t.name=t.sprite.name="Beating "+id;
+            return tiles[id]=t;
+        }
+
+        static int SandAt(int x,int y)=>Sand+(x/Run*3+y)%Rows*Run+x%Run;
+        static int Style(int x,int y)=>PeatWorksRelief.Pattern(x,y);
+        static int Join(int block,int x,int y,int mask)
+            => block==Pool && mask==15 ? Ripples+Style(x,y) :
+                block+16*(block switch
+                {
+                    Clay or ChalkBed => (y%SheetRows)*SheetCols+x%SheetCols,
+                    Crest => x%DuneSpan,
+                    _ => Style(x,y)%4
+                })+mask;
+        internal static int MemoryFrame(SeenTerrain kind,int x,int y,int mask) => kind switch
+        {
+            SeenTerrain.Sand=>SandAt(x,y),
+            SeenTerrain.SaltPlate=>Join(Plate,x,y,mask),
+            SeenTerrain.SaltWater=>Join(Pool,x,y,mask),
+            SeenTerrain.DesertWall=>Join(Wall,x,y,mask),
+            SeenTerrain.RuinStone=>Join(Stone,x,y,mask),
+            SeenTerrain.PackedTrail=>Join(Track,x,y,mask),
+            SeenTerrain.DryClay=>Join(Clay,x,y,mask),
+            SeenTerrain.Shingle=>Join(Gravel,x,y,mask),
+            SeenTerrain.SaltFlat=>Join(ChalkBed,x,y,mask),
+            SeenTerrain.Paving=>Join(Road,x,y,mask),
+            SeenTerrain.Court=>Join(Court,x,y,mask),
+            SeenTerrain.Dune=>Join(Crest,x,y,mask),
+            _=>-1
+        };
+
+        internal Color32 MemoryPixel(int frame,int x,int y)
+        {
+            var p=pixels[(frame/Columns*H+y)*Width+frame%Columns*W+x];
+            return p.a==255 ? p : pixels[y*Width+x];
+        }
+
+        // Only ask about a neighbor when painting a corresponding edge.
+        // A hidden resource, invalid overlay or foreign appearance cannot
+        // complete the ring. Join like supplies, not wet stock to a film.
+        static bool SaltUnderfoot(Zone z,int x,int y)
+        {
+            var cell=z.GetCell(x,y);
+            bool salt=false,sand=false;
+            foreach (var obj in cell.Occupants)
+            {
+                if (!FlatPixelFallbackCatalog.CurrentOwner(z,cell,obj,out _)) continue;
+                if (obj.BlueprintName=="SaltCrust")
+                {
+                    if (salt || !FlatPixelBeatingMaterialsCatalog.OrdinaryGround(obj)) return false;
+                    salt=true;
+                }
+                else if (obj.BlueprintName=="Sand")
+                {
+                    if (sand || !FlatPixelBeatingMaterialsCatalog.OrdinaryGround(obj)) return false;
+                    sand=true;
+                }
+                else if (obj.BlueprintName is "SandstoneFloor" or "RoadStone" || obj.HasPart<LiquidPoolPart>())
+                    return false;
+            }
+            return salt;
+        }
+
+        static int Oil(Entity e, ZoneTileState.TileState state)
+            => FlatPixelBeatingMaterialsCatalog.SurfaceOil(e,state) switch
+            {
+                FlatPixelBeatingMaterialsCatalog.OilBody.Seep=>Seep,
+                FlatPixelBeatingMaterialsCatalog.OilBody.Slick=>Slick,
+                FlatPixelBeatingMaterialsCatalog.OilBody.Trace=>Trace,
+                _=>-1
+            };
+
+        // Neighbor masks often ask the same question from four directions.
+        // Cache both matches and misses, scoped to a single repaint. No
+        // entity or state references survive it. Every edge family is > 0.
+        readonly int[] edges=new int[Zone.Width*Zone.Height];
+        bool Meets(Zone z,int x,int y,int style)
+        {
+            if ((uint)x>=Zone.Width || (uint)y>=Zone.Height) return false;
+            ref int last=ref edges[y*Zone.Width+x];
+            if (last==style || last==-style) return last==style;
+            last=CheckEdge(z,x,y,style)?style:-style;
+            return last==style;
+        }
+
+        static bool CheckEdge(Zone z,int x,int y,int style)
+        {
+            var e=PeatWorksRelief.VisibleSource(z,x,y);
+            if (e==null) return false;
+            if (style==Wall) return FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(e,x,y)>=0;
+            if (style==Stone) return e.BlueprintName=="StoneWall"
+                && FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0;
+            if (style==Crest) return e.BlueprintName=="DuneCrest"
+                && FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0;
+            if (style is Footing or Screen) return e.BlueprintName=="Rubble"
+                && e.GetIntProperty(BeatingPassageBuilder.Trace)==(int)(style==Screen?BeatingTrace.WindScreen:BeatingTrace.Footing)
+                && e.GetPart<RenderPart>() is { RenderString:"," } r
+                && string.IsNullOrEmpty(r.VisualID) && string.IsNullOrEmpty(r.VisualVariant);
+            var state=z.TileState.Get(x,y);
+            if (style is Seep or Slick or Trace) return Oil(e,state)==style;
+            if (style==Plate)
+                return (state==null || state.IsEmpty) && SaltUnderfoot(z,x,y);
+            if (e.BlueprintName!="BrinePool") return false;
+            int index=FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,state,x,y);
+            return style==Pool ? index is >=20 and <24 : index is >=24 and <28;
+        }
+
+        int Shape(Zone z,int x,int y,int style)
+            => Join(style,x,y,(Meets(z,x,y-1,style)?1:0)|(Meets(z,x+1,y,style)?2:0)
+                |(Meets(z,x,y+1,style)?4:0)|(Meets(z,x-1,y,style)?8:0));
+
+        int Base(Tile tile)
+        {
+            if (!tile || !tile.sprite || !materials || tile.sprite.texture!=materials) return -1;
+            return (int)tile.sprite.rect.x/W;
+        }
+
+        internal Tile Portrait(Zone zone,int x,int y,in FlatPixelGreyboxCell flat)
+        {
+            // Examine can run between a world mutation and the next repaint.
+            Array.Clear(edges,0,edges.Length);
+            return Body(zone,x,y,flat);
+        }
+
+        Tile Body(Zone zone,int x,int y,in FlatPixelGreyboxCell flat)
+        {
+            var e=flat.Owner;
+            if (flat.Remembered || !flat.ForegroundTile || e==null
+                || e.GetPart<RenderPart>() is not { Visible:true } r
+                || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)) return null;
+            int v=Style(x,y);
+            if (flat.NativeForeground)
+            {
+                switch (e.BlueprintName)
+                {
+                    case "Player" when r.RenderString=="@" && e.HasTag("Player"): return Get(Hood);
+                    case "DuneCrest" when FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0:
+                        return Get(Shape(zone,x,y,Crest));
+                    case "BrinePool" when flat.RepresentedBrine:
+                        int f=Base(flat.ForegroundTile);
+                        if (f is >=20 and <28) return Get(Shape(zone,x,y,f<24?Pool:Film));
+                        break;
+                    case "Rock" when Base(flat.ForegroundTile) is 18 or 19:return Get(Boulder+v%8);
+                    case "Saltbriar" when Base(flat.ForegroundTile) is 30 or 31:return Get(Briar+v%6);
+                    case "DryBrush" when FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(e):return Get(Grass+v%12);
+                    case "PaleSaltVein" when Base(flat.ForegroundTile)==28:return Get(Seam+v%4);
+                    case "SandstoneWall" when Base(flat.ForegroundTile) is 16 or 17:return Get(Shape(zone,x,y,Wall));
+                    case "StoneWall" when FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0:
+                        return Get(Shape(zone,x,y,Stone));
+                    case "Pillar" when r.RenderString=="I":return Get(Pillar);
+                }
+            }
+            if (e.HasTag("Item") || e.HasTag("Creature") || e.HasTag("Player")
+                || e.GetPart<PhysicsPart>() is not { InInventory:null, Equipped:null }
+                || e.GetPart<DestructiblePart>() is { Gone:true }
+                || !string.IsNullOrEmpty(r.GlyphVariants)) return null;
+            if (e.BlueprintName is "OilSeep" or "OilSlick")
+            {
+                int band=Oil(e,zone.TileState.Get(x,y));
+                return band<0 ? null : Get(Shape(zone,x,y,band));
+            }
+            if(e.BlueprintName=="Rubble" && r.RenderString=="," && e.HasTag("Terrain"))
+                return (BeatingTrace)e.GetIntProperty(BeatingPassageBuilder.Trace) switch
+                {
+                    BeatingTrace.Cairn=>Get(Cairn+v%4),BeatingTrace.Hearth=>Get(FireRing+v%4),
+                    BeatingTrace.Peg=>Get(Peg+v%4),BeatingTrace.SortingBed=>Get(Sorting+v%4),
+                    BeatingTrace.WindScreen=>Get(Screen+v%4*4+(Meets(zone,x-1,y,Screen)?1:0)+(Meets(zone,x+1,y,Screen)?2:0)),
+                    BeatingTrace.Jar=>Get(Shards+v%4),BeatingTrace.Footing=>Get(Footing+(Shape(zone,x,y,Footing)-Footing)%16),
+                    _=>null
+                };
+            return e.BlueprintName switch
+            {
+                "Signpost" when r.RenderString=="I" && e.HasPart<RegionalSignpostPart>() => Get(Waypost+v%4),
+                "BrokenColumn" when r.RenderString=="," && e.HasTag("Terrain") => Get(Column+v%4),
+                "Cistern" when r.RenderString=="O" && r.ColorString=="&W" && e.HasPart<WellPart>() => Get(Tank),
+                "Urn" when r.RenderString=="8" && r.ColorString=="&y" && e.HasPart<ContainerPart>() => Get(Jar),
+                "StairsDown" when r.RenderString==">" && e.HasTag("StairsDown") && e.HasPart<StairsDownPart>() => Get(Stair),
+                _=>null
+            };
+        }
+
+        internal void Paint(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
+            ref Tile ground,ref Tile front,ref Color tint,bool bare)
+        {
+            // For old saves accept only the static substrate already returned
+            // by the memory catalog. Never look through fog for current water.
+            if (flat.Remembered && !Fog.ImportingLegacy) return;
+            int floor=flat.LocalGround ? Base(ground) : -1;
+            var kind=floor is >=0 and <4 ? SeenTerrain.Sand :
+                floor is >=4 and <8 ? SeenTerrain.SaltPlate :
+                floor is 12 or 13 or 14 or 15 ? SeenTerrain.Court :
+                floor is 32 or 33 ? SeenTerrain.Paving : SeenTerrain.Unknown;
+            if (flat.Remembered)
+            {
+                if (Base(front) is 16 or 17) kind=SeenTerrain.DesertWall;
+                Fog.Observe(x,y,kind);
+                return;
+            }
+            var body=Body(zone,x,y,flat);
+            if (kind!=SeenTerrain.Unknown || bare)
+            {
+                // A trap or an active coating can suppress local ground. Keep
+                // its original foreground and marks over the visible floor.
+                if (bare && Meets(zone,x,y,Plate)) kind=SeenTerrain.SaltPlate;
+                int floorStyle=kind==SeenTerrain.SaltPlate ? Plate : Floor(zone,x,y);
+                if (floorStyle>=Track && floorStyle<=Court)
+                {
+                    ground=Get(GroundShape(zone,x,y,floorStyle));
+                    kind=(SeenTerrain)((int)SeenTerrain.PackedTrail+(floorStyle-Track)/64);
+                }
+                else ground=Get(floorStyle==Plate ? Shape(zone,x,y,Plate) : SandAt(x,y));
+                tint=bare ? light : tint*light;
+            }
+            if (body)
+            {
+                front=body;
+                if (flat.Owner.BlueprintName=="BrinePool") kind=SeenTerrain.SaltWater;
+                else if (flat.Owner.BlueprintName=="SandstoneWall") kind=SeenTerrain.DesertWall;
+                else if (flat.Owner.BlueprintName=="StoneWall") kind=SeenTerrain.RuinStone;
+                else if (flat.Owner.BlueprintName=="DuneCrest") kind=SeenTerrain.Dune;
+            }
+            Fog.Observe(x,y,kind);
+        }
+
+        internal Color Tint(Tile t,Color color)
+            => t && t.sprite && t.sprite.texture==page && t!=tiles[Hood] ? color*light : color;
+    }
+}

@@ -6,6 +6,8 @@ namespace CavesOfOoo.Rendering
 {
     public partial class ZoneRenderer
     {
+        internal bool DrawingFlats => FlatPixelModeActive && _envSpriteRenderer != null && _envSpriteRenderer.DrawingFlats;
+
         internal Color ApplyFlatLighting(Color color, int x, int y)
             => _lightMap == null ? color : _lightMap.ApplyToColor(color, x, y);
 

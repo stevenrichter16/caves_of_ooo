@@ -8,7 +8,10 @@ namespace CavesOfOoo.Core
     {
         Unknown = 0, Grass = 1, StoneFloor = 2, StoneWall = 3, PeatBank = 4,
         Duckboard = 5, Mire = 6, Track = 7,
-        Yard = 8, QuayRoad = 9, Canal = 10, Sandstone = 11, CaveBasin = 12
+        Yard = 8, QuayRoad = 9, Canal = 10, Sandstone = 11, CaveBasin = 12,
+        Sand = 13, SaltPlate = 14, SaltWater = 15, DesertWall = 16, RuinStone = 17,
+        PackedTrail = 18, DryClay = 19, Shingle = 20, SaltFlat = 21,
+        Paving = 22, Court = 23, Dune = 24
     }
 
     // One optional entry per visited district site in the existing world dictionary.
@@ -16,6 +19,7 @@ namespace CavesOfOoo.Core
     internal static class PeatWorksMap
     {
         private const int Size = Zone.Width * Zone.Height;
+        private const string SaltKey = "Beating.SeenTerrain.v1.";
         private const string CaveKey = "Cave.SeenTerrain.v1.";
         private static readonly (string id, string key)[] Sites = {
             (SoddenDistrictPlan.WorksZoneID, "PeatWorks.SeenTerrain.v1"),
@@ -48,6 +52,9 @@ namespace CavesOfOoo.Core
                     if (entry.Value?.LastSeenTerrain != null && entry.Key == entry.Value.ZoneID
                         && WorldMap.IsOverworldZoneID(entry.Key) && WorldMap.GetDepth(entry.Key)>0)
                         world = Store(entry.Value,world,CaveKey+entry.Key);
+                    else if (entry.Value?.LastSeenTerrain != null && entry.Value.ZoneID == entry.Key
+                        && BeatingCompositionPlan.IsWildernessZone(entry.Key))
+                        world = Store(entry.Value,world,SaltKey+entry.Key);
             return world;
         }
 
@@ -76,9 +83,11 @@ namespace CavesOfOoo.Core
                 if (entry.Value?.ZoneID == entry.Key && WorldMap.IsOverworldZoneID(entry.Key)
                     && WorldMap.GetDepth(entry.Key)>0)
                     Decode(entry.Value,world.GetProperty(CaveKey+entry.Key),true);
+                else if (entry.Value?.ZoneID == entry.Key && BeatingCompositionPlan.IsWildernessZone(entry.Key))
+                    Decode(entry.Value,world.GetProperty(SaltKey+entry.Key),salt:true);
         }
 
-        private static void Decode(Zone zone, string encoded, bool cave=false)
+        private static void Decode(Zone zone, string encoded, bool cave=false, bool salt=false)
         {
             if (zone == null || encoded == null || encoded.Length != (Size+2)/3*4) return;
             byte[] bytes;
@@ -89,7 +98,11 @@ namespace CavesOfOoo.Core
             for (int i=0; i<Size; i++)
             {
                 byte b = bytes[i];
-                if (cave)
+                if (salt)
+                {
+                    if (b < (byte)SeenTerrain.Sand || b > (byte)SeenTerrain.Dune) continue;
+                }
+                else if (cave)
                 {
                     if ((SeenTerrain)b is not (SeenTerrain.StoneFloor or SeenTerrain.StoneWall or SeenTerrain.CaveBasin)) continue;
                 }
