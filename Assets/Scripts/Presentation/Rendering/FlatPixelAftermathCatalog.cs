@@ -39,7 +39,7 @@ namespace CavesOfOoo.Rendering
 
         internal static bool HasKnownRole(Entity owner)
             => owner?.BlueprintName == "VenomGland" || owner?.BlueprintName == "CreatureCorpse"
-                && (owner.GetProperty("SourceBlueprint") == "Magpie" || owner.GetProperty("SourceBlueprint") == "Viper");
+                && owner.GetProperty("SourceBlueprint") is "Magpie" or "Viper" or "SariSnake";
 
         /// <summary>Semantic artwork only, including carried subjects. Successful
         /// butchery consumes its source even when the yield roll fails; there is

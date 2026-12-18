@@ -8,6 +8,38 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelGrovelandsMaterialsTests
     {
+        [Test] public void GroveVenomPileKeepsTheRightArtAfterPickupAndInFog()
+        {
+            Add("Grass");
+            var gland = Add("VenomGland");
+            var remains = Add("CreatureCorpse");
+            remains.Properties["SourceBlueprint"] = "SariSnake";
+            remains.Properties["SourceID"] = "dead-snake";
+            var atlas = Resources.Load<Texture2D>(Rendering.FlatPixelAftermathCatalog.ResourcePath);
+            Assert.NotNull(atlas);
+
+            void Check(Entity subject, int frame)
+            {
+                var shown = View();
+                Assert.AreSame(subject, shown.Owner);
+                Assert.True(shown.NativeForeground, subject.BlueprintName);
+                var sprite = shown.ForegroundTile.sprite;
+                Assert.AreSame(atlas, sprite.texture);
+                Assert.AreEqual(16 * frame, sprite.rect.x);
+                Assert.True(world.TryGetPresentationSubjectSprite(zone, subject, X, Y, out var portrait, out _));
+                Assert.AreSame(sprite, portrait);
+            }
+
+            Check(gland, 2);
+            Assert.True(zone.RemoveEntity(gland));
+            Check(remains, 1);
+            zone.GetCell(X, Y).IsVisible = false;
+            Assert.AreNotSame(remains, View().Owner);
+            zone.GetCell(X, Y).IsVisible = true;
+            Assert.True(zone.RemoveEntity(remains));
+            Assert.AreEqual("Grass", View().Owner.BlueprintName);
+        }
+
         static Tile LeafAt(Paint paint, int x, int y)
         {
             var env=Read(paint.Renderer,"_envSpriteRenderer");

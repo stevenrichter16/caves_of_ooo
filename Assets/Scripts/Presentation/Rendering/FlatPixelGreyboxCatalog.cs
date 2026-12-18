@@ -1390,7 +1390,8 @@ namespace CavesOfOoo.Rendering
             Tile equipmentArt = null;
             bool equipmentNative = equipment != null && equipment.TryResolve(owner, out equipmentArt);
             if (equipmentNative) art = equipmentArt;
-            var aftermath = local ? AftermathArtFor(owner) : null;
+            var aftermath = local || !fallback.Remembered && cell.IsVisible
+                ? AftermathArtFor(owner, zone, local) : null;
             bool aftermathNative = aftermath != null && aftermath.TryResolve(owner, out art);
             // Hive and river shrine keep one approved image everywhere (rank 2, 2026-10-31):
             // outside the opening, live disclosed cells only.
@@ -1978,7 +1979,7 @@ namespace CavesOfOoo.Rendering
             if (FlatPixelWildFaunaCatalog.HasItemIcon(subject) && WildFaunaArt() is FlatPixelWildFaunaCatalog pack
                 && pack.TryResolvePortableItem(subject, out var packTile))
             { sprite = packTile.sprite; return sprite != null; }
-            var aftermath = local ? AftermathArtFor(subject) : null;
+            var aftermath = AftermathArtFor(subject, zone, local);
             if (aftermath != null && aftermath.TryResolve(subject, out var aftermathTile))
             { sprite = aftermathTile.sprite; return sprite != null; }
             var orchard = OrchardArtFor(subject);
@@ -2691,9 +2692,11 @@ namespace CavesOfOoo.Rendering
             return _workingCourtArt;
         }
 
-        private FlatPixelAftermathCatalog AftermathArtFor(Entity owner)
+        private FlatPixelAftermathCatalog AftermathArtFor(Entity owner, Zone zone, bool local)
         {
             if (!FlatPixelAftermathCatalog.HasKnownRole(owner)) return null;
+            // Check the receiving grove only for a recognized drop. World and reader share the atlas.
+            if (!local && !FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)) return null;
             if (_aftermathArt == null && _loadOptionalResources)
                 _aftermathArt = new FlatPixelAftermathCatalog();
             return _aftermathArt;

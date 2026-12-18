@@ -38,7 +38,7 @@ Paired views show the earlier game on the left and the new one on the right. Cro
 
 - In (1,1) the older private save returned the same 1,519 surveyed records. Wait once and step south twice to (55,12). Open and close Inventory and zoom in twice. The comparison keeps the camera, weather and local stand fixed. Two distant shamblers moved differently. The loop shows rain and movement in the leaves with the turn clock stopped.
 - A staged sari-snake at (56,12) stands immediately above the trunk. Its body and outline remain clear. The fight took three dagger attacks on the final run and two on the baseline. Chopping southeast yielded three timber and the tree to the south filled the gap. Save and Continue in a fresh private player matched all 1,641 sorted surveyed entries, including the missing trunk. These are survey comparisons, not every field in the save.
-- The last panel below also caught an existing fallback. A green percent sign represents a venom gland on the corpse.
+- The last panel uses Continue after correcting the drop art. The first two frames are the original approach and staged encounter. The earlier percent sign can be seen in the pickup comparison below.
 
 ![Clear path, occupied cell, then the felled tree and drops](duel.png)
 
@@ -68,3 +68,13 @@ Private runs crownBefore and crownRain. Time is the renderer's reported average 
 | Enter (5,1) | 1 full | 5,460 → 5,442 | 4.35 → 4.32 | 1 → 1 |
 
 The moving rain sample covered 406 Unity frames in 3.38 seconds without an environment paint or fog upload. The walking peak went from 3.88 to 3.96 ms. Small sample times varied and several were slower. Walking and UI return still evaluate the whole view. The separate crownKeep Continue trace over 63.48 seconds included 7,523 Unity frames, seven full paints, one incremental paint and six fog uploads. It included movement. Both the earlier and current players logged a ComputeBuffer disposal warning at shutdown. Long-term memory use and its source remain unverified.
+
+## Follow-up • the pile after the fight
+
+![Percent sign in the earlier game, gland, snake, empty grass](pickup.png)
+
+On the older build the gland covering a dead sari-snake showed as a green percent sign. An opening-area check skipped the gland atlas outside the opening. The snake remains frame recognized a viper but missed the sari-snake, even though the game already groups both as serpent remains. Both the visible world and the reader now use the existing artwork in eligible surface groves. A live gland still needs its toxic reagent and a body needs its saved source identity. The rest of the receiving zones retain their previous admission rules. No new textures or rendering pass are required.
+
+- The new stack test failed first on the gland. The initial broader retry used the old selector because the private clone excludes an unrelated edit in the same file. Reapplied only the three intended changes over the clean selector, compared all three source files with the isolated copy and reran. Unity EditMode crownDropAll passed 528 of 528 selected checks, including the earlier 432, reader identity, moving or hiding a drop, invalid sources and cleanup.
+- In the foreground crownProduct player, Continue loaded the same 1,641 surveyed entries from crownChopped. The old and new opening frames were both taken at (55,12) at tick 17,500. Step east, press G and take just the gland. Close the picker and step west. Only the snake and ground remain at (56,12). Step east, take the body with G and step west. The survey shows only grass at tick 17,560. The survey's original text glyph column still describes the text mode. These images show the actual pixel mode.
+- No environment paint or fog upload in 120 idle frames. Closing the pile after taking the gland refreshed 61 cells, 10 writes, 1.52 ms and no fog upload. The next eastward step took 3.46 ms with one fog upload. The last direct pickup ran a full 2,000-cell refresh, 4,950 writes and 3.02 ms, without a fog upload. Investigate why the direct pickup does more work before trying to narrow its invalidation. These are single samples.
