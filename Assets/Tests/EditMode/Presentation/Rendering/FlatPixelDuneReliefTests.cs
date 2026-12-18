@@ -85,7 +85,9 @@ namespace CavesOfOoo.Tests
             {
                 // The source still changes from a lip to plain sand. The
                 // submitted ridge has a separate mask for its south join.
-                const int start=1675, length=12*16;
+                // The wilderness page begins at atlas row 21. Frame
+                // coordinates in the submitted sprite are page-relative.
+                const int start=1675-21*32, length=12*16;
                 paint.Step(); Relief(true);
                 var initial=paint.At(X,Y); Flats(initial,start,length,0);
                 var neighbor = Add("DuneCrest", X, Y + 1); paint.Dirty(X,Y+1); paint.Step();

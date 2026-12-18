@@ -460,7 +460,7 @@ namespace CavesOfOoo.Rendering
 
         static bool IsGroundName(string name) => name == "Grass" || name == "StoneFloor" || name == "Sand" || name == "RoadStone" || name == "Floor";
 
-        static bool OrdinaryGround(Entity owner)
+        internal static bool OrdinaryGround(Entity owner)
         {
             if (!Plain(owner) || ForeignMeaning(owner) || !owner.HasTag("Terrain") || owner.HasTag("Wall") || owner.HasTag("Solid")
                 || owner.HasTag("Barren") || Owned<PhysicsPart>(owner).Solid || owner.HasPart<MaterialPart>()
@@ -571,7 +571,7 @@ namespace CavesOfOoo.Rendering
             return !owner.HasPart<SpatialFootprintPart>() || Owned<SpatialFootprintPart>(owner)?.Offsets.Length == 1;
         }
         /// <summary>The plain scorched-earth marker around a hearth: canonical red '.' terrain, nothing else.</summary>
-        static bool OrdinaryScorch(Entity owner)
+        internal static bool OrdinaryScorch(Entity owner)
         {
             if (owner?.BlueprintName != "CampfireGroundMarker" || !Plain(owner) || ForeignMeaning(owner) || !owner.HasTag("Terrain")
                 || owner.HasTag("Wall") || owner.HasTag("Solid") || owner.HasPart<MaterialPart>() || owner.HasPart<ThermalPart>()

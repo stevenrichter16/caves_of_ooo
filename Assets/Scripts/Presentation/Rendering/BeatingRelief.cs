@@ -19,6 +19,7 @@ namespace CavesOfOoo.Rendering
             Height=((Count+Columns-1)/Columns)*H;
         readonly Texture2D materials=Resources.Load<Texture2D>(FlatPixelBeatingMaterialsCatalog.ResourcePath);
         readonly Texture2D page;
+        Texture2D crossings,encampments;
         readonly Tile[] tiles=new Tile[Count];
         readonly Color32[] pixels=new Color32[Width*Height];
         internal readonly PeatWorksFog Fog;
@@ -26,26 +27,38 @@ namespace CavesOfOoo.Rendering
         Color light;
 
         internal static bool Supports(Zone zone)
-            => FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone);
+            => TentRightSite(zone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone);
 
         internal BeatingRelief(Transform grid)
         {
             Draw();
-            DrawCrossings();
-            page=new Texture2D(Width,Height,TextureFormat.RGBA32,false)
+            page=Upload(0,Track);
+            Fog=new PeatWorksFog(grid,null,this);
+        }
+
+        // One CPU copy for the fog and small GPU pages. A first visit
+        // to a tent town need not generate the entire open desert.
+        static int PageRow(int slot)=>slot>=Indigo?Indigo/Columns:slot>=Track?Track/Columns:0;
+
+        Texture2D Upload(int first,int end)
+        {
+            int row=PageRow(first);
+            int height=((end+Columns-1)/Columns-row)*H;
+            var texture=new Texture2D(Width,height,TextureFormat.RGBA32,false)
             {
                 name="The Beating", hideFlags=HideFlags.HideAndDontSave,
                 filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp
             };
-            page.SetPixels32(pixels);
-            page.Apply(false,true);
-            Fog=new PeatWorksFog(grid,null,this);
+            texture.SetPixelData(pixels,0,row*H*Width);
+            texture.Apply(false,true);
+            return texture;
         }
 
         internal void Begin(Zone zone,bool full)
         {
             Array.Clear(floors,0,floors.Length);
             Array.Clear(edges,0,edges.Length);
+            if (!Fog.Tracks(zone)) EnterCamp(zone);
             Fog.Begin(zone);
             if (!full) return;
             Step=PeatWorksRelief.LightStep(WorldClock.CurrentTick);
@@ -63,15 +76,16 @@ namespace CavesOfOoo.Rendering
             Fog.Dispose();
             foreach (var tile in tiles)
                 if (tile) { Release(tile.sprite); Release(tile); }
-            Release(page);
+            Release(page);Release(crossings);Release(encampments);
         }
 
         Tile Get(int id)
         {
             if (tiles[id]) return tiles[id];
             var t=ScriptableObject.CreateInstance<Tile>();
-            var frame=new Rect(id%Columns*W,id/Columns*H,W,H);
-            t.sprite=Sprite.Create(page,frame,new Vector2(.5f,.5f),W,0,SpriteMeshType.FullRect);
+            var frame=new Rect(id%Columns*W,(id/Columns-PageRow(id))*H,W,H);
+            var source=id>=Indigo?encampments:id>=Track?crossings:page;
+            t.sprite=Sprite.Create(source,frame,new Vector2(.5f,.5f),W,0,SpriteMeshType.FullRect);
             t.flags=TileFlags.None;
             t.colliderType=Tile.ColliderType.None;
             t.hideFlags=t.sprite.hideFlags=HideFlags.HideAndDontSave;
@@ -89,7 +103,17 @@ namespace CavesOfOoo.Rendering
                     Crest => x%DuneSpan,
                     _ => Style(x,y)%4
                 })+mask;
-        internal static int MemoryFrame(SeenTerrain kind,int x,int y,int mask) => kind switch
+        internal int MemoryFrame(SeenTerrain kind,int x,int y,int mask)
+        {
+            if(camp && kind is SeenTerrain.Sand or SeenTerrain.GuestLane)
+            {
+                int frame=CourtFrame(x,y);
+                if(frame>=0)return frame;
+            }
+            return RememberedMaterial(kind,x,y,mask);
+        }
+
+        static int RememberedMaterial(SeenTerrain kind,int x,int y,int mask) => kind switch
         {
             SeenTerrain.Sand=>SandAt(x,y),
             SeenTerrain.SaltPlate=>Join(Plate,x,y,mask),
@@ -103,6 +127,10 @@ namespace CavesOfOoo.Rendering
             SeenTerrain.Paving=>Join(Road,x,y,mask),
             SeenTerrain.Court=>Join(Court,x,y,mask),
             SeenTerrain.Dune=>Join(Crest,x,y,mask),
+            SeenTerrain.GuestLane=>Join(Lane,x,y,mask),
+            SeenTerrain.GuestRoom=>Join(Mat,x,y,mask),
+            SeenTerrain.GuestWall=>Join(Indigo,x,y,mask),
+            SeenTerrain.OathWall=>Join(Russet,x,y,mask),
             _=>-1
         };
 
@@ -164,6 +192,8 @@ namespace CavesOfOoo.Rendering
         {
             var e=PeatWorksRelief.VisibleSource(z,x,y);
             if (e==null) return false;
+            if (style is Indigo or Russet)
+                return e.BlueprintName=="TentWall" && FlatPixelSharedCampClothCatalog.CanonicalCloth(e);
             if (style==Wall) return FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(e,x,y)>=0;
             if (style==Stone) return e.BlueprintName=="StoneWall"
                 && FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0;
@@ -205,6 +235,7 @@ namespace CavesOfOoo.Rendering
             if (flat.Remembered || !flat.ForegroundTile || e==null
                 || e.GetPart<RenderPart>() is not { Visible:true } r
                 || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)) return null;
+            if (camp) return GuestBody(zone,x,y,flat,r);
             int v=Style(x,y);
             if (flat.NativeForeground)
             {
@@ -259,6 +290,11 @@ namespace CavesOfOoo.Rendering
         internal void Paint(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Tile front,ref Color tint,bool bare)
         {
+            if (camp)
+            {
+                PaintCamp(zone,x,y,flat,ref ground,ref front,ref tint,bare);
+                return;
+            }
             // For old saves accept only the static substrate already returned
             // by the memory catalog. Never look through fog for current water.
             if (flat.Remembered && !Fog.ImportingLegacy) return;
@@ -300,6 +336,10 @@ namespace CavesOfOoo.Rendering
         }
 
         internal Color Tint(Tile t,Color color)
-            => t && t.sprite && t.sprite.texture==page && t!=tiles[Hood] ? color*light : color;
+        {
+            if (!t || !t.sprite || t==tiles[Hood]) return color;
+            var source=t.sprite.texture;
+            return source==page || source==crossings || source==encampments ? color*light : color;
+        }
     }
 }

@@ -11,7 +11,7 @@ namespace CavesOfOoo.Core
         Yard = 8, QuayRoad = 9, Canal = 10, Sandstone = 11, CaveBasin = 12,
         Sand = 13, SaltPlate = 14, SaltWater = 15, DesertWall = 16, RuinStone = 17,
         PackedTrail = 18, DryClay = 19, Shingle = 20, SaltFlat = 21,
-        Paving = 22, Court = 23, Dune = 24
+        Paving = 22, Court = 23, Dune = 24, GuestLane = 25, GuestRoom = 26, GuestWall = 27, OathWall = 28
     }
 
     // One optional entry per visited district site in the existing world dictionary.
@@ -53,7 +53,7 @@ namespace CavesOfOoo.Core
                         && WorldMap.IsOverworldZoneID(entry.Key) && WorldMap.GetDepth(entry.Key)>0)
                         world = Store(entry.Value,world,CaveKey+entry.Key);
                     else if (entry.Value?.LastSeenTerrain != null && entry.Value.ZoneID == entry.Key
-                        && BeatingCompositionPlan.IsWildernessZone(entry.Key))
+                        && BeatingSurface(entry.Key))
                         world = Store(entry.Value,world,SaltKey+entry.Key);
             return world;
         }
@@ -83,9 +83,13 @@ namespace CavesOfOoo.Core
                 if (entry.Value?.ZoneID == entry.Key && WorldMap.IsOverworldZoneID(entry.Key)
                     && WorldMap.GetDepth(entry.Key)>0)
                     Decode(entry.Value,world.GetProperty(CaveKey+entry.Key),true);
-                else if (entry.Value?.ZoneID == entry.Key && BeatingCompositionPlan.IsWildernessZone(entry.Key))
+                else if (entry.Value?.ZoneID == entry.Key && BeatingSurface(entry.Key))
                     Decode(entry.Value,world.GetProperty(SaltKey+entry.Key),salt:true);
         }
+
+        private static bool BeatingSurface(string id)
+            => id is WellmeetCompositionPlan.ZoneID or FirstTentCompositionPlan.ZoneID
+                || BeatingCompositionPlan.IsWildernessZone(id);
 
         private static void Decode(Zone zone, string encoded, bool cave=false, bool salt=false)
         {
@@ -100,7 +104,13 @@ namespace CavesOfOoo.Core
                 byte b = bytes[i];
                 if (salt)
                 {
-                    if (b < (byte)SeenTerrain.Sand || b > (byte)SeenTerrain.Dune) continue;
+                    if (zone.ZoneID is WellmeetCompositionPlan.ZoneID or FirstTentCompositionPlan.ZoneID)
+                    {
+                        var cloth = zone.ZoneID == FirstTentCompositionPlan.ZoneID ? SeenTerrain.OathWall : SeenTerrain.GuestWall;
+                        if ((SeenTerrain)b != cloth && (SeenTerrain)b is not
+                            (SeenTerrain.Sand or SeenTerrain.GuestLane or SeenTerrain.GuestRoom)) continue;
+                    }
+                    else if (b < (byte)SeenTerrain.Sand || b > (byte)SeenTerrain.Dune) continue;
                 }
                 else if (cave)
                 {

@@ -148,7 +148,7 @@ namespace CavesOfOoo.Rendering
 
         private int Frame(SeenTerrain surface,int x,int y)
         {
-            if (flats!=null) return BeatingRelief.MemoryFrame(surface,x,y,Connections(x,y,surface));
+            if (flats!=null) return flats.MemoryFrame(surface,x,y,Connections(x,y,surface));
             if (atlas==null)
             {
                 if (surface==SeenTerrain.StoneWall) return 16+Connections(x,y,surface);

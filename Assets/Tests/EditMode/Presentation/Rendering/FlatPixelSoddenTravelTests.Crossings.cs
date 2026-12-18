@@ -24,6 +24,10 @@ namespace CavesOfOoo.Tests
             // rectangles actually submitted for the front and interior rows.
             var page=Read(Read(paint.Renderer,"_envSpriteRenderer"),"_beating");
             var pixels=(Color32[])Read(page,"pixels");
+            var tiles=(UnityEngine.Tilemaps.Tile[])Read(page,"tiles");
+            // Sprite rectangles are relative to their own texture page.
+            int slot=System.Array.IndexOf(tiles,paint.At(21,9));
+            int origin=(int)page.GetType().GetMethod("PageRow",Static).Invoke(null,new object[]{slot})*24;
             for(int x=21;x<33;x++)
             {
                 var front=paint.At(x,9);
@@ -34,11 +38,11 @@ namespace CavesOfOoo.Tests
                 var top=back.sprite.rect;
                 for(int i=0;i<16;i++)
                 {
-                    int start=(int)lip.y*width+(int)lip.x+i;
+                    int start=(origin+(int)lip.y)*width+(int)lip.x+i;
                     Assert.Less(pixels[start+10*width].g,150,$"Face at {x}.{i}");
                     Assert.Greater(pixels[start+11*width].g,190,$"Lip at {x}.{i}");
                     // The darkest wind stroke is 0x9a minus four levels of grain.
-                    Assert.GreaterOrEqual(pixels[(int)top.y*width+(int)top.x+i].g,150,"Internal seam");
+                    Assert.GreaterOrEqual(pixels[(origin+(int)top.y)*width+(int)top.x+i].g,150,"Internal seam");
                 }
             }
         }

@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
         const int Track=Trace+64, Clay=Track+64, Gravel=Clay+SheetFrames, ChalkBed=Gravel+64,
             Road=ChalkBed+SheetFrames, Court=Road+64, Crest=Court+64, Cairn=Crest+DuneSpan*16,
             FireRing=Cairn+4, Peg=FireRing+4, Sorting=Peg+4, Shards=Sorting+4, Footing=Shards+4,
-            Waypost=Footing+16, Column=Waypost+4, Screen=Column+4, Count=Screen+16;
+            Waypost=Footing+16, Column=Waypost+4, Screen=Column+4, Indigo=Screen+16;
 
         // Neighbors share a single disclosed floor lookup per paint pass.
         // A receipt lives only until the next pass or a visibility change.
@@ -23,6 +23,7 @@ namespace CavesOfOoo.Rendering
             var c=z.GetCell(x,y);
             value=-1;
             if (c==null || !c.Explored || !c.IsVisible || c.ParentZone!=z) return value;
+            if (camp) return value=GuestFloor(z,c);
             foreach(var e in c.Occupants)
             {
                 if (e.BlueprintName is not ("Sand" or "RoadStone" or "SandstoneFloor" or "SaltCrust")

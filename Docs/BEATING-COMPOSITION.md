@@ -2,6 +2,18 @@
 
 # The Beating: exposure and passage
 
+## Tent-Right settlements, December 17
+
+[Wellmeet and the First Tent in play](Verification/BeatingRelief/TentRight/README.md)
+
+A traveler approaching Wellmeet can read the condition of the central well, then look west for the dark guest cloth, the nearby second well, locker and balance. Indigo goat-hair panels, sandy footpaths and the low stone ring describe a working settlement. The four flags and open woven court at the First Tent frame a host. Only the conversation can make the oath. See [Tent-Right](../Lore/Factions/07_TentRight.md) and the two composition plans.
+
+These are desktop surface treatments. Both work on the existing ground, walls and entities. No extra well, service, shelter, resource, inventory item or quest trigger is placed. The court pattern is part of the ground. A player can walk across it. The service status still comes from the existing site and the live occupant still wins over its surroundings. The design leaves ordinary camps and the Last Counter distinct.
+
+Wall connections depend on visible, valid cloth. Memory records the last known material, never the host, contents, water quality or another unseen change. The common art, wild terrain and town art share a CPU copy for fog. The renderer generates the two specialized texture pages separately on demand. Keep platform rims straight even where wind marks cross the upper surface.
+
+## Original composition
+
 Status: implemented, verified and installed, 2026-09-12. CoO-original spatial grammar and
 voxel art; no Qud source parity claim. Authoritative lore: Lore/History/02_Geography,
 03_History and Lore/Factions/04_SaccharineConcord. The lost leaf-light leaves raw

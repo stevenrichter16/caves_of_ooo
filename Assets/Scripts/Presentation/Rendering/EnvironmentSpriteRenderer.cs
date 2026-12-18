@@ -1425,7 +1425,9 @@ namespace CavesOfOoo.Rendering
                     {
                         bool replacedGlyph = !flat.NativeForeground && front != flat.ForegroundTile;
                         var ink=FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);
-                        ClaimCell(pos,front,DrawingFlats ? _beating.Tint(front,ink) : ink);
+                        // The well's live repair cue has already supplied its final tint.
+                        ClaimCell(pos,front,DrawingFlats && !flat.PreserveAuthoredNativeColor
+                            ? _beating.Tint(front,ink) : ink);
                         if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, front);
                     }
                     else ClaimMainCellWithoutOverlay(pos);
