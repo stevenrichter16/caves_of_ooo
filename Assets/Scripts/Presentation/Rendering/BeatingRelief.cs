@@ -85,6 +85,9 @@ namespace CavesOfOoo.Rendering
             if (saltFrames != null) foreach (var frame in saltFrames) Release(frame);
             Release(saltBloom);
             Release(saltSheet);
+            if(desertFrames!=null)foreach(var frame in desertFrames)Release(frame);
+            if(desertTiles!=null)foreach(var tile in desertTiles)Release(tile);
+            Release(desertSheet);
             foreach (var tile in tiles)
                 if (tile) { Release(tile.sprite); Release(tile); }
             Release(page);Release(crossings);Release(encampments);Release(frontier);Release(retreat);
@@ -329,7 +332,9 @@ namespace CavesOfOoo.Rendering
                         if (f is >=20 and <28) return Get(Shape(zone,x,y,f<24?Pool:Film));
                         break;
                     case "Rock" when Base(flat.ForegroundTile) is 18 or 19:return Get(Boulder+v%8);
-                    case "Saltbriar" when Base(flat.ForegroundTile) is 30 or 31:return Get(Briar+v%6);
+                    case "Saltbriar" when Base(flat.ForegroundTile) is 30 or 31:
+                        return e.GetPart<RainShootPart>() is { } shoot
+                            ? RainTip(shoot.Stage(zone,WorldClock.CurrentTick),v) : Get(Briar+v%6);
                     case "DryBrush" when FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(e):return Get(Grass+v%12);
                     case "PaleSaltVein" when Base(flat.ForegroundTile)==28:return Get(Seam+v%4);
                     case "SandstoneWall" when Base(flat.ForegroundTile) is 16 or 17:return Get(Shape(zone,x,y,Wall));

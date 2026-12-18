@@ -915,10 +915,11 @@ namespace CavesOfOoo.Rendering
             bool posy = zone?.ZoneID == BiomeCropPlacement.PosyOutskirts;
             bool gleaners = zone?.ZoneID == GleanersDistrict.SurfaceID;
             bool brineRim = zone?.ZoneID == BrineRimStockPart.Site;
+            bool flats = BeatingCompositionPlan.IsWildernessZone(zone?.ZoneID);
             bool grove = GrovelandsCompositionPlan.IsWildernessZone(zone?.ZoneID);
             bool sill = zone?.ZoneID == WorldMap.StartingZoneID;
             bool works = zone?.ZoneID == SoddenDistrictPlan.WorksZoneID;
-            if (!works && !sill && !grove && !allotment && !posy && !gleaners && !brineRim && zone?.ZoneID != SpreadExplorationWorksites.NorthWorksZoneID) return;
+            if (!works && !sill && !grove && !allotment && !posy && !gleaners && !flats && !brineRim && zone?.ZoneID != SpreadExplorationWorksites.NorthWorksZoneID) return;
             int tick = WorldClock.CurrentTick;
             int previousTick = _fieldOpportunityPaintTick;
             if (tick == previousTick) return;
@@ -962,6 +963,16 @@ namespace CavesOfOoo.Rendering
                                 MarkCellDirty(landing, "Windfall juice dried");
                 }
                 return;
+            }
+            if (flats)
+            {
+                if (previousTick<0 || previousTick/RegionalWeather.WindowTicks==tick/RegionalWeather.WindowTicks)return;
+                foreach(var plant in zone.GetReadOnlyEntitiesWithPart<RainShootPart>())
+                    if(zone.GetEntityCell(plant) is {Explored:true,IsVisible:true} root
+                        && plant.GetPart<RainShootPart>() is { } shoot
+                        && shoot.Stage(zone,previousTick)!=shoot.Stage(zone,tick))
+                        MarkCellDirty(root,"Saltbriar after rain");
+                if(!brineRim)return;
             }
             if (brineRim)
             {

@@ -1205,6 +1205,7 @@ namespace CavesOfOoo.Core
                     FruitingBoughPart.Bind(state.ZoneManager, zone);
                     RiverClayShelfPart.Bind(state.ZoneManager, zone);
                     PeatCapPart.Bind(state.ZoneManager, zone);
+                    RainShootPart.Bind(state.ZoneManager, zone);
                 }
                 LocalPeople.Restore(state.ZoneManager, state.World);
                 // Continue can open directly beside a buyer without passing through

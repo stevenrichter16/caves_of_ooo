@@ -338,9 +338,22 @@ namespace CavesOfOoo.Core
                 && ParentEntity.Parts.Count(p => p is HarvestablePart) == 1
                 && (SearchAction != null || ForageHint(actor, zone, cell) != null);
 
+        // The ordinary Harvest transaction marks the source cell, including
+        // any overflow. Opt in only for plants without a larger footprint.
+        internal bool MarksPlantRemoval(Zone zone)
+        {
+            var plant=ParentEntity;
+            return zone!=null && plant?.SpatialZone==zone && plant.GetPart<RainShootPart>() is { } root
+                && root.Basin==zone.ZoneID && zone.GetEntityCell(plant)==zone.GetCell(root.RootX,root.RootY)
+                && plant.GetPart<PhysicsPart>() is {Solid:false} && !plant.HasPart<SpatialFootprintPart>()
+                && !plant.HasPart<TorchLightPart>() && !plant.HasPart<ContainerPart>() && !RetainsFixedSource;
+        }
+
         string ActionLabel()
         {
             if (SearchAction is string search) return search;
+            if (ActionText=="harvest" && ParentEntity?.HasPart<RainShootPart>()==true && YieldBlueprint=="SaltbriarSprig")
+                return "harvest whole saltbriar";
             if (!NeedsHatchet || ActionText != "harvest") return ActionText;
             return YieldMin == YieldMax && YieldChance == 100 && YieldMin is > 0 and <= MaximumYieldCount
                 ? $"dismantle for timber ({YieldMin})" : "dismantle for timber";

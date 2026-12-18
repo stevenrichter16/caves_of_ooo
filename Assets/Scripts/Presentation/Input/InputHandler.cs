@@ -3787,12 +3787,15 @@ namespace CavesOfOoo.Rendering
                 || PreparationActions.IsCommand(action.Command)
                 || SecondExplorationActions.IsCommand(action.Command))
             {
+                var localRoot=action.Command=="Harvest" && TracksActionCells()
+                    && target?.GetPart<HarvestablePart>()?.MarksPlantRemoval(CurrentZone)==true ? CurrentZone : null;
                 var harvest = InventorySystem.ExecuteCommand(
                     new PerformInventoryActionCommand(target, action.Command), PlayerEntity, CurrentZone);
                 if (harvest.Success)
                 {
                     EndTurnAndProcess();
-                    RequestZoneRedraw("World.Harvest");
+                    if (localRoot==null || CurrentZone!=localRoot || target.SpatialZone!=null || !TracksActionCells())
+                        RequestZoneRedraw("World.Harvest");
                 }
                 _inputState = _worldActionMenuReturnState;
                 return;
@@ -4972,11 +4975,13 @@ namespace CavesOfOoo.Rendering
             if (CameraFollow != null) CameraFollow.RestoreGameView();
         }
 
+        private bool TracksActionCells() => CurrentZone!=null && ZoneRenderer!=null
+            && ZoneRenderer.CurrentZone==CurrentZone && ZoneRenderer.FlatPixelModeActive
+            && ReferenceEquals(ZoneRenderHooks.CellDirtyCallback?.Target,ZoneRenderer);
+
         private bool ActionMarkedItsCells(Entity owner,string command)
         {
-            if (owner==null || CurrentZone==null || owner.SpatialZone!=CurrentZone
-                || ZoneRenderer==null || ZoneRenderer.CurrentZone!=CurrentZone || !ZoneRenderer.FlatPixelModeActive
-                || !ReferenceEquals(ZoneRenderHooks.CellDirtyCallback?.Target,ZoneRenderer))return false;
+            if (owner==null || owner.SpatialZone!=CurrentZone || !TracksActionCells())return false;
             foreach (var part in owner.Parts)
                 if (part.ParentEntity==owner && part is IMarksActionCells local && local.OwnsInventoryReceipt(command))
                     return true;
