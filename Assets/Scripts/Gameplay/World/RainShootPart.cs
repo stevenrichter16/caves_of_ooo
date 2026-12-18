@@ -17,15 +17,6 @@ namespace CavesOfOoo.Core
         public string Basin;
         internal enum Growth { Dry, Tender, Buds, Flowers, Ripe, Clipped }
 
-        static bool Wild(OverworldZoneManager world,Zone zone)
-        {
-            if(!BeatingCompositionPlan.IsWildernessZone(zone?.ZoneID) || world?.WorldMap==null
-                || !world.CachedZones.TryGetValue(zone.ZoneID,out var current) || current!=zone)return false;
-            var p=WorldMap.FromZoneID(zone.ZoneID);
-            return world.WorldMap.GetBiome(p.x,p.y)==BiomeType.Beating && world.WorldMap.GetPOI(p.x,p.y)==null
-                && !LairStacks.HasSavedColumn(world,zone.ZoneID);
-        }
-
         static bool Living(Entity plant,Zone zone) => plant?.BlueprintName=="Saltbriar"
             && plant.HasTag("Vegetation") && !plant.HasTag("Creature")
             && plant.GetPart<PhysicsPart>() is {Solid:false,Takeable:false}
@@ -34,29 +25,14 @@ namespace CavesOfOoo.Core
             && plant.GetPart<DestructiblePart>() is {Gone:false,HP:>0}
             && WorldResourceActions.Ground(plant,zone);
 
-        static Entity Bed(Cell at)
-        {
-            if(at==null || at.IsInterior)return null;
-            Entity floor=null;
-            foreach(var e in at.Objects)
-            {
-                if(e.HasPart<CultivatedSoilPart>() || e.HasPart<CropPart>() || e.HasPart<LiquidPoolPart>())return null;
-                if(e.BlueprintName!="Sand")continue;
-                if(floor!=null || SecondExplorationActions.Special(e)
-                    || e.GetIntProperty(BeatingPassageBuilder.Surface)==(int)BeatingSurface.Track)return null;
-                floor=e;
-            }
-            return floor;
-        }
-
         internal static void Bind(OverworldZoneManager world,Zone zone)
         {
-            if(!Wild(world,zone))return;
+            if(!BeatingWildGround.Wild(world,zone))return;
             foreach(var plant in zone.GetReadOnlyEntitiesWithPart<HarvestablePart>())
             {
                 if(!Living(plant,zone) || plant.HasPart<RainShootPart>())continue;
                 var at=zone.GetEntityCell(plant);
-                if(Bed(at) is not { } soil)continue;
+                if(BeatingWildGround.Bed(at) is not { } soil)continue;
                 // Zero means an undisturbed root. It also lets eviction detect
                 // a missing shrub after ordinary harvesting or destruction.
                 if(!soil.IntProperties.ContainsKey(Receipt))soil.IntProperties[Receipt]=0;
@@ -64,21 +40,15 @@ namespace CavesOfOoo.Core
             }
         }
 
-        internal static bool Retain(OverworldZoneManager world,string id)
+        internal static bool ChangedRoot(Zone zone,Entity sand)
         {
-            if(!BeatingCompositionPlan.IsWildernessZone(id) || !world.CachedZones.TryGetValue(id,out var zone))return false;
-            foreach(var item in zone.GetReadOnlyEntities())
-            {
-                if(item.BlueprintName!="Sand" || !item.IntProperties.TryGetValue(Receipt,out int last))continue;
-                if(last!=0)return true;
-                var at=zone.GetEntityCell(item);
-                bool standing=false;
-                foreach(var plant in at.Objects)
-                    if(plant.GetPart<RainShootPart>() is { } tip && tip.Basin==id
-                        && tip.RootX==at.X && tip.RootY==at.Y && Living(plant,zone)){standing=true;break;}
-                if(!standing)return true;
-            }
-            return false;
+            if(!sand.IntProperties.TryGetValue(Receipt,out int last))return false;
+            if(last!=0)return true;
+            var at=zone.GetEntityCell(sand);
+            foreach(var plant in at.Objects)
+                if(plant.GetPart<RainShootPart>() is { } tip && tip.Basin==zone.ZoneID
+                    && tip.RootX==at.X && tip.RootY==at.Y && Living(plant,zone))return false;
+            return true;
         }
 
         // Basins flower together. About one year in six the second real
@@ -103,12 +73,12 @@ namespace CavesOfOoo.Core
             floor=null;
             var world=WorldLocationContext.For(zone);
             var plant=ParentEntity;
-            if(zone==null || zone.ZoneID!=Basin || world?.ActiveZone!=zone || !Wild(world,zone)
+            if(zone==null || zone.ZoneID!=Basin || world?.ActiveZone!=zone || !BeatingWildGround.Wild(world,zone)
                 || plant?.GetPart<RainShootPart>()!=this || !Living(plant,zone) || plant.HasEffect<BurningEffect>()
                 || plant.GetPart<ThermalPart>() is not { IsAflame:false } heat || !(heat.Temperature>heat.FreezeTemperature)
                 || SecondExplorationActions.Special(plant) || LocalPorterReservationPart.Blocks(plant)
                 || zone.GetCell(RootX,RootY) is not { } at || !WorldResourceActions.DisclosedGroundOccupant(plant,zone,at)
-                || (floor=Bed(at))==null)return Growth.Dry;
+                || (floor=BeatingWildGround.Bed(at))==null)return Growth.Dry;
             var now=RegionalWeather.Current(zone,tick,RegionalWeather.PolicyVersion);
             if(!now.Valid)return Growth.Dry;
             int offset=now.Window%RegionalWeather.CycleWindows;

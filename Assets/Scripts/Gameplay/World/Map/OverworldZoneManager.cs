@@ -1281,7 +1281,7 @@ namespace CavesOfOoo.Core
             && !BiomeCropPlacement.Retain(this,zoneID) && !SecondExplorationSites.Retain(this,zoneID)
             && !InstallationMarkerPart.Retain(this,zoneID) && !CausewaySteamSeam.Retain(this,zoneID)
             && !FruitingBoughPart.Retain(this,zoneID)
-            && !RainShootPart.Retain(this,zoneID)
+            && !BeatingWildGround.Retain(this,zoneID)
             && !(CachedZones.TryGetValue(zoneID, out var fishingZone) && FishPond.RetainsStock(fishingZone, WorldClock.CurrentTick))
             && !(zoneID == WorldMap.StartingZoneID && CachedZones.TryGetValue(zoneID,out var reach)
                  && reach.GetReadOnlyEntitiesWithPart<RiverClayShelfPart>().Count > 0)
@@ -1311,6 +1311,7 @@ namespace CavesOfOoo.Core
                 ReedNurseryPart.Bind(this,zone);
                 PeatShelfPart.Bind(this,zone);
                 RainShootPart.Bind(this,zone);
+                ScouredCampPart.Bind(this,zone);
             }
             RestoredPlaceRestPart.BindGantry(zone);
         }

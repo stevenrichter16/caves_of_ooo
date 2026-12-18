@@ -88,6 +88,9 @@ namespace CavesOfOoo.Rendering
             if(desertFrames!=null)foreach(var frame in desertFrames)Release(frame);
             if(desertTiles!=null)foreach(var tile in desertTiles)Release(tile);
             Release(desertSheet);
+            if(driftFrames!=null)foreach(var frame in driftFrames)Release(frame);
+            if(drifts!=null)foreach(var tile in drifts)Release(tile);
+            Release(driftSheet);
             foreach (var tile in tiles)
                 if (tile) { Release(tile.sprite); Release(tile); }
             Release(page);Release(crossings);Release(encampments);Release(frontier);Release(retreat);
@@ -358,7 +361,7 @@ namespace CavesOfOoo.Rendering
                     BeatingTrace.Cairn=>Get(Cairn+v%4),BeatingTrace.Hearth=>Get(FireRing+v%4),
                     BeatingTrace.Peg=>Get(Peg+v%4),BeatingTrace.SortingBed=>Get(Sorting+v%4),
                     BeatingTrace.WindScreen=>Get(Screen+v%4*4+(Meets(zone,x-1,y,Screen)?1:0)+(Meets(zone,x+1,y,Screen)?2:0)),
-                    BeatingTrace.Jar=>Get(Shards+v%4),BeatingTrace.Footing=>Get(Footing+(Shape(zone,x,y,Footing)-Footing)%16),
+                    BeatingTrace.Jar=>Sherds(zone,e,v),BeatingTrace.Footing=>Get(Footing+(Shape(zone,x,y,Footing)-Footing)%16),
                     _=>null
                 };
             return e.BlueprintName switch

@@ -1011,6 +1011,11 @@ namespace CavesOfOoo.Rendering
                         && plant.GetPart<RainShootPart>() is { } shoot
                         && shoot.Stage(zone,previousTick)!=shoot.Stage(zone,tick))
                         MarkCellDirty(root,"Saltbriar after rain");
+                foreach(var jar in zone.GetReadOnlyEntitiesWithPart<ScouredCampPart>())
+                    if(zone.GetEntityCell(jar) is {Explored:true,IsVisible:true} bed
+                        && jar.GetPart<ScouredCampPart>() is { } drift
+                        && drift.Stage(zone,previousTick)!=drift.Stage(zone,tick))
+                        MarkCellDirty(bed,"Sand at old camp");
                 if(!brineRim)return;
             }
             if (brineRim)

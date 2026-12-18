@@ -51,7 +51,8 @@ namespace CavesOfOoo.Tests
         [Test] public void HarvestWithoutClippingAlsoSurvivesUnload()
         {
             Assert.True(Act(bush,"Harvest"));
-            Assert.True((bool)Shoot("Retain").Invoke(null,new object[]{world,Site}));
+            var retention=typeof(RainShootPart).Assembly.GetType("CavesOfOoo.Core.BeatingWildGround",true);
+            Assert.True((bool)retention.GetMethod("Retain",Hidden).Invoke(null,new object[]{world,Site}));
             world.UnloadZone(Site);
             Assert.AreSame(Zone,world.GetZone(Site));
             Assert.False(Zone.GetCell(x,y).Objects.Any(o=>o.BlueprintName=="Saltbriar"));
