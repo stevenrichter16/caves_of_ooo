@@ -214,24 +214,25 @@ namespace CavesOfOoo.Tests
 
         // ── name the time, preview the rest ──
 
+        const int Band = WorldClock.BandLengthTicks;
         [TestCase(0, "Height", "6 hours")]
-        [TestCase(250, "Height", "1 hour")]
-        [TestCase(299, "Height", "less than an hour")]
-        [TestCase(300, "Dusk", "6 hours")]
-        [TestCase(760, "Dark", "about 3 hours")]
-        [TestCase(1199, "Dawn", "less than an hour")]
+        [TestCase(Band * 5 / 6, "Height", "1 hour")]
+        [TestCase(Band - 1, "Height", "less than an hour")]
+        [TestCase(Band, "Dusk", "6 hours")]
+        [TestCase(Band * 2 + Band * 8 / 15, "Dark", "about 3 hours")]
+        [TestCase(WorldClock.DayLengthTicks - 1, "Dawn", "less than an hour")]
         public void SleepingAndWaitingShowTheirActualIntervals(int tick, string wake, string duration)
         {
             Clock.AdvanceClock(tick);
             var fire = Place("Campfire");
             var bed = Place("Bedroll", 10, 10);
-            Assert.AreEqual("rest (about 1 hour)", Row(fire, "Rest").Display);
+            Assert.AreEqual("rest (less than an hour)", Row(fire, "Rest").Display);
             Assert.AreEqual($"rest until {wake} ({duration})", Row(fire, "RestNextBand").Display);
-            Assert.That(Row(bed, "Sleep").Display, Does.Contain("about 1 hour"));
+            Assert.That(Row(bed, "Sleep").Display, Does.Contain("less than an hour"));
             Assert.AreEqual($"sleep until {wake} ({duration})", Row(bed, "SleepNextBand").Display);
             Assert.AreEqual(tick, Clock.TickCount);
             Assert.True(Act(fire, "RestUntilNextBand"));
-            Assert.AreEqual((tick / 300 + 1) * 300, Clock.TickCount);
+            Assert.AreEqual((tick / Band + 1) * Band, Clock.TickCount);
         }
 
         [TestCase("guest-bed-west")] [TestCase("guest-bed-east")]
@@ -239,10 +240,10 @@ namespace CavesOfOoo.Tests
         {
             var guest = Place("Grass");
             guest.AddPart(new MorrowfastQuestPropPart { ComponentId = id });
-            Clock.AdvanceClock(590);
-            Assert.That(Row(guest, "RestGuest").Display, Does.Contain("free").And.Contain("about 1 hour"));
+            Clock.AdvanceClock(Band * 2 - Band / 30);
+            Assert.That(Row(guest, "RestGuest").Display, Does.Contain("free").And.Contain("less than an hour"));
             Assert.That(Row(guest, "RestGuestNextBand").Display, Does.Contain("until Dusk").And.Contain("free").And.Contain("less than an hour"));
-            Assert.AreEqual(590, Clock.TickCount);
+            Assert.AreEqual(Band * 2 - Band / 30, Clock.TickCount);
         }
 
         [Test]
@@ -267,24 +268,24 @@ namespace CavesOfOoo.Tests
         [Test]
         public void FiniteFireRetainsFuelAndHealthAlongsideTheInterval()
         {
-            Clock.AdvanceClock(280);
+            Clock.AdvanceClock(Band - Band / 15);
             var hearth = Hearth(30, 450);
             Actor.GetStat("Hitpoints").BaseValue = 3;
             var rest = Row(hearth, "HearthRest");
             var wait = Row(hearth, "HearthRestBand");
             Assert.That(rest.Display, Does.Contain("heals").And.Contain("fuel"));
-            Assert.That(rest.Hint, Does.Contain("about 1 hour").And.Not.Contain("night"));
+            Assert.That(rest.Hint, Does.Contain("less than an hour").And.Not.Contain("night"));
             Assert.That(wait.Display, Does.Contain("until Height").And.Contain("fuel"));
             Assert.That(wait.Hint, Does.Contain("less than an hour"));
             Assert.AreEqual(30f, Fuel(hearth));
-            Assert.AreEqual(280, Clock.TickCount);
+            Assert.AreEqual(Band - Band / 15, Clock.TickCount);
         }
 
         [Test] public void RestRowsNameTheTimeOfDayYouWakeIn()
         {
             var h = Hearth(30, 450); Assert.AreEqual(0, Clock.TickCount); StringAssert.Contains("until Height", Row(h, "HearthRestBand").Display);
-            Clock.AdvanceClock(600); h.GetPart<FuelPart>().FuelMass = 30; h.GetPart<ThermalPart>().Temperature = 450; StringAssert.Contains("until Dark", Row(h, "HearthRestBand").Display, "tick 600 is Dusk; the next band is Dark");
-            Clock.AdvanceClock(300); h.GetPart<ThermalPart>().Temperature = 450; StringAssert.Contains("until Dawn", Row(h, "HearthRestBand").Display);
+            Clock.AdvanceClock(2 * Band); h.GetPart<FuelPart>().FuelMass = 30; h.GetPart<ThermalPart>().Temperature = 450; StringAssert.Contains("until Dark", Row(h, "HearthRestBand").Display, "Dusk ends at Dark");
+            Clock.AdvanceClock(Band); h.GetPart<ThermalPart>().Temperature = 450; StringAssert.Contains("until Dawn", Row(h, "HearthRestBand").Display);
         }
 
         [Test] public void RestRowsSayWhatTheRestWillHeal_AndSayNothingAtFullHealth()

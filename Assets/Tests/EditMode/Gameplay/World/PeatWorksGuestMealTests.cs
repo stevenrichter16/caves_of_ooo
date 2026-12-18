@@ -29,6 +29,44 @@ namespace CavesOfOoo.Tests
             Assert.True(works.MoveEntity(player, 55, 4));
         }
 
+        [Test]
+        public void OneFreshlyPickedCapFeedsTheClayBuyerAndTheOtherStaysOnTheBank()
+        {
+            var previous = TurnManager.Active;
+            try
+            {
+                var (buyer, _, box, _) = AtBank();
+                var clock = new TurnManager();
+                int season = RegionalWeather.WindowsPerSeason * RegionalWeather.WindowTicks;
+                clock.AdvanceClock(3 * season - 1);
+                var face = works.GetCell(45, 17);
+                face.Explored = face.IsVisible = true;
+                var bank = face.Objects.Single(e => e.BlueprintName == "PeatBank");
+                Assert.True(works.MoveEntity(player, 45, 16));
+                InventoryAction Pick() => Menu(bank).Single(a => a.Name == "PickMushroom");
+                StringAssert.Contains("2 here", Pick().Display);
+                Assert.True(InventorySystem.PerformAction(player, bank, Pick().Command, works));
+                var food = Pack.Objects.Single(e => e.BlueprintName == "Mushroom");
+                Assert.True(works.MoveEntity(player, 57, 13));
+                Assert.True(InventorySystem.PutInContainer(player, box, food));
+                OfferServing(box);
+                var hp = buyer.GetStat("Hitpoints");
+                hp.BaseValue = hp.Max - 1;
+                var order = ReachBank(buyer, true);
+                Assert.AreSame(food, box.GetPart<ContainerPart>().Contents.Single());
+                AIBoredEvent.Check(buyer);
+                Assert.AreEqual(hp.Max, hp.Value);
+                Assert.IsEmpty(box.GetPart<ContainerPart>().Contents);
+                Assert.AreEqual(16, order.Payout);
+                Assert.True(works.MoveEntity(player, 45, 16));
+                Assert.AreEqual("pick one mushroom", Pick().Display);
+            }
+            finally
+            {
+                typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, previous);
+            }
+        }
+
         [TestCase("Starapple")]
         [TestCase("CandyCarrot")]
         [TestCase("Emberwheat")]

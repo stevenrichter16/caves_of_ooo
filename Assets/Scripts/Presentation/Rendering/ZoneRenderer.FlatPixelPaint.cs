@@ -60,7 +60,8 @@ namespace CavesOfOoo.Rendering
                 flat.RepresentedMire, flat.RepresentedMucilage, flat.RepresentedAcid, pool);
             Color nativeColorCue = Color.white;
             var tint = !flat.Remembered && flat.Owner != null
-                ? ResolveRenderColor(flat.Owner, flat.Owner.GetPart<RenderPart>(), x, y, out nativeColorCue, flat.PreserveAuthoredNativeColor)
+                ? ResolveRenderColor(flat.Owner, flat.Owner.GetPart<RenderPart>(), x, y, out nativeColorCue, flat.PreserveAuthoredNativeColor,
+                    flat.NativeForeground && flat.ForegroundTile is SeasonalStandTile)
                 : ApplyFlatLighting(flat.ForegroundColor, x, y);
             _envSpriteRenderer.RecordFlatPaint(CurrentZone, x, y, flat, tint, nativeColorCue, pool);
             _tilemap.SetTile(position, flat.ForegroundTile);
@@ -86,7 +87,8 @@ namespace CavesOfOoo.Rendering
         private Color ResolveRenderColor(Entity owner, RenderPart render, int x, int y)
             => ResolveRenderColor(owner, render, x, y, out _);
 
-        private Color ResolveRenderColor(Entity owner, RenderPart render, int x, int y, out Color nativeColorCue, bool preserveAuthoredNativeColor = false)
+        private Color ResolveRenderColor(Entity owner, RenderPart render, int x, int y, out Color nativeColorCue,
+            bool preserveAuthoredNativeColor = false, bool animatedBody = false)
         {
             if (!FieldOpportunityAppearance.TryGet(CurrentZone, owner, out _, out string colorString))
             {
@@ -98,6 +100,7 @@ namespace CavesOfOoo.Rendering
             var renderEvent = GameEvent.New("Render");
             try
             {
+                if (animatedBody) renderEvent.SetParameter("AnimatedBody", 1);
                 renderEvent.SetParameter("Entity", (object)owner);
                 renderEvent.SetParameter("RenderPart", (object)render);
                 renderEvent.SetParameter("ColorString", colorString ?? "");

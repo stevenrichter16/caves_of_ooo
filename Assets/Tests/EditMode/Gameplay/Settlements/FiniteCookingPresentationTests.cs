@@ -77,7 +77,7 @@ namespace CavesOfOoo.Tests
             source.GetPart<CampfirePart>().FiniteCooking=true;if(!allow)Allow(false);
             source.GetPart<ThermalPart>().Temperature=25;source.GetPart<FuelPart>().FuelMass=0;
             Assert.AreEqual(allow,InventorySystem.PerformAction(actor,source,command,zone));
-            if(allow){Assert.AreEqual(40,actor.GetStatValue("Hitpoints"));Assert.AreEqual(command=="RestAtCampfire"?77:300,turns.TickCount);Assert.AreEqual(1000,turns.GetEnergy(actor));}
+            if(allow){Assert.AreEqual(40,actor.GetStatValue("Hitpoints"));Assert.AreEqual(command=="RestAtCampfire"?77:WorldClock.BandLengthTicks,turns.TickCount);Assert.AreEqual(1000,turns.GetEnergy(actor));}
             else{Unchanged();StringAssert.Contains("not a resting place",MessageLog.GetLast());}
             Assert.AreEqual(25,source.GetPart<ThermalPart>().Temperature);Assert.AreEqual(0,source.GetPart<FuelPart>().FuelMass);
         }

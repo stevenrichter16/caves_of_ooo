@@ -908,11 +908,22 @@ namespace CavesOfOoo.Rendering
             bool brineRim = zone?.ZoneID == BrineRimStockPart.Site;
             bool grove = GrovelandsCompositionPlan.IsWildernessZone(zone?.ZoneID);
             bool sill = zone?.ZoneID == WorldMap.StartingZoneID;
-            if (!sill && !grove && !allotment && !posy && !gleaners && !brineRim && zone?.ZoneID != SpreadExplorationWorksites.NorthWorksZoneID) return;
+            bool works = zone?.ZoneID == SoddenDistrictPlan.WorksZoneID;
+            if (!works && !sill && !grove && !allotment && !posy && !gleaners && !brineRim && zone?.ZoneID != SpreadExplorationWorksites.NorthWorksZoneID) return;
             int tick = WorldClock.CurrentTick;
             int previousTick = _fieldOpportunityPaintTick;
             if (tick == previousTick) return;
             _fieldOpportunityPaintTick = tick;
+            if (works)
+            {
+                if (previousTick < 0 || previousTick / RegionalWeather.WindowTicks != tick / RegionalWeather.WindowTicks)
+                    foreach (var bank in zone.GetReadOnlyEntitiesWithPart<PeatCapPart>())
+                        if (zone.GetEntityCell(bank) is { Explored:true, IsVisible:true } at
+                            && bank.GetPart<PeatCapPart>() is { } colony
+                            && colony.Stage(zone,previousTick)!=colony.Stage(zone,tick))
+                            MarkCellDirty(at,"Peat mushrooms");
+                return;
+            }
             if (sill)
             {
                 if (previousTick >= 0 && previousTick / RegionalWeather.WindowTicks != tick / RegionalWeather.WindowTicks

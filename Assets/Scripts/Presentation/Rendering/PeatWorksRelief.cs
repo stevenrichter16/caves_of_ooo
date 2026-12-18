@@ -277,6 +277,11 @@ namespace CavesOfOoo.Rendering
                     case "PeatBank":
                         surface = SeenTerrain.PeatBank;
                         front = At(PeatWorksPalette.BankFrame(zone.ZoneID,x,y));
+                        if (flat.Owner.GetPart<PeatCapPart>() is { } colony)
+                        {
+                            int cap=PeatWorksPalette.CapFrame(colony.Stage(zone,WorldClock.CurrentTick));
+                            if (cap>=0) { ground=front; front=At(cap); }
+                        }
                         break;
                     case "DeadTree":
                         front = At(copse ? Wood(x,y)+4 : Snag(x,y)+PeatWorksPalette.Root);

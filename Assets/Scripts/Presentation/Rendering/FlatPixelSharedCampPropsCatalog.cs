@@ -5,9 +5,9 @@ using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
 namespace CavesOfOoo.Rendering
 {
-    /// <summary>Three exact camp bodies. Queries never open, stock, drink or repair;
+    /// <summary>Camp props and finite cooking fires. Queries never open, stock, drink or repair;
     /// callers retain current graph, disclosure and subject authorization.</summary>
-    public sealed class FlatPixelSharedCampPropsCatalog : IDisposable
+    public sealed partial class FlatPixelSharedCampPropsCatalog : IDisposable
     {
         readonly Tile sack, urn, well;
         bool disposed;
@@ -18,10 +18,12 @@ namespace CavesOfOoo.Rendering
         public FlatPixelSharedCampPropsCatalog(Texture2D sack16, Texture2D urn16, Texture2D well16)
         { sack = Build(sack16, "sack"); urn = Build(urn16, "urn"); well = Build(well16, "well"); }
         public static bool HasKnownRole(Entity owner)
-            => owner?.BlueprintName == "Sack" || owner?.BlueprintName == "Urn" || owner?.BlueprintName == "Well";
+            => owner?.BlueprintName == "Sack" || owner?.BlueprintName == "Urn" || owner?.BlueprintName == "Well"
+                || IsFire(owner?.BlueprintName);
         public bool TryResolve(Entity owner, out Tile tile)
         {
             tile = null;
+            if (!disposed && IsFire(owner?.BlueprintName)) return TryFire(owner,out tile);
             if (disposed || !HasKnownRole(owner) || owner.HasTag("Creature") || owner.HasTag("Player")
                 || owner.HasTag("Item") || owner.HasTag("Terrain") || owner.HasTag("Crop")
                 || owner.GetStat("Hitpoints") != null || ForeignMeaning(owner)) return false;
@@ -89,6 +91,7 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             if (disposed) return; disposed = true;
+            DisposeFires();
             DestroyFrame(sack); DestroyFrame(urn); DestroyFrame(well);
         }
         static void DestroyFrame(Tile tile)
