@@ -388,7 +388,12 @@ namespace CavesOfOoo.Core
                 for (int j = i + 1; j < state.Coatings.Count; j++)
                     if (state.Coatings[j].Id == layer.Id && state.Coatings[j].Turns > longest.Turns
                         && (!deck || !MorrowfastSceneRuntime.RiverCoatingBelowDeck(cell, state.Coatings[j]))) longest = state.Coatings[j];
-                parts.Add(DescribeLayer(longest, withCounts, gritted));
+                if (longest.Id == "bog-mire" && longest.Turns == ZoneTileState.Permanent
+                    && string.IsNullOrEmpty(longest.ProjectionOwnerId) && state.Coatings.Count == 1
+                    && FirmMirePart.At(cell) != null)
+                    parts.Add("roots over mire");
+                else
+                    parts.Add(DescribeLayer(longest, withCounts, gritted));
             }
             for (int i = 0; i < state.Residues.Count; i++)
                 parts.Add(DescribeLayer(state.Residues[i], withCounts));

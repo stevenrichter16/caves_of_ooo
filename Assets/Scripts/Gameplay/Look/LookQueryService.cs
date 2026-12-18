@@ -62,6 +62,8 @@ namespace CavesOfOoo.Core
             // Afflicted block was built but the Contents line ate the
             // budget first): vitals, then afflictions, then cell contents,
             // then flags.
+            string footing = FirmMirePart.Read(cell, player);
+            if (footing != null) details.Add(footing);
             string subjectDetail = BuildPrimaryDetail(player, primary);
             if (!string.IsNullOrEmpty(subjectDetail))
                 details.Add(subjectDetail);

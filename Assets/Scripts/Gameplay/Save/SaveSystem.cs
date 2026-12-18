@@ -1207,6 +1207,7 @@ namespace CavesOfOoo.Core
                     PeatCapPart.Bind(state.ZoneManager, zone);
                     ReedNurseryPart.Bind(state.ZoneManager, zone);
                     PeatShelfPart.Bind(state.ZoneManager, zone);
+                    FirmMirePart.Bind(state.ZoneManager, zone);
                     RainShootPart.Bind(state.ZoneManager, zone);
                     ScouredCampPart.Bind(state.ZoneManager, zone);
                 }

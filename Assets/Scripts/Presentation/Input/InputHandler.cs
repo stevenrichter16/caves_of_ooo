@@ -1289,6 +1289,7 @@ namespace CavesOfOoo.Rendering
             ZoneManager.SetActiveZone(result.NewZone);
             CropTime.ReconcileZone(result.NewZone, TurnManager.TickCount);
             PeatShelfPart.Reconcile(result.NewZone,TurnManager.TickCount);
+            FirmMirePart.Reconcile(result.NewZone,TurnManager.TickCount);
             KitchenBatchPart.ReconcileZone(result.NewZone);
 
             // Entry encounters must exist before scheduler/render registration

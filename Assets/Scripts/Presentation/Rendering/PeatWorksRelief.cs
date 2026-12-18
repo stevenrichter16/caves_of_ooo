@@ -131,6 +131,9 @@ namespace CavesOfOoo.Rendering
         private Tile Water(Zone zone,int index, int x, int y, out SeenTerrain material)
         {
             material=SeenTerrain.Mire;
+            // The map remembers the pool, never a promise of temporary footing.
+            if(index<20 && zone.ZoneID==SoddenDistrictPlan.StopZoneID
+                && FirmMirePart.At(zone.GetCell(x,y)) is { } mat)return At(PeatWorksPalette.RootFrame(mat));
             if(index>=20 && zone.ZoneID==SoddenDistrictPlan.WorksZoneID)
             {
                 var face=PeatShelfPart.At(zone,x,y);

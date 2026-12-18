@@ -1310,6 +1310,7 @@ namespace CavesOfOoo.Core
                 PeatCapPart.Bind(this,zone);
                 ReedNurseryPart.Bind(this,zone);
                 PeatShelfPart.Bind(this,zone);
+                FirmMirePart.Bind(this,zone);
                 RainShootPart.Bind(this,zone);
                 ScouredCampPart.Bind(this,zone);
             }

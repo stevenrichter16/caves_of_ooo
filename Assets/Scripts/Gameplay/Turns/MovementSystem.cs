@@ -445,6 +445,7 @@ namespace CavesOfOoo.Core
                     var ev = GameEvent.New("EntityEnteredCell");
                     ev.SetParameter("Actor", (object)mover);
                     ev.SetParameter("Cell", (object)entry.cell);
+                    ev.SetParameter("SourceCell", (object)sourceCell);
                     ev.SetParameter("Zone", (object)zone);
                     ev.SetParameter("FiniteLiquidContacts", (object)filmContacts);
                     entry.owner.FireEventAndRelease(ev);

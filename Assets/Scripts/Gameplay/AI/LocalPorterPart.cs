@@ -56,7 +56,10 @@ namespace CavesOfOoo.Core
             if (!Fits(worker, parcel, alreadyCarried: false, out int freeBefore, shelf))
                 return Refuse("The porter cannot carry this box with their current gear.", out refusal);
 
-            var steps = Route(worker, shelf, zone);
+            // At pickup the worker has no parcel yet. Compare the expected
+            // load here. Subsequent steps already count it in inventory.
+            var steps = FindRoute(worker, zone.GetEntityCell(shelf), zone, null, MaximumSteps, false, null,
+                proposedLoad: weight);
             if (steps == null || steps.Count == 0)
                 return Refuse("The porter needs a short, clear route to the receiving shelf.", out refusal);
             int fare = FareFor(steps.Count, weight);
@@ -182,7 +185,7 @@ namespace CavesOfOoo.Core
             => FindRoute(worker, target, zone, plannedStart, Math.Min(maximumSteps, MaximumSteps), true, null);
 
         private static List<Cell> FindRoute(Entity worker, Cell target, Zone zone, Cell plannedStart, int maximumSteps,
-            bool exact, Func<Cell, bool> suitableEndpoint, Entity drainedPool = null)
+            bool exact, Func<Cell, bool> suitableEndpoint, Entity drainedPool = null, int proposedLoad = 0)
         {
             if (zone == null || maximumSteps < 0) return null;
             var start = plannedStart ?? zone.GetEntityCell(worker);
@@ -212,7 +215,8 @@ namespace CavesOfOoo.Core
                 {
                     var next = zone.GetCell(at.X + dx, at.Y + dy);
                     if (next == null || (!exact && next == target) || visited.ContainsKey(next)
-                        || (next != opening && !ClearStep(worker, zone, next))) continue;
+                        || (next != opening && !ClearStep(worker, zone, next))
+                        || (proposedLoad>0 && FirmMirePart.At(next,false)!=null && !FirmMirePart.Safe(next,worker,proposedLoad))) continue;
                     visited.Add(next, (at, steps));
                     pending.Enqueue(next);
                 }
@@ -221,7 +225,7 @@ namespace CavesOfOoo.Core
         }
 
         internal static bool ClearStep(Entity worker, Zone zone, Cell step) => UnobstructedStep(worker, zone, step)
-            && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y), step)
+            && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y), step, firm: FirmMirePart.Safe(step,worker))
             && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0;
 
         // Prediction only. Movement still rechecks the tile after someone operates the real door.
@@ -230,7 +234,7 @@ namespace CavesOfOoo.Core
                 && !door.HasPart<TriggerOnStepPart>() && !door.HasEffect<BurningEffect>()
                 && door.GetPart<ThermalPart>()?.IsAflame != true
                 && UnobstructedStep(worker, zone, step, door)
-                && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y), step)
+                && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y), step, firm: FirmMirePart.Safe(step,worker))
                 && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0;
 
         private static bool UnobstructedStep(Entity worker, Zone zone, Cell step, Entity ignoredObstacle = null)
@@ -241,7 +245,8 @@ namespace CavesOfOoo.Core
                 if (owner == ignoredObstacle) continue;
                 if (owner.HasPart<TriggerOnStepPart>() || (owner != worker && owner.HasTag("Creature"))
                     || owner.HasEffect<BurningEffect>() || owner.GetPart<ThermalPart>()?.IsAflame == true
-                    || (owner.HasPart<LiquidPoolPart>() && !MorrowfastSceneRuntime.RiverPoolBelowDeck(step, owner))) return false;
+                    || (owner.HasPart<LiquidPoolPart>() && !MorrowfastSceneRuntime.RiverPoolBelowDeck(step, owner)
+                        && !(owner.HasPart<FirmMirePart>() && FirmMirePart.Safe(step,worker)))) return false;
             }
             return true;
         }
@@ -295,8 +300,9 @@ namespace CavesOfOoo.Core
             if (!MorrowfastSceneRuntime.BridgeAnchorDisclosed(step)) return null;
             bool deck = MorrowfastSceneRuntime.BridgeDeckAt(step)?.GetPart<RenderPart>()?.Visible == true;
             Cell disclosedDeck = deck ? step : null;
+            bool firm = FirmMirePart.At(step)!=null && FirmMirePart.Safe(step,viewer);
             if (!HasUsableFooting(disclosedDeck, zone.TileState.Get(step.X, step.Y),
-                allowBriefWater ? step : null, observed: true)) return false;
+                allowBriefWater ? step : null, observed: true, firm: firm)) return false;
             if (WorldResourceActions.DisclosedGroundOccupant(MorrowfastSceneRuntime.BlockingOwner(step, viewer), zone, step)) return false;
             bool hasGround = deck;
             foreach (var owner in step.Occupants)
@@ -304,7 +310,8 @@ namespace CavesOfOoo.Core
                 if (owner == viewer || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, step)) continue;
                 if (owner.HasTag("Solid") || owner.GetPart<PhysicsPart>()?.Solid == true
                     || owner.GetPart<DoorPart>()?.IsClosed == true || owner.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true
-                    || owner.HasTag("Creature") || (owner.HasPart<LiquidPoolPart>() && !MorrowfastSceneRuntime.RiverPoolBelowDeck(disclosedDeck, owner))
+                    || owner.HasTag("Creature") || (owner.HasPart<LiquidPoolPart>() && !MorrowfastSceneRuntime.RiverPoolBelowDeck(disclosedDeck, owner)
+                        && !(firm && owner.HasPart<FirmMirePart>()))
                     || owner.HasPart<GasPoolPart>()
                     || owner.HasPart<TriggerOnStepPart>() || owner.HasEffect<BurningEffect>() || owner.GetPart<ThermalPart>()?.IsAflame == true)
                     return false;
@@ -313,7 +320,7 @@ namespace CavesOfOoo.Core
             return hasGround;
         }
 
-        private static bool HasUsableFooting(Cell deck, ZoneTileState.TileState state, Cell waterGround, bool observed = false)
+        private static bool HasUsableFooting(Cell deck, ZoneTileState.TileState state, Cell waterGround, bool observed = false, bool firm = false)
         {
             if (state == null || state.IsEmpty) return true;
             if (state.Heat != 0 || state.Cold != 0 || state.Charge != 0 || !string.IsNullOrEmpty(state.Cloud)
@@ -324,16 +331,18 @@ namespace CavesOfOoo.Core
             bool withGrit = state.Residues.Count == 1;
             if (withGrit && (state.Residues[0] is not { Id: CombatUtilityActions.GritResidue,
                 Turns: > 0 and < ZoneTileState.Permanent } grit || !string.IsNullOrEmpty(grit.ProjectionOwnerId))) return false;
-            return SurfaceCoatingsAllowWalking(deck, waterGround, state, withGrit, observed, out _);
+            return SurfaceCoatingsAllowWalking(deck, waterGround, state, withGrit, observed, out _, firm);
         }
 
         private static bool SurfaceCoatingsAllowWalking(Cell deck, Cell waterGround, ZoneTileState.TileState state,
-            bool withGrit, bool observed, out bool slippery)
+            bool withGrit, bool observed, out bool slippery, bool firm = false)
         {
             slippery = false;
             foreach (var coating in state.Coatings)
             {
                 if (MorrowfastSceneRuntime.RiverCoatingBelowDeck(deck, coating)) continue;
+                if (firm && coating?.Id == "bog-mire" && coating.Turns == ZoneTileState.Permanent
+                    && string.IsNullOrEmpty(coating.ProjectionOwnerId)) continue;
                 if (coating == null || coating.Turns <= 0 || coating.Turns == ZoneTileState.Permanent
                     || !string.IsNullOrEmpty(coating.ProjectionOwnerId)) return false;
                 var liquid = LiquidRegistry.Get(coating.Id);

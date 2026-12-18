@@ -57,7 +57,8 @@ namespace CavesOfOoo.Core
             {
                 var pool = owner?.GetPart<LiquidPoolPart>();
                 if (pool == null || pool.Volume <= 0 || owner.GetPart<FiniteLiquidFilmPart>()?.IsActive == false) continue;
-                if (MorrowfastSceneRuntime.RiverPoolBelowDeck(cell, owner)) continue;
+                if (MorrowfastSceneRuntime.RiverPoolBelowDeck(cell, owner)
+                    || owner.HasPart<FirmMirePart>() && FirmMirePart.Safe(cell,actor)) continue;
                 var def = LiquidRegistry.Get(pool.LiquidId);
                 if (def == null) continue;
                 int weight = def.BlockAction ? MaxPenalty : 0;

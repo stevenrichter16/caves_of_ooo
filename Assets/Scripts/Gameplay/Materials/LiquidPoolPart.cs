@@ -147,6 +147,9 @@ namespace CavesOfOoo.Core
                 return true;
             }
 
+            if (LiquidId == "bog-mire" && FirmMirePart.Contact(ParentEntity, mover,
+                e.GetParameter<Cell>("Cell"), e.GetParameter<Cell>("SourceCell"))) return true;
+
             if (MorrowfastSceneRuntime.RiverPoolBelowDeck(e.GetParameter<Cell>("Cell"), ParentEntity))
             {
                 Diag.Record("liquid", "CoatRejected", mover, ParentEntity,
