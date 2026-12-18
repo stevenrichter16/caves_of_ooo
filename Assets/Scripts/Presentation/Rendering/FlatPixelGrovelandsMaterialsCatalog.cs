@@ -25,6 +25,8 @@ namespace CavesOfOoo.Rendering
         const int Width = 16, Height = 24;
         readonly FlatPixelFallbackCatalog selector;
         readonly Tile[] materials, sill, vegetation, opening, water, forest, fenSurface;
+        readonly Tile[] steps;
+        const string StepsPath = "Sprites/Live16x24/grove-steps";
         bool disposed;
         static readonly Dictionary<string, Vector2Int> coordinates = BuildCoordinates();
 
@@ -35,7 +37,11 @@ namespace CavesOfOoo.Rendering
                 for (int y = 0; y < WorldMap.Height; y++)
                 {
                     string id = WorldMap.ToZoneID(x, y);
-                    if (GrovelandsCompositionPlan.IsWildernessZone(id)) result.Add(id, new Vector2Int(x, y));
+                    if (!GrovelandsCompositionPlan.IsWildernessZone(id)) continue;
+                    // Only canonical addresses. A depth also needs an actual committed lair floor.
+                    var point = new Vector2Int(x, y);
+                    result.Add(id, point);
+                    for (int z = 1; z <= 2; z++) result.Add(WorldMap.ToZoneID(x, y, z), point);
                 }
             return result;
         }
@@ -45,7 +51,10 @@ namespace CavesOfOoo.Rendering
                 Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.ResourcePath),
                 Resources.Load<Texture2D>(FlatPixelOpeningGroundCatalog.ResourcePath), borrowedSelector,
                 Resources.Load<Texture2D>(GroundResourcePath), Resources.Load<Texture2D>("Sprites/Live16x24/sodden-flood-water"),
-                Resources.Load<Texture2D>(MucilageResourcePath)) { }
+                Resources.Load<Texture2D>(MucilageResourcePath))
+        {
+            if (selector != null) steps = Frames(Resources.Load<Texture2D>(StepsPath), 10, "lair steps and root mat");
+        }
 
         /// <summary>Optional groups fail independently. Never reload injected
         /// textures, modify source pixels/settings, or dispose the borrowed selector.</summary>
@@ -99,9 +108,41 @@ namespace CavesOfOoo.Rendering
             var poi = map.GetPOI(point.x, point.y);
             // A generated lair replaces the layout, but its entrance still uses native surface materials.
             // A label or a saved claim alone cannot establish which graph is on screen.
+            if (IsBelowSurface(zone))
+                return poi?.Type == POIType.Lair && LairStacks.IsCommittedFloor(manager, zone, BiomeType.Grovelands);
             if (poi == null) return !LairStacks.HasSavedColumn(manager, zone.ZoneID);
             return poi.Type == POIType.Lair && LairStacks.IsCommittedSurface(manager, zone, BiomeType.Grovelands);
         }
+        // Only used after the canonical address check. No parsing or allocation in the painter.
+        internal static bool IsBelowSurface(Zone zone) => zone.ZoneID[zone.ZoneID.Length - 1] != '0';
+
+        Tile GrassAt(Zone zone, int x, int y)
+        {
+            if (steps != null && IsBelowSurface(zone))
+            {
+                uint scatter = unchecked((uint)x * 0x9e3779b1u ^ (uint)y * 0x85ebca77u);
+                scatter = unchecked((scatter ^ (scatter >> 16)) * 0x7feb352du);
+                return steps[2 + (int)(scatter >> 29)];
+            }
+            int variant = VariantAt(x, y);
+            return forest != null ? forest[variant] : sill == null ? null : sill[20 + variant];
+        }
+
+        static int StairFrame(Entity owner)
+        {
+            bool up = owner.BlueprintName == "StairsUp";
+            if (!up && owner.BlueprintName != "StairsDown") return -1;
+            if (!PlainOwner(owner) || !owner.HasTag("Terrain") || HasForeignMeaning(owner)
+                || owner.HasTag("Wall") || owner.HasTag("Solid") || Owned<PhysicsPart>(owner).Solid) return -1;
+            var render = Owned<RenderPart>(owner);
+            if (render.RenderLayer != 0 || !string.IsNullOrEmpty(render.GlyphVariants)) return -1;
+            if (up)
+                return render.RenderString == "<" && Owned<StairsUpPart>(owner) != null
+                    && !owner.HasPart<StairsDownPart>() ? 1 : -1;
+            return render.RenderString == ">" && Owned<StairsDownPart>(owner) != null
+                && !owner.HasPart<StairsUpPart>() ? 0 : -1;
+        }
+
         /// <summary>Existing static memory authority only; no live state or
         /// hidden adjacency. Vine uses the isolated frame, never inferred joins.</summary>
         public bool TryResolveRemembered(Zone zone, int x, int y, Entity owner,
@@ -121,8 +162,7 @@ namespace CavesOfOoo.Rendering
                 if (!owner.HasTag("Terrain") || !owner.HasTag("Vegetation") || !owner.HasTag("Plantable")
                     || owner.HasTag("Wall") || owner.HasTag("Barren") || !NoMaterialState(owner)
                     || render.RenderString != "." || render.GlyphVariants != "...,.'`") return false;
-                int variant = VariantAt(x, y);
-                groundTile = forest != null ? forest[variant] : sill == null ? null : sill[20 + variant];
+                groundTile = GrassAt(zone, x, y);
             }
             else if (owner.BlueprintName == "VineWall")
             {
@@ -132,7 +172,7 @@ namespace CavesOfOoo.Rendering
                 wallTile = sill == null ? null : sill[0];
                 // The transparent gaps in a remembered vine need the same dim
                 // forest backing as the other memories. Never sample its live floor.
-                if (wallTile != null && forest != null) groundTile = forest[VariantAt(x, y)];
+                if (wallTile != null && forest != null) groundTile = GrassAt(zone, x, y);
             }
             return groundTile != null || wallTile != null;
         }
@@ -140,6 +180,13 @@ namespace CavesOfOoo.Rendering
         {
             tile = null;
             if (!ReadyCell(zone, x, y, out var cell) || !Selected(zone, x, y, owner)) return false;
+            if (steps != null && owner.BlueprintName is "StairsUp" or "StairsDown")
+            {
+                int stair = StairFrame(owner);
+                if (stair < 0) return false;
+                tile = steps[stair];
+                return true;
+            }
             if (Lantern(owner, out tile)) return true;
             if (IsWildApple(owner, zone))
             {
@@ -194,13 +241,14 @@ namespace CavesOfOoo.Rendering
                 { if (grass != null || !OrdinaryGrass(owner)) return false; grass = owner; }
                 else if (FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner)) fixture = true;
                 else if (FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(owner)) { } // a lit hearth stands on the real ground
+                else if (steps != null && StairFrame(owner) >= 0) { } // actors can cover a stair without losing the floor
                 else if (CompetingGround(owner, zone, cell, x, y)) return false;
             }
             // Represent actual Grass, never Water: live hazard/disclosure marks
             // stay independent, and residual state refuses after source removal.
             if (state != null && !state.IsEmpty && !fixture) return false;
             if (grass == null || forest == null && sill == null) return false;
-            floor = grass; tile = forest != null ? forest[VariantAt(x, y)] : sill[20 + VariantAt(x, y)]; return true;
+            floor = grass; tile = GrassAt(zone, x, y); return true;
         }
         /// <summary>Represents a disclosed permanent water substrate, never a
         /// physical source or subject portrait. The optional grass output permits
@@ -511,7 +559,7 @@ namespace CavesOfOoo.Rendering
             if (disposed) return; disposed = true;
             DisposeWindfall();
             DestroyFrames(materials); DestroyFrames(sill); DestroyFrames(vegetation); DestroyFrames(opening); DestroyFrames(water);
-            DestroyFrames(forest); DestroyFrames(fenSurface); DestroyFrames(mucilage);
+            DestroyFrames(forest); DestroyFrames(fenSurface); DestroyFrames(mucilage); DestroyFrames(steps);
         }
         static void DestroyFrames(Tile[] tiles)
         {

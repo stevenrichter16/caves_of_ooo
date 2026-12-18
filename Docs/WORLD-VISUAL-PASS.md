@@ -151,3 +151,10 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 
 - Seed 65 (1,0) and (7,0) have their native grass, vine walls and fog back. These are two of the already sampled addresses, so counts stay at 24/400 and 21/43 Grovelands. Same steps, actors, stair positions and older save. No descent coverage yet. Entering a room cost more than drawing text. Idle stayed at zero.
 - Give the stairs a proper silhouette next. The green arrow disappears into the grass. Then compare a cross aisle with a working square at Composting Field, including a trip across the beds. The broader check turned up six failures in regional peat and hazard expectations. Keep these visible until resolved.
+
+### December 18 • Grovelands lair stairs and chambers
+
+[Entrance, both floors and walk](Verification/WorldVisualPass/GroveSteps/README.md)
+
+- Revisited (1,0) on an old surface save and an old lower-floor save. A dark opening leads down and bright treads lead up. Actual Grovelands lairs keep connected vine walls, fog and a separate root floor below ground. Walked the middle room, reached the bottom and returned. No additional surface sample.
+- 395 checks passed. Idle terrain and fog quiet. Movement still checks 2,000 cells and the new view costs more time per step than the old glyph view. Other entrances and named depths need their own visits.

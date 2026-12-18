@@ -23,6 +23,12 @@ namespace CavesOfOoo.Rendering
         {
             int seed = WorldLocationContext.For(zone).WorldSeed;
             if (gladeID == zone.ZoneID && gladeSeed == seed) return;
+            // An underground chamber has a root mat, never an invented surface trail.
+            if (FlatPixelGrovelandsMaterialsCatalog.IsBelowSurface(zone))
+            {
+                gladeID = null;
+                return;
+            }
             var plan = GrovelandsCompositionPlan.Create(zone.ZoneID, seed);
             const int stride = Zone.Width + 1;
             System.Span<byte> corners = stackalloc byte[stride * (Zone.Height + 1)];
@@ -74,7 +80,7 @@ namespace CavesOfOoo.Rendering
 
         private void GroveGround(Zone zone,int x,int y,Tile original,ref Tile ground)
         {
-            if (original is null) return;
+            if (original is null || gladeID != zone.ZoneID) return;
             // Most cells use the same four source tiles. Avoid crossing into
             // Unity to read the sprite and texture again for every grass cell.
             if (!ReferenceEquals(original,forestFrames[0]) && !ReferenceEquals(original,forestFrames[1])
