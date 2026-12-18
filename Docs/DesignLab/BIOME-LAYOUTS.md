@@ -2,7 +2,7 @@
 
 December 18 • Surface design and implementation order
 
-**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md), [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md) and [Old Road](../Verification/WorldVisualPass/OldRoad/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
+**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md), [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md), [Old Road](../Verification/WorldVisualPass/OldRoad/README.md) and [Flower Meadow](../Verification/WorldVisualPass/FlowerMeadow/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
 
 [View all six diagrams and their 80 × 25 grids](BiomeLayouts/README.md). The first inspired the playable bends. The remaining five are proposals.
 
@@ -61,6 +61,14 @@ The routes join real border crossings. Original timber stands, supplies, ownersh
 - **The abandoned field gate at (8,7)** opens off the north shoulder. Wheel ruts pass the rolled sack and turn onto bare ground. Follow the narrow trail back east or cut through the gap between hedge ends. A few taller thorns hide movement on the other side.
 - **The pull-off at (13,5)** has a longer stop for wagons south of the road. Its eastern approach swings out toward the shrine where the verge is clear. From the west the opening comes before the sack. From the east the hedge hides part of the yard.
 - The road keeps every original stone and crossing. Fresh ordinary roads with widely separated north and south crossings get the field entrance. Closer crossings favor a stopping place. A short or crowded stretch can accept a smaller yard. An unsafe one stays open.
+
+### The bell banks
+
+[The two walks, the sack and the fallen tree](../Verification/WorldVisualPass/FlowerMeadow/README.md)
+
+- **The fork at (9,9)** splits around one flowering tree. Take the upper way to the sign and offering bowl or follow the southern arm between the tree and the blooms. Both arms return to the eastbound path. The tree can be destroyed. Its place stays empty on the next visit.
+- **The crescent at (10,9)** follows the grove. Mauve bells curve around a short route across open grass. The longer path bends toward a sack. A second drift near the eastern edge marks the turn. The inset patch breaks up the wide clearing inside the loop.
+- Existing plants, prepared stock, hazards and protected openings have first claim. The game keeps the natural flower count and assigns wind only to selected sprays. The temporary conjured gardens have their own behavior.
 
 ### Further field studies
 

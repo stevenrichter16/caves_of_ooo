@@ -218,6 +218,55 @@ namespace CavesOfOoo.Tests
                 Assert.True(world.TryGetPresentationSubjectSprite(zone,e,X,Y,out var sprite,out var tint));Assert.AreSame(Art(Bush),sprite.texture);Assert.AreEqual(Color.white,tint);
             }
         }
+        [TestCase("CharmFlowers",1,"Bells",24)]
+        [TestCase("CharmFlowers",2,"Bells",24)]
+        [TestCase("Tree",3,"BellTree",1)]
+        [TestCase("Tree",4,"FieldOrchard",4)]
+        [TestCase("Bush",4,"FieldShrub",4)]
+        public void MeadowBodyAndLookFollowTheSameLivePlant(string bp,int kind,string start,int count)
+        {
+            zone=Attach("Overworld.9.9.0");
+            Add("Grass");var plant=Add(bp);
+            plant.SetIntProperty("Spread.BellBank",kind);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var tile=paint.At(X,Y);
+            FieldFrame(tile,start,count);
+            Assert.True(paint.Environment.TryGetFlatSubjectSprite(zone,plant,X,Y,out var read,out _));
+            Assert.AreSame(tile.sprite,read);
+            // Generic inventory art is still legal. Neither a hidden nor a
+            // detached plant may borrow the actual meadow tile from Look.
+            void NoMeadowArt()
+            {
+                bool ok=paint.Environment.TryGetFlatSubjectSprite(zone,plant,X,Y,out var fallback,out _);
+                Assert.False(ok&&fallback!=null&&fallback.texture==tile.sprite.texture);
+            }
+            zone.GetCell(X,Y).IsVisible=false;NoMeadowArt();zone.GetCell(X,Y).IsVisible=true;
+            zone.RemoveEntity(plant);
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(tile,paint.At(X,Y));
+            NoMeadowArt();
+            PaintedTurf(paint,X,Y);
+        }
+
+        [Test]
+        public void MeadowTrailUnderfootBelongsOnlyToAdmittedDryGrass()
+        {
+            zone=Attach("Overworld.10.9.0");
+            var grass=Add("Grass");Add("Player");
+            using var paint=new Paint(world,zone);
+            paint.Step();PaintedTurf(paint,X,Y);
+            grass.SetIntProperty("Spread.MeadowPath",6);
+            paint.Dirty(X,Y);paint.Step();
+            var track=paint.GroundAt(X,Y);
+            FieldFrame(track,"BellTrail",32);
+            Assert.True(paint.Environment.TryGetFlatSubjectSprite(zone,grass,X,Y,out var seen,out _));
+            Assert.AreSame(track.sprite,seen);
+            zone.TileState.WriteCoating(X,Y,"water",ZoneTileState.Permanent);
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(track,paint.GroundAt(X,Y));
+        }
+
         [TestCase(1)][TestCase(2)][TestCase(16)]
         public void OldRoadSurfaceFollowsTheVisibleDryStoneUnderTheWalker(int paving)
         {

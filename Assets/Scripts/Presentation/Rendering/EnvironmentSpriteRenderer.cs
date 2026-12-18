@@ -873,9 +873,15 @@ namespace CavesOfOoo.Rendering
                 return false;
             // Only after the catalog has authorized this exact lower floor, use
             // its current ground sprite. Never substitute the actor above it.
-            if (subject?.BlueprintName is "Grass" or "RoadStone" && _peatWorks!=null && _activeFog==_peatWorks.Fog
-                && _activeFog!=null && _activeFog.Tracks(zone))
-                sprite=_peatWorks.FieldFloorPortrait(zone,x,y,sprite);
+            if (_peatWorks!=null && _activeFog==_peatWorks.Fog && _activeFog!=null && _activeFog.Tracks(zone))
+            {
+                if (subject?.BlueprintName is "Grass" or "RoadStone")
+                    sprite=_peatWorks.FieldFloorPortrait(zone,x,y,sprite);
+                else if (subject!=null && subject.SpatialZone==zone
+                    && zone.GetCell(x,y) is { IsVisible:true, Explored:true } cell && zone.GetEntityCell(subject)==cell
+                    && _peatWorks.MeadowPlant(subject,x,y,sprite) is Tile plant)
+                    sprite=plant.sprite;
+            }
             return true;
         }
 

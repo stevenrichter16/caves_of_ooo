@@ -29,9 +29,9 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSsDDDDDD
 06 GGGgGGgSSSSSSSSSDDDD
-07 GgGTgGSSssSSsSSDDDDD
+07 GgGTgGSsssSSsSSDDDDD
 08 GGGGgSSSSSSSSSSDDDDD
-09 OOOGSSSsSSSSSSSSDDDD
+09 OOOGSSSsSssSSSSSDDDD
 10 OOOOSSSsSSSSSSSSSDDD
 11 OOOOOSSSSSSSSSSSSSSS
 12 OOOOOSSSSSSSSSSSSSSB
@@ -46,7 +46,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 
 ## Review queue
 
-[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first seven fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips, Hedgerow and Old Road. The remaining proposals need their own comparisons.
+[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first eight fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips, Hedgerow, Old Road and Flower Meadow. The remaining proposals need their own comparisons.
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
 - **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Walk Morrowfast and Cinderhold from the surveyed arrivals. Keep the orchard shade, vine gaps and usable water clear.
@@ -220,3 +220,12 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - **Coverage.** Seven of 31 surface types now have a first pass. Two more visits bring the survey to 31 of 400, including 24 of 43 Grovelands. The 872 original stones matched by coordinate. Earlier saves keep their ground and supplies.
 - **Checks.** All 403 selected tests passed. Across six seeds, 89 roads kept two ways into the detour and access to 365 sampled objects. Opening the sack caused no repaint. Taking both stacks checked 86 cells. Movement still checks 2,000 cells per step. Four steps averaged 2.96 ms east and 2.99 ms west, up from 2.12 and 2.10. The new screens changed fog on each step. Profile before adding further work. Live rain and extended memory checks remain open.
 - **Next.** Compare FlowerMeadow at (7,7) and (9,9). Both match the formation selector. Verify seed 65 eligibility, existing flower avenues and crescent hollows, resident and encounter claims and actual crossings first. Preserve flowers, hazards, access and older saves. Check the gap between two banks of blooms against a broad sweep around a clearing. Keep the opening gardens and named places separate.
+
+### December 18 • The bell banks
+
+[Two meadow comparisons, the walking loop, clearing the tree and the sack](Verification/WorldVisualPass/FlowerMeadow/README.md)
+
+- **Seed 65.** (7,7) was already cached with temporary conjured flowers. It counts as a visit only. At (9,9) I walked both arms past the sign, fought a snake, cut down the tree and walked through the gap after Continue. At (10,9) I fought a second snake, took meat from the sack and finished the 80-step circuit around the grove. The empty sack and full pack persisted. Four save surveys matched, including the pre-change meadow.
+- **Coverage.** Eight of 31 surface types have a first pass. The survey now covers 34 of 400 addresses, including 24 of 43 Grovelands. All 547 selected Unity tests passed. Across six seeds, 73 meadows kept all 19,298 natural flowers and access to 320 sampled objects. The opening gardens remain separate.
+- **Timings.** Idle had no redraw. Cutting the tree checked 56 cells and taking the meat checked 47. Movement still checks 2,000 per step. The eastward sample rose from 2.15 to 2.83 ms per paint and westward from 2.57 to 3.13. The other player was open for the revised timing. Isolate the full scan and compare under equal load before extending the painter.
+- **Next.** Check Fallow at (8,9) and (7,11). Both match the selector. Confirm seed 65 assignments, hunt and work-gang owners, active sites and existing broken hedges. Compare one strip of straight furrows fading into scrub with a center thicket and a broad escape route. Protect the opening worksite at (11,9).

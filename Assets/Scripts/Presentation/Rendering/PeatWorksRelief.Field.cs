@@ -6,7 +6,8 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksRelief
     {
-        private bool fields,fieldStrips,hedgerow,oldRoad;
+        private bool fields,fieldStrips,hedgerow,oldRoad,flowerMeadow;
+        private readonly Texture2D bellSheet=Resources.Load<Texture2D>(FlatPixelEastKitchenCatalog.ResourcePath);
         private readonly Texture2D hedgeSheet=Resources.Load<Texture2D>(FlatPixelHedgeCatalog.ResourcePath);
         private readonly Texture2D orchardSheet=Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.VegetationResourcePath);
         private readonly Texture2D brushSheet=Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.ResourcePath);
@@ -134,6 +135,22 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
+        // Use the same material in Look and the world. The native catalog
+        // must already have admitted this exact plant and its visible sprite.
+        internal Tile MeadowPlant(Entity e,int x,int y,Sprite approved)
+        {
+            if(!flowerMeadow||e==null||!approved||e.IntProperties.Count==0)return null;
+            int bank=e.GetIntProperty(SpreadMeadowBuilder.BankKey);
+            int frame=(int)approved.rect.x/16;
+            if(e.BlueprintName=="CharmFlowers"&&bank is 1 or 2&&approved.texture==bellSheet&&frame==14)
+                return At(PeatWorksPalette.Bells+12*(bank-1)+Pattern(x,y)%12);
+            if(e.BlueprintName=="Tree"&&bank is 3 or 4&&approved.texture==orchardSheet&&frame==0)
+                return At(bank==3?PeatWorksPalette.BellTree:PeatWorksPalette.FieldOrchard+Pattern(x,y)%4);
+            if(e.BlueprintName=="Bush"&&bank==4&&approved.texture==brushSheet&&frame==5)
+                return At(PeatWorksPalette.FieldShrub+Pattern(x,y)%4);
+            return null;
+        }
+
         internal Sprite FieldFloorPortrait(Zone zone,int x,int y,Sprite approved)
         {
             if (!fields || !approved || !FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone)) return approved;
@@ -146,8 +163,25 @@ namespace CavesOfOoo.Rendering
             return FieldFloor(zone,x,y,false).sprite;
         }
 
-        private Tile FieldFloor(Zone zone,int x,int y,bool bed)
+        private Tile FieldFloor(Zone zone,int x,int y,bool bed,Entity selected=null)
         {
+            if(flowerMeadow&&!bed)
+            {
+                // With a bare foreground the selector already identified our
+                // grass. Only look beneath other owners when actually covered.
+                var floor=selected;
+                if(floor?.BlueprintName!="Grass")
+                {
+                    floor=null;
+                    foreach(var e in zone.GetCell(x,y).Occupants)
+                        if(e.BlueprintName=="Grass"){floor=e;break;}
+                }
+                if(floor!=null && floor.IntProperties.Count!=0
+                    && floor.IntProperties.TryGetValue(SpreadMeadowBuilder.PathKey,out int mask) && mask>0&&mask<16
+                    &&FlatPixelSillRiverCatalog.OrdinaryGrass(floor)
+                    &&zone.TileState.Get(x,y) is not { IsEmpty:false })
+                    return At(PeatWorksPalette.BellTrail+mask+16*(Pattern(x,y)&1));
+            }
             if ((fieldStrips || hedgerow || oldRoad) && !bed)
             {
                 foreach (var e in zone.GetCell(x,y).Occupants)
@@ -176,7 +210,12 @@ namespace CavesOfOoo.Rendering
             bool bed=earth && soil==18;
             if(oldRoad && earth && soil is 16 or 17)ground=RoadFloor(zone,x,y)??ground;
             Fog.Observe(x,y,pasture ? SeenTerrain.Grass : SeenTerrain.Unknown);
-            if (pasture || bed) ground=FieldFloor(zone,x,y,bed);
+            if (pasture || bed) ground=FieldFloor(zone,x,y,bed,flat.Owner);
+            if (flowerMeadow && front && MeadowPlant(flat.Owner,x,y,front.sprite) is Tile plant)
+            {
+                front=plant;
+                return;
+            }
             if (front && flat.Owner!=null && (bed || !flat.Owner.HasTag("Terrain"))
                 && FieldBody(flat.Owner,x,y) is int body && flat.Owner==VisibleSource(zone,x,y))
                 front=At(body);

@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
         internal const int LitFooting = Lamp + 9;
         internal const int Traveler = LitFooting + 1, Toad = Traveler + 1, Snake = Toad + 1;
         internal const int Rig = Snake + 1, FieldCase = Rig + 2, Locker = FieldCase + 2, Strainer = Locker + 1;
-        private const int Count = ((RoadEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((BellEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -131,6 +131,18 @@ namespace CavesOfOoo.Rendering
                 plant.breeze=new[]{rest,Frame(off),rest,Frame(off+16)};
                 plant.speed=index<HealingLeaf ? 2.1f+(index-Fern)*.09f : 1.7f;
                 tile=plant;
+            }
+            else if(index>=Bells && index<Bells+BellStride && (index-Bells)%3==0)
+            {
+                // Only taller clusters catch the breeze. No tilemap dirties or game ticks.
+                var stand=ScriptableObject.CreateInstance<SeasonalStandTile>();
+                var rest=Frame(slot);
+                int pair=page+Bells+BellStride+2*((index-Bells)/3);
+                var bend=Frame(pair);
+                var lift=Frame(pair+1);
+                stand.breeze=new[]{rest,rest,rest,bend,bend,rest,lift,rest};
+                stand.speed=2.3f+(index-Bells)%5*.22f;
+                tile=stand;
             }
             else if(index>=Heads && index<Heads+FieldStride)
             {
@@ -256,6 +268,7 @@ namespace CavesOfOoo.Rendering
                 DrawBower();
                 DrawFields();
                 DrawOldRoad();
+                DrawBells();
                 for (int i=0;i<MeadowCount;i++) { Start(Meadow+i,i); Grass(i); }
                 for (int i=0;i<FloorCount;i++) { Start(Paving+i,i); Flagstones(i); }
                 for (int mask=0;mask<16;mask++)
