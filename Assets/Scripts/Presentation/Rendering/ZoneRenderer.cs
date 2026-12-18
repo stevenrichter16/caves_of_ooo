@@ -601,6 +601,7 @@ namespace CavesOfOoo.Rendering
 
         private void OnDestroy()
         {
+            _sillFishing?.Dispose(); _sillFishing = null;
             _hotbarRenderer?.DisposeLedgerView();
             _rain?.Dispose(); _rain = null;
             _nearbyCues?.Dispose(); _nearbyCues = null;
@@ -648,6 +649,8 @@ namespace CavesOfOoo.Rendering
             _settlingTrayPaintTick = int.MinValue;
             _fieldOpportunityPaintSeason = -1;
             _catchClothPaintWindow = -1;
+            _creelMarks.Clear();
+            _nextCreelMarks.Clear();
             _fishMarks.Clear();
             _nextFishMarks.Clear();
             _fishPaintTick = int.MinValue;
@@ -875,6 +878,9 @@ namespace CavesOfOoo.Rendering
         private Dictionary<Cell, FishPond.Activity> _fishMarks = new Dictionary<Cell, FishPond.Activity>();
         private Dictionary<Cell, FishPond.Activity> _nextFishMarks = new Dictionary<Cell, FishPond.Activity>();
 
+        private HashSet<Cell> _creelMarks = new HashSet<Cell>();
+        private HashSet<Cell> _nextCreelMarks = new HashSet<Cell>();
+
         private void RefreshFishMarks(bool fullRedraw)
         {
             if (_tileStateTilemap == null || CurrentZone == null) return;
@@ -883,6 +889,25 @@ namespace CavesOfOoo.Rendering
             _fishPaintTick = tick;
             var observer = PlayerEntity == null ? null : CurrentZone.GetEntityCell(PlayerEntity);
             FishPond.FillShoreMarks(CurrentZone, observer, tick, _nextFishMarks);
+            _nextCreelMarks.Clear();
+            if (FlatPixelModeActive)
+            {
+                var traps=CurrentZone.GetReadOnlyEntitiesWithPart<FishTrapPart>();
+                for(int i=0;i<traps.Count;i++)
+                {
+                    var cell=CurrentZone.GetEntityCell(traps[i]);
+                    if (cell is {Explored:true, IsVisible:true} && cell.GetTopVisibleObject()==traps[i]
+                        && traps[i].GetPart<FishTrapPart>().ShowsCatch(CurrentZone,tick)) _nextCreelMarks.Add(cell);
+                }
+            }
+            if (!fullRedraw)
+            {
+                foreach (var cell in _nextCreelMarks)
+                    if (!_creelMarks.Contains(cell)) MarkCellDirty(cell, "Fish in trap");
+                foreach (var cell in _creelMarks)
+                    if (!_nextCreelMarks.Contains(cell)) MarkCellDirty(cell, "Trap cleared");
+            }
+            (_creelMarks,_nextCreelMarks)=(_nextCreelMarks,_creelMarks);
             if (!fullRedraw)
             {
                 foreach (var entry in _fishMarks)
@@ -1687,6 +1712,7 @@ namespace CavesOfOoo.Rendering
             _tileStateTilemap.SetTransformMatrix(tilePos, nativeCell ? NativeGroundMarkTransform : Matrix4x4.identity);
         }
 
+        private SillFishingArt _sillFishing;
         private static readonly Matrix4x4 FishRingTransform = Matrix4x4.Scale(new Vector3(0.65f, 0.65f, 1f));
 
         private bool TryPaintLoadingVerge(Vector3Int position, Cell cell)
@@ -1705,6 +1731,16 @@ namespace CavesOfOoo.Rendering
         {
             if (!_fishMarks.TryGetValue(cell, out var activity)) return false;
             bool thin = activity == FishPond.Activity.Thin;
+            if (FlatPixelModeActive && CurrentZone.ZoneID == WorldMap.StartingZoneID
+                && cell.Y == RiverClayShelfPart.BankY)
+            {
+                _sillFishing ??= new SillFishingArt();
+                _tileStateTilemap.SetTile(position, _sillFishing.School(cell.X,thin));
+                _tileStateTilemap.SetTileFlags(position, TileFlags.None);
+                _tileStateTilemap.SetColor(position, _lightMap?.ApplyToColor(Color.white,cell.X,cell.Y) ?? Color.white);
+                _tileStateTilemap.SetTransformMatrix(position, Matrix4x4.identity);
+                return true;
+            }
             _tileStateTilemap.SetTile(position, CP437TilesetGenerator.GetTile(thin ? '.' : 'o'));
             _tileStateTilemap.SetTileFlags(position, TileFlags.None);
             _tileStateTilemap.SetColor(position, thin ? QudColorParser.DarkCyan : QudColorParser.BrightCyan);

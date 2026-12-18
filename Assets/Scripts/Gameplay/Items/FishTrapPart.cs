@@ -74,13 +74,15 @@ namespace CavesOfOoo.Core
             if (!Standing(zone)) return new Projection(Held, Progress, 0, false, null, 0, 0);
             int from = Math.Max(LastTick, ParentEntity.GetPart<PackableFixturePart>()?.SetTick ?? -1);
             var at = zone.GetEntityCell(ParentEntity);
-            if (at == null || !FishPond.TryFind(zone, at.X, at.Y, out var anchor)) return new Projection(Held, 0, 0, false, null, 0, 0);
+            if (at == null || !FishPond.FindTrapWater(zone, at.X, at.Y, out var anchor)) return new Projection(Held, 0, 0, false, null, 0, 0);
             var stock = anchor.GetPart<FishStockPart>();
             int capacity = stock?.Capacity ?? FishStockPart.MaxCapacity, available = stock != null ? stock.AvailableAt(now) : -1;
             if (stock == null) { /* a pond nobody has fished is full: its capacity is set when the stock is first made */ available = int.MaxValue; }
             if (from < 0 || now <= from) return new Projection(Held, Progress, 0, true, anchor, stock != null ? available : -1, stock?.Capacity ?? 0);
             if (Held >= Capacity || available <= 0) return new Projection(Held, 0, 0, true, anchor, stock != null ? available : -1, stock?.Capacity ?? 0);
-            int progress = Progress + (now - from), catches = progress / CatchTicks;
+            int elapsed = SillPerchRun.Owns(anchor) ? SillPerchRun.Elapsed(from, now) : now - from;
+            // Bound the arithmetic even across a very long absence.
+            int progress = Progress + Math.Min(elapsed, MaxHeld * CatchTicks), catches = progress / CatchTicks;
             if (catches <= 0) return new Projection(Held, progress, 0, true, anchor, stock != null ? available : -1, stock?.Capacity ?? 0);
             int take = Math.Min(Math.Min(catches, Capacity - Held), available);
             bool limited = take < catches || Held + take >= Capacity || (available != int.MaxValue && available - take <= 0);
@@ -89,6 +91,16 @@ namespace CavesOfOoo.Core
 
         /// <summary>How many fish the trap would hold now (read-only).</summary>
         public int HeldNow(Zone zone, int now) => Project(zone, now).Held;
+
+        // The float reports only a catch that can be lifted now. Most turns
+        // cannot reach the next catch, so skip the pond search in those turns.
+        internal bool ShowsCatch(Zone zone,int now)
+        {
+            if (Held > 0) return true;
+            if (!Standing(zone)) return false;
+            int from = Math.Max(LastTick, ParentEntity.GetPart<PackableFixturePart>()?.SetTick ?? -1);
+            return from >= 0 && (long)now-from+Progress >= CatchTicks && HeldNow(zone,now) > 0;
+        }
 
         /// <summary>Brings the trap and its pond up to date and commits the catch. Idempotent for the same tick.</summary>
         public int Reconcile(Zone zone, int now)
@@ -165,6 +177,9 @@ namespace CavesOfOoo.Core
             string species = FishSpecies.NameOf(FishSpecies.ForPond(zone, p.Anchor));
             string next = p.Held >= Capacity ? " It is full: it catches no more until you empty it."
                 : NextFish(zone, now, p, " The next fish is " + (species == null ? "" : "a " + species + ", "));
+            if (SillPerchRun.Owns(p.Anchor))
+                return $"Holds {CatchLabel(zone,p.Anchor,p.Held)}." + Sharing(zone,p.Anchor)
+                    + (p.Held >= Capacity ? " It is full." : RunForecast(now,p));
             return $"Holds {CatchLabel(zone, p.Anchor, p.Held)}. The pond looks {look}." + Sharing(zone, p.Anchor) + next;
         }
 
@@ -201,6 +216,7 @@ namespace CavesOfOoo.Core
             {
                 if (Held > 0) guide.How.Add("Choose Take on the packed trap to remove the catch. You only need a shore to catch more.");
                 guide.How.Add("Choose Set down from your pack. Place it on open shore beside fishable water, such as a cascade basin.");
+                guide.Choices.Add("In Flourishing, set it on the open bank beside Sill’s swimming perch.");
                 guide.Choices.Add("Once placed, use its C menu to Take the fish.");
                 guide.Notes.Add("You can also press C toward suitable shoreline and choose Set down.");
             }
@@ -215,6 +231,16 @@ namespace CavesOfOoo.Core
 
         /// <summary>When the next fish is due, in the time of day the sidebar shows and never a tick count: "due soon" when about to come, else "due around Dusk". Empty when nothing more is coming
         /// (full trap, or a pond fished out for now: the water's own look already says that).</summary>
+        static string RunForecast(int now, Projection p)
+        {
+            if (!SillPerchRun.Open(now)) return " The run is over. Fishing resumes next Flourishing.";
+            if (p.StockLeft == 0) return " No perch left here for now.";
+            int left = CatchTicks - p.Progress;
+            return left > SillPerchRun.Remaining(now)
+                ? " The run ends before the next catch. Leave the trap to resume next Flourishing."
+                : $" Next lake perch in {WorldClock.DescribeDuration(left)}.";
+        }
+
         string NextFish(Zone zone, int now, Projection p, string lead)
         {
             if (!p.Pond || p.Held >= Capacity || p.StockLeft == 0) return "";
@@ -238,6 +264,7 @@ namespace CavesOfOoo.Core
         private static string ShoreWarning(Zone zone)
         {
             if (zone == null || !UrquPressure.IsActiveAt(zone.ZoneID)) return null;
+            if (!UrquPressure.CanSpawnDiver(zone.ZoneID)) return null;
             const string warning = "Sari hunt this shore. If a shadow crosses you, move before the sky-sari dives.";
             var (x, y, _) = WorldMap.FromZoneID(zone.ZoneID);
             return UrquPressure.InGradient(x, y) && !(NarrativeStatePart.Current?.GetFact(UrquPressure.StoryFact) > 0)
@@ -329,6 +356,8 @@ namespace CavesOfOoo.Core
                         time: ActionTime.OneAction);
                 }
             }
+            else if (SillPerchRun.Owns(p.Anchor))
+                actions.AddDisabled("TakeTrapFish", "take the fish", "empty", "Empty." + RunForecast(WorldClock.CurrentTick,p), 't',20);
             else if (!p.Pond) actions.AddDisabled("TakeTrapFish", "take the fish", "no-pond", "It is not beside a pond big enough to fish. Move it to the shore of fishable water, a cascade basin.", 't', 20);
             else actions.AddDisabled("TakeTrapFish", "take the fish", "empty", p.StockLeft == 0 ? "The pond is fished out for now. It fills slowly, one fish a day." : "Nothing in it yet. It catches at most one fish every half day." + NextFish(zone, WorldClock.CurrentTick, p, " The next is "), 't', 20);
         }

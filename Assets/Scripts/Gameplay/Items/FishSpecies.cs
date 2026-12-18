@@ -23,7 +23,7 @@ namespace CavesOfOoo.Core
         /// <summary>The blueprint a pond's next fish will be. Ordinary when there is no pond.</summary>
         public static string ForPond(Zone zone, Entity anchor)
         {
-            if (zone == null || anchor == null || zone.ZoneID == TineCompositionPlan.ZoneID) return Ordinary;
+            if (zone == null || anchor == null || SillPerchRun.Owns(anchor) || zone.ZoneID == TineCompositionPlan.ZoneID) return Ordinary;
             var at = zone.GetEntityCell(anchor);
             string key = zone.ZoneID + ":species:" + (at?.X ?? 0) + "," + (at?.Y ?? 0);
             return FormationSelector.StableIndex(key, CutlassInEvery) == 0 ? Cutlass : Ordinary;

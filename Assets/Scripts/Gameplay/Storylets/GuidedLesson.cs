@@ -266,7 +266,9 @@ namespace CavesOfOoo.Core
                 var marks = new Dictionary<Cell,FishPond.Activity>();
                 FishPond.FillShoreMarks(zone, here, WorldClock.CurrentTick, marks);
                 var active = marks.Where(mark => mark.Value == FishPond.Activity.Active).OrderBy(mark => Range(here, mark.Key)).FirstOrDefault().Key;
-                if (active != null) return new LessonStep("Find dry ground beside the marked fish rings. Cast while standing on the bank.", active);
+                if (active != null) return new LessonStep(zone.ZoneID == WorldMap.StartingZoneID
+                    ? "Stand on dry ground beside the swimming perch. Use C on the water to cast."
+                    : "Find dry ground beside the marked fish rings. Cast while standing on the bank.", active);
             }
             return new LessonStep("Walk the freshwater shoreline and watch for strong fish rings. You can also try the duckboards at Tine’s lake.");
         }

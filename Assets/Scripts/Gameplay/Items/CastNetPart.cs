@@ -6,16 +6,18 @@ using CavesOfOoo.Core.Inventory;
 namespace CavesOfOoo.Core
 {
     /// <summary>One active cast from the bank draws on the same stock as every trap in the basin.</summary>
-    public sealed class CastNetPart : Part, IDescribeUse
+    public sealed class CastNetPart : Part, IDescribeUse, IMarksToolCells
     {
         public override string Name => "CastNet";
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 40;
         const string Cast = "CastNet|";
 
+        public bool MarksToolCells(string command) => command?.StartsWith(Cast,StringComparison.Ordinal)==true;
+
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Stand on the bank beside fish rings. Use the net from your pack or choose Cast net on the water.");
+            guide.How.Add("Stand on the bank beside fish rings or rising perch. Use the net from your pack or choose Cast net on the water.");
             guide.How.Add("One cast lands one fish. The shoal stays deep for a day. Traps can still fish there.");
         }
 
@@ -69,6 +71,9 @@ namespace CavesOfOoo.Core
             {
                 string species = FishSpecies.ForPond(zone, anchor);
                 string reason = Unavailable(anchor.GetPart<FishStockPart>(), WorldClock.CurrentTick);
+                if (reason != null && SillPerchRun.Owns(anchor) && anchor.GetPart<FishStockPart>() is { } stock
+                    && stock.AvailableAt(WorldClock.CurrentTick) > 0 && stock.BelowNet(WorldClock.CurrentTick))
+                    reason = "The perch have dived. A trap can still fish here. Cast again next Flourishing.";
                 var pack = actor.GetPart<InventoryPart>();
                 int weight = HarvestablePart.Factory == null ? -1 : SiftableStockPart.Weight(HarvestablePart.Factory, species);
                 if (reason == null && (weight <= 0 || pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + weight > pack.MaxWeight))
@@ -142,6 +147,9 @@ namespace CavesOfOoo.Core
                 if (prior == null) anchor.RemovePart(stock);
                 else { stock.Available = available; stock.LastTick = last; stock.LastNetCast = cast; }
             });
+            // Wake the current view. RefreshFishMarks compares each visible
+            // school with the new ledger and retires every changed mark.
+            tx.AfterCommit(() => ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(actor),"Net cast"));
             tx.AfterCommit(() => GuidedLesson.Accomplish(actor, GuidedLesson.Fish));
             tx.AfterCommit(() => MessageLog.Add($"You land one {FishSpecies.NameOf(species)}. The rest of the shoal slips into deeper water."));
             return true;

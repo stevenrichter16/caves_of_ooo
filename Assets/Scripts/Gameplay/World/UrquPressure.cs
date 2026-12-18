@@ -69,6 +69,12 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        internal static bool CanSpawnDiver(string zoneId)
+        {
+            if (Surface(zoneId, out int x, out int y) == null) return false;
+            return WorldMapAuthoring.BiomeAt(x,y) is BiomeType.Stump or BiomeType.Beating;
+        }
+
         public static bool IsActiveAt(string zoneId)
         {
             var state = State;
@@ -141,7 +147,6 @@ namespace CavesOfOoo.Core
             state.SetFact(seen, key);
             var factory = WorldLocationContext.For(zone)?.Factory ?? ConversationActions.Factory;
             if (factory == null) return 0;
-            Surface(zone.ZoneID, out int x, out int y);
             var at = zone.GetEntityCell(player);
             int placed = 0;
             bool hasSnake = false;
@@ -152,8 +157,7 @@ namespace CavesOfOoo.Core
                 break;
             }
             if (!hasSnake) placed += Place(zone, factory, "SariSnake", at, 4, "urqu:" + key + ":s0");
-            var biome = WorldMapAuthoring.InBounds(x, y) ? WorldMapAuthoring.BiomeAt(x, y) : BiomeType.Cave;
-            if (biome == BiomeType.Stump || biome == BiomeType.Beating)
+            if (CanSpawnDiver(zone.ZoneID))
                 placed += Place(zone, factory, "SkySari", at, 7, "urqu:" + key + ":sky");
             if (placed > 0) MessageLog.Add(ArrivalLine);
             if (Diag.IsChannelEnabled("urqu"))

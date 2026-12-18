@@ -61,20 +61,26 @@ namespace CavesOfOoo.Core
                 var e = cell.Objects[i]; var pool = e?.GetPart<LiquidPoolPart>();
                 if (pool == null || pool.ParentEntity != e || pool.LiquidId != "water" || e.BlueprintName == PouredPool || e.HasPart<FiniteLiquidFilmPart>()) continue;
                 if (e.HasTag(FishTag) || e.BlueprintName == LegacyBlueprint
-                    || e.BlueprintName == "WaterPuddle" && VillageLakeAt(zone, x, y)) return e;
+                    || e.BlueprintName == "WaterPuddle" && (VillageLakeAt(zone, x, y) || SillPerchRun.Member(zone,x,y,e))) return e;
             }
             return null;
         }
 
         /// <summary>The fishable-water owner in the cell that could be fished from or drawn from right now: water left in it and not frozen. Null otherwise.</summary>
-        public static Entity PoolAt(Zone zone, int x, int y)
+        public static Entity PoolAt(Zone zone, int x, int y) => Drawable(zone,x,y,false);
+
+        static Entity Drawable(Zone zone, int x, int y, bool includeDormant)
         {
             var e = StructuralAt(zone, x, y);
+            if (!includeDormant && e != null && zone.ZoneID == WorldMap.StartingZoneID
+                && !SillPerchRun.Open(WorldClock.CurrentTick) && SillPerchRun.Member(zone,x,y,e)) return null;
             return e != null && e.GetPart<LiquidPoolPart>().Volume > 0 && LiquidSourcePhase.CanDrawWater(zone, e) ? e : null;
         }
 
         /// <summary>The pond beside (x, y): every structural cell of the largest pond that has a drawable cell next to (x, y) (ties go to the lowest anchor), capped at <see cref="MaxCells"/>. Empty when none touches it.</summary>
-        public static List<Entity> Component(Zone zone, int x, int y)
+        public static List<Entity> Component(Zone zone, int x, int y) => Connected(zone,x,y,false);
+
+        static List<Entity> Connected(Zone zone, int x, int y, bool includeDormant)
         {
             List<Entity> best = null; (int y, int x) bestAnchor = (int.MaxValue, int.MaxValue);
             var claimed = new HashSet<(int, int)>();
@@ -82,7 +88,7 @@ namespace CavesOfOoo.Core
                 for (int dy = -1; dy <= 1; dy++)
                 {
                     int sx = x + dx, sy = y + dy;
-                    if (claimed.Contains((sx, sy)) || PoolAt(zone, sx, sy) == null) continue;
+                    if (claimed.Contains((sx, sy)) || Drawable(zone,sx,sy,includeDormant) == null) continue;
                     var cells = new List<Entity>(); var seen = new HashSet<(int, int)> { (sx, sy) }; var queue = new Queue<(int x, int y)>(); queue.Enqueue((sx, sy));
                     (int y, int x) anchor = (int.MaxValue, int.MaxValue);
                     while (queue.Count > 0 && cells.Count < MaxCells)
@@ -107,8 +113,18 @@ namespace CavesOfOoo.Core
         /// multiple old records are never added together or rewritten.</summary>
         public static bool TryFind(Zone zone, int x, int y, out Entity anchor)
         {
+            return Find(zone,x,y,false,out anchor);
+        }
+
+        // A placed trap must settle any earlier fishing time even after the
+        // run has ended. New placements and casts only see active water.
+        internal static bool FindTrapWater(Zone zone,int x,int y,out Entity anchor) =>
+            Find(zone,x,y,true,out anchor);
+
+        static bool Find(Zone zone,int x,int y,bool includeDormant,out Entity anchor)
+        {
             anchor = null;
-            var water = Component(zone, x, y);
+            var water = Connected(zone,x,y,includeDormant);
             if (water.Count < MinCells) return false;
             anchor = StockHolder(zone, water);
             return anchor != null;
@@ -122,6 +138,7 @@ namespace CavesOfOoo.Core
             foreach (var e in water)
             {
                 var at = zone.GetEntityCell(e); if (at == null) continue;
+                if (SillPerchRun.Owns(e)) return e;
                 if ((at.Y, at.X).CompareTo(best) < 0) { best = (at.Y, at.X); anchor = e; }
                 var stock = e.GetPart<FishStockPart>();
                 if (stock?.ParentEntity == e && (at.Y, at.X).CompareTo(stockedAt) < 0)
@@ -158,6 +175,13 @@ namespace CavesOfOoo.Core
                 return null;
             var activity = ReadActivity(holder, now);
             if (activity == Activity.Quiet) return "water quiet";
+            if (SillPerchRun.Owns(holder))
+                return activity switch
+                {
+                    Activity.Active => "Lake perch swimming upstream. Cast from dry land or set a fish trap on the bank during Flourishing.",
+                    Activity.Thin => "A few lake perch remain. A trap can still catch them during Flourishing.",
+                    _ => "Lake perch have dived. Traps still work until the end of Flourishing."
+                };
             string fish = FishSpecies.NameOf(FishSpecies.ForPond(zone, holder));
             if (activity == Activity.Deep) return $"fish moving deep ({fish})";
             return activity == Activity.Thin ? $"faint fish rings ({fish})" : $"fish rings ({fish})";
@@ -178,9 +202,23 @@ namespace CavesOfOoo.Core
                 var water = Component(zone, at.X, at.Y);
                 (seen ??= new HashSet<Entity>()).UnionWith(water);
                 if (water.Count < MinCells) continue;
-                var activity = ReadActivity(StockHolder(zone, water), now);
+                var holder = StockHolder(zone, water);
+                var activity = ReadActivity(holder, now);
                 if (activity != Activity.Active && activity != Activity.Thin) continue;
 
+                // Keep spawning groups over fixed gravel beds, even when the
+                // observer walks along the bank. Never mark unseen water.
+                if (SillPerchRun.Owns(holder))
+                {
+                    int centre = zone.GetEntityCell(holder).X;
+                    foreach (var member in water)
+                    {
+                        var gravel = zone.GetEntityCell(member);
+                        if ((gravel.X-centre) % 3 == 0 && ShowsSurface(zone,gravel,member)
+                            && gravel.GetTopVisibleObject() == member) marks[gravel] = activity;
+                    }
+                    continue;
+                }
                 Cell best = null;
                 (int distance, int y, int x) bestRank = (int.MaxValue, int.MaxValue, int.MaxValue);
                 foreach (var member in water)

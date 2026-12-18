@@ -178,7 +178,8 @@ namespace CavesOfOoo.Core
                 // A settlement can permit a fixture kind on one piece of ground.
                 // All physical and capacity checks still run there.
                 if (zoneCode != null && (zoneCode != PoiZone || !(MorrowfastContent.PermitsBoxOnBridgeVerge(cell, fixture)
-                    || CinderholdLoadingVerge.PermitsBox(cell, fixture))))
+                    || CinderholdLoadingVerge.PermitsBox(cell, fixture)
+                    || spec.GroundClass == ShoreGround && !spec.Solid && SillPerchRun.PermitsTrap(cell,fixture))))
                     result.Reasons.Insert(0, zoneCode);
 
                 if (!intake)

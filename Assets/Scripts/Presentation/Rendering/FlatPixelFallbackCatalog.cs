@@ -132,6 +132,14 @@ namespace CavesOfOoo.Rendering
             }
             Tile foreground = selectedRender == null ? null : _tiles[Glyph(selectedRender, x, y, opportunityGlyph)];
             Color foregroundColor = opportunityColor ?? (selectedRender == null ? Color.white : ForegroundColor(selectedRender));
+            if (!remembered && owner?.BlueprintName is ("WovenFishTrap" or "CampFishTrap")
+                && selectedRender?.RenderString == "u" && string.IsNullOrEmpty(selectedRender.VisualID)
+                && string.IsNullOrEmpty(selectedRender.VisualVariant) && string.IsNullOrEmpty(selectedRender.GlyphVariants))
+            {
+                foreground = FishCreel(owner.BlueprintName == "CampFishTrap",
+                    owner.GetPart<FishTrapPart>()?.ShowsCatch(zone,WorldClock.CurrentTick) == true);
+                foregroundColor = Color.white;
+            }
             if (opportunityGlyph is char stage && owner?.BlueprintName == SeasonalSeedSite.Stand
                 && selectedRender?.RenderString == "#" && string.IsNullOrEmpty(selectedRender.VisualID)
                 && string.IsNullOrEmpty(selectedRender.VisualVariant) && string.IsNullOrEmpty(selectedRender.GlyphVariants)
@@ -267,6 +275,7 @@ namespace CavesOfOoo.Rendering
             if (_disposed) return;
             _disposed = true;
             ReleaseKnotflax();
+            ReleaseCreels();
             foreach (Tile tile in _tiles) DestroyOwned(tile);
             foreach (Sprite sprite in _sprites) DestroyOwned(sprite);
             DestroyOwned(_atlas); _atlas = null;

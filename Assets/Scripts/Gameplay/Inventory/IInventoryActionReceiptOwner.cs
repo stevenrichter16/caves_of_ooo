@@ -14,6 +14,13 @@ namespace CavesOfOoo.Core
     /// invalidations are independent of the action menu's fallback refresh.</summary>
     public interface IMarksActionCells : IInventoryActionReceiptOwner { }
 
+    /// <summary>A carried tool marks the local impact of an exact world-menu action.
+    /// This changes only redraw scope and never bypasses an inventory snapshot.</summary>
+    public interface IMarksToolCells
+    {
+        bool MarksToolCells(string command);
+    }
+
     /// <summary>Publishes an exact action's informational after-event after its inventory receipt commits.</summary>
     public interface IPostCommitInventoryActionNotification : IInventoryActionReceiptOwner
     {

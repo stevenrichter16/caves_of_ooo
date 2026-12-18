@@ -4983,7 +4983,15 @@ namespace CavesOfOoo.Rendering
 
         private bool ActionMarkedItsCells(Entity owner,string command)
         {
-            if (owner==null || owner.SpatialZone!=CurrentZone || !TracksActionCells())return false;
+            if (owner==null || !TracksActionCells())return false;
+            if (owner.SpatialZone!=CurrentZone)
+            {
+                if (owner.SpatialZone!=null || PlayerEntity?.GetPart<InventoryPart>()?.Contains(owner)!=true) return false;
+                foreach (var part in owner.Parts)
+                    if (part.ParentEntity==owner && part is IMarksToolCells tool && tool.MarksToolCells(command))
+                        return true;
+                return false;
+            }
             foreach (var part in owner.Parts)
                 if (part.ParentEntity==owner && part is IMarksActionCells local && local.OwnsInventoryReceipt(command))
                     return true;
