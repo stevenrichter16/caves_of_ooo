@@ -228,8 +228,8 @@ namespace CavesOfOoo.Rendering
                     if ((dry&4)!=0) d=Math.Min(d,23-y);
                     if ((dry&2)!=0) d=Math.Min(d,15-x);
                     if ((dry&8)!=0) d=Math.Min(d,x);
-                    if (d==0) Dot(x,y,soil[1]);
-                    else if (d<=2) Dot(x,y,water[1]);
+                    if (d==0) Dot(x,y,stone[1]);
+                    else if (d==1) Dot(x,y,water[2]);
                     else if (d<5+N(3)) Dot(x,y,mid);
                 }
                 for (int i=0;i<5;i++)

@@ -19,7 +19,7 @@ namespace CavesOfOoo.Rendering
         // This only identifies a formation. Supports still checks the real
         // biome, active graph, site and lair exclusions before painting.
         internal static bool IsCopse(string id)
-            => id!=null && id!=OilCut && !SoddenDistrictPlan.IsSupportedZone(id)
+            => id!=null && id!=OilCut && id!=Spivenor && !SoddenDistrictPlan.IsSupportedZone(id)
                 && FormationSelector.For(BiomeType.Sodden,id)==Formation.DrownedCopse;
 
         static int Wood(int x,int y)

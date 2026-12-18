@@ -160,10 +160,20 @@ namespace CavesOfOoo.Rendering
                 && !LairStacks.HasSavedColumn(manager, "Overworld.2.4.0");
         }
 
+        // Several layers ask for the same address on every visible cell.
+        // Reuse just the parsed string. World, visit and lair checks stay live.
+        [System.ThreadStatic] static string lastAddress;
+        [System.ThreadStatic] static (int x, int y, int z) lastPoint;
+
         public static bool IsOrdinarySite(Zone zone, BiomeType biome)
         {
             if (zone?.ZoneID == null) return false;
-            var (x, y, z) = WorldMap.FromZoneID(zone.ZoneID);
+            if (lastAddress != zone.ZoneID)
+            {
+                lastPoint = WorldMap.FromZoneID(zone.ZoneID);
+                lastAddress = zone.ZoneID;
+            }
+            var (x, y, z) = lastPoint;
             if (x < 0 || z != 0 || WorldMapAuthoring.PlaceAt(x, y).HasValue) return false;
             var manager = WorldLocationContext.For(zone);
             if (manager?.CachedZones == null || !manager.CachedZones.TryGetValue(zone.ZoneID, out var current)

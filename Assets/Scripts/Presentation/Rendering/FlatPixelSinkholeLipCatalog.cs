@@ -66,7 +66,7 @@ namespace CavesOfOoo.Rendering
 
         /// <summary>Canonical placed lip: '#' '&amp;y' layer 2 solid terrain with only its own render,
         /// physics and description; no visual override, damage, state or foreign meaning.</summary>
-        static bool Canonical(Zone zone, Cell cell, Entity owner)
+        internal static bool Canonical(Zone zone, Cell cell, Entity owner)
         {
             if (owner.BlueprintName != "SinkholeLip" || !owner.HasTag("Terrain") || !owner.HasTag("Solid")
                 || owner.HasTag("Creature") || owner.HasTag("Item") || owner.SpatialZone != zone || zone.GetEntityCell(owner) != cell) return false;

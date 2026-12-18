@@ -125,7 +125,7 @@ namespace CavesOfOoo.Tests
             Assert.False(PeatArt(paint.GroundAt(X,Y)));
         }
 
-        [TestCase("Overworld.16.4.0")]
+        [TestCase("Overworld.12.3.0")] // Lampwell, outside the supported Sodden sites
         [TestCase("Overworld.16.8.1")]
         public void WildBanksLeaveNamedSitesAndOtherLevelsAlone(string id)
         {

@@ -1215,6 +1215,7 @@ namespace CavesOfOoo.Rendering
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Perf.Frames++;
             var previousFog = _activeFog;
+            bool sameSurface = dirtyKeys != null && zone != null && SurfaceReliefActive && previousFog.Tracks(zone);
             _activeFog = null;
             _activeRock = RenderingEnabled && FlatPixelGreyboxEnabled ? CaveArt(zone,true) : null;
             if (RenderingEnabled && FlatPixelGreyboxEnabled && PeatWorksRelief.Supports(zone))
@@ -1251,8 +1252,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            // The Sodden district also paints the crown two rows north of its
-            // trunk. Include that row even when the tree has just gone.
+            // Only tall snags reach two rows north. Refresh that row on
+            // arrival or if a previous crown slice may still need clearing.
             int north = SurfaceReliefActive ? -2 : -1;
             Perf.IncrementalPasses++;
             _incrScratch.Clear();
@@ -1260,25 +1261,44 @@ namespace CavesOfOoo.Rendering
             {
                 int cx = key % Zone.Width;
                 int cy = key / Zone.Width;
+                bool snag = north == -2 && PeatWorksRelief.VisibleSource(zone,cx,cy)?.BlueprintName == "DeadTree";
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     for (int dy = north; dy <= 1; dy++)
                     {
                         int nx = cx + dx, ny = cy + dy;
                         if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+                        if (dy == -2 && !snag && (_flatGroundDecorationTilemap == null ||
+                            !_flatGroundDecorationTilemap.HasTile(new Vector3Int(nx, height - 1 - ny, 0)))) continue;
                         _incrScratch.Add(ny * Zone.Width + nx);
                     }
                 }
             }
+            // Neighbors still need to be resolved for joins and shadows, but the
+            // same surface need not clear and republish identical tiles. A fresh
+            // main or background paint always supersedes the old snapshot.
+            _reuseSurfaceLayers = sameSurface && SurfaceReliefActive;
             foreach (int key in _incrScratch)
             {
                 int zx = key % Zone.Width;
                 int zy = key / Zone.Width;
                 var pos = new Vector3Int(zx, height - 1 - zy, 0);
-                ReleaseClaimAt(pos);
-                ReleaseBgClaimAt(pos);
+                if (_reuseSurfaceLayers)
+                {
+                    _staticAfflictionBodies.Remove(pos);
+                    ClearFlatWallShadow(pos);
+                    if (_mainTilemap.HasTile(pos)) _claims.Remove(pos);
+                    if (_bgTilemap != null && _bgClaims.TryGetValue(pos, out var previous)
+                        && _bgTilemap.GetTile(pos) != previous.Written) _bgClaims.Remove(pos);
+                }
+                else
+                {
+                    ReleaseClaimAt(pos);
+                    ReleaseBgClaimAt(pos);
+                }
                 ResolveCell(zone, zx, zy, pos);
             }
+            _reuseSurfaceLayers = false;
             _activeFog?.Present(zone,_incrScratch);
             Perf.Accumulate(t0);
         }
@@ -1297,7 +1317,11 @@ namespace CavesOfOoo.Rendering
             if (cell == null || !cell.Explored)
             {
                 _activeFog?.Observe(x,zoneY,SeenTerrain.Unknown);
-                if (_reuseSurfaceLayers) RemoveOldDecoration(pos);
+                if (_reuseSurfaceLayers)
+                {
+                    RemoveOldDecoration(pos);
+                    ReleaseBgClaimAt(pos);
+                }
                 if (FlatPixelGreyboxEnabled) ClaimMainCellWithoutOverlay(pos);
                 return;
             }
@@ -1311,13 +1335,19 @@ namespace CavesOfOoo.Rendering
                     Tile ground = flat.GroundTile, front = flat.ForegroundTile, detail = flat.GroundDecorationTile;
                     Color baseTint = flat.GroundColor;
                     Color canopyTint = Color.white;
+                    bool bare = false;
                     if (_activeRock!=null)
                         _activeRock.Paint(zone,x,zoneY,flat,ref ground,ref baseTint,ref front,ref detail);
                     if (_activeFog != null)
                     {
                         if (_activeFog==_caveFog) _activeFog.ObserveCave(x,zoneY,flat);
                         else if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
-                        else _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
+                        else
+                        {
+                            _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
+                            bare = _peatWorks.BareSoil(zone, x, zoneY, flat, ref ground);
+                            if (bare) baseTint = Color.white;
+                        }
                     }
                     bool actorAccepted = !flat.Remembered && front != null
                         && (flat.NativeForeground && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
@@ -1339,7 +1369,7 @@ namespace CavesOfOoo.Rendering
                     bool recalled = rockBed && flat.Remembered;
                     var groundColor = !recalled && _flatStateOwner != null && _flatStateOwner.CurrentZone == zone
                         ? _flatStateOwner.ResolveFlatGroundColor(baseTint, x, zoneY,
-                            rockBed || flat.LocalGround || flat.AmbientBackdrop, flat.Remembered)
+                            rockBed || bare || flat.LocalGround || flat.AmbientBackdrop, flat.Remembered)
                         : baseTint;
                     PaintBackgroundClaim(pos, ground, groundColor);
                     PaintFlatWallShadow(zone, x, zoneY, pos, flat, front);
@@ -1354,7 +1384,11 @@ namespace CavesOfOoo.Rendering
                 // Rejected flat ownership must never fall through into an old
                 // sprite/model or a claim restored from the former cell owner.
                 if (cell.IsVisible) _activeFog?.Observe(x,zoneY,SeenTerrain.Unknown);
-                if (_reuseSurfaceLayers) RemoveOldDecoration(pos);
+                if (_reuseSurfaceLayers)
+                {
+                    RemoveOldDecoration(pos);
+                    ReleaseBgClaimAt(pos);
+                }
                 ClaimMainCellWithoutOverlay(pos);
                 _bgTilemap?.SetTile(pos, null);
                 return;
@@ -1549,9 +1583,23 @@ namespace CavesOfOoo.Rendering
 
         private void PaintBackgroundClaim(Vector3Int pos, Tile mt, Color tint)
         {
-            if (_bgTilemap == null || mt == null) return;
+            if (_bgTilemap == null) return;
+            if (mt == null)
+            {
+                if (_reuseSurfaceLayers) ReleaseBgClaimAt(pos);
+                return;
+            }
             if (_bgClaims.TryGetValue(pos, out var existingBg))
             {
+                // Only the incremental pass can still own a background here.
+                // The full repaint path starts with an empty claim table.
+                if (_reuseSurfaceLayers && existingBg.Written == mt
+                    && _bgTilemap.GetColor(pos) == tint
+                    && _bgTilemap.GetTransformMatrix(pos) == Matrix4x4.identity)
+                {
+                    Perf.ReusedSurfaceTiles++;
+                    return;
+                }
                 // Re-claim without release (defensive): KEEP the
                 // original displaced snapshot — capturing our own
                 // macro as "original" would leak it on release.

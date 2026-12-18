@@ -328,14 +328,15 @@ namespace CavesOfOoo.Rendering
                 Span(N(9),20,3,soil[3]);
             }
 
-            // One continuous curve spans twelve bank cells. The coordinates
-            // carry across straight sections, with corners rounded separately.
-            private static int Shelf(int phase, int sample, int pitch)
+            // A low, continuous margin. Sample each axis once per column
+            // or row of the atlas, never per pixel or at display time.
+            private static int Shore(int phase, int sample, int pitch)
             {
-                float a = (phase + sample / (float)pitch) * (2 * Mathf.PI / WaterPatterns);
-                return Mathf.Clamp(Mathf.RoundToInt(3.2f + 2.2f * Mathf.Sin(3*a + .35f)
-                    + 1.3f * Mathf.Cos(5*a) + .6f * Mathf.Sin(7*a)), 1, 6);
+                float a=(phase+sample/(float)pitch)*(2*Mathf.PI/WaterPatterns);
+                return Mathf.RoundToInt(1f+.7f*Mathf.Sin(3*a+.35f)+.3f*Mathf.Cos(5*a));
             }
+
+            readonly int[] shore=new int[W];
 
             private void Pool(int connected,bool spent,int variant)
             {
@@ -353,38 +354,28 @@ namespace CavesOfOoo.Rendering
                     Span(x,y,4+N(7),water[4]);Span(x-2,y+1,2+N(5),water[5]);
                     if(N(3)==0)Span(3,y-1,2,water[6]);
                 }
-                // A narrow tongue of turf can cover an edge, never the wet center.
-                // Corners recede into the cell by a quarter arc instead of meeting
-                // at right angles. Preserve an open ribbon across every joined side.
+                // Every exposed edge meets the water at the same level.
+                // Real raised peat is a separate object, never inferred from
+                // the compass direction of a missing water neighbor.
                 bool n=(connected&1)==0, e=(connected&2)==0, s=(connected&4)==0, w=(connected&8)==0;
                 if (!n && !e && !s && !w) return;
+                var turf=dusk?turfNight:turfDay;
+                for (int x=0;x<W;x++) shore[x]=Shore(variant,x,W);
                 for (int y=0;y<H;y++)
-                for (int x=0;x<W;x++)
                 {
-                    int u=w && e ? Math.Min(x,15-x) : w ? x : e ? 15-x : 30;
-                    int v=n && s ? Math.Min(y,23-y) : n ? y : s ? 23-y : 30;
-                    int side = Shelf(variant,y,H);
-                    if (w && e) side = Math.Min(side,3);
-                    int edge = Shelf(variant,x,W);
-                    bool north = n && (!s || y<12) && v <= u+2;
-                    if (north) edge++;
-                    int distance=Math.Min(u-side,v-edge);
-                    if (u<8 && v<10)
+                    int v=Math.Min(n?y:H,s?H-1-y:H);
+                    int side=Shore(variant,y,H);
+                    for (int x=0;x<W;x++)
                     {
-                        int dx=8-u, dy=10-v;
-                        distance=Math.Min(distance,6-(int)Math.Sqrt(dx*dx+dy*dy));
+                        int u=Math.Min(w?x:W,e?W-1-x:W);
+                        if (u>4 && v>4) continue;
+                        int d=Math.Min(u-side,v-shore[x]);
+                        if (u+v<5) d=Math.Min(d,u+v-3);
+                        if (d<0) Dot(x,y,turf[1+N(3)]);
+                        else if (d==0) Dot(x,y,N(5)==0?turf[4]:g[1]);
+                        else if (d==1) Dot(x,y,spent?soil[3]:water[N(4)==0?4:2]);
+                        else if (d==2 && N(5)==0) Dot(x,y,spent?soil[4]:water[5]);
                     }
-                    if (distance>3) continue;
-                    int depth=distance+(N(7)==0?1:0);
-                    if (depth<0)
-                    {
-                        int land=north ? soil[1+N(2)] : g[N(5)==0?4:3];
-                        Dot(x,y,land);
-                    }
-                    else if(depth==0) Dot(x,y,north?soil[1]:g[N(3)==0?6:2]);
-                    else if(depth==1) Dot(x,y,soil[0]);
-                    else if(depth==2) Dot(x,y,spent?soil[3]:water[1]);
-                    else if(N(4)==0) Dot(x,y,spent?soil[4]:water[5]);
                 }
                 if (spent) return;
                 if (n)
@@ -397,16 +388,17 @@ namespace CavesOfOoo.Rendering
                 if (variant%4==0 || (w || e) && variant%3==1)
                 {
                     int x=w?6:e?9:4+N(8), y=s?15:n?10:12;
-                    for(int i=0;i<4;i++)
+                    for(int i=0;i<(w && e ? 2 : 4);i++)
                     {
-                        int a=x+N(10)-5,b=y+N(7)-3,size=2+N(4);
+                        int size=2+N(3);
+                        int a=Math.Clamp(x+N(8)-4,5,12-size), b=y+N(7)-3;
                         Span(a,b+1,size,water[1]);Span(a-1,b,size+1,g[2]);
                         Span(a,b-1,size-1,g[5]);Dot(a,b-1,g[6]);
                     }
                 }
                 if (s && variant%3==2)
                 {
-                    int x=4+N(8),y=18+N(3);
+                    int x=4+N(8),y=17+N(3);
                     Span(x-4,y,9,water[1]);Span(x-3,y-1,7,stone[1]);
                     Span(x-2,y-2,5,stone[3]);Span(x-1,y-3,3,stone[4]);
                     Span(x-6,y+1,4,water[5]);

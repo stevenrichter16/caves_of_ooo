@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
         // response for this pass, never an entity or a remembered light.
-        private enum Source : byte { Unknown, None, Tree, Reeds, Lamp, Wall, Post, Notice, Fire, Mooring }
+        private enum Source : byte { Unknown, None, Tree, Crown, Reeds, Lamp, Wall, Post, Notice, Fire, Mooring }
         private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
 
         internal const int DuskSteps = 20;
@@ -51,7 +51,7 @@ namespace CavesOfOoo.Rendering
         {
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
-            marsh=zone.ZoneID==QuietDoor || IsMarsh(zone.ZoneID);
+            marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
             if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
             {
@@ -215,6 +215,8 @@ namespace CavesOfOoo.Rendering
                         front = At(PeatWorksPalette.FieldCase+offset);
                 }
             }
+            else if (front && zone.ZoneID==Spivenor && SpireBody(zone,x,y,flat.Owner) is int spire)
+                front=At(spire);
             else if (JoinedBank(zone,x,y,flat.Owner) is int bank)
                 front=At(bank);
             else if (front && quiet && QuayProp(zone,flat.Owner) is int fixture)
@@ -281,7 +283,7 @@ namespace CavesOfOoo.Rendering
                 detail = Plank(zone,x,y,covered);
             }
             Fog?.Observe(x,y,surface);
-            if (woven) return;
+            if (woven || zone.ZoneID==Spivenor && flat.Owner?.BlueprintName=="Tree") return;
             if (quiet && flood && !detail && flat.Owner?.BlueprintName!="StairsDown" && FloodedSteps(zone,x,y))
                 detail=At(PeatWorksPalette.Descent);
             if (!detail && surface == SeenTerrain.StoneFloor && IsActor(flat))
@@ -294,8 +296,10 @@ namespace CavesOfOoo.Rendering
             float opacity = 1;
             int nearest = int.MaxValue, glow = -1, wearDistance = int.MaxValue;
             for (int row = -1; row <= (copse ? 1 : 2); row++)
-            for (int dx = -1; dx <= 1; dx++)
+            for (int col = -1; col <= 1; col++)
             {
+                // Prefer the trunk directly below, then the sideways boughs.
+                int dx = zone.ZoneID==Spivenor && col<=0 ? -1-col : col;
                 int tx = x + dx, ty = y + row;
                 var source = SourceAt(zone, tx, ty);
                 if (source.kind == Source.None) continue;
@@ -311,6 +315,11 @@ namespace CavesOfOoo.Rendering
                         detail=At(PeatWorksPalette.NoticeTop);
                         return;
                     }
+                }
+                if (source.kind==Source.Crown && row==1 && !front && !actor && grass)
+                {
+                    detail=At(SpireTree(tx,ty)+1-dx);
+                    return;
                 }
                 if (row >= 0 && source.kind == Source.Tree)
                 {
@@ -386,6 +395,9 @@ namespace CavesOfOoo.Rendering
                     return entry = (Source.Wall, 1f);
                 if (owner.BlueprintName == "StoneWall" && Native(zone,x,y,owner))
                     return entry = (Source.Wall, 1f);
+                if (zone.ZoneID==Spivenor && owner.BlueprintName=="Tree"
+                    && FlatPixelSpreadEnvironmentCatalog.IsEligiblePlant(owner) && CrownSpace(zone,x,y))
+                    return entry = (Source.Crown, 1f);
                 if (owner.BlueprintName == "DeadTree" && Native(zone,x,y,owner))
                     return entry = (Source.Tree, 1f);
                 if (owner.BlueprintName == "Reeds" && Native(zone,x,y,owner))
@@ -467,8 +479,9 @@ namespace CavesOfOoo.Rendering
                 && VineFrame(zone,x,y,owner) is int wall) return At(wall).sprite;
             if ((zone.ZoneID==SumpholdCompositionPlan.ZoneID || zone.ZoneID==QuietDoor) && QuayProp(zone,owner) is int fixture)
                 return At(fixture).sprite;
+            if (zone.ZoneID==Spivenor && SpireBody(zone,x,y,owner) is int spire) return At(spire).sprite;
             if (JoinedBank(zone,x,y,owner) is int bank) return At(bank).sprite;
-            bool wild=zone.ZoneID==QuietDoor || IsMarsh(zone.ZoneID);
+            bool wild=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             if (wild && MarshPortrait(zone,owner,x,y) is int portrait) return At(portrait).sprite;
             if ((zone.ZoneID==OilCut || wild) && CutSubject(zone,owner) is int field) return At(field).sprite;
             if (ShelterFurniture(zone,owner,x,y) is int furniture) return At(furniture).sprite;

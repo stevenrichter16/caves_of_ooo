@@ -321,8 +321,8 @@ namespace CavesOfOoo.Rendering
                     Span(x,y,3+N(4),sheen);Span(x-2,y+1,2,sheen);
                     if(v==0) Span(x+2,y,2,gleam);
                 }
-                // Peat overhang, dark undercut and a narrow meniscus. The
-                // flat water mask is the only source of the dry shore.
+                // Grass touches the shallows directly on every bank.
+                // Preserve the water mask and the open-water reflections.
                 int moss=dusk?0x3c5145:0x647345, lip=dusk?0x25373b:0x3e5038;
                 for(int y=0;y<24;y++)
                 for(int x=0;x<16;x++)
@@ -330,10 +330,9 @@ namespace CavesOfOoo.Rendering
                     int d=Math.Min((banks&1)!=0?y:32,(banks&4)!=0?23-y:32);
                     d=Math.Min(d,Math.Min((banks&8)!=0?x:32,(banks&2)!=0?15-x:32));
                     if(d>6) continue;
-                    bool cut=(banks&1)!=0 && y==d;
                     if (d==0) Dot(x,y,N(4)==0?moss:lip);
-                    else if(d==1 || (cut && d==2)) Dot(x,y,cut?0x192a2b:deep);
-                    else if(d==(cut?3:2)) Dot(x,y,N(5)==0?gleam:sheen);
+                    else if(d==1) Dot(x,y,N(3)==0?mid:deep);
+                    else if(d==2) Dot(x,y,N(5)==0?gleam:sheen);
                     else if(N(8)==0) Dot(x,y,mid);
                 }
                 if ((banks!=0 && v==2) || (banks==0 && !reflect && v==10))

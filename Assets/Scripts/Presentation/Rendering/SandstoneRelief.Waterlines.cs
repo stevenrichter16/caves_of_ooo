@@ -49,17 +49,16 @@ namespace CavesOfOoo.Rendering
                 // middle. Salt accumulates at the corners, away from the flow.
                 int grain=v+(left?2:0)+(right?4:0);
                 bool drained=depth==Levels;
-                int drop=depth*2;
-                // The undercut has a lit sandstone cap, dark wet strata and
-                // a narrow reflected line. Open edges continue into the next cell.
+                int drop=depth;
+                // Receding liquid leaves a flat mineral stain. The deposit
+                // widens with lost volume, not with the direction of the shore.
                 for(int x=0;x<W;x++)
                 {
                     int edge=left && x<4 ? 4-x : right && x>11 ? x-11 : 0;
                     int n=Salt(x/3,grain+5)%3;
-                    int cap=top ? 1+(n==0?1:0)+edge/2 : -10;
-                    if(tar && top) cap+=(left?1:0)+edge/2;
-                    int start=top ? cap+4+drop : -1;
-                    int end=bottom ? H-3-(Salt((x+1)/4,grain)%3==1?1:0)-edge/2-depth : H+1;
+                    int cap=top ? (n==0?1:0)+edge/2 : -10;
+                    int start=top ? cap+1+drop : -1;
+                    int end=bottom ? H-2-(Salt((x+1)/4,grain)%3==1?1:0)-edge/2 : H+Levels;
                     for(int y=0;y<H;y++)
                     {
                         int step=Salt(y/4,2+v)%4==0?1:0;
@@ -71,17 +70,13 @@ namespace CavesOfOoo.Rendering
                         else if(y==cap || y==end+1 || side==0)
                             col=grit%11==0 ? wash.Rim : tar ? (grit%3==0 ? C(0xa07c81) : C(0x675171))
                                 : grit%3==0 ? Sun : Rust;
-                        else if(y<start)
-                        {
-                            int dy=y-cap;
-                            col=tar ? (dy==1 ? C(0x44334a) : wash.Dark) : dy==1 ? (n==0?Clay:Rust) : dy==2 || (depth>0 && dy==4) ?
-                                (grit%4==0?Clay:C(0x523038)) : dy>=5 && grit%5==0?C(0x434353):Deep;
-                        }
+                        else if(y<start || side<=drop || y>end-drop)
+                            col=tar ? C(0x44334a) : grit%5==0 ? Clay : C(0x613934);
                         else if(drained)
                             col=grit%11==0?Clay:grit%5==0?C(0x36262d):C(0x49303a);
-                        else if(side==1 || y==end)
+                        else if(side==1+drop || y==end-drop || y==start)
                             col=grit%4==0 ? wash.Mid : wash.Edge;
-                        else if((top && y<=start+n) || side==2 || (bottom && y==end-1))
+                        else if((top && y==start+1) || side==2+drop || (bottom && y==end-drop-1))
                             col=wash.Dark;
                         else
                         {
@@ -104,7 +99,7 @@ namespace CavesOfOoo.Rendering
                 }
 
                 // Different reflections also distinguish the liquids in low light.
-                int h=top ? 9+drop : 5;
+                int h=top ? 7+drop : 5;
                 int a=4+v*3;
                 if(tar)
                 {

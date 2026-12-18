@@ -12,7 +12,7 @@ namespace CavesOfOoo.Rendering
         internal const int Cot = Dressing+2, Seat = Cot+1;
         private const int Steps = Seat+1, Inlay = Steps+TrackVariants, Weave = Inlay+5*4;
         internal const int Residents = Weave+5*3;
-        private const int DistrictEnd = DeckEnd;
+        private const int DistrictEnd = SpireEnd;
 
         internal static int Turf(string id,int x,int y)
             => id==SoddenDistrictPlan.WorksZoneID || PeatWorksRelief.IsCopse(id) ? GrassFrame(x,y)
@@ -56,7 +56,8 @@ namespace CavesOfOoo.Rendering
         internal static int BoardFrame(string id,int x,int y,int mask)
         {
             if (id==SoddenDistrictPlan.CrossingZoneID && y==3 && x>=35 && x<=45) return Ribbon+mask;
-            if (SoddenCompositionPlan.IsWildernessZone(id) && FormationSelector.For(BiomeType.Sodden,id)==Formation.Causeway)
+            if (id==PeatWorksRelief.Spivenor ||
+                SoddenCompositionPlan.IsWildernessZone(id) && FormationSelector.For(BiomeType.Sodden,id)==Formation.Causeway)
                 return Deck+16*(x%DeckVariants)+mask;
             return Planks+mask;
         }
@@ -143,6 +144,7 @@ namespace CavesOfOoo.Rendering
                 DrawCopse();
                 DrawVines();
                 DrawDeck();
+                DrawSpire();
                 for (int i=0;i<PeatWorksFigures.ResidentCount;i++)
                     PeatWorksFigures.Draw(pixels,Width,page+Residents+i,PeatWorksFigures.Watch+i,0);
             }

@@ -183,9 +183,9 @@ namespace CavesOfOoo.Rendering
         {
             tile = null; floor = null;
             if (!ReadyCell(zone, x, y, out var cell)) return false;
-            if (TryAcidOwner(zone, x, y, out _, out var acidFloor))
-            { floor = acidFloor; tile = fenGround[FenGroundVariantAt(zone, x, y)]; return true; }
             var state = zone.TileState.Get(x, y);
+            if (IsSoleAcid(state) && TryAcidOwner(zone, x, y, out _, out var acidFloor))
+            { floor = acidFloor; tile = fenGround[FenGroundVariantAt(zone, x, y)]; return true; }
             bool fixture = false, dew = false;
             // Owner-local cultivation is checked below with disclosed owned parts.
             // The gameplay helper ignores Render visibility and would leak hidden owners.
@@ -199,13 +199,16 @@ namespace CavesOfOoo.Rendering
                 {
                     // Audited ordinary fixtures retain their actual grass beneath
                     // independent live hazard marks. Sites stay separate.
-                    if (IsSupportedZone(zone) && (FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner)
+                    if ((IsSupportedZone(zone) || owner.BlueprintName=="PeatBog" && PeatWorksRelief.IsSpivenor(zone))
+                        && (FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner)
                         || owner.BlueprintName=="BrinePool" && PeatWorksRelief.Supports(zone) && !PeatWorksRelief.IsCopse(zone.ZoneID)
                             && FlatPixelKitchenBrineCatalog.HasBrineBody(owner)
                             && (FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state)
                                 || owner.GetPart<LiquidPoolPart>().Volume==0 && (state==null || state.Coatings.Count==0))))
                     { if (fixture) return false; fixture = true; }
-                    else if (zone.ZoneID==PeatWorksRelief.OilCut && FlatPixelGreatdewCatalog.HasNativeForm(owner))
+                    else if (owner.BlueprintName=="Greatdew"
+                        && (zone.ZoneID==PeatWorksRelief.OilCut || PeatWorksRelief.IsSpivenor(zone))
+                        && FlatPixelGreatdewCatalog.HasNativeForm(owner))
                     {
                         // The plant is a trigger above the soil. Keep real grass
                         // beneath it without overriding liquid, gas or other traps.
@@ -213,7 +216,8 @@ namespace CavesOfOoo.Rendering
                         dew = true;
                     }
                     else if (!(IsSupportedZone(zone) && FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(owner))
-                        && CompetingGround(owner, state, x, y)) return false;
+                        && CompetingGround(owner, state, x, y)
+                        && !PeatWorksRelief.SpireGroundOwner(zone,cell,owner)) return false;
                 }
                 if (owner.BlueprintName == "Grass")
                 {
@@ -284,8 +288,9 @@ namespace CavesOfOoo.Rendering
         bool TryAcidOwner(Zone zone, int x, int y, out Entity pool, out Entity floor)
         {
             pool = null; floor = null;
-            if (acid == null || fenGround == null || !IsSupportedZone(zone)
-                || !ReadyCell(zone, x, y, out var cell) || !AcidSurface(zone,cell,out pool,out floor)) return false;
+            if (acid == null || fenGround == null || !ReadyCell(zone, x, y, out var cell)
+                || !AcidSurface(zone,cell,out pool,out floor)
+                || !(IsSupportedZone(zone) || PeatWorksRelief.IsSpivenor(zone))) return false;
             return selector.TryResolve(zone, x, y, out var selected)
                 && !selected.Remembered && AcidVisibleUnder(zone,cell,pool,selected.Owner);
         }

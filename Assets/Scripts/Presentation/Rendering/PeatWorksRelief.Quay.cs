@@ -11,6 +11,7 @@ namespace CavesOfOoo.Rendering
         // A saved lair, renamed site or stale zone must keep the original renderer.
         internal static bool Supports(Zone zone)
         {
+            if (zone?.ZoneID==Spivenor) return IsSpivenor(zone);
             if (zone?.ZoneID==QuietDoor)
             {
                 if (!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return false;

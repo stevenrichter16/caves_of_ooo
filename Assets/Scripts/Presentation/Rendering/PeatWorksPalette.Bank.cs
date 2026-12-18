@@ -23,8 +23,8 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            // A brittle salt collar over glassy blue water. A ragged cut of
-            // peat has the opposite profile, with a dark lip over a wet hollow.
+            // Mineral traces distinguish the brine and peat. Keep the same
+            // shallow margin on every side, even on a single-cell pool.
             void Basin(int mask,int band,bool salt)
             {
                 bool n=(mask&1)!=0,e=(mask&2)!=0,s=(mask&4)!=0,w=(mask&8)!=0;
@@ -37,7 +37,7 @@ namespace CavesOfOoo.Rendering
                 int shallow=salt ? (dusk?0x415d8b:0x587fa3) : (dusk?0x25404a:0x375556);
                 int deep=salt ? (dusk?0x273961:0x334c7b) : (dusk?0x141f2c:0x16292e);
                 int light=salt ? (dusk?0x76a2c8:0x92c7d0) : (dusk?0x567f75:0x74a38d);
-                int top=n?0:2,bottom=s?23:21;
+                int top=n?0:1,bottom=s?23:22;
                 for (int y=top;y<=bottom;y++)
                 {
                     int corner=(!n && y==top || !s && y==bottom) ? 3
@@ -49,8 +49,7 @@ namespace CavesOfOoo.Rendering
                         int dy=System.Math.Min(n?20:y-top,s?20:bottom-y);
                         int d=System.Math.Min(dx,dy);
                         int color=d==0 ? Ink : d==1 ? (N(3)==0?lip:crust) : d==2 ? wall : mud;
-                        if (!n && y<top+5 && d>=2) color=y==top+2 ? wall : mud;
-                        else if (band==2 && d>=2)
+                        if (band==2 && d>=2)
                             color=d==2 ? (N(3)==0?light:shallow) : y%8<3 ? shallow : deep;
                         else if (band!=2 && d>=3 && N(12)==0) color=wall;
                         Dot(x,y,color);
@@ -58,11 +57,9 @@ namespace CavesOfOoo.Rendering
                 }
                 if (!s)
                 {
-                    Span(3,22,10,Ink,192);
-                    Span(4,23,9,Ink,95);
-                    Span(5,20,5,lip);Span(10,19,2,crust);
+                    Span(5,21,4,lip);Span(10,21,2,crust);
                 }
-                if (!n) {Span(4,4,7,wall);Span(5,3,4,lip);}
+                if (!n) Span(5,2,4,lip);
                 if (band<2)
                 {
                     Stroke(4,6,8,10,Ink);Stroke(8,10,7,15,Ink);
