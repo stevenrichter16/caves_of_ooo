@@ -1220,10 +1220,11 @@ namespace CavesOfOoo.Rendering
                 // displaced glyphs for restore-on-release — after a
                 // full clear those memories are STALE and must be
                 // dropped, not restored over the fresh repaint.
-                if (_envSpriteRenderer != null)
-                    _envSpriteRenderer.PrepareWorldRepaint(FlatPixelModeActive && !Paused ? CurrentZone : null);
+                bool retainedGround = _envSpriteRenderer != null &&
+                    _envSpriteRenderer.PrepareWorldRepaint(FlatPixelModeActive && !Paused ? CurrentZone : null,
+                        useTrackedGeometry && !_nativeGeometryFullDirty ? _bgTilemap : null);
                 PerformanceDiagnostics.RecordTilemapClear();
-                if (_bgTilemap != null)
+                if (_bgTilemap != null && !retainedGround)
                 {
                     _bgTilemap.ClearAllTiles();
                     PerformanceDiagnostics.RecordTilemapClear();

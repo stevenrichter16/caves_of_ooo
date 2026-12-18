@@ -109,9 +109,9 @@ namespace CavesOfOoo.Tests
                 var visitor=new Entity{BlueprintName="Player"};visitor.SetTag("Player");visitor.SetTag("Creature");
                 visitor.Statistics["Strength"]=new Stat{Name="Strength",BaseValue=16};visitor.Statistics["Agility"]=new Stat{Name="Agility",BaseValue=16};
                 Assert.IsTrue(z.AddEntity(visitor,x,y));Assert.IsTrue(z.GetCell(x,y).IsInterior);
-                for(int n=0;n<20;n++)BeatingGlareSystem.OnPlayerTurnEnd(visitor,z,350);Assert.IsFalse(visitor.HasEffect<ParchedEffect>());
+                for(int n=0;n<20;n++)BeatingGlareSystem.OnPlayerTurnEnd(visitor,z,WorldClock.DayLengthTicks * 30 / 100);Assert.IsFalse(visitor.HasEffect<ParchedEffect>());
                 z.GetCell(x,y).IsInterior=false;
-                for(int n=0;n<10;n++)BeatingGlareSystem.OnPlayerTurnEnd(visitor,z,350);Assert.IsTrue(visitor.HasEffect<ParchedEffect>());
+                for(int n=0;n<10;n++)BeatingGlareSystem.OnPlayerTurnEnd(visitor,z,WorldClock.DayLengthTicks * 30 / 100);Assert.IsTrue(visitor.HasEffect<ParchedEffect>());
             }
             finally{BeatingGlareSystem.ResetForTests();}
         }

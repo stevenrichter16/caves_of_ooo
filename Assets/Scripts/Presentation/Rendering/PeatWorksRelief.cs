@@ -545,7 +545,7 @@ namespace CavesOfOoo.Rendering
             return top;
         }
 
-        private static bool WarmLamp(Zone zone, Entity owner, out float strength)
+        internal static bool WarmLamp(Zone zone, Entity owner, out float strength, bool includeOpenFlame=false)
         {
             strength = 0f;
             var light = owner.GetPart<LightSourcePart>();
@@ -554,6 +554,8 @@ namespace CavesOfOoo.Rendering
             if (owner.GetPart<PlaceConditionLightPart>() is { } lamp &&
                 (!lamp.TryReadState(zone, out bool lit) || !lit)) return false;
             strength = Mathf.Clamp01(light.Intensity);
+            if(includeOpenFlame && owner.BlueprintName=="UntendedFire")
+                return owner.GetPart<ThermalPart>()?.IsAflame==true;
             return light.LightColor == "&Y" || light.LightColor == "&y"
                 || light.LightColor == "&R" || light.LightColor == "&r"
                 || owner.HasPart<TorchLightPart>() || owner.HasPart<CampfirePart>();

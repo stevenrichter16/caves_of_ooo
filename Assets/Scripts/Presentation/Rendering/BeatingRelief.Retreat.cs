@@ -1,4 +1,5 @@
 using CavesOfOoo.Core;
+using UnityEngine;
 using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Rendering
@@ -6,15 +7,53 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class BeatingRelief
     {
         const int Scoured=((Landing+21+Columns-1)/Columns)*Columns, Cactus=Scoured+64, Ribs=Cactus+6,
-            Rag=Ribs+4, Strongbox=Rag+1, Count=Strongbox+2;
-        bool abandoned;
+            Rag=Ribs+4, Strongbox=Rag+1, Ash=Strongbox+2, Flame=Ash+1, Spill=Flame+1, Count=Spill+9;
+        bool outlying;
+        (int slice,float strength)[] poolsOfLight;
+
+        // The same one-cell reach as the ground refresh. Keep only the
+        // strongest pool at each cell. Only visible sources cast light.
+        void GatherLight(Zone zone)
+        {
+            if(!outlying || Step==0)return;
+            poolsOfLight??=new (int,float)[Zone.Width*Zone.Height];
+            System.Array.Clear(poolsOfLight,0,poolsOfLight.Length);
+            var lamps=zone.GetReadOnlyEntitiesWithPart<LightSourcePart>();
+            for(int i=0;i<lamps.Count;i++)
+            {
+                var owner=lamps[i];
+                var cell=zone.GetEntityCell(owner);
+                if(cell==null || PeatWorksRelief.VisibleSource(zone,cell.X,cell.Y)!=owner
+                    || !PeatWorksRelief.WarmLamp(zone,owner,out float power,true))continue;
+                for(int dy=-1;dy<=1;dy++)
+                for(int dx=-1;dx<=1;dx++)
+                {
+                    int x=cell.X+dx,y=cell.Y+dy;
+                    if((uint)x>=Zone.Width || (uint)y>=Zone.Height)continue;
+                    ref var patch=ref poolsOfLight[y*Zone.Width+x];
+                    float strength=power*Step/PeatWorksRelief.DuskSteps;
+                    if(strength>patch.strength)patch=(Spill+(dy+1)*3+dx+1,strength);
+                }
+            }
+        }
+
+        internal void GroundLight(int x,int y,in FlatPixelGreyboxCell flat,Tile ground,ref Tile detail,ref Color tint)
+        {
+            if(!outlying || Step==0 || detail || flat.Remembered || !ground || !ground.sprite
+                || ground.sprite.texture!=page || flat.Owner?.HasTag("Wall")==true)return;
+            var patch=poolsOfLight[y*Zone.Width+x];
+            if(patch.strength<=0)return;
+            detail=Get(patch.slice);
+            tint=new Color(1,1,1,patch.strength);
+        }
 
         // Landmark addresses are deliberately outside the wilderness plan.
         // Check the receiving world, even for a zone with the expected name.
-        static bool RetiredPost(Zone z)=>z?.ZoneID switch
+        static bool OutlyingFlat(Zone z)=>z?.ZoneID switch
         {
             OverworldZoneManager.AbandonedCounterZoneA=>FlatPixelBeatingMaterialsCatalog.OpenSurface(z,19,18),
             OverworldZoneManager.AbandonedCounterZoneB=>FlatPixelBeatingMaterialsCatalog.OpenSurface(z,19,19),
+            OverworldZoneManager.TenthFireZoneID=>FlatPixelBeatingMaterialsCatalog.OpenSurface(z,2,19),
             _=>false
         };
 
@@ -41,6 +80,9 @@ namespace CavesOfOoo.Rendering
             int v=Style(x,y);
             switch(e.BlueprintName)
             {
+                case "UntendedFire" when r.RenderString=="*" && e.HasTag("Terrain")
+                    && e.GetPart<ThermalPart>() is ThermalPart heat:
+                    return Get(heat.IsAflame ? Flame : Ash);
                 case "SandstoneWall":
                     if(FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(e,x,y)<0)return null;
                     int shape=Shape(z,x,y,Wall);
@@ -156,6 +198,42 @@ namespace CavesOfOoo.Rendering
                 for(int i=3;i<=12;i+=9){Box(i,10,1,9,Ink);Dot(i,11,Honey);Dot(i,18,Honey);}
                 Box(6,12,4,4,Ink);Bar(7,13,2,Honey);
                 if(k>0){Box(7,14,2,3,0xb23020);Dot(7,14,0xff8854);}
+            }
+            // A low flame on the surface, without a human-built hearth.
+            for(int k=Ash;k<=Flame;k++)
+            {
+                Start(k);Foot();
+                Bar(2,19,11,0x764133);Bar(4,20,9,0x44313a);
+                Bar(5,18,5,0x554040);Bar(3,19,3,0xb58161);
+                Dot(1,21,0x875543);Dot(10,19,0xb17862);Dot(7,21,0xc88c6d);
+            }
+            // Break up the contour, then inset the amber and white-hot tongues.
+            const int rim=0xb13820, ember=0xf05a1a, gold=0xffac26, white=0xfff4ad;
+            Dot(10,1,ember);Dot(5,5,0xff7c1b);Dot(13,8,rim);
+            Bar(8,4,1,rim);Bar(8,5,2,rim);Bar(8,6,3,rim);
+            Bar(7,7,4,rim);Bar(6,8,5,rim);Bar(6,9,5,rim);
+            Box(5,10,6,7,rim);Box(3,12,10,6,rim);
+            Box(2,14,12,3,rim);Bar(4,18,8,rim);
+            Bar(3,10,1,rim);Bar(3,11,2,rim);Bar(12,11,2,rim);
+            Box(8,6,2,6,ember);Box(6,10,4,7,ember);
+            Box(4,13,8,4,ember);Bar(3,15,10,ember);
+            Bar(4,17,8,ember);Dot(7,9,ember);Dot(12,12,ember);
+            Bar(8,9,1,gold);Box(7,11,2,7,gold);Box(5,14,6,4,gold);
+            Bar(6,13,3,gold);Dot(10,13,gold);Dot(4,15,gold);Dot(11,16,gold);
+            Box(7,15,3,3,white);Dot(8,14,white);Dot(6,17,white);
+            Bar(5,19,5,0xff9828);Dot(12,18,ember);Dot(3,20,ember);
+            // Paint the falloff in the existing spare slots once. The
+            // decoration layer sits beneath creatures and hazard marks.
+            for(int k=0;k<9;k++)
+            {
+                Start(Spill+k);
+                for(int y=0;y<H;y++)
+                for(int x=0;x<W;x++)
+                {
+                    int dx=k%3*W+x-24,dy=k/3*H+y-42;
+                    float a=Mathf.Max(0,1f-Mathf.Sqrt(dx*dx+dy*dy*.83f)/24f);
+                    if(a>0) Dot(x,y,0xffb13c,(int)(182*a*a));
+                }
             }
         }
     }

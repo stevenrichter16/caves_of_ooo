@@ -268,15 +268,15 @@ namespace CavesOfOoo.Tests
             var room = plan.GetRuin(0); int x=room.X+room.Width/2,y=room.Y+room.Height/2;
             var cell = zone.GetCell(x,y); Assert.IsFalse(cell.IsInterior); Assert.IsFalse(cell.BlocksMovement());
             var traveller = Traveller(zone,x,y);
-            for(int i=0;i<10;i++)BeatingGlareSystem.OnPlayerTurnEnd(traveller,zone,350);
+            for(int i=0;i<10;i++)BeatingGlareSystem.OnPlayerTurnEnd(traveller,zone,WorldClock.DayLengthTicks * 30 / 100);
             Assert.AreEqual(1,traveller.GetStat("Strength").Penalty);
             Assert.IsTrue(traveller.HasEffect<ParchedEffect>());
             traveller.GetPart<StatusEffectsPart>().RemoveEffect<ParchedEffect>(); BeatingGlareSystem.ResetForTests();
             cell.IsInterior=true;
-            for(int i=0;i<30;i++)BeatingGlareSystem.OnPlayerTurnEnd(traveller,zone,350);
+            for(int i=0;i<30;i++)BeatingGlareSystem.OnPlayerTurnEnd(traveller,zone,WorldClock.DayLengthTicks * 30 / 100);
             Assert.IsFalse(traveller.HasEffect<ParchedEffect>()); Assert.AreEqual(0,traveller.GetStat("Strength").Penalty);
             cell.IsInterior=false;
-            for(int i=0;i<30;i++)BeatingGlareSystem.OnPlayerTurnEnd(traveller,zone,100);
+            for(int i=0;i<30;i++)BeatingGlareSystem.OnPlayerTurnEnd(traveller,zone,WorldClock.DayLengthTicks * 10 / 100);
             Assert.IsFalse(traveller.HasEffect<ParchedEffect>());
         }
 

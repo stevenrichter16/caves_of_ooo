@@ -2,6 +2,10 @@
 
 # The Beating: exposure and passage
 
+## Open ground, December 18
+
+The last unpainted outer pan now shares the region’s sand, salt, stone and fog. Its geography and solitude are intact. The shared renderer keeps matching ground tiles while the player walks and still checks what has come into view. [Screenshots and measured costs](Verification/BeatingRelief/OpenPan/README.md)
+
 ## The abandoned counters, December 17
 
 The mineral plates and the chalk below them share a continuous shoreline. Crystals identify the exposed rim. Water stays visible beneath a traveler, creature or dropped item. An isolated seep has a softened edge while the large basins retain their stepped corners. [Playtest comparisons and limits](Verification/BeatingRelief/OuterFlats/README.md)

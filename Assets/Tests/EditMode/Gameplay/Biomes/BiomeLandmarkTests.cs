@@ -533,7 +533,7 @@ namespace CavesOfOoo.Tests
 
             BeatingGlareSystem.ResetForTests();
             for (int i = 0; i < 30; i++)
-                BeatingGlareSystem.OnPlayerTurnEnd(traveller, zone, 350);   // Height band
+                BeatingGlareSystem.OnPlayerTurnEnd(traveller, zone, WorldClock.DayLengthTicks * 30 / 100);   // Height band
 
             Assert.IsFalse(traveller.HasEffect<ParchedEffect>(),
                 "under the cloth, the temperature of the world changes");

@@ -113,9 +113,9 @@ namespace CavesOfOoo.Tests
             {
                 var z=new Zone(Id);var b=new FirstTentCompositionBuilder(64);Assert.IsTrue(b.BuildZone(z,FirstTentCompositionTests.Factory(),new Random(1)));var r=b.Plan.Rooms[0];
                 var player=CinderholdCompositionTests.Player();player.SetTag("Creature");player.Statistics["Agility"]=new Stat{Name="Agility",BaseValue=16};Assert.IsTrue(z.AddEntity(player,r.X+2,r.Y+2));
-                for(int n=0;n<20;n++)BeatingGlareSystem.OnPlayerTurnEnd(player,z,350);Assert.IsFalse(player.HasEffect<ParchedEffect>());
+                for(int n=0;n<20;n++)BeatingGlareSystem.OnPlayerTurnEnd(player,z,WorldClock.DayLengthTicks * 30 / 100);Assert.IsFalse(player.HasEffect<ParchedEffect>());
                 z.RemoveEntity(player);Assert.IsTrue(z.AddEntity(player,b.Plan.OathX,b.Plan.OathY));Assert.IsFalse(z.GetEntityCell(player).IsInterior);
-                for(int n=0;n<20;n++)BeatingGlareSystem.OnPlayerTurnEnd(player,z,350);Assert.IsTrue(player.HasEffect<ParchedEffect>());
+                for(int n=0;n<20;n++)BeatingGlareSystem.OnPlayerTurnEnd(player,z,WorldClock.DayLengthTicks * 30 / 100);Assert.IsTrue(player.HasEffect<ParchedEffect>());
             }finally{BeatingGlareSystem.ResetForTests();}
         }
         [TestCase(false)] [TestCase(true)]

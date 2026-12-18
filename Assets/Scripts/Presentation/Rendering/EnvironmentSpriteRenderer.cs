@@ -342,7 +342,7 @@ namespace CavesOfOoo.Rendering
             return new WorksPaintScope(this);
         }
 
-        // Only the shared dirty pass is guaranteed to submit a fresh
+        // The paired incremental and walking passes submit a fresh
         // environment layer immediately after the base canvas. Keep the
         // existing claim when both the displaced base and our tile still
         // match. PostRender checks the final light, transform and art again.
@@ -423,7 +423,13 @@ namespace CavesOfOoo.Rendering
         private readonly FlatPaintReceipt[] _flatPaintReceipts = new FlatPaintReceipt[Zone.Width * Zone.Height];
 
         internal void ClearFlatPaintReceipts() => Array.Clear(_flatPaintReceipts, 0, _flatPaintReceipts.Length);
-        internal void ClearFlatPaintReceipt(int x, int y) => _flatPaintReceipts[y * Zone.Width + x] = default;
+        internal void ClearFlatPaintReceipt(int x, int y)
+        {
+            _flatPaintReceipts[y * Zone.Width + x] = default;
+            // The base canvas is about to replace this rejected or unexplored
+            // cell. Its old background must never restore over that write.
+            if(_bgClaims.Count!=0)_bgClaims.Remove(new Vector3Int(x,Zone.Height-1-y,0));
+        }
         internal Tile FlatBackgroundTile
         {
             get
@@ -1230,9 +1236,10 @@ namespace CavesOfOoo.Rendering
         public void NotifyMainTilemapCleared() => PrepareWorldRepaint(null);
 
         // Only the immediately following, exhaustive paint of the same map can
-        // reuse these two privately owned layers. Menus and transitions still
-        // clear them. Always renew visibility, claims, lighting and actor hooks.
-        internal void PrepareWorldRepaint(Zone next)
+        // reuse the two privately owned layers. The caller may also keep the
+        // shared floor on a walking pass if we return true. Always renew
+        // visibility, claims, lighting and actor hooks.
+        internal bool PrepareWorldRepaint(Zone next, Tilemap walkingGround=null)
         {
             _reuseSurfaceLayers = next != null && RenderingEnabled && FlatPixelGreyboxEnabled
                 && SurfaceReliefActive && _activeFog.Tracks(next)
@@ -1243,10 +1250,15 @@ namespace CavesOfOoo.Rendering
             _flatPixelGreybox?.ClearObservedOwners();
             if (!_reuseSurfaceLayers) _flatGroundDecorationTilemap?.ClearAllTiles();
             _flatGroundShadowTilemap?.ClearAllTiles();
-            if (!IsInitialized) return;
+            if (!IsInitialized) return false;
             if (!_reuseSurfaceLayers && _claims.Count > 0) _overlayTilemap.ClearAllTiles();
             _claims.Clear();
-            _bgClaims.Clear(); // bg was cleared with the rest
+            // Movement can change visibility anywhere. Revalidate the entire
+            // surface but keep matching floors through the shared base pass.
+            if (_reuseSurfaceLayers && walkingGround && walkingGround==_bgTilemap && _bgClaims.Count!=0)
+                return true;
+            _bgClaims.Clear();
+            return false;
         }
 
         public void PostRender(Zone zone, int width, int height)
@@ -1300,7 +1312,10 @@ namespace CavesOfOoo.Rendering
                 // PASS 15 R3 — release by RESTORING displaced glyphs
                 // (toggle-off shows ASCII at once; the rescan below
                 // re-resolves everything).
-                ReleaseClaims();
+                // PrepareWorldRepaint already cleared the main and shadow layers.
+                // Only that paired full repaint has revalidated its base claims.
+                if (!_reuseSurfaceLayers || _collectWorks!=zone || !RenderingEnabled || zone==null)
+                    ReleaseClaims();
                 if (RenderingEnabled && zone != null)
                 {
                     for (int x = 0; x < width; x++)
@@ -1433,7 +1448,10 @@ namespace CavesOfOoo.Rendering
                     {
                         if (_activeFog==_caveFog) _activeFog.ObserveCave(x,zoneY,flat);
                         else if (DrawingFlats)
+                        {
                             _beating.Paint(zone,x,zoneY,flat,ref ground,ref front,ref baseTint,bare);
+                            _beating.GroundLight(x,zoneY,flat,ground,ref detail,ref canopyTint);
+                        }
                         else if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
                         else
                         {
@@ -1690,8 +1708,8 @@ namespace CavesOfOoo.Rendering
             }
             if (_bgClaims.TryGetValue(pos, out var existingBg))
             {
-                // Only the incremental pass can still own a background here.
-                // The full repaint path starts with an empty claim table.
+                // Both incremental updates and same-zone steps may still own
+                // this layer. The base pass has already compared its own tile.
                 if (_reuseSurfaceLayers && existingBg.Written == mt
                     && _bgTilemap.GetColor(pos) == tint
                     && _bgTilemap.GetTransformMatrix(pos) == Matrix4x4.identity)

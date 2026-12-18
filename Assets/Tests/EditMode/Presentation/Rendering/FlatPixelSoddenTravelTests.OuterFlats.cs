@@ -9,6 +9,125 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        const string OpenPan=OverworldZoneManager.TenthFireZoneID;
+
+        [TestCase(OpenPan)] [TestCase(Lens)] [TestCase(SoddenDistrictPlan.WorksZoneID)]
+        public void OuterFlatsWalkingReusesOnlyAnUnchangedFloor(string id)
+        {
+            zone=Attach(id);
+            for(int i=1;i<48;i++)Add(id==SoddenDistrictPlan.WorksZoneID?"Grass":"Sand",i,Y);
+            using var p=new Paint(world,zone);p.Step();
+            var tile=p.GroundAt(X,Y);
+            Assert.True(tile);
+            var ground=(UnityEngine.Tilemaps.Tilemap)Read(p.Renderer,"_bgTilemap");
+            var at=new Vector3Int(X,Zone.Height-1-Y,0);
+            ground.SetColor(at,Color.magenta);
+            ground.SetTransformMatrix(at,Matrix4x4.Scale(new Vector3(.5f,.5f,1)));
+            long keep=EnvironmentSpriteRenderer.Perf.ReusedSurfaceTiles;
+            var full=EnvironmentSpriteRenderer.Perf.FullPasses;
+            p.Renderer.MarkDirty("Move.Player");p.Step();
+            Assert.AreEqual(full+1,EnvironmentSpriteRenderer.Perf.FullPasses);
+            Assert.AreSame(tile,p.GroundAt(X,Y));
+            Assert.AreNotEqual(Color.magenta,ground.GetColor(at));
+            Assert.AreEqual(Matrix4x4.identity,ground.GetTransformMatrix(at));
+            Assert.GreaterOrEqual(EnvironmentSpriteRenderer.Perf.ReusedSurfaceTiles-keep,45);
+            zone.GetCell(X,Y).IsVisible=false;zone.GetCell(X,Y).Explored=false;
+            p.Renderer.MarkDirty("Move.Player");p.Step();
+            Assert.AreNotSame(tile,p.GroundAt(X,Y));
+            zone.GetCell(X,Y).Explored=true;zone.GetCell(X,Y).IsVisible=true;
+            p.Renderer.MarkDirty("Move.Player");p.Step();
+            Assert.AreSame(tile,p.GroundAt(X,Y));
+            p.Renderer.MarkDirty("Unknown");p.Step();
+            Assert.AreSame(tile,p.GroundAt(X,Y));
+        }
+
+        [Test] public void OuterFlatsLocalLightEndsAtFogOrColdAsh()
+        {
+            zone=Attach(OpenPan);Add("Sand");Add("Sand",X+1,Y);
+            var fire=Add("UntendedFire");var lamp=fire.GetPart<LightSourcePart>();
+            using var p=new Paint(world,zone);
+            var prior=TurnManager.Active;
+            try
+            {
+                var clock=new TurnManager();
+                var ticks=typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
+                ticks.SetValue(clock,WorldClock.DayLengthTicks/4);p.Step();
+                Assert.IsNull(p.DecorationAt(X+1,Y));
+                ticks.SetValue(clock,3*WorldClock.DayLengthTicks/4);p.Step();
+                Assert.True(DryArt(p.DecorationAt(X+1,Y)));
+                lamp.Enabled=false;p.Dirty(X,Y);p.Step();
+                Assert.IsNull(p.DecorationAt(X+1,Y));
+                lamp.Enabled=true;zone.GetCell(X,Y).IsVisible=false;p.Dirty(X,Y);p.Step();
+                Assert.IsNull(p.DecorationAt(X+1,Y));
+                zone.GetCell(X,Y).IsVisible=true;p.Dirty(X,Y);p.Step();
+                Assert.True(DryArt(p.DecorationAt(X+1,Y)));
+                fire.GetPart<ThermalPart>().Temperature=25;p.Dirty(X,Y);p.Step();
+                Assert.IsNull(p.DecorationAt(X+1,Y));
+            }
+            finally {typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null,prior);}
+        }
+
+        [TestCase(65)] [TestCase(160)]
+        public void OuterFlatsPanPreservesTheBareSurface(int seed)
+        {
+            manager=OverworldZoneManager.CreateDetached(content.Factory,seed,true);
+            zone=manager.GetZone(OpenPan);manager.SetActiveZone(zone);Reveal(zone);
+            var fire=zone.GetReadOnlyEntities().Single(e=>e.BlueprintName=="UntendedFire");
+            var cell=zone.GetEntityCell(fire);
+            int version=zone.EntityVersion;
+            Assert.False(BeatingCompositionPlan.IsWildernessZone(OpenPan));
+            Assert.False(FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone));
+            using var p=new Paint(world,zone);p.Step();
+            var missing=new List<string>();
+            foreach(var e in zone.GetReadOnlyEntities())
+            {
+                var c=zone.GetEntityCell(e);
+                if(c.GetTopVisibleObject()!=e)continue;
+                var front=p.At(c.X,c.Y);
+                if(!DryArt(p.GroundAt(c.X,c.Y)))missing.Add("under "+e.BlueprintName);
+                if(e.BlueprintName is "Sand" or "SaltCrust" && front)missing.Add("glyph "+e.BlueprintName);
+                if(e.BlueprintName is "Rock" or "Cactus" or "Bones" or "SandstoneWall" or "UntendedFire"
+                    && !DryArt(front))missing.Add(e.BlueprintName);
+            }
+            Assert.AreEqual(version,zone.EntityVersion);
+            Assert.AreSame(fire,cell.GetTopVisibleObject());
+            Assert.IsEmpty(missing,string.Join(", ",missing.GroupBy(s=>s).Select(g=>g.Key+" "+g.Count())));
+            Assert.IsNull(Read(Read(Read(p.Renderer,"_envSpriteRenderer"),"_beating"),"frontier"));
+        }
+
+        [Test] public void OuterFlatsPanShowsOnlyTheDisclosedSourceAndKeepsTheFloor()
+        {
+            zone=Attach(OpenPan);Add("Sand");Add("Sand",X+1,Y);
+            var f=Add("UntendedFire");
+            Texture2D sheet;
+            using(var p=new Paint(world,zone))
+            {
+                p.Step();
+                var tile=p.At(X,Y);var floor=p.GroundAt(X,Y);
+                Assert.True(DryArt(tile));Assert.True(DryArt(floor));
+                sheet=tile.sprite.texture;
+                var heat=f.GetPart<ThermalPart>();float hot=heat.Temperature;
+                heat.Temperature=25;p.Dirty(X,Y);p.Step();
+                Assert.AreNotSame(tile,p.At(X,Y));
+                Assert.True(DryArt(p.At(X,Y)));
+                heat.Temperature=hot;p.Dirty(X,Y);p.Step();
+                Assert.AreSame(tile,p.At(X,Y));
+                f.GetPart<RenderPart>().VisualVariant="foreign";p.Dirty(X,Y);p.Step();
+                Assert.False(DryArt(p.At(X,Y)));
+                f.GetPart<RenderPart>().VisualVariant=null;p.Dirty(X,Y);p.Step();
+                Assert.AreSame(tile,p.At(X,Y));
+                zone.GetCell(X,Y).IsVisible=false;p.Dirty(X,Y);p.Step();
+                Assert.AreNotSame(tile,p.At(X,Y));
+                var memory=(System.Array)typeof(Zone).GetField("LastSeenTerrain",I).GetValue(zone);
+                Assert.AreEqual("Sand",memory.GetValue(Y*Zone.Width+X).ToString());
+                Assert.True(zone.RemoveEntity(f));p.Dirty(X,Y);p.Step();
+                Assert.AreEqual("Sand",memory.GetValue(Y*Zone.Width+X).ToString());
+                zone.GetCell(X,Y).IsVisible=true;p.Dirty(X,Y);p.Step();
+                Assert.IsNull(p.At(X,Y));Assert.AreSame(floor,p.GroundAt(X,Y));
+            }
+            Assert.False(sheet);
+        }
+
         [TestCase(OverworldZoneManager.AbandonedCounterZoneB,"Player")]
         [TestCase(OverworldZoneManager.AbandonedCounterZoneA,"SariSnake")]
         [TestCase(Lens,"Player")]

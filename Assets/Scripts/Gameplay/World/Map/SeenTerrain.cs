@@ -92,6 +92,7 @@ namespace CavesOfOoo.Core
             => id is WellmeetCompositionPlan.ZoneID or FirstTentCompositionPlan.ZoneID
                 or LastCounterCompositionPlan.ZoneID or StillleafSaltVault.ZoneId
                 or OverworldZoneManager.AbandonedCounterZoneA or OverworldZoneManager.AbandonedCounterZoneB
+                or OverworldZoneManager.TenthFireZoneID
                 || BeatingCompositionPlan.IsWildernessZone(id);
 
         private static void Decode(Zone zone, string encoded, bool cave=false, bool salt=false)

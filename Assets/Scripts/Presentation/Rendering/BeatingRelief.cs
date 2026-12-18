@@ -30,7 +30,7 @@ namespace CavesOfOoo.Rendering
 
         internal static bool Supports(Zone zone)
             => SettlementSite(zone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)
-                || RetiredPost(zone);
+                || OutlyingFlat(zone);
 
         internal BeatingRelief(Transform grid)
         {
@@ -65,9 +65,12 @@ namespace CavesOfOoo.Rendering
             Array.Clear(edges,0,edges.Length);
             if (!Fog.Tracks(zone)) EnterCamp(zone);
             Fog.Begin(zone);
-            if (!full) return;
-            Step=PeatWorksRelief.LightStep(WorldClock.CurrentTick);
-            light=Color.Lerp(Color.white,new Color(.48f,.51f,.72f),Step/(float)PeatWorksRelief.DuskSteps);
+            if (full)
+            {
+                Step=PeatWorksRelief.LightStep(WorldClock.CurrentTick);
+                light=Color.Lerp(Color.white,new Color(.48f,.51f,.72f),Step/(float)PeatWorksRelief.DuskSteps);
+            }
+            GatherLight(zone);
         }
 
         static void Release(Object o)
@@ -89,7 +92,7 @@ namespace CavesOfOoo.Rendering
             if (tiles[id]) return tiles[id];
             var t=ScriptableObject.CreateInstance<Tile>();
             var frame=new Rect(id%Columns*W,(id/Columns-PageRow(id))*H,W,H);
-            if(abandoned)LoadSupplement(id);
+            if(outlying)LoadSupplement(id);
             var source=id>=Scoured?retreat:id>=Frontier?frontier:id>=Indigo?encampments:id>=Track?crossings:page;
             t.sprite=Sprite.Create(source,frame,new Vector2(.5f,.5f),W,0,SpriteMeshType.FullRect);
             t.flags=TileFlags.None;
@@ -120,7 +123,7 @@ namespace CavesOfOoo.Rendering
                 if(frame>=0)return frame;
             }
             int id=RememberedMaterial(kind,x,y,mask);
-            if(abandoned && id>=Track)LoadSupplement(id);
+            if(outlying && id>=Track)LoadSupplement(id);
             return id;
         }
 
@@ -201,9 +204,9 @@ namespace CavesOfOoo.Rendering
         {
             if(flat.Remembered || flat.Owner==null)return false;
             if(flat.Owner.BlueprintName=="BrinePool")
-                return RetiredPost(z) && flat.ForegroundTile && BrineStyle(z,x,y,flat.Owner)>=0;
+                return OutlyingFlat(z) && flat.ForegroundTile && BrineStyle(z,x,y,flat.Owner)>=0;
             return CoveredBrine(z,x,y,flat.Owner)>=0 && flat.ForegroundTile
-                && (RetiredPost(z) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(z));
+                && (OutlyingFlat(z) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(z));
         }
 
         static int BrineStyle(Zone z,int x,int y,Entity e)
@@ -303,7 +306,7 @@ namespace CavesOfOoo.Rendering
                 && e.HasPart<BrineRimStockPart>() && FlatPixelBeatingMaterialsCatalog.OrdinaryGround(e)
                 && FieldOpportunityAppearance.TryGet(zone,e,out var state,out _))
                 return state switch { ':'=>Get(RimFrame(0)),'*'=>Get(RimFrame(1)),'-'=>Get(RimFrame(2)),_=>null };
-            if (abandoned && Remnant(zone,x,y,flat,r) is Tile relic) return relic;
+            if (outlying && Remnant(zone,x,y,flat,r) is Tile relic) return relic;
             if (counter || vault) return FrontierBody(zone,x,y,flat,r);
             if (camp) return GuestBody(zone,x,y,flat,r);
             int v=Style(x,y);
@@ -385,10 +388,10 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             var body=Body(zone,x,y,flat);
-            if (abandoned && (bare || flat.AmbientBackdrop))
+            if (outlying && (bare || flat.AmbientBackdrop))
             {
                 kind=SeenTerrain.Sand;
-                // The open flats catalog omits these two landmark sites. A
+                // The open flats catalog omits isolated landmark sites. A
                 // disclosed substrate can still have its own fallback glyph.
                 var e=flat.Owner;
                 if(e!=null && ((e.BlueprintName is "Sand" or "SaltCrust" or "RoadStone" or "SandstoneFloor"
@@ -400,7 +403,7 @@ namespace CavesOfOoo.Rendering
             {
                 // A trap or an active coating can suppress local ground. Keep
                 // its original foreground and marks over the visible floor.
-                if ((bare || abandoned) && Meets(zone,x,y,Plate)) kind=SeenTerrain.SaltPlate;
+                if ((bare || outlying) && Meets(zone,x,y,Plate)) kind=SeenTerrain.SaltPlate;
                 int floorStyle=kind==SeenTerrain.SaltPlate ? Plate : Floor(zone,x,y);
                 if (floorStyle>=Track && floorStyle<=Court)
                 {
@@ -415,7 +418,7 @@ namespace CavesOfOoo.Rendering
                     };
                 }
                 else ground=Get(floorStyle==Plate ? GroundShape(zone,x,y,Plate) : SandAt(x,y));
-                tint=bare || (abandoned && flat.AmbientBackdrop) ? light : tint*light;
+                tint=bare || (outlying && flat.AmbientBackdrop) ? light : tint*light;
             }
             int water=flat.Owner?.BlueprintName=="BrinePool" ? -1 : CoveredBrine(zone,x,y,flat.Owner);
             if(water>=0 && flat.ForegroundTile)
@@ -438,6 +441,7 @@ namespace CavesOfOoo.Rendering
         internal Color Tint(Tile t,Color color)
         {
             if (!t || !t.sprite || t==tiles[Hood]) return color;
+            if(t==tiles[Flame])return Color.white;
             var source=t.sprite.texture;
             return source==page || source==crossings || source==encampments || source==frontier || source==retreat ? color*light : color;
         }

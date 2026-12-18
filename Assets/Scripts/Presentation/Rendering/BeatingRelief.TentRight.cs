@@ -40,12 +40,12 @@ namespace CavesOfOoo.Rendering
             camp=firstTent || z.ZoneID==WellmeetCompositionPlan.ZoneID;
             counter=z.ZoneID==LastCounterCompositionPlan.ZoneID;
             vault=z.ZoneID==StillleafSaltVault.ZoneId;
-            abandoned=RetiredPost(z);
-            if(abandoned)
+            outlying=OutlyingFlat(z);
+            if(outlying)
             {
                 if(!retreat)
                 {
-                    // The survivors of the two old posts need only three
+                    // The exposed posts and salt pan share three
                     // sprite rows. Memory uses the common sandstone shapes.
                     drawing=new Color32[Width*H*((Count-Scoured+Columns-1)/Columns)];
                     DrawRetreat();
