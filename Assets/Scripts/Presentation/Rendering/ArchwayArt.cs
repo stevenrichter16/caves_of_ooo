@@ -24,11 +24,11 @@ namespace CavesOfOoo.Rendering
         internal ArchwayArt(Zone zone)
         {
             var layout=zone.UpperLayout;
-            bool farm=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim;
-            int rows=(layout.Count+layout.StairCount+crates.Length+1+(farm ? FieldFrames : peat ? 2 : 0)+Columns-1)/Columns;
+            bool farm=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim, copse=zone.HasCopseWalk;
+            int rows=(layout.Count+layout.StairCount+crates.Length+1+(farm ? FieldFrames : peat ? 2 : copse ? 2 : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*H,TextureFormat.RGBA32,false)
             {
-                name=peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*H];
@@ -38,7 +38,12 @@ namespace CavesOfOoo.Rendering
             {
                 var (x,y)=entry.Key;
                 var surface=new Painter(pixels,tiles.Count);
-                if(peat)
+                if(copse)
+                {
+                    if(zone.IsCopseKnoll(x,y)) surface.DrawPeatRim(layout,x,y,true);
+                    else surface.CopseBoards(layout,x,y);
+                }
+                else if(peat)
                 {
                     surface.DrawPeatRim(layout,x,y);
                     var grass=zone.GetCell(x,y).Objects;
@@ -52,8 +57,8 @@ namespace CavesOfOoo.Rendering
                 if (layout.TryStair(x,y,out var foot))
                 {
                     var steps=new Painter(pixels,tiles.Count);
-                    if(peat && foot.y==y) steps.TimberFlight(foot.x<x);
-                    else if(farm || peat) steps.FieldSteps(foot.y==y);
+                    if((peat || copse) && foot.y==y) steps.TimberFlight(foot.x<x);
+                    else if(farm || peat || copse) steps.FieldSteps(foot.y==y);
                     else if(crossing) steps.TimberFlight(foot.x<x);
                     else steps.Steps();
                     Floor.Add(foot,Frame());
@@ -84,6 +89,13 @@ namespace CavesOfOoo.Rendering
                     rushBaskets[i]=Frame();
                 }
             }
+            if(copse)
+            {
+                new Painter(pixels,tiles.Count).Salvage();
+                splitWood=Frame();
+                new Painter(pixels,tiles.Count).Axe();
+                workingAxe=Frame();
+            }
             sheet.SetPixels32(pixels);
             sheet.Apply(false,true);
         }
@@ -111,6 +123,8 @@ namespace CavesOfOoo.Rendering
 
         internal Tile Item(Entity e)
         {
+            if(workingAxe && e.BlueprintName=="Hatchet") return workingAxe;
+            if(splitWood && e.BlueprintName=="SalvagedTimber") return splitWood;
             if(crops!=null && e.BlueprintName is "CropRow" or "RipeCropRow")
             {
                 var cell=e.SpatialZone?.GetEntityCell(e);

@@ -58,6 +58,8 @@ namespace CavesOfOoo.Core
                 zone.PendingCauseway=plan;
             if (FormationOverride==Formation.None && plan.PeatRim!=null)
                 zone.PendingBogFace=plan;
+            if (FormationOverride==Formation.None && plan.CopseWalk!=null)
+                zone.PendingCopse=plan;
             Plan=plan;
             zone.GeneratedMireHabitat = true;
             Diag.Record("worldgen","SoddenCompositionPlanned",payload:new{zoneId=zone.ZoneID,seed,

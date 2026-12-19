@@ -80,11 +80,12 @@ namespace CavesOfOoo.Core
                 if (upper || shared || stairs)
                 {
                     bool bank=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim;
-                    string surface=upper ? (peat ? "Peat rim" : bank ? "Grain bank" : crossing ? "Causeway" : shared ? "Bridge" : "Court") : (stairs ? "Steps" : crossing ? "Mire" : "Road");
-                    string subject=primary?.GetDisplayName() ?? (peat ? "mossy turf" : bank ? "turf" : crossing ? "timber deck" : "limestone");
-                    if (stairs && !upper && primary?.HasTag("Terrain")==true) subject=bank || crossing || peat ? "timber steps" : "stone stairs";
+                    bool copse=zone.HasCopseWalk, knoll=zone.IsCopseKnoll(x,y);
+                    string surface=upper ? (knoll ? "Knoll" : copse ? "Salvage walk" : peat ? "Peat rim" : bank ? "Grain bank" : crossing ? "Causeway" : shared ? "Bridge" : "Court") : (stairs ? "Steps" : copse ? "Shallows" : crossing ? "Mire" : "Road");
+                    string subject=primary?.GetDisplayName() ?? (knoll ? "sedge" : copse ? "split planks" : peat ? "mossy turf" : bank ? "turf" : crossing ? "timber deck" : "limestone");
+                    if (stairs && !upper && primary?.HasTag("Terrain")==true) subject=bank || crossing || peat || copse ? "timber steps" : "stone stairs";
                     header=$"[{x},{y}] {surface} / {subject}";
-                    if (primary==null) summary=peat ? "A dry shelf above the peat cutting." : bank ? "A raised field beside the wagon lane." : crossing ? "Dry boards above the mire." : shared ? "The bridge spans the road." : "A raised stone court.";
+                    if (primary==null) summary=copse ? (knoll ? "A dry hump among drowned trunks." : upper ? "Split planks above the shallows." : "The channel continues under the boards.") : peat ? "A dry shelf above the peat cutting." : bank ? "A raised field beside the wagon lane." : crossing ? "Dry boards above the mire." : shared ? "The bridge spans the road." : "A raised stone court.";
                     if (includeFishActivity && shared) details.Add(upper ? "Tab  Look below" : "Tab  Look above");
                     if (stairs)
                     {

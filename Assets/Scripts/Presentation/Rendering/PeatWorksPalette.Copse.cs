@@ -323,17 +323,22 @@ namespace CavesOfOoo.Rendering
                 }
                 // Grass touches the shallows directly on every bank.
                 // Preserve the water mask and the open-water reflections.
-                int moss=dusk?0x3c5145:0x647345, lip=dusk?0x25373b:0x3e5038;
+                int moss=dusk?0x3c5145:0x71824b, lip=dusk?0x253f3b:0x46663c;
+                int shoal=dusk?0x235059:0x337569, wash=dusk?0x234653:0x235f5d;
                 for(int y=0;y<24;y++)
                 for(int x=0;x<16;x++)
                 {
                     int d=Math.Min((banks&1)!=0?y:32,(banks&4)!=0?23-y:32);
                     d=Math.Min(d,Math.Min((banks&8)!=0?x:32,(banks&2)!=0?15-x:32));
                     if(d>6) continue;
+                    // The same damp lip on all four sides. Break the water
+                    // into short shoals instead of outlining every cell.
+                    int k=(x/4+y/3+v)%4;
                     if (d==0) Dot(x,y,N(4)==0?moss:lip);
-                    else if(d==1) Dot(x,y,N(3)==0?mid:deep);
-                    else if(d==2) Dot(x,y,N(5)==0?gleam:sheen);
-                    else if(N(8)==0) Dot(x,y,mid);
+                    else if(d==1) Dot(x,y,N(6)==0?gleam:shoal);
+                    else if(d==2) Dot(x,y,N(5)==0?sheen:k==0?shoal:wash);
+                    else if(d<=4 && k<2) Dot(x,y,N(6)==0?sheen:wash);
+                    else if(N(6)==0) Dot(x,y,mid);
                 }
                 if ((banks!=0 && v==2) || (banks==0 && !reflect && v==10))
                 {

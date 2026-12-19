@@ -63,9 +63,17 @@ After population the zone checks both landings, all upper cells, existing dry co
 
 See [Highcut and the two routes](Verification/WorldVisualPass/Highcut/README.md) for real play, dry access checks, combat and the cost of rendering the new views.
 
+## Deadfall • salvage in the Drowned Copse
+
+The Drowned Copse has two fresh wilderness layouts. A crooked timber walk connects the near bank to a raised grassy knoll with salvaged timber. A short flight at the other work site reaches a deck between two stands of dead trees. The player can recover a hatchet from the stage, take the stacked timber and use the tool to harvest an actual snag below. These loose objects use normal weight, pickup and persistence. Removing them leaves the route open. The game uses ordinary shallow water under every span here.
+
+Both stair landings must connect to the low lane even when the upper route is excluded. The populated map also checks both flights, every upper cell, prior dry travel, all four exits, the focal point and cave access. In the first design some side steps ended on little islands. Testing both floors together had missed this. The corrected layout extends dry ground from the lateral stair to the low lane. Permanent barriers remain forbidden on the working surface and its approaches. Ordinary occupants can still block, fight or follow temporarily.
+
+See [the two walks and matched views](Verification/WorldVisualPass/Deadfall/README.md). Keep previously visited copses as they were.
+
 ## Next playable places
 
-1. **Drowned Copse in the Sodden.** Compare a salvage walk among drowned trunks with a small working stage at the water’s edge. Test a useful, reachable destination and leave a low route open. Follow with the Beating’s Salt Pan.
+1. **Salt Pan in the Beating.** Compare a western shelf with widely separated salt outcrops. Keep the middle exposed. Preserve native deposits, access, the low crossing and the nearly straight stepped ledge silhouettes.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

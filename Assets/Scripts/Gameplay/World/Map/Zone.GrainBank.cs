@@ -13,6 +13,11 @@ namespace CavesOfOoo.Core
             {
                 if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
+                if (ground.Objects.Count > 0 && ground.Objects[0]?.GetIntProperty(CopseMarker)>0)
+                {
+                    RegisterSurfaceAccess(UpperLayout,copse:true);
+                    return;
+                }
                 if (ground.Objects.Count > 0 && ground.Objects[0]?.GetIntProperty(RimMarker) == 1)
                 {
                     RegisterSurfaceAccess(UpperLayout,peat:true);
@@ -35,10 +40,11 @@ namespace CavesOfOoo.Core
         public bool HasGrainBank { get; private set; }
         HashSet<(int x,int y)> surfaceAccess;
 
-        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false)
+        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false)
         {
             HasCauseway=causeway;
-            HasGrainBank=!causeway && !peat;
+            HasGrainBank=!causeway && !peat && !copse;
+            HasCopseWalk=copse;
             HasPeatRim=peat;
             surfaceAccess=new HashSet<(int,int)>();
             foreach(var pair in plan.Supports)
@@ -137,7 +143,7 @@ namespace CavesOfOoo.Core
 
         // A conservative floor proof. Do not count diagonal squeezes, opening
         // doors, attacking a creature or moving the sack as a way in or out.
-        HashSet<Cell> SurfaceReach(Cell start, bool dry = false)
+        HashSet<Cell> SurfaceReach(Cell start, bool dry = false, bool groundOnly = false)
         {
             var seen=new HashSet<Cell>{start};
             var pending=new Queue<Cell>();
@@ -149,6 +155,7 @@ namespace CavesOfOoo.Core
                 {
                     var dest=StepDestination(cell,x,y);
                     if(dest==null || seen.Contains(dest) || dest.BlocksMovement()) return;
+                    if(groundOnly && dest.Level!=WalkLevel.Ground) return;
                     if(dry && dest.Level==WalkLevel.Ground && TileState.Get(x,y) is { IsEmpty:false }) return;
                     seen.Add(dest);
                     pending.Enqueue(dest);

@@ -79,7 +79,7 @@ namespace CavesOfOoo.Rendering
                     else if (FlatPixelGreyboxCatalog.VisibleOwner(upperZone,baseCell)?.HasTag("Creature")==true)
                         tint.a=.68f;
                 }
-                Color floorTint=rim && visible
+                Color floorTint=(rim || night>0 && upperZone.IsCopseKnoll(x,y)) && visible
                     ? Color.Lerp(plan.TryStair(x,y,out _) ? timber : turf,light,.10f+night*.21f)
                     : tint;
                 PutUpper(masonry,pos,known ? pair.Value : null,floorTint);

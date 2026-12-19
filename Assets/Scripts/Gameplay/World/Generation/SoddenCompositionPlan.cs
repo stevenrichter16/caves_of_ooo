@@ -72,6 +72,13 @@ namespace CavesOfOoo.Core
                 SeatResidents(rng);
                 return;
             }
+            if (Formation==Formation.DrownedCopse && IsWildernessZone(ZoneID)
+                && !SoddenDistrictPlan.IsSupportedZone(ZoneID))
+            {
+                ComposeCopse();
+                SeatResidents(rng);
+                return;
+            }
             if (Formation==Formation.BogFace && IsWildernessZone(ZoneID)
                 && !SoddenDistrictPlan.IsSupportedZone(ZoneID))
             {
@@ -189,6 +196,7 @@ namespace CavesOfOoo.Core
             for(int y=2;y<23;y++)for(int x=2;x<78;x++)
             {
                 if(approach[x,y]||objects[x,y]!=null||(!copse&&wet[x,y]))continue;
+                if(CopseWalk!=null && (CopseWalk.TrySupport(x,y,out _) || y==10)) continue;
                 string neighbor=copse?"DeadTree":"PeatBank";
                 if(objects[x-1,y]==neighbor||objects[x+1,y]==neighbor||objects[x,y-1]==neighbor||objects[x,y+1]==neighbor)
                     candidates.Add((x,y));

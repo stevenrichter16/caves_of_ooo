@@ -12,7 +12,7 @@ namespace CavesOfOoo.Rendering
         {
             // Top turf and the undercut are one silhouette. World columns
             // carry the alternating wet seams past the tile boundaries.
-            internal void DrawPeatRim(UpperLevelLayout plan,int x,int y)
+            internal void DrawPeatRim(UpperLevelLayout plan,int x,int y,bool knoll=false)
             {
                 bool west=!plan.TrySupport(x-1,y,out _), east=!plan.TrySupport(x+1,y,out _);
                 bool front=!plan.TrySupport(x,y+1,out _), rear=!plan.TrySupport(x,y-1,out _);
@@ -76,6 +76,20 @@ namespace CavesOfOoo.Rendering
                 }
                 // Damp tussocks and cotton grass grow in loose groups along
                 // the edges. Leave gaps and a legible lane between both stairs.
+                if(knoll && !stair && (rear || east || west || front))
+                {
+                    for(int i=0;i<3;i++)
+                    {
+                        int n=Fleck(3*x+i,y), a=3+n%10, low=Lift+6+n%9;
+                        int h=4+n%7;
+                        Sedge(a,low,h,n,false);
+                        if (n%4==2)
+                        {
+                            Fill(a,low+h-1,2,3,0x926222);
+                            Dot(a,low+h+1,0xffcb56);
+                        }
+                    }
+                }
                 int group=Fleck(x/3,y);
                 if(!stair && (rear || (west||east) && group%3!=0 || Fleck(x,y)%4==0))
                 {
@@ -91,7 +105,7 @@ namespace CavesOfOoo.Rendering
                 }
                 // Timber stays interrupt long, exposed faces. These are part
                 // of the vertical face and never extend into the tile below.
-                if (front && !stair && !west && !east && x%7==3)
+                if (!knoll && front && !stair && !west && !east && x%7==3)
                 {
                     Fill(1,12,14,4,Pitch); Fill(2,13,12,2,0x82532b);
                     Fill(2,14,12,1,0xc78846);
