@@ -1343,6 +1343,7 @@ namespace CavesOfOoo.Core
                 if (zone.PendingSaltPan!=null) zone.FinishSaltPan();
                 if (zone.PendingFen!=null) zone.FinishMossreach();
                 if (zone.PendingWall!=null) zone.FinishSporewalk();
+                if (zone.PendingSpring!=null) zone.FinishSpringwell();
                 if (zone.PendingLens!=null) zone.FinishStrandline(Factory);
             }
             return accepted;

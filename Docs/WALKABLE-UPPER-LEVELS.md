@@ -145,9 +145,15 @@ The four front treads now occupy the face of the bank and the first few pixels o
 
 See [the recessed steps and the log walk](Verification/WorldVisualPass/Sporewalk/README.md) and the [earlier flared staircase](Verification/WorldVisualPass/Mossreach/README.md).
 
+## Springwell · Spring Grove
+
+In an ordinary new grove a short shelf of turf can carry a real harvest, a harvest and its basket, or an existing speaker. The younger colonies favor a long aisle. Older stands can turn the front lip towards the clearing. Roots shade only the base. A west stair can meet a recessed front stair or a second side approach.
+
+The four paths, drinking places, sign, camp and cave stairs stay below. Population finishes first. The trial raises occupants at their existing coordinates, retains a lower harvest, checks unobstructed approaches and routes on both levels, then commits only a useful connected surface. A failed trial leaves the grove flat. Existing groves stay as visited. [Walk the two stairways and pick the red growth](Verification/WorldVisualPass/Springwell/README.md).
+
 ## Next playable places
 
-1. **Spring Grove in the Grovelands.** Compare the dry shoulder beside a camp with a side bank for conversation in the pillar aisle. Keep spring access, the grove sign, sightlines, conversations, picking and the two dry ways back.
+1. **Composting Field in the Grovelands.** Compare the cross aisle with the open work square. Keep the planted beds, loose timber, storage and haul routes useful while testing an accessible working bank.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

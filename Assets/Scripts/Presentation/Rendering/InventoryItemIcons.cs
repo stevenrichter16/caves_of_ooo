@@ -57,6 +57,7 @@ namespace CavesOfOoo.Rendering
         public static Sprite For(Entity item)
         {
             if (!InventoryIconSettings.Enabled || item == null) return null;
+            if (SlingIcons.TryGet(item,out var gear)) return gear;
             Load();
             if (!Frames.TryGetValue(item.BlueprintName ?? "", out int frame) && !Frames.TryGetValue(Fallback, out frame))
                 return null;

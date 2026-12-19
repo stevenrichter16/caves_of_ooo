@@ -66,6 +66,8 @@ namespace CavesOfOoo.Core
             var authored = (RecipeIds ?? "").Split(',');
             // Existing stacks carry these permissions even when they predate the storage recipes.
             return Array.IndexOf(authored, recipe.Id) >= 0
+                || recipe.Id=="sling_ball" && Array.IndexOf(authored,"make_clay_flask")>=0
+                || recipe.Id.StartsWith("sling_fork_",StringComparison.Ordinal) && Array.IndexOf(authored,"braid_binding")>=0
                 || PreparationRecipeService.UsesSoundTimber(recipe.Id) && Array.IndexOf(authored, "shape_haft") >= 0
                 || (recipe.Id == PreparationRecipeService.FieldSatchelRecipe
                         || recipe.Id == PreparationRecipeService.WovenTrapRecipe || recipe.Id == PreparationRecipeService.CastNetRecipe)
@@ -148,6 +150,16 @@ namespace CavesOfOoo.Core
             { Id = id; Input = input; Output = output; Units = units; Still = still; Text = text; Category = category; Forge = forge; Partner = partner; }
         }
         internal static readonly Recipe[] Recipes = {
+            new Recipe("sling_frame", "SalvagedTimber", "Slingshot", 1, false, "make slingshot · 1 timber + 1 knotflax cord", PackRecipeCategory.ToolsAndGear, partner: "KnotflaxCord"),
+            new Recipe("sling_ball", "FireClay", "SlingBall", 1, false, "form sling ball · 1 fire clay", PackRecipeCategory.WeaponParts),
+            new Recipe("sling_brace", "SalvagedTimber", "SlingBrace", 1, false, "brace for slingshot · 1 timber + 1 choir-iron", PackRecipeCategory.WeaponParts, partner: "ChoirIron"),
+            new Recipe("sling_fork_ShortBlades", "KnotflaxCord", "SlingForkShortBlades", 1, false, "short blades launcher · 1 cord + 1 field haft", PackRecipeCategory.WeaponParts, partner: "FieldHaftComponent"),
+            new Recipe("sling_fork_LongBlades", "KnotflaxCord", "SlingForkLongBlades", 1, false, "long blades launcher · 1 cord + 1 field haft", PackRecipeCategory.WeaponParts, partner: "FieldHaftComponent"),
+            new Recipe("sling_fork_Axes", "KnotflaxCord", "SlingForkAxes", 1, false, "axes launcher · 1 cord + 1 field haft", PackRecipeCategory.WeaponParts, partner: "FieldHaftComponent"),
+            new Recipe("sling_fork_Cudgels", "KnotflaxCord", "SlingForkCudgels", 1, false, "cudgels launcher · 1 cord + 1 field haft", PackRecipeCategory.WeaponParts, partner: "FieldHaftComponent"),
+            new Recipe("sling_fork_Glaives", "KnotflaxCord", "SlingForkGlaives", 1, false, "glaives launcher · 1 cord + 1 field haft", PackRecipeCategory.WeaponParts, partner: "FieldHaftComponent"),
+            new Recipe("sling_fork_Cutting", "KnotflaxCord", "SlingForkCutting", 1, false, "cutting weapons launcher · 1 cord + 1 field haft", PackRecipeCategory.WeaponParts, partner: "FieldHaftComponent"),
+            new Recipe("sling_fork_Improvised", "KnotflaxCord", "SlingForkImprovised", 1, false, "improvised weapons launcher · 1 cord + 1 field haft", PackRecipeCategory.WeaponParts, partner: "FieldHaftComponent"),
             new Recipe("shape_haft", "SalvagedTimber", "FieldHaftComponent", 1, false, "shape haft: 1 timber, STR cap 1", PackRecipeCategory.WeaponParts),
             new Recipe(GuardRecipe, "SalvagedTimber", FieldSiteAssignments.GuardBlueprint, 3, false, "make camp guard frame: 3 timber", PackRecipeCategory.FieldSupplies),
             new Recipe(PumpIntakeRecipe, "SalvagedTimber", "CampPumpIntake", 1, false, "make braced pump intake · 1 timber", PackRecipeCategory.FieldSupplies),
@@ -280,6 +292,8 @@ namespace CavesOfOoo.Core
                     FieldSatchelRecipe => EmptyCarriedStorage(product) && !product.HasPart<InstallablePart>()
                         && !product.HasPart<PackableFixturePart>() && !product.HasPart<InstallationMarkerPart>()
                         && StorageFits(actor, input, recipe, product),
+                    "sling_frame" or "sling_ball" => product.HasPart<SlingGearPart>() && !product.HasPart<StackerPart>(),
+                    _ when id.StartsWith("sling_",StringComparison.Ordinal) => product.BlueprintName==recipe.Output,
                     _ => product.HasPart<WeaponComponentPart>()
                 },
                 // Says what was made. It said only "You prepare 4 salvaged timber." (seen in play, 2026-12-12).
@@ -290,7 +304,7 @@ namespace CavesOfOoo.Core
             return prepared;
         }
 
-        internal static bool UsesSoundTimber(string id) => id is DoorRecipe or PanelRecipe or GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe or WoodenHoeRecipe;
+        internal static bool UsesSoundTimber(string id) => id is "sling_frame" or "sling_brace" or DoorRecipe or PanelRecipe or GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe or WoodenHoeRecipe;
 
         private static bool EmptyCarriedStorage(Entity product) => CarriedStorage.IsEligible(product)
             && product.GetPart<ContainerPart>() is { MaxItems: > 0, Contents: { Count: 0 } };

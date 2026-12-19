@@ -239,6 +239,8 @@ namespace CavesOfOoo.Rendering
                 if (!Placed(zone, cell, owner) || !VisiblePhysicalOwner(owner)) continue;
                 if (owner.BlueprintName == "Grass")
                 { if (grass != null || !OrdinaryGrass(owner)) return false; grass = owner; }
+                else if (state?.Coatings.Count==1 && state.Coatings[0].Turns>0
+                    && ZoneRenderer.ActiveFilm(owner,state.Coatings[0].Id)) fixture=true;
                 else if (FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner)) fixture = true;
                 else if (FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(owner)) { } // a lit hearth stands on the real ground
                 else if (steps != null && StairFrame(owner) >= 0) { } // actors can cover a stair without losing the floor

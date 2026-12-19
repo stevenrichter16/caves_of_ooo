@@ -47,8 +47,10 @@ namespace CavesOfOoo.Tests
             Assert.That(reds.Count, Is.InRange(2,4),key);
             Assert.True(reds.All(c=>c.X<x-5 && !p.IsApproach(c.X,c.Y)),key+" harvest across from entrance");
             Assert.LessOrEqual(reds.Max(c=>c.X)-reds.Min(c=>c.X)+reds.Max(c=>c.Y)-reds.Min(c=>c.Y),6,key);
+            var both=GroveRoutes.Dry(z,z.GetCell(0,p.WestY),false);
             foreach(var c in reds.Concat(Find(z,"ChoirTendril")))
-                Assert.True(Steps.Any(d=>seen.Contains((c.X+d.x,c.Y+d.y))),key+" access at "+c.X+","+c.Y);
+                Assert.True(Steps.Any(d=>c.Level==WalkLevel.Ground ? seen.Contains((c.X+d.x,c.Y+d.y))
+                    : both.Contains(z.GetCell(c.X+d.x,c.Y+d.y,c.Level))),key+" access at "+c.X+","+c.Y);
             foreach(var c in Find(z,"ChoirTendril"))
                 Assert.True(Math.Abs(c.X-x)<=8 && Math.Abs(c.Y-y)<=5 && !p.IsApproach(c.X,c.Y),key+" speaker");
             foreach (var c in Find(z,"Bedroll").Concat(Find(z,"HollowLog")))

@@ -66,6 +66,39 @@ namespace CavesOfOoo.Rendering
         void HoldThrowAction()
         { _throwDebtActor=PlayerEntity;_throwDebtZone=CurrentZone;_throwDebtTurns=TurnManager;ActionResolutionGuard.HoldPendingAction(_throwDebtActor); }
 
+        void OpenSlingshot()
+        {
+            var pack=PlayerEntity?.GetPart<InventoryPart>();
+            var cell=CurrentZone?.GetEntityCell(PlayerEntity);
+            if(pack==null || cell==null) return;
+            var picker=new ThrowPopupState {Kind=ThrowPopupKind.SkillPicker,Title="Fire slingshot",
+                SourceTileX=cell.X,SourceTileY=cell.Y};
+            foreach(var frame in pack.EquippedItems.Values)
+            {
+                var gear=frame?.GetPart<SlingGearPart>();
+                if(gear==null || !gear.Held(PlayerEntity)) continue;
+                picker.Launcher=frame;
+                foreach(var item in pack.Objects)
+                {
+                    if(!gear.Accepts(PlayerEntity,item) || !HandlingService.CanThrow(PlayerEntity,item,out _)
+                        || LocalPorterReservationPart.Blocks(item) || cell.Level==WalkLevel.Upper &&
+                        (SlingGearPart.Flask(item) || ThrowPayloadResolver.RequiresGroundField(item))) continue;
+                    var detail=item.GetPart<SlingGearPart>()?.ToolMenuState();
+                    picker.Options.Add(new ThrowPopupOption{Item=item,Label=ThrowChoiceName(item)
+                        +(string.IsNullOrEmpty(detail)?"":" · "+detail)});
+                }
+                if(picker.Options.Count>0) break;
+            }
+            if(picker.Options.Count==0)
+            {
+                MessageLog.Add(picker.Launcher==null?"Equip a slingshot in a hand first."
+                    :"No compatible pack ammo here. Try stones, sling balls or tonics. Flasks need ground level.");
+                return;
+            }
+            _throwPopup=picker;
+            OpenThrowPopup();
+        }
+
         bool TryOpenThrowSkill(ActivatedAbility ability)
         {
             if(ability==null || (ability.Command!="CommandMeasuredThrow" && ability.Command!="CommandDrivingThrow"
@@ -167,12 +200,14 @@ namespace CavesOfOoo.Rendering
             var cell = CurrentZone.GetCell(intent.X, intent.Y, CurrentZone.LevelOf(PlayerEntity));
             string heading = IsMeasuredFollowup ? "Ready: " : state.Mode == ThrowMode.Measured ? "Prepare: "
                 : state.Mode == ThrowMode.Driving ? "Driving: " : "Throw: ";
+            if(state.Launcher!=null) heading="Slingshot - ";
             heading += itemName;
             var details = new List<string>();
             if (!string.IsNullOrEmpty(preview.Condition)) details.Add(preview.Condition);
             details.Add(heading);
             if (IsMeasuredFollowup) details.Add("Item and target retained. Cancel to choose another target.");
-            details.Add(preview.Outcome);
+            details.Add(state.Launcher!=null && SlingGearPart.Flask(state.Item)
+                ? "Breaks on impact. Coats a direct hit and spills the rest." : preview.Outcome);
             if (state.Mode == ThrowMode.Measured || IsMeasuredFollowup)
                 details.Add($"Prepared throw: +{ThrowingRules.MeasuredPenetrationBonus} penetration and cap against the selected target.");
             // The overlay carries the color key. Leave a complete cancel hint

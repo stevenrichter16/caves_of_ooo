@@ -85,6 +85,7 @@ namespace CavesOfOoo.Core
 
             if (Plan?.Spring is SpringGrovePlan spring)
             {
+                zone.PendingSpring=Plan;
                 foreach (var p in spring.Columns)
                     if (IsOpenGround(zone,p.x,p.y) &&
                         BuilderSpawn.TryPlace(zone,factory,"MycelialColumn",p.x,p.y) is Entity post)

@@ -62,7 +62,7 @@ namespace CavesOfOoo.Rendering
             frameHeight=zone.HasPortico ? 76 : H;
             bool farm=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim, copse=zone.HasCopseWalk, salt=zone.HasSaltShelf;
             if(zone.HasDunePass || zone.HasWaystation) LocateAwning(zone);
-            bool wood=farm || crossing || peat || copse || zone.HasMossreach || zone.HasSporewalk;
+            bool wood=farm || crossing || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell;
             bool brick=zone.HasPortico || zone.HasWaystation;
             bool pale=salt || !wood && !brick && !zone.HasDunePass && !zone.HasFirebreak;
             Tile threshold=null;
@@ -71,10 +71,10 @@ namespace CavesOfOoo.Rendering
                 !layout.TryStair(x,y,out _) && !layout.TrySupport(x,y+1,out _) && Front(x-1,y)!=Front(x+1,y);
             int cuts=0;
             foreach(var pair in layout.Supports) if(CanCut(pair.Key.x,pair.Key.y)) cuts++;
-            int rows=(cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasPortico ? 1 : farm ? FieldFrames : peat ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
+            int rows=(cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasPortico ? 1 : farm ? FieldFrames : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
-                name=zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
@@ -87,6 +87,7 @@ namespace CavesOfOoo.Rendering
                 if(zone.HasMossreach && entry.Value==UpperSupport.Span) surface.CopseBoards(layout,x,y);
                 else if(zone.HasMossreach) surface.DrawMossreach(layout,x,y);
                 else if(zone.HasSporewalk) surface.DrawSporewalk(layout,x,y);
+                else if(zone.HasSpringwell) surface.DrawSpringwell(layout,x,y);
                 else if(zone.HasFirebreak) surface.DrawIronstone(layout,x,y);
                 else if(zone.HasWaystation) surface.DrawWaystation(layout,x,y,zone.IsWaterCourt);
                 else if(zone.HasDunePass) surface.DrawDune(layout,x,y);
@@ -134,8 +135,8 @@ namespace CavesOfOoo.Rendering
                     if(zone.HasDunePass || zone.HasFirebreak) steps.DuneSteps(foot.y==y,foot.x<x);
                     else if(zone.HasPortico || zone.HasWaystation) steps.PorticoSteps(foot.y==y,foot.x<x);
                     else if(salt) steps.SaltSteps(foot.y==y,foot.x<x);
-                    else if((peat || copse || zone.HasMossreach || zone.HasSporewalk) && foot.y==y) steps.TimberFlight(foot.x<x);
-                    else if(farm || peat || copse || zone.HasMossreach || zone.HasSporewalk) steps.FieldSteps(foot.y==y);
+                    else if((peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell) && foot.y==y) steps.TimberFlight(foot.x<x);
+                    else if(farm || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell) steps.FieldSteps(foot.y==y);
                     else if(crossing) steps.TimberFlight(foot.x<x);
                     else steps.Steps();
                     Floor.Add(foot,Frame());
@@ -162,7 +163,7 @@ namespace CavesOfOoo.Rendering
                     crops[i]=Frame();
                 }
             }
-            if (peat)
+            if (peat || zone.HasSpringwell)
             {
                 rushBaskets=new Tile[2];
                 for(int i=0;i<2;i++)

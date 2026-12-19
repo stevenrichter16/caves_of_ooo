@@ -30,7 +30,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 05 ggTTTTggSSSSSsDDDDDD
 06 gGGgGggSsSSssSSSDDDD
 07 ggGTggSsssSSsSSDDDDD
-08 gGGggSSSSSSSSSSDDDDD
+08 gggggSSSSSSSSSSDDDDD
 09 OOOgSSSssssSSSSSDDDD
 10 OOOOSSSsSSSSSSSSSDDD
 11 OOOOOSSsSSSSSSSSSSSS
@@ -420,3 +420,10 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - Five populated seed sweeps placed a useful shelf at 23 of 55 wilderness walls. All 23 had two working entrances. Keep the ground route through the breakable stand and the log behind it. Reject a shelf that strands a patch of ground, blocks a stair, covers a route or has no usable log.
 - Seed 65 revisited the bends at (7,4) and (7,5). The wider comparison included (3,0), (6,0), (6,1), (0,6), (5,6), (0,7), (5,7), (3,8) and (3,9). Count (6,1) only once. These are camera samples, with on-foot trials at selected sites.
 - Sampled 88/400 addresses, including 36/43 Grovelands, 16/142 Spread, 12/63 Sodden and 24/107 Beating. First passes still cover 22/31 surface types. Spring Grove is the next upper level study. Keep the spring and speakers reachable.
+
+### December 19 • Springwell and Forkshot
+
+- [Compare the banks, walk both stairs and fire across the clearing](Verification/WorldVisualPass/Springwell/README.md). A raised harvest at (6,5), a longer aisle at (6,4) and a lower speaking place at (4,7). The seep and all four approaches remain on the ground. No new path paint.
+- Fresh ordinary groves on seeds 1, 17, 64, 65 and 777 gave 46 banks in 63 populated sites, each with two stairs. Three carried a speaking tendril, 21 included storage, 16 were in young aisles and 21 cave entrances remained accessible in raised maps. Visits and population order affect the fit.
+- Added seed 65 arrivals (1,8) and (2,8). Now 90/400 sampled, with 38/43 Grovelands, 16/142 Spread, 12/63 Sodden and 24/107 Beating. The other nine grove comparisons revisit known places. First passes cover 22/31 surface types.
+- [Slingshots](SLINGSHOTS.md) took priority during this pass. Next terrain study is Composting Field. Keep the old fields and the Woven Doll site protected.

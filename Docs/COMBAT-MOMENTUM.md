@@ -46,3 +46,7 @@ A harvested spine, a handful of bank gravel and an iron spike now give the throw
 A rock that blocks the trail stays part of the terrain. Bank gravel provides loose stones. Throwing a material without a weapon class trains Ranged / Improvised. A spear or spurgrass spine still trains the existing piercing family. The new roll uses the class points held before the throw. A missed shot can't apply these effects. A point that slips past armor still rolls damage penetrations and respects resistances. It leaves the target's equipment and armor value intact.
 
 Ordinary weapon effects keep working. A thrown hatchet already has the cutting chance to bleed, for example. A thrown spurgrass spine can bleed and retain its piercing roll. The throw adds no second roll for the same class effect. The melee cudgel still rolls stun. The stones roll confusion.
+
+## Slingshots
+
+An equipped [slingshot](SLINGSHOTS.md) has its own Ranged class. Press V to fire. A fired dagger earns Slingshot practice. Throw the same dagger by hand to earn Ranged / Short blades instead. A direct flask or tonic contact through the slingshot earns a single practice award against a visible creature. Secondary splash contacts and ground shots do not train the weapon.

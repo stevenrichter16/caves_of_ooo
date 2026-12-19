@@ -12,13 +12,23 @@ namespace CavesOfOoo.Core.Inventory.Commands
         private readonly Random _rng;
         private readonly ThrowMode _mode;
         private readonly bool _focused;
-        public string Name => "Throw";
+        private readonly Entity _launcher;
+        private int Range(Entity actor,Entity ammo) => _launcher==null
+            ? HandlingService.GetThrowRange(actor,ammo) : SlingGearPart.Range(actor,ammo);
+        private bool Ready(Entity actor,Entity ammo,Cell origin)
+        {
+            if(_launcher==null) return true;
+            var gear=_launcher.GetPart<SlingGearPart>();
+            return _mode==ThrowMode.Ordinary && gear!=null && gear.Held(actor) && gear.Accepts(actor,ammo)
+                && (origin.Level==WalkLevel.Ground || !SlingGearPart.Flask(ammo));
+        }
+        public string Name => _launcher==null ? "Throw" : "Fire slingshot";
 
         public ThrowItemCommand(Entity item, int targetX, int targetY, Random rng = null)
             : this(item, ThrowIntent.AtCell(targetX, targetY), rng) { }
         public ThrowItemCommand(Entity item, ThrowIntent intent, Random rng = null,
-            ThrowMode mode = ThrowMode.Ordinary, bool focused = false)
-        { _item = item; _intent = intent; _rng = rng ?? new Random(); _mode = mode; _focused = focused; }
+            ThrowMode mode = ThrowMode.Ordinary, bool focused = false, Entity launcher = null)
+        { _item = item; _intent = intent; _rng = rng ?? new Random(); _mode = mode; _focused = focused; _launcher = launcher; }
 
         private ThrowIntent ResolveIntent(InventoryContext context) => _intent?.Kind == ThrowAimKind.Automatic
             ? ThrowTrajectory.ResolveIntent(context.Zone, context.Actor, _intent.X, _intent.Y) : _intent;
@@ -43,7 +53,9 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return Invalid("You can only throw objects from your tile or a cardinal-adjacent tile.");
             var intent = ResolveIntent(context);
             if (!ThrowTrajectory.ValidateIntent(context.Zone, context.Actor, intent, false, out reason)) return Invalid(reason);
-            int range = HandlingService.GetThrowRange(context.Actor, _item);
+            if(_launcher!=null && (source!=ThrowSourceKind.Carried || !Ready(context.Actor,_item,origin)))
+                return Invalid("Check the equipped slingshot, compatible pack ammo, Strength and firing level.");
+            int range = Range(context.Actor, _item);
             if (AIHelpers.ChebyshevDistance(origin.X,origin.Y,intent.X,intent.Y)>range)
                 return Invalid($"That target is out of range ({range}).");
             if (!ThrowingRules.ValidateMode(context.Actor, _item, context.Zone, intent.Target,
@@ -70,6 +82,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (!validation.IsValid) return InventoryCommandResult.ValidationFailure(validation);
             if (!transaction.TryClaimAction(context.Actor)) return Fail("That actor is already resolving an action.");
             if (!transaction.TryClaim(_item, context.Actor, Name)) return Fail("That item is already being transferred.");
+            if(_launcher!=null && !transaction.TryClaim(_launcher,context.Actor,Name)) return Fail("The slingshot is in use.");
             var actor = context.Actor; var zone = context.Zone; var origin = zone.GetEntityCell(actor);
             var intent = ResolveIntent(context);
             var source = DetectSource(context, out Cell sourceCell);
@@ -85,7 +98,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             // target. None of those changes authorizes a throw from a stale snapshot.
             if (!ActorReady(context) || zone.GetEntityCell(actor) != origin
                 || _item.GetPart<PhysicsPart>() != physics || _item.GetPart<StackerPart>() != stack
-                || !Detached(unit) || !ThrowingRules.IsCurrentLaunch(launch)
+                || !Detached(unit) || !Ready(actor,unit,origin) || !ThrowingRules.IsCurrentLaunch(launch)
                 || !HandlingService.CanThrow(actor,unit,out _)
                 || origin.Level == WalkLevel.Upper && ThrowPayloadResolver.RequiresGroundField(unit)
                 || !ThrowTrajectory.ValidateIntent(zone,actor,intent,false,out _))
@@ -93,9 +106,10 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (quantity > 1 && (stack.StackCount != quantity-1 || DetectSource(context,out var remainingCell) != source
                 || source == ThrowSourceKind.World && remainingCell != sourceCell))
                 return Fail("The source stack changed while readying the throw.");
-            var trace = ThrowTrajectory.Trace(zone,actor,unit,intent,HandlingService.GetThrowRange(actor,unit));
+            var trace = ThrowTrajectory.Trace(zone,actor,unit,intent,Range(actor,unit));
             if (trace.ImpactCell == null) return Fail("The throw no longer has a valid trajectory.");
-            bool consumed = ThrowPayloadResolver.HasTonicPayload(unit) || unit.HasPart<GasGrenadePart>();
+            bool flask=_launcher!=null && SlingGearPart.Flask(unit);
+            bool consumed = flask || ThrowPayloadResolver.HasTonicPayload(unit) || unit.HasPart<GasGrenadePart>();
             LocalGatheringClaims.RecordTake(gathering, transaction, unit);
 
             // This is the sole launch boundary. Claims remain held through impact
@@ -109,7 +123,13 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 if (trace.Path.Count > 0)
                     AsciiFxBus.EmitThrow(zone,trace);
                 phase = "impact";
-                if (ThrowPayloadResolver.HasTonicPayload(unit))
+                if(_launcher!=null && consumed && trace.HitEntity!=null)
+                {
+                    var view=new MessageLog.CombatView(actor,trace.HitEntity,zone);
+                    CombatMomentum.Attack(actor,trace.HitEntity,null,true,view.HiddenTarget,slingshot:true);
+                }
+                if(flask) Shatter(actor,unit,zone,trace,launch.Serial);
+                else if (ThrowPayloadResolver.HasTonicPayload(unit))
                     ThrowPayloadResolver.Resolve(actor,unit,zone,trace.BurstCell,trace.HitEntity,trace.ImpactCell,_focused,_rng,actor.ID + ":" + launch.Serial.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 else if (unit.GetPart<GasGrenadePart>() is GasGrenadePart grenade)
                 {
@@ -145,30 +165,53 @@ namespace CavesOfOoo.Core.Inventory.Commands
             return InventoryCommandResult.CommittedPartial(failure.Message,phase);
         }
 
+        // Only an explicit shot breaks a vessel. An ordinary hand throw
+        // still lands the intact flask. The direct dose comes out of the spill.
+        private static void Shatter(Entity actor,Entity unit,Zone zone,ThrowTraceResult trace,int serial)
+        {
+            var flask=unit.GetPart<LiquidVesselPart>();
+            int left=flask.Volume;
+            string liquid=flask.LiquidId;
+            flask.Volume=0; flask.LiquidId="";
+            var target=trace.HitEntity;
+            var cell=trace.BurstCell;
+            if(cell!=null && cell.IsVisible) MessageLog.Add($"The flask shatters, spilling {liquid}.");
+            if(target!=null && target.HasTag("Creature") && target.GetStatValue("Hitpoints",0)>0)
+            {
+                int dose=Math.Min(3,left);
+                left-=dose;
+                target.ApplyEffect(new LiquidCoveredEffect(liquid,dose),actor,zone);
+            }
+            if(left>0 && cell!=null && cell.Level==WalkLevel.Ground)
+                FiniteLiquidFilmPart.Create(zone,cell,liquid,left,actor.ID,actor.ID+":"+serial);
+        }
+
         private void ResolvePhysical(Entity actor,Entity unit,Zone zone,ThrowTraceResult trace,ThrowSkillLaunch launch)
         {
             var target = trace.HitEntity;
+            string verb=_launcher==null?"throws":actor.HasTag("Player")?"fire":"fires";
             if (target == null)
             {
                 if (!MessageLog.HiddenFromTraveler(actor, zone))
-                    MessageLog.Add($"{actor.GetDisplayName()} throws {unit.GetDisplayName()}.");
+                    MessageLog.Add($"{actor.GetDisplayName()} {verb} {unit.GetDisplayName()}.");
                 return;
             }
             var view = new MessageLog.CombatView(actor, target, zone);
             string projectile = view.HiddenSource ? "an object" : unit.GetDisplayName();
             if (view.WithholdResult && !view.HiddenSource)
-                MessageLog.Add($"{view.Source} throws {projectile} at something.");
+                MessageLog.Add($"{view.Source} {verb} {projectile} at something.");
             var weapon = unit.GetPart<MeleeWeaponPart>();
-            var momentum = CombatMomentum.Attack(actor, target, weapon, true, view.HiddenTarget);
+            var momentum = CombatMomentum.Attack(actor, target, weapon, true, view.HiddenTarget,slingshot:_launcher!=null);
             if (!RollThrowAccuracy(actor,unit,target,_rng) && !ThrowingRules.RetryPhysicalAccuracy(launch,actor,_rng)
                 && !momentum.RecoverMiss(_rng))
             {
-                if (!view.WithholdResult) MessageLog.Add($"{view.Source} throws {projectile} at {view.Target}, but misses!");
+                if (!view.WithholdResult) MessageLog.Add($"{view.Source} {verb} {projectile} at {view.Target}, but misses!");
                 return;
             }
+            unit.GetPart<SlingGearPart>()?.SpendCoat(target,actor,zone);
             var impact = target.HasTag("Creature") && target.GetStatValue("Hitpoints", 0) > 0
                 ? ThrownImpact.For(unit) : default;
-            int raw = GetThrownDamage(actor, unit, target, _rng, ThrowingRules.PenetrationBonusFor(launch,target),
+            int raw = GetThrownDamage(actor, unit, target, _rng, ThrowingRules.PenetrationBonusFor(launch,target)+(_launcher==null?0:1),
                 impact, momentum.ClassPoints, out bool bypassed);
             if (raw <= 0)
             {
@@ -182,7 +225,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (!string.IsNullOrEmpty(weapon?.Attributes)) damage.AddAttributes(weapon.Attributes);
             int before = target.GetStatValue("Hitpoints",0);
             CombatSystem.ApplyThrownDamage(target,damage,actor,zone,
-                view.WithholdResult ? null : $"{view.Source} throws {projectile} at {view.Target}"
+                view.WithholdResult ? null : $"{view.Source} {verb} {projectile} at {view.Target}"
                     + (bypassed ? ", slipping past the armor" : ""));
             int after = target.GetStatValue("Hitpoints",0), actual = Math.Max(0,before-after);
             if (after > 0)

@@ -615,6 +615,7 @@ namespace CavesOfOoo.Rendering
             _spawnRing3DPresenter?.Bind(null, _mainCamera);
             _flatProjection?.Dispose();
             _flatProjection = null;
+            ReleaseFilms();
             _eastSteamArt?.Dispose(); _eastSteamArt = null;
             _frostVentMarks?.Dispose(); _frostVentMarks = null;
             _worldFxCoordinator?.Dispose();
@@ -1645,6 +1646,8 @@ namespace CavesOfOoo.Rendering
                     ? new Color(0.82f, 0.85f, 0.73f)                      // grit
                     : new Color(0.60f, 0.60f, 0.60f);                    // unnamed residue
             }
+            else if (pool==null && state.Coatings.Count==1 && state.Coatings[0].Turns>0
+                && TryFilm(cell,tilePos,state.Coatings[0].Id)) return;
             else if (HasLayer(state.Coatings, "oil") && pool != "oil")
             {
                 glyph = '~'; color = new Color(0.35f, 0.25f, 0.45f);     // oil

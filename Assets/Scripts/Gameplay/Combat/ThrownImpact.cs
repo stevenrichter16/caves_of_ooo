@@ -18,7 +18,8 @@ namespace CavesOfOoo.Core
 
         public static ThrownImpact For(Entity unit) => unit?.BlueprintName switch
         {
-            "SillBankGravel" or "ChoirIron" or "MuteStone" => new(Kind.Confuse, 15),
+            "SlingBall" when unit.GetPart<SlingGearPart>()?.Spiked==true => new(Kind.Bleed,25),
+            "SlingBall" or "SillBankGravel" or "ChoirIron" or "MuteStone" => new(Kind.Confuse, 15),
             "GlowQuartz" or "SpurgrassSpine" => new(Kind.Bleed, OnHitClassEffects.CUTTING_BLEED_CHANCE_PERCENT),
             "IronSpikeComponent" or "Spear" or "LoanerSpear" or "EmberSpear" => new(Kind.Bypass, 15),
             _ => default

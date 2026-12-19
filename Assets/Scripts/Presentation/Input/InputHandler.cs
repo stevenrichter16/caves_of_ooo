@@ -216,6 +216,7 @@ namespace CavesOfOoo.Rendering
 
         private sealed class ThrowTargetState
         {
+            public Entity Launcher;
             public Entity Item;
             public ThrowOriginKind Origin;
             public string PreviewItemName;
@@ -240,6 +241,7 @@ namespace CavesOfOoo.Rendering
             public int SourceTileY;
             public Entity SelectedItem;
             public ThrowSelectionRequest SkillSelection;
+            public Entity Launcher;
         }
 
         private sealed class ThrowPopupOption
@@ -906,6 +908,12 @@ namespace CavesOfOoo.Rendering
                 }
                 // Deliberately no `return` — fall through so the frame can
                 // also process movement/action keys pressed simultaneously.
+            }
+
+            if(InputHelper.GetKeyDown(KeyCode.V))
+            {
+                OpenSlingshot();
+                return;
             }
 
             // Open inventory (I key)
@@ -2772,7 +2780,7 @@ namespace CavesOfOoo.Rendering
             ThrowOriginKind origin,
             int sourceTileX,
             int sourceTileY,
-            bool startAtPlayerCell)
+            bool startAtPlayerCell, Entity launcher=null)
         {
             if (item == null || CurrentZone == null || PlayerEntity == null)
                 return false;
@@ -2793,13 +2801,14 @@ namespace CavesOfOoo.Rendering
             {
                 Item = item,
                 Origin = origin,
+                Launcher=launcher,
                 SourceTileX = sourceTileX,
                 SourceTileY = sourceTileY
             };
             _throwSelectionActor=PlayerEntity;_throwSelectionZone=CurrentZone;
             _throwConfirmNeedsRelease=false;
 
-            int maxRange = HandlingService.GetThrowRange(PlayerEntity, item);
+            int maxRange = launcher==null ? HandlingService.GetThrowRange(PlayerEntity, item) : SlingGearPart.Range(PlayerEntity,item);
             _worldCursorState.Activate(
                 WorldCursorMode.ThrowTarget,
                 CurrentZone,
@@ -2815,7 +2824,7 @@ namespace CavesOfOoo.Rendering
             ZoneRenderer?.ClearLookSnapshot();
             RefreshThrowPreview(true);
             ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
-            MessageLog.Add($"Throw {ThrowChoiceName(item)} - choose a target (range {maxRange}).");
+            MessageLog.Add($"{(launcher==null?"Throw":"Fire")} {ThrowChoiceName(item)} - choose a target (range {maxRange}).");
             return true;
         }
 
@@ -2979,7 +2988,7 @@ namespace CavesOfOoo.Rendering
 
             var result = InventorySystem.ExecuteCommand(
                 new ThrowItemCommand(_pendingThrowTarget.Item, _pendingThrowTarget.Intent, _combatRng,
-                    _pendingThrowTarget.Mode,_pendingThrowTarget.Focused),
+                    _pendingThrowTarget.Mode,_pendingThrowTarget.Focused,_pendingThrowTarget.Launcher),
                 PlayerEntity,
                 CurrentZone);
 
@@ -4081,6 +4090,15 @@ namespace CavesOfOoo.Rendering
             if (_throwPopup == null || _throwPopup.CursorIndex < 0 || _throwPopup.CursorIndex >= _throwPopup.Options.Count)
                 return;
 
+            if(_throwPopup.Launcher!=null)
+            {
+                var picker=_throwPopup;
+                CloseThrowPopup();
+                BeginThrowTargeting(picker.Options[picker.CursorIndex].Item,ThrowOriginKind.Skill,
+                    picker.SourceTileX,picker.SourceTileY,true,picker.Launcher);
+                _throwConfirmNeedsRelease=true;
+                return;
+            }
             if(_throwPopup.Kind==ThrowPopupKind.SkillPicker){ExecuteThrowSkillSelection();return;}
 
             if (_throwPopup.Kind == ThrowPopupKind.SourcePicker)

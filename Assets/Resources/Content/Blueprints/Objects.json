@@ -1,6 +1,139 @@
 {
   "Objects": [
     {
+      "Name": "Slingshot",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "slingshot"}, {"Key": "RenderString", "Value": "Y"}, {"Key": "ColorString", "Value": "&W"}, {"Key": "RenderLayer", "Value": "5"}]},
+        {"Name": "Physics", "Params": [{"Key": "Takeable", "Value": "true"}, {"Key": "Solid", "Value": "false"}, {"Key": "Weight", "Value": "2"}, {"Key": "Category", "Value": "Missile Weapons"}]},
+        {"Name": "Handling", "Params": [{"Key": "Throwable", "Value": "false"}]},
+        {"Name": "Equippable", "Params": [{"Key": "Slot", "Value": "Hand"}]},
+        {"Name": "SlingGear", "Params": []},
+        {"Name": "Commerce", "Params": [{"Key": "Value", "Value": "1"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "A fork of seasoned wood with a deep cord cradle. Equip in hand and press V to fire. Fit launchers and a brace while the frame is in your pack."}]}
+      ],
+      "Stats": [],
+      "Tags": [{"Key":"Item","Value":"true"}, {"Key": "RangedWeapon", "Value": "Slingshot"}]
+    },
+    {
+      "Name": "SlingBall",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "sling ball"}, {"Key": "RenderString", "Value": "o"}, {"Key": "ColorString", "Value": "&W"}, {"Key": "RenderLayer", "Value": "5"}]},
+        {"Name": "Physics", "Params": [{"Key": "Takeable", "Value": "true"}, {"Key": "Solid", "Value": "false"}, {"Key": "Weight", "Value": "1"}, {"Key": "Category", "Value": "Ammo"}]},
+        {"Name": "Handling", "Params": [{"Key": "Throwable", "Value": "true"}]},
+        {"Name": "SlingGear", "Params": []},
+        {"Name": "Commerce", "Params": [{"Key": "Value", "Value": "1"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "A dense clay ball. Fit one iron spike or dip it in a liquid or brewed coating from your pack. Recover the ball after firing."}]}
+      ],
+      "Stats": [],
+      "Tags": [{"Key":"Item","Value":"true"}]
+    },
+    {
+      "Name": "SlingBrace",
+      "Inherits": "Item",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "slingshot frame brace"}, {"Key": "RenderString", "Value": "="}, {"Key": "ColorString", "Value": "&W"}, {"Key": "RenderLayer", "Value": "5"}]},
+        {"Name": "Physics", "Params": [{"Key": "Takeable", "Value": "true"}, {"Key": "Solid", "Value": "false"}, {"Key": "Weight", "Value": "1"}, {"Key": "Category", "Value": "Ammo"}]},
+        {"Name": "Handling", "Params": [{"Key": "Throwable", "Value": "false"}]},
+        {"Name": "Commerce", "Params": [{"Key": "Value", "Value": "1"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "Reinforce a slingshot for a second launcher. Fitting and using the second launcher requires Strength 18."}]}
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
+      "Name": "SlingForkShortBlades",
+      "Inherits": "Item",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "short blades launcher"}, {"Key": "RenderString", "Value": "}"}, {"Key": "ColorString", "Value": "&W"}, {"Key": "RenderLayer", "Value": "5"}]},
+        {"Name": "Physics", "Params": [{"Key": "Takeable", "Value": "true"}, {"Key": "Solid", "Value": "false"}, {"Key": "Weight", "Value": "1"}, {"Key": "Category", "Value": "Ammo"}]},
+        {"Name": "Handling", "Params": [{"Key": "Throwable", "Value": "false"}]},
+        {"Name": "Commerce", "Params": [{"Key": "Value", "Value": "1"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "Fit to a slingshot in your pack to fire short blades. Each launcher occupies one socket."}]}
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
+      "Name": "SlingForkLongBlades",
+      "Inherits": "Item",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "long blades launcher"}, {"Key": "RenderString", "Value": "}"}, {"Key": "ColorString", "Value": "&W"}, {"Key": "RenderLayer", "Value": "5"}]},
+        {"Name": "Physics", "Params": [{"Key": "Takeable", "Value": "true"}, {"Key": "Solid", "Value": "false"}, {"Key": "Weight", "Value": "1"}, {"Key": "Category", "Value": "Ammo"}]},
+        {"Name": "Handling", "Params": [{"Key": "Throwable", "Value": "false"}]},
+        {"Name": "Commerce", "Params": [{"Key": "Value", "Value": "1"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "Fit to a slingshot in your pack to fire long blades. Each launcher occupies one socket."}]}
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
+      "Name": "SlingForkAxes",
+      "Inherits": "Item",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "axes launcher"}, {"Key": "RenderString", "Value": "}"}, {"Key": "ColorString", "Value": "&W"}, {"Key": "RenderLayer", "Value": "5"}]},
+        {"Name": "Physics", "Params": [{"Key": "Takeable", "Value": "true"}, {"Key": "Solid", "Value": "false"}, {"Key": "Weight", "Value": "1"}, {"Key": "Category", "Value": "Ammo"}]},
+        {"Name": "Handling", "Params": [{"Key": "Throwable", "Value": "false"}]},
+        {"Name": "Commerce", "Params": [{"Key": "Value", "Value": "1"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "Fit to a slingshot in your pack to fire axes. Each launcher occupies one socket."}]}
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
+      "Name": "SlingForkCudgels",
+      "Inherits": "Item",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "cudgels launcher"}, {"Key": "RenderString", "Value": "}"}, {"Key": "ColorString", "Value": "&W"}, {"Key": "RenderLayer", "Value": "5"}]},
+        {"Name": "Physics", "Params": [{"Key": "Takeable", "Value": "true"}, {"Key": "Solid", "Value": "false"}, {"Key": "Weight", "Value": "1"}, {"Key": "Category", "Value": "Ammo"}]},
+        {"Name": "Handling", "Params": [{"Key": "Throwable", "Value": "false"}]},
+        {"Name": "Commerce", "Params": [{"Key": "Value", "Value": "1"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "Fit to a slingshot in your pack to fire cudgels. Each launcher occupies one socket."}]}
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
+      "Name": "SlingForkGlaives",
+      "Inherits": "Item",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "glaives launcher"}, {"Key": "RenderString", "Value": "}"}, {"Key": "ColorString", "Value": "&W"}, {"Key": "RenderLayer", "Value": "5"}]},
+        {"Name": "Physics", "Params": [{"Key": "Takeable", "Value": "true"}, {"Key": "Solid", "Value": "false"}, {"Key": "Weight", "Value": "1"}, {"Key": "Category", "Value": "Ammo"}]},
+        {"Name": "Handling", "Params": [{"Key": "Throwable", "Value": "false"}]},
+        {"Name": "Commerce", "Params": [{"Key": "Value", "Value": "1"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "Fit to a slingshot in your pack to fire glaives. Each launcher occupies one socket."}]}
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
+      "Name": "SlingForkCutting",
+      "Inherits": "Item",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "cutting weapons launcher"}, {"Key": "RenderString", "Value": "}"}, {"Key": "ColorString", "Value": "&W"}, {"Key": "RenderLayer", "Value": "5"}]},
+        {"Name": "Physics", "Params": [{"Key": "Takeable", "Value": "true"}, {"Key": "Solid", "Value": "false"}, {"Key": "Weight", "Value": "1"}, {"Key": "Category", "Value": "Ammo"}]},
+        {"Name": "Handling", "Params": [{"Key": "Throwable", "Value": "false"}]},
+        {"Name": "Commerce", "Params": [{"Key": "Value", "Value": "1"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "Fit to a slingshot in your pack to fire cutting weapons. Each launcher occupies one socket."}]}
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
+      "Name": "SlingForkImprovised",
+      "Inherits": "Item",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "improvised weapons launcher"}, {"Key": "RenderString", "Value": "}"}, {"Key": "ColorString", "Value": "&W"}, {"Key": "RenderLayer", "Value": "5"}]},
+        {"Name": "Physics", "Params": [{"Key": "Takeable", "Value": "true"}, {"Key": "Solid", "Value": "false"}, {"Key": "Weight", "Value": "1"}, {"Key": "Category", "Value": "Ammo"}]},
+        {"Name": "Handling", "Params": [{"Key": "Throwable", "Value": "false"}]},
+        {"Name": "Commerce", "Params": [{"Key": "Value", "Value": "1"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "Fit to a slingshot in your pack to fire improvised weapons. Each launcher occupies one socket."}]}
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
       "Name": "GleanersDryBranch",
       "Inherits": "PhysicalObject",
       "Parts": [

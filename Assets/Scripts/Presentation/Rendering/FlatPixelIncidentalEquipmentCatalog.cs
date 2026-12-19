@@ -20,6 +20,7 @@ namespace CavesOfOoo.Rendering
         public const string MaceResourcePath = "Sprites/Environment/item_mace";
         public const string BucklerResourcePath = "Sprites/Live16x24/buckler";
         private readonly Tile _leatherArmor, _hatchet, _cudgel, _dagger, _shortSword, _mace, _buckler;
+        private System.Collections.Generic.Dictionary<string,Tile> _slings;
         private bool _disposed;
 
         public FlatPixelIncidentalEquipmentCatalog()
@@ -60,7 +61,12 @@ namespace CavesOfOoo.Rendering
             => owner?.BlueprintName == "LeatherArmor" || owner?.BlueprintName == "Hatchet"
                 || owner?.BlueprintName == "Cudgel" || owner?.BlueprintName == "Buckler" || IsSidearm(owner);
 
+        // Both the desktop map and the subject reader use this portable
+        // equipment route. Only the melee subset has a blade or club part.
         internal static bool IsSidearm(Entity owner)
+            => IsMeleeSidearm(owner) || SlingIcons.Known(owner?.BlueprintName);
+
+        static bool IsMeleeSidearm(Entity owner)
             => owner?.BlueprintName == "Dagger" || owner?.BlueprintName == "ShortSword" || owner?.BlueprintName == "Mace";
 
         /// <summary>Resolve semantic art without authorizing world or inventory
@@ -71,7 +77,7 @@ namespace CavesOfOoo.Rendering
             if (_disposed || !HasKnownRole(owner) || !owner.HasTag("Item")
                 || owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Terrain")
                 || owner.HasTag("Crop") || owner.HasPart<CropPart>()) return false;
-            bool sidearm = IsSidearm(owner);
+            bool sidearm = IsMeleeSidearm(owner);
             bool buckler = owner.BlueprintName == "Buckler";
             if (sidearm && (!UniqueOwned<RenderPart>(owner) || !UniqueOwned<PhysicsPart>(owner)
                 || !UniqueOwned<MeleeWeaponPart>(owner) || !UniqueOwned<EquippablePart>(owner)
@@ -89,6 +95,22 @@ namespace CavesOfOoo.Rendering
             if (stack != null && (stack.ParentEntity != owner || stack.StackCount <= 0
                 || stack.StackCount > stack.MaxStack)) return false;
             var equipment = Owned<EquippablePart>(owner);
+            if (SlingIcons.Known(owner.BlueprintName))
+            {
+                // A remembered tile may disclose the kind, never the current
+                // contents or fittings. The pack has its own detailed icon.
+                if (ForeignSidearmMeaning(owner) || owner.HasPart<MeleeWeaponPart>()
+                    || !UniqueOwned<RenderPart>(owner) || !UniqueOwned<PhysicsPart>(owner)
+                    || !UniqueOwned<HandlingPart>(owner) || !UniqueOwned<ExaminablePart>(owner)
+                    || owner.BlueprintName=="Slingshot" && equipment?.Slot!="Hand"
+                    || (owner.BlueprintName is "Slingshot" or "SlingBall") && !UniqueOwned<SlingGearPart>(owner)) return false;
+                _slings ??= new System.Collections.Generic.Dictionary<string,Tile>();
+                if (_slings.TryGetValue(owner.BlueprintName,out tile)) return tile!=null;
+                if (!SlingIcons.TryGet(owner,out var icon,neutral:true)) return false;
+                tile=Build(icon.texture,owner.BlueprintName,16);
+                if (tile!=null) _slings.Add(owner.BlueprintName,tile);
+                return tile!=null;
+            }
             if (buckler)
             {
                 if (equipment?.Slot != "Hand") return false;
@@ -177,6 +199,7 @@ namespace CavesOfOoo.Rendering
             DestroyFrame(_leatherArmor); DestroyFrame(_hatchet); DestroyFrame(_cudgel);
             DestroyFrame(_dagger); DestroyFrame(_shortSword); DestroyFrame(_mace);
             DestroyFrame(_buckler);
+            if (_slings!=null) foreach(var frame in _slings.Values) DestroyFrame(frame);
         }
         private static void DestroyFrame(Tile tile)
         {

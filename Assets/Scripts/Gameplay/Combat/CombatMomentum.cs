@@ -15,7 +15,7 @@ namespace CavesOfOoo.Core
         public enum Family
         {
             Unarmed, ShortBlades, LongBlades, Axes, Cudgels, Glaives, Cutting, Improvised,
-            Pyromancy, Cryomancy, Galvanism, Corrosion, Hydromancy, Spellcraft, Rites
+            Pyromancy, Cryomancy, Galvanism, Corrosion, Hydromancy, Spellcraft, Rites, Slingshot
         }
 
         public const int LevelSize = 100, Cap = 400, Gain = 10;
@@ -112,12 +112,12 @@ namespace CavesOfOoo.Core
         }
 
         public static Strike Attack(Entity actor, Entity target, MeleeWeaponPart weapon,
-            bool thrown, bool concealed, bool bonusDamage = false)
+            bool thrown, bool concealed, bool bonusDamage = false, bool slingshot = false)
         {
             if (actor == null || !actor.HasTag("Player") || target == null || actor == target
                 || !target.HasTag("Creature") || target.GetStatValue("Hitpoints", 0) <= 0) return default;
             var type = thrown ? Discipline.Ranged : Discipline.Melee;
-            var family = WeaponFamily(weapon, thrown);
+            var family = thrown && slingshot ? Family.Slingshot : WeaponFamily(weapon, thrown);
             // An invisible collision must not disclose an enemy through the reader.
             if (concealed || bonusDamage) return new Strike(Points(actor, type), Points(actor, type, family));
             return new Strike(Practice(actor, type, null), Practice(actor, type, family));
