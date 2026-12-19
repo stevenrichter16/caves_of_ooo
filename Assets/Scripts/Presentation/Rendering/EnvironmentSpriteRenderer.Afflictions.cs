@@ -18,12 +18,21 @@ namespace CavesOfOoo.Rendering
 
         private readonly Dictionary<Vector3Int, StaticAfflictionBody> _staticAfflictionBodies = new();
         private int _lastAfflictionStep = -1;
+        private FlatBlinkAtlas stillBlink;
+        private Tilemap lidLayer;
+        private int lidHere;
 
         private void TrackStaticAfflictionBody(Cell cell, Entity owner, Vector3Int pos, Tile tile)
         {
             if (owner == null || (!owner.HasTag("Player") && !owner.HasTag("Creature")
                 && owner.GetPart<BrainPart>() == null)) return;
 
+            if (cell.IsVisible && cell.Explored && !owner.HasTag("Corpse") && !owner.HasTag("Item")
+                && (owner.GetStat("Hitpoints")==null || owner.GetStatValue("Hitpoints")>0))
+            {
+                stillBlink??=new FlatBlinkAtlas(false);
+                lidHere=stillBlink.Identify(tile.sprite);
+            }
             Matrix4x4 basis = _overlayTilemap.GetTransformMatrix(pos);
             var body = new StaticAfflictionBody
             {
@@ -63,6 +72,11 @@ namespace CavesOfOoo.Rendering
             if (next == body.Last) return;
 
             _overlayTilemap.SetTransformMatrix(pos, next);
+            if (lidLayer && lidLayer.HasTile(pos))
+            {
+                lidLayer.SetTransformMatrix(pos,next);
+                Perf.TilemapWrites++;
+            }
             body.Last = next;
         }
     }

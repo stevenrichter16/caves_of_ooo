@@ -98,6 +98,13 @@ namespace CavesOfOoo.Rendering
             Release(page);Release(crossings);Release(encampments);Release(frontier);Release(retreat);
         }
 
+        private static readonly string HostArt="Beating "+Host, ShopArt="Beating "+Merchant, HoodArt="Beating "+Hood;
+        internal static int FaceOf(Sprite sprite)
+        {
+            string label=sprite.name;
+            return label==HostArt || label==ShopArt ? 0 : label==HoodArt ? 1 : -1;
+        }
+
         Tile Get(int id)
         {
             if (tiles[id]) return tiles[id];

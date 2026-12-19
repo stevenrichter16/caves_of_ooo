@@ -28,6 +28,64 @@ namespace CavesOfOoo.Tests
                 Assert.That(Vector3.Distance(new Vector3(8.5f, (Zone.Height-10)*1.5f,-.009f),f.View.position),Is.LessThan(.0001f));
             }
         }
+        private static SpriteRenderer WaitForBlink(Fixture f)
+        {
+            SpriteRenderer lids=null;
+            for(int i=0;i<900 && !lids;i++)
+            {
+                f.Actors.AdvancePresentation(.005f);
+                lids=f.Body.transform.Find("Eyelids")?.GetComponent<SpriteRenderer>();
+            }
+            Assert.IsTrue(lids && lids.enabled);
+            return lids;
+        }
+
+        [Test] public void EyelidsCloseAndReopenWithinFiftyMilliseconds()
+        {
+            using var f=new Fixture();
+            var lids=WaitForBlink(f);
+            Sprite half=lids.sprite;
+            f.Actors.AdvancePresentation(.02f);
+            Assert.IsTrue(lids.enabled);
+            Assert.AreNotSame(half,lids.sprite);
+            f.Actors.AdvancePresentation(.019f);
+            Assert.IsTrue(lids.enabled);
+            Assert.AreSame(half,lids.sprite);
+            f.Actors.AdvancePresentation(.011f);
+            Assert.IsFalse(lids.enabled);
+            for (int i=0;i<30;i++)
+            {
+                f.Actors.AdvancePresentation(.08f);
+                Assert.IsFalse(lids.enabled,"The rest interval must not shrink with eyelid duration.");
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EyelidsCloseOnAnIdleBodyAndYieldToMotionAndFog(bool walk)
+        {
+            using var f=new Fixture();
+            var idle=f.Body.sprite;
+            long writes=EnvironmentSpriteRenderer.Perf.TilemapWrites;
+            var lids=WaitForBlink(f);
+            var half=lids.sprite;
+            f.Actors.AdvancePresentation(.013f);
+            Assert.AreNotSame(half,lids.sprite);
+            Assert.AreSame(idle,f.Body.sprite);
+            Assert.Greater(lids.sortingOrder,f.Body.sortingOrder);
+            Assert.AreEqual(f.Body.flipX,lids.flipX);
+            Assert.AreEqual(writes,EnvironmentSpriteRenderer.Perf.TilemapWrites);
+            if (walk) Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            else EntityVisualHooks.EmitAttack(f.Actor,null,f.Zone);
+            Assert.IsFalse(lids.enabled);
+            f.Tick(.3f);
+            f.Tick(.02f);
+            Assert.IsFalse(lids.enabled,"An interrupted blink must not resume on the next idle pose.");
+            f.Zone.GetCell(walk?9:8,9).IsVisible=false;
+            f.Tick(.05f);
+            Assert.IsFalse(lids.gameObject.activeInHierarchy);
+        }
+
         [Test] public void MissingMotionKeepsStaticTileAndDoesNotCreateBody()
         {
             using(var f = new Fixture(false))

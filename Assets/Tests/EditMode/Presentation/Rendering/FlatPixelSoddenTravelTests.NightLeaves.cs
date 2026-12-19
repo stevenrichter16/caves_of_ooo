@@ -72,10 +72,12 @@ namespace CavesOfOoo.Tests
                 var sprite=marks.GetTile(first);
                 var data=new TileAnimationData();
                 Assert.True(sprite.GetTileAnimationData(first,null,ref data));
-                Assert.AreSame(data.animatedSprites[73],data.animatedSprites[76]);
-                Assert.AreNotSame(data.animatedSprites[0],data.animatedSprites[73]);
-                Assert.AreNotSame(data.animatedSprites[73],data.animatedSprites[74]);
-                Assert.AreNotSame(data.animatedSprites[0],data.animatedSprites[74]);
+                Assert.AreEqual(308,data.animatedSprites.Length);
+                Assert.GreaterOrEqual(data.animationSpeed,40f);
+                Assert.AreSame(data.animatedSprites[^4],data.animatedSprites[^1]);
+                Assert.AreNotSame(data.animatedSprites[0],data.animatedSprites[^4]);
+                Assert.AreNotSame(data.animatedSprites[^4],data.animatedSprites[^3]);
+                Assert.AreNotSame(data.animatedSprites[0],data.animatedSprites[^3]);
                 zone.GetCell(cx,cy).IsVisible=false;
                 p.Dirty(cx,cy);p.Step();
                 Assert.False(marks.HasTile(first));

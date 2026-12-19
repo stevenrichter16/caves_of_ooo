@@ -246,7 +246,7 @@ namespace CavesOfOoo.Rendering
             ref Tile front, ref Tile detail, out Color detailColor)
         {
             RearWood=ForegroundBranch=null;
-            BranchAlpha=IsActor(flat) ? .57f : 1f;
+            BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
             if (zone.ZoneID==MorrowfastSceneRuntime.ZoneID)
             {

@@ -39,6 +39,8 @@ namespace CavesOfOoo.Rendering
             public Vector3 MoveEnd;
             public Vector2 AttackDirection;
             public Color LightTint = Color.white;
+            public SpriteRenderer Lids;
+            public float BlinkTime;
             public bool Dying;
             public bool Flat;
             public bool ForcedIdle;
@@ -358,6 +360,7 @@ namespace CavesOfOoo.Rendering
             view.StateTime = 0f;
             view.StateDuration = 0f;
             view.IdlePhase = StablePhase(entity?.ID ?? entity?.BlueprintName);
+            view.BlinkTime = .8f + 3.6f * view.IdlePhase;
             view.Dying = false;
             view.Flat = _flatPixelMode;
             view.ForcedIdle = false;
@@ -421,6 +424,7 @@ namespace CavesOfOoo.Rendering
             view.Entity = null;
             view.Asset = null;
             view.Dying = false;
+            if (view.Lids) view.Lids.enabled=false;
             view.Body.sprite = null;
             view.Body.color = Color.white;
             view.BodyTransform.localPosition = Vector3.zero;
@@ -568,6 +572,11 @@ namespace CavesOfOoo.Rendering
 
         private void BeginState(EntityView view, EntityVisualState state, float duration)
         {
+            if (view.Lids && view.Lids.enabled)
+            {
+                view.Lids.enabled=false;
+                view.BlinkTime=3.1f+view.IdlePhase*2.7f;
+            }
             view.State = state;
             view.StateTime = 0f;
             view.StateDuration = duration;
@@ -709,6 +718,7 @@ namespace CavesOfOoo.Rendering
             while (_pool.Count > 0) DestroyOwned(_pool.Pop().Root);
             _peatFigures?.Dispose();
             _peatFigures = null;
+            _walkingBlink?.Dispose();
             _flatMotionCatalog?.Dispose();
             _flatMotionCatalog = null;
             _flatPatchbearerMotionCatalog?.Dispose();

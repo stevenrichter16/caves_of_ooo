@@ -254,6 +254,7 @@ namespace CavesOfOoo.Rendering
             else if (state == EntityVisualState.Attack || state == EntityVisualState.Hurt)
                 frame = view.StateTime < view.StateDuration - FlatRecoveryDuration ? 0 : 1;
             else state = EntityVisualState.Idle;
+            if (view.Lids) view.Lids.enabled=false;
             view.Body.sprite = asset.GetFrame(state, view.Facing, frame);
             return true;
         }
@@ -331,8 +332,49 @@ namespace CavesOfOoo.Rendering
                     view.StateTime < view.StateDuration - FlatRecoveryDuration ? 0 : 1);
                 if (view.StateTime >= view.StateDuration) BeginState(view, EntityVisualState.Idle, 0f);
             }
-            else TickIdle(view);
+            else
+            {
+                TickIdle(view);
+                BlinkAtRest(view,deltaTime);
+            }
             UpdateFlatContactShadow(view);
+        }
+
+        private FlatBlinkAtlas _walkingBlink;
+
+        // Idle time belongs to the visible view. Walking, striking, reacting
+        // and dying keep their authored poses. No combat or world RNG here.
+        private void BlinkAtRest(EntityView view,float deltaTime)
+        {
+            view.BlinkTime-=deltaTime;
+            if (view.BlinkTime>0f) return;
+            float elapsed=-view.BlinkTime*FlatBlinkAtlas.BlinkRate;
+            if (elapsed>=.19f)
+            {
+                if (view.Lids) view.Lids.enabled=false;
+                view.BlinkTime=3.1f+view.IdlePhase*2.7f;
+                return;
+            }
+            _walkingBlink??=new FlatBlinkAtlas(true);
+            int index=_walkingBlink.Identify(view.Body.sprite);
+            if (index<0 || !view.Body.enabled)
+            {
+                if (view.Lids) view.Lids.enabled=false;
+                return;
+            }
+            if (!view.Lids)
+            {
+                var lids=new GameObject("Eyelids");
+                lids.layer=view.Body.gameObject.layer;
+                lids.transform.SetParent(view.BodyTransform,false);
+                view.Lids=lids.AddComponent<SpriteRenderer>();
+                view.Lids.sharedMaterial=view.Body.sharedMaterial;
+                view.Lids.sortingOrder=BodySortingOrder+1;
+            }
+            var pose=_walkingBlink.Pose(index,elapsed>=.04f && elapsed<.15f);
+            if (view.Lids.sprite!=pose) view.Lids.sprite=pose;
+            if (view.Lids.flipX!=view.Body.flipX) view.Lids.flipX=view.Body.flipX;
+            if (!view.Lids.enabled) view.Lids.enabled=true;
         }
 
         private static void SetFlatFacing(EntityView view)

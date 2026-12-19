@@ -183,7 +183,7 @@ namespace CavesOfOoo.Tests
             Assert.AreNotSame(traveler,paint.BranchAt(X,Y));
             var layer = paint.Renderer.transform.parent.Find("Foreground branches").GetComponent<Tilemap>();
             Assert.True(PeatArt(paint.BranchAt(X,Y)));
-            Assert.That(layer.GetColor(new Vector3Int(X,Zone.Height-1-Y,0)).a,Is.InRange(.5f,.8f));
+            Assert.That(layer.GetColor(new Vector3Int(X,Zone.Height-1-Y,0)).a,Is.EqualTo(.84f).Within(.005f));
             zone.GetCell(X,Y+1).IsVisible = false;
             paint.Dirty(X,Y+1); paint.Step();
             Assert.AreSame(traveler,paint.At(X,Y));

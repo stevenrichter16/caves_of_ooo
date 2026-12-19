@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
         {
             internal Tile Wood, Branch;
             internal float Alpha;
-            internal int Eye;
+            internal int Eye, Lids;
         }
         private LeafStamp[] leaves;
         private Tile branchHere, woodHere;
@@ -51,6 +51,7 @@ namespace CavesOfOoo.Rendering
             if (leaves!=null) System.Array.Clear(leaves,0,leaves.Length);
             if (branches) branches.ClearAllTiles();
             if (glances) glances.ClearAllTiles();
+            if (lidLayer) lidLayer.ClearAllTiles();
             leafBiome=BiomeType.Cave;
             foliageZone=null;
             afterDark=false;
@@ -72,11 +73,11 @@ namespace CavesOfOoo.Rendering
         {
             woodHere=branchHere=null;
             branchAlpha=1;
-            eyeHere=-1;
+            eyeHere=lidHere=-1;
             ResolveMaterial(zone,x,zoneY,pos);
             if (leaves==null)
             {
-                if (ReferenceEquals(branchHere,null) && eyeHere<0) return;
+                if (ReferenceEquals(branchHere,null) && eyeHere<0 && lidHere<0) return;
                 leaves=new LeafStamp[Zone.Width*Zone.Height];
             }
             ref var old=ref leaves[zoneY*Zone.Width+x];
@@ -89,7 +90,7 @@ namespace CavesOfOoo.Rendering
             }
             if (!ReferenceEquals(old.Branch,branchHere) || (!ReferenceEquals(branchHere,null) && old.Alpha!=branchAlpha))
             {
-                if (!branches) branches=LeafLayer("Foreground branches",AnimatedEntityRenderer.BodySortingOrder+1);
+                if (!branches) branches=LeafLayer("Foreground branches",AnimatedEntityRenderer.BodySortingOrder+2);
                 if (!ReferenceEquals(old.Branch,branchHere))
                 {
                     branches.SetTile(pos,branchHere);
@@ -104,10 +105,32 @@ namespace CavesOfOoo.Rendering
                 old.Branch=branchHere;
                 old.Alpha=branchAlpha;
             }
+            if (old.Lids!=lidHere+1)
+            {
+                if (!lidLayer) lidLayer=LeafLayer("Stationary eyelids",OverlaySortingOrder+1);
+                lidLayer.SetTile(pos,lidHere>=0 ? stillBlink.Cycle(lidHere) : null);
+                Perf.TilemapWrites++;
+                old.Lids=lidHere+1;
+            }
+            if (lidHere>=0)
+            {
+                // Lamp light and an affliction can change without a change of sprite.
+                var tint=_overlayTilemap.GetColor(pos);
+                if (lidLayer.GetColor(pos)!=tint)
+                {
+                    lidLayer.SetColor(pos,tint);
+                    Perf.TilemapWrites++;
+                }
+                if (_staticAfflictionBodies.TryGetValue(pos,out var body) && lidLayer.GetTransformMatrix(pos)!=body.Last)
+                {
+                    lidLayer.SetTransformMatrix(pos,body.Last);
+                    Perf.TilemapWrites++;
+                }
+            }
             if (old.Eye==eyeHere+1) return;
             if (!glances)
             {
-                glances=LeafLayer("Night foliage",AnimatedEntityRenderer.BodySortingOrder+2);
+                glances=LeafLayer("Night foliage",AnimatedEntityRenderer.BodySortingOrder+3);
                 BuildEyes();
             }
             glances.SetTile(pos,eyeHere>=0 ? eyeTiles[eyeHere] : null);
@@ -151,7 +174,7 @@ namespace CavesOfOoo.Rendering
             {
                 int phase=PeatWorksRelief.Pattern(pos.x,pos.y);
                 data.animatedSprites=Blink;
-                data.animationSpeed=10f+phase*.16f;
+                data.animationSpeed=FlatBlinkAtlas.BlinkRate*(10f+phase*.16f);
                 data.animationStartTime=phase*.13f;
                 return true;
             }
@@ -216,10 +239,7 @@ namespace CavesOfOoo.Rendering
                 tile.hideFlags=HideFlags.HideAndDontSave;
                 tile.sprite=expressions[i*3];
                 tile.colliderType=Tile.ColliderType.None;
-                tile.Blink=new Sprite[77];
-                System.Array.Fill(tile.Blink,tile.sprite);
-                tile.Blink[73]=tile.Blink[76]=expressions[i*3+1];
-                tile.Blink[74]=tile.Blink[75]=expressions[i*3+2];
+                tile.Blink=FlatBlinkAtlas.BlinkFrames(77,tile.sprite,expressions[i*3+1],expressions[i*3+2]);
                 eyeTiles[i]=tile;
             }
         }
@@ -231,6 +251,8 @@ namespace CavesOfOoo.Rendering
                 if (!thing) return;
                 if (Application.isPlaying) Destroy(thing); else DestroyImmediate(thing);
             }
+            if (lidLayer) Drop(lidLayer.gameObject);
+            stillBlink?.Dispose();
             if (woodBehind) Drop(woodBehind.gameObject);
             if (branches) Drop(branches.gameObject);
             if (glances) Drop(glances.gameObject);

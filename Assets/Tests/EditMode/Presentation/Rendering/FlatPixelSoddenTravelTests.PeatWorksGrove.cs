@@ -32,7 +32,7 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(crown,paint.BranchAt(X,Y-2));
             Assert.IsNull(paint.BranchAt(X,Y));
             Assert.AreSame(traveler,View(X,Y-2).Owner);
-            Assert.That(decor.GetColor(new Vector3Int(X,Zone.Height-1-Y+2,0)).a,Is.InRange(.5f,.8f));
+            Assert.That(decor.GetColor(new Vector3Int(X,Zone.Height-1-Y+2,0)).a,Is.EqualTo(.84f).Within(.005f));
             Assert.True(zone.RemoveEntity(traveler));
             paint.Dirty(X,Y-2); paint.Step();
             zone.GetCell(X,Y).IsVisible = false;

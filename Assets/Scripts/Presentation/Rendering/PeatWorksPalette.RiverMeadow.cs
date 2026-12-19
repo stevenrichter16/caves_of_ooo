@@ -76,7 +76,9 @@ namespace CavesOfOoo.Rendering
                 Span(9,top,4,ink);
                 for(int y=top+1;y<top+6;y++)Span(8,y,6,ink);
                 Span(9,top+1,3,blue);Span(12,top+3,4,ink);
-                Span(14,top+2,2,crest);Dot(12,top+2,glint);
+                Span(14,top+2,2,crest);
+                // Close the visible eye with the head dip. Both move one pixel.
+                Dot(12,top+2,pose==2 ? blue : glint);
                 Dot(10,top+1,crest);Dot(9,top+4,blue);
                 if(pose!=0)Dot(4,16+pose*2,glint);
             }

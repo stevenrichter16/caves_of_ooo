@@ -74,6 +74,9 @@ namespace CavesOfOoo.Rendering
             twilight.Apply(false,false);
         }
 
+        internal static int LocalFrame(Rect rect)
+            => ((int)rect.y/H*Columns+(int)rect.x/W)%Count;
+
         private Sprite Frame(int slot)
         {
             if (sprites[slot]) return sprites[slot];
@@ -162,9 +165,9 @@ namespace CavesOfOoo.Rendering
                 var lean=Frame(slot+FieldStride);
                 var lift=Frame(slot+2*FieldStride);
                 crop.breeze=index==Grazer
-                    ? new[]{rest,rest,rest,lift,rest,lean,lean,rest}
+                    ? FlatBlinkAtlas.WithShortBlink(new[]{rest,rest,rest,lift,rest,lean,lean,rest},3)
                     : new[]{rest,rest,lean,lift,lean,rest};
-                crop.speed=3f;
+                crop.speed=index==Grazer ? 3f*FlatBlinkAtlas.BlinkRate : 3f;
                 tile=crop;
             }
             else if(index>=Dapple && index<Dapple+LeafStride)
@@ -195,8 +198,8 @@ namespace CavesOfOoo.Rendering
             {
                 var bird=ScriptableObject.CreateInstance<SeasonalStandTile>();
                 var rest=Frame(slot);
-                bird.breeze=new[]{rest,rest,rest,Frame(slot+1),Frame(slot+2),rest};
-                bird.speed=4f;
+                bird.breeze=FlatBlinkAtlas.WithShortBlink(new[]{rest,rest,rest,Frame(slot+1),Frame(slot+2),rest},4);
+                bird.speed=4f*FlatBlinkAtlas.BlinkRate;
                 tile=bird;
             }
             else if(index==Splash)

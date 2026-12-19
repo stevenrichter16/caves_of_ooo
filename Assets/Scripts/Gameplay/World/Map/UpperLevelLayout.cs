@@ -1,0 +1,75 @@
+using System.Collections.Generic;
+
+namespace CavesOfOoo.Core
+{
+    // The level is local to one zone. The depth in an Overworld ID continues
+    // to mean cave depth, even when an upper floor exists inside the zone.
+    public enum WalkLevel : byte { Ground, Upper }
+    public enum UpperSupport : byte { Solid, Span }
+
+    /// <summary>
+    /// Surface connectivity for a single map. A terrace displaces the ground
+    /// beneath its paving. A span leaves that ground intact, including any
+    /// water, hazards, doors or traffic. Only the explicitly drawn stair edge
+    /// changes level. No new grid is allocated for ordinary flat zones.
+    ///
+    /// This answers a geometry question only. The destination still needs
+    /// ordinary occupant, footprint, terrain and BeforeMove checks.
+    /// </summary>
+    public sealed class UpperLevelLayout
+    {
+        private readonly Dictionary<(int x,int y),UpperSupport> supports = new();
+        private readonly Dictionary<(int x,int y),(int x,int y)> stairEnds = new();
+
+        private static bool Inside(int x,int y)
+            => (uint)x < Zone.Width && (uint)y < Zone.Height;
+
+        public bool TryAddSurface(int x,int y,UpperSupport support)
+        {
+            if (!Inside(x,y) || stairEnds.ContainsKey((x,y)) ||
+                (support != UpperSupport.Solid && support != UpperSupport.Span)) return false;
+            return supports.TryAdd((x,y),support);
+        }
+
+        public bool TryAddStair(int footX,int footY,int topX,int topY)
+        {
+            if (!Inside(footX,footY) || !Inside(topX,topY) ||
+                System.Math.Abs(footX-topX)+System.Math.Abs(footY-topY)!=1) return false;
+            var foot=(footX,footY);
+            var top=(topX,topY);
+            // Both endpoints are unambiguous. A bridge needs a landing,
+            // so a traveler going under it never engages the stair by mistake.
+            if (supports.ContainsKey(foot) || !supports.TryGetValue(top,out var support)
+                || support!=UpperSupport.Solid || stairEnds.ContainsKey(foot)
+                || stairEnds.ContainsKey(top)) return false;
+            stairEnds.Add(foot,top);
+            stairEnds.Add(top,foot);
+            return true;
+        }
+
+        public bool Exists(int x,int y,WalkLevel level)
+        {
+            if (!Inside(x,y)) return false;
+            bool above=supports.TryGetValue((x,y),out var support);
+            if (level==WalkLevel.Upper) return above;
+            return level==WalkLevel.Ground && (!above || support==UpperSupport.Span);
+        }
+
+        public bool TryStep((int x,int y,WalkLevel level) from,int dx,int dy,
+            out (int x,int y,WalkLevel level) to)
+        {
+            to=from;
+            if (dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx==0 && dy==0) ||
+                !Exists(from.x,from.y,from.level)) return false;
+            int x=from.x+dx, y=from.y+dy;
+            var level=from.level;
+            if (stairEnds.TryGetValue((from.x,from.y),out var end) && end==(x,y))
+                level=level==WalkLevel.Ground ? WalkLevel.Upper : WalkLevel.Ground;
+            // A corner contact between two decks cannot support a crossing.
+            if (dx!=0 && dy!=0 && (!Exists(from.x,y,level) || !Exists(x,from.y,level))) return false;
+            if (!Exists(x,y,level)) return false;
+            to=(x,y,level);
+            return true;
+        }
+    }
+}
