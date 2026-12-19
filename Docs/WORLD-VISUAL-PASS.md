@@ -22,24 +22,24 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 ```
    00000000001111111111
    01234567890123456789
-00 GggGgGGgSSSSSDDDDdDD
-01 GgTTTggSsSSSSdDDDddd
+00 gggGggGgSSSSSDDDDdDD
+01 ggTTTggSsSSSSdDDDddd
 02 gTTTTTgSSSSSDDdDdddD
 03 gTTTTTggSSSSSDdDDddD
 04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSsDDDDDD
 06 GGGgGGgSsSSssSSSDDDD
 07 GgGTgGSsssSSsSSDDDDD
-08 GGGGgSSSSSSSSSSDDDDD
+08 gGGGgSSSSSSSSSSDDDDD
 09 OOOGSSSssssSSSSSDDDD
 10 OOOOSSSsSSSSSSSSSDDD
 11 OOOOOSSsSSSSSSSSSSSS
 12 OOOOOSSSSSSSSSSSSSSb
-13 OOOOSSSsSSSSSSSbbBbb
-14 bBOOSSSSSSSSSbbBBbBb
-15 bbbbBSSSSSSSBbBBBBbb
-16 BBBBBBBSBBBBBBBBbBBB
-17 BBBBBBBBBBBBBBBBBBBB
+13 OOOOSSSsSSSSSSSbbbbb
+14 bBOOSSSSSSSSSbbBbbBb
+15 bbbbbSSSSSSSBbBBBBbb
+16 BBBBBbBSBBBBBBbBbBBB
+17 BBbBBBBBBBBBBBBBBBBB
 18 BBBBBBBBBBBBBBBBBBBB
 19 BBBBBBBBBBBBBBBBBBBB
 ```
@@ -406,3 +406,10 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - Five seeds yielded 18 arcs and 33 tongues in 55 ordinary sites, two flights each and 22 cave stairs. Keep dry routes around the three pools. A standing actor's feet now sit eight pixels inside the raised surface. Replayed Wind Barrens (18,15), including the bird and both stairs. Test static snake shadows and fog, animated footsteps and far-side overlap.
 - All 89 focused checks passed after correcting a ground-only Salt Pan rendering assertion. Earlier landing run had 229 passes and one skipped allocation counter. Walking still checks 2,000 cells. The three measured eastward steps were slower with fewer writes. The exit warning persists.
 - First passes cover 22/31 types. Seed 65 sampled 76/400 including 24/107 Beating, 12/63 Sodden, 24/43 Grovelands and 16/142 Spread. Revisit Tendril Fen next. Keep goals for the remaining types and named sites.
+
+### December 19 • Mossreach, Tendril Fen and stair placement
+
+- [Both side descents, timber and stone stairs, conversation and harvest](Verification/WorldVisualPass/Mossreach/README.md). Four solid treads widen at the foot. The traveler turns away when climbing the near face. Animated steps, contact shadows, resting actors, eyelids and cues follow the surface. Creatures without walk frames still move tile to tile.
+- Seed 65 (7,3) has two planks over the west fork and a speaking tendril on top. Asked about the Choir, harvested two grove-red, saved, reloaded, crossed and descended the far stairs. Walked over a quiet vent and hit a snake on low ground. At (0,8) one bank rises without a bridge. Matched five other flat arrivals, plus the old flat save at (7,3). Replayed the Beating at (16,14) and (4,15) to check left and right descents.
+- Five seeds gave 12 rises in 35 ordinary Fens. Eleven single banks, one crossing and five cave stairs on raised maps. Both flights and the other voice in the water must stay accessible. Leave the Woven Doll alone. All 138 focused checks passed. Nine hazard presentation failures in a wider run also failed on clean 609a830ff. One skipped measurement. Three eastward steps averaged 375 then 372 writes. Still 2,000 checks per step and the ComputeBuffer warning on quit.
+- First passes cover 22/31 surface types. Sampled 80/400 addresses at seed 65 including 28/43 Grovelands, 24/107 Beating, 12/63 Sodden and 16/142 Spread. The map now includes the six Strandline visits and the four new Fen visits. Fruiting Wall is next.

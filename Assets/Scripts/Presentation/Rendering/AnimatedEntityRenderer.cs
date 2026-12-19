@@ -39,6 +39,9 @@ namespace CavesOfOoo.Rendering
             public Vector3 MoveStart;
             public Vector3 MoveEnd;
             public bool OnFlight;
+            public bool SideFlight;
+            public bool FaceStairs;
+            public bool ApproachSide;
             public Vector2 AttackDirection;
             public Color LightTint = Color.white;
             public SpriteRenderer Lids;
@@ -582,6 +585,9 @@ namespace CavesOfOoo.Rendering
             view.State = state;
             view.StateTime = 0f;
             view.OnFlight = false;
+            view.ApproachSide = false;
+            view.SideFlight = false;
+            view.FaceStairs = false;
             view.StateDuration = duration;
             view.BodyTransform.localPosition = Vector3.zero;
             view.Body.enabled = true;

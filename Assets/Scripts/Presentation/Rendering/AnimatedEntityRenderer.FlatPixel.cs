@@ -273,12 +273,21 @@ namespace CavesOfOoo.Rendering
             }
             else
             {
-                bool flight=!forced && _zone.UpperLayout!=null &&
-                    _zone.UpperLayout.TryStair(oldX,oldY,out var end) && end==(newX,newY);
-                BeginState(view, EntityVisualState.Walk, forced ? .08f : flight ? .22f : .1f);
+                var plan=forced ? null : _zone.UpperLayout;
+                bool from=plan!=null && plan.TryStair(oldX,oldY,out _);
+                bool to=plan!=null && plan.TryStair(newX,newY,out _);
+                bool flight=from && plan.TryStair(oldX,oldY,out var end) && end==(newX,newY);
+                bool side=oldY==newY;
+                bool approach=!flight && (from || to) && _zone.LevelOf(view.Entity)==WalkLevel.Ground;
+                BeginState(view,EntityVisualState.Walk,forced ? .08f : flight ? .24f : approach ? .17f : .1f);
                 view.OnFlight=flight;
+                view.SideFlight=flight && side;
+                view.ApproachSide=approach && side &&
+                    plan.TryStair(from ? oldX : newX,oldY,out var landing) && landing.y==oldY;
+                view.FaceStairs=(from || to) && oldX==newX && !side && _peatFigures?.Traveler==view.Asset;
                 view.ForcedIdle = forced;
-                view.Body.sprite = view.Asset.GetFrame(forced ? EntityVisualState.Idle : EntityVisualState.Walk, view.Facing, 0);
+                view.Body.sprite = view.FaceStairs ? _peatFigures.StairPose(newY<oldY,true)
+                    : view.Asset.GetFrame(forced ? EntityVisualState.Idle : EntityVisualState.Walk, view.Facing, 0);
             }
             SetFlatFacing(view); UpdateSortingDepth(view);
             UpdateFlatContactShadow(view);
@@ -326,19 +335,60 @@ namespace CavesOfOoo.Rendering
                     ? 1f : Mathf.Clamp01(view.StateTime / view.StateDuration);
                 float travel=t*t*(3f-2f*t);
                 var feet=Vector3.LerpUnclamped(view.MoveStart,view.MoveEnd,travel);
-                if(view.OnFlight)
+                int stride=Mathf.Min(1,Mathf.FloorToInt(t*2));
+                if(view.OnFlight || view.ApproachSide)
                 {
-                    // Keep horizontal travel continuous. Transfer weight on
-                    // each tread, shortening the stride by the landing.
-                    float step=t*4f, phase=step-Mathf.Floor(step);
-                    float lift=(Mathf.Floor(step)+phase*phase*(3f-2f*phase))*.25f;
-                    feet.y=Mathf.Lerp(view.MoveStart.y,view.MoveEnd.y,lift);
-                    view.BodyTransform.localPosition=Vector3.up*(phase>.25f && phase<.75f ? 1f/16f : 0f);
+                    // Work from low to high in both directions. This keeps
+                    // descents on exactly the same treads, even when mirrored.
+                    bool rising=view.MoveEnd.y>view.MoveStart.y;
+                    var low=rising ? view.MoveStart : view.MoveEnd;
+                    var high=rising ? view.MoveEnd : view.MoveStart;
+                    float u=rising ? t : 1-t;
+                    bool across=view.SideFlight || view.ApproachSide;
+                    int count=across ? 3 : 4;
+                    float step=u*count;
+                    int index=Mathf.Min(count-1,(int)step);
+                    float phase=step-index;
+                    stride=index&1;
+                    float roll=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.16f,.90f,phase));
+                    if(across)
+                    {
+                        // The outer half of a side stair rises over the last
+                        // half tile. The rest is the level approach or deck.
+                        float mid=view.ApproachSide ? .5f : .25f;
+                        float dx=index==0 ? mid*roll : index==1 ? mid+.25f*roll : Mathf.Lerp(mid+.25f,1,roll);
+                        float dy=view.ApproachSide ? (index==0 ? .18f*roll : .18f+.41f*(index-1+roll)) :
+                            Mathf.Min(1,(index+roll)*.5f);
+                        feet.x=Mathf.Lerp(low.x,high.x,dx);
+                        feet.y=Mathf.Lerp(low.y,high.y,dy);
+                    }
+                    else
+                    {
+                        // The last rise clears the lip and steps into the
+                        // landing. Scale to the actual remaining distance
+                        // when the next command interrupts an earlier step.
+                        const float pitch=9;
+                        float run=pitch*(count-1);
+                        float height=(high.y-low.y)*PixelsPerWorldUnit;
+                        float scale=Mathf.Min(1,height/(run+1));
+                        float h=index==count-1 ? Mathf.Lerp(run*scale,height,roll) : (index+roll)*pitch*scale;
+                        feet.y=low.y+h/PixelsPerWorldUnit;
+                    }
+                    view.BodyTransform.localPosition=Vector3.up*(phase>.23f && phase<.73f ? 1f/16f : 0f);
                 }
                 view.RootTransform.position=PixelSnap(feet);
-                view.Body.sprite = view.Asset.GetFrame(view.ForcedIdle ? EntityVisualState.Idle : EntityVisualState.Walk,
-                    view.Facing, view.ForcedIdle ? 0 : view.OnFlight ? Mathf.FloorToInt(t*4)&1 : Mathf.Min(1, Mathf.FloorToInt(t*2)));
-                if (t >= 1f) BeginState(view, EntityVisualState.Idle, 0f);
+                if(view.FaceStairs)
+                {
+                    view.Body.flipX=stride==1;
+                    view.Body.sprite=_peatFigures.StairPose(view.Facing==EntityVisualFacing.North,true);
+                }
+                else view.Body.sprite=view.Asset.GetFrame(view.ForcedIdle ? EntityVisualState.Idle : EntityVisualState.Walk,
+                    view.Facing,view.ForcedIdle ? 0 : stride);
+                if(t>=1f)
+                {
+                    BeginState(view,EntityVisualState.Idle,0f);
+                    FaceLanding(view);
+                }
             }
             else if (view.State == EntityVisualState.Attack || view.State == EntityVisualState.Hurt)
             {
@@ -348,10 +398,21 @@ namespace CavesOfOoo.Rendering
             }
             else
             {
-                TickIdle(view);
+                if(!FaceLanding(view)) TickIdle(view);
                 BlinkAtRest(view,deltaTime);
             }
             UpdateFlatContactShadow(view);
+        }
+
+        private bool FaceLanding(EntityView view)
+        {
+            if(_zone?.UpperLayout==null || _peatFigures?.Traveler!=view.Asset ||
+               view.Facing!=EntityVisualFacing.North && view.Facing!=EntityVisualFacing.South ||
+               !_zone.UpperLayout.TryStair(view.CellX,view.CellY,out var other) || other.x!=view.CellX) return false;
+            view.Body.flipX=false;
+            var pose=_peatFigures.StairPose(view.Facing==EntityVisualFacing.North,false);
+            if(view.Body.sprite!=pose) view.Body.sprite=pose;
+            return true;
         }
 
         private FlatBlinkAtlas _walkingBlink;

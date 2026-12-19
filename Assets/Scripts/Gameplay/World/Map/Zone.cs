@@ -499,7 +499,8 @@ namespace CavesOfOoo.Core
         private bool PlaceEntity(Entity entity,Cell cell)
         {
             int x=cell.X,y=cell.Y;
-            if ((HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf) && (entity.BlueprintName is "Sand" or "DuneCrest") &&
+            if ((HasMossreach || (HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf) &&
+                (entity.BlueprintName is "Sand" or "DuneCrest")) &&
                 GetEntityCell(entity)?.IsFoundation==true) return false;
             if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>()) return false;
             if (surfaceAccess!=null && !KeepsSurfaceAccess(cell,entity)) return false;
@@ -570,7 +571,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool RemoveEntity(Entity entity)
         {
-            if ((HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
+            if ((HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf || HasMossreach) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
             // Un-project first: the cell lookup still works here.
             UnprojectPool(entity);
             if (_entityCells.TryGetValue(entity, out Cell cell))

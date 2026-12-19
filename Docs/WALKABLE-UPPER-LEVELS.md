@@ -127,9 +127,21 @@ Generation checks run on the first visit. Reuse the salt atlas, shadow sprite an
 
 See [the shoreline, walking comparison and salt run](Verification/WorldVisualPass/Strandline/README.md).
 
+## Mossreach · a speaking bank
+
+In a fresh ordinary Tendril Fen with multiple rooted voices, the Choir can reach up through the moss at the tip of a bank. The existing speaker occupies the upper surface one cell inland. The other voice stays in the water. The red growth on the lifted turf keeps its identity, harvest and position. No new harvest or resident is rolled. A broken shoreline can carry a short plank span between two banks. Leave the original water below each board.
+
+Fit the rise after the last population pass. Keep the four dry exits, all previously reachable low ground outside the supports, the cave entrances and a dry place to talk next to every voice. Check continuity on the upper floor with the speaker occupying its cell. Both stairs have to work in both directions, with a clear start, landing and return. Preserve the ground marker for Continue. When the fit fails, leave the terrain and population alone.
+
+## Feet on the steps
+
+The ground end of a flight has its own tread, including when seen from the side. The front staircase has four solid treads. The lowest one widens toward the viewer, with a shaded riser, a bright lip and a worn horizontal surface. Timber has joins and end grain, masonry has staggered joints. The two lower treads share a single wider sprite on the same sheet. Keep the upper pair on the visible bank tile so the lower cell cannot reveal the top. Follow the same contact points on the descent in reverse order. Separate the approach from the landing so a walker finishes the side slope before crossing flat ground. The traveler shows the pack on the climb and faces the viewer on the descent. Other animated walkers use their own gait. Static occupants, their eyelids and outlines use the stair height. Leave turn costs and movement rules alone.
+
+See [the stairs, crossing and conversation](Verification/WorldVisualPass/Mossreach/README.md).
+
 ## Next playable places
 
-1. **Tendril Fen in the Grovelands.** Compare divided dry banks with a mossy tongue over a fork. Test conversation from the bank, harvest and a dry way back. Follow with Fruiting Wall.
+1. **Fruiting Wall in the Grovelands.** Compare the inside of a bend with a cut through a long shelf. Keep the option to open a shorter route through the living wall and test the log, escape, pursuit and both ways down.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

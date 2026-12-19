@@ -111,9 +111,9 @@ namespace CavesOfOoo.Rendering
             var tile=new Vector3Int(cell.X,Zone.Height-1-cell.Y,0);
             var centre=map ? (map.CellToWorld(tile)+map.CellToWorld(tile+new Vector3Int(1,1,0)))*.5f
                 : new Vector3(tile.x+.5f,tile.y*1.5f+.75f);
-            if (cell.Level==WalkLevel.Upper)
+            if (zone.UpperLayout!=null)
                 centre.y+=(owner.HasTag("Creature") && !owner.HasTag("Corpse")
-                    ? ArchwayArt.FootHeight(cell) : ArchwayArt.Lift)/16f;
+                    ? ArchwayArt.FootHeight(cell) : cell.Level==WalkLevel.Upper ? ArchwayArt.Lift : 0)/16f;
             var actor=motion ? motion.NearbyBody(zone,owner) : null;
             var sprite=actor ? actor.sprite : scenery && cell.GetTopVisibleObject()==owner
                 ? scenery.NearbySprite(zone,cell,owner) : null;

@@ -65,6 +65,14 @@ namespace CavesOfOoo.Tests
             Assert.That(speakers.Count(c=>Water(z,c.X,c.Y)),Is.InRange(1,3),label+" rooted speakers");
             foreach(var speaker in speakers)
             {
+                if(speaker.Level==WalkLevel.Upper)
+                {
+                    Assert.True(z.HasMossreach);
+                    Assert.True(water.Any(p=>Math.Abs(p.Item1-speaker.X)+Math.Abs(p.Item2-speaker.Y)==1),label);
+                    Assert.True(Steps.Any(d=>z.GetCell(speaker.X+d.x,speaker.Y+d.y,WalkLevel.Upper)
+                        is Cell bank && !bank.BlocksMovement()),label+" upper speaking bank");
+                    continue;
+                }
                 if(!Water(z,speaker.X,speaker.Y))
                     Assert.True(water.Any(p=>Math.Abs(p.Item1-speaker.X)+Math.Abs(p.Item2-speaker.Y)<=2),
                         label+" visitor on dry bank at "+speaker.X+","+speaker.Y);

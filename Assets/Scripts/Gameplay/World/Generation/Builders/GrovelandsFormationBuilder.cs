@@ -266,6 +266,7 @@ namespace CavesOfOoo.Core
                 }
             }
             EnsureAllReachable(zone,placed);
+            zone.PendingFen=Plan;
             foreach(var p in fen.Seats)
                 PlaceSolidIfHarmless(zone,factory,"ChoirTendril",p.x,p.y);
         }

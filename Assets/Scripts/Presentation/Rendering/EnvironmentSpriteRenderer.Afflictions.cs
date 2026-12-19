@@ -34,6 +34,18 @@ namespace CavesOfOoo.Rendering
                 lidHere=stillBlink.Identify(tile.sprite);
             }
             Matrix4x4 basis = _overlayTilemap.GetTransformMatrix(pos);
+            int offset=ArchwayArt.FootHeight(cell);
+            if(offset>0 && cell.Level==WalkLevel.Ground && !owner.HasTag("Corpse"))
+            {
+                // Derive from the authored matrix, never the previous paint.
+                var planted=Matrix4x4.Translate(Vector3.up*(offset/16f))*tile.transform;
+                if(basis!=planted)
+                {
+                    _overlayTilemap.SetTransformMatrix(pos,planted);
+                    Perf.TilemapWrites++;
+                }
+                basis=planted;
+            }
             var body = new StaticAfflictionBody
             {
                 Cell = cell,

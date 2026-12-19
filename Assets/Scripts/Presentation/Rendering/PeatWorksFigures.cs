@@ -413,7 +413,7 @@ namespace CavesOfOoo.Rendering
 
         private readonly Texture2D sheet;
         private const int PoseCount=5;
-        private readonly Sprite[] poses = new Sprite[PoseCount*(ResidentCount+1)];
+        private readonly Sprite[] poses = new Sprite[PoseCount*StairRow+4];
         private readonly EntityVisualAsset[] assets = new EntityVisualAsset[ResidentCount+1];
         internal EntityVisualAsset Traveler => assets[0];
         internal EntityVisualAsset LocalAsset(int body) => assets[body-Watch+1];
@@ -421,16 +421,18 @@ namespace CavesOfOoo.Rendering
         internal PeatWorksFigures()
         {
             const int width=16*PoseCount;
-            var pixels=new Color32[width*24*assets.Length];
-            for (int i=0;i<poses.Length;i++)
+            var pixels=new Color32[width*24*(StairRow+1)];
+            for (int i=0;i<StairRow*PoseCount;i++)
                 Draw(pixels,width,i,i<PoseCount ? 0 : Watch-1+i/PoseCount,i%PoseCount);
-            sheet=new Texture2D(width,24*assets.Length,TextureFormat.RGBA32,false)
+            DrawStairs(pixels,width);
+            sheet=new Texture2D(width,24*(StairRow+1),TextureFormat.RGBA32,false)
             {
                 name="Peat Works traveler", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             sheet.SetPixels32(pixels);
             sheet.Apply(false,true);
+            BuildStairs();
             Build(0,"Player");
             Build(1,"SoddenPassageGuard");
             Build(2,"PeatCutter");

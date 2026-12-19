@@ -204,6 +204,66 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual((8,9),f.Zone.GetEntityPosition(f.Actor));
             }
         }
+        [Test]
+        public void FrontStepsFlareAtTheBaseButSideStepsStayInsideTheirColumn()
+        {
+            var z=new Zone("Overworld.7.3.0");
+            var plan=new UpperLevelLayout();
+            Assert.True(plan.TryAddSurface(8,8,UpperSupport.Solid));
+            Assert.True(plan.TryAddSurface(9,8,UpperSupport.Solid));
+            Assert.True(plan.TryAddStair(8,9,8,8));
+            Assert.True(plan.TryAddStair(10,8,9,8));
+            Assert.True(z.TryInstallUpperLevel(plan));
+            var type=typeof(AnimatedEntityRenderer).Assembly.GetType("CavesOfOoo.Rendering.ArchwayArt");
+            using var art=(IDisposable)Activator.CreateInstance(type,I,null,new object[]{z},null);
+            var tiles=(Dictionary<(int,int),Tile>)type.GetField("Floor",I).GetValue(art);
+            var front=tiles[(8,9)].sprite;
+            Assert.Greater(front.rect.width,tiles[(8,8)].sprite.rect.width);
+            Assert.AreEqual(16,tiles[(10,8)].sprite.rect.width);
+            Assert.AreEqual(front.rect.width/2,front.pivot.x);
+            Assert.AreEqual(12,front.pivot.y);
+            Assert.AreSame(front.texture,tiles[(8,8)].sprite.texture);
+        }
+
+        [TestCase(1,0,18)][TestCase(-1,0,18)][TestCase(0,-1,11)]
+        public void BootsStartOnTheTreadAndClimbFacesTheLanding(int dx,int dy,int inset)
+        {
+            using var f=new Fixture(map:"Overworld.7.3.0");
+            var plan=new UpperLevelLayout();
+            int x=8+dx,y=9+dy;
+            Assert.True(plan.TryAddSurface(x,y,UpperSupport.Solid));
+            Assert.True(plan.TryAddStair(8,9,x,y));
+            Assert.True(f.Zone.TryInstallUpperLevel(plan));
+            var deck=f.Zone.GetCell(x,y,WalkLevel.Upper);
+            deck.IsVisible=deck.Explored=true;
+            f.Renderer.MarkDirty();f.Frame();
+            float origin=(Zone.Height-1-9)*1.5f;
+            Assert.AreEqual(inset,(f.View.position.y-origin)*16,.01f);
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,dx,dy));
+            f.Frame();f.Tick(.06f);
+            var first=f.View.position;
+            var up=f.Body.sprite;
+            if(dy!=0)
+            {
+                StringAssert.Contains("Ascent",up.name);
+                Assert.AreEqual(20,(first.y-origin)*16,.01f);
+            }
+            f.Tick(.30f);
+            Assert.AreEqual(26-24*dy,(f.View.position.y-origin)*16,.01f);
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,-dx,-dy));
+            f.Frame();f.Tick(.18f);
+            if(dy!=0)
+            {
+                StringAssert.Contains("Descent",f.Body.sprite.name);
+                Assert.AreNotSame(up,f.Body.sprite);
+            }
+            Assert.AreEqual(first.y,f.View.position.y,.001f);
+            Assert.AreEqual(first.x,f.View.position.x,.001f);
+            f.Tick(.25f);
+            Assert.AreEqual(inset,(f.View.position.y-origin)*16,.01f);
+            Assert.True(f.Shadow.enabled);
+        }
+
         [TestCase(1,0)][TestCase(0,-1)]
         public void RaisedWalkPlantsFeetInsideDeckAndTakesTimeOnSteps(int dx,int dy)
         {
@@ -1130,7 +1190,7 @@ namespace CavesOfOoo.Tests
             public Tilemap FxTiles=>(Tilemap)Field("_fxTilemap").GetValue(Renderer);
             public AsciiFxRenderer Readouts=>(AsciiFxRenderer)Field("_asciiFxRenderer").GetValue(Renderer);
             public WorldFxCoordinator Fx=>(WorldFxCoordinator)Field("_worldFxCoordinator").GetValue(Renderer);
-            public Fixture(bool motion=true, bool sill=false, string ground="Grass")
+            public Fixture(bool motion=true, bool sill=false, string ground="Grass", string map=null)
             {
                 var moved=EntityVisualHooks.MovedCallback;var attack=EntityVisualHooks.AttackCallback;var damage=EntityVisualHooks.DamageCallback;
                 var cast=EntityVisualHooks.CastCallback;var death=EntityVisualHooks.DeathCallback;
@@ -1145,13 +1205,14 @@ namespace CavesOfOoo.Tests
                     bound.SetValue(null,oldBound);if(previous!=null){previous.TileState.OnCellChanged=oldChanged;previous.TileState.OnSightChanged=oldSight;}};
                 try
                 {
-                    if(sill)content=new DensityLootTestScope();
+                    if(sill || map!=null)content=new DensityLootTestScope();
                     globals=new HotbarSaveFixture(true,false);EntityVisualHooks.Reset();
-                    Zone=new Zone(sill?FlatPixelSillEnvelopeCatalog.ZoneID:ReferenceGladePlan.ZoneID);
-                    if(sill)
+                    Zone=new Zone(map ?? (sill?FlatPixelSillEnvelopeCatalog.ZoneID:ReferenceGladePlan.ZoneID));
+                    if(sill || map!=null)
                     {
                         Manager=OverworldZoneManager.CreateDetached(content.Factory,64,true);Manager.SetActiveZone(Zone);
-                        Assert.True(FlatPixelSillEnvelopeCatalog.IsSupportedZone(Zone));
+                        if(sill) Assert.True(FlatPixelSillEnvelopeCatalog.IsSupportedZone(Zone));
+                        else Assert.True(FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(Zone));
                     }
                     for(int y=7;y<12;y++)for(int x=6;x<14;x++)
                     {

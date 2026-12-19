@@ -60,6 +60,7 @@ namespace CavesOfOoo.Rendering
                 new(7,10,7,0xb7754e)
             };
             Register(moving?Walking:Relief,moving?0:PeatWorksPalette.Traveler,traveler);
+            if(moving) Register(Walking,PeatWorksFigures.StairRow,new Lid(6,9,6,0x221829,1,2));
             for(int i=0;i<people.Length;i++)
                 Register(moving?Walking:Relief,moving?i+1:PeatWorksPalette.Residents+i,people[i]);
 

@@ -86,6 +86,16 @@ namespace CavesOfOoo.Core
                     if (stairs && !upper && primary?.HasTag("Terrain")==true) subject=salt ? "rock-cut steps" : bank || crossing || peat || copse ? "timber steps" : "stone stairs";
                     header=$"[{x},{y}] {surface} / {subject}";
                     if (primary==null) summary=salt ? "Sun-baked limestone above the open pan." : copse ? (knoll ? "A dry hump among drowned trunks." : upper ? "Split planks above the shallows." : "The channel continues under the boards.") : peat ? "A dry shelf above the peat cutting." : bank ? "A raised field beside the wagon lane." : crossing ? "Dry boards above the mire." : shared ? "The bridge spans the road." : "A raised stone court.";
+                    if (zone.HasMossreach)
+                    {
+                        bool span=upper && zone.UpperLayout.TrySupport(x,y,out var kind) && kind==UpperSupport.Span;
+                        string place=upper ? span ? "Plank crossing" : "Moss bank" : stairs ? "Timber steps" : "Fen";
+                        bool bare=primary==null || primary.HasTag("Terrain");
+                        string materialName=upper ? span ? "planks" : "moss" : stairs ? "wood" : "water";
+                        header=$"[{x},{y}] {place} / {(bare ? materialName : primary.GetDisplayName())}";
+                        if(bare) summary=upper ? span ? "Short boards cross the fork." : "Moss binds the roots above the water."
+                            : stairs ? "Timber steps rise from the bank." : "Water runs under the planks.";
+                    }
                     if (zone.HasDunePass)
                     {
                         string place=upper ? "Dune ridge" : "Sand steps";

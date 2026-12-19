@@ -34,8 +34,12 @@ namespace CavesOfOoo.Rendering
             if(cell.Level==WalkLevel.Upper) return Lift+FootInset;
             var plan=cell.ParentZone?.UpperLayout;
             if(plan==null || !plan.TryStair(cell.X,cell.Y,out var top)) return 0;
-            return top.y==cell.Y ? Lift/2 : 5;
+            // Standing still on a stair means weight on a horizontal tread.
+            // A side flight has half the rise plus room for the heels.
+            if(top.y==cell.Y) return Lift/2+9;
+            return 11;
         }
+
         const int W=16,H=48,Columns=16,Stride=W*Columns;
         readonly Texture2D sheet;
         readonly int frameHeight;
@@ -53,10 +57,16 @@ namespace CavesOfOoo.Rendering
             frameHeight=zone.HasPortico ? 76 : H;
             bool farm=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim, copse=zone.HasCopseWalk, salt=zone.HasSaltShelf;
             if(zone.HasDunePass || zone.HasWaystation) LocateAwning(zone);
-            int rows=(layout.Count+layout.StairCount+crates.Length+1+(zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasPortico ? 1 : farm ? FieldFrames : peat ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
+            bool wood=farm || crossing || peat || copse || zone.HasMossreach;
+            bool brick=zone.HasPortico || zone.HasWaystation;
+            bool pale=salt || !wood && !brick && !zone.HasDunePass && !zone.HasFirebreak;
+            Tile footFan=null;
+            // Last two columns hold the shared flared flight, even when
+            // the next regular slot would straddle a texture row.
+            int rows=(2+layout.Count+layout.StairCount+crates.Length+1+(zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasPortico ? 1 : farm ? FieldFrames : peat ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
-                name=zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
@@ -66,7 +76,9 @@ namespace CavesOfOoo.Rendering
             {
                 var (x,y)=entry.Key;
                 var surface=new Painter(pixels,tiles.Count,frameHeight);
-                if(zone.HasFirebreak) surface.DrawIronstone(layout,x,y);
+                if(zone.HasMossreach && entry.Value==UpperSupport.Span) surface.CopseBoards(layout,x,y);
+                else if(zone.HasMossreach) surface.DrawMossreach(layout,x,y);
+                else if(zone.HasFirebreak) surface.DrawIronstone(layout,x,y);
                 else if(zone.HasWaystation) surface.DrawWaystation(layout,x,y,zone.IsWaterCourt);
                 else if(zone.HasDunePass) surface.DrawDune(layout,x,y);
                 else if(zone.HasPortico) surface.DrawPortico(zone,x,y);
@@ -86,15 +98,27 @@ namespace CavesOfOoo.Rendering
                 else if(farm) surface.DrawBank(layout,x,y,first);
                 else if(crossing) surface.DrawTrestle(layout,x,y);
                 else surface.Draw(layout,x,y,entry.Value==UpperSupport.Span);
+                bool stair=layout.TryStair(x,y,out var foot);
+                if(stair && foot.y>y) surface.FrontSteps(false,wood,brick,pale);
                 Floor.Add((x,y),Frame());
-                if (layout.TryStair(x,y,out var foot))
+                if(stair && foot.y>y)
+                {
+                    if(!footFan)
+                    {
+                        int slot=rows*Columns-2;
+                        new Painter(pixels,slot,frameHeight).FrontSteps(true,wood,brick,pale);
+                        footFan=Frame(slot);
+                    }
+                    Floor.Add(foot,footFan);
+                }
+                else if(stair)
                 {
                     var steps=new Painter(pixels,tiles.Count,frameHeight);
                     if(zone.HasDunePass || zone.HasFirebreak) steps.DuneSteps(foot.y==y,foot.x<x);
                     else if(zone.HasPortico || zone.HasWaystation) steps.PorticoSteps(foot.y==y,foot.x<x);
                     else if(salt) steps.SaltSteps(foot.y==y,foot.x<x);
-                    else if((peat || copse) && foot.y==y) steps.TimberFlight(foot.x<x);
-                    else if(farm || peat || copse) steps.FieldSteps(foot.y==y);
+                    else if((peat || copse || zone.HasMossreach) && foot.y==y) steps.TimberFlight(foot.x<x);
+                    else if(farm || peat || copse || zone.HasMossreach) steps.FieldSteps(foot.y==y);
                     else if(crossing) steps.TimberFlight(foot.x<x);
                     else steps.Steps();
                     Floor.Add(foot,Frame());
@@ -152,10 +176,10 @@ namespace CavesOfOoo.Rendering
             sheet.Apply(false,true);
         }
 
-        Tile Frame()
+        Tile Frame(int wideSlot=-1)
         {
-            int i=tiles.Count;
-            var sprite=Sprite.Create(sheet,new Rect(i%Columns*W,i/Columns*frameHeight,W,frameHeight),
+            int i=wideSlot<0 ? tiles.Count : wideSlot;
+            var sprite=Sprite.Create(sheet,new Rect(i%Columns*W,i/Columns*frameHeight,wideSlot<0 ? W : W*2,frameHeight),
                 new Vector2(.5f,12f/frameHeight),16,0,SpriteMeshType.FullRect);
             sprite.hideFlags=HideFlags.HideAndDontSave;
             Tile tile=Make(sprite);
