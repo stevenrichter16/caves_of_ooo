@@ -95,6 +95,7 @@ namespace CavesOfOoo.Rendering
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
             gorge=IsGorge(zone);
+            slope=SlopeOf(zone);
             fields=FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone);
             var formation=fields ? FormationSelector.For(BiomeType.Spread,zone.ZoneID) : Formation.None;
             fieldStrips=formation==Formation.FieldStrips && zone.ZoneID!="Overworld.11.8.0";
@@ -125,7 +126,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (fields || grove || gorge || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
+            else if (fields || grove || gorge || slope!=Formation.None || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -149,6 +150,11 @@ namespace CavesOfOoo.Rendering
                 z.GetEntityCell(e) is {Level:WalkLevel.Upper} c && e.GetIntProperty(SpreadMeadowBuilder.BankKey) is 1 or 2
                 => At(PeatWorksPalette.Bells+12*(e.GetIntProperty(SpreadMeadowBuilder.BankKey)-1)+Pattern(c.X,c.Y)%12),
             "Sack" when e.GetPart<DestructiblePart>() is not { Gone:true } => At(PeatWorksPalette.Bag),
+            "TepuiboneVein" when slope!=Formation.None && e.SpatialZone is Zone mine &&
+                mine.GetEntityCell(e) is { Level:WalkLevel.Upper } seam &&
+                e.GetPart<HarvestablePart>() is { YieldBlueprint:"Tepuibone",Harvested:false }
+                => At(PeatWorksPalette.BoneVein+Pattern(seam.X,seam.Y)%4),
+            "Tepuibone" when slope!=Formation.None => At(PeatWorksPalette.WoodChunk),
             "HollowLog" when grove && GroveProp(e) => At(PeatWorksPalette.ChoirLog),
             "ChoirTendril" => At(PeatWorksPalette.Voice),
             "GroveRedGrowth" => At(PeatWorksPalette.RedFruit),
@@ -166,6 +172,7 @@ namespace CavesOfOoo.Rendering
         internal Tile BareSoil(Zone zone,int x,int y)
             => At(zone.ZoneID==MorrowfastSceneRuntime.ZoneID ? PeatWorksPalette.CourtGrass(x,y)
                 : zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)
+                : slope!=Formation.None ? PeatWorksPalette.WoodFloor(x,y,slope==Formation.ButtressRidge)
                 : gorge ? PeatWorksPalette.GorgeBed(x,y) : fields ? FieldGrass(x,y) : zone.ZoneID==Ledger ? DigFloor(x,y)
                 : zone.ZoneID==SumpholdCompositionPlan.ZoneID ? PeatWorksPalette.YardFrame(x,y)
                 : PeatWorksPalette.Clearing+Pattern(x,y)%8);
@@ -280,6 +287,12 @@ namespace CavesOfOoo.Rendering
             RearWood=ForegroundBranch=null;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
+            if(slope!=Formation.None)
+            {
+                detailColor=Color.white;
+                PaintSlope(zone,x,y,flat,ref ground,ref front);
+                return;
+            }
             if(gorge)
             {
                 detailColor=Color.white;

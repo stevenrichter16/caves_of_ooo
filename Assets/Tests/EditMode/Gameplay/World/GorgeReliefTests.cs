@@ -42,7 +42,7 @@ namespace CavesOfOoo.Tests
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
-            bool Active(Zone z)=>(bool)Method("Supports").Invoke(null,new object[]{z});
+            bool Active(Zone z)=>(bool)Method("IsGorge").Invoke(null,new object[]{z});
             Assert.True(Active(world.GetZone("Overworld.3.1.0")));
             Assert.False(Active(new Zone("Overworld.3.1.0")));
             Assert.False(Active(world.GetZone("Overworld.2.2.0")));

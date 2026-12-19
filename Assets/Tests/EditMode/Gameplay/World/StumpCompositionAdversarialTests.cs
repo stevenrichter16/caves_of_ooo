@@ -269,9 +269,16 @@ namespace CavesOfOoo.Tests
                     int expected=0;for(int y=0;y<25;y++)for(int x=0;x<80;x++)if(plan.ObjectAt(x,y)=="TepuiboneVein")expected++;
                     Assert.AreEqual(12,expected,id+" promised three four-cell seams after plan repair");
                     Assert.AreEqual(expected,veins.Length,id+" later stages changed seam supply");
+                    var reachable=zone.UpperLayout==null ? null : GroveRoutes.Dry(zone,zone.GetCell(0,plan.WestY),false);
                     foreach(var vein in veins)
                     {
                         var c=zone.GetEntityCell(vein);bool accessible=false;
+                        if(c.Level==WalkLevel.Upper)
+                        {
+                            Assert.True(GroveRoutes.Steps.Any(d=>reachable.Contains(zone.GetCell(c.X+d.dx,c.Y+d.dy,c.Level))),
+                                id+" no same-level working tile beside "+c.X+","+c.Y);
+                            continue;
+                        }
                         for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)
                             if(zone.InBounds(c.X+dx,c.Y+dy)&&reached[c.X+dx,c.Y+dy])accessible=true;
                         Assert.IsTrue(accessible,id+" inaccessible resource "+c.X+","+c.Y);

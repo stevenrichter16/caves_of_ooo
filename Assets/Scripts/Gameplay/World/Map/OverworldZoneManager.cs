@@ -950,12 +950,13 @@ namespace CavesOfOoo.Core
                 composedPipeline.AddBuilder(new StumpHabitatPopulationBuilder(terrain,
                     PopulationTable.GetStumpTable(band, tier)));
                 // Keep a new descent on the dry approach network, away
-                // from both foothill landings and the water below the span.
-                if(band==StumpBand.Foothills)
+                // from the mining steps, foothill landings and water below the span.
+                if(band is StumpBand.Foothills or StumpBand.Slopes)
                     foreach(var builder in composedPipeline.Builders)
                         if(builder is CaveEntranceBuilder cave)
                             cave.PlacementFilter=(zone,cell)=>terrain.Plan!=null &&
                                 terrain.Plan.IsApproach(cell.X,cell.Y) &&
+                                terrain.Plan.WoodApron?.Contains((cell.X,cell.Y))!=true &&
                                 terrain.Plan.SprayApron?.Contains((cell.X,cell.Y))!=true;
                 composedPipeline.AddBuilder(new StumpSummitPocketBuilder(this, terrain, zoneID));
                 return composedPipeline;
@@ -1352,6 +1353,7 @@ namespace CavesOfOoo.Core
                 if (zone.PendingFen!=null) zone.FinishMossreach();
                 if (zone.PendingWall!=null) zone.FinishSporewalk();
                 if (zone.PendingSpring!=null) zone.FinishSpringwell();
+                if (zone.PendingHeartwood!=null) zone.FinishHeartwood();
                 if (zone.PendingSprayfall!=null) zone.FinishSprayfall(Factory);
                 if (zone.PendingWillowbank!=null) zone.FinishWillowbank(Factory);
                 if (zone.PendingStubble!=null) zone.FinishStubble();

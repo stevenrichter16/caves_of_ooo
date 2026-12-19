@@ -334,6 +334,11 @@ namespace CavesOfOoo.Rendering
                 // A lit hearth stands on the real ground, as in the other four biome resolvers
                 // (2026-10-31: a watcher's-camp waysite fire burned on black without it).
                 else if (FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(owner)) { }
+                // These wild plants stand in the actual stone bed. A
+                // cultivated plot or a different floor keeps its own renderer.
+                else if (owner.BlueprintName is "CloudwickCrop" or "PrismreedCrop" or "ScarletSundewCrop"
+                    && owner.HasPart<CropPart>() && !owner.HasPart<CultivatedSoilPart>()
+                    && PeatWorksRelief.IsSlope(zone)) { }
                 else if (CompetingGround(owner, x, y)) return false;
             }
             // Hazard marks remain on their independent higher layer. Residual

@@ -23,10 +23,11 @@ namespace CavesOfOoo.Core
         internal bool RestoreHarvestSource(Entity source,Cell c)
         {
             if(c.ParentZone!=this) return false;
-            if(!HasSaltShelf || c.Level!=WalkLevel.Upper || source.BlueprintName!="PaleSaltVein")
+            bool wood=HasHeartwood && source.BlueprintName=="TepuiboneVein";
+            if(c.Level!=WalkLevel.Upper || !wood && (!HasSaltShelf || source.BlueprintName!="PaleSaltVein"))
                 return AddEntity(source,c.X,c.Y,c.Level);
             var ground=GetCell(c.X,c.Y);
-            if(ground.Objects.Count==0 || ground.Objects[0].GetIntProperty(SaltMarker)!=2 ||
+            if(ground.Objects.Count==0 || ground.Objects[0].GetIntProperty(wood?WoodMarker:SaltMarker)!=2 ||
                c.BlocksMovement() || !surfaceAccess.Remove((c.X,c.Y))) return false;
             try { return AddEntity(source,c.X,c.Y,c.Level); }
             finally { surfaceAccess.Add((c.X,c.Y)); }

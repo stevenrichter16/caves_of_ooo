@@ -499,7 +499,7 @@ namespace CavesOfOoo.Core
         private bool PlaceEntity(Entity entity,Cell cell)
         {
             int x=cell.X,y=cell.Y;
-            if ((HasMossreach || HasSporewalk || HasSpringwell || HasHeadgate || HasBellflower || HasStubble || HasWillowbank || HasSprayfall || HasLoamyard || (HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf) &&
+            if ((HasMossreach || HasSporewalk || HasSpringwell || HasHeadgate || HasBellflower || HasStubble || HasWillowbank || HasSprayfall || HasHeartwood || HasLoamyard || (HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf) &&
                 (entity.BlueprintName is "Sand" or "DuneCrest")) &&
                 GetEntityCell(entity)?.IsFoundation==true) return false;
             if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>() && !IsBankPool(entity,cell)) return false;
@@ -571,7 +571,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool RemoveEntity(Entity entity)
         {
-            if ((HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf || HasMossreach || HasSporewalk || HasSpringwell || HasHeadgate || HasBellflower || HasStubble || HasWillowbank || HasSprayfall || HasLoamyard) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
+            if ((HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf || HasMossreach || HasSporewalk || HasSpringwell || HasHeadgate || HasBellflower || HasStubble || HasWillowbank || HasSprayfall || HasHeartwood || HasLoamyard) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
             // Un-project first: the cell lookup still works here.
             UnprojectPool(entity);
             if (_entityCells.TryGetValue(entity, out Cell cell))

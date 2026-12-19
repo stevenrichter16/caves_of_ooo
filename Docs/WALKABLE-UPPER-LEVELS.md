@@ -195,9 +195,15 @@ Use Willowbank as a standard for usefulness. Give each variation its own silhoue
 
 [See the gorge before and after](Verification/WorldVisualPass/Sprayfall/README.md). A long quartzite shelf carries a small, drawable spring. A split trunk crosses a different pool. The traveler can stay dry on the wood, while the lower pool remains a fish and wildlife habitat. Both routes have two ways back to the ground. The base and top share 40 drams of water at the outlet, with a dram falling every twelve player turns from the initial twelve held above.
 
+## Stump slopes · Heartwood
+
+[See the ground pass, both silhouettes and a mining trip](Verification/WorldVisualPass/Heartwood/README.md). Grainfield stretches along petrified wood. A long narrow ridge takes the traveler through from end to end. A second, broader cut turns toward an exposed front stair. The eastern field has a dogleg and a wider front terrace. The western field favors the straight crossing. At Buttress Ridge the roots splay away from the crossing. Each shortens wherever the dry lane would otherwise be pinched. Use a flank to get above the working face or step up from the toe.
+
+Keep a full seam at ground level close to the crossing. Work the other two from above. Each remains four harvestable pieces of Tepuibone, with a way around the ore before it is cut. A full pack leaves the stone in the socket where it was mined. Walk onto a worked socket or come back for it later. Each deposit belongs to one floor and one inventory transaction. Reserve both ways out before population and validate again afterwards. A saved slope retains its original geometry.
+
 ## Next playable places
 
-1. **Grainfield and Buttress Ridge in the Stump.** Check the ground art first for each formation. Follow the grain and the gaps between the buttresses. Find uses tied to the local rock and the people or animals that pass through. Keep cave access and veins accessible. Check both against the gorge to avoid repeating its layout.
+1. **Summit Scrub and Rim Forest in the Stump.** Inspect both live ground treatments first. Use the domes, tank plants, forest edge and exposed saddles to guide travel. Preserve the different creatures’ habitats, access to water and the way down.
 2. **Other variations.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) through the remaining surface types and revisit single or isolated rises throughout the other biomes. Redesign the whole variation where useful. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

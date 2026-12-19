@@ -80,6 +80,7 @@ namespace CavesOfOoo.Core
             if (Band == StumpBand.Summit) SummitHabitats(rng);
             if (Band == StumpBand.Slopes) Veins(rng);
             RepairOpenPockets();
+            if (Band==StumpBand.Slopes && form==Formation.None) PlanHeartwood();
             MarkHabitats();
             if (Formation == Formation.SummitScrub) ShelterScrub();
             if (Formation == Formation.RimForest) ForestUnderstory();
