@@ -248,7 +248,8 @@ namespace CavesOfOoo.Core
                 && actor.GetPart<PhysicsPart>() == actorPhysics
                 && vessel.GetPart<PhysicsPart>() == vesselPhysics && source.GetPart<PhysicsPart>() == sourcePhysics
                 && zone.GetEntityCell(actor) == actorCell && zone.GetEntityCell(source) == sourceCell
-                && zone.GetCell(actorCell.X, actorCell.Y) == actorCell && zone.GetCell(sourceCell.X, sourceCell.Y) == sourceCell
+                && zone.GetCell(actorCell.X, actorCell.Y, actorCell.Level) == actorCell
+                && zone.GetCell(sourceCell.X, sourceCell.Y, sourceCell.Level) == sourceCell
                 && zone.GetReadOnlyEntities().Count(entity => entity.ID == id) == 1
                 && part.Capacity == capacity && part.Volume == before + amount && part.LiquidId == liquidId
                 && pool.Volume == oldPool - amount && pool.LiquidId == liquidId
@@ -473,7 +474,10 @@ namespace CavesOfOoo.Core
             var owner = context?.Owner;
             var zone = context?.Zone;
             var cell = context?.Cell;
-            if (context?.Viewer == null || pool == null || !CellStatusReadout.IsDisclosedCell(zone, cell)
+            // Terrain visibility is shared. The actual source and its contact
+            // are checked on their own floor, including a raised outlet.
+            var ground = cell?.Level == WalkLevel.Upper ? zone?.GetCell(cell.X, cell.Y) : cell;
+            if (context?.Viewer == null || pool == null || !CellStatusReadout.IsDisclosedCell(zone, ground)
                 || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
                 || MorrowfastSceneRuntime.RiverPoolBelowDeck(cell, owner)
                 || SpatialQuery.DistanceToCell(zone, context.Viewer, cell.X, cell.Y) > 1) return default;
@@ -488,6 +492,14 @@ namespace CavesOfOoo.Core
                 "mixed-source" => "This pool is mixed. Fill from an unmixed source.",
                 _ => null
             };
+
+            if (owner == zone.BankPool || zone.IsSpillReceiver(owner))
+            {
+                bool high = owner == zone.BankPool;
+                if (pool.Volume == 0) return (high ? "The raised pool is dry." : "There is no fresh water to draw here.", null);
+                string stock = pool.Volume == 1 ? "1 dram of water." : $"{pool.Volume} drams of water.";
+                return (high ? stock + $" One dram can flow over the lip every {Zone.TurnsPerDram} turns." : stock, blocker);
+            }
 
             if (owner.BlueprintName == "SpreadDrawPoint" && pool.LiquidId == "water")
                 return (SpreadExplorationReadout.Describe(owner), pool.Volume > 0 ? blocker : null);
@@ -601,7 +613,8 @@ namespace CavesOfOoo.Core
         {
             if (stance == null) return WorldResourceActions.Nearby(actor, source, zone);
             return WorldResourceActions.Ground(source, zone) && stance.ParentZone == zone
-                && zone.GetCell(stance.X, stance.Y) == stance && zone.GetEntityCell(source) is { } sourceCell
+                && zone.GetCell(stance.X, stance.Y, stance.Level) == stance && zone.GetEntityCell(source) is { } sourceCell
+                && sourceCell.Level == stance.Level
                 && Math.Max(Math.Abs(stance.X - sourceCell.X), Math.Abs(stance.Y - sourceCell.Y)) == 1;
         }
 
@@ -657,12 +670,17 @@ namespace CavesOfOoo.Core
         {
             if (zone?.GetEntityCell(source) == null) return false;
             foreach (var cell in zone.GetOccupiedCells(source))
-                if (!IsUnmixedCell(zone, cell.X, cell.Y, liquidId)) return false;
+                if (!Unmixed(zone, cell, liquidId)) return false;
             return true;
         }
         public static bool IsUnmixedCell(Zone zone, int x, int y, string liquidId)
         {
-            var cell = zone?.GetCell(x, y); if (cell == null || string.IsNullOrEmpty(liquidId)) return false;
+            return Unmixed(zone, zone?.GetCell(x, y), liquidId);
+        }
+
+        static bool Unmixed(Zone zone, Cell cell, string liquidId)
+        {
+            if (cell == null || string.IsNullOrEmpty(liquidId)) return false;
             foreach (var entity in cell.Occupants)
             {
                 var pool = entity.GetPart<LiquidPoolPart>();
@@ -670,7 +688,9 @@ namespace CavesOfOoo.Core
                 var source = entity.GetPart<TileStateSourcePart>();
                 if (source != null && source.CoatingTurns > 0 && !string.IsNullOrEmpty(source.EffectiveCoating) && source.EffectiveCoating != liquidId) return false;
             }
-            var coatings = zone.TileState.Get(x, y)?.Coatings;
+            // The tile coating grid belongs to the ground beneath the bank.
+            if (cell.Level == WalkLevel.Upper) return true;
+            var coatings = zone.TileState.Get(cell.X, cell.Y)?.Coatings;
             return coatings == null || !coatings.Any(c => c.Turns > 0 && c.Id != liquidId);
         }
     }

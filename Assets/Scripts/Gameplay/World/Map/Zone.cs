@@ -499,10 +499,10 @@ namespace CavesOfOoo.Core
         private bool PlaceEntity(Entity entity,Cell cell)
         {
             int x=cell.X,y=cell.Y;
-            if ((HasMossreach || HasSporewalk || HasSpringwell || HasHeadgate || HasBellflower || HasStubble || HasLoamyard || (HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf) &&
+            if ((HasMossreach || HasSporewalk || HasSpringwell || HasHeadgate || HasBellflower || HasStubble || HasWillowbank || HasLoamyard || (HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf) &&
                 (entity.BlueprintName is "Sand" or "DuneCrest")) &&
                 GetEntityCell(entity)?.IsFoundation==true) return false;
-            if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>()) return false;
+            if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>() && !IsBankPool(entity,cell)) return false;
             if (surfaceAccess!=null && !KeepsSurfaceAccess(cell,entity)) return false;
             if (entity.SpatialZone != null && entity.SpatialZone != this) return false;
             bool hasFootprint = entity.HasPart<SpatialFootprintPart>();
@@ -571,7 +571,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool RemoveEntity(Entity entity)
         {
-            if ((HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf || HasMossreach || HasSporewalk || HasSpringwell || HasHeadgate || HasBellflower || HasStubble || HasLoamyard) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
+            if ((HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf || HasMossreach || HasSporewalk || HasSpringwell || HasHeadgate || HasBellflower || HasStubble || HasWillowbank || HasLoamyard) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
             // Un-project first: the cell lookup still works here.
             UnprojectPool(entity);
             if (_entityCells.TryGetValue(entity, out Cell cell))
@@ -866,7 +866,7 @@ namespace CavesOfOoo.Core
                         if (prior.Level!=cell.Level) throw new System.IO.InvalidDataException("An entity occupies both floors in "+ZoneID);
                         continue;
                     }
-                    if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>())
+                    if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>() && !IsBankPool(entity,cell))
                         throw new System.IO.InvalidDataException("Pool on an unsupported floor in "+ZoneID);
                     firstAnchors.Add(entity,cell);
                     var shape=entity.GetPart<SpatialFootprintPart>();
@@ -933,7 +933,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         private void ProjectPool(Entity entity, Cell cell)
         {
-            if (entity == null || cell == null) return;
+            if (entity == null || cell == null || cell.Level!=WalkLevel.Ground) return;
             var pool = entity.GetPart<LiquidPoolPart>();
             if (pool == null || string.IsNullOrEmpty(pool.LiquidId)) return;
             var film = entity.GetPart<FiniteLiquidFilmPart>();
@@ -953,7 +953,7 @@ namespace CavesOfOoo.Core
             if (entity == null) return;
             var pool = entity.GetPart<LiquidPoolPart>();
             var anchor = GetEntityCell(entity);
-            if (pool == null || string.IsNullOrEmpty(pool.LiquidId) || anchor == null) return;
+            if (pool == null || string.IsNullOrEmpty(pool.LiquidId) || anchor == null || anchor.Level!=WalkLevel.Ground) return;
             // During dynamic attachment the new part is already on the entity,
             // but the committed old body is still its single canonical cell.
             // Registered shapes use the spatial index's previous offsets even

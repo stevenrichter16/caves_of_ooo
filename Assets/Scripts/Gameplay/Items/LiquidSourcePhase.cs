@@ -17,7 +17,7 @@ namespace CavesOfOoo.Core
             var heat = source.GetPart<ThermalPart>();
             if (heat != null && (!WorldResourceActions.Finite(heat.Temperature) || !WorldResourceActions.Finite(heat.FreezeTemperature)
                 || heat.Temperature <= heat.FreezeTemperature)) return false;
-            foreach (var occupied in zone.GetOccupiedCells(source)) if (zone.TileState.HasCoating(occupied.X, occupied.Y, "ice")) return false;
+            foreach (var occupied in zone.GetOccupiedCells(source)) if (occupied.Level==WalkLevel.Ground && zone.TileState.HasCoating(occupied.X, occupied.Y, "ice")) return false;
             return true;
         }
     }

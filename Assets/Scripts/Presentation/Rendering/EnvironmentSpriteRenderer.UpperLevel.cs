@@ -34,7 +34,7 @@ namespace CavesOfOoo.Rendering
         private void DisposeUpperFloor()
         {
             if (upperZone==null) return;
-            foreach (var layer in new[]{masonry,streetSteps,upperObjects,upperLids,upperShadows})
+            foreach (var layer in new[]{masonry,streetSteps,upperObjects,upperLids,upperShadows,cascadeLayer})
             {
                 if (!layer) continue;
                 layer.gameObject.SetActive(false);
@@ -43,6 +43,9 @@ namespace CavesOfOoo.Rendering
             }
             masonry=streetSteps=upperObjects=upperLids=upperShadows=null;
             upperShade=null;
+            cascadeLayer=null;
+            cascade?.Release();
+            cascade=null;
             upperArt?.Dispose();
             upperArt=null;
             cutaway=false;
@@ -61,6 +64,7 @@ namespace CavesOfOoo.Rendering
                 && plan.TrySupport(sight.X,sight.Y,out var here) && here==UpperSupport.Span) open=true;
             float night=PeatWorksRelief.LightStep(WorldClock.CurrentTick)/(float)PeatWorksRelief.DuskSteps;
             Color sky=Color.Lerp(Color.white,new Color(.40f,.51f,.65f),night);
+            PaintCascade(sky);
             // Marsh night is cool teal. Match the lower turf without
             // rebuilding the sheet or washing out the people standing on it.
             bool rim=upperZone.HasPeatRim && night>0;
@@ -114,7 +118,7 @@ namespace CavesOfOoo.Rendering
                 {
                     // This yard has separate tied and empty sacks. The common
                     // bag frame would hide changes to the actual contents.
-                    tile=(upperZone.HasHeadgate || upperZone.HasBellflower || upperZone.HasStubble) && owner.BlueprintName=="Sack"
+                    tile=(upperZone.HasHeadgate || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
                         ? upperArt.Item(owner) : _peatWorks?.UpperBody(owner);
                     if (!tile && owner.HasTag("Creature") && _flatPixelGreybox!=null &&
                         _flatPixelGreybox.TryGetPresentationSubjectSprite(upperZone,owner,x,y,out var sprite,out _))
@@ -158,7 +162,7 @@ namespace CavesOfOoo.Rendering
         private Entity UpperOwner(Cell deck)
         {
             var owner=deck.GetTopVisibleObject();
-            if (owner==null || upperZone.LevelOf(owner)!=deck.Level ||
+            if (owner==null || owner==upperZone.BankPool || upperZone.LevelOf(owner)!=deck.Level ||
                 SpatialQuery.DistanceToCell(upperZone,owner,deck.X,deck.Y)!=0) return null;
             if (owner.HasTag("Creature") || owner.HasTag("Player")) return owner;
             if (!owner.HasTag("Item") && !owner.HasTag("Corpse") &&

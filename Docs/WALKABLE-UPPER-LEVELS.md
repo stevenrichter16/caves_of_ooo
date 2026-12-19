@@ -33,6 +33,10 @@ For every rise, name who uses it and what changes if the ground is flat. A usefu
 
 **One block high, everywhere.** The only positions are on the ground and one block above it. A staircase always joins the ground to that single upper height. Never stack platforms or run stairs from one top to a higher top. When a chunk would benefit from more high ground, redesign the layout to fit separate platforms with a stretch of ordinary ground between them. Verify each platform independently for access, use and return after population and Continue.
 
+**Follow the terrain.** A bank can run the length of a field, turn around a grove or take up most of a chunk. Give a small isolated rise a reason for its separation. Prefer a hillside that follows an existing route, a working yard or a shoreline. Look at each variation separately. Keep enough usable low ground to get around the bank.
+
+Water may occupy the top. Where an exposed lip meets a lower body of water, give the landing its own splash and outward ripples. Animate the visible current while standing still. Change the water supply only through play. Check the case where one end is out of sight, frozen, contaminated or empty.
+
 ## Pursuit • the Old Road
 
 [Watch the chase and compare the two floors](Verification/WorldVisualPass/Pursuit/README.md). Press **L** to look at the current floor, then **Tab** where the road and deck are both visible. The cursor and Focus panel switch together. Enter cannot reach through the floor. The snake can leave the road, climb a stair and fight on the deck. The road remains a separate way through.
@@ -177,9 +181,15 @@ Every exposed side should read as a slope at normal zoom, including the back edg
 
 At the last gate, climb from the side to the provisions and leave through the gap in the hedge. On the thorn island, the return trail meets a longer bank with a crate. The berry bush can sit on a second low rise with two stairs of its own. The shrine, work party and live hedge screens remain on the lower level. The cut straw follows the old furrows and has no new harvest. [Compare the slopes and walks](Verification/WorldVisualPass/Stubble/README.md).
 
+## Willowbank · River Meadow
+
+[See the river walk and both layouts](Verification/WorldVisualPass/Willowbank/README.md). On fresh visits, follow the reed bend up to the berries or the old trail to the strongbox. At the paired inlets, the offering stone is up the steps. A wounded scribe can take the same route. The dry cargo walk has a separate way down. Each bank has two flights.
+
+The high pool has six drams. One flows over the lip every twelve player turns in the active zone and becomes available in the plunge pool below. Collect it at either end with a flask. An empty upper pool stops flowing. The permanent river surface itself grants no refills. Cold or a mixture can stop the flow. The lower wet terrain and its original bank draw point remain independent. This first crossing handles water over a single south-facing lip into a permanent river. Other liquids and free pouring above ground remain open work.
+
 ## Next playable places
 
-1. **River Meadow in the Spread.** Compare the reed bend at (8,6) and the paired inlets at (11,6). Try a useful dry rise by the strongbox or near the shrine. Preserve access to both draw points, the lower path and level shores. Leave the inlet tips open.
-2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
+1. **Cascade Gorge in the Stump.** Follow the long shoulder of the gorge. Compare a broad working bank and a separate reach for water-dependent life. Prove the return from the spray, a dry bypass and an unobstructed descent. Keep protected entries intact.
+2. **Other variations.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) through the remaining surface types and revisit single or isolated rises throughout the other biomes. Redesign the whole variation where useful. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

@@ -175,8 +175,10 @@ namespace CavesOfOoo.Rendering
         internal static bool OrdinaryGrass(Entity owner)
         {
             if (!PlainTerrain(owner) || ForeignMeaning(owner) || !owner.HasTag("Vegetation") || !owner.HasTag("Plantable")
-                || owner.HasPart<MaterialPart>() || owner.HasPart<ThermalPart>() || owner.HasPart<DestructiblePart>()
-                || owner.HasPart<LiquidPoolPart>()) return false;
+                || owner.HasPart<MaterialPart>() || owner.HasPart<ThermalPart>() || owner.HasPart<DestructiblePart>()) return false;
+            // LiveReach still requires disclosed, permanent, unmixed water.
+            if (owner.HasPart<LiquidPoolPart>())
+                return owner.SpatialZone?.IsSpillReceiver(owner) == true;
             var render = Owned<RenderPart>(owner);
             return render.RenderString == "." && render.ColorString == "&g" && render.BackgroundColor == "^g"
                 && render.RenderLayer == 0 && render.GlyphVariants == "...,.'`";

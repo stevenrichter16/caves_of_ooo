@@ -18,6 +18,7 @@ namespace CavesOfOoo.Core
     {
         public int SafeX;
         public int SafeY;
+        public WalkLevel SafeLevel = WalkLevel.Ground;
         public int MaxTurns;
 
         /// <summary>When true, the goal finishes as soon as HP is back above FleeThreshold.</summary>
@@ -37,7 +38,7 @@ namespace CavesOfOoo.Core
         {
             if (Age > MaxTurns) return true;
             var pos = CurrentZone?.GetEntityPosition(ParentEntity) ?? (-1, -1);
-            if (pos.x == SafeX && pos.y == SafeY) return true;
+            if (pos.x == SafeX && pos.y == SafeY && CurrentZone?.LevelOf(ParentEntity)==SafeLevel) return true;
             if (EndWhenNotFleeing && ParentBrain != null && !ShouldFlee()) return true;
             return false;
         }
@@ -60,6 +61,15 @@ namespace CavesOfOoo.Core
 
             // Delegate the actual path-following to MoveToGoal so we get A* + greedy fallback.
             // The child runs immediately via the Brain's child-chain execution.
+            if (SafeLevel==WalkLevel.Upper || CurrentZone.LevelOf(ParentEntity)==WalkLevel.Upper)
+            {
+                // A retreat is to the shrine square itself, never a melee
+                // contact or the matching coordinates under a raised site.
+                if (!FindPath.PursuitStep(CurrentZone,ParentEntity,null,SafeX,SafeY,SafeLevel,out var step)
+                    || !MovementSystem.TryMoveDetailed(ParentEntity,CurrentZone,step.dx,step.dy).Moved)
+                    FailToParent();
+                return;
+            }
             PushChildGoal(new MoveToGoal(SafeX, SafeY, MaxTurns));
         }
 

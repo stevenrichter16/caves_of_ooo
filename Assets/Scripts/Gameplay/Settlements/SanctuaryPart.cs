@@ -39,9 +39,15 @@ namespace CavesOfOoo.Core
         int IDescribeState.Order => 40;
         string IDescribeState.DescribeState(DescribeContext context)
             => context != null && context.Owner == ParentEntity
-                && CellStatusReadout.IsDisclosedCell(context.Zone, context.Cell)
+                && Disclosed(context.Zone,context.Cell)
                 && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell)
                 ? $"An offering costs {DonationCost} drams. {Benefit}" : null;
+
+        // Use the shared fog footprint for visibility, then check the
+        // physical owner and the actor on their real floor.
+        static bool Disclosed(Zone zone,Cell cell) => cell!=null && zone!=null
+            && zone.GetCell(cell.X,cell.Y,cell.Level)==cell
+            && CellStatusReadout.IsDisclosedCell(zone,zone.GetCell(cell.X,cell.Y));
 
         private static string Shortfall(Entity actor)
         {
@@ -60,7 +66,7 @@ namespace CavesOfOoo.Core
                 var viewer = e.GetParameter<Entity>("Actor");
                 var zone = viewer?.SpatialZone;
                 var cell = zone?.GetEntityCell(ParentEntity);
-                bool local = InReach(viewer, zone) && CellStatusReadout.IsDisclosedCell(zone, cell)
+                bool local = InReach(viewer, zone) && Disclosed(zone,cell)
                     && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
                 if (local && TradeSystem.GetDrams(viewer) < DonationCost)
                     actions?.AddDisabled("Donate", Price, "offering-cost", Shortfall(viewer) + " " + Benefit, 'o', 20);

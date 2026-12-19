@@ -37,6 +37,7 @@ namespace CavesOfOoo.Core
                 ||!manifest.TryGetGenerationEntry(manager,z,out var entry)||!Eligible(entry)||entry.Topology!=p.Topology)return true;
             completed=p;
             p.River.Walk(z,p);
+            z.PendingWillowbank=p;
             return true;
         }
 

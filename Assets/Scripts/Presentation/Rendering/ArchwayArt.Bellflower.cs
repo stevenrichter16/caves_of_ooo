@@ -6,7 +6,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class ArchwayArt
     {
-        const int BellFrames=6;
+        const int BellFrames=6, RiverFrames=11;
         readonly Tile[] meadowIcons;
 
         Tile MeadowItem(Entity e)
@@ -18,6 +18,10 @@ namespace CavesOfOoo.Rendering
                 case "Signpost": return meadowIcons[2];
                 case "BerryBush": return meadowIcons[3];
                 case "Sack": return meadowIcons[Full() ? 4 : 5];
+                case "RiverShrine" when meadowIcons.Length==RiverFrames: return meadowIcons[6];
+                case "Reeds" when meadowIcons.Length==RiverFrames: return meadowIcons[7];
+                case "StrongBox" when meadowIcons.Length==RiverFrames:
+                    return meadowIcons[e.GetPart<LockPart>()?.IsLocked==true ? 8 : Full() ? 9 : 10];
                 default:return null;
             }
         }
@@ -30,6 +34,9 @@ namespace CavesOfOoo.Rendering
                 => DrawGrassBank(plan,x,y,lilac,-1);
             internal void DrawStubble(UpperLevelLayout plan,int x,int y,int soil)
                 => DrawGrassBank(plan,x,y,false,soil);
+
+            internal void DrawWillowBank(UpperLevelLayout plan,int x,int y)
+                => DrawGrassBank(plan,x,y,false,-2);
 
             void DrawGrassBank(UpperLevelLayout plan,int x,int y,bool lilac,int soil)
             {
@@ -60,7 +67,15 @@ namespace CavesOfOoo.Rendering
                             Dot(i-1,j,0x86a941);
                             c=0x7c9932;
                         }
-                        if(soil>=0)
+                        if(soil==-2)
+                        {
+                            // Water-worn gravel and low sedge on the broad
+                            // patches. Leave tread entries and edge lights free.
+                            if(patch%4==0) c=n%8==0 ? 0x638735 : 0x507c2c;
+                            if(n%47==0) c=0x75953c;
+                            if(patch%9==1 && (u/2+v*3)%13==0) c=n%4==0 ? 0xb0ad78 : 0x878e52;
+                        }
+                        else if(soil>=0)
                         {
                             // Keep cut rows parallel to the field below. The
                             // trampled apron has only a few loose wisps.
@@ -117,7 +132,18 @@ namespace CavesOfOoo.Rendering
                     if(!steps && d>1 && Fleck(u/3,y)%7==0)
                         Fill(i,lip-fringe-2,1,fringe, i%2==0 ? 0x6f8b20 : 0x405719);
                 }
-                if(soil<0 && !steps && front && !l && !r && Fleck(x,y)%3!=0)
+                if(soil==-2 && !steps && front && !l && !r && Fleck(x,y)%3!=0)
+                {
+                    int a=3+Fleck(x,y)%7;
+                    for(int k=0;k<3;k++)
+                    {
+                        int stem=a+k*2,h=3+Fleck(x*3+k,y)%4;
+                        Fill(stem,Lift+1,1,h,0x516728);
+                        Fill(stem-1,Lift+3,1,h-2,0x92ae47);
+                        Fill(stem,Lift+h,1,2,0xd7c47b);
+                    }
+                }
+                if(soil==-1 && !steps && front && !l && !r && Fleck(x,y)%3!=0)
                 {
                     int a=3+Fleck(x,y)%7;
                     MeadowBell(a,Lift+3,lilac);
@@ -189,6 +215,9 @@ namespace CavesOfOoo.Rendering
                         return;
                     case 3: BerryBriar();return;
                     case 4:case 5:Hessian(frame==4);return;
+                    case 6: OfferingStone();return;
+                    case 7: RiverRushes();return;
+                    case 8:case 9:case 10: RiverChest(frame);return;
                 }
             }
         }

@@ -12,10 +12,10 @@ namespace CavesOfOoo.Core
         /// are supported; they need not be the subject's anchor cell.</summary>
         public static AnnouncementDocument BuildWorld(Entity target,Zone zone,Cell cell,Entity viewer=null)
         {
-            if(!VisibleOwner(target,zone,cell))return null;
+            if(!VisibleOwner(target,zone,cell) || !SameFloor(viewer,zone,cell))return null;
             var examinable=target.GetPart<ExaminablePart>();
             var document=Build(target,zone,cell,viewer);
-            return VisibleOwner(target,zone,cell)&&ReferenceEquals(examinable,target.GetPart<ExaminablePart>())?document:null;
+            return VisibleOwner(target,zone,cell)&&SameFloor(viewer,zone,cell)&&ReferenceEquals(examinable,target.GetPart<ExaminablePart>())?document:null;
         }
 
         /// <summary>Requires the actual carried/equipped subject and its current owning viewer.
@@ -56,25 +56,29 @@ namespace CavesOfOoo.Core
             if(document.SubjectZone==null)
                 return document.SubjectCell==null&&Owned(document.Subject,document.SubjectViewer);
             if(document.SubjectViewer!=null&&!PresentViewer(document.SubjectViewer,document.SubjectZone))return false;
-            return VisibleOwner(document.Subject,document.SubjectZone,document.SubjectCell);
+            return VisibleOwner(document.Subject,document.SubjectZone,document.SubjectCell)
+                && SameFloor(document.SubjectViewer,document.SubjectZone,document.SubjectCell);
         }
+
+        static bool SameFloor(Entity viewer,Zone zone,Cell cell)
+            => viewer==null || zone.UpperLayout==null || zone.GetEntityCell(viewer)?.Level==cell.Level;
 
         static bool PresentViewer(Entity viewer,Zone zone)
         {
             if(viewer==null||zone==null)return false;
             var cell=zone.GetEntityCell(viewer);var physical=viewer.GetPart<PhysicsPart>();
             return viewer.SpatialZone==zone&&cell?.ParentZone==zone
-                &&zone.GetCell(cell.X,cell.Y)==cell&&cell.Objects.Contains(viewer)
+                &&zone.GetCell(cell.X,cell.Y,cell.Level)==cell&&cell.Objects.Contains(viewer)
                 &&physical?.ParentEntity==viewer&&physical.InInventory==null&&physical.Equipped==null;
         }
 
         static bool VisibleOwner(Entity target,Zone zone,Cell cell)
         {
             if(target==null||zone==null||cell==null||string.IsNullOrEmpty(target.ID)
-                ||cell.ParentZone!=zone||zone.GetCell(cell.X,cell.Y)!=cell||!cell.Explored||!cell.IsVisible
+                ||cell.ParentZone!=zone||zone.GetCell(cell.X,cell.Y,cell.Level)!=cell||!cell.Explored||!cell.IsVisible
                 ||target.SpatialZone!=zone||!cell.Occupants.Contains(target))return false;
             var anchor=zone.GetEntityCell(target);var render=target.GetPart<RenderPart>();var physical=target.GetPart<PhysicsPart>();
-            return anchor?.ParentZone==zone&&zone.GetCell(anchor.X,anchor.Y)==anchor&&anchor.Objects.Contains(target)
+            return anchor?.ParentZone==zone&&anchor.Level==cell.Level&&zone.GetCell(anchor.X,anchor.Y,anchor.Level)==anchor&&anchor.Objects.Contains(target)
                 &&render?.ParentEntity==target&&render.Visible&&physical?.ParentEntity==target
                 &&physical.InInventory==null&&physical.Equipped==null
                 &&target.GetPart<ExaminablePart>()?.ParentEntity==target&&ValidStack(target);

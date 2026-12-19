@@ -51,7 +51,10 @@ namespace CavesOfOoo.Tests
             foreach(var bank in banks)
             {
                 if(z.TileState.Get(bank.X,bank.Y) is { IsEmpty:false })continue;
-                Assert.True(z.AddEntity(actor,bank.X,bank.Y));
+                var stance=bank.IsFoundation ? z.GetCell(bank.X,bank.Y,WalkLevel.Upper) : bank;
+                Assert.NotNull(stance);
+                stance.IsVisible=stance.Explored=true;
+                Assert.True(z.AddEntity(actor,stance.X,stance.Y,stance.Level));
                 var ev=GameEvent.New("GetInventoryActions");
                 try
                 {
@@ -202,8 +205,18 @@ namespace CavesOfOoo.Tests
                     ends++;
                     bool destination=x==2&&y==original.WestY||x==Zone.Width-3&&y==original.EastY;
                     for(int u=x-1;u<=x+1;u++)for(int v=y-1;v<=y+1;v++)
-                        destination|=z.GetCell(u,v).Objects.Any(e=>e.BlueprintName is "SpreadDrawPoint"
+                    {
+                        var foot=z.GetCell(u,v);
+                        if(z.HasWillowbank && !foot.IsFoundation && z.UpperLayout.TryStair(u,v,out var top))
+                        {
+                            var landing=z.StepDestination(foot,top.x,top.y);
+                            Assert.AreSame(z.GetCell(top.x,top.y,WalkLevel.Upper),landing);
+                            Assert.AreSame(foot,z.StepDestination(landing,u,v));
+                            destination=true;
+                        }
+                        destination|=foot.Objects.Any(e=>e.BlueprintName is "SpreadDrawPoint"
                             or "RiverShrine" or "Sack" or "Crate" or "BerryBush" or "HollowStump" or "StrongBox" or "StairsDown");
+                    }
                     Assert.True(destination,id+" blind end "+x+","+y);
                 }
                 Assert.AreEqual(2,ends,id);

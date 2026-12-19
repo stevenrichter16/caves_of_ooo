@@ -200,8 +200,10 @@ namespace CavesOfOoo.Core
             if(owner?.SpatialZone is not Zone zone || zone.LevelOf(owner)!=WalkLevel.Upper) return;
             if(zone.HasBellflower && owner.BlueprintName=="TokenDish")
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Token dish fill");
-            else if((zone.HasHeadgate || zone.HasBellflower || zone.HasStubble) && owner.BlueprintName=="Sack")
+            else if((zone.HasHeadgate || zone.HasBellflower || zone.HasStubble || zone.HasWillowbank) && owner.BlueprintName=="Sack")
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Sack fill");
+            else if(zone.HasWillowbank && owner.BlueprintName=="StrongBox")
+                ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Strongbox fill");
             else if(zone.HasPeatRim && owner.BlueprintName=="WovenBasket")
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Basket fill");
         }

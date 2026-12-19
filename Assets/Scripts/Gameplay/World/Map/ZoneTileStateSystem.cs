@@ -39,6 +39,7 @@ namespace CavesOfOoo.Core
             PeatShelfPart.Reconcile(zone,WorldClock.CurrentTick);
             FirmMirePart.Reconcile(zone,WorldClock.CurrentTick);
             SeedTerrainSources(zone);
+            zone.AdvanceSpillway();
 
             // P3: react BEFORE decaying. A coating on its last turn
             // should still get its chance — otherwise a puddle you

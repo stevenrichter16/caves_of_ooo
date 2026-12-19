@@ -112,7 +112,8 @@ namespace CavesOfOoo.Core
             // shrine-seeking means "make the pilgrimage to sanctuary," not
             // "abort the moment you feel a little better." Let it run to
             // MaxTurns or until the shrine cell is reached.
-            brain.PushGoal(new FleeLocationGoal(shrineCell.X, shrineCell.Y, MaxTurns, endWhenNotFleeing: false));
+            brain.PushGoal(new FleeLocationGoal(shrineCell.X, shrineCell.Y, MaxTurns, endWhenNotFleeing: false)
+                { SafeLevel=shrineCell.Level });
             return false; // consumed — suppress AISelfPreservation's fallback
         }
 
