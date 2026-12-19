@@ -115,7 +115,8 @@ namespace CavesOfOoo.Rendering
         }
 
         private static bool GroveProp(Entity owner)
-            => owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner);
+            => owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner)
+                || owner.BlueprintName=="HollowLog" && PlainForm(owner,"=") && owner.HasPart<ContainerPart>();
 
         // Respect the same visible, topmost remnant as the foreground and the
         // examiner. A covered row and a never-seen row both end the strand.
@@ -140,6 +141,8 @@ namespace CavesOfOoo.Rendering
             int v=(Pattern(x,y/3)+3*y)%8;
             switch(owner.BlueprintName)
             {
+                case "HollowLog" when GroveProp(owner) && HasMarshGrass(zone,owner):
+                    return PeatWorksPalette.ChoirLog;
                 case "VineWall":
                     return VineFrame(zone,x,y,owner)-PeatWorksPalette.Hurdle+PeatWorksPalette.Briar;
                 case "Bush":

@@ -3,16 +3,17 @@ using System.Linq;
 using CavesOfOoo.Core;
 using NUnit.Framework;
 
+using static CavesOfOoo.Tests.GroveRoutes;
+
 namespace CavesOfOoo.Tests
 {
-    public class MossreachTests
+    internal static class GroveRoutes
     {
-        const string Home="Overworld.7.3.0";
-        static readonly (int dx,int dy)[] Steps={(0,1),(0,-1),(1,0),(-1,0)};
+        internal static readonly (int dx,int dy)[] Steps={(0,1),(0,-1),(1,0),(-1,0)};
 
         // A swim is not a successful return. Check the lower road separately
         // so the test cannot silently use the very feature under test.
-        static HashSet<Cell> Dry(Zone z,Cell start,bool groundOnly)
+        internal static HashSet<Cell> Dry(Zone z,Cell start,bool groundOnly)
         {
             var visited=new HashSet<Cell>{start};
             var queue=new Queue<Cell>();
@@ -33,9 +34,13 @@ namespace CavesOfOoo.Tests
         }
 
 
-        static Cell[] Feet(Zone z) => z.Cells.Cast<Cell>()
+        internal static Cell[] Feet(Zone z) => z.Cells.Cast<Cell>()
             .Where(c=>!c.IsFoundation && z.UpperLayout.TryStair(c.X,c.Y,out _)).ToArray();
+    }
 
+    public class MossreachTests
+    {
+        const string Home="Overworld.7.3.0";
         static void Access(Zone z,int seed)
         {
             string id=z.ZoneID;

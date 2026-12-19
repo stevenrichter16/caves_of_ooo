@@ -101,7 +101,7 @@ namespace CavesOfOoo.Core
                 source, zone);
         }
 
-        private static void TryApplyBleeding(Entity defender, Entity source, Zone zone, Random rng, int chance)
+        internal static void TryApplyBleeding(Entity defender, Entity source, Zone zone, Random rng, int chance)
         {
             int roll = rng.Next(100);
             bool fired = roll < chance;
@@ -112,7 +112,7 @@ namespace CavesOfOoo.Core
                 source, zone);
         }
 
-        private static void TryApplyConfused(Entity defender, Entity source, Zone zone, Random rng, int chance)
+        internal static void TryApplyConfused(Entity defender, Entity source, Zone zone, Random rng, int chance)
         {
             int roll = rng.Next(100);
             bool fired = roll < chance;

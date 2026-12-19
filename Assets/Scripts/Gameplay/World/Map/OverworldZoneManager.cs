@@ -1342,6 +1342,7 @@ namespace CavesOfOoo.Core
                 if (zone.PendingPortico!=null) zone.FinishPortico(Factory);
                 if (zone.PendingSaltPan!=null) zone.FinishSaltPan();
                 if (zone.PendingFen!=null) zone.FinishMossreach();
+                if (zone.PendingWall!=null) zone.FinishSporewalk();
                 if (zone.PendingLens!=null) zone.FinishStrandline(Factory);
             }
             return accepted;

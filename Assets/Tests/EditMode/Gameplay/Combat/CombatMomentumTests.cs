@@ -182,6 +182,109 @@ namespace CavesOfOoo.Tests
             public override int Next(int maxValue) => Math.Min(value, maxValue - 1);
         }
 
+        // Stable accuracy and penetration dice, with a separate probe for
+        // percentage rolls. No fixture-specific path inside the throw command.
+        sealed class ThrowRoll : Random
+        {
+            readonly int percent;
+            readonly bool miss;
+            public int Checks;
+            public ThrowRoll(int percent, bool miss = false) { this.percent = percent; this.miss = miss; }
+            public override int Next(int min, int max) => miss ? min : Math.Clamp(6, min, max - 1);
+            public override int Next(int max)
+            {
+                if (max == 100) Checks++;
+                return Math.Min(percent, max - 1);
+            }
+        }
+
+        void Hurl(Entity item, Random rng)
+        {
+            var result = InventorySystem.ExecuteCommand(new ThrowItemCommand(item, 11, 10, rng), Actor, Zone);
+            Assert.True(result.Success);
+            Assert.NotNull(Zone.GetEntityCell(item), "Recover the physical projectile after impact.");
+        }
+
+        [TestCase("SillBankGravel", 14, true, false)]
+        [TestCase("SillBankGravel", 15, false, false)]
+        [TestCase("ChoirIron", 14, true, false)]
+        [TestCase("MuteStone", 14, true, false)]
+        [TestCase("GlowQuartz", 24, false, true)]
+        [TestCase("GlowQuartz", 25, false, false)]
+        [TestCase("SpurgrassSpine", 24, false, true)]
+        [TestCase("DriedMeat", 0, false, false)]
+        public void LooseAmmunitionUsesItsOwnImpact(string name, int roll, bool confuse, bool bleed)
+        {
+            var t = Target();
+            Hurl(Carry(name), new ThrowRoll(roll));
+            Assert.Less(t.GetStatValue("Hitpoints"), 500);
+            var effects = t.GetPart<StatusEffectsPart>();
+            Assert.AreEqual(confuse, effects.HasEffect<ConfusedEffect>());
+            Assert.AreEqual(bleed, effects.HasEffect<BleedingEffect>());
+            Assert.False(effects.HasEffect<StunnedEffect>());
+            Assert.AreEqual(10, Read(D.Ranged));
+            Assert.Zero(Read(D.Melee));
+        }
+
+        [TestCase("IronSpikeComponent", 14, true)]
+        [TestCase("IronSpikeComponent", 15, false)]
+        [TestCase("Spear", 14, true)]
+        [TestCase("LoanerSpear", 14, true)]
+        [TestCase("EmberSpear", 14, true)]
+        [TestCase("Dagger", 0, false)]
+        public void ArmorBypassIsForOneProjectileOnly(string name, int roll, bool bypass)
+        {
+            var t = Target();
+            t.AddPart(new ArmorPart { AV = 100 });
+            Hurl(Carry(name), new ThrowRoll(roll));
+            int hp = t.GetStatValue("Hitpoints");
+            Assert.AreEqual(bypass, hp < 500);
+            Assert.AreEqual(100, CombatSystem.GetAV(t));
+            Hurl(Carry("Dagger"), new ThrowRoll(0));
+            Assert.AreEqual(hp, t.GetStatValue("Hitpoints"));
+        }
+
+        [TestCase("SillBankGravel", 15)]
+        [TestCase("GlowQuartz", 25)]
+        [TestCase("IronSpikeComponent", 15)]
+        public void AmmunitionRollsUsePriorRangedClassPoints(string name, int roll)
+        {
+            var t = Target();
+            if (name == "IronSpikeComponent") t.AddPart(new ArmorPart { AV = 100 });
+            Practice(t, null, 2, true);
+            bool Proc() => name == "IronSpikeComponent" ? t.GetStatValue("Hitpoints") < 500
+                : t.GetPart<StatusEffectsPart>().HasEffect<ConfusedEffect>()
+                    || t.GetPart<StatusEffectsPart>().HasEffect<BleedingEffect>();
+            Hurl(Carry(name), new ThrowRoll(roll));
+            Assert.False(Proc());
+            Assert.AreEqual(30, Read(D.Ranged, F.Improvised));
+            Hurl(Carry(name), new ThrowRoll(roll));
+            Assert.True(Proc());
+        }
+
+        [TestCase("IronSpikeComponent", true)]
+        [TestCase("SillBankGravel", false)]
+        [TestCase("GlowQuartz", true)]
+        public void NoImpactOnMissOrFullArmorStop(string name, bool miss)
+        {
+            var t = Target();
+            t.AddPart(new ArmorPart { AV = 100 });
+            var rolls = new ThrowRoll(0, miss);
+            Hurl(Carry(name), rolls);
+            Assert.Zero(rolls.Checks);
+            Assert.AreEqual(500, t.GetStatValue("Hitpoints"));
+        }
+
+        [TestCase("SillBankGravel", "15% base chance to confuse")]
+        [TestCase("SpurgrassSpine", "25% base chance to cause bleeding")]
+        [TestCase("Spear", "15% base chance to ignore armor")]
+        public void ExamineExplainsTheThrowWithoutPracticing(string name, string clue)
+        {
+            Assert.True(ItemExamineService.TryDescribeDetails(Carry(name), out var text));
+            StringAssert.Contains(clue, text);
+            Assert.Zero(Read(D.Ranged));
+        }
+
         [Test] public void OnlyPreviousPracticeBoostsRollsAtExactBoundaries()
         {
             var t = Target();

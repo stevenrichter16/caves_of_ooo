@@ -29,6 +29,7 @@
       "Name": "SillBankGravel",
       "Inherits": "Item",
       "Parts": [
+        { "Name": "Handling", "Params": [] },
         { "Name": "Render", "Params": [{ "Key": "DisplayName", "Value": "bank gravel" },{ "Key": "RenderString", "Value": "%" },{ "Key": "ColorString", "Value": "&w" },{ "Key": "RenderLayer", "Value": "5" }] },
         { "Name": "Physics", "Params": [{ "Key": "Takeable", "Value": "true" },{ "Key": "Solid", "Value": "false" },{ "Key": "Weight", "Value": "2" },{ "Key": "Category", "Value": "Materials" }] },
         { "Name": "Stacker", "Params": [{ "Key": "StackCount", "Value": "1" },{ "Key": "MaxStack", "Value": "20" }] },
@@ -5821,6 +5822,7 @@
       "Name": "IronSpikeComponent",
       "Inherits": "WeaponComponentItem",
       "Parts": [
+        { "Name": "Handling", "Params": [] },
         {
           "Name": "Render",
           "Params": [
@@ -32417,6 +32419,7 @@
       "Name": "ChoirIron",
       "Inherits": "Item",
       "Parts": [
+        { "Name": "Handling", "Params": [] },
         {
           "Name": "Render",
           "Params": [
@@ -32976,6 +32979,7 @@
       "Name": "GlowQuartz",
       "Inherits": "Item",
       "Parts": [
+        { "Name": "Handling", "Params": [] },
         {
           "Name": "Render",
           "Params": [
@@ -41205,6 +41209,7 @@
       "Name": "MuteStone",
       "Inherits": "Item",
       "Parts": [
+        { "Name": "Handling", "Params": [] },
         { "Name": "Render", "Params": [
           { "Key": "DisplayName", "Value": "mute-stone" },
           { "Key": "RenderString", "Value": "*" },

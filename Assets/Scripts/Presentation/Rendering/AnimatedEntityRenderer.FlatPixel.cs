@@ -367,7 +367,7 @@ namespace CavesOfOoo.Rendering
                         // The last rise clears the lip and steps into the
                         // landing. Scale to the actual remaining distance
                         // when the next command interrupts an earlier step.
-                        const float pitch=9;
+                        const float pitch=6;
                         float run=pitch*(count-1);
                         float height=(high.y-low.y)*PixelsPerWorldUnit;
                         float scale=Mathf.Min(1,height/(run+1));

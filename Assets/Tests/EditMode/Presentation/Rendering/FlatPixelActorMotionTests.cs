@@ -205,12 +205,13 @@ namespace CavesOfOoo.Tests
             }
         }
         [Test]
-        public void FrontStepsFlareAtTheBaseButSideStepsStayInsideTheirColumn()
+        public void CutStepsStayInsideTheirColumnOnEveryFace()
         {
             var z=new Zone("Overworld.7.3.0");
             var plan=new UpperLevelLayout();
             Assert.True(plan.TryAddSurface(8,8,UpperSupport.Solid));
             Assert.True(plan.TryAddSurface(9,8,UpperSupport.Solid));
+            Assert.True(plan.TryAddSurface(7,8,UpperSupport.Solid));
             Assert.True(plan.TryAddStair(8,9,8,8));
             Assert.True(plan.TryAddStair(10,8,9,8));
             Assert.True(z.TryInstallUpperLevel(plan));
@@ -218,14 +219,20 @@ namespace CavesOfOoo.Tests
             using var art=(IDisposable)Activator.CreateInstance(type,I,null,new object[]{z},null);
             var tiles=(Dictionary<(int,int),Tile>)type.GetField("Floor",I).GetValue(art);
             var front=tiles[(8,9)].sprite;
-            Assert.Greater(front.rect.width,tiles[(8,8)].sprite.rect.width);
+            Assert.AreEqual(16,front.rect.width);
+            Assert.AreEqual(front.rect.width,tiles[(8,8)].sprite.rect.width);
             Assert.AreEqual(16,tiles[(10,8)].sprite.rect.width);
             Assert.AreEqual(front.rect.width/2,front.pivot.x);
             Assert.AreEqual(12,front.pivot.y);
             Assert.AreSame(front.texture,tiles[(8,8)].sprite.texture);
+            var cuts=(Dictionary<(int,int),(int stairX,Tile tile)>)type.GetField("Cuts",I).GetValue(art);
+            Assert.AreEqual(1,cuts.Count);
+            Assert.AreEqual(8,cuts[(7,8)].stairX);
+            Assert.AreSame(front.texture,cuts[(7,8)].tile.sprite.texture);
+            Assert.AreNotSame(tiles[(7,8)],cuts[(7,8)].tile);
         }
 
-        [TestCase(1,0,18)][TestCase(-1,0,18)][TestCase(0,-1,11)]
+        [TestCase(1,0,18)][TestCase(-1,0,18)][TestCase(0,-1,20)]
         public void BootsStartOnTheTreadAndClimbFacesTheLanding(int dx,int dy,int inset)
         {
             using var f=new Fixture(map:"Overworld.7.3.0");
@@ -246,7 +253,7 @@ namespace CavesOfOoo.Tests
             if(dy!=0)
             {
                 StringAssert.Contains("Ascent",up.name);
-                Assert.AreEqual(20,(first.y-origin)*16,.01f);
+                Assert.AreEqual(26,(first.y-origin)*16,.01f);
             }
             f.Tick(.30f);
             Assert.AreEqual(26-24*dy,(f.View.position.y-origin)*16,.01f);

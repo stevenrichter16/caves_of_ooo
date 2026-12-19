@@ -77,6 +77,23 @@ namespace CavesOfOoo.Rendering
                     "#db###b#ss#.....",
                     ".#bdbbd#sg......",
                     ".g####sgf.......");
+                // A raised lip of end grain surrounds a dark, broken heart.
+                // Stock stays private until someone actually opens the log.
+                Field(ChoirLog,
+                    "....###.........",
+                    "..##lfg##..##...",
+                    ".#mffgglf##bg#..",
+                    "#lggbclggfgcd#..",
+                    "#gbccbbcfggbg##.",
+                    "#dcbbdbbbccchc#.",
+                    "#bdbbbddchcccbc#",
+                    ".#dbddbchd###dc#",
+                    ".#sdbbdcb####db#",
+                    "..#sddbcb###sdb#",
+                    "...##sdcbdsddc#.",
+                    "....g##dbbcbb#..",
+                    "...lfgg########.",
+                    ".....ggs#..gg...");
                 Field(Bag,
                     "....##..###.....",
                     "....#b##hc#.....",

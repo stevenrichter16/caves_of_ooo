@@ -1,0 +1,49 @@
+using System;
+
+namespace CavesOfOoo.Core
+{
+    /// <summary>Additional properties of the unit in flight. A material keeps its
+    /// original crafting and melee behaviour when it isn't being thrown.</summary>
+    internal readonly struct ThrownImpact
+    {
+        enum Kind { None, Confuse, Bleed, Bypass }
+        readonly Kind kind;
+        readonly int chance;
+
+        ThrownImpact(Kind kind, int chance)
+        {
+            this.kind = kind;
+            this.chance = chance;
+        }
+
+        public static ThrownImpact For(Entity unit) => unit?.BlueprintName switch
+        {
+            "SillBankGravel" or "ChoirIron" or "MuteStone" => new(Kind.Confuse, 15),
+            "GlowQuartz" or "SpurgrassSpine" => new(Kind.Bleed, OnHitClassEffects.CUTTING_BLEED_CHANCE_PERCENT),
+            "IronSpikeComponent" or "Spear" or "LoanerSpear" or "EmberSpear" => new(Kind.Bypass, 15),
+            _ => default
+        };
+
+        public string Description => kind switch
+        {
+            Kind.Confuse => $"Throw · {chance}% base chance to confuse for {OnHitClassEffects.PIERCING_CONFUSE_DURATION} turns on damage.",
+            Kind.Bleed => $"Throw · {chance}% base chance to cause bleeding on damage.",
+            Kind.Bypass => $"Throw · {chance}% base chance to ignore armor on this hit.",
+            _ => null
+        };
+
+        public bool BypassesArmor(int armor, int classPoints, Random rng) =>
+            kind == Kind.Bypass && armor > 0 && rng.Next(100) < CombatMomentum.AfflictionChance(chance, classPoints);
+
+        // Keep the normal damage attributes and weapon hooks intact. Never give
+        // a modified weapon a second roll for an effect it already has by class.
+        public void AfterDamage(Damage damage, int lost, Entity target, Entity source, Zone zone, Random rng)
+        {
+            if (lost <= 0) return;
+            if (kind == Kind.Confuse && !damage.HasAttribute("Piercing"))
+                OnHitClassEffects.TryApplyConfused(target, source, zone, rng, damage.AfflictionChance(chance));
+            if (kind == Kind.Bleed && !damage.HasAttribute("Cutting"))
+                OnHitClassEffects.TryApplyBleeding(target, source, zone, rng, damage.AfflictionChance(chance));
+        }
+    }
+}

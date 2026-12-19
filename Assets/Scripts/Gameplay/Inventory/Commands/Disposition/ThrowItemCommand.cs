@@ -166,7 +166,10 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 if (!view.WithholdResult) MessageLog.Add($"{view.Source} throws {projectile} at {view.Target}, but misses!");
                 return;
             }
-            int raw = GetThrownDamage(actor,unit,target,_rng,ThrowingRules.PenetrationBonusFor(launch,target));
+            var impact = target.HasTag("Creature") && target.GetStatValue("Hitpoints", 0) > 0
+                ? ThrownImpact.For(unit) : default;
+            int raw = GetThrownDamage(actor, unit, target, _rng, ThrowingRules.PenetrationBonusFor(launch,target),
+                impact, momentum.ClassPoints, out bool bypassed);
             if (raw <= 0)
             {
                 if (!view.WithholdResult)
@@ -179,11 +182,13 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (!string.IsNullOrEmpty(weapon?.Attributes)) damage.AddAttributes(weapon.Attributes);
             int before = target.GetStatValue("Hitpoints",0);
             CombatSystem.ApplyThrownDamage(target,damage,actor,zone,
-                view.WithholdResult ? null : $"{view.Source} throws {projectile} at {view.Target}");
+                view.WithholdResult ? null : $"{view.Source} throws {projectile} at {view.Target}"
+                    + (bypassed ? ", slipping past the armor" : ""));
             int after = target.GetStatValue("Hitpoints",0), actual = Math.Max(0,before-after);
             if (after > 0)
             {
                 OnHitClassEffects.Apply(damage,actual,target,actor,zone,_rng);
+                impact.AfterDamage(damage,actual,target,actor,zone,_rng);
                 OnHitWeaponEffects.Apply(weapon,damage,actual,target,actor,zone,_rng);
                 OnHitGasEmit.Apply(weapon,damage,actual,target,actor,zone,_rng);
                 ItemEnhancementDispatch.DispatchOnHit(unit,target,actor,damage,actual,zone,_rng);
@@ -360,7 +365,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
         /// Throw snapshot adds its explicit bonus to both penetration and
         /// its cap; unrelated weapon-family skills remain melee-only.
         /// </summary>
-        private static int GetThrownDamage(Entity actor, Entity item, Entity target, Random rng, int preparationBonus = 0)
+        private static int GetThrownDamage(Entity actor, Entity item, Entity target, Random rng, int preparationBonus,
+            ThrownImpact impact, int classPoints, out bool bypassed)
         {
             var weapon = item?.GetPart<MeleeWeaponPart>();
             string statName = weapon?.Stat ?? "Strength";
@@ -376,7 +382,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
             BodyPart hitPart = targetBody != null ? CombatSystem.SelectHitLocation(targetBody, rng) : null;
             int av = hitPart != null ? CombatSystem.GetPartAV(target, hitPart) : CombatSystem.GetAV(target);
 
-            int penetrations = CombatSystem.RollPenetrations(av, bonus, maxBonus, rng);
+            bypassed = impact.BypassesArmor(av, classPoints, rng);
+            int penetrations = CombatSystem.RollPenetrations(bypassed ? 0 : av, bonus, maxBonus, rng);
 
             // ThrowPenetration diag -- mirrors melee's Penetration diag shape.
             if (Diag.IsChannelEnabled("damage"))
@@ -390,6 +397,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     {
                         weapon = item?.GetDisplayName() ?? "(improvised)",
                         av = av,
+                        bypassed,
                         weaponPenBonus = weaponPenBonus,
                         strMod = strMod,
                         totalBonus = bonus,

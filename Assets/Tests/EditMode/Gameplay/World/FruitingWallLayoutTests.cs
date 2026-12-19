@@ -60,11 +60,15 @@ namespace CavesOfOoo.Tests
                 !z.GetCell(x,y).Objects.Any(e => e.HasPart<TileStateSourcePart>()));
             Assert.True(reach.Contains((plan.NorthX,0)) && reach.Contains((plan.SouthX,Zone.Height-1)) &&
                 reach.Contains((Zone.Width-1,plan.EastY)), label + " unobstructed crossing");
+            var upper = z.UpperLayout==null ? null : GroveRoutes.Dry(z,z.GetCell(0,plan.WestY),false);
             foreach (var log in Find(z,"HollowLog"))
             {
                 Assert.False(plan.IsApproach(log.X,log.Y), label + " log on path");
                 Assert.LessOrEqual(bodies.Min(c => Range(c,log)), 4, label + " log by cover");
-                Assert.True(Steps.Any(d => reach.Contains((log.X+d.x,log.Y+d.y))), label + " log access");
+                if (log.Level==WalkLevel.Upper)
+                    Assert.True(Steps.Any(d => upper.Contains(z.GetCell(log.X+d.x,log.Y+d.y,log.Level))), label + " upper log access");
+                else
+                    Assert.True(Steps.Any(d => reach.Contains((log.X+d.x,log.Y+d.y))), label + " log access");
             }
             var hulks = Find(z,"Mosshulk");
             foreach (var h in hulks)

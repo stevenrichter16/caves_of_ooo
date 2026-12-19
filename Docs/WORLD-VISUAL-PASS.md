@@ -22,16 +22,16 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 ```
    00000000001111111111
    01234567890123456789
-00 gggGggGgSSSSSDDDDdDD
+00 ggggggggSSSSSDDDDdDD
 01 ggTTTggSsSSSSdDDDddd
 02 gTTTTTgSSSSSDDdDdddD
 03 gTTTTTggSSSSSDdDDddD
 04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSsDDDDDD
-06 GGGgGGgSsSSssSSSDDDD
-07 GgGTgGSsssSSsSSDDDDD
-08 gGGGgSSSSSSSSSSDDDDD
-09 OOOGSSSssssSSSSSDDDD
+06 gGGgGggSsSSssSSSDDDD
+07 ggGTggSsssSSsSSDDDDD
+08 gGGggSSSSSSSSSSDDDDD
+09 OOOgSSSssssSSSSSDDDD
 10 OOOOSSSsSSSSSSSSSDDD
 11 OOOOOSSsSSSSSSSSSSSS
 12 OOOOOSSSSSSSSSSSSSSb
@@ -413,3 +413,10 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - Seed 65 (7,3) has two planks over the west fork and a speaking tendril on top. Asked about the Choir, harvested two grove-red, saved, reloaded, crossed and descended the far stairs. Walked over a quiet vent and hit a snake on low ground. At (0,8) one bank rises without a bridge. Matched five other flat arrivals, plus the old flat save at (7,3). Replayed the Beating at (16,14) and (4,15) to check left and right descents.
 - Five seeds gave 12 rises in 35 ordinary Fens. Eleven single banks, one crossing and five cave stairs on raised maps. Both flights and the other voice in the water must stay accessible. Leave the Woven Doll alone. All 138 focused checks passed. Nine hazard presentation failures in a wider run also failed on clean 609a830ff. One skipped measurement. Three eastward steps averaged 375 then 372 writes. Still 2,000 checks per step and the ComputeBuffer warning on quit.
 - First passes cover 22/31 surface types. Sampled 80/400 addresses at seed 65 including 28/43 Grovelands, 24/107 Beating, 12/63 Sodden and 16/142 Spread. The map now includes the six Strandline visits and the four new Fen visits. Fruiting Wall is next.
+
+### December 19 • Sporewalk, Fruiting Wall and recessed stairs
+
+- [Compare timber and stone, walk the stairs and open a raised log](Verification/WorldVisualPass/Sporewalk/README.md). The lower two steps widen into solid cliff where available. Side flights still carry travelers in either direction.
+- Five populated seed sweeps placed a useful shelf at 23 of 55 wilderness walls. All 23 had two working entrances. Keep the ground route through the breakable stand and the log behind it. Reject a shelf that strands a patch of ground, blocks a stair, covers a route or has no usable log.
+- Seed 65 revisited the bends at (7,4) and (7,5). The wider comparison included (3,0), (6,0), (6,1), (0,6), (5,6), (0,7), (5,7), (3,8) and (3,9). Count (6,1) only once. These are camera samples, with on-foot trials at selected sites.
+- Sampled 88/400 addresses, including 36/43 Grovelands, 16/142 Spread, 12/63 Sodden and 24/107 Beating. First passes still cover 22/31 surface types. Spring Grove is the next upper level study. Keep the spring and speakers reachable.

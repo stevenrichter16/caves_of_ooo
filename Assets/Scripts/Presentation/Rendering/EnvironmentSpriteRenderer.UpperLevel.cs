@@ -75,7 +75,8 @@ namespace CavesOfOoo.Rendering
                 var (x,y)=pair.Key;
                 bool span=plan.TrySupport(x,y,out var support) && support==UpperSupport.Span;
                 bool rimBack=!span && y>0 && !plan.TrySupport(x,y-1,out _);
-                if (dirty!=null && !(changed && span) && !(rimBack && dirty.Contains((y-1)*Zone.Width+x)) && !dirty.Contains(y*Zone.Width+x)
+                bool hasCut=upperArt.Cuts.TryGetValue(pair.Key,out var cut);
+                if (dirty!=null && !(hasCut && dirty.Contains(y*Zone.Width+cut.stairX)) && !(changed && span) && !(rimBack && dirty.Contains((y-1)*Zone.Width+x)) && !dirty.Contains(y*Zone.Width+x)
                     && !(clothChanged && upperArt.UnderAwning(x,y))) continue;
                 var baseCell=upperZone.GetCell(x,y);
                 var deck=upperZone.GetCell(x,y,WalkLevel.Upper);
@@ -99,6 +100,8 @@ namespace CavesOfOoo.Rendering
                     FlatPixelGreyboxCatalog.VisibleOwner(upperZone,behind)?.HasTag("Creature")==true)
                     floorTint.a=.62f;
                 var floor=known ? pair.Value : null;
+                if(known && hasCut && upperZone.GetCell(cut.stairX,y,WalkLevel.Upper)?.Explored==true)
+                    floor=cut.tile;
                 if(visible && deck is { IsVisible:true,Explored:true } && hasCloth)
                     floor=upperArt.AwningTile(x,y) ?? floor;
                 PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,floor,floorTint);

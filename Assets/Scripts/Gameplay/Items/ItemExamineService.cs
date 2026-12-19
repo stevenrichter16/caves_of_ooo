@@ -66,6 +66,8 @@ namespace CavesOfOoo.Core
             }
             string tactics = ItemTacticalUseDescription.Describe(item);
             if (!string.IsNullOrEmpty(tactics)) lines.Add(tactics);
+            string impact = ThrownImpact.For(item).Description;
+            if (impact != null) lines.Add(impact);
             if (lines.Count == 0) return false;
             details = string.Join("\n", lines);
             return true;

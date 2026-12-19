@@ -360,6 +360,7 @@ namespace CavesOfOoo.Core
             var placed = new List<Entity>();
             if (Plan?.Wall is FruitingWallPlan wall)
             {
+                zone.PendingWall=Plan;
                 for (int y=0; y<Zone.Height; y++)
                 for (int x=0; x<Zone.Width; x++)
                     if (wall.Reserved(x,y)) zone.GenReservedCells.Add((x,y));

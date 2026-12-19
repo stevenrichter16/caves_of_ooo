@@ -32,3 +32,17 @@ These are initial balance values. A 75% accurate throw at level one lands 78.75%
 The player already saves integer properties. Each track has a score and last-use tick, with a shared fractional cooldown credit for Magic. New keys appear on use. Existing flat and upper-level saves need no migration. The effective score is calculated from the game clock on demand. No world scan, per-turn countdown, idle redraw or frame update is registered. A strike carries its own class snapshot on the damage event, keeping nested counters and separate hands independent.
 
 See [verification and play footage](Verification/CombatMomentum/README.md).
+
+## What to throw
+
+A harvested spine, a handful of bank gravel and an iron spike now give the thrower different options. Examine a projectile to see its base chance. These effects belong to the physical unit that leaves the hand. The original item still lands for recovery.
+
+| Projectile | Base chance | At class level 4 | When the roll matters |
+| --- | ---: | ---: | --- |
+| Bank gravel, choir-iron ore, mute-stone | 15% | 31% | Confuse a surviving creature for two turns after dealing damage |
+| Glow-quartz, spurgrass spine | 25% | 41% | Start ordinary bleeding after dealing damage |
+| Iron spike, spear, loaner spear, ember spear | 15% | 31% | Ignore a positive armor value for this hit |
+
+A rock that blocks the trail stays part of the terrain. Bank gravel provides loose stones. Throwing a material without a weapon class trains Ranged / Improvised. A spear or spurgrass spine still trains the existing piercing family. The new roll uses the class points held before the throw. A missed shot can't apply these effects. A point that slips past armor still rolls damage penetrations and respects resistances. It leaves the target's equipment and armor value intact.
+
+Ordinary weapon effects keep working. A thrown hatchet already has the cutting chance to bleed, for example. A thrown spurgrass spine can bleed and retain its piercing roll. The throw adds no second roll for the same class effect. The melee cudgel still rolls stun. The stones roll confusion.

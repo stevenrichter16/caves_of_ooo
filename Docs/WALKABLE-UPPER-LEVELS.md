@@ -133,15 +133,21 @@ In a fresh ordinary Tendril Fen with multiple rooted voices, the Choir can reach
 
 Fit the rise after the last population pass. Keep the four dry exits, all previously reachable low ground outside the supports, the cave entrances and a dry place to talk next to every voice. Check continuity on the upper floor with the speaker occupying its cell. Both stairs have to work in both directions, with a clear start, landing and return. Preserve the ground marker for Continue. When the fit fails, leave the terrain and population alone.
 
-## Feet on the steps
+## Sporewalk · Fruiting Wall
 
-The ground end of a flight has its own tread, including when seen from the side. The front staircase has four solid treads. The lowest one widens toward the viewer, with a shaded riser, a bright lip and a worn horizontal surface. Timber has joins and end grain, masonry has staggered joints. The two lower treads share a single wider sprite on the same sheet. Keep the upper pair on the visible bank tile so the lower cell cannot reveal the top. Follow the same contact points on the descent in reverse order. Separate the approach from the landing so a walker finishes the side slope before crossing flat ground. The traveler shows the pack on the climb and faces the viewer on the descent. Other animated walkers use their own gait. Static occupants, their eyelids and outlines use the stair height. Leave turn costs and movement rules alone.
+A mature stand can shelter a hollow log high on a turf shelf. The low road, the entire living wall and a strip beside it remain clear of foundations. A straight run with a log tucked behind its middle is worth cutting through. Keep that log where it is. Other logs can settle within four dry steps of their first position on a fresh visit. Each log keeps its identity and existing contents. No extra storage or stock is rolled.
 
-See [the stairs, crossing and conversation](Verification/WorldVisualPass/Mossreach/README.md).
+A rise follows the outer bend with a walkable row alongside the log. At each end check for a forward flight and a side flight. Keep two usable stairs, an open approach at both ends, a clear turn on the upper floor, and a place to open the log on that floor. The regular logs, caves, exits and every previously reachable spot outside the supports must remain accessible from below. Restore the protected grass and routes on Continue. Keep existing visits flat.
+
+## Feet on recessed stairs
+
+The four front treads now occupy the face of the bank and the first few pixels of the landing. The lower tile contributes a short contact shadow. Each tread has a highlighted edge and a shaded riser. On a wide cliff, the lower two treads open into the neighboring solid faces. At a corner they stop at the edge. Keep the original face available for fog until the stair itself is discovered. The end grain of timber and the seams of stone stay distinct. The hooded traveler shows the pack on the way up and faces the camera on the way down. The reverse walk uses the same foot positions. Keep ordinary turn costs and preserve the side steps at both ends of lateral climbs.
+
+See [the recessed steps and the log walk](Verification/WorldVisualPass/Sporewalk/README.md) and the [earlier flared staircase](Verification/WorldVisualPass/Mossreach/README.md).
 
 ## Next playable places
 
-1. **Fruiting Wall in the Grovelands.** Compare the inside of a bend with a cut through a long shelf. Keep the option to open a shorter route through the living wall and test the log, escape, pursuit and both ways down.
+1. **Spring Grove in the Grovelands.** Compare the dry shoulder beside a camp with a side bank for conversation in the pillar aisle. Keep spring access, the grove sign, sightlines, conversations, picking and the two dry ways back.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

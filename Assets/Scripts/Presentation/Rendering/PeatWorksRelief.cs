@@ -145,6 +145,7 @@ namespace CavesOfOoo.Rendering
         internal Tile UpperBody(Entity e) => e.BlueprintName switch
         {
             "Sack" when e.GetPart<DestructiblePart>() is not { Gone:true } => At(PeatWorksPalette.Bag),
+            "HollowLog" when grove && GroveProp(e) => At(PeatWorksPalette.ChoirLog),
             "ChoirTendril" => At(PeatWorksPalette.Voice),
             "GroveRedGrowth" => At(PeatWorksPalette.RedFruit),
             "Player" => At(PeatWorksPalette.Traveler),
