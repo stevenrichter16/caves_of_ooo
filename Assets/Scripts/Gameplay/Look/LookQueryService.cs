@@ -94,6 +94,14 @@ namespace CavesOfOoo.Core
                             summary=upper ? "Packed sand above the hollow." : "Steps cut into the windward slope.";
                         if(upper && ShadePart.CanopyLine(zone,cell) is string cloth) details.Add(cloth);
                     }
+                    if (zone.HasWaystation)
+                    {
+                        string place=upper ? zone.IsWaterCourt ? "Water court" : "Freight court" : "Caravan steps";
+                        bool paving=primary==null || !upper && primary.HasTag("Terrain");
+                        header=$"[{x},{y}] {place} / {(paving ? "sandstone" : primary.GetDisplayName())}";
+                        if (paving) summary=upper ? "Sun-fired paving above the caravan road." : "Stone steps climb from the roadside.";
+                        if (upper && ShadePart.CanopyLine(zone,cell) is string shadeLine) details.Add(shadeLine);
+                    }
                     if (zone.HasPortico && upper)
                     {
                         string place=cell.IsInterior ? "Vault" : "Sun court";

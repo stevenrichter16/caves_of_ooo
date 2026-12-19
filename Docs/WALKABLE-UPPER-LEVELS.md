@@ -95,9 +95,19 @@ The nine cells under the cloth give shade and cover from a diving sky-sari on th
 
 See [the Dune Belt comparisons and walks](Verification/WorldVisualPass/Windward/README.md).
 
+## Waystation · Caravan Road
+
+At an ordinary roadside stop, look for a red sail strung between stone columns. The short stair faces out from the platform and a side stair turns toward a nearby well or cistern. A waterskin on the upper court holds a single drink. Carry it back to the source to refill it if water remains. The source, its existing stock and the approach to its mouth stay on the ground.
+
+On a dry stretch, a longer freight court links two side stairs. Its blue-green sail shelters one end while a woven basket holds a knotflax bandage at the other. Either sail protects nine upper tiles from glare and dives. Cloth can tear or be destroyed. Both stairs stay available after the supplies and sail are gone. Taking the goods does not replenish them. The court grants no guest rights.
+
+Both layouts leave the full road and its passing bay open. Only new ordinary visits with clear landings, access to every upper tile and a way back to all the original ground exits qualify. A crowded stop can remain flat.
+
+See [the Caravan Road visits and walks](Verification/WorldVisualPass/Waystation/README.md).
+
 ## Next playable places
 
-1. **Caravan Road in the Beating.** Compare paired columns around a working water stop with a side court behind a low wall. Keep the dry lane, shade, wells, posts, travelers and gates usable.
+1. **Wind Barrens in the Beating.** Compare dry brush sheltered by a crescent of stone with broken rock lines pointing downwind. Check actual fuel, fire breaks and the escape route from each rise.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

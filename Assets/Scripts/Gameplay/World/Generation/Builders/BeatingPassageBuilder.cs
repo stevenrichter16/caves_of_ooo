@@ -40,6 +40,7 @@ namespace CavesOfOoo.Core
             new Passage(zone,plan,factory).Place();
             if(plan.Formation==Formation.SaltPan) zone.PendingSaltPan=plan;
             if(plan.Formation==Formation.DuneBelt) zone.PendingDunes=plan;
+            if(plan.Formation==Formation.CaravanRoad) zone.PendingWaystation=plan;
             if(plan.Formation==Formation.RuinField) zone.PendingPortico=plan;
             return true;
         }

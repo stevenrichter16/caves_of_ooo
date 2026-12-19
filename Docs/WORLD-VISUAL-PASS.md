@@ -35,10 +35,10 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 10 OOOOSSSsSSSSSSSSSDDD
 11 OOOOOSSsSSSSSSSSSSSS
 12 OOOOOSSSSSSSSSSSSSSb
-13 OOOOSSSsSSSSSSSbBBbB
-14 bBOOSSSSSSSSSbBBBBBb
-15 BBBbBSSSSSSSBBBBBBBB
-16 BBBBBBBSBBBBBBBBBBBB
+13 OOOOSSSsSSSSSSSbBBbb
+14 bBOOSSSSSSSSSbbBBBBb
+15 BBbbBSSSSSSSBbBBBBBB
+16 BBBBBBBSBBBBBBBBbBBB
 17 BBBBBBBBBBBBBBBBBBBB
 18 BBBBBBBBBBBBBBBBBBBB
 19 BBBBBBBBBBBBBBBBBBBB
@@ -385,3 +385,10 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - On five seeds 66 of 68 ordinary sites carried 53 single and 13 paired layouts. Each of 79 separate ridges had two stairs. All 36 cave entrances on those sites remained reachable below. Tested a merchant ducking under the cloth and a marked dive meeting new cover. Old visits stayed flat. The three arrival paints cost more writes. Matched movement still checked 2,000 cells and wrote 612 per step. No idle map passes. The existing ComputeBuffer warning on exit remains.
 - First passes cover 19/31 surface types. Seed 65 sampled 59/400 addresses including 7/107 Beating, 12/63 Sodden, 24/43 Grovelands and 16/142 Spread. Next compare Caravan Road stops beside working lanes. No named site or deeper floor counted here.
 - The map now also marks the six recorded Trestle, Highcut and Deadfall visits. They were already included in the totals above.
+
+### December 19 • Waystation, Beating Caravan Road
+
+- [Before and after, both walks and the refill](Verification/WorldVisualPass/Waystation/README.md). Seed 65 (19,13) has a shaded court with a single drink above the cistern. Walked up from the road, fought a snake, drank the water, saw Melee and Short Blades reach 30/100, and reloaded. In separate attempts the side stair led to the cistern, where the player emptied it into a flask or topped up the skin. The exposed approaches were lethal several times.
+- At (2,15) the player entered the freight court from the west, took the bandage, descended east and reached the road. Continue restored the empty basket. Took it too and walked out again. The old flat approach still loads. Compared three more staged arrivals at (14,14), (13,15) and (16,16). The first stayed flat. Named sites are excluded.
+- Five fixed seeds, 43/59 ordinary roads raised in the final 981 passing checks. 27 water courts and 16 freight courts. Two stairs per court, all 19 cave entrances on those maps reachable below. The focused run placed 44 on those same seeds. The cause of the variation is unconfirmed. The first art pass hid part of a cairn and overlapped a post. The placement check now protects the rear margin. Visible additions took more arrival writes. Matched movement wrote 232 then 233 tiles per step, still 2,000 checks, no idle map paints. The existing ComputeBuffer warning remains.
+- First passes now cover 20/31 surface types. Seed 65 sampled 64/400 addresses including 12/107 Beating, 12/63 Sodden, 24/43 Grovelands and 16/142 Spread. Compare Wind Barrens next, including fuel gaps and actual escape from fire. Keep settlements and deeper visits separate.

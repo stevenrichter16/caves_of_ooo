@@ -28,6 +28,26 @@ namespace CavesOfOoo.Core
         internal static bool DuneFoundation(Cell c)
             => SteepSand(c) && c.Objects[0].GetIntProperty(DuneMarker)==1;
 
+        // Fixed public shade shares the kit's normal cover and damage rules.
+        // The public fixture cannot be packed into an extra kit.
+        static Entity FixedCanopy(EntityFactory factory,string marker,string name,string description)
+        {
+            var cloth=factory.CreateEntity("CampAwning");
+            if(cloth?.GetPart<PackableFixturePart>() is not PackableFixturePart kit ||
+               cloth.GetPart<PhysicsPart>() is not PhysicsPart physical ||
+               cloth.GetPart<ShadePart>() is not ShadePart shade || shade.Radius!=1 ||
+               cloth.GetPart<RenderPart>() is not RenderPart render ||
+               cloth.GetPart<ExaminablePart>() is not ExaminablePart examine) return null;
+            cloth.RemovePart(kit);
+            cloth.SetIntProperty(marker,1);
+            physical.Takeable=false;
+            physical.Solid=false;
+            render.DisplayName=name;
+            examine.Text=description;
+            cloth.AddPart(new DestructiblePart { HP=12, MaxHP=12 });
+            return cloth;
+        }
+
         sealed class Dune
         {
             internal readonly List<Cell> Sand=new();
@@ -153,19 +173,9 @@ namespace CavesOfOoo.Core
                 var reach=SurfaceReach(origin);
                 foreach(var c in UpperCells)
                     if(!reach.Contains(c)) return;
-                cloth=factory.CreateEntity("CampAwning");
-                if(cloth?.GetPart<PackableFixturePart>() is not PackableFixturePart kit ||
-                   cloth.GetPart<PhysicsPart>() is not PhysicsPart physical ||
-                   cloth.GetPart<ShadePart>() is not ShadePart shade || cloth.GetPart<RenderPart>() is not RenderPart render) return;
-                // A fixed public cloth, like the allotment frames. It can tear
-                // and be destroyed. The stair cuts belong to the sand beneath.
-                cloth.RemovePart(kit);
-                cloth.SetIntProperty(RidgeCloth,1);
-                physical.Takeable=false;
-                physical.Solid=false;
-                render.DisplayName="ridge awning";
-                cloth.GetPart<ExaminablePart>().Text="Waxed cloth pegged into the crest. Stand within one step on the ridge for shade.";
-                cloth.AddPart(new DestructiblePart { HP=12, MaxHP=12 });
+                cloth=FixedCanopy(factory,RidgeCloth,"ridge awning",
+                    "Waxed cloth pegged into the crest. Stand within one step on the ridge for shade.");
+                if(cloth?.GetPart<ShadePart>() is not ShadePart shade) return;
                 var tent=main.Tent;
                 if(!AddEntity(cloth,tent.X,tent.Y,WalkLevel.Upper) || !shade.Shading ||
                    !ShadePart.CoversFromAbove(this,GetEntityCell(cloth))) return;

@@ -23,7 +23,7 @@ namespace CavesOfOoo.Rendering
             masonry=LeafLayer("Raised masonry",OverlaySortingOrder+1);
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.
-            if(zone.HasPortico || zone.HasDunePass) streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
+            if(zone.HasPortico || zone.HasDunePass || zone.HasWaystation) streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
             upperObjects=LeafLayer("Upper occupants",OverlaySortingOrder+2);
             upperObjects.transform.localPosition=Vector3.up*(ArchwayArt.Lift/16f);
         }
@@ -64,12 +64,13 @@ namespace CavesOfOoo.Rendering
             var timber=Color.Lerp(Color.white,new Color(.68f,.76f,.83f),night);
             bool changed=cutaway!=open;
             cutaway=open;
-            bool clothChanged=upperZone.HasDunePass && upperArt.RefreshAwning(upperZone);
+            bool hasCloth=upperZone.HasDunePass || upperZone.HasWaystation;
+            bool clothChanged=hasCloth && upperArt.RefreshAwning(upperZone);
             foreach (var pair in upperArt.Floor)
             {
                 var (x,y)=pair.Key;
                 bool span=plan.TrySupport(x,y,out var support) && support==UpperSupport.Span;
-                bool rimBack=upperZone.HasDunePass && y>0 && !plan.TrySupport(x,y-1,out _);
+                bool rimBack=hasCloth && y>0 && !plan.TrySupport(x,y-1,out _);
                 if (dirty!=null && !(changed && span) && !(rimBack && dirty.Contains((y-1)*Zone.Width+x)) && !dirty.Contains(y*Zone.Width+x)
                     && !(clothChanged && upperArt.UnderAwning(x,y))) continue;
                 var baseCell=upperZone.GetCell(x,y);
@@ -94,7 +95,7 @@ namespace CavesOfOoo.Rendering
                     FlatPixelGreyboxCatalog.VisibleOwner(upperZone,behind)?.HasTag("Creature")==true)
                     floorTint.a=.26f;
                 var floor=known ? pair.Value : null;
-                if(visible && deck is { IsVisible:true,Explored:true } && upperZone.HasDunePass)
+                if(visible && deck is { IsVisible:true,Explored:true } && hasCloth)
                     floor=upperArt.AwningTile(x,y) ?? floor;
                 PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,floor,floorTint);
 
