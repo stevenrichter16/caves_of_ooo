@@ -13,8 +13,12 @@ namespace CavesOfOoo.Core
         private const int GridSize = Zone.Width * Zone.Height; // 2000
 
         // Pre-allocated pools (static, reused across searches)
-        private static readonly CellNavigationValue[] Pool = new CellNavigationValue[GridSize];
-        private static readonly PathMinHeap OpenSet = new PathMinHeap(GridSize);
+        private static readonly CellNavigationValue[] Pool = new CellNavigationValue[GridSize*2];
+        // Clear only nodes opened during the preceding search. A flat search
+        // pays no reset cost for the second level or for unused ground.
+        private static readonly int[] Touched = new int[GridSize*2];
+        private static int touchedCount;
+        private static readonly PathMinHeap OpenSet = new PathMinHeap(GridSize*2);
 
         // 8-directional neighbor offsets (N, NE, E, SE, S, SW, W, NW)
         private static readonly int[] DX = { 0, 1, 1, 1, 0, -1, -1, -1 };
@@ -60,38 +64,69 @@ namespace CavesOfOoo.Core
         /// null (default) preserves searches without hazard weighting.</param>
         /// <param name="avoidHazards">Reject steps with any actor-specific hazard weight, for optional actions.</param>
         /// <param name="canEnter">Optional read-only filter on candidate anchors, including the destination.</param>
+        /// <param name="goalLevel">Destination for coordinate searches. Contact searches use the target's own level.</param>
+        /// <param name="canEnterCell">Optional filter that sees the actual prospective floor.</param>
         public static FindPath Search(Zone zone, int startX, int startY, int goalX, int goalY,
             int maxNodes = 2000, bool ignoreCreatures = false, Entity actor = null, Entity contactTarget = null,
-            bool avoidHazards = false, Func<Cell, bool> canContact = null, Func<int, int, bool> canEnter = null)
+            bool avoidHazards = false, Func<Cell, bool> canContact = null, Func<int, int, bool> canEnter = null,
+            WalkLevel goalLevel = WalkLevel.Ground, Func<Cell,bool> canEnterCell = null)
+            => SearchCore(new FindPath { Steps=new List<(int,int)>() },zone,startX,startY,goalX,goalY,
+                maxNodes,ignoreCreatures,actor,contactTarget,avoidHazards,canContact,canEnter,goalLevel,canEnterCell);
+
+        // Like the node pool, this buffer is private to the synchronous search.
+        // Only the first delta escapes. The caller may fire movement events
+        // (and another search) as soon as we return.
+        private static readonly FindPath Pursuit = new FindPath { Steps=new List<(int,int)>(1) };
+
+        internal static bool PursuitStep(Zone zone,Entity actor,Entity observedTarget,
+            int lastX,int lastY,WalkLevel lastLevel,out (int dx,int dy) step)
         {
-            var result = new FindPath { Usable = false, Steps = new List<(int, int)>() };
+            step=default;
+            var start=zone.GetEntityCell(actor);
+            if (start==null) return false;
+            Pursuit.Steps.Clear();
+            Pursuit.Usable=false;
+            SearchCore(Pursuit,zone,start.X,start.Y,lastX,lastY,GridSize,false,actor,observedTarget,
+                false,null,null,lastLevel,null);
+            if (!Pursuit.Usable || Pursuit.Steps.Count==0) return false;
+            step=Pursuit.Steps[0];
+            return true;
+        }
+
+        private static FindPath SearchCore(FindPath result, Zone zone,int startX,int startY,int goalX,int goalY,
+            int maxNodes,bool ignoreCreatures,Entity actor,Entity contactTarget,bool avoidHazards,
+            Func<Cell,bool> canContact,Func<int,int,bool> canEnter,WalkLevel goalLevel,Func<Cell,bool> canEnterCell)
+        {
 
             if (zone == null) return result;
             if (!zone.InBounds(startX, startY) || !zone.InBounds(goalX, goalY)) return result;
 
             // Same cell
-            if (contactTarget == null && startX == goalX && startY == goalY)
+            var startLevel=zone.LevelOf(actor);
+            if (contactTarget!=null) goalLevel=zone.LevelOf(contactTarget);
+            var layout=zone.UpperLayout;
+            if (layout!=null && (!layout.Exists(startX,startY,startLevel) ||
+                !layout.Exists(goalX,goalY,goalLevel))) return result;
+            if (layout==null && goalLevel!=WalkLevel.Ground) return result;
+            if (contactTarget == null && startLevel==goalLevel && startX == goalX && startY == goalY)
             {
                 result.Usable = true;
                 return result;
             }
 
             // Reset pool and open set
-            for (int i = 0; i < GridSize; i++)
-            {
-                Pool[i].InOpen = false;
-                Pool[i].InClosed = false;
-            }
+            while (touchedCount>0) Pool[Touched[--touchedCount]].Reset();
             OpenSet.Clear();
 
-            int startIdx = CellIndex(startX, startY);
-            int goalIdx = CellIndex(goalX, goalY);
+            int startIdx = CellIndex(startX,startY,startLevel);
+            Touched[touchedCount++]=startIdx;
+            int goalIdx = CellIndex(goalX,goalY,goalLevel);
 
             // Initialize start node
             Pool[startIdx].X = startX;
             Pool[startIdx].Y = startY;
             Pool[startIdx].G = 0;
-            Pool[startIdx].H = GoalHeuristic(zone,actor,contactTarget,startX,startY,goalX,goalY);
+            Pool[startIdx].H = GoalHeuristic(zone,actor,contactTarget,startX,startY,goalX,goalY,startLevel);
             Pool[startIdx].F = Pool[startIdx].H;
             Pool[startIdx].ParentIndex = -1;
             Pool[startIdx].InOpen = true;
@@ -116,8 +151,10 @@ namespace CavesOfOoo.Core
                 int cy = Pool[currentIdx].Y;
 
                 // Goal reached
-                if (contactTarget == null ? currentIdx == goalIdx : SpatialQuery.DistanceAt(zone,actor,cx,cy,contactTarget) == 1
-                    && (canContact == null || canContact(zone.GetCell(cx, cy))))
+                var level=currentIdx<GridSize ? WalkLevel.Ground : WalkLevel.Upper;
+                if (contactTarget == null ? currentIdx == goalIdx : level==goalLevel
+                    && SpatialQuery.ProjectedDistance(zone,actor,cx,cy,level,contactTarget)==1
+                    && (canContact == null || canContact(zone.GetCell(cx,cy,level))))
                 {
                     result.Usable = true;
                     ReconstructPath(result, startIdx, currentIdx);
@@ -132,13 +169,21 @@ namespace CavesOfOoo.Core
 
                     if (!zone.InBounds(nx, ny)) continue;
 
-                    int neighborIdx = CellIndex(nx, ny);
+                    var nextLevel=level;
+                    if (layout!=null)
+                    {
+                        if (!layout.TryStep((cx,cy,level),DX[dir],DY[dir],out var step)) continue;
+                        nextLevel=step.level;
+                        // Terrain-only callers certify the original ground routes.
+                        if (actor==null && nextLevel!=WalkLevel.Ground) continue;
+                    }
+                    int neighborIdx = CellIndex(nx,ny,nextLevel);
 
                     if (Pool[neighborIdx].InClosed) continue;
 
                     // Fetch the neighbor cell once — reused for the
                     // passability check and the terrain/gas hazard penalty.
-                    var neighborCell = zone.GetCell(nx, ny);
+                    var neighborCell = zone.GetCell(nx,ny,nextLevel);
 
                     // Doors never inherit the legacy goal-cell shortcut. A capable
                     // actor may plan one paid opening action, without changing it.
@@ -147,13 +192,13 @@ namespace CavesOfOoo.Core
                     bool wideActor = actor?.HasPart<SpatialFootprintPart>() == true;
                     if (wideActor || contactTarget != null)
                     {
-                        if (!zone.CanPlaceFootprint(actor, nx, ny, ignoreCreatures, allowOperableDoors: true)) continue;
+                        if (!zone.CanPlanFootprint(actor,nx,ny,nextLevel,ignoreCreatures,true)) continue;
                     }
                     else if (neighborIdx != goalIdx)
                     {
                         if (neighborCell == null) continue;
                         if (!neighborCell.IsPassable()
-                            && !(doorCost > 0 && zone.CanPlaceFootprint(actor, nx, ny, ignoreCreatures, allowOperableDoors: true))) continue;
+                            && !(doorCost > 0 && zone.CanPlanFootprint(actor,nx,ny,nextLevel,ignoreCreatures,true))) continue;
 
                         // Physics-only props block even when temporary actors are
                         // omitted. Cell.IsPassable() does not include those props.
@@ -164,12 +209,12 @@ namespace CavesOfOoo.Core
                     // Check diagonal movement isn't cutting through walls
                     if (DX[dir] != 0 && DY[dir] != 0)
                     {
-                        var adjX = zone.GetCell(cx + DX[dir], cy);
-                        var adjY = zone.GetCell(cx, cy + DY[dir]);
+                        var adjX = zone.GetCell(cx + DX[dir],cy,level);
+                        var adjY = zone.GetCell(cx,cy + DY[dir],level);
                         if (wideActor)
                         {
-                            if (!zone.CanPlaceFootprint(actor,cx+DX[dir],cy,ignoreCreatures)
-                                && !zone.CanPlaceFootprint(actor,cx,cy+DY[dir],ignoreCreatures)) continue;
+                            if (!zone.CanPlanFootprint(actor,cx+DX[dir],cy,level,ignoreCreatures)
+                                && !zone.CanPlanFootprint(actor,cx,cy+DY[dir],level,ignoreCreatures)) continue;
                         }
                         else if ((adjX == null || adjX.IsSolid()) && (adjY == null || adjY.IsSolid()))
                             continue; // Can't squeeze diagonally between two walls
@@ -179,17 +224,19 @@ namespace CavesOfOoo.Core
 
                     // Ordinary movement may use a hazardous route at a cost.
                     // Optional trips can restrict this same search to safer steps.
-                    int hazardWeight = actor == null ? 0 : TerrainNavigationWeight.ForStep(zone, nx, ny, actor);
+                    if (canEnterCell!=null && !canEnterCell(neighborCell)) continue;
+                    int hazardWeight = actor == null ? 0 : TerrainNavigationWeight.ForStepOn(zone,nx,ny,actor,nextLevel);
                     if (avoidHazards && hazardWeight > 0) continue;
                     int tentativeG = Pool[currentIdx].G + Cost[dir] + doorCost + hazardWeight;
 
                     if (!Pool[neighborIdx].InOpen)
                     {
                         // First visit
+                        Touched[touchedCount++]=neighborIdx;
                         Pool[neighborIdx].X = nx;
                         Pool[neighborIdx].Y = ny;
                         Pool[neighborIdx].G = tentativeG;
-                        Pool[neighborIdx].H = GoalHeuristic(zone,actor,contactTarget,nx,ny,goalX,goalY);
+                        Pool[neighborIdx].H = GoalHeuristic(zone,actor,contactTarget,nx,ny,goalX,goalY,nextLevel);
                         Pool[neighborIdx].F = tentativeG + Pool[neighborIdx].H;
                         Pool[neighborIdx].ParentIndex = currentIdx;
                         Pool[neighborIdx].InOpen = true;
@@ -213,7 +260,7 @@ namespace CavesOfOoo.Core
         private static int DoorStepCost(Zone zone, Cell target, Entity actor)
         {
             if (target == null) return -1;
-            var cells = actor == null ? default(OccupiedCells) : zone.GetOccupiedCells(actor, target.X, target.Y);
+            var cells = actor == null ? default(OccupiedCells) : zone.GetOccupiedCells(actor,target.X,target.Y,target.Level);
             HashSet<Entity> seen = null;
             int cost = 0;
             if (actor == null)
@@ -248,10 +295,10 @@ namespace CavesOfOoo.Core
             if(from==null || to==null) return new FindPath {Usable=false,Steps=new List<(int,int)>()};
             return Search(zone, from.X, from.Y, to.X, to.Y, maxNodes, false, actor, target, avoidHazards, canContact);
         }
-        private static int GoalHeuristic(Zone zone,Entity actor,Entity target,int x,int y,int goalX,int goalY)
+        private static int GoalHeuristic(Zone zone,Entity actor,Entity target,int x,int y,int goalX,int goalY,WalkLevel level)
         {
             if(target==null) return Heuristic(x,y,goalX,goalY);
-            int distance=SpatialQuery.DistanceAt(zone,actor,x,y,target);
+            int distance=SpatialQuery.ProjectedDistance(zone,actor,x,y,level,target);
             return distance==int.MaxValue ? 0 : Math.Max(0,distance-1)*10;
         }
 
@@ -265,9 +312,9 @@ namespace CavesOfOoo.Core
             return dx > dy ? 10 * dx + 4 * dy : 10 * dy + 4 * dx;
         }
 
-        private static int CellIndex(int x, int y)
+        private static int CellIndex(int x,int y,WalkLevel level)
         {
-            return y * Zone.Width + x;
+            return (int)level * GridSize + y * Zone.Width + x;
         }
 
         /// <summary>
@@ -290,7 +337,7 @@ namespace CavesOfOoo.Core
         private static void ReconstructPath(FindPath result, int startIdx, int goalIdx)
         {
             // Walk backwards from goal to start, collecting direction deltas
-            var reversedSteps = new List<(int dx, int dy)>();
+            bool firstOnly=ReferenceEquals(result,Pursuit);
             int current = goalIdx;
 
             while (current != startIdx)
@@ -298,13 +345,12 @@ namespace CavesOfOoo.Core
                 int parent = Pool[current].ParentIndex;
                 int dx = Pool[current].X - Pool[parent].X;
                 int dy = Pool[current].Y - Pool[parent].Y;
-                reversedSteps.Add((dx, dy));
+                if (!firstOnly || parent==startIdx) result.Steps.Add((dx,dy));
                 current = parent;
             }
 
             // Reverse to get start→goal order
-            for (int i = reversedSteps.Count - 1; i >= 0; i--)
-                result.Steps.Add(reversedSteps[i]);
+            if (!firstOnly) result.Steps.Reverse();
         }
     }
 }

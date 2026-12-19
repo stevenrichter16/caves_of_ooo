@@ -310,3 +310,12 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - Fresh Old Road only at (8,7) when both banks fit. Seed 65 retains its 430 paving stones. Three empty crates sit above the road verge. Two stairs and the open span share the zone with the lower road. No new surveyed location or layout type. Coverage remains 13/31 and 46/400. The separate (13,5) road stays flat.
 - Passed beneath and above, shared (43,18) with a live sari-snake, stored two dried meat, saved, broke the crate, recovered the stack and fought after descending. Continue matched 2,092 visible rows while stocked and 2,093 after removal and combat. The first observed spill was lost to a foundation and then invisible on the paving. Both issues were fixed and replayed. Confirmed the step sequence again in one continuous 21-move walk.
 - First three matched steps cost 251 writes per pass against 244 and 3.68 ms against 3.24 ms in Wink. No idle map pass or fog upload. Movement still checks 2,000 cells. Further work includes level-aware pursuit, Look, ranged lines, sight, lighting and support changes. Keep Causeway, seasons, housing and the craftable mire boat queued.
+
+### December 19 • Pursuit • Old Road stairs and shared coordinates
+
+[Watch the pursuit](Verification/WorldVisualPass/Pursuit/Pursuit.mp4) · [Matched views, floor selection, pickup and saves](Verification/WorldVisualPass/Pursuit/README.md)
+
+- Seed 65 at (8,7). A sari-snake climbed on turn six and attacked on turn ten. L then Tab showed the two occupants of (43,18). After Continue the fight ended on the deck. Controller cues matched the descent and return. Picking up a heavy body no longer moves it through the floor on refusal.
+- 791 targeted tests passed. Continue matched 2,089 rows in the fight, 2,094 on the lower landing and 2,089 after the refused pickup. New saves report the same version in the summary and both binary fields.
+- Ten waits increased from 528 to 645 writes and 1.56 to 1.80 ms per render pass with a moving enemy. Idle and Look had no map passes or fog uploads. Walking still checks 2,000 cells. See the verification note for measurement limits.
+- Every raised area needs a way up and back plus a demonstrated use for the player or another creature. Next check ranged lines, sight, shelter and support before adding working terraces. Coverage stays at 13/31 formations and 46/400 locations. Causeway remains queued.

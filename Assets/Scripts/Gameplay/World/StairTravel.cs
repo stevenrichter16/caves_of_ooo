@@ -82,14 +82,21 @@ namespace CavesOfOoo.Core
             if (from.x < 0) return null;
             var path = FindPath.Search(zone, from.x, from.y, x, y,
                 ignoreCreatures: ignoreCreatures, actor: actor,
-                canEnter: (px, py) => !HasVisibleStepRisk(zone, actor, px, py));
+                canEnterCell: cell => !HasVisibleStepRisk(zone,actor,cell.X,cell.Y,cell.Level));
             if (!path.Usable) return null;
             return path.Steps;
         }
 
         internal static bool HasVisibleStepRisk(Zone zone, Entity actor, int x, int y)
         {
-            foreach (var cell in zone.GetOccupiedCells(actor, x, y))
+            var from=zone.GetEntityCell(actor);
+            var to=zone.StepDestination(from,x,y);
+            return to==null || HasVisibleStepRisk(zone,actor,x,y,to.Level);
+        }
+
+        private static bool HasVisibleStepRisk(Zone zone,Entity actor,int x,int y,WalkLevel level)
+        {
+            foreach (var cell in zone.GetOccupiedCells(actor,x,y,level))
             {
                 if (cell == null || !cell.IsVisible || !cell.Explored) continue;
                 foreach (var owner in cell.Occupants)

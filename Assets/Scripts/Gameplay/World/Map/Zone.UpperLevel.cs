@@ -51,6 +51,10 @@ namespace CavesOfOoo.Core
         public bool CanPlaceOnLevel(Entity actor,int x,int y,WalkLevel level)
             => CanPlaceFootprintCore(actor,x,y,false,null,false,false,level);
 
+        internal bool CanPlanFootprint(Entity actor,int x,int y,WalkLevel level,
+            bool ignoreCreatures,bool allowOperableDoors=false)
+            => CanPlaceFootprintCore(actor,x,y,ignoreCreatures,null,allowOperableDoors,false,level);
+
         public Cell StepDestination(Cell from,int x,int y)
         {
             if (from==null || from.ParentZone!=this) return null;

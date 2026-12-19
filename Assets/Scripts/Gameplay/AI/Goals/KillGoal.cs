@@ -26,6 +26,7 @@ namespace CavesOfOoo.Core
         // constructors: the legacy all-zero state MUST mean no prior knowledge.
         public bool HasLastSeen, Searching, Abandoned;
         public int LastSeenX, LastSeenY, SearchRemaining;
+        public WalkLevel LastSeenLevel;
 
         public KillGoal(Entity target)
         {
@@ -75,7 +76,7 @@ namespace CavesOfOoo.Core
             if (visible)
             {
                 bool reacquired = Searching;
-                HasLastSeen = true; LastSeenX = observed.X; LastSeenY = observed.Y;
+                HasLastSeen = true; LastSeenX = observed.X; LastSeenY = observed.Y; LastSeenLevel = observed.Level;
                 SearchRemaining = MaximumSearchActions; Searching = false;
                 if (reacquired) Announce(reacquired: true);
             }
@@ -123,6 +124,17 @@ namespace CavesOfOoo.Core
             var duty = ParentEntity.GetPart<WorksiteGuardPart>();
             if (duty?.Applies(ParentBrain, CurrentZone) == true && !duty.AllowsPursuit(CurrentZone, LastSeenX, LastSeenY))
             { Abandon("outside-worksite-duty"); return; }
+            // Do not aim attacks or use a planar shortcut through a deck.
+            // While searching, remember the observed floor even if the target
+            // has moved out of sight since. Never ask a hidden target for a path.
+            var myLevel=CurrentZone.LevelOf(ParentEntity);
+            if (myLevel!=LastSeenLevel)
+            {
+                Follow(visible ? Target : null,duty);
+                if (!visible && SearchRemaining<=0) Abandon("search-spent");
+                return;
+            }
+
             // P5: authored creature behaviours (stoop, grapple, pack) act first.
             if (CreatureBehaviors.TryAct(ParentEntity, Target, CurrentZone, Rng, visible)) return;
             if (!visible)
@@ -154,24 +166,28 @@ namespace CavesOfOoo.Core
                 if (tactics != null || !AIHelpers.TryUseRangedAbility(ParentEntity, CurrentZone, Rng, myPos, targetPos))
                 {
                     Think($"closing on {Target.GetDisplayName()}");
-                    if (ParentEntity.HasPart<SpatialFootprintPart>() || Target.HasPart<SpatialFootprintPart>())
-                    {
-                        var path=FindPath.ToContact(CurrentZone,ParentEntity,Target);
-                        if(path.Usable && path.Steps.Count>0)
-                        {
-                            if (duty?.Applies(ParentBrain, CurrentZone) == true) duty.Step(CurrentZone,path.Steps[0].dx,path.Steps[0].dy);
-                            else MovementSystem.TryMove(ParentEntity,CurrentZone,path.Steps[0].dx,path.Steps[0].dy);
-                        }
-                    }
+                    if (myLevel==WalkLevel.Upper || ParentEntity.HasPart<SpatialFootprintPart>() ||
+                        Target.HasPart<SpatialFootprintPart>())
+                        Follow(Target,duty);
                     else Approach(targetPos.x, targetPos.y);
                 }
             }
+        }
+
+        private void Follow(Entity observedTarget,WorksiteGuardPart duty)
+        {
+            if (!FindPath.PursuitStep(CurrentZone,ParentEntity,observedTarget,
+                LastSeenX,LastSeenY,LastSeenLevel,out var step)) return;
+            var (dx,dy)=step;
+            if (duty?.Applies(ParentBrain,CurrentZone)==true) duty.Step(CurrentZone,dx,dy);
+            else MovementSystem.TryMoveDetailed(ParentEntity,CurrentZone,dx,dy);
         }
 
         private void Approach(int x, int y)
         {
             var duty = ParentEntity.GetPart<WorksiteGuardPart>();
             if (duty?.Applies(ParentBrain, CurrentZone) == true) duty.Approach(CurrentZone, x, y);
+            else if (LastSeenLevel==WalkLevel.Upper) Follow(null,duty);
             else { var at = CurrentZone.GetEntityPosition(ParentEntity); AIHelpers.TryApproachWithPathfinding(ParentEntity, CurrentZone, at.x, at.y, x, y); }
         }
 

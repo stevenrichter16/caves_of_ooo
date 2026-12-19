@@ -41,6 +41,27 @@ namespace CavesOfOoo.Tests
             return e;
         }
 
+        [Test]
+        public void DeckRouteIgnoresGasInTheRoadAndRejectsGasOnItsOwnSurface()
+        {
+            var z=new Zone("UpperGas");
+            var layout=new UpperLevelLayout();
+            Assert.True(layout.TryAddSurface(9,9,UpperSupport.Solid));
+            Assert.True(layout.TryAddSurface(10,9,UpperSupport.Span));
+            Assert.True(layout.TryAddSurface(11,9,UpperSupport.Span));
+            Assert.True(layout.TryAddStair(9,10,9,9));
+            Assert.True(z.TryInstallUpperLevel(layout));
+            var walker=Actor(z,9,10);
+            var gas=GasAt(z,10,9,100).ParentEntity;
+            Assert.Greater(TerrainNavigationWeight.ForStep(z,10,9,walker),0);
+            FindPath Route()=>FindPath.Search(z,9,10,11,9,actor:walker,
+                avoidHazards:true,goalLevel:WalkLevel.Upper);
+            Assert.True(Route().Usable);
+            Assert.True(z.RemoveEntity(gas));
+            Assert.True(z.AddEntity(gas,10,9,WalkLevel.Upper));
+            Assert.False(Route().Usable);
+        }
+
         private static void Wall(Zone z, int x, int y)
         {
             var w = new Entity { ID = "wall_" + x + "_" + y, BlueprintName = "Wall" };

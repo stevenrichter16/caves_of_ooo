@@ -183,7 +183,6 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return Refuse(context, "currency_overflow", "You cannot carry that much currency.");
             string itemName = _item.GetDisplayName();
             var originalCell = zone.GetEntityCell(_item);
-            int originalX = originalCell.X, originalY = originalCell.Y;
             var gathering = LocalGatheringClaims.CaptureTake(actor, _item, zone);
             var progress = ConnectedSpreadProgress.CaptureTransfer(actor, _item, zone);
             if (!zone.RemoveEntity(_item))
@@ -193,7 +192,13 @@ namespace CavesOfOoo.Core.Inventory.Commands
             bool MovedElsewhere() => basketCell != null && (_item.SpatialZone != null
                 || _item.GetPart<PhysicsPart>()?.InInventory is Entity owner && owner != actor
                 || _item.GetPart<PhysicsPart>()?.Equipped != null);
-            transaction.Do(apply: null, undo: () => { if (!MovedElsewhere()) zone.AddEntity(_item, originalX, originalY); });
+            // A detached item has no floor. Use its actual source even when
+            // the same coordinates also have a road or a solid foundation.
+            transaction.Do(apply: null, undo: () =>
+            {
+                if (!MovedElsewhere())
+                    zone.AddEntity(_item, originalCell.X, originalCell.Y, originalCell.Level);
+            });
 
             if (gold)
             {
@@ -261,12 +266,16 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
         private bool IsGroundSource(InventoryContext context)
         {
+            // Pickup hooks can move either participant after validation.
+            var source = context.Zone.GetEntityCell(_item);
+            if (source == null || (context.Zone.UpperLayout != null
+                && context.Zone.LevelOf(context.Actor) != source.Level)) return false;
             var physics = _item.GetPart<PhysicsPart>();
             if (_offeredPileCell != null && (physics?.Takeable != true
-                || context.Zone.GetEntityCell(_item) != _offeredPileCell
+                || source != _offeredPileCell
                 || !WorldResourceActions.DisclosedGroundOccupant(_item, context.Zone, _offeredPileCell)
                 || !WorldResourceActions.Nearby(context.Actor, _item, context.Zone))) return false;
-            return context.Zone.GetEntityCell(_item) != null && physics != null
+            return physics != null
                 && physics.InInventory == null && physics.Equipped == null;
         }
 

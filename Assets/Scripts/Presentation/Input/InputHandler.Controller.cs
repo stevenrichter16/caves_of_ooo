@@ -12,6 +12,7 @@ namespace CavesOfOoo.Rendering
         private bool _travelStopHeld;
         private Zone _controllerTravelZone;
         private Entity _controllerTravelActor;
+        private WalkLevel _controllerTravelLevel;
         private int _controllerTravelHp, _controllerTravelBudget, _controllerTravelX, _controllerTravelY;
         private bool _controllerRepeatBlocked;
         private GamepadCommand _controllerDirectionCommand;
@@ -408,31 +409,41 @@ namespace CavesOfOoo.Rendering
                 MessageLog.Add(TravelWarning(reason, ControllerTravelMode.Point));
                 return;
             }
-            for (int y = 0; y < Zone.Height; y++) for (int x = 0; x < Zone.Width; x++)
+            void AddPoints(Cell cell)
             {
-                var cell = CurrentZone.GetCell(x,y,CurrentZone.LevelOf(PlayerEntity));
-                if (cell?.IsVisible!=true || !cell.Explored) continue;
+                if (cell?.IsVisible!=true || !cell.Explored || cell.IsFoundation) return;
+                int x=cell.X,y=cell.Y;
+                var level=cell.Level;
                 foreach (var owner in cell.Occupants)
                 {
                     if (!ControllerInteresting(owner) || !seen.Add(owner)
                         || (owner.HasTag("Creature") && FactionManager.IsHostile(PlayerEntity, owner))) continue;
                     // A destination is a safe reachable cell next to/on the object.
-                    if (!ControllerApproachCell(reachable, x, y, out int tx, out int ty)) continue;
-                    choices.Add(($"{owner.GetDisplayName()} [{x},{y}]", () => BeginControllerTravel(ControllerTravelMode.Point, tx, ty)));
+                    if (!ControllerApproachCell(reachable,x,y,level,out int tx,out int ty)) continue;
+                    string floor=level==WalkLevel.Upper ? " (upper)" : "";
+                    choices.Add(($"{owner.GetDisplayName()} [{x},{y}]{floor}", () =>
+                    {
+                        BeginControllerTravel(ControllerTravelMode.Point,tx,ty);
+                        _controllerTravelLevel=level;
+                    }));
                 }
             }
+            for (int y=0;y<Zone.Height;y++)
+                for (int x=0;x<Zone.Width;x++) AddPoints(CurrentZone.GetCell(x,y));
+            if (CurrentZone.UpperLayout!=null)
+                foreach (var deck in CurrentZone.UpperCells) AddPoints(deck);
             if (choices.Count == 0) { MessageLog.Add("No visible, safely reachable points of interest."); return; }
             OpenControllerMenu("Move to point of interest", choices);
         }
-        private bool ControllerApproachCell(ControllerTravel.ReachabilityMap reachable, int x, int y, out int targetX, out int targetY)
+        private bool ControllerApproachCell(ControllerTravel.ReachabilityMap reachable, int x, int y,WalkLevel level, out int targetX, out int targetY)
         {
             targetX = targetY = 0; var at = CurrentZone.GetEntityPosition(PlayerEntity);
             int best = int.MaxValue;
             for (int cy = y - 1; cy <= y + 1; cy++) for (int cx = x - 1; cx <= x + 1; cx++)
             {
                 int distance = Math.Max(Math.Abs(cx - at.x), Math.Abs(cy - at.y));
-                if (distance == 0 || distance >= best) continue;
-                if (!reachable.CanReach(cx, cy)) continue;
+                if (distance==0 && CurrentZone.LevelOf(PlayerEntity)==level || distance>=best) continue;
+                if (!reachable.CanReach(cx,cy,level)) continue;
                 best = distance; targetX = cx; targetY = cy;
             }
             return best != int.MaxValue;
@@ -451,6 +462,7 @@ namespace CavesOfOoo.Rendering
             _controllerTravel = mode; _controllerTravelZone = CurrentZone; _controllerTravelActor = PlayerEntity;
             _controllerTravelHp = PlayerEntity.GetStatValue("Hitpoints");
             _controllerTravelX = x; _controllerTravelY = y;
+            _controllerTravelLevel=WalkLevel.Ground;
             _controllerTravelBudget = mode == ControllerTravelMode.Wait ? x : Zone.Width * Zone.Height;
             MessageLog.Add(mode == ControllerTravelMode.Wait ? "Waiting. Any input stops." : "Travelling. Any input stops.");
         }
@@ -479,7 +491,7 @@ namespace CavesOfOoo.Rendering
             bool next = _controllerTravel == ControllerTravelMode.Edge
                 ? ControllerTravel.TryStepTowardEdge(CurrentZone, PlayerEntity, _controllerTravelX, _controllerTravelY, out dx, out dy)
                 : _controllerTravel == ControllerTravelMode.Point
-                    ? ControllerTravel.TryStepTowardPoint(CurrentZone, PlayerEntity, _controllerTravelX, _controllerTravelY, out dx, out dy)
+                    ? ControllerTravel.TryStepTowardPoint(CurrentZone,PlayerEntity,_controllerTravelX,_controllerTravelY,out dx,out dy,_controllerTravelLevel)
                     : ControllerTravel.TryStepTowardFrontier(CurrentZone, PlayerEntity, out dx, out dy);
             if (!next) { CancelControllerTravel("No further safe, known route."); return; }
             var old = CurrentZone.GetEntityPosition(PlayerEntity);

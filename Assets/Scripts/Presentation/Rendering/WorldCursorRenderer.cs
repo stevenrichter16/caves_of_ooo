@@ -83,7 +83,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            Cell cell = _currentZone.GetCell(state.X, state.Y);
+            Cell cell = state.FocusCell(player);
             if(state.Mode==WorldCursorMode.ThrowTarget && state.ThrowPreview!=null)
             {
                 DrawThrowPreview(state,player);return;
@@ -116,7 +116,8 @@ namespace CavesOfOoo.Rendering
                 if(_landingRenderer.enabled)DrawOutline(_landingRenderer,landing.X,landing.Y,QudColorParser.BrightYellow);
                 return;
             }
-            _lineRenderer.widthMultiplier = 0.08f;
+            _lineRenderer.widthMultiplier = state.Mode==WorldCursorMode.Look &&
+                LookQueryService.TwoVisibleSurfaces(_currentZone,state.X,state.Y) ? .125f : .08f;
             _vaultActor=null;_landingRenderer.enabled=false;LandingCell=new Vector2Int(-1,-1);
             CurrentCell = new Vector2Int(state.X, state.Y);
             CurrentColor = GetCursorColor(cell, player);
@@ -135,8 +136,9 @@ namespace CavesOfOoo.Rendering
 
             float minX = worldMin.x;
             float maxX = worldMax.x;
-            float minY = worldMin.y;
-            float maxY = worldMax.y;
+            float lift=cell is { Level:WalkLevel.Upper, IsVisible:true, Explored:true } ? ArchwayArt.Lift/16f : 0f;
+            float minY = worldMin.y+lift;
+            float maxY = worldMax.y+lift;
 
             _lineRenderer.SetPosition(0, new Vector3(minX, minY, -0.1f));
             _lineRenderer.SetPosition(1, new Vector3(maxX, minY, -0.1f));

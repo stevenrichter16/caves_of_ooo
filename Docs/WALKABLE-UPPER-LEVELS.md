@@ -25,10 +25,22 @@ Each actor or object has one anchor Cell in the same Zone. Each upper cell exist
 
 Raised zones stay in the cache. The first stored raised zone selects save version 9, including the supports, stairs, upper occupants and exploration state. Games without raised zones still write version 8. Archway reads both. A release that reads only version 8 cannot reopen a world saved in version 9. No retrofit of visited roads.
 
+## Access and purpose
+
+Every raised area must be reachable from ordinary ground and have a way back. Reserve the step, approach and landing. Test the actual movement rules after population, on revisits and after loading. A step can connect two neighbors in any cardinal direction. A grassy bank can use solid support throughout. Only a bridge or an open deck needs a passable space below.
+
+For every rise, name who uses it and what changes if the ground is flat. A useful route, harvest, refuge or work surface for a player or creature is enough. Combine uses where the place supports them. Demonstrate an AI use with an actual actor. Repair or skip placements that fail either requirement. Before allowing support removal, protect the final route or provide a second one.
+
+## Pursuit • the Old Road
+
+[Watch the chase and compare the two floors](Verification/WorldVisualPass/Pursuit/README.md). Press **L** to look at the current floor, then **Tab** where the road and deck are both visible. The cursor and Focus panel switch together. Enter cannot reach through the floor. The snake can leave the road, climb a stair and fight on the deck. The road remains a separate way through.
+
+Search nodes now include the floor. A hunter remembers the last floor it observed. Path costs sample the intended surface. Controller previews and routes use stair links and check the landing. Save summaries follow the actual file version. Failed pickups restore the item to its originating cell, including the floor.
+
 ## Next playable increment
 
-- Use the same step rules in pursuit, travel previews and pathfinding. Test a creature using both stairs to follow or intercept the player, choosing the correct target when two bodies share a column. Retest doors, retreat, forced motion and diagonal checks.
-- Give Look, ranged attacks, visibility and local lighting explicit level rules. The pilot shares the visible column and interpolates ground light at the deck. Check occlusion, fog memory, cover and weather under the span. Compare movement on the same seed while reducing changed tile writes and the full grid scan.
+- Give ranged attacks, visibility and local lighting explicit level rules. The pilot shares the visible column and interpolates ground light at the deck. Check occlusion, fog memory, cover and weather under the span. Compare movement on the same seed while reducing changed tile writes and the full grid scan.
+- Audit retreat, forced motion, thrown items, equipment recovery and door actions at each landing. Test a working grain plot with a side step, harvest, storage and a separate wagon lane before spreading the pattern to other suitable places.
 - Try a north–south crossing at a separate eligible site and a real working court. Resolve loss of support before enabling destruction of occupied platforms. Then extend to accessible wall tops and stilt works with rope spans, wet feet below and dry cargo above.
 
 Resume [world layout coverage](WORLD-VISUAL-PASS.md) after this work. Causeway in the Sodden is the next queued layout. Housing construction, seasonal development and the craftable mire boat remain separate.

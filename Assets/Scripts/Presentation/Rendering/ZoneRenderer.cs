@@ -2253,7 +2253,7 @@ namespace CavesOfOoo.Rendering
             }
 
             int x = _worldCursorState.X, y = _worldCursorState.Y;
-            Cell cell = CurrentZone.GetCell(x, y);
+            Cell cell = _worldCursorState.FocusCell(PlayerEntity);
             // Throwing owns a different, already filtered view. Never inspect the
             // top object here or retain an ordinary Look snapshot across modes.
             if (_worldCursorState.Mode != WorldCursorMode.Look)
@@ -2295,7 +2295,7 @@ namespace CavesOfOoo.Rendering
             if (relevantWorldChange || _currentLookSnapshot == null
                 || !ReferenceEquals(_currentLookSnapshot.Cell, cell)
                 || _currentLookSnapshot.X != x || _currentLookSnapshot.Y != y)
-                SetLookSnapshot(LookQueryService.BuildSnapshot(PlayerEntity, CurrentZone, x, y));
+                SetLookSnapshot(LookQueryService.Inspect(PlayerEntity,_worldCursorState));
         }
 
         public void SetLookSnapshot(LookSnapshot snapshot)
@@ -2373,8 +2373,32 @@ namespace CavesOfOoo.Rendering
         /// Movement, targeting and throwing retain ScreenToZoneCell's geometric mapping.</summary>
         public bool ScreenToLookCell(Vector2 screenPosition, Camera camera, out int x, out int y)
         {
-            if (TryScreenToSceneOwner(screenPosition, camera, out _, out x, out y)) return true;
-            return ScreenToZoneCell(screenPosition, camera, out x, out y);
+            return PickLookSurface(screenPosition,camera,out x,out y,out _);
+        }
+
+        internal bool PickLookSurface(Vector2 screenPosition,Camera camera,out int x,out int y,out WalkLevel? level)
+        {
+            level=null;
+            if (TryScreenToSceneOwner(screenPosition,camera,out _,out x,out y)) return true;
+            if (!ScreenToZoneCell(screenPosition,camera,out x,out y)) return false;
+            if (CurrentZone.UpperLayout==null) return true;
+            var world=camera.ScreenToWorldPoint(new Vector3(screenPosition.x,screenPosition.y,-camera.transform.position.z));
+            var hit=_tilemap.WorldToCell(world-Vector3.up*(ArchwayArt.Lift/16f));
+            int row=Zone.Height-1-hit.y;
+            var baseCell=CurrentZone.GetCell(x,y);
+            // A moving actor beneath the arch remains selectable at its feet.
+            if (LookQueryService.TwoVisibleSurfaces(CurrentZone,x,y) &&
+                baseCell.GetTopVisibleObject()?.HasTag("Creature")==true)
+                level=WalkLevel.Ground;
+            else if (CurrentZone.GetCell(hit.x,row,WalkLevel.Upper) is { IsVisible:true, Explored:true } &&
+                CurrentZone.GetCell(hit.x,row) is { IsVisible:true, Explored:true })
+            {
+                x=hit.x;
+                y=row;
+                level=WalkLevel.Upper;
+            }
+            else level=WalkLevel.Ground;
+            return true;
         }
 
         public bool TryScreenToSceneOwner(Vector2 screenPosition, Camera camera, out Entity owner, out int x, out int y)

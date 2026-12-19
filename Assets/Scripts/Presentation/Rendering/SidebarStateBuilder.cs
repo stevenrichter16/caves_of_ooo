@@ -52,7 +52,8 @@ namespace CavesOfOoo.Rendering
             foreach (var direction in Compass)
             {
                 if (direction.X != dx || direction.Y != dy) continue;
-                var cell = zone.GetCell(cursor.X, cursor.Y);
+                var cell=cursor.FocusCell(player);
+                if (cell==null || cell.Level!=origin.Level) return null;
                 var contact = player.GetPart<PhysicsPart>()?.VisibleMeleeContact(zone, cell);
                 if (contact == null) return null;
                 return new LookSnapshot(cell.X, cell.Y, direction.Name + "  " + contact.GetDisplayName(),

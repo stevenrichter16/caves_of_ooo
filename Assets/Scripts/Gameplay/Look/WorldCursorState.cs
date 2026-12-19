@@ -11,6 +11,37 @@ namespace CavesOfOoo.Core
         public Zone Zone { get; private set; }
         public int X { get; private set; }
         public int Y { get; private set; }
+        // Tab changes inspection only. Moving to another column returns to
+        // the actor's surface unless a mouse hit picked a specific deck.
+        private WalkLevel? lookPreference;
+        /// <summary>Resolve the cursor against current surfaces. A blocked step may have no cell.</summary>
+        public Cell FocusCell(Entity player)
+        {
+            if (Mode==WorldCursorMode.Look) return LookQueryService.Surface(player,Zone,X,Y,lookPreference);
+            if (Zone?.UpperLayout!=null && player!=null)
+            {
+                if (Mode==WorldCursorMode.InspectTarget)
+                    return Zone.StepDestination(Zone.GetEntityCell(player),X,Y);
+                if (Mode==WorldCursorMode.DirectionOnly) return Zone.GetCell(X,Y,Zone.LevelOf(player));
+            }
+            return Zone?.GetCell(X,Y);
+        }
+
+        /// <summary>Inspect the other visible surface at the cursor without changing simulation state.</summary>
+        public bool SwitchSurface(Entity player)
+        {
+            if (!Active || Mode!=WorldCursorMode.Look ||
+                !LookQueryService.TwoVisibleSurfaces(Zone,X,Y)) return false;
+            lookPreference=FocusCell(player).Level==WalkLevel.Upper ? WalkLevel.Ground : WalkLevel.Upper;
+            return true;
+        }
+
+        internal void AimLook(int x,int y,WalkLevel? level)
+        {
+            SetPosition(x,y);
+            lookPreference=level;
+        }
+
         public int AnchorX { get; private set; }
         public int AnchorY { get; private set; }
         public int? MaxRange { get; private set; }
@@ -46,6 +77,7 @@ namespace CavesOfOoo.Core
             bool followMouse = true)
         {
             Active = true;
+            lookPreference=null;
             SetThrowPreview(false, false, null);
             SetPlaceValid(false);
             Mode = mode;
@@ -63,6 +95,7 @@ namespace CavesOfOoo.Core
         {
             SetPlaceValid(false);
             Active = false;
+            lookPreference=null;
             SetThrowPreview(false, false, null);
             Zone = null;
             X = 0;
@@ -75,6 +108,7 @@ namespace CavesOfOoo.Core
 
         public void SetPosition(int x, int y)
         {
+            if (X!=x || Y!=y) lookPreference=null;
             X = x;
             Y = y;
             ClampToZone();

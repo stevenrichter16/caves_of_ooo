@@ -114,6 +114,118 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(z.GetCell(43,18),z.GetEntityCell(snake));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ChaseAcrossEitherStairWhileTheOtherIsBlocked(bool east)
+        {
+            using var scope=new DensityLootTestScope();
+            var manager=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
+            var z=manager.GetZone("Overworld.8.7.0");
+            var target=scope.Factory.CreateEntity("Player");
+            var hunter=scope.Factory.CreateEntity("SariSnake");
+            Assert.True(z.AddEntity(target,43,18,Upper));
+            Assert.True(z.AddEntity(hunter,43,18));
+            Assert.True(z.AddEntity(MultiCellSpatialTests.Body(null),east ? 39:47,19,Upper));
+            var path=FindPath.ToContact(z,hunter,target);
+            Assert.True(path.Usable);
+            Assert.False(FindPath.ToContact(z,hunter,target,maxNodes:1).Usable);
+            bool climbed=false;
+            foreach(var step in path.Steps)
+            {
+                Assert.True(MovementSystem.TryMove(hunter,z,step.dx,step.dy));
+                if (!climbed && z.LevelOf(hunter)==Upper)
+                {
+                    Assert.AreEqual((east ? 47:39,19),z.GetEntityPosition(hunter));
+                    climbed=true;
+                }
+            }
+            Assert.True(climbed);
+            Assert.AreEqual(1,SpatialQuery.Distance(z,hunter,target));
+            Assert.AreSame(z.GetCell(43,18,Upper),z.GetEntityCell(target));
+        }
+
+        [Test]
+        public void SearchDistinguishesTwoEndsAtIdenticalCoordinates()
+        {
+            var z=TwoFloors();
+            var actor=MultiCellSpatialTests.Body(null);
+            Assert.True(z.AddEntity(actor,11,10,Upper));
+            var path=StairTravel.PathTo(z,actor,11,10);
+            Assert.NotNull(path);
+            Assert.Greater(path.Count,0);
+            foreach (var (dx,dy) in path) Assert.True(MovementSystem.TryMove(actor,z,dx,dy));
+            Assert.AreSame(z.GetCell(11,10),z.GetEntityCell(actor));
+            Assert.True(FindPath.Search(z,11,10,11,10,actor:actor).Usable);
+            var up=FindPath.Search(z,11,10,11,10,actor:actor,goalLevel:Upper);
+            Assert.True(up.Usable);
+            Assert.AreEqual(path.Count,up.Steps.Count);
+            Assert.False(FindPath.Search(z,11,10,11,10,actor:actor,goalLevel:Upper,
+                canEnterCell:c=>c.Level==Ground).Usable);
+        }
+
+        [Test] public void LookPicksOneVisibleSurfaceAndNeverCarriesAHiddenTarget()
+        {
+            using var scope=new DensityLootTestScope();
+            var z=TwoFloors();
+            var player=scope.Factory.CreateEntity("Player");
+            var snake=scope.Factory.CreateEntity("SariSnake");
+            Assert.True(z.AddEntity(player,11,10,Upper));
+            Assert.True(z.AddEntity(snake,11,10));
+            FieldOfView.Compute(z,11,10,4);
+            var cursor=new WorldCursorState();
+            cursor.Activate(WorldCursorMode.Look,z,11,10,11,10);
+            Assert.AreSame(player,LookQueryService.Inspect(player,cursor).PrimaryEntity);
+            Assert.True(cursor.SwitchSurface(player));
+            var road=LookQueryService.Inspect(player,cursor);
+            Assert.AreSame(snake,road.PrimaryEntity);
+            Assert.AreSame(z.GetEntityCell(snake),road.Cell);
+            Assert.AreEqual(11,cursor.X);
+            Assert.AreEqual(10,cursor.Y);
+            cursor.MoveBy(1,0);
+            Assert.AreSame(z.GetCell(12,10,Upper),LookQueryService.Inspect(player,cursor).Cell);
+            cursor.MoveBy(-1,0);
+            Assert.AreSame(player,LookQueryService.Inspect(player,cursor).PrimaryEntity);
+            Assert.True(cursor.SwitchSurface(player));
+            z.GetCell(11,10).IsVisible=false;
+            Assert.False(cursor.SwitchSurface(player));
+            var unknown=LookQueryService.Inspect(player,cursor);
+            Assert.Null(unknown.PrimaryEntity);
+            Assert.Null(unknown.Cell);
+            Assert.IsEmpty(unknown.DetailLines);
+            cursor.Activate(WorldCursorMode.ThrowTarget,z,11,10,11,10);
+            Assert.False(cursor.SwitchSurface(player));
+        }
+
+        [Test] public void PreviewAndControllerPathAgreeAcrossStairs()
+        {
+            var z=TwoFloors();
+            var actor=ControllerTravelTests.Actor(z,10,11);
+            var cursor=new WorldCursorState();
+            cursor.Activate(WorldCursorMode.InspectTarget,z,10,10,10,11);
+            Assert.AreSame(z.GetCell(10,10,Upper),cursor.FocusCell(actor));
+            var hidden=ControllerTravel.BuildReachable(z,actor);
+            Assert.False(hidden.CanReach(11,10,Upper));
+            FieldOfView.Compute(z,10,11,6);
+            var map=ControllerTravel.BuildReachable(z,actor);
+            Assert.True(map.CanReach(11,10,Upper));
+            Assert.True(map.CanReach(11,10,Ground));
+            Assert.False(map.CanReach(10,10,Ground));
+            Assert.False(map.CanReach(11,10,(WalkLevel)2));
+            foreach(var floor in new[]{Upper,Ground})
+            {
+                var goal=z.GetCell(11,10,floor);
+                for(int i=0;i<8 && z.GetEntityCell(actor)!=goal;i++)
+                {
+                    Assert.True(ControllerTravel.TryStepTowardPoint(z,actor,11,10,out int dx,out int dy,floor));
+                    var from=z.GetEntityCell(actor);
+                    var next=z.StepDestination(from,from.X+dx,from.Y+dy);
+                    Assert.True(MovementSystem.TryMove(actor,z,dx,dy));
+                    Assert.AreSame(next,z.GetEntityCell(actor));
+                }
+                Assert.AreSame(goal,z.GetEntityCell(actor));
+            }
+        }
+
         private static Zone TwoFloors()
         {
             var zone=new Zone("Overworld.8.7.0");
@@ -172,6 +284,61 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(walker,z.GetCell(12,10).Objects.Single());
         }
 
+        [TestCase(10)] // Solid support, no usable road underneath.
+        [TestCase(11)] // A span with another pile on the road.
+        public void RefusedPickupKeepsTheOriginalSurface(int x)
+        {
+            using var scope = new DensityLootTestScope();
+            var zone = TwoFloors();
+            var actor = scope.Factory.CreateEntity("Player");
+            var item = scope.Factory.CreateEntity("DriedMeat");
+            var other = scope.Factory.CreateEntity("GoldCoin");
+            var inventory = actor.GetPart<InventoryPart>();
+            var source = zone.GetCell(x, 10, Upper);
+            Assert.True(zone.AddEntity(actor, x, 10, Upper));
+            Assert.True(zone.AddEntity(item, x, 10, Upper));
+            Assert.True(zone.AddEntity(other, 11, 10, Ground));
+            Assert.Greater(InventoryPart.GetItemWeight(item), 0);
+            inventory.MaxWeight = inventory.GetCarriedWeight();
+            Assert.False(InventorySystem.Pickup(actor, item, zone));
+            Assert.AreSame(source, zone.GetEntityCell(item));
+            Assert.AreEqual(1, source.Objects.Count(e => e == item));
+            Assert.False(inventory.Objects.Contains(item));
+            Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(other));
+            inventory.MaxWeight += InventoryPart.GetItemWeight(item);
+            Assert.True(InventorySystem.Pickup(actor, item, zone));
+            Assert.IsNull(zone.GetEntityCell(item));
+            Assert.True(inventory.Objects.Contains(item));
+        }
+
+        private sealed class MoveToRoadBeforePickup : Part
+        {
+            public Zone Zone;
+            public override string Name => "MoveToRoadBeforePickup";
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "BeforeBeingPickedUp") return true;
+                var cell = Zone.GetEntityCell(ParentEntity);
+                Zone.RemoveEntity(ParentEntity);
+                Zone.AddEntity(ParentEntity, cell.X, cell.Y, Ground);
+                return true;
+            }
+        }
+
+        [Test] public void PickupRechecksFloorWhenAnItemMovesDuringTheAttempt()
+        {
+            using var scope = new DensityLootTestScope();
+            var zone = TwoFloors();
+            var actor = scope.Factory.CreateEntity("Player");
+            var item = scope.Factory.CreateEntity("DriedMeat");
+            item.AddPart(new MoveToRoadBeforePickup { Zone = zone });
+            Assert.True(zone.AddEntity(actor, 11, 10, Upper));
+            Assert.True(zone.AddEntity(item, 11, 10, Upper));
+            Assert.False(InventorySystem.Pickup(actor, item, zone));
+            Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(item));
+            Assert.False(actor.GetPart<InventoryPart>().Objects.Contains(item));
+        }
+
         [Test] public void ItemDropsStayAboveAnIndependentPile()
         {
             using var scope=new DensityLootTestScope();
@@ -202,14 +369,26 @@ namespace CavesOfOoo.Tests
             Assert.True(z.AddEntity(actor,11,10,elevated ? Upper : Ground));
             Assert.True(z.AddEntity(scope.Factory.CreateEntity("GoldCoin"),11,10));
             if (elevated) Assert.True(z.AddEntity(scope.Factory.CreateEntity("Sack"),12,10,Upper));
+            var hunter=scope.Factory.CreateEntity("SariSnake");
+            Assert.True(z.AddEntity(hunter,11,11));
+            hunter.GetPart<BrainPart>().PushGoal(new KillGoal(actor) {
+                HasLastSeen=true, LastSeenX=11, LastSeenY=10, LastSeenLevel=elevated ? Upper : Ground,
+                Searching=true, SearchRemaining=3
+            });
             using var bytes=new System.IO.MemoryStream();
             var session=GameSessionState.Capture("arch","test",m,null,actor);
             session.Save(new SaveWriter(bytes));
+            Assert.AreEqual(elevated ? 9 : 8,session.CreateInfo().SaveVersion);
+            Assert.AreEqual(elevated,System.Text.Encoding.UTF8.GetString(bytes.ToArray()).Contains("LastSeenLevel"));
             bytes.Position=0;
             var copy=GameSessionState.Load(new SaveReader(bytes,scope.Factory));
             var saved=copy.ZoneManager.ActiveZone;
             Assert.AreEqual(elevated?9:8,copy.SaveVersion);
             Assert.AreEqual(elevated?Upper:Ground,saved.LevelOf(copy.Player));
+            var search=saved.GetCell(11,11).Objects.Single().GetPart<BrainPart>().FindGoal<KillGoal>();
+            Assert.AreEqual(elevated ? Upper : Ground,search.LastSeenLevel);
+            Assert.AreEqual(3,search.SearchRemaining);
+            Assert.AreSame(copy.Player,search.Target);
             Assert.True(saved.GetCell(11,10).Objects.Any(e=>e.BlueprintName=="GoldCoin"));
             if (!elevated) { Assert.Null(saved.UpperLayout); return; }
             Assert.AreEqual("Sack",saved.GetCell(12,10,Upper).Objects.Single().BlueprintName);

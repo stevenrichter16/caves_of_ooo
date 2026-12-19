@@ -2540,6 +2540,11 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            if (InputHelper.GetKeyDown(KeyCode.Tab) && _worldCursorState.SwitchSurface(PlayerEntity))
+            {
+                RefreshLookSnapshot();
+                return;
+            }
             bool shiftHeld = InputHelper.GetKey(KeyCode.LeftShift) || InputHelper.GetKey(KeyCode.RightShift);
             if (InputHelper.GetKeyDown(KeyCode.Period) && !shiftHeld)
             {
@@ -2574,11 +2579,12 @@ namespace CavesOfOoo.Rendering
                 Entity sceneOwner = null;
                 bool pickedSceneOwner = ZoneRenderer != null &&
                     ZoneRenderer.TryScreenToSceneOwner(Input.mousePosition, Camera.main, out sceneOwner, out clickX, out clickY);
+                WalkLevel? pickedLevel=null;
                 bool screenResolved = ZoneRenderer != null &&
-                    (pickedSceneOwner || ZoneRenderer.ScreenToZoneCell(Input.mousePosition, Camera.main, out clickX, out clickY));
+                    (pickedSceneOwner || ZoneRenderer.PickLookSurface(Input.mousePosition,Camera.main,out clickX,out clickY,out pickedLevel));
                 if (screenResolved)
                 {
-                    _worldCursorState.SetPosition(clickX, clickY);
+                    _worldCursorState.AimLook(clickX,clickY,pickedLevel);
                     ClampLookCursorToVisibleFrame();
                     RefreshLookSnapshot();
                     if (pickedSceneOwner)
@@ -2676,7 +2682,7 @@ namespace CavesOfOoo.Rendering
             if (playerCell == null)
                 return;
 
-            _worldCursorState.SetPosition(playerCell.X, playerCell.Y);
+            _worldCursorState.AimLook(playerCell.X,playerCell.Y,null);
             ClampLookCursorToVisibleFrame();
             RefreshLookSnapshot();
         }
@@ -2706,13 +2712,13 @@ namespace CavesOfOoo.Rendering
 
             _lastLookMousePosition = mouse;
 
-            if (!ZoneRenderer.ScreenToLookCell(mouse, Camera.main, out int x, out int y))
+            if (!ZoneRenderer.PickLookSurface(mouse,Camera.main,out int x,out int y,out var level))
                 return;
 
-            if (x == _worldCursorState.X && y == _worldCursorState.Y)
-                return;
+            if (x==_worldCursorState.X && y==_worldCursorState.Y &&
+                (level==null || _worldCursorState.FocusCell(PlayerEntity)?.Level==level)) return;
 
-            _worldCursorState.SetPosition(x, y);
+            _worldCursorState.AimLook(x,y,level);
             ClampLookCursorToVisibleFrame();
             RefreshLookSnapshot();
         }
@@ -2722,11 +2728,7 @@ namespace CavesOfOoo.Rendering
             if (!_worldCursorState.Active)
                 return;
 
-            LookSnapshot snapshot = LookQueryService.BuildSnapshot(
-                PlayerEntity,
-                _worldCursorState.Zone,
-                _worldCursorState.X,
-                _worldCursorState.Y);
+            LookSnapshot snapshot = LookQueryService.Inspect(PlayerEntity,_worldCursorState);
 
             ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
             ZoneRenderer?.SetLookSnapshot(snapshot);
@@ -3066,6 +3068,16 @@ namespace CavesOfOoo.Rendering
             // True entry point #1: the look-mode cursor. The chain must
             // land back in LookMode when it closes, matching every caller
             // here (both are inside HandleLookModeInput).
+            var focus=_worldCursorState.FocusCell(PlayerEntity);
+            if (CurrentZone?.UpperLayout!=null)
+            {
+                if (focus==null || !focus.IsVisible || !focus.Explored) return;
+                if (focus.Level!=CurrentZone.LevelOf(PlayerEntity))
+                {
+                    MessageLog.Add("Use the steps to reach the other level.");
+                    return;
+                }
+            }
             _worldActionMenuReturnState = InputState.LookMode;
 
             // The world action menu is now the single entry point for look-

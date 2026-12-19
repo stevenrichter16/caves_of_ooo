@@ -16,9 +16,17 @@ namespace CavesOfOoo.Core
         }
         public static int DistanceAt(Zone zone,Entity actor,int x,int y,Entity target)
         {
-            if(zone==null || actor==null || target==null || zone.LevelOf(actor)!=zone.LevelOf(target)) return int.MaxValue;
+            if(zone==null || zone.LevelOf(actor)!=zone.LevelOf(target)) return int.MaxValue;
+            return ProjectedDistance(zone,actor,x,y,zone.LevelOf(actor),target);
+        }
+
+        // The projected distance is a lower bound for path planning only.
+        // A goal also needs a contact on the target's actual surface.
+        internal static int ProjectedDistance(Zone zone,Entity actor,int x,int y,WalkLevel level,Entity target)
+        {
+            if(actor==null || target==null) return int.MaxValue;
             int best=int.MaxValue;
-            foreach(var cell in zone.GetOccupiedCells(actor,x,y))
+            foreach(var cell in zone.GetOccupiedCells(actor,x,y,level))
                 if(cell!=null) best=Math.Min(best,DistanceToCell(zone,target,cell.X,cell.Y));
             return best;
         }

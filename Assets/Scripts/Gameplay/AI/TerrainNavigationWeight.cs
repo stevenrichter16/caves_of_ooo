@@ -16,10 +16,13 @@ namespace CavesOfOoo.Core
             => ForStep(zone, x, y, actor, null);
 
         internal static int ForStep(Zone zone, int x, int y, Entity actor, Cell proposedGrit)
+            => ForStepOn(zone,x,y,actor,zone?.LevelOf(actor) ?? WalkLevel.Ground,proposedGrit);
+
+        internal static int ForStepOn(Zone zone,int x,int y,Entity actor,WalkLevel level,Cell proposedGrit=null)
         {
             if (zone == null || actor == null) return 0;
             int max = 0;
-            foreach (var cell in zone.GetOccupiedCells(actor, x, y))
+            foreach (var cell in zone.GetOccupiedCells(actor,x,y,level))
             {
                 if (cell == null) continue;
                 max = Math.Max(max, GasNavigationWeight.ForCell(cell, actor));
@@ -39,7 +42,7 @@ namespace CavesOfOoo.Core
             if (cell == null || actor == null || !actor.HasTag("Creature")) return 0;
             int max = SteamContact.ForCell(cell, actor);
             if (!LiquidRegistry.IsInitialized) return max;
-            var state = cell.ParentZone?.TileState.Get(cell.X, cell.Y);
+            var state = cell.Level==WalkLevel.Ground ? cell.ParentZone?.TileState.Get(cell.X, cell.Y) : null;
             if (state != null && !proposedGrit && !LiquidSlipSystem.HasGrit(cell.ParentZone, cell.X, cell.Y))
                 for (int i = 0; i < state.Coatings.Count; i++)
                 {

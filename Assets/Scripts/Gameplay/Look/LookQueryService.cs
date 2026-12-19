@@ -13,7 +13,28 @@ namespace CavesOfOoo.Core
         public static LookSnapshot BuildSnapshot(Entity player, Zone zone, int x, int y)
             => BuildSnapshot(player, zone, x, y, includeFishActivity: true);
 
-        internal static LookSnapshot BuildSnapshot(Entity player, Zone zone, int x, int y, bool includeFishActivity)
+        internal static Cell Surface(Entity player,Zone zone,int x,int y,WalkLevel? preference=null)
+        {
+            var ground=zone?.GetCell(x,y);
+            if (ground==null || zone.UpperLayout==null || !ground.IsVisible || !ground.Explored) return ground;
+            var deck=zone.GetCell(x,y,WalkLevel.Upper);
+            if (deck==null || !deck.IsVisible || !deck.Explored) return ground.IsFoundation ? null : ground;
+            return ground.IsFoundation || (preference ?? zone.LevelOf(player))==WalkLevel.Upper ? deck : ground;
+        }
+
+        internal static bool TwoVisibleSurfaces(Zone zone,int x,int y)
+            => zone?.UpperLayout!=null &&
+               zone.GetCell(x,y) is { IsVisible:true, Explored:true, IsFoundation:false } &&
+               zone.GetCell(x,y,WalkLevel.Upper) is { IsVisible:true, Explored:true };
+
+        /// <summary>Read the selected surface. Other cursor modes have their own targeting rules.</summary>
+        public static LookSnapshot Inspect(Entity player, WorldCursorState cursor)
+            => cursor is { Active:true, Mode:WorldCursorMode.Look } && cursor.Zone!=null
+                ? BuildSnapshot(player,cursor.Zone,cursor.X,cursor.Y,true,cursor.FocusCell(player)?.Level)
+                : null;
+
+        internal static LookSnapshot BuildSnapshot(Entity player, Zone zone, int x, int y, bool includeFishActivity,
+            WalkLevel? preference=null)
         {
             if (zone == null || !zone.InBounds(x, y))
             {
@@ -27,7 +48,9 @@ namespace CavesOfOoo.Core
                     null);
             }
 
-            Cell cell = zone.GetCell(x, y);
+            Cell cell = Surface(player,zone,x,y,preference);
+            if (zone.UpperLayout!=null && (cell==null || !cell.IsVisible || !cell.Explored))
+                return new LookSnapshot(x,y,$"[{x},{y}] Out of sight","",new List<string>(),null,null);
             Entity primary = cell?.GetTopVisibleObject();
 
             if (cell == null)
@@ -49,6 +72,26 @@ namespace CavesOfOoo.Core
 
             string summary = BuildSummary(primary, visibleObjects);
             List<string> details = new List<string>();
+            bool upper=cell.Level==WalkLevel.Upper;
+            if (zone.UpperLayout!=null)
+            {
+                bool shared=TwoVisibleSurfaces(zone,x,y);
+                bool stairs=zone.UpperLayout.TryStair(x,y,out var other);
+                if (upper || shared || stairs)
+                {
+                    string surface=upper ? (shared ? "Bridge" : "Court") : (stairs ? "Steps" : "Road");
+                    string subject=primary?.GetDisplayName() ?? "limestone";
+                    if (stairs && !upper && primary?.HasTag("Terrain")==true) subject="stone stairs";
+                    header=$"[{x},{y}] {surface} / {subject}";
+                    if (primary==null) summary=shared ? "The bridge spans the road." : "A raised stone court.";
+                    if (includeFishActivity && shared) details.Add(upper ? "Tab  Look below" : "Tab  Look above");
+                    if (stairs)
+                    {
+                        string way=other.y<y ? "north" : other.y>y ? "south" : other.x<x ? "west" : "east";
+                        details.Add(upper ? $"Step {way} to descend" : $"Step {way} to climb");
+                    }
+                }
+            }
 
             // A pending strike must survive the small FOCUS line budget. These
             // readouts independently verify current physical ownership and fog.
@@ -75,8 +118,8 @@ namespace CavesOfOoo.Core
             CellStatusReadout.AppendAfflictionLines(primary, details);
             var fireAnchor = primary == null ? null : zone.GetEntityCell(primary);
             bool currentFireCell = cell.Explored && cell.IsVisible && cell.ParentZone == zone
-                && zone.GetCell(cell.X, cell.Y) == cell && primary?.SpatialZone == zone
-                && fireAnchor?.ParentZone == zone && zone.GetCell(fireAnchor.X, fireAnchor.Y) == fireAnchor
+                && zone.GetCell(cell.X,cell.Y,cell.Level) == cell && primary?.SpatialZone == zone
+                && fireAnchor?.ParentZone == zone && zone.GetCell(fireAnchor.X,fireAnchor.Y,fireAnchor.Level) == fireAnchor
                 && fireAnchor.Objects.Contains(primary)
                 && cell.Occupants.Contains(primary) && primary.GetPart<RenderPart>()?.ParentEntity == primary
                 && primary.GetPart<RenderPart>().Visible && primary.GetPart<PhysicsPart>()?.ParentEntity == primary
@@ -96,8 +139,8 @@ namespace CavesOfOoo.Core
             // Keep attacks, afflictions, the two fire timings and hazards
             // ahead of shelter in the small Look display. Preserve ordinary
             // detail order when there is no visible canopy at this square.
-            string ground = CellStatusReadout.GroundLine(zone, cell, includeFishActivity);
-            string canopy = compactFire ? null : ShadePart.CanopyLine(zone, cell);
+            string ground = upper ? null : CellStatusReadout.GroundLine(zone, cell, includeFishActivity);
+            string canopy = upper || compactFire ? null : ShadePart.CanopyLine(zone, cell);
             if (canopy != null)
             {
                 if (!string.IsNullOrEmpty(ground)) details.Add(ground);

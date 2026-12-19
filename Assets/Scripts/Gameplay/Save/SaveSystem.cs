@@ -384,6 +384,7 @@ namespace CavesOfOoo.Core
                 foreach (var zone in ZoneManager.CachedZones.Values)
                     if (zone.UpperLayout!=null) { upper=true; break; }
             writer.WriteHeader(GameVersion,upper);
+            SaveVersion = writer.WireVersion;
             writer.WriteCheck("GameSession.Begin");
             writer.Write(writer.WireVersion);
             writer.WriteString(GameID);
@@ -1013,7 +1014,12 @@ namespace CavesOfOoo.Core
         private static readonly Dictionary<Type, FieldInfo[]> GoalFieldCache = new Dictionary<Type, FieldInfo[]>();
         private static readonly Dictionary<Type, Dictionary<string, FieldInfo>> ReadFieldCache = new Dictionary<Type, Dictionary<string, FieldInfo>>();
         private static readonly Func<FieldInfo, bool> EffectFieldFilter = field => field.Name != nameof(Effect.Owner) && field.Name != nameof(Effect.Duration);
+        // Keep the flat goal schema byte-compatible. Older goals without
+        // a remembered floor naturally load with WalkLevel.Ground.
         private static readonly Func<FieldInfo, bool> GoalFieldFilter = field =>
+            (field.DeclaringType!=typeof(KillGoal) || field.Name!=nameof(KillGoal.LastSeenLevel))
+            && SavedGoalField(field);
+        private static readonly Func<FieldInfo, bool> SavedGoalField = field =>
             field.Name != nameof(GoalHandler.ParentBrain) && field.Name != nameof(GoalHandler.ParentHandler)
             && !typeof(Delegate).IsAssignableFrom(field.FieldType);
 
@@ -2236,7 +2242,9 @@ namespace CavesOfOoo.Core
         {
             WriteTypeName(goal.GetType(), writer);
             writer.Write(goal.Age);
-            WritePublicFields(goal, writer, GoalFieldFilter);
+            bool raised = writer.WireVersion>=SaveWriter.UpperFormatVersion &&
+                goal is KillGoal { LastSeenLevel: WalkLevel.Upper };
+            WritePublicFields(goal, writer, raised ? SavedGoalField : GoalFieldFilter);
         }
 
         private static GoalHandler LoadGoal(SaveReader reader)
