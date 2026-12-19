@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
     // One point-sampled sheet for the installed masonry. Each 16x48 region
     // starts at the original cell's foot. Course joints, stairs and the
     // arch opening meet in world pixels, even across a sprite boundary.
-    internal sealed class ArchwayArt : IDisposable
+    internal sealed partial class ArchwayArt : IDisposable
     {
         internal const int Lift=18;
         const int W=16,H=48,Columns=16,Stride=W*Columns;
@@ -24,22 +24,28 @@ namespace CavesOfOoo.Rendering
         internal ArchwayArt(Zone zone)
         {
             var layout=zone.UpperLayout;
-            int rows=(layout.Count+layout.StairCount+crates.Length+1+Columns-1)/Columns;
+            bool farm=zone.HasGrainBank;
+            int rows=(layout.Count+layout.StairCount+crates.Length+1+(farm ? FieldFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*H,TextureFormat.RGBA32,false)
             {
-                name="Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=farm ? "Spread grain bank" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*H];
+            int first=Zone.Width;
+            if(farm) foreach(var pair in layout.Supports) first=Math.Min(first,pair.Key.x);
             foreach (var entry in layout.Supports)
             {
                 var (x,y)=entry.Key;
                 var surface=new Painter(pixels,tiles.Count);
-                surface.Draw(layout,x,y,entry.Value==UpperSupport.Span);
+                if(farm) surface.DrawBank(layout,x,y,first);
+                else surface.Draw(layout,x,y,entry.Value==UpperSupport.Span);
                 Floor.Add((x,y),Frame());
                 if (layout.TryStair(x,y,out var foot))
                 {
-                    new Painter(pixels,tiles.Count).Steps();
+                    var steps=new Painter(pixels,tiles.Count);
+                    if(farm) steps.FieldSteps(foot.y==y);
+                    else steps.Steps();
                     Floor.Add(foot,Frame());
                 }
             }
@@ -50,6 +56,15 @@ namespace CavesOfOoo.Rendering
             }
             new Painter(pixels,tiles.Count).Bundle();
             Parcel=Frame();
+            if(farm)
+            {
+                crops=new Tile[FieldFrames];
+                for(int i=0;i<crops.Length;i++)
+                {
+                    new Painter(pixels,tiles.Count).Grain(i);
+                    crops[i]=Frame();
+                }
+            }
             sheet.SetPixels32(pixels);
             sheet.Apply(false,true);
         }
@@ -77,6 +92,12 @@ namespace CavesOfOoo.Rendering
 
         internal Tile Item(Entity e)
         {
+            if(crops!=null && e.BlueprintName is "CropRow" or "RipeCropRow")
+            {
+                var cell=e.SpatialZone?.GetEntityCell(e);
+                int state=e.GetPart<FieldHarvestPart>() is FieldHarvestPart field ? (field.Harvested ? 2 : 1) : 0;
+                return crops[state*2+((cell?.X ?? 0)&1)];
+            }
             if (e.BlueprintName=="Crate")
             {
                 var wood=e.GetPart<DestructiblePart>();
@@ -104,7 +125,7 @@ namespace CavesOfOoo.Rendering
             Drop(sheet);
         }
 
-        readonly struct Painter
+        readonly partial struct Painter
         {
             readonly Color32[] pixels;
             readonly int start;

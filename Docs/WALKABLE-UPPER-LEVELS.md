@@ -43,10 +43,15 @@ Search nodes now include the floor. A hunter remembers the last floor it observe
 
 The upper floor has no separate persistent gas or elemental field grid yet. Payloads that require those fields are refused on top before launch. Keep independent lighting, sight, weather, spell effects and support changes on the list as the work moves into other biomes.
 
+## Thresh • A working bank in the Spread
+
+[See the grain bank and the harvest](Verification/WorldVisualPass/Thresh/README.md). On a fresh visit to Field Strips at **(7,10) on seed 65**, follow the wagon lane west to (28,12). Walk north over the timber steps. Stand at (28,8) and interact east with the gold ears to gather emberwheat. There is a sack to the west at (25,8). Keep going west along row 7 for another way down. The old loading point and the stairs underground stay on the lower side.
+
+A bank uses solid earth. Its two approaches each change floor in one ordinary cardinal step. The generator looks for existing beds on a two-yard holding and trades one cut patch for a ripe one. Only spare storage can move up. The last store and any sack that a path leads to must stay put. Fields with assigned grazers keep their established work. A failed check leaves the field flat. Previously visited farms retain their saved layout.
+
 ## Next playable places
 
-1. **Field Strips in the Spread.** Try the two farmyards at seed 65 (7,10). The last survey showed three beds north of the wagon lane. Recheck them on fresh generation. Give a small solid bank a gently curved apron, a little shadow at its base, a one-cell step from the lane and a second way out. Harvest on real soil and carry a sheaf to nearby storage. Keep the lower route and the existing ripe row and cave approach clear. Compare this with a split field beside a lower work yard. A new building is optional.
-2. **Causeway in the Sodden.** Compare a long crossing with two passing places against two linked dry islands at (17,1) and (18,2). A dry cargo route should avoid real wet ground while leaving lower access to the water. Keep ordinary shorelines flat.
-3. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
+1. **Causeway in the Sodden.** Compare a long crossing with two passing places against two linked dry islands at (17,1) and (18,2). A dry cargo route should avoid real wet ground while leaving lower access to the water. Keep ordinary shorelines flat.
+2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

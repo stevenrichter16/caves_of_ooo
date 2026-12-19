@@ -79,11 +79,12 @@ namespace CavesOfOoo.Core
                 bool stairs=zone.UpperLayout.TryStair(x,y,out var other);
                 if (upper || shared || stairs)
                 {
-                    string surface=upper ? (shared ? "Bridge" : "Court") : (stairs ? "Steps" : "Road");
-                    string subject=primary?.GetDisplayName() ?? "limestone";
-                    if (stairs && !upper && primary?.HasTag("Terrain")==true) subject="stone stairs";
+                    bool bank=zone.HasGrainBank;
+                    string surface=upper ? (bank ? "Grain bank" : shared ? "Bridge" : "Court") : (stairs ? "Steps" : "Road");
+                    string subject=primary?.GetDisplayName() ?? (bank ? "turf" : "limestone");
+                    if (stairs && !upper && primary?.HasTag("Terrain")==true) subject=bank ? "timber steps" : "stone stairs";
                     header=$"[{x},{y}] {surface} / {subject}";
-                    if (primary==null) summary=shared ? "The bridge spans the road." : "A raised stone court.";
+                    if (primary==null) summary=bank ? "A raised field beside the wagon lane." : shared ? "The bridge spans the road." : "A raised stone court.";
                     if (includeFishActivity && shared) details.Add(upper ? "Tab  Look below" : "Tab  Look above");
                     if (stairs)
                     {

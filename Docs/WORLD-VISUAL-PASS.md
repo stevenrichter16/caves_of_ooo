@@ -331,3 +331,13 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 ### Dec 19 • Combat Momentum takes priority
 
 Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm. The first TwoYards experiment is parked outside the release. Revisit the sack and the blocked approach when FieldStrips resumes. No new geography shipped here. The existing Old Road bridge and a flat Grovelands save were used for combat and Continue checks. Coverage stays at 13 of 31 types and 46 of 400 seed 65 addresses. Follow FieldStrips with the Sodden Causeway and other biomes.
+
+### December 19 • Thresh • A working field above the wagon lane
+
+[Watch the route and harvest](Verification/WorldVisualPass/Thresh/Thresh.mp4) · [Compare both yards, the crop and the sacks](Verification/WorldVisualPass/Thresh/README.md)
+
+- Spread, Field Strips, two-yard variant. Fresh seed 65 (7,10) has a solid turf bank with a south flight from the wagon lane and a lateral step from the west. One existing ripe patch and a spare sack moved up. Cutting the grain leaves visible stubble. The track still leads to the lower store.
+- The player harvested a sheaf as a sari-snake climbed the steps, fought on top, stored three sheaves including two from the pack, saved, recovered them, walked both stairways and delivered the grain below. Both saves matched 2,249 visible rows on Continue. The visited flat farm retained all 2,250.
+- All 294 targeted checks passed. The generator raised four of 92 populated two-yard layouts across six seeds. Other placements were seed 65 (10,5) and seed 817 (9,6) and (11,15). Only (7,10) had a foreground walk. The sample adds no new surface type or survey address. Coverage remains 13 of 31 types and 46 of 400 seed 65 addresses.
+- Arrival writes rose from 6,975 to 7,041. No idle map passes. Lower travel still checked 2,000 cells each step. No dedicated farmer task was added. Sight, lighting and weather remain partly shared.
+- Next visit the Sodden Causeway at (17,1) and (18,2). Give a dry upper crossing a real use over wet ground, with dry approaches, safe returns and a route through the water below where appropriate. Follow with other biomes.

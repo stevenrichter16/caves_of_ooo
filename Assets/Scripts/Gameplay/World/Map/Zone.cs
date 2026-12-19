@@ -231,6 +231,7 @@ namespace CavesOfOoo.Core
             foreach (var cell in cells)
             {
                 if (cell == null || (cell.IsFoundation && (!observedOnly || cell.IsVisible))) return false;
+                if (HasGrainBank && (!observedOnly || cell.IsVisible) && !KeepsBankAccess(cell,entity)) return false;
                 if (BarrenGroundRules.IsVegetation(entity) && (BarrenGroundRules.IsBarren(cell) || entity.HasTag("Barren"))) return false;
                 var authored = MorrowfastSceneRuntime.BlockingOwner(cell, entity);
                 if (authored != null && authored != ignoring && (!observedOnly || cell.ShowsOccupant(authored))) return false;
@@ -499,6 +500,7 @@ namespace CavesOfOoo.Core
         {
             int x=cell.X,y=cell.Y;
             if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>()) return false;
+            if (HasGrainBank && !KeepsBankAccess(cell,entity)) return false;
             if (entity.SpatialZone != null && entity.SpatialZone != this) return false;
             bool hasFootprint = entity.HasPart<SpatialFootprintPart>();
             if (hasFootprint && !CanPlaceFootprintCore(entity,x,y,false,null,false,false,cell.Level))
@@ -837,6 +839,7 @@ namespace CavesOfOoo.Core
 
         public void RebuildEntityCellsFromCells()
         {
+            RestoreBankAccess();
             // Validate the full saved body graph before replacing any usable index.
             // Duplicate aliases repair deterministically to first X-then-Y anchor;
             // malformed/out-of-bounds geometry rejects the load explicitly.

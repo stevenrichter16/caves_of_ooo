@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+
+namespace CavesOfOoo.Core
+{
+    public partial class Zone
+    {
+        // The save reader creates the floors before reading entity bodies.
+        // Rebuild once the underlying grass has its saved material marker.
+        void RestoreBankAccess()
+        {
+            if (UpperLayout == null || HasGrainBank) return;
+            foreach (var pair in UpperLayout.Supports)
+            {
+                var ground = GetCell(pair.Key.x, pair.Key.y);
+                if (ground.Objects.Count > 0 &&
+                    ground.Objects[0]?.GetIntProperty(SpreadGrainBankBuilder.Turf) == 1)
+                {
+                    RegisterBankAccess(UpperLayout);
+                    return;
+                }
+            }
+        }
+
+        public bool HasGrainBank { get; private set; }
+        HashSet<(int x,int y)> bankAccess;
+
+        void RegisterBankAccess(UpperLevelLayout plan)
+        {
+            HasGrainBank=true;
+            bankAccess=new HashSet<(int,int)>();
+            foreach(var pair in plan.Supports)
+            {
+                var (x,y)=pair.Key;
+                // No permanent walls across a working bed or between its exits.
+                // Loose goods and temporary occupants can still use every tile.
+                bankAccess.Add(pair.Key);
+                if(!plan.TryStair(x,y,out var foot)) continue;
+                int dx=foot.x-x,dy=foot.y-y;
+                for(int n=-1;n<=2;n++) bankAccess.Add((x+n*dx,y+n*dy));
+            }
+        }
+
+        internal bool KeepsBankAccess(Cell cell,Entity owner)
+        {
+            if (bankAccess==null || owner.HasTag("Creature") || !bankAccess.Contains((cell.X,cell.Y))) return true;
+            return !owner.HasTag("Solid") && owner.GetPart<PhysicsPart>()?.Solid!=true
+                && !owner.HasPart<DoorPart>() && !owner.HasPart<SealedLibraryBarrierPart>();
+        }
+
+        // Static generation transaction. PlaceEntity preserves identity, tag indices,
+        // container contents and the turn list. The player is not in this zone yet.
+        internal bool TryRaiseGrainBank(UpperLevelLayout plan,List<Entity> beds,Entity swap,
+            Entity ripe,Entity sack,int x,int y,SpreadCompositionPlan field)
+        {
+            var origin=GetCell(Width/2,Height/2);
+            if(origin.BlocksMovement()) return false;
+            var before=FarmReach(origin);
+            var moves=new List<(Entity owner,Cell from)>();
+            var oldRow=GetEntityCell(ripe);
+            var newRow=GetEntityCell(swap);
+            if(!InstallUpperLevel(plan,false,beds)) return false;
+
+            bool Put(Entity e,Cell to)
+            {
+                var from=GetEntityCell(e);
+                if(from==null || to==null || !PlaceEntity(e,to)) return false;
+                moves.Add((e,from));
+                return true;
+            }
+            bool accepted=false;
+            try
+            {
+                foreach(var bed in beds)
+                {
+                    var c=GetEntityCell(bed);
+                    if(!Put(bed,bed==swap ? oldRow : GetCell(c.X,c.Y,WalkLevel.Upper))) return false;
+                }
+                if(!Put(ripe,GetCell(newRow.X,newRow.Y,WalkLevel.Upper)) ||
+                    sack!=null && !Put(sack,GetCell(x-3,y-2,WalkLevel.Upper))) return false;
+                var reached=FarmReach(origin);
+                if(!reached.Contains(GetCell(0,field.WestY)) || !reached.Contains(GetCell(Width-1,field.EastY)))
+                    return false;
+                foreach(var e in GetReadOnlyEntities())
+                    if(e.HasPart<StairsDownPart>() && !reached.Contains(GetEntityCell(e))) return false;
+                // Cardinal edges and stairs are reversible. No existing route
+                // or exit may become an island when its original grass is filled.
+                foreach(var cell in before)
+                    if(!cell.IsFoundation && !reached.Contains(cell)) return false;
+                foreach(var cell in UpperCells)
+                {
+                    if(!cell.BlocksMovement() && !reached.Contains(cell)) return false;
+                    if(plan.TryStair(cell.X,cell.Y,out var foot) &&
+                        (!reached.Contains(GetCell(foot.x,foot.y)) || !reached.Contains(cell))) return false;
+                }
+                bool CanUse(Entity e)
+                {
+                    var at=GetEntityCell(e);
+                    return at?.Level==WalkLevel.Upper &&
+                        (reached.Contains(GetCell(at.X-1,at.Y,at.Level)) || reached.Contains(GetCell(at.X+1,at.Y,at.Level)) ||
+                         reached.Contains(GetCell(at.X,at.Y-1,at.Level)) || reached.Contains(GetCell(at.X,at.Y+1,at.Level)));
+                }
+                if(!CanUse(ripe) || sack!=null && !CanUse(sack)) return false;
+                RegisterBankAccess(plan);
+                foreach(var point in bankAccess) GenReservedCells.Add(point);
+                foreach(var pair in plan.Supports)
+                {
+                    var c=GetCell(pair.Key.x,pair.Key.y);
+                    c.Objects[0].SetIntProperty(SpreadGrainBankBuilder.Turf,1);
+                }
+                accepted=true;
+                return true;
+            }
+            finally
+            {
+                if(!accepted)
+                {
+                    foreach(var pair in plan.Supports) GetCell(pair.Key.x,pair.Key.y).IsFoundation=false;
+                    for(int i=moves.Count-1;i>=0;i--) PlaceEntity(moves[i].owner,moves[i].from);
+                    upper=null;
+                    UpperLayout=null;
+                }
+            }
+        }
+
+        // A conservative floor proof. Do not count diagonal squeezes, opening
+        // doors, attacking a creature or moving the sack as a way in or out.
+        HashSet<Cell> FarmReach(Cell start)
+        {
+            var seen=new HashSet<Cell>{start};
+            var pending=new Queue<Cell>();
+            pending.Enqueue(start);
+            while(pending.Count!=0)
+            {
+                var cell=pending.Dequeue();
+                void Visit(int x,int y)
+                {
+                    var dest=StepDestination(cell,x,y);
+                    if(dest==null || seen.Contains(dest) || dest.BlocksMovement()) return;
+                    seen.Add(dest);
+                    pending.Enqueue(dest);
+                }
+                Visit(cell.X-1,cell.Y);
+                Visit(cell.X+1,cell.Y);
+                Visit(cell.X,cell.Y-1);
+                Visit(cell.X,cell.Y+1);
+            }
+            return seen;
+        }
+
+    }
+}

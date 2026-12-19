@@ -24,7 +24,7 @@ namespace CavesOfOoo.Core
         // under an occupant. Empty terrain remains available for rendering.
         public bool TryInstallUpperLevel(UpperLevelLayout layout) => InstallUpperLevel(layout,false);
 
-        internal bool InstallUpperLevel(UpperLevelLayout layout,bool loading)
+        internal bool InstallUpperLevel(UpperLevelLayout layout,bool loading,List<Entity> lifting=null)
         {
             if (layout==null || layout.Frozen || layout.Count==0 || upper!=null) return false;
             foreach (var pair in layout.Supports)
@@ -33,7 +33,7 @@ namespace CavesOfOoo.Core
                 if (loading || pair.Value!=UpperSupport.Solid) continue;
                 var ground=Cells[x,y];
                 foreach (var item in ground.Occupants)
-                    if (item==null || item.BlueprintName!="Grass") return false;
+                    if (item==null || item.BlueprintName!="Grass" && lifting?.Contains(item)!=true) return false;
             }
             var cells=new Dictionary<(int,int),Cell>(layout.Count);
             foreach (var pair in layout.Supports)

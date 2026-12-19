@@ -43,7 +43,7 @@ namespace CavesOfOoo.Core
                     if (changed) { harvest.Harvested = false; if (render != null) { render.DisplayName = name; render.RenderString = glyph; render.ColorString = color; } if (examine != null) examine.Text = description; }
                     ZoneRenderHooks.MarkCellDirty(cell, "FieldHarvestRollback");
                 });
-                foreach (var product in products) if (!Current() || !zone.AddEntity(product, cell.X, cell.Y)) return WorldResourceActions.Reject(actor, owner, "Harvest", "output_placement_failed");
+                foreach (var product in products) if (!Current() || !zone.AddEntity(product, cell.X, cell.Y, cell.Level)) return WorldResourceActions.Reject(actor, owner, "Harvest", "output_placement_failed");
                 harvest.SetStubble(); changed = true; int packed = 0; var pack = actor.GetPart<InventoryPart>();
                 foreach (var product in products)
                 {

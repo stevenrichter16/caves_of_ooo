@@ -144,6 +144,7 @@ namespace CavesOfOoo.Rendering
 
         internal Tile UpperBody(Entity e) => e.BlueprintName switch
         {
+            "Sack" when e.GetPart<DestructiblePart>() is not { Gone:true } => At(PeatWorksPalette.Bag),
             "Player" => At(PeatWorksPalette.Traveler),
             "SariSnake" => At(PeatWorksPalette.Snake),
             "Viper" => At(PeatWorksPalette.Adder),
