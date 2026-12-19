@@ -109,7 +109,7 @@ namespace CavesOfOoo.Skills
                 reason = $"No visible target within {line.MeleeReach} cells.";
                 foreach (var point in trace.Path)
                 {
-                    var cell = zone.GetCell(point.X,point.Y);
+                    var cell = zone.GetCell(point.X,point.Y,source.Level);
                     if (!cell.IsVisible || !cell.Explored) return null;
                 }
                 if (trace.BlockedBySolid)
@@ -128,7 +128,7 @@ namespace CavesOfOoo.Skills
             else
             {
                 if (ability.TargetingMode != AbilityTargetingMode.AdjacentCell
-                    || selection == null || zone.GetCell(source.X + dx, source.Y + dy) != selection) return null;
+                    || selection == null || zone.GetCell(source.X + dx, source.Y + dy, source.Level) != selection) return null;
                 target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, zone, selection, out contact);
                 reason = "No visible target there.";
             }
@@ -205,7 +205,7 @@ namespace CavesOfOoo.Skills
             if (selectedCell != null)
             {
                 if (selectedCell.ParentZone != zone
-                    || zone.GetCell(selectedCell.X, selectedCell.Y) != selectedCell
+                    || zone.GetCell(selectedCell.X, selectedCell.Y, zone.LevelOf(actor)) != selectedCell
                     || SpatialQuery.DistanceToCell(zone, actor, selectedCell.X, selectedCell.Y) != 1)
                     return null;
                 return FindSkillCreatureAt(actor, zone, selectedCell, out contact);
@@ -536,7 +536,7 @@ namespace CavesOfOoo.Skills
                 if (stopBefore.HasValue
                     && stopBefore.Value.X == nx && stopBefore.Value.Y == ny) break;
 
-                var dest = zone.GetCell(nx, ny);
+                var dest = zone.GetCell(nx, ny, zone.LevelOf(target));
                 if (dest == null) break;                       // zone edge
                 if (target.HasPart<SpatialFootprintPart>())
                 {

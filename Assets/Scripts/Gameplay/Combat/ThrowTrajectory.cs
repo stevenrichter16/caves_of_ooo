@@ -63,7 +63,9 @@ namespace CavesOfOoo.Core
     public readonly struct ThrowFlightPoint
     {
         public readonly double X,Y,Height;
-        public ThrowFlightPoint(double x,double y,double height){X=x;Y=y;Height=height;}
+        public readonly WalkLevel Level;
+        public ThrowFlightPoint(double x,double y,double height,WalkLevel level=WalkLevel.Ground)
+        {X=x;Y=y;Height=height;Level=level;}
     }
 
     public sealed class ThrowTraceResult : LineTraceResult
@@ -92,8 +94,8 @@ namespace CavesOfOoo.Core
 
         public static ThrowIntent ResolveIntent(Zone zone,Entity actor,int x,int y,bool knownOnly=false)
         {
-            var cell=zone?.GetCell(x,y);Entity chosen=null;bool ambiguous=false;
-            if(cell==null || knownOnly && (!cell.Explored || !cell.IsVisible))return ThrowIntent.Ground(x,y);
+            var cell=zone?.GetCell(x,y,zone.LevelOf(actor));Entity chosen=null;bool ambiguous=false;
+            if(cell==null || cell.IsFoundation || knownOnly && (!cell.Explored || !cell.IsVisible))return ThrowIntent.Ground(x,y);
             for(int i=0;i<cell.Occupants.Count;i++)
             {
                 var e=cell.Occupants[i];if(e==actor || knownOnly && !IsKnownOwner(cell,e))continue;
@@ -111,9 +113,12 @@ namespace CavesOfOoo.Core
             reason=null;
             if(zone==null || actor==null || intent==null || !zone.InBounds(intent.X,intent.Y))
             {reason="Choose a valid cell.";return false;}
+            var cell=zone.GetCell(intent.X,intent.Y,zone.LevelOf(actor));
+            if(cell==null || cell.IsFoundation)
+            {reason="Choose a spot on your level.";return false;}
             if(intent.Kind!=ThrowAimKind.Entity)return true;
             if(intent.Target==null || intent.Target==actor){reason="Choose another physical target or aim at the ground.";return false;}
-            var cell=zone.GetCell(intent.X,intent.Y);bool present=false;
+            bool present=false;
             for(int i=0;i<cell.Occupants.Count;i++)if(cell.Occupants[i]==intent.Target){present=true;break;}
             if(!present || requireVisible && !IsKnownOwner(cell,intent.Target) || !ThrowProfile.For(intent.Target).Intercepts)
             {reason="That target is no longer available there.";return false;}
@@ -127,7 +132,14 @@ namespace CavesOfOoo.Core
                 || AIHelpers.ChebyshevDistance(start.X,start.Y,intent.X,intent.Y)>maxRange)return result;
             if(intent.Kind==ThrowAimKind.Automatic)intent=ResolveIntent(zone,actor,intent.X,intent.Y,knownOnly);
             result.Intent=intent;
-            if(!ValidateIntent(zone,actor,intent,knownOnly,out _))return result;
+            if(!ValidateIntent(zone,actor,intent,knownOnly,out _))
+            {
+                // A missing top beyond sight must look just as uncertain as an
+                // existing top in the fog. The column carries exploration today.
+                var column=zone.GetCell(intent.X,intent.Y);
+                result.Uncertain=knownOnly && (!column.Explored || !column.IsVisible);
+                return result;
+            }
             result.ImpactCell=start;result.LastTraversableCell=CanRestItem(zone,item,start,actor,knownOnly)?start:null;
             if(intent.X==start.X && intent.Y==start.Y && intent.Kind==ThrowAimKind.Ground)
             {result.RestCell=result.BurstCell=result.LastTraversableCell;return result;}
@@ -135,12 +147,22 @@ namespace CavesOfOoo.Core
             var aim=ThrowProfile.For(intent.Target);double z1=intent.Kind==ThrowAimKind.Entity?aim.Bottom+.5*aim.Height:Radius;
             var spans=Supercover(start.X,start.Y,intent.X,intent.Y);
             foreach(var span in spans)result.VisibilityCells.Add(new Point(span.X,span.Y));
+            // A break in the deck or a solid support seals the whole column,
+            // including both sides of an exact corner. Keep the near-side rest cell.
+            double edge=double.PositiveInfinity;
             double best=double.PositiveInfinity,unknown=double.PositiveInfinity;Entity hit=null;Cell contact=null;bool ambiguousHit=false;
             for(int n=0;n<spans.Count;n++)
             {
-                var span=spans[n];var cell=zone.GetCell(span.X,span.Y);
+                var span=spans[n];var cell=zone.GetCell(span.X,span.Y,start.Level);
+                if(cell==null || cell.IsFoundation)
+                {
+                    var column=zone.GetCell(span.X,span.Y);
+                    if(knownOnly && (!column.Explored || !column.IsVisible))unknown=Math.Min(unknown,span.Enter);
+                    else edge=Math.Min(edge,span.Enter);
+                    continue;
+                }
                 if(knownOnly && (!cell.Explored || !cell.IsVisible)){unknown=Math.Min(unknown,span.Enter);continue;}
-                if(span.Enter>unknown+Epsilon || span.Enter>best+Epsilon)continue;
+                if(span.Enter>unknown+Epsilon || span.Enter>best+Epsilon || span.Enter>=edge-Epsilon)continue;
                 for(int i=0;i<cell.Occupants.Count;i++)
                 {
                     var e=cell.Occupants[i];if(e==actor || e==item || knownOnly && !IsKnownOwner(cell,e))continue;
@@ -155,14 +177,18 @@ namespace CavesOfOoo.Core
             }
             // Equality is uncertain too: inspecting a known neighboring corner
             // must not disclose whether the unobserved side contains cover.
-            bool uncertain=unknown<=best+Epsilon;double stop=uncertain?unknown:best;
+            bool sealedEdge=!double.IsPositiveInfinity(edge) && edge<=best+Epsilon;
+            double stop=Math.Min(edge,best);
+            bool uncertain=unknown<=stop+Epsilon;
+            if(uncertain)stop=unknown;
             result.Uncertain=uncertain && !double.IsPositiveInfinity(unknown);
-            if(result.Uncertain){hit=null;contact=null;}
+            result.BlockedBySolid=sealedEdge && !result.Uncertain;
+            if(result.Uncertain || sealedEdge){hit=null;contact=null;}
             foreach(var span in spans)
             {
                 if(span.Enter>stop+Epsilon)break;
-                var cell=zone.GetCell(span.X,span.Y);
-                if(result.Uncertain && span.Enter>=unknown-Epsilon)break;
+                if((result.Uncertain || sealedEdge) && span.Enter>=stop-Epsilon)break;
+                var cell=zone.GetCell(span.X,span.Y,start.Level);
                 // The diagonal cell begins exactly when a corner-side barrier
                 // is contacted. It is beyond that contact, not a resting cell.
                 if(contact!=null && span.Main && cell!=contact && span.Enter>=best-Epsilon)continue;
@@ -194,7 +220,7 @@ namespace CavesOfOoo.Core
                 double t=lengthSquared==0?1:((point.X-start.X)*dx+(point.Y-start.Y)*dy)/lengthSquared;
                 t=Math.Max(0,Math.Min(Math.Min(1,stop),t));
                 if(i==result.Path.Count-1 && contact!=null)t=best;
-                result.FlightPath.Add(new ThrowFlightPoint(start.X+dx*t,start.Y+dy*t,z0+(z1-z0)*t));
+                result.FlightPath.Add(new ThrowFlightPoint(start.X+dx*t,start.Y+dy*t,z0+(z1-z0)*t,start.Level));
             }
             return result;
         }
@@ -204,7 +230,7 @@ namespace CavesOfOoo.Core
 
         public static bool CanRest(Cell cell,Entity actor,bool knownOnly=false)
         {
-            if(cell==null || knownOnly && (!cell.Explored || !cell.IsVisible))return false;
+            if(cell==null || cell.IsFoundation || knownOnly && (!cell.Explored || !cell.IsVisible))return false;
             for(int i=0;i<cell.Occupants.Count;i++)
             {
                 var e=cell.Occupants[i];if(e==actor || e.HasTag("Creature") || knownOnly && !IsKnownOwner(cell,e))continue;
@@ -217,7 +243,7 @@ namespace CavesOfOoo.Core
         public static bool CanRestItem(Zone zone,Entity item,Cell cell,Entity actor,bool knownOnly=false)
         {
             if(zone==null || item==null || cell==null)return false;
-            var occupied=zone.GetOccupiedCells(item,cell.X,cell.Y);if(occupied.Count==0)return false;
+            var occupied=zone.GetOccupiedCells(item,cell.X,cell.Y,cell.Level);if(occupied.Count==0)return false;
             foreach(var part in occupied)if(!CanRest(part,actor,knownOnly))return false;
             return true;
         }

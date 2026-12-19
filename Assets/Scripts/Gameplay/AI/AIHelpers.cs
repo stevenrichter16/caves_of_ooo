@@ -609,7 +609,7 @@ namespace CavesOfOoo.Core
 
                 if (ability.TargetingMode == AbilityTargetingMode.DirectionLine)
                 {
-                    var sourceCell = zone.GetCell(myPos.x, myPos.y);
+                    var sourceCell = zone.GetCell(myPos.x, myPos.y, zone.LevelOf(entity));
                     var (dx, dy) = StepToward(myPos.x, myPos.y, targetPos.x, targetPos.y);
                     cmdEvent.SetParameter("SourceCell", (object)sourceCell);
                     cmdEvent.SetParameter("DirectionX", dx);
@@ -617,7 +617,7 @@ namespace CavesOfOoo.Core
                 }
                 else if (ability.TargetingMode == AbilityTargetingMode.SelfCentered)
                 {
-                    cmdEvent.SetParameter("SourceCell", (object)zone.GetCell(myPos.x, myPos.y));
+                    cmdEvent.SetParameter("SourceCell", (object)zone.GetCell(myPos.x, myPos.y, zone.LevelOf(entity)));
                 }
 
                 entity.FireEvent(cmdEvent);

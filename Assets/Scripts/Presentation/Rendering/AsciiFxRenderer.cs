@@ -1114,7 +1114,7 @@ namespace CavesOfOoo.Rendering
             if (_tilemap == null || _currentZone == null || !_currentZone.InBounds(x, y))
                 return;
 
-            var cell = _currentZone.GetCell(x, y);
+            var cell = _currentZone.GetCell(x, y, flight?.Level ?? WalkLevel.Ground);
             // Readouts have already passed strict origin AND current-owner visibility.
             // Keep the whole word readable when its letters extend beyond that visible cell.
             if (!isReadout && ClipToFieldOfView && (cell == null || !cell.Explored || !cell.IsVisible))
@@ -1137,6 +1137,7 @@ namespace CavesOfOoo.Rendering
             _tilemap.SetTileFlags(tilePos, TileFlags.None);
             // Reset every draw: explicit feedback can reuse an aura cell within
             // this frame, or after the coordinator returns to fallback presentation.
+            if (flight?.Level == WalkLevel.Upper) offset.z += ArchwayArt.Lift/16f;
             _tilemap.SetTransformMatrix(tilePos, isAura && CompactAuras ? CompactAuraTransform : Matrix4x4.Translate(new Vector3(offset.x,offset.z,0)));
             _tilemap.SetColor(tilePos, QudColorParser.Parse(colorString));
         }

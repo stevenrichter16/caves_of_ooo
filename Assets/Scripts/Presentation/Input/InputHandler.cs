@@ -2901,7 +2901,12 @@ namespace CavesOfOoo.Rendering
 
             _lastLookMousePosition = mouse;
 
-            if (!ZoneRenderer.ScreenToZoneCell(mouse, Camera.main, out int x, out int y))
+            int x, y;
+            if (_inputState == InputState.ThrowTargeting && CurrentZone.LevelOf(PlayerEntity) == WalkLevel.Upper)
+            {
+                if (!ZoneRenderer.ScreenToDeckCell(mouse, Camera.main, out x, out y)) return false;
+            }
+            else if (!ZoneRenderer.ScreenToZoneCell(mouse, Camera.main, out x, out y))
                 return false;
 
             if (!IsWithinThrowRange(x, y))
@@ -2948,7 +2953,7 @@ namespace CavesOfOoo.Rendering
             {
                 var intent=_pendingThrowTarget.Intent;
                 if(!ThrowingRules.Prepare(PlayerEntity,_pendingThrowTarget.Item,CurrentZone,intent?.Target,
-                    intent==null?null:CurrentZone.GetCell(intent.X,intent.Y),out string reason))
+                    intent==null?null:CurrentZone.GetCell(intent.X,intent.Y,CurrentZone.LevelOf(PlayerEntity)),out string reason))
                 {MessageLog.Add(reason);return;}
                 // Preparation pays now; the retained cursor is the next action,
                 // not an automatic second command or another preparation.

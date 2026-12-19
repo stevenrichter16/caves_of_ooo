@@ -2369,8 +2369,17 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
-        /// <summary>Look uses visible sprite alpha to select its simulation owner.
-        /// Movement, targeting and throwing retain ScreenToZoneCell's geometric mapping.</summary>
+        // Inverse of the deck cursor projection. Ignore sprite owners on the road.
+        internal bool ScreenToDeckCell(Vector2 screenPosition,Camera camera,out int x,out int y)
+        {
+            if (!ScreenToZoneCell(screenPosition,camera,out x,out y)) return false;
+            var world=camera.ScreenToWorldPoint(new Vector3(screenPosition.x,screenPosition.y,-camera.transform.position.z));
+            var hit=_tilemap.WorldToCell(world-Vector3.up*(ArchwayArt.Lift/16f));
+            y=Zone.Height-1-hit.y;
+            return CurrentZone.InBounds(x,y);
+        }
+
+        /// <summary>Look uses visible sprite alpha to select its simulation owner.</summary>
         public bool ScreenToLookCell(Vector2 screenPosition, Camera camera, out int x, out int y)
         {
             return PickLookSurface(screenPosition,camera,out x,out y,out _);

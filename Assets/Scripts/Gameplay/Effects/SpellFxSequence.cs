@@ -209,7 +209,7 @@ namespace CavesOfOoo.Core
         {
             var c = In(zone);
             if (c == null || zone == null || target == null || !zone.InBounds(contact.X, contact.Y)
-                || !zone.GetOccupants(contact.X, contact.Y).Contains(target)) return false;
+                || zone.GetCell(contact.X, contact.Y, zone.LevelOf(c._caster))?.Occupants.Contains(target) != true) return false;
             return c.Observe(target, contact) != null;
         }
         /// <summary>Captures the first actual body contact in the already observed path, without changing targeting or the path.</summary>

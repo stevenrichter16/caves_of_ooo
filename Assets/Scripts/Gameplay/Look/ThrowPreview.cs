@@ -15,6 +15,7 @@ namespace CavesOfOoo.Core
 
         private Entity _actor;
         private Zone _zone;
+        private WalkLevel _level;
         private int _version, _doorVersion, _visibility;
 
         // Input and the post-FOV paint must agree on the exact disclosed preview.
@@ -22,9 +23,9 @@ namespace CavesOfOoo.Core
         public bool IsCurrent(Zone zone, Entity actor, int x, int y)
         {
             var intent = Trace.Intent;
-            return zone != null && zone == _zone && actor == _actor && intent.X == x && intent.Y == y
+            return zone != null && zone == _zone && actor == _actor && zone.LevelOf(actor) == _level && intent.X == x && intent.Y == y
                 && zone.EntityVersion == _version && zone.DoorOcclusionVersion == _doorVersion
-                && (intent.Target == null || ThrowTrajectory.IsKnownOwner(zone.GetCell(x, y), intent.Target))
+                && (intent.Target == null || ThrowTrajectory.IsKnownOwner(zone.GetCell(x, y, _level), intent.Target))
                 && (Trace.HitEntity == null || ThrowTrajectory.IsKnownOwner(Trace.ImpactCell, Trace.HitEntity))
                 && _visibility == VisibilitySignature(zone);
         }
@@ -42,15 +43,26 @@ namespace CavesOfOoo.Core
                     for (int i = 0; i < cell.Occupants.Count; i++)
                         signature = signature * 31 + (cell.Occupants[i].GetPart<RenderPart>()?.Visible == true ? 1 : 0);
                 }
+                // For a gap in the deck only the fog state of its column
+                // matters. Never hash or inspect the occupants underneath.
+                void HashRouteCell(int x, int y)
+                {
+                    var cell = zone.GetCell(x, y, _level);
+                    if (cell != null) { CellHash(cell); return; }
+                    var column = zone.GetCell(x, y);
+                    signature = signature * 31 + (column?.IsVisible == true && column.Explored ? 1 : 0);
+                }
                 foreach (var p in Trace.VisibilityCells)
                     for (int dy = -1; dy <= 1; dy++)
-                        for (int dx = -1; dx <= 1; dx++) CellHash(zone.GetCell(p.X + dx, p.Y + dy));
+                        for (int dx = -1; dx <= 1; dx++)
+                            if (dx == 0 && dy == 0) HashRouteCell(p.X, p.Y);
+                            else CellHash(zone.GetCell(p.X + dx, p.Y + dy, _level));
                 // An underfoot throw has no flight path. Its neighboring cells can still
                 // come into view, and a visible creature can change without taking a turn.
                 if (Trace.BurstCell != null && Trace.VisibilityCells.Count == 0)
                     for (int dy = -1; dy <= 1; dy++)
                         for (int dx = -1; dx <= 1; dx++)
-                            CellHash(zone.GetCell(Trace.BurstCell.X + dx, Trace.BurstCell.Y + dy));
+                            CellHash(zone.GetCell(Trace.BurstCell.X + dx, Trace.BurstCell.Y + dy, _level));
                 foreach (var cell in Splash)
                 {
                     if (!cell.IsVisible || !cell.Explored) continue;
@@ -62,7 +74,7 @@ namespace CavesOfOoo.Core
                         }
                 }
                 var aim = Trace.Intent;
-                CellHash(zone.GetCell(aim.X, aim.Y));
+                HashRouteCell(aim.X, aim.Y);
                 if (aim.Target?.HasTag("Creature") == true)
                 {
                     var hp = aim.Target.GetStat("Hitpoints");
@@ -121,19 +133,23 @@ namespace CavesOfOoo.Core
         public Cell ConditionalPush { get; private set; }
         public static ThrowPreview Build(Zone zone,Entity actor,Entity item,ThrowIntent intent,int range,bool focused,bool driving,bool measured=false)
         {
-            if(intent.Kind==ThrowAimKind.Entity && !ThrowTrajectory.IsKnownOwner(zone?.GetCell(intent.X,intent.Y),intent.Target))
+            if(intent.Kind==ThrowAimKind.Entity && !ThrowTrajectory.IsKnownOwner(zone?.GetCell(intent.X,intent.Y,zone.LevelOf(actor)),intent.Target))
                 intent=ThrowIntent.Ground(intent.X,intent.Y);
             var p=new ThrowPreview{Trace=ThrowTrajectory.Trace(zone,actor,item,intent,range,true)};
             var from = zone?.GetEntityCell(actor);
+            bool upper=from?.Level==WalkLevel.Upper;
+            bool needsField=upper && ThrowPayloadResolver.RequiresGroundField(item);
             bool tonic=item?.GetPart<TonicPart>()?.HasThrowablePayload()==true;
-            if(!p.Trace.Uncertain && tonic && p.Trace.BurstCell!=null)
+            if(!needsField && !p.Trace.Uncertain && tonic && p.Trace.BurstCell!=null)
                 ThrowPayloadResolver.CollectFootprint(zone,p.Trace.BurstCell,focused,p.Splash,true);
-            string aim=intent.Kind==ThrowAimKind.Entity?"Body: "+intent.Target.GetDisplayName():"Ground";
+            string aim=intent.Kind==ThrowAimKind.Entity?"Body: "+intent.Target.GetDisplayName():upper?"Deck":"Ground";
             string cost=measured?"1 action now / item kept; throw next action":"1 item / 1 action";
-            if(p.Trace.Uncertain)p.Outcome=cost+". Route continues into unseen space; impact and spread uncertain.";
+            if(needsField)p.Outcome="Use this payload at ground level.";
+            else if(!p.Trace.Uncertain && p.Trace.ImpactCell==null && zone?.UpperLayout!=null)p.Outcome="Choose a spot on your level.";
+            else if(p.Trace.Uncertain)p.Outcome=cost+". Route continues into unseen space; impact and spread uncertain.";
             else
             {
-                string contact=p.Trace.AmbiguousContact?"indistinguishable obstruction":p.Trace.HitEntity!=null?p.Trace.HitEntity.GetDisplayName():p.Trace.BlockedBySolid?"cover":"ground";
+                string contact=p.Trace.AmbiguousContact?"indistinguishable obstruction":p.Trace.HitEntity!=null?p.Trace.HitEntity.GetDisplayName():p.Trace.BlockedBySolid?"cover":upper?"deck":"ground";
                 var impact = p.Trace.ImpactCell;
                 if (from != null && p.Trace.HitEntity != null && impact != null
                     && (impact.X != intent.X || impact.Y != intent.Y))
@@ -162,7 +178,7 @@ namespace CavesOfOoo.Core
                     var at=zone.GetEntityCell(actor);var hit=zone.GetEntityCell(p.Trace.HitEntity);
                     if(at!=null && hit!=null)
                     {
-                        var next=zone.GetCell(hit.X+Math.Sign(hit.X-at.X),hit.Y+Math.Sign(hit.Y-at.Y));
+                        var next=zone.GetCell(hit.X+Math.Sign(hit.X-at.X),hit.Y+Math.Sign(hit.Y-at.Y),hit.Level);
                         if(next?.IsVisible==true && next.Explored)p.ConditionalPush=next;
                     }
                     p.Outcome+=" Push only after damage to a surviving, unbraced target; destination may be blocked.";
@@ -177,6 +193,7 @@ namespace CavesOfOoo.Core
             {
                 int dx = intent.X - from.X, dy = intent.Y - from.Y;
                 p.AimLabel += " | " + (dx == 0 && dy == 0 ? "here" : SoundingRodPart.Bearing(dx, dy));
+                p._level = from.Level;
                 p._version = zone.EntityVersion;
                 p._doorVersion = zone.DoorOcclusionVersion;
                 p._visibility = p.VisibilitySignature(zone);

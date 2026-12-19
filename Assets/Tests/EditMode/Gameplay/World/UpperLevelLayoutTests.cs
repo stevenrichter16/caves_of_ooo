@@ -226,6 +226,154 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(Upper)]
+        [TestCase(Ground)]
+        public void ThrowAcrossOccupiedSpanOnlyHitsItsOwnFloor(WalkLevel route)
+        {
+            using var scope=new DensityLootTestScope();
+            var z=TwoFloors();
+            var other=route==Upper ? Ground : Upper;
+            var actor=scope.Factory.CreateEntity("Player");
+            var below=scope.Factory.CreateEntity("MarlbackScrabbler");
+            var target=scope.Factory.CreateEntity("MarlbackScrabbler");
+            var knife=scope.Factory.CreateEntity("Dagger");
+            Assert.True(z.AddEntity(actor,11,10,route));
+            Assert.True(z.AddEntity(below,11,10,other));
+            Assert.True(z.AddEntity(target,12,10,route));
+            Assert.True(z.AddEntity(knife,11,10,route));
+            foreach(var e in new[]{actor,below,target})
+                z.GetEntityCell(e).IsVisible=z.GetEntityCell(e).Explored=true;
+            Assert.AreSame(knife,ThrowTrajectory.ResolveIntent(z,actor,11,10,true).Target);
+            var wrong=ThrowIntent.AtEntity(below,11,10);
+            Assert.False(ThrowTrajectory.ValidateIntent(z,actor,wrong,false,out _));
+            var intent=ThrowTrajectory.ResolveIntent(z,actor,12,10,true);
+            Assert.AreSame(target,intent.Target);
+            var preview=ThrowPreview.Build(z,actor,knife,intent,10,false,false);
+            Assert.AreSame(target,preview.Trace.HitEntity);
+            Assert.AreSame(z.GetEntityCell(target),preview.Trace.RestCell);
+            Assert.True(preview.IsCurrent(z,actor,12,10));
+            z.GetEntityCell(target).IsVisible=false;
+            Assert.False(preview.IsCurrent(z,actor,12,10));
+            var hidden=ThrowPreview.Build(z,actor,knife,intent,10,false,false);
+            Assert.True(hidden.Trace.Uncertain);
+            Assert.IsNull(hidden.Trace.Intent.Target);
+            Assert.IsNull(hidden.Trace.HitEntity);
+            z.GetEntityCell(target).IsVisible=true;
+            int hp=below.GetStatValue("Hitpoints");
+            var result=InventorySystem.ExecuteCommand(new Core.Inventory.Commands.ThrowItemCommand(
+                knife,intent,new System.Random(123)),actor,z);
+            Assert.True(result.Success);
+            Assert.AreEqual(hp,below.GetStatValue("Hitpoints"));
+            Assert.AreSame(z.GetCell(12,10,route),z.GetEntityCell(knife));
+        }
+
+        [Test] public void ThrowFromDeckCannotTakeFromRoadOrLeaveDeck()
+        {
+            using var scope=new DensityLootTestScope();
+            var z=TwoFloors();
+            var actor=scope.Factory.CreateEntity("Player");
+            var dagger=scope.Factory.CreateEntity("Dagger");
+            Assert.True(z.AddEntity(actor,11,10,Upper));
+            Assert.True(z.AddEntity(dagger,11,10,Ground));
+            Assert.False(InventorySystem.Throw(actor,dagger,12,10,z));
+            Assert.AreSame(z.GetCell(11,10),z.GetEntityCell(dagger));
+            Assert.True(z.RemoveEntity(dagger));
+            Assert.True(z.AddEntity(dagger,11,10,Upper));
+            Assert.False(InventorySystem.Throw(actor,dagger,13,10,z));
+            Assert.AreSame(z.GetCell(11,10,Upper),z.GetEntityCell(dagger));
+            Assert.True(InventorySystem.Throw(actor,dagger,10,10,z));
+            Assert.AreSame(z.GetCell(10,10,Upper),z.GetEntityCell(dagger));
+            Assert.True(MovementSystem.TryMove(actor,z,-1,0));
+            Assert.True(InventorySystem.Pickup(actor,dagger,z));
+        }
+
+        [Test] public void RetrieverClimbsToFetchAndBringsTheSameUnitBackDown()
+        {
+            using var log=new DensityPetRetrievalTests.LogScope();
+            var z=TwoFloors();
+            var dog=DensityPetRetrievalTests.Creature(z,12,10,"dog",true);
+            var actor=DensityPetRetrievalTests.Creature(z,10,11,"thrower");
+            var item=DensityPetRetrievalTests.Item();
+            Assert.True(MovementSystem.TryMove(actor,z,0,-1));
+            Assert.True(z.AddEntity(item,10,10,Upper));
+            Assert.True(InventorySystem.Throw(actor,item,12,10,z));
+            Assert.AreSame(z.GetCell(12,10,Upper),z.GetEntityCell(item));
+            Assert.NotNull(DensityPetRetrievalTests.Fetch(dog));
+            DensityPetRetrievalTests.Turn(dog);
+            Assert.IsNull(item.GetPart<PhysicsPart>().InInventory,"No pickup through the deck.");
+            Assert.True(MovementSystem.TryMove(actor,z,0,1));
+            Assert.True(MovementSystem.TryMove(actor,z,-1,0));
+            bool climbed=false,carried=false;
+            for(int i=0;i<30 && DensityPetRetrievalTests.Fetch(dog)!=null;i++)
+            {
+                DensityPetRetrievalTests.Turn(dog);
+                climbed |= z.LevelOf(dog)==Upper;
+                carried |= z.LevelOf(dog)==Upper && item.GetPart<PhysicsPart>().InInventory==dog;
+            }
+            Assert.True(climbed);
+            Assert.True(carried);
+            DensityPetRetrievalTests.Returned(z,dog,actor,item);
+            Assert.AreEqual(Ground,z.LevelOf(item));
+        }
+
+        [Test] public void BrokenLineStopsAtTheNearEdgeEvenIfTheFarSideIsWalkable()
+        {
+            using var scope=new DensityLootTestScope();
+            var z=new Zone("turn");
+            var layout=new UpperLevelLayout();
+            foreach(var pair in new[]{(10,10),(11,10),(11,9),(12,9),(13,9),(13,10)})
+                Assert.True(layout.TryAddSurface(pair.Item1,pair.Item2,pair==(10,10) ? UpperSupport.Solid : UpperSupport.Span));
+            Assert.True(layout.TryAddStair(10,11,10,10));
+            Assert.True(z.TryInstallUpperLevel(layout));
+            var actor=scope.Factory.CreateEntity("Player");
+            var dagger=scope.Factory.CreateEntity("Dagger");
+            var target=scope.Factory.CreateEntity("MarlbackScrabbler");
+            Assert.True(z.AddEntity(actor,10,10,Upper));
+            Assert.True(z.AddEntity(target,13,10,Upper));
+            foreach(var cell in new[]{z.GetEntityCell(actor),z.GetCell(11,10,Upper),z.GetEntityCell(target)})
+                cell.Explored=cell.IsVisible=true;
+            var intent=ThrowIntent.AtEntity(target,13,10);
+            Assert.True(ThrowTrajectory.Trace(z,actor,dagger,intent,5,true).Uncertain);
+            z.GetCell(12,10).Explored=z.GetCell(12,10).IsVisible=true;
+            foreach(bool preview in new[]{true,false})
+            {
+                var trace=ThrowTrajectory.Trace(z,actor,dagger,intent,5,preview);
+                Assert.True(trace.BlockedBySolid);
+                Assert.IsNull(trace.HitEntity);
+                Assert.AreSame(z.GetCell(11,10,Upper),trace.RestCell);
+                Assert.AreEqual(1,trace.FlightPath.Count);
+                Assert.AreEqual(Upper,trace.FlightPath[0].Level);
+            }
+        }
+
+        [Test] public void DirectAttacksAndSplashStayOnTheSelectedSurface()
+        {
+            using var scope=new DensityLootTestScope();
+            var z=TwoFloors();
+            var actor=scope.Factory.CreateEntity("Player");
+            var decoy=scope.Factory.CreateEntity("MarlbackScrabbler");
+            var target=scope.Factory.CreateEntity("MarlbackScrabbler");
+            Assert.True(z.AddEntity(actor,10,10,Upper));
+            Assert.True(z.AddEntity(decoy,11,10,Ground));
+            Assert.True(z.AddEntity(target,12,10,Upper));
+            foreach(var cell in new[]{z.GetEntityCell(actor),z.GetCell(11,10,Upper),z.GetEntityCell(target),z.GetEntityCell(decoy)})
+                cell.Explored=cell.IsVisible=true;
+            Assert.AreSame(target,LineTargeting.TraceFirstImpact(z,actor,10,10,1,0,4).HitEntity);
+            Assert.AreSame(target,LineTargeting.TraceMeleeReach(z,actor,10,10,1,0,3).HitEntity);
+            Assert.AreSame(target,Skills.SkillLine.Collect(z,actor,10,10,1,0,4).Single());
+            Assert.AreSame(target,Skills.SkillLine.FirstVisibleContact(z.GetEntityCell(actor),actor,1,0,4,out _,out _));
+            z.GetEntityCell(target).IsVisible=false;
+            Assert.Null(Skills.SkillLine.FirstVisibleContact(z.GetEntityCell(actor),actor,1,0,4,out _,out _));
+            var cells=new System.Collections.Generic.List<Cell>();
+            ThrowPayloadResolver.CollectFootprint(z,z.GetCell(11,10,Upper),false,cells);
+            Assert.IsTrue(cells.Count>0 && cells.All(c=>c.Level==Upper));
+            var item=scope.Factory.CreateEntity("Dagger");
+            item.AddPart(new GasGrenadePart());
+            Assert.True(z.AddEntity(item,10,10,Upper));
+            Assert.False(InventorySystem.Throw(actor,item,11,10,z));
+            Assert.AreSame(z.GetCell(10,10,Upper),z.GetEntityCell(item));
+        }
+
         private static Zone TwoFloors()
         {
             var zone=new Zone("Overworld.8.7.0");

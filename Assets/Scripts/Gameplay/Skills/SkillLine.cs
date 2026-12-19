@@ -71,6 +71,8 @@ namespace CavesOfOoo.Skills
             int dx, int dy, int range)
         {
             var cells = new List<Point>();
+            // These callers write the ground-only elemental tile state.
+            if (zone?.LevelOf(actor) == WalkLevel.Upper) return cells;
             if (zone == null || range <= 0 || (dx == 0 && dy == 0)) return cells;
 
             int x = startX, y = startY;
@@ -147,7 +149,7 @@ namespace CavesOfOoo.Skills
             {
                 x += dx; y += dy;
                 if (!zone.InBounds(x, y)) break;
-                var cell = zone.GetCell(x, y);
+                var cell = zone.GetCell(x, y, zone.LevelOf(actor));
                 if (cell == null || (preview && (!cell.Explored || !cell.IsVisible))) break;
 
                 distance = step;

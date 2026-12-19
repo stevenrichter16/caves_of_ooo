@@ -84,7 +84,7 @@ namespace CavesOfOoo.Core
             if (thrower == ParentEntity || thrower == item || !GoFetchGoal.LiveMember(thrower, zone)
                 || (AlliesOnly && !FactionManager.IsAllied(ParentEntity, thrower)))
                 return Refuse(item, thrower, "recipient_unavailable");
-            if (landingCell == null || zone.GetCell(landingCell.X, landingCell.Y) != landingCell
+            if (landingCell == null || zone.GetCell(landingCell.X, landingCell.Y, landingCell.Level) != landingCell
                 || !GoFetchGoal.GroundItem(item, zone, landingCell, item?.GetPart<StackerPart>()?.StackCount ?? 1))
                 return Refuse(item, thrower, "invalid_landing");
             var myCell = zone.GetEntityCell(ParentEntity);

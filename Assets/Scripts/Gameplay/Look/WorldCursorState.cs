@@ -22,7 +22,7 @@ namespace CavesOfOoo.Core
             {
                 if (Mode==WorldCursorMode.InspectTarget)
                     return Zone.StepDestination(Zone.GetEntityCell(player),X,Y);
-                if (Mode==WorldCursorMode.DirectionOnly) return Zone.GetCell(X,Y,Zone.LevelOf(player));
+                if (Mode==WorldCursorMode.DirectionOnly || Mode==WorldCursorMode.ThrowTarget) return Zone.GetCell(X,Y,Zone.LevelOf(player));
             }
             return Zone?.GetCell(X,Y);
         }

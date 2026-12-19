@@ -37,6 +37,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
             var source = DetectSource(context, out Cell sourceCell);
             if (source == ThrowSourceKind.None) return Invalid("You do not have access to that item to throw it.");
             var origin = context.Zone.GetEntityCell(context.Actor);
+            if (source == ThrowSourceKind.World && sourceCell.Level != origin.Level)
+                return Invalid("Choose an item on your level.");
             if (source == ThrowSourceKind.World && Math.Abs(sourceCell.X-origin.X)+Math.Abs(sourceCell.Y-origin.Y)>1)
                 return Invalid("You can only throw objects from your tile or a cardinal-adjacent tile.");
             var intent = ResolveIntent(context);
@@ -45,7 +47,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (AIHelpers.ChebyshevDistance(origin.X,origin.Y,intent.X,intent.Y)>range)
                 return Invalid($"That target is out of range ({range}).");
             if (!ThrowingRules.ValidateMode(context.Actor, _item, context.Zone, intent.Target,
-                context.Zone.GetCell(intent.X,intent.Y), _mode, _focused, out reason)) return Invalid(reason);
+                context.Zone.GetCell(intent.X,intent.Y,origin.Level), _mode, _focused, out reason)) return Invalid(reason);
             return InventoryValidationResult.Valid();
         }
         private static InventoryValidationResult Invalid(string message) =>
@@ -74,7 +76,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             var physics = _item.GetPart<PhysicsPart>(); var stack = _item.GetPart<StackerPart>();
             int quantity = stack?.StackCount ?? 1;
             var launch = ThrowingRules.CaptureLaunch(actor, _item, zone, intent.Target,
-                zone.GetCell(intent.X,intent.Y), _mode);
+                zone.GetCell(intent.X,intent.Y,origin.Level), _mode);
             transaction.Do(null, () => ThrowingRules.RestorePreparationAfterRefusal(launch));
             var gathering = source == ThrowSourceKind.World ? LocalGatheringClaims.CaptureTake(actor,_item,zone) : null;
             Entity unit = Extract(context, transaction, source, sourceCell);
@@ -85,6 +87,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 || _item.GetPart<PhysicsPart>() != physics || _item.GetPart<StackerPart>() != stack
                 || !Detached(unit) || !ThrowingRules.IsCurrentLaunch(launch)
                 || !HandlingService.CanThrow(actor,unit,out _)
+                || origin.Level == WalkLevel.Upper && ThrowPayloadResolver.RequiresGroundField(unit)
                 || !ThrowTrajectory.ValidateIntent(zone,actor,intent,false,out _))
                 return Fail("The thrower, item or selected target changed while readying the throw.");
             if (quantity > 1 && (stack.StackCount != quantity-1 || DetectSource(context,out var remainingCell) != source
@@ -245,7 +248,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 {
                     if (_item.SpatialZone == null && _item.GetPart<PhysicsPart>()?.InInventory == null
                         && _item.GetPart<PhysicsPart>()?.Equipped == null)
-                        context.Zone.AddEntity(_item,sourceCell.X,sourceCell.Y);
+                        context.Zone.AddEntity(_item,sourceCell.X,sourceCell.Y,sourceCell.Level);
                 });
                 return context.Zone.RemoveEntity(_item) ? _item : null;
             }
@@ -265,7 +268,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 && TryLand(zone,unit,landing,ref landingFailure)) return landing;
             for (int i=trace.Path.Count-1;i>=0;i--)
             {
-                var point = trace.Path[i]; var cell = zone.GetCell(point.X,point.Y);
+                var point = trace.Path[i]; var cell = zone.GetCell(point.X,point.Y,origin.Level);
                 if (ThrowTrajectory.CanRestItem(zone,unit,cell,context.Actor)
                     && TryLand(zone,unit,cell,ref landingFailure)) return cell;
             }
@@ -280,7 +283,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
         }
         private static bool TryLand(Zone zone,Entity unit,Cell cell,ref Exception failure)
         {
-            try { return zone.AddEntity(unit,cell.X,cell.Y); }
+            try { return zone.AddEntity(unit,cell.X,cell.Y,cell.Level); }
             catch (Exception error)
             {
                 if (failure == null) failure = error;

@@ -357,9 +357,9 @@ namespace CavesOfOoo.Core.Inventory.Commands
             context.Inventory?.Objects.Remove(item);
             physics.InInventory = null;
             var currentCell = context.Actor?.SpatialZone?.GetEntityCell(context.Actor);
-            if (currentCell != null && currentCell.ParentZone.AddEntity(item, currentCell.X, currentCell.Y)) return;
+            if (currentCell != null && currentCell.ParentZone.AddEntity(item, currentCell.X, currentCell.Y, currentCell.Level)) return;
             if (item.SpatialZone == null && originalCell != null && originalCell != currentCell)
-                originalCell.ParentZone.AddEntity(item, originalCell.X, originalCell.Y);
+                originalCell.ParentZone.AddEntity(item, originalCell.X, originalCell.Y, originalCell.Level);
         }
 
         private static List<BodyPart> CaptureEquippedBodyParts(Body body, Entity item)

@@ -45,7 +45,7 @@ namespace CavesOfOoo.Skills
             // (Docs/COLD-TILE-BRIDGE.md): water under the target freezes
             // on the cast. Single cell — the lance is a point weapon.
             var tpos = zone.GetEntityPosition(target);
-            if (tpos.x >= 0)
+            if (tpos.x >= 0 && zone.LevelOf(target) == WalkLevel.Ground)
             {
                 ZoneTileStateSystem.ApplyColdToTile(zone, tpos.x, tpos.y, ParentEntity, Name);
                 ZoneTileStateSystem.ResolveAfterAbility(zone, ParentEntity);

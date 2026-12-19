@@ -115,6 +115,10 @@ namespace CavesOfOoo.Core
             if (mode != ThrowMode.Ordinary && mode != ThrowMode.Measured && mode != ThrowMode.Driving) { reason = "Unknown throwing mode."; return false; }
             if (!Capable(actor) || zone?.GetEntityCell(actor) == null) { reason = "You cannot throw now."; return false; }
             if (focused && !CanFocus(actor, item)) { reason = "Focused Splash requires its skill and a tonic payload."; return false; }
+            if (contact != null && contact.Level != zone.LevelOf(actor))
+            { reason = "Choose a target on your level."; return false; }
+            if (zone.LevelOf(actor) == WalkLevel.Upper && ThrowPayloadResolver.RequiresGroundField(item))
+            { reason = "Use this payload at ground level."; return false; }
             if (mode == ThrowMode.Ordinary) return true;
             string skill = mode == ThrowMode.Measured ? Measured : Driving;
             if (!Owns(actor, skill) || CooldownRemaining(actor, skill) > 0) { reason = "That throwing skill is unavailable or cooling down."; return false; }
@@ -135,8 +139,8 @@ namespace CavesOfOoo.Core
             if (physics.Equipped == actor && physics.InInventory == null && pack.EquippedItems.ContainsValue(item)) return "equipped:" + pack.FindEquippedSlot(item);
             if (physics.InInventory == actor && physics.Equipped == null && pack.Objects.Contains(item)) return "carried";
             var cell = zone?.GetEntityCell(item); var from = zone?.GetEntityCell(actor);
-            if (cell != null && from != null && physics.InInventory == null && physics.Equipped == null && Math.Abs(cell.X - from.X) + Math.Abs(cell.Y - from.Y) <= 1)
-                return "ground:" + cell.X + ":" + cell.Y;
+            if (cell != null && from != null && cell.Level == from.Level && physics.InInventory == null && physics.Equipped == null && Math.Abs(cell.X - from.X) + Math.Abs(cell.Y - from.Y) <= 1)
+                return (cell.Level == WalkLevel.Upper ? "upper:" : "ground:") + cell.X + ":" + cell.Y;
             return "";
         }
         static ThrownRecoveryPart Track(Entity item)
@@ -183,7 +187,7 @@ namespace CavesOfOoo.Core
                 && source.GetPart<ThrownRecoveryPart>()?.Revision == state.PreparedRevision
                 && (source.GetPart<StackerPart>()?.StackCount ?? 1) == state.PreparedQuantity
                 && SourcePlace(actor, source, zone) == state.PreparedSourcePlace && !string.IsNullOrEmpty(state.PreparedSourcePlace)
-                && state.PreparedTarget != null && zone.GetEntityCell(state.PreparedTarget) != null && state.PreparedTarget.GetStatValue("Hitpoints", 1) > 0;
+                && state.PreparedTarget != null && zone.GetEntityCell(state.PreparedTarget)?.Level == at.Level && state.PreparedTarget.GetStatValue("Hitpoints", 1) > 0;
         }
         public static ThrowSkillLaunch CaptureLaunch(Entity actor, Entity source, Zone zone, Entity target, Cell contact, ThrowMode mode)
         {
@@ -247,7 +251,7 @@ namespace CavesOfOoo.Core
             // The shared helper uses the actor's current position. A moved thrower
             // cannot silently change the committed outward direction.
             var origin = zone.GetEntityCell(actor);
-            if (origin == null || origin.X != shot.OriginX || origin.Y != shot.OriginY) return;
+            if (origin == null || origin.Level != impact.Level || origin.X != shot.OriginX || origin.Y != shot.OriginY) return;
             SkillCombatHelpers.TryPush(actor, target, zone, 1);
         }
         public static void RecordLanded(ThrowSkillLaunch shot, Entity actor, Entity item, Zone zone)
@@ -285,7 +289,7 @@ namespace CavesOfOoo.Core
             reason = "That exact thrown unit cannot be recovered from here.";
             if (!Owns(actor, Recovery) || !Capable(actor) || CooldownRemaining(actor, Recovery) > 0) return false;
             var at = zone?.GetEntityCell(actor); var dest = zone?.GetEntityCell(item); var mark = item?.GetPart<ThrownRecoveryPart>(); var physics = item?.GetPart<PhysicsPart>();
-            if (at == null || dest == null || mark == null || physics == null || mark.Serial <= 0 || string.IsNullOrEmpty(actor.ID)
+            if (at == null || dest == null || dest.Level != at.Level || mark == null || physics == null || mark.Serial <= 0 || string.IsNullOrEmpty(actor.ID)
                 || mark.ThrowerId != actor.ID || mark.ItemId != item.ID || mark.Blueprint != item.BlueprintName || mark.ZoneId != zone.ZoneID
                 || mark.X != dest.X || mark.Y != dest.Y || physics.InInventory != null || physics.Equipped != null
                 || (item.GetPart<StackerPart>()?.StackCount ?? 1) != 1 || Math.Max(Math.Abs(dest.X - at.X), Math.Abs(dest.Y - at.Y)) != 1

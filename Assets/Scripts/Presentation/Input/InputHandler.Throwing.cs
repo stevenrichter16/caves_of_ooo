@@ -38,7 +38,7 @@ namespace CavesOfOoo.Rendering
                 var from=CurrentZone.GetEntityCell(PlayerEntity);
                 foreach(var cell in CurrentZone.GetOccupiedCells(pending.PreparedTarget))
                 {
-                    if(!cell.IsVisible || !cell.Explored || !cell.Occupants.Contains(pending.PreparedTarget)
+                    if(cell.Level!=from.Level || !cell.IsVisible || !cell.Explored || !cell.Occupants.Contains(pending.PreparedTarget)
                         || AIHelpers.ChebyshevDistance(from.X,from.Y,cell.X,cell.Y)>range)continue;
                     if(contact==null || cell.X==_worldCursorState.X && cell.Y==_worldCursorState.Y)contact=cell;
                 }
@@ -98,7 +98,7 @@ namespace CavesOfOoo.Rendering
             for(int y=cell.Y-1;y<=cell.Y+1;y++)for(int x=cell.X-1;x<=cell.X+1;x++)
             {
                 if(request.Kind!=ThrowSelectionKind.Recovery && Math.Abs(x-cell.X)+Math.Abs(y-cell.Y)>1)continue;
-                var source=CurrentZone.GetCell(x,y);if(source==null || !source.IsVisible || !source.Explored)continue;
+                var source=CurrentZone.GetCell(x,y,cell.Level);if(source==null || !source.IsVisible || !source.Explored)continue;
                 foreach(var item in source.Objects)Add(item);
             }
             if(popup.Options.Count==0)
@@ -164,7 +164,7 @@ namespace CavesOfOoo.Rendering
             // Use the disclosed intent from the preview. The aiming cell can hold
             // several objects, and the first contact can be somewhere else.
             var intent = preview.Trace.Intent;
-            var cell = CurrentZone.GetCell(intent.X, intent.Y);
+            var cell = CurrentZone.GetCell(intent.X, intent.Y, CurrentZone.LevelOf(PlayerEntity));
             string heading = IsMeasuredFollowup ? "Ready: " : state.Mode == ThrowMode.Measured ? "Prepare: "
                 : state.Mode == ThrowMode.Driving ? "Driving: " : "Throw: ";
             heading += itemName;

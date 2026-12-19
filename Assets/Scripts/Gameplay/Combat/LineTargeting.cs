@@ -87,7 +87,7 @@ namespace CavesOfOoo.Core
 
             if (startX == targetX && startY == targetY)
             {
-                result.ImpactCell = zone.GetCell(startX, startY);
+                result.ImpactCell = zone.GetCell(startX, startY, zone.LevelOf(caster));
                 result.LastTraversableCell = result.ImpactCell;
                 return result;
             }
@@ -132,7 +132,7 @@ namespace CavesOfOoo.Core
             if (!zone.InBounds(x, y))
                 return true;
 
-            Cell cell = zone.GetCell(x, y);
+            Cell cell = zone.GetCell(x, y, zone.LevelOf(caster));
             if (cell == null)
                 return true;
 

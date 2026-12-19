@@ -146,11 +146,12 @@ namespace CavesOfOoo.Rendering
             _lineRenderer.SetPosition(3, new Vector3(minX, maxY, -0.1f));
         }
 
-        private void DrawOutline(LineRenderer line,int x,int y,Color color,float inset=0)
+        private void DrawOutline(LineRenderer line,int x,int y,Color color,float inset=0,float lift=0)
         {
             var cell=new Vector3Int(x,Zone.Height-1-y,0);
             var min=_tilemap!=null?_tilemap.CellToWorld(cell):new Vector3(x,Zone.Height-1-y,0);
             var max=_tilemap!=null?_tilemap.CellToWorld(cell+new Vector3Int(1,1,0)):min+Vector3.one;
+            min.y+=lift;max.y+=lift;
             var boundsMin=min;min=Vector3.Lerp(boundsMin,max,inset);max=Vector3.Lerp(max,boundsMin,inset);
             line.startColor=color;line.endColor=color;line.enabled=true;
             line.SetPosition(0,new Vector3(min.x,min.y,-.15f));line.SetPosition(1,new Vector3(max.x,min.y,-.15f));
@@ -235,20 +236,24 @@ namespace CavesOfOoo.Rendering
             var preview=state.ThrowPreview;if(_drawnThrowPreview==preview)return;
             HideThrowPreview();_drawnThrowPreview=preview;_vaultActor=null;
             var trace=preview.Trace;CurrentCell=new Vector2Int(state.X,state.Y);
-            CurrentColor=state.Zone.GetCell(state.X,state.Y).IsVisible?GetCursorColor(state.Zone.GetCell(state.X,state.Y),player):QudColorParser.Gray;
-            if(state.ThrowGroundAim && state.Zone.GetCell(state.X,state.Y).IsVisible)CurrentColor=QudColorParser.BrightYellow;
-            DrawOutline(_lineRenderer,state.X,state.Y,CurrentColor);
-            _throwPath.positionCount=trace.Path.Count+1;_throwPath.SetPosition(0,Center(state.AnchorX,state.AnchorY));
-            for(int i=0;i<trace.Path.Count;i++)_throwPath.SetPosition(i+1,Center(trace.Path[i].X,trace.Path[i].Y));
+            var focus=state.FocusCell(player);
+            bool visible=focus is { IsVisible:true, Explored:true, IsFoundation:false };
+            CurrentColor=visible?GetCursorColor(focus,player):QudColorParser.Gray;
+            if(state.ThrowGroundAim && visible)CurrentColor=QudColorParser.BrightYellow;
+            // Offset by the shooter's known height, even over unseen space.
+            float lift=state.Zone.LevelOf(player)==WalkLevel.Upper ? ArchwayArt.Lift/16f : 0;
+            DrawOutline(_lineRenderer,state.X,state.Y,CurrentColor,lift:lift);
+            _throwPath.positionCount=trace.Path.Count+1;_throwPath.SetPosition(0,Center(state.AnchorX,state.AnchorY)+Vector3.up*lift);
+            for(int i=0;i<trace.Path.Count;i++)_throwPath.SetPosition(i+1,Center(trace.Path[i].X,trace.Path[i].Y)+Vector3.up*lift);
             _throwPath.startColor=_throwPath.endColor=trace.Uncertain?QudColorParser.Gray:QudColorParser.BrightCyan;
             _throwPath.enabled=trace.Path.Count>0;
             _landingRenderer.enabled=trace.RestCell!=null && !trace.Uncertain;
             LandingCell=_landingRenderer.enabled?new Vector2Int(trace.RestCell.X,trace.RestCell.Y):new Vector2Int(-1,-1);
-            if(_landingRenderer.enabled)DrawOutline(_landingRenderer,trace.RestCell.X,trace.RestCell.Y,QudColorParser.BrightYellow);
+            if(_landingRenderer.enabled)DrawOutline(_landingRenderer,trace.RestCell.X,trace.RestCell.Y,QudColorParser.BrightYellow,lift:lift);
             int index=0;
-            foreach(var cell in preview.Splash)DrawOutline(_throwAreas[index++],cell.X,cell.Y,cell.IsVisible && cell.Explored?QudColorParser.BrightCyan:QudColorParser.Gray,.22f);
-            if(!trace.Uncertain && trace.ImpactCell!=null && (trace.HitEntity!=null || trace.BlockedBySolid || trace.AmbiguousContact))DrawOutline(_throwAreas[9],trace.ImpactCell.X,trace.ImpactCell.Y,QudColorParser.BrightRed,.12f);
-            if(preview.ConditionalPush!=null)DrawOutline(_throwAreas[10],preview.ConditionalPush.X,preview.ConditionalPush.Y,QudColorParser.BrightMagenta);
+            foreach(var cell in preview.Splash)DrawOutline(_throwAreas[index++],cell.X,cell.Y,cell.IsVisible && cell.Explored?QudColorParser.BrightCyan:QudColorParser.Gray,.22f,lift);
+            if(!trace.Uncertain && trace.ImpactCell!=null && (trace.HitEntity!=null || trace.BlockedBySolid || trace.AmbiguousContact))DrawOutline(_throwAreas[9],trace.ImpactCell.X,trace.ImpactCell.Y,QudColorParser.BrightRed,.12f,lift);
+            if(preview.ConditionalPush!=null)DrawOutline(_throwAreas[10],preview.ConditionalPush.X,preview.ConditionalPush.Y,QudColorParser.BrightMagenta,lift:lift);
         }
     }
 }

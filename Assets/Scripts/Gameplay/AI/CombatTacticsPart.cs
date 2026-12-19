@@ -240,7 +240,7 @@ namespace CavesOfOoo.Core
             int sight = ParentEntity.GetPart<BrainPart>()?.SightRadius ?? 10;
             for (int step = 1; step <= range; step++)
             {
-                var cell = zone.GetCell(source.X + dx * step, source.Y + dy * step);
+                var cell = zone.GetCell(source.X + dx * step, source.Y + dy * step, source.Level);
                 if (cell == null) return false;
                 foreach (var occupant in cell.Occupants)
                     if (occupant == target)

@@ -319,3 +319,11 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - 791 targeted tests passed. Continue matched 2,089 rows in the fight, 2,094 on the lower landing and 2,089 after the refused pickup. New saves report the same version in the summary and both binary fields.
 - Ten waits increased from 528 to 645 writes and 1.56 to 1.80 ms per render pass with a moving enemy. Idle and Look had no map passes or fog uploads. Walking still checks 2,000 cells. See the verification note for measurement limits.
 - Every raised area needs a way up and back plus a demonstrated use for the player or another creature. Next check ranged lines, sight, shelter and support before adding working terraces. Coverage stays at 13/31 formations and 46/400 locations. Causeway remains queued.
+
+### December 19 • Clearcast • Old Road combat and retrieval
+
+[Watch both throws and both routes](Verification/WorldVisualPass/Clearcast/Clearcast.mp4) · [Matched aiming, pickup, damage and saves](Verification/WorldVisualPass/Clearcast/README.md)
+
+- At (8,7) on seed 65, a dagger aimed west across the bridge used to target a snake underneath it. It now lands on the west court. Once the snake climbed the stairs, a second throw dealt 7 damage. A separate throw from the lower road landed under the arch and was recovered after Continue.
+- 1,406 isolated checks passed. Three saves matched 2,090, 2,086 and 2,092 visible rows on Continue. The matched throw changed 68 tiles before and 65 after. Walking still checks 2,000 cells per step. Idle map passes and fog uploads stayed at zero. Persistent gas and elemental fields remain ground-only.
+- No new generation or survey addresses in this pass. Initial generation coverage stays at 13 of 31 types and 46 of 400 seed 65 addresses. Steven requested other chunks and biomes next. Start with the [Field Strips farmyards](Verification/WorldVisualPass/FieldStrips/README.md) at (7,10), then compare the Sodden Causeways at (17,1) and (18,2). Test real harvest and storage on a rounded rise, a working lower lane and clear two-way routes after population. Keep the existing cave approach, lower ripe row and protected locations clear.

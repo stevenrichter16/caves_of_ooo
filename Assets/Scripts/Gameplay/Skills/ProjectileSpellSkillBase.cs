@@ -91,7 +91,8 @@ namespace CavesOfOoo.Skills
             // or max range).
             if (target != null)
             {
-                int last = path.FindIndex(p => ctx.Zone.GetOccupants(p.X,p.Y).Contains(target));
+                var level = ctx.Zone.LevelOf(actor);
+                int last = path.FindIndex(p => ctx.Zone.GetCell(p.X,p.Y,level)?.Occupants.Contains(target) == true);
                 if (last >= 0 && last + 1 < path.Count)
                     path.RemoveRange(last + 1, path.Count - last - 1);
             }

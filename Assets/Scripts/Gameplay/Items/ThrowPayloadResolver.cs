@@ -12,6 +12,16 @@ namespace CavesOfOoo.Core
         static readonly int[] OffsetY = { 0, -1, -1, 0, 1, 1, 1, 0, -1 };
         public static bool HasTonicPayload(Entity item) => item?.GetPart<TonicPart>()?.HasThrowablePayload() == true;
 
+        // Gas and persistent material fields currently have only a ground grid.
+        // Decline before detaching anything, including the last unit of a stack.
+        internal static bool RequiresGroundField(Entity item)
+        {
+            if (item?.HasPart<GasGrenadePart>() == true) return true;
+            if (!HasTonicPayload(item)) return false;
+            var policy = GroundPolicy.For(item);
+            return policy.Exposure > 0 || policy.Heat || policy.Cold || policy.Charge;
+        }
+
         internal static string ImpactVerb(Entity item) =>
             item.GetPart<TonicPart>()?.Drink == true || item.GetPart<BrewItemPart>()?.Form == "Throwable"
                 ? "shatters" : "is spent";
@@ -52,17 +62,17 @@ namespace CavesOfOoo.Core
             if (zone == null || center?.ParentZone != zone) return;
             for (int i = 0; i < (focused ? 1 : 9); i++)
             {
-                var cell = zone.GetCell(center.X + OffsetX[i], center.Y + OffsetY[i]);
+                var cell = zone.GetCell(center.X + OffsetX[i], center.Y + OffsetY[i], center.Level);
                 if (cell == null || Blocked(cell, knownOnly)) continue;
                 if (OffsetX[i] != 0 && OffsetY[i] != 0
-                    && Blocked(zone.GetCell(center.X + OffsetX[i], center.Y), knownOnly)
-                    && Blocked(zone.GetCell(center.X, center.Y + OffsetY[i]), knownOnly)) continue;
+                    && Blocked(zone.GetCell(center.X + OffsetX[i], center.Y, center.Level), knownOnly)
+                    && Blocked(zone.GetCell(center.X, center.Y + OffsetY[i], center.Level), knownOnly)) continue;
                 into.Add(cell);
             }
         }
         static bool Blocked(Cell cell, bool knownOnly)
         {
-            if (cell == null) return true;
+            if (cell == null || cell.IsFoundation) return true;
             if (knownOnly && (!cell.Explored || !cell.IsVisible)) return false;
             foreach (var owner in cell.Occupants)
             {
@@ -87,7 +97,7 @@ namespace CavesOfOoo.Core
             {
                 CollectFootprint(zone, burstCell, focused, cells);
                 // Contact with a solid owner is independent of its approach-side floor burst.
-                if (CurrentAt(directImpact, zone, directContact) && Eligible(directImpact, actor))
+                if (directContact?.Level == burstCell.Level && CurrentAt(directImpact, zone, directContact) && Eligible(directImpact, actor))
                 { seen.Add(directImpact); owners.Add(directImpact); }
                 foreach (var cell in cells)
                     foreach (var owner in cell.Occupants)
@@ -111,7 +121,7 @@ namespace CavesOfOoo.Core
                 int slots = focused ? 1 : policy.Exposure;
                 for (int i = 0; i < slots; i++)
                 {
-                    var cell = zone.GetCell(burstCell.X + OffsetX[i], burstCell.Y + OffsetY[i]);
+                    var cell = zone.GetCell(burstCell.X + OffsetX[i], burstCell.Y + OffsetY[i], burstCell.Level);
                     if (cell == null || !cells.Contains(cell) || Blocked(cell, false)) continue;
                     if (policy.Exposure > 0)
                     {
