@@ -2,7 +2,7 @@
 
 December 18 • Surface design and implementation order
 
-**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md), [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md), [Old Road](../Verification/WorldVisualPass/OldRoad/README.md), [Flower Meadow](../Verification/WorldVisualPass/FlowerMeadow/README.md) and [Fallow](../Verification/WorldVisualPass/Fallow/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
+**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md), [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md), [Old Road](../Verification/WorldVisualPass/OldRoad/README.md), [Flower Meadow](../Verification/WorldVisualPass/FlowerMeadow/README.md), [Fallow](../Verification/WorldVisualPass/Fallow/README.md) and [River Meadow](../Verification/WorldVisualPass/RiverMeadow/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
 
 [View all six diagrams and their 80 × 25 grids](BiomeLayouts/README.md). The first inspired the playable bends. The remaining five are proposals.
 
@@ -69,6 +69,12 @@ The routes join real border crossings. Original timber stands, supplies, ownersh
 - **The fork at (9,9)** splits around one flowering tree. Take the upper way to the sign and offering bowl or follow the southern arm between the tree and the blooms. Both arms return to the eastbound path. The tree can be destroyed. Its place stays empty on the next visit.
 - **The crescent at (10,9)** follows the grove. Mauve bells curve around a short route across open grass. The longer path bends toward a sack. A second drift near the eastern edge marks the turn. The inset patch breaks up the wide clearing inside the loop.
 - Existing plants, prepared stock, hazards and protected openings have first claim. The game keeps the natural flower count and assigns wind only to selected sprays. The temporary conjured gardens have their own behavior.
+
+### River Meadow • where the path leads
+
+[Walk the two banks](../Verification/WorldVisualPass/RiverMeadow/README.md). At (8,6) the small stone basin sits in the bend. At (11,6) you can follow the dry trail from the draw point in the west to the shrine beyond the inlets. Only the stone pocket has water to draw. The adjacent meadow channel does not carry fish stock.
+
+**Steven’s footpath review, December 18.** Give each trail a reason to exist. Stand at both ends and check what is there. A path should lead to something people use or through an actual entrance. Leave a good view or an optional flank unmarked. Watch for little square loops where two runs touch. Inspect earlier flower, fallow and farm paths by the same standard.
 
 ### Further field studies
 

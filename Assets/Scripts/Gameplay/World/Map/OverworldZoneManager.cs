@@ -98,6 +98,11 @@ namespace CavesOfOoo.Core
                 }
                 // A v2 quiet address stays quiet; it must not borrow the old independent selector.
                 pipeline.RemoveBuilders<SpreadWildernessSituationBuilder>();
+                if(land!=null&&SpreadRiverMeadowBuilder.Eligible(assignment))
+                {
+                    land.ArrangeRiver=true;
+                    pipeline.AddBuilder(new SpreadRiverMeadowBuilder(this,land));
+                }
                 if(land!=null&&SpreadFallowBuilder.Eligible(assignment))
                     pipeline.AddBuilder(new SpreadFallowBuilder(this,land));
                 if(land!=null&&SpreadMeadowBuilder.Eligible(assignment))

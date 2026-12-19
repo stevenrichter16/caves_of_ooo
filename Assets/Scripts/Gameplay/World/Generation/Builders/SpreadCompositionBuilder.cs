@@ -48,7 +48,7 @@ namespace CavesOfOoo.Core
             &&ReferenceEquals(Plan,passagePlan)&&receipt.Owners.Count==1
             &&coverSources.TryGetValue(receipt.Owners[0],out var current)&&ReferenceEquals(current,receipt);
         internal SpreadGenerationReceipt CoverSource(Entity tree)=>tree!=null&&coverSources.TryGetValue(tree,out var receipt)&&OwnsCoverReceipt(receipt)?receipt:null;
-        internal bool ArrangeWorkingField;
+        internal bool ArrangeWorkingField,ArrangeRiver;
         // Apply to every step of a wet patch and its conductor, not
         // just the first tile. A crop is walkable, but not empty land.
         internal int FieldMarginScore(string bp,Cell cell)
@@ -74,6 +74,7 @@ namespace CavesOfOoo.Core
                 return false;
             }
             Plan=SpreadCompositionPlan.Create(zone.ZoneID,seed,FormationOverride,Topology);
+            if(ArrangeRiver)Plan.ArrangeRiver();
             var ripe=SelectGleanings(Plan);
             if(ArrangeWorkingField)
             {
@@ -89,12 +90,19 @@ namespace CavesOfOoo.Core
                 int wear=Plan.Working?.Wear(x,y)??0;
                 if(wear!=0)floor.SetIntProperty(SpreadFieldLayout.WearKey,wear);
                 if(wear!=0||Plan.IsWater(x,y)||Plan.IsApproach(x,y))zone.GenReservedCells.Add((x,y));
-                if(Plan.IsWater(x,y)){zone.TileState.WriteCoating(x,y,"water",ZoneTileState.Permanent);water++;}
+                if(Plan.IsWater(x,y))
+                {
+                    if(Plan.River!=null)floor.SetIntProperty(SpreadRiverMeadowBuilder.Channel,Plan.River.Shape);
+                    zone.TileState.WriteCoating(x,y,"water",ZoneTileState.Permanent);
+                    water++;
+                }
                 string bp=Plan.ObjectAt(x,y);
                 if(bp==null)continue;
                 if(ripe.Contains(y*Zone.Width+x))bp="RipeCropRow";
                 var created=BuilderSpawn.TryPlace(zone,factory,bp,x,y);
                 if(created==null)return Reject("missing-object");
+                if(Plan.River!=null && bp=="Reeds")
+                    created.SetIntProperty(SpreadRiverMeadowBuilder.Reed,Plan.River.Shape);
                 if(Plan.Hedges!=null && bp=="Hedge")
                     created.SetIntProperty(SpreadHedgerowLayout.WovenKey,Plan.Hedges.HeightAt(x,y));
                 string context=Plan.LandscapeContext(bp);

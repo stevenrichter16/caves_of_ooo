@@ -342,7 +342,12 @@ namespace CavesOfOoo.Core
             if(mirrored)bank=24-bank;
             return Math.Abs(y-bank);
         }
-        public bool IsWater(int x,int y)=>Formation==Formation.RiverMeadow&&x>3&&x<76&&y>1&&y<23
+        internal SpreadRiverMeadowBuilder.Bank River {get;private set;}
+        internal void ArrangeRiver()
+        {
+            if(Formation==Formation.RiverMeadow&&River==null)River=new SpreadRiverMeadowBuilder.Bank(this,mirrored);
+        }
+        public bool IsWater(int x,int y)=>River!=null?InBounds(x,y)&&River.Water[x,y]:Formation==Formation.RiverMeadow&&x>3&&x<76&&y>1&&y<23
             &&!IsApproach(x,y)&&!IsLawn(x,y)&&WaterDistance(x,y)<1.35;
         public string GroundAt(int x,int y)=>Formation==Formation.OldRoad&&(Topology==SpreadExplorationTopology.Legacy
             ?Math.Abs(y-(WestY+(EastY-WestY)*x/79.0))<1.6:InBounds(x,y)&&road[x,y])?"RoadStone":"Grass";
@@ -365,6 +370,7 @@ namespace CavesOfOoo.Core
 
         public string ObjectAt(int x,int y)
         {
+            if(River!=null)return InBounds(x,y)?River.Plant[x,y]:null;
             if(Working!=null)return Working.ObjectAt(x,y);
             if(!InBounds(x,y)||x<2||x>77||y<2||y>22||IsApproach(x,y)||IsLawn(x,y)||IsWater(x,y))return null;
             if(HadOriginalOpeningFlower(x,y))return (openingFlowers[x,y]&2)!=0?"CharmFlowers":null;

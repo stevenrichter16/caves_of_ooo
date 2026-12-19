@@ -28,7 +28,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 03 gTTTTTggSSSSSDDDDDDD
 04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSsDDDDDD
-06 GGGgGGgSSSSSsSSSDDDD
+06 GGGgGGgSsSSssSSSDDDD
 07 GgGTgGSsssSSsSSDDDDD
 08 GGGGgSSSSSSSSSSDDDDD
 09 OOOGSSSssssSSSSSDDDD
@@ -240,3 +240,11 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - **Costs**. At matched load the two hunt walks went from 2.26 to 2.40 and 2.20 to 2.44 ms per movement paint. Each step still checks 2,000 cells. No fog uploads on either hunt walk. The new sight screens at the two other fields caused real visibility changes and four fog uploads per four steps. See the evidence for timings, limitations and the corrected stationary visibility case.
 - **Hedge damage**. The standing Spread hedge now uses the cave wall damage bands at the first hit and at 75%, 50%, 25% and 10% remaining. I walked through the broken tall section and tested a low section, both at (8,9). Continue preserved the cut at 6 HP and all 2,176 visible records. The 223 selected damage and regression checks passed, then 37 focused tests passed on the final silhouettes. Final matched hunt walks averaged 2.37 and 2.29 ms, with the same survey data and write counts as the baseline. The test sets overlap.
 - **Next**. The sixth Spread type is RiverMeadow. Check (8,6) and (11,6) against actual seed 65 assignments, existing bank encounters, reeds, fishing and usable water first. Keep Sill and Marrowstye separate. Compare a clear fishing bank inside a reed bend with a grassy spur and two casting positions. Check water level on all sides, filling, retreat and Continue.
+
+### December 18 • River Meadow • [reed bends and two inlets](Verification/WorldVisualPass/RiverMeadow/README.md)
+
+- **Coverage**. Ten of 31 surface types now have first passes, including all six ordinary Spread types. Seed 65 has 40 of 400 addresses sampled, including 24 of 43 in the Grovelands. Six seeds produced 80 eligible banks and 58 real finite draw points. None of these checks counts a visit to Sill, Marrowstye or a special encounter.
+- **What changed**. At (8,6) a worn route leads uphill from the stone basin to a strongbox. At (11,6) follow the bank east past two inlets to the river shrine. Steven rejected the ladder of little loops. Every new river trail now has two usable destinations or a real way out. No tiny square loops occurred in the new walks.
+- **On foot**. Used the actual foreground player. Killed a sari-snake and two vipers, survived poison, walked the path in both directions, entered the shallows and drew the last three drinks into a flask. There is no stocked fish school here. Test a real catch at Sill separately. A live wet film initially obscured the empty basin, so the empty rim has distinct wet and dry states. The 19-step shrine walk averaged 2.22 ms per paint, with 2,000 cells checked per move and no fog uploads.
+- **Verification**. The 767 selected checks passed. Continue matched all 2,182 old and 2,184 new survey records. The final wet-magpie fix passed its targeted test. Its broader follow-up passed 173 of 174 checks. The seed 64 Rotling at (0,0) is missing in the same test on baseline a68d88cbc. The wet bird is visible in the rain and the flask filled at both banks.
+- **Next**. Audit earlier footpaths before continuing into the Sodden. Flower Meadow (9,9) has a little square at local (23,8) in the archived seed 65 survey. Inspect it and the endpoints on foot. Check (10,9), the earlier croft paths and field access. Keep useful forks and flanks. Then compare Open Mire at (14,3) and (17,3) against actual district and site assignments.

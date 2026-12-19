@@ -99,6 +99,7 @@ namespace CavesOfOoo.Rendering
             fieldStrips=formation==Formation.FieldStrips && zone.ZoneID!="Overworld.11.8.0";
             flowerMeadow=formation==Formation.FlowerMeadow;
             fallow=formation==Formation.Fallow;
+            riverMeadow=formation==Formation.RiverMeadow;
             oldRoad=formation==Formation.OldRoad;
             hedgerow=formation==Formation.Hedgerow && zone.ZoneID!="Overworld.12.11.0";
             grove=FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone);

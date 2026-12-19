@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
         internal const int LitFooting = Lamp + 9;
         internal const int Traveler = LitFooting + 1, Toad = Traveler + 1, Snake = Toad + 1;
         internal const int Rig = Snake + 1, FieldCase = Rig + 2, Locker = FieldCase + 2, Strainer = Locker + 1;
-        private const int Count = ((CroftEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((RiverEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -132,6 +132,16 @@ namespace CavesOfOoo.Rendering
                 plant.speed=index<HealingLeaf ? 2.1f+(index-Fern)*.09f : 1.7f;
                 tile=plant;
             }
+            else if((index>=Reach && index<Reach+CurrentStride) || (index>=RushBed && index<RushBed+RushStride))
+            {
+                bool water=index<RushBed;
+                int stride=water?CurrentStride:RushStride;
+                var current=ScriptableObject.CreateInstance<SeasonalStandTile>();
+                var middle=Frame(slot+stride);
+                current.breeze=new[]{Frame(slot),middle,Frame(slot+2*stride),middle};
+                current.speed=water?2.6f:1.8f+(index%4)*.22f;
+                tile=current;
+            }
             else if(index>=Bells && index<Bells+BellStride && (index-Bells)%3==0)
             {
                 // Only taller clusters catch the breeze. No tilemap dirties or game ticks.
@@ -179,6 +189,14 @@ namespace CavesOfOoo.Rendering
                 film.breeze=new[]{Frame(slot),one,Frame(slot+Forms*2),one};
                 film.speed=4f;
                 tile=film;
+            }
+            else if(index==WetMagpie)
+            {
+                var bird=ScriptableObject.CreateInstance<SeasonalStandTile>();
+                var rest=Frame(slot);
+                bird.breeze=new[]{rest,rest,rest,Frame(slot+1),Frame(slot+2),rest};
+                bird.speed=4f;
+                tile=bird;
             }
             else if(index==Splash)
             {
@@ -270,6 +288,7 @@ namespace CavesOfOoo.Rendering
                 DrawOldRoad();
                 DrawBells();
                 DrawCrofts();
+                DrawRiverMeadow();
                 for (int i=0;i<MeadowCount;i++) { Start(Meadow+i,i); Grass(i); }
                 for (int i=0;i<FloorCount;i++) { Start(Paving+i,i); Flagstones(i); }
                 for (int mask=0;mask<16;mask++)
