@@ -145,12 +145,13 @@ namespace CavesOfOoo.Tests
             Assert.Positive(installed);
         }
 
-        [TestCase(0)][TestCase(30)]
-        public void RefusalRollbackAndOverflowKeepMineAndProductOnTheirFloor(int capacity)
+        [TestCase(0,West)][TestCase(30,West)]
+        [TestCase(0,StrandlineTests.Arc)][TestCase(30,StrandlineTests.Tongue)]
+        public void RefusalRollbackAndOverflowKeepMineAndProductOnTheirFloor(int capacity,string site)
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
-            var z=world.GetZone(West);
+            var z=world.GetZone(site);
             world.SetActiveZone(z);
             var vein=Veins(z).First(e=>z.LevelOf(e)==WalkLevel.Upper);
             var at=z.GetEntityCell(vein);
@@ -200,13 +201,21 @@ namespace CavesOfOoo.Tests
                 GameSessionState.Capture("salt","test",world,null,actor).Save(new SaveWriter(stream));
                 stream.Position=0;
                 var loaded=GameSessionState.Load(new SaveReader(stream,scope.Factory));
-                var back=loaded.ZoneManager.GetZone(West);
+                var back=loaded.ZoneManager.GetZone(site);
                 Assert.AreSame(loaded.ZoneManager.ActiveZone,back);
                 Assert.True(back.HasSaltShelf);
                 Assert.False(back.HasGrainBank || back.HasCopseWalk || back.HasCauseway || back.HasPeatRim);
                 var spot=back.GetEntityCell(loaded.Player);
                 Assert.AreEqual((at.X,at.Y,at.Level),(spot.X,spot.Y,spot.Level));
                 Assert.AreEqual(capacity==0,spot.Objects.Any(e=>e.BlueprintName=="PaleSalt"));
+                if(site!=West)
+                {
+                    Assert.True(back.HasStrandline);
+                    Assert.IsEmpty(Veins(back));
+                    Assert.True(back.RemoveEntity(loaded.Player));
+                    StrandlineTests.Access(back,BeatingCompositionPlan.Create(site,65),false);
+                    return;
+                }
                 Assert.AreEqual(2,Veins(back).Length);
                 Assert.AreEqual(1,Veins(back).Count(e=>back.LevelOf(e)==WalkLevel.Upper));
                 Assert.False(back.AddEntity(scope.Factory.CreateEntity("SandstoneWall"),spot.X,spot.Y,spot.Level));

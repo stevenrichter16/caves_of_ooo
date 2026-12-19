@@ -113,9 +113,23 @@ Only place the rise after the ground exits, cave mouths and both stair landings 
 
 See [the fire, the walk and the harvest](Verification/WorldVisualPass/Firebreak/README.md).
 
+## Strandline · Brine Lens
+
+Keep three separate brine basins, an exposed dry band in the middle and an outside route. A crescent follows the receding edge of one northern pool. A sand tongue extends from the southern pool into the gap. Each carries one finite vein of pale salt. The salt trade gives the climb a purpose. The pool remains brine. Preserve the High Sun plate at (17,13), named places, previews and existing visits.
+
+Reserve room for one outcrop before scatter. Recheck the occupied site after placement, including dry approaches to the four exits, the focal clearing, the cave mouth and both stairs. Start the walking check with the vein still blocking its cell. If the top does not connect or the new bank strands dry ground, try another position or leave the land flat. Use the existing salt work and rollback rules. A saved marker on the supporting sand preserves the shore after the last salt is removed.
+
+### Feet, steps and shadows
+
+The front of a raised tile sits 18 pixels above its base. Place feet eight pixels farther onto the horizontal surface and plant a small contact shadow there. Keep the item's own pivot. Give the stair foot its own elevation on the lower treads. Animated walkers transfer weight over four steps in 0.22 seconds. The game clock, path cost and cell occupancy are unchanged. A visible solid bank can overlap a ground walker on its far side. Keep independent span occupants and the cutaway under a bridge.
+
+Generation checks run on the first visit. Reuse the salt atlas, shadow sprite and actors. Store static body offsets with their tiles and only update them on replacement. The existing animation loop moves the feet without running another terrain pass.
+
+See [the shoreline, walking comparison and salt run](Verification/WorldVisualPass/Strandline/README.md).
+
 ## Next playable places
 
-1. **Brine Lens in the Beating.** Compare the exposed rim of an old pool with a dry tongue between two lobes. Check supply, flat water edges, access and the long way round.
+1. **Tendril Fen in the Grovelands.** Compare divided dry banks with a mossy tongue over a fork. Test conversation from the bank, harvest and a dry way back. Follow with Fruiting Wall.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

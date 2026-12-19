@@ -273,7 +273,10 @@ namespace CavesOfOoo.Rendering
             }
             else
             {
-                BeginState(view, EntityVisualState.Walk, forced ? .08f : .1f);
+                bool flight=!forced && _zone.UpperLayout!=null &&
+                    _zone.UpperLayout.TryStair(oldX,oldY,out var end) && end==(newX,newY);
+                BeginState(view, EntityVisualState.Walk, forced ? .08f : flight ? .22f : .1f);
+                view.OnFlight=flight;
                 view.ForcedIdle = forced;
                 view.Body.sprite = view.Asset.GetFrame(forced ? EntityVisualState.Idle : EntityVisualState.Walk, view.Facing, 0);
             }
@@ -321,9 +324,20 @@ namespace CavesOfOoo.Rendering
             {
                 float t = view.StateTime + .000001f >= view.StateDuration
                     ? 1f : Mathf.Clamp01(view.StateTime / view.StateDuration);
-                view.RootTransform.position = PixelSnap(Vector3.LerpUnclamped(view.MoveStart, view.MoveEnd, t*t*(3f-2f*t)));
+                float travel=t*t*(3f-2f*t);
+                var feet=Vector3.LerpUnclamped(view.MoveStart,view.MoveEnd,travel);
+                if(view.OnFlight)
+                {
+                    // Keep horizontal travel continuous. Transfer weight on
+                    // each tread, shortening the stride by the landing.
+                    float step=t*4f, phase=step-Mathf.Floor(step);
+                    float lift=(Mathf.Floor(step)+phase*phase*(3f-2f*phase))*.25f;
+                    feet.y=Mathf.Lerp(view.MoveStart.y,view.MoveEnd.y,lift);
+                    view.BodyTransform.localPosition=Vector3.up*(phase>.25f && phase<.75f ? 1f/16f : 0f);
+                }
+                view.RootTransform.position=PixelSnap(feet);
                 view.Body.sprite = view.Asset.GetFrame(view.ForcedIdle ? EntityVisualState.Idle : EntityVisualState.Walk,
-                    view.Facing, view.ForcedIdle ? 0 : Mathf.Min(1, Mathf.FloorToInt(t*2)));
+                    view.Facing, view.ForcedIdle ? 0 : view.OnFlight ? Mathf.FloorToInt(t*4)&1 : Mathf.Min(1, Mathf.FloorToInt(t*2)));
                 if (t >= 1f) BeginState(view, EntityVisualState.Idle, 0f);
             }
             else if (view.State == EntityVisualState.Attack || view.State == EntityVisualState.Hurt)
@@ -369,7 +383,7 @@ namespace CavesOfOoo.Rendering
                 lids.transform.SetParent(view.BodyTransform,false);
                 view.Lids=lids.AddComponent<SpriteRenderer>();
                 view.Lids.sharedMaterial=view.Body.sharedMaterial;
-                view.Lids.sortingOrder=BodySortingOrder+1;
+                view.Lids.sortingOrder=view.Body.sortingOrder+1;
             }
             var pose=_walkingBlink.Pose(index,elapsed>=.04f && elapsed<.15f);
             if (view.Lids.sprite!=pose) view.Lids.sprite=pose;

@@ -9,7 +9,8 @@ namespace CavesOfOoo.Rendering
     {
         private Zone upperZone;
         private ArchwayArt upperArt;
-        private Tilemap masonry, streetSteps, upperObjects, upperLids;
+        private Tilemap masonry, streetSteps, upperObjects, upperLids, upperShadows;
+        private Tile upperShade;
         private bool cutaway;
 
         private void BeginUpperFloor(Zone zone)
@@ -23,22 +24,25 @@ namespace CavesOfOoo.Rendering
             masonry=LeafLayer("Raised masonry",OverlaySortingOrder+1);
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.
-            if(zone.HasPortico || zone.HasDunePass || zone.HasWaystation || zone.HasFirebreak) streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
-            upperObjects=LeafLayer("Upper occupants",OverlaySortingOrder+2);
+            streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
+            var shade=Resources.Load<Sprite>("Sprites/Actors/actor_shadow");
+            if(shade) upperShade=upperArt.Icon(shade);
+            upperObjects=LeafLayer("Upper occupants",AnimatedEntityRenderer.BodySortingOrder);
             upperObjects.transform.localPosition=Vector3.up*(ArchwayArt.Lift/16f);
         }
 
         private void DisposeUpperFloor()
         {
             if (upperZone==null) return;
-            foreach (var layer in new[]{masonry,streetSteps,upperObjects,upperLids})
+            foreach (var layer in new[]{masonry,streetSteps,upperObjects,upperLids,upperShadows})
             {
                 if (!layer) continue;
                 layer.gameObject.SetActive(false);
                 if (Application.isPlaying) Destroy(layer.gameObject);
                 else DestroyImmediate(layer.gameObject);
             }
-            masonry=streetSteps=upperObjects=upperLids=null;
+            masonry=streetSteps=upperObjects=upperLids=upperShadows=null;
+            upperShade=null;
             upperArt?.Dispose();
             upperArt=null;
             cutaway=false;
@@ -70,7 +74,7 @@ namespace CavesOfOoo.Rendering
             {
                 var (x,y)=pair.Key;
                 bool span=plan.TrySupport(x,y,out var support) && support==UpperSupport.Span;
-                bool rimBack=(hasCloth || upperZone.HasFirebreak) && y>0 && !plan.TrySupport(x,y-1,out _);
+                bool rimBack=!span && y>0 && !plan.TrySupport(x,y-1,out _);
                 if (dirty!=null && !(changed && span) && !(rimBack && dirty.Contains((y-1)*Zone.Width+x)) && !dirty.Contains(y*Zone.Width+x)
                     && !(clothChanged && upperArt.UnderAwning(x,y))) continue;
                 var baseCell=upperZone.GetCell(x,y);
@@ -93,7 +97,7 @@ namespace CavesOfOoo.Rendering
                 // its disclosed row can cause a neighboring tile to lift.
                 if (rimBack && visible && deck!=null && upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } behind &&
                     FlatPixelGreyboxCatalog.VisibleOwner(upperZone,behind)?.HasTag("Creature")==true)
-                    floorTint.a=.26f;
+                    floorTint.a=.62f;
                 var floor=known ? pair.Value : null;
                 if(visible && deck is { IsVisible:true,Explored:true } && hasCloth)
                     floor=upperArt.AwningTile(x,y) ?? floor;
@@ -118,11 +122,26 @@ namespace CavesOfOoo.Rendering
                     if (!tile) tile=upperArt.Item(owner);
                 }
                 tint.a=1f;
-                PutUpper(upperObjects,pos,tile,tint);
+                // Static creature art uses a center pivot. Match the animated
+                // feet without shifting pickups, work surfaces or dead bodies.
+                bool standing=tile && owner!=null && (owner.HasTag("Creature") || owner.HasTag("Player")) &&
+                    !owner.HasTag("Corpse");
+                if(standing && upperShade && !upperShadows)
+                {
+                    upperShadows=LeafLayer("Raised footing",OverlaySortingOrder+2);
+                    upperShadows.transform.localPosition=Vector3.up*((ArchwayArt.Lift+ArchwayArt.FootInset-11)/16f);
+                }
+                if(upperShadows) PutUpper(upperShadows,pos,standing ? upperShade : null,new Color(.16f,.07f,.04f,.41f));
+                if(PutUpper(upperObjects,pos,tile,tint) && tile)
+                {
+                    upperObjects.SetTransformMatrix(pos,standing
+                        ? Matrix4x4.Translate(Vector3.up*(ArchwayArt.FootInset/16f)) : Matrix4x4.identity);
+                    Perf.TilemapWrites++;
+                }
                 if (lids && !upperLids)
                 {
                     upperLids=LeafLayer("Upper eyelids",AnimatedEntityRenderer.BodySortingOrder+1);
-                    upperLids.transform.localPosition=upperObjects.transform.localPosition;
+                    upperLids.transform.localPosition=upperObjects.transform.localPosition+Vector3.up*(ArchwayArt.FootInset/16f);
                 }
                 if (upperLids) PutUpper(upperLids,pos,lids,tint);
             }
@@ -143,9 +162,10 @@ namespace CavesOfOoo.Rendering
                 (stack==null || stack.ParentEntity==owner && stack.StackCount>0) ? owner : null;
         }
 
-        private static void PutUpper(Tilemap map,Vector3Int pos,Tile tile,Color tint)
+        private static bool PutUpper(Tilemap map,Vector3Int pos,Tile tile,Color tint)
         {
-            if (map.GetTile(pos)!=tile)
+            bool changed=map.GetTile(pos)!=tile;
+            if (changed)
             {
                 map.SetTile(pos,tile);
                 Perf.TilemapWrites++;
@@ -155,6 +175,7 @@ namespace CavesOfOoo.Rendering
                 map.SetColor(pos,tint);
                 Perf.TilemapWrites++;
             }
+            return changed;
         }
     }
 }

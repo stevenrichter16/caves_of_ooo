@@ -13,6 +13,7 @@ namespace CavesOfOoo.Rendering
     [ExecuteAlways]
     public sealed partial class AnimatedEntityRenderer : MonoBehaviour
     {
+        internal const int LowBankOrder = 3;
         public const int ShadowSortingOrder = 5;
         public const int BodySortingOrder = 6;
         private const int MaxPooledViews = 96;
@@ -37,6 +38,7 @@ namespace CavesOfOoo.Rendering
             public float IdlePhase;
             public Vector3 MoveStart;
             public Vector3 MoveEnd;
+            public bool OnFlight;
             public Vector2 AttackDirection;
             public Color LightTint = Color.white;
             public SpriteRenderer Lids;
@@ -579,6 +581,7 @@ namespace CavesOfOoo.Rendering
             }
             view.State = state;
             view.StateTime = 0f;
+            view.OnFlight = false;
             view.StateDuration = duration;
             view.BodyTransform.localPosition = Vector3.zero;
             view.Body.enabled = true;
@@ -626,7 +629,8 @@ namespace CavesOfOoo.Rendering
         private Vector3 CellAnchor(int x, int zoneY, Entity owner=null)
         {
             int tileY = Zone.Height - 1 - zoneY;
-            float lift=owner!=null && _zone?.LevelOf(owner)==WalkLevel.Upper ? ArchwayArt.Lift/16f : 0;
+            float lift=owner!=null && _zone?.UpperLayout!=null
+                ? ArchwayArt.FootHeight(_zone.GetEntityCell(owner))/16f : 0;
             if (_worldTilemap == null)
                 return new Vector3(x + 0.5f, tileY+lift, -zoneY * 0.001f);
 
@@ -639,8 +643,12 @@ namespace CavesOfOoo.Rendering
             return anchor;
         }
 
-        private static void UpdateSortingDepth(EntityView view)
+        private void UpdateSortingDepth(EntityView view)
         {
+            int order=view.Flat && _zone?.UpperLayout!=null && ArchwayArt.BehindBank(_zone.GetEntityCell(view.Entity))
+                ? LowBankOrder : BodySortingOrder;
+            if(view.Body.sortingOrder!=order) view.Body.sortingOrder=order;
+            if(view.Lids && view.Lids.sortingOrder!=order+1) view.Lids.sortingOrder=order+1;
             Vector3 position = view.RootTransform.position;
             position.z = -view.CellY * 0.001f;
             view.RootTransform.position = position;

@@ -35,6 +35,7 @@ namespace CavesOfOoo.Core
                 }
                 if (ground.Objects.Count > 0 && ground.Objects[0]?.GetIntProperty(SaltMarker)>0)
                 {
+                    StrandlineKind=ground.Objects[0].GetIntProperty(ShoreMarker);
                     RegisterSurfaceAccess(UpperLayout,salt:true);
                     return;
                 }
@@ -173,7 +174,7 @@ namespace CavesOfOoo.Core
 
         // A conservative floor proof. Do not count diagonal squeezes, opening
         // doors, attacking a creature or moving the sack as a way in or out.
-        HashSet<Cell> SurfaceReach(Cell start, bool dry = false, bool groundOnly = false)
+        HashSet<Cell> SurfaceReach(Cell start, bool dry = false, bool groundOnly = false, bool sameLevel = false)
         {
             var seen=new HashSet<Cell>{start};
             var pending=new Queue<Cell>();
@@ -185,7 +186,7 @@ namespace CavesOfOoo.Core
                 {
                     var dest=StepDestination(cell,x,y);
                     if(dest==null || seen.Contains(dest) || dest.BlocksMovement()) return;
-                    if(groundOnly && dest.Level!=WalkLevel.Ground) return;
+                    if(sameLevel && dest.Level!=start.Level || groundOnly && dest.Level!=WalkLevel.Ground) return;
                     if(dry && dest.Level==WalkLevel.Ground && TileState.Get(x,y) is { IsEmpty:false }) return;
                     seen.Add(dest);
                     pending.Enqueue(dest);

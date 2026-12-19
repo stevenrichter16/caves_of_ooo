@@ -94,6 +94,13 @@ namespace CavesOfOoo.Core
                             summary=upper ? "Packed sand above the hollow." : "Steps cut into the windward slope.";
                         if(upper && ShadePart.CanopyLine(zone,cell) is string cloth) details.Add(cloth);
                     }
+                    if (zone.HasStrandline)
+                    {
+                        string place=upper ? (zone.StrandlineKind==1 ? "Old waterline" : "Salt tongue") : "Salt steps";
+                        bool bare=primary==null || !upper && primary.HasTag("Terrain");
+                        header=$"[{x},{y}] {place} / {(bare ? "salt-cemented sand" : primary.GetDisplayName())}";
+                        if(bare) summary=upper ? "A line of pale crystals marks the old shore." : "Worn steps lead up from dry sand.";
+                    }
                     if (zone.HasFirebreak)
                     {
                         string place=upper ? "Rock shelf" : "Rock steps";

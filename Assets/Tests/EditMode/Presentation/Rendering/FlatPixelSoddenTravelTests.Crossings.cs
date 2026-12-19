@@ -4,6 +4,7 @@ using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Tests
 {
@@ -62,10 +63,13 @@ namespace CavesOfOoo.Tests
         [TestCase("Overworld.8.17.0")] [TestCase("Overworld.9.16.0")]
         [TestCase("Overworld.19.12.0")] [TestCase("Overworld.19.13.0")]
         [TestCase("Overworld.19.14.0")] [TestCase(Lens)]
+        [TestCase("Overworld.4.15.0")] [TestCase("Overworld.16.14.0")]
         public void CrossingCountryHasRealTracesAndPaintedGround(string id)
         {
             manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
             zone=manager.GetZone(id); manager.SetActiveZone(zone); Reveal(zone);
+            foreach(var c in zone.Cells)
+                if(zone.GetCell(c.X,c.Y,WalkLevel.Upper) is Cell top) top.IsVisible=top.Explored=true;
             var plan=BeatingCompositionPlan.Create(id,65);
             var surfaces=new HashSet<int>();
             int paths=0, sites=0, cover=0;
@@ -97,7 +101,21 @@ namespace CavesOfOoo.Tests
                 }
                 if (cell.GetTopVisibleObject()!=e) continue;
                 if (trace!=0 || e.BlueprintName is "Signpost" or "DuneCrest" or "PaleSaltVein" or "BrokenColumn")
-                    if (!DryArt(paint.At(x,y))) missing.Add(e.BlueprintName+" "+trace);
+                {
+                    if(cell.Level==WalkLevel.Upper)
+                    {
+                        // A real upper mine or sorting bed is on the raised sheet.
+                        // The ordinary foreground at the same x,y is the floor below.
+                        var env=Read(paint.Renderer,"_envSpriteRenderer");
+                        var layer=(Tilemap)Read(env,"upperObjects");
+                        var above=layer.GetTile<Tile>(new Vector3Int(x,Zone.Height-1-y,0));
+                        Assert.True(above && above.sprite,e.BlueprintName+" at "+id);
+                        Assert.AreEqual(zone.HasStrandline ? "Brine Lens high water mark" : "Pale salt outcrops",
+                            above.sprite.texture.name,e.BlueprintName+" at "+id);
+                        Assert.False(DryArt(paint.At(x,y)),"duplicate upper work at "+id);
+                    }
+                    else if (!DryArt(paint.At(x,y))) missing.Add(e.BlueprintName+" "+trace);
+                }
                 if (!DryArt(paint.GroundAt(x,y))) missing.Add("under "+e.BlueprintName);
             }
             TestContext.Out.WriteLine($"Audited {Zone.Width*Zone.Height} occupied cells in {id}, {paths} tracks, {cover} local surfaces, {sites} traces.");
@@ -107,6 +125,41 @@ namespace CavesOfOoo.Tests
             Assert.GreaterOrEqual(sites,3);
             Assert.Less(sites,40);
             Assert.IsEmpty(missing,string.Join(", ",missing));
+        }
+
+        [TestCase("Overworld.4.15.0")] [TestCase("Overworld.16.14.0")]
+        public void SnakeClimbsOntoItsShadowAndLeavesNoBodyInFog(string id)
+        {
+            manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+            zone=manager.GetZone(id); manager.SetActiveZone(zone); Reveal(zone);
+            var foot=zone.Cells.Cast<Cell>().First(c=>!c.IsFoundation && zone.UpperLayout.TryStair(c.X,c.Y,out _));
+            zone.UpperLayout.TryStair(foot.X,foot.Y,out var t);
+            var spot=zone.GetCell(t.x,t.y,WalkLevel.Upper);
+            spot.Explored=spot.IsVisible=true;
+            var snake=content.Factory.CreateEntity("SariSnake");
+            Assert.True(zone.AddEntity(snake,foot.X,foot.Y));
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            var bodies=(Tilemap)Read(env,"upperObjects");
+            var pos=new Vector3Int(t.x,Zone.Height-1-t.y,0);
+            Assert.IsNull(bodies.GetTile(pos));
+            int dx=t.x-foot.X,dy=t.y-foot.Y;
+            Assert.True(MovementSystem.TryMove(snake,zone,dx,dy));
+            paint.Dirty(t.x,t.y); paint.Dirty(foot.X,foot.Y); paint.Step();
+            Assert.True(bodies.GetSprite(pos));
+            var shadows=(Tilemap)Read(env,"upperShadows");
+            Assert.True(shadows.GetTile(pos));
+            Assert.AreEqual(8f/16f,bodies.GetTransformMatrix(pos).m13);
+            spot.IsVisible=false;paint.Dirty(t.x,t.y);paint.Step();
+            Assert.IsNull(bodies.GetTile(pos));
+            Assert.IsNull(shadows.GetTile(pos));
+            spot.IsVisible=true;paint.Dirty(t.x,t.y);paint.Step();
+            Assert.True(bodies.GetSprite(pos));
+            Assert.True(MovementSystem.TryMove(snake,zone,-dx,-dy));
+            paint.Dirty(t.x,t.y);paint.Dirty(foot.X,foot.Y);paint.Step();
+            Assert.IsNull(bodies.GetTile(pos));
+            Assert.IsNull(shadows.GetTile(pos));
         }
 
         [TestCase(65)] [TestCase(3)] [TestCase(29)]

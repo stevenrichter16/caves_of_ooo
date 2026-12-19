@@ -20,6 +20,8 @@ namespace CavesOfOoo.Core
         private readonly Ruin[] ruins;
         private readonly (int x,int y)[] plates;
         private readonly (int x,int y,double rx,double ry)[] lenses;
+        internal readonly bool NaturalLens;
+        internal (int x,int y,double rx,double ry) Basin(int i)=>lenses[i];
         public int RuinCount => Formation==Formation.RuinField?ruins.Length:0;
         public Ruin GetRuin(int index) => ruins[index];
         public readonly struct Ruin
@@ -77,6 +79,15 @@ namespace CavesOfOoo.Core
             for(int i=0;i<plates.Length;i++)plates[i]=(5+i%5*15+rng.Next(8),4+i/5*13+rng.Next(5));
             lenses=new (int,int,double,double)[3];
             for(int i=0;i<3;i++)lenses[i]=(16+i*24+rng.Next(4),7+(i%2)*10+rng.Next(2),8+rng.Next(5),3+rng.Next(2));
+            // Keep all three basins, including a three-cell dry band through
+            // the middle. The finite High Sun plate has an exact native shore.
+            NaturalLens=Formation==Formation.BrineLens && form==Formation.None &&
+                id!=BrineRimStockPart.Site && IsWildernessZone(id);
+            if(NaturalLens)
+            {
+                var pool=lenses[1];
+                lenses[1]=(pool.x+3*wind,pool.y,pool.rx,pool.ry);
+            }
             BuildRoad();
             // Water establishes the landform before dry travel is routed.
             // Generic arrival spokes must not slice native basins into strips.
@@ -88,6 +99,7 @@ namespace CavesOfOoo.Core
             }
             if(Formation==Formation.BrineLens)
             {
+                if(NaturalLens) SmoothLenses();
                 // Choose the nearest dry arrival centre with a three-cell
                 // clearance; the immutable focal fields then describe this site.
                 int best=int.MaxValue,bx=FocalX,by=FocalY;
@@ -246,7 +258,20 @@ namespace CavesOfOoo.Core
                     return null;
                 case Formation.BrineLens:
                     double basin=double.MaxValue;
-                    foreach(var p in lenses)basin=Math.Min(basin,Math.Pow((x-p.x)/p.rx,2)+Math.Pow((y-p.y)/p.ry,2));
+                    foreach(var p in lenses)
+                    {
+                        double u=(x-p.x)/p.rx, v=(y-p.y)/p.ry;
+                        if(NaturalLens)
+                        {
+                            // Shear the waterline and pinch one shoulder. Bound
+                            // the displacement so the outer dry route survives.
+                            if(p.y<12 ? y>11 || y<2 : y<13 || y>22) continue;
+                            double drift=Math.Sin(phase+p.x+u*3.4);
+                            v=(v+.14*drift)/(.94+.12*Math.Sin(phase+p.y+u*4.5));
+                            if(p.y<12 ? y==11 || y==2 : y==13 || y==22) v=Math.Sign(v)*Math.Max(Math.Abs(v),.93);
+                        }
+                        basin=Math.Min(basin,u*u+v*v);
+                    }
                     if(basin<.82)return "BrinePool";
                     if(basin<1.3&&Roll(x,y,59)<78)return "SaltCrust";
                     return null;
@@ -286,6 +311,24 @@ namespace CavesOfOoo.Core
                 {approach[x+dx,y+dy]=true;objects[x+dx,y+dy]=null;if(paved)road[x+dx,y+dy]=true;}
             }
         }
+        // The narrow axis of each basin runs north/south. Round off single
+        // cell fingers in the long shore before reserving dry passage. Read
+        // the original row throughout so rounding has no preferred direction.
+        private void SmoothLenses()
+        {
+            var row=new bool[Zone.Width];
+            for(int y=2;y<Zone.Height-2;y++)
+            {
+                for(int x=0;x<Zone.Width;x++) row[x]=IsWater(x,y);
+                for(int x=2;x<Zone.Width-2;x++)
+                {
+                    if(row[x-1]!=row[x+1]) continue;
+                    if(row[x] && !row[x-1]) objects[x,y]="SaltCrust";
+                    else if(!row[x] && row[x-1]) objects[x,y]="BrinePool";
+                }
+            }
+        }
+
         private bool DryCentre(int x,int y)
         {
             if(!InBounds(x,y))return false;

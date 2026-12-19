@@ -204,6 +204,66 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual((8,9),f.Zone.GetEntityPosition(f.Actor));
             }
         }
+        [TestCase(1,0)][TestCase(0,-1)]
+        public void RaisedWalkPlantsFeetInsideDeckAndTakesTimeOnSteps(int dx,int dy)
+        {
+            using var f=new Fixture();
+            var plan=new UpperLevelLayout();
+            int x=8+dx,y=9+dy;
+            Assert.True(plan.TryAddSurface(x,y,UpperSupport.Solid));
+            Assert.True(plan.TryAddSurface(x+dx,y+dy,UpperSupport.Solid));
+            Assert.True(plan.TryAddStair(8,9,x,y));
+            Assert.True(f.Zone.TryInstallUpperLevel(plan));
+            foreach(var deck in new[]{f.Zone.GetCell(x,y,WalkLevel.Upper),f.Zone.GetCell(x+dx,y+dy,WalkLevel.Upper)})
+                deck.IsVisible=deck.Explored=true;
+            f.Renderer.MarkDirty();
+            f.Frame();
+            var start=f.View.position;
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,dx,dy));
+            f.Frame();
+            f.Tick(.10f);
+            var partway=f.View.position;
+            f.Tick(.18f);
+            var top=f.View.position;
+            Assert.That(partway.y,Is.GreaterThan(start.y).And.LessThan(top.y));
+            Assert.That(top.y,Is.GreaterThan((Zone.Height-1-y)*1.5f+1.5f));
+            Assert.True(f.Shadow.enabled);
+            Assert.Less(f.Shadow.sortingOrder,f.Body.sortingOrder);
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,dx,dy));
+            f.Frame(); f.Tick(.25f);
+            Assert.AreEqual(top.y-dy*1.5f,f.View.position.y,.001f);
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,-dx,-dy));
+            f.Frame(); f.Tick(.25f);
+            Assert.AreEqual(top,f.View.position);
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,-dx,-dy));
+            f.Frame(); f.Tick(.25f);
+            Assert.AreEqual(start,f.View.position);
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,-1,0));
+            f.Frame(); f.Tick(.25f);
+            Assert.False(f.Shadow.enabled);
+        }
+
+        [Test]
+        public void OnlyAVisibleNearBankPassesInFrontOfTheLowWalker()
+        {
+            using var f=new Fixture();
+            var plan=new UpperLevelLayout();
+            Assert.True(plan.TryAddSurface(8,10,UpperSupport.Solid));
+            Assert.True(plan.TryAddStair(7,10,8,10));
+            Assert.True(f.Zone.TryInstallUpperLevel(plan));
+            var bank=f.Zone.GetCell(8,10);
+            f.Renderer.MarkDirty();f.Frame();
+            Assert.Less(f.Body.sortingOrder,AnimatedEntityRenderer.ShadowSortingOrder);
+            bank.IsVisible=false;bank.Explored=false;
+            f.Renderer.MarkDirty();f.Frame();
+            Assert.AreEqual(AnimatedEntityRenderer.BodySortingOrder,f.Body.sortingOrder);
+            bank.IsVisible=bank.Explored=true;
+            f.Renderer.MarkDirty();f.Frame();
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            f.Frame();f.Tick(.15f);
+            Assert.AreEqual(AnimatedEntityRenderer.BodySortingOrder,f.Body.sortingOrder);
+        }
+
         [Test] public void ConsecutiveMovesBeginAtDisplayedAnchorWithoutRewind()
         {
             using(var f = new Fixture())

@@ -42,6 +42,7 @@ namespace CavesOfOoo.Core
                 if(entity==null)return Reject("object-placement:"+bp);
                 entity.GetPart<TileStateSourcePart>()?.Seed(zone,x,y);objects++;
             }
+            zone.ReserveStrandline(plan);
             Plan=plan;SourceZone=zone;SourceFactory=factory;
             Diag.Record("worldgen","BeatingCompositionPlanned",payload:new{zoneId=zone.ZoneID,seed,
                 formation=plan.Formation.ToString(),condition=plan.Condition,objects,water});

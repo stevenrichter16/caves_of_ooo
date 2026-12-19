@@ -111,7 +111,9 @@ namespace CavesOfOoo.Rendering
             var tile=new Vector3Int(cell.X,Zone.Height-1-cell.Y,0);
             var centre=map ? (map.CellToWorld(tile)+map.CellToWorld(tile+new Vector3Int(1,1,0)))*.5f
                 : new Vector3(tile.x+.5f,tile.y*1.5f+.75f);
-            if (cell.Level==WalkLevel.Upper) centre.y+=ArchwayArt.Lift/16f;
+            if (cell.Level==WalkLevel.Upper)
+                centre.y+=(owner.HasTag("Creature") && !owner.HasTag("Corpse")
+                    ? ArchwayArt.FootHeight(cell) : ArchwayArt.Lift)/16f;
             var actor=motion ? motion.NearbyBody(zone,owner) : null;
             var sprite=actor ? actor.sprite : scenery && cell.GetTopVisibleObject()==owner
                 ? scenery.NearbySprite(zone,cell,owner) : null;
@@ -122,7 +124,7 @@ namespace CavesOfOoo.Rendering
             {
                 cue.sprite=display;
                 cue.sharedMaterial=rim ? outline : shared;
-                cue.sortingOrder=rim ? 7 : 2;
+
                 flipped[index]=flip;
                 if (rim)
                 {
@@ -132,6 +134,8 @@ namespace CavesOfOoo.Rendering
                 }
                 cue.SetPropertyBlock(rim ? properties : null);
             }
+            int order=!rim ? 2 : ArchwayArt.BehindBank(cell) ? AnimatedEntityRenderer.LowBankOrder : 7;
+            if(cue.sortingOrder!=order) cue.sortingOrder=order;
             var pose=rim && actor ? actor.transform : null;
             if (pose) centre=pose.position;
             centre.z=-.44f;

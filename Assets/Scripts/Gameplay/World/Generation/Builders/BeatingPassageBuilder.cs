@@ -39,6 +39,7 @@ namespace CavesOfOoo.Core
             applied=plan;
             new Passage(zone,plan,factory).Place();
             if(plan.Formation==Formation.SaltPan) zone.PendingSaltPan=plan;
+            if(plan.NaturalLens) zone.PendingLens=plan;
             if(plan.Formation==Formation.DuneBelt) zone.PendingDunes=plan;
             if(plan.Formation==Formation.CaravanRoad) zone.PendingWaystation=plan;
             if(plan.Spurs is { Count:>0 }) zone.PendingBarrens=plan;

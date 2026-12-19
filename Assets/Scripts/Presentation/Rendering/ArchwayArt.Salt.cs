@@ -15,7 +15,7 @@ namespace CavesOfOoo.Rendering
 
             // Almost straight bedding lines. Let one pixel drift across
             // several cells, with broader turns confined to the ends.
-            internal void SaltShelf(UpperLevelLayout plan,int x,int y,bool deposit)
+            internal void SaltShelf(UpperLevelLayout plan,int x,int y,bool deposit,bool shore)
             {
                 bool west=!plan.TrySupport(x-1,y,out _), east=!plan.TrySupport(x+1,y,out _);
                 bool front=!plan.TrySupport(x,y+1,out _), rear=!plan.TrySupport(x,y-1,out _);
@@ -45,6 +45,21 @@ namespace CavesOfOoo.Rendering
                         else if(n%19==0) c=0xf4bf78;
                         else if(n%29==0) c=0xd59c54;
                         if(n%113==0) c=Limestone;
+                        // A falling tide leaves interrupted rims of powdered
+                        // salt across the sand. Work in world pixels so the
+                        // mineral bands continue over the joins of the shelf.
+                        if(shore)
+                        {
+                            int line=(v+u/7+Math.Abs(u%84-42)/5)%55;
+                            int lip=Math.Min(edge,Math.Min(rear ? limit-j-1 : W,front ? j-cap : W));
+                            c=fissure && n%2==0 ? 0xd49158 : n%7==0 ? 0xefbc7d : 0xe3a264;
+                            if(line<3 && Fleck(u/11,v/9)%5<3 || lip<4)
+                            {
+                                if(lip==1 || line==0 && n%3==0) c=0xffe6b2;
+                                else if(n%2==0) c=n%4==0 ? 0xf9d697 : 0xf4c280;
+                            }
+                            else if((line<5 || lip<7) && n%8==0) c=0xffdda1;
+                        }
                         if(deposit && j>Lift+1 && j<Lift+12)
                         {
                             int ring=(i-8)*(i-8)+3*(j-Lift-6)*(j-Lift-6);
@@ -59,7 +74,7 @@ namespace CavesOfOoo.Rendering
                     }
                     if(!front) continue;
                     if(stair && !side) { CutStone(i,0); continue; }
-                    Fill(i,rise,1,5,0x49251d,136);
+                    Fill(i,rise,1,5,0x49251d,shore ? (byte)158 : (byte)136);
                     for(int d=3;d<Lift;d++)
                     {
                         int n=Fleck(u,d+y*24);
@@ -70,6 +85,18 @@ namespace CavesOfOoo.Rendering
                             10=>0x8c452b, <15=>Rust, 15=>0xa7512d, _=>OchreRock
                         };
                         if(iron && d>6) c=d<11 ? 0x994633 : d==15 ? 0x99422a : 0xb65835;
+                        if(shore)
+                        {
+                            // Dry laminated sand, a darker wet seam below
+                            // the cap and short salt drips hanging off its rim.
+                            int stratum=d+(u/52)%2;
+                            c=stratum switch
+                            {
+                                <=4=>Umber, <=7=>0x9d5230, 8=>0x824329,
+                                <=11=>0xc16a38, 12=>0xda8951, 13=>0xa65732, _=>0xda8649
+                            };
+                            if(d>=Lift-1-(Fleck(u/3,y)%4) && n%6!=0) c=0xf1b97a;
+                        }
                         if(fracture==0 || edge==0) c=Umber;
                         else if(fracture==1 || n%13==0) c=d<9 ? Rust : OchreRock;
                         if(d>=14 && n%12==0) c=StrawRock;

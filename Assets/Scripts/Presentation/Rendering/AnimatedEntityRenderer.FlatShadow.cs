@@ -9,8 +9,7 @@ namespace CavesOfOoo.Rendering
         private const float ContactShadowOpacity = .18f;
         private static readonly Vector3 ContactShadowOffset = new Vector3(1f / 16f, 2f / 16f, 0f);
 
-        /// <summary>Reversible presentation-only trial: current Sill player contact
-        /// shade on fully disclosed ordinary dry ground. No simulation or save state.</summary>
+        /// <summary>Contact on disclosed raised terrain, steps and ordinary Sill ground.</summary>
         public bool FlatContactShadowEnabled
         {
             get => _flatContactShadowEnabled;
@@ -40,10 +39,26 @@ namespace CavesOfOoo.Rendering
             view.Shadow.enabled = false;
             if (!_flatContactShadowEnabled || !view.Flat || view.Dying || !_flatPixelMode
                 || !_presentationVisible || !enabled || _worldTilemap == null || _flatMaterial == null
-                || view.Entity?.BlueprintName != "Player" || !view.Entity.HasTag("Player")
-                || !view.Root.activeInHierarchy || !view.Body.enabled || !(view.Body.color.a > 0f)
-                || !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone)
-                || !ValidFlatOwner(view.Entity, view.CellX, view.CellY, false)) return;
+                || !view.Root.activeInHierarchy || !view.Body.enabled || !(view.Body.color.a > 0f)) return;
+            var cell=_zone?.UpperLayout!=null ? _zone.GetEntityCell(view.Entity) : null;
+            if(ArchwayArt.FootHeight(cell)>0)
+            {
+                // Both the physical support and the occupied level must be
+                // disclosed. The shadow follows the feet even between steps.
+                if(_shadowSprite && view.Shadow.sprite==_shadowSprite &&
+                    _zone.GetCell(cell.X,cell.Y) is { IsVisible:true,Explored:true } &&
+                    ValidFlatOwner(view.Entity,cell.X,cell.Y,false))
+                {
+                    if(view.Shadow.color.a!=.41f) view.Shadow.color=new Color(.16f,.07f,.04f,.41f);
+                    view.Shadow.enabled=true;
+                }
+                return;
+            }
+            if(view.Shadow.color.a!=ContactShadowOpacity)
+                view.Shadow.color=new Color(0f,0f,0f,ContactShadowOpacity);
+            if(view.Entity?.BlueprintName != "Player" || !view.Entity.HasTag("Player") ||
+               !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone) ||
+               !ValidFlatOwner(view.Entity, view.CellX, view.CellY, false)) return;
 
             var sprite = view.Shadow.sprite;
             if (_shadowSprite == null || sprite != _shadowSprite || sprite.texture == null

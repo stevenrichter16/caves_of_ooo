@@ -13,6 +13,29 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class ArchwayArt : IDisposable
     {
         internal const int Lift=18;
+        // A 24-pixel tile starts at the front edge. Put the soles on the
+        // horizontal surface, clear of its rounded lip. Objects and terrain
+        // keep their own pivots. This offset never changes a logical cell.
+        internal const int FootInset=8;
+        // Only a disclosed, solid bank can mask a person on the low side.
+        // Spans keep the road cutaway and their independent occupants.
+        internal static bool BehindBank(Cell cell)
+        {
+            var plan=cell?.ParentZone?.UpperLayout;
+            return plan!=null && cell.Level==WalkLevel.Ground &&
+                !plan.TrySupport(cell.X,cell.Y,out _) && !plan.TryStair(cell.X,cell.Y,out _) &&
+                plan.TrySupport(cell.X,cell.Y+1,out var next) && next==UpperSupport.Solid &&
+                cell.ParentZone.GetCell(cell.X,cell.Y+1) is { IsVisible:true,Explored:true };
+        }
+
+        internal static int FootHeight(Cell cell)
+        {
+            if(cell==null) return 0;
+            if(cell.Level==WalkLevel.Upper) return Lift+FootInset;
+            var plan=cell.ParentZone?.UpperLayout;
+            if(plan==null || !plan.TryStair(cell.X,cell.Y,out var top)) return 0;
+            return top.y==cell.Y ? Lift/2 : 5;
+        }
         const int W=16,H=48,Columns=16,Stride=W*Columns;
         readonly Texture2D sheet;
         readonly int frameHeight;
@@ -33,7 +56,7 @@ namespace CavesOfOoo.Rendering
             int rows=(layout.Count+layout.StairCount+crates.Length+1+(zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasPortico ? 1 : farm ? FieldFrames : peat ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
-                name=zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
@@ -47,7 +70,7 @@ namespace CavesOfOoo.Rendering
                 else if(zone.HasWaystation) surface.DrawWaystation(layout,x,y,zone.IsWaterCourt);
                 else if(zone.HasDunePass) surface.DrawDune(layout,x,y);
                 else if(zone.HasPortico) surface.DrawPortico(zone,x,y);
-                else if(salt) surface.SaltShelf(layout,x,y,zone.WasSaltDeposit(x,y));
+                else if(salt) surface.SaltShelf(layout,x,y,zone.WasSaltDeposit(x,y),zone.HasStrandline);
                 else if(copse)
                 {
                     if(zone.IsCopseKnoll(x,y)) surface.DrawPeatRim(layout,x,y,true);
